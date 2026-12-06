@@ -248,11 +248,20 @@ static int wait_for_mode(emulator_machine *runtime, int graphics, lib_u32 after)
         if (emulator_machine_copy_published_frame(runtime, frame,
                 emulator_machine_run_generation(runtime)) && frame->frame.sequence > after &&
             (frame->frame.text != LIB_NULL || frame->frame.graphics != LIB_NULL) && (frame->frame.graphics != LIB_NULL) == graphics) {
-            matched = 1;
-            break;
+            /* Mode notification can precede the guest's palette restore.
+               Require this image's standard DOS colours within the same deadline. */
+            if (graphics || (frame->frame.text->base.text_palette[7] == 0xa8a8a8u &&
+                    frame->frame.text->base.text_palette[15] == 0xfcfcfcu)) {
+                matched = 1;
+                break;
+            }
         }
         softpc_test_sleep_milliseconds(10u);
     } while (softpc_test_clock_milliseconds() < deadline);
+    if (!matched && !graphics && frame->frame.text != LIB_NULL)
+        fprintf(stderr, "fullscreen palette: gray=%06x white=%06x\n",
+            frame->frame.text->base.text_palette[7],
+            frame->frame.text->base.text_palette[15]);
     kvm_window_frame_release(frame); lib_release(frame);
     return matched;
 }

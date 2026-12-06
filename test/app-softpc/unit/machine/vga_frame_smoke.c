@@ -13,6 +13,7 @@
 #include "gvi.h"
 #include "egagraph.h"
 #include "egaports.h"
+#include "egavideo.h"
 #include "egacpu.h"
 #include "config.h"
 #include "vgaports.h"
@@ -2043,6 +2044,36 @@ static void verify_snapshot_video_writes(softpc_machine *machine)
     }
 }
 
+static void verify_default_dac_width(void)
+{
+    c_setAH(0); c_setAL(3); BIOS[0x42u]();
+    for (int table = 0; table < 3; ++table) {
+        for (unsigned enabled = 0; enabled < 2; ++enabled) {
+            const half_word index = enabled ? 0xc1u : 5u;
+            outb(0x3c4, 6); outb(0x3c5, 0xea);
+            outb(0x3c4, 0xc1); outb(0x3c5, 0xa5);
+            outb(0x3c4, 6); outb(0x3c5, enabled ? 0xea : 0xae);
+            outb(0x3c4, index);
+            init_vga_dac(table);
+            assert(DAC_data_bits == 6 && DAC_data_mask == 0x3f);
+            assert(extensions_controller.dac_control.as.abyte == 0xa4);
+            assert(sequencer.address.as.abyte == index);
+            assert(sequencer.extensions_control.as_bfld.extension_enable == enabled);
+            assert(DAC[7].red == 0x2a && DAC[7].green == 0x2a && DAC[7].blue == 0x2a);
+            outb(0x3c8, 7); outb(0x3c9, 0xff);
+            assert(DAC[7].red == 0x3f); /* Six-bit writes are masked too. */
+            outb(0x3c4, 6); outb(0x3c5, 0xea);
+            outb(0x3c4, 0xc1); outb(0x3c5, 0xa5);
+            outb(0x3c8, 7); outb(0x3c9, 0x81);
+            assert(DAC_data_bits == 8 && DAC_data_mask == 0xff);
+            assert(DAC[7].red == 0x81); /* Explicit eight-bit reentry survives. */
+        }
+    }
+    /* Exercise the actual BIOS mode-set caller, not only its table helper. */
+    c_setAH(0); c_setAL(3); BIOS[0x42u]();
+    assert(DAC_data_bits == 6 && DAC[7].red == 0x2a);
+}
+
 static void verify_bios_dac_block_and_state(void)
 {
     extern IU8 c_sas_hw_at(IU32 addr);
@@ -2623,6 +2654,7 @@ int main(void)
     verify_driver_geometry(machine);
     verify_snapshot_rebuilds_graphics_surface(machine);
     verify_snapshot_video_writes(machine);
+    verify_default_dac_width();
     verify_bios_dac_block_and_state();
     verify_preserved_v7_modes();
     verify_v7_cpu_scanout(machine);

@@ -7961,3 +7961,68 @@ files and the adjacent demonstrated CHAIN4 DWORD packing correction are recorded
 in [S9 evidence](../../../proposals/m9-xp-mirror-original-first-audit.md#s9-p1-implementation-and-evidence).
 No external patch import, new GDP API, guest or public-component change.
 This is implementation authorization; final delivery remains pending acceptance.
+
+## Win31 fullscreen DOS text DAC-width investigation
+
+Owner request: use probes to identify the exact cause of dim fullscreen DOS
+text under Windows 3.1 and propose a correct, unified, minimal repair; do not
+modify production code. Baseline 8f6a95c1, published S9 artifacts unchanged.
+Independent scratch build/text-palette-audit; concurrent S10 untouched.
+
+Finite observations: cold DOS, Windows desktop, fullscreen COMMAND, windowed
+COMMAND, fullscreen again, and return to desktop. Actual x64 Machine runtime,
+existing installed guest on runtime overlay, ordinary input queue, copied
+frames and paused device inspection. No Computer Use or original-media writes.
+
+Baseline cold DOS: C1=00, DAC_data_bits=6, attribute7 selects DAC7=2A/2A/2A,
+frame palette7=A8A8A8. Windows enables C1=01/bits8. On entering fullscreen DOS,
+init_vga_dac is called for tables1 and0 while C1 remains01/bits8; it writes
+6-bit default values. Fullscreen has attr7=07,DAC7=2A/2A/2A but frame=2A2A2A;
+entry15 selects DAC3F=3F/3F/3F and becomes3F3F3F instead ofFCFCFC. Characters
+retain foreground7/background0. Neither wrong attribute mapping nor Lib pixel
+dimming is required to explain the reproduced failure.
+
+C1 and its derived width agree: this is not stale derived state. The BIOS
+palette initialization leaves the previous 8-bit control active while loading
+6-bit default tables. v7_ports.c owns C1, DAC_data_bits and DAC_data_mask;
+nt_graph.c correctly honors that width. The existing unconditional-x4 original
+renderer would hide the defect but break supported 8-bit palettes; do not revert
+that accepted renderer correction. The bright cursor is separately inverted.
+
+Counterfactual: link-wrap init_vga_dac only in a disposable probe. Before the
+original initializer, preserve sequencer index/extension enable, unlock V7,
+clear only C1 bit0 using the existing outb dispatch, restore enable/index, then
+call the original initializer. No production file or object was modified.
+Result: fullscreen C1=00/bits6, palette7=A8A8A8 and palette15=FCFCFC. Repeated
+fullscreen remains correct. Windowed mode and return to desktop re-enable
+C1=01/bits8 through the guest driver, with DAC7=C0/C0/C0. Both baseline and
+counterfactual exit successfully. An earlier direct-handler counterfactual
+agrees; the final counterfactual exercises actual port dispatch.
+
+Proposed repair: in base/video/vga_vide.c:init_vga_dac, before loading any of
+its three built-in 6-bit tables, perform that V7 C1 bit0 reset through the
+existing register handler. Preserve other C1 bits and sequencer enable/index.
+Use the existing V7 conditional; no new OS/machine selector, state owner,
+callback API or generic helper layer. Estimated one production mirror file,
+approximately15-20 added lines including guard/comment; exact accounting awaits
+implementation. No change to Lib, Emulator, Machine, Compat or firmware.
+
+Same-cause sweep: rg for init_vga_dac finds exactly three call sites, all in
+low_set_mode, selecting tables0/1/2. vga_init already initializes6-bit control;
+C1 port writes already maintain the mask/width together; snapshot controller
+restore replays C1 through that handler. BIOS default table loading is the
+missing transition. Keep explicit guest 8-bit programming and snapshot state
+restoration separate from default-table initialization.
+
+Permanent regression proposal: extend existing vga_frame_smoke for8-bit->BIOS
+mode/default palette->6-bit, all three tables, mask3F and rendered RGB, preserved
+C1 other bits/index/enable, then explicitly re-enable8-bit and verify raw RGB.
+Extend the existing Win31 restart/COMMAND fixture to assert fullscreen palette
+brightness (its prior checks observe mode/content, not colour). Estimate40-80
+test lines across these two files, subject to fixture reuse. Update the mirror
+manifest/evidence with the admitted repair. No new test executable is needed.
+
+This is investigation and counterfactual evidence, not a delivered patch or
+full regression. x86 and full qualification remain implementation acceptance.
+The temporary probe/logs are retired after this evidence is recorded. Production,
+tests and published EXEs remain unchanged; original INI edits are preserved.

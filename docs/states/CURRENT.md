@@ -2,38 +2,35 @@
 
 ## Current Work
 
-T100 S10 investigation delivered: Windows 1.01 COMMAND keyboard response.
-Owner accepts and closes [S9](../history/M9-T100-S9-video-dispatch-read-masks.md).
-Technical baseline: 18514f29; published dual EXEs remain unchanged.
-S10 is admitted for investigation; no production repair is approved yet.
-DOS 6.22 reproduces the failure; DOS 3.30 with unchanged Windows files accepts
-VER. No emulator repair is recommended; awaiting owner disposition.
-S8 audit delivery remains recorded; no cleanup candidate is implemented.
-Td S25 remains verified and awaiting owner acceptance. Its packet is retained
-in the [maintenance proposal](../proposals/m9-maintenance-script-migration.md#suspended-acceptance-packet).
-T100 remains open.
+T100 S11 is implemented and verified; awaiting owner acceptance.
+The single BIOS default-palette repair restores Win3.1 fullscreen DOS text
+brightness. Dual EXEs are published; 392/392 full tests pass. See
+[S11 delivery evidence](../etc/evidence/softpc/m9-t100-s11-default-dac-width.md).
+S10 investigation remains delivered and awaits owner disposition; its
+[packet and evidence](../etc/evidence/softpc/m9-t100-s10-win101-command.md)
+are retained without claiming closure. S9 remains accepted and closed.
+T100 remains open; Td S25 remains awaiting acceptance.
 
-## M9 T100 S10 Packet
+## M9 T100 S11 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner requests investigation of COMMAND.COM becoming unresponsive in Windows 1.01. |
-| Objective | Reproduce on an isolated copy and distinguish guest execution, keyboard delivery and rendering failure; establish root cause and minimal proposal. |
-| Non-goals | No guest binary modification, production repair, unrelated cleanup or external repository changes. |
-| Reference Baseline | 8f6a95c1; S9 publications from 18514f29. |
-| Candidate Proposal | [Investigation and control results](../etc/evidence/softpc/m9-t100-s10-win101-command.md); no queued candidate consumed. |
-| Files And ABI Surface | Temporary actual-runtime probe under build/t100-s10; no production ABI change. |
-| Applicable Rules | Documentation guide reading set, execution, architecture, coding, source/research and asset-preservation rules. |
-| Verification | Isolated guest boot, Windows COMMAND launch, keyboard injection and execution/frame observations; compare DOS input and Windows application input. No full regression claimed by investigation. |
-| Expected Markers | Identify first divergent input/execution state, or explicitly retain an unproven boundary. |
-| Asset Needs | Disposable disk/CONFIG.SYS and DOS-formatted filesystem controls only; original Windows binaries copied unchanged; original configuration and media preserved. |
-| Reporting Requirements | Separate source inference, dynamic reproduction and unverified cases; report minimal repair and affected paths before implementation. |
-| Stop Conditions | No modification of original guest/media; no speculative repair; background jobs bounded to two hours with fifteen-minute no-progress review. |
-| Exit Criteria | Compatibility boundary proven by DOS-version control; recommend DOS 3.30 environment without emulator changes; await owner disposition. |
-| Original Owner Request | Investigate COMMAND.COM keyboard nonresponse after launching from Windows 1.01 Run. |
-| Similar-Issue Sweep | Compare DOS and Windows input, guest keyboard IRQ/BIOS buffer, and frame publication; avoid assuming a full guest hang from missing echo. |
-
+| Admission And Approval | Owner: 在当前t任务准入新s修复这个bug. Approves the demonstrated single BIOS default-palette initialization repair and established dual build/publication/test/commit/push delivery. |
+| Objective | Default BIOS DAC tables initialize matching six-bit width after an eight-bit Windows mode, restoring fullscreen DOS text brightness. |
+| Non-goals | No brightness compensation, Win3.1 branch, new state owner, shared/Compat/Machine change, firmware/media/INI edit, snapshot schema change or unrelated repair. |
+| Reference Baseline | 2a2bd54b; existing investigation at 8f6a95c1. |
+| Candidate Proposal | [T100 proposal](../proposals/m9-xp-mirror-original-first-audit.md); [Probe evidence and minimal design](../etc/evidence/softpc/m9-t100-owner-decisions.md#win31-fullscreen-dos-text-dac-width-investigation); [S11 record](../etc/evidence/softpc/m9-t100-s11-default-dac-width.md). |
+| Files And ABI Surface | base/video/vga_vide.c:init_vga_dac; existing VGA and Win31 runtime tests; mirror manifest and evidence. No new ABI. |
+| Applicable Rules | Documentation reading set, execution/architecture/coding/document rules and source research policy; approved narrow mirror BIOS repair. |
+| Verification | Before/after negative controls; all three default tables; port-owned width/mask, preserved index/enable/other C1 bits, explicit eight-bit reentry; real Win31 fullscreen palette; dual cached builds/publication and full background/native suites. |
+| Expected Markers | Old code fails six-bit/default-colour assertions; final text RGB A8A8A8 and FCFCFC; eight-bit graphics remains intact. |
+| Asset Needs | Own build/t100-s11 only, two-hour job/fifteen-minute no-progress budgets; hidden jobs, runtime overlays, preserve original media/configuration and concurrent work. |
+| Reporting Requirements | Actual production/test and mirror diff, negative controls, full results, hashes, self-review and limitations. |
+| Stop Conditions | No speculative scope expansion or unexplained test failure; inspect actual changed paths before delivery. |
+| Exit Criteria | Qualified dual publication, all required tests, independent P commit/push and self-review; await owner acceptance. |
+| Original Owner Request | 在当前t任务准入新s修复这个bug |
+| Similar-Issue Sweep | All init_vga_dac callers and C1 width/mask writers, bootstrap and snapshot restore; retain explicit eight-bit programming. |
 The following admissions are retained historical records, not active work.
 
 Owner additionally admits the standalone clock lifecycle repair within S4:
@@ -112,6 +109,13 @@ Owner subsequently approves uniform ABI retention and S4 closure. The P97
 restoration candidate is withdrawn; no production change was made.
 
 ## Current Technical Baseline
+
+S11 P1 advances production from 18514f29 (admission HEAD 2a2bd54b): one mirror
+file +17/-0 and two test files +43/-2. Both cached Release builds publish
+softpc32.exe/softpc64.exe; each passes188 background and8 native tests.
+Artifact hashes, embedded timestamps, before/after proof and preserved state
+are in the linked S11 evidence. No INI, firmware, media or shared-corpus change.
+
 
 S7 P1 imports all eight shared trees exactly from NXVM
 f45c34b85f01587aad1d830def04551a781bdc13. Only X86 IBMPC changes: production

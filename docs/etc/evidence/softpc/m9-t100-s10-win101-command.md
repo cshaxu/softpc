@@ -105,3 +105,24 @@ explicitly excluded; the final continuous controls establish the visible
 failure/success independently of diagnostic pause. Documentation governance and
 whitespace checks pass. Disposable probes, logs and media are removed after
 these bounded results are promoted; S10 remains open for owner disposition.
+
+## Retained S10 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner requests investigation of COMMAND.COM becoming unresponsive in Windows 1.01. |
+| Objective | Reproduce on an isolated copy and distinguish guest execution, keyboard delivery and rendering failure; establish root cause and minimal proposal. |
+| Non-goals | No guest binary modification, production repair, unrelated cleanup or external repository changes. |
+| Reference Baseline | 8f6a95c1; S9 publications from 18514f29. |
+| Candidate Proposal | [Investigation and control results](m9-t100-s10-win101-command.md); no queued candidate consumed. |
+| Files And ABI Surface | Temporary actual-runtime probe under build/t100-s10; no production ABI change. |
+| Applicable Rules | Documentation guide reading set, execution, architecture, coding, source/research and asset-preservation rules. |
+| Verification | Isolated guest boot, Windows COMMAND launch, keyboard injection and execution/frame observations; compare DOS input and Windows application input. No full regression claimed by investigation. |
+| Expected Markers | Identify first divergent input/execution state, or explicitly retain an unproven boundary. |
+| Asset Needs | Disposable disk/CONFIG.SYS and DOS-formatted filesystem controls only; original Windows binaries copied unchanged; original configuration and media preserved. |
+| Reporting Requirements | Separate source inference, dynamic reproduction and unverified cases; report minimal repair and affected paths before implementation. |
+| Stop Conditions | No modification of original guest/media; no speculative repair; background jobs bounded to two hours with fifteen-minute no-progress review. |
+| Exit Criteria | Compatibility boundary proven by DOS-version control; recommend DOS 3.30 environment without emulator changes; await owner disposition. |
+| Original Owner Request | Investigate COMMAND.COM keyboard nonresponse after launching from Windows 1.01 Run. |
+| Similar-Issue Sweep | Compare DOS and Windows input, guest keyboard IRQ/BIOS buffer, and frame publication; avoid assuming a full guest hang from missing echo. |
