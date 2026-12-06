@@ -27,7 +27,6 @@ static void check_gdp_subfields(void)
     IU32 rotate = getVideorotate();
     lib_u32 i;
     for (i = 0; i < sizeof(masks) / sizeof(masks[0]); ++i) {
-        lib_u32 expected = masks[i][0] | masks[i][1];
         setVideocolour_comp(masks[i][0]);
         setVideodont_care(masks[i][1]);
         /* Historical subfield offsets address the low-order native value. */
@@ -39,13 +38,6 @@ static void check_gdp_subfields(void)
             softpc_gdp_rule_slot(Gdp, 1380, sizeof(IU32)));
         assert(*(IU8 *)softpc_gdp_rule_slot(Gdp, 1383, sizeof(IU8)) ==
             (IU8)masks[i][1]);
-        lib_memory_set(EGA_planes, 0, 0x1000);
-        r1 = (IUH)Gdp; r3 = 0x100;
-        read_mode1_evid[1].b_read(0x100);
-        assert((lib_u8)r2 == (lib_u8)expected);
-        r1 = (IUH)Gdp; r3 = 0x100;
-        read_mode1_evid[2].w_read(0x100);
-        assert((lib_u16)r2 == (lib_u16)expected);
     }
     for (i = 0; i < 8; ++i) {
         setVideorotate(i);

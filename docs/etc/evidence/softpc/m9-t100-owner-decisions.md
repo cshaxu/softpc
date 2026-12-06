@@ -7952,3 +7952,12 @@ the145 point rows now record approved retention, not an outstanding candidate.
 All34 deferred generated files complete the S4 review. No new dynamic proof or
 production consumer is asserted. See [closure](../../../history/M9-T100-S4-ordered-mirror-audit.md).
 T100 remains open. No source/test/artifact changes in P98.
+
+## S9 admitted actual-path video fixes
+
+Owner authorizes confirming and minimally fixing the three NTVDM64 research
+groups in SoftPC, with full dual delivery before acceptance. The six mirror
+files and the adjacent demonstrated CHAIN4 DWORD packing correction are recorded
+in [S9 evidence](../../../proposals/m9-xp-mirror-original-first-audit.md#s9-p1-implementation-and-evidence).
+No external patch import, new GDP API, guest or public-component change.
+This is implementation authorization; final delivery remains pending acceptance.

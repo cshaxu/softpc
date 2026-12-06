@@ -1,6 +1,6 @@
 # T100 S4 current real-difference file list
 
-Current source: S4 P92 MIDI indentation restoration from `11baea7f`.
+Current source: T100 S9 verified video dispatch and read-mask repairs from `1d6b7388`.
 Fixed XP SP1: `a2f6d7c93aa4f11efc51147566d5961c59a8ef89`.
 All paths are relative to `src/app-softpc/softpc.new/`.
 
@@ -23,8 +23,8 @@ recorded in the [audit record](m9-t100-s4-audit.md#p34-redundant-non-xp-conditio
 | Disposition | Files |
 | --- | ---: |
 | Identical after CRLF/LF normalization | 254 |
-| Only excluded-body and line-control scaffolding differences | 112 |
-| Real retained-content differences listed below | 106 |
+| Only excluded-body and line-control scaffolding differences | 110 |
+| Real retained-content differences listed below | 108 |
 | Total | 472 |
 
 ## Counting convention
@@ -50,7 +50,7 @@ while the owner decision ledger tracks approval. No new runtime claim is made.
 | base/inc | 13 |
 | base/keymouse | 3 |
 | base/system | 7 |
-| base/video | 10 |
+| base/video | 12 |
 | host/inc | 6 |
 | host/src | 12 |
 
@@ -78,7 +78,7 @@ while the owner decision ledger tracks approval. No new runtime claim is made.
 | 267 | `base/comms/com.c` | 5 | +122 | -3 |
 | 268 | `base/comms/printer.c` | 2 | +71 | -0 |
 | 275 | `base/cvidc/ev_glue.c` | 3 | +3 | -2 |
-| 283 | `base/cvidc/sevid000.c` | 408 | +492 | -497 |
+| 283 | `base/cvidc/sevid000.c` | 409 | +495 | -500 |
 | 284 | `base/cvidc/sevid001.c` | 366 | +448 | -447 |
 | 285 | `base/cvidc/sevid002.c` | 457 | +594 | -593 |
 | 286 | `base/cvidc/sevid003.c` | 521 | +672 | -671 |
@@ -137,14 +137,16 @@ while the owner decision ledger tracks approval. No new runtime claim is made.
 | 412 | `base/system/timer.c` | 8 | +371 | -2 |
 | 414 | `base/system/unexp_nt.c` | 1 | +0 | -1 |
 | 416 | `base/video/egawrtm0.c` | 4 | +4 | -4 |
-| 419 | `base/video/ega_prts.c` | 1 | +6 | -0 |
+| 419 | `base/video/ega_prts.c` | 2 | +7 | -1 |
+| 420 | `base/video/ega_read.c` | 2 | +4 | -2 |
 | 421 | `base/video/ega_vide.c` | 1 | +13 | -0 |
+| 422 | `base/video/ega_writ.c` | 2 | +2 | -2 |
 | 423 | `base/video/egwrtm12.c` | 11 | +11 | -11 |
 | 424 | `base/video/gfx_updt.c` | 130 | +230 | -210 |
 | 426 | `base/video/v7_ports.c` | 1 | +1 | -1 |
 | 427 | `base/video/v7_video.c` | 1 | +1 | -1 |
 | 428 | `base/video/vga_mode.c` | 3 | +3 | -3 |
-| 429 | `base/video/vga_prts.c` | 11 | +188 | -23 |
+| 429 | `base/video/vga_prts.c` | 12 | +189 | -24 |
 | 431 | `base/video/video.c` | 15 | +15 | -19 |
 | 433 | `host/inc/cfpu_def.h` | 13 | +10 | -8 |
 | 436 | `host/inc/host_cpu.h` | 2 | +1 | -1 |
@@ -164,4 +166,4 @@ while the owner decision ledger tracks approval. No new runtime claim is made.
 | 466 | `host/src/nt_sbmxr.c` | 6 | +48 | -0 |
 | 467 | `host/src/nt_sound.c` | 12 | +7 | -80 |
 | 468 | `host/src/nt_vga.c` | 13 | +37 | -16 |
-| **Total** | **106 files** | **15751** | **+24585** | **-24014** |
+| **Total** | **108 files** | **15758** | **+24596** | **-24023** |

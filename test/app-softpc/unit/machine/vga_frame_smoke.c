@@ -1532,6 +1532,104 @@ static void verify_text_plane_handoff(void)
     }
 }
 
+static void video_gc(unsigned index, unsigned value)
+{
+    outb(0x3ce, (half_word)index); outb(0x3cf, (half_word)value);
+}
+
+static unsigned verify_video_masks(void)
+{
+    extern IU32 read_byte_ev_glue(IU32 address);
+    extern IU32 read_word_ev_glue(IU32 address);
+    extern IU32 read_dword_ev_glue(IU32 address);
+    extern IU32 c_sas_dw_at(IU32 address);
+    extern void read_str_fwd_ev_glue(IU8 *dest, IU32 address, IU32 count);
+    extern void read_str_bwd_ev_glue(IU8 *dest, IU32 address, IU32 count);
+    unsigned failures[3] = {0}, checks[3] = {0};
+    /* Real port writes must switch away from the unmasked CPU40 writer. */
+    c_setAH(0); c_setAL(0x12); BIOS[0x42]();
+    outb(0x3c4, 2); outb(0x3c5, 15);
+    video_gc(0, 5);
+    for (unsigned set_reset = 0; set_reset < 2; ++set_reset)
+    for (unsigned function = 0; function < 4; ++function) {
+        video_gc(1, set_reset ? 15 : 0); video_gc(3, function << 3);
+        video_gc(8, 255); video_gc(5, 1); video_gc(5, 0);
+        for (unsigned mask = 0; mask < 256; ++mask) {
+            video_gc(8, 0xff); video_gc(8, mask);
+            for (unsigned plane = 0; plane < 4; ++plane) EGA_planes[0x400 + plane] = 0x5a;
+            (void)read_byte_ev_glue(0xa0100);
+            write_byte_ev_glue(0xa0100, 0xa5);
+            for (unsigned plane = 0; plane < 4; ++plane) {
+                unsigned data = set_reset ? ((5 & (1u << plane)) ? 255 : 0) : 0xa5;
+                if (function == 1) data &= 0x5a;
+                if (function == 2) data |= 0x5a;
+                if (function == 3) data ^= 0x5a;
+                unsigned expected = (data & mask) | (0x5a & (255 ^ mask));
+                ++checks[0]; failures[0] += EGA_planes[0x400 + plane] != expected;
+            }
+        }
+    }
+    video_gc(8, 0xff); video_gc(3, 0);
+    EVID_WRT_POINTERS unrotated = c_ev_write_ptr;
+    video_gc(3, 1); video_gc(3, 0);
+    ++checks[0]; failures[0] += c_ev_write_ptr.b_write != unrotated.b_write;
+    /* Each expectation comes from plane bytes and GC inputs, not GDP masks.
+       BIOS selects actual text CHAIN2 and packed CHAIN4 mappings. */
+    for (unsigned chain = 0; chain < 2; ++chain) {
+        c_setAH(0); c_setAL(chain ? 0x13 : 3); BIOS[0x42]();
+        video_gc(5, chain ? 0x48 : 0x18);
+        assert(EGA_CPU.chain == (chain ? CHAIN4 : CHAIN2));
+        unsigned base = chain ? 0xa0000 : 0xb8000;
+        for (unsigned compare = 0; compare < 16; ++compare)
+        for (unsigned care = 0; care < 16; ++care) {
+            video_gc(2, compare ^ 15); video_gc(2, compare);
+            video_gc(7, care ^ 15); video_gc(7, care);
+            for (unsigned offset = 0x100; offset < 0x108; ++offset) {
+                unsigned expected = 0;
+                for (unsigned part = 0; part < 4; ++part) {
+                    unsigned address = offset + part, result = 255;
+                    unsigned physical = chain ? address : 4 * (address & ~1u) + (address & 1);
+                    if (chain) {
+                        unsigned bits = (address * 37 + 0x53) & 255;
+                        EGA_planes[physical] = (IU8)bits;
+                        result = (care & 1) ? ((compare & 1) ? bits : (bits ^ 255)) : 255;
+                    } else {
+                        for (unsigned lane = 0; lane < 2; ++lane) {
+                            unsigned plane = (address & 1) + 2 * lane;
+                            unsigned bits = (address * 37 + plane * 61 + 0x53) & 255;
+                            EGA_planes[physical + 2 * lane] = (IU8)bits;
+                            if (care & (1u << plane)) result &= (compare & (1u << plane)) ? bits : (bits ^ 255);
+                        }
+                    }
+                    expected |= result << (8 * part);
+                }
+                unsigned actual = read_byte_ev_glue(base + offset);
+                ++checks[chain + 1]; failures[chain + 1] += (actual & 255) != (expected & 255);
+                actual = read_word_ev_glue(base + offset);
+                ++checks[chain + 1]; failures[chain + 1] += (actual & 65535) != (expected & 65535);
+                actual = c_sas_dw_at(base + offset);
+                ++checks[chain + 1]; failures[chain + 1] += actual != expected;
+                actual = read_dword_ev_glue(base + offset);
+                ++checks[chain + 1]; failures[chain + 1] += actual != expected;
+                IU8 copied[4];
+                read_str_fwd_ev_glue(copied + 3, base + offset, 4);
+                for (unsigned part = 0; part < 4; ++part) {
+                    ++checks[chain + 1];
+                    failures[chain + 1] += copied[3 - part] != ((expected >> (8 * part)) & 255);
+                }
+                read_str_bwd_ev_glue(copied, base + offset + 3, 4);
+                for (unsigned part = 0; part < 4; ++part) {
+                    ++checks[chain + 1];
+                    failures[chain + 1] += copied[3 - part] != ((expected >> (8 * part)) & 255);
+                }
+            }
+        }
+    }
+    for (unsigned group = 0; group < 3; ++group)
+        fprintf(stderr, "video masks group %u: %u/%u failed\n", group, failures[group], checks[group]);
+    return failures[0] + failures[1] + failures[2];
+}
+
 static void verify_mode2_plane_enable(void)
 {
     extern void (*bios_ch2_byte_wrt_fn)(ULONG value, ULONG offset);
@@ -2539,8 +2637,10 @@ int main(void)
     verify_virtual_text_height();
     verify_mode2_plane_enable();
     verify_chain4_mode2_planes();
+    const unsigned mask_failures = verify_video_masks();
     softpc_machine_destroy(machine);
     assert(softpc_test_remove_image(path));
     assert(colour_resolution_failures == 0);
+    assert(mask_failures == 0);
     return 0;
 }

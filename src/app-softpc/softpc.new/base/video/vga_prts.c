@@ -2255,7 +2255,7 @@ GLOBAL VOID vga_mask_register_changed IFN1(BOOL, gotBitProtection)
 #else
 #if !(defined(NTVDM) && defined(X86GFX))
 #line 2259
-	Glue_set_vid_wrt_ptrs(&mode_chain_handler_table[EGA_CPU.saved_mode_chain][state]);
+	SetWritePointers();
 #endif /* !(NTVDM && X86GFX) */
 #line 2261
 #endif /* A3CPU */

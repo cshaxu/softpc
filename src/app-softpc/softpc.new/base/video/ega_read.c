@@ -664,6 +664,8 @@ ega_read_routines_update IFN0()
 				comp3 = read_state.colour_compare & 8 ? 0 : 0xff;
 
 #ifdef CPU_40_STYLE
+				setVideodont_care(~sr_lookup[read_state.colour_dont_care]);
+				setVideocolour_comp(~sr_lookup[read_state.colour_compare]);
 				SetReadPointers(1);
 #else  /* CPU_40_STYLE */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
@@ -674,8 +676,8 @@ ega_read_routines_update IFN0()
 
 #ifdef	VGG
 			case CHAIN4:
-				setVideodont_care(( read_state.colour_dont_care & 1 ) ? 0 : 0xff);
-				setVideocolour_comp(( read_state.colour_compare & 1 ) ? 0 : 0xff);
+				setVideodont_care(( read_state.colour_dont_care & 1 ) ? 0 : 0xffffffff);
+				setVideocolour_comp(( read_state.colour_compare & 1 ) ? 0 : 0xffffffff);
 
 #ifdef CPU_40_STYLE
 				SetReadPointers(1);

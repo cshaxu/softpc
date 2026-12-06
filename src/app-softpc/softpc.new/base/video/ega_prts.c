@@ -2541,7 +2541,7 @@ GLOBAL VOID ega_mask_register_changed IFN1(BOOL, gotBitProtection)
 #else
 #if !(defined(NTVDM) && defined(MONITOR))
 #line 3026
-	Glue_set_vid_wrt_ptrs(&mode_chain_handler_table[EGA_CPU.saved_mode_chain][state]);
+	SetWritePointers();
 #endif /* !(NTVDM && MONITOR) */
 #line 3028
 #endif /* A3CPU */

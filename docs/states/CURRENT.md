@@ -2,33 +2,36 @@
 
 ## Current Work
 
-M9 T100 S8 source architecture and code quality audit is delivered for owner review.
-The owner's counter-review corrects two P1 factual claims and narrows actionable
-cleanup to three local candidates; see the S8 P2 review in the linked proposal.
+M9 T100 S9 P1 video dispatch and read-mask fixes are verified and awaiting owner acceptance.
+S8 audit delivery remains recorded; no cleanup candidate is implemented.
 Td S25 remains verified and awaiting owner acceptance. Its packet is retained
 in the [maintenance proposal](../proposals/m9-maintenance-script-migration.md#suspended-acceptance-packet).
 T100 remains open.
 
-## M9 T100 S8 Packet
+## M9 T100 S9 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner requested admission and autonomous execution of the audit as the next S of T100. |
-| Objective | Audit all non-mirror components and public test ownership for file shape, connection mechanisms, valid short circuits and special cases. |
-| Non-goals | No production patches or benchmark claims. Inspect mirror only at concrete diff-reduction boundaries. |
-| Reference Baseline | SoftPC bd4e823f, source retained from accepted T100 S7 except Td tooling. |
-| Candidate Proposal | [S8 audit scope and evidence](../proposals/m9-xp-mirror-original-first-audit.md#s8-component-quality-audit). |
-| Files And ABI Surface | All shared source/test trees, App Product, Machine and Compat, with root test/build wiring. Documentation-only delivery. |
+| Admission And Approval | Owner admits actual-path verification and minimal repairs of the three video groups. |
+| Objective | Prove and repair stale write dispatch and CHAIN2/CHAIN4 mode1 mask errors in SoftPC. |
+| Non-goals | No blind patch import, new path, guest modification, shared package or snapshot change. |
+| Reference Baseline | SoftPC 1d6b7388; NTVDM64 b4618e921 read-only comparison. |
+| Candidate Proposal | [S9 investigation](../proposals/m9-xp-mirror-original-first-audit.md#s9-video-dispatch-and-read-mask-verification). |
+| Files And ABI Surface | Six EGA/VGA and generated-reader mirrors, existing VGA fixtures; mirror manifest/evidence. No GDP or shared-package change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source research policy. |
-| Verification | Inventory frozen tracked scope, inspect live paths and fixture coverage, validate documentation and worktree. |
-| Expected Markers | Each component has a disposition, candidates cite evidence and invariants, source and binaries match baseline. |
-| Asset Needs | None. No build scratch or desktop required. |
-| Reporting Requirements | Separate source findings, measurements still required and deliberate boundary choices. |
-| Stop Conditions | Keep risky behavior or ownership changes as proposals. Preserve unrelated work and Td acceptance. |
-| Exit Criteria | Complete scope ledger and prioritized audit documented, checked, committed and pushed. T100 stays open. |
-| Original Owner Request | 准入新 S 审计所有组件，包括公共八组件：文件合并或拆分、直连与回调和队列的取舍、重复计算的短路、清理特判。镜像仅限能减少 diff 的情形。自行设定目标并执行 T100 新 S。 |
-| Similar-Issue Sweep | Compare all owners for same-thread indirection, admission and wake semantics, repeated state reads and unsupported platform or guest-specific branches. |
+| Verification | Same real register/SAS fixture before and after; x86/x64 cached EXE publication, full background and native tests. |
+| Expected Markers | Independent expected bytes fail before each confirmed fix and pass after; no skipped failures. |
+| Asset Needs | Existing immutable assets only; preserve INI/media/snapshot. |
+| Reporting Requirements | Actual production/test and XP mirror delta, negative controls, runtime limits and self-review. |
+| Stop Conditions | Investigate unsupported assumptions; no speculative fixes or new policy. |
+| Exit Criteria | Qualified dual publication, full tests, reviewed commit/push and clean workspace; await acceptance. |
+| Original Owner Request | 准入一个新S，把这三组问题在SoftPC实际路径中验证清楚，确认有错再做极简统一修复，不直接照搬补丁。老规矩，编译双EXE、发布、全量测试、提交推送、自审后等我验收。 |
+| Similar-Issue Sweep | Other write-selector transitions and mode1 byte/word/dword/copy mask consumers. |
+
+Evidence: [S9 P1](../proposals/m9-xp-mirror-original-first-audit.md#s9-p1-implementation-and-evidence).
+Dual cached publication and 392 final test passes completed; S9 remains open for acceptance.
+Scratch build/t100-s9 is retired after promoting evidence; reusable caches remain.
 
 The following admissions are retained historical records, not active work.
 
