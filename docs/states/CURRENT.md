@@ -2,30 +2,31 @@
 
 ## Current Work
 
-M9 Td S25 maintenance script migration is verified and awaiting owner acceptance.
-T100 remains open with S1-S7 closed and S8 unadmitted. Open task awaiting owner: T100.
-[Delivery and evidence](../proposals/m9-maintenance-script-migration.md#td-s25-p1-delivery).
+M9 T100 S8 source architecture and code quality audit is delivered for owner review.
+Td S25 remains verified and awaiting owner acceptance. Its packet is retained
+in the [maintenance proposal](../proposals/m9-maintenance-script-migration.md#suspended-acceptance-packet).
+T100 remains open.
 
-## M9 Td S25 Packet
+## M9 T100 S8 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance |
-| Admission And Approval | Owner approved script retirement, Node.js migration, CMD CI and full dual qualification. |
-| Objective | Eliminate maintained PowerShell scripts and the Windows CI shell dependency. |
-| Non-goals | Preserve historic ledgers, shared eight trees, App, mirror, INI, media and snapshots. No T100 closure. |
-| Reference Baseline | SoftPC 6d142b6a. |
-| Candidate Proposal | [Maintenance scripts](../proposals/m9-maintenance-script-migration.md). |
-| Files And ABI Surface | Six PowerShell scripts, three Node scripts, root CTest, Windows Lib workflow and active governance references. No product ABI change. |
-| Applicable Rules | Execution, documentation, architecture and coding rules. |
-| Verification | Cleanup safety and mirror-report comparison, dual cached build/publication, complete background/native regression, byte and diff audit. |
-| Expected Markers | No tracked PowerShell/Python scripts or live invocations, full test passes, two fresh EXEs, historical ledger bytes preserved. |
-| Asset Needs | Existing test assets and dual EXE publication. Own build/td-s25 and disposable cleanup test fixtures. Two-hour job, fifteen-minute progress budget, 1 GiB scratch. |
-| Reporting Requirements | Account for each script, test/EXE evidence, CI qualification status and final Git state. |
-| Stop Conditions | Stop on unsafe cleanup, foreign work conflicts, missing required test environment or failed qualification. |
-| Exit Criteria | Verified, reviewed, committed and pushed with task scratch removed. Await owner acceptance. |
-| Original Owner Request | 批准，准入一个 Td 按这个方案实施。删掉三个历史脚本，保留历史账本，镜像审计和清理工具连同自测迁到 JavaScript，Windows CI 改用 cmd。保持 T100 开放，验证双架构构建发布、全量测试和清理安全门禁，提交推送后等我验收。 |
-| Similar-Issue Sweep | Search the tracked and working repository including the eight public trees for script files, shell launch sites and historical references. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner requested admission and autonomous execution of the audit as the next S of T100. |
+| Objective | Audit all non-mirror components and public test ownership for file shape, connection mechanisms, valid short circuits and special cases. |
+| Non-goals | No production patches or benchmark claims. Inspect mirror only at concrete diff-reduction boundaries. |
+| Reference Baseline | SoftPC bd4e823f, source retained from accepted T100 S7 except Td tooling. |
+| Candidate Proposal | [S8 audit scope and evidence](../proposals/m9-xp-mirror-original-first-audit.md#s8-component-quality-audit). |
+| Files And ABI Surface | All shared source/test trees, App Product, Machine and Compat, with root test/build wiring. Documentation-only delivery. |
+| Applicable Rules | Execution, architecture, coding, documentation and source research policy. |
+| Verification | Inventory frozen tracked scope, inspect live paths and fixture coverage, validate documentation and worktree. |
+| Expected Markers | Each component has a disposition, candidates cite evidence and invariants, source and binaries match baseline. |
+| Asset Needs | None. No build scratch or desktop required. |
+| Reporting Requirements | Separate source findings, measurements still required and deliberate boundary choices. |
+| Stop Conditions | Keep risky behavior or ownership changes as proposals. Preserve unrelated work and Td acceptance. |
+| Exit Criteria | Complete scope ledger and prioritized audit documented, checked, committed and pushed. T100 stays open. |
+| Original Owner Request | 准入新 S 审计所有组件，包括公共八组件：文件合并或拆分、直连与回调和队列的取舍、重复计算的短路、清理特判。镜像仅限能减少 diff 的情形。自行设定目标并执行 T100 新 S。 |
+| Similar-Issue Sweep | Compare all owners for same-thread indirection, admission and wake semantics, repeated state reads and unsupported platform or guest-specific branches. |
 
 The following admissions are retained historical records, not active work.
 

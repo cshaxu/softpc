@@ -756,3 +756,195 @@ Qualification log SHA-256 (raw disposable logs are not retained):
 
 S7 delivery cd218746a12dd6e5a6e66d1551ddc4177015b151 is owner-accepted and closed.
 See the [closure audit](../history/M9-T100-S7-shared-import.md). No next S is admitted.
+
+## S8 component quality audit
+
+Freeze the tracked source and test ownership at bd4e823f. The units are the
+source and test trees for Lib, Emulator, X86 DEBUG, X86 IBMPC and App SoftPC,
+plus their repository-root assembly. App source has three audit owners:
+Product, Machine and Compat. The preserved mirror is excluded except for
+candidate reductions at a proven existing boundary. Each row needs an
+ownership disposition and evidence. Candidate changes require separate
+approval and focused equivalence/performance proof.
+
+### S8 coverage and decisions
+
+Inventory: `git ls-tree -r --name-only bd4e823f -- src test`. The shared
+trees contain 296 tracked files and 154 C translation units. Non-mirror App
+source/test contain 128 files and 86 C translation units. Eight root test files,
+root CMake and the current workflow were checked as wiring. The file counts
+freeze the comparison universe. The review unit is a component's production
+boundaries and relevant tests, not a per-line correctness certification.
+
+| Owner | Files src/test | Source review and disposition |
+| --- | --- | --- |
+| Lib Types and Base | In Lib totals below | Types aliases carry no runtime policy. Base's native/neutral input and synchronization, clock, text, process adapters use direct platform-selected functions. Keep Win32/Linux files apart. No extra dispatcher needed. |
+| Lib Console and broker | In Lib totals below | Keep Console logical sink callbacks and broker's synchronous binding/rollback. Broker owns native reader and generation; direct Console-to-broker dependency would invert ownership. Broker Win32 I/O remains separate from the logical transaction. |
+| Lib Storage | In Lib totals below | Keep synchronous direct file and medium calls, separate Win32/Linux adapters. Read-only, direct, overlay and page ownership are distinct semantics. A queue introduces completion policy not currently needed. |
+| Lib PCM/MIDI | In Lib totals below | PCM FIFO owns copied samples and feeds the device worker. Its notification only wakes the consumer. MIDI submits complete messages using native completion, so no additional software FIFO to unify with PCM. Linux unsupported endpoints remain capability boundaries. |
+| Lib KVM Base/Console/Window | 123/78 for all Lib | Keep shared four-slot ownership, separate frame/control and native wake mechanisms. Raw/translated keyboard and capture use Base/KVM direct helpers. Window native surface separation and geometry candidates below. Existing Console update comparison and frame fixtures establish retained behavior. |
+| Emulator | 28/23 | Keep executor boundary, control loop and direct Session-to-UI actions on owner thread. Frame wake, input ledger, lifecycle, provider and monitor findings below. Test entry points: machine wait/input ownership, control reconciler/state matrix, UI composition and product monitor. |
+| X86 DEBUG | 15/9 | Keep XASM32 assembly/disassembly and DEBUG's own grammar; callbacks cross machine ownership. Small repeated length scan below. The large command TU is not itself cause to expose parser state or merge with Monitor. |
+| X86 IBMPC | 13/7 | Keep entry assembly and DEBUG routing in Product. Hotkey help, chord and identifier validation have separate meanings. Keep synchronous App command/snapshot/hotkey extension callbacks. No PC-specific behavior in common KVM/Session. |
+| SoftPC Product | 8 source | Keep direct assembly/config and separate Monitor extensions. INI and Monitor syntax are separate. Config token parsing already reuses media mode validation. Main is wiring, not another owner. |
+| SoftPC Machine | 13 source | Keep machine lifetime, debug, input, snapshot image and snapshot transaction owners. Remove dead display accessors candidate; frame conversion and executor integration split candidate below. |
+| SoftPC Compat | 49 source | Preserve direct original host entry points, memory/disk/serial/parallel/BIOS service semantics, sound stream ownership, original timer scheduling and archive callbacks. No extra product dispatcher. DIB/video and archive candidates below. |
+| App tests and root | 58 App test + 8 root test files | Existing unit/integration boundaries remain. Root configures real targets, manifest/naming checks and verified public inputs. Tests to change in a follow-up are named per candidate. No duplicate coverage deletion is justified solely by similar names. |
+
+### Verified simplifications
+
+1. **Delete a dead direct path.** Whole-repo search
+   `rg -n "softpc_machine_presentation_state|softpc_platform_presentation_state"`
+   finds only declarations, the machine wrapper and its Compat implementation.
+   No App, test or mirror consumer. Remove both functions and both declarations
+   in machine/machine.c/.h and compat/video.c/platform.h. Keep the live graphics,
+   DIB and text paths. Estimate 16–22 lines removed, four files, no replacement.
+   Verify symbol and caller search, both architecture builds and existing frame
+   and snapshot regressions. No shared or mirror change.
+2. **Unify one synchronous Console transaction.** Session session.c around
+   126 and 155 duplicates pending-read cancellation, copying the completion
+   result back into pending_line and writing a separating CRLF only if the
+   reader did not complete. Extract one private function and call it directly.
+   No extra callback, queue, state or public header. Preserve no-pending success,
+   the already-completed queued line and exact error order. Expected small net
+   reduction. Test with control/session prompt fixtures and real package Console.
+3. **Read original text style once per produced text frame.** driver.c around
+   371 calls compat/video.c around 46 twice, for two distinct payloads on one
+   executor. The function assigns only cursor position/mode/phase, the two
+   spans, and underline row from original getters. Populate once and copy those
+   fields to the second descriptor. Do not copy the whole frame header or
+   substitute shared backing storage. Inside the same function, cache each
+   cursor height once. Tiny bounded improvement, not a performance claim.
+   Test split cursor, visibility, underline and mode changes on both routes.
+4. **Reuse the DEBUG line length.** x86-debug/product/command.c:1769 calculates
+   the same length repeatedly during a read-only byte dump. Read once, decrement
+   when removing the final LF, and use the retained length for the loop and
+   delimiter. Keep formatting (including existing byte formatting) unchanged.
+   Compare exact output for empty, partial, and 8/16-byte groups.
+5. **Local display query de-duplication.** Win32 geometry.c around 33 reads
+   client rect, then the shared decoration helper reads it again. Pass the
+   captured rect to an internal helper for that synchronous computation,
+   retaining existing bounds and error order. Other callers that lack a client
+   rect still obtain it once. Do not add a persistent geometry cache. Lower
+   priority than the first two; verify eight-edge, snap, restore and DPI probes.
+
+### Conditional candidates and rejected bypasses
+
+- **Latest-frame wake versus FIFO history.** Machine completion callback in
+  product/composition.c:39 ignores sequence and graphics. Session control.c:141
+  enqueues each frame wake as required FIFO work, and session.c:188/270 reads the
+  latest published state after consumption. UI ui.c:311 already avoids re-sending
+  a sequence to the same active target (status surface has its own condition).
+  This makes frame notices different from state completions. First instrument
+  consecutive pending wakes, FIFO high-water, delivery and wake failures. If it
+  matters, try only merging adjacent, still-pending frame wakes of the same
+  generation under the existing queue mutex. Never move a frame wake across
+  lifecycle/command/input barriers or swallow a reset/failure. Tests must prove
+  routing and UI restarts, target readiness, paused/reset transitions, producer
+  publication while a notice is processing, and error behavior. No replacement
+  state machine or separate queue. Keep UI delivery on the Session owner thread.
+- **Drive actions and notifications.** Session-to-UI configure/apply/format
+  works on the control thread and should stay a direct call. UI intake and
+  machine completion already use callbacks for capability inversion, with the
+  receiver choosing to enqueue copied facts. This is intentional: UI workers
+  must not mutate Session, and the executor must not take over the presentation
+  consumer. Ordinary keys can traverse both FIFOs because Session owns source
+  retirement and hotkey/monitor arbitration while Machine owns atomic guest
+  admission and execution. Control.c's inner input sink is synchronous,
+  non-owning policy injection with real isolated tests. Removing it would move
+  the policy seam into Machine or require a different fixture for no runtime
+  benefit. Command results, Monitor fixed/extension callbacks, snapshot byte
+  visitor and DEBUG rendezvous all return results to the caller; no extra queue.
+  No concrete boundary warrants promoting a direct call into a new queue or
+  replacing a necessary asynchronous FIFO with a synchronous callback.
+- **Callbacks unused by SoftPC can be real shared contracts.** Read-only NXVM
+  source search confirms MyNES supplies map_state and lifecycle_preflight, and
+  MyPC110/MyOB300 and X86-NXVM supply configure_extensions. Keep them. Machine's
+  public full-frame copy currently has only test call sites in the inspected
+  sources; report as possible API trim only after preserving atomic generation
+  and capture proof. Its observer callback holds the frame safely under the
+  exchange lock. Do not replace it with an unlocked raw pointer, duplicate
+  cross-thread reads in each test, or claim this helper costs steady-state time.
+- **Window geometry and rendering.** On each new frame component.c:573 calls
+  native resize, which ultimately calls SetWindowPos. A same-size short circuit
+  is plausible only when the live client already equals the derived target and
+  no initial fit, snap transition, DPI or explicit resize applies. Confirm
+  message and native-call counts and preserve sizing state updates. Independently
+  investigate repeated IsWindowArranged symbol resolution only if measured;
+  current missing-symbol branch is legitimate Windows capability handling.
+  Exact pixel comparisons in render.c avoid writing equal pixels; dropping
+  render solely on dimensions or guest dirty rectangles would miss palette,
+  text, font and cursor effects. VM's existing dirty gate already skips clean
+  frames. For dirty graphics, palette expansion into a complete frame and
+  Window comparison against the retained native surface are separate work.
+  A small per-frame RGB palette expansion table is a benchmark candidate,
+  preserving exact values and complete frame ownership, not partial copying.
+  Mouse-triggered refresh preserves a documented V7 virtual path. Use the
+  existing performance Queue for measurement instead of comparing pointer or
+  motion alone and suppressing refresh.
+- **Storage and snapshots.** verify_base in media_snapshot.c is called before
+  mutating machine configuration and again on the actual reopened attachment.
+  Repeated hashing is real, but it checks different observations. Only a
+  stable handle/identity proof could eliminate the second read. Preserve
+  byte/count/position and rollback/error behavior; existing performance Queue
+  already covers this. Do not merge archive lifetime/capture with wire length
+  counting just to skip its dry run. Do not cache a pathname hash.
+- **Special-case classification.** Keep guest-visible distinctions (V7 full
+  redraw, original screen/painter readiness, split cursor shapes, device/BIOS
+  mappings) and platform capability changes (snap, raw vs cooked Console,
+  unsupported backends). Console console.c:194 uses two expressions for one
+  representability rule (full-height logical cursor becomes hidden on this
+  route). If touched, use one named predicate and test encoded native bounds;
+  do not silently change the display rule. X86 IBMPC's zero-key help row is
+  an explicit help-only entry supplied by another product, not a hidden device
+  exception. Separate failure and unsupported behavior from speculative
+  handler pruning. No concrete guest-name or RDP-specific patch to the public
+  code was found in the inspected presentation, input and lifecycle routes.
+
+### File ownership and mirror boundary
+
+- **First consolidation is intra-file**, Session prompt cancellation. Avoid
+  collapsing session/control, control_state and presentation_plan: event queue
+  and physical key policy, planning, and the run loop should not acquire new
+  cross-dependencies. If keyboard policy grows, split its ledger from the FIFO
+  under the same Session owner and test both without exposing queue state.
+- **Best ordered split candidate:** Win32 KVM Window component.c separates
+  native surface lifetime/render/present (169–235 and 536–605) from worker,
+  message dispatch and input. Sketch a private surface contract before splitting;
+  no benefit if most worker state must be exported. Existing geometry, mouse,
+  input and portable render files are already justified separations. A smaller
+  candidate is moving SoftPC driver frame extraction into one Machine-local
+  translation unit with driver lifecycle and dispatch remaining in driver.c.
+  Do not combine Lib frame types with App painter structures.
+- **Defer medium-priority splits:** devices/archive.c wire field tables and
+  encode/decode are separable from logical capture/restore when private state
+  can stay private. Keep one wire-version owner and byte-identical snapshot
+  fixtures. x86-debug command.c is large but parser context/continuations are
+  shared; split only a cohesive group with a private interface small enough to
+  justify the move. No clear production file pair merits a wholesale merge.
+- **Mirror diff:** checked C-VID/GDP ABI, CHAIN2 painters and native audio
+  handoff as candidate seams, using the pinned XP owners and accepted T100
+  ledger. GDP raw offset restoration conflicts with x64 pointer slots, CHAIN2
+  pointer/stride pairs are behaviorally coupled, and restoring the XP native
+  MIDI ring would duplicate the current Lib endpoint. Existing witness IDs
+  R0254/R0263, R0589/R0593 and R0667 record why. Removing the unused
+  presentation accessors and simplifying frame metadata work affect Compat/
+  Machine only. No reduction of existing mirror diff is established in this
+  scoped audit. No claim of a new full mirror review.
+
+Recommended order: dead accessors and local Session dedup first, then the small
+short circuits as an independent useful batch. Profile frame wakes/geometry/
+pixel conversion with the existing performance candidate before changing their
+behavior. Structural splits come last and only if the private interfaces stay
+small. Source findings are static; no new runtime timing or guest result is
+claimed. Existing verification names are follow-up plans. This S delivers a
+review and does not fold undocumented repairs into the accepted baseline.
+
+### S8 P1 verification
+
+The documentation-governance, whitespace and build-residue checks pass.
+The baseline-to-delivery diff touches documentation only. Source and tests,
+including all eight shared trees and the XP mirror, package binaries and build
+wiring are unchanged. No new build, runtime test or speed measurement is
+required for this audit-only delivery. Td S25 remains awaiting acceptance and
+T100 remains open.

@@ -75,3 +75,30 @@ public packages retain their existing interpreter dependencies.
 The completed jobs were joined before the exact task directory was previewed
 and removed with the new tool. Only reusable caches remain under build.
 T100 remains open. Td S25 awaits owner acceptance.
+
+## Suspended acceptance packet
+
+M9 Td S25 maintenance script migration is verified and awaiting owner acceptance.
+T100 remains open with S1-S7 closed and S8 unadmitted. Open task awaiting owner: T100.
+[Delivery and evidence](../proposals/m9-maintenance-script-migration.md#td-s25-p1-delivery).
+
+## M9 Td S25 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance |
+| Admission And Approval | Owner approved script retirement, Node.js migration, CMD CI and full dual qualification. |
+| Objective | Eliminate maintained PowerShell scripts and the Windows CI shell dependency. |
+| Non-goals | Preserve historic ledgers, shared eight trees, App, mirror, INI, media and snapshots. No T100 closure. |
+| Reference Baseline | SoftPC 6d142b6a. |
+| Candidate Proposal | [Maintenance scripts](../proposals/m9-maintenance-script-migration.md). |
+| Files And ABI Surface | Six PowerShell scripts, three Node scripts, root CTest, Windows Lib workflow and active governance references. No product ABI change. |
+| Applicable Rules | Execution, documentation, architecture and coding rules. |
+| Verification | Cleanup safety and mirror-report comparison, dual cached build/publication, complete background/native regression, byte and diff audit. |
+| Expected Markers | No tracked PowerShell/Python scripts or live invocations, full test passes, two fresh EXEs, historical ledger bytes preserved. |
+| Asset Needs | Existing test assets and dual EXE publication. Own build/td-s25 and disposable cleanup test fixtures. Two-hour job, fifteen-minute progress budget, 1 GiB scratch. |
+| Reporting Requirements | Account for each script, test/EXE evidence, CI qualification status and final Git state. |
+| Stop Conditions | Stop on unsafe cleanup, foreign work conflicts, missing required test environment or failed qualification. |
+| Exit Criteria | Verified, reviewed, committed and pushed with task scratch removed. Await owner acceptance. |
+| Original Owner Request | 批准，准入一个 Td 按这个方案实施。删掉三个历史脚本，保留历史账本，镜像审计和清理工具连同自测迁到 JavaScript，Windows CI 改用 cmd。保持 T100 开放，验证双架构构建发布、全量测试和清理安全门禁，提交推送后等我验收。 |
+| Similar-Issue Sweep | Search the tracked and working repository including the eight public trees for script files, shell launch sites and historical references. |
