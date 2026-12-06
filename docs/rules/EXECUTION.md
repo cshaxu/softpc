@@ -126,21 +126,24 @@ historical raw build paths are not a retention promise. Failed experiments
 must not become permanently retained directories. Reusable probes belong in
 tools/test source rather than an indefinitely retained build script.
 
-Use `tools/Clean-Build.ps1` to preview, then apply exact disposable child names
-with explicit `-Apply -Quiescent` confirmation. The caller must verify there
-are no jobs using those targets; confirmation is not automatic process detection.
+Use `node tools/Clean-Build.mjs <child>...` to preview, then apply those exact
+disposable child names with `node tools/Clean-Build.mjs --apply --quiescent <child>...`.
+The caller must verify that the targets are idle before confirming.
 Never delete build itself, the two caches, reparse targets, user configuration,
 guest media or another live task's files. If legacy build/output/softpc.ini
 exists, stop for owner relocation rather than treating it as disposable data.
 Do not purge/migrate a user-wide ccache that may belong to other repositories.
 
-Before governance/task closure run `tools/Clean-Build.ps1 -Check`; no non-cache
+Before governance/task closure run `node tools/Clean-Build.mjs --check`. No non-cache
 build child may remain. During an interrupted numeric T, only the currently
 active packet's explicitly named scratch may remain until its work ends. The
 configure step enforces Ninja containment and compiler-cache routing. Cleanup
-and its residue check have one owner, `Clean-Build.ps1`; do not duplicate that
+and its residue check have one owner, `Clean-Build.mjs`; do not duplicate that
 policy in preset parsers or documentation validators. Its selftest exercises
-the real script in-process, including unsafe deletion rejection.
+the real implementation in-process, including unsafe deletion rejection. Node.js
+is needed for this CTest gate and the two maintenance tools. Configure, compile,
+publication and standalone shared packages use their existing toolchains. The
+optional mirror report runs via `node tools/Audit-MirrorDiff.mjs --original-root <directory>`.
 Raw traces are never committed as fixtures or product inputs.
 
 ### Build timestamp freshness
@@ -192,7 +195,7 @@ T14 and above. No future task may reuse an earlier T number.
 
 Only an admitted Td may edit `docs/rules/`. Before any closure, run:
 
-```powershell
+```cmd
 cmake -DSOFTPC_SOURCE_DIR=. -P tools/Verify-DocumentationGovernance.cmake
 ```
 
