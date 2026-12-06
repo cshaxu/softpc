@@ -7,8 +7,10 @@ Open task awaiting owner: T100.
 Owner accepts and closes [S11](../history/M9-T100-S11-default-dac-width.md):
 "本s验收通过 批准收口本s 保持t开放".
 S11 delivery 3c0737cb remains the production/EXE baseline, with392/392 tests.
-S10 deliveries 2a2bd54b and b02e098d remain awaiting owner disposition;
-its investigation and DOS 3.30 media delivery are not closed by this decision.
+Owner accepts and closes [S10](../history/M9-T100-S10-win101-command.md),
+including deliveries 2a2bd54b and b02e098d. All admitted T100 subtasks S1-S11
+are closed; S8's audit required no implementation. T100 explicitly remains
+open for later owner-admitted subtasks. S12 is the next unused S, not admitted.
 Td S25 remains awaiting acceptance. No new S or T is admitted.
 
 The following admissions are retained historical records, not active work.

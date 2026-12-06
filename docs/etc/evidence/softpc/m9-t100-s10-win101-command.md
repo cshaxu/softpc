@@ -1,5 +1,9 @@
 # T100 S10: Windows 1.01 COMMAND input investigation
 
+Owner accepts and closes both deliveries on 2026-12-06; see the
+[closure record](../../../history/M9-T100-S10-win101-command.md).
+The delivery-stage acceptance statements below are historical. T100 remains open.
+
 ## Boundary and reproduction
 
 Investigation baseline: 8f6a95c1, with S9 product code at 18514f29.
