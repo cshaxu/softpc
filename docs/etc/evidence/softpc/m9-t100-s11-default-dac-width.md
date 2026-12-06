@@ -2,8 +2,9 @@
 
 Owner request: 在当前t任务准入新s修复这个bug.
 
-Status: verified executor delivery; awaiting owner acceptance, not closed.
-Baseline: 2a2bd54b. [Current packet](../../../states/CURRENT.md) owns execution.
+Status: owner-accepted and closed; T100 remains open.
+[Closure audit](../../../history/M9-T100-S11-default-dac-width.md) records the decision.
+Baseline: 2a2bd54b. The [retained packet](../../../history/M9-T100-S11-default-dac-width.md#retained-admission-packet) records execution scope.
 [Investigation](m9-t100-owner-decisions.md#win31-fullscreen-dos-text-dac-width-investigation)
 proves six-bit default values interpreted under retained eight-bit C1.
 
@@ -103,6 +104,6 @@ owner, no original media edits, and no unrelated implementation. State
 preservation and explicit eight-bit reentry are asserted; real Win31 mode
 roundtrips prove the visible colour contract. Tests and both publications
 travel with this independent S11 P1. Disposable scripts/logs are retired after
-all owned jobs exit, with cleanup preview/apply/check. Owner manual acceptance
-is still pending; neither S11 nor T100 is claimed closed. S10's prior delivered
+all owned jobs exit, with cleanup preview/apply/check. At P1 delivery, owner manual acceptance
+was pending; that delivery did not claim S11 or T100 closed. S10's prior delivered
 investigation is retained without deciding its acceptance.

@@ -14,7 +14,7 @@ allocates a numeric task identifier.
 Td S25 [script migration](../proposals/m9-maintenance-script-migration.md)
 is verified and still awaiting owner acceptance; it is not a new candidate.
 
-T100 remains open after owner closure of S9. Its mirror review is
+T100 remains open after owner closure of [S11](../history/M9-T100-S11-default-dac-width.md). Its mirror review is
 retained in the [T100 proposal](../proposals/m9-xp-mirror-original-first-audit.md#remaining-work-after-s3-owner-closure),
 completed through S4; S5 Compat simplification and S6 Monitor argument repair
 and S7 shared import are closed. S8 audit is delivered; S9 video fixes are owner-accepted and closed. This is not another T candidate.

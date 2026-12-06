@@ -2,35 +2,15 @@
 
 ## Current Work
 
-T100 S11 is implemented and verified; awaiting owner acceptance.
-The single BIOS default-palette repair restores Win3.1 fullscreen DOS text
-brightness. Dual EXEs are published; 392/392 full tests pass. See
-[S11 delivery evidence](../etc/evidence/softpc/m9-t100-s11-default-dac-width.md).
-S10 investigation remains delivered and awaits owner disposition; its
-[packet and evidence](../etc/evidence/softpc/m9-t100-s10-win101-command.md)
-are retained without claiming closure. S9 remains accepted and closed.
-T100 remains open; Td S25 remains awaiting acceptance.
+No implementation subtask is active.
+Open task awaiting owner: T100.
+Owner accepts and closes [S11](../history/M9-T100-S11-default-dac-width.md):
+"本s验收通过 批准收口本s 保持t开放".
+S11 delivery 3c0737cb remains the production/EXE baseline, with392/392 tests.
+S10 deliveries 2a2bd54b and b02e098d remain awaiting owner disposition;
+its investigation and DOS 3.30 media delivery are not closed by this decision.
+Td S25 remains awaiting acceptance. No new S or T is admitted.
 
-## M9 T100 S11 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner: 在当前t任务准入新s修复这个bug. Approves the demonstrated single BIOS default-palette initialization repair and established dual build/publication/test/commit/push delivery. |
-| Objective | Default BIOS DAC tables initialize matching six-bit width after an eight-bit Windows mode, restoring fullscreen DOS text brightness. |
-| Non-goals | No brightness compensation, Win3.1 branch, new state owner, shared/Compat/Machine change, firmware/media/INI edit, snapshot schema change or unrelated repair. |
-| Reference Baseline | 2a2bd54b; existing investigation at 8f6a95c1. |
-| Candidate Proposal | [T100 proposal](../proposals/m9-xp-mirror-original-first-audit.md); [Probe evidence and minimal design](../etc/evidence/softpc/m9-t100-owner-decisions.md#win31-fullscreen-dos-text-dac-width-investigation); [S11 record](../etc/evidence/softpc/m9-t100-s11-default-dac-width.md). |
-| Files And ABI Surface | base/video/vga_vide.c:init_vga_dac; existing VGA and Win31 runtime tests; mirror manifest and evidence. No new ABI. |
-| Applicable Rules | Documentation reading set, execution/architecture/coding/document rules and source research policy; approved narrow mirror BIOS repair. |
-| Verification | Before/after negative controls; all three default tables; port-owned width/mask, preserved index/enable/other C1 bits, explicit eight-bit reentry; real Win31 fullscreen palette; dual cached builds/publication and full background/native suites. |
-| Expected Markers | Old code fails six-bit/default-colour assertions; final text RGB A8A8A8 and FCFCFC; eight-bit graphics remains intact. |
-| Asset Needs | Own build/t100-s11 only, two-hour job/fifteen-minute no-progress budgets; hidden jobs, runtime overlays, preserve original media/configuration and concurrent work. |
-| Reporting Requirements | Actual production/test and mirror diff, negative controls, full results, hashes, self-review and limitations. |
-| Stop Conditions | No speculative scope expansion or unexplained test failure; inspect actual changed paths before delivery. |
-| Exit Criteria | Qualified dual publication, all required tests, independent P commit/push and self-review; await owner acceptance. |
-| Original Owner Request | 在当前t任务准入新s修复这个bug |
-| Similar-Issue Sweep | All init_vga_dac callers and C1 width/mask writers, bootstrap and snapshot restore; retain explicit eight-bit programming. |
 The following admissions are retained historical records, not active work.
 
 Owner additionally admits the standalone clock lifecycle repair within S4:
