@@ -3,6 +3,8 @@
 ## Current Work
 
 M9 T100 S8 source architecture and code quality audit is delivered for owner review.
+The owner's counter-review corrects two P1 factual claims and narrows actionable
+cleanup to three local candidates; see the S8 P2 review in the linked proposal.
 Td S25 remains verified and awaiting owner acceptance. Its packet is retained
 in the [maintenance proposal](../proposals/m9-maintenance-script-migration.md#suspended-acceptance-packet).
 T100 remains open.

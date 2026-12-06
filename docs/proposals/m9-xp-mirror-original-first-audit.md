@@ -791,7 +791,7 @@ boundaries and relevant tests, not a per-line correctness certification.
 | SoftPC Compat | 49 source | Preserve direct original host entry points, memory/disk/serial/parallel/BIOS service semantics, sound stream ownership, original timer scheduling and archive callbacks. No extra product dispatcher. DIB/video and archive candidates below. |
 | App tests and root | 58 App test + 8 root test files | Existing unit/integration boundaries remain. Root configures real targets, manifest/naming checks and verified public inputs. Tests to change in a follow-up are named per candidate. No duplicate coverage deletion is justified solely by similar names. |
 
-### Verified simplifications
+### Local simplification candidates
 
 1. **Delete a dead direct path.** Whole-repo search
    `rg -n "softpc_machine_presentation_state|softpc_platform_presentation_state"`
@@ -808,23 +808,27 @@ boundaries and relevant tests, not a per-line correctness certification.
    No extra callback, queue, state or public header. Preserve no-pending success,
    the already-completed queued line and exact error order. Expected small net
    reduction. Test with control/session prompt fixtures and real package Console.
-3. **Read original text style once per produced text frame.** driver.c around
+3. **Text style reuse, downgraded after counter-review.** driver.c around
    371 calls compat/video.c around 46 twice, for two distinct payloads on one
    executor. The function assigns only cursor position/mode/phase, the two
    spans, and underline row from original getters. Populate once and copy those
    fields to the second descriptor. Do not copy the whole frame header or
    substitute shared backing storage. Inside the same function, cache each
-   cursor height once. Tiny bounded improvement, not a performance claim.
+   cursor height once. However these getters are field macros (gvi.h:267-273),
+   not expensive queries. The current two calls already share one assignment
+   authority; hand-copying fields creates a second maintenance list. Retain the
+   current implementation unless measurement justifies a simpler alternative.
    Test split cursor, visibility, underline and mode changes on both routes.
 4. **Reuse the DEBUG line length.** x86-debug/product/command.c:1769 calculates
    the same length repeatedly during a read-only byte dump. Read once, decrement
    when removing the final LF, and use the retained length for the loop and
    delimiter. Keep formatting (including existing byte formatting) unchanged.
    Compare exact output for empty, partial, and 8/16-byte groups.
-5. **Local display query de-duplication.** Win32 geometry.c around 33 reads
+5. **Local display query de-duplication, conditional.** Win32 geometry.c around 33 reads
    client rect, then the shared decoration helper reads it again. Pass the
    captured rect to an internal helper for that synchronous computation,
-   retaining existing bounds and error order. Other callers that lack a client
+   retaining existing bounds. Removing a native query necessarily removes its
+   failure opportunity; exact error-order equivalence is not established. Other callers that lack a client
    rect still obtain it once. Do not add a persistent geometry cache. Lower
    priority than the first two; verify eight-edge, snap, restore and DPI probes.
 
@@ -866,10 +870,11 @@ boundaries and relevant tests, not a per-line correctness certification.
   exchange lock. Do not replace it with an unlocked raw pointer, duplicate
   cross-thread reads in each test, or claim this helper costs steady-state time.
 - **Window geometry and rendering.** On each new frame component.c:573 calls
-  native resize, which ultimately calls SetWindowPos. A same-size short circuit
-  is plausible only when the live client already equals the derived target and
-  no initial fit, snap transition, DPI or explicit resize applies. Confirm
-  message and native-call counts and preserve sizing state updates. Independently
+  the resize helper, but component.c:287-290 already returns when the source
+  surface dimensions match. The previous claim of a native resize per frame
+  was incorrect; withdraw that redundant-short-circuit candidate. A different
+  source size that rounds to the same target is not proof of worthwhile waste.
+  Preserve sizing state updates. Independently
   investigate repeated IsWindowArranged symbol resolution only if measured;
   current missing-symbol branch is legitimate Windows capability handling.
   Exact pixel comparisons in render.c avoid writing equal pixels; dropping
@@ -893,8 +898,9 @@ boundaries and relevant tests, not a per-line correctness certification.
   redraw, original screen/painter readiness, split cursor shapes, device/BIOS
   mappings) and platform capability changes (snap, raw vs cooked Console,
   unsupported backends). Console console.c:194 uses two expressions for one
-  representability rule (full-height logical cursor becomes hidden on this
-  route). If touched, use one named predicate and test encoded native bounds;
+  representability rule (a full-height logical cursor uses an inverted range;
+  the broker maps that range to 100 percent height, not hidden). If touched,
+  use one named predicate and test encoded native bounds;
   do not silently change the display rule. X86 IBMPC's zero-key help row is
   an explicit help-only entry supplied by another product, not a hidden device
   exception. Separate failure and unsupported behavior from speculative
@@ -932,8 +938,9 @@ boundaries and relevant tests, not a per-line correctness certification.
   Machine only. No reduction of existing mirror diff is established in this
   scoped audit. No claim of a new full mirror review.
 
-Recommended order: dead accessors and local Session dedup first, then the small
-short circuits as an independent useful batch. Profile frame wakes/geometry/
+Recommended order: dead accessors, local Session dedup and DEBUG length reuse
+first. Leave text-style copying and native-query restructuring out of that
+batch; their simplicity benefit is not established. Profile frame wakes/geometry/
 pixel conversion with the existing performance candidate before changing their
 behavior. Structural splits come last and only if the private interfaces stay
 small. Source findings are static; no new runtime timing or guest result is
@@ -948,3 +955,44 @@ including all eight shared trees and the XP mirror, package binaries and build
 wiring are unchanged. No new build, runtime test or speed measurement is
 required for this audit-only delivery. Td S25 remains awaiting acceptance and
 T100 remains open.
+
+### S8 P2 counter-review
+
+Owner request: 再次审计，看看结论是否坚固。 Reviewed against 661b0927,
+with no source/test/binary changes. This is a challenge of the P1 decisions,
+not another all-lines audit or a new runtime qualification.
+
+- Confirmed dead-accessor evidence: tracked src/test search contains exactly
+  the two declarations, two definitions and the wrapper's sole forwarding call.
+  The earlier 16-22 line deletion estimate remains an implementation estimate.
+  This is a local unused path, not permission to prune public callbacks.
+- Session's two cancellation blocks are identical and occur under the same
+  pending-line condition. Preserve cancellation failure before assignment,
+  assignment before CRLF, and completed-line ownership. Existing relevant
+  fixture is test/emulator/session/session_monitor_smoke.c, including its
+  cancellation stub and result/pending-text checks; add a matrix for both
+  call paths if implemented. No runtime equivalence test was run this round.
+- DEBUG v() owns its local string; after trimming LF, its print loop does not
+  mutate it. One retained length is a sound local simplification. Preserve the
+  existing byte formatting and final newline; no speed claim is established.
+- Corrected two factual errors in P1: Window already short-circuits unchanged
+  source dimensions; the Console full-cell range maps to 100 percent height.
+  Broker source at console.c:802-806 and its console_smoke.c full-cell case
+  corroborate the latter. Neither observation warrants a new production fix.
+- Text getter macros are direct field reads. Duplicating their field list in
+  the driver is not a demonstrated simplification. Geometry query elimination
+  likewise changes a native failure observation and remains optional research.
+- Adjacent frame-wake coalescing has no equivalence proof yet. control.c:38-72
+  can allocate and signal for each enqueue; its failure fixture injects both.
+  take() drains FIFO before latched faults and resets the manual-reset event
+  only when both are empty. Any proposal must explain changed allocation/signal
+  failure opportunities, wake preservation and publication concurrent with
+  consumption. Same generation and adjacency alone do not settle that contract.
+- File splits remain design candidates, not confirmed defects. No small private
+  surface API or measured maintenance benefit has been demonstrated. Retain
+  current files rather than expose context just to shorten a translation unit.
+
+Disposition: three well-supported local cleanup candidates; two downgraded
+micro-optimizations; one withdrawn existing-short-circuit claim; corrected
+Console semantics. Existing ownership/queue retention remains supported by
+the inspected call chains. Do not call the entire P1 list implementation-ready.
