@@ -106,6 +106,35 @@ failure/success independently of diagnostic pause. Documentation governance and
 whitespace checks pass. Disposable probes, logs and media are removed after
 these bounded results are promoted; S10 remains open for owner disposition.
 
+## Owner-requested local media delivery
+
+Owner subsequently requests the DOS 3.30 + Windows 1.01 image in the same
+external media directory for manual testing. This is a local artifact delivery,
+not a repository guest import or another production implementation task; S11's
+pending acceptance and CURRENT packet remain untouched.
+
+Reconstructed `dos330-win101-10m.img`, 10,321,920 bytes, using the existing
+DOS 3.30 disk's FORMAT /S on an isolated copy. Unlike the earlier floppy-booted
+control, the delivered image boots directly from its own hard disk, with no
+floppy attached. IO.SYS, MSDOS.SYS and COMMAND.COM match the supplied DOS disk
+byte-for-byte. All 31 Windows files match the original Windows directory after
+read-back. A simple AUTOEXEC/CONFIG and the original WIN.BAT provide a DOS
+prompt and `win` launch without SETVER or another DOS installation.
+
+The actual x64 runtime at 3c0737cb boots the final image with runtime overlay,
+launches Windows through `win`, runs C:\\COMMAND.COM and types VER. The captured
+frame shows the echoed command, `MS-DOS Version 3.30`, and a new prompt. Probe
+exit=0. This is a real guest/runtime check, not native Window/Session or an x86
+qualification. No emulator source, production test or EXE change was needed.
+
+Delivered image SHA-256:
+d32b00074ad57d8085c10bda04642ba1cb6f0f4f9bb83c389de2bb863f49b769.
+The destination hash matches the verified source. The original DOS 6.22 disk
+retains its recorded hash, and no existing INI or image is overwritten. Local
+scratch build/t100-s10-media is removed after delivery; the user-owned new image
+is retained outside the repository. Documentation governance and whitespace
+checks pass. Manual acceptance is left to the owner.
+
 ## Retained S10 admission packet
 
 | Field | Required record |
