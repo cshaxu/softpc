@@ -1137,3 +1137,12 @@ S9 is delivered for owner acceptance, not closed. T100 remains open and Td S25
 acceptance is unchanged. Scratch controls/logs are summarized here and removed
 before delivery; caches remain. No new DOS/Win3.1/Win95 interactive acceptance
 is claimed beyond the identified register/SAS and existing integration tests.
+
+### S9 P2 owner acceptance and closure
+
+Owner reports that the old SoftPC program reproduced the Win95 Setup input-caret
+problem and the new program fixes it, then explicitly directs S9 closure. This
+adds owner-observed guest acceptance to the prior automated evidence; architecture
+and old EXE hash were not specified. S9 is closed, T100 remains open. See the
+[completion audit](../history/M9-T100-S9-video-dispatch-read-masks.md). The P1
+statement about no interactive acceptance describes the earlier delivery boundary.

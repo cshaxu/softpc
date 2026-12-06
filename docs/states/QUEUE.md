@@ -11,10 +11,13 @@ allocates a numeric task identifier.
 
 ## Previously admitted
 
-T100 remains open after owner closure of S7. Its mirror review is
+Td S25 [script migration](../proposals/m9-maintenance-script-migration.md)
+is verified and still awaiting owner acceptance; it is not a new candidate.
+
+T100 remains open after owner closure of S9. Its mirror review is
 retained in the [T100 proposal](../proposals/m9-xp-mirror-original-first-audit.md#remaining-work-after-s3-owner-closure),
 completed through S4; S5 Compat simplification and S6 Monitor argument repair
-and S7 shared import are closed. S8 audit is delivered; S9 is admitted in CURRENT. This is not another T candidate.
+and S7 shared import are closed. S8 audit is delivered; S9 video fixes are owner-accepted and closed. This is not another T candidate.
 
 Owner closes Td S22 [build-cache governance](../history/M9-Td-S22-build-cache-governance.md).
 It is not an outstanding candidate or active task.
