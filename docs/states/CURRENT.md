@@ -2,7 +2,7 @@
 
 ## Current Work
 
-S12 is active under T100.
+No implementation subtask is active.
 Open task awaiting owner: T100.
 Owner accepts and closes [S11](../history/M9-T100-S11-default-dac-width.md):
 "本s验收通过 批准收口本s 保持t开放".
@@ -10,31 +10,10 @@ S11 delivery 3c0737cb remains the production/EXE baseline, with392/392 tests.
 Owner accepts and closes [S10](../history/M9-T100-S10-win101-command.md),
 including deliveries 2a2bd54b and b02e098d. All admitted T100 subtasks S1-S11
 are closed; S8's audit required no implementation. T100 explicitly remains
-open for later owner-admitted subtasks.
-Td S25 remains awaiting acceptance.
-
-## M9 T100 S12 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner requests implementation, remote verification, and S12 closure after qualification. |
-| Objective | Separate build from dual-EXE publication and supervise the native package test process tree. |
-| Non-goals | Product, shared corpus, guest, and existing formal package byte changes. |
-| Reference Baseline | SoftPC d396cf17 and read-only Win16style 4b879c08 T41 S1–S2. |
-| Candidate Proposal | [Build, test and publication tools](../proposals/m9-build-test-publication-tools.md). |
-| Files And ABI Surface | Root CMake and CMD, tool scripts, test orchestration and documentation. Product ABI unchanged. |
-| Applicable Rules | Execution, architecture, coding and documentation rules. |
-| Verification | Transaction positive and negative cases, supervisor probes, cached dual builds and regression, formal asset hashes. |
-| Expected Markers | Exact test outcomes, transaction recovery and baseline formal hashes. |
-| Asset Needs | Read-only formal package and media. Own build/t100-s12 scratch, two hours per job and 15 minutes without progress. |
-| Reporting Requirements | Entry point dispositions, callers, reasons and verification results. |
-| Stop Conditions | Unverified package replacement, unexpected tracked edits or unowned running work. |
-| Exit Criteria | Applicable checks pass, scratch cleaned, delivery committed and remote verified. |
-| Original Owner Request | Execute a build, test and publication tooling migration using Win16style T41 S1–S2 as read-only reference. Close S12 and keep T100 open. |
-| Similar-Issue Sweep | Git-tracked tools, scripts, CI, C helper entry points, build/test callers and publication paths. |
-
-### Retained admissions
+open for later owner-admitted subtasks. S12 is closed at implementation
+186bfd6c after dual-width qualification and independently checked temporary
+publication. See [S12](../history/M9-T100-S12-build-test-publication-tools.md).
+S13 is the next unused S. Td S25 remains awaiting acceptance.
 
 The following admissions are retained historical records, not active work.
 

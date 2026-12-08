@@ -19,7 +19,9 @@ retained in the [T100 proposal](../proposals/m9-xp-mirror-original-first-audit.m
 completed through S4; S5 Compat simplification and S6 Monitor argument repair
 and S7 shared import are closed. S8 audit is closed without implementation;
 S9-S11 are owner-accepted and closed, including S10's investigation and local
-media delivery. All admitted T100 subtasks are closed; later S admission remains
+media delivery. [S12](../history/M9-T100-S12-build-test-publication-tools.md)
+completed build, test and publication tool migration. All admitted T100
+subtasks are closed; later S admission remains
 with the owner. This is not another T candidate.
 
 Owner closes Td S22 [build-cache governance](../history/M9-Td-S22-build-cache-governance.md).
