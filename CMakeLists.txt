@@ -335,10 +335,8 @@ add_executable(softpcvm
 target_link_libraries(softpcvm PRIVATE softpc-vm)
 target_link_libraries(softpcvm PRIVATE x86-ibmpc-product types storage)
 
-# The standalone distribution keeps its two host-width launchers together.
-# The adjacent softpc.ini is deliberately user-owned configuration, never a
-# CMake template or package-generation output.
-set(SOFTPC_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/binary")
+# Build and test a candidate before the publication tool touches the distribution.
+set(SOFTPC_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/package")
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     set(SOFTPC_LAUNCHER_NAME softpc32)
 else()
@@ -848,6 +846,9 @@ foreach(softpc_test_target IN LISTS SOFTPC_TEST_TARGETS)
 endforeach()
 
 add_executable(softpc-package-smoke test/app-softpc/integration/package_smoke.c)
+# Use the released layout and immutable media with a disposable overlay configuration.
+file(GENERATE OUTPUT "${SOFTPC_OUTPUT_DIRECTORY}/softpc.ini" CONTENT
+    "memory_mb=16\nhard_disk=${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\nhard_disk_mode=overlay\ndisplay=window\nconsole_control=1\n")
 target_include_directories(softpc-package-smoke PRIVATE src)
 target_link_libraries(softpc-package-smoke PRIVATE base)
 add_dependencies(softpc-package-smoke softpcvm)
@@ -863,11 +864,14 @@ if(CMAKE_SIZEOF_VOID_P EQUAL 4)
 else()
     set(SOFTPC_TEST_WIDTH_LABEL x64)
 endif()
-add_test(NAME "app-softpc/integration/package_smoke" COMMAND softpc-package-smoke)
-add_test(NAME "app-softpc/integration/package_smoke/compact_console" COMMAND softpc-package-smoke --compact-console)
+add_test(NAME "app-softpc/integration/package_smoke" COMMAND "${CMAKE_COMMAND}"
+    "-DPROGRAM=$<TARGET_FILE:softpc-package-smoke>" -P "${CMAKE_SOURCE_DIR}/tools/Run-PackageTest.cmake")
+add_test(NAME "app-softpc/integration/package_smoke/compact_console" COMMAND "${CMAKE_COMMAND}"
+    "-DPROGRAM=$<TARGET_FILE:softpc-package-smoke>" -DMODE=--compact-console
+    -P "${CMAKE_SOURCE_DIR}/tools/Run-PackageTest.cmake")
 set_tests_properties("app-softpc/integration/package_smoke" "app-softpc/integration/package_smoke/compact_console" PROPERTIES
     LABELS "integration;app-softpc;desktop;${SOFTPC_TEST_WIDTH_LABEL}"
-    TIMEOUT 90
+    TIMEOUT 105
     RESOURCE_LOCK "softpc-package-desktop"
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 

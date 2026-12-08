@@ -14,24 +14,31 @@ for %%T in (cmake.exe ninja.exe ccache.exe gcc.exe i686-w64-mingw32-gcc.exe) do 
         goto done
     )
 )
-call :build x86
+set "tree_x86=build/.ninja/gcc-x86-release"
+set "tree_x64=build/.ninja/gcc-x64-release"
+call :build x86 "%tree_x86%"
 if errorlevel 1 goto failed
-call :build x64
+call :build x64 "%tree_x64%"
 if errorlevel 1 goto failed
+cmake.exe "-DCANDIDATE32=%CD%/%tree_x86%/package/softpc32.exe" "-DCANDIDATE64=%CD%/%tree_x64%/package/softpc64.exe" "-DDEST=%CD%/assets/binary" "-DWORK=%CD%/build/publish-transaction" -P tools\Publish.cmake
+set "build_result=%errorlevel%"
+rd "%CD%\build\publish-transaction" 2>nul
+if not "%build_result%"=="0" goto report_failure
 set "build_result=0"
 echo Published assets\binary\softpc32.exe and softpc64.exe.
 goto done
 
 :build
-echo Building and publishing %1...
-cmake.exe --preset ninja-ccache-gcc-%1-release
+echo Building %1 candidate...
+cmake.exe --preset ninja-ccache-gcc-%1-release -B "%~2"
 if errorlevel 1 exit /b %errorlevel%
-cmake.exe --build --preset ninja-ccache-package-%1
+cmake.exe --build "%~2" --target softpcvm --parallel 8
 exit /b %errorlevel%
 
 :failed
 set "build_result=%errorlevel%"
-echo Build failed with exit code %build_result%. Both packages may not be updated.
+:report_failure
+echo Build or publication failed with exit code %build_result%.
 :done
 popd
 goto finish

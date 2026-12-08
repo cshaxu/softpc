@@ -107,23 +107,32 @@ The following tools must be available on the Windows PATH:
 
 Close running package executables before building. The script preserves the
 adjacent INI, media and snapshots, and refreshes the embedded build timestamp.
-A failure stops the script; the earlier architecture may already be published.
+Both candidates are built and checked before CMake deploys the pair. Publication
+verifies both deployed SHA-256 digests and restores the previous files on failure.
+If interrupted, preserve `build/publish-transaction` and recover from the repo root:
+
+```bat
+cmake "-DDEST=%CD%/assets/binary" "-DWORK=%CD%/build/publish-transaction" -DRECOVER=ON -P tools/Publish.cmake
+```
+
+If a conflicting file blocks recovery, the tool reports where it kept the original.
 For automation:
 
 ```bat
 tools\Build.cmd --no-pause
 ```
 
-Exit code zero means both packages built successfully. **This does not run tests.**
+Exit code zero means both packages were deployed and verified. **This does not run tests.**
 
-For a direct cached build of one architecture:
+For a direct cached candidate build of one architecture:
 
 ```bat
 cmake --preset ninja-ccache-gcc-x64-release
 cmake --build --preset ninja-ccache-package-x64
 ```
 
-Replace `x64` with `x86` for the other architecture. The corresponding plain
+The result is under the selected build tree's `package/` directory. Use
+`Build.cmd` to publish. Replace `x64` with `x86` for the other architecture. The corresponding plain
 `ninja-gcc-*` / `ninja-package-*` presets are available without ccache.
 [CMakePresets.json](CMakePresets.json) is the exact command/configuration source.
 
@@ -147,7 +156,16 @@ Again, replace `x64` with `x86` for the other package. These presets include
 unit tests, repository gates and background integration tests, but **exclude
 native desktop and audio tests**. To include the latter, keep an interactive
 Windows desktop or RDP session connected with the required audio/MIDI devices
-available, avoid competing keyboard/mouse input, and run separately:
+available. The two native package tests run the build-tree candidate with an
+overlay disk fixture. They use the pinned headless-run v2.0.0 x64 supervisor:
+
+```bat
+cmake -P tools/Headless-Run.cmake
+```
+
+For offline use, pass `-DOFFLINE=absolute/path/to/headless-run.exe` before `-P`,
+or set `SOFTPC_HEADLESS_RUN` to a local copy. Both paths verify the same digest.
+Run the native suites separately:
 
 ```bat
 ctest --test-dir build/.ninja/gcc-x64-release -L "desktop|native_audio" -j 1 --output-on-failure
