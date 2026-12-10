@@ -2,7 +2,7 @@
 
 ## Current Work
 
-Active subtask: T100 S13, implemented and verified, preparing delivery for
+Active subtask: T100 S13, verified and delivered at 7a6b8dc8, awaiting
 owner acceptance. T100 remains open. See the [S13 evidence](../etc/evidence/softpc/m9-t100-s13-spc486.md).
 Owner accepts and closes [S11](../history/M9-T100-S11-default-dac-width.md):
 "本s验收通过 批准收口本s 保持t开放".
@@ -122,7 +122,7 @@ Published candidates match their SHA-256 values in the S13 evidence; INI,
 guest media, snapshot format and all shared eight trees are unchanged.
 The three locally reproduced repairs are XADD writeback ordering, CR0.WP TLB
 invalidation and rejected NPX acknowledgement. No old snapshot compatibility
-path or runtime CPU selector was added. S13 awaits owner acceptance after delivery.
+path or runtime CPU selector was added. S13 delivery 7a6b8dc8 is pushed and reviewed; await owner acceptance.
 
 S11 P1 advances production from 18514f29 (admission HEAD 2a2bd54b): one mirror
 file +17/-0 and two test files +43/-2. Both cached Release builds publish
