@@ -2,7 +2,8 @@
 
 ## Current Work
 
-Active subtask: T100 S14, delivered at 1d2befa6 and reviewed; awaiting owner acceptance.
+No implementation subtask is active. Owner accepts and closes [S14](../history/M9-T100-S14-test-layout.md); T100 remains open.
+Open task awaiting owner: T100.
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
 See [S14 scope and dispositions](../etc/evidence/softpc/m9-t100-s14-test-layout.md).
 Owner accepts and closes [S11](../history/M9-T100-S11-default-dac-width.md):
@@ -14,28 +15,7 @@ are closed; S8's audit required no implementation. T100 explicitly remains
 open for later owner-admitted subtasks. S12 is closed at implementation
 186bfd6c after dual-width qualification and independently checked temporary
 publication. See [S12](../history/M9-T100-S12-build-test-publication-tools.md).
-S14 is owner-admitted below. Td S25 remains awaiting acceptance.
-
-## M9 T100 S14 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner closes S13 and admits a new S to align App unit tests with src and correct shared test documentation. |
-| Objective | Align non-integration App test directories to real source owners; preserve assertions and test classifications. |
-| Non-goals | No production or mirror behavior changes, no sibling writes or new testing framework. Preserve existing integration execution contracts while relocating their files. |
-| Reference Baseline | SoftPC 1a1eabc4; accepted S13 implementation 7a6b8dc8. |
-| Candidate Proposal | Direct owner admission; finite path dispositions in the S14 evidence. |
-| Files And ABI Surface | test/app-softpc, test/integration, root CMake/test boundary gates, test/lib build/README/manifest, root test verification and current source-layout documentation. No production ABI change. |
-| Applicable Rules | Execution, architecture, coding, documentation and source provenance authorities. |
-| Verification | All non-integration App C/H files mapped to source owner or explicit fixture; no old unit paths in executable wiring. Cached x86/x64 builds and full background/native regression; shared boundaries/manifests and negative gate checks. |
-| Expected Markers | No App unit intermediate directory; mirror tests retain base/host subdirectories; independent lower-owner assertions split without lost coverage. Production sources unchanged. |
-| Asset Needs | Preserve INI/media/snapshots and concurrent work. Executor owns build/t100-s14; two-hour job and fifteen-minute no-progress budgets; retain stable caches. |
-| Reporting Requirements | Report path mappings, retained fixtures, split assertions, actual diff and verification; distinguish source/test relocation from production behavior. |
-| Stop Conditions | Do not weaken tests or migrate production code to satisfy directory matching; resolve scope changes explicitly. |
-| Exit Criteria | Dual-width verification, required publication, actual-diff review, commit/push and clean workspace; await owner acceptance; T100 stays open. |
-| Original Owner Request | 公共八组件基本对齐，只有README需要调整，是吧？请你帮我修复。app-softpc部分请你帮我把单元测试对齐。准入新S执行。收口刚才的S。所有集成测试收到 test/integration底下。 |
-| Similar-Issue Sweep | Frozen Git-tracked non-integration App C/H inventory; inspect assertions, include resolution, CMake consumers, registration labels and shared retirement references. |
+All admitted T100 subtasks S1-S14 are closed. Td S25 remains awaiting acceptance.
 
 The following admissions are retained historical records, not active work.
 
@@ -120,8 +100,8 @@ S14 aligns App units directly with source owners and consolidates integration
 under test/integration/{lib,app-softpc}. No production source or mirror change.
 Both cached widths pass 195 background and 8 native cases (406/406, no skips);
 the final eight affected ownership/registration checks also pass on both.
-Standalone Lib integration configures and builds independently. S14 awaits
-owner acceptance after commit/push and coordinator review.
+Standalone Lib integration configures and builds independently. S14 is accepted
+and closed after commit/push and coordinator review.
 
 S13 selects the original XP SPC486 extensions for both production EXEs.
 SPC386 common I/O remains enabled; unit-only archives omit the SPC486 extension.
