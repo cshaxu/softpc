@@ -2,8 +2,9 @@
 
 ## Current Work
 
-T100 S16 is active under owner authorization for autonomous non-mirror
-architecture simplification and measured performance work. T100 remains open.
+T100 S16 is verified and awaiting owner acceptance after delivery cd8f82ca
+and coordinator actual-diff review. All concurrent owner-authorized changes
+are included. T100 remains open; no next S is admitted.
 
 ## M9 T100 S16 Packet
 
@@ -23,7 +24,7 @@ architecture simplification and measured performance work. T100 remains open.
 | Reporting Requirements | Measured workload/timings separate from whole-emulator claims; actual source/test and mirror diff; candidate dispositions, hashes and remote identity. |
 | Stop Conditions | Mirror diff increase needs owner approval; reject optimization with unproved behavior, growing state complexity or measured regression. |
 | Exit Criteria | Full qualification, self-review, implementation commit/push, coordinator actual-diff review, cleanup; await owner acceptance with T100 open. |
-| Original Owner Request | 准入S16，性能优化；非镜像架构/代码结构精简、减少代码/冗余计算/状态复杂度、提高效率均为目标；减少镜像diff最好，增加才需审批；自行设定目标执行。 |
+| Original Owner Request | Full original admission and later "请你一起审计和提交所有其他改动" are preserved in [owner requests](../etc/evidence/softpc/m9-t100-s16-runtime-simplification.md#original-owner-requests). |
 | Similar-Issue Sweep | GDP raw/rule/address consumers, graphics conversion and mouse refresh, executor pending checks, snapshot I/O; retain distinct synchronization/validation obligations. |
 ## Prior task state
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.

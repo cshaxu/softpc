@@ -150,7 +150,7 @@ INI remains 403b1e1b8b728fb83f2bbf18ff08cbf5696f20a87f580d75caad482905ffd8aa;
 guest media and snapshots are unchanged. Timestamp gates verify fresh compiler
 literals in both candidates; final publication is independently hash-checked.
 
-Git diff --numstat HEAD (baseline f46f13a1), with rename detection, separates:
+Git diff --numstat f46f13a1 cd8f82ca, with rename detection, separates:
 production C/H +11/-45 (net -34); test C/H +21/-2 (net +19); CMake build/test/
 boundary scripts +23/-47 (net -24). Code plus build/check scripts total net -39,
 one fewer build file. Documentation and manifest lines are reported separately
@@ -163,3 +163,18 @@ assertions and standalone package dependencies. No sibling repository was
 modified or declared synchronized. Task scratch is removed after these results
 are promoted; stable caches persist. Coordinator reviews the actual pushed
 implementation before reporting S16 ready for owner acceptance; T100 stays open.
+
+## Coordinator actual-commit review
+
+Reviewed pushed cd8f82ca against the original admission and the subsequent
+all-changes authorization, including the concrete GDP implementation, complete
+test relocation, registration/boundary changes, manifests, documentation and
+published artifacts. No additional defect was identified in this bounded diff.
+Stable native field ownership, low-order alias behavior and raw/rule single
+storage authority remain intact. The metadata tradeoff is explicit. Four native
+test bodies retain their assertions; imports have the required root helper
+changes listed above, and no test acquires an outward dependency.
+
+Cleanup and documentation checks pass; no temporary task directory remains.
+The coordinator records delivery readiness, not owner acceptance or S closure.
+S16 awaits the owner and T100 remains open.
