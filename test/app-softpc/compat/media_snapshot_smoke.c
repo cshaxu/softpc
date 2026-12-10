@@ -101,6 +101,34 @@ static void check_sha256(void)
     assert(lib_memory_compare(digest,long_expected,32)==0);
 }
 
+static void check_base_tail(const char *path)
+{
+    lib_storage_medium *medium = NULL;
+    media_slot slot = {0};
+    media_hash hash = hash_begin();
+    lib_u8 bytes[512];
+    FILE *file = fopen(path, "wb");
+    assert(file != NULL);
+    for (unsigned i = 0; i < 129u; ++i) {
+        lib_memory_set(bytes, i, sizeof(bytes));
+        assert(fwrite(bytes, 1, sizeof(bytes), file) == sizeof(bytes));
+        hash_add(&hash, bytes, sizeof(bytes));
+    }
+    assert(fclose(file) == 0);
+    slot.size = 129u * sizeof(bytes);
+    hash_end(&hash, slot.digest);
+    assert(lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_READONLY, &medium) == LIB_STATUS_OK);
+    assert(verify_base(&slot, medium) == LIB_STATUS_OK);
+    assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
+    /* A change beyond the first 64 KiB must still invalidate the base. */
+    file = fopen(path, "r+b"); assert(file != NULL);
+    assert(fseek(file, (long)slot.size - 1, SEEK_SET) == 0);
+    assert(fputc(0xff, file) == 0xff && fclose(file) == 0);
+    assert(lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_READONLY, &medium) == LIB_STATUS_OK);
+    assert(verify_base(&slot, medium) == LIB_STATUS_INVALID_ARGUMENT);
+    assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
+}
+
 int main(void)
 {
     const char *path = "media-snapshot-base.img";
@@ -112,6 +140,7 @@ int main(void)
     FILE *file;
     unsigned slot;
     check_sha256();
+    check_base_tail(path);
     file=fopen(path,"wb"); assert(file!=NULL);
     assert(fwrite(base,1,sizeof(base),file)==sizeof(base)); assert(fclose(file)==0);
     file=fopen(second_path,"wb"); assert(file!=NULL);

@@ -6,8 +6,8 @@ allocates a numeric task identifier.
 ## Ordered candidates
 
 1. [Runtime performance investigation](../proposals/m9-runtime-performance-investigation.md):
-   remaining mouse-refresh/presentation and snapshot I/O measurement.
-   T100 S16 addresses GDP lookup, executor reads and frame conversion. The broader future T remains
+   remaining mouse-refresh/presentation and snapshot capture/overlay measurement.
+   T100 S16 addresses GDP lookup, executor reads, frame conversion and base-read batching. The broader future T remains
    unadmitted and unnumbered; audit/measure before extending optimization.
 
 ## Previously admitted

@@ -115,7 +115,7 @@ static void media_view(unsigned index, softpc_media_view *view)
 static lib_status verify_base(const media_slot *slot, lib_storage_medium *base)
 {
     media_hash hash = hash_begin();
-    lib_u8 bytes[MEDIA_BLOCK_BYTES], digest[32];
+    lib_u8 bytes[64u * 1024u], digest[32];
     lib_size offset = 0;
     if (lib_storage_medium_byte_count(base) != slot->size)
         return LIB_STATUS_INVALID_ARGUMENT;

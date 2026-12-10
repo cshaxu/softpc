@@ -24,9 +24,9 @@ imported. This is a bounded candidate audit, not an audit of every source line.
 | Candidate | Finding and decision | Proof obligation |
 | --- | --- | --- |
 | GDP access | Linear search repeats for raw/rule access; use the already-defined sub-4096 offset domain as a direct index | All call forms and offsets, independent slot storage and aliases, before/after timing and actual C-VID rules |
-| Graphics and mouse | Full refresh repairs original software-pointer updates; conversion builds a complete immutable RGB frame | Retain both; partial updates would need a different ownership contract. The third delivery below measures and implements a frame-local palette without altering those obligations. |
+| Graphics and mouse | Full refresh repairs original software-pointer updates; conversion builds complete immutable frames | Retain both; partial updates would need a different ownership contract. Third/fourth deliveries measure frame-local palette/attribute reuse without altering those obligations. |
 | Executor checks | Read-only checks used locked compare/exchange; continuation replaces those reads through the existing Types atomic boundary | Preserve producer release/consumer acquire, pending count/coalescing, wake and stop semantics; actual CCPU timing and concurrent count proof below |
-| Snapshot I/O | Base identity hashing, effective-overlay comparison and reopen validation establish different obligations | Retain validation; no persistent identity cache or format change |
+| Snapshot I/O | Base identity hashing, effective-overlay comparison and reopen validation establish different obligations | Retain validation; fourth delivery batches base reads without a persistent identity cache or format change |
 
 The original first-delivery stopping point was too narrow for the owner's
 objective. The owner directs continuation within S16, selecting the next
@@ -459,3 +459,126 @@ experiment left no production diff.
 All 406 qualification cases pass, published hashes agree, and cleanup is complete.
 No new issue was found in this bounded actual-diff review. S16 remains open for
 owner acceptance and further direction; T100 remains open.
+
+## Fourth delivery: frame-local attributes and base-read batching
+
+Owner continuation: "再来啊". Baseline cd4fe7f870c251cebb898cb926196dc5bc3833bc;
+the worktree was clean. This is another bounded S16 delivery, not a claim that
+every runtime optimization is exhausted. No new S or T is admitted.
+
+| Candidate | Decision and boundary | Proof |
+| --- | --- | --- |
+| Repeated text attributes | Resolve all 256 byte attributes once in each produced frame; keep original Compat underline decision and both owned outputs. | Actual Driver comparison below; existing all-attribute, font-bank, underline, geometry and output-equality assertions. |
+| Base-file verification granularity | Read up to 64 KiB instead of archive-page-sized 4 KiB; same loop, hash, size/tail/error checks. | Real Storage comparison below; added positive and corrupted-tail regression. |
+| Persistent identity/font caches or new Storage API | Do not introduce them. Lifetime/invalidation complexity is unnecessary for these improvements. | Both accepted changes use automatic local storage and existing calls only. |
+
+The table is this delivery's finite candidate universe. Both retained candidates
+must pass the actual before/after fixtures and full qualification. Existing
+snapshot validation at prepare and reopen remains necessary: neither is removed.
+Archive dirty-page enumeration remains 4 KiB; only verification read size changes.
+
+### Measurements and limits
+
+Use frozen baseline/candidate source copies, existing Release compile commands,
+and the same cached objects/libraries. No product source rewriting at build time.
+For each architecture run baseline/candidate, candidate/baseline,
+baseline/candidate. The copied actual VGA fixture times 100,000 copy_frame calls
+after explicitly marking producer damage at its existing 80x25 and 80x60
+geometry checks. Its original assertions still run. The copied media fixture
+times four actual verify_base calls on a disposable 64 MiB file opened through
+Storage. Its 4096-byte repeating pattern has byte i = (i*13+7) mod 256; independent
+Node SHA-256 is 8e9f5861d28f21bc6dd13363ca6345a43f91b7ae4bf07bd81883d9621f52ea02.
+All twelve VGA and twelve media fixture runs pass; retained production source
+hashes exactly match the measured candidate files.
+
+| Path / architecture | Baseline seconds | Candidate seconds | Median reduction |
+| --- | --- | --- | --- |
+| Text 80x25 / x64 | 2.395, 1.548, 2.417 | 1.737, 1.712, 1.759 | 27.5% |
+| Text 80x60 / x64 | 5.071, 5.028, 4.947 | 3.177, 2.264, 3.247 | 36.8% |
+| Text 80x25 / x86 | 2.526, 2.741, 2.641 | 2.082, 2.076, 2.119 | 21.2% |
+| Text 80x60 / x86 | 5.741, 5.761, 5.592 | 4.159, 4.045, 3.730 | 29.5% |
+| Base verification / x64 | 1.579, 2.584, 2.630 | 1.020, 2.336, 2.297 | 11.1% |
+| Base verification / x86 | 2.575, 2.650, 2.239 | 2.204, 2.358, 1.781 | 14.4% |
+
+Another repository's build was active; the variation is material. These are
+local path timings, not whole-emulator speed or a guaranteed percentage.
+One 80x25 x64 pair reverses, despite lower candidate medians on both widths.
+The deterministic work reduction is independent of timing: attribute resolution
+falls from 2000/4800 to 256 calls per measured frame, and the unchanged read loop
+requires 1024 rather than 16384 Storage reads per 64 MiB verification (derived
+from the loop bounds, not a separately instrumented I/O counter).
+This is the public Storage-call count. Restoring an overlay still lets Storage
+split that read into its own 4-KiB pages; no 16-fold kernel-I/O reduction is
+claimed for that path. Preparation opens or borrows a non-overlay base, matching
+the measured path. No Storage behavior or error contract changes.
+
+The initial scratch fixture used wrong geometry field names; compilation failed
+before measurement. A second probe placed its loop before a later assertion
+that intentionally expected pending damage, consuming that damage in baseline.
+Move measurement after the existing completed-frame assertion in the geometry
+loop; do not alter the product or weaken the original assertion. These discarded
+probe attempts are not product failures or successful qualification runs.
+
+### Implementation and focused review
+
+Two production files: +9/-5, net +4. Existing media test: +29/-0. No new tracked
+file, public API, shared tree, mirror diff, snapshot schema or configuration
+change. Text cells remain separately owned by Console and Window; glyph indices
+come from each actual source cell. Font selection, colours and underline share
+only a call-local 256-entry table. Hardware semantics remain in Compat, and the
+single executor makes mode state stable for this call. There is no persistent
+cache, invalidation flag, extra frame copy or alternate small-frame route.
+
+The table costs 1280 bytes of automatic storage; very small synthetic frames
+can cost more than before. Normal measured text frames contain thousands of
+cells. Media verification adds 60 KiB of automatic storage, allocated only on
+the existing nonrecursive verification call. No heap allocation/failure branch
+is introduced. The archive page size, serialized bytes and all hash/error checks
+are unchanged. The existing golden serialized-media digest remains a regression.
+The same Release compiler with -fstack-usage reports verify_base at 65,808
+bytes on x64 and 65,736 on x86. Both PE headers reserve 2 MiB stacks; the Base
+worker creation uses that default. This measures this function, not an exhaustive
+maximum-stack bound for every future caller.
+
+New check_base_tail writes 64 KiB plus 512 bytes through the existing fixture,
+verifies the correct digest, then changes the final byte and requires rejection.
+It closes each medium before mutating the disposable file. The ordinary fixture
+then overwrites that same disposable path and runs its prior archive coverage.
+Text coverage reuses the existing exhaustive 256-attribute and both font-bank
+selection loops rather than duplicating them in another test.
+
+Similar-work sweep: inspect vm_driver_copy_text/graphics, Compat font/style
+production and verify_base/capture_slot/media_prepare_slot/archive restore.
+Keep the now per-entry palettes; font gathering still owns two distinct output
+banks; character maps still populate separately owned Console resources.
+Capture compares effective content with base pages for archive semantics, so its
+4-KiB operations are not replaced blindly. Prepare and reopen identity checks
+protect distinct lifetime boundaries. No additional defect is claimed.
+
+### Fourth-delivery qualification and executor review
+
+Cached x64/x86 builds pass without warnings or errors in their build logs.
+Both widths pass 195/195 background and 8/8 desktop/native tests on the first
+qualification run: 406/406 total. SPC386 and SPC486 units remain in the matrix;
+production/integration remain SPC486. VGA frame, media archive, cross-process
+snapshot, package, native audio and all source/manifest/dependency gates pass.
+No new manual guest or whole-emulator performance acceptance is claimed.
+
+Transaction publication and independent hashes agree:
+
+| Artifact | Compiler timestamp | SHA-256 |
+| --- | --- | --- |
+| softpc32.exe | Dec 10 2026 13:16:21 | 608840e1d6514d393d1c225aa4fdfa4de503efe07376a31d8a273f4023ff086f |
+| softpc64.exe | Dec 10 2026 13:16:12 | 8e27fa028c4b764446053f68655f80068a4971f4f517bf651f7788cf9eff07f0 |
+
+INI remains 403b1e1b8b728fb83f2bbf18ff08cbf5696f20a87f580d75caad482905ffd8aa;
+guest media and snapshots are untouched. Public eight trees and mirror have
+zero delta. Documentation governance and whitespace checks pass.
+
+Executor actual-worktree review confirms: all 256 table entries are initialized;
+the index remains an unsigned byte; every cell supplies its own glyph; no table
+pointer escapes the call; original Compat remains the sole underline authority.
+Read size is bounded by remaining bytes, failures still return before hashing
+unread bytes, and allocation/ownership/stop paths are unchanged. Tests retain
+the prior golden archive, both font banks and complete frame comparisons.
+Only owned task scratch is retired after evidence promotion; stable caches stay.

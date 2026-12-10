@@ -315,6 +315,7 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
     lib_u32 text_row;
     lib_u32 attribute_select;
     kvm_text_frame *targets[2];
+    kvm_text_cell attributes[256];
     lib_status status;
 
     lib_bool available;
@@ -340,6 +341,11 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
         &attribute_select))
         return LIB_STATUS_IO_ERROR;
     console->base.font_height = text->base.font_height;
+    for (lib_u32 attribute = 0u; attribute < 256u; ++attribute)
+        attributes[attribute] = (kvm_text_cell){
+            0u, attribute_select && (attribute & 0x08u) ? 1u : 0u,
+            attribute & 0x0fu, (attribute >> 4u) & 0x0fu,
+            softpc_platform_text_underline((lib_u8)attribute) };
     cells = (const lib_u8 *)surface;
     for (text_row = 0u; text_row < rows; ++text_row) {
         lib_u32 text_column;
@@ -347,10 +353,8 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
             lib_size source = ((lib_size)text_row * stride + text_column) * cell_bytes;
             lib_size destination = (lib_size)text_row * columns + text_column;
             lib_u8 attribute = cell_bytes >= 2u ? cells[source + 1u] : 7u;
-            kvm_text_cell cell = {
-                cells[source], attribute_select && (attribute & 0x08u) ? 1u : 0u,
-                attribute & 0x0fu, (attribute >> 4u) & 0x0fu,
-                softpc_platform_text_underline(attribute) };
+            kvm_text_cell cell = attributes[attribute];
+            cell.glyph_index = cells[source];
             for (lib_size target = 0u; target < 2u; ++target)
                 targets[target]->cells[destination] = cell;
         }

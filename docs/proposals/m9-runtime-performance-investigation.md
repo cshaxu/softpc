@@ -48,7 +48,11 @@ below must not be mistaken for current runtime measurements.
    distinct obligations; do not remove validation or introduce an unsafe hash
    cache simply to reduce I/O. S16 tests and rejects a no-copy SHA block
    candidate: timings do not show a stable dual-width improvement. That result
-   does not establish that the complete snapshot I/O path is optimal.
+   does not establish that the complete snapshot I/O path is optimal. A further
+   S16 delivery measures and retains 64-KiB base-verification reads, without
+   changing archive pages or validation boundaries. It also resolves text
+   attributes once per produced frame. See S16 evidence before revisiting
+   either measured cost; capture/overlay and presentation remain separate work.
 
 ## Proposed execution
 
