@@ -21,8 +21,7 @@ and S7 shared import are closed. S8 audit is closed without implementation;
 S9-S11 are owner-accepted and closed, including S10's investigation and local
 media delivery. [S12](../history/M9-T100-S12-build-test-publication-tools.md)
 completed build, test and publication tool migration. All admitted T100
-subtasks S1-S12 are closed; S13 is now admitted for XP SPC486 and CPU
-qualification; [CURRENT](CURRENT.md) owns its contract. This is not another T candidate.
+subtasks S1-S13 are closed; S14 is admitted for test/source ownership alignment; [CURRENT](CURRENT.md) owns its contract. This is not another T candidate.
 
 Owner closes Td S22 [build-cache governance](../history/M9-Td-S22-build-cache-governance.md).
 It is not an outstanding candidate or active task.

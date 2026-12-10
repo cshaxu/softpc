@@ -2,8 +2,9 @@
 
 ## Current Work
 
-Active subtask: T100 S13, verified and delivered at 7a6b8dc8, awaiting
-owner acceptance. T100 remains open. See the [S13 evidence](../etc/evidence/softpc/m9-t100-s13-spc486.md).
+Active subtask: T100 S14, aligning test ownership and source directories.
+Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
+See [S14 scope and dispositions](../etc/evidence/softpc/m9-t100-s14-test-layout.md).
 Owner accepts and closes [S11](../history/M9-T100-S11-default-dac-width.md):
 "本s验收通过 批准收口本s 保持t开放".
 S11 delivery 3c0737cb is the prior production/EXE baseline, with 392/392 tests.
@@ -13,28 +14,28 @@ are closed; S8's audit required no implementation. T100 explicitly remains
 open for later owner-admitted subtasks. S12 is closed at implementation
 186bfd6c after dual-width qualification and independently checked temporary
 publication. See [S12](../history/M9-T100-S12-build-test-publication-tools.md).
-S13 is owner-admitted below. Td S25 remains awaiting acceptance.
+S14 is owner-admitted below. Td S25 remains awaiting acceptance.
 
-## M9 T100 S13 Packet
+## M9 T100 S14 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admits XP SPC486 and applicable minimal repairs; production defaults to SPC486, unit tests cover SPC386 and SPC486, integration tests cover SPC486 only. |
-| Objective | Restore the pinned XP SPC486 implementation, validate applicable repairs on SoftPC's real execution path, and qualify the production profile without duplicating CPU implementation. |
-| Non-goals | No NTVDM host import, sibling modification, guest modification, unrelated timing redesign, or second CPU execution path. |
-| Reference Baseline | SoftPC 3583d49b; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89. NTVDM64 T495 commits are read-only repair leads, not acceptance evidence. |
-| Candidate Proposal | Direct owner admission; this packet owns the bounded implementation plan. |
-| Files And ABI Surface | Mirror CCPU and affected original declarations/BIOS branches, root source selection and compile definitions, CPU unit fixtures, provenance manifest and retained-difference evidence. Audit actual consumers before changing their ABI. |
-| Applicable Rules | Execution, architecture, coding and documentation rules; source/research policy; original XP formatting and selected-branch policy. |
-| Verification | x86 and x64 production builds use SPC486. On each host architecture compile and execute CPU units separately with SPC386 and SPC486, sharing fixtures where semantics agree and asserting documented differences. Full shared units run normally; all integration/package/native tests use SPC486 only. Regress CR0.WP/TLB, XADD aliases and rejected NPX interrupt acknowledgement if independently confirmed. |
-| Expected Markers | SPC386 remains the original common 32-bit I/O/virtualization selector; SPC486 is additionally defined only for the 486 profile. No excluded SPC486 body reached; explicit unit profile results, production artifact identity and full regression results. No claim of guest validation from units alone. |
-| Asset Needs | Preserve INI, guest media and snapshots. Existing fixed firmware and fixtures only. Task-owned scratch build/t100-s13; executor owns cleanup, two-hour job and fifteen-minute no-progress budgets; stable caches retained. |
-| Reporting Requirements | Report source provenance, finite branch/repair dispositions, real compile definitions, separate host-width and guest-profile results, production/test and mirror diff counts, actual review and unverified boundaries. |
-| Stop Conditions | Do not import unverified sibling fixes or override unrelated work. A failed or unproven qualification is not a release. Record any scope expansion before implementation. |
-| Exit Criteria | Focused negative/positive proof, dual-width full qualification, dual EXE publication, manifest and governance checks, actual-diff self-review, commit/push and clean workspace; await owner acceptance, keep T100 open. |
-| Original Owner Request | 准入一个新的S任务，同样的导入XP的 SPC486分支和相关合理修复。编译默认选择SPC486；单元测试中SPC386和SPC486都要覆盖；集成测试中只测试SPC486。 |
-| Similar-Issue Sweep | Enumerate SPC386/SPC486 conditions and compile-definition consumers, selected source manifests and CPU tests. For each repair inspect analogous instruction widths and callers; preserve independently justified existing fixes. Both tested CPU branches remain retained source, not excluded bodies. |
+| Admission And Approval | Owner closes S13 and admits a new S to align App unit tests with src and correct shared test documentation. |
+| Objective | Align non-integration App test directories to real source owners; preserve assertions and test classifications. |
+| Non-goals | No production or mirror behavior changes, no sibling writes, no new testing framework, no movement of integration cases. |
+| Reference Baseline | SoftPC 1a1eabc4; accepted S13 implementation 7a6b8dc8. |
+| Candidate Proposal | Direct owner admission; finite path dispositions in the S14 evidence. |
+| Files And ABI Surface | test/app-softpc, root CMake/test boundary gates, test/lib README and manifest, test/verify_test_boundaries.cmake, current source-layout documentation. No production ABI change. |
+| Applicable Rules | Execution, architecture, coding, documentation and source provenance authorities. |
+| Verification | All non-integration App C/H files mapped to source owner or explicit fixture; no old unit paths in executable wiring. Cached x86/x64 builds and full background/native regression; shared boundaries/manifests and negative gate checks. |
+| Expected Markers | No App unit intermediate directory; mirror tests retain base/host subdirectories; independent lower-owner assertions split without lost coverage. Production sources unchanged. |
+| Asset Needs | Preserve INI/media/snapshots and concurrent work. Executor owns build/t100-s14; two-hour job and fifteen-minute no-progress budgets; retain stable caches. |
+| Reporting Requirements | Report path mappings, retained fixtures, split assertions, actual diff and verification; distinguish source/test relocation from production behavior. |
+| Stop Conditions | Do not weaken tests or migrate production code to satisfy directory matching; resolve scope changes explicitly. |
+| Exit Criteria | Dual-width verification, required publication, actual-diff review, commit/push and clean workspace; await owner acceptance; T100 stays open. |
+| Original Owner Request | 公共八组件基本对齐，只有README需要调整，是吧？请你帮我修复。app-softpc部分请你帮我把单元测试对齐。准入新S执行。收口刚才的S。 |
+| Similar-Issue Sweep | Frozen Git-tracked non-integration App C/H inventory; inspect assertions, include resolution, CMake consumers, registration labels and shared retirement references. |
 
 The following admissions are retained historical records, not active work.
 
@@ -122,7 +123,7 @@ Published candidates match their SHA-256 values in the S13 evidence; INI,
 guest media, snapshot format and all shared eight trees are unchanged.
 The three locally reproduced repairs are XADD writeback ordering, CR0.WP TLB
 invalidation and rejected NPX acknowledgement. No old snapshot compatibility
-path or runtime CPU selector was added. S13 delivery 7a6b8dc8 is pushed and reviewed; await owner acceptance.
+path or runtime CPU selector was added. S13 delivery 7a6b8dc8 is owner-accepted and closed.
 
 S11 P1 advances production from 18514f29 (admission HEAD 2a2bd54b): one mirror
 file +17/-0 and two test files +43/-2. Both cached Release builds publish
