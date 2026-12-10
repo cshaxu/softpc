@@ -582,3 +582,21 @@ Read size is bounded by remaining bytes, failures still return before hashing
 unread bytes, and allocation/ownership/stop paths are unchanged. Tests retain
 the prior golden archive, both font banks and complete frame comparisons.
 Only owned task scratch is retired after evidence promotion; stable caches stay.
+
+### Fourth-delivery coordinator actual-commit review
+
+Reviewed pushed 6c4acb2b17e18339a65badd4b933c7a9d241f6fe against cd4fe7f8,
+the owner continuation and the active packet. The two production changes match
+the measured candidates exactly. The read-size change is independent of archive
+page size; the text table is fully initialized and call-local, with no mutation
+or borrowed-pointer lifetime added. Existing hardware decoding, frame ownership,
+snapshot checks and failure paths remain the single production routes.
+
+The committed regression covers a real file spanning the new read boundary,
+including last-byte corruption; existing text coverage remains exhaustive over
+byte attributes and font selection. Build logs contain no warnings/errors and
+all 406 qualification cases pass. Published candidates and destination hashes
+match, INI/media/snapshots are unchanged, and public/mirror diffs are empty.
+The actual source delta is +9/-5 and test delta +29/-0. No new quality issue
+was found in this bounded review. Disposable work is removed and the cleanup
+residue check passes. Await owner acceptance; S16 and T100 remain open.

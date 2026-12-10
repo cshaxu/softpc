@@ -2,8 +2,9 @@
 
 ## Current Work
 
-T100 S16 fourth delivery is verified: text attribute reuse and base-read batching,
-dual publication and 406/406 tests. Await actual-commit review and owner acceptance.
+T100 S16 fourth delivery 6c4acb2b is verified and actual-commit reviewed:
+text attribute reuse, base-read batching, dual publication and 406/406 tests.
+Await owner acceptance; task scratch is clean.
 T100 remains open; no next S is admitted.
 
 ## M9 T100 S16 Packet
