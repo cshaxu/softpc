@@ -444,3 +444,18 @@ geometry assignments on both allocation and reuse. Existing failure/dirty
 ordering is unchanged. Keep the existing separate text-palette loop, whose work
 is already per palette entry. Task scratch and rejected experiments retire
 after evidence promotion; stable caches remain.
+
+### Third-delivery coordinator actual-commit review
+
+Reviewed pushed a728026d against 1830edd8 and the owner continuation request.
+The actual diff confines production changes to one Driver function; its 256
+initialized entries cover every byte index, preserve the zero reserved output
+byte and use call-local storage only. Removed geometry writes duplicate the
+existing Lib prepare contract on both new and reused slots. The test invokes
+the real Driver and independently checks all pixels, including padded rows.
+No public/mirror/format or stop/ownership semantics changed. The rejected hash
+experiment left no production diff.
+
+All 406 qualification cases pass, published hashes agree, and cleanup is complete.
+No new issue was found in this bounded actual-diff review. S16 remains open for
+owner acceptance and further direction; T100 remains open.

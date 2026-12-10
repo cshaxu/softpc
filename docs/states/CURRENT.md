@@ -2,9 +2,9 @@
 
 ## Current Work
 
-T100 S16 continues by owner request after delivery d0e55203 and review 1830edd8.
-Measure frame-local palette conversion and snapshot hashing work, retaining only
-simple beneficial changes. T100 remains open; no next S is admitted.
+T100 S16 is verified and awaiting owner acceptance after third delivery a728026d
+and coordinator actual-diff review. Frame conversion is improved; the unproved
+hash candidate was rejected. T100 remains open; no next S is admitted.
 
 ## M9 T100 S16 Packet
 
