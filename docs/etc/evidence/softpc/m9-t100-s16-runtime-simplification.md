@@ -752,3 +752,100 @@ cleanup check reports a newly created win98-side-investigation directory;
 preserve this unrelated work rather than deleting another investigation.
 Tracked worktree is clean after P9. This review does not claim the entire
 build directory contains only caches, nor close S16 or T100. Await owner acceptance.
+
+## Startup investigation continuation
+
+Owner: "自行设定目标执行。我对比的对象主要是，比如win3.1从输入win到完成桌面加载这种"
+and "或者win95的启动". Owner supplies existing NTVDM64 Win3.1/Win95 launchers
+and permits the installed SoftPC Win95 medium plus current published package
+for comparison. Baseline dcb1cdb43add197a7dc2ddda7a6fbe59929458f9. Preserve original
+configurations, media and installations; use S16 disposable copies/overlay.
+
+Finite investigation ledger: (1) launcher/CPU/driver/media comparison;
+(2) Win3.1 command-to-ready baseline; (3) Win95 start-to-ready baseline;
+(4) dominant execution/wait/presentation attribution and minimal candidate.
+Each member requires measured evidence or an explicit limitation; no whole-guest
+speed claim derives from earlier microbenchmarks. NTVDM64 is comparison only,
+never a build or acceptance dependency. Its launcher-specific host adapters
+must not be mistaken for an equivalent full-machine hardware boot.
+Existing S16 scratch owner/time budgets and mirror-growth approval apply.
+
+Owner subsequently stops the NTVDM64 comparison and prioritizes Win95 startup.
+An unprofiled published-x64 run reached the taskbar in 29,031 ms (process CPU
+27,718.75 ms). Readiness is the fixed Start-button pixel marker, not proof that
+all background initialization is complete. Sampling suggested substantial
+MinGW emulated TLS overhead; this is a hotspot hypothesis, not a safety proof.
+The four-pointer plain-static candidate built on both widths but did not reach
+the desktop within 35 seconds. Owner reports guest Win95 frozen. This candidate
+is not qualified: its source, test and architecture changes were reversed using
+a preserved exact patch. The subsequent baseline comparison was stopped on the
+owner's failure report and is inconclusive. Formal EXEs retain their P9 hashes;
+no optimization, guest/media change or publication is claimed. Next isolate the
+failure against the frozen baseline before accepting any performance result.
+
+Isolation now retains lifecycle TLS and changes only `active_debug` in Machine.
+The actual driver binds/clears it around run; all access hooks are called on
+the executor, and process-wide machine admission already excludes a second
+core owner. Cross-thread stop remains atomic. Existing command-provider tests
+exercise trace, watchpoints, pause/resume and snapshot restore on that executor;
+the fixture execution helper also binds and clears its borrowed debug state.
+No public API, mirror, guest or snapshot change is needed.
+
+Native x64 Win95 taskbar observations, identical read-only medium/overlay,
+16 MiB and 640x480 output: frozen baseline 25,969/27,110 ms; debug-only candidate
+15,579/15,547 ms. Respective process CPU times are 24,328.12/25,500.00 and
+13,984.38/14,046.88 ms. Mean wall reduction is 41.36%. A further candidate run
+reached ready at 15,625 ms but overlapped the previous observer briefly, so it
+is excluded from the comparison. The first combined four-pointer candidate's
+startup failure remains unexplained and is not attributed conclusively to
+lifecycle TLS. That expansion is withdrawn; only the narrower tested candidate
+proceeds to qualification. No speed result is claimed for x86 yet.
+
+Owner now directs final S16 qualification/closure, S17 Win98 second-stage
+installation investigation/repair next, and remaining optimization as S18 only
+after that repair. This withdraws further optimization from S16's exit criteria.
+The NTVDM64 comparison is canceled, not reported successful; its two task-owned
+short-path temporary copies have been removed after confirming no owned process
+uses them. Original installations and the separate Win98 investigation remain.
+
+Executor source review: this delivery changes only the storage qualifier of
+Machine's private borrowed debug-state pointer (+2/-5, net -3). All three hook
+consumers (`begin`, `retired`, `access`) run on the CPU executor; driver run and
+the controlled execution fixture both bind before CPU entry and clear after
+return. `vm_owned` already rejects another product core in the same process.
+Emulator queues debug requests to its executor; no new cross-thread state access,
+callback, synchronization primitive, allocation or fallback is introduced.
+The similar-issue scan finds the three lifecycle bindings, which remain TLS;
+original thread/simulation-stack TLS is also unchanged. No tests or manifests
+change: existing real command-provider, checkpoint, lifecycle, CPU-profile and
+restart tests cover the affected behaviors without a new production test API.
+
+### Final delivery qualification
+
+Cached Release builds succeed on x86/x64 without new warnings. Both widths pass
+195/195 background and 8/8 native desktop/audio/package cases on the first run:
+406/406, no retry or skip. Background times are 126.81 s (x64), 98.28 s (x86);
+native times 15.25 s and 15.66 s. Existing SPC386/SPC486 units and SPC486-only
+production integrations remain unchanged. These tests exercise actual debug
+execution, watches, pause/resume, snapshot continuation and process ownership;
+they do not prove every historical Win95 or Win98 installation works.
+
+The published bytes match the tested candidates:
+
+- x86 SHA-256 `6299f8ce34fa4e636c70472bc24d4753336bf97623d9cbcb6ec52a03d000b542`;
+  embedded timestamp `Dec 10 2026 14:25:07`.
+- x64 SHA-256 `6d0a636662bcf153ffe02a9b179c091315389634c5406903ce99dec9b35aaa20`;
+  embedded timestamp `Dec 10 2026 14:25:05`.
+- INI remains `403b1e1b8b728fb83f2bbf18ff08cbf5696f20a87f580d75caad482905ffd8aa`.
+
+Publication uses the existing transactional CMake path and verifies destination
+hashes. Final production +2/-5, test +0/-0; mirror and shared-package diff zero
+for this delivery. Rejected broader TLS changes are absent. Self-review finds
+no additional changed-path defect. Remaining optimization and the unexplained
+broader candidate failure are explicitly deferred to S18 after Win98 S17.
+
+All S16 jobs ended and its scratch was removed after this bounded evidence was
+promoted. Cleanup check reports only `win98-side-investigation`, deliberately
+preserved for the owner-ordered S17 and its existing debugging session. This is
+not an assertion that the entire build tree contains caches alone. No user
+media, snapshot, configuration or other investigation output was deleted.

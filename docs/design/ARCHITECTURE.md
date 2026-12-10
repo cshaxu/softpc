@@ -71,6 +71,8 @@ the original mirror. `app-softpc/machine/` owns the concrete machine backend, in
 sequence, driver, frame/input conversion and debugger request preflight.
 Its implementation calls Compat and the original machine while its
 public interface exposes only copied options and Emulator/Lib contracts.
+The admitted machine's executor alone binds, accesses and clears its borrowed
+debug state; this pointer follows the original core's process-wide ownership.
 Compat never calls app or Emulator. `emulator/machine` owns the
 single generic executor, request/input queues, run generation and bounded-frame
 publication; its injected VM driver calls the SoftPC machine boundary.

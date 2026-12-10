@@ -72,11 +72,8 @@ static x86_debug_segment_snapshot softpc_debug_segment(
     return value;
 }
 
-#if defined(_MSC_VER)
-static __declspec(thread) softpc_debug_state *active_debug;
-#else
-static __thread softpc_debug_state *active_debug;
-#endif
+/* Bound and cleared by the one admitted machine's executor. */
+static softpc_debug_state *active_debug;
 
 
 void softpc_debug_bind(softpc_debug_state *state)

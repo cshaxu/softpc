@@ -1146,3 +1146,26 @@ adds owner-observed guest acceptance to the prior automated evidence; architectu
 and old EXE hash were not specified. S9 is closed, T100 remains open. See the
 [completion audit](../history/M9-T100-S9-video-dispatch-read-masks.md). The P1
 statement about no interactive acceptance describes the earlier delivery boundary.
+
+## Owner-ordered continuation after S16
+
+Owner requests that S16 stop adding optimizations after the debug-binding change
+and close following dual builds, publication, full regression, push and review.
+T100 remains open. This is the T100 S order, not a new T in Queue:
+
+1. S17: investigate and repair the Win98 second-stage installation failure.
+   Verify the current installed medium and executable before reproduction;
+   preserve the existing side-investigation evidence and any live debugger.
+   Its captured guest exception 0E is a lead, not proof of an emulator cause.
+   Establish the failing instruction/state and a minimal original-path repair;
+   do not import sibling fixes by analogy or patch guest binaries. Reproduce
+   before/after, qualify both widths and the actual installation path, then
+   complete the normal delivery and review.
+2. S18: resume evidence-led non-mirror simplification/performance work only
+   after S17 is complete. Carry forward the remaining runtime-performance
+   proposal and the withdrawn lifecycle-TLS candidate's unresolved failure.
+   No speculative optimization or mirror-diff expansion is authorized merely
+   by this ordering; existing measurement and approval boundaries still apply.
+
+CURRENT remains the sole active packet. S17 becomes active only after S16's
+qualified delivery and closure; S18 is reserved here, not concurrently active.
