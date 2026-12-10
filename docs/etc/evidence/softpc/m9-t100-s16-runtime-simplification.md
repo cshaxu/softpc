@@ -17,12 +17,14 @@ imported. This is a bounded candidate audit, not an audit of every source line.
 
 > 自行设定目标继续寻找下一个最大机会
 
+> 非常好，请你继续。目标是不断的完成架构/代码精简和性能优化
+
 ## Finite candidate ledger
 
 | Candidate | Finding and decision | Proof obligation |
 | --- | --- | --- |
 | GDP access | Linear search repeats for raw/rule access; use the already-defined sub-4096 offset domain as a direct index | All call forms and offsets, independent slot storage and aliases, before/after timing and actual C-VID rules |
-| Graphics and mouse | Full refresh repairs original software-pointer updates; conversion builds a complete immutable RGB frame | Retain both; partial updates would need a different ownership contract. A frame-local palette is a possible later measured optimization, not required for this delivery. |
+| Graphics and mouse | Full refresh repairs original software-pointer updates; conversion builds a complete immutable RGB frame | Retain both; partial updates would need a different ownership contract. The third delivery below measures and implements a frame-local palette without altering those obligations. |
 | Executor checks | Read-only checks used locked compare/exchange; continuation replaces those reads through the existing Types atomic boundary | Preserve producer release/consumer acquire, pending count/coalescing, wake and stop semantics; actual CCPU timing and concurrent count proof below |
 | Snapshot I/O | Base identity hashing, effective-overlay comparison and reopen validation establish different obligations | Retain validation; no persistent identity cache or format change |
 
@@ -333,3 +335,112 @@ process was confirmed to target the NXVM tree; it was neither stopped nor
 modified and did not own this task scratch. S16 awaits owner acceptance; T100
 remains open. This delivery does not declare graphics/snapshot optimization
 exhausted.
+
+## Third delivery: frame-local graphics conversion
+
+Baseline 1830edd8. The owner directs continued architecture/code simplification
+and performance work in S16. Select two bounded experiments: actual graphics
+frame conversion and SHA block-copy avoidance. Keep only demonstrated benefits;
+there is no whole-project optimality claim.
+
+### Implemented path
+
+Driver previously assembled 0x00RRGGBB from three RGBQUAD members for every
+pixel. Assemble the 256-entry palette once per produced frame, then use one
+indexed lookup per pixel. The palette is 1024 bytes of call-local stack storage,
+not a persistent cache. It exists only after valid DIB geometry/format, dirty
+admission and successful frame preparation. No new allocation, generation tag,
+invalidation state, helper, public interface or renderer is added.
+
+Remove the three repeated width/height/stride assignments: the existing Lib
+frame_prepare_graphics contract already verifies those values for reused frames
+and initializes them for newly allocated storage. Lib remains the sole owner of
+storage geometry. All pixels are still generated into the producer's reusable
+owned slot; no host DIB pointer is retained or published. Mouse refresh and
+complete-frame/dirty/slot semantics remain unchanged.
+
+Similar-issue search of non-mirror Machine/Compat RGB packing finds the other
+occurrence in Driver's 16-entry text palette. That already operates once per
+palette entry rather than per character, so retain it. Do not combine the two
+loops into a new abstraction. Text glyph and code-page resources have distinct
+formats and ownership; no unrelated text path rewrite is included.
+
+Production driver.c +8/-8, net zero; existing vga_frame_smoke.c +10/-0. No new
+file or production state. Extend its real 3x2 padded-row publication case to
+all 256 indices, set a nonzero reserved byte, and require exact 0x123456 output.
+Its existing full-frame independent RGB oracle also checks every result.
+Existing palette-only, no-dirty, invalid header/format and real mode transition
+assertions remain. No production testing API is introduced.
+
+### Graphics measurements
+
+Compile a task-owned copy of the existing real VGA fixture with the same
+Release flags. Link either the frozen baseline or changed Driver object with
+the identical remaining machine/archive/mock-audio objects. Inside its normal
+mode 63h and 12h paths, mark damage and call the actual public driver.copy_frame
+2000 times on the prepared reusable frame. Compare all final pixels using the
+existing independent oracle. The full existing fixture, including original
+mode transitions and the added 256-index regression, must pass on both sides.
+Clock readings bracket the 2000 calls, not machine boot or teardown. Runs are
+before/after, after/before, before/after; no timing threshold becomes a test.
+
+| Width / content | Before seconds | After seconds | Median elapsed reduction |
+| --- | --- | --- | --- |
+| x64 / 1024x768 | 2.411, 2.729, 2.637 | 1.234, 1.248, 1.309 | 52.7% |
+| x64 / 640x480 | 0.995, 1.077, 1.017 | 0.545, 0.542, 0.566 | 46.4% |
+| x86 / 1024x768 | 2.576, 2.677, 2.450 | 1.298, 1.323, 1.215 | 49.6% |
+| x86 / 640x480 | 1.141, 1.057, 1.092 | 0.530, 0.517, 0.514 | 52.7% |
+
+These are conversion/publication-boundary costs, not whole-guest FPS or window
+painting timings. All twelve full fixture runs pass. Very small synthetic
+frames pay a fixed 256-entry conversion; no size-based fallback is added.
+
+### Rejected snapshot candidate
+
+Keep production media_snapshot.c unchanged. A scratch-only candidate let the
+same SHA compression function consume complete input blocks directly, retaining
+the existing partial-block buffer. Measure 64 MiB in 4096-byte updates using
+exact baseline/candidate hashing bodies with current Release flags. An independent
+Node crypto hash verifies every result:
+8e9f5861d28f21bc6dd13363ca6345a43f91b7ae4bf07bd81883d9621f52ea02.
+
+| Width | Baseline seconds | Candidate seconds |
+| --- | --- | --- |
+| x64 | 0.508, 0.544, 0.549 | 0.532, 0.548, 0.525 |
+| x86 | 0.497, 0.460, 0.501 | 0.483, 0.514, 0.524 |
+
+The small x64 median difference is within observed variation and x86 is slower.
+Reject the candidate rather than add an unproved fast path. This experiment
+measures hashing alone, not total disk I/O. Base identity, effective-overlay
+comparison, reopen validation and the snapshot format remain intact. Larger
+I/O changes require separate evidence and a simpler valid ownership contract;
+no persistent hash cache or new Storage enumeration API is introduced here.
+
+### Third-delivery qualification and executor review
+
+Cached x64/x86 builds pass without non-mirror warnings or errors. Each width
+passes all 195 background and 8 native/desktop tests on its first qualification
+run: 406/406. The existing matrix includes both SPC386 and SPC486 unit coverage;
+production/integration remain SPC486. The full actual VGA fixture, package,
+audio, frame/lifecycle, snapshot and architecture/manifest gates pass. No new
+manual guest acceptance is claimed.
+
+Transaction publication and independent hashes agree:
+
+| Artifact | Compiler timestamp | SHA-256 |
+| --- | --- | --- |
+| softpc32.exe | Dec 10 2026 12:17:18 | f6c1b40ae10646e30ffc02bef50f3b884a707a9b3e36b57f16e47681eeb13841 |
+| softpc64.exe | Dec 10 2026 12:17:11 | 5272dd1ff8e74f3d29cfdabb3b4077419170e8394ae290c0d123688a26092fc9 |
+
+INI remains 403b1e1b8b728fb83f2bbf18ff08cbf5696f20a87f580d75caad482905ffd8aa.
+No guest media or snapshot changed. Public eight trees and mirror have zero
+delta; no manifest or interface migration is needed. Source +8/-8, test +10/-0,
+no new file, and no build/gate script changes.
+
+Executor self-review confirms complete palette initialization, unsigned-byte
+indices, zero high byte, unmodified row padding, success-only frame production,
+and frame-local lifetime. Lib preparation already owns all three removed
+geometry assignments on both allocation and reuse. Existing failure/dirty
+ordering is unchanged. Keep the existing separate text-palette loop, whose work
+is already per palette entry. Task scratch and rejected experiments retire
+after evidence promotion; stable caches remain.

@@ -1266,6 +1266,16 @@ static void verify_driver_geometry(softpc_machine *machine)
         const lib_u32 expected[] = {0x123456, 0xabcdef, 0x123456, 0xabcdef, 0x123456, 0xabcdef};
         assert(frame->data.graphics->stride == 3 && frame->data.graphics->height == 2);
         assert(lib_memory_compare(frame->data.graphics->pixels, expected, sizeof(expected)) == 0);
+        for (unsigned index = 0; index < 256; ++index) {
+            RGBQUAD prior = dib->bmiColors[index];
+            dib->bmiColors[index] = (RGBQUAD){0x56, 0x34, 0x12, 0xff};
+            ((lib_u8 *)bits)[0] = (lib_u8)index;
+            assert(softpc_standalone_dib_damage(&rect, TRUE));
+            assert(driver.copy_frame(driver.context, frame, &console, &produced) == LIB_STATUS_OK && produced);
+            assert(frame->data.graphics->pixels[0] == 0x123456u);
+            verify_rgb_pixels(&frame->frame, bits, info);
+            dib->bmiColors[index] = prior;
+        }
         dib->bmiColors[0] = colours[0]; dib->bmiColors[1] = colours[1];
         assert(softpc_standalone_dib_bind(previous));
         host_flush_screen();

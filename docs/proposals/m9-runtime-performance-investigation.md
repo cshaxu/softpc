@@ -28,12 +28,14 @@ below must not be mistaken for current runtime measurements.
    before considering a local ABI lookup improvement. S16 supplies a bounded
    measured direct-index change without increasing mirror differences; do not
    re-admit the historical lookup as though it remained unfixed.
-2. **Mouse refresh and graphics conversion.** `machine/machine.c` requests
+2. **Mouse refresh and graphics conversion (conversion addressed in S16).** `machine/machine.c` requests
    original full refresh after mouse delivery; `machine/driver.c` resolves
    complete produced graphics frames before Window damage comparison. A
    1024x768 RGB frame writes 3 MiB; 20 such frames/s would write 60 MiB/s.
-   This is arithmetic, not a measured bottleneck. Measure refresh, conversion
-   and presentation separately; retain correct V7 software-pointer updates.
+   This is arithmetic, not a measured bottleneck. S16 now measures the actual
+   Driver conversion and moves RGB packing to one frame-local palette, with no
+   persistent cache or partial-frame contract. Retain correct V7 software-pointer
+   updates; further refresh/presentation changes need their own evidence.
 3. **Execution hot-path checks (addressed in S16 continuation).** The owner
    directs continuation within S16. Read-only pending/exit checks now use the
    existing Types atomic boundary instead of native write-type reads. The
@@ -44,7 +46,9 @@ below must not be mistaken for current runtime measurements.
    base/effective overlay blocks; load validates before mutation and after
    reopening. Measure hashing, reads and validation separately. These protect
    distinct obligations; do not remove validation or introduce an unsafe hash
-   cache simply to reduce I/O.
+   cache simply to reduce I/O. S16 tests and rejects a no-copy SHA block
+   candidate: timings do not show a stable dual-width improvement. That result
+   does not establish that the complete snapshot I/O path is optimal.
 
 ## Proposed execution
 

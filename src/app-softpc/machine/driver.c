@@ -265,6 +265,7 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
     lib_i32 right;
     lib_i32 bottom;
     const BITMAPINFO *dib;
+    lib_u32 palette[256];
     lib_u32 row;
     lib_status status;
 
@@ -286,18 +287,17 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
     status = kvm_window_frame_prepare_graphics(frame, width, height, width);
     if (status != LIB_STATUS_OK) return status;
     image = frame->data.graphics;
+    for (lib_u32 index = 0u; index < 256u; ++index) {
+        const RGBQUAD *colour = &dib->bmiColors[index];
+        palette[index] = ((lib_u32)colour->rgbRed << 16u) |
+            ((lib_u32)colour->rgbGreen << 8u) | (lib_u32)colour->rgbBlue;
+    }
     for (row = 0u; row < height; ++row) {
         const lib_u8 *source = (const lib_u8 *)bits + row * row_stride;
         lib_u32 *destination = image->pixels + row * width;
-        for (lib_u32 column = 0u; column < width; ++column) {
-            const RGBQUAD *colour = &dib->bmiColors[source[column]];
-            destination[column] = ((lib_u32)colour->rgbRed << 16u) |
-                ((lib_u32)colour->rgbGreen << 8u) | (lib_u32)colour->rgbBlue;
-        }
+        for (lib_u32 column = 0u; column < width; ++column)
+            destination[column] = palette[source[column]];
     }
-    image->width = width;
-    image->height = height;
-    image->stride = width;
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }

@@ -2,9 +2,9 @@
 
 ## Current Work
 
-T100 S16 is verified and awaiting owner acceptance after continuation delivery
-d0e55203 and coordinator actual-diff review. Both measured optimization batches
-are delivered. T100 remains open; no next S is admitted.
+T100 S16 continues by owner request after delivery d0e55203 and review 1830edd8.
+Measure frame-local palette conversion and snapshot hashing work, retaining only
+simple beneficial changes. T100 remains open; no next S is admitted.
 
 ## M9 T100 S16 Packet
 
@@ -14,12 +14,12 @@ are delivered. T100 remains open; no next S is admitted.
 | Admission And Approval | Owner admits S16 and authorizes setting and implementing worthwhile simplification/performance goals. Only increasing mirror diff requires separate approval. |
 | Objective | Continue the four-candidate audit beyond completed GDP optimization; measure and remove redundant executor synchronization or graphics/I/O work without adding state. |
 | Non-goals | No guest, snapshot/schema, timing, CPU algorithm or mirror-diff growth; no new cache state machine, renderer, polling or recovery framework. |
-| Reference Baseline | Initial f46f13a1625cde8ef384bb3870169b5acc58e850; continuation 873d708b8eee99d49beb8642756f047f53930e20, clean worktree. |
+| Reference Baseline | Initial f46f13a1625cde8ef384bb3870169b5acc58e850; third delivery starts at 1830edd8d535f748f11a79cf3443f7b88c7972bb, clean worktree. |
 | Candidate Proposal | Direct owner admission; [bounded S16 evidence](../etc/evidence/softpc/m9-t100-s16-runtime-simplification.md). The broader queued performance proposal remains separate. |
-| Files And ABI Surface | Non-mirror Compat pending/exit atomics and existing owned test; root include-boundary gate recognizes the existing Types atomic wrapper. Completed GDP and owner-authorized Lib test relocation remain intact. Preserve mirror and public runtime APIs. |
+| Files And ABI Surface | Non-mirror Machine graphics conversion, Compat media hashing and existing owned tests; prior GDP/atomic deliveries retained. No persistent palette cache, hash cache, mirror or public API changes. |
 | Applicable Rules | Execution, architecture, coding, documentation and source/research policy. |
 | Verification | Frozen baseline/changed native benchmarks, existing GDP alias tests plus lifetime/bounds/width checks, actual C-VID rules; audit moved assertions, labels, dependencies and manifests; standalone Lib build/registration; cached dual builds, publication, full background/native tests. |
-| Expected Markers | GDP result retained; read-only pending queries no longer issue write-type atomics on supported GCC; exact tick delivery and coalesced wakes preserved; measured CCPU benefit, no mirror diff or additional state. |
+| Expected Markers | Prior GDP/atomic results retained; RGB packing once per palette entry, exact complete pixels and palette-only updates preserved; measured conversion benefit, no persistent state or mirror diff. Reject unproved hash optimization. |
 | Asset Needs | Own build/t100-s16 only; two-hour job and fifteen-minute no-progress budgets; preserve INI/media/snapshots, replace only dual EXEs. |
 | Reporting Requirements | Measured workload/timings separate from whole-emulator claims; actual source/test and mirror diff; candidate dispositions, hashes and remote identity. |
 | Stop Conditions | Mirror diff increase needs owner approval; reject optimization with unproved behavior, growing state complexity or measured regression. |
