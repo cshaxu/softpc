@@ -2,9 +2,9 @@
 
 ## Current Work
 
-T100 S16 continues by owner request after delivery cd8f82ca and review 873d708b.
-Compare executor hot-path reads, graphics conversion and snapshot I/O to select
-the next measured simplification. T100 remains open; no next S is admitted.
+T100 S16 is verified and awaiting owner acceptance after continuation delivery
+d0e55203 and coordinator actual-diff review. Both measured optimization batches
+are delivered. T100 remains open; no next S is admitted.
 
 ## M9 T100 S16 Packet
 
