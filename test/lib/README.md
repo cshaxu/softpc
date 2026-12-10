@@ -45,7 +45,7 @@ for an unsupported backend, or making both platforms' source bodies identical.
 | KVM Window | Geometry, frame/motion/damage and failure output | Windows has native capture/message/keyboard tests; Linux component tests public acquisition rejection and safe repeated create/destroy. |
 
 Unit directories follow src/lib ownership: types, base, console,
-console-broker, storage, audio/{pcm,midi,fm}, kvm-base, kvm-console and
+console-broker, storage, audio/{pcm,midi}, kvm-base, kvm-console and
 kvm-window. Tests use only their owner and its inward production dependencies;
 assertions about independent inner contracts stay with the inner owner.
 Using several components does not turn a unit into an integration test.
@@ -53,12 +53,15 @@ Using several components does not turn a unit into an integration test.
 The `desktop` label marks real native Window/Console tests, including tests
 that hide a window only after creating it. Run these explicitly with `-L desktop
 -j 1` when the desktop is reserved for testing. Mocked input/rendering tests
-remain in the background suite. Real-host tests live in integration/ and are
+remain in the background suite. Real-host tests live in test/integration/lib/ and are
 not labelled unit. Native MIDI requires a usable host endpoint and carries
 native_audio; run it explicitly with -L native_audio. Unit tests may use system
 threads/files but not a logged-in desktop, keyboard layout or audio device.
-An unfiltered CTest run includes all groups; missing native capability is not
+The root build includes both suites; standalone test/lib runs units only.
+Configure test/integration/lib separately for native Lib checks; missing native capability is not
 evidence of playback, even when an availability probe reports it successfully.
+The standalone integration entry also needs test/lib/fixtures/window_frame.h;
+the importing product root registers it automatically.
 
 Coverage: Types/atomic/clock, overlapping moves and text vocabulary; logical Console event/output gates;
 Console broker, display and reader failure; Base sync lifetime and Linux waits; Storage

@@ -5,6 +5,11 @@ function(softpc_check_build_source target source)
     endif()
     get_filename_component(path "${source}" ABSOLUTE BASE_DIR "${SOFTPC_SOURCE_DIR}")
     file(RELATIVE_PATH path "${SOFTPC_SOURCE_DIR}" "${path}")
+    if(path MATCHES "^test/app-softpc/(.+)/[^/]+[.][ch]$")
+        if(NOT IS_DIRECTORY "${SOFTPC_SOURCE_DIR}/src/app-softpc/${CMAKE_MATCH_1}")
+            message(FATAL_ERROR "Build ownership: test directory has no source owner: ${path}")
+        endif()
+    endif()
     if((path MATCHES "^src/emulator/" AND target MATCHES "^softpc-") OR
        (path MATCHES "^src/app-softpc/machine/" AND NOT target STREQUAL "softpc-vm") OR
        (target STREQUAL "softpc-vm" AND NOT path MATCHES "^src/app-softpc/machine/") OR
@@ -17,11 +22,14 @@ if(DEFINED CASE_TARGET)
     softpc_check_build_source("${CASE_TARGET}" "${CASE_SOURCE}")
 elseif(CMAKE_SCRIPT_MODE_FILE)
     foreach(sample IN ITEMS "softpc-vm|src/app-softpc/machine/driver.c|0"
-        "softpcvm|src/app-softpc/product/composed_machine.c|0" "probe|test/app-softpc/unit/machine/machine_smoke.c|0"
+        "softpcvm|src/app-softpc/product/composed_machine.c|0" "probe|test/app-softpc/machine/machine_smoke.c|0"
         "softpcvm|src/app-softpc/machine/driver.c|1" "probe|src/app-softpc/machine/debug.c|1"
         "softpc-runtime-smoke|src/emulator/session/control.c|1"
         "softpc-machine|src/app-softpc/machine/input.c|1" "softpc-vm|src/app-softpc/compat/platform.c|1"
-        "softpcvm|src/app-softpc/product/../core/compat/platform.c|1")
+        "softpcvm|src/app-softpc/product/../core/compat/platform.c|1"
+        "probe|test/app-softpc/unit/machine/probe.c|1"
+        "probe|test/app-softpc/unknown/probe.c|1"
+        "probe|test/app-softpc/softpc.new/base/ccpu386/probe.c|0")
         string(REPLACE "|" ";" parts "${sample}")
         list(GET parts 0 target)
         list(GET parts 1 source)
@@ -45,14 +53,19 @@ else()
         get_target_property(sources "${target}" SOURCES)
         foreach(source IN LISTS sources)
             softpc_check_build_source("${target}" "${source}")
-            if(source MATCHES "^test/app-softpc/(unit/(product|machine|compat|softpc[.]new)|integration)/.*\\.c$")
+            if(source MATCHES "^test/(app-softpc|integration/app-softpc)/.*\\.c$")
                 list(APPEND product_test_inputs "${source}")
             endif()
         endforeach()
     endforeach()
     file(GLOB_RECURSE product_test_files RELATIVE "${SOFTPC_SOURCE_DIR}"
-        "${SOFTPC_SOURCE_DIR}/test/app-softpc/unit/*.c"
-        "${SOFTPC_SOURCE_DIR}/test/app-softpc/integration/*.c")
+        "${SOFTPC_SOURCE_DIR}/test/app-softpc/*.c"
+        "${SOFTPC_SOURCE_DIR}/test/app-softpc/*.h"
+        "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/*.c")
+    foreach(source IN LISTS product_test_files)
+        softpc_check_build_source(test-owner "${source}")
+    endforeach()
+    list(FILTER product_test_files INCLUDE REGEX "[.]c$")
     list(REMOVE_DUPLICATES product_test_inputs)
     list(SORT product_test_inputs)
     list(SORT product_test_files)

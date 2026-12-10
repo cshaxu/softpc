@@ -581,19 +581,20 @@ endforeach()
 # source nor their resource scripts may name product artifacts. Integration is
 # deliberately separate because it exercises that package.
 if(EXISTS "${SOFTPC_SOURCE_DIR}/tests" OR
+   EXISTS "${SOFTPC_SOURCE_DIR}/test/app-softpc/unit" OR
    EXISTS "${SOFTPC_SOURCE_DIR}/test/unit" OR EXISTS "${SOFTPC_SOURCE_DIR}/test/support")
     message(FATAL_ERROR "Legacy test directory remains; use the owned test/ directories")
 endif()
 file(GLOB_RECURSE unit_test_sources
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/unit/product/*"
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/unit/machine/*"
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/unit/compat/*"
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/unit/softpc.new/*"
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/integration/*"
+    "${SOFTPC_SOURCE_DIR}/test/app-softpc/product/*"
+    "${SOFTPC_SOURCE_DIR}/test/app-softpc/machine/*"
+    "${SOFTPC_SOURCE_DIR}/test/app-softpc/compat/*"
+    "${SOFTPC_SOURCE_DIR}/test/app-softpc/softpc.new/*"
+    "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/*"
     "${SOFTPC_SOURCE_DIR}/tools/checks/*.cmake")
 list(REMOVE_ITEM unit_test_sources
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/integration/package_smoke.c"
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/integration/runtime_restart_boot_smoke.c")
+    "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/package_smoke.c"
+    "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/runtime_restart_boot_smoke.c")
 foreach(source IN LISTS unit_test_sources)
     if(IS_DIRECTORY "${source}")
         continue()
@@ -605,7 +606,7 @@ foreach(source IN LISTS unit_test_sources)
     endif()
 endforeach()
 
-if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/test/app-softpc/integration/package_smoke.c")
+if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/package_smoke.c")
     message(FATAL_ERROR "Missing fixed-package integration runner")
 endif()
 
@@ -664,11 +665,11 @@ endforeach()
 if(build_definition MATCHES "tests/")
     message(FATAL_ERROR "CMake retains a legacy tests/ source reference")
 endif()
-if(NOT build_definition MATCHES "MATCHES \\\"\\^app-softpc/unit/\\\"" OR
+if(NOT build_definition MATCHES "MATCHES \\\"\\^app-softpc/\\\"" OR
    NOT build_definition MATCHES "list\\(APPEND softpc_registered_labels unit app-softpc\\)")
     message(FATAL_ERROR "CMake does not derive the unit test tier from its owner path")
 endif()
-if(NOT build_definition MATCHES "MATCHES \\\"\\^app-softpc/integration/\\\"" OR
+if(NOT build_definition MATCHES "MATCHES \\\"\\^integration/app-softpc/\\\"" OR
    NOT build_definition MATCHES "list\\(APPEND softpc_registered_labels integration app-softpc\\)")
     message(FATAL_ERROR "CMake does not derive the integration test tier from its owner path")
 endif()

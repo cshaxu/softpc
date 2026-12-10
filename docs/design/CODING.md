@@ -88,26 +88,30 @@ mapping, lifecycle, or hotkey meaning.
 
 ## Build Output Layout
 
-X86 tests are classified by ownership: test/app-softpc/unit/product covers configuration
+X86 tests are classified by ownership: test/app-softpc/product covers configuration
 and App-specific extensions; test/x86-ibmpc/product covers shared commands, keys and
-composition; test/app-softpc/unit/{machine,compat,softpc.new} covers concrete
-machine, compatibility host and recovered-mirror units; test/app-softpc/integration covers composed worker, command, snapshot,
+composition; test/app-softpc/{machine,compat,softpc.new} covers concrete
+machine, compatibility host and recovered-mirror units; test/integration/app-softpc covers composed worker, command, snapshot,
 frame and package flows. CTest names retain their owner path; labels identify
 the owner and execution class, not a claim that every test labelled unit is
 isolated. X86 fixtures and
-checks live beside their owner: test/app-softpc/integration/machine_fixture.c/h is the
+checks live beside their owner: test/integration/app-softpc/machine_fixture.c/h is the
 single product driver/Emulator assembly fixture, snapshot orchestration is in
-test/app-softpc/integration, and x86 static gates are in tools/checks. Test execution is summarized in test/README.md.
+test/integration/app-softpc, and x86 static gates are in tools/checks. Test execution is summarized in test/README.md.
 The reusable test/lib, test/emulator, test/x86-debug and test/x86-ibmpc
 packages are not destinations for App-owned fixtures.
 
+All unit directories mirror their source subcomponent owners; App has no extra
+unit/ layer. Mirror tests retain their base/ and host/ owner paths. App-wide
+fixtures remain at test/app-softpc scope. All integration files live below
+test/integration/<component>/; they do not live inside unit packages.
 Shared unit directories mirror their source subcomponent owners. A unit may
 consume its owner's inward production dependencies, but its assertions test
 that owner's responsibility, not independent contracts belonging to those
 dependencies. Unrelated assertion groups belong in their own owners' tests.
 Cross-component calls alone do not make an integration test. Only cases that
 require real host devices, desktop interaction or real external media belong
-in the package's integration/ directory. Disposable files and controlled
+in test/integration/<component>/. Disposable files and controlled
 threads are legitimate unit-test resources. Package-wide CMake, manifests,
 verifier scripts and negative fixtures remain at package scope.
 
