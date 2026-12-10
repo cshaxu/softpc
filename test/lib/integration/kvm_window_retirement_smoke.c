@@ -1,4 +1,4 @@
-#include "../../lib/fixtures/window_frame.h"
+#include "../fixtures/window_frame.h"
 static kvm_frame_exchange *frames;
 #include "lib/types/test.h"
 #include "lib/types/win32/test.h"

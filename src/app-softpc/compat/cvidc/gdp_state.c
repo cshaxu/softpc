@@ -6,24 +6,19 @@
 
 extern IHP Gdp;
 
-/* Generated C-VID reaches more distinct historical offsets during controller
- * initialization than occur in the static header.  Slot storage itself is
- * separately allocated, so growing this index never invalidates a returned
- * field address. */
-#define SOFTPC_GDP_INITIAL_SLOT_CAPACITY 128u
+/* Selected GDP field offsets fit below 4 KiB. Index every byte offset:
+ * generated subfields need not be aligned. Field storage remains independent. */
+#define SOFTPC_GDP_SLOT_COUNT 4096u
 #define SOFTPC_GDP_MAGIC 0x47504453u
 
 typedef struct softpc_gdp_slot_record {
-    unsigned int original_offset;
     lib_size native_width;
     void *storage;
 } softpc_gdp_slot_record;
 
 typedef struct softpc_gdp_state {
     lib_u32 magic;
-    unsigned int count;
-    unsigned int capacity;
-    softpc_gdp_slot_record *slots;
+    softpc_gdp_slot_record slots[SOFTPC_GDP_SLOT_COUNT];
 } softpc_gdp_state;
 
 static lib_size softpc_gdp_vga_native_offset(unsigned int original_offset)
@@ -99,8 +94,7 @@ void softpc_gdp_destroy(void *value)
     unsigned int index;
 
     if (state == NULL || state->magic != SOFTPC_GDP_MAGIC) return;
-    for (index = 0u; index < state->count; ++index) lib_release(state->slots[index].storage);
-    lib_release(state->slots);
+    for (index = 0u; index < SOFTPC_GDP_SLOT_COUNT; ++index) lib_release(state->slots[index].storage);
     state->magic = 0u;
     lib_release(state);
 }
@@ -116,31 +110,16 @@ void *softpc_gdp_slot(const void *value, unsigned int original_offset,
 {
     softpc_gdp_state *state = (softpc_gdp_state *)value;
     softpc_gdp_slot_record *slot;
-    unsigned int index;
 
-    if (state == NULL || state->magic != SOFTPC_GDP_MAGIC || native_width == 0u)
+    if (state == NULL || state->magic != SOFTPC_GDP_MAGIC || native_width == 0u ||
+        original_offset >= SOFTPC_GDP_SLOT_COUNT)
         return NULL;
-    for (index = 0u; index < state->count; ++index) {
-        slot = &state->slots[index];
-        if (slot->original_offset != original_offset) continue;
+    slot = &state->slots[original_offset];
+    if (slot->storage != NULL)
         return slot->native_width == native_width ? slot->storage : NULL;
-    }
-    if (state->count == state->capacity) {
-        unsigned int new_capacity = state->capacity == 0u
-            ? SOFTPC_GDP_INITIAL_SLOT_CAPACITY : state->capacity * 2u;
-        softpc_gdp_slot_record *new_slots = (softpc_gdp_slot_record *)lib_reallocate(
-            state->slots, new_capacity * sizeof(*new_slots));
-
-        if (new_slots == NULL) return NULL;
-        state->slots = new_slots;
-        state->capacity = new_capacity;
-    }
-    slot = &state->slots[state->count];
     slot->storage = lib_allocate_zero(1u, native_width);
     if (slot->storage == NULL) return NULL;
-    slot->original_offset = original_offset;
     slot->native_width = native_width;
-    ++state->count;
     return slot->storage;
 }
 
@@ -156,15 +135,4 @@ void *softpc_gdp_rule_slot(void *state, unsigned int original_offset,
         return (unsigned char *)vga + member_offset;
     }
     return softpc_gdp_slot(state, original_offset, native_width);
-}
-
-void *softpc_gdp_rule_address(void *state, lib_uptr original_address,
-    lib_size native_width)
-{
-    /* All source-derived GDP offsets fit below 4 KiB.  Generated C-VID rules
-     * also carry native framebuffer and callback pointers in registers, which
-     * must remain direct host addresses. */
-    if (original_address < 4096u)
-        return softpc_gdp_slot(state, (unsigned int)original_address, native_width);
-    return (void *)original_address;
 }

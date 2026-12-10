@@ -9,6 +9,11 @@ on admission. T98 was subsequently owner-closed, and the separate handoff
 research was admitted as T99 S1. This performance candidate is unaffected;
 transferring it did not implement any optimization.
 
+Owner later admits independent non-mirror optimization as T100 S16. Its GDP
+direct-index delivery and measurements are recorded in [S16 evidence](../etc/evidence/softpc/m9-t100-s16-runtime-simplification.md).
+That candidate is no longer an outstanding linear-search implementation task;
+the remaining candidates below still require their own measured justification.
+
 ## Scope and evidence boundary
 
 Investigate the following four candidates together. These are source-level
@@ -16,11 +21,13 @@ leads from the T98 audit, not measured bottlenecks. Recheck current source and
 freeze the implementation baseline on admission; historical counts and sizes
 below must not be mistaken for current runtime measurements.
 
-1. **C-VID slot lookup.** `compat/cvidc/gdp_state.c` linearly searches slot
+1. **C-VID slot lookup (addressed in S16).** Historically `compat/cvidc/gdp_state.c` linearly searched slot
    records per access, including aggregate carriers for mapped VGA members.
    The original audit counted 22603 textual rule-slot call sites, not dynamic
    calls. Measure slot count, hit positions and cost under controlled VGA work
-   before considering a local ABI lookup improvement.
+   before considering a local ABI lookup improvement. S16 supplies a bounded
+   measured direct-index change without increasing mirror differences; do not
+   re-admit the historical lookup as though it remained unfixed.
 2. **Mouse refresh and graphics conversion.** `machine/machine.c` requests
    original full refresh after mouse delivery; `machine/driver.c` resolves
    complete produced graphics frames before Window damage comparison. A

@@ -55,6 +55,9 @@ if(NOT WIN32)
 endif()
 shared_register_test(lib audio/midi/midi_output types)
 shared_register_test(lib audio/midi/linux/output types)
+shared_register_test(lib integration/native_midi_output audio-midi)
+set_property(TEST lib.integration/native_midi_output APPEND PROPERTY LABELS native_audio)
+set_property(TEST lib.integration/native_midi_output PROPERTY RESOURCE_LOCK native_midi)
 shared_register_test(lib kvm-base/kvm_component_contract kvm-base)
 shared_register_test(lib kvm-base/kvm_mailbox_selection kvm-base)
 shared_register_test(lib kvm-base/frame_exchange kvm-base)
@@ -96,15 +99,18 @@ if(WIN32)
     shared_register_test(lib kvm-console/win32/kvm_console_retirement_barrier kvm-base console)
     target_sources(lib-test-kvm-console-win32-kvm_console_retirement_barrier PRIVATE
         "${LIB_ROOT}/kvm-console/console.c")
-    foreach(probe IN ITEMS kvm-window/kvm_frame_damage_mouse kvm-window/win32/kvm_input_admission
+    foreach(probe IN ITEMS kvm-window/kvm_frame_damage_mouse integration/kvm_window_retirement
+            integration/kvm_window_modal kvm-window/win32/kvm_input_admission
             kvm-window/win32/window_keyboard_lifetime)
         shared_register_test(lib ${probe} kvm-window)
     endforeach()
     foreach(probe IN ITEMS console-broker/win32/console_broker_reader_failure
+            integration/console_broker_display
             console-broker/win32/broker_blocking_gate console-broker/win32/console)
         shared_register_test(lib ${probe} console)
     endforeach()
     shared_register_test(lib console/console_blocking_gate console)
+    target_link_libraries(lib-test-integration-console_broker_display PRIVATE kvm-console)
     shared_register_test(lib base/win32/sync base)
     shared_register_test(lib kvm-base/kvm_keyboard_lifetime kvm-base)
     shared_register_test(lib kvm-console/win32/console_keyboard_lifetime kvm-console)
@@ -131,6 +137,13 @@ if(WIN32)
         set_tests_properties(lib.${probe} PROPERTIES LABELS "unit;lib" TIMEOUT 30
             WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/test/${target}")
     endforeach()
+    # Real native windows/consoles can affect the user's desktop even when hidden.
+    set_property(TEST lib.integration/kvm_window_modal lib.integration/kvm_window_retirement
+        lib.integration/console_broker_display APPEND PROPERTY LABELS desktop)
+    # These tests create real native Console/Window state. Serialize only that
+    # shared desktop resource; independent tests still run concurrently.
+    set_property(TEST lib.integration/kvm_window_modal lib.integration/kvm_window_retirement
+        lib.integration/console_broker_display PROPERTY RESOURCE_LOCK native_desktop)
 endif()
 
 add_test(NAME lib.types-layout

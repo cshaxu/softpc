@@ -14,6 +14,25 @@ int main(void)
     };
     Gdp = softpc_gdp_create();
     assert(Gdp != NULL);
+    IU8 *first = softpc_gdp_slot(Gdp, 0, sizeof(*first));
+    assert(first != NULL && *first == 0);
+    *first = 0xa5;
+    /* Reverse-order sparse and unaligned keys must not alias or move storage. */
+    for (unsigned offset = 4095; offset != 0; --offset) {
+        IU8 *field = softpc_gdp_slot(Gdp, offset, sizeof(*field));
+        assert(field != NULL && *field == 0);
+        *field = (IU8)offset;
+    }
+    for (unsigned offset = 1; offset < 4096; ++offset)
+        assert(*(IU8 *)softpc_gdp_slot(Gdp, offset, sizeof(IU8)) == (IU8)offset);
+    assert(softpc_gdp_slot(Gdp, 0, sizeof(*first)) == first && *first == 0xa5);
+    assert(softpc_gdp_slot(Gdp, 0, sizeof(IU32)) == NULL && *first == 0xa5);
+    assert(softpc_gdp_slot(Gdp, 4096, sizeof(IU8)) == NULL);
+    assert(softpc_gdp_slot(Gdp, ~0u, sizeof(IU8)) == NULL);
+    assert(softpc_gdp_slot(Gdp, 1, 0) == NULL);
+    softpc_gdp_destroy_global();
+    Gdp = softpc_gdp_create();
+    assert(Gdp != NULL);
     struct VGAGLOBALSETTINGS *vga = softpc_gdp_slot(Gdp, 1280, sizeof(*vga));
     assert(vga != NULL);
     lib_u32 i;

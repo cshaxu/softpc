@@ -15,7 +15,12 @@ function(shared_register_test corpus source)
     set(work_directory "${CMAKE_CURRENT_BINARY_DIR}/test/${target}")
     file(MAKE_DIRECTORY "${work_directory}")
     add_test(NAME ${label}.${source} COMMAND ${target})
-    set_tests_properties(${label}.${source} PROPERTIES LABELS "unit;${corpus}"
+    if(source MATCHES "^integration/")
+        set(kind integration)
+    else()
+        set(kind unit)
+    endif()
+    set_tests_properties(${label}.${source} PROPERTIES LABELS "${kind};${corpus}"
         TIMEOUT 30 WORKING_DIRECTORY "${work_directory}")
     string(TOUPPER "${corpus}" upper)
     string(REPLACE "-" "_" upper "${upper}")

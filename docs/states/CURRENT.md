@@ -2,11 +2,29 @@
 
 ## Current Work
 
-No implementation subtask is active. Owner-authorized [S15](../history/M9-T100-S15-tss-stack-pointer.md)
-closure follows verified delivery a79c6ccf and coordinator actual-diff review.
-T100 remains open; the withdrawn timing proposal has no implementation.
-Open task awaiting owner: T100.
+T100 S16 is active under owner authorization for autonomous non-mirror
+architecture simplification and measured performance work. T100 remains open.
 
+## M9 T100 S16 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admits S16 and authorizes setting and implementing worthwhile simplification/performance goals. Only increasing mirror diff requires separate approval. |
+| Objective | Audit four existing runtime candidates; remove proven GDP lookup overhead with a simpler single storage owner, retaining only measured beneficial changes. |
+| Non-goals | No guest, snapshot/schema, timing, CPU algorithm or mirror-diff growth; no new cache state machine, renderer, polling or recovery framework. |
+| Reference Baseline | f46f13a1625cde8ef384bb3870169b5acc58e850; clean worktree. |
+| Candidate Proposal | Direct owner admission; [bounded S16 evidence](../etc/evidence/softpc/m9-t100-s16-runtime-simplification.md). The broader queued performance proposal remains separate. |
+| Files And ABI Surface | Non-mirror Compat GDP storage and existing owned tests. Owner subsequently authorizes auditing and committing all concurrent Lib integration relocation changes, root test registration/boundaries and documentation. Preserve mirror and public runtime APIs. |
+| Applicable Rules | Execution, architecture, coding, documentation and source/research policy. |
+| Verification | Frozen baseline/changed native benchmarks, existing GDP alias tests plus lifetime/bounds/width checks, actual C-VID rules; audit moved assertions, labels, dependencies and manifests; standalone Lib build/registration; cached dual builds, publication, full background/native tests. |
+| Expected Markers | No linear lookup on repeat GDP access; native values/aliases stable; no mirror diff; reproducible measured benefit and explicit metadata cost. |
+| Asset Needs | Own build/t100-s16 only; two-hour job and fifteen-minute no-progress budgets; preserve INI/media/snapshots, replace only dual EXEs. |
+| Reporting Requirements | Measured workload/timings separate from whole-emulator claims; actual source/test and mirror diff; candidate dispositions, hashes and remote identity. |
+| Stop Conditions | Mirror diff increase needs owner approval; reject optimization with unproved behavior, growing state complexity or measured regression. |
+| Exit Criteria | Full qualification, self-review, implementation commit/push, coordinator actual-diff review, cleanup; await owner acceptance with T100 open. |
+| Original Owner Request | 准入S16，性能优化；非镜像架构/代码结构精简、减少代码/冗余计算/状态复杂度、提高效率均为目标；减少镜像diff最好，增加才需审批；自行设定目标执行。 |
+| Similar-Issue Sweep | GDP raw/rule/address consumers, graphics conversion and mouse refresh, executor pending checks, snapshot I/O; retain distinct synchronization/validation obligations. |
 ## Prior task state
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
 See [S14 scope and dispositions](../etc/evidence/softpc/m9-t100-s14-test-layout.md).

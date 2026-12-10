@@ -53,15 +53,13 @@ Using several components does not turn a unit into an integration test.
 The `desktop` label marks real native Window/Console tests, including tests
 that hide a window only after creating it. Run these explicitly with `-L desktop
 -j 1` when the desktop is reserved for testing. Mocked input/rendering tests
-remain in the background suite. Real-host tests live in test/integration/lib/ and are
+remain in the background suite. Real-host tests live in integration/ and are
 not labelled unit. Native MIDI requires a usable host endpoint and carries
 native_audio; run it explicitly with -L native_audio. Unit tests may use system
 threads/files but not a logged-in desktop, keyboard layout or audio device.
-The root build includes both suites; standalone test/lib runs units only.
-Configure test/integration/lib separately for native Lib checks; missing native capability is not
+Both standalone test/lib and the root build register units and integrations.
+An unfiltered CTest run includes all groups; missing native capability is not
 evidence of playback, even when an availability probe reports it successfully.
-The standalone integration entry also needs test/lib/fixtures/window_frame.h;
-the importing product root registers it automatically.
 
 Coverage: Types/atomic/clock, overlapping moves and text vocabulary; logical Console event/output gates;
 Console broker, display and reader failure; Base sync lifetime and Linux waits; Storage

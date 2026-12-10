@@ -6,8 +6,9 @@ allocates a numeric task identifier.
 ## Ordered candidates
 
 1. [Runtime performance investigation](../proposals/m9-runtime-performance-investigation.md):
-   one future T covering C-VID slot lookup, mouse/frame conversion, execution
-   hot-path checks and snapshot I/O. Audit/measure first; not yet admitted or numbered.
+   remaining mouse/frame conversion, execution hot-path checks and snapshot I/O.
+   T100 S16 addresses the GDP lookup candidate. The broader future T remains
+   unadmitted and unnumbered; audit/measure before extending optimization.
 
 ## Previously admitted
 

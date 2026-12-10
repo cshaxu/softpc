@@ -103,15 +103,16 @@ packages are not destinations for App-owned fixtures.
 
 All unit directories mirror their source subcomponent owners; App has no extra
 unit/ layer. Mirror tests retain their base/ and host/ owner paths. App-wide
-fixtures remain at test/app-softpc scope. All integration files live below
-test/integration/<component>/; they do not live inside unit packages.
+fixtures remain at test/app-softpc scope. Shared integrations live in
+test/<component>/integration/ so the public package remains self-contained.
+App integrations live in test/integration/app-softpc/.
 Shared unit directories mirror their source subcomponent owners. A unit may
 consume its owner's inward production dependencies, but its assertions test
 that owner's responsibility, not independent contracts belonging to those
 dependencies. Unrelated assertion groups belong in their own owners' tests.
 Cross-component calls alone do not make an integration test. Only cases that
 require real host devices, desktop interaction or real external media belong
-in test/integration/<component>/. Disposable files and controlled
+in their owning integration directory. Disposable files and controlled
 threads are legitimate unit-test resources. Package-wide CMake, manifests,
 verifier scripts and negative fixtures remain at package scope.
 
