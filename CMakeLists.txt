@@ -276,6 +276,10 @@ target_compile_definitions(softpc-machine-devices PRIVATE
 target_compile_definitions(softpc-machine-compat PRIVATE
     CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD SOFTPC_STANDALONE=1
     SOFTPC_HOST_POINTER_BITS=${SOFTPC_HOST_POINTER_BITS})
+# SPC386 owns common 32-bit I/O; SPC486 adds the original 486 CPU semantics.
+foreach(target IN ITEMS softpc-ccpu-core softpc-machine-devices softpc-machine-compat)
+    target_compile_definitions(${target} PRIVATE SPC486)
+endforeach()
 target_include_directories(softpc-ccpu-core PRIVATE
     src/app-softpc/compat/ccpu
     src/app-softpc/compat/cvidc
@@ -492,6 +496,48 @@ target_include_directories(softpc-bios-access-smoke PRIVATE
 target_link_options(softpc-bios-access-smoke PRIVATE
     -Wl,--wrap=xtrn2phy)
 add_test(NAME "app-softpc/unit/machine/bios_access_smoke" COMMAND softpc-bios-access-smoke)
+add_executable(softpc-cpu-profile-smoke test/app-softpc/unit/machine/cpu_profile_smoke.c)
+target_link_libraries(softpc-cpu-profile-smoke PRIVATE softpc-vm)
+target_include_directories(softpc-cpu-profile-smoke PRIVATE
+    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+target_compile_definitions(softpc-cpu-profile-smoke PRIVATE SPC486)
+add_test(NAME "app-softpc/unit/machine/cpu_profile_spc486" COMMAND softpc-cpu-profile-smoke)
+
+# A test-only archive compiles the same source lists without the 486 extension.
+# Product and integration targets always retain the production archive above.
+add_library(softpc-machine-spc386 STATIC)
+foreach(owner IN ITEMS softpc-ccpu-core softpc-machine-devices softpc-machine-compat)
+    get_target_property(sources ${owner} SOURCES)
+    add_library(${owner}-spc386 OBJECT ${sources})
+    foreach(property IN ITEMS INCLUDE_DIRECTORIES COMPILE_DEFINITIONS C_STANDARD C_EXTENSIONS)
+        get_target_property(value ${owner} ${property})
+        if(property STREQUAL "COMPILE_DEFINITIONS")
+            list(REMOVE_ITEM value SPC486)
+        endif()
+        set_property(TARGET ${owner}-spc386 PROPERTY ${property} "${value}")
+    endforeach()
+    target_sources(softpc-machine-spc386 PRIVATE $<TARGET_OBJECTS:${owner}-spc386>)
+endforeach()
+target_link_libraries(softpc-machine-spc386 PRIVATE storage base audio-pcm audio-midi)
+get_target_property(cpu_test_links softpc-vm LINK_LIBRARIES)
+list(REMOVE_ITEM cpu_test_links softpc-machine)
+foreach(probe IN ITEMS cpu-profile bios-access machine)
+    string(REPLACE "-" "_" test_name "${probe}")
+    get_target_property(sources softpc-${probe}-smoke SOURCES)
+    add_executable(softpc-${probe}-spc386-smoke ${sources} $<TARGET_OBJECTS:softpc-vm>)
+    target_include_directories(softpc-${probe}-spc386-smoke PRIVATE src src/app-softpc
+        src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+    target_compile_definitions(softpc-${probe}-spc386-smoke PRIVATE SOFTPC_STANDALONE=1)
+    target_link_libraries(softpc-${probe}-spc386-smoke PRIVATE softpc-machine-spc386 ${cpu_test_links})
+    add_test(NAME "app-softpc/unit/machine/${test_name}_spc386" COMMAND softpc-${probe}-spc386-smoke)
+    set_tests_properties("app-softpc/unit/machine/${test_name}_spc386" PROPERTIES
+        TIMEOUT 120)
+endforeach()
+target_link_options(softpc-bios-access-spc386-smoke PRIVATE -Wl,--wrap=xtrn2phy)
+foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke)
+    target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt)
+endforeach()
+set_tests_properties("app-softpc/unit/machine/cpu_profile_spc486" PROPERTIES TIMEOUT 120)
 add_executable(softpc-device-contract-smoke
     test/app-softpc/unit/machine/device_contract_smoke.c)
 target_link_libraries(softpc-device-contract-smoke PRIVATE softpc-vm)
@@ -656,7 +702,8 @@ set_tests_properties("checks/inward_component_boundaries/selftest" PROPERTIES LA
 # Smoke tests intentionally use assert() for both the operation and its
 # postcondition.  Keep those checks live even when validating an optimized
 # machine library; production targets retain their normal Release NDEBUG.
-set(SOFTPC_TEST_TARGETS softpc-bios-access-smoke
+set(SOFTPC_TEST_TARGETS softpc-bios-access-smoke softpc-cpu-profile-smoke
+    softpc-cpu-profile-spc386-smoke softpc-bios-access-spc386-smoke softpc-machine-spc386-smoke
     softpc-pit-smoke
     softpc-media-snapshot-smoke
     softpc-machine-smoke
@@ -820,7 +867,9 @@ foreach(kind IN ITEMS pcm midi)
         target_compile_options(softpc-test-${kind} PRIVATE -UNDEBUG)
     endif()
 endforeach()
-foreach(target IN ITEMS softpc-bios-access-smoke softpc-machine-smoke softpc-dual-media-smoke
+foreach(target IN ITEMS softpc-bios-access-smoke softpc-cpu-profile-smoke
+        softpc-cpu-profile-spc386-smoke softpc-bios-access-spc386-smoke softpc-machine-spc386-smoke
+        softpc-machine-smoke softpc-dual-media-smoke
         softpc-partition-image-smoke softpc-pit-smoke softpc-irq-smoke
         softpc-fdc-smoke softpc-printer-smoke softpc-parallel-failure-smoke
         softpc-serial-smoke softpc-mouse-smoke softpc-keycode-smoke

@@ -1,0 +1,181 @@
+#include "execution_fixture.h"
+#include "compat/ccpu/abi.h"
+#include "insignia.h"
+#include "host_def.h"
+#include "sas.h"
+#undef const
+#include "../../fixture_cleanup.h"
+#include <setjmp.h>
+#include <stdio.h>
+
+extern IU8 *c_GetPhyAdd(IU32 address);
+extern IU32 lin2phy(IU32 address, ISM32 access);
+extern void flush_tlb(void);
+#ifdef SPC486
+extern void INVLPG(IU32 address);
+#endif
+extern void TakeNpxExceptionInt(void);
+extern void softpc_ccpu_snapshot_set_delayed_npx(IBOOL pending, IU32 eip);
+extern IBOOL NpxIntrNeeded;
+extern void __real_PF(IU16 error, IU16 code);
+extern ISM32 __real_ica_intack(IU32 *hook);
+extern void __real_do_intrupt(IU16 vector, IBOOL privilege, IBOOL error, IU16 code);
+static jmp_buf page_fault;
+static int checking_page, checking_npx, ack, dispatched, failures;
+static IU16 fault_error;
+#ifdef SPC486
+enum { profile486 = 1 };
+#else
+enum { profile486 = 0 };
+#endif
+#define CHECK(condition) do { if (!(condition)) { ++failures; \
+    fprintf(stderr, "SPC%u line %u: %s\n", profile486 ? 486 : 386, \
+        (unsigned)__LINE__, #condition); } } while (0)
+
+void __wrap_PF(IU16 error, IU16 code)
+{
+    if (!checking_page) { __real_PF(error, code); return; }
+    fault_error = error;
+    longjmp(page_fault, 1);
+}
+ISM32 __wrap_ica_intack(IU32 *hook)
+{
+    if (!checking_npx) return __real_ica_intack(hook);
+    *hook = 0;
+    return ack;
+}
+void __wrap_do_intrupt(IU16 vector, IBOOL privilege, IBOOL error, IU16 code)
+{
+    if (!checking_npx) { __real_do_intrupt(vector, privilege, error, code); return; }
+    dispatched = vector;
+}
+
+/* Execute actual opcode dispatch. The #UD vector and successful fall-through
+   meet the same DEBUG breakpoint; the exception stack distinguishes them. */
+static void instruction(softpc_machine *machine, const IU8 *bytes, unsigned size)
+{
+    IU8 *code = c_GetPhyAdd(0x7000);
+    IU16 jump = (IU16)(0x100 - size - 3);
+    assert(c_setCS(0) == 0 && c_setDS(0) == 0 && c_setSS(0) == 0);
+    c_setEIP(0x7000); c_setESP(0x9000); c_setEFLAGS(2);
+    lib_memory_copy(code, bytes, size);
+    code[size] = 0xe9;
+    lib_memory_copy(code + size + 1, &jump, 2);
+    code[0x100] = 0xeb; code[0x101] = 0xfe;
+    sas_storedw(6 * 4, 0x7100);
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7100) == SOFTPC_MACHINE_OK);
+    CHECK(c_getESP() == (profile486 ? 0x9000u : 0x8ffau));
+}
+
+static void instructions(softpc_machine *machine)
+{
+    const IU8 bswap[] = { 0x66, 0x0f, 0xc8 };
+    const IU8 xadd[][4] = { {0x0f, 0xc0, 0xc0}, {0x0f, 0xc1, 0xc0}, {0x66, 0x0f, 0xc1, 0xc0} };
+    const IU8 cmpxchg[][4] = { {0x0f, 0xb0, 0xcb}, {0x0f, 0xb1, 0xcb}, {0x66, 0x0f, 0xb1, 0xcb} };
+    const IU8 cache[][5] = { {0x0f,0x08}, {0x0f,0x09}, {0x0f,0x01,0x3e,0x00,0x80} };
+    c_setEAX(0x12345678);
+    instruction(machine, bswap, sizeof(bswap));
+    CHECK(c_getEAX() == (profile486 ? 0x78563412u : 0x12345678u));
+    for (unsigned width = 0; width < 3; ++width) {
+        IU32 mask = width == 2 ? 0xfffffffful : (width == 1 ? 0xfffful : 0xfful);
+        unsigned size = width == 2 ? 4 : 3;
+        c_setEAX(0x12345678);
+        instruction(machine, xadd[width], size);
+        CHECK(c_getEAX() == (profile486 ? ((0x12345678ul & ~mask) | (0x2468acf0ul & mask)) : 0x12345678ul));
+        IU8 distinct[4];
+        lib_memory_copy(distinct, xadd[width], size);
+        distinct[size - 1] = 0xc8; /* XADD accumulator, count register */
+        c_setEAX(7); c_setECX(4);
+        instruction(machine, distinct, size);
+        CHECK(c_getEAX() == (profile486 ? 11u : 7u));
+        CHECK(c_getECX() == (profile486 ? 7u : 4u));
+        IU8 memory[] = { 0x66, 0x0f, width == 0 ? 0xc0 : 0xc1, 0x0e, 0x00, 0x80 };
+        sas_storedw(0x8000, 7); c_setECX(4);
+        instruction(machine, memory + (width == 2 ? 0 : 1), width == 2 ? 6 : 5);
+        CHECK(sas_dw_at(0x8000) == (profile486 ? 11u : 7u));
+        CHECK(c_getECX() == (profile486 ? 7u : 4u));
+        for (unsigned equal = 0; equal < 2; ++equal) {
+            c_setEAX(equal ? 0x12345678 : 0x87654321);
+            c_setEBX(0x12345678); c_setECX(0xabcdef01);
+            instruction(machine, cmpxchg[width], size);
+            CHECK(c_getEBX() == (profile486 && equal ? ((0x12345678ul & ~mask) | (0xabcdef01ul & mask)) : 0x12345678ul));
+            if (profile486) CHECK(((c_getEFLAGS() >> 6) & 1) == equal);
+        }
+    }
+    for (unsigned i = 0; i < 3; ++i) instruction(machine, cache[i], i == 2 ? 5 : 2);
+    c_setEFLAGS(0x40002);
+    CHECK(!!(c_getEFLAGS() & 0x40000) == profile486);
+    c_setEFLAGS(2);
+}
+
+static void write_protect(void)
+{
+    IU32 original = c_getCR0();
+    sas_disable_20_bit_wrapping();
+    IU32 *directory = (IU32 *)c_GetPhyAdd(0x300000);
+    IU32 *pages = (IU32 *)c_GetPhyAdd(0x301000);
+    lib_memory_set(directory, 0, 4096);
+    lib_memory_set(pages, 0, 4096);
+    directory[1] = 0x301007;
+    pages[0] = 0x200005; /* user/read-only */
+    c_setCPL(0); c_setCR3(0x300000);
+    c_setCR0(original | 0x80000001ul);
+    flush_tlb();
+    CHECK(lin2phy(0x400100, 1) == 0x200100); /* warm supervisor-write permission */
+    c_setCR0(c_getCR0() | 0x10000);
+    checking_page = 1;
+    if (setjmp(page_fault) == 0) {
+        CHECK(lin2phy(0x400100, 1) == 0x200100);
+        CHECK(!profile486);
+    } else {
+        CHECK(profile486 && fault_error == 3 && c_getCR2() == 0x400100);
+    }
+    checking_page = 0;
+    c_setCR0(c_getCR0() & ~0x10000ul);
+    CHECK(lin2phy(0x400100, 1) == 0x200100);
+#ifdef SPC486
+    pages[0] = 0x201005;
+    CHECK(lin2phy(0x400100, 1) == 0x200100);
+    INVLPG(0x400100);
+    CHECK(lin2phy(0x400100, 1) == 0x201100);
+#endif
+    c_setCR0(original);
+}
+
+static void npx_acknowledgement(void)
+{
+    c_setEFLAGS(0x202);
+    checking_npx = 1;
+    for (unsigned valid = 0; valid < 2; ++valid) {
+        ack = valid ? 0x75 : -1;
+        dispatched = -1;
+        softpc_ccpu_snapshot_set_delayed_npx(1, 0x1234);
+        TakeNpxExceptionInt();
+        CHECK(dispatched == (valid ? 0x75 : -1));
+        CHECK(!NpxIntrNeeded);
+    }
+    checking_npx = 0;
+    c_setEFLAGS(2);
+}
+
+int main(void)
+{
+    softpc_machine_options options = { "cpu-profile.img", NULL };
+    softpc_machine *machine = NULL;
+    IU8 boot[512] = {0xeb, 0xfe};
+    FILE *file = fopen(options.floppy_path, "wb");
+    assert(file);
+    boot[510] = 0x55; boot[511] = 0xaa;
+    assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot));
+    assert(fclose(file) == 0);
+    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    CHECK(c_getEDX() == (profile486 ? 0xe401u : 0x303u));
+    instructions(machine);
+    write_protect();
+    npx_acknowledgement();
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(softpc_test_remove_image(options.floppy_path));
+    printf("SPC%u actual CPU dispatch/paging/NPX: %d failures\n", profile486 ? 486 : 386, failures);
+    return failures != 0;
+}

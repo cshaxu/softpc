@@ -1,10 +1,13 @@
-# T100 S4 current real-difference file list
+# T100 S4 real-difference file list through S9
 
-Current source: T100 S9 verified video dispatch and read-mask repairs from `1d6b7388`.
+Recorded source: T100 S9 verified video dispatch and read-mask repairs from `1d6b7388`.
 Fixed XP SP1: `a2f6d7c93aa4f11efc51147566d5961c59a8ef89`.
 All paths are relative to `src/app-softpc/softpc.new/`.
 
-This is the current actionable inventory: files without real retained-content
+This is the S9 inventory, not a live total after subsequent admitted repairs.
+S11's DAC repair is recorded in its history; [S13](m9-t100-s13-spc486.md)
+records the later CPU restoration and repair deltas. The current manifest owns
+the exact source identities. At this recorded baseline, files without real retained-content
 differences are removed, not left as pending reviews. Original literal dir
 ordinals are preserved; gaps do not imply an unfinished review.
 The [frozen file ledger](m9-t100-s4-files.tsv) and

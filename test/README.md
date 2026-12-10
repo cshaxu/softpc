@@ -25,6 +25,13 @@ Only `runtime_restart_boot_smoke` reads the fixed installed image;
 `package_smoke` exercises the matching packaged EXE and owner configuration.
 They use non-mutating media modes; tests must not overwrite supplied media/INI.
 
+The root build runs the CPU-profile, BIOS-access and machine units against
+both SPC486 and SPC386 on each host architecture. The 386 test archive uses
+the same source lists without the SPC486 extension. Product and integration
+targets always use SPC486; shared component suites need no CPU variants.
+The profile fixture executes actual instruction dispatch, checks CR0.WP/TLB
+transitions and observes accepted/rejected NPX interrupt acknowledgements.
+
 `app-softpc/integration/machine_fixture.c/h` assembles one SoftPC driver and Emulator machine
 for three worker/boot tests. It owns only these two test objects; callers own
 the original machine. Tests call Emulator directly after assembly. It is not the

@@ -295,7 +295,12 @@ half_word target_AR;
 		break;
 
 #ifdef	SPC486
-#error "Unsupported SoftPC mirror configuration: SPC486"
+	case 0xc9:
+		setCF( 0 );
+		setAH( 0 );
+		setCX( 0xE401 );
+		note_trace0(GENERAL_VERBOSE, "INT15: C9 chip revision");
+		break;
 #endif	/* SPC486 */
 #line 408
 

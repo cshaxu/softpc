@@ -9,6 +9,7 @@ arpl.c
 bound.c
 bsf.c
 bsr.c
+bswap.c
 bt.c
 btc.c
 btr.c
@@ -23,6 +24,7 @@ cli.c
 clts.c
 cmc.c
 cmp.c
+cmpxchg.c
 cwd.c
 cwde.c
 c_addr.c
@@ -55,6 +57,8 @@ in.c
 inc.c
 into.c
 intx.c
+invd.c
+invlpg.c
 iret.c
 jcxz.c
 jmp.c
@@ -114,6 +118,8 @@ test.c
 verr.c
 verw.c
 wait.c
+wbinvd.c
+xadd.c
 xchg.c
 xlat.c
 xor.c

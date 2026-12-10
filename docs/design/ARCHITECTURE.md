@@ -104,6 +104,13 @@ The recovered `softpc-machine` archive retains its CCPU/device/Compat OBJECT
 composition. VM objects are explicit because the original CPU calls debug
 observers; no pair of mutually extracting static archives is introduced.
 
+The production CCPU selects the original XP SPC486 extensions. SPC386 remains
+defined for shared 32-bit I/O and virtualization wiring; it is not a mutually
+exclusive CPU switch. CPU, BIOS-access and machine units additionally link a
+test-only archive of the same sources without SPC486. Both profiles are tested
+on x86 and x64 hosts; integration tests and published EXEs use SPC486 only.
+There is no runtime CPU-profile selector or second implementation.
+
 `vm_create` owns the process-single-machine resource admission, before machine
 or audio acquisition. A second live/concurrent creation fails without touching
 the first; failure releases admission and destruction releases it after cleanup.

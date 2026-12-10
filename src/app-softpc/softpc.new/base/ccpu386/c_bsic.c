@@ -134,7 +134,7 @@ c_getEFLAGS IFN0()
    flags = flags | GET_VM() << 17 | GET_RF() << 16;
 
 #ifdef SPC486
-#error "Unsupported SoftPC mirror configuration: SPC486"
+   flags = flags | GET_AC() << 18;
 #endif /* SPC486 */
 #line 139
 
@@ -334,7 +334,7 @@ IFN1(
       SET_VM((flags & BIT17_MASK) != 0);
 
 #ifdef SPC486
-#error "Unsupported SoftPC mirror configuration: SPC486"
+   SET_AC((flags & BIT18_MASK) != 0);
 #endif /* SPC486 */
 #line 337
    }

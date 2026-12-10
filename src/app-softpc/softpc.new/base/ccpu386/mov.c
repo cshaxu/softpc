@@ -91,7 +91,8 @@ IFN2(
 
 
 #ifdef SPC486
-#error "Unsupported SoftPC mirror configuration: SPC486"
+#define CR0_VALID_BITS 0xe005003f
+#define CR3_VALID_BITS 0xfffff018
 #else
 #line 97
 #define CR0_VALID_BITS 0x8000001f
@@ -126,6 +127,10 @@ IFN2(
 
       /* Note ET bit is set at RESET time and remains unchanged */
       keep_et = GET_ET();
+#ifdef SPC486
+      if ((GET_CR(CR_STAT) ^ op2) & BIT16_MASK)
+         flush_tlb();
+#endif
       SET_CR(CR_STAT, op2 & CR0_VALID_BITS);
       SET_ET(keep_et);
       break;
