@@ -122,7 +122,7 @@ static void verify_runtime_clock(softpc_machine *machine)
     assert(softpc_platform_set_clock_running(0));
     fake_timer = 1;
     assert(softpc_platform_set_clock_running(1));
-    InterlockedExchange(&softpc_clock_pending_ticks, 3);
+    lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 3, LIB_MEMORY_ORDER_RELEASE);
     check_sound_order = 1;
     softpc_platform_set_runtime_heartbeat(0);
     assert(softpc_platform_executor_ready()); /* Stopped intentionally. */
@@ -150,8 +150,8 @@ static void verify_runtime_clock(softpc_machine *machine)
     host_timer_shutdown();
     softpc_ccpu_lifecycle_clear_exit();
     fake_timer = 0;
-    InterlockedExchange(&softpc_clock_pending_ticks, 0);
-    InterlockedExchange(&softpc_executor_wake_pending, 0);
+    lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 0, LIB_MEMORY_ORDER_RELEASE);
+    lib_atomic_i32_store_explicit(&softpc_executor_wake_pending, 0, LIB_MEMORY_ORDER_RELEASE);
     host_timer_init();
     assert(softpc_platform_executor_ready());
     softpc_ccpu_lifecycle_observe(fail_clock_in_executor, NULL);
@@ -190,7 +190,7 @@ static void verify_pending_dispatch(softpc_machine *machine)
     fake_timer = 1;
     assert(softpc_platform_set_clock_running(1));
     softpc_platform_set_executor_callback(observe_dispatch, NULL);
-    InterlockedExchange(&softpc_clock_pending_ticks, 2);
+    lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 2, LIB_MEMORY_ORDER_RELEASE);
     softpc_platform_request_executor_wake();
     dispatch_calls = 0;
     softpc_platform_dispatch_pending_events();
@@ -202,7 +202,7 @@ static void verify_pending_dispatch(softpc_machine *machine)
 
     /* Real CCPU entry: exiting from the clock callback must leave wake pending. */
     softpc_platform_set_executor_callback(observe_dispatch, NULL);
-    InterlockedExchange(&softpc_clock_pending_ticks, 2);
+    lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 2, LIB_MEMORY_ORDER_RELEASE);
     softpc_platform_request_executor_wake();
     dispatch_calls = 0;
     stop_on_dispatch = 1;
@@ -215,7 +215,7 @@ static void verify_pending_dispatch(softpc_machine *machine)
     assert(!softpc_platform_has_pending_executor_event());
     assert(softpc_platform_set_clock_running(0));
     fake_timer = 0;
-    InterlockedExchange(&softpc_clock_pending_ticks, 0);
+    lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 0, LIB_MEMORY_ORDER_RELEASE);
     assert(softpc_platform_set_clock_running(1));
 }
 
@@ -233,9 +233,50 @@ static void assert_sound_ports(void)
     assert(value == 1u);
 }
 
+static lib_atomic_i32 pending_producer_done;
+static DWORD WINAPI produce_pending_ticks(void *context)
+{
+    unsigned index;
+    UNUSED(context);
+    for (index = 0; index < 100000u; ++index)
+        softpc_clock_tick(NULL, FALSE);
+    lib_atomic_i32_store_explicit(&pending_producer_done, 1,
+        LIB_MEMORY_ORDER_RELEASE);
+    return 0;
+}
+
+static void verify_concurrent_pending(void)
+{
+    unsigned consumed = 0;
+    HANDLE producer;
+    /* Before machine creation there is no timer or event owner. Exercise the
+       real producer and consumption functions without guest/device callbacks. */
+    assert(softpc_executor_event == NULL);
+    producer = CreateThread(NULL, 0, produce_pending_ticks, NULL, 0, NULL);
+    assert(producer != NULL);
+    while (!lib_atomic_i32_load_explicit(&pending_producer_done,
+               LIB_MEMORY_ORDER_ACQUIRE) ||
+           softpc_platform_has_pending_executor_event())
+        if (softpc_platform_take_pending(&softpc_clock_pending_ticks))
+            ++consumed;
+    assert(WaitForSingleObject(producer, 10000u) == WAIT_OBJECT_0);
+    assert(CloseHandle(producer));
+    assert(consumed == 100000u);
+    assert(!softpc_platform_has_pending_executor_event());
+    softpc_platform_request_executor_wake();
+    softpc_platform_request_executor_wake(); /* Wakes coalesce, ticks do not. */
+    assert(softpc_platform_has_pending_executor_event());
+    assert(softpc_platform_take_pending(&softpc_executor_wake_pending));
+    assert(!softpc_platform_take_pending(&softpc_executor_wake_pending));
+    softpc_platform_request_executor_wake(); /* A subsequent wake survives. */
+    assert(softpc_platform_take_pending(&softpc_executor_wake_pending));
+    assert(!softpc_platform_has_pending_executor_event());
+}
+
 int main(void)
 {
     time_t written = 0;
+    verify_concurrent_pending();
     supplied_time = sizeof(time_t) > 4 ? (time_t)4294967297LL : (time_t)1234567890;
     assert(host_time(&written) == supplied_time && written == supplied_time);
     assert(host_time(NULL) == supplied_time);
@@ -290,7 +331,7 @@ int main(void)
     assert(wait_calls == 1u);
     softpc_platform_dispatch_pending_events();
     assert(softpc_executor_wake_pending == 0);
-    InterlockedExchange(&softpc_clock_pending_ticks, 1);
+    lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 1, LIB_MEMORY_ORDER_RELEASE);
     host_release_timeslice();
     assert(wait_calls == 1u);
     softpc_platform_dispatch_pending_events();
@@ -310,7 +351,7 @@ int main(void)
     {
         HANDLE event = softpc_executor_event;
         unsigned deletes = delete_calls;
-        InterlockedExchange(&softpc_clock_pending_ticks, 3);
+        lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 3, LIB_MEMORY_ORDER_RELEASE);
         assert(softpc_platform_set_clock_running(0));
         assert(delete_calls == deletes);
         fake_timer = 1;
@@ -332,7 +373,7 @@ int main(void)
         assert(softpc_clock_pending_ticks == 5); /* No catch-up ticks on resume. */
         assert(softpc_platform_set_clock_running(0));
         fake_timer = 0;
-        InterlockedExchange(&softpc_clock_pending_ticks, 0);
+        lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 0, LIB_MEMORY_ORDER_RELEASE);
         assert(softpc_platform_set_clock_running(1));
     }
 

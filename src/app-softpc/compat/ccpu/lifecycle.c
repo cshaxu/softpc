@@ -1,7 +1,7 @@
 #include "lifecycle.h"
 #include "abi.h"
 
-#include <windows.h>
+#include "lib/types/atomic.h"
 
 #if defined(_MSC_VER)
 #define SOFTPC_CCPU_THREAD_LOCAL __declspec(thread)
@@ -12,7 +12,7 @@
 static SOFTPC_CCPU_THREAD_LOCAL softpc_ccpu_checkpoint_observer checkpoint_observer;
 static SOFTPC_CCPU_THREAD_LOCAL void *checkpoint_context;
 static SOFTPC_CCPU_THREAD_LOCAL const softpc_ccpu_entry *resume_entry;
-static volatile LONG softpc_ccpu_exit_requested;
+static lib_atomic_i32 softpc_ccpu_exit_requested;
 
 
 void softpc_ccpu_lifecycle_observe(softpc_ccpu_checkpoint_observer observer,
@@ -54,12 +54,14 @@ int softpc_ccpu_lifecycle_take_entry(softpc_ccpu_entry *entry)
 
 void softpc_ccpu_lifecycle_request_exit(void)
 {
-    InterlockedExchange(&softpc_ccpu_exit_requested, 1);
+    lib_atomic_i32_store_explicit(&softpc_ccpu_exit_requested, 1,
+        LIB_MEMORY_ORDER_RELEASE);
 }
 
 void softpc_ccpu_lifecycle_clear_exit(void)
 {
-    InterlockedExchange(&softpc_ccpu_exit_requested, 0);
+    lib_atomic_i32_store_explicit(&softpc_ccpu_exit_requested, 0,
+        LIB_MEMORY_ORDER_RELEASE);
 }
 
 void softpc_ccpu_lifecycle_clear_pending_interrupts(void)
@@ -70,7 +72,8 @@ void softpc_ccpu_lifecycle_clear_pending_interrupts(void)
 
 int softpc_ccpu_lifecycle_exit_requested(void)
 {
-    return InterlockedCompareExchange(&softpc_ccpu_exit_requested, 0, 0) != 0 &&
+    return lib_atomic_i32_load_explicit(&softpc_ccpu_exit_requested,
+        LIB_MEMORY_ORDER_ACQUIRE) != 0 &&
         ccpu386SimulateDepth() != 0;
 }
 

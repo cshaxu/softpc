@@ -34,11 +34,12 @@ below must not be mistaken for current runtime measurements.
    1024x768 RGB frame writes 3 MiB; 20 such frames/s would write 60 MiB/s.
    This is arithmetic, not a measured bottleneck. Measure refresh, conversion
    and presentation separately; retain correct V7 software-pointer updates.
-3. **Execution hot-path checks.** `compat/platform.c` pending/pacing reads use
-   synchronized operations called from original instruction/quick-loop hooks.
-   Debug/snapshot observers also have inactive fast returns. Measure their
-   instruction-throughput cost; preserve stop/control/HLT wake and snapshot
-   semantics rather than deleting checks speculatively.
+3. **Execution hot-path checks (addressed in S16 continuation).** The owner
+   directs continuation within S16. Read-only pending/exit checks now use the
+   existing Types atomic boundary instead of native write-type reads. The
+   S16 evidence records controlled CCPU timing and preserved stop/control/HLT
+   semantics. Do not re-admit that specific cost as an outstanding candidate;
+   further observer or execution changes require fresh measured justification.
 4. **Snapshot I/O.** `compat/media_snapshot.c` hashes base media and reads
    base/effective overlay blocks; load validates before mutation and after
    reopening. Measure hashing, reads and validation separately. These protect

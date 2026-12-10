@@ -13,18 +13,23 @@ imported. This is a bounded candidate audit, not an audit of every source line.
 
 > 请你一起审计和提交所有其他改动
 
+> 啊？这样就完了？没有别的性能和架构优化要做了？
+
+> 自行设定目标继续寻找下一个最大机会
+
 ## Finite candidate ledger
 
 | Candidate | Finding and decision | Proof obligation |
 | --- | --- | --- |
 | GDP access | Linear search repeats for raw/rule access; use the already-defined sub-4096 offset domain as a direct index | All call forms and offsets, independent slot storage and aliases, before/after timing and actual C-VID rules |
 | Graphics and mouse | Full refresh repairs original software-pointer updates; conversion builds a complete immutable RGB frame | Retain both; partial updates would need a different ownership contract. A frame-local palette is a possible later measured optimization, not required for this delivery. |
-| Executor checks | Atomic pending checks connect timer/control producers to the single executor | Retain ordering/wake semantics; no speculative lock-free substitution or instruction-count timing changes |
+| Executor checks | Read-only checks used locked compare/exchange; continuation replaces those reads through the existing Types atomic boundary | Preserve producer release/consumer acquire, pending count/coalescing, wake and stop semantics; actual CCPU timing and concurrent count proof below |
 | Snapshot I/O | Base identity hashing, effective-overlay comparison and reopen validation establish different obligations | Retain validation; no persistent identity cache or format change |
 
-Completion means one measured simplification delivered and all four candidates
-explicitly disposed; it does not promise optimization of every candidate.
-The existing queued broader performance proposal remains unadmitted.
+The original first-delivery stopping point was too narrow for the owner's
+objective. The owner directs continuation within S16, selecting the next
+measured opportunity from the same ledger. Remaining candidates are not
+declared fully optimized merely because their responsibilities are necessary.
 
 ## GDP ownership and proposed change
 
@@ -71,7 +76,7 @@ the frozen baseline GDP object or the changed object, with the same Release
 compiler flags. After the existing independent rule assertions (including the
 96-case fill matrix), execute 3000000 real read_mode0_evid[1].w_read calls at
 100h+(n&7), resetting original r1/r3 for each call and summing returned words.
-CPU clock measures only that loop, excluding machine initialization/shutdown.
+CRT clock() measures only that loop, excluding machine initialization/shutdown.
 Alternate before/after, after/before, before/after; no test speed threshold.
 
 | Host width | Before seconds | After seconds | Median reduction |
@@ -178,3 +183,136 @@ changes listed above, and no test acquires an outward dependency.
 Cleanup and documentation checks pass; no temporary task directory remains.
 The coordinator records delivery readiness, not owner acceptance or S closure.
 S16 awaits the owner and T100 remains open.
+
+## Continuation: executor read-only atomics
+
+Continuation baseline 873d708b. The next selected opportunity is the ordinary
+CPU instruction boundary, ahead of dirty-frame conversion and explicit snapshot
+I/O: c_main.c checks has_pending_executor_event after each quick-mode instruction.
+This ranking follows call frequency and measured cost, not a claim to have
+profiled every guest workload. Graphics conversion still admits a frame-local
+palette experiment; snapshot hashing and reopen checks remain distinct duties.
+Neither is rewritten in this batch.
+
+The two pending sources used InterlockedCompareExchange(value, 0, 0) for a
+read. Convert their storage and every writer/reader together to existing
+lib_atomic_i32. Acquire loads observe release producers. Consumption keeps
+its existing compare/exchange decrement, now using the observed value supplied
+by a failed CAS instead of issuing another locked read. The timer remains a
+count; control wake remains a coalesced bit. No new flags, wait loops, queues,
+threads, public functions or synchronization wrappers are introduced.
+
+The same-pattern scan of non-mirror App production C finds one additional
+read-only InterlockedCompareExchange in compat/ccpu/lifecycle.c. Convert that
+exit flag and both stores consistently, removing windows.h from this file.
+Do not change its executor-depth condition, observer ownership, outer unwind,
+stop/wake ordering or reset. All non-mirror production hits are now handled;
+test-only synchronization is not a production performance target. Shared
+Types is unchanged; its MSVC fallback may still use Interlocked internally.
+The measured compiler is the supported GCC build, not an MSVC speed claim.
+
+There is no atomic snapshot of both pending sources, before or after this
+change. Their individual publication remains atomic and release/acquire.
+The auto-reset Windows event still latches a producer signal between the idle
+check and wait; no wait or SetEvent is removed. A wake posted before consumption
+may coalesce exactly as before, and one after successful consumption survives.
+Clear/reset is still performed by its existing lifecycle owner. The guest and
+all device mutations remain on the single executor; no timer callback executes
+guest code. Neither timing frequency nor mirror source is changed.
+
+### Measurement
+
+A disposable probe extracts the exact pending globals and function from the
+frozen baseline/current source, uses the same Release compiler flags, and makes
+50000000 empty-pending queries. Three before/after pairs, seconds:
+
+| Width | Before | After | Result |
+| --- | --- | --- | --- |
+| x64 | 1.063, 1.058, 1.049 | 0.074, 0.059, 0.065 | All query sums zero |
+| x86 | 1.095, 1.060, 1.080 | 0.039, 0.036, 0.051 | All query sums zero |
+
+This isolated function result is not a whole-emulator speedup. A second probe
+links the real platform translation unit, real CCPU and existing machine/mock
+PCM/MIDI objects. It creates a disposable floppy, resets the real machine and
+runs a CLI / ECX=3000000 / EAX=0 / INC EAX / DEC ECX / JNZ loop, then exits by
+an isolated fixture BOP. No guest asset is modified. The host timer is stopped
+and pending ticks cleared before the timed interval. DEBUG instruction tracing
+is not used, so the original quick path is exercised. Initialization and cleanup
+are outside the interval; CRT clock() readings measure host elapsed duration.
+The same archive is used on each side; only the platform translation unit is
+replaced. This isolates the pending-access change, before the separate lifecycle
+flag conversion. Every run verifies EAX=3000000 and ECX=0.
+
+| Width | Before seconds | After seconds | Median elapsed reduction |
+| --- | --- | --- | --- |
+| x64 | 0.896, 0.833, 0.809 | 0.832, 0.751, 0.767 | 7.9% |
+| x86 | 0.860, 0.870, 0.857 | 0.738, 0.796, 0.813 | 7.4% |
+
+This is a CPU-bound controlled workload, not DOS/Windows FPS or boot timing.
+No noisy timing threshold is added to the test suite. Temporary probe source,
+objects, executables and logs are removed after qualification.
+
+### Correctness and scope
+
+Extend the existing platform_failure_smoke inclusion fixture: a real producer
+thread invokes the actual clock callback 100000 times while the controller
+consumes through the actual CAS helper. The test asserts exact total delivery,
+empty completion, wake coalescing and a new wake after consumption. It adds no
+production testing entry. Existing dispatch tests retain tick-before-control,
+callback exit leaving the pending wake intact and reset/clock failure checks.
+Existing machine lifecycle and runtime tests cover cross-thread stop, HLT wake,
+restart and continuation. The test controller's CTest timeout remains the hang
+budget, not a new product timeout.
+
+Production delta for this batch: platform.c +19/-14; lifecycle.c +8/-5;
+combined +27/-19, net +8, principally explicit memory-order line wrapping.
+The substantive simplification removes write-type reads, a redundant CAS reload
+and a Windows include, with no extra state. Existing test C +50/-9, net +41:
+41 lines add the concurrent/count/coalescing regression; nine existing native
+stores migrate to the same atomic contract. Mirror and public package deltas
+are zero. Full qualification and publication results follow when complete.
+
+Disassembly of both widths confirms the two locked CMPXCHG reads become MOV
+loads; the consumption compare/exchange remains atomic. The root source-boundary
+gate initially rejected atomic.h because its Types exemption named only file.h.
+Types already owns compiler atomics and permits every component to depend on
+them; Machine already uses this exact header. Extend that existing exemption
+to atomic|file (+2/-2), retaining all other private-header restrictions. This
+is a root governance correction, not a public package API change.
+
+### Continuation qualification and publication
+
+Cached full Release builds pass on both architectures, with no non-mirror
+warnings/errors. Initial x64 qualification passed 194/195 background cases;
+the sole failure was the Types include-boundary omission described above.
+After the two-line rule update, that check passes. x86 passes all 195/195;
+both widths pass all 8/8 desktop/native-audio cases. Final total is 406/406
+unique cases; this is not a claim that the first run was entirely green.
+Both SPC386/SPC486 unit profiles are included by the existing matrix; production
+and integration remain SPC486. No new manual guest acceptance is claimed.
+
+The independent Types/private-boundary rules, mirror manifest, input/lifecycle,
+continuation, snapshots, native audio and package regressions pass. Documentation
+and diff checks also pass after the final evidence changes. Public source/test
+trees are unchanged in this continuation, so no public manifest is rewritten.
+The root include gate changes +2/-2; production +27/-19 and tests +50/-9 remain
+as itemized above. There are no added files, production states or mirror points.
+
+Transaction publication and independent SHA-256 checks agree:
+
+| Artifact | Compiler timestamp | SHA-256 |
+| --- | --- | --- |
+| softpc32.exe | Dec 10 2026 12:01:13 | 2aa9dd0deba78b3af2f9912f464910be95bf56b0ecb81ed9618d7f5d83c63115 |
+| softpc64.exe | Dec 10 2026 12:01:08 | 59050eb6a2178e7965f5c90540c084bf483e6beb2ee059b5dd09a2fe92a776b1 |
+
+INI SHA-256 remains 403b1e1b8b728fb83f2bbf18ff08cbf5696f20a87f580d75caad482905ffd8aa;
+media and snapshots are untouched. Temporary benchmarks and logs retire after
+these measurements are promoted; reusable Ninja/ccache caches remain.
+
+Executor self-review checks all readers and writers of the three atomic values,
+release/acquire pairing, failed-CAS expected-value reuse, timer count versus
+coalesced control semantics, event-wait ordering, lifecycle clear/exit ownership,
+and unchanged public ABI. Existing source authority allows Types compiler
+atomics; no outward dependency or test-only production entry is introduced.
+The concurrent regression does not prove every scheduler interleaving or counter
+overflow, and the CPU benchmark does not measure graphical guest workloads.

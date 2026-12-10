@@ -283,8 +283,8 @@ foreach(source IN LISTS product_lib_consumers)
     file(STRINGS "${source}" include_lines REGEX
         "#[ \t]*include[ \t]+\"lib/[^\"]+\.h\"")
     foreach(include_line IN LISTS include_lines)
-        if(include_line MATCHES "lib/types/file\\.h")
-            # Types owns the neutral ISO C runtime spelling used by Product.
+        if(include_line MATCHES "lib/types/(atomic|file)\\.h")
+            # Types owns neutral compiler atomics and ISO C runtime vocabulary.
             continue()
         endif()
         string(FIND "${include_line}" "_interface.h\"" interface_suffix)

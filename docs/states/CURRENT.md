@@ -2,9 +2,9 @@
 
 ## Current Work
 
-T100 S16 is verified and awaiting owner acceptance after delivery cd8f82ca
-and coordinator actual-diff review. All concurrent owner-authorized changes
-are included. T100 remains open; no next S is admitted.
+T100 S16 continues by owner request after delivery cd8f82ca and review 873d708b.
+Compare executor hot-path reads, graphics conversion and snapshot I/O to select
+the next measured simplification. T100 remains open; no next S is admitted.
 
 ## M9 T100 S16 Packet
 
@@ -12,14 +12,14 @@ are included. T100 remains open; no next S is admitted.
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner admits S16 and authorizes setting and implementing worthwhile simplification/performance goals. Only increasing mirror diff requires separate approval. |
-| Objective | Audit four existing runtime candidates; remove proven GDP lookup overhead with a simpler single storage owner, retaining only measured beneficial changes. |
+| Objective | Continue the four-candidate audit beyond completed GDP optimization; measure and remove redundant executor synchronization or graphics/I/O work without adding state. |
 | Non-goals | No guest, snapshot/schema, timing, CPU algorithm or mirror-diff growth; no new cache state machine, renderer, polling or recovery framework. |
-| Reference Baseline | f46f13a1625cde8ef384bb3870169b5acc58e850; clean worktree. |
+| Reference Baseline | Initial f46f13a1625cde8ef384bb3870169b5acc58e850; continuation 873d708b8eee99d49beb8642756f047f53930e20, clean worktree. |
 | Candidate Proposal | Direct owner admission; [bounded S16 evidence](../etc/evidence/softpc/m9-t100-s16-runtime-simplification.md). The broader queued performance proposal remains separate. |
-| Files And ABI Surface | Non-mirror Compat GDP storage and existing owned tests. Owner subsequently authorizes auditing and committing all concurrent Lib integration relocation changes, root test registration/boundaries and documentation. Preserve mirror and public runtime APIs. |
+| Files And ABI Surface | Non-mirror Compat pending/exit atomics and existing owned test; root include-boundary gate recognizes the existing Types atomic wrapper. Completed GDP and owner-authorized Lib test relocation remain intact. Preserve mirror and public runtime APIs. |
 | Applicable Rules | Execution, architecture, coding, documentation and source/research policy. |
 | Verification | Frozen baseline/changed native benchmarks, existing GDP alias tests plus lifetime/bounds/width checks, actual C-VID rules; audit moved assertions, labels, dependencies and manifests; standalone Lib build/registration; cached dual builds, publication, full background/native tests. |
-| Expected Markers | No linear lookup on repeat GDP access; native values/aliases stable; no mirror diff; reproducible measured benefit and explicit metadata cost. |
+| Expected Markers | GDP result retained; read-only pending queries no longer issue write-type atomics on supported GCC; exact tick delivery and coalesced wakes preserved; measured CCPU benefit, no mirror diff or additional state. |
 | Asset Needs | Own build/t100-s16 only; two-hour job and fifteen-minute no-progress budgets; preserve INI/media/snapshots, replace only dual EXEs. |
 | Reporting Requirements | Measured workload/timings separate from whole-emulator claims; actual source/test and mirror diff; candidate dispositions, hashes and remote identity. |
 | Stop Conditions | Mirror diff increase needs owner approval; reject optimization with unproved behavior, growing state complexity or measured regression. |

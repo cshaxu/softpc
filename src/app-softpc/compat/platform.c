@@ -1,4 +1,5 @@
 #include "lib/types/types_interface.h"
+#include "lib/types/atomic.h"
 #include "mirror_types.h"
 #include "host_def.h"
 #include "platform.h"
@@ -56,24 +57,23 @@ static IBOOL softpc_clock_failed;
 static HANDLE softpc_clock_timer;
 static HANDLE softpc_executor_event;
 static int softpc_executor_wait_failed;
-static volatile LONG softpc_clock_pending_ticks;
-static volatile LONG softpc_executor_wake_pending;
+static lib_atomic_i32 softpc_clock_pending_ticks;
+static lib_atomic_i32 softpc_executor_wake_pending;
 static void (*softpc_executor_callback)(void *);
 static void *softpc_executor_callback_context;
 
-static IBOOL softpc_platform_take_pending(volatile LONG *pending)
+static IBOOL softpc_platform_take_pending(lib_atomic_i32 *pending)
 {
-    LONG observed;
+    lib_i32 observed = lib_atomic_i32_load_explicit(pending,
+        LIB_MEMORY_ORDER_ACQUIRE);
 
-    if (*pending <= 0)
-        return FALSE;
     do
     {
-        observed = InterlockedCompareExchange(pending, 0, 0);
         if (observed <= 0)
             return FALSE;
-    } while (InterlockedCompareExchange(pending, observed - 1, observed) !=
-             observed);
+    } while (!lib_atomic_i32_compare_exchange_strong_explicit(pending,
+        &observed, observed - 1, LIB_MEMORY_ORDER_ACQ_REL,
+        LIB_MEMORY_ORDER_ACQUIRE));
     return TRUE;
 }
 
@@ -84,7 +84,8 @@ static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
     /* The host timer is not allowed to mutate CCPU state.  The generated
        executor consumes this mailbox at an instruction boundary and then
        performs the original timer event on its owning thread. */
-    (void)InterlockedIncrement(&softpc_clock_pending_ticks);
+    (void)lib_atomic_i32_fetch_add_explicit(&softpc_clock_pending_ticks, 1,
+        LIB_MEMORY_ORDER_RELEASE);
     if (softpc_executor_event != NULL) SetEvent(softpc_executor_event);
 }
 #endif
@@ -95,8 +96,10 @@ static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
 IBOOL softpc_platform_has_pending_executor_event(void)
 {
 #ifdef _WIN32
-    return InterlockedCompareExchange(&softpc_clock_pending_ticks, 0, 0) > 0 ||
-           InterlockedCompareExchange(&softpc_executor_wake_pending, 0, 0) > 0;
+    return lib_atomic_i32_load_explicit(&softpc_clock_pending_ticks,
+               LIB_MEMORY_ORDER_ACQUIRE) > 0 ||
+           lib_atomic_i32_load_explicit(&softpc_executor_wake_pending,
+               LIB_MEMORY_ORDER_ACQUIRE) > 0;
 #else
     return FALSE;
 #endif
@@ -109,7 +112,8 @@ IBOOL softpc_platform_has_pending_executor_event(void)
 void softpc_platform_request_executor_wake(void)
 {
 #ifdef _WIN32
-    (void)InterlockedExchange(&softpc_executor_wake_pending, 1);
+    lib_atomic_i32_store_explicit(&softpc_executor_wake_pending, 1,
+        LIB_MEMORY_ORDER_RELEASE);
     if (softpc_executor_event != NULL)
         SetEvent(softpc_executor_event);
 #endif
@@ -147,7 +151,8 @@ void softpc_platform_set_boot_clock(int active)
     /* Timer availability is owned by original timer.c.  Reset may call this
        legacy lifecycle hook, but it must not manufacture guest heartbeats. */
     if (!active)
-        (void)InterlockedExchange(&softpc_clock_pending_ticks, 0);
+        lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 0,
+            LIB_MEMORY_ORDER_RELEASE);
 #else
     UNUSED(active);
 #endif
