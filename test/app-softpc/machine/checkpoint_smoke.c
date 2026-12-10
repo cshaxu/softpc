@@ -336,8 +336,8 @@ static long event_order[8];
 
 static void verify_stack_address_width(void)
 {
-    /* A call gate's item width does not change the address width of its new
-       stack. The latter is the B bit in the newly loaded SS descriptor. */
+    /* Ordinary stack-pointer updates use SS.B. This helper test does not
+       establish the separate contract for loading a new pointer from TSS. */
     c_setSS_BASE_LIMIT_AR(0u, 0xffffffffu, 0x4093u);
     c_setESP(0x80010df0u);
     set_current_SP(0x80010e00u);

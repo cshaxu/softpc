@@ -2,8 +2,32 @@
 
 ## Current Work
 
-No implementation subtask is active. Owner accepts and closes [S14](../history/M9-T100-S14-test-layout.md); T100 remains open.
-Open task awaiting owner: T100.
+T100 S15 is active: owner declines timing changes and authorizes validating,
+minimally repairing and closing the CALL-gate pointer issue within this S.
+T100 remains open. Timing research is retained without implementation.
+
+## M9 T100 S15 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner: "好，批准，请你验证这个问题，如果确实无误，请你准入修复并收口本S。" This revises S15 from withdrawn timing work to the bounded CALL repair. |
+| Objective | Verify full TSS-derived ESP loading during privilege-changing CALL; repair only if the real path fails the independent contract. |
+| Non-goals | No timing/calibration change, shared-component change, snapshot format change, guest change, new CPU path or NTVDM64 code transplant. |
+| Reference Baseline | SoftPC d31357ae; NTVDM64 0f7f8f23c and Intel CALL semantics are read-only research. Existing XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89 remains the source baseline. |
+| Candidate Proposal | Direct owner admission; [CALL evidence](../etc/evidence/softpc/m9-t100-s15-call-gate.md); withdrawn [timing research](../etc/evidence/softpc/m9-t100-s15-quick-event-timing.md). |
+| Files And ABI Surface | Original call.c and same-class c_intr.c TSS pointer loads, existing CPU profile test, misleading checkpoint-test comment, mirror manifest and R0015 decision. No public ABI change. |
+| Applicable Rules | Execution, Coding, Architecture, Document and source/research policy. |
+| Verification | Same actual opcode fixture before/after, both TSS/gate/target-stack widths and parameter/frame checks; x86/x64 SPC386/SPC486; full cached builds, all tests and dual publication. |
+| Expected Markers | Both CALL and INT negative fixtures fail only the eight target 16-bit-stack ESP cases per CPU profile; repaired matrix must pass; preserve original addressing and frame width. No specific guest crash claim. |
+| Asset Needs | Preserve INI, snapshots and media; only dual EXEs may be published. Own build/t100-s15; two-hour jobs and fifteen-minute no-progress investigation budget. |
+| Reporting Requirements | Report exact production/test lines and XP-relative delta separately, negative/positive results, similar-path sweep, artifact hashes and final remote commit. |
+| Stop Conditions | No broad CPU rewrite or unrelated bug fixing; report contradictory contract/proof before extending scope. |
+| Exit Criteria | Qualified dual builds/publication, full tests, executor P commit/push, coordinator actual-diff review, cleanup and owner-authorized S closure; keep T100 open. |
+| Original Owner Request | "好，批准，请你验证这个问题，如果确实无误，请你准入修复并收口本S。" |
+| Similar-Issue Sweep | Compare TSS loads in CALL and interrupt paths; distinguish IRET/RETF return-frame width and ordinary SP arithmetic. |
+
+## Prior task state
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
 See [S14 scope and dispositions](../etc/evidence/softpc/m9-t100-s14-test-layout.md).
 Owner accepts and closes [S11](../history/M9-T100-S11-default-dac-width.md):
@@ -15,7 +39,7 @@ are closed; S8's audit required no implementation. T100 explicitly remains
 open for later owner-admitted subtasks. S12 is closed at implementation
 186bfd6c after dual-width qualification and independently checked temporary
 publication. See [S12](../history/M9-T100-S12-build-test-publication-tools.md).
-All admitted T100 subtasks S1-S14 are closed. Td S25 remains awaiting acceptance.
+T100 subtasks S1-S14 are closed. Td S25 remains awaiting acceptance.
 
 The following admissions are retained historical records, not active work.
 

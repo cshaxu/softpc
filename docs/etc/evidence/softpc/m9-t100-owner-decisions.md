@@ -32,7 +32,7 @@ Existing #error bodies and separately counted line controls remain excluded.
 | 2 / 8 | bios/slave_bs.c | R0008 | Original device defect: slave PIC EOI command port | 1 / 1 | Retain approved by owner; actual BOP/PIC path checked; fixture read, not rerun. |
 | 3 / 9 | bios/tape_io.c | R0010 | Selected CPU interface declaration: descriptor limit sys_addr pointer | 1 / 1 | Retain approved by owner; provider/caller agree; no demonstrated runtime truncation. |
 | 4 / 41 | ccpu386/c-files | R0014 (three remaining entries) | Product build subset: two PIG workers and unused NOP | 0 / 3 | S13 owner admission restores the six SPC486 workers from XP; the remaining exclusions retain their prior approval. See the [S13 evidence](m9-t100-s13-spc486.md). |
-| 5 / 42 | ccpu386/call.c | R0015 | Original CPU defect: destination SS determines stack address width | 1 / 1 | Retain approved by owner; source proof; no fresh executed call-gate transition test. |
+| 5 / 42 | ccpu386/call.c | R0015 | TSS supplies the full new ESP; later pushes use SS.B | 2 / 4 | S15 supersedes the earlier partial-load predicate with SET_ESP and restored line control. Actual CALL matrix fails before and passes after; see [evidence](m9-t100-s15-call-gate.md). |
 | 6 / 47 | ccpu386/ccpusas4.c | R0018, R0021, R0022 | Snapshot: private SAS state declaration/capture/restore | 56 / 0 | Retain approved by owner; archive callers checked; not exhaustive snapshot-state proof. |
 | 6 / 47 | ccpu386/ccpusas4.c | R0019, R0020 | Host pointer ABI: typed RAM init/term declarations | 2 / 0 | Retain approved by owner; pointer-return provider verified; x64 truncation risk, not every allocation reproduced. |
 | 6 / 47 | ccpu386/ccpusas4.c | R0024 | Original memory defect: complete physical read span bound | 1 / 1 | Retain approved by owner; terminal-span source example; no fresh test run. |
@@ -979,6 +979,14 @@ submitted as a retained local semantic patch.
   an owner choice, distinct from the approved preservation of bswap.h.
 
 ### R0015: call.c, privilege-changing CALL stack address size
+
+S15 supersedes the historical reasoning below: SS.B controls later stack
+addressing, not the initial full TSS-derived ESP load. The approved investigation
+reproduces stale high ESP through actual CALL instructions. SET_ESP(new_sp)
+replaces the conditional; no new helper or state. The same TSS load defect in
+c_intr.c is corrected at its single load site, leaving set_current_SP's
+ordinary stack-width contract intact. [S15 proof](m9-t100-s15-call-gate.md)
+records both profiles, widths, negative controls and exact mirror increment.
 
 - Original CALLF selects SET_SP/SET_ESP using GET_OPERAND_SIZE after loading
   the destination SS. Local uses GET_SS_AR_X instead: +1/-1 after P4's

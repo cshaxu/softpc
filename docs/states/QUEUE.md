@@ -21,7 +21,7 @@ and S7 shared import are closed. S8 audit is closed without implementation;
 S9-S11 are owner-accepted and closed, including S10's investigation and local
 media delivery. [S12](../history/M9-T100-S12-build-test-publication-tools.md)
 completed build, test and publication tool migration. All admitted T100
-subtasks S1-S14 are closed, including [test ownership and integration layout](../history/M9-T100-S14-test-layout.md). T100 remains open with no active S; [CURRENT](CURRENT.md) owns current status. This is not another T candidate.
+subtasks S1-S14 are closed, including [test ownership and integration layout](../history/M9-T100-S14-test-layout.md). T100 S15 now verifies and repairs TSS stack-pointer loading; the timing implementation was declined. [CURRENT](CURRENT.md) owns its packet. This is not another T candidate.
 
 Owner closes Td S22 [build-cache governance](../history/M9-Td-S22-build-cache-governance.md).
 It is not an outstanding candidate or active task.

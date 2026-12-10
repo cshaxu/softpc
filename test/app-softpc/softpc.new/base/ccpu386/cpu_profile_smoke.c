@@ -108,6 +108,65 @@ static void instructions(softpc_machine *machine)
     c_setEFLAGS(2);
 }
 
+static void descriptor(IU32 address, IU32 base, IU8 access, IU8 flags)
+{
+    sas_storedw(address, 0xffffu | (base << 16));
+    sas_storedw(address + 4, ((base >> 16) & 0xffu) |
+        ((IU32)access << 8) | 0xf0000u | ((IU32)flags << 16) | (base & 0xff000000u));
+}
+
+static void privilege_gates(softpc_machine *machine)
+{
+    /* TSS supplies the whole new ESP; SS.B controls subsequent push addresses.
+       Distinct high halves expose a partial load even when frame bytes match. */
+    for (unsigned interrupt = 0; interrupt < 2; ++interrupt)
+    for (unsigned tss32 = 0; tss32 < 2; ++tss32)
+    for (unsigned gate32 = 0; gate32 < 2; ++gate32)
+    for (unsigned stack32 = 0; stack32 < 2; ++stack32) {
+        IU32 new_sp = tss32 ? 0x28000 : 0x8000;
+        IU32 width = gate32 ? 4 : 2, mask = gate32 ? 0xfffffffful : 0xffff;
+        IU32 expected = new_sp - (interrupt ? 5 : 6) * width;
+        const IU8 code[] = {0x9a, 0, 0, 0x2b, 0};
+        const IU8 int_code[] = {0xcd, 0x80};
+        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        sas_disable_20_bit_wrapping();
+        descriptor(0x10008, 0, 0x9a, 0);
+        descriptor(0x10010, 0x30000, 0x92, stack32 ? 0x40 : 0);
+        descriptor(0x10018, 0, 0xfa, 0);
+        descriptor(0x10020, 0x20000, 0xf2, 0x40);
+        sas_storedw(0x10028, 0x00086000);
+        sas_storedw(0x1002c, gate32 ? 0xec02 : 0xe402); /* two parameters */
+        sas_storedw(0x12400, 0x00086000);
+        sas_storedw(0x12404, gate32 ? 0xee00 : 0xe600);
+        sas_storedw(0x11000 + (tss32 ? 4 : 2), new_sp);
+        sas_storew(0x11000 + (tss32 ? 8 : 4), 0x10);
+        c_setGDT_BASE_LIMIT(0x10000, 0x2f);
+        c_setIDT_BASE_LIMIT(0x12000, 0x407);
+        c_setTR_BASE_LIMIT_AR(0x11000, 0x67, tss32 ? 0x8b : 0x83);
+        c_setCR0(c_getCR0() | 1);
+        c_setCPL(0); c_setEFLAGS(2); c_setCPL(3);
+        c_setCS_SELECTOR(0x1b); c_setCS_BASE_LIMIT_AR(0, 0xfffff, 0xfa);
+        c_setSS_SELECTOR(0x23); c_setSS_BASE_LIMIT_AR(0x20000, 0xfffff, 0x40f2);
+        c_setESP(0x19000); c_setEIP(0x7000);
+        lib_memory_copy(c_GetPhyAdd(0x7000), code, sizeof(code));
+        if (interrupt) lib_memory_copy(c_GetPhyAdd(0x7000), int_code, sizeof(int_code));
+        sas_storedw(0x39000, 0x12345678);
+        sas_storedw(0x39000 + width, 0x87654321);
+        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == SOFTPC_MACHINE_OK);
+        CHECK(c_getCPL() == 0 && c_getCS() == 8 && c_getSS() == 0x10);
+        CHECK(c_getEIP() == 0x6000);
+        CHECK(c_getESP() == expected);
+        IU32 frame = 0x30000 + (stack32 ? expected : expected & 0xffff);
+        const IU32 call_values[] = {0x7005, 0x1b, 0x12345678, 0x87654321, 0x19000, 0x23};
+        const IU32 int_values[] = {0x7002, 0x1b, 2, 0x19000, 0x23};
+        for (unsigned i = 0; i < (interrupt ? 5u : 6u); ++i) {
+            CHECK((gate32 ? sas_dw_at(frame + i * width) : sas_w_at(frame + i * width)) ==
+                ((interrupt ? int_values[i] : call_values[i]) & mask));
+        }
+    }
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+}
+
 static void write_protect(void)
 {
     IU32 original = c_getCR0();
@@ -172,10 +231,11 @@ int main(void)
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     CHECK(c_getEDX() == (profile486 ? 0xe401u : 0x303u));
     instructions(machine);
+    privilege_gates(machine);
     write_protect();
     npx_acknowledgement();
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(options.floppy_path));
-    printf("SPC%u actual CPU dispatch/paging/NPX: %d failures\n", profile486 ? 486 : 386, failures);
+    printf("SPC%u actual CPU dispatch/paging/NPX, 16 privilege gates: %d failures\n", profile486 ? 486 : 386, failures);
     return failures != 0;
 }

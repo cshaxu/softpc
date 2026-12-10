@@ -14,6 +14,9 @@ CURRENT owns active work; the runtime-performance candidate remains in Queue.
   [P86 results](../etc/evidence/softpc/m9-t100-owner-decisions.md#s4-p86-nt_cgac-retained-difference-proof).
 - Admission condition: owner admits a separate package/host Console lifecycle
   investigation; reproduce and compare baseline before proposing any repair.
+- S15 additionally observes x86 package Window restart stage16/error0 with the
+  child still running and desktop Active; the unchanged EXE passes in isolation.
+  This different symptom is not attributed to the earlier startup interruption.
 - Evidence: [P84 results](../etc/evidence/softpc/m9-t100-owner-decisions.md#s4-p84-restore-dsp-internal-ownership).
 
 Shared-fixture timing TEST01 was resolved and accepted in
