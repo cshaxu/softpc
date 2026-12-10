@@ -732,3 +732,23 @@ prior archive preservation. The only production caller remains snapshot_image;
 no public API, persistent state or alternate capture route is added. The local
 buffer tradeoff is explicit, not an unbounded memory-growth claim. Existing
 golden serialization and new boundary/failure assertions pass on both widths.
+
+### P10 actual-commit review
+
+Coordinator reviews pushed implementation bc1da682b61718c7b4ece549d05950db5f5b6ce5
+against baseline ac9b0a85, the owner request, applicable boundaries and recorded
+proof. Nine changed paths comprise one production file, its existing test,
+five documentation records and two EXEs. Production +13/-8, tests +36/-0;
+documentation +149/-9. No public-tree or mirror change, persistent cache,
+second implementation, new framework or snapshot compatibility change appears.
+The failure test's one-shot behavior proves that a later successful allocation
+cannot overwrite an earlier failure. The extra 120-KiB temporary stack and
+local-only performance claim remain explicitly bounded. No blocking quality
+issue is found in this change. The unrelated intermittent package input failure
+is recorded without claiming it fixed.
+
+All S16 jobs have ended and its disposable scratch is removed. The global
+cleanup check reports a newly created win98-side-investigation directory;
+preserve this unrelated work rather than deleting another investigation.
+Tracked worktree is clean after P9. This review does not claim the entire
+build directory contains only caches, nor close S16 or T100. Await owner acceptance.

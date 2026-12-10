@@ -2,10 +2,12 @@
 
 ## Current Work
 
-T100 S16 fifth delivery is verified and published, pending actual-commit review.
+T100 S16 fifth delivery bc1da682 is verified, published and actual-commit reviewed.
 Batched snapshot capture retains page comparison and archive semantics;
 three slower font simplifications are rejected. All 406 cases have passing
 results, including unchanged x64 package retries; see the S16 evidence.
+Await owner acceptance. S16 scratch is removed; unrelated side-investigation
+scratch is preserved and prevents a repository-wide empty-scratch claim.
 T100 remains open; no next S is admitted.
 
 ## M9 T100 S16 Packet
