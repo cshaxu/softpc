@@ -2,32 +2,31 @@
 
 ## Current Work
 
-T100 S16 qualifies its final debug-binding optimization; no further optimization
-is added. Owner authorizes closure after complete delivery and review, followed
-by S17 Win98 second-stage installation investigation/repair. Remaining optimization
-is ordered as S18, after S17, in the T100 proposal. T100 remains open.
-The broader TLS candidate is withdrawn; lifecycle bindings remain unchanged.
+T100 S16 is closed after qualified delivery c0fdb2cb and actual-commit review.
+Owner admits S17 to investigate and repair Win98 second-stage installation.
+Optimization is suspended until S18 after S17; T100 remains open.
+See [S16 closure](../history/M9-T100-S16-runtime-simplification.md).
 
-## M9 T100 S16 Packet
+## M9 T100 S17 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admits S16 and authorizes setting and implementing worthwhile simplification/performance goals. Only increasing mirror diff requires separate approval. |
-| Objective | Improve measured Win95 desktop-startup time using the existing single-executor ownership; isolate the debug-binding TLS cost with full debug, snapshot and lifecycle proof. |
-| Non-goals | No guest, snapshot/schema, timing, CPU algorithm or mirror-diff growth; no new cache state machine, renderer, polling or recovery framework. |
-| Reference Baseline | Initial f46f13a1625cde8ef384bb3870169b5acc58e850; final delivery starts at dcb1cdb43add197a7dc2ddda7a6fbe59929458f9. |
-| Candidate Proposal | Direct owner admission; [bounded S16 evidence](../etc/evidence/softpc/m9-t100-s16-runtime-simplification.md). The broader queued performance proposal remains separate. |
-| Files And ABI Surface | Machine debug binding only; Compat checkpoint/resume TLS remains unchanged after candidate isolation. Reuse existing debug, snapshot and lifecycle coverage. No shared API, guest, snapshot format or mirror changes. |
+| Admission And Approval | Owner orders S16 closure, then S17 Win98 installation investigation/repair; resume optimization only in S18 afterwards. |
+| Objective | Reproduce Win98 second-stage setup failure, determine the actual failing CPU/device path, implement a minimal justified repair and demonstrate installation completion. |
+| Non-goals | No optimization, guest binary patches, speculative sibling patch imports, new recovery framework or unproved timing workaround. Preserve configuration, snapshots, media and unrelated work. |
+| Reference Baseline | S16 delivery c0fdb2cbcbd891f91dc04077f276f233276e4b59; historical side-investigation EXE and non-atomic captures are comparison evidence, not the current baseline. |
+| Candidate Proposal | [Owner-ordered S17/S18 plan](../proposals/m9-xp-mirror-original-first-audit.md#owner-ordered-continuation-after-s16). |
+| Files And ABI Surface | Investigate App Machine, Compat and original CPU/device paths; determine exact repair files from reproduction before edits. No preselected public API or snapshot change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source/research policy. |
-| Verification | Frozen baseline/changed native benchmarks, existing GDP alias tests plus lifetime/bounds/width checks, actual C-VID rules; audit moved assertions, labels, dependencies and manifests; standalone Lib build/registration; cached dual builds, publication, full background/native tests. |
-| Expected Markers | Explicit startup start/end markers, repeated wall/CPU measurements and configuration differences; locate actual dominant costs before changing production. |
-| Asset Needs | Own build/t100-s16 only; two-hour job and fifteen-minute no-progress budgets; preserve INI/media/snapshots, replace only dual EXEs. |
-| Reporting Requirements | Measured workload/timings separate from whole-emulator claims; actual source/test and mirror diff; candidate dispositions, hashes and remote identity. |
-| Stop Conditions | Mirror diff increase needs owner approval; reject optimization with unproved behavior, growing state complexity or measured regression. |
-| Exit Criteria | Full qualification, self-review, implementation commit/push, coordinator actual-diff review and cleanup; owner authorizes S16 closure followed by S17 admission, with T100 open. |
-| Original Owner Request | Full original admission and later "请你一起审计和提交所有其他改动" are preserved in [owner requests](../etc/evidence/softpc/m9-t100-s16-runtime-simplification.md#original-owner-requests). |
-| Similar-Issue Sweep | GDP raw/rule/address consumers, graphics conversion and mouse refresh, executor pending checks, snapshot I/O; retain distinct synchronization/validation obligations. |
+| Verification | Actual setup failure before/after; focused failing-path tests, cached dual builds, full background/native regression, verified publication and actual-diff review. |
+| Expected Markers | Capture original fault context, instruction operands and relevant memory/device state; distinguish guest error, corrupted state and emulator behavior. Prove progression through setup to usable desktop. |
+| Asset Needs | Own build/t100-s17; preserve build/win98-side-investigation and coordinate its existing debugger before use or cleanup. Two-hour job/fifteen-minute no-progress budgets; use disposable media copies for repeatable installation. |
+| Reporting Requirements | Proven root cause versus hypotheses, before/after evidence, exact source/test and mirror diff, remaining limits and published commit. |
+| Stop Conditions | Do not disturb an unknown debugger/session or overwrite the owner's installation. Explain any required mirror diff before implementation; no repair based only on analogous sibling symptoms. |
+| Exit Criteria | Verified installation repair, dual full qualification, publication, commit/push, actual-diff review, cleanup and owner acceptance. S18 cannot start before S17 completion. |
+| Original Owner Request | "这个改动进去以后，可以暂停优化，跑一个大五件套收口本S。然后准入新S，调研跑通win98第二阶段安装程序的bug修复。然后把优化工作保留到再下一个S任务，即完成win98安装程序的修复后。" |
+| Similar-Issue Sweep | After root-cause proof, inspect the same CPU/device operation and adjacent width/mode paths; preserve existing unrelated guest behavior. |
 ## Prior task state
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
 See [S14 scope and dispositions](../etc/evidence/softpc/m9-t100-s14-test-layout.md).

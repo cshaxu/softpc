@@ -7,8 +7,12 @@ allocates a numeric task identifier.
 
 1. [Runtime performance investigation](../proposals/m9-runtime-performance-investigation.md):
    remaining mouse-refresh/presentation and broader snapshot profiling.
-   T100 S16 addresses GDP lookup, executor reads, frame conversion and verification/capture read batching. The broader future T remains
-   unadmitted and unnumbered; audit/measure before extending optimization.
+   T100 S16 closed after GDP lookup, executor reads, frame conversion,
+   verification/capture batching and debug-binding optimization. Owner orders
+   its remaining work as S18 only after S17 Win98 installation repair; see the
+   [T100 S ordering](../proposals/m9-xp-mirror-original-first-audit.md#owner-ordered-continuation-after-s16).
+   The broader future T remains unadmitted and unnumbered; do not duplicate
+   already assigned S18 work when revisiting that candidate.
 
 ## Previously admitted
 
