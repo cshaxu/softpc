@@ -52,7 +52,10 @@ below must not be mistaken for current runtime measurements.
    S16 delivery measures and retains 64-KiB base-verification reads, without
    changing archive pages or validation boundaries. It also resolves text
    attributes once per produced frame. See S16 evidence before revisiting
-   either measured cost; capture/overlay and presentation remain separate work.
+   either measured cost. The next S16 delivery also batches capture reads while
+   retaining original 4-KiB page comparisons and serialization. Three smaller
+   font producers were measured and rejected as slower. Further presentation
+   or snapshot changes still require fresh evidence, not assumed duplication.
 
 ## Proposed execution
 

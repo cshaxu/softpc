@@ -2,9 +2,10 @@
 
 ## Current Work
 
-T100 S16 fourth delivery 6c4acb2b is verified and actual-commit reviewed:
-text attribute reuse, base-read batching, dual publication and 406/406 tests.
-Await owner acceptance; task scratch is clean.
+T100 S16 fifth delivery is verified and published, pending actual-commit review.
+Batched snapshot capture retains page comparison and archive semantics;
+three slower font simplifications are rejected. All 406 cases have passing
+results, including unchanged x64 package retries; see the S16 evidence.
 T100 remains open; no next S is admitted.
 
 ## M9 T100 S16 Packet
@@ -15,12 +16,12 @@ T100 remains open; no next S is admitted.
 | Admission And Approval | Owner admits S16 and authorizes setting and implementing worthwhile simplification/performance goals. Only increasing mirror diff requires separate approval. |
 | Objective | Continue the four-candidate audit beyond completed GDP optimization; measure and remove redundant executor synchronization or graphics/I/O work without adding state. |
 | Non-goals | No guest, snapshot/schema, timing, CPU algorithm or mirror-diff growth; no new cache state machine, renderer, polling or recovery framework. |
-| Reference Baseline | Initial f46f13a1625cde8ef384bb3870169b5acc58e850; fourth delivery starts at cd4fe7f870c251cebb898cb926196dc5bc3833bc, clean worktree. |
+| Reference Baseline | Initial f46f13a1625cde8ef384bb3870169b5acc58e850; fifth delivery starts at ac9b0a85b393842b0b5da34c1b2b4f6e274e8129, clean worktree. |
 | Candidate Proposal | Direct owner admission; [bounded S16 evidence](../etc/evidence/softpc/m9-t100-s16-runtime-simplification.md). The broader queued performance proposal remains separate. |
-| Files And ABI Surface | Non-mirror Machine text production, Compat media verification and existing owned tests; prior deliveries retained. No persistent cache, snapshot format, mirror or public API changes. |
+| Files And ABI Surface | Compat media capture and existing owned test; font candidates remain isolated and are rejected. Prior deliveries retained. No persistent cache, snapshot format, mirror or public API changes. |
 | Applicable Rules | Execution, architecture, coding, documentation and source/research policy. |
 | Verification | Frozen baseline/changed native benchmarks, existing GDP alias tests plus lifetime/bounds/width checks, actual C-VID rules; audit moved assertions, labels, dependencies and manifests; standalone Lib build/registration; cached dual builds, publication, full background/native tests. |
-| Expected Markers | Prior GDP/atomic/palette results retained; text attributes resolved once per frame, base verification reads batched without changing hashes or archive pages; measured benefit, no persistent state or mirror diff. |
+| Expected Markers | Fewer reads while preserving 4-KiB changed-page selection, ordered serialized bytes and tail/error semantics; measured dual-width benefit or reject the candidate. |
 | Asset Needs | Own build/t100-s16 only; two-hour job and fifteen-minute no-progress budgets; preserve INI/media/snapshots, replace only dual EXEs. |
 | Reporting Requirements | Measured workload/timings separate from whole-emulator claims; actual source/test and mirror diff; candidate dispositions, hashes and remote identity. |
 | Stop Conditions | Mirror diff increase needs owner approval; reject optimization with unproved behavior, growing state complexity or measured regression. |

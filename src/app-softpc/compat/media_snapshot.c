@@ -154,8 +154,8 @@ static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
     lib_storage_medium *source = view->medium;
     media_page **tail = &slot->pages;
     media_hash hash = hash_begin();
-    lib_u8 original[MEDIA_BLOCK_BYTES], effective[MEDIA_BLOCK_BYTES];
-    lib_size offset, size;
+    lib_u8 original[64u * 1024u], effective[sizeof(original)];
+    lib_size offset, size, local;
     lib_status status = LIB_STATUS_OK;
 
     if (source == NULL) return LIB_STATUS_OK;
@@ -172,9 +172,9 @@ static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
             return LIB_STATUS_INVALID_ARGUMENT;
         }
     }
-    for (offset=0; offset<size; ) {
+    for (offset=0; status == LIB_STATUS_OK && offset<size; ) {
         lib_size count = size-offset;
-        if (count > MEDIA_BLOCK_BYTES) count = MEDIA_BLOCK_BYTES;
+        if (count > sizeof(original)) count = sizeof(original);
         status = lib_storage_medium_read_at(base != NULL ? base : source,
             offset, original, count);
         if (status != LIB_STATUS_OK) break;
@@ -182,11 +182,16 @@ static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
         if (base != NULL) {
             status = lib_storage_medium_read_at(source, offset, effective, count);
             if (status != LIB_STATUS_OK) break;
-            if (lib_memory_compare(original, effective, count) != 0) {
-                media_page *page = lib_allocate_zero(1, sizeof(*page));
+            for (local = 0; local < count; local += MEDIA_BLOCK_BYTES) {
+                lib_size bytes = count - local;
+                media_page *page;
+                if (bytes > MEDIA_BLOCK_BYTES) bytes = MEDIA_BLOCK_BYTES;
+                if (lib_memory_compare(original + local, effective + local, bytes) == 0)
+                    continue;
+                page = lib_allocate_zero(1, sizeof(*page));
                 if (page == NULL) { status = LIB_STATUS_NO_MEMORY; break; }
-                page->offset = offset; page->count = (lib_u32)count;
-                lib_memory_copy(page->bytes, effective, count);
+                page->offset = offset + local; page->count = (lib_u32)bytes;
+                lib_memory_copy(page->bytes, effective + local, bytes);
                 *tail = page; tail = &page->next; ++slot->page_count;
             }
         }

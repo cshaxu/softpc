@@ -600,3 +600,135 @@ match, INI/media/snapshots are unchanged, and public/mirror diffs are empty.
 The actual source delta is +9/-5 and test delta +29/-0. No new quality issue
 was found in this bounded review. Disposable work is removed and the cleanup
 residue check passes. Await owner acceptance; S16 and T100 remain open.
+
+## Fifth delivery: measure fonts, retain batched media capture
+
+Owner continuation: "继续啊". Baseline ac9b0a85b393842b0b5da34c1b2b4f6e274e8129,
+clean worktree. Existing S16 ownership, two-hour/no-progress budgets and scratch
+root apply. The finite candidate set is three isolated font simplifications and
+one media-capture batching change; only measured non-regressing work is retained.
+
+### Rejected font candidates
+
+Keep video.c unchanged. Test (1) a flat conditional glyph/padding loop,
+(2) a flat masked loop, and (3) one bank-copy loop shared by the two banks.
+All preserve output in the existing real VGA fixture, but none provides a
+consistent performance improvement. Fewer source lines alone do not justify
+slowing normal text production. No new font cache or output path is introduced.
+
+Compile frozen baseline/candidate objects with their actual Release command;
+link each into the existing complete VGA fixture with the same remaining
+objects. Time 200,000 actual Machine font calls at heights 8/16/32 and 100,000
+dirty Driver frame calls at 80x25. Alternate before/after, after/before,
+before/after on each width. All 36 fixture runs pass. Median seconds below are
+ordered height 8 / height 16 / height 32 / complete text frame workload:
+
+| Candidate / width | Baseline | Candidate |
+| --- | --- | --- |
+| Flat conditional / x64 | .515 / .866 / 1.000 / 1.583 | 1.631 / 1.565 / 1.702 / 1.864 |
+| Flat conditional / x86 | .505 / .861 / 1.695 / 1.851 | 1.387 / 1.619 / 2.169 / 2.277 |
+| Flat mask / x64 | .475 / .897 / 1.034 / 1.607 | 1.120 / 1.169 / 1.190 / 1.739 |
+| Flat mask / x86 | .579 / .980 / 1.832 / 1.904 | 2.910 / 2.864 / 2.847 / 2.958 |
+| Bank loop / x64 | .480 / .860 / 1.085 / 1.537 | .700 / .904 / 1.076 / 1.666 |
+| Bank loop / x86 | .495 / .818 / 1.546 / 1.829 | .636 / .995 / 1.934 / 1.947 |
+
+The flat candidates visit every slot row even for short fonts; the retained
+original combines bulk clearing with extraction of active rows only. Timing
+does not establish a complete compiler/microarchitecture explanation, and no
+whole-guest speed claim follows from these probes.
+
+### Accepted capture change
+
+capture_slot reads base/effective bytes in 64-KiB blocks, then compares their
+original 4-KiB archive pages. Only changed pages allocate records, in the same
+order and with the same tail lengths. SHA-256 sees identical ordered bytes.
+Readonly/direct capture still creates no overlay records. No private Storage
+access, dirty-page enumeration API, persistent cache or snapshot format changes.
+
+Use a copied existing media fixture and the actual capture implementation with
+its Release fixture flags. Compare four captures of a disposable 64-MiB base
+per timed interval, including archive disposal and result assertions. The base
+uses the prior 4096-byte i*13+7 repeating pattern and independent Node digest
+8e9f5861d28f21bc6dd13363ca6345a43f91b7ae4bf07bd81883d9621f52ea02.
+An empty overlay and an overlay with one 4096-byte 0x55 page per MiB both assert
+the expected digest, exact changed-page count/order and every changed byte.
+All twelve full media fixture runs pass, including the prior golden codec.
+
+| Width / overlay | Baseline seconds | Candidate seconds | Median reduction |
+| --- | --- | --- | --- |
+| x64 / empty | 2.475, 2.558, 2.717 | 2.337, 2.200, 2.539 | 8.6% |
+| x64 / sparse | 2.495, 3.126, 2.542 | 2.206, 2.249, 2.400 | 11.5% |
+| x86 / empty | 2.777, 2.410, 2.898 | 2.380, 2.248, 2.255 | 18.8% |
+| x86 / sparse | 2.681, 2.518, 2.749 | 2.524, 2.233, 2.578 | 5.9% |
+
+These local fixture timings vary with host load; they do not measure complete
+snapshot save latency or whole-emulator performance. The two public read calls
+per block fall from 32,768 to 2,048 per 64 MiB (derived from loop bounds).
+Storage still splits overlay reads internally, so this is not a claim of
+16-fold fewer kernel reads. No timing threshold is added to tests.
+
+### Boundary, failure proof and actual scope
+
+Production media_snapshot.c +13/-8, net +5; existing media test +36/-0. No new
+tracked file or public/mirror changes. The additional local loop expresses the
+two distinct granularities, not a second capture implementation. Buffer storage
+grows by 120 KiB during nonrecursive capture. The actual GNU89 Release compiler's
+stack report is 131,392 bytes on x64 and 131,264 on x86 for capture_slot; both
+product stacks reserve 2 MiB. No allocation state or cleanup mechanism is added.
+
+The expanded existing 64-KiB-plus-512-byte test checks changes before and across
+the batch boundary, an allocated but unchanged overlay page, exact output offsets
+and lengths, and a one-shot allocation failure after the first saved page.
+Failure must leave the caller's prior archive intact. The test-local allocation
+wrapper affects only this existing private compilation unit, never Storage or
+production exports. Original and retained code pass on both widths. A scratch
+mutant that removes the outer error guard fails the intended NO_MEMORY assertion
+on both widths: x64 exit 3, x86 exit 0xc0000409. This proves the test catches
+an inner-loop failure being overwritten by a later successful read/allocation.
+
+Initial full x64 compilation rejected a C99 for-declaration in this GNU89 Compat
+target. Move the local into the existing declaration area and declare the page
+pointer at block entry; do not change target language or algorithm. Rerun both
+positive/negative probes and complete qualification after this mechanical fix.
+The performance candidate differs only by those declaration placements.
+
+Similar-work review keeps original font extraction, mandatory identity checks,
+Storage overlay ownership and 4-KiB serialization. Win32 base handles retain
+their existing read sharing; no media mutation or guest concurrent access is
+introduced. Batching is confined to capture_slot, with existing first-error
+handling, base close and archive disposal. Retire all rejected probes and raw
+logs after promoting evidence; no rejected font implementation ships.
+
+### Fifth-delivery qualification and publication
+
+Final cached x64/x86 builds pass without warning/error diagnostics. Background
+tests pass 195/195 on each width (139.13 and 101.87 seconds). x64 native first
+run passes six of eight; package and compact package fail at monitor pause
+handoff with extra characters preceding pause (stage16, child still running).
+Both unchanged tests pass in a serial isolated retry (5.43 seconds). Desktop
+is Active on inspection; no disconnect or capture-batching root cause is
+asserted. The existing deferred package investigation receives this observation.
+x86 native passes 8/8 on its first run (14.14 seconds). Thus all 406 registered
+cases have passing results, not a first-pass all-green claim; no skips.
+
+Publication uses the existing CMake transaction and verifies both destination
+SHA-256 values against the tested candidates. Compiler timestamp literals are
+fresh, and each executable reserves 2 MiB of stack:
+
+| Artifact | Compiler date/time | SHA-256 |
+| --- | --- | --- |
+| softpc32.exe | Dec 10 2026 13:42:03 | 5a30276cf142626442f3feeedfe91fbbfe1fb1c52508a6e1de4e3fe66e8eee0e |
+| softpc64.exe | Dec 10 2026 13:41:57 | e1d81374f83f2793752d3704fb2c7052367e3c49af5e517d49bf359ec8626566 |
+
+The user INI remains SHA-256
+403b1e1b8b728fb83f2bbf18ff08cbf5696f20a87f580d75caad482905ffd8aa.
+Guest media and snapshots are unchanged. Public eight trees and mirror diff
+are unchanged. Source +13/-8 and test +36/-0 are counted against ac9b0a85;
+documents and the two executable artifacts are separate delivery changes.
+
+Executor review checks the actual loop bounds, final short block, unchanged
+4-KiB page ordering, first-error propagation, partial archive disposal and
+prior archive preservation. The only production caller remains snapshot_image;
+no public API, persistent state or alternate capture route is added. The local
+buffer tradeoff is explicit, not an unbounded memory-growth claim. Existing
+golden serialization and new boundary/failure assertions pass on both widths.

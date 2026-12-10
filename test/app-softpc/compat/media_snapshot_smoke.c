@@ -1,6 +1,18 @@
 #include "lib/types/types_interface.h"
+static int allocations_before_failure = -1;
+static void *allocate_zero(lib_size count, lib_size bytes)
+{
+    if (allocations_before_failure == 0) {
+        allocations_before_failure = -1;
+        return NULL;
+    }
+    if (allocations_before_failure > 0) --allocations_before_failure;
+    return lib_allocate_zero(count, bytes);
+}
+#define lib_allocate_zero allocate_zero
 /* Test the private archive and real Storage without a CPU or media emulator. */
 #include "compat/media_snapshot.c"
+#undef lib_allocate_zero
 #include <assert.h>
 #include <stdio.h>
 
@@ -120,6 +132,30 @@ static void check_base_tail(const char *path)
     assert(lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_READONLY, &medium) == LIB_STATUS_OK);
     assert(verify_base(&slot, medium) == LIB_STATUS_OK);
     assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
+    {
+        softpc_media_archive *archive = NULL;
+        attach(0, path, LIB_STORAGE_MEDIUM_OVERLAY);
+        assert(lib_storage_medium_fill_at(views[0].medium, 0, 1, 0xee) == LIB_STATUS_OK);
+        assert(lib_storage_medium_fill_at(views[0].medium, 65535, 2, 0xff) == LIB_STATUS_OK);
+        /* Allocated but unchanged overlay pages must not enter the archive. */
+        assert(lib_storage_medium_fill_at(views[0].medium, 4096, 1, 8) == LIB_STATUS_OK);
+        assert(softpc_media_archive_capture(&archive) == LIB_STATUS_OK);
+        const media_page *page = archive->slots[0].pages;
+        assert(archive->slots[0].page_count == 3);
+        assert(page->offset == 0 && page->count == 4096 && page->bytes[0] == 0xee);
+        page = page->next;
+        assert(page->offset == 61440 && page->count == 4096 && page->bytes[4095] == 0xff);
+        page = page->next;
+        assert(page->offset == 65536 && page->count == 512 && page->bytes[0] == 0xff);
+        assert(page->next == NULL);
+        softpc_media_archive *previous = archive;
+        allocations_before_failure = 2; /* Archive plus first changed page. */
+        assert(softpc_media_archive_capture(&archive) == LIB_STATUS_NO_MEMORY);
+        allocations_before_failure = -1;
+        assert(archive == previous);
+        softpc_media_archive_dispose(&archive);
+        assert(lib_storage_medium_destroy(&views[0].medium) == LIB_STATUS_OK);
+    }
     /* A change beyond the first 64 KiB must still invalidate the base. */
     file = fopen(path, "r+b"); assert(file != NULL);
     assert(fseek(file, (long)slot.size - 1, SEEK_SET) == 0);

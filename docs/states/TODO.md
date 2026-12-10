@@ -17,6 +17,10 @@ CURRENT owns active work; the runtime-performance candidate remains in Queue.
 - S15 additionally observes x86 package Window restart stage16/error0 with the
   child still running and desktop Active; the unchanged EXE passes in isolation.
   This different symptom is not attributed to the earlier startup interruption.
+- S16 fifth delivery observes x64 package/compact stage16 failures with extra
+  characters before the injected pause command. Both unchanged tests pass on
+  isolated retry with desktop Active. Input origin remains unproven; this is
+  evidence for the same deferred package investigation, not a disconnect claim.
 - Evidence: [P84 results](../etc/evidence/softpc/m9-t100-owner-decisions.md#s4-p84-restore-dsp-internal-ownership).
 
 Shared-fixture timing TEST01 was resolved and accepted in
