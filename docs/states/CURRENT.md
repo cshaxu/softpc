@@ -2,7 +2,7 @@
 
 ## Current Work
 
-Active subtask: T100 S14, implemented and verified, preparing delivery for owner acceptance.
+Active subtask: T100 S14, delivered at 1d2befa6 and reviewed; awaiting owner acceptance.
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
 See [S14 scope and dispositions](../etc/evidence/softpc/m9-t100-s14-test-layout.md).
 Owner accepts and closes [S11](../history/M9-T100-S11-default-dac-width.md):
