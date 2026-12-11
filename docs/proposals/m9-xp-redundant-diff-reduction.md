@@ -1252,3 +1252,84 @@ or context-3 hunk change. S23/T100 and the complete audit remain open.
 | --- | --- |
 | softpc32.exe | 8a3afb3c0de6d151fe02cabb47c7e8f966cb569fb7e93a4663c631e404c0a587 |
 | softpc64.exe | bd69e83da7ed786512ad6378306e22700f82cfa84758ded5b2060cba338547bc |
+
+
+## P9 DSP and PIC truth-only flags
+
+Baseline d6e3a40a. Rechecked the P8 field-by-field consumer evidence against
+current source and all src/test references. Remove only the ten DSP >1
+canonicality predicates and PIC master >1 predicate. Two function points,
+eleven predicates. The original truth/negation behavior and PIC's existing
+ternary normalization remain. No declaration, caller, test or state change.
+Keep transfer bounds, enums, EOI/Auto relationship, PIC sequence and ISR-depth
+checks for independent review; do not infer a decision from adjacency.
+
+| Mirror path | Before XP +added/-deleted/hunks | After |
+| --- | --- | --- |
+| host/src/nt_sbdsp.c | +539/-1049/33 | +534/-1049/33 |
+| base/system/ica.c | +291/-528/53 | +291/-528/53 |
+
+Method: pinned XP, LF-normalized bytes, Git-native no-index diff context 3.
+Two production paths (+1/-6), no tests changed; five XP-added lines removed,
+no deleted-line savings. PIC's operand shortens an existing line only.
+Full cached dual-architecture build/unit/gate and publication pass; see below.
+The full mirror audit remains open; prior generated coverage is unchanged.
+
+
+### P9 continued audit while verification runs
+
+MIDI restore's discard_sysex, channel sustain/sostenuto and per-note held/
+sostenuto are five truth-only predicates. PruneMidiNotes uses negation;
+RememberMidiMessage uses truth tests and copies held into sostenuto;
+RestoreMidiNotes explicitly compares (note->sostenuto != 0) to the restore
+phase and emits fixed pedal value 127, never the raw flag. DiscardSysEx is
+only tested as a condition and reset/set as a flag. These are next-batch
+withdrawal candidates. sb_midi_smoke's invalid-case 9 (sustain[0]=2) exclusively
+requires the added canonicality behavior and should go with that withdrawal.
+Cases 0..8 include genuine length/parser/velocity constraints and remain.
+Velocity is emitted directly as message[2], so its <=127 check has a concrete
+MIDI data-byte consumer, unlike the five flags. No MIDI production edit yet.
+
+A scan of all mirror capture/restore helpers found five additional capture
+functions whose only return expression is TRUE: serial_controller (com.c),
+parallel_controller (printer.c), inport_mouse (mouse.c), pic (ica.c), pit
+(timer.c). Manual body inspection confirms fixed field/array copying only;
+PIT delegates to the existing void counter capture. The sole production
+consumer of each is compat/devices/archive.c with archive-owned addresses;
+its failure arms cannot run. These five success-only return contracts can
+become void with declarations, the archive's ordered call sequence and test
+call assertions migrated together. Value/state assertions remain independent.
+This is a separate proven simplification candidate, not implementation or
+whole-domain completion. The automatic scan was only a locator; source-body
+and caller inspection supply the evidence.
+
+
+Additional DSP caller audit: static StartDspTransfer has exactly four callers,
+two passing Single and two Auto. Its mode!=Single && mode!=Auto rejection has
+no production input source; this operand is a further withdrawal candidate,
+independent of its meaningful transfer-status check. Do not remove
+DmaDataToDsp's SBBlockSize bound by analogy: restore permits blockSize up to
+0xffff, whereas normal low-byte commands assign only data. Restored write
+state can subsequently combine that value with a high byte. The final buffer
+size check therefore has a concrete restored-state path not excluded by the
+current decoder. Keep it until any separately justified contract change;
+normal command assignments alone do not prove its redundancy.
+
+### P9 verified delivery
+
+Both full cached builds pass. x64: 182 units in 102.78s, 15 gates in 5.96s;
+x86: 182 units in 46.19s, 15 gates in 7.86s. All 394 pass, no integration
+coverage claimed. Unchanged-source complete cached rebuilds pass. Old EXEs
+are rejected by timestamp validation; new x64/x86 stamps are Dec 11 2026
+15:26:47 / 15:26:51. Dual EXEs published; designated Win95 x64 copy matches.
+No tests, ABI, configuration, media or unrelated paths changed. Actual source
+diff review confirms exactly eleven removed predicates in two functions;
+other neighboring checks and flag consumers remain unchanged. Git-native
+XP diff loses five added lines, no deleted lines, context-3 hunks 86 -> 86.
+All 476 mirror hashes and documentation gates pass. Full S23 audit remains
+active, with no S/T closure claim.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | 6e4e36826c2f784017c294bb32d1b06f1509335bfa736f9c0e779089fa46a550 |
+| softpc64.exe | 99b9bb2492abc669ea91571902412f00b6b99d12a87abead978b2fede5978e05 |

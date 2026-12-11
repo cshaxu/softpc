@@ -617,11 +617,6 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
         state->DSPWriteState < WriteCommand || state->DSPWriteState > UnsupportedMidiUart ||
         state->DSPReadState < NothingToRead || state->DSPReadState > ReadResReg ||
         state->DspMode > None || state->DspTransferMode > None ||
-        state->TableMungeFirstByte > 1 || state->bDspActive > 1 ||
-        state->bDspPaused > 1 || state->SbAnswerDMAPosition > 1 ||
-        state->bExitDMAThread > 1 || state->bDspReset > 1 ||
-        state->bExitAuto > 1 || state->bHighSpeedMode > 1 ||
-        state->DspSpeakerEnabled > 1 || state->DspEoiRegistered > 1 ||
         (state->DspEoiRegistered && state->DspMode != Auto)) return FALSE;
     if (state->DspCompletionEvent)
         delete_q_event((q_ev_handle)state->DspCompletionEvent);

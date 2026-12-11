@@ -2032,7 +2032,7 @@ const softpc_device_pic_state *state;
 
 	for (adapter = 0; adapter < SOFTPC_DEVICE_PIC_COUNT; ++adapter) {
 		source = &state->adapter[adapter];
-		if (source->master > 1u || source->sequence < -1 ||
+		if (source->sequence < -1 ||
 		    source->sequence > 4 || source->sequence == 1)
 			return FALSE;
 		for (line = 0; line < SOFTPC_DEVICE_PIC_LINE_COUNT; ++line)

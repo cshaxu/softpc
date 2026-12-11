@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T100 S23 remains active. P1/P2/P3/P4/P5/P6/P7/P8 are verified; work continues with the owner-required point-by-point audit of every XP-relative mirror difference. Earlier file-family dispositions do not prove whole-mirror completion. T100 remains open.
+M9 T100 S23 remains active. P1/P2/P3/P4/P5/P6/P7/P8/P9 are verified; work continues with the owner-required point-by-point audit of every XP-relative mirror difference. Earlier file-family dispositions do not prove whole-mirror completion. T100 remains open.
 
 Owner accepted and closed [S22](../history/M9-T100-S22-threeway-mirror-audit.md)
 on 2026-12-11, confirming that restoring the MIDI-playing snapshot no longer
@@ -24,7 +24,7 @@ See [Queue](QUEUE.md) and [TODO](TODO.md) for remaining work.
 | Admission And Approval | Owner admits S23 on 2026-12-11; explicitly includes both DSP function relocations and correction of the invalid-vector test. Follow-up admits TLS exit restoration and auditing/cleaning every mirror diff for unsupported defensive programming. |
 | Objective | The continuing audit must prove every remaining hunk and compound condition, including generated code, from actual production callers/state writers; withdraw unsupported defenses and exclusive tests. Unproven members remain unresolved. P1 delivered the four guard groups and two DSP relocations. P2 reviews every current XP-relative mirror hunk and removes unsupported defensive additions with proven production contracts, starting with ccpu386exitthread. P3 resolves all four U groups: queue membership, PIT current counter, keyboard mapping/count, and graphics entry checks; minimize XP-relative added/deleted lines and hunks. |
 | Non-goals | No guest behavior change, new fallback, host-policy move, shared-component change, or sibling repository modification; preserve other sessions and user media/configuration. |
-| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; P3 baseline 751c57be; P4 baseline 6249f72c; P5 baseline 12461844; P6 baseline fff691e7; P7 baseline 2bc214ce; P8 baseline ce78c1bb; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
+| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; P3 baseline 751c57be; P4 baseline 6249f72c; P5 baseline 12461844; P6 baseline fff691e7; P7 baseline 2bc214ce; P8 baseline ce78c1bb; P9 baseline d6e3a40a; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
 | Candidate Proposal | [Admitted reduction](../proposals/m9-xp-redundant-diff-reduction.md) holds the finite ledger. |
 | Files And ABI Surface | All 476 mirror files are the audit universe. The continuation may restore proven unnecessary defensive hunks and remove their exclusive tests; preserve ccpu386SimulateDepth, production consumers and valid pre-destruction tests. Update manifest/provenance; no NTVDM64 changes, new framework or compatibility route. |
 | Applicable Rules | Execution, Coding, Architecture and Documentation rules; design/CODING and design/ARCHITECTURE; source/research policy. |
@@ -38,6 +38,13 @@ See [Queue](QUEUE.md) and [TODO](TODO.md) for remaining work.
 | Similar-Issue Sweep | Enumerate do_intrupt and SAS restore callers, timer action returns, DSP scheduling callers and bounds; retain capture query guards and necessary runtime validations. P2 freezes every diff hunk from all 476 files, classifies generated mechanical transforms, selected-subset exclusions and semantic changes, and traces every defensive candidate to production callers, tests and pinned XP before deciding. |
 
 ## Current Technical Baseline
+
+P9 withdraws eleven truth-only DSP/PIC predicates at two function locations:
+five fewer XP-added lines, context-3 hunks 86 -> 86. Both complete cached
+builds, 182 units and 15 gates per architecture pass; timestamp-verified dual
+EXEs and the designated Win95 x64 copy are published and hash-verified. The
+proposal records further MIDI predicates, five success-only capture contracts
+and an internal DSP mode candidate; the whole-mirror audit remains open.
 
 P8 withdraws eight redundant/truth-only predicates at four mirror function
 locations and PPI restore's success-only return. Git-native XP diff loses eight
