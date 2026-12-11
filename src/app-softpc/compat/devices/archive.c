@@ -687,7 +687,7 @@ device_write_queue(const softpc_device_archive *archive,
     if (status != LIB_STATUS_OK) return status; \
 } while (0)
     QUEUE_U32(state->next_quick_handle); QUEUE_U32(state->next_tick_handle);
-    QUEUE_U32(state->quick_count); QUEUE_U32(state->tick_count);
+    QUEUE_U32(state->quick_delay_us); QUEUE_U32(state->tick_count);
     QUEUE_U32(state->quick_entries); QUEUE_U32(state->tick_entries);
     for (index = 0u; index < 16u; ++index) { QUEUE_U32(state->quick_hash_head[index]); }
     for (index = 0u; index < 16u; ++index) { QUEUE_U32(state->tick_hash_head[index]); }
@@ -715,7 +715,7 @@ device_read_queue(softpc_device_archive *archive, softpc_snapshot_bytes_read rea
     if (status != LIB_STATUS_OK) return status; (target) = (unsigned long)value; \
 } while (0)
     READ_QUEUE_U32(state->next_quick_handle); READ_QUEUE_U32(state->next_tick_handle);
-    READ_QUEUE_U32(state->quick_count); READ_QUEUE_U32(state->tick_count);
+    READ_QUEUE_U32(state->quick_delay_us); READ_QUEUE_U32(state->tick_count);
     READ_QUEUE_U32(state->quick_entries); READ_QUEUE_U32(state->tick_entries);
     if (state->quick_entries > 65536u || state->tick_entries > 65536u)
         return LIB_STATUS_INVALID_ARGUMENT;

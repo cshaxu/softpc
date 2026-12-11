@@ -1,5 +1,77 @@
 #include <assert.h>
+#include "insignia.h"
+void host_note_queue_added(IU32 value);
 #include "softpc.new/base/system/quick_ev.c"
+
+/* Controlled host samples, with the original queue and calibrator unchanged. */
+int soft_reset = 1;
+static IU32 sample_time, sample_count, countdown;
+IUH host_get_jump_restart(void) { return 1000; }
+IUH host_get_q_calib_val(void)
+{
+    IU32 count = sample_count;
+    sample_count = 0;
+    return count;
+}
+void host_q_write_timestamp(QTIMESTAMP_PTR stamp)
+{
+    stamp->data[0] = sample_time;
+    stamp->data[1] = 0;
+}
+IUH host_q_timestamp_diff(QTIMESTAMP_PTR begin, QTIMESTAMP_PTR end)
+{
+    return end->data[0] - begin->data[0];
+}
+void c_cpu_q_ev_set_count(IU32 count) { countdown = count; }
+IU32 c_cpu_q_ev_get_count(void) { return countdown; }
+void host_note_queue_added(IU32 value) { (void)value; }
+
+static void sample(IU32 count, IU32 elapsed)
+{
+    sample_count += count;
+    sample_time += elapsed;
+    quick_tick_recalibrate();
+}
+
+static void verify_calibration(void)
+{
+    unsigned tick;
+    IU32 count;
+    init_q_ratio();
+    for (tick = 0; tick != FIRSTFEW + 2; ++tick) sample(0, 50000);
+    assert(calc_q_inst_for_time(1000) == 100);
+    sample(500000, 50000);
+    assert(calc_q_inst_for_time(1000) == 10000);
+    assert(calc_q_inst_for_time(1) != 0);
+    assert(calc_q_inst_for_time(UINT32_MAX) == UINT32_MAX);
+
+    init_q_ratio();
+    for (tick = 1; tick <= 230; ++tick) {
+        sample(500000, tick == FIRSTFEW + IJCPERIOD ? 2050000 : 50000);
+        if (tick >= FIRSTFEW) {
+            count = calc_q_inst_for_time(1000);
+            assert(count >= 9999 && count <= 10000);
+        }
+    }
+    /* Establish an exact ratio for the independent pending-event check. */
+    init_q_ratio();
+    for (tick = 0; tick < FIRSTFEW; ++tick) sample(500000, 50000);
+    countdown = calc_q_inst_for_time(1000);
+    sample(1000000, 50000);
+    assert(countdown >= 19998 && countdown <= 20000);
+    assert(calc_q_time_for_inst(countdown) >= 999);
+    count = countdown;
+    sample_time += 2000000000u;
+    quick_tick_rebaseline();
+    assert(countdown == count);
+    for (tick = 0; tick < FIRSTFEW + 1; ++tick) sample(1000000, 50000);
+    assert(calc_q_inst_for_time(1000) == 20000);
+    assert(calc_q_time_for_inst(1) == 1);
+    countdown = 0;
+    init_q_ratio();
+    assert(calc_q_inst_for_time(1) == 1);
+    assert(calc_q_time_for_inst(UINT32_MAX) == UINT32_MAX);
+}
 
 static void callback(long value) { (void)value; }
 static int encode(Q_CALLBACK_FN function, unsigned long *id)
@@ -9,12 +81,40 @@ static int encode(Q_CALLBACK_FN function, unsigned long *id)
     return TRUE;
 }
 
+static Q_CALLBACK_FN decode(unsigned long id)
+{
+    return id == 1 ? callback : NULL;
+}
+
+static void verify_calibrated_archive(void)
+{
+    Q_EVENT_SNAPSHOT_STATE state;
+    Q_EVENT_SNAPSHOT_ENTRY entries[1];
+    unsigned tick;
+    q_event_init();
+    tic_event_init();
+    for (tick = 0; tick < FIRSTFEW; ++tick) sample(500000, 50000);
+    assert(add_q_event_t(callback, 1000, 7) != 0);
+    assert(countdown == 10000);
+    assert(q_event_snapshot_capture(&state, entries, 1, NULL, 0, encode));
+    assert(state.quick_delay_us == 1000 && state.quick_entries == 1);
+    q_event_init();
+    assert(q_event_snapshot_restore(&state, entries, 1, NULL, 0, decode));
+    assert(countdown == 100 && calc_q_time_for_inst(countdown) == 1000);
+    /* A second host speed must not change the saved event's time remainder. */
+    for (tick = 0; tick < FIRSTFEW; ++tick) sample(1000000, 50000);
+    assert(countdown == 20000 && calc_q_time_for_inst(countdown) == 1000);
+    q_event_init();
+}
+
 int main(void)
 {
     t_q_event first = {0}, second = {0}, orphan = {0};
     t_q_event *table[HASH_SIZE] = {0};
     Q_EVENT_SNAPSHOT_ENTRY entries[2];
     unsigned long count, hash[HASH_SIZE];
+    verify_calibration();
+    verify_calibrated_archive();
     first.func = second.func = callback;
     first.handle = 1; second.handle = 17;
     first.next = first.next_free = &second;

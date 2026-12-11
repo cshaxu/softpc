@@ -3,6 +3,7 @@
 #include "mirror_types.h"
 #include "host_def.h"
 #include "platform.h"
+#include "quick_ev.h"
 
 #include <stdio.h>
 #include <time.h>
@@ -498,6 +499,7 @@ int softpc_platform_set_clock_running(int running)
     }
     if (softpc_executor_event == NULL) return 0;
     if (softpc_clock_timer != NULL) return 1;
+    quick_tick_rebaseline();
     if (!CreateTimerQueueTimer(&softpc_clock_timer, NULL,
             softpc_clock_tick, NULL, 50u, 50u, WT_EXECUTEDEFAULT)) {
         softpc_clock_timer = NULL;
@@ -633,12 +635,14 @@ IUH host_q_timestamp_diff(QTIMESTAMP_PTR begin, QTIMESTAMP_PTR end)
 
 IUH host_get_jump_restart(void)
 {
-    return 1;
+    return 1000;
 }
+
+extern IU32 c_cpu_q_calib_read(void);
 
 IUH host_get_q_calib_val(void)
 {
-    return 1;
+    return c_cpu_q_calib_read();
 }
 
 extern int soft_reset;

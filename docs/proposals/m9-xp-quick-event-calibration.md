@@ -156,3 +156,159 @@ include-search-order issue in earlier S19 tooling) are not product failures.
 
 Research remains active. C1-C7 are not all complete, and this report does not
 claim the original algorithm can be restored without necessary adaptations.
+
+## Controlled candidate: periodic, pending-event and restore boundaries
+
+After the owner resumed S21, both architectures compiled the isolated candidate
+against their existing machine archives. The fixture now supplies 230 samples,
+covering the original FIRSTFEW=33 startup and IJCPERIOD=91 periodic updates.
+This is a task-local candidate, not a production change or guest acceptance.
+
+- Wide arithmetic and aligned initial samples give 10000 execution units per
+  1000 microseconds at 500000 units per 50000 microseconds. Idle and unscaled
+  inputs no longer divide by zero in either architecture.
+- A two-second gap at sample 124 exposes an ordering defect in the first
+  candidate: the periodic baseline updates before the gap is rejected, changing
+  10000 to 6896 for one sample. Moving the existing periodic update after the
+  elapsed-time checks removes that result. Gaps at samples 50, 123, 124 and 125
+  are exercised independently. Ordinary integer truncation can produce 9999;
+  that is not represented as exact real-time scheduling.
+- An actual queued event starts with a 1000-microsecond remainder. Doubling the
+  supplied execution rate changes its CPU count from 10000 to 20000 while its
+  converted remainder stays 1000. The candidate rescales only when the existing
+  calibration coefficients change; it does not traverse or replace the queue.
+- Rebaselining after a synthetic 2000000000-microsecond pause retains the
+  current usable ratio during the new sampling window. The initial candidate
+  incorrectly combined the new baseline with the old fine correction (40000
+  instead of 20000); clearing that correction when establishing the new
+  baseline yields 20000 on samples 132, 133 and 134 on both architectures.
+- The actual queue capture/restore functions expose a snapshot dependency:
+  saving the old raw count 20000 and restoring under the startup conversion
+  changes a 1000-microsecond remainder to 200000. The isolated candidate saves
+  the time-domain remainder and converts it on restore; the same fixture then
+  reports 1000 before and after restore on x86 and x64.
+
+The last item requires a clearly named time-domain field and a new snapshot
+format identifier if adopted. No compatibility reader, format mutation of
+existing assets, or claim that old snapshots remain valid has been made.
+Counter wiring to the actual CCPU, lifecycle call placement, permanent assertion
+coverage, bounded guest replay, full qualification and publication remain open.
+These observations narrow C3-C5; they do not complete C1-C7.
+
+## Implementation in qualification
+
+The integrated worktree now enables the existing CCPU calibration path. One
+CCPU-owned counter increments at the two existing QUICK_EVENT_TICK execution
+sites; the original host sample callback reads and clears it. The host scale
+is 1000, allowing sub-microsecond sample costs without another timing source.
+The existing executor-owned clock-start path restarts the sampling window;
+the timer callback still only posts work and does not touch CPU state.
+
+The queue archive now names its countdown field quick_delay_us, and SCP6
+identifies its changed wire meaning. No legacy reader or original asset
+conversion has been added. The shared eight trees are unchanged.
+
+Initial integration rejected an unnecessary include of the whole Compat CPU
+ABI header because it conflicts with original declarations already included
+by platform.c. The host adapter now declares only its one counter provider.
+Tests were updated for the enabled default and SCP6 marker; startup conversion
+remains the original fallback until a real sample establishes the ratio.
+
+Both architectures pass the source-local calibration/queue fixture, actual
+checkpoint round trips and the SPC386 CPU profile with real counter read/reset
+assertions. The full build also compiles the SPC486 assertion. Full background
+qualification is in progress, not yet a pass. A first orchestration attempt
+selected the old Makefiles test preset and found no tests; it is explicitly
+excluded from results. The corrected invocation names the stable Ninja tree,
+excludes desktop/native-audio labels and treats zero tests as failure.
+
+Publication, native integration, driver-disabled guest replay, final source
+review, permanent dynamic-ratio archive coverage and commit/push remain open.
+
+## Integrated qualification and owner-added cleanup
+
+The earlier research and in-qualification sections record intermediate states;
+this section supersedes their open implementation status. The retained path is
+the original quick-event queue and calibration algorithm, supplied by the
+existing executor heartbeat and a CCPU-owned read/reset sample counter. No
+NTVDM queue, second clock thread, polling loop or recovery state machine is
+introduced. The necessary mirror changes are explicitly admitted by S21.
+
+| Ledger | Final evidence and boundary |
+| --- | --- |
+| C1 | Actual SPC386 and SPC486 instruction fixtures assert nonzero samples and read/reset; both widths compile and execute. Counter mutation and collection belong to the executor. The existing REP tick site is also wired. This is not exhaustive instruction coverage. |
+| C2 | Initialization resets the original ratio startup window; real guest reads establish a non-default ratio. Reset and snapshot/boot fixtures pass. |
+| C3 | Real source-local algorithm tests cover zero samples, positive minimum, wide products, saturation and 230 samples through startup and periodic updates. Original controlled candidates reproduce division/overflow failures. No arbitrary-rate accuracy guarantee is made. |
+| C4 | Existing clock start rebaselines samples without discarding a usable ratio. Controlled long gaps and resume clear mismatched sample windows; ordinary checkpoint/lifecycle regressions cover state-read and restart. Host timing remains sampled, not a real-time deadline guarantee. |
+| C5 | Actual queue capture/restore and speed doubling preserve a 1000-us pending remainder. Negative controls omitting rescaling or storing raw count fail on both widths. Event queue and callback ownership remain unchanged. |
+| C6 | Full background tests pass 196/196 per width; native audio, desktop and package cases pass 8/8 per width. Both CPU variants are covered by unit tests; product remains SPC486. |
+| C7 | Actual implementation and fixed-XP comparison reviewed; remaining Win98 faults and snapshot compatibility boundary are explicit below. |
+
+Production changes before optional header retirement are +112/-53 (net +59);
+three existing test files are +107/-3 (net +104), measured by git diff --numstat
+against e69d5e8d. The three changed mirror bodies increase fixed-XP normalized
+added lines by 99 and deleted lines by 44, a 143 changed-line increase, not a
+net source increase. CCPU supplies the count; quick_ev owns arithmetic, sample
+window alignment and pending-count rescaling; Compat owns clock-start wiring.
+The archive stores time rather than a host-dependent execution count. These
+changes each have a distinct measured dependency; enabling calibration alone
+was rejected by the original-algorithm negative controls.
+
+SCP6 intentionally changes the pending-event field meaning to microseconds.
+There is no legacy reader and original user snapshots/media/configuration are
+untouched. Only a specifically pinned task-owned identity-conversion checkpoint
+was adapted for replay; this is not a general old-format migration claim.
+
+The driver-disabled guest replay progressed through sound schemes, WordPad and
+CD Player personal settings during a bounded three-minute run. Runtime reads
+showed firstfew=0, usecPerIJC=91, jumpRestart=1000, real_q_rate=502431 and
+ideal_q_rate=550637. A newly saved SCP6 checkpoint loaded in a new process,
+resumed and paused successfully; its newly measured coefficients were 81,
+1000, 928426 and 790259. It reached a desktop with taskbar/icons, but Welcome
+displayed an application error. This is not complete Win98 acceptance, nor
+proof that the dialog has the same cause as an earlier PIT fault. S19 remains
+open. Both owned replay processes exited and released their disk handles.
+
+Initial failed integration attempts were corrected: an unnecessary broad CPU
+ABI include, stale snapshot/default assertions, the manifest newline hashing
+method and a forbidden direct mirror-to-Lib include. The final code uses the
+standard uint64_t type. A wrong test preset found zero tests and is excluded
+from evidence; final invocations require tests to exist. Existing mirrored
+macro-redefinition warnings are not represented as a warning-free build.
+
+Owner additionally includes concurrent cleanup and S19 notes in this delivery.
+Retired base/ccpu386/evidfunc.h and base/inc/j_c_lang.h total 761 source lines;
+the retained C-VID equivalents continue serving production. The chain2 rule
+fixture formerly selected the inc copy of j_c_lang.h, so deletion does affect
+its include resolution. Comparison finds identical active definitions, differing
+only in historical SccsID text; dual-width rebuilding and full background
+regression are repeated after deletion. No include-site patch is needed.
+The manifest removes exactly these two rows and changes 478 to 476. Whole-file
+retirement is reported separately, not as 761 fewer retained-file XP diff lines.
+Combined production accounting is +112/-814 (net -702). The S19 notes are
+historical experimental evidence, not an additional production patch or closure.
+
+## Final delivery evidence
+
+After incorporating the header retirements, both full cached builds pass.
+Background results are x64 196/196 in 135.68 seconds and x86 196/196 in
+84.96 seconds. The exact final candidates then pass native qualification:
+x64 8/8 in 15.55 seconds, x86 8/8 in 14.68 seconds. Total: 408/408 distinct
+registered cases, no final skips or retries. Ninja dependency records now
+select only the retained C-VID headers on both widths. Publication uses the
+repository transaction and verifies candidate/deployed SHA-256 equality; no
+build follows those final native tests. Fresh compiler literals are checked
+in each published EXE.
+
+| Artifact | SHA-256 | Compiler timestamp |
+| --- | --- | --- |
+| softpc32.exe | c3b5effe70c0d4e1491b614be3bdd3da2fcb2b9696becdaa15cedde67fd5e95d | Dec 11 2026 09:53:23 |
+| softpc64.exe | 8a8c9ad05a2868af23f11d0ed68a25aab0f495f15024d873a15c6ecbacea7f31 | Dec 11 2026 09:51:01 |
+
+Executor self-review and coordinator actual-diff review cover all changed
+production/test files, the full manifest delta, both header deletions and the
+owner-added S19 notes. No blocking discrepancy remains in this bounded S21
+delivery. The source-relative addition is not hidden by the larger unused-file
+deletion. Shared eight trees, original guest media and user INI are unchanged.
+The standalone S19 Welcome/Win98 instability remains an explicit limitation;
+S21 awaits owner acceptance and does not close S19 or T100.

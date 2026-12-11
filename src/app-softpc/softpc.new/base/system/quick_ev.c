@@ -1,5 +1,6 @@
 #include "insignia.h"
 #include "host_def.h"
+#include <stdint.h>
 /*
  * SoftPC Revision 2.0
  *
@@ -179,6 +180,21 @@ LOCAL q_ev_handle tic_next_free_handle = 1;
 LOCAL ULONG tic_event_count = 0;
 
 #if defined(CPU_40_STYLE) && !defined(SFELLOW)
+#define FIRSTFEW 33
+#define IJCPERIOD 91
+static IU32 jumpRestart = (IU32)-1;
+static IU32 usecPerIJC = (IU32)-1;
+static int firstfew = FIRSTFEW;
+static QTIMESTAMP ijc_tstamp;
+static IU32 ijc_recount;
+static uint64_t ijc_calib;
+
+GLOBAL void quick_tick_rebaseline IFN0()
+{
+	firstfew = FIRSTFEW;
+	(void)host_get_q_calib_val();
+}
+
 LOCAL void init_q_ratio IPT0();
 LOCAL void add_new_q_ratio IPT2(IU32, jumps_ms, IU32, time_ms);
 LOCAL void q_weighted_ratio IPT2(IU32 *, mant, IU32 *, divis);
@@ -1072,7 +1088,7 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 		return FALSE;
 	state->next_quick_handle = next_free_handle;
 	state->next_tick_handle = tic_next_free_handle;
-	state->quick_count = host_q_ev_get_count();
+	state->quick_delay_us = host_calc_q_ev_time_for_inst(host_q_ev_get_count());
 	state->tick_count = tic_ev_get_count();
 	return TRUE;
 }
@@ -1219,7 +1235,7 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	}
 	next_free_handle = state->next_quick_handle;
 	tic_next_free_handle = state->next_tick_handle;
-	host_q_ev_set_count(state->quick_count);
+	host_q_ev_set_count(host_calc_q_ev_inst_for_time(state->quick_delay_us));
 	tic_ev_set_count(state->tick_count);
 	return TRUE;
 }
@@ -1231,8 +1247,8 @@ init_q_ratio IFN0()
 	ISH loop;
 
 #ifdef CCPU
-	/* CCPU doesn't support recalibrating quick evs */
-	DisableQuickTickRecal = TRUE;
+	/* The CCPU host supplies actual execution samples. */
+	DisableQuickTickRecal = FALSE;
 #endif
 	if (host_getenv("DisableQuickTickRecal") != (char *)0)
 		DisableQuickTickRecal = TRUE;
@@ -1248,6 +1264,8 @@ init_q_ratio IFN0()
 	/* write 'first' timestamp */
 	host_q_write_timestamp(&previous_tstamp);
 	q_ratio_initialised = TRUE;
+	usecPerIJC = (IU32)-1;
+	quick_tick_rebaseline();
 }
 
 LOCAL void
@@ -1329,9 +1347,6 @@ tick adjust ratio is therefore   realjc * requestime / idealjc
 */
 #define SYNCS_PER_USEC		3
 
-static IU32 jumpRestart = (IU32)-1;
-static IU32 usecPerIJC = (IU32)-1;
-
 /*
  * host_calc_q_ev_inst_for_time for CPU_40_STYLE ports. See above for
  * recalibration vars used to scale time->jumps
@@ -1344,19 +1359,22 @@ calc_q_inst_for_time IFN1(IU32, time)
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #else
 #line 1147
-	IU32 inst, jumps;
+	uint64_t inst, jumps;
 
 	/* be crude before initialisation */
 	if (usecPerIJC == (IU32)-1)
-		return(time / 10);	/* CCPU style! */
+		return time != 0 && time < 10 ? 1 : time / 10;
 	
 	/* first adjust us -> jumps */
-	jumps = (time * jumpRestart) / usecPerIJC;
+	jumps = ((uint64_t)time * jumpRestart) / usecPerIJC;
+
+	if (jumps > ((uint64_t)UINT32_MAX * ideal_q_rate) / real_q_rate)
+		return UINT32_MAX;
 
 	/* now fine adjust jumps for recent period */
 	inst = (jumps * real_q_rate) / (ideal_q_rate);
 
-	return(inst);
+	return (IU32)(inst == 0 && time != 0 ? 1 : inst);
 #endif /* SYNCH_TIMERS */
 }
 
@@ -1374,39 +1392,37 @@ calc_q_time_for_inst IFN1(IU32, inst)
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #else
 #line 1176
-	IU32 time, jumps;
+	uint64_t time, jumps;
 
 	/* be crude before initialisation */
 	if (usecPerIJC == (IU32)-1)
-		return(inst * 10);	/* CCPU style! */
+		return inst > UINT32_MAX / 10 ? UINT32_MAX : inst * 10;
 	
 	/* remove fine scaling */
-	jumps = (inst * ideal_q_rate) / real_q_rate;
+	jumps = ((uint64_t)inst * ideal_q_rate) / real_q_rate;
+
+	if (jumps > ((uint64_t)UINT32_MAX * jumpRestart) / usecPerIJC)
+		return UINT32_MAX;
 
 	/* now usec/jump adjustment */
 	time = (jumps * usecPerIJC) / jumpRestart;
 
 	/* allow for rounding to 0 on small numbers */
 	if (time == 0 && inst != 0)
-		return(inst);
+		return(1);
 	else
-		return(time);
+		return (IU32)time;
 #endif /* SYNCH_TIMERS */
 }
 
-#define FIRSTFEW 33
-#define IJCPERIOD 91
 
-GLOBAL void
-quick_tick_recalibrate IFN0()
+LOCAL void
+recalibrate_q_ratio IFN0()
 {
 	QTIMESTAMP now;
 	IU32 idealrate, realrate;
 	IUH tdiff;
 	extern int soft_reset;
-	static int firstfew = FIRSTFEW;
-	static QTIMESTAMP ijc_tstamp;
-	static IU32 ijc_recount, ijc_calib;
 
 #if defined(CCPU) || !defined(PROD)
 	/* allow dev disabling of quick tick recal. Yoda 'qrecal {on|off}' */
@@ -1436,6 +1452,7 @@ quick_tick_recalibrate IFN0()
 		case FIRSTFEW:	/* first tick after reset */
 			host_q_write_timestamp(&previous_tstamp);
 			jumpRestart = host_get_jump_restart();
+			(void)host_get_q_calib_val();
 			break;
 
 		case 1:		/* last tick of 'firstfew' */
@@ -1446,7 +1463,13 @@ quick_tick_recalibrate IFN0()
 			/* get CPU activity rate in the period */
 			realrate = host_get_q_calib_val();
 
-			usecPerIJC = (tdiff * jumpRestart) / realrate;
+			if (realrate == 0 || tdiff == 0) {
+				host_q_write_timestamp(&previous_tstamp);
+				return;
+			}
+			usecPerIJC = ((uint64_t)tdiff * jumpRestart) / realrate;
+			ideal_q_rate = real_q_rate = 1;
+			if (usecPerIJC == 0) usecPerIJC = 1;
 
 			sure_sub_note_trace4(Q_EVENT_VERBOSE,
 				"Baseline time for ijc = %d us (%d*%d)/%d",
@@ -1462,7 +1485,33 @@ quick_tick_recalibrate IFN0()
 		firstfew --;
 		return;
 	}
-	else	/* periodic update of usecPerIJC value */
+
+	/* make ratio of code progress to elapsed time period */
+	host_q_write_timestamp(&now);
+	tdiff = host_q_timestamp_diff(&previous_tstamp, &now);
+
+	/*
+	 * The recalibration must be done by the 'slow' ticker. If the
+	 * heartbeat is running too quickly for some reason, ignore
+	 * recal requests until approx correct period is achieved. (This
+	 * definition of 'correct' allows for signal waywardness).
+	 */
+	if (tdiff < 5000)
+		return;
+
+	/* idle, graphics, net waits all can spoil recalibrations day... */
+	if (tdiff > 5*54945)	/* 54945 is 1000000us/18.2 */
+	{
+		/* Discard matching time and execution samples together. */
+		(void)host_get_q_calib_val();
+		host_q_write_timestamp(&previous_tstamp);
+		ijc_tstamp = previous_tstamp;
+		ijc_calib = 1;
+		ijc_recount = IJCPERIOD;
+		return;
+	}
+
+	/* periodic update of usecPerIJC value */
 	{
 		ijc_recount--;
 		if (ijc_recount == 0)
@@ -1471,7 +1520,8 @@ quick_tick_recalibrate IFN0()
 			{
 				host_q_write_timestamp(&now);
 				tdiff = host_q_timestamp_diff(&ijc_tstamp, &now);
-				usecPerIJC = (tdiff * jumpRestart) / ijc_calib;
+				usecPerIJC = ((uint64_t)tdiff * jumpRestart) / ijc_calib;
+				if (usecPerIJC == 0) usecPerIJC = 1;
 				sure_sub_note_trace4(Q_EVENT_VERBOSE,
 					"New usecPerIJC %d us (%d*%d)/%d",
 					usecPerIJC, tdiff,
@@ -1492,28 +1542,9 @@ quick_tick_recalibrate IFN0()
 		}
 	}
 
-	/* make ratio of code progress to elapsed time period */
-	host_q_write_timestamp(&now);
 	tdiff = host_q_timestamp_diff(&previous_tstamp, &now);
 
-	/*
- 	* The recalibration must be done by the 'slow' ticker. If the
- 	* heartbeat is running too quickly for some reason, ignore
- 	* recal requests until approx correct period is achieved. (This
- 	* definition of 'correct' allows for signal waywardness).
- 	*/
-	if (tdiff < 5000)
-		return;
-
-	/* idle, graphics, net waits all can spoil recalibrations day... */
-	if (tdiff > 5*54945)	/* 54945 is 1000000us/18.2 */
-	{
-		/* skip this attempt, try again when more settled */
-		host_q_write_timestamp(&previous_tstamp);
-		return;
-	}
-
-	idealrate = (tdiff * jumpRestart) / usecPerIJC;
+	idealrate = ((uint64_t)tdiff * jumpRestart) / usecPerIJC;
 
 	if (idealrate == 0)
 		return;		/* usecPerIJC too high - idling or stuck in C */
@@ -1539,6 +1570,19 @@ quick_tick_recalibrate IFN0()
 
 
 
+
+GLOBAL void
+quick_tick_recalibrate IFN0()
+{
+	IU32 count = host_q_ev_get_count();
+	IU32 remaining = calc_q_time_for_inst(count);
+	IU32 old_usec = usecPerIJC, old_real = real_q_rate, old_ideal = ideal_q_rate;
+
+	recalibrate_q_ratio();
+	if (count != 0 && (old_usec != usecPerIJC || old_real != real_q_rate ||
+			old_ideal != ideal_q_rate))
+		host_q_ev_set_count(calc_q_inst_for_time(remaining));
+}
 
 #ifndef NTVDM
 

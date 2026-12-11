@@ -9,6 +9,7 @@
 #include <stdio.h>
 
 extern IU8 *c_GetPhyAdd(IU32 address);
+extern IUH host_get_q_calib_val(void);
 extern IU32 lin2phy(IU32 address, ISM32 access);
 extern void flush_tlb(void);
 #ifdef SPC486
@@ -63,7 +64,10 @@ static void instruction(softpc_machine *machine, const IU8 *bytes, unsigned size
     lib_memory_copy(code + size + 1, &jump, 2);
     code[0x100] = 0xeb; code[0x101] = 0xfe;
     sas_storedw(6 * 4, 0x7100);
+    (void)host_get_q_calib_val();
     assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7100) == SOFTPC_MACHINE_OK);
+    CHECK(host_get_q_calib_val() != 0);
+    CHECK(host_get_q_calib_val() == 0);
     CHECK(c_getESP() == (profile486 ? 0x9000u : 0x8ffau));
 }
 

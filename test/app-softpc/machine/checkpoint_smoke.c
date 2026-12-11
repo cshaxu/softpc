@@ -565,7 +565,7 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == '5');
+    assert(image_stream.bytes[3] == '6');
     image_stream.bytes[3] ^= 0xffu;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
@@ -970,7 +970,7 @@ static void verify_event_queue(void)
     /* Own these queues for the test; no device callbacks or wall-time sleeps. */
     q_event_init();
     tic_event_init();
-    assert(DisableQuickTickRecal);
+    assert(!DisableQuickTickRecal);
     assert(calc_q_inst_for_time(100u) == 10u);
     assert(calc_q_time_for_inst(3u) == 30u);
     assert(add_q_event_i(record_event, 100u, 11) == 1);
@@ -1044,7 +1044,7 @@ static void verify_event_queue_archive(void)
     assert(q_event_snapshot_capture(&state, quick, 4u, tick, 4u,
         snapshot_encode_event));
     assert(state.quick_entries == 2u && state.tick_entries == 1u);
-    assert(state.quick_count == 4u && state.tick_count == 3u);
+    assert(state.quick_delay_us == 40u && state.tick_count == 3u);
     assert(event_count == 0u);
     /* Rebuild must be all-or-nothing: a bad late tick callback must not
        discard the still-live quick queue while it validates the archive. */

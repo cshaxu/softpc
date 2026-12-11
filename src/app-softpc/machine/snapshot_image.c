@@ -3,8 +3,8 @@
 
 #include "compat/devices/archive.h"
 
-/* PIC initialization phase and the PPI register are archived without aliases. */
-#define SOFTPC_SNAPSHOT_FORMAT 0x35504353u
+/* Quick-event remainders use microseconds, independent of host calibration. */
+#define SOFTPC_SNAPSHOT_FORMAT 0x36504353u
 
 typedef struct softpc_snapshot_count_stream {
     lib_u64 count;

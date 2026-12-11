@@ -31,7 +31,7 @@ typedef struct q_event_snapshot_entry {
 typedef struct q_event_snapshot_state {
 	q_ev_handle next_quick_handle;
 	q_ev_handle next_tick_handle;
-	unsigned long quick_count;
+	unsigned long quick_delay_us;
 	unsigned long tick_count;
 	unsigned long quick_entries;
 	unsigned long tick_entries;
@@ -44,6 +44,8 @@ typedef int (*Q_SNAPSHOT_ENCODE_CALLBACK) IPT2(Q_CALLBACK_FN, callback,
 typedef Q_CALLBACK_FN (*Q_SNAPSHOT_DECODE_CALLBACK) IPT1(unsigned long,
 	callback_id);
 
+/* Restart host sampling after execution resumes; retain the active ratio. */
+extern void quick_tick_rebaseline IPT0();
 extern void q_event_init IPT0();
 extern void delete_q_event IPT1(q_ev_handle, handle);
 extern void dispatch_q_event IPT0();

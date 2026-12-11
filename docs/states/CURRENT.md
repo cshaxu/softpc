@@ -12,6 +12,12 @@ Owner explicitly reopens the same S21 active packet after correcting the
 mislabelled S20 supplement. S21 was never completed or accepted; this restores
 its existing admission, without allocating another S.
 
+Owner additionally authorizes auditing and committing the concurrent small
+worktree changes with S21, including the unused evidfunc.h and j_c_lang.h
+removals, their manifest entries and retained S19 investigation notes. New
+changes are reviewed before staging and receive verification proportional to
+their actual dependency impact; S19 and T100 are not thereby closed.
+
 ## M9 T100 S21 Packet
 
 | Field | Required record |
@@ -125,6 +131,14 @@ Owner subsequently approves uniform ABI retention and S4 closure. The P97
 restoration candidate is withdrawn; no production change was made.
 
 ## Current Technical Baseline
+
+S21 P3 implements the existing XP calibration with executor-owned samples,
+aligned lifecycle windows and time-domain snapshot countdowns (SCP6; no legacy
+reader). Dual EXEs are published and 408/408 final cases pass. Owner-added
+unused-header retirement and S19 evidence are included; see the
+[qualification and accounting](../proposals/m9-xp-quick-event-calibration.md#final-delivery-evidence).
+S21 awaits acceptance. S19 remains unclosed and T100 remains open; bounded
+Win98 replay is not complete Win98 stability acceptance.
 
 S20 completion supplement (historical commit da2cf240, labelled S22 P1) finishes uniform LocalIUH storage in sinit011-013: production +86/-162,
 net -76; no new path or ABI. Both full cached builds and all 408 registered
