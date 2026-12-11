@@ -1047,8 +1047,6 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 			for (j = 0, ptr = head; ptr != NULL && ptr != hash_ptr;
 			     ++j, ptr = ptr->next)
 				;
-			if (ptr == NULL)
-				return FALSE;
 			if (hash_head[i] == 0)
 				hash_head[i] = j + 1;
 			else {

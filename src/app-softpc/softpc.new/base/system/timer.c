@@ -2861,7 +2861,6 @@ softpc_device_pit_state *state;
 {
     int index;
 
-    if (state == NULL || pcu < timers || pcu >= timers + 3) return FALSE;
     for (index = 0; index < 3; index++)
         snapshot_capture_timer_counter(&timers[index], &state->counter[index]);
     state->current_counter = pcu - timers;

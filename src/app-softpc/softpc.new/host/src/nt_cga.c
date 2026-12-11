@@ -252,10 +252,7 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
 #endif
 #line 383
 
-    if (pScreenText == NULL || len <= 0 || height <= 0)
-        return;
-
-    if (ScreenX < 0 || ScreenY < 0 || now_width <= 0 || now_height <= 0 ||
+    if (ScreenX < 0 || ScreenY < 0 ||
         !softpc_standalone_text_prepare(now_width, now_height))
         return;
 

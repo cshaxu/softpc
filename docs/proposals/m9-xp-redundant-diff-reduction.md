@@ -446,6 +446,9 @@ files have no diff points and are covered by the 258-file equality result.
 | host/src/nt_sound.c | 18 | - | X/A |
 | host/src/nt_vga.c | 10 | 2, 3, 5, 6, 7, 8, 9 | V/A/X/U |
 
+P2 residual U entries above are resolved by the P3 decisions below; they are
+not an outstanding work queue after P3 verification.
+
 ### P2 XP-relative accounting
 
 | Mirror path | Before + / - / hunks | After + / - / hunks |
@@ -514,3 +517,92 @@ is complete but U remains explicitly unresolved in this open S23 ledger.
 Neither S23 nor T100 is owner-closed. No claim of all remaining defenses being
 necessary is made. Only joined S23 scratch is retired after promoting this
 record; other sessions' build directories and worktree files remain untouched.
+
+## P3 completion of the four residual groups
+
+Owner directs continuation and sets the active goal: audit and withdraw all
+XP-relative mirror differences caused by unsupported defensive programming.
+Baseline 751c57be. The finite continuation universe is every U subcondition
+listed by P2: queue membership; PIT capture current-counter range; keyboard
+capture mapping/held count; and graphics/text entry conditions. No new mirror
+feature or fallback is admitted. P3 gives each a final source-backed decision,
+with the owner still controlling S/T closure.
+
+| Residual | Production proof | Disposition |
+| --- | --- | --- |
+| Queue membership | add_event inserts the same allocated node into the hash and ordered lists; dispatch_event unlinks both before invoking the callback; delete_event unlinks both before reuse; initialization clears both; restore constructs hash links only into its node array after validating indices. All run on the sole executor. | Delete capture's ptr==NULL failure branch. Delete only the test's orphan-node injection and its two rejection assertions; retain valid hash-chain capture, calibration and external archive validation tests. |
+| PIT current counter | timer_init connects port 43h as write-only. Read ports are counters 0..2. SWTMR_outb sends control-port writes to controlWordReg; its read-back command handles counters individually and normal select excludes 3. timer_post initializes the current pointer; timer_gate and other setters use existing counters. Restore already checks the serialized index. | Delete capture's null-state/current-pointer range check; keep file-input restore validation and all valid PIT tests. |
+| Keyboard mapping/count | All active anomalous_array assignments select break_arrays; restore validates the index and matching size before installing the table entry. held_event_count is reset, bounded on insertion, or restored from a validated count. | Delete active-map rejection and repeated held-count clauses. Remove the test-only unregistered pointer injection and its unused declarations. Keep FIFO capacity: physical ring capacity 64 exceeds archive's 48 slots; keep file-input restore checks. |
+| Text entry | EGA/CGA mode selection installs allocated screen buffers before painting; text dirty producers pass one row or positive dirty spans, and cursor erasure passes 2 bytes/1 row. text_prepare already owns zero dimensions, capacity and allocation failure. | Delete the source-null/empty-call guard and duplicate dimension clauses. Remove only the synthetic height-zero text-call requirement. Keep text_prepare result and negative coordinates: cursor offset -1 can give x=-1/y=0 under C division, so an off-origin erasure is a real caller case. |
+| Graphics negative coordinates/offset | search_video_copy clamps the first dirty byte to zero; paint_records reconstructs source offsets from bounded video-copy offsets plus residue, and emits nonnegative dirty columns/lines. Full, split and wrap producers use register-derived starts, nonnegative row counts/positions and modulo remainders; graphics does not use text cursor-erasure coordinates. | Delete negative x/y/offset clauses from seven selected painters; remove the three synthetic negative-position calls per painter. Keep the existing positive-region, empty-region and clipping assertions. These clause removals have zero XP line/hunk savings and are not reported as such. |
+| Graphics empty rectangles | ega_wrap_graph_update directly calls the painter with ht1=(plane_limit-start)/pitch: start=limit-1 and pitch=80 yields height 0. It also emits a width-zero wrap fragment when left_over==0. Split producers may emit screen_split==0. | Retain width/height <=0. The original do/while painters cannot consume an empty rectangle. This is a production region contract, not merely a synthetic invalid call. |
+| Graphics destination/source clipping | Guest CRTC dimensions/start/pitch feed painters. Original wrap and sparse dirty routes can end at the last plane byte; shifted/extended geometry can partially overlap the current DIB. EGA byte painters emit eight pixels at once, so clipping a final partial group can produce width 0. | Retain actual surface/plane upper bounds, positive pitch before the added row-span division, destination/source span clipping and post-clipping empty-width check. Retain pixel/plane coverage and dirty-alignment tests. Original XP ScreenBufHandle checks are unchanged and are not local defensive diffs. |
+| gfx_updt text geometry | vga_frame_smoke.verify_text_geometry_capacity programs real CRTC/extension ports for 25/400/768/769 rows, large pitch, start 40000 and mismatched visible width; it invokes ega_text_update through those computed values. Snapshot restore likewise validates external controller/memory dimensions. | Retain plane-span and dirty-array geometry boundaries. These protect actual guest-programmable geometry; they are not revalidation of an impossible internal pointer. |
+
+The existing verify_ega_dirty_alignment matrix covers real full/sparse update
+producers, residues 0..3, pitch 80..96, bank/scale/panning and split/wrap routes,
+comparing final pixels with an independent row/address oracle. Existing text
+geometry tests use actual register writes. Together with the source call-chain
+proof these support retained functional checks; tests that only manufacture
+invalid internal states have been removed. No alternative error handling is
+introduced. P3 resolves the four U groups rather than moving them to another
+queue or claiming every check in the program should be deleted.
+
+### P3 XP-relative accounting
+
+| Mirror path | Before + / - / hunks | After + / - / hunks |
+| --- | --- | --- |
+| base/keymouse/keyba.c | 391 / 1195 / 77 | 390 / 1195 / 77 |
+| base/system/quick_ev.c | 377 / 179 / 39 | 375 / 179 / 39 |
+| base/system/timer.c | 601 / 762 / 64 | 600 / 762 / 64 |
+| host/src/nt_cga.c | 72 / 2339 / 18 | 69 / 2339 / 18 |
+| host/src/nt_ega.c | 46 / 528 / 13 | 46 / 528 / 13 |
+| host/src/nt_vga.c | 42 / 568 / 10 | 42 / 568 / 10 |
+
+Total for the six changed mirror files: +1529/-5571/221 hunks becomes
++1522/-5571/221 hunks. Seven fewer XP-added lines; no change to XP-deleted lines
+or context-3 hunk count. Clause-only pruning is deliberately not counted as
+line/hunk savings. Six production paths +16/-23 (net -7); three test paths
++2/-24 (net -22), excluding documentation and artifacts. No non-mirror
+production code or private signature changed in P3.
+
+### P3 verification and delivery
+
+Both complete cached Ninja/ccache Release builds pass. Each architecture passes
+182/182 unit tests and 15/15 required gates, 394 total final executions with no
+failed or skipped unit/gate cases. x64 unit/gate times: 121.10/8.91 s; x86:
+49.51/8.20 s. Coverage includes original DIB/text geometry and full/sparse
+pixel oracles, queue archive/calibration, PIT, keyboard checkpoint/archive,
+CPU lifecycle and SB contracts. No new integration-suite or manual guest
+acceptance is claimed for the small-five delivery.
+
+An unchanged-source complete cached rebuild refreshes both timestamp-bearing
+objects. The old published EXEs are rejected as negative freshness controls;
+new package EXEs pass with compiler literals x64 Dec 11 2026 14:26:22 and x86
+Dec 11 2026 14:26:26. Transactional dual publication verifies SHA-256; the
+owner's designated Win95 package receives the identical x64 EXE. Only executable
+files are published: no INI, disk image or snapshot mutation.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | 017c862a4fa61c578e27101ca7829ae87b226dacab66539f3ac03ee5b2fdd756 |
+| softpc64.exe | e9384c9389cde9a3af706050f673efa538d486f762c72811b76c570e8d5f8708 |
+
+Actual-change review confirms only the six admitted mirror files, three test
+files, provenance/packet/evidence and two EXEs change. No shared or sibling
+repository code is modified. All 476 mirror hashes verify, documentation
+validation and diff --check pass. P3 introduces no replacement state, handler,
+framework or second path. Original XP checks and legitimate guest/input
+boundaries remain distinguishable from the withdrawn local defenses.
+
+The frozen all-mirror audit and all four U groups now have final dispositions;
+no unsupported-defense candidate remains pending in this admitted ledger.
+This is not a claim of formal behavioral equivalence for every guest program
+or permission to remove functional clipping/serialization validation. S23 P3
+is an independent implementation delivery; S23 awaits owner acceptance and
+T100 remains open. S23 scratch is retired after joining owned jobs and recording
+these results; other sessions' build children are preserved.
+
+Across S23 P1/P2/P3, XP-added lines decrease by 62 and XP-deleted lines by 2,
+for 64 fewer difference lines and two fewer context-3 hunks. The unchanged
+source-size preference is not used as the acceptance metric.

@@ -370,9 +370,6 @@ static void verify_text_stride(void)
     now_width = 100;
     set_chars_per_line(100);
     set_offset_per_line(200);
-    nt_text(0, 0, 0, 200, 0);
-    assert(softpc_standalone_text_surface(&cells, &columns, &rows, &stride, &cell_bytes));
-    assert(columns == (unsigned)saved_width && rows == (unsigned)saved_height && stride == columns);
     nt_text(0, 0, 0, 200, 1);
     assert(softpc_standalone_text_surface(&cells, &columns, &rows, &stride, &cell_bytes));
     assert(columns == 100u && rows == 5u && stride == 100u);
@@ -770,9 +767,6 @@ static void verify_painter_bounds(void)
         check_paint(p, guard, 0, 0, 0, 0, 1, 0, 0);
         check_paint(p, guard, 0, 0, 0, -1, 1, 0, 0);
         check_paint(p, guard, 0, 0, 0, 1, -1, 0, 0);
-        check_paint(p, guard, 0, -1, 0, 1, 1, 0, 0);
-        check_paint(p, guard, 0, 0, -1, 1, 1, 0, 0);
-        check_paint(p, guard, -1, 0, 0, 1, 1, 0, 0);
         check_paint(p, guard, INT_MAX, 0, 0, 1, 1, 0, 0);
         check_paint(p, guard, 0, INT_MAX, INT_MAX, 1, 1, 0, 0);
         check_paint(p, guard, 0, x, y, INT_MAX, INT_MAX, 1, 1);

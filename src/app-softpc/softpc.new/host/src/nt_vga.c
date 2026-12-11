@@ -83,9 +83,9 @@ void nt_vga_graph_std(int offset, int screen_x, int screen_y,
     }
 
     /* If the image is completely outside the display area do nothing. */
-    if (width <= 0 || height <= 0 || screen_x < 0 || screen_y < 0 ||
+    if (width <= 0 || height <= 0 ||
         screen_x >= max_width || screen_y >= max_height ||
-        offset < 0 || offset >= 4 * EGA_PLANE_SIZE || get_bytes_per_line() <= 0)
+        offset >= 4 * EGA_PLANE_SIZE || get_bytes_per_line() <= 0)
     {
         sub_note_trace2(EGA_HOST_VERBOSE,
                         "VDM: nt_vga_graph_std() x=%d y=%d",
@@ -443,9 +443,9 @@ void nt_vga_med_graph_std(int offset, int screen_x, int screen_y,
         return;
     }
 
-    if (width <= 0 || height <= 0 || screen_x < 0 || screen_y < 0 ||
+    if (width <= 0 || height <= 0 ||
         screen_x >= sc.PC_W_Width / 8 || screen_y >= sc.PC_W_Height / 2 ||
-        offset < 0 || offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
+        offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
     {
         sub_note_trace2(EGA_HOST_VERBOSE,
                         "VDM: nt_vga_med_graph_std() x=%d y=%d",
@@ -847,9 +847,9 @@ void nt_vga_hi_graph_std(int offset, int screen_x, int screen_y,
     }
 
     /* If the image is completely outside the display area do nothing. */
-    if (width <= 0 || height <= 0 || screen_x < 0 || screen_y < 0 ||
+    if (width <= 0 || height <= 0 ||
         screen_x >= max_width || screen_y >= sc.PC_W_Height ||
-        offset < 0 || offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
+        offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
     {
         sub_note_trace2(EGA_HOST_VERBOSE,
                         "VDM: nt_vga_hi_graph_std() x=%d y=%d",
@@ -1362,9 +1362,9 @@ void nt_v7vga_hi_graph_std(int offset, int screen_x, int screen_y,
     ** Tim Septemver 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    if (width <= 0 || height <= 0 || screen_x < 0 || screen_y < 0 ||
+    if (width <= 0 || height <= 0 ||
         screen_x >= sc.PC_W_Width || screen_y >= sc.PC_W_Height ||
-        offset < 0 || offset >= 4 * EGA_PLANE_SIZE || get_offset_per_line() <= 0){
+        offset >= 4 * EGA_PLANE_SIZE || get_offset_per_line() <= 0){
         assert2( NO, "VDM: nt_v7vga_hi_graph_std() w=%d h=%d", width, height );
         return;
     }

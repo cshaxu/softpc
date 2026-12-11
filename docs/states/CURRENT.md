@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T100 S23 P2 is verified for delivery: full mirror screening and seven proven internal-defense cleanups. S23 and T100 remain open; unresolved U subconditions are explicit in its ledger.
+M9 T100 S23 P3 is verified for delivery: all four residual U groups are resolved, with unsupported defensive checks withdrawn and real production boundaries retained. S23 awaits owner acceptance; T100 remains open.
 
 Owner accepted and closed [S22](../history/M9-T100-S22-threeway-mirror-audit.md)
 on 2026-12-11, confirming that restoring the MIDI-playing snapshot no longer
@@ -22,9 +22,9 @@ See [Queue](QUEUE.md) and [TODO](TODO.md) for remaining work.
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner admits S23 on 2026-12-11; explicitly includes both DSP function relocations and correction of the invalid-vector test. Follow-up admits TLS exit restoration and auditing/cleaning every mirror diff for unsupported defensive programming. |
-| Objective | P1 delivered the four guard groups and two DSP relocations. P2 reviews every current XP-relative mirror hunk and removes unsupported defensive additions with proven production contracts, starting with ccpu386exitthread; minimize XP-relative added/deleted lines and hunks. |
+| Objective | P1 delivered the four guard groups and two DSP relocations. P2 reviews every current XP-relative mirror hunk and removes unsupported defensive additions with proven production contracts, starting with ccpu386exitthread. P3 resolves all four U groups: queue membership, PIT current counter, keyboard mapping/count, and graphics entry checks; minimize XP-relative added/deleted lines and hunks. |
 | Non-goals | No guest behavior change, new fallback, host-policy move, shared-component change, or sibling repository modification; preserve other sessions and user media/configuration. |
-| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
+| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; P3 baseline 751c57be; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
 | Candidate Proposal | [Admitted reduction](../proposals/m9-xp-redundant-diff-reduction.md) holds the finite ledger. |
 | Files And ABI Surface | All 476 mirror files are the audit universe. P2 may restore proven unnecessary defensive hunks and remove their exclusive tests; preserve ccpu386SimulateDepth, production consumers and valid pre-destruction tests. Update manifest/provenance; no NTVDM64 changes, new framework or compatibility route. |
 | Applicable Rules | Execution, Coding, Architecture and Documentation rules; design/CODING and design/ARCHITECTURE; source/research policy. |
@@ -39,6 +39,16 @@ See [Queue](QUEUE.md) and [TODO](TODO.md) for remaining work.
 
 ## Current Technical Baseline
 
+S23 P3 completes the four residual groups with source-backed dispositions.
+Six mirror files lose redundant checks; three tests lose only their exclusive
+invalid-state requirements. XP-added difference decreases by another 7 lines,
+with no deleted-line or hunk-count growth. Both full cached builds, all 182
+unit tests and 15 gates per architecture pass. Fresh dual EXEs are published
+and verified; the designated Win95 x64 copy is identical. The
+[S23 final ledger](../proposals/m9-xp-redundant-diff-reduction.md#p3-completion-of-the-four-residual-groups)
+has no remaining unresolved candidate. S23 is delivered for owner acceptance;
+T100 remains open. Prior P2 U labels below describe its historical audit state.
+
 S23 P2 screened all 476 files / 6,973 XP-relative hunks and withdraws seven
 proven internal-defense groups. ccpu386exitthread equals fixed XP; original
 depth authority and production consumers remain. XP difference shrinks by
@@ -47,7 +57,7 @@ depth authority and production consumers remain. XP difference shrinks by
 and hash-verified, including the owner's designated x64 package. The
 [S23 ledger](../proposals/m9-xp-redundant-diff-reduction.md#p2-full-mirror-review-and-decisions)
 records every differing file, 131 candidate IDs, failed-run resolution and
-remaining U proof obligations. No S23/T100 closure or blanket necessity claim.
+the P2 U proof obligations, now resolved by P3. No S23/T100 closure is claimed.
 
 S23 P1 withdraws the admitted four guard groups and restores two DSP definitions
 to XP-relative order: 11 fewer added lines, 2 fewer deleted lines and one fewer

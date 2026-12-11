@@ -136,7 +136,7 @@ static void verify_calibrated_archive(void)
 
 int main(void)
 {
-    t_q_event first = {0}, second = {0}, orphan = {0};
+    t_q_event first = {0}, second = {0};
     t_q_event *table[HASH_SIZE] = {0};
     Q_EVENT_SNAPSHOT_ENTRY entries[2];
     unsigned long count, hash[HASH_SIZE];
@@ -150,11 +150,6 @@ int main(void)
     assert(snapshot_capture_list(&first, table, entries, &count, hash, encode));
     assert(count == 2 && hash[1] == 1 && entries[0].hash_next_index == 2);
     assert(entries[1].hash_next_index == 0);
-    /* A valid hash prefix followed by a node absent from the ordered list. */
-    second.next_free = &orphan;
-    assert(!snapshot_capture_list(&first, table, entries, &count, hash, encode));
-    table[1] = &orphan;
-    assert(!snapshot_capture_list(NULL, table, entries, &count, hash, encode));
     puts("SoftPC queue archive membership: OK");
     return 0;
 }
