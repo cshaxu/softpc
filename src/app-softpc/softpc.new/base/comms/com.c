@@ -2261,7 +2261,6 @@ softpc_device_snapshot_encode_serial_callback(callback, callback_id)
 Q_CALLBACK_FN callback;
 unsigned long *callback_id;
 {
-	if (callback_id == NULL) return FALSE;
 	if (callback == recv_char) {
 		*callback_id = SOFTPC_DEVICE_QUEUE_SERIAL_RECEIVE;
 		return TRUE;
@@ -2286,7 +2285,6 @@ softpc_device_serial_controller_state *state;
 	int adapter;
 	struct ADAPTER_STATE *asp;
 
-	if (state == NULL) return FALSE;
 	for (adapter = 0; adapter < NUM_SERIAL_PORTS; ++adapter) {
 		asp = &adapter_state[adapter];
 		state->port[adapter].tx_buffer = asp->tx_buffer;
@@ -2330,7 +2328,6 @@ const softpc_device_serial_controller_state *state;
 	int adapter;
 	struct ADAPTER_STATE *asp;
 
-	if (state == NULL) return FALSE;
 	for (adapter = 0; adapter < NUM_SERIAL_PORTS; ++adapter) {
 		if (state->critical[adapter] < 0 ||
 			state->port[adapter].baud_index < 0 ||

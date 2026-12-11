@@ -2592,8 +2592,6 @@ softpc_device_snapshot_encode_timer_callback(callback, callback_id)
 Q_CALLBACK_FN callback;
 unsigned long *callback_id;
 {
-	if (callback_id == NULL)
-		return FALSE;
 	if (callback == timer_no_longer_too_soon)
 		*callback_id = SOFTPC_DEVICE_QUEUE_TIMER_CLEAR_TOO_SOON;
 	else if (callback == timer_multiple_ints)
@@ -2631,7 +2629,6 @@ LOCAL unsigned long
 snapshot_timer_state_id(state)
 void (*state)();
 {
-    if (state == NULL) return 0;
     if (state == uninit) return SNAPSHOT_TIMER_STATE_UNINIT;
     if (state == awaitingGate) return SNAPSHOT_TIMER_STATE_AWAITING_GATE;
     if (state == waitingFor1stWrite) return SNAPSHOT_TIMER_STATE_WAITING_FIRST_WRITE;

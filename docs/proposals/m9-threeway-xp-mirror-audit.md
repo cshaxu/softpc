@@ -315,3 +315,66 @@ The format adds sixteen device-section bytes and accepts SCP8 only.
 
 See the P9 section in the [remaining audit](../etc/evidence/softpc/m9-t100-s22-remaining-audit.md)
 for negative-control, full regression, live replay, mirror counts and limits.
+
+## P10 XP-relative redundant guard reduction
+
+Owner approves only the 28 points with measured fixed-XP diff reduction, main
+worktree execution, small-five delivery and independent commit/push; preserve
+the other session. Baseline 4a187af0, after P9 committed and released the shared
+worktree/build trees. No code is moved into Compat. Mirror source size is not
+an acceptance criterion; non-mirror production changes are zero. Keep the ten
+zero-XP-line-benefit points unchanged. No new tests, ABI or runtime path.
+
+The finite ledger below uses audit-baseline 1263a786 line numbers; P9 shifts
+quick_ev locations. Its new calibration validation remains intact.
+
+| Mirror path | Approved audit lines | XP added-line reduction |
+| --- | --- | --- |
+| base/comms/com.c | 2264, 2289, 2333 | 3 |
+| base/comms/printer.c | 808, 833, 851 | 3 |
+| base/disks/fdisk.c | 1901, 1955 | 4 |
+| base/disks/fla.c | 261 | 1 |
+| base/keymouse/keyba.c | 2351, 2383 | 2 |
+| base/keymouse/mouse.c | 106, 127 | 2 |
+| base/system/at_dma.c | 1080 | 2 |
+| base/system/cmos.c | 1184 | 2 |
+| base/system/ica.c | 1991, 2040 | 4 |
+| base/system/quick_ev.c | 1078, 1102, 1198 | 9 |
+| base/system/timer.c | 2595, 2634 | 3 |
+| host/src/nt_sbdsp.c | 447, 491, 493, 604, 612, 616 | 7 |
+
+Archive-level checks and member addresses establish state/output-ID validity;
+queue allocation and concrete callbacks establish buffer/function validity.
+Keep all capacity, content, membership and allocation checks. The timer state
+ID helper already returns zero for an unmatched/null function. DSP private
+callers establish status/armed/rate preconditions; PCM enqueue caps accepted
+frames and never reports OK with zero accepted on a nonzero request. Retain
+actual host statuses and backpressure handling. No test-only fallback is added.
+
+Verification: both full cached builds, all unit tests and checks, existing
+checkpoint/device/sound coverage, exact actual-diff review, publication and
+fresh compiler timestamp verification. Report XP-added and XP-deleted counts
+separately; the compared original is pinned XP Git blobs, never a build input.
+
+P10 delivery verified: both full cached builds passed; all 182 unit tests and
+15 gates passed per architecture (394 successful test executions, no retries
+or skips). This small delivery does not claim integration-suite execution.
+Native Git LF-normalized diff against XP commit
+a2f6d7c93aa4f11efc51147566d5961c59a8ef89 measures the twelve touched files:
+XP-added lines 3673 -> 3631; XP-deleted lines 7468 -> 7468. Other mirror files
+are unchanged, so the global incremental reduction is 42 XP-added lines.
+Non-mirror production and tests are unchanged. Actual patch review confirms
+all 28 approved points, ten excluded points retained, and P9 calibration
+validation/serialization/handoff preserved. Manifest hashes match the files.
+
+Transactional publication and object/stamp/EXE timestamp checks passed:
+
+| EXE | Compiler timestamp | SHA-256 |
+| --- | --- | --- |
+| softpc32.exe | Dec 11 2026 13:15:16 | 24cf4a25ebafe0018437d44f0a0e84a72a3a40d4bebab2e051b8956971e3deab |
+| softpc64.exe | Dec 11 2026 13:16:34 | 1c6ac961a7ffd3f24d8207888916120fe4c27ba92a21c4821d73af97ca434af3 |
+
+Published INI SHA-256 remains
+403b1e1b8b728fb83f2bbf18ff08cbf5696f20a87f580d75caad482905ffd8aa.
+Remove only completed P10 scratch; preserve other sessions' scratch and work.
+Await owner acceptance; S22 and T100 remain open.

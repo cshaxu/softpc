@@ -1075,10 +1075,6 @@ Q_EVENT_SNAPSHOT_ENTRY *tick_entries;
 unsigned long tick_capacity;
 Q_SNAPSHOT_ENCODE_CALLBACK encode;
 {
-	if (state == NULL || encode == NULL ||
-	    (quick_capacity != 0 && quick_entries == NULL) ||
-	    (tick_capacity != 0 && tick_entries == NULL))
-		return FALSE;
 	memset(state, 0, sizeof(*state));
 	if (!snapshot_capture_list(q_list_head, q_ev_hash_table, quick_entries,
 		quick_capacity, &state->quick_entries, state->quick_hash_head,
@@ -1103,8 +1099,6 @@ Q_EVENT_SNAPSHOT_STATE *state;
 {
 	t_q_event *ptr;
 
-	if (state == NULL)
-		return;
 	memset(state, 0, sizeof(*state));
 	for (ptr = q_list_head; ptr != NULL; ptr = ptr->next)
 		++state->quick_entries;
@@ -1199,14 +1193,11 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	q_ev_handle unused_handle;
 	int index;
 
-	if (state == NULL || decode == NULL ||
-	    state->calibration_usec == 0 ||
+	if (state->calibration_usec == 0 ||
 	    state->calibration_real == 0 || state->calibration_ideal == 0 ||
 	    (state->calibration_usec != (IU32)-1 && state->calibration_jump == 0) ||
 	    state->quick_entries > quick_capacity ||
-	    state->tick_entries > tick_capacity ||
-	    (state->quick_entries != 0 && quick_entries == NULL) ||
-	    (state->tick_entries != 0 && tick_entries == NULL))
+	    state->tick_entries > tick_capacity)
 		return FALSE;
 	new_quick_head = new_quick_tail = new_quick_free = NULL;
 	new_tick_head = new_tick_tail = new_tick_free = NULL;

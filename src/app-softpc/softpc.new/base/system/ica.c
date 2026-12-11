@@ -1988,8 +1988,6 @@ softpc_device_pic_state *state;
 	softpc_device_pic_adapter_state *target;
 	int adapter, line, depth;
 
-	if (state == NULL)
-		return FALSE;
 	for (adapter = 0; adapter < SOFTPC_DEVICE_PIC_COUNT; ++adapter) {
 		source = &adapter_state[adapter];
 		target = &state->adapter[adapter];
@@ -2037,8 +2035,6 @@ const softpc_device_pic_state *state;
 	const softpc_device_pic_adapter_state *source;
 	int adapter, line, depth;
 
-	if (state == NULL)
-		return FALSE;
 	for (adapter = 0; adapter < SOFTPC_DEVICE_PIC_COUNT; ++adapter) {
 		source = &state->adapter[adapter];
 		if (source->master > 1u || source->sequence < -1 ||

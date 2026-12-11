@@ -28,6 +28,21 @@ Await owner acceptance; S22 and T100 remain open.
 
 ## M9 T100 S22 Packet
 
+Owner approves P10: implement only the 28 re-audited points which reduce
+fixed-XP mirror diff, on the main worktree, with an independent small-five
+commit/push. Mirror source size is not an acceptance metric; non-mirror
+production size is secondary. Baseline 4a187af0 contains the other session's
+P9 intact. No changes to that repair's fields, validation or handoff semantics.
+Dual full cached builds, all unit tests/gates and transactional publication;
+no integration-suite claim. Own disposable build/t100-s22-guard-cleanup
+(2 GiB, two hours, fifteen-minute no-progress budget). Preserve other scratch.
+S22 and T100 remain open. The linked proposal records the finite P10 ledger.
+P10 is verified and published: dual full cached builds, 182 unit tests and
+15 gates per architecture passed. Fixed-XP added differences decrease by 42
+lines; deleted differences are unchanged. Non-mirror production/tests and
+P9 semantics are unchanged; published INI is preserved. The proposal records
+EXE hashes and timestamps. Await acceptance; S22 and T100 remain open.
+
 Owner approves P9: implement the measured calibration snapshot handoff in the
 P8 evidence, reusing quick-event conversion and recalibration. Add no fixed
 multiplier, second timer or legacy snapshot compatibility. Extend existing

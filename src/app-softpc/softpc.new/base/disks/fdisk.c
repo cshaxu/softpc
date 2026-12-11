@@ -1898,8 +1898,6 @@ softpc_device_snapshot_encode_fdisk_callback(callback, callback_id)
 Q_CALLBACK_FN callback;
 unsigned long *callback_id;
 {
-	if (callback_id == NULL)
-		return FALSE;
 	if (callback == fdisk_pause)
 		*callback_id = SOFTPC_DEVICE_QUEUE_HDD_PAUSE;
 	else if (callback == disk_int_call_back)
@@ -1952,8 +1950,6 @@ softpc_device_hdd_state *state;
 {
 	int drive, index;
 
-	if (state == NULL)
-		return FALSE;
 	for (drive = 0; drive < 2; ++drive) {
 		state->drive[drive].drive_id = drives[drive].driveid;
 		state->drive[drive].max_head = drives[drive].maxhead;

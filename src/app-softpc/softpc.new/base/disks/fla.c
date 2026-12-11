@@ -258,8 +258,7 @@ const softpc_device_fdc_state *state;
 {
 	int i;
 
-	if (state == NULL ||
-	    state->command_count > MAX_COMMAND_LEN ||
+	if (state->command_count > MAX_COMMAND_LEN ||
 	    state->result_count > MAX_RESULT_LEN ||
 	    state->drive_selected >= 4 ||
 	    state->sense[0][0] > 1 || state->sense[1][0] > 1 ||

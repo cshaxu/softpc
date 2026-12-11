@@ -2348,7 +2348,6 @@ softpc_device_snapshot_encode_keyboard_callback(callback, callback_id)
 Q_CALLBACK_FN callback;
 unsigned long *callback_id;
 {
-	if (callback_id == NULL) return FALSE;
 	if (callback == do_int) {
 		*callback_id = SOFTPC_DEVICE_QUEUE_KEYBOARD_INTERRUPT;
 		return TRUE;
@@ -2380,7 +2379,6 @@ softpc_device_snapshot_capture_keyboard(state)
 softpc_device_keyboard_state *state;
 {
 	int index, count;
-	if (state == NULL) return FALSE;
 	count = (buff_6805_in_ptr - buff_6805_out_ptr) & BUFF_6805_PMASK;
 	if (count > BUFF_6805_VMAX || held_event_count < 0 || held_event_count > HELD_EVENT_MAX)
 		return FALSE;

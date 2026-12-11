@@ -103,7 +103,6 @@ int
 softpc_device_snapshot_capture_inport_mouse(state)
 softpc_device_inport_mouse_state *state;
 {
-    if (state == NULL) return FALSE;
     state->button_left = button_left;
     state->button_right = button_right;
     state->delta_x = delta_x;
@@ -124,8 +123,7 @@ int
 softpc_device_snapshot_restore_inport_mouse(state)
 const softpc_device_inport_mouse_state *state;
 {
-    if (state == NULL ||
-        (state->button_left != 0 && state->button_left != 1) ||
+    if ((state->button_left != 0 && state->button_left != 1) ||
         (state->button_right != 0 && state->button_right != 1) ||
         (state->last_button_left != 0 && state->last_button_left != 1) ||
         (state->last_button_right != 0 && state->last_button_right != 1) ||

@@ -1181,8 +1181,6 @@ softpc_device_snapshot_encode_cmos_callback(callback, callback_id)
 Q_CALLBACK_FN callback;
 unsigned long *callback_id;
 {
-	if (callback_id == NULL)
-		return FALSE;
 	if (callback == rtc_periodic_event)
 		*callback_id = SOFTPC_DEVICE_QUEUE_RTC_PERIODIC;
 	else if (callback == rtc_alarm)

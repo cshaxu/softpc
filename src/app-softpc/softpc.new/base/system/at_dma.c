@@ -1077,8 +1077,6 @@ const softpc_device_dma_state *state;
 {
 	unsigned int controller, channel, byte_index;
 
-	if (state == NULL)
-		return FALSE;
 	for (controller = 0; controller < DMA_ADAPTOR_CONTROLLERS; ++controller) {
 		if (state->first_last[controller] > 1u)
 			return FALSE;

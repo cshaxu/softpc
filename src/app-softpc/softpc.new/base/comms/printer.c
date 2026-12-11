@@ -805,7 +805,6 @@ softpc_device_snapshot_encode_parallel_callback(callback, callback_id)
 Q_CALLBACK_FN callback;
 unsigned long *callback_id;
 {
-	if (callback_id == NULL) return FALSE;
 	if (callback == lpr_state_out_event) {
 		*callback_id = SOFTPC_DEVICE_QUEUE_PRINTER_OUT;
 		return TRUE;
@@ -830,7 +829,6 @@ softpc_device_snapshot_capture_parallel_controller(state_out)
 softpc_device_parallel_controller_state *state_out;
 {
 	int adapter;
-	if (state_out == NULL) return FALSE;
 	for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
 		state_out->output[adapter] = output_reg[adapter];
 		state_out->control[adapter] = control_reg[adapter];
@@ -848,7 +846,6 @@ softpc_device_snapshot_restore_parallel_controller(state_in)
 const softpc_device_parallel_controller_state *state_in;
 {
 	int adapter;
-	if (state_in == NULL) return FALSE;
 	for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
 		if (state_in->state[adapter] < STATE_READY ||
 			state_in->state[adapter] > STATE_OUTA ||

@@ -444,7 +444,6 @@ static lib_status DspPrepareOutput(void)
     IU32 rate = TimeConstant == 0xffff ? DspOutputRate : GetSamplingRate();
     lib_status status;
     if (rate == 0) return LIB_STATUS_INVALID_STATE;
-    if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
     if (rate != DspOutputRate) {
         status = DspCloseOutput();
         if (status != LIB_STATUS_OK) return status;
@@ -488,9 +487,6 @@ static lib_status DspArmCompletion(IU32 rate)
     lib_audio_pcm_progress progress;
     lib_status status;
     IU32 size;
-    if (!bWriteBurstStarted || DspTransferSize == 0 || DspCompletionEvent != 0)
-        return LIB_STATUS_INVALID_STATE;
-    if (rate == 0) return LIB_STATUS_INVALID_ARGUMENT;
     status = softpc_sb_pcm_progress(&progress);
     if (status != LIB_STATUS_OK) return status;
     size = DspTransferSize - DspTransferConsumed;
@@ -601,7 +597,6 @@ static IBOOL DmaDataToDsp(DSP_MODE mode)
 
 static lib_status DspProcessBlock(void)
 {
-    if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
     while (DspTransferQueued < DspTransferSize) {
         IU32 count = DspTransferSize - DspTransferQueued;
         lib_u32 accepted = 0;
@@ -609,11 +604,9 @@ static lib_status DspProcessBlock(void)
         if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
             count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
         status = softpc_sb_pcm_write(DspBuffer + DspTransferQueued, count, &accepted);
-        if (accepted > count) return LIB_STATUS_IO_ERROR;
         DspTransferQueued += accepted;
         if (status == LIB_STATUS_LIMIT_EXCEEDED) return LIB_STATUS_OK;
         if (status != LIB_STATUS_OK) return status;
-        if (accepted == 0) return LIB_STATUS_IO_ERROR;
     }
     if (DspTransferSize != 0) bWriteBurstStarted = TRUE;
     return LIB_STATUS_OK;
