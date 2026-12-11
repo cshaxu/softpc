@@ -1242,10 +1242,6 @@ const softpc_device_cmos_state *state;
 
 	if (state->selected_index < 0 ||
 	    state->selected_index >= CMOS_SIZE ||
-	    (state->data_mode_yes != 0 && state->data_mode_yes != 1) ||
-	    (state->twenty4_hour_clock != 0 && state->twenty4_hour_clock != 1) ||
-	    (state->reset_alarm != 0 && state->reset_alarm != 1) ||
-	    (state->host_time_valid != 0 && state->host_time_valid != 1) ||
 	    state->cmos_count < 0 || state->cmos_count >= 18)
 		return FALSE;
 	for (i = 0; i < CMOS_SIZE; ++i)

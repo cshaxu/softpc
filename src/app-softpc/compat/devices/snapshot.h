@@ -239,7 +239,7 @@ typedef struct softpc_device_ppi_state {
 } softpc_device_ppi_state;
 
 void softpc_device_snapshot_capture_ppi(softpc_device_ppi_state *state);
-int softpc_device_snapshot_restore_ppi(const softpc_device_ppi_state *state);
+void softpc_device_snapshot_restore_ppi(const softpc_device_ppi_state *state);
 
 /*
  * Microsoft InPort hardware state only.  The DOS INT 33h driver has a

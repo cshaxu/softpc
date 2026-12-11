@@ -215,9 +215,10 @@ softpc_device_archive *archive;
         !softpc_device_snapshot_restore_pit(&archive->pit) ||
         !softpc_device_snapshot_restore_cmos(&archive->cmos) ||
         !softpc_device_snapshot_restore_fdc(&archive->fdc) ||
-        !softpc_device_snapshot_restore_floppy_host(&archive->floppy_host) ||
-        !softpc_device_snapshot_restore_ppi(&archive->ppi) ||
-        !softpc_device_snapshot_restore_inport_mouse(&archive->inport_mouse) ||
+        !softpc_device_snapshot_restore_floppy_host(&archive->floppy_host))
+        return FALSE;
+    softpc_device_snapshot_restore_ppi(&archive->ppi);
+    if (!softpc_device_snapshot_restore_inport_mouse(&archive->inport_mouse) ||
         !softpc_device_snapshot_restore_keyboard(&archive->keyboard) ||
         !softpc_device_snapshot_restore_video_memory(&archive->video_memory) ||
         !softpc_device_snapshot_restore_video_controller(

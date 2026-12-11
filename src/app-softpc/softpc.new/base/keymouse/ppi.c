@@ -206,15 +206,12 @@ softpc_device_ppi_state *state;
 #line 215
 }
 
-GLOBAL int
+GLOBAL void
 softpc_device_snapshot_restore_ppi(state)
 const softpc_device_ppi_state *state;
 {
-	if (state->gate_2_was_low > 1u)
-		return FALSE;
 	ppi_register = state->register_value;
 	gate_2_was_low = state->gate_2_was_low ? TRUE : FALSE;
 #line 235
 	HostPpiState(ppi_register);
-	return TRUE;
 }

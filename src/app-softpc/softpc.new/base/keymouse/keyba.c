@@ -2425,8 +2425,7 @@ const softpc_device_keyboard_state *state;
 	int index;
 	if (state->fifo_count < 0 || state->fifo_count > BUFF_6805_VMAX ||
 		state->held_count < 0 || state->held_count > HELD_EVENT_MAX || state->scan_set < 1 ||
-		state->scan_set > 3 || (state->sent_overrun != 0 && state->sent_overrun != 1) ||
-		(state->anomalous_active != 0 && state->anomalous_active != 1) ||
+		state->scan_set > 3 ||
 		(state->anomalous_active && (state->anomalous_index < 0 || state->anomalous_index >= 134 ||
 		state->anomalous_key < 0 || state->anomalous_key >= 127))) return FALSE;
 	key_set=state->scan_set; init_key_arrays();

@@ -766,7 +766,7 @@ static void verify_controller_archives(void)
     outb(0x61u, 0x01u);
     softpc_device_snapshot_capture_ppi(&ppi_saved);
     outb(0x61u, 0u);
-    assert(softpc_device_snapshot_restore_ppi(&ppi_saved));
+    softpc_device_snapshot_restore_ppi(&ppi_saved);
     softpc_device_snapshot_capture_ppi(&ppi_restored);
     assert(ppi_restored.register_value == ppi_saved.register_value);
     assert(ppi_restored.gate_2_was_low == ppi_saved.gate_2_was_low);

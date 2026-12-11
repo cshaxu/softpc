@@ -85,7 +85,7 @@ int softpc_device_snapshot_capture_sb(softpc_device_sb_state *state)
 
 int softpc_device_snapshot_prepare_sb(const softpc_device_sb_state *state)
 {
-    if (state->attached != bSBAttached || state->mpu_present > 1 ||
+    if (state->attached != bSBAttached ||
         state->mpu_present != (MpuBasePort != 0) ||
         (state->mpu_mode != MPU_INTELLIGENT_MODE && state->mpu_mode != MPU_UART_MODE))
         return FALSE;

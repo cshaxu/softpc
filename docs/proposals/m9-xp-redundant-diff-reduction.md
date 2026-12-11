@@ -1162,3 +1162,93 @@ of current_address/current_count/base_address/base_count, each with two byte
 slots (at_dma.c port read/write handlers). Its wire U8 is copied without range
 validation by device_read_map. Keep restore's >1 check: this protects an actual
 file-fed index, unlike the truth-only CMOS/PPI/keyboard candidates above.
+
+
+## P8 truth-only and redundant flag checks
+
+Baseline ce78c1bb. Implement the P7 boolean follow-up after re-reading all
+production consumers: four function locations, eight validation predicates
+(CMOS four, keyboard two, PPI one, SB one). Truth-only flags keep their existing
+conversion/consumption semantics; SB keeps exact configured-value equality.
+No new normalization or fallback is introduced. PPI becomes void because its
+sole failure was the withdrawn canonicality check. Split the archive condition
+at that call to preserve the exact original restore order and early exits;
+update its declaration and one checkpoint call, retaining all captured-state
+assertions. No exclusive invalid-boolean tests were found. Keep keyboard's
+FIFO rejection, selected CMOS index, anomaly index/key/size and scan-set checks.
+CMOS counter checks remain pending independent analysis.
+
+| Mirror path | Before XP +added/-deleted/hunks | After |
+| --- | --- | --- |
+| base/system/cmos.c | +188/-216/25 | +184/-216/25 |
+| base/keymouse/keyba.c | +390/-1195/77 | +389/-1195/77 |
+| base/keymouse/ppi.c | +41/-27/9 | +38/-27/9 |
+| host/src/nt_sb.c | +147/-376/16 | +147/-376/16 |
+
+Counts use fixed XP, LF-normalized bytes and git -c core.autocrlf=false diff
+--no-index --no-ext-diff --no-color --unified=3. The initial Python difflib
+absolute counts differed because of repeated-line matching; Git-native
+recount replaces this P8 table. Savings remain eight lines and zero hunks.
+Earlier Python-counted absolute tables are historical algorithm-specific
+counts, not Git-native totals; do not sum their absolute totals with this table. Full dual-architecture cached
+builds, units/gates and publication pass; see the delivery record below.
+The whole-mirror audit remains open, including the generated ledger.
+
+
+P8 actual-diff review: six production paths (+8/-15, net -7) and one test path
+(+1/-1). Mirror savings are eight added lines, zero deleted lines; four logical
+function locations / eight predicates; context-3 hunks 127 -> 127. The Compat
+archive gains one line to preserve PPI call order after removing its obsolete
+failure return. This does not dilute the primary XP-relative accounting.
+
+### Continuing predicate audit after P8 source freeze
+
+- nt_sbdsp.c: TableMungeFirstByte, bDspActive, bDspPaused,
+  SbAnswerDMAPosition, bExitDMAThread, bDspReset, bExitAuto, bHighSpeedMode,
+  DspSpeakerEnabled and DspEoiRegistered have only truth/negation consumers.
+  DspSpeakerEnabled selects gain with a ternary; TableMungeFirstByte selects
+  the existing first/second-byte branch; bExitDMAThread is passed to
+  StopDspTransfer, whose reset argument uses a ternary and if. The cross-file
+  hits are nt_sb.c's TRUE assignment to bExitDMAThread and two truth/negation
+  tests of bHighSpeedMode. EOI restore tests the archived flag, then explicitly
+  assigns TRUE after hook registration. No numeric equality, arithmetic/index
+  or external flag-value ABI consumer was found. Their ten >1 rejections are
+  unsupported canonicality predicates, candidates for the next batch. Keep
+  the separate EOI/Auto relationship until its own audit; no decision is made
+  here on adjacent transfer bounds, event IDs, rates or enums. Tests contain
+  genuine value/restoration checks and invalid size/consumed/write-state/rate
+  checks; no exclusive >1 flag rejection requirement was found.
+- ica.c master: restore already converts source->master ? TRUE : FALSE;
+  original consumers at master/slave interrupt routing use truth/negation.
+  ica.h holds the IBOOL field; no other production consumers outside ica.c.
+  Its >1 predicate is removable. Keep ISR depth/sequence checks separate.
+- mouse.c button_left/right are shifted/added into mouse_status_reg; last
+  buttons are compared numerically to current input and copied through half_word.
+  Noncanonical values can set unrelated status bits or synthesize transitions.
+  mouse_inb_toggle is updated by 1-toggle, then chooses alternating ID bytes;
+  outside 0/1 it need not alternate truth. Retain these five canonicality
+  predicates, unlike the truth-only flags above. This is consumer evidence,
+  not a general rule that every externally supplied boolean requires validation.
+
+The P8 production build remains frozen. These are additional point-level
+findings, not another implemented batch or a whole-file completion claim.
+
+
+### P8 verified delivery
+
+Both full cached builds pass. x64: 182 unit tests in 106.01s and 15 gates in
+8.05s; x86: 182 units in 50.30s and 15 gates in 7.99s (394 total passes).
+No integration run is claimed. Unchanged-source full cached rebuilds pass;
+freshness checks reject both old EXEs and accept Dec 11 2026 15:20:38 (x64)
+and 15:20:41 (x86). Dual EXEs are published; designated Win95 x64 copy matches.
+No configuration, guest media, sibling repository or unrelated changes belong
+to this delivery. Actual-diff review checks all eight predicates, PPI call
+order/void ABI, preserved checkpoint state assertions and retained independent
+bounds. All 476 manifest hashes and documentation gates pass. Four mirror
+locations lose eight predicates and eight XP-added lines; zero deleted-line
+or context-3 hunk change. S23/T100 and the complete audit remain open.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | 8a3afb3c0de6d151fe02cabb47c7e8f966cb569fb7e93a4663c631e404c0a587 |
+| softpc64.exe | bd69e83da7ed786512ad6378306e22700f82cfa84758ded5b2060cba338547bc |
