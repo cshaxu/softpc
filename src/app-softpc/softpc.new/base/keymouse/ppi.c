@@ -201,8 +201,6 @@ GLOBAL void
 softpc_device_snapshot_capture_ppi(state)
 softpc_device_ppi_state *state;
 {
-	if (state == NULL)
-		return;
 	state->register_value = ppi_register;
 	state->gate_2_was_low = gate_2_was_low ? 1u : 0u;
 #line 215

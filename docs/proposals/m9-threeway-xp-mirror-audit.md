@@ -263,3 +263,38 @@ read-only runtime investigation, not permission to implement a timer repair or
 change snapshot compatibility. Use isolated build scratch, overlay media and
 CLI/debugger control; preserve original snapshots, disk and user configuration.
 Evidence is recorded in the [restart investigation](../etc/evidence/softpc/m9-t100-s22-remaining-audit.md#playing-midi-snapshot-restart-investigation).
+
+## P7 redundant capture guards
+
+Owner approves reducing the audited diff: remove exactly the two-line null
+return in each of capture_dma, capture_cmos, capture_fdc and capture_ppi.
+All production consumers pass member addresses after archive_capture checks
+its archive; direct tests pass concrete local objects. These internal void
+capture functions have no optional-null operation. Keep outer validation and
+all restore/content checks. Baseline 83376536, source +0/-8 in four files;
+no new interface, state, test or NTVDM64 edit. Update only their local manifest
+hashes. Qualify dual full cached builds, all unit tests/gates and transactional
+publication, then review and push one P. This does not close S22 or T100.
+
+P7 verification: both full cached Release builds passed; each architecture
+passed 182 unit tests and 15 gates, 394 executions total without retries or
+skips. No integration suite was run for this small delivery. Existing capture
+and checkpoint tests exercise the four valid-object paths. Exact reconstruction
+from HEAD plus the four deletions confirms no other production-byte changes
+after newline normalization; original CRLF is retained. Source +0/-8, tests
+unchanged. Against pinned XP, Python difflib line comparison reports the four
+files at +579/-502 before and +571/-502 after: eight fewer added lines, no
+increase in removed original lines. This is not whole-mirror convergence.
+
+Publication transaction and actual-destination timestamp verification passed:
+
+| Artifact | Compiler timestamp | SHA-256 |
+| --- | --- | --- |
+| softpc32.exe | Dec 11 2026 12:44:34 | 10321cd5ba202215069d9d943872ff4ab3aa4b0a7a3907c96b85af4c78e95fe4 |
+| softpc64.exe | Dec 11 2026 12:45:31 | 33b92c540cab011132e392849e0ee438bfd38ed52d4ec4af80dacd013bd1a38d |
+
+The user INI hash is unchanged. Self-review retains the archive-level null
+check and every restore/content check; no new branch, ABI, state or test was
+added. The finite approval covers only these four void capture guards; other
+candidate guards remain unchanged. Remove only P7-owned completed scratch;
+preserve ongoing S22 comparison material. S22 and T100 remain open.

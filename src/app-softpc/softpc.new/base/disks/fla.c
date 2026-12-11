@@ -227,8 +227,6 @@ softpc_device_fdc_state *state;
 {
 	int i;
 
-	if (state == NULL)
-		return;
 	for (i = 0; i < MAX_COMMAND_LEN; ++i)
 		state->command[i] = fdc_command_block[i];
 	for (i = 0; i < MAX_RESULT_LEN; ++i)

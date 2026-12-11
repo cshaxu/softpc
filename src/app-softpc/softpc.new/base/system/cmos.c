@@ -1213,8 +1213,6 @@ softpc_device_cmos_state *state;
 {
 	int i;
 
-	if (state == NULL)
-		return;
 	for (i = 0; i < CMOS_SIZE; ++i)
 		state->bytes[i] = (IU8)cmos[i];
 	state->selected_index = cmos_index;

@@ -28,6 +28,18 @@ Await owner acceptance; S22 and T100 remain open.
 
 ## M9 T100 S22 Packet
 
+Owner approves S22 P7: remove only the four redundant null-state guards in
+DMA/CMOS/FDC/PPI snapshot capture (four files, +0/-8). Archive capture keeps
+its outer check; all content validation and other guards remain unchanged.
+Small delivery: dual full cached builds, all unit tests and gates, dual EXE
+publication, actual-diff review, one commit and push. No new tests or sibling
+writes. Own disposable build/t100-s22-p7 (2 GiB, two hours, fifteen-minute
+no-progress budget); preserve other tasks. S22 and T100 remain open.
+P7 is verified and published: dual full cached builds, 182 unit tests and
+15 gates per architecture, production +0/-8 and unchanged tests. Publication
+hashes and exact-diff proof are in the proposal's P7 section. Await acceptance;
+this does not close S22 or T100.
+
 Owner approves P6 within S22: only four video glue declaration corrections
 in ega_read.c and ega_writ.c (+4/-4). Keep ega_read_dot, headers, macros,
 callback tables and bodies unchanged. Verify dual full cached builds, all

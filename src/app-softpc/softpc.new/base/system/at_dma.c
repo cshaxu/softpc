@@ -1041,8 +1041,6 @@ softpc_device_dma_state *state;
 {
 	unsigned int controller, channel, byte_index;
 
-	if (state == NULL)
-		return;
 	for (controller = 0; controller < DMA_ADAPTOR_CONTROLLERS; ++controller) {
 		for (channel = 0; channel < DMA_CONTROLLER_CHANNELS; ++channel) {
 			for (byte_index = 0; byte_index < 2; ++byte_index) {
