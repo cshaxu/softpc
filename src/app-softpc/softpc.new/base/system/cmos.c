@@ -1275,8 +1275,6 @@ const softpc_device_cmos_state *state;
 	rtc_period_mSeconds = state->periodic_milliseconds;
 	rtc_periodic_event_handle = (q_ev_handle)state->periodic_event_handle;
 	if (state->host_time_valid) {
-		if (ht == NULL)
-			return FALSE;
 		ht->tm_sec = state->host_time[0];
 		ht->tm_min = state->host_time[1];
 		ht->tm_hour = state->host_time[2];

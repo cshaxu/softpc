@@ -998,3 +998,82 @@ those fields as IU32, and vglfunc.c installs the functions in C_Video. This
 confirms the historical narrow consumer observation, but is not yet a complete
 consumer/ABI disposition for removing their zeroing. No generated code changed.
 S23 and T100 remain open; the full goal is still active.
+
+## P6 CMOS restore production-chain audit
+
+Baseline fff691e7. P5 delivery is preserved. The earlier unresolved CMOS argument that
+a preceding restore can set ht=NULL is insufficient: it omitted the required
+reset before every product restore.
+
+Complete production chain: driver.c:vm_driver_run, when restore_pending,
+first calls softpc_machine_reset and stops on failure; only then calls
+softpc_snapshot_image_restore -> softpc_ccpu_archive_restore ->
+softpc_device_archive_restore -> softpc_device_snapshot_restore_cmos. These
+are the sole production consumers of the successive restore functions.
+softpc_machine_reset sets soft_reset=0 and invokes original reset, which calls
+cmos_init -> rtc_init -> sync_rtc_to_host_time. That final function assigns
+ht=host_localtime(&bintim) and immediately dereferences ht to populate CMOS.
+Thus a completed reset has already consumed the pointer before the new
+restore-side null rejection. No intervening production assignment to ht occurs
+between that reset and CMOS restore. The previous archive's false-validity
+case is superseded by the next mandatory reset; test-only direct restore
+sequences do not bypass that product contract in production.
+
+Decision: withdraw only `if (ht == NULL) return FALSE` inside the host_time_valid
+branch. The two XP-added lines have no independent product recovery role:
+host_localtime failure already reaches original dereferences before restore,
+and previous restores do not carry null across the new reset. No replacement initialization,
+state holder or compatibility path is proposed.
+
+Distinct external-input boundaries must not be conflated with that pointer:
+archive.c:device_read_map copies U32 fields directly from the stream without
+semantic range checks; device_archive_read marks the resulting archive valid.
+CMOS selected_index then forms &cmos[index], later dereferenced by cmos_inb and
+cmos_outb. Its negative/CMOS_SIZE limits therefore protect a concrete file-fed
+index, not an impossible internal producer. Retain both index operands.
+The four boolean canonicality checks and cmos_count range are still unresolved:
+being file-fed alone does not prove that rejecting noncanonical values is
+necessary. Their individual consumers and consequences remain to be assessed.
+No whole CMOS hunk is declared complete by these two point-level decisions.
+
+P6 implementation: the two-line ht-null rejection is removed with no signature,
+caller or state change. No registered test directly requires that rejection;
+CMOS value/restore and archive tests remain. Manifest updated; double-architecture
+full cached build/unit/gate verification passes. Remaining boolean/count
+conditions are unchanged while their independent review continues.
+
+
+### P6 verified delivery
+
+Accounting: one defensive-check point removed; context-3 XP hunks 25 -> 25 (0 removed). CMOS XP diff +208/-234 -> +206/-234: two total diff lines removed. Each subsequent round reports both logical points and mechanical hunk counts explicitly.
+
+One production path changes, +0/-2 lines; no test source changes. The removed
+lines are both XP additions; original XP content and hunk boundaries remain.
+Both complete cached builds pass, followed by 182 unit tests and 15 gates per
+architecture (394 passes). x64 unit/gates: 111.74s/8.18s; x86: 50.41s/7.97s.
+No integration coverage is claimed. Unchanged-source full cached rebuilds
+produce Dec 11 2026 15:06:43 (x64) and 15:06:47 (x86); freshness validation
+rejects both previous EXEs and accepts both new EXEs. Dual EXEs are published;
+the designated Win95 x64 copy matches. User configuration/media are untouched.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | d7edfa0867ebdb731d4b0f73c2bfb06774d1dcd53127a7477401650136bc5c8b |
+| softpc64.exe | fbbcaf6f6d43c365937e8ed89f60f2faf3cd0fdeabb4b1ed562d6bf0816a2ad9 |
+
+### Next point-level findings (not yet implemented)
+
+The debug restore count limit duplicates snapshot_read_debug's <=4 validation.
+The sole production restore caller is ccpu/archive.c; file loading sets
+ccpu.valid only after successful section decoding in snapshot_image.c.
+The other producer is capture: setup_breakpoints clears both counts and visits
+exactly DR_DAR0..DR_DAR3, choosing one setup function per register; each adds at
+most one entry. No independent production count writer was found. Thus the
+mirror count rejection and its success-return contract are withdrawal candidates.
+
+TLB valid/dirty rejection likewise duplicates snapshot_read_tlb. Native writers
+use FALSE, TRUE, !read_op or masked !=0 expressions; capture copies these native
+fields. The next_set range rejection is distinct: the reader copies its array
+without checking that range. Do not remove it merely because adjacent operands
+are redundant. No direct restore_debug/restore_tlb test callers were found.
+These findings do not complete either file or the remaining whole-mirror audit.
