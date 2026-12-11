@@ -25,7 +25,7 @@ CURRENT owns active work; the runtime-performance candidate remains in Queue.
   `4pause`, child remains running, desktop Active. The compact case passes.
   This is not attributed to the snapshot observer change or a disconnect;
   retain it under this package-input investigation.
-- S22 observes x86 package stage16/error0 with injected `supause` rather than
+- The S20 completion supplement observes x86 package stage16/error0 with injected `supause` rather than
   `pause`; child still running. The same EXE passes an isolated retry. Input
   origin remains unproven; no product workaround is added.
 - Evidence: [P84 results](../etc/evidence/softpc/m9-t100-owner-decisions.md#s4-p84-restore-dsp-internal-ownership).

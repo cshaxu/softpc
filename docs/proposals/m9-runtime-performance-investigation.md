@@ -530,7 +530,7 @@ are preserved; no S19 closure is implied. Owned S20 scratch is retired after
 these concise results are promoted. Global build cleanup is not claimed while
 the independent investigations retain their scratch.
 
-## S22 sinit uniform storage
+## S20 completion supplement: sinit uniform storage
 
 Owner request: "好，批准在主工作树把剩下三个 sinit 文件也统一处理，保持极简，不要第二路径。老规矩五件套，编译、测试、发布、提交、推送。"
 
@@ -551,7 +551,7 @@ storage does not wire those entries or promise runtime gains from them. No new
 performance measurement is claimed; S20's drawing speedup must not be reused as
 an estimate for this change. S21 calibration and S19 work remain independent.
 
-Scratch owner is S22: build/t100-s22, two hours, fifteen-minute no-progress
+Scratch was originally labelled S22: build/t100-s22, two hours, fifteen-minute no-progress
 review, 2 GiB. Publish concise results before removing owned scratch. Preserve
 all other task directories and user assets. Acceptance is reserved for owner.
 
@@ -570,7 +570,7 @@ fixture adds 58 lines to test all 39 installed accessor pairs with nonzero,
 zero and restored values. The source gate also covers all three unwired generated
 pointer setters without adding a runtime call path for them.
 
-### S22 delivery
+### S20 completion supplement delivery
 
 Production is exactly three files, +86/-162, net -76 against 33447298:
 sinit011 +22/-40, sinit012 +34/-64, sinit013 +30/-58. Tests/gate are two
@@ -607,9 +607,11 @@ No new performance gain is claimed for sinit without a paired workload measure.
 Executor review covers the exact three full-file transformations, capacities,
 all original saves/restores and clear lengths, installed accessor round trips,
 and the finite all-34-file gate with negative controls. The previously deferred
-sinit storage item is implemented and removed from TODO. Temporary S22 work is
+sinit storage item is implemented and removed from TODO. Temporary supplement work is
 retired after evidence promotion; S19/S21/Win98 scratch remains untouched.
 Unrelated S18 and startup-investigation edits are excluded from staging. The
 retained S21 admission staged for this delivery is copied from committed
 33447298; the other session's uncommitted S21 extension remains unstaged.
-S22 awaits owner acceptance; S19/S21 and T100 are not closed by this delivery.
+Owner corrects the task identity: this is S20 completion work, not an independent S22.
+Commit da2cf240 retains its historical S22 P1 subject; no commit is rewritten.
+S21 remains the latest active task; S19/S21 and T100 are not closed by this correction.

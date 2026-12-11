@@ -2,7 +2,8 @@
 
 Owner request: "好，准入S21，调研如何恢复我们softpc的xp校准".
 [CURRENT](../states/CURRENT.md) owns T100 S21 admission and status. This proposal
-is research, not authorization to implement a new timing policy. S19 remains
+records research and the owner-authorized implementation goal, "调研设计和实现
+恢复 XP SoftPC 原有校准". It does not authorize an unrelated timing policy. S19 remains
 unclosed; S20 P1 at 27146290 is owner-accepted and closed.
 
 ## Objective and boundaries
@@ -59,7 +60,8 @@ and independent S20 optimization remain unchanged during research.
 A ledger item is complete only with source or measured evidence appropriate to
 its claim. A failed candidate is a recorded rejection, not a reason to silently
 expand the algorithm. All seven need disposition before claiming research
-complete; implementation and full product acceptance remain a later approval.
+complete; implementation requires the controlled evidence below and full
+product qualification before delivery and owner acceptance.
 
 ## Proposed investigation order
 
@@ -91,7 +93,8 @@ count after a viable candidate exists. Do not weaken checks to meet a line budge
 Return a research report explaining original behavior, missing connections,
 recommended single path, actual experiments, mirror and autonomous-code diff,
 necessary test changes and unverified boundaries. No release, guest change,
-production calibration change or task closure follows from admission alone.
+task closure follows from research alone. The extended owner goal authorizes
+implementation within CURRENT's scope, followed by dual publication and full tests.
 
 ## Initial controlled algorithm experiments
 

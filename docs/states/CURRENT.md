@@ -2,32 +2,36 @@
 
 ## Current Work
 
-Owner admits T100 S22 to finish uniform C-VID LocalIUH storage in the main
-worktree. S21 calibration work and S19 research remain unclosed and preserved.
-S20 is owner-accepted; T100 remains open.
+Owner confirms S21 remains the latest active task: research, design and implement
+restoration of XP SoftPC calibration. The work previously labelled S22 is an
+S20 completion supplement, not a separate subtask. Preserve its delivered
+implementation and the historical commit identity. S19 remains unclosed; T100
+remains open.
 
-## M9 T100 S22 Packet
+Owner explicitly reopens the same S21 active packet after correcting the
+mislabelled S20 supplement. S21 was never completed or accepted; this restores
+its existing admission, without allocating another S.
+
+## M9 T100 S21 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner: "好，批准在主工作树把剩下三个 sinit 文件也统一处理，保持极简，不要第二路径。老规矩五件套，编译、测试、发布、提交、推送。" |
-| Objective | Replace the remaining 81 sinit LocalIUH heap lifetimes with the same invocation-owned arrays as sevid. |
-| Non-goals | No second path, allocator pool, device algorithm, ABI, timing, shared-component, INI or guest-media change; no Computer Use. |
-| Reference Baseline | 33447298; production 27146290. |
-| Candidate Proposal | [Sinit uniform storage](../proposals/m9-runtime-performance-investigation.md#s22-sinit-uniform-storage). |
-| Files And ABI Surface | sinit011-013, existing source gate and VGA fixture, three local mirror hashes and task records; no ABI change. |
-| Applicable Rules | Execution, architecture, coding, documentation and source/research policy; explicitly admitted mirror changes. |
-| Verification | Exact source transformation, 34-file static negative controls, getter/setter round trips, dual focused/full background and isolated native/package suites, timestamp/hash publication proof. |
-| Expected Markers | 1062 total entries, 262 exact zeroings, no remaining LocalIUH heap path in the 34 generated files. |
-| Asset Needs | Own build/t100-s22; two-hour budget, fifteen-minute no-progress review, 2 GiB. Preserve S19/S21 and independent Win98 scratch. |
-| Reporting Requirements | Actual diff, dual tests, both EXEs, independent P commit and push; preserve original assets. |
-| Stop Conditions | No unrelated calibration repair, source regeneration at build time or new implementation route. |
-| Exit Criteria | Verified publication, self-review, independent commit/push; await owner acceptance, keep T100 open. |
-| Original Owner Request | "好，批准在主工作树把剩下三个 sinit 文件也统一处理，保持极简，不要第二路径。老规矩五件套，编译、测试、发布、提交、推送。" |
-| Similar-Issue Sweep | All 34 generated C-VID files and 1062 LocalIUH lifetimes; preserve calloc zeroing, continuations and fixed capacities. |
-
-[S21's full admission](../history/M9-T100-S21-xp-calibration.md) is retained without closure.
+| Identifier Mode | Owner-Reopen |
+| Admission And Approval | Owner: "好，准入S21，调研如何恢复我们softpc的xp校准". Extended by owner goal: "调研设计和实现 恢复 XP SoftPC 原有校准". |
+| Objective | Establish whether the existing XP quick_ev calibration can be correctly wired to current CCPU and lifecycle with minimal mirror differences. |
+| Non-goals | No fixed-ratio delivery, NTVDM queue import, second timer/queue, new thread, Computer Use, original media mutation or floppy-driver re-enablement. |
+| Reference Baseline | 27146290; S19 diagnostic timing results precede the independent S20 C-VID optimization and must not be relabelled as current-baseline measurements. |
+| Candidate Proposal | [XP quick-event calibration research](../proposals/m9-xp-quick-event-calibration.md). |
+| Files And ABI Surface | Existing quick_ev.c algorithm, CCPU calibration counter, Compat clock/lifecycle and necessary queue snapshot representation; no shared-component redesign. |
+| Applicable Rules | Execution, architecture, coding, documentation and source/research policy; fixed XP comparison only, NTVDM64 read-only reference. |
+| Verification | Frozen ledger covering counter units, actual compiled paths, initialization, lifecycle, arithmetic, queue semantics and controlled x86/x64 experiments; driver-disabled paired Win98 replay where needed. |
+| Expected Markers | Source evidence versus runtime proof distinguished; exact proposed XP-relative diff, no unsupported claim that calibration alone guarantees stability. |
+| Asset Needs | Own build/t100-s21; two-hour job and fifteen-minute no-progress budget, 2 GiB new scratch. Preserve S19 paired checkpoints in build/t100-s19 as research inputs and independent investigations. |
+| Reporting Requirements | Feasible minimal design, retained original algorithm, necessary adaptations, mirror/non-mirror/test diff estimates, experiment results and limitations. |
+| Stop Conditions | Do not copy another queue, weaken snapshot/CPU safety checks or expand into unrelated PIT/floppy behavior; qualify before publication. |
+| Exit Criteria | Verified implementation, dual EXE publication, full regression, diff review, commit/push and owner acceptance. No automatic S19/T100 closure. |
+| Original Owner Request | "好，准入S21，调研如何恢复我们softpc的xp校准" |
+| Similar-Issue Sweep | Enumerate quick-event conversion and calibration consumers, reset/pause/resume/state-read/restore/HLT boundaries and all supported CPU/build variants. |
 
 ## Prior task state
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
@@ -122,12 +126,12 @@ restoration candidate is withdrawn; no production change was made.
 
 ## Current Technical Baseline
 
-S22 P1 finishes uniform LocalIUH storage in sinit011-013: production +86/-162,
+S20 completion supplement (historical commit da2cf240, labelled S22 P1) finishes uniform LocalIUH storage in sinit011-013: production +86/-162,
 net -76; no new path or ABI. Both full cached builds and all 408 registered
 cases have passing results, including one unchanged-EXE isolated x86 package
 retry after an injected-command anomaly. Both EXEs and the requested external
-x64 copy are published. [Full evidence and hashes](../proposals/m9-runtime-performance-investigation.md#s22-delivery).
-S22 awaits owner acceptance; unrelated S21 work and T100 remain open.
+x64 copy are published. [Full evidence and hashes](../proposals/m9-runtime-performance-investigation.md#s20-completion-supplement-delivery).
+The supplement remains recorded under S20; S21 is active and T100 remains open.
 
 S20 P1 implements the owner-approved 31-file C-VID local-storage optimization:
 +1041/-1962 production lines, no public ABI or shared-component change.
