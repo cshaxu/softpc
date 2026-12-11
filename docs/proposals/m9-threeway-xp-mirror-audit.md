@@ -224,3 +224,33 @@ refreshes all 476 files, confirms actual NT worker membership/width, separates
 165 in-progress text-only peer changes, and adds the explicit 13-declaration
 consistency recommendation. No further SoftPC production repair is established;
 remaining dynamic proof obligations are preserved. This is an audit-only P.
+
+## P6 video glue declaration correction
+
+Owner request: "好，请你在同一个S任务里面修复，跑小五件套。"
+The approved finite scope is three explicit return types (IU32, IU32, void)
+in ega_read.c and IU8 to IU16 for fill_word_ev_glue in ega_writ.c. Preserve
+the original spacing and CRLF, all function bodies, callback tables, IPT/IFN
+and ANSI configuration. Keep XP's local ega_read_dot declaration in video.c;
+do not modify egavideo.h or introduce an ABI header. NTVDM64 is read-only.
+Baseline a4634d5e; production expected +4/-4, no new tests or state. The actual
+definitions establish declaration consistency, not a reproduced WORD truncation
+or guest fault: current IPT parameters expand to (). Use existing App/video
+tests and gates on both cached architectures, publish both EXEs, review the
+exact diff, commit/push only task files and await acceptance. No full desktop
+or audio acceptance is claimed by this small delivery.
+
+Owner subsequently defines small = full cached build/publication/all unit
+tests/commit/push, medium = small plus targeted integration, large = small
+plus all integration; explicitly requests these rules in EXECUTION.md and
+selects medium for P6. This supersedes the earlier affected-test-only plan.
+Run all unit-labelled tests (including vga_frame_smoke), all checks, and the
+runtime_smoke/runtime_restart_boot_smoke integrations on both architectures.
+These exercise composed Machine execution and boot/frame delivery; there is
+no integration test named video. No new runtime-fault reproduction is claimed.
+
+P6 completes medium delivery: both full cached builds, 182/182 unit tests,
+15/15 gates and 2/2 integrations per architecture, transactional dual EXE
+publication, timestamp/hash proof and actual-diff self-review. See the
+[delivery evidence](../etc/evidence/softpc/m9-t100-s22-remaining-audit.md#p6-video-glue-declaration-delivery).
+Production and incremental XP diff are +4/-4; tests unchanged. Await acceptance.

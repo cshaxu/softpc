@@ -1,5 +1,67 @@
 # T100 S22: remaining three-way differences
 
+## P6 video glue declaration delivery
+
+Owner approves the four-line declaration-only correction after the read-only
+audit, then selects medium delivery and explicitly requests the three delivery
+tier definitions in EXECUTION.md. Baseline a4634d5e. The finite production
+scope is ega_read.c's three returns and ega_writ.c's one value parameter.
+
+The existing ev_glue.c definitions return IU32, IU32 and void respectively;
+fill_word_ev_glue defines eaVal as IU16. The local declarations now agree.
+Current IPT parameters expand to (), so the fill declaration correction is
+source consistency, not evidence of a previously truncated WORD. This does
+not strongly type every interface or demonstrate a guest runtime failure.
+XP's local ega_read_dot declaration matches its definition and stays intact.
+
+Actual source review reconstructs each file from HEAD plus precisely the four
+approved substitutions and compares every byte after newline normalization;
+both files retain CRLF. No body, table, header, macro, ANSI selection, snapshot,
+guest or public-eight component changes. Production +4/-4, net zero; tests
+unchanged. Normalized raw XP diff for ega_read.c changes from +76/-341 to
++79/-344; ega_writ.c from +43/-330 to +44/-331. Thus XP-relative incremental
+diff is +4/-4 (eight added-plus-deleted lines), not a reduction. Existing
+excluded bodies are untouched; the two current manifest hashes are refreshed.
+
+The bounded same-class sweep checks all references to these four names in src
+and test, the adjacent byte/word write and move declarations, and their actual
+ev_glue definitions. The existing fixture declarations already use the correct
+return types. No additional correction is made outside the approved four lines.
+NTVDM64 has the same four source inconsistencies; its minimal suggested patch
+is the same IU32/IU32/void return additions and IU8-to-IU16 value correction.
+It is comparison material only: no downstream write, build or synchronization
+is claimed.
+
+Verification uses full cached builds, every unit-labelled test, every checks
+gate and two integration-labelled cases per architecture: runtime_smoke and
+runtime_restart_boot_smoke. The existing vga_frame_smoke unit exercises actual
+glue reads; composed integrations exercise execution, boot and frame delivery.
+Native audio, desktop/package and other integration cases are outside this
+medium delivery, not represented as passed.
+
+Both complete cached builds passed. Each architecture passed all 182 unit
+tests, 15 checks and both named integrations on the first run: 398 test/gate
+executions total, no retries or skips. Existing original-mirror warnings remain;
+this is not a warning-free-build claim. A separate manual mirror-gate invocation
+using a relative source root failed to locate its manifest; the absolute-root
+rerun passed, as did both registered checks/xp_mirror tests. Documentation and
+whitespace/diff checks pass. No runtime-fault negative control was invented for
+this declaration correction.
+
+Transactional publication and fresh-object/compiler-timestamp verification
+passed against the actual assets/binary files, preserving the user INI:
+
+| EXE | Compiler timestamp | SHA-256 |
+| --- | --- | --- |
+| softpc32.exe | Dec 11 2026 12:21:18 | caf3ff6b31db5c80f47219038df5751b3ff448051102e77a1d45f8927c4d3dac |
+| softpc64.exe | Dec 11 2026 12:22:58 | 0e206e771f5296cc6cf74b291657c8de149b00974c075575ff79f6e298243ef6 |
+
+Self-review confirms exactly the requested four production substitutions and
+no second path or additional interface. Governance additions implement the
+owner's explicit three-tier definitions; manifest and task records accompany
+the repair. Only this P's finished scratch is removed; the open S22 comparison
+material is preserved. Await owner acceptance; S22 and T100 remain open.
+
 ## Independent rescan after P4
 
 Rescan baseline: SoftPC `c7bb45f0cc0f205dcf6a255fc1dcb5febec779e9`;

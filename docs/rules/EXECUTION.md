@@ -97,6 +97,21 @@ evidence in its packet. x86/x64 build and test evidence remains required in
 proportion to the changed path; a task must not invent an unavailable external
 media/ROM integration gate merely to make a closure look stronger.
 
+## Delivery Tiers
+
+Owner-defined delivery terms have these exact scopes:
+
+- Small five (小五件套): full cached build, publication, all unit tests, commit and push.
+- Medium five (中五件套): small five plus targeted integration tests.
+- Large five (大五件套): small five plus all integration tests.
+
+Run the applicable x86 and x64 configurations. Full cached build means the
+complete build using the persistent Ninja/ccache trees, not only the EXE target.
+Use execution-class labels to distinguish unit and integration coverage;
+background-safe tests are not automatically unit tests. Name targeted
+integration cases and report passed, failed and unrun coverage accurately.
+Every tier retains required gates, actual-diff self-review and artifact checks.
+
 ## Changed-Path Accounting And Build Hygiene
 
 Every code-changing S records its counted tracked production and test paths,

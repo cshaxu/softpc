@@ -28,6 +28,20 @@ Await owner acceptance; S22 and T100 remain open.
 
 ## M9 T100 S22 Packet
 
+Owner approves P6 within S22: only four video glue declaration corrections
+in ega_read.c and ega_writ.c (+4/-4). Keep ega_read_dot, headers, macros,
+callback tables and bodies unchanged. Verify dual full cached builds, all
+unit tests and targeted video integration/gate tests, publish dual EXEs, review,
+commit and push; await acceptance. Owner explicitly directs the delivery-tier
+definitions into EXECUTION.md in this P; this narrow rules edit is authorized
+alongside the existing S rather than a new implementation task.
+Own disposable build/t100-s22-p6 (2 GiB, two hours, fifteen-minute no-progress
+budget). NTVDM64 stays read-only; preserve unrelated work.
+P6 is verified and published: each architecture passes 182 unit tests, 15 gates
+and two targeted integrations; production +4/-4, tests unchanged. See the
+[P6 evidence](../etc/evidence/softpc/m9-t100-s22-remaining-audit.md#p6-video-glue-declaration-delivery).
+Await owner acceptance; this does not close S22 or T100.
+
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
