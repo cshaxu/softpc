@@ -201,3 +201,20 @@ explanations before further changes. [Remaining audit and minimal proposals](../
 records the refreshed inventory, necessary runtime boundaries, asymmetric
 repairs, equivalent repairs, and explicit dynamic proof still required.
 This continuation changes no production source, test, artifact or sibling.
+
+## P4 approved local repairs
+
+Owner approves F1/F2 together as one small delivery. Production plan: two
+CPU_40 reset compensation guards and one initialized scroll result (+3/-3),
+no new ABI/state/schema. Extend device_contract_smoke and vga_frame_smoke
+through their real BIOS/controller entry points; run old-code negative controls
+and corrected tests on x86/x64, cached dual builds, affected App tests and
+repository gates. Publish both EXEs, review actual diff, commit and push.
+No full desktop/audio suite is claimed by this small delivery. Keep the scope
+within S22; do not close the broader audit or edit NTVDM64.
+
+P4 implemented and verified: [same-fixture evidence, scope and published
+hashes](../etc/evidence/softpc/m9-t100-s22-p4-reset-scroll.md). Old code fails
+both new assertions on x86/x64; corrected code passes each architecture's
+79 affected tests/gates. Production +3/-3, tests +58/-0; no public-eight or
+snapshot change. Both EXEs are published; await acceptance of this P.

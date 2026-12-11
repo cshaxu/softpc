@@ -408,6 +408,35 @@ static void verify_text_stride(void)
     assert(softpc_standalone_text_prepare(now_width, now_height));
 }
 
+static void verify_text_scroll_fallback(void)
+{
+    extern void vd_scroll_down(void);
+    extern void c_sas_storew(IU32 address, IU16 value);
+    extern IU16 c_sas_w_at(IU32 address);
+    unsigned page, clear, row, column;
+    IU16 value;
+    c_setAH(0); c_setAL(3); BIOS[0x42]();
+    host_timer_event(); host_timer_event();
+    for (page = 0; page < 2; ++page)
+    for (clear = 0; clear < 2; ++clear) {
+        /* BIOS writes page zero while CRTC may display a later page. */
+        set_screen_start(page ? 0x800 : 0);
+        for (row = 0; row < 3; ++row)
+        for (column = 0; column < 4; ++column)
+            c_sas_storew(0xb8000 + row * 160 + column * 2,
+                (IU16)(0x1700 | ('A' + row * 4 + column)));
+        c_setCX(0); c_setDX(0x0203); c_setBX(0x0700); c_setAL(clear ? 0 : 1);
+        vd_scroll_down();
+        for (row = 0; row < 3; ++row)
+        for (column = 0; column < 4; ++column) {
+            value = c_sas_w_at(0xb8000 + row * 160 + column * 2);
+            assert(value == (clear || row == 0 ? 0x0720 :
+                (IU16)(0x1700 | ('A' + (row - 1) * 4 + column))));
+        }
+    }
+    set_screen_start(0);
+}
+
 static void verify_text_clear(void)
 {
     void *cells;
@@ -2387,6 +2416,7 @@ int main(void)
     verify_text_geometry_capacity(machine);
     verify_text_stride();
     verify_text_clear();
+    verify_text_scroll_fallback();
     verify_cursor_metadata();
 
     /* Original mode selection has a bounded two-tick wait. Repeated

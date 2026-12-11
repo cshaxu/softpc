@@ -1318,7 +1318,7 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 #line 1720
     register int	col_incr;
     register int	i;
-    boolean		screen_updated;
+    boolean		screen_updated = FALSE;
     int			vd_cols_on_screen = sas_w_at_no_check(VID_COLS);
 #line 1724
 #ifdef JAPAN

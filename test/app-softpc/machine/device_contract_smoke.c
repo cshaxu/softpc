@@ -1618,6 +1618,33 @@ static void verify_disk(softpc_machine *machine)
     assert(c_getCX() == 0x5a5a && c_getDX() == 0x0081);
 }
 
+static void verify_reset_return(void)
+{
+    static const half_word shutdowns[] = { BLOCK_MOVE, JMP_DWORD_NOICA, JMP_DWORD_ICA };
+    IU16 stack[13] = { 0, 0, 0x123, 0x234, 0x345, 0, 0x456, 0x567,
+        0x678, 0x789, 0x1234, 0x2000, 0 };
+    unsigned i;
+    half_word status;
+    int saved_reset = soft_reset;
+    for (i = 0; i < sizeof(shutdowns) / sizeof(shutdowns[0]); ++i) {
+        /* Use the original keyboard/CMOS receivers and BIOS reset body. */
+        outb(0x64, 0x60); outb(0x60, 0x45);
+        inb(0x64, &status); assert(status & 0x04);
+        sas_storew(0x467, shutdowns[i] == BLOCK_MOVE ? 0x7000 : 0x1234);
+        sas_storew(0x469, shutdowns[i] == BLOCK_MOVE ? 0 : 0x2000);
+        c_sas_PWS(0x7000, (IU8 *)stack, sizeof(stack));
+        outb(CMOS_PORT, CMOS_SHUT_DOWN); outb(CMOS_DATA, shutdowns[i]);
+        soft_reset = 1;
+        reset();
+        assert(c_getCS() == 0x2000 && c_getEIP() == 0x1234);
+        assert(c_getSS() == 0 && c_getESP() ==
+            (shutdowns[i] == BLOCK_MOVE ? 0x701a : 0x400));
+        outb(CMOS_PORT, CMOS_SHUT_DOWN); inb(CMOS_DATA, &status);
+        assert(status == 0);
+    }
+    soft_reset = saved_reset;
+}
+
 static void verify_rom(softpc_machine *machine)
 {
     /* Minimal option ROM: mov ax,cs; mov [0500],ax; retf. The original
@@ -1639,6 +1666,7 @@ static void verify_rom(softpc_machine *machine)
     assert(softpc_machine_read_physical(machine, 0x500, observed, 2) ==
         SOFTPC_MACHINE_OK);
     assert(observed[0] == 0 && observed[1] == 0xc0);
+    verify_reset_return();
 }
 
 static lib_status sb_archive_write(void *context, const lib_u8 *bytes, lib_size size)

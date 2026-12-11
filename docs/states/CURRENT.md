@@ -16,6 +16,15 @@ NTVDM64 remains read-only. See the P2 scope in the linked proposal.
 Owner accepts P2 at fe4d5d71 and requests continued source-level audit of
 necessary boundaries versus unaligned XP repairs. The proposal links the
 remaining audit and minimal candidates; no further implementation is implied.
+Owner now approves S22 P4: repair the two CPU_40 reset-return conditions and
+initialize downward text-scroll fallback, with existing-fixture regressions,
+dual cached builds, affected tests, publication, self-review and one pushed P.
+Own scratch is build/t100-s22-p4 (2 GiB, two hours, fifteen-minute no-progress
+budget). Preserve the main S22 comparison scratch and other tasks.
+P4 is implemented and verified: dual cached builds, 79 affected tests/gates
+per architecture, both EXEs published and timestamp/hash checked. See the
+[P4 evidence](../etc/evidence/softpc/m9-t100-s22-p4-reset-scroll.md).
+Await owner acceptance; S22 and T100 remain open.
 
 ## M9 T100 S22 Packet
 

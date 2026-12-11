@@ -78,6 +78,12 @@ NTVDM64 runs the affected path.
 
 ## Recommended next delivery
 
+Update: owner approved F1/F2 as S22 P4. The three-line repair and same-fixture
+x86/x64 negative/positive controls are recorded in the
+[P4 delivery](m9-t100-s22-p4-reset-scroll.md). F1 excludes CPU_40 only from
+the legacy IP compensation, not from the product's enabled CPU implementation.
+The original source-only findings below remain the audit-time record.
+
 First verify F1/F2 using existing reset/video fixtures. If their negative
 controls fail and the minimal changes pass, SoftPC production changes are
 only two reset conditions and one initializer: approximately +3/-3, before
