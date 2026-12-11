@@ -347,7 +347,7 @@ void SbApplyMixer(void);
 IU16 MixerGetVoiceGain(void);
 IU16 MixerGetMidiGain(void);
 
-IBOOL SbInitializeDMA(void);
+void SbInitializeDMA(void);
 
 lib_status DspServiceTransfer(void);
 lib_status DspGetStatus(void);

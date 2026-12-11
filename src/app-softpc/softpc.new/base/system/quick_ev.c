@@ -1015,12 +1015,11 @@ VOID delete_tic_event IFN1(q_ev_handle,  handle )
 }
 
 LOCAL int
-snapshot_capture_list(head, table, entries, capacity, count, hash_head,
+snapshot_capture_list(head, table, entries, count, hash_head,
                       encode)
 t_q_event *head;
 TQ_TABLE table;
 Q_EVENT_SNAPSHOT_ENTRY *entries;
-unsigned long capacity;
 unsigned long *count;
 unsigned long hash_head[];
 Q_SNAPSHOT_ENCODE_CALLBACK encode;
@@ -1031,8 +1030,6 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 	*count = 0;
 	for (ptr = head; ptr != NULL; ptr = ptr->next)
 		++*count;
-	if (*count > capacity)
-		return FALSE;
 	for (i = 0, ptr = head; ptr != NULL; ++i, ptr = ptr->next) {
 		entries[i].time_from_last = ptr->time_from_last;
 		entries[i].original_time = ptr->original_time;
@@ -1066,21 +1063,18 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 }
 
 GLOBAL int
-q_event_snapshot_capture(state, quick_entries, quick_capacity, tick_entries,
-                         tick_capacity, encode)
+q_event_snapshot_capture(state, quick_entries, tick_entries, encode)
 Q_EVENT_SNAPSHOT_STATE *state;
 Q_EVENT_SNAPSHOT_ENTRY *quick_entries;
-unsigned long quick_capacity;
 Q_EVENT_SNAPSHOT_ENTRY *tick_entries;
-unsigned long tick_capacity;
 Q_SNAPSHOT_ENCODE_CALLBACK encode;
 {
 	memset(state, 0, sizeof(*state));
 	if (!snapshot_capture_list(q_list_head, q_ev_hash_table, quick_entries,
-		quick_capacity, &state->quick_entries, state->quick_hash_head,
+		&state->quick_entries, state->quick_hash_head,
 		encode) ||
 	    !snapshot_capture_list(tic_list_head, tic_ev_hash_table, tick_entries,
-		tick_capacity, &state->tick_entries, state->tick_hash_head, encode))
+		&state->tick_entries, state->tick_hash_head, encode))
 		return FALSE;
 	state->next_quick_handle = next_free_handle;
 	state->next_tick_handle = tic_next_free_handle;

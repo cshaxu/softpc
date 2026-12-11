@@ -104,10 +104,7 @@ void ccpu386exitthread()
         fprintf(stderr, "ccpu386exitthread tid:%#x simid %#x TlsGetValue failed (err:%#x)\n", GetCurrentThreadId(), ccpuSimId, GetLastError());
         return;
     }
-    if (!TlsSetValue(ccpuSimId, NULL))
-        fprintf(stderr, "ccpu386exitthread TlsSetValue failed (err:%#x)\n", GetLastError());
-    else
-        free(simstack);     //lose host sim memory for this thread
+    free(simstack);     //lose host sim memory for this thread 
 
     prev = tidlist;
     tp = tidlist->next;  // assume wont lose main thread
@@ -229,18 +226,7 @@ void ccpu386UnsimulateOuter()
 {
     ThreadSimBufPtr simstack;
 
-    if (ccpuSimId == BADID)
-    {
-        fprintf(stderr, "ccpu386UnsimulateOuter id:%#x called with Bad Id\n", GetCurrentThreadId());
-        return;
-    }
     simstack = (ThreadSimBufPtr)TlsGetValue(ccpuSimId);
-    if (simstack == (ThreadSimBufPtr)0 || simstack->level == 0)
-    {
-        fprintf(stderr, "ccpu386UnsimulateOuter has no executor frame\n");
-        return;
-    }
-
     simstack->level = 1;
     ccpu386Unsimulate();
 }

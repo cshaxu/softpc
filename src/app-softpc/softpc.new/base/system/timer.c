@@ -2740,24 +2740,13 @@ long long age;
     }
 }
 
-LOCAL int
+LOCAL void
 snapshot_capture_timer_counter(counter, saved)
 COUNTER_UNIT *counter;
 softpc_device_pit_counter_state *saved;
 {
     struct host_timeval now;
 
-    if (counter->getTime == NULL || counter->state == NULL ||
-        !snapshot_timer_state_id((void (*)())counter->state) ||
-        (counter->statePriorWt != NULL &&
-            !snapshot_timer_state_id((void (*)())counter->statePriorWt)) ||
-        (counter->stateOnGate != NULL &&
-            !snapshot_timer_state_id((void (*)())counter->stateOnGate)) ||
-        (counter->actionOnWtComplete != NULL &&
-            !snapshot_timer_action_id(counter->actionOnWtComplete)) ||
-        (counter->actionOnGateEnabled != NULL &&
-            !snapshot_timer_action_id(counter->actionOnGateEnabled)))
-        return FALSE;
     (*counter->getTime)(&now);
     saved->mode = counter->m;
     saved->bcd = counter->bcd;
@@ -2797,7 +2786,6 @@ softpc_device_pit_counter_state *saved;
     saved->waveform_period = counter->out.period;
     saved->waveform_start_level = counter->out.startLogicLevel;
     saved->waveform_repeats = counter->out.repeatWaveForm;
-    return TRUE;
 }
 
 LOCAL int
@@ -2875,8 +2863,7 @@ softpc_device_pit_state *state;
 
     if (state == NULL || pcu < timers || pcu >= timers + 3) return FALSE;
     for (index = 0; index < 3; index++)
-        if (!snapshot_capture_timer_counter(&timers[index], &state->counter[index]))
-            return FALSE;
+        snapshot_capture_timer_counter(&timers[index], &state->counter[index]);
     state->current_counter = pcu - timers;
     state->ticks_blocked = ticks_blocked;
     state->timer_interrupt_enabled = timer_int_enabled;

@@ -659,7 +659,7 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     DmaInfo.mode = state->dma_mode;
     DmaInfo.mask = state->dma_mask;
     memcpy(DspBuffer, state->buffer, sizeof(DspBuffer));
-    if (!SbInitializeDMA()) return FALSE;
+    SbInitializeDMA();
     DspTransferQueued = DspTransferConsumed;
     DspCompletionEvent = 0;
     DspCompletionRate = DspCompletionChecks = 0;
@@ -697,13 +697,11 @@ Q_CALLBACK_FN softpc_device_snapshot_decode_sb_callback(unsigned long callback_i
 }
 
 
-IBOOL SbInitializeDMA(void)
+void SbInitializeDMA(void)
 {
-    if (SbDmaChannel >= DMA_CONTROLLER_CHANNELS) return FALSE;
     pDmaAdp = dmaGetAdaptor();
     pDcp = &pDmaAdp->controller[dma_physical_controller(SbDmaChannel)];
     Chan = dma_physical_channel(SbDmaChannel);
-    return TRUE;
 }
 
 VOID

@@ -141,12 +141,10 @@ void	    (*temp_func) ();
 
 GLOBAL VOID
 softpc_ccpu_snapshot_capture_sas
-IFN5(
+IFN3(
    softpc_ccpu_sas_state *, state,
    IU8 *, snapshot_memory,
-   uint32_t, snapshot_memory_bytes,
-   IU8 *, snapshot_page_types,
-   uint32_t, snapshot_page_type_bytes
+   IU8 *, snapshot_page_types
 )
 {
    IU32 required_page_type_bytes;
@@ -158,9 +156,7 @@ IFN5(
    state->selectors_set = selectors_set;
    state->code_selector = code_sel;
    state->data_selector = data_sel;
-   if (snapshot_memory == NULL || snapshot_page_types == NULL ||
-       snapshot_memory_bytes != state->memory_bytes ||
-       snapshot_page_type_bytes != required_page_type_bytes)
+   if (snapshot_memory == NULL)
       return;
    memcpy(snapshot_memory, Start_of_M_area, state->memory_bytes);
    memcpy(snapshot_page_types, memory_type, required_page_type_bytes);

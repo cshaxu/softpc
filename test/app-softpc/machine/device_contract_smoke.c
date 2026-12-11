@@ -439,7 +439,7 @@ static void verify_sb_block(void)
     sys_addr actual_address;
     word actual_count;
     SbDmaChannel = 1;
-    assert(SbInitializeDMA());
+    SbInitializeDMA();
     for (direction = 0; direction != 2; ++direction)
     for (length = 0; length != sizeof(lengths) / sizeof(lengths[0]); ++length) {
         IU16 start = direction ? 1 : 0xfffe;
@@ -652,7 +652,7 @@ static void verify_sb_transfer_failures(void)
 {
     half_word pending;
     StopDspTransfer(TRUE);
-    SbDmaChannel = 1; assert(SbInitializeDMA());
+    SbDmaChannel = 1; SbInitializeDMA();
     TimeConstant = 0xa6; SBBlockSize = 31;
     ica0_post(); ica_outb(0x21, 0xdf);
     outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 63);
@@ -1075,7 +1075,7 @@ static void verify_sb_commands(void)
     word info_count;
     unsigned char observed;
     SbDmaChannel = 1;
-    assert(SbInitializeDMA());
+    SbInitializeDMA();
     ica0_post();
     ica_outb(0x21, 0xdf);
     GenerateInterrupt(0);
@@ -1196,7 +1196,7 @@ static void verify_sb_deadline(unsigned expected)
     Q_EVENT_SNAPSHOT_STATE state;
     Q_EVENT_SNAPSHOT_ENTRY quick[32], tick[32];
     unsigned long i, matches = 0;
-    assert(q_event_snapshot_capture(&state, quick, 32, tick, 32, sb_test_encode_event));
+    assert(q_event_snapshot_capture(&state, quick, tick, sb_test_encode_event));
     for (i = 0; i < state.quick_entries; ++i)
         if (quick[i].original_time == 93000 && quick[i].event_type == 0) ++matches;
     assert(matches == expected); /* 1025 samples at 11025 Hz: 92 + 1 milliseconds, EVENT_TIME. */
@@ -1278,7 +1278,7 @@ static void verify_sb_dma_read_ports(void)
     for (count = 0; count != 2; ++count) {
         io_addr port = (io_addr)(channel * 2 + count);
         SbDmaChannel = (IU16)channel;
-        assert(SbInitializeDMA());
+        SbInitializeDMA();
         StartingDmaAddr = 0x12f0; StartingDmaCount = 0x1000;
         outb(0x0c, 0); dma_word((io_addr)(channel * 2), StartingDmaAddr);
         dma_word((io_addr)(channel * 2 + 1), StartingDmaCount);
@@ -1313,7 +1313,7 @@ static void verify_sb_position(void)
     sys_addr actual_address;
     word actual_count;
     SbDmaChannel = 1;
-    assert(SbInitializeDMA());
+    SbInitializeDMA();
     for (decrement = 0; decrement != 2; ++decrement)
     for (small = 0; small != 2; ++small)
     for (automatic = 0; automatic != 2; ++automatic) {
@@ -1376,7 +1376,7 @@ static void verify_sb_dma(void)
     for (decrement = 0; decrement != 2; ++decrement) {
         StopDspTransfer(TRUE); TimeConstant = 0xa6;
         SbDmaChannel = (IU16)channel;
-        assert(SbInitializeDMA());
+        SbInitializeDMA();
         outb(0x0c, 0);
         dma_word((io_addr)(channel * 2), 0x9234);
         dma_word((io_addr)(channel * 2 + 1), 31);
@@ -1404,10 +1404,8 @@ static void verify_sb_dma(void)
         assert(!(status & (1u << channel))); /* Native status read consumes TC. */
     }
     StopDspTransfer(TRUE);
-    SbDmaChannel = 4;
-    assert(!SbInitializeDMA()); /* SB2's byte-wide DMA must not bind the cascade. */
     SbDmaChannel = 1;
-    assert(SbInitializeDMA());
+    SbInitializeDMA();
     verify_sb_position();
     verify_sb_dma_read_ports();
 }

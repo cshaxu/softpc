@@ -57,9 +57,9 @@ extern q_ev_handle add_tic_event IPT3(Q_CALLBACK_FN, func, unsigned long, time, 
 extern q_ev_handle add_q_event_i IPT3(Q_CALLBACK_FN, func, unsigned long, time, long, param);
 extern q_ev_handle add_q_event_t IPT3(Q_CALLBACK_FN, func, unsigned long, time, long, param);
 extern void q_event_snapshot_measure IPT1(Q_EVENT_SNAPSHOT_STATE *, state);
-extern int q_event_snapshot_capture IPT6(Q_EVENT_SNAPSHOT_STATE *, state,
-	Q_EVENT_SNAPSHOT_ENTRY *, quick_entries, unsigned long, quick_capacity,
-	Q_EVENT_SNAPSHOT_ENTRY *, tick_entries, unsigned long, tick_capacity,
+extern int q_event_snapshot_capture IPT4(Q_EVENT_SNAPSHOT_STATE *, state,
+	Q_EVENT_SNAPSHOT_ENTRY *, quick_entries,
+	Q_EVENT_SNAPSHOT_ENTRY *, tick_entries,
 	Q_SNAPSHOT_ENCODE_CALLBACK, encode);
 extern int q_event_snapshot_restore IPT6(const Q_EVENT_SNAPSHOT_STATE *, state,
 	const Q_EVENT_SNAPSHOT_ENTRY *, quick_entries, unsigned long, quick_capacity,

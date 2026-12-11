@@ -31,7 +31,6 @@ static DWORD WINAPI softpc_lifecycle_run(void *opaque)
     softpc_ccpu_lifecycle_observe(NULL, NULL);
     softpc_machine_set_heartbeat(machine, 0);
     softpc_machine_executor_thread_leave(machine);
-    assert(ccpu386SimulateDepth() == 0);
     InterlockedExchange(&softpc_lifecycle_result, (LONG)result);
     return 0u;
 }

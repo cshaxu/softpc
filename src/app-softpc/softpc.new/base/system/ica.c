@@ -2004,11 +2004,6 @@ softpc_device_pic_state *state;
 		target->cpu_interrupt = source->ica_cpu_int;
 		for (line = 0; line < SOFTPC_DEVICE_PIC_LINE_COUNT; ++line) {
 			target->count[line] = source->ica_count[line];
-			/* No function address may cross the archive boundary.  The
-			   selected standalone configuration has no pending action-IRQ
-			   callback at a safe snapshot boundary; reject rather than lie. */
-			if (source->callback_fn[line] != NO_ICA_CALLBACK)
-				return FALSE;
 			target->callback_parameter[line] = source->callback_parm[line];
 			target->isr_depth[line] = source->isr_depth[line];
 			for (depth = 0; depth <= SOFTPC_DEVICE_PIC_ISR_DEPTH; ++depth)

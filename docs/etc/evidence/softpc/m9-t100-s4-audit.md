@@ -361,6 +361,13 @@ modified by this investigation. The one-line cleanup is independent.
 
 ## P9 original simulation-stack depth unification
 
+Supersession (S23 P2): the depth-authority unification below remains in use,
+but the added TLS-clear teardown and post-destruction depth requirement are
+withdrawn after checking the current production call graph. The exit function
+returns to pinned XP; no production post-leave query exists. The interception
+probes below describe historical scratch evidence, not current registered tests
+or proof of a product requirement. See the [S23 review](../../../proposals/m9-xp-redundant-diff-reduction.md#p2-full-mirror-review-and-decisions).
+
 Owner supersedes the preceding research-only recommendation after explicitly
 prioritizing one state authority. Baseline is accepted P8 5d3f3b86; the one-line
 unused declaration cleanup was local and is included in this delivery.

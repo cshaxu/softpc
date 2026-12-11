@@ -142,8 +142,7 @@ softpc_device_archive *archive;
         !resize_entries(&archive->tick_entries, &archive->tick_capacity,
             measured.tick_entries) ||
         !q_event_snapshot_capture(&archive->events, archive->quick_entries,
-            archive->quick_capacity, archive->tick_entries,
-            archive->tick_capacity, encode_callback) ||
+            archive->tick_entries, encode_callback) ||
         !softpc_device_snapshot_capture_pic(&archive->pic) ||
         !softpc_device_snapshot_capture_pit(&archive->pit))
         return FALSE;

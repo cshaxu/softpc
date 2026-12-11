@@ -65,16 +65,13 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     if (archive == NULL) return 0;
     archive->valid = 0;
     lib_memory_set(&sas, 0, sizeof(sas));
-    softpc_ccpu_snapshot_capture_sas(&sas, NULL, 0u, NULL, 0u);
+    softpc_ccpu_snapshot_capture_sas(&sas, NULL, NULL);
     if (sas.memory_bytes == 0u || sas.page_type_bytes == 0u ||
         !softpc_ccpu_archive_allocate(archive, sas.memory_bytes,
             sas.page_type_bytes))
         return 0;
     softpc_ccpu_snapshot_capture_sas(&archive->sas, archive->memory,
-        sas.memory_bytes, archive->page_types, sas.page_type_bytes);
-    if (archive->sas.memory_bytes != sas.memory_bytes ||
-        archive->sas.page_type_bytes != sas.page_type_bytes)
-        return 0;
+        archive->page_types);
     archive->registers.eax = c_getEAX(); archive->registers.ecx = c_getECX();
     archive->registers.edx = c_getEDX(); archive->registers.ebx = c_getEBX();
     archive->registers.esp = c_getESP(); archive->registers.ebp = c_getEBP();
