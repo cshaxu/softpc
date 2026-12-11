@@ -217,6 +217,44 @@ against the fresh build object's embedded compiler date/time:
 | softpc32.exe | Dec 11 2026 13:08:08 | d516caa5654b4c76cd222756621bb22e6c202c01e83034bbd65b30503fcd9e2d |
 | softpc64.exe | Dec 11 2026 13:08:13 | 6c44f01b037918f37ba458f715464736104e45664204386155bdf4df1c1fc9ff |
 
+## P11 owner-requested snapshot migration
+
+Owner requests converting the two named external Win95 snapshots and the
+package snapshot to the current format for manual acceptance, without adding
+legacy handling to production. This is an asset-only P9 follow-up; source and
+test code are unchanged. Disposable build/t100-s22-p11 is limited to 2 GiB,
+ten-minute jobs and sixty seconds per load; remove its scripts and copies.
+
+Read-only debugger sampling of the existing calibrator after ordinary desktop
+execution gives 90/1000/519249/548366 with firstfew=0. Use this measured tuple
+as the new initial estimate in all three files; it is not a reconstruction of
+missing historical calibration. The two SCP6 inputs also lack the later CPU
+debug-pending field, which is explicitly initialized to zero. SCP7 already
+contains that field and preserves it. Existing guest and device payload bytes
+are unchanged: undo only the added fields and header/length changes and each
+result is byte-for-byte identical to its original input.
+
+| Asset | Size before | Size after | New SHA-256 |
+| --- | --- | --- | --- |
+| External desktop snapshot | 18975247 | 18975267 | d83a5cbb0fe14ffd4b1d717504078d53be1c1a39a9b1e42fa431e0c9bf4c019e |
+| External playing-MIDI snapshot | 18979355 | 18979375 | 676022ca1fd4daa9bace6d016642533c39bbd78f12f85da6971b110b2ebbe891 |
+| assets/binary/snapshot | 18700036 | 18700052 | f7a0b97a57efdaa35f9f04e2d8e50ae703e087fe229e1f5c1a8914e64866f22f |
+
+All three candidates actually load and reach the machine's paused rendezvous
+under P9 and again under the current P10 published x64 EXE. The second-run
+harness initially expected the wrong message for an already-stopped machine;
+correct its disposable matcher and rerun all three successfully. This is not
+a new production failure. No resumed MIDI/audio acceptance is claimed by this
+migration; the original paused guest state is retained for the owner's test.
+After validation, check each input still matches its recorded hash, stage
+beside its destination, replace and verify the final hash. The external older
+EXE is replaced by the matching published P10 x64 file, SHA-256
+1c6ac961a7ffd3f24d8207888916120fe4c27ba92a21c4821d73af97ca434af3.
+Configuration and original guest media are not migration outputs. No legacy
+reader or permanent conversion tool is installed. No new build/full-suite run
+is needed for this asset-only operation; the actual load checks and document
+gate are its focused verification. Owned instances exit before scratch cleanup.
+
 ## P6 video glue declaration delivery
 
 Owner approves the four-line declaration-only correction after the read-only

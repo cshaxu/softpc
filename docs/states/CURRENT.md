@@ -28,6 +28,17 @@ Await owner acceptance; S22 and T100 remain open.
 
 ## M9 T100 S22 Packet
 
+Owner approves P11, a P9 asset follow-up: migrate the two named external
+snapshots and assets/binary/snapshot to SCP8 with a disposable converter,
+not a production legacy reader. Preserve existing payload bytes and use
+measured calibration for fields absent from old captures; validate actual
+loads before replacement. Own build/t100-s22-p11: 2 GiB, ten-minute jobs,
+one-minute per-load budget; clean only owned probes. S22 remains open.
+P11 migration is verified: all three SCP8 candidates load and pause with the
+published x64 EXE; original payload-byte preservation and final hashes pass.
+The matching published EXE is copied to the external acceptance directory.
+No production compatibility code; owner manual acceptance remains pending.
+
 Owner approves P10: implement only the 28 re-audited points which reduce
 fixed-XP mirror diff, on the main worktree, with an independent small-five
 commit/push. Mirror source size is not an acceptance metric; non-mirror
