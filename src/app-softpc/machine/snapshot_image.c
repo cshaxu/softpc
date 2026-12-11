@@ -3,8 +3,8 @@
 
 #include "compat/devices/archive.h"
 
-/* Quick-event remainders use microseconds, independent of host calibration. */
-#define SOFTPC_SNAPSHOT_FORMAT 0x36504353u
+/* CPU debug events are distinct from sticky DR6 status. */
+#define SOFTPC_SNAPSHOT_FORMAT 0x37504353u
 
 typedef struct softpc_snapshot_count_stream {
     lib_u64 count;

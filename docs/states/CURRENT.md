@@ -2,42 +2,33 @@
 
 ## Current Work
 
-Owner confirms S21 remains the latest active task: research, design and implement
-restoration of XP SoftPC calibration. The work previously labelled S22 is an
-S20 completion supplement, not a separate subtask. Preserve its delivered
-implementation and the historical commit identity. S19 remains unclosed; T100
-remains open.
+Owner admits T100 S22 to audit the overlapping XP, NTVDM64 and SoftPC mirror,
+including current uncommitted changes, and qualify justified minimal repairs.
+Owner prioritizes the current local-change P1 delivery before the remaining
+three-way difference report. S21 delivery 684c3afe remains awaiting acceptance. S19 remains unclosed; T100
+remains open. The old S22-labelled C-VID commit belongs to the S20 supplement,
+not a previous admission of this S22.
 
-Owner explicitly reopens the same S21 active packet after correcting the
-mislabelled S20 supplement. S21 was never completed or accepted; this restores
-its existing admission, without allocating another S.
-
-Owner additionally authorizes auditing and committing the concurrent small
-worktree changes with S21, including the unused evidfunc.h and j_c_lang.h
-removals, their manifest entries and retained S19 investigation notes. New
-changes are reviewed before staging and receive verification proportional to
-their actual dependency impact; S19 and T100 are not thereby closed.
-
-## M9 T100 S21 Packet
+## M9 T100 S22 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Owner-Reopen |
-| Admission And Approval | Owner: "好，准入S21，调研如何恢复我们softpc的xp校准". Extended by owner goal: "调研设计和实现 恢复 XP SoftPC 原有校准". |
-| Objective | Establish whether the existing XP quick_ev calibration can be correctly wired to current CCPU and lifecycle with minimal mirror differences. |
-| Non-goals | No fixed-ratio delivery, NTVDM queue import, second timer/queue, new thread, Computer Use, original media mutation or floppy-driver re-enablement. |
-| Reference Baseline | 27146290; S19 diagnostic timing results precede the independent S20 C-VID optimization and must not be relabelled as current-baseline measurements. |
-| Candidate Proposal | [XP quick-event calibration research](../proposals/m9-xp-quick-event-calibration.md). |
-| Files And ABI Surface | Existing quick_ev.c algorithm, CCPU calibration counter, Compat clock/lifecycle and necessary queue snapshot representation; no shared-component redesign. |
-| Applicable Rules | Execution, architecture, coding, documentation and source/research policy; fixed XP comparison only, NTVDM64 read-only reference. |
-| Verification | Frozen ledger covering counter units, actual compiled paths, initialization, lifecycle, arithmetic, queue semantics and controlled x86/x64 experiments; driver-disabled paired Win98 replay where needed. |
-| Expected Markers | Source evidence versus runtime proof distinguished; exact proposed XP-relative diff, no unsupported claim that calibration alone guarantees stability. |
-| Asset Needs | Own build/t100-s21; two-hour job and fifteen-minute no-progress budget, 2 GiB new scratch. Preserve S19 paired checkpoints in build/t100-s19 as research inputs and independent investigations. |
-| Reporting Requirements | Feasible minimal design, retained original algorithm, necessary adaptations, mirror/non-mirror/test diff estimates, experiment results and limitations. |
-| Stop Conditions | Do not copy another queue, weaken snapshot/CPU safety checks or expand into unrelated PIT/floppy behavior; qualify before publication. |
-| Exit Criteria | Verified implementation, dual EXE publication, full regression, diff review, commit/push and owner acceptance. No automatic S19/T100 closure. |
-| Original Owner Request | "好，准入S21，调研如何恢复我们softpc的xp校准" |
-| Similar-Issue Sweep | Enumerate quick-event conversion and calibration consumers, reset/pause/resume/state-read/restore/HLT boundaries and all supported CPU/build variants. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner requests three-way XP/NTVDM64/SoftPC overlap audit and inclusion of reasonable uncommitted changes, followed by full build/test/publication/commit/push. |
+| Objective | Minimize justified XP-relative differences and align shared original-defect repairs without conflating project-specific runtime boundaries. |
+| Non-goals | No NTVDM64 or XP writes, guest patches, Computer Use, legacy snapshot compatibility or unrelated shared-component changes. |
+| Reference Baseline | SoftPC 684c3afe plus frozen worktree; XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89; NTVDM64 revision and compared worktree hashes recorded in evidence. |
+| Candidate Proposal | [Three-way mirror audit](../proposals/m9-threeway-xp-mirror-audit.md). |
+| Files And ABI Surface | Overlapping app-softpc/softpc.new bodies; reviewed existing Compat CPU archive, snapshot, tests, CMake and asset changes required by accepted fixes. |
+| Applicable Rules | Execution, architecture, coding, documentation and source/research policy; preserve original provenance and required conditional/line-control structure. |
+| Verification | P1 reviews every current changed path with original/sibling semantics and same-fixture negative controls, then dual cached builds and full background/native tests. The complete file/repair ledger follows in the continuing audit. |
+| Expected Markers | P1 reports justified shared repairs and qualified local changes; continuing audit assigns every overlap a disposition. Source/net, XP-relative and pairwise counts remain distinct. |
+| Asset Needs | Own build/t100-s22, 2 GiB, two-hour jobs and fifteen-minute no-progress budget. Preserve independent S19 and threeway-audit inputs. |
+| Reporting Requirements | Full overlap inventory, remaining necessary differences, evidence per shared fix, actual diff and delivered hashes; no downstream synchronization claim. |
+| Stop Conditions | Do not blindly import sibling patches, erase necessary platform behavior, disturb running jobs or claim token similarity proves behavior. |
+| Exit Criteria | First deliver audited reasonable worktree changes, dual EXE build/publication, full tests, self-review and commit/push. Continue the separate remaining-difference report; do not close S22 or claim whole-corpus completion with P1. |
+| Original Owner Request | Three-way XP, NTVDM64 and SOFTPC mirror audit; minimize mirror diff and unify shared XP bug fixes; include reasonable current uncommitted changes and complete full delivery. |
+| Similar-Issue Sweep | All overlapping mirror files and all active shared-fix consumers, both SPC386/SPC486 test variants and both host widths. |
 
 ## Prior task state
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
@@ -131,6 +122,13 @@ Owner subsequently approves uniform ABI retention and S4 closure. The P97
 restoration candidate is withdrawn; no production change was made.
 
 ## Current Technical Baseline
+
+S22 P1 qualifies the current shared XP CPU/CRTC convergence changes and SCP7
+asset: dual cached EXEs published, 424/424 tests pass without retry or skip.
+Production +66/-27; tests +525/-13; no public-eight-tree change.
+See [P1 evidence](../proposals/m9-threeway-xp-mirror-audit.md#p1-qualification-and-self-review).
+The remaining three-way difference audit continues; S22 and T100 stay open.
+
 
 S21 P3 implements the existing XP calibration with executor-owned samples,
 aligned lifecycle windows and time-domain snapshot countdowns (SCP6; no legacy

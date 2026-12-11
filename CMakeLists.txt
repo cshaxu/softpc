@@ -511,6 +511,33 @@ target_include_directories(softpc-cpu-profile-smoke PRIVATE
 target_compile_definitions(softpc-cpu-profile-smoke PRIVATE SPC486)
 add_test(NAME "app-softpc/softpc.new/base/ccpu386/cpu_profile_spc486" COMMAND softpc-cpu-profile-smoke)
 
+add_executable(softpc-x87-span-smoke test/app-softpc/softpc.new/base/ccpu386/x87_span_smoke.c)
+target_link_libraries(softpc-x87-span-smoke PRIVATE softpc-vm)
+target_include_directories(softpc-x87-span-smoke PRIVATE
+    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+add_test(NAME "app-softpc/softpc.new/base/ccpu386/x87_span_spc486" COMMAND softpc-x87-span-smoke)
+set_tests_properties("app-softpc/softpc.new/base/ccpu386/x87_span_spc486" PROPERTIES TIMEOUT 120)
+
+add_executable(softpc-x87-page-smoke test/app-softpc/softpc.new/base/ccpu386/x87_page_smoke.c)
+target_link_libraries(softpc-x87-page-smoke PRIVATE softpc-vm)
+target_include_directories(softpc-x87-page-smoke PRIVATE
+    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+add_test(NAME "app-softpc/softpc.new/base/ccpu386/x87_page_spc486" COMMAND softpc-x87-page-smoke)
+set_tests_properties("app-softpc/softpc.new/base/ccpu386/x87_page_spc486" PROPERTIES TIMEOUT 120)
+
+add_executable(softpc-bit-index-smoke test/app-softpc/softpc.new/base/ccpu386/bit_index_smoke.c)
+target_link_libraries(softpc-bit-index-smoke PRIVATE softpc-vm)
+target_include_directories(softpc-bit-index-smoke PRIVATE
+    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+add_test(NAME "app-softpc/softpc.new/base/ccpu386/bit_index_spc486" COMMAND softpc-bit-index-smoke)
+set_tests_properties("app-softpc/softpc.new/base/ccpu386/bit_index_spc486" PROPERTIES TIMEOUT 120)
+
+add_executable(softpc-tss-debug-smoke test/app-softpc/softpc.new/base/ccpu386/tss_debug_smoke.c)
+target_link_libraries(softpc-tss-debug-smoke PRIVATE softpc-vm)
+target_include_directories(softpc-tss-debug-smoke PRIVATE
+    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+add_test(NAME "app-softpc/softpc.new/base/ccpu386/tss_debug_spc486" COMMAND softpc-tss-debug-smoke)
+
 # A test-only archive compiles the same source lists without the 486 extension.
 # Product and integration targets always retain the production archive above.
 add_library(softpc-machine-spc386 STATIC)
@@ -529,7 +556,7 @@ endforeach()
 target_link_libraries(softpc-machine-spc386 PRIVATE storage base audio-pcm audio-midi)
 get_target_property(cpu_test_links softpc-vm LINK_LIBRARIES)
 list(REMOVE_ITEM cpu_test_links softpc-machine)
-foreach(probe IN ITEMS cpu-profile bios-access machine)
+foreach(probe IN ITEMS cpu-profile bios-access machine x87-span x87-page bit-index tss-debug)
     string(REPLACE "-" "_" test_name "${probe}")
     get_target_property(sources softpc-${probe}-smoke SOURCES)
     add_executable(softpc-${probe}-spc386-smoke ${sources} $<TARGET_OBJECTS:softpc-vm>)
@@ -542,6 +569,9 @@ foreach(probe IN ITEMS cpu-profile bios-access machine)
     add_test(NAME "${test_owner}/${test_name}_spc386" COMMAND softpc-${probe}-spc386-smoke)
     set_tests_properties("${test_owner}/${test_name}_spc386" PROPERTIES
         TIMEOUT 120)
+endforeach()
+foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke)
+    target_link_options(${target} PRIVATE -Wl,--wrap=Int1_t -Wl,--wrap=Int1_f)
 endforeach()
 target_link_options(softpc-bios-access-spc386-smoke PRIVATE -Wl,--wrap=xtrn2phy)
 foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke)
@@ -729,7 +759,10 @@ set_tests_properties("checks/inward_component_boundaries/selftest" PROPERTIES LA
 # Smoke tests intentionally use assert() for both the operation and its
 # postcondition.  Keep those checks live even when validating an optimized
 # machine library; production targets retain their normal Release NDEBUG.
-set(SOFTPC_TEST_TARGETS softpc-chain2-rule-smoke softpc-host-environment-smoke softpc-gdp-state-smoke
+set(SOFTPC_TEST_TARGETS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
+    softpc-bit-index-smoke softpc-bit-index-spc386-smoke
+    softpc-x87-page-smoke softpc-x87-page-spc386-smoke
+    softpc-x87-span-smoke softpc-x87-span-spc386-smoke softpc-chain2-rule-smoke softpc-host-environment-smoke softpc-gdp-state-smoke
     softpc-bios-access-smoke softpc-cpu-profile-smoke
     softpc-cpu-profile-spc386-smoke softpc-bios-access-spc386-smoke softpc-machine-spc386-smoke
     softpc-pit-smoke
@@ -895,7 +928,11 @@ foreach(kind IN ITEMS pcm midi)
         target_compile_options(softpc-test-${kind} PRIVATE -UNDEBUG)
     endif()
 endforeach()
-foreach(target IN ITEMS softpc-bios-access-smoke softpc-cpu-profile-smoke
+foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
+    softpc-bit-index-smoke softpc-bit-index-spc386-smoke
+        softpc-x87-page-smoke softpc-x87-page-spc386-smoke
+        softpc-x87-span-smoke softpc-x87-span-spc386-smoke
+        softpc-bios-access-smoke softpc-cpu-profile-smoke
         softpc-cpu-profile-spc386-smoke softpc-bios-access-spc386-smoke softpc-machine-spc386-smoke
         softpc-machine-smoke softpc-dual-media-smoke
         softpc-partition-image-smoke softpc-pit-smoke softpc-irq-smoke

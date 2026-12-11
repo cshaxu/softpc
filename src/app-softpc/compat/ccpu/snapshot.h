@@ -42,6 +42,7 @@ typedef struct softpc_ccpu_execution_state {
     uint32_t test_registers[SOFTPC_CCPU_TEST_REGISTER_COUNT];
     uint32_t interrupt_map;
     uint32_t start_trap;
+    uint32_t debug_exception_pending;
 } softpc_ccpu_execution_state;
 
 typedef struct softpc_ccpu_instruction_break_state {

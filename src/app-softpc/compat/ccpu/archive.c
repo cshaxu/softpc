@@ -266,6 +266,7 @@ static lib_status snapshot_write_execution(const softpc_ccpu_execution_state *st
         state->test_registers, SOFTPC_CCPU_TEST_REGISTER_COUNT);
     if (status != LIB_STATUS_OK) return status;
     SNAPSHOT_WRITE(state->interrupt_map); SNAPSHOT_WRITE(state->start_trap);
+    SNAPSHOT_WRITE(state->debug_exception_pending);
     return LIB_STATUS_OK;
 }
 
@@ -280,6 +281,8 @@ static lib_status snapshot_read_execution(softpc_ccpu_execution_state *state,
         state->test_registers, SOFTPC_CCPU_TEST_REGISTER_COUNT);
     if (status != LIB_STATUS_OK) return status;
     SNAPSHOT_READ(state->interrupt_map); SNAPSHOT_READ(state->start_trap);
+    SNAPSHOT_READ(state->debug_exception_pending);
+    if (state->debug_exception_pending > 1u) return LIB_STATUS_INVALID_ARGUMENT;
     return LIB_STATUS_OK;
 }
 

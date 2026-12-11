@@ -1,8 +1,10 @@
 #include "../../../fixture_execution.h"
 #include "compat/ccpu/abi.h"
+#include "compat/ccpu/lifecycle.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
+#include "ica.h"
 #undef const
 #include "../../../fixture_cleanup.h"
 #include <setjmp.h>
@@ -22,7 +24,8 @@ extern void __real_PF(IU16 error, IU16 code);
 extern ISM32 __real_ica_intack(IU32 *hook);
 extern void __real_do_intrupt(IU16 vector, IBOOL privilege, IBOOL error, IU16 code);
 static jmp_buf page_fault;
-static int checking_page, checking_npx, ack, dispatched, failures;
+static int checking_page, checking_ack, ack, dispatched, failures;
+static lib_u32 ack_count, dispatch_count;
 static IU16 fault_error;
 #ifdef SPC486
 enum { profile486 = 1 };
@@ -41,13 +44,15 @@ void __wrap_PF(IU16 error, IU16 code)
 }
 ISM32 __wrap_ica_intack(IU32 *hook)
 {
-    if (!checking_npx) return __real_ica_intack(hook);
+    if (!checking_ack) return __real_ica_intack(hook);
+    ++ack_count;
     *hook = 0;
     return ack;
 }
 void __wrap_do_intrupt(IU16 vector, IBOOL privilege, IBOOL error, IU16 code)
 {
-    if (!checking_npx) { __real_do_intrupt(vector, privilege, error, code); return; }
+    if (!checking_ack) { __real_do_intrupt(vector, privilege, error, code); return; }
+    ++dispatch_count;
     dispatched = vector;
 }
 
@@ -208,7 +213,7 @@ static void write_protect(void)
 static void npx_acknowledgement(void)
 {
     c_setEFLAGS(0x202);
-    checking_npx = 1;
+    checking_ack = 1;
     for (unsigned valid = 0; valid < 2; ++valid) {
         ack = valid ? 0x75 : -1;
         dispatched = -1;
@@ -217,7 +222,30 @@ static void npx_acknowledgement(void)
         CHECK(dispatched == (valid ? 0x75 : -1));
         CHECK(!NpxIntrNeeded);
     }
-    checking_npx = 0;
+    checking_ack = 0;
+    c_setEFLAGS(2);
+}
+
+static void hardware_acknowledgement(softpc_machine *machine)
+{
+    const lib_i32 vectors[] = {-1, 0, 255};
+    const lib_u8 code[] = {0x90, 0xe9, 0xfc, 0x00}; /* NOP; JMP 7100 */
+    for (lib_u32 i = 0; i < 3; ++i) {
+        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        assert(c_setCS(0) == 0 && c_setSS(0) == 0);
+        c_setEIP(0x7000); c_setESP(0x9000); c_setEFLAGS(0x202);
+        lib_memory_copy(c_GetPhyAdd(0x7000), code, sizeof(code));
+        sas_storew(0x7100, 0xfeeb);
+        ack = vectors[i]; dispatched = -1;
+        ack_count = dispatch_count = 0; checking_ack = 1;
+        *softpc_ccpu_interrupt_map_address() |= CPU_HW_INT_MASK;
+        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
+            0x7100) == SOFTPC_MACHINE_OK);
+        checking_ack = 0;
+        CHECK(ack_count == 1 && dispatch_count == (i != 0));
+        CHECK(dispatched == vectors[i]);
+        CHECK((*softpc_ccpu_interrupt_map_address() & CPU_HW_INT_MASK) == 0);
+    }
     c_setEFLAGS(2);
 }
 
@@ -238,6 +266,7 @@ int main(void)
     privilege_gates(machine);
     write_protect();
     npx_acknowledgement();
+    hardware_acknowledgement(machine);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(options.floppy_path));
     printf("SPC%u actual CPU dispatch/paging/NPX, 16 privilege gates: %d failures\n", profile486 ? 486 : 386, failures);

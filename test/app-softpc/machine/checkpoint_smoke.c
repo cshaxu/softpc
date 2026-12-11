@@ -361,6 +361,9 @@ static void verify_cpu_side_state(void)
     CCPU_DR[6] = 0u;
     check_for_inst_exception(0x1234u);
     assert(CCPU_DR[6] == 0u && nr_inst_break == 0u);
+    assert(debug_exception_pending);
+    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
+    assert(!debug_exception_pending);
 
     c_setEFLAGS(2u); /* Observe deferred NPX delivery without entering an ISR. */
     NpxFIP = 0x12345678u;
@@ -468,6 +471,8 @@ static void verify_snapshot_archive(void)
     CCPU_DR[0] = 0x1234u;
     CCPU_DR[7] = 1u;
     setup_breakpoints();
+    check_for_inst_exception(0x1234u);
+    assert(debug_exception_pending);
     for (index = 0; index < 8u; ++index) {
         fpu_stack[index].fpvalue = (index & 1u ? -1.25 : 1.25) * (index + 1u);
         fpu_stack[index].tagvalue = index & 1u;
@@ -516,6 +521,7 @@ static void verify_snapshot_archive(void)
     assert(decoded.valid == 0);
     assert(decoded.registers.eax == image.ccpu.registers.eax);
     assert(decoded.execution.interrupt_map == image.ccpu.execution.interrupt_map);
+    assert(decoded.execution.debug_exception_pending == 1u);
     assert(decoded.debug.instruction_break_count ==
         image.ccpu.debug.instruction_break_count);
     assert(decoded.tlb.entries[0][0].linear_page ==
@@ -565,7 +571,7 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == '6');
+    assert(image_stream.bytes[3] == '7');
     image_stream.bytes[3] ^= 0xffu;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
@@ -582,6 +588,7 @@ static void verify_snapshot_archive(void)
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.offset == image_stream.byte_count);
     assert(decoded_image.ccpu.valid != 0);
+    assert(decoded_image.ccpu.execution.debug_exception_pending == 1u);
     assert(decoded_image.entry.halted == image.entry.halted);
     assert(decoded_image.entry.trap == image.entry.trap);
     assert(lib_memory_compare(decoded_image.ccpu.memory, image.ccpu.memory,
@@ -594,6 +601,7 @@ static void verify_snapshot_archive(void)
     NpxIntrNeeded = FALSE;
     c_setEAX(0u);
     c_setEIP(0u);
+    debug_exception_pending = FALSE;
     CCPU_DR[0] = CCPU_DR[7] = 0u;
     setup_breakpoints();
     lib_memory_set(fpu_stack, 0, sizeof(fpu_stack));
@@ -609,6 +617,7 @@ static void verify_snapshot_archive(void)
     assert(softpc_device_snapshot_restore_floppy_host(
         &(softpc_device_floppy_host_state){{4u, 0u}}));
     assert(softpc_snapshot_image_restore(&image, &restored) == LIB_STATUS_OK);
+    assert(debug_exception_pending);
     {
         softpc_device_floppy_host_state floppy;
         softpc_device_snapshot_capture_floppy_host(&floppy);

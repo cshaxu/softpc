@@ -732,16 +732,16 @@ void recalc_text IFN1(int, height)
                 scan_lines = 200; /* Low res text mode */
         else if (video_adapter == VGA && getVM())
         {
-                half_word index, low, high;
+                half_word index, low, overflow, control;
+                io_addr port = sas_w_at_no_check(VID_INDEX);
                 /* BIOS sees this VM's CRTC, not the physical display. */
-                inb(EGA_CRTC_INDEX, &index);
-                outb(EGA_CRTC_INDEX, 0x12);
-                inb(EGA_CRTC_DATA, &low);
-                outb(EGA_CRTC_INDEX, 7);
-                inb(EGA_CRTC_DATA, &high);
-                outb(EGA_CRTC_INDEX, index);
-                scan_lines = low | ((high & 2) << 7) | ((high & 0x40) << 3);
-                scan_lines = ((scan_lines + 1) << EGA_GRAPH.multiply_vert_by_two) + 1;
+                inb(port, &index);
+                outb(port, 0x12); inb(port + 1, &low);
+                outb(port, 7); inb(port + 1, &overflow);
+                outb(port, 0x17); inb(port + 1, &control);
+                outb(port, index);
+                scan_lines = low | ((overflow & 2) << 7) | ((overflow & 0x40) << 3);
+                scan_lines = ((scan_lines + 1) << ((control >> 2) & 1)) + 1;
         }
         else
                 scan_lines = get_screen_height() + 1;

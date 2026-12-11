@@ -2220,18 +2220,24 @@ extern void c_setCPL(ISM32 value);
 extern void (*host_simulate_func)(void);
 static IU8 virtual_crtc[256], virtual_index, initial_index;
 static unsigned virtual_height_reads;
+static IU16 virtual_port;
+static int virtual_height_check;
 static void execute_virtual_crtc(void)
 {
     IU16 port = (IU16)c_getEDX();
     IU8 value = (IU8)c_getEAX();
-    assert(port == 0x3d4 || port == 0x3d5);
+    assert(port == 0x3d4 || port == 0x3d5 ||
+        port == virtual_port || port == virtual_port + 1);
     if (c_getEIP() == 0x3020) {
-        if (port == 0x3d5 && (virtual_index == 7 || virtual_index == 0x12))
+        if ((port & 1u) && (virtual_index == 7 || virtual_index == 0x12 || virtual_index == 0x17)) {
+            if (virtual_height_check && virtual_height_reads < 3)
+                assert(port == virtual_port + 1);
             ++virtual_height_reads;
-        c_setEAX(port == 0x3d4 ? virtual_index : virtual_crtc[virtual_index]);
+        }
+        c_setEAX(!(port & 1u) ? virtual_index : virtual_crtc[virtual_index]);
     } else {
         assert(c_getEIP() == 0x3050);
-        if (port == 0x3d4) {
+        if (!(port & 1u)) {
             if (value == 9 && virtual_height_reads != 0)
                 assert(virtual_index == initial_index); /* Read preserves index. */
             virtual_index = value;
@@ -2242,12 +2248,13 @@ static void verify_virtual_text_height(void)
 {
     static const unsigned heights[] = { 8, 14, 16 };
     static const unsigned extents[] = { 399, 599 };
-    unsigned mode, scale, extent, font;
+    unsigned mode, scale, extent, font, monochrome;
     IU32 flags = c_getEFLAGS(), cr0 = c_getCR0();
     void (*simulate)(void) = host_simulate_func;
     host_simulate_func = execute_virtual_crtc;
     c_setCR0((cr0 | 1u) & ~0x80000000u);
     for (mode = 0; mode < 3; ++mode)
+    for (monochrome = 0; monochrome < 2; ++monochrome)
     for (scale = 0; scale < 2; ++scale)
     for (extent = 0; extent < 2; ++extent)
     for (font = 0; font < 3; ++font) {
@@ -2256,15 +2263,19 @@ static void verify_virtual_text_height(void)
         video_adapter = mode == 2 ? EGA : VGA;
         set_screen_height(479);
         set_pc_pix_height(1);
-        EGA_GRAPH.multiply_vert_by_two = scale;
+        EGA_GRAPH.multiply_vert_by_two = mode == 1 ? !scale : scale;
         /* Mode 7 avoids EGA's separate 200-line low-resolution rule. */
         c_sas_store(0x449, 7); c_sas_storew(0x44a, 80);
+        virtual_port = monochrome ? 0x3b4 : 0x3d4;
+        c_sas_storew(0x463, virtual_port);
         virtual_index = initial_index = 0x18;
         lib_memory_set(virtual_crtc, 0, sizeof(virtual_crtc));
         virtual_crtc[0x12] = (IU8)extents[extent];
+        virtual_crtc[0x17] = (IU8)(scale << 2);
         virtual_crtc[7] = (IU8)(((extents[extent] & 0x100) >> 7) |
             ((extents[extent] & 0x200) >> 3));
         virtual_height_reads = 0;
+        virtual_height_check = mode == 1;
         c_setVM(mode != 0); c_setCPL(mode != 0 ? 3 : 0);
         recalc_text((int)heights[font]);
         scan_lines = mode == 1 ? ((extents[extent] + 1) << scale) + 1 :
@@ -2273,7 +2284,7 @@ static void verify_virtual_text_height(void)
         assert(c_sas_hw_at(0x484) == rows - 1);
         assert(c_sas_hw_at(0x485) == heights[font]);
         assert(c_sas_w_at(0x44c) == rows * 160);
-        if (mode == 1) assert(virtual_height_reads >= 2);
+        if (mode == 1) assert(virtual_height_reads >= 3);
     }
     c_setVM(0); c_setCPL(0); c_setEFLAGS(flags); c_setCR0(cr0);
     host_simulate_func = simulate;

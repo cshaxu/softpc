@@ -432,6 +432,7 @@ IFN1(
     }
     state->interrupt_map = cpu_interrupt_map;
     state->start_trap = start_trap;
+    state->debug_exception_pending = debug_exception_pending;
 }
 
 GLOBAL VOID
@@ -448,6 +449,7 @@ IFN1(
     }
     cpu_interrupt_map = state->interrupt_map;
     start_trap = state->start_trap;
+    debug_exception_pending = state->debug_exception_pending;
     quick_mode = FALSE;
 }
 
@@ -4288,9 +4290,8 @@ TYPEFF_3:
       }
 
    /* check for debug traps */
-   if ( GET_DR(DR_DSR) &
-	(DSR_BT_MASK | DSR_B3_MASK | DSR_B2_MASK | DSR_B1_MASK |
-	 DSR_B0_MASK) )
+   if ( debug_exception_pending )
+#line 4387
       {
       Int1_t();   /* at least one breakpoint set from:-
 		     T-bit or DATA Breakpoints */
@@ -4299,7 +4300,8 @@ TYPEFF_3:
    if ( nr_inst_break && GET_RF() == 0 )
       {
       check_for_inst_exception(GET_CS_BASE() + GET_EIP());
-      if ( GET_DR(DR_DSR) )
+      if ( debug_exception_pending )
+#line 4396
 	 {
 	 Int1_f();   /* a CODE Breakpoint triggered */
 	 }
@@ -4633,6 +4635,8 @@ LOCAL VOID
       SET_DR(DR_DAR2, 0);   /* Really Undefined */
       SET_DR(DR_DAR3, 0);   /* Really Undefined */
       SET_DR(DR_DSR, 0);    /* Really Undefined */
+      debug_exception_pending = FALSE;
+#line 4783
       MOV_DR((IU32) DR_DCR, (IU32) 0);   /* Disable Breakpoints */
 
       SET_TR(TR_TCR, 0);   /* Really Undefined */
@@ -4707,6 +4711,8 @@ LOCAL VOID
    GLOBAL VOID
    c_cpu_continue IFN0()
       {
+      debug_exception_pending = FALSE;
+#line 4855
 #if defined(NTVDM) || defined(SOFTPC_CCPU_TLS_SIMSTACK)
       ccpu386GotoThrdExptnPt();
 #else

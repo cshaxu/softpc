@@ -18,8 +18,10 @@ allocates a numeric task identifier.
 
 ## Previously admitted
 
-T100 S21 investigates [XP quick-event calibration](../proposals/m9-xp-quick-event-calibration.md)
-is active. The remaining C-VID local storage delivery is an S20 completion supplement, not a separate S22. S20 P1 at 27146290 is owner-accepted and closed. The previously admitted [S19 startup investigation](../proposals/m9-desktop-startup-hang.md)
+T100 S22 [three-way mirror audit](../proposals/m9-threeway-xp-mirror-audit.md) is active; S21 is delivered and awaiting acceptance.
+
+T100 S21 delivers [XP quick-event calibration](../proposals/m9-xp-quick-event-calibration.md)
+and awaits acceptance. The remaining C-VID local storage delivery is an S20 completion supplement, not a separate S22. S20 P1 at 27146290 is owner-accepted and closed. The previously admitted [S19 startup investigation](../proposals/m9-desktop-startup-hang.md)
 remains unclosed and is preserved separately; it is not a newly numbered candidate.
 
 Td S25 [script migration](../proposals/m9-maintenance-script-migration.md)

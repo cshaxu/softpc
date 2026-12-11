@@ -1,0 +1,127 @@
+#include "../../../fixture_execution.h"
+#include "compat/ccpu/abi.h"
+#include "insignia.h"
+#include "host_def.h"
+#include "sas.h"
+#undef const
+#include "../../../fixture_cleanup.h"
+#include <stdio.h>
+
+extern IU8 *c_GetPhyAdd(IU32 address);
+
+/* Six widths, reads/writes, and six mapping controls. Real guest #PF delivery
+ * and a same-page reference check both permissions and noncontiguous data. */
+static lib_i32 page_case(softpc_machine *machine, lib_u32 group, lib_bool read,
+    lib_u32 mode, lib_u8 reference[108])
+{
+    static const lib_u32 spans[] = {8, 10, 14, 28, 94, 108};
+    lib_u32 span = spans[group], offset = mode ? 0xffcu : 0x800u;
+    lib_u32 address = 0x400000u + offset;
+    lib_bool wide = group == 3 || group == 5;
+    lib_bool fault = mode == 2 || mode == 4 || mode == 5 || (mode == 3 && !read);
+    lib_u8 input[108] = {0}, output[108] = {0}, guard[108];
+    lib_u8 program[32] = {0xdb, 0xe3, 0xd9, 0xe8}; /* FNINIT; FLD1 */
+    lib_u32 length = 4, first_count = mode ? 4u : span;
+    lib_bool ok;
+    lib_u8 *first, *second, *wrong;
+
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    sas_disable_20_bit_wrapping();
+    first = c_GetPhyAdd(0x200000); second = c_GetPhyAdd(0x203000);
+    wrong = c_GetPhyAdd(0x201000);
+    lib_memory_set(guard, 0xa5, sizeof(guard));
+    lib_memory_copy(wrong, guard, sizeof(guard));
+    if (!read) lib_memory_set(input, 0x5a, sizeof(input));
+    else if (group == 0) { input[6] = 0xf0; input[7] = 0x3f; } /* double 1 */
+    else if (group == 1) { input[7] = 0x80; input[8] = 0xff; input[9] = 0x3f; }
+    else {
+        input[0] = 0x7f; input[1] = 2;
+        input[wide ? 8 : 4] = 0xff; input[wide ? 9 : 5] = 0xff;
+    }
+    lib_memory_copy(first + offset, input, first_count);
+    lib_memory_copy(second, input + first_count, span - first_count);
+    lib_memory_set(c_GetPhyAdd(0x1800), 0, 108);
+
+    /* Identity-map code, descriptors and stack; map the operand's second
+     * linear page to a nonadjacent physical page, leaving a poison guard. */
+    lib_memory_set(c_GetPhyAdd(0x300000), 0, 0x3000);
+    sas_storedw(0x300000, 0x301007);
+    sas_storedw(0x300004, 0x302007);
+    for (lib_u32 i = 0; i < 1024; ++i) sas_storedw(0x301000 + i * 4, i * 4096 + 7);
+    sas_storedw(0x302000, 0x200000 | (mode == 5 ? 3 : 7));
+    sas_storedw(0x302004, mode == 2 ? 0 : 0x203000 | (mode == 3 ? 5 : mode == 4 ? 3 : 7));
+    sas_storedw(0x10018, 0x0000ffff); sas_storedw(0x1001c, 0x0000fa00);
+    sas_storedw(0x10020, 0x0000ffff); sas_storedw(0x10024, 0x00cff200);
+    c_setGDT_BASE_LIMIT(0x10000, 0x27);
+    /* #PF stays at CPL3 so this test needs no independent TSS machinery. */
+    sas_storedw(0x12000 + 14 * 8, 0x001b7100);
+    sas_storedw(0x12004 + 14 * 8, 0x00008e00);
+    c_setIDT_BASE_LIMIT(0x12000, 14 * 8 + 7);
+    if (wide) program[length++] = 0x66;
+    program[length++] = 0x67;
+    program[length++] = group == 1 ? 0xdb : (group == 2 || group == 3) ? 0xd9 : 0xdd;
+    program[length++] = group == 0 ? (read ? 0x05 : 0x15) :
+        group == 1 ? (read ? 0x2d : 0x3d) : (read ? 0x25 : 0x35);
+    lib_memory_copy(program + length, &address, 4); length += 4;
+    if (read) {
+        if (wide) program[length++] = 0x66;
+        program[length++] = (group == 2 || group == 3) ? 0xd9 : 0xdd;
+        program[length++] = group < 2 ? 0x1e : 0x36;
+        program[length++] = 0; program[length++] = 0x18;
+    }
+    program[length++] = 0xe9;
+    program[length] = (lib_u8)(0x100u - length - 2u); program[length + 1] = 0; length += 2;
+    lib_memory_copy(c_GetPhyAdd(0x7000), program, length);
+    sas_store(0x7100, 0xeb); sas_store(0x7101, 0xfe);
+    c_setCR3(0x300000); c_setCR0((c_getCR0() | 0x80000001ul) & ~0xcu);
+    c_setCPL(0); c_setEFLAGS(2); c_setCPL(3);
+    assert(c_setCS(0x1b) == 0 && c_setSS(0x23) == 0 && c_setDS(0x23) == 0);
+    c_setESP(0x9000); c_setEIP(0x7000);
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
+        0x7100) == SOFTPC_MACHINE_OK);
+    ok = c_getESP() == (fault ? 0x8ff0u : 0x9000u);
+    if (fault) {
+        lib_u32 error = (mode == 2 ? 4u : 5u) | (read ? 0u : 2u);
+        ok = ok && sas_dw_at(0x8ff0) == error && sas_dw_at(0x8ff4) == 0x7004;
+        ok = ok && c_getCR2() == (mode == 5 ? address : address + span - 1);
+    }
+    ok = ok && lib_memory_compare(wrong, guard, sizeof(guard)) == 0;
+    if (fault || read) {
+        ok = ok && lib_memory_compare(first + offset, input, first_count) == 0;
+        ok = ok && lib_memory_compare(second, input + first_count, span - first_count) == 0;
+    }
+    if (!fault) {
+        lib_u32 count = read && group < 2 ? 8u : span;
+        if (read) lib_memory_copy(output, c_GetPhyAdd(0x1800), count);
+        else {
+            lib_memory_copy(output, first + offset, first_count);
+            lib_memory_copy(output + first_count, second, span - first_count);
+        }
+        if (mode == 0) lib_memory_copy(reference, output, count);
+        else ok = ok && lib_memory_compare(output, reference, count) == 0;
+        if (group < 2 && read) ok = ok && output[6] == 0xf0 && output[7] == 0x3f;
+    }
+    printf("x87 span=%u %s mapping=%u: %s\n", span, read ? "read" : "write", mode, ok ? "PASS" : "FAIL");
+    return !ok;
+}
+
+int main(void)
+{
+    softpc_machine_options options = { "x87-page.img", NULL };
+    softpc_machine *machine = NULL;
+    lib_u8 boot[512] = {0xeb, 0xfe};
+    lib_i32 failures = 0;
+    FILE *file = fopen(options.floppy_path, "wb");
+    assert(file); boot[510] = 0x55; boot[511] = 0xaa;
+    assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot)); assert(fclose(file) == 0);
+    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+    for (lib_u32 group = 0; group < 6; ++group)
+    for (lib_u32 read = 0; read < 2; ++read) {
+        lib_u8 reference[108] = {0};
+        for (lib_u32 mode = 0; mode < 6; ++mode)
+            failures += page_case(machine, group, (lib_bool)read, mode, reference);
+    }
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(softpc_test_remove_image(options.floppy_path));
+    return failures != 0;
+}
