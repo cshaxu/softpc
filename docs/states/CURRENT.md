@@ -13,6 +13,9 @@ Owner approves S22 P2: verify the candidate list, remove proven redundant
 #line and meaningless differences while retaining compact exclusions; use
 dual cached builds and object-equivalence evidence for the small delivery.
 NTVDM64 remains read-only. See the P2 scope in the linked proposal.
+Owner accepts P2 at fe4d5d71 and requests continued source-level audit of
+necessary boundaries versus unaligned XP repairs. The proposal links the
+remaining audit and minimal candidates; no further implementation is implied.
 
 ## M9 T100 S22 Packet
 

@@ -193,3 +193,11 @@ NTVDM64 comparisons fall by 72 lines. Dual full builds and 8/8 scoped gates
 pass; 1,776 non-timestamp objects are byte-identical. Dual EXEs are published.
 The fresh candidate screen has 61 files; it is not a claim of 61 equivalent
 preprocessor programs. NTVDM64 alignment advice is read-only. S22 remains open.
+
+## Owner-accepted P2 and continuing source audit
+
+Owner accepts P2 and requests individual remaining-boundary and shared-repair
+explanations before further changes. [Remaining audit and minimal proposals](../etc/evidence/softpc/m9-t100-s22-remaining-audit.md)
+records the refreshed inventory, necessary runtime boundaries, asymmetric
+repairs, equivalent repairs, and explicit dynamic proof still required.
+This continuation changes no production source, test, artifact or sibling.
