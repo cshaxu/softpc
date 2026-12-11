@@ -100,10 +100,37 @@ static void verify_calibrated_archive(void)
     assert(state.quick_delay_us == 1000 && state.quick_entries == 1);
     q_event_init();
     assert(q_event_snapshot_restore(&state, entries, 1, NULL, 0, decode));
-    assert(countdown == 100 && calc_q_time_for_inst(countdown) == 1000);
+    assert(countdown == 10000 && calc_q_time_for_inst(countdown) == 1000);
     /* A second host speed must not change the saved event's time remainder. */
     for (tick = 0; tick < FIRSTFEW; ++tick) sample(1000000, 50000);
     assert(countdown == 20000 && calc_q_time_for_inst(countdown) == 1000);
+    sample(250000, 50000);
+    assert(countdown == 5000 && calc_q_time_for_inst(countdown) == 1000);
+    assert(q_event_snapshot_capture(&state, entries, 1, NULL, 0, encode));
+    q_event_init();
+    assert(q_event_snapshot_restore(&state, entries, 1, NULL, 0, decode));
+    assert(countdown == 5000 && calc_q_time_for_inst(countdown) == 1000);
+    /* Invalid calibration must not replace the live queue or countdown. */
+    {
+        IU32 *fields[] = { &state.calibration_usec, &state.calibration_jump,
+            &state.calibration_real, &state.calibration_ideal };
+        unsigned i;
+        for (i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
+            IU32 saved = *fields[i];
+            *fields[i] = 0;
+            assert(!q_event_snapshot_restore(&state, entries, 1, NULL, 0, decode));
+            assert(countdown == 5000 && q_list_head->param == 7);
+            *fields[i] = saved;
+        }
+    }
+    /* An early snapshot retains the original uncalibrated semantics. */
+    q_event_init();
+    assert(add_q_event_t(callback, 1000, 7) != 0);
+    assert(q_event_snapshot_capture(&state, entries, 1, NULL, 0, encode));
+    for (tick = 0; tick < FIRSTFEW; ++tick) sample(500000, 50000);
+    assert(q_event_snapshot_restore(&state, entries, 1, NULL, 0, decode));
+    assert(usecPerIJC == (IU32)-1 && firstfew == FIRSTFEW);
+    assert(countdown == 100 && calc_q_time_for_inst(countdown) == 1000);
     q_event_init();
 }
 

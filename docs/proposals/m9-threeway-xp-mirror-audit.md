@@ -298,3 +298,20 @@ check and every restore/content check; no new branch, ABI, state or test was
 added. The finite approval covers only these four void capture guards; other
 candidate guards remain unchanged. Remove only P7-owned completed scratch;
 preserve ongoing S22 comparison material. S22 and T100 remain open.
+
+## P9 calibrated event snapshot handoff
+
+Owner approves: implement the minimal P8 design in S22, reuse existing
+calibration, add no fixed multiplier or second timing path, retain no old
+snapshot compatibility, add necessary tests, complete large-five delivery,
+self-review and report actual mirror diff before owner acceptance.
+
+The finite scope is quick_ev.c/h, device archive serialization, snapshot format
+identity, and the two existing queue/checkpoint tests. All four conversion
+parameters remain owned by quick_ev.c. Restore commits them only after queue
+validation/allocation and before converting the pending delay; existing
+rebaseline discards stale samples. Live execution, PIT and MIDI are unchanged.
+The format adds sixteen device-section bytes and accepts SCP8 only.
+
+See the P9 section in the [remaining audit](../etc/evidence/softpc/m9-t100-s22-remaining-audit.md)
+for negative-control, full regression, live replay, mirror counts and limits.

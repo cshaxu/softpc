@@ -28,6 +28,19 @@ Await owner acceptance; S22 and T100 remain open.
 
 ## M9 T100 S22 Packet
 
+Owner approves P9: implement the measured calibration snapshot handoff in the
+P8 evidence, reusing quick-event conversion and recalibration. Add no fixed
+multiplier, second timer or legacy snapshot compatibility. Extend existing
+tests; run dual full cached builds, all unit/integration tests and gates,
+publish both EXEs, review actual/mirror diff, commit and push; await acceptance.
+Own disposable build/t100-s22-p9: 2 GiB, two-hour jobs, fifteen-minute
+no-progress budget. Preserve unrelated changes and other live scratch.
+P9 is verified and published: 182 unit, 15 integration and 15 gate tests per
+architecture passed after correcting the format assertion and manifest hash.
+Measured new-format cross-process MIDI replay has no reset in the bounded
+observation. Production +21/-2, tests +29/-2, mirror increment +15/-0.
+See P9 evidence in the linked remaining audit. Await acceptance; S22 stays open.
+
 Owner approves S22 P7: remove only the four redundant null-state guards in
 DMA/CMOS/FDC/PPI snapshot capture (four files, +0/-8). Archive capture keeps
 its outer check; all content validation and other guards remain unchanged.

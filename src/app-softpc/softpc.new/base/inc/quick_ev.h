@@ -32,6 +32,8 @@ typedef struct q_event_snapshot_state {
 	q_ev_handle next_quick_handle;
 	q_ev_handle next_tick_handle;
 	unsigned long quick_delay_us;
+	IU32 calibration_usec, calibration_jump;
+	IU32 calibration_real, calibration_ideal;
 	unsigned long tick_count;
 	unsigned long quick_entries;
 	unsigned long tick_entries;

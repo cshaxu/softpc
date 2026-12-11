@@ -59,7 +59,7 @@ new arbitrary multiplier. Exact minimal production changes and fresh current-
 format high-frequency snapshot regression still need design and verification;
 this investigation does not claim an implemented fix or audible MIDI acceptance.
 
-## Calibration handoff design (not implemented)
+## P8 calibration handoff design (implemented below in P9)
 
 The follow-up checks q_event_init -> init_q_ratio: every reset clears
 usecPerIJC to its unknown sentinel and real/ideal rates to one. The queue
@@ -133,6 +133,89 @@ optional-null consumer was found. Its recorded dual cached builds and each
 architecture's 182 unit tests plus 15 gates passed; this inquiry did not rerun
 those tests. Remote main was independently confirmed at that commit. The
 cleanup is already committed/pushed and needs no duplicate commit.
+
+## P9 calibration snapshot delivery
+
+Owner approves implementing P8 in S22 with large-five verification. The frozen
+scope is four production files and two existing tests. Calibration ownership
+stays in quick_ev.c; the queue archive carries its four existing u32 values.
+Validation and queue allocation precede commit, and the ratio is restored
+before converting the pending remainder. Existing rebaseline restarts samples.
+There is no new timer, multiplier, callback, CPU loop or PIT/MIDI branch.
+SCP8 adds sixteen device-section bytes; only that format is accepted. Existing
+user snapshots and configuration are unchanged, including the package's old
+snapshot asset. They are not advertised as loadable by the new executable.
+
+Verification ledger:
+
+- Both complete cached Release builds passed, with SPC386/SPC486 units.
+- Each architecture covered all 212 registered tests: 182 unit, 15 integration,
+  15 checks. Background and native suites were separate; both native suites
+  passed all eight tests, including MIDI, audio, package and Console/Window.
+- Initial failures were an obsolete SCP7 assertion in checkpoint_smoke on both
+  widths, and the x86 mirror gate because the first manifest used raw CRLF
+  hashes. Update the current-format assertion and LF-normalized hashes; rerun
+  checkpoint plus mirror gate on both widths: all four passed. No failure is
+  classified as a pass without this correction. No tests were skipped.
+- The updated queue fixture verifies immediate calibrated restoration, faster
+  and slower samples, retained microsecond remainder, non-unit fine ratios,
+  zero-field rejection without replacing the live queue, and an uncalibrated
+  early capture. With the pre-P9 original function body and the same fixture,
+  the immediate 10000-count assertion fails (exit 3); P9 passes both widths.
+- Existing cross-process tests passed on both architectures. Additionally,
+  x86 writer/x64 reader passed the existing nonempty/empty media and mismatch
+  cases. No new test framework or test-only production API was introduced.
+
+Live control uses the supplied playing-MIDI state in disposable overlay scratch.
+As documented in P8, its old format lacks calibration and a debug flag. The
+build-only diagnostic input uses the previously measured tuple and assumes
+zero for the absent debug flag; it is not a production converter or exact
+recovery of missing historical state. P9 loads that input with no debugger
+writes: 88/1000/562354/571647 and countdown 446. After roughly 48 seconds,
+normal monitor save succeeds and parks the machine. The program-written SCP8
+file contains newly sampled 85/1000/611466/566741; SHA-256:
+eeeac7146ea3741384ddd3863a2e8c68164c6a5c9ad9b3b85d6ff7e6c917bde5.
+A new process loads that actual save, restoring the exact tuple and countdown
+8871 without any state injection. The reset breakpoint is armed only after
+loaded pause; normal bootstrap is not counted as a failure. The new process
+runs about 48 seconds, completes an ordinary pause/resume, then runs over
+sixty continuous seconds without a reset breakpoint hit. It exits normally.
+
+Limits: this is same-host bounded replay, not indefinite guest stability or
+audible MIDI acceptance. Controlled tests cover speed changes, not every
+physical host or extreme slowdown. Early uncalibrated captures retain their
+existing semantics; P9 does not claim to repair their original cold-start
+estimate. Missing calibration in old snapshots cannot be reconstructed exactly.
+No user asset was silently rewritten using assumed values.
+
+Actual counted diff (git numstat against 1263a786): production +21/-2, net +19;
+tests +29/-2, net +27. Two mirror files add 15 lines and remove none; no new
+mirror file is introduced. LF-normalized git no-index against pinned XP:
+
+| Mirror file | Before | After |
+| --- | --- | --- |
+| base/system/quick_ev.c | +379/-179 | +392/-179 |
+| base/inc/quick_ev.h | +39/-1 | +41/-1 |
+| Total | +418/-180 | +433/-180 |
+
+These raw XP totals include existing exclusions; P9 changes none of them.
+Manifest hashes were updated. Source review covers every changed line and
+all calibration capture/reset/rebaseline/restore callers; only the queue
+snapshot had the identified missing-state handoff. No shared eight-component
+file changes, new runtime state owner, duplicated conversion or legacy decoder.
+
+Owned probe processes exited and build/t100-s22-p9 was cleaned after evidence
+promotion. A global residue check also lists pre-existing S19/S21/S22 and
+side-investigation directories; they are preserved, not claimed as this P
+being globally build-clean. S22/T100 remain open awaiting owner acceptance.
+
+Both EXEs were transactionally published and the actual destinations checked
+against the fresh build object's embedded compiler date/time:
+
+| EXE | Compiler timestamp | SHA-256 |
+| --- | --- | --- |
+| softpc32.exe | Dec 11 2026 13:08:08 | d516caa5654b4c76cd222756621bb22e6c202c01e83034bbd65b30503fcd9e2d |
+| softpc64.exe | Dec 11 2026 13:08:13 | 6c44f01b037918f37ba458f715464736104e45664204386155bdf4df1c1fc9ff |
 
 ## P6 video glue declaration delivery
 

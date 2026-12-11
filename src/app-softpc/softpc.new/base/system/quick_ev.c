@@ -1090,6 +1090,10 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 	state->next_tick_handle = tic_next_free_handle;
 	state->quick_delay_us = host_calc_q_ev_time_for_inst(host_q_ev_get_count());
 	state->tick_count = tic_ev_get_count();
+	state->calibration_usec = usecPerIJC;
+	state->calibration_jump = jumpRestart;
+	state->calibration_real = real_q_rate;
+	state->calibration_ideal = ideal_q_rate;
 	return TRUE;
 }
 
@@ -1196,6 +1200,9 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	int index;
 
 	if (state == NULL || decode == NULL ||
+	    state->calibration_usec == 0 ||
+	    state->calibration_real == 0 || state->calibration_ideal == 0 ||
+	    (state->calibration_usec != (IU32)-1 && state->calibration_jump == 0) ||
 	    state->quick_entries > quick_capacity ||
 	    state->tick_entries > tick_capacity ||
 	    (state->quick_entries != 0 && quick_entries == NULL) ||
@@ -1235,6 +1242,12 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	}
 	next_free_handle = state->next_quick_handle;
 	tic_next_free_handle = state->next_tick_handle;
+	/* Restore the conversion before restarting pending short-period events. */
+	usecPerIJC = state->calibration_usec;
+	jumpRestart = state->calibration_jump;
+	real_q_rate = state->calibration_real;
+	ideal_q_rate = state->calibration_ideal;
+	quick_tick_rebaseline();
 	host_q_ev_set_count(host_calc_q_ev_inst_for_time(state->quick_delay_us));
 	tic_ev_set_count(state->tick_count);
 	return TRUE;

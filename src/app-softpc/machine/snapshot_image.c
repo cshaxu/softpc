@@ -3,8 +3,8 @@
 
 #include "compat/devices/archive.h"
 
-/* CPU debug events are distinct from sticky DR6 status. */
-#define SOFTPC_SNAPSHOT_FORMAT 0x37504353u
+/* Pending events retain their calibrated time-to-execution conversion. */
+#define SOFTPC_SNAPSHOT_FORMAT 0x38504353u
 
 typedef struct softpc_snapshot_count_stream {
     lib_u64 count;
