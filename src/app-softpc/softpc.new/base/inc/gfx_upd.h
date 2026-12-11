@@ -319,4 +319,3 @@ extern	void	reset_paint_routines IPT0();
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
 #endif // !NEC_98
-#line 330

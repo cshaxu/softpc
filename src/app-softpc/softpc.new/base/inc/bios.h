@@ -388,4 +388,3 @@ extern void wdctrl_bop IPT0();
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 601

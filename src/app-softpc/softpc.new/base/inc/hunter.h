@@ -17,4 +17,3 @@
 #ifdef	HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif	/* HUNTER */
-#line 615

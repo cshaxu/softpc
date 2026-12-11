@@ -75,4 +75,3 @@ void video_io()
     }
 }
 #endif // !NEC_98
-#line 123

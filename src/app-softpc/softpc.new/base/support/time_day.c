@@ -795,4 +795,3 @@ void time_of_day_init()
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
 #endif   //NEC_98
-#line 1013

@@ -124,4 +124,3 @@ extern void (*timer_tick_func) IPT0();
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 125

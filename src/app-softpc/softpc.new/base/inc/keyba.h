@@ -35,4 +35,3 @@ extern void AT_kbd_post IPT0();
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
-#line 52

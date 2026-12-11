@@ -211,5 +211,4 @@ IMPORT VOID c_cpu_unsimulate IPT0();
 #ifdef DOUBLE_CPU
 #error "Unsupported SoftPC mirror configuration: DOUBLE_CPU"
 #endif
-#line 226
 

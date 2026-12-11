@@ -321,4 +321,3 @@ extern	DISPLAY_GLOBS	PCDisplay;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 645

@@ -145,7 +145,6 @@ GLOBAL sys_addr video_pc_low_regen,video_pc_high_regen;
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif
 #line 170
-#line 170
 
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
@@ -930,7 +929,6 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 800
 #line 1269
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
@@ -963,7 +961,6 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 817
 #line 1329
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
@@ -1370,7 +1367,6 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1143
 #line 1781
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
@@ -1401,7 +1397,6 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1158
 #line 1839
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
@@ -2248,7 +2243,6 @@ GLOBAL void vd_write_teletype IFN0()
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #else
-#line 2780
 #line 2771
 #if defined(JAPAN)
 #error "Unsupported SoftPC mirror configuration: #if defined(JAPAN)"

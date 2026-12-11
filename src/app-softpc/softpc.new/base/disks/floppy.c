@@ -3324,4 +3324,3 @@ void fl_diskette_setup IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 5879

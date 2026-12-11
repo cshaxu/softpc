@@ -176,7 +176,6 @@ static sys_addr timeout_address[] = {LPT1_TIMEOUT_ADDRESS, LPT2_TIMEOUT_ADDRESS,
 static q_ev_handle handle_for_out_event[NUM_PARALLEL_PORTS];
 static q_ev_handle handle_for_outa_event[NUM_PARALLEL_PORTS];
 #endif // !NEC_98
-#line 172
 
 #line 199
 #ifndef NEC_98
@@ -312,7 +311,6 @@ static void lpr_state_out_event IFN1(long,adapter)
 }
 #endif	/* NTVDM && MONITOR */
 #endif // !NEC_98
-#line 345
 
 #line 366
 #if defined(NEC_98)
@@ -490,7 +488,6 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #else  // !NEC_98
 #line 564
 		case DATA_OFFSET:
-#line 568
 #line 565
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM)"
@@ -890,4 +887,3 @@ const softpc_device_parallel_controller_state *state_in;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 1102

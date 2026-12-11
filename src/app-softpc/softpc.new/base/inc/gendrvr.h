@@ -26,4 +26,3 @@ static char SccsID[]="@(#)gendrvr.h	1.4 09/24/92 Copyright Insignia Solutions Lt
 #ifdef GEN_DRVR
 #error "Unsupported SoftPC mirror configuration: GEN_DRVR"
 #endif /* GEN_DRVR */
-#line 28

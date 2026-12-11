@@ -2716,7 +2716,6 @@ GLOBAL VOID AT_kbd_init IFN0()
 #ifdef	macintosh
 #error "Unsupported SoftPC mirror configuration: macintosh"
 #endif	/* macintosh */
-#line 3447
 
 #line 3448
 #ifndef NEC_98
@@ -2816,4 +2815,3 @@ GLOBAL VOID AT_kbd_init IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: defined(NEC_98)"
 #endif    //NEC_98
-#line 3620

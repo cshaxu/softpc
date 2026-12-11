@@ -286,7 +286,6 @@ void disk_post IFN0()
 	 wcmos (CMOS_DIAG, diag & ~HF_FAIL);
 
 #endif  /* !(NTVDM && MONITOR) */
-#line 267
 
 #line 441
 #ifdef NTVDM	/* True for all NT VDMs */
@@ -1295,4 +1294,3 @@ GLOBAL void wdctrl_bop IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 2141

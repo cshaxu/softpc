@@ -170,7 +170,6 @@ typedef union {
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 513
 #line 481
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
@@ -246,7 +245,6 @@ typedef union {
 #define PARITY_ON 1   /* line control setting for parity enabled */
 #define PARITY_OFF 0  /* line control setting for parity disabled */
 #endif
-#line 592
 
 #line 588
 #ifdef NTVDM
@@ -304,7 +302,6 @@ extern void com_save_txbyte IPT1(CHAR,value);
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
-#line 297
 
 #line 645
 #ifdef NTVDM

@@ -75,4 +75,3 @@
 #else
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif /* C_VID || A2CPU */
-#line 84

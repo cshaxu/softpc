@@ -336,4 +336,3 @@ half_word target_AR;
 #if defined(JAPAN) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: JAPAN and i386"
 #endif // JAPAN && i386
-#line 553

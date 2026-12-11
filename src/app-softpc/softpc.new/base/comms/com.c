@@ -836,7 +836,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 966
 
 #line 1536
 #ifdef NTVDM

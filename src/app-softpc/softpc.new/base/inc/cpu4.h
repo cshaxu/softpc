@@ -105,4 +105,3 @@ extern IU32 GetStackPointer IPT0();
 #ifndef CCPU
 #error "Unsupported SoftPC mirror configuration: !CCPU"
 #endif /* !CCPU */
-#line 135

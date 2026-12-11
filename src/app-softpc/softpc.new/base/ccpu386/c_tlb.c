@@ -918,4 +918,3 @@ IFN1(
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 954

@@ -563,4 +563,3 @@ extern void ((*(fl_fnc_tab[]))());
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
-#line 588

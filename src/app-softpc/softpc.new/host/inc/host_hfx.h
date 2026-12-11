@@ -20,4 +20,3 @@
 #ifdef HFX
 #error "Unsupported SoftPC mirror configuration: HFX"
 #endif /* HFX */
-#line 239

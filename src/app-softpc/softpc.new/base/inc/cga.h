@@ -87,4 +87,3 @@ extern	CGA_GLOBS	CGA_GLOBALS;
 #if !defined(EGG) && !defined(A_VID) && !defined(C_VID)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif	/* !EGG */
-#line 113

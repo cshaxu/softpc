@@ -1660,4 +1660,3 @@ sub_note_trace5(EGA_HOST_VERBOSE,
 #ifdef MONITOR
 #error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */
-#line 2189

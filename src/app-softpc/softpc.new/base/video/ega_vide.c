@@ -124,7 +124,6 @@ DESCRIPTION       :     describe what (not how) function does
 #ifdef  GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif          /* GISP_SVGA */
-#line 123
 #line 126
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: defined(JAPAN) || defined(KOREA)"
@@ -637,7 +636,6 @@ void load_font IFN5
    )
 {
 #ifndef NEC_98
-#line 647
 #line 677
 #if !(defined(NTVDM) && defined(X86GFX)) || defined(ARCX86)
 #line 678
@@ -757,7 +755,6 @@ void recalc_text IFN1(int, height)
         else
                 sas_storew_no_check(VID_LEN, (IU16)((sas_hw_at_no_check(vd_rows_on_screen)+1)*sas_w_at_no_check(VID_COLS)*2));
 #endif // !JAPAN
-#line 730
 #line 809
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -1858,7 +1855,6 @@ void ega_video_init IFN0()
 #endif /* V7VGA */
 
 #endif /* NTVDM & X86GFX */
-#line 1676
 #line 2271
 #if !(defined(NTVDM) && defined(X86GFX))
 #line 2272
@@ -1884,7 +1880,6 @@ void ega_video_io IFN0()
 {
 
 #ifndef NEC_98
-#line 2292
 #line 2292
 
 #if defined(NTVDM) && !defined(X86GFX)

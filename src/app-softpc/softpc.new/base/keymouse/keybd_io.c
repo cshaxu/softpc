@@ -1706,4 +1706,3 @@ void keyboard_init()
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
-#line 2281

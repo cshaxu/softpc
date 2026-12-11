@@ -9,6 +9,11 @@ three-way difference report. S21 delivery 684c3afe remains awaiting acceptance. 
 remains open. The old S22-labelled C-VID commit belongs to the S20 supplement,
 not a previous admission of this S22.
 
+Owner approves S22 P2: verify the candidate list, remove proven redundant
+#line and meaningless differences while retaining compact exclusions; use
+dual cached builds and object-equivalence evidence for the small delivery.
+NTVDM64 remains read-only. See the P2 scope in the linked proposal.
+
 ## M9 T100 S22 Packet
 
 | Field | Required record |
@@ -122,6 +127,13 @@ Owner subsequently approves uniform ABI retention and S4 closure. The P97
 restoration candidate is withdrawn; no production change was made.
 
 ## Current Technical Baseline
+
+S22 P2 removes 73 proven redundant line controls in 55 mirror files, preserving
+compact exclusions and all functional repairs. Dual cached builds and 8/8
+scoped gates pass; all 1,776 non-timestamp objects are byte-identical to P1.
+Dual EXEs are refreshed and published. XP-relative diff falls by 73 added
+lines, with no deleted-line increase. See [P2 evidence](../etc/evidence/softpc/m9-t100-s22-line-cleanup.md).
+S22 and T100 remain open; this small delivery does not repeat runtime acceptance.
 
 S22 P1 qualifies the current shared XP CPU/CRTC convergence changes and SCP7
 asset: dual cached EXEs published, 424/424 tests pass without retry or skip.

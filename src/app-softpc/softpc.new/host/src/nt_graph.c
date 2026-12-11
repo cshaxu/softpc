@@ -2453,4 +2453,3 @@ void host_stream_io_update(half_word * buffer, word count)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 2991

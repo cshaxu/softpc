@@ -153,3 +153,43 @@ commit and its updated mirror manifest.
 P1 is a bounded local-change delivery. It is not whole-corpus convergence,
 NTVDM64 qualification, or fresh DOS/Win3.1/Win95 manual acceptance. S22's
 remaining difference audit and T100 stay open.
+
+## P2 owner-approved mirror scaffolding cleanup
+
+Owner approves verifying the formatting-only candidate list, removing
+meaningless differences and redundant line controls, retaining compact excluded
+bodies, and providing read-only alignment recommendations to NTVDM64.
+Baseline is d20d69d2. This is not permission to change a selected branch, an XP
+original directive, or a functional repair. No rules file or sibling is edited.
+
+The fresh screening compares all tracked mirror peers after newline
+normalization and removal of comments, whitespace and complete #error/#line
+lines; strings and other tokens remain. It finds 61 candidates, rather than
+reusing the unverified historical count of 57. This screening does not prove
+preprocessing equivalence, since line boundaries, macro spacing and supported
+configurations still matter. The finite candidate list and each actual removed
+directive are retained with this delivery's evidence.
+
+The same-class sweep covers all tracked mirror files. Only two deletion forms
+are eligible: numeric local #line followed solely by whitespace to EOF, or
+followed solely by whitespace and another numeric #line. The latter effective
+directive is retained. XP-original directive spellings are conservatively
+protected. Apparent identity mappings are not removed: preceding conditionals
+can change which #line is active. No retained source, exclusion condition,
+diagnostic message, original comment or meaningful repair explanation changes.
+
+Qualification: cached dual builds, exact object comparison excluding the
+mandatory timestamp object, mirror/documentation gates, and fresh dual EXE
+publication. Unchanged runnable objects do not require repeating P1's 424-case
+runtime suite; any nonmetadata executable difference must be investigated and
+qualified before delivery. Preserve S22's continuing comparison material;
+remove finished P2 temporary objects/evidence after promotion. S22 remains open.
+
+P2 completes that bounded cleanup: [candidate dispositions, all 73 removed
+directives and delivery proof](../etc/evidence/softpc/m9-t100-s22-line-cleanup.md).
+Production is +0/-73 in 55 files; no test changes. XP-relative added differences
+fall by 73 with deleted differences unchanged. The 54 available same-path
+NTVDM64 comparisons fall by 72 lines. Dual full builds and 8/8 scoped gates
+pass; 1,776 non-timestamp objects are byte-identical. Dual EXEs are published.
+The fresh candidate screen has 61 files; it is not a claim of 61 equivalent
+preprocessor programs. NTVDM64 alignment advice is read-only. S22 remains open.

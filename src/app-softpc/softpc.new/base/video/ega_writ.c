@@ -159,7 +159,6 @@ GLOBAL ULONG calc_latch_xor;
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 379
 
 #line 380
 #if !(defined(NTVDM) && defined(MONITOR))
@@ -579,4 +578,3 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #endif /* EGG */
 
 #endif	/* !(NTVDM && MONITOR) */
-#line 868

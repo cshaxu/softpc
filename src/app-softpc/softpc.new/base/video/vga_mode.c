@@ -566,4 +566,3 @@ boolean	choose_vga_display_mode()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif  //NEC_98
-#line 745
