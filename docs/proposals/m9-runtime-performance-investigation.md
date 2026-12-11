@@ -484,7 +484,7 @@ claim that every C-VID helper has stopped allocating.
 
 ### Delivery
 
-Implemented and published as the S20 P1 delivery; owner acceptance is pending.
+Implemented and published as S20 P1 at 27146290; owner accepts and closes S20.
 T100 remains open. The original device rules remain the sole implementation.
 
 - Production: 31 mirror C files, +1041/-1962, net -921, measured with

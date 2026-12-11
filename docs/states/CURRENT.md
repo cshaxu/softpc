@@ -2,32 +2,33 @@
 
 ## Current Work
 
-Owner admits T100 S20 to implement the measured C-VID invocation-owned local
-storage design in the main worktree. S19 remains unclosed; its retained brief
-and independent investigation are preserved below. T100 remains open.
+Owner admits T100 S21 to investigate restoring the existing XP SoftPC quick-event
+calibration path. S19 remains unclosed; owner accepts and closes S20 P1 at 27146290.
+T100 remains open. No production timing change is approved by this research admission.
 
-## M9 T100 S20 Packet
+## M9 T100 S21 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner: "批准在主工作树中实施." Explicit approval of the measured 31-file mirror stack-array design. |
-| Objective | Remove per-rule LocalIUH heap allocation through invocation-owned arrays while preserving original device and continuation semantics. |
-| Non-goals | No allocator pool, new ABI, runtime branch, shared-package change, guest/INI mutation, Computer Use or unrelated S19 repair. |
-| Reference Baseline | ca0f063e; production 7d02b783. |
-| Candidate Proposal | [Measured candidate](../proposals/m9-runtime-performance-investigation.md#measured-stack-array-candidate). |
-| Files And ABI Surface | 31 sevid files, mirror manifest, source regression gate and task documentation; no public ABI change. |
-| Applicable Rules | Execution, architecture, coding, documentation and source/research policy; owner-admitted mirror performance boundary. |
-| Verification | Source equivalence to measured candidate, static negative controls, dual focused/full background and isolated native/package regression, binary/hash publication checks. |
-| Expected Markers | 981 heap lifetimes removed, original save/restore and exact calloc zeroing retained, bounded per-file arrays, unchanged device test results. |
-| Asset Needs | Own build/t100-s20; two-hour budget, fifteen-minute no-progress review, 2 GiB; preserve other investigations and original assets. |
-| Reporting Requirements | Actual production/test/mirror diff, focused/full results and limitations, both EXEs, commit and push. |
-| Stop Conditions | No expansion into renderer/device algorithms or new allocator; no unrelated media/config changes. |
-| Exit Criteria | Qualified dual publication and independent P commit/push; await owner acceptance, keep T100 open. |
-| Original Owner Request | "批准在主工作树中实施." |
-| Similar-Issue Sweep | All 31 generated sevid files and 981 LocalIUH lifetimes; enforce capacity, zeroing and removal of heap routes. |
+| Admission And Approval | Owner: "好，准入S21，调研如何恢复我们softpc的xp校准". Research and task-local experiments only. |
+| Objective | Establish whether the existing XP quick_ev calibration can be correctly wired to current CCPU and lifecycle with minimal mirror differences. |
+| Non-goals | No formal production patch, fixed-ratio delivery, NTVDM queue import, second timer/queue, new thread, Computer Use, original media mutation or floppy-driver re-enablement. |
+| Reference Baseline | 27146290; S19 diagnostic timing results precede the independent S20 C-VID optimization and must not be relabelled as current-baseline measurements. |
+| Candidate Proposal | [XP quick-event calibration research](../proposals/m9-xp-quick-event-calibration.md). |
+| Files And ABI Surface | Read quick_ev.c, CCPU heartbeat and host callbacks, Compat clock and Machine lifecycle/snapshot consumers; formal interface changes require a reviewed proposal. |
+| Applicable Rules | Execution, architecture, coding, documentation and source/research policy; fixed XP comparison only, NTVDM64 read-only reference. |
+| Verification | Frozen ledger covering counter units, actual compiled paths, initialization, lifecycle, arithmetic, queue semantics and controlled x86/x64 experiments; driver-disabled paired Win98 replay where needed. |
+| Expected Markers | Source evidence versus runtime proof distinguished; exact proposed XP-relative diff, no unsupported claim that calibration alone guarantees stability. |
+| Asset Needs | Own build/t100-s21; two-hour job and fifteen-minute no-progress budget, 2 GiB new scratch. Preserve S19 paired checkpoints in build/t100-s19 as research inputs and independent investigations. |
+| Reporting Requirements | Feasible minimal design, retained original algorithm, necessary adaptations, mirror/non-mirror/test diff estimates, experiment results and limitations. |
+| Stop Conditions | Do not modify production timing or publish experimental EXEs without approval; do not copy another queue or weaken snapshot/CPU safety checks. |
+| Exit Criteria | Deliver an executable research/design proposal with evidence and bounded diff; owner decides implementation. No automatic S19/S20/T100 closure. |
+| Original Owner Request | "好，准入S21，调研如何恢复我们softpc的xp校准" |
+| Similar-Issue Sweep | Enumerate quick-event conversion and calibration consumers, reset/pause/resume/state-read/restore/HLT boundaries and all supported CPU/build variants. |
 
-S19 admission is retained in [its investigation record](../history/M9-T100-S19-desktop-startup-investigation.md); no closure is implied.
+Prior admissions remain in [S19](../history/M9-T100-S19-desktop-startup-investigation.md)
+and [S20](../history/M9-T100-S20-cvid-local-storage.md); S19 remains unclosed; S20 is owner-accepted and closed.
 
 ## Prior task state
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
@@ -129,7 +130,7 @@ and 8 native/package per architecture, no skips). Final x86 package recheck
 passes after the timestamp-only republish. Artifact hashes, initial tooling
 failure, source equivalence and measurement limits are in the
 [S20 delivery record](../proposals/m9-runtime-performance-investigation.md#delivery).
-S20 awaits owner acceptance; T100 remains open. S19 is not closed.
+Owner accepts and closes S20 at 27146290; T100 remains open. S19 is not closed.
 
 Earlier technical summaries below are retained historical delivery facts.
 

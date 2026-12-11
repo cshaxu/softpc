@@ -18,8 +18,8 @@ allocates a numeric task identifier.
 
 ## Previously admitted
 
-T100 S20 implements the measured C-VID stack-array optimization under the
-current packet. The previously admitted [S19 startup investigation](../proposals/m9-desktop-startup-hang.md)
+T100 S21 investigates [XP quick-event calibration](../proposals/m9-xp-quick-event-calibration.md)
+under the current packet. S20 P1 at 27146290 is owner-accepted and closed. The previously admitted [S19 startup investigation](../proposals/m9-desktop-startup-hang.md)
 remains unclosed and is preserved separately; it is not a newly numbered candidate.
 
 Td S25 [script migration](../proposals/m9-maintenance-script-migration.md)
