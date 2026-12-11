@@ -158,9 +158,7 @@ softpc_device_archive *archive;
         return FALSE;
     if (!softpc_device_snapshot_capture_video_memory(&archive->video_memory))
         return FALSE;
-    if (!softpc_device_snapshot_capture_video_controller(
-            &archive->video_controller))
-        return FALSE;
+    softpc_device_snapshot_capture_video_controller(&archive->video_controller);
     if (!softpc_device_snapshot_capture_serial_controller(
             &archive->serial_controller) ||
         !softpc_device_snapshot_capture_serial_host(&archive->serial_host) ||

@@ -902,7 +902,7 @@ static void verify_text_style(emulator_machine_driver *driver,
             outb(0x3d4, 0x0b); outb(0x3d5, (half_word)shapes[i].end);
             if (i == 0u || i == 4u || i == 6u) {
                 softpc_device_video_controller_state saved;
-                assert(softpc_device_snapshot_capture_video_controller(&saved));
+                softpc_device_snapshot_capture_video_controller(&saved);
                 outb(0x3d4, 0x0a); outb(0x3d5, disabled ? 0u : 0x20u);
                 assert(softpc_device_snapshot_restore_video_controller(&saved));
                 assert(softpc_device_snapshot_rebuild_video_presentation());
@@ -1334,7 +1334,7 @@ static void verify_snapshot_rebuilds_graphics_surface(softpc_machine *machine)
     /* The controller archive carries the V7 mode identity alongside raw
        registers.  Full presentation rebuilding additionally depends on the
        complete core-memory archive, so that is covered by snapshot tests. */
-    assert(softpc_device_snapshot_capture_video_controller(&saved));
+    softpc_device_snapshot_capture_video_controller(&saved);
     assert(saved.currently_emulated_video_mode == 0x60u);
     assert(saved.sequencer[2] == getVideoplane_enable());
     assert(saved.graphics[4] == getVideoread_mapped_plane());
@@ -1365,7 +1365,7 @@ static void verify_snapshot_rebuilds_graphics_surface(softpc_machine *machine)
     for (reset = 0; reset < 4; ++reset) {
         extern void ega_seq_reset(io_addr port, half_word value);
         ega_seq_reset(0x3c5, (half_word)reset);
-        assert(softpc_device_snapshot_capture_video_controller(&captured));
+        softpc_device_snapshot_capture_video_controller(&captured);
         assert(captured.sequencer[0] == reset);
         ega_seq_reset(0x3c5, (half_word)(reset ^ 3));
         assert(softpc_device_snapshot_restore_video_controller(&captured));
@@ -2095,7 +2095,7 @@ static void verify_snapshot_video_writes(softpc_machine *machine)
             vga_gc_outw(0x3ce, (word)((mode << 8) | 5));
             vga_gc_outw(0x3ce, (word)(((mask ? 0x55 : 0xff) << 8) | 8));
             setVideolatches(0x12345678);
-            assert(softpc_device_snapshot_capture_video_controller(&saved));
+            softpc_device_snapshot_capture_video_controller(&saved);
             assert(saved.sequencer[2] == (mask ? 5 : 15));
             assert(saved.graphics[4] == mode);
             lib_memory_set(EGA_planes, 0, sizeof(expected));

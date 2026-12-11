@@ -897,8 +897,8 @@ static void verify_controller_archives(void)
     outb(EGA_AC_INDEX_DATA, 0x01u);
     inb(EGA_IPSTAT1_REG, &value);
     outb(EGA_AC_INDEX_DATA, 0x13u);
-    assert(softpc_device_snapshot_capture_video_controller(
-        &video_controller_saved));
+    softpc_device_snapshot_capture_video_controller(
+        &video_controller_saved);
     outb(EGA_SEQ_INDEX, 0x04u);
     outb(EGA_SEQ_DATA, 0x00u);
     outb(EGA_GC_INDEX, 0x03u);
@@ -907,8 +907,8 @@ static void verify_controller_archives(void)
     outb(EGA_CRTC_DATA, 0x00u);
     assert(softpc_device_snapshot_restore_video_controller(
         &video_controller_saved));
-    assert(softpc_device_snapshot_capture_video_controller(
-        &video_controller_restored));
+    softpc_device_snapshot_capture_video_controller(
+        &video_controller_restored);
     assert(lib_memory_compare(&video_controller_restored, &video_controller_saved,
         sizeof(video_controller_saved)) == 0);
     video_controller_restored.dac_component = 3u;

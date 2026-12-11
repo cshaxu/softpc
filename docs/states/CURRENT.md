@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T100 S23 remains active. P1/P2/P3 are delivered; P4 continues the owner-required point-by-point audit of every XP-relative mirror difference. Earlier file-family dispositions do not prove whole-mirror completion. T100 remains open.
+M9 T100 S23 remains active. P1/P2/P3/P4 are delivered; P5 continues the owner-required point-by-point audit of every XP-relative mirror difference. Earlier file-family dispositions do not prove whole-mirror completion. T100 remains open.
 
 Owner accepted and closed [S22](../history/M9-T100-S22-threeway-mirror-audit.md)
 on 2026-12-11, confirming that restoring the MIDI-playing snapshot no longer
@@ -22,9 +22,9 @@ See [Queue](QUEUE.md) and [TODO](TODO.md) for remaining work.
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner admits S23 on 2026-12-11; explicitly includes both DSP function relocations and correction of the invalid-vector test. Follow-up admits TLS exit restoration and auditing/cleaning every mirror diff for unsupported defensive programming. |
-| Objective | P4 must prove every remaining hunk and compound condition, including generated code, from actual production callers/state writers; withdraw unsupported defenses and exclusive tests. Unproven members remain unresolved. P1 delivered the four guard groups and two DSP relocations. P2 reviews every current XP-relative mirror hunk and removes unsupported defensive additions with proven production contracts, starting with ccpu386exitthread. P3 resolves all four U groups: queue membership, PIT current counter, keyboard mapping/count, and graphics entry checks; minimize XP-relative added/deleted lines and hunks. |
+| Objective | The continuing audit must prove every remaining hunk and compound condition, including generated code, from actual production callers/state writers; withdraw unsupported defenses and exclusive tests. Unproven members remain unresolved. P1 delivered the four guard groups and two DSP relocations. P2 reviews every current XP-relative mirror hunk and removes unsupported defensive additions with proven production contracts, starting with ccpu386exitthread. P3 resolves all four U groups: queue membership, PIT current counter, keyboard mapping/count, and graphics entry checks; minimize XP-relative added/deleted lines and hunks. |
 | Non-goals | No guest behavior change, new fallback, host-policy move, shared-component change, or sibling repository modification; preserve other sessions and user media/configuration. |
-| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; P3 baseline 751c57be; P4 baseline 6249f72c; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
+| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; P3 baseline 751c57be; P4 baseline 6249f72c; P5 baseline 12461844; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
 | Candidate Proposal | [Admitted reduction](../proposals/m9-xp-redundant-diff-reduction.md) holds the finite ledger. |
 | Files And ABI Surface | All 476 mirror files are the audit universe. The continuation may restore proven unnecessary defensive hunks and remove their exclusive tests; preserve ccpu386SimulateDepth, production consumers and valid pre-destruction tests. Update manifest/provenance; no NTVDM64 changes, new framework or compatibility route. |
 | Applicable Rules | Execution, Coding, Architecture and Documentation rules; design/CODING and design/ARCHITECTURE; source/research policy. |
@@ -39,11 +39,20 @@ See [Queue](QUEUE.md) and [TODO](TODO.md) for remaining work.
 
 ## Current Technical Baseline
 
+P5 verifies withdrawal of the unused VGA capture-pointer guard and its failure
+contract: two fewer XP-added lines. Both full cached builds, 182 unit tests and
+15 gates per architecture pass; timestamp-verified dual EXEs and the designated
+Win95 x64 copy are published. The isolated/full rerun and prior timeout are
+recorded in the proposal. The audit also proves the real
+keyboard-command path that can exceed the 48-byte snapshot FIFO capacity.
+
 P4 verifies the argument-null and capture-failure withdrawals: six fewer
 XP-added lines, no XP-deleted-line or hunk-count growth. Both full cached builds,
 182 unit tests and 15 gates per architecture pass; fresh dual EXEs and the
 designated Win95 x64 copy are published and hash-verified. The proposal records
-3,373 exact GDP-only hunk proofs; all other unproved members remain open.
+3,373 exact GDP-only hunk proofs. P5 adds 1,141 exact automatic-storage and
+34 declaration-only hunk proofs; 364 mixed generated hunks and unproved
+non-generated members remain open.
 The broader point-level audit continues, with no S23/T100 closure claim.
 
 S23 P3 completes the four residual groups with source-backed dispositions.

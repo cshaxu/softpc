@@ -335,7 +335,7 @@ typedef struct softpc_device_video_controller_state {
     uint32_t cvid_latches, cvid_v7_foreground_latches;
 } softpc_device_video_controller_state;
 
-int softpc_device_snapshot_capture_video_controller(
+void softpc_device_snapshot_capture_video_controller(
     softpc_device_video_controller_state *state);
 int softpc_device_snapshot_restore_video_controller(
     const softpc_device_video_controller_state *state);

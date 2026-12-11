@@ -819,3 +819,182 @@ P4 is a bounded implementation delivery within the still-active full audit.
 The 3,373 exact GDP-only hunk dispositions do not cover mixed generated hunks,
 other semantic conditions or excluded-body configurations. Those remain open;
 neither the complete goal nor S23/T100 is closed by this delivery.
+
+## P5 continuing point-level proof
+
+Baseline 12461844, delivered P4 preserved. The complete normalized XP inventory
+still has 6,972 context-3 hunks. Generated files are unchanged by P4, so their
+frozen ordinals remain valid. No production edit or new build result is claimed
+in this audit increment.
+
+### Exact automatic-local storage transformations
+
+A fresh exhaustive match resolves another 1,141 generated hunks, disjoint from
+the 3,373 GDP-only hunks. For each hunk, GDP reversal still verifies original
+offset and cast/sizeof agreement. The only additional permitted changes are:
+original `if(N>0) LocalIUH=(IUH*)malloc(N)` to LocalStorage, removal of exactly
+`if(LocalIUH) free(LocalIUH)`, and the invocation-owned IUH array declaration.
+Every allocation match requires equal original condition/allocation counts,
+N divisible by four, and N/4 not exceeding the actual declared file-frame
+capacity. Comparison then requires all remaining tokens to agree, ignoring
+whitespace only. No memset, branch, condition, arithmetic or continuation goto
+is normalized away. Hunks containing any other change fail this proof.
+
+The matching members contain 792 allocation transformations, 841 free-removal
+hunks and 34 frame declarations (categories overlap within a hunk). Production
+storage is the automatic LocalStorage declared inside each file's crules
+function, with the original CopyLocalIUH save/restore retained. Native IUH
+indexing needs native-sized slots on x64. Automatic storage implements the
+owner-admitted S20 performance change; its former free must not release an
+automatic frame. These edits are not allocation-failure rejection or fallback
+logic. This disposition does not prove any mixed continuation change or zero
+initialization in another hunk. The already reviewed owner boundary remains the
+same generated invocation, not a new allocator or second execution route.
+
+| Generated path | Proven hunks | Baseline ordinals |
+| --- | ---: | --- |
+| base/cvidc/sevid000.c | 2 | 2, 80 |
+| base/cvidc/sevid001.c | 3 | 2, 34, 66 |
+| base/cvidc/sevid002.c | 41 | 2-3, 6, 8, 17-18, 25-26, 35-36, 41-42, 51-52, 59-60, 69-70, 77, 79, 81-82, 84, 93, 112-117, 126, 145-149, 151, 153-154, 156, 171 |
+| base/cvidc/sevid003.c | 41 | 2-3, 12-13, 18-19, 34-35, 44-45, 52, 54, 56-57, 60, 76-77, 86-87, 92, 95, 112-113, 122-123, 130, 132, 134, 141-142, 151-152, 163-164, 173-174, 181-182, 201-203 |
+| base/cvidc/sevid004.c | 39 | 2-4, 23-27, 34-35, 44-45, 56-57, 66-67, 74, 81-82, 91-92, 103-104, 113-114, 121-124, 126, 129-130, 153, 158, 192, 197, 203, 208, 213 |
+| base/cvidc/sevid005.c | 36 | 2-4, 10, 16-17, 20, 22, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 57, 60-62, 72, 75, 85, 88, 98, 101, 111, 114, 124, 133-134, 143-144, 149 |
+| base/cvidc/sevid006.c | 39 | 2, 9-10, 23-24, 33-34, 45-46, 59-60, 69-70, 81-82, 95-96, 105-106, 117-118, 131-132, 141-142, 153-154, 167-168, 177-178, 189-190, 197, 200, 203, 206, 209, 212 |
+| base/cvidc/sevid007.c | 37 | 2-3, 6, 9, 12, 15, 18, 21, 24, 35, 39-40, 42, 53, 57, 68, 72, 83, 87, 98, 102, 113, 123-124, 133-134, 147-148, 163-164, 173-174, 187-188, 203-204, 213 |
+| base/cvidc/sevid008.c | 37 | 2-3, 16-17, 32-33, 42-43, 56-57, 72-73, 82-83, 96-97, 112-113, 122-123, 136-137, 146, 148, 150, 152, 154, 156, 158, 160, 162, 164, 166, 168, 170, 172, 174 |
+| base/cvidc/sevid009.c | 34 | 2-3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23-35, 37, 46, 65-66, 75, 94, 96, 98-99, 102 |
+| base/cvidc/sevid010.c | 37 | 2-3, 5, 8, 10, 20, 23, 33, 42-43, 52-53, 66-67, 80-81, 90-91, 104-105, 112, 115, 118, 121, 124, 135, 139, 150, 160-161, 170-171, 188-189, 204-205, 214 |
+| base/cvidc/sevid011.c | 35 | 2-3, 20-21, 30, 32, 34, 36, 38, 40, 42, 44, 46-50, 53, 55, 58, 60, 70, 73, 83, 92-93, 102-103, 114-115, 128-129, 138-139, 150 |
+| base/cvidc/sevid012.c | 35 | 2-3, 10, 13, 16, 19, 22, 33, 37, 48, 58-59, 68-69, 82-83, 98-99, 108-109, 122-123, 132, 134, 136, 138, 140, 142, 144, 146, 148-151, 158 |
+| base/cvidc/sevid013.c | 41 | 2-3, 12-13, 24-25, 38-39, 48-49, 60-61, 74-75, 84-85, 96-97, 110-111, 120-121, 132-133, 146-147, 156-157, 168-169, 182-183, 192-193, 204-205, 218-219, 228-229, 236 |
+| base/cvidc/sevid014.c | 39 | 2, 9-10, 25-26, 35-36, 49-50, 65-66, 75-76, 89-90, 105-106, 115-116, 129-130, 145-146, 155-156, 169-170, 185-186, 195-196, 209-210, 219-224 |
+| base/cvidc/sevid015.c | 38 | 2-10, 29, 48, 55-56, 65-66, 79-80, 93-94, 103-104, 117-118, 131-132, 141-142, 159-160, 175-176, 185-186, 203-204, 213-215 |
+| base/cvidc/sevid016.c | 39 | 2-4, 11-12, 21-22, 33-34, 47-48, 57-58, 69-70, 83-84, 93-94, 107-108, 123-124, 133-134, 147-148, 157-162, 167-169, 177-178, 191 |
+| base/cvidc/sevid017.c | 45 | 2-5, 9-11, 17-18, 30-32, 34-36, 44-48, 53-55, 63-64, 77-79, 83-85, 91-92, 104-106, 108-110, 118-122, 128 |
+| base/cvidc/sevid018.c | 45 | 2-5, 13-14, 27-29, 33-35, 41-42, 54-56, 58-60, 68-72, 77-79, 87-88, 101-103, 107-109, 115-116, 128-130, 132-134, 142 |
+| base/cvidc/sevid019.c | 31 | 2-5, 34, 45-47, 60-61, 73-77, 90-91, 103-107, 120-121, 133-137, 150-151 |
+| base/cvidc/sevid020.c | 23 | 2, 14-16, 27, 30, 49, 59-61, 63-65, 75, 77, 87, 89, 99, 101, 111, 113, 123, 125 |
+| base/cvidc/sevid021.c | 32 | 2-3, 8, 13, 18-19, 24, 29, 34, 39-40, 45, 50, 55, 60-61, 66, 71, 76, 81-82, 87, 92, 97, 102-103, 108, 113, 118, 123-124, 145 |
+| base/cvidc/sevid022.c | 38 | 2, 11, 21, 23-24, 26, 36, 38, 48, 50, 60, 62, 72, 74, 84, 86, 91-93, 98-99, 104, 109-111, 116-117, 122, 127-129, 134-135, 140, 145-147, 152 |
+| base/cvidc/sevid023.c | 38 | 2-3, 8, 13-15, 20-21, 26, 31-33, 38-39, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90 |
+| base/cvidc/sevid024.c | 28 | 2-3, 5-16, 19, 29, 33, 41, 51, 62, 64, 66, 77, 88, 91, 102, 105, 110 |
+| base/cvidc/sevid025.c | 35 | 2, 9, 14-15, 22, 27, 34, 39-40, 63, 75, 79, 91, 95, 100-102, 107-108, 117, 122-124, 129-130, 139, 141, 143, 145, 147, 149, 151, 153, 155-156 |
+| base/cvidc/sevid026.c | 30 | 2-5, 12, 22, 24, 34, 36, 41, 46, 51-52, 57, 62, 68, 73-74, 88, 98, 100, 110, 112, 117-119, 124-125, 130, 135 |
+| base/cvidc/sevid027.c | 39 | 2-4, 9-10, 17, 19, 21, 23, 25, 27, 29, 31, 33-37, 42, 47, 52-53, 58, 63, 68, 73-74, 79, 84, 89, 94-95, 100, 105, 110, 115-116, 121, 126 |
+| base/cvidc/sevid028.c | 47 | 2, 7, 12-13, 18, 23, 28, 33-34, 39, 44-46, 51-52, 57, 62-64, 69-70, 75, 80-82, 87-88, 93, 98-100, 105-106, 111, 116-118, 123-124, 129, 134-136, 141-142, 147-148 |
+| base/cvidc/sevid029.c | 40 | 2-14, 18, 23, 34-35, 40, 47, 52-53, 60, 65, 72, 77-78, 85, 90-92, 97-98, 107, 112-114, 119-120, 129-130 |
+| base/cvidc/sevid030.c | 31 | 2-6, 11, 16, 21-22, 27, 32, 38, 43-44, 50, 55-57, 62-63, 68, 73-75, 80-81, 88-92 |
+| base/cvidc/sinit011.c | 9 | 2, 4-6, 15-17, 21-22 |
+| base/cvidc/sinit012.c | 24 | 2-4, 10, 14, 16-34 |
+| base/cvidc/sinit013.c | 33 | 2-29, 39-40, 46-47, 55 |
+
+### Exact declaration additions
+
+Each of the 34 generated files' hunk #1 adds only the GDP rule-access header,
+and where needed string.h. The checker rejects deleted lines or any other
+added line; every member actually references softpc_gdp_rule_slot, and each
+added string.h has a memset consumer. gdp_rule_access.h declares the exact
+helper defined by gdp_state.c. These are required declarations, not defenses.
+This covers sevid000.c through sevid030.c and sinit011.c through sinit013.c,
+all under base/cvidc, ordinal #1 in each file.
+
+Combined exact coverage is now 4,548 of the 4,912 generated hunks. The remaining
+364 mixed/semantic generated hunks are unresolved, including zeroing, CHAIN2
+addressing/dirty propagation and continuation changes. The 2,060 non-generated
+hunks are not declared resolved by this generated-only proof.
+
+### Further state-source investigation
+
+VGA capture's remaining globals-null check is not yet withdrawn. Its only
+production capture path is vm_driver_snapshot_observe -> snapshot_image_capture
+-> ccpu_archive_capture -> device_archive_capture -> capture_video_controller.
+Machine initialization calls setup_global_data_ptr then setup_vga_globals before
+host screen initialization and executor entry. However GLOBAL_VGAGlobals expands
+to softpc_gdp_slot, which may allocate: address-taking syntax alone does not
+prove success. Need to finish the actual successful-start prerequisite and
+capture admission chain before removing the check.
+
+CMOS ht is written by sync_rtc_to_host_time (host_localtime, immediately
+consumed by the original RTC) and by snapshot restore's host_time_valid=false
+case (sets null). The latter is real production restore code fed by archive
+fields. Thus the restore null case cannot be dismissed merely because rtc_init
+usually installs a pointer; the sequence of file validation and subsequent
+captures/restores still needs a final disposition.
+
+### P5 VGA capture withdrawal and keyboard capacity disposition
+
+The VGA capture globals check is now withdrawn. Exhaustive `.globals`,
+`->globals` and EGA_CPU/address-taking references show this field is written
+only by setup_vga_globals and read only by this new capture guard. Other
+EGA_CPU address-taking references address individual sr_value members; the
+aggregate does not escape as an alternate globals accessor. The selected
+capture reads actual state through getVideo* / generated GDP accessors and
+controller register owners, never through EGA_CPU.globals. The guard therefore
+tests an unused carrier pointer, not a prerequisite used by its capture body.
+It cannot make those independent GDP accesses recover from allocation failure.
+Capture becomes void; its declaration, sole archive caller, two checkpoint
+calls and four frame-test calls are migrated without a replacement failure
+route. The original setup_vga_globals assignment and structure are preserved.
+No exclusive test injects a null EGA_CPU.globals value. Existing value/restore
+assertions remain; build/test/publication are pending for this source change.
+
+Keyboard capture count > BUFF_6805_VMAX is retained with a stronger production
+chain than P3's physical-capacity observation: kbd_outb(60h) calls cmd_to_6805;
+case EEh enqueues its echo through AddTo6805BuffImm -> add_to_6805_buff. The
+latter tests only the 64-slot ring's one-empty-slot capacity (63), not the
+48-byte virtual size. do_q_int sets output_full before dispatching do_int; guest writes
+without a corresponding port read leave that flag set; codes_to_translate
+cannot drain while output_full is true. Further EEh writes can therefore
+produce 49..63 buffered responses. Capture copies into state->fifo[48], so its
+count check enforces an actually reachable representation boundary. The
+same conclusion follows from the original overflow-code enqueue, but that
+second route is not needed for this proof. No synthetic pointer/index mutation
+or test expectation is used to establish reachability.
+
+P5 implementation accounting before delivery: vga_prts.c changes from XP
++337/-498 to +335/-498. Only two XP-added lines are removed; no source-size
+metric is substituted. Three production paths change +3/-7, and two test paths
++8/-8; the tests retain their value/round-trip assertions. Full dual cached
+builds, unit tests and gates are running; no final verification result or new
+EXE publication is claimed yet.
+
+A subsequent isolation pass partitions 220 of the remaining 364 generated
+hunks: after the already-proved GDP/storage transformations, their only extra
+change is memset. Each original byte count equals four times the current
+native IUH slot count. This is a size/membership check only: all 220 remain
+unresolved until narrow-write/native-read and actual consumer use is traced.
+The remaining 144 hunks include mixed semantic repairs and are likewise open.
+
+### P5 verification and delivery
+
+Both complete cached Release builds and final 182/182 unit plus 15/15 gate
+runs per architecture pass (394 final executions). x64 units/gates take
+40.62/7.83 s; x86 51.27/6.40 s. Attempt 1 had 181 passing x64 units and one
+extensions_smoke timeout despite its final success message. This test links
+emulator-product, not the modified VGA capture implementation. The unchanged
+isolated test passes in 0.02 s; the unchanged full rerun passes. The timeout
+cause remains undiagnosed; no production workaround or timeout change was made.
+
+An unchanged-source full cached rebuild refreshes the compiler timestamps:
+x64 Dec 11 2026 14:59:17, x86 Dec 11 2026 14:59:20. Both old EXEs are rejected
+as freshness negative controls; new EXEs pass. Dual publication succeeds, and
+the designated Win95 x64 copy matches. No configuration/media or other session
+files are changed. Actual-diff review verifies the sole production caller,
+void declaration, all six test call migrations, and retained value assertions.
+All 476 mirror hashes and documentation governance pass. XP difference for
+vga_prts.c shrinks by two added lines (+337/-498 -> +335/-498); no deleted-line
+increase. This is a bounded P5 delivery, not completion of the whole audit.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | 508a62996d8a74b857d7b465513bed573a5b2e6e6109c4413334966e55acf2de |
+| softpc64.exe | 1c7c5b0b7fd9ae9c1df5949c939a804310c9ec7daf57b6200ec2e327204042e0 |
+
+The generated coverage remains 4,548 proven / 364 unresolved hunks. Of the
+unresolved group, 220 isolate zero initialization and 144 contain other mixed
+changes. Direct inspection confirms the 21 scalar sinit getters perform an
+IU32 local write followed by an IUH read/return; evidgen.h's VideoVector exposes
+those fields as IU32, and vglfunc.c installs the functions in C_Video. This
+confirms the historical narrow consumer observation, but is not yet a complete
+consumer/ABI disposition for removing their zeroing. No generated code changed.
+S23 and T100 remain open; the full goal is still active.

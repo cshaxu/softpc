@@ -3153,14 +3153,13 @@ byte selector;
     return value;
 }
 
-GLOBAL int
+GLOBAL void
 softpc_device_snapshot_capture_video_controller(state)
 softpc_device_video_controller_state *state;
 {
     half_word value;
     int index;
 
-    if (EGA_CPU.globals == NULL) return FALSE;
     memset(state, 0, sizeof(*state));
     state->sequencer[0] = ega_snapshot_seq_reset();
     state->sequencer[1] = sequencer.clocking_mode.as.abyte;
@@ -3206,7 +3205,6 @@ softpc_device_video_controller_state *state;
     state->currently_emulated_video_mode = Currently_emulated_video_mode;
     state->cvid_latches = (uint32_t)getVideolatches();
     state->cvid_v7_foreground_latches = (uint32_t)getVideov7_fg_latches();
-    return TRUE;
 }
 
 GLOBAL int
