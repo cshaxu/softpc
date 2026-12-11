@@ -12,8 +12,8 @@ allocates a numeric task identifier.
    its remaining work as S18 after the now-closed S17 Win98 investigation; see the
    [T100 S ordering](../proposals/m9-xp-mirror-original-first-audit.md#owner-ordered-continuation-after-s16).
    The broader future T remains unadmitted and unnumbered; do not duplicate
-   already assigned S18 work when revisiting that candidate. S18 is now admitted
-   for demand-bound snapshot observation following approved investigation/design;
+   already assigned S18 work when revisiting that candidate. S18 is owner-closed
+   after demand-bound snapshot observation delivery 7d02b783;
    S17 closed with the broader WELCOME/PIT repair declined.
 
 ## Previously admitted

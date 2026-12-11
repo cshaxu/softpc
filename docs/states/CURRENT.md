@@ -2,37 +2,30 @@
 
 ## Current Work
 
-Owner accepts and closes T100 S17 after the two-device repair delivery
-ba8cfec32f37b63828982c114991e3752d7aa741 and the Win98 startup investigation.
-The proposed PIT redesign is declined, not implemented or published.
-Owner now admits T100 S18 to investigate the largest remaining architecture
-simplification/performance opportunity and present a design and diff estimate
-before implementation. Owner approves that plan: "非常好，来做一下".
-S18 demand-bound snapshot observation is implemented and qualified, awaiting
-owner acceptance. Dual EXEs are published; 406 distinct cases pass after one
-x64 package-input retry recorded in the existing TODO. T100 remains open.
-See [S17 closure](../history/M9-T100-S17-win98-startup.md).
+Owner accepts and closes [T100 S18](../history/M9-T100-S18-snapshot-observation.md)
+at delivery 7d02b783bd3306befff669bcee09657d9c3e5fed. T100 remains open.
+S19 investigates the reported START-to-desktop hang on that published EXE.
 
-## M9 T100 S18 Packet
+## M9 T100 S19 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admits S18 after S17 closure and approves the measured demand-bound snapshot observer plan: "非常好，来做一下". |
-| Objective | Remove idle per-instruction snapshot observer dispatch through demand-bound executor ownership, retaining save/load correctness and existing lifecycle semantics. |
-| Non-goals | No PIT redesign, guest/media/configuration changes, speculative caches, second execution path, or mirror/shared-component changes. Retain TLS and snapshot format. |
-| Reference Baseline | 578328ca7f9e5b0466726ba5c191a66aaf0da9e1; production remains S17 RTC/SENSE delivery ba8cfec3. |
-| Candidate Proposal | [Ordered S18 continuation](../proposals/m9-xp-mirror-original-first-audit.md#owner-ordered-continuation-after-s16); [S18 investigation](../etc/evidence/softpc/m9-t100-s18-runtime-opportunities.md). |
-| Files And ABI Surface | machine/driver.c observer binding; existing snapshot integration test; task documentation and published dual EXEs. No ABI or snapshot layout change. |
+| Admission And Approval | Owner accepts S18 and admits S19 desktop-startup debugging. |
+| Objective | Reproduce and distinguish guest execution stall, input failure and native worker blockage; identify cause and minimal repair. |
+| Non-goals | No guest/config/media mutation, Computer Use, speculative PIT redesign, optimization expansion or unapproved mirror diff growth. |
+| Reference Baseline | 7d02b783bd3306befff669bcee09657d9c3e5fed; supplied x64 EXE hash equals published release. |
+| Candidate Proposal | [Desktop startup hang](../proposals/m9-desktop-startup-hang.md). |
+| Files And ABI Surface | Read actual Machine/Compat/guest execution paths; task-local native probes only until a failing path is established. |
 | Applicable Rules | Execution, architecture, coding, documentation and source/research policy. |
-| Verification | Dual cached builds; checkpoint, snapshot and command focused tests; full background and desktop/native-audio suites; publication hashes; pause/stop/debug/snapshot ownership and actual diff review. |
-| Expected Markers | Ranked finite candidate ledger, measured or explicitly missing cost evidence, retained single path/state owner, estimated source/test/mirror diff and rejected alternatives. |
-| Asset Needs | Own build/t100-s18; two-hour job/fifteen-minute no-progress budgets. Use disposable files/overlay only. Preserve win98-side-investigation and active user VM; no Computer Use. |
-| Reporting Requirements | Findings, recommendation, evidence limits, affected files and diff estimates; do not claim a guest speedup from a microbenchmark alone. |
-| Stop Conditions | No new mirror behavior diff without explicit approval; do not revive rejected S16 broad TLS replacement without explaining its failure/ownership risk; do not leave idle diagnostic VMs holding user media. |
-| Exit Criteria | Approved implementation, dual build/test/publication/review/commit/push qualification, clean owned scratch and worktree; wait for owner acceptance. |
-| Original Owner Request | "好，接下来准入S18，继续之前暂停的架构精简和性能优化。先调研最大的优化机会，给我方案和diff预估。" |
-| Similar-Issue Sweep | Inspect remaining executor TLS/callback reads, refresh duplication and archive scans; classify costs and correctness duties without deleting necessary work. |
+| Verification | Reproduce on supplied media through disposable overlay; inspect execution/input/thread state; compare prior release where applicable. Qualify any admitted fix with focused and dual full regression. |
+| Expected Markers | Exact configuration and build identity, reproducible symptom, observed state and causal evidence separated from hypotheses. |
+| Asset Needs | Own build/t100-s19, two-hour job and fifteen-minute no-progress budget; preserve independent win98-side-investigation and all original media. |
+| Reporting Requirements | Root cause evidence, minimal diff, verified versus unverified boundaries and diagnostic process cleanup. |
+| Stop Conditions | No new mirror behavior patch without approval; do not reuse unverified prior probe addresses or leave idle VMs holding media. |
+| Exit Criteria | Report confirmed cause and minimal proposal; any fix requires normal qualification/publication/commit/push and owner acceptance. |
+| Original Owner Request | "验收通过，收口S18。接下来准入S19，debug一下，o:\assets\softpc-win95\softpc64.exe -> start 后，进入桌面死机的故障" |
+| Similar-Issue Sweep | Trace lifecycle observer, timer/interrupt progress and host input/display ownership only as evidence warrants. |
 
 ## Prior task state
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
