@@ -1170,5 +1170,6 @@ T100 remains open. This is the T100 S order, not a new T in Queue:
 S17 is owner-closed after the qualified RTC/SENSE repairs and startup
 investigation; the broader WELCOME/PIT redesign is declined. See
 [S17 closure](../history/M9-T100-S17-win98-startup.md).
-CURRENT remains the sole active-work authority. S18 is reserved here and is
-not activated by S17 closure; T100 remains open.
+CURRENT remains the sole active-work authority. Owner has now separately admitted
+S18 investigation/design; see the [ranked findings and estimate](../etc/evidence/softpc/m9-t100-s18-runtime-opportunities.md).
+Owner approves implementation of demand-bound snapshot observation; T100 remains open.

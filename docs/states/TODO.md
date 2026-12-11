@@ -21,6 +21,10 @@ CURRENT owns active work; the runtime-performance candidate remains in Queue.
   characters before the injected pause command. Both unchanged tests pass on
   isolated retry with desktop Active. Input origin remains unproven; this is
   evidence for the same deferred package investigation, not a disconnect claim.
+- S18 observes the same x64 package stage16 class: injected pause appears as
+  `4pause`, child remains running, desktop Active. The compact case passes.
+  This is not attributed to the snapshot observer change or a disconnect;
+  retain it under this package-input investigation.
 - Evidence: [P84 results](../etc/evidence/softpc/m9-t100-owner-decisions.md#s4-p84-restore-dsp-internal-ownership).
 
 Shared-fixture timing TEST01 was resolved and accepted in

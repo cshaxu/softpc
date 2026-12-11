@@ -146,6 +146,7 @@ static void vm_driver_snapshot_observe(void *opaque, unsigned long depth,
     if (driver == NULL || entry == NULL) return;
     if (driver->restore_rendezvous_pending) {
         driver->restore_rendezvous_pending = LIB_FALSE;
+        softpc_ccpu_lifecycle_observe(NULL, NULL);
         vm_driver_executor_event(driver);
         return;
     }
@@ -162,6 +163,8 @@ static void vm_driver_snapshot_observe(void *opaque, unsigned long depth,
     (void)softpc_snapshot_finish(&driver->capture);
     driver->state_read_status = status;
     driver->state_read_ready = LIB_TRUE;
+    /* The parked executor may bind the next capture before returning. */
+    softpc_ccpu_lifecycle_observe(NULL, NULL);
     vm_driver_executor_event(driver);
     softpc_snapshot_image_dispose(&driver->captured_image);
     driver->state_read_ready = LIB_FALSE;
@@ -173,7 +176,6 @@ static lib_bool vm_driver_run(void *opaque)
     lib_bool result;
     if (driver == NULL) return LIB_FALSE;
     softpc_debug_bind(&driver->debug);
-    softpc_ccpu_lifecycle_observe(vm_driver_snapshot_observe, driver);
     if (driver->restore_pending) {
         softpc_ccpu_entry entry;
         driver->restore_active = LIB_TRUE;
@@ -192,6 +194,7 @@ static lib_bool vm_driver_run(void *opaque)
         if (result) {
             driver->restore_active = LIB_FALSE;
             driver->restore_rendezvous_pending = LIB_TRUE;
+            softpc_ccpu_lifecycle_observe(vm_driver_snapshot_observe, driver);
             result = softpc_ccpu_lifecycle_resume(&entry) != 0;
         }
         driver->restore_active = LIB_FALSE;
@@ -451,6 +454,7 @@ static lib_status vm_driver_begin_state_read(void *opaque,
     const emulator_machine_state_writer *writer)
 {
     vm_driver *driver = (vm_driver *)opaque;
+    lib_status status;
     if (driver == NULL || writer == NULL || writer->write == NULL)
         return LIB_STATUS_INVALID_STATE;
     if (driver->capture.phase != SOFTPC_SNAPSHOT_IDLE)
@@ -458,7 +462,10 @@ static lib_status vm_driver_begin_state_read(void *opaque,
     driver->state_writer = *writer;
     driver->state_read_status = LIB_STATUS_INVALID_STATE;
     driver->state_read_ready = LIB_FALSE;
-    return softpc_snapshot_begin(&driver->capture);
+    status = softpc_snapshot_begin(&driver->capture);
+    if (status == LIB_STATUS_OK)
+        softpc_ccpu_lifecycle_observe(vm_driver_snapshot_observe, driver);
+    return status;
 }
 
 static lib_bool vm_driver_take_state_read_result(void *opaque,

@@ -227,6 +227,11 @@ static int snapshot_run_transaction(void)
     assert(emulator_machine_pause(machine));
     assert(wait_for_state(machine, EMULATOR_MACHINE_PAUSED));
     assert(snapshot_media_bytes(LIB_TRUE, LIB_FALSE));
+    /* A failed capture must release its observer before a new paused request. */
+    assert(emulator_machine_read_state(machine,
+        &(emulator_machine_state_writer) { snapshot_write, NULL }) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     /* Ordinary pause is not assumed to be a CCPU archive boundary. The
        existing state-read request privately advances to VM's checkpoint. */
     assert(emulator_machine_read_state(machine,
@@ -277,6 +282,15 @@ static int snapshot_run_transaction(void)
         softpc_ccpu_archive_dispose(&observed);
     }
     assert(snapshot_media_bytes(LIB_FALSE, LIB_FALSE));
+    /* Save while parked inside the restore rendezvous, then rearm once more. */
+    for (unsigned capture = 0; capture < 2; ++capture) {
+        retained.count = 0;
+        assert(emulator_machine_read_state(machine,
+            &(emulator_machine_state_writer) { snapshot_write, &retained }) ==
+            LIB_STATUS_OK);
+        assert(retained.count != 0 &&
+            emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
+    }
     assert(emulator_machine_stop(machine));
     assert(wait_for_state(machine, EMULATOR_MACHINE_STOPPED));
 

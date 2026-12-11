@@ -73,6 +73,9 @@ Its implementation calls Compat and the original machine while its
 public interface exposes only copied options and Emulator/Lib contracts.
 The admitted machine's executor alone binds, accesses and clears its borrowed
 debug state; this pointer follows the original core's process-wide ownership.
+The executor binds its TLS snapshot observer only during an admitted save or
+the first restored-CPU rendezvous. Completion clears it before parking, so a
+subsequent paused save can rebind it; ordinary execution has no snapshot observer.
 Compat never calls app or Emulator. `emulator/machine` owns the
 single generic executor, request/input queues, run generation and bounded-frame
 publication; its injected VM driver calls the SoftPC machine boundary.
