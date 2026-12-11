@@ -18,6 +18,10 @@ allocates a numeric task identifier.
 
 ## Previously admitted
 
+T100 S20 implements the measured C-VID stack-array optimization under the
+current packet. The previously admitted [S19 startup investigation](../proposals/m9-desktop-startup-hang.md)
+remains unclosed and is preserved separately; it is not a newly numbered candidate.
+
 Td S25 [script migration](../proposals/m9-maintenance-script-migration.md)
 is verified and still awaiting owner acceptance; it is not a new candidate.
 

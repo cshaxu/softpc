@@ -678,14 +678,18 @@ add_test(NAME "checks/standalone_source_boundary"
         "${CMAKE_SOURCE_DIR}/tools/checks/standalone_source_boundary.cmake")
 find_program(SOFTPC_NODE_EXECUTABLE NAMES node)
 if(SOFTPC_NODE_EXECUTABLE)
+    add_test(NAME "checks/cvid_local_storage"
+        COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/cvid_local_storage.mjs")
     add_test(NAME "checks/build_cleanup/selftest"
         COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/build_cleanup_selftest.mjs")
 else()
+    add_test(NAME "checks/cvid_local_storage" COMMAND "${CMAKE_COMMAND}" -E false)
     add_test(NAME "checks/build_cleanup/selftest"
         COMMAND "${CMAKE_COMMAND}" -E false)
     message(STATUS "Node.js is required to run the root build cleanup selftest")
 endif()
 set_tests_properties("checks/build_cleanup/selftest" PROPERTIES LABELS "checks" TIMEOUT 60)
+set_tests_properties("checks/cvid_local_storage" PROPERTIES LABELS "checks" TIMEOUT 60)
 add_test(NAME "checks/lib_types_base_convergence"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
         "${CMAKE_SOURCE_DIR}/tools/checks/lib_types_base_convergence.cmake")

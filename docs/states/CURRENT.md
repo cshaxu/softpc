@@ -2,30 +2,32 @@
 
 ## Current Work
 
-Owner accepts and closes [T100 S18](../history/M9-T100-S18-snapshot-observation.md)
-at delivery 7d02b783bd3306befff669bcee09657d9c3e5fed. T100 remains open.
-S19 investigates the reported START-to-desktop hang on that published EXE.
+Owner admits T100 S20 to implement the measured C-VID invocation-owned local
+storage design in the main worktree. S19 remains unclosed; its retained brief
+and independent investigation are preserved below. T100 remains open.
 
-## M9 T100 S19 Packet
+## M9 T100 S20 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepts S18 and admits S19 desktop-startup debugging. |
-| Objective | Reproduce and distinguish guest execution stall, input failure and native worker blockage; identify cause and minimal repair. |
-| Non-goals | No guest/config/media mutation, Computer Use, speculative PIT redesign, optimization expansion or unapproved mirror diff growth. |
-| Reference Baseline | 7d02b783bd3306befff669bcee09657d9c3e5fed; supplied x64 EXE hash equals published release. |
-| Candidate Proposal | [Desktop startup hang](../proposals/m9-desktop-startup-hang.md). |
-| Files And ABI Surface | Read actual Machine/Compat/guest execution paths; task-local native probes only until a failing path is established. |
-| Applicable Rules | Execution, architecture, coding, documentation and source/research policy. |
-| Verification | Reproduce on supplied media through disposable overlay; inspect execution/input/thread state; compare prior release where applicable. Qualify any admitted fix with focused and dual full regression. |
-| Expected Markers | Exact configuration and build identity, reproducible symptom, observed state and causal evidence separated from hypotheses. |
-| Asset Needs | Own build/t100-s19, two-hour job and fifteen-minute no-progress budget; preserve independent win98-side-investigation and all original media. |
-| Reporting Requirements | Root cause evidence, minimal diff, verified versus unverified boundaries and diagnostic process cleanup. |
-| Stop Conditions | No new mirror behavior patch without approval; do not reuse unverified prior probe addresses or leave idle VMs holding media. |
-| Exit Criteria | Report confirmed cause and minimal proposal; any fix requires normal qualification/publication/commit/push and owner acceptance. |
-| Original Owner Request | "验收通过，收口S18。接下来准入S19，debug一下，o:\assets\softpc-win95\softpc64.exe -> start 后，进入桌面死机的故障" |
-| Similar-Issue Sweep | Trace lifecycle observer, timer/interrupt progress and host input/display ownership only as evidence warrants. |
+| Admission And Approval | Owner: "批准在主工作树中实施." Explicit approval of the measured 31-file mirror stack-array design. |
+| Objective | Remove per-rule LocalIUH heap allocation through invocation-owned arrays while preserving original device and continuation semantics. |
+| Non-goals | No allocator pool, new ABI, runtime branch, shared-package change, guest/INI mutation, Computer Use or unrelated S19 repair. |
+| Reference Baseline | ca0f063e; production 7d02b783. |
+| Candidate Proposal | [Measured candidate](../proposals/m9-runtime-performance-investigation.md#measured-stack-array-candidate). |
+| Files And ABI Surface | 31 sevid files, mirror manifest, source regression gate and task documentation; no public ABI change. |
+| Applicable Rules | Execution, architecture, coding, documentation and source/research policy; owner-admitted mirror performance boundary. |
+| Verification | Source equivalence to measured candidate, static negative controls, dual focused/full background and isolated native/package regression, binary/hash publication checks. |
+| Expected Markers | 981 heap lifetimes removed, original save/restore and exact calloc zeroing retained, bounded per-file arrays, unchanged device test results. |
+| Asset Needs | Own build/t100-s20; two-hour budget, fifteen-minute no-progress review, 2 GiB; preserve other investigations and original assets. |
+| Reporting Requirements | Actual production/test/mirror diff, focused/full results and limitations, both EXEs, commit and push. |
+| Stop Conditions | No expansion into renderer/device algorithms or new allocator; no unrelated media/config changes. |
+| Exit Criteria | Qualified dual publication and independent P commit/push; await owner acceptance, keep T100 open. |
+| Original Owner Request | "批准在主工作树中实施." |
+| Similar-Issue Sweep | All 31 generated sevid files and 981 LocalIUH lifetimes; enforce capacity, zeroing and removal of heap routes. |
+
+S19 admission is retained in [its investigation record](../history/M9-T100-S19-desktop-startup-investigation.md); no closure is implied.
 
 ## Prior task state
 Owner accepts and closes [S13](../history/M9-T100-S13-spc486.md); T100 remains open.
@@ -120,7 +122,18 @@ restoration candidate is withdrawn; no production change was made.
 
 ## Current Technical Baseline
 
-S17 delivery ba8cfec32f37b63828982c114991e3752d7aa741 remains the production
+S20 P1 implements the owner-approved 31-file C-VID local-storage optimization:
++1041/-1962 production lines, no public ABI or shared-component change.
+Dual Release EXEs are published; all 408 distinct cases pass (196 background
+and 8 native/package per architecture, no skips). Final x86 package recheck
+passes after the timestamp-only republish. Artifact hashes, initial tooling
+failure, source equivalence and measurement limits are in the
+[S20 delivery record](../proposals/m9-runtime-performance-investigation.md#delivery).
+S20 awaits owner acceptance; T100 remains open. S19 is not closed.
+
+Earlier technical summaries below are retained historical delivery facts.
+
+S17 delivery ba8cfec32f37b63828982c114991e3752d7aa741 established its production
 baseline: RTC register B initialization and absent-drive SENSE completion,
 production +5/-0 and tests +33/-0. Both published EXEs passed all 406 cases.
 Win98 subsequently reached the desktop. WELCOME's separate PIT/VTD divide

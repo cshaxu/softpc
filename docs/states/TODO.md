@@ -27,6 +27,18 @@ CURRENT owns active work; the runtime-performance candidate remains in Queue.
   retain it under this package-input investigation.
 - Evidence: [P84 results](../etc/evidence/softpc/m9-t100-owner-decisions.md#s4-p84-restore-dsp-internal-ownership).
 
+## P3: remaining C-VID helper local allocations
+
+- T100 S20's broader scan of base/cvidc finds 81 LocalIUH allocation/release
+  pairs outside the admitted sevid000-030 drawing-rule corpus: sinit011.c (20),
+  sinit012.c (32), sinit013.c (29). These initialization/state-access helpers
+  retain their original storage strategy; no correctness defect or measured
+  performance impact is established here.
+- Admission condition: a separate owner-approved helper lifetime/performance
+  audit demonstrates benefit before extending the mirror optimization. Do not
+  expand S20's measured 31-file change merely to remove every allocator name.
+- Evidence: [S20 finite ledger](../proposals/m9-runtime-performance-investigation.md#finite-change-ledger).
+
 Shared-fixture timing TEST01 was resolved and accepted in
 [T100 S2](../history/M9-T100-S2-candidate-review.md). The ordered mirror review
 and final generated-file decisions are completed and owner-closed in
