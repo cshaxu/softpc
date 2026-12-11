@@ -92,3 +92,64 @@ Return a research report explaining original behavior, missing connections,
 recommended single path, actual experiments, mirror and autonomous-code diff,
 necessary test changes and unverified boundaries. No release, guest change,
 production calibration change or task closure follows from admission alone.
+
+## Initial controlled algorithm experiments
+
+S20 was owner-closed and S21 admitted at 391a436b. The current production code
+and releases remain unchanged by this research. The first fixture links the
+actual cached quick_ev production object and overrides only existing host
+sample callbacks at link time. It sets the existing disable flag false after
+queue initialization, supplies 50,000-microsecond intervals and accumulated
+execution counts, and invokes the original recalibrator and conversion. No
+replacement queue or recalibration algorithm is involved.
+
+Both x86 and x64 independently reproduce:
+
+| Input | Observed result | Interpretation |
+| --- | --- | --- |
+| 50,000 counts per 50,000 us, restart scale 1 | 0xC0000094 at sample 33 | The initial integer ratio becomes zero; later conversion divides by zero |
+| 500,000 counts per 50,000 us, restart scale 1 | 0xC0000094 at sample 33 | Sub-microsecond execution-unit cost cannot be represented at this scale |
+| Zero counts, restart scale 1000 | 0xC0000094 at sample 33 | Initial calibration divides by the zero execution sample |
+| 500,000 counts per 50,000 us, restart scale 1000 | Runs, but 1000-us conversion yields 1753 | A separate 32-bit intermediate overflow corrupts the conversion |
+
+Finite debugger reads of the scaled x64 fixture establish usecPerIJC=96,
+jumpRestart=1000, real_q_rate=500000 and ideal_q_rate=520833. Conversion first
+computes 10416, then multiplies by 500000: 5,208,000,000 wraps to 913,032,704.
+The resulting quotient is 1753; using the same operands with a wide intermediate
+gives 9999. This establishes an arithmetic defect under those controlled inputs,
+not a measured production calibration rate. The initial sample also includes
+counts preceding its first timestamp; the sample boundary needs explicit
+alignment, not an assumption based only on the returned ratio.
+
+An additional x64 controlled two-second host-time gap at sample 50 leaves
+500,000 execution counts unconsumed while updating previous_tstamp. Sample 51
+then consumes two intervals' counts against one interval's elapsed time; its
+conversion doubles from 1753 to 3506 before returning to 1753 at sample 52.
+The source's long-gap rejection returns before host_get_q_calib_val, matching
+the observed callback read count. This experiment does not claim the values
+1753/3506 are correct timings; the overflow defect is independently retained.
+
+These are isolated original-function experiments, not guest or integration
+passes. No desktop, original guest image, mirror file or public component was
+modified. Two fixture-development mistakes (private-symbol linkage and a local
+include-search-order issue in earlier S19 tooling) are not product failures.
+
+## Consequences for the candidate
+
+- Supplying a real counter and enabling calibration alone is rejected.
+- Specify the host sample scale and use wide intermediate arithmetic where
+  measured values exceed 32 bits; do not pretend the host is permanently slow.
+- Initial zero/no-activity samples must retain a usable prior/default ratio,
+  not enter division. Counter and timestamp windows must start/end together.
+- Existing runtime-heartbeat/clock ownership is the place to investigate
+  rebaselining across pause, state-read and restore. No new polling thread or
+  global recovery state machine is justified.
+- Retain the original queue and distinguish sampled host calibration state
+  from serialized guest/device state. Whether pending CPU countdowns require
+  rescaling on a changed ratio remains an open ledger item.
+- The preliminary mirror ranges are not yet validated. Arithmetic and lifecycle
+  findings must be reflected in a concrete candidate before giving a binding
+  diff estimate or recommending production approval.
+
+Research remains active. C1-C7 are not all complete, and this report does not
+claim the original algorithm can be restored without necessary adaptations.
