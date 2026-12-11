@@ -283,7 +283,6 @@ int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *st
     IU32 channel, key, i, length = 0;
     IU8 command = state->buffer[0], running = state->running_status;
     if (state->next_data > sizeof(MidiBuffer) || state->bytes_left > 2 ||
-        state->discard_sysex > 1 ||
         (running && (running < 0x80 || running > 0xf0)) ||
         (state->realtime && (state->realtime < 0xf8 ||
             state->realtime == 0xf9 || state->realtime == 0xfd))) return FALSE;
@@ -315,12 +314,8 @@ int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *st
         } else if (state->bytes_left) return FALSE;
     }
     for (channel = 0; channel < 16; ++channel) {
-        if (state->sustain[channel] > 1 || state->sostenuto[channel] > 1)
-            return FALSE;
         for (key = 0; key < 128; ++key)
-            if (state->notes[channel][key][0] > 127 ||
-                state->notes[channel][key][1] > 1 ||
-                state->notes[channel][key][2] > 1) return FALSE;
+            if (state->notes[channel][key][0] > 127) return FALSE;
     }
     memcpy(MidiBuffer, state->buffer, sizeof(MidiBuffer));
     NextData = state->next_data;

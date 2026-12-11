@@ -111,7 +111,7 @@ typedef struct softpc_device_parallel_host_state {
     softpc_device_parallel_host_port_state port[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
 } softpc_device_parallel_host_state;
 
-int softpc_device_snapshot_capture_serial_controller(
+void softpc_device_snapshot_capture_serial_controller(
     softpc_device_serial_controller_state *state);
 int softpc_device_snapshot_restore_serial_controller(
     const softpc_device_serial_controller_state *state);
@@ -119,7 +119,7 @@ int softpc_device_snapshot_capture_serial_host(
     softpc_device_serial_host_state *state);
 int softpc_device_snapshot_restore_serial_host(
     const softpc_device_serial_host_state *state);
-int softpc_device_snapshot_capture_parallel_controller(
+void softpc_device_snapshot_capture_parallel_controller(
     softpc_device_parallel_controller_state *state);
 int softpc_device_snapshot_restore_parallel_controller(
     const softpc_device_parallel_controller_state *state);
@@ -183,7 +183,7 @@ typedef struct softpc_device_pic_state {
     uint16_t iret_hook_mask, iret_hook_active;
 } softpc_device_pic_state;
 
-int softpc_device_snapshot_capture_pic(softpc_device_pic_state *state);
+void softpc_device_snapshot_capture_pic(softpc_device_pic_state *state);
 int softpc_device_snapshot_restore_pic(const softpc_device_pic_state *state);
 
 typedef struct softpc_device_cmos_state {
@@ -256,7 +256,7 @@ typedef struct softpc_device_inport_mouse_state {
     int32_t id_toggle;
 } softpc_device_inport_mouse_state;
 
-int softpc_device_snapshot_capture_inport_mouse(
+void softpc_device_snapshot_capture_inport_mouse(
     softpc_device_inport_mouse_state *state);
 int softpc_device_snapshot_restore_inport_mouse(
     const softpc_device_inport_mouse_state *state);
@@ -380,7 +380,7 @@ typedef struct softpc_device_pit_state {
     int32_t active_interrupt_event;
 } softpc_device_pit_state;
 
-int softpc_device_snapshot_capture_pit(softpc_device_pit_state *state);
+void softpc_device_snapshot_capture_pit(softpc_device_pit_state *state);
 int softpc_device_snapshot_restore_pit(const softpc_device_pit_state *state);
 
 /* T93: selected XP sound-device values, not native audio resources. */

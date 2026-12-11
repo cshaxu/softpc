@@ -824,7 +824,7 @@ unsigned long callback_id;
 		lpr_state_outa_event : NULL;
 }
 
-int
+void
 softpc_device_snapshot_capture_parallel_controller(state_out)
 softpc_device_parallel_controller_state *state_out;
 {
@@ -838,7 +838,6 @@ softpc_device_parallel_controller_state *state_out;
 		state_out->out_ack_event[adapter] = handle_for_outa_event[adapter];
 	}
 	state_out->retry_error_count = retryErrorCount;
-	return TRUE;
 }
 
 int

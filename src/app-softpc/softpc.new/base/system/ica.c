@@ -1980,7 +1980,7 @@ void ica1_init IFN0()
 
 }
 
-GLOBAL int
+GLOBAL void
 softpc_device_snapshot_capture_pic(state)
 softpc_device_pic_state *state;
 {
@@ -2019,7 +2019,6 @@ softpc_device_pic_state *state;
 	state->iret_hook_mask = iretHookMask;
 	state->iret_hook_active = iretHookActive;
 #line 2034
-	return TRUE;
 }
 
 GLOBAL int

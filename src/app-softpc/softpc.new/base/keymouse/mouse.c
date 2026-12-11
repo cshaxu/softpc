@@ -99,7 +99,7 @@ static int
 
 static int mouse_inb_toggle = 0;
 
-int
+void
 softpc_device_snapshot_capture_inport_mouse(state)
 softpc_device_inport_mouse_state *state;
 {
@@ -116,7 +116,6 @@ softpc_device_inport_mouse_state *state;
     state->address = address_reg;
     state->startup_interrupt_bursts = loadsainterrupts;
     state->id_toggle = mouse_inb_toggle;
-    return TRUE;
 }
 
 int

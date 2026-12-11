@@ -1333,3 +1333,154 @@ active, with no S/T closure claim.
 | --- | --- |
 | softpc32.exe | 6e4e36826c2f784017c294bb32d1b06f1509335bfa736f9c0e779089fa46a550 |
 | softpc64.exe | 99b9bb2492abc669ea91571902412f00b6b99d12a87abead978b2fede5978e05 |
+
+
+## P10 capture contracts and remaining proven flag checks
+
+Baseline 4c9f907a. Implement P9's five success-only capture contracts as void
+with the shared declarations, archive call sequence and test calls migrated.
+Preserve serial host capture's early exit before parallel capture, and every
+existing value/state assertion. Remove MIDI's five truth-only predicates and
+only invalid-case 9 requiring sustain[0]=2 rejection; retain cases 0..8. Remove
+StartDspTransfer's invalid-mode operand: all four static callers pass Single
+or Auto. Its real status rejection remains. No alternative runtime path added.
+Seven mirror function locations: five success-only contracts plus two guard
+locations (MIDI five predicates, DSP one compound mode predicate).
+
+| Mirror path | Before XP +added/-deleted/hunks | After |
+| --- | --- | --- |
+| base/comms/com.c | +419/-2574/69 | +418/-2574/69 |
+| base/comms/printer.c | +217/-432/28 | +216/-432/28 |
+| base/keymouse/mouse.c | +113/-223/16 | +112/-223/16 |
+| base/system/ica.c | +291/-528/53 | +290/-528/53 |
+| base/system/timer.c | +600/-762/64 | +599/-762/64 |
+| host/src/nt_sbmid.c | +280/-423/12 | +275/-423/12 |
+| host/src/nt_sbdsp.c | +534/-1049/33 | +534/-1049/33 |
+
+Method: fixed XP, LF-normalized bytes, Git-native no-index diff context 3.
+Full dual-architecture cached builds, all units/gates and publication pass; see below.
+No whole-mirror completion; generated and other unresolved conditions stay open.
+
+
+### P10 full non-generated line-control investigation (unresolved)
+
+A fresh fixed-XP Git-native context-3 scan covers all 2,060 non-generated hunks.
+380 hunks add only literal #line directives; 376 point exactly to the original
+next physical XP line. This proves mapping equality only, NOT necessity. Four
+nonmatching hunks remain unresolved: com.c#55, printer.c#9, time_day.c#18,
+nt_sound.c#3. Do not count the 376 as retained final dispositions solely because
+the line numbers match.
+
+A separate whole-C/H scan found 469 candidate redundant #line directives.
+Locator rule: parse #if/ifdef/ifndef stack with unique occurrence IDs and
+branch ordinals; for two consecutive literal #line directives in the identical
+stack (reset on include or nonliteral line directives), compare Ncurrent to
+Nprevious + physical_line_distance - 1. Equality means removing the current
+line may preserve the following logical line mapping. This is only a locator:
+lexical comments/continuations, actual preprocessing configurations and exact
+XP diff savings must be verified before any deletion. No line directive was
+changed in P10. Frozen candidate positions are the P10 source body below;
+proof/implementation stays open rather than declaring a category necessary.
+
+| Path | Candidate physical lines |
+| --- | --- |
+| base/bios/bootstra.c | 48, 91 |
+| base/bios/reset.c | 108, 113, 123, 169, 352, 393, 651, 671, 694, 715, 733, 757, 792, 806, 886, 899, 920, 945, 994 |
+| base/bios/tape_io.c | 131, 305 |
+| base/ccpu386/c_bsic.c | 309, 339 |
+| base/ccpu386/c_main.c | 235, 764, 1482, 2256, 2280, 2322, 3652, 3670, 3683, 3776, 3794, 3807, 3824, 3851, 4245, 4264, 4304, 4389, 4631, 4701, 4721 |
+| base/ccpu386/c_reg.c | 1422, 1609 |
+| base/ccpu386/c_seg.c | 120, 310 |
+| base/ccpu386/c_stack.c | 296 |
+| base/ccpu386/c_xcptn.c | 202, 258, 314, 371, 432, 571 |
+| base/ccpu386/ccpusas4.c | 1965 |
+| base/ccpu386/fpu.c | 264 |
+| base/comms/com.c | 182, 472, 497, 595, 644, 733, 775, 844, 854, 860, 887, 915, 938, 974, 991, 1114, 1118, 1135, 1984, 1991, 1999, 2006, 2043, 2124, 2128, 2193, 2220, 2232 |
+| base/comms/printer.c | 127, 345, 363, 389, 432, 473, 485, 491, 495, 537, 587, 598, 625, 661, 677, 713, 717, 722 |
+| base/comms/printer_.c | 75 |
+| base/disks/fdisk.c | 1509, 1557, 1619, 1694, 1702, 1724, 1732, 1765, 1773, 1787, 1795 |
+| base/disks/floppy.c | 186, 2049, 3012 |
+| base/disks/floppy_i.c | 139, 258 |
+| base/inc/base_def.h | 55 |
+| base/inc/bios.h | 193, 204, 251, 315, 330, 335, 342, 370, 375, 380 |
+| base/inc/config.h | 365, 390, 416 |
+| base/inc/cpu4.h | 103 |
+| base/inc/dma.h | 235 |
+| base/inc/egagraph.h | 42, 92, 118 |
+| base/inc/error.h | 308, 321 |
+| base/inc/gfx_upd.h | 141, 280, 301 |
+| base/inc/gvi.h | 177, 287 |
+| base/inc/host.h | 50 |
+| base/inc/host_com.h | 230, 240 |
+| base/inc/host_lpt.h | 152 |
+| base/inc/ica.h | 74, 79, 84 |
+| base/inc/ios.h | 380, 397, 416 |
+| base/inc/mouse_io.h | 950, 979, 1084, 1112 |
+| base/inc/rs232.h | 184, 188, 208, 220, 224, 240, 263, 306, 311 |
+| base/inc/sas.h | 466 |
+| base/inc/suplib.h | 36 |
+| base/inc/video.h | 86, 151, 195, 201 |
+| base/inc/xt.h | 44 |
+| base/keymouse/keyba.c | 171, 228, 426, 748, 761, 772, 859, 901, 1013, 1044, 1056, 1301, 1325, 1333, 1355, 1481, 1657, 1731, 1749, 1795, 1840, 2000, 2066, 2493, 2504 |
+| base/keymouse/keybd_io.c | 172, 668, 674, 746, 946 |
+| base/keymouse/mouse.c | 288, 325 |
+| base/support/time_day.c | 96, 156, 168, 205, 218, 236, 268, 286, 324 |
+| base/system/at_dma.c | 883 |
+| base/system/cmos.c | 96, 529, 551, 595, 891 |
+| base/system/ica.c | 198, 229, 524, 626, 633, 678, 733, 741, 749, 1091, 1445, 1450, 1832 |
+| base/system/illegalp.c | 56, 65 |
+| base/system/quick_ev.c | 299, 533, 547, 613, 648, 824, 833, 921, 1007 |
+| base/system/rom.c | 455, 608 |
+| base/system/timer.c | 79, 115, 120, 770, 1038, 1050, 1297, 1752, 1757, 1781, 1819, 1854, 1878, 2011, 2188, 2191, 2561 |
+| base/system/timestrb.c | 118 |
+| base/video/cga.c | 413, 612, 624, 647, 665, 732 |
+| base/video/ega_prts.c | 1277, 1305, 1326, 1356, 1363, 1380, 1433, 2602, 2651 |
+| base/video/ega_read.c | 212, 726, 743 |
+| base/video/ega_vide.c | 132, 139, 436, 710, 714, 865, 930, 938, 1001, 1023, 1107, 1309, 1626, 1637, 1674, 1820, 1826, 1902, 2175, 2193, 2231, 2309 |
+| base/video/ega_writ.c | 279, 468, 564 |
+| base/video/gfx_updt.c | 271, 496, 556, 1125, 1132, 1833, 2497, 2569, 2690, 2836, 2910, 3000, 3111, 3220, 3336, 3365, 3373, 3436, 3478, 3486, 3516, 3524, 3644, 3699, 3728, 3765, 3790, 3806, 3903, 3927 |
+| base/video/gvi.c | 188, 223, 263, 284, 295, 310, 340 |
+| base/video/v7_video.c | 140, 296, 538 |
+| base/video/vga_mode.c | 200, 283, 293, 360, 375, 385, 427, 532 |
+| base/video/vga_prts.c | 568, 658, 718, 877, 883, 1272, 1282, 1302, 1312, 1322, 1332, 1342, 1394, 1934, 2314, 2365, 2481, 2634, 2662, 2867, 2881, 2909 |
+| base/video/vga_vide.c | 702, 710, 733 |
+| base/video/video.c | 106, 113, 136, 338, 360, 371, 403, 647, 756, 761, 774, 794, 809, 889, 898, 909, 913, 1106, 1215, 1228, 1248, 1263, 1314, 1323, 1345, 1801, 1857, 1863, 1873, 1895, 2242, 2303, 2343, 2358, 2564, 2568, 2576, 2750, 2888, 2939 |
+| base/video/video_io.c | 57 |
+| host/inc/cfpu_def.h | 31, 37, 45, 52, 64 |
+| host/inc/error.h | 287 |
+| host/inc/host_cpu.h | 39 |
+| host/inc/insignia.h | 99, 109 |
+| host/inc/nt_event.h | 50 |
+| host/inc/nt_fulsc.h | 145 |
+| host/inc/nt_uis.h | 118 |
+| host/src/nt_cga.c | 51, 97, 122, 228, 236, 246 |
+| host/src/nt_graph.c | 119, 441, 597, 770, 808, 877, 891, 895, 897, 914, 935, 1169, 1594, 1672, 1985, 2006, 2090, 2112, 2179, 2235, 2243, 2416, 2425, 2452 |
+| host/src/nt_keycd.c | 452 |
+
+P10 sources remain frozen through verification. These 469 candidates contribute zero delivered line/hunk savings in this round.
+
+
+### P10 verified delivery
+
+Seven mirror function points are simplified: five success-only capture
+contracts, MIDI canonicality predicates and the impossible DSP mode rejection.
+Git-native XP diff loses ten added lines, no deleted-line change; context-3
+hunks 275 -> 275. Nine production paths +20/-33 (net -13); five test paths
++31/-32 (net -1). Thirty capture call assertions become calls while independent
+state assertions remain; only the MIDI sustain=2 invalid-case is removed.
+Actual-diff review verifies declaration/definition agreement, exact archive
+call order and unchanged serial/parallel host failure propagation.
+
+Both full cached builds pass. x64: 182 units in 103.91s, 15 gates in 5.88s;
+x86: 182 units in 42.48s, 15 gates in 6.19s (394 passes). No integration run
+claimed. Unchanged-source complete cached rebuilds pass. Timestamp checks
+reject both old EXEs and accept Dec 11 2026 15:33:28 (x64) / 15:33:31 (x86).
+Dual EXEs published; designated Win95 x64 copy matches. All 476 mirror hashes
+and documentation checks pass. User media/configuration and unrelated work
+are untouched. The 469 line-control candidates remain unimplemented; full
+S23/T100 audit remains active.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | fdf7ab6d541d3eccfabf65ed1ed7b2a21012a1dde448978280474a4873c89137 |
+| softpc64.exe | 29b7bdc8fc05cad0693bbae761ce1336fdca885bf39d31d45bba5c00719142f7 |

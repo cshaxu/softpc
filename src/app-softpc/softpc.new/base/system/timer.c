@@ -2855,7 +2855,7 @@ int index;
     return TRUE;
 }
 
-GLOBAL int
+GLOBAL void
 softpc_device_snapshot_capture_pit(state)
 softpc_device_pit_state *state;
 {
@@ -2880,7 +2880,6 @@ softpc_device_pit_state *state;
     state->more_timer_multiple = more_timer_mult;
     state->timer_multiple_delay = timer_multiple_delay;
     state->active_interrupt_event = active_int_event;
-    return TRUE;
 }
 
 GLOBAL int

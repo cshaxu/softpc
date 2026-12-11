@@ -144,27 +144,24 @@ softpc_device_archive *archive;
         return FALSE;
     q_event_snapshot_capture(&archive->events, archive->quick_entries,
         archive->tick_entries, encode_callback);
-    if (!softpc_device_snapshot_capture_pic(&archive->pic) ||
-        !softpc_device_snapshot_capture_pit(&archive->pit))
-        return FALSE;
+    softpc_device_snapshot_capture_pic(&archive->pic);
+    softpc_device_snapshot_capture_pit(&archive->pit);
     softpc_device_snapshot_capture_dma(&archive->dma);
     softpc_device_snapshot_capture_cmos(&archive->cmos);
     softpc_device_snapshot_capture_fdc(&archive->fdc);
     softpc_device_snapshot_capture_floppy_host(&archive->floppy_host);
     softpc_device_snapshot_capture_ppi(&archive->ppi);
-    if (!softpc_device_snapshot_capture_inport_mouse(&archive->inport_mouse))
-        return FALSE;
+    softpc_device_snapshot_capture_inport_mouse(&archive->inport_mouse);
     if (!softpc_device_snapshot_capture_keyboard(&archive->keyboard))
         return FALSE;
     if (!softpc_device_snapshot_capture_video_memory(&archive->video_memory))
         return FALSE;
     softpc_device_snapshot_capture_video_controller(&archive->video_controller);
-    if (!softpc_device_snapshot_capture_serial_controller(
-            &archive->serial_controller) ||
-        !softpc_device_snapshot_capture_serial_host(&archive->serial_host) ||
-        !softpc_device_snapshot_capture_parallel_controller(
-            &archive->parallel_controller) ||
-        !softpc_device_snapshot_capture_parallel_host(&archive->parallel_host))
+    softpc_device_snapshot_capture_serial_controller(&archive->serial_controller);
+    if (!softpc_device_snapshot_capture_serial_host(&archive->serial_host))
+        return FALSE;
+    softpc_device_snapshot_capture_parallel_controller(&archive->parallel_controller);
+    if (!softpc_device_snapshot_capture_parallel_host(&archive->parallel_host))
         return FALSE;
     softpc_device_snapshot_capture_hdd(&archive->hdd);
     if (!softpc_device_snapshot_capture_sb(&archive->sb)) return FALSE;

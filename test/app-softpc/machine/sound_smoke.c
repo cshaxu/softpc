@@ -261,7 +261,7 @@ int main(void)
     assert(softpc_platform_audio_start() == LIB_STATUS_OK);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_device_snapshot_capture_pit(&pit));
+    softpc_device_snapshot_capture_pit(&pit);
     softpc_device_snapshot_capture_ppi(&ppi);
     assert(ppi.register_value == 0u);
     assert(ppi.gate_2_was_low != 0u);
@@ -305,7 +305,7 @@ int main(void)
     outb(TIMER2_REG, 0x0au);
     outb(PPI_GENERAL, 0x03u);
 #endif
-    assert(softpc_device_snapshot_capture_pit(&pit));
+    softpc_device_snapshot_capture_pit(&pit);
     assert(pit.counter[2].gate == GATE_SIGNAL_RISE);
     assert(PpiState == TRUE);
     assert(T2State == TRUE);

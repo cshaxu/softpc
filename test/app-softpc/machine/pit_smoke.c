@@ -36,7 +36,7 @@ static void verify_read_only_time(softpc_machine *machine,
     outb(0x43u, (half_word)(0x30u | (mode << 1u)));
     outb(0x40u, (half_word)divisor);
     outb(0x40u, (half_word)(divisor >> 8u));
-    assert(softpc_device_snapshot_capture_pit(&before));
+    softpc_device_snapshot_capture_pit(&before);
 
     /* No CPU execution consumes host ticks here. Reading a latched counter
        may interpolate its visible count, but cannot create elapsed time. */
@@ -45,7 +45,7 @@ static void verify_read_only_time(softpc_machine *machine,
         inb(0x40u, &value);
         inb(0x40u, &value);
     }
-    assert(softpc_device_snapshot_capture_pit(&after));
+    softpc_device_snapshot_capture_pit(&after);
     assert(irq_requests == 0u);
     assert(!after.active_interrupt_event);
     assert(after.more_timer_multiple == 0u);
@@ -57,13 +57,13 @@ static void verify_read_only_time(softpc_machine *machine,
     time_tick();
     assert(irq_requests != 0u);
     /* Dispatch the accepted backlog, not just the first immediate IRQ. */
-    assert(softpc_device_snapshot_capture_pit(&after));
+    softpc_device_snapshot_capture_pit(&after);
     assert(divisor != 1u || mode == 0u || after.active_interrupt_event);
     if (after.active_interrupt_event) {
         unsigned int before_dispatch = irq_requests;
         c_cpu_q_ev_set_count(0);
         dispatch_q_event();
-        assert(softpc_device_snapshot_capture_pit(&after));
+        softpc_device_snapshot_capture_pit(&after);
         assert(irq_requests > before_dispatch);
         assert(!after.active_interrupt_event || after.timer_multiple_delay != 0u);
     }

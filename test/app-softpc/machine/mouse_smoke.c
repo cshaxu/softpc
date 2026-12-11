@@ -159,12 +159,12 @@ int main(void)
         for (unsigned rate = 1; rate <= 4; ++rate) {
             outb(MOUSE_PORT_0, 0x87u);
             for (unsigned n = 0; n < 6; ++n) {
-                assert(softpc_device_snapshot_capture_pic(&pic));
+                softpc_device_snapshot_capture_pic(&pic);
                 int pending = pic.adapter[1].count[1];
                 outb(MOUSE_PORT_1, 0x10u | rate);
-                assert(softpc_device_snapshot_capture_inport_mouse(&state));
+                softpc_device_snapshot_capture_inport_mouse(&state);
                 assert(state.startup_interrupt_bursts == (n < 5 ? 4 - n : 0));
-                assert(softpc_device_snapshot_capture_pic(&pic));
+                softpc_device_snapshot_capture_pic(&pic);
                 assert(pic.adapter[1].count[1] == pending + (n < 5 ? 100 : 0));
                 outb(MOUSE_PORT_1, 0u);
             }
@@ -176,7 +176,7 @@ int main(void)
         assert(softpc_device_archive_capture(archive));
         outb(MOUSE_PORT_0, 0x87u);
         assert(softpc_device_archive_restore(archive));
-        assert(softpc_device_snapshot_capture_inport_mouse(&state));
+        softpc_device_snapshot_capture_inport_mouse(&state);
         assert(state.startup_interrupt_bursts == 4);
         state.startup_interrupt_bursts = 6;
         assert(!softpc_device_snapshot_restore_inport_mouse(&state));

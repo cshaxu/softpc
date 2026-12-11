@@ -395,7 +395,7 @@ static void verify_pic_initialization_archive(void)
             assert(softpc_device_archive_write(archive, checkpoint_write_bytes,
                 &stream) == LIB_STATUS_OK);
             for (i = step; i < 4; ++i) ica_outb(port + 1u, icw[i]);
-            assert(softpc_device_snapshot_capture_pic(&saved));
+            softpc_device_snapshot_capture_pic(&saved);
             assert(saved.adapter[adapter].base == icw[1]);
             assert(saved.adapter[adapter].imr == 0u && saved.adapter[adapter].mode == 0x11u);
             ica0_post(); ica1_post();
@@ -403,10 +403,10 @@ static void verify_pic_initialization_archive(void)
                 &stream) == LIB_STATUS_OK);
             assert(stream.offset == stream.byte_count);
             assert(softpc_device_archive_restore(decoded));
-            assert(softpc_device_snapshot_capture_pic(&actual));
+            softpc_device_snapshot_capture_pic(&actual);
             assert(actual.adapter[adapter].sequence == (step == 4 ? 0 : (int)step + 1));
             for (i = step; i < 4; ++i) ica_outb(port + 1u, icw[i]);
-            assert(softpc_device_snapshot_capture_pic(&actual));
+            softpc_device_snapshot_capture_pic(&actual);
             assert(actual.adapter[adapter].base == saved.adapter[adapter].base);
             assert(actual.adapter[adapter].imr == saved.adapter[adapter].imr);
             assert(actual.adapter[adapter].mode == saved.adapter[adapter].mode);
@@ -419,13 +419,13 @@ static void verify_pic_initialization_archive(void)
         saved.adapter[adapter].sequence = -1;
         assert(softpc_device_snapshot_restore_pic(&saved));
         ica_outb(port + 1u, 0xffu); /* Power-on ignores data until ICW1. */
-        assert(softpc_device_snapshot_capture_pic(&actual));
+        softpc_device_snapshot_capture_pic(&actual);
         assert(actual.adapter[adapter].sequence == -1);
         assert(actual.adapter[adapter].imr == saved.adapter[adapter].imr);
         for (i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
             saved.adapter[adapter].sequence = invalid[i];
             assert(!softpc_device_snapshot_restore_pic(&saved));
-            assert(softpc_device_snapshot_capture_pic(&actual));
+            softpc_device_snapshot_capture_pic(&actual);
             assert(actual.adapter[adapter].sequence == -1);
         }
     }
@@ -486,9 +486,9 @@ static void verify_snapshot_archive(void)
     cmos_outb(CMOS_DATA, 0x5au);
     outb(MOUSE_PORT_0, 0x87u);
     outb(MOUSE_PORT_1, 0x11u);
-    assert(softpc_device_snapshot_capture_inport_mouse(&mouse_before));
+    softpc_device_snapshot_capture_inport_mouse(&mouse_before);
     assert(mouse_before.startup_interrupt_bursts == 4u);
-    assert(softpc_device_snapshot_capture_pic(&saved_mouse_pic));
+    softpc_device_snapshot_capture_pic(&saved_mouse_pic);
     /* Host drive identity is independent of the empty media archive. CMOS
        is intentionally not its source: this simulates a non-default empty A. */
     assert(softpc_machine_set_floppy(probe.machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_OK);
@@ -550,10 +550,10 @@ static void verify_snapshot_archive(void)
         device_stream.byte_count) == 0);
     outb(MOUSE_PORT_0, 0x87u);
     assert(softpc_device_archive_restore(decoded_devices));
-    assert(softpc_device_snapshot_capture_inport_mouse(&mouse_after));
+    softpc_device_snapshot_capture_inport_mouse(&mouse_after);
     assert(mouse_after.startup_interrupt_bursts == mouse_before.startup_interrupt_bursts);
     assert(mouse_after.mode == 0x11u);
-    assert(softpc_device_snapshot_capture_pic(&mouse_pic));
+    softpc_device_snapshot_capture_pic(&mouse_pic);
     assert(mouse_pic.adapter[1].count[1] == saved_mouse_pic.adapter[1].count[1]);
     outb(MOUSE_PORT_0, 0x87u);
     softpc_device_archive_dispose(decoded_devices);
@@ -655,12 +655,12 @@ static void verify_pit_archive(void)
     outb(0x43u, 0x36u);
     outb(0x40u, 0x34u);
     outb(0x40u, 0x12u);
-    assert(softpc_device_snapshot_capture_pit(&saved));
+    softpc_device_snapshot_capture_pit(&saved);
     outb(0x43u, 0x30u);
     outb(0x40u, 0x78u);
     outb(0x40u, 0x56u);
     assert(softpc_device_snapshot_restore_pit(&saved));
-    assert(softpc_device_snapshot_capture_pit(&restored));
+    softpc_device_snapshot_capture_pit(&restored);
     assert(restored.counter[0].mode == saved.counter[0].mode);
     assert(restored.counter[0].read_load == saved.counter[0].read_load);
     assert(restored.counter[0].initial_count == saved.counter[0].initial_count);
@@ -701,10 +701,10 @@ static void verify_controller_archives(void)
        semantic registers rather than merely retaining the saved C object. */
     outb(0x21u, 0x5au);
     ica_hw_interrupt(ICA_MASTER, 1u, 1);
-    assert(softpc_device_snapshot_capture_pic(&pic_saved));
+    softpc_device_snapshot_capture_pic(&pic_saved);
     outb(0x21u, 0xffu);
     assert(softpc_device_snapshot_restore_pic(&pic_saved));
-    assert(softpc_device_snapshot_capture_pic(&pic_restored));
+    softpc_device_snapshot_capture_pic(&pic_restored);
     assert(pic_restored.adapter[0].imr == pic_saved.adapter[0].imr);
     assert(pic_restored.adapter[0].irr == pic_saved.adapter[0].irr);
 
@@ -776,7 +776,7 @@ static void verify_controller_archives(void)
        explicitly outside the archive contract and reject capture. */
     outb(0x3f8u, 0x5au);
     outb(0x3fbu, 0x1bu);
-    assert(softpc_device_snapshot_capture_serial_controller(&serial_saved));
+    softpc_device_snapshot_capture_serial_controller(&serial_saved);
     assert(softpc_device_snapshot_capture_serial_host(&serial_host_saved));
     {
         half_word received;
@@ -794,14 +794,14 @@ static void verify_controller_archives(void)
             assert(pending != NULL && softpc_device_archive_capture(pending));
             softpc_device_archive_dispose(pending);
         }
-        assert(softpc_device_snapshot_capture_serial_controller(&serial_saved));
+        softpc_device_snapshot_capture_serial_controller(&serial_saved);
         assert(softpc_device_snapshot_capture_serial_host(&serial_host_saved));
     }
     outb(0x3f8u, 0u);
     outb(0x3fbu, 0u);
     assert(softpc_device_snapshot_restore_serial_controller(&serial_saved));
     assert(softpc_device_snapshot_restore_serial_host(&serial_host_saved));
-    assert(softpc_device_snapshot_capture_serial_controller(&serial_restored));
+    softpc_device_snapshot_capture_serial_controller(&serial_restored);
     assert(softpc_device_snapshot_capture_serial_host(&serial_host_restored));
     assert(lib_memory_compare(&serial_restored, &serial_saved, sizeof(serial_saved)) == 0);
     assert(lib_memory_compare(&serial_host_restored, &serial_host_saved,
@@ -810,13 +810,13 @@ static void verify_controller_archives(void)
     outb(0x378u, 0x5au);
     outb(0x37au, 0xedu);
     outb(0x37au, 0xecu);
-    assert(softpc_device_snapshot_capture_parallel_controller(&parallel_saved));
+    softpc_device_snapshot_capture_parallel_controller(&parallel_saved);
     assert(softpc_device_snapshot_capture_parallel_host(&parallel_host_saved));
     outb(0x378u, 0u);
     outb(0x37au, 0u);
     assert(softpc_device_snapshot_restore_parallel_controller(&parallel_saved));
     assert(softpc_device_snapshot_restore_parallel_host(&parallel_host_saved));
-    assert(softpc_device_snapshot_capture_parallel_controller(&parallel_restored));
+    softpc_device_snapshot_capture_parallel_controller(&parallel_restored);
     assert(softpc_device_snapshot_capture_parallel_host(&parallel_host_restored));
     assert(lib_memory_compare(&parallel_restored, &parallel_saved,
         sizeof(parallel_saved)) == 0);
@@ -856,12 +856,12 @@ static void verify_controller_archives(void)
     outb(MOUSE_PORT_1, 0x30u);
     outb(MOUSE_PORT_0, INTERNAL_DATA1_REG);
     lib_memory_set(&mouse_saved, 0, sizeof(mouse_saved));
-    assert(softpc_device_snapshot_capture_inport_mouse(&mouse_saved));
+    softpc_device_snapshot_capture_inport_mouse(&mouse_saved);
     outb(MOUSE_PORT_0, 0x80u);
     mouse_send(-1, 1, 0, 1);
     assert(softpc_device_snapshot_restore_inport_mouse(&mouse_saved));
     lib_memory_set(&mouse_restored, 0, sizeof(mouse_restored));
-    assert(softpc_device_snapshot_capture_inport_mouse(&mouse_restored));
+    softpc_device_snapshot_capture_inport_mouse(&mouse_restored);
     assert(lib_memory_compare(&mouse_restored, &mouse_saved, sizeof(mouse_saved)) == 0);
     mouse_restored.id_toggle = 4;
     assert(!softpc_device_snapshot_restore_inport_mouse(&mouse_restored));

@@ -2278,7 +2278,7 @@ unsigned long callback_id;
 	return callback_id == SOFTPC_DEVICE_QUEUE_SERIAL_SEND ? do_wait_on_send : NULL;
 }
 
-int
+void
 softpc_device_snapshot_capture_serial_controller(state)
 softpc_device_serial_controller_state *state;
 {
@@ -2318,7 +2318,6 @@ softpc_device_serial_controller_state *state;
 	}
 	state->line_control_flush_mask = LCRFlushMask.all;
 	state->transmit_pacing = tx_pacing_enabled;
-	return TRUE;
 }
 
 int

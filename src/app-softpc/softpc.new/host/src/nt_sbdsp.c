@@ -367,7 +367,7 @@ static void AutoInitEoiHook(int irq, int count)
 static IBOOL StartDspTransfer(DSP_MODE mode)
 {
     lib_status status;
-    if ((mode != Single && mode != Auto) || DspTransferStatus != LIB_STATUS_OK)
+    if (DspTransferStatus != LIB_STATUS_OK)
         return FALSE;
     if (!bDspActive) bExitAuto = FALSE;
     if (mode == Single) ExitAutoMode();

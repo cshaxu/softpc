@@ -225,7 +225,7 @@ int main(void)
     sent = 0;
     feed_byte(0xf7); expect(0, sysex, sizeof(sysex));
     /* Invalid archives cannot leave an unsafe prefix or mutate the parser. */
-    for (lib_u32 kind = 0; kind < 10; ++kind) {
+    for (lib_u32 kind = 0; kind < 9; ++kind) {
         invalid = saved;
         switch (kind) {
         case 0: invalid.next_data = sizeof(invalid.buffer) + 1; break;
@@ -237,7 +237,6 @@ int main(void)
         case 6: invalid.realtime = 0xfd; break;
         case 7: invalid.discard_sysex = 1; break;
         case 8: invalid.notes[15][127][0] = 128; break;
-        case 9: invalid.sustain[0] = 2; break;
         }
         lib_test_assert(!softpc_device_snapshot_restore_sb_midi(&invalid));
     }
