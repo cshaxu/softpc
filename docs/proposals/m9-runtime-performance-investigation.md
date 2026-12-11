@@ -529,3 +529,87 @@ documentation gates pass. S19 and Win98 research and unrelated worktree edits
 are preserved; no S19 closure is implied. Owned S20 scratch is retired after
 these concise results are promoted. Global build cleanup is not claimed while
 the independent investigations retain their scratch.
+
+## S22 sinit uniform storage
+
+Owner request: "好，批准在主工作树把剩下三个 sinit 文件也统一处理，保持极简，不要第二路径。老规矩五件套，编译、测试、发布、提交、推送。"
+
+Baseline 33447298 (production 27146290). The admitted universe is the remaining
+three generated files: sinit011 (20 entries, 12 calloc), sinit012 (32, 9 calloc),
+sinit013 (29, no calloc). Arrays have capacities 1, 1 and 2 IUH. Preserve all
+saves/restores, exact zeroing, labels and algorithms. Five byte getters originally
+use malloc(4); they also fit one IUH. No other source or ABI change is needed.
+The candidate diff is +86/-162, net -76, across three production mirror files.
+The existing source gate extends to all 34 files, 1062 entries and 262 zeroings.
+The existing VGA fixture exercises the installed accessors with nonzero/zero
+round trips and restores their original state. Both host widths require focused,
+full background and isolated native/package regression and publication checks.
+
+The 78 accessors are present in C_Video. Three generated pointer-setting entries
+have no found external wiring; ev_glue owns current pointer selection. Uniform
+storage does not wire those entries or promise runtime gains from them. No new
+performance measurement is claimed; S20's drawing speedup must not be reused as
+an estimate for this change. S21 calibration and S19 work remain independent.
+
+Scratch owner is S22: build/t100-s22, two hours, fifteen-minute no-progress
+review, 2 GiB. Publish concise results before removing owned scratch. Preserve
+all other task directories and user assets. Acceptance is reserved for owner.
+
+Owner additionally requires: "做完了以后跑一个大五件套：全量cached编译、发布、全量单元和全量集成测试、提交、推送" and "另一个会话的不相关改动请你从提交中排除掉，以免干扰。"
+
+Both architecture jobs therefore build all targets in the existing ccache/Ninja
+trees, publish the pair, then run every registered background and isolated
+native/package case. Tracked source/test/tool inputs are hashed before building,
+before publication and after regression to reject concurrent input changes.
+Only explicitly named task paths are staged; unrelated changes remain uncommitted.
+
+All three complete source bodies match the admitted transformation reconstructed
+in memory from 33447298. Only their three local manifest hashes change; upstream
+and subset hashes do not. The existing gate has +7/-7 lines; the existing VGA
+fixture adds 58 lines to test all 39 installed accessor pairs with nonzero,
+zero and restored values. The source gate also covers all three unwired generated
+pointer setters without adding a runtime call path for them.
+
+### S22 delivery
+
+Production is exactly three files, +86/-162, net -76 against 33447298:
+sinit011 +22/-40, sinit012 +34/-64, sinit013 +30/-58. Tests/gate are two
+files, +65/-7, net +58. No other production code, public ABI, shared tree or
+build registration changed. All 34 generated files now use invocation-owned
+LocalIUH arrays; no heap alternative remains for those 1062 entries. The 262
+calloc-derived sites retain exact zeroing. Original LocalFPH placeholders remain;
+actual x86/x64 sinit objects have no malloc/calloc imports, but retain free for
+those untouched placeholders. This is not an all-SoftPC allocation claim.
+
+Both full cached Release builds pass. Unchanged-source rebuilds refresh the
+compiler timestamps, and the old published EXEs fail the timestamp gate as
+expected. Both focused suites pass 5/5. Each architecture passes 196 background
+cases plus 8 native/audio/package cases: all 408 distinct registered cases have
+passing results, no skips. The x86 standard package case initially failed at
+stage16/error0 after receiving `supause` instead of `pause`, with child still
+running. Its unchanged EXE passes the isolated retry; compact Console passed
+first attempt. This input anomaly remains under the existing TODO investigation,
+not attributed to C-VID and not hidden as a first-pass success.
+
+Final compiler timestamps and SHA-256:
+
+- x64: Dec 11 2026 09:04:11,
+  `9168e15e255733a4b4972dff5eeed9e15db34003511a02ac97f624adb6bc0b4f`.
+- x86: Dec 11 2026 09:04:34,
+  `8754eb13fce3c3815de8e62624db12d8e47114c7e9e4bbe6174c0dd6014d1760`.
+
+The transactionally published pair matches its build candidates. The requested
+external x64 copy matches the same hash. Source/test/tool input hashes remain
+unchanged throughout qualification; package/external INIs and original guest
+disk retain their pre-run hashes. ROM and mirror provenance gates pass.
+No new performance gain is claimed for sinit without a paired workload measure.
+
+Executor review covers the exact three full-file transformations, capacities,
+all original saves/restores and clear lengths, installed accessor round trips,
+and the finite all-34-file gate with negative controls. The previously deferred
+sinit storage item is implemented and removed from TODO. Temporary S22 work is
+retired after evidence promotion; S19/S21/Win98 scratch remains untouched.
+Unrelated S18 and startup-investigation edits are excluded from staging. The
+retained S21 admission staged for this delivery is copied from committed
+33447298; the other session's uncommitted S21 extension remains unstaged.
+S22 awaits owner acceptance; S19/S21 and T100 are not closed by this delivery.

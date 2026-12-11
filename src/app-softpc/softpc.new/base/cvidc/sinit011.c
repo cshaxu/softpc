@@ -3,6 +3,7 @@
 #include "gdp_rule_access.h" /* SOFTPC_PORT_ABI: native-width GDP rule access. */
 #include  "host_def.h"
 #include <stdlib.h>
+#include <string.h>
 #include  "j_c_lang.h"
 extern IU8	J_EXT_DATA[] ;
 typedef enum 
@@ -142,6 +143,7 @@ GLOBAL IHPE j_S_0382_CiGetVideomark_byte_00000013 = (IHPE)S_0382_CiGetVideomark_
 /* CODE inline section    */
 LOCAL   IUH     crules  IFN5( ID ,id ,IUH ,v1 ,IUH ,v2 ,IUH ,v3 ,IUH, v4 )
 {
+IUH LocalStorage[1]; /* SOFTPC_PORT_ABI: invocation-owned locals; continuations borrow the caller's frame. */
 IUH returnValue = (IUH)0; 
 IUH		 *CopyLocalIUH = (IUH *)0; 
 EXTENDED	*CopyLocalFPH = (EXTENDED *)0 ;
@@ -154,7 +156,7 @@ switch ( id )
 		S_0363_CiGetVideolatches_00000000	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -184,7 +186,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -194,7 +195,7 @@ switch ( id )
 		S_0364_CiGetVideorplane_00000001	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)malloc	(	sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	LocalStorage	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r20))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r20))	;	
@@ -222,7 +223,6 @@ switch ( id )
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 420u, sizeof(IUH)))	=	*((IUH	*)&(r9))	;
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -232,7 +232,7 @@ switch ( id )
 		S_0365_CiGetVideowplane_00000002	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)malloc	(	sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	LocalStorage	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r20))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r20))	;	
@@ -260,7 +260,6 @@ switch ( id )
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 420u, sizeof(IUH)))	=	*((IUH	*)&(r9))	;
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -270,7 +269,7 @@ switch ( id )
 		S_0366_CiGetVideoscratch_00000003	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)malloc	(	sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	LocalStorage	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r20))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r20))	;	
@@ -298,7 +297,6 @@ switch ( id )
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 420u, sizeof(IUH)))	=	*((IUH	*)&(r9))	;
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -308,7 +306,7 @@ switch ( id )
 		S_0367_CiGetVideosr_masked_val_00000004	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -338,7 +336,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -348,7 +345,7 @@ switch ( id )
 		S_0368_CiGetVideosr_nmask_00000005	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -378,7 +375,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -388,7 +384,7 @@ switch ( id )
 		S_0369_CiGetVideodata_and_mask_00000006	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -418,7 +414,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -428,7 +423,7 @@ switch ( id )
 		S_0370_CiGetVideodata_xor_mask_00000007	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -458,7 +453,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -468,7 +462,7 @@ switch ( id )
 		S_0371_CiGetVideolatch_xor_mask_00000008	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -498,7 +492,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -508,7 +501,7 @@ switch ( id )
 		S_0372_CiGetVideobit_prot_mask_00000009	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -538,7 +531,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -548,7 +540,7 @@ switch ( id )
 		S_0373_CiGetVideoplane_enable_0000000a	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -578,7 +570,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -588,7 +579,7 @@ switch ( id )
 		S_0374_CiGetVideoplane_enable_mask_0000000b	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -618,7 +609,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -628,7 +618,7 @@ switch ( id )
 		S_0375_CiGetVideosr_lookup_0000000c	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)malloc	(	sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	LocalStorage	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r20))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r20))	;	
@@ -656,7 +646,6 @@ switch ( id )
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 420u, sizeof(IUH)))	=	*((IUH	*)&(r9))	;
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -666,7 +655,7 @@ switch ( id )
 		S_0376_CiGetVideofwd_str_read_addr_0000000d	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)malloc	(	sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	LocalStorage	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r20))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r20))	;	
@@ -694,7 +683,6 @@ switch ( id )
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 420u, sizeof(IUH)))	=	*((IUH	*)&(r9))	;
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -704,7 +692,7 @@ switch ( id )
 		S_0377_CiGetVideobwd_str_read_addr_0000000e	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)malloc	(	sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	LocalStorage	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r20))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r20))	;	
@@ -732,7 +720,6 @@ switch ( id )
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 420u, sizeof(IUH)))	=	*((IUH	*)&(r9))	;
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -742,7 +729,7 @@ switch ( id )
 		S_0378_CiGetVideodirty_total_0000000f	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -772,7 +759,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -782,7 +768,7 @@ switch ( id )
 		S_0379_CiGetVideodirty_low_00000010	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -812,7 +798,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -822,7 +807,7 @@ switch ( id )
 		S_0380_CiGetVideodirty_high_00000011	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)calloc	(	1u, sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 1u * sizeof(IUH))	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -852,7 +837,6 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -862,7 +846,7 @@ switch ( id )
 		S_0381_CiGetVideovideo_copy_00000012	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)malloc	(	sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	LocalStorage	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r20))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r20))	;	
@@ -890,7 +874,6 @@ switch ( id )
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 420u, sizeof(IUH)))	=	*((IUH	*)&(r9))	;
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	
@@ -900,7 +883,7 @@ switch ( id )
 		S_0382_CiGetVideomark_byte_00000013	:	
 
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	4	>	0	)	LocalIUH	=	(IUH	*)malloc	(	sizeof(IUH)	)	;
+	if(	4	>	0	)	LocalIUH	=	LocalStorage	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r20))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r20))	;	
@@ -928,7 +911,6 @@ switch ( id )
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 420u, sizeof(IUH)))	=	*((IUH	*)&(r9))	;
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
 	/*	J_LEAVE_SECTION	*/
-	if(LocalIUH)	free(LocalIUH)	;
 	if(LocalFPH)	free(LocalFPH);
 	LocalIUH=CopyLocalIUH	;LocalFPH=	CopyLocalFPH;
 	return(returnValue	=	*((IUH	*)&(r20))	);	

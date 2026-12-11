@@ -1661,6 +1661,63 @@ static void verify_mode2_plane_enable(void)
     }
 }
 
+static void verify_cvid_accessors(void)
+{
+    lib_u8 sample[2] = {0x5a, 0xa5};
+    /* Exercise the installed getters/setters, including zero after nonzero,
+       then restore each field before any device execution can consume it. */
+#define CHECK_VIDEO_ACCESSOR(name, type, value) do { \
+    type original = C_Video.GetVideo##name(); \
+    type expected = (value); \
+    C_Video.SetVideo##name(expected); \
+    assert(C_Video.GetVideo##name() == expected); \
+    C_Video.SetVideo##name(0); \
+    assert(C_Video.GetVideo##name() == 0); \
+    C_Video.SetVideo##name(original); \
+    assert(C_Video.GetVideo##name() == original); \
+} while (0)
+    CHECK_VIDEO_ACCESSOR(latches, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(rplane, void *, sample);
+    CHECK_VIDEO_ACCESSOR(wplane, void *, sample);
+    CHECK_VIDEO_ACCESSOR(scratch, void *, sample);
+    CHECK_VIDEO_ACCESSOR(sr_masked_val, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(sr_nmask, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(data_and_mask, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(data_xor_mask, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(latch_xor_mask, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(bit_prot_mask, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(plane_enable, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(plane_enable_mask, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(sr_lookup, void *, sample);
+    CHECK_VIDEO_ACCESSOR(fwd_str_read_addr, void *, sample);
+    CHECK_VIDEO_ACCESSOR(bwd_str_read_addr, void *, sample);
+    CHECK_VIDEO_ACCESSOR(dirty_total, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(dirty_low, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(dirty_high, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(video_copy, void *, sample);
+    CHECK_VIDEO_ACCESSOR(mark_byte, void *, sample);
+    CHECK_VIDEO_ACCESSOR(mark_word, void *, sample);
+    CHECK_VIDEO_ACCESSOR(mark_string, void *, sample);
+    CHECK_VIDEO_ACCESSOR(read_shift_count, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(read_mapped_plane, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(colour_comp, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(dont_care, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(v7_bank_vid_copy_off, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(screen_ptr, void *, sample);
+    CHECK_VIDEO_ACCESSOR(rotate, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(calc_data_xor, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(calc_latch_xor, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(read_byte_addr, void *, sample);
+    CHECK_VIDEO_ACCESSOR(v7_fg_latches, lib_u32, 0xa5b6c7d8u);
+    CHECK_VIDEO_ACCESSOR(GC_regs, void *, sample);
+    CHECK_VIDEO_ACCESSOR(last_GC_index, lib_u8, 0xa5u);
+    CHECK_VIDEO_ACCESSOR(dither, lib_u8, 0xa5u);
+    CHECK_VIDEO_ACCESSOR(wrmode, lib_u8, 0xa5u);
+    CHECK_VIDEO_ACCESSOR(chain, lib_u8, 0xa5u);
+    CHECK_VIDEO_ACCESSOR(wrstate, lib_u8, 0xa5u);
+#undef CHECK_VIDEO_ACCESSOR
+}
+
 static void verify_chain4_mode2_planes(void)
 {
     extern void c_sas_storew(IU32 address, IU16 value);
@@ -2676,6 +2733,7 @@ int main(void)
     verify_dib_generation_readiness();
     verify_virtual_text_height();
     verify_mode2_plane_enable();
+    verify_cvid_accessors();
     verify_chain4_mode2_planes();
     const unsigned mask_failures = verify_video_masks();
     softpc_machine_destroy(machine);

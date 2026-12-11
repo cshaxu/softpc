@@ -25,11 +25,11 @@ function verify(source) {
     for (const [, count] of zeroes) assert(Number(count) <= capacity, 'zeroing exceeds frame');
     for (const [, index] of body.matchAll(/LocalIUH\s*\+\s*(\d+)/g))
         assert(Number(index) < capacity, 'local index exceeds frame');
-    return { entries, zeroes: zeroes.length };
+    return { capacity, entries, zeroes: zeroes.length };
 }
 
-const files = readdirSync(directory).filter(name => /^sevid\d{3}\.c$/.test(name)).sort();
-assert.equal(files.length, 31);
+const files = readdirSync(directory).filter(name => /^(?:sevid\d{3}|sinit01[123])\.c$/.test(name)).sort();
+assert.equal(files.length, 34);
 let entries = 0, zeroes = 0;
 for (const file of files) {
     const source = readFileSync(resolve(directory, file), 'utf8');
@@ -37,11 +37,11 @@ for (const file of files) {
     entries += count.entries;
     zeroes += count.zeroes;
     // Negative controls mutate only memory, never repository files.
-    assert.throws(() => verify(source.replace(/IUH LocalStorage\[\d+\]/, 'IUH LocalStorage[1]')));
+    assert.throws(() => verify(source.replace(/IUH LocalStorage\[\d+\]/, `IUH LocalStorage[${count.capacity - 1}]`)));
     assert.throws(() => verify(source.replace('IUH LocalStorage[', 'static IUH LocalStorage[')));
     assert.throws(() => verify(source.replace('LocalIUH=CopyLocalIUH', 'LocalIUH=0')));
     if (count.zeroes) assert.throws(() => verify(source.replace('memset(LocalStorage, 0,', 'memset(LocalStorage, 1,')));
 }
-assert.equal(entries, 981);
-assert.equal(zeroes, 241);
-console.log('C-VID local storage: 31 bounded frames, 981 entries, 241 zeroing sites; negative controls passed');
+assert.equal(entries, 1062);
+assert.equal(zeroes, 262);
+console.log('C-VID local storage: 34 bounded frames, 1062 entries, 262 zeroing sites; negative controls passed');
