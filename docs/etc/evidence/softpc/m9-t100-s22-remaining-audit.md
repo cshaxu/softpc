@@ -1,5 +1,51 @@
 # T100 S22: remaining three-way differences
 
+## Independent rescan after P4
+
+Rescan baseline: SoftPC `c7bb45f0cc0f205dcf6a255fc1dcb5febec779e9`;
+NTVDM64 `b54be4ae76d0792c4d03581396010a15e5d2a09a` plus compared worktree;
+fixed XP unchanged. All 476 SoftPC files and 468 peers were rescanned. A final
+hash pass found no changed input during this scan. NT has 165 dirty peer files;
+none changes remaining tokens after removing comments, whitespace and complete
+line/error directives. This is a source screening fact, not qualification of
+NT's altered diagnostic locations or preprocessor behavior. NT was not built.
+
+Current screening: 248 XP-identical text files, four identical binaries,
+99 exclusion/text candidates, 16 shared-patch token matches, 30 SoftPC-only,
+65 two-sided, six NT-only and eight missing-peer files. The review categories
+now total 101 files. Reset moved to the shared-patch category; video.c still
+has other differences. Counts in the initial baseline section below remain
+historical, not current totals.
+
+The rescan independently checked actual worker composition rather than relying
+only on corresponding filenames. NT tools/build/worker/CMakeLists.txt rejects
+non-MSVC or non-32-bit toolchains. source-groups.cmake takes original SOURCES
+membership for CCPU, system, disks and C-VID; those lists select ntthread.c,
+at_dma.c, diskbios.c, gfi_mpty.c and SEVID000.c. Compilation membership is not
+proof that every guest execution reaches a function. In particular, there is
+still no new NT guest reproduction in this audit.
+
+| Rescan item | Result and correction to the prior report |
+| --- | --- |
+| F1/F2 | Already repaired and verified by SoftPC P4; no longer pending implementation. Their selected statements now agree with NT. P4 acceptance remains the owner's decision. |
+| Full TSS ESP | Both c_intr.c versions use SET_ESP(new_sp), as do the relevant call/new-stack paths. NT commit 21c171e43 is not an outstanding SoftPC import. No broad replacement of set_current_SP is justified: other stack operations have different semantics. |
+| Pointer/GDP boundaries | NT CCPU worker is explicitly x86-only; SoftPC builds native x86 and x64. This strengthens B5/E7 rather than creating a new portability patch for SoftPC. |
+| EGA_ROM_END | NT uses C8000h to reserve its expanded video ROM in nt_umb.c. SoftPC retains C5000h but has no production reference to that macro; its ROM loading is a different path. Record this as an NT UMB boundary, not a missing SoftPC ROM fix. |
+| cpu4gen.h declarations | Four segment setters and nine flag getters differ. SoftPC uses ISM32, matching definitions in c_reg.c; NT still declares IUH/IBOOL. Recommend NT align all 13 declarations with the definitions (+13/-13 candidate), after checking its selected headers. Equal x86 return-register width does not establish C type compatibility; no visible NT failure was reproduced. This was insufficiently explicit under E7 and is now a separate declaration-consistency item. |
+| F3/F5-F13 | Current source asymmetries remain; whitespace/exclusion cleanup has not implemented them. Actual source membership is confirmed as above, but downstream execution and acceptance remain unclaimed. |
+| F4 | Treat the FPH representation copy as compiler-portability cleanup. NT's admitted MSVC x86 profile is not SoftPC's GCC profile; do not infer an existing NT strict-aliasing runtime failure. |
+| F14-F18 | Cursor/pixel/DMA-reset semantics still require the recorded per-feature proof. A common textual origin does not authorize copying GDP offsets, renderer ownership, host queue sentinels or NT EOI callbacks. |
+| E4/E5/E6 | Trace stream initialization, explicitly narrowed IRQ sentinel and mixer arithmetic conclusions remain valid; no new repair is justified by these differences. |
+
+No additional confirmed SoftPC production defect was established in this
+rescan beyond the now-fixed F1/F2. This does not claim that all 101 residual
+files are dynamically proved correct. The remaining generated video rules and
+downstream feature paths retain their explicit verification requirements.
+No production/test/binary changes or new runtime tests were made for this
+source audit. Documentation validation and actual-diff review are the applicable
+checks. The previous per-point recommendations below remain unless superseded
+by this section.
+
 ## Baseline and limits
 
 SoftPC baseline: `fe4d5d7101e77e62f916a86421333e9c05462049` (owner accepted P2).

@@ -218,3 +218,9 @@ hashes](../etc/evidence/softpc/m9-t100-s22-p4-reset-scroll.md). Old code fails
 both new assertions on x86/x64; corrected code passes each architecture's
 79 affected tests/gates. Production +3/-3, tests +58/-0; no public-eight or
 snapshot change. Both EXEs are published; await acceptance of this P.
+
+Owner requests another independent scan. The [post-P4 rescan](../etc/evidence/softpc/m9-t100-s22-remaining-audit.md#independent-rescan-after-p4)
+refreshes all 476 files, confirms actual NT worker membership/width, separates
+165 in-progress text-only peer changes, and adds the explicit 13-declaration
+consistency recommendation. No further SoftPC production repair is established;
+remaining dynamic proof obligations are preserved. This is an audit-only P.
