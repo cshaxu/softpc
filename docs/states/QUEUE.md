@@ -9,10 +9,11 @@ allocates a numeric task identifier.
    remaining mouse-refresh/presentation and broader snapshot profiling.
    T100 S16 closed after GDP lookup, executor reads, frame conversion,
    verification/capture batching and debug-binding optimization. Owner orders
-   its remaining work as S18 only after S17 Win98 installation repair; see the
+   its remaining work as S18 after the now-closed S17 Win98 investigation; see the
    [T100 S ordering](../proposals/m9-xp-mirror-original-first-audit.md#owner-ordered-continuation-after-s16).
    The broader future T remains unadmitted and unnumbered; do not duplicate
-   already assigned S18 work when revisiting that candidate.
+   already assigned S18 work when revisiting that candidate. S18 is not active;
+   the owner closes S17 with the broader WELCOME/PIT repair declined.
 
 ## Previously admitted
 
