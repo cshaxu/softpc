@@ -3,7 +3,7 @@
 ## Current Work
 
 T100 S16 is closed after qualified delivery c0fdb2cb and actual-commit review.
-Owner admits S17 to investigate and repair Win98 second-stage installation.
+Owner admits S17 to investigate and repair Win98 installation startup.
 Optimization is suspended until S18 after S17; T100 remains open.
 See [S16 closure](../history/M9-T100-S16-runtime-simplification.md).
 
@@ -13,11 +13,11 @@ See [S16 closure](../history/M9-T100-S16-runtime-simplification.md).
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner orders S16 closure, then S17 Win98 installation investigation/repair; resume optimization only in S18 afterwards. |
-| Objective | Reproduce Win98 second-stage setup failure, determine the actual failing CPU/device path, implement a minimal justified repair and demonstrate installation completion. |
+| Objective | Reproduce Win98 setup startup failure, determine the actual failing CPU/device path, implement a minimal justified repair and demonstrate installation completion. |
 | Non-goals | No optimization, guest binary patches, speculative sibling patch imports, new recovery framework or unproved timing workaround. Preserve configuration, snapshots, media and unrelated work. |
 | Reference Baseline | S16 delivery c0fdb2cbcbd891f91dc04077f276f233276e4b59; historical side-investigation EXE and non-atomic captures are comparison evidence, not the current baseline. |
-| Candidate Proposal | [Owner-ordered S17/S18 plan](../proposals/m9-xp-mirror-original-first-audit.md#owner-ordered-continuation-after-s16). |
-| Files And ABI Surface | Investigate App Machine, Compat and original CPU/device paths; determine exact repair files from reproduction before edits. No preselected public API or snapshot change. |
+| Candidate Proposal | [Owner-ordered S17/S18 plan](../proposals/m9-xp-mirror-original-first-audit.md#owner-ordered-continuation-after-s16); [current snapshot investigation](../etc/evidence/softpc/m9-t100-s17-win98-startup.md). Owner supplies 98.9 as the latest primary reproduction, superseding 98.6/98.8. |
+| Files And ABI Surface | Investigate App Machine, Compat and original CPU/device paths; determine exact repair files from reproduction before edits. Owner approves the one-line RTC register-B initialization repair and focused regression; owner now also approves the demonstrated three-statement absent-drive SENSE repair in gfi_mpty.c and existing FDC regression. Continue actual installation verification. No public API or snapshot change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source/research policy. |
 | Verification | Actual setup failure before/after; focused failing-path tests, cached dual builds, full background/native regression, verified publication and actual-diff review. |
 | Expected Markers | Capture original fault context, instruction operands and relevant memory/device state; distinguish guest error, corrupted state and emulator behavior. Prove progression through setup to usable desktop. |
@@ -119,6 +119,15 @@ Owner subsequently approves uniform ABI retention and S4 closure. The P97
 restoration candidate is withdrawn; no production change was made.
 
 ## Current Technical Baseline
+
+S17 implements two owner-approved device repairs: RTC register B initialization
+and absent-drive SENSE status completion. Production +5/-0; tests +33/-0.
+Cached dual EXEs are published and all 406 background/native cases pass.
+Actual Win98 startup passes login and hardware installation, but later personal
+settings show distorted graphics and protection exceptions. These are not
+qualified as fixed. S17 remains active for their investigation; no closure or
+complete-installation claim is made by the two-device repair delivery.
+See the [S17 evidence](../etc/evidence/softpc/m9-t100-s17-win98-startup.md).
 
 S15 corrects full TSS-derived ESP loading at the original CALL and interrupt
 sites. Production +3/-5; tests +63/-3. Dual cached builds and EXEs are published;

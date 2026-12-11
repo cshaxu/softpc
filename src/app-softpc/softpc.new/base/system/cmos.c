@@ -1090,6 +1090,8 @@ GLOBAL void  rtc_init IFN0()
 #endif
 #line 1213
 
+	cmos[CMOS_REG_B] = REG_B_INIT;
+
 	/* Set Up the cmos time bytes to be in BCD by default */
 	bin2bcd = yes_bin2bcd;
 	bcd2bin = yes_bcd2bin;

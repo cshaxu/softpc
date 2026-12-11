@@ -200,6 +200,9 @@ gfi_empty_command
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 #line 206
+      put_r2_ST3_unit(result_block, get_c7_drive(command_block));
+      put_r2_ST3_head_address(result_block, get_c7_head(command_block));
+      ret_stat = SUCCESS;
       break;
 
    case FDC_SEEK:

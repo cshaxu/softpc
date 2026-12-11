@@ -237,6 +237,25 @@ int main(void)
     assert(cmos_diskette == 0x40u);
     program_dma_read();
     outb(DISKETTE_DOR_REG, 0x1cu);
+    /* An absent drive still answers a controller status query. */
+    for (unsigned unit = 1u; unit < MAX_DISKETTES; ++unit) {
+        assert(gfi_drive_type(unit) == GFI_DRIVE_TYPE_NULL);
+        for (unsigned head = 0u; head < 2u; ++head) {
+            unsigned char selection = (unsigned char)(unit | (head << 2));
+            fdc_write(FDC_SENSE_DRIVE_STATUS);
+            fdc_write(selection);
+            for (attempts = 0u; attempts < 4u; ++attempts) {
+                inb(DISKETTE_STATUS_REG, &result);
+                if ((result & (FDC_RQM | FDC_DIO)) ==
+                        (FDC_RQM | FDC_DIO)) break;
+            }
+            assert((result & (FDC_RQM | FDC_DIO)) == (FDC_RQM | FDC_DIO));
+            inb(DISKETTE_DATA_REG, &result);
+            assert(result == selection);
+            inb(DISKETTE_STATUS_REG, &result);
+            assert((result & (FDC_BUSY | FDC_DIO)) == 0u);
+        }
+    }
     fdc_write(FDC_READ_DATA);
     fdc_write(0x00u);
     fdc_write(0x00u);

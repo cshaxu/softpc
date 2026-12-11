@@ -280,6 +280,20 @@ static void verify_cmos(void)
 {
     half_word low, high, value;
     unsigned corrupt;
+    softpc_device_cmos_state state;
+    /* Reading the RTC mode and writing it back must preserve 24-hour time. */
+    softpc_device_snapshot_capture_cmos(&state);
+    state.host_time[2] = 15;
+    assert(softpc_device_snapshot_restore_cmos(&state));
+    cmos_outb(CMOS_PORT, CMOS_REG_B);
+    cmos_inb(CMOS_DATA, &value);
+    cmos_outb(CMOS_DATA, value);
+    cmos_outb(CMOS_PORT, CMOS_HOURS);
+    cmos_inb(CMOS_DATA, &value);
+    assert(value == 0x15u);
+    softpc_device_snapshot_capture_cmos(&state);
+    assert(state.bytes[CMOS_REG_B] == REG_B_INIT);
+    assert(state.data_mode_yes && state.twenty4_hour_clock);
     /* The fixture has more than 256 KiB of extended memory: comparing a
        byte with the unmasked full KiB value must not be the contract. */
     assert((sas_memory_size() - 0x100000) / 1024 > 255);
