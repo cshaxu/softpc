@@ -1,3 +1,7 @@
+> Archived on 2026-12-11 after owner acceptance and S22 closure.
+> Earlier pending/active statements below are historical; see the
+> [closure record](M9-T100-S22-threeway-mirror-audit.md).
+
 # XP, NTVDM64 and SoftPC overlapping mirror audit
 
 Owner admits one integrated audit and, where justified, minimal repair of the

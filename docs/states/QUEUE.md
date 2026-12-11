@@ -18,7 +18,7 @@ allocates a numeric task identifier.
 
 ## Previously admitted
 
-T100 S22 [three-way mirror audit](../proposals/m9-threeway-xp-mirror-audit.md) is active; S21 is delivered and awaiting acceptance.
+T100 S22 [three-way mirror audit](../history/M9-T100-S22-threeway-mirror-audit.md) is owner-accepted and closed. T100 remains open; S21 is delivered and awaiting acceptance.
 
 T100 S21 delivers [XP quick-event calibration](../proposals/m9-xp-quick-event-calibration.md)
 and awaits acceptance. The remaining C-VID local storage delivery is an S20 completion supplement, not a separate S22. S20 P1 at 27146290 is owner-accepted and closed. The previously admitted [S19 startup investigation](../proposals/m9-desktop-startup-hang.md)
