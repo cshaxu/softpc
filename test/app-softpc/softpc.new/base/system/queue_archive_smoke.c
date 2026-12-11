@@ -96,7 +96,7 @@ static void verify_calibrated_archive(void)
     for (tick = 0; tick < FIRSTFEW; ++tick) sample(500000, 50000);
     assert(add_q_event_t(callback, 1000, 7) != 0);
     assert(countdown == 10000);
-    assert(q_event_snapshot_capture(&state, entries, NULL, encode));
+    q_event_snapshot_capture(&state, entries, NULL, encode);
     assert(state.quick_delay_us == 1000 && state.quick_entries == 1);
     q_event_init();
     assert(q_event_snapshot_restore(&state, entries, 1, NULL, 0, decode));
@@ -106,7 +106,7 @@ static void verify_calibrated_archive(void)
     assert(countdown == 20000 && calc_q_time_for_inst(countdown) == 1000);
     sample(250000, 50000);
     assert(countdown == 5000 && calc_q_time_for_inst(countdown) == 1000);
-    assert(q_event_snapshot_capture(&state, entries, NULL, encode));
+    q_event_snapshot_capture(&state, entries, NULL, encode);
     q_event_init();
     assert(q_event_snapshot_restore(&state, entries, 1, NULL, 0, decode));
     assert(countdown == 5000 && calc_q_time_for_inst(countdown) == 1000);
@@ -126,7 +126,7 @@ static void verify_calibrated_archive(void)
     /* An early snapshot retains the original uncalibrated semantics. */
     q_event_init();
     assert(add_q_event_t(callback, 1000, 7) != 0);
-    assert(q_event_snapshot_capture(&state, entries, NULL, encode));
+    q_event_snapshot_capture(&state, entries, NULL, encode);
     for (tick = 0; tick < FIRSTFEW; ++tick) sample(500000, 50000);
     assert(q_event_snapshot_restore(&state, entries, 1, NULL, 0, decode));
     assert(usecPerIJC == (IU32)-1 && firstfew == FIRSTFEW);
@@ -147,7 +147,7 @@ int main(void)
     first.next = first.next_free = &second;
     second.previous = &first;
     table[1] = &first;
-    assert(snapshot_capture_list(&first, table, entries, &count, hash, encode));
+    snapshot_capture_list(&first, table, entries, &count, hash, encode);
     assert(count == 2 && hash[1] == 1 && entries[0].hash_next_index == 2);
     assert(entries[1].hash_next_index == 0);
     puts("SoftPC queue archive membership: OK");

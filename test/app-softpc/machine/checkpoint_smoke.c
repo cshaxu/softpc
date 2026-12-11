@@ -484,12 +484,6 @@ static void verify_snapshot_archive(void)
     NpxFIP = 0x55667788u;
     cmos_outb(CMOS_PORT, CMOS_SHUT_DOWN);
     cmos_outb(CMOS_DATA, 0x5au);
-    /* A callback without a reviewed semantic identifier blocks capture rather
-       than being silently omitted from the pending-work image. */
-    assert(add_q_event_i(record_event, 100u, 61) != 0);
-    assert(softpc_snapshot_image_capture(&image, &entry) == LIB_STATUS_IO_ERROR);
-    assert(event_count == 0u);
-    q_event_init();
     outb(MOUSE_PORT_0, 0x87u);
     outb(MOUSE_PORT_1, 0x11u);
     assert(softpc_device_snapshot_capture_inport_mouse(&mouse_before));
@@ -749,18 +743,18 @@ static void verify_controller_archives(void)
     outb(0x1f2u, 0x03u);
     outb(0x1f3u, 0x05u);
     outb(0x1f4u, 0x07u);
-    assert(softpc_device_snapshot_capture_hdd(&hdd_saved));
+    softpc_device_snapshot_capture_hdd(&hdd_saved);
     outb(0x1f2u, 0u);
     outb(0x1f3u, 0u);
     assert(softpc_device_snapshot_restore_hdd(&hdd_saved));
-    assert(softpc_device_snapshot_capture_hdd(&hdd_restored));
+    softpc_device_snapshot_capture_hdd(&hdd_restored);
     assert(lib_memory_compare(hdd_restored.taskfile, hdd_saved.taskfile,
         sizeof(hdd_saved.taskfile)) == 0);
     for (command = 0; command <= 9; ++command) {
         hdd_restored = hdd_saved;
         hdd_restored.active_command = command;
         assert(softpc_device_snapshot_restore_hdd(&hdd_restored));
-        assert(softpc_device_snapshot_capture_hdd(&hdd_restored));
+        softpc_device_snapshot_capture_hdd(&hdd_restored);
         assert(hdd_restored.active_command == command);
     }
     hdd_restored.active_command = -1;
@@ -1039,8 +1033,8 @@ static void verify_event_queue_archive(void)
     assert(add_q_event_i(record_event, 100u, 42) == 2);
     assert(add_tic_event(record_event, 3u, 51) == 1);
     c_cpu_q_ev_set_count(4u);
-    assert(q_event_snapshot_capture(&state, quick, tick,
-        snapshot_encode_event));
+    q_event_snapshot_capture(&state, quick, tick,
+        snapshot_encode_event);
     assert(state.quick_entries == 2u && state.tick_entries == 1u);
     assert(state.quick_delay_us == 40u && state.tick_count == 3u);
     assert(event_count == 0u);

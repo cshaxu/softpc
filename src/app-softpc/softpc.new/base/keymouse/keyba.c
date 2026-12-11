@@ -2423,7 +2423,7 @@ softpc_device_snapshot_restore_keyboard(state)
 const softpc_device_keyboard_state *state;
 {
 	int index;
-	if (state == NULL || state->fifo_count < 0 || state->fifo_count > BUFF_6805_VMAX ||
+	if (state->fifo_count < 0 || state->fifo_count > BUFF_6805_VMAX ||
 		state->held_count < 0 || state->held_count > HELD_EVENT_MAX || state->scan_set < 1 ||
 		state->scan_set > 3 || (state->sent_overrun != 0 && state->sent_overrun != 1) ||
 		(state->anomalous_active != 0 && state->anomalous_active != 1) ||

@@ -2889,7 +2889,7 @@ const softpc_device_pit_state *state;
 {
     int index;
 
-    if (state == NULL || state->current_counter < 0 || state->current_counter >= 3)
+    if (state->current_counter < 0 || state->current_counter >= 3)
         return FALSE;
     for (index = 0; index < 3; index++)
         if (!snapshot_restore_timer_counter(&timers[index], &state->counter[index], index))

@@ -1178,7 +1178,7 @@ softpc_device_snapshot_encode_fla_callback(callback, callback_id)
 Q_CALLBACK_FN callback;
 unsigned long *callback_id;
 {
-	if (callback != fla_int_call_back || callback_id == NULL)
+	if (callback != fla_int_call_back)
 		return FALSE;
 	*callback_id = SOFTPC_DEVICE_QUEUE_FDC_INTERRUPT;
 	return TRUE;

@@ -3160,7 +3160,7 @@ softpc_device_video_controller_state *state;
     half_word value;
     int index;
 
-    if (state == NULL || EGA_CPU.globals == NULL) return FALSE;
+    if (EGA_CPU.globals == NULL) return FALSE;
     memset(state, 0, sizeof(*state));
     state->sequencer[0] = ega_snapshot_seq_reset();
     state->sequencer[1] = sequencer.clocking_mode.as.abyte;
@@ -3216,7 +3216,7 @@ const softpc_device_video_controller_state *state;
     half_word unused;
     int index;
 
-    if (state == NULL || state->dac_component > DAC_BLUE) return FALSE;
+    if (state->dac_component > DAC_BLUE) return FALSE;
     memset(&sequencer, 0, sizeof(sequencer));
     memset(&crt_controller, 0, sizeof(crt_controller));
     memset(&graphics_controller, 0, sizeof(graphics_controller));

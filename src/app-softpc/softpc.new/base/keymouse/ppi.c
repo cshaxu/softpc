@@ -210,7 +210,7 @@ GLOBAL int
 softpc_device_snapshot_restore_ppi(state)
 const softpc_device_ppi_state *state;
 {
-	if (state == NULL || state->gate_2_was_low > 1u)
+	if (state->gate_2_was_low > 1u)
 		return FALSE;
 	ppi_register = state->register_value;
 	gate_2_was_low = state->gate_2_was_low ? TRUE : FALSE;

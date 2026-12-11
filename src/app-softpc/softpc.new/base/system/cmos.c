@@ -1240,7 +1240,7 @@ const softpc_device_cmos_state *state;
 {
 	int i;
 
-	if (state == NULL || state->selected_index < 0 ||
+	if (state->selected_index < 0 ||
 	    state->selected_index >= CMOS_SIZE ||
 	    (state->data_mode_yes != 0 && state->data_mode_yes != 1) ||
 	    (state->twenty4_hour_clock != 0 && state->twenty4_hour_clock != 1) ||

@@ -595,14 +595,227 @@ validation and diff --check pass. P3 introduces no replacement state, handler,
 framework or second path. Original XP checks and legitimate guest/input
 boundaries remain distinguishable from the withdrawn local defenses.
 
-The frozen all-mirror audit and all four U groups now have final dispositions;
-no unsupported-defense candidate remains pending in this admitted ledger.
+P3 gives dispositions for the four screened U groups. The earlier assertion
+that the frozen all-mirror audit had no pending candidates was too broad:
+file-family classification did not prove every retained condition necessary.
+The whole-mirror point-by-point audit remains incomplete and active.
 This is not a claim of formal behavioral equivalence for every guest program
 or permission to remove functional clipping/serialization validation. S23 P3
-is an independent implementation delivery; S23 awaits owner acceptance and
-T100 remains open. S23 scratch is retired after joining owned jobs and recording
+is an independent implementation delivery; S23 continues with the broader audit
+and T100 remains open. P3 scratch is retired after joining owned jobs and recording
 these results; other sessions' build children are preserved.
 
 Across S23 P1/P2/P3, XP-added lines decrease by 62 and XP-deleted lines by 2,
 for 64 fewer difference lines and two fewer context-3 hunks. The unchanged
 source-size preference is not used as the acceptance metric.
+
+## P4 point-level continuation
+
+Owner resets the goal after rejecting the whole-mirror completion claim.
+Baseline 6249f72c; all 476 manifest paths remain in scope, including generated
+code and each operand of compound conditions. Earlier deliveries stay intact.
+The coverage unit is an XP-relative context-3 hunk, refined into individual
+semantic conditions when a hunk contains more than one decision. Mechanical
+changes may share one proof only when every member is checked against that
+exact transformation. File categories and passing tests are not proof.
+
+Permitted final dispositions are withdrawal with production-contract proof,
+retention with concrete production callers/state writers, or exact mechanical
+transformation with exhaustive membership evidence. Unresolved is an explicit
+intermediate state, never completion. Capture callback mappings, archive
+boundaries, generated transforms and composite painter checks are reopened
+where the previous ledger lacks that evidence. P4 currently has no production
+changes or new build/test/publication claim.
+
+### P4 frozen coverage and first point-level findings
+
+Frozen at 6249f72c, with LF-normalized text and unchanged binary bytes against
+pinned XP: 476 paths, 258 identical, 218 differing, 6,972 context-3 hunks.
+Of these, 4,912 belong to the 34 sevid/sinit generated files and 2,060 to the
+other files. Each hunk has a stable baseline ID `relative/path#ordinal`.
+All current manifest hashes were checked after the manifest's LF normalization.
+The scratch inventory stores each complete hunk and starts every member as
+unresolved; previous family labels are not automatically promoted to proof.
+Reproduce with pinned `git cat-file --batch`, normalized directory exports,
+and `git -c core.autocrlf=false diff --no-index --unified=3`.
+
+The following are audit decisions, not implemented or newly tested changes.
+References name current baseline production definitions and their callers.
+
+| Point | Concrete source evidence | Decision / outstanding implementation |
+| --- | --- | --- |
+| `base/disks/fla.c#13`, encoder `callback_id == NULL` | `compat/devices/archive.c:encode_callback` is its only production caller; its only producer is `quick_ev.c:snapshot_capture_list`, passing `&entries[i].callback_id` after archive measure/resize. | Withdraw this operand. Callback mismatch is a separate, necessary dispatch decision. No XP line saving from operand removal alone. |
+| `base/disks/fdisk.c#17`, restore `state == NULL` | `softpc_device_archive_restore` first rejects null archive, then passes `&archive->hdd`; no other production consumer exists. | Withdraw pointer check; separately audit serialized-value checks. |
+| `base/keymouse/keyba.c#67`, restore `state == NULL` | Same production archive entry passes `&archive->keyboard`; direct IRQ/checkpoint test calls pass actual local structures. | Withdraw pointer check, without deleting FIFO/table-index validation by association. |
+| `base/keymouse/ppi.c#9`, restore `state == NULL` | Same archive entry passes `&archive->ppi`. | Withdraw pointer check; gate-state value is a distinct serialized field. |
+| `base/system/cmos.c#25`, restore `state == NULL` | Same archive entry passes `&archive->cmos`. | Withdraw pointer check; selected-index and time conversion need separate dispositions. |
+| `base/system/timer.c#64`, public restore `state == NULL` | Same archive entry passes `&archive->pit`. | Withdraw only public argument check. Private `snapshot_restore_timer_counter` has a different local named state: a decoded function pointer. It must not be removed by spelling-based replacement. |
+| `base/video/vga_prts.c`, capture/restore argument-null operands | The only production calls are archive capture/restore with `&archive->video_controller`, after their archive-null rejection. | Withdraw these two argument-null operands. `EGA_CPU.globals` initialization and serialized DAC range remain separate unresolved conditions. |
+| `base/disks/fdisk.c#17`, capture selected-drive sentinel -2 | Static pseldrv starts null; fdisk_outb assigns only null, drives, or &drives[1]; restore validates -1..1 then assigns null or &drives[index]. No address escapes or other assignments occur. | The second pointer comparison, -2 sentinel and capture rejection have no production state source. Simplify to null/-1 and the two known drives. |
+| `base/disks/fdisk.c#17`, capture active-command rejection | Static activecmd starts null. fdisk_outb assigns diagnose/setparams/bad or dispatch[cmd]. All 16 dispatch entries belong to snapshot_active_commands. Restore installs only that table's decoded entry. | Capture's unknown-command rejection is unsupported. Preserve actual pointer-to-ID mapping; do not replace it with another failure framework. Restore's signed-ID checks are a separate external-input boundary. |
+| `base/system/quick_ev.c#26`, capture encoder failure | add_event writes func from the three queue add APIs; restore writes only decode_callback results after rejecting unknown IDs. The registration/map inventory below covers every production add call. | No current production unknown callback is identified. Remove capture rejection/propagation after checking the complete signature/caller/test migration, not the component routing comparisons. |
+
+Queue callback inventory from all `src/` references (including references
+without an opening parenthesis, to find address-taking): timer_no_longer_too_soon
+and timer_multiple_ints (timer.c); rtc_periodic_event, rtc_alarm and
+sync_rtc_to_host_time (cmos.c); fla_int_call_back (fla.c); fdisk_pause and
+disk_int_call_back (fdisk.c); do_int and allowRefill (keyba.c); recv_char and
+do_wait_on_send (com.c); lpr_state_out_event and lpr_state_outa_event
+(printer.c); DspCompleteBlock (nt_sbdsp.c); softpc_eoi_release (compat/eoi.c).
+These 16 callbacks are all represented in the nine component encoders and
+decoders called by archive.c. select_int_action is additionally registered
+inside add_q_ev_int_action, but that API has no production caller or
+address-taking reference; it is not an extra live callback source. Queue
+nodes receive func only through add_event or validated snapshot_restore_list.
+
+The nine component encoder mismatch returns are retained **as routing**, not
+as generic error hardening: archive.c invokes encoders in OR order, so an HDD
+callback really passes through timer, CMOS and FDC nonmatches before HDD
+matches. Removing those nonmatches would serialize the wrong device ID.
+The aggregate capture-failure result has a different role and is audited
+separately above. Restore decoders consume IDs read by device_archive_read;
+file IDs cannot be treated like the finite live function-pointer set.
+
+Current source/test changes: none. Documentation governance and diff whitespace
+checks pass for the corrected packet. No new compiler, unit-test or EXE result
+is claimed. The remaining 6,972-hunk universe is not declared proved by these
+initial findings; broad completion remains explicitly unproven.
+
+### P4 implementation in progress
+
+The eight argument-null operands, HDD impossible-state rejection, and queue
+capture failure propagation listed above are now withdrawn in the worktree.
+HDD and queue capture return void; all callers and the private queue test call
+are migrated. Device encoder nonmatches still route through the existing OR
+chain. No new fallback or state is introduced. Full dual cached builds and
+unit/gate verification are pending; this is not yet a P delivery. The broader
+point-level audit remains active.
+
+P4 working-diff accounting: nine mirror files, with fdisk.c XP-added lines
+162 -> 161 and quick_ev.c 375 -> 370; all other touched mirror added/deleted
+counts are unchanged. Total gain is six fewer XP-added lines, no change in
+XP-deleted lines. Eleven production paths change +25/-31; three test paths
+change +10/-10, retaining data/state assertions and dropping obsolete capture
+success assertions. These are interim counts, not completed delivery evidence.
+
+Verification attempt 1 failed compilation in three tests because assertion
+removal also removed a call-closing parenthesis. All nine affected calls were
+corrected and their actual diffs reviewed. The second full verification run
+has completed the x64 build and entered unit tests; no final suite pass,
+publication, commit or push is claimed yet. No source mutation occurs during
+this verification run.
+
+Generated-code follow-up remains open: P97's historical evidence explicitly
+notes 21 sinit scalar getters whose narrow write/native return leaves an upper
+half indeterminate, while typed IU32 production consumers discard it. The old
+"defined-return/ABI" rationale is not automatically a current product need.
+Each selected consumer and exact zeroing point must be rechecked, with the XP
+line/hunk metric applied; neither a poisoned whole-file test nor the S20 heap
+migration proves every zero initialization necessary.
+
+### P4 exact GDP-only hunk proof
+
+A fresh exhaustive matching pass resolves the following 3,373 baseline hunks
+as exact native GDP address adaptations, not newly added failure defenses.
+For every changed expression it verifies the original constant or register
+offset and cast type, requires the helper sizeof type to equal that cast type,
+then reverses only that address spelling. The resulting complete removed/added
+hunk token streams must agree, ignoring whitespace only. No condition, literal,
+branch, arithmetic operation or return is normalized. Mixed hunks fail this
+proof and stay unresolved. This proves the selected transformation membership,
+not every other change in those functions or complete guest equivalence.
+
+Production storage evidence: compat/cvidc/gdp_state.c:softpc_gdp_create owns a
+magic plus slot-record array, not XP's flat byte buffer. softpc_gdp_rule_slot
+maps 1280..1432 controller addresses into the native VGAGLOBALSETTINGS aggregate
+and other addresses into width-preserving slots; GCRegs/planes/mark_string and
+read/write fields share the same owner used by the selected controller. A raw
+r1+offset would address slot bookkeeping instead of the selected native field.
+Thus these exact dereference adaptations are necessary with the existing owner,
+and removing them would not merely remove graceful crash handling. No allocator
+failure guard or Compat implementation is declared reviewed by this proof.
+The earlier owner-approved uniform ABI for unused generated entries remains
+distinct from a claim that those entries are production-reachable.
+
+IDs below are context-3 hunk ordinals in the frozen 6249f72c inventory; ranges
+are inclusive. Every member is explicitly enumerated by these ranges.
+
+| Generated path | Proven hunks | Baseline ordinals |
+| --- | ---: | --- |
+| base/cvidc/sevid000.c | 32 | 5, 17, 19-20, 22, 24-25, 28, 30-32, 35, 52, 54-55, 57, 59-61, 63-69, 71-75, 79 |
+| base/cvidc/sevid001.c | 29 | 4-5, 11-12, 14-16, 25-26, 28-32, 41, 45, 48-50, 52, 54, 56-60, 62, 64-65 |
+| base/cvidc/sevid002.c | 126 | 4-5, 7, 9-16, 20-24, 27-34, 37-40, 43-50, 54-58, 61-68, 71-76, 78, 80, 83, 85-92, 94-111, 118-125, 127-144, 150, 152, 155, 157-164, 166-170 |
+| base/cvidc/sevid003.c | 156 | 4-11, 14-17, 20-27, 29-33, 36-43, 46-51, 53, 55, 58-59, 61-69, 71-75, 78-85, 88-91, 93-94, 96-105, 107-111, 114-121, 124-129, 131, 133, 136-140, 143-150, 153-156, 158-162, 165-172, 175-180, 183-200 |
+| base/cvidc/sevid004.c | 167 | 5-22, 29-33, 36-43, 46-49, 51-55, 58-65, 68-73, 76-80, 83-90, 93-96, 98-102, 105-112, 115-120, 125, 127-128, 131, 133-152, 154-157, 159-163, 165-191, 193-196, 198-202, 204-207, 209-212 |
+| base/cvidc/sevid005.c | 111 | 5-9, 11-15, 18-19, 21, 23-24, 26, 28-29, 31, 33-34, 36, 38-39, 41, 43-44, 46, 48-56, 58-59, 63-71, 73-74, 76-84, 86-87, 89-97, 99-100, 102-110, 112-113, 115-123, 125-126, 128-132, 135-142, 145-148 |
+| base/cvidc/sevid006.c | 161 | 4-8, 11-16, 18-22, 25-32, 35-38, 40-44, 47-52, 54-58, 61-68, 71-74, 76-80, 83-88, 90-94, 97-104, 107-110, 112-116, 119-124, 126-130, 133-140, 143-146, 148-152, 155-160, 162-166, 169-176, 179-182, 184-188, 191-196, 198-199, 201-202, 204-205, 207-208, 210-211 |
+| base/cvidc/sevid007.c | 170 | 4-5, 7-8, 10-11, 13-14, 16-17, 19-20, 22-23, 25-34, 36-38, 41, 43-52, 54-56, 58-67, 69-71, 73-82, 84-86, 88-97, 99-101, 103-112, 114-116, 118-122, 125-132, 135-140, 142-146, 149-156, 158-162, 165-172, 175-180, 182-186, 189-196, 198-202, 205-212 |
+| base/cvidc/sevid008.c | 129 | 4-9, 11-15, 18-25, 27-31, 34-41, 44-49, 51-55, 58-65, 67-71, 74-81, 84-89, 91-95, 98-105, 107-111, 114-121, 124-129, 131-135, 138-145, 147, 149, 151, 153, 155, 157, 159, 161, 163, 165, 167, 169, 171, 173 |
+| base/cvidc/sevid009.c | 67 | 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 36, 38-45, 47-64, 67-74, 76-93, 95, 97, 100-101 |
+| base/cvidc/sevid010.c | 169 | 4, 6-7, 9, 11-19, 21-22, 24-32, 34-35, 37-41, 44-51, 54-59, 61-65, 68-73, 75-79, 82-89, 92-97, 99-103, 106-111, 113-114, 116-117, 119-120, 122-123, 125-134, 136-138, 140-149, 151-153, 155-159, 162-169, 172-181, 183-187, 190-197, 199-203, 206-213 |
+| base/cvidc/sevid011.c | 109 | 4-13, 15-19, 22-29, 31, 33, 35, 37, 39, 41, 43, 45, 51-52, 54, 56-57, 59, 61-69, 71-72, 74-82, 84-85, 87-91, 94-101, 104-107, 109-113, 116-121, 123-127, 130-137, 140-143, 145-149 |
+| base/cvidc/sevid012.c | 117 | 4-9, 11-12, 14-15, 17-18, 20-21, 23-32, 34-36, 38-47, 49-51, 53-57, 60-67, 70-75, 77-81, 84-91, 93-97, 100-107, 110-115, 117-121, 124-131, 133, 135, 137, 139, 141, 143, 145, 147, 153-157 |
+| base/cvidc/sevid013.c | 182 | 4-11, 14-17, 19-23, 26-31, 33-37, 40-47, 50-53, 55-59, 62-67, 69-73, 76-83, 86-89, 91-95, 98-103, 105-109, 112-119, 122-125, 127-131, 134-139, 141-145, 148-155, 158-161, 163-167, 170-175, 177-181, 184-191, 194-197, 199-203, 206-211, 213-217, 220-227, 230-235 |
+| base/cvidc/sevid014.c | 173 | 4-8, 11-18, 20-24, 27-34, 37-42, 44-48, 51-58, 60-64, 67-74, 77-82, 84-88, 91-98, 100-104, 107-114, 117-122, 124-128, 131-138, 140-144, 147-154, 157-162, 164-168, 171-178, 180-184, 187-194, 197-202, 204-208, 211-218 |
+| base/cvidc/sevid015.c | 168 | 11-28, 30-47, 50-54, 57-64, 67-72, 74-78, 81-86, 88-92, 95-102, 105-110, 112-116, 119-124, 126-130, 133-140, 143-152, 154-158, 161-168, 170-174, 177-184, 187-196, 198-202, 205-212 |
+| base/cvidc/sevid016.c | 137 | 6-10, 13-20, 23-26, 28-32, 35-40, 42-46, 49-56, 59-62, 64-68, 71-76, 78-82, 85-92, 95-100, 102-106, 109-116, 118-122, 125-132, 135-140, 142-146, 149-156, 170-176, 180-185, 187-190 |
+| base/cvidc/sevid017.c | 66 | 6, 8, 12-16, 20-24, 26-29, 33, 37-43, 56-62, 66-71, 73-76, 80, 82, 86-90, 94-98, 100-103, 107, 111-117, 124 |
+| base/cvidc/sevid018.c | 82 | 6-12, 16-21, 23-26, 30, 32, 36-40, 44-48, 50-53, 57, 61-67, 80-86, 90-95, 97-100, 104, 106, 110-114, 118-122, 124-127, 131, 135-141 |
+| base/cvidc/sevid019.c | 70 | 22, 29, 39, 49-54, 56-59, 63-67, 69-72, 79-84, 86-89, 93-97, 99-102, 109-114, 116-119, 123-127, 129-132, 139-144, 146-149 |
+| base/cvidc/sevid020.c | 77 | 4-8, 10-13, 28-29, 32, 35, 38, 41, 44, 47, 50-58, 62, 66-74, 76, 78-86, 88, 90-98, 100, 102-110, 112, 114-122, 124 |
+| base/cvidc/sevid021.c | 98 | 4-7, 10-12, 14-17, 20-23, 25-28, 31-33, 35-38, 41-44, 46-49, 52-54, 56-59, 62-65, 67-70, 73-75, 77-80, 83-86, 88-91, 94-96, 98-101, 104-107, 109-112, 115-117, 119-122, 125-128, 130-131, 134-135, 138-139, 142-143 |
+| base/cvidc/sevid022.c | 109 | 4-5, 8-9, 12-20, 22, 25, 27-35, 37, 39-47, 49, 51-59, 61, 63-71, 73, 75-83, 85, 87-90, 94-97, 100-103, 105-108, 112-115, 118-121, 123-126, 130-133, 136-139, 141-144, 148-151 |
+| base/cvidc/sevid023.c | 51 | 4-7, 9-12, 16-19, 22-25, 27-30, 34-37, 40-43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89 |
+| base/cvidc/sevid024.c | 70 | 4, 18, 20-28, 30-32, 35-37, 39-40, 42-50, 52-61, 63, 65, 68, 73, 78-87, 89-90, 92-101, 103-104, 106-109 |
+| base/cvidc/sevid025.c | 108 | 4-8, 10-13, 16-21, 23-26, 29-33, 35-38, 41-46, 48-49, 53, 56-57, 61, 64-74, 76-78, 80-90, 92-94, 96-99, 103-106, 109-116, 118-121, 125-128, 131-138, 140, 142, 144, 146, 148, 150, 152, 154 |
+| base/cvidc/sevid026.c | 94 | 7, 10, 13-21, 23, 25-33, 35, 37-40, 43-45, 47-50, 53-56, 58-61, 64-67, 69-72, 75-79, 81-82, 85-86, 89-97, 99, 101-109, 111, 113-116, 120-123, 126-129, 131-134 |
+| base/cvidc/sevid027.c | 82 | 5-8, 11-16, 18, 20, 22, 24, 26, 28, 30, 32, 38-41, 44-46, 48-51, 54-57, 59-62, 65-67, 69-72, 75-78, 80-83, 86-88, 90-93, 96-99, 101-104, 107-109, 111-114, 117-120, 122-125 |
+| base/cvidc/sevid028.c | 98 | 4-6, 8-11, 14-17, 19-22, 25-27, 29-32, 35-38, 40-43, 47-50, 53-56, 58-61, 65-68, 71-74, 76-79, 83-86, 89-92, 94-97, 101-104, 107-110, 112-115, 119-122, 125-128, 130-133, 137-140, 143-146 |
+| base/cvidc/sevid029.c | 86 | 15-17, 20-22, 24-33, 36-39, 42-46, 48-51, 54-59, 61-64, 67-71, 73-76, 79-84, 86-89, 93-96, 99-106, 108-111, 115-118, 121-128 |
+| base/cvidc/sevid030.c | 58 | 7-10, 13-15, 17-20, 23-26, 28-31, 34-37, 39-42, 45-49, 51-54, 58-61, 64-67, 69-72, 76-79, 82-87 |
+| base/cvidc/sinit013.c | 21 | 30-38, 41-45, 48-54 |
+
+All other baseline hunks remain outside this exact proof.
+
+P4 verification attempt 2 passed 181/182 x64 units but exposed the remaining
+exclusive checkpoint test: it registers record_event, which has no product
+encoder, and demands capture IO_ERROR. That injected registration, rejection
+assertion, event-count assertion and its queue reset were removed together;
+real encoded queue ordering/restore tests and malformed-file tests remain.
+No product branch was added to satisfy this historical test expectation.
+The three final test paths now change +10/-16. Attempt 3 passes x64 182/182
+units (46.43 s) and 15/15 gates (6.45 s); x86 verification is pending.
+
+### P4 verified delivery
+
+All final source changes pass full cached Ninja/ccache Release builds on x64
+and x86, with 182/182 unit tests and 15/15 required gates per architecture.
+Final x64 unit/gate time is 46.43/6.45 s; x86 is 49.22/8.19 s. Final runs have
+no failed or skipped cases. Earlier compilation and exclusive-test failures
+are recorded above, not hidden by the successful rerun. No integration-suite
+or manual guest acceptance is claimed for this small-five delivery.
+
+The nine changed mirror paths total +2253/-3056/318 hunks before,
++2247/-3056/318 after: six fewer XP-added lines, unchanged XP-deleted
+lines and context-3 hunk count. Compound-operand removal is not counted as
+extra line savings. Eleven production paths +25/-31 and three test paths
++10/-16 exclude documentation and artifacts. Actual-change review checked all
+void declaration/caller migrations, exact eight null operands, finite callback
+and HDD mappings, and retained external-input checks. All 476 manifest bodies
+verify; documentation governance and whitespace checks pass.
+
+An unchanged-source complete cached rebuild refreshes both timestamp objects.
+Old published EXEs fail freshness as required; new EXEs pass with x64 compiler
+literal Dec 11 2026 14:44:56 and x86 Dec 11 2026 14:45:00. Both EXEs were
+transactionally published; the designated Win95 copy is identical to x64.
+No INI, guest medium, snapshot or sibling repository changed.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | 150418209e91d10464d2c9fe88030592872cd3ec560b50c17ab68d1cc1ec862a |
+| softpc64.exe | 45c2e4fe5d7a385eb4d81d8ed82d6ed4a515355cf0afb7374b13c647d1b35e0d |
+
+P4 is a bounded implementation delivery within the still-active full audit.
+The 3,373 exact GDP-only hunk dispositions do not cover mixed generated hunks,
+other semantic conditions or excluded-body configurations. Those remain open;
+neither the complete goal nor S23/T100 is closed by this delivery.

@@ -1944,7 +1944,7 @@ int command;
 	return snapshot_active_commands[command];
 }
 
-GLOBAL int
+GLOBAL void
 softpc_device_snapshot_capture_hdd(state)
 softpc_device_hdd_state *state;
 {
@@ -1969,9 +1969,8 @@ softpc_device_hdd_state *state;
 	state->digital_input_register = digipreg;
 	state->sector_index = sectindx;
 	state->selected_drive = pseldrv == NULL ? -1 :
-		(pseldrv == &drives[0] ? 0 : pseldrv == &drives[1] ? 1 : -2);
+		(pseldrv == &drives[0] ? 0 : 1);
 	state->active_command = snapshot_encode_active_command(activecmd);
-	return state->selected_drive != -2 && state->active_command >= 0;
 }
 
 GLOBAL int
@@ -1981,7 +1980,7 @@ const softpc_device_hdd_state *state;
 	int drive, index;
 	void (*command)();
 
-	if (state == NULL || state->selected_drive < -1 ||
+	if (state->selected_drive < -1 ||
 	    state->selected_drive >= 2 || state->active_command < 0 ||
 	    (command = snapshot_decode_active_command(state->active_command)) == NULL &&
 		state->active_command != 0)

@@ -1014,7 +1014,7 @@ VOID delete_tic_event IFN1(q_ev_handle,  handle )
 		tic_ev_get_count );
 }
 
-LOCAL int
+LOCAL void
 snapshot_capture_list(head, table, entries, count, hash_head,
                       encode)
 t_q_event *head;
@@ -1037,8 +1037,7 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 		entries[i].param = ptr->param;
 		entries[i].event_type = (unsigned long)ptr->event_type;
 		entries[i].hash_next_index = 0;
-		if (!(*encode)(ptr->func, &entries[i].callback_id))
-			return FALSE;
+		(*encode)(ptr->func, &entries[i].callback_id);
 	}
 	for (i = 0; i < HASH_SIZE; ++i) {
 		hash_head[i] = 0;
@@ -1057,10 +1056,9 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 			}
 		}
 	}
-	return TRUE;
 }
 
-GLOBAL int
+GLOBAL void
 q_event_snapshot_capture(state, quick_entries, tick_entries, encode)
 Q_EVENT_SNAPSHOT_STATE *state;
 Q_EVENT_SNAPSHOT_ENTRY *quick_entries;
@@ -1068,12 +1066,10 @@ Q_EVENT_SNAPSHOT_ENTRY *tick_entries;
 Q_SNAPSHOT_ENCODE_CALLBACK encode;
 {
 	memset(state, 0, sizeof(*state));
-	if (!snapshot_capture_list(q_list_head, q_ev_hash_table, quick_entries,
-		&state->quick_entries, state->quick_hash_head,
-		encode) ||
-	    !snapshot_capture_list(tic_list_head, tic_ev_hash_table, tick_entries,
-		&state->tick_entries, state->tick_hash_head, encode))
-		return FALSE;
+	snapshot_capture_list(q_list_head, q_ev_hash_table, quick_entries,
+		&state->quick_entries, state->quick_hash_head, encode);
+	snapshot_capture_list(tic_list_head, tic_ev_hash_table, tick_entries,
+		&state->tick_entries, state->tick_hash_head, encode);
 	state->next_quick_handle = next_free_handle;
 	state->next_tick_handle = tic_next_free_handle;
 	state->quick_delay_us = host_calc_q_ev_time_for_inst(host_q_ev_get_count());
@@ -1082,7 +1078,6 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 	state->calibration_jump = jumpRestart;
 	state->calibration_real = real_q_rate;
 	state->calibration_ideal = ideal_q_rate;
-	return TRUE;
 }
 
 GLOBAL void

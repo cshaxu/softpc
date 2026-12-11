@@ -140,10 +140,11 @@ softpc_device_archive *archive;
     if (!resize_entries(&archive->quick_entries, &archive->quick_capacity,
             measured.quick_entries) ||
         !resize_entries(&archive->tick_entries, &archive->tick_capacity,
-            measured.tick_entries) ||
-        !q_event_snapshot_capture(&archive->events, archive->quick_entries,
-            archive->tick_entries, encode_callback) ||
-        !softpc_device_snapshot_capture_pic(&archive->pic) ||
+            measured.tick_entries))
+        return FALSE;
+    q_event_snapshot_capture(&archive->events, archive->quick_entries,
+        archive->tick_entries, encode_callback);
+    if (!softpc_device_snapshot_capture_pic(&archive->pic) ||
         !softpc_device_snapshot_capture_pit(&archive->pit))
         return FALSE;
     softpc_device_snapshot_capture_dma(&archive->dma);
@@ -167,8 +168,7 @@ softpc_device_archive *archive;
             &archive->parallel_controller) ||
         !softpc_device_snapshot_capture_parallel_host(&archive->parallel_host))
         return FALSE;
-    if (!softpc_device_snapshot_capture_hdd(&archive->hdd))
-        return FALSE;
+    softpc_device_snapshot_capture_hdd(&archive->hdd);
     if (!softpc_device_snapshot_capture_sb(&archive->sb)) return FALSE;
     softpc_device_snapshot_capture_eoi(&archive->eoi);
     archive->valid = TRUE;
