@@ -2644,7 +2644,6 @@ LOCAL unsigned long
 snapshot_timer_action_id(action)
 void (*action)();
 {
-    if (action == NULL) return SNAPSHOT_TIMER_ACTION_NONE;
     if (action == CounterBufferLoaded) return SNAPSHOT_TIMER_ACTION_BUFFER_LOADED;
     if (action == timererror) return SNAPSHOT_TIMER_ACTION_ERROR;
     if (action == resumeAwaitGate) return SNAPSHOT_TIMER_ACTION_AWAIT_GATE;

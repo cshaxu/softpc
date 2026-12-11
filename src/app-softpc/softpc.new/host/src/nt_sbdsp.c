@@ -473,7 +473,6 @@ static lib_status DspScheduleCompletion(IU32 samples_minus_one)
 {
     lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
         DspCompletionRate + 1ull) * 1000ull;
-    if (delay > 0xffffffffull) return LIB_STATUS_LIMIT_EXCEEDED;
     DspCompletionEvent = add_q_event_t(DspCompleteBlock, (unsigned long)delay, 0);
     if (DspCompletionEvent == 0 || DspCompletionEvent == 0xffff) {
         DspCompletionEvent = 0;
@@ -549,67 +548,6 @@ static void DspCompleteBlock(long unused)
     GenerateInterrupt(0);
     SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
     DspTransferSize = DspTransferQueued = DspTransferConsumed = 0;
-}
-
-static IBOOL DmaDataToDsp(DSP_MODE mode)
-{
-    IU32 i;
-    IU16 address;
-    if (DspCompletionEvent != 0) return FALSE;
-    if (mode == Auto && bDspReset) return FALSE;
-    QueryDMA(&DmaInfo);
-    if (DmaInfo.count == 0xffff || DmaInfo.count == 0 ||
-        (DmaInfo.mask & (1u << SbDmaChannel))) return FALSE;
-    if (SBBlockSize >= sizeof(DspBuffer)) return FALSE;
-    StartingDmaAddr = DmaInfo.addr;
-    StartingDmaCount = DmaInfo.count;
-    DspTransferSize = SBBlockSize + 1;
-    DspTransferQueued = 0;
-    DspTransferConsumed = 0;
-    DspTransferMode = mode;
-    DspTransferStatus = LIB_STATUS_OK;
-    SbAnswerDMAPosition = SBBlockSize > 0xff;
-    bWriteBurstStarted = FALSE;
-    address = StartingDmaAddr;
-    for (i = 0; i < DspTransferSize; ++i) {
-        sas_PRS(dma_system_address(SbDmaChannel, DmaInfo.page, address), &DspBuffer[i], 1);
-        address = (IU16)(address + ((DmaInfo.mode & 0x20) ? -1 : 1));
-    }
-
-    if (DspNumberDmaQueries == 0) {
-        DspVirtualInc = DspTransferSize >> 4;
-    } else {
-        DspVirtualInc = DspTransferSize / DspNumberDmaQueries;
-        if (DspTransferSize > 0x400) {
-            if (DspVirtualInc < 5) DspVirtualInc = 5;
-            else if (DspVirtualInc > 0x200) DspVirtualInc = 0x200;
-        } else if (DspVirtualInc > DspTransferSize / 4) {
-            DspVirtualInc = DspTransferSize / 4;
-        }
-    }
-    DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
-                                        // need to fall back to original value.
-
-    dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
-    DspNumberDmaQueries = 0;
-    return TRUE;
-}
-
-static lib_status DspProcessBlock(void)
-{
-    while (DspTransferQueued < DspTransferSize) {
-        IU32 count = DspTransferSize - DspTransferQueued;
-        lib_u32 accepted = 0;
-        lib_status status;
-        if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
-            count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
-        status = softpc_sb_pcm_write(DspBuffer + DspTransferQueued, count, &accepted);
-        DspTransferQueued += accepted;
-        if (status == LIB_STATUS_LIMIT_EXCEEDED) return LIB_STATUS_OK;
-        if (status != LIB_STATUS_OK) return status;
-    }
-    if (DspTransferSize != 0) bWriteBurstStarted = TRUE;
-    return LIB_STATUS_OK;
 }
 
 int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
@@ -1516,6 +1454,50 @@ Return Value:
     }
 }
 
+static IBOOL DmaDataToDsp(DSP_MODE mode)
+{
+    IU32 i;
+    IU16 address;
+    if (DspCompletionEvent != 0) return FALSE;
+    if (mode == Auto && bDspReset) return FALSE;
+    QueryDMA(&DmaInfo);
+    if (DmaInfo.count == 0xffff || DmaInfo.count == 0 ||
+        (DmaInfo.mask & (1u << SbDmaChannel))) return FALSE;
+    if (SBBlockSize >= sizeof(DspBuffer)) return FALSE;
+    StartingDmaAddr = DmaInfo.addr;
+    StartingDmaCount = DmaInfo.count;
+    DspTransferSize = SBBlockSize + 1;
+    DspTransferQueued = 0;
+    DspTransferConsumed = 0;
+    DspTransferMode = mode;
+    DspTransferStatus = LIB_STATUS_OK;
+    SbAnswerDMAPosition = SBBlockSize > 0xff;
+    bWriteBurstStarted = FALSE;
+    address = StartingDmaAddr;
+    for (i = 0; i < DspTransferSize; ++i) {
+        sas_PRS(dma_system_address(SbDmaChannel, DmaInfo.page, address), &DspBuffer[i], 1);
+        address = (IU16)(address + ((DmaInfo.mode & 0x20) ? -1 : 1));
+    }
+
+    if (DspNumberDmaQueries == 0) {
+        DspVirtualInc = DspTransferSize >> 4;
+    } else {
+        DspVirtualInc = DspTransferSize / DspNumberDmaQueries;
+        if (DspTransferSize > 0x400) {
+            if (DspVirtualInc < 5) DspVirtualInc = 5;
+            else if (DspVirtualInc > 0x200) DspVirtualInc = 0x200;
+        } else if (DspVirtualInc > DspTransferSize / 4) {
+            DspVirtualInc = DspTransferSize / 4;
+        }
+    }
+    DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
+                                        // need to fall back to original value.
+
+    dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
+    DspNumberDmaQueries = 0;
+    return TRUE;
+}
+
 VOID
 SetSpeaker(
     BOOL On
@@ -2328,6 +2310,23 @@ Return Value:
     return (mmResult == MMSYSERR_NOERROR);
 }
 
+
+static lib_status DspProcessBlock(void)
+{
+    while (DspTransferQueued < DspTransferSize) {
+        IU32 count = DspTransferSize - DspTransferQueued;
+        lib_u32 accepted = 0;
+        lib_status status;
+        if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
+            count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
+        status = softpc_sb_pcm_write(DspBuffer + DspTransferQueued, count, &accepted);
+        DspTransferQueued += accepted;
+        if (status == LIB_STATUS_LIMIT_EXCEEDED) return LIB_STATUS_OK;
+        if (status != LIB_STATUS_OK) return status;
+    }
+    if (DspTransferSize != 0) bWriteBurstStarted = TRUE;
+    return LIB_STATUS_OK;
+}
 
 VOID
 PrepareHeaders(

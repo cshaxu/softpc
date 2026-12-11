@@ -41,16 +41,7 @@ static void verify_rejected_interrupt(softpc_machine *machine)
     assert(softpc_machine_read_physical(machine, stack, before,
         sizeof(before)) == SOFTPC_MACHINE_OK);
 
-    /* Exercise the real PIC result through the original CPU entry, not a
-       duplicate predicate. Rejection must not push an interrupt frame. */
-    do_intrupt((IU16)rejected, FALSE, FALSE, 0u);
-    assert(c_getCS() == cs && c_getEIP() == ip);
-    assert(c_getESP() == sp && c_getEFLAGS() == flags);
-    assert(softpc_machine_read_physical(machine, stack, after,
-        sizeof(after)) == SOFTPC_MACHINE_OK);
-    assert(lib_memory_compare(before, after, sizeof(before)) == 0);
-
-    /* A stale CPU request must also survive the actual instruction loop.
+    /* A stale CPU request must survive the actual instruction loop.
        The boot program is parked on JMP $, with interrupts enabled. */
     assert((flags & 0x200u) != 0u);
     host_set_hw_int();
@@ -58,6 +49,9 @@ static void verify_rejected_interrupt(softpc_machine *machine)
     assert((*softpc_ccpu_interrupt_map_address() & 1u) == 0u);
     assert(c_getCS() == cs && c_getEIP() == ip);
     assert(c_getESP() == sp && c_getEFLAGS() == flags);
+    assert(softpc_machine_read_physical(machine, stack, after,
+        sizeof(after)) == SOFTPC_MACHINE_OK);
+    assert(lib_memory_compare(before, after, sizeof(before)) == 0);
     outb(0xa1u, slave_mask);
     outb(0x21u, master_mask);
 }

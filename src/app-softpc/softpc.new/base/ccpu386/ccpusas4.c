@@ -168,22 +168,17 @@ IFN5(
 
 GLOBAL IBOOL
 softpc_ccpu_snapshot_restore_sas
-IFN5(
+IFN3(
    const softpc_ccpu_sas_state *, state,
    const IU8 *, snapshot_memory,
-   uint32_t, snapshot_memory_bytes,
-   const IU8 *, snapshot_page_types,
-   uint32_t, snapshot_page_type_bytes
+   const IU8 *, snapshot_page_types
 )
 {
    IU32 required_page_type_bytes;
 
    required_page_type_bytes = (IU32)((Length_of_M_area + NOWRAP_PROTECTION) >> 12);
    if (state->memory_bytes != (IU32)Length_of_M_area ||
-       state->page_type_bytes != required_page_type_bytes ||
-       snapshot_memory == NULL || snapshot_page_types == NULL ||
-       snapshot_memory_bytes != state->memory_bytes ||
-       snapshot_page_type_bytes != required_page_type_bytes)
+       state->page_type_bytes != required_page_type_bytes)
       return FALSE;
    memcpy(Start_of_M_area, snapshot_memory, state->memory_bytes);
    memcpy(memory_type, snapshot_page_types, required_page_type_bytes);

@@ -18,6 +18,8 @@ allocates a numeric task identifier.
 
 ## Previously admitted
 
+T100 S23 [remaining XP diff reduction](../proposals/m9-xp-redundant-diff-reduction.md) is owner-admitted; CURRENT owns its active contract.
+
 T100 S22 [three-way mirror audit](../history/M9-T100-S22-threeway-mirror-audit.md) is owner-accepted and closed. T100 remains open; S21 is delivered and awaiting acceptance.
 
 T100 S21 delivers [XP quick-event calibration](../proposals/m9-xp-quick-event-calibration.md)

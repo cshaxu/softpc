@@ -114,7 +114,6 @@ void softpc_ccpu_snapshot_capture_sas(softpc_ccpu_sas_state *state,
     uint8_t *memory, uint32_t memory_bytes, uint8_t *page_types,
     uint32_t page_type_bytes);
 int softpc_ccpu_snapshot_restore_sas(const softpc_ccpu_sas_state *state,
-    const uint8_t *memory, uint32_t memory_bytes, const uint8_t *page_types,
-    uint32_t page_type_bytes);
+    const uint8_t *memory, const uint8_t *page_types);
 
 #endif
