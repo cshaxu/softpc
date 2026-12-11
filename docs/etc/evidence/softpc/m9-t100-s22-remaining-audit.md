@@ -59,6 +59,81 @@ new arbitrary multiplier. Exact minimal production changes and fresh current-
 format high-frequency snapshot regression still need design and verification;
 this investigation does not claim an implemented fix or audible MIDI acceptance.
 
+## Calibration handoff design (not implemented)
+
+The follow-up checks q_event_init -> init_q_ratio: every reset clears
+usecPerIJC to its unknown sentinel and real/ideal rates to one. The queue
+archive saves a microsecond remainder, but none of the four conversion
+parameters. Restore immediately converts that remainder using the unknown
+ratio. quick_tick_rebaseline already retains a valid ratio during ordinary
+resume while restarting host sampling; that existing distinction is useful.
+
+The existing verify_calibrated_archive test explicitly expects a calibrated
+1000-us event to change from 10000 counts before capture to 100 counts after
+restore. It then supplies FIRSTFEW samples without executing the restored
+event. Consequently it verifies eventual recalibration but misses the guest
+interrupt storm during that interval.
+
+Additional dynamic control uses the same supplied executable, an isolated
+console instance and overlay media. Run the ordinary desktop snapshot until
+the existing calibrator yields usecPerIJC=88, jumpRestart=1000,
+real_q_rate=562354, ideal_q_rate=571647, firstfew=0. Stop and load the failing
+snapshot in that process. At loaded pause, usecPerIJC is unknown again,
+real/ideal are one and the pending countdown is four. In the debugger only,
+convert that countdown to its remaining 40 us using calc_q_time_for_inst,
+restore the four measured parameters and call calc_q_inst_for_time: countdown
+becomes 446. Arm c_cpu_reset before resume. More than sixty seconds of resumed
+execution produces no reset breakpoint hit. No fixed diagnostic multiplier,
+guest/device payload edit or production source change was used. This is a
+bounded same-host handoff control, not proof of arbitrary cross-host safety,
+new-format serialization, audible MIDI or indefinite Win95 stability.
+Own build/snapshot-midi-design used a 2-GiB, ten-minute budget. Its owned
+processes were stopped and scratch removed after promoting this evidence.
+
+Recommended minimal implementation, subject to owner approval:
+
+- Add the four existing u32 conversion parameters to Q_EVENT_SNAPSHOT_STATE.
+  Keep their ownership in quick_ev.c, with no new timer or app callback.
+- Capture them with the queue. Validate known tuples for nonzero divisors;
+  preserve the existing uncalibrated state explicitly, without inventing a
+  rate or rejecting all early-boot snapshots.
+- Finish existing queue allocation/validation before committing any state.
+  Restore the parameters before converting quick_delay_us, then restart
+  sampling through quick_tick_rebaseline. Do not archive host timestamps,
+  partial execution samples or sampling-window progress.
+- Extend the existing archive read/write fields and increment the snapshot
+  format. Do not add a legacy decoder. No PIT, MIDI or CCPU dispatch changes.
+- Correct and extend the existing queue archive fixture: immediate calibrated
+  conversion after reset/restore, subsequent faster/slower samples, unchanged
+  microsecond remainder, uncalibrated state and invalid divisor rejection.
+  Verify a fresh current-format playing-MIDI capture across process restart.
+
+Estimate, not actual diff: four production files, +25 to +40 / -2 to -6;
+within that, two mirror files (quick_ev.c and quick_ev.h), approximately
++20 to +30 / -0 to -2. One or two existing test files, +35 to +60 / -2 to -6.
+The production files outside the mirror are compat/devices/archive.c and
+machine/snapshot_image.c. Documentation, manifest and snapshot assets are
+accounted separately. No public eight-component change is planned.
+
+Limits: the measured tuple is an initial estimate, not a portable frequency
+promise. Existing calibration must continue replacing it with current-host
+samples. Large speed changes and snapshots captured before any valid sample
+remain explicit validation boundaries. The supplied old snapshot contains no
+such tuple; it cannot be recovered exactly from that file. Any one-off salvage
+using a measured current-host tuple must be separately identified as an
+assumption, not historical state reconstruction or a production compatibility
+path. Merely shortening FIRSTFEW or calling calibration before the first guest
+instruction cannot supply a missing execution sample.
+
+The concurrently delivered DMA/CMOS/FDC/PPI cleanup was also reviewed:
+098288c1eab4e3fe1f95fbbb78298c50c8de089f removes four internal void-capture
+null returns (+0/-8). All production callers pass archive member addresses
+after outer archive validation; all direct tests pass concrete objects. No
+optional-null consumer was found. Its recorded dual cached builds and each
+architecture's 182 unit tests plus 15 gates passed; this inquiry did not rerun
+those tests. Remote main was independently confirmed at that commit. The
+cleanup is already committed/pushed and needs no duplicate commit.
+
 ## P6 video glue declaration delivery
 
 Owner approves the four-line declaration-only correction after the read-only
