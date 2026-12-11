@@ -98,7 +98,7 @@ IFN1(
    }
 }
 
-GLOBAL IBOOL
+GLOBAL VOID
 softpc_ccpu_snapshot_restore_debug
 IFN1(
    const softpc_ccpu_debug_state *, state
@@ -106,9 +106,6 @@ IFN1(
 {
    IU32 index;
 
-   if (state->instruction_break_count > NR_BRKS ||
-       state->data_break_count > NR_BRKS)
-      return FALSE;
    nr_inst_break = state->instruction_break_count;
    nr_data_break = state->data_break_count;
    for (index = 0; index < NR_BRKS; index++) {
@@ -119,7 +116,6 @@ IFN1(
       d_brk[index].type = state->data_breaks[index].type;
       d_brk[index].id = state->data_breaks[index].register_index;
    }
-   return TRUE;
 }
 
 /*

@@ -1077,3 +1077,88 @@ fields. The next_set range rejection is distinct: the reader copies its array
 without checking that range. Do not remove it merely because adjacent operands
 are redundant. No direct restore_debug/restore_tlb test callers were found.
 These findings do not complete either file or the remaining whole-mirror audit.
+
+
+## P7 CPU restore duplicate validation
+
+Baseline 2bc214ce. The P6 follow-up chains are confirmed against current source.
+Withdraw debug's two count operands and TLB's two valid/dirty operands (two
+logical guard points). Debug restore becomes void in its definition, shared
+port declaration and sole archive caller; no second route or replacement guard.
+No tests directly call either helper or assert their rejected cases; preserve
+all checkpoint values and stream-validation tests unchanged.
+
+Retain next_set bounds: snapshot_read_tlb reads the raw U32 array without
+semantic checks. c_tlb.c uses next_set[entry] as set, then indexes tlb[set][entry]
+in both ordinary refill and diagnostic register paths. Thus this is the single
+existing check for a file-supplied array index, unlike the duplicated flags.
+Native next_set writers increment/mask by 3; native debug writers initialize
+counts to zero and increment at most once for each of four debug registers.
+Snapshot_image_read publishes decoded.ccpu.valid only after all decoding has
+succeeded; restore rejects invalid archives. Capture is the only other archive
+producer. Search of src and test finds no independent debug/TLB restore caller.
+
+Implementation has passed full dual-architecture small-five verification.
+Whole-mirror coverage remains open, including CMOS booleans/count and the
+364 generated hunks previously listed. No file-wide completion is inferred.
+
+
+P7 measured mirror accounting: c_debug.c +51/-0/4 hunks -> +47/-0/4;
+c_tlb.c +74/-107/11 -> +72/-107/11 (context 3). Two logical guard points
+(four condition operands) are withdrawn; six XP-relative added lines disappear,
+no deleted-line change and no hunk-count change. Production source scope is
+four paths (+4/-10, net -6); tests unchanged. Verification passes.
+
+### Boolean-condition follow-up (source audit only)
+
+- CMOS data_mode_yes and twenty4_hour_clock: base_def.h defines boolean as
+  IBOOL, host/inc/insignia.h defines IBOOL as int. Original consumers in
+  cmos_outb use truth/negation to select conversion functions; restore does the
+  same. reset_alarm is consumed only by rtc_tick's if, then cleared. The archive
+  host_time_valid is used only as a truth condition selecting copy versus null.
+  Their strict 0/1 rejections have no distinct consumer requirement found.
+  Keep selected-index validation separately. cmos_count still needs a separate
+  disposition: rtc_tick increments a signed int and uses modulo 18, so it is
+  not merely another boolean.
+- PPI gate_2_was_low: restore already converts any nonzero value to TRUE; all
+  original ppi_outb consumers use truth/negation. The preceding >1 rejection
+  has no independent safety/guest requirement. Capture writes 0/1. Removing
+  it would also eliminate restore's now-unconditional success result; its
+  archive caller, declaration and one checkpoint success assertion must follow.
+- Keyboard sent_overrun and anomalous_active: original consumers use !flag,
+  if(flag), or flag && key comparison; capture uses a ternary and restore
+  uses the same truth semantics. No equality-to-1 consumer was found. Keep
+  conditional anomalous index/key/size validation: these select break_arrays
+  and their lengths. These are independently necessary, not a reason for 0/1.
+- SB prepare mpu_present>1 is algebraically redundant with the immediately
+  following mpu_present!=(MpuBasePort!=0), which already rejects every value
+  except the configured 0/1. Removing only the first operand preserves the
+  complete accepted input set. No additional framework or validation is needed.
+
+These findings are recorded for the next implementation batch; current P7
+build sources remain frozen while verification runs. No whole audit completion.
+
+
+### P7 verified delivery
+
+Both full cached builds and unchanged-source full cached rebuilds pass. x64:
+182 unit passes in 103.40s and 15 gate passes in 6.37s; x86: 182 unit passes
+in 40.16s and 15 gate passes in 6.38s. Total 394 passes; no integration run is
+claimed. Freshness checks reject both old EXEs and accept timestamps Dec 11
+2026 15:13:40 (x64) / 15:13:43 (x86). Dual EXEs are published and designated
+Win95 x64 copy matches. Only four production paths, three evidence/status
+paths and the two EXEs belong to this delivery; no tests/media/config changed.
+Actual-diff review confirms the stream validators remain, debug definition/
+declaration/caller agree, and TLB next_set validation remains. All 476 mirror
+hashes and documentation checks pass. Whole S23/T100 remain open.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | 940d44c6bcc971815830edb4fdc373a9cbb07b94cb90eec0ed3e8d108c9a0a98 |
+| softpc64.exe | 1f612428ff5d8035c9d53752a530f5ddebdbe72f103a8d0a618b02190086264b |
+
+Additional retained point: DMA first_last is used directly as the second index
+of current_address/current_count/base_address/base_count, each with two byte
+slots (at_dma.c port read/write handlers). Its wire U8 is copied without range
+validation by device_read_map. Keep restore's >1 check: this protects an actual
+file-fed index, unlike the truth-only CMOS/PPI/keyboard candidates above.

@@ -161,8 +161,6 @@ IFN2(
       for (entry = 0; entry < NR_TLB_ENTRIES; entry++) {
          const softpc_ccpu_tlb_entry_state *source = &state->entries[set][entry];
          TLB_ENTRY *target = &tlb[set][entry];
-         if (source->valid > 1 || source->dirty > 1)
-            return FALSE;
          target->la = source->linear_page;
          target->pa = source->physical_page;
          target->mode = source->mode;

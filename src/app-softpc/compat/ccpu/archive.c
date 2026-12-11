@@ -165,8 +165,8 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
 #undef RESTORE_SNAPSHOT_SEGMENT
     c_setCPL(archive->registers.cpl);
     softpc_ccpu_snapshot_restore_execution(&archive->execution);
-    if (!softpc_ccpu_snapshot_restore_debug(&archive->debug) ||
-        !softpc_ccpu_snapshot_restore_tlb(&archive->tlb,
+    softpc_ccpu_snapshot_restore_debug(&archive->debug);
+    if (!softpc_ccpu_snapshot_restore_tlb(&archive->tlb,
             archive->tlb_page_index))
         return 0;
     /* Preserve native padding outside the serialized value/tag fields. */
