@@ -1,5 +1,64 @@
 # T100 S22: remaining three-way differences
 
+## Playing-MIDI snapshot restart investigation
+
+Owner reports a playing-MIDI Windows 95 snapshot restarting after load, unlike
+the adjacent ordinary desktop state. No production code or original asset was
+changed. Own disposable build/snapshot-midi-investigation; 2 GiB, ten-minute
+run budget, sixty-second individual observation, cleanup owned by this inquiry.
+The source snapshot SHA-256 is
+1d63ca171a35bce2722de1eeced142a9b2dd0ba49e44f6773d8a7df3ba728adc.
+The supplied EXE is 8a8c9ad05a2868af23f11d0ed68a25aab0f495f15024d873a15c6ecbacea7f31,
+different from P6. Copy it into isolated scratch, use overlay disk access and
+load the source snapshot read-only. Wait for the actual loaded/paused response
+before arming the reset breakpoint and sending resume; an initial attempt
+caught normal restore bootstrap before that synchronization and is excluded.
+
+Repeated synchronized runs catch c_cpu_reset through this guest fault chain:
+PUSH -> validate_stack_space -> usr_chk_dword -> lin2phy -> PF -> do_intrupt
+-> PF -> DF -> do_intrupt -> PF -> c_cpu_reset. Initial ESP is C13A1E44;
+at failure ESP is C139C000 and the PUSH at 0028:C002C558 writes C139BFFC.
+PF error 2 reports a supervisor write to a non-present page. Exception-frame
+pushes then fault at C139BFF0; no viable exception stack remains. Both saved
+and final page tables leave that lower page unmapped. The final kernel stack
+contains roughly 230 repeated interrupt frames, including C002C57C; the saved
+stack does not. The handler immediately preceding the failed PUSH reads and
+writes port 61h. This is timer-handler nesting and stack exhaustion, not a
+host process crash or a demonstrated MIDI output-buffer corruption.
+
+At both restore pause and the subsequent fault, debugger reads show:
+usecPerIJC=FFFFFFFF, jumpRestart=FFFFFFFF, real_q_rate=ideal_q_rate=1,
+firstfew=33 and DisableQuickTickRecal=0. timer_multiple_delay=845 microseconds,
+active_int_event=1; more_timer_mult starts at 64 and is zero at failure.
+calc_q_inst_for_time's uncalibrated branch maps 845 microseconds to 84 execution
+counts via time/10. The restored high-frequency timer starts before the first
+calibration interval completes; repeated timer handlers exhaust the stack.
+The original desktop control runs sixty seconds without hitting the CPU reset
+breakpoint. This is a bounded observation, not indefinite guest stability.
+
+The supplied snapshot is SCP6; the current EXE requires SCP7 and rejects it
+before execution. A build-only diagnostic copy inserted the single new
+debug_exception_pending u32 as zero, changed the magic and core-section length;
+it left all existing payload bytes intact. P6 then reproduced the same
+C002C558 fault/reset chain. Zero is an explicit assumption for a field absent
+from SCP6, not a general supported converter or proof of lost debug-event state.
+No compatibility path or source snapshot conversion was installed.
+
+For causality, one additional original-EXE run seeds only the live process's
+usecPerIJC=100 and jumpRestart=1000 before resume, leaving calibration enabled
+and guest/device snapshot state unchanged. This diagnostic seed is not a
+proposed production constant. It completes the same sixty-second observation
+without a CPU reset hit; ordinary handled page faults still occur. This isolates
+the startup conversion as a causal factor, not a proposed fixed-rate solution.
+
+The repair direction is to make the existing calibration/bootstrap handoff
+valid before restored short-period events use it, retaining a single original
+time-to-count conversion and scheduler. Do not fix this by suppressing MIDI,
+dropping accepted timer interrupts, enlarging the guest stack, or installing a
+new arbitrary multiplier. Exact minimal production changes and fresh current-
+format high-frequency snapshot regression still need design and verification;
+this investigation does not claim an implemented fix or audible MIDI acceptance.
+
 ## P6 video glue declaration delivery
 
 Owner approves the four-line declaration-only correction after the read-only

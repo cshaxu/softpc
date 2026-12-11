@@ -254,3 +254,12 @@ P6 completes medium delivery: both full cached builds, 182/182 unit tests,
 publication, timestamp/hash proof and actual-diff self-review. See the
 [delivery evidence](../etc/evidence/softpc/m9-t100-s22-remaining-audit.md#p6-video-glue-declaration-delivery).
 Production and incremental XP diff are +4/-4; tests unchanged. Await acceptance.
+
+## Follow-up investigation: playing-MIDI snapshot restart
+
+Owner asks why the supplied playing-MIDI Windows 95 snapshot restarts shortly
+after load while the adjacent ordinary-desktop snapshot does not. This is a
+read-only runtime investigation, not permission to implement a timer repair or
+change snapshot compatibility. Use isolated build scratch, overlay media and
+CLI/debugger control; preserve original snapshots, disk and user configuration.
+Evidence is recorded in the [restart investigation](../etc/evidence/softpc/m9-t100-s22-remaining-audit.md#playing-midi-snapshot-restart-investigation).
