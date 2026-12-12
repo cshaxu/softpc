@@ -2256,7 +2256,7 @@ softpc_device_keyboard_state *state;
 		return FALSE;
 	state->anomalous_index = -1;
 	if (in_anomalous_state)
-		for (index = 126; index <= R_SHIFT_ADD_ARRAY; ++index)
+		for (index = NUM_LOCK_ADD_ARRAY; index <= R_SHIFT_ADD_ARRAY; ++index)
 			if (anomalous_array == break_arrays[index]) {
 				state->anomalous_index = index;
 				break;
@@ -2304,7 +2304,6 @@ const softpc_device_keyboard_state *state;
 		state->held_count < 0 || state->held_count > HELD_EVENT_MAX ||
 		state->scan_set < 1 || state->scan_set > 3) return FALSE;
 	key_set=state->scan_set; init_key_arrays();
-	if (slot == 126) slot = NUM_LOCK_ADD_ARRAY;
 	if (state->anomalous_active && (slot < NUM_LOCK_ADD_ARRAY || slot > R_SHIFT_ADD_ARRAY ||
 		state->anomalous_size != break_sizes[NUM_LOCK_ADD + (slot - NUM_LOCK_ADD_ARRAY)])) return FALSE;
 	buff_6805_out_ptr=0; buff_6805_in_ptr=state->fifo_count;

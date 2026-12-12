@@ -462,8 +462,6 @@ static const softpc_device_wire_field pic_adapter_fields[] = {
 };
 
 static const softpc_device_wire_field pic_fields[] = {
-    DEVICE_U32(softpc_device_pic_state, iret_hooks_enabled),
-    DEVICE_U16(softpc_device_pic_state, iret_hook_mask),
     DEVICE_U16(softpc_device_pic_state, iret_hook_active)
 };
 

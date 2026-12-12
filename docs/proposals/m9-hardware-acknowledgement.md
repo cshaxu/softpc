@@ -194,3 +194,99 @@ There was no combined release qualification.
 The unchanged x86 tree passed IRQ, both CPU profiles, quick-time,
 checkpoint, queue-archive, C-VID local storage, documentation governance
 and XP mirror checks. No production, test, asset, or reference edits.
+
+## S3 mirror reductions
+
+Use the S2 point ledger. Restore the three measured groups. Test two
+PIC fields and the keyboard alias against the current codec and saved
+images. Require offline migration and verified restore for schema changes.
+For the 17 calls isolate control flow from addressing and distinguish
+measured cost from code placement. Preserve working behavior when
+equivalence or performance remains uncertain.
+
+### S3 P1 evidence
+
+Apply the S2 ordinary-source projection to the same XP blobs and count
+all adapted template bytes once. The following replaces only these five
+SoftPC versus XP rows in the S2 baseline. Historical comparisons stand.
+
+| Path | Before U0 +/− U3 | After U0 +/− U3 | Disposition |
+| --- | --- | --- | --- |
+| base/keymouse/keyba.c | 4 +93/-0 4 | 4 +92/-0 4 | Enumerate the three real pending break sources starting at 127. |
+| base/system/at_dma.c | 13 +31/-17 8 | 12 +30/-16 8 | XP condition with corrected first split size. Equality permits an empty second transfer. |
+| base/system/ica.c | 7 +105/-13 7 | 7 +101/-13 7 | Keep active IRQ gating. Retire two archive fields. |
+| base/system/quick_ev.c | 25 +282/-43 14 | 24 +281/-41 15 | XP macro location with their dependent state and rebaseline. Keep the earlier archived fields and countdown conversion. |
+| base/video/gfx_updt.c | 109 +205/-185 59 | 105 +198/-178 57 | XP upward rectangle. The bound host declines scrolling without consuming it. |
+
+Three approved groups remove six U0 and 19 lines. The two snapshot
+reductions remove five more lines in existing hunks. Ordinary 602 U0
++3053/-2593, templates 295 U0 +480/-1136. Total 897 U0 +3533/-3729
+and 614 U3. The XP delta falls by 24 lines. Separately, Git numstat
+across eight production paths is +24/-31 and two tests +4/-4.
+
+#### SCPA state
+
+Reviewed all uses of iretHooksEnabled, iretHookMask, iretHookActive,
+the PIC wire map, anomalous_array assignments and the scan-set tables.
+Initialization sets enabled to TRUE. The old stream stored 1, contrary
+to the initial zero assumption. The flag has no runtime consumer.
+The mask starts at zero and its control is a no-op. All three old
+snapshots contained 1 and 0 respectively. The active mask still gates
+interrupt delivery and stays on the wire. Capture no longer selects
+slot 126 through a zero-length alias. Num Lock and both shifts use
+127–129 directly. IRQ tests capture and restore all three.
+
+Checked byte-exact SCP9 decode/re-encode before offline conversion.
+All keyboard indexes were -1. The new SCPA codec rejects SCP9 at byte
+four. The first focused run caught the stale version assertion. The
+fixture now explicitly rejects its predecessor. In each image only the
+tag, device length (617638 to 617632) and six bytes at device offset
+1082 changed. Core, media and entry match. New images round-tripped
+byte for byte and restored to a reset machine with overlay media,
+without advancing guest execution. Only the new codec ships.
+
+#### Continuation controls
+
+[Per-site timings](../etc/evidence/softpc/m9-t102-s3-continuations.tsv)
+cover 17 transfers in 12 rules. Source IDs refer to S9 U0. Render the
+current units and, in scratch only, gate each local jump against the
+corresponding last two XP lines (call and return). Retain stride 7 in
+all five mixed sites. A volatile bitmap records actual visits. Select
+one XP edge at a time, keeping nested edges local. Both alternatives
+share the same dispatcher within each executable. A uses normal release
+alignment, B reverses the source condition and requests function/label
+alignment of 64/16. Both instrumented layouts are diagnostic.
+
+Use the chain2-rule fixture after BIOS initialization and normal checks.
+Input bits 0 and 1 subtract one from destination 0x101 and source 0x701.
+Bit 2 supplies r5. Use a centered RAM buffer for RAM moves and read
+output, 0xab for the scalar byte. Seed 8192 plane bytes and reset dirty
+counters per batch. Time with fenced RDTSC, alternating order and
+discarding two pairs. Count four uses 25 pairs of 160000 calls, count
+one uses 41 pairs of 120000. S_2661 is scalar in both. Compare hashes of
+plane and output bytes combined with dirty total and extrema. All paired
+checks matched. Positive percentages are median additional ticks for XP.
+
+All 34 short-case medians favored local jumps (2.07%–16.76%).
+For count four, 32 of 34 did. S_2102 site 47 and S_2635 site 11
+each reversed sign in one layout. Small individual differences are
+noisy. S_2661 was slower with re-entry in all four runs (6.34%–8.21%).
+Retain the uniform local transfers. These measurements support avoiding
+extra dispatcher calls in short operations. They do not quantify machine
+throughput or establish an independent functional defect at every site.
+No template or renderer changes.
+
+#### Delivery
+
+Full cached x86 build and unchanged repeat passed. The stale EXE
+failed timestamp verification as expected. Published the matching
+x86 executable and converted images to the repository package and
+the supplied Windows 95 package. Both INIs unchanged. Passed all
+12 focused controls, 182 units and 16 checks. No full integration run.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Both softpc32.exe copies | `a1c6b2687b0ab262ab725027d1d5ef0724bf3c4a0c27072bf7beb72e8991f847` |
+| Packaged snapshot | `cfb4e19a6470b6c6f4a8e1f6a379201ac353867c7f5b73bc1962eb13dacdb38b` |
+| Windows 95 snapshot | `789f45c87b9bd91722625bcbb7d9cce79910e69c3f74e00609ebc16a0c64090a` |
+| Windows 95 snapshot.1 | `15cdd5f930bbcee5e9df3a0bae1a996ce0d21f8303049147e19ee52a1a1ae7f7` |

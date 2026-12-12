@@ -178,20 +178,8 @@ LOCAL q_ev_handle tic_next_free_handle = 1;
 LOCAL ULONG tic_event_count = 0;
 
 #if defined(CPU_40_STYLE) && !defined(SFELLOW)
-#define FIRSTFEW 33
-#define IJCPERIOD 91
 static IU32 jumpRestart = (IU32)-1;
 static IU32 usecPerIJC = (IU32)-1;
-static int firstfew = FIRSTFEW;
-static QTIMESTAMP ijc_tstamp;
-static IU32 ijc_recount;
-static uint64_t ijc_calib;
-
-GLOBAL void quick_tick_rebaseline IFN0()
-{
-	firstfew = FIRSTFEW;
-	(void)host_get_q_calib_val();
-}
 
 LOCAL void init_q_ratio IPT0();
 LOCAL void add_new_q_ratio IPT2(IU32, jumps_ms, IU32, time_ms);
@@ -1369,6 +1357,19 @@ calc_q_time_for_inst IFN1(IU32, inst)
 #endif /* SYNCH_TIMERS */
 }
 
+#define FIRSTFEW 33
+#define IJCPERIOD 91
+
+static int firstfew = FIRSTFEW;
+static QTIMESTAMP ijc_tstamp;
+static IU32 ijc_recount;
+static uint64_t ijc_calib;
+
+GLOBAL void quick_tick_rebaseline IFN0()
+{
+	firstfew = FIRSTFEW;
+	(void)host_get_q_calib_val();
+}
 
 LOCAL void
 recalibrate_q_ratio IFN0()

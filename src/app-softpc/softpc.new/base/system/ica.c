@@ -1963,8 +1963,6 @@ softpc_device_pic_state *state;
 					source->isr_time_decay[line][depth];
 		}
 	}
-	state->iret_hooks_enabled = iretHooksEnabled ? 1u : 0u;
-	state->iret_hook_mask = iretHookMask;
 	state->iret_hook_active = iretHookActive;
 }
 
@@ -2010,8 +2008,6 @@ const softpc_device_pic_state *state;
 					source->isr_time_decay[line][depth];
 		}
 	}
-	iretHooksEnabled = state->iret_hooks_enabled ? TRUE : FALSE;
-	iretHookMask = state->iret_hook_mask;
 	iretHookActive = state->iret_hook_active;
 	return TRUE;
 }

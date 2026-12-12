@@ -179,8 +179,7 @@ typedef struct softpc_device_pic_adapter_state {
 
 typedef struct softpc_device_pic_state {
     softpc_device_pic_adapter_state adapter[SOFTPC_DEVICE_PIC_COUNT];
-    uint32_t iret_hooks_enabled;
-    uint16_t iret_hook_mask, iret_hook_active;
+    uint16_t iret_hook_active;
 } softpc_device_pic_state;
 
 void softpc_device_snapshot_capture_pic(softpc_device_pic_state *state);

@@ -198,7 +198,7 @@ static void verify_keyboard_translation(void)
 static void verify_keyboard_pending_break(void)
 {
     static const int shift[] = { 0, 44, 57 };
-    static const int slot[] = { 126, 128, 129 };
+    static const int slot[] = { 127, 128, 129 };
     softpc_device_keyboard_state saved, state, restored;
     unsigned i;
     assert(softpc_device_snapshot_capture_keyboard(&saved));

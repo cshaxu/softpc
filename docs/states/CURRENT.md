@@ -2,37 +2,37 @@
 
 ## Current Work
 
-M9 T102 S2 is active, awaiting owner review of the [903-point audit](../etc/evidence/softpc/m9-t102-s2-review.tsv). [S1](../history/M9-T102-S1-hardware-acknowledgement.md) is closed.
+M9 T102 S3 is verified and awaits owner review. [S2](../history/M9-T102-S2-mirror-review.md) is closed.
 
-## M9 T102 S2 Packet
+## M9 T102 S3 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S1 and admitted a parallel investigation. |
-| Objective | Challenge retained XP differences and identify safe restorations. |
-| Non-goals | No production, test, release, media, reference tree or configuration edits. |
-| Reference Baseline | b11d70fb, pinned XP SP1, T101 S16 projection. |
-| Candidate Proposal | [Remaining mirror evidence](../proposals/m9-hardware-acknowledgement.md#s2-remaining-mirror-evidence) |
-| Files And ABI Surface | Enabled SoftPC mirror and adapted C-VID templates, documentation only. |
-| Applicable Rules | Execution, documentation, source research and mirror comparison. |
-| Verification | Reconstruct U0, verify prior evidence against source and consumers, isolated controls, nine focused CTests, governance and build residue. No runnable changes or full release regression. |
-| Expected Markers | 903 unique points, +3547/-3739, with dispositions and limits. |
-| Asset Needs | Coordinator owns build/t102-s2, isolated agent subdirectories, 2 GiB, two hours, 15 minutes idle. |
-| Reporting Requirements | Counts, candidate evidence and missing proof. |
-| Stop Conditions | Conflicting edits or unexplained inventory mismatch. |
-| Exit Criteria | Reviewed point ledger, reconciled totals and owner review. |
-| Original Owner Request | 好。回到T102. 收口S1，准入S2，进行多agent并行调查剩余所有镜像diff点位，看是否有过硬证据值得保留或者可以恢复原状。 还有：那些“恢复xp后测试失败”的案例，你也要审计；因为不是单纯随便恢复一下就完了，你得要看context啊，得要知道对应的适配代码为什么导致了fail啊，如果确实有机会恢复的话，不应该错过的。 |
-| Similar-Issue Sweep | All six retained control sets, including coupled reversions, fixture assumptions and failure causes. |
+| Admission And Approval | Owner accepted the audit and admitted three reductions and follow-up investigations. |
+| Objective | Restore XP scroll, calibration placement and DMA split. Resolve snapshot field ownership and test continuation costs. |
+| Non-goals | No new compatibility path, unrelated edits, reference edits or guest execution. |
+| Reference Baseline | c7d61605, XP SP1 a2f6d7c9, S2 U0 projection, x86. |
+| Candidate Proposal | [S3 reductions](../proposals/m9-hardware-acknowledgement.md#s3-mirror-reductions) |
+| Files And ABI Surface | Mirror, device archive and keyboard fixture, snapshot format and supplied images, C-VID controls, publication and evidence. |
+| Applicable Rules | Execution, architecture, coding, documentation, source research and template comparison. |
+| Verification | Reproject XP, grouped controls, archive round trip and overlay restore, paired C-VID trials, cached repeat, stale rejection, publish, all units and checks. |
+| Expected Markers | Three groups remove six U0 and 19 lines. Count additional changes separately. |
+| Asset Needs | Coordinator owns build/t102-s3, 2 GiB, two hours, 15 minutes idle. Preserve INIs and disks. |
+| Reporting Requirements | Totals, field and call evidence, binary hashes, tests and open limits. |
+| Stop Conditions | Unexplained diffs, unexplained retired state, source or asset conflicts, unverified conversion. |
+| Exit Criteria | Verified evidence, independent P, clean residue and owner review. |
+| Original Owner Request | 准入 S3，实施上述三组已验证的精简，并继续攻克快照字段和 C-VID continuation 的剩余疑点。 |
+| Similar-Issue Sweep | Check producer, archive, restored consumers, 17 calls including five mixed points. |
 
 ## Current Technical Baseline
 
-T102 S1 x86 release, both SPC386 and SPC486 guest profiles.
-The four focused tests, 182 units and 16 checks passed. See the
-[ordinary comparison](../etc/evidence/softpc/m9-t101-s16-controls.tsv) and
-[template union](../etc/evidence/softpc/m9-t101-s15-templates.tsv).
+T102 S3 x86 release with SPC386 and SPC486 profiles, SCPA snapshot.
+12 focused checks, 182 units and 16 checks passed.
+Apply the [S3 changes](../proposals/m9-hardware-acknowledgement.md#s3-p1-evidence)
+to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 89 different, +3547/-3739 in 903 U0 and 615 U3.
+480 paths, 89 different, +3533/-3729 in 897 U0 and 614 U3.
 
 ## Recent M9 Closures
 
