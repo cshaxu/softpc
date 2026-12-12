@@ -722,6 +722,8 @@ void softpc_platform_bind_reset_host_functions(void)
     extern KEYBDFUNCS softpc_keyboard_host_functions;
 
     softpc_sound_reset_failed = FALSE;
+    nt_video_funcs.start_update = softpc_standalone_dib_begin_host_update;
+    nt_video_funcs.end_update = softpc_standalone_dib_end_host_update;
     working_video_funcs = &nt_video_funcs;
     working_keybd_funcs = &softpc_keyboard_host_functions;
     working_error_funcs = &softpc_error_functions;

@@ -298,10 +298,13 @@ void softpc_standalone_dib_begin_update(void)
 extern void draw_v7ptr(void);
 static void softpc_standalone_dib_finish_update(int copied);
 
+extern void nt_start_update(void);
+
 void softpc_standalone_dib_begin_host_update(void)
 {
     softpc_standalone_dib_begin_update();
     if (softpc_dib_update_depth == 1u) (*clear_v7ptr)(0, 0);
+    nt_start_update();
 }
 
 void softpc_standalone_dib_end_host_update(void)

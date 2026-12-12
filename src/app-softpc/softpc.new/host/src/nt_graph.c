@@ -914,7 +914,6 @@ void nt_graphics_tick(void)
 
 void nt_start_update(void)
 {
-   softpc_standalone_dib_begin_host_update();
    IDLE_video();
 }
 
@@ -922,10 +921,7 @@ void nt_start_update(void)
 /*::::::::::::::::::::::::: End screen update ::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
-void nt_end_update(void)
-{
-    softpc_standalone_dib_end_host_update();
-}
+void nt_end_update(void) {   }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::: Scroll screen up :::::::::::::::::::::::::::::*/
@@ -1649,6 +1645,7 @@ void set_the_vlt(void)
     PALETTEENTRY vga_color[VGA_DAC_SIZE];
     int i, ind;
     byte mask, top_bit;
+    int scale = DAC_data_bits == 8 ? 1 : 4;
 
     /*::::::::::::::::: Map DAC specified colour value to Win32 palette */
 
@@ -1664,12 +1661,9 @@ void set_the_vlt(void)
 
                 vga_color[i].peFlags = 0;
 
-                vga_color[i].peRed = (BYTE)(DAC_data_bits == 8 ?
-                    DAC[ind].red : DAC[ind].red * 4);
-                vga_color[i].peGreen = (BYTE)(DAC_data_bits == 8 ?
-                    DAC[ind].green : DAC[ind].green * 4);
-                vga_color[i].peBlue = (BYTE)(DAC_data_bits == 8 ?
-                    DAC[ind].blue : DAC[ind].blue * 4);
+                vga_color[i].peRed = (BYTE) (DAC[ind].red * scale);
+                vga_color[i].peGreen = (BYTE) (DAC[ind].green * scale);
+                vga_color[i].peBlue = (BYTE) (DAC[ind].blue * scale);
             }
 
             /*..................... Apply new colours to output palette */
@@ -1727,12 +1721,9 @@ void set_the_vlt(void)
                 /*........................ Construct next palette entry */
 
                 vga_color[i].peFlags = 0;
-                vga_color[i].peRed = (BYTE)(DAC_data_bits == 8 ?
-                    DAC[ind].red : DAC[ind].red * 4);
-                vga_color[i].peGreen = (BYTE)(DAC_data_bits == 8 ?
-                    DAC[ind].green : DAC[ind].green * 4);
-                vga_color[i].peBlue = (BYTE)(DAC_data_bits == 8 ?
-                    DAC[ind].blue : DAC[ind].blue * 4);
+                vga_color[i].peRed = (BYTE) (DAC[ind].red * scale);
+                vga_color[i].peGreen = (BYTE) (DAC[ind].green * scale);
+                vga_color[i].peBlue = (BYTE) (DAC[ind].blue * scale);
             }
 
             SetPaletteEntries(sc.ColPalette, 0, VGA_DAC_SIZE, &vga_color[0]);

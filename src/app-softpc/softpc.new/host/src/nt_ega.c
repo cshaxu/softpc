@@ -578,7 +578,7 @@ void nt_ega_lo_graph_std(int offset, int screen_x, int screen_y,
     ** Tim September 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    if (width <= 0 || height <= 0 ||
+    if (height <= 0 ||
         screen_x >= sc.PC_W_Width / 2 || screen_y >= sc.PC_W_Height / 2 ||
         offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
 	return;
@@ -1027,7 +1027,7 @@ void nt_ega_med_graph_std(int offset, int screen_x, int screen_y,
     ** Tim September 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    if (width <= 0 || height <= 0 ||
+    if (height <= 0 ||
         screen_x >= sc.PC_W_Width || screen_y >= sc.PC_W_Height / 2 ||
         offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
 	return;
@@ -1268,7 +1268,7 @@ void nt_ega_hi_graph_std(int offset, int screen_x, int screen_y,
     ** Tim September 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    if (width <= 0 || height <= 0 ||
+    if (height <= 0 ||
         screen_x >= sc.PC_W_Width || screen_y >= sc.PC_W_Height ||
         offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
 	return;

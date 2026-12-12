@@ -250,3 +250,35 @@ refreshed timestamps at 00:48:51 and 00:49:07. Stale EXE rejected.
 Published at 00:49:14 with candidate SHA-256
 23fb2d3e797ee7ae06a73b48db79e568101d9225fa157abc478ed04fbf73e504.
 All 182 unit tests and 15 checks passed.
+
+### S3 P4 delivery
+
+Restore nt_start_update and nt_end_update. Bind the existing DIB hooks
+at the sole working_video_funcs assignment. The begin hook calls the
+original idle notification after V7 pointer clearing. Use one DAC scale
+per palette. Keep EGA width rejection after clipping. Bound VGA width
+by source capacity before the XP sum, then bound height with final width
+and stride before the XP vertical sum. The 1280 by 768 surface limit
+and maximum 524288-byte source bound sums and the planar shift.
+Restore all five XP comparisons without changing vga_frame_smoke or
+its INT_MAX checks. A separate comparison used 120000 seeded dimension
+draws and 512 channel/depth pairs. All evaluated results matched.
+
+EOI dispatch indexes the registered IRQ. All four StartDspTransfer
+callers ignore the result. Cancellation or zero-size EOI admission
+excludes pending completion and service requires positive size. The
+outer SbGetStatus checks status before DSP capture. Share the played
+sample calculation between pause and snapshot without advancing live
+state on snapshot. Preserve epoch, count, block limits, error status,
+completion scheduling and transfer policy. DSP alignment splits four
+U0 blocks with unchanged combined XP line count and U3. VGA drops
+two U0 and eleven lines. nt_graph drops one U0 and eleven lines.
+The three EGA prechecks were in mixed blocks.
+
+601 preprocess cases, 470 paths and 2275 enabled arms.
+109 differing paths +4797/-5881, 3032 U0 and 2712 U3.
+U0 delta +1, combined lines -22. Both cached builds
+refreshed timestamps at 00:52:19 and 00:52:41. Stale EXE rejected.
+Published at 00:52:51 with candidate SHA-256
+56c8837f1f40bef90f1ba689d1ba19c424062e5ef5ec15f9221f2539d23ad82c.
+All 182 unit tests and 15 checks passed.
