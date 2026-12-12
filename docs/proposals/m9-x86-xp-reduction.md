@@ -974,3 +974,18 @@ Keep the shared port calculation. Eleven focused release tests passed.
 
 Cached x86 build and repeat, stale stamp control, publication, 182 units
 and 16 checks passed. Published SHA-256 `6899452e64feb2c056b1ca9843dd52af1f83ec62b5f8bc570675957865334b86`.
+
+## S14 Selected product subset
+
+[16 subset controls](../etc/evidence/softpc/m9-t101-s14-controls.tsv)
+cover 629 lines. All single reversions failed. Eleven require private
+headers, undeclared stream state, VDD types or explicitly excluded
+configurations. Five fail at link time. Missing symbols include the DOS
+mouse driver lifecycle pair, stream_io_update, RtlOemToUnicodeN and
+InitDevices for both sound hooks. The latter also depends on
+VDM_PM_CLI_DATA when restored separately. No extra host dependencies
+or alternate paths. Production and tests +0/-0. XP and peer deltas zero.
+Eight focused release tests passed.
+
+Cached x86 build and repeat, stale stamp control, publication, 182 units
+and 16 checks passed. Published SHA-256 `7b7bc30710f7b9a1de4509d53e8ec21d2822fbad0dffe3a91ab7b17cb138b502`.

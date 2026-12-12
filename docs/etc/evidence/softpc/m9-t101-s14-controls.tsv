@@ -1,0 +1,17 @@
+path	S9_U0	role	XP_plus	XP_minus	control	observation	disposition	contract
+base/bios/reset.c	1	subset	0	2	mouse	link-reject	retain	No mouse_driver_termination or mouse_driver_initialisation. Machine wires InPort, without a DOS driver injector.
+base/video/video.c	14	subset	0	6	gcc	compile-reject	retain	stream_io_enabled and the NT console stream buffer have no producer.
+host/inc/host_def.h	1	subset	0	1	gcc	compile-reject	retain	NTVDM selects excluded SAS bodies in sas.h.
+host/src/nt_cga.c	1	subset	1	0	gcc	compile-reject	retain	Disable BIGWIN locally because the selected CGA renderer uses standard surfaces only.
+host/src/nt_graph.c	3	subset	0	7	vga-frame	link-reject	retain	stream_io_update is not linked. Display output consumes frames.
+host/src/nt_keycd.c	1	subset	0	3	gcc	compile-reject	retain	KEY_EVENT_RECORD comes from Win32. Private NT runtime headers are unavailable.
+host/src/nt_keycd.c	4	subset	0	168	keycode	link-reject	retain	BiosKeyToInputRecord depends on RtlOemToUnicodeN and NT_SUCCESS. Machine input uses scan codes.
+host/src/nt_sb.c	1	subset	0	3	gcc	compile-reject	retain	Windows headers and local I/O replace unavailable private NT and VDD includes.
+host/src/nt_sb.c	3	subset	0	1	gcc	compile-reject	retain	Windows headers and local I/O replace unavailable private NT and VDD includes.
+host/src/nt_sb.c	13	subset	0	209	gcc	compile-reject	retain	InitDevices requires VDM_PM_CLI_DATA and the VDD device lifecycle.
+host/src/nt_sb.c	14	subset	0	11	device-contract-sb-dma/commands	link-reject	retain	The input hook calls InitDevices, which requires VDM_PM_CLI_DATA.
+host/src/nt_sb.c	15	subset	0	10	device-contract-sb-dma/commands	link-reject	retain	The output hook calls InitDevices, which requires VDM_PM_CLI_DATA.
+host/src/nt_sb.c	24	subset	0	100	gcc	compile-reject	retain	SbReinitialize requires VDMForWOW. Standalone attaches through machine startup.
+host/src/nt_sbfm.c	1	subset	0	3	gcc	compile-reject	retain	Drop private NT headers unavailable in the standalone target.
+host/src/nt_sbfm.c	4	subset	0	100	gcc	compile-reject	retain	OpenFMDevice needs VDM_ADLIB_DATA. Keep the FM register and status model.
+host/src/nt_sound.c	1	subset	0	4	gcc	compile-reject	retain	Exclude private NT runtime and kernel beep driver headers.
