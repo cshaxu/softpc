@@ -41,7 +41,7 @@ int main(void)
     };
     static const lib_u32 voice_levels[4] = { 0u, 16383u, 32767u, 49151u };
     lib_u32 master, voice, fm, before;
-    softpc_device_sb_mixer_state saved, restored, invalid;
+    softpc_device_sb_mixer_state saved, restored;
 
     ResetMixer();
     lib_test_assert(applied == 3u);
@@ -97,19 +97,12 @@ int main(void)
     softpc_device_snapshot_capture_sb_mixer(&saved);
     ResetMixer();
     before = applied;
-    lib_test_assert(softpc_device_snapshot_restore_sb_mixer(&saved));
+    softpc_device_snapshot_restore_sb_mixer(&saved);
     lib_test_assert(applied == before); /* Host recreation owns gain application. */
     softpc_device_snapshot_capture_sb_mixer(&restored);
     lib_test_assert(restored.selected == saved.selected && restored.master == 0xf3 &&
         restored.fm == 0xe7 && restored.voice == 0xbd && restored.cd == 0xa5);
     MixerDataWrite(0x12); /* Must still select CD, without another address write. */
     lib_test_assert(read_register(MIXER_CD_VOLUME) == 0x12);
-    for (master = 0; master < 256; ++master) {
-        if (master >= 1 && master <= 5) continue;
-        invalid = saved;
-        invalid.selected = (IU8)master;
-        lib_test_assert(!softpc_device_snapshot_restore_sb_mixer(&invalid));
-        lib_test_assert(read_register(MIXER_CD_VOLUME) == 0x12);
-    }
     return 0;
 }

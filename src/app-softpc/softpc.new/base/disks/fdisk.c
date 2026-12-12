@@ -1961,7 +1961,7 @@ const softpc_device_hdd_state *state;
 	int drive, index;
 	void (*command)();
 
-	if (state->selected_drive < -1 || state->selected_drive >= 2 ||
+	if (state->selected_drive >= 2 ||
 	    (command = snapshot_decode_active_command(state->active_command)) == NULL &&
 		state->active_command != 0)
 		return FALSE;

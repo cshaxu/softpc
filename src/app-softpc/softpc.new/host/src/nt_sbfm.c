@@ -50,16 +50,10 @@ void softpc_device_snapshot_capture_sb_fm(softpc_device_sb_fm_state *state)
     state->status = Status;
 }
 
-int softpc_device_snapshot_restore_sb_fm(const softpc_device_sb_fm_state *state)
+void softpc_device_snapshot_restore_sb_fm(const softpc_device_sb_fm_state *state)
 {
-    IU8 flags = state->status & 0xe0;
-    if ((state->status & 0x1f) != 0 && (state->status & 0x1f) != 6)
-        return FALSE;
-    if (flags != 0 && flags != 0xa0 && flags != 0xc0 && flags != 0xe0)
-        return FALSE;
     AdlibRegister = state->selected;
     Status = state->status;
-    return TRUE;
 }
 
 

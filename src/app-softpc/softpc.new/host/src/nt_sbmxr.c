@@ -55,16 +55,13 @@ void softpc_device_snapshot_capture_sb_mixer(softpc_device_sb_mixer_state *state
     state->voice = MixerSettings.VoiceVolume;
 }
 
-int softpc_device_snapshot_restore_sb_mixer(const softpc_device_sb_mixer_state *state)
+void softpc_device_snapshot_restore_sb_mixer(const softpc_device_sb_mixer_state *state)
 {
-    if (state->selected < MixerReset || state->selected > MixerVoiceVolume)
-        return FALSE;
     MixerState = state->selected;
     MixerSettings.MasterVolume = state->master;
     MixerSettings.FMVolume = state->fm;
     MixerSettings.CDVolume = state->cd;
     MixerSettings.VoiceVolume = state->voice;
-    return TRUE;
 }
 
 

@@ -280,12 +280,10 @@ void softpc_device_snapshot_capture_sb_midi(softpc_device_sb_midi_state *state)
 
 int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *state)
 {
-    IU32 channel, key, i, length = 0;
+    IU32 channel, key, length = 0;
     IU8 command = state->buffer[0], running = state->running_status;
     if (state->next_data > sizeof(MidiBuffer) || state->bytes_left > 2 ||
-        (running && (running < 0x80 || running > 0xf0)) ||
-        (state->realtime && (state->realtime < 0xf8 ||
-            state->realtime == 0xf9 || state->realtime == 0xfd))) return FALSE;
+        (running && (running < 0x80 || running > 0xf0))) return FALSE;
     if (running >= 0x80 && running < 0xf0)
         length = (running >= 0xc0 && running < 0xe0) ? 2 : 3;
     if (state->last_length != length) return FALSE;
@@ -296,9 +294,6 @@ int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *st
                 state->buffer[state->next_data - 1] != 0xf7)) ||
             (state->discard_sysex && (running != 0xf0 ||
                 state->next_data != sizeof(MidiBuffer) - 1))) return FALSE;
-        for (i = 1; i < state->next_data; ++i)
-            if (state->buffer[i] >= 0x80 &&
-                !(running == 0 && i == state->next_data - 1)) return FALSE;
     } else {
         if (state->discard_sysex) return FALSE;
         if (state->next_data) {
@@ -309,13 +304,7 @@ int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *st
                 command == 0xf1 || command == 0xf3) ? 2 : 3;
             if (state->next_data + state->bytes_left != length ||
                 (command < 0xf0 ? running != command : running != 0)) return FALSE;
-            for (i = 1; i < state->next_data; ++i)
-                if (state->buffer[i] >= 0x80) return FALSE;
         } else if (state->bytes_left) return FALSE;
-    }
-    for (channel = 0; channel < 16; ++channel) {
-        for (key = 0; key < 128; ++key)
-            if (state->notes[channel][key][0] > 127) return FALSE;
     }
     memcpy(MidiBuffer, state->buffer, sizeof(MidiBuffer));
     NextData = state->next_data;

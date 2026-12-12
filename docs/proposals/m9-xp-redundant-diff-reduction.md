@@ -1604,10 +1604,10 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P13 implementation)
+## Current mirror-diff inventory (P14 implementation)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified files before each small-five delivery. P13 now reaches ten modified mirror files. This is the latest whole-mirror count, not a whole-mirror acceptance.
+ten modified files before each small-five delivery. P14 reaches ten changed code/test files: six mirror sources, one Compat declaration, and three tests. This is the latest whole-mirror count, not a whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
 necessity; a file's category or its presence in this table is no retention proof.
 Historical frozen hunk IDs above do not change when current hunks regroup.
@@ -1616,12 +1616,12 @@ All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d596
 258 remain byte-equal after LF normalization; 218 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P12 -> current worktree: +30150/-62898/6994 ->
-+29935/-62898/6944. This batch removes 215 net points (214 redundant
-line controls and one duplicate HDD predicate) and 215 XP-added lines.
-Original-line deletion count is unchanged and context-3 hunks decrease by 50.
-The ten-file batch is verified; delivery evidence is below. P11 exhausted the conservative same-scope locator. P12 investigates the
-separate cross-conditional candidate set; unresolved members remain open.
+whitespace-ignore option. Whole-mirror P13 -> current worktree:
++29935/-62898/6944 -> +29911/-62898/6944. This round removes sixteen
+checks in five functions and two success-only return contracts, with twenty-four fewer XP-added lines,
+unchanged XP deletions and unchanged context-3 hunks. Ten code/test paths
+are implemented; small-five verification passes; delivery evidence is below.
+Earlier frozen point proofs and unresolved obligations remain separate.
 
 | Mirror path | XP-added lines | XP-deleted lines | Context-3 hunks |
 | --- | ---: | ---: | ---: |
@@ -1725,7 +1725,7 @@ separate cross-conditional candidate set; unresolved members remain open.
 | base/cvidc/vglfunc.c | 5 | 0 | 1 |
 | base/disks/diskbios.c | 58 | 924 | 24 |
 | base/disks/fdisk.c | 141 | 73 | 15 |
-| base/disks/fla.c | 111 | 105 | 11 |
+| base/disks/fla.c | 107 | 105 | 11 |
 | base/disks/floppy.c | 63 | 2669 | 31 |
 | base/disks/floppy_i.c | 35 | 895 | 12 |
 | base/disks/gfi.c | 28 | 57 | 12 |
@@ -1838,9 +1838,9 @@ separate cross-conditional candidate set; unresolved members remain open.
 | host/src/nt_munge.c | 25 | 1 | 5 |
 | host/src/nt_sb.c | 147 | 376 | 16 |
 | host/src/nt_sbdsp.c | 534 | 1049 | 33 |
-| host/src/nt_sbfm.c | 30 | 145 | 7 |
-| host/src/nt_sbmid.c | 275 | 423 | 12 |
-| host/src/nt_sbmxr.c | 48 | 0 | 5 |
+| host/src/nt_sbfm.c | 24 | 145 | 7 |
+| host/src/nt_sbmid.c | 264 | 423 | 12 |
+| host/src/nt_sbmxr.c | 45 | 0 | 5 |
 | host/src/nt_sound.c | 24 | 144 | 18 |
 | host/src/nt_vga.c | 42 | 568 | 10 |
 
@@ -2187,3 +2187,208 @@ Observed consumers use truth tests in fla.c; the only external busy consumer
 is time_day.c's !fla_busy. Writers and restore copies have been identified.
 Complete type/conversion and all-consumer proof is still required before
 withdrawing these predicates; no current changes or savings are claimed.
+
+
+## P14 initial four-file stage: HDD/FDC/MIDI predicate withdrawal
+
+Baseline d45aebc9. Three mirror source paths and one exclusive-test path
+are changed; this is four of the owner's ten modified code/test paths before
+small five, not a new completed P. No non-mirror production change or new
+compatibility route. Published EXEs remain P13.
+
+### HDD selected-drive lower bound (one predicate)
+
+archive.c's restore calls softpc_device_snapshot_restore_hdd(&archive->hdd).
+DEVICE_U32 copies the signed selected_drive value without another consumer;
+all production capture writers derive -1/0/1 from NULL/drives[0]/drives[1].
+The sole restored use is selected_drive < 0 ? NULL : &drives[selected_drive].
+Thus every negative is already a safe absent-drive representation; < -1 only
+rejects noncanonical encodings. Remove it, leaving >=2 to protect the actual
+array index. Decoder checks for active_command remain separate and intact.
+Search of src and test finds no other selected_drive use, escape, or test
+assertion requiring this rejection. This removes a predicate but zero XP diff
+lines, because the remaining upper-bound check occupies the same added line.
+
+### FDC truth-only flags (eight predicates)
+
+Production archive.c restores its fdc member through restore_fdc. The wire map
+uses DEVICE_U8 for sense slots, interrupt_line, interrupt_pending, busy and
+ndma_enabled. base_def.h defines half_word as IU8 and boolean as IBOOL;
+insignia.h defines IBOOL as int. Every possible wire byte therefore converts
+exactly; no narrowing changes truth. Whole-src/test searches of fdc_sis_slot,
+fdc_int_line, fdc_interrupt_pending, fla_busy and fla_ndma identify all uses:
+
+- Four slot .full members: capture/restore, assignment of 0/1 at reset/seek,
+  and the Sense Interrupt Status truth test before consuming its result pair.
+  The slot number, not .full, indexes the four-member array.
+- fdc_int_line: capture/restore, clear/set writes and !/&& tests gating IRQs.
+- fdc_interrupt_pending: capture/restore, TRUE/FALSE writes and the truth test
+  controlling ica_clear_int in fla_clear_int.
+- fla_busy: capture/restore, TRUE/FALSE assignments and time_day.c's !fla_busy
+  before motor-off servicing; no additional external consumer.
+- fla_ndma: capture/restore, TRUE/FALSE assignments and !fla_ndma deciding the
+  DMA/NDMA command path. No arithmetic, bit packing, address escape or table
+  indexing consumes these flags.
+
+Delete all eight >1 predicates (four sense plus four named flags). Preserve
+the existing assignments and truth interpretation, with no new normalization.
+No dedicated invalid-flag test exists. Keep checkpoint's real SPECIFY/reset/
+restore checks and fdc_smoke. Bounds on command/result counts, drive_selected
+and NDMA counts/sizes are not withdrawn: actual reads/writes use command_count
+and result_count as array subscripts; drive_selected reaches gfi_change;
+NDMA count is a buffer subscript and sector_size controls its flush threshold.
+This is not a claim that every bound or endpoint is fully validated: inclusive
+limits and cross-field relations still require separate point-level review.
+
+### MIDI output duplicates (four check points)
+
+Production restore: archive.c -> restore_sb -> restore_sb_midi. Realtime and
+note velocity are stored bytes, never indexes or lengths. RealtimePending's
+only active consumer is SendMidiRequest; it calls softpc_sb_midi_write with
+one byte before applying its successful-0xff reset. RestoreMidiNotes emits
+velocity as byte 2 of a fixed three-byte note message; its other uses are
+zero/truth checks and zero writes. RememberMidiMessage's velocity writer
+receives successfully validated messages, and channel/key are independent.
+
+Both production emission paths call compat/sb_midi.c ->
+lib_audio_midi_output_send_short -> audio_midi_short_pack. The existing Lib
+entry rejects invalid statuses/counts and every data byte >=0x80 before any
+native send. The explicit one-byte status table excludes F9/FD. A value F0
+selects the existing SysEx entry, whose count>=2 check rejects the one-byte
+input. Failures return through MidiResult/SbGetStatus; no accepted invalid
+native message, buffer index or alternate output path follows these values.
+
+Delete the mirror's early realtime rejection, its complete velocity-only
+validation loop and both data-byte validation loops (short and SysEx).
+The existing Lib short-pack/SysEx validators reject bytes >=0x80 before native
+submission. SendMidiRequest calls RememberMidiMessage only after successful
+submission; therefore malformed archived key bytes never index MidiNotes.
+While incomplete, these bytes are only retained/copied: appending uses the
+separate retained capacity checks, not a data byte as an index. Remove the
+now-unused local loop variable i as well. This changes when an invalid snapshot reports failure,
+without changing valid snapshots or adding host validation. The three mirror
+assertions demanding early failure (realtime FD, velocity 128, SysEx data 80)
+are exclusive to those checks: delete those cases, renumber the six remaining parser
+cases, and retain all valid message/pause/resume/partial-snapshot tests.
+Parser bounds, running-status/length relations and remaining prefix checks remain
+unresolved independently; they are not justified solely by remaining tests.
+
+### Current accounting and verification boundary
+
+- base/disks/fdisk.c: +141/-73/15 -> +141/-73/15.
+- base/disks/fla.c: +111/-105/11 -> +107/-105/11.
+- host/src/nt_sbmid.c: +275/-423/12 -> +264/-423/12.
+
+Totals for these three mirror paths: +527/-601/38 -> +512/-601/38.
+Thirteen check points at three functions removed; XP-added lines decrease
+by fifteen, deleted-original lines and context-3 hunks do not change. Mirror
+source +4/-19; test +4/-7. No other production path changes. Current full
+inventory and three manifest hashes are updated. Focused dual-architecture verification passes: FDC and checkpoint (two tests
+per architecture), then mirror MIDI, Compat MIDI, Lib MIDI packing and Win32
+MIDI output (four tests per architecture after the final loop withdrawal).
+Twelve distinct architecture/case results pass. x64 disk checks took 12.63s,
+x86 6.17s; final x64 MIDI checks 0.22s, x86 0.21s. Prior MIDI focused checks
+also passed before the additional loop withdrawal. No full suite, integration,
+EXE publication or P commit is claimed yet; small five awaits ten files.
+The whole audit remains open, including generated and composite conditions.
+
+
+## P14 FM/Mixer withdrawal and ten-file boundary
+
+Whole-src/test searches resolve both remaining restore filters through real
+production state owners. FM Status is a BYTE: ResetFM writes 06, data-mask
+reset writes 00, timers OR C0/A0, and FMStatusRead copies the byte to the guest.
+Its only other production reads test bits 40/20; it never determines a host
+array index, length or pointer. Remove the low-bit and high-flag pattern
+rejections (two checks) and their temporary flags variable. The production
+capture writes only those original reachable states; rejecting other copied
+status bytes has no independent product requirement.
+
+MixerState is written by ResetMixer and MixerAddrWrite with the original five
+enumerators. Capture/restore copy the selected byte. Its only semantic reads
+are MixerDataRead/MixerDataWrite switch dispatches; unmatched values take no
+case, with no index or pointer use. Its production I/O caller initializes
+*data to FF before dispatch, so an unmatched read retains the original
+no-device value rather than exposing uninitialized output. Remove the extra selected-range rejection
+(one compound check). Existing reserved-volume-bit and unknown-address tests
+remain valid and unchanged. This is neither new mixer emulation nor a host
+fallback; all original switch behavior remains intact.
+
+Both restores now only copy fields, so change their single declarations and
+all callers to void instead of retaining a meaningless success-only contract.
+nt_sb.c preserves mixer -> FM -> MIDI -> DSP restore ordering: first two calls
+are unconditional copies, remaining MIDI/DSP failures still propagate before
+gain application. No alternate restore path. Whole-src/test search finds only
+this production caller and the owning FM/Mixer tests.
+
+Remove FM's final artificial 256-value valid/invalid restore enumeration and
+Mixer's artificial invalid-selected enumeration. Preserve the FM transition
+matrix (2 low-bit states x 4 timer states x 256 register indices x 256 data
+values), live reset and restored-index checks; preserve Mixer gain, register,
+reserved-bit and valid snapshot checks. Their successful restore calls become
+statements; assertions on the actual restored state remain. No new tests are
+needed to mirror the removed conditions.
+
+XP counts for this stage: nt_sbfm.c +30/-145/7 -> +24/-145/7;
+nt_sbmxr.c +48/-0/5 -> +45/-0/5; nt_sb.c +147/-376/16 unchanged.
+This stage removes three check points and two success-only return contracts,
+nine XP-added lines, zero XP-deleted lines and zero context-3 hunks.
+The caller/declaration changes are contract coherence, not claimed line savings.
+
+P14 cumulative: sixteen checks in five functions and two success-only return
+contracts withdrawn; XP-added diff decreases by 24 lines, deletions and hunks
+unchanged. Six mirror sources +9/-33; one non-mirror production declaration
++2/-2; three tests +8/-29. Ten changed code/test paths meet the owner's cadence.
+Current full inventory is +29911/-62898/6944, covering 476 paths with 218
+differing and 258 identical. Manifest hashes are refreshed. Small-five verification and publication
+are recorded below; the independent P14 carries this complete batch. The whole audit,
+including generated and unresolved compound conditions, remains open.
+
+
+### P14 continuing generated-code investigation (no changes)
+
+The sinit011 latch getter illustrates the remaining zero-fill obligation:
+its local slot receives an IU32 write, then is read as full IUH into r20 and
+returned. The C_Video vector's GetVideolatches member is typed IU32 and the
+get_latch macros assign to IU32 latchval, but vglfunc declares the generated
+symbol IHPE and the generated symbol itself returns IUH. Direct searches find
+its definition, generated j_ address and vector initializer only; this alone
+does not close the indirect-register/continuation contract. No zero-fill is
+removed or counted by P14. Other scalar getters and mixed generated hunks
+still require complete dataflow proof; neither current tests nor a narrowed
+public consumer alone prove every native-width read harmless.
+
+
+### P14 small-five delivery evidence
+
+Both full cached Ninja/ccache builds pass, followed by all 182 unit cases and
+15 gates per architecture (394 cases). Initial targeted HDD/FDC/MIDI proof is
+recorded above; full-suite FM/Mixer checks retain real transition/restore and
+gain semantics. No integration, desktop or native-audio run is claimed.
+
+- x64 unit: 109.14 seconds, all passed.
+- x64 gates: 7.63 seconds, all passed.
+- x86 unit: 53.93 seconds, all passed.
+- x86 gates: 7.69 seconds, all passed.
+
+Unchanged-source full rebuilds refresh both timestamp-bearing objects; old
+published EXEs fail the negative freshness control and new EXEs pass. Dual
+transactional publication and the designated Win95 x64 copy are hash-verified.
+Actual-diff self-review confirms six mirror sources (+9/-33), one Compat
+header (+2/-2), three tests (+8/-29); no other production path, user INI/media
+or other-session change is included. Six changed mirror XP counts sum
++752/-1122/66 -> +728/-1122/66. Current 218 differing rows sum
++29911/-62898/6944; all 476 local manifest bodies verify. This delivery removes
+16 checks and two success-only return contracts; 24 fewer XP-added lines,
+no change to XP-deleted lines or context-3 hunks. Ten code/test files satisfy
+the owner cadence. Owned terminal jobs/scratch are retired after evidence
+promotion; other build children are preserved. S23/T100 remain open.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | e3b26ac48e5579f05780b39f1e6925bb86121476febef0994f5b28a10f5182f7 |
+| softpc64.exe | 75609285e7ad9cfe3750b3ed318ee215b37f989617bf573603a4201b72d6adc2 |
+
+Freshness x64: -- Published build timestamp: Dec 11 2026 16:56:55
+
+Freshness x86: -- Published build timestamp: Dec 11 2026 16:56:59

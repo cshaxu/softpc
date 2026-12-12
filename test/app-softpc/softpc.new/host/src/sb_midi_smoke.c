@@ -225,18 +225,15 @@ int main(void)
     sent = 0;
     feed_byte(0xf7); expect(0, sysex, sizeof(sysex));
     /* Invalid archives cannot leave an unsafe prefix or mutate the parser. */
-    for (lib_u32 kind = 0; kind < 9; ++kind) {
+    for (lib_u32 kind = 0; kind < 6; ++kind) {
         invalid = saved;
         switch (kind) {
         case 0: invalid.next_data = sizeof(invalid.buffer) + 1; break;
         case 1: invalid.next_data = sizeof(invalid.buffer); break;
         case 2: invalid.bytes_left = 1; break;
-        case 3: invalid.buffer[1] = 0x80; break;
-        case 4: invalid.running_status = 0xf1; break;
-        case 5: invalid.last_length = 3; break;
-        case 6: invalid.realtime = 0xfd; break;
-        case 7: invalid.discard_sysex = 1; break;
-        case 8: invalid.notes[15][127][0] = 128; break;
+        case 3: invalid.running_status = 0xf1; break;
+        case 4: invalid.last_length = 3; break;
+        case 5: invalid.discard_sysex = 1; break;
         }
         lib_test_assert(!softpc_device_snapshot_restore_sb_midi(&invalid));
     }

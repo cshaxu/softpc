@@ -261,11 +261,7 @@ const softpc_device_fdc_state *state;
 	if (state->command_count > MAX_COMMAND_LEN ||
 	    state->result_count > MAX_RESULT_LEN ||
 	    state->drive_selected >= 4 ||
-	    state->sense[0][0] > 1 || state->sense[1][0] > 1 ||
-	    state->sense[2][0] > 1 || state->sense[3][0] > 1 ||
-	    state->interrupt_line > 1 ||
-	    state->interrupt_pending > 1 || state->busy > 1 ||
-	    state->ndma_enabled > 1 || state->ndma_count < 0 ||
+	    state->ndma_count < 0 ||
 	    state->ndma_count > 8192 || state->ndma_sector_size < 0 ||
 	    state->ndma_sector_size > 8192)
 		return FALSE;

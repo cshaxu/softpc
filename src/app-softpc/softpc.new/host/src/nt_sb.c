@@ -98,9 +98,9 @@ int softpc_device_snapshot_prepare_sb(const softpc_device_sb_state *state)
 
 int softpc_device_snapshot_restore_sb(const softpc_device_sb_state *state)
 {
-    if (!softpc_device_snapshot_restore_sb_mixer(&state->mixer) ||
-        !softpc_device_snapshot_restore_sb_fm(&state->fm) ||
-        !softpc_device_snapshot_restore_sb_midi(&state->midi) ||
+    softpc_device_snapshot_restore_sb_mixer(&state->mixer);
+    softpc_device_snapshot_restore_sb_fm(&state->fm);
+    if (!softpc_device_snapshot_restore_sb_midi(&state->midi) ||
         !softpc_device_snapshot_restore_sb_dsp(&state->dsp)) return FALSE;
     MpuMode = state->mpu_mode;
     MpuInData = state->mpu_input;

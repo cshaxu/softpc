@@ -434,9 +434,9 @@ void softpc_device_snapshot_capture_eoi(softpc_device_eoi_state *state);
 int softpc_device_snapshot_restore_eoi(const softpc_device_eoi_state *state);
 
 void softpc_device_snapshot_capture_sb_mixer(softpc_device_sb_mixer_state *state);
-int softpc_device_snapshot_restore_sb_mixer(const softpc_device_sb_mixer_state *state);
+void softpc_device_snapshot_restore_sb_mixer(const softpc_device_sb_mixer_state *state);
 void softpc_device_snapshot_capture_sb_fm(softpc_device_sb_fm_state *state);
-int softpc_device_snapshot_restore_sb_fm(const softpc_device_sb_fm_state *state);
+void softpc_device_snapshot_restore_sb_fm(const softpc_device_sb_fm_state *state);
 void softpc_device_snapshot_capture_sb_midi(softpc_device_sb_midi_state *state);
 int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *state);
 
