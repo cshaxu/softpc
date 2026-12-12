@@ -292,7 +292,7 @@ switch ( id )
 	case	S_0385_CiGetVideoread_shift_count_00000016_id	:
 		S_0385_CiGetVideoread_shift_count_00000016	:	
 
-@clear(4,1)@
+@enter(4)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -328,7 +328,7 @@ switch ( id )
 	case	S_0386_CiGetVideoread_mapped_plane_00000017_id	:
 		S_0386_CiGetVideoread_mapped_plane_00000017	:	
 
-@clear(4,1)@
+@enter(4)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -364,7 +364,7 @@ switch ( id )
 	case	S_0387_CiGetVideocolour_comp_00000018_id	:
 		S_0387_CiGetVideocolour_comp_00000018	:	
 
-@clear(4,1)@
+@enter(4)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -400,7 +400,7 @@ switch ( id )
 	case	S_0388_CiGetVideodont_care_00000019_id	:
 		S_0388_CiGetVideodont_care_00000019	:	
 
-@clear(4,1)@
+@enter(4)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -436,7 +436,7 @@ switch ( id )
 	case	S_0389_CiGetVideov7_bank_vid_copy_off_0000001a_id	:
 		S_0389_CiGetVideov7_bank_vid_copy_off_0000001a	:	
 
-@clear(4,1)@
+@enter(4)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -506,7 +506,7 @@ switch ( id )
 	case	S_0391_CiGetVideorotate_0000001c_id	:
 		S_0391_CiGetVideorotate_0000001c	:	
 
-@clear(4,1)@
+@enter(4)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -542,7 +542,7 @@ switch ( id )
 	case	S_0392_CiGetVideocalc_data_xor_0000001d_id	:
 		S_0392_CiGetVideocalc_data_xor_0000001d	:	
 
-@clear(4,1)@
+@enter(4)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -578,7 +578,7 @@ switch ( id )
 	case	S_0393_CiGetVideocalc_latch_xor_0000001e_id	:
 		S_0393_CiGetVideocalc_latch_xor_0000001e	:	
 
-@clear(4,1)@
+@enter(4)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	
@@ -648,7 +648,7 @@ switch ( id )
 	case	S_0395_CiGetVideov7_fg_latches_00000020_id	:
 		S_0395_CiGetVideov7_fg_latches_00000020	:	
 
-@clear(4,1)@
+@enter(4)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	{	extern	IHPE	j_Gdp;	*((IUH	*)&(r21))	=	j_Gdp;	}	
 	*((IUH	*)&(r1))	=	*((IUH	*)&(r21))	;	

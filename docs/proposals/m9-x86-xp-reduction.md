@@ -452,3 +452,15 @@ right-hand sides stay intact. Both units now match peer bytes.
 Templates against XP +477/-1112, 287 U0, 222 U3. Against peer +435/-1072, 251 U0.
 Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
 SHA-256 `d8337ddb527c679aa72a9748d7bcc3a437f5aa5cfd3744f1fb96a42a54b98786`.
+
+### S6 P4 Exact dirty spans and final direct entries
+
+Restore 47 direct entries. Gate seven remaining clear sites in 1062 entries.
+S_2134 takes a byte count. End on the last touched byte and take the normal
+leave label for an empty span. Require exact bounds and neighbor bytes
+across both banks. The same 64 fills now have zero missing or extra cells.
+Retain marker dispatch. XP inline CGA updates bypass the selected bitmap.
+
+Templates against XP +432/-1066, 241 U0, 176 U3. Against peer +390/-1026, 205 U0.
+Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
+SHA-256 `8af372b0d2f7c4fcde369c71a09facc5c3022272e331df22dd218b3d047e56d8`.

@@ -44,4 +44,5 @@ for (const file of files) {
     if (count.zeroes) assert.throws(() => verify(source.replace('memset(LocalStorage, 0,', 'memset(LocalStorage, 1,')));
 }
 assert.equal(entries, 1062);
+assert.equal(zeroes, 7);
 console.log(`C-VID local storage: 34 bounded frames, 1062 entries, ${zeroes} zeroing sites; negative controls passed`);

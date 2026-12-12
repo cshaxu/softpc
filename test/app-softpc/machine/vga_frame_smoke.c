@@ -1862,13 +1862,17 @@ static void verify_chain2_dirty_entries(void)
             ((IUH (*)(IUH, IUH, IUH, IUH))getVideomark_string())(0, 0, 0, 0);
             for (cell = first; cell <= last; ++cell) assert(video_copy[cell] != 0);
             assert(getVideodirty_low() == first);
-            assert(getVideodirty_high() >= last && getVideodirty_high() <= last + 1);
-            assert(video_copy[first - 1] == 0 && video_copy[last + 2] == 0);
+            assert(getVideodirty_high() == last);
+            assert(video_copy[first - 1] == 0 && video_copy[last + 1] == 0);
             assert(r2 == offset && r3 == count);
         }
-        setVideodirty_total(0); r2 = offset; r3 = 0;
+        video_copy[bank + offset / 4] = 0;
+        setVideodirty_total(0); setVideodirty_low(INT_MAX); setVideodirty_high(-1);
+        r2 = offset; r3 = 0;
         ((IUH (*)(IUH, IUH, IUH, IUH))getVideomark_string())(0, 0, 0, 0);
         assert(getVideodirty_total() == 0);
+        assert(getVideodirty_low() == INT_MAX && getVideodirty_high() == -1);
+        assert(video_copy[bank + offset / 4] == 0);
     }
     setVideov7_bank_vid_copy_off(0);
     c_ev_write_ptr = saved_writer;
