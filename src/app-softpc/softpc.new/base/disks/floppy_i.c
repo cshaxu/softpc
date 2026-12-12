@@ -96,7 +96,6 @@ void diskette_io()
 	half_word diskette_status;
 	int op = getAH(), drive = getDL();
 #endif // !NEC_98
-#line 535
 
 #ifndef	PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
@@ -127,29 +126,23 @@ void diskette_io()
 	if (!fl_operation_in_range(op))
 		op = FL_FNC_ERR;
 #endif // !NEC_98
-#line 574
 
 	/*
 	 *	If the drive number is applicable in the operation, check it
 	 */
 
 #ifndef NEC_98
-#line 580
 	if (op != FL_DISK_RESET && op != FL_DISK_STATUS && op != FL_DISK_PARMS)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 584
 		if (drive >= MAX_FLOPPY)
 #endif /* NTVDM */
-#line 586
 			op = FL_FNC_ERR;
 #endif // !NEC_98
-#line 588
 
 
 #ifndef NEC_98
-#line 591
 	/*
 	 *	Save previous diskette status, initialise current diskette
 	 *	status to OK
@@ -159,7 +152,6 @@ void diskette_io()
 	setAH(diskette_status);
 	sas_store(FLOPPY_STATUS, FS_OK);
 #endif // !NEC_98
-#line 600
 
 	/*
 	 *	Do the operation
@@ -168,10 +160,8 @@ void diskette_io()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 608
 	(*fl_fnc_tab[op])(drive);
 #endif // !NEC_98
-#line 610
 
 
 #if defined(NEC_98)
@@ -226,7 +216,6 @@ void diskette_int()
 	setCS(RCPU_INT15_SEGMENT);
 	setIP(RCPU_INT15_OFFSET);
 #endif /* NTVDM */
-#line 666
 
 	host_simulate();
 
@@ -255,13 +244,10 @@ void diskette_post()
 #line 696
 	half_word diskette_id_reg, hf_cntrl, interrupt_mask;
 #ifndef NTVDM
-#line 698
 	half_word disk_state;
 #endif
-#line 700
 	EQUIPMENT_WORD equip_flag;
 #endif // !NEC_98
-#line 702
 
 	note_trace0(FLOPBIOS_VERBOSE, "diskette_post()");
 
@@ -305,7 +291,6 @@ void diskette_post()
 		sas_store(DRIVE_CAPABILITY, hf_cntrl);
 
 #ifndef NTVDM	/* prevent floppies showing up in bios data area */
-#line 764
 		/*
 		 *	Setup the diskette BIOS state according to the
 		 *	types of drives installed
@@ -325,10 +310,8 @@ void diskette_post()
 			sas_storew(EQUIP_FLAG, equip_flag.all);
 		}
 #endif  /* NTVDM */
-#line 783
 	}
 #endif // !NEC_98
-#line 785
 }
 
 #if defined(NEC_98)

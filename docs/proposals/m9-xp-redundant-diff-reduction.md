@@ -1604,10 +1604,10 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P12 implementation)
+## Current mirror-diff inventory (P13 implementation)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified files before each small-five delivery. P12 reaches ten modified mirror files. This is the latest whole-mirror count, not a whole-mirror acceptance.
+ten modified files before each small-five delivery. P13 now reaches ten modified mirror files. This is the latest whole-mirror count, not a whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
 necessity; a file's category or its presence in this table is no retention proof.
 Historical frozen hunk IDs above do not change when current hunks regroup.
@@ -1616,10 +1616,11 @@ All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d596
 258 remain byte-equal after LF normalization; 218 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P11 -> P12: +30294/-62898/6988 ->
-+30150/-62898/6994. This round removes 144 logical directive points and 144
-XP-added lines; original-line deletion count is unchanged and hunk grouping
-increases by 6. P11 exhausted the conservative same-scope locator. P12 investigates the
+whitespace-ignore option. Whole-mirror P12 -> current worktree: +30150/-62898/6994 ->
++29935/-62898/6944. This batch removes 215 net points (214 redundant
+line controls and one duplicate HDD predicate) and 215 XP-added lines.
+Original-line deletion count is unchanged and context-3 hunks decrease by 50.
+The ten-file batch is verified; delivery evidence is below. P11 exhausted the conservative same-scope locator. P12 investigates the
 separate cross-conditional candidate set; unresolved members remain open.
 
 | Mirror path | XP-added lines | XP-deleted lines | Context-3 hunks |
@@ -1639,7 +1640,7 @@ separate cross-conditional candidate set; unresolved members remain open.
 | base/ccpu386/c_debug.c | 47 | 0 | 4 |
 | base/ccpu386/c_debug.h | 3 | 0 | 1 |
 | base/ccpu386/c_intr.c | 22 | 43 | 9 |
-| base/ccpu386/c_main.c | 258 | 461 | 73 |
+| base/ccpu386/c_main.c | 247 | 461 | 66 |
 | base/ccpu386/c_main.h | 5 | 17 | 3 |
 | base/ccpu386/c_mem.h | 10 | 18 | 2 |
 | base/ccpu386/c_oprnd.h | 29 | 14 | 10 |
@@ -1648,9 +1649,9 @@ separate cross-conditional candidate set; unresolved members remain open.
 | base/ccpu386/c_reg.c | 2 | 11 | 1 |
 | base/ccpu386/c_reg.h | 2 | 14 | 1 |
 | base/ccpu386/c_seg.c | 1 | 0 | 1 |
-| base/ccpu386/c_stack.c | 9 | 131 | 5 |
+| base/ccpu386/c_stack.c | 8 | 131 | 4 |
 | base/ccpu386/c_stack.h | 4 | 12 | 2 |
-| base/ccpu386/c_tlb.c | 72 | 107 | 11 |
+| base/ccpu386/c_tlb.c | 66 | 107 | 5 |
 | base/ccpu386/c_tsksw.c | 10 | 9 | 5 |
 | base/ccpu386/c_xcptn.c | 20 | 53 | 13 |
 | base/ccpu386/c_xfer.c | 4 | 20 | 2 |
@@ -1679,7 +1680,7 @@ separate cross-conditional candidate set; unresolved members remain open.
 | base/ccpu386/shld.c | 2 | 1 | 1 |
 | base/ccpu386/shrd.c | 2 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
-| base/ccpu386/zfrsrvd.c | 24 | 2 | 4 |
+| base/ccpu386/zfrsrvd.c | 23 | 2 | 4 |
 | base/comms/com.c | 336 | 2574 | 72 |
 | base/comms/printer.c | 157 | 432 | 31 |
 | base/comms/printer_.c | 21 | 63 | 7 |
@@ -1722,11 +1723,11 @@ separate cross-conditional candidate set; unresolved members remain open.
 | base/cvidc/sinit012.c | 707 | 736 | 34 |
 | base/cvidc/sinit013.c | 720 | 747 | 55 |
 | base/cvidc/vglfunc.c | 5 | 0 | 1 |
-| base/disks/diskbios.c | 80 | 924 | 25 |
-| base/disks/fdisk.c | 150 | 73 | 17 |
-| base/disks/fla.c | 117 | 105 | 13 |
-| base/disks/floppy.c | 114 | 2669 | 52 |
-| base/disks/floppy_i.c | 52 | 895 | 11 |
+| base/disks/diskbios.c | 58 | 924 | 24 |
+| base/disks/fdisk.c | 141 | 73 | 15 |
+| base/disks/fla.c | 111 | 105 | 11 |
+| base/disks/floppy.c | 63 | 2669 | 31 |
+| base/disks/floppy_i.c | 35 | 895 | 12 |
 | base/disks/gfi.c | 28 | 57 | 12 |
 | base/disks/gfi_mpty.c | 27 | 29 | 3 |
 | base/inc/base_def.h | 9 | 66 | 3 |
@@ -1781,7 +1782,7 @@ separate cross-conditional candidate set; unresolved members remain open.
 | base/inc/video.h | 20 | 117 | 10 |
 | base/inc/xt.h | 11 | 33 | 5 |
 | base/inc/yoda.h | 4 | 19 | 1 |
-| base/keymouse/keyba.c | 364 | 1195 | 80 |
+| base/keymouse/keyba.c | 273 | 1195 | 69 |
 | base/keymouse/keybd_io.c | 66 | 643 | 22 |
 | base/keymouse/mouse.c | 110 | 223 | 16 |
 | base/keymouse/ppi.c | 38 | 27 | 9 |
@@ -1941,7 +1942,10 @@ inventory above is refreshed; the ten-file boundary triggers the small-five evid
 | base/comms/printer.c | 41 | +198/-432/28 | +157/-432/31 |
 | base/comms/rs232_io.c | 4 | +13/-18/5 | +9/-18/4 |
 
-### Unresolved directives requiring XP line calibration
+### P12 historical unresolved directives requiring XP line calibration
+
+The next-batch calibration section below now resolves these 19 points; this
+table preserves the P12 observations rather than overriding current status.
 
 Positions are P11 physical lines; effective lines below are before -> after
 removing the directive in an actual x64 compile configuration. Each case
@@ -2020,3 +2024,166 @@ S23/T100 remain open and the complete audit is not claimed finished.
 Freshness x64: -- Published build timestamp: Dec 11 2026 16:20:27
 
 Freshness x86: -- Published build timestamp: Dec 11 2026 16:20:31
+
+
+## P13 XP calibration: initial four-file stage
+
+Baseline 42d133a5. P12's 19 unresolved directives are now calibrated against
+pinned XP source preprocessed with the same actual headers/defines as each
+supported CCPU profile on x86/x64. Original XP and diagnostic copies remain
+research inputs under build only; production source is changed directly in
+this worktree. No generated production source or external build dependency.
+
+The critical distinction is whole-set calibration, not individually preserving
+old mappings. Remove all eleven listed c_main.c directives together: their
+interactions balance the SPC486/#else arms. Also remove c_stack.c's one and
+c_tlb.c's six. Each 386 configuration keeps the relevant current mappings;
+each 486 configuration corrects them toward XP. For matching source blocks,
+608 c_main, 109 c_stack and 178 c_tlb records per 486 host configuration change
+from wrong to exact XP lines; there are no worsened matches. These counts use
+exact preprocessed-text matching blocks of at least eight records, not an
+assertion that unmatched/new local code has an original XP counterpart.
+
+zfrsrvd.c's isolated deletion was rejected: it shifts the 386 interrupt call
+from correct XP 4858 to 4876. Instead replace both #line 4852 and #line 4858
+with one #line 4828 immediately before DoNpxException, the exact XP position
+of that function. The shared position serves both CPU profiles; SFELLOW's
+single excluded statement is replaced by one #error line and needs no extra
+line reset at that location. This fixes 23 matched records on each 486 host
+configuration and 17 on each 386 host configuration; no matched XP-line
+distance worsens. Nine matched records after the existing two-line invalid-IRQ
+return still have that older +2 shift; this batch does not claim to repair all
+line mappings in the file or to justify that separate runtime check.
+
+A separate final proof compares every nonempty preprocessed line (including
+headers, pragmas and expanded __LINE__/__FILE__) after removing only compiler
+line-marker records. Both complete before/after token streams match in all
+16 actual translation-unit configurations. Date/time builtins are frozen and
+only the diagnostic main-source path is normalized. Thus changing diagnostic
+locations introduces no code/token or ABI change. Main source bytes are checked
+against the frozen baseline before applying exactly the reviewed changes.
+
+| Mirror path | Change | XP before +added/-deleted/hunks | XP after |
+| --- | --- | --- | --- |
+| base/ccpu386/c_main.c | Remove 11 controls | +258/-461/73 | +247/-461/66 |
+| base/ccpu386/c_stack.c | Remove 1 controls | +9/-131/5 | +8/-131/4 |
+| base/ccpu386/c_tlb.c | Remove 6 controls | +72/-107/11 | +66/-107/5 |
+| base/ccpu386/zfrsrvd.c | Merge two controls into one | +24/-2/4 | +23/-2/4 |
+
+Affected-file totals +363/-701/93 -> +344/-701/79: 19 fewer XP-added lines,
+14 fewer context-3 hunks, unchanged original deletions. Twenty old controls
+become one replacement (18 pure removals and one two-to-one consolidation):
+19 net difference points removed. Four production paths change +1/-20; no
+test or other production paths change. The current whole-mirror inventory
+above and reviewed hashes are updated. These four files were the initial stage of the owner's ten-file cadence;
+the next section completes the remaining six files and triggers small five.
+At that initial stage published P12 EXEs remained unchanged. All broader semantic/generated obligations
+remain open; this is not S23/T100 closure.
+
+
+## P13 next-six-file audit and ten-file boundary
+
+The next candidate C files in the current inventory are diskbios.c, fdisk.c,
+fla.c, floppy.c, floppy_i.c and keyba.c. Delete 195 additional redundant
+cross-conditional literal #line directives. Every deletion is checked against
+XP's native diff as locally added; after-copy bytes equal only those expected
+deletions. All 24 actual compilation configurations (x86/x64, both CCPU
+profiles) produce identical complete preprocessed records, including effective
+file/line and expanded __LINE__/__FILE__. There are no direct included-C-file
+consumers in src/test. This proof covers the directive changes only, not the
+separate HDD predicate simplification below. No file-wide necessity claim.
+
+### HDD duplicate negative-command predicate
+
+Production chain: devices/archive.c restores archive->hdd through
+softpc_device_snapshot_restore_hdd. The wire field is a U32 copied into the
+signed active_command member; the decoder's valid table has ten entries,
+including NULL at index zero. snapshot_decode_active_command already returns
+NULL for every negative command before indexing. The enclosing expression
+then rejects NULL when active_command != 0; that condition is necessarily true
+for every negative integer. Thus the additional outer active_command < 0 is
+strictly redundant for the entire signed domain, not only for observed tests.
+The decoder is local, reads a const table and has no side effects. Removing
+the short-circuit duplicate changes neither rejection nor valid state writing.
+Selected-drive bounds and all decoder checks remain unchanged.
+
+Delete that outer predicate and join the remaining selected-drive bounds on
+one line. This removes one more XP-added line. The existing checkpoint test
+loops over all ten valid command IDs, checks round-trip values, and rejects
+-1 and 10; keep every assertion because they verify the independent decoder
+boundary, not an exclusive demand for the redundant outer check. No new test,
+replacement guard, alternate route or compatibility behavior is introduced.
+
+| Mirror path | Directive points removed | XP before +added/-deleted/hunks | XP after |
+| --- | ---: | --- | --- |
+| base/disks/diskbios.c | 22 | +80/-924/25 | +58/-924/24 |
+| base/disks/fdisk.c | 8 | +150/-73/17 | +141/-73/15 |
+| base/disks/fla.c | 6 | +117/-105/13 | +111/-105/11 |
+| base/disks/floppy.c | 51 | +114/-2669/52 | +63/-2669/31 |
+| base/disks/floppy_i.c | 17 | +52/-895/11 | +35/-895/12 |
+| base/keymouse/keyba.c | 91 | +364/-1195/80 | +273/-1195/69 |
+
+Six-file totals +877/-5861/198 -> +681/-5861/162. With the preceding four
+files, P13 totals +1240/-6562/291 -> +1025/-6562/241: 215 fewer XP-added
+lines, 50 fewer context-3 hunks and unchanged original-line deletions. Net
+points: 214 redundant line controls plus one duplicate predicate. Ten production
+mirror paths change +2/-217; tests and non-mirror production are unchanged.
+The complete current inventory and hashes above are refreshed. Small five
+verification at the admitted ten-file boundary is recorded below. All other
+unresolved hunks remain open.
+
+
+### P13 ten-file delivery evidence
+
+Both complete cached Ninja/ccache builds pass. All 182 unit tests and 15 gates
+per architecture pass (394 cases). The first x64 unit run timed out in
+checkpoint_smoke at 8.02 seconds with no assertion diagnostic; its isolated
+rerun passed in 4.11 seconds and the complete unchanged-source rerun passed
+(checkpoint 5.73 seconds). This establishes the successful rerun, not a proven
+cause for the first timeout. No test threshold or production code was changed
+to obtain the rerun. No desktop/native-audio or guest-media integration run
+is claimed by this small-five delivery.
+
+- x64 unit: 55.33 seconds, all passed.
+- x64 gates: 8.49 seconds, all passed.
+- x86 unit: 49.85 seconds, all passed.
+- x86 gates: 7.62 seconds, all passed.
+
+Unchanged-source full rebuilds refreshed both timestamp-bearing objects.
+The previous published EXEs failed the freshness negative control; new EXEs
+passed. Transactional dual publication and the designated Win95 x64 copy
+are hash-verified. Source review confirms the ten files exactly match the
+reviewed copies: +2/-217, comprising only line controls and the single HDD
+predicate above. No test or non-mirror production path changed. The 218-row
+current inventory sums to +29935/-62898/6944; all 476 manifest bodies are
+verified. User INI/media and other-session work remain untouched.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | 5147e83986ab741daaa6d2b04de04f01d67a724a85a2284b0fdd7644ce9b3e22 |
+| softpc64.exe | 91370c19ff8e724ca01c9e3b1a598c3335c9289b8b1ade92ed6749f849db6d3e |
+
+Freshness x64: -- Published build timestamp: Dec 11 2026 16:40:59
+
+Freshness x86: -- Published build timestamp: Dec 11 2026 16:41:03
+
+The independent P13 delivery contains this batch. Owned jobs are joined before
+S23 scratch retirement; unrelated build children remain untouched. S23/T100
+stay open; this increment does not complete the whole-mirror audit.
+
+### Further predicate investigation after P13 source freeze
+
+fdisk.c selected_drive lower-bound validation remains a separate candidate:
+capture derives only -1/0/1 from pseldrv; archive.c reads/writes the signed
+member through DEVICE_U32; restore's sole final consumer maps every negative
+to NULL and indexes drives only for nonnegative values. The >=2 guard protects
+the real two-element index. No other selected_drive consumer was found in
+src/app-softpc or test/app-softpc. The < -1 predicate is not changed in P13;
+its complete disposition and XP accounting belong to the next batch.
+
+fla.c's four sense-slot full flags, interrupt_line, interrupt_pending, busy
+and ndma_enabled checks also remain candidates, not accepted retention proofs.
+Observed consumers use truth tests in fla.c; the only external busy consumer
+is time_day.c's !fla_busy. Writers and restore copies have been identified.
+Complete type/conversion and all-consumer proof is still required before
+withdrawing these predicates; no current changes or savings are claimed.

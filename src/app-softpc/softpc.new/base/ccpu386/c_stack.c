@@ -376,7 +376,6 @@ IFN4(
 #ifdef SPC486
 #define XX_error_code stack_sel
 #else
-#line 463
 #define XX_error_code 0
 #endif
 

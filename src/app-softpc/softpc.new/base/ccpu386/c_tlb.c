@@ -281,7 +281,6 @@ LOCAL BOOL access_check[2] [4] [4] =
    };
 
 #else
-#line 227
 
 /*                     reqd avail */
 LOCAL BOOL access_check[4] [4] =
@@ -367,7 +366,6 @@ IFN1(
    }
 
 #endif /* SPC486 */
-#line 312
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* Map linear address to physical address.                            */
@@ -439,7 +437,6 @@ IFN2(
 #ifdef SPC486
 	 if ( access_check[GET_WP()][access][e->mode] )
 #else
-#line 383
 	 if ( access_check[access][e->mode] )
 #endif /* SPC486 */
 	    {
@@ -509,7 +506,6 @@ IFN2(
 #ifdef SPC486
    if ( access_check[GET_WP()][access][comb] )
 #else
-#line 452
    if ( access_check[access][comb] )
 #endif /* SPC486 */
       {
@@ -781,7 +777,6 @@ xtrn2phy IFN3
 #ifdef SPC486
 	 if ( access_check[GET_WP()][access][e->mode] )
 #else
-#line 725
 	 if ( access_check[access][e->mode] )
 #endif /* SPC486 */
 	    {
@@ -822,7 +817,6 @@ xtrn2phy IFN3
 #ifdef SPC486
    if ( access_check[GET_WP()][access][comb] )
 #else
-#line 765
    if ( access_check[access][comb] )
 #endif /* SPC486 */
       {

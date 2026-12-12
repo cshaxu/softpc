@@ -4843,6 +4843,7 @@ IFN2(
 	NpxExceptionEIP = eip;
 }
 
+#line 4828
 VOID DoNpxException() {
 
 	NpxException = FALSE;
@@ -4867,14 +4868,12 @@ void TakeNpxExceptionInt()
 #else	/* SFELLOW */
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
-#line 4852
 	}
 	else
 	{
 		Int16();
 	}
 #else	/* SPC486 */
-#line 4858
 	ica_hw_interrupt (ICA_SLAVE, CPU_AT_NPX_INT, 1);
 #endif	/* SPC486 */
 

@@ -178,7 +178,6 @@ void ((*(fl_fnc_tab[FL_JUMP_TABLE_SIZE])) IPT1(int, drive)) =
 	fl_set_media,
 };
 #endif // !NEC_98
-#line 257
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -272,7 +271,6 @@ LOCAL BOOL high_density IFN1(int, drive)
 void fl_disk_reset IFN1(int, drive)
 {
 #ifndef NEC_98
-#line 393
 	/*
 	 *	Reset the FDC and all drives. "drive" is not significant
 	 *
@@ -364,7 +362,6 @@ void fl_disk_reset IFN1(int, drive)
 
 	setup_end(IGNORE_SECTORS_TRANSFERRED);
 #endif // !NEC_98
-#line 484
 }
 
 void fl_disk_status IFN1(int, drive)
@@ -428,7 +425,6 @@ void fl_disk_read IFN1(int, drive)
         put_c0_MT(fdc_cmd_block, 1);
 	rd_wr_vf(drive, fdc_cmd_block, BIOS_DMA_READ);
 #endif // !NEC_98
-#line 986
 }
 
 void fl_disk_write IFN1(int, drive)
@@ -474,7 +470,6 @@ void fl_disk_write IFN1(int, drive)
 	put_c1_MT(fdc_cmd_block, 1);
 	rd_wr_vf(drive, fdc_cmd_block, BIOS_DMA_WRITE);
 #endif // !NEC_98
-#line 1471
 }
 
 void fl_disk_verify IFN1(int, drive)
@@ -520,7 +515,6 @@ void fl_disk_verify IFN1(int, drive)
 	put_c0_MT(fdc_cmd_block, 1);
 	rd_wr_vf(drive, fdc_cmd_block, BIOS_DMA_VERIFY);
 #endif // !NEC_98
-#line 1953
 }
 
 /*
@@ -651,7 +645,6 @@ void fl_disk_format IFN1(int, drive)
 	setup_end(IGNORE_SECTORS_TRANSFERRED);
 
 #endif // !NEC_98
-#line 2356
 }
 
 void fl_fnc_err IFN1(int, drive)
@@ -677,7 +670,6 @@ void fl_fnc_err IFN1(int, drive)
 	sas_store(FLOPPY_STATUS, FS_BAD_COMMAND);
 	setCF(1);
 #endif // !NEC_98
-#line 2385
 }
 
 void fl_disk_parms IFN1(int, drive)
@@ -728,7 +720,6 @@ void fl_disk_parms IFN1(int, drive)
 	if (    (equip_flag.bits.diskette_present == 1)
 	     && (drive < MAX_FLOPPY))
 #endif /* NTVDM */
-#line 2435
 	{
 
 		if (! high_density(drive))
@@ -1107,7 +1098,6 @@ void fl_set_media IFN1(int, drive)
 	sys_addr dt_start = DR_TYPE_ADDR;
 	sys_addr dt_end = DR_TYPE_ADDR + DR_CNT * DR_SIZE_OF_ENTRY;
 #endif
-#line 2817
 	sys_addr md_table;
 
 	translate_new(drive);
@@ -1256,7 +1246,6 @@ LOCAL dr_type_check IFN3(half_word, drive_type, word *, seg_ptr, word *, off_ptr
 	dt_start = DR_TYPE_ADDR;
 	dt_end = DR_TYPE_ADDR + DR_CNT * DR_SIZE_OF_ENTRY;
 #endif  /* NTVDM */
-#line 2967
 
 	while (dt_start < dt_end)
 	{
@@ -1312,10 +1301,8 @@ LOCAL void translate_new IFN1(int, drive)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 3022
 	if (high_density(drive) && (drive < MAX_FLOPPY))
 #endif /* NTVDM */
-#line 3024
 	{
 		sas_load(FDD_STATUS+drive, &disk_state);
 		if (disk_state == 0)
@@ -1354,10 +1341,8 @@ void translate_old IFN1(int, drive)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 3062
 	if (high_density(drive) && (drive < MAX_FLOPPY) && (disk_state != 0))
 #endif  /* NTVDM */
-#line 3064
 
 	{
 		/*
@@ -1526,7 +1511,6 @@ LOCAL void rd_wr_vf IFN3(int, drive, FDC_CMD_BLOCK *, fcbp, half_word, dma_type)
 				dt_start = DR_TYPE_ADDR;
 				dt_end = DR_TYPE_ADDR + DR_CNT * DR_SIZE_OF_ENTRY;
 #endif /* NTVDM */
-#line 3232
 				while (dt_start < dt_end)
 				{
 					/*
@@ -1567,7 +1551,6 @@ LOCAL void rd_wr_vf IFN3(int, drive, FDC_CMD_BLOCK *, fcbp, half_word, dma_type)
 					else
 						md_offset = MD_TBL3_OFFSET;
 #endif  /* NTVDM */
-#line 3276
 						
 				}
 			}
@@ -1586,7 +1569,6 @@ LOCAL void rd_wr_vf IFN3(int, drive, FDC_CMD_BLOCK *, fcbp, half_word, dma_type)
 				else
 					md_offset = MD_TBL3_OFFSET;
 #endif	/* NTVDM */
-#line 3298
 			}
 		}
 		else
@@ -1604,7 +1586,6 @@ LOCAL void rd_wr_vf IFN3(int, drive, FDC_CMD_BLOCK *, fcbp, half_word, dma_type)
 			else
 				md_offset = MD_TBL3_OFFSET;
 #endif /* NTVDM */
-#line 3319
 		}
 
 		/*
@@ -1659,7 +1640,6 @@ LOCAL void rd_wr_vf IFN3(int, drive, FDC_CMD_BLOCK *, fcbp, half_word, dma_type)
 LOCAL void setup_state IFN1(int, drive)
 {
 #ifndef NEC_98
-#line 3373
 	half_word	drive_type;	/* Floppy unit type specified by CMOS */
 
 	/*
@@ -1671,7 +1651,6 @@ LOCAL void setup_state IFN1(int, drive)
 	{
 		sas_load(FDD_STATUS+drive, &disk_state);
 #ifndef NTVDM
-#line 3384
 		if ((disk_state & FS_MEDIA_DET) == 0)
 		{
 
@@ -1755,13 +1734,11 @@ if( cmos_type( drive, &drive_type ) != FAILURE ){
 		}
 	}
 #endif // !NEC_98
-#line 3505
 }
 
 LOCAL void fmt_init IFN1(int, drive)
 {
 #ifndef NEC_98
-#line 3510
 	/*
 	 *	If the media type has not already been set up, establish
 	 *	the default media type for the drive type
@@ -1809,13 +1786,11 @@ LOCAL void fmt_init IFN1(int, drive)
 		}
 	}
 #endif // !NEC_98
-#line 3557
 }
 
 LOCAL med_change IFN1(int, drive)
 {
 #ifndef NEC_98
-#line 3562
 	/*
 	 *	Checks for media change, resets media change,
 	 *	checks media change again
@@ -1864,13 +1839,11 @@ LOCAL med_change IFN1(int, drive)
 	}
 	return(FAILURE);
 #endif // !NEC_98
-#line 3610
 }
 
 LOCAL void send_rate IFN1(int, drive)
 {
 #ifndef NEC_98
-#line 3615
 	/*
 	 *	Update the data rate for "drive"
 	 */
@@ -1897,7 +1870,6 @@ LOCAL void send_rate IFN1(int, drive)
 		outb(DISKETTE_DCR_REG, (IU8)(disk_state >> 6));
 	}
 #endif // !NEC_98
-#line 3641
 }
 
 LOCAL chk_lastrate IFN1(int, drive)
@@ -1923,7 +1895,6 @@ LOCAL chk_lastrate IFN1(int, drive)
 LOCAL dma_setup IFN1(half_word, dma_mode)
 {
 #ifndef NEC_98
-#line 3666
 	/*
 	 *	This routine sets up the DMA for read/write/verify
 	 *	operations
@@ -1987,13 +1958,11 @@ LOCAL dma_setup IFN1(half_word, dma_mode)
 
 	return(SUCCESS);
 #endif // !NEC_98
-#line 3729
 }
 
 LOCAL fmtdma_set IFN0()
 {
 #ifndef NEC_98
-#line 3734
 	/*
 	 *	This routine sets up the DMA for format operations
 	 */
@@ -2046,7 +2015,6 @@ LOCAL fmtdma_set IFN0()
 	 */
 
 #ifndef NTVDM
-#line 3786
 	/* we don't have to worry about this on NT */
 	outb(DMA_WRITE_ONE_MASK_BIT, DMA_DISKETTE_CHANNEL);
 	if (((long)dma_address.words.low + (long)byte_count.X) > 0xffff)
@@ -2055,11 +2023,9 @@ LOCAL fmtdma_set IFN0()
 		return(FAILURE);
 	}
 #endif
-#line 3794
 
 	return(SUCCESS);
 #endif // !NEC_98
-#line 3797
 }
 
 LOCAL void nec_init IFN2(int, drive, FDC_CMD_BLOCK *, fcbp)
@@ -2514,7 +2480,6 @@ LOCAL void motor_on IFN1(int, drive)
 
 		setAH(INT15_DEVICE_BUSY);
 		setAL(INT15_DEVICE_FLOPPY_MOTOR);
-#line 4274
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -2522,7 +2487,6 @@ LOCAL void motor_on IFN1(int, drive)
 		setCS(RCPU_INT15_SEGMENT);
 		setIP(RCPU_INT15_OFFSET);
 #endif /* NTVDM */
-#line 4281
 
 		host_simulate();
 
@@ -2572,7 +2536,6 @@ LOCAL void motor_on IFN1(int, drive)
 		setAH(INT15_WAIT);
 		setCX(0);
 		setDX(1);
-#line 4330
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -2580,7 +2543,6 @@ LOCAL void motor_on IFN1(int, drive)
 		setCS(RCPU_INT15_SEGMENT);
 		setIP(RCPU_INT15_OFFSET);
 #endif /* NTVDM */
-#line 4337
 
 		host_simulate();
 
@@ -2608,7 +2570,6 @@ LOCAL void motor_on IFN1(int, drive)
 LOCAL turn_on IFN1(int, drive)
 {
 #ifndef NEC_98
-#line 4364
 	/*
 	 *	Turn motor on and return wait state
 	 */
@@ -2671,7 +2632,6 @@ LOCAL turn_on IFN1(int, drive)
 	setIF(1);
 	return(FAILURE);
 #endif // !NEC_98
-#line 4426
 }
 
 LOCAL void hd_wait IFN1(int, drive)
@@ -2734,7 +2694,6 @@ LOCAL void hd_wait IFN1(int, drive)
 	setCX(0);
 	setDX(1);
 
-#line 4488
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -2742,7 +2701,6 @@ LOCAL void hd_wait IFN1(int, drive)
 	setCS(RCPU_INT15_SEGMENT);
 	setIP(RCPU_INT15_OFFSET);
 #endif /* NTVDM */
-#line 4495
 
 	host_simulate();
 
@@ -2769,7 +2727,6 @@ LOCAL void hd_wait IFN1(int, drive)
 LOCAL void nec_output IFN1(half_word, byte_value)
 {
 #ifndef NEC_98
-#line 4521
 	/*
 	 *	This routine sends a byte to the FDC after testing for
 	 *	correct direction and controller ready. If the FDC does
@@ -2803,7 +2760,6 @@ LOCAL void nec_output IFN1(half_word, byte_value)
 	 */
 	waitf(FDC_SETTLE);
 #endif // !NEC_98
-#line 4554
 }
 
 LOCAL seek IFN2(int, drive, int, track)
@@ -2984,7 +2940,6 @@ LOCAL wait_int IFN0()
 	setAH(INT15_DEVICE_BUSY);
 	setAL(INT15_DEVICE_FLOPPY);
 
-#line 4734
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -2992,7 +2947,6 @@ LOCAL wait_int IFN0()
 	setCS(RCPU_INT15_SEGMENT);
 	setIP(RCPU_INT15_OFFSET);
 #endif  /* NTVDM */
-#line 4741
 
 	host_simulate();
 
@@ -3017,7 +2971,6 @@ LOCAL wait_int IFN0()
 	setCS(RCPU_WAIT_INT_SEGMENT);
 	setIP(RCPU_WAIT_INT_OFFSET);
 #endif /* NTVDM */
-#line 4765
 
 	host_simulate();
 
@@ -3059,7 +3012,6 @@ LOCAL wait_int IFN0()
 LOCAL results IFN0()
 {
 #ifndef NEC_98
-#line 4831
 
 	/*
 	 *	This routine will read anything that the FDC controller
@@ -3132,13 +3084,11 @@ LOCAL results IFN0()
 
 	return(SUCCESS);
 #endif // !NEC_98
-#line 4903
 }
 
 LOCAL read_dskchng IFN1(int, drive)
 {
 #ifndef NEC_98
-#line 4908
 	/*
 	 *	Reads the state of the disk change line for "drive"
 	 */
@@ -3156,7 +3106,6 @@ LOCAL read_dskchng IFN1(int, drive)
 	inb(DISKETTE_DIR_REG, &diskette_dir_reg);
 	return(((diskette_dir_reg & DIR_DISKETTE_CHANGE) != 0) ? FAILURE : SUCCESS);
 #endif // !NEC_98
-#line 4925
 }
 
 void drive_detect IFN1(int, drive)

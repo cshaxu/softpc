@@ -1102,7 +1102,6 @@ TYPE0F01_2:
 	    F_Mm(0);
 	    INVLPG(ops[0].sng);
 #else
-#line 1106
 	    Int6();
 #endif /* SPC486 */
 
@@ -1226,7 +1225,6 @@ TYPE0F02:
 	    GP((IU16)0, FAULT_CCPU_INVD_ACCESS);
 	 INVD();
 #else
-#line 1229
 	 Int6();
 #endif /* SPC486 */
 
@@ -1241,7 +1239,6 @@ TYPE0F02:
 	    GP((IU16)0, FAULT_CCPU_WBIND_ACCESS);
 	 WBINVD();
 #else
-#line 1243
 	 Int6();
 #endif /* SPC486 */
 
@@ -1535,7 +1532,6 @@ TYPE0FAB:
 	 CMPXCHG8(&ops[0].sng, ops[1].sng);
 	 P_Eb(0);
 #else
-#line 1537
 	 Int6();
 #endif /* SPC486 */
 
@@ -1566,7 +1562,6 @@ TYPE0FAB:
 	    P_Ed(0);
 	    }
 #else
-#line 1567
 	 Int6();
 #endif /* SPC486 */
 
@@ -1576,7 +1571,6 @@ TYPE0FAB:
 #ifndef FIX_BT_BUG
 #error "Unsupported SoftPC mirror configuration: !FIX_BT_BUG"
 #else
-#line 1576
       case  0xb3:   /* T5 BTR Ev Gv */   instp32328 = BTR;   goto TYPE0FAB;
 #endif
       case  0xb4:   /* T4 LFS Gv Mp */   instp32p32 = LFS;   goto TYPEC4;
@@ -1718,7 +1712,6 @@ TYPE0FAB:
 	 P_Gb(1);
 	 P_Eb(0);
 #else
-#line 1717
 	 Int6();
 #endif /* SPC486 */
 
@@ -1751,7 +1744,6 @@ TYPE0FAB:
 	    P_Ed(0);
 	    }
 #else
-#line 1749
 	 Int6();
 #endif /* SPC486 */
 
@@ -1784,7 +1776,6 @@ TYPE0FAB:
 	    P_Hd(0);
 	    }
 #else
-#line 1781
 	 Int6();
 #endif /* SPC486 */
 
@@ -2206,7 +2197,6 @@ TYPE40:
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 2202
       PIG_SYNCH(CHECK_SOME_MEM);
       quick_mode = FALSE;
       break;
@@ -4634,7 +4624,6 @@ LOCAL VOID
 #ifdef SPC486
       SET_EDX(0x0000E401);	/* Give component ID : revision ID */
 #else
-#line 4803
       SET_EDX(0x00000303);	/* Give component ID : revision ID */
 #endif
       SET_EBX(0);   /* Really Undefined */

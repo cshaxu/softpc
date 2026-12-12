@@ -1484,7 +1484,6 @@ GLOBAL VOID fdisk_inb IFN2(io_addr, port, UTINY *,value)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 1503
 				break;
 			default:
 				dt1(DHW | PORTIO, 0, "inb on port %x(hex)\n", port)
@@ -1522,7 +1521,6 @@ GLOBAL VOID fdisk_inw IFN2(io_addr, port, USHORT *, value)
 #if 0
 #error "Unsupported SoftPC mirror configuration: constant false"
 #else
-#line 1557
 		dt1(DHW | PORTIO, INW_TRACE_HNDL, "inw on sector buffer", *value)
 #endif
 			break;
@@ -1541,7 +1539,6 @@ GLOBAL VOID fdisk_inw IFN2(io_addr, port, USHORT *, value)
 GLOBAL VOID fdisk_outb IFN2(io_addr, port, UTINY, value)
 {
 #ifndef NEC_98
-#line 1575
 	dt0(DHW, 0, "(\n")
 		switch (port)
 	{
@@ -1606,7 +1603,6 @@ GLOBAL VOID fdisk_outb IFN2(io_addr, port, UTINY, value)
 	}
 	dt0(DHW, 0, ")\n")
 #endif // !NEC_98
-#line 1639
 }
 
 GLOBAL VOID fdisk_outw IFN2(io_addr, port, USHORT, value)
@@ -1648,7 +1644,6 @@ GLOBAL VOID fdisk_outw IFN2(io_addr, port, USHORT, value)
 GLOBAL VOID fdisk_ioattach IFN0()
 {
 #ifndef NEC_98
-#line 1680
 	unsigned short  ncyls;
 	unsigned char   nheads;
 	unsigned char   nsects;
@@ -1727,13 +1722,11 @@ GLOBAL VOID fdisk_ioattach IFN0()
 		    (unsigned) ncyls)
 	}
 #endif // !NEC_98
-#line 1758
 }
 
 GLOBAL VOID fdisk_iodetach IFN0()
 {
 #ifndef NEC_98
-#line 1763
 	io_addr         p;
 
 	/*
@@ -1785,7 +1778,6 @@ GLOBAL VOID fdisk_iodetach IFN0()
 		dt0(DHW | IOAD, 0, "drive 1 unplugged\n")
 	}
 #endif // !NEC_98
-#line 1814
 }
 
 GLOBAL VOID fdisk_physattach IFN1(int,driveno)
@@ -1969,8 +1961,7 @@ const softpc_device_hdd_state *state;
 	int drive, index;
 	void (*command)();
 
-	if (state->selected_drive < -1 ||
-	    state->selected_drive >= 2 || state->active_command < 0 ||
+	if (state->selected_drive < -1 || state->selected_drive >= 2 ||
 	    (command = snapshot_decode_active_command(state->active_command)) == NULL &&
 		state->active_command != 0)
 		return FALSE;

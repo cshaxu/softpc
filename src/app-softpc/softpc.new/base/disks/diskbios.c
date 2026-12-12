@@ -230,11 +230,9 @@ void disk_post IFN0()
 	UTINY disks;
 	UTINY ndisks;
 #if !(defined(NTVDM) && defined(MONITOR))
-#line 387
 	USHORT diskette_offset;
 	USHORT diskette_seg;
 #endif /* !(NTVDM && MONITOR) */
-#line 390
 	int i;
 
 	/*
@@ -243,7 +241,6 @@ void disk_post IFN0()
 	 diag = rcmos (CMOS_DIAG);
 
 #if !(defined(NTVDM) && defined(MONITOR))
-#line 398
 	/* We don't want this section if running on NTVDM MONITOR */
 
 	 drive1notwiredup = ~0;
@@ -287,7 +284,6 @@ void disk_post IFN0()
 
 #endif  /* !(NTVDM && MONITOR) */
 
-#line 441
 #ifdef NTVDM	/* True for all NT VDMs */
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	/* NTVDM */
@@ -334,7 +330,6 @@ void disk_post IFN0()
 		wcmos (CMOS_DIAG, (UTINY)(diag | HF_FAIL));
 	}
 #endif // !NEC_98
-#line 494
 }
 
 
@@ -388,7 +383,6 @@ LOCAL void hd_reset IFN2(int, drive, int, diag)
 #ifdef ANSI
 #error "Unsupported SoftPC mirror configuration: ANSI"
 #else
-#line 739
 LOCAL void (*disk_func[]) () =
 #endif
 {
@@ -420,7 +414,6 @@ LOCAL void (*disk_func[]) () =
 	read_dasd,		/* 0x15 */
 	/* 0x16 - 0x19 are all floppy commands */
 #endif // !NEC_98
-#line 791
 };
 
 #ifndef PROD
@@ -446,10 +439,8 @@ void disk_io IFN0()
 #line 892
 
 #ifndef NEC_98
-#line 894
 	IDLE_disk();
 #endif // !NEC_98
-#line 896
 
 
 	/* what function to perform ? */
@@ -457,10 +448,8 @@ void disk_io IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 903
 	BIOS_command = getAH ();
 #endif // !NEC_98
-#line 905
 
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
@@ -468,13 +457,11 @@ void disk_io IFN0()
 #line 933
 
 #ifndef NEC_98
-#line 935
 	/* clear up the status before we kick off */
 	/* but only if this is NOT a read status command */
 	if (BIOS_command != 0x01)
 		wstatus (STATUS_CLEAR);
 #endif // !NEC_98
-#line 940
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -490,10 +477,8 @@ void disk_io IFN0()
 	com.xfersegment = getES () + ((getBX ()) >> 4);
 	com.xferoffset = getBX () & 0x0f;
 #endif // !NEC_98
-#line 1003
 
 #ifndef NEC_98
-#line 1005
 	/* DMA boundary check */
 	if (BIOS_command == 0x0a || BIOS_command == 0x0b)
 	{
@@ -506,7 +491,6 @@ void disk_io IFN0()
 		maxoffset = 0;
 	}
 #endif // !NEC_98
-#line 1017
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -525,7 +509,6 @@ void disk_io IFN0()
 		badcmd ();
 	}
 #endif // !NEC_98
-#line 1044
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -553,7 +536,6 @@ void disk_io IFN0()
         dt2(DBIOS|CALL, 0, "CF=%c, status=%x(hex)\n",
 		getCF()?'T':'F',(unsigned)rstatus())
 #endif // !NEC_98
-#line 1089
 }
 
 /*0x?? badcommand catch all */
@@ -562,10 +544,8 @@ LOCAL void badcmd IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 1097
 	wstatus (STATUS_BAD_COMMAND);
 #endif // !NEC_98
-#line 1099
 }
 
 /*0x00 reset the hard disk system */
@@ -654,7 +634,6 @@ LOCAL void disk_read IFN0()
 	wstatus (STATUS_CLEAR);
 	setAL ((unsigned char) com.sectors);
 #endif // !NEC_98
-#line 1284
 }
 
 /*0x03 disk write sector(s) */
@@ -708,7 +687,6 @@ LOCAL void disk_write IFN0()
 	wstatus (STATUS_CLEAR);
 	setAL ((unsigned char) com.sectors);
 #endif // !NEC_98
-#line 1433
 }
 
 #if defined(NEC_98)
