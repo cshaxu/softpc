@@ -1,0 +1,40 @@
+path	XP_added	XP_deleted	U0	U3	peer_added	peer_deleted	peer_U0	peer_U3	purpose
+cvidc/clear.tpl	2	0	1	1	0	0	0	0	Zero exactly the specified IUH slots on entry
+cvidc/crlf.txt	22	0	1	1	22	0	1	1	Exact checkout endings
+cvidc/enter.tpl	1	1	1	1	0	0	0	0	Bind caller-local storage
+cvidc/frame.tpl	1	0	1	1	1	1	1	1	Bounded invocation storage
+cvidc/leave.tpl	0	1	1	1	0	0	0	0	Restore parent pointers without freeing automatic storage
+cvidc/sevid000.c.in	118	124	86	50	110	116	84	50	partial local initialization, CHAIN2 reads, lane order and continuations
+cvidc/sevid001.c.in	51	51	43	29	51	51	43	29	partial local initialization, odd/even stride, read width and byte lanes
+cvidc/sevid002.c.in	3	3	3	3	3	3	3	3	partial local initialization
+cvidc/sevid003.c.in	5	5	5	5	5	5	5	5	partial local initialization
+cvidc/sevid004.c.in	9	9	9	9	6	6	6	6	partial local initialization, GDP byte lanes
+cvidc/sevid005.c.in	1	1	1	1	1	1	1	1	partial local initialization
+cvidc/sevid006.c.in	11	11	11	11	11	11	11	11	partial local initialization
+cvidc/sevid007.c.in	5	5	5	5	5	5	5	5	partial local initialization
+cvidc/sevid008.c.in	7	7	7	7	7	7	7	7	partial local initialization
+cvidc/sevid009.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid010.c.in	7	7	7	7	7	7	7	7	partial local initialization
+cvidc/sevid011.c.in	5	5	5	5	5	5	5	5	partial local initialization
+cvidc/sevid012.c.in	5	5	5	5	5	5	5	5	partial local initialization
+cvidc/sevid013.c.in	12	12	12	12	12	12	12	12	partial local initialization
+cvidc/sevid014.c.in	11	11	11	11	11	11	11	11	partial local initialization
+cvidc/sevid015.c.in	8	8	8	8	8	8	8	8	partial local initialization
+cvidc/sevid016.c.in	21	66	15	15	21	66	15	15	partial local initialization, CHAIN2 addressing, continuations and dirty marking
+cvidc/sevid017.c.in	36	169	19	19	36	169	19	19	partial local initialization, CHAIN2 addressing, continuations and dirty marking
+cvidc/sevid018.c.in	39	169	18	18	39	169	18	18	partial local initialization, CHAIN2 addressing, continuations and dirty marking
+cvidc/sevid019.c.in	141	443	68	58	140	442	67	58	partial local initialization, CHAIN2 addressing, continuations and dirty marking
+cvidc/sevid020.c.in	42	85	30	27	42	85	30	27	partial local initialization, CHAIN2 addressing, continuations and dirty marking
+cvidc/sevid021.c.in	14	14	14	14	14	14	14	14	partial local initialization
+cvidc/sevid022.c.in	4	4	4	4	4	4	4	4	partial local initialization
+cvidc/sevid023.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid024.c.in	11	11	11	11	11	11	11	11	partial local initialization, CHAIN4 scalar byte selection
+cvidc/sevid025.c.in	14	14	14	12	14	14	14	12	partial local initialization, CHAIN4 scalar byte selection
+cvidc/sevid026.c.in	10	10	10	10	10	10	10	10	partial local initialization
+cvidc/sevid027.c.in	4	4	4	4	4	4	4	4	partial local initialization
+cvidc/sevid028.c.in	2	2	2	2	2	2	2	2	partial local initialization
+cvidc/sevid029.c.in	3	3	3	3	3	3	3	3	partial local initialization
+cvidc/sevid030.c.in	2	2	2	2	2	2	2	2	partial local initialization
+cvidc/sinit011.c.in	12	12	12	12	12	12	12	12	partial local initialization
+cvidc/sinit012.c.in	9	9	9	9	9	9	9	9	partial local initialization
+cvidc/sinit013.c.in	0	0	0	0	0	0	0	0	Identical

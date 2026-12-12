@@ -108,9 +108,7 @@ set(SOFTPC_CCPU_DIRECT_PORT_TAIL
 list(REMOVE_ITEM SOFTPC_CCPU_SOURCES
     ${SOFTPC_CCPU_DIRECT_PORT_HEAD}
     ${SOFTPC_CCPU_DIRECT_PORT_TAIL})
-file(GLOB SOFTPC_CVIDC_RULE_SOURCES
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/sinit*.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/sevid*.c")
+include(tools/CvidSources.cmake)
 
 set_source_files_properties(src/app-softpc/softpc.new/base/bios/reset.c PROPERTIES
     COMPILE_OPTIONS "-iquote${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/compat/bios")
@@ -509,6 +507,8 @@ foreach(owner IN ITEMS softpc-ccpu-core softpc-machine-devices softpc-machine-co
     endforeach()
     target_sources(softpc-machine-spc386 PRIVATE $<TARGET_OBJECTS:${owner}-spc386>)
 endforeach()
+add_dependencies(softpc-ccpu-core cvid-sources)
+add_dependencies(softpc-ccpu-core-spc386 cvid-sources)
 target_link_libraries(softpc-machine-spc386 PRIVATE storage base audio-pcm audio-midi)
 get_target_property(cpu_test_links softpc-vm LINK_LIBRARIES)
 list(REMOVE_ITEM cpu_test_links softpc-machine)
@@ -659,21 +659,26 @@ target_compile_definitions(softpc-gdp-state-smoke PRIVATE
     $<TARGET_PROPERTY:softpc-machine-compat,COMPILE_DEFINITIONS>)
 add_test(NAME "app-softpc/softpc.new/base/cvidc/gdp_state_smoke" COMMAND softpc-gdp-state-smoke)
 add_test(NAME "checks/standalone_source_boundary"
-    COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
-        "${CMAKE_SOURCE_DIR}/tools/checks/standalone_source_boundary.cmake")
+    COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+        "-DCVID_DIR=${cvid_output}" -P "${CMAKE_SOURCE_DIR}/tools/checks/standalone_source_boundary.cmake")
 find_program(SOFTPC_NODE_EXECUTABLE NAMES node)
 if(SOFTPC_NODE_EXECUTABLE)
     add_test(NAME "checks/cvid_local_storage"
-        COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/cvid_local_storage.mjs")
+        COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/cvid_local_storage.mjs" "${cvid_output}")
+    add_test(NAME "checks/cvid_templates"
+        COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/cvid_templates.mjs"
+            "${cvid_output}" "${CMAKE_GENERATOR}")
     add_test(NAME "checks/build_cleanup/selftest"
         COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/build_cleanup_selftest.mjs")
 else()
+    add_test(NAME "checks/cvid_templates" COMMAND "${CMAKE_COMMAND}" -E false)
     add_test(NAME "checks/cvid_local_storage" COMMAND "${CMAKE_COMMAND}" -E false)
     add_test(NAME "checks/build_cleanup/selftest"
         COMMAND "${CMAKE_COMMAND}" -E false)
     message(STATUS "Node.js is required to run the root build cleanup selftest")
 endif()
 set_tests_properties("checks/build_cleanup/selftest" PROPERTIES LABELS "checks" TIMEOUT 60)
+set_tests_properties("checks/cvid_templates" PROPERTIES LABELS "checks" TIMEOUT 180)
 set_tests_properties("checks/cvid_local_storage" PROPERTIES LABELS "checks" TIMEOUT 60)
 add_test(NAME "checks/lib_types_base_convergence"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P

@@ -2,38 +2,40 @@
 
 ## Current Work
 
-M9 T101 S4 P3 is verified and awaits owner acceptance. T101 remains open. S1 through S3 are closed. Td S25 awaits acceptance.
+M9 T101 S5 P1 is verified pending final review. S1 through S4 are closed. T101 remains open. Td S25 awaits acceptance.
 
-## M9 T101 S4 Packet
+## M9 T101 S5 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved the five audited mirror files and a separate P3 with large five. |
-| Objective | Implement the audited neutral reductions and update enabled XP counts and roles. |
-| Non-goals | No functional or performance rollback, NTVDM64 or shared changes. |
-| Reference Baseline | 6486ed36 and XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
-| Candidate Proposal | [XP reduction](../proposals/m9-x86-xp-reduction.md) |
-| Files And ABI Surface | gfx_updt, fdisk, fla, cmos, timer and indexed ledgers. No ABI change. |
-| Applicable Rules | Execution, architecture, coding, documentation and source research. x86 only. |
-| Verification | Validate all paths and enabled U0 totals, full cached build, stamp control, publish, all units and gates per delivery, full integration for final verification. |
-| Expected Markers | Unique classification of each active diff. Decreased XP delta with no new product behavior. |
-| Asset Needs | S4 owns build/t101-s4 and publish-transaction. Hidden jobs with log and exit records. 4 GiB, two hours, 15 minutes idle. |
-| Reporting Requirements | Roles, retained reasons, per-round XP line and site deltas, tests, package and pushed commits. |
-| Stop Conditions | Unexplained regression, divergent baseline or conflicting edits. |
-| Exit Criteria | Every file accounted for and every neutral repair verified and pushed for owner review. |
-| Original Owner Request | 批准实施 加p提交 大五件套 |
-| Similar-Issue Sweep | Verify both host scroll callbacks, array extents and dense ID tables. Reconcile P2 and rerun checkpoint, VGA and device tests. |
+| Admission And Approval | Owner accepted S4 P3 and admitted the C-VID representation migration and closure. |
+| Objective | Share original templates and renderer. Derive adapted templates only from local units. |
+| Non-goals | No algorithm, ABI, CPU, guest, runtime or external dependency changes. |
+| Reference Baseline | SoftPC 96dbf7f5, NTVDM64 ee92789c2, XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
+| Candidate Proposal | [XP reduction](../proposals/m9-x86-xp-reduction.md#s5-c-vid-templates) |
+| Files And ABI Surface | 34 C-VID units, templates, CMake, checks and audit ledgers. No ABI change. |
+| Applicable Rules | Execution, architecture, coding, documentation and source research with owner-directed template generation. |
+| Verification | Exact XP blobs, Git and worktree bytes, negative controls, rebuilds, x86 cached large five and stamp rejection. |
+| Expected Markers | 34/34 per tree, identical original and renderer, single template census. |
+| Asset Needs | S5 owns build/t101-s5, mingw-gcc-x86-release and publish-transaction. Hidden logs and exits, 4 GiB, two hours, 15 minutes idle. |
+| Reporting Requirements | Counts, retained differences, coverage, SHA, commits, residual state. |
+| Stop Conditions | Byte drift, divergent renderer, external dependency or conflicting edits. |
+| Exit Criteria | Independent review of pushed implementation and all gates, then S closure. |
+| Original Owner Request | 收口本s准入新s，在 SoftPC 主工作树实施 C-VID 模板化迁移，与 NTVDM64 保持统一的源码组织、模板语法、生成机制和镜像差异统计规范。完成后要跑大五件套收口。 |
+| Similar-Issue Sweep | Search build, metadata, tests, audit and source paths for stale expanded file consumers. |
 
 ## Current Technical Baseline
 
-[S4 P3](../proposals/m9-x86-xp-reduction.md#s4-p3-scroll-and-device-snapshots) published
-softpc32.exe for x86 only. All 212 cases passed. The
-[directory ledger](../etc/evidence/softpc/m9-t101-s4-dir.tsv) covers
-476 paths, 109 different, +4571/-5780 in 2991 U0 and 2706 U3 blocks.
-The [purpose ledger](../etc/evidence/softpc/m9-t101-s4-sites.tsv) assigns
-each enabled block one primary role. Exclude inactive bodies, #error
-and #line. Keep direct XP GDP offsets and invocation-owned C-VID storage.
+[S5](../proposals/m9-x86-xp-reduction.md#s5-representation-and-census)
+published x86 softpc32.exe and passed 213 cases. Keep the 442 ordinary
+paths of the [S4 directory ledger](../etc/evidence/softpc/m9-t101-s4-dir.tsv)
+and [roles](../etc/evidence/softpc/m9-t101-s4-sites.tsv), excluding the
+34 expanded rule rows. Add the complete [template union](../etc/evidence/softpc/m9-t101-s5-templates.tsv)
+once. Total 481 paths, 111 different, +3733/-3890 in 1070 U0 and 785 U3.
+Only ordinary mirror paths exclude inactive bodies, #error and #line.
+The [comparison rules](../../tools/mvdm-templates/README.md#comparison)
+preserve all template bytes.
 
 ## Recent M9 Closures
 

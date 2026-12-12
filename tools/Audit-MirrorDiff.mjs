@@ -28,10 +28,10 @@ function hash(bytes) {
     return createHash('sha256').update(bytes).digest('hex').toUpperCase();
 }
 
-function compareDiff(original, current, ignoreTrailing) {
+function compareDiff(original, current, ignoreTrailing, context = 3) {
     const counts = { added: 0, deleted: 0, hunks: [] };
     const args = ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false',
-        'diff', '--no-index', '--no-ext-diff', '--no-textconv', '--no-color', '--unified=3'];
+        'diff', '--no-index', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--unified=' + context];
     if (ignoreTrailing) args.push('--ignore-space-at-eol');
     for (const line of git([...args, '--', original, current], true).split('\n')) {
         if (line.startsWith('Binary files ')) throw new Error('Binary difference: ' + current);
@@ -44,29 +44,56 @@ function compareDiff(original, current, ignoreTrailing) {
     return counts;
 }
 
-// A research comparison only. It never changes the raw diff or either tree.
-function rulePatternsMatch(original, current, relative) {
-    const originalText = original.toString('latin1').replace(/\s/g, '');
-    let text = current.toString('latin1')
-        .replace(/^#include "gdp_rule_access.h"[^\r\n]*[\r\n]+/gm, '')
-        .replace(/\/\* DIVERGENCE\(MVDM-HOST-DIV-123\).*?\*\//gs, '')
-        .replace(/\s/g, '')
-        .replace(/\((I[A-Z0-9]+)\*\)softpc_gdp_rule_slot\(\(void\*\)r1,(\d+)u,sizeof\(\1\)\)/g, '($1*)(r1+$2)')
-        .replace(/\((I[A-Z0-9]+)\*\)softpc_gdp_rule_slot\(\(void\*\)r1,\(unsignedint\)\(\*\(\(IHPE\*\)&\((r\d+)\)\)\),sizeof\(\1\)\)/g,
-            '($1*)((*((IHPE*)&(r1)))+*((IHPE*)&($2)))')
-        .replace(/\((I[A-Z0-9]+)\*\)softpc_gdp_rule_address\(\(void\*\)r1,\(uintptr_t\)\(\*\(\(IHPE\*\)&\((r\d+)\)\)\),sizeof\(\1\)\)/g,
-            '($1*)(*((IHPE*)&($2)))')
-        .replace(/calloc\((\d+)u,sizeof\(IUH\)\)/g, (_, count) => 'malloc(' + Number(count) * 4 + ')');
-    if (/sevid0(19|20)\.c$/.test(relative)) text = text.replaceAll('((IUH)1<<', '(1<<');
-    return originalText === text;
-}
-
 function* originalFiles(root, relative = '') {
     for (const name of readdirSync(join(root, relative)).sort()) {
         const next = relative ? relative + '/' + name : name;
         if (lstatSync(join(root, next)).isDirectory()) yield* originalFiles(root, next);
         else yield next;
     }
+}
+
+function templateAudit(repo, peer) {
+    const base = 'src/mvdm-templates';
+    const files = root => [...originalFiles(root)].sort();
+    const original = join(repo, base, 'original');
+    const current = join(repo, base, 'new');
+    let reference = original;
+    if (peer) {
+        const other = join(peer, base, 'original');
+        const paths = files(original);
+        if (JSON.stringify(paths) !== JSON.stringify(files(other)) ||
+            paths.some(path => !readFileSync(join(original, path)).equals(readFileSync(join(other, path)))))
+            throw new Error('Different original templates');
+        const renderer = 'tools/mvdm-templates/render.cmake';
+        if (!readFileSync(join(repo, renderer)).equals(readFileSync(join(peer, renderer))))
+            throw new Error('Different renderer');
+        reference = join(peer, base, 'new');
+    }
+    const total = { added: 0, deleted: 0, U0: 0, U3: 0 };
+    const paths = [...new Set([...files(reference), ...files(current)])].sort();
+    const rows = paths.map(path => {
+        const left = join(reference, path), right = join(current, path);
+        const a = readPeer(left), b = readPeer(right);
+        const row = { path, added: 0, deleted: 0, U0: 0, U3: 0 };
+        if (!a || !b) {
+            const bytes = a ?? b;
+            const lines = bytes.toString('latin1').split('\n').length - Number(!bytes.length || bytes.at(-1) === 10);
+            row[a ? 'deleted' : 'added'] = lines;
+            row.U0 = row.U3 = Number(lines > 0);
+            row.change = a ? 'deleted' : 'added';
+        } else if (!a.equals(b)) {
+            const delta = compareDiff(left, right, false, 0);
+            row.added = delta.added;
+            row.deleted = delta.deleted;
+            row.U0 = delta.hunks.length;
+            row.U3 = compareDiff(left, right, false).hunks.length;
+            if (!row.U0) throw new Error('Byte difference lost: ' + path);
+            row.change = 'modified';
+        }
+        for (const key of Object.keys(total)) total[key] += row[key];
+        return row;
+    });
+    return { baseline: peer ? 'peer/new' : 'original', total, rows };
 }
 
 function audit(repo, originalRoot) {
@@ -87,17 +114,19 @@ function audit(repo, originalRoot) {
             current_sha256: currentHash,
             original_sha256: originalHash,
             same_bytes: same,
-            rule_patterns_match: originalBytes !== null && /^base\/cvidc\/(sevid\d{3}|sinit\d{3})\.c$/.test(relative) ?
-                rulePatternsMatch(originalBytes, currentBytes, relative) : null,
             raw: compare(false),
             ignore_trailing_whitespace: compare(true)
         };
     });
     const retained = new Set(files.map(row => row.path));
+    const templates = templateAudit(repo);
+    for (const row of templates.rows)
+        if (row.path.endsWith('.c.in')) retained.add('base/' + row.path.slice(0, -3));
     return {
         git_version: git(['--version']).trim(),
         repository_revision: git(['-C', repo, 'rev-parse', 'HEAD']).trim(),
         original_revision: git(['-C', originalRoot, 'rev-parse', 'HEAD']).trim(),
+        templates,
         retained_count: files.length,
         same_bytes_count: files.filter(row => row.same_bytes).length,
         no_peer_count: files.filter(row => !row.original_sha256).length,
@@ -109,12 +138,16 @@ function audit(repo, originalRoot) {
 try {
     const { values } = parseArgs({ options: {
         'original-root': { type: 'string' },
+        templates: { type: 'boolean' },
+        'peer-root': { type: 'string' },
         'repository-root': { type: 'string', default: dirname(dirname(fileURLToPath(import.meta.url))) }
     } });
-    if (!values['original-root'])
-        throw new Error('Usage: node tools/Audit-MirrorDiff.mjs --original-root <directory> [--repository-root <directory>]');
-    console.log(JSON.stringify(audit(realpathSync(values['repository-root']),
-        realpathSync(values['original-root'])), null, 2));
+    const repo = realpathSync(values['repository-root']);
+    if (values.templates || values['peer-root'])
+        console.log(JSON.stringify(templateAudit(repo, values['peer-root']), null, 2));
+    else if (values['original-root'])
+        console.log(JSON.stringify(audit(repo, realpathSync(values['original-root'])), null, 2));
+    else throw new Error('Supply --templates, --peer-root <repository> or --original-root <directory>');
 } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

@@ -6,6 +6,8 @@ active work, current architecture, rules, or queue order.
 | Indexed subtree | Owner and purpose | Promotion or retirement condition |
 | --- | --- | --- |
 | `evidence/` | The creating task; reproducible audits, verification notes, and retained migration ledgers. | Retain while linked history/current design needs it; promote a current decision into `design/` or `rules/`, or retire it through an admitted task. |
+| `evidence/softpc/m9-t101-s5-units.tsv` | S5 XP blob and pre-migration Git and working copy pins. | Preserve as migration evidence. |
+| `evidence/softpc/m9-t101-s5-templates.tsv` | S5 original and peer template counts and roles. | Refresh on reviewed template changes. |
 | `evidence/softpc/m9-t101-s4-dir.tsv` | S4 before and after XP deltas in manifest order. | Retain with S4 verification. |
 | `evidence/softpc/m9-t101-s4-sites.tsv` | S4 selected differences by file, block, purpose and evidence. | Retain with the S4 directory table. |
 | `evidence/softpc/m9-t101-s3-dir.tsv` | S3 enabled XP deltas for each delivery round. | Retain with S3 verification. |

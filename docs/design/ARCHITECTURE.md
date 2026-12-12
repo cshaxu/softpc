@@ -34,7 +34,8 @@ No app -> Compat/MVDM edge; only composition -> VM; no VM/Compat -> app edge.
 ```
 
 `app-softpc/softpc.new` is the repository-owned selected recovered-machine layout.
-It retains original relative paths and names. T92 upgrades the routine baseline
+The [C-VID template layout](CODING.md) represents 34 rule units of that
+same core. All remaining bodies retain original relative paths and names. T92 upgrades the routine baseline
 to the necessary subset of XP SP1 revision
 `a2f6d7c93aa4f11efc51147566d5961c59a8ef89`; OpenNT comparisons remain frozen
 migration lineage. The [current mirror manifest](../etc/evidence/softpc/xp-sp1-current-manifest.tsv)

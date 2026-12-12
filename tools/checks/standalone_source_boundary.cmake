@@ -361,12 +361,17 @@ file(GLOB retired_source_transform_scripts
 if(retired_source_transform_scripts)
     message(FATAL_ERROR "Standalone build retains source-transform scripts: ${retired_source_transform_scripts}")
 endif()
+# Only the C-VID template target may supply generated C to this build.
+if(NOT normalized_build_definition MATCHES "include[(]tools/cvidsources[.]cmake[)]" OR
+   normalized_build_definition MATCHES "base/cvidc/(sevid|sinit)")
+    message(FATAL_ERROR "C-VID units must come from the template target")
+endif()
 # Target post-build validation does not generate source files.
 string(REGEX REPLACE "add_custom_command[ \t\r\n]*\\([ \t\r\n]*target[ \t\r\n]+[a-z0-9_-]+[ \t\r\n]+post_build[^)]*\\)" ""
     normalized_build_definition "${normalized_build_definition}")
 if(normalized_build_definition MATCHES
     "(add_custom_command|python3|generated-(ccpu|cvid|device))")
-    message(FATAL_ERROR "Standalone build retains generated-source machinery")
+    message(FATAL_ERROR "Standalone build retains other generated-source machinery")
 endif()
 if(normalized_build_definition MATCHES "target_compile_definitions\\([^\\)]*ntvdm")
     message(FATAL_ERROR "Standalone SoftPC enables an NTVDM compile definition")
@@ -615,7 +620,7 @@ endif()
 # T88: every CHAIN2 rule uses the selected marker, never inline CGA accounting.
 set(chain2_marker_count 0)
 foreach(unit IN ITEMS 016 017 018 019 020)
-    file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/sevid${unit}.c"
+    file(READ "${CVID_DIR}/sevid${unit}.c"
         chain2_rules)
     string(REPLACE ";" "" marker_source "${chain2_rules}")
     string(REPLACE "((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u)"
@@ -650,7 +655,7 @@ foreach(record IN ITEMS
     list(GET fields 0 unit)
     list(GET fields 1 labels)
     string(REPLACE "," ";" labels "${labels}")
-    file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/${unit}" rules)
+    file(READ "${CVID_DIR}/${unit}" rules)
     foreach(label IN LISTS labels)
         if(NOT rules MATCHES "goto ${label}; /\\* keep this activation's saved locals\\. \\*/" OR
            rules MATCHES "returnValue[ \t]*=[ \t]*${label}\\(")

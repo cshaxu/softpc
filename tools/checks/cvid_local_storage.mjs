@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const directory = resolve(root, 'src/app-softpc/softpc.new/base/cvidc');
+const directory = resolve(process.argv[2]);
 
 function verify(source) {
     const body = source.slice(source.indexOf('LOCAL   IUH     crules  IFN5'));

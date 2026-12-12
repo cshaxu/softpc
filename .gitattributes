@@ -2,6 +2,8 @@
 # repository spelling: LF.  This keeps source, tests, build rules and
 # documentation portable and makes formatting-only diffs visible.
 * text=auto eol=lf
+src/mvdm-templates/** -text
+tools/mvdm-templates/render.cmake -text
 
 # The package INI is user-owned configuration.  Its existing Windows spelling
 # is retained and agents must not rewrite or normalize it.

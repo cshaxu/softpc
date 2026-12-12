@@ -52,17 +52,22 @@ platform directories or root headers forwarding to platform implementation.
 `app-softpc/softpc.new` contains the selected repository-owned recovered-source
 subset moved from the former baseline tree. T92's fixed XP SP1 necessary subset
 is the routine comparison reference; the original OpenNT ledger remains
-historical lineage. Every retained path keeps its original name. The root
+historical lineage. The physical mirror keeps original names. C-VID rule units use the
+[template layout](../../tools/mvdm-templates/README.md). The root
 `checks/xp_mirror` test verifies all current bodies against the reviewed
 manifest without reading an external repository. Source-selection ranges and
-local repairs remain separately recorded; source is never transformed at build
-time. Wholly host-specific endpoints may be intentionally absent. Retained files are
+local repairs remain separately recorded. The template round-trip gate owns
+the 34 expanded identities. The remaining 442 bodies stay in the mirror. Wholly host-specific endpoints may be intentionally absent. Retained files are
 C/H/ASM, required modern build configuration, and selected BIOS/VGA/CMOS
 firmware only. Historical object,
 library, and other compiler intermediate files are forbidden. Narrow,
 mechanical compiler, declaration, calling-ABI, and pointer-representation
-corrections live as reviewable source diffs at their affected points. Generated
-transformed C/H files are not build inputs. `app-softpc/compat` owns original host
+corrections live as reviewable source diffs at their affected points. No build-time patching of C/H files is permitted.
+The C-VID target expands explicit templates into the configuration's
+generated/cvidc directory before both CPU targets. The original tree is
+only a witness. Count every path in the original/new union exactly once
+under the [template comparison rules](../../tools/mvdm-templates/README.md#comparison).
+Do not also count expanded files. `app-softpc/compat` owns original host
 callbacks and larger functional adaptations. `app-softpc/machine` owns the injected SoftPC
 driver, guest-input/frame conversion, debug adaptation and diagnostic trace.
 `app-softpc/product` owns SoftPC configuration, private machine composition,

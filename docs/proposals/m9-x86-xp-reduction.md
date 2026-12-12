@@ -317,3 +317,96 @@ and 08:58:29 publication share SHA-256
 `02a4261a4eb2a1c6046d7557f55d45c9465fa821382c10216066b605e0e36081`.
 All 182 units, 15 checks, seven background integrations, five desktop
 integrations and three native audio integrations passed without skips.
+
+Owner accepted S4 through 96dbf7f5. Its ledgers freeze the expanded measure.
+
+## S5 C-VID templates
+
+The owner authorized importing NTVDM64 ee92789c2b7de64cb35b62c12026bda18799cf43
+src/mvdm-templates/original and tools/mvdm-templates at identical paths.
+Preserve the existing XP source notices and the shared project tooling.
+No separate license notice accompanies these two trees. No redistribution
+grant is inferred. Only documentation may differ in the tooling directory.
+
+Freeze the 31 sevid and three sinit units at 96dbf7f5. Match each XP
+blob and both Git and checkout SHA-256 values before removing old sources.
+Derive new templates locally. Require identical original bytes and renderer
+before any peer comparison. Replace those 34 rows once by the complete
+template union, retaining the other 442 positions. Require no stale reads,
+build recovery, controls, publication and full tests before closure.
+
+### S5 representation and census
+
+The [34 unit identities](../etc/evidence/softpc/m9-t101-s5-units.tsv)
+precede source removal. Each original expansion matched its fixed XP Git
+blob. Each new expansion matched its 96dbf7f5 Git SHA-256. Each compiler
+input separately matched the recorded working copy SHA-256. The initial
+Windows staging attempt doubled CR on 22 files. Explicit CRLF checkout
+fixed that before deletion. The list of 22 names counts as an addition.
+The other 12 files retain LF. No token, directive, comment or algorithm
+changed. Comparing the mixed checkout directly to LF XP blobs outside
+Git attributes yields 802 U0 and +85440/-87127. This diagnostic mixes
+checkout policy and source edits. The historical S4 series uses Git bodies.
+
+| Scope | Paths | Different | U0 | U3 | Added | Deleted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| S4 enabled total | 476 | 109 | 2991 | 2706 | 4571 | 5780 |
+| Expanded Git bodies removed | 34 | 34 | 2379 | 2314 | 1486 | 3173 |
+| Unchanged scope | 442 | 75 | 612 | 392 | 3085 | 2607 |
+| Template union added | 39 | 36 | 458 | 393 | 648 | 1283 |
+| S5 total | 481 | 111 | 1070 | 785 | 3733 | 3890 |
+| NTVDM64 new to SoftPC new only | 39 | 33 | 449 | 387 | 633 | 1270 |
+
+The [template ledger](../etc/evidence/softpc/m9-t101-s5-templates.tsv)
+replaces exactly the 34 sevid and sinit rows in the S4 directory and
+purpose ledgers. Other activated branches retain their S4 counts.
+The tool and independent Git U0 comparisons agree. This saves 1921
+points and 2728 lines by representation only. Both original trees match
+on 37 files. The renderers match with SHA-256
+`76e484679f94a9ee2d644d0570ac06510bcfe9a7f6ffa6a8a22d420b6e9e4b6c`.
+Deliberately mismatching each prerequisite stopped the peer comparison.
+
+Local extraction covered 34 frames, 830 ordinary entries, 232 explicit
+clears and 1062 leaves. Slot counts, SAVED and CopyLocalIUH ownership,
+GDP addresses, lane selection, WORD/DWORD, fill and dirty paths remain
+in the rule bodies or explicit fragments. The peer has seven clears.
+The five sevid016 through sevid020 CHAIN2 units alone account for
+149 peer points and +278/-931, including selected GDP marker calls,
+odd/even addressing and jumps preserving parent activations. Three
+fragments are identical. The frame differs by its source comment.
+Future joint work can align comments, then qualify partial reads and
+CHAIN2 state with common vectors before changing either implementation.
+
+The source sweep covered CMakeLists, tools, src and test for cvidc,
+sevid and sinit. CPU targets and storage and continuation checks use the
+same build output. No separate sinit metadata extractor exists here.
+Five handwritten C files and sibling headers remain tracked. All 34
+ignore checks and 17 negative controls passed. The full mirror audit
+checked 442 ordinary paths and the complete template union.
+
+Against 96dbf7f5, git diff --no-renames --numstat gives 43 production
+paths (new templates and build wiring) +126950/-6, three checks +110/-7
+and the audit tool +58/-25. The original witness contributes 127490
+lines. Retired generated files account for 130044 deleted lines. These
+repository counts are separate from XP reduction and exclude package,
+documentation and Git policy.
+
+### S5 large delivery
+
+Ninja compiled all 68 rule objects for SPC486 and SPC386 with and
+without ccache. A clean MinGW Makefiles build and six selected cases
+passed. Cached full builds succeeded from absent C units, after deleting
+sevid016.c alone (33 other timestamps unchanged) and with no input
+changes (34 unchanged). Eight focused checks passed. Isolated fixtures
+tested input edits, missing units and fragments, invalid placeholders
+and forced renderer failure. No other generator or sinit path exists.
+
+Final full cached builds stamped 09:30:41 and 09:30:53. The previous
+image failed the new timestamp check as intended. Publication stamped
+09:31:04 with package and published SHA-256
+`81ae076bae97bae3cccc359858807d7d38f8566b8da1439a10164a2fa00b66b4`.
+The first background suite passed 203/205. Added the missing S4 history
+record and reran outside the sandbox to permit the existing cleanup
+junction test. All 182 units, 16 checks, seven background integrations,
+five desktop and three native audio integrations passed without skips.
+No production or test input changed after publication.
