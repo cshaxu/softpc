@@ -87,7 +87,6 @@
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 97
 
 #ifdef XTSFD
 #error "Unsupported SoftPC mirror configuration: XTSFD"

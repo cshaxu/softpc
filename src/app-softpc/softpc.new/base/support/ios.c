@@ -41,7 +41,6 @@
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 52
 
 /*
  *
@@ -158,7 +157,6 @@ LOCAL void io_empty_inb IFN2(io_addr, io_address, half_word *, value)
 #else
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* PROD */
-#line 180
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -187,7 +185,6 @@ LOCAL void io_empty_outb IFN2(io_addr, io_address, half_word, value)
 #else
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* PROD */
-#line 232
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -928,7 +925,6 @@ GLOBAL void	io_init IFN0()
 #ifdef	MAC68K
 #error "Unsupported SoftPC mirror configuration: legacy Mac"
 #endif	/* MAC68K */
-#line 1032
 
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"

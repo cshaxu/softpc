@@ -162,7 +162,6 @@ LOCAL word rcpu_poll_segment = RCPU_POLL_SEGMENT,
 #else /* GISP_SVGA */
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif /* GISP_SVGA */
-#line 186
 
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
@@ -196,11 +195,9 @@ GLOBAL word dummy_int_off = 0;
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
-#line 274
 #if defined(JAPAN) && defined(NTVDM) && !defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: JAPAN and NTVDM and not NEC_98"
 #endif // JAPAN, NTVDM, !NEC_98
-#line 278
 
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"

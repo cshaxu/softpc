@@ -354,7 +354,6 @@ IMPORT ADAPTER_STATE adapter_state[2];
 #else
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* !NTVDM */
-#line 394
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -740,12 +739,10 @@ GLOBAL int cmos_read_byte IFN2(int, cmos_byte, half_word *, value)
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 826
 
 #if defined(NTVDM) || defined(macintosh)
 #error "Unsupported SoftPC mirror configuration: NTVDM or macintosh"
 #endif	/* defined(NTVDM) || defined(macintosh) */
-#line 837
 
 #if defined(NTVDM) || defined(macintosh)
 #error "Unsupported SoftPC mirror configuration: NTVDM or macintosh"

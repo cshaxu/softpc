@@ -223,7 +223,6 @@ static int buff_6805_in_ptr,buff_6805_out_ptr;
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 298
 
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
@@ -2365,7 +2364,6 @@ GLOBAL VOID kbd_inb IFN2(io_addr,port,half_word *,val)
 #ifdef NTVDM	/* JonLe NTVDM Mod */
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 3120
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -2471,7 +2469,6 @@ GLOBAL VOID kbd_outb IFN2(io_addr,port,half_word,val)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	/* NTVDM */
-#line 3248
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -2496,11 +2493,9 @@ GLOBAL VOID kbd_outb IFN2(io_addr,port,half_word,val)
 			cmd_to_6805(val);
 	}
 #endif // NEC_98
-#line 3276
 
 #ifndef NTVDM	/* JonLe NTVDM Mod */
 
-#line 3280
 	if (free_6805_buff_size < BUFF_6805_VMAX)
 		codes_to_translate();
 
@@ -2596,7 +2591,6 @@ GLOBAL VOID AT_kbd_init IFN0()
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
-#line 3432
 
 #ifdef	macintosh
 #error "Unsupported SoftPC mirror configuration: macintosh"
@@ -2689,7 +2683,6 @@ GLOBAL VOID AT_kbd_init IFN0()
 #else	/* NTVDM */
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	/* NTVDM */
-#line 3601
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: defined(NEC_98)"

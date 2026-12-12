@@ -166,7 +166,6 @@ void ppi_outb IFN2(io_addr, port, half_word, value)
     else
 	    note_trace2(PPI_VERBOSE, "ppi_outb() - Value %x to unsupported port %x", value, port);
 #endif   //NEC_98
-#line 183
 }
 
 #ifdef SEGMENTATION

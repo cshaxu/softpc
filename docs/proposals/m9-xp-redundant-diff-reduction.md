@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P41 verified)
+## Current mirror-diff inventory (P42 verified)
 
-P41 removes 50 redundant line controls in ten mirror files.
+P42 removes 27 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28695/-62844/6718 -> +28645/-62844/6718. Historical hunk IDs remain frozen.
++28645/-62844/6718 -> +28618/-62844/6718. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1732,10 +1732,10 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/sinit012.c | 706 | 736 | 34 |
 | base/cvidc/sinit013.c | 720 | 747 | 55 |
 | base/cvidc/vglfunc.c | 5 | 0 | 1 |
-| base/disks/diskbios.c | 56 | 924 | 24 |
+| base/disks/diskbios.c | 54 | 924 | 24 |
 | base/disks/fdisk.c | 141 | 73 | 15 |
 | base/disks/fla.c | 106 | 105 | 11 |
-| base/disks/floppy.c | 62 | 2669 | 31 |
+| base/disks/floppy.c | 61 | 2669 | 32 |
 | base/disks/floppy_i.c | 34 | 895 | 12 |
 | base/disks/gfi.c | 27 | 57 | 12 |
 | base/disks/gfi_mpty.c | 26 | 29 | 3 |
@@ -1791,14 +1791,14 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/video.h | 14 | 117 | 8 |
 | base/inc/xt.h | 10 | 33 | 5 |
 | base/inc/yoda.h | 3 | 19 | 1 |
-| base/keymouse/keyba.c | 272 | 1195 | 69 |
-| base/keymouse/keybd_io.c | 46 | 643 | 18 |
-| base/keymouse/mouse.c | 105 | 223 | 16 |
-| base/keymouse/ppi.c | 31 | 27 | 7 |
-| base/support/ios.c | 48 | 171 | 20 |
-| base/support/time_day.c | 35 | 284 | 16 |
+| base/keymouse/keyba.c | 265 | 1195 | 69 |
+| base/keymouse/keybd_io.c | 43 | 643 | 18 |
+| base/keymouse/mouse.c | 103 | 223 | 16 |
+| base/keymouse/ppi.c | 30 | 27 | 7 |
+| base/support/ios.c | 44 | 171 | 20 |
+| base/support/time_day.c | 34 | 284 | 16 |
 | base/system/at_dma.c | 136 | 121 | 19 |
-| base/system/cmos.c | 164 | 216 | 23 |
+| base/system/cmos.c | 161 | 216 | 23 |
 | base/system/dummy_nt.c | 3 | 7 | 1 |
 | base/system/ica.c | 239 | 528 | 46 |
 | base/system/idetect.c | 20 | 158 | 9 |
@@ -1840,7 +1840,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/nt_graph.h | 15 | 96 | 7 |
 | host/inc/nt_sb.h | 27 | 20 | 4 |
 | host/inc/nt_uis.h | 2 | 2 | 2 |
-| host/src/nt_cga.c | 58 | 2339 | 18 |
+| host/src/nt_cga.c | 55 | 2339 | 17 |
 | host/src/nt_ega.c | 46 | 528 | 13 |
 | host/src/nt_graph.c | 134 | 731 | 60 |
 | host/src/nt_keycd.c | 21 | 534 | 8 |
@@ -4323,3 +4323,64 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 83.44 s and 15 gates in 8.30 s. Built Dec 11 2026 20:52:48. SHA-256 `4047a3658045e1df8e97e4ca501a548aeaf6892f3f3a0d2c9b6cd513002d85f1`
 - x64 passed 182 units in 136.90 s and 15 gates in 10.27 s. Built Dec 11 2026 20:52:44. SHA-256 `98298ee7a27c726ef60533ab79124a0b04dbaee4776af41edcbe7d0d9997bdff`
+
+## P42 source position verification
+
+Parent e91b3022. The table identifies physical lines in that parent.
+Every entry removes an XP-absent line directive. The reset either has no output before the next active reset or
+already agrees with the incoming line after earlier withdrawals. The comparison checks all withdrawals together within each file.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/disks/diskbios.c | 429, 433 | 2 | +56/-924/24 | +54/-924/24 |
+| base/disks/floppy.c | 141 | 1 | +62/-2669/31 | +61/-2669/32 |
+| host/src/nt_cga.c | 122, 206, 604 | 3 | +58/-2339/18 | +55/-2339/17 |
+| base/keymouse/keyba.c | 226, 2368, 2474, 2499, 2503, 2599, 2692 | 7 | +272/-1195/69 | +265/-1195/69 |
+| base/keymouse/keybd_io.c | 165, 199, 203 | 3 | +46/-643/18 | +43/-643/18 |
+| base/keymouse/mouse.c | 210, 458 | 2 | +105/-223/16 | +103/-223/16 |
+| base/keymouse/ppi.c | 169 | 1 | +31/-27/7 | +30/-27/7 |
+| base/support/ios.c | 44, 161, 190, 931 | 4 | +48/-171/20 | +44/-171/20 |
+| base/support/time_day.c | 90 | 1 | +35/-284/16 | +34/-284/16 |
+| base/system/cmos.c | 357, 743, 748 | 3 | +164/-216/23 | +161/-216/23 |
+
+For the C files, each site emitted its own scratch pragma immediately
+before the original reset on every actual GCC command. Separate unmarked
+pairs used the same scratch filename and original quote directory.
+All 40 x86/x64 command pairs matched under -E -dD -dI, including
+macro definitions, include directives, filenames and logical positions of
+every nonblank output line after interpreting line markers.
+
+Separate marker runs identified every executed reset in each file under
+the two CPU profiles on both hosts. Between each pair in the table below,
+the first reset has no nonblank output before the second reset replaces
+it. This includes macro definitions and include directives. EOF terminates
+the file. Equality entries instead already have the required incoming
+position. Joint entries become equal after earlier withdrawals. The
+unmarked comparison verifies the combined effect including skipped arms.
+
+| File | Superseded reset -> next active reset | Equal | Joint |
+| --- | --- | --- | --- |
+| base/disks/diskbios.c | 429 -> 437, 433 -> 437 | - | - |
+| base/disks/floppy.c | 141 -> 150 | - | - |
+| host/src/nt_cga.c | 122 -> 126, 604 -> EOF | 206 | - |
+| base/keymouse/keyba.c | 226 -> 231, 2368 -> 2373, 2474 -> 2479, 2499 -> 2503, 2599 -> 2605, 2692 -> EOF | - | 2503 |
+| base/keymouse/keybd_io.c | 165 -> 174, 199 -> 208, 203 -> 208 | - | - |
+| base/keymouse/mouse.c | 210 -> 214, 458 -> 463 | - | - |
+| base/keymouse/ppi.c | - | 169 | - |
+| base/support/ios.c | 44 -> 67, 161 -> 166, 190 -> 195, 931 -> 936 | - | - |
+| base/support/time_day.c | 90 -> 100 | - | - |
+| base/system/cmos.c | 357 -> 362, 743 -> 753, 748 -> 753 | - | - |
+
+Pending from this set, 87 in 21 files.
+
+Ten mirror paths, +0/-27. No tests or non-mirror sources changed.
+27 points removed. XP +28645/-62844/6718 -> +28618/-62844/6718.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 91.49 s and 15 gates in 9.06 s. Built Dec 11 2026 20:58:00. SHA-256 `243ad1efb803ccdbe8f487ae320ca55fb4a2b5298b0924baadd0fc06873ac6e1`
+- x64 passed 182 units in 139.06 s and 15 gates in 11.01 s. Built Dec 11 2026 20:57:56. SHA-256 `5df1d4fdad936c0eb4573069f0b0e1344577b6d57065c2f00d1a57028940f5f7`
