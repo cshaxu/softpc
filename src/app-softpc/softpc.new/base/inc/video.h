@@ -199,7 +199,6 @@ IMPORT MODE_ENTRY vd_ext_graph_table[];
 #line 270
 #define	alpha_num_mode()	(sas_hw_at_no_check(vd_video_mode) < 4 || sas_hw_at_no_check(vd_video_mode) == 7)
 #endif // !JAPAN
-#line 272
 #define	global_alpha_num_mode()	((Video_mode < 4) || (Video_mode == 7))
 #ifdef EGG
 #ifdef V7VGA
@@ -219,7 +218,6 @@ IMPORT MODE_ENTRY vd_ext_graph_table[];
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 291
 #endif /* VGG */
 
 /*

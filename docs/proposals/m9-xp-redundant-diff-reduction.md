@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P35 verified)
+## Current mirror-diff inventory (P36 verified)
 
-P35 removes 24 redundant line controls in ten mirror files.
+P36 removes 38 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29024/-62844/6898 -> +29000/-62844/6897. Historical hunk IDs remain frozen.
++29000/-62844/6897 -> +28962/-62844/6897. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1743,13 +1743,13 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/bios.h | 35 | 256 | 7 |
 | base/inc/cga.h | 6 | 30 | 3 |
 | base/inc/cmos.h | 2 | 10 | 1 |
-| base/inc/config.h | 10 | 9 | 6 |
+| base/inc/config.h | 7 | 9 | 5 |
 | base/inc/cpu4.h | 8 | 36 | 3 |
 | base/inc/cpu_vid.h | 2 | 13 | 1 |
 | base/inc/debug.h | 6 | 270 | 1 |
 | base/inc/dma.h | 19 | 100 | 9 |
 | base/inc/dsktrace.h | 3 | 19 | 2 |
-| base/inc/egacpu.h | 31 | 255 | 6 |
+| base/inc/egacpu.h | 21 | 255 | 5 |
 | base/inc/egagraph.h | 6 | 12 | 5 |
 | base/inc/egamode.h | 2 | 3 | 1 |
 | base/inc/egaports.h | 6 | 12 | 2 |
@@ -1761,34 +1761,34 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/floppy.h | 12 | 37 | 7 |
 | base/inc/gendrvr.h | 2 | 2 | 1 |
 | base/inc/gfi.h | 1 | 1 | 1 |
-| base/inc/gfx_upd.h | 19 | 32 | 9 |
+| base/inc/gfx_upd.h | 14 | 32 | 9 |
 | base/inc/gispsvga.h | 1 | 5 | 1 |
 | base/inc/gmi.h | 4 | 14 | 2 |
-| base/inc/gvi.h | 28 | 352 | 9 |
+| base/inc/gvi.h | 23 | 352 | 9 |
 | base/inc/host.h | 3 | 8 | 3 |
 | base/inc/host_com.h | 8 | 13 | 3 |
 | base/inc/host_lpt.h | 7 | 19 | 2 |
 | base/inc/host_sas.h | 3 | 173 | 1 |
 | base/inc/hunter.h | 1 | 596 | 1 |
-| base/inc/ica.h | 18 | 59 | 8 |
+| base/inc/ica.h | 16 | 59 | 8 |
 | base/inc/idetect.h | 2 | 17 | 1 |
-| base/inc/ios.h | 36 | 370 | 7 |
+| base/inc/ios.h | 34 | 370 | 8 |
 | base/inc/keyba.h | 1 | 15 | 1 |
 | base/inc/mouse.h | 2 | 14 | 1 |
 | base/inc/mouse_io.h | 10 | 47 | 7 |
 | base/inc/ppi.h | 2 | 3 | 1 |
 | base/inc/printer.h | 6 | 15 | 2 |
 | base/inc/quick_ev.h | 41 | 1 | 3 |
-| base/inc/rs232.h | 52 | 417 | 15 |
+| base/inc/rs232.h | 45 | 417 | 16 |
 | base/inc/sas.h | 41 | 479 | 16 |
 | base/inc/sndblst.h | 2 | 1 | 2 |
 | base/inc/suplib.h | 2 | 2 | 1 |
 | base/inc/tape_io.h | 2 | 5 | 2 |
-| base/inc/timer.h | 6 | 5 | 4 |
+| base/inc/timer.h | 5 | 5 | 4 |
 | base/inc/timeval.h | 1 | 2 | 1 |
 | base/inc/trace.h | 3 | 9 | 2 |
 | base/inc/vgaports.h | 158 | 1175 | 30 |
-| base/inc/video.h | 17 | 117 | 8 |
+| base/inc/video.h | 15 | 117 | 8 |
 | base/inc/xt.h | 11 | 33 | 5 |
 | base/inc/yoda.h | 3 | 19 | 1 |
 | base/keymouse/keyba.c | 272 | 1195 | 69 |
@@ -1837,7 +1837,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/nt_cga.h | 1 | 4 | 1 |
 | host/inc/nt_event.h | 2 | 2 | 2 |
 | host/inc/nt_fulsc.h | 12 | 83 | 6 |
-| host/inc/nt_graph.h | 16 | 96 | 7 |
+| host/inc/nt_graph.h | 15 | 96 | 7 |
 | host/inc/nt_sb.h | 27 | 20 | 4 |
 | host/inc/nt_uis.h | 2 | 2 | 2 |
 | host/src/nt_cga.c | 59 | 2339 | 18 |
@@ -3917,3 +3917,60 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 93.18 s and 15 gates in 8.99 s. Built Dec 11 2026 20:04:45. SHA-256 `2291231e6bb130e8b0d29fdefe868106fefb65c2fc2cabdaa25f5860c3668339`
 - x64 passed 182 units in 138.52 s and 15 gates in 11.24 s. Built Dec 11 2026 20:04:40. SHA-256 `834fcf0d0dd3fea1931822d9b811b8b3853ffd0a04661fdcaf7f28162fa79791`
+
+## P36 conditional line mapping
+
+Parent ac9e92e8. Each entry is a physical line in the parent. At every
+listed directive the incoming logical line equals its operand on all
+supported arms that reach it. Deletion places the next physical line at
+that operand. Track both original and shortened offsets, fork at conditionals,
+end error arms, union at endif and reset at surviving line directives.
+Check retained body mappings including skipped siblings. Where the static
+join is inconclusive, verify the actual arms as detailed below. Each listed directive
+is absent from pinned XP. Original conditions and runtime code are unchanged.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/inc/config.h | 272, 366, 390 | 3 | +10/-9/6 | +7/-9/5 |
+| base/inc/egacpu.h | 97, 102, 105, 110, 124, 127, 151, 154, 258, 263 | 10 | +31/-255/6 | +21/-255/5 |
+| base/inc/gfx_upd.h | 116, 119, 253, 256, 312 | 5 | +19/-32/9 | +14/-32/9 |
+| base/inc/gvi.h | 78, 81, 170, 210, 213 | 5 | +28/-352/9 | +23/-352/9 |
+| base/inc/ica.h | 187, 191 | 2 | +18/-59/8 | +16/-59/8 |
+| base/inc/ios.h | 363, 493 | 2 | +36/-370/7 | +34/-370/8 |
+| base/inc/rs232.h | 131, 135, 138, 190, 240, 248, 266 | 7 | +52/-417/15 | +45/-417/16 |
+| base/inc/timer.h | 104 | 1 | +6/-5/4 | +5/-5/4 |
+| base/inc/video.h | 202, 222 | 2 | +17/-117/8 | +15/-117/8 |
+| host/inc/nt_graph.h | 118 | 1 | +16/-96/7 | +15/-96/7 |
+
+Ninja dependencies selected every affected C command among 748 per host.
+Paired full source trees were checked against the main worktree before
+editing. GCC -E -dD -dI emitted identical nonblank content. Preprocessor
+markers confirmed the selected headers and mapped each emitted line.
+
+The video.h VGG path is enabled by host_def.h. The first x64 comparison
+also exposed a mapping change in nt_cga.c. This consumer undefines BIGWIN
+after host_def.h, skipping the nt_graph.h reset at parent line 118.
+The extra physical line displaced the other arm. Removing it restores
+SCALE and MAX_SCALE from 123 and 125 to XP 122 and 124. For BIGWIN users
+the two macros remain at 115 and 118. The comparison repeated all x64
+exceptions and checked x86 with the same rule. Every changed location must
+move back exactly one line into 122-246 of nt_graph.h. The complete interval
+in the candidate equals the pinned XP text. No other shift is accepted.
+The two deferred sas.h positions remain outside the candidate count.
+
+x64 confirmed 170 pairs. base/inc/config.h 77, base/inc/egacpu.h 46, base/inc/gfx_upd.h 54, base/inc/gvi.h 52, base/inc/ica.h 55, base/inc/ios.h 98, base/inc/rs232.h 6, base/inc/timer.h 49, base/inc/video.h 34, host/inc/nt_graph.h 20.
+
+x86 confirmed 170 pairs. base/inc/config.h 77, base/inc/egacpu.h 46, base/inc/gfx_upd.h 54, base/inc/gvi.h 52, base/inc/ica.h 55, base/inc/ios.h 98, base/inc/rs232.h 6, base/inc/timer.h 49, base/inc/video.h 34, host/inc/nt_graph.h 20.
+
+Ten mirror paths, +0/-38. No tests or non-mirror sources changed.
+38 points removed. XP +29000/-62844/6897 -> +28962/-62844/6897.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. 7 of the joint candidates remain in
+5 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 85.91 s and 15 gates in 7.80 s. Built Dec 11 2026 20:12:55. SHA-256 `1b49d6b6c3b5bf5da6f2015f093c3b8a3eeb589b129fb725b614f0e6254504d0`
+- x64 passed 182 units in 134.59 s and 15 gates in 10.50 s. Built Dec 11 2026 20:12:51. SHA-256 `37bf5713ddf2153a4ad8064117e0636a20ce204bd89dea3790ad792798bd1161`

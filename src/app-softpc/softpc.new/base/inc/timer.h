@@ -101,7 +101,6 @@ extern void generic_timer_event IPT0();
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif /* HUNTER */
-#line 104
 
 extern int timer_int_enabled;
 extern boolean timer_video_enabled;

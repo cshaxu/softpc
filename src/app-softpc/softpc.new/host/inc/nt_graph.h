@@ -115,7 +115,6 @@ typedef struct
 #define SCALE(value) ((host_screen_scale * (value)) >> 1)
 #define UNSCALE(value) (((value) << 1) / host_screen_scale)
 #endif // !NEC_98
-#line 118
 #define MAX_SCALE(value) ((value) << 1)
 
 #else   /* BIGWIN */

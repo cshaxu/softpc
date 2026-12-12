@@ -113,10 +113,8 @@ typedef struct
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   // !NEC_98
-#line 129
 	void (*init_screen) IPT0();
 #endif  // !NEC_98
-#line 131
 	void (*init_adaptor) IPT2(int,arg1, int,arg2);
 	void (*change_mode) IPT0();
 	void (*set_screen_scale) IPT1(int,arg1);
@@ -250,10 +248,8 @@ extern UPDATE_ALG update_alg;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 269
 extern byte *video_copy;
 #endif // !NEC_98
-#line 271
 extern MEM_HANDLERS vid_handlers;
 
 extern boolean text_scroll_up IPT6(int, start, int, width, int, height,
@@ -309,7 +305,6 @@ extern	void	reset_paint_routines IPT0();
 
 // STREAM_IO codes are disabled on NEC_98 machines, enabled on others.
 #ifndef NEC_98
-#line 326
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif

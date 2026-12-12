@@ -128,14 +128,11 @@ typedef union {
 		 HALF_WORD_BIT_FIELD break_interrupt:1;
 		 HALF_WORD_BIT_FIELD tx_holding_empty:1;
 		 HALF_WORD_BIT_FIELD tx_shift_empty:1;
-#line 395
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(FIFO_ON)"
 #else
-#line 398
 		 HALF_WORD_BIT_FIELD pad:1;
 #endif
-#line 400
 	       } bits;
       } LINE_STATUS_REG;
 #endif
@@ -187,7 +184,6 @@ typedef union {
 #define RS232_MSR	6
 #define RS232_SCRATCH	7
 #endif // !NEC_98
-#line 529
 
 #define RS232_COM1_TIMEOUT (BIOS_VAR_START + 0x7c)
 #define RS232_COM2_TIMEOUT (BIOS_VAR_START + 0x7d)
@@ -237,7 +233,6 @@ typedef union {
 #define PARITY_OFF 0  /* line control setting for parity disabled */
 #endif
 
-#line 588
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -245,7 +240,6 @@ typedef union {
 #define PARITY_ODD 0  /* line control setting for odd parity */
 #define PARITY_EVEN 1 /* line control setting for even parity */
 #endif
-#line 596
 
 #define PARITY_STICK 1  /* line control setting for stick(y) parity */
 
@@ -263,7 +257,6 @@ typedef union {
 #endif
 #endif // !NEC_98
 
-#line 614
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #endif

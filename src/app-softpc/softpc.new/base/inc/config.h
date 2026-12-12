@@ -269,7 +269,6 @@ WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING
 #define C_CMOS			135
 #endif
 
-#line 273
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
@@ -363,7 +362,6 @@ extern void config IPT0();
 extern void *config_inquire IPT2(UTINY, hostID, ConfigValues *, values);
 
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 369
 extern void config_get IPT2(UTINY, hostID, ConfigValues **, values);
 extern void config_unget IPT1(UTINY, hostID);
 extern void config_unget_all IPT0();
@@ -387,7 +385,6 @@ extern CHAR *find_optionname IPT1(UTINY, hostID);
 extern void host_config_init IPT1(OptionDescription *, common_defs);
 
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 391
 extern SHORT host_read_resource_file IPT2(BOOL, system, ErrDataPtr, err_buf);
 extern SHORT host_write_resource_file IPT2(LineNode *, head,
                                            ErrDataPtr, err_buf);

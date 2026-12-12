@@ -94,20 +94,16 @@ typedef struct
 #line 140
 } VGA_GLOBALS;
 #endif // !NEC_98
-#line 142
 
 #if defined(NEC_98)         
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 146
 extern struct EGA_CPU_GLOBALS
 #endif // !NEC_98
-#line 148
 {
 #if defined(NEC_98)         
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 152
 #ifndef	HOST_VGA_GLOBALS
 	/* the original C-video profile stores its
 	 * generated VGAGLOBALSETTINGS carrier here.  NT4's permissive C accepted
@@ -121,10 +117,8 @@ extern struct EGA_CPU_GLOBALS
 #if defined(NEC_98)         
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 161
 	MAGIC		ega_state;
 #endif // !NEC_98
-#line 163
 	ULONG		fun_or_protection;   /* true means write function is 1-3 and/or there
 						is bit protection, so latches must be used */
 	ULONG		calc_data_xor;	/* Used to recalculate data_xor_mask when the
@@ -148,10 +142,8 @@ extern struct EGA_CPU_GLOBALS
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 186
 } EGA_CPU;
 #endif // !NEC_98
-#line 188
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -255,12 +247,10 @@ extern struct VideoVector C_Video;	/* in (generated) vglfunc.c */
 #undef	SetMarkPointers
 #define SetMarkPointers	setMarkPointers
 #endif	/* C_VID */
-#line 456
 #endif	/* CPU_40_STYLE */
 
 #define write_state EGA_CPU.ega_state.state
 #endif // !NEC_98
-#line 460
 
 #define UNCHAINED	0
 #define CHAIN2		1

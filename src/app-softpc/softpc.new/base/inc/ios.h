@@ -360,7 +360,6 @@
 #ifdef HERC
 #error "Unsupported SoftPC mirror configuration: HERC"
 #endif
-#line 627
 #if (NUM_SERIAL_PORTS > 2)
 #define COM3_ADAPTOR            29
 #define COM4_ADAPTOR            30
@@ -490,7 +489,6 @@ IMPORT void     io_define_out_routines
 IMPORT void     io_connect_port IPT3(io_addr, io_address, half_word, adapter,
         half_word, mode);
 #endif  /* NTVDM */
-#line 828
 
 IMPORT void     io_disconnect_port IPT2(io_addr, io_address, half_word, adapter);
 IMPORT void     io_init IPT0();

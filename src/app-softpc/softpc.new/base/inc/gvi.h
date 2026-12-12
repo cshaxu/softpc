@@ -75,10 +75,8 @@
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 102
 extern	void	gvi_init IPT1(half_word, v_adapter);
 #endif // !NEC_98
-#line 104
 extern	void	gvi_term IPT0();
 extern	void	recalc_screen_params IPT0();
 
@@ -167,7 +165,6 @@ typedef	struct {
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif
-#line 254
 	half_word *screen_ptr;		/* pointer to start of regen buffer	    */
 	int screen_length;		/* Number of bytes in one screenfull        */
 #if defined(NEC_98)
@@ -207,10 +204,8 @@ typedef	struct {
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 315
 extern	DISPLAY_GLOBS	PCDisplay;
 #endif // !NEC_98
-#line 317
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"

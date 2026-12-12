@@ -184,11 +184,9 @@ typedef struct {
 #define NO_ICA_CALLBACK ((ICA_CALLBACK) 0L)
 
 #endif  /* NTVDM */
-#line 214
 
 
 #if !defined(NTVDM)
-#line 217
 #ifdef  REAL_ICA
 #error "Unsupported SoftPC mirror configuration: REAL_ICA"
 #else   /* REAL_ICA */
