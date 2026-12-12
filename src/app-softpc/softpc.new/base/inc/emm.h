@@ -35,7 +35,6 @@ AMMENDMENTS	:
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #else					/* (includes trace options)	*/
-#line 51
 #define	MAX_FUNC_NO		0x5d	/* Highest function code	*/
 #endif
 #define NAME_LENGTH		8	/* Length of handle name	*/
@@ -65,7 +64,6 @@ AMMENDMENTS	:
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 80
 #define	EMM_HW_ERROR		0x81	/* memory allocation failure	*/
 #define BAD_HANDLE		0x83	/* couldn't find handle		*/
 #define	BAD_FUNC_CODE		0x84	/* Function code not defined	*/

@@ -255,10 +255,8 @@ typedef	struct
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 317
 #define	DMA_ADAPTOR_CONTROLLERS	2
 #endif // !NEC_98
-#line 319
 
 /* the numbering convention for the controllers */
 #define	DMA_CONTROLLER	0
@@ -314,7 +312,6 @@ typedef	struct
 #define DMA_FAKE_CHANNEL_7	14
 #define DMA_REFRESH_CHANNEL	15
 #endif  // !NEC_98
-#line 376
 
 /* these masks define the redundant bits of the I/O addresses */
 #define	DMA_REDUNDANT_BITS	0x10

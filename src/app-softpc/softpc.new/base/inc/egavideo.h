@@ -100,7 +100,6 @@ extern sys_addr follow_ptr();
 #ifdef MSWDVR
 #error "Unsupported SoftPC mirror configuration: MSWDVR"
 #endif
-#line 110
 
 #ifdef V7VGA
 IMPORT VOID v7vga_extended_set_mode IPT0();

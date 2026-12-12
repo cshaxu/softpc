@@ -245,7 +245,6 @@ fill_both_bytes IFN3(USHORT, data, USHORT *, dest, ULONG, len )
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
-#line 301
 
 	if( (ULONG) dest & 1 )
 	{
@@ -269,7 +268,6 @@ fill_both_bytes IFN3(USHORT, data, USHORT *, dest, ULONG, len )
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
-#line 324
 			*dest = data;
 #endif
 			dest += 2;
@@ -1072,7 +1070,6 @@ ega_mode2_chn_move_guts IFN8(UTINY *, eas, UTINY *, ead, LONG, count,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 1130
 			src += 2;
 #endif
 
@@ -1096,7 +1093,6 @@ ega_mode2_chn_move_guts IFN8(UTINY *, eas, UTINY *, ead, LONG, count,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 1153
 			src += 2;
 #endif
 			dst += 4;
@@ -1151,7 +1147,6 @@ ega_mode2_chn_move IFN5(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 1206
 			eas = eas - count + 1 + w;
 #endif
 			ead = ead - count + 1 + w;

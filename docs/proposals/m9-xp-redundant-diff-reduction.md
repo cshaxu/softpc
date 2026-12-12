@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P34 verified)
+## Current mirror-diff inventory (P35 verified)
 
-P34 removes 172 redundant line controls in ten mirror files.
+P35 removes 24 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29196/-62844/6904 -> +29024/-62844/6898. Historical hunk IDs remain frozen.
++29024/-62844/6898 -> +29000/-62844/6897. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1652,7 +1652,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/c_intr.c | 21 | 43 | 9 |
 | base/ccpu386/c_main.c | 246 | 461 | 66 |
 | base/ccpu386/c_main.h | 4 | 17 | 3 |
-| base/ccpu386/c_mem.h | 10 | 18 | 2 |
+| base/ccpu386/c_mem.h | 9 | 18 | 3 |
 | base/ccpu386/c_oprnd.h | 29 | 14 | 10 |
 | base/ccpu386/c_page.c | 23 | 186 | 12 |
 | base/ccpu386/c_page.h | 2 | 23 | 1 |
@@ -1747,18 +1747,18 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/cpu4.h | 8 | 36 | 3 |
 | base/inc/cpu_vid.h | 2 | 13 | 1 |
 | base/inc/debug.h | 6 | 270 | 1 |
-| base/inc/dma.h | 22 | 100 | 10 |
+| base/inc/dma.h | 19 | 100 | 9 |
 | base/inc/dsktrace.h | 3 | 19 | 2 |
 | base/inc/egacpu.h | 31 | 255 | 6 |
-| base/inc/egagraph.h | 11 | 12 | 5 |
+| base/inc/egagraph.h | 6 | 12 | 5 |
 | base/inc/egamode.h | 2 | 3 | 1 |
 | base/inc/egaports.h | 6 | 12 | 2 |
 | base/inc/egaread.h | 2 | 4 | 1 |
-| base/inc/egavideo.h | 7 | 26 | 3 |
-| base/inc/emm.h | 14 | 57 | 7 |
+| base/inc/egavideo.h | 6 | 26 | 3 |
+| base/inc/emm.h | 12 | 57 | 7 |
 | base/inc/equip.h | 4 | 55 | 1 |
 | base/inc/error.h | 10 | 17 | 4 |
-| base/inc/floppy.h | 15 | 37 | 7 |
+| base/inc/floppy.h | 12 | 37 | 7 |
 | base/inc/gendrvr.h | 2 | 2 | 1 |
 | base/inc/gfi.h | 1 | 1 | 1 |
 | base/inc/gfx_upd.h | 19 | 32 | 9 |
@@ -1774,10 +1774,10 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/idetect.h | 2 | 17 | 1 |
 | base/inc/ios.h | 36 | 370 | 7 |
 | base/inc/keyba.h | 1 | 15 | 1 |
-| base/inc/mouse.h | 3 | 14 | 2 |
+| base/inc/mouse.h | 2 | 14 | 1 |
 | base/inc/mouse_io.h | 10 | 47 | 7 |
 | base/inc/ppi.h | 2 | 3 | 1 |
-| base/inc/printer.h | 7 | 15 | 2 |
+| base/inc/printer.h | 6 | 15 | 2 |
 | base/inc/quick_ev.h | 41 | 1 | 3 |
 | base/inc/rs232.h | 52 | 417 | 15 |
 | base/inc/sas.h | 41 | 479 | 16 |
@@ -1810,13 +1810,13 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/system/unexp_nt.c | 3 | 8 | 2 |
 | base/video/cga.c | 33 | 284 | 18 |
 | base/video/ega_dmmy.c | 2 | 6 | 1 |
-| base/video/ega_mode.c | 7 | 9 | 4 |
+| base/video/ega_mode.c | 5 | 9 | 4 |
 | base/video/ega_prts.c | 78 | 635 | 45 |
 | base/video/ega_read.c | 55 | 344 | 22 |
 | base/video/ega_vide.c | 153 | 661 | 64 |
 | base/video/ega_writ.c | 33 | 331 | 15 |
 | base/video/egawrtm0.c | 22 | 81 | 17 |
-| base/video/egwrtm12.c | 33 | 84 | 20 |
+| base/video/egwrtm12.c | 28 | 84 | 20 |
 | base/video/gfx_updt.c | 404 | 3493 | 134 |
 | base/video/gvi.c | 35 | 61 | 11 |
 | base/video/v7_ports.c | 9 | 7 | 8 |
@@ -3843,3 +3843,77 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 87.59 s and 15 gates in 8.76 s. Built Dec 11 2026 19:57:16. SHA-256 `a8a04ee5adeaa23a73d28f3cadd6bb81cb71d2e54610c546c64d407e19d8eccb`
 - x64 passed 182 units in 132.90 s and 15 gates in 10.70 s. Built Dec 11 2026 19:57:11. SHA-256 `1697b6da9d321cad9ed2d72872be9736137f572a12cfe282bea31307cdee4d1f`
+
+## P35 conditional line mapping
+
+Parent b808c09c. Each entry is a physical line in the parent. At every
+listed directive the incoming logical line equals its operand on all
+supported arms that reach it. Deletion places the next physical line at
+that operand. Track both original and shortened offsets, fork at conditionals,
+end error arms, union at endif and reset at surviving line directives.
+Check retained body mappings including skipped siblings. Where the static
+join is inconclusive, verify the actual arms as detailed below. Each listed directive
+is absent from pinned XP. Original conditions and runtime code are unchanged.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/video/ega_mode.c | 613, 654 | 2 | +7/-9/4 | +5/-9/4 |
+| base/video/egwrtm12.c | 248, 272, 1075, 1099, 1154 | 5 | +33/-84/20 | +28/-84/20 |
+| base/ccpu386/c_mem.h | 32 | 1 | +10/-18/2 | +9/-18/3 |
+| base/inc/dma.h | 258, 261, 317 | 3 | +22/-100/10 | +19/-100/9 |
+| base/inc/egagraph.h | 101, 105, 108, 119, 122 | 5 | +11/-12/5 | +6/-12/5 |
+| base/inc/egavideo.h | 103 | 1 | +7/-26/3 | +6/-26/3 |
+| base/inc/emm.h | 38, 68 | 2 | +14/-57/7 | +12/-57/7 |
+| base/inc/floppy.h | 195, 434, 437 | 3 | +15/-37/7 | +12/-37/7 |
+| base/inc/mouse.h | 34 | 1 | +3/-14/2 | +2/-14/1 |
+| base/inc/printer.h | 47 | 1 | +7/-15/2 | +6/-15/2 |
+
+GCC -E -dD -dI matched on 8 actual x86/x64 C commands,
+including macros and include directives. Both inputs used the same scratch
+path with the source directory first in the quote search. Every nonblank
+output line matched in content, source name and effective line number after
+interpreting preprocessor markers.
+
+Additional branch proof for the P31 deferred positions in this batch.
+For each site below, a separate scratch input injected a unique pragma
+immediately before its original reset. Both CPU profiles on each host
+emitted every marker exactly once. This excludes the skipped-arm case
+on the supported commands. The uninstrumented comparison above separately
+checks the combined withdrawal in each file. No probe enters the product.
+
+host/inc/host_def.h defines EGG and VGG at lines 25 and 26. Both profiles
+supply V7VGA and omit NEC_98 and REAL_VGA. The marker observation checks
+the nested conditions together, including the selected else arms.
+
+- base/video/ega_mode.c at 613, 654 under `#ifndef REAL_VGA / #ifdef EGG / #ifndef NEC_98 / #ifndef NTVDM / #ifdef GORE #else`.
+- base/video/egwrtm12.c at 248 under `#if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) ) / #ifdef EGG / #ifndef NEC_98`.
+- base/video/egwrtm12.c at 272 under `#if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) ) / #ifdef EGG / #ifndef NEC_98 / #ifdef BIGEND #else`.
+- base/video/egwrtm12.c at 1075, 1099, 1154 under `#if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) ) / #ifdef EGG / #ifndef NEC_98 / #ifdef BACK_M #else`.
+
+Ninja dependencies selected every affected C command among 748 per host.
+Paired full source trees were checked against the main worktree before
+editing. GCC -E -dD -dI emitted identical nonblank content. Preprocessor
+markers confirmed the selected headers and mapped each emitted line.
+
+Mappings matched exactly. The five P31 deferred egagraph.h controls
+are inside EGG and VGG, both defined by host_def.h at lines 25 and 26.
+NEC_98 is disabled. Both profiles on both hosts keep the nested declarations
+at the same positions. Four of the original nine deferred header sites
+remain outside the candidate count below.
+
+x64 confirmed 76 pairs. base/ccpu386/c_mem.h 14, base/inc/dma.h 12, base/inc/egagraph.h 38, base/inc/egavideo.h 16, base/inc/emm.h 2, base/inc/floppy.h 6, base/inc/mouse.h 6, base/inc/printer.h 6.
+
+x86 confirmed 76 pairs. base/ccpu386/c_mem.h 14, base/inc/dma.h 12, base/inc/egagraph.h 38, base/inc/egavideo.h 16, base/inc/emm.h 2, base/inc/floppy.h 6, base/inc/mouse.h 6, base/inc/printer.h 6.
+
+Ten mirror paths, +0/-24. No tests or non-mirror sources changed.
+24 points removed. XP +29024/-62844/6898 -> +29000/-62844/6897.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. 43 of the joint candidates remain in
+14 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 93.18 s and 15 gates in 8.99 s. Built Dec 11 2026 20:04:45. SHA-256 `2291231e6bb130e8b0d29fdefe868106fefb65c2fc2cabdaa25f5860c3668339`
+- x64 passed 182 units in 138.52 s and 15 gates in 11.24 s. Built Dec 11 2026 20:04:40. SHA-256 `834fcf0d0dd3fea1931822d9b811b8b3853ffd0a04661fdcaf7f28162fa79791`

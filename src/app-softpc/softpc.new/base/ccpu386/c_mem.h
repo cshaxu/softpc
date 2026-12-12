@@ -29,7 +29,6 @@ IMPORT UTINY *pg_end;	/* point up to which host may safely read
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 32
 #define DIFF_INST_BYTE(n, o) ((n) - (o))
 #endif /* BACK_M */
 #endif	/* PIG */

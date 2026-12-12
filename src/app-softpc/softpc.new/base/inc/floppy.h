@@ -192,7 +192,6 @@
 			(rate == RS_250 ? RS_300: \
 			(rate == RS_300 ? RS_1000: RS_500)))
 #endif
-#line 197
 
 /*
  *	Unused high density floppy variables
@@ -431,10 +430,8 @@
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 435
 #define MAX_FLOPPY	0x02
 #endif // !NEC_98
-#line 437
 
 /*
  *	Special value of sectors transferred count
