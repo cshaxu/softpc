@@ -25,16 +25,16 @@ cvidc/sevid017.c.in	36	169	19	19	36	169	19	19	partial local initialization, CHAI
 cvidc/sevid018.c.in	39	169	18	18	39	169	18	18	partial local initialization, CHAIN2 addressing, continuations and dirty marking
 cvidc/sevid019.c.in	141	443	68	58	140	442	67	58	partial local initialization, CHAIN2 addressing, continuations and dirty marking
 cvidc/sevid020.c.in	42	85	30	27	42	85	30	27	partial local initialization, CHAIN2 addressing, continuations and dirty marking
-cvidc/sevid021.c.in	14	14	14	14	14	14	14	14	partial local initialization
-cvidc/sevid022.c.in	4	4	4	4	4	4	4	4	partial local initialization
+cvidc/sevid021.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid022.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid023.c.in	0	0	0	0	0	0	0	0	Identical
-cvidc/sevid024.c.in	11	11	11	11	11	11	11	11	partial local initialization, CHAIN4 scalar byte selection
-cvidc/sevid025.c.in	14	14	14	12	14	14	14	12	partial local initialization, CHAIN4 scalar byte selection
-cvidc/sevid026.c.in	10	10	10	10	10	10	10	10	partial local initialization
-cvidc/sevid027.c.in	4	4	4	4	4	4	4	4	partial local initialization
-cvidc/sevid028.c.in	2	2	2	2	2	2	2	2	partial local initialization
-cvidc/sevid029.c.in	3	3	3	3	3	3	3	3	partial local initialization
-cvidc/sevid030.c.in	2	2	2	2	2	2	2	2	partial local initialization
-cvidc/sinit011.c.in	12	12	12	12	12	12	12	12	partial local initialization
+cvidc/sevid024.c.in	4	4	4	4	0	0	0	0	CHAIN4 scalar byte selection
+cvidc/sevid025.c.in	8	8	8	6	0	0	0	0	CHAIN4 scalar byte selection
+cvidc/sevid026.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid027.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid028.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid029.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid030.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sinit011.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sinit012.c.in	9	9	9	9	9	9	9	9	partial local initialization
 cvidc/sinit013.c.in	0	0	0	0	0	0	0	0	Identical

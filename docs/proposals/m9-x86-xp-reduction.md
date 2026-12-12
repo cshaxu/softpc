@@ -442,3 +442,13 @@ records show no partial reads in these entries. No change to frame capacity.
 Templates against XP +541/-1176, 351 U0, 286 U3. Against peer +511/-1148, 327 U0.
 Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
 SHA-256 `313884914aa9be914402ef7d9f31c22d7608d4b77e58b04c0181edea8ea44d30`.
+
+### S6 P3 Restore direct entry and original assignment spelling
+
+Remove 64 redundant clears in 021–022, 024–030 and sinit011.
+Restore XP assignment prefixes on 12 lines in 024 and 025. Their
+right-hand sides stay intact. Both units now match peer bytes.
+
+Templates against XP +477/-1112, 287 U0, 222 U3. Against peer +435/-1072, 251 U0.
+Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
+SHA-256 `d8337ddb527c679aa72a9748d7bcc3a437f5aa5cfd3744f1fb96a42a54b98786`.
