@@ -22,7 +22,6 @@
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
-#line 25
 
 
 #ifdef BIT_ORDER1

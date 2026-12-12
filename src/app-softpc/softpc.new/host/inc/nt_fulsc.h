@@ -14,7 +14,6 @@
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 17
 
 /*
  * ==========================================================================
@@ -38,10 +37,8 @@
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
-#line 40
 #define STATELENGTH             sizeof(VIDEO_HARDWARE_STATE_HEADER)
 #endif // NEC_98
-#line 42
 #define LATCHLENGTH             4
 #define RGBLENGTH               3
 #define PLANELENGTH             0x10000

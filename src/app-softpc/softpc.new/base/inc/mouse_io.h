@@ -252,11 +252,9 @@
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
-#line 255
 #else
 #error "Unsupported SoftPC mirror configuration: !EGG"
 #endif
-#line 258
 
 
 /*

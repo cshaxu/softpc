@@ -15,7 +15,6 @@
 #ifdef SCCSID
 #error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
-#line 18
 
 #ifdef HFX
 #error "Unsupported SoftPC mirror configuration: HFX"

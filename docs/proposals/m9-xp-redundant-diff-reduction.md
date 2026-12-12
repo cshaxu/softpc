@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P25 verified)
+## Current mirror-diff inventory (P26 verified)
 
-P25 removes 12 redundant line controls in ten mirror files.
+P26 removes 14 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29813/-62911/6934 -> +29801/-62911/6934. Historical hunk IDs remain frozen.
++29801/-62911/6934 -> +29787/-62911/6934. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1668,7 +1668,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/call.c | 14 | 34 | 7 |
 | base/ccpu386/ccpupig.h | 1 | 154 | 1 |
 | base/ccpu386/ccpusas4.c | 77 | 60 | 19 |
-| base/ccpu386/ccpusas4.h | 2 | 1 | 1 |
+| base/ccpu386/ccpusas4.h | 1 | 1 | 1 |
 | base/ccpu386/cpu4gen.h | 443 | 1562 | 2 |
 | base/ccpu386/fpu.c | 18 | 48 | 9 |
 | base/ccpu386/in.c | 2 | 4 | 1 |
@@ -1741,7 +1741,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/disks/gfi_mpty.c | 26 | 29 | 3 |
 | base/inc/base_def.h | 9 | 66 | 3 |
 | base/inc/bios.h | 36 | 256 | 7 |
-| base/inc/cga.h | 7 | 30 | 3 |
+| base/inc/cga.h | 6 | 30 | 3 |
 | base/inc/cmos.h | 2 | 10 | 1 |
 | base/inc/config.h | 10 | 9 | 6 |
 | base/inc/cpu4.h | 8 | 36 | 3 |
@@ -1775,14 +1775,14 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/ios.h | 38 | 370 | 7 |
 | base/inc/keyba.h | 1 | 15 | 1 |
 | base/inc/mouse.h | 3 | 14 | 2 |
-| base/inc/mouse_io.h | 12 | 47 | 7 |
+| base/inc/mouse_io.h | 10 | 47 | 7 |
 | base/inc/ppi.h | 2 | 3 | 1 |
 | base/inc/printer.h | 8 | 15 | 2 |
 | base/inc/quick_ev.h | 41 | 1 | 3 |
 | base/inc/rs232.h | 55 | 417 | 15 |
 | base/inc/sas.h | 41 | 479 | 16 |
 | base/inc/sndblst.h | 2 | 1 | 2 |
-| base/inc/suplib.h | 3 | 2 | 1 |
+| base/inc/suplib.h | 2 | 2 | 1 |
 | base/inc/tape_io.h | 2 | 5 | 2 |
 | base/inc/timer.h | 7 | 5 | 4 |
 | base/inc/timeval.h | 1 | 2 | 1 |
@@ -1830,16 +1830,16 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/error.h | 5 | 31 | 3 |
 | host/inc/host_cpu.h | 17 | 182 | 9 |
 | host/inc/host_def.h | 14 | 7 | 4 |
-| host/inc/host_hfx.h | 3 | 219 | 1 |
+| host/inc/host_hfx.h | 2 | 219 | 1 |
 | host/inc/host_inc.h | 3 | 43 | 1 |
-| host/inc/host_rrr.h | 2 | 1 | 1 |
+| host/inc/host_rrr.h | 1 | 1 | 1 |
 | host/inc/insignia.h | 26 | 54 | 4 |
 | host/inc/nt_cga.h | 1 | 4 | 1 |
-| host/inc/nt_event.h | 3 | 2 | 2 |
-| host/inc/nt_fulsc.h | 15 | 83 | 6 |
-| host/inc/nt_graph.h | 18 | 96 | 7 |
+| host/inc/nt_event.h | 2 | 2 | 2 |
+| host/inc/nt_fulsc.h | 12 | 83 | 6 |
+| host/inc/nt_graph.h | 16 | 96 | 7 |
 | host/inc/nt_sb.h | 27 | 20 | 4 |
-| host/inc/nt_uis.h | 3 | 2 | 2 |
+| host/inc/nt_uis.h | 2 | 2 | 2 |
 | host/src/nt_cga.c | 62 | 2339 | 18 |
 | host/src/nt_ega.c | 46 | 528 | 13 |
 | host/src/nt_graph.c | 171 | 731 | 67 |
@@ -3287,3 +3287,47 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 106.55 s and 15 gates in 9.00 s. Built Dec 11 2026 18:48:47. SHA-256 `68440e29030aa68b99a4d7247f82666bc566413f7e001fcf3c2012dbda0b6b9f`
 - x64 passed 182 units in 139.68 s and 15 gates in 14.92 s. Built Dec 11 2026 18:48:43. SHA-256 `711510f225011be1238f88757798ba1475c1d6fd7370706f9121407cbaced558`
+
+## P26 line-control verification
+
+Parent 64ef24df. At every listed physical position, subtract the earlier
+withdrawals in that file. The resulting line number already equals the operand
+of the extra directive and no prior line control remains. Removing the directive
+puts the following source at that same position. No conditional, excluded body,
+declaration or runtime expression changes. The table gives physical positions
+in the parent and whole-file XP deltas, including context-3 blocks.
+
+| Path | Lines | Before | After |
+| --- | --- | --- | --- |
+| base/ccpu386/ccpusas4.h | 32 | +2/-1/1 | +1/-1/1 |
+| base/inc/cga.h | 25 | +7/-30/3 | +6/-30/3 |
+| base/inc/mouse_io.h | 255, 259 | +12/-47/7 | +10/-47/7 |
+| base/inc/suplib.h | 31 | +3/-2/1 | +2/-2/1 |
+| host/inc/host_hfx.h | 18 | +3/-219/1 | +2/-219/1 |
+| host/inc/host_rrr.h | 43 | +2/-1/1 | +1/-1/1 |
+| host/inc/nt_event.h | 21 | +3/-2/2 | +2/-2/2 |
+| host/inc/nt_fulsc.h | 17, 41, 44 | +15/-83/6 | +12/-83/6 |
+| host/inc/nt_graph.h | 80, 112 | +18/-96/7 | +16/-96/7 |
+| host/inc/nt_uis.h | 94 | +3/-2/2 | +2/-2/2 |
+
+Header coverage from Ninja dependencies and GCC -E -P -dD -H follows.
+The include trace confirms the exact selected headers in each pair.
+Relative includes in machine/input.c and compat/nt_graph.h bypassed the
+first override. The 21 affected commands per host were repeated in a copy
+with the original directory layout. Only matched pairs count below.
+
+x64 confirmed 55 commands. base/ccpu386/ccpusas4.h 14, base/inc/cga.h 12, base/inc/mouse_io.h 4, base/inc/suplib.h 2, host/inc/host_hfx.h 3, host/inc/host_rrr.h 8, host/inc/nt_event.h 2, host/inc/nt_fulsc.h 3, host/inc/nt_graph.h 20, host/inc/nt_uis.h 6.
+
+x86 confirmed 55 commands. base/ccpu386/ccpusas4.h 14, base/inc/cga.h 12, base/inc/mouse_io.h 4, base/inc/suplib.h 2, host/inc/host_hfx.h 3, host/inc/host_rrr.h 8, host/inc/nt_event.h 2, host/inc/nt_fulsc.h 3, host/inc/nt_graph.h 20, host/inc/nt_uis.h 6.
+
+Ten paths, +0/-14. 14 points removed. XP +29801/-62911/6934 -> +29787/-62911/6934.
+All 476 local hashes and 217 row totals checked. The ten rows were recomputed
+against pinned XP. The other 207 rows have unchanged local hashes.
+17 P22 candidates remain in 10 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 82.77 s and 15 gates in 8.47 s. Built Dec 11 2026 18:55:11. SHA-256 `6ba0bafa3bb92f56cd1c9e894a8f23d6e3b87ffdc7fd3b45e4b0c705b62f7222`
+- x64 passed 182 units in 147.79 s and 15 gates in 12.40 s. Built Dec 11 2026 18:55:07. SHA-256 `6c8f68ec7712eef828a41cd96d6f276afff50efcfcb33063183685ac85f74ab7`

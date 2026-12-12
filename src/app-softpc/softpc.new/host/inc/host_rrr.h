@@ -40,7 +40,6 @@ extern char szSysErrMsg[];
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
-#line 43
 extern wchar_t wszHideMouseMenuStr[];
 extern wchar_t wszDisplayMouseMenuStr[];
 

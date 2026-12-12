@@ -29,7 +29,6 @@ extern PHY_ADDR SasWrapMask;
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else	/* BACK_M */
-#line 32
 #define IncCpuPtrLS8(ptr) (ptr)++
 #endif	/* BACK_M */
 #endif	/* PIG */

@@ -18,7 +18,6 @@
 #ifdef YODA
 #error "Unsupported SoftPC mirror configuration: YODA"
 #endif
-#line 21
 #ifndef X86GFX
 void GetScaleEvent(void);
 #endif

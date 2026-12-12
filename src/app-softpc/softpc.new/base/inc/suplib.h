@@ -28,7 +28,6 @@
 #ifdef macintosh
 #error "Unsupported SoftPC mirror configuration: macintosh"
 #endif
-#line 31
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"

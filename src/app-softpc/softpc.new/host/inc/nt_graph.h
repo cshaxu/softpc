@@ -77,7 +77,6 @@ typedef struct
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
-#line 80
     WORD	ScreenSizeX;
     WORD	ScreenSizeY;
     HANDLE	AltOutputHandle;
@@ -109,7 +108,6 @@ typedef struct
 
 #ifdef BIGWIN
 
-#line 111
 #if defined(NEC_98)         
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
