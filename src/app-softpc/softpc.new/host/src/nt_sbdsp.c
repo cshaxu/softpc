@@ -1429,11 +1429,32 @@ Return Value:
     }
 }
 
-static IBOOL DmaDataToDsp(DSP_MODE mode)
+static IBOOL
+DmaDataToDsp(
+    DSP_MODE Mode
+    )
+
+/*++
+
+Routine Description:
+
+    This function transfers app's wave data from DMA buffer to our internal
+    wave buffer.
+
+Arguments:
+
+    Mode - specifies the dsp mode for the transfer.
+
+Return Value:
+
+    TRUE when a DMA block is ready.
+
+--*/
+
 {
     IU32 i;
     IU16 address;
-    if (mode == Auto && bDspReset) return FALSE;
+    if (Mode == Auto && bDspReset) return FALSE;
     QueryDMA(&DmaInfo);
     if (DmaInfo.count == 0xffff || DmaInfo.count == 0 ||
         (DmaInfo.mask & (1u << SbDmaChannel))) return FALSE;
@@ -1443,7 +1464,7 @@ static IBOOL DmaDataToDsp(DSP_MODE mode)
     DspTransferSize = SBBlockSize + 1;
     DspTransferQueued = 0;
     DspTransferConsumed = 0;
-    DspTransferMode = mode;
+    DspTransferMode = Mode;
     DspTransferStatus = LIB_STATUS_OK;
     SbAnswerDMAPosition = SBBlockSize > 0xff;
     bWriteBurstStarted = FALSE;

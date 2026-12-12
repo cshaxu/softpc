@@ -69,7 +69,6 @@ BOOL InitDevices(VOID);
 extern IBOOL bExitDMAThread;
 static lib_status MidiStatus;
 
-
 int softpc_device_snapshot_capture_sb(softpc_device_sb_state *state)
 {
     if (SbGetStatus() != LIB_STATUS_OK) return FALSE;
@@ -107,7 +106,6 @@ int softpc_device_snapshot_restore_sb(const softpc_device_sb_state *state)
     SbApplyMixer();
     return SbGetStatus() == LIB_STATUS_OK;
 }
-
 
 static void MidiResult(lib_status status)
 {

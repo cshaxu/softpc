@@ -1,0 +1,364 @@
+path	U0_ids	role	XP_added	XP_deleted	purpose
+base/bios/reset.c	1	subset	0	2	Omit legacy DOS mouse driver lifecycle calls. Standalone initializes the InPort device.
+base/bios/slave_bs.c	1	hardware	1	1	Issue the slave PIC EOI through command port 0, not the data register.
+base/bios/tape_io.c	1	abi	1	1	Match the INT 15h descriptor limit pointer to the sys_addr storage.
+base/ccpu386/c_bsic.h	1	abi	1	0	c_intr and c_tsksw require the IU32 c_getEFLAGS prototype without cpu4gen.
+base/ccpu386/c_debug.c	1,3	snapshot	41	0	Preserve private instruction and data breakpoint lists and counts in the CCPU archive.
+base/ccpu386/c_debug.c	2,4-5	debug	3	0	Latch a pending instruction or data breakpoint independently of sticky DR6 status.
+base/ccpu386/c_debug.h	1	debug	1	0	Keep sticky DR6 separate from the pending event consumed by c_main and raised by c_tsksw.
+base/ccpu386/c_intr.c	1	cpu	1	1	Load all ESP bits on an interrupt privilege transition, including a 16-bit target stack.
+base/ccpu386/c_main.c	1-4	abi	9	0	Provide address, segment, lifecycle, PIC, timer, archive and debugger declarations to the interpreter.
+base/ccpu386/c_main.c	5	host	4	0	Expose the live CPU interrupt map to the executor.
+base/ccpu386/c_main.c	6	snapshot	34	0	Archive DR and TR registers, interrupt map, start_trap and pending debug state.
+base/ccpu386/c_main.c	7-8,37	timing	9	0	Count interpreter work and drain samples for quick event calibration.
+base/ccpu386/c_main.c	9,15,22,25	cpu	13	13	Preserve relative branch targets and wrap 16-bit fall-through EIP only on untaken branches.
+base/ccpu386/c_main.c	10,12,26-27,36	snapshot	17	0	Resume at the saved HLT or fetch boundary and checkpoint the current trap state.
+base/ccpu386/c_main.c	11,40	abi	2	2	Dereference the TLS jmp_buf pointer for setjmp.
+base/ccpu386/c_main.c	13-14,23-24,30-31	debug	13	3	Observe retired instructions for stepping and leave quick mode for pending executor events.
+base/ccpu386/c_main.c	16-21	cpu	3	3	Write XADD source first so aliased registers retain the sum.
+base/ccpu386/c_main.c	28-29,32	host	5	0	Dispatch executor events and wait at HLT only without queued work.
+base/ccpu386/c_main.c	33-34,39,41	debug	4	4	Consume pending debug events once regardless of sticky DR6.
+base/ccpu386/c_main.c	35,38	hardware	13	4	Drop withdrawn PIC requests and ignore an empty acknowledge before vector dispatch.
+base/ccpu386/c_oprnd.h	1-7	cpu	16	6	Check the last page of wide NPX operands and use 108 or 94 bytes for saved state.
+base/ccpu386/c_oprnd.h	8-9	cpu	2	2	Apply signed bit-string displacements with the selected address-size wrap.
+base/ccpu386/c_page.c	1-14	debug	18	6	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_tlb.c	1-2	snapshot	56	0	Archive private TLB entries, replacement sets and fast page indices. next_set selects an array entry before masking.
+base/ccpu386/c_tsksw.c	1-2	debug	2	0	A TSS trap sets pending for one debug delivery even with DR6 already set.
+base/ccpu386/call.c	1	cpu	1	4	Load full ESP on a privilege-changing call gate, consistent with interrupt gates.
+base/ccpu386/ccpusas4.c	1	abi	3	0	Declare host SAS initialization and termination as pointer-returning operations.
+base/ccpu386/ccpusas4.c	2	snapshot	46	0	Archive SAS memory and page types. Check actual allocation dimensions before copying on restore.
+base/ccpu386/ccpusas4.c	3	cpu	1	1	Permit exact-end memory accesses while avoiding wrapped end addresses.
+base/ccpu386/ccpusas4.c	4-5,8,11-13	cpu	6	6	Apply user page permissions only to CPL3 BIOS memory accesses.
+base/ccpu386/ccpusas4.c	6-7,9-10	cpu	4	4	Retain word and dword results from biosDoInst instead of truncating to a byte.
+base/ccpu386/cpu4gen.h	1-13	abi	13	13	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/fpu.c	1-4	cpu	6	4	Read FPHOST exponent, mantissa and sign via memcpy to avoid aliasing the floating value.
+base/ccpu386/fpu.c	5	cpu	2	1	Round the M64I store using the current NPX mode before integer conversion.
+base/ccpu386/mov.c	1	cpu	2	0	Changing CR0.WP invalidates cached supervisor write permissions.
+base/ccpu386/ntstubs.c	1	abi	1	1	ev_glue owns the Gdp definition. The stub must not create a second global.
+base/ccpu386/ntstubs.c	2-4	abi	3	3	Keep empty stubs private so rom.c and fpu.c own copyROM, initialise_npx and npx_reset.
+base/ccpu386/ntthread.c	1	host	16	0	Executor lifecycle observes TLS simulation depth and unwinds nested simulation on stop.
+base/ccpu386/zfrsrvd.c	1	snapshot	17	0	Save and restore delayed NPX interrupt state and the faulting EIP.
+base/ccpu386/zfrsrvd.c	2	cpu	2	0	A withdrawn IRQ returns vector -1 from PIC acknowledgement. Skip dispatch.
+base/comms/com.c	1-2	snapshot	94	0	Archive UART port state and bind private receive and send callbacks to stable queue IDs.
+base/comms/printer.c	1-2	snapshot	38	0	Restore parallel port state and bind private printer output and acknowledge callbacks.
+base/cvidc/sevid000.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid000.c	2,5,11,13,22,24,26,28,30,32,34,36,38,44,67,69,86,90,94,97,103,105,107,109,115,117,119,121,123,125,127	performance	31	31	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid000.c	3,6-8,15-17,19-20,39,45-46,51,54,71-72,77,83-84,95	hardware	21	21	Assemble VGA reads in guest lane order and preserve the latch and return width.
+base/cvidc/sevid000.c	4,10,12,21,23,25,27,29,31,33,35,37,43,66,68,85,89,93,96,102,104,106,108,114,116,118,120,122,124,126,128	performance	0	31	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid000.c	9,14,18,57,70,78	cpu	8	14	Keep the parent activation live while the continuation reads its CopyLocalIUH frame.
+base/cvidc/sevid000.c	40-42,47-50,52-53,55-56,58-65,73-76,79-82,87-88,91-92,98-101,110-113	abi	68	68	Address the low byte or word of the generated carrier on little-endian i386.
+base/cvidc/sevid001.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid001.c	2,4,12,14,16,33,39,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,81,83,85,87,89,91	performance	31	31	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid001.c	3,11,13,15,32,38,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92	performance	0	31	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid001.c	5-10,17-19,24,29-31	hardware	13	13	Assemble VGA reads in guest lane order and preserve the latch and return width.
+base/cvidc/sevid001.c	20-23,25-28,34-37,40-43	abi	24	24	Address the low byte or word of the generated carrier on little-endian i386.
+base/cvidc/sevid002.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid002.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid002.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid003.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid003.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid003.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid004.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid004.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,53,55,57,61,63,65,67	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid004.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,52,54,56,60,62,64,66,68	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid004.c	51,58-59	abi	3	3	Address the low byte or word of the generated carrier on little-endian i386.
+base/cvidc/sevid005.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid005.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid005.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid006.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid006.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid006.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid007.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid007.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid007.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid008.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid008.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid008.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid009.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid009.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid009.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid010.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid010.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid010.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid011.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid011.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid011.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid012.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid012.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid012.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid013.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid013.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid013.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid014.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid014.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid014.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid015.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid015.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid015.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid016.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid016.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,62,64,66,68	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid016.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,61,63,65,67,71	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid016.c	57-58,60,69	display	12	53	Preserve odd/even plane A0, group stepping and dirty spans in CHAIN2 writes.
+base/cvidc/sevid016.c	59,70	cpu	2	4	Keep the parent activation live while the continuation reads its CopyLocalIUH frame.
+base/cvidc/sevid017.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid017.c	2,4,7,9,11,13,17,19,21,23,25,27,29,31,37,39,41,43,47,49,52,54,56,58,62,64,66,68,70,72,74,76	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid017.c	3,6,8,10,12,16,18,20,22,24,26,28,30,36,38,40,42,46,48,51,53,55,57,61,63,65,67,69,71,73,75,81	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid017.c	5,15,34,45,50,60,79	cpu	7	14	Keep the parent activation live while the continuation reads its CopyLocalIUH frame.
+base/cvidc/sevid017.c	14,32-33,35,44,59,77-78,80	display	31	152	Preserve odd/even plane A0, group stepping and dirty spans in CHAIN2 writes.
+base/cvidc/sevid018.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid018.c	2,4,6,8,12,14,17,19,21,23,27,29,31,33,35,37,39,41,47,49,51,53,57,59,62,64,66,68,72,74,76,78	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid018.c	3,5,7,11,13,16,18,20,22,26,28,30,32,34,36,38,40,46,48,50,52,56,58,61,63,65,67,71,73,75,77,79	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid018.c	9,24,42-43,45,54,69	display	33	151	Preserve odd/even plane A0, group stepping and dirty spans in CHAIN2 writes.
+base/cvidc/sevid018.c	10,15,25,44,55,60,70	cpu	7	14	Keep the parent activation live while the continuation reads its CopyLocalIUH frame.
+base/cvidc/sevid019.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid019.c	2,4,6,10,17,31,37,45,47,54,67,69,71,75,77,81,83,85,87,91,93,97,99,101,103,107,109,113,115,117,119,123	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid019.c	3,5,9,16,30,36,44,46,53,66,68,70,74,76,80,82,84,86,90,92,96,98,100,102,106,108,112,114,116,118,122,124	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid019.c	7-8,11-15,18-19,21-22,24,26,28-29,32-35,38-43,48-52,55-65,72,78,88,94,104,110,120	display	132	409	Preserve odd/even plane A0, group stepping and dirty spans in CHAIN2 writes.
+base/cvidc/sevid019.c	20,23,25,27,73,79,89,95,105,111,121	cpu	14	25	Keep the parent activation live while the continuation reads its CopyLocalIUH frame.
+base/cvidc/sevid020.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid020.c	2,6,8,10,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,81	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid020.c	3,11-12,14-16,18,20-21,23-25	display	26	62	Preserve odd/even plane A0, group stepping and dirty spans in CHAIN2 writes.
+base/cvidc/sevid020.c	4,13,17,19,22	cpu	5	10	Keep the parent activation live while the continuation reads its CopyLocalIUH frame.
+base/cvidc/sevid020.c	5,7,9,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80,82	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid021.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid021.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid021.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid022.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid022.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid022.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid023.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid023.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid023.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid024.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid024.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,51,54,57,60,62,64,66,68	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid024.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,50,53,56,59,61,63,65,67,69	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid024.c	49,52,55,58	hardware	4	4	Select the requested byte of a scalar plane group from the low two offset bits.
+base/cvidc/sevid025.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid025.c	2,4,6,8,10,12,14,16,20,24,28,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid025.c	3,5,7,9,11,13,15,19,23,27,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid025.c	17-18,21-22,25-26,29-30	hardware	8	8	Select the requested byte of a scalar plane group from the low two offset bits.
+base/cvidc/sevid026.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid026.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid026.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid027.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid027.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid027.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid028.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid028.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid028.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid029.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid029.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid029.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sevid030.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sevid030.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46	performance	23	23	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sevid030.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47	performance	0	23	Restore the caller frame without freeing automatic storage.
+base/cvidc/sinit011.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sinit011.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40	performance	20	20	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sinit011.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41	performance	0	20	Restore the caller frame without freeing automatic storage.
+base/cvidc/sinit012.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sinit012.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64	performance	32	32	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sinit012.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65	performance	0	32	Restore the caller frame without freeing automatic storage.
+base/cvidc/sinit013.c	1	performance	1	0	Per-invocation storage fits the largest generated local frame, including nested entries.
+base/cvidc/sinit013.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58	performance	29	29	Bind LocalIUH to invocation storage without allocating on the heap.
+base/cvidc/sinit013.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59	performance	0	29	Restore the caller frame without freeing automatic storage.
+base/cvidc/vglfunc.c	1	abi	3	0	IFN1 declares generated function prototypes here. A K&R definition expansion is invalid.
+base/disks/diskbios.c	1	hardware	2	2	Split the disk sector count into CX and DX at the 16-bit boundary.
+base/disks/fdisk.c	1-2	snapshot	92	0	Encode private disk command functions and pending pause and interrupt callbacks as archive IDs.
+base/disks/fla.c	1-3	snapshot	73	0	Preserve FDC command and result state plus pending interrupt callback.
+base/disks/gfi_mpty.c	1	hardware	3	0	Return drive and head in ST3 for sense-drive-status on an empty floppy.
+base/inc/dma.h	1	abi	1	0	Expose the existing adaptor to the device archive outside the inactive NTVDM header branch.
+base/inc/egacpu.h	1	abi	2	1	Match the generated C-VID global carrier instead of the VGA_GLOBALS view.
+base/inc/egaports.h	1	abi	1	0	Declare the per-line EGA pel panning accessor used during presentation.
+base/inc/gvi.h	1	display	1	0	Preserve the character and attribute lanes when mapping odd/even display offsets.
+base/inc/ica.h	1	format	0	1	GCC rejects the DOS EOF byte after the final directive.
+base/inc/sas.h	1	abi	1	1	Match Length_of_M_area to the PHY_ADDR definition. IU32 and IHPE have distinct C types on x86.
+base/inc/sndblst.h	1	abi	1	1	SbTerminate reports success to the owner of Sound Blaster teardown.
+base/inc/sndblst.h	2	audio	1	0	Define DSP command 0x36 for timestamped MIDI polling in UART mode.
+base/inc/tape_io.h	1	format	0	1	Remove the trailing DOS EOF byte that GCC parses as a stray character.
+base/keymouse/keyba.c	1,3	snapshot	93	0	Persist keyboard FIFO, anomalous scan sequence and private interrupt and refill events.
+base/keymouse/keyba.c	2	hardware	1	0	Return the keyboard controller input port for command 0xc0.
+base/keymouse/keyba.c	4	hardware	1	0	Clear the keyboard PIC request when withdrawing the device interrupt.
+base/keymouse/mouse.c	1-2	snapshot	46	0	Archive private InPort button and movement state.
+base/keymouse/mouse.c	3-4	hardware	5	0	Define inactive port reads and initialize button and delta latches on reset.
+base/keymouse/ppi.c	1,4	snapshot	19	0	Initialize and preserve the PIT channel two gate latch on restart.
+base/keymouse/ppi.c	2-3	audio	0	12	Forward speaker control to the port endpoint without duplicating the old sound toggle.
+base/system/at_dma.c	1-2,8-13	hardware	23	13	Pass transfer width to descending DMA copies so word bytes stay in order.
+base/system/at_dma.c	3-4	audio	2	2	Decode the channel from address and count ports before refreshing Sound Blaster DMA.
+base/system/at_dma.c	5-6	hardware	2	2	Include address zero before splitting a descending transfer at wrap.
+base/system/at_dma.c	7	snapshot	4	0	Export the live adaptor for the Compat DMA archive.
+base/system/cmos.c	1,3	host	2	4	Obtain drive type from the configured fixed disk instead of a constant.
+base/system/cmos.c	2,5	snapshot	85	0	Preserve RTC register state, host time and three pending clock callbacks.
+base/system/cmos.c	4	hardware	2	0	Reinitialize RTC register B at reset.
+base/system/ica.c	1-2,4,7	snapshot	95	6	Expose private ICW sequences to PIC capture and restore with ISR depth and EOI state.
+base/system/ica.c	3,5	hardware	7	1	Honor delayed lines and lower the CPU request when the master loses its pending IRQ.
+base/system/ica.c	6	host	3	6	Disable NT IRET hook programming for the standalone PIC.
+base/system/quick_ev.c	1,8-15	timing	15	8	Saturate wide time and instruction conversions and preserve the minimum nonzero deadline.
+base/system/quick_ev.c	2,4	snapshot	210	0	Preserve queue order, handles, hash chains and callbacks for both event lists.
+base/system/quick_ev.c	3,5-7,16,18	timing	18	10	Expose calibration state to reset and rebaseline active CCPU timing.
+base/system/quick_ev.c	17,25	timing	14	2	Rescale the pending countdown after the calibration ratio changes.
+base/system/quick_ev.c	19-24	timing	37	23	Discard stale samples before averaging and use wide intermediates for observed rates.
+base/system/rom.c	1	hardware	1	1	Load the option ROM segment without narrowing CS to one byte.
+base/system/timer.c	1	snapshot	1	0	Archive PIT counters and activation ages with stable state, action and callback IDs.
+base/system/timer.c	2-3	timing	4	0	Nonzero PIT delays must survive integer rounding to avoid immediate recurrence.
+base/system/timer.c	4-6	timing	6	1	Estimated counter samples cannot establish a real wrap when host ticks have not advanced.
+base/system/timer.c	7	hardware	1	1	Start PIT channel two with the speaker gate low.
+base/system/timer.c	8	snapshot	262	0	PIT table indices are stable archive IDs. Zero denotes no callback.
+base/system/unexp_nt.c	1	format	0	1	Remove the trailing DOS EOF byte that GCC parses as a stray character.
+base/video/ega_prts.c	1	snapshot	5	0	Read private sequencer reset byte for video controller capture.
+base/video/ega_prts.c	2	hardware	1	1	SetWritePointers selects C-VID writes for the current EGA chain state.
+base/video/ega_read.c	1	abi	3	3	Match C-VID byte and word IU32 results and the void string read.
+base/video/ega_read.c	2	hardware	2	0	Load CHAIN2 compare and care plane masks before read mode 1.
+base/video/ega_read.c	3	hardware	2	2	Extend CHAIN4 masks to all four bytes consumed by C-VID.
+base/video/ega_vide.c	1	hardware	12	0	Recover virtual 8086 VGA scan count from CRTC vertical, overflow and control bits while preserving the index.
+base/video/ega_writ.c	1	abi	1	1	Pass the complete IU16 word to fill_word_ev_glue.
+base/video/ega_writ.c	2-3	hardware	2	2	Refresh write pointers even when rotation returns to zero.
+base/video/egawrtm0.c	1-2	hardware	2	2	Map odd/even offsets to four-plane groups without halving the address.
+base/video/egawrtm0.c	3	hardware	1	1	Advance eight bytes for a word crossing to the next even group.
+base/video/egawrtm0.c	4	hardware	1	1	Preserve odd/even address spacing on mode 0 writes.
+base/video/egwrtm12.c	1-2	hardware	2	2	Use paired plane-group addresses for mode 1 latch writes.
+base/video/egwrtm12.c	3-4	hardware	2	2	Write the next even group at offset plus eight for latch planes 0 and 2.
+base/video/egwrtm12.c	5	hardware	1	1	Preserve mode 2 paired byte address.
+base/video/egwrtm12.c	6	hardware	1	1	Test the plane 2 bit rather than the plane 3 bit on a plane 2 write.
+base/video/egwrtm12.c	7	hardware	1	1	Preserve mode 2 paired word address.
+base/video/egwrtm12.c	8-11	hardware	4	4	Use the next even group for both logical and direct high-byte writes.
+base/video/gfx_updt.c	1-8	display	15	19	Scan byte-aligned rows and round dirty spans outward without overwriting a neighbouring sentinel.
+base/video/gfx_updt.c	9-15	display	22	50	Examine both V7 rows before clearing shared dirty groups on strides not divisible by four.
+base/video/gfx_updt.c	16-18	display	4	4	Carry the start alignment into EGA paint addresses and dirty group clearing.
+base/video/gfx_updt.c	19-21	display	5	5	Compare interleaved character and attribute pairs eight bytes apart.
+base/video/gfx_updt.c	22-23	display	2	2	Copy the same CHAIN2 cell spacing into the dirty text shadow.
+base/video/gfx_updt.c	24	abi	1	1	Supply a one-row height when repainting the old cursor cell.
+base/video/gfx_updt.c	25-37	display	13	13	Address wrapped and split text segments through CHAIN2 for both full and dirty scans.
+base/video/gfx_updt.c	38-43	display	6	6	Track both halves of split text with interleaved plane strides.
+base/video/gfx_updt.c	44-48	display	5	5	Restart wrapped text addressing at CHAIN2 offset zero.
+base/video/gfx_updt.c	49	display	9	0	Validate guest text stride, plane extent and dirty record capacity before indexing rows.
+base/video/gfx_updt.c	50-53	display	4	4	Match full text, dirty text and cursor attribute lookups to the CHAIN2 aperture.
+base/video/gfx_updt.c	54-65	display	12	12	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	66	display	41	0	Mark adjacent panned pixels across bank boundaries and repaint wrapped split rows before clearing shared groups.
+base/video/gfx_updt.c	67-71	display	7	6	Use byte strides and source scanline counts for split and wrapped EGA with pel panning.
+base/video/gfx_updt.c	72-78	display	10	16	Paint wrapped prefixes and separately align both dirty spans at the split.
+base/video/gfx_updt.c	79-85	display	9	8	Track panned groups and byte-aligned clear and repaint ranges for split EGA.
+base/video/gfx_updt.c	86-88	display	4	4	Carry VGA start alignment into packed pixel addresses and dirty clearing.
+base/video/gfx_updt.c	89-93	display	6	6	Cover partial edge groups and use aligned search only for aligned screen bases and strides.
+base/video/gfx_updt.c	94-99	display	8	8	Compute split VGA ranges in bytes with the lower pane starting at zero.
+base/video/gfx_updt.c	100-104	display	6	5	Include panned neighbours and both edges of partial dirty groups in EGA repaint.
+base/video/gfx_updt.c	105-109	display	7	6	Compute wrapped EGA rows in source units and include screen base in the crossing row.
+base/video/gfx_updt.c	110-113	display	10	6	Search separate ranges around wrap and clear both portions of the crossing row.
+base/video/gfx_updt.c	114-117	display	7	7	Measure the scroll rectangle with the physical CHAIN2 cell and row strides.
+base/video/gfx_updt.c	118-122	display	8	8	Copy upward and blank vacated rows using interleaved text cells.
+base/video/gfx_updt.c	123-127	display	8	8	Copy downward and blank vacated rows using interleaved text cells.
+base/video/gfx_updt.c	128	hardware	1	1	Select CHAIN2 graphics dirty marking rather than leaving the previous callback active.
+base/video/v7_ports.c	1	hardware	1	1	Select packed V7 banks by sequencer chaining and 256-colour mode.
+base/video/v7_video.c	1	hardware	1	1	Exclude the preserve-memory flag when validating a V7 mode.
+base/video/vga_mode.c	1	display	1	1	Recognize sequencer-selected packed 256-colour scanout.
+base/video/vga_mode.c	2-3	display	2	2	Exclude packed pixels from legacy chained planar sizing.
+base/video/vga_prts.c	1-2	snapshot	4	0	Declare video archive types, emulated mode and private EGA reset access.
+base/video/vga_prts.c	3-6	hardware	5	23	Apply cursor disable and inclusive end scanline even on a disable-only CRTC write.
+base/video/vga_prts.c	7	display	2	0	Redraw when underline location changes.
+base/video/vga_prts.c	8	hardware	1	1	Refresh C-VID write pointers after a VGA register state change.
+base/video/vga_prts.c	9-11	display	12	0	Resolve pel panning per scanline and invalidate changes to pan or split reset mode.
+base/video/vga_prts.c	12	snapshot	161	0	Serialize private VGA and V7 selectors, registers and latches without losing the live index.
+base/video/vga_vide.c	1	hardware	13	0	Restore six-bit BIOS DAC mode via V7 sequencer while preserving its lock and index.
+base/video/video.c	1-5	hardware	5	4	Use BIOS mode text aperture and bounds for scrolling despite live graphics mapping.
+base/video/video.c	6	hardware	1	1	The scroll callback can be skipped below screen base so fallback moves must still run.
+base/video/video.c	7-11	hardware	5	5	Use BIOS text mode start for scroll, cursor and character access.
+base/video/video.c	12-13	hardware	2	2	Keep paired odd/even plane spacing for XOR and direct dot writes.
+base/video/video.c	14	subset	0	6	Standalone text output has no NTVDM stream_io buffer or flush consumer.
+base/video/video.c	15-16	hardware	2	2	Teletype character and attribute accesses use the BIOS text aperture.
+host/inc/cfpu_def.h	1	abi	2	0	Local ABI note identifies the host byte order dependency of CCPU floating point overlays.
+host/inc/cfpu_def.h	2-7	cpu	5	5	FP32 and FP64HI require low mantissas and high sign bits on i386. FP80SE also places sign last.
+host/inc/cfpu_def.h	8-13	cpu	3	3	FP64, FPU_I64 and FP80 expose the low word first for CCPU numeric conversion on i386.
+host/inc/host_cpu.h	1-2	cpu	1	1	Put the low byte first in the x86 register overlay so AH and AL select the correct halves.
+host/inc/host_def.h	1	subset	0	1	Standalone startup omits NTVDM base services and their NT host dependencies.
+host/inc/host_def.h	2	cpu	0	1	Selecting CPU_30_STYLE here would override the SPC486 CPU profile and hit excluded host_cpu bodies.
+host/inc/nt_graph.h	1	abi	2	1	Share the per-line pan parameter and four-plane group reader with the EGA painters.
+host/inc/nt_sb.h	1	abi	1	0	Provide the Compat MIDI port and lib_status used by the sound translation units.
+host/inc/nt_sb.h	2	abi	1	1	BufferMidi returns submission status to VsbByteOut for handling MIDI queue pressure.
+host/inc/nt_sb.h	3	debug	0	1	Keep REPORT_SB_MODE disabled because the NTVDM display diagnostics are excluded.
+host/inc/nt_sb.h	4	abi	19	0	Declare the device service, mixer, reset and run state calls shared across platform and SB units.
+host/src/nt_cga.c	1	subset	1	0	Disable BIGWIN locally because the selected CGA renderer uses standard surfaces only.
+host/src/nt_cga.c	2	display	1	1	Read text through the odd/even screen address mapping.
+host/src/nt_cga.c	3	host	4	0	Prepare the active text buffer at live dimensions before writing.
+host/src/nt_cga.c	4-5	display	8	46	Gather each interleaved text pair into a contiguous row with the current width.
+host/src/nt_cga.c	6	abi	1	1	Remove a trailing call argument separator rejected by GCC.
+host/src/nt_cga.c	7-8	display	3	3	Alternate one and seven byte steps between interleaved CGA graphics bytes.
+host/src/nt_ega.c	1-2	display	9	3	Clip doubled low-resolution output and source groups before the raster loop.
+host/src/nt_ega.c	3	display	2	1	Combine adjacent groups using per-line pel panning in low resolution.
+host/src/nt_ega.c	4-5	display	9	3	Clip vertically doubled output and source groups before medium rendering.
+host/src/nt_ega.c	6	display	2	1	Pass the split-aware pel pan to medium colour conversion.
+host/src/nt_ega.c	7-8	display	9	3	Clip high-resolution output and source groups before rendering.
+host/src/nt_ega.c	9	display	2	1	Pass the split-aware pel pan to high colour conversion.
+host/src/nt_graph.c	1	abi	1	0	Expose the live DAC width to palette conversion.
+host/src/nt_graph.c	2	abi	5	5	Match static linkage of local definitions under GCC.
+host/src/nt_graph.c	3	subset	0	7	Omit the NTVDM STREAM_IO flush loop without a standalone stream buffer.
+host/src/nt_graph.c	4	display	1	1	Select V7 packed paint by sequencer chaining inside 256-colour mode.
+host/src/nt_graph.c	5	display	3	0	Use the actual byte width of V7 high-resolution scanout.
+host/src/nt_graph.c	6-8	display	7	6	Scale six-bit DAC entries only, preserving eight-bit palette output on both paths.
+host/src/nt_keycd.c	1	subset	0	3	KEY_EVENT_RECORD comes from Win32. Private NT runtime headers are unavailable.
+host/src/nt_keycd.c	2-3	hardware	2	2	Machine input supplies an 8-bit scan code. Equality with either table length is already outside that table.
+host/src/nt_keycd.c	4	subset	0	168	Machine input consumes scan codes directly and has no NT console BIOS-to-Unicode record conversion.
+host/src/nt_munge.c	1	abi	2	0	Import EGA_planes and the V7 bank-dependent wrap limit.
+host/src/nt_munge.c	2	display	15	0	Shift each plane across adjacent groups with display-bank wrap, retaining the zero-pan direct load.
+host/src/nt_munge.c	3-6	display	8	1	Feed panned bytes to both full-mask and selective LUT conversions.
+host/src/nt_sb.c	1,3	subset	0	4	Windows headers and local I/O replace unavailable private NT and VDD includes.
+host/src/nt_sb.c	2	host	2	1	Bind CPU shutdown status and the device snapshot layout used by MIDI and SB state.
+host/src/nt_sb.c	4	audio	85	0	Aggregate DSP and MIDI service on the executor and expose SB snapshot capture, prepare and restore.
+host/src/nt_sb.c	5-8	hardware	33	30	Validate and install SB, DMA and optional MPU ports in the adapter tables before marking attachment.
+host/src/nt_sb.c	9-12	host	15	4	Detach reports failures to its owner, disconnects registered ports and closes PCM and MIDI outputs.
+host/src/nt_sb.c	13-15	subset	0	230	Direct audio initialization replaces runtime WinMM symbol loading and VDD device activation.
+host/src/nt_sb.c	16,18,20,22	debug	0	4	Omit DisplaySbMode calls with NTVDM mode reporting excluded.
+host/src/nt_sb.c	17	audio	4	2	Pass MPU data through BufferMidi and propagate service failures via MidiStatus.
+host/src/nt_sb.c	19,21,23	audio	6	6	Reset parser and MPU mode through the owned MIDI stream without opening a second WinMM device.
+host/src/nt_sb.c	24	subset	0	100	Exclude NTVDM reinitialization and native host hooks. Machine lifecycle owns attach and teardown.
+host/src/nt_sbdsp.c	1-3	host	5	6	Replace private NT and VDD headers with PCM, guest memory, EOI, quick events and snapshot contracts.
+host/src/nt_sbdsp.c	4-6	hardware	26	1	Supply the local DMA descriptor, fixed 64 KiB block and transfer state shared by executor and snapshots.
+host/src/nt_sbdsp.c	7	hardware	2	1	Track unsupported UART mode separately so data bytes cannot become DSP commands.
+host/src/nt_sbdsp.c	8	abi	1	1	DmaDataToDsp reports block readiness to both start and auto-init paths.
+host/src/nt_sbdsp.c	9-13	audio	33	28	Service queued PCM and transfer stop on the executor. Expose status to SbService and snapshot preparation.
+host/src/nt_sbdsp.c	14	timing	10	3	Auto-init EOI starts the next guest DMA block only after the previous block has drained.
+host/src/nt_sbdsp.c	15-17	audio	23	7	Prepare PCM and EOI before activating a block. Unwind incomplete startup through StopDspTransfer.
+host/src/nt_sbdsp.c	18-19	audio	9	12	Clear output rate, speaker and suspension state after a successful PCM close.
+host/src/nt_sbdsp.c	20-22	audio	39	14	Track accepted and consumed samples across suspend and resume without replaying the consumed prefix.
+host/src/nt_sbdsp.c	23-25	audio	17	30	Apply time constant, rate changes and reset through the owned PCM output.
+host/src/nt_sbdsp.c	26-28	audio	6	33	Apply mixer changes to MIDI and PCM with the DSP speaker gate.
+host/src/nt_sbdsp.c	29-36	timing	72	45	Schedule and cancel guest completion events against PCM playback progress and drive block IRQ delivery.
+host/src/nt_sbdsp.c	37-39	snapshot	115	12	Capture and restore the DSP transfer, DMA and command state and expose its completion callback to the archive.
+host/src/nt_sbdsp.c	40-41	hardware	5	9	Initialize the DMA adapter and channel for direct guest transfers without a VDD wave heap.
+host/src/nt_sbdsp.c	42,58	snapshot	0	4	Move block and table command partial state to file scope for capture and restore.
+host/src/nt_sbdsp.c	43-44,48	hardware	14	1	Consume DSP MIDI command bytes separately from the supported MPU output path.
+host/src/nt_sbdsp.c	45,50,60,62	hardware	10	4	Honor 8237 decrement mode when advancing a guest DMA address.
+host/src/nt_sbdsp.c	46,49,51-52	audio	4	8	Start single or auto-init PCM transfers on the executor without the XP wave worker.
+host/src/nt_sbdsp.c	47,59,61	hardware	4	3	Write guest DMA bytes through sas_PWS instead of treating a guest address as a host pointer.
+host/src/nt_sbdsp.c	53-57	hardware	2	19	Reset the executor transfer and command state without waiting on VDD wave thread events.
+host/src/nt_sbdsp.c	63-64	abi	2	49	DmaDataToDsp returns block readiness to the executor. Auto-init EOI now uses the executor callback above.
+host/src/nt_sbdsp.c	65-67	hardware	17	78	Read a bounded DMA block through SAS with 8237 address wrap and decrement.
+host/src/nt_sbdsp.c	68-71	hardware	14	37	Track guest progress increments per DMA query without a WinMM wave header ring.
+host/src/nt_sbdsp.c	72	audio	3	10	Apply the DSP speaker gate through SbApplyMixer on the active PCM stream.
+host/src/nt_sbdsp.c	73	audio	0	9	Pause executor delivery without querying WinMM playback position.
+host/src/nt_sbdsp.c	74	hardware	2	2	Derive the physical address through dma_system_address using the same channel and page as block reads.
+host/src/nt_sbdsp.c	75-82	hardware	10	19	Advance polled DMA offsets with direction and wrap on executor-owned state without WinMM polling or locking.
+host/src/nt_sbdsp.c	83-86	audio	13	139	Queue PCM in bounded submissions and retain the accepted offset across output backpressure.
+host/src/nt_sbdsp.c	87-88	timing	1	349	Remove native wave worker startup and clear registration when leaving auto-init EOI mode.
+host/src/nt_sbfm.c	1	subset	0	3	Drop private NT headers unavailable in the standalone target.
+host/src/nt_sbfm.c	2-3	snapshot	13	1	Preserve the selected AdLib register and FM status across restore through the device snapshot contract.
+host/src/nt_sbfm.c	4	subset	0	100	Exclude native FM device opening. The modeled register status remains available through FMStatusRead.
+host/src/nt_sbmid.c	1	snapshot	1	0	Import the MIDI snapshot layout for parser and channel state.
+host/src/nt_sbmid.c	2-3	audio	3	13	Keep bounded SysEx data, pending realtime bytes and parser state across partial submissions.
+host/src/nt_sbmid.c	4-8	snapshot	68	35	Capture and restore MIDI parser, channel and note state for replay on resume.
+host/src/nt_sbmid.c	9-12	audio	40	26	Track held notes and pedals as messages complete and prune released notes.
+host/src/nt_sbmid.c	13-17	audio	66	10	Restore active notes and controllers on resume and reset parser state without WinMM buffer allocation.
+host/src/nt_sbmid.c	18-21	audio	29	162	Preserve pending realtime and SysEx order while handling interruptions and bounded packet size.
+host/src/nt_sbmid.c	22-26	audio	12	43	Decode status, SysEx and system common lengths for the stream backend.
+host/src/nt_sbmid.c	27-31	audio	6	39	Maintain running status and submit complete messages while preserving partial commands.
+host/src/nt_sbmid.c	32-35	audio	18	61	Return submit status to the executor and clear pending bytes only after successful delivery.
+host/src/nt_sbmxr.c	1-2	snapshot	19	0	Archive mixer selection and master, FM, CD and voice settings for SB restore.
+host/src/nt_sbmxr.c	3-5	audio	9	0	Refresh live stream gains after guest mixer writes.
+host/src/nt_sbmxr.c	6	audio	13	0	Convert hardware attenuation fields to PCM and MIDI gains consumed by SbApplyMixer.
+host/src/nt_sound.c	1	subset	0	4	Exclude private NT runtime and kernel beep driver headers.
+host/src/nt_sound.c	2	abi	1	0	Avoid the Win32 PlaySound macro collision with the XP speaker function.
+host/src/nt_sound.c	3	host	1	0	Import executor-owned lock macros and the tone declaration from speaker_port.h.
+host/src/nt_sound.c	4-5,10-11	host	0	4	Run speaker shutdown and timer updates without NT session-zero restrictions.
+host/src/nt_sound.c	6-9	audio	1	70	Route LazyBeep through the Compat tone port without opening the NT beep device or issuing kernel controls.
+host/src/nt_vga.c	1-2	display	5	0	Bound doubled packed pixels by source capacity and the destination rectangle before scaling.
+host/src/nt_vga.c	3-5	display	11	8	Bound grouped pixels and source rows before doubling the medium-resolution height.
+host/src/nt_vga.c	6-7	display	5	0	Clip high-resolution grouped reads to source capacity before destination sums.
+host/src/nt_vga.c	8-9	display	8	1	Use actual V7 surface dimensions and packed source stride instead of the fixed 640 by 400 limit.

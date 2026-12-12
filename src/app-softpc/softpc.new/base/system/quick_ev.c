@@ -1377,7 +1377,7 @@ calc_q_time_for_inst IFN1(IU32, inst)
 	if (time == 0 && inst != 0)
 		return(1);
 	else
-		return (IU32)time;
+		return(time);
 #endif /* SYNCH_TIMERS */
 }
 
@@ -1532,7 +1532,6 @@ recalibrate_q_ratio IFN0()
 	/* timestamp for next recalc period */
 	host_q_write_timestamp(&previous_tstamp);
 }
-
 
 
 

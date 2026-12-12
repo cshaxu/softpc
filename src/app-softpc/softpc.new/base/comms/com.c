@@ -2136,7 +2136,6 @@ void com_close IFN1(int, adapter)
 #endif /* !PROD */
 /********************************************************/
 
-
 Q_CALLBACK_FN __const__ softpc_event_serial_receive = recv_char;
 Q_CALLBACK_FN __const__ softpc_event_serial_send = do_wait_on_send;
 

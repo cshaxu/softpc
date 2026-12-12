@@ -334,7 +334,6 @@ void DbgOut(LPSTR lpszFormat, ...);
 #endif
 
 
-
 void ResetMidiParser(void);
 lib_status SendMidiRequest(void);
 lib_status SbGetStatus(void);

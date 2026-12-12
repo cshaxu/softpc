@@ -490,4 +490,3 @@ IMPORT VOID dma_enquire IPT3(half_word, channel, sys_addr *, address, word *, le
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	/* NTVDM */
 DMA_ADAPT *dmaGetAdaptor(void);
-

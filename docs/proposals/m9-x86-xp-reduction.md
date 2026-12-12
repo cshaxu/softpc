@@ -149,3 +149,71 @@ verbatim in the corresponding XP files and 22 preserve the original
 tabs on low-lane edits. No user media or INI changes.
 
 [S3 delivery and closure](../history/M9-T101-S3-reduction.md) records the neutral restorations.
+
+## S4 parallel review
+
+Freeze all 476 [S3 paths](../etc/evidence/softpc/m9-t101-s3-dir.tsv)
+in ledger order. Independently project selected x86 bodies using S2
+measurement and match each path before implementation. Assign each U0
+block a purpose and concrete reason. Record unchanged, unreached,
+retained, simplified or restored results. Reconcile both file and line
+counts after each repair, preserving guest behavior and performance.
+The coordinator owns all edits and review after delivery.
+
+### S4 P1 audit
+
+The [directory table](../etc/evidence/softpc/m9-t101-s4-dir.tsv) follows
+the pinned manifest. Both traces used the S2 projection with 601 successful
+preprocessing jobs, 470 reached files and 2275 observed arms. Every pre-edit
+file matched S3 P4. Six paths were unreached, 361 matched XP in the
+projection, 97 differing files were retained and 12 were simplified.
+
+The [purpose table](../etc/evidence/softpc/m9-t101-s4-sites.tsv) numbers
+post-edit Git -U0 blocks from one within each projected file. Commas and
+inclusive ranges group blocks with one reason. A mixed block takes its
+primary role. Three reviewers covered 213 CPU and device, 229 graphics
+and 211 host and sound blocks before edits. The coordinator checked the
+2379 generated blocks. These include 34 activation buffers, 1062 bindings,
+1062 releases, 38 continuation lifetimes, 58 lane corrections, 33 read,
+12 scalar copy and 80 odd/even write blocks. Keep both the performance
+work and the corrected guest semantics.
+
+| Selected XP delta | Before | After | Reduction |
+| --- | ---: | ---: | ---: |
+| Added | 4797 | 4731 | 66 |
+| Deleted | 5881 | 5805 | 76 |
+| Total lines | 10678 | 10536 | 142 |
+| U0 | 3032 | 3011 | 21 |
+| U3 | 2712 | 2712 | 0 |
+
+- Remove eight redundant blank lines in com.c, dma.h, quick_ev.c,
+  nt_sb.h, nt_sb.c (two), nt_sbfm.c and nt_sbmxr.c. Move three notes
+  about DR6, odd/even lanes and PIT IDs to their entries. Keep required
+  I/O carrier and endian ABI markers in egacpu.h and cfpu_def.h.
+- Restore XP return spelling in calc_q_time_for_inst. The IU32 return
+  performs the same conversion after saturation. Keep nonzero rounding.
+- Restore DmaDataToDsp declaration layout, parameter spelling and routine
+  documentation. Keep static IBOOL and describe the actual result. One
+  function realigns surrounding code, accounting for 18 fewer U0 blocks
+  and 125 fewer XP lines. No change to DMA access or playback.
+- Restore the original coordinate checks in nt_vga_graph_std and
+  nt_vga_hi_graph_std. Test sizes, capacity and stride before subtraction
+  and division. All predicates use plain values, traces compile out in
+  PROD and the same union of rejected inputs returns. Keep all other
+  early guards because clipping first could subtract INT_MIN before
+  rejecting an empty rectangle. Two fewer blocks and four fewer lines.
+
+These 15 logical edits give a repository source diff of +31/-21.
+The optimized assembly matched byte for byte for quick_ev, timer, com,
+nt_sb, nt_sbdsp, nt_sbfm and nt_sbmxr. VGA assembly changed. The existing
+verify_painter_bounds cases exercise all seven painters with empty and
+negative extents, INT_MAX, the last group, capacity and destination edges.
+The 363 purpose rows cover all 3011 remaining blocks exactly once and
+their added and deleted totals agree with every directory entry.
+
+Two cached x86 test builds stamped 07:53:58 and 07:54:35 on 2026-12-12.
+The previous executable failed the new timestamp check as expected.
+Build.cmd published at 07:54:44. The package and published binary matched
+SHA-256 `093108d13e510fc9f1f706db26f7d1715fcd433417ff2602765e65edf869ec62`.
+All 182 units, 15 checks and seven background integrations passed, followed
+by five desktop and three native audio integrations. No skips.

@@ -63,7 +63,6 @@ void softpc_device_snapshot_restore_sb_mixer(const softpc_device_sb_mixer_state 
     MixerSettings.VoiceVolume = state->voice;
 }
 
-
 VOID
 MixerDataRead(
     BYTE * data

@@ -83,9 +83,7 @@ void nt_vga_graph_std(int offset, int screen_x, int screen_y,
     }
 
     /* If the image is completely outside the display area do nothing. */
-    if (width <= 0 || height <= 0 ||
-        screen_x >= max_width || screen_y >= max_height ||
-        offset >= 4 * EGA_PLANE_SIZE || get_bytes_per_line() <= 0)
+    if ((screen_x >= max_width) || (screen_y >= max_height))
     {
         sub_note_trace2(EGA_HOST_VERBOSE,
                         "VDM: nt_vga_graph_std() x=%d y=%d",
@@ -97,6 +95,8 @@ void nt_vga_graph_std(int offset, int screen_x, int screen_y,
      * If image partially overlaps display area clip it so we don't start
      * overwriting invalid pieces of memory.
      */
+    if (width <= 0 || height <= 0 || offset >= 4 * EGA_PLANE_SIZE || get_bytes_per_line() <= 0)
+        return;
     width = min(width, 4 * EGA_PLANE_SIZE - offset);
     if (screen_x + width > max_width)
         width = max_width - screen_x;
@@ -846,9 +846,7 @@ void nt_vga_hi_graph_std(int offset, int screen_x, int screen_y,
     }
 
     /* If the image is completely outside the display area do nothing. */
-    if (width <= 0 || height <= 0 ||
-        screen_x >= max_width || screen_y >= sc.PC_W_Height ||
-        offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
+    if ((screen_x >= max_width) || (screen_y >= sc.PC_W_Height))
     {
         sub_note_trace2(EGA_HOST_VERBOSE,
                         "VDM: nt_vga_hi_graph_std() x=%d y=%d",
@@ -860,6 +858,8 @@ void nt_vga_hi_graph_std(int offset, int screen_x, int screen_y,
      * If image partially overlaps display area clip it so we don't start
      * overwriting invalid pieces of memory.
      */
+    if (width <= 0 || height <= 0 || offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
+        return;
     width = min(width, EGA_PLANE_SIZE - offset);
     if (screen_x + width > max_width)
         width = max_width - screen_x;

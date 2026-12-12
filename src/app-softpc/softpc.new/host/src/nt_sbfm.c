@@ -56,7 +56,6 @@ void softpc_device_snapshot_restore_sb_fm(const softpc_device_sb_fm_state *state
     Status = state->status;
 }
 
-
 VOID
 ResetFM(
     VOID

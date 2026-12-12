@@ -2470,7 +2470,6 @@ void    timer_post IFN0()
 Q_CALLBACK_FN __const__ softpc_event_timer_clear_too_soon = timer_no_longer_too_soon;
 Q_CALLBACK_FN __const__ softpc_event_timer_multiple_interrupts = timer_multiple_ints;
 
-/* Array indices are the existing archive IDs. Zero represents no callback. */
 typedef STATE_FUNCTION (*SNAPSHOT_TIMER_STATE_FUNCTION) IPT2(int, signal,
     half_word, value);
 typedef UNBLOCK_FUNCTION (*SNAPSHOT_TIMER_ACTION) IPT0();
