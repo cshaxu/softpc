@@ -128,7 +128,6 @@ const softpc_device_inport_mouse_state *state;
         (state->last_button_right != 0 && state->last_button_right != 1) ||
         state->delta_x < -128 || state->delta_x > 127 ||
         state->delta_y < -128 || state->delta_y > 127 ||
-        state->startup_interrupt_bursts > 5 ||
         (state->id_toggle != 0 && state->id_toggle != 1))
         return FALSE;
     button_left = state->button_left;

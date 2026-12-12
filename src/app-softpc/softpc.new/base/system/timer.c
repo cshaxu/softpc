@@ -2782,10 +2782,7 @@ int index;
     SNAPSHOT_TIMER_STATE_FUNCTION gate_state;
 
     if (saved->mode < INT_ON_TERMINALCOUNT || saved->mode > HW_TRIG_STROBE ||
-        (saved->bcd != BINARY && saved->bcd != BCD) ||
-        saved->read_load < LATCH || saved->read_load > RL_LMSB ||
-        saved->new_count != AVAILABLE && saved->new_count != USED ||
-        saved->trigger != LEVEL && saved->trigger != EDGE)
+        saved->read_load < LATCH || saved->read_load > RL_LMSB)
         return FALSE;
     state = snapshot_timer_state_function(saved->state);
     prior_state = saved->state_prior_wait == 0 ? NULL :

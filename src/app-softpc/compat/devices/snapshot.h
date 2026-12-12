@@ -121,7 +121,7 @@ int softpc_device_snapshot_restore_serial_host(
     const softpc_device_serial_host_state *state);
 void softpc_device_snapshot_capture_parallel_controller(
     softpc_device_parallel_controller_state *state);
-int softpc_device_snapshot_restore_parallel_controller(
+void softpc_device_snapshot_restore_parallel_controller(
     const softpc_device_parallel_controller_state *state);
 int softpc_device_snapshot_capture_parallel_host(
     softpc_device_parallel_host_state *state);

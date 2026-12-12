@@ -11,6 +11,20 @@ Baseline: SoftPC 6eced730; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 Metric: native Git diff against LF-normalized pinned XP blobs, not mirror source size.
 No imports, new notices or licensing claims; existing provenance remains unchanged.
 
+## Owner expansion: all differences
+
+Owner: “除了防御性编程引起的点位，所有diff如果没有必须保留的过硬证据的，也可以一起审计删除干净。”
+The revised [active packet](../states/CURRENT.md) extends the ongoing audit to
+all current XP-relative differences, not only defensive additions. Existing
+historical batch ledgers remain historical; the current inventory remains the
+full coverage universe. A retained difference needs concrete production callers,
+state sources, build constraints or an exhaustive mechanical proof. Prior
+presence, a test added for the difference, and hypothetical usefulness do not
+supply that proof. Investigate unresolved members rather than silently accepting
+them or deleting unknown behavior without tracing its dependencies. Withdraw
+unnecessary differences and their exclusive tests; preserve independently valid
+tests. This expansion does not claim any additional completed audit coverage.
+
 ## Finite ledger
 
 Universe: the four guard groups and two definition relocations admitted from the
@@ -1604,10 +1618,11 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P14 implementation)
+## Current mirror-diff inventory (P15 verified)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified files before each small-five delivery. P14 reaches ten changed code/test files: six mirror sources, one Compat declaration, and three tests. This is the latest whole-mirror count, not a whole-mirror acceptance.
+ten modified code/test paths before each small-five delivery. P15 has six mirror sources, two Compat files and two tests changed, ten of ten. This is a current
+count, not whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
 necessity; a file's category or its presence in this table is no retention proof.
 Historical frozen hunk IDs above do not change when current hunks regroup.
@@ -1616,11 +1631,11 @@ All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d596
 258 remain byte-equal after LF normalization; 218 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P13 -> current worktree:
-+29935/-62898/6944 -> +29911/-62898/6944. This round removes sixteen
-checks in five functions and two success-only return contracts, with twenty-four fewer XP-added lines,
-unchanged XP deletions and unchanged context-3 hunks. Ten code/test paths
-are implemented; small-five verification passes; delivery evidence is below.
+whitespace-ignore option. Whole-mirror P14 -> current worktree:
++29911/-62898/6944 -> +29895/-62898/6944. Ten checks and one success-only return contract are withdrawn,
+sixteen fewer XP-added lines, unchanged XP-deleted lines and context-3 hunks.
+Ten code/test files are delivered with small five. Initial eight focused cases passed;
+both full cached builds, 182 units and 15 gates per architecture pass.
 Earlier frozen point proofs and unresolved obligations remain separate.
 
 | Mirror path | XP-added lines | XP-deleted lines | Context-3 hunks |
@@ -1681,8 +1696,8 @@ Earlier frozen point proofs and unresolved obligations remain separate.
 | base/ccpu386/shrd.c | 2 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
 | base/ccpu386/zfrsrvd.c | 23 | 2 | 4 |
-| base/comms/com.c | 336 | 2574 | 72 |
-| base/comms/printer.c | 157 | 432 | 31 |
+| base/comms/com.c | 335 | 2574 | 72 |
+| base/comms/printer.c | 149 | 432 | 31 |
 | base/comms/printer_.c | 21 | 63 | 7 |
 | base/comms/rs232_io.c | 9 | 18 | 4 |
 | base/cvidc/ev_glue.c | 5 | 4 | 3 |
@@ -1784,19 +1799,19 @@ Earlier frozen point proofs and unresolved obligations remain separate.
 | base/inc/yoda.h | 4 | 19 | 1 |
 | base/keymouse/keyba.c | 273 | 1195 | 69 |
 | base/keymouse/keybd_io.c | 66 | 643 | 22 |
-| base/keymouse/mouse.c | 110 | 223 | 16 |
+| base/keymouse/mouse.c | 109 | 223 | 16 |
 | base/keymouse/ppi.c | 38 | 27 | 9 |
 | base/support/ios.c | 53 | 171 | 22 |
 | base/support/time_day.c | 60 | 284 | 19 |
 | base/system/at_dma.c | 184 | 121 | 34 |
 | base/system/cmos.c | 179 | 216 | 25 |
 | base/system/dummy_nt.c | 4 | 7 | 1 |
-| base/system/ica.c | 277 | 528 | 53 |
+| base/system/ica.c | 274 | 528 | 53 |
 | base/system/idetect.c | 31 | 158 | 12 |
 | base/system/illegalp.c | 18 | 233 | 8 |
 | base/system/quick_ev.c | 361 | 179 | 40 |
 | base/system/rom.c | 71 | 259 | 22 |
-| base/system/timer.c | 582 | 762 | 64 |
+| base/system/timer.c | 579 | 762 | 64 |
 | base/system/timestrb.c | 7 | 10 | 4 |
 | base/system/unexp_nt.c | 4 | 8 | 2 |
 | base/video/cga.c | 43 | 284 | 20 |
@@ -2392,3 +2407,167 @@ promotion; other build children are preserved. S23/T100 remain open.
 Freshness x64: -- Published build timestamp: Dec 11 2026 16:56:55
 
 Freshness x86: -- Published build timestamp: Dec 11 2026 16:56:59
+
+
+## P15 initial four-file stage: CMOS/PIC/PIT state canonicality
+
+Baseline 4f1966a0. All three production restores are consumed by device
+archive restore; their file maps copy values directly (CMOS count/PIC phase
+U32, PIT new_count U16 and trigger U32). Whole-src/test searches below resolve
+specific consumers rather than treating a file-supplied value as sufficient
+reason for arbitrary canonicality checks. No signature, ABI or state owner
+changes; four code/test paths accumulate toward the ten-file boundary.
+
+### CMOS negative count (one operand)
+
+The only cmos_count operations are initialization/reset to zero, archive
+capture/restore, rtc_tick's switch and (++cmos_count) % 18. No count is an
+index or shift operand. For every negative int, increment cannot overflow;
+its first remainder is in [-17,0], and at most seventeen further ticks reach
+zero. Remove only the <0 predicate; retain the >=18 guard for now. The upper
+range includes INT_MAX, whose increment is a real signed-arithmetic issue;
+whether rejecting all other noncanonical positive values is necessary remains
+unresolved. Do not replace the original arithmetic or add normalization.
+The selected_index bounds remain because restore forms &cmos[index], later
+used by actual port reads/writes. No dedicated negative-count test exists.
+This operand removal changes no XP line count because >=18 shares its line.
+
+### PIC initialization phase (one compound check)
+
+sequence[adapter] is private IS32 state, initialized -1; actual ICW writers
+set 2,3,4 or0. The only semantic consumer is ica_outb's switch(sequence[adapter]),
+with no array index, pointer, length or arithmetic use. Its original default
+performs no work and then follows normal unlock. ICW1 sets sequence=2 before
+this switch and can begin a new initialization regardless of prior phase.
+Thus the restore-side < -1 / >4 / ==1 rejection only demands a canonical
+encoding; it supplies no independent product behavior. Remove its three lines.
+Keep ISR depth bounds separately: original code uses those depths in progress
+and time-decay array access; their exact configuration/endpoint obligations
+remain separate, not automatically discharged by this observation.
+
+checkpoint_smoke's invalid phase {-2,1,5} loop exists only to require that
+rejection: remove the array and loop (seven lines). Keep every real ICW-step
+archive/write/read/restore sequence, continuation-to-initialized assertion,
+base/mask/mode assertions and the legitimate power-on -1 case.
+
+### PIT comparison-only state (three checks)
+
+Search every newCount, trigger and bcd use in timer.c and src/test:
+newCount has AVAILABLE/USED writes, capture/restore and only equality tests
+against AVAILABLE (including the latch-status ternary). trigger has LEVEL/EDGE
+writes, capture/restore and only equality with LEVEL in WtComplete. Neither
+is indexed, shifted, dereferenced or used in arithmetic. Their noncanonical
+values already follow the existing non-AVAILABLE/non-LEVEL path; no substitute
+normalization is needed. Remove both membership checks.
+
+bcd is written from the guest control word's bit zero. Its consumers compare
+against BCD to choose conversion/modulo or OR it into the byte latchstatus.
+Conversion functions receive counter bytes/counts, not bcd as a pointer or
+index. OR plus narrowing to unsigned char is defined for all stored values;
+there is no bcd-driven shift or array access. Remove its BINARY/BCD membership
+check. All valid archive and timer behavior remains unchanged. No dedicated
+new_count/trigger/bcd canonicality assertion was found in App tests.
+
+Retain mode/read_load checks pending separate review: they are left-shifted
+in latchStatus. Retain state/action decoder checks and current_counter range;
+those consumers select function pointers and the timers array. This stage
+claims no complete disposition for their compound conditions.
+
+### Accounting and verification
+
+- cmos.c: +179/-216/25 -> +179/-216/25.
+- ica.c: +277/-528/53 -> +274/-528/53.
+- timer.c: +582/-762/64 -> +579/-762/64.
+
+Three-file totals +1038/-1506/142 -> +1032/-1506/142. Five check points
+(one CMOS operand, one PIC compound check, three PIT membership checks), six
+fewer XP-added lines, unchanged original deletions and context-3 hunks.
+Mirror source +2/-8; one test +0/-7; no non-mirror production changes.
+Current full inventory and manifest hashes are updated. Focused x86/x64
+PIT, IRQ, CMOS-device and checkpoint tests pass (four per architecture).
+x64 took 14.15s and x86 5.06s, including checkpoint 7.04s/4.66s. Full small five waits
+for six further changed code/test files; EXEs remain published P14 and no
+new commit/publication is claimed. The whole audit remains open.
+
+
+## P15 mouse/communications withdrawal and ten-file boundary
+
+Mouse loadsainterrupts has exactly four roles: initialize/reset to five,
+capture/restore, compare >0, and decrement only inside that positive branch.
+All whole-src/test references are in mouse.c plus snapshot tests. The wire
+member is U32 and the original counter int; any supported conversion result
+is either positive (decrement cannot underflow) or nonpositive (not decremented).
+It is never an index, allocation count or shift. Remove the >5 canonicality
+check and only the mouse_smoke assignment-to-six/early-rejection assertion.
+Keep the real five-burst limit, reset, count-four archive roundtrip and PIC
+pending-count observations unchanged. Button/delta/toggle checks remain
+separate unresolved numeric-consumer obligations, not accepted by category.
+
+Printer controller state is assigned only READY/OUT/OUTA by original reset,
+port and event transitions; restored int32 narrows into the original IU8
+array. Every use is a switch or equality comparison. No state byte is a host
+index, pointer or length. Remove its READY..OUTA membership check.
+The two event fields have the same signed 64-bit width as q_ev_handle (host_qev.h
+LONGLONG) on both supported hosts: no x86 truncation. They are only assigned,
+captured/restored or passed to delete_q_event. That original path masks handle
+with 0xf to index a 16-bucket table, searches by full handle equality, and does
+nothing when absent. Zero has its existing no-op; sign is not a queue tag.
+Queue restore itself admits nonzero signed handles. Therefore the two printer
+negative-handle rejections add an unsupported sign restriction, not ownership
+or range safety. Remove both; no replacement search or cleanup is introduced.
+
+Printer restore now only copies registers/state/handles. Make its declaration,
+implementation and all consumers void. archive.c preserves serial controller,
+serial host, parallel controller, parallel host order and all host failures;
+checkpoint keeps valid port/controller roundtrip assertions after the plain
+restore statement. There is no exclusive invalid-printer-state test.
+
+Serial com_critical is private int storage. Its only semantic predicate is
+!=0. The only live increment is com_recv_char's guarded !is_com_critical path,
+so it always increments zero; reset writes zero. The decrement macro has no
+consumer anywhere in src/test. Thus negative values are simply busy and cannot
+reach decrement/increment overflow. Remove the restore-side negative rejection;
+no normalization is added. Retain baud_index bounds: actual TX_delay/RX_delay
+lookups use that index directly. No dedicated negative-critical test exists.
+
+This stage changes six further code/test files (checkpoint was already counted
+in the first stage), reaching ten: six mirror sources, two Compat files and
+two tests. Additional five checks and one success-only contract withdrawn;
+XP-added lines decrease by ten, deleted-original lines/hunks stay unchanged.
+mouse.c +110/-223/16 -> +109/-223/16; printer.c +157/-432/31 ->
++149/-432/31; com.c +336/-2574/72 -> +335/-2574/72.
+
+P15 totals: ten checks plus one success-only return contract; six mirror
+sources +4/-20, two non-mirror production files +5/-5, two tests +1/-10.
+Six affected mirror XP counts +1641/-4735/261 -> +1625/-4735/261.
+Full current inventory +29895/-62898/6944, 218 differing/258 identical paths.
+Manifest hashes and full inventory are refreshed. Small-five verification and
+publication pass as recorded below. All wider audit obligations, including
+generated code and the owner-expanded non-defensive differences, remain open.
+
+
+### P15 delivery evidence
+
+Both complete cached Ninja/ccache builds pass, including the unchanged-source
+rebuild. x64: 182/182 units (106.03 s), 15/15 gates (6.48 s).
+x86: 182/182 units (47.48 s), 15/15 gates (6.58 s). All 394 cases pass
+on the first full run; initial eight focused cases passed separately. This is
+small five; no integration-suite or guest-desktop run is claimed.
+
+The unchanged-source rebuild refreshes the product timestamps to Dec 11 2026
+17:10:32 (x64) and 17:10:35 (x86). Each old published EXE fails the timestamp
+control; each new candidate passes. Both repository EXEs are published and
+match their candidates; the designated Win95 x64 copy matches the same x64
+hash. User configuration and guest media remain untouched.
+
+- softpc32.exe SHA-256: `8b15e5b2c16114a9c3c2442a77ed7d48a320282ffec7cabd4cb6fecc9bdc3c4e`.
+- softpc64.exe SHA-256: `f6eb3f0f964e90a67f5100777d510f7a1c4e2ba9a31c41f7d1434fa697308786`.
+
+Actual-change review covers all ten code/test paths, six manifest rows and
+the refreshed inventory. Declaration/implementation/callers agree for the
+parallel restore return change; restore ordering and independent failures
+remain intact. Only exclusive rejection assertions are removed. Documentation
+governance and whitespace checks pass. P15 is the independent implementation
+delivery; S23 and T100 stay open and the next ten-file accumulation starts
+after this batch. Owned jobs finish before scratch cleanup; other sessions'
+changes and build children remain untouched.

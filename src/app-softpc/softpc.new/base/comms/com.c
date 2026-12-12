@@ -2246,8 +2246,7 @@ const softpc_device_serial_controller_state *state;
 	struct ADAPTER_STATE *asp;
 
 	for (adapter = 0; adapter < NUM_SERIAL_PORTS; ++adapter) {
-		if (state->critical[adapter] < 0 ||
-			state->port[adapter].baud_index < 0 ||
+		if (state->port[adapter].baud_index < 0 ||
 			state->port[adapter].baud_index >= (int)(sizeof(TX_delay) / sizeof(TX_delay[0])))
 			return FALSE;
 	}

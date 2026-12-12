@@ -1237,7 +1237,7 @@ const softpc_device_cmos_state *state;
 
 	if (state->selected_index < 0 ||
 	    state->selected_index >= CMOS_SIZE ||
-	    state->cmos_count < 0 || state->cmos_count >= 18)
+	    state->cmos_count >= 18)
 		return FALSE;
 	for (i = 0; i < CMOS_SIZE; ++i)
 		cmos[i] = (half_word)state->bytes[i];

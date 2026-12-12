@@ -230,10 +230,10 @@ softpc_device_archive *archive;
     if (!softpc_device_snapshot_rebuild_video_presentation()) return FALSE;
     if (!softpc_device_snapshot_restore_serial_controller(
             &archive->serial_controller) ||
-        !softpc_device_snapshot_restore_serial_host(&archive->serial_host) ||
-        !softpc_device_snapshot_restore_parallel_controller(
-            &archive->parallel_controller) ||
-        !softpc_device_snapshot_restore_parallel_host(&archive->parallel_host))
+        !softpc_device_snapshot_restore_serial_host(&archive->serial_host))
+        return FALSE;
+    softpc_device_snapshot_restore_parallel_controller(&archive->parallel_controller);
+    if (!softpc_device_snapshot_restore_parallel_host(&archive->parallel_host))
         return FALSE;
     /* Register replay may change IRQ lines; restore saved PIC state last. */
     return softpc_device_snapshot_restore_pic(&archive->pic);

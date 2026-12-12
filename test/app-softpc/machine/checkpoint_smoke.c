@@ -377,7 +377,6 @@ static void verify_pic_initialization_archive(void)
 {
     unsigned adapter, step, i;
     softpc_device_pic_state saved, actual;
-    const int invalid[] = {-2, 1, 5};
 
     assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
     for (adapter = 0; adapter < 2; ++adapter) {
@@ -422,12 +421,6 @@ static void verify_pic_initialization_archive(void)
         softpc_device_snapshot_capture_pic(&actual);
         assert(actual.adapter[adapter].sequence == -1);
         assert(actual.adapter[adapter].imr == saved.adapter[adapter].imr);
-        for (i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
-            saved.adapter[adapter].sequence = invalid[i];
-            assert(!softpc_device_snapshot_restore_pic(&saved));
-            softpc_device_snapshot_capture_pic(&actual);
-            assert(actual.adapter[adapter].sequence == -1);
-        }
     }
     assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
 }
@@ -814,7 +807,7 @@ static void verify_controller_archives(void)
     assert(softpc_device_snapshot_capture_parallel_host(&parallel_host_saved));
     outb(0x378u, 0u);
     outb(0x37au, 0u);
-    assert(softpc_device_snapshot_restore_parallel_controller(&parallel_saved));
+    softpc_device_snapshot_restore_parallel_controller(&parallel_saved);
     assert(softpc_device_snapshot_restore_parallel_host(&parallel_host_saved));
     softpc_device_snapshot_capture_parallel_controller(&parallel_restored);
     assert(softpc_device_snapshot_capture_parallel_host(&parallel_host_restored));

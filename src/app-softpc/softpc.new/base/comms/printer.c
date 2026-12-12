@@ -781,18 +781,11 @@ softpc_device_parallel_controller_state *state_out;
 	state_out->retry_error_count = retryErrorCount;
 }
 
-int
+void
 softpc_device_snapshot_restore_parallel_controller(state_in)
 const softpc_device_parallel_controller_state *state_in;
 {
 	int adapter;
-	for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-		if (state_in->state[adapter] < STATE_READY ||
-			state_in->state[adapter] > STATE_OUTA ||
-			state_in->out_event[adapter] < 0 ||
-			state_in->out_ack_event[adapter] < 0)
-			return FALSE;
-	}
 	for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
 		output_reg[adapter] = state_in->output[adapter];
 		control_reg[adapter] = state_in->control[adapter];
@@ -803,7 +796,6 @@ const softpc_device_parallel_controller_state *state_in;
 			(q_ev_handle)state_in->out_ack_event[adapter];
 	}
 	retryErrorCount = state_in->retry_error_count;
-	return TRUE;
 }
 
 

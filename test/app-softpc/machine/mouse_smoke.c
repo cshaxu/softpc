@@ -178,8 +178,6 @@ int main(void)
         assert(softpc_device_archive_restore(archive));
         softpc_device_snapshot_capture_inport_mouse(&state);
         assert(state.startup_interrupt_bursts == 4);
-        state.startup_interrupt_bursts = 6;
-        assert(!softpc_device_snapshot_restore_inport_mouse(&state));
         softpc_device_archive_dispose(archive);
     }
     /* Device reset retains XP data semantics; a new cold run must not inherit
