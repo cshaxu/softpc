@@ -64,27 +64,17 @@ static void check_rule_reads(void)
         assert((lib_u32)r2 == expected);
     }
     setVideoread_shift_count(shift);
-    /* Nonuniform masks distinguish the low byte and word from the high lanes. */
-    setVideocolour_comp(0x12345678u);
-    setVideodont_care(0x80402001u);
-    getVideorplane()[0x100] = 0x55;
-    getVideorplane()[0x101] = 0xaa;
-    r1 = (IUH)Gdp; r3 = 0x100;
-    read_mode1_evid[2].b_read(0x100);
-    assert((lib_u8)r2 == ((0x55 ^ 0x78) | 0x01));
-    r1 = (IUH)Gdp; r3 = 0x100;
-    read_mode1_evid[2].w_read(0x100);
-    assert((lib_u16)r2 == ((0xaa55 ^ 0x5678) | 0x2001));
-    /* Exercise both destination directions and the last odd/even latch. */
-    for (chain = 1; chain <= 2; ++chain)
-    for (mode = chain == 1 ? 0 : 1; mode <= 1; ++mode)
+    /* CHAIN2 masks can differ by plane. CHAIN4 uses the port-driven matrix. */
+    setVideocolour_comp(0x00ffff00u);
+    setVideodont_care(0xff0000ffu);
+    for (mode = 0; mode < 2; ++mode)
     for (entry = 0; entry < 2; ++entry)
     for (plane = 0; plane < 2; ++plane) {
         lib_u8 bytes[16], scalar[6];
         lib_u32 start = 0x10au + entry;
-        EVID_READ_POINTERS reader = mode ? read_mode1_evid[chain] : read_mode0_evid[chain];
+        EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
         for (i = 0; i < 64; ++i)
-            getVideorplane()[chain == 1 ? 0x400 + i : 0x100 + i] = (lib_u8)(i * 23u + (i >> 1));
+            getVideorplane()[0x400 + i] = (lib_u8)(i * 23u + (i >> 1));
         for (i = 0; i < 6; ++i) {
             r1 = (IUH)Gdp; r3 = start - i;
             reader.b_read(start - i);
@@ -95,7 +85,7 @@ static void check_rule_reads(void)
         reader.str_bwd_read(bytes + 8, start, 6);
         for (i = 0; i < 6; ++i)
             assert(bytes[plane ? 8 + i : 8 - i] == scalar[i]);
-        if (chain == 1) {
+        {
             lib_u32 latch;
             lib_memory_copy(&latch, getVideorplane() + 4u * ((start - 5u) & ~1u), 4);
             assert(getVideolatches() == latch);

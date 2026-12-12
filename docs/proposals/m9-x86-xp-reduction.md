@@ -687,3 +687,81 @@ on 93dc70124 differs by 30 U0 (+43/-31), including 12 mask points.
 Full cached x86 build and repeat, stale timestamp rejection, publication,
 182 units and 16 checks passed. Published SHA-256
 `8cb667f6051b5e89fe8347669d3fd522141155f19899102c6bb883aeb4a7b59f`.
+
+### S8 P2 CHAIN4 mask offsets
+
+Owner extends P1 by eight points and reopens four synthetic results.
+Use the XP template offsets only in S_2103, S_2104, S_2106 and S_2123.
+Compare XP producer plus XP reads (A), full masks plus P1 reads (B)
+and full masks plus XP reads (C). Require an A counterexample and B/C
+agreement with port-driven independent byte expectations. Leave S_2105,
+other chains, generator and original unchanged. Only C is authorized.
+
+Trace the mask setters and the direct GDP fields with
+`rg -i 'colour_comp|dont_care' src test` and inspect offsets 1376–1383
+in the new templates. VGA GC 2/7 writes, mode and chain changes and
+snapshot register replay feed ega_read_routines_update. Its CHAIN4 path
+uses bit zero to produce 0 or 0xffffffff. CHAIN2 and unchained retain
+the per-plane lookup. sinit012/013 expose the GDP accessors. On the
+supported x86 target IUH is four bytes. The fields at 1280 + 96 and
+1280 + 100 are both full words. The layout test uses nonuniform sentinel
+bytes only to check storage. setReadPointers(1) binds the five operations
+in evidfunc.c. The high byte and high WORD of a replicated mask equal
+the low byte and low WORD. S_2105 uses full words and retains assembly.
+
+Render isolated inputs, use the build's x86 object flags and link each
+variant into the VGA frame fixture. A substitutes exactly the two XP
+0xff producer lines from the pinned tree. C keeps the P1 producer and
+restores the 12 reads. B is P1 unchanged. BIOS modes 12h, 03h and 13h
+select unchained, CHAIN2 and CHAIN4. GC writes cover 16 x 16 register
+combinations. At offsets 100h through 107h derive each expected CHAIN4
+byte from the plane data and register bits. Ignore yields ff, compare
+one yields data and compare zero yields its complement.
+
+| CHAIN4 operation | Checks | A errors | B errors | C errors |
+| --- | ---: | ---: | ---: | ---: |
+| BYTE | 2048 | 1536 | 0 | 0 |
+| WORD | 2048 | 1536 | 0 | 0 |
+| SAS DWORD | 2048 | 1536 | 0 | 0 |
+| Direct DWORD | 2048 | 1536 | 0 | 0 |
+| Forward string, both destination orders | 16384 | 12288 | 0 | 0 |
+| Backward string, both destination orders | 16384 | 12288 | 0 | 0 |
+
+All three passed 256 unchained and 22528 CHAIN2 read checks. Each of
+12 single-offset restorations also passed the register matrix. P1's
+nonuniform CHAIN4 fixture violated the producer contract. Replace that
+expectation with port tests. Recheck points 16–36 separately with legal
+CHAIN2 plane masks. Every substitution failed a byte or latch check.
+The old local-storage check rejected C as a blanket high-lane ban.
+Require the exact CHAIN4 sequences by operation and reject other high
+offsets, including the negative width and rotation controls.
+
+S_2103, 2104 and 2106 remove eight XP points and 16 lines in 000.
+S_2123 removes four and eight in 001. Only the two-line replacement in
+ega_read.c remains for CHAIN4 mask adaptation. S8 totals against S7
+are 30 fewer points and 74 fewer lines. Within the 38 original rules
+22 of 137 points return to XP, saving 58 of 676 lines. Eight new
+controls extend the ledger to 145. Of 115 retained points, 103 have
+normal-build failures, five have pattern-stack failures and seven have
+partial initialization evidence. No retention relies on inferred speed.
+
+Peer original and render.cmake matched. Against the working tree on
+855ce9848 the only remaining differences are the P1 restorations.
+For 017 recheck the six latch-only value changes in S_2654/2656/2657.
+For 019 check the seven tails in S_2706/2708/2712/2714/2718/2720/2724.
+For 020 check S_2726 and four S_2729 tails. Prefer XP after peer ABI
+and caller tests. Keep the forward live-frame transfers. See the point
+ledger for each original and adapted location.
+
+Git diff --numstat against 9e4870da counts five src templates +43/-31,
+two test sources +100/-12 and three checks +14/-5. Template totals
+are +484/-1136 in 297 U0 and 226 U3. Ordinary paths remain unchanged.
+
+All seven background integrations passed. The first native run passed
+seven of eight. Compact Console received elipause at stage 16 while
+the child was still running. The same binary passed the isolated retry
+and all eight native integrations. Input origin remains open in TODO.
+
+Full cached x86 build and repeat, stale timestamp rejection, publication,
+182 units and 16 checks passed. Published SHA-256
+`a0d6f5f6433e0c657f508c35a95d566122aa63b4e1c96b900db056becbee3730`.

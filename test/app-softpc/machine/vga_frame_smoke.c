@@ -93,6 +93,7 @@ extern void vga_split_graph_update(void);
 extern void vga_ac_outb(io_addr port, half_word value);
 
 extern EVID_WRT_POINTERS c_ev_write_ptr;
+extern EVID_READ_POINTERS c_ev_read_ptr;
 extern EVID_WRT_POINTERS chain2_evid[];
 extern IHP Gdp;
 extern void setMarkPointers(IUH markset);
@@ -1604,6 +1605,20 @@ static unsigned verify_video_masks(void)
     EVID_WRT_POINTERS unrotated = c_ev_write_ptr;
     video_gc(3, 1); video_gc(3, 0);
     ++checks[0]; failures[0] += c_ev_write_ptr.b_write != unrotated.b_write;
+    c_setAH(0); c_setAL(0x12); BIOS[0x42]();
+    video_gc(5, 8);
+    assert(EGA_CPU.chain == UNCHAINED);
+    for (unsigned compare = 0; compare < 16; ++compare)
+    for (unsigned care = 0; care < 16; ++care) {
+        video_gc(2, compare); video_gc(7, care);
+        unsigned expected = 255;
+        for (unsigned lane = 0; lane < 4; ++lane) {
+            unsigned bits = 0x35 + lane * 47;
+            EGA_planes[0x400 + lane] = (IU8)bits;
+            if (care & (1u << lane)) expected &= (compare & (1u << lane)) ? bits : (bits ^ 255);
+        }
+        assert((read_byte_ev_glue(0xa0100) & 255) == expected);
+    }
     /* Each expectation comes from plane bytes and GC inputs, not GDP masks.
        BIOS selects actual text CHAIN2 and packed CHAIN4 mappings. */
     for (unsigned chain = 0; chain < 2; ++chain) {
@@ -1615,6 +1630,10 @@ static unsigned verify_video_masks(void)
         for (unsigned care = 0; care < 16; ++care) {
             video_gc(2, compare ^ 15); video_gc(2, compare);
             video_gc(7, care ^ 15); video_gc(7, care);
+            if (chain) {
+                assert(getVideocolour_comp() == ((compare & 1) ? 0u : 0xffffffffu));
+                assert(getVideodont_care() == ((care & 1) ? 0u : 0xffffffffu));
+            }
             for (unsigned offset = 0x100; offset < 0x108; ++offset) {
                 unsigned expected = 0;
                 for (unsigned part = 0; part < 4; ++part) {
@@ -1654,6 +1673,16 @@ static unsigned verify_video_masks(void)
                 for (unsigned part = 0; part < 4; ++part) {
                     ++checks[chain + 1];
                     failures[chain + 1] += copied[3 - part] != ((expected >> (8 * part)) & 255);
+                }
+                /* The glue uses RAM order. Exercise the other destination order too. */
+                if (chain) for (unsigned back = 0; back < 2; ++back) {
+                    IU8 *dest = copied + (back ? 3 : 0);
+                    unsigned start = offset + (back ? 3 : 0);
+                    r1 = (IUH)Gdp; r2 = (IUH)dest; r3 = start; r4 = 4; r5 = 0;
+                    if (back) c_ev_read_ptr.str_bwd_read(dest, start, 4);
+                    else c_ev_read_ptr.str_fwd_read(dest, start, 4);
+                    for (unsigned part = 0; part < 4; ++part)
+                        assert(copied[part] == ((expected >> (8 * part)) & 255));
                 }
             }
         }

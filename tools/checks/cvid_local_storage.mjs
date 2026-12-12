@@ -7,7 +7,15 @@ const directory = resolve(process.argv[2]);
 function verify(source) {
     const body = source.slice(source.indexOf('LOCAL   IUH     crules  IFN5'));
     assert(!/softpc_gdp_|gdp_rule_access/.test(source), 'indirect GDP storage');
-    assert(!/\(IS32\)\((1378|1379|1382|1383|1407)\)/.test(body), 'high-lane GDP offset');
+    // CHAIN4 mode 1 replicates both masks across the full GDP word.
+    for (const rule of body.split(/(?=^\s*case\s+S_\d+_)/m)) {
+        const offsets = [...rule.matchAll(/\(IS32\)\((1378|1379|1382|1383|1407)\)/g)].map(m => Number(m[1]));
+        const name = rule.match(/^\s*case\s+S_\d+_RdMode1Chain4(\w+)_id/m)?.[1];
+        const expected = name === 'ByteRead' ? [1379, 1383] :
+            name === 'WordRead' ? [1378, 1382] :
+            name === 'StringReadFwd' || name === 'StringReadBwd' ? [1379, 1383, 1379, 1383] : [];
+        assert.deepEqual(offsets, expected, 'high-lane GDP offset');
+    }
     const frame = body.match(/^IUH LocalStorage\[(\d+)\];/m);
     assert(frame, 'missing invocation-owned frame');
     const capacity = Number(frame[1]);
@@ -37,6 +45,8 @@ for (const file of files) {
     entries += count.entries;
     zeroes += count.zeroes;
     assert.throws(() => verify(source.replace('switch ( id )', '(IS32)(1407); switch ( id )')));
+    if (source.includes('(IS32)(1379)'))
+        assert.throws(() => verify(source.replace('(IS32)(1379)', '(IS32)(1378)')));
     // Negative controls mutate only memory, never repository files.
     assert.throws(() => verify(source.replace(/IUH LocalStorage\[\d+\]/, `IUH LocalStorage[${count.capacity - 1}]`)));
     assert.throws(() => verify(source.replace('IUH LocalStorage[', 'static IUH LocalStorage[')));
