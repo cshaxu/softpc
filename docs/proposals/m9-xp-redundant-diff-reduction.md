@@ -1618,14 +1618,12 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P16 verified)
+## Current mirror-diff inventory (P18 verified)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified code/test paths before each small-five delivery. P15 delivered ten
-paths. P16 reaches nine mirror sources and one check script, ten of ten. Its 17
-zeroing withdrawals preserve line counts; seven redundant line controls remove
-seven XP-added lines and six context-3 hunks. This is a
-current count, not whole-mirror acceptance.
+ten modified code/test paths before each small-five delivery. P18 reaches ten
+mirror sources by removing one redundant XP-added string.h include per file.
+This is a current count, not whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
 necessity; a file's category or its presence in this table is no retention proof.
 Historical frozen hunk IDs above do not change when current hunks regroup.
@@ -1634,13 +1632,21 @@ All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d596
 259 remain byte-equal after LF normalization; 217 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P15 -> current worktree:
-+29895/-62898/6944 -> +29888/-62898/6938. P16 withdraws 17 zeroing points
+whitespace-ignore option. Whole-mirror P16 -> current worktree:
++29888/-62916/6938 -> +29878/-62916/6938. P18 removes ten redundant
+XP-added string.h includes; both builds, all 394 unit/gate cases and fresh
+publication pass. Historical
+P16 accounting follows. P16 withdraws 17 zeroing points
 and seven redundant line controls. c_seg.c is now exactly XP after LF normalization.
 Initial 12 focused cases and 28 preprocessing comparisons pass. Both full
 cached builds and all 394 unit/gate cases pass. Fresh dual EXEs are published
 and hash-verified; the independent P16 delivers this batch.
-Earlier frozen point proofs and unresolved obligations remain separate.
+The deletion total corrects an older counting omission: 18 deleted comment
+lines beginning --*/ appeared as ---*/ in the patch and were previously
+excluded like file headers. Git --numstat confirms nt_sb.c 381 (was 376),
+nt_sbdsp.c 1059 (1049), nt_sbfm.c 147 (145), nt_sbmid.c 424 (423). These
+four sources are unchanged in P18; this is a baseline correction, not growth
+or reduction from this batch. Earlier frozen point proofs remain separate.
 
 | Mirror path | XP-added lines | XP-deleted lines | Context-3 hunks |
 | --- | ---: | ---: | ---: |
@@ -1706,17 +1712,17 @@ Earlier frozen point proofs and unresolved obligations remain separate.
 | base/cvidc/ev_glue.c | 5 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
 | base/cvidc/sas4gen.h | 110 | 385 | 1 |
-| base/cvidc/sevid000.c | 497 | 531 | 80 |
-| base/cvidc/sevid001.c | 450 | 478 | 66 |
-| base/cvidc/sevid002.c | 596 | 625 | 171 |
-| base/cvidc/sevid003.c | 674 | 703 | 203 |
-| base/cvidc/sevid004.c | 667 | 696 | 213 |
-| base/cvidc/sevid005.c | 666 | 695 | 149 |
-| base/cvidc/sevid006.c | 715 | 744 | 212 |
-| base/cvidc/sevid007.c | 936 | 965 | 213 |
-| base/cvidc/sevid008.c | 688 | 717 | 174 |
+| base/cvidc/sevid000.c | 496 | 531 | 80 |
+| base/cvidc/sevid001.c | 449 | 478 | 66 |
+| base/cvidc/sevid002.c | 595 | 625 | 171 |
+| base/cvidc/sevid003.c | 673 | 703 | 203 |
+| base/cvidc/sevid004.c | 666 | 696 | 213 |
+| base/cvidc/sevid005.c | 665 | 695 | 149 |
+| base/cvidc/sevid006.c | 714 | 744 | 212 |
+| base/cvidc/sevid007.c | 935 | 965 | 213 |
+| base/cvidc/sevid008.c | 687 | 717 | 174 |
 | base/cvidc/sevid009.c | 437 | 467 | 102 |
-| base/cvidc/sevid010.c | 776 | 805 | 214 |
+| base/cvidc/sevid010.c | 775 | 805 | 214 |
 | base/cvidc/sevid011.c | 572 | 601 | 150 |
 | base/cvidc/sevid012.c | 640 | 669 | 158 |
 | base/cvidc/sevid013.c | 678 | 707 | 236 |
@@ -1854,10 +1860,10 @@ Earlier frozen point proofs and unresolved obligations remain separate.
 | host/src/nt_graph.c | 172 | 731 | 67 |
 | host/src/nt_keycd.c | 23 | 534 | 9 |
 | host/src/nt_munge.c | 25 | 1 | 5 |
-| host/src/nt_sb.c | 147 | 376 | 16 |
-| host/src/nt_sbdsp.c | 534 | 1049 | 33 |
-| host/src/nt_sbfm.c | 24 | 145 | 7 |
-| host/src/nt_sbmid.c | 264 | 423 | 12 |
+| host/src/nt_sb.c | 147 | 381 | 16 |
+| host/src/nt_sbdsp.c | 534 | 1059 | 33 |
+| host/src/nt_sbfm.c | 24 | 147 | 7 |
+| host/src/nt_sbmid.c | 264 | 424 | 12 |
 | host/src/nt_sbmxr.c | 45 | 0 | 5 |
 | host/src/nt_sound.c | 24 | 144 | 18 |
 | host/src/nt_vga.c | 42 | 568 | 10 |
@@ -2791,9 +2797,10 @@ This is concrete redundancy evidence for that explicit include across the
 34-file group, not a claim that malloc/free declarations are unnecessary or
 that all generated header additions can disappear. No production file is
 changed for this follow-up while P16 is at its ten-file delivery boundary.
-The candidates remain available for the next accumulation, alongside the
-eight prefix-line-control files listed above. Neither candidate group is
-counted as removed in the current XP inventory.
+P18 fixed-XP verification corrects this candidate: stdlib.h is original XP
+content, so deleting it would increase mirror differences. Keep it. Redundancy
+alone does not justify removing original content. The eight prefix-line-control
+files remain candidates. Neither group is counted as removed here.
 
 
 ### P16 publication provenance resolved and delivery
@@ -2820,3 +2827,60 @@ build child is removed. Whole-mirror completion is still unproved.
 
 - softpc32.exe SHA-256: `0ff0223c5159b61f524e1b5e8f6917ce1da9de9232828621fe91144d161d9838`.
 - softpc64.exe SHA-256: `fa1136a89402ada66d192a505f8a4414687f5b63d7347afbca85f546ef6a29f0`.
+
+
+## P18 redundant generated string includes
+
+Baseline 5cf7cc35. Fixed XP contains stdlib.h, so the P16 redundancy finding
+does not make that original include a removal candidate. A trial removal in
+sevid000.c was immediately restored exactly to HEAD when the XP assertion
+failed; no such deletion enters this batch.
+
+The actual local additions are string.h in 31 generated files. Their entire
+preceding include prefix is identical. All 124 real compile commands (31 files,
+two host widths, two CPU profiles) reduce to four option groups. Preprocessing
+the complete prefix through j_c_lang.h with -E -dD, with and without the added
+string.h, yields identical tokens, macro definitions and pragmas after removing
+only line markers: x64 860924/860920 tokens, x86 454630/454626. The earlier
+original host headers already provide these declarations. No replacement
+include, wrapper, conditional path or test-only behavior is introduced.
+
+Remove only this single added include from sevid000..008 and sevid010: ten
+source paths, ten logical points, production +0/-10. Native Git comparison
+against fixed XP reduces added lines by ten; deleted lines and context-3 hunks
+are unchanged. Whole inventory: +29878/-62916/6938, 476 paths, 259 identical
+and 217 differing. The ten local manifest hashes and current rows are updated.
+The other 21 string includes remain proven candidates for the next batch;
+sevid009, sevid023 and sinit013 already have no such addition. Eight prefix
+line-control files and the wider unresolved audit remain open. Both full cached
+builds, all units/gates, fresh publication and independent P18 push are pending.
+
+The independent full 476-file recalculation validates every fixed-XP and local
+manifest hash and finds the historical 18-line counting omission described
+in the current inventory. Native Git --numstat independently confirms all
+four affected files. Corrected before/after: +29888/-62916/6938 to
++29878/-62916/6938. Thus P18 still removes exactly ten added lines and no
+deleted lines or hunks; no change to those four sound sources is included.
+
+### P18 completed verification and publication
+
+Both full cached Ninja/ccache builds pass, followed by every unit and required
+gate: x64 182/182 units (122.19 s), 15/15 gates (8.06 s); x86 182/182 units
+(80.06 s), 15/15 gates (11.01 s). All 394 pass on the first run. No integration
+or desktop coverage is claimed. Unchanged-source full rebuilds refresh compiler
+timestamps to Dec 11 2026 17:53:30 (x64) and 17:53:36 (x86). Both old published
+EXEs fail the freshness negative control and both candidates pass.
+
+The existing publication transaction updates both repository EXEs. The
+designated Win95 x64 copy matches its candidate. Configuration and media are
+untouched. Exact-diff review reconstructs each of the ten sources from 5cf7cc35
+by deleting only its one string.h line; all ten match. All 476 original/local
+hashes and all 217 current differing-file rows are verified, including the
+explicit historical counting correction. Documentation and whitespace checks
+pass. P18 independently commits these ten sources, the manifest and two task
+records, plus the two EXEs; no sibling or unrelated session paths are included.
+All owned jobs are terminal before scratch cleanup. S23 and T100 remain open;
+21 proven string-include candidates and other unresolved differences remain.
+
+- softpc32.exe SHA-256: `f1e8fc927026f48fc44a55b9bff9dcd8fece43cb3c8024ccdacf25abc51ac733`.
+- softpc64.exe SHA-256: `399d6189104472fd3430dbf5ebb4d90c3fcdb6563524de18f0317f9410667b47`.
