@@ -78,6 +78,11 @@ static softpc_debug_state *active_debug;
 
 void softpc_debug_bind(softpc_debug_state *state)
 {
+    if (state != NULL && state->kind == X86_DEBUG_EXECUTION_NONE &&
+        !state->stop_pending && state->watch_mask == 0u) {
+        state->in_instruction = LIB_FALSE;
+        state = NULL;
+    }
     active_debug = state;
 }
 
@@ -90,11 +95,6 @@ int softpc_host_debug_begin(void)
     lib_u32 address;
     lib_bool skip;
     if (state == NULL) return 0;
-    if (state->kind == X86_DEBUG_EXECUTION_NONE && !state->stop_pending &&
-        state->watch_mask == 0u) {
-        state->in_instruction = LIB_FALSE;
-        return 0;
-    }
     address = c_getCS_BASE() + c_getEIP();
     skip = state->skip_first && state->stopped_address == address;
     state->skip_first = LIB_FALSE;

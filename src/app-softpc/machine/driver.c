@@ -134,8 +134,11 @@ static void vm_driver_executor_event(void *opaque)
 {
     vm_driver *driver = (vm_driver *)opaque;
     if (driver != NULL && !driver->restore_active &&
-        driver->executor_callback != NULL)
+        driver->executor_callback != NULL) {
         driver->executor_callback(driver->executor_context);
+        /* Paused commands can change the plan or watches before we resume. */
+        softpc_debug_bind(&driver->debug);
+    }
 }
 
 static void vm_driver_snapshot_observe(void *opaque, unsigned long depth,

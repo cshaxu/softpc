@@ -1,5 +1,48 @@
 # Runtime Performance Investigation
 
+## Owner-admitted idle DEBUG binding follow-up
+
+Within the continuing S23 work, the owner approves the first optimization
+in the main worktree, preserving DEBUG semantics, with medium-five delivery
+and a performance comparison. Baseline 4f0a5c00. Only Machine debug binding
+and the driver callback boundary change. The executor owns plan, pending
+stop and watch state at run entry and on return from the paused command loop.
+Keep the existing exit unbind. No mirror, shared API or snapshot changes.
+Verify both complete cached builds, units, gates, command-provider hits,
+trace, cancellation, reset, runtime and snapshot continuation. Compare
+inactive SPC486 loops on x64. Own disposable build/boot-perf for the
+isolated source, probes and logs, 2 GiB, one hour per step, investigate
+after 15 minutes without progress. Preserve the concurrent mirror audit.
+
+P50 on 4f0a5c00 leaves P49 to the mirror audit. Machine debug.c and
+driver.c total +9/-6. Existing tests cover the transitions without new test
+code. The executor re-evaluates binding after its callback, including the
+snapshot rendezvous. An outstanding stop stays bound. Clearing a binding
+does not discard results or the skip-first address. Both host builds show
+the NULL fast return before the instruction checks. No shared or XP diff.
+
+Both full cached builds and each architecture's 182 units, 15 checks and
+four targeted integrations passed (command provider, runtime, snapshot
+transaction and cross-process). Command coverage includes paused watch
+updates, plain resume, trace past a hit, cancel and reset. No full native
+integration or boot-speed claim. Both stale EXEs failed the timestamp check
+and both freshly rebuilt EXEs passed. Repository and external publication
+hashes verified with both configurations unchanged.
+
+- x86 `3cd756931fd788480f079ac7b2bd296a473d81926b465583ef58f75fb3f485c0`
+- x64 `26e161a9440df26cad64cddb07da9a51faa157b96edae0152eba9447fde8ad09`
+
+The x64 SPC486 comparison linked the two versions of Machine debug and
+driver against identical dependencies. Each sample ran 64 x 65536 inner
+iterations (INC AX, INC BX, DEC BX or INC word [BX], NOP, both using LOOP)
+with no active plan or watches. Only machine run was timed on logical CPU 6.
+After two warmup pairs per run, 16 alternating pairs gave median paired
+thread-cycle changes of -7.58% register and +5.56% memory. A further 40
+pairs varying workload order gave -4.77% and -4.22%. Including all 56 pairs
+per workload, median paired cycles changed -5.05% and -4.04% (41 and 40
+lower), elapsed times -5.07% and -4.23%. Host variance was substantial.
+These isolated loops omit the live UI and periodic driver callback cost.
+
 ## Owner-admitted DEBUG watch representation follow-up
 
 Owner approves direct main-worktree implementation of the reviewed two-file
