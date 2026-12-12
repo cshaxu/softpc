@@ -210,7 +210,6 @@ static int minFailedPolls = 10;
 #else
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif  /* NTVDM */
-#line 254
 
 /* [5.2.2 INTERNAL PROCEDURE DEFINITIONS]                               */
 
@@ -243,7 +242,6 @@ LOCAL void my_host_release_timeslice()
     nCharPollsPerTick = 0;
 }
 #endif  /* NTVDM */
-#line 301
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"

@@ -70,7 +70,6 @@
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 76
 
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
@@ -446,14 +445,12 @@ LOCAL ULONG     adj_n_real_mode_ticks_before_full_speed = 0;/* The value which r
 #ifndef PROD    /* Specific Timer change tracing that isn't timer_verbose */
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 489
 
 #if !defined(NTVDM)
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
 #endif
-#line 498
 
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -1702,7 +1699,6 @@ LOCAL unsigned long clocksSinceCounterActivated IFN1(struct host_timeval *, now)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 1822
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
@@ -1733,7 +1729,6 @@ LOCAL unsigned long clocksSinceCounterActivated IFN1(struct host_timeval *, now)
 }
 
 #endif
-#line 1860
 
 
 LOCAL void updateCounter IFN0()
@@ -1920,7 +1915,6 @@ LOCAL void issueIREQ0 IFN1(unsigned int, n)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 2247
 
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
@@ -1942,7 +1936,6 @@ LOCAL void issueIREQ0 IFN1(unsigned int, n)
 #ifdef DELAYED_INTS
 #error "Unsupported SoftPC mirror configuration: DELAYED_INTS"
 #else /* !DELAYED_INTS */
-#line 2293
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -2194,7 +2187,6 @@ LOCAL void throwaway IFN0()
 }
 
 #endif  /* ndef NTVDM */
-#line 2694
 
 LOCAL unsigned  short bin_to_bcd IFN1(unsigned long, val)
 {
@@ -2307,7 +2299,6 @@ LOCAL void getHostSysTime IFN1(struct host_timeval *, t)
         }
 }
 #endif /* !NTVDM */
-#line 2808
 
 
 /*
@@ -2330,12 +2321,10 @@ void    axe_ticks IFN1(int, ticks)
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 2838
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 2855
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #else
@@ -2445,7 +2434,6 @@ void timer_init IFN0()
         ica_iret_hook_control(ICA_MASTER, CPU_TIMER_INT, TRUE);
 #endif
 #endif /* !NTVDM */
-#line 3016
 }
 
 void    timer_post IFN0()

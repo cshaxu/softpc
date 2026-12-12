@@ -136,7 +136,6 @@ GLOBAL IU8 Currently_emulated_video_mode = 0;   /* Holds last video mode
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #endif
-#line 140
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -149,7 +148,6 @@ GLOBAL IBOOL forceVideoRmSemantics = FALSE;
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
-#line 158
 
 /*
 5.MODULE INTERNALS   :   (not visible externally, global internally)]
@@ -256,7 +254,6 @@ UTINY   vga_cursor16_start[17][17] = {
 #ifdef  USE_CURSOR_END_TABLES
 #error "Unsupported SoftPC mirror configuration: USE_CURSOR_END_TABLES"
 #endif  /* USE_CURSOR_END_TABLES */
-#line 305
 #endif  /* VGG */
 
 /* [5.1.1 #DEFINES]                                                     */
@@ -641,7 +638,6 @@ void load_font IFN5
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else
-#line 717
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #else /* GISP_SVGA */
@@ -1238,7 +1234,6 @@ GLOBAL void ega_set_mode IFN0()
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else /* REAL_VGA */
-#line 1473
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #elif defined(KOREA)
@@ -1260,7 +1255,6 @@ GLOBAL void ega_set_mode IFN0()
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: JAPAN or KOREA"
 #endif // JAPAN || KOREA
-#line 1581
 #if defined(NTVDM) && !defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and not X86GFX"
 #endif

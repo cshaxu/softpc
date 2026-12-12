@@ -1149,7 +1149,6 @@ void SWPIC_hw_interrupt IFN3(IU32, adapter, IU32, line_no, IS32, call_count)
 	}
     }
 #endif
-#line 1352
 
 #if defined (CPU_40_STYLE) && !defined(NTVDM)
     depth = asp->isr_depth[line_no];
@@ -1598,7 +1597,6 @@ cancel_action_interrupt IFN2(IU32, adapter, IU32, line)
 #endif  /* CPU_40_STYLE */
 
 #endif  /* !NTVDM */
-#line 1809
 
 
 

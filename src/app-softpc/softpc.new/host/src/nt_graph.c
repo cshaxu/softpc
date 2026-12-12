@@ -907,7 +907,6 @@ void nt_graphics_tick(void)
         }
     }
 #endif // !NEC_98
-#line 1114
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -1612,7 +1611,6 @@ static void check_win_size(register int height)
 #line 1972
             graphicsResize();
 #endif // !NEC_98
-#line 1974
 
             current_height = height;
             current_width = width;
@@ -1744,7 +1742,6 @@ void set_the_vlt(void)
         set_palette_change_required(FALSE);
     }
 #endif // !NEC_98
-#line 2167
 
     /*::::::::::::::::::::::::::::::::::::::::::::::::::::: Display changes */
 

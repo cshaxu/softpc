@@ -1117,7 +1117,6 @@ static void update_cursor_shape IFN0()
 #if !defined(EGG) && !defined(A3CPU) && !defined(A2CPU) && !defined(C_VID) && !defined(A_VID)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* not EGG or A3CPU or A2CPU or C_VID or A_VID */
-#line 1344
 
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
@@ -1166,13 +1165,11 @@ for(i = CGA_PORT_START; i <= CGA_PORT_END; i++)
 #ifdef  JOKER
 #error "Unsupported SoftPC mirror configuration: JOKER"
 #else   /* not JOKER */
-#line 1400
 
 
 #ifdef A3CPU
 #error "Unsupported SoftPC mirror configuration: A3CPU"
 #else   /* not A3CPU */
-#line 1413
 #ifdef A2CPU
 #error "Unsupported SoftPC mirror configuration: A2CPU"
 #else

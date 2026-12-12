@@ -60,7 +60,6 @@
 #ifdef SCCSID
 #error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
-#line 62
 
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
@@ -218,7 +217,6 @@ GLOBAL IBOOL DisableQuickTickRecal = FALSE;
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 227
 
 
 /*
@@ -982,7 +980,6 @@ VOID delete_q_event IFN1(q_ev_handle, handle )
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 1011
 
 	delete_event( &q_list_head, &q_list_tail, &q_free_list_head,
 		q_ev_hash_table, handle, host_q_ev_set_count,
