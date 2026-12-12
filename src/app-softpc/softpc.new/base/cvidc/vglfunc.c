@@ -3,7 +3,6 @@
 
 #include "evidgen.h"
 
-/* These declarations require prototypes instead of K&R definitions. */
 #undef IFN1
 #define IFN1(t1,n1) (t1 n1)
 

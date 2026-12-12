@@ -97,7 +97,7 @@
  
 #define CPU_SW_INT              8
 #define CPU_SW_INT_MASK         (1 << CPU_SW_INT)
-#endif /* CPU_40_STYLE */
+#endif
 #endif /* 3.0 CPU */
 #line 99
 

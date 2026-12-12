@@ -455,7 +455,7 @@ Return Value:
     lib_status result;
     if (!MidiRunning) return LIB_STATUS_INVALID_STATE;
     result = SendMidiRequest();
-    if (result != LIB_STATUS_OK) return result; /* No new byte accepted. */
+    if (result != LIB_STATUS_OK) return result;
 
     if (data >= 0xf8) {
         if (data == 0xf9 || data == 0xfd) return LIB_STATUS_OK;
@@ -514,7 +514,7 @@ Return Value:
             case 0xf6:
                 BytesLeft = 1;
                 break;
-            default: /* Undefined common status or unpaired EOX. */
+            default:
                 return LIB_STATUS_OK;
             }
         } else {

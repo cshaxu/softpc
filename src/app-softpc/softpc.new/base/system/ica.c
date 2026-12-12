@@ -159,7 +159,7 @@
 #include "yoda.h"
 #include "debug.h"
 #include "compat/devices/snapshot.h"
-#include "compat/eoi.h" /* Host EOI contract without NTVDM platform declarations. */
+#include "compat/eoi.h"
 
 #ifdef NOVELL
 #error "Unsupported SoftPC mirror configuration: NOVELL"

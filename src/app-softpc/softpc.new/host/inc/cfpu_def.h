@@ -15,8 +15,6 @@ typedef double 		FPH;
 #if !defined(HOST_BIAS)
 #define HOST_BIAS 1023
 #endif
-/* host ABI: word and bitfield order must match the selected host byte
- * order. The CCPU arithmetic and Intel-memory conversion remain unchanged. */
 typedef struct {
 IU32	mant:23;
 IU32	exp:8;

@@ -4,11 +4,14 @@ Apply the shared [coding-governance skill](https://github.com/cshaxu/skills/blob
 The concrete SoftPC source layout is [Source Layout](../design/CODING.md).
 
 Keep original SoftPC source formatting and behavior intact. New standalone
-code is C17 and belongs outside `src/mvdm/softpc.new/`. A narrow source-level
+code is C17 and belongs outside `src/app-softpc/softpc.new/`. A narrow source-level
 portability adjustment may be made directly at its affected point only for a
 mechanical compiler, declaration, calling-ABI, or pointer-representation
-correction. It requires a local reason marker, x86/x64 proof, and an explicit
-disposition in the pristine ledger. It must not change guest or machine
+correction. Record the reason, current target evidence and
+disposition in the mirror ledger. Keep change rationale out of mirror
+sources and adaptation templates. Preserve upstream comments and accurate
+interface contracts. Verify semantics directly without matching annotations.
+A portability correction must not change guest or machine
 behavior or add host policy, lifecycle, ownership, capability, or state;
 those larger functional differences belong in external host compatibility
 code. Build-time source transformation and generated C/H build inputs are not

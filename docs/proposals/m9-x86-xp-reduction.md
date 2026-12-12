@@ -551,3 +551,25 @@ an individual speedup for each rule or a guest-wide performance gain.
 Two cached x86 builds, stale stamp rejection and publication succeeded.
 All 182 units and 16 checks passed. Published SHA-256
 `f387e734fe13b69bd22e43d8acaf87df557ce13f4c006adac2fa509c88d9a12b`.
+
+## S7 product evidence
+
+S6 accepted at 66250fae. Check the S6 candidates on the main tree.
+Use the ledger for mirror rationale when most changes have no annotation.
+Test XP substitutions independently of direct-only rules. Rebuild snapshots
+once, validate new streams and keep one production codec.
+
+### S7 P1 Ledger-owned annotation policy
+
+Compare comment tokens with the upstream multiset per changed file.
+Only 136 added or changed comment occurrences across 937 U0 points,
+including a structural ENTER_SECTION marker and an updated DSP return
+contract. Keep those two. Remove 13 ordinary annotations in nine files,
+including one excluded directive suffix. Template annotations follow.
+Ordinary +3081/-2607, 611 U0. Total 936 U0 and 7358 lines. The first
+run passed 197 cases. Recording S6 closure fixed the documentation
+gate and its focused rerun passed.
+
+Cached x86 build and repeat, stale stamp rejection and publication passed.
+182 units and 16 checks passed. EXE SHA-256
+`cb0b636bfbf6183ebebab002a53dd00ad1776e64cc4bcd59e399a03dd93b269b`.
