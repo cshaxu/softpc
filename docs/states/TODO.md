@@ -43,11 +43,3 @@ T100 is [closed](../history/M9-T100-completion-audit.md).
 The [S19 observations](../history/M9-T100-S19-desktop-startup-investigation.md)
 remain unresolved. Reopen only on owner admission with a reproducible
 current-build guest stall. Keep Console attachment failures separate.
-
-## P2: forward video Copy count
-
-S9 reproduced the analogous S_2698 forward video-source error on S8.
-At destination 0x109, sources 0x700 and 0x701, all counts 1 through 8
-copy one byte too few. Destination 0x108 passes. Reopen on owner admission
-for the forward Copy path and its delegates. Verify zero count after
-removing the unpaired decrement before L21_146if_f.

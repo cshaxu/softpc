@@ -786,8 +786,7 @@ the count unchanged. No guest dispatch was demonstrated. The isolated
 S8 vector failed all 16 odd destination cases and passed all 16 even
 ones for sources 700h/701h, destinations 108h/109h and counts 1–8.
 Count six at 109h wrote five. S_2698 forward reproduced the same result
-and is tracked in [TODO](../states/TODO.md#p2-forward-video-copy-count)
-outside the admitted backward repair. The RAM loop has no extra decrement.
+and passed to P2. The RAM loop has no extra decrement.
 
 The permanent test replaces the five-byte prefix check with full-buffer
 comparisons at both parities, counts 0–8, 36/36 passed. A separate
@@ -808,3 +807,43 @@ match, adapted templates differ by 19 U0 and 52 lines.
 Full cached x86 build and repeat, stale timestamp rejection, publication,
 182 units and 16 checks passed. Published SHA-256
 `00d3ffd2205ec6aa6a3ae796c7d689244c68d24cfea5313d2052834a93a836aa`.
+
+### S9 P2 forward Copy and related rules
+
+Owner extended S9 after 2a47eb53. Enumerate all 34 adapted rule units,
+group parity-branch decrements by the work done before rejoining the loop,
+and retain only counts paired with real operations. Require independent
+plane comparisons for both Copy directions, parities and zero through
+eight bytes plus delegate probes.
+
+Scan the S_ case bodies in all 34 new inputs at 2a47eb53 (1063 cases,
+582 names containing Move or Copy). Normalize whitespace for inspection
+only. Match parity branches followed by loading one and subtracting it
+from the same LocalIUH slot. Of 45 sites, 12 ModeX fill and 32 ModeX
+move paths actually call Chain2ModeXByteWrite before rejoining. Removing
+those decrements would double-count the alignment work. Only S_2698
+consumes a byte without a write. The repaired S_2729 and RAM Copy loops
+do not. Check the other one-step subtractions separately for loop steps,
+address and span adjustments. This sweep addresses skipped bytes, not
+a claim that every ModeX entry accepts an empty input.
+
+The forward glue in ega_writ.c and ev_glue.c passes the count unchanged
+to the selected vector. Remove the two instructions at sevid019.c.in
+1485–1486 (XP 1550–1551). The bit extraction overwrites r21. Leave
+the actual decrement in L21_150w_t. No changes to dirty marking or ABI.
+The pre-fix bidirectional control failed exactly 16/64 nonempty cases,
+all forward odd destinations. The permanent oracle maps logical source
+cells and destination cells independently and checks the complete buffer.
+Both directions passed 72/72 including empty copies. Isolated calls
+through S_2701, S_2704, S_2730 and S_2731 passed 144/144 count cases.
+
+Git diff --numstat against 2a47eb53 gives one production template +0/-2
+and one test +6/-3. All 34 rendered hashes match. XP templates +484/-1140
+in 299 U0 and 226 U3. Total +3555/-3747 in 910 U0 and 618 U3, up one
+point and two lines from P1. Against the NTVDM64 working tree on 855ce9848
+including uncommitted edits, original and renderer match. Only the two
+S9 deletions differ in new (two points, four lines).
+
+Full cached x86 build and repeat, stale timestamp rejection, publication,
+182 units and 16 checks passed. Published SHA-256
+`48e116c57e0c7c6d232ca170b2ed98c48cd7e8e1a9f3186fe1f2da8b8891354e`.

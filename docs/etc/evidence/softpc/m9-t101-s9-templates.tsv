@@ -20,10 +20,10 @@ cvidc/sevid013.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid014.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid015.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid016.c.in	14	59	8	8	0	0	0	0	CHAIN2 widths, plane steps, fill order, continuations and marking
-cvidc/sevid017.c.in	72	205	50	44	7	7	6	4	CHAIN2 widths, plane steps, fill order, continuations and marking
+cvidc/sevid017.c.in	72	205	50	44	0	0	0	0	CHAIN2 widths, plane steps, fill order, continuations and marking
 cvidc/sevid018.c.in	83	213	56	48	0	0	0	0	CHAIN2 widths, plane steps, fill order, continuations and marking
-cvidc/sevid019.c.in	126	421	53	43	14	7	7	7	CHAIN2 widths, plane steps, fill order, continuations and marking
-cvidc/sevid020.c.in	24	64	13	11	10	7	6	6	CHAIN2 addressing, dirty marking and exact backward video Copy count
+cvidc/sevid019.c.in	126	423	54	43	0	2	1	1	CHAIN2 widths, plane steps, fill order, continuations, marking and exact forward video Copy count
+cvidc/sevid020.c.in	24	64	13	11	0	2	1	1	CHAIN2 addressing, dirty marking and exact backward video Copy count
 cvidc/sevid021.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid022.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid023.c.in	0	0	0	0	0	0	0	0	Identical

@@ -362,6 +362,7 @@ static void check_chain2_continuations(void)
             assert(video_copy[i >> 2] != 0);
     }
     c_ev_write_ptr = chain2_evid[4];
+    for (slot = 0; slot < 2; ++slot)
     for (parity = 0; parity < 2; ++parity)
     for (flag = 0; flag < 2; ++flag)
     for (pass = 9; pass > 0; --pass) {
@@ -370,13 +371,15 @@ static void check_chain2_continuations(void)
         lib_memory_set(EGA_planes, 0x5a, sizeof(expected));
         lib_memory_set(expected, 0x5a, sizeof(expected));
         for (i = 0; i < count; ++i) {
-            lib_u32 address = offset - i;
-            lib_u32 from = source - (i / 2u) * 8u - (i & 1u) * (flag ? 1u : 7u);
+            lib_u32 address = slot ? offset - i : offset + i;
+            lib_u32 cell = slot ? 0x1c0 + flag - i : 0x1c0 + flag + i;
+            lib_u32 from = 4u * (cell & ~1u) + (cell & 1u);
             expected[from] = EGA_planes[from] = (lib_u8)(0x30 + i);
             expected[4u * (address & ~1u) + (address & 1u)] = expected[from];
         }
         r1 = (IUH)Gdp; r2 = offset; r3 = source; r4 = count; r5 = FALSE;
-        c_ev_write_ptr.b_bwd_move(offset, source, count, FALSE);
+        if (slot) c_ev_write_ptr.b_bwd_move(offset, source, count, FALSE);
+        else c_ev_write_ptr.b_fwd_move(offset, source, count, FALSE);
         assert(lib_memory_compare(expected, EGA_planes, sizeof(expected)) == 0);
     }
     lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
