@@ -115,7 +115,6 @@ extern HANDLE GHModule;	  /* Holds currently run processes module handle */
 #ifdef DBCS	    /* this should go to US build also */
 #error "Unsupported SoftPC mirror configuration: DBCS"
 #endif // DBCS
-#line 117
 
 #define ED_FORMATSTR0       505
 #define ED_FORMATSTR1       506

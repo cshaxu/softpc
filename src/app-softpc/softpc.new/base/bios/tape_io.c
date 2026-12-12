@@ -128,7 +128,6 @@ half_word target_AR;
 #if 0 /* I'm sure we've all had enough of this one */
 #error "Unsupported SoftPC mirror configuration: disabled branch"
 #endif
-#line 143
 #ifdef PM
                 outb(CMOS_PORT, CMOS_U_M_S_LO);
                 inb(CMOS_DATA, &cmos_u_m_s_lo);
@@ -302,7 +301,6 @@ half_word target_AR;
 		note_trace0(GENERAL_VERBOSE, "INT15: C9 chip revision");
 		break;
 #endif	/* SPC486 */
-#line 408
 
 	/* Keyboard intercept 0x4f, wait_event 83, wait 86 are all no longer
 	 * passed through from ROM.

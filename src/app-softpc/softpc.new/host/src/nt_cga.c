@@ -48,7 +48,6 @@
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif
-#line 50
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -94,7 +93,6 @@ static unsigned int cga_med_graph_lo_nyb[256];
 #if (defined(JAPAN) || defined(KOREA)) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif // (JAPAN || KOREA) && i386
-#line 138
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -119,7 +117,6 @@ void nt_init_text()
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif	//X86GFX
-#line 184
     closeGraphicsBuffer(); /* Tim Oct 92 */
 
 #ifdef MONITOR
@@ -225,7 +222,6 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
     SMALL_RECT WriteRegion;
     PBYTE   to;
     PBYTE   pScreenText = get_chain2_screen_ptr(ScreenOffset);
-#line 362
 #if defined(JAPAN) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: JAPAN and i386"
 #endif // JAPAN && i386
@@ -233,7 +229,6 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
 #if defined(KOREA) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: KOREA and i386"
 #endif // KOREA && i386
-#line 369
 
     /*:::::::::::::::::::::::::::::::::::::::::::: Output trace information */
 
@@ -243,7 +238,6 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
 
     /*:::::::::::::: Adjust re-paint start location from pixels to characters */
 
-#line 378
 #ifndef MONITOR
 #line 379
     /* Adjust for RISC parameters being in pixels */

@@ -54,7 +54,6 @@ void video_io()
 {
 
 
-#line 103
 #if defined(NTVDM) && !defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and not X86GFX"
 #endif

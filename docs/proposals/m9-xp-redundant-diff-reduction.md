@@ -219,7 +219,9 @@ open S23 packet; no sibling task or silent deferred acceptance is implied.
 
 ### Frozen per-file convergence ledger
 
-All hunks of each differing file are covered by its family disposition below.
+This historical P2 screening groups hunks by file family below; it does not
+prove every retained hunk necessary. Use the current inventory at the end of
+this proposal for live counts, and the point-level proofs for dispositions.
 Candidate numbers identify every one of the 131 screened control/failure
 hunks. Noncandidate hunks retain the X/A framing or their file's functional
 family; candidate-bearing files are not assumed wholly defensive. Identical
@@ -1484,3 +1486,395 @@ S23/T100 audit remains active.
 | --- | --- |
 | softpc32.exe | fdf7ab6d541d3eccfabf65ed1ed7b2a21012a1dde448978280474a4873c89137 |
 | softpc64.exe | 29b7bdc8fc05cad0693bbae761ce1336fdca885bf39d31d45bba5c00719142f7 |
+
+
+## P11 redundant line-control withdrawal
+
+Baseline 0d6e5c23. Whole-mirror line-control scan identified 469 redundant
+XP-added literal directives in 72 files. The comment/string-aware locator
+first conservatively admitted 465 and excluded four crossing macro continuations.
+Those four were then separately proven against every affected dependency-graph
+configuration (60 per architecture). All 120 additional comparisons are equal.
+Their P10 physical positions are fpu.c:264, gvi.h:287, mouse_io.h:1084 and
+rs232.h:220; no upstream directive or source statement is removed.
+
+The diagnostic before/after copies were preprocessing research inputs only;
+production builds use the main worktree. Actual compile databases supplied
+1,204 distinct C configurations (602 per architecture), all with identical
+nonempty preprocessed lines and effective file/line mappings. This includes
+expanded __LINE__/__FILE__, actual defines/includes/language settings, and
+inactive-branch effects. Only date/time builtins were frozen; diagnostic roots
+were normalized. Both dependency graphs cover all candidate paths.
+
+The initial dispatcher also attempted GCC -E on 120 resource-compiler commands;
+windres rejects that option. These are probe errors, NOT C passes. firmware.rc
+contains three fixed RCDATA declarations and no includes/preprocessor inputs;
+it and all three ROMs were separately verified byte-identical in the source
+copies and main tree. No production fix or retry was needed for that mistake.
+
+All 469 deletions were checked as XP-added against the pinned revision. Before
+applying, each current main-tree file was byte-checked against the frozen P10
+copy, and every after-copy was checked to equal only those literal deletions.
+No statements, conditions, comments, includes, ABI or tests change. The removal
+manifest is reproducible from the P11 commit's deleted #line lines; the following
+table gives Git-native XP counts per path (LF-normalized, context=3).
+
+**469 redundant directive points and 469 XP-added lines removed.** Across the
+72 paths: +6791/-29539/1537 -> +6322/-29539/1553. Deleted-original-line count
+is unchanged. Context-3 hunks increase by 16 because restored matching context
+splits some old hunks; this is not a hunk reduction or a new semantic difference.
+The completed build/test/publication evidence is recorded below; the independent
+P11 delivery commit carries these changes.
+
+| Path | Before XP +added/-deleted/hunks | After | Removed directives |
+| --- | --- | --- | --- |
+| base/bios/bootstra.c | +12/-28/5 | +10/-28/5 | 2 |
+| base/bios/reset.c | +124/-864/31 | +105/-864/31 | 19 |
+| base/bios/tape_io.c | +40/-254/15 | +38/-254/15 | 2 |
+| base/ccpu386/c_bsic.c | +4/-1/3 | +2/-1/2 | 2 |
+| base/ccpu386/c_main.c | +283/-461/72 | +262/-461/73 | 21 |
+| base/ccpu386/c_reg.c | +5/-11/4 | +3/-11/2 | 2 |
+| base/ccpu386/c_seg.c | +3/-0/3 | +1/-0/1 | 2 |
+| base/ccpu386/c_stack.c | +10/-131/5 | +9/-131/5 | 1 |
+| base/ccpu386/c_xcptn.c | +26/-53/13 | +20/-53/13 | 6 |
+| base/ccpu386/ccpusas4.c | +80/-60/19 | +79/-60/19 | 1 |
+| base/ccpu386/fpu.c | +20/-48/9 | +19/-48/9 | 1 |
+| base/comms/com.c | +418/-2574/69 | +390/-2574/70 | 28 |
+| base/comms/printer.c | +216/-432/28 | +198/-432/28 | 18 |
+| base/comms/printer_.c | +22/-63/7 | +21/-63/7 | 1 |
+| base/disks/fdisk.c | +161/-73/17 | +150/-73/17 | 11 |
+| base/disks/floppy.c | +117/-2669/52 | +114/-2669/52 | 3 |
+| base/disks/floppy_i.c | +54/-895/11 | +52/-895/11 | 2 |
+| base/inc/base_def.h | +10/-66/3 | +9/-66/3 | 1 |
+| base/inc/bios.h | +46/-256/7 | +36/-256/7 | 10 |
+| base/inc/config.h | +13/-9/6 | +10/-9/6 | 3 |
+| base/inc/cpu4.h | +9/-36/3 | +8/-36/3 | 1 |
+| base/inc/dma.h | +23/-100/10 | +22/-100/10 | 1 |
+| base/inc/egagraph.h | +14/-12/5 | +11/-12/5 | 3 |
+| base/inc/error.h | +12/-17/3 | +10/-17/4 | 2 |
+| base/inc/gfx_upd.h | +24/-32/9 | +21/-32/9 | 3 |
+| base/inc/gvi.h | +31/-352/9 | +29/-352/9 | 2 |
+| base/inc/host.h | +5/-8/3 | +4/-8/3 | 1 |
+| base/inc/host_com.h | +10/-13/3 | +8/-13/3 | 2 |
+| base/inc/host_lpt.h | +9/-19/3 | +8/-19/3 | 1 |
+| base/inc/ica.h | +22/-59/7 | +19/-59/8 | 3 |
+| base/inc/ios.h | +41/-370/7 | +38/-370/7 | 3 |
+| base/inc/mouse_io.h | +16/-47/7 | +12/-47/7 | 4 |
+| base/inc/rs232.h | +66/-417/14 | +57/-417/16 | 9 |
+| base/inc/sas.h | +43/-479/16 | +42/-479/16 | 1 |
+| base/inc/suplib.h | +4/-2/1 | +3/-2/1 | 1 |
+| base/inc/video.h | +24/-117/9 | +20/-117/10 | 4 |
+| base/inc/xt.h | +12/-33/4 | +11/-33/5 | 1 |
+| base/keymouse/keyba.c | +389/-1195/77 | +364/-1195/80 | 25 |
+| base/keymouse/keybd_io.c | +71/-643/22 | +66/-643/22 | 5 |
+| base/keymouse/mouse.c | +112/-223/16 | +110/-223/16 | 2 |
+| base/support/time_day.c | +69/-284/19 | +60/-284/19 | 9 |
+| base/system/at_dma.c | +185/-121/35 | +184/-121/34 | 1 |
+| base/system/cmos.c | +184/-216/25 | +179/-216/25 | 5 |
+| base/system/ica.c | +290/-528/53 | +277/-528/53 | 13 |
+| base/system/illegalp.c | +20/-233/7 | +18/-233/8 | 2 |
+| base/system/quick_ev.c | +370/-179/39 | +361/-179/40 | 9 |
+| base/system/rom.c | +73/-259/22 | +71/-259/22 | 2 |
+| base/system/timer.c | +599/-762/64 | +582/-762/64 | 17 |
+| base/system/timestrb.c | +8/-10/4 | +7/-10/4 | 1 |
+| base/video/cga.c | +49/-284/20 | +43/-284/20 | 6 |
+| base/video/ega_prts.c | +127/-635/48 | +118/-635/49 | 9 |
+| base/video/ega_read.c | +79/-344/26 | +76/-344/28 | 3 |
+| base/video/ega_vide.c | +224/-661/64 | +202/-661/66 | 22 |
+| base/video/ega_writ.c | +44/-331/17 | +41/-331/17 | 3 |
+| base/video/gfx_updt.c | +598/-3560/138 | +568/-3560/139 | 30 |
+| base/video/gvi.c | +46/-61/11 | +39/-61/11 | 7 |
+| base/video/v7_video.c | +25/-11/15 | +22/-11/15 | 3 |
+| base/video/vga_mode.c | +67/-243/26 | +59/-243/27 | 8 |
+| base/video/vga_prts.c | +335/-498/71 | +313/-498/72 | 22 |
+| base/video/vga_vide.c | +75/-101/25 | +72/-101/25 | 3 |
+| base/video/video.c | +329/-2990/74 | +289/-2990/75 | 40 |
+| base/video/video_io.c | +9/-54/3 | +8/-54/3 | 1 |
+| host/inc/cfpu_def.h | +20/-94/4 | +15/-94/4 | 5 |
+| host/inc/error.h | +6/-31/3 | +5/-31/3 | 1 |
+| host/inc/host_cpu.h | +18/-182/9 | +17/-182/9 | 1 |
+| host/inc/insignia.h | +28/-54/4 | +26/-54/4 | 2 |
+| host/inc/nt_event.h | +4/-2/2 | +3/-2/2 | 1 |
+| host/inc/nt_fulsc.h | +16/-83/6 | +15/-83/6 | 1 |
+| host/inc/nt_uis.h | +4/-2/2 | +3/-2/2 | 1 |
+| host/src/nt_cga.c | +69/-2339/18 | +63/-2339/18 | 6 |
+| host/src/nt_graph.c | +196/-731/67 | +172/-731/67 | 24 |
+| host/src/nt_keycd.c | +24/-534/9 | +23/-534/9 | 1 |
+
+No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
+
+
+## Current mirror-diff inventory (P11 implementation)
+
+Owner requires following and updating this inventory every round; accumulate
+ten modified files before each small-five delivery. P11 has 72 modified mirror
+files. This is the latest whole-mirror count, not a whole-mirror acceptance.
+The per-point proofs and unresolved obligations above retain authority for
+necessity; a file's category or its presence in this table is no retention proof.
+Historical frozen hunk IDs above do not change when current hunks regroup.
+
+All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89:
+258 remain byte-equal after LF normalization; 218 differ. The identical paths
+are reproducible from the manifest's raw/local hashes. Counts below use native
+Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
+whitespace-ignore option. Whole-mirror P10 -> P11: +30763/-62898/6972 ->
++30294/-62898/6988. This round removes 469 logical directive points and 469
+XP-added lines; original-line deletion count is unchanged and hunk grouping
+increases by 16. A post-change repeat of the conservative redundant-directive
+scan finds zero remaining candidates of that exact mechanically proven form.
+
+| Mirror path | XP-added lines | XP-deleted lines | Context-3 hunks |
+| --- | ---: | ---: | ---: |
+| base/bios/bootstra.c | 10 | 28 | 5 |
+| base/bios/cmos_bis.c | 2 | 6 | 1 |
+| base/bios/equipmnt.c | 2 | 6 | 1 |
+| base/bios/mem_size.c | 4 | 7 | 1 |
+| base/bios/reset.c | 105 | 864 | 31 |
+| base/bios/rom_basc.c | 2 | 6 | 1 |
+| base/bios/slave_bs.c | 5 | 8 | 2 |
+| base/bios/tape_io.c | 38 | 254 | 15 |
+| base/ccpu386/bound.c | 2 | 5 | 1 |
+| base/ccpu386/c-files | 0 | 3 | 3 |
+| base/ccpu386/c_bsic.c | 2 | 1 | 2 |
+| base/ccpu386/c_bsic.h | 1 | 0 | 1 |
+| base/ccpu386/c_debug.c | 47 | 0 | 4 |
+| base/ccpu386/c_debug.h | 3 | 0 | 1 |
+| base/ccpu386/c_intr.c | 23 | 43 | 9 |
+| base/ccpu386/c_main.c | 262 | 461 | 73 |
+| base/ccpu386/c_main.h | 5 | 17 | 3 |
+| base/ccpu386/c_mem.h | 10 | 18 | 2 |
+| base/ccpu386/c_oprnd.h | 29 | 14 | 10 |
+| base/ccpu386/c_page.c | 23 | 186 | 12 |
+| base/ccpu386/c_page.h | 2 | 23 | 1 |
+| base/ccpu386/c_reg.c | 3 | 11 | 2 |
+| base/ccpu386/c_reg.h | 2 | 14 | 1 |
+| base/ccpu386/c_seg.c | 1 | 0 | 1 |
+| base/ccpu386/c_stack.c | 9 | 131 | 5 |
+| base/ccpu386/c_stack.h | 4 | 12 | 2 |
+| base/ccpu386/c_tlb.c | 72 | 107 | 11 |
+| base/ccpu386/c_tsksw.c | 10 | 9 | 5 |
+| base/ccpu386/c_xcptn.c | 20 | 53 | 13 |
+| base/ccpu386/c_xfer.c | 4 | 20 | 2 |
+| base/ccpu386/c_xtrn.c | 2 | 1 | 1 |
+| base/ccpu386/call.c | 14 | 34 | 7 |
+| base/ccpu386/ccpupig.h | 1 | 154 | 1 |
+| base/ccpu386/ccpusas4.c | 79 | 60 | 19 |
+| base/ccpu386/ccpusas4.h | 2 | 1 | 1 |
+| base/ccpu386/cpu4gen.h | 443 | 1562 | 2 |
+| base/ccpu386/fpu.c | 19 | 48 | 9 |
+| base/ccpu386/in.c | 2 | 4 | 1 |
+| base/ccpu386/into.c | 2 | 4 | 1 |
+| base/ccpu386/intx.c | 2 | 4 | 1 |
+| base/ccpu386/iret.c | 2 | 5 | 1 |
+| base/ccpu386/jmp.c | 6 | 16 | 3 |
+| base/ccpu386/lgdt.c | 8 | 8 | 3 |
+| base/ccpu386/lidt.c | 4 | 6 | 2 |
+| base/ccpu386/lldt.c | 2 | 1 | 1 |
+| base/ccpu386/lxs.c | 10 | 20 | 5 |
+| base/ccpu386/mov.c | 6 | 0 | 2 |
+| base/ccpu386/ntstubs.c | 6 | 8 | 2 |
+| base/ccpu386/ntthread.c | 21 | 2 | 3 |
+| base/ccpu386/out.c | 2 | 3 | 1 |
+| base/ccpu386/ret.c | 2 | 5 | 1 |
+| base/ccpu386/sgdt.c | 4 | 6 | 2 |
+| base/ccpu386/shld.c | 2 | 1 | 1 |
+| base/ccpu386/shrd.c | 2 | 1 | 1 |
+| base/ccpu386/sidt.c | 4 | 6 | 2 |
+| base/ccpu386/zfrsrvd.c | 24 | 2 | 4 |
+| base/comms/com.c | 390 | 2574 | 70 |
+| base/comms/printer.c | 198 | 432 | 28 |
+| base/comms/printer_.c | 21 | 63 | 7 |
+| base/comms/rs232_io.c | 13 | 18 | 5 |
+| base/cvidc/ev_glue.c | 5 | 4 | 3 |
+| base/cvidc/j_c_lang.h | 2 | 5 | 1 |
+| base/cvidc/sas4gen.h | 110 | 385 | 1 |
+| base/cvidc/sevid000.c | 497 | 531 | 80 |
+| base/cvidc/sevid001.c | 450 | 478 | 66 |
+| base/cvidc/sevid002.c | 596 | 625 | 171 |
+| base/cvidc/sevid003.c | 674 | 703 | 203 |
+| base/cvidc/sevid004.c | 667 | 696 | 213 |
+| base/cvidc/sevid005.c | 666 | 695 | 149 |
+| base/cvidc/sevid006.c | 715 | 744 | 212 |
+| base/cvidc/sevid007.c | 936 | 965 | 213 |
+| base/cvidc/sevid008.c | 688 | 717 | 174 |
+| base/cvidc/sevid009.c | 437 | 467 | 102 |
+| base/cvidc/sevid010.c | 776 | 805 | 214 |
+| base/cvidc/sevid011.c | 572 | 601 | 150 |
+| base/cvidc/sevid012.c | 640 | 669 | 158 |
+| base/cvidc/sevid013.c | 678 | 707 | 236 |
+| base/cvidc/sevid014.c | 796 | 825 | 224 |
+| base/cvidc/sevid015.c | 641 | 670 | 215 |
+| base/cvidc/sevid016.c | 595 | 662 | 191 |
+| base/cvidc/sevid017.c | 471 | 614 | 128 |
+| base/cvidc/sevid018.c | 495 | 632 | 142 |
+| base/cvidc/sevid019.c | 681 | 935 | 151 |
+| base/cvidc/sevid020.c | 638 | 698 | 125 |
+| base/cvidc/sevid021.c | 693 | 722 | 145 |
+| base/cvidc/sevid022.c | 755 | 784 | 152 |
+| base/cvidc/sevid023.c | 488 | 518 | 90 |
+| base/cvidc/sevid024.c | 490 | 519 | 110 |
+| base/cvidc/sevid025.c | 669 | 698 | 156 |
+| base/cvidc/sevid026.c | 600 | 629 | 135 |
+| base/cvidc/sevid027.c | 526 | 555 | 126 |
+| base/cvidc/sevid028.c | 657 | 686 | 148 |
+| base/cvidc/sevid029.c | 532 | 561 | 130 |
+| base/cvidc/sevid030.c | 355 | 375 | 92 |
+| base/cvidc/sinit011.c | 443 | 460 | 22 |
+| base/cvidc/sinit012.c | 707 | 736 | 34 |
+| base/cvidc/sinit013.c | 720 | 747 | 55 |
+| base/cvidc/vglfunc.c | 5 | 0 | 1 |
+| base/disks/diskbios.c | 80 | 924 | 25 |
+| base/disks/fdisk.c | 150 | 73 | 17 |
+| base/disks/fla.c | 117 | 105 | 13 |
+| base/disks/floppy.c | 114 | 2669 | 52 |
+| base/disks/floppy_i.c | 52 | 895 | 11 |
+| base/disks/gfi.c | 28 | 57 | 12 |
+| base/disks/gfi_mpty.c | 27 | 29 | 3 |
+| base/inc/base_def.h | 9 | 66 | 3 |
+| base/inc/bios.h | 36 | 256 | 7 |
+| base/inc/cga.h | 7 | 30 | 3 |
+| base/inc/cmos.h | 2 | 10 | 1 |
+| base/inc/config.h | 10 | 9 | 6 |
+| base/inc/cpu4.h | 8 | 36 | 3 |
+| base/inc/cpu_vid.h | 3 | 13 | 2 |
+| base/inc/debug.h | 6 | 270 | 1 |
+| base/inc/dma.h | 22 | 100 | 10 |
+| base/inc/dsktrace.h | 3 | 19 | 2 |
+| base/inc/egacpu.h | 33 | 255 | 6 |
+| base/inc/egagraph.h | 11 | 12 | 5 |
+| base/inc/egamode.h | 4 | 3 | 1 |
+| base/inc/egaports.h | 6 | 12 | 2 |
+| base/inc/egaread.h | 2 | 4 | 1 |
+| base/inc/egavideo.h | 7 | 26 | 3 |
+| base/inc/emm.h | 14 | 57 | 7 |
+| base/inc/equip.h | 4 | 55 | 1 |
+| base/inc/error.h | 10 | 17 | 4 |
+| base/inc/floppy.h | 15 | 37 | 7 |
+| base/inc/gendrvr.h | 3 | 2 | 1 |
+| base/inc/gfi.h | 2 | 1 | 1 |
+| base/inc/gfx_upd.h | 21 | 32 | 9 |
+| base/inc/gispsvga.h | 1 | 5 | 1 |
+| base/inc/gmi.h | 4 | 14 | 2 |
+| base/inc/gvi.h | 29 | 352 | 9 |
+| base/inc/host.h | 4 | 8 | 3 |
+| base/inc/host_com.h | 8 | 13 | 3 |
+| base/inc/host_lpt.h | 8 | 19 | 3 |
+| base/inc/host_sas.h | 4 | 173 | 1 |
+| base/inc/hunter.h | 1 | 596 | 1 |
+| base/inc/ica.h | 19 | 59 | 8 |
+| base/inc/idetect.h | 2 | 17 | 1 |
+| base/inc/ios.h | 38 | 370 | 7 |
+| base/inc/keyba.h | 1 | 15 | 1 |
+| base/inc/mouse.h | 3 | 14 | 2 |
+| base/inc/mouse_io.h | 12 | 47 | 7 |
+| base/inc/ppi.h | 2 | 3 | 1 |
+| base/inc/printer.h | 8 | 15 | 2 |
+| base/inc/quick_ev.h | 41 | 1 | 3 |
+| base/inc/rs232.h | 57 | 417 | 16 |
+| base/inc/sas.h | 42 | 479 | 16 |
+| base/inc/sndblst.h | 2 | 1 | 2 |
+| base/inc/suplib.h | 3 | 2 | 1 |
+| base/inc/tape_io.h | 2 | 5 | 2 |
+| base/inc/timer.h | 7 | 5 | 4 |
+| base/inc/timeval.h | 1 | 2 | 1 |
+| base/inc/trace.h | 4 | 9 | 2 |
+| base/inc/vgaports.h | 158 | 1175 | 30 |
+| base/inc/video.h | 20 | 117 | 10 |
+| base/inc/xt.h | 11 | 33 | 5 |
+| base/inc/yoda.h | 4 | 19 | 1 |
+| base/keymouse/keyba.c | 364 | 1195 | 80 |
+| base/keymouse/keybd_io.c | 66 | 643 | 22 |
+| base/keymouse/mouse.c | 110 | 223 | 16 |
+| base/keymouse/ppi.c | 38 | 27 | 9 |
+| base/support/ios.c | 53 | 171 | 22 |
+| base/support/time_day.c | 60 | 284 | 19 |
+| base/system/at_dma.c | 184 | 121 | 34 |
+| base/system/cmos.c | 179 | 216 | 25 |
+| base/system/dummy_nt.c | 4 | 7 | 1 |
+| base/system/ica.c | 277 | 528 | 53 |
+| base/system/idetect.c | 31 | 158 | 12 |
+| base/system/illegalp.c | 18 | 233 | 8 |
+| base/system/quick_ev.c | 361 | 179 | 40 |
+| base/system/rom.c | 71 | 259 | 22 |
+| base/system/timer.c | 582 | 762 | 64 |
+| base/system/timestrb.c | 7 | 10 | 4 |
+| base/system/unexp_nt.c | 4 | 8 | 2 |
+| base/video/cga.c | 43 | 284 | 20 |
+| base/video/ega_dmmy.c | 2 | 6 | 1 |
+| base/video/ega_mode.c | 8 | 9 | 4 |
+| base/video/ega_prts.c | 118 | 635 | 49 |
+| base/video/ega_read.c | 76 | 344 | 28 |
+| base/video/ega_vide.c | 202 | 661 | 66 |
+| base/video/ega_writ.c | 41 | 331 | 17 |
+| base/video/egawrtm0.c | 32 | 81 | 17 |
+| base/video/egwrtm12.c | 33 | 84 | 20 |
+| base/video/gfx_updt.c | 568 | 3560 | 139 |
+| base/video/gvi.c | 39 | 61 | 11 |
+| base/video/v7_ports.c | 15 | 7 | 14 |
+| base/video/v7_video.c | 22 | 11 | 15 |
+| base/video/vga_mode.c | 59 | 243 | 27 |
+| base/video/vga_prts.c | 313 | 498 | 72 |
+| base/video/vga_vide.c | 72 | 101 | 25 |
+| base/video/video.c | 289 | 2990 | 75 |
+| base/video/video_io.c | 8 | 54 | 3 |
+| host/inc/cfpu_def.h | 15 | 94 | 4 |
+| host/inc/error.h | 5 | 31 | 3 |
+| host/inc/host_cpu.h | 17 | 182 | 9 |
+| host/inc/host_def.h | 14 | 7 | 4 |
+| host/inc/host_hfx.h | 3 | 219 | 1 |
+| host/inc/host_inc.h | 4 | 43 | 1 |
+| host/inc/host_rrr.h | 2 | 1 | 1 |
+| host/inc/insignia.h | 26 | 54 | 4 |
+| host/inc/nt_cga.h | 1 | 4 | 1 |
+| host/inc/nt_event.h | 3 | 2 | 2 |
+| host/inc/nt_fulsc.h | 15 | 83 | 6 |
+| host/inc/nt_graph.h | 18 | 96 | 7 |
+| host/inc/nt_sb.h | 27 | 20 | 4 |
+| host/inc/nt_uis.h | 3 | 2 | 2 |
+| host/src/nt_cga.c | 63 | 2339 | 18 |
+| host/src/nt_ega.c | 46 | 528 | 13 |
+| host/src/nt_graph.c | 172 | 731 | 67 |
+| host/src/nt_keycd.c | 23 | 534 | 9 |
+| host/src/nt_munge.c | 25 | 1 | 5 |
+| host/src/nt_sb.c | 147 | 376 | 16 |
+| host/src/nt_sbdsp.c | 534 | 1049 | 33 |
+| host/src/nt_sbfm.c | 30 | 145 | 7 |
+| host/src/nt_sbmid.c | 275 | 423 | 12 |
+| host/src/nt_sbmxr.c | 48 | 0 | 5 |
+| host/src/nt_sound.c | 24 | 144 | 18 |
+| host/src/nt_vga.c | 42 | 568 | 10 |
+
+
+### P11 five-part delivery evidence
+
+Both complete cached Ninja/ccache production/test builds pass, followed by all
+182 unit tests and 15 required gates per architecture (394 passing cases).
+No desktop/native-audio or guest-media integration suite is claimed for this
+small-five batch. The meaningful focused proof is the 1,204 C preprocessing
+comparisons plus 120 separate affected macro-continuation configurations;
+these establish unchanged code/source locations, not whole-mirror minimality.
+
+- x64 unit: 114.59 seconds, all passed.
+- x64 gates: 8.09 seconds, all passed.
+- x86 unit: 61.14 seconds, all passed.
+- x86 gates: 8.15 seconds, all passed.
+
+Unchanged-source complete rebuilds refresh both compiler timestamps. The old
+published EXEs are rejected as negative controls; new EXEs pass the timestamp
+gate. Transactional dual-EXE publication succeeds and the designated Win95 x64
+copy is hash-identical. No INI, guest media or other session's changes are part
+of this delivery. Actual-diff review verifies 72 production mirror paths,
++0/-469 lines, all literal XP-added #line deletions; zero test paths changed.
+Non-mirror production paths are unchanged. The reviewed mirror manifest and
+current inventory are updated; 476 mirror hashes and documentation gates pass.
+Scratch retirement after delivery is limited to this task's disposable child
+after joining its owned jobs; other sessions' build children are retained. S23 and T100 remain open.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | 4c568c9e71b9785f1f500ecac151306cb306cff424d35c7388bc9134b82f05bd |
+| softpc64.exe | 07bc6c93b73549af7c6f9738c8947106f1bc9b3f2d2f5f5c3f1bbe5837ec01cd |
+
+Freshness x64: -- Published build timestamp: Dec 11 2026 16:00:02
+
+Freshness x86: -- Published build timestamp: Dec 11 2026 16:00:06

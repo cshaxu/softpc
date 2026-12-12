@@ -377,7 +377,6 @@
 #endif
 
 #define SNDBLST_ADAPTER         36
-#line 643
 
 #ifdef NTVDM    /* Spare slots for user supplied VDDs */
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -394,7 +393,6 @@
 #ifdef SWIN_SNDBLST_NULL
 #error "Unsupported SoftPC mirror configuration: SWIN_SNDBLST_NULL"
 #endif
-#line 670
 
 #ifndef IO_MAX_NUMBER_ADAPTORS
 #define IO_MAX_NUMBER_ADAPTORS  37      /* make this equal to the highest used plus one please! */
@@ -413,7 +411,6 @@
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // !NEC_98
-#line 711
 
 /*
  * The Bit masks for specifying Read/Write access when connecting ports

@@ -124,7 +124,6 @@
  * ============================================================================
  */
 
-#line 129
 #ifndef NEC_98
 #line 130
 #define PRINTER_BIT_MASK	0x3	/* bits decoded from address bus */
@@ -342,7 +341,6 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 
 	switch(port)
 	{
-#line 391
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
@@ -360,7 +358,6 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 	case STATUS_OFFSET:
 		switch(get_state(adapter))
 		{
-#line 410
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM)"
 #endif
@@ -386,7 +383,6 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 #else
 #error "Unsupported SoftPC mirror configuration: DELAYED_INTS"
 #endif /* DELAYED INTS */
-#line 441
 			break;
     	case STATE_OUTA:
 			notbusy_check(adapter);		/* <chrisP 11Sep91> */
@@ -429,7 +425,6 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 #line 477
 }
 
-#line 479
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
@@ -470,7 +465,6 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 
 	switch(get_state(adapter))
 	{
-#line 520
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM)"
 #endif
@@ -482,17 +476,14 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #line 558
 		switch(port)
 		{
-#line 560
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 #line 564
 		case DATA_OFFSET:
-#line 565
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM)"
 #endif
-#line 568
 			/* Write char to internal buffer */
 			output_reg[adapter] = value;
 #endif // !NEC_98
@@ -534,7 +525,6 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #endif // !NEC_98
 #line 645
 			{
-#line 646
 #ifndef NEC_98
 #line 647
 #if defined(NTVDM)
@@ -584,7 +574,6 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
-#line 708
 			}
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -595,7 +584,6 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #endif // !NEC_98
 #line 716
 			{
-#line 717
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
@@ -622,7 +610,6 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 				}
 			}
 
-#line 741
 #ifndef NEC_98
 #line 742
 #if defined(NTVDM)
@@ -658,7 +645,6 @@ void printer_status_changed IFN1(int,adapter)
 	            adapter);
 
 	/* check whether the printer has just changed state to NOTBUSY */
-#line 778
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
@@ -674,7 +660,6 @@ void printer_status_changed IFN1(int,adapter)
  * ============================================================================
  */
 
-#line 791
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
@@ -710,16 +695,13 @@ static void notbusy_check IFN1(int,adapter)
 #else  // !NEC_98
 #line 848
 	if (	 (get_state(adapter) == STATE_READY ||
-#line 849
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM)"
 #endif
-#line 852
 		  get_state(adapter) == STATE_OUTA)
 	     &&	!(get_status(adapter) & NOTBUSY)
 	     &&	!(host_lpt_status(adapter) & HOST_LPT_BUSY))
 	{
-#line 856
 #if defined(NTVDM) && !defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && !defined(MONITOR)"
 #else /* NTVDM && !MONITOR */

@@ -47,7 +47,6 @@ extern boolean         host_check_read_access();
 #ifdef SUSPEND
 #error "Unsupported SoftPC mirror configuration: SUSPEND"
 #endif
-#line 49
 #ifndef REAL_VGA
 IMPORT VOID memset4 IPT3( IU32, data, ULONG *, laddr, ULONG, count );
 #endif

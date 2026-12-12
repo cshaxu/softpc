@@ -93,7 +93,6 @@
 #ifdef XTSFD
 #error "Unsupported SoftPC mirror configuration: XTSFD"
 #endif
-#line 101
 
 
 #ifdef NTVDM
@@ -153,7 +152,6 @@ void time_of_day()
 #ifdef BSD4_2
 #error "Unsupported SoftPC mirror configuration: BSD4_2"
 #endif
-#line 304
 
     switch (getAH()) {
 	case 0x00:			/* Get time	*/
@@ -165,7 +163,6 @@ void time_of_day()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 323
 	    /*
 	     * First get the time from the host
 	     */
@@ -202,7 +199,6 @@ void time_of_day()
 	    sas_storew(TIMER_HIGH, getCX());
 	    sas_store(TIMER_OVFL, 0);
 
-#line 374
 #ifndef NTVDM
 #line 375
 	    /*
@@ -215,7 +211,6 @@ void time_of_day()
 	    break;
 	case 2:	/* read the real time clock	*/
 
-#line 384
 #ifndef NTVDM
 #line 385
 #ifndef PROD
@@ -233,7 +228,6 @@ void time_of_day()
 			setCH( cmos_read( CMOS_HOURS ) );
 			setCF(0);
 		}
-#line 399
 #ifndef NTVDM
 #line 400
 #ifndef PROD
@@ -265,7 +259,6 @@ void time_of_day()
 
 	case 4:	/* read the date from the real time clock	*/
 
-#line 441
 #ifndef NTVDM
 #line 442
 #ifndef PROD
@@ -283,7 +276,6 @@ void time_of_day()
 			setCH( cmos_read( CMOS_CENTURY ) );
 			setCF(0);
 		}
-#line 456
 #ifndef NTVDM
 #line 457
 #ifndef PROD
@@ -321,7 +313,6 @@ void time_of_day()
 #ifdef BSD4_2
 #error "Unsupported SoftPC mirror configuration: BSD4_2"
 #endif
-#line 504
 			return;
 		}
 		if( UPDATE_IN_PROGRESS )

@@ -565,7 +565,6 @@ LOCAL VOID	do_chain_majority_decision IFN0()
 #line 562
 }
 
-#line 564
 #ifdef	NTVDM
 #error "Unsupported SoftPC mirror configuration: #ifdef NTVDM"
 #else
@@ -655,7 +654,6 @@ PC_palette *DAC;
 
 GLOBAL UTINY *vga_gc_outb_index_addr;
 
-#line 660
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #endif  //NEC_98
@@ -715,7 +713,6 @@ GLOBAL VOID	vga_init IFN0()
 #ifndef CPU_40_STYLE	/* TEMPORARY */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
-#line 759
 
 	io_define_outb(EGA_GC_ADAP_DATA,ega_gc_set_reset);
 	Cpu_define_outb(EGA_GC_ADAP_DATA,NULL);
@@ -874,13 +871,11 @@ GLOBAL VOID	vga_init IFN0()
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 917
 	set_screen_start(0);
 	set_word_addressing(YES);
 	set_actual_offset_per_line(80);
 	set_offset_per_line(160);	/* chained */
 	set_horiz_total(80);	/* calc screen params from this and prev 3 */
-#line 922
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -1269,7 +1264,6 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 1298
 						crt_controller.horizontal_total = value;
 					break;
 				case 1:
@@ -1279,7 +1273,6 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 1307
 					{
 						crt_controller.horizontal_display_end = value+1;
 						if (get_256_colour_mode())
@@ -1299,7 +1292,6 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 1326
 						crt_controller.start_horizontal_blanking = value;
 					break;
 				case 3:
@@ -1309,7 +1301,6 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 1335
 						crt_controller.end_horizontal_blanking.as.abyte = value;
 					break;
 				case 4:
@@ -1319,7 +1310,6 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 1344
 						crt_controller.start_horizontal_retrace = value;
 					break;
 				case 5:
@@ -1329,7 +1319,6 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 1353
 						crt_controller.end_horizontal_retrace.as.abyte = value;
 					break;
 				case 6:
@@ -1339,7 +1328,6 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 1362
 						crt_controller.vertical_total = value;
 					break;
 				case 7:
@@ -1391,7 +1379,6 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 							set_screen_height_hi_recal(((CRTC_OVERFLOW*)&new)->as_bfld.vertical_display_enab_end_bit_9);
 							flag_mode_change_required();
 						}
-#line 1413
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -1931,7 +1918,6 @@ MODE new_mode;
 
 GLOBAL VOID	vga_gc_outb_index IFN2(io_addr,port,half_word,value)
 {
-#line 1952
 #ifndef NEC_98
 #line 1953
 #ifdef PROD
@@ -2311,7 +2297,6 @@ GLOBAL VOID	vga_gc_mask IFN2(USHORT,port,FAST UTINY,value)
 #ifndef CPU_40_STYLE	/* TEMPORARY */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
-#line 2316
 	}
 #endif  //NEC_98
 #line 2318
@@ -2362,7 +2347,6 @@ GLOBAL VOID	vga_gc_mask_ff IFN2(USHORT,port,FAST UTINY,value)
 #ifndef CPU_40_STYLE	/* TEMPORARY */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
-#line 2368
 	}
 #endif  //NEC_98
 #line 2370
@@ -2478,7 +2462,6 @@ GLOBAL VOID	vga_ipstat1_inb IFN2(io_addr,port,half_word *,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 2597
 
     vga_ip0_state_count --;	/* attempt relative 'timings' */
     switch (vga_ip0_state) {
@@ -2631,7 +2614,6 @@ GLOBAL VOID	vga_ac_outb IFN2(io_addr,port,half_word,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 2737
 		note_entrance1("Setting index to %d", value);
 		if ((unsigned)(((value & 0x20) >> 5)) != attribute_controller.address.as_bfld.palette_address_source)
 		{
@@ -2659,7 +2641,6 @@ GLOBAL VOID	vga_ac_outb IFN2(io_addr,port,half_word,value)
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 2764
 	} else {
 		NON_PROD(if(io_verbose & EGA_PORTS_VERBOSE)fprintf(trace_file,"attr(%#x,%#x)\n",attribute_controller.address.as_bfld.index,value);)
 		switch (attribute_controller.address.as_bfld.index) {
@@ -2864,7 +2845,6 @@ MISC_OUTPUT_REG new;
 
 GLOBAL VOID	vga_misc_inb IFN2(io_addr,port,half_word *, value)
 {
-#line 2959
 #ifndef NEC_98
 #line 2960
 #ifdef PROD
@@ -2878,7 +2858,6 @@ GLOBAL VOID	vga_misc_inb IFN2(io_addr,port,half_word *, value)
 
 GLOBAL VOID	vga_ipstat0_inb IFN2(io_addr,port,half_word *, value)
 {
-#line 2970
 #ifndef NEC_98
 #line 2971
 #ifdef PROD
@@ -2906,7 +2885,6 @@ GLOBAL VOID	vga_feat_outb IFN2(io_addr,port,half_word,value)
 
 GLOBAL VOID	vga_feat_inb IFN2(io_addr,port,half_word *, value)
 {
-#line 2993
 #ifndef NEC_98
 #line 2994
 	UNUSED(port);

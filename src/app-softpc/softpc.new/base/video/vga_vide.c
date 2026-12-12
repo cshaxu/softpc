@@ -699,7 +699,6 @@ void vga_disp_func()
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif  /* NTVDM & X86GFX */
-#line 699
 
         /* check that we really are a VGA */
 #ifndef HERC
@@ -707,7 +706,6 @@ void vga_disp_func()
 #else
 #error "Unsupported SoftPC mirror configuration: HERC"
 #endif  /* HERC */
-#line 706
         {
                 /* we are not -so this function is not implemented */
                 not_imp();
@@ -730,7 +728,6 @@ void vga_disp_func()
  * Store VGA capability table pointer. Usually lives in Insignia ROM, on NT
  * x86 it has to live in ntio.sys.
  */
-#line 728
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else

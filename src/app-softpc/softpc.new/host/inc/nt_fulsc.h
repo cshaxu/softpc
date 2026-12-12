@@ -142,7 +142,6 @@ IMPORT BOOL BiosModeChange;
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* PROD */
-#line 165
 
 extern DWORD savedScreenState;
 extern BOOL  ConsoleInitialised;

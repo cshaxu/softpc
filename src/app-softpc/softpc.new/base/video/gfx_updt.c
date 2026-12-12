@@ -268,7 +268,6 @@ static	int	dirty_next=0;
 static	int	search_video_copy IFN4(int, start_line,
 	int, end_line, int, start_offset, int, alignment)
 {
-#line 313
 #ifndef NEC_98
 #line 314
 	register	byte	*ptr,*k;
@@ -493,7 +492,6 @@ static	void	paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
-#line 563
 		do *j++ = 0; while(j<end);
 	}
 #endif  //NEC_98
@@ -553,7 +551,6 @@ static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
-#line 618
 				break;	/* onto next line */
 			}
 		}
@@ -1122,14 +1119,12 @@ void ega_wrap_text_update IFN0()
 	host_end_update();
 
 	setVideodirty_total(0);
-#line 1168
 #endif  //NEC_98
 #line 1169
 }
 
 void ega_text_update IFN0()
 {
-#line 1173
 #ifndef NEC_98
 #line 1174
 	register int i;				/* Loop counter		*/
@@ -1830,7 +1825,6 @@ GLOBAL VOID
 cga_hi_graph_update IFN0()
 
 {
-#line 1850
 #ifndef NEC_98
 #line 1851
 
@@ -2494,7 +2488,6 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 
 	UNUSED(dummy_arg);
 
-#line 2448
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 2449
 	if ( getVM() )
@@ -2566,7 +2559,6 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 #ifdef DUMB_TERMINAL
 #error "Unsupported SoftPC mirror configuration: DUMB_TERMINAL"
 #endif /* DUMB_TERMINAL */
-#line 2517
 
 	/* Do the host stuff */
 
@@ -2687,7 +2679,6 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 
 	UNUSED(dummy_arg);
 	
-#line 2634
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 2635
 	if ( getVM() )
@@ -2833,7 +2824,6 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
 	register half_word *src,*dest;
 	boolean result;
 
-#line 2774
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 2775
 	if ( getVM() )
@@ -2907,7 +2897,6 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
 #ifdef DUMB_TERMINAL
 #error "Unsupported SoftPC mirror configuration: DUMB_TERMINAL"
 #endif /* DUMB_TERMINAL */
-#line 2845
 
 	/* do the host stuff */
 	start_offset = start - get_screen_start()*2 - gvi_pc_low_regen;
@@ -2997,7 +2986,6 @@ boolean cga_text_scroll_down IFN6(int, start, int, width, int, height,
 
 	UNUSED(dummy_arg);
 	
-#line 2932
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 2933
 	if ( getVM() )
@@ -3108,7 +3096,6 @@ boolean cga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	half_word *src,*dest;
 	boolean result;
 
-#line 3038
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 3039
 	if ( getVM() )
@@ -3217,7 +3204,6 @@ boolean cga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	register half_word *src,*dest;
 	boolean result;
 
-#line 3142
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 3143
 	if ( getVM() )
@@ -3333,7 +3319,6 @@ boolean vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 
 	UNUSED(dummy);
 	
-#line 3252
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 3253
 	if ( getVM() )
@@ -3362,7 +3347,6 @@ boolean vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 {
 	int start_offset,tlx,tly;
 	boolean status;
-#line 3277
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
@@ -3370,7 +3354,6 @@ boolean vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 
 	UNUSED(dummy_arg);
 	
-#line 3283
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 3284
 	if ( getVM() )
@@ -3433,7 +3416,6 @@ boolean v7vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 {
 	int start_offset,tlx,tly;
 	boolean status;
-#line 3337
 #ifndef NEC_98
 
 #line 3339
@@ -3475,7 +3457,6 @@ boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
 {
 	int start_offset,tlx,tly;
 	boolean status;
-#line 3378
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
@@ -3483,7 +3464,6 @@ boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
 
 	UNUSED(dummy);
 	
-#line 3384
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 3385
 	if ( getVM() )
@@ -3513,7 +3493,6 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 {
 	int start_offset,tlx,tly;
 	boolean status;
-#line 3410
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
@@ -3521,7 +3500,6 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 	
 	UNUSED(dummy_arg);
 	
-#line 3416
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 3417
 	if ( getVM() )
@@ -3641,7 +3619,6 @@ GLOBAL VOID cga_mark_string IFN2(int, laddr, int, haddr)
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 3614
 
 GLOBAL VOID ega_mark_byte IFN1(int, off_in)
 {
@@ -3696,7 +3673,6 @@ GLOBAL VOID ega_mark_word IFN1(int, addr)
 
 GLOBAL VOID ega_mark_wfill IFN3(int, laddr, int, haddr, int, col)
 {
-#line 3662
 #ifndef NEC_98
 #line 3663
 #ifdef GORE
@@ -3725,7 +3701,6 @@ GLOBAL VOID ega_mark_wfill IFN3(int, laddr, int, haddr, int, col)
 
 GLOBAL VOID ega_mark_string IFN2(int, laddr, int, haddr)
 {
-#line 3687
 #ifndef NEC_98
 #line 3688
 #ifdef GORE
@@ -3762,7 +3737,6 @@ GLOBAL VOID screen_refresh_required IFN0()
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
-#line 3719
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -3787,7 +3761,6 @@ GLOBAL VOID screen_refresh_required IFN0()
 
 LOCAL MARKING_TYPE curr_mark_type;
 
-#line 3746
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	/* remove uneeded code */
 
 #line 3748
@@ -3803,7 +3776,6 @@ set_mark_funcs IFN0()
 			update_alg.mark_wfill = (T_mark_wfill)simple_update;
 			update_alg.mark_string = (T_mark_string)simple_update;
 
-#line 3760
 #ifndef NEC_98
 #line 3761
 #ifndef CPU_40_STYLE	/* EVID */
@@ -3900,7 +3872,6 @@ set_mark_funcs IFN0()
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 3868
 
 GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 		MARKING_TYPE, marking_type, SCROLL_TYPE, scroll_type)
@@ -3924,7 +3895,6 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 #endif	/* NTVDM & MONITOR */
 #line 3888
 			break;
-#line 3889
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	/* remove unneeded code */
 #line 3890
 		case	CGA_GRAPH_SCROLL:

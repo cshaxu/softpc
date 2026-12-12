@@ -93,7 +93,6 @@ static half_word *cmos_register = &cmos[CMOS_SHUT_DOWN];
 #ifdef TEST_HARNESS
 #error "Unsupported SoftPC mirror configuration: TEST_HARNESS"
 #endif
-#line 125
 
 int             rtc_int_enabled;
 
@@ -526,7 +525,6 @@ GLOBAL void cmos_outb IFN2(io_addr, port, half_word, value)
 #if defined(NTVDM) || defined(macintosh)
 #error "Unsupported SoftPC mirror configuration: NTVDM or macintosh"
 #endif
-#line 577
 				if ((*cmos_register ^ value) & PIE)
 				{
 					change_pie((value & PIE) != 0);
@@ -548,7 +546,6 @@ GLOBAL void cmos_outb IFN2(io_addr, port, half_word, value)
 #if defined(NTVDM) || defined(macintosh)
 #error "Unsupported SoftPC mirror configuration: NTVDM or macintosh"
 #endif
-#line 598
 			break;
 		case CMOS_SECONDS:
 			/* This CMOS byte is read/write except for bit 7 */
@@ -592,7 +589,6 @@ GLOBAL void cmos_outb IFN2(io_addr, port, half_word, value)
 #if defined(NTVDM) || defined(macintosh)
 #error "Unsupported SoftPC mirror configuration: NTVDM or macintosh"
 #endif
-#line 641
 			break;
 		}
 	} else
@@ -888,7 +884,6 @@ GLOBAL void cmos_init IFN0()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
-#line 971
 #endif	/* NTVDM */
 #line 972
 		rtc_int_enabled = TRUE;

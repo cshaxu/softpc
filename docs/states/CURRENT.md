@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T100 S23 remains active. P1-P10 are verified; work continues with the owner-required point-by-point audit of every XP-relative mirror difference. Earlier file-family dispositions do not prove whole-mirror completion. T100 remains open.
+M9 T100 S23 remains active. P1-P11 are verified; the task continues with the owner-required point-by-point audit of every XP-relative mirror difference. Earlier file-family dispositions do not prove whole-mirror completion. T100 remains open.
 
 Owner accepted and closed [S22](../history/M9-T100-S22-threeway-mirror-audit.md)
 on 2026-12-11, confirming that restoring the MIDI-playing snapshot no longer
@@ -24,20 +24,31 @@ See [Queue](QUEUE.md) and [TODO](TODO.md) for remaining work.
 | Admission And Approval | Owner admits S23 on 2026-12-11; explicitly includes both DSP function relocations and correction of the invalid-vector test. Follow-up admits TLS exit restoration and auditing/cleaning every mirror diff for unsupported defensive programming. |
 | Objective | The continuing audit must prove every remaining hunk and compound condition, including generated code, from actual production callers/state writers; withdraw unsupported defenses and exclusive tests. Unproven members remain unresolved. P1 delivered the four guard groups and two DSP relocations. P2 reviews every current XP-relative mirror hunk and removes unsupported defensive additions with proven production contracts, starting with ccpu386exitthread. P3 resolves all four U groups: queue membership, PIT current counter, keyboard mapping/count, and graphics entry checks; minimize XP-relative added/deleted lines and hunks. |
 | Non-goals | No guest behavior change, new fallback, host-policy move, shared-component change, or sibling repository modification; preserve other sessions and user media/configuration. |
-| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; P3 baseline 751c57be; P4 baseline 6249f72c; P5 baseline 12461844; P6 baseline fff691e7; P7 baseline 2bc214ce; P8 baseline ce78c1bb; P9 baseline d6e3a40a; P10 baseline 4c9f907a; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
+| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; P3 baseline 751c57be; P4 baseline 6249f72c; P5 baseline 12461844; P6 baseline fff691e7; P7 baseline 2bc214ce; P8 baseline ce78c1bb; P9 baseline d6e3a40a; P10 baseline 4c9f907a; P11 baseline 0d6e5c23; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
 | Candidate Proposal | [Admitted reduction](../proposals/m9-xp-redundant-diff-reduction.md) holds the finite ledger. |
 | Files And ABI Surface | All 476 mirror files are the audit universe. The continuation may restore proven unnecessary defensive hunks and remove their exclusive tests; preserve ccpu386SimulateDepth, production consumers and valid pre-destruction tests. Update manifest/provenance; no NTVDM64 changes, new framework or compatibility route. |
 | Applicable Rules | Execution, Coding, Architecture and Documentation rules; design/CODING and design/ARCHITECTURE; source/research policy. |
-| Verification | Small five: both full cached Ninja/ccache builds, all unit tests and required gates, dual EXE publication with timestamp/hash verification, independent P commit and push. Focused IRQ, checkpoint, queue and DSP units included. |
+| Verification | Owner follow-up: follow and refresh the mirror-diff inventory each round; run small five after ten modified files accumulate (and before final delivery). Current P11 batch has 72 mirror paths. Small five: both full cached Ninja/ccache builds, all unit tests and required gates, dual EXE publication with timestamp/hash verification, independent P commit and push. Focused IRQ, checkpoint, queue and DSP units included. |
 | Expected Markers | No sentinel guard in do_intrupt; actual PIC acceptance boundaries retained; SAS restore machine-size checks retained; timer null falls through to zero; DSP event/size/rate validation retained; relocated DSP bodies byte-identical. |
 | Asset Needs | Existing package/ROM inputs only. Scratch owner S23: build/t100-s23, 2 GiB, 2 hours, 15 minutes without log progress; owned background jobs write logs and exit files there and are joined before cleanup. Preserve all other build children. |
-| Reporting Requirements | Every round: removed logical difference points plus XP added/deleted/context-3 hunk counts before and after, source/test changed-path accounting, exact test coverage, EXE hashes/links, commit/push result and limitations. |
+| Reporting Requirements | Refresh the complete current mirror-diff inventory every round, separate from historical frozen hunk IDs. Every round: removed logical difference points plus XP added/deleted/context-3 hunk counts before and after, source/test changed-path accounting, exact test coverage, EXE hashes/links, commit/push result and limitations. |
 | Stop Conditions | A real production post-destruction context access stops TLS rollback and requires a full call-chain report. Other unproven hunks retain an explicit unresolved disposition; never use tests alone to justify a mirror difference. Stop for XP diff growth, regression or conflicting edits. |
 | Exit Criteria | Every difference point has a verifiable final disposition, with no unresolved members; classification, tests alone and theoretical possibilities are not necessity evidence. Every proven withdrawal is implemented and reviewed; both full cached builds and unit/gate suites pass, EXEs published and verified, one complete implementation P pushed; leave S23 awaiting owner acceptance and T100 open. |
-| Original Owner Request | 好，请你准入S23来撤回这些镜像diff。一起啊！只要是减少镜像diff点位和行数的，都一起做！ Invalid-vector test correction: 没错，去做！ Follow-up: 撤回 ntthread.c 中不必要的 TLS 退出加固及其专属测试，恢复固定 XP free(simstack) 注释格式和登记移除逻辑；保留深度函数及生产/有效测试；不修改 NTVDM64。类似情况一并审计清理；不局限这一点，把所有 diff 点位 grill，检查是否为防御性编程。 |
+| Original Owner Request | 好，请你准入S23来撤回这些镜像diff。一起啊！只要是减少镜像diff点位和行数的，都一起做！ Follow-up: 按照镜像diff清单走，每轮汇报成绩，记得总更新镜像diff清单。每满足10个文件修改跑一次小五件套。 Invalid-vector test correction: 没错，去做！ Follow-up: 撤回 ntthread.c 中不必要的 TLS 退出加固及其专属测试，恢复固定 XP free(simstack) 注释格式和登记移除逻辑；保留深度函数及生产/有效测试；不修改 NTVDM64。类似情况一并审计清理；不局限这一点，把所有 diff 点位 grill，检查是否为防御性编程。 |
 | Similar-Issue Sweep | Enumerate do_intrupt and SAS restore callers, timer action returns, DSP scheduling callers and bounds; retain capture query guards and necessary runtime validations. P2 freezes every diff hunk from all 476 files, classifies generated mechanical transforms, selected-subset exclusions and semantic changes, and traces every defensive candidate to production callers, tests and pinned XP before deciding. |
 
 ## Current Technical Baseline
+
+P11 removes 469 redundant XP-added line directives in 72 mirror files, with
+identical preprocessed code/source mappings across all 1,204 C configurations
+and 120 separate macro-continuation comparisons. Whole-mirror XP counts are
++30294/-62898/6988 context-3 hunks: 469 fewer added lines, unchanged deletions,
+16 more hunks from regrouping. The proposal's current inventory covers all
+476 paths (258 identical, 218 differing). Both full cached builds, 182 units
+and 15 gates per architecture pass; fresh dual EXEs and the designated Win95
+x64 copy are published and hash-verified. Continue following/updating the
+inventory, with small five after ten modified files accumulate. Remaining
+generated/semantic proof obligations keep the whole audit and T100 open.
 
 P10 simplifies seven mirror function points: five success-only capture
 contracts, MIDI truth-only flags and the internal DSP mode rejection. Ten
@@ -45,7 +56,7 @@ fewer XP-added lines; context-3 hunks 275 -> 275. Both complete cached builds,
 182 units and 15 gates per architecture pass; fresh dual EXEs and designated
 Win95 x64 copy published and hash-verified. The proposal records 469 candidate
 redundant line directives from the whole non-generated scan; mapping alone
-is not necessity proof, and those candidates remain unimplemented. The full
+is not necessity proof, and P11 now implements those proven deletions. The full
 mirror audit remains open.
 
 P9 withdraws eleven truth-only DSP/PIC predicates at two function locations:

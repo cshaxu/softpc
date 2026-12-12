@@ -284,7 +284,6 @@ int RcMessageBox(UINT wId, CHAR *msg1, CHAR *msg2, ULONG dwOptions);
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 313
 
 
 

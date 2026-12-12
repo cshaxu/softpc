@@ -138,7 +138,6 @@ typedef struct
 #ifdef GISP_SVGA 
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif		/* GISP_SVGA */
-#line 150
 #ifdef EGG
 	void (*set_paint) IPT2(DISPLAY_MODE,arg1, int,arg2);
 	void (*change_plane_mask) IPT1(int,arg1);
@@ -277,7 +276,6 @@ extern	void	text_update IPT0();
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif  // NEC_98
-#line 291
 
 extern	void	cga_med_graph_update IPT0();
 extern	void	cga_hi_graph_update IPT0();
@@ -298,7 +296,6 @@ extern	void	vga_split_graph_update IPT0();
 #if defined(HERC)
 #error "Unsupported SoftPC mirror configuration: HERC"
 #endif
-#line 311
 
 extern	boolean	dummy_scroll IPT6(int,dummy1,int,dummy2,int,dummy3,
 				int,dummy4,int,dummy5,int,dummy6);

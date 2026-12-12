@@ -116,7 +116,6 @@ BOOL            FunnyPaintMode;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 124
 
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
@@ -438,7 +437,6 @@ extern BYTE     Blue[];
 #ifndef NEC_98
 GLOBAL boolean  host_stream_io_enabled = FALSE;
 #endif // !NEC_98
-#line 587
 
 GLOBAL COLOURTAB defaultColours =
     {
@@ -594,7 +592,6 @@ void nt_init_screen(void)
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
-#line 756
     sub_note_trace0(ALL_ADAPT_VERBOSE, "nt_init_screen\n");
 
     /* If an error occurs before the user interface has been initialised then
@@ -767,7 +764,6 @@ void nt_clear_screen(void)
     if (sc.ScreenState == FULLSCREEN)   // don't want sudden screen clears
         return;
 #endif
-#line 941
 
     /*::::::::::::::::::::::::::::: Get information on current screen size */
 
@@ -805,7 +801,6 @@ void nt_flush_screen(void)
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
-#line 984
             (void)(*update_alg.calc_update)();
 }
 
@@ -874,7 +869,6 @@ void nt_graphics_tick(void)
             if(++flush_count == TICKS_PER_FLUSH)
             {
 
-#line 1054
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
@@ -888,13 +882,10 @@ void nt_graphics_tick(void)
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
-#line 1069
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // !NEC_98
-#line 1072
                         (void)(*update_alg.calc_update)();
-#line 1073
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
@@ -911,7 +902,6 @@ void nt_graphics_tick(void)
                 flush_count = 0;
              }
         }
-#line 1091
 #ifndef NEC_98
 #line 1092
     }
@@ -932,7 +922,6 @@ void nt_graphics_tick(void)
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
-#line 1108
                     (void)(*update_alg.calc_update)();
 
             flush_count = 0;
@@ -1166,7 +1155,6 @@ void make_cursor_change(void)
     SAVED DWORD CurrentCursorSize = (DWORD)-1;
     SAVED BOOL CurNowOff = FALSE;
 
-#line 1362
     if(sc.ScreenState == FULLSCREEN) return;
 
     CursorResizeNeeded = FALSE;
@@ -1591,7 +1579,6 @@ static void check_win_size(register int height)
     register int width;
     extern int soft_reset;
 
-#line 1918
     if (! soft_reset)   // we want top get the chance to integrate with
         return;         // console before changing size
 
@@ -1669,7 +1656,6 @@ static void check_win_size(register int height)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 1986
     sc.CharHeight = current_char_height;
 
     /*::::::::::::::::::::::::::::::::::::::::::: Display trace information */
@@ -1982,7 +1968,6 @@ VOID windowSize IFN4( int, w, int, h, int, top, int, left )
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 2413
         if( !SetConsoleWindowInfo( sc.OutputHandle, TRUE, &WinSize ) )
                 assert3( NO, "VDM: SetConsoleWindowInfo() w=%d h=%d failed:%#x",
                         w, h, GetLastError() );
@@ -2003,7 +1988,6 @@ VOID bufferSize IFN2( int, w, int, h )
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 2433
         if( !SetConsoleScreenBufferSize( sc.OutputHandle, ScrSize ) )
                 assert3( NO, "VDM: SetCons...BufferSize() w=%d h=%d failed:%#x",
                         w, h, GetLastError() );
@@ -2087,7 +2071,6 @@ VOID resizeWindow IFN2( int, w, int, h )
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 2527
         }
         /*
         ** Clip requested values to Window maximum and
@@ -2109,7 +2092,6 @@ VOID resizeWindow IFN2( int, w, int, h )
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // !NEC_98
-#line 2548
         /*
          * Check if we need to enlarge the window now.
          * Settle for old top and left if they were smaller.
@@ -2176,7 +2158,6 @@ void graphicsResize(void)
         if (sc.ScreenState == FULLSCREEN)
             return;
 #endif // !NEC_98
-#line 2612
 
         /* Destroy previous data. */
         closeGraphicsBuffer(); /* Tim Oct 92 */
@@ -2232,7 +2213,6 @@ void graphicsResize(void)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 2671
         /* save the handle away to a useful place */
         MouseDetachMenuItem(TRUE);
         sc.ActiveOutputBufferHandle = sc.ScreenBufHandle;
@@ -2240,7 +2220,6 @@ void graphicsResize(void)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 2678
 
         /*
          * Make it the current screen buffer, which resizes the window
@@ -2413,7 +2392,6 @@ void nt_mode_select_changed(int dummy)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 2863
 }
 
 void nt_color_select_changed(int dummy)
@@ -2422,7 +2400,6 @@ void nt_color_select_changed(int dummy)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 2871
 }
 
 void nt_screen_address_changed(int lo, int hi)
@@ -2449,7 +2426,6 @@ void host_stream_io_update(half_word * buffer, word count)
     flush_count = 0;
 }
 #endif // !NEC_98
-#line 2897
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

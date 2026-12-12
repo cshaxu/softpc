@@ -296,7 +296,6 @@ VOID q_event_init IFN0()
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 313
 }
 
 LOCAL VOID
@@ -530,7 +529,6 @@ LOCAL q_ev_handle gen_add_q_event IFN4(Q_CALLBACK_FN, func,
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 544
 
 	jumps_remaining_to_count_down = (unsigned long)host_q_ev_get_count();
 
@@ -544,7 +542,6 @@ LOCAL q_ev_handle gen_add_q_event IFN4(Q_CALLBACK_FN, func,
 #else
 #error "Unsupported SoftPC mirror configuration: !(defined(CPU_40_STYLE))"
 #endif
-#line 557
 
 	if( event_type == EVENT_TIME )
 	{
@@ -610,7 +607,6 @@ LOCAL q_ev_handle gen_add_q_event IFN4(Q_CALLBACK_FN, func,
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 622
 
 	return(	(q_ev_handle)handle );
 }
@@ -645,7 +641,6 @@ GLOBAL q_ev_handle add_q_event_t IFN3(Q_CALLBACK_FN, func, unsigned long, time,
 #else
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
-#line 656
 }
 
 /*
@@ -821,7 +816,6 @@ VOID	dispatch_q_event IFN0()
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 835
 
 	dispatch_event( &q_list_head, &q_list_tail, &q_free_list_head,
 			q_ev_hash_table, host_q_ev_set_count,
@@ -830,7 +824,6 @@ VOID	dispatch_q_event IFN0()
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 843
 }
 
 /*
@@ -918,7 +911,6 @@ delete_event IFN7(t_q_event **, head, t_q_event **, tail, t_q_event **, free,
 #else
 #error "Unsupported SoftPC mirror configuration: !(defined(CPU_40_STYLE))"
 #endif
-#line 930
 					unscale_func = host_calc_q_ev_time_for_inst;
 					break;
 
@@ -1004,7 +996,6 @@ VOID delete_q_event IFN1(q_ev_handle, handle )
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 1019
 }
 
 VOID delete_tic_event IFN1(q_ev_handle,  handle )

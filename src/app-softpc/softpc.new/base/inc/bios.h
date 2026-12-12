@@ -190,7 +190,6 @@ extern void (*BIOS[]) IPT0();
 #ifdef GEN_DRVR
 #error "Unsupported SoftPC mirror configuration: GEN_DRVR"
 #endif
-#line 192
 
 #ifdef LIM
 extern void emm_init IPT0();
@@ -201,7 +200,6 @@ extern void return_from_call IPT0();
 #ifdef SUSPEND
 #error "Unsupported SoftPC mirror configuration: SUSPEND"
 #endif
-#line 202
 
 #ifdef CDROM
 #error "Unsupported SoftPC mirror configuration: CDROM"
@@ -248,7 +246,6 @@ extern void Get_build_id IPT0();
 #ifdef WIN_VTD
 #error "Unsupported SoftPC mirror configuration: WIN_VTD"
 #endif /* WIN_VTD */
-#line 254
 
 #ifdef EGG
 extern void ega_video_io IPT0();
@@ -312,7 +309,6 @@ extern void bootstrap3 IPT0();
 #ifdef WINSOCK
 #error "Unsupported SoftPC mirror configuration: WINSOCK"
 #endif /* WINSOCK */
-#line 336
 
 #ifdef SWINAPI
 #error "Unsupported SoftPC mirror configuration: SWINAPI"
@@ -327,19 +323,16 @@ extern void bootstrap3 IPT0();
 #if	defined(SOFTWIN_API)
 #error "Unsupported SoftPC mirror configuration: SOFTWIN_API"
 #endif	/* SOFTWIN_API */
-#line 351
 
 #ifdef SWIN_HAW
 #error "Unsupported SoftPC mirror configuration: SWIN_HAW"
 #endif	/* SWIN_HAW */
-#line 355
 
 #ifdef ANSI
 #error "Unsupported SoftPC mirror configuration: ANSI"
 #else
 #line 364
 extern void host_reset IPT0();
-#line 365
 #ifndef NTVDM
 #line 366
 extern void reboot IPT0();
@@ -367,17 +360,14 @@ extern void softpc_version IPT0();
 #ifdef GISP_CPU
 #error "Unsupported SoftPC mirror configuration: GISP_CPU"
 #endif	/* GISP_CPU */
-#line 401
 
 #ifdef HFX
 #error "Unsupported SoftPC mirror configuration: HFX"
 #endif /* HFX */
-#line 405
 
 #ifdef DOS_APP_LIC
 #error "Unsupported SoftPC mirror configuration: DOS_APP_LIC"
 #endif
-#line 409
 
 IMPORT int soft_reset;
 

@@ -276,7 +276,6 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 549
 
 	note_entrance1("ega_write_routines_update(%d)",reason);
 
@@ -465,7 +464,6 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
-#line 737
 
 	if(( EGA_CPU.saved_mode_chain != mode_and_chain )
 		|| ( EGA_CPU.saved_state != state )
@@ -561,7 +559,6 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 853
 
 		set_mark_funcs();
 

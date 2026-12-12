@@ -362,7 +362,6 @@ typedef struct _resource_node
 extern void config IPT0();
 extern void *config_inquire IPT2(UTINY, hostID, ConfigValues *, values);
 
-#line 368
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 369
 extern void config_get IPT2(UTINY, hostID, ConfigValues **, values);
@@ -387,7 +386,6 @@ extern UTINY find_hostID IPT1(CHAR *, name);
 extern CHAR *find_optionname IPT1(UTINY, hostID);
 extern void host_config_init IPT1(OptionDescription *, common_defs);
 
-#line 390
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
 #line 391
 extern SHORT host_read_resource_file IPT2(BOOL, system, ErrDataPtr, err_buf);
@@ -413,7 +411,6 @@ extern CHAR ptr_to_empty[];
 #ifdef SWITCHNPX
 #error "Unsupported SoftPC mirror configuration: SWITCHNPX"
 #endif /* SWITCHNPX */
-#line 413
 
 /* Dumb Terminal UIF Flag */
 extern IBOOL Config_has_been_edited;

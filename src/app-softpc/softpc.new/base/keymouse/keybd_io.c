@@ -169,7 +169,6 @@ LOCAL word rcpu_poll_segment = RCPU_POLL_SEGMENT,
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
-#line 190
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -665,13 +664,11 @@ LOCAL VOID PAUSE IFN0()
 #if defined(IRET_HOOKS)  && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
-#line 820
 
 
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 825
 
 		setCS(rcpu_nop_segment);
 		setIP(rcpu_nop_offset);
@@ -743,7 +740,6 @@ void keyboard_int IFN0()
 #ifdef NTVDM            /* JonLe keyboard mod */
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif  /* NTVDM */
-#line 895
 
 	/* disable keyboard	*/
 	outb(KEYBA_STATUS_CMD, DIS_KBD);
@@ -943,7 +939,6 @@ void keyboard_int IFN0()
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 1107
 		}
 		/* SHIFT MAKE FOUND, DETERMINE SET OR TOGGLE	*/
 		if( mask < SCROLL_SHIFT )

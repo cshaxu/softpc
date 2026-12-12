@@ -305,7 +305,6 @@ typedef enum
 #ifdef SOFTWIN_API
 #error "Unsupported SoftPC mirror configuration: SOFTWIN_API"
 #endif /* SOFTWIN_API */
-#line 309
 
 	EG_OVERWRITE_DRIVE_C,
 
@@ -318,7 +317,6 @@ typedef enum
 #ifdef SECURE
 #error "Unsupported SoftPC mirror configuration: SECURE"
 #endif
-#line 321
 
 	EG_INFINITE_LOOP,
 	EG_DRIVER_MISMATCH,

@@ -76,7 +76,6 @@
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
-#line 80
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -112,12 +111,10 @@ static  int     ticks_blocked = 0;
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 124
 
 #ifdef HUNTER                   /* Only needed for HUNTER */
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
-#line 128
 int timer_int_enabled;          /* Whether Bios timer ints are required */
 
 
@@ -767,7 +764,6 @@ GLOBAL ULONG get_DOS_ticks IFN0()
 /* **************************************************************************** */
 /* **************************************************************************** */
 
-#line 808
 #ifndef NTVDM
 #line 809
 /* check whether a time lock (set while application io is being serviced)
@@ -1035,7 +1031,6 @@ LOCAL void loadCounter IFN0()
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 1067
 
 #ifndef NTVDM
 #line 1069
@@ -1047,7 +1042,6 @@ LOCAL void loadCounter IFN0()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 1077
                         max_backlog = maxback;
                 }
 #endif
@@ -1294,7 +1288,6 @@ LOCAL void outputWaveForm IFN5(unsigned int, delay, unsigned long, lowclocks,
 #ifdef DOCUMENTATION
 #error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif /* DOCUMENTATION */
-#line 1334
         pcu->out.startLogicLevel = lohi;
         pcu->out.repeatWaveForm = repeat;
         pcu->out.clocksAtLoLogicLevel = lowclocks;
@@ -1749,12 +1742,10 @@ LOCAL unsigned long clocksSinceCounterActivated IFN1(struct host_timeval *, now)
     struct host_timeval *first;
     register unsigned long usec_val, nclocks;
     register unsigned int secs;
-#line 1804
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
 
-#line 1808
     first = &pcu->activationTime;
     (*pcu->getTime)(now);
 
@@ -1778,7 +1769,6 @@ LOCAL unsigned long clocksSinceCounterActivated IFN1(struct host_timeval *, now)
              break;
 
     case 1:  usec_val = 1000000L + now->tv_usec - first->tv_usec;
-#line 1834
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
@@ -1816,7 +1806,6 @@ LOCAL void updateCounter IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
-#line 1872
 
         switch (pcu->m)
         {
@@ -1851,7 +1840,6 @@ LOCAL void updateCounter IFN0()
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
-#line 1902
 
                 }
                 return;
@@ -1875,7 +1863,6 @@ LOCAL void updateCounter IFN0()
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 1923
 
                 }
 #ifdef HUNTER
@@ -2008,7 +1995,6 @@ LOCAL void issueIREQ0 IFN1(unsigned int, n)
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 2251
 
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
@@ -2185,10 +2171,8 @@ LOCAL void setLastWrap IFN2(unsigned int, nclocks, struct host_timeval *, now)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
 
-#line 2589
         stamp  = &pcu->activationTime;
         *stamp = *now;
-#line 2591
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
@@ -2558,7 +2542,6 @@ void    timer_post IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
-#line 3023
     /* enable gates on all timer channels */
     timer_gate(TIMER0_REG,GATE_SIGNAL_RISE);    /* start timer 1 going... */
     timer_gate(TIMER1_REG,GATE_SIGNAL_RISE);

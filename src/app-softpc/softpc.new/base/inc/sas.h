@@ -463,7 +463,6 @@ extern void sas_stores_from_transbuf IPT3(sys_addr, dest, host_addr, src, sys_ad
 #else	 	/* GISP_SVGA */
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif		/* GISP_SVGA */
-#line 478
 
 /* Off set info for EGA character tables */
 #define EGA_CGMN_OFF	0x2230

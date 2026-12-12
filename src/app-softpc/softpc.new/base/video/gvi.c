@@ -185,7 +185,6 @@ void gvi_init IFN1(half_word, v_adapter)
 #ifdef CGAMONO 
 #error "Unsupported SoftPC mirror configuration: CGAMONO"
 #endif 
-#line 201
             cga_term();
             break;
 #ifdef EGG
@@ -220,7 +219,6 @@ void gvi_init IFN1(half_word, v_adapter)
 #ifdef CGAMONO  
 #error "Unsupported SoftPC mirror configuration: CGAMONO"
 #endif
-#line 236
 	screen_height = CGA_HEIGHT;
         video_adapter = v_adapter;
         break;
@@ -260,7 +258,6 @@ void gvi_init IFN1(half_word, v_adapter)
 #ifdef CGAMONO  
 #error "Unsupported SoftPC mirror configuration: CGAMONO"
 #endif
-#line 282
         cga_init();
         break;
 #ifdef HERC
@@ -281,7 +278,6 @@ void gvi_init IFN1(half_word, v_adapter)
         break;
     }
 
-#line 303
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )
 #line 304
     host_init_adaptor(video_adapter,screen_height);
@@ -292,7 +288,6 @@ void gvi_init IFN1(half_word, v_adapter)
 #ifdef EGA_DUMP
 #error "Unsupported SoftPC mirror configuration: EGA_DUMP"
 #endif
-#line 311
 }
 
 
@@ -307,7 +302,6 @@ void gvi_term IFN0()
 #ifdef CGAMONO  
 #error "Unsupported SoftPC mirror configuration: CGAMONO"
 #endif
-#line 326
         cga_term();
         break;
 #ifdef HERC
@@ -337,6 +331,5 @@ void gvi_term IFN0()
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
-#line 356
 }
 #endif  //NEC_98

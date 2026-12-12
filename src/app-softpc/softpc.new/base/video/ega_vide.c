@@ -129,14 +129,12 @@ DESCRIPTION       :     describe what (not how) function does
 #error "Unsupported SoftPC mirror configuration: defined(JAPAN) || defined(KOREA)"
 #endif // JAPAN || KOREA
 
-#line 130
 /* [3.1.2 DECLARATIONS]                                                 */
 
 GLOBAL IU8 Video_mode;  /* Shadow copy of BIOS video mode */
 GLOBAL IU8 Currently_emulated_video_mode = 0;   /* Holds last video mode
                                                  * set through bios */
 
-#line 136
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #endif
@@ -433,7 +431,6 @@ void low_set_mode IFN1(int, mode)
 #else
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 476
         do_outb(EGA_CRTC_INDEX,0x11,0);
         for(i=0;i<EGA_PARMS_SEQ_SIZE;i++)
         {
@@ -707,11 +704,9 @@ void recalc_text IFN1(int, height)
         word screen_height;
         half_word oflo;
         half_word protect;
-#line 771
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 774
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
@@ -862,7 +857,6 @@ LOCAL VOID
 write_ch_set IFN5(sys_addr, char_addr, int, screen_off,
         int, colour, int, nchs, int, scan_length)
 {
-#line 930
 #ifndef NEC_98
 #line 931
         unsigned int i, j, colourmask, data, temp, char_height;
@@ -927,7 +921,6 @@ write_ch_set IFN5(sys_addr, char_addr, int, screen_off,
 #else
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 993
 #endif  //NEC_98
 #line 994
 }
@@ -935,7 +928,6 @@ write_ch_set IFN5(sys_addr, char_addr, int, screen_off,
 void write_ch_xor IFN5(sys_addr, char_addr, int, screen_off,
         int, colour, int, nchs, int, scan_length)
 {
-#line 999
 #ifndef NEC_98
 #line 1000
         unsigned int i, j, colourmask, data, temp, char_height;
@@ -998,7 +990,6 @@ void write_ch_xor IFN5(sys_addr, char_addr, int, screen_off,
 #else
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 1060
 #endif  //NEC_98
 #line 1061
 }
@@ -1020,7 +1011,6 @@ GLOBAL void ega_set_mode IFN0()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 1079
 
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
@@ -1104,7 +1094,6 @@ GLOBAL void ega_set_mode IFN0()
         sas_store_no_check(vd_video_mode, (IU8)(getAL() & 0x7F)); /* get rid of top bit - indicates clear or not */
         sas_store_no_check(ega_info, (IU8)((sas_hw_at_no_check(ega_info) & 0x7F ) | (getAL() & 0x80))); /* update screen clear flag in ega_info */
 
-#line 1202
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #elif defined(KOREA) // JAPAN
@@ -1306,7 +1295,6 @@ GLOBAL void ega_set_mode IFN0()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 1592
 #endif  //NEC_98
 #line 1593
 }
@@ -1623,7 +1611,6 @@ GLOBAL void ega_char_gen IFN0()
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif  /* NTVDM & X86GFX */
-#line 1944
                         break;
                 case 2:
                 case 0x12:
@@ -1634,7 +1621,6 @@ GLOBAL void ega_char_gen IFN0()
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif  /* NTVDM & X86GFX */
-#line 1954
                         break;
 #ifdef VGG
                 case 4:
@@ -1671,7 +1657,6 @@ GLOBAL void ega_char_gen IFN0()
                         set_graph_font(14);
                         break;
                 case 0x23:
-#line 1997
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else
@@ -1817,13 +1802,11 @@ void ega_video_init IFN0()
         equip_flag.bits.video_mode = VIDEO_MODE_80X25_COLOUR;
         sas_storew_no_check(EQUIP_FLAG, equip_flag.all);
 
-#line 2238
 #if !defined(NTVDM) || ( defined(NTVDM) && !defined(X86GFX) ) || defined(ARCX86)
 #line 2239
 #ifdef ARCX86
 #error "Unsupported SoftPC mirror configuration: ARCX86"
 #endif
-#line 2242
     {
     /* Initialize the INTs */
         sas_storew_no_check(BIOS_EXTEND_CHAR*4, EGA_INT1F_OFF);
@@ -1899,7 +1882,6 @@ void ega_video_io IFN0()
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif
-#line 2310
 
     if (getAH() != 0xff)
         assert1(check_video_func(getAH()),"Illegal EGA VIO:%#x",getAH());
@@ -2172,7 +2154,6 @@ void ega_read_attrib_char IFN3(int, col, int, row, int, page)
 #else
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 2570
         /* Now search the font */
         search_font((char *)the_char,(int)char_height);
 #endif  //NEC_98
@@ -2190,7 +2171,6 @@ void ega_read_dot IFN3(int, page, int, col, int, row)
 #ifdef  REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 2585
 
 
         /*
@@ -2228,7 +2208,6 @@ void ega_read_dot IFN3(int, page, int, col, int, row)
 #else
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 2622
         setAL(val);
 #endif  //NEC_98
 #line 2624
@@ -2306,7 +2285,6 @@ sys_addr find_mode_table IFN2(int, mode, sys_addr *, save_addr)
                         params_addr += 19*EGA_PARMS_SIZE;
         }
 
-#line 2697
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(X86GFX)"
 #endif  /* NTVDM & X86GFX */

@@ -168,7 +168,6 @@ GLOBAL VOID ( *do_key_repeats_fn_ptr )();
 #if defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: KOREA"
 #endif
-#line 234
 
 /*
  * 6805 code buffer:
@@ -225,7 +224,6 @@ static half_word buff_6805[BUFF_6805_PMAX];
 #else
 #error "Unsupported SoftPC mirror configuration: macintosh"
 #endif /* macintosh */
-#line 290
 static int buff_6805_in_ptr,buff_6805_out_ptr;
 
 #ifdef NTVDM
@@ -423,7 +421,6 @@ static int set_3_make_sizes [13]=
   1			/* Case 5 ctrled size */
 };
 
-#line 541
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
@@ -745,7 +742,6 @@ LOCAL VOID add_to_6805_buff IFN2(half_word,code,int, immediate)
 #ifdef NTVDM	/* JonLe NTVDM Mod */
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	/* NTVDM */
-#line 1064
 
    } /* end of add_to_6805_buff */
 
@@ -758,7 +754,6 @@ ch=buff_6805[buff_6805_out_ptr];
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 1076
 
 if (buff_6805_out_ptr != buff_6805_in_ptr)
 	{
@@ -769,7 +764,6 @@ calc_buff_6805_left();
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	/* NTVDM */
-#line 1086
 
 return (ch);
 } /* end of remove_from_6805_buff */
@@ -856,7 +850,6 @@ switch (key_set)
 	case 1:
 		make_sizes=set_1_make_sizes;
 		break_sizes=set_1_break_sizes;
-#line 1345
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
@@ -898,7 +891,6 @@ switch (key_set)
 		break_sizes=set_2_break_sizes;
 		for (key=0;key<127;key++)
 			{
-#line 1387
 #ifndef NEC_98
 #line 1388
 #ifdef	JAPAN
@@ -1010,7 +1002,6 @@ if (scanning_discontinued)
 		always_trace0("host_key_down held event buffer overflow");
 		}
 	}
-#line 1545
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -1041,7 +1032,6 @@ if (scanning_discontinued)
 		always_trace0("host_key_up held event buffer overflow");
 		}
 	}
-#line 1600
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -1053,7 +1043,6 @@ else
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 1609
 	do_host_key_up(key);
 	}
 }
@@ -1298,7 +1287,6 @@ if (!keyboard_disabled)
 		    codes_to_translate();
 		    }
 
-#line 1865
 #ifndef NTVDM
 #line 1866
 		} /* end of if first press */
@@ -1322,7 +1310,6 @@ if (!keyboard_disabled)
 #ifdef DEMO_COPY
 #error "Unsupported SoftPC mirror configuration: DEMO_COPY"
 #endif
-#line 1886
 	if( key_down_count[key] == 0){
 		/*
 		** This will ignore extra key ups.
@@ -1330,7 +1317,6 @@ if (!keyboard_disabled)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 1893
 	}
 	else
 	{
@@ -1352,7 +1338,6 @@ if (!keyboard_disabled)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 1912
 			switch (keytype)
 				{
 				case 0:
@@ -1478,7 +1463,6 @@ if (!keyboard_disabled)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 2037
 			} /* end of if not set 3 etc. */
 		switch (key)
 			{
@@ -1654,7 +1638,6 @@ if (waiting_for_next_code)
 		clear_buff_6805 ();
                 AddTo6805BuffImm(ACK_CODE);
 
-#line 2215
 #ifndef NTVDM 	/* JonLe NTVDM Mod */
 #line 2216
 		typematic_key_valid=FALSE;
@@ -1728,7 +1711,6 @@ if (waiting_for_next_code)
 			set_3_key_state[key_to_change]=set_3_default_key_state[key_to_change];
 			}
 
-#line 2283
 #ifndef NTVDM 	/* JonLe NTVDM Mod */
 #line 2284
 		repeat_delay_target=2*BASE_DELAY_UNIT;
@@ -1746,7 +1728,6 @@ if (waiting_for_next_code)
 		clear_buff_6805 ();
                 AddTo6805BuffImm(ACK_CODE);
 
-#line 2298
 #ifndef NTVDM 	/* JonLe NTVDM Mod */
 #line 2299
 		typematic_key_valid=FALSE;
@@ -1792,7 +1773,6 @@ if (waiting_for_next_code)
 #else
 #error "Unsupported SoftPC mirror configuration: REAL_KBD"
 #endif
-#line 2341
 
 #ifndef REAL_KBD
 if (scanning_discontinued && !waiting_for_next_code)
@@ -1837,7 +1817,6 @@ if (free_6805_buff_size < BUFF_6805_VMAX)
 LOCAL VOID do_int IFN1(long,scancode)
 {
 	output_contents = (char)scancode;
-#line 2487
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
@@ -1997,7 +1976,6 @@ if (waiting_for_next_8042_code)
 				   {
 				   if ( gate_a20_status )
 				      {
-#line 2711
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -2063,7 +2041,6 @@ if (!waiting_for_next_8042_code)
 			break;
 		case 0xad:
 			/* Disable keyboard interface */
-#line 2772
 #if defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: defined(KOREA)"
 #endif
@@ -2490,7 +2467,6 @@ GLOBAL VOID kbd_inb IFN2(io_addr,port,half_word *,val)
 
 		output_full = FALSE;
 
-#line 3167
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
@@ -2501,7 +2477,6 @@ GLOBAL VOID kbd_inb IFN2(io_addr,port,half_word *,val)
 
 		/* Other ports should really clear this IRQ as well, but... */
 
-#line 3175
 #ifdef JOKER
 #error "Unsupported SoftPC mirror configuration: JOKER"
 #endif	/* JOKER */

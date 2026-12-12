@@ -174,7 +174,6 @@ typedef	struct {
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 259
 	int display_disabled;		/* 0 if it's OK to do screen output.        */
 					/* it is used to implement the VIDEO_ENABLE */
 					/* bit in the mode select register          */
@@ -284,7 +283,6 @@ extern	DISPLAY_GLOBS	PCDisplay;
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
-#line 487
 #define get_screen_height_lo()          (PCDisplay.screen_height.as_bfld.low_byte)
 #define get_screen_height_hi()          (PCDisplay.screen_height.as_bfld.top_bit)
 #define	get_screen_end()		(get_screen_start() + get_screen_length() + gvi_pc_low_regen)

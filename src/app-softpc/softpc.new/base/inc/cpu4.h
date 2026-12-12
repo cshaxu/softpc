@@ -100,7 +100,6 @@ extern IU32 GetStackPointer IPT0();
 #if !defined(CCPU) && !defined(PROD)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 118
 
 #ifndef CCPU
 #error "Unsupported SoftPC mirror configuration: !CCPU"

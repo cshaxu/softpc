@@ -52,7 +52,6 @@
 #ifndef FALSE
 #error "Unsupported SoftPC mirror configuration: !FALSE"
 #endif
-#line 53
 
 #define	PRIVATETYPE		/* documents private typedefs local to a source file */
 /*

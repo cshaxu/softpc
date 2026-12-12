@@ -41,7 +41,6 @@ typedef enum {EIGHT_BIT, SIXTEEN_BIT, THIRTY_TWO_BIT} SIZE_SPECIFIER;
 #ifndef	NULL
 #error "Unsupported SoftPC mirror configuration: !NULL"
 #endif
-#line 44
 
 #ifndef NULL_STRING
 #define NULL_STRING	""

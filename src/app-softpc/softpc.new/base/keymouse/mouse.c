@@ -285,7 +285,6 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 				ica_clear_int(AT_CPU_MOUSE_ADAPTER, AT_CPU_MOUSE_INT);
 				break;
 
-#line 369
 	/*
 	 * In the following cases the application code is expecting to see
 	 * interrupts at the requested rate. However in practice this is only
@@ -322,7 +321,6 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 				*/
 				ica_hw_interrupt(AT_CPU_MOUSE_ADAPTER,AT_CPU_MOUSE_INT,100);
 			     }
-#line 406
 				break;
 			case 0x5: /* reserved */
 #ifndef PROD

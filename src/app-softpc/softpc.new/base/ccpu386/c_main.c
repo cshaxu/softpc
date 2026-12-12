@@ -232,7 +232,6 @@ typedef union
 #ifdef SFELLOW
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
-#line 224
 
 LOCAL IU16 cpu_hw_interrupt_number;
 #if defined(SFELLOW)
@@ -761,7 +760,6 @@ IFN1(
 #else
 #error "Unsupported SoftPC mirror configuration: no CCPU TLS simulation stack"
 #endif
-#line 774
 
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
@@ -1479,7 +1477,6 @@ TYPE0FA5:
 #ifndef FIX_BT_BUG
 #error "Unsupported SoftPC mirror configuration: !FIX_BT_BUG"
 #endif
-#line 1478
 TYPE0FAB:
 	 modRM = GET_INST_BYTE(p);
 	 if ( GET_OPERAND_SIZE() == USE16 )
@@ -2253,7 +2250,6 @@ TYPE40:
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 2243
       PIG_SYNCH(CHECK_SOME_MEM);
       quick_mode = FALSE;
       break;
@@ -2277,7 +2273,6 @@ TYPE40:
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 2266
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -2319,7 +2314,6 @@ TYPE40:
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 2307
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -3649,7 +3643,6 @@ TYPEE0:
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 3752
       PIG_SYNCH(CHECK_NO_AL);
       quick_mode = FALSE;
       break;
@@ -3667,7 +3660,6 @@ TYPEE0:
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 3769
          PIG_SYNCH(CHECK_NO_AX);
 	 }
       else   /* USE32 */
@@ -3680,7 +3672,6 @@ TYPEE0:
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 3781
 	 PIG_SYNCH(CHECK_NO_EAX);
 	 }
       quick_mode = FALSE;
@@ -3773,7 +3764,6 @@ TYPEE8:
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 3880
       PIG_SYNCH(CHECK_NO_AL);
       quick_mode = FALSE;
       break;
@@ -3791,7 +3781,6 @@ TYPEE8:
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 3897
          PIG_SYNCH(CHECK_NO_AX);
 	 }
       else   /* USE32 */
@@ -3804,7 +3793,6 @@ TYPEE8:
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 3909
          PIG_SYNCH(CHECK_NO_EAX);
 	 }
       quick_mode = FALSE;
@@ -3821,7 +3809,6 @@ TYPEE8:
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 3925
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -3848,7 +3835,6 @@ TYPEE8:
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 3951
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -4242,7 +4228,6 @@ TYPEFF_3:
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif /* SYNCH_TIMERS */
-#line 4338
    if (cpu_interrupt_map & CPU_RESET_EXCEPTION_MASK)
       {
       cpu_interrupt_map &= ~CPU_RESET_EXCEPTION_MASK;
@@ -4261,7 +4246,6 @@ TYPEFF_3:
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif /* SYNCH_TIMERS */
-#line 4356
    if (cpu_interrupt_map & CPU_SIGALRM_EXCEPTION_MASK)
       {
       cpu_interrupt_map &= ~CPU_SIGALRM_EXCEPTION_MASK;
@@ -4301,7 +4285,6 @@ TYPEFF_3:
       {
       check_for_inst_exception(GET_CS_BASE() + GET_EIP());
       if ( debug_exception_pending )
-#line 4396
 	 {
 	 Int1_f();   /* a CODE Breakpoint triggered */
 	 }
@@ -4386,7 +4369,6 @@ RESUME_FETCH:
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 4530
 	)
       {
 	quick_mode = TRUE;
@@ -4628,7 +4610,6 @@ LOCAL VOID
       SET_CD(1);
       SET_NW(1);
 #endif /* SPC486 */
-#line 4777
 
       SET_DR(DR_DAR0, 0);   /* Really Undefined */
       SET_DR(DR_DAR1, 0);   /* Really Undefined */
@@ -4698,7 +4679,6 @@ LOCAL VOID
 #else
 #error "Unsupported SoftPC mirror configuration: no CCPU TLS simulation stack"
 #endif
-#line 4843
 	 {
 	 in_C = 0;
 	 ccpu(FALSE);
@@ -4718,7 +4698,6 @@ LOCAL VOID
 #else
 #error "Unsupported SoftPC mirror configuration: no CCPU TLS simulation stack"
 #endif
-#line 4860
       }
 
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/

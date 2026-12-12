@@ -261,7 +261,6 @@ GLOBAL BOOL NpxException;
 #ifdef SUN4
 #error "Unsupported SoftPC mirror configuration: SUN4"
 #endif /* SUN4 */
-#line 263
 
 LOCAL IU32 NpxControl;
 LOCAL IU32 NpxStatus;

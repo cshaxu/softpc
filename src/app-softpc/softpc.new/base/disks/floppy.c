@@ -183,7 +183,6 @@ void ((*(fl_fnc_tab[FL_JUMP_TABLE_SIZE])) IPT1(int, drive)) =
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif    /* NTVDM */
-#line 261
 
 /*
  *	Functions defined later
@@ -2046,7 +2045,6 @@ LOCAL fmtdma_set IFN0()
 	 *	for wrapping of the bottom 16 bits of the address
 	 */
 
-#line 3785
 #ifndef NTVDM
 #line 3786
 	/* we don't have to worry about this on NT */
@@ -3009,7 +3007,6 @@ LOCAL wait_int IFN0()
 #ifdef FLOPPIES_KEEP_TRYING
 #error "Unsupported SoftPC mirror configuration: FLOPPIES_KEEP_TRYING"
 #endif
-#line 4755
 	savedCS = getCS();
 	savedIP = getIP();
 

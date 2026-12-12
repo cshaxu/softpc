@@ -293,7 +293,6 @@ IFN1(
 #ifdef	PIG_DONT_CHECK_OTHER_WORD_ON_STACK
 #error "Unsupported SoftPC mirror configuration: PIG_DONT_CHECK_OTHER_WORD_ON_STACK"
 #endif	/* PIG_DONT_CHECK_OTHER_WORD_ON_STACK */
-#line 344
       }
    }
 

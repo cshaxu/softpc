@@ -105,12 +105,10 @@ HOSTMOUSEFUNCS  *working_mouse_funcs;
 #ifdef NPX
 #error "Unsupported SoftPC mirror configuration: NPX"
 #endif  /* NPX */
-#line 107
 
 #ifdef DPMI
 #error "Unsupported SoftPC mirror configuration: DPMI"
 #endif /* DPMI */
-#line 111
 
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
@@ -120,7 +118,6 @@ HOSTMOUSEFUNCS  *working_mouse_funcs;
 #if     defined(DELTA) && defined(A2CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* DELTA && A2CPU */
-#line 120
 
 /*
  * ============================================================================
@@ -166,7 +163,6 @@ IMPORT  CHAR    *host_get_copyright IPT0();
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 178
 
 #define STATUS_PORT   0x64   /* keyboard status port */
 #define SYS_FLAG      0x4    /* shutdown bit of keyboard status port */
@@ -349,7 +345,6 @@ half_word *low, *high;
 #ifdef HERC
 #error "Unsupported SoftPC mirror configuration: HERC"
 #endif
-#line 521
     default:
         break;
     }
@@ -390,7 +385,6 @@ void reset()
 #ifdef LIM
 #error "Unsupported SoftPC mirror configuration: LIM"
 #endif /* LIM */
-#line 679
 #endif /* NTVDM */
 #line 680
         EQUIPMENT_WORD equip_flag;
@@ -648,7 +642,6 @@ void reset()
 #ifdef NOVELL
 #error "Unsupported SoftPC mirror configuration: NOVELL"
 #endif
-#line 936
 
         /* Shutdown SmartCopy */
 
@@ -668,7 +661,6 @@ void reset()
 #ifdef ARCX86
 #error "Unsupported SoftPC mirror configuration: ARCX86"
 #endif
-#line 954
     {
         /* Clear out the bottom 32K of memory. */
         sas_fills (0, '\0', 640L * 1024L);
@@ -691,7 +683,6 @@ void reset()
          */
         io_init();
 #endif /* NTVDM */
-#line 974
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -712,7 +703,6 @@ void reset()
 #ifdef IPC
 #error "Unsupported SoftPC mirror configuration: IPC"
 #endif /* IPC */
-#line 994
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -730,7 +720,6 @@ void reset()
 #else /* PRINTER */
 #error "Unsupported SoftPC mirror configuration: !PRINTER"
 #endif /* PRINTER */
-#line 1023
         equip_flag.bits.game_io_present = FALSE;
         equip_flag.bits.rs232_count = NUM_SERIAL_PORTS;
         equip_flag.bits.ram_size = 0;
@@ -754,7 +743,6 @@ void reset()
         equip_flag.bits.diskette_present = TRUE;
 
 #endif /* NTVDM */
-#line 1046
 
         sas_storew(EQUIP_FLAG, equip_flag.all);
 
@@ -789,7 +777,6 @@ void reset()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 1082
         keyboard_post();
 #ifndef NEC_98
 #line 1084
@@ -803,7 +790,6 @@ void reset()
 #ifdef SWIN_SNDBLST_NULL
 #error "Unsupported SoftPC mirror configuration: SWIN_SNDBLST_NULL"
 #endif /* SWIN_SNDBLST_NULL */
-#line 1093
 
 #ifndef NEC_98
 #ifndef NTVDM   /* No signon for NTVDM - transparent integration */
@@ -883,7 +869,6 @@ void reset()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* PROD */
-#line 1188
 
 #endif  /* NTVDM */
 
@@ -896,7 +881,6 @@ void reset()
 #if defined (GEN_DRVR) || defined (CDROM)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif /* GEN_DRVR || CDROM */
-#line 1199
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -917,7 +901,6 @@ void reset()
 #ifdef NPX
 #error "Unsupported SoftPC mirror configuration: NPX"
 #endif
-#line 1215
         dma_init();
         dma_post();
 #ifndef NEC_98
@@ -942,7 +925,6 @@ void reset()
 #if     defined(DELTA) && defined(A2CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* DELTA && A2CPU */
-#line 1237
 
 #ifdef SOFTWIN_API
 #error "Unsupported SoftPC mirror configuration: SOFTWIN_API"
@@ -991,7 +973,6 @@ void reset()
 #ifdef HFX
 #error "Unsupported SoftPC mirror configuration: HFX"
 #endif
-#line 1313
 }
 
 /*(

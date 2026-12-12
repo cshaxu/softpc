@@ -36,7 +36,6 @@ typedef union
         {                               /* as two bytes */
         half_word low;
         half_word high;
-#line 131
         word pad;
         } byte;
     struct

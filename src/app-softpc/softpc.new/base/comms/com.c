@@ -179,7 +179,6 @@ static LINE_CONTROL_REG LCRFlushMask;
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 220
 
 /*
  * The delay needed in microseconds between receiving 2 characters
@@ -469,7 +468,6 @@ static void raise_interrupt IFN1(struct ADAPTER_STATE *, asp)
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM && FIFO_ON"
 #endif
-#line 625
        )
 	{
 #ifndef DELAYED_INTS
@@ -494,7 +492,6 @@ static void clear_interrupt IFN1(struct ADAPTER_STATE *, asp)
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM && FIFO_ON"
 #endif
-#line 649
        )
 	{
 		ica_clear_int(0, asp->hw_interrupt_priority);
@@ -592,7 +589,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
-#line 1105
 
 	switch(port & 0x7)
 	{
@@ -641,7 +637,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 				 */
 				if (adapter_was_critical)
 				{
-#line 1155
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
@@ -730,7 +725,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 		break;
 	
 	case RS232_LCR:
-#line 1313
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
@@ -772,7 +766,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 1382
 	
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
@@ -841,7 +834,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif NTVDM
-#line 1539
 }
 
 
@@ -851,13 +843,11 @@ void com_outb IFN2(io_addr, port, half_word, value)
 	struct ADAPTER_STATE *asp = &adapter_state[adapter];
 	int	i;
 
-#line 1548
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif NTVDM
 
 
-#line 1553
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -884,7 +874,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #endif	/* PS_FLUSHING */
 #line 1589
 				host_com_write(adapter, asp->tx_buffer);
-#line 1590
 #if defined (DELAYED_INTS) || defined (NTVDM)
 #error "Unsupported SoftPC mirror configuration: DELAYED_INTS or NTVDM"
 #else
@@ -912,7 +901,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		else
 		{
 			asp->divisor_latch.byte.LSByte = value;
-#line 1615
 #ifndef NTVDM
 #line 1616
 			set_baud_rate(adapter);
@@ -935,7 +923,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 1648
 			asp->int_enable_reg.all = value & 0xf;
 			/*
 			 * Kill off any pending interrupts for those items
@@ -971,7 +958,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		else
 		{
 			asp->divisor_latch.byte.MSByte = value;
-#line 1690
 #ifndef NTVDM
 #line 1691
 			set_baud_rate(adapter);
@@ -988,7 +974,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #line 1713
 		break;
 		
-#line 1715
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #else /* !(NTVDM && FIFO_ON) */
@@ -1111,11 +1096,9 @@ void com_outb IFN2(io_addr, port, half_word, value)
 	}
 
 
-#line 1930
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 1933
 }
 #endif // NEC_98
 #line 1935
@@ -1132,7 +1115,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
  * =====================================================================
  */
 
-#line 2060
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
@@ -1981,14 +1963,12 @@ void com1_flush_printer IFN0()
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 3432
 
 	host_com_ioctl(COM1, HOST_COM_FLUSH, 0);
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 3438
 }
 
 void com2_flush_printer IFN0()
@@ -1996,14 +1976,12 @@ void com2_flush_printer IFN0()
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 3445
 
        host_com_ioctl(COM2, HOST_COM_FLUSH, 0);
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 3451
 }
 
 
@@ -2040,7 +2018,6 @@ static void com_reset IFN1(int, adapter)
 	 */
 	asp->int_enable_reg.all = 0;
 
-#line 3550
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
@@ -2121,11 +2098,9 @@ static void com_reset IFN1(int, adapter)
 #ifndef COM3_ADAPTOR
 #error "Unsupported SoftPC mirror configuration: !COM3_ADAPTOR"
 #endif
-#line 3646
 #ifndef COM4_ADAPTOR
 #error "Unsupported SoftPC mirror configuration: !COM4_ADAPTOR"
 #endif
-#line 3649
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -2190,7 +2165,6 @@ GLOBAL VOID com_init IFN1(int, adapter)
 	/* reset adapter state */
 	com_reset(adapter);
 
-#line 3815
 #ifndef NTVDM
 #line 3816
 	/* Should we enable TX pacing ? */
@@ -2217,7 +2191,6 @@ void com_close IFN1(int, adapter)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 3839
 
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
@@ -2229,7 +2202,6 @@ void com_close IFN1(int, adapter)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 3851
 }
 
 #ifdef NTVDM

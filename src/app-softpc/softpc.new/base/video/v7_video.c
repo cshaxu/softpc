@@ -137,7 +137,6 @@ Output:
 GLOBAL VOID
 v7vga_inquire()
 {
-#line 142
 #ifndef NEC_98
 #line 143
 	note_entrance0("v7vga_inquire");
@@ -293,7 +292,6 @@ v7vga_extended_set_mode()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 290
 	set_host_pix_height(1);
 	set_banking( 0, 0 );
 
@@ -535,7 +533,6 @@ Output:
 GLOBAL VOID
 v7vga_get_memory_configuration()
 {
-#line 527
 #ifndef NEC_98
 #line 528
 	note_entrance0("v7vga_get_memory_configuration");

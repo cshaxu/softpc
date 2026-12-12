@@ -71,17 +71,14 @@
 #if defined (NOVELL) || defined (NOVELL_IPX)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif
-#line 73
 
 #if defined (SWIN_HAW) 
 #error "Unsupported SoftPC mirror configuration: SWIN_HAW"
 #endif
-#line 77
 
 #if defined (ASPI)
 #error "Unsupported SoftPC mirror configuration: ASPI"
 #endif
-#line 81
 
 #define CPU_AT_NPX_INT		5	/* NPX exception */
 #define CPU_AT_DISK_INT		6

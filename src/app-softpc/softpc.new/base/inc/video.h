@@ -83,7 +83,6 @@
 #else
 #error "Unsupported SoftPC mirror configuration: !EGG"
 #endif
-#line 151
 
 extern IU8 Video_mode;	/* Shadow copy of BIOS video mode */
 
@@ -148,7 +147,6 @@ IMPORT void vga_int_1C IPT0();
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif
-#line 215
 #define CGA_FUNC_SIZE	0x14
 
 #define SET_MODE 0
@@ -192,13 +190,11 @@ IMPORT MODE_ENTRY vd_ext_graph_table[];
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif
-#line 258
 
 /*
  * Mode macros to distinguish between alphanumeric & graphics video modes
  */
 
-#line 263
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #else // !JAPAN

@@ -452,7 +452,6 @@ LOCAL	VOID	do_search_for_roms IFN3(sys_addr, start_addr,
 			}
 		}
 	}
-#line 598
 }
 
 GLOBAL void search_for_roms IFN0()
@@ -605,7 +604,6 @@ GLOBAL void display_string IFN1(char *, string_ptr)
 #error "Unsupported SoftPC mirror configuration: ARCX86"
 #endif
   {
-#line 789
 	/*
 	 * Put the message "*string_ptr" in the ROM
 	 * scratch area where the drivers know where

@@ -232,7 +232,6 @@ typedef struct
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 294
 } DMA_CNTRL;
 
 /*

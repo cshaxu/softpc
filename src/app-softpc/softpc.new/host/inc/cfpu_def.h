@@ -28,13 +28,11 @@ typedef struct {
 IU32	mant_hi:20;
 IU32	exp:11;
 IU32 	sign:1;
-#line 28
 } FP64HI;
 
 typedef struct {
 IU16	exp:15;
 IU16	sign:1;
-#line 33
 } FP80SE;
 
 //#ifdef BIGEND
@@ -42,14 +40,12 @@ IU16	sign:1;
 typedef struct {
 IU32	mant_lo;
 FP64HI	hiword;
-#line 40
 } FP64;
 
 
 typedef struct {
 IU32 low_word;
 IS32 high_word;
-#line 46
 } FPU_I64;
 
 /*
@@ -61,7 +57,6 @@ IS32 high_word;
 typedef struct {
 IU32	mant_lo;
 IU32	mant_hi;
-#line 57
 FP80SE	sign_exp;
 } FP80;
 

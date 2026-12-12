@@ -209,7 +209,6 @@ READ_POINTERS Glue_reads =
 #else
 #error "Unsupported SoftPC mirror configuration: !C_VID"
 #endif /* C_VID */
-#line 394
 READ_POINTERS	simple_reads;
 READ_POINTERS	pointers_mode0_nch;
 READ_POINTERS	pointers_mode1_nch;
@@ -723,7 +722,6 @@ ega_read_init IFN0()
 #if defined(EGA_DUMP) || defined(EGA_STAT)
 #error "Unsupported SoftPC mirror configuration: EGA_DUMP or EGA_STAT"
 #endif
-#line 975
 
 #if !defined(EGATEST) && !defined(A3CPU)
 	read_pointers = Glue_reads;
@@ -740,7 +738,6 @@ void
 ega_read_term IFN0()
 
 {
-#line 1001
 #ifndef NEC_98
 #line 1002
 	/*

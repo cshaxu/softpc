@@ -47,7 +47,6 @@ void FlushMouseEvents(void);
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif //X86GFX
-#line 49
 
 VOID KbdResume(VOID);
 ULONG  WaitKbdHdw(ULONG dwTimeOut);

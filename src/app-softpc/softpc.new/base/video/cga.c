@@ -410,7 +410,6 @@ switch (address) {
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
-#line 432
 
 /*
  * This is the data register, the function to be performed depends on the
@@ -609,7 +608,6 @@ switch (address) {
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 630
 		    update_cursor_shape();
 		}
 		break;
@@ -621,7 +619,6 @@ switch (address) {
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 641
 		    update_cursor_shape();
 		}
 		break;
@@ -644,7 +641,6 @@ switch (address) {
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 663
 		break;
 
 	    case 0x0D:
@@ -662,7 +658,6 @@ switch (address) {
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 680
 		break;
 
 	    /*
@@ -729,7 +724,6 @@ switch (address) {
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
-#line 746
 	timer_video_enabled = (boolean) (value & VIDEO_ENABLE);
 
 	if (value != current_mode) {

@@ -306,7 +306,6 @@ IFN2(
 #else
 #error "Unsupported SoftPC mirror configuration: DONT_CLEAR_LDTR_ON_INVALID"
 #endif /* DONT_CLEAR_LDTR_ON_INVALID */
-#line 308
 	 return TRUE;
       *descr_addr = GET_LDT_BASE() + offset;
       }
@@ -336,7 +335,6 @@ IFN1(
 #ifdef SPC486
    SET_AC((flags & BIT18_MASK) != 0);
 #endif /* SPC486 */
-#line 337
    }
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/

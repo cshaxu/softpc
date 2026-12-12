@@ -1962,7 +1962,6 @@ LOCAL	void	c_sas_not_used	IFN0()
 #ifndef	PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 1946
 }
 
 

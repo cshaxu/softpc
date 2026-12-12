@@ -45,7 +45,6 @@
 #ifdef SCCSID
 #error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
-#line 48
 
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
@@ -88,7 +87,6 @@ void bootstrap()
 #ifdef SECURE
 #error "Unsupported SoftPC mirror configuration: SECURE"
 #endif
-#line 101
     setAX(0);			/* reset floppy */
     setDX(0x80);		/* drive 0 */
 }

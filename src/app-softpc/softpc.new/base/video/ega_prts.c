@@ -1274,7 +1274,6 @@ LOCAL void	do_chain_majority_decision IFN0()
  */
 
 struct	EGA_GLOBALS	EGA_GRAPH;
-#line 1802
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
@@ -1302,7 +1301,6 @@ set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 1826
 
 #ifdef V7VGA
 	if( get_seq_chain4_mode() && get_chain4_mode() )
@@ -1323,7 +1321,6 @@ set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 1848
 	setVideorplane(EGA_planes + roffs);
 	setVideowplane(EGA_planes + woffs);
 
@@ -1353,14 +1350,12 @@ update_banking IFN0()
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif
-#line 1875
 
 	set_banking( rd_bank, wrt_bank );
 #endif  //NEC_98
 #line 1878
 }
 
-#line 1880
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #endif  //NEC_98
@@ -1377,7 +1372,6 @@ init_vga_globals IFN0()
 	setVideoscratch(sas_scratch_address(0x10000));
 	setVideoscreen_ptr(EGA_planes);
 	setVideorotate(0);
-#line 1910
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX))
 #line 1911
 #ifndef CPU_40_STYLE	/* EVID */
@@ -1430,7 +1424,6 @@ void	ega_init IFN0()
 #ifndef CPU_40_STYLE	/* TEMPORARY */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
-#line 1959
 
 	io_define_outb(EGA_GC_ADAP_DATA,ega_gc_set_reset);
 	Cpu_define_outb(EGA_GC_ADAP_DATA,NULL);
@@ -2599,7 +2592,6 @@ LOCAL void	ega_gc_mask IFN2(io_addr, port, half_word, value)
 #ifndef CPU_40_STYLE	/* TEMPORARY */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
-#line 3085
 	}
 #endif  //NEC_98
 #line 3087
@@ -2648,7 +2640,6 @@ void	ega_gc_mask_ff IFN2(io_addr, port, half_word, value)
 #ifndef CPU_40_STYLE	/* TEMPORARY */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
-#line 3135
 	}
 #endif  //NEC_98
 #line 3137

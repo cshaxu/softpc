@@ -947,7 +947,6 @@ typedef struct
 #ifdef	MOUSE_16_BIT
 #error "Unsupported SoftPC mirror configuration: MOUSE_16_BIT"
 #endif	/* MOUSE_16_BIT */ 
-#line 985
 
 #ifdef EGG
 #ifndef REAL_VGA
@@ -976,7 +975,6 @@ typedef struct
 #ifdef HERC
 #error "Unsupported SoftPC mirror configuration: HERC"
 #endif /* HERC */
-#line 1013
    boolean           MM_IN_cursor_EM_disabled;
    } MM_INSTANCE_DATA, **MM_INSTANCE_DATA_HANDLE;
 
@@ -1081,7 +1079,6 @@ IMPORT MM_INSTANCE_DATA_HANDLE mm_handle;
 #ifdef	MOUSE_16_BIT
 #error "Unsupported SoftPC mirror configuration: MOUSE_16_BIT"
 #endif	/* MOUSE_16_BIT */ 
-#line 1117
 
 #ifdef EGG
 #ifndef REAL_VGA
@@ -1109,6 +1106,5 @@ IMPORT MM_INSTANCE_DATA_HANDLE mm_handle;
 #ifdef HERC
 #error "Unsupported SoftPC mirror configuration: HERC"
 #endif /* HERC */
-#line 1144
 
 #define cursor_EM_disabled         ((*mm_handle)->MM_IN_cursor_EM_disabled)

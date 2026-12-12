@@ -199,7 +199,6 @@ IFN3(
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
-#line 208
    if (show_exceptions){
 	fprintf(trace_file, "(%04x:%08x)Exception:- %d.\n",
 		       GET_CS_SELECTOR(), GET_EIP(), nmbr);
@@ -255,7 +254,6 @@ IFN3(
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
-#line 268
    if (show_exceptions){
 	fprintf(trace_file, "(%04x:%08x)Exception:- %d(%04x).\n",
 		       GET_CS_SELECTOR(), GET_EIP(), nmbr, error_code);
@@ -311,7 +309,6 @@ IFN3(
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
-#line 328
    if (show_exceptions){
 	if ( GET_IDT_LIMIT() != 0 ){
            fprintf(trace_file, "(%04x:%08x)Exception:- %d(%04x).\n",
@@ -368,7 +365,6 @@ IFN1(
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
-#line 389
    if (show_exceptions){
         if ( GET_IDT_LIMIT() != 0 ){
            fprintf(trace_file, "(%04x:%08x)Exception:- %d.\n",
@@ -429,7 +425,6 @@ GLOBAL VOID Int0 IFN0 ()
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
-#line 455
    if (show_exceptions){
         fprintf(trace_file, "(%04x:%08x)Exception:- %d.\n",
 		       GET_CS_SELECTOR(), GET_EIP(), I0_INT_NR);
@@ -568,7 +563,6 @@ IFN2(
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
-#line 599
    if (show_exceptions){
 	fprintf(trace_file, "(%04x:%08x)Exception:- %d(%04x) CR2=%08x.\n",
            GET_CS_SELECTOR(), GET_EIP(), PF_INT_NR, page_error, GET_CR(CR_PFLA));

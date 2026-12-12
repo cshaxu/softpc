@@ -96,7 +96,6 @@ typedef unsigned int         IUH;	    /* Host register sized unsigned quantity *
 #ifndef STRINGIFY
 #error "Unsupported SoftPC mirror configuration: !STRINGIFY"
 #endif
-#line 95
 
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)   /* Types already defined by windows */
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
@@ -106,7 +105,6 @@ typedef unsigned int         IUH;	    /* Host register sized unsigned quantity *
 #ifndef NULL
 #error "Unsupported SoftPC mirror configuration: !NULL"
 #endif
-#line 104
 
 #ifndef BOOL
 #ifdef NT_INCLUDED

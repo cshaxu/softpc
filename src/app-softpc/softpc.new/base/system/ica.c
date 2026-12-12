@@ -195,7 +195,6 @@ void (*ica_clear_int_func) IPT2(IU32, adapter, IU32, line_no);
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 194
 
 /*
  * ============================================================================
@@ -226,7 +225,6 @@ LOCAL IS32 sequence[2]	/* -1 -> power is on but no ICWs received */
 #else		/* allow disabling of iret hooks whilst debugging */
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 287
 #define host_bop_style_iret_hooks()	(FALSE)
 #define host_iret_bop_table_addr(line)	(0)
 
@@ -521,7 +519,6 @@ IS32 ica_accept IFN1(IU32, adapter)
 #if 0
 #error "Unsupported SoftPC mirror configuration: disabled branch"
 #endif
-#line 585
 
 	/* Skip spurious ints. These are any that are caused by clearing an
 	 * int when the cpu has already registered that there is an int to
@@ -623,14 +620,12 @@ ica_interrupt_cpu IFN2(IU32, adapter, IU32, line)
 #ifndef CPU_40_STYLE	/* No globals in the 4.0 I/F! */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
-#line 695
 
         host_set_hw_int();
 
 #ifdef A2CPU
 #error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif
-#line 701
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -675,7 +670,6 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* nPROD */
-#line 748
     IU32 adapter       = adapter_for_port(port);
     ADAPTER_STATE *asp = &adapter_state[adapter];
 
@@ -730,7 +724,6 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* nPROD */		
-#line 809
 	    }
 	    else
 	    {
@@ -738,7 +731,6 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* nPROD */		
-#line 816
 	    }
 	else
 	{
@@ -746,7 +738,6 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* nPROD */	
-#line 823
 	}
 
 #ifndef PROD
@@ -1088,7 +1079,6 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 1203
     }
 
     ica_lock_set(0);
@@ -1442,12 +1432,10 @@ GLOBAL ICA_ASYNC_HANDLER async_handlers[] = {
 #ifdef SWIN_HAW
 #error "Unsupported SoftPC mirror configuration: SWIN_HAW"
 #endif /* SWIN_HAW */
-#line 1615
 
 #ifdef ASPI
 #error "Unsupported SoftPC mirror configuration: ASPI"
 #endif /* ASPI */
-#line 1619
 
 	{ 0, ICA_IMPOSSIBLE_LINE, 0}
 };
@@ -1829,7 +1817,6 @@ ica_check_stale_iret_hook IFN0()
 #define INIT0_ICW3	(IU8)0x04	
 #define INIT0_ICW4      (IU8)0x01
 
-#line 2063
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else

@@ -39,7 +39,6 @@ extern	struct	EGA_GLOBALS {
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif
-#line 48
 	int			colours_used;
 	PC_palette		palette[EGA_PALETTE_SIZE];
 	byte			border[3];
@@ -89,7 +88,6 @@ extern PC_palette *DAC;			/* Size is `VGA_DAC_SIZE' */
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 97
 #define	get_prim_font_index()		(EGA_GRAPH.prim_font_index)
 #define	get_sec_font_index()		(EGA_GRAPH.sec_font_index)
 #define	get_underline_start()		(EGA_GRAPH.underline_start)
@@ -115,7 +113,6 @@ extern PC_palette *DAC;			/* Size is `VGA_DAC_SIZE' */
 #define set_colour_select(val)		EGA_GRAPH.colour_select = (val)
 #define set_top_pixel_pad(val)		EGA_GRAPH.top_pixel_pad = (val)
 #define set_mid_pixel_pad(val)		EGA_GRAPH.mid_pixel_pad = (val)
-#line 119
 #if defined(NEC_98)         
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else  // !NEC_98

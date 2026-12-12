@@ -181,11 +181,9 @@ typedef union {
 #define RS232_TX_RX	0
 #define RS232_IER	1
 #define RS232_IIR	2
-#line 520
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(FIFO_ON)"
 #endif
-#line 523
 #define RS232_LCR	3
 #define RS232_MCR	4
 #define RS232_LSR	5
@@ -205,7 +203,6 @@ typedef union {
 #define NO_GO_SPEED 1  /* We can't emulate requested line speed */
 #define NO_GO_LINE  2  /* We can't emulate requested line setup */
 
-#line 541
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #endif
@@ -217,11 +214,9 @@ typedef union {
 #define	change_state(external_state, internal_state) \
 	((external_state == internal_state) ? LEAVE_ALONE : external_state)
 
-#line 561
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #endif
-#line 564
 
 #define RLS_INT 3     /* receiver line status interrupt ID */
 #define RDA_INT 2     /* data available interrupt ID */
@@ -237,7 +232,6 @@ typedef union {
 #define STOP2 1       /* line control setting for one and a half or two
                          stop bits */
 
-#line 579
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
@@ -260,7 +254,6 @@ typedef union {
 
 #define PARITY_FIXED 2  /* Internal state setting for fixed parity */
 
-#line 601
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
@@ -303,12 +296,10 @@ extern void com_save_txbyte IPT1(CHAR,value);
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
 
-#line 645
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
 
-#line 649
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98

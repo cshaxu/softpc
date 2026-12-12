@@ -53,7 +53,6 @@ LOCAL VOID where IFN3(CHAR *, string, word, cs, LIN_ADDR, ip)
 #else	/* PROD */
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
-#line 59
 		cs, ip,
 		sas_hw_at(ea), sas_hw_at(ea+1), sas_hw_at(ea+2),
 		sas_hw_at(ea+3),sas_hw_at(ea+4));
@@ -62,7 +61,6 @@ LOCAL VOID where IFN3(CHAR *, string, word, cs, LIN_ADDR, ip)
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #endif
-#line 67
 
 
 void illegal_op()
