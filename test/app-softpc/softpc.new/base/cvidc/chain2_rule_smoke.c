@@ -180,24 +180,32 @@ static void check_chain2_continuations(void)
         assert(failures == 0);
     }
     for (i = 0; i < sizeof(input); ++i) input[i] = (lib_u8)(i * 17u + 0x35u);
-    for (mode = 0; mode < 4; ++mode)
-    for (parity = 0; parity < 4; ++parity) {
+    /* Guest offsets are consecutive. The byte rule alone maps each lane
+       to an odd/even plane. Compare all planes, including untouched bytes. */
+    for (mode = 0; mode < 5; ++mode)
+    for (parity = 0; parity < 8; ++parity)
+    for (slot = 1; slot < 6; ++slot)
+    for (pass = 1; pass <= (slot < 3 ? 1u : 4u); ++pass) {
+        const lib_u32 width = 1u << (slot % 3u);
+        const lib_u32 value = 0x44332211u;
         offset = 0x100u + parity;
         c_ev_write_ptr = chain2_evid[mode];
-        /* The former crash: an odd word continuation returns into dword.
-           Compare with ModeX's actual two-word decomposition, stride 4.
-           Copy has an independent inline four-byte algorithm; exercise its
-           continuation below without assuming this ModeX decomposition.
-           Upper bytes are zero: no change to legacy value-width semantics. */
         lib_memory_set(EGA_planes, 0x5a, sizeof(expected));
-        r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5;
-        c_ev_write_ptr.d_write(offset, 0xa5);
+        for (i = 0; i < width * pass; ++i) {
+            lib_u8 byte = (lib_u8)(value >> (8u * (i % width)));
+            r1 = (IUH)Gdp; r2 = offset + i; r3 = byte;
+            c_ev_write_ptr.b_write(offset + i, byte);
+        }
         lib_memory_copy(expected, EGA_planes, sizeof(expected));
         lib_memory_set(EGA_planes, 0x5a, sizeof(expected));
-        r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5;
-        c_ev_write_ptr.w_write(offset, 0xa5);
-        r1 = (IUH)Gdp; r2 = offset + 4u; r3 = 0;
-        c_ev_write_ptr.w_write(offset + 4u, 0);
+        r1 = (IUH)Gdp; r2 = offset; r3 = value; r4 = pass;
+        switch (slot) {
+        case 1: c_ev_write_ptr.w_write(offset, (lib_u16)value); break;
+        case 2: c_ev_write_ptr.d_write(offset, value); break;
+        case 3: c_ev_write_ptr.b_fill(offset, (lib_u8)value, pass); break;
+        case 4: c_ev_write_ptr.w_fill(offset, (lib_u16)value, pass); break;
+        case 5: c_ev_write_ptr.d_fill(offset, value, pass); break;
+        }
         assert(lib_memory_compare(expected, EGA_planes, sizeof(expected)) == 0);
     }
     for (mode = 0; mode < 5; ++mode)

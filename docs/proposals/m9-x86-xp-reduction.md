@@ -464,3 +464,29 @@ Retain marker dispatch. XP inline CGA updates bypass the selected bitmap.
 Templates against XP +432/-1066, 241 U0, 176 U3. Against peer +390/-1026, 205 U0.
 Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
 SHA-256 `8af372b0d2f7c4fcde369c71a09facc5c3022272e331df22dd218b3d047e56d8`.
+
+### S6 P5 Preserve CHAIN2 width and odd fill order
+
+Keep WORD and DWORD inputs intact in modes 0–3. Use consecutive guest
+bytes, with plane selection only in the byte rule. An odd fill consumes
+the first byte and the last byte at start + width * original count - 1.
+For ABCD, the next whole aligned DWORD is DABC. Form DA from the two
+halves and BC from the rotated full input. In S_2702 the last physical
+step is seven on odd starts and one on even starts.
+
+Replacing only L21_19if_d with XP function re-entry faults (0xc0000005).
+The new invocation starts CopyLocalIUH at zero and bypasses enter.
+Keep the in-frame continuation. The old stride-four replay missed a
+truncated value. The new 560 whole-plane comparisons fail before this
+repair and pass after. Isolated runs passed 2240 more near the aperture
+end and 1080 dirty-span cases for writes and fills.
+
+Peer 4179f7562 retains the same 37 original files and renderer. Compare
+seven rule files and the checkout ending manifest independently. Carry
+the direct read, continuation, stride and marker behavior through peer
+tests before adopting. Do not stack a second offset conversion on S_2134.
+The standalone run neither builds nor changes NTVDM64.
+
+Templates against XP +529/-1163, 326 U0, 245 U3. Against peer +487/-1123, 290 U0.
+Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
+SHA-256 `eb072b933fe57f8caf187976a285a0a570088613b8ae3e00c48d7a3e417e42f8`.
