@@ -36,7 +36,6 @@ typedef union {
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
-#line 45
 #else //NEC_98
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif //NEC_98
@@ -312,12 +311,10 @@ extern void com_save_txbyte IPT1(CHAR,value);
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 669
 
 #else
 #error "Unsupported SoftPC mirror configuration: #else"
 #endif /* more than 2 serial ports */
-#line 679
 #endif // !NEC_98
 #line 680
 

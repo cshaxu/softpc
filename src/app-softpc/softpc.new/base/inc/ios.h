@@ -400,11 +400,9 @@
 
 #endif          /* GISP_SVGA */
 #endif  /* NTVDM */
-#line 677
 #else   /* SFELLOW */
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif /*SFELLOW */
-#line 706
 #endif // !NEC_98
 #line 707
 

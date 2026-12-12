@@ -64,6 +64,5 @@ extern	void printer_status_changed();
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
 #endif // !NEC_98
-#line 75
 
 #endif

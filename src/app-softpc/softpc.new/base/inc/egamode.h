@@ -15,6 +15,5 @@ extern	boolean	choose_ega_display_mode();
 #line 17
 extern	boolean	choose_vga_display_mode();
 #endif // !NEC_98
-#line 19
 #endif
 

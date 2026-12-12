@@ -31,6 +31,5 @@
 
 #include <sys/param.h>
 #endif   /* !NTVDM */
-#line 75
 
 #endif  /* _HOST_INC_H */

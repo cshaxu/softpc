@@ -51,6 +51,5 @@
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #else /* !PROD */
-#line 70
 
 #endif /* !PROD else*/

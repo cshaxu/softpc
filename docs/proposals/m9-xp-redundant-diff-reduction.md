@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P29 verified)
+## Current mirror-diff inventory (P30 verified)
 
-P29 removes 19 redundant line controls in ten mirror files.
+P30 removes 13 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29753/-62911/6935 -> +29667/-62844/6935. Historical hunk IDs remain frozen.
++29667/-62844/6935 -> +29654/-62844/6934. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1751,7 +1751,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/dsktrace.h | 3 | 19 | 2 |
 | base/inc/egacpu.h | 31 | 255 | 6 |
 | base/inc/egagraph.h | 11 | 12 | 5 |
-| base/inc/egamode.h | 3 | 3 | 1 |
+| base/inc/egamode.h | 2 | 3 | 1 |
 | base/inc/egaports.h | 6 | 12 | 2 |
 | base/inc/egaread.h | 2 | 4 | 1 |
 | base/inc/egavideo.h | 7 | 26 | 3 |
@@ -1767,19 +1767,19 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/gvi.h | 28 | 352 | 9 |
 | base/inc/host.h | 3 | 8 | 3 |
 | base/inc/host_com.h | 8 | 13 | 3 |
-| base/inc/host_lpt.h | 8 | 19 | 3 |
-| base/inc/host_sas.h | 4 | 173 | 1 |
+| base/inc/host_lpt.h | 7 | 19 | 2 |
+| base/inc/host_sas.h | 3 | 173 | 1 |
 | base/inc/hunter.h | 1 | 596 | 1 |
 | base/inc/ica.h | 18 | 59 | 8 |
 | base/inc/idetect.h | 2 | 17 | 1 |
-| base/inc/ios.h | 38 | 370 | 7 |
+| base/inc/ios.h | 36 | 370 | 7 |
 | base/inc/keyba.h | 1 | 15 | 1 |
 | base/inc/mouse.h | 3 | 14 | 2 |
 | base/inc/mouse_io.h | 10 | 47 | 7 |
 | base/inc/ppi.h | 2 | 3 | 1 |
-| base/inc/printer.h | 8 | 15 | 2 |
+| base/inc/printer.h | 7 | 15 | 2 |
 | base/inc/quick_ev.h | 41 | 1 | 3 |
-| base/inc/rs232.h | 55 | 417 | 15 |
+| base/inc/rs232.h | 52 | 417 | 15 |
 | base/inc/sas.h | 41 | 479 | 16 |
 | base/inc/sndblst.h | 2 | 1 | 2 |
 | base/inc/suplib.h | 2 | 2 | 1 |
@@ -1788,9 +1788,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/timeval.h | 1 | 2 | 1 |
 | base/inc/trace.h | 3 | 9 | 2 |
 | base/inc/vgaports.h | 158 | 1175 | 30 |
-| base/inc/video.h | 18 | 117 | 8 |
+| base/inc/video.h | 17 | 117 | 8 |
 | base/inc/xt.h | 11 | 33 | 5 |
-| base/inc/yoda.h | 4 | 19 | 1 |
+| base/inc/yoda.h | 3 | 19 | 1 |
 | base/keymouse/keyba.c | 272 | 1195 | 69 |
 | base/keymouse/keybd_io.c | 65 | 643 | 22 |
 | base/keymouse/mouse.c | 108 | 223 | 16 |
@@ -1828,10 +1828,10 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/video/video_io.c | 6 | 54 | 3 |
 | host/inc/cfpu_def.h | 15 | 94 | 4 |
 | host/inc/error.h | 5 | 31 | 3 |
-| host/inc/host_cpu.h | 17 | 182 | 9 |
+| host/inc/host_cpu.h | 16 | 182 | 9 |
 | host/inc/host_def.h | 6 | 7 | 5 |
 | host/inc/host_hfx.h | 2 | 219 | 1 |
-| host/inc/host_inc.h | 3 | 43 | 1 |
+| host/inc/host_inc.h | 2 | 43 | 1 |
 | host/inc/host_rrr.h | 1 | 1 | 1 |
 | host/inc/insignia.h | 25 | 54 | 4 |
 | host/inc/nt_cga.h | 1 | 4 | 1 |
@@ -3493,3 +3493,88 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 77.84 s and 15 gates in 7.65 s. Built Dec 11 2026 19:21:46. SHA-256 `bfdf5b9b0ff5580485581ebeebaff56c1cdd9536bcf56112e6bd6a99bd4c1f5d`
 - x64 passed 182 units in 130.55 s and 15 gates in 10.18 s. Built Dec 11 2026 19:21:42. SHA-256 `cc78ee9edb717f42d2da93831674e169cbac999d97352d3a3c4db80aa7c20d57`
+
+## P30 line-control verification
+
+Parent 01932b91. Each position below gives the parent physical line and
+the reset operand. EOF ends the current file. A closing directive carries
+no source token. The next reset supersedes the candidate before any
+ordinary source line. A taken arm skips the alternative body. For chained
+withdrawals the final surviving reset is shown. No test or runtime change.
+
+| Path | Physical / operand / next reset or reason | Before | After |
+| --- | --- | --- | --- |
+| base/inc/egamode.h | 18 / 19 / 1 endif then EOF | +3/-3/1 | +2/-3/1 |
+| base/inc/host_lpt.h | 169 / 181 / 2 endif then EOF | +8/-19/3 | +7/-19/2 |
+| base/inc/host_sas.h | 30 / 200 / 1 endif then EOF | +4/-173/1 | +3/-173/1 |
+| base/inc/ios.h | 403 / 677 / skip alternative to 707, 407 / 706 / 1 endif then #line 707 | +38/-370/7 | +36/-370/7 |
+| base/inc/printer.h | 67 / 75 / 1 endif then EOF | +8/-15/2 | +7/-15/2 |
+| base/inc/rs232.h | 39 / 45 / skip alternative to 254, 315 / 669 / skip alternative to 680, 320 / 679 / 1 endif then #line 680 | +55/-417/15 | +52/-417/15 |
+| base/inc/video.h | 284 / 384 / 1 endif then EOF | +18/-117/8 | +17/-117/8 |
+| base/inc/yoda.h | 54 / 70 / 1 endif then EOF | +4/-19/1 | +3/-19/1 |
+| host/inc/host_cpu.h | 339 / 505 / 1 endif then EOF | +17/-182/9 | +16/-182/9 |
+| host/inc/host_inc.h | 34 / 75 / 1 endif then EOF | +3/-43/1 | +2/-43/1 |
+
+The two scratch trees include the preceding batch. The second tree adds
+only this batch. The complete control tree is checked against the main
+worktree before applying. Ninja dependencies select the affected commands
+among 748 C commands per host. GCC -H must find all expected candidate
+headers on both sides. GCC -E -P -dD outputs match after root substitution.
+
+x64 matched 183 pairs. base/inc/egamode.h 18, base/inc/host_lpt.h 11, base/inc/host_sas.h 122, base/inc/ios.h 98, base/inc/printer.h 6, base/inc/rs232.h 6, base/inc/video.h 34, base/inc/yoda.h 8, host/inc/host_cpu.h 113, host/inc/host_inc.h 2.
+
+x86 matched 183 pairs. base/inc/egamode.h 18, base/inc/host_lpt.h 11, base/inc/host_sas.h 122, base/inc/ios.h 98, base/inc/printer.h 6, base/inc/rs232.h 6, base/inc/video.h 34, base/inc/yoda.h 8, host/inc/host_cpu.h 113, host/inc/host_inc.h 2.
+
+An independent comparison read all 476 blobs from pinned XP, verified both sets of hashes and reproduced all 217 rows with directory-wide Git --numstat and -U3.
+
+P23 through P30 against fc350cb0 remove only 112 literal directives across
+72 distinct mirror files. No test changes. XP +29833/-62911/6934 becomes
++29654/-62844/6934. The 67 pairs rematched in P29 count as no extra
+withdrawals. The P27 block split and P30 host_lpt.h block removal offset.
+
+Further investigation, no credit in P30. A scan of the differing C and H
+paths joined possible effective line offsets at conditional exits, treated
+each error directive as ending the arm and excluded operands present in XP.
+701 individual equality hits in 65 files are screening results only. A
+skipped arm may shift later positions. Removing adjacent candidates
+together may also invalidate the equality. The scan does not prove
+preprocessor behavior. Compare actual commands before any withdrawal.
+First top-level hit per matching C file, in P30 physical / operand order:
+
+- base/bios/reset.c 74 / 78.
+- base/comms/com.c 32 / 36.
+- base/disks/diskbios.c 25 / 27.
+- base/disks/floppy.c 118 / 124.
+- base/disks/floppy_i.c 65 / 71.
+- base/keymouse/keybd_io.c 83 / 87.
+- base/keymouse/mouse.c 374 / 464.
+- base/keymouse/ppi.c 42 / 46.
+- base/support/ios.c 858 / 940.
+- base/support/time_day.c 48 / 50.
+- base/system/at_dma.c 144 / 148.
+- base/system/cmos.c 670 / 741.
+- base/system/ica.c 244 / 304.
+- base/system/idetect.c 191 / 195.
+- base/system/illegalp.c 43 / 47.
+- base/system/quick_ev.c 106 / 107.
+- base/system/rom.c 345 / 419.
+- base/system/timer.c 108 / 120.
+- base/system/timestrb.c 80 / 84.
+- base/video/gfx_updt.c 165 / 208.
+- base/video/gvi.c 68 / 72.
+- base/video/video.c 90 / 94.
+- host/src/nt_cga.c 90 / 134.
+- host/src/nt_graph.c 88 / 95.
+- host/src/nt_sbfm.c 138 / 158.
+
+Ten paths, +0/-13. 13 points removed. XP +29667/-62844/6935 -> +29654/-62844/6934.
+All 476 local hashes and 217 row totals checked. The ten rows were recomputed
+against pinned XP. The other 207 rows have unchanged local hashes.
+0 P27 follow-up candidates remain in 0 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 76.61 s and 15 gates in 8.01 s. Built Dec 11 2026 19:29:28. SHA-256 `babcc899f4e3633ab940ecf56b6d8d4fe5262f0a89e592a8d20cc6a04f959026`
+- x64 passed 182 units in 125.20 s and 15 gates in 9.03 s. Built Dec 11 2026 19:29:24. SHA-256 `76aec45ec458ca8ce36d3066b77209d16ab371d8acfc458dd2842977053d7dc7`

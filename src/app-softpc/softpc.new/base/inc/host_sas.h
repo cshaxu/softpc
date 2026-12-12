@@ -27,6 +27,5 @@
 #ifdef HOST_SAS
 #error "Unsupported SoftPC mirror configuration: HOST_SAS"
 #endif /* HOST_SAS */
-#line 200
 
 #endif /* BASE_SAS */
