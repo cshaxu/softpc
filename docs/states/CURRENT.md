@@ -2,28 +2,28 @@
 
 ## Current Work
 
-M9 T102 S1 is verified and awaits owner review.
+M9 T102 S2 is active, awaiting owner review of the [903-point audit](../etc/evidence/softpc/m9-t102-s2-review.tsv). [S1](../history/M9-T102-S1-hardware-acknowledgement.md) is closed.
 
-## M9 T102 S1 Packet
+## M9 T102 S2 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New |
-| Admission And Approval | Owner authorized the symbolic call after preprocessing confirms its value. |
-| Objective | Use the CCPU hardware interrupt enum and exercise host delivery on both guest profiles. |
-| Non-goals | No mirror, ABI, build definition, configuration or media edits. |
-| Reference Baseline | 692f23d0, i386 Release. |
-| Candidate Proposal | [Hardware acknowledgement](../proposals/m9-hardware-acknowledgement.md) |
-| Files And ABI Surface | Compat platform.c and cpu_profile_smoke.c, existing host_set_hw_int interface. |
-| Applicable Rules | Execution, architecture, coding and documentation. |
-| Verification | Preprocess every host implementation, run both CPU profile tests and IRQ, cached x86 build twice, stale timestamp rejection, publication, unit and checks. |
-| Expected Markers | Enum 2, one acknowledgement, no dispatch for -1, exact dispatch for 0 and 255, request consumed. |
-| Asset Needs | S1 owns build/t102-s1 and publish-transaction. Logged jobs with exit codes, one hour, 15 minutes idle, 1 GiB. |
-| Reporting Requirements | Macro scope, test results, release identity and source diff. |
-| Stop Conditions | Conflicting active enum, unexpected dispatch or unrelated edits to owned paths. |
-| Exit Criteria | Verified small five and owner review. |
-| Original Owner Request | 若所有支持配置的预处理结果均确认 CPU_HW_INT 正确解析为 cpuint_c.h 的枚举值 2，请直接恢复符号引用。 |
-| Similar-Issue Sweep | Inspect numeric CPU_INT_TYPE casts and interrupt calls in production and tests. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S1 and admitted a parallel investigation. |
+| Objective | Challenge retained XP differences and identify safe restorations. |
+| Non-goals | No production, test, release, media, reference tree or configuration edits. |
+| Reference Baseline | b11d70fb, pinned XP SP1, T101 S16 projection. |
+| Candidate Proposal | [Remaining mirror evidence](../proposals/m9-hardware-acknowledgement.md#s2-remaining-mirror-evidence) |
+| Files And ABI Surface | Enabled SoftPC mirror and adapted C-VID templates, documentation only. |
+| Applicable Rules | Execution, documentation, source research and mirror comparison. |
+| Verification | Reconstruct U0, verify prior evidence against source and consumers, isolated controls, nine focused CTests, governance and build residue. No runnable changes or full release regression. |
+| Expected Markers | 903 unique points, +3547/-3739, with dispositions and limits. |
+| Asset Needs | Coordinator owns build/t102-s2, isolated agent subdirectories, 2 GiB, two hours, 15 minutes idle. |
+| Reporting Requirements | Counts, candidate evidence and missing proof. |
+| Stop Conditions | Conflicting edits or unexplained inventory mismatch. |
+| Exit Criteria | Reviewed point ledger, reconciled totals and owner review. |
+| Original Owner Request | 好。回到T102. 收口S1，准入S2，进行多agent并行调查剩余所有镜像diff点位，看是否有过硬证据值得保留或者可以恢复原状。 还有：那些“恢复xp后测试失败”的案例，你也要审计；因为不是单纯随便恢复一下就完了，你得要看context啊，得要知道对应的适配代码为什么导致了fail啊，如果确实有机会恢复的话，不应该错过的。 |
+| Similar-Issue Sweep | All six retained control sets, including coupled reversions, fixture assumptions and failure causes. |
 
 ## Current Technical Baseline
 

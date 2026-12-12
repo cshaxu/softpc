@@ -41,3 +41,156 @@ publication failed the stale timestamp control as expected. Both CPU
 profiles, IRQ and platform failure passed, followed by 182 units and
 16 checks. Published softpc32.exe SHA-256
 `cb13a6c1ea8f614dee7100563754fb77a34b5e8e5b66be162ee0d52be490409e`.
+
+## S2 remaining mirror evidence
+
+> 好。回到T102. 收口S1，准入S2，进行多agent并行调查剩余所有镜像diff点位，看是否有过硬证据值得保留或者可以恢复原状。
+
+Freeze b11d70fb against XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
+Use T101 S10–S15 retained rows keyed by owner path and frozen S9 U0.
+Reconcile all 903 points and 7286 lines against the S16 ordinary and S15
+template totals. Exclude inactive bodies, error and line directives in
+ordinary sources. Count original versus new template bytes once.
+Review in parallel by display/hardware, CPU/host/subset, snapshot/audio
+and C-VID. Distinguish demonstrated need, structural dependencies, cases
+requiring a targeted control and supported restorations. An isolated build
+failure can reflect a coupled change. Neither a passing smoke nor an
+unexplained exit alone establishes the disposition. Record any candidate
+and its verification boundary without modifying production.
+
+> 还有：那些“恢复xp后测试失败”的案例，你也要审计；因为不是单纯随便恢复一下就完了，你得要看context啊，得要知道对应的适配代码为什么导致了fail啊，如果确实有机会恢复的话，不应该错过的。
+
+### Evidence and coverage
+
+The [point review](../etc/evidence/softpc/m9-t102-s2-review.tsv) joins
+the retained S10–S15 records by path and S9_U0. Use current U0 for the
+new comparison and line_anchor for the first local line or insertion
+boundary. Numbers below use S9_U0. A dash indicates that the review
+already contains the context. Prior observations describe the original
+control, including invalid experiments.
+
+Reconstructed the changed ordinary paths from pinned blobs and local
+source by matching conditional arms, skipping rejected bodies and
+directive scaffolding, with CRLF normalized for ordinary files. Compared
+the complete template union without normalization. Used Git no-index,
+no renames, U0 and U3. Matched every retained U0 addition/deletion pair
+and cross-checked per-path totals against 442 ordinary and 38 template
+records. Only 75 ordinary (+3067/-2603) and 14 template (+480/-1136)
+paths differ. Total 903 U0, 615 U3 and 7286 lines. The audit changes none.
+
+| Review scope | Points | Observed | Contract | Probe | Restore | Prior adverse |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| S10 display and hardware | 259 | 79 | 172 | 3 | 5 | 170 |
+| S11 CPU, host and ABI | 160 | 64 | 96 | 0 | 0 | 92 |
+| S12 snapshot | 57 | 5 | 50 | 2 | 0 | 54 |
+| S13 audio and timing | 116 | 33 | 77 | 3 | 3 | 110 |
+| S14 subset | 16 | 0 | 16 | 0 | 0 | 16 |
+| S15 templates | 295 | 228 | 51 | 16 | 0 | 226 |
+| Total | 903 | 409 | 462 | 24 | 8 | 668 |
+
+Observed means an existing or new distinguishing control supports the
+point or its coupled group. Contract means a concrete consumer, data
+invariant or build dependency supports retention. Neither establishes
+minimality of every line. Probe identifies a remaining question, including
+partial reversions. Restore identifies participants in a tested change.
+All rows have a review. Historical evidence was re-read with producers
+and consumers and challenged with selected scratch builds, without
+replaying all 903 mutations individually.
+
+Of 198 compilation rejects, 68 link rejects, 295 abnormal exits, 103
+earlier rule failures and four timeouts, 386 now have observed support,
+269 contract support, 11 need a probe and two participate in restoration.
+
+### Recoverable groups
+
+| Path and points | Before U0 and lines | Trial U0 and lines | Scope |
+| --- | --- | --- | --- |
+| base/video/gfx_updt.c 105–108 | 109 +205/-185 | 105 +198/-178 | Restore the four upward scroll calculations together. |
+| base/system/quick_ev.c 3, 16, 17 | 25 +282/-43 | 24 +281/-41 | Return macros and their first consumers to the XP location. |
+| base/system/at_dma.c 5 | 13 +31/-17 | 12 +30/-16 | Restore the split predicate alone, retaining 6. |
+
+The only bound nt_scroll_up returns FALSE before using the rectangle.
+BIOS upward scroll and clear reached it twice and passed both ways.
+The clock trial moved FIRSTFEW, IJCPERIOD, firstfew, ijc_tstamp,
+ijc_recount, ijc_calib and quick_tick_rebaseline after calc_q_time_for_inst.
+The earlier declaration is available. Snapshot access still requires
+jumpRestart and usecPerIJC early. Both guest profiles compiled. Quick-time,
+checkpoint and queue-archive passed. Object layout changed. The DMA trial
+passed port-driven transfers. At offset + 1 equal to munch it adds a
+zero-unit second call whose descending loops skip all copies. This is a
+possible cost and the lowest-priority candidate.
+
+The first two trials save five points and 17 lines. All three together
+project to 897 U0 and +3538/-3729 (7267 lines), six fewer points and
+19 fewer lines. Eight participating rows do not mean eight removed points.
+There was no combined release qualification.
+
+### Challenges to earlier failures
+
+- Restoring the declaration, calls and implementation of descending DMA
+  together eliminates the invalid argument mismatch behind two timeouts.
+  It still fails device_contract_smoke.c at 1553. Restoring 5 and 6
+  together fails at 1480. Keep the corrected first segment length.
+- Restoring quick_ev 17 and 25 together compiles and passes quick-time,
+  but queue_archive_smoke.c at 61 misses the 19998–20000 countdown.
+  Recalibration must preserve the pending interval. Restoring timer 4–6
+  together raises an unexpected IRQ at pit_smoke.c at 49.
+- At the halted checkpoint, a sentinel immediately after the observer
+  at IP 0x505 is unreachable on the passing baseline. Removing c_main
+  27 reaches it (exit 93) before the observer can request stop. The
+  fourth timeout concerns ROM entry segment narrowing.
+- Replacing directly linked MIDI, FM and mixer objects instead of
+  appending duplicates reclassified 18 historical link rejects into
+  ten behavioral failures, three compilation rejects, three link rejects
+  and two passes. All three unchanged controls passed. PPI 3 now compiles
+  but still expects host_enable_timer2_sound alongside HostPpiState.
+- Removing pending debug state across producers, consumers and snapshot
+  references fails 16 of 22 TSS cases on each CPU. Restoring XADD as a
+  group identifies the SPC486 same-register case. Page access controls
+  need command-provider to observe x87 reads and writes.
+- BIOS mode 03h, CRTC start low 1, cursor low 2 then 0, text update,
+  cursor low 3 and another update reach old-cursor repaint with X=-1.
+  A sentinel before textBuffer indexing fires only without the coordinate
+  guard. Start 80 instead gives Y=-1 with a hidden cursor. Keep X and
+  surface preparation. This trial does not independently require Y.
+- Real split 1 divided by two produces zero upper rows for seven painters.
+  Artificial end-of-source fixtures cannot justify all clipping. For
+  nt_vga 2, 4 and 7 trace a last-row register-driven source boundary.
+  Separate source and destination constraints inside 9 as well.
+- Twelve grouped save/consume reversions fail plane comparison, including
+  five previously passing rule controls. Two unchained groups fail the
+  four-plane oracle. Under all 16 by 16 legal CHAIN2 masks the byte,
+  word, forward and reverse trials respectively miss 684/1024, 1404/2048,
+  4348/6144 and 4348/6144 bytes. Baseline has zero mismatches.
+
+### Partial opportunities and limits
+
+- keyba 3 has identical break pointers at 126 and 127 because both
+  intervening sizes are zero. Start capture at NUM_LOCK_ADD_ARRAY and
+  omit the 126 translation. The original IRQ assertion at 214 checks
+  the slot itself. Updating only the probe expectation to 127 passes the
+  remaining IRQ checks. Checkpoint passes. This saves one line, no point.
+  Migrate any stored active 126 when adopting the representation.
+- ica 7 has no runtime reader of iretHooksEnabled and no live producer of
+  a nonzero iretHookMask beyond restore. Omitting their four mirror
+  assignments passes IRQ, checkpoint and device IRQ/EOI. Keep
+  iretHookActive, used by the PIC. The trial leaves the serialized fields
+  in place and cannot validate a revised archive. A coherent change must
+  remove both fields from the schema and migrate affected saved data.
+  Potential four lines, no point. Neither snapshot trial ships here.
+- nt_sbdsp 28 would reinstate a misleading heading. nt_sbmid 15 inserts
+  device closure inside replay. Point 30 adds redundant modulo work to
+  short messages. Both passing MIDI controls need a cost or ownership
+  justification before reintroducing those operations.
+- Restoring only the calls in 17 continuations passes chain2-rule and
+  vga-frame with stride 7 retained in five mixed hunks. The historical
+  failure at four of those mixed sites cannot justify the call change.
+  For sevid017 49 (S_2661), two link orders each gave 21/24 slower odd
+  pairs with median penalties 9.51% and 8.46%. Even inputs bypassing the
+  change also slowed 10.72% and 5.99%. Preserve the measured build for
+  now. Layout confounds attribution. The other 16 need paired timing
+  before selecting a restoration. No speculative savings counted here.
+
+The unchanged x86 tree passed IRQ, both CPU profiles, quick-time,
+checkpoint, queue-archive, C-VID local storage, documentation governance
+and XP mirror checks. No production, test, asset, or reference edits.
