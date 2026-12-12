@@ -29,7 +29,6 @@
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 36
 #include TypesH
 #include StringH
 

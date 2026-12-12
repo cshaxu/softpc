@@ -39,7 +39,6 @@
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 46
 #include "debug.h"
 #include "compat/devices/snapshot.h"
 
@@ -66,7 +65,6 @@ static half_word ppi_register;
 static boolean gate_2_was_low = TRUE;	/* state of timer 2 gate */
 #ifndef NTVDM
 #endif
-#line 72
 
 /*
  * ============================================================================
@@ -83,7 +81,6 @@ static boolean gate_2_was_low = TRUE;	/* state of timer 2 gate */
 void ppi_inb IFN2(io_addr, port, half_word *, value)
 {
 #ifndef NEC_98
-#line 88
 #ifdef PROD
 	UNUSED(port);
 #endif
@@ -112,7 +109,6 @@ void ppi_inb IFN2(io_addr, port, half_word *, value)
 void ppi_outb IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 115
     port = port & PPI_BIT_MASK;		/* clear unused bits */
 
     if (port == PPI_GENERAL)
@@ -182,7 +178,6 @@ void ppi_outb IFN2(io_addr, port, half_word, value)
 void ppi_init IFN0()
 {
 #ifndef NEC_98
-#line 197
     io_addr i;
     io_define_inb(PPI_ADAPTOR, ppi_inb);
     io_define_outb(PPI_ADAPTOR, ppi_outb);

@@ -62,7 +62,6 @@ extern void host_simulate();
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 71
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"

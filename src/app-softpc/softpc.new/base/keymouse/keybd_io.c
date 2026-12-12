@@ -80,7 +80,6 @@
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 87
 
 #include "debug.h"
 #include "idetect.h"
@@ -175,7 +174,6 @@ LOCAL word rcpu_poll_segment = RCPU_POLL_SEGMENT,
 #line 242
 #define FREEKBDHDW()	/* Nothing for conventional SoftPC */
 #endif	/* NTVDM */
-#line 244
 
 /*
  * Mix in global defined data as well.
@@ -525,7 +523,6 @@ LOCAL VOID K26 IFN0()
 
 
 #ifndef NTVDM
-#line 647
 
 LOCAL VOID INT15 IFN0()
 {
@@ -549,7 +546,6 @@ LOCAL VOID INT15 IFN0()
 #line 671
 
 #ifndef NTVDM
-#line 673
 #define BEEP(message)           always_trace0(message);         \
 				host_alarm(250000L);		\
 				K26A()
@@ -579,7 +575,6 @@ LOCAL VOID INT15 IFN0()
 ** highly speed sensitive!
 */
 #ifndef NTVDM
-#line 709
 
 LOCAL VOID PutInBufferFunc IFN2(half_word, s, half_word, v)
 {
@@ -619,7 +614,6 @@ LOCAL VOID PutInBufferFunc IFN2(half_word, s, half_word, v)
 /* <tur 17-Jun-93> Eurrgh; macros with embedded "return"s! */
 
 #ifndef NTVDM
-#line 780
 #define PUT_IN_BUFFER(s, v)		PutInBufferFunc(s,v); return
 #endif	/* !NTVDM */
 #line 782
@@ -632,12 +626,10 @@ LOCAL VOID CheckAndPutInBufferFunc IFN2(half_word, s,half_word, v)
 	}
 	else {
 #ifndef NTVDM
-#line 791
 		PutInBufferFunc(s, v);
 #else /* NTVDM */
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* !NTVDM */
-#line 795
 	}
 }
 
@@ -681,7 +673,6 @@ LOCAL VOID PAUSE IFN0()
 }
 
 #ifndef NTVDM
-#line 838
 static int re_entry_level=0;
 #endif
 #line 840
@@ -692,7 +683,6 @@ static int re_entry_level=0;
 LOCAL void exit_from_kbd_int IFN0()
 {
 #ifndef NTVDM
-#line 847
 	--re_entry_level;
 	if( re_entry_level >= 4 )
 		always_trace1("ERROR: KBD INT bad exit level %d", re_entry_level);
@@ -726,7 +716,6 @@ void keyboard_int IFN0()
 #endif
 #line 883
 #ifndef NTVDM
-#line 884
 	++re_entry_level;
 	if( re_entry_level > 4 ){
 		always_trace1("ERROR: KBD BIOS re-entered at level %d\n", re_entry_level-1);
@@ -1018,12 +1007,10 @@ label2:	/* NOT IN HOLD STATE	*/
 		if( (sas_hw_at_no_check(kb_flag) & CTL_SHIFT ) && (code == DEL_KEY) )
                 {
 #ifndef NTVDM
-#line 1187
                         reboot();
 #else
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 1191
 			exit_from_kbd_int();return;
 		}
 		/* IN ALTERNATE SHIFT, RESET NOT FOUND	*/
@@ -1639,7 +1626,6 @@ void keyboard_io()
     }
 }
 #endif
-#line 1883
 
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
@@ -1679,7 +1665,6 @@ void keyboard_post()
 	sas_store_no_check (kb_flag_3,KBX);
 	sas_store_no_check (alt_input,0);
 #endif    //NEC_98
-#line 1982
 }
 
 void keyboard_init()

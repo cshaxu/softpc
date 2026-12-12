@@ -45,7 +45,6 @@ static word divisors[] = { 1047,768, 384, 192, 96, 48, 24, 12, 6 };
 #if  defined(IP32) || defined(TK43) || defined(macintosh)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #else
-#line 52
 static io_addr port;
 #endif
 

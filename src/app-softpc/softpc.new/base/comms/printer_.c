@@ -27,7 +27,6 @@
 #ifdef SCCSID
 #error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
-#line 28
 
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
@@ -46,7 +45,6 @@
 #ifdef SYSTEMV
 #error "Unsupported SoftPC mirror configuration: SYSTEMV"
 #endif
-#line 50
 
 /*
  * SoftPC include files
@@ -63,7 +61,6 @@
 #include "host_lpt.h"
 #include "idetect.h"
 
-#line 66
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(MONITOR)"
 #endif

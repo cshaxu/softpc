@@ -371,7 +371,6 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 		address_reg = value;
 	}
 #endif    //NEC_98
-#line 464
 }
 
 #ifdef SEGMENTATION
@@ -391,7 +390,6 @@ int	Delta_x,Delta_y,left,right;
 		delta_x += Delta_x;
 		delta_y += Delta_y;
 #endif   //NEC_98
-#line 487
 
 		/***
 		Mouse inport registers can only handle one byte
@@ -452,7 +450,6 @@ void mouse_init IFN0()
 #line 565
     for(p = MOUSE_PORT_START; p <= MOUSE_PORT_END; p++) {
 #endif   //NEC_98
-#line 567
 	io_connect_port(p, MOUSE_ADAPTOR, (IU8)IO_READ_WRITE);
 
 #ifdef KIPPER

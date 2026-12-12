@@ -71,7 +71,6 @@
 #ifdef NOVELL
 #error "Unsupported SoftPC mirror configuration: NOVELL"
 #endif
-#line 78
 #include "emm.h"
 #include "quick_ev.h"
 #include "keyba.h"
@@ -79,12 +78,10 @@
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif          /* GISP_SVGA */
-#line 85
 #include "hunter.h"
 #ifdef LICENSING
 #error "Unsupported SoftPC mirror configuration: LICENSING"
 #endif /* LICENSING */
-#line 89
 
 /* Exports */
 

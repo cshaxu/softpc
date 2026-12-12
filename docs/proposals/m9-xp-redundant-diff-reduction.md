@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P30 verified)
+## Current mirror-diff inventory (P31 verified)
 
-P30 removes 13 redundant line controls in ten mirror files.
+P31 removes 35 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29667/-62844/6935 -> +29654/-62844/6934. Historical hunk IDs remain frozen.
++29654/-62844/6934 -> +29619/-62844/6931. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1639,7 +1639,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/bios/cmos_bis.c | 2 | 6 | 1 |
 | base/bios/equipmnt.c | 2 | 6 | 1 |
 | base/bios/mem_size.c | 3 | 7 | 1 |
-| base/bios/reset.c | 75 | 864 | 34 |
+| base/bios/reset.c | 72 | 864 | 34 |
 | base/bios/rom_basc.c | 2 | 6 | 1 |
 | base/bios/slave_bs.c | 4 | 8 | 2 |
 | base/bios/tape_io.c | 32 | 254 | 15 |
@@ -1690,10 +1690,10 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/shrd.c | 1 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
 | base/ccpu386/zfrsrvd.c | 22 | 2 | 4 |
-| base/comms/com.c | 332 | 2574 | 72 |
+| base/comms/com.c | 331 | 2574 | 72 |
 | base/comms/printer.c | 148 | 432 | 31 |
-| base/comms/printer_.c | 20 | 63 | 7 |
-| base/comms/rs232_io.c | 8 | 18 | 4 |
+| base/comms/printer_.c | 17 | 63 | 7 |
+| base/comms/rs232_io.c | 7 | 18 | 4 |
 | base/cvidc/ev_glue.c | 4 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
 | base/cvidc/sas4gen.h | 109 | 385 | 1 |
@@ -1732,11 +1732,11 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/sinit012.c | 706 | 736 | 34 |
 | base/cvidc/sinit013.c | 720 | 747 | 55 |
 | base/cvidc/vglfunc.c | 5 | 0 | 1 |
-| base/disks/diskbios.c | 58 | 924 | 24 |
+| base/disks/diskbios.c | 56 | 924 | 24 |
 | base/disks/fdisk.c | 141 | 73 | 15 |
 | base/disks/fla.c | 106 | 105 | 11 |
-| base/disks/floppy.c | 63 | 2669 | 31 |
-| base/disks/floppy_i.c | 35 | 895 | 12 |
+| base/disks/floppy.c | 62 | 2669 | 31 |
+| base/disks/floppy_i.c | 34 | 895 | 12 |
 | base/disks/gfi.c | 27 | 57 | 12 |
 | base/disks/gfi_mpty.c | 26 | 29 | 3 |
 | base/inc/base_def.h | 8 | 66 | 3 |
@@ -1792,9 +1792,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/xt.h | 11 | 33 | 5 |
 | base/inc/yoda.h | 3 | 19 | 1 |
 | base/keymouse/keyba.c | 272 | 1195 | 69 |
-| base/keymouse/keybd_io.c | 65 | 643 | 22 |
-| base/keymouse/mouse.c | 108 | 223 | 16 |
-| base/keymouse/ppi.c | 37 | 27 | 9 |
+| base/keymouse/keybd_io.c | 50 | 643 | 20 |
+| base/keymouse/mouse.c | 105 | 223 | 16 |
+| base/keymouse/ppi.c | 32 | 27 | 8 |
 | base/support/ios.c | 53 | 171 | 22 |
 | base/support/time_day.c | 57 | 284 | 19 |
 | base/system/at_dma.c | 184 | 121 | 34 |
@@ -3578,3 +3578,65 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 76.61 s and 15 gates in 8.01 s. Built Dec 11 2026 19:29:28. SHA-256 `babcc899f4e3633ab940ecf56b6d8d4fe5262f0a89e592a8d20cc6a04f959026`
 - x64 passed 182 units in 125.20 s and 15 gates in 9.03 s. Built Dec 11 2026 19:29:24. SHA-256 `76aec45ec458ca8ce36d3066b77209d16ab371d8acfc458dd2842977053d7dc7`
+
+## P31 conditional line mapping
+
+Parent 2cc8ef83. Each entry is a physical line in the parent. At every
+listed directive the incoming logical line equals its operand on all
+surviving arms that reach it. Deletion places the next physical line at
+that operand. Track both original and shortened offsets, fork at conditionals,
+end error arms, union at endif and reset at surviving line directives.
+Reject any combination with unequal mappings on a retained body line,
+including a sibling reached after skipping a deletion. Each listed directive
+is absent from pinned XP. Original conditions and runtime code are unchanged.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/bios/reset.c | 74, 82, 87 | 3 | +75/-864/34 | +72/-864/34 |
+| base/comms/com.c | 32 | 1 | +332/-2574/72 | +331/-2574/72 |
+| base/comms/printer_.c | 30, 49, 66 | 3 | +20/-63/7 | +17/-63/7 |
+| base/comms/rs232_io.c | 48 | 1 | +8/-18/4 | +7/-18/4 |
+| base/disks/diskbios.c | 25, 52 | 2 | +58/-924/24 | +56/-924/24 |
+| base/disks/floppy.c | 118 | 1 | +63/-2669/31 | +62/-2669/31 |
+| base/disks/floppy_i.c | 65 | 1 | +35/-895/12 | +34/-895/12 |
+| base/keymouse/keybd_io.c | 83, 178, 528, 552, 582, 622, 635, 640, 684, 695, 729, 1021, 1026, 1642, 1682 | 15 | +65/-643/22 | +50/-643/20 |
+| base/keymouse/mouse.c | 374, 394, 455 | 3 | +108/-223/16 | +105/-223/16 |
+| base/keymouse/ppi.c | 42, 69, 86, 115, 185 | 5 | +37/-27/9 | +32/-27/8 |
+
+GCC -E -dD -dI matched on 40 actual x86/x64 C commands,
+including macros and include directives. Both inputs used the same scratch
+path with the source directory first in the quote search. Every nonblank
+output line matched in content, source name and effective line number after
+interpreting preprocessor markers.
+
+P30 screening reproduced 701 hits in 65 files. The joint check selected
+588 in 61 files for compiler verification. The following 113 physical
+positions failed this combination check. They remain unresolved. Numbers
+refer to 2cc8ef83 even where this batch changes the file.
+
+- base/inc/egagraph.h 101, 105, 108, 119, 122.
+- base/inc/sas.h 195, 709.
+- base/inc/video.h 222.
+- base/support/ios.c 456, 535, 609.
+- base/system/rom.c 56, 58, 63.
+- base/video/cga.c 1192.
+- base/video/ega_mode.c 613, 654.
+- base/video/ega_prts.c 1385.
+- base/video/ega_vide.c 1368, 1381, 1633, 1670, 1678, 2101.
+- base/video/egwrtm12.c 248, 272, 1075, 1099, 1154.
+- base/video/gfx_updt.c 255, 266, 315, 317, 411, 498, 507, 513, 560, 745, 750, 912, 1010, 1123, 1216, 1331, 1466, 1633, 1800, 1823, 1893, 1960, 2019, 2095, 2183, 2317, 2434, 2469, 2486, 2634, 2664, 2677, 2778, 2810, 2822, 2974, 2984, 3087, 3094, 3195, 3202, 3308, 3312, 3317, 3333, 3347, 3352, 3368, 3380, 3383, 3387, 3415, 3419, 3457, 3462, 3479, 3493, 3498, 3516, 3561, 3563, 3580, 3598, 3620, 3624, 3644, 3648, 3671, 3675, 3699, 3703, 3746, 3754, 3760, 3774, 3786, 3833, 3881, 3890, 3893, 3952, 3985.
+- host/inc/nt_graph.h 118.
+- host/src/nt_graph.c 911.
+
+Ten mirror paths, +0/-35. No tests or non-mirror sources changed.
+35 points removed. XP +29654/-62844/6934 -> +29619/-62844/6931.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. 553 of the joint candidates remain in
+51 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 78.07 s and 15 gates in 8.14 s. Built Dec 11 2026 19:40:16. SHA-256 `950fb3cc3638bb68e820329e4f3c86ee6458835d2d805fef5603a92c3c9c569e`
+- x64 passed 182 units in 129.73 s and 15 gates in 10.27 s. Built Dec 11 2026 19:40:12. SHA-256 `832bd5c6fcdec08f1e84aec5a68b59856d9a9b69a2c40953c6287dce21184613`
