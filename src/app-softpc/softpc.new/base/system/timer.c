@@ -2512,12 +2512,6 @@ LOCAL unsigned long snapshot_timer_action_id(SNAPSHOT_TIMER_ACTION action)
     return 0;
 }
 
-LOCAL SNAPSHOT_TIMER_STATE_FUNCTION snapshot_timer_state_function(unsigned long id)
-{
-    return id < sizeof(snapshot_states) / sizeof(snapshot_states[0]) ?
-        snapshot_states[id] : NULL;
-}
-
 LOCAL long long
 snapshot_timer_elapsed_microseconds(now, then)
 struct host_timeval *now;
@@ -2602,21 +2596,12 @@ COUNTER_UNIT *counter;
 const softpc_device_pit_counter_state *saved;
 int index;
 {
-    SNAPSHOT_TIMER_STATE_FUNCTION state;
-    SNAPSHOT_TIMER_STATE_FUNCTION prior_state;
-    SNAPSHOT_TIMER_STATE_FUNCTION gate_state;
+    unsigned long state_count = sizeof(snapshot_states) / sizeof(snapshot_states[0]);
 
     if (saved->mode < INT_ON_TERMINALCOUNT || saved->mode > HW_TRIG_STROBE ||
-        saved->read_load < LATCH || saved->read_load > RL_LMSB)
-        return FALSE;
-    state = snapshot_timer_state_function(saved->state);
-    prior_state = saved->state_prior_wait == 0 ? NULL :
-        snapshot_timer_state_function(saved->state_prior_wait);
-    gate_state = saved->state_on_gate == 0 ? NULL :
-        snapshot_timer_state_function(saved->state_on_gate);
-    if (state == NULL ||
-        (saved->state_prior_wait != 0 && prior_state == NULL) ||
-        (saved->state_on_gate != 0 && gate_state == NULL))
+        saved->read_load < LATCH || saved->read_load > RL_LMSB ||
+        saved->state == 0 || saved->state >= state_count ||
+        saved->state_prior_wait >= state_count || saved->state_on_gate >= state_count)
         return FALSE;
     counter->m = saved->mode;
     counter->bcd = saved->bcd;
@@ -2650,9 +2635,9 @@ int index;
     counter->out.startLogicLevel = saved->waveform_start_level;
     counter->out.repeatWaveForm = saved->waveform_repeats;
     counter->getTime = index == 0 ? getIdealTime : getHostSysTime;
-    counter->state = state;
-    counter->statePriorWt = prior_state;
-    counter->stateOnGate = gate_state;
+    counter->state = snapshot_states[saved->state];
+    counter->statePriorWt = snapshot_states[saved->state_prior_wait];
+    counter->stateOnGate = snapshot_states[saved->state_on_gate];
     {
         unsigned long wait = saved->action_on_wait_complete;
         unsigned long gate = saved->action_on_gate_enabled;

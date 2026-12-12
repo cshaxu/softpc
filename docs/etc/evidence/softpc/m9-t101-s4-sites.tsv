@@ -163,8 +163,8 @@ base/cvidc/sinit013.c	2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42
 base/cvidc/sinit013.c	3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59	performance	0	29	Restore the caller frame without freeing automatic storage.
 base/cvidc/vglfunc.c	1	abi	3	0	IFN1 declares generated function prototypes here. A K&R definition expansion is invalid.
 base/disks/diskbios.c	1	hardware	2	2	Split the disk sector count into CX and DX at the 16-bit boundary.
-base/disks/fdisk.c	1-2	snapshot	92	0	Encode private disk command functions and pending pause and interrupt callbacks as archive IDs.
-base/disks/fla.c	1-3	snapshot	73	0	Preserve FDC command and result state plus pending interrupt callback.
+base/disks/fdisk.c	1-2	snapshot	77	0	Encode private disk command functions and pending pause and interrupt callbacks as archive IDs.
+base/disks/fla.c	1-3	snapshot	67	0	Preserve FDC command and result state plus pending interrupt callback.
 base/disks/gfi_mpty.c	1	hardware	3	0	Return drive and head in ST3 for sense-drive-status on an empty floppy.
 base/inc/dma.h	1	abi	1	0	Expose the existing adaptor to the device archive outside the inactive NTVDM header branch.
 base/inc/egacpu.h	1	abi	2	1	Match the generated C-VID global carrier instead of the VGA_GLOBALS view.
@@ -187,7 +187,7 @@ base/system/at_dma.c	3-4	audio	2	2	Decode the channel from address and count por
 base/system/at_dma.c	5-6	hardware	2	2	Include address zero before splitting a descending transfer at wrap.
 base/system/at_dma.c	7	snapshot	4	0	Export the live adaptor for the Compat DMA archive.
 base/system/cmos.c	1,3	host	2	4	Obtain drive type from the configured fixed disk instead of a constant.
-base/system/cmos.c	2,5	snapshot	85	0	Preserve RTC register state, host time and three pending clock callbacks.
+base/system/cmos.c	2,5	snapshot	69	0	Preserve RTC register state, host time and three pending clock callbacks.
 base/system/cmos.c	4	hardware	2	0	Reinitialize RTC register B at reset.
 base/system/ica.c	1-2,4,7	snapshot	95	6	Expose private ICW sequences to PIC capture and restore with ISR depth and EOI state.
 base/system/ica.c	3,5	hardware	7	1	Honor delayed lines and lower the CPU request when the master loses its pending IRQ.
@@ -202,7 +202,7 @@ base/system/timer.c	1	snapshot	1	0	Archive PIT counters and activation ages with
 base/system/timer.c	2-3	timing	4	0	Nonzero PIT delays must survive integer rounding to avoid immediate recurrence.
 base/system/timer.c	4-6	timing	6	1	Estimated counter samples cannot establish a real wrap when host ticks have not advanced.
 base/system/timer.c	7	hardware	1	1	Start PIT channel two with the speaker gate low.
-base/system/timer.c	8	snapshot	262	0	PIT table indices are stable archive IDs. Zero denotes no callback.
+base/system/timer.c	8	snapshot	247	0	Use stable PIT state IDs. Zero is valid only for optional states. Validate wait and gate actions separately.
 base/system/unexp_nt.c	1	format	0	1	Remove the trailing DOS EOF byte that GCC parses as a stray character.
 base/video/ega_prts.c	1	snapshot	5	0	Read private sequencer reset byte for video controller capture.
 base/video/ega_prts.c	2	hardware	1	1	SetWritePointers selects C-VID writes for the current EGA chain state.
@@ -244,9 +244,7 @@ base/video/gfx_updt.c	91-95	display	6	5	Include panned neighbours and both edges
 base/video/gfx_updt.c	96-100	display	7	6	Compute wrapped EGA rows in source units and include screen base in the crossing row.
 base/video/gfx_updt.c	101-104	display	10	6	Search separate ranges around wrap and clear both portions of the crossing row.
 base/video/gfx_updt.c	105-108	display	7	7	Measure the scroll rectangle with the physical CHAIN2 cell and row strides.
-base/video/gfx_updt.c	109-113	display	8	8	Copy upward and blank vacated rows using interleaved text cells.
-base/video/gfx_updt.c	114-118	display	8	8	Copy downward and blank vacated rows using interleaved text cells.
-base/video/gfx_updt.c	119	hardware	1	1	Select CHAIN2 graphics dirty marking rather than leaving the previous callback active.
+base/video/gfx_updt.c	109	hardware	1	1	Select CHAIN2 graphics dirty marking rather than leaving the previous callback active.
 base/video/v7_ports.c	1	hardware	1	1	Select packed V7 banks by sequencer chaining and 256-colour mode.
 base/video/v7_video.c	1	hardware	1	1	Exclude the preserve-memory flag when validating a V7 mode.
 base/video/vga_mode.c	1	display	1	1	Recognize sequencer-selected packed 256-colour scanout.

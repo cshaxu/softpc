@@ -323,8 +323,8 @@ base/cvidc/sinit013.c	1	0	30	58	59	59	30	58	59	59	retained	performance
 base/cvidc/univer_c.h	1	1	0	0	0	0	0	0	0	0	identical	-
 base/cvidc/vglfunc.c	1	0	3	0	1	1	3	0	1	1	retained	abi
 base/disks/diskbios.c	1	17	2	2	1	1	2	2	1	1	retained	hardware
-base/disks/fdisk.c	1	10	92	0	2	2	92	0	2	2	retained	snapshot
-base/disks/fla.c	1	6	73	0	3	3	73	0	3	3	retained	snapshot
+base/disks/fdisk.c	1	10	92	0	2	2	77	0	2	2	simplified	snapshot
+base/disks/fla.c	1	6	73	0	3	3	67	0	3	3	simplified	snapshot
 base/disks/floppy.c	1	38	0	0	0	0	0	0	0	0	identical	-
 base/disks/floppy_i.c	1	13	0	0	0	0	0	0	0	0	identical	-
 base/disks/gfi.c	1	0	0	0	0	0	0	0	0	0	identical	-
@@ -407,14 +407,14 @@ base/keymouse/ppi.c	1	7	19	12	4	4	19	12	4	4	retained	audio,snapshot
 base/support/ios.c	1	33	0	0	0	0	0	0	0	0	identical	-
 base/support/time_day.c	1	18	0	0	0	0	0	0	0	0	identical	-
 base/system/at_dma.c	1	32	31	17	13	8	31	17	13	8	retained	audio,hardware,snapshot
-base/system/cmos.c	1	16	89	4	5	5	89	4	5	5	retained	hardware,host,snapshot
+base/system/cmos.c	1	16	89	4	5	5	73	4	5	5	simplified	hardware,host,snapshot
 base/system/dummy_nt.c	1	0	0	0	0	0	0	0	0	0	identical	-
 base/system/ica.c	1	48	105	13	7	7	105	13	7	7	retained	hardware,host,snapshot
 base/system/idetect.c	1	10	0	0	0	0	0	0	0	0	identical	-
 base/system/illegalp.c	1	4	0	0	0	0	0	0	0	0	identical	-
 base/system/quick_ev.c	1	25	296	44	26	14	282	43	25	14	simplified	snapshot,timing
 base/system/rom.c	1	41	1	1	1	1	1	1	1	1	retained	hardware
-base/system/timer.c	1	60	275	2	8	8	274	2	8	8	simplified	hardware,snapshot,timing
+base/system/timer.c	1	60	275	2	8	8	259	2	8	8	simplified	hardware,snapshot,timing
 base/system/timestrb.c	1	5	0	0	0	0	0	0	0	0	identical	-
 base/system/unexp_nt.c	1	0	0	1	1	1	0	1	1	1	retained	format
 base/video/cga.c	1	15	0	0	0	0	0	0	0	0	identical	-
@@ -426,7 +426,7 @@ base/video/ega_vide.c	1	85	12	0	1	1	12	0	1	1	retained	hardware
 base/video/ega_writ.c	1	25	3	3	3	2	3	3	3	2	retained	abi,hardware
 base/video/egawrtm0.c	1	18	4	4	4	3	4	4	4	3	retained	hardware
 base/video/egwrtm12.c	1	31	11	11	11	9	11	11	11	9	retained	hardware
-base/video/gfx_updt.c	1	136	230	210	128	65	221	201	119	65	simplified	abi,display,hardware
+base/video/gfx_updt.c	1	136	230	210	128	65	205	185	109	59	simplified	abi,display,hardware
 base/video/gvi.c	1	15	0	0	0	0	0	0	0	0	identical	-
 base/video/v7_ports.c	1	8	1	1	1	1	1	1	1	1	retained	hardware
 base/video/v7_video.c	1	10	1	1	1	1	1	1	1	1	retained	hardware

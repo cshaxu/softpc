@@ -1893,21 +1893,11 @@ void (*command)();
 	return -1;
 }
 
-LOCAL void (*
-snapshot_decode_active_command(command))()
-int command;
-{
-	if (command < 0 || command >= (int)(sizeof(snapshot_active_commands) /
-	                                  sizeof(snapshot_active_commands[0])))
-		return NULL;
-	return snapshot_active_commands[command];
-}
-
 GLOBAL void
 softpc_device_snapshot_capture_hdd(state)
 softpc_device_hdd_state *state;
 {
-	int drive, index;
+	int drive;
 
 	for (drive = 0; drive < 2; ++drive) {
 		state->drive[drive].drive_id = drives[drive].driveid;
@@ -1920,10 +1910,8 @@ softpc_device_hdd_state *state;
 		state->drive[drive].wired_up = drives[drive].wiredup;
 		state->drive[drive].current_offset = drives[drive].curoffset;
 	}
-	for (index = 0; index < 10; ++index)
-		state->taskfile[index] = taskfile[index];
-	for (index = 0; index < 256; ++index)
-		state->sector[index] = sectbuffer[index];
+	memcpy(state->taskfile, taskfile, sizeof(taskfile));
+	memcpy(state->sector, sectbuffer, sizeof(sectbuffer));
 	state->fixed_disk_register = fixeddiskreg;
 	state->digital_input_register = digipreg;
 	state->sector_index = sectindx;
@@ -1936,12 +1924,11 @@ GLOBAL int
 softpc_device_snapshot_restore_hdd(state)
 const softpc_device_hdd_state *state;
 {
-	int drive, index;
-	void (*command)();
+	int drive;
 
 	if (state->selected_drive >= 2 ||
-	    (command = snapshot_decode_active_command(state->active_command)) == NULL &&
-		state->active_command != 0)
+	    (unsigned)state->active_command >=
+		sizeof(snapshot_active_commands) / sizeof(snapshot_active_commands[0]))
 		return FALSE;
 	for (drive = 0; drive < 2; ++drive) {
 		drives[drive].driveid = state->drive[drive].drive_id;
@@ -1954,15 +1941,13 @@ const softpc_device_hdd_state *state;
 		drives[drive].wiredup = state->drive[drive].wired_up;
 		drives[drive].curoffset = state->drive[drive].current_offset;
 	}
-	for (index = 0; index < 10; ++index)
-		taskfile[index] = state->taskfile[index];
-	for (index = 0; index < 256; ++index)
-		sectbuffer[index] = state->sector[index];
+	memcpy(taskfile, state->taskfile, sizeof(taskfile));
+	memcpy(sectbuffer, state->sector, sizeof(sectbuffer));
 	fixeddiskreg = state->fixed_disk_register;
 	digipreg = state->digital_input_register;
 	sectindx = state->sector_index;
 	pseldrv = state->selected_drive < 0 ? NULL : &drives[state->selected_drive];
-	activecmd = command;
+	activecmd = snapshot_active_commands[state->active_command];
 	return TRUE;
 }
 

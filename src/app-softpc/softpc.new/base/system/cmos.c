@@ -1160,10 +1160,7 @@ GLOBAL void
 softpc_device_snapshot_capture_cmos(state)
 softpc_device_cmos_state *state;
 {
-	int i;
-
-	for (i = 0; i < CMOS_SIZE; ++i)
-		state->bytes[i] = (IU8)cmos[i];
+	memcpy(state->bytes, cmos, sizeof(cmos));
 	state->selected_index = cmos_index;
 	state->data_mode_yes = data_mode_yes;
 	state->twenty4_hour_clock = twenty4_hour_clock;
@@ -1189,32 +1186,19 @@ GLOBAL int
 softpc_device_snapshot_restore_cmos(state)
 const softpc_device_cmos_state *state;
 {
-	int i;
-
 	if (state->selected_index < 0 ||
 	    state->selected_index >= CMOS_SIZE ||
 	    state->cmos_count >= 18)
 		return FALSE;
-	for (i = 0; i < CMOS_SIZE; ++i)
-		cmos[i] = (half_word)state->bytes[i];
+	memcpy(cmos, state->bytes, sizeof(cmos));
 	cmos_index = state->selected_index;
 	cmos_register = &cmos[cmos_index];
 	data_mode_yes = state->data_mode_yes;
-	if (data_mode_yes) {
-		bin2bcd = yes_bin2bcd;
-		bcd2bin = yes_bcd2bin;
-	} else {
-		bin2bcd = no_bin2bcd;
-		bcd2bin = no_bcd2bin;
-	}
+	bin2bcd = data_mode_yes ? yes_bin2bcd : no_bin2bcd;
+	bcd2bin = data_mode_yes ? yes_bcd2bin : no_bcd2bin;
 	twenty4_hour_clock = state->twenty4_hour_clock;
-	if (twenty4_hour_clock) {
-		_24to12 = no_24to12;
-		_12to24 = no_12to24;
-	} else {
-		_24to12 = yes_24to12;
-		_12to24 = yes_12to24;
-	}
+	_24to12 = twenty4_hour_clock ? no_24to12 : yes_24to12;
+	_12to24 = twenty4_hour_clock ? no_12to24 : yes_12to24;
 	reset_alarm = state->reset_alarm;
 	rtc_int_enabled = state->rtc_int_enabled;
 	cmos_count = state->cmos_count;

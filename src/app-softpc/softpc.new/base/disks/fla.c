@@ -226,17 +226,14 @@ softpc_device_fdc_state *state;
 {
 	int i;
 
-	for (i = 0; i < MAX_COMMAND_LEN; ++i)
-		state->command[i] = fdc_command_block[i];
-	for (i = 0; i < MAX_RESULT_LEN; ++i)
-		state->result[i] = fdc_result_block[i];
+	memcpy(state->command, fdc_command_block, sizeof(fdc_command_block));
+	memcpy(state->result, fdc_result_block, sizeof(fdc_result_block));
 	for (i = 0; i < 4; ++i) {
 		state->sense[i][0] = fdc_sis_slot[i].full;
 		state->sense[i][1] = fdc_sis_slot[i].res[0];
 		state->sense[i][2] = fdc_sis_slot[i].res[1];
 	}
-	for (i = 0; i < 8192; ++i)
-		state->ndma[i] = (IU8)fla_ndma_buffer[i];
+	memcpy(state->ndma, fla_ndma_buffer, sizeof(fla_ndma_buffer));
 	state->status = fdc_status;
 	state->current_command = fdc_current_command;
 	state->interrupt_line = fdc_int_line;
@@ -264,17 +261,14 @@ const softpc_device_fdc_state *state;
 	    state->ndma_count > 8192 || state->ndma_sector_size < 0 ||
 	    state->ndma_sector_size > 8192)
 		return FALSE;
-	for (i = 0; i < MAX_COMMAND_LEN; ++i)
-		fdc_command_block[i] = state->command[i];
-	for (i = 0; i < MAX_RESULT_LEN; ++i)
-		fdc_result_block[i] = state->result[i];
+	memcpy(fdc_command_block, state->command, sizeof(fdc_command_block));
+	memcpy(fdc_result_block, state->result, sizeof(fdc_result_block));
 	for (i = 0; i < 4; ++i) {
 		fdc_sis_slot[i].full = state->sense[i][0];
 		fdc_sis_slot[i].res[0] = state->sense[i][1];
 		fdc_sis_slot[i].res[1] = state->sense[i][2];
 	}
-	for (i = 0; i < 8192; ++i)
-		fla_ndma_buffer[i] = (char)state->ndma[i];
+	memcpy(fla_ndma_buffer, state->ndma, sizeof(fla_ndma_buffer));
 	fdc_status = state->status;
 	fdc_current_command = state->current_command;
 	fdc_int_line = state->interrupt_line;

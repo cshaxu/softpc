@@ -267,7 +267,7 @@ All 16 standalone service prototypes moved unchanged to the private
 sb_device.h. This adds 26 Compat lines. The final two blank lines in
 nt_sb.h exactly match XP and account for the Git blank-at-EOF warning.
 
-The P1 projection is available at 288b39d3. The current S4 tables keep
+The P1 projection is available at 288b39d3. The S4 tables at 6486ed36 keep
 the S3 starting columns and report P2 in the result columns. Replaying
 601 contexts reached the same 470 files and 2275 arms. The 362 groups
 cover 3001 blocks exactly once. P1 +4731/-5805 became +4639/-5796.
@@ -287,3 +287,33 @@ sevid016 input failed the marker count as intended. No product change
 followed publication. The complete rerun passed all 182 units, 15
 checks, seven background integrations, five desktop integrations and
 three native audio integrations. No skips.
+
+### S4 P3 scroll and device snapshots
+
+Freeze the P2 tables at 6486ed36. Restore only gfx_updt.c blocks 109
+through 118 after the two unsuccessful host calls. Preserve the live
+address checks and BIOS fallback. Simplify the HDD, FDC, CMOS and PIT
+archive paths without changing validation or wire formats. Verify all
+five enabled projections, reconcile other paths by hash and run the
+full x86 delivery before review.
+
+Both bound host scroll callbacks return FALSE. Recheck CHAIN2 addressing
+before enabling a successful host scroll. Restoring the unused XP code
+removed 10 U0 blocks and 32 lines. The HDD, FDC, CMOS and PIT reductions
+removed 15, 6, 16 and 15 lines respectively. Compile-time probes in both
+x86 contexts verified all six array sizes and the dense HDD and PIT
+table lengths. HDD accepts 0 through 9. PIT requires 1 through 8 for
+the current state and also accepts zero for both optional states.
+
+Reconciled all 476 path identities and reprojected both revisions of
+the five changed files in ten contexts each. The 109 different paths
+now total +4571/-5780, down 84 lines from +4639/-5796. U0 fell from
+3001 to 2991 and U3 from 2712 to 2706. Each U0 has one role. The Git
+source change against P2 is +44/-96.
+
+Full cached x86 builds stamped 08:58:10 and 08:58:22. The previous
+publication failed the fresh timestamp check as expected. The package
+and 08:58:29 publication share SHA-256
+`02a4261a4eb2a1c6046d7557f55d45c9465fa821382c10216066b605e0e36081`.
+All 182 units, 15 checks, seven background integrations, five desktop
+integrations and three native audio integrations passed without skips.
