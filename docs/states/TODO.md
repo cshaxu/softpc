@@ -41,3 +41,11 @@ T100 is [closed](../history/M9-T100-completion-audit.md).
 The [S19 observations](../history/M9-T100-S19-desktop-startup-investigation.md)
 remain unresolved. Reopen only on owner admission with a reproducible
 current-build guest stall. Keep Console attachment failures separate.
+
+## P2: backward video Copy count
+
+S8 direct vector probe on S7 found that S_2729 with video source 0x700,
+destination 0x109 and count 6 copies five bytes. The odd destination path
+decrements the count before the loop. No guest dispatch was established.
+Reopen on owner admission to verify the video-source contract and repair
+the count independently of XP restorations.

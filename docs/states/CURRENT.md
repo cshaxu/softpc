@@ -2,39 +2,39 @@
 
 ## Current Work
 
-M9 T101 S7 is verified through P4 and awaits acceptance. T101 remains open.
-S1 through [S6](../history/M9-T101-S6-joint-review.md) are closed.
+M9 T101 S8 is active. T101 remains open.
+S1 through [S7](../history/M9-T101-S7-product-evidence.md) are closed.
 Td S25 awaits acceptance.
 
-## M9 T101 S7 Packet
+## M9 T101 S8 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted S7 and the S6 follow-up review. |
-| Objective | Remove unneeded mirror annotations, verify unused rule candidates, trim device state and migrate existing binaries. |
-| Non-goals | No dual reader, ABI fallback, NTVDM64 edit or media/INI change. |
-| Reference Baseline | S6 P6 at 66250fae and the pinned XP SP1 tree. |
-| Candidate Proposal | [S7 evidence](../proposals/m9-x86-xp-reduction.md#s7-product-evidence) |
-| Files And ABI Surface | Mirror, C-VID, device archive, SCP format, assets, checks and coding governance. |
+| Admission And Approval | Owner closed S7 and admitted S8. |
+| Objective | Restore XP per difference within the 38 S6 candidate rules wherever proven safe. |
+| Non-goals | No file replacement, renderer change, dispatch extension, peer edit or media changes. |
+| Reference Baseline | S7 P4 at 9e4870da and fixed XP SP1 original templates. |
+| Candidate Proposal | [S8 controls](../proposals/m9-x86-xp-reduction.md#s8-point-controls) |
+| Files And ABI Surface | Six C-VID templates, rule tests, hashes, ledgers and x86 publication. |
 | Applicable Rules | Execution, architecture, coding, documentation, source research and template comparison. |
-| Verification | Full cached x86 twice, timestamp controls, publish, unit and checks per component. Isolated XP controls, byte and snapshot round trips. |
-| Expected Markers | Fewer differences, no unsupported production dispatch, migrated binaries read by the single current codec. |
-| Asset Needs | S7 owns build/t101-s7 and publish-transaction. Hidden jobs with logs and exits, 4 GiB, two hours, 15 minutes idle. |
-| Reporting Requirements | XP and peer deltas, retained reasons, migration, test results, paths and pushes. |
-| Stop Conditions | Overlapping edits, unexplained regression or lossy migration. |
-| Exit Criteria | Verified and pushed batches with residual risks identified for review. |
-| Original Owner Request | 准入下一个S任务执行。快照完全不用考虑兼容。做好新快照格式后只需要把已有快照二进制迁移过来即可。按多数覆盖情况统一镜像注释和编码治理。 |
-| Similar-Issue Sweep | All changed mirror bodies, 38 rule candidates and PIT, keyboard and display state consumers. |
+| Verification | Single-point controls and combined regression, full cached x86 twice, timestamp checks, publish, unit and checks. |
+| Expected Markers | Every point has a rollback or a concrete counterexample. |
+| Asset Needs | S8 owns build/t101-s8 and publish-transaction. Hidden jobs with per-job logs and exits, 4 GiB, two hours, 15 minutes idle. |
+| Reporting Requirements | Per-point evidence, XP and peer counts, path accounting, publication and push. |
+| Stop Conditions | Overlap, unexplained failures or unverified data loss. |
+| Exit Criteria | Reviewed dispositions and verified small five pushed. |
+| Original Owner Request | 好，收口S7，准入S8。对这38条C-VID规则逐个diff点位验证，不要整文件替换，能恢复XP原版的全部恢复，保留有确凿证据的功能修复和性能优化。老规矩小五件套。 |
+| Similar-Issue Sweep | All U0 hunks in the specified DWORD, backward string and move rules. |
 
 ## Current Technical Baseline
 
-[S7](../proposals/m9-x86-xp-reduction.md#s7-product-evidence)
+[S8 P1](../proposals/m9-x86-xp-reduction.md#s8-point-controls)
 published x86 softpc32.exe and passed 198 cases. Keep the 442 ordinary
 paths of the [S7 directory ledger](../etc/evidence/softpc/m9-t101-s7-dir.tsv)
 and [roles](../etc/evidence/softpc/m9-t101-s7-sites.tsv), excluding the
-34 expanded rule rows. Add the complete [template union](../etc/evidence/softpc/m9-t101-s7-templates.tsv)
-once. With the checkout list removed, 480 paths, 89 different, +3586/-3786 in 938 U0 and 638 U3.
+34 expanded rule rows. Add the complete [template union](../etc/evidence/softpc/m9-t101-s8-templates.tsv)
+once. With the checkout list removed, 480 paths, 89 different, +3567/-3755 in 920 U0 and 624 U3.
 Only ordinary mirror paths exclude inactive bodies, #error and #line.
 The [comparison rules](../../tools/mvdm-templates/README.md#comparison)
 preserve all template bytes.

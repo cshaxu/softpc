@@ -642,3 +642,48 @@ Git against 66250fae shows 22 src files +153/-183, four test files
 Cached x86 build and repeat, stale stamp rejection and publication passed.
 182 units and 16 checks passed. EXE SHA-256
 `defe8d0f953d17c525bf273baa4549300e967628a2b1b4a5e1c63c8adf47b242`.
+
+## S8 point controls
+
+Freeze the 38 rule IDs in the S6 table at 9e4870da. Enumerate Git -U0
+differences from original within each rule. Test one XP substitution at
+a time. Require a restoration or concrete functional or measured performance
+evidence for each member and verify the resulting set together.
+
+### S8 P1 Isolated rule controls
+
+The [point ledger](../etc/evidence/softpc/m9-t101-s8-points.tsv) numbers
+Git -U0 hunks per S7 template. The S7 backward four-plane fix increased
+the S6 scope to 137 points and 676 lines. Substitute just one original
+span in an isolated input, render with the shared CMake renderer, compile
+with Ninja's x86 flags, link the object before the archive and exercise
+the vector. Repeat with both directions, scalar data, latch and physical
+plane checks, nontrivial mode 3 masks, dirty ends and bitmap checks.
+Point 13 timed out once and failed the DWORD assertion on isolated retry.
+The 107 assertion failures include four synthetic CHAIN4 mask results
+(37–40) superseded by the owner's P2 register-contract review.
+
+Five additional truncations failed the plane comparison with GCC
+-ftrivial-auto-var-init=pattern. Both baseline and combined restorations
+passed under that option. Seven clears have structural evidence only.
+Each named slot is initialized by byte or WORD stores before a wider read
+of still indeterminate bytes at the recorded line. Retain the initialization
+without claiming observed pixel corruption or speedup.
+
+Restore six changes in mode 1. S_2643 writes the latch regardless of the
+data operand, so paired XP byte stores and loads and original fill data
+selection are sufficient. Keep address steps. Inspect calls to S_2706
+through S_2729 in 019 and 020. After the selected backward continuations,
+callers only leave or transfer to a final leave. No later access needs
+the discarded parent pointer. Restore 12 tail transfers while keeping
+the gate for live callers. Combined x86 controls passed. The new VRAM
+Copy oracle checks the common prefix. See [odd count](../states/TODO.md#p2-backward-video-copy-count).
+
+Against S7, 18 fewer U0 and 50 fewer lines. Git diff --numstat gives
+three production templates +31/-19, one test +70/-1 and two checks
++3/-4. XP templates +496/-1148 in 309 U0 and 232 U3. Peer working tree
+on 93dc70124 differs by 30 U0 (+43/-31), including 12 mask points.
+
+Full cached x86 build and repeat, stale timestamp rejection, publication,
+182 units and 16 checks passed. Published SHA-256
+`8cb667f6051b5e89fe8347669d3fd522141155f19899102c6bb883aeb4a7b59f`.

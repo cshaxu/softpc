@@ -75,6 +75,32 @@ static void check_rule_reads(void)
     r1 = (IUH)Gdp; r3 = 0x100;
     read_mode1_evid[2].w_read(0x100);
     assert((lib_u16)r2 == ((0xaa55 ^ 0x5678) | 0x2001));
+    /* Exercise both destination directions and the last odd/even latch. */
+    for (chain = 1; chain <= 2; ++chain)
+    for (mode = chain == 1 ? 0 : 1; mode <= 1; ++mode)
+    for (entry = 0; entry < 2; ++entry)
+    for (plane = 0; plane < 2; ++plane) {
+        lib_u8 bytes[16], scalar[6];
+        lib_u32 start = 0x10au + entry;
+        EVID_READ_POINTERS reader = mode ? read_mode1_evid[chain] : read_mode0_evid[chain];
+        for (i = 0; i < 64; ++i)
+            getVideorplane()[chain == 1 ? 0x400 + i : 0x100 + i] = (lib_u8)(i * 23u + (i >> 1));
+        for (i = 0; i < 6; ++i) {
+            r1 = (IUH)Gdp; r3 = start - i;
+            reader.b_read(start - i);
+            scalar[i] = (lib_u8)r2;
+        }
+        lib_memory_set(bytes, 0xcc, sizeof(bytes));
+        r1 = (IUH)Gdp; r2 = (IUH)(bytes + 8); r3 = start; r4 = 6; r5 = plane;
+        reader.str_bwd_read(bytes + 8, start, 6);
+        for (i = 0; i < 6; ++i)
+            assert(bytes[plane ? 8 + i : 8 - i] == scalar[i]);
+        if (chain == 1) {
+            lib_u32 latch;
+            lib_memory_copy(&latch, getVideorplane() + 4u * ((start - 5u) & ~1u), 4);
+            assert(getVideolatches() == latch);
+        }
+    }
     {
         lib_u8 output[16], expected[6];
         IU32 map = getVideoread_mapped_plane();
@@ -117,6 +143,7 @@ static void check_chain2_continuations(void)
     lib_u8 input[128], output[64], first[64];
     EVID_WRT_POINTERS saved = c_ev_write_ptr;
     lib_u32 mode, parity, slot, pass, flag, i, offset;
+    IU8 *video_copy = getVideovideo_copy();
     check_rule_reads();
     /* Odd/even selects a plane without compacting its address. Independent
        physical offsets distinguish adjacent cells and preserve font planes. */
@@ -229,12 +256,18 @@ static void check_chain2_continuations(void)
     for (i = 0; i < sizeof(input); ++i) input[i] = (lib_u8)(i * 17u + 0x35u);
     /* Guest offsets are consecutive. The byte rule alone maps each lane
        to an odd/even plane. Compare all planes, including untouched bytes. */
+    for (flag = 0; flag < 2; ++flag)
     for (mode = 0; mode < 5; ++mode)
     for (parity = 0; parity < 8; ++parity)
     for (slot = 1; slot < 6; ++slot)
     for (pass = 1; pass <= (slot < 3 ? 1u : 4u); ++pass) {
         const lib_u32 width = 1u << (slot % 3u);
-        const lib_u32 value = 0x44332211u;
+        const lib_u32 value = flag ? 0x3c5ae197u : 0x44332211u;
+        if (flag && mode == 3) {
+            setVideosr_masked_val(0xffffffffu);
+            setVideobit_prot_mask(0xffffffffu);
+            setVideolatches(0);
+        }
         offset = 0x100u + parity;
         c_ev_write_ptr = chain2_evid[mode];
         lib_memory_set(EGA_planes, 0x5a, sizeof(expected));
@@ -325,6 +358,42 @@ static void check_chain2_continuations(void)
             }
         }
     }
+    for (mode = 0; mode < 5; ++mode)
+    for (slot = 0; slot < (mode == 4 ? 1u : 2u); ++slot) {
+        lib_u32 width = slot + 1u;
+        c_ev_write_ptr = chain2_evid[mode];
+        lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
+        setVideodirty_low(0x7fffffff); setVideodirty_high(-1);
+        r1 = (IUH)Gdp; r2 = 0x108; r3 = (IHPE)(input + 32); r4 = 7; r5 = TRUE;
+        if (slot) c_ev_write_ptr.w_bwd_move(0x108, (IHPE)(input + 32), 7, TRUE);
+        else c_ev_write_ptr.b_bwd_move(0x108, (IHPE)(input + 32), 7, TRUE);
+        assert(getVideodirty_high() <= 0x43);
+        for (i = 0x108 - 6 * width; i < 0x108 + width; ++i)
+            assert(video_copy[i >> 2] != 0);
+    }
+    for (parity = 0; parity < 2; ++parity)
+    for (flag = 0; flag < 2; ++flag) {
+        lib_u32 source = 0x700 + flag;
+        offset = 0x108 + parity;
+        c_ev_write_ptr = chain2_evid[4];
+        for (i = 0; i < sizeof(expected); ++i)
+            expected[i] = EGA_planes[i] = (lib_u8)(i * 37u + (i >> 3));
+        r1 = (IUH)Gdp; r2 = offset; r3 = source; r4 = 6; r5 = FALSE;
+        c_ev_write_ptr.b_bwd_move(offset, source, 6, FALSE);
+        /* Check the common prefix independently of the odd-start count. */
+        for (i = 0; i < 5; ++i) {
+            lib_u32 address = offset - i;
+            lib_u32 from = source - (i / 2u) * 8u - (i & 1u) * (flag ? 1u : 7u);
+            assert(EGA_planes[4u * (address & ~1u) + (address & 1u)] == expected[from]);
+        }
+    }
+    c_ev_write_ptr = chain2_evid[4];
+    lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
+    setVideodirty_low(0x7fffffff); setVideodirty_high(-1);
+    r1 = (IUH)Gdp; r2 = 0x103; r3 = 0x12345678;
+    c_ev_write_ptr.d_write(0x103, 0x12345678);
+    assert(video_copy[0x40] && video_copy[0x41]);
+    assert(getVideodirty_high() == 0x41);
     c_ev_write_ptr = saved;
 }
 
