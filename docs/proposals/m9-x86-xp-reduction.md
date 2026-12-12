@@ -903,3 +903,26 @@ focused mirror rerun. No executable changes after testing.
 
 Cached x86 build and repeat, stale stamp control, publication, 182 units
 and 16 checks passed. Published SHA-256 `207cea353308affebddd31f09812c128a7a9628f86b35d18850632ecf1534322`.
+
+## S11 CPU and port boundaries
+
+[160 controls](../etc/evidence/softpc/m9-t101-s11-controls.tsv) cover 415 lines.
+52 compile and 11 link rejections, 29 nonzero smoke exits, 39 unchanged
+test outcomes, 26 matching objects, two changed header consumer objects
+and one split declaration region. Header comparisons identify the selected
+consumer, not every includer. Keep all 160 contracts. XP and peer deltas
+zero. Production and tests +0/-0.
+
+Three branch controls failed the checkpoint EIP oracle. XADD final stores
+failed all three aliased widths when omitted. Restoring only the old stores
+would write the destination twice. In zfrsrvd, removing the x87 page macro
+failed linkage, four call sites failed page tests and both span changes
+failed the saved-state test. The main dispatch object alone missed all seven.
+Differential GCC diagnostics on c_main identify load_pseudo_descr,
+TakeNpxExceptionInt and force_yoda as implicit without declarations, and
+both original setjmp calls pass an incompatible pointer. Equal object bytes
+do not repair C type mismatches. The local segment setter results are long,
+distinct from unsigned int even on x86. 16 focused release tests passed.
+
+Cached x86 build and repeat, stale stamp control, publication, 182 units
+and 16 checks passed. Published SHA-256 `93d0c8418119084968c5394a088ff66c786eae9eeb2228ff0b0a7121b21d208a`.

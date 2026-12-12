@@ -1,0 +1,161 @@
+path	S9_U0	role	XP_plus	XP_minus	control	observation	disposition	contract
+base/bios/tape_io.c	1	abi	1	1	gcc	same-object	retain	Match the INT 15h descriptor limit pointer to the sys_addr storage.
+base/ccpu386/c_bsic.h	1	abi	1	0	gcc:base/ccpu386/c_intr.c	header-same	retain	c_intr and c_tsksw require the IU32 c_getEFLAGS prototype without cpu4gen.
+base/ccpu386/c_debug.c	2	debug	1	0	tss-debug	link-reject	retain	Latch a pending instruction or data breakpoint independently of sticky DR6 status.
+base/ccpu386/c_debug.c	4	debug	1	0	tss-debug	exit-0x1	retain	Latch a pending instruction or data breakpoint independently of sticky DR6 status.
+base/ccpu386/c_debug.c	5	debug	1	0	tss-debug	exit-0x1	retain	Latch a pending instruction or data breakpoint independently of sticky DR6 status.
+base/ccpu386/c_debug.h	1	debug	1	0	gcc	compile-reject	retain	Keep sticky DR6 separate from the pending event consumed by c_main and raised by c_tsksw.
+base/ccpu386/c_intr.c	1	cpu	1	1	tss-debug	not-distinguished	retain	Load all ESP bits on an interrupt privilege transition, including a 16-bit target stack.
+base/ccpu386/c_main.c	1	abi	2	0	gcc	compile-reject	retain	Provide address, segment, lifecycle, PIC, timer, archive and debugger declarations to the interpreter.
+base/ccpu386/c_main.c	2	abi	1	0	lifecycle	not-distinguished	retain	Without c_seg.h load_pseudo_descr is implicit.
+base/ccpu386/c_main.c	3	abi	4	0	gcc	compile-reject	retain	Provide address, segment, lifecycle, PIC, timer, archive and debugger declarations to the interpreter.
+base/ccpu386/c_main.c	4	abi	2	0	gcc	same-object	retain	Both force_yoda and TakeNpxExceptionInt become implicit.
+base/ccpu386/c_main.c	5	host	4	0	lifecycle	link-reject	retain	Expose the live CPU interrupt map to the executor.
+base/ccpu386/c_main.c	9	cpu	9	0	lifecycle	link-reject	retain	Preserve relative branch targets and wrap 16-bit fall-through EIP only on untaken branches.
+base/ccpu386/c_main.c	11	abi	1	1	gcc	same-object	retain	Dereference the TLS jmp_buf pointer for setjmp.
+base/ccpu386/c_main.c	13	debug	5	1	lifecycle	not-distinguished	retain	Observe retired instructions for stepping and leave quick mode for pending executor events.
+base/ccpu386/c_main.c	14	debug	1	1	lifecycle	not-distinguished	retain	Observe retired instructions for stepping and leave quick mode for pending executor events.
+base/ccpu386/c_main.c	15	cpu	1	2	checkpoint	exit-0xc0000409	retain	Preserve relative branch targets and wrap 16-bit fall-through EIP only on untaken branches.
+base/ccpu386/c_main.c	16	cpu	0	1	cpu-profile	not-distinguished	retain	Restoring the earlier XADD destination write duplicates a register or memory store. The final store is required for aliasing.
+base/ccpu386/c_main.c	17	cpu	1	0	cpu-profile	exit-0x1	retain	Write XADD source first so aliased registers retain the sum.
+base/ccpu386/c_main.c	18	cpu	0	1	cpu-profile	not-distinguished	retain	Restoring the earlier XADD destination write duplicates a register or memory store. The final store is required for aliasing.
+base/ccpu386/c_main.c	19	cpu	1	0	cpu-profile	exit-0x1	retain	Write XADD source first so aliased registers retain the sum.
+base/ccpu386/c_main.c	20	cpu	0	1	cpu-profile	not-distinguished	retain	Restoring the earlier XADD destination write duplicates a register or memory store. The final store is required for aliasing.
+base/ccpu386/c_main.c	21	cpu	1	0	cpu-profile	exit-0x1	retain	Write XADD source first so aliased registers retain the sum.
+base/ccpu386/c_main.c	22	cpu	1	2	checkpoint	exit-0xc0000409	retain	Preserve relative branch targets and wrap 16-bit fall-through EIP only on untaken branches.
+base/ccpu386/c_main.c	23	debug	1	1	lifecycle	not-distinguished	retain	Observe retired instructions for stepping and leave quick mode for pending executor events.
+base/ccpu386/c_main.c	24	debug	1	0	lifecycle	not-distinguished	retain	Observe retired instructions for stepping and leave quick mode for pending executor events.
+base/ccpu386/c_main.c	25	cpu	2	9	checkpoint	exit-0xc0000409	retain	Preserve relative branch targets and wrap 16-bit fall-through EIP only on untaken branches.
+base/ccpu386/c_main.c	28	host	1	0	lifecycle	not-distinguished	retain	Dispatch executor events and wait at HLT only without queued work.
+base/ccpu386/c_main.c	29	host	2	0	lifecycle	not-distinguished	retain	Dispatch executor events and wait at HLT only without queued work.
+base/ccpu386/c_main.c	30	debug	1	0	lifecycle	not-distinguished	retain	Observe retired instructions for stepping and leave quick mode for pending executor events.
+base/ccpu386/c_main.c	31	debug	4	0	lifecycle	not-distinguished	retain	Observe retired instructions for stepping and leave quick mode for pending executor events.
+base/ccpu386/c_main.c	32	host	2	0	lifecycle	not-distinguished	retain	Dispatch executor events and wait at HLT only without queued work.
+base/ccpu386/c_main.c	33	debug	1	3	lifecycle	not-distinguished	retain	Consume pending debug events once regardless of sticky DR6.
+base/ccpu386/c_main.c	34	debug	1	1	lifecycle	not-distinguished	retain	Consume pending debug events once regardless of sticky DR6.
+base/ccpu386/c_main.c	39	debug	1	0	lifecycle	not-distinguished	retain	Consume pending debug events once regardless of sticky DR6.
+base/ccpu386/c_main.c	40	abi	1	1	gcc	same-object	retain	Dereference the TLS jmp_buf pointer for setjmp.
+base/ccpu386/c_main.c	41	debug	1	0	lifecycle	not-distinguished	retain	Consume pending debug events once regardless of sticky DR6.
+base/ccpu386/c_oprnd.h	1	cpu	6	0	x87-page/span	link-reject	retain	Check the last page of wide NPX operands and use 108 or 94 bytes for saved state.
+base/ccpu386/c_oprnd.h	2	cpu	2	1	x87-page/span	exit-0x1	retain	Check the last page of wide NPX operands and use 108 or 94 bytes for saved state.
+base/ccpu386/c_oprnd.h	3	cpu	2	1	x87-page/span	exit-0x1	retain	Check the last page of wide NPX operands and use 108 or 94 bytes for saved state.
+base/ccpu386/c_oprnd.h	4	cpu	2	1	x87-page/span	exit-0x1	retain	Check the last page of wide NPX operands and use 108 or 94 bytes for saved state.
+base/ccpu386/c_oprnd.h	5	cpu	1	1	x87-page/span	exit-0x1	retain	Check the last page of wide NPX operands and use 108 or 94 bytes for saved state.
+base/ccpu386/c_oprnd.h	6	cpu	1	1	x87-page/span	exit-0x1	retain	Check the last page of wide NPX operands and use 108 or 94 bytes for saved state.
+base/ccpu386/c_oprnd.h	7	cpu	2	1	x87-page/span	exit-0x1	retain	Check the last page of wide NPX operands and use 108 or 94 bytes for saved state.
+base/ccpu386/c_oprnd.h	8	cpu	1	1	gcc:base/ccpu386/c_main.c	header-changed	retain	Apply signed bit-string displacements with the selected address-size wrap.
+base/ccpu386/c_oprnd.h	9	cpu	1	1	gcc:base/ccpu386/c_main.c	header-changed	retain	Apply signed bit-string displacements with the selected address-size wrap.
+base/ccpu386/c_page.c	1	debug	1	0	gcc	same-object	retain	Removing host_callbacks.h leaves softpc_host_debug_access implicit.
+base/ccpu386/c_page.c	2	debug	3	0	gcc	compile-reject	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	3	debug	1	0	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	4	debug	1	1	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	5	debug	1	1	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	6	debug	1	1	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	7	debug	1	1	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	8	debug	1	1	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	9	debug	1	1	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	10	debug	3	0	gcc	compile-reject	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	11	debug	1	0	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	12	debug	1	0	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	13	debug	1	0	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_page.c	14	debug	1	0	tss-debug	not-distinguished	retain	Report linear block and scalar accesses to monitor watchpoints for both physical and supervisor paths.
+base/ccpu386/c_tsksw.c	1	debug	1	0	gcc	compile-reject	retain	A TSS trap sets pending for one debug delivery even with DR6 already set.
+base/ccpu386/c_tsksw.c	2	debug	1	0	tss-debug	exit-0x1	retain	A TSS trap sets pending for one debug delivery even with DR6 already set.
+base/ccpu386/call.c	1	cpu	1	4	tss-debug	not-distinguished	retain	Load full ESP on a privilege-changing call gate, consistent with interrupt gates.
+base/ccpu386/ccpusas4.c	1	abi	3	0	gcc	compile-reject	retain	Declare host SAS initialization and termination as pointer-returning operations.
+base/ccpu386/ccpusas4.c	3	cpu	1	1	bios-access	not-distinguished	retain	Permit exact-end memory accesses while avoiding wrapped end addresses.
+base/ccpu386/ccpusas4.c	4	cpu	1	1	bios-access	exit-0x1	retain	Apply user page permissions only to CPL3 BIOS memory accesses.
+base/ccpu386/ccpusas4.c	5	cpu	1	1	bios-access	exit-0x1	retain	Apply user page permissions only to CPL3 BIOS memory accesses.
+base/ccpu386/ccpusas4.c	6	cpu	1	1	bios-access	exit-0x1	retain	Retain word and dword results from biosDoInst instead of truncating to a byte.
+base/ccpu386/ccpusas4.c	7	cpu	1	1	bios-access	exit-0x1	retain	Retain word and dword results from biosDoInst instead of truncating to a byte.
+base/ccpu386/ccpusas4.c	8	cpu	1	1	bios-access	exit-0x1	retain	Apply user page permissions only to CPL3 BIOS memory accesses.
+base/ccpu386/ccpusas4.c	9	cpu	1	1	bios-access	exit-0x1	retain	Retain word and dword results from biosDoInst instead of truncating to a byte.
+base/ccpu386/ccpusas4.c	10	cpu	1	1	bios-access	exit-0x1	retain	Retain word and dword results from biosDoInst instead of truncating to a byte.
+base/ccpu386/ccpusas4.c	11	cpu	1	1	bios-access	exit-0x1	retain	Apply user page permissions only to CPL3 BIOS memory accesses.
+base/ccpu386/ccpusas4.c	12	cpu	1	1	bios-access	exit-0x1	retain	Apply user page permissions only to CPL3 BIOS memory accesses.
+base/ccpu386/ccpusas4.c	13	cpu	1	1	bios-access	exit-0x1	retain	Apply user page permissions only to CPL3 BIOS memory accesses.
+base/ccpu386/cpu4gen.h	1	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	2	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	3	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	4	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	5	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	6	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	7	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	8	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	9	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	10	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	11	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	12	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/cpu4gen.h	13	abi	1	1	gcc:base/ccpu386/c_main.c	header-same	retain	Match four segment setter and nine flag getter return types to the ISM32 implementations.
+base/ccpu386/fpu.c	1	cpu	1	0	gcc	compile-reject	retain	Read FPHOST exponent, mantissa and sign via memcpy to avoid aliasing the floating value.
+base/ccpu386/fpu.c	2	cpu	2	1	x87-page	not-distinguished	retain	Read FPHOST exponent, mantissa and sign via memcpy to avoid aliasing the floating value.
+base/ccpu386/fpu.c	3	cpu	2	2	x87-page	not-distinguished	retain	Read FPHOST exponent, mantissa and sign via memcpy to avoid aliasing the floating value.
+base/ccpu386/fpu.c	4	cpu	1	1	x87-page	not-distinguished	retain	Read FPHOST exponent, mantissa and sign via memcpy to avoid aliasing the floating value.
+base/ccpu386/fpu.c	5	cpu	2	1	x87-page	not-distinguished	retain	Round the M64I store using the current NPX mode before integer conversion.
+base/ccpu386/mov.c	1	cpu	2	0	tss-debug	not-distinguished	retain	Changing CR0.WP invalidates cached supervisor write permissions.
+base/ccpu386/ntstubs.c	1	abi	1	1	cpu-profile	link-reject	retain	ev_glue owns the Gdp definition. The stub must not create a second global.
+base/ccpu386/ntstubs.c	2	abi	1	1	cpu-profile	link-reject	retain	Keep empty stubs private so rom.c and fpu.c own copyROM, initialise_npx and npx_reset.
+base/ccpu386/ntstubs.c	3	abi	1	1	cpu-profile	link-reject	retain	Keep empty stubs private so rom.c and fpu.c own copyROM, initialise_npx and npx_reset.
+base/ccpu386/ntstubs.c	4	abi	1	1	cpu-profile	link-reject	retain	Keep empty stubs private so rom.c and fpu.c own copyROM, initialise_npx and npx_reset.
+base/ccpu386/ntthread.c	1	host	16	0	lifecycle	link-reject	retain	Executor lifecycle observes TLS simulation depth and unwinds nested simulation on stop.
+base/ccpu386/zfrsrvd.c	2	cpu	2	0	cpu-profile	exit-0x1	retain	A withdrawn IRQ returns vector -1 from PIC acknowledgement. Skip dispatch.
+base/cvidc/vglfunc.c	1	abi	2	0	gcc	compile-reject	retain	IFN1 declares generated function prototypes here. A K&R definition expansion is invalid.
+base/inc/dma.h	1	abi	1	0	gcc:base/system/at_dma.c	header-same	retain	Expose the existing adaptor to the device archive outside the inactive NTVDM header branch.
+base/inc/egacpu.h	1	abi	1	1	gcc:base/video/ega_writ.c	header-same	retain	ev_glue assigns the address of GLOBAL_VGAGlobals, a struct VGAGLOBALSETTINGS lvalue.
+base/inc/egaports.h	1	abi	1	0	gcc:base/video/ega_prts.c	header-same	retain	Declare the per-line EGA pel panning accessor used during presentation.
+base/inc/ica.h	1	format	0	1	gcc	compile-reject	retain	GCC rejects the DOS EOF byte after the final directive.
+base/inc/sas.h	1	abi	1	1	gcc	compile-reject	retain	Match Length_of_M_area to the PHY_ADDR definition. IU32 and IHPE have distinct C types on x86.
+base/inc/sndblst.h	1	abi	1	1	gcc	compile-reject	retain	SbTerminate reports success to the owner of Sound Blaster teardown.
+base/inc/tape_io.h	1	format	0	1	gcc	compile-reject	retain	Remove the trailing DOS EOF byte that GCC parses as a stray character.
+base/system/cmos.c	1	host	1	0	cpu-profile	not-distinguished	retain	softpc_host_cmos_fixed_disk_type becomes implicit without cmos/port.h.
+base/system/cmos.c	3	host	1	4	cpu-profile	exit-0x1	retain	Obtain drive type from the configured fixed disk instead of a constant.
+base/system/ica.c	6	host	3	6	cpu-profile	not-distinguished	retain	keybd_io programs the keyboard hook. The standalone PIC has no NT return hook consumer to retire it.
+base/system/unexp_nt.c	1	format	0	1	gcc	compile-reject	retain	Remove the trailing DOS EOF byte that GCC parses as a stray character.
+base/video/ega_read.c	1	abi	3	3	gcc	same-object	retain	Match C-VID byte and word IU32 results and the void string read.
+base/video/ega_writ.c	1	abi	1	1	gcc	same-object	retain	Pass the complete IU16 word to fill_word_ev_glue.
+base/video/gfx_updt.c	24	abi	1	1	vga-frame	not-distinguished	retain	Supply a one-row height when repainting the old cursor cell.
+host/inc/cfpu_def.h	1	cpu	0	2	gcc	compile-reject	retain	FP32 and FP64HI require low mantissas and high sign bits on i386. FP80SE also places sign last.
+host/inc/cfpu_def.h	2	cpu	2	0	gcc	compile-reject	retain	FP32 and FP64HI require low mantissas and high sign bits on i386. FP80SE also places sign last.
+host/inc/cfpu_def.h	3	cpu	0	2	gcc	compile-reject	retain	FP32 and FP64HI require low mantissas and high sign bits on i386. FP80SE also places sign last.
+host/inc/cfpu_def.h	4	cpu	2	0	gcc	compile-reject	retain	FP32 and FP64HI require low mantissas and high sign bits on i386. FP80SE also places sign last.
+host/inc/cfpu_def.h	5	cpu	0	1	gcc	compile-reject	retain	FP32 and FP64HI require low mantissas and high sign bits on i386. FP80SE also places sign last.
+host/inc/cfpu_def.h	6	cpu	1	0	gcc	compile-reject	retain	FP32 and FP64HI require low mantissas and high sign bits on i386. FP80SE also places sign last.
+host/inc/cfpu_def.h	7	cpu	0	1	gcc	compile-reject	retain	FP64, FPU_I64 and FP80 expose the low word first for CCPU numeric conversion on i386.
+host/inc/cfpu_def.h	8	cpu	1	0	gcc	compile-reject	retain	FP64, FPU_I64 and FP80 expose the low word first for CCPU numeric conversion on i386.
+host/inc/cfpu_def.h	9	cpu	0	1	gcc	compile-reject	retain	FP64, FPU_I64 and FP80 expose the low word first for CCPU numeric conversion on i386.
+host/inc/cfpu_def.h	10	cpu	1	0	gcc	compile-reject	retain	FP64, FPU_I64 and FP80 expose the low word first for CCPU numeric conversion on i386.
+host/inc/cfpu_def.h	11	cpu	0	1	gcc	compile-reject	retain	FP64, FPU_I64 and FP80 expose the low word first for CCPU numeric conversion on i386.
+host/inc/cfpu_def.h	12	cpu	1	0	gcc	compile-reject	retain	FP64, FPU_I64 and FP80 expose the low word first for CCPU numeric conversion on i386.
+host/inc/host_cpu.h	1	cpu	0	1	gcc	compile-reject	retain	Put the low byte first in the x86 register overlay so AH and AL select the correct halves.
+host/inc/host_cpu.h	2	cpu	1	0	gcc:base/ccpu386/c_main.c	header-same	retain	Put the low byte first in the x86 register overlay so AH and AL select the correct halves.
+host/inc/host_def.h	2	cpu	0	1	gcc	compile-reject	retain	Selecting CPU_30_STYLE here would override the SPC486 CPU profile and hit excluded host_cpu bodies.
+host/inc/nt_graph.h	1	abi	2	1	gcc	compile-reject	retain	Share the per-line pan parameter and four-plane group reader with the EGA painters.
+host/inc/nt_sb.h	1	abi	1	0	gcc	compile-reject	retain	Expose the private Compat device and MIDI service declarations to sound units.
+host/inc/nt_sb.h	2	abi	1	1	gcc	compile-reject	retain	BufferMidi returns submission status to VsbByteOut for handling MIDI queue pressure.
+host/inc/nt_sb.h	3	debug	0	1	gcc	compile-reject	retain	Keep REPORT_SB_MODE disabled because the NTVDM display diagnostics are excluded.
+host/src/nt_cga.c	3	host	4	0	vga-frame	exit-0xc0000409	retain	Prepare the active text buffer at live dimensions before writing.
+host/src/nt_cga.c	6	abi	1	1	gcc	compile-reject	retain	Remove a trailing call argument separator rejected by GCC.
+host/src/nt_graph.c	1	abi	1	0	gcc	compile-reject	retain	Expose the live DAC width to palette conversion.
+host/src/nt_graph.c	2	abi	5	5	static	split	retain	Match static linkage of local definitions under GCC.
+host/src/nt_munge.c	1	abi	2	0	gcc	compile-reject	retain	Import EGA_planes and the V7 bank-dependent wrap limit.
+host/src/nt_sb.c	2	host	2	1	gcc	compile-reject	retain	Bind CPU shutdown status and the device snapshot layout used by MIDI and SB state.
+host/src/nt_sb.c	9	host	1	1	gcc	compile-reject	retain	Detach reports failures to its owner, disconnects registered ports and closes PCM and MIDI outputs.
+host/src/nt_sb.c	10	host	2	0	gcc	compile-reject	retain	Detach reports failures to its owner, disconnects registered ports and closes PCM and MIDI outputs.
+host/src/nt_sb.c	11	host	8	3	device-contract-sb-dma/commands	link-reject	retain	Detach reports failures to its owner, disconnects registered ports and closes PCM and MIDI outputs.
+host/src/nt_sb.c	12	host	4	0	device-contract-sb-dma/commands	exit-0xc0000409	retain	Detach reports failures to its owner, disconnects registered ports and closes PCM and MIDI outputs.
+host/src/nt_sb.c	16	debug	0	1	gcc	compile-reject	retain	Omit DisplaySbMode calls with NTVDM mode reporting excluded.
+host/src/nt_sb.c	18	debug	0	1	gcc	compile-reject	retain	Omit DisplaySbMode calls with NTVDM mode reporting excluded.
+host/src/nt_sb.c	20	debug	0	1	gcc	compile-reject	retain	Omit DisplaySbMode calls with NTVDM mode reporting excluded.
+host/src/nt_sb.c	22	debug	0	1	gcc	compile-reject	retain	Omit DisplaySbMode calls with NTVDM mode reporting excluded.
+host/src/nt_sbdsp.c	1	host	1	3	gcc	compile-reject	retain	Replace private NT and VDD headers with PCM, guest memory, EOI, quick events and snapshot contracts.
+host/src/nt_sbdsp.c	2	host	1	3	gcc	compile-reject	retain	Replace private NT and VDD headers with PCM, guest memory, EOI, quick events and snapshot contracts.
+host/src/nt_sbdsp.c	3	host	3	0	gcc	compile-reject	retain	Replace private NT and VDD headers with PCM, guest memory, EOI, quick events and snapshot contracts.
+host/src/nt_sbdsp.c	8	abi	1	1	gcc	compile-reject	retain	DmaDataToDsp reports block readiness to both start and auto-init paths.
+host/src/nt_sbdsp.c	63	abi	1	48	gcc	compile-reject	retain	DmaDataToDsp returns block readiness to the executor. Auto-init EOI now uses the executor callback above.
+host/src/nt_sbdsp.c	64	abi	1	1	gcc	same-object	retain	XP documents no return value. The actual caller consumes the block readiness result.
+host/src/nt_sound.c	2	abi	1	0	gcc	compile-reject	retain	Avoid the Win32 PlaySound macro collision with the XP speaker function.
+host/src/nt_sound.c	3	host	1	0	sound	link-reject	retain	Import executor-owned lock macros and the tone declaration from speaker_port.h.
+host/src/nt_sound.c	4	host	0	1	gcc	compile-reject	retain	Run speaker shutdown and timer updates without NT session-zero restrictions.
+host/src/nt_sound.c	5	host	0	1	gcc	compile-reject	retain	Run speaker shutdown and timer updates without NT session-zero restrictions.
+host/src/nt_sound.c	10	host	0	1	gcc	compile-reject	retain	Run speaker shutdown and timer updates without NT session-zero restrictions.
+host/src/nt_sound.c	11	host	0	1	gcc	compile-reject	retain	Run speaker shutdown and timer updates without NT session-zero restrictions.
