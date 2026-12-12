@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T101 S7 is active. T101 remains open.
+M9 T101 S7 is verified through P4 and awaits acceptance. T101 remains open.
 S1 through [S6](../history/M9-T101-S6-joint-review.md) are closed.
 Td S25 awaits acceptance.
 
@@ -34,7 +34,7 @@ published x86 softpc32.exe and passed 198 cases. Keep the 442 ordinary
 paths of the [S7 directory ledger](../etc/evidence/softpc/m9-t101-s7-dir.tsv)
 and [roles](../etc/evidence/softpc/m9-t101-s7-sites.tsv), excluding the
 34 expanded rule rows. Add the complete [template union](../etc/evidence/softpc/m9-t101-s7-templates.tsv)
-once. With the checkout list removed, 480 paths, 89 different, +3578/-3770 in 936 U0 and 636 U3.
+once. With the checkout list removed, 480 paths, 89 different, +3586/-3786 in 938 U0 and 638 U3.
 Only ordinary mirror paths exclude inactive bodies, #error and #line.
 The [comparison rules](../../tools/mvdm-templates/README.md#comparison)
 preserve all template bytes.

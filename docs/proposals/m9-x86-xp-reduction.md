@@ -617,3 +617,28 @@ The ten lines removed shared existing archive blocks.
 Cached x86 build and repeat, stale stamp rejection and publication passed.
 182 units and 16 checks passed. EXE SHA-256
 `be52708bab041c825e123d29858ec2fab801a5f2fa008e3b0363dee0591e85de`.
+
+### S7 P4 Compare all four planes for unchained string reads
+
+The S6 candidate review exposed a read mode 1 mismatch in unchained
+S_2110 and S_2124. The forward path is dispatched in production. The
+backward rule is checked through the vector. Start at the four-plane
+group without a mapped-plane offset (GDP 1372). Apply compare and care
+to the full IU32 before combining lanes. No renderer changes.
+
+Check 64 combinations of plane, start offset, source and destination
+direction against both scalar reads and an independent six-byte oracle
+(~plane0 & plane1 & ~plane2), with output guards. The previous code,
+forward-only and backward-only fixes each failed. Both fixes together
+passed the rule, frame and local storage tests.
+
+Templates +515/-1179 in 327 U0 and 246 U3. P4 adds 2 U0 and 24 lines.
+Whole mirror +3586/-3786, 938 U0 and 638 U3. Net from S6 +1 U0 and
++10 lines. The peer working tree on 93dc70124 included uncommitted
+edits. Original templates and renderer matched and new had zero diff.
+Git against 66250fae shows 22 src files +153/-183, four test files
++50/-5 and two tools/checks files +2/-2.
+
+Cached x86 build and repeat, stale stamp rejection and publication passed.
+182 units and 16 checks passed. EXE SHA-256
+`defe8d0f953d17c525bf273baa4549300e967628a2b1b4a5e1c63c8adf47b242`.

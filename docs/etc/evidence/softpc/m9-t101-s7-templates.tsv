@@ -3,8 +3,8 @@ cvidc/clear.tpl	2	0	1	1	0	0	0	0	Zero exactly the specified IUH slots on entry
 cvidc/enter.tpl	1	1	1	1	0	0	0	0	Bind caller-local storage
 cvidc/frame.tpl	1	0	1	1	0	0	0	0	Bounded invocation storage
 cvidc/leave.tpl	0	1	1	1	0	0	0	0	Restore parent pointers without freeing automatic storage
-cvidc/sevid000.c.in	111	117	79	43	30	30	28	23	Seven partial reads, direct DWORD assembly, CHAIN2 addressing, continuations and lanes
-cvidc/sevid001.c.in	39	38	30	16	13	13	13	9	Odd/even stride, read width, byte lanes and exact dirty endpoints
+cvidc/sevid000.c.in	115	125	80	44	0	0	0	0	Seven partial reads, direct DWORD assembly, CHAIN2 addressing, continuations and lanes, four-plane string compare
+cvidc/sevid001.c.in	43	46	31	17	0	0	0	0	Odd/even stride, read width, byte lanes and exact dirty endpoints, four-plane string compare
 cvidc/sevid002.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid003.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid004.c.in	3	3	3	3	0	0	0	0	GDP byte lanes
@@ -19,11 +19,11 @@ cvidc/sevid012.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid013.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid014.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid015.c.in	0	0	0	0	0	0	0	0	Identical
-cvidc/sevid016.c.in	14	59	8	8	4	4	4	4	CHAIN2 widths, plane steps, fill order, continuations and marking
-cvidc/sevid017.c.in	79	212	56	48	11	11	11	11	CHAIN2 widths, plane steps, fill order, continuations and marking
-cvidc/sevid018.c.in	83	213	56	48	9	9	9	9	CHAIN2 widths, plane steps, fill order, continuations and marking
-cvidc/sevid019.c.in	133	435	60	50	39	39	36	34	CHAIN2 widths, plane steps, fill order, continuations and marking
-cvidc/sevid020.c.in	29	72	17	14	15	15	15	12	CHAIN2 addressing, continuations and dirty marking
+cvidc/sevid016.c.in	14	59	8	8	0	0	0	0	CHAIN2 widths, plane steps, fill order, continuations and marking
+cvidc/sevid017.c.in	79	212	56	48	0	0	0	0	CHAIN2 widths, plane steps, fill order, continuations and marking
+cvidc/sevid018.c.in	83	213	56	48	0	0	0	0	CHAIN2 widths, plane steps, fill order, continuations and marking
+cvidc/sevid019.c.in	133	435	60	50	0	0	0	0	CHAIN2 widths, plane steps, fill order, continuations and marking
+cvidc/sevid020.c.in	29	72	17	14	0	0	0	0	CHAIN2 addressing, continuations and dirty marking
 cvidc/sevid021.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid022.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid023.c.in	0	0	0	0	0	0	0	0	Identical

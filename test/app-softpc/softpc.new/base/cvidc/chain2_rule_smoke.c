@@ -75,6 +75,38 @@ static void check_rule_reads(void)
     r1 = (IUH)Gdp; r3 = 0x100;
     read_mode1_evid[2].w_read(0x100);
     assert((lib_u16)r2 == ((0xaa55 ^ 0x5678) | 0x2001));
+    {
+        lib_u8 output[16], expected[6];
+        IU32 map = getVideoread_mapped_plane();
+        lib_u32 backward, reverse, offset;
+        setVideocolour_comp(0x00ff00ffu);
+        setVideodont_care(0xff000000u);
+        for (i = 0; i < 40; ++i)
+            getVideorplane()[0x400 + i] = (lib_u8)(i * 23u + (i >> 1));
+        for (plane = 0; plane < 4; ++plane)
+        for (entry = 0; entry < 4; ++entry)
+        for (backward = 0; backward < 2; ++backward)
+        for (reverse = 0; reverse < 2; ++reverse) {
+            setVideoread_mapped_plane(plane);
+            offset = 0x100 + entry + (backward ? 5u : 0u);
+            for (i = 0; i < 6; ++i) {
+                lib_u32 at = backward ? offset - i : offset + i;
+                const IU8 *group = getVideorplane() + 4u * at;
+                expected[i] = (lib_u8)(~group[0] & group[1] & ~group[2]);
+                r1 = (IUH)Gdp; r3 = at;
+                read_mode1_evid[0].b_read(at);
+                assert((lib_u8)r2 == expected[i]);
+            }
+            lib_memory_set(output, 0xcc, sizeof(output));
+            r1 = (IUH)Gdp; r2 = (IUH)(output + 8); r3 = offset; r4 = 6; r5 = reverse;
+            if (backward) read_mode1_evid[0].str_bwd_read(output + 8, offset, 6);
+            else read_mode1_evid[0].str_fwd_read(output + 8, offset, 6);
+            for (i = 0; i < 6; ++i)
+                assert(output[backward == reverse ? 8 + i : 8 - i] == expected[i]);
+            assert(output[2] == 0xcc && output[14] == 0xcc);
+        }
+        setVideoread_mapped_plane(map);
+    }
     setVideocolour_comp(compare);
     setVideodont_care(care);
 }
