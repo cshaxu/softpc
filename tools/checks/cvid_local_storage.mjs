@@ -8,6 +8,8 @@ const directory = resolve(root, 'src/app-softpc/softpc.new/base/cvidc');
 
 function verify(source) {
     const body = source.slice(source.indexOf('LOCAL   IUH     crules  IFN5'));
+    assert(!/softpc_gdp_|gdp_rule_access/.test(source), 'indirect GDP storage');
+    assert(!/\(IS32\)\((1378|1379|1382|1383|1407)\)/.test(body), 'high-lane GDP offset');
     const frame = body.match(/^IUH LocalStorage\[(\d+)\];/m);
     assert(frame, 'missing invocation-owned frame');
     const capacity = Number(frame[1]);
@@ -36,6 +38,7 @@ for (const file of files) {
     const count = verify(source);
     entries += count.entries;
     zeroes += count.zeroes;
+    assert.throws(() => verify(source.replace('switch ( id )', '(IS32)(1407); switch ( id )')));
     // Negative controls mutate only memory, never repository files.
     assert.throws(() => verify(source.replace(/IUH LocalStorage\[\d+\]/, `IUH LocalStorage[${count.capacity - 1}]`)));
     assert.throws(() => verify(source.replace('IUH LocalStorage[', 'static IUH LocalStorage[')));

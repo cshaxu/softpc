@@ -2,7 +2,6 @@
 #include "machine.h"
 #include "compat/ccpu/lifecycle.h"
 #include "compat/ccpu/abi.h"
-#include "compat/cvidc/gdp_state.h"
 #include "compat/platform.h"
 #include "compat/sb_midi.h"
 #include "compat/dib_surface.h"
@@ -16,6 +15,7 @@
 extern void sas_init(unsigned long size);
 extern void sas_term(void);
 extern void gfi_init(void);
+extern void *Gdp;
 extern void *setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
 extern void softpc_ccpu_install_video_vector(void);
@@ -150,6 +150,7 @@ softpc_machine_result softpc_machine_reset(softpc_machine *machine)
         gfi_init();
         if (setup_global_data_ptr() == NULL)
             return SOFTPC_MACHINE_IO_ERROR;
+        lib_memory_set(Gdp, 0, 64u * 1024u);
         setup_vga_globals();
         softpc_ccpu_install_video_vector();
         softpc_platform_bind_reset_host_functions();
@@ -509,7 +510,8 @@ softpc_machine_result softpc_machine_destroy(softpc_machine *machine)
         softpc_platform_floppy_detach();
         if (machine->cpu_initialized)
             c_cpu_terminate();
-        softpc_gdp_destroy_global();
+        lib_release(Gdp);
+        Gdp = NULL;
         sas_term();
         softpc_standalone_text_release();
     }

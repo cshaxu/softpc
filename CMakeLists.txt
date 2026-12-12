@@ -30,7 +30,6 @@ int main(void) { return 0; }" SOFTPC_TARGET_I386)
 if(NOT SOFTPC_TARGET_I386 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "SoftPC requires a 32-bit x86 toolchain")
 endif()
-set(SOFTPC_HOST_POINTER_BITS 32)
 # windres otherwise infers the host architecture.
 set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} --target=pe-i386")
 
@@ -79,7 +78,7 @@ add_library(softpc-vm OBJECT
     src/app-softpc/machine/snapshot_image.c)
 target_include_directories(softpc-vm PUBLIC src)
 target_compile_definitions(softpc-vm PRIVATE _CRT_SECURE_NO_WARNINGS
-    SOFTPC_STANDALONE=1 SOFTPC_HOST_POINTER_BITS=${SOFTPC_HOST_POINTER_BITS})
+    SOFTPC_STANDALONE=1)
 target_link_libraries(softpc-vm PUBLIC softpc-machine emulator-machine storage kvm-base)
 if(WIN32)
     target_link_libraries(softpc-vm PRIVATE user32 gdi32)
@@ -130,7 +129,6 @@ add_library(softpc-ccpu-core OBJECT
 add_library(softpc-machine-compat OBJECT
     src/app-softpc/compat/snapshot_stream.c
     src/app-softpc/compat/media_snapshot.c
-    src/app-softpc/compat/cvidc/gdp_state.c
     src/app-softpc/compat/ccpu/lifecycle.c
     src/app-softpc/compat/ccpu/archive.c
     src/app-softpc/compat/devices/archive.c)
@@ -239,21 +237,17 @@ set_target_properties(softpc-machine-compat PROPERTIES
     C_EXTENSIONS ON)
 target_compile_definitions(softpc-ccpu-core PRIVATE
     CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD SOFTPC_STANDALONE=1
-    SOFTPC_CCPU_TLS_SIMSTACK=1
-    SOFTPC_HOST_POINTER_BITS=${SOFTPC_HOST_POINTER_BITS})
+    SOFTPC_CCPU_TLS_SIMSTACK=1)
 target_compile_definitions(softpc-machine-devices PRIVATE
-    CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD EOI_HOOKS SOFTPC_STANDALONE=1
-    SOFTPC_HOST_POINTER_BITS=${SOFTPC_HOST_POINTER_BITS})
+    CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD EOI_HOOKS SOFTPC_STANDALONE=1)
 target_compile_definitions(softpc-machine-compat PRIVATE
-    CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD SOFTPC_STANDALONE=1
-    SOFTPC_HOST_POINTER_BITS=${SOFTPC_HOST_POINTER_BITS})
+    CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD SOFTPC_STANDALONE=1)
 # SPC386 owns common 32-bit I/O; SPC486 adds the original 486 CPU semantics.
 foreach(target IN ITEMS softpc-ccpu-core softpc-machine-devices softpc-machine-compat)
     target_compile_definitions(${target} PRIVATE SPC486)
 endforeach()
 target_include_directories(softpc-ccpu-core PRIVATE
     src/app-softpc/compat/ccpu
-    src/app-softpc/compat/cvidc
     src/app-softpc/compat
     src/app-softpc/softpc.new/host/inc
     src/app-softpc/softpc.new/base/inc
@@ -264,7 +258,6 @@ target_include_directories(softpc-machine-devices PRIVATE
     src/app-softpc
     src/app-softpc/compat
     src/app-softpc/compat/ccpu
-    src/app-softpc/compat/cvidc
     src/app-softpc/softpc.new/host/inc
     src/app-softpc/softpc.new/base/inc
     src/app-softpc/softpc.new/base/ccpu386
@@ -272,7 +265,6 @@ target_include_directories(softpc-machine-devices PRIVATE
 target_include_directories(softpc-machine-compat PRIVATE
     src
     src/app-softpc/compat/ccpu
-    src/app-softpc/compat/cvidc
     src/app-softpc/compat
     src/app-softpc/softpc.new/host/inc
     src/app-softpc/softpc.new/base/inc
@@ -292,14 +284,12 @@ target_sources(softpc-machine PRIVATE $<TARGET_OBJECTS:softpc-machine-devices>)
 target_sources(softpc-machine PRIVATE $<TARGET_OBJECTS:softpc-machine-compat>)
 target_include_directories(softpc-machine PRIVATE
     src/app-softpc/compat/ccpu
-    src/app-softpc/compat/cvidc
     src/app-softpc/compat
     src/app-softpc/softpc.new/host/inc
     src/app-softpc/softpc.new/base/inc
     src/app-softpc/softpc.new/base/ccpu386
     src/app-softpc/softpc.new/base/cvidc)
-target_compile_definitions(softpc-machine PUBLIC SOFTPC_STANDALONE=1
-    PRIVATE SOFTPC_HOST_POINTER_BITS=${SOFTPC_HOST_POINTER_BITS})
+target_compile_definitions(softpc-machine PUBLIC SOFTPC_STANDALONE=1)
 
 add_executable(softpcvm
     src/app-softpc/product/main.c
@@ -440,8 +430,7 @@ target_include_directories(softpc-vga-frame-smoke PRIVATE
     src/app-softpc/softpc.new/base/inc
     src/app-softpc/softpc.new/base/cvidc)
 target_compile_definitions(softpc-vga-frame-smoke PRIVATE
-    CPU_40_STYLE CCPU C_VID CPU_486 V7VGA PROD SOFTPC_STANDALONE=1
-    SOFTPC_HOST_POINTER_BITS=${SOFTPC_HOST_POINTER_BITS})
+    CPU_40_STYLE CCPU C_VID CPU_486 V7VGA PROD SOFTPC_STANDALONE=1)
 add_test(NAME "app-softpc/machine/vga_frame_smoke" COMMAND softpc-vga-frame-smoke)
 add_executable(softpc-chain2-rule-smoke test/app-softpc/softpc.new/base/cvidc/chain2_rule_smoke.c)
 target_link_libraries(softpc-chain2-rule-smoke PRIVATE softpc-vm)
@@ -663,13 +652,12 @@ target_include_directories(softpc-host-environment-smoke PRIVATE
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
 target_compile_definitions(softpc-host-environment-smoke PRIVATE LITTLEND SOFTPC_STANDALONE)
 add_test(NAME "app-softpc/compat/ccpu/host_environment_smoke" COMMAND softpc-host-environment-smoke)
-add_executable(softpc-gdp-state-smoke test/app-softpc/compat/cvidc/gdp_state_smoke.c
-    src/app-softpc/compat/cvidc/gdp_state.c)
-target_include_directories(softpc-gdp-state-smoke PRIVATE src src/app-softpc
+add_executable(softpc-gdp-state-smoke test/app-softpc/softpc.new/base/cvidc/gdp_state_smoke.c)
+target_include_directories(softpc-gdp-state-smoke PRIVATE src/app-softpc/softpc.new/base/cvidc
     $<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>)
 target_compile_definitions(softpc-gdp-state-smoke PRIVATE
     $<TARGET_PROPERTY:softpc-machine-compat,COMPILE_DEFINITIONS>)
-add_test(NAME "app-softpc/compat/cvidc/gdp_state_smoke" COMMAND softpc-gdp-state-smoke)
+add_test(NAME "app-softpc/softpc.new/base/cvidc/gdp_state_smoke" COMMAND softpc-gdp-state-smoke)
 add_test(NAME "checks/standalone_source_boundary"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
         "${CMAKE_SOURCE_DIR}/tools/checks/standalone_source_boundary.cmake")

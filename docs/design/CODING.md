@@ -10,7 +10,7 @@ src/
     softpc.new/
     compat/
       original host callback C/H files and port ABI support
-      {ccpu,cvidc,bios,cmos,system,keymouse}/
+      {ccpu,bios,cmos,system,keymouse}/
     machine/
       concrete machine backend, driver, input, debug, trace; public vm_interface.h
   emulator/

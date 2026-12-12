@@ -507,7 +507,7 @@ static void com_flush_input IFN1(int, adapter)
 	while(!finished)
 	{
 		host_com_ioctl(adapter, HOST_COM_INPUT_READY,
-			(intptr_t)&input_ready);
+			(long)&input_ready);
 		if (input_ready)
 		{
 			host_com_read(adapter, (UTINY *)&asp->rx_buffer,
@@ -624,7 +624,7 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #else /* IRET_HOOKS */
 #line 1199
 					host_com_ioctl(adapter, HOST_COM_INPUT_READY,
-						(intptr_t)&input_ready);
+						(long)&input_ready);
 					if (input_ready)
 #ifdef DELAYED_INTS
 #error "Unsupported SoftPC mirror configuration: DELAYED_INTS"
@@ -1166,7 +1166,7 @@ static void modem_change IFN1(int, adapter)
 	if (asp->loopback_state == OFF)
 	{
 		/* get current modem input state */
-		host_com_ioctl(adapter, HOST_COM_MODEM, (intptr_t)&modem_status);
+		host_com_ioctl(adapter, HOST_COM_MODEM, (long)&modem_status);
 		cts_state  = (modem_status & HOST_COM_MODEM_CTS)  ? ON : OFF;
 		dsr_state  = (modem_status & HOST_COM_MODEM_DSR)  ? ON : OFF;
 		rlsd_state = (modem_status & HOST_COM_MODEM_RLSD) ? ON : OFF;

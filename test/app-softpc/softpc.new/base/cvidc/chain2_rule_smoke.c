@@ -1,5 +1,3 @@
-/* C-VID rule registers use native IUH; the CPU fixture uses guest-width IUH. */
-#define CVIDC_RULE_WORD 1
 #include "lib/types/types_interface.h"
 #include "insignia.h"
 #include "host_def.h"
@@ -18,7 +16,7 @@ extern void c_setAL(IU8 value);
 extern void c_setBX(IU16 value);
 extern void (*BIOS[256])(void);
 extern void host_timer_event(void);
-extern void setMarkPointers(IHPE value);
+extern void setMarkPointers(IUH value);
 
 extern IHP Gdp;
 extern IU8 *EGA_planes;
@@ -73,6 +71,17 @@ static void check_chain2_word_reads(void)
             assert((lib_u16)r2 == (lib_u16)(expected >> (8u * i)));
         }
     }
+    /* Nonuniform masks distinguish the low byte and word from the high lanes. */
+    setVideocolour_comp(0x12345678u);
+    setVideodont_care(0x80402001u);
+    getVideorplane()[0x100] = 0x55;
+    getVideorplane()[0x101] = 0xaa;
+    r1 = (IUH)Gdp; r3 = 0x100;
+    read_mode1_evid[2].b_read(0x100);
+    assert((lib_u8)r2 == ((0x55 ^ 0x78) | 0x01));
+    r1 = (IUH)Gdp; r3 = 0x100;
+    read_mode1_evid[2].w_read(0x100);
+    assert((lib_u16)r2 == ((0xaa55 ^ 0x5678) | 0x2001));
     setVideocolour_comp(compare);
     setVideodont_care(care);
 }

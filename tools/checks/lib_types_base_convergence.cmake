@@ -15,7 +15,7 @@ foreach(root IN LISTS roots)
         # These port-ABI headers are included by preserved mirror translation
         # units. Keeping their original vocabulary avoids adding a Lib include
         # dependency to that excluded build graph.
-        if(relative MATCHES "^src/app-softpc/compat/(ccpu/snapshot[.]h|cvidc/(gdp_rule_access|gdp_state)[.]h|devices/snapshot[.]h)$")
+        if(relative MATCHES "^src/app-softpc/compat/(ccpu/snapshot[.]h|devices/snapshot[.]h)$")
             continue()
         endif()
         file(READ "${source}" contents)

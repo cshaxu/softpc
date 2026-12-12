@@ -99,9 +99,6 @@ endforeach()
 
 set(standalone_sources
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/ccpu/facade.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/cvidc/gdp_state.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/cvidc/gdp_state.h"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/cvidc/gdp_slots.h"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/sascdef.c"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/support/ios.c"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/disks/fdisk.c"
@@ -622,7 +619,7 @@ foreach(unit IN ITEMS 016 017 018 019 020)
         chain2_rules)
     string(REPLACE ";" "" marker_source "${chain2_rules}")
     string(REGEX MATCHALL
-        "r21\\)\\) = \\(IS32\\)\\((1356|1360|1364)\\)[\r\n]+[^\r\n]+[\r\n]+[^\r\n]*softpc_gdp_rule_slot[^\r\n]*\\(r21\\)[^\r\n]*\\(v1,v2,v3,v4\\)"
+        "r21\\)\\) = \\(IS32\\)\\((1356|1360|1364)\\)[\r\n]+[^\r\n]+[\r\n]+[^\r\n]*\\(r1\\)[^\r\n]*\\(r21\\)[^\r\n]*\\(v1,v2,v3,v4\\)"
         markers "${marker_source}")
     list(LENGTH markers marker_count)
     math(EXPR chain2_marker_count "${chain2_marker_count} + ${marker_count}")

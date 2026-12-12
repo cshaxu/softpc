@@ -15,9 +15,9 @@ x86 candidate with recovery, timestamp and digest checks. Preserve
 both guest CPU test profiles. Keep the standalone test supervisor and
 shared projects independent of the product target.
 
-## Later review candidates
+## Review leads at admission
 
-Re-evaluate native-width GDP and pointer adaptations in directory order.
+S2 covers native-width GDP and pointer adaptations in directory order.
 Recheck generated tail calls against surviving same-file parent reads.
 Other leads include SAS page counts, quick-event linkage, PIT wire IDs,
 VGA dirty spans, the empty-drive diagnostic mapping, mouse and sound
@@ -26,31 +26,92 @@ are historical evidence. Re-establish the production caller and XP
 metric before touching each site. No further source batch is admitted
 with S1.
 
-## S1 P1 verification
+## S2 coverage
 
-The root project accepts i386 only. Its three configure, six build and
-four test presets all select x86. An explicit x64 configuration failed
-before compiler detection. The preset gate and its dual-preset rejection
-fixture passed. The external headless-run supervisor remains a test tool.
+Freeze all 476 paths of the ordered ledger at f94d0bbc. Compare each
+XP change with the selected x86 implementation. Classify identical
+paths, restored x64-only sites and remaining x86, subset or product
+differences. Record mixed files separately. Check generated rule
+accesses, pointer carriers, layouts, casts, macros, function contracts
+and conditional paths including consumers outside the mirror.
+Completion requires a disposition for every path, no remaining
+x64-only local change, verified XP hashes and passing x86 gates.
 
-Two full cached Ninja builds refreshed the embedded timestamp at
-23:34:44 and 23:34:48 on 2026-12-11. The old package failed the fresh
-timestamp check. Build.cmd --no-pause published the PE32 i386 image at
-23:34:56. The package and candidate SHA-256 both equal
-`0c90a8277dcc715992ae6dfc5a02babd0d5f297d841d24d734c7fbd2c3569748`.
-A staged x64 file was rejected without replacing the destination.
-An interrupted transaction blocked publication and recovered its original.
-A legacy two-image journal was refused and preserved for the prior tool.
+## S2 P1 x86 mirror review
 
-The complete rerun passed 204 background cases (182 units, 15 checks,
-7 integrations) and 8 serial native integrations (5 desktop, 3 audio).
-The first runner was still active outside the sandbox when the rerun
-started. Both exited successfully. Count each test once. Documentation
-checks and the updated negative fixture were also rerun separately.
+The [path ledger](../etc/evidence/softpc/m9-t101-s2-dir.tsv) is ordered
+like S23. SHA-256 matched all 476 original files against the pinned
+manifest after LF normalization for text. Compare those paths with
+f94d0bbc and the working tree using git diff --no-index --no-renames
+on normalized copies at -U0 and -U3. Delta columns are signed changes
+in XP line counts. Count individual removed expressions and structural
+edits separately from Git hunks.
 
-Against 8cd05142, git diff --numstat over CMakeLists.txt,
-CMakePresets.json, tools/Build.cmd, tools/Publish.cmake and
-tools/Verify-DocumentationGovernance.cmake gives +110/-196, net -86.
-No production or test source changes. XP mirror delta is zero sites
-and +0/-0. The repository no longer ships softpc64.exe. Existing
-external installations, INI, media and caches were left alone.
+| Scope | XP before | XP after | U0 before / after | U3 before / after |
+| --- | --- | --- | --- | --- |
+| All 476 paths | +27617/-62144 | +9009/-43580 | 20003 / 6833 | 7381 / 4108 |
+| 34 generated units | +20106/-21731 | +1514/-3173 | 15540 / 2379 | 5582 / 2314 |
+
+The 37 mixed files remove 21,955 host-width adaptations. Of 216 files
+with differences, 179 need no host-width edit. The other 260 files
+already match XP. The generated units account for 37,150 of the 37,172
+lines removed from the combined XP diff. The 59 low-lane adjustments
+are included in the resulting line counts.
+
+- In 31 sevid and three sinit units, remove 34 helper includes and
+  21,913 slot calls on 18,694 lines. An independent comparison against
+  the previous expressions matched all 16,174 fixed offsets and 5,739
+  register offsets after stripping whitespace and substituting the XP
+  address expression with the same type and register. Outside those
+  lines only the 59 low-lane constants changed. Preserve XP whitespace
+  including trailing tabs. Keep the T100 S20 invocation frames and zeroing,
+  38 continuation transfers, 28 dirty callbacks, odd/even addressing,
+  plane masks and shifts. These serve x86 execution.
+- In ev_glue.c restore the local Evid_c.h, remove the slot overlay,
+  and restore XP host_malloc. The x86 rule word, integer pointer carrier
+  and pointers are four bytes. Machine reset zeroes the original 64 KiB
+  block before setup_vga_globals. Machine teardown releases it once.
+  The old sparse allocation API, macro overlay and width switches have
+  no surviving owner. The local headers retain the original ring at
+  8/12/16 and VGA settings at 1280. Remaining C-VID changes retain the
+  selected !PROD, BIGEND and non-CCPU exclusions or GCC declaration repair.
+- The old slot resolver also mapped low-order accesses to the beginning
+  of three VGA fields. Direct x86 loads must use 1376 for 1378/1379,
+  1380 for 1382/1383 and 1404 for 1407. The layout test checks field
+  locations and little-endian values. The real CHAIN4 read vector uses
+  unequal bytes in compare and care masks. The generated-source gate
+  rejects high-lane constants and retired indirection.
+- In host/inc/insignia.h restore IHPE and the sole IUH typedef. In
+  base/comms/com.c restore three long conversions for serial ioctl
+  pointers. The 95 header paths retain typed VGA interfaces, PHY_ADDR
+  matching unsigned long SAS signatures and selected configurations.
+  The 299 BIOS, CPU, comms, disk, input, support and system paths retain
+  signed register results, timer arithmetic, FPU representation,
+  device repairs and snapshots. The 30 video and host source paths
+  retain glue signatures, display, input, audio and snapshot behavior.
+  Four firmware/data paths match XP. The 48 C-VID paths complete the
+  inventory. Inspect both additions and removals and search pointer
+  carriers, x64 conditionals, native width, GDP helpers and their users.
+  No remaining local mirror edit was identified as x64-only.
+
+Against f94d0bbc, git diff --numstat gives 37 mirror paths +18759/-18803,
+five other production paths +4/-1564, five test paths +50/-76 and four
+build/check paths +14/-26. Documentation and the EXE are separate.
+The [manifest](../etc/evidence/softpc/xp-sp1-current-manifest.tsv)
+updates only the 37 reviewed local hashes.
+
+## S2 P1 delivery
+
+The initial run detected a direct stddef include in the new GDP layout
+test. Use lib_offsetof from Lib Types. The final run passed all ten
+focused checks followed by 204 background cases (182 units, 15 gates,
+seven integrations) and eight native integrations (five desktop, three
+audio). No skips. Both full cached builds refreshed the timestamp at
+23:52:41 and 23:52:45 on 2026-12-11. The previous EXE failed the new
+stamp check. Build.cmd published PE32 i386 at 23:52:52, matching the
+candidate SHA-256
+`295bcd51e1a7f832dd02f60dc576cdab2f91030fc6bc2e545ba0ebac3072c3f4`.
+All 476 manifest entries passed. The non-mirror whitespace check passed.
+Of the mirror trailing whitespace diagnostics, 18,076 lines occur
+verbatim in the corresponding XP files and 22 preserve the original
+tabs on low-lane edits. No user media or INI changes.

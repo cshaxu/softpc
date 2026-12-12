@@ -24,6 +24,7 @@
 #include "nt_graph.h"
 #include "nt_fulsc.h"
 #include "cpu_vid.h"
+#include "j_c_lang.h"
 
 /* Original SoftPC headers erase const for pre-ANSI compilers.  Restore it
    for this C17 test's public-machine API calls. */
@@ -93,10 +94,8 @@ extern void vga_ac_outb(io_addr port, half_word value);
 
 extern EVID_WRT_POINTERS c_ev_write_ptr;
 extern EVID_WRT_POINTERS chain2_evid[];
-/* C-VID exports native-width rule words; this CPU fixture's IUH is guest-width. */
-extern IHPE r1, r2, r3;
 extern IHP Gdp;
-extern void setMarkPointers(IHPE markset);
+extern void setMarkPointers(IUH markset);
 static IU32 writer_offset, writer_value;
 
 static void verify_pointer_update_pixels(void)
@@ -1819,7 +1818,7 @@ static void verify_chain2_dirty_entries(void)
         setVideodirty_total(0);
         setVideodirty_low(INT_MAX);
         setVideodirty_high(-1);
-        r1 = (IHPE)Gdp; r2 = offset; r3 = 0xa5;
+        r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5;
         c_ev_write_ptr.b_write(offset, 0xa5);
         assert(getVideodirty_total() != 0);
         if (marking == 2) {
@@ -1841,8 +1840,8 @@ static void verify_chain2_dirty_entries(void)
         unsigned offset = offsets[entry];
         lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
         setVideodirty_total(0); setVideodirty_low(INT_MAX); setVideodirty_high(-1);
-        r1 = (IHPE)Gdp; r2 = offset; r3 = 0xa5;
-        ((IHPE (*)(IHPE, IHPE, IHPE, IHPE))getVideomark_word())(0, 0, 0, 0);
+        r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5;
+        ((IUH (*)(IUH, IUH, IUH, IUH))getVideomark_word())(0, 0, 0, 0);
         assert(video_copy[offset >> 2] != 0);
         assert(video_copy[(offset + 1) >> 2] != 0);
         assert(getVideodirty_low() == (offset >> 2));
@@ -1859,8 +1858,8 @@ static void verify_chain2_dirty_entries(void)
             unsigned last = bank + (offset + count - 1) / 4, cell;
             lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
             setVideodirty_total(0); setVideodirty_low(INT_MAX); setVideodirty_high(-1);
-            r1 = (IHPE)Gdp; r2 = offset; r3 = count;
-            ((IHPE (*)(IHPE, IHPE, IHPE, IHPE))getVideomark_string())(0, 0, 0, 0);
+            r1 = (IUH)Gdp; r2 = offset; r3 = count;
+            ((IUH (*)(IUH, IUH, IUH, IUH))getVideomark_string())(0, 0, 0, 0);
             for (cell = first; cell <= last; ++cell) assert(video_copy[cell] != 0);
             assert(getVideodirty_low() == first);
             assert(getVideodirty_high() >= last && getVideodirty_high() <= last + 1);
@@ -1868,7 +1867,7 @@ static void verify_chain2_dirty_entries(void)
             assert(r2 == offset && r3 == count);
         }
         setVideodirty_total(0); r2 = offset; r3 = 0;
-        ((IHPE (*)(IHPE, IHPE, IHPE, IHPE))getVideomark_string())(0, 0, 0, 0);
+        ((IUH (*)(IUH, IUH, IUH, IUH))getVideomark_string())(0, 0, 0, 0);
         assert(getVideodirty_total() == 0);
     }
     setVideov7_bank_vid_copy_off(0);
