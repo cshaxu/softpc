@@ -490,3 +490,64 @@ The standalone run neither builds nor changes NTVDM64.
 Templates against XP +529/-1163, 326 U0, 245 U3. Against peer +487/-1123, 290 U0.
 Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
 SHA-256 `eb072b933fe57f8caf187976a285a0a570088613b8ae3e00c48d7a3e417e42f8`.
+
+### S6 P6 LF input and production evidence review
+
+The owner took over the pending LF change for audit and delivery.
+Remove the checkout list and second materialization pass. P5 Git hashes
+match all 34 compiler inputs. The 22 former CRLF bodies reconstructed
+from those bytes match the P5 checkout hashes. GCC preprocessing with
+the release flags yields identical output for each pair. The remaining
+12 inputs already used LF. Original blobs and renderer stay pinned.
+
+All 442 ordinary bodies match the manifest. Since S4 only the 34 expanded
+units left that tree. Reuse the selected-arm projection. Its 240 purpose
+rows cover 612 U0 blocks once each with matching per-file line counts.
+Recount all 38 template paths. Against XP +507/-1163, 325 U0 and 244 U3.
+Against peer 99f58576d +465/-1123, 289 U0 and 213 U3. Both comparisons
+lose one point and 22 lines. This is a build representation change.
+
+#### Evidence limits
+
+The two CPU archives reference three read and six write glue functions.
+See ega_read.c 197–205 and ega_writ.c 94–107. Neither references DWORD
+or backward glue. For each template U0 use its enclosing rule. Start
+with every non-DWORD, non-backward rule and follow named rule references
+transitively, including forward calls into backward helpers. Check direct
+references outside generated units and evidfunc tables separately.
+
+| Rule group lacking a demonstrated product path | IDs | U0 | Lines |
+| --- | --- | ---: | ---: |
+| DWORD reads | 2089, 2093, 2097, 2101, 2105, 2109, 2117 | 15 | 32 |
+| ModeX DWORD writes and fills | 2636–2639, 2654–2657, 2672–2675, 2690–2693 | 44 | 104 |
+| Copy DWORD | 2702–2703 | 17 | 101 |
+| Backward string reads | 2119, 2122–2124 | 29 | 74 |
+| Backward moves | 2706, 2708, 2712, 2714, 2718, 2720, 2724, 2726, 2729 | 31 | 353 |
+
+These 136 points and 664 lines are review scope. Direct rule tests
+demonstrate behavior but bypass product dispatch. Of the 97 P5 template
+line replacements, 53 are DWORD changes. Before any rollback decide
+whether the entire vector is a supported contract. Recheck indirect
+bindings and nested continuations. Keep the seven partial entry clears
+while their consumers remain. No device rule changes in P6.
+
+Question the archive-only reads of Currently_emulated_video_mode,
+reset_was_by_kbd, current_light_pattern and real_mode_ticks_in_a_row.
+The current mode has direct test observers. The keyboard fields have
+writers and the timer counter has no increment in selected sources.
+Also distinguish pending_8042 and pending_8042_value. The consumer
+in keyba.c exists but no selected non-restore producer sets the flag
+true. Likewise timer.c reads hack_active but only restore can enable it.
+Verify stream compatibility before changing capture or restore. Several
+assignments share a line or block with live state, so they cannot be
+counted as independent removable U0 blocks.
+
+Restoring the original IFN1 use in vglfunc.c fails GCC declaration
+parsing. Removing the local BIGWIN undef in nt_cga.c selects excluded
+bodies. Keep both. The prior [array measurements](m9-runtime-performance-investigation.md#measured-stack-array-candidate)
+support local storage in the measured access paths. They do not establish
+an individual speedup for each rule or a guest-wide performance gain.
+
+Two cached x86 builds, stale stamp rejection and publication succeeded.
+All 182 units and 16 checks passed. Published SHA-256
+`f387e734fe13b69bd22e43d8acaf87df557ce13f4c006adac2fa509c88d9a12b`.

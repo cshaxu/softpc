@@ -27,8 +27,8 @@ endforeach()
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/cvid-inputs.txt" CONTENT "${cvid_inputs}")
 add_custom_command(OUTPUT ${SOFTPC_CVIDC_RULE_SOURCES}
     COMMAND "${CMAKE_COMMAND}" "-DINPUT=${cvid_input}" "-DOUTPUT=${cvid_output}"
-        -P "${CMAKE_CURRENT_LIST_DIR}/MaterializeCvid.cmake"
-    DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/cvid-inputs.txt" ${cvid_inputs} "${CMAKE_CURRENT_LIST_DIR}/MaterializeCvid.cmake"
+        -P "${CMAKE_CURRENT_LIST_DIR}/mvdm-templates/render.cmake"
+    DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/cvid-inputs.txt" ${cvid_inputs}
         "${CMAKE_CURRENT_LIST_DIR}/mvdm-templates/render.cmake"
     COMMENT "Rendering C-VID rules" VERBATIM)
 add_custom_target(cvid-sources DEPENDS ${SOFTPC_CVIDC_RULE_SOURCES})

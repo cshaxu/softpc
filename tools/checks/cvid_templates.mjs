@@ -40,6 +40,7 @@ function verify(dir, column) {
     assert.deepEqual(fs.readdirSync(dir).filter(x => x.endsWith('.c')).sort(), names);
     for (const row of rows) {
         const bytes = read(join(dir, row[0]));
+        assert(!bytes.includes(13), row[0] + ' must use LF');
         const digest = column === 1 ? createHash('sha1').update('blob ' + bytes.length + '\0')
             .update(bytes).digest('hex') : sha(bytes);
         assert.equal(digest, row[column], row[0]);
@@ -48,7 +49,7 @@ function verify(dir, column) {
 
 const fixture = fs.mkdtempSync(join(dirname(built), 'cvid-test-'));
 try {
-    verify(built, 3);
+    verify(built, 2);
     for (const variant of ['original', 'new']) {
         const out = join(fixture, variant);
         cmake(['-DINPUT=' + join(templates, variant, 'cvidc'), '-DOUTPUT=' + out, '-P', renderer]);
@@ -56,7 +57,7 @@ try {
     }
 
     // Exercise the real dependency graph without changing the production tree.
-    for (const path of [templates + '/new', renderer, 'tools/CvidSources.cmake', 'tools/MaterializeCvid.cmake'])
+    for (const path of [templates + '/new', renderer, 'tools/CvidSources.cmake'])
         fs.cpSync(join(root, path), join(fixture, path), { recursive: true });
     fs.writeFileSync(join(fixture, 'CMakeLists.txt'),
         'cmake_minimum_required(VERSION 3.23)\nproject(roundtrip NONE)\ninclude(tools/CvidSources.cmake)\n');
@@ -69,20 +70,20 @@ try {
     const compile = failure => cmake(['--build', build, '--target', 'cvid-sources'], failure);
     cmake(['-S', fixture, '-B', build, '-G', generator]);
     compile();
-    verify(output, 3);
+    verify(output, 2);
     const times = () => names.map(name => fs.statSync(join(output, name)).mtimeMs);
     const before = times();
     compile();
     assert.deepEqual(times(), before);
     fs.unlinkSync(file);
     compile();
-    verify(output, 3);
+    verify(output, 2);
     fs.appendFileSync(unit, '/* probe */\n');
     compile();
     assert.match(read(file, 'utf8'), /\/\* probe \*\/\s*$/);
     fs.writeFileSync(unit, source);
     compile();
-    verify(output, 3);
+    verify(output, 2);
     const tool = join(fixture, renderer);
     fs.appendFileSync(tool, '\nmessage(FATAL_ERROR "renderer probe")\n');
     compile(/renderer probe/);
@@ -94,7 +95,7 @@ try {
     compile(/Unresolved template/);
     fs.unlinkSync(unit);
     compile(/Expected 34 C-VID/);
-    console.log('C-VID XP, Git, checkout, regeneration, cache and negative controls passed');
+    console.log('C-VID XP, LF compiler inputs, regeneration, cache and negative controls passed');
 } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
 }

@@ -1,6 +1,5 @@
 path	XP_added	XP_deleted	U0	U3	peer_added	peer_deleted	peer_U0	peer_U3	purpose
 cvidc/clear.tpl	2	0	1	1	0	0	0	0	Zero exactly the specified IUH slots on entry
-cvidc/crlf.txt	22	0	1	1	22	0	1	1	Exact checkout endings
 cvidc/enter.tpl	1	1	1	1	0	0	0	0	Bind caller-local storage
 cvidc/frame.tpl	1	0	1	1	0	0	0	0	Bounded invocation storage
 cvidc/leave.tpl	0	1	1	1	0	0	0	0	Restore parent pointers without freeing automatic storage

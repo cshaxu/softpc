@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T101 S6 is verified through P5 and awaits acceptance. T101 remains open.
+M9 T101 S6 is verified through P6 and awaits acceptance. T101 remains open.
 S1 through [S5](../history/M9-T101-S5-cvid-templates.md) are closed.
 Td S25 awaits acceptance.
 
@@ -16,7 +16,8 @@ Td S25 awaits acceptance.
 | Non-goals | No peer edits, external dependencies, release architecture changes or unrelated host work. |
 | Reference Baseline | 7f6580ad, peer 716f535e0, fixed XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
 | Candidate Proposal | [Joint audit](../proposals/m9-x86-xp-reduction.md#s6-joint-c-vid-review) |
-| Files And ABI Surface | C-VID templates, rule tests and exact byte gates. No new ABI. |
+| Files And ABI Surface | C-VID templates, rule tests, LF generation and exact byte gates. No new ABI. |
+| Owner Follow-up | 你应该撤掉crlf.txt，统一成LF |
 | Applicable Rules | Execution, architecture, coding, documentation, source research and template comparison. |
 | Verification | Isolated XP controls, direct reads, dirty ranges and plane vectors. Full cached x86 build, stamp control, publication, all units and checks per P. |
 | Expected Markers | Correct bytes, live frames and dirty spans, no unproved original rollback. |
@@ -34,7 +35,7 @@ published x86 softpc32.exe and passed 198 cases. Keep the 442 ordinary
 paths of the [S4 directory ledger](../etc/evidence/softpc/m9-t101-s4-dir.tsv)
 and [roles](../etc/evidence/softpc/m9-t101-s4-sites.tsv), excluding the
 34 expanded rule rows. Add the complete [template union](../etc/evidence/softpc/m9-t101-s6-templates.tsv)
-once. Total 481 paths, 90 different, +3614/-3770 in 938 U0 and 637 U3.
+once. With the checkout list removed, 480 paths, 89 different, +3592/-3770 in 937 U0 and 636 U3.
 Only ordinary mirror paths exclude inactive bodies, #error and #line.
 The [comparison rules](../../tools/mvdm-templates/README.md#comparison)
 preserve all template bytes.

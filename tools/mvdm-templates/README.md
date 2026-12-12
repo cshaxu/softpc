@@ -7,10 +7,9 @@ Only normal entries bind storage. Continuations stay in the rule body.
 
 The root [target](../CvidSources.cmake) owns the 34 outputs in each
 build tree's generated/cvidc directory. Both CPU profiles consume these
-same bytes. The renderer emits the LF Git bodies. The
-[checkout step](../MaterializeCvid.cmake) uses new/cvidc/crlf.txt to
-materialize the 22 recorded CRLF files. The other 12 retain LF. No rule
-patches, external sources, alternate compiler inputs or metadata copies.
+same bytes. The shared renderer writes all 34 compiler inputs directly
+with LF endings. The build and standalone render use the same SHA-256
+values. The S5 checkout hashes remain historical migration evidence.
 
 Run the full cached x86 build and then the independent checks from the root.
 
