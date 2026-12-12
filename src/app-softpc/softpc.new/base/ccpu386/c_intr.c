@@ -476,7 +476,6 @@ IFN4(
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #else /* !PIG */
-#line 499
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif /* SYNCH_TIMERS */

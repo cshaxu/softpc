@@ -183,11 +183,9 @@ static q_ev_handle handle_for_outa_event[NUM_PARALLEL_PORTS];
 #define STATE_READY     0
 #define STATE_OUT       1
 #define STATE_OUTA      2
-#line 212
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 217
 
 /*
  * State transitions:
@@ -507,12 +505,10 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
 #endif // !NEC_98
-#line 660
 
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
-#line 670
 				       /*
 				 	* Send the stored internal buffer to
 				 	* the printer
@@ -584,10 +580,8 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
 #endif // !NEC_98
-#line 753
 
 #ifndef NEC_98
-#line 754
 #ifndef	PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -805,12 +799,10 @@ const softpc_device_parallel_controller_state *state_in;
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
 #endif // !NEC_98
-#line 1026
 
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
-#line 1063
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"

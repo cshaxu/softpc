@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P40 verified)
+## Current mirror-diff inventory (P41 verified)
 
-P40 removes 31 redundant line controls in ten mirror files.
+P41 removes 50 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28726/-62844/6738 -> +28695/-62844/6718. Historical hunk IDs remain frozen.
++28695/-62844/6718 -> +28645/-62844/6718. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1635,11 +1635,11 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 
 | Mirror path | XP-added lines | XP-deleted lines | Context-3 hunks |
 | --- | ---: | ---: | ---: |
-| base/bios/bootstra.c | 10 | 28 | 5 |
+| base/bios/bootstra.c | 9 | 28 | 5 |
 | base/bios/cmos_bis.c | 2 | 6 | 1 |
 | base/bios/equipmnt.c | 2 | 6 | 1 |
 | base/bios/mem_size.c | 3 | 7 | 1 |
-| base/bios/reset.c | 72 | 864 | 34 |
+| base/bios/reset.c | 69 | 864 | 34 |
 | base/bios/rom_basc.c | 2 | 6 | 1 |
 | base/bios/slave_bs.c | 4 | 8 | 2 |
 | base/bios/tape_io.c | 32 | 254 | 15 |
@@ -1649,8 +1649,8 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/c_bsic.h | 1 | 0 | 1 |
 | base/ccpu386/c_debug.c | 47 | 0 | 4 |
 | base/ccpu386/c_debug.h | 3 | 0 | 1 |
-| base/ccpu386/c_intr.c | 21 | 43 | 9 |
-| base/ccpu386/c_main.c | 246 | 461 | 66 |
+| base/ccpu386/c_intr.c | 20 | 43 | 9 |
+| base/ccpu386/c_main.c | 244 | 461 | 66 |
 | base/ccpu386/c_main.h | 4 | 17 | 3 |
 | base/ccpu386/c_mem.h | 9 | 18 | 3 |
 | base/ccpu386/c_oprnd.h | 29 | 14 | 10 |
@@ -1663,11 +1663,11 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/c_tlb.c | 66 | 107 | 5 |
 | base/ccpu386/c_tsksw.c | 10 | 9 | 5 |
 | base/ccpu386/c_xcptn.c | 20 | 53 | 13 |
-| base/ccpu386/c_xfer.c | 4 | 20 | 2 |
+| base/ccpu386/c_xfer.c | 3 | 20 | 2 |
 | base/ccpu386/c_xtrn.c | 1 | 1 | 1 |
-| base/ccpu386/call.c | 14 | 34 | 7 |
+| base/ccpu386/call.c | 12 | 34 | 7 |
 | base/ccpu386/ccpupig.h | 1 | 154 | 1 |
-| base/ccpu386/ccpusas4.c | 77 | 60 | 19 |
+| base/ccpu386/ccpusas4.c | 76 | 60 | 19 |
 | base/ccpu386/ccpusas4.h | 1 | 1 | 1 |
 | base/ccpu386/cpu4gen.h | 442 | 1562 | 2 |
 | base/ccpu386/fpu.c | 18 | 48 | 9 |
@@ -1690,9 +1690,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/shrd.c | 1 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
 | base/ccpu386/zfrsrvd.c | 22 | 2 | 4 |
-| base/comms/com.c | 331 | 2574 | 72 |
-| base/comms/printer.c | 148 | 432 | 31 |
-| base/comms/printer_.c | 17 | 63 | 7 |
+| base/comms/com.c | 301 | 2574 | 72 |
+| base/comms/printer.c | 140 | 432 | 31 |
+| base/comms/printer_.c | 16 | 63 | 7 |
 | base/comms/rs232_io.c | 7 | 18 | 4 |
 | base/cvidc/ev_glue.c | 4 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
@@ -4257,3 +4257,69 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 81.04 s and 15 gates in 8.30 s. Built Dec 11 2026 20:47:01. SHA-256 `a858aad83ceb630e3df8a9092736d5cd466c4ed95ebcb6884287a164201abfaa`
 - x64 passed 182 units in 134.32 s and 15 gates in 10.75 s. Built Dec 11 2026 20:46:57. SHA-256 `830f574d3e9994e5ede14d3109a9c2186c3beb76e087bb75230c175b595f07b8`
+
+## P41 source position verification
+
+Parent 7a1683fa. The table identifies physical lines in that parent.
+Every entry removes an XP-absent line directive. The reset either has no output before the next active reset or
+already agrees with the incoming line after earlier withdrawals. The comparison checks all withdrawals together within each file.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/bios/bootstra.c | 6 | 1 | +10/-28/5 | +9/-28/5 |
+| base/bios/reset.c | 901, 906, 911 | 3 | +72/-864/34 | +69/-864/34 |
+| base/ccpu386/c_intr.c | 479 | 1 | +21/-43/9 | +20/-43/9 |
+| base/ccpu386/c_main.c | 527, 4307 | 2 | +246/-461/66 | +244/-461/66 |
+| base/ccpu386/c_xfer.c | 146 | 1 | +4/-20/2 | +3/-20/2 |
+| base/ccpu386/call.c | 254, 310 | 2 | +14/-34/7 | +12/-34/7 |
+| base/ccpu386/ccpusas4.c | 297 | 1 | +77/-60/19 | +76/-60/19 |
+| base/comms/com.c | 84, 124, 242, 252, 311, 559, 626, 629, 666, 681, 701, 719, 731, 754, 787, 793, 889, 944, 962, 986, 1026, 1040, 1083, 1094, 1409, 1450, 1510, 1938, 2152, 2157 | 30 | +331/-2574/72 | +301/-2574/72 |
+| base/comms/printer.c | 186, 190, 510, 515, 587, 590, 808, 813 | 8 | +148/-432/31 | +140/-432/31 |
+| base/comms/printer_.c | 195 | 1 | +17/-63/7 | +16/-63/7 |
+
+For the C files, each site emitted its own scratch pragma immediately
+before the original reset on every actual GCC command. Separate unmarked
+pairs used the same scratch filename and original quote directory.
+All 40 x86/x64 command pairs matched under -E -dD -dI, including
+macro definitions, include directives, filenames and logical positions of
+every nonblank output line after interpreting line markers.
+
+Separate marker runs identified every executed reset in each file under
+the two CPU profiles on both hosts. Between each pair in the table below,
+the first reset has no nonblank output before the second reset replaces
+it. This includes macro definitions and include directives. EOF terminates
+the file. Equality entries instead already have the required incoming
+position. Joint entries become equal after earlier withdrawals. The
+unmarked comparison verifies the combined effect including skipped arms.
+
+| File | Superseded reset -> next active reset | Equal | Joint |
+| --- | --- | --- | --- |
+| base/bios/bootstra.c | 6 -> 52 | - | - |
+| base/bios/reset.c | 901 -> 916, 906 -> 916, 911 -> 916 | - | - |
+| base/ccpu386/c_intr.c | 479 -> 483 | - | - |
+| base/ccpu386/c_main.c | 527 -> 532, 4307 -> 4312 | - | - |
+| base/ccpu386/c_xfer.c | 146 -> 157 | - | - |
+| base/ccpu386/call.c | 254 -> 265, 310 -> 321 | - | - |
+| base/ccpu386/ccpusas4.c | 297 -> 302 | - | - |
+| base/comms/com.c | 84 -> 88, 124 -> 128, 242 -> 257, 252 -> 257, 311 -> 322, 559 -> 565, 626 -> 633, 629 -> 633, 666 -> 670, 681 -> 685, 701 -> 705, 719 -> 723, 731 -> 735, 754 -> 758, 787 -> 797, 793 -> 797, 889 -> 893, 944 -> 948, 962 -> 966, 986 -> 990, 1026 -> 1030, 1040 -> 1044, 1083 -> 1099, 1094 -> 1099, 1409 -> 1414, 1450 -> 1456, 1510 -> 1515, 1938 -> 1943, 2152 -> 2169, 2157 -> 2169 | - | - |
+| base/comms/printer.c | 186 -> 219, 190 -> 219, 510 -> 523, 515 -> 523, 587 -> 595, 590 -> 595, 808 -> EOF, 813 -> EOF | - | - |
+| base/comms/printer_.c | 195 -> EOF | - | - |
+
+The P40 repeat scan left 35 equality positions. A subsequent pass over
+92 C files adds 128 superseded resets and one further equality after
+removing intervening controls. All positions in these tables use the
+physical numbers of the parent, including the P40 reductions.
+
+Pending from this set, 114 in 31 files.
+
+Ten mirror paths, +0/-50. No tests or non-mirror sources changed.
+50 points removed. XP +28695/-62844/6718 -> +28645/-62844/6718.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 83.44 s and 15 gates in 8.30 s. Built Dec 11 2026 20:52:48. SHA-256 `4047a3658045e1df8e97e4ca501a548aeaf6892f3f3a0d2c9b6cd513002d85f1`
+- x64 passed 182 units in 136.90 s and 15 gates in 10.27 s. Built Dec 11 2026 20:52:44. SHA-256 `98298ee7a27c726ef60533ab79124a0b04dbaee4776af41edcbe7d0d9997bdff`

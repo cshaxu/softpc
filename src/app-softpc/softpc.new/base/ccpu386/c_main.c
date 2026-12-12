@@ -524,7 +524,6 @@ IMPORT VOID dispatch_q_event();
 #else	/* SFELLOW */
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
-#line 537
 
 #ifdef SFELLOW
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
@@ -4304,7 +4303,6 @@ TYPEFF_3:
 #else	/* SFELLOW */
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
-#line 4443
 
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"

@@ -192,7 +192,6 @@ extern  void  host_lpt_dos_close(int);
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #endif
-#line 228
 
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: NTVDM"

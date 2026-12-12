@@ -898,17 +898,14 @@ void reset()
 #ifdef SOFTWIN_API
 #error "Unsupported SoftPC mirror configuration: SOFTWIN_API"
 #endif
-#line 1242
 
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
-#line 1247
 
 #ifdef LIM
 #error "Unsupported SoftPC mirror configuration: LIM"
 #endif /* LIM */
-#line 1281
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"

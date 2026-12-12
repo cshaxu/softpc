@@ -81,7 +81,6 @@ LOCAL UTINY selectBits[4] = { 0x1f, 0x3f, 0x7f, 0xff } ;
  *	These variables are used to prevent multiple quick events or batches
  *	running at once on a single adapter.
  */
-#line 88
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
@@ -121,7 +120,6 @@ static struct ADAPTER_STATE
 #ifdef IRET_HOOKS
 #error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* IRET_HOOKS */
-#line 168
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
@@ -239,7 +237,6 @@ unsigned long TX_delay[] =
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* !PROD */
-#line 221
 /*
  * =====================================================================
  * Other variables
@@ -249,7 +246,6 @@ unsigned long TX_delay[] =
 #if !defined(PROD) || defined(SHORT_TRACE)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif /* !PROD || SHORT_TRACE */
-#line 299
 
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
@@ -308,7 +304,6 @@ LOCAL void next_batch IPT1(long, l_adapter);
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
 #endif // NEC_98
-#line 391
 
 /*
  * =====================================================================
@@ -556,7 +551,6 @@ static void do_wait_on_send IFN1(long, adapter)
 }
 #endif
 #endif // NEC_98
-#line 755
 
 
 #if defined(NEC_98)
@@ -623,10 +617,8 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
-#line 1181
 
 #ifndef NTVDM
-#line 1182
 #ifdef IRET_HOOKS
 #error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #else /* IRET_HOOKS */
@@ -663,7 +655,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1241
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -678,7 +669,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1268
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -698,7 +688,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1299
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -716,7 +705,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1334
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -728,7 +716,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1357
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -751,7 +738,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1396
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -784,13 +770,11 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #else
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* ifndef NTVDM */
-#line 1490
 
 
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1500
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -886,7 +870,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1628
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -941,7 +924,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1702
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -959,7 +941,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1756
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -983,7 +964,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1804
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -1023,7 +1003,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1866
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -1037,7 +1016,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
-#line 1891
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -1080,7 +1058,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #ifdef IRET_HOOKS
 #error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* of ifdef IRET_HOOKS */
-#line 2053
 
 /*
  * =====================================================================
@@ -1091,7 +1068,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
-#line 2117
 
 #ifdef  NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -1406,7 +1382,6 @@ static word valid_latches[] =
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
-#line 2665
 #if !defined(PROD) || defined(IRET_HOOKS)
 #error "Unsupported SoftPC mirror configuration: non-PROD or IRET_HOOKS"
 #endif /* !PROD or IRET_HOOKS*/
@@ -1447,7 +1422,6 @@ static int no_valid_latches =
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 2760
 
 
 #if defined(NEC_98)
@@ -1507,7 +1481,6 @@ static void set_baud_rate IFN1(int, adapter)
 #line 2835
 }
 #endif // NEC_98
-#line 2836
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -1935,7 +1908,6 @@ void com2_flush_printer IFN0()
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 3462
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -2149,12 +2121,10 @@ void com_close IFN1(int, adapter)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
-#line 3954
 
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
-#line 3991
 
 
 

@@ -3,7 +3,6 @@
 #ifdef SECURE
 #error "Unsupported SoftPC mirror configuration: SECURE"
 #endif
-#line 7
 /*
  * VPC-XT Revision 1.0
  *
