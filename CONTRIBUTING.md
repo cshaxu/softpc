@@ -14,8 +14,8 @@ generated sources, tests, logs, captures, and disposable media. Only
 `build/.ccache/` and `build/.ninja/` are reusable caches; all other children
 are removed when their owning work ends, following the execution rules.
 The only
-user-facing deliverables are `assets/binary/softpc32.exe`,
-`assets/binary/softpc64.exe`, and their adjacent `softpc.ini`. Reusable guest
+user-facing deliverables are `assets/binary/softpc32.exe`
+and its adjacent `softpc.ini`. Reusable guest
 media belongs in `assets/media/`. The fixed original ROMs remain embedded from
 `src/app-softpc/softpc.new/roms/`; the package has no external-ROM directory.
 

@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.23)
+if(DEFINED SOFTPC_ARTIFACT_ARCHITECTURE AND NOT SOFTPC_ARTIFACT_ARCHITECTURE STREQUAL "x86")
+    message(FATAL_ERROR "SoftPC supports only x86")
+endif()
 include(tools/build_cache.cmake)
 project(softpcvm LANGUAGES C RC)
 
@@ -18,33 +21,18 @@ set_source_files_properties(src/app-softpc/compat/video.c PROPERTIES COMPILE_OPT
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-# SoftPC's selected CPU_40_STYLE machine is supported as either an x86 or
-# x64 host build.  Keep the host word size explicit: historical code must use
-# ULONG_PTR/IUH at host-pointer boundaries, never assume that ULONG is a
-# pointer.  A 32-bit CMake toolchain selects x86; a native 64-bit toolchain
-# selects x64 without changing the guest machine profile.
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-    message(FATAL_ERROR "SoftPC requires a 32-bit or 64-bit host pointer model")
+include(CheckCSourceCompiles)
+check_c_source_compiles("
+#if !defined(__i386__) && !defined(_M_IX86)
+#error Expected x86
+#endif
+int main(void) { return 0; }" SOFTPC_TARGET_I386)
+if(NOT SOFTPC_TARGET_I386 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+    message(FATAL_ERROR "SoftPC requires a 32-bit x86 toolchain")
 endif()
-math(EXPR SOFTPC_HOST_POINTER_BITS "${CMAKE_SIZEOF_VOID_P} * 8")
-message(STATUS "SoftPC host pointer width: ${SOFTPC_HOST_POINTER_BITS}-bit")
-set(SOFTPC_ARTIFACT_ARCHITECTURE "${SOFTPC_ARTIFACT_ARCHITECTURE}" CACHE STRING
-    "Declared package architecture: x86 or x64")
-if(NOT SOFTPC_ARTIFACT_ARCHITECTURE STREQUAL "")
-    if(NOT SOFTPC_ARTIFACT_ARCHITECTURE MATCHES "^(x86|x64)$")
-        message(FATAL_ERROR "SOFTPC_ARTIFACT_ARCHITECTURE must be x86 or x64")
-    endif()
-    if((CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT SOFTPC_ARTIFACT_ARCHITECTURE STREQUAL "x86")
-        OR (CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT SOFTPC_ARTIFACT_ARCHITECTURE STREQUAL "x64"))
-        message(FATAL_ERROR "SOFTPC_ARTIFACT_ARCHITECTURE does not match the selected compiler")
-    endif()
-endif()
-# MSYS2's windres can otherwise infer the host architecture rather than the
-# selected C toolchain.  Resources are linked into every x86 executable, so
-# make the COFF target explicit.
-if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-    set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} --target=pe-i386")
-endif()
+set(SOFTPC_HOST_POINTER_BITS 32)
+# windres otherwise infers the host architecture.
+set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} --target=pe-i386")
 
 set(SOFTPC_FIRMWARE_RESOURCE
     "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/product/firmware.rc")
@@ -125,16 +113,6 @@ file(GLOB SOFTPC_CVIDC_RULE_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/sinit*.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/sevid*.c")
 
-# C-VID generated rules keep their original 32-bit rule-register layout, but
-# their checked-in source now names the native-width GDP access boundary.
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    set_source_files_properties(
-        ${SOFTPC_CVIDC_RULE_SOURCES}
-        src/app-softpc/softpc.new/base/cvidc/j_c_lang.c
-        src/app-softpc/softpc.new/base/cvidc/ev_glue.c
-        src/app-softpc/softpc.new/base/cvidc/vglfunc.c
-        PROPERTIES COMPILE_DEFINITIONS CVIDC_RULE_WORD=1)
-endif()
 set_source_files_properties(src/app-softpc/softpc.new/base/bios/reset.c PROPERTIES
     COMPILE_OPTIONS "-iquote${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/compat/bios")
 add_library(softpc-ccpu-core OBJECT
@@ -334,11 +312,7 @@ target_link_libraries(softpcvm PRIVATE x86-ibmpc-product types storage)
 
 # Build and test a candidate before the publication tool touches the distribution.
 set(SOFTPC_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/package")
-if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-    set(SOFTPC_LAUNCHER_NAME softpc32)
-else()
-    set(SOFTPC_LAUNCHER_NAME softpc64)
-endif()
+set(SOFTPC_LAUNCHER_NAME softpc32)
 file(MAKE_DIRECTORY "${SOFTPC_OUTPUT_DIRECTORY}")
 set_target_properties(softpcvm PROPERTIES
     OUTPUT_NAME "${SOFTPC_LAUNCHER_NAME}"
@@ -966,18 +940,13 @@ target_compile_definitions(softpc-package-smoke PRIVATE
 if(WIN32)
     target_link_libraries(softpc-package-smoke PRIVATE user32)
 endif()
-if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-    set(SOFTPC_TEST_WIDTH_LABEL x86)
-else()
-    set(SOFTPC_TEST_WIDTH_LABEL x64)
-endif()
 add_test(NAME "integration/app-softpc/package_smoke" COMMAND "${CMAKE_COMMAND}"
     "-DPROGRAM=$<TARGET_FILE:softpc-package-smoke>" -P "${CMAKE_SOURCE_DIR}/tools/Run-PackageTest.cmake")
 add_test(NAME "integration/app-softpc/package_smoke/compact_console" COMMAND "${CMAKE_COMMAND}"
     "-DPROGRAM=$<TARGET_FILE:softpc-package-smoke>" -DMODE=--compact-console
     -P "${CMAKE_SOURCE_DIR}/tools/Run-PackageTest.cmake")
 set_tests_properties("integration/app-softpc/package_smoke" "integration/app-softpc/package_smoke/compact_console" PROPERTIES
-    LABELS "integration;app-softpc;desktop;${SOFTPC_TEST_WIDTH_LABEL}"
+    LABELS "integration;app-softpc;desktop;x86"
     TIMEOUT 105
     RESOURCE_LOCK "softpc-package-desktop"
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")

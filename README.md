@@ -5,7 +5,7 @@ SP1. It runs the original software CPU, BIOS and device logic with a small
 compatibility host and shared runtime/UI components. It does not require an
 NTVDM host process or hardware virtualization.
 
-The current application targets **32-bit and 64-bit Windows**. It has been used
+SoftPC ships as a **32-bit x86 Windows application**. It has been used
 with MS-DOS, Windows 3.1 and Windows 95. There is one machine configuration;
 users select memory, media and presentation rather than a machine model.
 
@@ -26,11 +26,10 @@ Clone the repository, then launch the checked-in package on Windows:
 ```bat
 git clone https://github.com/cshaxu/softpc.git
 cd softpc
-assets\binary\softpc64.exe
+assets\binary\softpc32.exe
 ```
 
-Use `softpc32.exe` for the 32-bit package. Both executables load the
-`softpc.ini` beside them and accept no command-line arguments. Relative media
+SoftPC loads the adjacent `softpc.ini` and accepts no command-line arguments. Relative media
 paths in the INI are resolved from its directory.
 
 At the monitor prompt, enter `start`. The checked-in configuration attaches the
@@ -94,21 +93,20 @@ The original serial and printer controllers can write to files configured with
 
 ## Build
 
-Double-click [tools/Build.cmd](tools/Build.cmd) to build and publish **both**
-`assets/binary/softpc32.exe` and `softpc64.exe`. The entry uses cmd.exe and CMake
+Double-click [tools/Build.cmd](tools/Build.cmd) to build and publish
+`assets/binary/softpc32.exe`. The entry uses cmd.exe and CMake
 presets, without PowerShell. Its window stays open to show the result.
 
 The following tools must be available on the Windows PATH:
 
 - CMake, Ninja and ccache;
-- x64 MinGW GCC as `gcc`;
 - x86 MinGW GCC as `i686-w64-mingw32-gcc`;
-- the matching resource compiler and binutils for both toolchains.
+- the matching resource compiler and binutils.
 
-Close running package executables before building. The script preserves the
+Close the packaged application before building. The script preserves the
 adjacent INI, media and snapshots, and refreshes the embedded build timestamp.
-Both candidates are built and checked before CMake deploys the pair. Publication
-verifies both deployed SHA-256 digests and restores the previous files on failure.
+CMake checks the staged i386 PE header, verifies the deployed SHA-256
+digest and restores the previous executable on failure.
 If interrupted, preserve `build/publish-transaction` and recover from the repo root:
 
 ```bat
@@ -122,38 +120,37 @@ For automation:
 tools\Build.cmd --no-pause
 ```
 
-Exit code zero means both packages were deployed and verified. **This does not run tests.**
+Exit code zero means the package was deployed and verified. **This does not run tests.**
 
-For a direct cached candidate build of one architecture:
+For a direct cached candidate build:
 
 ```bat
-cmake --preset ninja-ccache-gcc-x64-release
-cmake --build --preset ninja-ccache-package-x64
+cmake --preset ninja-ccache-gcc-x86-release
+cmake --build --preset ninja-ccache-package-x86
 ```
 
 The result is under the selected build tree's `package/` directory. Use
-`Build.cmd` to publish. Replace `x64` with `x86` for the other architecture. The corresponding plain
+`Build.cmd` to publish. The corresponding plain
 `ninja-gcc-*` / `ninja-package-*` presets are available without ccache.
 [CMakePresets.json](CMakePresets.json) is the exact command/configuration source.
 
-Reusable build trees are `build/.ninja/gcc-x86-release/` and
-`build/.ninja/gcc-x64-release/`; compiler cache is `build/.ccache/` with a 5 GB
+The build tree is `build/.ninja/gcc-x86-release/`. The compiler cache is
+`build/.ccache/` with a 5 GB
 limit. Other build-directory content is disposable task output. See
 [build hygiene](docs/rules/EXECUTION.md#changed-path-accounting-and-build-hygiene)
 for cleanup ownership and the existing cleanup tool.
 
 ## Test
 
-Build the test targets, then run the background suite for each architecture:
+Build the test targets, then run the background suite:
 
 ```bat
-cmake --preset ninja-ccache-gcc-x64-release
-cmake --build --preset ninja-ccache-tests-x64
-ctest --preset ninja-ccache-test-x64
+cmake --preset ninja-ccache-gcc-x86-release
+cmake --build --preset ninja-ccache-tests-x86
+ctest --preset ninja-ccache-test-x86
 ```
 
-Again, replace `x64` with `x86` for the other package. These presets include
-unit tests, repository gates and background integration tests, but **exclude
+These presets include unit tests, repository gates and background integration tests, but **exclude
 native desktop and audio tests**. To include the latter, keep an interactive
 Windows desktop or RDP session connected with the required audio/MIDI devices
 available. The two native package tests run the build-tree candidate with an
@@ -168,12 +165,11 @@ or set `SOFTPC_HEADLESS_RUN` to a local copy. Both paths verify the same digest.
 Run the native suites separately:
 
 ```bat
-ctest --test-dir build/.ninja/gcc-x64-release -L "desktop|native_audio" -j 1 --output-on-failure
 ctest --test-dir build/.ninja/gcc-x86-release -L "desktop|native_audio" -j 1 --output-on-failure
 ```
 
-A complete dual-architecture run requires both background suites and both native
-suites. Native tests require their real host devices and session; the background
+A complete run requires the background and native suites. Native tests
+require their real host devices and session. The background
 suite alone is not a complete integration run.
 
 ## Source and documentation

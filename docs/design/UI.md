@@ -2,7 +2,7 @@
 
 ## Direct Launch
 
-`softpc32.exe` and `softpc64.exe` read only the adjacent `softpc.ini`. They do
+`softpc32.exe` reads only the adjacent `softpc.ini`. It does
 not accept command-line arguments. Startup opens the monitor console and does
 not automatically run the guest.
 

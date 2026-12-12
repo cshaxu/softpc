@@ -128,9 +128,9 @@ not bypass the VM public boundary.
 
 The complete `build/` tree is ignored. Only `build/.ccache/` and
 `build/.ninja/` persist across completed work. Shipped Ninja presets use
-`.ninja/gcc-x64-release/` and `.ninja/gcc-x86-release/`, including OBJ/archive,
+`.ninja/gcc-x86-release/`, including OBJ/archive,
 CMake metadata and Ninja dependency/log state. Optional ccache uses the same
-architecture trees; generated launch commands fix its data and temporary
+build tree; generated launch commands fix its data and temporary
 directories beneath `.ccache/`, bounded to 5 GB. Configure requires Ninja trees
 below `.ninja/` but does not prescribe custom compiler/configuration names.
 No user-wide cache is a build
@@ -139,7 +139,7 @@ work, not alternative retained caches. No M/T/S/P trees or raw evidence may be
 hidden under the two reusable roots. Cleanup and closure checks follow
 [Execution Rules](../rules/EXECUTION.md#changed-path-accounting-and-build-hygiene).
 The only user-facing package is
-`assets/binary/`: `softpc32.exe`, `softpc64.exe`, and their adjacent fixed
+`assets/binary/`: `softpc32.exe` and its adjacent fixed
 `softpc.ini`. That INI may use absolute paths or paths relative to
 `assets/binary/`; the supplied default uses `../media/`. Reusable guest media
 belongs in `assets/media/`. The fixed original ROM set remains embedded from
@@ -147,14 +147,14 @@ its source-mirror location `src/app-softpc/softpc.new/roms/`; no external-ROM as
 contract exists.
 Repository-root executables and sibling `build-*` directories are forbidden.
 
-The two GNU package presets explicitly select Release with `-O3 -DNDEBUG`,
+The GNU package presets explicitly select Release with `-O3 -DNDEBUG`,
 including when reusing an existing build cache. Tests separately undefine
 NDEBUG so their operations and assertions remain live in optimized builds.
 
-Default `ctest --preset test-x64` and `test-x86` run background tests only
-with a bounded eight-way schedule: they exclude `desktop|native_audio`. Real
+Default `ctest --preset test-x86` runs background tests only
+with a bounded eight-way schedule: it excludes `desktop|native_audio`. Real
 Window/Console tests use explicit
-`test-desktop-x64` or `test-desktop-x86` presets, serially and only during a
+the `test-desktop-x86` preset, serially and only during a
 reserved desktop testing period. Do not use an unfiltered CTest invocation
 for background work; standalone suites use `-LE "desktop|native_audio"`. Build/test commands
 run with captured output (no new terminal window); any Start-Process helper

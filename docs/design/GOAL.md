@@ -15,7 +15,7 @@ The product succeeds when a user can start, pause, reset, stop, and swap the
 configured floppy through the monitor; boot A:, C:, or both safely; use guest
 keyboard and mouse input responsively through console, window, or RDP; and
 run the selected original BIOS, VGA ROM, controllers, CPU, C-VID, and BOP
-firmware boundary on both x86 and x64 Windows hosts.
+firmware boundary in a 32-bit x86 Windows process.
 
 The product does not succeed by replacing a SoftPC controller, renderer,
 BIOS/ROM, or BOP mechanism with a new machine implementation merely to make a
