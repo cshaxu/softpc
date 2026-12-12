@@ -1109,7 +1109,6 @@ RETURN PARAMS   :	None
 LOCAL void	do_new_cursor IFN0()
 {
 #ifndef NEC_98
-#line 1642
 
 	note_entrance0("do_new_cursor()");
 
@@ -1220,7 +1219,6 @@ RETURN PARAMS   :	None
 LOCAL void	do_chain_majority_decision IFN0()
 {
 #ifndef NEC_98
-#line 1751
 	static	int	current_votes=0;
 	int		new_votes;
 
@@ -1276,10 +1274,8 @@ struct	EGA_GLOBALS	EGA_GRAPH;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
-#line 1805
 struct	EGA_CPU_GLOBALS	EGA_CPU;
 #endif   //NEC_98
-#line 1807
 
 byte 	*EGA_planes;
 
@@ -1295,7 +1291,6 @@ GLOBAL void
 set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 {
 #ifndef NEC_98
-#line 1822
 	ULONG roffs, woffs;
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
@@ -1341,7 +1336,6 @@ GLOBAL void
 update_banking IFN0()
 {
 #ifndef NEC_98
-#line 1868
 	UTINY rd_bank, wrt_bank;
 
 #ifdef V7VGA
@@ -1364,7 +1358,6 @@ VOID
 init_vga_globals IFN0()
 {
 #ifndef NEC_98
-#line 1904
 	setVideov7_bank_vid_copy_off(0);
 	setVideosr_lookup(sr_lookup);
 	setVideovideo_copy(&video_copy[0]);
@@ -1372,7 +1365,6 @@ init_vga_globals IFN0()
 	setVideoscreen_ptr(EGA_planes);
 	setVideorotate(0);
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX))
-#line 1911
 #ifndef CPU_40_STYLE	/* EVID */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else
@@ -1382,7 +1374,6 @@ init_vga_globals IFN0()
 #endif
 
 
-#line 1921
 	update_banking();
 #endif  //NEC_98
 #line 1923
@@ -1391,7 +1382,6 @@ init_vga_globals IFN0()
 void	ega_init IFN0()
 {
 #ifndef NEC_98
-#line 1928
 	note_entrance0("ega_init");
 	/*
 	 * Define sequencer's ports
@@ -1555,7 +1545,6 @@ void	ega_init IFN0()
 void	ega_term IFN0()
 {
 #ifndef NEC_98
-#line 2090
 
 int	index;
 
@@ -1631,7 +1620,6 @@ int	index;
 LOCAL void	ega_seq_outb_index IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2164
 #ifdef PROD
 	UNUSED(port);
 #endif
@@ -1675,7 +1663,6 @@ void	ega_seq_reset IFN2(io_addr, port, half_word, value)
 void	ega_seq_clock IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2198
 register unsigned dot_clock;
 
 #ifdef PROD
@@ -1707,7 +1694,6 @@ register unsigned dot_clock;
 void	ega_seq_map_mask IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2228
 #ifdef PROD
 	UNUSED(port);
 #endif
@@ -1733,7 +1719,6 @@ void	ega_seq_map_mask IFN2(io_addr, port, half_word, value)
 void	ega_seq_char_map IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2252
 register unsigned map_selects;
 
 #ifdef PROD
@@ -1767,7 +1752,6 @@ register unsigned map_selects;
 void	ega_seq_mem_mode IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2284
 #ifdef PROD
 	UNUSED(port);
 #endif
@@ -1796,7 +1780,6 @@ void	ega_seq_mem_mode IFN2(io_addr, port, half_word, value)
 LOCAL void	ega_crtc_outb IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2311
 	SHORT offset;
 	struct {	/* avoid alignment problems with casts */
 		unsigned value : 8;
@@ -2105,7 +2088,6 @@ LOCAL void	ega_crtc_outb IFN2(io_addr, port, half_word, value)
 LOCAL void	ega_crtc_inb IFN2(io_addr, port, half_word *, value)
 {
 #ifndef NEC_98
-#line 2618
 #ifdef PROD
 	UNUSED(port);
 #endif
@@ -2156,7 +2138,6 @@ LOCAL void	ega_crtc_inb IFN2(io_addr, port, half_word *, value)
 void	ega_gc_outb_index IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2667
 #ifdef PROD
 	UNUSED(port);
 #endif
@@ -2182,7 +2163,6 @@ void	ega_gc_outb_index IFN2(io_addr, port, half_word, value)
 GLOBAL VOID ega_gc_outw IFN2(io_addr, port, word, outval)
 {
 #ifndef NEC_98
-#line 2691
 	reg     temp;
 	INT		value;
 
@@ -2210,7 +2190,6 @@ GLOBAL VOID ega_gc_outw IFN2(io_addr, port, word, outval)
 void	ega_gc_set_reset IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2717
 register unsigned set_reset;
 
 #ifdef PROD
@@ -2233,7 +2212,6 @@ register unsigned set_reset;
 void	ega_gc_enable_set IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2738
 register unsigned en_set_reset;
 
 #ifdef PROD
@@ -2258,7 +2236,6 @@ register unsigned en_set_reset;
 void	ega_gc_compare IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2761
 register unsigned colour_compare;
 
 #ifdef PROD
@@ -2279,7 +2256,6 @@ register unsigned colour_compare;
 void	ega_gc_rotate IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2780
 	struct {
 		unsigned value : 8;
 	} new;
@@ -2311,7 +2287,6 @@ void	ega_gc_rotate IFN2(io_addr, port, half_word, value)
 void	ega_gc_read_map IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2810
 #ifdef PROD
 	UNUSED(port);
 #endif
@@ -2327,7 +2302,6 @@ void	ega_gc_read_map IFN2(io_addr, port, half_word, value)
 void	ega_gc_mode IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2824
 MODE new_mode;
 
 #ifdef PROD
@@ -2381,7 +2355,6 @@ MODE new_mode;
 void	ega_gc_misc IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2876
 register unsigned memory_map;
 
 #ifdef PROD
@@ -2447,7 +2420,6 @@ register unsigned memory_map;
 void	ega_gc_dont_care IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 2940
 register unsigned colour_dont_care;
 
 #ifdef PROD
@@ -2497,7 +2469,6 @@ IMPORT void Glue_set_vid_wrt_ptrs (WRT_POINTERS * handler );
 GLOBAL VOID ega_mask_register_changed IFN1(BOOL, gotBitProtection)
 {
 #ifndef NEC_98
-#line 2988
 	ULONG				state;
 	SAVED IU8			masks[] = {0x1f, 0x01, 0x0f, 0x0f};
 	IMPORT WRT_POINTERS	*mode_chain_handler_table[];
@@ -2552,7 +2523,6 @@ GLOBAL VOID ega_mask_register_changed IFN1(BOOL, gotBitProtection)
 LOCAL void	ega_gc_mask IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 3043
 	register unsigned int mask;
 
 #ifdef PROD
@@ -2600,7 +2570,6 @@ LOCAL void	ega_gc_mask IFN2(io_addr, port, half_word, value)
 void	ega_gc_mask_ff IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 3093
 	register unsigned int mask;
 
 #ifdef PROD
@@ -2647,7 +2616,6 @@ void	ega_gc_mask_ff IFN2(io_addr, port, half_word, value)
 LOCAL void	ega_index_invalid IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 3142
 #ifdef PROD
 	UNUSED(port);
 	UNUSED(value);
@@ -2661,7 +2629,6 @@ LOCAL void	ega_index_invalid IFN2(io_addr, port, half_word, value)
 LOCAL void	ega_ac_outb IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 3154
 	struct {
 		unsigned value : 8;
 	} new;
@@ -2782,7 +2749,6 @@ LOCAL void	ega_ac_outb IFN2(io_addr, port, half_word, value)
 LOCAL void	ega_misc_outb IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 3273
 MISC_OUTPUT_REG new;
 
 #ifdef PROD
@@ -2835,7 +2801,6 @@ MISC_OUTPUT_REG new;
 LOCAL void	ega_feat_outb IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
-#line 3324
 #ifdef PROD
 	UNUSED(port);
 	UNUSED(value);
@@ -2849,7 +2814,6 @@ LOCAL void	ega_feat_outb IFN2(io_addr, port, half_word, value)
 LOCAL void	ega_ipstat0_inb IFN2(io_addr, port, half_word *, value)
 {
 #ifndef NEC_98
-#line 3336
 #ifdef PROD
 	UNUSED(port);
 #endif
@@ -2870,7 +2834,6 @@ LOCAL void	ega_ipstat0_inb IFN2(io_addr, port, half_word *, value)
 LOCAL void	ega_ipstat1_inb IFN2(io_addr, port, half_word *, value)
 {
 #ifndef NEC_98
-#line 3355
 
 	/*
 	 * The whole of this routine has been nicked from the cga without modification
@@ -3007,7 +2970,6 @@ LOCAL void	ega_ipstat1_inb IFN2(io_addr, port, half_word *, value)
 LOCAL	void	vote_ega_mode IFN0()
 {
 #ifndef NEC_98
-#line 3490
 	static	int	old_votes = 3;
 	int	votes;
 

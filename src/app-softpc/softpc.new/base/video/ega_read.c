@@ -155,11 +155,9 @@ ERROR RECOVERY	  :	none.
 #if defined(EGA_DUMP) || defined(EGA_STAT)
 #error "Unsupported SoftPC mirror configuration: #if defined(EGA_DUMP) || defined(EGA_STAT)"
 #else
-#line 162
 #ifdef EGATEST
 #error "Unsupported SoftPC mirror configuration: EGATEST"
 #else
-#line 165
 #define	change_read_pointers(ptr)	read_glue_ptrs = ptr
 #endif /* EGATEST */
 #endif
@@ -243,9 +241,7 @@ rdm0_byte_ch2 IFN1(ULONG, offset )
 {
 	IU32 lsb;
 	UTINY temp;
-#line 429
 #ifndef NEC_98
-#line 430
 
 	lsb = offset & 0x1;
 	offset = ( offset >> 1 ) << 2;
@@ -270,7 +266,6 @@ rdm0_word_ch2 IFN1(ULONG, offset )
 {
 	IU32 temp;
 #ifndef NEC_98
-#line 453
 	IU32 lsb;
 
 	setVideolatches(*(IU32 *)( EGA_planes +
@@ -304,7 +299,6 @@ GLOBAL void
 rdm0_string_ch2 IFN3(UTINY *, dest, ULONG, offset, ULONG, count )
 {
 #ifndef NEC_98
-#line 485
 	ULONG lsb;
 	ULONG inc;
 	UTINY *planes;
@@ -332,7 +326,6 @@ rdm0_string_ch2 IFN3(UTINY *, dest, ULONG, offset, ULONG, count )
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 512
         *dest++ = *(planes + offset);
 #endif
 		offset += inc;
@@ -350,7 +343,6 @@ rdm1_byte_ch2 IFN1(ULONG, offset )
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 528
 	IU32 temp, lsb;
 
 	lsb = offset & 0x1;
@@ -375,7 +367,6 @@ rdm1_byte_ch2 IFN1(ULONG, offset )
 #endif
 	return( temp );
 #endif  //NEC_98
-#line 552
 }
 
 GLOBAL IU32
@@ -384,7 +375,6 @@ rdm1_word_ch2 IFN1(ULONG, offset )		/* used to correct writes to M when in mode 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 560
 	IU32 temp1, temp2, lsb;
 
 	setVideolatches(*(IU32 *)( EGA_planes + ((( offset + 1 ) >> 1 ) << 2 )));
@@ -419,14 +409,12 @@ rdm1_word_ch2 IFN1(ULONG, offset )		/* used to correct writes to M when in mode 
 #endif
 	return( temp1 );
 #endif  //NEC_98
-#line 594
 }
 
 GLOBAL void
 rdm1_string_ch2 IFN3(UTINY *, dest, ULONG, offset, ULONG, count )	/* used to correct writes to M when in mode 1 */
 {
 #ifndef NEC_98
-#line 600
 	UTINY *p01, *p23;
 	ULONG tcount, lsb;
 
@@ -494,12 +482,10 @@ rdm1_string_ch2 IFN3(UTINY *, dest, ULONG, offset, ULONG, count )	/* used to cor
 
 #line 669
 #if !(defined(NTVDM) && defined(MONITOR))
-#line 670
 GLOBAL void
 Glue_set_vid_rd_ptrs IFN1(READ_POINTERS *, handler )
 {
 #ifndef NEC_98
-#line 674
 #ifndef CPU_40_STYLE	/* EVID */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE - EVID */
@@ -519,7 +505,6 @@ update_shift_count IFN0()
 
 {
 #ifndef NEC_98
-#line 728
 	switch( EGA_CPU.chain )
 	{
 		case UNCHAINED:
@@ -531,7 +516,6 @@ update_shift_count IFN0()
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
-#line 739
  			setVideoread_shift_count(getVideoread_mapped_plane() << 3);
 #endif /* BIGEND */
 
@@ -568,7 +552,6 @@ ega_read_routines_update IFN0()
 
 {
 #ifndef NEC_98
-#line 774
 	LOCAL BOOL ram_off = TRUE;	/* optimised to avoid updates if ram disabled */
 	LOCAL READ_POINTERS *read_ptrs;
 
@@ -702,7 +685,6 @@ ega_read_init IFN0()
 
 {
 #ifndef NEC_98
-#line 954
 	read_state.mode = 0;
 	read_state.colour_compare = 0x0f;		/* looking for bright white */
 	read_state.colour_dont_care = 0xf;		/* all planes significant */
@@ -738,7 +720,6 @@ ega_read_term IFN0()
 
 {
 #ifndef NEC_98
-#line 1002
 	/*
 	 *	Turn off read calculations for non EGA/VGA adaptors
 	 */

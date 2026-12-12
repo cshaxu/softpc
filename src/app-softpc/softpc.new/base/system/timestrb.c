@@ -77,7 +77,6 @@ void time_strobe()
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif    
-#line 84
 
 
 #ifndef NTVDM

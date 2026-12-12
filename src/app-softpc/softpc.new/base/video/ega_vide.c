@@ -157,7 +157,6 @@ GLOBAL IBOOL forceVideoRmSemantics = FALSE;
 [5.1 LOCAL DECLARATIONS]                                                */
 
 #ifndef NEC_98
-#line 165
 #ifdef ANSI
 #error "Unsupported SoftPC mirror configuration: ANSI"
 #else
@@ -379,7 +378,6 @@ void not_imp IFN0()
 static void do_outb IFN3(int, index,int, ega_reg, byte, value)
 {
 #ifndef NEC_98
-#line 429
         outb((IU16)index,(IU8)ega_reg);
         outb((IU16)(index+1),value);
 #endif  //NEC_98
@@ -414,7 +412,6 @@ sys_addr follow_ptr IFN1(sys_addr, addr)
 void low_set_mode IFN1(int, mode)
 {
 #ifndef NEC_98
-#line 462
         int i;
         sys_addr save_addr,params_addr,palette_addr;
         word temp_word;
@@ -631,9 +628,7 @@ void load_font IFN5
    )
 {
 #ifndef NEC_98
-#line 677
 #if !(defined(NTVDM) && defined(X86GFX)) || defined(ARCX86)
-#line 678
         int i,j;
         sys_addr font_addr;
         sys_addr data_addr;
@@ -674,7 +669,6 @@ void load_font IFN5
         }
 #endif  /* GISP_SVGA */
 #endif  /* NTVDM && X86GFX */
-#line 746
 
 /* Finally switch back to the BIOS mode */
         video_mode = sas_hw_at_no_check(vd_video_mode);
@@ -696,7 +690,6 @@ void load_font IFN5
 void recalc_text IFN1(int, height)
 {
 #ifndef NEC_98
-#line 766
         int scan_lines;
         half_word video_mode;
         word screen_height;
@@ -748,14 +741,12 @@ void recalc_text IFN1(int, height)
         else
                 sas_storew_no_check(VID_LEN, (IU16)((sas_hw_at_no_check(vd_rows_on_screen)+1)*sas_w_at_no_check(VID_COLS)*2));
 #endif // !JAPAN
-#line 809
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
 #line 820
     do_outb(EGA_CRTC_INDEX,9,height-1); /* Character height */
 #endif
-#line 822
         do_outb(EGA_CRTC_INDEX,0xA,(IU8)(height-1));    /* Cursor start */
         do_outb(EGA_CRTC_INDEX,0xB,0);          /* Cursor end */
 
@@ -828,7 +819,6 @@ void recalc_text IFN1(int, height)
 static void set_graph_font IFN1(int, height)
 {
 #ifndef NEC_98
-#line 905
         switch (getBL())
         {
                 case 0:
@@ -856,7 +846,6 @@ write_ch_set IFN5(sys_addr, char_addr, int, screen_off,
         int, colour, int, nchs, int, scan_length)
 {
 #ifndef NEC_98
-#line 931
         unsigned int i, j, colourmask, data, temp, char_height;
         unsigned int *screen;
         register sys_addr font;
@@ -927,7 +916,6 @@ void write_ch_xor IFN5(sys_addr, char_addr, int, screen_off,
         int, colour, int, nchs, int, scan_length)
 {
 #ifndef NEC_98
-#line 1000
         unsigned int i, j, colourmask, data, temp, char_height;
         unsigned int *screen;
         register sys_addr font;
@@ -995,7 +983,6 @@ void write_ch_xor IFN5(sys_addr, char_addr, int, screen_off,
 GLOBAL void ega_set_mode IFN0()
 {
 #ifndef NEC_98
-#line 1066
         int pag;
         sys_addr save_addr,font_addr;
         int font_offset;
@@ -1271,7 +1258,6 @@ GLOBAL void ega_set_mode IFN0()
             sas_fillsw(video_pc_low_regen, vd_mode_table[video_mode].clear_char,
                                  (video_pc_high_regen - video_pc_low_regen)/ 2 + 1);
 #endif // !JAPAN
-#line 1557
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
@@ -1281,7 +1267,6 @@ GLOBAL void ega_set_mode IFN0()
     }
     inb(EGA_IPSTAT1_REG,&temp_word);
     outb(EGA_AC_INDEX_DATA, EGA_PALETTE_ENABLE);        /* re-enable video */
-#line 1570
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: JAPAN or KOREA"
 #endif // JAPAN || KOREA
@@ -1310,7 +1295,6 @@ GLOBAL void ega_set_mode IFN0()
 GLOBAL void ega_set_cursor_mode IFN0()
 {
 #ifndef NEC_98
-#line 1608
     /*
      * Set cursor mode
      * Parameters:
@@ -1365,7 +1349,6 @@ GLOBAL void ega_set_cursor_mode IFN0()
 #ifdef  USE_CURSOR_END_TABLES
 #error "Unsupported SoftPC mirror configuration: USE_CURSOR_END_TABLES"
 #else
-#line 1695
                 if ( end && (end > 3 || saved_start > end) )
                         if ( end != 0xF && end >= saved_start
                                         && end <= saved_start + 2 )
@@ -1378,7 +1361,6 @@ GLOBAL void ega_set_cursor_mode IFN0()
 #ifdef  USE_CURSOR_END_TABLES
 #error "Unsupported SoftPC mirror configuration: USE_CURSOR_END_TABLES"
 #else
-#line 1707
                 if ( end && (end > 3 || saved_start > end)
                          && !(saved_start==6 && end==6) )
                         end = 7;
@@ -1430,7 +1412,6 @@ GLOBAL void ega_set_cursor_mode IFN0()
 static void ega_emul_set_palette IFN0()
 {
 #ifndef NEC_98
-#line 1757
         sys_addr save_table;
         half_word work_BL;
         byte temp;
@@ -1489,7 +1470,6 @@ static void ega_emul_set_palette IFN0()
 static void ega_set_palette IFN0()
 {
 #ifndef NEC_98
-#line 1814
         IU8 i;
         byte temp;
         sys_addr save_table, palette_table;
@@ -1579,7 +1559,6 @@ static void ega_set_palette IFN0()
 GLOBAL void ega_char_gen IFN0()
 {
 #ifndef NEC_98
-#line 1902
         switch (getAL())
         {
                 case 3:
@@ -1630,7 +1609,6 @@ GLOBAL void ega_char_gen IFN0()
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif  /* NTVDM & X86GFX */
-#line 1965
                         break;
 #endif  /* VGG */
                 case 0x20:
@@ -1651,7 +1629,6 @@ GLOBAL void ega_char_gen IFN0()
                         sas_storew_no_check(EGA_FONT_INT*4,EGA_CGMN_OFF);
                         sas_storew_no_check(EGA_FONT_INT*4+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
-#line 1994
                         set_graph_font(14);
                         break;
                 case 0x23:
@@ -1662,12 +1639,10 @@ GLOBAL void ega_char_gen IFN0()
                         sas_storew_no_check(EGA_FONT_INT*4,EGA_CGDDOT_OFF);
                         sas_storew_no_check(EGA_FONT_INT*4+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
-#line 2014
                         set_graph_font(8);
                         break;
 #ifdef VGG
                 case 0x24:
-#line 2018
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else
@@ -1675,7 +1650,6 @@ GLOBAL void ega_char_gen IFN0()
                         sas_storew_no_check(EGA_FONT_INT*4,EGA_HIFONT_OFF);
                         sas_storew_no_check(EGA_FONT_INT*4+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
-#line 2035
                         set_graph_font(16);
                         break;
 #endif
@@ -1723,7 +1697,6 @@ GLOBAL void ega_char_gen IFN0()
                                         break;
 #endif  /* VGG */
 #endif  /* NTVDM & X86GFX */
-#line 2166
                                 default:
                                         assert2(FALSE,"Illegal char_gen subfunction %#x %#x",getAL(),getBH());
                         }
@@ -1738,7 +1711,6 @@ GLOBAL void ega_char_gen IFN0()
 static void ega_alt_sel IFN0()
 {
 #ifndef NEC_98
-#line 2179
         switch (getBL())
         {
            case 0x10:
@@ -1782,7 +1754,6 @@ static void ega_alt_sel IFN0()
 void ega_video_init IFN0()
 {
 #ifndef NEC_98
-#line 2221
         EQUIPMENT_WORD equip_flag;
 
         /*
@@ -1801,7 +1772,6 @@ void ega_video_init IFN0()
         sas_storew_no_check(EQUIP_FLAG, equip_flag.all);
 
 #if !defined(NTVDM) || ( defined(NTVDM) && !defined(X86GFX) ) || defined(ARCX86)
-#line 2239
 #ifdef ARCX86
 #error "Unsupported SoftPC mirror configuration: ARCX86"
 #endif
@@ -1825,7 +1795,6 @@ void ega_video_init IFN0()
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else
-#line 2261
 #ifdef V7VGA
         if ( video_adapter == VGA )
                 sas_store_no_check(ega_info, 0x70);   /* Clear on mode change, 256K, Extensions allowed, EGA active, emulate cursor */
@@ -1836,9 +1805,7 @@ void ega_video_init IFN0()
 #endif /* V7VGA */
 
 #endif /* NTVDM & X86GFX */
-#line 2271
 #if !(defined(NTVDM) && defined(X86GFX))
-#line 2272
         /* Some VGA cards eg ET4000, store info here needed for sync.
          * Inherit that info from page 0 copy.
          */
@@ -1861,7 +1828,6 @@ void ega_video_io IFN0()
 {
 
 #ifndef NEC_98
-#line 2292
 
 #if defined(NTVDM) && !defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: NTVDM and not X86GFX"
@@ -1905,7 +1871,6 @@ void ega_graphics_write_char IFN6(int, col, int, row, int, ch,
         int, colour, int, page, int, nchs)
 {
 #ifndef NEC_98
-#line 2334
         sys_addr char_addr;
         register int i;
         int screen_off;
@@ -1952,7 +1917,6 @@ void ega_graphics_write_char IFN6(int, col, int, row, int, ch,
 void ega_write_dot IFN4(int, colour, int, page, int, pixcol, int, row)
 {
 #ifndef NEC_98
-#line 2379
         register int screen_off,pixmask,setmask,colourmask,temp;
 
         screen_off = page*sas_w_at_no_check(VID_LEN)+(row*sas_w_at_no_check(VID_COLS)&0xFFFF)+pixcol/8;
@@ -2005,7 +1969,6 @@ void ega_sensible_graph_scroll_up IFN6(int, row,
         int, col, int, rowsdiff, int, colsdiff, int, lines, int, attr)
 {
 #ifndef NEC_98
-#line 2430
         register int col_incr = sas_w_at_no_check(VID_COLS);
         register int i,source,dest;
         byte char_height;
@@ -2019,7 +1982,6 @@ void ega_sensible_graph_scroll_up IFN6(int, row,
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 2443
         screen_updated = (col+colsdiff) <= col_incr;  /* Check for silly scroll */
 
         if(screen_updated)
@@ -2055,7 +2017,6 @@ void ega_sensible_graph_scroll_down IFN6(int, row,
         int, col, int, rowsdiff, int, colsdiff, int, lines, int, attr)
 {
 #ifndef NEC_98
-#line 2477
         register int col_incr = sas_w_at_no_check(VID_COLS);
         register int i,source,dest;
         byte char_height;
@@ -2098,14 +2059,12 @@ void ega_sensible_graph_scroll_down IFN6(int, row,
         }
 #endif
 #endif  //NEC_98
-#line 2520
 }
 
 /* This is called from vga_video.c as well. */
 void search_font IFN2(char *, the_char,int, height)
 {
 #ifndef NEC_98
-#line 2526
         register int i;
         register host_addr scratch_addr;
         register sys_addr font_addr;
@@ -2130,7 +2089,6 @@ void search_font IFN2(char *, the_char,int, height)
 void ega_read_attrib_char IFN3(int, col, int, row, int, page)
 {
 #ifndef NEC_98
-#line 2549
         byte the_char[256], char_height;
         int screen_off;
         int i, data;
@@ -2160,7 +2118,6 @@ void ega_read_attrib_char IFN3(int, col, int, row, int, page)
 void ega_read_dot IFN3(int, page, int, col, int, row)
 {
 #ifndef NEC_98
-#line 2577
         int screen_off;
         int shift;
         unsigned int data;
@@ -2222,7 +2179,6 @@ sys_addr find_mode_table IFN2(int, mode, sys_addr *, save_addr)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 2637
 /*  get address of the SAVEPTR table, and hence the video params table. */
         *save_addr = follow_ptr(EGA_SAVEPTR);
         params_addr = follow_ptr(*save_addr) + mode*EGA_PARMS_SIZE;
@@ -2309,7 +2265,6 @@ int get_scanlines IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 2776
 
         scanlines = sas_hw_at_no_check(ega_char_height) * sas_hw_at_no_check(vd_rows_on_screen);
 
@@ -2323,7 +2278,6 @@ int get_scanlines IFN0()
                 res = RS480;
 
 #endif  //NEC_98
-#line 2789
         return (res);
 }
 

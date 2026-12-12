@@ -92,7 +92,6 @@
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 99
 #include "host_gfx.h"
 #endif
 
@@ -169,7 +168,6 @@ static void update_cursor_shape IPT0();
 #ifdef A3CPU
 #error "Unsupported SoftPC mirror configuration: A3CPU"
 #else
-#line 175
 IMPORT MEM_HANDLERS Glue_writes;
 #endif /* A3CPU */
 IMPORT WRT_POINTERS simple_writes;
@@ -203,7 +201,6 @@ void cga_inb    IFN2(io_addr, address, half_word *, value)
 {
 
 #ifndef NEC_98
-#line 228
 static int cga_state = 0;       /* current cga status state */
 static long state_count = 1;    /* position in that state */
 static int sub_state = 0;       /* sub state for cga state 2 */
@@ -864,7 +861,6 @@ switch (address) {
 static void set_cga_palette     IFN2(int, screen_mode, int, res)
 {
 #ifndef NEC_98
-#line 887
     /*
      * palette for color text - 16 colors for FG and BG
      * These tables are also used to set some graphic mode palette entries
@@ -1074,7 +1070,6 @@ static void set_cga_palette     IFN2(int, screen_mode, int, res)
 static void update_cursor_shape IFN0()
 {
 #ifndef NEC_98
-#line 1095
 	/*
 	 *      This function actions a change to the cursor shape
 	 *      when either the cursor start or cursor end registers
@@ -1135,7 +1130,6 @@ static void update_cursor_shape IFN0()
 void cga_init()
 {
 #ifndef NEC_98
-#line 1357
 IMPORT void Glue_set_vid_rd_ptrs IPT1(READ_POINTERS *, handler );
 IMPORT void Glue_set_vid_wrt_ptrs IPT1(WRT_POINTERS *, handler );
 
@@ -1189,7 +1183,6 @@ for(i = CGA_PORT_START; i <= CGA_PORT_END; i++)
 #if !defined(EGG) && !defined(C_VID) && !defined(A_VID)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #else
-#line 1420
 	gmi_define_mem(SAS_VIDEO, &Glue_writes);
 	read_pointers = Glue_reads;
 	Glue_set_vid_wrt_ptrs( &simple_writes );
@@ -1242,7 +1235,6 @@ for(i = CGA_PORT_START; i <= CGA_PORT_END; i++)
 void cga_term   IFN0()
 {
 #ifndef NEC_98
-#line 1471
     io_addr i;
 
     /*

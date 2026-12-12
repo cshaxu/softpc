@@ -160,7 +160,6 @@ GLOBAL ULONG calc_latch_xor;
 
 #line 380
 #if !(defined(NTVDM) && defined(MONITOR))
-#line 381
 GLOBAL VOID
 Glue_set_vid_wrt_ptrs IFN1(WRT_POINTERS *, handler )
 {
@@ -184,7 +183,6 @@ VOID
 ega_write_init IFN0()
 {
 #ifndef NEC_98
-#line 461
 	WRT_POINTERS *handler;
 
 	note_entrance0("ega_write_init");
@@ -211,11 +209,9 @@ ega_write_init IFN0()
 #if defined(EGA_DUMP) || defined(EGA_STAT)
 #error "Unsupported SoftPC mirror configuration: EGA_DUMP or EGA_STAT"
 #else
-#line 488
 #ifdef EGATEST
 #error "Unsupported SoftPC mirror configuration: EGATEST"
 #else
-#line 491
 #ifndef GISP_CPU
 #ifdef A3CPU
 #error "Unsupported SoftPC mirror configuration: A3CPU"
@@ -243,7 +239,6 @@ VOID
 ega_write_term IFN0()
 {
 #ifndef NEC_98
-#line 521
 	/*
 	 * ensure that if you are an EGA and then change to a VGA (or vice
 	 * versa) the write mode will be changed by the new adaptor. Otherwise
@@ -267,7 +262,6 @@ VOID
 ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 {
 #ifndef NEC_98
-#line 543
 	ULONG state;
 	ULONG mode_and_chain;
 	WRT_POINTERS *handler;

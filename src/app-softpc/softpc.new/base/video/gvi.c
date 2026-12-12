@@ -65,7 +65,6 @@
 #ifdef HERC
 #error "Unsupported SoftPC mirror configuration: HERC"
 #endif
-#line 72
 #include "debug.h"
 #include "gfx_upd.h"
 #ifdef EGG
@@ -88,10 +87,8 @@ extern int soft_reset;  /* Defined in reset.c                       */
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 94
 DISPLAY_GLOBS	PCDisplay;
 #endif  //NEC_98
-#line 96
 int text_blk_size;	/* In TEXT mode the size of a dirty block   */
 
 /*
@@ -279,7 +276,6 @@ void gvi_init IFN1(half_word, v_adapter)
     }
 
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )
-#line 304
     host_init_adaptor(video_adapter,screen_height);
     host_clear_screen();
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */

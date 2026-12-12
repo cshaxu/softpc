@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P32 verified)
+## Current mirror-diff inventory (P33 verified)
 
-P32 removes 196 redundant line controls in ten mirror files.
+P33 removes 227 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29619/-62844/6931 -> +29423/-62844/6928. Historical hunk IDs remain frozen.
++29423/-62844/6928 -> +29196/-62844/6904. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1806,20 +1806,20 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/system/quick_ev.c | 356 | 179 | 41 |
 | base/system/rom.c | 51 | 259 | 25 |
 | base/system/timer.c | 505 | 762 | 69 |
-| base/system/timestrb.c | 7 | 10 | 4 |
+| base/system/timestrb.c | 6 | 10 | 4 |
 | base/system/unexp_nt.c | 3 | 8 | 2 |
-| base/video/cga.c | 41 | 284 | 19 |
+| base/video/cga.c | 33 | 284 | 18 |
 | base/video/ega_dmmy.c | 2 | 6 | 1 |
 | base/video/ega_mode.c | 7 | 9 | 4 |
-| base/video/ega_prts.c | 116 | 635 | 49 |
-| base/video/ega_read.c | 74 | 344 | 27 |
-| base/video/ega_vide.c | 199 | 661 | 66 |
-| base/video/ega_writ.c | 39 | 331 | 16 |
-| base/video/egawrtm0.c | 32 | 81 | 17 |
+| base/video/ega_prts.c | 78 | 635 | 45 |
+| base/video/ega_read.c | 55 | 344 | 22 |
+| base/video/ega_vide.c | 153 | 661 | 64 |
+| base/video/ega_writ.c | 33 | 331 | 15 |
+| base/video/egawrtm0.c | 22 | 81 | 17 |
 | base/video/egwrtm12.c | 33 | 84 | 20 |
-| base/video/gfx_updt.c | 493 | 3493 | 139 |
-| base/video/gvi.c | 39 | 61 | 11 |
-| base/video/v7_ports.c | 15 | 7 | 14 |
+| base/video/gfx_updt.c | 404 | 3493 | 134 |
+| base/video/gvi.c | 35 | 61 | 11 |
+| base/video/v7_ports.c | 9 | 7 | 8 |
 | base/video/v7_video.c | 21 | 11 | 15 |
 | base/video/vga_mode.c | 58 | 243 | 27 |
 | base/video/vga_prts.c | 312 | 498 | 72 |
@@ -3702,3 +3702,88 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 82.21 s and 15 gates in 8.21 s. Built Dec 11 2026 19:46:05. SHA-256 `780ea0555bc912c9851b71f561a32137dfd914ee8786b3949b692886d98c9cb4`
 - x64 passed 182 units in 132.66 s and 15 gates in 10.39 s. Built Dec 11 2026 19:46:01. SHA-256 `49bdb0bfc1b5bd54566098cdc3af5335f2b7e2f2de1a41688098fed1efc8308b`
+
+## P33 conditional line mapping
+
+Parent 5d7498d6. Each entry is a physical line in the parent. At every
+listed directive the incoming logical line equals its operand on all
+supported arms that reach it. Deletion places the next physical line at
+that operand. Track both original and shortened offsets, fork at conditionals,
+end error arms, union at endif and reset at surviving line directives.
+Check retained body mappings including skipped siblings. Where the static
+join is inconclusive, verify the actual arms as detailed below. Each listed directive
+is absent from pinned XP. Original conditions and runtime code are unchanged.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/system/timestrb.c | 80 | 1 | +7/-10/4 | +6/-10/4 |
+| base/video/cga.c | 95, 172, 206, 867, 1077, 1138, 1192, 1245 | 8 | +41/-284/19 | +33/-284/18 |
+| base/video/ega_prts.c | 1112, 1223, 1279, 1282, 1298, 1344, 1367, 1375, 1385, 1394, 1558, 1634, 1678, 1710, 1736, 1770, 1799, 2108, 2159, 2185, 2213, 2236, 2261, 2282, 2314, 2330, 2384, 2450, 2500, 2555, 2603, 2650, 2664, 2785, 2838, 2852, 2873, 3010 | 38 | +116/-635/49 | +78/-635/45 |
+| base/video/ega_read.c | 158, 162, 246, 248, 273, 307, 335, 353, 378, 387, 422, 429, 497, 502, 522, 534, 571, 705, 741 | 19 | +74/-344/27 | +55/-344/22 |
+| base/video/ega_vide.c | 160, 382, 417, 634, 636, 677, 699, 751, 758, 831, 859, 930, 998, 1274, 1284, 1313, 1368, 1381, 1433, 1492, 1582, 1633, 1654, 1665, 1670, 1678, 1726, 1741, 1785, 1804, 1828, 1839, 1841, 1864, 1908, 1955, 2008, 2022, 2058, 2101, 2108, 2133, 2163, 2225, 2312, 2326 | 46 | +199/-661/66 | +153/-661/64 |
+| base/video/ega_writ.c | 163, 187, 214, 218, 246, 270 | 6 | +39/-331/16 | +33/-331/15 |
+| base/video/egawrtm0.c | 375, 472, 484, 494, 1052, 1062, 1127, 1139, 1219, 1250 | 10 | +32/-81/17 | +22/-81/17 |
+| base/video/gfx_updt.c | 123, 165, 170, 180, 255, 266, 315, 317, 411, 498, 507, 513, 560, 621, 630, 646, 745, 750, 912, 1010, 1123, 1216, 1331, 1466, 1633, 1800, 1823, 1893, 1960, 2019, 2095, 2183, 2317, 2434, 2469, 2486, 2634, 2664, 2677, 2778, 2810, 2822, 2974, 2984, 3087, 3094, 3195, 3202, 3308, 3312, 3317, 3333, 3347, 3352, 3368, 3380, 3383, 3387, 3415, 3419, 3457, 3462, 3479, 3493, 3498, 3516, 3561, 3563, 3580, 3598, 3620, 3624, 3644, 3648, 3671, 3675, 3699, 3703, 3746, 3754, 3760, 3774, 3786, 3833, 3881, 3890, 3893, 3952, 3985 | 89 | +493/-3493/139 | +404/-3493/134 |
+| base/video/gvi.c | 68, 91, 94, 282 | 4 | +39/-61/11 | +35/-61/11 |
+| base/video/v7_ports.c | 89, 109, 160, 485, 675, 755 | 6 | +15/-7/14 | +9/-7/8 |
+
+GCC -E -dD -dI matched on 40 actual x86/x64 C commands,
+including macros and include directives. Both inputs used the same scratch
+path with the source directory first in the quote search. Every nonblank
+output line matched in content, source name and effective line number after
+interpreting preprocessor markers.
+
+Additional branch proof for the P31 deferred positions in this batch.
+For each site below, a separate scratch input injected a unique pragma
+immediately before its original reset. Both CPU profiles on each host
+emitted every marker exactly once. This excludes the skipped-arm case
+on the supported commands. The uninstrumented comparison above separately
+checks the combined withdrawal in each file. No probe enters the product.
+
+host/inc/host_def.h defines EGG and VGG at lines 25 and 26. Both profiles
+supply V7VGA and omit NEC_98 and REAL_VGA. The marker observation checks
+the nested conditions together, including the selected else arms.
+
+- base/video/cga.c at 1192 under `#if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) ) / #ifndef NEC_98 / #ifndef GISP_CPU / #ifdef JOKER #else / #ifdef A3CPU #else / #ifdef A2CPU #else / #if !defined(EGG) && !defined(C_VID) && !defined(A_VID) #else`.
+- base/video/ega_prts.c at 1385 under `#ifndef REAL_VGA / #ifdef EGG / #ifndef NEC_98`.
+- base/video/ega_vide.c at 1368, 1381 under `#ifdef EGG / #ifndef NEC_98 / #ifdef VGG / #ifdef USE_CURSOR_END_TABLES #else`.
+- base/video/ega_vide.c at 1633, 1670, 1678 under `#ifdef EGG / #ifndef NEC_98 / #ifdef VGG`.
+- base/video/ega_vide.c at 2101 under `#ifdef EGG`.
+- base/video/gfx_updt.c at 255, 3746 under `#ifndef REAL_VGA`.
+- base/video/gfx_updt.c at 266, 411, 1216, 1331, 1800, 1823, 2434, 2469, 2664, 2810, 2974, 3087, 3195 under `#ifndef REAL_VGA / #ifndef NEC_98`.
+- base/video/gfx_updt.c at 315, 3308, 3333, 3368 under `#ifndef REAL_VGA / #ifdef VGG`.
+- base/video/gfx_updt.c at 317 under `#ifndef REAL_VGA / #ifdef VGG / #ifndef NEC_98`.
+- base/video/gfx_updt.c at 498 under `#ifndef REAL_VGA / #ifdef BIGEND #else`.
+- base/video/gfx_updt.c at 507, 745, 3479, 3516, 3754 under `#ifndef REAL_VGA / #ifdef EGG`.
+- base/video/gfx_updt.c at 513, 560, 750, 912, 1010, 1123, 1893, 1960, 2317, 3881, 3890 under `#ifndef REAL_VGA / #ifdef EGG / #ifndef NEC_98`.
+- base/video/gfx_updt.c at 1466, 1633, 3563, 3580, 3598, 3620, 3644, 3671, 3699 under `#ifndef REAL_VGA / #ifdef EGG / #ifndef NEC_98`.
+- base/video/gfx_updt.c at 2019, 2095, 2183 under `#ifndef REAL_VGA / #ifdef EGG / #ifdef VGG / #ifndef NEC_98`.
+- base/video/gfx_updt.c at 2486, 2677, 2822, 2984, 3094, 3202 under `#ifndef REAL_VGA / #ifndef NEC_98 / #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))`.
+- base/video/gfx_updt.c at 2634, 2778 under `#ifndef REAL_VGA / #ifndef NEC_98 / #ifdef BIGEND #else`.
+- base/video/gfx_updt.c at 3312, 3347 under `#ifndef REAL_VGA / #ifdef VGG / #if defined(NEC_98) #else`.
+- base/video/gfx_updt.c at 3317, 3352 under `#ifndef REAL_VGA / #ifdef VGG / #if defined(NEC_98) #else / #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))`.
+- base/video/gfx_updt.c at 3380 under `#ifndef REAL_VGA / #ifdef VGG / #ifdef V7VGA`.
+- base/video/gfx_updt.c at 3383, 3415 under `#ifndef REAL_VGA / #ifdef VGG / #ifdef V7VGA / #ifndef NEC_98`.
+- base/video/gfx_updt.c at 3387, 3419 under `#ifndef REAL_VGA / #ifdef VGG / #ifdef V7VGA / #ifndef NEC_98 / #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))`.
+- base/video/gfx_updt.c at 3457, 3493 under `#ifndef REAL_VGA / #ifdef EGG / #if defined(NEC_98) #else`.
+- base/video/gfx_updt.c at 3462, 3498 under `#ifndef REAL_VGA / #ifdef EGG / #if defined(NEC_98) #else / #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))`.
+- base/video/gfx_updt.c at 3561 under `#ifndef REAL_VGA / #ifdef EGG`.
+- base/video/gfx_updt.c at 3624, 3648, 3675, 3703 under `#ifndef REAL_VGA / #ifdef EGG / #ifndef NEC_98 / #ifdef GORE #else`.
+- base/video/gfx_updt.c at 3760 under `#ifndef REAL_VGA / #ifdef EGG / #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )`.
+- base/video/gfx_updt.c at 3774, 3786, 3833 under `#ifndef REAL_VGA / #ifdef EGG / #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) ) / #ifndef NEC_98`.
+- base/video/gfx_updt.c at 3893 under `#ifndef REAL_VGA / #ifdef EGG / #ifndef NEC_98 / #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )`.
+- base/video/gfx_updt.c at 3952 under `#ifndef cursor_changed / #ifndef REAL_VGA / #ifndef NEC_98`.
+- base/video/gfx_updt.c at 3985 under `#ifndef REAL_VGA / #if defined(VGG) || defined(EGG)`.
+
+Ten mirror paths, +0/-227. No tests or non-mirror sources changed.
+227 points removed. XP +29423/-62844/6928 -> +29196/-62844/6904.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. 234 of the joint candidates remain in
+33 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 79.31 s and 15 gates in 8.17 s. Built Dec 11 2026 19:51:26. SHA-256 `cb46ffdb1796bf30f60042ae294eb7eb4148c323976b6dc240a8f27a693e641d`
+- x64 passed 182 units in 132.77 s and 15 gates in 10.58 s. Built Dec 11 2026 19:51:22. SHA-256 `1b6af0d5741347824e2c9bb6f8cc1505e5ab1009106451c46fbdd91a59a5829c`

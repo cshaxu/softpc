@@ -372,7 +372,6 @@ ega_copy_w_fill IFN3(ULONG, value, ULONG, offset, ULONG, count )
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
-#line 434
 
     count >>= 1;
 
@@ -469,7 +468,6 @@ ega_copy_move IFN6(UTINY *, dst, UTINY *, eas, ULONG, count, ULONG, src_flag,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 530
 			eas += w;
 #endif
 		}
@@ -481,7 +479,6 @@ ega_copy_move IFN6(UTINY *, dst, UTINY *, eas, ULONG, count, ULONG, src_flag,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 541
 			easinc = 1;
 #endif
 			dstinc = lsbdst ? 3 : 1;
@@ -491,7 +488,6 @@ ega_copy_move IFN6(UTINY *, dst, UTINY *, eas, ULONG, count, ULONG, src_flag,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 550
 			easinc = -1;
 #endif
 			dstinc = lsbdst ? -1 : -3;
@@ -1049,7 +1045,6 @@ ega_mode0_chn_move_ram_src IFN5(UTINY *, eas, LONG, count, UTINY *, ead,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 1107
 		src_offset++;
 #endif
 		offset++;
@@ -1059,7 +1054,6 @@ ega_mode0_chn_move_ram_src IFN5(UTINY *, eas, LONG, count, UTINY *, ead,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 1116
 	srcinc = 2;
 #endif
 
@@ -1124,7 +1118,6 @@ ega_mode0_chn_move_vid_src IFN7(UTINY *, eas, LONG, count, UTINY *, ead,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 1180
 		scratch++;
 #endif
 		offset++;
@@ -1136,7 +1129,6 @@ ega_mode0_chn_move_vid_src IFN7(UTINY *, eas, LONG, count, UTINY *, ead,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 1191
 	srcinc = 2;
 #endif
 	inc = 4;
@@ -1216,7 +1208,6 @@ ega_mode0_chn_move IFN6(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 1270
 		scratch = getVideoscratch();
 #endif
 
@@ -1247,7 +1238,6 @@ ega_mode0_chn_move IFN6(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 1300
 			eas += - count + 1 + w;
 #endif
 			ead += - count + 1 + w;

@@ -120,7 +120,6 @@ int terminal_type = TERMINAL_TYPE_DEFAULT;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 127
 #if	defined(PROD) || (!defined(EGG))
 #define	init_dirty_recs()		dirty_next = 0
 #else
@@ -162,12 +161,10 @@ int terminal_type = TERMINAL_TYPE_DEFAULT;
 #line 206
 #define clear_dirty()		{setVideodirty_total(0);setVideodirty_low(0x80001);setVideodirty_high(-1);}
 #endif  //NEC_98
-#line 208
 
 #ifdef	NO_STRING_OPERATIONS
 #error "Unsupported SoftPC mirror configuration: NO_STRING_OPERATIONS"
 #else
-#line 212
 #define	SET_VGLOBS_MARK_STRING(func)	setVideomark_string(func);
 #endif	/* NO_STRING_OPERATIONS */
 
@@ -177,7 +174,6 @@ a 4-byte boundary. This macro makes this true and reports if it wasn't. */
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 221
 #ifdef PROD
 #define ALIGN_SCREEN_START(start) (start &= ~3L)
 #else
@@ -252,7 +248,6 @@ static	DIRTY_PARTS	dirty[768];
 #error "Unsupported SoftPC mirror configuration: macintosh"
 #endif
 #endif  //NEC_98
-#line 304
 
 IMPORT half_word bg_col_mask;
 static	int	dirty_next=0;
@@ -263,7 +258,6 @@ static	int	search_video_copy IFN4(int, start_line,
 	int, end_line, int, start_offset, int, alignment)
 {
 #ifndef NEC_98
-#line 314
 	register	byte	*ptr,*k;
 	register	int	j;
 	int offset = (start_offset<<2) + alignment;
@@ -312,9 +306,7 @@ static	int	search_video_copy IFN4(int, start_line,
 static	int	v7_search_video_copy IFN3(int, start_line,
 	int, end_line, int, start_offset)
 {
-#line 365
 #ifndef NEC_98
-#line 366
 	register	byte	*ptr,*k;
 	register	int	j;
 	register	int	half_opl = get_offset_per_line()>>1;
@@ -408,7 +400,6 @@ static	int	search_video_copy_aligned IFN3(int, start_line,
 static	void	paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 {
 #ifndef NEC_98
-#line 484
 	register	DIRTY_PARTS	*i,*end_ptr;
 #ifdef VGG
 	int dirty_frig;
@@ -495,7 +486,6 @@ static	void	paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
-#line 571
 #define get_char_attr(unsigned_long_ptr)     (((*(unsigned_long_ptr)) & 0xffff))
 #endif
 
@@ -504,13 +494,11 @@ static	void	paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 579
 
 static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
 	int, start_line, int, end_line, int, screen_start)
 {
 #ifndef NEC_98
-#line 584
 	register	int	i,j,k;
 	register	unsigned short	shorts_per_line=(unsigned short)get_chars_per_line();
 	register	int	offset,cur_y;
@@ -557,7 +545,6 @@ static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
 static	void	ega_text_paint_dirty_recs IFN2(int, start_rec, int, end_rec)
 {
 #ifndef NEC_98
-#line 629
 	register	int	char_wid = get_pix_char_width()>>1;
 	register	int	i;
 	register	int	length;
@@ -618,7 +605,6 @@ GLOBAL VOID
 simple_handler IFN0()
 {
 #ifndef NEC_98
-#line 685
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
 #line 687
@@ -627,7 +613,6 @@ simple_handler IFN0()
 LOCAL	boolean simple_update IFN0()
 {
 #ifndef NEC_98
-#line 692
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
 #line 694
@@ -643,7 +628,6 @@ LOCAL VOID simple_update_b_move IFN4(UTINY *, laddr, UTINY *, haddr,
 	UNUSED(src_type);
 
 #ifndef NEC_98
-#line 706
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
 #line 708
@@ -742,12 +726,10 @@ void	reset_paint_routines IFN0()
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 803
 
 void	ega_wrap_split_text_update IFN0()
 {
 #ifndef NEC_98
-#line 807
 	register int i;				/* Loop counter		*/
 	register USHORT *from,*to;
 	register int cur_ypos;
@@ -909,7 +891,6 @@ void	ega_wrap_split_text_update IFN0()
 void	ega_split_text_update IFN0()
 {
 #ifndef NEC_98
-#line 967
 	register int i;				/* Loop counter		*/
 	register USHORT *from,*to;
 	register int cur_ypos;
@@ -1007,7 +988,6 @@ void	ega_split_text_update IFN0()
 void ega_wrap_text_update IFN0()
 {
 #ifndef NEC_98
-#line 1063
 	register int i;				/* Loop counter		*/
 	register USHORT *from,*to;
 	register int cur_ypos;
@@ -1120,7 +1100,6 @@ void ega_wrap_text_update IFN0()
 void ega_text_update IFN0()
 {
 #ifndef NEC_98
-#line 1174
 	register int i;				/* Loop counter		*/
 	register USHORT *from,*to;
 	register int cur_ypos;
@@ -1213,7 +1192,6 @@ void ega_text_update IFN0()
 void text_update IFN0()
 {
 #ifndef NEC_98
-#line 1255
 
     register int i;	/* Loop counters		*/
     register int j,k;
@@ -1328,7 +1306,6 @@ LOCAL VOID
 cga_graph_update_unchained IFN0()
 {
 #ifndef NEC_98
-#line 1368
     LONG i, j, k, l;	/* Loop counters		*/
     IU32 *from,*to;
     LONG cur_ypos;
@@ -1463,7 +1440,6 @@ LOCAL VOID
 cga_graph_update_chain2 IFN0()
 {
 #ifndef NEC_98
-#line 1501
     LONG i, j, k, l;	/* Loop counters		*/
     USHORT *from,*to;
     LONG cur_ypos;
@@ -1630,7 +1606,6 @@ LOCAL VOID
 cga_graph_update_chain4 IFN0()
 {
 #ifndef NEC_98
-#line 1666
     LONG i, j, k, l;		/* Loop counters		*/
     UTINY *from,*to;
     LONG cur_ypos;
@@ -1797,7 +1772,6 @@ cga_med_graph_update IFN0()
 {
 #line 1829
 #ifndef NEC_98
-#line 1830
 
 	/*
 	 *	The med res CGA graphics mode ( mode 4 ) is an EGA CHAIN2 mode !!
@@ -1820,7 +1794,6 @@ cga_hi_graph_update IFN0()
 
 {
 #ifndef NEC_98
-#line 1851
 
 	/*
 	 *	The hi res CGA graphics mode ( mode 6 ) is an EGA CHAIN4 mode !!
@@ -1890,7 +1863,6 @@ void	ega_wrap_split_graph_update IFN0()
 {
 #line 1875
 #ifndef NEC_98
-#line 1876
 	register	int	bpl;
 	register	int	opl;
 	register	int	screen_split;
@@ -1957,7 +1929,6 @@ void	ega_wrap_split_graph_update IFN0()
 void	ega_split_graph_update IFN0()
 {
 #ifndef NEC_98
-#line 1946
 	register	int	bpl;
 	register	int	opl;
 	register	int	screen_split;
@@ -2016,7 +1987,6 @@ void	ega_split_graph_update IFN0()
 static	void	vga_paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 {
 #ifndef NEC_98
-#line 2002
 	register	DIRTY_PARTS	*i,*end_ptr;
 	int dirty_frig;
 
@@ -2092,7 +2062,6 @@ static	void	vga_paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 void	vga_graph_update IFN0()
 {
 #ifndef NEC_98
-#line 2076
 	register	int	opl = get_offset_per_line();
 	register	int	bpl = get_bytes_per_line();
 	int		screen_height = get_screen_height()/
@@ -2180,7 +2149,6 @@ void	vga_graph_update IFN0()
 void	vga_split_graph_update IFN0()
 {
 #ifndef NEC_98
-#line 2162
 	register	int	bpl;
 	register	int	opl;
 	register	int	screen_split;
@@ -2314,7 +2282,6 @@ void	ega_graph_update IFN0()
 void	ega_wrap_graph_update IFN0()
 {
 #ifndef NEC_98
-#line 2291
 	register	int	opl = get_offset_per_line();
 	register	int	bpl = get_bytes_per_line();
 
@@ -2431,7 +2398,6 @@ adjust_cursor IFN7(ULONG, dirn, ULONG, tlx, ULONG, tly, ULONG, width,
 	ULONG, height, ULONG, lines, ULONG, bpl )
 {
 #ifndef NEC_98
-#line 2400
 
 	/*
 	 * We must not adjust dirty_curs_offset here if it is -1, as this tells
@@ -2466,7 +2432,6 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	int, attr, int, lines, int, dummy_arg)
 {
 #ifndef NEC_98
-#line 2433
     short blank_word, *ptr, *top_left_ptr,*top_right_ptr, *bottom_right_ptr;
     unsigned short dummy;
     unsigned char *p;
@@ -2483,7 +2448,6 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	UNUSED(dummy_arg);
 
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 2449
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -2631,7 +2595,6 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
-#line 2595
 	data = (attr << 8) | ' ';
 #endif
 
@@ -2661,7 +2624,6 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 	int, attr, int, lines,int,dummy_arg)
 {
 #ifndef NEC_98
-#line 2623
 	int i,tlx,tly,htlx,htly,colour;
 	int bpl = 2*get_chars_per_line();
 	long start_offset;
@@ -2674,7 +2636,6 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 	UNUSED(dummy_arg);
 	
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 2635
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -2775,7 +2736,6 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
-#line 2734
 	data = (attr << 8) | ' ';
 #endif
 
@@ -2807,7 +2767,6 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
 	int, attr, int, lines,int,dummy_arg)
 {
 #ifndef NEC_98
-#line 2764
     short blank_word, *ptr, *top_left_ptr,*top_right_ptr, *bottom_right_ptr;
     unsigned short dummy;
     unsigned char *p;
@@ -2819,7 +2778,6 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
 	boolean result;
 
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 2775
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -2971,7 +2929,6 @@ boolean cga_text_scroll_down IFN6(int, start, int, width, int, height,
 	int, attr, int, lines,int,dummy_arg)
 {
 #ifndef NEC_98
-#line 2924
 	int i,tlx,tly,colour;
 	int bpl = 2*get_chars_per_line();
 	long start_offset;
@@ -2981,7 +2938,6 @@ boolean cga_text_scroll_down IFN6(int, start, int, width, int, height,
 	UNUSED(dummy_arg);
 	
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 2933
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -3084,14 +3040,12 @@ boolean cga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	int, attr, int, lines, int, colour)
 {
 #ifndef NEC_98
-#line 3033
 	int i,tlx,tly;
 	long start_offset;
 	half_word *src,*dest;
 	boolean result;
 
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 3039
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -3192,14 +3146,12 @@ boolean cga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	int, attr, int, lines, int, colour)
 {
 #ifndef NEC_98
-#line 3137
 	int i,tlx,tly;
 	long start_offset;
 	register half_word *src,*dest;
 	boolean result;
 
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 3143
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -3305,16 +3257,13 @@ boolean vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 {
 	int start_offset,tlx,tly;
 	boolean status;
-#line 3246
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
-#line 3249
 
 	UNUSED(dummy);
 	
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 3253
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -3330,7 +3279,6 @@ boolean vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3267
 	return(status);
 
 }
@@ -3344,12 +3292,10 @@ boolean vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
-#line 3280
 
 	UNUSED(dummy_arg);
 	
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 3284
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -3365,7 +3311,6 @@ boolean vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3298
 	return(status);
 
 }
@@ -3377,14 +3322,11 @@ boolean v7vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 {
 	int start_offset,tlx,tly;
 	boolean status;
-#line 3309
 #ifndef NEC_98
 
-#line 3311
 	UNUSED(dummy);
 	
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 3314
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -3412,11 +3354,9 @@ boolean v7vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	boolean status;
 #ifndef NEC_98
 
-#line 3339
 	UNUSED(dummy_arg);
 	
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 3342
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -3454,12 +3394,10 @@ boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
-#line 3381
 
 	UNUSED(dummy);
 	
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 3385
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -3476,7 +3414,6 @@ boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3400
 	return(status);
 
 }
@@ -3490,12 +3427,10 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
-#line 3413
 	
 	UNUSED(dummy_arg);
 	
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(MONITOR))
-#line 3417
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
@@ -3513,7 +3448,6 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3433
 	return(status);
 
 }
@@ -3558,9 +3492,7 @@ boolean	dummy_scroll IFN6(int,dummy1,int,dummy2,int,dummy3,int,
 
 GLOBAL VOID cga_mark_byte IFN1(int, addr)
 {
-#line 3566
 #ifndef NEC_98
-#line 3567
 	register	int	offset = BANK_OFFSET(addr);
 	
 	if(offset < getVideodirty_low())
@@ -3577,7 +3509,6 @@ GLOBAL VOID cga_mark_byte IFN1(int, addr)
 GLOBAL VOID cga_mark_word IFN1(int, addr)
 {
 #ifndef NEC_98
-#line 3582
 	register	int	offset1 = BANK_OFFSET(addr);
 	register	int	offset2 = offset1 + 1;
 
@@ -3595,7 +3526,6 @@ GLOBAL VOID cga_mark_word IFN1(int, addr)
 GLOBAL VOID cga_mark_string IFN2(int, laddr, int, haddr)
 {
 #ifndef NEC_98
-#line 3598
 	register	int	offset1 = BANK_OFFSET(laddr);
 	register	int	offset2 = BANK_OFFSET(haddr);
 
@@ -3617,11 +3547,9 @@ GLOBAL VOID cga_mark_string IFN2(int, laddr, int, haddr)
 GLOBAL VOID ega_mark_byte IFN1(int, off_in)
 {
 #ifndef NEC_98
-#line 3618
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #else
-#line 3621
 	register int offset = off_in>>2;
 
 	video_copy[offset] = 1;
@@ -3641,11 +3569,9 @@ GLOBAL VOID ega_mark_byte IFN1(int, off_in)
 GLOBAL VOID ega_mark_word IFN1(int, addr)
 {
 #ifndef NEC_98
-#line 3639
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #else
-#line 3642
 
 	register	int	offset1 = addr >> 2;
 	register	int	offset2 = (addr+1) >> 2;
@@ -3668,11 +3594,9 @@ GLOBAL VOID ega_mark_word IFN1(int, addr)
 GLOBAL VOID ega_mark_wfill IFN3(int, laddr, int, haddr, int, col)
 {
 #ifndef NEC_98
-#line 3663
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #else
-#line 3666
 
 	register	int	offset1 = laddr >> 2;
 	register	int	offset2 = haddr >> 2;
@@ -3696,11 +3620,9 @@ GLOBAL VOID ega_mark_wfill IFN3(int, laddr, int, haddr, int, col)
 GLOBAL VOID ega_mark_string IFN2(int, laddr, int, haddr)
 {
 #ifndef NEC_98
-#line 3688
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #else
-#line 3691
 	register	int	offset1 = laddr >> 2;
 	register	int	offset2 = haddr >> 2;
 
@@ -3743,7 +3665,6 @@ GLOBAL VOID screen_refresh_required IFN0()
 	setVideodirty_total(1000000L);
 #endif	/* CPU_40_STYLE */
 #endif  //      NEC_98
-#line 3736
 }
 
 #ifdef EGG
@@ -3751,13 +3672,11 @@ GLOBAL VOID screen_refresh_required IFN0()
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 3743
 
 LOCAL MARKING_TYPE curr_mark_type;
 
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	/* remove uneeded code */
 
-#line 3748
 GLOBAL VOID
 set_mark_funcs IFN0()
 {
@@ -3771,7 +3690,6 @@ set_mark_funcs IFN0()
 			update_alg.mark_string = (T_mark_string)simple_update;
 
 #ifndef NEC_98
-#line 3761
 #ifndef CPU_40_STYLE	/* EVID */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE - EVID */
@@ -3783,7 +3701,6 @@ set_mark_funcs IFN0()
 			break;
 
 #ifndef NEC_98
-#line 3773
 		case	CGA_GRAPHICS_MARKING:
 			update_alg.mark_byte = (T_mark_byte)cga_mark_byte;
 			update_alg.mark_word = (T_mark_word)cga_mark_word;
@@ -3830,7 +3747,6 @@ set_mark_funcs IFN0()
 
 				case CHAIN2:
 					SetMarkPointers(2);
-#line 3831
 
 					break;
 
@@ -3878,7 +3794,6 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 			update_alg.scroll_down = dummy_scroll;
 			break;
 #ifndef NEC_98
-#line 3880
 		case	TEXT_SCROLL:
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: defined(NTVDM) && defined(MONITOR)"
@@ -3887,10 +3802,8 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 			update_alg.scroll_up = text_scroll_up;
 			update_alg.scroll_down = text_scroll_down;
 #endif	/* NTVDM & MONITOR */
-#line 3888
 			break;
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	/* remove unneeded code */
-#line 3890
 		case	CGA_GRAPH_SCROLL:
 			update_alg.scroll_up = cga_graph_scroll_up;
 			update_alg.scroll_down = cga_graph_scroll_down;
@@ -3949,7 +3862,6 @@ void cursor_changed IFN2(int, x, int, y)
 	
 #line 3945
 #ifndef NEC_98
-#line 3946
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
 #else
@@ -3982,7 +3894,6 @@ void base_cursor_shape_changed IFN0()
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 4200
 
 /* ============================================================================
  * The following routines enable and disable the GFX update routines
