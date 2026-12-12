@@ -3,7 +3,6 @@
 #include "gdp_rule_access.h" /* SOFTPC_PORT_ABI: native-width GDP rule access. */
 #include  "host_def.h"
 #include <stdlib.h>
-#include <string.h>
 #include  "j_c_lang.h"
 extern IU8	J_EXT_DATA[] ;
 typedef enum 

@@ -1618,10 +1618,10 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P18 verified)
+## Current mirror-diff inventory (P19 verified)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified code/test paths before each small-five delivery. P18 reaches ten
+ten modified code/test paths before each small-five delivery. P19 reaches ten
 mirror sources by removing one redundant XP-added string.h include per file.
 This is a current count, not whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
@@ -1632,15 +1632,8 @@ All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d596
 259 remain byte-equal after LF normalization; 217 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P16 -> current worktree:
-+29888/-62916/6938 -> +29878/-62916/6938. P18 removes ten redundant
-XP-added string.h includes; both builds, all 394 unit/gate cases and fresh
-publication pass. Historical
-P16 accounting follows. P16 withdraws 17 zeroing points
-and seven redundant line controls. c_seg.c is now exactly XP after LF normalization.
-Initial 12 focused cases and 28 preprocessing comparisons pass. Both full
-cached builds and all 394 unit/gate cases pass. Fresh dual EXEs are published
-and hash-verified; the independent P16 delivers this batch.
+whitespace-ignore option. Whole-mirror P18 -> P19 change
++29878/-62916/6938 -> +29868/-62916/6938.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
 excluded like file headers. Git --numstat confirms nt_sb.c 381 (was 376),
@@ -1723,16 +1716,16 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/sevid008.c | 687 | 717 | 174 |
 | base/cvidc/sevid009.c | 437 | 467 | 102 |
 | base/cvidc/sevid010.c | 775 | 805 | 214 |
-| base/cvidc/sevid011.c | 572 | 601 | 150 |
-| base/cvidc/sevid012.c | 640 | 669 | 158 |
-| base/cvidc/sevid013.c | 678 | 707 | 236 |
-| base/cvidc/sevid014.c | 796 | 825 | 224 |
-| base/cvidc/sevid015.c | 641 | 670 | 215 |
-| base/cvidc/sevid016.c | 595 | 662 | 191 |
-| base/cvidc/sevid017.c | 471 | 614 | 128 |
-| base/cvidc/sevid018.c | 495 | 632 | 142 |
-| base/cvidc/sevid019.c | 681 | 935 | 151 |
-| base/cvidc/sevid020.c | 638 | 698 | 125 |
+| base/cvidc/sevid011.c | 571 | 601 | 150 |
+| base/cvidc/sevid012.c | 639 | 669 | 158 |
+| base/cvidc/sevid013.c | 677 | 707 | 236 |
+| base/cvidc/sevid014.c | 795 | 825 | 224 |
+| base/cvidc/sevid015.c | 640 | 670 | 215 |
+| base/cvidc/sevid016.c | 594 | 662 | 191 |
+| base/cvidc/sevid017.c | 470 | 614 | 128 |
+| base/cvidc/sevid018.c | 494 | 632 | 142 |
+| base/cvidc/sevid019.c | 680 | 935 | 151 |
+| base/cvidc/sevid020.c | 637 | 698 | 125 |
 | base/cvidc/sevid021.c | 693 | 722 | 145 |
 | base/cvidc/sevid022.c | 755 | 784 | 152 |
 | base/cvidc/sevid023.c | 488 | 518 | 90 |
@@ -2884,3 +2877,48 @@ All owned jobs are terminal before scratch cleanup. S23 and T100 remain open;
 
 - softpc32.exe SHA-256: `f1e8fc927026f48fc44a55b9bff9dcd8fece43cb3c8024ccdacf25abc51ac733`.
 - softpc64.exe SHA-256: `399d6189104472fd3430dbf5ebb4d90c3fcdb6563524de18f0317f9410667b47`.
+
+## P19 generated include audit
+
+From 67f9f20b, remove the single added string.h line in each of
+sevid011, sevid012, sevid013, sevid014, sevid015, sevid016, sevid017, sevid018, sevid019, sevid020.
+Each file matches the P18 prefix through j_c_lang.h. The four real compiler
+option groups already supply the declarations before this redundant include.
+Each pinned original has stdlib.h and lacks this added line. No body uses
+__LINE__ directly. Reconstructing each file from the parent with that sole
+line removed gives exactly its delivered text after LF normalization.
+
+Ten logical points in ten mirror sources, +0/-10. Git -U3 against pinned XP
+confirms one fewer added line per file with unchanged deletions and hunks.
+All 476 local hashes checked before editing. The 207 untouched differing rows
+carry forward from the previous inventory. +29878/-62916/6938 -> +29868/-62916/6938.
+11 string.h candidates remain. Other unresolved points stay open.
+
+Both full cached builds and unchanged-source rebuilds passed. Old EXEs failed
+the timestamp check as expected. Published binaries match the candidates,
+including the designated Win95 copy. No integration run.
+
+- x64 passed 182 units in 136.67 s and 15 gates in 8.45 s. Fresh build Dec 11 2026 18:01:17.
+- x86 passed 182 units in 67.17 s and 15 gates in 7.87 s. Fresh build Dec 11 2026 18:01:21.
+
+- softpc32.exe SHA-256 `d365a9a6a37e8a1a142c7180d24cee4119d50cf0f1d50df00614b2396c6014af`
+- softpc64.exe SHA-256 `e4e6c3c4ae28b9155cc99601ce4c23674b9343d7db54d1d9c92668367073a1da`
+
+### Standard header and prefix audit
+
+Compare every differing non-generated file against pinned XP for new direct
+angle includes of string.h, stdlib.h, stdio.h, stddef.h, stdint.h, limits.h
+or memory.h. Two additions match. Keep quick_ev.c's stdint.h because
+ijc_calib and the timer conversions consume uint64_t. With the four actual
+host/profile flags, GCC -fsyntax-only accepts the original working file and
+rejects all four copies missing only this include with unknown type uint64_t.
+This establishes the include dependency independently of timer semantics.
+
+Removing vga_prts.c's string.h leaves the complete -E -dD output identical
+in all four commands after dropping line markers and blank lines. The same
+comparison passes for sinit012.c (four commands) and nt_sbmid.c's first
+line control (eight commands). These withdrawals await a later batch.
+An independent prefix walk allowing only extra #line directives whose operands
+equal the next XP line confirms the eight P16 candidates and eleven directives.
+The only compiled resource source, firmware.rc, references three ROMs and
+includes none of these headers. Header C consumers still need verification.
