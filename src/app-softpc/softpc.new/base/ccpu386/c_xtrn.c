@@ -22,7 +22,6 @@ Interface routines used by BIOS code.
 #if 0
 #error "Unsupported SoftPC mirror configuration: disabled branch"
 #endif
-#line 25
 
 #include <c_main.h>
 #include <c_addr.h>

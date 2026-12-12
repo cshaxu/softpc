@@ -1618,11 +1618,12 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P21 verified)
+## Current mirror-diff inventory (P22 verified)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified code/test paths before each small-five delivery. P21 reaches ten
-mirror files by removing eleven line controls and two string.h includes.
+ten modified code/test paths before each small-five delivery. P22 reaches eight
+mirror files and two tests. Five original DWORD lines return and seven
+redundant line controls are withdrawn.
 This is a current count, not whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
 necessity; a file's category or its presence in this table is no retention proof.
@@ -1632,8 +1633,8 @@ All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d596
 259 remain byte-equal after LF normalization; 217 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P20 -> P21 change
-+29858/-62916/6938 -> +29845/-62916/6934.
+whitespace-ignore option. Whole-mirror P21 -> P22 change
++29845/-62916/6934 -> +29833/-62911/6934.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
 excluded like file headers. Git --numstat confirms nt_sb.c 381 (was 376),
@@ -1646,7 +1647,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/bios/bootstra.c | 10 | 28 | 5 |
 | base/bios/cmos_bis.c | 2 | 6 | 1 |
 | base/bios/equipmnt.c | 2 | 6 | 1 |
-| base/bios/mem_size.c | 4 | 7 | 1 |
+| base/bios/mem_size.c | 3 | 7 | 1 |
 | base/bios/reset.c | 75 | 864 | 34 |
 | base/bios/rom_basc.c | 2 | 6 | 1 |
 | base/bios/slave_bs.c | 5 | 8 | 2 |
@@ -1657,7 +1658,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/c_bsic.h | 1 | 0 | 1 |
 | base/ccpu386/c_debug.c | 47 | 0 | 4 |
 | base/ccpu386/c_debug.h | 3 | 0 | 1 |
-| base/ccpu386/c_intr.c | 22 | 43 | 9 |
+| base/ccpu386/c_intr.c | 21 | 43 | 9 |
 | base/ccpu386/c_main.c | 247 | 461 | 66 |
 | base/ccpu386/c_main.h | 5 | 17 | 3 |
 | base/ccpu386/c_mem.h | 10 | 18 | 2 |
@@ -1672,7 +1673,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/c_tsksw.c | 10 | 9 | 5 |
 | base/ccpu386/c_xcptn.c | 20 | 53 | 13 |
 | base/ccpu386/c_xfer.c | 4 | 20 | 2 |
-| base/ccpu386/c_xtrn.c | 2 | 1 | 1 |
+| base/ccpu386/c_xtrn.c | 1 | 1 | 1 |
 | base/ccpu386/call.c | 14 | 34 | 7 |
 | base/ccpu386/ccpupig.h | 1 | 154 | 1 |
 | base/ccpu386/ccpusas4.c | 77 | 60 | 19 |
@@ -1686,7 +1687,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/jmp.c | 6 | 16 | 3 |
 | base/ccpu386/lgdt.c | 6 | 8 | 3 |
 | base/ccpu386/lidt.c | 4 | 6 | 2 |
-| base/ccpu386/lldt.c | 2 | 1 | 1 |
+| base/ccpu386/lldt.c | 1 | 1 | 1 |
 | base/ccpu386/lxs.c | 10 | 20 | 5 |
 | base/ccpu386/mov.c | 5 | 0 | 1 |
 | base/ccpu386/ntstubs.c | 6 | 8 | 2 |
@@ -1694,10 +1695,10 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/out.c | 2 | 3 | 1 |
 | base/ccpu386/ret.c | 2 | 5 | 1 |
 | base/ccpu386/sgdt.c | 4 | 6 | 2 |
-| base/ccpu386/shld.c | 2 | 1 | 1 |
-| base/ccpu386/shrd.c | 2 | 1 | 1 |
+| base/ccpu386/shld.c | 1 | 1 | 1 |
+| base/ccpu386/shrd.c | 1 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
-| base/ccpu386/zfrsrvd.c | 23 | 2 | 4 |
+| base/ccpu386/zfrsrvd.c | 22 | 2 | 4 |
 | base/comms/com.c | 335 | 2574 | 72 |
 | base/comms/printer.c | 149 | 432 | 31 |
 | base/comms/printer_.c | 21 | 63 | 7 |
@@ -1705,7 +1706,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/ev_glue.c | 5 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
 | base/cvidc/sas4gen.h | 110 | 385 | 1 |
-| base/cvidc/sevid000.c | 496 | 531 | 80 |
+| base/cvidc/sevid000.c | 491 | 526 | 80 |
 | base/cvidc/sevid001.c | 449 | 478 | 66 |
 | base/cvidc/sevid002.c | 595 | 625 | 171 |
 | base/cvidc/sevid003.c | 673 | 703 | 203 |
@@ -3029,3 +3030,91 @@ Removing the zeroing alone would expose a partial initialization even if the
 return expression discards those bits. Keep these and S_2109 unresolved
 for a coordinated review of the generated operations, callers and specific
 tests. No DWORD behavior or test changes count toward this batch.
+
+## P22 DWORD production boundary and prefix controls
+
+Parent 5066f5a4. P21's source trace is confirmed by nm -A -u on both
+libsoftpc-machine and its SPC386 test variant on x86 and x64. Only
+evidfunc.c.obj imports the eight generated DWORD reads for its tables.
+ev_glue.c.obj imports the read-mode tables. No archive member imports
+read_dword_ev_glue. ega_read.c.obj imports read_word_ev_glue. objdump -d
+on each linked product has no direct call to the DWORD glue. That finding
+alone cannot rule out indirect calls. The full source search for d_read,
+the table names, individual generated symbols and the glue establishes
+that the only production invocation of a d_read member is inside that
+unreferenced glue. No other generated rule calls these three DWORD readers.
+
+Restore the following five exact XP lines. Do not generalize the same
+decision to WORD handlers, writes, frame lifetimes or the shared GDP.
+
+| Generated operation | Restored XP operations | Production evidence |
+| --- | --- | --- |
+| S_2089, Chain2 mode 0 | r21 offset 4 and final r2 load from slot 2 | The registered d_read has no CPU caller. phy_r32 uses S_2088 twice via the live word vector. |
+| S_2097, unchained mode 0 | r20 offset 8 | The live word vector uses S_2096. The CPU supplies the second address at +2. |
+| S_2101, Chain2 mode 1 | r21 offset 4 and final r2 load from slot 2 | The live word vector uses S_2100, including its required odd-address plane selection. |
+
+This deliberately restores the old incorrect values if an internal caller
+directly invokes these three DWORD rules. The prior P30 controls demonstrate
+the lost high word and skipped source bytes. Do not wire them into the CPU
+without repairing those defects first. The CPU path still adds two before
+the second WORD. At page offsets above 0xffc, c_sas_dw_at also uses two
+bios_read_word calls. The separate zeroing question remains open because
+these restored operations themselves read slots wider than their writes.
+No changes to S_2109 or to the live WORD implementations.
+
+The rule fixture checks both actual word results at the same offsets, four
+unchained planes and both Chain2 modes. It retains the independent plane
+values, odd addresses and continuation repeatability tests. The VGA fixture
+still checks c_sas_dw_at against all four expected bytes for both mappings,
+plus direct CHAIN4 DWORD, byte, word and string checks. Only the dormant
+Chain2 direct glue value expectation is excluded there. Direct rule
+correctness for the three restored XP entry points is no longer asserted.
+
+### Equal-length prefix changes
+
+Scan all 476 paths for leading line controls whose operand equals the
+physical line after removing earlier such controls. Stop at the first
+different mapping or original directive. Of 70 candidates in 57 files,
+68 in 55 files restore the pinned prefix allowing only one-for-one
+unsupported #error lines. The other two need separate review. The seven
+listed below precede no earlier displacement. Removing them preserves
+every nonblank preprocessed line, its effective file and line number,
+macros and pragmas across 28 actual GCC -E -dD comparisons (two CPU
+profiles on both hosts per file). The #error bodies remain unchanged.
+
+| Mirror path | Removed #line or restored rule count | XP + / - / blocks before | After |
+| --- | --- | --- | --- |
+| base/bios/mem_size.c | 19 | 4/7/1 | 3/7/1 |
+| base/ccpu386/c_intr.c | 38 | 22/43/9 | 21/43/9 |
+| base/ccpu386/c_xtrn.c | 25 | 2/1/1 | 1/1/1 |
+| base/ccpu386/lldt.c | 56 | 2/1/1 | 1/1/1 |
+| base/ccpu386/shld.c | 117 | 2/1/1 | 1/1/1 |
+| base/ccpu386/shrd.c | 119 | 2/1/1 | 1/1/1 |
+| base/ccpu386/zfrsrvd.c | 31 | 23/2/4 | 22/2/4 |
+| base/cvidc/sevid000.c | 5 rule lines | 496/531/80 | 491/526/80 |
+
+Remaining candidates by P21 physical position, pending direct verification.
+
+base/bios/slave_bs.c 36, base/ccpu386/c_main.c 28, base/ccpu386/c_main.h 131, base/ccpu386/ccpusas4.h 32, base/ccpu386/fpu.c 161, base/comms/com.c 18, base/comms/printer.c 72, base/comms/rs232_io.c 17, base/cvidc/ev_glue.c 775, base/disks/fla.c 49, base/disks/gfi.c 32, base/disks/gfi_mpty.c 26, base/inc/base_def.h 26, base/inc/bios.h 188, base/inc/cga.h 25, base/inc/gendrvr.h 24, base/inc/gfi.h 506, base/inc/gvi.h 61, base/inc/host.h 25, base/inc/ica.h 51, base/inc/mouse_io.h 255,259, base/inc/suplib.h 31, base/inc/timer.h 80, base/inc/trace.h 74, base/keymouse/keyba.c 49, base/keymouse/keybd_io.c 52, base/keymouse/mouse.c 33, base/keymouse/ppi.c 20, base/system/dummy_nt.c 19, base/system/ica.c 135, base/system/rom.c 44, base/system/timer.c 37, base/system/unexp_nt.c 20, base/video/ega_mode.c 110, base/video/ega_prts.c 357, base/video/ega_vide.c 4,121, base/video/ega_writ.c 64, base/video/gfx_updt.c 96, base/video/vga_mode.c 116, base/video/video.c 4,49, host/inc/host_def.h 42,102,106,109,113,117,120,149, host/inc/host_hfx.h 18, host/inc/host_rrr.h 43, host/inc/insignia.h 40, host/inc/nt_event.h 21, host/inc/nt_fulsc.h 17,41,44, host/inc/nt_graph.h 80,112, host/inc/nt_uis.h 94, host/src/nt_cga.c 46, host/src/nt_graph.c 33.
+
+The stricter prefix comparison excludes base/cvidc/ev_glue.c and host/src/nt_cga.c.
+No remaining candidate is counted as a withdrawal.
+
+Twelve points reduce XP additions by twelve and deletions by five.
+Context-3 blocks stay at 6934. Eight mirror files +5/-12, two test files
++19/-19. The manifest and all 217 differing rows reconcile across 476
+paths. The five git diff --check trailing-tab reports are byte-exact XP
+restorations at sevid000.c lines 880, 896, 1401, 1783 and 1799. The other
+paths pass whitespace checking. Both focused builds and all eight focused
+cases pass (VGA frame, Chain2 rules, C-VID local storage and XP mirror on
+both hosts).
+
+### P22 verification and publication
+
+Both cached full builds and unchanged-source rebuilds passed. Each older
+published EXE failed the timestamp control. All 394 cases passed on the
+first run. Integration tests were outside this small-five delivery.
+The designated Win95 x64 copy matches the published candidate.
+
+- x86 passed 182 units in 89.33 s and 15 gates in 10.33 s. Built Dec 11 2026 18:26:27. SHA-256 `c7c650ad2bc43d917063053d145e8dd22b34c8a8fd9c4b6f8a73ed8b4a2a9a3b`
+- x64 passed 182 units in 150.88 s and 15 gates in 8.33 s. Built Dec 11 2026 18:26:22. SHA-256 `f579e6241057ab05e9f887cc878d537eae744cb8d9b718e7e31d09ac37f13262`

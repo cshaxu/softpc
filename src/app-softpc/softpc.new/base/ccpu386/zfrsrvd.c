@@ -28,7 +28,6 @@ Reserved Floating Point CPU Functions.
 #ifdef SFELLOW
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
-#line 31
 
 typedef union
 {

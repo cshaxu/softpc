@@ -116,7 +116,6 @@ IFN4(
 #else /* SET_UNDEFINED_SHxD_FLAG */
 #error "Unsupported SoftPC mirror configuration: !SET_UNDEFINED_SHxD_FLAG"
 #endif /* SET_UNDEFINED_SHxD_FLAG */
-#line 119
       }
 
    /* Set undefined flag(s) */

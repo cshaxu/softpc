@@ -35,7 +35,6 @@ Interrupt Support.
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 38
 
 /*
    Prototype our internal functions.

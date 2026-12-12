@@ -1643,8 +1643,10 @@ static unsigned verify_video_masks(void)
                 ++checks[chain + 1]; failures[chain + 1] += (actual & 65535) != (expected & 65535);
                 actual = c_sas_dw_at(base + offset);
                 ++checks[chain + 1]; failures[chain + 1] += actual != expected;
-                actual = read_dword_ev_glue(base + offset);
-                ++checks[chain + 1]; failures[chain + 1] += actual != expected;
+                if (chain) {
+                    actual = read_dword_ev_glue(base + offset);
+                    ++checks[chain + 1]; failures[chain + 1] += actual != expected;
+                }
                 IU8 copied[4];
                 read_str_fwd_ev_glue(copied + 3, base + offset, 4);
                 for (unsigned part = 0; part < 4; ++part) {
