@@ -203,7 +203,6 @@ void time_of_day()
 
 	    write_host_timestamp(getDX(), getCX());
 #endif
-#line 381
 	    break;
 	case 2:	/* read the real time clock	*/
 
@@ -212,7 +211,6 @@ void time_of_day()
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 #endif
-#line 389
 		if( UPDATE_IN_PROGRESS )
 			setCF(1);
 		else
@@ -258,7 +256,6 @@ void time_of_day()
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 #endif
-#line 446
 		if( UPDATE_IN_PROGRESS )
 			setCF(1);
 		else
@@ -446,7 +443,6 @@ void time_int()
 	}
 #endif	/* NTVDM */
 #endif   //NEC_98
-#line 671
 }
 
 /*
@@ -757,7 +753,6 @@ void time_of_day_init()
 
 #endif  /* NTVDM */
 #endif   //NEC_98
-#line 984
 }
 
 

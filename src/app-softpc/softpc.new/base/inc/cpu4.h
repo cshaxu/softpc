@@ -78,7 +78,6 @@ IMPORT void		cpuEnableInterrupts IPT1(IBOOL, yes_or_no);
 #ifdef GISP_CPU
 #error "Unsupported SoftPC mirror configuration: GISP_CPU"
 #else
-#line 86
 #define GetInstructionPointer getEIP
 #endif
 extern IU32 GetStackPointer IPT0();

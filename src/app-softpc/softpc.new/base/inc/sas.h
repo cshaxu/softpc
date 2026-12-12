@@ -192,7 +192,6 @@ extern void sas_term IPT0();
 #ifdef	GISP_CPU
 #error "Unsupported SoftPC mirror configuration: GISP_CPU"
 #else
-#line 202
 extern sys_addr sas_memory_size IPT0();
 #endif	/* GISP_CPU */
 extern void sas_connect_memory IPT3(sys_addr, low, sys_addr, high,
@@ -258,6 +257,7 @@ extern void sas_stores_from_transbuf IPT3(sys_addr, dest, host_addr, src, sys_ad
 #define sas_PRS		sas_loads
 
 #endif /* ! CPU_40_STYLE */
+#line 272
 
 /********************************************************/
 /* this marco is used as a replacement for cpu_sw_interrupt */
@@ -329,17 +329,14 @@ extern void sas_stores_from_transbuf IPT3(sys_addr, dest, host_addr, src, sys_ad
 #define BIOS2_START_SEGMENT	0xF000L
 #define BIOS2_START_OFFSET 	0xE000L		/* 2nd half of BIOS ROM	*/
 #endif // !NEC_98
-#line 348
 #define	BAD_OP			0xC5		/* filling RAM for the use of */
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 353
 #define	BASIC_ROM		0xFE000L	/* Start of Basic Rom */
 #define ROM_START		0xC0000L	/* Start of Expansion ROM @ 768k */
 #endif // !NEC_98
-#line 356
 
 #define FIXED_DISK_START	0xC8000L	/* Start fixed disk BIOS*/
 #define FIXED_DISK_END		0xCA000L	/* End fixed disk BIOS +1 */
@@ -706,7 +703,6 @@ extern void sas_stores_from_transbuf IPT3(sys_addr, dest, host_addr, src, sys_ad
 #ifdef STINGER
 #error "Unsupported SoftPC mirror configuration: STINGER"
 #else		/* ~STINGER */
-#line 722
 #ifdef V7VGA
 #define EGA_ROM_END		0xC5000L	/* end of EGA BIOS ROM +1 */
 #else

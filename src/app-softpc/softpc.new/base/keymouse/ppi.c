@@ -103,7 +103,6 @@ void ppi_inb IFN2(io_addr, port, half_word *, value)
 
     note_trace2(PPI_VERBOSE, "ppi_inb() - port %x, returning val %x", port, *value);
 #endif   //NEC_98
-#line 110
 }
 
 void ppi_outb IFN2(io_addr, port, half_word, value)

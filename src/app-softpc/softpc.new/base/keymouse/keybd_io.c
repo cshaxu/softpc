@@ -616,7 +616,6 @@ LOCAL VOID PutInBufferFunc IFN2(half_word, s, half_word, v)
 #ifndef NTVDM
 #define PUT_IN_BUFFER(s, v)		PutInBufferFunc(s,v); return
 #endif	/* !NTVDM */
-#line 782
 
 LOCAL VOID CheckAndPutInBufferFunc IFN2(half_word, s,half_word, v)
 {
@@ -675,7 +674,6 @@ LOCAL VOID PAUSE IFN0()
 #ifndef NTVDM
 static int re_entry_level=0;
 #endif
-#line 840
 
 /*
 ** All exits from keyboard_int() call this first.
@@ -687,7 +685,6 @@ LOCAL void exit_from_kbd_int IFN0()
 	if( re_entry_level >= 4 )
 		always_trace1("ERROR: KBD INT bad exit level %d", re_entry_level);
 #endif
-#line 851
 	note_trace0( BIOS_KB_VERBOSE, "KBD BIOS - END" );
 	setIF( 0 );
 	FREEKBDHDW();	/* JonLe NTVDM Mod */
@@ -721,7 +718,6 @@ void keyboard_int IFN0()
 		always_trace1("ERROR: KBD BIOS re-entered at level %d\n", re_entry_level-1);
 	}
 #endif
-#line 889
 	setIF(0);
         note_trace0(BIOS_KB_VERBOSE,"KBD BIOS start");
 

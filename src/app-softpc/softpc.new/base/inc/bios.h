@@ -333,7 +333,6 @@ extern void bootstrap3 IPT0();
 #line 364
 extern void host_reset IPT0();
 #ifndef NTVDM
-#line 366
 extern void reboot IPT0();
 #endif /* ! NTVDM */
 #line 368

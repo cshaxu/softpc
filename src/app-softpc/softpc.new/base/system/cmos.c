@@ -621,7 +621,6 @@ GLOBAL void rtc_tick IFN0()
 #ifndef NTVDM
 		cmos[CMOS_REG_A] |= UIP;	/* Set the bit */
 #endif
-#line 678
 		break;
 
 	case 1:
@@ -629,7 +628,6 @@ GLOBAL void rtc_tick IFN0()
 #ifndef NTVDM
 		cmos[CMOS_REG_A] &= ~UIP;	/* Clear it again */
 #endif
-#line 685
 		break;
 
 	case 17:
@@ -876,7 +874,6 @@ GLOBAL void cmos_init IFN0()
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
 #endif	/* NTVDM */
-#line 972
 		rtc_int_enabled = TRUE;
 #ifndef NTVDM
 #ifndef PROD

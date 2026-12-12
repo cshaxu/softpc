@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P36 verified)
+## Current mirror-diff inventory (P37 verified)
 
-P36 removes 38 redundant line controls in ten mirror files.
+P37 removes 39 redundant line controls and relocates one in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29000/-62844/6897 -> +28962/-62844/6897. Historical hunk IDs remain frozen.
++28962/-62844/6897 -> +28923/-62844/6879. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1739,12 +1739,12 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/disks/floppy_i.c | 34 | 895 | 12 |
 | base/disks/gfi.c | 27 | 57 | 12 |
 | base/disks/gfi_mpty.c | 26 | 29 | 3 |
-| base/inc/base_def.h | 8 | 66 | 3 |
-| base/inc/bios.h | 35 | 256 | 7 |
+| base/inc/base_def.h | 7 | 66 | 3 |
+| base/inc/bios.h | 34 | 256 | 7 |
 | base/inc/cga.h | 6 | 30 | 3 |
 | base/inc/cmos.h | 2 | 10 | 1 |
 | base/inc/config.h | 7 | 9 | 5 |
-| base/inc/cpu4.h | 8 | 36 | 3 |
+| base/inc/cpu4.h | 7 | 36 | 4 |
 | base/inc/cpu_vid.h | 2 | 13 | 1 |
 | base/inc/debug.h | 6 | 270 | 1 |
 | base/inc/dma.h | 19 | 100 | 9 |
@@ -1780,7 +1780,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/printer.h | 6 | 15 | 2 |
 | base/inc/quick_ev.h | 41 | 1 | 3 |
 | base/inc/rs232.h | 45 | 417 | 16 |
-| base/inc/sas.h | 41 | 479 | 16 |
+| base/inc/sas.h | 37 | 479 | 18 |
 | base/inc/sndblst.h | 2 | 1 | 2 |
 | base/inc/suplib.h | 2 | 2 | 1 |
 | base/inc/tape_io.h | 2 | 5 | 2 |
@@ -1789,16 +1789,16 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/trace.h | 3 | 9 | 2 |
 | base/inc/vgaports.h | 158 | 1175 | 30 |
 | base/inc/video.h | 15 | 117 | 8 |
-| base/inc/xt.h | 11 | 33 | 5 |
+| base/inc/xt.h | 10 | 33 | 5 |
 | base/inc/yoda.h | 3 | 19 | 1 |
 | base/keymouse/keyba.c | 272 | 1195 | 69 |
-| base/keymouse/keybd_io.c | 50 | 643 | 20 |
+| base/keymouse/keybd_io.c | 46 | 643 | 18 |
 | base/keymouse/mouse.c | 105 | 223 | 16 |
-| base/keymouse/ppi.c | 32 | 27 | 8 |
+| base/keymouse/ppi.c | 31 | 27 | 7 |
 | base/support/ios.c | 48 | 171 | 20 |
-| base/support/time_day.c | 41 | 284 | 18 |
-| base/system/at_dma.c | 154 | 121 | 34 |
-| base/system/cmos.c | 167 | 216 | 25 |
+| base/support/time_day.c | 36 | 284 | 17 |
+| base/system/at_dma.c | 136 | 121 | 19 |
+| base/system/cmos.c | 164 | 216 | 23 |
 | base/system/dummy_nt.c | 3 | 7 | 1 |
 | base/system/ica.c | 243 | 528 | 48 |
 | base/system/idetect.c | 21 | 158 | 9 |
@@ -3974,3 +3974,126 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 85.91 s and 15 gates in 7.80 s. Built Dec 11 2026 20:12:55. SHA-256 `1b49d6b6c3b5bf5da6f2015f093c3b8a3eeb589b129fb725b614f0e6254504d0`
 - x64 passed 182 units in 134.59 s and 15 gates in 10.50 s. Built Dec 11 2026 20:12:51. SHA-256 `37bf5713ddf2153a4ad8064117e0636a20ce204bd89dea3790ad792798bd1161`
+
+## P37 conditional line mapping
+
+Parent d14894ea. Positions are physical lines in the parent. The five
+headers finish the 701 P30 hits. Five C files were independently rescanned
+after the earlier withdrawals. Removing each listed reset places the next
+line at the incoming logical position. The exception is sas.h position 195,
+where the reset moves to the common exit with a corrected XP operand.
+The table counts removed physical lines. The relocated reset receives no
+credit as a removed point.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/inc/base_def.h | 49 | 1 | +8/-66/3 | +7/-66/3 |
+| base/inc/bios.h | 336 | 1 | +35/-256/7 | +34/-256/7 |
+| base/inc/cpu4.h | 81 | 1 | +8/-36/3 | +7/-36/4 |
+| base/inc/sas.h | 195, 332, 338, 342, 709 | 5 | +41/-479/16 | +37/-479/18 |
+| base/inc/xt.h | 52 | 1 | +11/-33/5 | +10/-33/5 |
+| base/keymouse/keybd_io.c | 619, 678, 690, 724 | 4 | +50/-643/20 | +46/-643/18 |
+| base/keymouse/ppi.c | 106 | 1 | +32/-27/8 | +31/-27/7 |
+| base/support/time_day.c | 206, 215, 261, 449, 760 | 5 | +41/-284/18 | +36/-284/17 |
+| base/system/at_dma.c | 163, 174, 210, 239, 246, 256, 329, 357, 364, 373, 383, 401, 412, 421, 436, 445, 464, 541 | 18 | +154/-121/34 | +136/-121/19 |
+| base/system/cmos.c | 624, 632, 879 | 3 | +167/-216/25 | +164/-216/23 |
+
+GCC -E -dD -dI matched on 20 actual x86/x64 C commands,
+including macros and include directives. Both inputs used the same scratch
+path with the source directory first in the quote search. Every nonblank
+output line matched in content, source name and effective line number after
+interpreting preprocessor markers.
+
+Header proof. Each host had 547 affected commands among 748 C commands.
+The two complete scratch trees differed only at the five headers. The
+control matched the parent after LF normalization. GCC -E -dD -dI content
+and inclusion of the expected headers matched. Mappings matched except
+for three corrected macro locations in sas.h.
+
+The CPU_40_STYLE arm bypasses the old reset at physical 195. Removing it
+alone in nt_graph.c and nt_cga.c shifted exec_sw_interrupt from 269 to 268,
+further from XP 276 in both profiles on both hosts. The candidate instead
+moves the reset to immediately after the common endif at physical 260,
+setting the next line to 272. Parent physical 261-285 equals XP 272-296.
+The following source now maps identically on both arms. The other deferred
+sas.h reset at 709 is inside the EGG and non-STINGER arm. host_def.h
+defines EGG and the compiler comparisons check this withdrawal together
+with the three remaining resets and the relocation.
+
+Of 122 sas.h consumers per host, the 109 compiled with CPU_40_STYLE
+each corrected exec_sw_interrupt 269 -> 276, PC_MEM_SIZE 284 -> 291 and
+MEMORY_TOP 285 -> 292. The other 13 and the 425 unaffected consumers
+had no position changes. No macro text or expansion changed.
+
+x64 confirmed 547 pairs. base/inc/base_def.h 547, base/inc/bios.h 64, base/inc/cpu4.h 113, base/inc/sas.h 122, base/inc/xt.h 387.
+
+x86 confirmed 547 pairs. base/inc/base_def.h 547, base/inc/bios.h 64, base/inc/cpu4.h 113, base/inc/sas.h 122, base/inc/xt.h 387.
+
+Additional pass. Re-evaluating offset joins on the projected 65-file
+result and repeating to a fixed point for C files found 231 more sites
+in 26 paths. Each file was compared separately with the projected headers.
+All 104 GCC command pairs matched, including location data. The five C
+files in the table above withdraw 31 of them. The remaining 200 in 21
+files still require individual review. The following physical positions
+are relative to the unchanged C files at this commit.
+
+- base/system/ica.c 149, 186, 322, 1868.
+- base/system/idetect.c 327.
+- base/system/illegalp.c 170.
+- base/system/rom.c 76, 460, 470.
+- base/system/timer.c 250, 380, 392, 407, 515, 529, 547, 720, 751, 898, 964, 1009, 1757, 1927, 2368, 2395.
+- base/video/cga.c 351, 1067, 1117, 1257.
+- base/video/ega_prts.c 1199, 1259, 1349, 1542, 1617, 1631, 1691, 1716, 1749, 1777, 2085, 2134, 2151, 2183, 2209, 2233, 2253, 2284, 2299, 2352, 2417, 2437, 2626, 2746, 2798, 2811, 2831, 2967, 2994.
+- base/video/ega_read.c 258, 292, 335, 476, 547.
+- base/video/ega_vide.c 384, 617, 636, 841, 912, 980, 1467, 1556, 1624, 1742, 1794, 1814, 1824, 1866, 1914, 1965, 2013, 2116, 2168.
+- base/video/ega_writ.c 255.
+- base/video/egwrtm12.c 1131.
+- base/video/gfx_updt.c 541, 573, 581, 610, 618, 633, 888, 985, 1097, 1298, 1435, 1602, 1765, 1773, 1789, 1811, 2057, 2146, 2203, 2211, 2427, 2454, 2618, 2642, 2759, 2784, 2924, 2944, 3035, 3052, 3141, 3158, 3249, 3270, 3302, 3333, 3345, 3363, 3375, 3404, 3437, 3506, 3523, 3540, 3566, 3591, 3617, 3640, 3648, 3829, 3983.
+- base/video/gvi.c 282.
+- base/video/v7_ports.c 97, 128, 454, 646, 724, 781.
+- base/video/v7_video.c 115, 145, 178, 255, 468, 501, 536.
+- base/video/vga_mode.c 542.
+- base/video/vga_prts.c 890, 996, 1083, 1121, 1174, 1220, 1823, 1894, 1916, 1945, 1967, 1990, 2011, 2039, 2056, 2123, 2144, 2353, 2370, 2497, 2552, 2766, 2808, 2820, 2833, 2845, 2854, 2888, 2931, 2957, 2991, 3050.
+- base/video/vga_vide.c 116, 129, 261, 410, 428, 581, 641, 666, 999.
+- host/src/nt_cga.c 243.
+- host/src/nt_graph.c 557, 727, 827, 894, 1456.
+- host/src/nt_sound.c 226, 255, 341.
+
+Header candidates from the first repeat scan remain unverified.
+
+- base/inc/bios.h 338.
+- base/inc/config.h 375, 392.
+- base/inc/video.h 254.
+
+### Generated rule follow-up, no withdrawal credited
+
+S_2109 in base/cvidc/sevid000.c has exactly five accesses to result slot 3.
+In order, local lines 2484 and 2530 store bytes 0 and 1 (j_c_lang.h 36-38).
+Lines 2554 and 2608 extract bits 16-23 and 24-31, and 2638 reads all 32
+bits into r2. The corresponding XP accesses are 2510, 2556, 2580, 2634
+and 2664. Neither computed high byte is stored back to slot 3. The local
+zeroing at 2430 is the only initializer of the two high bytes. Removing
+it alone would expose indeterminate data at all three wide reads.
+
+evidfunc.c 813 registers the rule in the mode-1 unchained table.
+ev_glue.c 518 copies the DWORD callback and 432 invokes it from
+read_dword_ev_glue. The d_read field is declared in cpu_vid.h 100. All
+production C accesses by field name are in ev_glue.c. No product invocation of this glue was found. The CPU path
+through ccpusas4.c 797, 1703-1742 and 649-650 uses two w_read calls.
+The registration establishes no product use of the DWORD result.
+Keep this item unresolved together with the separate direct-rule contract
+and partial-write issue. No production necessity is inferred from a test.
+
+Ten mirror paths, +1/-40. No tests or non-mirror sources changed.
+39 points removed. XP +28962/-62844/6897 -> +28923/-62844/6879.
+Verified all 476 hashes and recomputed all 217 differing rows against XP.
+The original 701 controls have 700 withdrawals and one relocation. The
+additional C-file pass and the wider point-by-point audit remain open.
+
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 78.22 s and 15 gates in 8.24 s. Built Dec 11 2026 20:24:11. SHA-256 `d6ad79641c9899c3f370f99dc8fd8fe6d1d8a3797ce2ee50449aad930dfd3a32`
+- x64 passed 182 units in 123.40 s and 15 gates in 10.09 s. Built Dec 11 2026 20:24:07. SHA-256 `dc6421c4dfaa218d7e2c7661f88ab11a950c7571b21a62fd9a432b76b8396930`

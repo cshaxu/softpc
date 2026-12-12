@@ -46,7 +46,6 @@
 #ifndef TRUE
 #error "Unsupported SoftPC mirror configuration: !TRUE"
 #endif
-#line 49
 
 #ifndef FALSE
 #error "Unsupported SoftPC mirror configuration: !FALSE"

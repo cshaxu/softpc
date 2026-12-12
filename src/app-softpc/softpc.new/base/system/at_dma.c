@@ -160,7 +160,6 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
         if (/*port >= DMA_PORT_START &&*/ port <= DMA_PORT_END)
         {
 #endif   //NEC_98
-#line 168
                 dcp = &adaptor.controller[DMA_CONTROLLER];
                 port &= ~DMA_REDUNDANT_BITS;
 #ifndef NEC_98
@@ -171,7 +170,6 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                 port &= ~DMA1_REDUNDANT_BITS;
         }
 #endif   //NEC_98
-#line 178
 
         /*
          *      When the current address and word count are read, the
@@ -207,7 +205,6 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                 dcp->first_last ^= 1;
                 break;
 #endif   //NEC_98
-#line 214
 
                         /* read channel current word count on controller 0 */
         case    DMA_CH0_COUNT:
@@ -236,14 +233,12 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                 dcp->first_last ^= 1;
                 break;
 #endif   //NEC_98
-#line 243
 
                         /* read status register - clears terminal counts */
         case    DMA_SHARED_REG_A:
 #ifndef NEC_98
         case    DMA1_SHARED_REG_A:
 #endif   //NEC_98
-#line 249
                 *value = dcp->status.all;
                 dcp->status.bits.terminal_count = 0;
                 break;
@@ -253,7 +248,6 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
 #ifndef NEC_98
         case    DMA1_SHARED_REG_B:
 #endif   //NEC_98
-#line 258
                 *value = dcp->temporary;
                 break;
 
@@ -326,7 +320,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                 dcp->first_last ^= 1;
                 break;
 #endif   //NEC_98
-#line 332
 
                         /* write channel word counts on controller 0 */
         case    DMA_CH0_COUNT:
@@ -354,14 +347,12 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                 dcp->first_last ^= 1;
                 break;
 #endif   //NEC_98
-#line 361
 
                         /* write command register */
         case    DMA_SHARED_REG_A:
 #ifndef NEC_98
         case    DMA1_SHARED_REG_A:
 #endif   //NEC_98
-#line 367
                 dcp->command.all = value;
                 break;
 
@@ -370,7 +361,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
 #ifndef NEC_98
         case    DMA1_WRITE_REQUEST_REG:
 #endif   //NEC_98
-#line 375
                 /* this feature is not supported */
                 note_trace0_no_nl(DMA_VERBOSE, "<software DMA request>");
                 break;
@@ -380,7 +370,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
 #ifndef NEC_98
         case    DMA1_WRITE_ONE_MASK_BIT:
 #endif   //NEC_98
-#line 384
                 if (value & 0x4)
                 {
                         /* set mask bit */
@@ -398,7 +387,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
 #ifndef NEC_98
         case    DMA1_WRITE_MODE_REG:
 #endif   //NEC_98
-#line 401
                 /* note that the bottom 2 bits of value disappear into
                    the mode padding */
                 dcp->mode[(value & 0x3)].all = value;
@@ -409,7 +397,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
 #ifndef NEC_98
         case    DMA1_CLEAR_FLIP_FLOP:
 #endif   //NEC_98
-#line 411
                 dcp->first_last = 0;
                 break;
 
@@ -418,7 +405,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
 #ifndef NEC_98
         case    DMA1_SHARED_REG_B:
 #endif   //NEC_98
-#line 419
                 dcp->command.all = 0;
                 dcp->status.all = 0;
                 dcp->request = 0;
@@ -433,7 +419,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
 #ifndef NEC_98
         case    DMA1_CLEAR_MASK:
 #endif   //NEC_98
-#line 433
                 dcp->mask = 0;
                 break;
 
@@ -442,7 +427,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
 #ifndef NEC_98
         case    DMA1_WRITE_ALL_MASK_BITS:
 #endif   //NEC_98
-#line 441
                 dcp->mask = value;
 
         default:
@@ -461,7 +445,6 @@ GLOBAL  void dma_page_inb       IFN2(io_addr, port, half_word *, value)
         /* mask out the port's redundant bits */
         port &= ~DMA_PAGE_REDUNDANT_BITS;
 #endif  //NEC_98
-#line 459
 
         /*
          *      Read the value from the appropriate page register.
@@ -538,7 +521,6 @@ GLOBAL  void dma_page_outb      IFN2(io_addr, port, half_word, value)
 #ifndef NEC_98
         port &= ~DMA_PAGE_REDUNDANT_BITS;
 #endif   //NEC_98
-#line 542
 
         /*
          *      Write the value into the appropriate page register.
