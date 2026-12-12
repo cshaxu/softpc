@@ -41,7 +41,6 @@
 #else	/* ! CCPU */
 #error "Unsupported SoftPC mirror configuration: !CCPU"
 #endif	/* ! CCPU */
-#line 44
 #endif	/* CPU_40_STYLE */
 
 #if defined(NEC_98)

@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P23 verified)
+## Current mirror-diff inventory (P24 verified)
 
-P23 removes 10 redundant line controls in ten mirror files.
+P24 removes 10 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29833/-62911/6934 -> +29823/-62911/6934. Historical hunk IDs remain frozen.
++29823/-62911/6934 -> +29813/-62911/6934. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1791,26 +1791,26 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/video.h | 18 | 117 | 8 |
 | base/inc/xt.h | 11 | 33 | 5 |
 | base/inc/yoda.h | 4 | 19 | 1 |
-| base/keymouse/keyba.c | 273 | 1195 | 69 |
-| base/keymouse/keybd_io.c | 66 | 643 | 22 |
-| base/keymouse/mouse.c | 109 | 223 | 16 |
-| base/keymouse/ppi.c | 38 | 27 | 9 |
+| base/keymouse/keyba.c | 272 | 1195 | 69 |
+| base/keymouse/keybd_io.c | 65 | 643 | 22 |
+| base/keymouse/mouse.c | 108 | 223 | 16 |
+| base/keymouse/ppi.c | 37 | 27 | 9 |
 | base/support/ios.c | 53 | 171 | 22 |
 | base/support/time_day.c | 60 | 284 | 19 |
 | base/system/at_dma.c | 184 | 121 | 34 |
 | base/system/cmos.c | 179 | 216 | 25 |
-| base/system/dummy_nt.c | 4 | 7 | 1 |
-| base/system/ica.c | 274 | 528 | 53 |
+| base/system/dummy_nt.c | 3 | 7 | 1 |
+| base/system/ica.c | 273 | 528 | 53 |
 | base/system/idetect.c | 31 | 158 | 12 |
 | base/system/illegalp.c | 18 | 233 | 8 |
 | base/system/quick_ev.c | 361 | 179 | 40 |
-| base/system/rom.c | 71 | 259 | 22 |
-| base/system/timer.c | 579 | 762 | 64 |
+| base/system/rom.c | 70 | 259 | 22 |
+| base/system/timer.c | 578 | 762 | 64 |
 | base/system/timestrb.c | 7 | 10 | 4 |
-| base/system/unexp_nt.c | 4 | 8 | 2 |
+| base/system/unexp_nt.c | 3 | 8 | 2 |
 | base/video/cga.c | 42 | 284 | 19 |
 | base/video/ega_dmmy.c | 2 | 6 | 1 |
-| base/video/ega_mode.c | 8 | 9 | 4 |
+| base/video/ega_mode.c | 7 | 9 | 4 |
 | base/video/ega_prts.c | 118 | 635 | 49 |
 | base/video/ega_read.c | 75 | 344 | 27 |
 | base/video/ega_vide.c | 202 | 661 | 66 |
@@ -3152,3 +3152,50 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 72.60 s and 15 gates in 8.43 s. Built Dec 11 2026 18:34:40. SHA-256 `a27baec664308c08ae0707aef0a6fff608fb259e554ac407f079d6816b6d35f8`
 - x64 passed 182 units in 143.56 s and 15 gates in 8.75 s. Built Dec 11 2026 18:34:35. SHA-256 `19f64b9049a9e9c4e94add7c80dd6c395a789aa722f91c8f9f383e9273e9cdbf`
+
+## P24 line-control verification
+
+Parent 38e12992. At every listed physical position, subtract the earlier
+withdrawals in that file. The resulting line number already equals the operand
+of the extra directive and no prior line control remains. Removing the directive
+puts the following source at that same position. No conditional, excluded body,
+declaration or runtime expression changes. The table gives physical positions
+in the parent and whole-file XP deltas, including context-3 blocks.
+
+| Path | Lines | Before | After |
+| --- | --- | --- | --- |
+| base/keymouse/keyba.c | 49 | +273/-1195/69 | +272/-1195/69 |
+| base/keymouse/keybd_io.c | 52 | +66/-643/22 | +65/-643/22 |
+| base/keymouse/mouse.c | 33 | +109/-223/16 | +108/-223/16 |
+| base/keymouse/ppi.c | 20 | +38/-27/9 | +37/-27/9 |
+| base/system/dummy_nt.c | 19 | +4/-7/1 | +3/-7/1 |
+| base/system/ica.c | 135 | +274/-528/53 | +273/-528/53 |
+| base/system/rom.c | 44 | +71/-259/22 | +70/-259/22 |
+| base/system/timer.c | 37 | +579/-762/64 | +578/-762/64 |
+| base/system/unexp_nt.c | 20 | +4/-8/2 | +3/-8/2 |
+| base/video/ega_mode.c | 110 | +8/-9/4 | +7/-9/4 |
+
+GCC -E -dD comparisons covered 40 real C compile commands on x86
+and x64. Each pair used the same scratch filename and original quote directory.
+Nonblank preprocessed content including macros matched. The file and effective
+line of each nonblank source line also matched.
+The first eight-way x64 unit run reported media_snapshot_smoke as timed out
+after printing its successful archive checks. Ninja's actual link inputs
+are the media test, snapshot_stream, firmware resource, storage and base.
+It links none of these changed mirror sources and did not rebuild during
+this batch. The same test binary passed three consecutive isolated runs
+in 0.21, 0.20 and 0.19 seconds. The full x64 unit suite was repeated at
+four-way concurrency. The remaining suites used four workers as well.
+No source or timeout setting changed. The timeout cause remains unconfirmed.
+
+Ten paths, +0/-10. 10 points removed. XP +29823/-62911/6934 -> +29813/-62911/6934.
+All 476 local hashes and 217 row totals checked. The ten rows were recomputed
+against pinned XP. The other 207 rows have unchanged local hashes.
+43 P22 candidates remain in 30 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 77.98 s and 15 gates in 8.44 s. Built Dec 11 2026 18:41:47. SHA-256 `f01eddd1a19f6198d9124a5e29895140feb3a407ad73617670e9b07d6a0dd236`
+- x64 passed 182 units in 75.02 s and 15 gates in 10.69 s. Built Dec 11 2026 18:41:43. SHA-256 `1a7d34ebe2ec3a6e0b2d5c5e42b581dd0ab73ceac853d27cf9b72b938a71a8ee`
