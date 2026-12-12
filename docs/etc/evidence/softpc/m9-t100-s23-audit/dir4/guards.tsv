@@ -1,0 +1,1312 @@
+rank	file	local_error	XP_control	XP_last	excluded_if	x86	x64
+358	base/inc/gendrvr.h	22	21	22	defined (GEN_DRVR) || defined (CDROM)	CDROM=0,GEN_DRVR=0	CDROM=0,GEN_DRVR=0
+358	base/inc/gendrvr.h	26	25	26	defined(GEN_DRVR)	GEN_DRVR=0	GEN_DRVR=0
+359	base/inc/gfi.h	504	503	504	defined(NTVDM)	NTVDM=0	NTVDM=0
+361	base/inc/gfx_upd.h	61	60	64	defined(NEC_98)	NEC_98=0	NEC_98=0
+361	base/inc/gfx_upd.h	67	68	81	defined(NEC_98)	NEC_98=0	NEC_98=0
+361	base/inc/gfx_upd.h	114	126	127	defined(NEC_98)	NEC_98=0	NEC_98=0
+361	base/inc/gfx_upd.h	135	147	148	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+361	base/inc/gfx_upd.h	154	166	173	defined(NEC_98)	NEC_98=0	NEC_98=0
+361	base/inc/gfx_upd.h	189	206	208	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+361	base/inc/gfx_upd.h	249	266	267	defined(NEC_98)	NEC_98=0	NEC_98=0
+361	base/inc/gfx_upd.h	271	288	289	defined(NEC_98)	NEC_98=0	NEC_98=0
+361	base/inc/gfx_upd.h	291	308	309	defined(HERC)	HERC=0	HERC=0
+361	base/inc/gfx_upd.h	309	326	327	defined(NTVDM)	NTVDM=0	NTVDM=0
+362	base/inc/gispsvga.h	24	23	28	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+363	base/inc/gmi.h	49	48	53	!(defined(CCPU))	CCPU=1	CCPU=1
+363	base/inc/gmi.h	63	65	74	defined(EGATEST)	EGATEST=0	EGATEST=0
+364	base/inc/gvi.h	59	58	59	!(defined(VGG))	VGG=1	VGG=1
+364	base/inc/gvi.h	65	64	90	defined(HERC)	HERC=0	HERC=0
+364	base/inc/gvi.h	76	99	100	defined(NEC_98)	NEC_98=0	NEC_98=0
+364	base/inc/gvi.h	113	136	197	defined(NEC_98)	NEC_98=0	NEC_98=0
+364	base/inc/gvi.h	121	203	206	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+364	base/inc/gvi.h	142	225	229	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+364	base/inc/gvi.h	166	251	252	!(defined(VGG))	VGG=1	VGG=1
+364	base/inc/gvi.h	171	256	257	defined(NEC_98)	NEC_98=0	NEC_98=0
+364	base/inc/gvi.h	199	284	308	defined(NEC_98)	NEC_98=0	NEC_98=0
+364	base/inc/gvi.h	205	312	313	defined(NEC_98)	NEC_98=0	NEC_98=0
+364	base/inc/gvi.h	211	318	419	defined(NEC_98)	NEC_98=0	NEC_98=0
+364	base/inc/gvi.h	278	484	485	!(defined(VGG))	VGG=1	VGG=1
+364	base/inc/gvi.h	314	516	643	defined(NEC_98)	NEC_98=0	NEC_98=0
+365	base/inc/host.h	23	22	23	defined(PC_CONFIG)	PC_CONFIG=0	PC_CONFIG=0
+365	base/inc/host.h	47	46	47	defined(SUSPEND)	SUSPEND=0	SUSPEND=0
+365	base/inc/host.h	56	55	61	defined(SETUID_ROOT)	SETUID_ROOT=0	SETUID_ROOT=0
+367	base/inc/host_com.h	191	190	192	defined(NTVDM) && defined(FIFO_ON)	FIFO_ON=0,NTVDM=0	FIFO_ON=0,NTVDM=0
+367	base/inc/host_com.h	200	199	206	defined(NTVDM)	NTVDM=0	NTVDM=0
+367	base/inc/host_com.h	204	209	211	defined(PS_FLUSHING)	PS_FLUSHING=0	PS_FLUSHING=0
+367	base/inc/host_com.h	227	232	233	defined(NTVDM)	NTVDM=0	NTVDM=0
+367	base/inc/host_com.h	236	241	242	defined(NTVDM)	NTVDM=0	NTVDM=0
+369	base/inc/host_lpt.h	6	5	19	defined(NEC_98)	NEC_98=0	NEC_98=0
+369	base/inc/host_lpt.h	140	151	153	defined(NTVDM)	NTVDM=0	NTVDM=0
+369	base/inc/host_lpt.h	144	156	158	defined(PS_FLUSHING)	PS_FLUSHING=0	PS_FLUSHING=0
+369	base/inc/host_lpt.h	149	161	162	defined (NTVDM) && defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+370	base/inc/host_sas.h	21	20	65	defined(BASE_SAS) && defined(HOST_SAS)	BASE_SAS=0,HOST_SAS=0	BASE_SAS=0,HOST_SAS=0
+370	base/inc/host_sas.h	28	70	198	defined(HOST_SAS)	HOST_SAS=0	HOST_SAS=0
+371	base/inc/hunter.h	18	17	613	defined(HUNTER)	HUNTER=0	HUNTER=0
+372	base/inc/ica.h	49	48	49	defined(NEC_98)	NEC_98=0	NEC_98=0
+372	base/inc/ica.h	58	57	59	defined(NEC_98)	NEC_98=0	NEC_98=0
+372	base/inc/ica.h	71	70	71	defined (NOVELL) || defined (NOVELL_IPX)	NOVELL=0,NOVELL_IPX=0	NOVELL=0,NOVELL_IPX=0
+372	base/inc/ica.h	75	74	75	defined (SWIN_HAW)	SWIN_HAW=0	SWIN_HAW=0
+372	base/inc/ica.h	79	78	79	defined (ASPI)	ASPI=0	ASPI=0
+372	base/inc/ica.h	119	114	147	defined (NTVDM)	NTVDM=0	NTVDM=0
+372	base/inc/ica.h	191	217	226	defined(REAL_ICA)	REAL_ICA=0	REAL_ICA=0
+372	base/inc/ica.h	219	251	261	defined(GISP_CPU)	GISP_CPU=0	GISP_CPU=0
+373	base/inc/idetect.h	28	27	44	defined(NTVDM)	NTVDM=0	NTVDM=0
+374	base/inc/ios.h	30	29	34	defined(NTVDM)	NTVDM=0	NTVDM=0
+374	base/inc/ios.h	36	38	299	defined(NEC_98)	NEC_98=0	NEC_98=0
+374	base/inc/ios.h	48	309	311	defined(HERC)	HERC=0	HERC=0
+374	base/inc/ios.h	314	575	579	defined(SWIN_SNDBLST_NULL)	SWIN_SNDBLST_NULL=0	SWIN_SNDBLST_NULL=0
+374	base/inc/ios.h	361	624	625	defined(HERC)	HERC=0	HERC=0
+374	base/inc/ios.h	381	644	657	defined(NTVDM)	NTVDM=0	NTVDM=0
+374	base/inc/ios.h	386	660	662	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+374	base/inc/ios.h	393	667	668	defined(SWIN_SNDBLST_NULL)	SWIN_SNDBLST_NULL=0	SWIN_SNDBLST_NULL=0
+374	base/inc/ios.h	403	677	704	!(!defined(SFELLOW))	SFELLOW=0	SFELLOW=0
+374	base/inc/ios.h	409	708	709	defined(NEC_98)	NEC_98=0	NEC_98=0
+374	base/inc/ios.h	446	745	747	defined(ANSI)	ANSI=0	ANSI=0
+374	base/inc/ios.h	452	751	766	defined(SFELLOW)	SFELLOW=0	SFELLOW=0
+374	base/inc/ios.h	459	771	778	defined(ANSI)	ANSI=0	ANSI=0
+374	base/inc/ios.h	467	784	786	defined(ANSI)	ANSI=0	ANSI=0
+374	base/inc/ios.h	473	790	805	defined(SFELLOW)	SFELLOW=0	SFELLOW=0
+374	base/inc/ios.h	480	810	817	defined(ANSI)	ANSI=0	ANSI=0
+374	base/inc/ios.h	486	821	823	defined(NTVDM)	NTVDM=0	NTVDM=0
+374	base/inc/ios.h	498	833	835	defined(MAC68K)	MAC68K=0	MAC68K=0
+375	base/inc/keyba.h	36	35	50	defined(HUNTER)	HUNTER=0	HUNTER=0
+377	base/inc/mouse.h	23	22	36	defined(NEC_98)	NEC_98=0	NEC_98=0
+378	base/inc/mouse_io.h	253	252	253	!(defined(VGG))	VGG=1	VGG=1
+378	base/inc/mouse_io.h	256	255	256	!(defined(EGG))	EGG=1	EGG=1
+378	base/inc/mouse_io.h	757	756	789	defined(HOST_MOUSE) || defined(NTVDM)	HOST_MOUSE=0,NTVDM=0	HOST_MOUSE=0,NTVDM=0
+378	base/inc/mouse_io.h	784	814	822	defined(NTVDM)	NTVDM=0	NTVDM=0
+378	base/inc/mouse_io.h	946	982	983	defined(MOUSE_16_BIT)	MOUSE_16_BIT=0	MOUSE_16_BIT=0
+378	base/inc/mouse_io.h	974	1010	1011	defined(HERC)	HERC=0	HERC=0
+378	base/inc/mouse_io.h	1078	1114	1115	defined(MOUSE_16_BIT)	MOUSE_16_BIT=0	MOUSE_16_BIT=0
+378	base/inc/mouse_io.h	1105	1141	1142	defined(HERC)	HERC=0	HERC=0
+379	base/inc/ppi.h	30	29	32	defined(ANSI)	ANSI=0	ANSI=0
+380	base/inc/printer.h	32	31	41	defined(NEC_98)	NEC_98=0	NEC_98=0
+380	base/inc/printer.h	35	43	46	defined(ANSI)	ANSI=0	ANSI=0
+380	base/inc/printer.h	44	53	54	defined(PS_FLUSHING)	PS_FLUSHING=0	PS_FLUSHING=0
+380	base/inc/printer.h	62	71	72	defined(NTVDM)	NTVDM=0	NTVDM=0
+381	base/inc/quick_ev.h	82	42	43	defined(NTVDM)	NTVDM=0	NTVDM=0
+383	base/inc/rs232.h	37	36	43	defined(BIGEND)	BIGEND=0	BIGEND=0
+383	base/inc/rs232.h	40	45	252	!(!defined(NEC_98))	NEC_98=0	NEC_98=0
+383	base/inc/rs232.h	57	267	277	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+383	base/inc/rs232.h	61	280	302	defined(NTVDM) && defined(FIFO_ON)	FIFO_ON=0,NTVDM=0	FIFO_ON=0,NTVDM=0
+383	base/inc/rs232.h	76	315	323	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+383	base/inc/rs232.h	97	342	354	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+383	base/inc/rs232.h	115	370	381	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+383	base/inc/rs232.h	131	395	396	defined(NTVDM) && defined(FIFO_ON)	FIFO_ON=0,NTVDM=0	FIFO_ON=0,NTVDM=0
+383	base/inc/rs232.h	139	403	420	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+383	base/inc/rs232.h	159	438	451	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+383	base/inc/rs232.h	163	454	479	defined(NEC_98)	NEC_98=0	NEC_98=0
+383	base/inc/rs232.h	166	481	512	defined(NTVDM) && defined(FIFO_ON)	FIFO_ON=0,NTVDM=0	FIFO_ON=0,NTVDM=0
+383	base/inc/rs232.h	176	520	521	defined(NTVDM) && defined(FIFO_ON)	FIFO_ON=0,NTVDM=0	FIFO_ON=0,NTVDM=0
+383	base/inc/rs232.h	197	541	552	defined(NTVDM) && defined(FIFO_ON)	FIFO_ON=0,NTVDM=0	FIFO_ON=0,NTVDM=0
+383	base/inc/rs232.h	208	561	562	defined(NTVDM) && defined(FIFO_ON)	FIFO_ON=0,NTVDM=0	FIFO_ON=0,NTVDM=0
+383	base/inc/rs232.h	226	579	582	defined(NTVDM)	NTVDM=0	NTVDM=0
+383	base/inc/rs232.h	234	588	591	defined(NTVDM)	NTVDM=0	NTVDM=0
+383	base/inc/rs232.h	246	601	604	defined(NEC_98)	NEC_98=0	NEC_98=0
+383	base/inc/rs232.h	258	614	618	defined(NTVDM) && defined(FIFO_ON)	FIFO_ON=0,NTVDM=0	FIFO_ON=0,NTVDM=0
+383	base/inc/rs232.h	283	641	642	defined(PS_FLUSHING)	PS_FLUSHING=0	PS_FLUSHING=0
+383	base/inc/rs232.h	287	645	646	defined(NTVDM)	NTVDM=0	NTVDM=0
+383	base/inc/rs232.h	291	649	657	defined(NEC_98)	NEC_98=0	NEC_98=0
+383	base/inc/rs232.h	302	666	667	defined(SHORT_TRACE)	SHORT_TRACE=0	SHORT_TRACE=0
+383	base/inc/rs232.h	306	670	677	!((NUM_SERIAL_PORTS > 2))	NUM_SERIAL_PORTS=1	NUM_SERIAL_PORTS=1
+383	base/inc/rs232.h	311	681	687	defined(IRET_HOOKS)	IRET_HOOKS=0	IRET_HOOKS=0
+383	base/inc/rs232.h	319	694	697	defined(SVID3_TCGET)	SVID3_TCGET=0	SVID3_TCGET=0
+385	base/inc/sas.h	96	95	101	defined(NTVDM)	NTVDM=0	NTVDM=0
+385	base/inc/sas.h	111	114	115	defined(GISP_CPU)	GISP_CPU=0	GISP_CPU=0
+385	base/inc/sas.h	120	122	127	defined(CHEAT)	CHEAT=0	CHEAT=0
+385	base/inc/sas.h	142	147	150	defined(BACK_M)	BACK_M=0	BACK_M=0
+385	base/inc/sas.h	163	169	171	defined(BACK_M)	BACK_M=0	BACK_M=0
+385	base/inc/sas.h	193	199	200	defined(GISP_CPU)	GISP_CPU=0	GISP_CPU=0
+385	base/inc/sas.h	202	208	215	defined(NTVDM)	NTVDM=0	NTVDM=0
+385	base/inc/sas.h	224	235	237	!(!defined(SUN_VA))	SUN_VA=0	SUN_VA=0
+385	base/inc/sas.h	286	296	303	defined(BACK_M)	BACK_M=0	BACK_M=0
+385	base/inc/sas.h	323	338	340	defined(NEC_98)	NEC_98=0	NEC_98=0
+385	base/inc/sas.h	335	350	351	defined(NEC_98)	NEC_98=0	NEC_98=0
+385	base/inc/sas.h	348	363	365	defined(NEC_98)	NEC_98=0	NEC_98=0
+385	base/inc/sas.h	369	384	386	!(!defined(GISP_SVGA))	GISP_SVGA=0	GISP_SVGA=0
+385	base/inc/sas.h	389	404	406	defined(NTVDM) && !defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+385	base/inc/sas.h	460	475	476	!(!defined(GISP_SVGA))	GISP_SVGA=0	GISP_SVGA=0
+385	base/inc/sas.h	704	719	720	defined(STINGER)	STINGER=0	STINGER=0
+385	base/inc/sas.h	729	744	997	!(!defined(GISP_SVGA))	GISP_SVGA=0	GISP_SVGA=0
+385	base/inc/sas.h	779	1045	1070	defined(BACK_M)	BACK_M=0	BACK_M=0
+385	base/inc/sas.h	784	1073	1082	defined(BIGEND)	BIGEND=0	BIGEND=0
+385	base/inc/sas.h	802	1098	1244	defined(NEC_98)	NEC_98=0	NEC_98=0
+389	base/inc/suplib.h	29	28	29	defined(macintosh)	macintosh=0	macintosh=0
+389	base/inc/suplib.h	33	32	33	defined(NTVDM)	NTVDM=0	NTVDM=0
+390	base/inc/tape_io.h	36	35	39	defined(JAPAN)	JAPAN=0	JAPAN=0
+391	base/inc/timer.h	78	77	78	defined(NTVDM)	NTVDM=0	NTVDM=0
+391	base/inc/timer.h	91	90	92	defined(SWIN_MOUSE_OPTS)	SWIN_MOUSE_OPTS=0	SWIN_MOUSE_OPTS=0
+391	base/inc/timer.h	102	101	102	defined(HUNTER)	HUNTER=0	HUNTER=0
+391	base/inc/timer.h	123	122	123	defined(NTVDM)	NTVDM=0	NTVDM=0
+393	base/inc/timeval.h	64	63	65	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+395	base/inc/trace.h	72	71	72	defined(HERC)	HERC=0	HERC=0
+395	base/inc/trace.h	125	124	132	defined(ANSI)	ANSI=0	ANSI=0
+397	base/inc/vgaports.h	17	16	392	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+397	base/inc/vgaports.h	395	768	1350	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+397	base/inc/vgaports.h	416	1369	1380	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+397	base/inc/vgaports.h	450	1412	1423	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+397	base/inc/vgaports.h	612	1583	1612	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+397	base/inc/vgaports.h	636	1634	1650	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+397	base/inc/vgaports.h	954	1966	1972	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+397	base/inc/vgaports.h	960	1976	1978	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+398	base/inc/video.h	64	63	132	defined(NEC_98)	NEC_98=0	NEC_98=0
+398	base/inc/video.h	82	148	149	!(defined(EGG))	EGG=1	EGG=1
+398	base/inc/video.h	146	212	213	!(defined(VGG))	VGG=1	VGG=1
+398	base/inc/video.h	189	255	256	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+398	base/inc/video.h	197	263	268	defined(JAPAN)	JAPAN=0	JAPAN=0
+398	base/inc/video.h	210	279	281	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+398	base/inc/video.h	219	288	289	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+398	base/inc/video.h	252	321	322	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+398	base/inc/video.h	275	344	359	defined(NTVDM)	NTVDM=0	NTVDM=0
+398	base/inc/video.h	279	361	382	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+400	base/inc/xt.h	32	31	33	!defined(TRUE)	TRUE=1	TRUE=1
+400	base/inc/xt.h	42	41	42	!defined(NULL)	NULL=1	NULL=1
+400	base/inc/xt.h	50	49	50	defined(SOFTWINDOWS)	SOFTWINDOWS=0	SOFTWINDOWS=0
+400	base/inc/xt.h	74	73	91	defined(CPU_30_STYLE)	CPU_30_STYLE=0	CPU_30_STYLE=0
+400	base/inc/xt.h	80	95	102	defined(A2CPU)	A2CPU=0	A2CPU=0
+400	base/inc/xt.h	127	147	151	defined(ANSI)	ANSI=0	ANSI=0
+401	base/inc/yoda.h	43	42	45	!(defined(PROD))	PROD=1	PROD=1
+401	base/inc/yoda.h	52	52	68	!defined(PROD)	PROD=1	PROD=1
+402	base/keymouse/keyba.c	47	46	47	defined(SCCSID)	SCCSID=0	SCCSID=0
+402	base/keymouse/keyba.c	51	50	56	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+402	base/keymouse/keyba.c	81	83	84	defined(macintosh)	macintosh=0	macintosh=0
+402	base/keymouse/keyba.c	104	105	173	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	141	208	209	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	147	214	216	defined(REAL_KBD)	REAL_KBD=0	REAL_KBD=0
+402	base/keymouse/keyba.c	164	231	232	defined(KOREA)	KOREA=0	KOREA=0
+402	base/keymouse/keyba.c	208	275	278	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	219	287	288	!(!defined(macintosh))	macintosh=0	macintosh=0
+402	base/keymouse/keyba.c	224	292	296	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	228	299	303	defined(IRET_HOOKS) && defined(GISP_CPU)	GISP_CPU=0,IRET_HOOKS=0	GISP_CPU=0,IRET_HOOKS=0
+402	base/keymouse/keyba.c	254	327	336	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	272	352	357	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	279	362	375	!(!defined(macintosh))	macintosh=0	macintosh=0
+402	base/keymouse/keyba.c	295	389	393	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	328	424	437	defined(macintosh)	macintosh=0	macintosh=0
+402	base/keymouse/keyba.c	338	445	474	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	358	492	494	defined(JAPAN)	JAPAN=0	JAPAN=0
+402	base/keymouse/keyba.c	407	541	553	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	462	606	607	defined(JAPAN)	JAPAN=0	JAPAN=0
+402	base/keymouse/keyba.c	516	660	678	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	535	695	698	defined(JAPAN)	JAPAN=0	JAPAN=0
+402	base/keymouse/keyba.c	642	803	884	defined(SECURE)	SECURE=0	SECURE=0
+402	base/keymouse/keyba.c	658	898	1002	defined(SECURE)	SECURE=0	SECURE=0
+402	base/keymouse/keyba.c	719	1061	1062	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	731	1073	1074	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	741	1083	1084	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	754	1096	1099	defined(macintosh)	macintosh=0	macintosh=0
+402	base/keymouse/keyba.c	762	1105	1112	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	768	1116	1284	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	818	1332	1335	defined(JAPAN)	JAPAN=0	JAPAN=0
+402	base/keymouse/keyba.c	830	1345	1346	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	860	1375	1380	defined(JAPAN)	JAPAN=0	JAPAN=0
+402	base/keymouse/keyba.c	870	1388	1424	defined(JAPAN)	JAPAN=0	JAPAN=0
+402	base/keymouse/keyba.c	960	1512	1530	defined(SECURE)	SECURE=0	SECURE=0
+402	base/keymouse/keyba.c	977	1545	1557	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	989	1567	1585	defined(SECURE)	SECURE=0	SECURE=0
+402	base/keymouse/keyba.c	1006	1600	1601	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1012	1606	1607	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1019	1613	1631	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1033	1643	1644	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1233	1843	1845	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	1246	1856	1857	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1273	1883	1884	defined(DEMO_COPY)	DEMO_COPY=0	DEMO_COPY=0
+402	base/keymouse/keyba.c	1280	1890	1891	!defined(PROD)	PROD=1	PROD=1
+402	base/keymouse/keyba.c	1299	1909	1910	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1424	2034	2035	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1465	2075	2085	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1520	2138	2139	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1544	2162	2168	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1701	2323	2324	defined(JOKER)	JOKER=0	JOKER=0
+402	base/keymouse/keyba.c	1708	2330	2333	!(!defined(REAL_KBD))	REAL_KBD=0	REAL_KBD=0
+402	base/keymouse/keyba.c	1715	2338	2339	!(!defined(REAL_KBD))	REAL_KBD=0	REAL_KBD=0
+402	base/keymouse/keyba.c	1752	2375	2481	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1760	2487	2488	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	1776	2503	2508	defined(IRET_HOOKS) && defined(GISP_CPU)	GISP_CPU=0,IRET_HOOKS=0	GISP_CPU=0,IRET_HOOKS=0
+402	base/keymouse/keyba.c	1781	2511	2512	defined(DELAYED_INTS)	DELAYED_INTS=0	DELAYED_INTS=0
+402	base/keymouse/keyba.c	1797	2527	2530	defined(JOKER)	JOKER=0	JOKER=0
+402	base/keymouse/keyba.c	1835	2566	2568	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	1843	2574	2643	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	1900	2698	2700	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1913	2711	2712	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	1920	2718	2719	!(defined(PM))	PM=1	PM=1
+402	base/keymouse/keyba.c	1936	2734	2735	!(defined(PM))	PM=1	PM=1
+402	base/keymouse/keyba.c	1974	2772	2775	defined(KOREA)	KOREA=0	KOREA=0
+402	base/keymouse/keyba.c	2049	2846	2847	defined(CPU_30_STYLE)	CPU_30_STYLE=0	CPU_30_STYLE=0
+402	base/keymouse/keyba.c	2079	2876	2882	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	2148	2949	2987	defined(HUNTER)	HUNTER=0	HUNTER=0
+402	base/keymouse/keyba.c	2158	2995	2996	defined(HUNTER)	HUNTER=0	HUNTER=0
+402	base/keymouse/keyba.c	2189	3026	3029	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	2212	3050	3052	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	2220	3058	3076	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	2365	3104	3118	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	2369	3121	3128	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	2382	3139	3159	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	2392	3167	3168	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	2400	3175	3176	defined(JOKER)	JOKER=0	JOKER=0
+402	base/keymouse/keyba.c	2470	3242	3246	defined(NTVDM)	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	2474	3249	3256	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	2503	3283	3291	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	2559	3345	3351	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+402	base/keymouse/keyba.c	2566	3356	3357	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	2578	3368	3407	defined(IRET_HOOKS) && defined(GISP_CPU)	GISP_CPU=0,IRET_HOOKS=0	GISP_CPU=0,IRET_HOOKS=0
+402	base/keymouse/keyba.c	2592	3419	3430	defined(IRET_HOOKS) && defined(GISP_CPU)	GISP_CPU=0,IRET_HOOKS=0	GISP_CPU=0,IRET_HOOKS=0
+402	base/keymouse/keyba.c	2596	3433	3445	defined(macintosh)	macintosh=0	macintosh=0
+402	base/keymouse/keyba.c	2609	3456	3458	defined(REAL_KBD)	REAL_KBD=0	REAL_KBD=0
+402	base/keymouse/keyba.c	2616	3463	3468	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	2636	3486	3487	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	2656	3506	3517	defined(NEC_98)	NEC_98=0	NEC_98=0
+402	base/keymouse/keyba.c	2684	3543	3599	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+402	base/keymouse/keyba.c	2688	3602	3618	defined(NEC_98)	NEC_98=0	NEC_98=0
+403	base/keymouse/keybd_io.c	50	49	50	defined(SCCSID)	SCCSID=0	SCCSID=0
+403	base/keymouse/keybd_io.c	54	53	59	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+403	base/keymouse/keybd_io.c	81	84	85	!defined(PROD)	PROD=1	PROD=1
+403	base/keymouse/keybd_io.c	143	146	151	defined(NTVDM) && defined(LOCAL)	LOCAL=1,NTVDM=0	LOCAL=1,NTVDM=0
+403	base/keymouse/keybd_io.c	163	169	184	!(!defined(GISP_SVGA))	GISP_SVGA=0	GISP_SVGA=0
+403	base/keymouse/keybd_io.c	167	187	188	defined(IRET_HOOKS) && defined(GISP_CPU)	GISP_CPU=0,IRET_HOOKS=0	GISP_CPU=0,IRET_HOOKS=0
+403	base/keymouse/keybd_io.c	171	191	240	defined(NTVDM)	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	188	255	262	!(!defined(GISP_SVGA))	GISP_SVGA=0	GISP_SVGA=0
+403	base/keymouse/keybd_io.c	196	268	272	defined(NTVDM)	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	199	274	276	defined(JAPAN) && defined(NTVDM) && !defined(NEC_98)	JAPAN=0,NEC_98=0,NTVDM=0	JAPAN=0,NEC_98=0,NTVDM=0
+403	base/keymouse/keybd_io.c	203	279	301	defined(NTVDM) && defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+403	base/keymouse/keybd_io.c	440	536	565	defined(NTVDM) || defined(GISP_CPU)	GISP_CPU=0,NTVDM=0	GISP_CPU=0,NTVDM=0
+403	base/keymouse/keybd_io.c	541	664	669	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	550	676	685	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	606	739	773	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	627	792	793	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	652	817	818	defined(IRET_HOOKS)  && defined(GISP_CPU)	GISP_CPU=0,IRET_HOOKS=0	GISP_CPU=0,IRET_HOOKS=0
+403	base/keymouse/keybd_io.c	657	822	823	defined(NTVDM)	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	700	865	869	defined(NTVDM)	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	709	876	881	defined(NTVDM)	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	722	892	893	defined(NTVDM)	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	729	899	914	defined(NTVDM)	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	921	1104	1105	defined(NTVDM)	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	1005	1188	1189	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	1312	1495	1574	defined(NTVDM)	NTVDM=0	NTVDM=0
+403	base/keymouse/keybd_io.c	1624	1884	1890	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+403	base/keymouse/keybd_io.c	1634	1898	1956	defined(NEC_98)	NEC_98=0	NEC_98=0
+403	base/keymouse/keybd_io.c	1679	1999	2279	defined(NTVDM)	NTVDM=0	NTVDM=0
+404	base/keymouse/mouse.c	31	30	31	defined(SCCSID)	SCCSID=0	SCCSID=0
+404	base/keymouse/mouse.c	35	34	40	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+404	base/keymouse/mouse.c	74	76	77	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	83	84	94	defined(NEC_98)	NEC_98=0	NEC_98=0
+404	base/keymouse/mouse.c	152	113	137	defined(NEC_98)	NEC_98=0	NEC_98=0
+404	base/keymouse/mouse.c	176	159	163	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	198	183	187	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	208	195	280	defined(NEC_98)	NEC_98=0	NEC_98=0
+404	base/keymouse/mouse.c	211	282	291	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	236	314	318	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	268	348	352	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	279	361	364	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	310	393	396	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	324	408	411	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	330	415	418	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	339	425	429	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	354	442	446	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	376	466	472	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+404	base/keymouse/mouse.c	386	480	482	defined(NEC_98)	NEC_98=0	NEC_98=0
+404	base/keymouse/mouse.c	409	503	510	defined(NEC_98)	NEC_98=0	NEC_98=0
+404	base/keymouse/mouse.c	417	515	526	defined(NEC_98)	NEC_98=0	NEC_98=0
+404	base/keymouse/mouse.c	423	530	536	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+404	base/keymouse/mouse.c	433	544	548	!defined(PROD)	PROD=1	PROD=1
+404	base/keymouse/mouse.c	447	556	563	defined(NEC_98)	NEC_98=0	NEC_98=0
+404	base/keymouse/mouse.c	455	569	573	defined(KIPPER)	KIPPER=0	KIPPER=0
+404	base/keymouse/mouse.c	459	576	580	!defined(PROD)	PROD=1	PROD=1
+405	base/keymouse/ppi.c	18	17	18	defined(SCCSID)	SCCSID=0	SCCSID=0
+405	base/keymouse/ppi.c	22	21	27	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+405	base/keymouse/ppi.c	40	43	44	!defined(PROD)	PROD=1	PROD=1
+405	base/keymouse/ppi.c	172	185	191	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+406	base/support/ios.c	19	18	24	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+406	base/support/ios.c	42	45	50	defined(NTVDM)	NTVDM=0	NTVDM=0
+406	base/support/ios.c	64	71	73	defined(MAC68K)	MAC68K=0	MAC68K=0
+406	base/support/ios.c	71	78	80	!defined(PROD)	PROD=1	PROD=1
+406	base/support/ios.c	158	165	178	!(defined(PROD))	PROD=1	PROD=1
+406	base/support/ios.c	162	181	194	defined(NTVDM)	NTVDM=0	NTVDM=0
+406	base/support/ios.c	186	216	230	!(defined(PROD))	PROD=1	PROD=1
+406	base/support/ios.c	190	233	243	defined(NTVDM)	NTVDM=0	NTVDM=0
+406	base/support/ios.c	218	269	271	defined(BIGEND)	BIGEND=0	BIGEND=0
+406	base/support/ios.c	266	317	319	defined(BIGEND)	BIGEND=0	BIGEND=0
+406	base/support/ios.c	306	357	359	defined(NTVDM) && defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+406	base/support/ios.c	411	462	491	defined(NTVDM) && defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+406	base/support/ios.c	444	522	524	defined(EGA_DUMP)	EGA_DUMP=0	EGA_DUMP=0
+406	base/support/ios.c	451	529	530	defined(SYNCH_TIMERS)	SYNCH_TIMERS=0	SYNCH_TIMERS=0
+406	base/support/ios.c	485	563	565	defined(EGA_DUMP)	EGA_DUMP=0	EGA_DUMP=0
+406	base/support/ios.c	522	600	602	defined(EGA_DUMP)	EGA_DUMP=0	EGA_DUMP=0
+406	base/support/ios.c	529	607	608	defined(SYNCH_TIMERS)	SYNCH_TIMERS=0	SYNCH_TIMERS=0
+406	base/support/ios.c	562	640	642	defined(EGA_DUMP)	EGA_DUMP=0	EGA_DUMP=0
+406	base/support/ios.c	602	680	681	defined(SYNCH_TIMERS)	SYNCH_TIMERS=0	SYNCH_TIMERS=0
+406	base/support/ios.c	662	740	742	defined(ANSI)	ANSI=0	ANSI=0
+406	base/support/ios.c	838	916	927	defined(NTVDM)	NTVDM=0	NTVDM=0
+406	base/support/ios.c	863	950	961	defined(NTVDM)	NTVDM=0	NTVDM=0
+406	base/support/ios.c	902	998	1004	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+406	base/support/ios.c	926	1026	1030	defined(MAC68K)	MAC68K=0	MAC68K=0
+406	base/support/ios.c	930	1033	1044	!defined(PROD)	PROD=1	PROD=1
+406	base/support/ios.c	942	1054	1069	defined(NTVDM)	NTVDM=0	NTVDM=0
+407	base/support/time_day.c	2	1	5	defined(NEC_98)	NEC_98=0	NEC_98=0
+407	base/support/time_day.c	46	47	48	defined(SCCSID)	SCCSID=0	SCCSID=0
+407	base/support/time_day.c	50	51	57	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+407	base/support/time_day.c	88	93	95	defined(NEC_98)	NEC_98=0	NEC_98=0
+407	base/support/time_day.c	92	98	99	defined(XTSFD)	XTSFD=0	XTSFD=0
+407	base/support/time_day.c	97	103	108	defined(NTVDM)	NTVDM=0	NTVDM=0
+407	base/support/time_day.c	108	117	121	defined(ANSI)	ANSI=0	ANSI=0
+407	base/support/time_day.c	131	142	285	defined(NEC_98)	NEC_98=0	NEC_98=0
+407	base/support/time_day.c	149	301	302	defined(BSD4_2)	BSD4_2=0	BSD4_2=0
+407	base/support/time_day.c	156	308	318	defined(NTVDM)	NTVDM=0	NTVDM=0
+407	base/support/time_day.c	160	320	321	!defined(PROD)	PROD=1	PROD=1
+407	base/support/time_day.c	182	342	359	!defined(PROD)	PROD=1	PROD=1
+407	base/support/time_day.c	210	385	386	!defined(PROD)	PROD=1	PROD=1
+407	base/support/time_day.c	225	400	414	!defined(PROD)	PROD=1	PROD=1
+407	base/support/time_day.c	255	442	443	!defined(PROD)	PROD=1	PROD=1
+407	base/support/time_day.c	270	457	471	!defined(PROD)	PROD=1	PROD=1
+407	base/support/time_day.c	302	501	502	defined(BSD4_2)	BSD4_2=0	BSD4_2=0
+407	base/support/time_day.c	334	533	546	defined(XTSFD)	XTSFD=0	XTSFD=0
+407	base/support/time_day.c	344	554	555	defined(BSD4_2)	BSD4_2=0	BSD4_2=0
+407	base/support/time_day.c	350	560	577	defined(NEC_98)	NEC_98=0	NEC_98=0
+407	base/support/time_day.c	669	894	900	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+407	base/support/time_day.c	760	989	1010	defined(NTVDM)	NTVDM=0	NTVDM=0
+408	base/system/at_dma.c	24	23	29	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+408	base/system/at_dma.c	50	52	56	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	136	139	141	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	190	194	197	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	218	223	226	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	276	282	283	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	303	309	313	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	330	338	342	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	461	471	480	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	537	554	567	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	821	849	862	defined(NTVDM)	NTVDM=0	NTVDM=0
+408	base/system/at_dma.c	876	910	927	!defined(PM)	PM=1	PM=1
+408	base/system/at_dma.c	886	935	953	!defined(PM)	PM=1	PM=1
+408	base/system/at_dma.c	942	997	1003	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+408	base/system/at_dma.c	966	1025	1027	defined(NEC_98)	NEC_98=0	NEC_98=0
+408	base/system/at_dma.c	981	1040	1042	defined(NEC_98)	NEC_98=0	NEC_98=0
+409	base/system/cmos.c	15	14	20	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+409	base/system/cmos.c	67	68	70	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	80	81	110	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	89	117	119	defined(NTVDM)	NTVDM=0	NTVDM=0
+409	base/system/cmos.c	94	122	123	defined(TEST_HARNESS)	TEST_HARNESS=0	TEST_HARNESS=0
+409	base/system/cmos.c	322	350	357	defined(SLAVEPC)	SLAVEPC=0	SLAVEPC=0
+409	base/system/cmos.c	330	363	366	defined(FLOPPY_B)	FLOPPY_B=0	FLOPPY_B=0
+409	base/system/cmos.c	355	389	392	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+409	base/system/cmos.c	359	395	403	defined(NTVDM)	NTVDM=0	NTVDM=0
+409	base/system/cmos.c	387	429	431	!defined(PROD)	PROD=1	PROD=1
+409	base/system/cmos.c	422	464	475	!defined(PROD)	PROD=1	PROD=1
+409	base/system/cmos.c	457	508	513	defined(NTVDM)	NTVDM=0	NTVDM=0
+409	base/system/cmos.c	520	574	575	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	541	595	596	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	584	638	639	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	640	694	720	defined(NTVDM)	NTVDM=0	NTVDM=0
+409	base/system/cmos.c	740	818	824	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+409	base/system/cmos.c	744	827	835	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	748	838	847	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	827	924	926	!defined(PROD)	PROD=1	PROD=1
+409	base/system/cmos.c	871	968	969	!defined(PROD)	PROD=1	PROD=1
+409	base/system/cmos.c	877	974	976	!defined(PROD)	PROD=1	PROD=1
+409	base/system/cmos.c	886	983	987	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	993	1095	1096	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	1001	1102	1105	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	1010	1112	1113	defined(NTVDM) || defined(macintosh)	NTVDM=0,macintosh=0	NTVDM=0,macintosh=0
+409	base/system/cmos.c	1023	1125	1132	!defined(PROD)	PROD=1	PROD=1
+409	base/system/cmos.c	1029	1136	1174	defined(NTVDM)	NTVDM=0	NTVDM=0
+409	base/system/cmos.c	1066	1209	1211	defined(NTVDM)	NTVDM=0	NTVDM=0
+409	base/system/cmos.c	1152	1292	1317	defined(TEST_HARNESS)	TEST_HARNESS=0	TEST_HARNESS=0
+410	base/system/dummy_nt.c	17	16	17	defined(SCCSID)	SCCSID=0	SCCSID=0
+410	base/system/dummy_nt.c	21	20	26	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+411	base/system/ica.c	133	132	133	defined(SCCSID)	SCCSID=0	SCCSID=0
+411	base/system/ica.c	137	136	142	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+411	base/system/ica.c	165	166	167	defined(NOVELL)	NOVELL=0	NOVELL=0
+411	base/system/ica.c	191	191	192	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	201	201	275	defined(NTVDM)	NTVDM=0	NTVDM=0
+411	base/system/ica.c	221	284	285	!(defined(PROD))	PROD=1	PROD=1
+411	base/system/ica.c	368	431	436	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	417	483	490	defined (NTVDM)	NTVDM=0	NTVDM=0
+411	base/system/ica.c	511	582	583	0	0	0
+411	base/system/ica.c	561	632	637	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	585	659	664	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	603	680	685	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	612	692	693	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+411	base/system/ica.c	618	698	699	defined(A2CPU)	A2CPU=0	A2CPU=0
+411	base/system/ica.c	622	702	704	defined(NTVDM)	NTVDM=0	NTVDM=0
+411	base/system/ica.c	630	710	715	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	662	745	746	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	672	755	761	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	698	785	790	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	716	806	807	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	723	813	814	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	730	820	821	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	735	825	830	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	775	873	874	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	781	879	884	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	792	893	894	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	815	916	918	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	838	939	940	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	845	946	951	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	875	979	981	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	883	987	989	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	895	999	1004	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	904	1011	1013	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	912	1019	1021	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	921	1028	1033	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	929	1039	1044	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	943	1056	1061	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	952	1068	1070	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	961	1077	1082	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	971	1090	1091	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	977	1096	1099	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	985	1105	1110	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1001	1124	1125	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	1007	1130	1133	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1015	1139	1144	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1028	1155	1156	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	1034	1161	1164	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1043	1171	1185	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1052	1192	1195	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1059	1200	1201	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1084	1225	1274	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1101	1289	1295	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1120	1312	1318	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1144	1340	1345	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1228	1421	1426	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1253	1449	1451	!(defined(HOOKED_IRETS) || defined(NTVDM))	HOOKED_IRETS=1,NTVDM=0	HOOKED_IRETS=1,NTVDM=0
+411	base/system/ica.c	1341	1537	1548	defined (NTVDM)	NTVDM=0	NTVDM=0
+411	base/system/ica.c	1403	1608	1609	defined(NOVELL)	NOVELL=0	NOVELL=0
+411	base/system/ica.c	1407	1612	1613	defined(SWIN_HAW)	SWIN_HAW=0	SWIN_HAW=0
+411	base/system/ica.c	1411	1616	1617	defined(ASPI)	ASPI=0	ASPI=0
+411	base/system/ica.c	1438	1643	1647	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1531	1738	1743	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1604	1814	1859	defined(NTVDM)	NTVDM=0	NTVDM=0
+411	base/system/ica.c	1617	1870	1877	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1656	1916	1921	!defined(PROD)	PROD=1	PROD=1
+411	base/system/ica.c	1673	1936	1938	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+411	base/system/ica.c	1780	2043	2049	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+411	base/system/ica.c	1787	2054	2058	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	1794	2063	2065	defined(NTVDM)	NTVDM=0	NTVDM=0
+411	base/system/ica.c	1826	2095	2097	defined(NTVDM)	NTVDM=0	NTVDM=0
+411	base/system/ica.c	1834	2103	2104	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	1869	2138	2143	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	1877	2149	2154	defined(NTVDM)	NTVDM=0	NTVDM=0
+411	base/system/ica.c	1879	2155	2156	!(defined(NTVDM)) && ASPI	ASPI=0,NTVDM=0	ASPI=0,NTVDM=0
+411	base/system/ica.c	1907	2182	2184	defined(NTVDM)	NTVDM=0	NTVDM=0
+411	base/system/ica.c	1915	2190	2191	defined(NEC_98)	NEC_98=0	NEC_98=0
+411	base/system/ica.c	2024	2210	2315	!defined(PROD)	PROD=1	PROD=1
+412	base/system/idetect.c	166	165	171	defined(NTVDM)	NTVDM=0	NTVDM=0
+412	base/system/idetect.c	185	188	190	defined(NTVDM)	NTVDM=0	NTVDM=0
+412	base/system/idetect.c	211	214	252	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+412	base/system/idetect.c	227	267	271	defined(SMEG)	SMEG=0	SMEG=0
+412	base/system/idetect.c	235	277	292	defined(SMEG)	SMEG=0	SMEG=0
+412	base/system/idetect.c	247	302	334	defined(NTVDM)	NTVDM=0	NTVDM=0
+412	base/system/idetect.c	279	364	410	defined(NTVDM)	NTVDM=0	NTVDM=0
+412	base/system/idetect.c	331	460	466	defined(NTVDM)	NTVDM=0	NTVDM=0
+412	base/system/idetect.c	343	476	477	defined(NTVDM)	NTVDM=0	NTVDM=0
+412	base/system/idetect.c	377	510	518	defined(NTVDM)	NTVDM=0	NTVDM=0
+413	base/system/illegalp.c	17	16	22	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+413	base/system/illegalp.c	41	44	45	!defined(PROD)	PROD=1	PROD=1
+413	base/system/illegalp.c	53	56	57	!(defined(PROD))	PROD=1	PROD=1
+413	base/system/illegalp.c	61	64	65	defined(NTVDM) && defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+413	base/system/illegalp.c	68	71	75	!defined(PROD)	PROD=1	PROD=1
+413	base/system/illegalp.c	79	84	86	defined(NTVDM)	NTVDM=0	NTVDM=0
+413	base/system/illegalp.c	97	102	104	!(defined(PROD))	PROD=1	PROD=1
+413	base/system/illegalp.c	101	107	119	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+413	base/system/illegalp.c	174	190	394	!defined(PROD)	PROD=1	PROD=1
+414	base/system/quick_ev.c	61	59	60	defined(SCCSID)	SCCSID=0	SCCSID=0
+414	base/system/quick_ev.c	65	63	69	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+414	base/system/quick_ev.c	89	91	92	defined(SFELLOW)	SFELLOW=0	SFELLOW=0
+414	base/system/quick_ev.c	102	104	105	defined(NTVDM)	NTVDM=0	NTVDM=0
+414	base/system/quick_ev.c	167	169	174	defined(SFELLOW)	SFELLOW=0	SFELLOW=0
+414	base/system/quick_ev.c	201	191	192	!(defined(CPU_40_STYLE) && !defined(SFELLOW))	CPU_40_STYLE=1,SFELLOW=0	CPU_40_STYLE=1,SFELLOW=0
+414	base/system/quick_ev.c	218	207	225	defined NTVDM && !defined MONITOR	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	227	233	236	defined(ANSI)	ANSI=0	ANSI=0
+414	base/system/quick_ev.c	245	252	256	defined(SFELLOW)	SFELLOW=0	SFELLOW=0
+414	base/system/quick_ev.c	268	277	288	defined(SFELLOW)	SFELLOW=0	SFELLOW=0
+414	base/system/quick_ev.c	280	298	299	defined NTVDM && !defined MONITOR	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	292	310	311	defined NTVDM && !defined MONITOR	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	353	371	372	defined(SFELLOW)	SFELLOW=0	SFELLOW=0
+414	base/system/quick_ev.c	361	379	380	defined(SFELLOW)	SFELLOW=0	SFELLOW=0
+414	base/system/quick_ev.c	518	536	538	(defined(NTVDM) && defined(MONITOR)) || defined(GISP_CPU)	GISP_CPU=0,MONITOR=0,NTVDM=0	GISP_CPU=0,MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	523	541	542	defined NTVDM && !defined MONITOR	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	536	554	555	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+414	base/system/quick_ev.c	588	606	608	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+414	base/system/quick_ev.c	601	619	620	defined NTVDM && !defined MONITOR	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	635	653	654	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+414	base/system/quick_ev.c	706	724	729	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+414	base/system/quick_ev.c	722	743	746	!defined(PROD)	PROD=1	PROD=1
+414	base/system/quick_ev.c	810	832	833	defined NTVDM && !defined MONITOR	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	818	840	841	defined NTVDM && !defined MONITOR	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	905	927	928	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+414	base/system/quick_ev.c	920	942	945	!defined(PROD)	PROD=1	PROD=1
+414	base/system/quick_ev.c	939	962	968	!defined(PROD)	PROD=1	PROD=1
+414	base/system/quick_ev.c	981	1008	1009	defined NTVDM && !defined MONITOR	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	989	1016	1017	defined NTVDM && !defined MONITOR	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+414	base/system/quick_ev.c	1333	1144	1145	defined(SYNCH_TIMERS)	SYNCH_TIMERS=0	SYNCH_TIMERS=0
+414	base/system/quick_ev.c	1366	1173	1174	defined(SYNCH_TIMERS)	SYNCH_TIMERS=0	SYNCH_TIMERS=0
+414	base/system/quick_ev.c	1534	1327	1332	defined(AVERAGED)	AVERAGED=0	AVERAGED=0
+414	base/system/quick_ev.c	1729	1512	1555	defined(QEVENT_TESTER)	QEVENT_TESTER=0	QEVENT_TESTER=0
+415	base/system/rom.c	42	41	42	!(defined(CCPU))	CCPU=1	CCPU=1
+415	base/system/rom.c	47	46	58	defined(NEC_98)	NEC_98=0	NEC_98=0
+415	base/system/rom.c	59	68	69	!(defined(CPU_40_STYLE) || defined(ARCX86))	ARCX86=0,CPU_40_STYLE=1	ARCX86=0,CPU_40_STYLE=1
+415	base/system/rom.c	78	87	90	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+415	base/system/rom.c	105	115	117	defined(NEC_98)	NEC_98=0	NEC_98=0
+415	base/system/rom.c	114	124	126	defined(macintosh) && defined(A2CPU)	A2CPU=0,macintosh=0	A2CPU=0,macintosh=0
+415	base/system/rom.c	125	135	136	defined(ANSI)	ANSI=0	ANSI=0
+415	base/system/rom.c	133	143	147	defined(NEC_98)	NEC_98=0	NEC_98=0
+415	base/system/rom.c	178	190	205	!defined(PROD)	PROD=1	PROD=1
+415	base/system/rom.c	227	252	253	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+415	base/system/rom.c	239	264	272	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+415	base/system/rom.c	256	287	294	!(!defined(GISP_SVGA))	GISP_SVGA=0	GISP_SVGA=0
+415	base/system/rom.c	284	320	339	defined(NEC_98)	NEC_98=0	NEC_98=0
+415	base/system/rom.c	297	350	351	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+415	base/system/rom.c	300	353	354	defined(macintosh) && defined(A2CPU)	A2CPU=0,macintosh=0	A2CPU=0,macintosh=0
+415	base/system/rom.c	318	371	382	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+415	base/system/rom.c	328	390	414	!(!defined(NTVDM) || ( defined(NTVDM) && !defined(X86GFX) ))	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+415	base/system/rom.c	339	423	451	defined(NEC_98)	NEC_98=0	NEC_98=0
+415	base/system/rom.c	351	461	462	defined(macintosh) && defined(A2CPU)	A2CPU=0,macintosh=0	A2CPU=0,macintosh=0
+415	base/system/rom.c	369	479	480	defined(macintosh) && defined(A2CPU)	A2CPU=0,macintosh=0	A2CPU=0,macintosh=0
+415	base/system/rom.c	374	484	510	!(!(defined(NTVDM) && defined(MONITOR)))	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+415	base/system/rom.c	381	515	541	defined(NEC_98)	NEC_98=0	NEC_98=0
+415	base/system/rom.c	491	649	662	defined(macintosh)	macintosh=0	macintosh=0
+415	base/system/rom.c	538	707	744	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+415	base/system/rom.c	573	777	779	!(!defined(GISP_SVGA))	GISP_SVGA=0	GISP_SVGA=0
+415	base/system/rom.c	581	785	786	defined(ARCX86)	ARCX86=0	ARCX86=0
+415	base/system/rom.c	627	831	832	!defined(PROD)	PROD=1	PROD=1
+415	base/system/rom.c	654	858	867	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+416	base/system/timer.c	35	34	35	defined(SCCSID)	SCCSID=0	SCCSID=0
+416	base/system/timer.c	39	38	44	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+416	base/system/timer.c	71	73	74	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	75	77	78	defined(HUNTER)	HUNTER=0	HUNTER=0
+416	base/system/timer.c	79	81	88	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	101	108	115	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	109	121	122	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	113	125	126	defined(HUNTER)	HUNTER=0	HUNTER=0
+416	base/system/timer.c	173	185	187	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	363	375	376	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	379	391	392	defined(SYNCH_TIMERS)	SYNCH_TIMERS=0	SYNCH_TIMERS=0
+416	base/system/timer.c	405	417	445	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	440	478	479	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	446	484	487	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	451	491	495	defined(IRET_HOOKS) && defined(GISP_CPU)	GISP_CPU=0,IRET_HOOKS=0	GISP_CPU=0,IRET_HOOKS=0
+416	base/system/timer.c	456	499	502	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	482	526	529	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	558	603	604	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	585	630	631	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	592	637	642	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	597	645	646	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	607	655	656	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	614	662	663	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	650	698	703	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	654	705	706	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	665	716	723	defined(NTVDM) || defined(GISP_SVGA)	GISP_SVGA=0,NTVDM=0	GISP_SVGA=0,NTVDM=0
+416	base/system/timer.c	672	728	729	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	681	737	742	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	686	745	746	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	692	751	755	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	712	773	798	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	766	850	851	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	980	1064	1065	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	990	1074	1075	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	999	1083	1087	defined(NTVDM) && !defined(PROD)	NTVDM=0,PROD=1	NTVDM=0,PROD=1
+416	base/system/timer.c	1013	1099	1112	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	1234	1331	1332	defined(DOCUMENTATION)	DOCUMENTATION=0	DOCUMENTATION=0
+416	base/system/timer.c	1243	1340	1341	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	1253	1350	1359	defined(DOCUMENTATION)	DOCUMENTATION=0	DOCUMENTATION=0
+416	base/system/timer.c	1264	1368	1372	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	1590	1696	1706	defined(DOCUMENTATION)	DOCUMENTATION=0	DOCUMENTATION=0
+416	base/system/timer.c	1597	1711	1716	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	1687	1804	1805	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	1700	1817	1820	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	1703	1822	1827	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	1712	1834	1839	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	1723	1848	1852	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	1742	1869	1870	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	1753	1880	1881	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	1762	1889	1890	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	1772	1899	1900	defined(HUNTER)	HUNTER=0	HUNTER=0
+416	base/system/timer.c	1783	1910	1911	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	1793	1920	1921	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	1798	1925	1928	defined(HUNTER)	HUNTER=0	HUNTER=0
+416	base/system/timer.c	1834	1962	1992	!(defined(GISP_CPU) || defined(CPU_40_STYLE))	CPU_40_STYLE=1,GISP_CPU=0	CPU_40_STYLE=1,GISP_CPU=0
+416	base/system/timer.c	1847	2003	2007	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	1857	2015	2027	!(!defined(GISP_CPU))	GISP_CPU=0	GISP_CPU=0
+416	base/system/timer.c	1863	2032	2192	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+416	base/system/timer.c	1916	2243	2245	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	1920	2248	2249	defined(PIG)	PIG=0	PIG=0
+416	base/system/timer.c	1924	2252	2274	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	1931	2279	2285	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	1937	2289	2291	defined(DELAYED_INTS)	DELAYED_INTS=0	DELAYED_INTS=0
+416	base/system/timer.c	1941	2294	2309	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	1991	2352	2490	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	2014	2509	2510	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	2059	2553	2558	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	2092	2585	2586	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	2098	2591	2596	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	2149	2645	2649	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	2161	2659	2663	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	2182	2682	2687	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	2295	2798	2802	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	2312	2817	2822	!defined(PROD)	PROD=1	PROD=1
+416	base/system/timer.c	2322	2830	2836	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+416	base/system/timer.c	2326	2839	2853	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	2329	2855	2863	defined(SYNCH_TIMERS)	SYNCH_TIMERS=0	SYNCH_TIMERS=0
+416	base/system/timer.c	2352	2884	2887	defined(NTVDM)	NTVDM=0	NTVDM=0
+416	base/system/timer.c	2373	2906	2943	defined(IRET_HOOKS) && defined(GISP_CPU)	GISP_CPU=0,IRET_HOOKS=0	GISP_CPU=0,IRET_HOOKS=0
+416	base/system/timer.c	2390	2958	2961	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	2403	2972	2974	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	2414	2983	2984	!(!defined(NTVDM))	NTVDM=0	NTVDM=0
+416	base/system/timer.c	2425	2994	3005	defined(IRET_HOOKS) && defined(GISP_CPU)	GISP_CPU=0,IRET_HOOKS=0	GISP_CPU=0,IRET_HOOKS=0
+416	base/system/timer.c	2442	3020	3021	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	2450	3028	3045	defined(NEC_98)	NEC_98=0	NEC_98=0
+416	base/system/timer.c	2467	3060	3090	defined(DOCUMENTATION)	DOCUMENTATION=0	DOCUMENTATION=0
+417	base/system/timestrb.c	32	31	37	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+417	base/system/timestrb.c	53	56	58	defined(HUNTER)	HUNTER=0	HUNTER=0
+417	base/system/timestrb.c	78	81	82	defined(HUNTER)	HUNTER=0	HUNTER=0
+417	base/system/timestrb.c	115	118	119	defined(EGA_DUMP)	EGA_DUMP=0	EGA_DUMP=0
+418	base/system/unexp_nt.c	18	17	18	defined(SCCSID)	SCCSID=0	SCCSID=0
+418	base/system/unexp_nt.c	22	21	27	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+419	base/video/cga.c	54	53	59	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+419	base/video/cga.c	93	96	97	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+419	base/video/cga.c	118	121	123	defined(HUNTER)	HUNTER=0	HUNTER=0
+419	base/video/cga.c	169	172	173	defined(A3CPU)	A3CPU=0	A3CPU=0
+419	base/video/cga.c	179	182	204	defined(A2CPU)	A2CPU=0	A2CPU=0
+419	base/video/cga.c	406	429	430	defined(HUNTER)	HUNTER=0	HUNTER=0
+419	base/video/cga.c	604	627	628	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+419	base/video/cga.c	615	638	639	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+419	base/video/cga.c	637	660	661	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+419	base/video/cga.c	654	677	678	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+419	base/video/cga.c	720	743	744	defined(HUNTER)	HUNTER=0	HUNTER=0
+419	base/video/cga.c	1118	1141	1342	!defined(EGG) && !defined(A3CPU) && !defined(A2CPU) && !defined(C_VID) && !defined(A_VID)	A2CPU=0,A3CPU=0,A_VID=0,C_VID=1,EGG=1	A2CPU=0,A3CPU=0,A_VID=0,C_VID=1,EGG=1
+419	base/video/cga.c	1122	1345	1351	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+419	base/video/cga.c	1135	1362	1364	defined(HUNTER)	HUNTER=0	HUNTER=0
+419	base/video/cga.c	1166	1393	1398	defined(JOKER)	JOKER=0	JOKER=0
+419	base/video/cga.c	1171	1402	1411	defined(A3CPU)	A3CPU=0	A3CPU=0
+419	base/video/cga.c	1174	1413	1415	defined(A2CPU)	A2CPU=0	A2CPU=0
+419	base/video/cga.c	1178	1417	1418	!defined(EGG) && !defined(C_VID) && !defined(A_VID)	A_VID=0,C_VID=1,EGG=1	A_VID=0,C_VID=1,EGG=1
+419	base/video/cga.c	1254	1493	1513	!defined(EGG) && !defined(C_VID) && !defined(A_VID)	A_VID=0,C_VID=1,EGG=1	A_VID=0,C_VID=1,EGG=1
+420	base/video/ega_dmmy.c	27	26	32	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+421	base/video/ega_mode.c	108	107	108	defined(GORE)	GORE=0	GORE=0
+421	base/video/ega_mode.c	126	125	131	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+421	base/video/ega_mode.c	611	614	615	defined(GORE)	GORE=0	GORE=0
+421	base/video/ega_mode.c	651	654	655	defined(GORE)	GORE=0	GORE=0
+422	base/video/ega_prts.c	355	354	355	defined(GORE)	GORE=0	GORE=0
+422	base/video/ega_prts.c	392	391	397	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+422	base/video/ega_prts.c	406	409	720	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+422	base/video/ega_prts.c	748	1060	1279	defined(BIT_ORDER1)	BIT_ORDER1=0	BIT_ORDER1=0
+422	base/video/ega_prts.c	1273	1802	1803	defined(NEC_98)	NEC_98=0	NEC_98=0
+422	base/video/ega_prts.c	1294	1823	1824	defined(PIG)	PIG=0	PIG=0
+422	base/video/ega_prts.c	1309	1838	1842	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+422	base/video/ega_prts.c	1314	1845	1846	defined(PIG)	PIG=0	PIG=0
+422	base/video/ega_prts.c	1327	1858	1859	defined(GORE)	GORE=0	GORE=0
+422	base/video/ega_prts.c	1341	1872	1873	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+422	base/video/ega_prts.c	1349	1880	1897	defined(NEC_98)	NEC_98=0	NEC_98=0
+422	base/video/ega_prts.c	1365	1911	1914	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+422	base/video/ega_prts.c	1409	1956	1957	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+422	base/video/ega_prts.c	1835	2375	2377	!(defined(VGG))	VGG=1	VGG=1
+422	base/video/ega_prts.c	2478	3018	3023	defined(A3CPU)	A3CPU=0	A3CPU=0
+422	base/video/ega_prts.c	2520	3063	3067	!(!defined(USE_OLD_MASK_CODE))	USE_OLD_MASK_CODE=0	USE_OLD_MASK_CODE=0
+422	base/video/ega_prts.c	2528	3073	3077	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+422	base/video/ega_prts.c	2535	3082	3083	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+422	base/video/ega_prts.c	2566	3113	3117	!(!defined(USE_OLD_MASK_CODE))	USE_OLD_MASK_CODE=0	USE_OLD_MASK_CODE=0
+422	base/video/ega_prts.c	2574	3123	3127	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+422	base/video/ega_prts.c	2581	3132	3133	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+422	base/video/ega_prts.c	2962	3513	3555	defined(HUNTER)	HUNTER=0	HUNTER=0
+423	base/video/ega_read.c	151	150	156	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+423	base/video/ega_read.c	156	159	160	defined(EGA_DUMP) || defined(EGA_STAT)	EGA_DUMP=0,EGA_STAT=0	EGA_DUMP=0,EGA_STAT=0
+423	base/video/ega_read.c	159	162	163	defined(EGATEST)	EGATEST=0	EGATEST=0
+423	base/video/ega_read.c	191	194	377	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	207	391	392	!(defined(C_VID))	C_VID=1	C_VID=1
+423	base/video/ega_read.c	325	509	510	defined(BACK_M)	BACK_M=0	BACK_M=0
+423	base/video/ega_read.c	341	525	526	defined(NEC_98)	NEC_98=0	NEC_98=0
+423	base/video/ega_read.c	373	557	558	defined(NEC_98)	NEC_98=0	NEC_98=0
+423	base/video/ega_read.c	419	603	605	defined(BACK_M)	BACK_M=0	BACK_M=0
+423	base/video/ega_read.c	476	660	666	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+423	base/video/ega_read.c	486	674	708	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	494	714	720	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+423	base/video/ega_read.c	512	736	737	defined(BIGEND)	BIGEND=0	BIGEND=0
+423	base/video/ega_read.c	562	786	804	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	583	823	829	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	592	836	841	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	604	851	858	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	624	876	882	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	645	899	905	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	659	917	923	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	671	933	944	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	689	960	965	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	698	972	973	defined(EGA_DUMP) || defined(EGA_STAT)	EGA_DUMP=0,EGA_STAT=0	EGA_DUMP=0,EGA_STAT=0
+423	base/video/ega_read.c	706	980	992	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+423	base/video/ega_read.c	724	1008	1020	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+424	base/video/ega_vide.c	2	1	2	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+424	base/video/ega_vide.c	118	117	118	!defined(PROD)	PROD=1	PROD=1
+424	base/video/ega_vide.c	123	122	124	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+424	base/video/ega_vide.c	127	126	127	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+424	base/video/ega_vide.c	137	136	138	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	141	141	147	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	149	153	156	defined(JAPAN)	JAPAN=0	JAPAN=0
+424	base/video/ega_vide.c	159	165	169	defined(ANSI)	ANSI=0	ANSI=0
+424	base/video/ega_vide.c	255	263	303	defined(USE_CURSOR_END_TABLES)	USE_CURSOR_END_TABLES=0	USE_CURSOR_END_TABLES=0
+424	base/video/ega_vide.c	261	308	314	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+424	base/video/ega_vide.c	422	473	474	!(!defined(REAL_VGA))	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	585	636	638	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+424	base/video/ega_vide.c	639	690	715	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	642	717	725	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+424	base/video/ega_vide.c	690	771	772	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	693	774	776	defined(JAPAN)	JAPAN=0	JAPAN=0
+424	base/video/ega_vide.c	727	795	802	defined(JAPAN)	JAPAN=0	JAPAN=0
+424	base/video/ega_vide.c	736	809	818	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	752	832	837	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	759	842	853	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	898	990	991	!(!defined(REAL_VGA))	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	965	1057	1058	!(!defined(REAL_VGA))	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	984	1076	1077	!defined(PROD)	PROD=1	PROD=1
+424	base/video/ega_vide.c	988	1080	1105	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+424	base/video/ega_vide.c	1007	1122	1141	defined(JAPAN)	JAPAN=0	JAPAN=0
+424	base/video/ega_vide.c	1070	1202	1235	defined(JAPAN)	JAPAN=0	JAPAN=0
+424	base/video/ega_vide.c	1072	1236	1249	!(defined(JAPAN)) && defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+424	base/video/ega_vide.c	1084	1259	1274	defined(MSWDVR)	MSWDVR=0	MSWDVR=0
+424	base/video/ega_vide.c	1091	1279	1294	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1103	1304	1309	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	1112	1316	1318	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	1119	1323	1330	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	1126	1335	1337	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	1160	1369	1396	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+424	base/video/ega_vide.c	1227	1461	1463	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	1235	1469	1471	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	1238	1473	1520	defined(JAPAN)	JAPAN=0	JAPAN=0
+424	base/video/ega_vide.c	1240	1521	1552	!(defined(JAPAN)) && defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+424	base/video/ega_vide.c	1247	1557	1563	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	1256	1570	1579	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+424	base/video/ega_vide.c	1259	1581	1587	defined(NTVDM) && !defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1263	1589	1590	!defined(PROD)	PROD=1	PROD=1
+424	base/video/ega_vide.c	1311	1637	1672	defined(JAPAN)	JAPAN=0	JAPAN=0
+424	base/video/ega_vide.c	1333	1692	1693	defined(USE_CURSOR_END_TABLES)	USE_CURSOR_END_TABLES=0	USE_CURSOR_END_TABLES=0
+424	base/video/ega_vide.c	1345	1704	1705	defined(USE_CURSOR_END_TABLES)	USE_CURSOR_END_TABLES=0	USE_CURSOR_END_TABLES=0
+424	base/video/ega_vide.c	1531	1890	1892	!(defined(VGG))	VGG=1	VGG=1
+424	base/video/ega_vide.c	1550	1909	1920	defined(JAPAN)	JAPAN=0	JAPAN=0
+424	base/video/ega_vide.c	1558	1926	1932	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1569	1941	1942	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1579	1951	1952	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1590	1962	1963	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1605	1977	1989	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1615	1997	2009	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1626	2018	2030	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1650	2052	2138	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1753	2239	2240	defined(ARCX86)	ARCX86=0	ARCX86=0
+424	base/video/ega_vide.c	1772	2258	2259	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1780	2266	2267	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+424	base/video/ega_vide.c	1807	2293	2295	defined(NTVDM) && !defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	1821	2307	2308	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+424	base/video/ega_vide.c	1934	2420	2421	!(!defined(REAL_VGA))	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	1954	2440	2441	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	2000	2486	2489	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	2080	2567	2568	!(!defined(REAL_VGA))	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	2095	2582	2583	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	2132	2619	2620	!(!defined(REAL_VGA))	REAL_VGA=0	REAL_VGA=0
+424	base/video/ega_vide.c	2147	2634	2635	defined(NEC_98)	NEC_98=0	NEC_98=0
+424	base/video/ega_vide.c	2155	2642	2644	defined(NTVDM)	NTVDM=0	NTVDM=0
+424	base/video/ega_vide.c	2210	2697	2752	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+424	base/video/ega_vide.c	2233	2773	2774	defined(NEC_98)	NEC_98=0	NEC_98=0
+425	base/video/ega_writ.c	62	61	62	defined(EGA_DUMP) || defined(EGA_STAT)	EGA_DUMP=0,EGA_STAT=0	EGA_DUMP=0,EGA_STAT=0
+425	base/video/ega_writ.c	75	74	80	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+425	base/video/ega_writ.c	87	90	300	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+425	base/video/ega_writ.c	110	321	323	!(defined(C_VID))	C_VID=1	C_VID=1
+425	base/video/ega_writ.c	140	351	355	defined(BIGEND)	BIGEND=0	BIGEND=0
+425	base/video/ega_writ.c	158	371	377	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+425	base/video/ega_writ.c	168	385	441	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+425	base/video/ega_writ.c	175	446	452	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+425	base/video/ega_writ.c	204	479	482	defined(JOKER)	JOKER=0	JOKER=0
+425	base/video/ega_writ.c	208	485	486	defined(EGA_DUMP) || defined(EGA_STAT)	EGA_DUMP=0,EGA_STAT=0	EGA_DUMP=0,EGA_STAT=0
+425	base/video/ega_writ.c	211	488	489	defined(EGATEST)	EGATEST=0	EGATEST=0
+425	base/video/ega_writ.c	215	492	498	defined(A3CPU)	A3CPU=0	A3CPU=0
+425	base/video/ega_writ.c	265	546	547	!defined(PROD)	PROD=1	PROD=1
+425	base/video/ega_writ.c	453	734	735	!(defined(VGG))	VGG=1	VGG=1
+425	base/video/ega_writ.c	543	824	847	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+425	base/video/ega_writ.c	548	850	851	!defined(PROD)	PROD=1	PROD=1
+426	base/video/egawrtm0.c	164	163	173	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+426	base/video/egawrtm0.c	174	181	183	defined(BIGEND)	BIGEND=0	BIGEND=0
+426	base/video/egawrtm0.c	204	211	264	defined(A_VID)	A_VID=0	A_VID=0
+426	base/video/egawrtm0.c	356	414	416	defined(BIGEND)	BIGEND=0	BIGEND=0
+426	base/video/egawrtm0.c	373	431	432	defined(BIGEND)	BIGEND=0	BIGEND=0
+426	base/video/egawrtm0.c	469	527	528	defined(BACK_M)	BACK_M=0	BACK_M=0
+426	base/video/egawrtm0.c	480	538	539	defined(BACK_M)	BACK_M=0	BACK_M=0
+426	base/video/egawrtm0.c	489	547	548	defined(BACK_M)	BACK_M=0	BACK_M=0
+426	base/video/egawrtm0.c	1046	1104	1105	defined(BACK_M)	BACK_M=0	BACK_M=0
+426	base/video/egawrtm0.c	1055	1113	1114	defined(BACK_M)	BACK_M=0	BACK_M=0
+426	base/video/egawrtm0.c	1119	1177	1178	defined(BACK_M)	BACK_M=0	BACK_M=0
+426	base/video/egawrtm0.c	1130	1188	1189	defined(BACK_M)	BACK_M=0	BACK_M=0
+426	base/video/egawrtm0.c	1209	1267	1268	defined(BACK_M)	BACK_M=0	BACK_M=0
+426	base/video/egawrtm0.c	1239	1297	1298	defined(BACK_M)	BACK_M=0	BACK_M=0
+427	base/video/egwrtm12.c	124	123	133	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+427	base/video/egwrtm12.c	148	156	203	defined(A_VID)	A_VID=0	A_VID=0
+427	base/video/egwrtm12.c	231	284	286	defined(BIGEND)	BIGEND=0	BIGEND=0
+427	base/video/egwrtm12.c	245	298	299	defined(BIGEND)	BIGEND=0	BIGEND=0
+427	base/video/egwrtm12.c	268	321	322	defined(BIGEND)	BIGEND=0	BIGEND=0
+427	base/video/egwrtm12.c	280	333	339	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+427	base/video/egwrtm12.c	1023	1080	1082	defined(BACK_M)	BACK_M=0	BACK_M=0
+427	base/video/egwrtm12.c	1070	1127	1128	defined(BACK_M)	BACK_M=0	BACK_M=0
+427	base/video/egwrtm12.c	1093	1150	1151	defined(BACK_M)	BACK_M=0	BACK_M=0
+427	base/video/egwrtm12.c	1128	1185	1186	defined(BACK_M)	BACK_M=0	BACK_M=0
+427	base/video/egwrtm12.c	1146	1203	1204	defined(BACK_M)	BACK_M=0	BACK_M=0
+428	base/video/gfx_updt.c	94	93	94	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	116	115	121	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	121	124	125	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	126	129	131	!(defined(PROD) || (!defined(EGG)))	EGG=1,PROD=1	EGG=1,PROD=1
+428	base/video/gfx_updt.c	133	136	144	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	146	155	168	!(defined(PROD) || (!defined(EGG)))	EGG=1,PROD=1	EGG=1,PROD=1
+428	base/video/gfx_updt.c	149	170	191	!(defined(VGG))	VGG=1	VGG=1
+428	base/video/gfx_updt.c	159	199	204	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	166	209	210	defined(NO_STRING_OPERATIONS)	NO_STRING_OPERATIONS=0	NO_STRING_OPERATIONS=0
+428	base/video/gfx_updt.c	175	218	219	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	180	223	226	!(defined(PROD))	PROD=1	PROD=1
+428	base/video/gfx_updt.c	199	243	245	defined(NTVDM) && defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+428	base/video/gfx_updt.c	216	260	264	defined(HOST_SCREEN_UPDATES)	HOST_SCREEN_UPDATES=0	HOST_SCREEN_UPDATES=0
+428	base/video/gfx_updt.c	232	278	286	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	242	294	295	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+428	base/video/gfx_updt.c	245	297	298	!(defined(VGG))	VGG=1	VGG=1
+428	base/video/gfx_updt.c	248	300	301	!(!defined(macintosh))	macintosh=0	macintosh=0
+428	base/video/gfx_updt.c	284	338	340	!(defined(VGG))	VGG=1	VGG=1
+428	base/video/gfx_updt.c	385	467	469	!(defined(VGG))	VGG=1	VGG=1
+428	base/video/gfx_updt.c	464	546	550	!(defined(VGG))	VGG=1	VGG=1
+428	base/video/gfx_updt.c	476	560	561	!(defined(VGG))	VGG=1	VGG=1
+428	base/video/gfx_updt.c	484	568	569	defined(BIGEND)	BIGEND=0	BIGEND=0
+428	base/video/gfx_updt.c	492	576	577	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	531	615	616	!(defined(VGG))	VGG=1	VGG=1
+428	base/video/gfx_updt.c	574	658	659	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	716	800	801	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	1170	1244	1245	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	1795	1869	1870	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	2361	2386	2387	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	2454	2479	2481	defined(DUMB_TERMINAL)	DUMB_TERMINAL=0	DUMB_TERMINAL=0
+428	base/video/gfx_updt.c	2489	2514	2515	defined(DUMB_TERMINAL)	DUMB_TERMINAL=0	DUMB_TERMINAL=0
+428	base/video/gfx_updt.c	2567	2592	2593	defined(BIGEND)	BIGEND=0	BIGEND=0
+428	base/video/gfx_updt.c	2706	2731	2732	defined(BIGEND)	BIGEND=0	BIGEND=0
+428	base/video/gfx_updt.c	2782	2807	2809	defined(DUMB_TERMINAL)	DUMB_TERMINAL=0	DUMB_TERMINAL=0
+428	base/video/gfx_updt.c	2817	2842	2843	defined(DUMB_TERMINAL)	DUMB_TERMINAL=0	DUMB_TERMINAL=0
+428	base/video/gfx_updt.c	3221	3246	3247	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	3252	3277	3278	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	3338	3363	3369	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	3349	3378	3379	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	3381	3410	3411	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	3409	3438	3439	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	3433	3462	3554	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	3492	3611	3612	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	3499	3618	3619	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	3520	3639	3640	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	3544	3663	3664	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	3569	3688	3689	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	3590	3709	3710	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	3597	3716	3717	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	3601	3720	3722	defined(NEC_98)	NEC_98=0	NEC_98=0
+428	base/video/gfx_updt.c	3604	3724	3731	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+428	base/video/gfx_updt.c	3615	3740	3741	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	3636	3761	3765	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+428	base/video/gfx_updt.c	3653	3780	3784	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+428	base/video/gfx_updt.c	3663	3792	3800	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	3677	3812	3816	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	3680	3818	3822	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+428	base/video/gfx_updt.c	3696	3836	3840	defined(GORE)	GORE=0	GORE=0
+428	base/video/gfx_updt.c	3699	3842	3846	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+428	base/video/gfx_updt.c	3720	3865	3866	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	3736	3881	3883	defined(NTVDM) && defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+428	base/video/gfx_updt.c	3803	3948	3953	!(!defined(REAL_VGA))	REAL_VGA=0	REAL_VGA=0
+428	base/video/gfx_updt.c	3823	3971	4192	defined(HERC)	HERC=0	HERC=0
+428	base/video/gfx_updt.c	3830	4197	4198	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	3916	4283	4284	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+428	base/video/gfx_updt.c	3920	4287	5963	defined(NTVDM)	NTVDM=0	NTVDM=0
+428	base/video/gfx_updt.c	3929	5970	5989	defined(NTVDM)	NTVDM=0	NTVDM=0
+428	base/video/gfx_updt.c	3934	5993	7091	defined(NEC_98)	NEC_98=0	NEC_98=0
+429	base/video/gvi.c	42	41	47	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+429	base/video/gvi.c	66	69	70	defined(HERC)	HERC=0	HERC=0
+429	base/video/gvi.c	88	91	92	defined(NEC_98)	NEC_98=0	NEC_98=0
+429	base/video/gvi.c	158	161	167	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+429	base/video/gvi.c	162	170	179	defined(NEC_98)	NEC_98=0	NEC_98=0
+429	base/video/gvi.c	177	192	195	defined(DUMB_TERMINAL)	DUMB_TERMINAL=0	DUMB_TERMINAL=0
+429	base/video/gvi.c	182	198	199	defined(CGAMONO)	CGAMONO=0	CGAMONO=0
+429	base/video/gvi.c	197	213	216	defined(HERC)	HERC=0	HERC=0
+429	base/video/gvi.c	202	219	221	!defined(PROD)	PROD=1	PROD=1
+429	base/video/gvi.c	216	233	234	defined(CGAMONO)	CGAMONO=0	CGAMONO=0
+429	base/video/gvi.c	222	239	243	defined(HERC)	HERC=0	HERC=0
+429	base/video/gvi.c	243	262	268	defined(GORE)	GORE=0	GORE=0
+429	base/video/gvi.c	250	273	276	defined(DUMB_TERMINAL)	DUMB_TERMINAL=0	DUMB_TERMINAL=0
+429	base/video/gvi.c	255	279	280	defined(CGAMONO)	CGAMONO=0	CGAMONO=0
+429	base/video/gvi.c	260	284	287	defined(HERC)	HERC=0	HERC=0
+429	base/video/gvi.c	283	308	309	defined(EGA_DUMP)	EGA_DUMP=0	EGA_DUMP=0
+429	base/video/gvi.c	292	317	320	defined(DUMB_TERMINAL)	DUMB_TERMINAL=0	DUMB_TERMINAL=0
+429	base/video/gvi.c	297	323	324	defined(CGAMONO)	CGAMONO=0	CGAMONO=0
+429	base/video/gvi.c	302	328	331	defined(HERC)	HERC=0	HERC=0
+429	base/video/gvi.c	319	346	348	!defined(PROD)	PROD=1	PROD=1
+429	base/video/gvi.c	326	353	354	defined(GORE)	GORE=0	GORE=0
+430	base/video/v7_ports.c	43	42	48	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+431	base/video/v7_video.c	48	47	53	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+431	base/video/v7_video.c	284	287	288	!defined(PROD)	PROD=1	PROD=1
+431	base/video/v7_video.c	451	454	456	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+431	base/video/v7_video.c	461	464	465	!defined(PROD)	PROD=1	PROD=1
+432	base/video/vga_mode.c	114	113	114	defined(GORE)	GORE=0	GORE=0
+432	base/video/vga_mode.c	124	123	125	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	134	134	140	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+432	base/video/vga_mode.c	159	163	164	defined(NEC_98)	NEC_98=0	NEC_98=0
+432	base/video/vga_mode.c	194	198	199	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	208	212	251	defined(NTVDM) && defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+432	base/video/vga_mode.c	222	263	265	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	235	276	278	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	246	287	289	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	257	298	302	defined(NTVDM) && !defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+432	base/video/vga_mode.c	260	304	306	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	272	316	317	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	281	325	326	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	290	334	336	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	298	342	344	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	308	352	354	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	318	362	364	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	321	366	370	defined(GORE)	GORE=0	GORE=0
+432	base/video/vga_mode.c	335	382	384	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	346	393	394	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	360	407	408	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	369	416	417	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	377	424	426	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	388	435	437	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	393	440	441	defined(GORE)	GORE=0	GORE=0
+432	base/video/vga_mode.c	401	448	449	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	408	455	456	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+432	base/video/vga_mode.c	510	557	558	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+432	base/video/vga_mode.c	545	592	743	defined(NEC_98)	NEC_98=0	NEC_98=0
+433	base/video/vga_prts.c	375	371	372	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+433	base/video/vga_prts.c	388	383	389	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+433	base/video/vga_prts.c	567	564	568	defined(NTVDM)	NTVDM=0	NTVDM=0
+433	base/video/vga_prts.c	654	660	703	defined(NEC_98)	NEC_98=0	NEC_98=0
+433	base/video/vga_prts.c	709	756	757	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+433	base/video/vga_prts.c	867	914	915	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	875	922	923	defined(NTVDM)	NTVDM=0	NTVDM=0
+433	base/video/vga_prts.c	1027	1074	1080	!defined(V7VGA)	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	1244	1295	1296	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	1253	1304	1305	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	1272	1323	1324	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	1281	1332	1333	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	1290	1341	1342	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	1299	1350	1351	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	1308	1359	1360	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	1362	1413	1414	defined(NTVDM)	NTVDM=0	NTVDM=0
+433	base/video/vga_prts.c	2194	2251	2256	defined(A3CPU)	A3CPU=0	A3CPU=0
+433	base/video/vga_prts.c	2234	2294	2298	!(!defined(USE_OLD_MASK_CODE))	USE_OLD_MASK_CODE=0	USE_OLD_MASK_CODE=0
+433	base/video/vga_prts.c	2242	2304	2308	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+433	base/video/vga_prts.c	2249	2313	2314	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+433	base/video/vga_prts.c	2282	2346	2350	!(!defined(USE_OLD_MASK_CODE))	USE_OLD_MASK_CODE=0	USE_OLD_MASK_CODE=0
+433	base/video/vga_prts.c	2290	2356	2360	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+433	base/video/vga_prts.c	2297	2365	2366	!defined(CPU_40_STYLE)	CPU_40_STYLE=1	CPU_40_STYLE=1
+433	base/video/vga_prts.c	2369	2437	2559	defined(NTVDM) || defined(host_get_time_ms) || defined(host_get_count_ms)	NTVDM=0,host_get_count_ms=0,host_get_time_ms=0	NTVDM=0,host_get_count_ms=0,host_get_time_ms=0
+433	base/video/vga_prts.c	2406	2594	2595	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	2555	2734	2735	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	2582	2761	2762	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+433	base/video/vga_prts.c	2958	3132	3140	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+433	base/video/vga_prts.c	3016	3196	3403	defined(GISP_SVGA)	GISP_SVGA=0	GISP_SVGA=0
+433	base/video/vga_prts.c	3021	3407	3452	defined(HUNTER)	HUNTER=0	HUNTER=0
+434	base/video/vga_vide.c	26	25	31	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+434	base/video/vga_vide.c	64	67	68	!defined(PROD)	PROD=1	PROD=1
+434	base/video/vga_vide.c	163	150	158	defined(macintosh)	macintosh=0	macintosh=0
+434	base/video/vga_vide.c	192	185	189	defined(macintosh)	macintosh=0	macintosh=0
+434	base/video/vga_vide.c	265	260	264	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+434	base/video/vga_vide.c	299	296	311	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+434	base/video/vga_vide.c	341	351	367	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+434	base/video/vga_vide.c	385	409	410	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+434	base/video/vga_vide.c	414	438	439	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+434	base/video/vga_vide.c	672	696	697	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+434	base/video/vga_vide.c	679	703	704	!(!defined(HERC))	HERC=0	HERC=0
+434	base/video/vga_vide.c	688	712	714	defined(HERC)	HERC=0	HERC=0
+434	base/video/vga_vide.c	704	728	730	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+434	base/video/vga_vide.c	742	766	768	!(defined(V7VGA))	V7VGA=1	V7VGA=1
+434	base/video/vga_vide.c	769	793	830	defined(HERC)	HERC=0	HERC=0
+435	base/video/video.c	2	1	2	(defined(JAPAN) || defined(KOREA)) && !defined(i386)	JAPAN=0,KOREA=0,i386=1	JAPAN=0,KOREA=0,i386=0
+435	base/video/video.c	49	48	54	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+435	base/video/video.c	88	91	92	!defined(PROD)	PROD=1	PROD=1
+435	base/video/video.c	95	98	101	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+435	base/video/video.c	100	104	105	defined(NEC_98)	NEC_98=0	NEC_98=0
+435	base/video/video.c	106	110	111	!(defined(EGG))	EGG=1	EGG=1
+435	base/video/video.c	112	116	125	defined(NTVDM)	NTVDM=0	NTVDM=0
+435	base/video/video.c	130	141	142	defined(NEC_98)	NEC_98=0	NEC_98=0
+435	base/video/video.c	136	147	168	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+435	base/video/video.c	140	171	175	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	151	185	262	defined(NEC_98)	NEC_98=0	NEC_98=0
+435	base/video/video.c	162	271	274	defined(HERC)	HERC=0	HERC=0
+435	base/video/video.c	185	295	297	defined(HERC)	HERC=0	HERC=0
+435	base/video/video.c	202	312	313	!(defined(VGG))	VGG=1	VGG=1
+435	base/video/video.c	324	432	471	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	326	472	506	!(defined(JAPAN)) && defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+435	base/video/video.c	330	509	667	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+435	base/video/video.c	340	675	676	!defined(EGG) && !defined(C_VID) && !defined(A_VID)	A_VID=0,C_VID=1,EGG=1	A_VID=0,C_VID=1,EGG=1
+435	base/video/video.c	350	685	686	!defined(EGG) && !defined(C_VID) && !defined(A_VID)	A_VID=0,C_VID=1,EGG=1	A_VID=0,C_VID=1,EGG=1
+435	base/video/video.c	381	716	717	!defined(PROD)	PROD=1	PROD=1
+435	base/video/video.c	406	741	744	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	459	795	797	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	547	883	894	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+435	base/video/video.c	622	967	968	!defined(PROD)	PROD=1	PROD=1
+435	base/video/video.c	733	1078	1079	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	749	1094	1107	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	767	1123	1127	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	781	1139	1141	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	813	1171	1173	defined(EGA_DUMP)	EGA_DUMP=0	EGA_DUMP=0
+435	base/video/video.c	823	1181	1184	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	836	1195	1198	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	843	1203	1205	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	850	1211	1221	defined(JAPAN) && defined(i386)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	855	1224	1225	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	865	1234	1241	defined(JAPAN) && defined(i386)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	874	1248	1249	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	886	1260	1262	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	892	1266	1267	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	895	1269	1298	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	907	1308	1313	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	915	1319	1321	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	922	1326	1327	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	925	1329	1364	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	934	1371	1375	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	987	1426	1427	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	995	1434	1435	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1008	1447	1449	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1045	1484	1489	defined(NTVDM)	NTVDM=0	NTVDM=0
+435	base/video/video.c	1060	1502	1503	!defined(PROD)	PROD=1	PROD=1
+435	base/video/video.c	1079	1521	1522	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1091	1533	1534	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1099	1541	1542	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1117	1559	1560	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1128	1570	1572	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1162	1604	1605	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1178	1620	1633	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1196	1649	1653	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1210	1665	1667	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1240	1695	1697	defined(EGA_DUMP)	EGA_DUMP=0	EGA_DUMP=0
+435	base/video/video.c	1250	1705	1708	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1259	1715	1718	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	1267	1724	1726	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1271	1729	1739	defined(JAPAN) && defined(i386)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	1277	1743	1744	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	1286	1752	1759	defined(JAPAN) && defined(i386)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	1296	1767	1770	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	1306	1778	1779	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1309	1781	1810	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1319	1818	1823	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1327	1829	1831	!defined(i386) && defined(JAPAN)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	1334	1836	1837	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1337	1839	1874	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1346	1881	1885	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1396	1933	1935	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1411	1948	1950	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1452	1989	1990	!defined(PROD)	PROD=1	PROD=1
+435	base/video/video.c	1469	2006	2007	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1480	2017	2018	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1488	2025	2026	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1502	2039	2040	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1513	2050	2052	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1555	2092	2096	defined(JAPAN) && defined(i386)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	1560	2099	2102	defined(A2CPU)	A2CPU=0	A2CPU=0
+435	base/video/video.c	1621	2161	2162	!(defined(EGG))	EGG=1	EGG=1
+435	base/video/video.c	1677	2217	2219	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1691	2231	2242	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1697	2246	2249	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1703	2253	2254	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	1708	2258	2259	( defined(NTVDM) && defined(MONITOR) ) || defined(GISP_SVGA)	GISP_SVGA=0,MONITOR=0,NTVDM=0	GISP_SVGA=0,MONITOR=0,NTVDM=0
+435	base/video/video.c	1722	2272	2276	defined(JAPAN) && defined(i386)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	1727	2279	2294	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1764	2329	2331	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1782	2347	2358	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1787	2361	2365	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	1796	2372	2373	( defined(NTVDM) && defined(MONITOR) ) || defined( GISP_SVGA )	GISP_SVGA=0,MONITOR=0,NTVDM=0	GISP_SVGA=0,MONITOR=0,NTVDM=0
+435	base/video/video.c	1810	2386	2390	defined(JAPAN) && defined(i386)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	1815	2393	2408	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2111	2702	2710	!(defined(CPU_40_STYLE))	CPU_40_STYLE=1	CPU_40_STYLE=1
+435	base/video/video.c	2134	2731	2732	defined(ANSI)	ANSI=0	ANSI=0
+435	base/video/video.c	2139	2736	2737	defined(NTVDM)	NTVDM=0	NTVDM=0
+435	base/video/video.c	2145	2742	2744	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2159	2760	2769	defined(NTVDM) && defined(MONITOR)	MONITOR=0,NTVDM=0	MONITOR=0,NTVDM=0
+435	base/video/video.c	2162	2771	2778	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2173	2787	2809	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2198	2832	2844	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2213	2857	2858	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2233	2877	2886	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+435	base/video/video.c	2254	2905	2918	defined(JAPAN) && defined(i386)	JAPAN=0,i386=1	JAPAN=0,i386=0
+435	base/video/video.c	2267	2929	2930	( defined(NTVDM) && defined(MONITOR) ) || defined( GISP_SVGA )	GISP_SVGA=0,MONITOR=0,NTVDM=0	GISP_SVGA=0,MONITOR=0,NTVDM=0
+435	base/video/video.c	2306	2968	2980	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2333	3005	3019	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	2350	3034	3043	defined(NTVDM) && defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+435	base/video/video.c	2411	3102	3105	defined(A2CPU)	A2CPU=0	A2CPU=0
+435	base/video/video.c	2418	3110	3121	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2438	3139	3142	defined(EGA_DUMP)	EGA_DUMP=0	EGA_DUMP=0
+435	base/video/video.c	2468	3170	3171	defined(NTVDM)	NTVDM=0	NTVDM=0
+435	base/video/video.c	2471	3173	3179	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2478	3184	3246	defined(NTVDM)	NTVDM=0	NTVDM=0
+435	base/video/video.c	2482	3249	3431	defined(JAPAN)	JAPAN=0	JAPAN=0
+435	base/video/video.c	2647	3594	3595	!defined(PROD)	PROD=1	PROD=1
+435	base/video/video.c	2769	3716	3741	defined(REAL_VGA)	REAL_VGA=0	REAL_VGA=0
+435	base/video/video.c	2773	3744	3750	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+435	base/video/video.c	2783	3758	3759	defined(HERC)	HERC=0	HERC=0
+435	base/video/video.c	2802	3777	3789	defined(HERC)	HERC=0	HERC=0
+435	base/video/video.c	2836	3821	3937	defined(HERC)	HERC=0	HERC=0
+435	base/video/video.c	2840	3940	3969	defined(NTVDM)	NTVDM=0	NTVDM=0
+435	base/video/video.c	2844	3972	4903	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+435	base/video/video.c	2849	4907	5619	defined(NEC_98)	NEC_98=0	NEC_98=0
+436	base/video/video_io.c	21	20	26	defined(SEGMENTATION)	SEGMENTATION=0	SEGMENTATION=0
+436	base/video/video_io.c	45	48	94	defined(NEC_98)	NEC_98=0	NEC_98=0
+436	base/video/video_io.c	56	103	105	defined(NTVDM) && !defined(X86GFX)	NTVDM=0,X86GFX=0	NTVDM=0,X86GFX=0
+437	host/inc/cfpu_def.h	72	68	94	defined(BIGEND)	BIGEND=0	BIGEND=0
+437	host/inc/cfpu_def.h	105	125	185	defined(NTVDM)	NTVDM=0	NTVDM=0
+438	host/inc/error.h	224	223	242	defined(ANSI)	ANSI=0	ANSI=0
+438	host/inc/error.h	244	260	271	!(!defined(BUILDING_CPU_TOOL))	BUILDING_CPU_TOOL=0	BUILDING_CPU_TOOL=0
+438	host/inc/error.h	285	310	311	!defined(PROD)	PROD=1	PROD=1
+440	host/inc/host_cpu.h	18	17	111	defined(CPU_30_STYLE)	CPU_30_STYLE=0	CPU_30_STYLE=0
+440	host/inc/host_cpu.h	72	163	177	defined(A2CPU)	A2CPU=0	A2CPU=0
+440	host/inc/host_cpu.h	85	188	192	defined(A2CPU)	A2CPU=0	A2CPU=0
+440	host/inc/host_cpu.h	143	248	254	defined(A2CPU)	A2CPU=0	A2CPU=0
+440	host/inc/host_cpu.h	199	308	313	defined(A2CPU)	A2CPU=0	A2CPU=0
+440	host/inc/host_cpu.h	263	375	381	defined(A2CPU)	A2CPU=0	A2CPU=0
+440	host/inc/host_cpu.h	321	437	442	defined(A2CPU)	A2CPU=0	A2CPU=0
+440	host/inc/host_cpu.h	337	456	503	defined(A2CPU)	A2CPU=0	A2CPU=0
+441	host/inc/host_def.h	40	39	40	defined(MONITOR)	MONITOR=0	MONITOR=0
+441	host/inc/host_def.h	102	101	102	defined(NEC_98)	NEC_98=0	NEC_98=0
+441	host/inc/host_def.h	110	109	110	defined(NEC_98)	NEC_98=0	NEC_98=0
+441	host/inc/host_def.h	140	139	140	defined(HUNTER)	HUNTER=0	HUNTER=0
+441	host/inc/host_def.h	216	217	218	defined(ARCX86)	ARCX86=0	ARCX86=0
+444	host/inc/host_hfx.h	16	15	16	defined(SCCSID)	SCCSID=0	SCCSID=0
+444	host/inc/host_hfx.h	20	19	237	defined(HFX)	HFX=0	HFX=0
+445	host/inc/host_inc.h	28	27	70	defined(NTVDM)	NTVDM=0	NTVDM=0
+447	host/inc/host_rrr.h	41	40	41	defined(X86GFX)	X86GFX=0	X86GFX=0
+448	host/inc/insignia.h	38	37	38	!defined(_WINDOWS_) && !defined(NT_INCLUDED)	NT_INCLUDED=0,_WINDOWS_=1	NT_INCLUDED=0,_WINDOWS_=1
+448	host/inc/insignia.h	44	43	45	!defined(_WINDOWS_) && !defined(NT_INCLUDED)	NT_INCLUDED=0,_WINDOWS_=1	NT_INCLUDED=0,_WINDOWS_=1
+448	host/inc/insignia.h	51	50	58	!defined(_WINDOWS_) && !defined(NT_INCLUDED)	NT_INCLUDED=0,_WINDOWS_=1	NT_INCLUDED=0,_WINDOWS_=1
+448	host/inc/insignia.h	91	87	89	!defined(FALSE)	FALSE=1	FALSE=1
+448	host/inc/insignia.h	96	92	93	!defined(STRINGIFY)	STRINGIFY=1	STRINGIFY=1
+448	host/inc/insignia.h	100	96	98	!defined(_WINDOWS_) && !defined(NT_INCLUDED)	NT_INCLUDED=0,_WINDOWS_=1	NT_INCLUDED=0,_WINDOWS_=1
+448	host/inc/insignia.h	105	101	102	!defined(NULL)	NULL=1	NULL=1
+448	host/inc/insignia.h	110	106	109	defined(NT_INCLUDED)	NT_INCLUDED=0	NT_INCLUDED=0
+448	host/inc/insignia.h	151	148	181	defined(ANSI)	ANSI=0	ANSI=0
+449	host/inc/nt_cga.h	24	23	27	defined(NEC_98)	NEC_98=0	NEC_98=0
+454	host/inc/nt_event.h	19	18	19	defined(YODA)	YODA=0	YODA=0
+454	host/inc/nt_event.h	47	46	47	defined(X86GFX)	X86GFX=0	X86GFX=0
+455	host/inc/nt_fulsc.h	15	14	15	defined(NEC_98)	NEC_98=0	NEC_98=0
+455	host/inc/nt_fulsc.h	38	37	38	defined(NEC_98)	NEC_98=0	NEC_98=0
+455	host/inc/nt_fulsc.h	86	85	104	!defined(PROD)	PROD=1	PROD=1
+455	host/inc/nt_fulsc.h	129	145	153	defined(X86GFX)	X86GFX=0	X86GFX=0
+455	host/inc/nt_fulsc.h	140	162	163	!defined(PROD)	PROD=1	PROD=1
+455	host/inc/nt_fulsc.h	147	169	171	defined(X86GFX)	X86GFX=0	X86GFX=0
+455	host/inc/nt_fulsc.h	186	208	255	defined(X86GFX)	X86GFX=0	X86GFX=0
+455	host/inc/nt_fulsc.h	192	259	263	defined(X86GFX)	X86GFX=0	X86GFX=0
+456	host/inc/nt_graph.h	78	77	78	defined(X86GFX)	X86GFX=0	X86GFX=0
+456	host/inc/nt_graph.h	112	111	113	defined(NEC_98)	NEC_98=0	NEC_98=0
+456	host/inc/nt_graph.h	247	246	258	defined(NEC_98)	NEC_98=0	NEC_98=0
+456	host/inc/nt_graph.h	268	277	289	defined(NEC_98)	NEC_98=0	NEC_98=0
+456	host/inc/nt_graph.h	405	424	469	defined(NEC_98)	NEC_98=0	NEC_98=0
+456	host/inc/nt_graph.h	410	472	492	defined(MONITOR)	MONITOR=0	MONITOR=0
+456	host/inc/nt_graph.h	443	522	525	defined(MONITOR)	MONITOR=0	MONITOR=0
+458	host/inc/nt_sb.h	314	311	319	DBG	DBG=0	DBG=0
+458	host/inc/nt_sb.h	334	337	348	REPORT_SB_MODE	REPORT_SB_MODE=0	REPORT_SB_MODE=0
+459	host/inc/nt_uis.h	92	91	92	defined(DBCS)	DBCS=0	DBCS=0
+459	host/inc/nt_uis.h	115	114	115	defined(DBCS)	DBCS=0	DBCS=0
+461	host/src/nt_cga.c	44	42	44	defined(MONITOR)	MONITOR=0	MONITOR=0
+461	host/src/nt_cga.c	48	47	48	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+461	host/src/nt_cga.c	52	51	92	defined(NEC_98)	NEC_98=0	NEC_98=0
+461	host/src/nt_cga.c	61	99	101	defined(NEC_98)	NEC_98=0	NEC_98=0
+461	host/src/nt_cga.c	70	108	116	defined(BIGWIN)	BIGWIN=0	BIGWIN=0
+461	host/src/nt_cga.c	85	129	130	defined(MONITOR)	MONITOR=0	MONITOR=0
+461	host/src/nt_cga.c	91	135	136	(defined(JAPAN) || defined(KOREA)) && defined(i386)	JAPAN=0,KOREA=0,i386=1	JAPAN=0,KOREA=0,i386=0
+461	host/src/nt_cga.c	95	139	163	defined(NEC_98)	NEC_98=0	NEC_98=0
+461	host/src/nt_cga.c	115	181	182	defined(X86GFX)	X86GFX=0	X86GFX=0
+461	host/src/nt_cga.c	120	186	195	defined(MONITOR)	MONITOR=0	MONITOR=0
+461	host/src/nt_cga.c	123	197	211	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+461	host/src/nt_cga.c	167	253	287	defined(BIGEND)	BIGEND=0	BIGEND=0
+461	host/src/nt_cga.c	180	298	323	defined(BIGWIN)	BIGWIN=0	BIGWIN=0
+461	host/src/nt_cga.c	221	362	364	defined(JAPAN) && defined(i386)	JAPAN=0,i386=1	JAPAN=0,i386=0
+461	host/src/nt_cga.c	225	366	367	defined(KOREA) && defined(i386)	KOREA=0,i386=1	KOREA=0,i386=0
+461	host/src/nt_cga.c	478	652	739	defined(BIGWIN)	BIGWIN=0	BIGWIN=0
+461	host/src/nt_cga.c	491	750	843	defined(BIGWIN)	BIGWIN=0	BIGWIN=0
+461	host/src/nt_cga.c	581	931	1006	defined(BIGWIN)	BIGWIN=0	BIGWIN=0
+461	host/src/nt_cga.c	594	1017	1077	defined(BIGWIN)	BIGWIN=0	BIGWIN=0
+461	host/src/nt_cga.c	600	1081	1302	defined(MONITOR)	MONITOR=0	MONITOR=0
+461	host/src/nt_cga.c	603	1304	2887	defined(NEC_98)	NEC_98=0	NEC_98=0
+462	host/src/nt_ega.c	44	43	45	defined(MONITOR)	MONITOR=0	MONITOR=0
+462	host/src/nt_ega.c	192	191	199	defined(BIGEND)	BIGEND=0	BIGEND=0
+462	host/src/nt_ega.c	229	234	248	defined(BIGEND)	BIGEND=0	BIGEND=0
+462	host/src/nt_ega.c	399	416	420	defined(BIGEND)	BIGEND=0	BIGEND=0
+462	host/src/nt_ega.c	422	441	446	defined(BIGEND)	BIGEND=0	BIGEND=0
+462	host/src/nt_ega.c	448	470	476	defined(BIGEND)	BIGEND=0	BIGEND=0
+462	host/src/nt_ega.c	1661	1666	2143	defined(MONITOR)	MONITOR=0	MONITOR=0
+463	host/src/nt_graph.c	31	30	31	defined(X86GFX)	X86GFX=0	X86GFX=0
+463	host/src/nt_graph.c	83	81	91	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	115	121	122	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	119	125	128	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+463	host/src/nt_graph.c	127	134	146	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	148	165	177	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	169	196	208	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	190	227	239	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	211	258	270	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	232	289	301	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	251	318	370	defined(MONITOR)	MONITOR=0	MONITOR=0
+463	host/src/nt_graph.c	258	375	387	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	274	401	413	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	288	425	438	defined(MONITOR)	MONITOR=0	MONITOR=0
+463	host/src/nt_graph.c	523	671	680	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	531	686	692	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	561	720	727	defined(X86GFX)	X86GFX=0	X86GFX=0
+463	host/src/nt_graph.c	589	753	754	defined(X86GFX)	X86GFX=0	X86GFX=0
+463	host/src/nt_graph.c	610	774	776	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	613	778	779	defined(MONITOR)	MONITOR=0	MONITOR=0
+463	host/src/nt_graph.c	626	790	791	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	636	800	801	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	654	818	819	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	670	834	859	defined(MONITOR)	MONITOR=0	MONITOR=0
+463	host/src/nt_graph.c	772	959	967	defined(MONITOR)	MONITOR=0	MONITOR=0
+463	host/src/nt_graph.c	788	981	982	defined(X86GFX)	X86GFX=0	X86GFX=0
+463	host/src/nt_graph.c	856	1054	1059	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	865	1066	1067	defined(X86GFX)	X86GFX=0	X86GFX=0
+463	host/src/nt_graph.c	868	1069	1070	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	872	1073	1077	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	902	1105	1106	defined(X86GFX)	X86GFX=0	X86GFX=0
+463	host/src/nt_graph.c	1084	1283	1287	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1098	1299	1327	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1153	1380	1388	(defined(JAPAN) || defined(KOREA)) && !defined(NEC_98)	JAPAN=0,KOREA=0,NEC_98=0	JAPAN=0,KOREA=0,NEC_98=0
+463	host/src/nt_graph.c	1221	1454	1542	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1312	1631	1637	defined(MONITOR)	MONITOR=0	MONITOR=0
+463	host/src/nt_graph.c	1366	1689	1717	defined(X86GFX)	X86GFX=0	X86GFX=0
+463	host/src/nt_graph.c	1455	1804	1811	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1484	1838	1851	defined(MONITOR)	MONITOR=0	MONITOR=0
+463	host/src/nt_graph.c	1558	1923	1924	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1624	1983	1984	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1641	2000	2036	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1647	2040	2076	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1749	2170	2228	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1776	2253	2254	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1782	2259	2263	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	1931	2410	2411	!defined(PROD)	PROD=1	PROD=1
+463	host/src/nt_graph.c	1951	2430	2431	!defined(PROD)	PROD=1	PROD=1
+463	host/src/nt_graph.c	1990	2469	2480	defined(JAPAN) || defined(KOREA)	JAPAN=0,KOREA=0	JAPAN=0,KOREA=0
+463	host/src/nt_graph.c	2009	2497	2501	!defined(PROD)	PROD=1	PROD=1
+463	host/src/nt_graph.c	2034	2524	2525	!defined(PROD)	PROD=1	PROD=1
+463	host/src/nt_graph.c	2055	2545	2546	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	2080	2570	2571	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	2116	2606	2607	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	2133	2623	2630	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	2173	2668	2669	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	2180	2675	2676	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	2188	2683	2693	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	2193	2696	2703	defined(NEC_98)	NEC_98=0	NEC_98=0
+463	host/src/nt_graph.c	2352	2860	2861	!defined(PROD)	PROD=1	PROD=1
+463	host/src/nt_graph.c	2360	2868	2869	!defined(PROD)	PROD=1	PROD=1
+463	host/src/nt_graph.c	2389	2897	2989	defined(NEC_98)	NEC_98=0	NEC_98=0
+464	host/src/nt_keycd.c	20	21	34	defined(NEC_98)	NEC_98=0	NEC_98=0
+464	host/src/nt_keycd.c	38	51	309	defined(NEC_98)	NEC_98=0	NEC_98=0
+464	host/src/nt_keycd.c	137	406	409	defined(JAPAN)	JAPAN=0	JAPAN=0
+464	host/src/nt_keycd.c	164	434	449	defined(JAPAN)	JAPAN=0	JAPAN=0
+464	host/src/nt_keycd.c	431	714	717	defined(NEC_98)	NEC_98=0	NEC_98=0
+464	host/src/nt_keycd.c	445	729	737	defined(JAPAN)	JAPAN=0	JAPAN=0
+464	host/src/nt_keycd.c	449	740	785	defined(NEC_98)	NEC_98=0	NEC_98=0
+464	host/src/nt_keycd.c	460	794	802	defined(JAPAN)	JAPAN=0	JAPAN=0
+464	host/src/nt_keycd.c	465	806	814	defined(NEC_98)	NEC_98=0	NEC_98=0
+467	host/src/nt_sbdsp.c	2218	2218	2228	DESCENT	DESCENT=0	DESCENT=0
+467	host/src/nt_sbdsp.c	2225	2233	2266	0	0	0
+467	host/src/nt_sbdsp.c	2390	2793	2808	0	0	0
+468	host/src/nt_sbfm.c	78	67	100	0	0	0
+468	host/src/nt_sbfm.c	133	153	154	0	0	0
+468	host/src/nt_sbfm.c	144	164	165	0	0	0
+468	host/src/nt_sbfm.c	179	199	207	DBG	DBG=0	DBG=0
+469	host/src/nt_sbmid.c	8	7	8	REPORT_SB_MODE	REPORT_SB_MODE=0	REPORT_SB_MODE=0
+469	host/src/nt_sbmid.c	733	863	895	REPORT_SB_MODE	REPORT_SB_MODE=0	REPORT_SB_MODE=0
+471	host/src/nt_sound.c	33	35	43	defined(NEC_98)	NEC_98=0	NEC_98=0
+471	host/src/nt_sound.c	122	158	159	!defined(PROD)	PROD=1	PROD=1
+471	host/src/nt_sound.c	384	457	512	defined(NEC_98)	NEC_98=0	NEC_98=0
+472	host/src/nt_vga.c	37	36	38	defined(MONITOR)	MONITOR=0	MONITOR=0
+472	host/src/nt_vga.c	242	235	236	defined(BIGEND)	BIGEND=0	BIGEND=0
+472	host/src/nt_vga.c	1661	1638	2187	defined(MONITOR)	MONITOR=0	MONITOR=0

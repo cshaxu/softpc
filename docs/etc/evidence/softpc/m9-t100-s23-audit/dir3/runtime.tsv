@@ -1,0 +1,76 @@
+path	hunk	site	operand	source	consumer	disposition
+base/cvidc/sevid016.c	179	4262	r3 != 0	S_2629 r3@4261 from r4 count in slot 2	GDP1364@4266 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid017.c	19	1113	r3 != 0	S_2635 r3@1112 from r4 count in slot 2	GDP1364@1117 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid017.c	65	1996	r3 != 0	S_2647 r3@1995 from r4 count in slot 2	GDP1364@2000 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid017.c	93	2504	r3 != 0	S_2653 r3@2503 from r4 count in slot 2	GDP1364@2508 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid018.c	15	1063	r3 != 0	S_2665 r3@1062 from r4 count in slot 2	GDP1364@1067 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid018.c	43	1571	r3 != 0	S_2671 r3@1570 from r4 count in slot 2	GDP1364@1575 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid018.c	89	2467	r3 != 0	S_2683 r3@2466 from r4 count in slot 2	GDP1364@2471 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid018.c	117	2975	r3 != 0	S_2689 r3@2974 from r4 count in slot 2	GDP1364@2979 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	8	1317	r3 != 0	S_2697 r3@1316 from r4 count in slot 2	GDP1364@1321 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	13	1424	r3 != 0	S_2698 r3@1423 from r4 count in slot 2	GDP1364@1428 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	27	1694	r3 != 0	S_2700 r3@1693 from r4 count in slot 2	GDP1364@1698 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	27	1703	slot 2 == 0	r4 count@1690	skip word head on empty odd fill before writing any byte	OPEN-ROOT
+base/cvidc/sevid019.c	35	1879	r3 != 0	S_2702 r3@1878 constant 4	GDP1364@1883 unconditional	RESTORE
+base/cvidc/sevid019.c	40	1985	r3 != 0	S_2703 r3@1984 from r4 count in slot 2	GDP1364@1989 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	40	1994	slot 2 == 0	r4 count@1981	skip dword head on empty odd fill before writing any byte	OPEN-ROOT
+base/cvidc/sevid019.c	42	2023	r22 >= 32	8@2021	same truth value as XP 16-bit test before DWORD rotate at 2027	REVIEW
+base/cvidc/sevid019.c	42	2026	r22 != 0	8@2021	same truth value as XP 16-bit test before DWORD rotate at 2027	REVIEW
+base/cvidc/sevid019.c	44	2090	slot 6 == 0	loop counter decremented@2082	2092 byte tail only on final iteration	OPEN-ROOT
+base/cvidc/sevid019.c	44	2091	slot 0 & 1	origin address from r2@1979	2092 byte tail only if odd head consumed a byte@2020	OPEN-ROOT
+base/cvidc/sevid019.c	48	2224	r3 != 0	S_2706 r3@2223 from r4 count in slot 2	GDP1364@2230 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	48	2226	r3 != 0	S_2706 r3@2223 unchanged by r2 subtraction@2225	same predicate@2224 covers both subtraction and call. No entry into second test	RESTORE
+base/cvidc/sevid019.c	62	2490	r3 != 0	S_2708 r3@2489 from r4 count in slot 2	GDP1364@2496 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	62	2492	r3 != 0	S_2708 r3@2489 unchanged by r2 subtraction@2491	same predicate@2490 covers both subtraction and call. No entry into second test	RESTORE
+base/cvidc/sevid019.c	78	2846	r3 != 0	S_2712 r3@2845 from r4 count in slot 2	GDP1364@2852 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	78	2848	r3 != 0	S_2712 r3@2845 unchanged by r2 subtraction@2847	same predicate@2846 covers both subtraction and call. No entry into second test	RESTORE
+base/cvidc/sevid019.c	92	3112	r3 != 0	S_2714 r3@3111 from r4 count in slot 2	GDP1364@3118 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	92	3114	r3 != 0	S_2714 r3@3111 unchanged by r2 subtraction@3113	same predicate@3112 covers both subtraction and call. No entry into second test	RESTORE
+base/cvidc/sevid019.c	108	3468	r3 != 0	S_2718 r3@3467 from r4 count in slot 2	GDP1364@3474 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	108	3470	r3 != 0	S_2718 r3@3467 unchanged by r2 subtraction@3469	same predicate@3468 covers both subtraction and call. No entry into second test	RESTORE
+base/cvidc/sevid019.c	122	3734	r3 != 0	S_2720 r3@3733 from r4 count in slot 2	GDP1364@3740 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	122	3736	r3 != 0	S_2720 r3@3733 unchanged by r2 subtraction@3735	same predicate@3734 covers both subtraction and call. No entry into second test	RESTORE
+base/cvidc/sevid019.c	138	4090	r3 != 0	S_2724 r3@4089 from r4 count in slot 2	GDP1364@4096 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid019.c	138	4092	r3 != 0	S_2724 r3@4089 unchanged by r2 subtraction@4091	same predicate@4090 covers both subtraction and call. No entry into second test	RESTORE
+base/cvidc/sevid020.c	3	801	r3 != 0	S_2726 r3@800 from r4 count in slot 2	GDP1364@807 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid020.c	3	803	r3 != 0	S_2726 r3@800 unchanged by r2 subtraction@802	same predicate@801 covers both subtraction and call. No entry into second test	RESTORE
+base/cvidc/sevid020.c	17	1116	r3 != 0	S_2729 r3@1115 from r4 count in slot 2	GDP1364@1122 zero count may still change low/high at sevid001.c 2428ff	OPEN-ROOT
+base/cvidc/sevid020.c	17	1118	r3 != 0	S_2729 r3@1115 unchanged by r2 subtraction@1117	same predicate@1116 covers both subtraction and call. No entry into second test	RESTORE
+base/disks/fdisk.c	15	1882	callback == fdisk_pause	event enqueue@769	archive.c 64-65 serialize matching callback ID and decline other owners	SOURCE
+base/disks/fdisk.c	15	1884	callback == disk_int_call_back	event enqueue@1346	archive.c 64-65 serialize matching callback ID and decline other owners	SOURCE
+base/disks/fdisk.c	15	1895	ID for fdisk_pause	archive.c 89-91	restore callback enqueued@769 or decline other owners	SOURCE
+base/disks/fdisk.c	15	1897	ID for disk_int_call_back	archive.c 89-91	restore callback enqueued@1346 or decline other owners	SOURCE
+base/disks/fdisk.c	15	1912	index < table length	activecmd table@1902	scan valid indices 0 through 9 at 1914	SOURCE
+base/disks/fdisk.c	15	1914	command == table[index]	activecmd dispatch@420-437,1237-1248	capture ID at 1954 including NULL at zero	SOURCE
+base/disks/fdisk.c	15	1915	no match	no unmatched production command established	function returns int. No standalone deletion	OPEN
+base/disks/fdisk.c	15	1922	command < 0	signed ID archive.c 467 snapshot.h 230	reject negative index before table[command] at 1925	SOURCE
+base/disks/fdisk.c	15	1922	command >= table length	signed ID archive.c 467 snapshot.h 230	reject past last index before table[command] at 1925	SOURCE
+base/disks/fdisk.c	15	1934	drive records 2	archive.c 151/166 capture	paired restore loop@1968	SOURCE
+base/disks/fdisk.c	15	1945	taskfile 10	archive.c 151/166 capture	paired restore loop@1979	SOURCE
+base/disks/fdisk.c	15	1947	sector 256	archive.c 151/166 capture	paired restore loop@1981	SOURCE
+base/disks/fdisk.c	15	1952	pseldrv == NULL	selected controller pointer	emit -1 consumed at 1986	SOURCE
+base/disks/fdisk.c	15	1953	pseldrv == &drives[0]	non-null controller pointer	drive ID 0 vs 1 used at 1986	SOURCE
+base/disks/fdisk.c	15	1964	selected_drive >= 2	signed index archive.c 466 snapshot.h 230	&drives[index] at 1986	SOURCE
+base/disks/fdisk.c	15	1965	decode(active_command) == NULL	archive.c 467 and decode@1922-1925	obtain activecmd@1987 before next indirect call at 659/1187	SOURCE
+base/disks/fdisk.c	15	1966	active_command != 0	index zero encodes idle@1902-1903	accept NULL idle state only, reject decode failure	SOURCE
+base/disks/fdisk.c	15	1968	drive records 2	archive.c 214/223 restore	paired capture loop@1934	SOURCE
+base/disks/fdisk.c	15	1979	taskfile 10	archive.c 214/223 restore	paired capture loop@1945	SOURCE
+base/disks/fdisk.c	15	1981	sector 256	archive.c 214/223 restore	paired capture loop@1947	SOURCE
+base/disks/fdisk.c	15	1986	selected_drive < 0	-1 emitted at 1952 via archive.c 466	distinguish no drive from array index	SOURCE
+base/disks/fla.c	5	229	MAX_COMMAND_LEN	archive.c 151/166 capture	paired restore loop@267	SOURCE
+base/disks/fla.c	5	231	MAX_RESULT_LEN	archive.c 151/166 capture	paired restore loop@269	SOURCE
+base/disks/fla.c	5	233	sense status 4	archive.c 151/166 capture	paired restore loop@271	SOURCE
+base/disks/fla.c	5	238	non-DMA bytes 8192	archive.c 151/166 capture	paired restore loop@276	SOURCE
+base/disks/fla.c	5	260	command_count > MAX_COMMAND_LEN	archive.c 442 snapshot.h 209-212	fdc_command_block[fdc_command_count++] at 636	SOURCE
+base/disks/fla.c	5	261	result_count > MAX_RESULT_LEN	archive.c 443 snapshot.h 209-212	fdc_result_block[fdc_result_count++] at 418	SOURCE
+base/disks/fla.c	5	262	drive_selected >= 4	archive.c 438 snapshot.h 209-212	gfi_change at 449 indexes gfi_function_table via gfi.c 282	SOURCE
+base/disks/fla.c	5	263	ndma_count < 0	archive.c 444 snapshot.h 209-212	negative index on byte append at 1100	SOURCE
+base/disks/fla.c	5	264	ndma_count > 8192	archive.c 444 snapshot.h 209-212	past-buffer index on byte append at 1100	SOURCE
+base/disks/fla.c	5	264	ndma_sector_size < 0	archive.c 445 snapshot.h 209-212	nonnegative count cannot reach negative boundary at 1069 before append at 1100	SOURCE
+base/disks/fla.c	5	265	ndma_sector_size > 8192	archive.c 445 snapshot.h 209-212	equality at 1069 delayed beyond 8192-byte buffer at 1100	SOURCE
+base/disks/fla.c	5	267	MAX_COMMAND_LEN	archive.c 214/223 restore	paired capture loop@229	SOURCE
+base/disks/fla.c	5	269	MAX_RESULT_LEN	archive.c 214/223 restore	paired capture loop@231	SOURCE
+base/disks/fla.c	5	271	sense status 4	archive.c 214/223 restore	paired capture loop@233	SOURCE
+base/disks/fla.c	5	276	non-DMA bytes 8192	archive.c 214/223 restore	paired capture loop@238	SOURCE
+base/disks/fla.c	11	1170	callback != fla_int_call_back	enqueue at 850	archive.c 64-65 serializes FDC interrupt ID or declines another owner	SOURCE
+base/disks/fla.c	11	1180	ID == SOFTPC_DEVICE_QUEUE_FDC_INTERRUPT	archive.c 89-91	restore callback enqueued at 850 or decline another owner	SOURCE

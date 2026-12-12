@@ -195,7 +195,6 @@ softpc_device_ppi_state *state;
 {
 	state->register_value = ppi_register;
 	state->gate_2_was_low = gate_2_was_low ? 1u : 0u;
-#line 215
 }
 
 GLOBAL void
@@ -204,6 +203,5 @@ const softpc_device_ppi_state *state;
 {
 	ppi_register = state->register_value;
 	gate_2_was_low = state->gate_2_was_low ? TRUE : FALSE;
-#line 235
 	HostPpiState(ppi_register);
 }

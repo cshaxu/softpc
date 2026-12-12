@@ -1,0 +1,151 @@
+path	entry	read	register	consumer	role	state	source
+base/cvidc/sevid012.c	S_2479	2002	r3	2008	nested S_2480 sevid012.c@2073	REGISTERED	evidfunc@420 unchained_evid[17].w_fwd_move mode=3 wrstate=0
+base/cvidc/sevid012.c	S_2482	2394	r3	2400	nested S_2483 sevid012.c@2465	REGISTERED	evidfunc@434 unchained_evid[18].w_fwd_move mode=3 wrstate=1
+base/cvidc/sevid012.c	S_2484	2690	r3	2696	nested S_2485 sevid012.c@2761	REGISTERED	evidfunc@448 unchained_evid[19].w_fwd_move mode=3 wrstate=2
+base/cvidc/sevid012.c	S_2487	3090	r3	3096	nested S_2488 sevid012.c@3161	REGISTERED	evidfunc@462 unchained_evid[20].w_fwd_move mode=3 wrstate=3
+base/cvidc/sevid012.c	S_2501	4032	r3	4038	nested S_2502 sevid013.c@1215	REGISTERED	evidfunc@181 unchained_evid[0].b_bwd_move mode=0 wrstate=0
+base/cvidc/sevid013.c	S_2504	1498	r3	1504	nested S_2505 sevid013.c@1570	REGISTERED	evidfunc@195 unchained_evid[1].b_bwd_move mode=0 wrstate=1
+base/cvidc/sevid013.c	S_2506	1733	r3	1739	nested S_2507 sevid013.c@1805	REGISTERED	evidfunc@209 unchained_evid[2].b_bwd_move mode=0 wrstate=2
+base/cvidc/sevid013.c	S_2509	2098	r3	2104	nested S_2510 sevid013.c@2170	REGISTERED	evidfunc@223 unchained_evid[3].b_bwd_move mode=0 wrstate=3
+base/cvidc/sevid013.c	S_2511	2343	r3	2349	nested S_2512 sevid013.c@2415	REGISTERED	evidfunc@237 unchained_evid[4].b_bwd_move never selected
+base/cvidc/sevid013.c	S_2514	2690	r3	2696	nested S_2515 sevid013.c@2762	REGISTERED	evidfunc@251 unchained_evid[5].b_bwd_move never selected
+base/cvidc/sevid013.c	S_2516	2919	r3	2925	nested S_2517 sevid013.c@2991	REGISTERED	evidfunc@265 unchained_evid[6].b_bwd_move mode=0 wrstate=22
+base/cvidc/sevid013.c	S_2519	3272	r3	3278	nested S_2520 sevid013.c@3344	REGISTERED	evidfunc@279 unchained_evid[7].b_bwd_move mode=0 wrstate=23
+base/cvidc/sevid013.c	S_2521	3507	r3	3513	nested S_2522 sevid013.c@3579	REGISTERED	evidfunc@293 unchained_evid[8].b_bwd_move mode=0 wrstate=16
+base/cvidc/sevid013.c	S_2524	3870	r3	3876	nested S_2525 sevid013.c@3942	REGISTERED	evidfunc@307 unchained_evid[9].b_bwd_move mode=0 wrstate=17
+base/cvidc/sevid013.c	S_2526	4115	r3	4121	nested S_2527 sevid013.c@4187	REGISTERED	evidfunc@321 unchained_evid[10].b_bwd_move mode=0 wrstate=18
+base/cvidc/sevid013.c	S_2529	4488	r3	4494	nested S_2530 sevid013.c@4560	REGISTERED	evidfunc@335 unchained_evid[11].b_bwd_move mode=0 wrstate=19
+base/cvidc/sevid013.c	S_2531	4753	r3	4759	nested S_2532 sevid013.c@4825	REGISTERED	evidfunc@183 unchained_evid[0].w_bwd_move mode=0 wrstate=0
+base/cvidc/sevid014.c	S_2534	1116	r3	1122	nested S_2535 sevid014.c@1188	REGISTERED	evidfunc@197 unchained_evid[1].w_bwd_move mode=0 wrstate=1
+base/cvidc/sevid014.c	S_2536	1417	r3	1423	nested S_2537 sevid014.c@1489	REGISTERED	evidfunc@211 unchained_evid[2].w_bwd_move mode=0 wrstate=2
+base/cvidc/sevid014.c	S_2539	1854	r3	1860	nested S_2540 sevid014.c@1926	REGISTERED	evidfunc@225 unchained_evid[3].w_bwd_move mode=0 wrstate=3
+base/cvidc/sevid014.c	S_2541	2175	r3	2181	nested S_2542 sevid014.c@2247	REGISTERED	evidfunc@239 unchained_evid[4].w_bwd_move never selected
+base/cvidc/sevid014.c	S_2544	2576	r3	2582	nested S_2545 sevid014.c@2648	REGISTERED	evidfunc@253 unchained_evid[5].w_bwd_move never selected
+base/cvidc/sevid014.c	S_2546	2865	r3	2871	nested S_2547 sevid014.c@2937	REGISTERED	evidfunc@267 unchained_evid[6].w_bwd_move mode=0 wrstate=22
+base/cvidc/sevid014.c	S_2549	3278	r3	3284	nested S_2550 sevid014.c@3350	REGISTERED	evidfunc@281 unchained_evid[7].w_bwd_move mode=0 wrstate=23
+base/cvidc/sevid014.c	S_2551	3579	r3	3585	nested S_2552 sevid014.c@3651	REGISTERED	evidfunc@295 unchained_evid[8].w_bwd_move mode=0 wrstate=16
+base/cvidc/sevid014.c	S_2554	4012	r3	4018	nested S_2555 sevid014.c@4084	REGISTERED	evidfunc@309 unchained_evid[9].w_bwd_move mode=0 wrstate=17
+base/cvidc/sevid014.c	S_2556	4333	r3	4339	nested S_2557 sevid014.c@4405	REGISTERED	evidfunc@323 unchained_evid[10].w_bwd_move mode=0 wrstate=18
+base/cvidc/sevid014.c	S_2559	4786	r3	4792	nested S_2560 sevid014.c@4858	REGISTERED	evidfunc@337 unchained_evid[11].w_bwd_move mode=0 wrstate=19
+base/cvidc/sevid015.c	S_2576	1820	r3	1826	nested S_2577 sevid015.c@1892	REGISTERED	evidfunc@363 unchained_evid[13].b_bwd_move mode=2 wrstate=0
+base/cvidc/sevid015.c	S_2579	2191	r3	2197	nested S_2580 sevid015.c@2263	REGISTERED	evidfunc@377 unchained_evid[14].b_bwd_move mode=2 wrstate=1
+base/cvidc/sevid015.c	S_2581	2432	r3	2438	nested S_2582 sevid015.c@2504	REGISTERED	evidfunc@391 unchained_evid[15].b_bwd_move mode=2 wrstate=2
+base/cvidc/sevid015.c	S_2584	2813	r3	2819	nested S_2585 sevid015.c@2885	REGISTERED	evidfunc@405 unchained_evid[16].b_bwd_move mode=2 wrstate=3
+base/cvidc/sevid015.c	S_2586	3074	r3	3080	nested S_2587 sevid015.c@3146	REGISTERED	evidfunc@365 unchained_evid[13].w_bwd_move mode=2 wrstate=0
+base/cvidc/sevid015.c	S_2589	3523	r3	3529	nested S_2590 sevid015.c@3595	REGISTERED	evidfunc@379 unchained_evid[14].w_bwd_move mode=2 wrstate=1
+base/cvidc/sevid015.c	S_2591	3834	r3	3840	nested S_2592 sevid015.c@3906	REGISTERED	evidfunc@393 unchained_evid[15].w_bwd_move mode=2 wrstate=2
+base/cvidc/sevid015.c	S_2594	4303	r3	4309	nested S_2595 sevid015.c@4375	REGISTERED	evidfunc@407 unchained_evid[16].w_bwd_move mode=2 wrstate=3
+base/cvidc/sevid016.c	S_2600	1164	r3	1170	nested S_2601 sevid016.c@1236	REGISTERED	evidfunc@419 unchained_evid[17].b_bwd_move mode=3 wrstate=0
+base/cvidc/sevid016.c	S_2603	1511	r3	1517	nested S_2604 sevid016.c@1583	REGISTERED	evidfunc@433 unchained_evid[18].b_bwd_move mode=3 wrstate=1
+base/cvidc/sevid016.c	S_2605	1748	r3	1754	nested S_2606 sevid016.c@1820	REGISTERED	evidfunc@447 unchained_evid[19].b_bwd_move mode=3 wrstate=2
+base/cvidc/sevid016.c	S_2608	2099	r3	2105	nested S_2609 sevid016.c@2171	REGISTERED	evidfunc@461 unchained_evid[20].b_bwd_move mode=3 wrstate=3
+base/cvidc/sevid016.c	S_2610	2350	r3	2356	nested S_2611 sevid016.c@2422	REGISTERED	evidfunc@421 unchained_evid[17].w_bwd_move mode=3 wrstate=0
+base/cvidc/sevid016.c	S_2613	2751	r3	2757	nested S_2614 sevid016.c@2823	REGISTERED	evidfunc@435 unchained_evid[18].w_bwd_move mode=3 wrstate=1
+base/cvidc/sevid016.c	S_2615	3056	r3	3062	nested S_2616 sevid016.c@3128	REGISTERED	evidfunc@449 unchained_evid[19].w_bwd_move mode=3 wrstate=2
+base/cvidc/sevid016.c	S_2618	3465	r3	3471	nested S_2619 sevid016.c@3537	REGISTERED	evidfunc@463 unchained_evid[20].w_bwd_move mode=3 wrstate=3
+base/cvidc/sevid016.c	S_2629	4379	r22	4380	native pointer offset	NESTED	S_2628@sevid016.c@4225
+base/cvidc/sevid017.c	S_2635	1229	r22	1230	native pointer offset	NESTED	S_2634@sevid017.c@1076,S_2641@sevid017.c@1652
+base/cvidc/sevid017.c	S_2647	2113	r22	2114	native pointer offset	NESTED	S_2646@sevid017.c@1959
+base/cvidc/sevid017.c	S_2653	2620	r22	2621	native pointer offset	NESTED	S_2652@sevid017.c@2467,S_2659@sevid017.c@3043
+base/cvidc/sevid018.c	S_2665	1180	r22	1181	native pointer offset	NESTED	S_2664@sevid018.c@1026
+base/cvidc/sevid018.c	S_2671	1687	r22	1688	native pointer offset	NESTED	S_2670@sevid018.c@1534,S_2677@sevid018.c@2110
+base/cvidc/sevid018.c	S_2683	2584	r22	2585	native pointer offset	NESTED	S_2682@sevid018.c@2430
+base/cvidc/sevid018.c	S_2689	3091	r22	3092	native pointer offset	NESTED	S_2688@sevid018.c@2938,S_2695@sevid019.c@1224
+base/cvidc/sevid019.c	S_2697	1324	r3	1351	post-marker r3 continuation	REGISTERED	evidfunc@160 chain2_evid[4].b_fill
+base/cvidc/sevid019.c	S_2699	1642	r22	1643	native pointer offset	CALL	ccpusas4@898 > evidfunc@158 chain2_evid[4].w_write
+base/cvidc/sevid019.c	S_2700	1701	r3	1763	post-marker r3 continuation	REGISTERED	evidfunc@161 chain2_evid[4].w_fill
+base/cvidc/sevid019.c	S_2702	1886	r3	1917	post-marker r3 continuation	REGISTERED	evidfunc@159 chain2_evid[4].d_write
+base/cvidc/sevid019.c	S_2703	1992	r3	2047	post-marker r3 continuation	REGISTERED	evidfunc@162 chain2_evid[4].d_fill
+base/cvidc/sevid019.c	S_2706	2345	r22	2346	native pointer offset	NESTED	S_2705@sevid019.c@2187
+base/cvidc/sevid019.c	S_2708	2615	r22	2616	native pointer offset	NESTED	S_2707@sevid019.c@2453,S_2710@sevid019.c@2767
+base/cvidc/sevid019.c	S_2712	2967	r22	2968	native pointer offset	NESTED	S_2711@sevid019.c@2809
+base/cvidc/sevid019.c	S_2714	3237	r22	3238	native pointer offset	NESTED	S_2713@sevid019.c@3075,S_2716@sevid019.c@3389
+base/cvidc/sevid019.c	S_2718	3589	r22	3590	native pointer offset	NESTED	S_2717@sevid019.c@3431
+base/cvidc/sevid019.c	S_2720	3859	r22	3860	native pointer offset	NESTED	S_2719@sevid019.c@3697,S_2722@sevid019.c@4011
+base/cvidc/sevid019.c	S_2724	4211	r22	4212	native pointer offset	NESTED	S_2723@sevid019.c@4053
+base/cvidc/sevid020.c	S_2726	926	r22	927	native pointer offset	NESTED	S_2725@sevid019.c@4319,S_2728@sevid020.c@1078
+base/cvidc/sevid020.c	S_2732	1470	r22	1471	native pointer offset	CALL	ccpusas4@840 > evidfunc@471 chain4_evid[0].b_write mode=0 wrstate=0
+base/cvidc/sevid020.c	S_2733	1523	r22	1524	native pointer offset	CALL	ccpusas4@840 > evidfunc@485 chain4_evid[1].b_write mode=0 wrstate=1
+base/cvidc/sevid020.c	S_2734	1590	r22	1591	native pointer offset	CALL	ccpusas4@840 > evidfunc@499 chain4_evid[2].b_write mode=0 wrstate=2
+base/cvidc/sevid020.c	S_2735	1648	r22	1649	native pointer offset	CALL	ccpusas4@840 > evidfunc@513 chain4_evid[3].b_write mode=0 wrstate=3
+base/cvidc/sevid020.c	S_2736	1706	r22	1707	native pointer offset	REGISTERED	evidfunc@527 chain4_evid[4].b_write never selected
+base/cvidc/sevid020.c	S_2737	1755	r22	1756	native pointer offset	REGISTERED	evidfunc@541 chain4_evid[5].b_write never selected
+base/cvidc/sevid020.c	S_2738	1816	r22	1817	native pointer offset	CALL	ccpusas4@840 > evidfunc@555 chain4_evid[6].b_write mode=0 wrstate=22
+base/cvidc/sevid020.c	S_2739	1868	r22	1869	native pointer offset	CALL	ccpusas4@840 > evidfunc@569 chain4_evid[7].b_write mode=0 wrstate=23
+base/cvidc/sevid020.c	S_2740	1934	r22	1935	native pointer offset	CALL	ccpusas4@840 > evidfunc@583 chain4_evid[8].b_write mode=0 wrstate=16
+base/cvidc/sevid020.c	S_2741	1991	r22	1992	native pointer offset	CALL	ccpusas4@840 > evidfunc@597 chain4_evid[9].b_write mode=0 wrstate=17
+base/cvidc/sevid020.c	S_2742	2062	r22	2063	native pointer offset	CALL	ccpusas4@840 > evidfunc@611 chain4_evid[10].b_write mode=0 wrstate=18
+base/cvidc/sevid020.c	S_2743	2124	r22	2125	native pointer offset	CALL	ccpusas4@840 > evidfunc@625 chain4_evid[11].b_write mode=0 wrstate=19
+base/cvidc/sevid021.c	S_2759	1253	r22	1254	native pointer offset	NESTED	S_2758@sevid021.c@1152,S_2758@sevid021.c@1179,S_2808@sevid022.c@3009
+base/cvidc/sevid021.c	S_2763	1686	r22	1687	native pointer offset	NESTED	S_2762@sevid021.c@1580,S_2762@sevid021.c@1607,S_2812@sevid022.c@3389
+base/cvidc/sevid021.c	S_2767	2127	r22	2128	native pointer offset	NESTED	S_2766@sevid021.c@2030,S_2766@sevid021.c@2057,S_2816@sevid022.c@3791
+base/cvidc/sevid021.c	S_2771	2540	r22	2541	native pointer offset	NESTED	S_2770@sevid021.c@2440,S_2770@sevid021.c@2467,S_2820@sevid022.c@4153
+base/cvidc/sevid021.c	S_2775	2969	r22	2970	native pointer offset	NESTED	S_2774@sevid021.c@2864,S_2774@sevid021.c@2891,S_2824@sevid023.c@850
+base/cvidc/sevid021.c	S_2779	3418	r22	3419	native pointer offset	NESTED	S_2778@sevid021.c@3308,S_2778@sevid021.c@3335,S_2828@sevid023.c@1246
+base/cvidc/sevid021.c	S_2782	3791	r22	3792	native pointer offset	CALL	ccpusas4@898 > evidfunc@472 chain4_evid[0].w_write mode=0 wrstate=0
+base/cvidc/sevid021.c	S_2783	3874	r22	3875	native pointer offset	CALL	ccpusas4@898 > evidfunc@486 chain4_evid[1].w_write mode=0 wrstate=1
+base/cvidc/sevid021.c	S_2784	3961	r22	3962	native pointer offset	CALL	ccpusas4@898 > evidfunc@500 chain4_evid[2].w_write mode=0 wrstate=2
+base/cvidc/sevid021.c	S_2785	4054	r22	4055	native pointer offset	CALL	ccpusas4@898 > evidfunc@514 chain4_evid[3].w_write mode=0 wrstate=3
+base/cvidc/sevid021.c	S_2786	4124	r22	4125	native pointer offset	REGISTERED	evidfunc@528 chain4_evid[4].w_write never selected
+base/cvidc/sevid021.c	S_2787	4200	r22	4201	native pointer offset	REGISTERED	evidfunc@542 chain4_evid[5].w_write never selected
+base/cvidc/sevid021.c	S_2788	4276	r22	4277	native pointer offset	CALL	ccpusas4@898 > evidfunc@556 chain4_evid[6].w_write mode=0 wrstate=22
+base/cvidc/sevid021.c	S_2789	4358	r22	4359	native pointer offset	CALL	ccpusas4@898 > evidfunc@570 chain4_evid[7].w_write mode=0 wrstate=23
+base/cvidc/sevid022.c	S_2790	866	r22	867	native pointer offset	CALL	ccpusas4@898 > evidfunc@584 chain4_evid[8].w_write mode=0 wrstate=16
+base/cvidc/sevid022.c	S_2791	958	r22	959	native pointer offset	CALL	ccpusas4@898 > evidfunc@598 chain4_evid[9].w_write mode=0 wrstate=17
+base/cvidc/sevid022.c	S_2792	1054	r22	1055	native pointer offset	CALL	ccpusas4@898 > evidfunc@612 chain4_evid[10].w_write mode=0 wrstate=18
+base/cvidc/sevid022.c	S_2793	1156	r22	1157	native pointer offset	CALL	ccpusas4@898 > evidfunc@626 chain4_evid[11].w_write mode=0 wrstate=19
+base/cvidc/sevid024.c	S_2867	1307	r22	1308	native pointer offset	CALL	ccpusas4@840 > evidfunc@639 chain4_evid[12].b_write mode=1 wrstate=-
+base/cvidc/sevid024.c	S_2870	1610	r22	1611	native pointer offset	NESTED	S_2869@sevid024.c@1545
+base/cvidc/sevid024.c	S_2871	1720	r22	1721	native pointer offset	CALL	ccpusas4@898 > evidfunc@640 chain4_evid[12].w_write mode=1 wrstate=-
+base/cvidc/sevid024.c	S_2877	2311	r22	2312	native pointer offset	CALL	ccpusas4@840 > evidfunc@653 chain4_evid[13].b_write mode=2 wrstate=0
+base/cvidc/sevid024.c	S_2878	2376	r22	2377	native pointer offset	CALL	ccpusas4@840 > evidfunc@667 chain4_evid[14].b_write mode=2 wrstate=1
+base/cvidc/sevid024.c	S_2879	2455	r22	2456	native pointer offset	CALL	ccpusas4@840 > evidfunc@681 chain4_evid[15].b_write mode=2 wrstate=2
+base/cvidc/sevid024.c	S_2880	2525	r22	2526	native pointer offset	CALL	ccpusas4@840 > evidfunc@695 chain4_evid[16].b_write mode=2 wrstate=3
+base/cvidc/sevid025.c	S_2886	884	r22	885	native pointer offset	NESTED	S_2885@sevid024.c@3105,S_2885@sevid024.c@3132,S_2902@sevid025.c@2919
+base/cvidc/sevid025.c	S_2890	1365	r22	1366	native pointer offset	NESTED	S_2889@sevid025.c@1247,S_2889@sevid025.c@1274,S_2906@sevid025.c@3347
+base/cvidc/sevid025.c	S_2893	1787	r22	1788	native pointer offset	CALL	ccpusas4@898 > evidfunc@654 chain4_evid[13].w_write mode=2 wrstate=0
+base/cvidc/sevid025.c	S_2894	1895	r22	1896	native pointer offset	CALL	ccpusas4@898 > evidfunc@668 chain4_evid[14].w_write mode=2 wrstate=1
+base/cvidc/sevid025.c	S_2895	2007	r22	2008	native pointer offset	CALL	ccpusas4@898 > evidfunc@682 chain4_evid[15].w_write mode=2 wrstate=2
+base/cvidc/sevid025.c	S_2896	2125	r22	2126	native pointer offset	CALL	ccpusas4@898 > evidfunc@696 chain4_evid[16].w_write mode=2 wrstate=3
+base/cvidc/sevid026.c	S_2921	1023	r22	1024	native pointer offset	CALL	ccpusas4@840 > evidfunc@709 chain4_evid[17].b_write mode=3 wrstate=0
+base/cvidc/sevid026.c	S_2922	1076	r22	1077	native pointer offset	CALL	ccpusas4@840 > evidfunc@723 chain4_evid[18].b_write mode=3 wrstate=1
+base/cvidc/sevid026.c	S_2923	1140	r22	1141	native pointer offset	CALL	ccpusas4@840 > evidfunc@737 chain4_evid[19].b_write mode=3 wrstate=2
+base/cvidc/sevid026.c	S_2924	1195	r22	1196	native pointer offset	CALL	ccpusas4@840 > evidfunc@751 chain4_evid[20].b_write mode=3 wrstate=3
+base/cvidc/sevid026.c	S_2930	1824	r22	1825	native pointer offset	NESTED	S_2929@sevid026.c@1723,S_2929@sevid026.c@1750,S_2946@sevid026.c@3557
+base/cvidc/sevid026.c	S_2934	2254	r22	2255	native pointer offset	NESTED	S_2933@sevid026.c@2151,S_2933@sevid026.c@2178,S_2950@sevid027.c@944
+base/cvidc/sevid026.c	S_2937	2608	r22	2609	native pointer offset	CALL	ccpusas4@898 > evidfunc@710 chain4_evid[17].w_write mode=3 wrstate=0
+base/cvidc/sevid026.c	S_2938	2693	r22	2694	native pointer offset	CALL	ccpusas4@898 > evidfunc@724 chain4_evid[18].w_write mode=3 wrstate=1
+base/cvidc/sevid026.c	S_2939	2776	r22	2777	native pointer offset	CALL	ccpusas4@898 > evidfunc@738 chain4_evid[19].w_write mode=3 wrstate=2
+base/cvidc/sevid026.c	S_2940	2865	r22	2866	native pointer offset	CALL	ccpusas4@898 > evidfunc@752 chain4_evid[20].w_write mode=3 wrstate=3
+base/cvidc/sevid027.c	S_2966	1998	r22	1999	native pointer offset	NESTED	S_2965@sevid027.c@1895,S_2965@sevid027.c@1924,S_2990@sevid028.c@1956
+base/cvidc/sevid027.c	S_2970	2441	r22	2442	native pointer offset	NESTED	S_2969@sevid027.c@2333,S_2969@sevid027.c@2362,S_2994@sevid028.c@2356
+base/cvidc/sevid027.c	S_2974	2892	r22	2893	native pointer offset	NESTED	S_2973@sevid027.c@2793,S_2973@sevid027.c@2822,S_2998@sevid028.c@2778
+base/cvidc/sevid027.c	S_2978	3315	r22	3316	native pointer offset	NESTED	S_2977@sevid027.c@3213,S_2977@sevid027.c@3242,S_3002@sevid028.c@3160
+base/cvidc/sevid028.c	S_2982	1044	r22	1045	native pointer offset	NESTED	S_2981@sevid027.c@3647,S_2981@sevid027.c@3676,S_3006@sevid028.c@3556
+base/cvidc/sevid028.c	S_2986	1503	r22	1504	native pointer offset	NESTED	S_2985@sevid028.c@1391,S_2985@sevid028.c@1420,S_3010@sevid028.c@3972
+base/cvidc/sevid029.c	S_3026	1493	r22	1494	native pointer offset	NESTED	S_3025@sevid029.c@1428
+base/cvidc/sevid029.c	S_3030	1948	r22	1949	native pointer offset	NESTED	S_3029@sevid029.c@1833,S_3029@sevid029.c@1862,S_3038@sevid029.c@2916
+base/cvidc/sevid029.c	S_3034	2439	r22	2440	native pointer offset	NESTED	S_3033@sevid029.c@2319,S_3033@sevid029.c@2348,S_3042@sevid029.c@3364
+base/cvidc/sevid030.c	S_3050	931	r22	932	native pointer offset	NESTED	S_3049@sevid030.c@828,S_3049@sevid030.c@857,S_3058@sevid030.c@1803
+base/cvidc/sevid030.c	S_3054	1371	r22	1372	native pointer offset	NESTED	S_3053@sevid030.c@1266,S_3053@sevid030.c@1295,S_3062@sevid030.c@2203
+base/cvidc/sinit011.c	S_0363	186	r20	190	native return	CALL	vga_prts.c@3101 > vglfunc@94 getVideolatches
+base/cvidc/sinit011.c	S_0367	336	r20	340	native return	REGISTERED	vglfunc@98 getVideosr_masked_val
+base/cvidc/sinit011.c	S_0368	375	r20	379	native return	REGISTERED	vglfunc@99 getVideosr_nmask
+base/cvidc/sinit011.c	S_0369	414	r20	418	native return	REGISTERED	vglfunc@100 getVideodata_and_mask
+base/cvidc/sinit011.c	S_0370	453	r20	457	native return	REGISTERED	vglfunc@101 getVideodata_xor_mask
+base/cvidc/sinit011.c	S_0371	492	r20	496	native return	REGISTERED	vglfunc@102 getVideolatch_xor_mask
+base/cvidc/sinit011.c	S_0372	531	r20	535	native return	CALL	ega_writ.c@277,ega_writ.c@278,ega_writ.c@285 > vglfunc@103 getVideobit_prot_mask
+base/cvidc/sinit011.c	S_0373	570	r20	574	native return	CALL	ega_writ.c@350,ega_writ.c@372,egawrtm0.c@572 > vglfunc@104 getVideoplane_enable
+base/cvidc/sinit011.c	S_0374	609	r20	613	native return	REGISTERED	vglfunc@105 getVideoplane_enable_mask
+base/cvidc/sinit011.c	S_0378	759	r20	763	native return	CALL	dib_surface.c@390,gfx_updt.c@600,gfx_updt.c@607 > vglfunc@109 getVideodirty_total
+base/cvidc/sinit011.c	S_0379	798	r20	802	native return	CALL	gfx_updt.c@1474,gfx_updt.c@1639,gfx_updt.c@1803 > vglfunc@110 getVideodirty_low
+base/cvidc/sinit011.c	S_0380	837	r20	841	native return	CALL	gfx_updt.c@1475,gfx_updt.c@1640,gfx_updt.c@1804 > vglfunc@111 getVideodirty_high
+base/cvidc/sinit012.c	S_0385	332	r20	336	native return	REGISTERED	vglfunc@116 getVideoread_shift_count
+base/cvidc/sinit012.c	S_0386	371	r20	375	native return	CALL	ega_read.c@514,ega_read.c@527,ega_read.c@596 > vglfunc@117 getVideoread_mapped_plane
+base/cvidc/sinit012.c	S_0387	410	r20	414	native return	REGISTERED	vglfunc@118 getVideocolour_comp
+base/cvidc/sinit012.c	S_0388	449	r20	453	native return	REGISTERED	vglfunc@119 getVideodont_care
+base/cvidc/sinit012.c	S_0389	488	r20	492	native return	REGISTERED	vglfunc@120 getVideov7_bank_vid_copy_off
+base/cvidc/sinit012.c	S_0391	564	r20	568	native return	CALL	ev_glue.c@583,ev_glue.c@586,ega_writ.c@408 > vglfunc@122 getVideorotate
+base/cvidc/sinit012.c	S_0392	603	r20	607	native return	REGISTERED	vglfunc@123 getVideocalc_data_xor
+base/cvidc/sinit012.c	S_0393	642	r20	646	native return	REGISTERED	vglfunc@124 getVideocalc_latch_xor
+base/cvidc/sinit012.c	S_0395	718	r20	722	native return	CALL	v7_ports.c@748,vga_prts.c@3102 > vglfunc@126 getVideov7_fg_latches

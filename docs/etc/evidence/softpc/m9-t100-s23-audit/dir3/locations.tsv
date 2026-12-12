@@ -1,0 +1,150 @@
+path	hunk	line	XP_target	witness
+base/disks/diskbios.c	1	4	7	4 retained@5 XP@7 without@4
+base/disks/diskbios.c	2	29	36	4 retained@71 XP@77 without@72
+base/disks/diskbios.c	4	76	137	4 retained@112 XP@172 without@117
+base/disks/diskbios.c	5	118	181	4 retained@130 XP@192 without@189
+base/disks/diskbios.c	6	163	232	4 retained@176 XP@244 without@237
+base/disks/diskbios.c	7	226	383	4 retained@250 XP@406 without@317
+base/disks/diskbios.c	8	289	453	4 retained@348 XP@511 without@503
+base/disks/diskbios.c	9	375	731	4 retained@384 XP@739 without@546
+base/disks/diskbios.c	9	390	767	4 retained@399 XP@775 without@753
+base/disks/diskbios.c	10	420	849	4 retained@425 XP@853 without@800
+base/disks/diskbios.c	10	435	892	4 retained@447 XP@903 without@874
+base/disks/diskbios.c	11	453	933	4 retained@458 XP@937 without@913
+base/disks/diskbios.c	12	465	993	4 retained@479 XP@1006 without@957
+base/disks/diskbios.c	13	494	1031	4 retained@498 XP@1034 without@1024
+base/disks/diskbios.c	14	512	1064	4 retained@514 XP@1065 without@1049
+base/disks/diskbios.c	15	527	1082	4 retained@573 XP@1127 without@1123
+base/disks/diskbios.c	17	593	1245	4 retained@602 XP@1253 without@1155
+base/disks/diskbios.c	18	641	1389	4 retained@667 XP@1414 without@1317
+base/disks/diskbios.c	19	691	1478	4 retained@964 XP@1750 without@1710
+base/disks/diskbios.c	21	1113	1919	4 retained@1124 XP@1929 without@1909
+base/disks/diskbios.c	22	1235	2059	4 retained@1241 XP@2064 without@2045
+base/disks/diskbios.c	23	1254	2079	4 retained@1262 XP@2086 without@2084
+base/disks/fdisk.c	1	220	225	4 retained@232 XP@236 without@231
+base/disks/fdisk.c	3	365	382	4 retained@1416 XP@1432 without@1419
+base/disks/fdisk.c	5	1503	1537	4 retained@1513 XP@1546 without@1528
+base/disks/fdisk.c	6	1519	1553	4 retained@1524 XP@1557 without@1556
+base/disks/fdisk.c	8	1619	1653	4 retained@1620 XP@1653 without@1652
+base/disks/fdisk.c	9	1631	1665	4 retained@1793 XP@1826 without@1825
+base/disks/fdisk.c	14	1821	1867	4 retained@1842 XP@1887 without@1874
+base/disks/fla.c	1	53	58	4 retained@75 XP@79 without@74
+base/disks/fla.c	3	168	171	4 retained@169 XP@171 without@172
+base/disks/fla.c	4	181	194	4 retained@199 XP@211 without@200
+base/disks/fla.c	6	353	295	4 retained@420 XP@361 without@431
+base/disks/fla.c	7	499	444	4 retained@730 XP@674 without@670
+base/disks/fla.c	8	774	719	4 retained@792 XP@736 without@735
+base/disks/fla.c	9	808	823	4 retained@864 XP@878 without@807
+base/disks/fla.c	10	1124	1143	4 retained@1146 XP@1164 without@1159
+base/disks/floppy.c	1	4	7	4 retained@8 XP@10 without@7
+base/disks/floppy.c	2	112	119	4 retained@135 XP@141 without@136
+base/disks/floppy.c	4	149	228	4 retained@195 XP@273 without@200
+base/disks/floppy.c	6	225	347	4 retained@233 XP@354 without@310
+base/disks/floppy.c	7	388	949	4 retained@424 XP@984 without@544
+base/disks/floppy.c	8	433	1434	4 retained@469 XP@1469 without@1028
+base/disks/floppy.c	9	478	1916	4 retained@524 XP@1961 without@1523
+base/disks/floppy.c	10	537	2248	4 retained@587 XP@2297 without@2023
+base/disks/floppy.c	11	666	2381	4 retained@707 XP@2421 without@2416
+base/disks/floppy.c	12	717	2432	4 retained@873 XP@2587 without@2586
+base/disks/floppy.c	13	910	2629	4 retained@927 XP@2645 without@2640
+base/disks/floppy.c	14	1095	2814	4 retained@1229 XP@2947 without@2946
+base/disks/floppy.c	15	1241	2962	4 retained@1444 XP@3164 without@3161
+base/disks/floppy.c	18	1508	3229	4 retained@1524 XP@3244 without@3243
+base/disks/floppy.c	19	1545	3270	4 retained@1547 XP@3271 without@3266
+base/disks/floppy.c	20	1563	3292	4 retained@1565 XP@3293 without@3288
+base/disks/floppy.c	21	1580	3313	4 retained@1705 XP@3437 without@3432
+base/disks/floppy.c	22	1713	3484	4 retained@2137 XP@3907 without@3868
+base/disks/floppy.c	23	2449	4243	4 retained@2471 XP@4264 without@4240
+base/disks/floppy.c	24	2484	4278	4 retained@2510 XP@4303 without@4302
+base/disks/floppy.c	25	2540	4334	4 retained@2575 XP@4368 without@4367
+base/disks/floppy.c	26	2698	4492	4 retained@2891 XP@4684 without@4683
+base/disks/floppy.c	27	2944	4738	4 retained@2945 XP@4738 without@4737
+base/disks/floppy.c	28	2968	4762	4 retained@2969 XP@4762 without@4761
+base/disks/floppy.c	29	2982	4789	4 retained@2989 XP@4795 without@4781
+base/disks/floppy.c	30	2995	4814	4 retained@3105 XP@4923 without@4910
+base/disks/floppy.c	31	3203	5026	4 retained@3229 XP@5051 without@5046
+base/disks/floppy_i.c	1	4	7	4 retained@8 XP@10 without@7
+base/disks/floppy_i.c	2	42	49	4 retained@61 XP@67 without@62
+base/disks/floppy_i.c	3	76	507	4 retained@79 XP@509 without@84
+base/disks/floppy_i.c	3	84	524	4 retained@94 XP@533 without@523
+base/disks/floppy_i.c	4	104	553	4 retained@110 XP@558 without@548
+base/disks/floppy_i.c	5	121	571	4 retained@131 XP@580 without@578
+base/disks/floppy_i.c	7	170	623	4 retained@187 XP@639 without@635
+base/disks/floppy_i.c	8	210	663	4 retained@211 XP@663 without@662
+base/disks/floppy_i.c	9	228	685	4 retained@230 XP@686 without@681
+base/disks/floppy_i.c	10	239	696	4 retained@240 XP@696 without@695
+base/disks/floppy_i.c	11	252	728	4 retained@284 XP@759 without@739
+base/disks/gfi.c	1	36	41	4 retained@142 XP@146 without@141
+base/disks/gfi.c	2	154	159	4 retained@175 XP@179 without@178
+base/disks/gfi.c	3	186	191	4 retained@192 XP@196 without@195
+base/disks/gfi.c	4	200	205	4 retained@210 XP@214 without@213
+base/disks/gfi.c	5	219	224	4 retained@225 XP@229 without@228
+base/disks/gfi.c	6	247	252	4 retained@253 XP@257 without@256
+base/disks/gfi.c	7	262	267	4 retained@268 XP@272 without@271
+base/disks/gfi.c	8	276	281	4 retained@287 XP@291 without@290
+base/disks/gfi.c	9	293	299	4 retained@295 XP@300 without@298
+base/disks/gfi.c	10	304	313	4 retained@310 XP@318 without@314
+base/disks/gfi.c	11	315	324	4 retained@317 XP@325 without@324
+base/disks/gfi.c	12	326	353	4 retained@328 XP@354 without@335
+base/disks/gfi.c	12	334	365	4 retained@345 XP@375 without@370
+base/disks/gfi_mpty.c	1	30	35	4 retained@135 XP@139 without@134
+base/disks/gfi_mpty.c	2	151	156	4 retained@154 XP@158 without@157
+base/disks/gfi_mpty.c	2	158	163	4 retained@161 XP@165 without@164
+base/disks/gfi_mpty.c	2	165	170	4 retained@168 XP@172 without@171
+base/disks/gfi_mpty.c	2	172	177	4 retained@175 XP@179 without@178
+base/disks/gfi_mpty.c	2	179	184	4 retained@182 XP@186 without@185
+base/disks/gfi_mpty.c	2	186	191	4 retained@191 XP@195 without@194
+base/disks/gfi_mpty.c	3	201	206	OPEN active source witness
+base/disks/gfi_mpty.c	3	211	213	4 retained@214 XP@215 without@217
+base/disks/gfi_mpty.c	3	218	220	4 retained@219 XP@220 without@219
+base/disks/gfi_mpty.c	3	224	228	4 retained@276 XP@279 without@276
+base/inc/base_def.h	2	40	41	x64 debug_memory.c retained@41 XP@41 without@40
+base/inc/base_def.h	3	119	179	x64 debug_memory.c retained@123 XP@182 without@122
+base/inc/bios.h	2	206	208	x64 c_main.c retained@208 XP@209 without@207
+base/inc/bios.h	3	217	224	x64 c_main.c retained@219 XP@225 without@219
+base/inc/bios.h	5	333	364	x64 c_main.c retained@334 XP@364 without@333
+base/inc/bios.h	6	345	376	x64 c_main.c retained@346 XP@376 without@375
+base/inc/bios.h	7	355	397	x64 c_main.c retained@369 XP@410 without@398
+base/inc/cga.h	1	30	45	x64 mouse.c retained@33 XP@47 without@32
+base/inc/cga.h	2	60	75	x64 mouse.c retained@62 XP@76 without@75
+base/inc/cmos.h	1	338	347	x64 cmos.c retained@347 XP@355 without@346
+base/inc/config.h	1	86	88	x64 c_main.c retained@87 XP@88 without@86
+base/inc/config.h	2	277	282	x64 c_main.c retained@282 XP@286 without@282
+base/inc/cpu4.h	1	69	75	x64 debug_memory.c retained@81 XP@86 without@80
+base/inc/cpu_vid.h	1	115	127	x64 ccpusas4.c retained@117 XP@128 without@116
+base/inc/debug.h	1	35	300	x64 ccpusas4.c retained@37 XP@301 without@34
+base/inc/dma.h	1	141	155	x64 at_dma.c retained@143 XP@156 without@142
+base/inc/dma.h	2	164	188	x64 at_dma.c retained@166 XP@189 without@178
+base/inc/dma.h	3	183	236	x64 at_dma.c retained@186 XP@238 without@208
+base/inc/dma.h	4	201	261	x64 at_dma.c retained@203 XP@262 without@254
+base/inc/dma.h	7	298	360	x64 at_dma.c retained@299 XP@360 without@357
+base/inc/dma.h	8	330	407	x64 at_dma.c retained@332 XP@408 without@392
+base/inc/dsktrace.h	1	90	101	x64 fdisk.c retained@91 XP@101 without@90
+base/inc/egacpu.h	1	25	52	x64 ev_glue.c retained@26 XP@52 without@25
+base/inc/egacpu.h	2	94	140	x64 ev_glue.c retained@95 XP@140 without@120
+base/inc/egacpu.h	2	114	156	x64 ev_glue.c retained@115 XP@156 without@159
+base/inc/egacpu.h	3	155	362	x64 ev_glue.c retained@157 XP@363 without@196
+base/inc/egacpu.h	4	266	486	x64 ev_glue.c retained@268 XP@487 without@473
+base/inc/egacpu.h	5	298	533	x64 ev_glue.c retained@304 XP@538 without@522
+base/inc/egagraph.h	1	22	29	x64 ega_mode.c retained@23 XP@29 without@22
+base/inc/egamode.h	1	15	17	x64 ega_mode.c retained@16 XP@17 without@15
+base/inc/egaports.h	1	25	26	x64 ega_mode.c retained@27 XP@27 without@26
+base/inc/egaports.h	1	34	35	x64 ega_mode.c retained@35 XP@35 without@34
+base/inc/egaread.h	1	6	9	x64 ega_prts.c retained@7 XP@9 without@6
+base/inc/egavideo.h	1	55	62	x64 ega_vide.c retained@59 XP@65 without@58
+base/inc/egavideo.h	2	94	102	x64 ega_vide.c retained@95 XP@102 without@100
+base/inc/emm.h	1	27	41	x64 reset.c retained@28 XP@41 without@27
+base/inc/emm.h	4	90	105	x64 reset.c retained@92 XP@106 without@104
+base/inc/emm.h	5	103	141	x64 reset.c retained@127 XP@164 without@140
+base/inc/emm.h	6	146	185	x64 reset.c retained@147 XP@185 without@183
+base/inc/emm.h	7	259	305	x64 reset.c retained@262 XP@307 without@299
+base/inc/equip.h	1	31	84	x64 reset.c retained@33 XP@85 without@32
+base/inc/error.h	1	4	5	x64 ccpusas4.c retained@6 XP@6 without@5
+base/inc/error.h	2	302	304	x64 ccpusas4.c retained@303 XP@304 without@302
+base/inc/error.h	3	316	318	x64 ccpusas4.c retained@321 XP@322 without@321
+base/inc/error.h	4	379	387	x64 ccpusas4.c retained@381 XP@388 without@381
+base/inc/floppy.h	1	190	193	x64 reset.c retained@191 XP@193 without@190
+base/inc/floppy.h	3	479	483	x64 reset.c retained@480 XP@483 without@481
+base/inc/floppy.h	4	492	507	x64 reset.c retained@493 XP@507 without@495
+base/inc/floppy.h	5	516	532	x64 reset.c retained@517 XP@532 without@530
+base/inc/floppy.h	6	529	548	x64 reset.c retained@530 XP@548 without@544

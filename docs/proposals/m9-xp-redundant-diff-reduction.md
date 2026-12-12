@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P48 verified)
+## Current mirror-diff inventory (P49 verified)
 
-P48 withdraws 21 XP-absent lines in ten mirror files.
+P49 withdraws 34 XP-absent lines in nine mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28500/-62844/6717 -> +28479/-62844/6717. Historical hunk IDs remain frozen.
++28479/-62844/6717 -> +28445/-62844/6717. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The [ordered directory ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv)
 records all file counts and Git hunk coordinates for this revision.
@@ -1715,11 +1715,11 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/sevid013.c | 677 | 707 | 236 |
 | base/cvidc/sevid014.c | 795 | 825 | 224 |
 | base/cvidc/sevid015.c | 640 | 670 | 215 |
-| base/cvidc/sevid016.c | 594 | 662 | 191 |
-| base/cvidc/sevid017.c | 470 | 614 | 128 |
-| base/cvidc/sevid018.c | 494 | 632 | 142 |
-| base/cvidc/sevid019.c | 680 | 935 | 151 |
-| base/cvidc/sevid020.c | 637 | 698 | 125 |
+| base/cvidc/sevid016.c | 592 | 662 | 191 |
+| base/cvidc/sevid017.c | 465 | 614 | 128 |
+| base/cvidc/sevid018.c | 489 | 632 | 142 |
+| base/cvidc/sevid019.c | 666 | 935 | 151 |
+| base/cvidc/sevid020.c | 635 | 698 | 125 |
 | base/cvidc/sevid021.c | 692 | 722 | 145 |
 | base/cvidc/sevid022.c | 754 | 784 | 152 |
 | base/cvidc/sevid023.c | 488 | 518 | 90 |
@@ -1796,18 +1796,18 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/keymouse/keyba.c | 265 | 1195 | 69 |
 | base/keymouse/keybd_io.c | 43 | 643 | 18 |
 | base/keymouse/mouse.c | 103 | 223 | 16 |
-| base/keymouse/ppi.c | 30 | 27 | 7 |
+| base/keymouse/ppi.c | 28 | 27 | 7 |
 | base/support/ios.c | 44 | 171 | 20 |
 | base/support/time_day.c | 34 | 284 | 16 |
 | base/system/at_dma.c | 136 | 121 | 19 |
-| base/system/cmos.c | 161 | 216 | 23 |
+| base/system/cmos.c | 160 | 216 | 23 |
 | base/system/dummy_nt.c | 3 | 7 | 1 |
-| base/system/ica.c | 237 | 528 | 46 |
+| base/system/ica.c | 235 | 528 | 46 |
 | base/system/idetect.c | 18 | 158 | 9 |
 | base/system/illegalp.c | 13 | 233 | 7 |
 | base/system/quick_ev.c | 353 | 179 | 42 |
 | base/system/rom.c | 47 | 259 | 23 |
-| base/system/timer.c | 477 | 762 | 60 |
+| base/system/timer.c | 476 | 762 | 60 |
 | base/system/timestrb.c | 6 | 10 | 4 |
 | base/system/unexp_nt.c | 3 | 8 | 2 |
 | base/video/cga.c | 25 | 284 | 15 |
@@ -4978,3 +4978,132 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 86.21 s and 15 gates in 8.49 s. Built Dec 11 2026 21:55:51. SHA-256 `2cbc619f15d3790da74ba831680d341ad8c34a2b29672713d8e47adabefa5a87`
 - x64 passed 182 units in 133.76 s and 15 gates in 8.78 s. Built Dec 11 2026 21:55:47. SHA-256 `4e467666ba9ae49c7db79703b5f186bdf204e2e12c58d24e3f4362728bbd9f80`
+
+## P49 source position verification
+
+Parent f0b0127c. The table identifies physical lines in that parent.
+The table covers six resets inside local snapshot code and 28 comments previously counted by the CHAIN2 gate.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/keymouse/ppi.c | 198, 207 | 2 | +30/-27/7 | +28/-27/7 |
+| base/system/ica.c | 1965, 1971 | 2 | +237/-528/46 | +235/-528/46 |
+| base/system/cmos.c | 1154 | 1 | +161/-216/23 | +160/-216/23 |
+| base/system/timer.c | 2469 | 1 | +477/-762/60 | +476/-762/60 |
+| base/cvidc/sevid016.c | 3972, 4259 | 2 | +594/-662/191 | +592/-662/191 |
+| base/cvidc/sevid017.c | 1110, 1722, 1993, 2501, 3113 | 5 | +470/-614/128 | +465/-614/128 |
+| base/cvidc/sevid018.c | 1060, 1568, 2180, 2464, 2972 | 5 | +494/-632/142 | +489/-632/142 |
+| base/cvidc/sevid019.c | 1257, 1314, 1421, 1622, 1691, 1876, 1982, 2221, 2487, 2843, 3109, 3465, 3731, 4087 | 14 | +680/-935/151 | +666/-935/151 |
+| base/cvidc/sevid020.c | 798, 1113 | 2 | +637/-698/125 | +635/-698/125 |
+
+In ppi.c 198 and 207 only the local capture function's closing brace
+and the restore body follow. The original PPI initializer ends at XP
+206, mapped by the separate reset at 189. In ica.c 1965 and 1971
+only the local PIC capture tail and restore function remain before
+the excluded !PROD block. In cmos.c 1154 and timer.c 2469 all subsequent
+output belongs to local callback conversion or snapshot code. These
+six resets map local additions onto unrelated XP locations. None
+governs any emitted XP statement. The independent 16 command pairs
+show identical nonblank content, with changed positions confined to
+those local tails. These are six of the 38 unresolved C entries at P45.
+
+The five generated files have no dependency on the comment text.
+gfx_updt.c selects the mark set through SetMarkPointers, mapped by
+egacpu.h to ev_glue.c setMarkPointers. The latter installs the byte,
+word and string callbacks. Compat cvidc/gdp_state.c maps 1356, 1360 and
+1364 respectively to those fields. Each listed site loads the slot in
+r21 and invokes the function selected through softpc_gdp_rule_slot.
+The table records parent comment / assignment / slot. The call is two
+lines after the assignment. No accounting, control flow, argument or
+dispatch changes. The 20 generated command pairs matched in nonblank
+content including macro definitions and expansions. Physical lines
+move by the count of preceding removed comments.
+
+| Generated file | Comment / assignment / slot |
+| --- | --- |
+| base/cvidc/sevid016.c | 3972/3973/1356, 4259/4264/1364 |
+| base/cvidc/sevid017.c | 1110/1115/1364, 1722/1723/1356, 1993/1998/1364, 2501/2506/1364, 3113/3114/1356 |
+| base/cvidc/sevid018.c | 1060/1065/1364, 1568/1573/1364, 2180/2181/1356, 2464/2469/1364, 2972/2977/1364 |
+| base/cvidc/sevid019.c | 1257/1258/1356, 1314/1319/1364, 1421/1426/1364, 1622/1623/1360, 1691/1696/1364, 1876/1881/1364, 1982/1987/1364, 2221/2228/1364, 2487/2494/1364, 2843/2850/1364, 3109/3116/1364, 3465/3472/1364, 3731/3738/1364, 4087/4094/1364 |
+| base/cvidc/sevid020.c | 798/805/1364, 1113/1120/1364 |
+
+The existing standalone boundary gate counted comments. It now counts
+the selected slot loads followed by their indirect calls and retains
+both the inline accounting and retired label checks. Isolated controls
+accepted the intact set and rejected a missing slot and a missing
+dispatch separately even with a comment restored. This checks the
+generated source pattern. It does not establish runtime reachability
+of every individual generated rule.
+
+### Follow-up on P44's short or repeated witnesses
+
+These references use P44's frozen positions. Each witness below was
+checked against the surrounding condition or statement in XP, in
+addition to its emitted position and counterfactual in that table.
+The C changes in P45 and P49 leave these witnesses in place. In com.c
+the 1476 reset still has a different incoming line after withdrawal
+of 1457. nt_sound.c 55 remains open for the mismatch before InitSound's
+closing brace.
+
+| File | P44 directive and contextual anchor |
+| --- | --- |
+| reset.c | 621 closes between the two NTVDM condition ends before the ODI shutdown comment. |
+| c_main.c | 2315 cancels the host IP after the indirect conditional jump and before PIG. 4698 closes the longjmp alternative before the PIG frame. |
+| com.c | 930 and 947 are the IER and IIR case breaks on opposite sides of the FIFO condition. 1136 closes the DOCUMENTATION portion before the NEC_98 end. 1476 closes the valid divisor case after IRET_HOOKS before the NTVDM else. 1481 closes the NTVDM choice before the NEC_98 end. 2012 closes after IRET_HOOKS before COM3_ADAPTOR. |
+| keyba.c | 340 is the initial row of keytypes[127]. 764 closes after the NTVDM marker-buffer loop before the character mask block. |
+| mouse.c | 414 closes the IRQ branch after ica_hw_interrupt before the NEC alternative. 419 closes after that alternative before SEGMENTATION. |
+| cmos.c | 1025 closes after the !PROD flush before NTVDM recalibration. |
+| rom.c | 377 closes between the NEC_98 end and the NEC memory switch array. |
+| ega_read.c | 489 closes the EVID and NEC alternatives before the NTVDM monitor end. 727 closes after CPU_40_STYLE and NEC before REAL_VGA and EGG end. |
+| ega_vide.c | 754 reads BIOS screen height between the NTVDM virtual dimension declarations and screen size creation. |
+| ega_writ.c | 170 closes the CPU_40_STYLE EVID alternative before the NTVDM monitor end and SEGMENTATION. |
+| gfx_updt.c | 286 closes immediately after the marked area comment, before NEC_98 and the dirty total return. |
+| video.c | 909 and 1321 close the forward and backward row loops after opposite JAPAN pointer adjustments. 1693 and 1784 set the cursor offset in those distinct character operations. 1724 and 1812 increment the corresponding cursor by two after the JAPAN and i386 arm. 2154 reads VID_COLS after the omitted stream operation before the NTVDM monitor test. |
+| nt_sound.c | 380 closes after host_ica_unlock and the !NEC_98 end before the NEC beep definition. |
+
+In nt_cga.c the named reset at 297 maps physical 313 to XP 489
+instead of 454. Tracking its short filename over four commands gives
+480/487/747/661, 493/534/885/793 and 583/590/1014/940 under the P44
+convention. The closing brace at 597 after BIGWIN ends
+nt_cga_colour_hi_graph_huge at XP 1079 before MONITOR. Directive
+596 supplies that location instead of 1020. Directive 333 is pending
+withdrawal. The named reset already gives 509 at the next retained line
+when 333 is removed. The four unmarked command pairs match including
+logical positions. No nt_cga.c withdrawal is counted here.
+
+The first verification overlapped a separate debug binding change.
+The publication check stopped before copying EXEs or staging files.
+Both architectures were verified again from the stable parent.
+
+Nine mirror paths, +0/-34. One check changed. No test or other production source changed.
+34 points removed. XP +28479/-62844/6717 -> +28445/-62844/6717.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 90.24 s and 15 gates in 8.83 s. Built Dec 11 2026 22:22:28. SHA-256 `75bfd3e7fe8db45671ab49ebdabbd33d4684e54ef7603597f68580ca316b963d`
+- x64 passed 182 units in 195.20 s and 15 gates in 11.80 s. Built Dec 11 2026 22:22:23. SHA-256 `d2bda3d2279fef0c0733f1b83a9aa20fdc6c3401833fb18ead63985bbd0a295f`
+
+### Four-agent directory review at b6960bfb
+
+Case-insensitive path order covers 476 files. The four frozen tables
+contain 402, 1947, 3146 and 1222 Git hunks respectively, totaling 6717
+before subsequent withdrawals. They record physical evidence separately
+from the rolling counts above. Do not add overlapping projections.
+
+- [1-287 CPU and BIOS](../etc/evidence/softpc/m9-t100-s23-audit/dir1/README.md)
+- [288-299 C-VID rules](../etc/evidence/softpc/m9-t100-s23-audit/dir2/register.md)
+  and [unselected entries](../etc/evidence/softpc/m9-t100-s23-audit/dir2/supplement.md)
+- [300-357 generated and device paths](../etc/evidence/softpc/m9-t100-s23-audit/dir3/README.md)
+- [358-476 devices, host and ROM](../etc/evidence/softpc/m9-t100-s23-audit/dir4/README.md)
+
+The [register analysis](../etc/evidence/softpc/m9-t100-s23-audit/dir2/marker.md)
+assumes a callable GDP1332. The independent setter analysis in the
+third directory checks whether production actually installs one.
+The two assumptions differ. Future withdrawals must identify which
+applies. An OPEN entry has no final retention credit. Registration,
+a test and a successful build alone do not prove a production call.
+The earlier H row should read 133 and 84 scan entries, per directory 4.

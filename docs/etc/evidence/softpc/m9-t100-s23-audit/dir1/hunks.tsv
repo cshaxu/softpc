@@ -1,0 +1,403 @@
+dir	hunk	file	xp_range	softpc_range	added	deleted	decision	error_pc	line_pc_status	evidence
+1	1	base/bios/bootstra.c	-1,8	+1,7	1	2	KEEP	4		逐臂见 guards.tsv 对应物理点与 XP 范围
+1	2	base/bios/bootstra.c	-43,17	+42,13	3	7	KEEP	45,49	51:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+1	3	base/bios/bootstra.c	-72,16	+67,9	2	9	KEEP	70	72:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+1	4	base/bios/bootstra.c	-96,7	+84,7	1	1	KEEP	87		逐臂见 guards.tsv 对应物理点与 XP 范围
+1	5	base/bios/bootstra.c	-111,16	+99,9	2	9	KEEP	102	104:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+3	1	base/bios/cmos_bis.c	-36,13	+36,9	2	6	KEEP	39	41:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+4	1	base/bios/equipmnt.c	-21,13	+21,9	2	6	KEEP	24	26:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+5	1	base/bios/mem_size.c	-14,17	+14,13	3	7	KEEP	17,21	23:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	1	base/bios/reset.c	-19,13	+19,9	2	6	KEEP	22	24:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	2	base/bios/reset.c	-73,18	+69,18	3	3	KEEP	72,79,83		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	3	base/bios/reset.c	-102,20	+98,20	5	5	KEEP	101,105,109,114	111:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	4	base/bios/reset.c	-150,22	+146,9	2	15	KEEP	149	151:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	5	base/bios/reset.c	-173,7	+156,7	1	1	KEEP	159		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	6	base/bios/reset.c	-185,145	+168,9	2	138	KEEP	171	173:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	7	base/bios/reset.c	-358,17	+205,9	2	10	KEEP	208	210:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	8	base/bios/reset.c	-460,35	+299,16	4	23	KEEP	302,309	304:KEEP,311:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	9	base/bios/reset.c	-499,7	+319,7	1	1	KEEP	322		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	10	base/bios/reset.c	-516,7	+336,7	1	1	KEEP	339		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	11	base/bios/reset.c	-545,128	+365,9	2	121	KEEP	368	370:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	12	base/bios/reset.c	-674,7	+375,7	1	1	KEEP	378		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	13	base/bios/reset.c	-779,7	+480,7	1	1	KEEP			CMOS shutdown 的块移动恢复在 reset:478–486 从 user_stack 取回保存 IP。c_main:3243、3541 在 bop() 前 UPDATE_INTEL_IP，CPU_40_STYLE 两目标均开，CPU_30_STYLE 均关，不能再套用 host_def.h:89 的 −2。
+6	14	base/bios/reset.c	-807,7	+508,7	1	1	KEEP	511		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	15	base/bios/reset.c	-843,7	+544,7	1	1	KEEP			reset:546 从 BIOS_VAR_SEGMENT:IO_ROM_INIT 取远跳目标。CPU_30_STYLE 关、CPU_40_STYLE 开，c_main:3243/3541 已在 BOP 前推进 IP，原 −2 会改写指定入口。
+6	16	base/bios/reset.c	-864,9	+565,9	2	2	KEEP	568	570:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	17	base/bios/reset.c	-904,11	+605,9	2	4	KEEP	608	610:KEEP	XP:910–911 安装/卸载旧鼠标驱动。独立版由 compat/device_bop.c 注册 BIOS 服务，客体自装 INT33，避免重置时写入历史驱动向量；见 m9-t100-owner-decisions.md:31。
+6	18	base/bios/reset.c	-917,13	+616,9	2	6	KEEP	619	621:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	19	base/bios/reset.c	-931,25	+626,24	5	6	KEEP	629,636,641,646	643:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	20	base/bios/reset.c	-973,9	+667,9	2	2	KEEP	670	672:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	21	base/bios/reset.c	-989,25	+683,13	3	15	KEEP	686,690	692:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	22	base/bios/reset.c	-1018,7	+700,7	1	1	KEEP	703		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	23	base/bios/reset.c	-1052,22	+734,17	4	9	KEEP	737,745	739:KEEP,747:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	24	base/bios/reset.c	-1077,7	+754,7	1	1	KEEP	757		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	25	base/bios/reset.c	-1088,7	+765,7	1	1	KEEP	768		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	26	base/bios/reset.c	-1152,26	+829,9	2	19	KEEP	832	834:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	27	base/bios/reset.c	-1183,7	+843,7	1	1	KEEP	846		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	28	base/bios/reset.c	-1194,11	+854,11	2	2	KEEP	857,861		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	29	base/bios/reset.c	-1210,7	+870,7	1	1	KEEP	873		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	30	base/bios/reset.c	-1219,7	+879,7	1	1	KEEP	882		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	31	base/bios/reset.c	-1232,57	+892,25	6	38	KEEP	895,899,903,907,911	913:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	32	base/bios/reset.c	-1294,10	+922,9	2	3	KEEP	925	927:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+6	33	base/bios/reset.c	-1308,7	+935,7	1	1	KEEP	938		逐臂见 guards.tsv 对应物理点与 XP 范围
+6	34	base/bios/reset.c	-1334,427	+961,5	1	423	KEEP	964		逐臂见 guards.tsv 对应物理点与 XP 范围
+7	1	base/bios/rom_basc.c	-14,13	+14,9	2	6	KEEP	17	19:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+8	1	base/bios/slave_bs.c	-31,17	+31,13	3	7	KEEP	34,38	40:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+8	2	base/bios/slave_bs.c	-107,7	+103,7	1	1	KEEP			compat/device_bop.c:77–82 注册 BIOS 72/73/74/76/77→D11_int。slave_bs:81–82 读从片 ISR，非零时 EOI 0x20 进命令端口 ICA1_PORT_0，PORT_1 写 IMR 会改变屏蔽。
+9	1	base/bios/tape_io.c	-1,9	+1,7	2	4	KEEP	2	4:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	2	base/bios/tape_io.c	-23,13	+21,9	2	6	KEEP	24	26:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	3	base/bios/tape_io.c	-37,7	+31,7	1	1	KEEP	34		逐臂见 guards.tsv 对应物理点与 XP 范围
+9	4	base/bios/tape_io.c	-64,17	+58,9	2	10	KEEP	61	63:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	5	base/bios/tape_io.c	-93,7	+79,7	1	1	KEEP			tape_io:91–92 source_limit/target_limit 都是 sys_addr，164/167 向 retrieve_descr_fields 传对象地址。XP word* 与实参类型及完整段界限宽度不合。
+9	6	base/bios/tape_io.c	-108,9	+94,9	2	2	KEEP	97	99:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	7	base/bios/tape_io.c	-120,7	+106,7	1	1	KEEP	109		逐臂见 guards.tsv 对应物理点与 XP 范围
+9	8	base/bios/tape_io.c	-138,7	+124,7	1	1	KEEP	127		逐臂见 guards.tsv 对应物理点与 XP 范围
+9	9	base/bios/tape_io.c	-148,103	+134,19	5	89	KEEP	137,141,147	139:KEEP,149:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	10	base/bios/tape_io.c	-255,19	+157,9	2	12	KEEP	160	162:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	11	base/bios/tape_io.c	-294,11	+186,9	2	4	KEEP	189	191:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	12	base/bios/tape_io.c	-313,9	+203,9	2	2	KEEP	206	208:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	13	base/bios/tape_io.c	-378,18	+268,18	4	4	KEEP	271,280	273:KEEP,282:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	14	base/bios/tape_io.c	-411,34	+301,17	4	21	KEEP	304,312	306:KEEP,314:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+9	15	base/bios/tape_io.c	-453,100	+326,5	1	96	KEEP	329		逐臂见 guards.tsv 对应物理点与 XP 范围
+26	1	base/ccpu386/bound.c	-35,12	+35,9	2	5	KEEP	38	40:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+42	1	base/ccpu386/c-files	-16,7	+16,6	0	1	DROP			XP 列表中的 ccpupig.c 不在产品，CMakeLists.txt:104–110 和 standalone_source_boundary.cmake:354–361 已筛两项 p.*。两读取者共用扩展选择器后可恢复 XP 列表，124 个选中名称与顺序逐项相同，见说明。
+42	2	base/ccpu386/c-files	-32,7	+31,6	0	1	DROP			XP 列表中的 c_getset.c 不在产品，CMakeLists.txt:104–110 和 standalone_source_boundary.cmake:354–361 已筛两项 p.*。两读取者共用扩展选择器后可恢复 XP 列表，124 个选中名称与顺序逐项相同，见说明。
+42	3	base/ccpu386/c-files	-81,7	+79,6	0	1	DROP			XP 列表中的 nop.c 不在产品，CMakeLists.txt:104–110 和 standalone_source_boundary.cmake:354–361 已筛两项 p.*。两读取者共用扩展选择器后可恢复 XP 列表，124 个选中名称与顺序逐项相同，见说明。
+45	1	base/ccpu386/c_bsic.c	-303,7	+303,7	1	1	KEEP	306		逐臂见 guards.tsv 对应物理点与 XP 范围
+46	1	base/ccpu386/c_bsic.h	-97,6	+97,7	1	0	KEEP			c_intr:241/312/386、c_tsksw:284 和 pushf:44 取完整 EFLAGS，c_bsic.c:128 返回 IU32。公共声明消除隐式 int 与 unsigned long 不一致。
+47	1	base/ccpu386/c_debug.c	-23,6	+23,7	1	0	KEEP			本单元 84/104 访问 softpc_ccpu_debug_state 字段，定义由 compat/ccpu/snapshot.h 提供。
+47	2	base/ccpu386/c_debug.c	-71,10	+72,52	42	0	KEEP		76:KEEP	c_debug:233–262 依据 DR 配置写 i_brk/d_brk 及两计数，300/380 按计数遍历。compat/ccpu/archive.c:99/168 读回写回这些静态表，NR_BRKS 覆盖硬件四槽。75 的待处理位由 314/389、c_tsksw:508 置位，c_main:4262/4271 消费。
+47	3	base/ccpu386/c_debug.c	-268,6	+311,8	2	0	KEEP		315:KEEP	c_page:450–452 等数据读写进入 check_for_data_exception，匹配后置位，c_main:4262 在指令结束时投递 Int1_t，DR6 状态位可保留至后续指令。
+47	4	base/ccpu386/c_debug.c	-341,6	+386,8	2	0	KEEP		390:KEEP	c_main:4268–4270 按 nr_inst_break、RF 检查取指地址，check_for_inst_exception 仅命中才置位，4271 触发 Int1_f；不能以历史 DR6 代替本次命中。
+48	1	base/ccpu386/c_debug.h	-15,6	+15,9	3	0	PARTIAL		20:KEEP	c_main:4262/4271、c_tsksw:508 跨单元读写 c_debug.c:75 唯一 pending 位。18 行只解释 DR6 与一次性事件，两者的区别已由置位和消费点证明，可撤说明、保留声明。
+51	1	base/ccpu386/c_intr.c	-33,7	+33,7	1	1	KEEP	36		逐臂见 guards.tsv 对应物理点与 XP 范围
+51	2	base/ccpu386/c_intr.c	-224,17	+224,9	2	10	KEEP	227	229:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+51	3	base/ccpu386/c_intr.c	-251,18	+243,17	4	5	KEEP	246,254	248:KEEP,256:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+51	4	base/ccpu386/c_intr.c	-323,18	+314,17	4	5	KEEP	317,325	319:KEEP,327:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+51	5	base/ccpu386/c_intr.c	-398,9	+388,9	2	2	KEEP	391	393:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+51	6	base/ccpu386/c_intr.c	-413,7	+403,7	1	1	KEEP			中断门 c_intr:360/405 经 get_stack_selector_from_TSS 取 IU32 new_sp；c_prot:96 起按 286 TSS 取零扩展字或 386 TSS 取双字。新栈完整 ESP 来自 TSS，SS.B 或门操作数宽度不能留下旧 ESP 的高字。
+51	7	base/ccpu386/c_intr.c	-454,10	+444,9	2	3	KEEP	447	449:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+51	8	base/ccpu386/c_intr.c	-485,24	+474,12	3	15	KEEP	477,480	482:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+51	9	base/ccpu386/c_intr.c	-510,6	+487,6	1	1	KEEP	490		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	1	base/ccpu386/c_main.c	-23,20	+23,23	5	2	KEEP	26		NTVDM 未定义，SOFTPC_CCPU_TLS_SIMSTACK=1 在两架构两 CPU 的 c_main 命令均定义，不能落入 XP 静态栈。ntthread.h 声明异常/模拟缓冲指针，c_addr.h:12/20/31 供 c_oprnd 的 address_add、d_mem、limit_check，c_seg.h:46 供 4568–4588 load_pseudo_descr，lifecycle.h 供 741/769。
+53	2	base/ccpu386/c_main.c	-49,7	+52,17	11	1	KEEP			4292 ica_intack 对应 ica.h:131，3872/4237 host_timer_event 对应 timer.h:98，snapshot.h 定义 421/438 状态。645/684/4245 force_yoda、3577 TakeNpxExceptionInt、4200/3880/3885 三项事件函数及 782/4198 监控回调分别由 stubs、zfrsrvd:4853、compat/platform:97/573/126、machine/debug:87/125 提供。
+53	3	base/ccpu386/c_main.c	-195,20	+208,17	4	7	KEEP	211,219	213:KEEP,221:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	4	base/ccpu386/c_main.c	-219,16	+229,22	8	2	PARTIAL	232,237		machine.c:146 → lifecycle.c:77 清旧运行事件，compat/keymouse/cpu4.h:10 引用同一局部位图，由 4521–4533 置位。246、247 两个新增空行可撤，248 是 XP 原间隔。
+53	5	base/ccpu386/c_main.c	-280,28	+296,9	2	21	KEEP	299	301:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	6	base/ccpu386/c_main.c	-328,11	+325,9	2	4	KEEP	328	330:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	7	base/ccpu386/c_main.c	-420,6	+415,41	35	0	PARTIAL			archive.c:98/167 对应 CCPU_DR/TR[8]（341/343）、cpu_interrupt_map（239/4521–4533）、start_trap（4346）、pending（c_debug:314/389）。4316 可在 4346 前再次捕获。450 quick_mode=FALSE 无需保留，ccpu 任一入口 766 无条件清零早于仅有读取 4200/4203，捕获亦不读。
+53	8	base/ccpu386/c_main.c	-465,40	+495,22	4	22	KEEP	505	507:KEEP	QUICK_EVENT_TICK 每次执行累计 CPU 校准计数，含 3882 HLT 迭代，quick_ev.c:1438/1526 经 compat/platform.c:645、4416 读走该时间窗；cpu_heartbeat 自身为可重装倒计时，不能用作累计量。
+53	9	base/ccpu386/c_main.c	-510,38	+522,13	3	28	KEEP	525,529	531:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	10	base/ccpu386/c_main.c	-582,6	+569,16	10	0	PARTIAL			处理器解码后先用完整 EIP+指令长度调用相对转移处理器。took_relative_jump 标记已取目标，未取且本条起点 CCPU_save_EIP 低于 64K、CS.D=USE16 才按旧 UPDATE_INTEL_IP 的顺序路径取低字。572 说明仅文档，可撤。
+53	11	base/ccpu386/c_main.c	-590,20	+587,14	4	10	KEEP	590,595	592:KEEP,597:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	12	base/ccpu386/c_main.c	-628,13	+619,9	2	6	KEEP	622	624:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	13	base/ccpu386/c_main.c	-751,6	+738,7	1	0	KEEP			本地 softpc_ccpu_entry 由 769 获取，取自 compat/ccpu/lifecycle.c:49 已暂存恢复点，供 771 halted 与 773 trap 分流。
+53	14	base/ccpu386/c_main.c	-759,40	+747,49	24	15	KEEP	750,758,762,790	752:KEEP,764:KEEP,792:KEEP	NTVDM 未定义，SOFTPC_CCPU_TLS_SIMSTACK=1 在两架构两 CPU 的 c_main 命令均定义，不能落入 XP 静态栈。756 解引用 ntthread:251 返回的 jmp_buf*。769 消费一次恢复入口，halted 用 trap 续 HLT，p=p_start 避免 4185 再推进 IP；普通入口跳过 NEXT_INST 再次派发。782 machine/debug:87 请求停止时转回 NEXT_INST 使平台处理控制事件。监控暂停时 machine/debug:29 可经 c_bsic:356 改 TF，4349 仅在无事件/陷阱/断点时重开速路且无 else，784 必须先撤掉旧 quick_mode，避免 4203 跳过新 TF。
+53	15	base/ccpu386/c_main.c	-801,9	+798,9	2	2	KEEP	801	803:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	16	base/ccpu386/c_main.c	-956,7	+953,7	1	1	KEEP			POP SS 完成后直接 goto NEXT_INST，绕过 4198 的公共退休点，须单独调用 machine/debug.c:125 计入已执行指令，保持监控单步。
+53	17	base/ccpu386/c_main.c	-1247,10	+1244,9	2	3	KEEP	1247	1249:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	18	base/ccpu386/c_main.c	-1331,8	+1327,7	1	2	KEEP			0F80–8F 的 Jv 由操作数大小取 D_Jw/D_Jd，与 573 宏共用取分支完整相对算术、未取分支按起始 EIP 与 CS.D 控制顺序回绕。
+53	19	base/ccpu386/c_main.c	-1401,8	+1396,9	2	1	KEEP	1399	1401:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	20	base/ccpu386/c_main.c	-1473,7	+1469,7	1	1	KEEP	1472		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	21	base/ccpu386/c_main.c	-1571,7	+1567,7	1	1	KEEP	1570		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	22	base/ccpu386/c_main.c	-1641,7	+1637,7	1	1	KEEP	1640		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	23	base/ccpu386/c_main.c	-1711,8	+1707,8	1	1	KEEP			SPC486 XADD 8 位的寄存器 ModRM 允许 Eb 与 Gb 同指一个寄存器。先写源旧值再写目标和，避免 XP 最后 P_G 覆盖加法结果。
+53	24	base/ccpu386/c_main.c	-1732,8	+1728,8	1	1	KEEP			SPC486 XADD 16 位的寄存器 ModRM 允许 Ew 与 Gw 同指一个寄存器。先写源旧值再写目标和，避免 XP 最后 P_G 覆盖加法结果。
+53	25	base/ccpu386/c_main.c	-1742,8	+1738,8	1	1	KEEP			SPC486 XADD 32 位的寄存器 ModRM 允许 Ed 与 Gd 同指一个寄存器。先写源旧值再写目标和，避免 XP 最后 P_G 覆盖加法结果。
+53	26	base/ccpu386/c_main.c	-2197,7	+2193,7	1	1	KEEP	2196		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	27	base/ccpu386/c_main.c	-2238,7	+2234,7	1	1	KEEP	2237		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	28	base/ccpu386/c_main.c	-2261,7	+2257,7	1	1	KEEP	2260		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	29	base/ccpu386/c_main.c	-2302,7	+2298,7	1	1	KEEP	2301		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	30	base/ccpu386/c_main.c	-2313,77	+2309,17	5	65	KEEP	2313,2320	2315:KEEP,2322:KEEP	TYPE70 的短条件跳转 D_Jb，与 573 宏共用取分支完整相对算术、未取分支按起始 EIP 与 CS.D 控制顺序回绕。
+53	31	base/ccpu386/c_main.c	-2695,7	+2631,7	1	1	KEEP			MOV SS 完成后直接 goto NEXT_INST，绕过 4198 的公共退休点，须单独调用 machine/debug.c:125 计入已执行指令，保持监控单步。
+53	32	base/ccpu386/c_main.c	-2829,21	+2765,9	2	14	KEEP	2768	2770:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	33	base/ccpu386/c_main.c	-3314,29	+3238,18	4	15	KEEP	3241,3250	3243:KEEP,3252:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	34	base/ccpu386/c_main.c	-3499,17	+3412,11	3	9	KEEP	3415	3417:KEEP	IRET 完成后直接 goto NEXT_INST，绕过 4198 的公共退休点，须单独调用 machine/debug.c:125 计入已执行指令，保持监控单步。
+53	35	base/ccpu386/c_main.c	-3672,11	+3579,9	2	4	KEEP	3582	3584:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	36	base/ccpu386/c_main.c	-3688,39	+3593,14	4	29	KEEP	3601	3603:KEEP	LOOP/JCXZ 系列按地址宽度选 inst32 或 inst232，分别消费 CX/ECX，与 573 宏共用取分支完整相对算术、未取分支按起始 EIP 与 CS.D 控制顺序回绕。
+53	37	base/ccpu386/c_main.c	-3747,7	+3627,7	1	1	KEEP	3630		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	38	base/ccpu386/c_main.c	-3764,7	+3644,7	1	1	KEEP	3647		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	39	base/ccpu386/c_main.c	-3776,7	+3656,7	1	1	KEEP	3659		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	40	base/ccpu386/c_main.c	-3792,17	+3672,9	2	10	KEEP	3675	3677:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	41	base/ccpu386/c_main.c	-3827,7	+3699,7	1	1	KEEP	3702		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	42	base/ccpu386/c_main.c	-3875,7	+3747,7	1	1	KEEP	3750		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	43	base/ccpu386/c_main.c	-3892,7	+3764,7	1	1	KEEP	3767		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	44	base/ccpu386/c_main.c	-3904,7	+3776,7	1	1	KEEP	3779		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	45	base/ccpu386/c_main.c	-3920,7	+3792,7	1	1	KEEP	3795		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	46	base/ccpu386/c_main.c	-3946,7	+3818,7	1	1	KEEP	3821		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	47	base/ccpu386/c_main.c	-3979,10	+3851,12	2	0	KEEP			HLT:3851 已推进 EIP，恢复从 3854 进入，不能重复推进。3859 在中断睡眠前以 TRUE 与 start_trap 捕获，driver.c:153–159 保存 HLT 所在阶段。
+53	48	base/ccpu386/c_main.c	-3999,15	+3873,16	6	5	PARTIAL	3876	3878:FIX	compat/platform:573 消费宿主时钟及唤醒。cpu_interrupt_map 来自 4521–4533，非零仍需检查；c_cpu_q_ev_get_count 为 QUICK_EVENT_TICK 倒计时，非零须继续递减。两者都空时才可进入 platform:126 的等待。
+53	49	base/ccpu386/c_main.c	-4194,12	+4069,10	3	5	KEEP	4072	4074:KEEP	STI 完成后直接 goto NEXT_INST，绕过 4198 的公共退休点，须单独调用 machine/debug.c:125 计入已执行指令，保持监控单步。
+53	50	base/ccpu386/c_main.c	-4322,18	+4195,23	7	2	KEEP	4207,4214	4209:KEEP	普通指令结束走 machine/debug:125 计数。仅 quick_mode 可能在 4203 跳过完整检查，platform:97 的时钟积压或唤醒位会迫使其进入 4240 的正常派发。
+53	51	base/ccpu386/c_main.c	-4351,7	+4229,7	1	1	KEEP	4232		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	52	base/ccpu386/c_main.c	-4359,6	+4237,8	2	0	KEEP			CHECK_INTERRUPT 在检查 PIC 前由 compat/platform:573 消费计时与输入唤醒，host_timer_event 可产生新 IRQ，随后 4282 检查。
+53	53	base/ccpu386/c_main.c	-4379,9	+4259,7	1	3	KEEP			c_debug:314 或 c_tsksw:508 置位实际待投递事件，4264 走 Int1_t；DR6 中旧 B0–3/BT 位不会自行清除，不能重复触发。
+53	54	base/ccpu386/c_main.c	-4390,15	+4268,16	3	2	PARTIAL	4278	4280:DROP	c_debug:389 本次取指命中置 pending 后才调用 Int1_f；与 4262 的数据/任务陷阱阶段不同，RF 和 nr_inst_break 门控在 4268。
+53	55	base/ccpu386/c_main.c	-4412,89	+4291,35	16	70	KEEP	4303,4307,4320	4309:KEEP,4322:KEEP	ica_intack 返回无可接受中断的 −1，经 IU16 转换必须拦在 4294，避免误入 do_intrupt。POP SS、MOV SS、IRET、STI 直接到 NEXT_INST，4313 仍需派发。恢复入口 4315 跳过再派发，4316 在新指令取址前保存 halted=FALSE、trap=0。
+53	56	base/ccpu386/c_main.c	-4525,7	+4350,7	1	1	KEEP	4353		逐臂见 guards.tsv 对应物理点与 XP 范围
+53	57	base/ccpu386/c_main.c	-4588,6	+4413,13	7	0	KEEP			compat/platform.c:645 调用 c_cpu_q_calib_read，读取 513 累计、随后清零划分下一计量窗。
+53	58	base/ccpu386/c_main.c	-4636,10	+4468,11	3	2	KEEP	4471,4475	4473:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	59	base/ccpu386/c_main.c	-4655,33	+4488,11	3	25	KEEP	4491	4493:KEEP	NTVDM 未定义，SOFTPC_CCPU_TLS_SIMSTACK=1 在两架构两 CPU 的 c_main 命令均定义，不能落入 XP 静态栈。machine.c:184 首次 CPU 初始化经 4496 创建 TLS 索引与执行线程的 ThreadSimBuf。
+53	60	base/ccpu386/c_main.c	-4725,6	+4536,12	6	0	KEEP			兼容层 platform.c:534–536 host_clear_hw_int 调用此处，仅清 4530 置入的 CPU_HW_INT_MASK，保留复位与定时器位。
+53	61	base/ccpu386/c_main.c	-4738,6	+4555,7	1	0	KEEP		4558:KEEP	行号影响见 lines.tsv 对应物理点
+53	62	base/ccpu386/c_main.c	-4780,6	+4598,8	2	0	KEEP		4602:KEEP	machine.c:187 reset 重置 CPU，清除上次 c_debug:314/389 或 c_tsksw:508 的待投递位，避免新运行 4262 收到旧 #DB。
+53	63	base/ccpu386/c_main.c	-4810,9	+4630,9	2	2	KEEP	4633	4635:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+53	64	base/ccpu386/c_main.c	-4835,10	+4655,10	3	3	KEEP	4661		NTVDM 未定义，SOFTPC_CCPU_TLS_SIMSTACK=1 在两架构两 CPU 的 c_main 命令均定义，不能落入 XP 静态栈。machine.c:338 正常执行及 lifecycle.c:50 恢复均走此处。ntthread:193 返回 level++ 的 jmp_buf*，setjmp 必须解引用。
+53	65	base/ccpu386/c_main.c	-4852,10	+4672,12	4	2	KEEP	4680	4676:KEEP	NTVDM 未定义，SOFTPC_CCPU_TLS_SIMSTACK=1 在两架构两 CPU 的 c_main 命令均定义，不能落入 XP 静态栈。c_cpu_continue 在异常处理后清除已消费的 #DB 事件，ntthread:271 用对应层 excepts 返回 756，DR6 保留。
+53	66	base/ccpu386/c_main.c	-4867,58	+4689,18	5	45	KEEP	4695,4701	4697:KEEP,4703:KEEP	NTVDM 未定义，SOFTPC_CCPU_TLS_SIMSTACK=1 在两架构两 CPU 的 c_main 命令均定义，不能落入 XP 静态栈。BOP FE 经 3254/3548 进入 c_cpu_unsimulate，ntthread:220–221 退一层到 4659 对应 simstack；与外层整体停止不同。
+54	1	base/ccpu386/c_main.h	-126,7	+126,7	1	1	KEEP	129		逐臂见 guards.tsv 对应物理点与 XP 范围
+54	2	base/ccpu386/c_main.h	-165,17	+165,9	2	10	KEEP	168	170:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+54	3	base/ccpu386/c_main.h	-216,11	+208,6	1	6	KEEP	211		逐臂见 guards.tsv 对应物理点与 XP 范围
+55	1	base/ccpu386/c_mem.h	-23,11	+23,11	3	3	KEEP	26,30	28:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+55	2	base/ccpu386/c_mem.h	-35,13	+35,12	3	4	KEEP	38,41	43:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+55	3	base/ccpu386/c_mem.h	-51,18	+50,9	2	11	KEEP	53	55:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+60	1	base/ccpu386/c_oprnd.h	-199,6	+199,13	7	0	KEEP		208:KEEP	c_page 的 vir_read_bytes/vir_write_bytes 在单一物理指针模式下连续访问；分页开启且线性页中 offset + 操作数长度 >4096 时，usr_chk_word 只覆盖头两字节，故查最后一字节权限并改 NO_PHYSICAL_MAPPING 走原分页路径。未开分页或不跨页无第二页面。
+60	2	base/ccpu386/c_oprnd.h	-206,7	+213,9	3	1	KEEP		218:KEEP	c_main x87 解码 → D_E08 → F/P_E08 → vir_read/write_bytes；8 字节实数或整数，故应用 202 行同一跨页检查。
+60	3	base/ccpu386/c_oprnd.h	-221,7	+230,9	3	1	KEEP		235:KEEP	c_main x87 解码 → D_E0a → F/P_E0a → vir_read/write_bytes；10 字节扩展实数或 BCD，故应用 202 行同一跨页检查。
+60	4	base/ccpu386/c_oprnd.h	-240,7	+251,9	3	1	KEEP		256:KEEP	c_main x87 解码 → D_E0e → F/P_E0e → vir_read/write_bytes；环境块，NPX_ADDRESS_SIZE_32 决定 28 或 14 字节，故应用 202 行同一跨页检查。
+60	5	base/ccpu386/c_oprnd.h	-262,12	+275,14	5	3	KEEP		285:KEEP	c_main x87 解码 → D_E5e → F/P_E5e → vir_read/write_bytes；保存块，NPX_ADDRESS_SIZE_32 决定环境加 8×10 字节寄存器，即 108 或 94 字节，段 limit_check 和分页都按此宽度，故应用 202 行同一跨页检查。
+60	6	base/ccpu386/c_oprnd.h	-702,9	+717,9	2	2	KEEP	720	722:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+60	7	base/ccpu386/c_oprnd.h	-750,9	+765,9	2	2	KEEP	768	770:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+60	8	base/ccpu386/c_oprnd.h	-1052,9	+1067,9	2	2	KEEP	1070	1072:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+60	9	base/ccpu386/c_oprnd.h	-1082,7	+1097,7	1	1	KEEP			BT/BTC/BTR/BTS 寄存器给出的 16 位位索引，内存目的经 d_mem 后加 floor(signed_index/16)×2。低 16 位屏蔽宿主高位，符号位 0x8000 对应减 8192 字节，address_add 保持寻址宽度。
+60	10	base/ccpu386/c_oprnd.h	-1107,7	+1122,7	1	1	KEEP			BT/BTC/BTR/BTS 的 32 位位索引按 floor(signed_index/32)×4 定位。符号位 0x80000000 对应减 536870912 字节，address_add 由当前地址大小处理有效地址。
+61	1	base/ccpu386/c_page.c	-67,10	+67,9	2	3	KEEP	70	72:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+61	2	base/ccpu386/c_page.c	-432,6	+431,9	3	0	KEEP			machine/debug.c:139/167 实现读写监控端点，467/591/623/654/685 提交缓冲，490/518/546 标量读必须保留 unsigned long 返回值。
+61	3	base/ccpu386/c_page.c	-442,6	+444,9	3	0	KEEP			vir_read_bytes 循环推进数据、地址并递减长度，保留原始三个量用于 467 的整块读监控。
+61	4	base/ccpu386/c_page.c	-459,6	+464,7	1	0	KEEP			vir_read_bytes 成功后提交原始地址、长度和字节缓冲给 machine/debug.c:139，方向为读，末参数 1 表示缓冲顺序。
+61	5	base/ccpu386/c_page.c	-481,11	+487,11	2	2	KEEP			vir_read_byte 的 phy_read_byte 与 spr_read_byte 两个返回点都须向 machine/debug.c:167 报告线性地址和 1 字节值，再原值返回。
+61	6	base/ccpu386/c_page.c	-509,11	+515,11	2	2	KEEP			vir_read_dword 的 phy_read_dword 与 spr_read_dword 两个返回点都须向 machine/debug.c:167 报告线性地址和 4 字节值，再原值返回。
+61	7	base/ccpu386/c_page.c	-537,11	+543,11	2	2	KEEP			vir_read_word 的 phy_read_word 与 spr_read_word 两个返回点都须向 machine/debug.c:167 报告线性地址和 2 字节值，再原值返回。
+61	8	base/ccpu386/c_page.c	-559,6	+565,9	3	0	KEEP			vir_write_bytes 循环推进数据、地址并递减长度，保留原始三个量用于 591 的整块写监控。
+61	9	base/ccpu386/c_page.c	-579,6	+588,7	1	0	KEEP			vir_write_bytes 成功后提交原始地址、长度和字节缓冲给 machine/debug.c:139，方向为写，末参数 1 表示缓冲顺序。
+61	10	base/ccpu386/c_page.c	-610,6	+620,7	1	0	KEEP			vir_write_byte 在物理/分页写成功后向 machine/debug.c:139 报告线性地址 1 字节写，末参数 0 表示标量。
+61	11	base/ccpu386/c_page.c	-640,6	+651,7	1	0	KEEP			vir_write_dword 在物理/分页写成功后向 machine/debug.c:139 报告线性地址 4 字节写，末参数 0 表示标量。
+61	12	base/ccpu386/c_page.c	-670,188	+682,13	2	177	KEEP	691		vir_write_word 在物理/分页写成功后向 machine/debug.c:139 报告线性地址 2 字节写，末参数 0 表示标量。
+62	1	base/ccpu386/c_page.h	-197,30	+197,9	2	23	KEEP	200	202:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+65	1	base/ccpu386/c_reg.c	-37,18	+37,9	2	11	KEEP	40	42:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+66	1	base/ccpu386/c_reg.h	-386,21	+386,9	2	14	KEEP	389	391:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+69	1	base/ccpu386/c_stack.c	-28,12	+28,9	2	5	KEEP	31	33:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+69	2	base/ccpu386/c_stack.c	-258,54	+255,9	2	47	KEEP	258	260:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+69	3	base/ccpu386/c_stack.c	-339,51	+291,15	3	39	KEEP	294,300	302:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+69	4	base/ccpu386/c_stack.c	-635,45	+551,6	1	40	KEEP	554		逐臂见 guards.tsv 对应物理点与 XP 范围
+70	1	base/ccpu386/c_stack.h	-84,13	+84,9	2	6	KEEP	87	89:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+70	2	base/ccpu386/c_stack.h	-100,13	+96,9	2	6	KEEP	99	101:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+71	1	base/ccpu386/c_tlb.c	-35,6	+35,7	1	0	KEEP			127/152 的 TLB 快照签名与 138/162 的条目类型取自 compat/ccpu/snapshot.h。
+71	2	base/ccpu386/c_tlb.c	-122,6	+123,62	56	0	KEEP		180:KEEP	c_tlb:58–65/122 静态 TLB、替换游标和快表按 NR_TLB_SETS×NR_TLB_ENTRIES 遍历，archive.c:100/169 捕获恢复。archive.c:352 直接读入 next_set 数组，518、679 在 &3 自增回绕前已经取旧值选择 set，故 172 的 >=4 拒绝边界不可删除。
+71	3	base/ccpu386/c_tlb.c	-523,20	+580,18	4	6	KEEP	583,592	585:KEEP,594:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+71	4	base/ccpu386/c_tlb.c	-802,21	+857,18	4	7	KEEP	860,869	862:KEEP,871:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+71	5	base/ccpu386/c_tlb.c	-856,98	+908,5	1	94	KEEP	911		逐臂见 guards.tsv 对应物理点与 XP 范围
+73	1	base/ccpu386/c_tsksw.c	-26,6	+26,8	2	0	KEEP		30:KEEP	508 写 c_debug.h:19 所声明的共享 pending 位，c_main:4262 消费。
+73	2	base/ccpu386/c_tsksw.c	-284,9	+286,9	2	2	KEEP	289	291:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+73	3	base/ccpu386/c_tsksw.c	-336,9	+338,9	2	2	KEEP	341	343:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+73	4	base/ccpu386/c_tsksw.c	-503,6	+505,8	2	0	KEEP		509:KEEP	TSS T_byte bit0 在 505 触发任务调试陷阱，DR6.BT 为粘滞状态，另置一次性待处理位供 c_main:4262。
+73	5	base/ccpu386/c_tsksw.c	-560,12	+564,9	2	5	KEEP	567	569:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+75	1	base/ccpu386/c_xcptn.c	-159,11	+159,9	2	4	KEEP	162	164:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+75	2	base/ccpu386/c_xcptn.c	-187,13	+185,9	2	6	KEEP	188	190:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+75	3	base/ccpu386/c_xcptn.c	-203,7	+197,7	1	1	KEEP	200		逐臂见 guards.tsv 对应物理点与 XP 范围
+75	4	base/ccpu386/c_xcptn.c	-246,14	+240,9	2	7	KEEP	243	245:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+75	5	base/ccpu386/c_xcptn.c	-263,7	+252,7	1	1	KEEP	255		逐臂见 guards.tsv 对应物理点与 XP 范围
+75	6	base/ccpu386/c_xcptn.c	-306,14	+295,9	2	7	KEEP	298	300:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+75	7	base/ccpu386/c_xcptn.c	-323,7	+307,7	1	1	KEEP	310		逐臂见 guards.tsv 对应物理点与 XP 范围
+75	8	base/ccpu386/c_xcptn.c	-367,14	+351,9	2	7	KEEP	354	356:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+75	9	base/ccpu386/c_xcptn.c	-384,7	+363,7	1	1	KEEP	366		逐臂见 guards.tsv 对应物理点与 XP 范围
+75	10	base/ccpu386/c_xcptn.c	-431,15	+410,9	2	8	KEEP	413	415:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+75	11	base/ccpu386/c_xcptn.c	-450,7	+423,7	1	1	KEEP	426		逐臂见 guards.tsv 对应物理点与 XP 范围
+75	12	base/ccpu386/c_xcptn.c	-577,15	+550,9	2	8	KEEP	553	555:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+75	13	base/ccpu386/c_xcptn.c	-594,7	+561,7	1	1	KEEP	564		逐臂见 guards.tsv 对应物理点与 XP 范围
+77	1	base/ccpu386/c_xfer.c	-141,10	+141,7	1	4	KEEP	144		逐臂见 guards.tsv 对应物理点与 XP 范围
+77	2	base/ccpu386/c_xfer.c	-154,23	+151,9	2	16	KEEP	154	156:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+79	1	base/ccpu386/c_xtrn.c	-20,7	+20,7	1	1	KEEP	23		逐臂见 guards.tsv 对应物理点与 XP 范围
+81	1	base/ccpu386/call.c	-40,10	+40,9	2	3	KEEP	43	45:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+81	2	base/ccpu386/call.c	-86,12	+85,9	2	5	KEEP	88	90:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+81	3	base/ccpu386/call.c	-197,10	+193,8	2	4	KEEP		197:KEEP	调用门 call:161/195 经 get_stack_selector_from_TSS 取 IU32 new_sp；c_prot:96 起按 286 TSS 取零扩展字或 386 TSS 取双字。新栈完整 ESP 来自 TSS，SS.B 或门操作数宽度不能留下旧 ESP 的高字。
+81	4	base/ccpu386/call.c	-255,10	+249,7	1	4	KEEP	252		逐臂见 guards.tsv 对应物理点与 XP 范围
+81	5	base/ccpu386/call.c	-268,14	+259,9	2	7	KEEP	262	264:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+81	6	base/ccpu386/call.c	-318,10	+304,7	1	4	KEEP	307		逐臂见 guards.tsv 对应物理点与 XP 范围
+81	7	base/ccpu386/call.c	-331,14	+314,9	2	7	KEEP	317	319:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+85	1	base/ccpu386/ccpupig.h	-10,158	+10,5	1	154	KEEP	13		逐臂见 guards.tsv 对应物理点与 XP 范围
+86	1	base/ccpu386/ccpusas4.c	-23,13	+23,9	2	6	KEEP	26	28:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+86	2	base/ccpu386/ccpusas4.c	-61,6	+57,9	3	0	KEEP			144/168 使用 snapshot.h 中 SAS 状态。host_sas_init:386 与 host_sas_term:433 调用 compat/memory.c 的 UTINY* 提供者，x64 隐式 int 不能承载主存指针。
+86	3	base/ccpu386/ccpusas4.c	-134,11	+133,58	48	1	OPEN	136	138:KEEP	archive.c:68 用 NULL 取尺寸，73 填充 RAM、页类型、A20 wrap 和私有 selectors。driver.c:489–499→snapshot_image.c:143/150→archive.c:419–434 按配置校验 RAM 和 (RAM+0x10020)>>12，重置后 :141 核对 live 长度。CURRENT:32 明示保留两尺寸，尚无同机错配生产源。selectors_set 由 267 或外部流提供，0/非零选择虚拟化是否已注册。
+86	4	base/ccpu386/ccpusas4.c	-246,41	+292,13	3	31	KEEP	295,299	301:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+86	5	base/ccpu386/ccpusas4.c	-382,7	+400,7	1	1	KEEP	403		逐臂见 guards.tsv 对应物理点与 XP 范围
+86	6	base/ccpu386/ccpusas4.c	-397,7	+415,7	1	1	KEEP	418		逐臂见 guards.tsv 对应物理点与 XP 范围
+86	7	base/ccpu386/ccpusas4.c	-521,7	+539,7	1	1	KEEP			phyR 先用 SasWrapMask 取物理地址，起点越界则不做无符号减法，长度大于剩余才跨界。XP addr+typeSize+1>=Length_of_M_area 会把末尾合法字节当作 junk_value 返回；按实际宽度比较并避免相加溢出。
+86	8	base/ccpu386/ccpusas4.c	-1277,11	+1295,9	2	4	KEEP	1298	1300:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+86	9	base/ccpu386/ccpusas4.c	-1311,9	+1327,9	2	2	KEEP	1330	1332:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+86	10	base/ccpu386/ccpusas4.c	-1429,9	+1445,9	2	2	KEEP	1448	1450:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+86	11	base/ccpu386/ccpusas4.c	-1577,7	+1593,7	1	1	KEEP			ccpusas4:775 → bios_read_byte → xtrn2phy；PG_U 仅 CPL=3 才设置，匹配 c_page:172/203/240 与 c_tlb:438 权限矩阵。V86 额外访问/脏位要求由原 getVM 分支单独控制。
+86	12	base/ccpu386/ccpusas4.c	-1642,7	+1658,7	1	1	KEEP			ccpusas4:784 → bios_read_word → xtrn2phy；PG_U 仅 CPL=3 才设置，匹配 c_page:172/203/240 与 c_tlb:438 权限矩阵。V86 额外访问/脏位要求由原 getVM 分支单独控制。
+86	13	base/ccpu386/ccpusas4.c	-1670,13	+1686,13	2	2	OPEN			ccpusas4:784 翻译失败后 biosDoInst 以 EAX 承载 16 位数据，原 IU8 截断高位。V86 由 BIOS_VIRTUALISE_SEGMENT 进入。保护模式还要求 selectors_set；除 archive.c:420 外未找到产品登记端，直接 c_SasRegisterVirtualSelectors 调用仅 bios_access_smoke.c:59。保留 PM 分支宽度是否有独立生产需求待核。
+86	14	base/ccpu386/ccpusas4.c	-1706,7	+1722,7	1	1	KEEP			ccpusas4:796 → bios_read_double → xtrn2phy；PG_U 仅 CPL=3 才设置，匹配 c_page:172/203/240 与 c_tlb:438 权限矩阵。V86 额外访问/脏位要求由原 getVM 分支单独控制。
+86	15	base/ccpu386/ccpusas4.c	-1734,13	+1750,13	2	2	OPEN			ccpusas4:796 翻译失败后 biosDoInst 以 EAX 承载 32 位数据，原 IU8 截断高位。V86 由 BIOS_VIRTUALISE_SEGMENT 进入。保护模式还要求 selectors_set；除 archive.c:420 外未找到产品登记端，直接 c_SasRegisterVirtualSelectors 调用仅 bios_access_smoke.c:59。保留 PM 分支宽度是否有独立生产需求待核。
+86	16	base/ccpu386/ccpusas4.c	-1771,7	+1787,7	1	1	KEEP			ccpusas4:859 → bios_write_byte → xtrn2phy；PG_U 仅 CPL=3 才设置，匹配 c_page:172/203/240 与 c_tlb:438 权限矩阵。V86 额外访问/脏位要求由原 getVM 分支单独控制。
+86	17	base/ccpu386/ccpusas4.c	-1835,7	+1851,7	1	1	KEEP			ccpusas4:934 → bios_write_word → xtrn2phy；PG_U 仅 CPL=3 才设置，匹配 c_page:172/203/240 与 c_tlb:438 权限矩阵。V86 额外访问/脏位要求由原 getVM 分支单独控制。
+86	18	base/ccpu386/ccpusas4.c	-1899,7	+1915,7	1	1	KEEP			ccpusas4:949 → bios_write_double → xtrn2phy；PG_U 仅 CPL=3 才设置，匹配 c_page:172/203/240 与 c_tlb:438 权限矩阵。V86 额外访问/脏位要求由原 getVM 分支单独控制。
+86	19	base/ccpu386/ccpusas4.c	-1941,7	+1957,7	1	1	KEEP	1960		逐臂见 guards.tsv 对应物理点与 XP 范围
+87	1	base/ccpu386/ccpusas4.h	-27,7	+27,7	1	1	KEEP	30		逐臂见 guards.tsv 对应物理点与 XP 范围
+104	1	base/ccpu386/cpu4gen.h	-188,2073	+188,1249	325	1149	KEEP	191,199,207,215,223,231,239,247,255,263,271,279,287,295,303,311,319,327,335,343,351,359,367,375,383,391,399,407,415,423,431,439,447,455,463,471,479,487,495,503,511,519,527,535,543,551,559,567,575,583,591,599,607,615,623,631,639,647,655,663,671,679,687,695,703,711,719,727,735,743,751,759,767,775,783,791,799,807,815,823,831,839,847,855,863,871,879,887,895,903,911,919,927,935,943,951,959,967,975,983,991,999,1007,1015,1023,1031,1039,1047,1055,1063,1071,1079,1087,1095,1103,1111,1119,1127,1135,1143,1151,1159,1167,1175,1183,1191,1199,1207,1215,1223,1231,1239,1247,1255,1263,1271,1279,1287,1295,1303,1311,1319,1327,1335,1343,1351,1359,1367,1375,1383,1391,1399,1407,1415,1423,1431	193:KEEP,201:KEEP,209:KEEP,217:KEEP,225:KEEP,233:KEEP,241:KEEP,249:KEEP,257:KEEP,265:KEEP,273:KEEP,281:KEEP,289:KEEP,297:KEEP,305:KEEP,313:KEEP,321:KEEP,329:KEEP,337:KEEP,345:KEEP,353:KEEP,361:KEEP,369:KEEP,377:KEEP,385:KEEP,393:KEEP,401:KEEP,409:KEEP,417:KEEP,425:KEEP,433:KEEP,441:KEEP,449:KEEP,457:KEEP,465:KEEP,473:KEEP,481:KEEP,489:KEEP,497:KEEP,505:KEEP,513:KEEP,521:KEEP,529:KEEP,537:KEEP,545:KEEP,553:KEEP,561:KEEP,569:KEEP,577:KEEP,585:KEEP,593:KEEP,601:KEEP,609:KEEP,617:KEEP,625:KEEP,633:KEEP,641:KEEP,649:KEEP,657:KEEP,665:KEEP,673:KEEP,681:KEEP,689:KEEP,697:KEEP,705:KEEP,713:KEEP,721:KEEP,729:KEEP,737:KEEP,745:KEEP,753:KEEP,761:KEEP,769:KEEP,777:KEEP,785:KEEP,793:KEEP,801:KEEP,809:KEEP,817:KEEP,825:KEEP,833:KEEP,841:KEEP,849:KEEP,857:KEEP,865:KEEP,873:KEEP,881:KEEP,889:KEEP,897:KEEP,905:KEEP,913:KEEP,921:KEEP,929:KEEP,937:KEEP,945:KEEP,953:KEEP,961:KEEP,969:KEEP,977:KEEP,985:KEEP,993:KEEP,1001:KEEP,1009:KEEP,1017:KEEP,1025:KEEP,1033:KEEP,1041:KEEP,1049:KEEP,1057:KEEP,1065:KEEP,1073:KEEP,1081:KEEP,1089:KEEP,1097:KEEP,1105:KEEP,1113:KEEP,1121:KEEP,1129:KEEP,1137:KEEP,1145:KEEP,1153:KEEP,1161:KEEP,1169:KEEP,1177:KEEP,1185:KEEP,1193:KEEP,1201:KEEP,1209:KEEP,1217:KEEP,1225:KEEP,1233:KEEP,1241:KEEP,1249:KEEP,1257:KEEP,1265:KEEP,1273:KEEP,1281:KEEP,1289:KEEP,1297:KEEP,1305:KEEP,1313:KEEP,1321:KEEP,1329:KEEP,1337:KEEP,1345:KEEP,1353:KEEP,1361:KEEP,1369:KEEP,1377:KEEP,1385:KEEP,1393:KEEP,1401:KEEP,1409:KEEP,1417:KEEP,1425:KEEP,1433:KEEP	cpu4gen.h 的 CCPU 臂由 -DCCPU 选择。13 个关联声明返回 ISM32 与 c_reg.c 实定义逐一对应，见 abi.tsv。host/inc/insignia.h:58/69/77/82 的 IBOOL=int、ISM32=long、IUH=主机无符号整数，XP 原型不同。
+104	2	base/ccpu386/cpu4gen.h	-2326,760	+1502,464	117	413	PARTIAL	1505,1513,1521,1529,1537,1545,1553,1561,1569,1577,1585,1593,1601,1609,1617,1625,1633,1641,1649,1657,1665,1673,1681,1689,1697,1705,1713,1721,1729,1737,1745,1753,1761,1769,1777,1785,1793,1801,1809,1817,1825,1833,1841,1849,1857,1865,1873,1881,1889,1897,1905,1912,1920,1927,1934,1941,1948,1955,1962	1507:KEEP,1515:KEEP,1523:KEEP,1531:KEEP,1539:KEEP,1547:KEEP,1555:KEEP,1563:KEEP,1571:KEEP,1579:KEEP,1587:KEEP,1595:KEEP,1603:KEEP,1611:KEEP,1619:KEEP,1627:KEEP,1635:KEEP,1643:KEEP,1651:KEEP,1659:KEEP,1667:KEEP,1675:KEEP,1683:KEEP,1691:KEEP,1699:KEEP,1707:KEEP,1715:KEEP,1723:KEEP,1731:KEEP,1739:KEEP,1747:KEEP,1755:KEEP,1763:KEEP,1771:KEEP,1779:KEEP,1787:KEEP,1795:KEEP,1803:KEEP,1811:KEEP,1819:KEEP,1827:KEEP,1835:KEEP,1843:KEEP,1851:KEEP,1859:KEEP,1867:KEEP,1875:KEEP,1883:KEEP,1891:KEEP,1899:KEEP,1907:DROP,1914:KEEP,1922:DROP,1929:DROP,1936:DROP,1943:DROP,1950:DROP,1957:DROP	逐臂见 guards.tsv 对应物理点与 XP 范围
+122	1	base/ccpu386/fpu.c	-156,7	+156,7	1	1	KEEP	159		逐臂见 guards.tsv 对应物理点与 XP 范围
+122	2	base/ccpu386/fpu.c	-258,7	+258,7	1	1	KEEP	261		逐臂见 guards.tsv 对应物理点与 XP 范围
+122	3	base/ccpu386/fpu.c	-458,31	+458,9	2	24	KEEP	461	463:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+122	4	base/ccpu386/fpu.c	-1039,16	+1017,18	5	3	KEEP			CVTFPHI64:1018 接收 FPH*，host/inc/cfpu_def.h:11–16 FPH=double，FPHOST=FP64。通过 memcpy 读真实 FP64 对象的指数字段和两半尾数，避免用异类型聚合指针访问 double。M64I 在 3222 调用。
+122	5	base/ccpu386/fpu.c	-1060,7	+1040,7	1	1	KEEP			CVTFPHI64 1043 取同一 FP64.bits 的符号位，决定有符号 64 位转换，必须与 1027–1031 的指数和尾数同源。
+122	6	base/ccpu386/fpu.c	-1302,8	+1282,9	2	1	KEEP	1285	1287:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+122	7	base/ccpu386/fpu.c	-1753,20	+1734,9	2	13	KEEP	1737	1739:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+122	8	base/ccpu386/fpu.c	-1879,10	+1849,9	2	3	KEEP	1852	1854:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+122	9	base/ccpu386/fpu.c	-3249,7	+3218,8	2	1	KEEP			x87 FIST M64I→npx_rint:498 根据当前舍入控制得到 FPRes，再由 CVTFPHI64 取整数位。XP 直接取原始 TOSPtr 会跳过整数舍入。
+129	1	base/ccpu386/in.c	-87,11	+87,9	2	4	KEEP	90	92:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+133	1	base/ccpu386/into.c	-43,11	+43,9	2	4	KEEP	46	48:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+135	1	base/ccpu386/intx.c	-46,11	+46,9	2	4	KEEP	49	51:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+141	1	base/ccpu386/iret.c	-102,12	+102,9	2	5	KEEP	105	107:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+145	1	base/ccpu386/jmp.c	-43,10	+43,9	2	3	KEEP	46	48:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+145	2	base/ccpu386/jmp.c	-68,16	+67,9	2	9	KEEP	70	72:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+145	3	base/ccpu386/jmp.c	-146,11	+138,9	2	4	KEEP	141	143:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+157	1	base/ccpu386/lgdt.c	-34,10	+34,9	2	3	KEEP	37	39:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+157	2	base/ccpu386/lgdt.c	-45,17	+44,16	3	4	KEEP	47,54	56:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+157	3	base/ccpu386/lgdt.c	-63,6	+61,6	1	1	KEEP	64		逐臂见 guards.tsv 对应物理点与 XP 范围
+159	1	base/ccpu386/lidt.c	-35,10	+35,9	2	3	KEEP	38	40:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+159	2	base/ccpu386/lidt.c	-50,10	+49,9	2	3	KEEP	52	54:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+161	1	base/ccpu386/lldt.c	-51,7	+51,7	1	1	KEEP	54		逐臂见 guards.tsv 对应物理点与 XP 范围
+171	1	base/ccpu386/lxs.c	-39,11	+39,9	2	4	KEEP	42	44:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+171	2	base/ccpu386/lxs.c	-62,11	+60,9	2	4	KEEP	63	65:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+171	3	base/ccpu386/lxs.c	-85,11	+81,9	2	4	KEEP	84	86:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+171	4	base/ccpu386/lxs.c	-108,11	+102,9	2	4	KEEP	105	107:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+171	5	base/ccpu386/lxs.c	-131,11	+123,9	2	4	KEEP	126	128:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+173	1	base/ccpu386/mov.c	-124,6	+124,11	5	0	KEEP		131:KEEP	SPC486 开启时 MOV CR0 比较原 CR_STAT 和操作数，以 XOR 的位16检测 WP 变化。c_tlb:438 使用 access_check[GET_WP()]，快表已有的写权限必须失效；386 不选择此分支。
+185	1	base/ccpu386/ntstubs.c	-8,7	+8,7	1	1	KEEP			CCPU 下 ev_glue.c:52 定义 IHP Gdp，ntstubs 不能再定义同名全局量。gdpvar.h:1856 也声明此对象，删本地 extern 仅省一行，但四组 GCC 语法对照显示 printf 的 XP:27 诊断变为 26，直到 88 的首个 #line 前失去原位置。依据行号规则保留。
+185	2	base/ccpu386/ntstubs.c	-83,21	+83,19	5	7	KEEP	86	88:KEEP	base/system/rom.c:560 提供 copyROM，fpu.c:5911/5915 提供 initialise_npx、npx_reset。XP 三个 stub 也导出同名符号，static 只限制可见性，避免双定义。
+186	1	base/ccpu386/ntthread.c	-123,6	+123,15	9	0	OPEN			lifecycle.c:37/46/85 分别读取核查点深度、恢复前层数及退出条件，真实 level 由 193 增、220 减。BADID 返回 0 未见真实生产前置条件。UI 线程销毁时经 machine.c:502–503→SbTerminate→sb_midi.c:135 的退出检查可能查询没有执行线程上下文的 TLS；该流需 MIDI 排队取消与退出请求同时成立，尚需实证。CURRENT:29 要求保留有效销毁前验证。126 注释仅重述读操作，可撤。
+186	2	base/ccpu386/ntthread.c	-212,6	+221,16	10	0	PARTIAL			platform:587–594、lifecycle:40/90 检查 exit_requested 且栈深非零，等待失败 platform:132 在 HLT/BIOS idle 中同样有模拟栈。先将 level=1 再用 XP 220–221 pop 到最外层。224 空行额外可撤。
+186	3	base/ccpu386/ntthread.c	-220,13	+239,13	2	2	DROP			machine.c:184→c_main:4496 初始化 TLS，4659 setjmp(*ccpu386SimulatePtr()) 已经通过 140–143 BADID 与 177–181 空栈检查并在 193 level++。4665 同线程进入 ccpu，仅 756 直接 setjmp(*ccpu386ThrdExptnPtr())，绝无 NULL 恢复消费者。242、248 恢复 XP return ;，保留 143、181。
+190	1	base/ccpu386/out.c	-80,10	+80,9	2	3	KEEP	83	85:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+209	1	base/ccpu386/ret.c	-84,12	+84,9	2	5	KEEP	87	89:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+225	1	base/ccpu386/sgdt.c	-35,10	+35,9	2	3	KEEP	38	40:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+225	2	base/ccpu386/sgdt.c	-57,10	+56,9	2	3	KEEP	59	61:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+229	1	base/ccpu386/shld.c	-112,7	+112,7	1	1	KEEP	115		逐臂见 guards.tsv 对应物理点与 XP 范围
+233	1	base/ccpu386/shrd.c	-114,7	+114,7	1	1	KEEP	117		逐臂见 guards.tsv 对应物理点与 XP 范围
+235	1	base/ccpu386/sidt.c	-35,10	+35,9	2	3	KEEP	38	40:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+235	2	base/ccpu386/sidt.c	-58,10	+57,9	2	3	KEEP	60	62:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+270	1	base/ccpu386/zfrsrvd.c	-26,7	+26,7	1	1	KEEP	29		逐臂见 guards.tsv 对应物理点与 XP 范围
+270	2	base/ccpu386/zfrsrvd.c	-4825,6	+4825,24	18	0	KEEP		4845:KEEP	zfrsrvd:4847–4849 保存 NpxExceptionEIP、置 NpxIntrNeeded，c_main:3575–3577 至下一条 NPX 才消费。在此间 archive.c:119/196 必须连同待决位恢复本地 EIP。
+270	3	base/ccpu386/zfrsrvd.c	-4847,7	+4865,7	1	1	KEEP	4868		逐臂见 guards.tsv 对应物理点与 XP 范围
+270	4	base/ccpu386/zfrsrvd.c	-4863,6	+4881,8	2	0	KEEP			TakeNpxExceptionInt 的 IRQ13 可被从 PIC 屏蔽。GET_IF 仅控制 CPU 端，不能保证 ica_intack 返回有效向量，4884 阻止 (IU16)−1 进入 do_intrupt。
+272	1	base/comms/com.c	-13,17	+13,13	3	7	KEEP	16,20	22:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	2	base/comms/com.c	-31,7	+27,7	1	1	KEEP	30		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	3	base/comms/com.c	-55,18	+51,18	4	4	KEEP	56,65	58:KEEP	compat/devices/snapshot.h 提供 2142 后队列 ID 与串口状态体，archive.c:67/95/160/231 接到实际设备捕获和恢复。
+272	4	base/comms/com.c	-86,43	+82,9	2	36	PARTIAL	85	87:FIX	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	5	base/comms/com.c	-136,13	+98,9	2	6	KEEP	101	103:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	6	base/comms/com.c	-160,20	+118,17	4	7	KEEP	121,124,131	126:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	7	base/comms/com.c	-181,13	+136,9	2	6	KEEP	139	141:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	8	base/comms/com.c	-215,7	+166,7	1	1	KEEP	169		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	9	base/comms/com.c	-284,8	+235,7	1	2	KEEP	238		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	10	base/comms/com.c	-294,13	+244,13	3	3	KEEP	247,251	253:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	11	base/comms/com.c	-311,40	+261,9	2	33	KEEP	264	266:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	12	base/comms/com.c	-382,10	+301,7	1	4	KEEP	304		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	13	base/comms/com.c	-396,62	+312,9	2	55	KEEP	315	317:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	14	base/comms/com.c	-549,12	+412,9	2	5	KEEP	415	417:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	15	base/comms/com.c	-575,40	+435,9	2	33	KEEP	438	440:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	16	base/comms/com.c	-620,16	+449,16	3	3	KEEP	452,459	461:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	17	base/comms/com.c	-644,7	+473,7	1	1	KEEP	476		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	18	base/comms/com.c	-654,26	+483,9	2	19	PARTIAL	486	488:FIX	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	19	base/comms/com.c	-695,7	+507,7	1	1	KEEP			输入 ready 检测 用 compat/serial.c:252 host_com_ioctl 回写栈上对象。Win64 long 为 32 位，intptr_t 与宿主指针等宽，防止丢失对象地址高位。
+272	20	base/comms/com.c	-710,14	+522,9	2	7	KEEP	525	527:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	21	base/comms/com.c	-729,16	+536,9	2	9	KEEP	539	541:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	22	base/comms/com.c	-754,344	+554,9	2	337	KEEP	557	559:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	23	base/comms/com.c	-1100,7	+565,7	1	1	KEEP	568		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	24	base/comms/com.c	-1119,12	+584,9	2	5	KEEP	587	589:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	25	base/comms/com.c	-1153,54	+615,19	5	40	KEEP	618,623,630	625:KEEP	接收队列输入 ready 检测 用 compat/serial.c:252 host_com_ioctl 回写栈上对象。Win64 long 为 32 位，intptr_t 与宿主指针等宽，防止丢失对象地址高位。
+272	26	base/comms/com.c	-1219,37	+646,19	5	23	KEEP	649,656,659	651:KEEP,661:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	27	base/comms/com.c	-1258,24	+667,12	3	15	KEEP	670,673	675:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	28	base/comms/com.c	-1289,82	+686,40	11	53	KEEP	689,692,699,706,709,717,720	694:KEEP,703:KEEP,711:KEEP,722:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	29	base/comms/com.c	-1377,49	+732,16	4	37	KEEP	735,739,742	744:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	30	base/comms/com.c	-1446,68	+768,17	4	55	KEEP	771,776,779	781:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	31	base/comms/com.c	-1520,21	+791,12	3	12	KEEP	794,799	797:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	32	base/comms/com.c	-1546,18	+808,14	3	7	KEEP	811,816	818:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	33	base/comms/com.c	-1576,19	+834,12	3	10	KEEP	837,842	839:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	34	base/comms/com.c	-1598,7	+849,7	1	1	KEEP	852		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	35	base/comms/com.c	-1617,33	+868,19	4	18	KEEP	871,874,883	876:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	36	base/comms/com.c	-1673,16	+910,9	2	9	KEEP	913	915:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	37	base/comms/com.c	-1692,100	+922,37	10	73	KEEP	925,928,934,942,945,953	930:KEEP,936:KEEP,947:KEEP,955:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	38	base/comms/com.c	-1794,35	+961,19	5	21	KEEP	964,967,974	969:KEEP,976:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	39	base/comms/com.c	-1839,16	+990,9	2	9	KEEP	993	995:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	40	base/comms/com.c	-1856,24	+1000,12	3	15	KEEP	1003,1006	1008:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	41	base/comms/com.c	-1881,24	+1013,12	3	15	KEEP	1016,1019	1021:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	42	base/comms/com.c	-1928,127	+1048,14	2	115	KEEP	1051,1058		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	43	base/comms/com.c	-2058,127	+1065,13	4	118	KEEP	1068,1072	1074:KEEP	NEC_98 整臂未编译，保留 XP 对应 #else 进入 IBM PC 串口接收逻辑，首个外层不支持分支在 guards.tsv 列明。
+272	44	base/comms/com.c	-2237,78	+1130,16	4	66	PARTIAL	1133,1140	1135:KEEP,1142:FIX	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	45	base/comms/com.c	-2319,24	+1150,9	2	17	KEEP	1153	1155:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	46	base/comms/com.c	-2350,7	+1166,7	1	1	KEEP			调制解调器状态 用 compat/serial.c:252 host_com_ioctl 回写栈上对象。Win64 long 为 32 位，intptr_t 与宿主指针等宽，防止丢失对象地址高位。
+272	47	base/comms/com.c	-2466,22	+1282,9	2	15	KEEP	1285	1287:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	48	base/comms/com.c	-2507,10	+1310,9	2	3	KEEP	1313	1315:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	49	base/comms/com.c	-2518,27	+1320,9	2	20	KEEP	1323	1325:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	50	base/comms/com.c	-2555,9	+1339,9	2	2	KEEP	1342	1344:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	51	base/comms/com.c	-2583,53	+1367,9	2	46	KEEP	1370	1372:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	52	base/comms/com.c	-2639,54	+1379,13	3	44	KEEP	1382,1385	1388:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	53	base/comms/com.c	-2712,64	+1411,22	5	47	KEEP	1414,1422,1427	1416:KEEP,1429:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	54	base/comms/com.c	-2812,156	+1469,21	6	141	KEEP	1472,1477,1484	1474:KEEP,1479:KEEP,1486:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	55	base/comms/com.c	-2994,7	+1516,7	1	1	KEEP	1519		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	56	base/comms/com.c	-3004,7	+1526,7	1	1	KEEP	1529		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	57	base/comms/com.c	-3013,7	+1535,7	1	1	KEEP	1538		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	58	base/comms/com.c	-3024,7	+1546,7	1	1	KEEP	1549		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	59	base/comms/com.c	-3034,7	+1556,7	1	1	KEEP	1559		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	60	base/comms/com.c	-3043,7	+1565,7	1	1	KEEP	1568		逐臂见 guards.tsv 对应物理点与 XP 范围
+272	61	base/comms/com.c	-3054,12	+1576,9	2	5	KEEP	1579	1581:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	62	base/comms/com.c	-3067,34	+1586,9	2	27	KEEP	1589	1591:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	63	base/comms/com.c	-3157,34	+1651,9	2	27	KEEP	1654	1656:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	64	base/comms/com.c	-3402,127	+1871,46	9	90	KEEP	1874,1882,1888,1895,1901,1907,1911	1876:KEEP,1913:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	65	base/comms/com.c	-3548,9	+1936,9	2	2	PARTIAL	1939	1941:FIX	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	66	base/comms/com.c	-3593,14	+1981,9	2	7	KEEP	1984	1986:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	67	base/comms/com.c	-3622,38	+2005,23	6	21	KEEP	2008,2015,2018,2022	2010:KEEP,2024:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	68	base/comms/com.c	-3676,126	+2044,25	6	107	KEEP	2047,2055,2063	2049:KEEP,2057:KEEP,2065:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	69	base/comms/com.c	-3816,9	+2083,9	2	2	KEEP	2086	2088:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	70	base/comms/com.c	-3834,159	+2101,27	6	138	KEEP	2104,2108,2115,2120,2124	2110:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+272	71	base/comms/com.c	-3997,530	+2132,120	98	508	PARTIAL	2135	2137:DROP	archive.c:67/95 串口回调编码按 recv_char、do_wait_on_send 两地址区分，其他交并口等处理器；解码只接受两 ID，其余返回 NULL 继续识别。160/231 按 NUM_SERIAL_PORTS 保存恢复寄存器、事件状态、节拍及波特率索引。596 字段映射由 860 读入有符号 baud_index，550/633/846 用作 TX/RX_delay 索引，负数与 >=数组长度均须排除。
+273	1	base/comms/printer.c	-67,17	+67,13	3	7	KEEP	70,74	76:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	2	base/comms/printer.c	-87,10	+83,9	2	3	KEEP	86	88:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	3	base/comms/printer.c	-106,11	+101,13	3	1	KEEP	108	110:KEEP	compat/devices/snapshot.h 定义并口队列 ID 与状态体，archive.c:68/97/163/235 调用本单元扩展。
+273	4	base/comms/printer.c	-141,29	+138,9	2	22	KEEP	141	143:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	5	base/comms/printer.c	-198,20	+175,16	3	7	PARTIAL	178,187	181:FIX	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	6	base/comms/printer.c	-239,9	+212,9	2	2	PARTIAL	215	217:FIX	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	7	base/comms/printer.c	-262,28	+235,12	3	19	PARTIAL	238,241	243:FIX	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	8	base/comms/printer.c	-295,11	+252,13	2	0	PARTIAL		255:DROP,261:KEEP	行号影响见 lines.tsv 对应物理点
+273	9	base/comms/printer.c	-310,7	+269,7	1	1	KEEP	272		逐臂见 guards.tsv 对应物理点与 XP 范围
+273	10	base/comms/printer.c	-321,32	+280,12	3	23	PARTIAL	283,286	288:FIX	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	11	base/comms/printer.c	-363,8	+302,9	2	1	KEEP	307	305:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	12	base/comms/printer.c	-389,33	+329,25	6	14	KEEP	332,341,348	334:KEEP,343:KEEP,350:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	13	base/comms/printer.c	-435,8	+367,7	1	2	KEEP	370		逐臂见 guards.tsv 对应物理点与 XP 范围
+273	14	base/comms/printer.c	-446,9	+377,9	2	2	KEEP	380	382:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	15	base/comms/printer.c	-459,9	+390,9	2	2	KEEP	393	395:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	16	base/comms/printer.c	-477,24	+408,20	4	8	KEEP	411,417,422	424:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	17	base/comms/printer.c	-518,39	+445,9	2	32	KEEP	448	450:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	18	base/comms/printer.c	-558,59	+455,21	5	43	KEEP	458,463,470	460:KEEP,472:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	19	base/comms/printer.c	-622,16	+481,14	4	6	KEEP	484,489	486:KEEP,491:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	20	base/comms/printer.c	-645,40	+502,21	4	23	KEEP	505,510,517	519:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	21	base/comms/printer.c	-691,7	+529,7	1	1	KEEP	532		逐臂见 guards.tsv 对应物理点与 XP 范围
+273	22	base/comms/printer.c	-703,19	+541,19	4	4	KEEP	544,548,556	550:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	23	base/comms/printer.c	-728,10	+566,9	2	3	KEEP	569	571:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	24	base/comms/printer.c	-740,23	+577,16	3	10	KEEP	580,586	589:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	25	base/comms/printer.c	-776,7	+606,7	1	1	KEEP	609		逐臂见 guards.tsv 对应物理点与 XP 范围
+273	26	base/comms/printer.c	-789,7	+619,7	1	1	KEEP	622		逐臂见 guards.tsv 对应物理点与 XP 范围
+273	27	base/comms/printer.c	-817,52	+647,27	6	31	KEEP	650,655,662,668	652:KEEP,670:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	28	base/comms/printer.c	-872,13	+677,9	2	6	KEEP	680	682:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	29	base/comms/printer.c	-886,20	+687,9	2	13	KEEP	690	692:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	30	base/comms/printer.c	-908,17	+698,9	2	10	KEEP	701	703:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+273	31	base/comms/printer.c	-939,163	+721,89	60	134	PARTIAL	724,733,799,804,808	726:KEEP,735:DROP	archive.c:68/97 按 lpr_state_out_event 与 lpr_state_outa_event 识别并解码忙/应答两阶段事件，其他地址和 ID 返回 FALSE/NULL 交后续识别。163/235 按 NUM_PARALLEL_PORTS 保存恢复每端寄存器、状态、两个事件句柄和重试计数；原事件函数见 290/296。
+274	1	base/comms/printer_.c	-1,5	+1,7	2	0	KEEP	2	4:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+274	2	base/comms/printer_.c	-23,17	+25,13	3	7	KEEP	28,32	34:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+274	3	base/comms/printer_.c	-45,7	+43,7	1	1	KEEP	46		逐臂见 guards.tsv 对应物理点与 XP 范围
+274	4	base/comms/printer_.c	-64,11	+62,11	2	2	KEEP	65,69		逐臂见 guards.tsv 对应物理点与 XP 范围
+274	5	base/comms/printer_.c	-86,8	+84,9	2	1	PARTIAL	87	89:DROP	逐臂见 guards.tsv 对应物理点与 XP 范围
+274	6	base/comms/printer_.c	-111,23	+110,9	2	16	KEEP	113	115:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+274	7	base/comms/printer_.c	-203,44	+188,10	2	36	KEEP	191,195		逐臂见 guards.tsv 对应物理点与 XP 范围
+275	1	base/comms/rs232_io.c	-12,17	+12,13	3	7	KEEP	15,19	21:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+275	2	base/comms/rs232_io.c	-47,7	+43,7	1	1	KEEP	46		逐臂见 guards.tsv 对应物理点与 XP 范围
+275	3	base/comms/rs232_io.c	-58,7	+54,7	1	1	KEEP	57		逐臂见 guards.tsv 对应物理点与 XP 范围
+275	4	base/comms/rs232_io.c	-83,16	+79,9	2	9	KEEP	82	84:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+276	1	base/cvidc/ev_glue.c	-27,11	+27,12	2	1	KEEP			gdp_slots.h:5 引入 gdp_state.h 与主机槽宏。尖括号按产品 include 顺序选择 base/ccpu386/evid_c.h:88 的 void *video_base_ls0，与 gdp_state.c:3 一致；引号选邻近 cvidc/evid_c.h:88 的 IU32 video_base_lin_addr，x64 聚合布局不同。
+276	2	base/cvidc/ev_glue.c	-769,8	+770,7	1	2	KEEP	773		逐臂见 guards.tsv 对应物理点与 XP 范围
+276	3	base/cvidc/ev_glue.c	-789,7	+789,7	1	1	KEEP			machine.c:151 setup_global_data_ptr → compat/cvidc/gdp_state.c:83 分配带 magic 的专用状态体，gdp_slots.h 将原 4 字节间距的 GDP 索引映射到宿主槽，XP host_malloc(64*1024) 不创建该状态。
+284	1	base/cvidc/j_c_lang.h	-40,10	+40,7	2	5	KEEP	43	45:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围
+286	1	base/cvidc/sas4gen.h	-123,714	+123,438	109	385	PARTIAL	126,134,142,150,158,166,174,182,190,198,206,214,222,230,238,246,254,262,270,278,286,294,302,310,318,326,334,342,350,358,366,374,382,390,398,406,414,422,430,438,446,454,462,470,478,486,494,502,509,517,525,533,541,549,557	128:KEEP,136:KEEP,144:KEEP,152:KEEP,160:KEEP,168:KEEP,176:KEEP,184:KEEP,192:KEEP,200:KEEP,208:KEEP,216:KEEP,224:KEEP,232:KEEP,240:KEEP,248:KEEP,256:KEEP,264:KEEP,272:KEEP,280:KEEP,288:KEEP,296:KEEP,304:KEEP,312:KEEP,320:KEEP,328:KEEP,336:KEEP,344:KEEP,352:KEEP,360:KEEP,368:KEEP,376:KEEP,384:KEEP,392:KEEP,400:KEEP,408:KEEP,416:KEEP,424:KEEP,432:KEEP,440:KEEP,448:KEEP,456:KEEP,464:KEEP,472:KEEP,480:KEEP,488:KEEP,496:KEEP,504:DROP,511:KEEP,519:KEEP,527:KEEP,535:KEEP,543:KEEP,551:KEEP	逐臂见 guards.tsv 对应物理点与 XP 范围

@@ -1,0 +1,21 @@
+dir	file	profile	directive	physical	before_logical	after_logical	xp	code
+53	base/ccpu386/c_main.c	x86-spc486	3878	3882	4011	4010	4010	{ cpu_calibration_count++; if (cpu_heartbeat != 0) { if ((--cpu_heartbeat) =
+53	base/ccpu386/c_main.c	x86-spc486	3885	3886	4015	4011	4011	}
+53	base/ccpu386/c_main.c	x86-spc486	3885	3887	4016	4012	4012	quick_mode =
+53	base/ccpu386/c_main.c	x86-spc486	3885	3893	4022	4018	4018	case 0xf5:
+53	base/ccpu386/c_main.c	x86-spc486	4074	4076	4203	4203	4203	goto NEXT_INST;
+53	base/ccpu386/c_main.c	x86-spc386	3878	3882	4011	4010	4010	{ cpu_calibration_count++; if (cpu_heartbeat != 0) { if ((--cpu_heartbeat) =
+53	base/ccpu386/c_main.c	x86-spc386	3885	3886	4015	4011	4011	}
+53	base/ccpu386/c_main.c	x86-spc386	3885	3887	4016	4012	4012	quick_mode =
+53	base/ccpu386/c_main.c	x86-spc386	3885	3893	4022	4018	4018	case 0xf5:
+53	base/ccpu386/c_main.c	x86-spc386	4074	4076	4203	4203	4203	goto NEXT_INST;
+53	base/ccpu386/c_main.c	x64-spc486	3878	3882	4011	4010	4010	{ cpu_calibration_count++; if (cpu_heartbeat != 0) { if ((--cpu_heartbeat) =
+53	base/ccpu386/c_main.c	x64-spc486	3885	3886	4015	4011	4011	}
+53	base/ccpu386/c_main.c	x64-spc486	3885	3887	4016	4012	4012	quick_mode =
+53	base/ccpu386/c_main.c	x64-spc486	3885	3893	4022	4018	4018	case 0xf5:
+53	base/ccpu386/c_main.c	x64-spc486	4074	4076	4203	4203	4203	goto NEXT_INST;
+53	base/ccpu386/c_main.c	x64-spc386	3878	3882	4011	4010	4010	{ cpu_calibration_count++; if (cpu_heartbeat != 0) { if ((--cpu_heartbeat) =
+53	base/ccpu386/c_main.c	x64-spc386	3885	3886	4015	4011	4011	}
+53	base/ccpu386/c_main.c	x64-spc386	3885	3887	4016	4012	4012	quick_mode =
+53	base/ccpu386/c_main.c	x64-spc386	3885	3893	4022	4018	4018	case 0xf5:
+53	base/ccpu386/c_main.c	x64-spc386	4074	4076	4203	4203	4203	goto NEXT_INST;

@@ -626,7 +626,10 @@ set(chain2_marker_count 0)
 foreach(unit IN ITEMS 016 017 018 019 020)
     file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/sevid${unit}.c"
         chain2_rules)
-    string(REGEX MATCHALL "dispatch the existing selected marker\\." markers "${chain2_rules}")
+    string(REPLACE ";" "" marker_source "${chain2_rules}")
+    string(REGEX MATCHALL
+        "r21\\)\\) = \\(IS32\\)\\((1356|1360|1364)\\)[\r\n]+[^\r\n]+[\r\n]+[^\r\n]*softpc_gdp_rule_slot[^\r\n]*\\(r21\\)[^\r\n]*\\(v1,v2,v3,v4\\)"
+        markers "${marker_source}")
     list(LENGTH markers marker_count)
     math(EXPR chain2_marker_count "${chain2_marker_count} + ${marker_count}")
     if(chain2_rules MATCHES "IS32\\)\\(1340\\)")

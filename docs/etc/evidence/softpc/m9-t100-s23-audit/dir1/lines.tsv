@@ -1,0 +1,550 @@
+dir	hunk	file	physical	operand	decision	witness_pc	witness_xp	without	command	proof
+1	2	base/bios/bootstra.c	51	57	KEEP	58	63	57	4	同源发射位置
+1	3	base/bios/bootstra.c	72	85	KEEP	89	101	93	4	同源发射位置
+1	5	base/bios/bootstra.c	104	124	KEEP	152	171	163	4	同源发射位置
+3	1	base/bios/cmos_bis.c	41	46	KEEP	154	158	153	4	同源发射位置
+4	1	base/bios/equipmnt.c	26	31	KEEP	48	52	47	4	同源发射位置
+5	1	base/bios/mem_size.c	23	28	KEEP	48	52	47	4	同源发射位置
+6	1	base/bios/reset.c	24	29	KEEP	92	96	91	4	同源发射位置
+6	3	base/bios/reset.c	111	116	KEEP	127	131	130	4	同源发射位置
+6	4	base/bios/reset.c	151	169	KEEP	163	180	166	4	同源发射位置
+6	6	base/bios/reset.c	173	327	KEEP	195	348	211	4	同源发射位置
+6	7	base/bios/reset.c	210	372	KEEP	253	414	405	4	同源发射位置
+6	8	base/bios/reset.c	304	482	KEEP	305	482	465	4	同源发射位置
+6	8	base/bios/reset.c	311	492	KEEP	358	538	534	4	同源发射位置
+6	11	base/bios/reset.c	370	670	KEEP	546	845	725	4	同源发射位置
+6	16	base/bios/reset.c	570	870	KEEP	580	879	878	4	同源发射位置
+6	17	base/bios/reset.c	610	912	KEEP	617	918	915	4	同源发射位置
+6	18	base/bios/reset.c	621	927	KEEP	622	927	922	4	同源发射位置，短行所在匹配块 320 行
+6	19	base/bios/reset.c	643	950	KEEP	650	956	954	4	同源发射位置
+6	20	base/bios/reset.c	672	979	KEEP	673	979	978	4	同源发射位置
+6	21	base/bios/reset.c	692	1011	KEEP	699	1017	1004	4	同源发射位置
+6	23	base/bios/reset.c	739	1063	KEEP	741	1064	1058	4	同源发射位置
+6	23	base/bios/reset.c	747	1071	KEEP	775	1098	1097	4	同源发射位置
+6	26	base/bios/reset.c	834	1175	KEEP	887	1227	1209	4	同源发射位置
+6	31	base/bios/reset.c	913	1286	KEEP	920	1292	1259	4	同源发射位置
+6	32	base/bios/reset.c	927	1301	KEEP	953	1326	1324	4	同源发射位置
+7	1	base/bios/rom_basc.c	19	24	KEEP	40	44	39	4	同源发射位置
+8	1	base/bios/slave_bs.c	40	45	KEEP	65	69	64	4	同源发射位置
+9	1	base/bios/tape_io.c	4	7	KEEP	5	7	4	4	同源发射位置
+9	2	base/bios/tape_io.c	26	33	KEEP	58	64	59	4	同源发射位置
+9	4	base/bios/tape_io.c	63	78	KEEP	71	85	76	4	同源发射位置
+9	6	base/bios/tape_io.c	99	114	KEEP	106	120	119	4	同源发射位置
+9	9	base/bios/tape_io.c	139	156	KEEP	144	160	157	4	同源发射位置
+9	9	base/bios/tape_io.c	149	248	KEEP	156	254	171	4	同源发射位置
+9	10	base/bios/tape_io.c	162	271	KEEP	178	286	275	4	同源发射位置
+9	11	base/bios/tape_io.c	191	302	KEEP	193	303	300	4	同源发射位置
+9	12	base/bios/tape_io.c	208	319	KEEP	212	322	321	4	同源发射位置
+9	13	base/bios/tape_io.c	273	384	KEEP	276	386	385	4	同源发射位置
+9	13	base/bios/tape_io.c	282	393	KEEP	284	394	393	4	同源发射位置
+9	14	base/bios/tape_io.c	306	428	KEEP	307	428	416	4	同源发射位置
+9	14	base/bios/tape_io.c	314	442	KEEP	319	446	439	4	同源发射位置
+26	1	base/ccpu386/bound.c	40	44	KEEP	69	72	68	4	同源发射位置
+47	2	base/ccpu386/c_debug.c	76	74	KEEP	78	75	77	4	同源发射位置
+47	3	base/ccpu386/c_debug.c	315	271	KEEP	388	343	384	4	同源发射位置
+47	4	base/ccpu386/c_debug.c	390	344	KEEP	404	357	358	4	同源发射位置
+48	1	base/ccpu386/c_debug.h	20	18	KEEP	25	22	24	x64 c_debug.c	同源发射位置
+51	2	base/ccpu386/c_intr.c	229	238	KEEP	241	249	240	4	同源发射位置
+51	3	base/ccpu386/c_intr.c	248	257	KEEP	249	257	256	4	同源发射位置
+51	3	base/ccpu386/c_intr.c	256	266	KEEP	278	287	285	4	同源发射位置
+51	4	base/ccpu386/c_intr.c	319	329	KEEP	320	329	328	4	同源发射位置
+51	4	base/ccpu386/c_intr.c	327	338	KEEP	345	355	353	4	同源发射位置
+51	5	base/ccpu386/c_intr.c	393	404	KEEP	405	415	414	4	同源发射位置
+51	7	base/ccpu386/c_intr.c	449	461	KEEP	467	478	476	4	同源发射位置
+51	8	base/ccpu386/c_intr.c	482	506	KEEP	486	509	496	4	同源发射位置
+53	3	base/ccpu386/c_main.c	213	204	KEEP	216	206	215	4	同源发射位置
+53	3	base/ccpu386/c_main.c	221	212	KEEP	227	217	216	4	同源发射位置
+53	5	base/ccpu386/c_main.c	301	305	KEEP	317	320	306	4	同源发射位置
+53	6	base/ccpu386/c_main.c	330	336	KEEP	379	384	381	4	同源发射位置
+53	8	base/ccpu386/c_main.c	507	497	KEEP	509	498	513	4	同源发射位置
+53	9	base/ccpu386/c_main.c	531	545	KEEP	566	579	554	4	同源发射位置
+53	11	base/ccpu386/c_main.c	592	598	KEEP	593	598	605	4	同源发射位置
+53	11	base/ccpu386/c_main.c	597	607	KEEP	612	621	616	4	同源发射位置
+53	12	base/ccpu386/c_main.c	624	638	KEEP	722	735	730	4	同源发射位置
+53	14	base/ccpu386/c_main.c	752	767	KEEP				4	XP:770 setjmp(ccpu386ThrdExptnPtr()) 对应本地 756 解引用同一 jmp_buf 后执行，现为 770，撤后 768。与 XP:768 同注释，跨行号命中的原调用作 ABI 修正。
+53	14	base/ccpu386/c_main.c	764	783	KEEP	766	784	779	4	同源发射位置
+53	14	base/ccpu386/c_main.c	792	796	KEEP	796	799	813	4	同源发射位置
+53	15	base/ccpu386/c_main.c	803	807	KEEP	961	964	963	4	同源发射位置
+53	17	base/ccpu386/c_main.c	1249	1254	KEEP	1261	1265	1263	4	同源发射位置
+53	19	base/ccpu386/c_main.c	1401	1406	KEEP	1784	1788	1787	4	同源发射位置
+53	30	base/ccpu386/c_main.c	2315	2362	KEEP	2317	2363	2320	4	同源发射位置，短行所在匹配块 315 行，相邻 2317→2363 CANCEL_HOST_IP();
+53	30	base/ccpu386/c_main.c	2322	2387	KEEP	2483	2547	2528	4	同源发射位置
+53	32	base/ccpu386/c_main.c	2770	2847	KEEP	2951	3027	3014	4	同源发射位置
+53	33	base/ccpu386/c_main.c	3243	3324	KEEP	3245	3325	3320	4	同源发射位置
+53	33	base/ccpu386/c_main.c	3252	3340	KEEP	3301	3388	3380	4	同源发射位置
+53	34	base/ccpu386/c_main.c	3417	3511	KEEP	3537	3630	3623	4	同源发射位置
+53	35	base/ccpu386/c_main.c	3584	3680	KEEP	3587	3682	3679	4	同源发射位置
+53	36	base/ccpu386/c_main.c	3603	3724	KEEP	3654	3774	3748	4	同源发射位置
+53	40	base/ccpu386/c_main.c	3677	3806	KEEP	3696	3824	3815	4	同源发射位置
+53	48	base/ccpu386/c_main.c	3878	4008	FIX	3882	4010	4009	4	4008→4007，3883–3884 合并为同一行 if 条件，等待后新增 #line 4011。四配置验证 QUICK_EVENT_TICK 4011→4010，闭合括号 4015→4011，quick_mode 4016→4012，case 0xf5 4022→4018，4076 仍指 4203。此联合修正不减少 XP 行数。
+53	49	base/ccpu386/c_main.c	4074	4202	KEEP	4090	4217	4218	4	同源发射位置
+53	50	base/ccpu386/c_main.c	4209	4332	KEEP	4234	4356	4360	4	同源发射位置
+53	54	base/ccpu386/c_main.c	4280	4402	DROP	4282	4403	4403	4	P45 后入行已相等
+53	55	base/ccpu386/c_main.c	4309	4487	KEEP	4311	4488	4431	4	同源发射位置
+53	55	base/ccpu386/c_main.c	4322	4498	KEEP	4394	4569	4570	4	同源发射位置
+53	58	base/ccpu386/c_main.c	4473	4641	KEEP	4488	4655	4662	4	同源发射位置
+53	59	base/ccpu386/c_main.c	4493	4683	KEEP	4516	4705	4682	4	同源发射位置
+53	61	base/ccpu386/c_main.c	4558	4741	KEEP	4560	4742	4748	4	同源发射位置
+53	62	base/ccpu386/c_main.c	4602	4783	KEEP	4603	4783	4784	4	同源发射位置
+53	63	base/ccpu386/c_main.c	4635	4816	KEEP	4655	4835	4834	4	同源发射位置
+53	65	base/ccpu386/c_main.c	4676	4855	KEEP	4678	4856	4857	4	同源发射位置
+53	66	base/ccpu386/c_main.c	4697	4887	KEEP	4698	4887	4875	4	同源发射位置，短行所在匹配块 27 行
+53	66	base/ccpu386/c_main.c	4703	4922	KEEP	4719	4937	4907	4	同源发射位置
+54	2	base/ccpu386/c_main.h	170	179	KEEP	194	202	193	x64 aaa.c	同源发射位置
+55	1	base/ccpu386/c_mem.h	28	29	KEEP	32	32	31	x64 c_addr.c	同源发射位置
+55	2	base/ccpu386/c_mem.h	43	45	KEEP	44	45	43	x64 c_addr.c	同源发射位置
+55	3	base/ccpu386/c_mem.h	55	66	KEEP	57	67	57	x64 c_addr.c	同源发射位置
+60	1	base/ccpu386/c_oprnd.h	208	202	KEEP	209	202	208	x64 c_main.c	同源发射位置
+60	2	base/ccpu386/c_oprnd.h	218	210	KEEP	220	211	212	x64 c_main.c	同源发射位置
+60	3	base/ccpu386/c_oprnd.h	235	225	KEEP	237	226	227	x64 c_main.c	同源发射位置
+60	4	base/ccpu386/c_oprnd.h	256	244	KEEP	258	245	246	x64 c_main.c	同源发射位置
+60	5	base/ccpu386/c_oprnd.h	285	271	KEEP	287	272	273	x64 c_main.c	同源发射位置
+60	6	base/ccpu386/c_oprnd.h	722	708	KEEP	723	708	707	x64 c_main.c	同源发射位置
+60	7	base/ccpu386/c_oprnd.h	770	756	KEEP	771	756	755	x64 c_main.c	同源发射位置
+60	8	base/ccpu386/c_oprnd.h	1072	1058	KEEP	1073	1058	1057	x64 c_main.c	同源发射位置
+61	1	base/ccpu386/c_page.c	72	74	KEEP	122	123	121	4	同源发射位置
+62	1	base/ccpu386/c_page.h	202	224	KEEP	204	225	203	x64 ccpusas4.c	同源发射位置
+65	1	base/ccpu386/c_reg.c	42	52	KEEP	745	754	744	4	同源发射位置
+66	1	base/ccpu386/c_reg.h	391	404	KEEP	392	404	391	x64 aaa.c	同源发射位置
+69	1	base/ccpu386/c_stack.c	33	37	KEEP	56	59	55	4	同源发射位置
+69	2	base/ccpu386/c_stack.c	260	309	KEEP	285	333	287	4	同源发射位置
+69	3	base/ccpu386/c_stack.c	302	387	KEEP	391	475	438	4	同源发射位置
+70	1	base/ccpu386/c_stack.h	89	94	KEEP	91	95	90	x64 aaa.c	同源发射位置
+70	2	base/ccpu386/c_stack.h	101	110	KEEP	104	112	107	x64 aaa.c	同源发射位置
+71	2	base/ccpu386/c_tlb.c	180	124	KEEP	298	241	297	4	同源发射位置
+71	3	base/ccpu386/c_tlb.c	585	530	KEEP	590	534	532	4	同源发射位置
+71	3	base/ccpu386/c_tlb.c	594	540	KEEP	743	688	686	4	同源发射位置
+71	4	base/ccpu386/c_tlb.c	862	809	KEEP	867	813	811	4	同源发射位置
+71	4	base/ccpu386/c_tlb.c	871	820	KEEP	895	843	840	4	同源发射位置
+73	1	base/ccpu386/c_tsksw.c	30	29	KEEP	127	125	126	4	同源发射位置
+73	2	base/ccpu386/c_tsksw.c	291	290	KEEP	327	325	324	4	同源发射位置
+73	3	base/ccpu386/c_tsksw.c	343	342	KEEP	420	418	417	4	同源发射位置
+73	4	base/ccpu386/c_tsksw.c	509	506	KEEP	529	525	526	4	同源发射位置
+73	5	base/ccpu386/c_tsksw.c	569	569	KEEP	580	579	575	4	同源发射位置
+75	1	base/ccpu386/c_xcptn.c	164	167	KEEP	167	169	166	4	同源发射位置
+75	2	base/ccpu386/c_xcptn.c	190	197	KEEP	208	214	209	4	同源发射位置
+75	4	base/ccpu386/c_xcptn.c	245	257	KEEP	291	302	296	4	同源发射位置
+75	6	base/ccpu386/c_xcptn.c	300	317	KEEP	314	330	324	4	同源发射位置
+75	8	base/ccpu386/c_xcptn.c	356	378	KEEP	376	397	391	4	同源发射位置
+75	10	base/ccpu386/c_xcptn.c	415	443	KEEP	434	461	454	4	同源发射位置
+75	12	base/ccpu386/c_xcptn.c	555	589	KEEP	568	601	594	4	同源发射位置
+77	2	base/ccpu386/c_xfer.c	156	174	KEEP	283	300	282	4	同源发射位置
+81	1	base/ccpu386/call.c	45	47	KEEP	65	66	64	4	同源发射位置
+81	2	base/ccpu386/call.c	90	95	KEEP	122	126	122	4	同源发射位置
+81	3	base/ccpu386/call.c	197	204	KEEP	242	248	245	4	同源发射位置
+81	5	base/ccpu386/call.c	264	279	KEEP	297	311	302	4	同源发射位置
+81	7	base/ccpu386/call.c	319	342	KEEP	333	355	346	4	同源发射位置
+86	1	base/ccpu386/ccpusas4.c	28	33	KEEP	39	43	38	4	同源发射位置
+86	3	base/ccpu386/ccpusas4.c	138	139	KEEP	140	140	143	4	同源发射位置
+86	4	base/ccpu386/ccpusas4.c	301	284	KEEP	1071	1053	1070	4	同源发射位置
+86	8	base/ccpu386/ccpusas4.c	1300	1285	KEEP	1301	1285	1282	4	同源发射位置
+86	9	base/ccpu386/ccpusas4.c	1332	1317	KEEP	1411	1395	1394	4	同源发射位置
+86	10	base/ccpu386/ccpusas4.c	1450	1435	KEEP	1823	1807	1806	4	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	193	199	KEEP	196	201	195	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	201	212	KEEP	204	214	208	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	209	225	KEEP	212	227	221	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	217	238	KEEP	220	240	234	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	225	251	KEEP	228	253	247	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	233	264	KEEP	236	266	260	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	241	277	KEEP	244	279	273	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	249	290	KEEP	252	292	286	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	257	303	KEEP	260	305	299	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	265	316	KEEP	268	318	312	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	273	329	KEEP	276	331	325	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	281	342	KEEP	284	344	338	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	289	355	KEEP	292	357	351	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	297	368	KEEP	300	370	364	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	305	381	KEEP	308	383	377	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	313	394	KEEP	316	396	390	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	321	409	KEEP	324	411	403	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	329	424	KEEP	332	426	418	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	337	439	KEEP	340	441	433	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	345	454	KEEP	348	456	448	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	353	469	KEEP	356	471	463	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	361	484	KEEP	364	486	478	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	369	499	KEEP	372	501	493	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	377	514	KEEP	380	516	508	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	385	529	KEEP	388	531	523	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	393	544	KEEP	396	546	538	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	401	559	KEEP	404	561	553	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	409	574	KEEP	412	576	568	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	417	589	KEEP	420	591	583	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	425	604	KEEP	428	606	598	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	433	619	KEEP	436	621	613	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	441	634	KEEP	444	636	628	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	449	649	KEEP	452	651	643	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	457	664	KEEP	460	666	658	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	465	679	KEEP	468	681	673	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	473	694	KEEP	476	696	688	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	481	707	KEEP	484	709	703	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	489	720	KEEP	492	722	716	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	497	735	KEEP	500	737	729	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	505	750	KEEP	508	752	744	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	513	763	KEEP	516	765	759	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	521	776	KEEP	525	779	773	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	529	789	KEEP	533	792	786	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	537	802	KEEP	541	805	799	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	545	815	KEEP	549	818	812	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	553	828	KEEP	556	830	824	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	561	841	KEEP	564	843	837	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	569	854	KEEP	572	856	850	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	577	867	KEEP	580	869	863	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	585	880	KEEP	588	882	876	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	593	893	KEEP	596	895	889	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	601	906	KEEP	604	908	902	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	609	919	KEEP	612	921	915	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	617	932	KEEP	620	934	928	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	625	945	KEEP	628	947	941	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	633	958	KEEP	636	960	954	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	641	971	KEEP	644	973	967	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	649	984	KEEP	652	986	980	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	657	997	KEEP	660	999	993	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	665	1010	KEEP	668	1012	1006	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	673	1023	KEEP	676	1025	1019	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	681	1036	KEEP	684	1038	1032	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	689	1049	KEEP	692	1051	1045	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	697	1062	KEEP	700	1064	1058	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	705	1075	KEEP	708	1077	1071	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	713	1088	KEEP	716	1090	1084	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	721	1101	KEEP	724	1103	1097	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	729	1114	KEEP	732	1116	1110	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	737	1127	KEEP	740	1129	1123	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	745	1140	KEEP	748	1142	1136	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	753	1153	KEEP	756	1155	1149	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	761	1166	KEEP	764	1168	1162	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	769	1179	KEEP	772	1181	1175	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	777	1192	KEEP	780	1194	1188	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	785	1205	KEEP	788	1207	1201	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	793	1218	KEEP	796	1220	1214	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	801	1231	KEEP	804	1233	1227	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	809	1244	KEEP	812	1246	1240	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	817	1257	KEEP	820	1259	1253	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	825	1270	KEEP	828	1272	1266	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	833	1283	KEEP	836	1285	1279	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	841	1296	KEEP	844	1298	1292	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	849	1309	KEEP	852	1311	1305	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	857	1322	KEEP	860	1324	1318	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	865	1335	KEEP	868	1337	1331	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	873	1348	KEEP	876	1350	1344	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	881	1361	KEEP	884	1363	1357	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	889	1374	KEEP	892	1376	1370	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	897	1387	KEEP	900	1389	1383	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	905	1400	KEEP	908	1402	1396	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	913	1413	KEEP	916	1415	1409	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	921	1426	KEEP	924	1428	1422	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	929	1439	KEEP	932	1441	1435	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	937	1452	KEEP	940	1454	1448	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	945	1465	KEEP	948	1467	1461	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	953	1478	KEEP	956	1480	1474	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	961	1491	KEEP	964	1493	1487	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	969	1504	KEEP	972	1506	1500	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	977	1517	KEEP	980	1519	1513	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	985	1530	KEEP	988	1532	1526	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	993	1543	KEEP	996	1545	1539	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1001	1556	KEEP	1004	1558	1552	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1009	1569	KEEP	1012	1571	1565	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1017	1582	KEEP	1020	1584	1578	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1025	1595	KEEP	1028	1597	1591	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1033	1608	KEEP	1036	1610	1604	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1041	1621	KEEP	1044	1623	1617	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1049	1634	KEEP	1052	1636	1630	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1057	1647	KEEP	1060	1649	1643	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1065	1660	KEEP	1068	1662	1656	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1073	1673	KEEP	1076	1675	1669	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1081	1686	KEEP	1084	1688	1682	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1089	1699	KEEP	1092	1701	1695	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1097	1712	KEEP	1101	1715	1709	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1105	1725	KEEP	1109	1728	1722	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1113	1738	KEEP	1117	1741	1735	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1121	1751	KEEP	1125	1754	1748	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1129	1764	KEEP	1133	1767	1761	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1137	1777	KEEP	1141	1780	1774	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1145	1790	KEEP	1149	1793	1787	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1153	1803	KEEP	1157	1806	1800	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1161	1816	KEEP	1165	1819	1813	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1169	1829	KEEP	1172	1831	1825	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1177	1842	KEEP	1180	1844	1838	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1185	1855	KEEP	1188	1857	1851	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1193	1868	KEEP	1196	1870	1864	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1201	1881	KEEP	1204	1883	1877	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1209	1894	KEEP	1212	1896	1890	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1217	1907	KEEP	1220	1909	1903	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1225	1920	KEEP	1228	1922	1916	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1233	1933	KEEP	1236	1935	1929	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1241	1946	KEEP	1244	1948	1942	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1249	1959	KEEP	1252	1961	1955	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1257	1972	KEEP	1260	1974	1968	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1265	1985	KEEP	1268	1987	1981	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1273	1998	KEEP	1276	2000	1994	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1281	2011	KEEP	1284	2013	2007	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1289	2024	KEEP	1292	2026	2020	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1297	2037	KEEP	1300	2039	2033	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1305	2050	KEEP	1308	2052	2046	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1313	2063	KEEP	1316	2065	2059	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1321	2076	KEEP	1324	2078	2072	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1329	2089	KEEP	1332	2091	2085	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1337	2102	KEEP	1340	2104	2098	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1345	2115	KEEP	1348	2117	2111	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1353	2128	KEEP	1356	2130	2124	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1361	2141	KEEP	1364	2143	2137	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1369	2154	KEEP	1372	2156	2150	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1377	2167	KEEP	1380	2169	2163	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1385	2180	KEEP	1388	2182	2176	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1393	2193	KEEP	1396	2195	2189	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1401	2206	KEEP	1404	2208	2202	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1409	2219	KEEP	1412	2221	2215	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1417	2232	KEEP	1420	2234	2228	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1425	2245	KEEP	1428	2247	2241	x64 debug_memory.c	同源发射位置
+104	1	base/ccpu386/cpu4gen.h	1433	2258	KEEP	1435	2259	2253	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1507	2337	KEEP	1510	2339	2333	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1515	2350	KEEP	1518	2352	2346	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1523	2363	KEEP	1526	2365	2359	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1531	2376	KEEP	1534	2378	2372	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1539	2389	KEEP	1542	2391	2385	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1547	2402	KEEP	1550	2404	2398	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1555	2415	KEEP	1558	2417	2411	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1563	2428	KEEP	1566	2430	2424	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1571	2441	KEEP	1574	2443	2437	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1579	2454	KEEP	1582	2456	2450	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1587	2467	KEEP	1590	2469	2463	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1595	2480	KEEP	1598	2482	2476	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1603	2493	KEEP	1606	2495	2489	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1611	2506	KEEP	1614	2508	2502	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1619	2519	KEEP	1622	2521	2515	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1627	2532	KEEP	1630	2534	2528	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1635	2545	KEEP	1638	2547	2541	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1643	2558	KEEP	1646	2560	2554	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1651	2571	KEEP	1654	2573	2567	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1659	2584	KEEP	1662	2586	2580	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1667	2597	KEEP	1670	2599	2593	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1675	2610	KEEP	1678	2612	2606	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1683	2623	KEEP	1686	2625	2619	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1691	2636	KEEP	1694	2638	2632	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1699	2649	KEEP	1702	2651	2645	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1707	2662	KEEP	1710	2664	2658	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1715	2675	KEEP	1718	2677	2671	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1723	2688	KEEP	1726	2690	2684	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1731	2701	KEEP	1734	2703	2697	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1739	2714	KEEP	1742	2716	2710	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1747	2727	KEEP	1750	2729	2723	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1755	2740	KEEP	1758	2742	2736	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1763	2753	KEEP	1766	2755	2749	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1771	2766	KEEP	1774	2768	2762	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1779	2779	KEEP	1782	2781	2775	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1787	2792	KEEP	1790	2794	2788	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1795	2805	KEEP	1798	2807	2801	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1803	2818	KEEP	1806	2820	2814	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1811	2831	KEEP	1814	2833	2827	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1819	2844	KEEP	1822	2846	2840	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1827	2857	KEEP	1830	2859	2853	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1835	2870	KEEP	1838	2872	2866	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1843	2883	KEEP	1846	2885	2879	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1851	2896	KEEP	1854	2898	2892	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1859	2909	KEEP	1862	2911	2905	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1867	2922	KEEP	1870	2924	2918	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1875	2935	KEEP	1878	2937	2931	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1883	2948	KEEP	1886	2950	2944	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1891	2961	KEEP	1894	2963	2957	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1899	2974	KEEP	1902	2976	2970	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1907	2987	DROP				P48	1914 在展开前接管
+104	2	base/ccpu386/cpu4gen.h	1914	2999	KEEP	1917	3001	2995	x64 debug_memory.c	同源发射位置
+104	2	base/ccpu386/cpu4gen.h	1922	3012	DROP				P48	至 EOF 无其支配的产出
+104	2	base/ccpu386/cpu4gen.h	1929	3024	DROP				P48	至 EOF 无其支配的产出
+104	2	base/ccpu386/cpu4gen.h	1936	3036	DROP				P48	至 EOF 无其支配的产出
+104	2	base/ccpu386/cpu4gen.h	1943	3048	DROP				P48	至 EOF 无其支配的产出
+104	2	base/ccpu386/cpu4gen.h	1950	3060	DROP				P48	至 EOF 无其支配的产出
+104	2	base/ccpu386/cpu4gen.h	1957	3072	DROP				P48	至 EOF 无其支配的产出
+122	3	base/ccpu386/fpu.c	463	486	KEEP	917	939	916	4	同源发射位置
+122	6	base/ccpu386/fpu.c	1287	1307	KEEP	1365	1384	1386	4	同源发射位置
+122	7	base/ccpu386/fpu.c	1739	1770	KEEP	1753	1783	1771	4	同源发射位置
+122	8	base/ccpu386/fpu.c	1854	1886	KEEP	1962	1993	1991	4	同源发射位置
+129	1	base/ccpu386/in.c	92	95	KEEP	95	97	94	4	同源发射位置
+133	1	base/ccpu386/into.c	48	51	KEEP	51	53	50	4	同源发射位置
+135	1	base/ccpu386/intx.c	51	54	KEEP	54	56	53	4	同源发射位置
+141	1	base/ccpu386/iret.c	107	111	KEEP	228	231	227	4	同源发射位置
+145	1	base/ccpu386/jmp.c	48	50	KEEP	56	57	55	4	同源发射位置
+145	2	base/ccpu386/jmp.c	72	81	KEEP	97	105	97	4	同源发射位置
+145	3	base/ccpu386/jmp.c	143	154	KEEP	153	163	160	4	同源发射位置
+157	1	base/ccpu386/lgdt.c	39	41	KEEP	45	46	44	4	同源发射位置
+157	2	base/ccpu386/lgdt.c	56	59	KEEP	61	63	61	4	同源发射位置
+159	1	base/ccpu386/lidt.c	40	42	KEEP	46	47	45	4	同源发射位置
+159	2	base/ccpu386/lidt.c	54	57	KEEP	59	61	59	4	同源发射位置
+171	1	base/ccpu386/lxs.c	44	47	KEEP	51	53	50	4	同源发射位置
+171	2	base/ccpu386/lxs.c	65	70	KEEP	72	76	73	4	同源发射位置
+171	3	base/ccpu386/lxs.c	86	93	KEEP	93	99	96	4	同源发射位置
+171	4	base/ccpu386/lxs.c	107	116	KEEP	114	122	119	4	同源发射位置
+171	5	base/ccpu386/lxs.c	128	139	KEEP	135	145	142	4	同源发射位置
+173	1	base/ccpu386/mov.c	131	127	KEEP	145	140	144	4	同源发射位置
+185	2	base/ccpu386/ntstubs.c	88	91	KEEP	142	144	141	4	同源发射位置
+190	1	base/ccpu386/out.c	85	87	KEEP	87	88	86	4	同源发射位置
+209	1	base/ccpu386/ret.c	89	93	KEEP	113	116	112	4	同源发射位置
+225	1	base/ccpu386/sgdt.c	40	42	KEEP	52	53	51	4	同源发射位置
+225	2	base/ccpu386/sgdt.c	61	64	KEEP	66	68	66	4	同源发射位置
+235	1	base/ccpu386/sidt.c	40	42	KEEP	53	54	52	4	同源发射位置
+235	2	base/ccpu386/sidt.c	62	65	KEEP	67	69	67	4	同源发射位置
+270	2	base/ccpu386/zfrsrvd.c	4845	4828	KEEP	4850	4832	4849	4	同源发射位置
+272	1	base/comms/com.c	22	27	KEEP	47	51	46	4	同源发射位置
+272	3	base/comms/com.c	58	61	KEEP	61	63	64	4	同源发射位置
+272	4	base/comms/com.c	87	127	FIX	89	127	90	4	89 ADAPTER_STATE 与 91 tx_buffer 均偏 +1，127→126 能精确恢复 89→127 与 91→129。 四配置预处理实证 89→128→127（基线物理→原逻辑→新逻辑）。
+272	5	base/comms/com.c	103	146	KEEP	104	146	142	4	同源发射位置
+272	6	base/comms/com.c	126	172	KEEP	127	172	168	4	同源发射位置
+272	7	base/comms/com.c	141	191	KEEP	152	201	196	4	同源发射位置
+272	10	base/comms/com.c	253	304	KEEP	256	306	304	4	同源发射位置
+272	11	base/comms/com.c	266	348	KEEP	270	351	319	4	同源发射位置
+272	13	base/comms/com.c	317	455	KEEP	379	516	459	4	同源发射位置
+272	14	base/comms/com.c	417	558	KEEP	418	558	554	4	同源发射位置
+272	15	base/comms/com.c	440	612	KEEP	447	618	586	4	同源发射位置
+272	16	base/comms/com.c	461	633	KEEP	471	642	641	4	同源发射位置
+272	18	base/comms/com.c	488	676	FIX	498	686	668	4	498 com_flush_input 偏 −1，676→677 对准 498→686。 四配置预处理实证 498→685→686（基线物理→原逻辑→新逻辑）。
+272	20	base/comms/com.c	527	721	KEEP	528	721	714	4	同源发射位置
+272	21	base/comms/com.c	541	742	KEEP	550	750	742	4	同源发射位置
+272	22	base/comms/com.c	559	1095	KEEP	560	1095	759	4	同源发射位置
+272	24	base/comms/com.c	589	1128	KEEP	593	1131	1127	4	同源发射位置
+272	25	base/comms/com.c	625	1199	KEEP	626	1199	1163	4	同源发射位置
+272	26	base/comms/com.c	651	1229	KEEP	654	1231	1226	4	同源发射位置
+272	26	base/comms/com.c	661	1253	KEEP	668	1259	1244	4	同源发射位置
+272	27	base/comms/com.c	675	1279	KEEP	684	1287	1274	4	同源发射位置
+272	28	base/comms/com.c	694	1310	KEEP	697	1312	1299	4	同源发射位置
+272	28	base/comms/com.c	703	1325	KEEP	704	1325	1318	4	同源发射位置
+272	28	base/comms/com.c	711	1345	KEEP	715	1348	1335	4	同源发射位置
+272	28	base/comms/com.c	722	1368	KEEP	732	1377	1364	4	同源发射位置
+272	29	base/comms/com.c	744	1423	KEEP	759	1437	1403	4	同源发射位置
+272	30	base/comms/com.c	781	1511	KEEP	788	1517	1465	4	同源发射位置
+272	31	base/comms/com.c	797	1536	KEEP	807	1545	1535	4	同源发射位置
+272	32	base/comms/com.c	818	1561	KEEP	829	1571	1566	4	同源发射位置
+272	33	base/comms/com.c	839	1589	KEEP	858	1607	1599	4	同源发射位置
+272	35	base/comms/com.c	876	1640	KEEP	906	1669	1654	4	同源发射位置
+272	36	base/comms/com.c	915	1686	KEEP	919	1689	1681	4	同源发射位置
+272	37	base/comms/com.c	930	1713	KEEP	931	1713	1700	4	同源发射位置，短行所在匹配块 463 行
+272	37	base/comms/com.c	936	1744	KEEP	937	1744	1718	4	同源发射位置
+272	37	base/comms/com.c	947	1767	KEEP	948	1767	1754	4	同源发射位置，短行所在匹配块 463 行，相邻 951→1770 case RS232_LCR:
+272	37	base/comms/com.c	955	1789	KEEP	958	1791	1776	4	同源发射位置
+272	38	base/comms/com.c	969	1815	KEEP	972	1817	1804	4	同源发射位置
+272	38	base/comms/com.c	976	1826	KEEP	980	1829	1824	4	同源发射位置
+272	39	base/comms/com.c	995	1852	KEEP	999	1855	1847	4	同源发射位置
+272	40	base/comms/com.c	1008	1877	KEEP	1011	1879	1866	4	同源发射位置
+272	41	base/comms/com.c	1021	1902	KEEP	1031	1911	1898	4	同源发射位置
+272	43	base/comms/com.c	1074	2182	KEEP	1108	2215	1987	4	同源发射位置
+272	44	base/comms/com.c	1135	2261	KEEP	1136	2261	2242	4	同源发射位置，短行所在匹配块 463 行
+272	44	base/comms/com.c	1142	2311	FIX	1147	2316	2271	4	1147 com_modem_change 偏 −1，2311→2312 对准 1147→2316。 四配置预处理实证 1147→2315→2316（基线物理→原逻辑→新逻辑）。
+272	45	base/comms/com.c	1155	2340	KEEP	1178	2362	2345	4	同源发射位置
+272	47	base/comms/com.c	1287	2485	KEEP	1295	2492	2478	4	同源发射位置
+272	48	base/comms/com.c	1315	2514	KEEP	1316	2514	2512	4	同源发射位置
+272	49	base/comms/com.c	1325	2542	KEEP	1339	2555	2536	4	同源发射位置
+272	50	base/comms/com.c	1344	2561	KEEP	1345	2561	2560	4	同源发射位置
+272	51	base/comms/com.c	1372	2633	KEEP	1376	2636	2591	4	同源发射位置
+272	52	base/comms/com.c	1388	2690	KEEP	1390	2691	2649	4	同源发射位置
+272	53	base/comms/com.c	1416	2718	KEEP	1418	2719	2718	4	同源发射位置
+272	53	base/comms/com.c	1429	2773	KEEP	1450	2793	2750	4	同源发射位置
+272	54	base/comms/com.c	1474	2825	KEEP	1475	2825	2817	4	同源发射位置，短行所在匹配块 899 行
+272	54	base/comms/com.c	1479	2835	KEEP	1480	2835	2829	4	同源发射位置，短行所在匹配块 899 行
+272	54	base/comms/com.c	1486	2965	KEEP	1505	2983	2859	4	同源发射位置
+272	61	base/comms/com.c	1581	3063	KEEP	1584	3065	3061	4	同源发射位置
+272	62	base/comms/com.c	1591	3098	KEEP	1600	3106	3080	4	同源发射位置
+272	63	base/comms/com.c	1656	3188	KEEP	1721	3252	3226	4	同源发射位置
+272	64	base/comms/com.c	1876	3425	KEEP	1885	3433	3415	4	同源发射位置
+272	64	base/comms/com.c	1913	3526	KEEP	1916	3528	3463	4	同源发射位置
+272	65	base/comms/com.c	1941	3556	FIX	1944	3556	3555	4	1944 int_id_reg 偏 +2，3556→3554 对准 1944→3556；或将 #line 3556 移至紧邻 int_id_reg 前。 四配置预处理实证 1944→3558→3556（基线物理→原逻辑→新逻辑）。
+272	66	base/comms/com.c	1986	3604	KEEP	1997	3614	3610	4	同源发射位置
+272	67	base/comms/com.c	2010	3640	KEEP	2011	3640	3627	4	同源发射位置，短行所在匹配块 899 行
+272	67	base/comms/com.c	2024	3657	KEEP	2025	3657	3653	4	同源发射位置
+272	68	base/comms/com.c	2049	3777	KEEP	2050	3777	3681	4	同源发射位置
+272	68	base/comms/com.c	2057	3785	KEEP	2059	3786	3785	4	同源发射位置
+272	68	base/comms/com.c	2065	3799	KEEP	2084	3817	3810	4	同源发射位置
+272	69	base/comms/com.c	2088	3822	KEEP	2097	3830	3829	4	同源发射位置
+272	70	base/comms/com.c	2110	3845	KEEP	2112	3846	3844	4	同源发射位置
+272	71	base/comms/com.c	2137	4526	DROP				4	至 EOF 仅 XP 分隔注释与独立版 snapshot 串口扩展，无 XP 语句。
+273	1	base/comms/printer.c	76	81	KEEP	82	86	81	4	同源发射位置
+273	2	base/comms/printer.c	88	94	KEEP	101	106	104	4	同源发射位置
+273	3	base/comms/printer.c	110	114	KEEP	127	130	131	4	同源发射位置
+273	4	base/comms/printer.c	143	167	KEEP	171	194	173	4	同源发射位置
+273	5	base/comms/printer.c	181	209	FIX	183	209	205	4	183 STATE_READY 宏偏 +1，209→208 对准 183→209；190 后仅注释同源位置现精确。 四配置预处理实证 183→210→209（基线物理→原逻辑→新逻辑）。
+273	6	base/comms/printer.c	217	206	FIX	226	253	252	4	226 set_low 偏 −39，206→245 对准 226→253。撤后 −1。 四配置预处理实证 226→214→253（基线物理→原逻辑→新逻辑）。
+273	7	base/comms/printer.c	243	288	FIX	245	288	232	4	245 get_status 偏 +1，288→287 对准 245→288。 四配置预处理实证 245→289→288（基线物理→原逻辑→新逻辑）。
+273	8	base/comms/printer.c	255	297	DROP	257	299	300	4	257 printer_inb 偏 −1，297→298 对准 257→299。与 243 改 287 联动删除，257→299。 四配置预处理实证 257→298→299,258→299→300,259→300→301（基线物理→原逻辑→新逻辑）。
+273	8	base/comms/printer.c	261	303	KEEP	278	319	318	4	同源发射位置
+273	10	base/comms/printer.c	288	351	FIX	290	351	330	4	290 lpr_state_outa_event 偏 +1，351→350 对准 290→351。 四配置预处理实证 290→352→351（基线物理→原逻辑→新逻辑）。
+273	11	base/comms/printer.c	305	366	KEEP	315	375	376	4	同源发射位置
+273	12	base/comms/printer.c	334	395	KEEP	336	396	395	4	同源发射位置
+273	12	base/comms/printer.c	343	407	KEEP	345	408	404	4	同源发射位置
+273	12	base/comms/printer.c	350	420	KEEP	374	443	436	4	同源发射位置
+273	14	base/comms/printer.c	382	452	KEEP	387	456	455	4	同源发射位置
+273	15	base/comms/printer.c	395	465	KEEP	413	482	481	4	同源发射位置
+273	16	base/comms/printer.c	424	498	KEEP	443	516	511	4	同源发射位置
+273	17	base/comms/printer.c	450	554	KEEP	453	556	525	4	同源发射位置
+273	18	base/comms/printer.c	460	564	KEEP	466	569	568	4	同源发射位置
+273	18	base/comms/printer.c	472	614	KEEP	480	621	582	4	同源发射位置
+273	19	base/comms/printer.c	486	628	KEEP	487	628	627	4	同源发射位置
+273	19	base/comms/printer.c	491	635	KEEP	496	639	636	4	同源发射位置
+273	20	base/comms/printer.c	519	682	KEEP	539	701	681	4	同源发射位置
+273	22	base/comms/printer.c	550	713	KEEP	551	713	712	4	同源发射位置
+273	23	base/comms/printer.c	571	735	KEEP	572	735	733	4	同源发射位置
+273	24	base/comms/printer.c	589	760	KEEP	602	772	764	4	同源发射位置
+273	27	base/comms/printer.c	652	848	KEEP	664	859	833	4	同源发射位置
+273	27	base/comms/printer.c	670	866	KEEP	674	869	868	4	同源发射位置
+273	28	base/comms/printer.c	682	882	KEEP	687	886	881	4	同源发射位置
+273	29	base/comms/printer.c	692	903	KEEP	697	907	895	4	同源发射位置
+273	30	base/comms/printer.c	703	922	KEEP	721	939	930	4	同源发射位置
+273	31	base/comms/printer.c	726	946	KEEP	727	946	944	4	同源发射位置
+273	31	base/comms/printer.c	735	1008	DROP				4	至 EOF 有并口 snapshot 扩展及未选分支框架，无 XP 可执行语句。
+274	1	base/comms/printer_.c	4	3	KEEP	6	4	5	4	同源发射位置
+274	2	base/comms/printer_.c	34	37	KEEP	61	63	58	4	同源发射位置
+274	5	base/comms/printer_.c	89	91	DROP	107	108	108	4	P45 后入行已相等
+274	6	base/comms/printer_.c	115	131	KEEP	166	181	166	4	同源发射位置
+275	1	base/comms/rs232_io.c	21	26	KEEP	42	46	41	4	同源发射位置
+275	4	base/comms/rs232_io.c	84	96	KEEP	138	149	141	4	同源发射位置
+284	1	base/cvidc/j_c_lang.h	45	49	KEEP	46	49	45	x64 sevid000.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	128	134	KEEP	131	136	130	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	136	147	KEEP	139	149	143	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	144	160	KEEP	147	162	156	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	152	173	KEEP	155	175	169	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	160	186	KEEP	163	188	182	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	168	199	KEEP	171	201	195	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	176	212	KEEP	179	214	208	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	184	225	KEEP	187	227	221	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	192	238	KEEP	195	240	234	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	200	251	KEEP	203	253	247	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	208	264	KEEP	211	266	260	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	216	277	KEEP	219	279	273	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	224	290	KEEP	227	292	286	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	232	303	KEEP	235	305	299	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	240	316	KEEP	243	318	312	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	248	329	KEEP	251	331	325	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	256	342	KEEP	259	344	338	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	264	355	KEEP	267	357	351	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	272	368	KEEP	275	370	364	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	280	381	KEEP	283	383	377	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	288	394	KEEP	291	396	390	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	296	407	KEEP	299	409	403	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	304	420	KEEP	307	422	416	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	312	433	KEEP	315	435	429	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	320	446	KEEP	323	448	442	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	328	459	KEEP	331	461	455	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	336	472	KEEP	339	474	468	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	344	485	KEEP	347	487	481	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	352	498	KEEP	355	500	494	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	360	511	KEEP	363	513	507	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	368	524	KEEP	371	526	520	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	376	537	KEEP	379	539	533	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	384	550	KEEP	387	552	546	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	392	563	KEEP	395	565	559	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	400	576	KEEP	403	578	572	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	408	589	KEEP	411	591	585	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	416	602	KEEP	419	604	598	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	424	615	KEEP	427	617	611	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	432	628	KEEP	435	630	624	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	440	641	KEEP	443	643	637	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	448	654	KEEP	451	656	650	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	456	667	KEEP	459	669	663	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	464	680	KEEP	467	682	676	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	472	693	KEEP	475	695	689	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	480	706	KEEP	483	708	702	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	488	719	KEEP	491	721	715	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	496	732	KEEP	499	734	728	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	504	745	DROP				P48	511 在展开前接管
+286	1	base/cvidc/sas4gen.h	511	757	KEEP	514	759	753	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	519	770	KEEP	522	772	766	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	527	783	KEEP	530	785	779	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	535	796	KEEP	538	798	792	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	543	809	KEEP	546	811	805	x64 debug_memory.c	同源发射位置
+286	1	base/cvidc/sas4gen.h	551	822	KEEP	554	824	818	x64 debug_memory.c	同源发射位置

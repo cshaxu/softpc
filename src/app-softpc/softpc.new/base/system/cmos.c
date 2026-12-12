@@ -1151,7 +1151,6 @@ GLOBAL SHORT ValidateCmos IFN4(
 #ifdef TEST_HARNESS
 #error "Unsupported SoftPC mirror configuration: TEST_HARNESS"
 #endif				/* TEST_HARNESS */
-#line 1205
 
 GLOBAL int
 softpc_device_snapshot_encode_cmos_callback(callback, callback_id)

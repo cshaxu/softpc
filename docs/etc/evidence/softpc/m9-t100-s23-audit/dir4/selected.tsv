@@ -1,0 +1,504 @@
+rank	file	residual	XP_range	local_range	disposition	witness
+364	base/inc/gvi.h	1	-	284-285	PARTIAL	gfx_updt.c 560/746 and nt_cga.c 219/433 use CHAIN2 offsets. Host offsets 0,1,4,5 map to 0,1,8,9. The macro preserves lane bits. Comment remains open.
+372	base/inc/ica.h	1	-	87-87	KEEP	cpuint_c.h CPU_HW_RESET=0 and CPU_HW_INT=2. CPU_40_STYLE dispatch in c_main.c cannot alias the interrupt to reset through the old zero macro.
+372	base/inc/ica.h	2	-	100-100	KEEP	cpuint_c.h CPU_HW_RESET=0 and CPU_HW_INT=2. CPU_40_STYLE dispatch in c_main.c cannot alias the interrupt to reset through the old zero macro.
+372	base/inc/ica.h	3	263-263	-	KEEP	Compiler EOF probe
+374	base/inc/ios.h	1	23-23	23-23	KEEP	IN8 and ios.c use masked port dispatch. 0x7c9 would alias DAC port 0x3c9 with a 0x400 table.
+381	base/inc/quick_ev.h	1	-	21-50	KEEP	archive.c serializes quick and tick event lists. quick_ev.c 1000-1216 reads counts, link data and callback identities for reconstruction.
+381	base/inc/quick_ev.h	2	-	59-67	KEEP	archive.c serializes quick and tick event lists. quick_ev.c 1000-1216 reads counts, link data and callback identities for reconstruction.
+385	base/inc/sas.h	1	109-109	105-105	KEEP	ccpusas4.c 134 defines Length_of_M_area as PHY_ADDR and uses it at 416. A conflicting object declaration changes address width.
+387	base/inc/sndblst.h	1	42-42	42-42	KEEP	SbTerminate is consumed at machine.c 140/503 and compat/platform.c 671. nt_sbdsp.c handles opcode 0x36 at 1040.
+387	base/inc/sndblst.h	2	-	121-121	KEEP	SbTerminate is consumed at machine.c 140/503 and compat/platform.c 671. nt_sbdsp.c handles opcode 0x36 at 1040.
+390	base/inc/tape_io.h	1	118-118	116-116	OPEN	Trace selected body
+402	base/keymouse/keyba.c	1	-	79-79	OPEN	archive.c keyboard state -> keyba.c 2246-2359. anomalous_index indexes break_sizes and break_arrays, size feeds 1047-1053. anomalous_key only compares at 1312/1349/1394. Check remaining operands individually.
+402	base/keymouse/keyba.c	2	-	1991-1991	OPEN	archive.c keyboard state -> keyba.c 2246-2359. anomalous_index indexes break_sizes and break_arrays, size feeds 1047-1053. anomalous_key only compares at 1312/1349/1394. Check remaining operands individually.
+402	base/keymouse/keyba.c	3	-	2246-2359	OPEN	archive.c keyboard state -> keyba.c 2246-2359. anomalous_index indexes break_sizes and break_arrays, size feeds 1047-1053. anomalous_key only compares at 1312/1349/1394. Check remaining operands individually.
+402	base/keymouse/keyba.c	4	-	2403-2403	OPEN	archive.c keyboard state -> keyba.c 2246-2359. anomalous_index indexes break_sizes and break_arrays, size feeds 1047-1053. anomalous_key only compares at 1312/1349/1394. Check remaining operands individually.
+404	base/keymouse/mouse.c	1	-	60-60	OPEN	InPort archive -> mouse.c 101-147. Current buttons enter signed shift/add at 249. Previous values only compare at 253/258. ID subtraction at 191, movement adds at 389-390.
+404	base/keymouse/mouse.c	2	-	101-147	OPEN	InPort archive -> mouse.c 101-147. Current buttons enter signed shift/add at 249. Previous values only compare at 253/258. ID subtraction at 191, movement adds at 389-390.
+404	base/keymouse/mouse.c	3	-	150-150	OPEN	InPort archive -> mouse.c 101-147. Current buttons enter signed shift/add at 249. Previous values only compare at 253/258. ID subtraction at 191, movement adds at 389-390.
+404	base/keymouse/mouse.c	4	-	438-441	OPEN	InPort archive -> mouse.c 101-147. Current buttons enter signed shift/add at 249. Previous values only compare at 253/258. ID subtraction at 191, movement adds at 389-390.
+405	base/keymouse/ppi.c	1	-	43-43	OPEN	Port 61 bit 0 controls PIT gate 2. Snapshot must carry previous gate so restoring a high gate does not create an edge. Check bit 1 routing separately.
+405	base/keymouse/ppi.c	2	70-70	-	OPEN	Port 61 bit 0 controls PIT gate 2. Snapshot must carry previous gate so restoring a high gate does not create an edge. Check bit 1 routing separately.
+405	base/keymouse/ppi.c	3	140-150	-	OPEN	Port 61 bit 0 controls PIT gate 2. Snapshot must carry previous gate so restoring a high gate does not create an edge. Check bit 1 routing separately.
+405	base/keymouse/ppi.c	4	170-170	156-156	OPEN	Port 61 bit 0 controls PIT gate 2. Snapshot must carry previous gate so restoring a high gate does not create an edge. Check bit 1 routing separately.
+405	base/keymouse/ppi.c	5	-	187-187	OPEN	Port 61 bit 0 controls PIT gate 2. Snapshot must carry previous gate so restoring a high gate does not create an edge. Check bit 1 routing separately.
+405	base/keymouse/ppi.c	6	-	192-210	OPEN	Port 61 bit 0 controls PIT gate 2. Snapshot must carry previous gate so restoring a high gate does not create an edge. Check bit 1 routing separately.
+408	base/system/at_dma.c	1	-	47-47	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	2	72-72	67-68	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	3	74-75	70-71	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	4	191-191	186-186	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	5	220-220	214-214	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	6	726-726	697-697	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	7	729-729	700-700	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	8	-	824-827	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	9	955-955	889-889	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	10	966-966	900-900	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	11	983-984	917-918	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	12	986-987	920-926	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	13	990-991	929-930	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	14	993-994	932-938	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+408	base/system/at_dma.c	15	-	989-1063	OPEN	DMA_WORD is two bytes. Port byte accesses index with restored first_last at 193/204/221/232 and 306-346. Audit reverse DMA stride and count separately.
+409	base/system/cmos.c	1	-	40-40	OPEN	archive.c 417 restores signed count. cmos.c 599 switches on it and 670 increments before modulo 18. INT_MAX overflows. Tightness and other operands open.
+409	base/system/cmos.c	2	-	49-49	OPEN	archive.c 417 restores signed count. cmos.c 599 switches on it and 670 increments before modulo 18. INT_MAX overflows. Tightness and other operands open.
+409	base/system/cmos.c	3	1041-1044	941-941	OPEN	archive.c 417 restores signed count. cmos.c 599 switches on it and 670 increments before modulo 18. INT_MAX overflows. Tightness and other operands open.
+409	base/system/cmos.c	4	-	1070-1071	OPEN	archive.c 417 restores signed count. cmos.c 599 switches on it and 670 increments before modulo 18. INT_MAX overflows. Tightness and other operands open.
+409	base/system/cmos.c	5	-	1156-1264	OPEN	archive.c 417 restores signed count. cmos.c 599 switches on it and 670 increments before modulo 18. INT_MAX overflows. Tightness and other operands open.
+411	base/system/ica.c	1	-	161-162	OPEN	Master clear at 1210-1215 consumes the pending latch and ica_scan_irr result, calls host_clear_hw_int for the stale CPU line. Check other PIC phases separately.
+411	base/system/ica.c	2	-	207-214	OPEN	Master clear at 1210-1215 consumes the pending latch and ica_scan_irr result, calls host_clear_hw_int for the stale CPU line. Check other PIC phases separately.
+411	base/system/ica.c	3	493-493	421-421	OPEN	Master clear at 1210-1215 consumes the pending latch and ica_scan_irr result, calls host_clear_hw_int for the stale CPU line. Check other PIC phases separately.
+411	base/system/ica.c	4	859-864	-	OPEN	Master clear at 1210-1215 consumes the pending latch and ica_scan_irr result, calls host_clear_hw_int for the stale CPU line. Check other PIC phases separately.
+411	base/system/ica.c	5	-	1210-1215	OPEN	Master clear at 1210-1215 consumes the pending latch and ica_scan_irr result, calls host_clear_hw_int for the stale CPU line. Check other PIC phases separately.
+411	base/system/ica.c	6	1899-1904	1641-1643	OPEN	Master clear at 1210-1215 consumes the pending latch and ica_scan_irr result, calls host_clear_hw_int for the stale CPU line. Check other PIC phases separately.
+411	base/system/ica.c	7	-	1933-2021	OPEN	Master clear at 1210-1215 consumes the pending latch and ica_scan_irr result, calls host_clear_hw_int for the stale CPU line. Check other PIC phases separately.
+414	base/system/quick_ev.c	1	-	3-3	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	2	-	180-194	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	3	-	1000-1216	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	4	1035-1036	1224-1225	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	5	-	1241-1242	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	6	1133-1135	-	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	7	1147-1147	1336-1336	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	8	1151-1151	1340-1340	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	9	1154-1154	1343-1346	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	10	1159-1159	1351-1351	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	11	1176-1176	1369-1369	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	12	1180-1180	1373-1373	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	13	1183-1183	1376-1379	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	14	1190-1190	1386-1386	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	15	1192-1192	1388-1388	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	16	1196-1197	-	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	17	1199-1200	1393-1394	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	18	1206-1208	-	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	19	-	1429-1429	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	20	1248-1248	1440-1446	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	21	1264-1264	1462-1488	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	22	1273-1273	1497-1498	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	23	1294-1295	-	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	24	1298-1315	1521-1521	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+414	base/system/quick_ev.c	25	-	1547-1559	OPEN	See queue witnesses. Host sample consumption and conversion divisors are independent of hash and membership tests.
+415	base/system/rom.c	1	585-585	426-426	OPEN	Trace selected body
+416	base/system/timer.c	1	-	67-67	OPEN	See PIT witnesses. Keep delay floor and distinguish timer mode, count and linkage validation.
+416	base/system/timer.c	2	-	1951-1952	OPEN	See PIT witnesses. Keep delay floor and distinguish timer mode, count and linkage validation.
+416	base/system/timer.c	3	-	1970-1971	OPEN	See PIT witnesses. Keep delay floor and distinguish timer mode, count and linkage validation.
+416	base/system/timer.c	4	-	1998-1998	OPEN	See PIT witnesses. Keep delay floor and distinguish timer mode, count and linkage validation.
+416	base/system/timer.c	5	2528-2528	2032-2033	OPEN	See PIT witnesses. Keep delay floor and distinguish timer mode, count and linkage validation.
+416	base/system/timer.c	6	-	2067-2069	OPEN	See PIT witnesses. Keep delay floor and distinguish timer mode, count and linkage validation.
+416	base/system/timer.c	7	3026-3026	2447-2447	OPEN	See PIT witnesses. Keep delay floor and distinguish timer mode, count and linkage validation.
+416	base/system/timer.c	8	-	2471-2807	OPEN	See PIT witnesses. Keep delay floor and distinguish timer mode, count and linkage validation.
+418	base/system/unexp_nt.c	1	96-96	92-92	OPEN	Trace selected body
+422	base/video/ega_prts.c	1	-	1626-1631	OPEN	vga_prts.c 455 imports ega_snapshot_seq_reset. Snapshot capture needs the sequencer reset value even through VGA dispatch.
+422	base/video/ega_prts.c	2	3026-3026	2482-2482	OPEN	vga_prts.c 455 imports ega_snapshot_seq_reset. Snapshot capture needs the sequencer reset value even through VGA dispatch.
+423	base/video/ega_read.c	1	382-384	197-199	OPEN	ev_glue.c 383-410 provides IU32 read results to ccpusas4.c read vectors. CHAIN4 mode 1 compare=care=1 needs zero XOR and OR masks.
+423	base/video/ega_read.c	2	-	641-642	OPEN	ev_glue.c 383-410 provides IU32 read results to ccpusas4.c read vectors. CHAIN4 mode 1 compare=care=1 needs zero XOR and OR masks.
+423	base/video/ega_read.c	3	912-913	653-654	OPEN	ev_glue.c 383-410 provides IU32 read results to ccpusas4.c read vectors. CHAIN4 mode 1 compare=care=1 needs zero XOR and OR masks.
+424	base/video/ega_vide.c	1	-	708-720	OPEN	Trace selected body
+425	base/video/ega_writ.c	1	309-309	97-97	OPEN	fill_word_ev_glue accepts IU16 from the write vector. A byte prototype drops the upper 8 bits. Review rotate selection separately.
+425	base/video/ega_writ.c	2	684-685	-	OPEN	fill_word_ev_glue accepts IU16 from the write vector. A byte prototype drops the upper 8 bits. Review rotate selection separately.
+425	base/video/ega_writ.c	3	-	408-409	OPEN	fill_word_ev_glue accepts IU16 from the write vector. A byte prototype drops the upper 8 bits. Review rotate selection separately.
+426	base/video/egawrtm0.c	1	349-349	290-290	KEEP	EGA CHAIN2 adjacent character cells use an eight-byte stride. Offsets 0 and 2 become plane indices 0 and 8. The high byte must reach the next cell.
+426	base/video/egawrtm0.c	2	366-366	307-307	KEEP	EGA CHAIN2 adjacent character cells use an eight-byte stride. Offsets 0 and 2 become plane indices 0 and 8. The high byte must reach the next cell.
+426	base/video/egawrtm0.c	3	372-372	313-313	KEEP	EGA CHAIN2 adjacent character cells use an eight-byte stride. Offsets 0 and 2 become plane indices 0 and 8. The high byte must reach the next cell.
+426	base/video/egawrtm0.c	4	621-621	562-562	KEEP	EGA CHAIN2 adjacent character cells use an eight-byte stride. Offsets 0 and 2 become plane indices 0 and 8. The high byte must reach the next cell.
+427	base/video/egwrtm12.c	1	353-353	295-295	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	2	387-387	329-329	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	3	395-395	337-337	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	4	401-401	343-343	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	5	686-686	628-628	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	6	734-734	676-676	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	7	757-757	699-699	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	8	772-772	714-714	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	9	784-784	726-726	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	10	822-822	764-764	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+427	base/video/egwrtm12.c	11	828-828	770-770	OPEN	EGA CHAIN2 word and fill consume plane offsets 0 and 8. Check per-plane masks separately.
+428	base/video/gfx_updt.c	1	310-311	257-258	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	2	316-318	263-264	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	3	320-324	266-266	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	4	326-328	268-272	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	5	330-330	274-275	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	6	334-334	279-279	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	7	336-337	281-282	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	8	343-343	-	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	9	348-348	-	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	10	369-373	313-315	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	11	375-388	317-319	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	12	390-396	321-326	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	13	400-416	330-340	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	14	418-424	-	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	15	429-429	-	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	16	481-481	398-398	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	17	543-543	460-460	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	18	557-557	-	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	19	559-559	473-474	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	20	596-597	511-512	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	21	599-599	514-514	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	22	601-602	516-517	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	23	645-645	560-560	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	24	650-650	565-565	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	25	673-673	588-588	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	26	831-831	746-746	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	27	849-849	764-764	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	28	853-853	768-768	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	29	859-859	774-774	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	30	879-879	794-794	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	31	885-885	800-800	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	32	899-899	814-814	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	33	905-905	820-820	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	34	929-929	844-844	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	35	933-933	848-848	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	36	936-936	851-851	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	37	948-948	863-863	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	38	950-950	865-865	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	39	992-992	907-907	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	40	1007-1007	922-922	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	41	1020-1020	935-935	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	42	1025-1025	940-940	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	43	1045-1045	960-960	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	44	1047-1047	962-962	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	45	1084-1084	999-999	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	46	1089-1089	1004-1004	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	47	1143-1143	1058-1058	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	48	1146-1146	1061-1061	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	49	1158-1158	1073-1073	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	50	-	1099-1107	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	51	1195-1195	1119-1119	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	52	1200-1200	1124-1124	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	53	1217-1217	1141-1141	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	54	1234-1234	1158-1158	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	55	1517-1517	1442-1442	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	56	1528-1528	1453-1453	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	57	1566-1566	1491-1491	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	58	1577-1577	1502-1502	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	59	1596-1596	1521-1521	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	60	1601-1601	1526-1526	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	61	1607-1607	1532-1532	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	62	1613-1613	1538-1538	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	63	1622-1622	1547-1547	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	64	1639-1639	1564-1564	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	65	1644-1644	1569-1569	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	66	1650-1650	1575-1575	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	67	-	1799-1839	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	68	1877-1877	1845-1845	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	69	1883-1883	1851-1852	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	70	1889-1890	1858-1859	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	71	1893-1893	1862-1862	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	72	1898-1898	1867-1867	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	73	1901-1908	1870-1870	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	74	1911-1911	1873-1873	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	75	1915-1915	1877-1877	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	76	1925-1926	1887-1887	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	77	1929-1929	1890-1890	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	78	1931-1931	1892-1892	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	79	1933-1934	1894-1897	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	80	1947-1947	1911-1911	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	81	-	1918-1918	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	82	1965-1965	1930-1930	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	83	1972-1972	1937-1937	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	84	1975-1975	1940-1940	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	85	1984-1985	1949-1950	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	86	1987-1988	1952-1953	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	87	1999-1999	1965-1965	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	88	2056-2056	2022-2022	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	89	2064-2065	2030-2031	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	90	2091-2091	2057-2057	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	91	2103-2104	2069-2070	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	92	2124-2124	2090-2090	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	93	2130-2130	2096-2096	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	94	2133-2133	2099-2099	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	95	2163-2163	2129-2129	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	96	2183-2183	2149-2149	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	97	2190-2190	2156-2156	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	98	2193-2193	2159-2159	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	99	2202-2203	2168-2169	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	100	2205-2206	2171-2172	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	101	-	2192-2192	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	102	2233-2233	2200-2200	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	103	2241-2242	2208-2209	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	104	2262-2262	2229-2229	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	105	2267-2267	2234-2234	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	106	-	2265-2265	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	107	2306-2306	2275-2275	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	108	2309-2310	2278-2279	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	109	2318-2318	2287-2287	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	110	2328-2329	2297-2298	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	111	2349-2350	2318-2319	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	112	2352-2352	2321-2321	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	113	2370-2370	2339-2343	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	114	2373-2374	2346-2347	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	115	2493-2495	2467-2469	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	116	2503-2504	2477-2478	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	117	2510-2510	2484-2484	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	118	2513-2513	2487-2487	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	119	2570-2571	2544-2545	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	120	2582-2583	2556-2557	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	121	2586-2587	2560-2561	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	122	2606-2606	2580-2580	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	123	2609-2609	2583-2583	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	124	2709-2710	2683-2684	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	125	2721-2722	2695-2696	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	126	2725-2726	2699-2700	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	127	2745-2745	2719-2719	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	128	2748-2748	2722-2722	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+428	base/video/gfx_updt.c	129	3830-3830	3689-3689	OPEN	Trace individual dirty span, CHAIN2 stride and scaling through gfx_updt.c and registered paint functions. No blanket approval.
+430	base/video/v7_ports.c	1	679-679	675-675	OPEN	Trace selected body
+431	base/video/v7_video.c	1	293-293	289-289	OPEN	Trace selected body
+432	base/video/vga_mode.c	1	487-487	439-439	OPEN	Trace selected body
+432	base/video/vga_mode.c	2	492-492	444-444	OPEN	Trace selected body
+432	base/video/vga_mode.c	3	519-519	471-471	OPEN	Trace selected body
+433	base/video/vga_prts.c	1	-	364-366	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	2	-	455-455	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	3	577-577	577-579	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	4	581-590	-	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	5	630-630	622-622	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	6	1480-1490	1428-1428	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	7	-	1613-1614	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	8	2259-2259	2198-2198	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	9	-	2528-2535	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	10	-	2622-2623	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	11	-	2658-2659	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+433	base/video/vga_prts.c	12	-	3024-3185	OPEN	Port owner restores VGA state. Attribute mode and pan writes at 2622/2658 feed ega_get_pel_panning. Audit individual latch and cursor tests.
+434	base/video/vga_vide.c	1	-	145-160	KEEP	V7 sequencer index C1 enables eight-bit writes. BIOS tables contain six-bit components. Clear bit zero before loading the table, then restore extension and index. T100 S11.
+435	base/video/video.c	1	-	287-287	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	2	1223-1223	853-853	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	3	1476-1476	1036-1036	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	4	1554-1554	1111-1111	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	5	1556-1556	1113-1113	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	6	1722-1722	1264-1264	KEEP	Scroll witness
+435	base/video/video.c	7	1741-1741	1274-1274	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	8	1972-1972	1434-1434	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	9	2098-2098	1558-1558	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	10	2267-2267	1716-1716	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	11	2381-2381	1804-1804	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	12	2539-2539	1947-1947	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	13	2559-2559	1967-1967	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	14	2751-2756	2153-2153	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	15	2938-2938	2275-2275	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+435	base/video/video.c	16	3107-3107	2414-2414	OPEN	Text addresses use BDA VID_ADDR and mode base. See scroll witness. Verify all remaining BIOS address selections individually.
+437	host/inc/cfpu_def.h	1	-	18-19	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	2	-	21-22	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	3	20-21	-	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	4	-	28-29	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	5	26-27	-	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	6	-	34-34	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	7	32-32	-	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	8	-	41-41	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	9	39-39	-	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	10	-	47-47	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	11	45-45	-	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	12	-	58-58	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+437	host/inc/cfpu_def.h	13	56-56	-	OPEN	Check x87 extraction against little-endian host field order. Preserve canonical mantissa and exponent offsets.
+440	host/inc/host_cpu.h	1	-	37-37	OPEN	Trace selected body
+440	host/inc/host_cpu.h	2	130-130	-	OPEN	Trace selected body
+441	host/inc/host_def.h	1	147-147	-	OPEN	CMake CPU_40_STYLE builds use the TLS simulation stack. Defining NTVDM selects absent host interfaces, CPU_30_STYLE contradicts cpuint_c.h.
+441	host/inc/host_def.h	2	149-149	-	OPEN	CMake CPU_40_STYLE builds use the TLS simulation stack. Defining NTVDM selects absent host interfaces, CPU_30_STYLE contradicts cpuint_c.h.
+448	host/inc/insignia.h	1	78-78	72-74	OPEN	sevid rules store host pointers in IUH. CVIDC_RULE_WORD selects native width only on x64 generated units. See frame evidence.
+448	host/inc/insignia.h	2	-	76-81	OPEN	sevid rules store host pointers in IUH. CVIDC_RULE_WORD selects native width only on x64 generated units. See frame evidence.
+448	host/inc/insignia.h	3	-	83-83	OPEN	sevid rules store host pointers in IUH. CVIDC_RULE_WORD selects native width only on x64 generated units. See frame evidence.
+456	host/inc/nt_graph.h	1	501-501	420-421	OPEN	Trace selected body
+458	host/inc/nt_sb.h	1	-	2-2	OPEN	Trace selected body
+458	host/inc/nt_sb.h	2	247-247	249-249	OPEN	Trace selected body
+458	host/inc/nt_sb.h	3	335-335	-	OPEN	Trace selected body
+458	host/inc/nt_sb.h	4	-	340-359	OPEN	Trace selected body
+461	host/src/nt_cga.c	1	-	22-22	OPEN	Text update reads odd/even character and attribute slots via gvi.h and writes the host text buffer. host_def.h defines BIGWIN. Check individual region bounds.
+461	host/src/nt_cga.c	2	361-361	219-219	OPEN	Text update reads odd/even character and attribute slots via gvi.h and writes the host text buffer. host_def.h defines BIGWIN. Check individual region bounds.
+461	host/src/nt_cga.c	3	-	241-244	OPEN	Text update reads odd/even character and attribute slots via gvi.h and writes the host text buffer. host_def.h defines BIGWIN. Check individual region bounds.
+461	host/src/nt_cga.c	4	424-424	286-287	OPEN	Text update reads odd/even character and attribute slots via gvi.h and writes the host text buffer. host_def.h defines BIGWIN. Check individual region bounds.
+461	host/src/nt_cga.c	5	426-433	289-294	OPEN	Text update reads odd/even character and attribute slots via gvi.h and writes the host text buffer. host_def.h defines BIGWIN. Check individual region bounds.
+461	host/src/nt_cga.c	6	435-472	-	OPEN	Text update reads odd/even character and attribute slots via gvi.h and writes the host text buffer. host_def.h defines BIGWIN. Check individual region bounds.
+461	host/src/nt_cga.c	7	486-486	310-310	OPEN	Text update reads odd/even character and attribute slots via gvi.h and writes the host text buffer. host_def.h defines BIGWIN. Check individual region bounds.
+461	host/src/nt_cga.c	8	607-608	432-433	OPEN	Text update reads odd/even character and attribute slots via gvi.h and writes the host text buffer. host_def.h defines BIGWIN. Check individual region bounds.
+461	host/src/nt_cga.c	9	623-623	448-448	OPEN	Text update reads odd/even character and attribute slots via gvi.h and writes the host text buffer. host_def.h defines BIGWIN. Check individual region bounds.
+462	host/src/nt_ega.c	1	608-609	581-583	OPEN	nt_munge.c reads current and adjacent plane groups for nonzero panning. Check per-scale source and destination clipping.
+462	host/src/nt_ega.c	2	611-611	585-590	OPEN	nt_munge.c reads current and adjacent plane groups for nonzero panning. Check per-scale source and destination clipping.
+462	host/src/nt_ega.c	3	641-641	620-621	OPEN	nt_munge.c reads current and adjacent plane groups for nonzero panning. Check per-scale source and destination clipping.
+462	host/src/nt_ega.c	4	1050-1051	1030-1032	OPEN	nt_munge.c reads current and adjacent plane groups for nonzero panning. Check per-scale source and destination clipping.
+462	host/src/nt_ega.c	5	1053-1053	1034-1039	OPEN	nt_munge.c reads current and adjacent plane groups for nonzero panning. Check per-scale source and destination clipping.
+462	host/src/nt_ega.c	6	1078-1078	1064-1065	OPEN	nt_munge.c reads current and adjacent plane groups for nonzero panning. Check per-scale source and destination clipping.
+462	host/src/nt_ega.c	7	1284-1285	1271-1273	OPEN	nt_munge.c reads current and adjacent plane groups for nonzero panning. Check per-scale source and destination clipping.
+462	host/src/nt_ega.c	8	1287-1287	1275-1280	OPEN	nt_munge.c reads current and adjacent plane groups for nonzero panning. Check per-scale source and destination clipping.
+462	host/src/nt_ega.c	9	1307-1307	1300-1301	OPEN	nt_munge.c reads current and adjacent plane groups for nonzero panning. Check per-scale source and destination clipping.
+463	host/src/nt_graph.c	1	-	81-81	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+463	host/src/nt_graph.c	2	627-630	478-481	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+463	host/src/nt_graph.c	3	632-632	483-483	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+463	host/src/nt_graph.c	4	1007-1013	813-813	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+463	host/src/nt_graph.c	5	-	918-918	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+463	host/src/nt_graph.c	6	1129-1129	926-929	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+463	host/src/nt_graph.c	7	1621-1621	1301-1301	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+463	host/src/nt_graph.c	8	-	1574-1578	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+463	host/src/nt_graph.c	9	2096-2098	1668-1673	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+463	host/src/nt_graph.c	10	2156-2158	1731-1736	OPEN	DAC_data_bits selects direct byte or fourfold six-bit conversion at 1668/1731. Other size and DIB transitions require individual checks.
+464	host/src/nt_keycd.c	1	10-12	-	OPEN	See scan table witnesses. NT header and host-input removals require separate evidence.
+464	host/src/nt_keycd.c	2	788-788	453-453	KEEP	Scan table witness
+464	host/src/nt_keycd.c	3	818-818	470-470	KEEP	Scan table witness
+464	host/src/nt_keycd.c	4	828-850	-	OPEN	See scan table witnesses. NT header and host-input removals require separate evidence.
+464	host/src/nt_keycd.c	5	852-996	-	OPEN	See scan table witnesses. NT header and host-input removals require separate evidence.
+465	host/src/nt_munge.c	1	-	25-26	OPEN	VGA attribute pel panning -> ega_get_pel_panning -> nt_ega.c 620,1064,1300 -> ega_colour_panned_group. Check final group boundary.
+465	host/src/nt_munge.c	2	-	45-59	OPEN	VGA attribute pel panning -> ega_get_pel_panning -> nt_ega.c 620,1064,1300 -> ega_colour_panned_group. Check final group boundary.
+465	host/src/nt_munge.c	3	46-46	63-63	OPEN	VGA attribute pel panning -> ega_get_pel_panning -> nt_ega.c 620,1064,1300 -> ega_colour_panned_group. Check final group boundary.
+465	host/src/nt_munge.c	4	-	72-72	OPEN	VGA attribute pel panning -> ega_get_pel_panning -> nt_ega.c 620,1064,1300 -> ega_colour_panned_group. Check final group boundary.
+465	host/src/nt_munge.c	5	-	83-85	OPEN	VGA attribute pel panning -> ega_get_pel_panning -> nt_ega.c 620,1064,1300 -> ega_colour_panned_group. Check final group boundary.
+465	host/src/nt_munge.c	6	-	130-132	OPEN	VGA attribute pel panning -> ega_get_pel_panning -> nt_ega.c 620,1064,1300 -> ega_colour_panned_group. Check final group boundary.
+466	host/src/nt_sb.c	1	1-3	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	2	11-11	8-9	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	3	13-13	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	4	-	69-155	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	5	-	179-181	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	6	96-96	183-199	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	7	98-103	201-213	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	8	105-127	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	9	132-132	219-219	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	10	-	241-242	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	11	155-157	244-251	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	12	-	254-257	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	13	278-486	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	14	551-561	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	15	662-671	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	16	692-692	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	17	718-719	585-588	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	18	736-736	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	19	750-752	618-619	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	20	770-770	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	21	773-775	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	22	793-793	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	23	-	689-692	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+466	host/src/nt_sb.c	24	836-935	-	OPEN	MIDI parser and DSP state are installed by the original SB port receiver. Check individual lifecycle and status transitions.
+467	host/src/nt_sbdsp.c	1	11-13	11-11	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	2	21-23	19-19	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	3	-	22-24	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	4	92-92	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	5	-	121-129	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	6	-	145-161	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	7	170-170	194-195	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	8	264-264	289-289	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	9	294-297	319-322	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	10	299-299	324-336	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	11	301-301	338-341	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	12	303-304	343-355	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	13	306-306	357-365	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	14	308-315	367-367	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	15	317-332	369-380	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	16	334-351	382-384	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	17	354-402	387-390	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	18	406-409	394-403	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	19	411-427	405-405	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	20	429-464	407-433	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	21	466-466	435-438	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	22	470-473	442-461	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	23	475-475	463-469	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	24	477-477	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	25	479-479	472-482	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	26	481-481	484-505	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	27	483-483	507-514	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	28	485-485	516-551	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	29	487-487	553-605	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	30	489-489	607-679	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	31	-	681-682	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	32	492-494	684-687	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	33	496-498	689-692	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	34	500-502	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	35	504-520	695-699	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	36	679-680	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	37	689-689	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	38	-	867-869	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	39	757-757	936-939	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	40	768-769	950-950	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	41	789-789	970-971	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	42	-	1034-1044	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	43	926-927	1119-1119	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	44	943-943	1135-1138	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	45	954-955	1149-1149	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	46	961-962	1155-1155	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	47	998-1008	1191-1191	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	48	1020-1020	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	49	1026-1030	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	50	1047-1048	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	51	-	1232-1232	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	52	1089-1090	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	53	1115-1115	1289-1289	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	54	1120-1120	1294-1294	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	55	1135-1135	1309-1309	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	56	1140-1140	1314-1314	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	57	1276-1280	1450-1473	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	58	1282-1314	1475-1483	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	59	-	1486-1487	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	60	1318-1468	1489-1491	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	61	1493-1502	1516-1518	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	62	1534-1542	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	63	2029-2030	2036-2037	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	64	2149-2153	2156-2156	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	65	2156-2163	2159-2161	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	66	2171-2171	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	67	2173-2173	2170-2173	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	68	2180-2180	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	69	2188-2188	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	70	2274-2274	2234-2235	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	71	2280-2280	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	72	2344-2347	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	73	2349-2369	2305-2305	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	74	2371-2398	2307-2316	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	75	2400-2485	2318-2319	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	76	2555-2792	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	77	2810-2920	-	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+467	host/src/nt_sbdsp.c	78	-	2430-2430	OPEN	DSP transfer and DMA I/O. See reset and rate witnesses. Review event, buffer and transfer tests independently.
+468	host/src/nt_sbfm.c	1	11-13	-	OPEN	FM selector is restored via compat/devices/archive.c. Check remaining register and output state.
+468	host/src/nt_sbfm.c	2	20-20	17-17	OPEN	FM selector is restored via compat/devices/archive.c. Check remaining register and output state.
+468	host/src/nt_sbfm.c	3	-	46-58	OPEN	FM selector is restored via compat/devices/archive.c. Check remaining register and output state.
+468	host/src/nt_sbfm.c	4	263-361	-	OPEN	FM selector is restored via compat/devices/archive.c. Check remaining register and output state.
+468	host/src/nt_sbfm.c	5	367-367	-	OPEN	FM selector is restored via compat/devices/archive.c. Check remaining register and output state.
+469	host/src/nt_sbmid.c	1	-	11-11	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	2	20-20	22-22	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	3	43-54	45-46	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	4	259-262	251-256	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	5	264-279	258-259	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	6	281-332	261-276	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	7	334-340	-	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	8	343-343	280-445	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	9	368-370	470-473	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	10	372-532	475-480	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	11	535-535	483-506	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	12	537-557	508-513	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	13	566-566	-	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	14	568-569	-	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	15	571-573	524-525	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	16	578-578	-	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	17	582-593	533-537	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	18	595-597	539-539	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	19	612-613	554-555	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	20	627-627	569-569	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	21	630-646	572-573	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	22	655-655	-	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	23	657-674	583-584	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	24	739-739	649-649	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	25	761-820	671-681	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	26	-	683-683	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+469	host/src/nt_sbmid.c	27	-	685-691	OPEN	See MIDI witnesses. State encodes parser position and active notes. Review each remaining predicate.
+470	host/src/nt_sbmxr.c	1	-	19-19	OPEN	Mixer port writes call SbApplyMixer. Verify gain scaling and restore order individually.
+470	host/src/nt_sbmxr.c	2	-	47-66	OPEN	Mixer port writes call SbApplyMixer. Verify gain scaling and restore order individually.
+470	host/src/nt_sbmxr.c	3	-	266-266	OPEN	Mixer port writes call SbApplyMixer. Verify gain scaling and restore order individually.
+470	host/src/nt_sbmxr.c	4	-	309-309	OPEN	Mixer port writes call SbApplyMixer. Verify gain scaling and restore order individually.
+470	host/src/nt_sbmxr.c	5	-	351-351	OPEN	Mixer port writes call SbApplyMixer. Verify gain scaling and restore order individually.
+470	host/src/nt_sbmxr.c	6	-	354-360	OPEN	Mixer port writes call SbApplyMixer. Verify gain scaling and restore order individually.
+470	host/src/nt_sbmxr.c	7	-	362-375	OPEN	Mixer port writes call SbApplyMixer. Verify gain scaling and restore order individually.
+471	host/src/nt_sound.c	1	1-4	-	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	2	-	2-2	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	3	-	40-42	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	4	109-109	-	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	5	120-165	-	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	6	-	120-123	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	7	185-186	-	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	8	189-190	-	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	9	206-230	156-156	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	10	442-442	-	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+471	host/src/nt_sound.c	11	451-451	-	OPEN	PIT 2 gate and speaker changes reach softpc_standalone_audio_set_tone. Review legacy locking and host hooks separately.
+472	host/src/nt_vga.c	1	86-86	86-88	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	2	98-98	100-100	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	3	100-100	102-102	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	4	-	104-107	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	5	439-444	446-448	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	6	456-456	460-460	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	7	458-459	462-469	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	8	840-840	850-852	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	9	852-852	864-864	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	10	854-854	866-866	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	11	-	868-870	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	12	1350-1350	1365-1367	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.
+472	host/src/nt_vga.c	13	-	1372-1376	OPEN	VGA paint uses scale-dependent pixel and source bounds. Check each short-circuit operand against actual damage rectangles.

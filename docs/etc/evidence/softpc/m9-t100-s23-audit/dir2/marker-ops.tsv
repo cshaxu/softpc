@@ -1,0 +1,10 @@
+entry	line	operation
+2130	2164	*((IU32*)(LocalIUH+0)+REGLONG)=*((IU32*)&(r2)+REGLONG);
+2130	2165	*((IU32*)(LocalIUH+1)+REGLONG)=*((IU32*)&(r3)+REGLONG);
+2134	2424	*((IU32*)(LocalIUH+0)+REGLONG)=*((IU32*)&(r2)+REGLONG);
+2134	2425	*((IU32*)(LocalIUH+1)+REGLONG)=*((IU32*)&(r3)+REGLONG);
+2138	2605	*((IU32*)(LocalIUH+0)+REGLONG)=*((IU32*)&(r2)+REGLONG);
+2138	2606	*((IU32*)(LocalIUH+1)+REGLONG)=*((IU32*)&(r3)+REGLONG);
+2138	2608	*((IU32*)&(r2)+REGLONG)=*((IU32*)(LocalIUH+0)+REGLONG);
+2138	2609	*((IU32*)&(r3)+REGLONG)=*((IU32*)(LocalIUH+1)+REGLONG);
+2138	2612	IUHreturnValue,v1=0,v2=0,v3=0,v4=0;returnValue=S_2134_UnchainedMarkString(v1,v2,v3,v4);}

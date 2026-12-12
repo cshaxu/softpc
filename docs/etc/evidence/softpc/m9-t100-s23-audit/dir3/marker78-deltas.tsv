@@ -1,0 +1,6 @@
+plan	path	old_added	old_removed	old_hunks	added	removed	hunks	added_drop	removed_drop	hunk_drop
+all78	base/cvidc/sevid016.c	594	662	191	591	662	191	3	0	0
+all78	base/cvidc/sevid017.c	470	614	128	461	614	128	9	0	0
+all78	base/cvidc/sevid018.c	494	632	142	482	632	142	12	0	0
+all78	base/cvidc/sevid019.c	680	935	151	634	935	151	46	0	0
+all78	base/cvidc/sevid020.c	637	698	125	629	698	125	8	0	0

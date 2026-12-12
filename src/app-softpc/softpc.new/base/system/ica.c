@@ -1962,13 +1962,11 @@ softpc_device_pic_state *state;
 			for (depth = 0; depth < SOFTPC_DEVICE_PIC_ISR_DEPTH; ++depth)
 				target->isr_time_decay[line][depth] =
 					source->isr_time_decay[line][depth];
-#line 2023
 		}
 	}
 	state->iret_hooks_enabled = iretHooksEnabled ? 1u : 0u;
 	state->iret_hook_mask = iretHookMask;
 	state->iret_hook_active = iretHookActive;
-#line 2034
 }
 
 GLOBAL int

@@ -1,0 +1,23 @@
+path	rule	condition	post_call_r2	decision	before_XP	candidate_XP
+base/cvidc/sevid016.c	S_2629	keep count	4268	R2 unchanged by all 4 product callbacks	+594/-662/191	+593/-662/191
+base/cvidc/sevid017.c	S_2635	keep count	1119	R2 unchanged by all 4 product callbacks	+470/-614/128	+467/-614/128
+base/cvidc/sevid017.c	S_2647	keep count	2002	R2 unchanged by all 4 product callbacks	+470/-614/128	+467/-614/128
+base/cvidc/sevid017.c	S_2653	keep count	2510	R2 unchanged by all 4 product callbacks	+470/-614/128	+467/-614/128
+base/cvidc/sevid018.c	S_2665	keep count	1069	R2 unchanged by all 4 product callbacks	+494/-632/142	+490/-632/142
+base/cvidc/sevid018.c	S_2671	keep count	1577	R2 unchanged by all 4 product callbacks	+494/-632/142	+490/-632/142
+base/cvidc/sevid018.c	S_2683	keep count	2473	R2 unchanged by all 4 product callbacks	+494/-632/142	+490/-632/142
+base/cvidc/sevid018.c	S_2689	keep count	2981	R2 unchanged by all 4 product callbacks	+494/-632/142	+490/-632/142
+base/cvidc/sevid019.c	S_2697	keep count	1323	R2 unchanged by all 4 product callbacks	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2698	keep count	1430	R2 unchanged by all 4 product callbacks	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2700	keep count	1700	R2 unchanged by all 4 product callbacks	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2702	constant 4 at 1878. Remove 1879,1880,1884.	1885	R2 unchanged by all 4 product callbacks	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2703	keep count	1991	R2 unchanged by all 4 product callbacks	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2706	if 2224=2226 byte-identical. Move brace 2227 ahead of r2-only subtract 2225 (1u;) and drop second if. No label or jump.	2232	OPEN destination adjusted before marker	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2708	if 2490=2492 byte-identical. Move brace 2493 ahead of r2-only subtract 2491 (2u;) and drop second if. No label or jump.	2498	OPEN destination adjusted before marker	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2712	if 2846=2848 byte-identical. Move brace 2849 ahead of r2-only subtract 2847 (1u;) and drop second if. No label or jump.	2854	OPEN destination adjusted before marker	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2714	if 3112=3114 byte-identical. Move brace 3115 ahead of r2-only subtract 3113 (2u;) and drop second if. No label or jump.	3120	OPEN destination adjusted before marker	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2718	if 3468=3470 byte-identical. Move brace 3471 ahead of r2-only subtract 3469 (1u;) and drop second if. No label or jump.	3476	OPEN destination adjusted before marker	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2720	if 3734=3736 byte-identical. Move brace 3737 ahead of r2-only subtract 3735 (2u;) and drop second if. No label or jump.	3742	OPEN destination adjusted before marker	+680/-935/151	+675/-935/151
+base/cvidc/sevid019.c	S_2724	if 4090=4092 byte-identical. Move brace 4093 ahead of r2-only subtract 4091 (1u;) and drop second if. No label or jump.	4098	OPEN destination adjusted before marker	+680/-935/151	+675/-935/151
+base/cvidc/sevid020.c	S_2726	if 801=803 byte-identical. Move brace 804 ahead of r2-only subtract 802 (2u;) and drop second if. No label or jump.	809	OPEN destination adjusted before marker	+637/-698/125	+637/-698/125
+base/cvidc/sevid020.c	S_2729	if 1116=1118 byte-identical. Move brace 1119 ahead of r2-only subtract 1117 (1u;) and drop second if. No label or jump.	1124	OPEN destination adjusted before marker	+637/-698/125	+637/-698/125

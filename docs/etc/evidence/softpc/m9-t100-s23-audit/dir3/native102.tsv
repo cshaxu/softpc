@@ -1,0 +1,103 @@
+unit	entry	slot	low32_writes	IUH_read	register	next_use	role	origin	guard_or_redirect	state	source
+base/cvidc/sevid016.c	S_2629	8	4368@0123	4379	r22	4380	scratch read	GDP1292 scratch@4367	srcInRAM false@4275 via GDP1332@4363 parity branch@4373	NESTED	S_2628@sevid016.c@4225
+base/cvidc/sevid017.c	S_2635	8	1218@0123	1229	r22	1230	scratch read	GDP1292 scratch@1217	srcInRAM false@1126 via GDP1332@1213 parity branch@1223	NESTED	S_2634@sevid017.c@1076,S_2641@sevid017.c@1652
+base/cvidc/sevid017.c	S_2647	8	2102@0123	2113	r22	2114	scratch read	GDP1292 scratch@2101	srcInRAM false@2009 via GDP1332@2097 parity branch@2107	NESTED	S_2646@sevid017.c@1959
+base/cvidc/sevid017.c	S_2653	8	2609@0123	2620	r22	2621	scratch read	GDP1292 scratch@2608	srcInRAM false@2517 via GDP1332@2604 parity branch@2614	NESTED	S_2652@sevid017.c@2467,S_2659@sevid017.c@3043
+base/cvidc/sevid018.c	S_2665	8	1169@0123	1180	r22	1181	scratch read	GDP1292 scratch@1168	srcInRAM false@1076 via GDP1332@1164 parity branch@1174	NESTED	S_2664@sevid018.c@1026
+base/cvidc/sevid018.c	S_2671	8	1676@0123	1687	r22	1688	scratch read	GDP1292 scratch@1675	srcInRAM false@1584 via GDP1332@1671 parity branch@1681	NESTED	S_2670@sevid018.c@1534,S_2677@sevid018.c@2110
+base/cvidc/sevid018.c	S_2683	8	2573@0123	2584	r22	2585	scratch read	GDP1292 scratch@2572	srcInRAM false@2480 via GDP1332@2568 parity branch@2578	NESTED	S_2682@sevid018.c@2430
+base/cvidc/sevid018.c	S_2689	8	3080@0123	3091	r22	3092	scratch read	GDP1292 scratch@3079	srcInRAM false@2988 via GDP1332@3075 parity branch@3085	NESTED	S_2688@sevid018.c@2938,S_2695@sevid019.c@1224
+base/cvidc/sevid019.c	S_2699	3	1632@0123,1639@0123	1642	r22	1643	CHAIN2 write	GDP1288@1641	straight after marker	CALL	ccpusas4@898 > evidfunc@158 chain2_evid[4].w_write
+base/cvidc/sevid019.c	S_2706	8	2334@0123	2345	r22	2346	scratch read	GDP1292 scratch@2331	srcInRAM false@2239 via GDP1332@2327 parity branch@2339	NESTED	S_2705@sevid019.c@2187
+base/cvidc/sevid019.c	S_2708	8	2604@0123	2615	r22	2616	scratch read	GDP1292 scratch@2601	srcInRAM false@2505 via GDP1332@2597 parity branch@2609	NESTED	S_2707@sevid019.c@2453,S_2710@sevid019.c@2767
+base/cvidc/sevid019.c	S_2712	8	2956@0123	2967	r22	2968	scratch read	GDP1292 scratch@2953	srcInRAM false@2861 via GDP1332@2949 parity branch@2961	NESTED	S_2711@sevid019.c@2809
+base/cvidc/sevid019.c	S_2714	8	3226@0123	3237	r22	3238	scratch read	GDP1292 scratch@3223	srcInRAM false@3127 via GDP1332@3219 parity branch@3231	NESTED	S_2713@sevid019.c@3075,S_2716@sevid019.c@3389
+base/cvidc/sevid019.c	S_2718	8	3578@0123	3589	r22	3590	scratch read	GDP1292 scratch@3575	srcInRAM false@3483 via GDP1332@3571 parity branch@3583	NESTED	S_2717@sevid019.c@3431
+base/cvidc/sevid019.c	S_2720	8	3848@0123	3859	r22	3860	scratch read	GDP1292 scratch@3845	srcInRAM false@3749 via GDP1332@3841 parity branch@3853	NESTED	S_2719@sevid019.c@3697,S_2722@sevid019.c@4011
+base/cvidc/sevid019.c	S_2724	8	4200@0123	4211	r22	4212	scratch read	GDP1292 scratch@4197	srcInRAM false@4105 via GDP1332@4193 parity branch@4205	NESTED	S_2723@sevid019.c@4053
+base/cvidc/sevid020.c	S_2726	8	915@0123	926	r22	927	scratch read	GDP1292 scratch@912	srcInRAM false@816 via GDP1332@908 parity branch@920	NESTED	S_2725@sevid019.c@4319,S_2728@sevid020.c@1078
+base/cvidc/sevid020.c	S_2732	0	1443@0123	1470	r22	1471	CHAIN4 write	GDP1288@1471	1468	CALL	ccpusas4@840 > evidfunc@471 chain4_evid[0].b_write mode=0 wrstate=0
+base/cvidc/sevid020.c	S_2733	0	1507@0123	1523	r22	1524	CHAIN4 write	GDP1288@1524	direct	CALL	ccpusas4@840 > evidfunc@485 chain4_evid[1].b_write mode=0 wrstate=1
+base/cvidc/sevid020.c	S_2734	0	1558@0123	1590	r22	1591	CHAIN4 write	GDP1288@1591	1588	CALL	ccpusas4@840 > evidfunc@499 chain4_evid[2].b_write mode=0 wrstate=2
+base/cvidc/sevid020.c	S_2735	0	1627@0123	1648	r22	1649	CHAIN4 write	GDP1288@1649	direct	CALL	ccpusas4@840 > evidfunc@513 chain4_evid[3].b_write mode=0 wrstate=3
+base/cvidc/sevid020.c	S_2736	0	1683@0123	1706	r22	1707	CHAIN4 write	GDP1288@1707	1704	REGISTERED	evidfunc@527 chain4_evid[4].b_write never selected
+base/cvidc/sevid020.c	S_2737	0	1743@0123	1755	r22	1756	CHAIN4 write	GDP1288@1756	direct	REGISTERED	evidfunc@541 chain4_evid[5].b_write never selected
+base/cvidc/sevid020.c	S_2738	0	1790@0123	1816	r22	1817	CHAIN4 write	GDP1288@1817	1814	CALL	ccpusas4@840 > evidfunc@555 chain4_evid[6].b_write mode=0 wrstate=22
+base/cvidc/sevid020.c	S_2739	0	1853@0123	1868	r22	1869	CHAIN4 write	GDP1288@1869	direct	CALL	ccpusas4@840 > evidfunc@569 chain4_evid[7].b_write mode=0 wrstate=23
+base/cvidc/sevid020.c	S_2740	0	1903@0123	1934	r22	1935	CHAIN4 write	GDP1288@1935	1932	CALL	ccpusas4@840 > evidfunc@583 chain4_evid[8].b_write mode=0 wrstate=16
+base/cvidc/sevid020.c	S_2741	0	1971@0123	1991	r22	1992	CHAIN4 write	GDP1288@1992	direct	CALL	ccpusas4@840 > evidfunc@597 chain4_evid[9].b_write mode=0 wrstate=17
+base/cvidc/sevid020.c	S_2742	0	2026@0123	2062	r22	2063	CHAIN4 write	GDP1288@2063	2060	CALL	ccpusas4@840 > evidfunc@611 chain4_evid[10].b_write mode=0 wrstate=18
+base/cvidc/sevid020.c	S_2743	0	2099@0123	2124	r22	2125	CHAIN4 write	GDP1288@2125	direct	CALL	ccpusas4@840 > evidfunc@625 chain4_evid[11].b_write mode=0 wrstate=19
+base/cvidc/sevid021.c	S_2759	7	1220@0123	1253	r22	1254	CHAIN4 write	GDP1288@1254	1218,1222,1237	NESTED	S_2758@sevid021.c@1152,S_2758@sevid021.c@1179,S_2808@sevid022.c@3009
+base/cvidc/sevid021.c	S_2763	7	1648@0123	1686	r22	1687	CHAIN4 write	GDP1288@1687	1646,1650,1665	NESTED	S_2762@sevid021.c@1580,S_2762@sevid021.c@1607,S_2812@sevid022.c@3389
+base/cvidc/sevid021.c	S_2767	7	2098@0123	2127	r22	2128	CHAIN4 write	GDP1288@2128	2096,2100,2115	NESTED	S_2766@sevid021.c@2030,S_2766@sevid021.c@2057,S_2816@sevid022.c@3791
+base/cvidc/sevid021.c	S_2771	7	2508@0123	2540	r22	2541	CHAIN4 write	GDP1288@2541	2506,2510,2525	NESTED	S_2770@sevid021.c@2440,S_2770@sevid021.c@2467,S_2820@sevid022.c@4153
+base/cvidc/sevid021.c	S_2775	7	2932@0123	2969	r22	2970	CHAIN4 write	GDP1288@2970	2930,2934,2949	NESTED	S_2774@sevid021.c@2864,S_2774@sevid021.c@2891,S_2824@sevid023.c@850
+base/cvidc/sevid021.c	S_2779	7	3376@0123	3418	r22	3419	CHAIN4 write	GDP1288@3419	3374,3378,3393	NESTED	S_2778@sevid021.c@3308,S_2778@sevid021.c@3335,S_2828@sevid023.c@1246
+base/cvidc/sevid021.c	S_2782	0	3753@0123	3791	r22	3792	CHAIN4 write	GDP1288@3792	3789	CALL	ccpusas4@898 > evidfunc@472 chain4_evid[0].w_write mode=0 wrstate=0
+base/cvidc/sevid021.c	S_2783	0	3847@0123	3874	r22	3875	CHAIN4 write	GDP1288@3875	direct	CALL	ccpusas4@898 > evidfunc@486 chain4_evid[1].w_write mode=0 wrstate=1
+base/cvidc/sevid021.c	S_2784	0	3913@0123	3961	r22	3962	CHAIN4 write	GDP1288@3962	3959	CALL	ccpusas4@898 > evidfunc@500 chain4_evid[2].w_write mode=0 wrstate=2
+base/cvidc/sevid021.c	S_2785	0	4017@0123	4054	r22	4055	CHAIN4 write	GDP1288@4055	direct	CALL	ccpusas4@898 > evidfunc@514 chain4_evid[3].w_write mode=0 wrstate=3
+base/cvidc/sevid021.c	S_2786	0	4093@0123	4124	r22	4125	CHAIN4 write	GDP1288@4125	4122	REGISTERED	evidfunc@528 chain4_evid[4].w_write never selected
+base/cvidc/sevid021.c	S_2787	0	4180@0123	4200	r22	4201	CHAIN4 write	GDP1288@4201	direct	REGISTERED	evidfunc@542 chain4_evid[5].w_write never selected
+base/cvidc/sevid021.c	S_2788	0	4239@0123	4276	r22	4277	CHAIN4 write	GDP1288@4277	4274	CALL	ccpusas4@898 > evidfunc@556 chain4_evid[6].w_write mode=0 wrstate=22
+base/cvidc/sevid021.c	S_2789	0	4332@0123	4358	r22	4359	CHAIN4 write	GDP1288@4359	direct	CALL	ccpusas4@898 > evidfunc@570 chain4_evid[7].w_write mode=0 wrstate=23
+base/cvidc/sevid022.c	S_2790	0	819@0123	866	r22	867	CHAIN4 write	GDP1288@867	864	CALL	ccpusas4@898 > evidfunc@584 chain4_evid[8].w_write mode=0 wrstate=16
+base/cvidc/sevid022.c	S_2791	0	922@0123	958	r22	959	CHAIN4 write	GDP1288@959	direct	CALL	ccpusas4@898 > evidfunc@598 chain4_evid[9].w_write mode=0 wrstate=17
+base/cvidc/sevid022.c	S_2792	0	997@0123	1054	r22	1055	CHAIN4 write	GDP1288@1055	1052	CALL	ccpusas4@898 > evidfunc@612 chain4_evid[10].w_write mode=0 wrstate=18
+base/cvidc/sevid022.c	S_2793	0	1110@0123	1156	r22	1157	CHAIN4 write	GDP1288@1157	direct	CALL	ccpusas4@898 > evidfunc@626 chain4_evid[11].w_write mode=0 wrstate=19
+base/cvidc/sevid024.c	S_2867	0	1291@0123	1307	r22	1308	CHAIN4 write	GDP1288@1308	1305	CALL	ccpusas4@840 > evidfunc@639 chain4_evid[12].b_write mode=1 wrstate=-
+base/cvidc/sevid024.c	S_2870	7	1586@0123	1610	r22	1611	CHAIN4 write	GDP1288@1611	1584,1588,1603	NESTED	S_2869@sevid024.c@1545
+base/cvidc/sevid024.c	S_2871	0	1702@0123	1720	r22	1721	CHAIN4 write	GDP1288@1721	1718	CALL	ccpusas4@898 > evidfunc@640 chain4_evid[12].w_write mode=1 wrstate=-
+base/cvidc/sevid024.c	S_2877	0	2272@0123	2311	r22	2312	CHAIN4 write	GDP1288@2312	2309	CALL	ccpusas4@840 > evidfunc@653 chain4_evid[13].b_write mode=2 wrstate=0
+base/cvidc/sevid024.c	S_2878	0	2348@0123	2376	r22	2377	CHAIN4 write	GDP1288@2377	direct	CALL	ccpusas4@840 > evidfunc@667 chain4_evid[14].b_write mode=2 wrstate=1
+base/cvidc/sevid024.c	S_2879	0	2411@0123	2455	r22	2456	CHAIN4 write	GDP1288@2456	2453	CALL	ccpusas4@840 > evidfunc@681 chain4_evid[15].b_write mode=2 wrstate=2
+base/cvidc/sevid024.c	S_2880	0	2492@0123	2525	r22	2526	CHAIN4 write	GDP1288@2526	direct	CALL	ccpusas4@840 > evidfunc@695 chain4_evid[16].b_write mode=2 wrstate=3
+base/cvidc/sevid025.c	S_2886	7	839@0123	884	r22	885	CHAIN4 write	GDP1288@885	837,841,856	NESTED	S_2885@sevid024.c@3105,S_2885@sevid024.c@3132,S_2902@sevid025.c@2919
+base/cvidc/sevid025.c	S_2890	7	1315@0123	1365	r22	1366	CHAIN4 write	GDP1288@1366	1313,1317,1332	NESTED	S_2889@sevid025.c@1247,S_2889@sevid025.c@1274,S_2906@sevid025.c@3347
+base/cvidc/sevid025.c	S_2893	0	1724@0123	1787	r22	1788	CHAIN4 write	GDP1288@1788	1785	CALL	ccpusas4@898 > evidfunc@654 chain4_evid[13].w_write mode=2 wrstate=0
+base/cvidc/sevid025.c	S_2894	0	1843@0123	1895	r22	1896	CHAIN4 write	GDP1288@1896	direct	CALL	ccpusas4@898 > evidfunc@668 chain4_evid[14].w_write mode=2 wrstate=1
+base/cvidc/sevid025.c	S_2895	0	1934@0123	2007	r22	2008	CHAIN4 write	GDP1288@2008	2005	CALL	ccpusas4@898 > evidfunc@682 chain4_evid[15].w_write mode=2 wrstate=2
+base/cvidc/sevid025.c	S_2896	0	2063@0123	2125	r22	2126	CHAIN4 write	GDP1288@2126	direct	CALL	ccpusas4@898 > evidfunc@696 chain4_evid[16].w_write mode=2 wrstate=3
+base/cvidc/sevid026.c	S_2921	0	996@0123	1023	r22	1024	CHAIN4 write	GDP1288@1024	1021	CALL	ccpusas4@840 > evidfunc@709 chain4_evid[17].b_write mode=3 wrstate=0
+base/cvidc/sevid026.c	S_2922	0	1060@0123	1076	r22	1077	CHAIN4 write	GDP1288@1077	direct	CALL	ccpusas4@840 > evidfunc@723 chain4_evid[18].b_write mode=3 wrstate=1
+base/cvidc/sevid026.c	S_2923	0	1111@0123	1140	r22	1141	CHAIN4 write	GDP1288@1141	1138	CALL	ccpusas4@840 > evidfunc@737 chain4_evid[19].b_write mode=3 wrstate=2
+base/cvidc/sevid026.c	S_2924	0	1177@0123	1195	r22	1196	CHAIN4 write	GDP1288@1196	direct	CALL	ccpusas4@840 > evidfunc@751 chain4_evid[20].b_write mode=3 wrstate=3
+base/cvidc/sevid026.c	S_2930	7	1791@0123	1824	r22	1825	CHAIN4 write	GDP1288@1825	1789,1793,1808	NESTED	S_2929@sevid026.c@1723,S_2929@sevid026.c@1750,S_2946@sevid026.c@3557
+base/cvidc/sevid026.c	S_2934	7	2219@0123	2254	r22	2255	CHAIN4 write	GDP1288@2255	2217,2221,2236	NESTED	S_2933@sevid026.c@2151,S_2933@sevid026.c@2178,S_2950@sevid027.c@944
+base/cvidc/sevid026.c	S_2937	0	2568@0123	2608	r22	2609	CHAIN4 write	GDP1288@2609	2606	CALL	ccpusas4@898 > evidfunc@710 chain4_evid[17].w_write mode=3 wrstate=0
+base/cvidc/sevid026.c	S_2938	0	2664@0123	2693	r22	2694	CHAIN4 write	GDP1288@2694	direct	CALL	ccpusas4@898 > evidfunc@724 chain4_evid[18].w_write mode=3 wrstate=1
+base/cvidc/sevid026.c	S_2939	0	2732@0123	2776	r22	2777	CHAIN4 write	GDP1288@2777	2774	CALL	ccpusas4@898 > evidfunc@738 chain4_evid[19].w_write mode=3 wrstate=2
+base/cvidc/sevid026.c	S_2940	0	2832@0123	2865	r22	2866	CHAIN4 write	GDP1288@2866	direct	CALL	ccpusas4@898 > evidfunc@752 chain4_evid[20].w_write mode=3 wrstate=3
+base/cvidc/sevid027.c	S_2966	7	1965@0123	1998	r22	1999	CHAIN4 write	GDP1288@1999	1963,1967,1982	NESTED	S_2965@sevid027.c@1895,S_2965@sevid027.c@1924,S_2990@sevid028.c@1956
+base/cvidc/sevid027.c	S_2970	7	2403@0123	2441	r22	2442	CHAIN4 write	GDP1288@2442	2401,2405,2420	NESTED	S_2969@sevid027.c@2333,S_2969@sevid027.c@2362,S_2994@sevid028.c@2356
+base/cvidc/sevid027.c	S_2974	7	2863@0123	2892	r22	2893	CHAIN4 write	GDP1288@2893	2861,2865,2880	NESTED	S_2973@sevid027.c@2793,S_2973@sevid027.c@2822,S_2998@sevid028.c@2778
+base/cvidc/sevid027.c	S_2978	7	3283@0123	3315	r22	3316	CHAIN4 write	GDP1288@3316	3281,3285,3300	NESTED	S_2977@sevid027.c@3213,S_2977@sevid027.c@3242,S_3002@sevid028.c@3160
+base/cvidc/sevid028.c	S_2982	7	1007@0123	1044	r22	1045	CHAIN4 write	GDP1288@1045	1005,1009,1024	NESTED	S_2981@sevid027.c@3647,S_2981@sevid027.c@3676,S_3006@sevid028.c@3556
+base/cvidc/sevid028.c	S_2986	7	1461@0123	1503	r22	1504	CHAIN4 write	GDP1288@1504	1459,1463,1478	NESTED	S_2985@sevid028.c@1391,S_2985@sevid028.c@1420,S_3010@sevid028.c@3972
+base/cvidc/sevid029.c	S_3026	7	1469@0123	1493	r22	1494	CHAIN4 write	GDP1288@1494	1467,1471,1486	NESTED	S_3025@sevid029.c@1428
+base/cvidc/sevid029.c	S_3030	7	1903@0123	1948	r22	1949	CHAIN4 write	GDP1288@1949	1901,1905,1920	NESTED	S_3029@sevid029.c@1833,S_3029@sevid029.c@1862,S_3038@sevid029.c@2916
+base/cvidc/sevid029.c	S_3034	7	2389@0123	2439	r22	2440	CHAIN4 write	GDP1288@2440	2387,2391,2406	NESTED	S_3033@sevid029.c@2319,S_3033@sevid029.c@2348,S_3042@sevid029.c@3364
+base/cvidc/sevid030.c	S_3050	7	898@0123	931	r22	932	CHAIN4 write	GDP1288@932	896,900,915	NESTED	S_3049@sevid030.c@828,S_3049@sevid030.c@857,S_3058@sevid030.c@1803
+base/cvidc/sevid030.c	S_3054	7	1336@0123	1371	r22	1372	CHAIN4 write	GDP1288@1372	1334,1338,1353	NESTED	S_3053@sevid030.c@1266,S_3053@sevid030.c@1295,S_3062@sevid030.c@2203
+base/cvidc/sinit011.c	S_0363	0	173@0123,185@0123	186	r20	190	native return	-	getter direct	CALL	vga_prts.c@3101 > vglfunc@94 getVideolatches
+base/cvidc/sinit011.c	S_0367	0	323@0123,335@0123	336	r20	340	native return	-	getter direct	REGISTERED	vglfunc@98 getVideosr_masked_val
+base/cvidc/sinit011.c	S_0368	0	362@0123,374@0123	375	r20	379	native return	-	getter direct	REGISTERED	vglfunc@99 getVideosr_nmask
+base/cvidc/sinit011.c	S_0369	0	401@0123,413@0123	414	r20	418	native return	-	getter direct	REGISTERED	vglfunc@100 getVideodata_and_mask
+base/cvidc/sinit011.c	S_0370	0	440@0123,452@0123	453	r20	457	native return	-	getter direct	REGISTERED	vglfunc@101 getVideodata_xor_mask
+base/cvidc/sinit011.c	S_0371	0	479@0123,491@0123	492	r20	496	native return	-	getter direct	REGISTERED	vglfunc@102 getVideolatch_xor_mask
+base/cvidc/sinit011.c	S_0372	0	518@0123,530@0123	531	r20	535	native return	-	getter direct	CALL	ega_writ.c@277,ega_writ.c@278,ega_writ.c@285 > vglfunc@103 getVideobit_prot_mask
+base/cvidc/sinit011.c	S_0373	0	557@0123,569@0123	570	r20	574	native return	-	getter direct	CALL	ega_writ.c@350,ega_writ.c@372,egawrtm0.c@572 > vglfunc@104 getVideoplane_enable
+base/cvidc/sinit011.c	S_0374	0	596@0123,608@0123	609	r20	613	native return	-	getter direct	REGISTERED	vglfunc@105 getVideoplane_enable_mask
+base/cvidc/sinit011.c	S_0378	0	746@0123,758@0123	759	r20	763	native return	-	getter direct	CALL	dib_surface.c@390,gfx_updt.c@600,gfx_updt.c@607 > vglfunc@109 getVideodirty_total
+base/cvidc/sinit011.c	S_0379	0	785@0123,797@0123	798	r20	802	native return	-	getter direct	CALL	gfx_updt.c@1474,gfx_updt.c@1639,gfx_updt.c@1803 > vglfunc@110 getVideodirty_low
+base/cvidc/sinit011.c	S_0380	0	824@0123,836@0123	837	r20	841	native return	-	getter direct	CALL	gfx_updt.c@1475,gfx_updt.c@1640,gfx_updt.c@1804 > vglfunc@111 getVideodirty_high
+base/cvidc/sinit012.c	S_0385	0	319@0123,331@0123	332	r20	336	native return	-	getter direct	REGISTERED	vglfunc@116 getVideoread_shift_count
+base/cvidc/sinit012.c	S_0386	0	358@0123,370@0123	371	r20	375	native return	-	getter direct	CALL	ega_read.c@514,ega_read.c@527,ega_read.c@596 > vglfunc@117 getVideoread_mapped_plane
+base/cvidc/sinit012.c	S_0387	0	397@0123,409@0123	410	r20	414	native return	-	getter direct	REGISTERED	vglfunc@118 getVideocolour_comp
+base/cvidc/sinit012.c	S_0388	0	436@0123,448@0123	449	r20	453	native return	-	getter direct	REGISTERED	vglfunc@119 getVideodont_care
+base/cvidc/sinit012.c	S_0389	0	475@0123,487@0123	488	r20	492	native return	-	getter direct	REGISTERED	vglfunc@120 getVideov7_bank_vid_copy_off
+base/cvidc/sinit012.c	S_0391	0	551@0123,563@0123	564	r20	568	native return	-	getter direct	CALL	ev_glue.c@583,ev_glue.c@586,ega_writ.c@408 > vglfunc@122 getVideorotate
+base/cvidc/sinit012.c	S_0392	0	590@0123,602@0123	603	r20	607	native return	-	getter direct	REGISTERED	vglfunc@123 getVideocalc_data_xor
+base/cvidc/sinit012.c	S_0393	0	629@0123,641@0123	642	r20	646	native return	-	getter direct	REGISTERED	vglfunc@124 getVideocalc_latch_xor
+base/cvidc/sinit012.c	S_0395	0	705@0123,717@0123	718	r20	722	native return	-	getter direct	CALL	v7_ports.c@748,vga_prts.c@3102 > vglfunc@126 getVideov7_fg_latches

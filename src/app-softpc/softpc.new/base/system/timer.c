@@ -2466,7 +2466,6 @@ void    timer_post IFN0()
 #ifdef DOCUMENTATION
 #error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif /* DOCUMENTATION */
-#line 2441
 
 GLOBAL int
 softpc_device_snapshot_encode_timer_callback(callback, callback_id)

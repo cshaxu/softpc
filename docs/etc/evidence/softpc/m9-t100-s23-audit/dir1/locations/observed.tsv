@@ -1,0 +1,45 @@
+dir	file	profile	directive	before_physical	before_logical	after_logical	xp	code
+272	base/comms/com.c	x86-spc486	87	89	128	127	127	static struct ADAPTER_STATE
+272	base/comms/com.c	x86-spc486	488	498	685	686	686	static void com_flush_input (adapter) int adapter;
+272	base/comms/com.c	x86-spc486	1142	1147	2315	2316	2316	void com_modem_change (adapter) int adapter;
+272	base/comms/com.c	x86-spc486	1941	1944	3558	3556	3556	asp->int_id_reg.all = 0;
+272	base/comms/com.c	x86-spc386	87	89	128	127	127	static struct ADAPTER_STATE
+272	base/comms/com.c	x86-spc386	488	498	685	686	686	static void com_flush_input (adapter) int adapter;
+272	base/comms/com.c	x86-spc386	1142	1147	2315	2316	2316	void com_modem_change (adapter) int adapter;
+272	base/comms/com.c	x86-spc386	1941	1944	3558	3556	3556	asp->int_id_reg.all = 0;
+272	base/comms/com.c	x64-spc486	87	89	128	127	127	static struct ADAPTER_STATE
+272	base/comms/com.c	x64-spc486	488	498	685	686	686	static void com_flush_input (adapter) int adapter;
+272	base/comms/com.c	x64-spc486	1142	1147	2315	2316	2316	void com_modem_change (adapter) int adapter;
+272	base/comms/com.c	x64-spc486	1941	1944	3558	3556	3556	asp->int_id_reg.all = 0;
+272	base/comms/com.c	x64-spc386	87	89	128	127	127	static struct ADAPTER_STATE
+272	base/comms/com.c	x64-spc386	488	498	685	686	686	static void com_flush_input (adapter) int adapter;
+272	base/comms/com.c	x64-spc386	1142	1147	2315	2316	2316	void com_modem_change (adapter) int adapter;
+272	base/comms/com.c	x64-spc386	1941	1944	3558	3556	3556	asp->int_id_reg.all = 0;
+273	base/comms/printer.c	x86-spc486	181	183	210	209	209	#define STATE_READY 0
+273	base/comms/printer.c	x86-spc486	217	226	214	253	253	#define set_low(val,bit) val &= ~bit
+273	base/comms/printer.c	x86-spc486	243	245	289	288	288	#define get_status(adap) (status_reg[adapter])
+273	base/comms/printer.c	x86-spc486	255	257	298	299	299	static void printer_inb ();
+273	base/comms/printer.c	x86-spc486	255	258	299	300	300	static void printer_outb ();
+273	base/comms/printer.c	x86-spc486	255	259	300	301	301	static void notbusy_check ();
+273	base/comms/printer.c	x86-spc486	288	290	352	351	351	static void lpr_state_outa_event (adapter) long adapter;
+273	base/comms/printer.c	x86-spc386	181	183	210	209	209	#define STATE_READY 0
+273	base/comms/printer.c	x86-spc386	217	226	214	253	253	#define set_low(val,bit) val &= ~bit
+273	base/comms/printer.c	x86-spc386	243	245	289	288	288	#define get_status(adap) (status_reg[adapter])
+273	base/comms/printer.c	x86-spc386	255	257	298	299	299	static void printer_inb ();
+273	base/comms/printer.c	x86-spc386	255	258	299	300	300	static void printer_outb ();
+273	base/comms/printer.c	x86-spc386	255	259	300	301	301	static void notbusy_check ();
+273	base/comms/printer.c	x86-spc386	288	290	352	351	351	static void lpr_state_outa_event (adapter) long adapter;
+273	base/comms/printer.c	x64-spc486	181	183	210	209	209	#define STATE_READY 0
+273	base/comms/printer.c	x64-spc486	217	226	214	253	253	#define set_low(val,bit) val &= ~bit
+273	base/comms/printer.c	x64-spc486	243	245	289	288	288	#define get_status(adap) (status_reg[adapter])
+273	base/comms/printer.c	x64-spc486	255	257	298	299	299	static void printer_inb ();
+273	base/comms/printer.c	x64-spc486	255	258	299	300	300	static void printer_outb ();
+273	base/comms/printer.c	x64-spc486	255	259	300	301	301	static void notbusy_check ();
+273	base/comms/printer.c	x64-spc486	288	290	352	351	351	static void lpr_state_outa_event (adapter) long adapter;
+273	base/comms/printer.c	x64-spc386	181	183	210	209	209	#define STATE_READY 0
+273	base/comms/printer.c	x64-spc386	217	226	214	253	253	#define set_low(val,bit) val &= ~bit
+273	base/comms/printer.c	x64-spc386	243	245	289	288	288	#define get_status(adap) (status_reg[adapter])
+273	base/comms/printer.c	x64-spc386	255	257	298	299	299	static void printer_inb ();
+273	base/comms/printer.c	x64-spc386	255	258	299	300	300	static void printer_outb ();
+273	base/comms/printer.c	x64-spc386	255	259	300	301	301	static void notbusy_check ();
+273	base/comms/printer.c	x64-spc386	288	290	352	351	351	static void lpr_state_outa_event (adapter) long adapter;
