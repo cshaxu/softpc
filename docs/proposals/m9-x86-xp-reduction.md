@@ -433,3 +433,12 @@ XP inline marking missed 120 cells across 64 fills. S5 overmarked 16 spans.
 Templates against XP +613/-1248, 423 U0, 358 U3. Against peer +583/-1220, 399 U0.
 Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
 SHA-256 `7e007f59de54342bce40dc23f32879691f0f910008e11f32914a38216a42e195`.
+
+### S6 P2 Restore direct entry in ten units
+
+Remove 72 redundant clears in 005–008 and 010–015. Both project dataflow
+records show no partial reads in these entries. No change to frame capacity.
+
+Templates against XP +541/-1176, 351 U0, 286 U3. Against peer +511/-1148, 327 U0.
+Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
+SHA-256 `313884914aa9be914402ef7d9f31c22d7608d4b77e58b04c0181edea8ea44d30`.

@@ -34,7 +34,7 @@ published x86 softpc32.exe and passed 198 cases. Keep the 442 ordinary
 paths of the [S4 directory ledger](../etc/evidence/softpc/m9-t101-s4-dir.tsv)
 and [roles](../etc/evidence/softpc/m9-t101-s4-sites.tsv), excluding the
 34 expanded rule rows. Add the complete [template union](../etc/evidence/softpc/m9-t101-s6-templates.tsv)
-once. Total 481 paths, 109 different, +3698/-3855 in 1035 U0 and 750 U3.
+once. Total 481 paths, 99 different, +3626/-3783 in 963 U0 and 678 U3.
 Only ordinary mirror paths exclude inactive bodies, #error and #line.
 The [comparison rules](../../tools/mvdm-templates/README.md#comparison)
 preserve all template bytes.

@@ -9,17 +9,17 @@ cvidc/sevid001.c.in	37	37	29	15	37	37	29	15	odd/even stride, read width and byte
 cvidc/sevid002.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid003.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid004.c.in	3	3	3	3	0	0	0	0	GDP byte lanes
-cvidc/sevid005.c.in	1	1	1	1	1	1	1	1	partial local initialization
-cvidc/sevid006.c.in	11	11	11	11	11	11	11	11	partial local initialization
-cvidc/sevid007.c.in	5	5	5	5	5	5	5	5	partial local initialization
-cvidc/sevid008.c.in	7	7	7	7	7	7	7	7	partial local initialization
+cvidc/sevid005.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid006.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid007.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid008.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid009.c.in	0	0	0	0	0	0	0	0	Identical
-cvidc/sevid010.c.in	7	7	7	7	7	7	7	7	partial local initialization
-cvidc/sevid011.c.in	5	5	5	5	5	5	5	5	partial local initialization
-cvidc/sevid012.c.in	5	5	5	5	5	5	5	5	partial local initialization
-cvidc/sevid013.c.in	12	12	12	12	12	12	12	12	partial local initialization
-cvidc/sevid014.c.in	11	11	11	11	11	11	11	11	partial local initialization
-cvidc/sevid015.c.in	8	8	8	8	8	8	8	8	partial local initialization
+cvidc/sevid010.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid011.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid012.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid013.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid014.c.in	0	0	0	0	0	0	0	0	Identical
+cvidc/sevid015.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid016.c.in	21	66	15	15	21	66	15	15	partial local initialization, CHAIN2 addressing, continuations and dirty marking
 cvidc/sevid017.c.in	36	169	19	19	36	169	19	19	partial local initialization, CHAIN2 addressing, continuations and dirty marking
 cvidc/sevid018.c.in	39	169	18	18	39	169	18	18	partial local initialization, CHAIN2 addressing, continuations and dirty marking
