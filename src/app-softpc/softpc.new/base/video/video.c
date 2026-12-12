@@ -2150,7 +2150,6 @@ GLOBAL void vd_write_teletype IFN0()
      * data area.
      */
     ch = getAL();
-    /* omit unused NTVDM stream output in this source subset. */
 #line 2757
 
     vd_cols_on_screen = sas_w_at_no_check(VID_COLS);

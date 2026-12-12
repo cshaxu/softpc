@@ -205,7 +205,6 @@ void (*ica_clear_int_func) IPT2(IU32, adapter, IU32, line_no);
 /* regular SoftPC definitions for ica */
 ADAPTER_STATE adapter_state[2];
 
-/* Snapshot access shares the original command phase. */
 #line 860
 LOCAL IS32 sequence[2]	/* -1 -> power is on but no ICWs received */
 		  = { -1, -1 };	/*  0 -> fully initialised, OK to proceed */

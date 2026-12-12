@@ -330,7 +330,6 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
 
 }   /* end of nt_text() */
 #endif // !NEC_98
-#line 509
 
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/

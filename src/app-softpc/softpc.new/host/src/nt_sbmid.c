@@ -255,7 +255,6 @@ static MIDI_NOTE MidiNotes[16][128];
 static IU8 MidiSustain[16], MidiSostenuto[16];
 static IBOOL MidiRunning = TRUE;
 
-/* copied parser/voice state; native output is rebuilt by the SB owner. */
 void softpc_device_snapshot_capture_sb_midi(softpc_device_sb_midi_state *state)
 {
     IU32 channel, key;

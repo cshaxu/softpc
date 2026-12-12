@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P49 verified)
+## Current mirror-diff inventory (P51 verified)
 
-P49 withdraws 34 XP-absent lines in nine mirror files.
+P51 withdraws 13 XP-absent points in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28479/-62844/6717 -> +28445/-62844/6717. Historical hunk IDs remain frozen.
++28445/-62844/6717 -> +28429/-62842/6716. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The [ordered directory ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv)
 records all file counts and Git hunk coordinates for this revision.
@@ -1718,7 +1718,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/sevid016.c | 592 | 662 | 191 |
 | base/cvidc/sevid017.c | 465 | 614 | 128 |
 | base/cvidc/sevid018.c | 489 | 632 | 142 |
-| base/cvidc/sevid019.c | 666 | 935 | 151 |
+| base/cvidc/sevid019.c | 663 | 935 | 151 |
 | base/cvidc/sevid020.c | 635 | 698 | 125 |
 | base/cvidc/sevid021.c | 692 | 722 | 145 |
 | base/cvidc/sevid022.c | 754 | 784 | 152 |
@@ -1802,7 +1802,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/system/at_dma.c | 136 | 121 | 19 |
 | base/system/cmos.c | 160 | 216 | 23 |
 | base/system/dummy_nt.c | 3 | 7 | 1 |
-| base/system/ica.c | 235 | 528 | 46 |
+| base/system/ica.c | 234 | 528 | 46 |
 | base/system/idetect.c | 18 | 158 | 9 |
 | base/system/illegalp.c | 13 | 233 | 7 |
 | base/system/quick_ev.c | 353 | 179 | 42 |
@@ -1815,7 +1815,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/video/ega_mode.c | 5 | 9 | 4 |
 | base/video/ega_prts.c | 42 | 635 | 18 |
 | base/video/ega_read.c | 49 | 344 | 18 |
-| base/video/ega_vide.c | 120 | 661 | 47 |
+| base/video/ega_vide.c | 119 | 661 | 47 |
 | base/video/ega_writ.c | 28 | 331 | 12 |
 | base/video/egawrtm0.c | 22 | 81 | 17 |
 | base/video/egwrtm12.c | 26 | 84 | 20 |
@@ -1824,9 +1824,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/video/v7_ports.c | 3 | 7 | 2 |
 | base/video/v7_video.c | 7 | 11 | 4 |
 | base/video/vga_mode.c | 45 | 243 | 26 |
-| base/video/vga_prts.c | 230 | 498 | 39 |
-| base/video/vga_vide.c | 41 | 101 | 14 |
-| base/video/video.c | 220 | 2990 | 86 |
+| base/video/vga_prts.c | 226 | 496 | 39 |
+| base/video/vga_vide.c | 40 | 101 | 14 |
+| base/video/video.c | 219 | 2990 | 86 |
 | base/video/video_io.c | 6 | 54 | 3 |
 | host/inc/cfpu_def.h | 15 | 94 | 4 |
 | host/inc/error.h | 5 | 31 | 3 |
@@ -1842,16 +1842,16 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/nt_graph.h | 14 | 96 | 7 |
 | host/inc/nt_sb.h | 25 | 20 | 4 |
 | host/inc/nt_uis.h | 2 | 2 | 2 |
-| host/src/nt_cga.c | 55 | 2339 | 17 |
+| host/src/nt_cga.c | 54 | 2339 | 16 |
 | host/src/nt_ega.c | 46 | 528 | 13 |
-| host/src/nt_graph.c | 131 | 731 | 59 |
+| host/src/nt_graph.c | 130 | 731 | 59 |
 | host/src/nt_keycd.c | 18 | 534 | 8 |
 | host/src/nt_munge.c | 25 | 1 | 5 |
 | host/src/nt_sb.c | 147 | 381 | 16 |
 | host/src/nt_sbdsp.c | 532 | 1059 | 33 |
 | host/src/nt_sbfm.c | 20 | 147 | 7 |
-| host/src/nt_sbmid.c | 262 | 424 | 12 |
-| host/src/nt_sbmxr.c | 45 | 0 | 5 |
+| host/src/nt_sbmid.c | 261 | 424 | 12 |
+| host/src/nt_sbmxr.c | 43 | 0 | 5 |
 | host/src/nt_sound.c | 16 | 144 | 10 |
 | host/src/nt_vga.c | 42 | 568 | 10 |
 
@@ -5107,3 +5107,58 @@ The two assumptions differ. Future withdrawals must identify which
 applies. An OPEN entry has no final retention credit. Registration,
 a test and a successful build alone do not prove a production call.
 The earlier H row should read 133 and 84 scan entries, per directory 4.
+
+## P51 source position verification
+
+Parent 44233b11. The table identifies physical lines in that parent.
+Withdraw two line controls and eleven explanatory comments. One comment spans two lines.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| host/src/nt_cga.c | 333 | 1 | +55/-2339/17 | +54/-2339/16 |
+| base/system/ica.c | 208 | 1 | +235/-528/46 | +234/-528/46 |
+| base/video/vga_prts.c | 3023, 3025 | 2 | +230/-498/39 | +226/-496/39 |
+| base/video/video.c | 2153 | 1 | +220/-2990/86 | +219/-2990/86 |
+| host/src/nt_graph.c | 813 | 1 | +131/-731/59 | +130/-731/59 |
+| base/video/vga_vide.c | 151 | 1 | +41/-101/14 | +40/-101/14 |
+| base/video/ega_vide.c | 712 | 1 | +120/-661/47 | +119/-661/47 |
+| host/src/nt_sbmxr.c | 354, 355 | 2 | +45/-0/5 | +43/-0/5 |
+| base/cvidc/sevid019.c | 1697, 1986, 2082 | 3 | +666/-935/151 | +663/-935/151 |
+| host/src/nt_sbmid.c | 258 | 1 | +262/-424/12 | +261/-424/12 |
+
+All 46 unmarked comparisons use actual command lines for both hosts and
+CPU profiles with -E -dD -dI. Nonblank content, macros and include
+sets match. Only local positions shift. Every withdrawn comment is
+absent from XP. The table below carries its rationale outside the mirror.
+
+| File | Reason |
+| --- | --- |
+| nt_cga.c | The P49 named-file probe verified the redundant 333 reset. Physical and logical origins after preprocessing still match. |
+| ica.c | 208 describes shared snapshot access to PIC sequence. The sequence is the original command phase, moved for snapshot access. Reset 860 still binds the declaration to XP. |
+| vga_prts.c | Only local V7 selector access and controller snapshots emit after 3023. The reset maps those additions to XP without an original consumer. 3025 repeats the snapshot purpose. The VGG and REAL_VGA frame remains. |
+| video.c | 2153 describes the already registered omission of NT stream output. The next reset preserves VID_COLS. |
+| nt_graph.c | 813 repeats the corresponding NT stream flush omission. The selected !NEC_98 conditional remains and the next reset preserves display code. Neither omission is a false branch. |
+| vga_vide.c | 151 describes the six-bit BIOS DAC tables. Clearing the extension bit still selects six-bit decoding during table application. |
+| ega_vide.c | 712 explains the readback through the guest VID_INDEX port. The existing port read and index restoration are unchanged. |
+| nt_sbmxr.c | 354-355 describe the XP unsigned gain scale. MixerGain still composes decoded levels inside the SB owner. |
+| sevid019.c | 1697 describes the empty fill guard. 1986 describes the empty fill and full DWORD rotation. 2082 describes the remaining byte after the odd head. Keep the actual tests, rotate and byte store. No dispatch or dirty accounting changes. |
+| nt_sbmid.c | 258 repeats the snapshot ownership. The parser and voice capture still copy state and leave native output reconstruction to the SB owner. |
+
+The repeated nonblank preprocessor comparison also verifies that the
+moved positions do not change line builtin expansions. In nt_cga.c,
+ica.c, video.c and nt_graph.c every location matches exactly.
+The two vga_prts.c deletions allow Git to align two more original
+lines, reducing XP additions by four and deletions by two for that
+file. The complete batch reduces XP differences by 18 lines.
+
+Ten mirror paths, +0/-14. No tests or non-mirror sources changed.
+13 points removed. XP +28445/-62844/6717 -> +28429/-62842/6716.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 91.64 s and 15 gates in 8.39 s. Built Dec 11 2026 22:27:48. SHA-256 `80cb892faaf009699f9df31ba020e5dacb3eb8520df5374f062b247a00d65d9e`
+- x64 passed 182 units in 136.24 s and 15 gates in 9.83 s. Built Dec 11 2026 22:27:44. SHA-256 `bc5360f40a49f13b0afa7bf847d58c949dd6643806f131fc5dd3d0ad2078b2c2`

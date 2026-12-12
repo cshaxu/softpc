@@ -1694,7 +1694,6 @@ switch ( id )
 	}
 	*((IU32 *)&(r2) + REGLONG) = *((IU32 *)(LocalIUH+0) + REGLONG);
 	*((IUH *)&(r3)) = *((IUH *)(LocalIUH+1));
-	/* an empty fill must not write or decrement the odd head. */
 	if (*((IU32 *)(LocalIUH+2) + REGLONG) == 0) goto L21_155if_d;
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16296)	;
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16297)	;
@@ -1983,7 +1982,6 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	}
 	*((IU32 *)&(r2) + REGLONG) = *((IU32 *)(LocalIUH+0) + REGLONG);
 	*((IUH *)&(r3)) = *((IUH *)(LocalIUH+1));
-	/* empty fills have no odd head; rotate the full DWORD. */
 	if (*((IU32 *)(LocalIUH+2) + REGLONG) == 0) goto L21_165w_d;
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16296)	;
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16297)	;
@@ -2079,7 +2077,6 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+3))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)(LocalIUH+3))	=	*((IUH	*)&(r20))	;	
 	*((IUH	*)&(r21))	=	*((IUH	*)(LocalIUH+3))	;	
-	/* the odd head leaves one byte, not a WORD, at the tail. */
 	if (*((IU32 *)(LocalIUH+6) + REGLONG) == 0 &&
 	    (*((IU32 *)(LocalIUH+0) + REGLONG) & 1u) != 0)
 	    *((IU8	*)(*((IHPE	*)&(r21)))	) = *((IU8 *)(LocalIUH+5) + REGBYTE);

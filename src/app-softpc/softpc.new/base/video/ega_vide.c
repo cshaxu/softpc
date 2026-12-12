@@ -709,7 +709,6 @@ void recalc_text IFN1(int, height)
         {
                 half_word index, low, overflow, control;
                 io_addr port = sas_w_at_no_check(VID_INDEX);
-                /* BIOS sees this VM's CRTC, not the physical display. */
                 inb(port, &index);
                 outb(port, 0x12); inb(port + 1, &low);
                 outb(port, 7); inb(port + 1, &overflow);

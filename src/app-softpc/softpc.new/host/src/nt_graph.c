@@ -810,7 +810,6 @@ void nt_graphics_tick(void)
 {
 
 #ifndef NEC_98
-    /* omit unused NTVDM stream flushing in this source subset. */
 #endif // !NEC_98
 #line 1015
 

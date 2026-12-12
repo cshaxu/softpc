@@ -351,8 +351,6 @@ Return Value:
     SbApplyMixer();
 }
 
-/* compose the existing device registers here using XP's unsigned
- * scale; the host must not own another mixer. */
 static IU32 MixerGain(IU8 level, IU8 mask, IU32 step)
 {
     IU32 decoded = (level >> 1) & mask;

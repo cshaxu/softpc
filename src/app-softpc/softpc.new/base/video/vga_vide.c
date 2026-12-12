@@ -148,7 +148,6 @@ int table;      /* Which table to use */
         half_word saved_index = sequencer.address.as.abyte;
         half_word saved_enable = sequencer.extensions_control.as_bfld.extension_enable;
 
-        /* BIOS default tables contain six-bit DAC components. */
         outb(EGA_SEQ_INDEX, 6);
         outb(EGA_SEQ_DATA, 0xea);
         outb(EGA_SEQ_INDEX, 0xc1);
