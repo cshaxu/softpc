@@ -1152,34 +1152,9 @@ GLOBAL SHORT ValidateCmos IFN4(
 #error "Unsupported SoftPC mirror configuration: TEST_HARNESS"
 #endif				/* TEST_HARNESS */
 
-GLOBAL int
-softpc_device_snapshot_encode_cmos_callback(callback, callback_id)
-Q_CALLBACK_FN callback;
-unsigned long *callback_id;
-{
-	if (callback == rtc_periodic_event)
-		*callback_id = SOFTPC_DEVICE_QUEUE_RTC_PERIODIC;
-	else if (callback == rtc_alarm)
-		*callback_id = SOFTPC_DEVICE_QUEUE_RTC_ALARM;
-	else if (callback == sync_rtc_to_host_time)
-		*callback_id = SOFTPC_DEVICE_QUEUE_RTC_SYNC;
-	else
-		return FALSE;
-	return TRUE;
-}
-
-GLOBAL Q_CALLBACK_FN
-softpc_device_snapshot_decode_cmos_callback(callback_id)
-unsigned long callback_id;
-{
-	if (callback_id == SOFTPC_DEVICE_QUEUE_RTC_PERIODIC)
-		return rtc_periodic_event;
-	if (callback_id == SOFTPC_DEVICE_QUEUE_RTC_ALARM)
-		return rtc_alarm;
-	if (callback_id == SOFTPC_DEVICE_QUEUE_RTC_SYNC)
-		return sync_rtc_to_host_time;
-	return NULL;
-}
+Q_CALLBACK_FN __const__ softpc_event_rtc_periodic = rtc_periodic_event;
+Q_CALLBACK_FN __const__ softpc_event_rtc_alarm = rtc_alarm;
+Q_CALLBACK_FN __const__ softpc_event_rtc_sync = sync_rtc_to_host_time;
 
 GLOBAL void
 softpc_device_snapshot_capture_cmos(state)

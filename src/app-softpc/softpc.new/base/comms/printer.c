@@ -732,29 +732,8 @@ void printer_init IFN1(int,adapter)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* NTVDM && MONITOR */
 
-int
-softpc_device_snapshot_encode_parallel_callback(callback, callback_id)
-Q_CALLBACK_FN callback;
-unsigned long *callback_id;
-{
-	if (callback == lpr_state_out_event) {
-		*callback_id = SOFTPC_DEVICE_QUEUE_PRINTER_OUT;
-		return TRUE;
-	}
-	if (callback != lpr_state_outa_event) return FALSE;
-	*callback_id = SOFTPC_DEVICE_QUEUE_PRINTER_OUT_ACK;
-	return TRUE;
-}
-
-Q_CALLBACK_FN
-softpc_device_snapshot_decode_parallel_callback(callback_id)
-unsigned long callback_id;
-{
-	if (callback_id == SOFTPC_DEVICE_QUEUE_PRINTER_OUT)
-		return lpr_state_out_event;
-	return callback_id == SOFTPC_DEVICE_QUEUE_PRINTER_OUT_ACK ?
-		lpr_state_outa_event : NULL;
-}
+Q_CALLBACK_FN __const__ softpc_event_printer_out = lpr_state_out_event;
+Q_CALLBACK_FN __const__ softpc_event_printer_out_ack = lpr_state_outa_event;
 
 void
 softpc_device_snapshot_capture_parallel_controller(state_out)

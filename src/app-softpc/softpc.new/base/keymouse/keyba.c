@@ -2243,27 +2243,8 @@ LOCAL VOID allowRefill IFN1(long, unusedParam)
 #endif
 #line 2298
 
-int
-softpc_device_snapshot_encode_keyboard_callback(callback, callback_id)
-Q_CALLBACK_FN callback;
-unsigned long *callback_id;
-{
-	if (callback == do_int) {
-		*callback_id = SOFTPC_DEVICE_QUEUE_KEYBOARD_INTERRUPT;
-		return TRUE;
-	}
-	if (callback != allowRefill) return FALSE;
-	*callback_id = SOFTPC_DEVICE_QUEUE_KEYBOARD_REFILL;
-	return TRUE;
-}
-
-Q_CALLBACK_FN
-softpc_device_snapshot_decode_keyboard_callback(callback_id)
-unsigned long callback_id;
-{
-	if (callback_id == SOFTPC_DEVICE_QUEUE_KEYBOARD_INTERRUPT) return do_int;
-	return callback_id == SOFTPC_DEVICE_QUEUE_KEYBOARD_REFILL ? allowRefill : NULL;
-}
+Q_CALLBACK_FN __const__ softpc_event_keyboard_interrupt = do_int;
+Q_CALLBACK_FN __const__ softpc_event_keyboard_refill = allowRefill;
 
 int
 softpc_device_snapshot_capture_keyboard(state)

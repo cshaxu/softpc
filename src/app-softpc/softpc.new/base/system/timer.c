@@ -2467,127 +2467,56 @@ void    timer_post IFN0()
 #error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif /* DOCUMENTATION */
 
-GLOBAL int
-softpc_device_snapshot_encode_timer_callback(callback, callback_id)
-Q_CALLBACK_FN callback;
-unsigned long *callback_id;
-{
-	if (callback == timer_no_longer_too_soon)
-		*callback_id = SOFTPC_DEVICE_QUEUE_TIMER_CLEAR_TOO_SOON;
-	else if (callback == timer_multiple_ints)
-		*callback_id = SOFTPC_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS;
-	else
-		return FALSE;
-	return TRUE;
-}
+Q_CALLBACK_FN __const__ softpc_event_timer_clear_too_soon = timer_no_longer_too_soon;
+Q_CALLBACK_FN __const__ softpc_event_timer_multiple_interrupts = timer_multiple_ints;
 
-enum {
-    SNAPSHOT_TIMER_STATE_UNINIT = 1,
-    SNAPSHOT_TIMER_STATE_AWAITING_GATE,
-    SNAPSHOT_TIMER_STATE_WAITING_FIRST_WRITE,
-    SNAPSHOT_TIMER_STATE_WAITING_SECOND_WRITE,
-    SNAPSHOT_TIMER_STATE_COUNTING_0,
-    SNAPSHOT_TIMER_STATE_COUNTING_1,
-    SNAPSHOT_TIMER_STATE_COUNTING_2_3,
-    SNAPSHOT_TIMER_STATE_COUNTING_4_5
-};
-
-enum {
-    SNAPSHOT_TIMER_ACTION_NONE = 0,
-    SNAPSHOT_TIMER_ACTION_BUFFER_LOADED,
-    SNAPSHOT_TIMER_ACTION_ERROR,
-    SNAPSHOT_TIMER_ACTION_AWAIT_GATE,
-    SNAPSHOT_TIMER_ACTION_COUNTING_0,
-    SNAPSHOT_TIMER_ACTION_COUNTING_0_GATE,
-    SNAPSHOT_TIMER_ACTION_COUNTING_1_5,
-    SNAPSHOT_TIMER_ACTION_COUNTING_2_3_4,
-    SNAPSHOT_TIMER_ACTION_COUNTING_2_3_4_GATE,
-    SNAPSHOT_TIMER_ACTION_START_COUNTING
-};
-
-LOCAL unsigned long
-snapshot_timer_state_id(state)
-void (*state)();
-{
-    if (state == uninit) return SNAPSHOT_TIMER_STATE_UNINIT;
-    if (state == awaitingGate) return SNAPSHOT_TIMER_STATE_AWAITING_GATE;
-    if (state == waitingFor1stWrite) return SNAPSHOT_TIMER_STATE_WAITING_FIRST_WRITE;
-    if (state == waitingFor2ndWrite) return SNAPSHOT_TIMER_STATE_WAITING_SECOND_WRITE;
-    if (state == Counting0) return SNAPSHOT_TIMER_STATE_COUNTING_0;
-    if (state == Counting1) return SNAPSHOT_TIMER_STATE_COUNTING_1;
-    if (state == Counting_2_3) return SNAPSHOT_TIMER_STATE_COUNTING_2_3;
-    if (state == Counting_4_5) return SNAPSHOT_TIMER_STATE_COUNTING_4_5;
-    return 0;
-}
-
-LOCAL unsigned long
-snapshot_timer_action_id(action)
-void (*action)();
-{
-    if (action == CounterBufferLoaded) return SNAPSHOT_TIMER_ACTION_BUFFER_LOADED;
-    if (action == timererror) return SNAPSHOT_TIMER_ACTION_ERROR;
-    if (action == resumeAwaitGate) return SNAPSHOT_TIMER_ACTION_AWAIT_GATE;
-    if (action == resumeCounting0) return SNAPSHOT_TIMER_ACTION_COUNTING_0;
-    if (action == resumeCounting0onGate) return SNAPSHOT_TIMER_ACTION_COUNTING_0_GATE;
-    if (action == resumeCounting_1_5) return SNAPSHOT_TIMER_ACTION_COUNTING_1_5;
-    if (action == resumeCounting_2_3_4) return SNAPSHOT_TIMER_ACTION_COUNTING_2_3_4;
-    if (action == resumeCounting_2_3_4_onGate)
-        return SNAPSHOT_TIMER_ACTION_COUNTING_2_3_4_GATE;
-    if (action == startCounting) return SNAPSHOT_TIMER_ACTION_START_COUNTING;
-    return 0;
-}
-
+/* Array indices are the existing archive IDs. Zero represents no callback. */
 typedef STATE_FUNCTION (*SNAPSHOT_TIMER_STATE_FUNCTION) IPT2(int, signal,
     half_word, value);
+typedef UNBLOCK_FUNCTION (*SNAPSHOT_TIMER_ACTION) IPT0();
 
-LOCAL SNAPSHOT_TIMER_STATE_FUNCTION
-snapshot_timer_state_function(state_id)
-unsigned long state_id;
+LOCAL SNAPSHOT_TIMER_STATE_FUNCTION __const__ snapshot_states[] = {
+    NULL, uninit, awaitingGate, waitingFor1stWrite, waitingFor2ndWrite,
+    Counting0, Counting1, Counting_2_3, Counting_4_5
+};
+
+LOCAL __const__ struct {
+    SNAPSHOT_TIMER_ACTION wait, gate;
+} snapshot_actions[] = {
+    { NULL, NULL },
+    { CounterBufferLoaded, CounterBufferLoaded },
+    { timererror, NULL },
+    { resumeAwaitGate, NULL },
+    { resumeCounting0, NULL },
+    { NULL, resumeCounting0onGate },
+    { resumeCounting_1_5, resumeCounting_1_5 },
+    { resumeCounting_2_3_4, NULL },
+    { NULL, resumeCounting_2_3_4_onGate },
+    { NULL, startCounting }
+};
+
+LOCAL unsigned long snapshot_timer_state_id(SNAPSHOT_TIMER_STATE_FUNCTION state)
 {
-    switch (state_id) {
-    case SNAPSHOT_TIMER_STATE_UNINIT: return uninit;
-    case SNAPSHOT_TIMER_STATE_AWAITING_GATE: return awaitingGate;
-    case SNAPSHOT_TIMER_STATE_WAITING_FIRST_WRITE: return waitingFor1stWrite;
-    case SNAPSHOT_TIMER_STATE_WAITING_SECOND_WRITE: return waitingFor2ndWrite;
-    case SNAPSHOT_TIMER_STATE_COUNTING_0: return Counting0;
-    case SNAPSHOT_TIMER_STATE_COUNTING_1: return Counting1;
-    case SNAPSHOT_TIMER_STATE_COUNTING_2_3: return Counting_2_3;
-    case SNAPSHOT_TIMER_STATE_COUNTING_4_5: return Counting_4_5;
-    }
-    return NULL;
+    unsigned long id;
+    for (id = 1; id < sizeof(snapshot_states) / sizeof(snapshot_states[0]); ++id)
+        if (state == snapshot_states[id]) return id;
+    return 0;
 }
 
-LOCAL int
-snapshot_restore_timer_wait_action(counter, action_id)
-COUNTER_UNIT *counter;
-unsigned long action_id;
+LOCAL unsigned long snapshot_timer_action_id(SNAPSHOT_TIMER_ACTION action)
 {
-    switch (action_id) {
-    case SNAPSHOT_TIMER_ACTION_NONE: counter->actionOnWtComplete = NULL; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_BUFFER_LOADED: counter->actionOnWtComplete = CounterBufferLoaded; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_ERROR: counter->actionOnWtComplete = timererror; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_AWAIT_GATE: counter->actionOnWtComplete = resumeAwaitGate; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_COUNTING_0: counter->actionOnWtComplete = resumeCounting0; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_COUNTING_1_5: counter->actionOnWtComplete = resumeCounting_1_5; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_COUNTING_2_3_4: counter->actionOnWtComplete = resumeCounting_2_3_4; return TRUE;
-    }
-    return FALSE;
+    unsigned long id;
+    if (action != NULL)
+        for (id = 1; id < sizeof(snapshot_actions) / sizeof(snapshot_actions[0]); ++id)
+            if (action == snapshot_actions[id].wait || action == snapshot_actions[id].gate)
+                return id;
+    return 0;
 }
 
-LOCAL int
-snapshot_restore_timer_gate_action(counter, action_id)
-COUNTER_UNIT *counter;
-unsigned long action_id;
+LOCAL SNAPSHOT_TIMER_STATE_FUNCTION snapshot_timer_state_function(unsigned long id)
 {
-    switch (action_id) {
-    case SNAPSHOT_TIMER_ACTION_NONE: counter->actionOnGateEnabled = NULL; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_BUFFER_LOADED: counter->actionOnGateEnabled = CounterBufferLoaded; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_COUNTING_0_GATE: counter->actionOnGateEnabled = resumeCounting0onGate; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_COUNTING_1_5: counter->actionOnGateEnabled = resumeCounting_1_5; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_COUNTING_2_3_4_GATE: counter->actionOnGateEnabled = resumeCounting_2_3_4_onGate; return TRUE;
-    case SNAPSHOT_TIMER_ACTION_START_COUNTING: counter->actionOnGateEnabled = startCounting; return TRUE;
-    }
-    return FALSE;
+    return id < sizeof(snapshot_states) / sizeof(snapshot_states[0]) ?
+        snapshot_states[id] : NULL;
 }
 
 LOCAL long long
@@ -2631,9 +2560,9 @@ softpc_device_pit_counter_state *saved;
     saved->mode = counter->m;
     saved->bcd = counter->bcd;
     saved->read_load = counter->rl;
-    saved->state = snapshot_timer_state_id((void (*)())counter->state);
-    saved->state_prior_wait = snapshot_timer_state_id((void (*)())counter->statePriorWt);
-    saved->state_on_gate = snapshot_timer_state_id((void (*)())counter->stateOnGate);
+    saved->state = snapshot_timer_state_id(counter->state);
+    saved->state_prior_wait = snapshot_timer_state_id(counter->statePriorWt);
+    saved->state_on_gate = snapshot_timer_state_id(counter->stateOnGate);
     saved->action_on_wait_complete = snapshot_timer_action_id(counter->actionOnWtComplete);
     saved->action_on_gate_enabled = snapshot_timer_action_id(counter->actionOnGateEnabled);
     saved->output_lsb = counter->outblsb;
@@ -2725,9 +2654,17 @@ int index;
     counter->state = state;
     counter->statePriorWt = prior_state;
     counter->stateOnGate = gate_state;
-    if (!snapshot_restore_timer_wait_action(counter, saved->action_on_wait_complete) ||
-        !snapshot_restore_timer_gate_action(counter, saved->action_on_gate_enabled))
-        return FALSE;
+    {
+        unsigned long wait = saved->action_on_wait_complete;
+        unsigned long gate = saved->action_on_gate_enabled;
+        unsigned long count = sizeof(snapshot_actions) / sizeof(snapshot_actions[0]);
+        if (wait >= count || (wait && !snapshot_actions[wait].wait))
+            return FALSE;
+        counter->actionOnWtComplete = snapshot_actions[wait].wait;
+        if (gate >= count || (gate && !snapshot_actions[gate].gate))
+            return FALSE;
+        counter->actionOnGateEnabled = snapshot_actions[gate].gate;
+    }
     snapshot_timer_rebase(counter, saved->activation_age_microseconds);
     return TRUE;
 }
@@ -2791,15 +2728,4 @@ const softpc_device_pit_state *state;
         timers[2].out.clocksAtHiLogicLevel, timers[2].out.startLogicLevel,
         timers[2].out.repeatWaveForm);
     return TRUE;
-}
-
-GLOBAL Q_CALLBACK_FN
-softpc_device_snapshot_decode_timer_callback(callback_id)
-unsigned long callback_id;
-{
-	if (callback_id == SOFTPC_DEVICE_QUEUE_TIMER_CLEAR_TOO_SOON)
-		return timer_no_longer_too_soon;
-	if (callback_id == SOFTPC_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS)
-		return timer_multiple_ints;
-	return NULL;
 }

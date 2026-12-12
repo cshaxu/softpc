@@ -1162,21 +1162,4 @@ void fla_init IFN0()
 #endif // !NEC_98
 }
 
-GLOBAL int
-softpc_device_snapshot_encode_fla_callback(callback, callback_id)
-Q_CALLBACK_FN callback;
-unsigned long *callback_id;
-{
-	if (callback != fla_int_call_back)
-		return FALSE;
-	*callback_id = SOFTPC_DEVICE_QUEUE_FDC_INTERRUPT;
-	return TRUE;
-}
-
-GLOBAL Q_CALLBACK_FN
-softpc_device_snapshot_decode_fla_callback(callback_id)
-unsigned long callback_id;
-{
-	return callback_id == SOFTPC_DEVICE_QUEUE_FDC_INTERRUPT ?
-		fla_int_call_back : NULL;
-}
+Q_CALLBACK_FN __const__ softpc_event_fdc_interrupt = fla_int_call_back;

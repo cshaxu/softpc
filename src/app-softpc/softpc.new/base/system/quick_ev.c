@@ -1011,9 +1011,6 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 	t_q_event *ptr, *hash_ptr;
 	unsigned long i, j;
 
-	*count = 0;
-	for (ptr = head; ptr != NULL; ptr = ptr->next)
-		++*count;
 	for (i = 0, ptr = head; ptr != NULL; ++i, ptr = ptr->next) {
 		entries[i].time_from_last = ptr->time_from_last;
 		entries[i].original_time = ptr->original_time;
@@ -1023,21 +1020,17 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 		entries[i].hash_next_index = 0;
 		(*encode)(ptr->func, &entries[i].callback_id);
 	}
+	*count = i;
 	for (i = 0; i < HASH_SIZE; ++i) {
-		hash_head[i] = 0;
+		unsigned long *link = &hash_head[i];
+		*link = 0;
 		for (hash_ptr = table[i]; hash_ptr != NULL;
 		     hash_ptr = hash_ptr->next_free) {
 			for (j = 0, ptr = head; ptr != NULL && ptr != hash_ptr;
 			     ++j, ptr = ptr->next)
 				;
-			if (hash_head[i] == 0)
-				hash_head[i] = j + 1;
-			else {
-				unsigned long previous = hash_head[i] - 1;
-				while (entries[previous].hash_next_index != 0)
-					previous = entries[previous].hash_next_index - 1;
-				entries[previous].hash_next_index = j + 1;
-			}
+			*link = j + 1;
+			link = &entries[j].hash_next_index;
 		}
 	}
 }

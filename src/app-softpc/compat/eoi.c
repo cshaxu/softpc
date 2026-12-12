@@ -44,18 +44,7 @@ int softpc_device_snapshot_restore_eoi(const softpc_device_eoi_state *state)
     return TRUE;
 }
 
-int softpc_device_snapshot_encode_eoi_callback(Q_CALLBACK_FN callback,
-    unsigned long *callback_id)
-{
-    if (callback != softpc_eoi_release) return FALSE;
-    *callback_id = SOFTPC_DEVICE_QUEUE_DELAYED_IRQ;
-    return TRUE;
-}
-
-Q_CALLBACK_FN softpc_device_snapshot_decode_eoi_callback(unsigned long callback_id)
-{
-    return callback_id == SOFTPC_DEVICE_QUEUE_DELAYED_IRQ ? softpc_eoi_release : NULL;
-}
+Q_CALLBACK_FN const softpc_event_delayed_irq = softpc_eoi_release;
 
 int host_DelayHwInterrupt(int irq, int count, unsigned long delay)
 {

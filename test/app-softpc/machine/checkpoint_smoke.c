@@ -664,6 +664,19 @@ static void verify_pit_archive(void)
     restored = saved;
     restored.counter[0].state = 0xffffffffu;
     assert(!softpc_device_snapshot_restore_pit(&restored));
+    /* The saved action IDs have distinct wait and gate domains. */
+    restored = saved;
+    restored.counter[0].action_on_wait_complete = 5; /* Counting0 on gate */
+    assert(!softpc_device_snapshot_restore_pit(&restored));
+    restored = saved;
+    restored.counter[0].action_on_gate_enabled = 4; /* Counting0 on write */
+    assert(!softpc_device_snapshot_restore_pit(&restored));
+    restored.counter[0].action_on_wait_complete = 4;
+    restored.counter[0].action_on_gate_enabled = 5;
+    assert(softpc_device_snapshot_restore_pit(&restored));
+    softpc_device_snapshot_capture_pit(&restored);
+    assert(restored.counter[0].action_on_wait_complete == 4);
+    assert(restored.counter[0].action_on_gate_enabled == 5);
     assert(softpc_device_snapshot_restore_pit(&saved));
 }
 

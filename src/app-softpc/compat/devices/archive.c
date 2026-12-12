@@ -38,24 +38,42 @@ struct softpc_device_archive {
     int valid;
 };
 
-extern int softpc_device_snapshot_encode_timer_callback();
-extern Q_CALLBACK_FN softpc_device_snapshot_decode_timer_callback();
-extern int softpc_device_snapshot_encode_cmos_callback();
-extern Q_CALLBACK_FN softpc_device_snapshot_decode_cmos_callback();
-extern int softpc_device_snapshot_encode_fla_callback();
-extern Q_CALLBACK_FN softpc_device_snapshot_decode_fla_callback();
-extern int softpc_device_snapshot_encode_fdisk_callback();
-extern Q_CALLBACK_FN softpc_device_snapshot_decode_fdisk_callback();
-extern int softpc_device_snapshot_encode_keyboard_callback();
-extern Q_CALLBACK_FN softpc_device_snapshot_decode_keyboard_callback();
-extern int softpc_device_snapshot_encode_serial_callback();
-extern Q_CALLBACK_FN softpc_device_snapshot_decode_serial_callback();
-extern int softpc_device_snapshot_encode_parallel_callback();
-extern Q_CALLBACK_FN softpc_device_snapshot_decode_parallel_callback();
-extern int softpc_device_snapshot_encode_sb_callback();
-extern Q_CALLBACK_FN softpc_device_snapshot_decode_sb_callback();
-extern int softpc_device_snapshot_encode_eoi_callback();
-extern Q_CALLBACK_FN softpc_device_snapshot_decode_eoi_callback();
+/* Legacy base_def.h erases const. The mirror bindings use GCC __const__. */
+extern Q_CALLBACK_FN const softpc_event_timer_clear_too_soon;
+extern Q_CALLBACK_FN const softpc_event_timer_multiple_interrupts;
+extern Q_CALLBACK_FN const softpc_event_rtc_periodic;
+extern Q_CALLBACK_FN const softpc_event_rtc_alarm;
+extern Q_CALLBACK_FN const softpc_event_rtc_sync;
+extern Q_CALLBACK_FN const softpc_event_fdc_interrupt;
+extern Q_CALLBACK_FN const softpc_event_hdd_pause;
+extern Q_CALLBACK_FN const softpc_event_hdd_interrupt;
+extern Q_CALLBACK_FN const softpc_event_keyboard_interrupt;
+extern Q_CALLBACK_FN const softpc_event_keyboard_refill;
+extern Q_CALLBACK_FN const softpc_event_serial_receive;
+extern Q_CALLBACK_FN const softpc_event_serial_send;
+extern Q_CALLBACK_FN const softpc_event_printer_out;
+extern Q_CALLBACK_FN const softpc_event_printer_out_ack;
+extern Q_CALLBACK_FN const softpc_event_sb_completion;
+extern Q_CALLBACK_FN const softpc_event_delayed_irq;
+
+static Q_CALLBACK_FN const *const queue_callbacks[] = {
+    [SOFTPC_DEVICE_QUEUE_TIMER_CLEAR_TOO_SOON] = &softpc_event_timer_clear_too_soon,
+    [SOFTPC_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS] = &softpc_event_timer_multiple_interrupts,
+    [SOFTPC_DEVICE_QUEUE_RTC_PERIODIC] = &softpc_event_rtc_periodic,
+    [SOFTPC_DEVICE_QUEUE_RTC_ALARM] = &softpc_event_rtc_alarm,
+    [SOFTPC_DEVICE_QUEUE_RTC_SYNC] = &softpc_event_rtc_sync,
+    [SOFTPC_DEVICE_QUEUE_FDC_INTERRUPT] = &softpc_event_fdc_interrupt,
+    [SOFTPC_DEVICE_QUEUE_HDD_PAUSE] = &softpc_event_hdd_pause,
+    [SOFTPC_DEVICE_QUEUE_HDD_INTERRUPT] = &softpc_event_hdd_interrupt,
+    [SOFTPC_DEVICE_QUEUE_KEYBOARD_INTERRUPT] = &softpc_event_keyboard_interrupt,
+    [SOFTPC_DEVICE_QUEUE_KEYBOARD_REFILL] = &softpc_event_keyboard_refill,
+    [SOFTPC_DEVICE_QUEUE_SERIAL_RECEIVE] = &softpc_event_serial_receive,
+    [SOFTPC_DEVICE_QUEUE_SERIAL_SEND] = &softpc_event_serial_send,
+    [SOFTPC_DEVICE_QUEUE_PRINTER_OUT] = &softpc_event_printer_out,
+    [SOFTPC_DEVICE_QUEUE_PRINTER_OUT_ACK] = &softpc_event_printer_out_ack,
+    [SOFTPC_DEVICE_QUEUE_SB_COMPLETION] = &softpc_event_sb_completion,
+    [SOFTPC_DEVICE_QUEUE_DELAYED_IRQ] = &softpc_event_delayed_irq,
+};
 
 void softpc_device_snapshot_capture_dma(softpc_device_dma_state *state)
 {
@@ -118,51 +136,29 @@ int softpc_device_snapshot_restore_dma(const softpc_device_dma_state *state)
     return TRUE;
 }
 
-LOCAL int
-encode_callback(callback, callback_id)
-Q_CALLBACK_FN callback;
-unsigned long *callback_id;
+static int encode_callback(Q_CALLBACK_FN callback, unsigned long *callback_id)
 {
-    return softpc_device_snapshot_encode_timer_callback(callback, callback_id) ||
-        softpc_device_snapshot_encode_cmos_callback(callback, callback_id) ||
-        softpc_device_snapshot_encode_fla_callback(callback, callback_id) ||
-        softpc_device_snapshot_encode_fdisk_callback(callback, callback_id) ||
-        softpc_device_snapshot_encode_keyboard_callback(callback, callback_id) ||
-        softpc_device_snapshot_encode_serial_callback(callback, callback_id) ||
-        softpc_device_snapshot_encode_parallel_callback(callback, callback_id) ||
-        softpc_device_snapshot_encode_sb_callback(callback, callback_id) ||
-        softpc_device_snapshot_encode_eoi_callback(callback, callback_id);
+    unsigned long id;
+    for (id = 1; id < sizeof(queue_callbacks) / sizeof(queue_callbacks[0]); ++id) {
+        if (*queue_callbacks[id] == callback) {
+            *callback_id = id;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static Q_CALLBACK_FN decode_callback(unsigned long id)
+{
+    if (!id || id >= sizeof(queue_callbacks) / sizeof(queue_callbacks[0]))
+        return NULL;
+    return *queue_callbacks[id];
 }
 
 softpc_device_archive *
 softpc_device_archive_create(void)
 {
     return (softpc_device_archive *)lib_allocate_zero(1, sizeof(softpc_device_archive));
-}
-
-LOCAL Q_CALLBACK_FN
-decode_callback(callback_id)
-unsigned long callback_id;
-{
-    Q_CALLBACK_FN callback;
-
-    callback = softpc_device_snapshot_decode_timer_callback(callback_id);
-    if (callback != NULL) return callback;
-    callback = softpc_device_snapshot_decode_cmos_callback(callback_id);
-    if (callback != NULL) return callback;
-    callback = softpc_device_snapshot_decode_fla_callback(callback_id);
-    if (callback != NULL) return callback;
-    callback = softpc_device_snapshot_decode_fdisk_callback(callback_id);
-    if (callback != NULL) return callback;
-    callback = softpc_device_snapshot_decode_keyboard_callback(callback_id);
-    if (callback != NULL) return callback;
-    callback = softpc_device_snapshot_decode_serial_callback(callback_id);
-    if (callback != NULL) return callback;
-    callback = softpc_device_snapshot_decode_parallel_callback(callback_id);
-    if (callback != NULL) return callback;
-    callback = softpc_device_snapshot_decode_sb_callback(callback_id);
-    if (callback != NULL) return callback;
-    return softpc_device_snapshot_decode_eoi_callback(callback_id);
 }
 
 LOCAL int

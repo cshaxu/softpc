@@ -224,3 +224,29 @@ refreshed timestamps at 00:45:20 and 00:45:59. Stale EXE rejected.
 Published at 00:46:07 with candidate SHA-256
 036bcdd6e85474e9f50a5eeb7e21efd2bf34463e9abc92e1785432e5a66616e0.
 All 182 unit tests and 15 checks passed.
+
+### S3 P3 delivery
+
+Replace nine pairs of queue codecs with a single Compat table indexed
+by the unchanged consecutive wire IDs 1 through 16. The device callbacks
+remain private. GCC __const__ keeps the exported references immutable
+despite base_def.h erasing const. Compare each binding with both the
+encoder and decoder at 66d2ff34, including EOI. All 16 match. No other
+codec callers remain in src or test. Invalid IDs still return NULL.
+Private PIT tables match all eight old states and all 20 wait/gate slots
+including null and forbidden actions. Checkpoint tests now reject crossed
+IDs 4 and 5 and round-trip the valid pair. The queue capture counts
+during copy and appends through the previous link. The membership test
+also checks clearing an empty hash bucket. Keep capacity checks and the
+SAS copy guard because archive dimensions and live allocation are
+separate facts. All changed mirror blocks still contain private state or
+callback references. Git pairs two fewer old DSP lines after removing
+its codecs.
+
+601 preprocess cases, 470 paths and 2275 enabled arms.
+109 differing paths +4816/-5884, 3031 U0 and 2713 U3.
+U0 delta +0, combined lines -211. Both cached builds
+refreshed timestamps at 00:48:51 and 00:49:07. Stale EXE rejected.
+Published at 00:49:14 with candidate SHA-256
+23fb2d3e797ee7ae06a73b48db79e568101d9225fa157abc478ed04fbf73e504.
+All 182 unit tests and 15 checks passed.

@@ -676,18 +676,7 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     return TRUE;
 }
 
-int softpc_device_snapshot_encode_sb_callback(Q_CALLBACK_FN callback,
-    unsigned long *callback_id)
-{
-    if (callback != DspCompleteBlock) return FALSE;
-    *callback_id = SOFTPC_DEVICE_QUEUE_SB_COMPLETION;
-    return TRUE;
-}
-
-Q_CALLBACK_FN softpc_device_snapshot_decode_sb_callback(unsigned long callback_id)
-{
-    return callback_id == SOFTPC_DEVICE_QUEUE_SB_COMPLETION ? DspCompleteBlock : NULL;
-}
+Q_CALLBACK_FN __const__ softpc_event_sb_completion = DspCompleteBlock;
 
 
 void SbInitializeDMA(void)

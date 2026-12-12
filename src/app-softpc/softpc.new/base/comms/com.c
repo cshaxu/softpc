@@ -2137,27 +2137,8 @@ void com_close IFN1(int, adapter)
 /********************************************************/
 
 
-int
-softpc_device_snapshot_encode_serial_callback(callback, callback_id)
-Q_CALLBACK_FN callback;
-unsigned long *callback_id;
-{
-	if (callback == recv_char) {
-		*callback_id = SOFTPC_DEVICE_QUEUE_SERIAL_RECEIVE;
-		return TRUE;
-	}
-	if (callback != do_wait_on_send) return FALSE;
-	*callback_id = SOFTPC_DEVICE_QUEUE_SERIAL_SEND;
-	return TRUE;
-}
-
-Q_CALLBACK_FN
-softpc_device_snapshot_decode_serial_callback(callback_id)
-unsigned long callback_id;
-{
-	if (callback_id == SOFTPC_DEVICE_QUEUE_SERIAL_RECEIVE) return recv_char;
-	return callback_id == SOFTPC_DEVICE_QUEUE_SERIAL_SEND ? do_wait_on_send : NULL;
-}
+Q_CALLBACK_FN __const__ softpc_event_serial_receive = recv_char;
+Q_CALLBACK_FN __const__ softpc_event_serial_send = do_wait_on_send;
 
 void
 softpc_device_snapshot_capture_serial_controller(state)

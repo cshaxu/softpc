@@ -1874,30 +1874,8 @@ GLOBAL VOID hda_init IFN0()
 	fdisk_reset();
 }
 
-GLOBAL int
-softpc_device_snapshot_encode_fdisk_callback(callback, callback_id)
-Q_CALLBACK_FN callback;
-unsigned long *callback_id;
-{
-	if (callback == fdisk_pause)
-		*callback_id = SOFTPC_DEVICE_QUEUE_HDD_PAUSE;
-	else if (callback == disk_int_call_back)
-		*callback_id = SOFTPC_DEVICE_QUEUE_HDD_INTERRUPT;
-	else
-		return FALSE;
-	return TRUE;
-}
-
-GLOBAL Q_CALLBACK_FN
-softpc_device_snapshot_decode_fdisk_callback(callback_id)
-unsigned long callback_id;
-{
-	if (callback_id == SOFTPC_DEVICE_QUEUE_HDD_PAUSE)
-		return fdisk_pause;
-	if (callback_id == SOFTPC_DEVICE_QUEUE_HDD_INTERRUPT)
-		return disk_int_call_back;
-	return NULL;
-}
+Q_CALLBACK_FN __const__ softpc_event_hdd_pause = fdisk_pause;
+Q_CALLBACK_FN __const__ softpc_event_hdd_interrupt = disk_int_call_back;
 
 LOCAL void (*const snapshot_active_commands[])() = {
 	NULL, restore, seek, rsector, wsector, format,

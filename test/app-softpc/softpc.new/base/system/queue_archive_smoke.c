@@ -146,9 +146,10 @@ int main(void)
     first.handle = 1; second.handle = 17;
     first.next = first.next_free = &second;
     second.previous = &first;
+    hash[0] = 1;
     table[1] = &first;
     snapshot_capture_list(&first, table, entries, &count, hash, encode);
-    assert(count == 2 && hash[1] == 1 && entries[0].hash_next_index == 2);
+    assert(count == 2 && hash[0] == 0 && hash[1] == 1 && entries[0].hash_next_index == 2);
     assert(entries[1].hash_next_index == 0);
     puts("SoftPC queue archive membership: OK");
     return 0;
