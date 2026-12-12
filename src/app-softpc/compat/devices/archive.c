@@ -589,17 +589,13 @@ static const softpc_device_wire_field keyboard_fields[] = {
     DEVICE_U32(softpc_device_keyboard_state, keyboard_disabled),
     DEVICE_U32(softpc_device_keyboard_state, interrupt_enabled),
     DEVICE_U32(softpc_device_keyboard_state, output_full),
-    DEVICE_U32(softpc_device_keyboard_state, pending_8042),
     DEVICE_U32(softpc_device_keyboard_state, interface_disabled),
     DEVICE_U32(softpc_device_keyboard_state, scanning_discontinued),
     DEVICE_U32(softpc_device_keyboard_state, gate_a20_status),
-    DEVICE_U32(softpc_device_keyboard_state, reset_was_by_keyboard),
     DEVICE_U16(softpc_device_keyboard_state, output_contents),
-    DEVICE_U16(softpc_device_keyboard_state, pending_8042_value),
     DEVICE_U16(softpc_device_keyboard_state, status),
     DEVICE_U16(softpc_device_keyboard_state, output_port_bits),
     DEVICE_U16(softpc_device_keyboard_state, command_byte),
-    DEVICE_U16(softpc_device_keyboard_state, light_pattern),
     DEVICE_U32(softpc_device_keyboard_state, refill_event_handle)
 };
 
@@ -626,7 +622,6 @@ static const softpc_device_wire_field video_controller_fields[] = {
     DEVICE_U8(softpc_device_video_controller_state, dac_write_address),
     DEVICE_U8(softpc_device_video_controller_state, dac_component),
     DEVICE_U8(softpc_device_video_controller_state, dac_state),
-    DEVICE_U8(softpc_device_video_controller_state, currently_emulated_video_mode),
     DEVICE_U32(softpc_device_video_controller_state, cvid_latches),
     DEVICE_U32(softpc_device_video_controller_state, cvid_v7_foreground_latches)
 };
@@ -720,9 +715,9 @@ static const softpc_device_wire_field pit_counter_fields[] = {
 static const softpc_device_wire_field pit_fields[] = {
     DEVICE_U32(softpc_device_pit_state, current_counter), DEVICE_U32(softpc_device_pit_state, ticks_blocked),
     DEVICE_U32(softpc_device_pit_state, timer_interrupt_enabled), DEVICE_U32(softpc_device_pit_state, time_lock),
-    DEVICE_U32(softpc_device_pit_state, need_tick), DEVICE_U32(softpc_device_pit_state, hack_active),
+    DEVICE_U32(softpc_device_pit_state, need_tick),
     DEVICE_U32(softpc_device_pit_state, too_soon_after_previous), DEVICE_U32(softpc_device_pit_state, ticks_lost_this_time),
-    DEVICE_U32(softpc_device_pit_state, real_mode_ticks_in_a_row), DEVICE_U32(softpc_device_pit_state, instructions_per_tick),
+    DEVICE_U32(softpc_device_pit_state, instructions_per_tick),
     DEVICE_U32(softpc_device_pit_state, adjusted_instructions_per_tick), DEVICE_U32(softpc_device_pit_state, real_mode_instruction_limit),
     DEVICE_U32(softpc_device_pit_state, adjusted_real_mode_tick_limit), DEVICE_U32(softpc_device_pit_state, maximum_backlog),
     DEVICE_U32(softpc_device_pit_state, more_timer_multiple), DEVICE_U32(softpc_device_pit_state, timer_multiple_delay),

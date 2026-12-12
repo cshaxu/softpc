@@ -2287,12 +2287,11 @@ softpc_device_keyboard_state *state;
 	state->set_3_key_type_change_destination=set_3_key_type_change_dest;
 	state->translating=translating; state->keyboard_disabled=keyboard_disabled;
 	state->interrupt_enabled=int_enabled; state->output_full=output_full;
-	state->pending_8042=pending_8042; state->interface_disabled=keyboard_interface_disabled;
+	state->interface_disabled=keyboard_interface_disabled;
 	state->scanning_discontinued=scanning_discontinued; state->gate_a20_status=gate_a20_status;
-	state->reset_was_by_keyboard=reset_was_by_kbd; state->output_contents=output_contents;
-	state->pending_8042_value=pending_8042_value; state->status=kbd_status;
+	state->output_contents=output_contents; state->status=kbd_status;
 	state->output_port_bits=op_port_remembered_bits; state->command_byte=cmd_byte_8042;
-	state->light_pattern=current_light_pattern; state->refill_event_handle=refillDelayedHandle;
+	state->refill_event_handle=refillDelayedHandle;
 	return TRUE;
 }
 
@@ -2325,12 +2324,11 @@ const softpc_device_keyboard_state *state;
 	waiting_for_upcode=state->waiting_for_upcode; next_code_sequence_number=state->next_code_sequence;
 	next_8042_code_sequence_number=state->next_8042_sequence; set_3_key_type_change_dest=state->set_3_key_type_change_destination;
 	translating=state->translating; keyboard_disabled=state->keyboard_disabled; int_enabled=state->interrupt_enabled;
-	output_full=state->output_full; pending_8042=state->pending_8042; keyboard_interface_disabled=state->interface_disabled;
+	output_full=state->output_full; keyboard_interface_disabled=state->interface_disabled;
 	scanning_discontinued=state->scanning_discontinued; gate_a20_status=state->gate_a20_status;
-	reset_was_by_kbd=state->reset_was_by_keyboard; output_contents=state->output_contents;
-	pending_8042_value=state->pending_8042_value; kbd_status=state->status;
+	output_contents=state->output_contents; kbd_status=state->status;
 	op_port_remembered_bits=state->output_port_bits; cmd_byte_8042=state->command_byte;
-	current_light_pattern=state->light_pattern; refillDelayedHandle=state->refill_event_handle;
+	refillDelayedHandle=state->refill_event_handle;
 	scan_code_6805_size=0; scan_code_6805_array=NULL;
 	return TRUE;
 }

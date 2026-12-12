@@ -279,10 +279,10 @@ typedef struct softpc_device_keyboard_state {
     int32_t waiting_for_upcode, next_code_sequence, next_8042_sequence;
     int32_t set_3_key_type_change_destination;
     int32_t translating, keyboard_disabled, interrupt_enabled, output_full;
-    int32_t pending_8042, interface_disabled, scanning_discontinued;
-    int32_t gate_a20_status, reset_was_by_keyboard;
-    uint16_t output_contents, pending_8042_value, status;
-    uint16_t output_port_bits, command_byte, light_pattern;
+    int32_t interface_disabled, scanning_discontinued;
+    int32_t gate_a20_status;
+    uint16_t output_contents, status;
+    uint16_t output_port_bits, command_byte;
     uint32_t refill_event_handle;
 } softpc_device_keyboard_state;
 
@@ -331,7 +331,6 @@ typedef struct softpc_device_video_controller_state {
     uint8_t sequencer_index, crtc_index, graphics_index, attribute_index;
     uint8_t dac_mask, dac_read_address, dac_write_address, dac_component,
         dac_state;
-    uint8_t currently_emulated_video_mode;
     uint32_t cvid_latches, cvid_v7_foreground_latches;
 } softpc_device_video_controller_state;
 
@@ -372,8 +371,7 @@ typedef struct softpc_device_pit_state {
     int32_t current_counter;
     int32_t ticks_blocked, timer_interrupt_enabled;
     int32_t time_lock, need_tick;
-    int32_t hack_active, too_soon_after_previous, ticks_lost_this_time;
-    uint32_t real_mode_ticks_in_a_row;
+    int32_t too_soon_after_previous, ticks_lost_this_time;
     uint32_t instructions_per_tick, adjusted_instructions_per_tick;
     uint32_t real_mode_instruction_limit, adjusted_real_mode_tick_limit;
     uint32_t maximum_backlog, more_timer_multiple, timer_multiple_delay;

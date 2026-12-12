@@ -137,7 +137,7 @@ static void verify_keyboard_eoi_order(void)
         ica0_post(); ica1_post(); outb(0x21, 0xfd);
         state = saved;
         state.translating = 0; state.interface_disabled = 0;
-        state.interrupt_enabled = 1; state.output_full = state.pending_8042 = 0;
+        state.interrupt_enabled = 1; state.output_full = 0;
         state.status &= ~1u; state.fifo_count = 2;
         state.fifo[0] = 0x1e; state.fifo[1] = 0x9e;
         assert(softpc_device_snapshot_restore_keyboard(&state));
@@ -170,7 +170,7 @@ static void verify_keyboard_translation(void)
         state.translating = 1;
         state.interface_disabled = 0;
         state.interrupt_enabled = 0;
-        state.output_full = state.pending_8042 = state.waiting_for_upcode = 0;
+        state.output_full = state.waiting_for_upcode = 0;
         state.status &= ~1u;
         state.fifo_count = 1;
         state.fifo[0] = (lib_u16)code;

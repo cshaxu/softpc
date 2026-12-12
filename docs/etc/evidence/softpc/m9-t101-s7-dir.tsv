@@ -366,7 +366,7 @@ base/inc/video.h	1	16	0	0	0	0	0	0	0	0	identical	-
 base/inc/virtual.h	1	0	0	0	0	0	0	0	0	0	identical	-
 base/inc/xt.h	1	11	0	0	0	0	0	0	0	0	identical	-
 base/inc/yoda.h	1	2	0	0	0	0	0	0	0	0	identical	-
-base/keymouse/keyba.c	1	86	95	0	4	4	95	0	4	4	retained	hardware,snapshot
+base/keymouse/keyba.c	1	86	95	0	4	4	93	0	4	4	simplified	hardware,snapshot
 base/keymouse/keybd_io.c	1	16	0	0	0	0	0	0	0	0	identical	-
 base/keymouse/mouse.c	1	5	51	0	4	3	51	0	4	3	retained	hardware,snapshot
 base/keymouse/ppi.c	1	7	19	12	4	4	19	12	4	4	retained	audio,snapshot
@@ -380,7 +380,7 @@ base/system/idetect.c	1	10	0	0	0	0	0	0	0	0	identical	-
 base/system/illegalp.c	1	4	0	0	0	0	0	0	0	0	identical	-
 base/system/quick_ev.c	1	25	282	43	25	14	282	43	25	14	retained	snapshot,timing
 base/system/rom.c	1	41	1	1	1	1	1	1	1	1	retained	hardware
-base/system/timer.c	1	60	259	2	8	8	259	2	8	8	retained	hardware,snapshot,timing
+base/system/timer.c	1	60	259	2	8	8	255	2	8	8	simplified	hardware,snapshot,timing
 base/system/timestrb.c	1	5	0	0	0	0	0	0	0	0	identical	-
 base/system/unexp_nt.c	1	0	0	1	1	1	0	1	1	1	retained	format
 base/video/cga.c	1	15	0	0	0	0	0	0	0	0	identical	-
@@ -397,7 +397,7 @@ base/video/gvi.c	1	15	0	0	0	0	0	0	0	0	identical	-
 base/video/v7_ports.c	1	8	1	1	1	1	1	1	1	1	retained	hardware
 base/video/v7_video.c	1	10	1	1	1	1	1	1	1	1	retained	hardware
 base/video/vga_mode.c	1	14	3	3	3	2	3	3	3	2	retained	display
-base/video/vga_prts.c	1	115	177	24	12	11	177	24	12	11	retained	display,hardware,snapshot
+base/video/vga_prts.c	1	115	177	24	12	11	173	24	12	11	simplified	display,hardware,snapshot
 base/video/vga_vide.c	1	26	13	0	1	1	13	0	1	1	retained	hardware
 base/video/video.c	1	101	15	20	16	14	15	20	16	14	retained	hardware,subset
 base/video/video_io.c	1	2	0	0	0	0	0	0	0	0	identical	-

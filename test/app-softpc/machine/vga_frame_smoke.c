@@ -1334,7 +1334,6 @@ static void verify_snapshot_rebuilds_graphics_surface(softpc_machine *machine)
        registers.  Full presentation rebuilding additionally depends on the
        complete core-memory archive, so that is covered by snapshot tests. */
     softpc_device_snapshot_capture_video_controller(&saved);
-    assert(saved.currently_emulated_video_mode == 0x60u);
     assert(saved.sequencer[2] == getVideoplane_enable());
     assert(saved.graphics[4] == getVideoread_mapped_plane());
     assert(saved.graphics[8] == (getVideobit_prot_mask() & 0xff));
@@ -1353,7 +1352,6 @@ static void verify_snapshot_rebuilds_graphics_surface(softpc_machine *machine)
     assert(!get_double_pix_wid());
     assert(!get_graph_shift_reg());
     assert(!get_256_colour_mode());
-    assert(Currently_emulated_video_mode == 0x60u);
     assert(softpc_device_snapshot_rebuild_video_presentation());
     assert(get_char_height() == saved_char_height);
     assert(get_offset_per_line() == saved_offset);

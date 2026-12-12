@@ -596,3 +596,24 @@ of guest dispatch or individual necessity of every hunk.
 Cached x86 build and repeat, stale stamp rejection and publication passed.
 182 units and 16 checks passed. EXE SHA-256
 `dbca94d0ddda58f78cf49d020a94b4a4073e75b28abc2d02a186cfd7fb36b7fd`.
+
+### S7 P3 Single SCP9 codec and binary migration
+
+Drop the four keyboard, two PIT and one display fields identified in
+the S6 review. Retain actual video register and presentation checks.
+Update the IRQ fixture's initialization of the deleted keyboard flag,
+found by the first compile. No old-format branch remains. The offline
+conversion first required byte-identical SCP8 decode and re-encode and
+inactive pending_8042 and hack_active. All three binaries lost exactly
+21 device bytes, from 617659 to 617638. Core, media and entry bytes match.
+The new codec rejected SCP8 and round-tripped each SCP9 image. Offline
+machine restore succeeded in overlay mode for the package Windows 3.1
+image and the two external Windows 95 snapshots. No guest steps or INI
+changes. The external package received the matching x86 EXE.
+
+Ordinary mirror +3071/-2607 in 611 U0. Total +3578/-3770 in 936 U0.
+The ten lines removed shared existing archive blocks.
+
+Cached x86 build and repeat, stale stamp rejection and publication passed.
+182 units and 16 checks passed. EXE SHA-256
+`be52708bab041c825e123d29858ec2fab801a5f2fa008e3b0363dee0591e85de`.

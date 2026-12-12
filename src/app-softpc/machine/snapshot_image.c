@@ -3,8 +3,7 @@
 
 #include "compat/devices/archive.h"
 
-/* Pending events retain their calibrated time-to-execution conversion. */
-#define SOFTPC_SNAPSHOT_FORMAT 0x38504353u
+#define SOFTPC_SNAPSHOT_FORMAT 0x39504353u
 
 typedef struct softpc_snapshot_count_stream {
     lib_u64 count;
