@@ -171,7 +171,6 @@ Glue_set_vid_wrt_ptrs IFN1(WRT_POINTERS *, handler )
 }
 #endif /* !(NTVDM && MONITOR) */
 
-#line 446
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
@@ -232,7 +231,6 @@ ega_write_init IFN0()
 	ega_write_routines_update(ENABLE_SET_RESET);
 	ega_write_routines_update(FUNCTION);
 #endif  //NEC_98
-#line 515
 }
 
 VOID
@@ -560,7 +558,6 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #endif
 	}
 #endif  //NEC_98
-#line 863
 }
 #endif /* REAL VGA */
 #endif /* EGG */

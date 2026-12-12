@@ -335,7 +335,6 @@ extern void host_reset IPT0();
 #ifndef NTVDM
 extern void reboot IPT0();
 #endif /* ! NTVDM */
-#line 368
 extern void display_string IPT0();
 extern void clear_string IPT0();
 #endif /* ANSI */

@@ -716,7 +716,6 @@ word *low, *hi;		/* outputs */
 #endif  /* ifndef NTVDM */
 
 
-#line 948
 void time_of_day_init()
 {
 #ifndef NEC_98

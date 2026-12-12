@@ -1226,7 +1226,6 @@ for(i = CGA_PORT_START; i <= CGA_PORT_END; i++)
 	bios_ch2_byte_wrt_fn = simple_bios_byte_wrt;
 	bios_ch2_word_wrt_fn = simple_bios_word_wrt;
 #endif   //NEC_98
-#line 1466
 }
 
 void cga_term   IFN0()

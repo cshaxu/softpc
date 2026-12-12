@@ -200,7 +200,6 @@ static void (*ega_video_func[]) () = {
 #endif
                            };
 #endif  //NEC_98
-#line 210
 
 static int v7_mode_64_munge[4] ={0, 3, 12, 15};
 IMPORT half_word bg_col_mask;
@@ -681,7 +680,6 @@ void load_font IFN5
         inb(EGA_IPSTAT1_REG,&temp_word);
         outb(EGA_AC_INDEX_DATA, EGA_PALETTE_ENABLE);    /* re-enable video */
 #endif  //NEC_98
-#line 761
 }
 
 void recalc_text IFN1(int, height)
@@ -810,7 +808,6 @@ void recalc_text IFN1(int, height)
 
         do_outb(EGA_CRTC_INDEX,0x14,(IU8)height); /* Underline scan line - ie no underline */
 #endif  //NEC_98
-#line 900
 }
 
 static void set_graph_font IFN1(int, height)
@@ -1163,7 +1160,6 @@ GLOBAL void ega_set_mode IFN0()
                                 font_offset++;
                         } while(mode_byte != 0xff);
                    }
-#line 1369
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: #if defined(JAPAN) || defined(KOREA)"
 #endif // JAPAN || KOREA
@@ -1273,7 +1269,6 @@ GLOBAL void ega_set_mode IFN0()
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 #endif  //NEC_98
-#line 1593
 }
 
 /*
@@ -1397,7 +1392,6 @@ GLOBAL void ega_set_cursor_mode IFN0()
     sas_storew_no_check((sys_addr)VID_CURMOD, getCX());
     setAH(0);
 #endif  //NEC_98
-#line 1749
 }
 
 /* This routine is an approximate conversion of the corresponding IBM BIOS routine.
@@ -1696,7 +1690,6 @@ GLOBAL void ega_char_gen IFN0()
                         assert1(FALSE,"Illegal char_gen %#x",getAL());
         }
 #endif  //NEC_98
-#line 2174
 }
 
 static void ega_alt_sel IFN0()
@@ -2066,7 +2059,6 @@ void search_font IFN2(char *, the_char,int, height)
         else
                 setAL(0); /* Didn't find a character */
 #endif  //NEC_98
-#line 2544
 }
 
 void ega_read_attrib_char IFN3(int, col, int, row, int, page)

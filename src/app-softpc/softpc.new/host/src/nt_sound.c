@@ -183,7 +183,6 @@ void PlaySound(BOOL bPulsedPpi)
       LazyBeep(0,0);
       }
 #endif // !NEC_98
-#line 259
 }
 
 
@@ -223,7 +222,6 @@ void host_timer2_waveform(int delay,
 
     PlaySound(FALSE);
 #endif // !NEC_98
-#line 298
 }
 
 
@@ -252,7 +250,6 @@ void HostPpiState(BYTE PortValue)
 
     host_ica_unlock();
 #endif // !NEC_98
-#line 326
 }
 
 
@@ -338,7 +335,6 @@ void PulsePpi(void)
     PpiCycles = 0;
 
 #endif // !NEC_98
-#line 411
 }
 
 

@@ -280,7 +280,6 @@ GLOBAL VOID vga_write_dot
         (*update_alg.mark_byte)(screen_offset);
 #endif  /* REAL_VGA */
 #endif  //NEC_98
-#line 280
 }
 
 GLOBAL VOID vga_sensible_graph_scroll_up
@@ -323,7 +322,6 @@ GLOBAL VOID vga_sensible_graph_scroll_up
         }
 #endif  /* REAL_VGA */
 #endif  //NEC_98
-#line 335
 }
 
 GLOBAL VOID vga_sensible_graph_scroll_down
@@ -367,7 +365,6 @@ GLOBAL VOID vga_sensible_graph_scroll_down
         }
 #endif  /* REAL_VGA */
 #endif  //NEC_98
-#line 392
 }
 
 GLOBAL VOID vga_read_attrib_char IFN3(LONG, col, LONG, row, LONG, page)

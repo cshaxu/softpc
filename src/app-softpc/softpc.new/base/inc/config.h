@@ -372,7 +372,6 @@ extern BOOL config_reboot_check IPT0();
 extern SHORT config_check IPT2(UTINY, hostID, ErrDataPtr, errDataP);
 extern void config_store IPT0();
 #endif
-#line 379
 
 extern void config_activate IPT2(UTINY, hostID, BOOL, reqState);
 extern void config_set_active IPT2(UTINY, hostID, BOOL, state);
@@ -389,7 +388,6 @@ extern SHORT host_read_resource_file IPT2(BOOL, system, ErrDataPtr, err_buf);
 extern SHORT host_write_resource_file IPT2(LineNode *, head,
                                            ErrDataPtr, err_buf);
 #endif
-#line 395
 
 extern void *host_inquire_extn IPT2(UTINY, hostID, ConfigValues *, values);
 extern SHORT host_runtime_inquire IPT1(UTINY, what);

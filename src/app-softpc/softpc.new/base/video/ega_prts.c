@@ -1327,7 +1327,6 @@ set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 #error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
 #endif   //NEC_98
-#line 1862
 }
 
 GLOBAL void
@@ -1373,7 +1372,6 @@ init_vga_globals IFN0()
 
 	update_banking();
 #endif  //NEC_98
-#line 1923
 }
 
 void	ega_init IFN0()
@@ -1651,7 +1649,6 @@ void	ega_seq_reset IFN2(io_addr, port, half_word, value)
 	else
 		 clear_bit_display_disabled(SYNC_RESET);
 #endif  //NEC_98
-#line 2193
 }
 
 void	ega_seq_clock IFN2(io_addr, port, half_word, value)
@@ -2484,12 +2481,10 @@ GLOBAL VOID ega_mask_register_changed IFN1(BOOL, gotBitProtection)
 #line 3026
 	SetWritePointers();
 #endif /* !(NTVDM && MONITOR) */
-#line 3028
 #endif /* A3CPU */
 
 	EGA_CPU.saved_state = state;
 #endif  //NEC_98
-#line 3032
 }
 
 
@@ -2541,7 +2536,6 @@ LOCAL void	ega_gc_mask IFN2(io_addr, port, half_word, value)
 #endif
 	}
 #endif  //NEC_98
-#line 3087
 }
 
 /* This version isn't called so often */
@@ -2588,7 +2582,6 @@ void	ega_gc_mask_ff IFN2(io_addr, port, half_word, value)
 #endif
 	}
 #endif  //NEC_98
-#line 3137
 }
 
 LOCAL void	ega_index_invalid IFN2(io_addr, port, half_word, value)
