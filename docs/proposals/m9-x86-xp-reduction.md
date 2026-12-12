@@ -573,3 +573,26 @@ gate and its focused rerun passed.
 Cached x86 build and repeat, stale stamp rejection and publication passed.
 182 units and 16 checks passed. EXE SHA-256
 `cb0b636bfbf6183ebebab002a53dd00ad1776e64cc4bcd59e399a03dd93b269b`.
+
+### S7 P2 Rule controls and template annotations
+
+Remove 121 inline annotations from seven adapted units. Verify continuation
+jumps and absence of re-entry calls directly. Match the hand-written Copy
+address expression to the other odd/even writers. The original section
+marker and accurate DSP function contract stay. XP remains 325 U0 and
+1670 template lines, 936 U0 and 7358 total. During review the peer working
+tree on 3baf181b0 matched the P1 template bytes. Its difference from P2
+is exactly the 121 comments, 116 U0 and 242 lines.
+
+In isolated objects, substitute the 38 S6 candidates from XP per unit.
+000 fails paired WORD against DWORD. 001 fails the backward string at
+even parity. 017 and 018 fail whole-plane comparison with byte writes.
+019 fails Copy DWORD fill. 020 passed the old replay check but fails
+64/64 backward Copy cases against physical addresses. The retained
+implementation passes 64/64. Keep the coherent vector contract and add
+the stronger oracle. These are rule-level counterexamples, with no claim
+of guest dispatch or individual necessity of every hunk.
+
+Cached x86 build and repeat, stale stamp rejection and publication passed.
+182 units and 16 checks passed. EXE SHA-256
+`dbca94d0ddda58f78cf49d020a94b4a4073e75b28abc2d02a186cfd7fb36b7fd`.

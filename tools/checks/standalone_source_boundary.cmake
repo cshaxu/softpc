@@ -657,7 +657,7 @@ foreach(record IN ITEMS
     string(REPLACE "," ";" labels "${labels}")
     file(READ "${CVID_DIR}/${unit}" rules)
     foreach(label IN LISTS labels)
-        if(NOT rules MATCHES "goto ${label}; /\\* keep this activation's saved locals\\. \\*/" OR
+        if(NOT rules MATCHES "goto [ \t]*${label};" OR
            rules MATCHES "returnValue[ \t]*=[ \t]*${label}\\(")
             message(FATAL_ERROR "CHAIN2 continuation loses its local activation: ${unit}/${label}")
         endif()

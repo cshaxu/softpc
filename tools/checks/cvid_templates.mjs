@@ -11,7 +11,7 @@ const templates = 'src/mvdm-templates';
 const renderer = 'tools/mvdm-templates/render.cmake';
 const read = fs.readFileSync;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const rows = read(join(root, 'docs/etc/evidence/softpc/m9-t101-s6-units.tsv'), 'utf8')
+const rows = read(join(root, 'docs/etc/evidence/softpc/m9-t101-s7-units.tsv'), 'utf8')
     .trimEnd().split('\n').slice(1).map(row => row.split('\t'));
 const names = rows.map(row => row[0]);
 assert.equal(new Set(names).size, 34);
