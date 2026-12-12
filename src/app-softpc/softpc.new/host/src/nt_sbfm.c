@@ -132,10 +132,8 @@ FMDataWrite(
 #if 0
 #error "Unsupported SoftPC mirror configuration: disabled branch"
 #else
-#line 156
                     Status |= 0xC0; // simulate immediate expiry of timer1
 #endif
-#line 158
                 } else {
                     Timer1Started = FALSE;
                 }
@@ -145,10 +143,8 @@ FMDataWrite(
 #if 0
 #error "Unsupported SoftPC mirror configuration: disabled branch"
 #else
-#line 167
                     Status |= 0xA0; // simulate immediate expiry of timer2
 #endif
-#line 169
                     Timer2Started = TRUE;
                 } else {
                     Timer2Started = FALSE;

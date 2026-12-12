@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P33 verified)
+## Current mirror-diff inventory (P34 verified)
 
-P33 removes 227 redundant line controls in ten mirror files.
+P34 removes 172 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29423/-62844/6928 -> +29196/-62844/6904. Historical hunk IDs remain frozen.
++29196/-62844/6904 -> +29024/-62844/6898. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1820,11 +1820,11 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/video/gfx_updt.c | 404 | 3493 | 134 |
 | base/video/gvi.c | 35 | 61 | 11 |
 | base/video/v7_ports.c | 9 | 7 | 8 |
-| base/video/v7_video.c | 21 | 11 | 15 |
-| base/video/vga_mode.c | 58 | 243 | 27 |
-| base/video/vga_prts.c | 312 | 498 | 72 |
-| base/video/vga_vide.c | 72 | 101 | 25 |
-| base/video/video.c | 284 | 2990 | 75 |
+| base/video/v7_video.c | 14 | 11 | 10 |
+| base/video/vga_mode.c | 50 | 243 | 27 |
+| base/video/vga_prts.c | 269 | 498 | 68 |
+| base/video/vga_vide.c | 54 | 101 | 25 |
+| base/video/video.c | 232 | 2990 | 87 |
 | base/video/video_io.c | 6 | 54 | 3 |
 | host/inc/cfpu_def.h | 15 | 94 | 4 |
 | host/inc/error.h | 5 | 31 | 3 |
@@ -1840,17 +1840,17 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/nt_graph.h | 16 | 96 | 7 |
 | host/inc/nt_sb.h | 27 | 20 | 4 |
 | host/inc/nt_uis.h | 2 | 2 | 2 |
-| host/src/nt_cga.c | 62 | 2339 | 18 |
+| host/src/nt_cga.c | 59 | 2339 | 18 |
 | host/src/nt_ega.c | 46 | 528 | 13 |
-| host/src/nt_graph.c | 170 | 731 | 67 |
-| host/src/nt_keycd.c | 23 | 534 | 9 |
+| host/src/nt_graph.c | 139 | 731 | 63 |
+| host/src/nt_keycd.c | 21 | 534 | 8 |
 | host/src/nt_munge.c | 25 | 1 | 5 |
 | host/src/nt_sb.c | 147 | 381 | 16 |
 | host/src/nt_sbdsp.c | 534 | 1059 | 33 |
-| host/src/nt_sbfm.c | 24 | 147 | 7 |
+| host/src/nt_sbfm.c | 20 | 147 | 7 |
 | host/src/nt_sbmid.c | 263 | 424 | 12 |
 | host/src/nt_sbmxr.c | 45 | 0 | 5 |
-| host/src/nt_sound.c | 24 | 144 | 18 |
+| host/src/nt_sound.c | 20 | 144 | 14 |
 | host/src/nt_vga.c | 42 | 568 | 10 |
 
 
@@ -3787,3 +3787,59 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 79.31 s and 15 gates in 8.17 s. Built Dec 11 2026 19:51:26. SHA-256 `cb46ffdb1796bf30f60042ae294eb7eb4148c323976b6dc240a8f27a693e641d`
 - x64 passed 182 units in 132.77 s and 15 gates in 10.58 s. Built Dec 11 2026 19:51:22. SHA-256 `1b6af0d5741347824e2c9bb6f8cc1505e5ab1009106451c46fbdd91a59a5829c`
+
+## P34 conditional line mapping
+
+Parent f949bb47. Each entry is a physical line in the parent. At every
+listed directive the incoming logical line equals its operand on all
+supported arms that reach it. Deletion places the next physical line at
+that operand. Track both original and shortened offsets, fork at conditionals,
+end error arms, union at endif and reset at surviving line directives.
+Check retained body mappings including skipped siblings. Where the static
+join is inconclusive, verify the actual arms as detailed below. Each listed directive
+is absent from pinned XP. Original conditions and runtime code are unchanged.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/video/v7_video.c | 105, 141, 173, 232, 284, 499, 536 | 7 | +21/-11/15 | +14/-11/10 |
+| base/video/vga_mode.c | 162, 184, 218, 260, 273, 403, 412, 440 | 8 | +58/-243/27 | +50/-243/27 |
+| base/video/vga_prts.c | 573, 576, 664, 881, 884, 901, 1018, 1049, 1098, 1136, 1190, 1237, 1384, 1387, 1719, 1845, 1921, 1946, 1970, 1992, 2016, 2038, 2067, 2085, 2153, 2206, 2258, 2308, 2361, 2396, 2431, 2536, 2749, 2805, 2848, 2861, 2875, 2888, 2898, 2937, 2977, 3004, 3044 | 43 | +312/-498/72 | +269/-498/68 |
+| base/video/vga_vide.c | 66, 112, 126, 147, 210, 273, 299, 343, 387, 403, 426, 435, 447, 605, 660, 687, 738, 807 | 18 | +72/-101/25 | +54/-101/25 |
+| base/video/video.c | 90, 112, 134, 209, 213, 216, 345, 557, 564, 771, 800, 875, 887, 912, 920, 944, 952, 1011, 1020, 1105, 1118, 1127, 1146, 1189, 1216, 1245, 1312, 1324, 1342, 1350, 1372, 1380, 1492, 1510, 1522, 1531, 1546, 1666, 1749, 1755, 1767, 1845, 1857, 2185, 2191, 2220, 2294, 2314, 2324, 2414, 2474, 2481 | 52 | +284/-2990/75 | +232/-2990/87 |
+| host/src/nt_cga.c | 87, 90, 241 | 3 | +62/-2339/18 | +59/-2339/18 |
+| host/src/nt_graph.c | 88, 551, 621, 628, 633, 636, 645, 658, 665, 669, 718, 832, 879, 904, 911, 1109, 1137, 1180, 1382, 1397, 1472, 1508, 1588, 1602, 1798, 1811, 1814, 1827, 2118, 2121, 2182 | 31 | +170/-731/67 | +139/-731/63 |
+| host/src/nt_keycd.c | 144, 185 | 2 | +23/-534/9 | +21/-534/8 |
+| host/src/nt_sbfm.c | 135, 138, 148, 151 | 4 | +24/-147/7 | +20/-147/7 |
+| host/src/nt_sound.c | 203, 238, 266, 359 | 4 | +24/-144/18 | +20/-144/14 |
+
+GCC -E -dD -dI matched on 42 actual x86/x64 C commands,
+including macros and include directives. Both inputs used the same scratch
+path with the source directory first in the quote search. Every nonblank
+output line matched in content, source name and effective line number after
+interpreting preprocessor markers.
+
+Additional branch proof for the P31 deferred positions in this batch.
+For each site below, a separate scratch input injected a unique pragma
+immediately before its original reset. Both CPU profiles on each host
+emitted every marker exactly once. This excludes the skipped-arm case
+on the supported commands. The uninstrumented comparison above separately
+checks the combined withdrawal in each file. No probe enters the product.
+
+host/inc/host_def.h defines EGG and VGG at lines 25 and 26. Both profiles
+supply V7VGA and omit NEC_98 and REAL_VGA. The marker observation checks
+the nested conditions together, including the selected else arms.
+
+- host/src/nt_graph.c at 911 under `#ifndef NEC_98`.
+
+Ten mirror paths, +0/-172. No tests or non-mirror sources changed.
+172 points removed. XP +29196/-62844/6904 -> +29024/-62844/6898.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. 62 of the joint candidates remain in
+23 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 87.59 s and 15 gates in 8.76 s. Built Dec 11 2026 19:57:16. SHA-256 `a8a04ee5adeaa23a73d28f3cadd6bb81cb71d2e54610c546c64d407e19d8eccb`
+- x64 passed 182 units in 132.90 s and 15 gates in 10.70 s. Built Dec 11 2026 19:57:11. SHA-256 `1697b6da9d321cad9ed2d72872be9736137f572a12cfe282bea31307cdee4d1f`

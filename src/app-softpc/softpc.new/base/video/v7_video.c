@@ -102,7 +102,6 @@ GLOBAL VOID
 v7vga_func_6f()
 {
 #ifndef NEC_98
-#line 109
 	byte al;
 
 	note_entrance0("v7vga_func_6f");
@@ -138,7 +137,6 @@ GLOBAL VOID
 v7vga_inquire()
 {
 #ifndef NEC_98
-#line 143
 	note_entrance0("v7vga_inquire");
 
 	setAX(0x6f6f);
@@ -170,7 +168,6 @@ GLOBAL VOID
 v7vga_get_info()
 {
 #ifndef NEC_98
-#line 173
 	note_entrance0("v7vga_get_info");
 
 	/* Reserved */
@@ -229,7 +226,6 @@ GLOBAL VOID
 v7vga_get_mode_and_screen_res()
 {
 #ifndef NEC_98
-#line 230
 	half_word video_mode;
 
 	note_entrance0("v7vga_get_mode_and_screen_res");
@@ -281,7 +277,6 @@ GLOBAL VOID
 v7vga_extended_set_mode()
 {
 #ifndef NEC_98
-#line 280
 	UTINY pag;
 	sys_addr save_addr,font_addr;
 	half_word temp_word;
@@ -496,7 +491,6 @@ GLOBAL VOID
 v7vga_select_autoswitch_mode()
 {
 #ifndef NEC_98
-#line 493
 	note_entrance0("v7vga_select_autoswitch_mode");
 
 /***
@@ -533,7 +527,6 @@ GLOBAL VOID
 v7vga_get_memory_configuration()
 {
 #ifndef NEC_98
-#line 528
 	note_entrance0("v7vga_get_memory_configuration");
 
 	setAX(0x826f);

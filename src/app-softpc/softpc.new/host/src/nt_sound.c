@@ -200,7 +200,6 @@ void host_timer2_waveform(int delay,
                           int repeat)
 {
 #ifndef NEC_98
-#line 275
     ULONG ul;
 
     if (loclocks == INFINITE || hiclocks == INFINITE) {
@@ -235,7 +234,6 @@ void host_timer2_waveform(int delay,
 void HostPpiState(BYTE PortValue)
 {
 #ifndef NEC_98
-#line 308
    BOOL   bPpi;
 
    host_ica_lock();
@@ -263,7 +261,6 @@ void HostPpiState(BYTE PortValue)
 void PulsePpi(void)
 {
 #ifndef NEC_98
-#line 334
     static ULONG PpiTicStart=0;
     static ULONG PpiCycles  =0;
     ULONG  ul,Elapsed;
@@ -356,7 +353,6 @@ Called by:      The SoftPC timer.
 void PlayContinuousTone(void)
 {
 #ifndef NEC_98
-#line 425
    ULONG Elapsed;
 
    host_ica_lock();

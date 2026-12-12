@@ -141,7 +141,6 @@ BYTE Scan1ToKeynum[] =
     UNDEFINED,		//  0x5a	
     UNDEFINED,		//  0x5b	
 #endif // !JAPAN
-#line 414
     UNDEFINED,		//  0x5c	
     UNDEFINED,		//  0x5d
     UNDEFINED,		//  0x5e
@@ -182,7 +181,6 @@ BYTE Scan1ToKeynum[] =
     14,			//  0x7d	Extended kbd (IBM 122 key)
     107,		//  0x7e	Brazilian ABNT numpad .
 #endif
-#line 467
     UNDEFINED,		//  0x7f
     UNDEFINED,		//  0x80
     UNDEFINED,		//  0x81

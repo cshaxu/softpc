@@ -63,7 +63,6 @@
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 70
 
 #include "host_gfx.h"
 
@@ -109,7 +108,6 @@ rgb_struct *rgb;
 {
         if(is_GREY())greyify(rgb);
 #ifndef NEC_98
-#line 115
         outb(VGA_DAC_WADDR,dac);
         outb(VGA_DAC_DATA,rgb->red);
         outb(VGA_DAC_DATA,rgb->green);
@@ -123,7 +121,6 @@ half_word dac;
 rgb_struct *rgb;
 {
 #ifndef NEC_98
-#line 127
         outb(VGA_DAC_RADDR,dac);
         inb(VGA_DAC_DATA,&(rgb->red));
         inb(VGA_DAC_DATA,&(rgb->green));
@@ -144,7 +141,6 @@ void init_vga_dac(table)
 int table;      /* Which table to use */
 {
 #ifndef NEC_98
-#line 146
     int loop;
     byte *dac;
     rgb_struct rgb;
@@ -207,7 +203,6 @@ GLOBAL VOID vga_graphics_write_char
         IFN6( LONG, col, LONG, row, LONG, ch, IU8, colour, LONG, page, LONG, nchs)
 {
 #ifndef NEC_98
-#line 199
         register sys_addr char_addr;
         register long screen_offset;
         register int i,j,k,char_height,len;
@@ -270,7 +265,6 @@ GLOBAL VOID vga_write_dot
         IFN4(LONG, colour, LONG, page, LONG, pixcol, LONG, row)
 {
 #ifndef NEC_98
-#line 260
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
@@ -296,7 +290,6 @@ GLOBAL VOID vga_sensible_graph_scroll_up
         IFN6( LONG, row, LONG, col, LONG, rowsdiff, LONG, colsdiff, LONG, lines, LONG, attr)
 {
 #ifndef NEC_98
-#line 286
         register int col_incr = 8*sas_w_at_no_check(VID_COLS);
         register int i;
         register long source,dest;
@@ -340,7 +333,6 @@ GLOBAL VOID vga_sensible_graph_scroll_down
         IFN6( LONG, row, LONG, col, LONG, rowsdiff, LONG, colsdiff, LONG, lines, LONG, attr)
 {
 #ifndef NEC_98
-#line 341
         register int col_incr = 8*sas_w_at_no_check(VID_COLS);
         register int i;
         register long source,dest;
@@ -384,7 +376,6 @@ GLOBAL VOID vga_sensible_graph_scroll_down
 GLOBAL VOID vga_read_attrib_char IFN3(LONG, col, LONG, row, LONG, page)
 {
 #ifndef NEC_98
-#line 397
         byte the_char[256];
         register host_addr screen;
         register int i,k;
@@ -400,7 +391,6 @@ GLOBAL VOID vga_read_attrib_char IFN3(LONG, col, LONG, row, LONG, page)
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 412
         screen = &EGA_plane0123[row*scan_length*char_height+8*col];
 #endif  /* REAL_VGA */
         for(i=0;i<char_height;i++)
@@ -423,7 +413,6 @@ GLOBAL VOID vga_read_attrib_char IFN3(LONG, col, LONG, row, LONG, page)
 GLOBAL VOID vga_read_dot IFN3(LONG, page, LONG, pixcol, LONG, row)
 {
 #ifndef NEC_98
-#line 433
         register host_addr screen;
 
         UNUSED(page);
@@ -432,7 +421,6 @@ GLOBAL VOID vga_read_dot IFN3(LONG, page, LONG, pixcol, LONG, row)
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 441
         screen = &EGA_plane0123[8*row*sas_w_at_no_check(VID_COLS)+pixcol];
 #endif  /* REAL_VGA */
         setAL(*screen) ; /* WOW - that's easy!! */
@@ -444,7 +432,6 @@ GLOBAL VOID vga_read_dot IFN3(LONG, page, LONG, pixcol, LONG, row)
 void vga_set_palette()
 {
 #ifndef NEC_98
-#line 451
         /*
          * Called via INT 10 AH=10, AL='not understood by ega_set_palette()'
          * Sets/reads VGA DACs.
@@ -602,7 +589,6 @@ void vga_set_palette()
 void vga_func_12()
 {
 #ifndef NEC_98
-#line 607
         half_word       seq_clock;
 
         switch(getBL())
@@ -657,7 +643,6 @@ void vga_func_12()
 void vga_disp_comb()
 {
 #ifndef NEC_98
-#line 660
         /* check that we really are a VGA */
         if (video_adapter != VGA)
         {
@@ -684,7 +669,6 @@ void vga_disp_comb()
 void vga_disp_func()
 {
 #ifndef NEC_98
-#line 685
         /*
          * This function returns masses of info. about the current
          * display and screen mode.
@@ -735,7 +719,6 @@ void vga_disp_func()
         sas_storew(buf,INT10_1B_DATA);
         sas_storew(buf+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
-#line 735
 
         sas_store(buf+0x4, video_mode); /* Current video mode */
         sas_storew(buf+5,sas_w_at_no_check(VID_COLS)); /* Cols on screen */
@@ -804,7 +787,6 @@ void vga_disp_func()
 void vga_int_1C()
 {
 #ifndef NEC_98
-#line 838
 sys_addr buff = effective_addr(getES(),getBX());
 UCHAR i;
 int i2;

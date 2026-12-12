@@ -85,7 +85,6 @@ extern int DAC_data_bits;
 #line 93
 extern byte  *video_copy;
 #endif // !NEC_98
-#line 95
 
 static int flush_count = 0;      /*count of graphic ticks since last flush*/
 
@@ -548,7 +547,6 @@ GLOBAL VOID closeGraphicsBuffer IFN0()
                 MouseAttachMenuItem(sc.ActiveOutputBufferHandle);
 
 #ifndef MONITOR
-#line 710
                 //
                 // Turn the pointer back on when going from graphics
                 // to text mode since the selected buffer has changed
@@ -618,22 +616,18 @@ void nt_init_screen(void)
 #line 781
     if(!video_copy) video_copy = (byte *) host_malloc(0x20000);
 #endif
-#line 783
 
     /*::::::::::::::::::::::::::::::::: Allocate DAC and EGA planes buffers */
 
     if(!EGA_planes) EGA_planes = (byte *) host_malloc(4*EGA_PLANE_SIZE);
     if(!DAC) DAC = (PC_palette *) host_malloc(sizeof(PC_palette) * VGA_DAC_SIZE);
 #endif // !NEC_98
-#line 789
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 793
     if (video_copy == NULL || EGA_planes == NULL || DAC == NULL)
 #endif // !NEC_98
-#line 795
         host_error(EG_MALLOC_FAILURE, ERR_QUIT, "");
 
     /* Set current screen height to prevent the window changing shape between
@@ -642,7 +636,6 @@ void nt_init_screen(void)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 803
     video_adapter = (half_word) config_inquire(C_GFX_ADAPTER, NULL);
     switch (video_adapter)
     {
@@ -655,18 +648,15 @@ void nt_init_screen(void)
             break;
     }
 #endif // !NEC_98
-#line 815
 
     /*::::::::::::::::: Setup the screen dimensions for the initial adaptor */
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 821
     host_set_screen_scale((SHORT) config_inquire(C_WIN_SIZE, NULL));
     set_screen_sizes(video_adapter);
 #endif // !NEC_98
-#line 824
 
     /*:::: Set pixel values to be used for FG and BG (mainly in mono modes) */
 
@@ -715,7 +705,6 @@ void nt_change_mode(void)
     /*:::::::::::::::::::: Setup update vectors and initialise paint system */
 
 #ifndef NEC_98
-#line 895
     switch(video_adapter)
     {
         /*::::::::::::::::::::::::::::::::::::::::::::::: CGA mode selected */
@@ -829,7 +818,6 @@ void nt_graphics_tick(void)
 
 #ifdef EGG
 #ifndef NEC_98
-#line 1018
     if((video_adapter == EGA) || (video_adapter == VGA))
     {
         /* two timer ticks since mode_change_required became true ?
@@ -876,7 +864,6 @@ void nt_graphics_tick(void)
 
                 if (ConsoleInitialised == TRUE && ConsoleNoUpdates == FALSE)
 #endif // !NEC_98
-#line 1066
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
@@ -901,14 +888,12 @@ void nt_graphics_tick(void)
              }
         }
 #ifndef NEC_98
-#line 1092
     }
     else
 #endif // !NEC_98
 #line 1095
 #endif /* EGG */
 #ifndef NEC_98
-#line 1097
     {
         /*:::::::::: Update the screen as required for mda and cga and herc */
 
@@ -1106,7 +1091,6 @@ void nt_paint_cursor IFN3(int, cursor_x, int, cursor_y, half_word, attr)
 #line 1289
     COORD CursorPos;
 #endif                                                          // NEC
-#line 1291
 
     /*::::::::::::::::::::::::::::::::::::::::::::::::::: Guess where we are */
 
@@ -1134,7 +1118,6 @@ void nt_paint_cursor IFN3(int, cursor_x, int, cursor_y, half_word, attr)
         }
     }
 #endif // !NEC_98
-#line 1344
 }
 
 void nt_cursor_size_changed(int lo, int hi)
@@ -1177,7 +1160,6 @@ void make_cursor_change(void)
 #line 1390
                 CursorInfo.dwSize = (get_cursor_height() * 100)/get_char_height();
 #endif // !JAPAN
-#line 1392
                 /* %age may be too small on smaller fonts, check size */
                 fontsize.X = fontsize.Y = 0;
 
@@ -1379,7 +1361,6 @@ void nt_set_paint_routine(DISPLAY_MODE mode, int height)
             break;
 
 #endif // !NEC_98
-#line 1683
         default:
             assert1(NO,"bad mode for host paint routine selection %d\n",(int)mode);
             paint_screen = dummy_paint_screen;
@@ -1394,7 +1375,6 @@ void nt_set_paint_routine(DISPLAY_MODE mode, int height)
     /*................................................... Apply mode change */
     check_win_size(height);
 #endif  /* X86GFX */
-#line 1723
     current_mode = mode;
 }
 
@@ -1469,7 +1449,6 @@ static void select_paint_routines(void)
     /*::::::::::::::::::::::::::::::::::::::::::: Display trace information */
 
 #ifndef NEC_98
-#line 1797
     sub_note_trace2((CGA_HOST_VERBOSE | EGA_HOST_VERBOSE),
                     "select_paint_routine scale=%d depth=%d",
                     get_screen_scale(), host_display_depth);
@@ -1505,7 +1484,6 @@ static void select_paint_routines(void)
         nt_init_funcs = &mono_init_funcs;
     }
 #endif // !NEC_98
-#line 1836
 }
 
 #ifdef MONITOR
@@ -1585,7 +1563,6 @@ static void check_win_size(register int height)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 1926
     if(sas_hw_at(vd_video_mode) > 0x10)
     {
         if(alpha_num_mode())
@@ -1599,7 +1576,6 @@ static void check_win_size(register int height)
     else
        width = CGA_WIN_WIDTH;
 #endif // !NEC_98
-#line 1939
 
 #ifdef V7VGA
     if (paint_screen == nt_paint_funcs->v7vga_hi_graph)
@@ -1795,7 +1771,6 @@ void set_the_vlt(void)
             assert1( NO, "SetConsolePalette() failed:%#x\n", GetLastError() );
     }
 #endif // !NEC_98
-#line 2244
 
     update_vlt = FALSE;
 }
@@ -1808,10 +1783,8 @@ void set_the_vlt(void)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 2256
 static void set_screen_sizes(int adaptor)
 #endif // !NEC_98
-#line 2258
 {
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -1824,7 +1797,6 @@ static void set_screen_sizes(int adaptor)
     sc.CharWidth = CGA_CHAR_WIDTH;
     sc.CharHeight = CGA_CHAR_HEIGHT;
 #endif // !NEC_98
-#line 2272
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -2115,10 +2087,8 @@ VOID resizeWindow IFN2( int, w, int, h )
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 2573
 GLOBAL int now_height = 80, now_width = 50;
 #endif // !NEC_98
-#line 2575
 
 void textResize(void)
 {
@@ -2179,7 +2149,6 @@ void graphicsResize(void)
                                   (COLOURTAB *) NULL,
                                   &infoStructPtr);
 #endif // !NEC_98
-#line 2640
 
         /* Initialise the console info structure. */
         sc.ConsoleBufInfo.dwBitMapInfoLength = headerSize;

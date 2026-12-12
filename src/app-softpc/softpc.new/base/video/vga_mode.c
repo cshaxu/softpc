@@ -159,7 +159,6 @@ set_up_screen_ptr()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 166
 	if( get_chain4_mode() )
 	{
 		if (all_planes_enabled())
@@ -181,7 +180,6 @@ set_up_screen_ptr()
 		else
 			set_screen_ptr(EGA_planes);
 #endif  //NEC_98
-#line 187
 }
 
 /* -----------------------------------------------------------------------
@@ -215,7 +213,6 @@ DISPLAY_MODE	mode;
 /* now fall through to do decode to correct paint routines per mode */
 
 #ifndef NEC_98
-#line 257
 	switch (mode) {
 		case EGA_TEXT_40_SP_WR:
 		case EGA_TEXT_80_SP_WR:
@@ -257,7 +254,6 @@ DISPLAY_MODE	mode;
 		case EGA_TEXT_40:
 		case EGA_TEXT_80:
 			assert0( is_it_text(), "In text memory mode, but not in alpha mode !!" );
-#line 298
 #if defined(NTVDM) && !defined(MONITOR)   /* Only get here for NTVDM Riscs */
 #error "Unsupported SoftPC mirror configuration: NTVDM and not MONITOR"
 #else
@@ -270,7 +266,6 @@ DISPLAY_MODE	mode;
 #endif /* GISP_SVGA */
 			host_update_fonts();
 #endif	/* NTVDM */
-#line 312
 			break;
 		case CGA_TEXT_40_WR:
 		case CGA_TEXT_80_WR:
@@ -400,7 +395,6 @@ DISPLAY_MODE	mode;
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #else
-#line 443
 			set_gfx_update_routines( ega_graph_update, EGA_GRAPHICS_MARKING, NO_SCROLL );
 #endif /* GORE */
 			break;
@@ -409,7 +403,6 @@ DISPLAY_MODE	mode;
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif /* GISP_SVGA */
-#line 451
 			set_gfx_update_routines( dummy_calc, SIMPLE_MARKING, NO_SCROLL );
 			break;
 		default:
@@ -437,7 +430,6 @@ DISPLAY_MODE	mode;
 boolean	choose_vga_display_mode()
 {
 #ifndef NEC_98
-#line 477
 	DISPLAY_MODE	mode;
 
 	note_entrance0("choose vga display mode");

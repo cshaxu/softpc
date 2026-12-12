@@ -87,7 +87,6 @@
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 94
 #include "egavideo.h"
 #include "host_gfx.h"
 #include "cpu_vid.h"
@@ -109,7 +108,6 @@
 
 
 #ifndef NEC_98
-#line 116
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
@@ -131,7 +129,6 @@
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 144
 GLOBAL sys_addr video_pc_low_regen,video_pc_high_regen;
 #endif // !NEC_98
 
@@ -206,14 +203,11 @@ void (*video_func[]) () = {
 #else /* !VGG */
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
-#line 315
 				vd_dummy,
 			   };
 #endif // !NEC_98
-#line 318
 
 #ifndef NEC_98
-#line 320
 unsigned char   valid_modes[] =
         {
                 ALL_MODES,              /* Mode 0. */
@@ -342,7 +336,6 @@ LOCAL void kinky_scroll_down IPT7(int, t_row, int, l_col, int, rowsdiff, int, co
 
 #line 670
 #ifndef NEC_98
-#line 671
 GLOBAL VOID
 simple_bios_byte_wrt IFN2(ULONG, ch, ULONG, ch_addr)
 {
@@ -554,14 +547,12 @@ GLOBAL void vd_set_cursor_position IFN0()
     vd_addr_6845 = sas_w_at_no_check(VID_INDEX);
     vd_cols_on_screen = sas_w_at_no_check(VID_COLS);
 
-#line 883
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: JAPAN or KOREA"
 #else // !JAPAN && !KOREA
 #line 896
     sas_storew_no_check(VID_CURPOS+(getBH()*2), getDX());
 #endif // !JAPAN && !KOREA
-#line 898
 
     if (sas_hw_at_no_check(vd_current_page) == getBH()) {           /* display if this page */
 
@@ -768,7 +759,6 @@ GLOBAL void vd_scroll_up IFN0()
     if(t_row > VD_ROWS_ON_SCREEN)
 		t_row = VD_ROWS_ON_SCREEN; /* trim to screen size */
 #endif // !JAPAN
-#line 1115
 
     if (r_col < l_col)		/* some dipstick has got their left & right mixed up */
     {
@@ -797,7 +787,6 @@ GLOBAL void vd_scroll_up IFN0()
 #line 1143
     if(r_col == vd_cols_on_screen-1)
 #endif // !JAPAN
-#line 1145
     {
 #ifdef EGG
 	if(ega_mode())
@@ -872,7 +861,6 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 #endif // !i386 && JAPAN
     col_incr = sas_w_at_no_check(VID_COLS) * 2;	/* offset to next line */
 #endif // !JAPAN || !i386
-#line 1229
 
 	/* Try to scroll the adaptor memory & host screen. */
 
@@ -884,7 +872,6 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 #line 1243
 	    screen_updated = (*update_alg.scroll_up)(source,2*colsdiff,rowsdiff,attr,lines,0);
 #endif // !JAPAN || i386
-#line 1245
 	}
 
     dest = source;
@@ -909,7 +896,6 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1269
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
 #else // !JAPAN
@@ -917,7 +903,6 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 		if( !screen_updated )
 			sas_move_bytes_forward (source, dest, colsdiff*2);
 #endif // !JAPAN
-#line 1303
 #endif
 
 		/* next line */
@@ -941,7 +926,6 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1329
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
 #else // !JAPAN
@@ -949,7 +933,6 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 		if( !screen_updated )
 			sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif // !JAPAN
-#line 1369
 #endif
 		dest += col_incr;
 #ifdef JAPAN
@@ -1008,7 +991,6 @@ LOCAL void sensible_graph_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, 
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1429
 		sas_move_bytes_forward (source,dest, colsdiff);
 #endif
 		/*
@@ -1017,7 +999,6 @@ LOCAL void sensible_graph_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, 
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1437
 		sas_move_bytes_forward (source+ODD_OFF,dest+ODD_OFF, colsdiff);
 #endif
 		source += SCAN_LINE_LENGTH;
@@ -1102,7 +1083,6 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1524
 		sas_move_bytes_forward (source,dest, colsdiff*2);
 #endif
 	        /* next line */
@@ -1115,7 +1095,6 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1536
 		sas_move_bytes_forward (source,dest, colsdiff);
 #endif
 	        /*
@@ -1124,7 +1103,6 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1544
 		sas_move_bytes_forward (source+ODD_OFF,dest+ODD_OFF, colsdiff);
 #endif
 	        source += SCAN_LINE_LENGTH;
@@ -1143,7 +1121,6 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1562
 	    sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif
 	    dest += col_incr;
@@ -1186,7 +1163,6 @@ GLOBAL void vd_scroll_down IFN0()
     word vd_cols_on_screen;
     int t_row,b_row,l_col,r_col,lines,attr;
     int rowsdiff,colsdiff;
-#line 1604
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
@@ -1213,7 +1189,6 @@ GLOBAL void vd_scroll_down IFN0()
     if(t_row > VD_ROWS_ON_SCREEN)
 		t_row = VD_ROWS_ON_SCREEN; /* trim to screen size */
 #endif // !JAPAN
-#line 1641
 
     if (r_col < l_col)		/* some dipstick has got their left & right mixed up */
     {
@@ -1242,7 +1217,6 @@ GLOBAL void vd_scroll_down IFN0()
 #line 1669
     if(r_col == vd_cols_on_screen-1)
 #endif // !JAPAN
-#line 1671
 #ifdef EGG
 	if(ega_mode())
     		ega_sensible_graph_scroll_down(t_row,l_col,rowsdiff,colsdiff,lines,attr);
@@ -1309,7 +1283,6 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 #error "Unsupported SoftPC mirror configuration: !i386 and JAPAN"
 #endif // !i386 && JAPAN
 #endif // !386 || !JAPAN
-#line 1747
 
 	/* Try to scroll the adaptor memory & host screen. */
 
@@ -1321,7 +1294,6 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 #line 1761
 	    screen_updated = (*update_alg.scroll_down)(source,2*colsdiff,rowsdiff,attr,lines,0);
 #endif // !JAPAN || !i386
-#line 1763
 	}
 
     dest = source + (rowsdiff-1)*col_incr;
@@ -1339,7 +1311,6 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1781
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
 #else // !JAPAN
@@ -1347,7 +1318,6 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 		if( !screen_updated )
 			sas_move_bytes_forward (source, dest, colsdiff*2);
 #endif // !JAPAN
-#line 1815
 #endif
 		source -= col_incr;
 		dest -= col_incr;
@@ -1369,7 +1339,6 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 1839
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
 #else // !JAPAN
@@ -1377,7 +1346,6 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 		if( !screen_updated )
 			sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif // !JAPAN
-#line 1879
 #endif
 		dest -= col_incr;
 #ifdef JAPAN
@@ -1489,7 +1457,6 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 1992
 	;
     }
 
@@ -1507,7 +1474,6 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 2009
 		sas_move_bytes_forward (source, dest, colsdiff*2);
 #endif
 	        source -= col_incr;
@@ -1519,7 +1485,6 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 2020
 		sas_move_bytes_forward (source, dest, colsdiff);
 #endif
 	        /*
@@ -1528,7 +1493,6 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 2028
 		sas_move_bytes_forward (source+ODD_OFF, dest+ODD_OFF, colsdiff);
 #endif
 	        source -= col_incr;
@@ -1543,7 +1507,6 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 2042
 	    sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif
 	    dest -= col_incr;
@@ -1663,7 +1626,6 @@ GLOBAL void vd_read_attrib_char IFN0()
 #else
 #error "Unsupported SoftPC mirror configuration: !EGG"
 #endif
-#line 2164
 	if (cgen != 0)
 		for(i = 0; i < CHARS_IN_GEN; i++) {
 			sas_loads (cgen, tmp, sizeof(tmp));
@@ -1746,13 +1708,11 @@ GLOBAL void vd_write_char_attrib IFN0()
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
-#line 2256
 		for(i = 0; i < getCX(); i++)
 		{
 #if ( defined(NTVDM) && defined(MONITOR) ) || defined(GISP_SVGA)/* No Ega planes... */
 #error "Unsupported SoftPC mirror configuration: #if ( defined(NTVDM) && defined(MONITOR) ) || defined(GISP_SVGA)/* No Ega planes... */"
 #else
-#line 2261
 #ifdef	EGG
 			if ( ( (video_adapter != CGA) && (EGA_CPU.chain != CHAIN2) )
 #ifdef CPU_40_STYLE
@@ -1764,7 +1724,6 @@ GLOBAL void vd_write_char_attrib IFN0()
 #endif	/* EGG */
 				(*bios_ch2_word_wrt_fn)( (getBL() << 8) | getAL(), cpos );
 #endif	/* NTVDM & MONITOR */
-#line 2272
 #if defined(JAPAN) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: #if defined(JAPAN) && defined(i386)"
 #endif // JAPAN && i386
@@ -1842,7 +1801,6 @@ GLOBAL void vd_write_char IFN0()
 #if ( defined(NTVDM) && defined(MONITOR) ) || defined( GISP_SVGA )
 #error "Unsupported SoftPC mirror configuration: NTVDM monitor or GISP_SVGA"
 #else
-#line 2375
 #ifdef	EGG
 			if ( ( (video_adapter != CGA) && (EGA_CPU.chain != CHAIN2) )
 #ifdef CPU_40_STYLE
@@ -1854,7 +1812,6 @@ GLOBAL void vd_write_char IFN0()
 #endif	/* EGG */
 				(*bios_ch2_byte_wrt_fn)( getAL(), cpos );
 #endif	/* NTVDM & MONITOR */
-#line 2386
 #if defined(JAPAN) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: defined(JAPAN) && defined(i386)"
 #endif // JAPAN && i386
@@ -2182,13 +2139,11 @@ GLOBAL void vd_write_teletype IFN0()
 #ifdef ANSI
 #error "Unsupported SoftPC mirror configuration: ANSI"
 #else
-#line 2734
      IMPORT VOID (**get_outb_ptr())();
 #endif
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 2739
 
     unsigned short savedAX, savedBX, savedCX, savedIP, savedCS, savedDX;
     unsigned short re_entrant = FALSE;
@@ -2217,7 +2172,6 @@ GLOBAL void vd_write_teletype IFN0()
     re_entrant = (sas_w_at_no_check(0x42) < 0xa000);
 #endif // !JAPAN
 #endif
-#line 2783
 
     vd_cursor_col = sas_hw_at_no_check(current_cursor_col);
     vd_cursor_row = sas_hw_at_no_check(current_cursor_row);
@@ -2291,7 +2245,6 @@ GLOBAL void vd_write_teletype IFN0()
                  host_simulate();
 
 #endif	/* NTVDM & MONITOR */
-#line 2893
 
 		/*
 		 * Note: Always make sure CS comes before IP
@@ -2311,7 +2264,6 @@ GLOBAL void vd_write_teletype IFN0()
 	         ch_addr = sas_w_at_no_check(VID_ADDR) +
                               vd_page_offset(vd_cursor_col,vd_cursor_row);
 #endif // !JAPAN && !i386
-#line 2923
 
 		/*
 		 *	Call the C code to do the biz rather than brothel
@@ -2321,7 +2273,6 @@ GLOBAL void vd_write_teletype IFN0()
 #if ( defined(NTVDM) && defined(MONITOR) ) || defined( GISP_SVGA )
 #error "Unsupported SoftPC mirror configuration: NTVDM monitor or GISP_SVGA"
 #else
-#line 2932
 #ifdef	EGG
 			if ( ( (video_adapter != CGA) && (EGA_CPU.chain != CHAIN2) )
 #ifdef CPU_40_STYLE
@@ -2411,7 +2362,6 @@ GLOBAL void vd_write_teletype IFN0()
              host_simulate();
 
 #endif	/* NTVDM & MONITOR */
-#line 3050
 
 		/*
 		 * Note: Always make sure CS comes before IP
@@ -2471,14 +2421,12 @@ GLOBAL void vd_write_teletype IFN0()
 		sas_load( vd_text_mode().start_addr + sas_w_at_no_check(VID_ADDR)+vd_page_offset(vd_cursor_col,vd_cursor_row) + 1, &attrib);
 #endif /* A2CPU */
 
-#line 3110
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #else // !JAPAN
 #line 3123
 		sensible_text_scroll_up(0,0, VD_ROWS_ON_SCREEN+1,vd_cols_on_screen,1,attrib);
 #endif // !JAPAN
-#line 3125
 
 	}
 #ifdef EGG

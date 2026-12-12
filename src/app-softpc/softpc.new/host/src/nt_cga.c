@@ -84,10 +84,8 @@ static unsigned int cga_med_graph_lo_nyb[256];
 #ifdef MONITOR
 #error "Unsupported SoftPC mirror configuration: MONITOR"
 #else
-#line 132
 #define TEXT_INCVAL 4
 #endif
-#line 134
 
 #if (defined(JAPAN) || defined(KOREA)) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
@@ -238,7 +236,6 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
     /*:::::::::::::: Adjust re-paint start location from pixels to characters */
 
 #ifndef MONITOR
-#line 379
     /* Adjust for RISC parameters being in pixels */
     ScreenX = ScreenX / get_pix_char_width();
     ScreenY = ScreenY / get_host_char_height();
