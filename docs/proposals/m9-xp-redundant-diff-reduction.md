@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P54 verified)
+## Current mirror-diff inventory (P55 verified)
 
-P54 withdraws 16 difference points in 6 mirror files, reducing XP deltas by 19 lines.
+P55 withdraws 245 difference points in 10 mirror files, reducing XP deltas by 490 lines.
 The count covers all 476 paths, 260 identical and 216 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28426/-62842/6716 -> +28412/-62837/6711. Historical hunk IDs remain frozen.
++28412/-62837/6711 -> +28167/-62592/6948. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The [ordered directory ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv)
 records all file counts and Git hunk coordinates for this revision.
@@ -1698,16 +1698,16 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/ev_glue.c | 4 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
 | base/cvidc/sas4gen.h | 108 | 385 | 1 |
-| base/cvidc/sevid000.c | 491 | 526 | 80 |
-| base/cvidc/sevid001.c | 449 | 478 | 66 |
-| base/cvidc/sevid002.c | 595 | 625 | 171 |
-| base/cvidc/sevid003.c | 673 | 703 | 203 |
-| base/cvidc/sevid004.c | 666 | 696 | 213 |
-| base/cvidc/sevid005.c | 665 | 695 | 149 |
-| base/cvidc/sevid006.c | 714 | 744 | 212 |
-| base/cvidc/sevid007.c | 935 | 965 | 213 |
-| base/cvidc/sevid008.c | 687 | 717 | 174 |
-| base/cvidc/sevid009.c | 437 | 467 | 102 |
+| base/cvidc/sevid000.c | 460 | 495 | 110 |
+| base/cvidc/sevid001.c | 417 | 446 | 96 |
+| base/cvidc/sevid002.c | 573 | 603 | 192 |
+| base/cvidc/sevid003.c | 654 | 684 | 222 |
+| base/cvidc/sevid004.c | 647 | 677 | 232 |
+| base/cvidc/sevid005.c | 636 | 666 | 177 |
+| base/cvidc/sevid006.c | 698 | 728 | 227 |
+| base/cvidc/sevid007.c | 911 | 941 | 236 |
+| base/cvidc/sevid008.c | 666 | 696 | 195 |
+| base/cvidc/sevid009.c | 405 | 435 | 133 |
 | base/cvidc/sevid010.c | 775 | 805 | 214 |
 | base/cvidc/sevid011.c | 571 | 601 | 150 |
 | base/cvidc/sevid012.c | 639 | 669 | 158 |
@@ -5386,3 +5386,94 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 80.75 s and 15 gates in 9.02 s. Built Dec 11 2026 22:55:09. SHA-256 `ae7647583d19fddc91fb45c0bbb9d5bd2b729a05f0bf3bc139975efc2d114207`
 - x64 passed 182 units in 148.94 s and 15 gates in 8.78 s. Built Dec 11 2026 22:55:05. SHA-256 `e770bccb85d4830f36c76fab4fef47bd98728050025cc21b0202c4645cc0089b`
+
+## P55 directory withdrawals
+
+Parent 9e85b75f. The table identifies physical lines in that parent.
+For generated units, R restores a GDP store after an unconditional return. S restores one
+between switch entry and its first case. Both positions have only
+comments before the assignment and no incoming label. Dispatch starts
+at the following case or another label. Each replacement is byte-exact
+XP, including tabs. Reachable offset-zero accesses retain the GDP adapter.
+For R and S the notation gives the local line, kind, XP line and following case number.
+The owner permits additional -U3 splits where real points and lines
+decrease. Exact XP whitespace is checked against the pinned lines.
+
+| File | Points removed | Before | After |
+| --- | ---: | --- | --- |
+| base/cvidc/sevid000.c | 31 | +491/-526/80 | +460/-495/110 |
+| base/cvidc/sevid001.c | 32 | +449/-478/66 | +417/-446/96 |
+| base/cvidc/sevid002.c | 22 | +595/-625/171 | +573/-603/192 |
+| base/cvidc/sevid003.c | 19 | +673/-703/203 | +654/-684/222 |
+| base/cvidc/sevid004.c | 19 | +666/-696/213 | +647/-677/232 |
+| base/cvidc/sevid005.c | 29 | +665/-695/149 | +636/-666/177 |
+| base/cvidc/sevid006.c | 16 | +714/-744/212 | +698/-728/227 |
+| base/cvidc/sevid007.c | 24 | +935/-965/213 | +911/-941/236 |
+| base/cvidc/sevid008.c | 21 | +687/-717/174 | +666/-696/195 |
+| base/cvidc/sevid009.c | 32 | +437/-467/102 | +405/-435/133 |
+
+- base/cvidc/sevid000.c 767/R/766/2088, 852/R/853/2089, 907/R/909/2090, 1024/R/1029/2091, 1063/R/1069/2092, 1108/R/1115/2093, 1173/R/1181/2094, 1265/R/1274/2095, 1311/R/1321/2096, 1373/R/1384/2097, 1429/R/1441/2098, 1526/R/1539/2099, 1602/R/1616/2100, 1755/R/1771/2101, 1810/R/1827/2102, 1967/R/1987/2103, 2012/R/2033/2104, 2060/R/2082/2105, 2090/mask/2112, 2130/R/2153/2106, 2228/R/2252/2107, 2303/R/2328/2108, 2424/R/2450/2109, 2649/R/2676/2110, 2816/R/2844/2111, 2848/R/2877/2112, 2880/R/2910/2113, 2912/R/2943/2114, 2918/init/S_2114_DisabledRAMStringReadFwd, 2985/R/3017/2115, 3018/R/3051/2116, 3054/R/3088/2117.
+
+- base/cvidc/sevid001.c 1054/S/1052/2118, 1135/R/1134/2119, 1247/R/1247/2120, 1343/R/1344/2121, 1444/R/1446/2122, 1603/R/1606/2123, 1705/R/1709/2124, 1872/R/1877/2125, 1878/init/S_2125_DisabledRAMStringReadBwd, 1950/R/1956/2126, 1974/R/1980/2127, 2029/R/2036/2128, 2088/R/2096/2129, 2147/R/2156/2130, 2204/R/2214/2131, 2260/R/2271/2132, 2329/R/2341/2133, 2407/R/2420/2134, 2480/R/2494/2135, 2516/R/2531/2136, 2552/R/2568/2137, 2588/R/2605/2138, 2626/R/2644/2139, 2661/R/2680/2140, 2667/init/S_2140_SimpleByteFill, 2713/R/2733/2141, 2719/init/S_2141_SimpleByteMove_Fwd, 2799/R/2820/2142, 2838/R/2860/2143, 2844/init/S_2143_SimpleWordFill, 2897/R/2920/2144, 2903/init/S_2144_SimpleWordMove_Fwd, 3002/R/3026/2145, 3061/R/3086/2146, 3067/init/S_2146_SimpleDwordFill, 3137/R/3163/2147, 3143/init/S_2147_SimpleDwordMove_Fwd, 3274/R/3301/2148, 3280/init/S_2148_SimpleByteMove_Bwd, 3366/R/3394/2149, 3372/init/S_2149_SimpleWordMove_Bwd.
+
+- base/cvidc/sevid002.c 850/S/848/2150, 972/R/971/2151, 1048/R/1048/2152, 1262/R/1264/2154, 1623/R/1628/2157, 1725/R/1731/2158, 1979/R/1987/2160, 2407/R/2418/2163, 2462/R/2474/2164, 2520/R/2533/2165, 2567/R/2581/2166, 2627/R/2642/2167, 2776/R/2792/2168, 3071/R/3090/2171, 3144/R/3164/2172, 3316/R/3337/2173, 3620/R/3644/2176, 3675/R/3700/2177, 3733/R/3759/2178, 3780/R/3807/2179, 3856/R/3884/2180, 4021/R/4050/2181.
+
+- base/cvidc/sevid003.c 1208/R/1208/2184, 1310/R/1311/2185, 1511/R/1513/2186, 1923/R/1928/2189, 1978/R/1984/2190, 2036/R/2043/2191, 2083/R/2091/2192, 2165/R/2174/2193, 2336/R/2346/2194, 2683/R/2696/2197, 2800/R/2814/2198, 3016/R/3031/2199, 3416/R/3434/2202, 3471/R/3490/2203, 3529/R/3549/2204, 3576/R/3597/2205, 3941/R/3965/2208, 4378/R/4405/2211, 4425/R/4453/2212.
+
+- base/cvidc/sevid004.c 1417/R/1416/2215, 1734/R/1736/2218, 1781/R/1784/2219, 2138/R/2144/2222, 2559/R/2568/2225, 2606/R/2616/2226, 2957/R/2970/2229, 3366/R/3382/2232, 3413/R/3430/2233, 3525/R/3544/2235, 3649/R/3670/2237, 3692/R/3714/2238, 4054/R/4077/2239, 4138/R/4162/2240, 4246/R/4271/2241, 4763/R/4789/2242, 4847/R/4874/2243, 4971/R/4999/2244, 5062/R/5091/2245.
+
+- base/cvidc/sevid005.c 743/S/741/2246, 790/R/789/2247, 898/R/898/2248, 1022/R/1023/2249, 1069/R/1071/2250, 1148/R/1151/2251, 1213/R/1217/2252, 1297/R/1302/2253, 1367/R/1373/2254, 1443/R/1450/2255, 1505/R/1513/2256, 1584/R/1593/2257, 1649/R/1659/2258, 1733/R/1744/2259, 1803/R/1815/2260, 1892/R/1905/2261, 1967/R/1981/2262, 2135/R/2150/2263, 2256/R/2273/2265, 2429/R/2447/2266, 2506/R/2525/2267, 2671/R/2691/2268, 2740/R/2761/2269, 2908/R/2930/2270, 2980/R/3003/2271, 3153/R/3177/2272, 3230/R/3255/2273, 3408/R/3434/2274, 3490/R/3517/2275.
+
+- base/cvidc/sevid006.c 1066/S/1064/2278, 1297/R/1297/2280, 1658/R/1661/2283, 1899/R/1904/2285, 2242/R/2250/2288, 2467/R/2477/2290, 2816/R/2829/2293, 3047/R/3062/2295, 3406/R/3424/2298, 3647/R/3667/2300, 4016/R/4039/2303, 4267/R/4292/2305, 4377/R/4403/2306, 4469/R/4496/2307, 4589/R/4617/2308, 4691/R/4720/2309.
+
+- base/cvidc/sevid007.c 850/S/848/2310, 936/R/935/2311, 1046/R/1046/2312, 1138/R/1139/2313, 1258/R/1260/2314, 1360/R/1363/2315, 1490/R/1494/2316, 1602/R/1607/2317, 1811/R/1817/2318, 1964/R/1972/2320, 2183/R/2192/2321, 2291/R/2301/2322, 2494/R/2505/2323, 2586/R/2598/2324, 2795/R/2808/2325, 2893/R/2907/2326, 3112/R/3127/2327, 3220/R/3236/2328, 3449/R/3466/2329, 3567/R/3585/2330, 3975/R/3996/2333, 4267/R/4290/2335, 4695/R/4721/2338, 5007/R/5035/2340.
+
+- base/cvidc/sevid008.c 1037/R/1036/2343, 1317/R/1318/2345, 1721/R/1725/2348, 2013/R/2019/2350, 2437/R/2446/2353, 2749/R/2760/2355, 3193/R/3207/2358, 3525/R/3541/2360, 3580/R/3597/2361, 3635/R/3653/2362, 3690/R/3709/2363, 3745/R/3765/2364, 3800/R/3821/2365, 3855/R/3877/2366, 3910/R/3933/2367, 3965/R/3989/2368, 4020/R/4045/2369, 4075/R/4101/2370, 4130/R/4157/2371, 4185/R/4213/2372, 4243/R/4272/2373.
+
+- base/cvidc/sevid009.c 538/S/536/2374, 596/R/595/2375, 654/R/654/2376, 712/R/713/2377, 770/R/772/2378, 828/R/831/2379, 886/R/890/2380, 944/R/949/2381, 1002/R/1008/2382, 1060/R/1067/2383, 1118/R/1126/2384, 1165/R/1174/2385, 1212/R/1222/2386, 1259/R/1270/2387, 1306/R/1318/2388, 1353/R/1366/2389, 1400/R/1414/2390, 1447/R/1462/2391, 1494/R/1510/2392, 1541/R/1558/2393, 1588/R/1606/2394, 1635/R/1654/2395, 1682/R/1702/2396, 1742/R/1763/2397, 1891/R/1913/2398, 2096/R/2119/2399, 2169/R/2193/2400, 2341/R/2366/2401, 2551/R/2577/2402, 2606/R/2633/2403, 2664/R/2692/2404, 2711/R/2740/2405.
+
+#### Generated read and write paths
+
+
+The S2105 source at 2088 is a byte shifted by 16. XP mask(16,9)
+and mask(16,8) differ only at bit 24, which is clear in the zeroed
+slot and the shifted byte. The next store at 2104 writes all of
+bits 24-31 before use. Both mask calls are in range in j_c_lang.c.
+Restore the first width only. The final 24/8 must remain because
+XP 23/9 would overwrite bit 23. The wider mask adds a loop step.
+
+The ten init changes leave the native frame binding on the same
+changed line. Count zero XP points and zero lines for removing these
+memsets. The table lists slot/byte masks of first writes, branch
+targets and x86/x64 explored states, reads and writes. Both analyses
+track writes before reads including skipped loops and back edges.
+No pointer escapes or nested S calls occur. S2146 evaluates 16+16>32
+and 16==0, both false. S2149 skips slot 7 on the jump to 3428 and
+only reads it after 3399 on the other path.
+
+| Rule | Binding | First writes | Edges | x86 | x64 |
+| --- | ---: | --- | --- | --- | --- |
+| S_2114_DisabledRAMStringReadFwd | 2918 | 2929:0/ff,2930:1/0f,2931:2/0f,2932:3/01,2933:4/0f | 2924?2927,2935?2955,2937?2950,2948?2939,2952!2972,2957?2970,2968?2959 | 68/8/9 | 68/8/9 |
+| S_2125_DisabledRAMStringReadBwd | 1878 | 1889:0/ff,1890:1/0f,1891:2/0f,1892:3/01,1893:4/0f | 1884?1887,1895?1917,1900?1912,1910?1902,1914!1936,1922?1934,1932?1924 | 73/11/11 | 73/11/11 |
+| S_2140_SimpleByteFill | 2667 | 2678:0/0f,2679:1/01,2680:2/0f,2683:3/0f,2687:4/ff | 2673?2676,2689?2702,2700?2691 | 49/7/7 | 49/7/7 |
+| S_2141_SimpleByteMove_Fwd | 2719 | 2730:0/0f,2731:1/ff,2732:2/0f,2733:3/01,2736:4/0f,2740:5/ff,2741:6/ff | 2725?2728,2743?2767,2745?2762,2760?2747,2764!2788,2769?2786,2784?2771 | 81/13/13 | 81/13/13 |
+| S_2143_SimpleWordFill | 2844 | 2855:0/0f,2856:1/03,2857:2/0f,2862:3/0f,2866:4/ff | 2850?2853,2868?2886,2884?2870 | 56/9/8 | 56/9/8 |
+| S_2144_SimpleWordMove_Fwd | 2903 | 2914:0/0f,2915:1/ff,2916:2/0f,2917:3/01,2922:4/0f,2926:5/ff,2927:6/ff | 2909?2912,2929?2962,2931?2957,2955?2933,2959!2991,2964?2989,2987?2966 | 100/17/16 | 100/17/16 |
+| S_2146_SimpleDwordFill | 3067 | 3078:0/0f,3079:1/0f,3080:2/0f,3091:3/03,3092:4/0f,3096:5/ff | 3073?3076,3098?3126,3124?3100 | 73/14/11 | 73/14/11 |
+| S_2147_SimpleDwordMove_Fwd | 3143 | 3154:0/0f,3155:1/ff,3156:2/0f,3157:3/01,3162:4/0f,3166:5/ff,3167:6/ff | 3149?3152,3169?3220,3171?3215,3213?3173,3217!3263,3222?3261,3259?3224 | 132/25/21 | 132/25/21 |
+| S_2148_SimpleByteMove_Bwd | 3280 | 3291:0/0f,3292:1/ff,3293:2/0f,3294:3/01,3297:4/0f,3301:5/ff,3302:6/ff | 3286?3289,3304?3332,3312?3327,3325?3314,3329!3355,3337?3353,3351?3339 | 87/16/16 | 87/16/16 |
+| S_2149_SimpleWordMove_Bwd | 3372 | 3383:0/0f,3384:1/ff,3385:2/0f,3386:3/01,3391:4/0f,3395:5/ff,3396:6/ff,3399:7/ff | 3378?3381,3398?3428,3401?3423,3421?3403,3425!3455,3430?3453,3451?3432 | 104/21/14 | 104/21/14 |
+
+The ten init changes use the byte coverage table above. They earn zero XP lines and zero XP points.
+
+10 mirror files. 0 test and 0 build/check files changed.
+245 points removed. XP +28412/-62837/6711 -> +28167/-62592/6948.
+Verified all 476 hashes and recomputed all 216 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 82.21 s and 15 gates in 9.85 s. Built Dec 11 2026 23:00:14. SHA-256 `43166686319f7f937378d005ed83eebf9a01503f4627b3575a4c5615c9ccc591`
+- x64 passed 182 units in 141.61 s and 15 gates in 8.33 s. Built Dec 11 2026 23:00:09. SHA-256 `bffe45755189d9c3f75bbe5202d1c0faedfe7b25b23786072f86b21641a7b0ce`

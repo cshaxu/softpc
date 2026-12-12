@@ -764,7 +764,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2088_RdMode0Chain2WordRead_id	:
 		S_2088_RdMode0Chain2WordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -849,7 +849,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2089_RdMode0Chain2DwordRead_id	:
 		S_2089_RdMode0Chain2DwordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -904,7 +904,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2090_RdMode0Chain2StringReadFwd_id	:
 		S_2090_RdMode0Chain2StringReadFwd	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1021,7 +1021,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2091_RdMode0Chain4ByteRead_id	:
 		S_2091_RdMode0Chain4ByteRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1060,7 +1060,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2092_RdMode0Chain4WordRead_id	:
 		S_2092_RdMode0Chain4WordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1105,7 +1105,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2093_RdMode0Chain4DwordRead_id	:
 		S_2093_RdMode0Chain4DwordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1170,7 +1170,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2094_RdMode0Chain4StringReadFwd_id	:
 		S_2094_RdMode0Chain4StringReadFwd	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1262,7 +1262,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2095_RdMode0UnchainedByteRead_id	:
 		S_2095_RdMode0UnchainedByteRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1308,7 +1308,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2096_RdMode0UnchainedWordRead_id	:
 		S_2096_RdMode0UnchainedWordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1370,7 +1370,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2097_RdMode0UnchainedDwordRead_id	:
 		S_2097_RdMode0UnchainedDwordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1426,7 +1426,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2098_RdMode0UnchainedStringReadFwd_id	:
 		S_2098_RdMode0UnchainedStringReadFwd	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1523,7 +1523,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2099_RdMode1Chain2ByteRead_id	:
 		S_2099_RdMode1Chain2ByteRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1599,7 +1599,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2100_RdMode1Chain2WordRead_id	:
 		S_2100_RdMode1Chain2WordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1752,7 +1752,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2101_RdMode1Chain2DwordRead_id	:
 		S_2101_RdMode1Chain2DwordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1807,7 +1807,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2102_RdMode1Chain2StringReadFwd_id	:
 		S_2102_RdMode1Chain2StringReadFwd	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -1964,7 +1964,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2103_RdMode1Chain4ByteRead_id	:
 		S_2103_RdMode1Chain4ByteRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2009,7 +2009,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2104_RdMode1Chain4WordRead_id	:
 		S_2104_RdMode1Chain4WordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2057,7 +2057,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2105_RdMode1Chain4DwordRead_id	:
 		S_2105_RdMode1Chain4DwordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2087,7 +2087,7 @@ switch ( id )
 	*((IUH	*)&(r20))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r21))	=	*((IU8	*)((*((IHPE *)softpc_gdp_rule_slot((void *)r1, (unsigned int)(*((IHPE *)&(r20))), sizeof(IHPE)))	)	+	*((IHPE	*)&(r22)))	);
 	*((IUH	*)&(r22))	=	(IS32)(16)	;	
-	*((IUH	*)&(r23))	=	(IS32)(8)	;	
+	*((IUH	*)&(r23))	=	(IS32)(9)	;	
 	if	(*((IU32	*)&(r23)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)	>	32)
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
@@ -2127,7 +2127,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2106_RdMode1Chain4StringReadFwd_id	:
 		S_2106_RdMode1Chain4StringReadFwd	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2225,7 +2225,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2107_RdMode1UnchainedByteRead_id	:
 		S_2107_RdMode1UnchainedByteRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2300,7 +2300,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2108_RdMode1UnchainedWordRead_id	:
 		S_2108_RdMode1UnchainedWordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2421,7 +2421,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2109_RdMode1UnchainedDwordRead_id	:
 		S_2109_RdMode1UnchainedDwordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2646,7 +2646,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2110_RdMode1UnchainedStringReadFwd_id	:
 		S_2110_RdMode1UnchainedStringReadFwd	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2813,7 +2813,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2111_DisabledRAMByteRead_id	:
 		S_2111_DisabledRAMByteRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2845,7 +2845,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2112_DisabledRAMWordRead_id	:
 		S_2112_DisabledRAMWordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2877,7 +2877,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2113_DisabledRAMDwordRead_id	:
 		S_2113_DisabledRAMDwordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -2909,13 +2909,13 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2114_DisabledRAMStringReadFwd_id	:
 		S_2114_DisabledRAMStringReadFwd	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
 	/*	ENTER_SECTION	*/	CopyLocalIUH=LocalIUH;	CopyLocalFPH=LocalFPH;	
-	if(	20	>	0	)	LocalIUH	=	(IUH *)memset(LocalStorage, 0, 5u * sizeof(IUH))	;
+	if(	20	>	0	)	LocalIUH	=	LocalStorage	;
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 8u, sizeof(IUH)))	=	*((IUH *)softpc_gdp_rule_slot((void *)r1, 8u, sizeof(IUH)))	+	*((IUH	*)&(r21))	;
 	*((IUH	*)&(r20))	=	*((IUH *)softpc_gdp_rule_slot((void *)r1, 8u, sizeof(IUH)))	;
@@ -2982,7 +2982,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2115_SimpleByteRead_id	:
 		S_2115_SimpleByteRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -3015,7 +3015,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2116_SimpleWordRead_id	:
 		S_2116_SimpleWordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
@@ -3051,7 +3051,7 @@ switch ( id )
 	return(returnValue);	
 	/*	j_state	(IS32)(-2013004281),	(IS32)(0),	(IS32)(0)	*/
 	 /* J_SEG (IS32)(0) */
-	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(16201)	;
+	*((IUH	*)(r1+0))	=	(IS32)(16201)	;	
 	case	S_2117_SimpleDwordRead_id	:
 		S_2117_SimpleDwordRead	:	
 	*((IUH *)softpc_gdp_rule_slot((void *)r1, 0u, sizeof(IUH)))	=	(IS32)(82)	;
