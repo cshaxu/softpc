@@ -37,7 +37,6 @@ IMPORT UTINY *pg_end;	/* point up to which host may safely read
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #else	/* !PIG */
-#line 41
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else

@@ -4260,7 +4260,6 @@ TYPEFF_3:
 
    /* check for debug traps */
    if ( debug_exception_pending )
-#line 4387
       {
       Int1_t();   /* at least one breakpoint set from:-
 		     T-bit or DATA Breakpoints */

@@ -23,7 +23,6 @@
 #ifdef	BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
-#line 63
 
 #ifdef	LITTLEND
 #ifdef	BIT_ORDER1

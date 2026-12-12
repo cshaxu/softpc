@@ -64,7 +64,6 @@
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(MONITOR)"
 #endif
-#line 70
 
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM)"
@@ -185,7 +184,6 @@ void printer_io()
 #endif
 }
 
-#line 205
 extern  void  host_lpt_dos_open(int);
 extern  void  host_lpt_dos_close(int);
 

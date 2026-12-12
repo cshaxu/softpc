@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P44 verified)
+## Current mirror-diff inventory (P45 verified)
 
-P44 removes 52 redundant line controls in ten mirror files.
+P45 removes 16 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28584/-62844/6718 -> +28532/-62844/6717. Historical hunk IDs remain frozen.
++28532/-62844/6717 -> +28516/-62844/6717. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1650,9 +1650,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/c_debug.c | 47 | 0 | 4 |
 | base/ccpu386/c_debug.h | 3 | 0 | 1 |
 | base/ccpu386/c_intr.c | 20 | 43 | 9 |
-| base/ccpu386/c_main.c | 244 | 461 | 66 |
+| base/ccpu386/c_main.c | 243 | 461 | 66 |
 | base/ccpu386/c_main.h | 4 | 17 | 3 |
-| base/ccpu386/c_mem.h | 9 | 18 | 3 |
+| base/ccpu386/c_mem.h | 8 | 18 | 3 |
 | base/ccpu386/c_oprnd.h | 29 | 14 | 10 |
 | base/ccpu386/c_page.c | 23 | 186 | 12 |
 | base/ccpu386/c_page.h | 2 | 23 | 1 |
@@ -1690,9 +1690,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/shrd.c | 1 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
 | base/ccpu386/zfrsrvd.c | 22 | 2 | 4 |
-| base/comms/com.c | 301 | 2574 | 72 |
+| base/comms/com.c | 299 | 2574 | 71 |
 | base/comms/printer.c | 140 | 432 | 31 |
-| base/comms/printer_.c | 16 | 63 | 7 |
+| base/comms/printer_.c | 14 | 63 | 7 |
 | base/comms/rs232_io.c | 7 | 18 | 4 |
 | base/cvidc/ev_glue.c | 4 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
@@ -1756,7 +1756,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/egaread.h | 2 | 4 | 1 |
 | base/inc/egavideo.h | 6 | 26 | 3 |
 | base/inc/emm.h | 12 | 57 | 7 |
-| base/inc/equip.h | 4 | 55 | 1 |
+| base/inc/equip.h | 3 | 55 | 1 |
 | base/inc/error.h | 10 | 17 | 4 |
 | base/inc/floppy.h | 12 | 37 | 7 |
 | base/inc/gendrvr.h | 2 | 2 | 1 |
@@ -1766,8 +1766,8 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/gmi.h | 4 | 14 | 2 |
 | base/inc/gvi.h | 23 | 352 | 9 |
 | base/inc/host.h | 3 | 8 | 3 |
-| base/inc/host_com.h | 8 | 13 | 3 |
-| base/inc/host_lpt.h | 7 | 19 | 2 |
+| base/inc/host_com.h | 7 | 13 | 3 |
+| base/inc/host_lpt.h | 6 | 19 | 2 |
 | base/inc/host_sas.h | 3 | 173 | 1 |
 | base/inc/hunter.h | 1 | 596 | 1 |
 | base/inc/ica.h | 16 | 59 | 8 |
@@ -1777,9 +1777,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/mouse.h | 2 | 14 | 1 |
 | base/inc/mouse_io.h | 10 | 47 | 7 |
 | base/inc/ppi.h | 2 | 3 | 1 |
-| base/inc/printer.h | 6 | 15 | 2 |
+| base/inc/printer.h | 5 | 15 | 2 |
 | base/inc/quick_ev.h | 41 | 1 | 3 |
-| base/inc/rs232.h | 45 | 417 | 16 |
+| base/inc/rs232.h | 40 | 417 | 17 |
 | base/inc/sas.h | 37 | 479 | 18 |
 | base/inc/sndblst.h | 2 | 1 | 2 |
 | base/inc/suplib.h | 2 | 2 | 1 |
@@ -1848,7 +1848,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/src/nt_sb.c | 147 | 381 | 16 |
 | host/src/nt_sbdsp.c | 532 | 1059 | 33 |
 | host/src/nt_sbfm.c | 20 | 147 | 7 |
-| host/src/nt_sbmid.c | 263 | 424 | 12 |
+| host/src/nt_sbmid.c | 262 | 424 | 12 |
 | host/src/nt_sbmxr.c | 45 | 0 | 5 |
 | host/src/nt_sound.c | 16 | 144 | 10 |
 | host/src/nt_vga.c | 42 | 568 | 10 |
@@ -4646,3 +4646,78 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 87.50 s and 15 gates in 8.79 s. Built Dec 11 2026 21:08:26. SHA-256 `26e28bd10810cbe67c43580b1af5e9f005768e36960285f13741379392ad040d`
 - x64 passed 182 units in 142.40 s and 15 gates in 10.52 s. Built Dec 11 2026 21:08:22. SHA-256 `1923c82b47fa87d02d3e74e11d0e3dc733024b563bccbf4952398420ac8cd525`
+
+## P45 source position verification
+
+Parent f3b72ffe. The table identifies physical lines in that parent.
+Every entry removes an XP-absent line directive. Sixteen withdrawals remove eleven superseded controls and five incorrect mappings. The comparison checks all withdrawals together within each file.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| host/src/nt_sbmid.c | 732 | 1 | +263/-424/12 | +262/-424/12 |
+| base/ccpu386/c_main.c | 4263 | 1 | +244/-461/66 | +243/-461/66 |
+| base/comms/com.c | 950, 1457 | 2 | +301/-2574/72 | +299/-2574/71 |
+| base/comms/printer_.c | 67, 188 | 2 | +16/-63/7 | +14/-63/7 |
+| base/inc/printer.h | 34 | 1 | +6/-15/2 | +5/-15/2 |
+| base/inc/rs232.h | 59, 162, 167, 312, 317 | 5 | +45/-417/16 | +40/-417/17 |
+| base/inc/host_com.h | 202 | 1 | +8/-13/3 | +7/-13/3 |
+| base/inc/host_lpt.h | 142 | 1 | +7/-19/2 | +6/-19/2 |
+| base/ccpu386/c_mem.h | 40 | 1 | +9/-18/3 | +8/-18/3 |
+| base/inc/equip.h | 26 | 1 | +4/-55/1 | +3/-55/1 |
+
+For the C files, each site emitted its own scratch pragma immediately
+before the original reset on every actual GCC command. Separate unmarked
+pairs used the same scratch filename and original quote directory.
+All 20 x86/x64 C pairs matched under -E -dD -dI for
+nonblank preprocessor content. The eight nt_sbmid.c pairs also matched
+for every source position. The five corrected mappings are detailed below.
+
+The final P41 candidate at nt_sbmid.c 732 has no output before EOF.
+The six headers have only comments, empty text and inactive branches
+before the following active controls. The actual per-host Ninja dependency
+lists give 47 affected commands each. Separate marker probes observed all
+selected sites on every dependent command. All 94 unmarked pairs matched
+including file and position after the C corrections. Header pairs are
+physical directive -> next surviving control in the parent.
+
+| Header | Pairs |
+| --- | --- |
+| printer.h | 34 -> 38 |
+| rs232.h | 59 -> 64, 162 and 167 -> 171, 312 and 317 -> 326 |
+| host_com.h | 202 -> 207 |
+| host_lpt.h | 142 -> 147 |
+| c_mem.h | 40 -> 44 |
+| equip.h | 26 -> 32 |
+
+Five of P44's 43 unresolved C positions shift original output away
+from XP. Each withdrawal restores the XP location of every aligned
+emitted line until the next reset or EOF. No nonblank preprocessor
+content changes. This includes macro values, so no line builtin changes
+the resulting tokens. In the 12 C comparison pairs for these three files,
+all position changes were confined to the following ranges, with exactly
+the inferred delta and no filename change.
+
+| C file | Physical | First position with / without | Next control | XP-aligned emitted source lines restored |
+| --- | ---: | --- | --- | ---: |
+| base/ccpu386/c_main.c | 4263 | 4387 / 4385 | 4281 | 10 |
+| base/comms/com.c | 950 | 1770 / 1769 | 956 | 1 |
+| base/comms/com.c | 1457 | 2800 / 2799 | 1476 | 8 |
+| base/comms/printer_.c | 67 | 70 / 69 | 90 | 8 |
+| base/comms/printer_.c | 188 | 205 / 202 | EOF | 2 |
+
+The initial diagnostic script assumed a following reset in printer_.c.
+It stopped before crediting that file. The EOF-aware rerun passed all
+four commands. 38 C positions from P44 remain unresolved. The rs232.h
+context split adds one hunk and com.c loses one. No net hunk reduction.
+
+Ten mirror paths, +0/-16. No tests or non-mirror sources changed.
+16 points removed. XP +28532/-62844/6717 -> +28516/-62844/6717.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 90.01 s and 15 gates in 8.83 s. Built Dec 11 2026 21:14:18. SHA-256 `0c01ac74eb62f6ac1f3b305ed666a529a9e964ae4e66cabe513635450b7087ed`
+- x64 passed 182 units in 138.50 s and 15 gates in 10.73 s. Built Dec 11 2026 21:14:13. SHA-256 `241e2fbdc71ba5bf753cbe91a7d251156177433d500ad935918a99acfc7f664e`

@@ -947,7 +947,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #line 1767
 		break;
 #endif /* NTVDM && FIFO_ON */
-#line 1770
 
 	case RS232_LCR:
 #ifdef NTVDM
@@ -1454,7 +1453,6 @@ static void set_baud_rate IFN1(int, adapter)
 	com_flush_input(adapter);
 
 #ifndef NTVDM
-#line 2800
 
 	/*
 	 * Check for valid divisor latch

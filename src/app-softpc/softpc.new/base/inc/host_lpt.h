@@ -139,7 +139,6 @@ IMPORT	void		host_print_auto_feed IPT2(int,adapter, BOOL,auto_feed);
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 155
 
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"

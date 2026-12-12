@@ -729,7 +729,6 @@ Return Value:
     }
 }
 
-#line 863
 #if REPORT_SB_MODE
 #error "Unsupported SoftPC mirror configuration: NTVDM sound mode diagnostics"
 #endif

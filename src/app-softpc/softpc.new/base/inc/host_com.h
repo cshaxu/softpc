@@ -199,7 +199,6 @@ IMPORT VOID host_com_ioctl IPT3(int,adapter, int,request, LONG,arg);
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 208
 
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
