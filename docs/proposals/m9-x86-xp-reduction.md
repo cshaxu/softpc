@@ -847,3 +847,59 @@ S9 deletions differ in new (two points, four lines).
 Full cached x86 build and repeat, stale timestamp rejection, publication,
 182 units and 16 checks passed. Published SHA-256
 `48e116c57e0c7c6d232ca170b2ed98c48cd7e8e1a9f3186fe1f2da8b8891354e`.
+
+## S10 through S16
+
+The owner admitted the sequence on the main tree. Freeze 6e7de3da against
+XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89. Ordinary points use
+[S7 roles](../etc/evidence/softpc/m9-t101-s7-sites.tsv) and the enabled
+branch metric above. Count the [S9 template union](../etc/evidence/softpc/m9-t101-s9-templates.tsv)
+once, byte for byte. Do not count expanded C.
+
+| Step | Scope | U0 | Lines | Verification focus |
+| --- | --- | ---: | ---: | --- |
+| S10 | Display and hardware | 260 | 1160 | VGA planes, dirty spans, devices and interrupt contracts |
+| S11 | CPU and port boundaries | 160 | 415 | CPU profiles, ABI declarations, debugger, host calls and GCC acceptance |
+| S12 | Snapshot state | 57 | 1669 | Capture, validation, resume consumers and reconstruction |
+| S13 | Audio and timing | 118 | 1805 | Audio routing, DMA progression, PIT and scheduling |
+| S14 | Selected product subset | 16 | 629 | Supported paths versus unavailable host and excluded services |
+| S15 | C-VID templates | 299 | 1624 | All adapted template points, rule semantics and measured storage changes |
+| S16 | Three-way qualification | 910 | 7302 | XP and peer overlap, delivery audit and T101 closure |
+
+S10–S15 partition 910 points and 7302 lines. S16 reconciles the same
+universe plus any newly introduced points. Key each disposition by
+frozen path and U0 ordinal. Restore XP where safe. For retention name
+a concrete compiler, linkage, product, hardware, state or measured cost
+constraint. Distinguish single substitutions, coupled changes, historic
+tests and static evidence. A passing test alone is insufficient proof
+of equivalence. Track unresolved results explicitly. Avoid shifting
+complexity to Compat. Review actual changes, qualify and push each step
+before continuing. S16 includes background and native integration,
+peer and XP comparison, and the T-level completion audit.
+
+## S10 Display and hardware
+
+Reconstructed the enabled stream from pinned XP and the checkout by pairing
+conditional arms, skipping excluded bodies and directives. All 75 changed
+files match the S7 counts. The [controls](../etc/evidence/softpc/m9-t101-s10-controls.tsv)
+cover 260 points and 1160 lines. Substitute one contiguous U0 at a time in
+scratch, compile with the matching Ninja command and link ahead of the
+machine archive for the named smoke. Exit codes describe variants only.
+A compile or link rejection can indicate coupling. A pass, timeout or
+split region requires the independent contract in the last column. The
+three timeouts are inconclusive. In particular a three-argument DMA call
+omits the transfer width and a narrowed option ROM CS loses the segment.
+
+Remove host/src/nt_sbdsp.c point 44 only. DBG is excluded in nt_sb.h,
+so default consumes UART data without changing state. Both SPC386 and
+SPC486 objects are byte identical. The commands test includes 34h–38h.
+Keep the UART enum, transition and snapshot range. Source +0/-3, tests
+unchanged. XP 910 to 909 U0, 7302 to 7299 lines. Raw peer file 82 U0
+unchanged, +227/-861 to +227/-864. The peer may independently verify
+its default diagnostic before adopting the same reduction.
+19 focused tests passed. The first full run passed 197/198. Correcting the
+manifest from raw CRLF to canonical LF resolved the only failure in a
+focused mirror rerun. No executable changes after testing.
+
+Cached x86 build and repeat, stale stamp control, publication, 182 units
+and 16 checks passed. Published SHA-256 `207cea353308affebddd31f09812c128a7a9628f86b35d18850632ecf1534322`.

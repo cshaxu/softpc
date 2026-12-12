@@ -2,42 +2,38 @@
 
 ## Current Work
 
-M9 T101 S9 is verified through P2 and awaits acceptance. T101 remains open.
-S1 through [S8](../history/M9-T101-S8-point-controls.md) are closed.
+M9 T101 S10 is active. T101 remains open.
+S1 through [S9](../history/M9-T101-S9-copy-count.md) are closed.
 Td S25 awaits acceptance.
 
-## M9 T101 S9 Packet
+## M9 T101 S10 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S8 and admitted S9, extending it to forward Copy and matching defects. |
-| Objective | Fix S_2729 and S_2698 and remove any other unpaired parity decrements in C-VID. |
-| Non-goals | No change to XP originals, renderer, peer, dispatch, media or INI. |
-| Reference Baseline | S8 P2 at 01e07bd8 and fixed XP SP1. |
-| Candidate Proposal | [S9 count](../proposals/m9-x86-xp-reduction.md#s9-backward-copy-count) |
-| Files And ABI Surface | Adapted C-VID templates, rule fixture, hashes, comparison records and x86 EXE. |
+| Admission And Approval | Owner ordered consecutive execution through S16 with review at each handoff. |
+| Objective | VGA planes, dirty spans, devices and interrupt contracts. |
+| Non-goals | No unrelated changes, peer or upstream edits, media or INI changes. |
+| Reference Baseline | S9 at 6e7de3da, S9 frozen IDs and pinned XP SP1. |
+| Candidate Proposal | [Sequence and convergence](../proposals/m9-x86-xp-reduction.md#s10-through-s16) |
+| Files And ABI Surface | Display and hardware, corresponding tests, evidence and x86 release. |
 | Applicable Rules | Execution, architecture, coding, documentation, source research and template comparison. |
-| Verification | Pre-fix negative control, full plane checks, full cached x86 twice, stale stamp rejection, publication, units and checks. |
-| Expected Markers | Exact count at either parity and no writes for zero. |
-| Asset Needs | S9 owns build/t101-s9 and publish-transaction. Background jobs with logs and exit files, 2 GiB, one hour, 15 minutes idle. |
-| Reporting Requirements | Cause, XP and peer deltas, tests, publication and push. |
-| Stop Conditions | Overlap, unrelated edits or unexplained regression. |
-| Exit Criteria | Reviewed minimal fix and small five pushed. |
-| Original Owner Request | 好，收口S8，准入S9，调查并极简修复 S_2729 反向显存复制的奇地址计数错误，老规矩小五件套。S9请你纳入正向 S_2698 也存在完全相同的错误，同类问题一并审计修复。 |
-| Similar-Issue Sweep | Scan all 34 template units for unpaired alignment count decrements. Check CHAIN2 Copy delegates and both source paths. |
+| Verification | Per-point review, isolated controls, full cached x86 twice, timestamp rejection, publication, unit and checks. |
+| Expected Markers | Account for 260 original U0 points and 1160 lines. Preserve proven functionality and performance. |
+| Asset Needs | S10 owns build/t101-s10 and publish-transaction. Logged jobs with exit files, 4 GiB, four hours, 15 minutes idle. |
+| Reporting Requirements | XP and peer deltas, tests, limitations, paths and push. |
+| Stop Conditions | Conflicting edits, unexplained regression or unresolved destructive change. |
+| Exit Criteria | Reviewed point dispositions and pushed small five. |
+| Original Owner Request | 好，请你更新t任务proposal的s任务序列，然后依次执行。自行设定目标持续执行到S16 |
+| Similar-Issue Sweep | display hardware across the frozen directory and template ledger. |
 
 ## Current Technical Baseline
 
-[S9 P2](../proposals/m9-x86-xp-reduction.md#s9-p2-forward-copy-and-related-rules)
-published x86 softpc32.exe and passed 182 units and 16 checks. Keep the 442 ordinary
-paths of the [S7 directory ledger](../etc/evidence/softpc/m9-t101-s7-dir.tsv)
-and [roles](../etc/evidence/softpc/m9-t101-s7-sites.tsv), excluding the
-34 expanded rule rows. Add the complete [template union](../etc/evidence/softpc/m9-t101-s9-templates.tsv)
-once. With the checkout list removed, 480 paths, 89 different, +3555/-3747 in 910 U0 and 618 U3.
-Only ordinary mirror paths exclude inactive bodies, #error and #line.
-The [comparison rules](../../tools/mvdm-templates/README.md#comparison)
-preserve all template bytes.
+S10 x86 release. Use the [S7 ordinary ledger](../etc/evidence/softpc/m9-t101-s7-dir.tsv)
+with [S10 dispositions](../etc/evidence/softpc/m9-t101-s10-controls.tsv)
+and the [S9 template union](../etc/evidence/softpc/m9-t101-s9-templates.tsv).
+Count enabled ordinary bodies and all template bytes once, excluding expanded C.
+480 paths, 89 different, +3552/-3747 in 909 U0 and 618 U3.
 
 ## Recent M9 Closures
 

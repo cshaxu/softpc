@@ -1,0 +1,261 @@
+path	S9_U0	role	XP_plus	XP_minus	control	observation	disposition	contract
+base/bios/slave_bs.c	1	hardware	1	1	device-contract-eoi	exit-0xc0000409	retain	Issue the slave PIC EOI through command port 0, not the data register.
+base/ccpu386/c_main.c	35	hardware	7	4	irq	exit-0xc0000409	retain	Drop withdrawn PIC requests and ignore an empty acknowledge before vector dispatch.
+base/ccpu386/c_main.c	38	hardware	6	0	irq	link-reject	retain	Drop withdrawn PIC requests and ignore an empty acknowledge before vector dispatch.
+base/disks/diskbios.c	1	hardware	2	2	device-contract-disk	exit-0xc0000409	retain	Split the disk sector count into CX and DX at the 16-bit boundary.
+base/disks/gfi_mpty.c	1	hardware	3	0	fdc	exit-0xc0000409	retain	Return drive and head in ST3 for sense-drive-status on an empty floppy.
+base/inc/gvi.h	1	display	1	0	static	interface	retain	Preserve the character and attribute lanes when mapping odd/even display offsets.
+base/keymouse/keyba.c	2	hardware	1	0	machine	not-distinguished	retain	Return the keyboard controller input port for command 0xc0.
+base/keymouse/keyba.c	4	hardware	1	0	machine	not-distinguished	retain	Clear the keyboard PIC request when withdrawing the device interrupt.
+base/keymouse/mouse.c	3	hardware	1	0	mouse	not-distinguished	retain	Define inactive port reads and initialize button and delta latches on reset.
+base/keymouse/mouse.c	4	hardware	4	0	mouse	exit-0xc0000409	retain	Define inactive port reads and initialize button and delta latches on reset.
+base/system/at_dma.c	1	hardware	1	1	gcc	same-object	retain	Pass transfer width to descending DMA copies so word bytes stay in order.
+base/system/at_dma.c	2	hardware	2	2	gcc	same-object	retain	Pass transfer width to descending DMA copies so word bytes stay in order.
+base/system/at_dma.c	5	hardware	1	1	device-contract-dma	not-distinguished	retain	At offset zero and one unit remaining XP starts a second transfer of zero units after wrap.
+base/system/at_dma.c	6	hardware	1	1	device-contract-dma	exit-0xc0000409	retain	Include address zero before splitting a descending transfer at wrap.
+base/system/at_dma.c	8	hardware	1	1	device-contract-dma	timeout	retain	Descending write requires the unit size as fourth argument. XP supplies only three.
+base/system/at_dma.c	9	hardware	1	1	device-contract-dma	timeout	retain	Descending read requires the unit size as fourth argument. XP supplies only three.
+base/system/at_dma.c	10	hardware	2	2	gcc	compile-reject	retain	Pass transfer width to descending DMA copies so word bytes stay in order.
+base/system/at_dma.c	11	hardware	7	2	device-contract-dma	exit-0xc0000409	retain	Pass transfer width to descending DMA copies so word bytes stay in order.
+base/system/at_dma.c	12	hardware	2	2	gcc	compile-reject	retain	Pass transfer width to descending DMA copies so word bytes stay in order.
+base/system/at_dma.c	13	hardware	7	2	device-contract-dma	exit-0xc0000409	retain	Pass transfer width to descending DMA copies so word bytes stay in order.
+base/system/cmos.c	4	hardware	2	0	device-contract-cmos	exit-0xc0000409	retain	Reinitialize RTC register B at reset.
+base/system/ica.c	3	hardware	1	1	device-contract-irq/eoi	exit-0xc0000409	retain	Honor delayed lines and lower the CPU request when the master loses its pending IRQ.
+base/system/ica.c	5	hardware	6	0	device-contract-irq/eoi	not-distinguished	retain	Honor delayed lines and lower the CPU request when the master loses its pending IRQ.
+base/system/rom.c	1	hardware	1	1	device-contract-rom	timeout	retain	C0000h must load CS=C000h. UCHAR narrowing gives 0000h.
+base/system/timer.c	7	hardware	1	1	pit	not-distinguished	retain	Start PIT channel two with the speaker gate low.
+base/video/ega_prts.c	2	hardware	1	1	vga-frame	not-distinguished	retain	Under CPU_40_STYLE Glue_set_vid_wrt_ptrs has an empty body. SetWritePointers installs the selected handler.
+base/video/ega_read.c	2	hardware	2	0	vga-frame	exit-0xc0000409	retain	Load CHAIN2 compare and care plane masks before read mode 1.
+base/video/ega_read.c	3	hardware	2	2	vga-frame	exit-0xc0000409	retain	Extend CHAIN4 masks to all four bytes consumed by C-VID.
+base/video/ega_vide.c	1	hardware	12	0	vga-frame	exit-0xc0000409	retain	Recover virtual 8086 VGA scan count from CRTC vertical, overflow and control bits while preserving the index.
+base/video/ega_writ.c	2	hardware	0	2	gcc	compile-reject	retain	Refresh write pointers even when rotation returns to zero.
+base/video/ega_writ.c	3	hardware	2	0	gcc	compile-reject	retain	Refresh write pointers even when rotation returns to zero.
+base/video/egawrtm0.c	1	hardware	1	1	vga-frame	exit-0xc0000409	retain	Map odd/even offsets to four-plane groups without halving the address.
+base/video/egawrtm0.c	2	hardware	1	1	vga-frame	exit-0xc0000409	retain	Map odd/even offsets to four-plane groups without halving the address.
+base/video/egawrtm0.c	3	hardware	1	1	vga-frame	not-distinguished	retain	Advance eight bytes for a word crossing to the next even group.
+base/video/egawrtm0.c	4	hardware	1	1	vga-frame	not-distinguished	retain	Preserve odd/even address spacing on mode 0 writes.
+base/video/egwrtm12.c	1	hardware	1	1	vga-frame	not-distinguished	retain	Use paired plane-group addresses for mode 1 latch writes.
+base/video/egwrtm12.c	2	hardware	1	1	vga-frame	not-distinguished	retain	Use paired plane-group addresses for mode 1 latch writes.
+base/video/egwrtm12.c	3	hardware	1	1	vga-frame	not-distinguished	retain	Write the next even group at offset plus eight for latch planes 0 and 2.
+base/video/egwrtm12.c	4	hardware	1	1	vga-frame	not-distinguished	retain	Write the next even group at offset plus eight for latch planes 0 and 2.
+base/video/egwrtm12.c	5	hardware	1	1	vga-frame	not-distinguished	retain	Preserve mode 2 paired byte address.
+base/video/egwrtm12.c	6	hardware	1	1	vga-frame	exit-0xc0000409	retain	Test the plane 2 bit rather than the plane 3 bit on a plane 2 write.
+base/video/egwrtm12.c	7	hardware	1	1	vga-frame	not-distinguished	retain	Preserve mode 2 paired word address.
+base/video/egwrtm12.c	8	hardware	1	1	vga-frame	not-distinguished	retain	Use the next even group for both logical and direct high-byte writes.
+base/video/egwrtm12.c	9	hardware	1	1	vga-frame	not-distinguished	retain	Use the next even group for both logical and direct high-byte writes.
+base/video/egwrtm12.c	10	hardware	1	1	vga-frame	not-distinguished	retain	Use the next even group for both logical and direct high-byte writes.
+base/video/egwrtm12.c	11	hardware	1	1	vga-frame	not-distinguished	retain	Use the next even group for both logical and direct high-byte writes.
+base/video/gfx_updt.c	1	display	2	2	gcc	compile-reject	retain	Scan byte-aligned rows and round dirty spans outward without overwriting a neighbouring sentinel.
+base/video/gfx_updt.c	2	display	2	3	gcc	compile-reject	retain	Scan byte-aligned rows and round dirty spans outward without overwriting a neighbouring sentinel.
+base/video/gfx_updt.c	3	display	1	5	gcc	compile-reject	retain	Scan byte-aligned rows and round dirty spans outward without overwriting a neighbouring sentinel.
+base/video/gfx_updt.c	4	display	5	3	vga-frame	exit-0xc0000005	retain	Scan byte-aligned rows and round dirty spans outward without overwriting a neighbouring sentinel.
+base/video/gfx_updt.c	5	display	2	1	gcc	compile-reject	retain	Scan byte-aligned rows and round dirty spans outward without overwriting a neighbouring sentinel.
+base/video/gfx_updt.c	6	display	3	3	static	split	retain	Scan byte-aligned rows and round dirty spans outward without overwriting a neighbouring sentinel.
+base/video/gfx_updt.c	7	display	0	1	gcc	compile-reject	retain	Scan byte-aligned rows and round dirty spans outward without overwriting a neighbouring sentinel.
+base/video/gfx_updt.c	8	display	0	1	gcc	compile-reject	retain	Scan byte-aligned rows and round dirty spans outward without overwriting a neighbouring sentinel.
+base/video/gfx_updt.c	9	display	3	5	gcc	compile-reject	retain	Examine both V7 rows before clearing shared dirty groups on strides not divisible by four.
+base/video/gfx_updt.c	10	display	3	14	gcc	compile-reject	retain	Examine both V7 rows before clearing shared dirty groups on strides not divisible by four.
+base/video/gfx_updt.c	11	display	6	7	vga-frame	exit-0xc0000005	retain	Examine both V7 rows before clearing shared dirty groups on strides not divisible by four.
+base/video/gfx_updt.c	12	display	2	19	gcc	compile-reject	retain	Examine both V7 rows before clearing shared dirty groups on strides not divisible by four.
+base/video/gfx_updt.c	13	display	8	2	gcc	compile-reject	retain	Examine both V7 rows before clearing shared dirty groups on strides not divisible by four.
+base/video/gfx_updt.c	14	display	0	2	gcc	same-object	retain	The row loop resets ptr. XP would advance it from the first dirty byte by a stride minus a row index, possibly beyond video_copy.
+base/video/gfx_updt.c	15	display	0	1	gcc	compile-reject	retain	Examine both V7 rows before clearing shared dirty groups on strides not divisible by four.
+base/video/gfx_updt.c	16	display	1	1	gcc	compile-reject	retain	Carry the start alignment into EGA paint addresses and dirty group clearing.
+base/video/gfx_updt.c	17	display	1	1	vga-frame	exit-0xc0000409	retain	Carry the start alignment into EGA paint addresses and dirty group clearing.
+base/video/gfx_updt.c	18	display	2	2	vga-frame	exit-0xc0000409	retain	Carry the start alignment into EGA paint addresses and dirty group clearing.
+base/video/gfx_updt.c	19	display	2	2	vga-frame	not-distinguished	retain	Compare interleaved character and attribute pairs eight bytes apart.
+base/video/gfx_updt.c	20	display	1	1	vga-frame	not-distinguished	retain	Compare interleaved character and attribute pairs eight bytes apart.
+base/video/gfx_updt.c	21	display	2	2	vga-frame	not-distinguished	retain	Compare interleaved character and attribute pairs eight bytes apart.
+base/video/gfx_updt.c	22	display	1	1	vga-frame	not-distinguished	retain	Copy the same CHAIN2 cell spacing into the dirty text shadow.
+base/video/gfx_updt.c	23	display	1	1	vga-frame	not-distinguished	retain	Copy the same CHAIN2 cell spacing into the dirty text shadow.
+base/video/gfx_updt.c	25	display	1	1	vga-frame	not-distinguished	retain	Address wrapped and split text segments through CHAIN2 for both full and dirty scans.
+base/video/gfx_updt.c	26	display	1	1	vga-frame	not-distinguished	retain	Address wrapped and split text segments through CHAIN2 for both full and dirty scans.
+base/video/gfx_updt.c	27	display	1	1	vga-frame	not-distinguished	retain	Address wrapped and split text segments through CHAIN2 for both full and dirty scans.
+base/video/gfx_updt.c	28	display	1	1	vga-frame	not-distinguished	retain	Address wrapped and split text segments through CHAIN2 for both full and dirty scans.
+base/video/gfx_updt.c	29	display	1	1	vga-frame	not-distinguished	retain	Address wrapped and split text segments through CHAIN2 for both full and dirty scans.
+base/video/gfx_updt.c	30	display	1	1	vga-frame	not-distinguished	retain	Address wrapped and split text segments through CHAIN2 for both full and dirty scans.
+base/video/gfx_updt.c	31	display	1	1	vga-frame	not-distinguished	retain	Address wrapped and split text segments through CHAIN2 for both full and dirty scans.
+base/video/gfx_updt.c	32	display	1	1	vga-frame	not-distinguished	retain	Address wrapped and split text segments through CHAIN2 for both full and dirty scans.
+base/video/gfx_updt.c	33	display	1	1	vga-frame	not-distinguished	retain	Track both halves of split text with interleaved plane strides.
+base/video/gfx_updt.c	34	display	1	1	vga-frame	not-distinguished	retain	Track both halves of split text with interleaved plane strides.
+base/video/gfx_updt.c	35	display	1	1	vga-frame	not-distinguished	retain	Track both halves of split text with interleaved plane strides.
+base/video/gfx_updt.c	36	display	1	1	vga-frame	not-distinguished	retain	Track both halves of split text with interleaved plane strides.
+base/video/gfx_updt.c	37	display	1	1	vga-frame	not-distinguished	retain	Keep CHAIN2 mapping for the variable start and interleaved stride of wrapped text.
+base/video/gfx_updt.c	38	display	1	1	vga-frame	not-distinguished	retain	Keep CHAIN2 mapping for the variable start and interleaved stride of wrapped text.
+base/video/gfx_updt.c	39	display	1	1	vga-frame	not-distinguished	retain	Keep CHAIN2 mapping for the variable start and interleaved stride of wrapped text.
+base/video/gfx_updt.c	40	display	1	1	vga-frame	not-distinguished	retain	Keep CHAIN2 mapping for the variable start and interleaved stride of wrapped text.
+base/video/gfx_updt.c	41	display	9	0	vga-frame	exit-0xc0000409	retain	Validate guest text stride, plane extent and dirty record capacity before indexing rows.
+base/video/gfx_updt.c	42	display	1	1	vga-frame	not-distinguished	retain	Match full text, dirty text and cursor attribute lookups to the CHAIN2 aperture.
+base/video/gfx_updt.c	43	display	1	1	vga-frame	not-distinguished	retain	Match full text, dirty text and cursor attribute lookups to the CHAIN2 aperture.
+base/video/gfx_updt.c	44	display	1	1	vga-frame	not-distinguished	retain	Match full text, dirty text and cursor attribute lookups to the CHAIN2 aperture.
+base/video/gfx_updt.c	45	display	1	1	vga-frame	not-distinguished	retain	Match full text, dirty text and cursor attribute lookups to the CHAIN2 aperture.
+base/video/gfx_updt.c	46	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	47	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	48	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	49	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	50	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	51	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	52	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	53	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	54	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	55	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	56	display	1	1	vga-frame	not-distinguished	retain	Follow CHAIN2 interleaving in both CGA graphics banks during full and incremental scans.
+base/video/gfx_updt.c	57	display	41	0	vga-frame	link-reject	retain	Mark adjacent panned pixels across bank boundaries and repaint wrapped split rows before clearing shared groups.
+base/video/gfx_updt.c	58	display	1	1	gcc	compile-reject	retain	Use byte strides and source scanline counts for split and wrapped EGA with pel panning.
+base/video/gfx_updt.c	59	display	2	1	vga-frame	exit-0xc0000409	retain	Use byte strides and source scanline counts for split and wrapped EGA with pel panning.
+base/video/gfx_updt.c	60	display	2	2	vga-frame	not-distinguished	retain	Use byte strides and source scanline counts for split and wrapped EGA with pel panning.
+base/video/gfx_updt.c	61	display	1	1	gcc	compile-reject	retain	Use byte strides and source scanline counts for split and wrapped EGA with pel panning.
+base/video/gfx_updt.c	62	display	1	1	vga-frame	exit-0xc0000409	retain	Use byte strides and source scanline counts for split and wrapped EGA with pel panning.
+base/video/gfx_updt.c	63	display	1	8	gcc	compile-reject	retain	Paint wrapped prefixes and separately align both dirty spans at the split.
+base/video/gfx_updt.c	64	display	1	1	gcc	compile-reject	retain	Paint wrapped prefixes and separately align both dirty spans at the split.
+base/video/gfx_updt.c	65	display	1	1	gcc	compile-reject	retain	Paint wrapped prefixes and separately align both dirty spans at the split.
+base/video/gfx_updt.c	66	display	1	2	vga-frame	exit-0xc0000409	retain	Paint wrapped prefixes and separately align both dirty spans at the split.
+base/video/gfx_updt.c	67	display	1	1	vga-frame	not-distinguished	retain	Paint wrapped prefixes and separately align both dirty spans at the split.
+base/video/gfx_updt.c	68	display	1	1	vga-frame	exit-0xc0000409	retain	Paint wrapped prefixes and separately align both dirty spans at the split.
+base/video/gfx_updt.c	69	display	4	2	vga-frame	exit-0xc0000409	retain	Paint wrapped prefixes and separately align both dirty spans at the split.
+base/video/gfx_updt.c	70	display	1	1	gcc	compile-reject	retain	Track panned groups and byte-aligned clear and repaint ranges for split EGA.
+base/video/gfx_updt.c	71	display	1	0	vga-frame	exit-0xc0000409	retain	Track panned groups and byte-aligned clear and repaint ranges for split EGA.
+base/video/gfx_updt.c	72	display	1	1	gcc	compile-reject	retain	Track panned groups and byte-aligned clear and repaint ranges for split EGA.
+base/video/gfx_updt.c	73	display	1	1	gcc	compile-reject	retain	Track panned groups and byte-aligned clear and repaint ranges for split EGA.
+base/video/gfx_updt.c	74	display	1	1	gcc	compile-reject	retain	Track panned groups and byte-aligned clear and repaint ranges for split EGA.
+base/video/gfx_updt.c	75	display	2	2	vga-frame	exit-0xc0000409	retain	Track panned groups and byte-aligned clear and repaint ranges for split EGA.
+base/video/gfx_updt.c	76	display	2	2	vga-frame	exit-0xc0000409	retain	Track panned groups and byte-aligned clear and repaint ranges for split EGA.
+base/video/gfx_updt.c	77	display	1	1	gcc	compile-reject	retain	Carry VGA start alignment into packed pixel addresses and dirty clearing.
+base/video/gfx_updt.c	78	display	1	1	vga-frame	exit-0xc0000409	retain	Carry VGA start alignment into packed pixel addresses and dirty clearing.
+base/video/gfx_updt.c	79	display	2	2	vga-frame	exit-0xc0000409	retain	Carry VGA start alignment into packed pixel addresses and dirty clearing.
+base/video/gfx_updt.c	80	display	1	1	vga-frame	exit-0xc0000409	retain	Cover partial edge groups and use aligned search only for aligned screen bases and strides.
+base/video/gfx_updt.c	81	display	2	2	vga-frame	exit-0xc0000409	retain	Cover partial edge groups and use aligned search only for aligned screen bases and strides.
+base/video/gfx_updt.c	82	display	1	1	vga-frame	exit-0xc0000409	retain	Cover partial edge groups and use aligned search only for aligned screen bases and strides.
+base/video/gfx_updt.c	83	display	1	1	vga-frame	exit-0xc0000409	retain	Cover partial edge groups and use aligned search only for aligned screen bases and strides.
+base/video/gfx_updt.c	84	display	1	1	vga-frame	exit-0xc0000005	retain	Cover partial edge groups and use aligned search only for aligned screen bases and strides.
+base/video/gfx_updt.c	85	display	1	1	gcc	compile-reject	retain	Compute split VGA ranges in bytes with the lower pane starting at zero.
+base/video/gfx_updt.c	86	display	1	1	gcc	compile-reject	retain	Compute split VGA ranges in bytes with the lower pane starting at zero.
+base/video/gfx_updt.c	87	display	1	1	gcc	compile-reject	retain	Compute split VGA ranges in bytes with the lower pane starting at zero.
+base/video/gfx_updt.c	88	display	1	1	gcc	compile-reject	retain	Compute split VGA ranges in bytes with the lower pane starting at zero.
+base/video/gfx_updt.c	89	display	2	2	vga-frame	exit-0xc0000409	retain	Compute split VGA ranges in bytes with the lower pane starting at zero.
+base/video/gfx_updt.c	90	display	2	2	vga-frame	exit-0xc0000409	retain	Compute split VGA ranges in bytes with the lower pane starting at zero.
+base/video/gfx_updt.c	91	display	1	0	vga-frame	exit-0xc0000409	retain	Include panned neighbours and both edges of partial dirty groups in EGA repaint.
+base/video/gfx_updt.c	92	display	1	1	vga-frame	exit-0xc0000409	retain	Include panned neighbours and both edges of partial dirty groups in EGA repaint.
+base/video/gfx_updt.c	93	display	2	2	vga-frame	exit-0xc0000409	retain	Include panned neighbours and both edges of partial dirty groups in EGA repaint.
+base/video/gfx_updt.c	94	display	1	1	vga-frame	exit-0xc0000409	retain	Include panned neighbours and both edges of partial dirty groups in EGA repaint.
+base/video/gfx_updt.c	95	display	1	1	vga-frame	exit-0xc0000005	retain	Include panned neighbours and both edges of partial dirty groups in EGA repaint.
+base/video/gfx_updt.c	96	display	1	0	vga-frame	exit-0xc0000409	retain	Compute wrapped EGA rows in source units and include screen base in the crossing row.
+base/video/gfx_updt.c	97	display	1	1	vga-frame	exit-0xc0000409	retain	Compute wrapped EGA rows in source units and include screen base in the crossing row.
+base/video/gfx_updt.c	98	display	2	2	vga-frame	exit-0xc0000409	retain	Compute wrapped EGA rows in source units and include screen base in the crossing row.
+base/video/gfx_updt.c	99	display	1	1	vga-frame	exit-0xc0000409	retain	Compute wrapped EGA rows in source units and include screen base in the crossing row.
+base/video/gfx_updt.c	100	display	2	2	vga-frame	not-distinguished	retain	Compute wrapped EGA rows in source units and include screen base in the crossing row.
+base/video/gfx_updt.c	101	display	2	2	vga-frame	exit-0xc0000409	retain	Search separate ranges around wrap and clear both portions of the crossing row.
+base/video/gfx_updt.c	102	display	1	1	vga-frame	exit-0xc0000409	retain	Search separate ranges around wrap and clear both portions of the crossing row.
+base/video/gfx_updt.c	103	display	5	1	vga-frame	exit-0xc0000005	retain	Search separate ranges around wrap and clear both portions of the crossing row.
+base/video/gfx_updt.c	104	display	2	2	vga-frame	not-distinguished	retain	Search separate ranges around wrap and clear both portions of the crossing row.
+base/video/gfx_updt.c	105	display	3	3	vga-frame	not-distinguished	retain	Measure the scroll rectangle with the physical CHAIN2 cell and row strides.
+base/video/gfx_updt.c	106	display	2	2	vga-frame	not-distinguished	retain	Measure the scroll rectangle with the physical CHAIN2 cell and row strides.
+base/video/gfx_updt.c	107	display	1	1	vga-frame	not-distinguished	retain	Measure the scroll rectangle with the physical CHAIN2 cell and row strides.
+base/video/gfx_updt.c	108	display	1	1	vga-frame	not-distinguished	retain	Measure the scroll rectangle with the physical CHAIN2 cell and row strides.
+base/video/gfx_updt.c	109	hardware	1	1	vga-frame	not-distinguished	retain	Select CHAIN2 graphics dirty marking rather than leaving the previous callback active.
+base/video/v7_ports.c	1	hardware	1	1	vga-frame	exit-0xc0000409	retain	Select packed V7 banks by sequencer chaining and 256-colour mode.
+base/video/v7_video.c	1	hardware	1	1	vga-frame	exit-0xc0000409	retain	Exclude the preserve-memory flag when validating a V7 mode.
+base/video/vga_mode.c	1	display	1	1	vga-frame	exit-0xc0000409	retain	Recognize sequencer-selected packed 256-colour scanout.
+base/video/vga_mode.c	2	display	1	1	vga-frame	exit-0xc0000409	retain	Exclude packed pixels from legacy chained planar sizing.
+base/video/vga_mode.c	3	display	1	1	vga-frame	exit-0xc0000409	retain	Exclude packed pixels from legacy chained planar sizing.
+base/video/vga_prts.c	3	hardware	3	1	vga-frame	exit-0xc0000409	retain	Apply cursor disable and inclusive end scanline even on a disable-only CRTC write.
+base/video/vga_prts.c	4	hardware	0	10	vga-frame	exit-0xc0000409	retain	Apply cursor disable and inclusive end scanline even on a disable-only CRTC write.
+base/video/vga_prts.c	5	hardware	1	1	vga-frame	exit-0xc0000409	retain	Apply cursor disable and inclusive end scanline even on a disable-only CRTC write.
+base/video/vga_prts.c	6	hardware	1	11	vga-frame	exit-0xc0000409	retain	Apply cursor disable and inclusive end scanline even on a disable-only CRTC write.
+base/video/vga_prts.c	7	display	2	0	vga-frame	exit-0xc0000409	retain	Redraw when underline location changes.
+base/video/vga_prts.c	8	hardware	1	1	vga-frame	exit-0xc0000409	retain	Under CPU_40_STYLE Glue_set_vid_wrt_ptrs has an empty body. SetWritePointers installs the selected handler.
+base/video/vga_prts.c	9	display	8	0	vga-frame	link-reject	retain	Resolve pel panning per scanline and invalidate changes to pan or split reset mode.
+base/video/vga_prts.c	10	display	2	0	vga-frame	exit-0xc0000409	retain	Resolve pel panning per scanline and invalidate changes to pan or split reset mode.
+base/video/vga_prts.c	11	display	2	0	vga-frame	exit-0xc0000409	retain	Resolve pel panning per scanline and invalidate changes to pan or split reset mode.
+base/video/vga_vide.c	1	hardware	13	0	static	split	retain	Restore six-bit BIOS DAC mode via V7 sequencer while preserving its lock and index.
+base/video/video.c	1	hardware	1	0	gcc	compile-reject	retain	Use BIOS mode text aperture and bounds for scrolling despite live graphics mapping.
+base/video/video.c	2	hardware	1	1	vga-frame	not-distinguished	retain	Use BIOS mode text aperture and bounds for scrolling despite live graphics mapping.
+base/video/video.c	3	hardware	1	1	vga-frame	exit-0xc0000409	retain	Use BIOS mode text aperture and bounds for scrolling despite live graphics mapping.
+base/video/video.c	4	hardware	1	1	vga-frame	not-distinguished	retain	Use BIOS mode text aperture and bounds for scrolling despite live graphics mapping.
+base/video/video.c	5	hardware	1	1	vga-frame	not-distinguished	retain	Use BIOS mode text aperture and bounds for scrolling despite live graphics mapping.
+base/video/video.c	6	hardware	1	1	vga-frame	exit-0xc0000409	retain	The scroll callback can be skipped below screen base so fallback moves must still run.
+base/video/video.c	7	hardware	1	1	vga-frame	not-distinguished	retain	Use BIOS text mode start for scroll, cursor and character access.
+base/video/video.c	8	hardware	1	1	vga-frame	not-distinguished	retain	Use BIOS text mode start for scroll, cursor and character access.
+base/video/video.c	9	hardware	1	1	vga-frame	exit-0xc0000409	retain	Use BIOS text mode start for scroll, cursor and character access.
+base/video/video.c	10	hardware	1	1	vga-frame	exit-0xc0000409	retain	Use BIOS text mode start for scroll, cursor and character access.
+base/video/video.c	11	hardware	1	1	vga-frame	exit-0xc0000409	retain	Use BIOS text mode start for scroll, cursor and character access.
+base/video/video.c	12	hardware	1	1	vga-frame	not-distinguished	retain	Keep paired odd/even plane spacing for XOR and direct dot writes.
+base/video/video.c	13	hardware	1	1	vga-frame	exit-0xc0000409	retain	Keep paired odd/even plane spacing for XOR and direct dot writes.
+base/video/video.c	15	hardware	1	1	vga-frame	not-distinguished	retain	Teletype character and attribute accesses use the BIOS text aperture.
+base/video/video.c	16	hardware	1	1	vga-frame	not-distinguished	retain	Teletype character and attribute accesses use the BIOS text aperture.
+host/src/nt_cga.c	2	display	1	1	vga-frame	exit-0xc0000409	retain	Read text through the odd/even screen address mapping.
+host/src/nt_cga.c	4	display	2	12	vga-frame	exit-0xc0000005	retain	Gather each interleaved text pair into a contiguous row with the current width.
+host/src/nt_cga.c	5	display	6	34	vga-frame	exit-0xc0000005	retain	Gather each interleaved text pair into a contiguous row with the current width.
+host/src/nt_cga.c	7	display	2	2	vga-frame	exit-0xc0000409	retain	Alternate one and seven byte steps between interleaved CGA graphics bytes.
+host/src/nt_cga.c	8	display	1	1	vga-frame	exit-0xc0000409	retain	Alternate one and seven byte steps between interleaved CGA graphics bytes.
+host/src/nt_ega.c	1	display	3	2	gcc	compile-reject	retain	Clip doubled low-resolution output and source groups before the raster loop.
+host/src/nt_ega.c	2	display	6	1	gcc	compile-reject	retain	Clip doubled low-resolution output and source groups before the raster loop.
+host/src/nt_ega.c	3	display	2	1	vga-frame	exit-0xc0000409	retain	Combine adjacent groups using per-line pel panning in low resolution.
+host/src/nt_ega.c	4	display	3	2	gcc	compile-reject	retain	Clip vertically doubled output and source groups before medium rendering.
+host/src/nt_ega.c	5	display	6	1	gcc	compile-reject	retain	Clip vertically doubled output and source groups before medium rendering.
+host/src/nt_ega.c	6	display	2	1	gcc	compile-reject	retain	Pass the split-aware pel pan to medium colour conversion.
+host/src/nt_ega.c	7	display	3	2	gcc	compile-reject	retain	Clip high-resolution output and source groups before rendering.
+host/src/nt_ega.c	8	display	6	1	gcc	compile-reject	retain	Clip high-resolution output and source groups before rendering.
+host/src/nt_ega.c	9	display	2	1	gcc	compile-reject	retain	Pass the split-aware pel pan to high colour conversion.
+host/src/nt_graph.c	4	display	1	1	vga-frame	exit-0xc0000409	retain	Select V7 packed paint by sequencer chaining inside 256-colour mode.
+host/src/nt_graph.c	5	display	3	0	static	split	retain	Use the actual byte width of V7 high-resolution scanout.
+host/src/nt_graph.c	6	display	1	0	gcc	compile-reject	retain	Scale six-bit DAC entries only, preserving eight-bit palette output on both paths.
+host/src/nt_graph.c	7	display	3	3	vga-frame	exit-0xc0000409	retain	Scale six-bit DAC entries only, preserving eight-bit palette output on both paths.
+host/src/nt_graph.c	8	display	3	3	vga-frame	exit-0xc0000409	retain	Scale six-bit DAC entries only, preserving eight-bit palette output on both paths.
+host/src/nt_keycd.c	2	hardware	1	1	keycode	not-distinguished	retain	Machine input supplies an 8-bit scan code. Equality with either table length is already outside that table.
+host/src/nt_keycd.c	3	hardware	1	1	keycode	not-distinguished	retain	Machine input supplies an 8-bit scan code. Equality with either table length is already outside that table.
+host/src/nt_munge.c	2	display	15	0	vga-frame	link-reject	retain	Shift each plane across adjacent groups with display-bank wrap, retaining the zero-pan direct load.
+host/src/nt_munge.c	3	display	1	1	gcc	compile-reject	retain	Feed panned bytes to both full-mask and selective LUT conversions.
+host/src/nt_munge.c	4	display	1	0	gcc	compile-reject	retain	Feed panned bytes to both full-mask and selective LUT conversions.
+host/src/nt_munge.c	5	display	3	0	vga-frame	exit-0xc0000409	retain	Feed panned bytes to both full-mask and selective LUT conversions.
+host/src/nt_munge.c	6	display	3	0	vga-frame	not-distinguished	retain	Feed panned bytes to both full-mask and selective LUT conversions.
+host/src/nt_sb.c	5	hardware	8	21	gcc	compile-reject	retain	Validate and install SB, DMA and optional MPU ports in the adapter tables before marking attachment.
+host/src/nt_sb.c	6	hardware	12	0	device-contract-sb-dma/commands	exit-0xc0000409	retain	Validate and install SB, DMA and optional MPU ports in the adapter tables before marking attachment.
+host/src/nt_sb.c	7	hardware	13	7	device-contract-sb-dma/commands	exit-0xc0000409	retain	Validate and install SB, DMA and optional MPU ports in the adapter tables before marking attachment.
+host/src/nt_sb.c	8	hardware	0	2	device-contract-sb-dma/commands	not-distinguished	retain	Attachment precedes optional MIDI setup so termination can disconnect SB on MIDI failure. A second assignment has no owner.
+host/src/nt_sbdsp.c	4	hardware	0	1	gcc	compile-reject	retain	Supply the local DMA descriptor, fixed 64 KiB block and transfer state shared by executor and snapshots.
+host/src/nt_sbdsp.c	5	hardware	9	0	gcc	compile-reject	retain	Supply the local DMA descriptor, fixed 64 KiB block and transfer state shared by executor and snapshots.
+host/src/nt_sbdsp.c	6	hardware	17	0	gcc	compile-reject	retain	Supply the local DMA descriptor, fixed 64 KiB block and transfer state shared by executor and snapshots.
+host/src/nt_sbdsp.c	7	hardware	2	1	gcc	compile-reject	retain	Track unsupported UART mode separately so data bytes cannot become DSP commands.
+host/src/nt_sbdsp.c	40	hardware	0	3	gcc	same-object	retain	XP release comment would now label DMA initialization, which releases nothing.
+host/src/nt_sbdsp.c	41	hardware	5	6	gcc	compile-reject	retain	Initialize the DMA adapter and channel for direct guest transfers without a VDD wave heap.
+host/src/nt_sbdsp.c	43	hardware	0	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Consume DSP MIDI command bytes separately from the supported MPU output path.
+host/src/nt_sbdsp.c	44	hardware	3	0	gcc	same-object	restore	Default has only dprintf1, empty in every supported build. Both CPU profile objects match.
+host/src/nt_sbdsp.c	45	hardware	4	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Honor 8237 decrement mode when advancing a guest DMA address.
+host/src/nt_sbdsp.c	47	hardware	2	1	device-contract-sb-dma/commands	exit-0xc0000005	retain	Write guest DMA bytes through sas_PWS instead of treating a guest address as a host pointer.
+host/src/nt_sbdsp.c	48	hardware	11	0	device-contract-sb-dma/commands	exit-0xc0000409	retain	Consume DSP MIDI command bytes separately from the supported MPU output path.
+host/src/nt_sbdsp.c	50	hardware	4	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Honor 8237 decrement mode when advancing a guest DMA address.
+host/src/nt_sbdsp.c	53	hardware	1	11	device-contract-sb-dma/commands	exit-0xc0000409	retain	Reset the executor transfer and command state without waiting on VDD wave thread events.
+host/src/nt_sbdsp.c	54	hardware	0	1	device-contract-sb-dma/commands	link-reject	retain	Reset the executor transfer and command state without waiting on VDD wave thread events.
+host/src/nt_sbdsp.c	55	hardware	0	5	device-contract-sb-dma/commands	not-distinguished	retain	Standalone has no wave thread. Recreating its semaphore would allocate a handle without a matching owner.
+host/src/nt_sbdsp.c	56	hardware	0	2	device-contract-sb-dma/commands	not-distinguished	retain	Neither wave event is created by the standalone executor.
+host/src/nt_sbdsp.c	57	hardware	1	0	device-contract-sb-dma/commands	exit-0xc0000409	retain	Reset the executor transfer and command state without waiting on VDD wave thread events.
+host/src/nt_sbdsp.c	59	hardware	1	1	device-contract-sb-dma/commands	exit-0xc0000005	retain	Write guest DMA bytes through sas_PWS instead of treating a guest address as a host pointer.
+host/src/nt_sbdsp.c	60	hardware	1	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Honor 8237 decrement mode when advancing a guest DMA address.
+host/src/nt_sbdsp.c	61	hardware	1	1	device-contract-sb-dma/commands	exit-0xc0000005	retain	Write guest DMA bytes through sas_PWS instead of treating a guest address as a host pointer.
+host/src/nt_sbdsp.c	62	hardware	1	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Honor 8237 decrement mode when advancing a guest DMA address.
+host/src/nt_sbdsp.c	65	hardware	3	18	gcc	compile-reject	retain	Read a bounded DMA block through SAS with 8237 address wrap and decrement.
+host/src/nt_sbdsp.c	66	hardware	3	0	device-contract-sb-dma/commands	exit-0xc0000409	retain	Read a bounded DMA block through SAS with 8237 address wrap and decrement.
+host/src/nt_sbdsp.c	67	hardware	11	60	gcc	compile-reject	retain	Read a bounded DMA block through SAS with 8237 address wrap and decrement.
+host/src/nt_sbdsp.c	68	hardware	9	22	gcc	compile-reject	retain	Track guest progress increments per DMA query without a WinMM wave header ring.
+host/src/nt_sbdsp.c	69	hardware	0	15	device-contract-sb-dma/commands	exit-0xc0000094	retain	Track guest progress increments per DMA query without a WinMM wave header ring.
+host/src/nt_sbdsp.c	70	hardware	2	0	device-contract-sb-dma/commands	not-distinguished	retain	Later comparisons with 0xc0 and 0x80 need the initial virtual increment.
+host/src/nt_sbdsp.c	71	hardware	3	0	device-contract-sb-dma/commands	not-distinguished	retain	Reset the query counter and return TRUE to the transfer caller on successful delivery.
+host/src/nt_sbdsp.c	74	hardware	2	2	device-contract-sb-dma/commands	link-reject	retain	Derive the physical address through dma_system_address using the same channel and page as block reads.
+host/src/nt_sbdsp.c	75	hardware	1	5	device-contract-sb-dma/commands	link-reject	retain	Advance polled DMA offsets with direction and wrap on executor-owned state without WinMM polling or locking.
+host/src/nt_sbdsp.c	76	hardware	3	8	device-contract-sb-dma/commands	exit-0xc0000409	retain	Advance polled DMA offsets with direction and wrap on executor-owned state without WinMM polling or locking.
+host/src/nt_sbdsp.c	77	hardware	0	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Advance polled DMA offsets with direction and wrap on executor-owned state without WinMM polling or locking.
+host/src/nt_sbdsp.c	78	hardware	4	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Advance polled DMA offsets with direction and wrap on executor-owned state without WinMM polling or locking.
+host/src/nt_sbdsp.c	79	hardware	0	1	device-contract-sb-dma/commands	link-reject	retain	Advance polled DMA offsets with direction and wrap on executor-owned state without WinMM polling or locking.
+host/src/nt_sbdsp.c	80	hardware	0	1	device-contract-sb-dma/commands	not-distinguished	retain	XP overwrites the wrapped directional offset with an ascending difference.
+host/src/nt_sbdsp.c	81	hardware	2	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Advance polled DMA offsets with direction and wrap on executor-owned state without WinMM polling or locking.
+host/src/nt_sbdsp.c	82	hardware	0	1	device-contract-sb-dma/commands	link-reject	retain	Advance polled DMA offsets with direction and wrap on executor-owned state without WinMM polling or locking.
+host/src/nt_vga.c	1	display	3	0	vga-frame	exit-0xc0000005	retain	Bound doubled packed pixels by source capacity and the destination rectangle before scaling.
+host/src/nt_vga.c	2	display	2	0	vga-frame	exit-0xc0000005	retain	Bound doubled packed pixels by source capacity and the destination rectangle before scaling.
+host/src/nt_vga.c	3	display	3	6	vga-frame	exit-0xc0000409	retain	Bound grouped pixels and source rows before doubling the medium-resolution height.
+host/src/nt_vga.c	4	display	1	0	vga-frame	exit-0xc0000374	retain	Bound grouped pixels and source rows before doubling the medium-resolution height.
+host/src/nt_vga.c	5	display	7	2	vga-frame	exit-0xc0000409	retain	Bound grouped pixels and source rows before doubling the medium-resolution height.
+host/src/nt_vga.c	6	display	3	0	vga-frame	exit-0xc0000005	retain	Clip high-resolution grouped reads to source capacity before destination sums.
+host/src/nt_vga.c	7	display	2	0	vga-frame	exit-0xc0000005	retain	Clip high-resolution grouped reads to source capacity before destination sums.
+host/src/nt_vga.c	8	display	3	1	vga-frame	link-reject	retain	Use actual V7 surface dimensions and packed source stride instead of the fixed 640 by 400 limit.
+host/src/nt_vga.c	9	display	5	0	vga-frame	exit-0xc0000374	retain	Use actual V7 surface dimensions and packed source stride instead of the fixed 640 by 400 limit.

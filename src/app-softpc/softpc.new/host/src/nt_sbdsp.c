@@ -848,9 +848,6 @@ Return Value:
         DSPWriteState = WriteCommand;
         break;
 
-    case UnsupportedMidiUart:
-        break;
-
     case CardIdent:
         dprintf0(("wt ID"));
         IdentByte = data;
