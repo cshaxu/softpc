@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P52 verified)
+## Current mirror-diff inventory (P53 verified)
 
-P52 aligns five requested source expressions and the associated diagnostic reset with NTVDM64. The XP totals are unchanged.
+P53 repairs keyboard snapshot replay and removes one redundant predicate in keyba.c. The XP delta shrinks by 3 lines.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28429/-62842/6716 -> +28429/-62842/6716. Historical hunk IDs remain frozen.
++28429/-62842/6716 -> +28426/-62842/6716. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The [ordered directory ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv)
 records all file counts and Git hunk coordinates for this revision.
@@ -1793,7 +1793,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/video.h | 13 | 117 | 8 |
 | base/inc/xt.h | 9 | 33 | 5 |
 | base/inc/yoda.h | 2 | 19 | 2 |
-| base/keymouse/keyba.c | 265 | 1195 | 69 |
+| base/keymouse/keyba.c | 262 | 1195 | 69 |
 | base/keymouse/keybd_io.c | 43 | 643 | 18 |
 | base/keymouse/mouse.c | 103 | 223 | 16 |
 | base/keymouse/ppi.c | 28 | 27 | 7 |
@@ -5224,3 +5224,54 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 91.15 s and 15 gates in 8.70 s. Built Dec 11 2026 22:44:58. SHA-256 `1da565faa941e4def6aeb02022e40f388f2f9afb171e8174cb3487bf61d08096`
 - x64 passed 182 units in 142.56 s and 15 gates in 10.36 s. Built Dec 11 2026 22:44:55. SHA-256 `0d02803c6eccbc78772d560ed67117d57111cc51f79fe1bfc26e8190f2d0410f`
+
+## P53 pending keyboard break sequence
+
+Parent f2599647. Owner requested an independent repair with no
+additional mirror sites or lines. The XP and NTVDM64 a33ba7c43
+keyboard handlers use distinct pointer and length tables. Neither
+has SoftPC's snapshot lookup. The change stays inside the existing
+keyboard snapshot block. No change to wire fields, input handling,
+XP scan tables or external repositories.
+
+The former capture helper scanned 134 pointer slots. keyba.c
+1077-1078, 1090-1091, 1099-1100, 1124-1125, 1133-1134 and 1166-1167
+pair pointer slots 127-129 with categories 7-9. init_key_arrays
+935-945 puts slot 126 before two empty categories, so the pointer
+at 126 equals 127. For set 3 all three additions are empty and
+share that address. Capture searches only the writer range plus
+its earlier alias, in original order. Normalize 126 to NUM_LOCK_ADD_ARRAY
+on restore, then check the slot before converting it to a category
+for the 13-element break_sizes table. The pending copy at 1047-1053
+still needs the length check. The old direct use of index 126 in
+break_sizes was incorrect. Supersedes the directory 4 partial note.
+
+Before the repair a real host_key_down(83) with Num Lock active
+produced set 2, index 126 and size 3 on x86 and x64. Both restores
+returned false. irq_smoke.c now captures the same input plus left
+and right Shift cases with Num Lock toggled off, restores an inactive
+snapshot between capture and replay, verifies the captured index and
+length after replay, and verifies rejection of a changed length.
+The same probes pass with the repaired object on both targets.
+
+Withdraw the separate anomalous_key membership check at parent
+2329-2330. The stored identifier only participates in equality
+comparisons at 1312, 1349 and 1394. Only the slot and size select
+the deferred data. No dedicated rejection assertion existed.
+Keep fifo_count because restore sets the ring cursor and copies
+the supplied bytes. The 64-slot ring can contain more than the
+48-byte archive after immediate inserts at 701-713. held_count
+is a subscript at 966 and 995 and bounds replay at 1723. scan_set
+selects the three table families at 824.
+
+One redundant predicate removed. One incorrect lookup repaired.
+Zero-context intervals stay at 157 and U3 stays at 69. keyba.c +265/-1195/69 -> +262/-1195/69.
+All 476 hashes and 217 differing rows rechecked against pinned XP.
+Total +28429/-62842/6716 -> +28426/-62842/6716.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 93.61 s and 15 gates in 9.80 s. Built Dec 11 2026 22:50:05. SHA-256 `df57a6ab4a488059c2f3441503aa016bc541a683daa73dfd380d6987cf0602f4`
+- x64 passed 182 units in 130.94 s and 15 gates in 8.68 s. Built Dec 11 2026 22:50:00. SHA-256 `8d901d806e0e93a557019373eed96b9e228dc29a266dbae7eb8fa80f645328b3`

@@ -195,6 +195,35 @@ static void verify_keyboard_translation(void)
     assert(softpc_device_snapshot_restore_keyboard(&saved));
 }
 
+static void verify_keyboard_pending_break(void)
+{
+    static const int shift[] = { 0, 44, 57 };
+    static const int slot[] = { 126, 128, 129 };
+    softpc_device_keyboard_state saved, state, restored;
+    unsigned i;
+    assert(softpc_device_snapshot_capture_keyboard(&saved));
+    assert(saved.num_lock_on && saved.scan_set == 2);
+    for (i = 0; i < 3; ++i) {
+        if (shift[i]) {
+            host_key_down(90);
+            host_key_up(90);
+            host_key_down(shift[i]);
+        }
+        host_key_down(83);
+        assert(softpc_device_snapshot_capture_keyboard(&state));
+        assert(state.anomalous_active && state.anomalous_index == slot[i]);
+        assert(state.anomalous_size == (shift[i] ? 2 : 3));
+        assert(softpc_device_snapshot_restore_keyboard(&saved));
+        assert(softpc_device_snapshot_restore_keyboard(&state));
+        assert(softpc_device_snapshot_capture_keyboard(&restored));
+        assert(restored.anomalous_active && restored.anomalous_index == slot[i]);
+        assert(restored.anomalous_size == state.anomalous_size);
+        ++state.anomalous_size;
+        assert(!softpc_device_snapshot_restore_keyboard(&state));
+        assert(softpc_device_snapshot_restore_keyboard(&saved));
+    }
+}
+
 static void verify_keyboard_sets(void)
 {
     static const struct { unsigned key; half_word make[3]; } added[] = {
@@ -317,6 +346,7 @@ int main(void)
         sizeof(prior_user_timer)) == SOFTPC_MACHINE_OK);
     verify_rejected_interrupt(machine);
     verify_scan_input();
+    verify_keyboard_pending_break();
     verify_keyboard_sets();
     verify_keyboard_eoi_order();
     verify_keyboard_translation();

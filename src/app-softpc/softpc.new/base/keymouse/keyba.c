@@ -2265,15 +2265,6 @@ unsigned long callback_id;
 	return callback_id == SOFTPC_DEVICE_QUEUE_KEYBOARD_REFILL ? allowRefill : NULL;
 }
 
-LOCAL int
-keyboard_anomalous_index IFN0()
-{
-	int index;
-	for (index = 0; index < 134; ++index)
-		if (anomalous_array == break_arrays[index]) return index;
-	return -1;
-}
-
 int
 softpc_device_snapshot_capture_keyboard(state)
 softpc_device_keyboard_state *state;
@@ -2282,7 +2273,13 @@ softpc_device_keyboard_state *state;
 	count = (buff_6805_in_ptr - buff_6805_out_ptr) & BUFF_6805_PMASK;
 	if (count > BUFF_6805_VMAX)
 		return FALSE;
-	state->anomalous_index = in_anomalous_state ? keyboard_anomalous_index() : -1;
+	state->anomalous_index = -1;
+	if (in_anomalous_state)
+		for (index = 126; index <= R_SHIFT_ADD_ARRAY; ++index)
+			if (anomalous_array == break_arrays[index]) {
+				state->anomalous_index = index;
+				break;
+			}
 	for (index = 0; index < count; ++index)
 		state->fifo[index] = buff_6805[(buff_6805_out_ptr + index) & BUFF_6805_PMASK];
 	for (; index < BUFF_6805_VMAX; ++index) state->fifo[index] = 0;
@@ -2322,21 +2319,21 @@ int
 softpc_device_snapshot_restore_keyboard(state)
 const softpc_device_keyboard_state *state;
 {
-	int index;
+	int index, slot = state->anomalous_index;
 	if (state->fifo_count < 0 || state->fifo_count > BUFF_6805_VMAX ||
-		state->held_count < 0 || state->held_count > HELD_EVENT_MAX || state->scan_set < 1 ||
-		state->scan_set > 3 ||
-		(state->anomalous_active && (state->anomalous_index < 0 || state->anomalous_index >= 134 ||
-		state->anomalous_key < 0 || state->anomalous_key >= 127))) return FALSE;
+		state->held_count < 0 || state->held_count > HELD_EVENT_MAX ||
+		state->scan_set < 1 || state->scan_set > 3) return FALSE;
 	key_set=state->scan_set; init_key_arrays();
-	if (state->anomalous_active && state->anomalous_size != break_sizes[state->anomalous_index]) return FALSE;
+	if (slot == 126) slot = NUM_LOCK_ADD_ARRAY;
+	if (state->anomalous_active && (slot < NUM_LOCK_ADD_ARRAY || slot > R_SHIFT_ADD_ARRAY ||
+		state->anomalous_size != break_sizes[NUM_LOCK_ADD + (slot - NUM_LOCK_ADD_ARRAY)])) return FALSE;
 	buff_6805_out_ptr=0; buff_6805_in_ptr=state->fifo_count;
 	for (index=0; index<state->fifo_count; ++index) buff_6805[index]=state->fifo[index];
 	free_6805_buff_size=BUFF_6805_VMAX-state->fifo_count;
 	for (index=0; index<127; ++index) { set_3_key_state[index]=state->set_3_key_state[index]; key_down_count[index]=state->key_down_count[index]; }
 	for (index=0; index<HELD_EVENT_MAX; ++index) { held_event_key[index]=state->held_key[index]; held_event_type[index]=state->held_type[index]; }
 	sent_overrun=state->sent_overrun; anomalous_size=state->anomalous_size; anom_key=state->anomalous_key;
-	in_anomalous_state=state->anomalous_active; anomalous_array=in_anomalous_state ? break_arrays[state->anomalous_index] : NULL;
+	in_anomalous_state=state->anomalous_active; anomalous_array=in_anomalous_state ? break_arrays[slot] : NULL;
 	held_event_count=state->held_count; repeat_delay_target=state->repeat_delay_target; repeat_target=state->repeat_target;
 	repeat_delay_count=state->repeat_delay_count; repeat_count=state->repeat_count; typematic_key=state->typematic_key;
 	input_port_val=state->input_port_value; typematic_key_valid=state->typematic_key_valid;
