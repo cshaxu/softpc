@@ -1,477 +1,477 @@
-path	XP_added	XP_deleted	U3	U0	delta_added	delta_deleted	previous_U0	removed_sites	low_lane_sites	disposition
-base/bios/bootstra.c	9	28	5	9	0	0	9	0	0	retained-x86-or-subset
-base/bios/build_id.c	0	0	0	0	0	0	0	0	0	identical
-base/bios/cmos_bis.c	2	6	1	2	0	0	2	0	0	retained-x86-or-subset
-base/bios/equipmnt.c	2	6	1	2	0	0	2	0	0	retained-x86-or-subset
-base/bios/mem_size.c	3	7	1	3	0	0	3	0	0	retained-x86-or-subset
-base/bios/reset.c	69	864	34	69	0	0	69	0	0	retained-x86-or-subset
-base/bios/rom_basc.c	2	6	1	2	0	0	2	0	0	retained-x86-or-subset
-base/bios/slave_bs.c	4	8	2	4	0	0	4	0	0	retained-x86-or-subset
-base/bios/tape_io.c	32	254	15	32	0	0	32	0	0	retained-x86-or-subset
-base/ccpu386/aaa.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/aaa.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/aad.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/aad.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/aam.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/aam.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/aas.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/aas.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/adc.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/adc.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/add.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/add.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/and.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/and.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/arpl.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/arpl.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bound.c	2	5	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/bound.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bsf.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bsf.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bsr.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bsr.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bswap.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bswap.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bt.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bt.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/btc.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/btc.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/btr.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/btr.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bts.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/bts.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c-files	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_addr.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_addr.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_bsic.c	1	1	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/c_bsic.h	1	0	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/c_debug.c	47	0	4	5	0	0	5	0	0	retained-x86-or-subset
-base/ccpu386/c_debug.h	3	0	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/c_div64.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_div64.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_intr.c	20	43	9	20	0	0	20	0	0	retained-x86-or-subset
-base/ccpu386/c_intr.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_main.c	238	461	66	140	0	0	140	0	0	retained-x86-or-subset
-base/ccpu386/c_main.h	4	17	3	4	0	0	4	0	0	retained-x86-or-subset
-base/ccpu386/c_mem.h	8	18	3	8	0	0	8	0	0	retained-x86-or-subset
-base/ccpu386/c_mul64.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_mul64.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_neg64.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_neg64.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_oprnd.h	29	14	10	15	0	0	15	0	0	retained-x86-or-subset
-base/ccpu386/c_page.c	23	186	12	17	0	0	17	0	0	retained-x86-or-subset
-base/ccpu386/c_page.h	2	23	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/c_prot.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_prot.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_reg.c	2	11	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/c_reg.h	2	14	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/c_seg.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_seg.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_stack.c	8	131	4	8	0	0	8	0	0	retained-x86-or-subset
-base/ccpu386/c_stack.h	4	12	2	4	0	0	4	0	0	retained-x86-or-subset
-base/ccpu386/c_tlb.c	66	107	5	11	0	0	11	0	0	retained-x86-or-subset
-base/ccpu386/c_tlb.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_tsksw.c	10	9	5	8	0	0	8	0	0	retained-x86-or-subset
-base/ccpu386/c_tsksw.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_xcptn.c	20	53	13	20	0	0	20	0	0	retained-x86-or-subset
-base/ccpu386/c_xcptn.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_xfer.c	3	20	2	3	0	0	3	0	0	retained-x86-or-subset
-base/ccpu386/c_xfer.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/c_xtrn.c	1	1	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/c_xtrn.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/call.c	12	34	7	11	0	0	11	0	0	retained-x86-or-subset
-base/ccpu386/call.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cbw.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cbw.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/ccpupig.h	1	154	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/ccpusas4.c	76	60	19	29	0	0	29	0	0	retained-x86-or-subset
-base/ccpu386/ccpusas4.h	1	1	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/cdq.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cdq.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/clc.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/clc.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cld.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cld.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cli.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cli.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/clts.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/clts.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cmc.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cmc.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cmp.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cmp.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cmpxchg.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cmpxchg.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cpu4gen.h	435	1562	2	435	0	0	435	0	0	retained-x86-or-subset
-base/ccpu386/cpuint_c.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cwd.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cwd.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cwde.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/cwde.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/daa.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/daa.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/das.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/das.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/dec.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/dec.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/div.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/div.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/enter.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/enter.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/evid_c.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/fault.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/fpu.c	18	48	9	15	0	0	15	0	0	retained-x86-or-subset
-base/ccpu386/fpu_c.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/gdpvar.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/idiv.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/idiv.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/imul.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/imul.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/in.c	2	4	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/in.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/inc.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/inc.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/into.c	2	4	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/into.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/intx.c	2	4	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/intx.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/invd.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/invd.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/invlpg.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/invlpg.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/iret.c	2	5	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/iret.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/jcxz.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/jcxz.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/jmp.c	6	16	3	6	0	0	6	0	0	retained-x86-or-subset
-base/ccpu386/jmp.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/jxx.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/jxx.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lahf.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lahf.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lar.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lar.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lea.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lea.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/leave.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/leave.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lgdt.c	6	8	3	6	0	0	6	0	0	retained-x86-or-subset
-base/ccpu386/lgdt.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lidt.c	4	6	2	4	0	0	4	0	0	retained-x86-or-subset
-base/ccpu386/lidt.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lldt.c	1	1	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/lldt.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lmsw.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lmsw.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/loopxx.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/loopxx.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lsl.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lsl.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/ltr.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/ltr.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/lxs.c	10	20	5	10	0	0	10	0	0	retained-x86-or-subset
-base/ccpu386/lxs.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/mov.c	5	0	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/mov.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/movsx.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/movsx.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/mul.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/mul.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/neg.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/neg.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/newnpx.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/nop.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/not.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/not.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/ntstubs.c	6	8	2	6	0	0	6	0	0	retained-x86-or-subset
-base/ccpu386/ntthread.c	16	0	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/ntthread.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/or.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/or.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/out.c	2	3	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/out.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/pigger_c.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/pop.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/pop.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/popa.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/popa.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/popf.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/popf.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/push.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/push.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/pusha.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/pusha.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/pushf.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/pushf.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/rcl.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/rcl.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/rcr.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/rcr.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/ret.c	2	5	1	2	0	0	2	0	0	retained-x86-or-subset
-base/ccpu386/ret.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/rol.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/rol.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/ror.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/ror.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/rsrvd.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/rsrvd.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sahf.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sahf.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sar.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sar.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sbb.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sbb.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/setxx.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/setxx.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sgdt.c	4	6	2	4	0	0	4	0	0	retained-x86-or-subset
-base/ccpu386/sgdt.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/shl.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/shl.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/shld.c	1	1	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/shld.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/shr.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/shr.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/shrd.c	1	1	1	1	0	0	1	0	0	retained-x86-or-subset
-base/ccpu386/shrd.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sidt.c	4	6	2	4	0	0	4	0	0	retained-x86-or-subset
-base/ccpu386/sidt.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sldt.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sldt.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/smsw.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/smsw.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/stc.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/stc.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/std.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/std.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sti.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sti.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/str.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/str.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/stubs.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sub.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/sub.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/test.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/test.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/verr.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/verr.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/verw.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/verw.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/wait.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/wait.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/wbinvd.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/wbinvd.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/xadd.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/xadd.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/xchg.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/xchg.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/xlat.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/xlat.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/xor.c	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/xor.h	0	0	0	0	0	0	0	0	0	identical
-base/ccpu386/zfrsrvd.c	22	2	4	4	0	0	4	0	0	retained-x86-or-subset
-base/ccpu386/zfrsrvd.h	0	0	0	0	0	0	0	0	0	identical
-base/comms/com.c	295	2571	69	214	-3	-3	217	3	0	restored-and-retained
-base/comms/printer.c	138	432	31	94	0	0	94	0	0	retained-x86-or-subset
-base/comms/printer_.c	13	63	7	13	0	0	13	0	0	retained-x86-or-subset
-base/comms/rs232_io.c	7	18	4	7	0	0	7	0	0	retained-x86-or-subset
-base/cvidc/ev_glue.c	1	2	1	1	-3	-2	4	3	0	restored-and-retained
-base/cvidc/evid_c.h	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/evidfunc.c	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/evidfunc.h	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/evidgen.h	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/fpu_c.h	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/gdpvar.h	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/j_c_lang.c	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/j_c_lang.h	2	5	1	2	0	0	2	0	0	retained-x86-or-subset
-base/cvidc/pigger_c.h	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/sas4gen.h	108	385	1	108	0	0	108	0	0	retained-x86-or-subset
-base/cvidc/sascdef.c	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/sevid000.c	129	165	92	128	-331	-330	410	512	40	restored-and-retained
-base/cvidc/sevid001.c	69	99	78	92	-348	-347	366	497	16	restored-and-retained
-base/cvidc/sevid002.c	33	64	65	65	-540	-539	468	648	0	restored-and-retained
-base/cvidc/sevid003.c	33	64	65	65	-621	-620	535	736	0	restored-and-retained
-base/cvidc/sevid004.c	36	67	68	68	-611	-610	550	725	3	restored-and-retained
-base/cvidc/sevid005.c	33	64	65	65	-603	-602	503	707	0	restored-and-retained
-base/cvidc/sevid006.c	33	64	65	65	-665	-664	559	769	0	restored-and-retained
-base/cvidc/sevid007.c	33	64	65	65	-878	-877	692	990	0	restored-and-retained
-base/cvidc/sevid008.c	33	64	65	65	-633	-632	517	733	0	restored-and-retained
-base/cvidc/sevid009.c	33	64	65	65	-372	-371	344	468	0	restored-and-retained
-base/cvidc/sevid010.c	33	64	65	65	-720	-719	643	830	0	restored-and-retained
-base/cvidc/sevid011.c	33	64	65	65	-513	-512	465	618	0	restored-and-retained
-base/cvidc/sevid012.c	33	64	65	65	-581	-580	517	690	0	restored-and-retained
-base/cvidc/sevid013.c	33	64	65	65	-632	-631	527	732	0	restored-and-retained
-base/cvidc/sevid014.c	33	64	65	65	-746	-745	608	850	0	restored-and-retained
-base/cvidc/sevid015.c	33	64	65	65	-587	-586	532	689	0	restored-and-retained
-base/cvidc/sevid016.c	47	121	71	71	-525	-524	487	630	0	restored-and-retained
-base/cvidc/sevid017.c	71	230	81	81	-369	-368	368	471	0	restored-and-retained
-base/cvidc/sevid018.c	73	229	79	79	-388	-387	383	490	0	restored-and-retained
-base/cvidc/sevid019.c	179	498	114	124	-415	-414	437	525	0	restored-and-retained
-base/cvidc/sevid020.c	64	136	79	82	-535	-534	497	641	0	restored-and-retained
-base/cvidc/sevid021.c	33	64	65	65	-639	-638	546	743	0	restored-and-retained
-base/cvidc/sevid022.c	33	64	65	65	-697	-696	602	807	0	restored-and-retained
-base/cvidc/sevid023.c	33	64	65	65	-428	-427	376	526	0	restored-and-retained
-base/cvidc/sevid024.c	37	68	69	69	-421	-420	408	525	0	restored-and-retained
-base/cvidc/sevid025.c	41	72	71	73	-603	-602	565	719	0	restored-and-retained
-base/cvidc/sevid026.c	33	64	65	65	-540	-539	522	650	0	restored-and-retained
-base/cvidc/sevid027.c	33	64	65	65	-470	-469	419	570	0	restored-and-retained
-base/cvidc/sevid028.c	33	64	65	65	-607	-606	527	709	0	restored-and-retained
-base/cvidc/sevid029.c	33	64	65	65	-475	-474	446	575	0	restored-and-retained
-base/cvidc/sevid030.c	24	46	47	47	-315	-314	308	388	0	restored-and-retained
-base/cvidc/sinit011.c	21	40	41	41	-421	-420	82	421	0	restored-and-retained
-base/cvidc/sinit012.c	33	64	65	65	-673	-672	130	673	0	restored-and-retained
-base/cvidc/sinit013.c	30	58	59	59	-690	-689	201	690	0	restored-and-retained
-base/cvidc/univer_c.h	0	0	0	0	0	0	0	0	0	identical
-base/cvidc/vglfunc.c	5	0	1	1	0	0	1	0	0	retained-x86-or-subset
-base/disks/diskbios.c	54	924	24	53	0	0	53	0	0	retained-x86-or-subset
-base/disks/fdisk.c	141	73	15	29	0	0	29	0	0	retained-x86-or-subset
-base/disks/fla.c	106	105	11	19	0	0	19	0	0	retained-x86-or-subset
-base/disks/floppy.c	61	2669	32	61	0	0	61	0	0	retained-x86-or-subset
-base/disks/floppy_i.c	30	895	12	30	0	0	30	0	0	retained-x86-or-subset
-base/disks/gfi.c	27	57	12	27	0	0	27	0	0	retained-x86-or-subset
-base/disks/gfi_mpty.c	26	29	3	23	0	0	23	0	0	retained-x86-or-subset
-base/inc/base_def.h	7	66	3	7	0	0	7	0	0	retained-x86-or-subset
-base/inc/bios.h	27	256	8	27	0	0	27	0	0	retained-x86-or-subset
-base/inc/build_id.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/cga.h	6	30	3	6	0	0	6	0	0	retained-x86-or-subset
-base/inc/ckmalloc.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/cmos.h	2	10	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/cmosbios.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/config.h	5	9	3	5	0	0	5	0	0	retained-x86-or-subset
-base/inc/cpu4.h	6	36	4	6	0	0	6	0	0	retained-x86-or-subset
-base/inc/cpu_vid.h	2	13	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/debug.h	4	270	1	4	0	0	4	0	0	retained-x86-or-subset
-base/inc/dma.h	17	100	9	16	0	0	16	0	0	retained-x86-or-subset
-base/inc/dsktrace.h	3	19	2	3	0	0	3	0	0	retained-x86-or-subset
-base/inc/egacpu.h	20	255	5	17	0	0	17	0	0	retained-x86-or-subset
-base/inc/egagraph.h	6	12	5	6	0	0	6	0	0	retained-x86-or-subset
-base/inc/egamode.h	2	3	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/egaports.h	6	12	2	6	0	0	6	0	0	retained-x86-or-subset
-base/inc/egaread.h	2	4	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/egavideo.h	6	26	3	6	0	0	6	0	0	retained-x86-or-subset
-base/inc/emm.h	12	57	7	12	0	0	12	0	0	retained-x86-or-subset
-base/inc/equip.h	3	55	1	3	0	0	3	0	0	retained-x86-or-subset
-base/inc/error.h	10	17	4	10	0	0	10	0	0	retained-x86-or-subset
-base/inc/fdisk.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/fla.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/floppy.h	12	37	7	12	0	0	12	0	0	retained-x86-or-subset
-base/inc/ga_defs.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/ga_mark.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/gendrvr.h	2	2	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/gfi.h	1	1	1	1	0	0	1	0	0	retained-x86-or-subset
-base/inc/gfitest.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/gfx_upd.h	14	32	9	14	0	0	14	0	0	retained-x86-or-subset
-base/inc/gispsvga.h	1	5	1	1	0	0	1	0	0	retained-x86-or-subset
-base/inc/gmi.h	4	14	2	4	0	0	4	0	0	retained-x86-or-subset
-base/inc/gvi.h	22	352	8	20	0	0	20	0	0	retained-x86-or-subset
-base/inc/host.h	3	8	3	3	0	0	3	0	0	retained-x86-or-subset
-base/inc/host_cfg.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/host_com.h	7	13	3	7	0	0	7	0	0	retained-x86-or-subset
-base/inc/host_gwi.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/host_lpt.h	6	19	2	6	0	0	6	0	0	retained-x86-or-subset
-base/inc/host_sas.h	2	173	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/hunter.h	1	596	1	1	0	0	1	0	0	retained-x86-or-subset
-base/inc/ica.h	15	59	8	15	0	0	15	0	0	retained-x86-or-subset
-base/inc/idetect.h	2	17	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/ios.h	32	370	8	32	0	0	32	0	0	retained-x86-or-subset
-base/inc/keyba.h	1	15	1	1	0	0	1	0	0	retained-x86-or-subset
-base/inc/keyboard.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/mouse.h	2	14	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/mouse_io.h	10	47	7	10	0	0	10	0	0	retained-x86-or-subset
-base/inc/ppi.h	2	3	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/printer.h	5	15	2	5	0	0	5	0	0	retained-x86-or-subset
-base/inc/quick_ev.h	41	1	3	4	0	0	4	0	0	retained-x86-or-subset
-base/inc/rom.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/rs232.h	40	417	17	40	0	0	40	0	0	retained-x86-or-subset
-base/inc/rtc_bios.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/sas.h	35	479	18	35	0	0	35	0	0	retained-x86-or-subset
-base/inc/sasp.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/sndblst.h	2	1	2	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/spcfile.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/suplib.h	2	2	1	2	0	0	2	0	0	retained-x86-or-subset
-base/inc/tape_io.h	2	5	2	3	0	0	3	0	0	retained-x86-or-subset
-base/inc/timer.h	5	5	4	5	0	0	5	0	0	retained-x86-or-subset
-base/inc/timestmp.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/timeval.h	1	2	1	1	0	0	1	0	0	retained-x86-or-subset
-base/inc/tmstrobe.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/trace.h	3	9	2	3	0	0	3	0	0	retained-x86-or-subset
-base/inc/vga_dac.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/vgaports.h	157	1175	30	64	0	0	64	0	0	retained-x86-or-subset
-base/inc/video.h	13	117	8	13	0	0	13	0	0	retained-x86-or-subset
-base/inc/virtual.h	0	0	0	0	0	0	0	0	0	identical
-base/inc/xt.h	9	33	5	9	0	0	9	0	0	retained-x86-or-subset
-base/inc/yoda.h	2	19	2	2	0	0	2	0	0	retained-x86-or-subset
-base/keymouse/keyba.c	262	1195	69	157	0	0	157	0	0	retained-x86-or-subset
-base/keymouse/keybd_io.c	43	643	18	43	0	0	43	0	0	retained-x86-or-subset
-base/keymouse/mouse.c	101	223	16	55	0	0	55	0	0	retained-x86-or-subset
-base/keymouse/ppi.c	28	27	7	13	0	0	13	0	0	retained-x86-or-subset
-base/support/ios.c	44	171	20	44	0	0	44	0	0	retained-x86-or-subset
-base/support/time_day.c	34	284	16	34	0	0	34	0	0	retained-x86-or-subset
-base/system/at_dma.c	136	121	19	44	0	0	44	0	0	retained-x86-or-subset
-base/system/cmos.c	160	216	23	60	0	0	60	0	0	retained-x86-or-subset
-base/system/dummy_nt.c	3	7	1	3	0	0	3	0	0	retained-x86-or-subset
-base/system/ica.c	234	528	46	141	0	0	141	0	0	retained-x86-or-subset
-base/system/idetect.c	18	158	9	18	0	0	18	0	0	retained-x86-or-subset
-base/system/illegalp.c	13	233	7	13	0	0	13	0	0	retained-x86-or-subset
-base/system/quick_ev.c	350	179	42	71	0	0	71	0	0	retained-x86-or-subset
-base/system/rom.c	47	259	23	47	0	0	47	0	0	retained-x86-or-subset
-base/system/timer.c	476	762	60	147	0	0	147	0	0	retained-x86-or-subset
-base/system/timestrb.c	6	10	4	6	0	0	6	0	0	retained-x86-or-subset
-base/system/unexp_nt.c	3	8	2	4	0	0	4	0	0	retained-x86-or-subset
-base/video/cga.c	25	284	15	25	0	0	25	0	0	retained-x86-or-subset
-base/video/ega_dmmy.c	2	6	1	2	0	0	2	0	0	retained-x86-or-subset
-base/video/ega_mode.c	5	9	4	5	0	0	5	0	0	retained-x86-or-subset
-base/video/ega_prts.c	41	635	18	36	0	0	36	0	0	retained-x86-or-subset
-base/video/ega_read.c	49	344	18	45	0	0	45	0	0	retained-x86-or-subset
-base/video/ega_vide.c	119	661	47	108	0	0	108	0	0	retained-x86-or-subset
-base/video/ega_writ.c	28	331	12	28	0	0	28	0	0	retained-x86-or-subset
-base/video/egawrtm0.c	22	81	17	22	0	0	22	0	0	retained-x86-or-subset
-base/video/egwrtm12.c	26	84	20	26	0	0	26	0	0	retained-x86-or-subset
-base/video/gfx_updt.c	336	3493	102	229	0	0	229	0	0	retained-x86-or-subset
-base/video/gvi.c	33	61	11	33	0	0	33	0	0	retained-x86-or-subset
-base/video/v7_ports.c	3	7	2	3	0	0	3	0	0	retained-x86-or-subset
-base/video/v7_video.c	7	11	4	7	0	0	7	0	0	retained-x86-or-subset
-base/video/vga_mode.c	45	243	26	45	0	0	45	0	0	retained-x86-or-subset
-base/video/vga_prts.c	226	496	39	67	0	0	67	0	0	retained-x86-or-subset
-base/video/vga_vide.c	40	101	14	26	0	0	26	0	0	retained-x86-or-subset
-base/video/video.c	219	2990	86	213	0	0	213	0	0	retained-x86-or-subset
-base/video/video_io.c	6	54	3	6	0	0	6	0	0	retained-x86-or-subset
-host/inc/cfpu_def.h	15	94	4	17	0	0	17	0	0	retained-x86-or-subset
-host/inc/error.h	5	31	3	5	0	0	5	0	0	retained-x86-or-subset
-host/inc/host.h	0	0	0	0	0	0	0	0	0	identical
-host/inc/host_cpu.h	16	182	9	17	0	0	17	0	0	retained-x86-or-subset
-host/inc/host_def.h	6	7	5	8	0	0	8	0	0	retained-x86-or-subset
-host/inc/host_gen.h	0	0	0	0	0	0	0	0	0	identical
-host/inc/host_gfx.h	0	0	0	0	0	0	0	0	0	identical
-host/inc/host_hfx.h	2	219	1	2	0	0	2	0	0	retained-x86-or-subset
-host/inc/host_inc.h	2	43	1	2	0	0	2	0	0	retained-x86-or-subset
-host/inc/host_qev.h	0	0	0	0	0	0	0	0	0	identical
-host/inc/host_rrr.h	1	1	1	1	0	0	1	0	0	retained-x86-or-subset
-host/inc/insignia.h	13	53	3	13	-10	-1	16	2	0	restored-and-retained
-host/inc/nt_cga.h	1	4	1	1	0	0	1	0	0	retained-x86-or-subset
-host/inc/nt_cgalt.h	0	0	0	0	0	0	0	0	0	identical
-host/inc/nt_det.h	0	0	0	0	0	0	0	0	0	identical
-host/inc/nt_ega.h	0	0	0	0	0	0	0	0	0	identical
-host/inc/nt_egalt.h	0	0	0	0	0	0	0	0	0	identical
-host/inc/nt_event.h	2	2	2	2	0	0	2	0	0	retained-x86-or-subset
-host/inc/nt_fulsc.h	11	83	6	11	0	0	11	0	0	retained-x86-or-subset
-host/inc/nt_graph.h	14	96	7	13	0	0	13	0	0	retained-x86-or-subset
-host/inc/nt_mouse.h	0	0	0	0	0	0	0	0	0	identical
-host/inc/nt_sb.h	25	20	4	10	0	0	10	0	0	retained-x86-or-subset
-host/inc/nt_uis.h	2	2	2	2	0	0	2	0	0	retained-x86-or-subset
-host/inc/ntcheese.h	0	0	0	0	0	0	0	0	0	identical
-host/src/nt_cga.c	54	2339	16	41	0	0	41	0	0	retained-x86-or-subset
-host/src/nt_ega.c	46	528	13	22	0	0	22	0	0	retained-x86-or-subset
-host/src/nt_graph.c	130	731	59	111	0	0	111	0	0	retained-x86-or-subset
-host/src/nt_keycd.c	18	534	8	19	0	0	19	0	0	retained-x86-or-subset
-host/src/nt_munge.c	25	1	5	6	0	0	6	0	0	retained-x86-or-subset
-host/src/nt_sb.c	147	381	16	24	0	0	24	0	0	retained-x86-or-subset
-host/src/nt_sbdsp.c	530	1059	33	109	0	0	109	0	0	retained-x86-or-subset
-host/src/nt_sbfm.c	20	147	7	10	0	0	10	0	0	retained-x86-or-subset
-host/src/nt_sbmid.c	246	424	12	39	0	0	39	0	0	retained-x86-or-subset
-host/src/nt_sbmxr.c	42	0	5	6	0	0	6	0	0	retained-x86-or-subset
-host/src/nt_sound.c	16	144	10	19	0	0	19	0	0	retained-x86-or-subset
-host/src/nt_vga.c	42	568	10	18	0	0	18	0	0	retained-x86-or-subset
-roms/bios1.rom	0	0	0	0	0	0	0	0	0	identical
-roms/bios4.rom	0	0	0	0	0	0	0	0	0	identical
-roms/cmos.ram	0	0	0	0	0	0	0	0	0	identical
-roms/v7vga.rom	0	0	0	0	0	0	0	0	0	identical
+path	pre_reached	post_reached	pre_arms	post_arms	pre_XP_added	pre_XP_deleted	pre_U0	pre_U3	XP_added	XP_deleted	U0	U3	removed_sites	low_lane_sites
+base/bios/bootstra.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/bios/build_id.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/bios/cmos_bis.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/bios/equipmnt.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/bios/mem_size.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/bios/reset.c	1	1	28	28	0	2	1	1	0	2	1	1	0	0
+base/bios/rom_basc.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/bios/slave_bs.c	1	1	0	0	1	1	1	1	1	1	1	1	0	0
+base/bios/tape_io.c	1	1	11	11	1	1	1	1	1	1	1	1	0	0
+base/ccpu386/aaa.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/aaa.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/aad.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/aad.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/aam.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/aam.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/aas.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/aas.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/adc.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/adc.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/add.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/add.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/and.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/and.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/arpl.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/arpl.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bound.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bound.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bsf.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bsf.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bsr.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bsr.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bswap.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bswap.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bt.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bt.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/btc.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/btc.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/btr.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/btr.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bts.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/bts.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c-files	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_addr.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_addr.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_bsic.c	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_bsic.h	1	1	0	0	1	0	1	1	1	0	1	1	0	0
+base/ccpu386/c_debug.c	1	1	0	0	44	0	5	4	44	0	5	4	0	0
+base/ccpu386/c_debug.h	1	1	0	0	2	0	1	1	2	0	1	1	0	0
+base/ccpu386/c_div64.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_div64.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_intr.c	1	1	5	5	1	1	1	1	1	1	1	1	0	0
+base/ccpu386/c_intr.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_main.c	1	1	49	49	131	30	40	31	131	30	40	31	0	0
+base/ccpu386/c_main.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_mem.h	1	1	5	5	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_mul64.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_mul64.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_neg64.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_neg64.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_oprnd.h	1	1	3	3	18	8	9	7	18	8	9	7	0	0
+base/ccpu386/c_page.c	1	1	0	0	20	6	14	11	20	6	14	11	0	0
+base/ccpu386/c_page.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_prot.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_prot.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_reg.c	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_reg.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_seg.c	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_seg.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_stack.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_stack.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_tlb.c	1	1	19	19	56	0	2	2	56	0	2	2	0	0
+base/ccpu386/c_tlb.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_tsksw.c	1	1	0	0	2	0	2	2	2	0	2	2	0	0
+base/ccpu386/c_tsksw.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_xcptn.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_xcptn.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_xfer.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_xfer.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_xtrn.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/c_xtrn.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/call.c	1	1	4	4	1	4	1	1	1	4	1	1	0	0
+base/ccpu386/call.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cbw.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cbw.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/ccpupig.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/ccpusas4.c	1	1	11	11	60	11	13	11	60	11	13	11	0	0
+base/ccpu386/ccpusas4.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cdq.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cdq.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/clc.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/clc.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cld.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cld.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cli.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cli.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/clts.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/clts.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cmc.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cmc.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cmp.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cmp.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cmpxchg.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cmpxchg.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cpu4gen.h	1	1	222	222	13	13	13	2	13	13	13	2	0	0
+base/ccpu386/cpuint_c.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cwd.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cwd.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cwde.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/cwde.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/daa.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/daa.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/das.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/das.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/dec.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/dec.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/div.c	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/div.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/enter.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/enter.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/evid_c.h	1	0	1	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/fault.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/fpu.c	1	1	6	6	8	5	5	3	8	5	5	3	0	0
+base/ccpu386/fpu_c.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/gdpvar.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/idiv.c	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/idiv.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/imul.c	1	1	5	5	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/imul.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/in.c	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/in.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/inc.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/inc.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/into.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/into.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/intx.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/intx.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/invd.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/invd.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/invlpg.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/invlpg.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/iret.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/iret.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/jcxz.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/jcxz.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/jmp.c	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/jmp.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/jxx.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/jxx.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lahf.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lahf.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lar.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lar.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lea.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lea.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/leave.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/leave.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lgdt.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lgdt.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lidt.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lidt.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lldt.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lldt.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lmsw.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lmsw.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/loopxx.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/loopxx.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lsl.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lsl.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/ltr.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/ltr.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lxs.c	1	1	5	5	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/lxs.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/mov.c	1	1	3	3	2	0	1	1	2	0	1	1	0	0
+base/ccpu386/mov.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/movsx.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/movsx.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/mul.c	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/mul.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/neg.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/neg.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/newnpx.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/nop.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/not.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/not.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/ntstubs.c	1	1	1	1	4	4	4	2	4	4	4	2	0	0
+base/ccpu386/ntthread.c	1	1	0	0	16	0	1	1	16	0	1	1	0	0
+base/ccpu386/ntthread.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/or.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/or.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/out.c	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/out.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/pigger_c.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/pop.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/pop.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/popa.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/popa.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/popf.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/popf.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/push.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/push.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/pusha.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/pusha.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/pushf.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/pushf.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/rcl.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/rcl.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/rcr.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/rcr.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/ret.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/ret.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/rol.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/rol.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/ror.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/ror.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/rsrvd.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/rsrvd.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sahf.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sahf.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sar.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sar.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sbb.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sbb.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/setxx.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/setxx.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sgdt.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sgdt.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/shl.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/shl.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/shld.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/shld.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/shr.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/shr.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/shrd.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/shrd.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sidt.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sidt.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sldt.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sldt.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/smsw.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/smsw.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/stc.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/stc.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/std.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/std.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sti.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sti.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/str.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/str.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/stubs.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sub.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/sub.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/test.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/test.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/verr.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/verr.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/verw.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/verw.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/wait.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/wait.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/wbinvd.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/wbinvd.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/xadd.c	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/xadd.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/xchg.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/xchg.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/xlat.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/xlat.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/xor.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/xor.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/ccpu386/zfrsrvd.c	1	1	4	4	19	0	2	2	19	0	2	2	0	0
+base/ccpu386/zfrsrvd.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/comms/com.c	1	1	48	48	117	3	5	5	114	0	2	2	3	0
+base/comms/printer.c	1	1	40	40	59	0	2	2	59	0	2	2	0	0
+base/comms/printer_.c	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/comms/rs232_io.c	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+base/cvidc/ev_glue.c	1	1	4	4	3	2	3	2	0	0	0	0	3	0
+base/cvidc/evid_c.h	0	1	0	1	0	0	0	0	0	0	0	0	0	0
+base/cvidc/evidfunc.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/cvidc/evidfunc.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/cvidc/evidgen.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/cvidc/fpu_c.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/cvidc/gdpvar.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/cvidc/j_c_lang.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/cvidc/j_c_lang.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/cvidc/pigger_c.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/cvidc/sas4gen.h	1	1	55	55	0	0	0	0	0	0	0	0	0	0
+base/cvidc/sascdef.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/cvidc/sevid000.c	1	1	0	0	460	495	410	110	129	165	128	92	512	40
+base/cvidc/sevid001.c	1	1	0	0	417	446	366	96	69	99	92	78	497	16
+base/cvidc/sevid002.c	1	1	0	0	573	603	468	192	33	64	65	65	648	0
+base/cvidc/sevid003.c	1	1	0	0	654	684	535	222	33	64	65	65	736	0
+base/cvidc/sevid004.c	1	1	0	0	647	677	550	232	36	67	68	68	725	3
+base/cvidc/sevid005.c	1	1	0	0	636	666	503	177	33	64	65	65	707	0
+base/cvidc/sevid006.c	1	1	0	0	698	728	559	227	33	64	65	65	769	0
+base/cvidc/sevid007.c	1	1	0	0	911	941	692	236	33	64	65	65	990	0
+base/cvidc/sevid008.c	1	1	0	0	666	696	517	195	33	64	65	65	733	0
+base/cvidc/sevid009.c	1	1	0	0	405	435	344	133	33	64	65	65	468	0
+base/cvidc/sevid010.c	1	1	0	0	753	783	643	235	33	64	65	65	830	0
+base/cvidc/sevid011.c	1	1	0	0	546	576	465	175	33	64	65	65	618	0
+base/cvidc/sevid012.c	1	1	0	0	614	644	517	183	33	64	65	65	690	0
+base/cvidc/sevid013.c	1	1	0	0	665	695	527	248	33	64	65	65	732	0
+base/cvidc/sevid014.c	1	1	0	0	779	809	608	239	33	64	65	65	850	0
+base/cvidc/sevid015.c	1	1	0	0	620	650	532	234	33	64	65	65	689	0
+base/cvidc/sevid016.c	1	1	0	0	572	645	487	207	47	121	71	71	630	0
+base/cvidc/sevid017.c	1	1	0	0	440	598	368	143	71	230	81	81	471	0
+base/cvidc/sevid018.c	1	1	0	0	461	616	383	157	73	229	79	79	490	0
+base/cvidc/sevid019.c	1	1	0	0	594	912	437	171	179	498	124	114	525	0
+base/cvidc/sevid020.c	1	1	0	0	599	670	497	153	64	136	82	79	641	0
+base/cvidc/sevid021.c	1	1	0	0	672	702	546	164	33	64	65	65	743	0
+base/cvidc/sevid022.c	1	1	0	0	730	760	602	175	33	64	65	65	807	0
+base/cvidc/sevid023.c	1	1	0	0	461	491	376	117	33	64	65	65	526	0
+base/cvidc/sevid024.c	1	1	0	0	458	488	408	140	37	68	69	69	525	0
+base/cvidc/sevid025.c	1	1	0	0	644	674	565	180	41	72	73	71	719	0
+base/cvidc/sevid026.c	1	1	0	0	573	603	522	160	33	64	65	65	650	0
+base/cvidc/sevid027.c	1	1	0	0	503	533	419	148	33	64	65	65	570	0
+base/cvidc/sevid028.c	1	1	0	0	640	670	527	164	33	64	65	65	709	0
+base/cvidc/sevid029.c	1	1	0	0	508	538	446	152	33	64	65	65	575	0
+base/cvidc/sevid030.c	1	1	0	0	339	360	308	106	24	46	47	47	388	0
+base/cvidc/sinit011.c	1	1	0	0	442	460	82	22	21	40	41	41	421	0
+base/cvidc/sinit012.c	1	1	0	0	706	736	130	34	33	64	65	65	673	0
+base/cvidc/sinit013.c	1	1	0	0	720	747	201	55	30	58	59	59	690	0
+base/cvidc/univer_c.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/cvidc/vglfunc.c	1	1	0	0	5	0	1	1	5	0	1	1	0	0
+base/disks/diskbios.c	1	1	17	17	2	2	1	1	2	2	1	1	0	0
+base/disks/fdisk.c	1	1	10	10	114	0	2	2	114	0	2	2	0	0
+base/disks/fla.c	1	1	6	6	90	0	3	3	90	0	3	3	0	0
+base/disks/floppy.c	1	1	38	38	0	0	0	0	0	0	0	0	0	0
+base/disks/floppy_i.c	1	1	13	13	0	0	0	0	0	0	0	0	0	0
+base/disks/gfi.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/disks/gfi_mpty.c	1	1	5	5	3	0	1	1	3	0	1	1	0	0
+base/inc/base_def.h	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+base/inc/bios.h	1	1	7	7	0	0	0	0	0	0	0	0	0	0
+base/inc/build_id.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/cga.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/ckmalloc.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/cmos.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/cmosbios.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/config.h	1	1	7	7	0	0	0	0	0	0	0	0	0	0
+base/inc/cpu4.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/inc/cpu_vid.h	1	1	5	5	0	0	0	0	0	0	0	0	0	0
+base/inc/debug.h	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/inc/dma.h	1	1	6	6	2	0	1	1	2	0	1	1	0	0
+base/inc/dsktrace.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/egacpu.h	1	1	14	14	4	1	1	1	4	1	1	1	0	0
+base/inc/egagraph.h	1	1	10	10	0	0	0	0	0	0	0	0	0	0
+base/inc/egamode.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/inc/egaports.h	1	1	4	4	1	0	1	1	1	0	1	1	0	0
+base/inc/egaread.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/egavideo.h	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+base/inc/emm.h	1	1	6	6	0	0	0	0	0	0	0	0	0	0
+base/inc/equip.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/inc/error.h	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/inc/fdisk.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/fla.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/floppy.h	1	1	6	6	0	0	0	0	0	0	0	0	0	0
+base/inc/ga_defs.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/ga_mark.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/gendrvr.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/gfi.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/gfitest.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/gfx_upd.h	1	1	13	13	0	0	0	0	0	0	0	0	0	0
+base/inc/gispsvga.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/gmi.h	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/inc/gvi.h	1	1	15	15	2	0	1	1	2	0	1	1	0	0
+base/inc/host.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/inc/host_cfg.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/host_com.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/inc/host_gwi.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/host_lpt.h	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/inc/host_sas.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/hunter.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/ica.h	1	1	10	10	0	1	1	1	0	1	1	1	0	0
+base/inc/idetect.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/inc/ios.h	1	1	16	16	0	0	0	0	0	0	0	0	0	0
+base/inc/keyba.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/keyboard.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/mouse.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/mouse_io.h	1	1	14	14	0	0	0	0	0	0	0	0	0	0
+base/inc/ppi.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/printer.h	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/inc/quick_ev.h	1	1	6	6	39	0	2	2	39	0	2	2	0	0
+base/inc/rom.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/rs232.h	1	1	19	19	0	0	0	0	0	0	0	0	0	0
+base/inc/rtc_bios.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/sas.h	1	1	30	30	1	1	1	1	1	1	1	1	0	0
+base/inc/sasp.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/sndblst.h	1	1	0	0	2	1	2	2	2	1	2	2	0	0
+base/inc/spcfile.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/suplib.h	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/inc/tape_io.h	1	1	0	0	0	1	1	1	0	1	1	1	0	0
+base/inc/timer.h	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+base/inc/timestmp.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/timeval.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/inc/tmstrobe.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/trace.h	1	1	3	3	0	0	0	0	0	0	0	0	0	0
+base/inc/vga_dac.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+base/inc/vgaports.h	1	1	15	15	0	0	0	0	0	0	0	0	0	0
+base/inc/video.h	1	1	16	16	0	0	0	0	0	0	0	0	0	0
+base/inc/virtual.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/inc/xt.h	1	1	11	11	0	0	0	0	0	0	0	0	0	0
+base/inc/yoda.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/keymouse/keyba.c	1	1	86	86	114	0	4	4	114	0	4	4	0	0
+base/keymouse/keybd_io.c	1	1	16	16	0	0	0	0	0	0	0	0	0	0
+base/keymouse/mouse.c	1	1	5	5	51	0	4	3	51	0	4	3	0	0
+base/keymouse/ppi.c	1	1	7	7	19	12	4	4	19	12	4	4	0	0
+base/support/ios.c	1	1	33	33	0	0	0	0	0	0	0	0	0	0
+base/support/time_day.c	1	1	18	18	0	0	0	0	0	0	0	0	0	0
+base/system/at_dma.c	1	1	32	32	107	17	15	10	107	17	15	10	0	0
+base/system/cmos.c	1	1	16	16	114	4	5	5	114	4	5	5	0	0
+base/system/dummy_nt.c	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+base/system/ica.c	1	1	48	48	105	13	7	7	105	13	7	7	0	0
+base/system/idetect.c	1	1	10	10	0	0	0	0	0	0	0	0	0	0
+base/system/illegalp.c	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+base/system/quick_ev.c	1	1	25	25	302	44	25	13	302	44	25	13	0	0
+base/system/rom.c	1	1	41	41	1	1	1	1	1	1	1	1	0	0
+base/system/timer.c	1	1	60	60	349	2	8	8	349	2	8	8	0	0
+base/system/timestrb.c	1	1	5	5	0	0	0	0	0	0	0	0	0	0
+base/system/unexp_nt.c	1	1	0	0	0	1	1	1	0	1	1	1	0	0
+base/video/cga.c	1	1	15	15	0	0	0	0	0	0	0	0	0	0
+base/video/ega_dmmy.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+base/video/ega_mode.c	1	1	9	9	0	0	0	0	0	0	0	0	0	0
+base/video/ega_prts.c	1	1	81	81	6	1	2	2	6	1	2	2	0	0
+base/video/ega_read.c	1	1	41	41	7	5	3	2	7	5	3	2	0	0
+base/video/ega_vide.c	1	1	85	85	12	0	1	1	12	0	1	1	0	0
+base/video/ega_writ.c	1	1	25	25	3	3	3	2	3	3	3	2	0	0
+base/video/egawrtm0.c	1	1	18	18	4	4	4	3	4	4	4	3	0	0
+base/video/egwrtm12.c	1	1	31	31	11	11	11	9	11	11	11	9	0	0
+base/video/gfx_updt.c	1	1	136	136	230	210	128	65	230	210	128	65	0	0
+base/video/gvi.c	1	1	15	15	0	0	0	0	0	0	0	0	0	0
+base/video/v7_ports.c	1	1	8	8	1	1	1	1	1	1	1	1	0	0
+base/video/v7_video.c	1	1	10	10	1	1	1	1	1	1	1	1	0	0
+base/video/vga_mode.c	1	1	14	14	3	3	3	2	3	3	3	2	0	0
+base/video/vga_prts.c	1	1	115	115	185	24	12	11	185	24	12	11	0	0
+base/video/vga_vide.c	1	1	26	26	13	0	1	1	13	0	1	1	0	0
+base/video/video.c	1	1	101	101	15	20	16	14	15	20	16	14	0	0
+base/video/video_io.c	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+host/inc/cfpu_def.h	1	1	4	4	10	8	13	2	10	8	13	2	0	0
+host/inc/error.h	1	1	4	4	0	0	0	0	0	0	0	0	0	0
+host/inc/host.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/host_cpu.h	1	1	6	6	1	1	2	1	1	1	2	1	0	0
+host/inc/host_def.h	1	1	13	13	0	2	2	1	0	2	2	1	0	0
+host/inc/host_gen.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/host_gfx.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/host_hfx.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/host_inc.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+host/inc/host_qev.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/host_rrr.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+host/inc/insignia.h	1	1	7	5	7	1	2	1	0	0	0	0	2	0
+host/inc/nt_cga.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/nt_cgalt.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/nt_det.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/nt_ega.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/nt_egalt.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/nt_event.h	1	1	1	1	0	0	0	0	0	0	0	0	0	0
+host/inc/nt_fulsc.h	1	1	2	2	0	0	0	0	0	0	0	0	0	0
+host/inc/nt_graph.h	1	1	11	11	2	1	1	1	2	1	1	1	0	0
+host/inc/nt_mouse.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/nt_sb.h	1	1	1	1	22	2	4	3	22	2	4	3	0	0
+host/inc/nt_uis.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/inc/ntcheese.h	1	1	0	0	0	0	0	0	0	0	0	0	0	0
+host/src/nt_cga.c	1	1	4	4	18	52	9	7	18	52	9	7	0	0
+host/src/nt_ega.c	1	1	17	17	33	12	9	6	33	12	9	6	0	0
+host/src/nt_graph.c	1	1	49	49	27	20	9	9	27	20	9	9	0	0
+host/src/nt_keycd.c	1	1	3	3	2	173	4	4	2	173	4	4	0	0
+host/src/nt_munge.c	1	1	1	1	25	1	6	5	25	1	6	5	0	0
+host/src/nt_sb.c	1	1	0	0	147	381	24	16	147	381	24	16	0	0
+host/src/nt_sbdsp.c	1	1	1	1	523	1001	102	33	523	1001	102	33	0	0
+host/src/nt_sbfm.c	1	1	2	2	14	104	4	3	14	104	4	3	0	0
+host/src/nt_sbmid.c	1	1	0	0	243	391	37	11	243	391	37	11	0	0
+host/src/nt_sbmxr.c	1	1	0	0	42	0	6	5	42	0	6	5	0	0
+host/src/nt_sound.c	1	1	6	6	5	78	11	8	5	78	11	8	0	0
+host/src/nt_vga.c	1	1	4	4	37	16	13	7	37	16	13	7	0	0
+roms/bios1.rom	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+roms/bios4.rom	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+roms/cmos.ram	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+roms/v7vga.rom	0	0	0	0	0	0	0	0	0	0	0	0	0	0

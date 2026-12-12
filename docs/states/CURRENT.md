@@ -3,7 +3,8 @@
 ## Current Work
 
 M9 T101 reduces differences against pinned XP SP1. S1 is [closed](../history/M9-T101-S1-x86.md).
-S2 P1 removes x64-only mirror adaptations and awaits owner acceptance.
+S2 P1 removes x64-only mirror adaptations. P2 reports only enabled
+branch bodies per owner instruction. S2 awaits owner acceptance.
 Td S25 awaits acceptance.
 
 ## M9 T101 S2 Packet
@@ -21,7 +22,7 @@ Td S25 awaits acceptance.
 | Verification | Full cached x86 builds, timestamp controls, mirror and ABI checks, all unit and integration cases, publication digest. |
 | Expected Markers | XP delta decreases. No x64-only mirror adaptations. |
 | Asset Needs | S2 owns build/t101-s2 and build/publish-transaction. Hidden logs and exit files, 4 GiB, two hours, 15 minutes without progress. Preserve unrelated scratch and user data. |
-| Reporting Requirements | Commit, push, test coverage, package hash and link, changed paths, XP delta and limitations. |
+| Reporting Requirements | Commit, push, test coverage, package hash and link, changed paths, XP delta inside enabled branches only and limitations. |
 | Stop Conditions | Stop on unexplained behavioral change or XP delta growth. Preserve unrelated edits. |
 | Exit Criteria | All 476 paths reconciled and verified x86 package delivered for acceptance. |
 | Original Owner Request | 好，收口S1，准入S2，请你消除所有x64带来的针对xp原版代码的diff点位改动。这些改动大约占当前所有diff的90%左右。 |
@@ -30,7 +31,9 @@ Td S25 awaits acceptance.
 ## Current Technical Baseline
 
 [S2 ledger](../etc/evidence/softpc/m9-t101-s2-dir.tsv) covers 476 paths,
-216 different, +9009/-43580 in 4108 context hunks. The x86 machine uses
+110 different in enabled x86 branch bodies, +5156/-5886 in 3036 U0
+and 2715 U3 hunks. Exclude inactive XP bodies, #error and #line.
+The x86 machine uses
 the XP GDP block and direct C-VID offsets. The published target remains
 softpc32.exe.
 

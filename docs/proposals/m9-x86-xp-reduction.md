@@ -4,8 +4,9 @@ Measure each batch against XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89
 under Source/XPSP1/NT/base/mvdm/softpc.new. The
 [ordered ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv) and
 [prior audit](../history/M9-T100-S23-reduction-proposal.md) provide the
-starting inventory. Use LF-normalized native Git counts, report logical
-sites separately from context hunks and verify the full manifest each round.
+starting inventory. Use LF-normalized Git counts on enabled branch bodies
+only. Report logical sites separately from context hunks and verify the
+full manifest each round.
 
 ## First step
 
@@ -37,26 +38,57 @@ and conditional paths including consumers outside the mirror.
 Completion requires a disposition for every path, no remaining
 x64-only local change, verified XP hashes and passing x86 gates.
 
-## S2 P1 x86 mirror review
+## S2 P2 enabled-branch metric
 
-The [path ledger](../etc/evidence/softpc/m9-t101-s2-dir.tsv) is ordered
-like S23. SHA-256 matched all 476 original files against the pinned
-manifest after LF normalization for text. Compare those paths with
-f94d0bbc and the working tree using git diff --no-index --no-renames
-on normalized copies at -U0 and -U3. Delta columns are signed changes
-in XP line counts. Count individual removed expressions and structural
-edits separately from Git hunks.
+Owner clarification on 2026-12-12 applies to both sides of S2 P1.
+The [ledger](../etc/evidence/softpc/m9-t101-s2-dir.tsv) compares
+f94d0bbc and 21ce93d7 separately against pinned XP. The earlier
+whole-file figures at 21ce93d7 are superseded for reporting.
 
-| Scope | XP before | XP after | U0 before / after | U3 before / after |
+| Enabled source | XP before | XP after | U0 before / after | U3 before / after |
 | --- | --- | --- | --- | --- |
-| All 476 paths | +27617/-62144 | +9009/-43580 | 20003 / 6833 | 7381 / 4108 |
+| All paths | +23761/-24450 | +5156/-5886 | 16205 / 3036 | 5989 / 2715 |
 | 34 generated units | +20106/-21731 | +1514/-3173 | 15540 / 2379 | 5582 / 2314 |
 
-The 37 mixed files remove 21,955 host-width adaptations. Of 216 files
-with differences, 179 need no host-width edit. The other 260 files
-already match XP. The generated units account for 37,150 of the 37,172
-lines removed from the combined XP diff. The 59 low-lane adjustments
-are included in the resulting line counts.
+The combined difference fell from 48,211 to 11,042 lines, down 37,169
+(77.1%). Files with active differences fell from 112 to 110. All 37
+changed mirror files contribute. ev_glue.c and insignia.h now match XP
+in enabled bodies. The 21,955 removed adaptation sites count expressions
+and structural edits separately from line and hunk totals. The 59
+low-lane corrections remain in the result.
+
+### Measurement and verification
+
+1. Use the x86 Release compile commands for App, including tests and
+   both CPU profiles. In disposable copies instrument file entry and
+   each conditional arm with unique pragma markers. Run GCC -E only.
+   Union the hits per physical file across translation units. The old
+   configuration restores the former include paths, width define and
+   GDP targets. Two initial GDP probes used core flags and lacked the
+   Lib include directory. Replaying the original machine-compat and GDP
+   test flags succeeded. Their 14 markers were already in the union.
+2. The 604 prior and 601 current C preprocessing cases reached 470
+   paths each, observing 2,277 and 2,275 conditional arms respectively.
+   The four ROM/data paths, c-files and the unused sibling evid_c.h
+   do not contribute. The selected evid_c.h switched from ccpu386 to
+   cvidc. Both copies match XP at their own paths.
+3. Pair corresponding XP and SoftPC conditional arms recursively by
+   directive and expression in source order. For changed conditions use
+   the corresponding XP body selected by the SoftPC arm. Align the
+   additional CPU_40_STYLE guard in ica.h to its wrapped XP body.
+   Keep new enabled code, common unconditional text and active macros.
+   Skip inactive subtrees on both sides, conditional scaffolding,
+   #error and #line. There were no unmatched XP arms in selected parents
+   and no unmapped observed markers. The raw 2,272 #error and 1,462
+   #line directives per version do not enter the metric.
+4. Diff the resulting LF-normalized source text with git diff --no-index
+   --no-renames at -U0 and -U3. Count each source line once across
+   profiles. This measures source inside enabled branches, including
+   comments and whitespace, without macro expansion or runtime coverage.
+   Check every ledger total and verify no conditional, error or line
+   directive in the signed diff. No production, test or package edits.
+
+## S2 P1 x86 mirror review
 
 - In 31 sevid and three sinit units, remove 34 helper includes and
   21,913 slot calls on 18,694 lines. An independent comparison against
