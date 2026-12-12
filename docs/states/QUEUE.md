@@ -10,8 +10,6 @@ allocates a numeric task identifier.
 
 ## Previously admitted
 
-T102 S1 [hardware acknowledgement](../proposals/m9-hardware-acknowledgement.md) awaits owner review.
-
 Td S25 [maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md)
 is accepted and closed.
 

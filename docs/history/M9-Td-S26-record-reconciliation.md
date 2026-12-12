@@ -1,4 +1,4 @@
-# Delivery and backlog review
+# M9 Td S26 delivery and backlog review
 
 > Td S25难道不是早就做完了吗，你直接标记为已经验收通过.
 >
@@ -38,3 +38,9 @@ The supplied SCP9 snapshot was preserved byte for byte. Section lengths
 and final flags were checked without starting a guest. SHA-256
 `a3f0996aec2107ff50936b65ca07fe457c995c27f2a5b3b05c107d97a2b0a4dd`.
 No source, test, executable or configuration changes.
+
+## Closure
+
+Reviewed b01a3204 against the request. The only asset change was the
+supplied snapshot. Its committed blob matches the original file. Td S26
+is closed and T102 S1 returns to owner review.
