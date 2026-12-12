@@ -2214,7 +2214,6 @@ Return Value:
         }
         if (DspVirtualIncx > 0x80) {
             Sleep(0);
-#line 2218
 #if DESCENT
 #error "Unsupported SoftPC mirror configuration: DESCENT"
 #endif
@@ -2222,7 +2221,6 @@ Return Value:
         }
         Sleep(0);
 #endif
-#line 2233
 #if 0
 #error "Unsupported SoftPC mirror configuration: constant false"
 #endif

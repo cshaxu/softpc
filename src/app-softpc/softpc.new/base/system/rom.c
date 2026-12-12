@@ -276,7 +276,6 @@ GLOBAL void read_video_rom IFN0()
 	}
 #endif	/* not REAL_VGA */
 #endif   //NEC_98
-#line 316
 }
 
 GLOBAL void rom_init IFN0()

@@ -135,13 +135,11 @@ GLOBAL sys_addr video_pc_low_regen,video_pc_high_regen;
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif
-#line 170
 
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif
 
-#line 178
 /*
  * ============================================================================
  * Local static data and defines
@@ -315,7 +313,6 @@ LOCAL void sensible_graph_scroll_down IPT6(int, t_row, int, l_col, int, rowsdiff
 LOCAL void kinky_scroll_up IPT7(int, t_row, int, l_col, int, rowsdiff, int, colsdiff, int, lines, int, attr, int, vd_cols_on_screen);
 LOCAL void kinky_scroll_down IPT7(int, t_row, int, l_col, int, rowsdiff, int, colsdiff, int, lines, int, attr, int, vd_cols_on_screen);
 #endif // !NEC_98
-#line 425
 
 /*
  * ============================================================================
@@ -329,7 +326,6 @@ LOCAL void kinky_scroll_down IPT7(int, t_row, int, l_col, int, rowsdiff, int, co
 #error "Unsupported SoftPC mirror configuration: KOREA"
 #endif // KOREA
 
-#line 509
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif // JAPAN || KOREA
@@ -846,7 +842,6 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
-#line 1207
 
 
 	/* Set origin of data movement for calculating screen refresh */
@@ -1272,7 +1267,6 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
 
-#line 1729
 #if defined(JAPAN) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: JAPAN and i386"
 #else // !JAPAN || !i386
@@ -2164,7 +2158,6 @@ GLOBAL void vd_write_teletype IFN0()
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #else
-#line 2771
 #if defined(JAPAN)
 #error "Unsupported SoftPC mirror configuration: #if defined(JAPAN)"
 #else // !JAPAN
@@ -2485,7 +2478,6 @@ GLOBAL void vd_write_string IFN0()
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	/* NTVDM */
 
-#line 3249
 #ifdef JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
@@ -2776,7 +2768,6 @@ LOCAL void vd_dummy IFN0()
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
-#line 3743
 
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
@@ -2844,19 +2835,16 @@ GLOBAL void video_init IFN0()
 #ifdef HERC
 #error "Unsupported SoftPC mirror configuration: HERC"
 #endif /* HERC */
-#line 3939
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 3971
 
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: JAPAN or KOREA"
 #endif // JAPAN
 
 #endif // !NEC_98
-#line 4907
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

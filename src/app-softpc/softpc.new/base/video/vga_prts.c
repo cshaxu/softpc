@@ -561,7 +561,6 @@ LOCAL VOID	do_chain_majority_decision IFN0()
 
 	current_votes = new_votes;
 #endif  //NEC_98
-#line 562
 }
 
 #ifdef	NTVDM
@@ -1030,7 +1029,6 @@ GLOBAL VOID	vga_seq_outb_index IFN2(io_addr,port,half_word,value)
 #line 1082
 	io_redefine_outb(EGA_SEQ_ADAP_DATA,ega_seq_regs[value & 0x07]);
 #endif  //NEC_98
-#line 1084
 }
 
 
@@ -2199,12 +2197,10 @@ GLOBAL VOID vga_mask_register_changed IFN1(BOOL, gotBitProtection)
 #line 2259
 	SetWritePointers();
 #endif /* !(NTVDM && X86GFX) */
-#line 2261
 #endif /* A3CPU */
 
 	EGA_CPU.saved_state = state;
 #endif  //NEC_98
-#line 2265
 }
 
 
@@ -2254,7 +2250,6 @@ GLOBAL VOID	vga_gc_mask IFN2(USHORT,port,FAST UTINY,value)
 #endif
 	}
 #endif  //NEC_98
-#line 2318
 }
 
 /* This version isn't called so often */
@@ -2303,7 +2298,6 @@ GLOBAL VOID	vga_gc_mask_ff IFN2(USHORT,port,FAST UTINY,value)
 #endif
 	}
 #endif  //NEC_98
-#line 2370
 }
 /* end of 'same as EGA' gc routines */
 
@@ -3021,7 +3015,6 @@ VOID    vote_vga_mode IFN0()
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif 		/* GISP_SVGA */
-#line 3405
 
 
 #ifdef HUNTER

@@ -19,7 +19,6 @@
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif //NEC_98
-#line 36
 
 /*@ACW=======================================================================
 
@@ -445,7 +444,6 @@ BYTE KeyMsgToKeyCode(PKEY_EVENT_RECORD KeyEvent)
 #ifdef	JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
-#line 739
 	/*............................... the regular keyset is what we need */
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -461,7 +459,6 @@ BYTE KeyMsgToKeyCode(PKEY_EVENT_RECORD KeyEvent)
 #ifdef	JAPAN
 #error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
-#line 804
         /*.................................. we do need the extended key set */
 
 #if defined(NEC_98)

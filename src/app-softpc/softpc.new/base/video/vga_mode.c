@@ -123,7 +123,6 @@ GLOBALS		  :	uses EGA_GRAPH struct, specially display_state to
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif /* GISP_SVGA */
-#line 127
 
 /*
 5.MODULE INTERNALS   :   (not visible externally, global internally)]
@@ -257,7 +256,6 @@ DISPLAY_MODE	mode;
 #if defined(NTVDM) && !defined(MONITOR)   /* Only get here for NTVDM Riscs */
 #error "Unsupported SoftPC mirror configuration: NTVDM and not MONITOR"
 #else
-#line 304
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #else /* GISP_SVGA */
@@ -319,7 +317,6 @@ DISPLAY_MODE	mode;
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif /* GISP_SVGA */
-#line 366
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #else
@@ -413,7 +410,6 @@ DISPLAY_MODE	mode;
 			break;
 	}
 #endif  //NEC_98
-#line 461
 }
 
 

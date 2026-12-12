@@ -66,12 +66,10 @@ extern void host_simulate();
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	/* NTVDM */
-#line 76
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 163
 #ifndef	PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* nPROD */
@@ -99,7 +97,6 @@ void diskette_io()
 #ifndef	PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 540
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -166,7 +163,6 @@ void diskette_io()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 618
 
 #ifndef	PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"

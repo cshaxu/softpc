@@ -353,7 +353,6 @@ static	int	search_video_copy_aligned IFN3(int, start_line,
 	int, end_line, int, start_offset)
 {
 #ifndef NEC_98
-#line 439
 	register	unsigned int *ptr4;
 	register	byte	*ptr,*k;
 	register	int	j;
@@ -393,7 +392,6 @@ static	int	search_video_copy_aligned IFN3(int, start_line,
 	}
 	*end_ptr = save;
 #endif  //NEC_98
-#line 478
 	return( get_dirty_rec_total() );
 }
 
@@ -480,7 +478,6 @@ static	void	paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 		do *j++ = 0; while(j<end);
 	}
 #endif  //NEC_98
-#line 566
 }
 
 #ifdef BIGEND
@@ -582,7 +579,6 @@ static	void	ega_text_paint_dirty_recs IFN2(int, start_rec, int, end_rec)
 VOID remove_old_cursor IFN0()
 {
 #ifndef NEC_98
-#line 667
 	if( dirty_curs_offs >= 0 )
 	{
 		sub_note_trace2( ALL_ADAPT_VERBOSE,
@@ -594,7 +590,6 @@ VOID remove_old_cursor IFN0()
 		dirty_curs_offs = -1;
 	}
 #endif  //NEC_98
-#line 678
 }
 
 
@@ -1174,7 +1169,6 @@ void ega_text_update IFN0()
 #ifdef SEGMENTATION 			/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 1247
 
 /*
  * Update the window to look like the regen buffer says it should
@@ -2366,7 +2360,6 @@ void	ega_wrap_graph_update IFN0()
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 2389
 
 /*---------------------  Scrolling routines --------------------------*/
 
@@ -3415,7 +3408,6 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 3441
 
 #endif /* REAL_VGA */
 
@@ -3608,7 +3600,6 @@ GLOBAL VOID screen_refresh_required IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 3724
 #ifndef CPU_40_STYLE
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else
@@ -3648,7 +3639,6 @@ set_mark_funcs IFN0()
 			SetMarkPointers(0);
 #endif	/* CPU_40_STYLE - EVID */
 #endif  //NEC_98
-#line 3770
 			break;
 
 #ifndef NEC_98
@@ -3686,7 +3676,6 @@ set_mark_funcs IFN0()
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #else
-#line 3818
 #ifndef CPU_40_STYLE	/* EVID */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE - EVID */
@@ -3706,7 +3695,6 @@ set_mark_funcs IFN0()
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #else
-#line 3842
 #ifndef CPU_40_STYLE	/* EVID */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE - EVID */
@@ -3724,12 +3712,10 @@ set_mark_funcs IFN0()
 			assert1(NO,"Unknown marking type %d", (int) curr_mark_type);
 			break;
 #endif  //NEC_98
-#line 3861
 	}
 }
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */
 
-#line 3865
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
@@ -3810,7 +3796,6 @@ void cursor_changed IFN2(int, x, int, y)
 	UNUSED(x);
 	UNUSED(y);
 	
-#line 3945
 #ifndef NEC_98
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
@@ -3940,12 +3925,10 @@ GLOBAL void enable_gfx_update_routines IFN0()
 extern void host_stream_io_update(half_word *, word);
 
 #ifndef NEC_98
-#line 5970
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
 #endif // !NEC_98
-#line 5992
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"

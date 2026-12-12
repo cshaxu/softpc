@@ -158,7 +158,6 @@ int table;      /* Which table to use */
         outb(EGA_SEQ_INDEX, saved_index);
     }
 #endif
-#line 149
 
 #ifdef  macintosh
 #error "Unsupported SoftPC mirror configuration: macintosh"
