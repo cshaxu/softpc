@@ -42,7 +42,6 @@
 #else
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 47
 
 /*
  * Interface definitions and enums - non-prod only.

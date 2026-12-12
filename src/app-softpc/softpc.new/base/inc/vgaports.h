@@ -953,7 +953,6 @@ extern void set_v7_fg_latch_byte IPT2(IU8, index, IU8, value);
 #else
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
-#line 1974
 #endif /* V7VGA */
 
 #ifdef GISP_SVGA

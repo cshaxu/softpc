@@ -1618,14 +1618,16 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P45 verified)
+## Current mirror-diff inventory (P46 verified)
 
-P45 removes 16 redundant line controls in ten mirror files.
+P46 withdraws 16 XP-absent lines in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28532/-62844/6717 -> +28516/-62844/6717. Historical hunk IDs remain frozen.
++28516/-62844/6717 -> +28500/-62844/6717. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
+The [ordered directory ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv)
+records all file counts and Git hunk coordinates for this revision.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
 excluded like file headers. Git --numstat confirms nt_sb.c 381 (was 376),
@@ -1740,7 +1742,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/disks/gfi.c | 27 | 57 | 12 |
 | base/disks/gfi_mpty.c | 26 | 29 | 3 |
 | base/inc/base_def.h | 7 | 66 | 3 |
-| base/inc/bios.h | 33 | 256 | 8 |
+| base/inc/bios.h | 27 | 256 | 8 |
 | base/inc/cga.h | 6 | 30 | 3 |
 | base/inc/cmos.h | 2 | 10 | 1 |
 | base/inc/config.h | 5 | 9 | 3 |
@@ -1749,7 +1751,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/debug.h | 6 | 270 | 1 |
 | base/inc/dma.h | 19 | 100 | 9 |
 | base/inc/dsktrace.h | 3 | 19 | 2 |
-| base/inc/egacpu.h | 21 | 255 | 5 |
+| base/inc/egacpu.h | 20 | 255 | 5 |
 | base/inc/egagraph.h | 6 | 12 | 5 |
 | base/inc/egamode.h | 2 | 3 | 1 |
 | base/inc/egaports.h | 6 | 12 | 2 |
@@ -1764,13 +1766,13 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/gfx_upd.h | 14 | 32 | 9 |
 | base/inc/gispsvga.h | 1 | 5 | 1 |
 | base/inc/gmi.h | 4 | 14 | 2 |
-| base/inc/gvi.h | 23 | 352 | 9 |
+| base/inc/gvi.h | 22 | 352 | 8 |
 | base/inc/host.h | 3 | 8 | 3 |
 | base/inc/host_com.h | 7 | 13 | 3 |
 | base/inc/host_lpt.h | 6 | 19 | 2 |
 | base/inc/host_sas.h | 3 | 173 | 1 |
 | base/inc/hunter.h | 1 | 596 | 1 |
-| base/inc/ica.h | 16 | 59 | 8 |
+| base/inc/ica.h | 15 | 59 | 8 |
 | base/inc/idetect.h | 2 | 17 | 1 |
 | base/inc/ios.h | 34 | 370 | 8 |
 | base/inc/keyba.h | 1 | 15 | 1 |
@@ -1787,10 +1789,10 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/timer.h | 5 | 5 | 4 |
 | base/inc/timeval.h | 1 | 2 | 1 |
 | base/inc/trace.h | 3 | 9 | 2 |
-| base/inc/vgaports.h | 158 | 1175 | 30 |
-| base/inc/video.h | 14 | 117 | 8 |
+| base/inc/vgaports.h | 157 | 1175 | 30 |
+| base/inc/video.h | 13 | 117 | 8 |
 | base/inc/xt.h | 10 | 33 | 5 |
-| base/inc/yoda.h | 3 | 19 | 1 |
+| base/inc/yoda.h | 2 | 19 | 2 |
 | base/keymouse/keyba.c | 265 | 1195 | 69 |
 | base/keymouse/keybd_io.c | 43 | 643 | 18 |
 | base/keymouse/mouse.c | 103 | 223 | 16 |
@@ -1836,9 +1838,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/insignia.h | 25 | 54 | 4 |
 | host/inc/nt_cga.h | 1 | 4 | 1 |
 | host/inc/nt_event.h | 2 | 2 | 2 |
-| host/inc/nt_fulsc.h | 12 | 83 | 6 |
-| host/inc/nt_graph.h | 15 | 96 | 7 |
-| host/inc/nt_sb.h | 27 | 20 | 4 |
+| host/inc/nt_fulsc.h | 11 | 83 | 6 |
+| host/inc/nt_graph.h | 14 | 96 | 7 |
+| host/inc/nt_sb.h | 25 | 20 | 4 |
 | host/inc/nt_uis.h | 2 | 2 | 2 |
 | host/src/nt_cga.c | 55 | 2339 | 17 |
 | host/src/nt_ega.c | 46 | 528 | 13 |
@@ -4721,3 +4723,117 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 90.01 s and 15 gates in 8.83 s. Built Dec 11 2026 21:14:18. SHA-256 `0c01ac74eb62f6ac1f3b305ed666a529a9e964ae4e66cabe513635450b7087ed`
 - x64 passed 182 units in 138.50 s and 15 gates in 10.73 s. Built Dec 11 2026 21:14:13. SHA-256 `241e2fbdc71ba5bf753cbe91a7d251156177433d500ad935918a99acfc7f664e`
+
+## P46 source position verification
+
+Parent c5762901. The table identifies physical lines in that parent.
+The withdrawals cover fourteen superseded directives, one equality and one reset mapping new declarations beyond XP.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/inc/bios.h | 291, 296, 301, 306, 315, 320 | 6 | +33/-256/8 | +27/-256/8 |
+| base/inc/egacpu.h | 151 | 1 | +21/-255/5 | +20/-255/5 |
+| base/inc/gvi.h | 301 | 1 | +23/-352/9 | +22/-352/8 |
+| base/inc/ica.h | 216 | 1 | +16/-59/8 | +15/-59/8 |
+| base/inc/vgaports.h | 956 | 1 | +158/-1175/30 | +157/-1175/30 |
+| base/inc/video.h | 277 | 1 | +14/-117/8 | +13/-117/8 |
+| base/inc/yoda.h | 45 | 1 | +3/-19/1 | +2/-19/2 |
+| host/inc/nt_fulsc.h | 188 | 1 | +12/-83/6 | +11/-83/6 |
+| host/inc/nt_graph.h | 407 | 1 | +15/-96/7 | +14/-96/7 |
+| host/inc/nt_sb.h | 331, 336 | 2 | +27/-20/4 | +25/-20/4 |
+
+The header marker pass covered 547 commands on each host. The initial
+pass stopped at the explicit gvi.h filename. The rerun recognized
+that name and verified all observed include sets against Ninja.
+Physical lines below refer to the parent. There is no intervening
+nonblank output, including macros and includes, in these active spans.
+
+| Header | Superseded reset -> next active reset or EOF |
+| --- | --- |
+| bios.h | 291, 296, 301, 306, 315, 320 -> 333 |
+| egacpu.h | 151 -> 155 |
+| ica.h | 216 -> EOF |
+| vgaports.h | 956 -> 962 |
+| video.h | 277 -> EOF |
+| yoda.h | 45 -> EOF |
+| nt_fulsc.h | 188 -> EOF |
+| nt_graph.h | 407 -> 412 |
+| nt_sb.h | 331 -> 336 |
+
+In gvi.h the named reset at 286 assigns 491 to get_screen_base at 287.
+Without the redundant directive at 301 the next line already receives
+491 + 301 - 287 = 505. The named reset remains necessary as the earlier
+421 at 213 would put get_screen_base at 493 if 286 were withdrawn.
+Unmarked pairs from all 158 dependent commands per host for these
+fifteen withdrawals matched on every nonblank line including origins.
+
+nt_sb.h 336 targets only sixteen local declarations after the final
+XP branch. ResetMidiParser would be reported at 353, beyond the 351-line
+XP file. No XP token follows. The second probe initially rejected a
+parent coordinate after the earlier withdrawal. Using 335 in the
+intermediate tree, all 22 affected commands per host matched in content,
+with exactly the sixteen local declarations moving back eleven lines.
+The gvi.h hunk reduction offsets a yoda.h context split.
+
+### VGA DAC component operand retained
+
+Physical references use b6960bfb. The serialized DEVICE_U8 entry for
+dac_component in compat/devices/archive.c 567 supplies the controller
+state directly. softpc_snapshot_image_restore calls softpc_ccpu_archive_restore
+and then softpc_device_archive_restore, which passes the controller at
+221 to softpc_device_snapshot_restore_video_controller. The latter
+assigns DAC_rgb_state at vga_prts.c 3173 after initialization. The
+presentation rebuild in compat/video.c 173 selects the restored mode
+and calls set_the_vlt. nt_graph.c 1644 reads DAC entries directly
+without a guest DAC address write to reset the component.
+
+The next guest IN AL,DX at c_main.c 3741 can resume at DX = 0x3c9
+without programming either address register. The input table connected
+at vga_prts.c 773-775 reaches vga_dac_data_inb. Only the RGB cases
+assign the output. The default arm leaves it unwritten. IN8 in in.c
+53-57 then copies its uninitialized local temp to the CPU operand.
+Keep the > DAC_BLUE check at 3112 and the checkpoint regression at
+checkpoint_smoke.c 907. This is a direct guest input value dependency.
+No withdrawal credited.
+
+### Directory order and parallel review
+
+The owner requested an ordered, four-agent audit of every XP-relative
+difference. P45 b6960bfb freezes this pass. Sort all 476 present paths
+case-insensitively by their slash-separated relative names. The original
+T100 file ledger has 472 earlier paths, so it cannot serve as the
+current membership list. The four contiguous ranges independently
+verified both repositories' blobs against the same pinned baseline.
+
+| Range | First and last | Identical | Differ | XP additions | XP deletions | U3 hunks |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1-287 | base/bios/bootstra.c through base/cvidc/sascdef.c | 225 | 62 | 1850 | 7750 | 402 |
+| 288-299 | base/cvidc/sevid000.c through sevid011.c | 0 | 12 | 7658 | 8022 | 1947 |
+| 300-357 | base/cvidc/sevid012.c through base/inc/ga_mark.h | 8 | 50 | 13870 | 20441 | 3146 |
+| 358-476 | base/inc/gendrvr.h through roms/v7vga.rom | 26 | 93 | 5138 | 26631 | 1222 |
+
+The ordered TSV is regenerated after each delivery. Its last field
+contains space-separated Git context-three ranges, each expressed as
+XP start,count followed by a slash and local start,count. An equals
+sign means identical normalized bytes. These coordinates record
+coverage only. A concrete consumer or state dependency is required
+to establish retention. Earlier changes under verification keep their
+original batch evidence. The new pass reconciles their coordinates
+against the current tree.
+
+The first x64 verification overlapped another session changing
+machine sources. Its scheduler was stopped before x86. No credit
+or publication came from that attempt. Both platforms were verified
+again from the stable parent above.
+
+Ten mirror paths, +0/-16. No tests or non-mirror sources changed.
+16 points removed. XP +28516/-62844/6717 -> +28500/-62844/6717.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 81.81 s and 15 gates in 8.42 s. Built Dec 11 2026 21:44:51. SHA-256 `e497068ad2df8c212ea956e1c76a99777e29f8dee5d07dfc70708442128b8493`
+- x64 passed 182 units in 132.06 s and 15 gates in 10.81 s. Built Dec 11 2026 21:44:47. SHA-256 `22a1fcbc16f391691d378a995f049dd5cb7b7f5c164a33bcf34794d97f7c4f6f`

@@ -404,7 +404,6 @@ extern void nt_v7vga_mono_hi_graph_huge(int offset, int screen_x, int screen_y,
 #if defined(NEC_98)         
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 471
 
 #ifdef MONITOR
 #error "Unsupported SoftPC mirror configuration: MONITOR"

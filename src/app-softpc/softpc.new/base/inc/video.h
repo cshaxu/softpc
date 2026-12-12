@@ -274,7 +274,6 @@ IMPORT VOID vga_write_dot IPT4(LONG, colour, LONG, page, LONG, pixcol, LONG, row
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
-#line 361
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: JAPAN or KOREA"
 #endif // JAPAN

@@ -148,7 +148,6 @@ extern struct EGA_CPU_GLOBALS
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 273
 #ifndef CPU_40_STYLE	/* Vglobs done via access fns */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE */

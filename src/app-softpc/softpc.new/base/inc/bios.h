@@ -288,22 +288,18 @@ extern void bootstrap3 IPT0();
 #ifdef NOVELL
 #error "Unsupported SoftPC mirror configuration: NOVELL"
 #endif
-#line 313
 
 #ifdef	MSWDVR
 #error "Unsupported SoftPC mirror configuration: MSWDVR"
 #endif
-#line 321
 
 #ifdef	NOVELL_IPX
 #error "Unsupported SoftPC mirror configuration: NOVELL_IPX"
 #endif
-#line 327
 
 #ifdef	NOVELL_TCPIP
 #error "Unsupported SoftPC mirror configuration: NOVELL_TCPIP"
 #endif
-#line 332
 
 #ifdef WINSOCK
 #error "Unsupported SoftPC mirror configuration: WINSOCK"
@@ -312,12 +308,10 @@ extern void bootstrap3 IPT0();
 #ifdef SWINAPI
 #error "Unsupported SoftPC mirror configuration: SWINAPI"
 #endif /* SWINAPI */
-#line 342
 
 #if	defined(SOFTWIN_API) || defined(SWIN_HFX)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif	/* SOFTWIN_API or SWIN_HFX */
-#line 347
 
 #if	defined(SOFTWIN_API)
 #error "Unsupported SoftPC mirror configuration: SOFTWIN_API"

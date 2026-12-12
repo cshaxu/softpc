@@ -328,12 +328,10 @@ void DbgOut(LPSTR lpszFormat, ...);
 // Temp stuff
 //
 
-#line 336
 
 #if REPORT_SB_MODE
 #error "Unsupported SoftPC mirror configuration: NTVDM sound mode diagnostics"
 #endif
-#line 350
 
 
 
