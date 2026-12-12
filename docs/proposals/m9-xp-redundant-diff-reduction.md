@@ -1618,10 +1618,10 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P19 verified)
+## Current mirror-diff inventory (P20 verified)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified code/test paths before each small-five delivery. P19 reaches ten
+ten modified code/test paths before each small-five delivery. P20 reaches ten
 mirror sources by removing one redundant XP-added string.h include per file.
 This is a current count, not whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
@@ -1632,8 +1632,8 @@ All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d596
 259 remain byte-equal after LF normalization; 217 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P18 -> P19 change
-+29878/-62916/6938 -> +29868/-62916/6938.
+whitespace-ignore option. Whole-mirror P19 -> P20 change
++29868/-62916/6938 -> +29858/-62916/6938.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
 excluded like file headers. Git --numstat confirms nt_sb.c 381 (was 376),
@@ -1726,17 +1726,17 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/sevid018.c | 494 | 632 | 142 |
 | base/cvidc/sevid019.c | 680 | 935 | 151 |
 | base/cvidc/sevid020.c | 637 | 698 | 125 |
-| base/cvidc/sevid021.c | 693 | 722 | 145 |
-| base/cvidc/sevid022.c | 755 | 784 | 152 |
+| base/cvidc/sevid021.c | 692 | 722 | 145 |
+| base/cvidc/sevid022.c | 754 | 784 | 152 |
 | base/cvidc/sevid023.c | 488 | 518 | 90 |
-| base/cvidc/sevid024.c | 490 | 519 | 110 |
-| base/cvidc/sevid025.c | 669 | 698 | 156 |
-| base/cvidc/sevid026.c | 600 | 629 | 135 |
-| base/cvidc/sevid027.c | 526 | 555 | 126 |
-| base/cvidc/sevid028.c | 657 | 686 | 148 |
-| base/cvidc/sevid029.c | 532 | 561 | 130 |
-| base/cvidc/sevid030.c | 355 | 375 | 92 |
-| base/cvidc/sinit011.c | 443 | 460 | 22 |
+| base/cvidc/sevid024.c | 489 | 519 | 110 |
+| base/cvidc/sevid025.c | 668 | 698 | 156 |
+| base/cvidc/sevid026.c | 599 | 629 | 135 |
+| base/cvidc/sevid027.c | 525 | 555 | 126 |
+| base/cvidc/sevid028.c | 656 | 686 | 148 |
+| base/cvidc/sevid029.c | 531 | 561 | 130 |
+| base/cvidc/sevid030.c | 354 | 375 | 92 |
+| base/cvidc/sinit011.c | 442 | 460 | 22 |
 | base/cvidc/sinit012.c | 707 | 736 | 34 |
 | base/cvidc/sinit013.c | 720 | 747 | 55 |
 | base/cvidc/vglfunc.c | 5 | 0 | 1 |
@@ -2922,3 +2922,29 @@ An independent prefix walk allowing only extra #line directives whose operands
 equal the next XP line confirms the eight P16 candidates and eleven directives.
 The only compiled resource source, firmware.rc, references three ROMs and
 includes none of these headers. Header C consumers still need verification.
+
+## P20 generated include audit
+
+From 25f066d9, remove the single added string.h line in each of
+sevid021, sevid022, sevid024, sevid025, sevid026, sevid027, sevid028, sevid029, sevid030, sinit011.
+Each file matches the P18 prefix through j_c_lang.h. The four real compiler
+option groups already supply the declarations before this redundant include.
+Each pinned original has stdlib.h and lacks this added line. No body uses
+__LINE__ directly. Reconstructing each file from the parent with that sole
+line removed gives exactly its delivered text after LF normalization.
+
+Ten logical points in ten mirror sources, +0/-10. Git -U3 against pinned XP
+confirms one fewer added line per file with unchanged deletions and hunks.
+All 476 local hashes checked before editing. The 207 untouched differing rows
+carry forward from the previous inventory. +29868/-62916/6938 -> +29858/-62916/6938.
+One generated string.h candidate remains. Other unresolved points stay open.
+
+Both full cached builds and unchanged-source rebuilds passed. Old EXEs failed
+the timestamp check as expected. Published binaries match the candidates,
+including the designated Win95 copy. No integration run.
+
+- x64 passed 182 units in 124.95 s and 15 gates in 8.63 s. Fresh build Dec 11 2026 18:06:31.
+- x86 passed 182 units in 68.15 s and 15 gates in 8.30 s. Fresh build Dec 11 2026 18:06:35.
+
+- softpc32.exe SHA-256 `e5de49eeb9de5cce9318b7dba7491454b9110fee5c9fad004a02bd2d8364c861`
+- softpc64.exe SHA-256 `f7ced4665d34ac907d58e66cd906564949f2e42971006cd06322fa209afda0e6`
