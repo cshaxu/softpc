@@ -456,7 +456,6 @@ void time_int()
 				  USER_TIMER_INT_OFFSET);
 	}
 #endif	/* NTVDM */
-#line 670
 #endif   //NEC_98
 #line 671
 }
@@ -730,7 +729,6 @@ word *low, *hi;		/* outputs */
     *hi = ticks >> 16;
 }
 #endif   //NEC_98
-#line 942
 
 #endif  /* ifndef NTVDM */
 
@@ -773,7 +771,6 @@ void time_of_day_init()
     user_timer_int_vector = BIOS_USER_TIMER_INT * 4;
 
 #endif  /* NTVDM */
-#line 983
 #endif   //NEC_98
 #line 984
 }

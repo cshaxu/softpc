@@ -467,7 +467,6 @@ LOCAL ULONG     adj_n_real_mode_ticks_before_full_speed = 0;/* The value which r
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
-#line 497
 #endif
 #line 498
 
@@ -1927,7 +1926,6 @@ LOCAL void timer_generate_int IFN1(long, n)
 #else /* GISP_CPU */
 #error "Unsupported SoftPC mirror configuration: GISP_CPU"
 #endif /* GISP_CPU */
-#line 2029
 
 #endif /* DELAYED_INTS */
 
@@ -2466,7 +2464,6 @@ LOCAL void counter_init IFN1(COUNTER_UNIT *, p)
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
-#line 2945
 #endif /* !NTVDM */
 #line 2946
 

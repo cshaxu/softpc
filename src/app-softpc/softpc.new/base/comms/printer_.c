@@ -200,5 +200,4 @@ extern  void  host_lpt_dos_close(int);
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 246
 #endif // !NEC_98

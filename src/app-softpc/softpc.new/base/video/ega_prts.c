@@ -3035,6 +3035,5 @@ LOCAL	void	vote_ega_mode IFN0()
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif /* HUNTER */
-#line 3557
 #endif /* EGG */
 #endif /* REAL_VGA */

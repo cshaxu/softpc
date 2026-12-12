@@ -65,7 +65,6 @@ LOCAL UTINY selectBits[4] = { 0x1f, 0x3f, 0x7f, 0xff } ;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif
-#line 70
 
 /*
  * =====================================================================
@@ -557,7 +556,6 @@ static void do_wait_on_send IFN1(long, adapter)
 	host_com_send_delay_done(adapter, TX_delay[asp->com_baud_ind]);
 }
 #endif
-#line 751
 #endif // NEC_98
 #line 755
 

@@ -389,7 +389,6 @@ IMPORT ADAPTER_STATE adapter_state[2];
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* !PROD */
-#line 433
 #endif /* !NTVDM */
 #line 434
 
@@ -426,7 +425,6 @@ IMPORT ADAPTER_STATE adapter_state[2];
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* !PROD */
-#line 477
 #endif /* !NTVDM */
 #line 478
 
@@ -892,7 +890,6 @@ GLOBAL void cmos_init IFN0()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
-#line 978
 #endif	/* NTVDM */
 #line 979
 

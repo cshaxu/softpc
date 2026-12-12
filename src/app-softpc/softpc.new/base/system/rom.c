@@ -557,7 +557,6 @@ GLOBAL VOID patch_rom IFN2(sys_addr, addr, half_word, val)
 #else	/* CPU_40_STYLE */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
-#line 746
 
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */
 #line 748

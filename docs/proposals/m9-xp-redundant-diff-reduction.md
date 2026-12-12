@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P27 verified)
+## Current mirror-diff inventory (P28 verified)
 
-P27 removes 17 redundant line controls in ten mirror files.
+P28 removes 17 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29787/-62911/6934 -> +29770/-62911/6935. Historical hunk IDs remain frozen.
++29770/-62911/6935 -> +29753/-62911/6935. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1642,7 +1642,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/bios/reset.c | 75 | 864 | 34 |
 | base/bios/rom_basc.c | 2 | 6 | 1 |
 | base/bios/slave_bs.c | 4 | 8 | 2 |
-| base/bios/tape_io.c | 33 | 254 | 15 |
+| base/bios/tape_io.c | 32 | 254 | 15 |
 | base/ccpu386/bound.c | 2 | 5 | 1 |
 | base/ccpu386/c-files | 0 | 3 | 3 |
 | base/ccpu386/c_bsic.c | 1 | 1 | 1 |
@@ -1690,9 +1690,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/shrd.c | 1 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
 | base/ccpu386/zfrsrvd.c | 22 | 2 | 4 |
-| base/comms/com.c | 334 | 2574 | 72 |
+| base/comms/com.c | 332 | 2574 | 72 |
 | base/comms/printer.c | 148 | 432 | 31 |
-| base/comms/printer_.c | 21 | 63 | 7 |
+| base/comms/printer_.c | 20 | 63 | 7 |
 | base/comms/rs232_io.c | 8 | 18 | 4 |
 | base/cvidc/ev_glue.c | 4 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
@@ -1796,22 +1796,22 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/keymouse/mouse.c | 108 | 223 | 16 |
 | base/keymouse/ppi.c | 37 | 27 | 9 |
 | base/support/ios.c | 53 | 171 | 22 |
-| base/support/time_day.c | 60 | 284 | 19 |
+| base/support/time_day.c | 57 | 284 | 19 |
 | base/system/at_dma.c | 184 | 121 | 34 |
-| base/system/cmos.c | 179 | 216 | 25 |
+| base/system/cmos.c | 176 | 216 | 25 |
 | base/system/dummy_nt.c | 3 | 7 | 1 |
 | base/system/ica.c | 273 | 528 | 53 |
 | base/system/idetect.c | 31 | 158 | 12 |
-| base/system/illegalp.c | 18 | 233 | 8 |
+| base/system/illegalp.c | 17 | 233 | 8 |
 | base/system/quick_ev.c | 361 | 179 | 40 |
-| base/system/rom.c | 70 | 259 | 22 |
-| base/system/timer.c | 578 | 762 | 64 |
+| base/system/rom.c | 69 | 259 | 22 |
+| base/system/timer.c | 575 | 762 | 64 |
 | base/system/timestrb.c | 7 | 10 | 4 |
 | base/system/unexp_nt.c | 3 | 8 | 2 |
-| base/video/cga.c | 42 | 284 | 19 |
+| base/video/cga.c | 41 | 284 | 19 |
 | base/video/ega_dmmy.c | 2 | 6 | 1 |
 | base/video/ega_mode.c | 7 | 9 | 4 |
-| base/video/ega_prts.c | 117 | 635 | 49 |
+| base/video/ega_prts.c | 116 | 635 | 49 |
 | base/video/ega_read.c | 75 | 344 | 27 |
 | base/video/ega_vide.c | 200 | 661 | 66 |
 | base/video/ega_writ.c | 39 | 331 | 16 |
@@ -3401,3 +3401,41 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 100.28 s and 15 gates in 8.72 s. Built Dec 11 2026 19:08:38. SHA-256 `00c89bf48710eff247f7df4ddd3695e3864dbe5b86dbb05bd6ea96fbccac40e0`
 - x64 passed 182 units in 128.97 s and 15 gates in 10.50 s. Built Dec 11 2026 19:08:34. SHA-256 `1d0eea0afc5505ec8d8a4e9663384ede890a3d28eaad31ea2045b5097f7c5e79`
+
+## P28 line-control verification
+
+Parent ea815d48. Each position below gives the parent physical line and
+the reset operand. EOF ends the current file. A closing directive carries
+no source token. The next reset supersedes the candidate before any
+ordinary source line. A taken arm skips the alternative body. For chained
+withdrawals the final surviving reset is shown. No test or runtime change.
+
+| Path | Physical / operand / next reset or reason | Before | After |
+| --- | --- | --- | --- |
+| base/bios/tape_io.c | 36 / 42 / 26 sets 27 to 33, so 36 maps to 42 | +33/-254/15 | +32/-254/15 |
+| base/comms/com.c | 68 / 70 / 0 endif then #line 88, 560 / 751 / 1 endif then #line 755 | +334/-2574/72 | +332/-2574/72 |
+| base/comms/printer_.c | 203 / 246 / 1 endif then EOF | +21/-63/7 | +20/-63/7 |
+| base/support/time_day.c | 459 / 670 / 1 endif then #line 671, 733 / 942 / 1 endif then #line 948, 776 / 983 / 1 endif then #line 984 | +60/-284/19 | +57/-284/19 |
+| base/system/cmos.c | 392 / 433 / 1 endif then #line 434, 429 / 477 / 1 endif then #line 478, 895 / 978 / 1 endif then #line 979 | +179/-216/25 | +176/-216/25 |
+| base/system/illegalp.c | 101 / 106 / skip alternative to 121 | +18/-233/8 | +17/-233/8 |
+| base/system/rom.c | 560 / 746 / 1 endif then #line 748 | +70/-259/22 | +69/-259/22 |
+| base/system/timer.c | 470 / 497 / 1 endif then #line 498, 1930 / 2029 / skip alternative to 2194, 2469 / 2945 / 1 endif then #line 2946 | +578/-762/64 | +575/-762/64 |
+| base/video/cga.c | 1272 / 1515 / 1 endif then EOF | +42/-284/19 | +41/-284/19 |
+| base/video/ega_prts.c | 3038 / 3557 / 2 endif then EOF | +117/-635/49 | +116/-635/49 |
+
+GCC -E -dD comparisons covered 40 real C compile commands on x86
+and x64. Each pair used the same scratch filename and original quote directory.
+Nonblank preprocessed content including macros matched. The file and effective
+line of each nonblank source line also matched.
+
+Ten paths, +0/-17. 17 points removed. XP +29770/-62911/6935 -> +29753/-62911/6935.
+All 476 local hashes and 217 row totals checked. The ten rows were recomputed
+against pinned XP. The other 207 rows have unchanged local hashes.
+32 P27 follow-up candidates remain in 20 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 79.41 s and 15 gates in 8.70 s. Built Dec 11 2026 19:14:42. SHA-256 `49526a8c4d4dda1d2c86db539a747c8a05014bbbdafa2cb7b1d4584454b63419`
+- x64 passed 182 units in 143.23 s and 15 gates in 10.59 s. Built Dec 11 2026 19:14:37. SHA-256 `fc3351d8218b1af1a4457d54e13e954285fa352d5ace7e715e5f747696fb8e29`

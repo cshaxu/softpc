@@ -33,7 +33,6 @@
 #if defined(JAPAN) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif // JAPAN && i386
-#line 42
 /*
  * SoftPC include files
  */
