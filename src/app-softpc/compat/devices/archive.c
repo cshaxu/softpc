@@ -6,7 +6,10 @@
 
 #include "mirror_types.h"
 #include "host_def.h"
+#include "xt.h"
+#include "dma.h"
 #include "quick_ev.h"
+#include "quick_snapshot.h"
 
 struct softpc_device_archive {
     Q_EVENT_SNAPSHOT_STATE events;
@@ -53,6 +56,67 @@ extern int softpc_device_snapshot_encode_sb_callback();
 extern Q_CALLBACK_FN softpc_device_snapshot_decode_sb_callback();
 extern int softpc_device_snapshot_encode_eoi_callback();
 extern Q_CALLBACK_FN softpc_device_snapshot_decode_eoi_callback();
+
+void softpc_device_snapshot_capture_dma(softpc_device_dma_state *state)
+{
+    const DMA_ADAPT *dma = dmaGetAdaptor();
+    unsigned i, j, k;
+
+    for (i = 0; i < DMA_ADAPTOR_CONTROLLERS; ++i) {
+        const DMA_CNTRL *controller = &dma->controller[i];
+        for (j = 0; j < DMA_CONTROLLER_CHANNELS; ++j) {
+            for (k = 0; k < 2; ++k) {
+                state->base_address[i][j][k] = controller->base_address[j][k];
+                state->base_count[i][j][k] = controller->base_count[j][k];
+                state->current_address[i][j][k] = controller->current_address[j][k];
+                state->current_count[i][j][k] = controller->current_count[j][k];
+                state->temporary_address[i][j][k] = controller->temporary_address[j][k];
+                state->temporary_count[i][j][k] = controller->temporary_count[j][k];
+            }
+            state->mode[i][j] = controller->mode[j].all;
+        }
+        state->status[i] = controller->status.all;
+        state->command[i] = controller->command.all;
+        state->temporary[i] = controller->temporary;
+        state->mask[i] = controller->mask;
+        state->request[i] = controller->request;
+        state->first_last[i] = controller->first_last;
+    }
+    for (i = 0; i < DMA_PAGE_CHANNELS; ++i)
+        state->page[i] = dma->pages.page[i];
+}
+
+int softpc_device_snapshot_restore_dma(const softpc_device_dma_state *state)
+{
+    DMA_ADAPT *dma = dmaGetAdaptor();
+    unsigned i, j, k;
+
+    for (i = 0; i < DMA_ADAPTOR_CONTROLLERS; ++i) {
+        DMA_CNTRL *controller = &dma->controller[i];
+        if (state->first_last[i] > 1u)
+            return FALSE;
+        for (j = 0; j < DMA_CONTROLLER_CHANNELS; ++j) {
+            for (k = 0; k < 2; ++k) {
+                controller->base_address[j][k] = state->base_address[i][j][k];
+                controller->base_count[j][k] = state->base_count[i][j][k];
+                controller->current_address[j][k] = state->current_address[i][j][k];
+                controller->current_count[j][k] = state->current_count[i][j][k];
+                controller->temporary_address[j][k] = state->temporary_address[i][j][k];
+                controller->temporary_count[j][k] = state->temporary_count[i][j][k];
+            }
+            controller->mode[j].all = state->mode[i][j];
+        }
+        controller->status.all = state->status[i];
+        controller->command.all = state->command[i];
+        controller->temporary = state->temporary[i];
+        controller->mask = state->mask[i];
+        controller->request = state->request[i];
+        controller->first_last = state->first_last[i];
+    }
+    for (i = 0; i < DMA_PAGE_CHANNELS; ++i)
+        dma->pages.page[i] = state->page[i];
+    return TRUE;
+}
 
 LOCAL int
 encode_callback(callback, callback_id)

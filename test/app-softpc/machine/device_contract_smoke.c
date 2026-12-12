@@ -21,6 +21,7 @@
 #include "ica.h"
 #include "compat/eoi.h"
 #include "quick_ev.h"
+#include "compat/devices/quick_snapshot.h"
 
 #undef const
 #include <assert.h>

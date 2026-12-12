@@ -4,6 +4,7 @@
 #include "host_def.h"
 #include "platform.h"
 #include "quick_ev.h"
+#include "devices/quick_snapshot.h"
 
 #include <stdio.h>
 #include <time.h>

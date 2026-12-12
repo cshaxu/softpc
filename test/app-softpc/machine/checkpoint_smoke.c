@@ -20,6 +20,7 @@
 #include "c_tlb.h"
 #include "c_debug.h"
 #include "quick_ev.h"
+#include "compat/devices/quick_snapshot.h"
 #include "mouse.h"
 #include "host_com.h"
 #include "host_lpt.h"

@@ -506,6 +506,7 @@ Return Value:
             LastCommandLength = 0;
 
             switch (data) {
+
                 case 0xf0: // System Exclusive message
                     RunningStatus = data;
                 MidiBuffer[NextData++] = data;
@@ -514,6 +515,7 @@ Return Value:
                 case 0xf3:
                     BytesLeft=2;
                     break;
+
                 case 0xf2:
                     BytesLeft=3;
                     break;

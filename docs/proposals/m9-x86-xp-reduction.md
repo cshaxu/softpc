@@ -147,3 +147,52 @@ All 476 manifest entries passed. The non-mirror whitespace check passed.
 Of the mirror trailing whitespace diagnostics, 18,076 lines occur
 verbatim in the corresponding XP files and 22 preserve the original
 tabs on low-lane edits. No user media or INI changes.
+
+## M9 T101 S3 · Neutral XP restorations
+
+> 真实的功能和性能的优化先不要动。然后呢，你把其他的不影响性能和功能的部分撤回的点位，全部能撤回的都撤回，准入一个S任务来执行。做完每一轮呢，提交呢，做一个小五件套，全部做完以后，S任务收口做个大五件套，自行设定目标开始。
+
+### Coverage and exit
+
+The S3 executor owns the 476 paths and 3036 enabled U0 blocks at b0fabf53
+in the [S2 inventory](../etc/evidence/softpc/m9-t101-s2-dir.tsv).
+Use the [S2 metric](../proposals/m9-x86-xp-reduction.md) for each round.
+A block may mix changes. Restore original text, move standalone archive
+contracts to Compat, simplify a proven redundant edit or retain for a
+named production, ABI, performance or validation constraint. Closure
+requires a disposition for each group, a smaller XP delta, delivery and
+review of actual changes against this request. T101 remains open.
+
+- Preserve 2158 generated frame blocks including the nine cold files.
+  Reintroducing heap allocation breaks the uniform invocation contract.
+  Keep 221 generated semantic blocks and 585 previously justified blocks.
+- Inspect 3 whitespace omissions, 27 Compat candidates, 23 simplifications,
+  5 arithmetic guards and 14 conditional candidates against current callers.
+  Do not remove tests to mask a changed public contract.
+- First deliver archive boundaries and exact formatting. Then resolve
+  declaration duplication and redundant guards. Each round uses small five.
+  The coordinator checks the pushed changes and large five before closure.
+
+### S3 P1 delivery
+
+Restore three blank lines in nt_cga.c and nt_sbmid.c. The display line
+reset at 474 remains intact. Restore quick_ev.h's enabled XP declarations.
+The private quick_snapshot.h follows the XP callback typedef in the
+queue, Compat and three direct test clients. Keep the live queue private.
+Move both DMA codecs into the existing device archive via dmaGetAdaptor.
+Use the original xt.h bit-field declaration and legacy loop syntax after
+the initial compile identified those requirements. Preserve all six
+word arrays, modes, status, command, temporary, mask, request, first_last
+validation and page bytes. No new DMA state. Checkpoint round-trip and
+queue archive tests pass. Search src and test for q_event_snapshot,
+quick_tick_rebaseline, Q_EVENT_SNAPSHOT and snapshot_*_dma identified
+no other consumers needing declarations.
+
+601 preprocess cases, 470 files and 2275 selected arms give 109 differing
+paths +5042/-5883, 3030 U0 and 2713 U3. Down 6 U0 and 117 lines.
+Full cached x86 timestamps 00:35:54 and 00:36:14 on Dec 12, stale
+timestamp rejected, publication at 00:36:23 verified SHA-256
+b1396fcf2914f9b330db045142f8841c7a78dfb431edba81400065141edbfd34.
+182 units and 7 background integrations passed. All 15 checks passed
+including two retries after sandbox symlink denial and moving the active
+brief out of closed history. Native tests reserved for final qualification.

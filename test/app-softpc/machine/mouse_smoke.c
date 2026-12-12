@@ -11,6 +11,7 @@
 #include "ios.h"
 #include "mouse.h"
 #include "quick_ev.h"
+#include "compat/devices/quick_snapshot.h"
 #include "compat/devices/snapshot.h"
 #include "compat/devices/archive.h"
 

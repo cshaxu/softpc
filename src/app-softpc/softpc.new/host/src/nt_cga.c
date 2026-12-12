@@ -294,6 +294,7 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
         to += now_width * TEXT_INCVAL;
     }
 
+
 #line 474 "nt_cga.c"
     /*:::::::::::::::::::::::::::::::::::::::::::::: Calculate write region */
 
