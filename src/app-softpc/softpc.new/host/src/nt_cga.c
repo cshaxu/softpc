@@ -240,7 +240,6 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
     ScreenX = ScreenX / get_pix_char_width();
     ScreenY = ScreenY / get_host_char_height();
 #endif
-#line 383
 
     if (ScreenX < 0 || ScreenY < 0 ||
         !softpc_standalone_text_prepare(now_width, now_height))

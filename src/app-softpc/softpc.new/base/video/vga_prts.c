@@ -887,7 +887,6 @@ GLOBAL VOID	vga_init IFN0()
 	timer_video_enabled = TRUE;
 
 #endif  //NEC_98
-#line 937
 }
 
 GLOBAL VOID	vga_term IFN0()
@@ -993,7 +992,6 @@ SHORT	index;
 	ega_read_term();
 	ega_write_term();
 #endif  //NEC_98
-#line 1042
 }
 
 GLOBAL VOID	vga_seq_dummy_outb IFN2(io_addr,port,half_word,value)
@@ -1080,7 +1078,6 @@ GLOBAL VOID	vga_seq_clock IFN2(io_addr,port,half_word,value)
 	    }
 	}
 #endif  //NEC_98
-#line 1131
 }
 
 /* the vga supports 4 fonts maps to the ega's 4 */
@@ -1118,7 +1115,6 @@ FAST TINY select_a, select_b;
 		flag_mode_change_required();
 	}
 #endif  //NEC_98
-#line 1168
 }
 
 GLOBAL VOID	vga_seq_mem_mode IFN2(io_addr,port,half_word,value)
@@ -1171,7 +1167,6 @@ GLOBAL VOID	vga_seq_mem_mode IFN2(io_addr,port,half_word,value)
     assert1(sequencer.memory_mode.as_bfld.extended_memory == 1,
 			    "Someone is trying to set extended memory to 0 (reg=%x)",value);
 #endif  //NEC_98
-#line 1220
 }
 
 GLOBAL VOID	vga_seq_inb IFN2(io_addr,port,half_word *,value)
@@ -1217,7 +1212,6 @@ GLOBAL VOID	vga_seq_inb IFN2(io_addr,port,half_word *,value)
 	    *value = IO_EMPTY_PORT_BYTE_VALUE;
 	}
 #endif  //NEC_98
-#line 1265
 }
 
 GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
@@ -1820,7 +1814,6 @@ GLOBAL VOID	vga_crtc_inb IFN2(io_addr,port,half_word *,value)
 	}
 	NON_PROD(if(io_verbose & EGA_PORTS_VERBOSE)fprintf(trace_file,"RD crtc %#x = %#x\n",crt_controller.address.as_bfld.index,*value);)
 #endif  //NEC_98
-#line 1873
 }
 
 
@@ -1891,7 +1884,6 @@ MODE new_mode;
 
 	do_chain_majority_decision();
 #endif  //NEC_98
-#line 1943
 }
 
 /*
@@ -1913,7 +1905,6 @@ GLOBAL VOID	vga_gc_outb_index IFN2(io_addr,port,half_word,value)
 	io_redefine_outb(EGA_GC_ADAP_DATA,ega_gc_regs[value]);
 	Cpu_define_outb(EGA_GC_ADAP_DATA,ega_gc_regs_cpu[value]);
 #endif  //NEC_98
-#line 1964
 }
 
 
@@ -1942,7 +1933,6 @@ GLOBAL VOID vga_gc_outw IFN2(io_addr, port, word, outval)
 
 	(*(ega_gc_regs[value]))((io_addr)(port+1), temp.byte.high);
 #endif  //NEC_98
-#line 1992
 }
 
 
@@ -1964,7 +1954,6 @@ unsigned set_reset;
 		ega_write_routines_update(SET_RESET);
 	}
 #endif  //NEC_98
-#line 2013
 }
 
 GLOBAL VOID	vga_gc_enable_set IFN2(io_addr,port,half_word,value)
@@ -1987,7 +1976,6 @@ unsigned en_set_reset;
 		ega_write_routines_update(ENABLE_SET_RESET);
 	}
 #endif  //NEC_98
-#line 2035
 }
 
 GLOBAL VOID	vga_gc_compare IFN2(io_addr,port,half_word,value)
@@ -2008,7 +1996,6 @@ unsigned colour_compare;
 		if (read_state.mode == 1) ega_read_routines_update();
 	}
 #endif  //NEC_98
-#line 2055
 }
 
 GLOBAL VOID	vga_gc_rotate IFN2(io_addr,port,half_word,value)
@@ -2036,7 +2023,6 @@ GLOBAL VOID	vga_gc_rotate IFN2(io_addr,port,half_word,value)
 	EGA_CPU.fun_or_protection = (value != 0) || write_state.bp;
 	graphics_controller.data_rotate.as.abyte = value;
 #endif  //NEC_98
-#line 2082
 }
 
 GLOBAL VOID	vga_gc_read_map IFN2(io_addr,port,half_word,value)
@@ -2053,7 +2039,6 @@ GLOBAL VOID	vga_gc_read_map IFN2(io_addr,port,half_word,value)
 
 	update_shift_count();
 #endif  //NEC_98
-#line 2098
 }
 
 GLOBAL VOID	vga_gc_misc IFN2(io_addr,port,half_word,value)
@@ -2120,7 +2105,6 @@ unsigned memory_map;
 
 	do_chain_majority_decision();
 #endif  //NEC_98
-#line 2164
 }
 
 GLOBAL VOID	vga_gc_dont_care IFN2(io_addr,port,half_word,value)
@@ -2141,7 +2125,6 @@ unsigned colour_dont_care;
 		if (read_state.mode == 1) ega_read_routines_update();
 	}
 #endif  //NEC_98
-#line 2184
 }
 
 
@@ -2350,7 +2333,6 @@ GLOBAL VOID	vga_seq_map_mask IFN2(io_addr,port,half_word,value)
 	setVideowrstate((IU8)EGA_CPU.ega_state.mode_0.lookup);
 	ega_write_routines_update(PLANES_ENABLED);
 #endif  //NEC_98
-#line 2399
 }
 /* end of 'same as EGA' seq routines */
 
@@ -2367,7 +2349,6 @@ GLOBAL VOID	v_ret_intr_status IFN0()
     vga_ip0_state = 3;
     vga_ip0_state_count = 6;
 #endif  //NEC_98
-#line 2415
 }
 
 
@@ -2494,7 +2475,6 @@ GLOBAL VOID	vga_ipstat1_inb IFN2(io_addr,port,half_word *,value)
     }
     note_entrance1("returning %x",*value);
 #endif  //NEC_98
-#line 2661
 }
 
 #endif /* !(NTVDM || host_get_time_ms || host_get_count_ms) */
@@ -2549,7 +2529,6 @@ GLOBAL VOID	vga_gc_inb IFN2(io_addr,port,half_word *, value)
 	    *value = IO_EMPTY_PORT_BYTE_VALUE;
 	}
 #endif  //NEC_98
-#line 2715
 }
 
 GLOBAL int ega_get_pel_panning IFN1(int,line)
@@ -2763,7 +2742,6 @@ GLOBAL VOID	vga_ac_inb IFN2(io_addr,port,half_word *, value)
         *value = IO_EMPTY_PORT_BYTE_VALUE;
     }
 #endif  //NEC_98
-#line 2914
 }
 	
 GLOBAL VOID	vga_misc_outb IFN2(io_addr,port,half_word,value)
@@ -2805,7 +2783,6 @@ MISC_OUTPUT_REG new;
 
 	update_banking();
 #endif  //NEC_98
-#line 2955
 }
 
 GLOBAL VOID	vga_misc_inb IFN2(io_addr,port,half_word *, value)
@@ -2817,7 +2794,6 @@ GLOBAL VOID	vga_misc_inb IFN2(io_addr,port,half_word *, value)
 	assert1(port==VGA_MISC_READ_REG,"Bad port %x",port);
 	*value = (half_word)miscellaneous_output_register.as.abyte;
 #endif  //NEC_98
-#line 2966
 }
 
 GLOBAL VOID	vga_ipstat0_inb IFN2(io_addr,port,half_word *, value)
@@ -2830,7 +2806,6 @@ GLOBAL VOID	vga_ipstat0_inb IFN2(io_addr,port,half_word *, value)
 	*value = (half_word)input_status_register_zero.as.abyte;
 	note_entrance1("returning %x",*value);
 #endif  //NEC_98
-#line 2978
 }
 
 GLOBAL VOID	vga_feat_outb IFN2(io_addr,port,half_word,value)
@@ -2842,7 +2817,6 @@ GLOBAL VOID	vga_feat_outb IFN2(io_addr,port,half_word,value)
 	note_entrance2("ega_feat_outb(%x,%x)", port, value);
 	feature_control_register.as.abyte = value;
 #endif  //NEC_98
-#line 2989
 }
 
 GLOBAL VOID	vga_feat_inb IFN2(io_addr,port,half_word *, value)
@@ -2851,7 +2825,6 @@ GLOBAL VOID	vga_feat_inb IFN2(io_addr,port,half_word *, value)
 	UNUSED(port);
 	*value = (half_word)feature_control_register.as.abyte;
 #endif  //NEC_98
-#line 2997
 }
 
 GLOBAL VOID	vga_dac_outb IFN2(io_addr,port,half_word,value)
@@ -2885,7 +2858,6 @@ GLOBAL VOID	vga_dac_outb IFN2(io_addr,port,half_word,value)
 	assert1(NO,"Bad DAC port %d",port);
     }
 #endif  //NEC_98
-#line 3030
 }
 
 /*
@@ -2928,7 +2900,6 @@ GLOBAL VOID	vga_dac_data_outb IFN2(io_addr,port,half_word,value)
 
     flag_palette_change_required();
 #endif  //NEC_98
-#line 3072
 }
 
 GLOBAL VOID	vga_dac_inb IFN2(io_addr,port,half_word *,value)
@@ -2954,7 +2925,6 @@ GLOBAL VOID	vga_dac_inb IFN2(io_addr,port,half_word *,value)
     }
     note_entrance1("returning %#x",*value);
 #endif  //NEC_98
-#line 3097
 }
 
 GLOBAL VOID	vga_dac_data_inb IFN2(io_addr,port,half_word *,value)
@@ -2988,7 +2958,6 @@ GLOBAL VOID	vga_dac_data_inb IFN2(io_addr,port,half_word *,value)
     }
     note_entrance1("returning %#x",*value);
 #endif  //NEC_98
-#line 3130
 }
 
 #if defined(NTVDM) && defined(X86GFX)
@@ -3047,7 +3016,6 @@ VOID    vote_vga_mode IFN0()
                 assert1(NO,"Wierd vote result %d in vote_vga_mode",votes);
         }
 #endif //NEC_98
-#line 3194
 }       /* vote_vga_mode */
 
 #ifdef GISP_SVGA

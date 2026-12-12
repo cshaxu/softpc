@@ -539,7 +539,6 @@ boolean	choose_vga_display_mode()
 
 	screen_refresh_required();
 #endif  //NEC_98
-#line 586
 	return TRUE;
 }
 

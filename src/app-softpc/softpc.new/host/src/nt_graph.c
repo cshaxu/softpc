@@ -554,7 +554,6 @@ GLOBAL VOID closeGraphicsBuffer IFN0()
 
                 MouseDisplay();
 #endif  // MONITOR
-#line 717
 
                 CloseHandle(sc.ConsoleBufInfo.hMutex);
                 sc.ConsoleBufInfo.hMutex = 0;
@@ -724,7 +723,6 @@ void nt_change_mode(void)
             break;
     }
 #endif // !NEC_98
-#line 914
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -824,7 +822,6 @@ void nt_graphics_tick(void)
            (really need same stuff for CGA, but not done yet)
            Now just delay screen update, & only if display REALLY changed */
 #endif // !NEC_98
-#line 1024
 
         /*
         ** When VGA registers get hit during a mode change, postpone
@@ -891,7 +888,6 @@ void nt_graphics_tick(void)
     }
     else
 #endif // !NEC_98
-#line 1095
 #endif /* EGG */
 #ifndef NEC_98
     {
@@ -1453,7 +1449,6 @@ static void select_paint_routines(void)
                     "select_paint_routine scale=%d depth=%d",
                     get_screen_scale(), host_display_depth);
 #endif // !NEC_98
-#line 1801
 
     /*::::::::::::::::::::::::::::::::::::::::::::::: Select paint routines */
 

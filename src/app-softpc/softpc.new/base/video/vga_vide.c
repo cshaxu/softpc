@@ -113,7 +113,6 @@ rgb_struct *rgb;
         outb(VGA_DAC_DATA,rgb->green);
         outb(VGA_DAC_DATA,rgb->blue);
 #endif  //NEC_98
-#line 120
 }
 
 static void get_dac(dac,rgb)
@@ -126,7 +125,6 @@ rgb_struct *rgb;
         inb(VGA_DAC_DATA,&(rgb->green));
         inb(VGA_DAC_DATA,&(rgb->blue));
 #endif  //NEC_98
-#line 132
 }
 
 
@@ -258,7 +256,6 @@ GLOBAL VOID vga_graphics_write_char
         bank = (byte)(( screen_offset - ( scan_length - ( nchs << 3 ))) >> 16);
         set_banking( bank, bank );
 #endif  //NEC_98
-#line 254
 }
 
 GLOBAL VOID vga_write_dot
@@ -407,7 +404,6 @@ GLOBAL VOID vga_read_attrib_char IFN3(LONG, col, LONG, row, LONG, page)
         }
         search_font((char *)the_char,(int)char_height);
 #endif  //NEC_98
-#line 428
 }
 
 GLOBAL VOID vga_read_dot IFN3(LONG, page, LONG, pixcol, LONG, row)
@@ -425,7 +421,6 @@ GLOBAL VOID vga_read_dot IFN3(LONG, page, LONG, pixcol, LONG, row)
 #endif  /* REAL_VGA */
         setAL(*screen) ; /* WOW - that's easy!! */
 #endif  //NEC_98
-#line 445
 }
 
 /****** Routines to handle BIOS functions new to VGA *******/
@@ -578,7 +573,6 @@ void vga_set_palette()
                         break;
         }
 #endif  //NEC_98
-#line 597
 }
 
 /*
@@ -638,7 +632,6 @@ void vga_func_12()
                         break;
         }
 #endif  //NEC_98
-#line 656
 }
 void vga_disp_comb()
 {
@@ -663,7 +656,6 @@ void vga_disp_comb()
         }
         setAX(0x1A); /* Tell him we coped. */
 #endif  //NEC_98
-#line 680
 }
 
 void vga_disp_func()
@@ -996,7 +988,6 @@ static byte const5[] = { 1,0,0xff };
                 break;
         }
 #endif  //NEC_98
-#line 1047
 }
 
 #endif  /* VGG */

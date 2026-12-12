@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P38 verified)
+## Current mirror-diff inventory (P39 verified)
 
-P38 removes 83 redundant line controls in ten mirror files.
+P39 removes 114 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28923/-62844/6879 -> +28840/-62844/6823. Historical hunk IDs remain frozen.
++28840/-62844/6823 -> +28726/-62844/6738. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1816,14 +1816,14 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/video/ega_vide.c | 134 | 661 | 53 |
 | base/video/ega_writ.c | 32 | 331 | 14 |
 | base/video/egawrtm0.c | 22 | 81 | 17 |
-| base/video/egwrtm12.c | 28 | 84 | 20 |
-| base/video/gfx_updt.c | 404 | 3493 | 134 |
-| base/video/gvi.c | 35 | 61 | 11 |
-| base/video/v7_ports.c | 9 | 7 | 8 |
-| base/video/v7_video.c | 14 | 11 | 10 |
-| base/video/vga_mode.c | 50 | 243 | 27 |
-| base/video/vga_prts.c | 269 | 498 | 68 |
-| base/video/vga_vide.c | 54 | 101 | 25 |
+| base/video/egwrtm12.c | 27 | 84 | 20 |
+| base/video/gfx_updt.c | 353 | 3493 | 102 |
+| base/video/gvi.c | 34 | 61 | 11 |
+| base/video/v7_ports.c | 3 | 7 | 2 |
+| base/video/v7_video.c | 7 | 11 | 4 |
+| base/video/vga_mode.c | 49 | 243 | 26 |
+| base/video/vga_prts.c | 237 | 498 | 39 |
+| base/video/vga_vide.c | 45 | 101 | 17 |
 | base/video/video.c | 232 | 2990 | 87 |
 | base/video/video_io.c | 6 | 54 | 3 |
 | host/inc/cfpu_def.h | 15 | 94 | 4 |
@@ -1840,9 +1840,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/nt_graph.h | 15 | 96 | 7 |
 | host/inc/nt_sb.h | 27 | 20 | 4 |
 | host/inc/nt_uis.h | 2 | 2 | 2 |
-| host/src/nt_cga.c | 59 | 2339 | 18 |
+| host/src/nt_cga.c | 58 | 2339 | 18 |
 | host/src/nt_ega.c | 46 | 528 | 13 |
-| host/src/nt_graph.c | 139 | 731 | 63 |
+| host/src/nt_graph.c | 134 | 731 | 60 |
 | host/src/nt_keycd.c | 21 | 534 | 8 |
 | host/src/nt_munge.c | 25 | 1 | 5 |
 | host/src/nt_sb.c | 147 | 381 | 16 |
@@ -4138,3 +4138,44 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 81.79 s and 15 gates in 8.52 s. Built Dec 11 2026 20:34:33. SHA-256 `2f24952328dd846aba9a3ccf7da4b7bfccbc15e543c367a2b759be35812e3569`
 - x64 passed 182 units in 131.60 s and 15 gates in 11.22 s. Built Dec 11 2026 20:34:29. SHA-256 `d0fbac82db40fce3a15cf98be1f720320ec30ae765f9459edebaeb195758fd48`
+
+## P39 source position verification
+
+Parent b8d6f5cb. The table identifies physical lines in that parent.
+Every entry removes an XP-absent line directive. The preceding mapping
+already puts the next retained line at the directive operand after
+withdrawal. The comparison checks all withdrawals together within each file.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/video/egwrtm12.c | 1131 | 1 | +28/-84/20 | +27/-84/20 |
+| base/video/gfx_updt.c | 541, 573, 581, 610, 618, 633, 888, 985, 1097, 1298, 1435, 1602, 1765, 1773, 1789, 1811, 2057, 2146, 2203, 2211, 2427, 2454, 2618, 2642, 2759, 2784, 2924, 2944, 3035, 3052, 3141, 3158, 3249, 3270, 3302, 3333, 3345, 3363, 3375, 3404, 3437, 3506, 3523, 3540, 3566, 3591, 3617, 3640, 3648, 3829, 3983 | 51 | +404/-3493/134 | +353/-3493/102 |
+| base/video/gvi.c | 282 | 1 | +35/-61/11 | +34/-61/11 |
+| base/video/v7_ports.c | 97, 128, 454, 646, 724, 781 | 6 | +9/-7/8 | +3/-7/2 |
+| base/video/v7_video.c | 115, 145, 178, 255, 468, 501, 536 | 7 | +14/-11/10 | +7/-11/4 |
+| base/video/vga_mode.c | 542 | 1 | +50/-243/27 | +49/-243/26 |
+| base/video/vga_prts.c | 890, 996, 1083, 1121, 1174, 1220, 1823, 1894, 1916, 1945, 1967, 1990, 2011, 2039, 2056, 2123, 2144, 2353, 2370, 2497, 2552, 2766, 2808, 2820, 2833, 2845, 2854, 2888, 2931, 2957, 2991, 3050 | 32 | +269/-498/68 | +237/-498/39 |
+| base/video/vga_vide.c | 116, 129, 261, 410, 428, 581, 641, 666, 999 | 9 | +54/-101/25 | +45/-101/17 |
+| host/src/nt_cga.c | 243 | 1 | +59/-2339/18 | +58/-2339/18 |
+| host/src/nt_graph.c | 557, 727, 827, 894, 1456 | 5 | +139/-731/63 | +134/-731/60 |
+
+For the C files, each site emitted its own scratch pragma immediately
+before the original reset on every actual GCC command. Separate unmarked
+pairs used the same scratch filename and original quote directory.
+All 40 x86/x64 command pairs matched under -E -dD -dI, including
+macro definitions, include directives, filenames and logical positions of
+every nonblank output line after interpreting line markers.
+
+The P37 list still has 3 C positions and four header positions pending.
+
+Ten mirror paths, +0/-114. No tests or non-mirror sources changed.
+114 points removed. XP +28840/-62844/6823 -> +28726/-62844/6738.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 81.28 s and 15 gates in 8.71 s. Built Dec 11 2026 20:40:11. SHA-256 `00fe95da3eb3b96ad4789ca12e1ff9ff013d782269db4351283f3d8fad485431`
+- x64 passed 182 units in 134.59 s and 15 gates in 10.80 s. Built Dec 11 2026 20:40:07. SHA-256 `bc723901fef5e6d53924e9ea6c5b994df2fddd42c553009e5aaff10015da67c7`

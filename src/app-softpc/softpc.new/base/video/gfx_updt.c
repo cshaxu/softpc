@@ -538,7 +538,6 @@ static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
 		}
 	}
 #endif  //NEC_98
-#line 623
 	return( get_dirty_rec_total() );
 }
 
@@ -570,7 +569,6 @@ static	void	ega_text_paint_dirty_recs IFN2(int, start_rec, int, end_rec)
 		}
 	}
 #endif  //NEC_98
-#line 654
 }
 
 #endif /* EGG */
@@ -578,7 +576,6 @@ static	void	ega_text_paint_dirty_recs IFN2(int, start_rec, int, end_rec)
 #ifdef SEGMENTATION 			/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 661
 
 #endif /* REAL_VGA */
 
@@ -607,7 +604,6 @@ simple_handler IFN0()
 #ifndef NEC_98
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 687
 }
 
 LOCAL	boolean simple_update IFN0()
@@ -615,7 +611,6 @@ LOCAL	boolean simple_update IFN0()
 #ifndef NEC_98
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 694
 	return( FALSE );
 }
 
@@ -630,7 +625,6 @@ LOCAL VOID simple_update_b_move IFN4(UTINY *, laddr, UTINY *, haddr,
 #ifndef NEC_98
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 708
 }
 
 MEM_HANDLERS vid_handlers =
@@ -885,7 +879,6 @@ void	ega_wrap_split_text_update IFN0()
 
 	setVideodirty_total(0);
 #endif  //NEC_98
-#line 962
 }
 
 void	ega_split_text_update IFN0()
@@ -982,7 +975,6 @@ void	ega_split_text_update IFN0()
 
 	setVideodirty_total(0);
 #endif  //NEC_98
-#line 1058
 }
 
 void ega_wrap_text_update IFN0()
@@ -1094,7 +1086,6 @@ void ega_wrap_text_update IFN0()
 
 	setVideodirty_total(0);
 #endif  //NEC_98
-#line 1169
 }
 
 void ega_text_update IFN0()
@@ -1295,7 +1286,6 @@ void text_update IFN0()
 
     host_end_update();
 #endif  //NEC_98
-#line 1358
 }
 
 /*
@@ -1432,7 +1422,6 @@ cga_graph_update_unchained IFN0()
 
     setVideodirty_total(0);
 #endif  //NEC_98
-#line 1494
 }
 
 #ifdef	EGG
@@ -1599,7 +1588,6 @@ cga_graph_update_chain2 IFN0()
 
     host_end_update();
 #endif  //NEC_98
-#line 1660
 }
 
 LOCAL VOID
@@ -1762,7 +1750,6 @@ cga_graph_update_chain4 IFN0()
 
     host_end_update();
 #endif  //NEC_98
-#line 1822
 }
 #endif	/* EGG */
 
@@ -1770,7 +1757,6 @@ GLOBAL VOID
 cga_med_graph_update IFN0()
 
 {
-#line 1829
 #ifndef NEC_98
 
 	/*
@@ -1786,7 +1772,6 @@ cga_med_graph_update IFN0()
 #endif
 		cga_graph_update_unchained( );
 #endif  //NEC_98
-#line 1844
 }
 
 GLOBAL VOID
@@ -1808,7 +1793,6 @@ cga_hi_graph_update IFN0()
 #endif
 		cga_graph_update_unchained( );
 #endif  //NEC_98
-#line 1865
 }
 
 #ifdef EGG
@@ -2054,7 +2038,6 @@ static	void	vga_paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 		do *j++ = 0; while(j<end);
 	}
 #endif  //NEC_98
-#line 2069
 }
 
 
@@ -2143,7 +2126,6 @@ void	vga_graph_update IFN0()
 
 	host_end_update();
 #endif  //NEC_98
-#line 2157
 }
 
 void	vga_split_graph_update IFN0()
@@ -2200,7 +2182,6 @@ void	vga_split_graph_update IFN0()
 
     	host_end_update();
 #endif  //NEC_98
-#line 2213
 }
 
 #endif /* VGG */
@@ -2208,7 +2189,6 @@ void	vga_split_graph_update IFN0()
 void	ega_graph_update IFN0()
 {
 #ifndef NEC_98
-#line 2220
 	register	int	opl = get_offset_per_line();
 	register	int	bpl = get_bytes_per_line();
 
@@ -2424,7 +2404,6 @@ adjust_cursor IFN7(ULONG, dirn, ULONG, tlx, ULONG, tly, ULONG, width,
 				setVideodirty_total(getVideodirty_total() + 1);
 			}
 #endif  //NEC_98
-#line 2426
 }
 
 /*ARGSUSED5*/
@@ -2451,7 +2430,6 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 2452
 
 	if (video_adapter == MDA)
 	{	
@@ -2615,7 +2593,6 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 2615
 	return TRUE;
 }
 
@@ -2639,7 +2616,6 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 2638
 
 	if(video_adapter == MDA)
 	{	
@@ -2756,7 +2732,6 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 2754
 	return TRUE;
 }
 
@@ -2781,7 +2756,6 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 2778
 
 	UNUSED(dummy_arg);
 	
@@ -2921,7 +2895,6 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
 
 	return TRUE;
 #endif  //NEC_98
-#line 2917
 }
 
 /*ARGSUSED5*/
@@ -2941,7 +2914,6 @@ boolean cga_text_scroll_down IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 2936
 
 	if(video_adapter == MDA)
 	{	
@@ -3032,7 +3004,6 @@ boolean cga_text_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3026
 	return TRUE;
 }
 
@@ -3049,7 +3020,6 @@ boolean cga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 3042
 
 	/* Do the host stuff */
 
@@ -3138,7 +3108,6 @@ boolean cga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3130
 	return TRUE;
 }
 
@@ -3155,7 +3124,6 @@ boolean cga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 3146
 
 	/* Do the host stuff */
 
@@ -3246,7 +3214,6 @@ boolean cga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3236
 	return TRUE;
 }
 
@@ -3267,7 +3234,6 @@ boolean vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 3256
 
 	(*update_alg.calc_update)();
 	/* do the host stuff */
@@ -3299,7 +3265,6 @@ boolean vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 3287
 
 	(*update_alg.calc_update)();
 	/* do the host stuff */
@@ -3330,7 +3295,6 @@ boolean v7vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 3317
 
 	(*update_alg.calc_update)();
 	/* do the host stuff */
@@ -3342,7 +3306,6 @@ boolean v7vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3328
 	return(status);
 }
 
@@ -3360,7 +3323,6 @@ boolean v7vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 3345
 
 	(*update_alg.calc_update)();
 	/* do the host stuff */
@@ -3372,7 +3334,6 @@ boolean v7vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3356
 	return(status);
 }
 #endif /* V7VGA */
@@ -3401,7 +3362,6 @@ boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 3388
 
 	(*update_alg.calc_update)();
 	/* do the host stuff */
@@ -3434,7 +3394,6 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 	if ( getVM() )
 	   return FALSE;   /* Don't optimise in V86 Mode */
 #endif
-#line 3420
 
 	(*update_alg.calc_update)();
 
@@ -3503,7 +3462,6 @@ GLOBAL VOID cga_mark_byte IFN1(int, addr)
 
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 3577
 }
 
 GLOBAL VOID cga_mark_word IFN1(int, addr)
@@ -3520,7 +3478,6 @@ GLOBAL VOID cga_mark_word IFN1(int, addr)
 
 	setVideodirty_total(getVideodirty_total() + 2);
 #endif  //NEC_98
-#line 3593
 }
 
 GLOBAL VOID cga_mark_string IFN2(int, laddr, int, haddr)
@@ -3537,7 +3494,6 @@ GLOBAL VOID cga_mark_string IFN2(int, laddr, int, haddr)
 
 	setVideodirty_total(getVideodirty_total() + offset2-offset1+1);
 #endif  //NEC_98
-#line 3609
 }
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
@@ -3563,7 +3519,6 @@ GLOBAL VOID ega_mark_byte IFN1(int, off_in)
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif /* GORE */
 #endif  //NEC_98
-#line 3634
 }
 
 GLOBAL VOID ega_mark_word IFN1(int, addr)
@@ -3588,7 +3543,6 @@ GLOBAL VOID ega_mark_word IFN1(int, addr)
 	setVideodirty_total(getVideodirty_total() + 2);
 #endif /* GORE */
 #endif  //NEC_98
-#line 3658
 }
 
 GLOBAL VOID ega_mark_wfill IFN3(int, laddr, int, haddr, int, col)
@@ -3614,7 +3568,6 @@ GLOBAL VOID ega_mark_wfill IFN3(int, laddr, int, haddr, int, col)
 	setVideodirty_total(getVideodirty_total() + offset2-offset1+1);
 #endif /* GORE */
 #endif  //NEC_98
-#line 3683
 }
 
 GLOBAL VOID ega_mark_string IFN2(int, laddr, int, haddr)
@@ -3637,7 +3590,6 @@ GLOBAL VOID ega_mark_string IFN2(int, laddr, int, haddr)
 	setVideodirty_total(getVideodirty_total() + offset2-offset1+1);
 #endif /* GORE */
 #endif  //NEC_98
-#line 3705
 }
 
 #endif /* EGG */
@@ -3645,7 +3597,6 @@ GLOBAL VOID ega_mark_string IFN2(int, laddr, int, haddr)
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 3712
 
 GLOBAL VOID screen_refresh_required IFN0()
 {
@@ -3826,7 +3777,6 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 #endif /* VGG */
 #endif /* !NTVDM | (NTVDM & !X86GFX) */
 #endif  //NEC_98
-#line 3912
 	}
 
 	curr_mark_type = marking_type;
@@ -3980,7 +3930,6 @@ GLOBAL void enable_gfx_update_routines IFN0()
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 4286
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
