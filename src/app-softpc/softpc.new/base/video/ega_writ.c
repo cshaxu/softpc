@@ -252,7 +252,6 @@ ega_write_term IFN0()
 
 	ega_write_routines_update(WRITE_MODE);
 #endif  //NEC_98
-#line 534
 }
 
 

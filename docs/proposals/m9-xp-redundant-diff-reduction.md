@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P37 verified)
+## Current mirror-diff inventory (P38 verified)
 
-P37 removes 39 redundant line controls and relocates one in ten mirror files.
+P38 removes 83 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28962/-62844/6897 -> +28923/-62844/6879. Historical hunk IDs remain frozen.
++28923/-62844/6879 -> +28840/-62844/6823. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1800,21 +1800,21 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/system/at_dma.c | 136 | 121 | 19 |
 | base/system/cmos.c | 164 | 216 | 23 |
 | base/system/dummy_nt.c | 3 | 7 | 1 |
-| base/system/ica.c | 243 | 528 | 48 |
-| base/system/idetect.c | 21 | 158 | 9 |
-| base/system/illegalp.c | 14 | 233 | 7 |
+| base/system/ica.c | 239 | 528 | 46 |
+| base/system/idetect.c | 20 | 158 | 9 |
+| base/system/illegalp.c | 13 | 233 | 7 |
 | base/system/quick_ev.c | 356 | 179 | 41 |
-| base/system/rom.c | 51 | 259 | 25 |
-| base/system/timer.c | 505 | 762 | 69 |
+| base/system/rom.c | 48 | 259 | 23 |
+| base/system/timer.c | 489 | 762 | 60 |
 | base/system/timestrb.c | 6 | 10 | 4 |
 | base/system/unexp_nt.c | 3 | 8 | 2 |
-| base/video/cga.c | 33 | 284 | 18 |
+| base/video/cga.c | 29 | 284 | 16 |
 | base/video/ega_dmmy.c | 2 | 6 | 1 |
 | base/video/ega_mode.c | 5 | 9 | 4 |
-| base/video/ega_prts.c | 78 | 635 | 45 |
-| base/video/ega_read.c | 55 | 344 | 22 |
-| base/video/ega_vide.c | 153 | 661 | 64 |
-| base/video/ega_writ.c | 33 | 331 | 15 |
+| base/video/ega_prts.c | 49 | 635 | 20 |
+| base/video/ega_read.c | 50 | 344 | 18 |
+| base/video/ega_vide.c | 134 | 661 | 53 |
+| base/video/ega_writ.c | 32 | 331 | 14 |
 | base/video/egawrtm0.c | 22 | 81 | 17 |
 | base/video/egwrtm12.c | 28 | 84 | 20 |
 | base/video/gfx_updt.c | 404 | 3493 | 134 |
@@ -4097,3 +4097,44 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 78.22 s and 15 gates in 8.24 s. Built Dec 11 2026 20:24:11. SHA-256 `d6ad79641c9899c3f370f99dc8fd8fe6d1d8a3797ce2ee50449aad930dfd3a32`
 - x64 passed 182 units in 123.40 s and 15 gates in 10.09 s. Built Dec 11 2026 20:24:07. SHA-256 `dc6421c4dfaa218d7e2c7661f88ab11a950c7571b21a62fd9a432b76b8396930`
+
+## P38 source position verification
+
+Parent 0687e76b. The table identifies physical lines in that parent.
+Every entry removes an XP-absent line directive. The preceding mapping
+already puts the next retained line at the directive operand after
+withdrawal. The comparison checks all withdrawals together within each file.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/system/ica.c | 149, 186, 322, 1868 | 4 | +243/-528/48 | +239/-528/46 |
+| base/system/idetect.c | 327 | 1 | +21/-158/9 | +20/-158/9 |
+| base/system/illegalp.c | 170 | 1 | +14/-233/7 | +13/-233/7 |
+| base/system/rom.c | 76, 460, 470 | 3 | +51/-259/25 | +48/-259/23 |
+| base/system/timer.c | 250, 380, 392, 407, 515, 529, 547, 720, 751, 898, 964, 1009, 1757, 1927, 2368, 2395 | 16 | +505/-762/69 | +489/-762/60 |
+| base/video/cga.c | 351, 1067, 1117, 1257 | 4 | +33/-284/18 | +29/-284/16 |
+| base/video/ega_prts.c | 1199, 1259, 1349, 1542, 1617, 1631, 1691, 1716, 1749, 1777, 2085, 2134, 2151, 2183, 2209, 2233, 2253, 2284, 2299, 2352, 2417, 2437, 2626, 2746, 2798, 2811, 2831, 2967, 2994 | 29 | +78/-635/45 | +49/-635/20 |
+| base/video/ega_read.c | 258, 292, 335, 476, 547 | 5 | +55/-344/22 | +50/-344/18 |
+| base/video/ega_vide.c | 384, 617, 636, 841, 912, 980, 1467, 1556, 1624, 1742, 1794, 1814, 1824, 1866, 1914, 1965, 2013, 2116, 2168 | 19 | +153/-661/64 | +134/-661/53 |
+| base/video/ega_writ.c | 255 | 1 | +33/-331/15 | +32/-331/14 |
+
+For the C files, each site emitted its own scratch pragma immediately
+before the original reset on every actual GCC command. Separate unmarked
+pairs used the same scratch filename and original quote directory.
+All 40 x86/x64 command pairs matched under -E -dD -dI, including
+macro definitions, include directives, filenames and logical positions of
+every nonblank output line after interpreting line markers.
+
+The P37 list still has 117 C positions and four header positions pending.
+
+Ten mirror paths, +0/-83. No tests or non-mirror sources changed.
+83 points removed. XP +28923/-62844/6879 -> +28840/-62844/6823.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 81.79 s and 15 gates in 8.52 s. Built Dec 11 2026 20:34:33. SHA-256 `2f24952328dd846aba9a3ccf7da4b7bfccbc15e543c367a2b759be35812e3569`
+- x64 passed 182 units in 131.60 s and 15 gates in 11.22 s. Built Dec 11 2026 20:34:29. SHA-256 `d0fbac82db40fce3a15cf98be1f720320ec30ae765f9459edebaeb195758fd48`

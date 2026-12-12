@@ -255,7 +255,6 @@ rdm0_byte_ch2 IFN1(ULONG, offset )
 	EasVal = temp;
 #endif
 #endif  //NEC_98
-#line 443
 	return( temp );
 }
 
@@ -289,7 +288,6 @@ rdm0_word_ch2 IFN1(ULONG, offset )
 	EasVal = temp;
 #endif
 #endif  //NEC_98
-#line 476
 	return( temp );
 }
 
@@ -332,7 +330,6 @@ rdm0_string_ch2 IFN3(UTINY *, dest, ULONG, offset, ULONG, count )
 		inc ^= 0x2;
     }
 #endif  //NEC_98
-#line 518
 }
 
 /* Used to correct writes to M when in mode 1 */
@@ -473,7 +470,6 @@ rdm1_string_ch2 IFN3(UTINY *, dest, ULONG, offset, ULONG, count )	/* used to cor
 							        & (( *(p23 + offset) ^ comp2 ) | dont_care2 ));
 	}
 #endif  //NEC_98
-#line 658
 }
 
 #ifdef SEGMENTATION
@@ -544,7 +540,6 @@ update_shift_count IFN0()
 #endif	/* VGG */
 	}
 #endif  //NEC_98
-#line 767
 }
 
 void

@@ -247,7 +247,6 @@ typedef struct {
         int             guessesPerHostTick;     /* How often per host tick are we forced to guess? */
         int             guessesSoFar;           /* How many times have we guessed so far? */
 #endif
-#line 262
 
         unsigned int    delay;
 
@@ -377,7 +376,6 @@ LOCAL void issueIREQ0 IPT1(unsigned int, n);
 LOCAL unsigned long guess IPT0();
 LOCAL void throwaway IPT0();
 #endif
-#line 391
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #else
@@ -389,7 +387,6 @@ LOCAL void getIdealTime IPT1(struct host_timeval *, t);
 LOCAL void getHostSysTime IPT1(struct host_timeval *, t);
 LOCAL void checktimelock IPT0();
 #endif
-#line 402
 LOCAL void setTriggerCond IPT0();
 LOCAL void WtComplete IPT0();
 LOCAL void counter_init IPT1(COUNTER_UNIT *, p);
@@ -404,7 +401,6 @@ IBOOL active_int_event = FALSE; /* current quick_event for timer queue */
 IU32 more_timer_mult = 0;       /* additions to timer int queue */
 IU32 timer_multiple_delay = 0;  /* us delay to next timer queue elem */
 #endif
-#line 416
 
 #if defined(NTVDM)
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -512,7 +508,6 @@ SWTMR_init_funcptrs IFN0()
                 adj_n_real_mode_ticks_before_full_speed = n_rm_instrs_before_full_speed / adj_instrs_per_tick;
         }
 #endif
-#line 554
 }
 
 void
@@ -526,7 +521,6 @@ SWTMR_time_tick IFN0()
     /* this is done in Nt's host heartbeat */
     IDLE_tick();
 #endif
-#line 567
 
     /*
      * Interrupt routine - called from time_strobe event/signal handler.
@@ -544,7 +538,6 @@ SWTMR_time_tick IFN0()
         return;
     }
 #endif
-#line 584
 
     /* ideal time goes up by the number of timer clocks
      * equivalent to the interval between calls to 'time_tick'
@@ -717,7 +710,6 @@ GLOBAL ULONG get_DOS_ticks IFN0()
         return( timers[0].Count );
 }
 #endif /* NTVDM */
-#line 772
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -748,7 +740,6 @@ LOCAL void checktimelock IFN0()
         }
 }
 #endif
-#line 825
 
 /*
  *      emulate the 8253 chip.
@@ -895,7 +886,6 @@ LOCAL void controlWordReg IFN1(half_word, cwd)
                         pcu->microtick = 0;
                         pcu->saveCount = 0;
 #endif
-#line 971
 
                         m  = (cwd & 0xe)  >> 1;
                         if(m > 5)m -= 4; /* Modes 6 and 7 don't exist - they are intepreted as modes 2 and 3 */
@@ -961,7 +951,6 @@ LOCAL void loadCounter IFN0()
 #ifndef NTVDM
         IU32 maxback;
 #endif
-#line 1036
 
         /* set counter */
         /* get correct modulo to use for counter calculations */
@@ -1006,7 +995,6 @@ LOCAL void loadCounter IFN0()
                         max_backlog = maxback;
                 }
 #endif
-#line 1080
 
         }
 
@@ -1754,7 +1742,6 @@ LOCAL void updateCounter IFN0()
     unsigned long nticks;
     struct host_timeval now;
 #endif /* NTVDM */
-#line 1868
     unsigned long wrap;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -1924,7 +1911,6 @@ LOCAL void timer_multiple_ints IFN1(long, num_ints)
 
 }
 #endif
-#line 2237
 
 
 LOCAL void issueIREQ0 IFN1(unsigned int, n)
@@ -2365,7 +2351,6 @@ LOCAL void IdealTimeInit IFN0()
     getHostSysTime(&idealtime);
         ticksPerIdealInterval = (idealInterval * TIMER_CLOCK_DENOM) / TIMER_CLOCK_NUMER;
 #endif
-#line 2876
 }
 #endif   //NEC_98
 
@@ -2392,7 +2377,6 @@ LOCAL void counter_init IFN1(COUNTER_UNIT *, p)
         p->guessesPerHostTick = p->guessesSoFar = 2;            /* Handy to count from 2! */
         p->timeFrig = ticksPerIdealInterval / p->guessesPerHostTick;
 #endif
-#line 2903
 }
 
 #if !defined (NTVDM)

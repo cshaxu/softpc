@@ -324,7 +324,6 @@ int event;
 	if (!ienabled)
             return;
 #endif
-#line 455
 
 	switch (event)
 	{

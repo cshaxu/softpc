@@ -348,7 +348,6 @@ else
 
 	*value = 0x00;
 #endif   //NEC_98
-#line 375
 }
 
 
@@ -1064,7 +1063,6 @@ static void set_cga_palette     IFN2(int, screen_mode, int, res)
 	host_set_palette(cga_graph_high,2);
     }
 #endif   //NEC_98
-#line 1090
 }
 
 static void update_cursor_shape IFN0()
@@ -1114,7 +1112,6 @@ static void update_cursor_shape IFN0()
 	host_cursor_size_changed(Ra_cursor_start, Rb_cursor_end);
 
 #endif   //NEC_98
-#line 1139
 }
 
 #if !defined(EGG) && !defined(A3CPU) && !defined(A2CPU) && !defined(C_VID) && !defined(A_VID)
@@ -1254,7 +1251,6 @@ void cga_term   IFN0()
 	cga_screen_buf = 0;
     }
 #endif   //NEC_98
-#line 1490
 }
 
 

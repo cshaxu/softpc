@@ -146,7 +146,6 @@
 #define HOOKED_IRETS    /* switch on IRET hooks */
 #endif
 #endif
-#line 153
 
 /*
  * SoftPC include files
@@ -183,7 +182,6 @@ void (*ica_hw_interrupt_func) IPT3(IU32, adapter, IU32, line_no,
 	IS32, call_count);
 void (*ica_clear_int_func) IPT2(IU32, adapter, IU32, line_no);
 #endif
-#line 186
 
 #if defined (CPU_40_STYLE) || defined (NTVDM)
 #define ICA_INTACK_REJECT       -1
@@ -319,7 +317,6 @@ SWPIC_init_funcptrs IFN0()
 	ica_clear_int_func		= SWPIC_clear_int;
 }
 #endif
-#line 384
 
 /*
  *	Please note that ica_eoi is called by SUN_VA code and thus needs to
@@ -1865,7 +1862,6 @@ void ica0_init IFN0()
 #endif
 
 #endif  /* !NTVDM */
-#line 2133
 
 }
 

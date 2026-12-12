@@ -1196,7 +1196,6 @@ LOCAL void	do_new_cursor IFN0()
 
 	base_cursor_shape_changed();
 #endif   //NEC_98
-#line 1729
 }
 
 /*
@@ -1256,7 +1255,6 @@ LOCAL void	do_chain_majority_decision IFN0()
 
 	current_votes = new_votes;
 #endif   //NEC_98
-#line 1788
 }
 
 
@@ -1346,7 +1344,6 @@ update_banking IFN0()
 
 	set_banking( rd_bank, wrt_bank );
 #endif  //NEC_98
-#line 1878
 }
 
 #if defined(NEC_98)
@@ -1539,7 +1536,6 @@ void	ega_init IFN0()
 	timer_video_enabled = TRUE;
 
 #endif  //NEC_98
-#line 2085
 }
 
 void	ega_term IFN0()
@@ -1614,7 +1610,6 @@ int	index;
 	ega_read_term();
 	ega_write_term();
 #endif  //NEC_98
-#line 2159
 }
 
 LOCAL void	ega_seq_outb_index IFN2(io_addr, port, half_word, value)
@@ -1628,7 +1623,6 @@ LOCAL void	ega_seq_outb_index IFN2(io_addr, port, half_word, value)
 	NON_PROD(sequencer.address.as.abyte = value);
 	io_redefine_outb(EGA_SEQ_ADAP_DATA,ega_seq_regs[value & 7]);
 #endif  //NEC_98
-#line 2172
 }
 
 /* Snapshot port ABI: this receiver owns reset even when VGA ports are used. */
@@ -1688,7 +1682,6 @@ register unsigned dot_clock;
 		flag_mode_change_required();
 	}
 #endif  //NEC_98
-#line 2223
 }
 
 void	ega_seq_map_mask IFN2(io_addr, port, half_word, value)
@@ -1713,7 +1706,6 @@ void	ega_seq_map_mask IFN2(io_addr, port, half_word, value)
 
 	ega_write_routines_update(PLANES_ENABLED);
 #endif  //NEC_98
-#line 2247
 }
 
 void	ega_seq_char_map IFN2(io_addr, port, half_word, value)
@@ -1746,7 +1738,6 @@ register unsigned map_selects;
 		flag_mode_change_required();
 	}
 #endif  //NEC_98
-#line 2279
 }
 
 void	ega_seq_mem_mode IFN2(io_addr, port, half_word, value)
@@ -1774,7 +1765,6 @@ void	ega_seq_mem_mode IFN2(io_addr, port, half_word, value)
 
 	assert1(sequencer.memory_mode.as_bfld.extended_memory == 1,"Someone is trying to set extended memory to 0 (reg=%x)",value);
 #endif  //NEC_98
-#line 2306
 }
 
 LOCAL void	ega_crtc_outb IFN2(io_addr, port, half_word, value)
@@ -2082,7 +2072,6 @@ LOCAL void	ega_crtc_outb IFN2(io_addr, port, half_word, value)
 			break;
 	}
 #endif  //NEC_98
-#line 2613
 }
 
 LOCAL void	ega_crtc_inb IFN2(io_addr, port, half_word *, value)
@@ -2131,7 +2120,6 @@ LOCAL void	ega_crtc_inb IFN2(io_addr, port, half_word *, value)
 			break;
 	}
 #endif  //NEC_98
-#line 2661
 }
 
 
@@ -2148,7 +2136,6 @@ void	ega_gc_outb_index IFN2(io_addr, port, half_word, value)
 	io_redefine_outb(EGA_GC_ADAP_DATA,ega_gc_regs[value & 15]);
 	Cpu_define_outb(EGA_GC_ADAP_DATA,ega_gc_regs_cpu[value & 15]);
 #endif  //NEC_98
-#line 2677
 }
 
 
@@ -2180,7 +2167,6 @@ GLOBAL VOID ega_gc_outw IFN2(io_addr, port, word, outval)
 
 	(*(ega_gc_regs[value]))((IU16)(port+1), temp.byte.high);
 #endif  //NEC_98
-#line 2708
 }
 
 
@@ -2206,7 +2192,6 @@ register unsigned set_reset;
 		ega_write_routines_update(SET_RESET);
 	}
 #endif  //NEC_98
-#line 2733
 }
 
 void	ega_gc_enable_set IFN2(io_addr, port, half_word, value)
@@ -2230,7 +2215,6 @@ register unsigned en_set_reset;
 		ega_write_routines_update(ENABLE_SET_RESET);
 	}
 #endif  //NEC_98
-#line 2756
 }
 
 void	ega_gc_compare IFN2(io_addr, port, half_word, value)
@@ -2250,7 +2234,6 @@ register unsigned colour_compare;
 		if (read_state.mode == 1) ega_read_routines_update();
 	}
 #endif  //NEC_98
-#line 2775
 }
 
 void	ega_gc_rotate IFN2(io_addr, port, half_word, value)
@@ -2281,7 +2264,6 @@ void	ega_gc_rotate IFN2(io_addr, port, half_word, value)
 	EGA_CPU.fun_or_protection = (value != 0) || write_state.bp;
 	graphics_controller.data_rotate.as.abyte = value;
 #endif  //NEC_98
-#line 2805
 }
 
 void	ega_gc_read_map IFN2(io_addr, port, half_word, value)
@@ -2296,7 +2278,6 @@ void	ega_gc_read_map IFN2(io_addr, port, half_word, value)
 
 	update_shift_count();
 #endif  //NEC_98
-#line 2819
 }
 
 void	ega_gc_mode IFN2(io_addr, port, half_word, value)
@@ -2349,7 +2330,6 @@ MODE new_mode;
 
 	assert0(graphics_controller.mode.as_bfld.test_condition == 0,"Test conditon set");
 #endif  //NEC_98
-#line 2871
 }
 
 void	ega_gc_misc IFN2(io_addr, port, half_word, value)
@@ -2414,7 +2394,6 @@ register unsigned memory_map;
 
 	do_chain_majority_decision();
 #endif  //NEC_98
-#line 2935
 }
 
 void	ega_gc_dont_care IFN2(io_addr, port, half_word, value)
@@ -2434,7 +2413,6 @@ register unsigned colour_dont_care;
 		if (read_state.mode == 1) ega_read_routines_update();
 	}
 #endif  //NEC_98
-#line 2954
 }
 
 /*
@@ -2623,7 +2601,6 @@ LOCAL void	ega_index_invalid IFN2(io_addr, port, half_word, value)
 	note_entrance2("ega_index_invalid(%x,%x)", port, value);
 	assert1(NO,"Invalid index %d",graphics_controller.address.as_bfld.index);
 #endif  //NEC_98
-#line 3149
 }
 
 LOCAL void	ega_ac_outb IFN2(io_addr, port, half_word, value)
@@ -2743,7 +2720,6 @@ LOCAL void	ega_ac_outb IFN2(io_addr, port, half_word, value)
 		}
 	}
 #endif  //NEC_98
-#line 3268
 }
 
 LOCAL void	ega_misc_outb IFN2(io_addr, port, half_word, value)
@@ -2795,7 +2771,6 @@ MISC_OUTPUT_REG new;
 	 * so that correct switch setting can be returned.
 	 */
 #endif  //NEC_98
-#line 3319
 }
 
 LOCAL void	ega_feat_outb IFN2(io_addr, port, half_word, value)
@@ -2808,7 +2783,6 @@ LOCAL void	ega_feat_outb IFN2(io_addr, port, half_word, value)
 	note_entrance2("ega_feat_outb(%x,%x)", port, value);
 	NON_PROD(feature_control_register.as.abyte = value);
 #endif  //NEC_98
-#line 3331
 }
 
 LOCAL void	ega_ipstat0_inb IFN2(io_addr, port, half_word *, value)
@@ -2828,7 +2802,6 @@ LOCAL void	ega_ipstat0_inb IFN2(io_addr, port, half_word *, value)
 	*value = (half_word)input_status_register_zero.as.abyte;
 	note_entrance1("returning %x",*value);
 #endif  //NEC_98
-#line 3350
 }
 
 LOCAL void	ega_ipstat1_inb IFN2(io_addr, port, half_word *, value)
@@ -2964,7 +2937,6 @@ LOCAL void	ega_ipstat1_inb IFN2(io_addr, port, half_word *, value)
     }
     note_entrance1("returning %x",*value);
 #endif  //NEC_98
-#line 3485
 }
 
 LOCAL	void	vote_ega_mode IFN0()
@@ -2991,7 +2963,6 @@ LOCAL	void	vote_ega_mode IFN0()
 	}
 	old_votes = votes;
 #endif  //NEC_98
-#line 3511
 }
 
 #ifdef HUNTER

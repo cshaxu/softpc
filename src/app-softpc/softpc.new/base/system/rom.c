@@ -73,7 +73,6 @@
 #endif /* V7VGAROM_FILENAME */
 
 #endif   //NEC_98
-#line 86
 
 #ifdef 	GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
@@ -457,7 +456,6 @@ GLOBAL void search_for_roms IFN0()
                                 EXPANSION_ROM_END, EXPANSION_ROM_INCREMENT);
 #endif 		/* GISP_SVGA */
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */
-#line 617
 }
 
 
@@ -467,7 +465,6 @@ GLOBAL void rom_checksum IFN0()
 	patchCheckSum(BIOS_START, PC_MEM_SIZE - BIOS_START,
 				0xfffff - BIOS_START);
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */
-#line 626
 }
 
 GLOBAL VOID patch_rom IFN2(sys_addr, addr, half_word, val)
