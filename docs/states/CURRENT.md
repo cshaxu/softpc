@@ -2,28 +2,28 @@
 
 ## Current Work
 
-M9 T102 S1 is verified and awaits owner review. Td S25 awaits acceptance.
+M9 Td S26 is active. T102 S1 awaits owner review.
 
-## M9 T102 S1 Packet
+## M9 Td S26 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New |
-| Admission And Approval | Owner authorized the symbolic call after preprocessing confirms its value. |
-| Objective | Use the CCPU hardware interrupt enum and exercise host delivery on both guest profiles. |
-| Non-goals | No mirror, ABI, build definition, configuration or media edits. |
-| Reference Baseline | 692f23d0, i386 Release. |
-| Candidate Proposal | [Hardware acknowledgement](../proposals/m9-hardware-acknowledgement.md) |
-| Files And ABI Surface | Compat platform.c and cpu_profile_smoke.c, existing host_set_hw_int interface. |
-| Applicable Rules | Execution, architecture, coding and documentation. |
-| Verification | Preprocess every host implementation, run both CPU profile tests and IRQ, cached x86 build twice, stale timestamp rejection, publication, unit and checks. |
-| Expected Markers | Enum 2, one acknowledgement, no dispatch for -1, exact dispatch for 0 and 255, request consumed. |
-| Asset Needs | S1 owns build/t102-s1 and publish-transaction. Logged jobs with exit codes, one hour, 15 minutes idle, 1 GiB. |
-| Reporting Requirements | Macro scope, test results, release identity and source diff. |
-| Stop Conditions | Conflicting active enum, unexpected dispatch or unrelated edits to owned paths. |
-| Exit Criteria | Verified small five and owner review. |
-| Original Owner Request | 若所有支持配置的预处理结果均确认 CPU_HW_INT 正确解析为 cpuint_c.h 的枚举值 2，请直接恢复符号引用。 |
-| Similar-Issue Sweep | Inspect numeric CPU_INT_TYPE casts and interrupt calls in production and tests. |
+| Identifier Mode | Governance |
+| Admission And Approval | Owner accepts Td S25 and orders a single documentation cleanup. |
+| Objective | Reconcile S25, two retired TODO entries and the delivered Win95 optimization. |
+| Non-goals | No code, INI, performance rerun, T102 acceptance or new implementation task. |
+| Reference Baseline | 6168ad27 and the historical deliveries. |
+| Candidate Proposal | [Review](../proposals/m9-record-reconciliation.md) |
+| Files And ABI Surface | Documentation and the owner-supplied SCP9 snapshot, unchanged bytes. No ABI change. |
+| Applicable Rules | Execution and documentation. |
+| Verification | Inspect commits and storage templates, check links, governance and residue. |
+| Expected Markers | S25 accepted, empty TODO, no open S20 optimization. |
+| Asset Needs | No media or disposable fixtures. |
+| Reporting Requirements | Record owner decisions, evidence and outstanding scope. |
+| Stop Conditions | Conflicting edits or missing delivery evidence. |
+| Exit Criteria | Verified documentation and restored T102 S1 review. |
+| Original Owner Request | 作为一个Td来处理这些事务。 |
+| Similar-Issue Sweep | Check queue, proposals, history links and status for stale claims. |
 
 ## Current Technical Baseline
 
@@ -44,6 +44,6 @@ Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 
 ## Recent Governance
 
+- [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
-- Td S25 script migration is verified, awaiting owner acceptance; see Queue.

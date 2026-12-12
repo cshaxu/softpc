@@ -45,5 +45,4 @@ passed. Rebuild timestamp controls and published digests matched. The
 P58 delta was seven production files, +16/-40 and no test changes. The
 whole task interval ac9d8dc8..9c90597b covers 338 src/test files,
 +12557/-11945, net +612 using git diff --shortstat. This is separate
-from the [XP metric](M9-T100-S23-reduction.md). The existing Console
-startup issue stays in TODO. The separate Td S25 is unaffected.
+from the [XP metric](M9-T100-S23-reduction.md).

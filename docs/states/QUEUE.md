@@ -5,29 +5,23 @@ allocates a numeric task identifier.
 
 ## Ordered candidates
 
-1. [Runtime performance investigation](../proposals/m9-runtime-performance-investigation.md):
-   remaining mouse-refresh/presentation and broader snapshot profiling.
-   T100 S16 closed after GDP lookup, executor reads, frame conversion,
-   verification/capture batching and debug-binding optimization. Owner orders
-   its remaining work as S18 after the now-closed S17 Win98 investigation; see the
-   [T100 S ordering](../proposals/m9-xp-mirror-original-first-audit.md#owner-ordered-continuation-after-s16).
-   The broader future T remains unadmitted and unnumbered; do not duplicate
-   already assigned S18 work when revisiting that candidate. S18 is owner-closed
-   after demand-bound snapshot observation delivery 7d02b783;
-   S17 closed with the broader WELCOME/PIT repair declined.
+1. [Runtime performance investigation](../proposals/m9-runtime-performance-investigation.md)
+   covers mouse-triggered refresh, presentation and snapshot I/O.
 
 ## Previously admitted
+
+T102 S1 [hardware acknowledgement](../proposals/m9-hardware-acknowledgement.md) awaits owner review.
+
+Td S25 [maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md)
+is accepted and closed.
 
 T101 [XP reduction on x86](../proposals/m9-x86-xp-reduction.md) closed
 through S16. See the [completion audit](../history/M9-T101-completion-audit.md).
 
-T100 is owner-closed through [S23](../history/M9-T100-S23-reduction.md).
-The [completion audit](../history/M9-T100-completion-audit.md) records
-the remaining [S19 investigation](../proposals/m9-desktop-startup-hang.md)
-and delivered [S21 calibration](../proposals/m9-xp-quick-event-calibration.md).
-
-Td S25 [script migration](../proposals/m9-maintenance-script-migration.md)
-is verified and still awaiting owner acceptance; it is not a new candidate.
+T100 [XP mirror review](../proposals/m9-xp-mirror-original-first-audit.md) closed through [S23](../history/M9-T100-S23-reduction.md).
+The [completion audit](../history/M9-T100-completion-audit.md) includes
+the [S20 Win95 256-colour optimization](../history/M9-T100-S20-cvid-local-storage.md)
+and [S21 calibration](../proposals/m9-xp-quick-event-calibration.md).
 
 Owner closes Td S22 [build-cache governance](../history/M9-Td-S22-build-cache-governance.md).
 It is not an outstanding candidate or active task.

@@ -544,7 +544,7 @@ counted as independent removable U0 blocks.
 
 Restoring the original IFN1 use in vglfunc.c fails GCC declaration
 parsing. Removing the local BIGWIN undef in nt_cga.c selects excluded
-bodies. Keep both. The prior [array measurements](m9-runtime-performance-investigation.md#measured-stack-array-candidate)
+bodies. Keep both. The prior [array measurements](../history/M9-T100-runtime-performance-evidence.md#measured-stack-array-candidate)
 support local storage in the measured access paths. They do not establish
 an individual speedup for each rule or a guest-wide performance gain.
 

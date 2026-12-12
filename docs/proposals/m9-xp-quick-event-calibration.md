@@ -35,7 +35,7 @@ and independent S20 optimization remain unchanged during research.
   a defect. Its identity candidate remains a diagnostic control, not an
   approved production repair.
 - S19's IRQ recursion and near-stage save/reload evidence is retained in its
-  [investigation](m9-desktop-startup-hang.md). Those runs predate S20's changes;
+  [investigation](../history/M9-T100-S19-desktop-startup-investigation-proposal.md). Those runs predate S20's changes;
   do not claim they qualify the newer baseline or dynamic calibration.
 - Rechecking reset.c finds soft_reset set to one during BIOS initialization.
   Therefore the recalibrator's !soft_reset guard does not prove the user must

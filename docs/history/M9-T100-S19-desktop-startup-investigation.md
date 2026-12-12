@@ -1,9 +1,7 @@
 # M9 T100 S19 Retained Desktop Startup Investigation
 
-S19 is not closed and no repair or acceptance is claimed. On 2026-12-11 the
-owner admits the separate measured C-VID optimization as S20 in the main
-worktree. Preserve this earlier admission and the independent investigation
-files; do not fold its unfinished findings into S20.
+The owner retired this investigation from the backlog in Td S26.
+The observations below record the investigation at the time of S19.
 
 ## Retained S19 admission (not the active packet)
 
@@ -14,7 +12,7 @@ files; do not fold its unfinished findings into S20.
 | Objective | Reproduce and distinguish guest execution stall, input failure and native worker blockage; identify cause and minimal repair. |
 | Non-goals | No original guest/config/media mutation, Computer Use, speculative PIT redesign, optimization expansion or unapproved mirror diff growth. Owner additionally authorizes a disposable disk-copy experiment disabling the guest floppy driver; no guest binary patching. |
 | Reference Baseline | 7d02b783bd3306befff669bcee09657d9c3e5fed; supplied x64 EXE hash equals published release. |
-| Candidate Proposal | [Desktop startup hang](../proposals/m9-desktop-startup-hang.md). |
+| Candidate Proposal | [Desktop startup hang](M9-T100-S19-desktop-startup-investigation-proposal.md). |
 | Files And ABI Surface | Read actual Machine/Compat/guest execution paths; task-local native probes only until a failing path is established. |
 | Applicable Rules | Execution, architecture, coding, documentation and source/research policy. |
 | Verification | Reproduce on supplied media through disposable overlay; inspect execution/input/thread state; compare prior release where applicable. Qualify any admitted fix with focused and dual full regression. |

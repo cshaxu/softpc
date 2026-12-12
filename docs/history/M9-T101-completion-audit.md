@@ -60,8 +60,7 @@ Published SHA-256
 `74bfb0a64589c10fe00ec6311b1d356439669d55351afdc894e03161c8362ed7`.
 The independently distributed Win95 executable matched. No INI changes.
 
-The [Queue](../states/QUEUE.md) keeps the separate performance candidate
-and Td S25 acceptance. The [TODO](../states/TODO.md) retains Console
-startup and guest desktop investigations. Neither is a T101 admission.
+At T101 closure the performance candidate and Td S25 acceptance were
+separate. See [Queue](../states/QUEUE.md) for their current dispositions.
 The peer can independently verify the four latch-mode reversions. This
 task did not modify or qualify the peer. No further T101 step is active.

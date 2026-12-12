@@ -953,8 +953,7 @@ The documentation-governance, whitespace and build-residue checks pass.
 The baseline-to-delivery diff touches documentation only. Source and tests,
 including all eight shared trees and the XP mirror, package binaries and build
 wiring are unchanged. No new build, runtime test or speed measurement is
-required for this audit-only delivery. Td S25 remains awaiting acceptance and
-T100 remains open.
+required for this audit-only delivery. At this checkpoint T100 was open and Td S25 awaited acceptance.
 
 ### S8 P2 counter-review
 
@@ -1133,8 +1132,7 @@ Generated statements retain original trailing whitespace rather than formatting
 the mirror. Non-mirror whitespace checks and the manifest/source-boundary gates
 pass. The six source hash changes are the entire new mirror footprint.
 
-S9 is delivered for owner acceptance, not closed. T100 remains open and Td S25
-acceptance is unchanged. Scratch controls/logs are summarized here and removed
+S9 is delivered for owner acceptance, not closed. T100 remained open at this checkpoint. Scratch controls/logs are summarized here and removed
 before delivery; caches remain. No new DOS/Win3.1/Win95 interactive acceptance
 is claimed beyond the identified register/SAS and existing integration tests.
 

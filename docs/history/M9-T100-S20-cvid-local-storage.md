@@ -1,7 +1,7 @@
 # M9 T100 S20 Retained Delivery
 
 Owner accepts and closes S20 P1 at 27146290 on 2026-12-11:
-"S20记得完成收口，因为验收通过。然后S21开始执行，请你自行设定合理目标来做". The [delivery evidence](../proposals/m9-runtime-performance-investigation.md#delivery)
+"S20记得完成收口，因为验收通过。然后S21开始执行，请你自行设定合理目标来做". The [delivery evidence](M9-T100-runtime-performance-evidence.md#delivery)
 remains authoritative for its results.
 
 ## Retained S20 admission (not active)
@@ -13,7 +13,7 @@ remains authoritative for its results.
 | Objective | Remove per-rule LocalIUH heap allocation through invocation-owned arrays while preserving original device and continuation semantics. |
 | Non-goals | No allocator pool, new ABI, runtime branch, shared-package change, guest/INI mutation, Computer Use or unrelated S19 repair. |
 | Reference Baseline | ca0f063e; production 7d02b783. |
-| Candidate Proposal | [Measured candidate](../proposals/m9-runtime-performance-investigation.md#measured-stack-array-candidate). |
+| Candidate Proposal | [Measured candidate](M9-T100-runtime-performance-evidence.md#measured-stack-array-candidate). |
 | Files And ABI Surface | 31 sevid files, mirror manifest, source regression gate and task documentation; no public ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source/research policy; owner-admitted mirror performance boundary. |
 | Verification | Source equivalence to measured candidate, static negative controls, dual focused/full background and isolated native/package regression, binary/hash publication checks. |
