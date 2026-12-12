@@ -2,7 +2,6 @@
 #include "host_def.h"
 
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )
-#line 5
 
 /*
  * SoftPC Revision 3.0

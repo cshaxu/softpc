@@ -136,7 +136,6 @@ c_getEFLAGS IFN0()
 #ifdef SPC486
    flags = flags | GET_AC() << 18;
 #endif /* SPC486 */
-#line 139
 
    return flags;
    }

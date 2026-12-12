@@ -77,7 +77,6 @@ IFN3(
 #ifdef	SPC486
       if ((entry->AR & ACCESSED) == 0)
 #endif	/* SPC486 */
-#line 80
 	 spr_write_byte(descr_addr+5, (IU8)entry->AR | ACCESSED);
       entry->AR |= ACCESSED;
 

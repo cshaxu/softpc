@@ -17,7 +17,6 @@
 
 
 #ifndef NEC_98
-#line 20
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif

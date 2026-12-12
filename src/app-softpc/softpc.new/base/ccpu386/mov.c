@@ -94,7 +94,6 @@ IFN2(
 #define CR0_VALID_BITS 0xe005003f
 #define CR3_VALID_BITS 0xfffff018
 #else
-#line 97
 #define CR0_VALID_BITS 0x8000001f
 #define CR3_VALID_BITS 0xfffff000
 #endif /* SPC486 */

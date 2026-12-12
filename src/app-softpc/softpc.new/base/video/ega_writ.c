@@ -2,7 +2,6 @@
 #include "host_def.h"
 
 #if !(defined(NTVDM) && defined(MONITOR))
-#line 5
 
 /*			INSIGNIA (SUB)MODULE SPECIFICATION
 			-----------------------------

@@ -1618,24 +1618,28 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P15 verified)
+## Current mirror-diff inventory (P16 verified)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified code/test paths before each small-five delivery. P15 has six mirror sources, two Compat files and two tests changed, ten of ten. This is a current
-count, not whole-mirror acceptance.
+ten modified code/test paths before each small-five delivery. P15 delivered ten
+paths. P16 reaches nine mirror sources and one check script, ten of ten. Its 17
+zeroing withdrawals preserve line counts; seven redundant line controls remove
+seven XP-added lines and six context-3 hunks. This is a
+current count, not whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
 necessity; a file's category or its presence in this table is no retention proof.
 Historical frozen hunk IDs above do not change when current hunks regroup.
 
 All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89:
-258 remain byte-equal after LF normalization; 218 differ. The identical paths
+259 remain byte-equal after LF normalization; 217 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P14 -> current worktree:
-+29911/-62898/6944 -> +29895/-62898/6944. Ten checks and one success-only return contract are withdrawn,
-sixteen fewer XP-added lines, unchanged XP-deleted lines and context-3 hunks.
-Ten code/test files are delivered with small five. Initial eight focused cases passed;
-both full cached builds, 182 units and 15 gates per architecture pass.
+whitespace-ignore option. Whole-mirror P15 -> current worktree:
++29895/-62898/6944 -> +29888/-62898/6938. P16 withdraws 17 zeroing points
+and seven redundant line controls. c_seg.c is now exactly XP after LF normalization.
+Initial 12 focused cases and 28 preprocessing comparisons pass. Both full
+cached builds and all 394 unit/gate cases pass. Fresh dual EXEs are published
+and hash-verified; the independent P16 delivers this batch.
 Earlier frozen point proofs and unresolved obligations remain separate.
 
 | Mirror path | XP-added lines | XP-deleted lines | Context-3 hunks |
@@ -1650,7 +1654,7 @@ Earlier frozen point proofs and unresolved obligations remain separate.
 | base/bios/tape_io.c | 33 | 254 | 15 |
 | base/ccpu386/bound.c | 2 | 5 | 1 |
 | base/ccpu386/c-files | 0 | 3 | 3 |
-| base/ccpu386/c_bsic.c | 2 | 1 | 2 |
+| base/ccpu386/c_bsic.c | 1 | 1 | 1 |
 | base/ccpu386/c_bsic.h | 1 | 0 | 1 |
 | base/ccpu386/c_debug.c | 47 | 0 | 4 |
 | base/ccpu386/c_debug.h | 3 | 0 | 1 |
@@ -1663,7 +1667,6 @@ Earlier frozen point proofs and unresolved obligations remain separate.
 | base/ccpu386/c_page.h | 2 | 23 | 1 |
 | base/ccpu386/c_reg.c | 2 | 11 | 1 |
 | base/ccpu386/c_reg.h | 2 | 14 | 1 |
-| base/ccpu386/c_seg.c | 1 | 0 | 1 |
 | base/ccpu386/c_stack.c | 8 | 131 | 4 |
 | base/ccpu386/c_stack.h | 4 | 12 | 2 |
 | base/ccpu386/c_tlb.c | 66 | 107 | 5 |
@@ -1686,7 +1689,7 @@ Earlier frozen point proofs and unresolved obligations remain separate.
 | base/ccpu386/lidt.c | 4 | 6 | 2 |
 | base/ccpu386/lldt.c | 2 | 1 | 1 |
 | base/ccpu386/lxs.c | 10 | 20 | 5 |
-| base/ccpu386/mov.c | 6 | 0 | 2 |
+| base/ccpu386/mov.c | 5 | 0 | 1 |
 | base/ccpu386/ntstubs.c | 6 | 8 | 2 |
 | base/ccpu386/ntthread.c | 21 | 2 | 3 |
 | base/ccpu386/out.c | 2 | 3 | 1 |
@@ -1814,13 +1817,13 @@ Earlier frozen point proofs and unresolved obligations remain separate.
 | base/system/timer.c | 579 | 762 | 64 |
 | base/system/timestrb.c | 7 | 10 | 4 |
 | base/system/unexp_nt.c | 4 | 8 | 2 |
-| base/video/cga.c | 43 | 284 | 20 |
+| base/video/cga.c | 42 | 284 | 19 |
 | base/video/ega_dmmy.c | 2 | 6 | 1 |
 | base/video/ega_mode.c | 8 | 9 | 4 |
 | base/video/ega_prts.c | 118 | 635 | 49 |
-| base/video/ega_read.c | 76 | 344 | 28 |
+| base/video/ega_read.c | 75 | 344 | 27 |
 | base/video/ega_vide.c | 202 | 661 | 66 |
-| base/video/ega_writ.c | 41 | 331 | 17 |
+| base/video/ega_writ.c | 40 | 331 | 16 |
 | base/video/egawrtm0.c | 32 | 81 | 17 |
 | base/video/egwrtm12.c | 33 | 84 | 20 |
 | base/video/gfx_updt.c | 568 | 3560 | 139 |
@@ -1831,7 +1834,7 @@ Earlier frozen point proofs and unresolved obligations remain separate.
 | base/video/vga_prts.c | 313 | 498 | 72 |
 | base/video/vga_vide.c | 72 | 101 | 25 |
 | base/video/video.c | 289 | 2990 | 75 |
-| base/video/video_io.c | 8 | 54 | 3 |
+| base/video/video_io.c | 7 | 54 | 3 |
 | host/inc/cfpu_def.h | 15 | 94 | 4 |
 | host/inc/error.h | 5 | 31 | 3 |
 | host/inc/host_cpu.h | 17 | 182 | 9 |
@@ -2571,3 +2574,249 @@ governance and whitespace checks pass. P15 is the independent implementation
 delivery; S23 and T100 stay open and the next ten-file accumulation starts
 after this batch. Owned jobs finish before scratch cleanup; other sessions'
 changes and build children remain untouched.
+
+
+## P16 generated local zeroing: first three-file stage
+
+Baseline 88c9d277. This follows the expanded all-difference scope. Current
+other-session changes in Compat lifecycle and its test are excluded. The
+34 generated files contain 262 memset sites before this stage. A bounded
+source scan identifies 21 root entries with no native-width local-slot access;
+that is a candidate filter, not proof. Full byte-use/control-flow review proves
+14 of those entries do not read any initialized-by-memset byte before writing
+it independently. Seven other candidates remain unresolved; no inference is
+made for the other 241 zeroing sites from this filter.
+
+### Removed points and concrete byte ownership
+
+| File / root entries | Complete local write-before-read evidence |
+| --- | --- |
+| sevid000.c S_2095_RdMode0UnchainedByteRead | Slot 0 gets all four offset bytes from r3 before its shift; slot 1 gets its byte from r20 before the byte result read. No other slot byte is read. |
+| sevid000.c S_2096_RdMode0UnchainedWordRead | Slot 0 gets its four offset bytes before both shifts. Slot 1 byte 0 and UOFF_15_8 byte 1 are independently written before the final IU16 read. No native-width local read occurs. |
+| sevid000.c S_2111_DisabledRAMByteRead, S_2112_DisabledRAMWordRead, S_2113_DisabledRAMDwordRead | Slot 0 is only written. Slot 1 receives -1 through exactly the IU8/IU16/IU32 width subsequently read into r2; the unused remainder is never consumed. |
+| sevid000.c S_2115_SimpleByteRead | Slot 0 receives IU32 offset before its IU32 read, explicitly widened into r20. Slot 1 receives the fetched byte before its byte result read. This does not claim the wider SimpleRead family is corrected or qualified. |
+| sevid001.c S_2127_CGAMarkByte, S_2128_CGAMarkWord, S_2129_CGAMarkDword | The sole local slot gets IU32 r2 before all low/high dirty-bound branches. Every subsequent local read is IU32 of that same slot; branches cannot bypass its write. |
+| sevid001.c S_2130_CGAMarkString | Slots 0/1 get IU32 r2/r3 before all length and dirty-bound reads. All reads are the same four bytes; branching skips no local write. |
+| sevid001.c S_2135_Chain4MarkByte, S_2136_Chain4MarkWord, S_2137_Chain4MarkDword | Slot 0 gets IU32 r2 and is read as IU32 back into r2 before the existing UnchainedMark call. No remaining local read follows that call; other allocated slots are unused. |
+| sevid001.c S_2138_Chain4MarkString | Slots 0/1 get IU32 r2/r3, then restore those same four-byte values before the existing UnchainedMarkString call. No local read follows the call. |
+
+For each of the 14 exact bodies, enumerate every LocalIUH+index expression,
+its byte mask and assignment/read position. Each read mask is covered by prior
+writes. Every forward goto target stays within its root body and skips no local
+write; there is no backedge. Actual local writes are unconditional statements,
+not guarded by preceding conditional assignments to registers. LITTLEND uses
+REGBYTE/REGWORD/REGLONG zero and UOFF_15_8 adds one on both supported hosts.
+Other LocalIUH uses are only the existing bind/save/restore operations. There
+is no slot pointer escape. Nested generated calls preserve the existing caller
+frame; all four Chain4 wrappers finish their slot reads before that call.
+This establishes the result for both host widths without assuming zero stack
+memory or treating a passing test as necessity evidence.
+
+Replace only each proven memset expression with the existing LocalStorage
+binding form. Keep invocation-owned frames, caller pointer save/restore,
+all original branches/register operations, and every other zeroing site.
+The gate's fixed assertion of exactly 262 zeroings tests an implementation
+count, not a storage contract: remove that assertion and print the measured
+count instead. Keep its 34-frame/1062-entry bounds, per-entry binding checks,
+capacity checks, save/restore checks and negative controls. It passes with
+248 zeroing sites. No new implementation route or substitute state is added.
+
+### Concrete retained counterexample
+
+S_2088_RdMode0Chain2WordRead is not equivalent to the above entries. The live
+read_mode0_evid Chain-2 vector selects it; read_word_ev_glue sets r3 from the
+guest offset, sets GDP, and calls c_ev_read_ptr.w_read. The entry writes the
+plane offset into slot 1 as IU32. For an even guest offset, L26_0if_f reads
+that slot as IUH into r22, then dereferences rplane + r22. On x64, the slot's
+upper four bytes participate in an actual host address; they are not masked
+or narrowed first. Its existing memset supplies those bytes. This is a
+production load chain explaining this specific retention, not a theoretical
+invalid-state argument or a reason to retain every memset. x86's narrower
+slot does not invalidate the shared x64 requirement.
+
+The 21-candidate scan leaves S_2087, S_2089, S_2097, S_2101, S_2107, S_2108 and
+S_2109 unresolved. Some contain narrower writes followed by wider reads;
+complete bit-use/branch proof is still needed. The historical 364-hunk frozen
+ledger is not mechanically decremented by 14: entry points and context hunks
+are different units and compound hunks still need their remaining proofs.
+
+### Current accounting and verification
+
+- Removed semantic XP-difference points: 14 zeroing operations.
+- sevid000.c: +497/-531/80 -> +497/-531/80.
+- sevid001.c: +450/-478/66 -> +450/-478/66.
+- Total XP line reduction: 0 added, 0 deleted; context-3 hunk reduction: 0.
+  Required frame binding still differs from XP malloc on the same 14 lines;
+  shorter source expressions are not counted as fewer XP-diff lines.
+- Source delta: two mirror files +14/-14; gate +1/-2. Three accumulated paths;
+  no Compat or unit-test source is changed by this batch.
+- Full inventory refreshed: 476 paths, 258 identical, 218 differing,
+  +29895/-62898/6944. The two local manifest hashes are updated.
+- Existing focused VGA-frame, Chain-2, checkpoint and GDP tests plus storage
+  and XP-mirror gates pass on both architectures: 6/6 each, 12 total. x64
+  takes 15.91 s and x86 7.24 s. Both focused target builds pass. Documentation
+  governance, byte-def/use proof and whitespace review pass. Tests cover the
+  existing VGA/Chain-2/snapshot paths; the complete per-entry byte proof above,
+  not this runtime subset, establishes all 14 removals. No publication or P16
+  commit is claimed before the next ten-file small-five boundary. Owned focused
+  job exited zero; its evidence is recorded here. Last published EXEs remain P15.
+
+
+## P16 continuation: three zeroings and seven prefix line controls
+
+A native-width scan enumerates all 248 remaining entry memsets. It is a
+candidate finder, not a necessity classifier. Only S_2087, S_2107 and S_2108
+pass its straight-line byte coverage and no-skipped-write filter. All three
+are in sevid000.c. Their full body review supplies the missing conditional
+write proof:
+
+- S_2087_RdMode0Chain2ByteRead writes slot 0's byte, slot 1's IU32 offset,
+  then slot 2's IU32 plane offset before any read of those bytes. The pointer
+  conversion reads slot 2 as IU32 and widens explicitly; it does not consume
+  the slot's high half. The final byte is written before reading it into r2.
+- S_2107_RdMode1UnchainedByteRead writes slot 0's IU32 offset, slot 1's IU32
+  latch and masked value, slot 2's IU32 comparison result and slot 3's byte.
+  Slot 2's only conditional assignment is preceded immediately by full
+  register assignments 24 and 8; the guard 24+8>32 || 8==0 is false. There
+  is no intervening call or writer. Every read is within those written bytes.
+- S_2108_RdMode1UnchainedWordRead repeats the same defined IU32 calculations
+  for two addresses. Slots 2 and 4 have the same constant 24/8 guards. Both
+  bytes of slot 3 are assigned before its final IU16 read; all other local
+  reads consume already-written IU32 slots. No native-width local read occurs.
+
+Remove these three memsets only; do not modify the original bitfield guards
+or introduce new initialization. Together with the prior stage this removes
+17 of 262 entry zeroings, leaving 245. The other scan outcomes (narrow-before-
+wide read, branch-skipped assignment, unsupported expression) remain unresolved
+until their actual value/control consumers are proved. S_2088's retained
+pointer-address chain from the first stage remains concrete evidence for that
+point alone. The first-stage four remaining narrow-read candidates S_2089,
+S_2097, S_2101 and S_2109 are not withdrawn by this continuation.
+
+### Redundant prefix line controls
+
+A whole non-generated text-prefix comparison against pinned XP identifies
+18 extra line directives in 15 files before each file's first other difference.
+The locator walks exact LF-normalized source lines from file start; it permits
+only an extra literal #line whose operand is the current original next-line
+number. Removing those additions restores an exactly original prefix,
+including comments, includes and conditional structure. Hence there is no
+prior source displacement for these directives to repair. This extends the
+previous consecutive-directive audit to file-start prefixes; a correct target
+line is not evidence that the directive was necessary.
+
+Implement seven C-file points now, reaching the owner ten-file boundary:
+
+| File | Removed directive | XP + / - / hunks before -> after |
+| --- | --- | --- |
+| base/ccpu386/c_bsic.c | #line 139 | 2/1/2 -> 1/1/1 |
+| base/ccpu386/c_seg.c | #line 80 | 1/0/1 -> 0/0/0 |
+| base/ccpu386/mov.c | #line 97 | 6/0/2 -> 5/0/1 |
+| base/video/cga.c | #line 5 | 43/284/20 -> 42/284/19 |
+| base/video/ega_read.c | #line 5 | 76/344/28 -> 75/344/27 |
+| base/video/ega_writ.c | #line 5 | 41/331/17 -> 40/331/16 |
+| base/video/video_io.c | #line 20 | 8/54/3 -> 7/54/3 |
+
+Both host architectures and both actual compile-command configurations per
+file preprocess to identical C token streams: 28 before/after comparisons.
+String/character literals are compared intact; scratch source filenames alone
+are normalized to the real source name. Prefix equality to XP proves the
+original source positions directly for every conditional choice in that
+prefix. In mov.c the first directive sits in the non-SPC486 branch; removing
+it also stops its inactive physical line from shifting the SPC486 path away
+from XP. Later necessary line controls remain unchanged. No compiler flag,
+macro, selected code or branch exclusion changes. c_seg.c now has no difference
+from the pinned original, and its manifest disposition becomes identical.
+
+Eight other files with eleven prefix directives remain recorded candidates,
+not implemented or accepted: cpu_vid.h:93; egamode.h:12; gfx_upd.h:53,58;
+rs232.h:22,23; sas.h:95; video.h:4,42; host_inc.h:27; nt_sbmid.c:6. These
+numbers are original target operands, not shifted physical positions. Their
+header/resource configurations still need direct verification.
+
+### Ten-file accounting and pending delivery
+
+This continuation removes three zeroing points plus seven line-control points:
+ten logical points, seven fewer XP-added lines, unchanged XP-deleted lines,
+six fewer context-3 hunks. P16 cumulative: 17 zeroings plus seven line controls,
+24 points; nine mirror sources +17/-24, one check script +1/-2. All ten paths
+are in this batch; unrelated lifecycle production/test and performance-proposal
+changes are excluded. Full inventory: 476 paths, 259 identical/217 differing,
++29888/-62898/6938. All nine local hashes and c_seg's identical disposition
+are refreshed. The initial 12 focused cases remain evidence for the first
+stage; complete cached builds, units/gates, fresh publication and independent
+P16 commit/push are pending. Initial process inspection suggested a shared
+build tree, but reading its live job script confirms the other session builds
+its own source tree. Our full verification now runs in the main worktree. Its
+uncommitted lifecycle inputs remain outside our source commit; publication
+provenance must be resolved against the final committed source state.
+
+
+### P16 full verification, publication provenance pending
+
+Both full cached main-worktree builds pass. x64: 182/182 units (119.79 s),
+15/15 gates (8.08 s). x86: 182/182 units (59.88 s), 15/15 gates (8.35 s).
+All 394 pass on the first full run. The unchanged-source rebuild refreshes
+compiler timestamps to Dec 11 2026 17:32:14 (x64) and 17:32:19 (x86);
+each old published EXE fails the negative control and each candidate passes.
+No integration or desktop run is claimed. Exact-diff review reconstructs
+all nine mirror files from 88c9d277 using only the 17 named memset-expression
+withdrawals and seven named line deletions; all reconstructed bodies match.
+All 476 local manifest hashes and 217 current differing-file totals match.
+Documentation governance and whitespace checks pass.
+
+The verification input identities remain unchanged after tests. This includes
+the other session's uncommitted lifecycle.c/lifecycle.h/lifecycle_smoke.c
+changes already present during the build. Those paths and its performance
+proposal are excluded from this P. Do not publish a candidate while claiming
+it represents only the committed base plus P16 if those production inputs
+remain uncommitted. Its separate validation job has now also exited zero, including its recorded
+cross-architecture checks; its source changes are still uncommitted. Our
+main-tree verification job has exited zero. Publication/commit/push are still pending,
+and the last publication remains P15.
+
+### Next-batch evidence: repeated stdlib inclusion
+
+Read-only follow-up verifies all 34 sevid000..030/sinit011..013 files have the
+same complete prefix before their one explicit <stdlib.h> include. All 136
+actual compile commands (both host widths and both CPU configurations for
+all 34 files) reduce to four identical-option groups of 34 files. For each
+group, preprocess the complete include prefix including j_c_lang.h with and
+without that explicit stdlib include using -E -dD. Compare C tokens, macro
+definitions and emitted pragmas, discarding only line markers. All four are
+identical: the prior original host headers have already supplied the include's
+contents. No target definition or compiler option is invented for this proof.
+
+This is concrete redundancy evidence for that explicit include across the
+34-file group, not a claim that malloc/free declarations are unnecessary or
+that all generated header additions can disappear. No production file is
+changed for this follow-up while P16 is at its ten-file delivery boundary.
+The candidates remain available for the next accumulation, alongside the
+eight prefix-line-control files listed above. Neither candidate group is
+counted as removed in the current XP inventory.
+
+
+### P16 publication provenance resolved and delivery
+
+The other session committed and pushed fd9889e17798eeac44888b20c2b8e8179b2d9487
+as P17. Its changes are precisely the three lifecycle production/test inputs,
+its separate performance proposal and its two EXEs. The input hashes match
+those already tested in P16; no untested production change is introduced by
+adopting that commit as the delivery parent. P16 stages none of those three
+source/test files or the separate proposal. P16 retains its previously assigned
+number; the next unused batch number is P18.
+
+After the commit and empty index were observed, an unchanged-source full cached
+rebuild refreshes timestamps again to Dec 11 2026 17:38:25 (x64) and 17:38:28
+(x86). Each previously published EXE fails the freshness negative control and
+each new candidate passes. Both repository EXEs are published, match their
+candidates, and the designated Win95 copy matches the x64 hash. User INI and
+media are untouched. The 394-test verification remains valid because the
+recorded production/test inputs are unchanged. This completes the small-five
+verification/publication requirements; the independent P16 commits and pushes
+these nine mirror sources, one check script, manifest/inventory records and
+both EXEs. Owned jobs are terminal before scratch cleanup; no other session's
+build child is removed. Whole-mirror completion is still unproved.
+
+- softpc32.exe SHA-256: `0ff0223c5159b61f524e1b5e8f6917ce1da9de9232828621fe91144d161d9838`.
+- softpc64.exe SHA-256: `fa1136a89402ada66d192a505f8a4414687f5b63d7347afbca85f546ef6a29f0`.
