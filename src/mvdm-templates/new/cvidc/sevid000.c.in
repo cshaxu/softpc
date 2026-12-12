@@ -764,7 +764,7 @@ switch ( id )
 		S_2088_RdMode0Chain2WordRead	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r20))	=	(IS32)(4)	;	
-@clear(12,3)@
+@enter(12)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r20))	;		
 	*((IUH	*)&(r21))	=	*((IUH	*)(r1+8))	;	
@@ -868,7 +868,7 @@ switch ( id )
 	*((IU16	*)(LocalIUH+2)	+	REGWORD)	=	*((IU16	*)&(r2)	+	REGWORD	)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16207)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16206)	;	
-	*((IUH	*)&(r21))	=	(IS32)(4)	;	
+	*((IUH	*)&(r21))	=	(IS32)(2)	;	
 	*((IU32	*)&(r20)	+	REGLONG)	=	*((IU32	*)(LocalIUH+0)	+	REGLONG)	+	*((IU32	*)&(r21)	+	REGLONG)	;		
 	*((IU32	*)&(r3)	+	REGLONG)	=	*((IU32	*)&(r20)	+	REGLONG)	;	
 /*	J_SAVE_RETURN	NOT	IMPLIMENTED	*/
@@ -884,7 +884,7 @@ switch ( id )
 	*((IU32	*)&(r20)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+2)	+	REGLONG)	<<	(32-(*((IU32	*)&(r21)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r22)	+	REGLONG));	
 	*((IU16	*)&(r20)	+	REGWORD)	=	*((IU16	*)&(r2)	+	REGWORD	)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16207)	;	
-	*((IU32	*)&(r2)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	;	
+	*((IU32	*)&(r2)	+	REGLONG)	=	(IU32)*((IU16	*)(LocalIUH+2)	+	REGWORD) | (*((IU32	*)&(r20)	+	REGLONG) << 16)	; /* combine consecutive WORDs. */
 /*J_KILL__*/
 /*J_KILL__*/
 /*J_KILL__*/
@@ -898,7 +898,7 @@ switch ( id )
 		S_2090_RdMode0Chain2StringReadFwd	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r20))	=	(IS32)(4)	;	
-@clear(28,7)@
+@enter(28)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r20))	;		
 	*((IUH	*)&(r21))	=	*((IUH	*)(r1+8))	;	
@@ -1012,7 +1012,7 @@ switch ( id )
 		S_2091_RdMode0Chain4ByteRead	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(8,2)@
+@enter(8)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	
@@ -1048,7 +1048,7 @@ switch ( id )
 		S_2092_RdMode0Chain4WordRead	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(8,2)@
+@enter(8)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	
@@ -1152,7 +1152,7 @@ switch ( id )
 		S_2094_RdMode0Chain4StringReadFwd	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r20))	=	(IS32)(4)	;	
-@clear(24,6)@
+@enter(24)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r20))	;		
 	*((IUH	*)&(r21))	=	*((IUH	*)(r1+8))	;	
@@ -1365,7 +1365,7 @@ switch ( id )
 	*((IU16	*)(LocalIUH+2)	+	REGWORD)	=	*((IU16	*)&(r2)	+	REGWORD	)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16225)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16224)	;	
-	*((IUH	*)&(r20))	=	(IS32)(8)	;	
+	*((IUH	*)&(r20))	=	(IS32)(2)	; /* next WORD is two guest bytes later. */	
 	*((IU32	*)&(r21)	+	REGLONG)	=	*((IU32	*)(LocalIUH+0)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
 	*((IU32	*)&(r3)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
 /*	J_SAVE_RETURN	NOT	IMPLIMENTED	*/
@@ -1396,7 +1396,7 @@ switch ( id )
 		S_2098_RdMode0UnchainedStringReadFwd	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(24,6)@
+@enter(24)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	
@@ -1490,7 +1490,7 @@ switch ( id )
 		S_2099_RdMode1Chain2ByteRead	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(16,4)@
+@enter(16)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	
@@ -1563,7 +1563,7 @@ switch ( id )
 		S_2100_RdMode1Chain2WordRead	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r20))	=	(IS32)(4)	;	
-@clear(16,4)@
+@enter(16)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r20))	;		
 	*((IUH	*)&(r21))	=	*((IUH	*)(r1+8))	;	
@@ -1735,7 +1735,7 @@ switch ( id )
 	*((IU16	*)(LocalIUH+2)	+	REGWORD)	=	*((IU16	*)&(r2)	+	REGWORD	)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16237)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16236)	;	
-	*((IUH	*)&(r21))	=	(IS32)(4)	;	
+	*((IUH	*)&(r21))	=	(IS32)(2)	;	
 	*((IU32	*)&(r20)	+	REGLONG)	=	*((IU32	*)(LocalIUH+0)	+	REGLONG)	+	*((IU32	*)&(r21)	+	REGLONG)	;		
 	*((IU32	*)&(r3)	+	REGLONG)	=	*((IU32	*)&(r20)	+	REGLONG)	;	
 /*	J_SAVE_RETURN	NOT	IMPLIMENTED	*/
@@ -1751,7 +1751,7 @@ switch ( id )
 	*((IU32	*)&(r20)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+2)	+	REGLONG)	<<	(32-(*((IU32	*)&(r21)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r22)	+	REGLONG));	
 	*((IU16	*)&(r20)	+	REGWORD)	=	*((IU16	*)&(r2)	+	REGWORD	)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16237)	;	
-	*((IU32	*)&(r2)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	;	
+	*((IU32	*)&(r2)	+	REGLONG)	=	(IU32)*((IU16	*)(LocalIUH+2)	+	REGWORD) | (*((IU32	*)&(r20)	+	REGLONG) << 16)	; /* combine consecutive WORDs. */
 /*J_KILL__*/
 /*J_KILL__*/
 /*J_KILL__*/
@@ -1765,7 +1765,7 @@ switch ( id )
 		S_2102_RdMode1Chain2StringReadFwd	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(32,8)@
+@enter(32)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	
@@ -1919,7 +1919,7 @@ switch ( id )
 		S_2103_RdMode1Chain4ByteRead	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r20))	=	(IS32)(4)	;	
-@clear(8,2)@
+@enter(8)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r20))	;		
 	*((IUH	*)&(r21))	=	*((IUH	*)(r1+8))	;	
@@ -1961,7 +1961,7 @@ switch ( id )
 		S_2104_RdMode1Chain4WordRead	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(8,2)@
+@enter(8)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	
@@ -2073,7 +2073,7 @@ switch ( id )
 		S_2106_RdMode1Chain4StringReadFwd	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(24,6)@
+@enter(24)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	
@@ -2510,7 +2510,7 @@ switch ( id )
 	else
 	*((IU32	*)(LocalIUH+6)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+1)	+	REGLONG)	<<	(32-(*((IU32	*)&(r23)	+	REGLONG)	+	*((IU32	*)&(r24)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r24)	+	REGLONG));	
 	*((IU32	*)&(r22)	+	REGLONG)	=	*((IU32	*)&(r22)	+	REGLONG)	&	*((IU32	*)(LocalIUH+6)	+	REGLONG);	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r22)	+	REGBYTE)	;	
+	*((IU32	*)(LocalIUH+3)	+	REGLONG)	=	(IU32)*((IU16	*)(LocalIUH+3)	+	REGWORD) | ((IU32)*((IU8	*)&(r22)	+	REGBYTE) << 16)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16251)	;	
 	*((IUH	*)&(r20))	=	(IS32)(2)	;	
 	if(*((IU32	*)&(r20)	+	REGLONG)>=32)
@@ -2564,7 +2564,7 @@ switch ( id )
 	else
 	*((IU32	*)(LocalIUH+8)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+1)	+	REGLONG)	<<	(32-(*((IU32	*)&(r22)	+	REGLONG)	+	*((IU32	*)&(r23)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r23)	+	REGLONG));	
 	*((IU32	*)&(r21)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	&	*((IU32	*)(LocalIUH+8)	+	REGLONG);	
-	*((IU8	*)&(r20)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
+	*((IU32	*)(LocalIUH+3)	+	REGLONG)	|=	(IU32)*((IU8	*)&(r21)	+	REGBYTE) << 24	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16251)	;	
 	*((IU32	*)&(r2)	+	REGLONG)	=	*((IU32	*)(LocalIUH+3)	+	REGLONG)	;	
 /*J_KILL__*/
@@ -2580,7 +2580,7 @@ switch ( id )
 		S_2110_RdMode1UnchainedStringReadFwd	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(36,9)@
+@enter(36)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	
@@ -2931,7 +2931,7 @@ switch ( id )
 		S_2116_SimpleWordRead	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(8,2)@
+@enter(8)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	

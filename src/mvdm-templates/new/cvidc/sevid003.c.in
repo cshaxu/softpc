@@ -1499,7 +1499,7 @@ switch ( id )
 		S_2186_UnchainedWordMove_00000002_0000000e_00000001_00000000	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r20))	=	(IS32)(4)	;	
-@clear(20,5)@
+@enter(20)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r20))	;		
 	*((IUH	*)&(r21))	=	*((IUH	*)(r1+8))	;	
@@ -2300,7 +2300,7 @@ switch ( id )
 		S_2194_UnchainedByteMove_00000003_0000000e_00000001_00000000	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r20))	=	(IS32)(4)	;	
-@clear(20,5)@
+@enter(20)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r20))	;		
 	*((IUH	*)&(r21))	=	*((IUH	*)(r1+8))	;	
@@ -2965,7 +2965,7 @@ switch ( id )
 		S_2199_UnchainedWordMove_00000003_0000000e_00000001_00000000	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r20))	=	(IS32)(4)	;	
-@clear(20,5)@
+@enter(20)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r20))	;		
 	*((IUH	*)&(r21))	=	*((IUH	*)(r1+8))	;	
@@ -3507,7 +3507,7 @@ switch ( id )
 		S_2205_UnchainedByteMove_00000000_0000000e_00000001_00000001	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(20,5)@
+@enter(20)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	
@@ -3863,7 +3863,7 @@ switch ( id )
 		S_2208_UnchainedWordMove_00000000_0000000e_00000001_00000001	:	
 	*((IUH	*)(r1+0))	=	(IS32)(82)	;	
 	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-@clear(20,5)@
+@enter(20)@
 	if(	0	>	0	)	LocalFPH	=		(EXTENDED	*)malloc	(	0	)		;	
 	*((IUH	*)(r1+8))	=	*((IUH	*)(r1+8))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)&(r20))	=	*((IUH	*)(r1+8))	;	

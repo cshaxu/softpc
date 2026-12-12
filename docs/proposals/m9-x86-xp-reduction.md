@@ -410,3 +410,26 @@ record and reran outside the sandbox to permit the existing cleanup
 junction test. All 182 units, 16 checks, seven background integrations,
 five desktop and three native audio integrations passed without skips.
 No production or test input changed after publication.
+
+## S6 joint C-VID review
+
+Freeze S5 and peer 716f535e0. Cover every template path, all 1062 entries,
+the seven partial reads and the 225 other clears. Compare direct DWORDs
+to independent expected bytes. Test original control transfers, address
+steps and inline marking separately against the local rule matrix.
+Restore equivalent XP bodies, retain demonstrated repairs and identify
+peer-only follow-up. Each component or ten implementation files triggers
+a separate small delivery. Keep historical S5 hashes immutable.
+
+### S6 P1 Direct DWORD and frame audit
+
+Match the peer frame and restore 42 entries with no partial reads in 000–004.
+Retain the seven partial reads in 000. The original probe disagreed on 32/48
+DWORD pairs. Cover 84 plane and lane vectors including the upper word.
+Restoring XP read re-entry alone broke odd forward mode 0. Reverting write
+continuations alone faulted. Reverting address steps broke adjacent planes.
+XP inline marking missed 120 cells across 64 fills. S5 overmarked 16 spans.
+
+Templates against XP +613/-1248, 423 U0, 358 U3. Against peer +583/-1220, 399 U0.
+Cached x86 twice, stale stamp rejected, published, 182 units and 16 checks passed.
+SHA-256 `7e007f59de54342bce40dc23f32879691f0f910008e11f32914a38216a42e195`.

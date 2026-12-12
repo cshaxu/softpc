@@ -23,54 +23,47 @@ extern IU8 *EGA_planes;
 extern EVID_WRT_POINTERS c_ev_write_ptr, chain2_evid[];
 extern EVID_READ_POINTERS read_mode0_evid[], read_mode1_evid[];
 
-static void check_unchained_word_reads(void)
+static void check_rule_reads(void)
 {
-    const lib_u32 offsets[] = { 0x100, 0x101, 0x103, 0x107, 0x3fff };
-    IU32 shift = getVideoread_shift_count();
-    lib_u32 plane, entry, i;
-    for (plane = 0; plane < 4; ++plane)
-    for (entry = 0; entry < sizeof(offsets) / sizeof(offsets[0]); ++entry) {
-        lib_u32 offset = offsets[entry];
-        setVideoread_shift_count(plane * 8u);
-        for (i = 0; i < 4; ++i)
-            EGA_planes[4u * (offset + i) + plane] = (lib_u8)(0x11u * (i + 1u));
-        r1 = (IUH)Gdp; r3 = offset;
-        read_mode0_evid[0].w_read(offset);
-        assert((lib_u16)r2 == 0x2211u);
-        r1 = (IUH)Gdp; r3 = offset + 2u;
-        read_mode0_evid[0].w_read(offset + 2u);
-        assert((lib_u16)r2 == 0x4433u);
-    }
-    setVideoread_shift_count(shift);
-}
-
-static void check_chain2_word_reads(void)
-{
-    const lib_u32 offsets[] = { 0x100, 0x101, 0x103, 0x107, 0x3fff, 0xfffd };
-    const lib_u8 bytes[] = { 0x11, 0x22, 0x33, 0x44 };
+    const lib_u32 offsets[] = { 0x100, 0x101, 0x103, 0x107, 0x3fff, 0xfff9, 0xfffd };
     IU32 compare = getVideocolour_comp(), care = getVideodont_care();
-    lib_u32 mode, entry, i;
+    IU32 shift = getVideoread_shift_count();
+    lib_u32 chain, mode, plane, entry, i;
+    setVideocolour_comp(0);
+    setVideodont_care(0);
+    for (chain = 0; chain < 3; ++chain)
     for (mode = 0; mode < 2; ++mode)
+    for (plane = 0; plane < (chain ? 1u : 4u); ++plane)
     for (entry = 0; entry < sizeof(offsets) / sizeof(offsets[0]); ++entry) {
         lib_u32 offset = offsets[entry];
-        lib_u32 expected = mode ? 0x40302010u : 0x44332211u;
-        EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
-        setVideocolour_comp(0);
-        setVideodont_care(0);
-        /* Independent odd/even plane locations for the two CPU word reads.
-           Mode 1 intersects each byte with its paired plane (0xf0). */
-        for (i = 0; i < sizeof(bytes); ++i) {
+        lib_u32 expected = mode && chain != 2 ? 0x40302010u : 0x44332211u;
+        EVID_READ_POINTERS reader = mode ? read_mode1_evid[chain] : read_mode0_evid[chain];
+        setVideoread_shift_count(plane * 8u);
+        /* Seed distinct adjacent bytes so a second WORD at +4 or +8 cannot pass. */
+        for (i = 0; i < 10; ++i) {
             lib_u32 address = offset + i;
-            lib_u32 physical = 4u * (address & ~1u) + (address & 1u);
-            EGA_planes[physical] = bytes[i];
-            EGA_planes[physical + 2u] = 0xf0;
+            lib_u8 value = (lib_u8)(0x11u * (i + 1u));
+            if (!chain) {
+                lib_u32 lane;
+                for (lane = 0; lane < 4; ++lane)
+                    EGA_planes[4u * address + lane] = mode ?
+                        (lib_u8)(value & ~(1u << lane)) : value;
+            } else if (chain == 1) {
+                lib_u32 physical = 4u * (address & ~1u) + (address & 1u);
+                EGA_planes[physical] = value;
+                EGA_planes[physical + 2u] = 0xf0;
+            } else EGA_planes[address] = value;
         }
         for (i = 0; i < 4; i += 2) {
             r1 = (IUH)Gdp; r3 = offset + i;
             reader.w_read(offset + i);
             assert((lib_u16)r2 == (lib_u16)(expected >> (8u * i)));
         }
+        r1 = (IUH)Gdp; r2 = 0xa5a5a5a5u; r3 = offset;
+        reader.d_read(offset);
+        assert((lib_u32)r2 == expected);
     }
+    setVideoread_shift_count(shift);
     /* Nonuniform masks distinguish the low byte and word from the high lanes. */
     setVideocolour_comp(0x12345678u);
     setVideodont_care(0x80402001u);
@@ -92,8 +85,7 @@ static void check_chain2_continuations(void)
     lib_u8 input[128], output[64], first[64];
     EVID_WRT_POINTERS saved = c_ev_write_ptr;
     lib_u32 mode, parity, slot, pass, flag, i, offset;
-    check_unchained_word_reads();
-    check_chain2_word_reads();
+    check_rule_reads();
     /* Odd/even selects a plane without compacting its address. Independent
        physical offsets distinguish adjacent cells and preserve font planes. */
     lib_memory_set(EGA_planes, 0x5a, sizeof(expected));
