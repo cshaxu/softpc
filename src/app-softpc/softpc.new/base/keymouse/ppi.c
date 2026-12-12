@@ -64,6 +64,7 @@ static half_word ppi_register;
 
 static boolean gate_2_was_low = TRUE;	/* state of timer 2 gate */
 #ifndef NTVDM
+static boolean SPKRDATA_was_low = TRUE;	/* speaker data for sound */
 #endif
 
 /*

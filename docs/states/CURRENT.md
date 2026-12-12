@@ -2,38 +2,39 @@
 
 ## Current Work
 
-M9 T101 S12 is active. T101 remains open.
-S1 through [S11](../history/M9-T101-S11-point-review.md) are closed.
+M9 T101 S13 is active. T101 remains open.
+S1 through [S12](../history/M9-T101-S12-point-review.md) are closed.
 Td S25 awaits acceptance.
 
-## M9 T101 S12 Packet
+## M9 T101 S13 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner ordered consecutive execution through S16 with review at each handoff. |
-| Objective | Capture, validation, resume consumers and reconstruction. |
+| Objective | Audio routing, DMA progression, PIT and scheduling. |
 | Non-goals | No unrelated changes, peer or upstream edits, media or INI changes. |
-| Reference Baseline | S11 at a5723927, S9 frozen IDs and pinned XP SP1. |
+| Reference Baseline | S12 at e48f0199, S9 frozen IDs and pinned XP SP1. |
 | Candidate Proposal | [Sequence and convergence](../proposals/m9-x86-xp-reduction.md#s10-through-s16) |
-| Files And ABI Surface | Snapshot state, corresponding tests, evidence and x86 release. |
+| Files And ABI Surface | Audio and timing, corresponding tests, evidence and x86 release. |
 | Applicable Rules | Execution, architecture, coding, documentation, source research and template comparison. |
 | Verification | Per-point review, isolated controls, full cached x86 twice, timestamp rejection, publication, unit and checks. |
-| Expected Markers | Account for 57 original U0 points and 1669 lines. Preserve proven functionality and performance. |
-| Asset Needs | S12 owns build/t101-s12 and publish-transaction. Logged jobs with exit files, 4 GiB, four hours, 15 minutes idle. |
+| Expected Markers | Account for 118 original U0 points and 1805 lines. Preserve proven functionality and performance. |
+| Asset Needs | S13 owns build/t101-s13 and publish-transaction. Logged jobs with exit files, 4 GiB, four hours, 15 minutes idle. |
 | Reporting Requirements | XP and peer deltas, tests, limitations, paths and push. |
 | Stop Conditions | Conflicting edits, unexplained regression or unresolved destructive change. |
 | Exit Criteria | Reviewed point dispositions and pushed small five. |
 | Original Owner Request | 好，请你更新t任务proposal的s任务序列，然后依次执行。自行设定目标持续执行到S16 |
-| Similar-Issue Sweep | snapshot across the frozen directory and template ledger. |
+| Similar-Issue Sweep | audio timing across the frozen directory and template ledger. |
 
 ## Current Technical Baseline
 
-S12 x86 release. Use the [S7 ordinary ledger](../etc/evidence/softpc/m9-t101-s7-dir.tsv)
+S13 x86 release. Use the [S7 ordinary ledger](../etc/evidence/softpc/m9-t101-s7-dir.tsv)
 with [S10 dispositions](../etc/evidence/softpc/m9-t101-s10-controls.tsv)
-and the [S9 template union](../etc/evidence/softpc/m9-t101-s9-templates.tsv).
+and [S13 dispositions](../etc/evidence/softpc/m9-t101-s13-controls.tsv)
+plus the [S9 template union](../etc/evidence/softpc/m9-t101-s9-templates.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 89 different, +3552/-3747 in 909 U0 and 618 U3.
+480 paths, 89 different, +3551/-3743 in 907 U0 and 617 U3.
 
 ## Recent M9 Closures
 

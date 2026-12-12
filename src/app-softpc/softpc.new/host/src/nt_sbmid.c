@@ -517,7 +517,9 @@ Return Value:
             default:
                 return LIB_STATUS_OK;
             }
-        } else {
+
+        } else if (data >= 0x80) {
+
             //
             // This is the start of a standard midi command.
             // Track the running status.

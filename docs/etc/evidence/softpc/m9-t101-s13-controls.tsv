@@ -1,0 +1,119 @@
+path	S9_U0	role	XP_plus	XP_minus	control	observation	disposition	contract
+base/ccpu386/c_main.c	7	timing	1	0	gcc	compile-reject	retain	Count interpreter work and drain samples for quick event calibration.
+base/ccpu386/c_main.c	8	timing	1	0	quick-time	not-distinguished	retain	Count interpreter work and drain samples for quick event calibration.
+base/ccpu386/c_main.c	37	timing	7	0	quick-time	link-reject	retain	Count interpreter work and drain samples for quick event calibration.
+base/inc/sndblst.h	2	audio	1	0	gcc:host/src/nt_sb.c	header-same	retain	nt_sbdsp consumes MIDI_READ_TIMESTAMP_POLL_WRITE_POLL_UART in command dispatch.
+base/keymouse/ppi.c	2	audio	0	1	gcc	same-object	restore	Restore the XP declaration in its original guard. No emitted storage or restored speaker calls.
+base/keymouse/ppi.c	3	audio	0	11	gcc	compile-reject	retain	Forward speaker control to the port endpoint without duplicating the old sound toggle.
+base/system/at_dma.c	3	audio	1	1	device-contract-sb-dma	exit-0xc0000409	retain	Channel one address uses port 2. The raw channel number is 1.
+base/system/at_dma.c	4	audio	1	1	device-contract-sb-dma	exit-0xc0000409	retain	The count port formula maps each odd port to a DMA channel, including channel zero at port 1.
+base/system/quick_ev.c	1	timing	1	0	gcc	compile-reject	retain	Saturate wide time and instruction conversions and preserve the minimum nonzero deadline.
+base/system/quick_ev.c	3	timing	15	0	gcc	compile-reject	retain	Expose calibration state to reset and rebaseline active CCPU timing.
+base/system/quick_ev.c	5	timing	1	2	queue-archive	exit-0xc0000409	retain	Expose calibration state to reset and rebaseline active CCPU timing.
+base/system/quick_ev.c	6	timing	2	0	queue-archive	exit-0xc0000409	retain	Expose calibration state to reset and rebaseline active CCPU timing.
+base/system/quick_ev.c	7	timing	0	3	gcc	compile-reject	retain	Expose calibration state to reset and rebaseline active CCPU timing.
+base/system/quick_ev.c	8	timing	1	1	queue-archive	exit-0xc0000409	retain	Saturate wide time and instruction conversions and preserve the minimum nonzero deadline.
+base/system/quick_ev.c	9	timing	1	1	queue-archive	exit-0xc0000409	retain	Saturate wide time and instruction conversions and preserve the minimum nonzero deadline.
+base/system/quick_ev.c	10	timing	4	1	queue-archive	exit-0xc0000409	retain	Saturate wide time and instruction conversions and preserve the minimum nonzero deadline.
+base/system/quick_ev.c	11	timing	1	1	queue-archive	exit-0xc0000409	retain	At 1000 jumps per 5000 us, a positive one-us delay must not become zero.
+base/system/quick_ev.c	12	timing	1	1	queue-archive	exit-0xc0000409	retain	With ideal/real 2:1, the jump count for 0x80000000 is 2^32 before rescaling.
+base/system/quick_ev.c	13	timing	1	1	queue-archive	exit-0xc0000409	retain	Saturate wide time and instruction conversions and preserve the minimum nonzero deadline.
+base/system/quick_ev.c	14	timing	4	1	queue-archive	exit-0xc0000409	retain	Saturate wide time and instruction conversions and preserve the minimum nonzero deadline.
+base/system/quick_ev.c	15	timing	1	1	queue-archive	exit-0xc0000409	retain	Two instructions at ten per us must round up to one us, not two.
+base/system/quick_ev.c	16	timing	0	2	gcc	same-object	retain	FIRSTFEW and IJCPERIOD already have to be defined before firstfew and rebaseline. XP here would duplicate both definitions.
+base/system/quick_ev.c	17	timing	2	2	gcc	compile-reject	retain	Rescale the pending countdown after the calibration ratio changes.
+base/system/quick_ev.c	18	timing	0	3	queue-archive	exit-0xc0000409	retain	Expose calibration state to reset and rebaseline active CCPU timing.
+base/system/quick_ev.c	19	timing	1	0	queue-archive	exit-0xc0000409	retain	Discard stale samples before averaging and use wide intermediates for observed rates.
+base/system/quick_ev.c	20	timing	7	1	queue-archive	exit-0xc0000094	retain	Discard stale samples before averaging and use wide intermediates for observed rates.
+base/system/quick_ev.c	21	timing	26	1	queue-archive	exit-0xc0000409	retain	Discard stale samples before averaging and use wide intermediates for observed rates.
+base/system/quick_ev.c	22	timing	2	1	queue-archive	exit-0xc0000409	retain	Five million us times 1000 must not wrap before division by one million.
+base/system/quick_ev.c	23	timing	0	2	queue-archive	not-distinguished	retain	A second timestamp after applying the bounds changes the sample and incurs another host clock read.
+base/system/quick_ev.c	24	timing	1	18	queue-archive	not-distinguished	retain	This would repeat the heartbeat window tests after calibration and narrow the rate product.
+base/system/quick_ev.c	25	timing	12	0	queue-archive	link-reject	retain	Rescale the pending countdown after the calibration ratio changes.
+base/system/timer.c	2	timing	2	0	pit	exit-0xc00000fd	retain	Nonzero PIT delays must survive integer rounding to avoid immediate recurrence.
+base/system/timer.c	3	timing	2	0	pit	exit-0xc00000fd	retain	Nonzero PIT delays must survive integer rounding to avoid immediate recurrence.
+base/system/timer.c	4	timing	1	0	gcc	compile-reject	retain	Estimated counter samples cannot establish a real wrap when host ticks have not advanced.
+base/system/timer.c	5	timing	2	1	pit	exit-0xc0000409	retain	Estimated counter samples cannot establish a real wrap when host ticks have not advanced.
+base/system/timer.c	6	timing	3	0	pit	exit-0xc0000409	retain	Estimated counter samples cannot establish a real wrap when host ticks have not advanced.
+host/src/nt_sb.c	4	audio	85	0	gcc	compile-reject	retain	Aggregate DSP and MIDI service on the executor and expose SB snapshot capture, prepare and restore.
+host/src/nt_sb.c	17	audio	4	2	device-contract-sb-dma/commands	exit-0xc0000409	retain	Pass MPU data through BufferMidi and propagate service failures via MidiStatus.
+host/src/nt_sb.c	19	audio	2	3	device-contract-sb-dma/commands	exit-0xc0000409	retain	Reset parser and MPU mode through the owned MIDI stream without opening a second WinMM device.
+host/src/nt_sb.c	21	audio	0	3	device-contract-sb-dma/commands	exit-0xc0000005	retain	Reset parser and MPU mode through the owned MIDI stream without opening a second WinMM device.
+host/src/nt_sb.c	23	audio	4	0	device-contract-sb-dma/commands	exit-0xc0000409	retain	Reset parser and MPU mode through the owned MIDI stream without opening a second WinMM device.
+host/src/nt_sbdsp.c	9	audio	4	21	gcc	compile-reject	retain	Service queued PCM and transfer stop on the executor. Expose status to SbService and snapshot preparation.
+host/src/nt_sbdsp.c	10	audio	1	0	gcc	compile-reject	retain	Service queued PCM and transfer stop on the executor. Expose status to SbService and snapshot preparation.
+host/src/nt_sbdsp.c	11	audio	11	2	gcc	compile-reject	retain	Service queued PCM and transfer stop on the executor. Expose status to SbService and snapshot preparation.
+host/src/nt_sbdsp.c	12	audio	4	3	device-contract-sb-dma/commands	link-reject	retain	Service queued PCM and transfer stop on the executor. Expose status to SbService and snapshot preparation.
+host/src/nt_sbdsp.c	13	audio	13	2	gcc	compile-reject	retain	Service queued PCM and transfer stop on the executor. Expose status to SbService and snapshot preparation.
+host/src/nt_sbdsp.c	14	timing	10	3	gcc	compile-reject	retain	Auto-init EOI starts the next guest DMA block only after the previous block has drained.
+host/src/nt_sbdsp.c	15	audio	14	5	gcc	compile-reject	retain	Prepare PCM and EOI before activating a block. Unwind incomplete startup through StopDspTransfer.
+host/src/nt_sbdsp.c	16	audio	4	2	device-contract-sb-dma/commands	exit-0xc0000409	retain	Prepare PCM and EOI before activating a block. Unwind incomplete startup through StopDspTransfer.
+host/src/nt_sbdsp.c	17	audio	5	0	gcc	compile-reject	retain	Prepare PCM and EOI before activating a block. Unwind incomplete startup through StopDspTransfer.
+host/src/nt_sbdsp.c	18	audio	7	12	gcc	compile-reject	retain	Clear output rate, speaker and suspension state after a successful PCM close.
+host/src/nt_sbdsp.c	19	audio	2	0	gcc	compile-reject	retain	Clear output rate, speaker and suspension state after a successful PCM close.
+host/src/nt_sbdsp.c	20	audio	19	5	gcc	compile-reject	retain	Track accepted and consumed samples across suspend and resume without replaying the consumed prefix.
+host/src/nt_sbdsp.c	21	audio	19	9	gcc	compile-reject	retain	Track accepted and consumed samples across suspend and resume without replaying the consumed prefix.
+host/src/nt_sbdsp.c	22	audio	1	0	gcc	compile-reject	retain	Track accepted and consumed samples across suspend and resume without replaying the consumed prefix.
+host/src/nt_sbdsp.c	23	audio	11	11	gcc	compile-reject	retain	Apply time constant, rate changes and reset through the owned PCM output.
+host/src/nt_sbdsp.c	24	audio	5	13	gcc	compile-reject	retain	Apply time constant, rate changes and reset through the owned PCM output.
+host/src/nt_sbdsp.c	25	audio	1	6	gcc	compile-reject	retain	Apply time constant, rate changes and reset through the owned PCM output.
+host/src/nt_sbdsp.c	26	audio	1	22	device-contract-sb-dma/commands	link-reject	retain	Apply mixer changes to MIDI and PCM with the DSP speaker gate.
+host/src/nt_sbdsp.c	27	audio	5	8	gcc	compile-reject	retain	Apply mixer changes to MIDI and PCM with the DSP speaker gate.
+host/src/nt_sbdsp.c	28	audio	0	3	gcc	same-object	retain	XP DMA initialization heading would now label the completion scheduler.
+host/src/nt_sbdsp.c	29	timing	8	3	gcc	compile-reject	retain	Schedule and cancel guest completion events against PCM playback progress and drive block IRQ delivery.
+host/src/nt_sbdsp.c	30	timing	2	0	gcc	compile-reject	retain	Schedule and cancel guest completion events against PCM playback progress and drive block IRQ delivery.
+host/src/nt_sbdsp.c	31	timing	17	18	gcc	compile-reject	retain	Schedule and cancel guest completion events against PCM playback progress and drive block IRQ delivery.
+host/src/nt_sbdsp.c	32	timing	1	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Schedule and cancel guest completion events against PCM playback progress and drive block IRQ delivery.
+host/src/nt_sbdsp.c	33	timing	1	0	device-contract-sb-dma/commands	exit-0xc0000409	retain	Schedule and cancel guest completion events against PCM playback progress and drive block IRQ delivery.
+host/src/nt_sbdsp.c	34	timing	8	20	gcc	compile-reject	retain	Schedule and cancel guest completion events against PCM playback progress and drive block IRQ delivery.
+host/src/nt_sbdsp.c	35	timing	1	0	gcc	compile-reject	retain	Schedule and cancel guest completion events against PCM playback progress and drive block IRQ delivery.
+host/src/nt_sbdsp.c	36	timing	34	3	gcc	compile-reject	retain	Schedule and cancel guest completion events against PCM playback progress and drive block IRQ delivery.
+host/src/nt_sbdsp.c	46	audio	1	2	gcc	compile-reject	retain	Start single or auto-init PCM transfers on the executor without the XP wave worker.
+host/src/nt_sbdsp.c	49	audio	1	2	gcc	compile-reject	retain	Start single or auto-init PCM transfers on the executor without the XP wave worker.
+host/src/nt_sbdsp.c	51	audio	1	2	gcc	compile-reject	retain	Start single or auto-init PCM transfers on the executor without the XP wave worker.
+host/src/nt_sbdsp.c	52	audio	1	2	gcc	compile-reject	retain	Start single or auto-init PCM transfers on the executor without the XP wave worker.
+host/src/nt_sbdsp.c	72	audio	3	10	device-contract-sb-dma/commands	exit-0xc0000409	retain	Apply the DSP speaker gate through SbApplyMixer on the active PCM stream.
+host/src/nt_sbdsp.c	73	audio	0	9	device-contract-sb-dma/commands	exit-0xc0000005	retain	Pause executor delivery without querying WinMM playback position.
+host/src/nt_sbdsp.c	83	audio	0	25	gcc	compile-reject	retain	Queue PCM in bounded submissions and retain the accepted offset across output backpressure.
+host/src/nt_sbdsp.c	84	audio	1	0	gcc	compile-reject	retain	Queue PCM in bounded submissions and retain the accepted offset across output backpressure.
+host/src/nt_sbdsp.c	85	audio	10	113	device-contract-sb-dma/commands	exit-0xc0000094	retain	Queue PCM in bounded submissions and retain the accepted offset across output backpressure.
+host/src/nt_sbdsp.c	86	audio	2	1	device-contract-sb-dma/commands	exit-0xc0000409	retain	Queue PCM in bounded submissions and retain the accepted offset across output backpressure.
+host/src/nt_sbdsp.c	87	timing	0	349	gcc	compile-reject	retain	Remove native wave worker startup and clear registration when leaving auto-init EOI mode.
+host/src/nt_sbdsp.c	88	timing	1	0	device-contract-sb-dma/commands	exit-0xc0000409	retain	Remove native wave worker startup and clear registration when leaving auto-init EOI mode.
+host/src/nt_sbmid.c	2	audio	1	1	gcc	compile-reject	retain	Keep bounded SysEx data, pending realtime bytes and parser state across partial submissions.
+host/src/nt_sbmid.c	3	audio	2	12	gcc	compile-reject	retain	Keep bounded SysEx data, pending realtime bytes and parser state across partial submissions.
+host/src/nt_sbmid.c	9	audio	7	8	gcc	compile-reject	retain	Track held notes and pedals as messages complete and prune released notes.
+host/src/nt_sbmid.c	10	audio	1	0	gcc	compile-reject	retain	Track held notes and pedals as messages complete and prune released notes.
+host/src/nt_sbmid.c	11	audio	31	18	gcc	compile-reject	retain	Track held notes and pedals as messages complete and prune released notes.
+host/src/nt_sbmid.c	12	audio	1	0	gcc	compile-reject	retain	Track held notes and pedals as messages complete and prune released notes.
+host/src/nt_sbmid.c	13	audio	29	4	gcc	compile-reject	retain	Restore active notes and controllers on resume and reset parser state without WinMM buffer allocation.
+host/src/nt_sbmid.c	14	audio	6	3	sb-midi	link-reject	retain	Restore active notes and controllers on resume and reset parser state without WinMM buffer allocation.
+host/src/nt_sbmid.c	15	audio	0	1	sb-midi	link-reject	retain	Restore active notes and controllers on resume and reset parser state without WinMM buffer allocation.
+host/src/nt_sbmid.c	16	audio	1	1	gcc	compile-reject	retain	Restore active notes and controllers on resume and reset parser state without WinMM buffer allocation.
+host/src/nt_sbmid.c	17	audio	30	1	gcc	compile-reject	retain	Restore active notes and controllers on resume and reset parser state without WinMM buffer allocation.
+host/src/nt_sbmid.c	18	audio	10	141	gcc	compile-reject	retain	Preserve pending realtime and SysEx order while handling interruptions and bounded packet size.
+host/src/nt_sbmid.c	19	audio	7	3	gcc	compile-reject	retain	Preserve pending realtime and SysEx order while handling interruptions and bounded packet size.
+host/src/nt_sbmid.c	20	audio	2	18	gcc	compile-reject	retain	Preserve pending realtime and SysEx order while handling interruptions and bounded packet size.
+host/src/nt_sbmid.c	21	audio	10	0	sb-midi	link-reject	retain	Preserve pending realtime and SysEx order while handling interruptions and bounded packet size.
+host/src/nt_sbmid.c	22	audio	4	23	sb-midi	link-reject	retain	Decode status, SysEx and system common lengths for the stream backend.
+host/src/nt_sbmid.c	23	audio	0	2	sb-midi	link-reject	retain	Decode status, SysEx and system common lengths for the stream backend.
+host/src/nt_sbmid.c	24	audio	2	3	sb-midi	link-reject	retain	Decode status, SysEx and system common lengths for the stream backend.
+host/src/nt_sbmid.c	25	audio	5	12	sb-midi	link-reject	retain	Decode status, SysEx and system common lengths for the stream backend.
+host/src/nt_sbmid.c	26	audio	1	3	gcc	same-object	restore	The enclosing condition already establishes data >= 0x80. XP gives the same output.
+host/src/nt_sbmid.c	27	audio	2	2	gcc	compile-reject	retain	Maintain running status and submit complete messages while preserving partial commands.
+host/src/nt_sbmid.c	28	audio	1	1	sb-midi	link-reject	retain	Maintain running status and submit complete messages while preserving partial commands.
+host/src/nt_sbmid.c	29	audio	1	17	gcc	compile-reject	retain	Maintain running status and submit complete messages while preserving partial commands.
+host/src/nt_sbmid.c	30	audio	0	1	sb-midi	link-reject	retain	Maintain running status and submit complete messages while preserving partial commands.
+host/src/nt_sbmid.c	31	audio	2	18	sb-midi	link-reject	retain	Maintain running status and submit complete messages while preserving partial commands.
+host/src/nt_sbmid.c	32	audio	1	1	gcc	compile-reject	retain	Return submit status to the executor and clear pending bytes only after successful delivery.
+host/src/nt_sbmid.c	33	audio	9	60	gcc	compile-reject	retain	Return submit status to the executor and clear pending bytes only after successful delivery.
+host/src/nt_sbmid.c	34	audio	7	0	sb-midi	link-reject	retain	Return submit status to the executor and clear pending bytes only after successful delivery.
+host/src/nt_sbmid.c	35	audio	1	0	sb-midi	link-reject	retain	Return submit status to the executor and clear pending bytes only after successful delivery.
+host/src/nt_sbmxr.c	3	audio	1	0	sb-mixer	link-reject	retain	Refresh live stream gains after guest mixer writes.
+host/src/nt_sbmxr.c	4	audio	1	0	sb-mixer	link-reject	retain	Refresh live stream gains after guest mixer writes.
+host/src/nt_sbmxr.c	5	audio	7	0	sb-mixer	link-reject	retain	Refresh live stream gains after guest mixer writes.
+host/src/nt_sbmxr.c	6	audio	13	0	sb-mixer	link-reject	retain	Convert hardware attenuation fields to PCM and MIDI gains consumed by SbApplyMixer.
+host/src/nt_sound.c	6	audio	0	41	gcc	compile-reject	retain	Route LazyBeep through the Compat tone port without opening the NT beep device or issuing kernel controls.
+host/src/nt_sound.c	7	audio	0	2	gcc	compile-reject	retain	Route LazyBeep through the Compat tone port without opening the NT beep device or issuing kernel controls.
+host/src/nt_sound.c	8	audio	0	2	gcc	compile-reject	retain	Route LazyBeep through the Compat tone port without opening the NT beep device or issuing kernel controls.
+host/src/nt_sound.c	9	audio	1	25	gcc	compile-reject	retain	Route LazyBeep through the Compat tone port without opening the NT beep device or issuing kernel controls.

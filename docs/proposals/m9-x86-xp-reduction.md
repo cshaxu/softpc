@@ -951,3 +951,26 @@ device_contract_smoke.c. XP and peer deltas zero. Archive format unchanged.
 
 Cached x86 build and repeat, stale stamp control, publication, 182 units
 and 16 checks passed. Published SHA-256 `0a9d27527fe2d8e0f5917b078203cd30498d083bda044e59f3216a3883faa9d6`.
+
+## S13 Audio and timing
+
+[118 audio and timing points](../etc/evidence/softpc/m9-t101-s13-controls.tsv),
+1805 lines. Restore the guarded PPI declaration without enabling the old
+speaker calls. The unused XP declaration emits no storage. Restore the
+original MIDI condition and spacing inside the same status-byte branch.
+All six Ninja objects across both files match before and after. Production
++4/-1, tests unchanged. XP 909 to 907 U0, 7299 to 7294 lines. Against
+the peer, PPI stays at 13 raw U0 with one more line. MIDI drops from
+37 to 36 raw U0 with four fewer lines.
+
+The isolated queue harness includes quick_ev.c directly. Controlled
+samples distinguish nonzero deadlines and wide arithmetic. At 1000 jumps
+per 100 us with ideal/real 2:1, 0x80000000 instructions must yield
+429496729 us. With five million elapsed us and one million counted jumps
+the period must be 5000. The unmodified control passes. Both individual
+DMA port reversions fail the one-query assertion for SB channel reads.
+The product selects channel 1 and the device test also exercises 3.
+Keep the shared port calculation. Eleven focused release tests passed.
+
+Cached x86 build and repeat, stale stamp control, publication, 182 units
+and 16 checks passed. Published SHA-256 `6899452e64feb2c056b1ca9843dd52af1f83ec62b5f8bc570675957865334b86`.
