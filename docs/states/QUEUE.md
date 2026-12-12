@@ -18,6 +18,9 @@ allocates a numeric task identifier.
 
 ## Previously admitted
 
+T101 [XP reduction on x86](../proposals/m9-x86-xp-reduction.md) remains
+open after [S3](../history/M9-T101-S3-reduction.md). No further step is admitted.
+
 T100 is owner-closed through [S23](../history/M9-T100-S23-reduction.md).
 The [completion audit](../history/M9-T100-completion-audit.md) records
 the remaining [S19 investigation](../proposals/m9-desktop-startup-hang.md)
