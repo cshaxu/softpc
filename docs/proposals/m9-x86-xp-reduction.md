@@ -282,3 +282,46 @@ refreshed timestamps at 00:52:19 and 00:52:41. Stale EXE rejected.
 Published at 00:52:51 with candidate SHA-256
 56c8837f1f40bef90f1ba689d1ba19c424062e5ef5ec15f9221f2539d23ad82c.
 All 182 unit tests and 15 checks passed.
+
+### S3 P5 qualification
+
+The coordinator reviewed changes from b0fabf53 through 7e0c968e in the
+main worktree and compared the four shipped images to their recorded
+digests. No shared component, firmware, INI, guest media or generated
+sevid/sinit body changed. No guest benchmark was run. This qualification
+covers the supplied regression suite, source equivalence checks and
+retention of the performance paths.
+
+The [round ledger](../etc/evidence/softpc/m9-t101-s3-dir.tsv) reconciles
+all 476 paths and excludes inactive arms, #error and #line. Of 3036
+initial U0 blocks, 2379 generated and 585 established functional and
+ABI blocks were screened for retained behavior. The final git diff
+overlaps five of the latter where a neutral relocation was possible.
+Two DSP mapping blocks moved to the shared table and three VGA source
+clamps moved ahead of the XP comparisons. Among 72 candidates, changes touched the
+three whitespace cases, five VGA comparisons, 15 of 27 Compat candidates
+and 16 of 23 simplification blocks. Together with the five overlaps
+this counts 44 original source blocks with at least a partial change.
+Five companion blocks retain three post-clip EGA checks, the DSP failure
+cleanup and capture signature. The remaining 28 have these dispositions.
+
+| Initial blocks | Retention evidence |
+| --- | --- |
+| 8 nt_sbmid | Pedals and held notes share parser reset, message admission and archive state. Relocation would move the MIDI state owner and replay protocol. |
+| 1 nt_sb archive | MPU state is private. Preparation stops active DSP work and restore applies mixer gains after both devices. |
+| 1 mouse | The 32-bit archive carries button, delta and toggle values outside register domains. Keep validation on restore including direct checkpoint use. |
+| 1 vga_prts | DAC component, addressing and protected register replay order belong to the private VGA controller. |
+| 1 nt_cga | The DIB initializes to 80 by 25 while text dimensions are computed independently. Keep live allocation verification before dereferencing textBuffer. |
+| 1 ccpusas4 | Stream-size validation can precede reset. Only the SAS copy sees actual target allocation dimensions. |
+| 1 nt_sb admission | The T93 attachment contract preserves mixer and FM state on repeat attachment. Removing the check changes successful admission into a port collision. |
+| 11 gfx_updt | Shared dirty groups must be examined across both rows before clearing. Keep packed unaligned, odd final row and span handling. |
+| 2 nt_sb teardown | Failed PCM destruction retains a stream. Removing the second close changes recovery and return status. |
+| 1 c_main | The saved start_trap field is private and participates in retirement and resume. Dropping it would change the archived CPU state. |
+
+The large x86 delivery rebuilt twice at 00:56:10 and 00:56:13,
+rejected the previous timestamp and published at 00:56:21 on 2026-12-12.
+Candidate and published PE32 i386 SHA-256
+4b1d3bdb7a2c07a5a6c46491fd249d22bb5380dc3f5871ed5d05b58ccecc47f9.
+204 background tests passed, comprising 182 units, 15 checks and seven
+integrations. Eight serial native integrations passed, five desktop
+and three audio. No skips. All 476 manifest entries passed.
