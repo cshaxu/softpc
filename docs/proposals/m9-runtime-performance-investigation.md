@@ -1,5 +1,72 @@
 # Runtime Performance Investigation
 
+## Owner-admitted DEBUG watch representation follow-up
+
+Owner approves direct main-worktree implementation of the reviewed two-file
+watch representation cleanup: "批准直接主工作树里做". This is a bounded
+parallel follow-up, not a change to the continuing S23 mirror audit. Preserve
+that session's files, builds and publications; deliver on the latest committed
+base and keep T100 open. Scope is Machine `debug.c`, `debug.h`, and additional
+checks in the existing `machine_smoke.c`; no public package, mirror, guest,
+snapshot format, callback or executor path changes.
+
+Replace three enabled fields with one authoritative watch bitset and retain
+the three addresses. Do not keep a derived cache alongside the old booleans.
+Read/write/execute membership uses the existing checked watch-kind enum.
+Ordinary instruction begin/retire checks one word instead of three separated
+flags. Stop, instruction retirement, observation lifetime and trace counting
+are unchanged. All writers are the existing debug request handler or whole
+state initialization/cancellation; the executor remains their sole owner.
+
+The temporary source comparison compiles both versions with the actual x86
+and x64 command options. Both disassemblies confirm the three watch checks
+become one. The private struct is 840 -> 832 bytes on both architectures.
+The production candidate is +14/-13 across two files. This is code-generation
+evidence, not a measured startup speedup. `debug_read` already inlines its
+access helper; no redundant runtime call is removed there. Retain the
+independent timer-count/control notification semantics and complete frame
+ownership; do not introduce extra shared flags or partial-frame history.
+
+Verification uses all eight watch combinations and repeated set/clear,
+address replacement, isolation and invalid-kind unit assertions. Reuse the
+real command-provider integration for watch hits, trace, pause/resume and
+snapshot continuation, plus snapshot transaction/cross-process and runtime
+regressions. Both complete cached builds, all units and required gates run
+in a detached source tree; do not run another session's build tree. Before
+publication verify the frozen source against latest HEAD; integrate committed
+changes and revalidate if it advanced. Only this follow-up's files are staged.
+
+Scratch owner: this follow-up, `build/boot-perf`, including its detached source
+and logs. Per-step timeout one hour, fifteen-minute no-progress review, 2 GiB
+budget. Shared `.ccache` is retained. Promote concise results, then remove
+owned scratch and join its jobs; leave all other task children untouched.
+P47 delivers this bounded follow-up on committed baseline b6960bfb; P46 is
+reserved by the concurrent mirror audit. Both complete cached builds pass.
+Each architecture passes all 182 unit cases (including SPC386/SPC486 Machine
+coverage), four targeted integrations (command provider, snapshot transaction,
+snapshot cross-process and runtime), and all 15 root gates, on the first run.
+The command-provider fixture verifies read/write hits on the second byte of a
+word, copied operand data, execute hits and trace continuation without a
+repeated stop. This is medium-five coverage, not all desktop/audio/package
+integration or a Win98 boot qualification. No performance benchmark was run.
+
+Actual tracked code changes: two production files +14/-13 (net +1), one test
+file +34/-0; mirror and shared-eight changes are zero. Self-review verifies
+the existing unsigned enum bound before shifts, one state writer, retained
+addresses after clear, normalized enabled results and unchanged stop/trace
+ordering. No duplicate state, new callback, allocation or test API is added.
+Both final objects retain the single mask check on the inactive hot path.
+
+Unchanged-source EXE rebuilds pass timestamp validation; both older published
+timestamps are rejected. Dual repository publication and the owner-authorized
+external x64 publication pass SHA-256 checks, with both INIs unchanged:
+
+- x86: `c7ba8b4219b59942b2344a1d8a39d06f14b99a223238c8d0884007d787d4be28`
+- x64: `90ae73f225236de3ed0c94fedad941bc45d1d89abd36752d4005d4074bd59fc7`
+
+Await owner acceptance of this follow-up; S23's separate mirror audit and
+T100 remain open. Other-session modifications are excluded from this delivery.
+
 ## Owner-admitted inactive snapshot observer follow-up
 
 On 2026-12-11 the owner authorizes a narrow main-worktree repair after the

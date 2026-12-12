@@ -11,7 +11,8 @@ typedef struct softpc_debug_state {
     lib_u32 address, executed, stopped_address;
     lib_bool stop_pending, result_ready, skip_first;
     lib_bool in_instruction;
-    struct { lib_bool enabled; lib_u32 address; } watches[3];
+    lib_u32 watch_mask;
+    lib_u32 watch_addresses[3];
     x86_debug_observation observation;
 } softpc_debug_state;
 

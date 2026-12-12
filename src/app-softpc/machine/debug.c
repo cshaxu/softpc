@@ -91,7 +91,7 @@ int softpc_host_debug_begin(void)
     lib_bool skip;
     if (state == NULL) return 0;
     if (state->kind == X86_DEBUG_EXECUTION_NONE && !state->stop_pending &&
-        !state->watches[0].enabled && !state->watches[1].enabled && !state->watches[2].enabled) {
+        state->watch_mask == 0u) {
         state->in_instruction = LIB_FALSE;
         return 0;
     }
@@ -101,8 +101,8 @@ int softpc_host_debug_begin(void)
     if (!state->stop_pending) {
         state->observation = (x86_debug_observation) { 0 };
         state->result_ready = LIB_FALSE;
-        if (!skip && state->watches[X86_DEBUG_WATCH_EXECUTE].enabled &&
-            state->watches[X86_DEBUG_WATCH_EXECUTE].address == address) {
+        if (!skip && (state->watch_mask & (1u << X86_DEBUG_WATCH_EXECUTE)) &&
+            state->watch_addresses[X86_DEBUG_WATCH_EXECUTE] == address) {
             state->observation.watch_hit = LIB_TRUE;
             state->observation.watch_kind = X86_DEBUG_WATCH_EXECUTE;
             state->observation.watch_address = address;
@@ -128,7 +128,7 @@ void softpc_host_debug_retired(void)
     if (state == NULL) return;
     state->in_instruction = LIB_FALSE;
     if (state->kind == X86_DEBUG_EXECUTION_NONE &&
-        !state->watches[0].enabled && !state->watches[1].enabled && !state->watches[2].enabled) return;
+        state->watch_mask == 0u) return;
     if (state->executed != UINT32_MAX) ++state->executed;
     if (state->kind == X86_DEBUG_EXECUTION_TRACE &&
         state->executed >= state->target_count) state->stop_pending = LIB_TRUE;
@@ -147,11 +147,11 @@ void softpc_host_debug_access(unsigned long address, unsigned long bytes,
     lib_u64 value = 0;
     if (state == NULL || !state->in_instruction || bytes == 0u) return;
     record = &state->observation;
-    if (state->watches[kind].enabled &&
-        (lib_u32)(state->watches[kind].address - address) < bytes && !record->watch_hit) {
+    if ((state->watch_mask & (1u << kind)) &&
+        (lib_u32)(state->watch_addresses[kind] - address) < bytes && !record->watch_hit) {
         record->watch_hit = LIB_TRUE;
         record->watch_kind = kind;
-        record->watch_address = state->watches[kind].address;
+        record->watch_address = state->watch_addresses[kind];
     }
     if (state->kind != X86_DEBUG_EXECUTION_TRACE && !record->watch_hit) return;
     if (record->count == X86_DEBUG_ACCESS_CAPACITY) {
@@ -268,12 +268,12 @@ lib_status softpc_machine_debug(softpc_machine *machine, softpc_debug_state *sta
         if ((unsigned)request->watch_kind > X86_DEBUG_WATCH_EXECUTE)
             return LIB_STATUS_INVALID_ARGUMENT;
         if (request->operation == X86_DEBUG_SET_WATCH) {
-            state->watches[request->watch_kind].address = request->address;
-            state->watches[request->watch_kind].enabled = LIB_TRUE;
+            state->watch_addresses[request->watch_kind] = request->address;
+            state->watch_mask |= 1u << request->watch_kind;
         } else if (request->operation == X86_DEBUG_CLEAR_WATCH)
-            state->watches[request->watch_kind].enabled = LIB_FALSE;
-        result->enabled = state->watches[request->watch_kind].enabled;
-        result->value = state->watches[request->watch_kind].address;
+            state->watch_mask &= ~(1u << request->watch_kind);
+        result->enabled = (state->watch_mask & (1u << request->watch_kind)) != 0u;
+        result->value = state->watch_addresses[request->watch_kind];
         return LIB_STATUS_OK;
     default:
         return LIB_STATUS_UNSUPPORTED;
