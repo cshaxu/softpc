@@ -45,7 +45,6 @@
 #ifdef SCCSID
 #error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
-#line 50
 
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
@@ -105,7 +104,6 @@ static sys_addr user_timer_int_vector;
 static IVT_ENTRY standard_user_timer_int_vector;
 static IVT_ENTRY compatibility_user_timer_int_vector;
 #endif
-#line 116
 
 #ifdef ANSI
 #error "Unsupported SoftPC mirror configuration: ANSI"
@@ -117,7 +115,6 @@ LOCAL void TimeToTicks();
 LOCAL void get_host_time();
 #endif /* ANSI */
 #endif   //NEC_98
-#line 129
 
 #define TICKS_PER_HOUR      65543L
 #define TICKS_PER_MIN       1092L
@@ -200,7 +197,6 @@ void time_of_day()
 	    sas_store(TIMER_OVFL, 0);
 
 #ifndef NTVDM
-#line 375
 	    /*
 	     * Also the host timestamp
 	     */
@@ -212,7 +208,6 @@ void time_of_day()
 	case 2:	/* read the real time clock	*/
 
 #ifndef NTVDM
-#line 385
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -229,7 +224,6 @@ void time_of_day()
 			setCF(0);
 		}
 #ifndef NTVDM
-#line 400
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -260,7 +254,6 @@ void time_of_day()
 	case 4:	/* read the date from the real time clock	*/
 
 #ifndef NTVDM
-#line 442
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -277,7 +270,6 @@ void time_of_day()
 			setCF(0);
 		}
 #ifndef NTVDM
-#line 457
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -356,7 +348,6 @@ void time_of_day()
 #error "Unsupported SoftPC mirror configuration: BSD4_2"
 #endif
 #endif   //NEC_98
-#line 558
 }
 
 #if defined(NEC_98)
@@ -367,12 +358,10 @@ void time_of_day()
 void time_int()
 {
 #ifndef NEC_98
-#line 583
     /*
      * NT port does everything in 16 bit int08 handler
      */
 #ifndef NTVDM
-#line 587
 
     /*
      * The BIOS timer interrupt routine.
@@ -473,7 +462,6 @@ void time_int()
  *  to the time of day stuff is not needed
  */
 #ifndef NTVDM
-#line 686
 /*
  * The routines get_host_timestamp() and write_host_timestamp() are used to
  * override the BIOS record of time, since timer events are known to be lost.
@@ -702,7 +690,6 @@ int *h, *m, *s; /* hours, minutes and secs */
 }
 
 #ifndef NEC_98
-#line 918
 /*
 ** Take a normal time in hours, minutes and seconds then
 ** transmutate it into PC ticks since the beginning of the day.
@@ -737,9 +724,7 @@ word *low, *hi;		/* outputs */
 void time_of_day_init()
 {
 #ifndef NEC_98
-#line 951
 #ifndef NTVDM
-#line 952
     int hour, minutes, sec;		/* Current host time */
     word low, hi;		/* Host time in PC ticks */
 
@@ -778,7 +763,6 @@ void time_of_day_init()
 
 
 #ifndef NEC_98
-#line 989
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif

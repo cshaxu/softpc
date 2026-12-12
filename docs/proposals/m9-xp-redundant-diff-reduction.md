@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P31 verified)
+## Current mirror-diff inventory (P32 verified)
 
-P31 removes 35 redundant line controls in ten mirror files.
+P32 removes 196 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29654/-62844/6934 -> +29619/-62844/6931. Historical hunk IDs remain frozen.
++29619/-62844/6931 -> +29423/-62844/6928. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1795,17 +1795,17 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/keymouse/keybd_io.c | 50 | 643 | 20 |
 | base/keymouse/mouse.c | 105 | 223 | 16 |
 | base/keymouse/ppi.c | 32 | 27 | 8 |
-| base/support/ios.c | 53 | 171 | 22 |
-| base/support/time_day.c | 57 | 284 | 19 |
-| base/system/at_dma.c | 184 | 121 | 34 |
-| base/system/cmos.c | 176 | 216 | 25 |
+| base/support/ios.c | 48 | 171 | 20 |
+| base/support/time_day.c | 41 | 284 | 18 |
+| base/system/at_dma.c | 154 | 121 | 34 |
+| base/system/cmos.c | 167 | 216 | 25 |
 | base/system/dummy_nt.c | 3 | 7 | 1 |
-| base/system/ica.c | 273 | 528 | 53 |
-| base/system/idetect.c | 31 | 158 | 12 |
-| base/system/illegalp.c | 17 | 233 | 8 |
-| base/system/quick_ev.c | 361 | 179 | 40 |
-| base/system/rom.c | 69 | 259 | 22 |
-| base/system/timer.c | 575 | 762 | 64 |
+| base/system/ica.c | 243 | 528 | 48 |
+| base/system/idetect.c | 21 | 158 | 9 |
+| base/system/illegalp.c | 14 | 233 | 7 |
+| base/system/quick_ev.c | 356 | 179 | 41 |
+| base/system/rom.c | 51 | 259 | 25 |
+| base/system/timer.c | 505 | 762 | 69 |
 | base/system/timestrb.c | 7 | 10 | 4 |
 | base/system/unexp_nt.c | 3 | 8 | 2 |
 | base/video/cga.c | 41 | 284 | 19 |
@@ -3640,3 +3640,65 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 78.07 s and 15 gates in 8.14 s. Built Dec 11 2026 19:40:16. SHA-256 `950fb3cc3638bb68e820329e4f3c86ee6458835d2d805fef5603a92c3c9c569e`
 - x64 passed 182 units in 129.73 s and 15 gates in 10.27 s. Built Dec 11 2026 19:40:12. SHA-256 `832bd5c6fcdec08f1e84aec5a68b59856d9a9b69a2c40953c6287dce21184613`
+
+## P32 conditional line mapping
+
+Parent 46a1ca6e. Each entry is a physical line in the parent. At every
+listed directive the incoming logical line equals its operand on all
+supported arms that reach it. Deletion places the next physical line at
+that operand. Track both original and shortened offsets, fork at conditionals,
+end error arms, union at endif and reset at surviving line directives.
+Check retained body mappings including skipped siblings. Where the static
+join is inconclusive, verify the actual arms as detailed below. Each listed directive
+is absent from pinned XP. Original conditions and runtime code are unchanged.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/support/ios.c | 456, 535, 609, 858, 880 | 5 | +53/-171/22 | +48/-171/20 |
+| base/support/time_day.c | 48, 108, 120, 203, 215, 232, 263, 280, 359, 370, 375, 476, 705, 740, 742, 781 | 16 | +57/-284/19 | +41/-284/18 |
+| base/system/at_dma.c | 138, 144, 162, 170, 203, 207, 234, 238, 252, 263, 294, 306, 329, 333, 359, 363, 378, 388, 399, 418, 430, 440, 456, 466, 485, 549, 565, 634, 1020, 1034 | 30 | +184/-121/34 | +154/-121/34 |
+| base/system/cmos.c | 353, 388, 424, 625, 634, 670, 881, 889, 1026 | 9 | +176/-216/25 | +167/-216/25 |
+| base/system/ica.c | 145, 178, 244, 313, 430, 785, 788, 804, 807, 852, 855, 987, 990, 1019, 1022, 1048, 1051, 1159, 1389, 1398, 1429, 1833, 1859, 1864, 1867, 1874, 1917, 1946, 1951, 1954 | 30 | +273/-528/53 | +243/-528/48 |
+| base/system/idetect.c | 191, 200, 229, 270, 313, 329, 345, 355, 360, 394 | 10 | +31/-158/12 | +21/-158/9 |
+| base/system/illegalp.c | 43, 95, 126 | 3 | +17/-233/8 | +14/-233/7 |
+| base/system/quick_ev.c | 92, 106, 286, 360, 369 | 5 | +361/-179/40 | +356/-179/41 |
+| base/system/rom.c | 56, 58, 63, 131, 231, 235, 297, 308, 312, 345, 356, 366, 385, 459, 481, 491, 600, 650 | 18 | +69/-259/22 | +51/-259/25 |
+| base/system/timer.c | 108, 180, 245, 370, 374, 382, 390, 396, 405, 458, 466, 516, 538, 550, 584, 587, 613, 616, 627, 630, 639, 642, 648, 651, 690, 693, 710, 714, 726, 729, 745, 766, 812, 815, 929, 997, 1034, 1073, 1298, 1301, 1326, 1733, 1766, 1776, 1798, 1818, 1822, 1829, 1832, 1852, 1856, 1876, 1939, 2090, 2093, 2179, 2192, 2197, 2351, 2423, 2425, 2432, 2447, 2455, 2463, 2489, 2504, 2510, 2519, 2561 | 70 | +575/-762/64 | +505/-762/69 |
+
+GCC -E -dD -dI matched on 40 actual x86/x64 C commands,
+including macros and include directives. Both inputs used the same scratch
+path with the source directory first in the quote search. Every nonblank
+output line matched in content, source name and effective line number after
+interpreting preprocessor markers.
+
+Additional branch proof for the P31 deferred positions in this batch.
+For each site below, a separate scratch input injected a unique pragma
+immediately before its original reset. Both CPU profiles on each host
+emitted every marker exactly once. This excludes the skipped-arm case
+on the supported commands. The uninstrumented comparison above separately
+checks the combined withdrawal in each file. No probe enters the product.
+
+The nine C files in the P31 deferred set contribute 104 more candidates.
+All 36 paired commands and the 36 corresponding marker runs matched.
+This extends the 588-file-position pool to 692. Nine header positions
+remain outside that pool. In ios.c, SPC386 without GISP_CPU defines
+VIRTUALISATION at parent line 38. In rom.c, NEC_98 is absent and the
+first BIOS2ROM_FILENAME definition selects bios4.rom under CPU_40_STYLE.
+
+- base/support/ios.c at 456, 535 under `#ifdef VIRTUALISATION`.
+- base/support/ios.c at 609 under `#ifdef SPC386 / #ifdef VIRTUALISATION`.
+- base/system/rom.c at 56, 63 under `#if defined(NEC_98) #else / #ifndef BIOS2ROM_FILENAME`.
+- base/system/rom.c at 58 under `#if defined(NEC_98) #else / #ifndef BIOS2ROM_FILENAME / #if defined(CPU_40_STYLE) || defined(ARCX86)`.
+
+Ten mirror paths, +0/-196. No tests or non-mirror sources changed.
+196 points removed. XP +29619/-62844/6931 -> +29423/-62844/6928.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. 461 of the joint candidates remain in
+43 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 82.21 s and 15 gates in 8.21 s. Built Dec 11 2026 19:46:05. SHA-256 `780ea0555bc912c9851b71f561a32137dfd914ee8786b3949b692886d98c9cb4`
+- x64 passed 182 units in 132.66 s and 15 gates in 10.39 s. Built Dec 11 2026 19:46:01. SHA-256 `49bdb0bfc1b5bd54566098cdc3af5335f2b7e2f2de1a41688098fed1efc8308b`

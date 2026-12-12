@@ -350,7 +350,6 @@ LOCAL int verify_equip_byte IFN1(half_word *, equip)
 GLOBAL void cmos_inb IFN2(io_addr, port, half_word *, value)
 {
 #ifndef NTVDM
-#line 388
 IMPORT ADAPTER_STATE adapter_state[2];
 #else
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -385,7 +384,6 @@ IMPORT ADAPTER_STATE adapter_state[2];
 		else if (cmos_index < CMOS_REG_A)
 		{
 #ifndef NTVDM
-#line 429
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* !PROD */
@@ -421,7 +419,6 @@ IMPORT ADAPTER_STATE adapter_state[2];
 					break;
 				}
 #ifndef NTVDM
-#line 464
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* !PROD */
@@ -622,7 +619,6 @@ GLOBAL void rtc_tick IFN0()
 		 
 		cmos[CMOS_REG_C] ^= C_UF;
 #ifndef NTVDM
-#line 676
 		cmos[CMOS_REG_A] |= UIP;	/* Set the bit */
 #endif
 #line 678
@@ -631,7 +627,6 @@ GLOBAL void rtc_tick IFN0()
 	case 1:
 		cmos[CMOS_REG_C] ^= C_UF;
 #ifndef NTVDM
-#line 683
 		cmos[CMOS_REG_A] &= ~UIP;	/* Clear it again */
 #endif
 #line 685
@@ -667,7 +662,6 @@ GLOBAL void rtc_tick IFN0()
 				}
 			}
 #endif /* NTVDM */
-#line 741
 		}
 		break;
 
@@ -878,7 +872,6 @@ GLOBAL void cmos_init IFN0()
 #endif
 
 #ifndef NTVDM
-#line 968
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
@@ -886,7 +879,6 @@ GLOBAL void cmos_init IFN0()
 #line 972
 		rtc_int_enabled = TRUE;
 #ifndef NTVDM
-#line 974
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
@@ -1023,7 +1015,6 @@ GLOBAL void cmos_update IFN0()
 #if defined(NTVDM) || defined(macintosh)
 #error "Unsupported SoftPC mirror configuration: NTVDM or macintosh"
 #else	/* defined(NTVDM) || defined(macintosh) */
-#line 1115
 	cmos_equip_update();
 	config_get(C_CMOS,&value);
 	strPtr = value->string;

@@ -453,7 +453,6 @@ GLOBAL void	inb IFN2(io_addr, io_address, half_word *, value)
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif	/* SYNCH_TIMERS */
-#line 532
 
 	if (IOVirtualised(io_address, &value32, BIOS_INB_OFFSET, (sizeof(IU8))))
 	{
@@ -532,7 +531,6 @@ GLOBAL void	inw IFN2(io_addr, io_address, word *, value)
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif	/* SYNCH_TIMERS */
-#line 610
 
 	if (IOVirtualised(io_address, &value32, BIOS_INW_OFFSET, (sizeof(IU16))))
 	{
@@ -606,7 +604,6 @@ GLOBAL void	ind IFN2(io_addr, io_address, IU32 *, value)
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif	/* SYNCH_TIMERS */
-#line 683
 
 	if (IOVirtualised(io_address, &value32, BIOS_IND_OFFSET, (sizeof(IU32))))
 	{
@@ -855,7 +852,6 @@ GLOBAL void	io_connect_port IFN3(io_addr, io_address, half_word, adapter,
 	}
 }
 #endif
-#line 940
 
 
 /*(
@@ -877,7 +873,6 @@ GLOBAL void	io_disconnect_port IFN2(io_addr, io_address, half_word, adapter)
 	Ios_out_adapter_table[io_address] = EMPTY_ADAPTOR;
 }
 #endif	/* NTVDM */
-#line 970
 
 
 /*(

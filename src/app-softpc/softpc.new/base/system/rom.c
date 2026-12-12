@@ -53,14 +53,11 @@
 #endif /* BIOS1ROM_FILENAME */
 
 #ifndef BIOS2ROM_FILENAME
-#line 66
 #if defined(CPU_40_STYLE) || defined(ARCX86)
-#line 67
 #define	BIOS2ROM_FILENAME	"bios4.rom"
 #else	/* CPU_40_STYLE */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
-#line 71
 #endif /* BIOS2ROM_FILENAME */
 
 #ifndef EGAROM_FILENAME
@@ -128,7 +125,6 @@ LOCAL	half_word	do_rom_checksum IPT1(sys_addr, addr);
 #ifdef ANSI
 #error "Unsupported SoftPC mirror configuration: ANSI"
 #else
-#line 138
 extern long host_read_resource ();
 #endif
 
@@ -228,11 +224,9 @@ OUTPUT:		None.
 GLOBAL void read_video_rom IFN0()
 {
 #ifndef NEC_98
-#line 252
 #ifdef REAL_VGA
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else /* REAL_VGA */
-#line 255
 	PHY_ADDR romLength = 0;
 
 	switch ((ULONG) config_inquire(C_GFX_ADAPTER, NULL))
@@ -294,7 +288,6 @@ GLOBAL void rom_init IFN0()
 #line 341
 
 #if !defined(NTVDM) || ( defined(NTVDM) && !defined(X86GFX) )
-#line 343
 	 /*
      * Fill up all of ROM (Intel C0000 upwards) with bad op-codes.
      * This is the Expansion ROM and the BIOS ROM.
@@ -305,11 +298,9 @@ GLOBAL void rom_init IFN0()
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #else		/* GISP_SVGA */
-#line 353
 #if	defined(macintosh) && defined(A2CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #else
-#line 356
 	sas_fills( ROM_START, BAD_OP, PC_MEM_SIZE - ROM_START);
 #endif		/* macintosh && A2CPU */
 #endif		/* GISP_SVGA */
@@ -342,7 +333,6 @@ GLOBAL void rom_init IFN0()
 
 	host_rom_init();
 #endif   //NEC_98
-#line 419
 }
 
 LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
@@ -353,7 +343,6 @@ LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
 #line 453
 
 #if !(defined(NTVDM) && defined(MONITOR))
-#line 455
 	host_addr tmp;
 	long size = 0;
 
@@ -363,7 +352,6 @@ LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
 #if defined(macintosh) && defined(A2CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #else
-#line 464
 	tmp = (host_addr)sas_scratch_address(ROM_BUFFER_SIZE);
 #endif
 
@@ -382,7 +370,6 @@ LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
 #if defined(macintosh) && defined(A2CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 482
 
     return( size );
 #else
@@ -456,7 +443,6 @@ LOCAL	VOID	do_search_for_roms IFN3(sys_addr, start_addr,
 GLOBAL void search_for_roms IFN0()
 {
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX))
-#line 603
 #ifndef GISP_SVGA
 /*
         First search for adaptor ROM modules
@@ -478,7 +464,6 @@ GLOBAL void search_for_roms IFN0()
 GLOBAL void rom_checksum IFN0()
 {
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )
-#line 623
 	patchCheckSum(BIOS_START, PC_MEM_SIZE - BIOS_START,
 				0xfffff - BIOS_START);
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */
@@ -488,7 +473,6 @@ GLOBAL void rom_checksum IFN0()
 GLOBAL VOID patch_rom IFN2(sys_addr, addr, half_word, val)
 {
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )
-#line 631
 	UTINY	old_val;
 
 	/*
@@ -597,7 +581,6 @@ LOCAL sys_addr  cur_loc = DOS_SCRATCH_PAD;
 GLOBAL void display_string IFN1(char *, string_ptr)
 {
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) ) || defined(ARCX86)
-#line 785
 #ifdef ARCX86
 #error "Unsupported SoftPC mirror configuration: ARCX86"
 #endif
@@ -647,7 +630,6 @@ GLOBAL void display_string IFN1(char *, string_ptr)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 834
 		if ((DOS_SCRATCH_PAD_END ^ DOS_SCRATCH_PAD) > 0xfff)
 		{
 			/* The defined DOS scratch pad crosses a page

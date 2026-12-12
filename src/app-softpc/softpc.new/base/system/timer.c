@@ -105,7 +105,6 @@ static unsigned long idealInterval;
 static unsigned long ticksPerIdealInterval;
 static  int     ticks_blocked = 0;
 #endif /* NTVDM */
-#line 120
 
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
@@ -177,7 +176,6 @@ int timer_int_enabled;          /* Whether Bios timer ints are required */
 #line 189
 #define TIMER_CLOCK_DENOM       1193
 #endif   //NEC_98
-#line 191
 
 typedef half_word TSIGNAL;
 
@@ -242,7 +240,6 @@ typedef struct {
         int             freezeCounter;
 
 #ifndef NTVDM
-#line 255
         unsigned long lastTicks;
         long            microtick;
         long            timeFrig;
@@ -367,11 +364,9 @@ LOCAL void startCounting IPT0();
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 378
 LOCAL void updateCount IPT3(unsigned long, ticks, unsigned long *, wrap,
         struct host_timeval *, now);
 #endif
-#line 381
 LOCAL unsigned  short bin_to_bcd IPT1(unsigned long, val);
 LOCAL word bcd_to_bin IPT1(word, val);
 LOCAL void emu_8253 IPT3(io_addr, port, int, signal, half_word, value);
@@ -379,7 +374,6 @@ LOCAL void Timer_init IPT0();
 LOCAL unsigned long timer_conv IPT1(word, count);
 LOCAL void issueIREQ0 IPT1(unsigned int, n);
 #ifndef NTVDM
-#line 388
 LOCAL unsigned long guess IPT0();
 LOCAL void throwaway IPT0();
 #endif
@@ -387,13 +381,11 @@ LOCAL void throwaway IPT0();
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #else
-#line 394
 LOCAL void IdealTimeInit IPT0();
 #endif
 LOCAL void updateIdealTime IPT0();
 LOCAL void getIdealTime IPT1(struct host_timeval *, t);
 #ifndef NTVDM
-#line 399
 LOCAL void getHostSysTime IPT1(struct host_timeval *, t);
 LOCAL void checktimelock IPT0();
 #endif
@@ -402,7 +394,6 @@ LOCAL void setTriggerCond IPT0();
 LOCAL void WtComplete IPT0();
 LOCAL void counter_init IPT1(COUNTER_UNIT *, p);
 #ifndef NTVDM
-#line 406
 LOCAL void setLastWrap IPT2(unsigned int, nclocks, struct host_timeval *, now);
 LOCAL void timer_generate_int IPT1(long, n);
 LOCAL void timer_multiple_ints IPT1(long, n);
@@ -455,7 +446,6 @@ LOCAL ULONG     adj_n_real_mode_ticks_before_full_speed = 0;/* The value which r
 #endif
 
 #endif /* NTVDM */
-#line 483
 
 #ifndef PROD    /* Specific Timer change tracing that isn't timer_verbose */
 #error "Unsupported SoftPC mirror configuration: non-PROD"
@@ -463,7 +453,6 @@ LOCAL ULONG     adj_n_real_mode_ticks_before_full_speed = 0;/* The value which r
 #line 489
 
 #if !defined(NTVDM)
-#line 491
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
@@ -513,7 +502,6 @@ SWTMR_init_funcptrs IFN0()
         timer_tick_func                 = SWTMR_time_tick;
 
 #ifndef NTVDM
-#line 544
         /*
          * initialise stuff for PM timer hack
          */
@@ -535,7 +523,6 @@ SWTMR_time_tick IFN0()
      * Give the idle detector a chance to see if we are really idle.
      */
 #ifndef NTVDM
-#line 564
     /* this is done in Nt's host heartbeat */
     IDLE_tick();
 #endif
@@ -547,7 +534,6 @@ SWTMR_time_tick IFN0()
      */
 
 #ifndef NTVDM
-#line 574
     /* protect ourselves from shafting a timer-channel in midst-program
      * ... the lock is controlled by timer_inb(),_outb() and _gate()
      */
@@ -581,10 +567,8 @@ SWTMR_time_tick IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 606
     pcu = &timers[2];
 #endif   //NEC_98
-#line 608
     updateCounter();
 }
 
@@ -610,10 +594,8 @@ void SWTMR_gate IFN2(io_addr, port, half_word, value)
 #ifdef  NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 633
     timelock = LOCKED;
 #endif
-#line 635
 
     emu_8253 (port, GATE_SIGNAL, value);
 #ifndef PROD
@@ -624,10 +606,8 @@ void SWTMR_gate IFN2(io_addr, port, half_word, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 648
     checktimelock();
 #endif
-#line 650
 }
 
 
@@ -636,19 +616,15 @@ void SWTMR_inb IFN2(io_addr, port, half_word *, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 658
     timelock = LOCKED;
 #endif
-#line 660
 
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 665
     pcu = &timers[port & 3];
 #endif   //NEC_98
-#line 667
         if (!pcu->countlatched)
                 readCounter();
         switch (pcu->readState)
@@ -687,10 +663,8 @@ void SWTMR_inb IFN2(io_addr, port, half_word *, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 708
     checktimelock();
 #endif
-#line 710
 
 }
 
@@ -707,11 +681,9 @@ void SWTMR_outb IFN2(io_addr, port, half_word, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 731
     port = port & TIMER_BIT_MASK;
         if(port == 0x43)
 #endif   //NEC_98
-#line 734
                 controlWordReg(value);
         else
             emu_8253 (port, WRITE_SIGNAL, value);
@@ -723,10 +695,8 @@ void SWTMR_outb IFN2(io_addr, port, half_word, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 748
     checktimelock();
 #endif
-#line 750
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -742,7 +712,6 @@ void SWTMR_outb IFN2(io_addr, port, half_word, value)
 /* --------------------------------------------------------------------------- */
 
 #ifndef NTVDM
-#line 767
 GLOBAL ULONG get_DOS_ticks IFN0()
 {
         return( timers[0].Count );
@@ -763,7 +732,6 @@ GLOBAL ULONG get_DOS_ticks IFN0()
 /* **************************************************************************** */
 
 #ifndef NTVDM
-#line 809
 /* check whether a time lock (set while application io is being serviced)
  * has blocked out an alarm signal ... call time_tick() to catch up if so
  * ... (time_tick() sets timelock = ~0, and just returns, if it sees the time
@@ -809,10 +777,8 @@ LOCAL void emu_8253 IFN3(io_addr, port, int, signal, half_word, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 853
         A0A1 = port & 3;
 #endif   //NEC_98
-#line 855
 
         /* handle the access */
                 pcu = &timers[A0A1];
@@ -926,7 +892,6 @@ LOCAL void controlWordReg IFN1(half_word, cwd)
                         pcu->tc = 0;
                         pcu->tickadjust = 0;
 #ifndef NTVDM
-#line 968
                         pcu->microtick = 0;
                         pcu->saveCount = 0;
 #endif
@@ -994,7 +959,6 @@ LOCAL void loadCounter IFN0()
 {
         unsigned long modulo;
 #ifndef NTVDM
-#line 1034
         IU32 maxback;
 #endif
 #line 1036
@@ -1031,7 +995,6 @@ LOCAL void loadCounter IFN0()
 #endif
 
 #ifndef NTVDM
-#line 1069
                 /* how many interrupts in MAX_BACK_SECS seconds? */
                 maxback = (1193180 * MAX_BACK_SECS) / modulo;
 
@@ -1070,7 +1033,6 @@ LOCAL void readCounter IFN0()
         else
                 countread = pcu->Count;
 #endif
-#line 1119
 
         pcu->latchvaluemsb = countread >> 8;
         pcu->latchvaluelsb = countread & 0xff;
@@ -1295,10 +1257,8 @@ LOCAL void outputWaveForm IFN5(unsigned int, delay, unsigned long, lowclocks,
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 1343
         if (pcu == &timers[2])
 #endif   //NEC_98
-#line 1345
         {
                 host_timer2_waveform(delay,lowclocks,hiclocks,lohi,repeat);
         }
@@ -1323,7 +1283,6 @@ LOCAL void timestamp IFN0()
         /* Makes Norton SYSINFO version 5.0 work on fast (HP) machines */
         pcu->lastTicks = 0 ;
 #endif
-#line 1378
         /* Go and get the time since it was activated */
         (*pcu->getTime)(&pcu->activationTime);
 }
@@ -1730,7 +1689,6 @@ LOCAL void startCounting IFN0()
 }
 
 #ifndef NTVDM
-#line 1795
 /* calculate the number of 8253 clocks elapsed since counter was last
  * activated
  */
@@ -1763,7 +1721,6 @@ LOCAL unsigned long clocksSinceCounterActivated IFN1(struct host_timeval *, now)
 #line 1829
              nclocks  = (usec_val * TIMER_CLOCK_DENOM) / TIMER_CLOCK_NUMER;
 #endif   //NEC_98
-#line 1831
              break;
 
     case 1:  usec_val = 1000000L + now->tv_usec - first->tv_usec;
@@ -1773,7 +1730,6 @@ LOCAL unsigned long clocksSinceCounterActivated IFN1(struct host_timeval *, now)
 #line 1841
              nclocks  = (usec_val * TIMER_CLOCK_DENOM) / TIMER_CLOCK_NUMER;
 #endif   //NEC_98
-#line 1843
              break;
 
     default:
@@ -1795,7 +1751,6 @@ LOCAL unsigned long clocksSinceCounterActivated IFN1(struct host_timeval *, now)
 LOCAL void updateCounter IFN0()
 {
 #ifndef NTVDM
-#line 1865
     unsigned long nticks;
     struct host_timeval now;
 #endif /* NTVDM */
@@ -1815,21 +1770,17 @@ LOCAL void updateCounter IFN0()
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 1883
                 nticks = clocksSinceCounterActivated(&now);
                 updateCount(nticks, &wrap,&now);
 #endif
-#line 1886
                 if (wrap)
                         pcu->tickadjust = pcu->Count;
                 if (pcu->m == INT_ON_TERMINALCOUNT && wrap)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
-#line 1892
                         pcu->tc = 1;
 #endif   //NEC_98
-#line 1894
                 if (pcu == &timers[0] && wrap){
                         if (pcu->m != INT_ON_TERMINALCOUNT)
                                 issueIREQ0((unsigned int)wrap);
@@ -1849,11 +1800,9 @@ LOCAL void updateCounter IFN0()
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 1913
                 nticks = clocksSinceCounterActivated(&now);
                 updateCount(nticks, &wrap,&now);
 #endif
-#line 1916
                 if (wrap)
                 {
                         pcu->Count = 0;
@@ -1873,7 +1822,6 @@ LOCAL void updateCounter IFN0()
 
 
 #ifndef NTVDM
-#line 1936
 #ifndef DELAYED_INTS
 /*
  *      timer_no_longer_too_soon() - this is the function invoked by the quick event manager
@@ -1936,7 +1884,6 @@ LOCAL void timer_generate_int IFN1(long, n)
 
 
 #ifndef NTVDM
-#line 2197
 /*
  * Handle a cranked up timer where multiple interrupts are
  * required per tick. Schedule 'n' ints over a tick. Period
@@ -2087,10 +2034,8 @@ LOCAL void updateCount IFN3(unsigned long, ticks, unsigned long *, wrap,
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 2512
         if (pcu == &timers[2]) {
 #endif   //NEC_98
-#line 2514
                 /*
                  * PMINFO uses ~counter, so one tick becomes 0.
                  * 2 ticks is just as good. Avoid guessing (frig_factor!).
@@ -2176,7 +2121,6 @@ LOCAL void setLastWrap IFN2(unsigned int, nclocks, struct host_timeval *, now)
 #line 2598
         usecs  = ((unsigned long)nclocks * TIMER_CLOCK_NUMER) / TIMER_CLOCK_DENOM;
 #endif   //NEC_98
-#line 2600
 
         if (stamp->tv_usec < usecs)
         {
@@ -2189,12 +2133,10 @@ LOCAL void setLastWrap IFN2(unsigned int, nclocks, struct host_timeval *, now)
 }
 
 #endif  /* NTVDM*/
-#line 2612
 
 
 
 #ifndef NTVDM
-#line 2616
 /*
  * If the host timer gives the same result as last time it was called,
  * we must give the illusion that time has passed.
@@ -2348,7 +2290,6 @@ LOCAL void updateIdealTime IFN0()
 }
 
 #ifndef NTVDM
-#line 2775
 
 /* get current host system time ... used for time-stamping and
  * querying during io from Intel application
@@ -2420,16 +2361,13 @@ LOCAL void IdealTimeInit IFN0()
 
 #endif
 
-#line 2872
 #ifndef NTVDM
-#line 2873
     getHostSysTime(&idealtime);
         ticksPerIdealInterval = (idealInterval * TIMER_CLOCK_DENOM) / TIMER_CLOCK_NUMER;
 #endif
 #line 2876
 }
 #endif   //NEC_98
-#line 2878
 
 LOCAL void Timer_init IFN0()
 {
@@ -2444,7 +2382,6 @@ LOCAL void Timer_init IFN0()
         timers[1].getTime = getHostSysTime;     /* We don't really expect anyone to use timer 1 */
         timers[2].getTime = getHostSysTime;     /* Use real host time for timer 2 */
 #endif
-#line 2893
 }
 
 LOCAL void counter_init IFN1(COUNTER_UNIT *, p)
@@ -2452,7 +2389,6 @@ LOCAL void counter_init IFN1(COUNTER_UNIT *, p)
         p->state = uninit;
         p->initialCount = 0x10000L;     /* Avoid dividing by zero in updateCount()! */
 #ifndef NTVDM
-#line 2900
         p->guessesPerHostTick = p->guessesSoFar = 2;            /* Handy to count from 2! */
         p->timeFrig = ticksPerIdealInterval / p->guessesPerHostTick;
 #endif
@@ -2460,7 +2396,6 @@ LOCAL void counter_init IFN1(COUNTER_UNIT *, p)
 }
 
 #if !defined (NTVDM)
-#line 2906
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
@@ -2486,7 +2421,6 @@ void timer_init IFN0()
         {
                 if( (i & 3) == 3 )
 #endif   //NEC_98
-#line 2967
                         io_connect_port(i, TIMER_ADAPTOR, IO_WRITE);            /* Control port - write only */
                 else
                 io_connect_port(i, TIMER_ADAPTOR, IO_READ_WRITE);       /* Timer port - read/write */
@@ -2501,13 +2435,11 @@ void timer_init IFN0()
     Timer_init();
 
 #ifndef NTVDM
-#line 2981
     timelock = UNLOCKED;
     needtick = 0;
 #else
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 2986
 
         /*
          * Start up the host alarm system
@@ -2516,7 +2448,6 @@ void timer_init IFN0()
         host_timer_init();
 
 #if !defined(NTVDM)
-#line 2994
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
@@ -2558,7 +2489,6 @@ void    timer_post IFN0()
     timer_outb(TIMER2_REG,0x68);
     timer_outb(TIMER2_REG,0x04);
 #endif   //NEC_98
-#line 3058
 }
 
 #ifdef DOCUMENTATION

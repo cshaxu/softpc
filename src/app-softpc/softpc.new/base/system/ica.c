@@ -142,7 +142,6 @@
  * define hooked_irets as parts of their configuration
  */
 #if !defined(NTVDM)
-#line 149
 #if defined(CPU_40_STYLE) || defined(GISP_CPU)
 #define HOOKED_IRETS    /* switch on IRET hooks */
 #endif
@@ -175,7 +174,6 @@
  */
 
 #if !defined(NTVDM)
-#line 177
 /*
  *  Table of function pointers to access PIC routines
  */
@@ -241,7 +239,6 @@ LOCAL IUM8      ica_lock;
 #define ica_lock_dec()  ica_lock--
 
 #endif  /* NTVDM */
-#line 304
 
 #ifdef HOOKED_IRETS		/* iret hook related variables */
 LOCAL IBOOL  iretHooksEnabled = FALSE;
@@ -310,7 +307,6 @@ extern IU32 ica_iret_hook_needed IPT1(IU32, line);
 #endif
 
 #if !defined (NTVDM)
-#line 372
 void
 SWPIC_init_funcptrs IFN0()
 {
@@ -427,7 +423,6 @@ ica_scan_irr IFN1(IU32, adapter)
     /* if iret hooks are not being used, iretHookActive will always be 0 */
     iret_hook_mask = (IU8)((iretHookActive | DelayIrqLine) >> (adapter << 3));
 #endif
-#line 495
 
     /*
      * A bit can only cause an int if it is set in the IRR
@@ -782,10 +777,8 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 876
     if ((port & 0xfffe) != ICA_PORT_0)
 #endif   //NEC_98
-#line 878
     {
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
@@ -801,10 +794,8 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 896
     if (((port & 1) == 0) && (value & 0x10))            /****  ICW1  ****/
 #endif   //NEC_98
-#line 898
     {
         asp->ica_irr  = 0;	/* Clear all pending interrupts		*/
         asp->ica_isr  = 0;	/* Clear all in-progress interrupts	*/
@@ -849,10 +840,8 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 942
         if (port & 1)           /* Odd address -> OCW1          */
 #endif   //NEC_98
-#line 944
 	{
 	    asp->ica_imr = value & 0xff;
 #ifndef PROD
@@ -984,10 +973,8 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 1093
         if (!(port & 1))        /* Should be odd address, so check      */
 #endif   //NEC_98
-#line 1095
 	{
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
@@ -1016,10 +1003,8 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 1127
         if (!(port & 1))        /* Should be odd address, so check      */
 #endif   //NEC_98
-#line 1129
 	{
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
@@ -1045,10 +1030,8 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 1158
         if (!(port & 1))        /* Should be odd address, so check      */
 #endif   //NEC_98
-#line 1160
 	{
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
@@ -1156,7 +1139,6 @@ void SWPIC_hw_interrupt IFN3(IU32, adapter, IU32, line_no, IS32, call_count)
      */
 
 #ifndef NTVDM
-#line 1336
     if (!host_ica_real_locks())
     {
 	if (ica_lock_inc())
@@ -1386,7 +1368,6 @@ ica_intack IFN1(IU32 *, hook_address)
     }
 #endif  /* HOOKED_IRETS */
 #endif  /* !NTVDM */
-#line 1573
 
     host_ica_unlock();		/* real lock if supported */
 
@@ -1395,7 +1376,6 @@ ica_intack IFN1(IU32 *, hook_address)
 
 
 #ifndef NTVDM
-#line 1581
 #ifdef CPU_40_STYLE
 
 /*(
@@ -1426,7 +1406,6 @@ GLOBAL ICA_ASYNC_HANDLER async_handlers[] = {
 #ifdef NOVELL
 #error "Unsupported SoftPC mirror configuration: NOVELL"
 #endif /* NOVELL */
-#line 1611
 
 #ifdef SWIN_HAW
 #error "Unsupported SoftPC mirror configuration: SWIN_HAW"
@@ -1830,7 +1809,6 @@ ica_check_stale_iret_hook IFN0()
 #define INIT0_OCW1      (IU8)0xb8
 #endif /* NTVDM */
 #endif   //NEC_98
-#line 2077
 
 void ica0_post IFN0()
 {
@@ -1856,22 +1834,18 @@ void ica0_init IFN0()
     io_define_inb(ICA0_ADAPTOR, ica_inb_func);
     io_define_outb(ICA0_ADAPTOR, ica_outb_func);
 #endif
-#line 2102
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 2106
     for(i = ICA0_PORT_START; i <= ICA0_PORT_END; i++)
 #endif   //NEC_98
-#line 2108
         io_connect_port(i, ICA0_ADAPTOR, IO_READ_WRITE);
 
     adapter_state[ICA_MASTER].ica_master = TRUE;
 
 
 #ifndef NTVDM
-#line 2114
 
 #ifdef CPU_40_STYLE
     for (i = 0; i < 8; i++)
@@ -1914,7 +1888,6 @@ void ica0_init IFN0()
 #define INIT1_OCW1	(IU8)0x9d	
 #endif /* ASPI */
 #endif   //NEC_98
-#line 2161
 
 
 
@@ -1943,15 +1916,12 @@ void ica1_init IFN0()
     io_define_inb(ICA1_ADAPTOR, ica_inb_func);
     io_define_outb(ICA1_ADAPTOR, ica_outb_func);
 #endif
-#line 2189
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 2193
     for(i = ICA1_PORT_START; i <= ICA1_PORT_END; i++)
 #endif   //NEC_98
-#line 2195
         io_connect_port(i, ICA1_ADAPTOR, IO_READ_WRITE);
 
     adapter_state[ICA_SLAVE].ica_master = FALSE;

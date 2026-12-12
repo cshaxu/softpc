@@ -135,13 +135,11 @@ GLOBAL  void dma_post   IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 143
                         if (dma_logical_channel(cntrl, chan) == DMA_CASCADE_CHANNEL)
                                 adaptor.controller[cntrl].mode[chan].bits.mode = DMA_CASCADE_MODE;
                         else
                                 adaptor.controller[cntrl].mode[chan].bits.mode = DMA_SINGLE_MODE;
 #endif   //NEC_98
-#line 148
                 }
         }
 }
@@ -159,7 +157,6 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
          * so the check on an unsigned variable is unnecessary.
          */
 #ifndef NEC_98
-#line 165
         if (/*port >= DMA_PORT_START &&*/ port <= DMA_PORT_END)
         {
 #endif   //NEC_98
@@ -167,7 +164,6 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                 dcp = &adaptor.controller[DMA_CONTROLLER];
                 port &= ~DMA_REDUNDANT_BITS;
 #ifndef NEC_98
-#line 171
         }
         else
         {
@@ -200,11 +196,9 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                 dcp->first_last ^= 1;
                 break;
 #endif   //NEC_98
-#line 203
 
                         /* read channel current address on controller 1 */
 #ifndef NEC_98
-#line 206
         case    DMA_CH4_ADDRESS:
         case    DMA_CH5_ADDRESS:
         case    DMA_CH6_ADDRESS:
@@ -231,11 +225,9 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                 dcp->first_last ^= 1;
                 break;
 #endif   //NEC_98
-#line 232
 
                         /* read channel current word count on controller 1 */
 #ifndef NEC_98
-#line 235
         case    DMA_CH4_COUNT:
         case    DMA_CH5_COUNT:
         case    DMA_CH6_COUNT:
@@ -249,7 +241,6 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                         /* read status register - clears terminal counts */
         case    DMA_SHARED_REG_A:
 #ifndef NEC_98
-#line 247
         case    DMA1_SHARED_REG_A:
 #endif   //NEC_98
 #line 249
@@ -260,7 +251,6 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                         /* read temporary register */
         case    DMA_SHARED_REG_B:
 #ifndef NEC_98
-#line 256
         case    DMA1_SHARED_REG_B:
 #endif   //NEC_98
 #line 258
@@ -291,7 +281,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
-#line 285
         if (/*port >= DMA_PORT_START &&*/  port <= DMA_PORT_END)
         {
                 dcp = &adaptor.controller[DMA_CONTROLLER];
@@ -303,7 +292,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                 port &= ~DMA1_REDUNDANT_BITS;
         }
 #endif   //NEC_98
-#line 296
 
         /*
          *      When the current address and word count are written, the
@@ -326,11 +314,9 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                 dcp->first_last ^= 1;
                 break;
 #endif   //NEC_98
-#line 320
 
                         /* write channel addresses on controller 1 */
 #ifndef NEC_98
-#line 323
         case    DMA_CH4_ADDRESS:
         case    DMA_CH5_ADDRESS:
         case    DMA_CH6_ADDRESS:
@@ -356,11 +342,9 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                 dcp->first_last ^= 1;
                 break;
 #endif   //NEC_98
-#line 349
 
                         /* write channel word counts on controller 1 */
 #ifndef NEC_98
-#line 352
         case    DMA_CH4_COUNT:
         case    DMA_CH5_COUNT:
         case    DMA_CH6_COUNT:
@@ -375,7 +359,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                         /* write command register */
         case    DMA_SHARED_REG_A:
 #ifndef NEC_98
-#line 365
         case    DMA1_SHARED_REG_A:
 #endif   //NEC_98
 #line 367
@@ -385,7 +368,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                         /* write request register */
         case    DMA_WRITE_REQUEST_REG:
 #ifndef NEC_98
-#line 373
         case    DMA1_WRITE_REQUEST_REG:
 #endif   //NEC_98
 #line 375
@@ -396,7 +378,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                         /* write single mask register bit */
         case    DMA_WRITE_ONE_MASK_BIT:
 #ifndef NEC_98
-#line 382
         case    DMA1_WRITE_ONE_MASK_BIT:
 #endif   //NEC_98
 #line 384
@@ -415,7 +396,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                         /* write mode register */
         case    DMA_WRITE_MODE_REG:
 #ifndef NEC_98
-#line 399
         case    DMA1_WRITE_MODE_REG:
 #endif   //NEC_98
 #line 401
@@ -427,7 +407,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                         /* clear first/last flip-flop */
         case    DMA_CLEAR_FLIP_FLOP:
 #ifndef NEC_98
-#line 409
         case    DMA1_CLEAR_FLIP_FLOP:
 #endif   //NEC_98
 #line 411
@@ -437,7 +416,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                         /* write master clear */
         case    DMA_SHARED_REG_B:
 #ifndef NEC_98
-#line 417
         case    DMA1_SHARED_REG_B:
 #endif   //NEC_98
 #line 419
@@ -453,7 +431,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                         /* clear mask register */
         case    DMA_CLEAR_MASK:
 #ifndef NEC_98
-#line 431
         case    DMA1_CLEAR_MASK:
 #endif   //NEC_98
 #line 433
@@ -463,7 +440,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
                         /* write all mask register bits */
         case    DMA_WRITE_ALL_MASK_BITS:
 #ifndef NEC_98
-#line 439
         case    DMA1_WRITE_ALL_MASK_BITS:
 #endif   //NEC_98
 #line 441
@@ -482,7 +458,6 @@ GLOBAL  void dma_page_inb       IFN2(io_addr, port, half_word *, value)
         note_trace0_no_nl(DMA_VERBOSE, "dma_page_inb() ");
 
 #ifndef NEC_98
-#line 456
         /* mask out the port's redundant bits */
         port &= ~DMA_PAGE_REDUNDANT_BITS;
 #endif  //NEC_98
@@ -546,7 +521,6 @@ GLOBAL  void dma_page_inb       IFN2(io_addr, port, half_word *, value)
                 *value = adaptor.pages.page[DMA_FAKE_CHANNEL_7];
                 break;
 #endif   //NEC_98
-#line 525
         default:
                 note_trace0_no_nl(DMA_VERBOSE, "<illegal read>");
                 break;
@@ -562,7 +536,6 @@ GLOBAL  void dma_page_outb      IFN2(io_addr, port, half_word, value)
 
         /* mask out the port's redundant bits */
 #ifndef NEC_98
-#line 540
         port &= ~DMA_PAGE_REDUNDANT_BITS;
 #endif   //NEC_98
 #line 542
@@ -631,7 +604,6 @@ GLOBAL  void dma_page_outb      IFN2(io_addr, port, half_word, value)
                 adaptor.pages.page[DMA_FAKE_CHANNEL_7] = value;
                 break;
 #endif   //NEC_98
-#line 618
         default:
                 note_trace0_no_nl(DMA_VERBOSE, "<illegal write>");
                 break;
@@ -1017,7 +989,6 @@ GLOBAL  void dma_init   IFN0()
         for (port = DMA1_PORT_START; port <= DMA1_PORT_END; port++)
                 io_connect_port(port, DMA_ADAPTOR, IO_READ_WRITE);
 #endif   //NEC_98
-#line 1034
 
         /* establish the DMA Page Register I/O functions that will be used */
         io_define_inb(DMA_PAGE_ADAPTOR, dma_page_inb);
@@ -1031,7 +1002,6 @@ GLOBAL  void dma_init   IFN0()
         for (port = DMA_PAGE_PORT_START; port <= DMA_PAGE_PORT_END; port++)
                 io_connect_port(port, DMA_PAGE_ADAPTOR, IO_READ_WRITE);
 #endif   //NEC_98
-#line 1047
 }
 
 GLOBAL void

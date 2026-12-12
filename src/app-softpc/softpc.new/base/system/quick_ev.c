@@ -89,7 +89,6 @@
 #ifdef SFELLOW
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #else
-#line 94
 /* for host_malloc & host_free */
 #include "host_hfx.h" 
 #endif	/* SFELLOW */
@@ -103,7 +102,6 @@
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 107
 
 
 #define HASH_SIZE	16
@@ -283,7 +281,6 @@ VOID q_event_init IFN0()
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 301
 
 
 	host_q_ev_set_count(0);
@@ -357,7 +354,6 @@ add_event IFN10(t_q_event **, head, t_q_event **, tail, t_q_event **, free,
 #if defined(SFELLOW)
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #else
-#line 374
 		if ((nptr = (t_q_event *)host_malloc(sizeof(t_q_event))) ==
 #endif	/* SFELLOW */
 			(t_q_event *)0 )
@@ -366,7 +362,6 @@ add_event IFN10(t_q_event **, head, t_q_event **, tail, t_q_event **, free,
 #if defined(SFELLOW)
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #else
-#line 382
 			return 0xffff;
 #endif	/* SFELLOW */
 		}

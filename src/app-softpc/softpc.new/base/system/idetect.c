@@ -188,7 +188,6 @@ ERROR RECOVERY    :     bad values ignored.
         LOCAL void idle_kybd_poll();
         LOCAL void idle_tick();
 #endif
-#line 195
 
 
 /* -------------------------------------------------------------------
@@ -197,7 +196,6 @@ ERROR RECOVERY    :     bad values ignored.
    [5.2.1 INTERNAL DATA DEFINITIONS                                     */
 
 #ifndef NTVDM
-#line 203
 int idle_no_video;
 int idle_no_comlpt;
 int idle_no_disk;
@@ -226,7 +224,6 @@ PURPOSE         :       called from keyboard BIOS as result of
 
 
 #ifndef NTVDM
-#line 267
 #ifdef SMEG
 #error "Unsupported SoftPC mirror configuration: SMEG"
 #endif
@@ -267,7 +264,6 @@ LOCAL void idle_kybd_poll()
 	nCharPollsPerTick++;
 }
 #endif
-#line 351
 
 /*
 ======================================================================
@@ -310,7 +306,6 @@ LOCAL void idle_tick()
 	nCharPollsPerTick = 0;
 }
 #endif
-#line 437
 
 /*
 7.INTERMODULE INTERFACE IMPLEMENTATION :
@@ -326,7 +321,6 @@ void idetect (event)
 int event;
 {
 #ifndef NTVDM
-#line 452
 	if (!ienabled)
             return;
 #endif
@@ -342,7 +336,6 @@ int event;
 #line 468
 		my_host_release_timeslice();
 #endif
-#line 470
 		/* fall thru to idle init */
 
 	/* initialise flags and counter */
@@ -352,12 +345,10 @@ int event;
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 479
 		idle_no_video = 1;
 		idle_no_disk = 1;
 		idle_no_comlpt = 1;
 #endif
-#line 483
 		break;
 
 	/* application polling for keyboard input */
@@ -391,5 +382,4 @@ int flag;
 #line 520
 	ienabled = flag;
 #endif  /* NTVDM */
-#line 522
 }

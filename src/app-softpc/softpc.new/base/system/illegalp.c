@@ -40,7 +40,6 @@
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-#line 47
 
 /* Routine to produce human readable form of where an illegal instruction occured */
 LOCAL VOID where IFN3(CHAR *, string, word, cs, LIN_ADDR, ip)
@@ -92,7 +91,6 @@ void illegal_op_int()
 	where(string, cs, ip);
 
 #ifndef NTVDM
-#line 100
 #ifdef PROD
 	host_error(EG_BAD_OP, ERR_QU_CO_RE, string);
 #else  /* PROD */
@@ -123,7 +121,6 @@ void illegal_op_int()
 void illegal_dvr_bop IFN0()
 {
 #ifndef NTVDM
-#line 141
 	sys_addr bop_addr;
 	CHAR buf[256];
 
