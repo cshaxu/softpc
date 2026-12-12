@@ -1,7 +1,6 @@
 /* SccsID @(#)video.h	1.24 08/19/94 Copyright Insignia Solutions Inc. */
 
 #ifndef NEC_98
-#line 4
 /*
  * M6845 video chip registers
  */
@@ -40,7 +39,6 @@
 /* 4 full scanlines is the (offset/size) of one text line PER bank */
 #define ONELINEOFF      320
 #endif // !NEC_98
-#line 42
 
 
 /*

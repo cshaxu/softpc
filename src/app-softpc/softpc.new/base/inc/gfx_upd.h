@@ -50,13 +50,11 @@ typedef	struct	{
 	int	end;
 	long	video_copy_offset;
 #ifndef NEC_98
-#line 53
 #ifdef VGG
 	int	v7frig; /* for those annoying V7 (and undocumented VGA) modes */
 			  /* with chars_per_line not a multiple of 4 */
 #endif /* VGG */
 #endif  // !NEC_98
-#line 58
 } DIRTY_PARTS;
 
 #if defined(NEC_98)

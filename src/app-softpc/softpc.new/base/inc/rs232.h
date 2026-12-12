@@ -19,9 +19,7 @@
  * ============================================================================
  */
 
-#line 22
 #ifndef NEC_98
-#line 23
 /* register type definitions follow: */
 
 typedef half_word BUFFER_REG;

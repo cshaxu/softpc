@@ -92,7 +92,6 @@ extern void sas_term IPT0();
 
 #include	<sas4gen.h>
 
-#line 95
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */

@@ -24,7 +24,6 @@
 #include <stdarg.h>
 #include <assert.h>
 
-#line 27
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else   /* !NTVDM */

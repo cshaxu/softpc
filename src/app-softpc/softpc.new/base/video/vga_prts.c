@@ -362,7 +362,6 @@ ERROR RECOVERY	  :	none.
 
 #include	"host_gfx.h"
 #include "compat/devices/snapshot.h"
-#include <string.h>
 
 IMPORT IU8 Currently_emulated_video_mode;
 

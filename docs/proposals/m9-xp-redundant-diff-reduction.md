@@ -1618,11 +1618,11 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P20 verified)
+## Current mirror-diff inventory (P21 verified)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified code/test paths before each small-five delivery. P20 reaches ten
-mirror sources by removing one redundant XP-added string.h include per file.
+ten modified code/test paths before each small-five delivery. P21 reaches ten
+mirror files by removing eleven line controls and two string.h includes.
 This is a current count, not whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
 necessity; a file's category or its presence in this table is no retention proof.
@@ -1632,8 +1632,8 @@ All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d596
 259 remain byte-equal after LF normalization; 217 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P19 -> P20 change
-+29868/-62916/6938 -> +29858/-62916/6938.
+whitespace-ignore option. Whole-mirror P20 -> P21 change
++29858/-62916/6938 -> +29845/-62916/6934.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
 excluded like file headers. Git --numstat confirms nt_sb.c 381 (was 376),
@@ -1737,7 +1737,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/sevid029.c | 531 | 561 | 130 |
 | base/cvidc/sevid030.c | 354 | 375 | 92 |
 | base/cvidc/sinit011.c | 442 | 460 | 22 |
-| base/cvidc/sinit012.c | 707 | 736 | 34 |
+| base/cvidc/sinit012.c | 706 | 736 | 34 |
 | base/cvidc/sinit013.c | 720 | 747 | 55 |
 | base/cvidc/vglfunc.c | 5 | 0 | 1 |
 | base/disks/diskbios.c | 58 | 924 | 24 |
@@ -1753,13 +1753,13 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/cmos.h | 2 | 10 | 1 |
 | base/inc/config.h | 10 | 9 | 6 |
 | base/inc/cpu4.h | 8 | 36 | 3 |
-| base/inc/cpu_vid.h | 3 | 13 | 2 |
+| base/inc/cpu_vid.h | 2 | 13 | 1 |
 | base/inc/debug.h | 6 | 270 | 1 |
 | base/inc/dma.h | 22 | 100 | 10 |
 | base/inc/dsktrace.h | 3 | 19 | 2 |
 | base/inc/egacpu.h | 33 | 255 | 6 |
 | base/inc/egagraph.h | 11 | 12 | 5 |
-| base/inc/egamode.h | 4 | 3 | 1 |
+| base/inc/egamode.h | 3 | 3 | 1 |
 | base/inc/egaports.h | 6 | 12 | 2 |
 | base/inc/egaread.h | 2 | 4 | 1 |
 | base/inc/egavideo.h | 7 | 26 | 3 |
@@ -1769,7 +1769,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/floppy.h | 15 | 37 | 7 |
 | base/inc/gendrvr.h | 3 | 2 | 1 |
 | base/inc/gfi.h | 2 | 1 | 1 |
-| base/inc/gfx_upd.h | 21 | 32 | 9 |
+| base/inc/gfx_upd.h | 19 | 32 | 9 |
 | base/inc/gispsvga.h | 1 | 5 | 1 |
 | base/inc/gmi.h | 4 | 14 | 2 |
 | base/inc/gvi.h | 29 | 352 | 9 |
@@ -1787,8 +1787,8 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/ppi.h | 2 | 3 | 1 |
 | base/inc/printer.h | 8 | 15 | 2 |
 | base/inc/quick_ev.h | 41 | 1 | 3 |
-| base/inc/rs232.h | 57 | 417 | 16 |
-| base/inc/sas.h | 42 | 479 | 16 |
+| base/inc/rs232.h | 55 | 417 | 15 |
+| base/inc/sas.h | 41 | 479 | 16 |
 | base/inc/sndblst.h | 2 | 1 | 2 |
 | base/inc/suplib.h | 3 | 2 | 1 |
 | base/inc/tape_io.h | 2 | 5 | 2 |
@@ -1796,7 +1796,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/timeval.h | 1 | 2 | 1 |
 | base/inc/trace.h | 4 | 9 | 2 |
 | base/inc/vgaports.h | 158 | 1175 | 30 |
-| base/inc/video.h | 20 | 117 | 10 |
+| base/inc/video.h | 18 | 117 | 8 |
 | base/inc/xt.h | 11 | 33 | 5 |
 | base/inc/yoda.h | 4 | 19 | 1 |
 | base/keymouse/keyba.c | 273 | 1195 | 69 |
@@ -1830,7 +1830,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/video/v7_ports.c | 15 | 7 | 14 |
 | base/video/v7_video.c | 22 | 11 | 15 |
 | base/video/vga_mode.c | 59 | 243 | 27 |
-| base/video/vga_prts.c | 313 | 498 | 72 |
+| base/video/vga_prts.c | 312 | 498 | 72 |
 | base/video/vga_vide.c | 72 | 101 | 25 |
 | base/video/video.c | 289 | 2990 | 75 |
 | base/video/video_io.c | 7 | 54 | 3 |
@@ -1839,7 +1839,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/host_cpu.h | 17 | 182 | 9 |
 | host/inc/host_def.h | 14 | 7 | 4 |
 | host/inc/host_hfx.h | 3 | 219 | 1 |
-| host/inc/host_inc.h | 4 | 43 | 1 |
+| host/inc/host_inc.h | 3 | 43 | 1 |
 | host/inc/host_rrr.h | 2 | 1 | 1 |
 | host/inc/insignia.h | 26 | 54 | 4 |
 | host/inc/nt_cga.h | 1 | 4 | 1 |
@@ -1856,7 +1856,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/src/nt_sb.c | 147 | 381 | 16 |
 | host/src/nt_sbdsp.c | 534 | 1059 | 33 |
 | host/src/nt_sbfm.c | 24 | 147 | 7 |
-| host/src/nt_sbmid.c | 264 | 424 | 12 |
+| host/src/nt_sbmid.c | 263 | 424 | 12 |
 | host/src/nt_sbmxr.c | 45 | 0 | 5 |
 | host/src/nt_sound.c | 24 | 144 | 18 |
 | host/src/nt_vga.c | 42 | 568 | 10 |
@@ -2948,3 +2948,84 @@ including the designated Win95 copy. No integration run.
 
 - softpc32.exe SHA-256 `e5de49eeb9de5cce9318b7dba7491454b9110fee5c9fad004a02bd2d8364c861`
 - softpc64.exe SHA-256 `f7ced4665d34ac907d58e66cd906564949f2e42971006cd06322fa209afda0e6`
+
+## P21 prefix and include audit
+
+Parent 52ccb096. The pinned XP prefix matches exactly through each named
+line once the intervening extra directives are removed in source order.
+Each removed operand already equals the next original line, before any
+excluded body. Later controls after actual omissions remain in place.
+The P16 prefix list supplies the original line numbers for all eleven.
+The P19 full preprocessing comparisons cover nt_sbmid.c, vga_prts.c and
+sinit012.c. Both string.h additions are absent from XP and their removal
+leaves all definitions and C text available. All 31 generated string.h
+additions are now withdrawn across P18 through P21.
+
+Ninja dependencies account for all 747 C commands per host. For each host,
+156 commands include at least one changed header. GCC -E -dD output with
+the original and edited include directories agrees after normalizing the
+scratch directory, dropping blank lines and removing line markers. Per host
+the confirmed hit counts are sas.h 122, gfx_upd.h 54, video.h 34, cpu_vid.h 27,
+egamode.h 18, rs232.h 6 and host_inc.h 2. The initial dependency parser missed
+CRLF separators and the first trial redirected two uncopied directories.
+Both trials were excluded. The corrected run used only the two header roots.
+debug_memory.c used backslash include options and was rerun separately on
+both hosts with those two directory separators normalized. Its sas.h hits
+are included in the totals. The resource source has no affected header.
+
+Thirteen logical points in ten source/header paths, +0/-13. All 476 hashes
+checked. Recomputed rows against pinned XP with Git -U3 follow. The other
+207 differing rows remain unchanged. A second full pass checked both hashes
+for every path and recomputed every one of the 217 differing rows with Git
+against the pinned blobs. +29858/-62916/6938 -> +29845/-62916/6934.
+
+| File | Prior added/deleted/hunks | Current added/deleted/hunks |
+| --- | --- | --- |
+| base/cvidc/sinit012.c | 707/736/34 | 706/736/34 |
+| base/inc/cpu_vid.h | 3/13/2 | 2/13/1 |
+| base/inc/egamode.h | 4/3/1 | 3/3/1 |
+| base/inc/gfx_upd.h | 21/32/9 | 19/32/9 |
+| base/inc/rs232.h | 57/417/16 | 55/417/15 |
+| base/inc/sas.h | 42/479/16 | 41/479/16 |
+| base/inc/video.h | 20/117/10 | 18/117/8 |
+| base/video/vga_prts.c | 313/498/72 | 312/498/72 |
+| host/inc/host_inc.h | 4/43/1 | 3/43/1 |
+| host/src/nt_sbmid.c | 264/424/12 | 263/424/12 |
+
+Both full cached builds and unchanged-source rebuilds passed. Old EXEs failed
+the timestamp check as expected. Published binaries match the candidates,
+including the designated Win95 copy. No integration run.
+
+- x64 passed 182 units in 126.44 s and 15 gates in 8.84 s. Fresh build Dec 11 2026 18:15:18.
+- x86 passed 182 units in 67.46 s and 15 gates in 7.34 s. Fresh build Dec 11 2026 18:15:21.
+
+- softpc32.exe SHA-256 `3ff659ffcfa9ae750a4d2660e5e4fcefb426bcc65ed1e24918b067bef9a9c6ce`
+- softpc64.exe SHA-256 `421e692c59ba63a722be8f56cd7b19c1d2451b0efe518032d8a3ee77ed34f7c4`
+
+### DWORD read reachability follow-up
+
+The P30 R0273/R0274 rule-level controls reproduce incorrect values for the
+XP DWORD operations. They do not establish that a CPU read invokes d_read.
+Search src and test for read_dword_ev_glue, .d_read, ->d_read, each of the
+eight generated DwordRead symbols and both mode tables. In evidfunc.c the
+registered DWORDs are 2089/2093/2097 for mode 0, 2101/2105/2109 for mode 1,
+2113 for disabled RAM and 2117 for simple memory. ev_glue.c copies d_read
+into c_ev_read_ptr, but its sole invocation there is read_dword_ev_glue.
+Direct uses found are in chain2_rule_smoke and vga_frame_smoke. This gives
+no production call proof for those DWORD-only modifications.
+
+The live CCPU video route in ccpusas4.c is c_sas_dw_at -> bios_read_double
+-> phy_r32. Lines 649-650 call phyR with read_pointers.w_read at addr and
+addr+2. ega_read.c binds read_word_ev_glue, which writes jccc_parm2 from
+eaOff minus gvi_pc_low_regen, binds Gdp and calls c_ev_read_ptr.w_read.
+CHAIN2 uses S_2088 and S_2100. The word path therefore remains in scope
+independently of DWORD reachability. In particular, S_2100's odd byte
+selection must respect the actual paired-plane layout.
+
+S_2089 and S_2101 write the low half of slot 2 then extract the upper half
+via a 32-bit load before overwriting r20's low word with the second result.
+S_2097 also reads slot 2 at 32 bits before inserting the second word.
+Removing the zeroing alone would expose a partial initialization even if the
+return expression discards those bits. Keep these and S_2109 unresolved
+for a coordinated review of the generated operations, callers and specific
+tests. No DWORD behavior or test changes count toward this batch.

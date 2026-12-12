@@ -90,7 +90,6 @@ typedef struct
 #ifndef	NO_STRING_OPERATIONS
 	void (*str_read) IPT3(IU8 *, dest, ULONG, offset, ULONG, count);
 #endif	/* NO_STRING_OPERATIONS */
-#line 93
 
 } READ_POINTERS; 
 

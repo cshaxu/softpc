@@ -3,7 +3,6 @@
 #include <windows.h>
 #include "sndblst.h"
 #include "nt_sb.h"
-#line 6
 
 #if REPORT_SB_MODE
 #error "Unsupported SoftPC mirror configuration: NTVDM sound mode diagnostics"
