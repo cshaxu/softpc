@@ -1,7 +1,6 @@
 #if (defined(JAPAN) || defined(KOREA)) && !defined(i386)
 #error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif // (JAPAN || KOREA)&& !i386
-#line 4
 #include "insignia.h"
 #include "host_def.h"
 /*
@@ -46,7 +45,6 @@
 
 
 #ifndef NEC_98
-#line 48
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif

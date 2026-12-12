@@ -93,7 +93,6 @@ GLOBALS		  :	describe what exported data objects are
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
-#line 96
 
 #include "ga_mark.h"
 #include "ga_defs.h"

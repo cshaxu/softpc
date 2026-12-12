@@ -1,7 +1,6 @@
 #if !defined(i386) && defined(JAPAN)
 #error "Unsupported SoftPC mirror configuration: non-i386 and JAPAN"
 #endif
-#line 4
 #include "insignia.h"
 #include "host_def.h"
 /*                      INSIGNIA (SUB)MODULE SPECIFICATION
@@ -118,7 +117,6 @@ DESCRIPTION       :     describe what (not how) function does
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 120
 #include "host.h"
 
 #ifdef  GISP_SVGA

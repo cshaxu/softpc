@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P24 verified)
+## Current mirror-diff inventory (P25 verified)
 
-P24 removes 10 redundant line controls in ten mirror files.
+P25 removes 12 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29823/-62911/6934 -> +29813/-62911/6934. Historical hunk IDs remain frozen.
++29813/-62911/6934 -> +29801/-62911/6934. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1759,13 +1759,13 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/equip.h | 4 | 55 | 1 |
 | base/inc/error.h | 10 | 17 | 4 |
 | base/inc/floppy.h | 15 | 37 | 7 |
-| base/inc/gendrvr.h | 3 | 2 | 1 |
+| base/inc/gendrvr.h | 2 | 2 | 1 |
 | base/inc/gfi.h | 2 | 1 | 1 |
 | base/inc/gfx_upd.h | 19 | 32 | 9 |
 | base/inc/gispsvga.h | 1 | 5 | 1 |
 | base/inc/gmi.h | 4 | 14 | 2 |
 | base/inc/gvi.h | 29 | 352 | 9 |
-| base/inc/host.h | 4 | 8 | 3 |
+| base/inc/host.h | 3 | 8 | 3 |
 | base/inc/host_com.h | 8 | 13 | 3 |
 | base/inc/host_lpt.h | 8 | 19 | 3 |
 | base/inc/host_sas.h | 4 | 173 | 1 |
@@ -1811,20 +1811,20 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/video/cga.c | 42 | 284 | 19 |
 | base/video/ega_dmmy.c | 2 | 6 | 1 |
 | base/video/ega_mode.c | 7 | 9 | 4 |
-| base/video/ega_prts.c | 118 | 635 | 49 |
+| base/video/ega_prts.c | 117 | 635 | 49 |
 | base/video/ega_read.c | 75 | 344 | 27 |
-| base/video/ega_vide.c | 202 | 661 | 66 |
-| base/video/ega_writ.c | 40 | 331 | 16 |
+| base/video/ega_vide.c | 200 | 661 | 66 |
+| base/video/ega_writ.c | 39 | 331 | 16 |
 | base/video/egawrtm0.c | 32 | 81 | 17 |
 | base/video/egwrtm12.c | 33 | 84 | 20 |
-| base/video/gfx_updt.c | 568 | 3560 | 139 |
+| base/video/gfx_updt.c | 567 | 3560 | 139 |
 | base/video/gvi.c | 39 | 61 | 11 |
 | base/video/v7_ports.c | 15 | 7 | 14 |
 | base/video/v7_video.c | 22 | 11 | 15 |
-| base/video/vga_mode.c | 59 | 243 | 27 |
+| base/video/vga_mode.c | 58 | 243 | 27 |
 | base/video/vga_prts.c | 312 | 498 | 72 |
 | base/video/vga_vide.c | 72 | 101 | 25 |
-| base/video/video.c | 289 | 2990 | 75 |
+| base/video/video.c | 287 | 2990 | 75 |
 | base/video/video_io.c | 7 | 54 | 3 |
 | host/inc/cfpu_def.h | 15 | 94 | 4 |
 | host/inc/error.h | 5 | 31 | 3 |
@@ -1840,9 +1840,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/nt_graph.h | 18 | 96 | 7 |
 | host/inc/nt_sb.h | 27 | 20 | 4 |
 | host/inc/nt_uis.h | 3 | 2 | 2 |
-| host/src/nt_cga.c | 63 | 2339 | 18 |
+| host/src/nt_cga.c | 62 | 2339 | 18 |
 | host/src/nt_ega.c | 46 | 528 | 13 |
-| host/src/nt_graph.c | 172 | 731 | 67 |
+| host/src/nt_graph.c | 171 | 731 | 67 |
 | host/src/nt_keycd.c | 23 | 534 | 9 |
 | host/src/nt_munge.c | 25 | 1 | 5 |
 | host/src/nt_sb.c | 147 | 381 | 16 |
@@ -3199,3 +3199,91 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 77.98 s and 15 gates in 8.44 s. Built Dec 11 2026 18:41:47. SHA-256 `f01eddd1a19f6198d9124a5e29895140feb3a407ad73617670e9b07d6a0dd236`
 - x64 passed 182 units in 75.02 s and 15 gates in 10.69 s. Built Dec 11 2026 18:41:43. SHA-256 `1a7d34ebe2ec3a6e0b2d5c5e42b581dd0ab73ceac853d27cf9b72b938a71a8ee`
+
+## P25 line-control verification
+
+Parent a50d112a. At every listed physical position, subtract the earlier
+withdrawals in that file. The resulting line number already equals the operand
+of the extra directive and no prior line control remains. Removing the directive
+puts the following source at that same position. No conditional, excluded body,
+declaration or runtime expression changes. The table gives physical positions
+in the parent and whole-file XP deltas, including context-3 blocks.
+
+| Path | Lines | Before | After |
+| --- | --- | --- | --- |
+| base/inc/gendrvr.h | 24 | +3/-2/1 | +2/-2/1 |
+| base/inc/host.h | 25 | +4/-8/3 | +3/-8/3 |
+| base/video/ega_prts.c | 357 | +118/-635/49 | +117/-635/49 |
+| base/video/ega_vide.c | 4, 121 | +202/-661/66 | +200/-661/66 |
+| base/video/ega_writ.c | 64 | +40/-331/16 | +39/-331/16 |
+| base/video/gfx_updt.c | 96 | +568/-3560/139 | +567/-3560/139 |
+| base/video/vga_mode.c | 116 | +59/-243/27 | +58/-243/27 |
+| base/video/video.c | 4, 49 | +289/-2990/75 | +287/-2990/75 |
+| host/src/nt_cga.c | 46 | +63/-2339/18 | +62/-2339/18 |
+| host/src/nt_graph.c | 33 | +172/-731/67 | +171/-731/67 |
+
+GCC -E -dD comparisons covered 32 real C compile commands on x86
+and x64. Each pair used the same scratch filename and original quote directory.
+Nonblank preprocessed content including macros matched. The file and effective
+line of each nonblank source line also matched.
+
+Header coverage from Ninja dependencies and GCC -E -P -dD -H follows.
+The include trace confirms the exact selected headers in each pair.
+The initial probe missed the -iquote override in time_day.c. Both profiles
+on both hosts were repeated with the correct base/inc/host.h selection.
+
+x64 confirmed 4 commands. base/inc/gendrvr.h 2, base/inc/host.h 2.
+
+x86 confirmed 4 commands. base/inc/gendrvr.h 2, base/inc/host.h 2.
+
+nt_cga.c also has earlier edits. Removing #line 46 returns the following
+line to XP line 46. All four source mapping comparisons agree.
+
+### Subsequent line-control candidates
+
+A comment and literal-aware scan finds 39 additional XP-absent controls
+in 28 files. Between each candidate and EOF or the next line control there
+are only comments, blank lines or closing conditionals. Raw operands below
+identify the sites. Verify actual mappings before withdrawal. No such
+candidate counts toward the current batch.
+
+- base/ccpu386/cpu4gen.h at 3084.
+- base/comms/com.c at 70, 751.
+- base/comms/printer_.c at 246.
+- base/cvidc/sas4gen.h at 835.
+- base/inc/egacpu.h at 154, 532.
+- base/inc/egamode.h at 19.
+- base/inc/host_lpt.h at 181.
+- base/inc/host_sas.h at 200.
+- base/inc/ios.h at 706.
+- base/inc/printer.h at 75.
+- base/inc/rs232.h at 679.
+- base/inc/video.h at 384.
+- base/inc/yoda.h at 70.
+- base/support/time_day.c at 670, 942, 983.
+- base/system/cmos.c at 433, 477, 978.
+- base/system/rom.c at 746.
+- base/system/timer.c at 497, 2945.
+- base/video/cga.c at 1515.
+- base/video/ega_prts.c at 3557.
+- base/video/ega_read.c at 1022.
+- base/video/ega_vide.c at 2754.
+- base/video/gfx_updt.c at 193, 228, 3911.
+- base/video/v7_video.c at 467.
+- base/video/video.c at 56, 2782, 4905.
+- base/video/video_io.c at 28.
+- host/inc/host_cpu.h at 505.
+- host/inc/host_inc.h at 75.
+- host/src/nt_graph.c at 1007.
+
+Ten paths, +0/-12. 12 points removed. XP +29813/-62911/6934 -> +29801/-62911/6934.
+All 476 local hashes and 217 row totals checked. The ten rows were recomputed
+against pinned XP. The other 207 rows have unchanged local hashes.
+31 P22 candidates remain in 20 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 106.55 s and 15 gates in 9.00 s. Built Dec 11 2026 18:48:47. SHA-256 `68440e29030aa68b99a4d7247f82666bc566413f7e001fcf3c2012dbda0b6b9f`
+- x64 passed 182 units in 139.68 s and 15 gates in 14.92 s. Built Dec 11 2026 18:48:43. SHA-256 `711510f225011be1238f88757798ba1475c1d6fd7370706f9121407cbaced558`

@@ -22,7 +22,6 @@
 #ifdef PC_CONFIG
 #error "Unsupported SoftPC mirror configuration: PC_CONFIG"
 #endif
-#line 25
 
 IMPORT	VOID	host_flip_real_floppy_ind IPT2(int, drive, BOOL, active);
 

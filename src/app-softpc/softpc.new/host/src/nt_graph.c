@@ -30,7 +30,6 @@
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
-#line 33
 #include <sys\types.h>
 
 #include "xt.h"

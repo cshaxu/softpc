@@ -354,7 +354,6 @@ ERROR RECOVERY	  :	none.
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
-#line 357
 
 #include  "ga_mark.h"
 #include  "ga_defs.h"

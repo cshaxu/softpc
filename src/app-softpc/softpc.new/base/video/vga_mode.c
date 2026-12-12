@@ -113,7 +113,6 @@ GLOBALS		  :	uses EGA_GRAPH struct, specially display_state to
 #ifdef GORE
 #error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
-#line 116
 
 /* [3.1.2 DECLARATIONS]                                                 */
 
