@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P53 verified)
+## Current mirror-diff inventory (P54 verified)
 
-P53 repairs keyboard snapshot replay and removes one redundant predicate in keyba.c. The XP delta shrinks by 3 lines.
-The count covers all 476 paths, 259 identical and 217 differing after LF
+P54 withdraws 16 difference points in 6 mirror files, reducing XP deltas by 19 lines.
+The count covers all 476 paths, 260 identical and 216 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28429/-62842/6716 -> +28426/-62842/6716. Historical hunk IDs remain frozen.
++28426/-62842/6716 -> +28412/-62837/6711. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The [ordered directory ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv)
 records all file counts and Git hunk coordinates for this revision.
@@ -1646,13 +1646,12 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/bios/slave_bs.c | 4 | 8 | 2 |
 | base/bios/tape_io.c | 32 | 254 | 15 |
 | base/ccpu386/bound.c | 2 | 5 | 1 |
-| base/ccpu386/c-files | 0 | 3 | 3 |
 | base/ccpu386/c_bsic.c | 1 | 1 | 1 |
 | base/ccpu386/c_bsic.h | 1 | 0 | 1 |
 | base/ccpu386/c_debug.c | 47 | 0 | 4 |
 | base/ccpu386/c_debug.h | 3 | 0 | 1 |
 | base/ccpu386/c_intr.c | 20 | 43 | 9 |
-| base/ccpu386/c_main.c | 243 | 461 | 66 |
+| base/ccpu386/c_main.c | 238 | 461 | 66 |
 | base/ccpu386/c_main.h | 4 | 17 | 3 |
 | base/ccpu386/c_mem.h | 8 | 18 | 3 |
 | base/ccpu386/c_oprnd.h | 29 | 14 | 10 |
@@ -1684,7 +1683,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/lxs.c | 10 | 20 | 5 |
 | base/ccpu386/mov.c | 5 | 0 | 1 |
 | base/ccpu386/ntstubs.c | 6 | 8 | 2 |
-| base/ccpu386/ntthread.c | 21 | 2 | 3 |
+| base/ccpu386/ntthread.c | 16 | 0 | 1 |
 | base/ccpu386/out.c | 2 | 3 | 1 |
 | base/ccpu386/ret.c | 2 | 5 | 1 |
 | base/ccpu386/sgdt.c | 4 | 6 | 2 |
@@ -1692,9 +1691,9 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/shrd.c | 1 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
 | base/ccpu386/zfrsrvd.c | 22 | 2 | 4 |
-| base/comms/com.c | 299 | 2574 | 71 |
-| base/comms/printer.c | 140 | 432 | 31 |
-| base/comms/printer_.c | 14 | 63 | 7 |
+| base/comms/com.c | 298 | 2574 | 71 |
+| base/comms/printer.c | 138 | 432 | 31 |
+| base/comms/printer_.c | 13 | 63 | 7 |
 | base/comms/rs232_io.c | 7 | 18 | 4 |
 | base/cvidc/ev_glue.c | 4 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
@@ -5275,3 +5274,115 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 93.61 s and 15 gates in 9.80 s. Built Dec 11 2026 22:50:05. SHA-256 `df57a6ab4a488059c2f3441503aa016bc541a683daa73dfd380d6987cf0602f4`
 - x64 passed 182 units in 130.94 s and 15 gates in 8.68 s. Built Dec 11 2026 22:50:00. SHA-256 `8d901d806e0e93a557019373eed96b9e228dc29a266dbae7eb8fa80f645328b3`
+
+## P54 directory withdrawals
+
+Parent cccc8e95. The table identifies physical lines in that parent.
+For generated units, R restores a GDP store after an unconditional return. S restores one
+between switch entry and its first case. Both positions have only
+comments before the assignment and no incoming label. Dispatch starts
+at the following case or another label. Each replacement is byte-exact
+XP, including tabs. Reachable offset-zero accesses retain the GDP adapter.
+For R and S the notation gives the local line, kind, XP line and following case number.
+The owner permits additional -U3 splits where real points and lines
+decrease. Exact XP whitespace is checked against the pinned lines.
+
+| File | Points removed | Before | After |
+| --- | ---: | --- | --- |
+| base/ccpu386/c-files | 3 | +0/-3/3 | +0/-0/0 |
+| base/ccpu386/c_main.c | 4 | +243/-461/66 | +238/-461/66 |
+| base/ccpu386/ntthread.c | 5 | +21/-2/3 | +16/-0/1 |
+| base/comms/com.c | 1 | +299/-2574/71 | +298/-2574/71 |
+| base/comms/printer.c | 2 | +140/-432/31 | +138/-432/31 |
+| base/comms/printer_.c | 1 | +14/-63/7 | +13/-63/7 |
+
+- base/ccpu386/c-files 19/list/ccpupig.c, 34/list/c_getset.c, 82/list/nop.c.
+
+- base/ccpu386/c_main.c 246/note/2, 450/quick, 572/note/1, 4280/line.
+
+- base/ccpu386/ntthread.c 126/note/1, 224/note/1, 242/TLS, 248/TLS, 130/depth.
+
+- base/comms/com.c 2137/line.
+
+- base/comms/printer.c 255/pair/243, 735/line.
+
+- base/comms/printer_.c 89/line.
+
+#### CPU and communications
+
+- quick. The sole restore at compat/ccpu/archive.c 167 never reads
+  quick_mode. This file-local variable is absent from capture. c_main.c
+  4665 enters ccpu(FALSE), whose exception entry at 756 always passes
+  the slow-mode assignment at 766 before halt or fetch dispatch.
+  SYNCH_TIMERS is excluded. Reads at 4200 and 4203 therefore never
+  consume the assignment at 450. Keep start_trap for the checkpoint
+  before GET_TF.
+- TLS. machine.c reset calls c_cpu_init and ccpu386InitThreadStuff.
+  ntthread.c allocates the TLS index at 44 and sets the current
+  simulation frame at 53 and 70-80. First entry from machine.c,
+  resume through driver.c and lifecycle.c, and host_simulate through
+  compat/platform.c converge on c_main.c 4659. The first setjmp
+  already obtains the current simulation pointer, checking thread ID
+  and TLS before ccpu(FALSE) at 4665. The only exception-pointer
+  consumer at 756 is on that same thread with no intervening teardown.
+  No consumer uses a null return. Restore both original bare returns
+  on these unreachable failures. Four GCC configurations accepted
+  the source. Depth and stop behavior stay intact.
+- line. Unmarked GCC runs on x86 and x64, both profiles, found no
+  changed nonblank preprocessor content or origins for c_main.c
+  4280 and printer_.c 89 in isolation. The com.c and printer.c tail
+  controls change positions only for the 118 and 61 lines of local
+  snapshot output per configuration. The pair at printer.c 243 and
+  255 changes the first reset to 287 and removes the second. The
+  intervening body now matches XP 287-302 including status macros at
+  288 and declarations at 299. The next reset is independent.
+  Align com.c 87/488/1142/1941 with XP 126/677/2312/3554 and
+  printer.c 181/217/288 with 208/245/350. See the 44 preprocessor
+  witnesses in directory 1. The HLT wait condition in c_main.c is
+  one line to accommodate a reset after the local wait. Reset 4007
+  before dispatch and 4011 after wait restore the XP tick and
+  following instruction positions in all four profiles. These
+  diagnostic repairs earn no separate reduction credit.
+- note. The trailing number denotes length. Remove two surplus gaps
+  and two local explanations. The conditional jump still computes
+  the full target and wraps only sequential fallthrough. These changes
+  can shift local diagnostic lines before the next reset.
+
+#### CCPU source selection
+
+The three list records restore ccpupig.c, c_getset.c and nop.c to
+the XP source manifest. The fixed historical subset hash stays intact.
+Two consumers formerly applied their own p-prefix filter. Both now use
+tools/ccpu_sources.cmake to select the exact 124 ordered absolute paths.
+The first relative-path draft changed CMake REMOVE_ITEM semantics and
+was rejected before application. The final absolute-path selector
+preserves all 174 inputs including duplicates and all 166 normalized
+objects in order. Four compile databases for two CPU models on two
+architectures matched the selected order. Both before and after source
+and mirror gates passed independently. Three build/check paths, one independent test and
+six mirror paths form this batch. List positions are insertion points
+in the original parent.
+
+The original ntthread.c body is now a byte-exact prefix. Both local
+functions follow its final function so XP diagnostics retain their
+original positions. The depth query loses only its BADID rejection.
+machine.c 180-184 initializes the index once before guest entry or
+resume. driver.c resets before lifecycle_resume and binds checkpoints
+only around a running CPU. Stop requires a reset machine. Host reset
+and MIDI initialization follow c_cpu_init. The TLS slot is not freed
+by thread leave. No product query precedes allocation. The independent
+observer test probes depth before machine initialization and must be
+run after reset to stay within the production lifecycle.
+
+
+6 mirror files. 1 test and 3 build/check files changed.
+16 points removed. XP +28426/-62842/6716 -> +28412/-62837/6711.
+Verified all 476 hashes and recomputed all 216 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 80.75 s and 15 gates in 9.02 s. Built Dec 11 2026 22:55:09. SHA-256 `ae7647583d19fddc91fb45c0bbb9d5bd2b729a05f0bf3bc139975efc2d114207`
+- x64 passed 182 units in 148.94 s and 15 gates in 8.78 s. Built Dec 11 2026 22:55:05. SHA-256 `e770bccb85d4830f36c76fab4fef47bd98728050025cc21b0202c4645cc0089b`

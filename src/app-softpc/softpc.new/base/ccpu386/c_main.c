@@ -244,8 +244,6 @@ GLOBAL IU32 *softpc_ccpu_interrupt_map_address(void)
    return &cpu_interrupt_map;
 }
 
-
-
 GLOBAL IBOOL took_relative_jump;
 extern IBOOL NpxIntrNeeded;
 GLOBAL IBOOL took_absolute_toc;
@@ -447,7 +445,6 @@ IFN1(
     cpu_interrupt_map = state->interrupt_map;
     start_trap = state->start_trap;
     debug_exception_pending = state->debug_exception_pending;
-    quick_mode = FALSE;
 }
 
 /*
@@ -569,7 +566,6 @@ GLOBAL	PHY_ADDR	SasWrapMask = 0xfffff;
    else								\
       SET_EIP(GET_EIP() + DIFF_INST_BYTE(x, p_start));
 
-/* Conditional targets retain full arithmetic; untaken paths use sequential IP. */
 #define EXECUTE_CONDITIONAL_JUMP(handler, offset)                       \
    { IU32 nextEIP = GET_EIP() + DIFF_INST_BYTE(p, p_start);              \
      SET_EIP(nextEIP);                                                \
@@ -3875,14 +3871,14 @@ RESUME_HALT:
 #ifndef	PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
-#line 4008
+#line 4007
 
          softpc_platform_dispatch_pending_events();
          SYNCH_TICK();
          QUICK_EVENT_TICK();
-         if (cpu_interrupt_map == 0 &&
-             c_cpu_q_ev_get_count() == 0)
+         if (cpu_interrupt_map == 0 && c_cpu_q_ev_get_count() == 0)
             softpc_platform_wait_for_executor_event();
+#line 4011
 	 }
 	quick_mode = FALSE;
 
@@ -4277,7 +4273,6 @@ TYPEFF_3:
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif /* SYNCH_TIMERS */
-#line 4402
 #ifndef SFELLOW
    if (GET_IF() && (cpu_interrupt_map & CPU_HW_INT_MASK))
       {

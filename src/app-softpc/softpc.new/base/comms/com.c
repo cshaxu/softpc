@@ -84,7 +84,7 @@ LOCAL UTINY selectBits[4] = { 0x1f, 0x3f, 0x7f, 0xff } ;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
-#line 127
+#line 126
 
 static struct ADAPTER_STATE
 {
@@ -485,7 +485,7 @@ static void clear_interrupt IFN1(struct ADAPTER_STATE *, asp)
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM && FIFO_ON"
 #endif
-#line 676
+#line 677
 
 
 
@@ -1139,7 +1139,7 @@ recv_char IFN1(long, adapt_long)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
-#line 2311
+#line 2312
 
 /*
  * One of the modem control input lines has changed state
@@ -1938,7 +1938,7 @@ static void com_reset IFN1(int, adapter)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /* NTVDM */
-#line 3556
+#line 3554
 
 	
 	asp->int_id_reg.all = 0;
@@ -2134,7 +2134,6 @@ void com_close IFN1(int, adapter)
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* !PROD */
-#line 4526
 /********************************************************/
 
 

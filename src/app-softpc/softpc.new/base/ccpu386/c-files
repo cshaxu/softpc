@@ -16,6 +16,7 @@ btr.c
 bts.c
 call.c
 cbw.c
+ccpupig.c
 ccpusas4.c
 cdq.c
 clc.c
@@ -31,6 +32,7 @@ c_addr.c
 c_bsic.c
 c_debug.c
 c_div64.c
+c_getset.c
 c_intr.c
 c_main.c
 c_mul64.c
@@ -79,6 +81,7 @@ mov.c
 movsx.c
 mul.c
 neg.c
+nop.c
 not.c
 or.c
 out.c

@@ -101,14 +101,7 @@ endif()
 # links no NTVDM host, DOS/WOW component or Win32 presentation provider.
 # A narrow original-ROM BIOS Operation table is machine-resident and only
 # registers restored hardware services.
-file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new/base/ccpu386/c-files"
-    SOFTPC_CCPU_SOURCE_NAMES)
-list(FILTER SOFTPC_CCPU_SOURCE_NAMES EXCLUDE REGEX "^p\\.")
-set(SOFTPC_CCPU_SOURCES)
-foreach(SOFTPC_CCPU_SOURCE_NAME IN LISTS SOFTPC_CCPU_SOURCE_NAMES)
-    list(APPEND SOFTPC_CCPU_SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new/base/ccpu386/${SOFTPC_CCPU_SOURCE_NAME}")
-endforeach()
+include(tools/ccpu_sources.cmake)
 
 # Keep the historical object/archive ordering while compiling the checked-in
 # sources directly.  The old generated-source path happened to append these

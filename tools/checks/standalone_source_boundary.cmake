@@ -351,14 +351,8 @@ endif()
 # The library's verify_types_layout above owns the complete source/build DAG.
 # Do not keep a second hardcoded subset here.
 
-file(STRINGS "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/ccpu386/c-files"
-    ccpu_source_names)
-foreach(name IN LISTS ccpu_source_names)
-    if(NOT name MATCHES "^p\\.")
-        list(APPEND standalone_sources
-            "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/ccpu386/${name}")
-    endif()
-endforeach()
+include("${SOFTPC_SOURCE_DIR}/tools/ccpu_sources.cmake")
+list(APPEND standalone_sources ${SOFTPC_CCPU_SOURCES})
 
 # Original controller sources retain inactive historic host branches so their
 # provenance and machine implementation remain intact.  The standalone target

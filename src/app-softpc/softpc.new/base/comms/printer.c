@@ -178,7 +178,7 @@ static q_ev_handle handle_for_outa_event[NUM_PARALLEL_PORTS];
 #error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #endif
 #endif // !NEC_98
-#line 209
+#line 208
 
 #define STATE_READY     0
 #define STATE_OUT       1
@@ -214,7 +214,7 @@ static q_ev_handle handle_for_outa_event[NUM_PARALLEL_PORTS];
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
-#line 206
+#line 245
 
 
 /*
@@ -240,7 +240,7 @@ static q_ev_handle handle_for_outa_event[NUM_PARALLEL_PORTS];
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #else /* NTVDM && MONITOR */
-#line 288
+#line 287
 
 #define get_status(adap)	(status_reg[adapter])
 #define set_status(adap,val)	(status_reg[adapter] = (val))
@@ -252,7 +252,6 @@ static q_ev_handle handle_for_outa_event[NUM_PARALLEL_PORTS];
 #define set_state(adap,val)	(state[adapter] = (val))
 
 #endif /* NTVDM && MONITOR */
-#line 297
 
 static void printer_inb IPT2(io_addr, port, half_word *, value);
 static void printer_outb IPT2(io_addr, port, half_word, value);
@@ -285,7 +284,7 @@ void printer_post IFN1(int,adapter)
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #else	/* NTVDM && MONITOR */
-#line 351
+#line 350
 
 static void lpr_state_outa_event IFN1(long,adapter)
 {
@@ -732,7 +731,6 @@ void printer_init IFN1(int,adapter)
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* NTVDM && MONITOR */
-#line 1008
 
 int
 softpc_device_snapshot_encode_parallel_callback(callback, callback_id)

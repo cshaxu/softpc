@@ -100,8 +100,6 @@ int main(void)
     softpc_machine_options options = { path, NULL };
     softpc_machine *machine = NULL;
 
-    check_observer_isolation();
-
     /* This probe covers executor exit, not direct-media persistence. Keep its
        fixture host-owned so its deletion has no CRT handle-timing dependency. */
     options.floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY;
@@ -119,6 +117,7 @@ int main(void)
 
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    check_observer_isolation();
     InterlockedExchange(&softpc_lifecycle_result, SOFTPC_MACHINE_IO_ERROR);
     softpc_machine_set_heartbeat(machine, 1);
     entered = CreateEvent(NULL, TRUE, FALSE, NULL);

@@ -123,15 +123,6 @@ void ccpu386exitthread()
     }
 }
 
-/* Read the original stack depth without pushing or unwinding a frame. */
-IS32 ccpu386SimulateDepth()
-{
-    ThreadSimBufPtr simstack;
-    if (ccpuSimId == BADID) return 0;
-    simstack = (ThreadSimBufPtr)TlsGetValue(ccpuSimId);
-    return simstack ? simstack->level : 0;
-}
-
 jmp_buf *ccpu386SimulatePtr()
 {
     ThreadSimBufPtr simstack;
@@ -221,16 +212,6 @@ void ccpu386Unsimulate()
     longjmp(simstack->sims[simstack->level], 1);
 }
 
-
-void ccpu386UnsimulateOuter()
-{
-    ThreadSimBufPtr simstack;
-
-    simstack = (ThreadSimBufPtr)TlsGetValue(ccpuSimId);
-    simstack->level = 1;
-    ccpu386Unsimulate();
-}
-
    /* somewhere for exceptions to return to */
 jmp_buf *ccpu386ThrdExptnPtr()
 {
@@ -239,13 +220,13 @@ jmp_buf *ccpu386ThrdExptnPtr()
     if (ccpuSimId == BADID)
     {
         fprintf(stderr, "ccpu386ThrdExptnPtr id:%#x called with Bad Id\n", GetCurrentThreadId());
-        return ((jmp_buf *)0);
+        return ;
     }
     simstack = (ThreadSimBufPtr)TlsGetValue(ccpuSimId);
     if (simstack == (ThreadSimBufPtr)0)
     {
         fprintf(stderr, "ccpu386ThrdExptnPtr id:%#x TlsGetValue failed (err:%#x)\n", GetCurrentThreadId(), GetLastError());
-        return ((jmp_buf *)0);
+        return ;
     }
     
     return(&simstack->excepts[simstack->level - 1]);
@@ -269,4 +250,20 @@ void ccpu386GotoThrdExptnPt()
     }
     
     longjmp(simstack->excepts[simstack->level - 1], 1);
+}
+
+IS32 ccpu386SimulateDepth()
+{
+    ThreadSimBufPtr simstack;
+    simstack = (ThreadSimBufPtr)TlsGetValue(ccpuSimId);
+    return simstack ? simstack->level : 0;
+}
+
+void ccpu386UnsimulateOuter()
+{
+    ThreadSimBufPtr simstack;
+
+    simstack = (ThreadSimBufPtr)TlsGetValue(ccpuSimId);
+    simstack->level = 1;
+    ccpu386Unsimulate();
 }

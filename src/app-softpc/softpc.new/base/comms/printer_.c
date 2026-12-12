@@ -86,7 +86,6 @@ static sys_addr timeout_address[] = {
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 91
 /*
  * The printer bios consists of three functions:
  *
