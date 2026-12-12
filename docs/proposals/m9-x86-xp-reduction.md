@@ -926,3 +926,28 @@ distinct from unsigned int even on x86. 16 focused release tests passed.
 
 Cached x86 build and repeat, stale stamp control, publication, 182 units
 and 16 checks passed. Published SHA-256 `93d0c8418119084968c5394a088ff66c786eae9eeb2228ff0b0a7121b21d208a`.
+
+## S12 Snapshot state
+
+[57 snapshot points](../etc/evidence/softpc/m9-t101-s12-controls.tsv), 1669 lines.
+27 compile and 22 link rejections, four nonzero exits, two split regions,
+one matching object and one inconclusive HLT timeout. Retain the halted
+checkpoint for the lifecycle entry consumed before fetching. Inspect the
+private state and callback bindings for both capture and restore. All
+226 distinct file and state-member pairs have a corresponding token in
+Compat C sources. This lexical check alone does not establish correctness.
+SAS archive input checks requested sizes, whereas restore copies into the
+actual allocated SAS area. TLB next_set is consumed as an index before
+masking. Keep both constraints.
+
+Restoring either DSP function-local static hides the state used by the
+archive. The existing block-size assertion caught one. The other
+passed even though the captured fields no longer represented active
+state. Strengthen the same parser test by clearing the destination and
+checking the actual second DMA byte at 0x21001. After the saved 0x4b,
+the 0x32 input yields 0xe2. The XP shadow now fails this assertion.
+Six focused release tests passed. Production +0/-0, tests +6/-0 in
+device_contract_smoke.c. XP and peer deltas zero. Archive format unchanged.
+
+Cached x86 build and repeat, stale stamp control, publication, 182 units
+and 16 checks passed. Published SHA-256 `0a9d27527fe2d8e0f5917b078203cd30498d083bda044e59f3216a3883faa9d6`.

@@ -1695,6 +1695,7 @@ static void verify_sb_parser_archive(void)
     for (prefix = 1; prefix < commands[command].length; ++prefix) {
         softpc_device_archive *saved = softpc_device_archive_create(), *decoded = NULL;
         softpc_device_sb_dsp_state initial, expected, actual;
+        IU8 observed = 0;
         sys_addr expected_dma_address, actual_dma_address;
     word expected_dma_count, actual_dma_count;
         FILE *file = tmpfile();
@@ -1720,7 +1721,12 @@ static void verify_sb_parser_archive(void)
         ResetAll();
         DspWrite(DSP_SET_BLOCK_SIZE); DspWrite(0xff); DspWrite(0xff);
         assert(softpc_device_archive_restore(decoded));
+        if (commands[command].prime_munge) c_sas_PWS(0x21001, &observed, 1);
         for (i = prefix; i < commands[command].length; ++i) DspWrite(commands[command].bytes[i]);
+        if (commands[command].prime_munge) {
+            c_sas_PRS(0x21001, &observed, 1);
+            assert(observed == 0xe2); /* (0x32 ^ 0xa5) + saved 0x4b */
+        }
         assert(softpc_device_snapshot_capture_sb_dsp(&actual));
         dma_enquire((half_word)SbDmaChannel, &actual_dma_address, &actual_dma_count);
         assert(actual.DSPWriteState == expected.DSPWriteState && actual.DSPReadState == expected.DSPReadState);

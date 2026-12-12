@@ -1,0 +1,58 @@
+path	S9_U0	role	XP_plus	XP_minus	control	observation	disposition	contract
+base/ccpu386/c_debug.c	1	snapshot	1	0	gcc	compile-reject	retain	Preserve private instruction and data breakpoint lists and counts in the CCPU archive.
+base/ccpu386/c_debug.c	3	snapshot	40	0	checkpoint	link-reject	retain	Preserve private instruction and data breakpoint lists and counts in the CCPU archive.
+base/ccpu386/c_main.c	6	snapshot	26	0	checkpoint	link-reject	retain	Archive DR and TR registers, interrupt map, start_trap and pending debug state.
+base/ccpu386/c_main.c	10	snapshot	1	0	gcc	compile-reject	retain	Resume at the saved HLT or fetch boundary and checkpoint the current trap state.
+base/ccpu386/c_main.c	12	snapshot	10	0	checkpoint	exit-0xc0000409	retain	Resume at the saved HLT or fetch boundary and checkpoint the current trap state.
+base/ccpu386/c_main.c	26	snapshot	1	0	gcc	compile-reject	retain	Resume at the saved HLT or fetch boundary and checkpoint the current trap state.
+base/ccpu386/c_main.c	27	snapshot	1	0	checkpoint	timeout	retain	The HLT label must publish a halted checkpoint with the current start_trap before waiting. The timeout alone is inconclusive.
+base/ccpu386/c_main.c	36	snapshot	4	0	gcc	compile-reject	retain	Resume at the saved HLT or fetch boundary and checkpoint the current trap state.
+base/ccpu386/c_tlb.c	1	snapshot	1	0	gcc	compile-reject	retain	Archive private TLB entries, replacement sets and fast page indices. next_set selects an array entry before masking.
+base/ccpu386/c_tlb.c	2	snapshot	55	0	static	split	retain	Archive private TLB entries, replacement sets and fast page indices. next_set selects an array entry before masking.
+base/ccpu386/ccpusas4.c	2	snapshot	46	0	checkpoint	link-reject	retain	Archive SAS memory and page types. Check actual allocation dimensions before copying on restore.
+base/ccpu386/zfrsrvd.c	1	snapshot	17	0	checkpoint	link-reject	retain	Save and restore delayed NPX interrupt state and the faulting EIP.
+base/comms/com.c	1	snapshot	1	0	gcc	compile-reject	retain	Archive UART port state and bind private receive and send callbacks to stable queue IDs.
+base/comms/com.c	2	snapshot	93	0	checkpoint	link-reject	retain	Archive UART port state and bind private receive and send callbacks to stable queue IDs.
+base/comms/printer.c	1	snapshot	1	0	gcc	compile-reject	retain	Restore parallel port state and bind private printer output and acknowledge callbacks.
+base/comms/printer.c	2	snapshot	37	0	checkpoint	link-reject	retain	Restore parallel port state and bind private printer output and acknowledge callbacks.
+base/disks/fdisk.c	1	snapshot	1	0	gcc	compile-reject	retain	Encode private disk command functions and pending pause and interrupt callbacks as archive IDs.
+base/disks/fdisk.c	2	snapshot	76	0	checkpoint	link-reject	retain	Encode private disk command functions and pending pause and interrupt callbacks as archive IDs.
+base/disks/fla.c	1	snapshot	1	0	gcc	compile-reject	retain	Preserve FDC command and result state plus pending interrupt callback.
+base/disks/fla.c	2	snapshot	64	0	checkpoint	link-reject	retain	Preserve FDC command and result state plus pending interrupt callback.
+base/disks/fla.c	3	snapshot	2	0	checkpoint	link-reject	retain	Preserve FDC command and result state plus pending interrupt callback.
+base/keymouse/keyba.c	1	snapshot	1	0	gcc	compile-reject	retain	Persist keyboard FIFO, anomalous scan sequence and private interrupt and refill events.
+base/keymouse/keyba.c	3	snapshot	90	0	checkpoint	link-reject	retain	Persist keyboard FIFO, anomalous scan sequence and private interrupt and refill events.
+base/keymouse/mouse.c	1	snapshot	1	0	gcc	compile-reject	retain	Archive private InPort button and movement state.
+base/keymouse/mouse.c	2	snapshot	45	0	checkpoint	link-reject	retain	Archive private InPort button and movement state.
+base/keymouse/ppi.c	1	snapshot	1	0	gcc	compile-reject	retain	Initialize and preserve the PIT channel two gate latch on restart.
+base/keymouse/ppi.c	4	snapshot	18	0	static	split	retain	Restart resets the gate-low latch and the device archive round trips that latch with PPI state.
+base/system/at_dma.c	7	snapshot	4	0	checkpoint	link-reject	retain	Export the live adaptor for the Compat DMA archive.
+base/system/cmos.c	2	snapshot	1	0	gcc	compile-reject	retain	Preserve RTC register state, host time and three pending clock callbacks.
+base/system/cmos.c	5	snapshot	68	0	checkpoint	link-reject	retain	Preserve RTC register state, host time and three pending clock callbacks.
+base/system/ica.c	1	snapshot	2	0	gcc	compile-reject	retain	Expose private ICW sequences to PIC capture and restore with ISR depth and EOI state.
+base/system/ica.c	2	snapshot	6	0	gcc	compile-reject	retain	Expose private ICW sequences to PIC capture and restore with ISR depth and EOI state.
+base/system/ica.c	4	snapshot	0	6	checkpoint	exit-0xc0000409	retain	Restoring the function-static ICW sequence hides the sequence used by PIC restore.
+base/system/ica.c	7	snapshot	87	0	checkpoint	link-reject	retain	Expose private ICW sequences to PIC capture and restore with ISR depth and EOI state.
+base/system/quick_ev.c	2	snapshot	1	0	gcc	compile-reject	retain	Preserve queue order, handles, hash chains and callbacks for both event lists.
+base/system/quick_ev.c	4	snapshot	197	0	checkpoint	link-reject	retain	Preserve queue order, handles, hash chains and callbacks for both event lists.
+base/system/timer.c	1	snapshot	1	0	gcc	compile-reject	retain	Archive PIT counters and activation ages with stable state, action and callback IDs.
+base/system/timer.c	8	snapshot	243	0	checkpoint	link-reject	retain	Use stable PIT state IDs. Zero is valid only for optional states. Validate wait and gate actions separately.
+base/video/ega_prts.c	1	snapshot	5	0	checkpoint	link-reject	retain	Read private sequencer reset byte for video controller capture.
+base/video/vga_prts.c	1	snapshot	1	0	gcc	compile-reject	retain	Declare video archive types and private EGA reset access.
+base/video/vga_prts.c	2	snapshot	1	0	gcc	same-object	retain	Sequencer capture calls ega_snapshot_seq_reset defined in ega_prts.c with half_word result. XP has no declaration.
+base/video/vga_prts.c	12	snapshot	151	0	checkpoint	link-reject	retain	Serialize private VGA and V7 selectors, registers and latches without losing the live index.
+host/src/nt_sbdsp.c	37	snapshot	43	3	gcc	compile-reject	retain	Capture and restore the DSP transfer, DMA and command state and expose its completion callback to the archive.
+host/src/nt_sbdsp.c	38	snapshot	71	3	checkpoint	link-reject	retain	Capture and restore the DSP transfer, DMA and command state and expose its completion callback to the archive.
+host/src/nt_sbdsp.c	39	snapshot	1	6	checkpoint	link-reject	retain	Capture and restore the DSP transfer, DMA and command state and expose its completion callback to the archive.
+host/src/nt_sbdsp.c	42	snapshot	0	2	device-contract-sb-archive	exit-0xc0000409	retain	A local blockSize hides the captured low byte. The restored SBBlockSize diverges.
+host/src/nt_sbdsp.c	58	snapshot	0	2	device-contract-sb-archive	exit-0xc0000409	retain	Local TableMunge state hides the archived first byte. The second DMA byte differs at 0x21001.
+host/src/nt_sbfm.c	2	snapshot	1	1	gcc	compile-reject	retain	Preserve the selected AdLib register and FM status across restore through the device snapshot contract.
+host/src/nt_sbfm.c	3	snapshot	12	0	checkpoint	link-reject	retain	Preserve the selected AdLib register and FM status across restore through the device snapshot contract.
+host/src/nt_sbmid.c	1	snapshot	1	0	gcc	compile-reject	retain	Import the MIDI snapshot layout for parser and channel state.
+host/src/nt_sbmid.c	4	snapshot	4	20	gcc	compile-reject	retain	Capture and restore MIDI parser, channel and note state for replay on resume.
+host/src/nt_sbmid.c	5	snapshot	1	0	gcc	compile-reject	retain	Capture and restore MIDI parser, channel and note state for replay on resume.
+host/src/nt_sbmid.c	6	snapshot	15	0	gcc	compile-reject	retain	Capture and restore MIDI parser, channel and note state for replay on resume.
+host/src/nt_sbmid.c	7	snapshot	27	15	gcc	compile-reject	retain	Capture and restore MIDI parser, channel and note state for replay on resume.
+host/src/nt_sbmid.c	8	snapshot	13	0	gcc	compile-reject	retain	Capture and restore MIDI parser, channel and note state for replay on resume.
+host/src/nt_sbmxr.c	1	snapshot	1	0	gcc	compile-reject	retain	Archive mixer selection and master, FM, CD and voice settings for SB restore.
+host/src/nt_sbmxr.c	2	snapshot	18	0	checkpoint	link-reject	retain	Archive mixer selection and master, FM, CD and voice settings for SB restore.
