@@ -73,7 +73,6 @@ typedef enum {EIGHT_BIT, SIXTEEN_BIT, THIRTY_TWO_BIT} SIZE_SPECIFIER;
 #ifdef CPU_30_STYLE
 #error "Unsupported SoftPC mirror configuration: CPU_30_STYLE"
 #else /* CPU_30_STYLE */
-#line 93
 /* ========================================================== */
 
 #ifdef A2CPU

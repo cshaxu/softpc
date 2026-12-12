@@ -20,7 +20,6 @@
 #if defined(BASE_SAS) && defined(HOST_SAS)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* BASE_SAS && HOST_SAS */
-#line 67
 
 #ifndef BASE_SAS
 

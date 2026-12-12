@@ -119,7 +119,6 @@ extern sys_addr Length_of_M_area;	/* sys addr (long) offset of end of M */
 #ifdef CHEAT
 #error "Unsupported SoftPC mirror configuration: CHEAT"
 #endif /* CHEAT */
-#line 129
 
 /*
 	The following is to allow hosts to redefine the sas_interface to
@@ -778,7 +777,6 @@ extern void sas_stores_from_transbuf IPT3(sys_addr, dest, host_addr, src, sys_ad
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else /* BACK_M */
-#line 1072
 
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"

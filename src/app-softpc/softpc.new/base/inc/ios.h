@@ -31,7 +31,6 @@
 #endif /* NTVDM */
 
 
-#line 38
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
@@ -380,7 +379,6 @@
 #ifdef NTVDM    /* Spare slots for user supplied VDDs */
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else   /* NTVDM */
-#line 659
 
 #ifdef GISP_SVGA
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"

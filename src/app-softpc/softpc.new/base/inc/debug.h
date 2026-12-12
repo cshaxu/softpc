@@ -22,12 +22,10 @@
 #else
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 26
 
 #ifndef	PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #else /* PROD */
-#line 295
 
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"

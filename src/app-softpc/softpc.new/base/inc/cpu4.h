@@ -86,7 +86,6 @@ extern IU32 GetStackPointer IPT0();
 #ifdef IRET_HOOKS
 #error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* IRET_HOOKS */
-#line 106
 
 /*
  * This function lets ios.c determine whether it is OK for it to go

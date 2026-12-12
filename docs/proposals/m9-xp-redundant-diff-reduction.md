@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P46 verified)
+## Current mirror-diff inventory (P48 verified)
 
-P46 withdraws 16 XP-absent lines in ten mirror files.
+P48 withdraws 21 XP-absent lines in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28516/-62844/6717 -> +28500/-62844/6717. Historical hunk IDs remain frozen.
++28500/-62844/6717 -> +28479/-62844/6717. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The [ordered directory ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv)
 records all file counts and Git hunk coordinates for this revision.
@@ -1671,7 +1671,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/ccpupig.h | 1 | 154 | 1 |
 | base/ccpu386/ccpusas4.c | 76 | 60 | 19 |
 | base/ccpu386/ccpusas4.h | 1 | 1 | 1 |
-| base/ccpu386/cpu4gen.h | 442 | 1562 | 2 |
+| base/ccpu386/cpu4gen.h | 435 | 1562 | 2 |
 | base/ccpu386/fpu.c | 18 | 48 | 9 |
 | base/ccpu386/in.c | 2 | 4 | 1 |
 | base/ccpu386/into.c | 2 | 4 | 1 |
@@ -1698,7 +1698,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/comms/rs232_io.c | 7 | 18 | 4 |
 | base/cvidc/ev_glue.c | 4 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
-| base/cvidc/sas4gen.h | 109 | 385 | 1 |
+| base/cvidc/sas4gen.h | 108 | 385 | 1 |
 | base/cvidc/sevid000.c | 491 | 526 | 80 |
 | base/cvidc/sevid001.c | 449 | 478 | 66 |
 | base/cvidc/sevid002.c | 595 | 625 | 171 |
@@ -1746,10 +1746,10 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/cga.h | 6 | 30 | 3 |
 | base/inc/cmos.h | 2 | 10 | 1 |
 | base/inc/config.h | 5 | 9 | 3 |
-| base/inc/cpu4.h | 7 | 36 | 4 |
+| base/inc/cpu4.h | 6 | 36 | 4 |
 | base/inc/cpu_vid.h | 2 | 13 | 1 |
-| base/inc/debug.h | 6 | 270 | 1 |
-| base/inc/dma.h | 19 | 100 | 9 |
+| base/inc/debug.h | 4 | 270 | 1 |
+| base/inc/dma.h | 17 | 100 | 9 |
 | base/inc/dsktrace.h | 3 | 19 | 2 |
 | base/inc/egacpu.h | 20 | 255 | 5 |
 | base/inc/egagraph.h | 6 | 12 | 5 |
@@ -1770,11 +1770,11 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/host.h | 3 | 8 | 3 |
 | base/inc/host_com.h | 7 | 13 | 3 |
 | base/inc/host_lpt.h | 6 | 19 | 2 |
-| base/inc/host_sas.h | 3 | 173 | 1 |
+| base/inc/host_sas.h | 2 | 173 | 1 |
 | base/inc/hunter.h | 1 | 596 | 1 |
 | base/inc/ica.h | 15 | 59 | 8 |
 | base/inc/idetect.h | 2 | 17 | 1 |
-| base/inc/ios.h | 34 | 370 | 8 |
+| base/inc/ios.h | 32 | 370 | 8 |
 | base/inc/keyba.h | 1 | 15 | 1 |
 | base/inc/mouse.h | 2 | 14 | 1 |
 | base/inc/mouse_io.h | 10 | 47 | 7 |
@@ -1782,7 +1782,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/printer.h | 5 | 15 | 2 |
 | base/inc/quick_ev.h | 41 | 1 | 3 |
 | base/inc/rs232.h | 40 | 417 | 17 |
-| base/inc/sas.h | 37 | 479 | 18 |
+| base/inc/sas.h | 35 | 479 | 18 |
 | base/inc/sndblst.h | 2 | 1 | 2 |
 | base/inc/suplib.h | 2 | 2 | 1 |
 | base/inc/tape_io.h | 2 | 5 | 2 |
@@ -1791,7 +1791,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/trace.h | 3 | 9 | 2 |
 | base/inc/vgaports.h | 157 | 1175 | 30 |
 | base/inc/video.h | 13 | 117 | 8 |
-| base/inc/xt.h | 10 | 33 | 5 |
+| base/inc/xt.h | 9 | 33 | 5 |
 | base/inc/yoda.h | 2 | 19 | 2 |
 | base/keymouse/keyba.c | 265 | 1195 | 69 |
 | base/keymouse/keybd_io.c | 43 | 643 | 18 |
@@ -1835,7 +1835,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/host_hfx.h | 2 | 219 | 1 |
 | host/inc/host_inc.h | 2 | 43 | 1 |
 | host/inc/host_rrr.h | 1 | 1 | 1 |
-| host/inc/insignia.h | 25 | 54 | 4 |
+| host/inc/insignia.h | 23 | 54 | 4 |
 | host/inc/nt_cga.h | 1 | 4 | 1 |
 | host/inc/nt_event.h | 2 | 2 | 2 |
 | host/inc/nt_fulsc.h | 11 | 83 | 6 |
@@ -4837,3 +4837,144 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 81.81 s and 15 gates in 8.42 s. Built Dec 11 2026 21:44:51. SHA-256 `e497068ad2df8c212ea956e1c76a99777e29f8dee5d07dfc70708442128b8493`
 - x64 passed 182 units in 132.06 s and 15 gates in 10.81 s. Built Dec 11 2026 21:44:47. SHA-256 `22a1fcbc16f391691d378a995f049dd5cb7b7f5c164a33bcf34794d97f7c4f6f`
+
+## P48 source position verification
+
+Parent f09f652b. The table identifies physical lines in that parent.
+Withdraw nineteen superseded controls, a reset targeting only a local declaration and a redundant comment.
+
+| Path | Physical lines removed | Count | Before | After |
+| --- | --- | ---: | --- | --- |
+| base/ccpu386/cpu4gen.h | 1907, 1922, 1929, 1936, 1943, 1950, 1957 | 7 | +442/-1562/2 | +435/-1562/2 |
+| base/cvidc/sas4gen.h | 504 | 1 | +109/-385/1 | +108/-385/1 |
+| base/inc/cpu4.h | 89 | 1 | +7/-36/4 | +6/-36/4 |
+| base/inc/debug.h | 25, 30 | 2 | +6/-270/1 | +4/-270/1 |
+| base/inc/host_sas.h | 23 | 1 | +3/-173/1 | +2/-173/1 |
+| base/inc/ios.h | 34, 383 | 2 | +34/-370/8 | +32/-370/8 |
+| base/inc/sas.h | 122, 781 | 2 | +37/-479/18 | +35/-479/18 |
+| base/inc/xt.h | 76 | 1 | +10/-33/5 | +9/-33/5 |
+| host/inc/insignia.h | 93, 102 | 2 | +25/-54/4 | +23/-54/4 |
+| base/inc/dma.h | 492, 493 | 2 | +19/-100/9 | +17/-100/9 |
+
+The 547 dependent commands on each host include all affected translation
+units from Ninja. Marker runs distinguish executed resets and skipped
+arms. The following active spans have no intervening nonblank output.
+Locations use the parent. Repeated header inclusion is counted by
+occurrence. sas.h 122 is active on 13 commands per host. The other
+109 commands using sas.h take CPU_40_STYLE past the skipped body and
+reach the reset at 260 before any output after 122.
+
+| Header | Superseded reset -> next active reset or EOF |
+| --- | --- |
+| cpu4gen.h | 1907 -> 1914 and 1922, 1929, 1936, 1943, 1950, 1957 -> EOF |
+| sas4gen.h | 504 -> 511 |
+| cpu4.h | 89 -> EOF |
+| debug.h | 25, 30 -> 35 |
+| host_sas.h | 23 -> EOF |
+| ios.h | 34 -> 38 and 383 -> 388 |
+| sas.h | 122 -> 144 and 781 -> 786 |
+| xt.h | 76 -> 82 |
+| insignia.h | 93, 102 -> 112 |
+
+dma.h 492 assigns 577 past XP's 576 lines. The only subsequent output
+is the local typed declaration at 494. The added comment at 493
+restates its ownership. nt_sbdsp.c calls dmaGetAdaptor to read the
+controller through the function in at_dma.c. The declaration and
+implementation remain intact. All 1,094 unmarked command pairs matched
+on nonblank preprocessor content and source locations except the DMA
+declaration at 578 moving to 568. Includes, definitions and line builtin
+expansions are included in this comparison.
+
+### Header location ledger
+
+Physical positions refer to this batch after withdrawals. Each entry
+is directive / retained source / pinned XP line / line without the
+directive. Source bytes at the witness match XP. The compiler command
+is identified by host and translation unit. The witness pass used
+the projection before the P45, P46 and P48 header withdrawals on both hosts.
+It tracked active resets in include order, then recomputed physical
+positions and incoming lines after removing superseded resets,
+including the named gvi.h transition. Header comparisons verify the
+surviving locations independently. In cpu4gen.h the changed return
+type is followed immediately by an unmodified macro inside the same
+active CCPU arm. Those thirteen rows use that macro. This table only
+addresses the reset, without drawing conclusions about type changes.
+
+| Header | Command | Directive / retained / XP / without |
+| --- | --- | --- |
+| base/ccpu386/c_debug.h | x64 c_debug.c | 20/25/22/24 |
+| base/ccpu386/c_main.h | x64 aaa.c | 170/194/202/193 |
+| base/ccpu386/c_mem.h | x64 c_addr.c | 28/32/32/31, 43/44/45/43, 55/57/67/57 |
+| base/ccpu386/c_oprnd.h | x64 c_main.c | 208/209/202/208, 218/220/211/212, 235/237/226/227, 256/258/245/246, 285/287/272/273, 722/723/708/707, 770/771/756/755, 1072/1073/1058/1057 |
+| base/ccpu386/c_page.h | x64 ccpusas4.c | 202/204/225/203 |
+| base/ccpu386/c_reg.h | x64 aaa.c | 391/392/404/391 |
+| base/ccpu386/c_stack.h | x64 aaa.c | 89/91/95/90, 101/104/112/107 |
+| base/ccpu386/cpu4gen.h | x64 debug_memory.c | 193/196/201/195, 201/204/214/208, 209/212/227/221, 217/220/240/234, 225/228/253/247, 233/236/266/260, 241/244/279/273, 249/252/292/286, 257/260/305/299, 265/268/318/312, 273/276/331/325, 281/284/344/338, 289/292/357/351, 297/300/370/364, 305/308/383/377, 313/316/396/390, 321/324/411/403, 329/332/426/418, 337/340/441/433, 345/348/456/448, 353/356/471/463, 361/364/486/478, 369/372/501/493, 377/380/516/508, 385/388/531/523, 393/396/546/538, 401/404/561/553, 409/412/576/568, 417/420/591/583, 425/428/606/598, 433/436/621/613, 441/444/636/628, 449/452/651/643, 457/460/666/658, 465/468/681/673, 473/476/696/688, 481/484/709/703, 489/492/722/716, 497/500/737/729, 505/508/752/744, 513/516/765/759, 521/525/779/773, 529/533/792/786, 537/541/805/799, 545/549/818/812, 553/556/830/824, 561/564/843/837, 569/572/856/850, 577/580/869/863, 585/588/882/876, 593/596/895/889, 601/604/908/902, 609/612/921/915, 617/620/934/928, 625/628/947/941, 633/636/960/954, 641/644/973/967, 649/652/986/980, 657/660/999/993, 665/668/1012/1006, 673/676/1025/1019, 681/684/1038/1032, 689/692/1051/1045, 697/700/1064/1058, 705/708/1077/1071, 713/716/1090/1084, 721/724/1103/1097, 729/732/1116/1110, 737/740/1129/1123, 745/748/1142/1136, 753/756/1155/1149, 761/764/1168/1162, 769/772/1181/1175, 777/780/1194/1188, 785/788/1207/1201, 793/796/1220/1214, 801/804/1233/1227, 809/812/1246/1240, 817/820/1259/1253, 825/828/1272/1266, 833/836/1285/1279, 841/844/1298/1292, 849/852/1311/1305, 857/860/1324/1318, 865/868/1337/1331, 873/876/1350/1344, 881/884/1363/1357, 889/892/1376/1370, 897/900/1389/1383, 905/908/1402/1396, 913/916/1415/1409, 921/924/1428/1422, 929/932/1441/1435, 937/940/1454/1448, 945/948/1467/1461, 953/956/1480/1474, 961/964/1493/1487, 969/972/1506/1500, 977/980/1519/1513, 985/988/1532/1526, 993/996/1545/1539, 1001/1004/1558/1552, 1009/1012/1571/1565, 1017/1020/1584/1578, 1025/1028/1597/1591, 1033/1036/1610/1604, 1041/1044/1623/1617, 1049/1052/1636/1630, 1057/1060/1649/1643, 1065/1068/1662/1656, 1073/1076/1675/1669, 1081/1084/1688/1682, 1089/1092/1701/1695, 1097/1101/1715/1709, 1105/1109/1728/1722, 1113/1117/1741/1735, 1121/1125/1754/1748, 1129/1133/1767/1761, 1137/1141/1780/1774, 1145/1149/1793/1787, 1153/1157/1806/1800, 1161/1165/1819/1813, 1169/1172/1831/1825, 1177/1180/1844/1838, 1185/1188/1857/1851, 1193/1196/1870/1864, 1201/1204/1883/1877, 1209/1212/1896/1890, 1217/1220/1909/1903, 1225/1228/1922/1916, 1233/1236/1935/1929, 1241/1244/1948/1942, 1249/1252/1961/1955, 1257/1260/1974/1968, 1265/1268/1987/1981, 1273/1276/2000/1994, 1281/1284/2013/2007, 1289/1292/2026/2020, 1297/1300/2039/2033, 1305/1308/2052/2046, 1313/1316/2065/2059, 1321/1324/2078/2072, 1329/1332/2091/2085, 1337/1340/2104/2098, 1345/1348/2117/2111, 1353/1356/2130/2124, 1361/1364/2143/2137, 1369/1372/2156/2150, 1377/1380/2169/2163, 1385/1388/2182/2176, 1393/1396/2195/2189, 1401/1404/2208/2202, 1409/1412/2221/2215, 1417/1420/2234/2228, 1425/1428/2247/2241, 1433/1435/2259/2253, 1507/1510/2339/2333, 1515/1518/2352/2346, 1523/1526/2365/2359, 1531/1534/2378/2372, 1539/1542/2391/2385, 1547/1550/2404/2398, 1555/1558/2417/2411, 1563/1566/2430/2424, 1571/1574/2443/2437, 1579/1582/2456/2450, 1587/1590/2469/2463, 1595/1598/2482/2476, 1603/1606/2495/2489, 1611/1614/2508/2502, 1619/1622/2521/2515, 1627/1630/2534/2528, 1635/1638/2547/2541, 1643/1646/2560/2554, 1651/1654/2573/2567, 1659/1662/2586/2580, 1667/1670/2599/2593, 1675/1678/2612/2606, 1683/1686/2625/2619, 1691/1694/2638/2632, 1699/1702/2651/2645, 1707/1710/2664/2658, 1715/1718/2677/2671, 1723/1726/2690/2684, 1731/1734/2703/2697, 1739/1742/2716/2710, 1747/1750/2729/2723, 1755/1758/2742/2736, 1763/1766/2755/2749, 1771/1774/2768/2762, 1779/1782/2781/2775, 1787/1790/2794/2788, 1795/1798/2807/2801, 1803/1806/2820/2814, 1811/1814/2833/2827, 1819/1822/2846/2840, 1827/1830/2859/2853, 1835/1838/2872/2866, 1843/1846/2885/2879, 1851/1854/2898/2892, 1859/1862/2911/2905, 1867/1870/2924/2918, 1875/1878/2937/2931, 1883/1886/2950/2944, 1891/1894/2963/2957, 1899/1902/2976/2970, 1913/1916/3001/2989 |
+| base/cvidc/j_c_lang.h | x64 sevid000.c | 45/46/49/45 |
+| base/cvidc/sas4gen.h | x64 debug_memory.c | 128/131/136/130, 136/139/149/143, 144/147/162/156, 152/155/175/169, 160/163/188/182, 168/171/201/195, 176/179/214/208, 184/187/227/221, 192/195/240/234, 200/203/253/247, 208/211/266/260, 216/219/279/273, 224/227/292/286, 232/235/305/299, 240/243/318/312, 248/251/331/325, 256/259/344/338, 264/267/357/351, 272/275/370/364, 280/283/383/377, 288/291/396/390, 296/299/409/403, 304/307/422/416, 312/315/435/429, 320/323/448/442, 328/331/461/455, 336/339/474/468, 344/347/487/481, 352/355/500/494, 360/363/513/507, 368/371/526/520, 376/379/539/533, 384/387/552/546, 392/395/565/559, 400/403/578/572, 408/411/591/585, 416/419/604/598, 424/427/617/611, 432/435/630/624, 440/443/643/637, 448/451/656/650, 456/459/669/663, 464/467/682/676, 472/475/695/689, 480/483/708/702, 488/491/721/715, 496/499/734/728, 510/513/759/747, 518/521/772/766, 526/529/785/779, 534/537/798/792, 542/545/811/805, 550/553/824/818 |
+| base/inc/base_def.h | x64 debug_memory.c | 40/41/41/40, 119/123/182/122 |
+| base/inc/bios.h | x64 c_main.c | 206/208/209/207, 217/219/225/219, 327/328/364/333, 339/340/376/375, 349/363/410/398 |
+| base/inc/cga.h | x64 mouse.c | 30/33/47/32, 60/62/76/75 |
+| base/inc/cmos.h | x64 cmos.c | 338/347/355/346 |
+| base/inc/config.h | x64 c_main.c | 86/87/88/86, 277/282/286/282 |
+| base/inc/cpu4.h | x64 debug_memory.c | 69/81/86/80 |
+| base/inc/cpu_vid.h | x64 ccpusas4.c | 115/117/128/116 |
+| base/inc/debug.h | x64 ccpusas4.c | 33/35/301/34 |
+| base/inc/dma.h | x64 at_dma.c | 141/143/156/142, 164/166/189/178, 183/186/238/208, 201/203/262/254, 298/299/360/357, 330/332/408/392 |
+| base/inc/dsktrace.h | x64 fdisk.c | 90/91/101/90 |
+| base/inc/egacpu.h | x64 ev_glue.c | 25/26/52/25, 94/95/140/120, 114/115/156/159, 154/156/363/196, 265/267/487/473, 297/303/538/522 |
+| base/inc/egagraph.h | x64 ega_mode.c | 22/23/29/22 |
+| base/inc/egamode.h | x64 ega_mode.c | 15/16/17/15 |
+| base/inc/egaports.h | x64 ega_mode.c | 25/27/27/26, 34/35/35/34 |
+| base/inc/egaread.h | x64 ega_prts.c | 6/7/9/6 |
+| base/inc/egavideo.h | x64 ega_vide.c | 55/59/65/58, 94/95/102/100 |
+| base/inc/emm.h | x64 reset.c | 27/28/41/27, 90/92/106/104, 103/127/164/140, 146/147/185/183, 259/262/307/299 |
+| base/inc/equip.h | x64 reset.c | 31/33/85/32 |
+| base/inc/error.h | x64 ccpusas4.c | 4/6/6/5, 302/303/304/302, 316/321/322/321, 379/381/388/381 |
+| base/inc/floppy.h | x64 reset.c | 190/191/193/190, 479/480/483/481, 492/493/507/495, 516/517/532/530, 529/530/548/544 |
+| base/inc/gfx_upd.h | x64 timestrb.c | 63/65/67/64, 69/70/83/71, 156/158/176/170, 191/193/211/210 |
+| base/inc/gmi.h | x64 ccpusas4.c | 51/59/62/58, 65/66/76/68 |
+| base/inc/gvi.h | x64 reset.c | 67/78/102/77, 115/116/199/139, 123/124/208/206, 144/145/231/228, 201/202/310/287, 213/214/421/321 |
+| base/inc/host_com.h | x64 com.c | 193/195/195/194, 206/209/215/208 |
+| base/inc/host_lpt.h | x64 reset.c | 8/127/139/126, 146/152/165/163 |
+| base/inc/ica.h | x64 c_main.c | 60/63/63/62, 102/104/100/103, 121/123/150/118, 193/199/233/225 |
+| base/inc/ica.h | x64 irq_smoke.c | 88/91/89/90 |
+| base/inc/idetect.h | x64 idetect.c | 30/31/46/30 |
+| base/inc/ios.h | x64 in.c | 37/42/305/41, 49/55/318/317, 315/321/586/583, 386/395/672/659, 404/415/717/691, 446/447/749/748, 452/454/769/755, 459/460/780/774, 467/468/788/787, 473/475/808/794, 480/481/819/813, 486/487/825/824, 498/499/837/836 |
+| base/inc/mouse.h | x64 reset.c | 25/26/38/25 |
+| base/inc/mouse_io.h | x64 reset.c | 759/761/792/760, 786/799/836/829 |
+| base/inc/ppi.h | x64 reset.c | 32/33/34/32 |
+| base/inc/printer.h | x64 reset.c | 37/38/48/37 |
+| base/inc/quick_ev.h | x64 irq_smoke.c | 84/86/46/85 |
+| base/inc/rs232.h | x64 reset.c | 42/45/256/44, 63/66/306/276, 80/83/329/322, 99/102/358/347, 117/120/385/375, 141/144/424/408, 168/172/517/451, 199/201/555/545, 228/229/584/582, 236/237/593/591, 248/249/606/604, 260/268/627/624, 293/295/660/653, 321/322/699/686 |
+| base/inc/sas.h | x64 debug_memory.c | 98/104/108/103, 259/264/276/267, 287/290/307/301, 324/325/342/341, 349/359/376/375, 370/371/388/387, 390/392/409/408, 730/737/1005/753, 784/787/1086/1054 |
+| base/inc/sas.h | x64 bios_access_smoke.c | 113/114/117/113, 143/144/152/146, 164/165/173/172, 203/205/218/212, 225/226/239/238 |
+| base/inc/tape_io.h | x64 tape_io.c | 38/45/47/44 |
+| base/inc/timer.h | x64 ccpusas4.c | 93/94/94/93 |
+| base/inc/trace.h | x64 ccpusas4.c | 127/128/134/127 |
+| base/inc/vgaports.h | x64 ega_mode.c | 19/23/397/22, 397/400/1354/773, 418/420/1383/1373, 452/454/1426/1416, 614/616/1615/1587, 638/640/1653/1638, 961/965/1983/1977 |
+| base/inc/video.h | x64 ev_glue.c | 66/68/135/67, 199/200/270/266, 212/217/287/286 |
+| base/inc/xt.h | x64 aaa.c | 34/36/36/35, 81/84/106/83, 128/129/153/150 |
+| host/inc/cfpu_def.h | x64 fpu.c | 24/25/22/24, 74/78/99/74, 107/109/188/129 |
+| host/inc/error.h | x64 quick_ev.c | 226/228/245/227, 246/251/277/267 |
+| host/inc/host_cpu.h | x64 debug_memory.c | 20/32/124/31, 74/81/185/172, 87/91/197/194, 145/148/258/253, 201/207/320/316, 265/270/387/382, 323/327/447/443 |
+| host/inc/host_def.h | x64 debug_memory.c | 218/221/222/220 |
+| host/inc/host_inc.h | x64 sascdef.c | 30/32/73/31 |
+| host/inc/insignia.h | x64 debug_memory.c | 46/48/48/47, 53/56/62/55, 110/111/111/116, 151/155/186/154 |
+| host/inc/nt_fulsc.h | x64 nt_graph.c | 88/89/106/88, 131/132/155/148, 149/150/173/172 |
+| host/inc/nt_graph.h | x64 nt_ega.c | 114/115/115/114, 249/250/260/249, 270/271/291/280, 411/413/495/432, 444/446/528/527 |
+| host/inc/nt_sb.h | x64 nt_sb.c | 3/10/8/9, 316/318/322/315 |
+
+441 numeric controls verified.
+
+Ten mirror paths, +0/-21. No tests or non-mirror sources changed.
+21 points removed. XP +28500/-62844/6717 -> +28479/-62844/6717.
+Verified all 476 hashes and recomputed all 217 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 86.21 s and 15 gates in 8.49 s. Built Dec 11 2026 21:55:51. SHA-256 `2cbc619f15d3790da74ba831680d341ad8c34a2b29672713d8e47adabefa5a87`
+- x64 passed 182 units in 133.76 s and 15 gates in 8.78 s. Built Dec 11 2026 21:55:47. SHA-256 `4e467666ba9ae49c7db79703b5f186bdf204e2e12c58d24e3f4362728bbd9f80`

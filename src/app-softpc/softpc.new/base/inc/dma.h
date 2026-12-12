@@ -489,7 +489,5 @@ IMPORT VOID dma_enquire IPT3(half_word, channel, sys_addr *, address, word *, le
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	/* NTVDM */
-#line 577
-/* XP's existing DMA owner access, now required by the retained DSP. */
 DMA_ADAPT *dmaGetAdaptor(void);
 
