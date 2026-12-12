@@ -26,6 +26,7 @@ Paging Support.
 #include <c_mem.h>	/* CPU - Physical Memory interface */
 #include <c_tlb.h>	/* Translation Lookaside Buffer interface */
 #include <ccpusas4.h>	/* CPU <-> sas interface */
+#include "host_callbacks.h"
 #include <c_debug.h>	/* Debugging Regs and Breakpoint interface */
 
 
@@ -431,9 +432,6 @@ IFN2(
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* Virtual Read Bytes from memory.                                   */
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-extern void softpc_host_debug_access(unsigned long, unsigned long, int,
-                                    const unsigned char *, int);
-extern unsigned long softpc_host_debug_read(unsigned long, unsigned long, unsigned long);
 GLOBAL void
 vir_read_bytes
        	    	               

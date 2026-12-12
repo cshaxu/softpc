@@ -1,6 +1,7 @@
 #include "mirror_types.h"
 #include "host_def.h"
 #include "audio.h"
+#include "speaker_port.h"
 #include "timer.h"
 #include "lib/base/clock_interface.h"
 #include "lib/base/sync_interface.h"

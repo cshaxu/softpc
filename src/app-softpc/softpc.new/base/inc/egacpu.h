@@ -105,9 +105,7 @@ extern struct EGA_CPU_GLOBALS
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 #ifndef	HOST_VGA_GLOBALS
-	/* the original C-video profile stores its
-	 * generated VGAGLOBALSETTINGS carrier here.  NT4's permissive C accepted
-	 * assignment to the sibling VGA_GLOBALS view; use the actual source type. */
+	/* C-VID stores the generated carrier, not the sibling VGA_GLOBALS view. */
 	struct VGAGLOBALSETTINGS	*globals;
 #endif
 #endif // !NEC_98

@@ -29,7 +29,7 @@ and delegates closure after full qualification. Td S25 awaits acceptance.
 
 ## Current Technical Baseline
 
-S3 P1 delivered 3030 U0, 2713 U3 and +5042/-5883 across 109 paths.
+S3 P2 delivered 109 differing paths +5029/-5882, 3031 U0 and 2713 U3.
 The prior [S2 ledger](../etc/evidence/softpc/m9-t101-s2-dir.tsv) covers 476 paths,
 110 different in enabled x86 branch bodies, +5156/-5886 in 3036 U0
 and 2715 U3 hunks. Exclude inactive XP bodies, #error and #line.

@@ -196,3 +196,31 @@ b1396fcf2914f9b330db045142f8841c7a78dfb431edba81400065141edbfd34.
 182 units and 7 background integrations passed. All 15 checks passed
 including two retries after sandbox symlink denial and moving the active
 brief out of closed history. Native tests reserved for final qualification.
+
+### Remaining risk order
+
+> 对，按照风险从低到高开始来做。
+
+P2 changes declarations and comments only. P3 consolidates archive
+mappings with a fixed-ID comparison. P4 addresses admitted display and
+sound call sites only where reachability and behavior are established.
+No direct change to generated execution, guest timing or playback policy.
+
+### S3 P2 delivery
+
+Seven executor and debug declarations now use two references to a
+single Compat contract. IBOOL is int. Original NPX and Yoda declarations
+remain local. Restoring the XP blank line between includes and those
+two declarations splits one U0 block without adding a logical edit.
+Three speaker port lines become one include. Only nt_sound and its
+Compat implementation include the isolated lock macros. Retain a one-line
+reason for each of the typed C-VID carrier and IFN1 prototype repairs.
+No executable statement changed.
+
+601 preprocess cases, 470 paths and 2275 enabled arms.
+109 differing paths +5029/-5882, 3031 U0 and 2713 U3.
+U0 delta +1, combined lines -14. Both cached builds
+refreshed timestamps at 00:45:20 and 00:45:59. Stale EXE rejected.
+Published at 00:46:07 with candidate SHA-256
+036bcdd6e85474e9f50a5eeb7e21efd2bf34463e9abc92e1785432e5a66616e0.
+All 182 unit tests and 15 checks passed.

@@ -55,14 +55,10 @@ Actual worker routines are spun off elsewhere.
 #include <ica.h>
 #include <timer.h>
 #include "snapshot.h"
+#include "host_callbacks.h"
 
 extern void force_yoda(void);
 extern void TakeNpxExceptionInt(void);
-extern IBOOL softpc_platform_has_pending_executor_event(void);
-extern void softpc_platform_dispatch_pending_events(void);
-extern void softpc_platform_wait_for_executor_event(void);
-extern int softpc_host_debug_begin(void);
-extern void softpc_host_debug_retired(void);
 #include  <aaa.h>	/* The workers */
 #include  <aad.h>	/*     ...     */
 #include  <aam.h>	/*     ...     */

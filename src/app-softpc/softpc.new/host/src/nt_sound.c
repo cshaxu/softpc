@@ -37,9 +37,7 @@
 void host_ica_lock(void);
 void host_ica_unlock(void);
 
-#define host_ica_lock()
-#define host_ica_unlock()
-extern void softpc_standalone_audio_set_tone(ULONG frequency, ULONG duration);
+#include "speaker_port.h"
 IMPORT ULONG GetPerfCounter(VOID);
 
 #ifndef NEC_98

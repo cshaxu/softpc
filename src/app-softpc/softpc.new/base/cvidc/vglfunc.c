@@ -3,9 +3,7 @@
 
 #include "evidgen.h"
 
-/* This generated vector unit contains declarations only.  Its original
- * K&R-style IFN1 expansion is not a valid modern C prototype, unlike the
- * function-definition uses in the generated rule units. */
+/* These declarations require prototypes instead of K&R definitions. */
 #undef IFN1
 #define IFN1(t1,n1) (t1 n1)
 
