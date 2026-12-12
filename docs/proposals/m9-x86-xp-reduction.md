@@ -989,3 +989,33 @@ Eight focused release tests passed.
 
 Cached x86 build and repeat, stale stamp control, publication, 182 units
 and 16 checks passed. Published SHA-256 `7b7bc30710f7b9a1de4509d53e8ec21d2822fbad0dffe3a91ab7b17cb138b502`.
+
+## S15 C-VID templates
+
+[299 controls](../etc/evidence/softpc/m9-t101-s15-controls.tsv) cover
+1624 lines. Match 115 S8 controls by unit, rule, XP coordinates and
+span lengths. Render and compile each of the other 180 rule reversions.
+The stock oracle rejects 86. Vary compare and care masks, direction,
+counts 1–6, address parity, WORD reads and final latch contents against
+scalar bytes. This rejects another 32. Five byte stores leave a WORD
+partially initialized and fail with GCC pattern initialization. The
+remaining 57 include four restorations. Retention also uses the
+[T88 parent-frame probes](../history/M9-T88-win31-file-manager-vga-width-transition.md),
+S6 dirty spans, physical addressing and GDP access widths. Review the
+four shared fragments together with [T100 S20](../history/M9-T100-S20-cvid-local-storage.md)
+and S7 partial reads. Do not mix heap ownership with automatic frames.
+
+Restore S_2648 and S_2650 paired byte saves and loads. Both end in
+S_2643, which stores latch data independently of the incoming byte.
+Whole-plane comparisons pass together with latch 9b37ad21h and pattern
+initialization. Only sevid017.c of 34 rendered units changes.
+[Hashes](../etc/evidence/softpc/m9-t101-s15-units.tsv) and
+[comparison](../etc/evidence/softpc/m9-t101-s15-templates.tsv) updated.
+Four original lines retain their XP trailing tabs. Template +4/-4,
+test gate path +1/-1. Six focused tests passed.
+XP 907 to 903 U0 and 7294 to 7286 lines. Peer original and renderer
+match. Peer new was identical before restoration and now differs by
+four U0, +4/-4, pending independent verification there.
+
+Cached x86 build and repeat, stale stamp control, publication, 182 units
+and 16 checks passed. Published SHA-256 `896cfabbd19282b87d5a69cbe2ba15a1b5a8a0f286a4abc83d52d8f03d0cb1ff`.

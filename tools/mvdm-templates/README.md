@@ -18,7 +18,7 @@ Run the full cached x86 build and then the independent checks from the root.
     ctest --preset ninja-ccache-test-x86 -R "cvid|xp_mirror|standalone_source_boundary"
 
 The checks pin the original tree and renderer to NTVDM64 ee92789c2,
-verify the [XP blobs and SoftPC bytes](../../docs/etc/evidence/softpc/m9-t101-s9-units.tsv)
+verify the [XP blobs and SoftPC bytes](../../docs/etc/evidence/softpc/m9-t101-s15-units.tsv)
 and test regeneration in isolation. Keep migration evidence immutable.
 Future approved code changes need separate current hashes.
 

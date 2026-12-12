@@ -1,0 +1,300 @@
+path	S9_U0	rule	XP_plus	XP_minus	control	observation	disposition	contract
+cvidc/clear.tpl	1	fragment	2	0	S7	structural	retain	Zero exactly the specified IUH slots on entry
+cvidc/enter.tpl	1	fragment	1	1	T100-S20	structural	retain	Bind caller-local storage
+cvidc/frame.tpl	1	fragment	1	0	T100-S20	structural	retain	Bounded invocation storage
+cvidc/leave.tpl	1	fragment	0	1	T100-S20	structural	retain	Restore parent pointers without freeing automatic storage
+cvidc/sevid000.c.in	1	2087	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	2	2088	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	3	2088	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	4	2088	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	5	2088	1	2	trial	exit-0xc0000005	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	6	2089	1	1	S8-1	pass	retain	partial-slot-2-IU32-read-L884
+cvidc/sevid000.c.in	7	2089	1	1	S8-2	fail	retain	DWORD-vs-WORD
+cvidc/sevid000.c.in	8	2089	1	1	S8-3	fail	retain	DWORD-vs-WORD
+cvidc/sevid000.c.in	9	2090	2	3	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	10	2090	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	11	2090	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	12	2090	1	1	ext15test	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	13	2090	1	2	ext15test	not-distinguished	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	14	2090	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	15	2090	1	1	ext15test	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	16	2093	1	1	S8-4	pass	retain	partial-slot-1-IU32-read-L1121
+cvidc/sevid000.c.in	17	2097	1	1	S8-5	pass	retain	partial-slot-2-IU32-read-L1384
+cvidc/sevid000.c.in	18	2097	1	1	S8-6	fail	retain	DWORD-vs-WORD
+cvidc/sevid000.c.in	19	2099	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	20	2099	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	21	2099	3	3	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	22	2099	4	4	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	23	2100	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	24	2100	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	25	2100	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	26	2100	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	27	2100	1	1	wide15	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	28	2100	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	29	2100	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	30	2100	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	31	2100	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	32	2100	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	33	2100	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	34	2100	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	35	2100	1	2	trial	exit-0xc0000005	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	36	2100	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	37	2100	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	38	2100	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	39	2100	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	40	2100	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	41	2100	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	42	2100	1	1	wide15	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	43	2100	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	44	2101	1	1	S8-7	pass	retain	partial-slot-2-IU32-read-L1751
+cvidc/sevid000.c.in	45	2101	1	1	S8-8	fail	retain	DWORD-vs-WORD
+cvidc/sevid000.c.in	46	2101	1	1	S8-9	fail	retain	DWORD-vs-WORD
+cvidc/sevid000.c.in	47	2102	2	3	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	48	2102	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	49	2102	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	50	2102	1	1	ext15test	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	51	2102	3	3	ext15test	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	52	2102	1	1	ext15test	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	53	2102	3	3	ext15test	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	54	2102	1	1	ext15test	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	55	2102	1	2	ext15test	not-distinguished	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	56	2102	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	57	2102	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	58	2102	1	1	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	59	2102	3	3	lane15b	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	60	2102	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	61	2102	1	1	ext15test	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	62	2105	1	1	S8-10	pass	retain	partial-slot-1-IU32-read-L2037
+cvidc/sevid000.c.in	63	2105	2	2	S8-11	fail	retain	DWORD-vs-WORD
+cvidc/sevid000.c.in	64	2109	1	1	S8-12	pass	retain	partial-slot-3-IU32-read-L2485
+cvidc/sevid000.c.in	65	2109	1	1	S8-13	fail	retain	DWORD-vs-WORD
+cvidc/sevid000.c.in	66	2109	1	1	S8-14	fail	retain	DWORD-vs-WORD
+cvidc/sevid000.c.in	67	2110	0	2	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	68	2110	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	69	2110	3	4	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	70	2110	1	1	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	71	2110	3	4	trial	exit-0xc0000409	retain	CHAIN2 word, forward string, physical stride and latch oracle.
+cvidc/sevid000.c.in	72	2117	1	1	S8-15	pass	retain	partial-slot-1-IU32-read-L2991
+cvidc/sevid001.c.in	1	2119	1	1	S8-16	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	2	2119	1	1	S8-17	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	3	2119	1	1	S8-18	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	4	2119	1	1	S8-19	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	5	2119	1	1	S8-20	fail	retain	legal-masks-latch
+cvidc/sevid001.c.in	6	2119	1	1	S8-21	fail	retain	legal-masks-latch
+cvidc/sevid001.c.in	7	2122	1	1	S8-22	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	8	2122	1	1	S8-23	fail	retain	legal-masks-latch
+cvidc/sevid001.c.in	9	2122	1	1	S8-24	fail	retain	legal-masks-latch
+cvidc/sevid001.c.in	10	2122	1	1	S8-25	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	11	2122	3	3	S8-26	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	12	2122	1	1	S8-27	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	13	2122	3	3	S8-28	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	14	2122	1	1	S8-29	fail	retain	legal-masks-latch
+cvidc/sevid001.c.in	15	2122	1	1	S8-30	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	16	2122	3	3	S8-31	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	17	2122	1	1	S8-32	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	18	2122	3	3	S8-33	fail	retain	legal-masks-scalar
+cvidc/sevid001.c.in	19	2122	1	1	S8-34	fail	retain	legal-masks-latch
+cvidc/sevid001.c.in	20	2122	1	1	S8-35	fail	retain	legal-masks-latch
+cvidc/sevid001.c.in	21	2122	1	1	S8-36	fail	retain	legal-masks-latch
+cvidc/sevid001.c.in	22	2124	0	2	S8-41	fail	retain	four-plane-compare
+cvidc/sevid001.c.in	23	2124	1	1	S8-42	fail	retain	four-plane-compare
+cvidc/sevid001.c.in	24	2124	3	4	S8-43	fail	retain	four-plane-compare
+cvidc/sevid001.c.in	25	2124	1	1	S8-44	fail	retain	four-plane-compare
+cvidc/sevid001.c.in	26	2124	3	4	S8-45	fail	retain	four-plane-compare
+cvidc/sevid001.c.in	27	2134	2	1	trial	not-distinguished	retain	S6 exact dirty end and empty span.
+cvidc/sevid004.c.in	1	2238	1	1	trial	not-distinguished	retain	sinit013 stores the rotation count at 1404. 1407 reads the high byte.
+cvidc/sevid004.c.in	2	2241	1	1	trial	not-distinguished	retain	sinit013 stores the rotation count at 1404. 1407 reads the high byte.
+cvidc/sevid004.c.in	3	2241	1	1	trial	not-distinguished	retain	sinit013 stores the rotation count at 1404. 1407 reads the high byte.
+cvidc/sevid016.c.in	1	2625	2	25	trial	exit-0xc0000409	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid016.c.in	2	2625	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid016.c.in	3	2625	1	2	trial	exit-0xc0000005	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid016.c.in	4	2625	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid016.c.in	5	2627	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid016.c.in	6	2627	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid016.c.in	7	2629	6	26	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid016.c.in	8	2629	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	1	2630	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	2	2630	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	3	2631	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	4	2631	1	2	trial	exit-0xc0000005	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	5	2632	1	1	pattern	exit-0xc0000409	retain	Restoring the byte store leaves the high byte indeterminate in a WORD read.
+cvidc/sevid017.c.in	6	2632	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	7	2633	2	2	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	8	2633	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	9	2633	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	10	2635	6	36	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid017.c.in	11	2635	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	12	2636	1	1	S8-46	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	13	2636	1	1	S8-47	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	14	2637	1	1	S8-48	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	15	2638	1	1	S8-49	pass	retain	pattern-stack-plane-mismatch
+cvidc/sevid017.c.in	16	2638	1	1	S8-50	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	17	2639	2	2	S8-51	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	18	2639	1	1	S8-52	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	19	2639	2	2	S8-53	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	20	2639	1	1	S8-54	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	21	2639	1	1	S8-55	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	22	2639	1	1	S8-56	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	23	2643	2	25	trial	exit-0xc0000409	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid017.c.in	24	2643	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	25	2643	1	2	trial	exit-0xc0000005	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	26	2643	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	27	2645	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	28	2645	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	29	2647	6	26	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid017.c.in	30	2647	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	31	2648	1	1	paired-pattern	pass	restore	S_2643 uses the latch. Restore both the byte store and byte reload together.
+cvidc/sevid017.c.in	32	2648	1	1	paired-pattern	pass	restore	S_2643 uses the latch. Restore both the byte store and byte reload together.
+cvidc/sevid017.c.in	33	2649	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	34	2649	1	2	trial	exit-0xc0000005	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	35	2650	1	1	paired-pattern	pass	restore	S_2643 uses the latch. Restore both the byte store and byte reload together.
+cvidc/sevid017.c.in	36	2650	1	1	paired-pattern	pass	restore	S_2643 uses the latch. Restore both the byte store and byte reload together.
+cvidc/sevid017.c.in	37	2651	2	2	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	38	2651	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	39	2651	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	40	2653	6	36	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid017.c.in	41	2653	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	42	2655	1	1	S8-59	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	43	2657	2	2	S8-62	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	44	2657	1	1	S8-65	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	45	2657	1	1	S8-66	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	46	2657	1	1	S8-67	fail	retain	scalar-write-planes
+cvidc/sevid017.c.in	47	2661	2	25	trial	exit-0xc0000409	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid017.c.in	48	2661	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	49	2661	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid017.c.in	50	2661	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	1	2663	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	2	2663	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	3	2665	6	26	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid018.c.in	4	2665	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	5	2666	1	1	pattern	exit-0xc0000409	retain	Restoring the byte store leaves the high byte indeterminate in a WORD read.
+cvidc/sevid018.c.in	6	2666	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	7	2667	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	8	2667	1	2	trial	exit-0xc0000005	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	9	2668	1	1	pattern	exit-0xc0000409	retain	Restoring the byte store leaves the high byte indeterminate in a WORD read.
+cvidc/sevid018.c.in	10	2668	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	11	2669	2	2	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	12	2669	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	13	2669	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	14	2671	6	36	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid018.c.in	15	2671	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	16	2672	1	1	S8-68	pass	retain	pattern-stack-plane-mismatch
+cvidc/sevid018.c.in	17	2672	1	1	S8-69	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	18	2673	1	1	S8-70	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	19	2674	1	1	S8-71	pass	retain	pattern-stack-plane-mismatch
+cvidc/sevid018.c.in	20	2674	1	1	S8-72	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	21	2675	2	2	S8-73	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	22	2675	1	1	S8-74	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	23	2675	2	2	S8-75	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	24	2675	1	1	S8-76	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	25	2675	1	1	S8-77	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	26	2675	1	1	S8-78	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	27	2679	2	25	trial	exit-0xc0000409	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid018.c.in	28	2679	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	29	2679	1	2	trial	exit-0xc0000005	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	30	2679	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	31	2681	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	32	2681	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	33	2683	6	26	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid018.c.in	34	2683	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	35	2684	1	1	pattern	exit-0xc0000409	retain	Restoring the byte store leaves the high byte indeterminate in a WORD read.
+cvidc/sevid018.c.in	36	2684	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	37	2685	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	38	2685	1	2	trial	exit-0xc0000005	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	39	2686	1	1	pattern	exit-0xc0000409	retain	Restoring the byte store leaves the high byte indeterminate in a WORD read.
+cvidc/sevid018.c.in	40	2686	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	41	2687	2	2	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	42	2687	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	43	2687	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	44	2689	6	36	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid018.c.in	45	2689	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid018.c.in	46	2690	1	1	S8-79	pass	retain	pattern-stack-plane-mismatch
+cvidc/sevid018.c.in	47	2690	1	1	S8-80	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	48	2691	1	1	S8-81	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	49	2692	1	1	S8-82	pass	retain	pattern-stack-plane-mismatch
+cvidc/sevid018.c.in	50	2692	1	1	S8-83	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	51	2693	2	2	S8-84	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	52	2693	1	1	S8-85	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	53	2693	2	2	S8-86	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	54	2693	1	1	S8-87	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	55	2693	1	1	S8-88	fail	retain	scalar-write-planes
+cvidc/sevid018.c.in	56	2693	1	1	S8-89	fail	retain	scalar-write-planes
+cvidc/sevid019.c.in	1	2696	2	25	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid019.c.in	2	2696	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	3	2697	6	26	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid019.c.in	4	2697	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	5	2697	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	6	2697	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	7	2697	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	8	2698	6	26	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid019.c.in	9	2698	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	10	2698	2	3	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	11	2698	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	12	2698	1	1	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	13	2698	1	2	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	14	2698	0	2	trial	exit-0xc0000409	retain	S9 odd video source count must not lose a byte.
+cvidc/sevid019.c.in	15	2698	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	16	2698	2	3	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	17	2698	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	18	2698	2	3	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	19	2698	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	20	2698	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	21	2699	2	3	trial	not-distinguished	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	22	2699	0	26	trial	not-distinguished	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid019.c.in	23	2699	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	24	2699	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	25	2700	7	30	trial	exit-0xc0000005	retain	S6 bitmap marker replaces inline CGA dirty accounting.
+cvidc/sevid019.c.in	26	2700	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	27	2700	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	28	2700	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	29	2700	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	30	2700	1	1	trial	exit-0xc0000409	retain	CHAIN2 even groups are eight bytes apart. Alternate strides 1 and 7, preserving operand width.
+cvidc/sevid019.c.in	31	2702	3	3	S8-90	fail	retain	missing-bitmap
+cvidc/sevid019.c.in	32	2702	0	26	S8-91	fail	retain	wrong-dirty-end
+cvidc/sevid019.c.in	33	2702	1	1	S8-92	fail	retain	scalar-write-planes
+cvidc/sevid019.c.in	34	2702	1	1	S8-93	fail	retain	scalar-write-planes
+cvidc/sevid019.c.in	35	2702	1	1	S8-94	fail	retain	scalar-write-planes
+cvidc/sevid019.c.in	36	2702	1	1	S8-95	fail	retain	scalar-write-planes
+cvidc/sevid019.c.in	37	2703	7	30	S8-96	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	38	2703	1	1	S8-97	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	39	2703	1	1	S8-98	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	40	2703	1	1	S8-99	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	41	2703	2	2	S8-100	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	42	2703	1	1	S8-101	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	43	2703	1	1	S8-102	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	44	2703	1	1	S8-103	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	45	2703	1	1	S8-104	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	46	2703	4	0	S8-105	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	47	2703	1	1	S8-106	fail	retain	Copy-fill-planes
+cvidc/sevid019.c.in	48	2706	7	26	S8-107	fail	retain	dirty-end-out-of-range
+cvidc/sevid019.c.in	49	2708	7	26	S8-109	fail	retain	dirty-end-out-of-range
+cvidc/sevid019.c.in	50	2712	7	26	S8-111	fail	retain	dirty-end-out-of-range
+cvidc/sevid019.c.in	51	2714	7	26	S8-113	fail	retain	dirty-end-out-of-range
+cvidc/sevid019.c.in	52	2718	7	26	S8-115	fail	retain	dirty-end-out-of-range
+cvidc/sevid019.c.in	53	2720	7	26	S8-117	fail	retain	dirty-end-out-of-range
+cvidc/sevid019.c.in	54	2724	7	26	S8-119	fail	retain	dirty-end-out-of-range
+cvidc/sevid020.c.in	1	2726	7	26	S8-121	fail	retain	dirty-end-out-of-range
+cvidc/sevid020.c.in	2	2729	7	26	S8-123	fail	retain	dirty-end-out-of-range
+cvidc/sevid020.c.in	3	2729	1	1	S8-124	fail	retain	RAM-Copy-address
+cvidc/sevid020.c.in	4	2729	1	1	S8-126	fail	retain	RAM-Copy-address
+cvidc/sevid020.c.in	5	2729	1	1	S8-127	fail	retain	RAM-Copy-address
+cvidc/sevid020.c.in	6	2729	1	1	S8-128	fail	retain	RAM-Copy-address
+cvidc/sevid020.c.in	7	2729	0	2	trial	exit-0xc0000409	retain	S9 odd video source count must not lose a byte.
+cvidc/sevid020.c.in	8	2729	1	1	S8-130	fail	retain	VRAM-Copy-address
+cvidc/sevid020.c.in	9	2729	1	1	S8-132	fail	retain	VRAM-Copy-address
+cvidc/sevid020.c.in	10	2729	1	1	S8-133	fail	retain	VRAM-Copy-address
+cvidc/sevid020.c.in	11	2729	1	1	S8-135	fail	retain	VRAM-Copy-address
+cvidc/sevid020.c.in	12	2729	1	1	S8-136	fail	retain	VRAM-Copy-address
+cvidc/sevid020.c.in	13	2729	1	1	S8-137	fail	retain	VRAM-Copy-address
+cvidc/sevid024.c.in	1	2877	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid024.c.in	2	2878	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid024.c.in	3	2879	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid024.c.in	4	2880	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid025.c.in	1	2893	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid025.c.in	2	2893	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid025.c.in	3	2894	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid025.c.in	4	2894	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid025.c.in	5	2895	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid025.c.in	6	2895	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid025.c.in	7	2896	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
+cvidc/sevid025.c.in	8	2896	1	1	trial	not-distinguished	retain	CHAIN4 lane n needs byte n of the scalar, e.g. lane 1 of 44332211h is 22h.
