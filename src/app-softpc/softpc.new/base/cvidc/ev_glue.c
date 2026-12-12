@@ -772,7 +772,6 @@ setup_vga_globals IFN0()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
-#line 775
 }
 
 /*(

@@ -158,7 +158,6 @@ GLOBAL void setNpxStackRegs IPT1(FPSTACKENTRY *, loadPtr);
 #ifndef NULL
 #error "Unsupported SoftPC mirror configuration: !NULL"
 #endif
-#line 161
 #define TAG_NEGATIVE_MASK 1
 #define TAG_ZERO_MASK 2
 #define TAG_INFINITY_MASK 4

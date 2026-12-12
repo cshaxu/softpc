@@ -1618,23 +1618,14 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P22 verified)
+## Current mirror-diff inventory (P23 verified)
 
-Owner requires following and updating this inventory every round; accumulate
-ten modified code/test paths before each small-five delivery. P22 reaches eight
-mirror files and two tests. Five original DWORD lines return and seven
-redundant line controls are withdrawn.
-This is a current count, not whole-mirror acceptance.
-The per-point proofs and unresolved obligations above retain authority for
-necessity; a file's category or its presence in this table is no retention proof.
-Historical frozen hunk IDs above do not change when current hunks regroup.
-
-All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89:
-259 remain byte-equal after LF normalization; 217 differ. The identical paths
-are reproducible from the manifest's raw/local hashes. Counts below use native
-Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P21 -> P22 change
-+29845/-62916/6934 -> +29833/-62911/6934.
+P23 removes 10 redundant line controls in ten mirror files.
+The count covers all 476 paths, 259 identical and 217 differing after LF
+normalization. Each row uses native Git -U3 against pinned XP without
+whitespace ignoring, external diff or text conversion. Whole inventory
++29833/-62911/6934 -> +29823/-62911/6934. Historical hunk IDs remain frozen.
+Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
 excluded like file headers. Git --numstat confirms nt_sb.c 381 (was 376),
@@ -1650,7 +1641,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/bios/mem_size.c | 3 | 7 | 1 |
 | base/bios/reset.c | 75 | 864 | 34 |
 | base/bios/rom_basc.c | 2 | 6 | 1 |
-| base/bios/slave_bs.c | 5 | 8 | 2 |
+| base/bios/slave_bs.c | 4 | 8 | 2 |
 | base/bios/tape_io.c | 33 | 254 | 15 |
 | base/ccpu386/bound.c | 2 | 5 | 1 |
 | base/ccpu386/c-files | 0 | 3 | 3 |
@@ -1659,7 +1650,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/c_debug.c | 47 | 0 | 4 |
 | base/ccpu386/c_debug.h | 3 | 0 | 1 |
 | base/ccpu386/c_intr.c | 21 | 43 | 9 |
-| base/ccpu386/c_main.c | 247 | 461 | 66 |
+| base/ccpu386/c_main.c | 246 | 461 | 66 |
 | base/ccpu386/c_main.h | 5 | 17 | 3 |
 | base/ccpu386/c_mem.h | 10 | 18 | 2 |
 | base/ccpu386/c_oprnd.h | 29 | 14 | 10 |
@@ -1679,7 +1670,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/ccpusas4.c | 77 | 60 | 19 |
 | base/ccpu386/ccpusas4.h | 2 | 1 | 1 |
 | base/ccpu386/cpu4gen.h | 443 | 1562 | 2 |
-| base/ccpu386/fpu.c | 19 | 48 | 9 |
+| base/ccpu386/fpu.c | 18 | 48 | 9 |
 | base/ccpu386/in.c | 2 | 4 | 1 |
 | base/ccpu386/into.c | 2 | 4 | 1 |
 | base/ccpu386/intx.c | 2 | 4 | 1 |
@@ -1699,11 +1690,11 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/shrd.c | 1 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
 | base/ccpu386/zfrsrvd.c | 22 | 2 | 4 |
-| base/comms/com.c | 335 | 2574 | 72 |
-| base/comms/printer.c | 149 | 432 | 31 |
+| base/comms/com.c | 334 | 2574 | 72 |
+| base/comms/printer.c | 148 | 432 | 31 |
 | base/comms/printer_.c | 21 | 63 | 7 |
-| base/comms/rs232_io.c | 9 | 18 | 4 |
-| base/cvidc/ev_glue.c | 5 | 4 | 3 |
+| base/comms/rs232_io.c | 8 | 18 | 4 |
+| base/cvidc/ev_glue.c | 4 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
 | base/cvidc/sas4gen.h | 110 | 385 | 1 |
 | base/cvidc/sevid000.c | 491 | 526 | 80 |
@@ -1743,11 +1734,11 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/vglfunc.c | 5 | 0 | 1 |
 | base/disks/diskbios.c | 58 | 924 | 24 |
 | base/disks/fdisk.c | 141 | 73 | 15 |
-| base/disks/fla.c | 107 | 105 | 11 |
+| base/disks/fla.c | 106 | 105 | 11 |
 | base/disks/floppy.c | 63 | 2669 | 31 |
 | base/disks/floppy_i.c | 35 | 895 | 12 |
-| base/disks/gfi.c | 28 | 57 | 12 |
-| base/disks/gfi_mpty.c | 27 | 29 | 3 |
+| base/disks/gfi.c | 27 | 57 | 12 |
+| base/disks/gfi_mpty.c | 26 | 29 | 3 |
 | base/inc/base_def.h | 9 | 66 | 3 |
 | base/inc/bios.h | 36 | 256 | 7 |
 | base/inc/cga.h | 7 | 30 | 3 |
@@ -3118,3 +3109,46 @@ The designated Win95 x64 copy matches the published candidate.
 
 - x86 passed 182 units in 89.33 s and 15 gates in 10.33 s. Built Dec 11 2026 18:26:27. SHA-256 `c7c650ad2bc43d917063053d145e8dd22b34c8a8fd9c4b6f8a73ed8b4a2a9a3b`
 - x64 passed 182 units in 150.88 s and 15 gates in 8.33 s. Built Dec 11 2026 18:26:22. SHA-256 `f579e6241057ab05e9f887cc878d537eae744cb8d9b718e7e31d09ac37f13262`
+
+## P23 line-control verification
+
+Parent fc350cb0. At every listed physical position, subtract the earlier
+withdrawals in that file. The resulting line number already equals the operand
+of the extra directive and no prior line control remains. Removing the directive
+puts the following source at that same position. No conditional, excluded body,
+declaration or runtime expression changes. The table gives physical positions
+in the parent and whole-file XP deltas, including context-3 blocks.
+
+| Path | Lines | Before | After |
+| --- | --- | --- | --- |
+| base/bios/slave_bs.c | 36 | +5/-8/2 | +4/-8/2 |
+| base/ccpu386/c_main.c | 28 | +247/-461/66 | +246/-461/66 |
+| base/ccpu386/fpu.c | 161 | +19/-48/9 | +18/-48/9 |
+| base/comms/com.c | 18 | +335/-2574/72 | +334/-2574/72 |
+| base/comms/printer.c | 72 | +149/-432/31 | +148/-432/31 |
+| base/comms/rs232_io.c | 17 | +9/-18/4 | +8/-18/4 |
+| base/cvidc/ev_glue.c | 775 | +5/-4/3 | +4/-4/3 |
+| base/disks/fla.c | 49 | +107/-105/11 | +106/-105/11 |
+| base/disks/gfi.c | 32 | +28/-57/12 | +27/-57/12 |
+| base/disks/gfi_mpty.c | 26 | +27/-29/3 | +26/-29/3 |
+
+GCC -E -dD comparisons covered 40 real C compile commands on x86
+and x64. Each pair used the same scratch filename and original quote directory.
+Nonblank preprocessed content including macros matched. The file and effective
+line of each nonblank source line also matched.
+
+ev_glue.c differs earlier in the file. Its original next line after removing
+the directive is XP line 775. Both CCPU profiles on each host preserve the
+same effective source positions despite those earlier edits.
+
+Ten paths, +0/-10. 10 points removed. XP +29833/-62911/6934 -> +29823/-62911/6934.
+All 476 local hashes and 217 row totals checked. The ten rows were recomputed
+against pinned XP. The other 207 rows have unchanged local hashes.
+53 P22 candidates remain in 40 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 72.60 s and 15 gates in 8.43 s. Built Dec 11 2026 18:34:40. SHA-256 `a27baec664308c08ae0707aef0a6fff608fb259e554ac407f079d6816b6d35f8`
+- x64 passed 182 units in 143.56 s and 15 gates in 8.75 s. Built Dec 11 2026 18:34:35. SHA-256 `19f64b9049a9e9c4e94add7c80dd6c395a789aa722f91c8f9f383e9273e9cdbf`

@@ -25,7 +25,6 @@ Actual worker routines are spun off elsewhere.
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
-#line 28
 #include CpuH
 /* #include "event.h" */	/* Event Manager         */
 #include  <bios.h>	/* need access to bop */
