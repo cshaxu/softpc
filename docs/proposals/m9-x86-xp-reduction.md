@@ -217,3 +217,73 @@ Build.cmd published at 07:54:44. The package and published binary matched
 SHA-256 `093108d13e510fc9f1f706db26f7d1715fcd433417ff2602765e65edf869ec62`.
 All 182 units, 15 checks and seven background integrations passed, followed
 by five desktop and three native audio integrations. No skips.
+
+### S4 P2 third cleanup round
+
+Freeze the 288b39d3 P1 tables. Verify the nine zero-offset replacements,
+34 partial simplifications and two linked sound header blocks. Keep the
+2158 frame blocks, 747 other retained blocks, 60 registered callback
+blocks without direct CPU use and the mixed text preparation guard.
+Retain all algorithms, supported callbacks and tests. Compare generated
+mark code, reconcile all paths and deliver the complete x86 suite.
+
+The P1 necessity audit verified all 476 upstream and local hashes. Its
+three review groups covered 211 CPU and device, 227 video and 193 host
+blocks. The coordinator checked the 2379 generated blocks and the
+remaining vglfunc.c prototype block. The callbacks outside the direct
+CPU read path occupy 31 blocks in sevid000 and 29 in sevid001. Keep
+their 162 lines because the direct VGA and CHAIN2 tests exercise them.
+The text guard in nt_cga.c remains with buffer preparation. No negative
+coordinate proof justified shortening that mixed block.
+
+| Path | P1 U0 IDs or scope | U0 removed | XP lines removed |
+| --- | --- | ---: | ---: |
+| gfx_updt.c | 27,31,34,35,37,40,43,47,54 | 9 | 18 |
+| c_main.c | 6 | 0 | 8 |
+| quick_ev.c | 4 | 0 | 12 |
+| vga_prts.c | 12 | 0 | 8 |
+| nt_sbmid.c | 6-8 | 0 | 8 |
+| sevid016 through sevid020 | 2,5,5,14,2 mark calls respectively | 0 | 28 |
+| nt_sb.h | 1 and 4 | 1 | 19 |
+
+The nine literal zero inputs reduce to the XP address. Keep every
+dynamic odd/even conversion. The generated calls still assign r21 and
+pass four unsigned zeroes. IUH and IHPE are unsigned int on this target.
+The discarded inner returnValue shadowed the outer variable. Counts at
+GDP 1356, 1360 and 1364 are 5, 1 and 22. Release GCC assembly matched
+P1 byte for byte for all five generated units and gfx_updt.c. The sweep
+with rg across the mirror found no remaining get_chain2_screen_ptr(0),
+local four-zero mark temporaries of this form, snapshot_v7_value,
+new_quick_free or new_tick_free.
+
+Both DR/TR arrays and archive fields contain eight 32-bit elements
+each. Queue restore builds both lists before switching, then copies
+the two hash tables. Its helper never populated a free chain and
+q_event_init_structs already clears it. Retain failure disposal for both
+lists. V7 capture restores the saved selector once after all 28 reads.
+A5, F3, F9 and FE still use raw fields. MIDI copies preserve all three
+note bytes and check size and offsets at compile time. No wire change.
+All 16 standalone service prototypes moved unchanged to the private
+sb_device.h. This adds 26 Compat lines. The final two blank lines in
+nt_sb.h exactly match XP and account for the Git blank-at-EOF warning.
+
+The P1 projection is available at 288b39d3. The current S4 tables keep
+the S3 starting columns and report P2 in the result columns. Replaying
+601 contexts reached the same 470 files and 2275 arms. The 362 groups
+cover 3001 blocks exactly once. P1 +4731/-5805 became +4639/-5796.
+That removes 101 lines and ten U0 blocks with U3 unchanged at 2712.
+Eleven mirror files changed +73/-156 in Git. No shared or test changes.
+
+Cached x86 builds stamped 08:25:00 and 08:25:24 on 2026-12-12. The
+previous image failed the fresh stamp check. Build.cmd published at
+08:25:33 with package and published SHA-256
+`b736c11b9f9995d6a59384d8170ba883f9c62dfc437941b32164baab8e51fa06`.
+The first background run passed 203 of 204. The CHAIN2 source gate
+still required four local variable names. Match the new exact direct
+call after the selected GDP slot while retaining the 28-call count,
+retired-label checks, inline-accounting ban and continuation checks.
+A negative control changing the final zero to one in the in-memory
+sevid016 input failed the marker count as intended. No product change
+followed publication. The complete rerun passed all 182 units, 15
+checks, seven background integrations, five desktop integrations and
+three native audio integrations. No skips.

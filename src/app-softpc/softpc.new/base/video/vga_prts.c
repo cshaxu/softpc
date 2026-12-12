@@ -3027,25 +3027,6 @@ LOCAL byte snapshot_v7_selectors[SOFTPC_DEVICE_VIDEO_V7_REGISTER_COUNT] = {
     0xf8, 0xf9, 0xfa, 0xfb, 0xfc, 0xfd, 0xfe, 0xff
 };
 
-LOCAL byte
-snapshot_v7_value(selector)
-byte selector;
-{
-    half_word value;
-    byte saved_index;
-    switch (selector) {
-    case 0xa5: return extensions_controller.cursor_attrs.as.abyte;
-    case 0xf3: return extensions_controller.masked_write_control.as.abyte;
-    case 0xf9: return extensions_controller.page_select.as.abyte;
-    case 0xfe: return extensions_controller.fg_bg_control.as.abyte;
-    }
-    saved_index = sequencer.address.as.abyte;
-    sequencer.address.as.abyte = selector;
-    vga_extn_inb(EGA_SEQ_DATA, &value);
-    sequencer.address.as.abyte = saved_index;
-    return value;
-}
-
 GLOBAL void
 softpc_device_snapshot_capture_video_controller(state)
 softpc_device_video_controller_state *state;
@@ -3086,8 +3067,19 @@ softpc_device_video_controller_state *state;
     state->attribute[18] = attribute_controller.color_plane_enable.as.abyte;
     state->attribute[19] = attribute_controller.horizontal_pel_panning.as.abyte;
     state->attribute[20] = attribute_controller.pixel_padding.as.abyte;
-    for (index = 0; index < SOFTPC_DEVICE_VIDEO_V7_REGISTER_COUNT; ++index)
-        state->v7[index] = snapshot_v7_value(snapshot_v7_selectors[index]);
+    for (index = 0; index < SOFTPC_DEVICE_VIDEO_V7_REGISTER_COUNT; ++index) {
+        switch (snapshot_v7_selectors[index]) {
+        case 0xa5: value = extensions_controller.cursor_attrs.as.abyte; break;
+        case 0xf3: value = extensions_controller.masked_write_control.as.abyte; break;
+        case 0xf9: value = extensions_controller.page_select.as.abyte; break;
+        case 0xfe: value = extensions_controller.fg_bg_control.as.abyte; break;
+        default:
+            sequencer.address.as.abyte = snapshot_v7_selectors[index];
+            vga_extn_inb(EGA_SEQ_DATA, &value);
+        }
+        state->v7[index] = value;
+    }
+    sequencer.address.as.abyte = state->sequencer_index;
     state->miscellaneous_output = miscellaneous_output_register.as.abyte;
     state->feature_control = feature_control_register.as.abyte;
     state->dac_mask = (uint8_t)get_DAC_mask();

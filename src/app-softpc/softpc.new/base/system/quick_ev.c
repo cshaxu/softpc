@@ -1071,11 +1071,9 @@ Q_EVENT_SNAPSHOT_STATE *state;
 }
 
 LOCAL int
-snapshot_restore_list(head, tail, free_list, table, entries, count, hash_head,
-                      decode)
+snapshot_restore_list(head, tail, table, entries, count, hash_head, decode)
 t_q_event **head;
 t_q_event **tail;
-t_q_event **free_list;
 TQ_TABLE table;
 const Q_EVENT_SNAPSHOT_ENTRY *entries;
 unsigned long count;
@@ -1130,7 +1128,6 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	}
 	*head = nodes[0];
 	*tail = nodes[count - 1];
-	*free_list = NULL;
 	host_free(nodes);
 	return TRUE;
 failed:
@@ -1151,11 +1148,12 @@ const Q_EVENT_SNAPSHOT_ENTRY *tick_entries;
 unsigned long tick_capacity;
 Q_SNAPSHOT_DECODE_CALLBACK decode;
 {
-	t_q_event *new_quick_head, *new_quick_tail, *new_quick_free;
-	t_q_event *new_tick_head, *new_tick_tail, *new_tick_free;
-	t_q_event *new_quick_table[HASH_SIZE], *new_tick_table[HASH_SIZE];
+	t_q_event *new_quick_head = NULL, *new_quick_tail = NULL;
+	t_q_event *new_tick_head = NULL, *new_tick_tail = NULL;
+	t_q_event *new_quick_table[HASH_SIZE] = { NULL };
+	t_q_event *new_tick_table[HASH_SIZE] = { NULL };
+	t_q_event *unused_free = NULL;
 	q_ev_handle unused_handle;
-	int index;
 
 	if (state->calibration_usec == 0 ||
 	    state->calibration_real == 0 || state->calibration_ideal == 0 ||
@@ -1163,22 +1161,16 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	    state->quick_entries > quick_capacity ||
 	    state->tick_entries > tick_capacity)
 		return FALSE;
-	new_quick_head = new_quick_tail = new_quick_free = NULL;
-	new_tick_head = new_tick_tail = new_tick_free = NULL;
-	for (index = 0; index < HASH_SIZE; ++index) {
-		new_quick_table[index] = NULL;
-		new_tick_table[index] = NULL;
-	}
 	if (!snapshot_restore_list(&new_quick_head, &new_quick_tail,
-		&new_quick_free, new_quick_table, quick_entries,
+		new_quick_table, quick_entries,
 		state->quick_entries, state->quick_hash_head, decode) ||
 	    !snapshot_restore_list(&new_tick_head, &new_tick_tail,
-		&new_tick_free, new_tick_table, tick_entries,
+		new_tick_table, tick_entries,
 		state->tick_entries, state->tick_hash_head, decode)) {
 		q_event_init_structs(&new_quick_head, &new_quick_tail,
-			&new_quick_free, new_quick_table, &unused_handle);
+			&unused_free, new_quick_table, &unused_handle);
 		q_event_init_structs(&new_tick_head, &new_tick_tail,
-			&new_tick_free, new_tick_table, &unused_handle);
+			&unused_free, new_tick_table, &unused_handle);
 		return FALSE;
 	}
 	q_event_init_structs(&q_list_head, &q_list_tail, &q_free_list_head,
@@ -1187,14 +1179,10 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 		tic_ev_hash_table, &tic_next_free_handle);
 	q_list_head = new_quick_head;
 	q_list_tail = new_quick_tail;
-	q_free_list_head = new_quick_free;
 	tic_list_head = new_tick_head;
 	tic_list_tail = new_tick_tail;
-	tic_free_list_head = new_tick_free;
-	for (index = 0; index < HASH_SIZE; ++index) {
-		q_ev_hash_table[index] = new_quick_table[index];
-		tic_ev_hash_table[index] = new_tick_table[index];
-	}
+	memcpy(q_ev_hash_table, new_quick_table, sizeof(q_ev_hash_table));
+	memcpy(tic_ev_hash_table, new_tick_table, sizeof(tic_ev_hash_table));
 	next_free_handle = state->next_quick_handle;
 	tic_next_free_handle = state->next_tick_handle;
 	usecPerIJC = state->calibration_usec;

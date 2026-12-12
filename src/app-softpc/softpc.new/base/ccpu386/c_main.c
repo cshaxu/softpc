@@ -415,12 +415,8 @@ IFN1(
     softpc_ccpu_execution_state *, state
 )
 {
-    IU32 index;
-
-    for (index = 0; index < 8; index++) {
-        state->debug_registers[index] = CCPU_DR[index];
-        state->test_registers[index] = CCPU_TR[index];
-    }
+    memcpy(state->debug_registers, CCPU_DR, sizeof(CCPU_DR));
+    memcpy(state->test_registers, CCPU_TR, sizeof(CCPU_TR));
     state->interrupt_map = cpu_interrupt_map;
     state->start_trap = start_trap;
     state->debug_exception_pending = debug_exception_pending;
@@ -432,12 +428,8 @@ IFN1(
     const softpc_ccpu_execution_state *, state
 )
 {
-    IU32 index;
-
-    for (index = 0; index < 8; index++) {
-        CCPU_DR[index] = state->debug_registers[index];
-        CCPU_TR[index] = state->test_registers[index];
-    }
+    memcpy(CCPU_DR, state->debug_registers, sizeof(CCPU_DR));
+    memcpy(CCPU_TR, state->test_registers, sizeof(CCPU_TR));
     cpu_interrupt_map = state->interrupt_map;
     start_trap = state->start_trap;
     debug_exception_pending = state->debug_exception_pending;

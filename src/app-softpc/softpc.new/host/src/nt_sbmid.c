@@ -255,7 +255,9 @@ static IBOOL MidiRunning = TRUE;
 
 void softpc_device_snapshot_capture_sb_midi(softpc_device_sb_midi_state *state)
 {
-    IU32 channel, key;
+    _Static_assert(sizeof(state->notes) == sizeof(MidiNotes) &&
+        offsetof(MIDI_NOTE, held) == 1 && offsetof(MIDI_NOTE, sostenuto) == 2,
+        "MIDI archive note layout");
     _Static_assert(sizeof(state->buffer) == sizeof(MidiBuffer), "MIDI archive capacity");
     memcpy(state->buffer, MidiBuffer, sizeof(MidiBuffer));
     state->next_data = NextData;
@@ -266,17 +268,12 @@ void softpc_device_snapshot_capture_sb_midi(softpc_device_sb_midi_state *state)
     state->discard_sysex = DiscardSysEx;
     memcpy(state->sustain, MidiSustain, sizeof(MidiSustain));
     memcpy(state->sostenuto, MidiSostenuto, sizeof(MidiSostenuto));
-    for (channel = 0; channel < 16; ++channel)
-        for (key = 0; key < 128; ++key) {
-            state->notes[channel][key][0] = MidiNotes[channel][key].velocity;
-            state->notes[channel][key][1] = MidiNotes[channel][key].held;
-            state->notes[channel][key][2] = MidiNotes[channel][key].sostenuto;
-        }
+    memcpy(state->notes, MidiNotes, sizeof(MidiNotes));
 }
 
 int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *state)
 {
-    IU32 channel, key, length = 0;
+    IU32 length = 0;
     IU8 command = state->buffer[0], running = state->running_status;
     if (state->next_data > sizeof(MidiBuffer) || state->bytes_left > 2 ||
         (running && (running < 0x80 || running > 0xf0))) return FALSE;
@@ -311,12 +308,7 @@ int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *st
     DiscardSysEx = state->discard_sysex;
     memcpy(MidiSustain, state->sustain, sizeof(MidiSustain));
     memcpy(MidiSostenuto, state->sostenuto, sizeof(MidiSostenuto));
-    for (channel = 0; channel < 16; ++channel)
-        for (key = 0; key < 128; ++key) {
-            MidiNotes[channel][key].velocity = state->notes[channel][key][0];
-            MidiNotes[channel][key].held = state->notes[channel][key][1];
-            MidiNotes[channel][key].sostenuto = state->notes[channel][key][2];
-        }
+    memcpy(MidiNotes, state->notes, sizeof(MidiNotes));
     MidiRunning = FALSE;
     return TRUE;
 }

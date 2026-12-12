@@ -51,7 +51,7 @@ base/ccpu386/c_div64.c	1	0	0	0	0	0	0	0	0	0	identical	-
 base/ccpu386/c_div64.h	1	0	0	0	0	0	0	0	0	0	identical	-
 base/ccpu386/c_intr.c	1	5	1	1	1	1	1	1	1	1	retained	cpu
 base/ccpu386/c_intr.h	1	0	0	0	0	0	0	0	0	0	identical	-
-base/ccpu386/c_main.c	1	49	126	29	41	31	126	29	41	31	retained	abi,cpu,debug,hardware,host,snapshot,timing
+base/ccpu386/c_main.c	1	49	126	29	41	31	118	29	41	31	simplified	abi,cpu,debug,hardware,host,snapshot,timing
 base/ccpu386/c_main.h	1	1	0	0	0	0	0	0	0	0	identical	-
 base/ccpu386/c_mem.h	1	5	0	0	0	0	0	0	0	0	identical	-
 base/ccpu386/c_mul64.c	1	0	0	0	0	0	0	0	0	0	identical	-
@@ -302,11 +302,11 @@ base/cvidc/sevid012.c	1	0	33	64	65	65	33	64	65	65	retained	performance
 base/cvidc/sevid013.c	1	0	33	64	65	65	33	64	65	65	retained	performance
 base/cvidc/sevid014.c	1	0	33	64	65	65	33	64	65	65	retained	performance
 base/cvidc/sevid015.c	1	0	33	64	65	65	33	64	65	65	retained	performance
-base/cvidc/sevid016.c	1	0	47	121	71	71	47	121	71	71	retained	cpu,display,performance
-base/cvidc/sevid017.c	1	0	71	230	81	81	71	230	81	81	retained	cpu,display,performance
-base/cvidc/sevid018.c	1	0	73	229	79	79	73	229	79	79	retained	cpu,display,performance
-base/cvidc/sevid019.c	1	0	179	498	124	114	179	498	124	114	retained	cpu,display,performance
-base/cvidc/sevid020.c	1	0	64	136	82	79	64	136	82	79	retained	cpu,display,performance
+base/cvidc/sevid016.c	1	0	47	121	71	71	45	121	71	71	simplified	cpu,display,performance
+base/cvidc/sevid017.c	1	0	71	230	81	81	66	230	81	81	simplified	cpu,display,performance
+base/cvidc/sevid018.c	1	0	73	229	79	79	68	229	79	79	simplified	cpu,display,performance
+base/cvidc/sevid019.c	1	0	179	498	124	114	165	498	124	114	simplified	cpu,display,performance
+base/cvidc/sevid020.c	1	0	64	136	82	79	62	136	82	79	simplified	cpu,display,performance
 base/cvidc/sevid021.c	1	0	33	64	65	65	33	64	65	65	retained	performance
 base/cvidc/sevid022.c	1	0	33	64	65	65	33	64	65	65	retained	performance
 base/cvidc/sevid023.c	1	0	33	64	65	65	33	64	65	65	retained	performance
@@ -412,7 +412,7 @@ base/system/dummy_nt.c	1	0	0	0	0	0	0	0	0	0	identical	-
 base/system/ica.c	1	48	105	13	7	7	105	13	7	7	retained	hardware,host,snapshot
 base/system/idetect.c	1	10	0	0	0	0	0	0	0	0	identical	-
 base/system/illegalp.c	1	4	0	0	0	0	0	0	0	0	identical	-
-base/system/quick_ev.c	1	25	296	44	26	14	294	43	25	14	simplified	snapshot,timing
+base/system/quick_ev.c	1	25	296	44	26	14	282	43	25	14	simplified	snapshot,timing
 base/system/rom.c	1	41	1	1	1	1	1	1	1	1	retained	hardware
 base/system/timer.c	1	60	275	2	8	8	274	2	8	8	simplified	hardware,snapshot,timing
 base/system/timestrb.c	1	5	0	0	0	0	0	0	0	0	identical	-
@@ -426,12 +426,12 @@ base/video/ega_vide.c	1	85	12	0	1	1	12	0	1	1	retained	hardware
 base/video/ega_writ.c	1	25	3	3	3	2	3	3	3	2	retained	abi,hardware
 base/video/egawrtm0.c	1	18	4	4	4	3	4	4	4	3	retained	hardware
 base/video/egwrtm12.c	1	31	11	11	11	9	11	11	11	9	retained	hardware
-base/video/gfx_updt.c	1	136	230	210	128	65	230	210	128	65	retained	abi,display,hardware
+base/video/gfx_updt.c	1	136	230	210	128	65	221	201	119	65	simplified	abi,display,hardware
 base/video/gvi.c	1	15	0	0	0	0	0	0	0	0	identical	-
 base/video/v7_ports.c	1	8	1	1	1	1	1	1	1	1	retained	hardware
 base/video/v7_video.c	1	10	1	1	1	1	1	1	1	1	retained	hardware
 base/video/vga_mode.c	1	14	3	3	3	2	3	3	3	2	retained	display
-base/video/vga_prts.c	1	115	185	24	12	11	185	24	12	11	retained	display,hardware,snapshot
+base/video/vga_prts.c	1	115	185	24	12	11	177	24	12	11	simplified	display,hardware,snapshot
 base/video/vga_vide.c	1	26	13	0	1	1	13	0	1	1	retained	hardware
 base/video/video.c	1	101	15	20	16	14	15	20	16	14	retained	hardware,subset
 base/video/video_io.c	1	2	0	0	0	0	0	0	0	0	identical	-
@@ -456,7 +456,7 @@ host/inc/nt_event.h	1	1	0	0	0	0	0	0	0	0	identical	-
 host/inc/nt_fulsc.h	1	2	0	0	0	0	0	0	0	0	identical	-
 host/inc/nt_graph.h	1	11	2	1	1	1	2	1	1	1	retained	abi
 host/inc/nt_mouse.h	1	0	0	0	0	0	0	0	0	0	identical	-
-host/inc/nt_sb.h	1	1	22	2	4	3	21	2	4	3	simplified	abi,debug
+host/inc/nt_sb.h	1	1	22	2	4	3	2	2	3	3	simplified	abi,debug
 host/inc/nt_uis.h	1	0	0	0	0	0	0	0	0	0	identical	-
 host/inc/ntcheese.h	1	0	0	0	0	0	0	0	0	0	identical	-
 host/src/nt_cga.c	1	4	18	51	8	7	18	51	8	7	retained	abi,display,host,subset
@@ -467,7 +467,7 @@ host/src/nt_munge.c	1	1	25	1	6	5	25	1	6	5	retained	abi,display
 host/src/nt_sb.c	1	0	147	381	24	16	145	381	24	16	simplified	audio,debug,hardware,host,subset
 host/src/nt_sbdsp.c	1	1	511	1006	106	33	459	933	88	35	simplified	abi,audio,hardware,host,snapshot,timing
 host/src/nt_sbfm.c	1	2	14	104	4	3	13	104	4	3	simplified	snapshot,subset
-host/src/nt_sbmid.c	1	0	243	389	35	12	243	389	35	12	retained	audio,snapshot
+host/src/nt_sbmid.c	1	0	243	389	35	12	235	389	35	12	simplified	audio,snapshot
 host/src/nt_sbmxr.c	1	0	42	0	6	5	41	0	6	5	simplified	audio,snapshot
 host/src/nt_sound.c	1	6	3	78	11	8	3	78	11	8	retained	abi,audio,host,subset
 host/src/nt_vga.c	1	4	31	11	11	7	29	9	9	5	simplified	display

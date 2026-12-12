@@ -3969,8 +3969,7 @@ switch ( id )
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r2)	+	REGLONG)	;	
 	*((IU8	*)(LocalIUH+1)	+	REGBYTE)	=	*((IU8	*)&(r3)	+	REGBYTE)	;	
 	*((IUH *)&(r21)) = (IS32)(1356);
-	{ IUH returnValue,v1=0,v2=0,v3=0,v4=0;
-	  returnValue = ((IUH (*)())(IHP)(*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)))(v1,v2,v3,v4); }
+	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IUH	*)&(r20))	=	*((IU8	*)(LocalIUH+1)	+	REGBYTE);	
@@ -4258,8 +4257,7 @@ switch ( id )
 	if (*((IU32 *)&(r3) + REGLONG) != 0)
 	{
 	*((IUH *)&(r21)) = (IS32)(1364);
-	{ IUH returnValue,v1=0,v2=0,v3=0,v4=0;
-	  returnValue = ((IUH (*)())(IHP)(*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)))(v1,v2,v3,v4); }
+	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
 	}
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	

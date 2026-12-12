@@ -618,8 +618,10 @@ foreach(unit IN ITEMS 016 017 018 019 020)
     file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/sevid${unit}.c"
         chain2_rules)
     string(REPLACE ";" "" marker_source "${chain2_rules}")
+    string(REPLACE "((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u)"
+        "MARK_CALL" marker_source "${marker_source}")
     string(REGEX MATCHALL
-        "r21\\)\\) = \\(IS32\\)\\((1356|1360|1364)\\)[\r\n]+[^\r\n]+[\r\n]+[^\r\n]*\\(r1\\)[^\r\n]*\\(r21\\)[^\r\n]*\\(v1,v2,v3,v4\\)"
+        "r21\\)\\) = \\(IS32\\)\\((1356|1360|1364)\\)[\r\n]+[ \t]*MARK_CALL"
         markers "${marker_source}")
     list(LENGTH markers marker_count)
     math(EXPR chain2_marker_count "${chain2_marker_count} + ${marker_count}")
