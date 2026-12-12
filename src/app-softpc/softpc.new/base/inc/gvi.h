@@ -58,7 +58,6 @@
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif  /* VGG */
-#line 61
 #endif  /* EGG */
 
 

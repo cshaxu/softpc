@@ -23,7 +23,6 @@
 #ifdef lint
 #error "Unsupported SoftPC mirror configuration: lint"
 #else	/* !lint */
-#line 26
 #define UNUSED(x)
 #endif	/* lint */
 #endif	/* UNUSED */

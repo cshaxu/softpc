@@ -185,7 +185,6 @@ extern void (*BIOS[]) IPT0();
 #ifdef PTY
 #error "Unsupported SoftPC mirror configuration: PTY"
 #endif
-#line 188
 
 #ifdef GEN_DRVR
 #error "Unsupported SoftPC mirror configuration: GEN_DRVR"

@@ -77,7 +77,6 @@ extern void host_timer2_waveform IPT5(unsigned int, a, unsigned long, b,
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 80
 extern void host_enable_timer2_sound IPT0();
 extern void host_disable_timer2_sound IPT0();
 #endif

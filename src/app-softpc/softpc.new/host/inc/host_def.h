@@ -39,7 +39,6 @@
 #ifdef MONITOR
 #error "Unsupported SoftPC mirror configuration: MONITOR"
 #else
-#line 42
 #define CpuH "cpu4.h"
 #endif
 
@@ -99,25 +98,19 @@ extern	quick_event_delays	host_delays;
 *	system parameter defines				*
 \***************************************************************/
 #ifndef NUM_PARALLEL_PORTS
-#line 101
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 104
 #define NUM_PARALLEL_PORTS	3
 #endif // !NEC_98
-#line 106
 #endif /* NUM_PARALLEL_PORTS */
 
 #ifndef NUM_SERIAL_PORTS
-#line 109
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 112
 #define NUM_SERIAL_PORTS	4
 #endif // !NEC_98
-#line 114
 #endif /* NUM_SERIAL_PORTS */
 
 /***************************************************************\
@@ -146,7 +139,6 @@ extern	quick_event_delays	host_delays;
 #ifdef HUNTER
 #error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif /* HUNTER */
-#line 142
 
 #define HOST_TIMER_TOOLONG_DELAY        15000   //BCN 1781
 

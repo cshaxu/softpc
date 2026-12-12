@@ -37,7 +37,6 @@ DbgPrint(
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)    /* Types already defined by windows */
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
-#line 40
 
 typedef signed char     TINY;            /* 8-bit signed integer */
 

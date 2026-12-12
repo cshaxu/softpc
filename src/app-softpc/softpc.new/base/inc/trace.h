@@ -71,7 +71,6 @@
 #ifdef HERC
 #error "Unsupported SoftPC mirror configuration: HERC"
 #endif
-#line 74
 #define IPC_VERBOSE		0x10000000L /* Interproc communication debug */
 #define LIM_VERBOSE		0x20000000L /* LIM messages */
 #define HFX_VERBOSE		0x40000000L /* severity of HFX messages */

@@ -503,7 +503,6 @@ typedef struct {
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
-#line 506
 
 
 /***************************************************************************

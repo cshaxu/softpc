@@ -128,7 +128,6 @@ IMPORT IU8 pf_table[];
 #ifdef	PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
-#line 131
 
 
 /*
