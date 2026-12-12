@@ -60,10 +60,8 @@
 #line 61
 
 #ifndef NEC_98
-#line 63
 LOCAL UTINY selectBits[4] = { 0x1f, 0x3f, 0x7f, 0xff } ;
 #endif // NEC_98
-#line 65
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -137,11 +135,9 @@ static struct ADAPTER_STATE
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 178
 #define MODEM_STATE_CHANGE()
 #endif
 #endif // NEC_98
-#line 181
 
 
 #ifdef IRET_HOOKS
@@ -165,10 +161,8 @@ static int com_critical[NUM_SERIAL_PORTS];
  * Used to determine whether a flush input is needed for a LCR change
  */
 #ifndef NEC_98
-#line 208
 static LINE_CONTROL_REG LCRFlushMask;
 #endif // NEC_98
-#line 210
 
 /*
  *	Please note that the following arrays have been made global in order
@@ -287,10 +281,8 @@ static void clear_interrupt IPT1(struct ADAPTER_STATE *, asp);
 static void com_flush_input IPT1(int, adapter);
 static void com_send_not_finished IPT1(int, adapter);
 #ifndef NTVDM
-#line 358
 static void do_wait_on_send IPT1(long, adapter);
 #endif
-#line 360
 void   com_inb IPT2(io_addr, port, half_word *, value);
 void   com_outb IPT2(io_addr, port, half_word, value);
 void   com_recv_char IPT1(int, adapter);
@@ -449,7 +441,6 @@ static void generate_iir IFN1(struct ADAPTER_STATE *, asp)
 	}
 }
 #endif // NEC_98
-#line 576
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -498,7 +489,6 @@ static void clear_interrupt IFN1(struct ADAPTER_STATE *, asp)
 	}
 }
 #endif // NEC_98
-#line 655
 
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM && FIFO_ON"
@@ -551,7 +541,6 @@ static void com_send_not_finished IFN1(int, adapter)
 	asp->line_status_reg.bits.tx_shift_empty=0;
 }
 #endif // NEC_98
-#line 729
 
 
 #if defined(NEC_98)
@@ -559,7 +548,6 @@ static void com_send_not_finished IFN1(int, adapter)
 #else // NEC_98
 #line 742
 #ifndef NTVDM
-#line 743
 static void do_wait_on_send IFN1(long, adapter)
 {
 	extern	void	host_com_send_delay_done IPT2(long, p1, int, p2);
@@ -600,7 +588,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 			 * Read of rx buffer
 			 */
 #ifndef NTVDM
-#line 1116
 			if (!(asp->had_first_read))
 			{
 				com_flush_input(adapter);
@@ -654,7 +641,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 #ifdef DELAYED_INTS
 #error "Unsupported SoftPC mirror configuration: DELAYED_INTS"
 #else
-#line 1205
 						add_q_event_t(recv_char,
 							RX_delay[asp->com_baud_ind],
 							adapter);
@@ -663,7 +649,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 						com_critical_reset(adapter);
 #endif /* IRET_HOOKS */
 #endif /* !NTVDM */
-#line 1213
 				}
 
 
@@ -780,7 +765,6 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 	case RS232_MSR:
 
 #ifndef NTVDM
-#line 1428
 		if (asp->loopback_state == OFF)
 		{
                 com_modem_change(adapter);
@@ -877,7 +861,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #if defined (DELAYED_INTS) || defined (NTVDM)
 #error "Unsupported SoftPC mirror configuration: DELAYED_INTS or NTVDM"
 #else
-#line 1593
 					if(tx_pacing_enabled)
 						add_q_event_t(do_wait_on_send,
 					            TX_delay[asp->com_baud_ind], adapter);
@@ -888,7 +871,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
-#line 1603
 			}
 			else
 			{	/* Loopback case requires masking off */
@@ -902,10 +884,8 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		{
 			asp->divisor_latch.byte.LSByte = value;
 #ifndef NTVDM
-#line 1616
 			set_baud_rate(adapter);
 #endif
-#line 1618
 		}
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
@@ -959,10 +939,8 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		{
 			asp->divisor_latch.byte.MSByte = value;
 #ifndef NTVDM
-#line 1691
 			set_baud_rate(adapter);
 #endif /* NTVDM */
-#line 1693
 		}
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
@@ -1101,7 +1079,6 @@ void com_outb IFN2(io_addr, port, half_word, value)
 #endif
 }
 #endif // NEC_98
-#line 1935
 
 
 #ifdef IRET_HOOKS
@@ -1140,7 +1117,6 @@ void com_recv_char IFN1(int, adapter)
 	}
 }
 #endif /* NTVDM */
-#line 2198
 
 /*
  * BCN 2151 - recv_char must use long param to match add_event function prototype
@@ -1188,7 +1164,6 @@ recv_char IFN1(long, adapt_long)
 #line 2261
 }
 #endif // NEC_98
-#line 2263
 
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
@@ -1334,7 +1309,6 @@ static void modem_change IFN1(int, adapter)
 	}
 }
 #endif // NEC_98
-#line 2467
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -1358,7 +1332,6 @@ static void set_recv_char_status IFN1(struct ADAPTER_STATE *, asp)
 	}
 }
 #endif // NEC_98
-#line 2503
 
 static void set_xmit_char_status IFN1(struct ADAPTER_STATE *, asp)
 {
@@ -1373,7 +1346,6 @@ static void set_xmit_char_status IFN1(struct ADAPTER_STATE *, asp)
 	asp->line_status_reg.bits.tx_shift_empty = 1;
 	raise_thre_interrupt(asp);
 #endif // NEC_98
-#line 2518
 }
 
 #ifdef NTVDM
@@ -1402,7 +1374,6 @@ static void set_break IFN1(int, adapter)
 	switch ( change_state((int)asp->line_control_reg.bits.set_break,
 		asp->break_state) )
 #endif // NEC_98
-#line 2564
 	{
 	case ON:
 		asp->break_state = ON;
@@ -1435,7 +1406,6 @@ static word valid_latches[] =
 	1047, 	1536, 	2304
 };
 #endif // NEC_98
-#line 2640
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -1477,7 +1447,6 @@ static word speeds[] =
 static int no_valid_latches =
 	(int)(sizeof(valid_latches)/sizeof(valid_latches[0]));
 #endif // NEC_98
-#line 2721
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -1550,7 +1519,6 @@ static void set_baud_rate IFN1(int, adapter)
 #line 2965
 
 #ifndef NEC_98
-#line 2967
 static void set_line_control IFN2(int, adapter, int, value)
 {
 	/*
@@ -1583,10 +1551,8 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 2999
 	if (newLCR.bits.parity_enabled == PARITY_OFF)
 #endif
-#line 3001
 	{
 		newParity = HOST_COM_PARITY_NONE;
 	}
@@ -1595,10 +1561,8 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 3009
 		newParity = newLCR.bits.even_parity == PARITY_ODD ?
 #endif
-#line 3011
 			HOST_COM_PARITY_MARK : HOST_COM_PARITY_SPACE;
 	}
 	else /* regular parity */
@@ -1606,10 +1570,8 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 3018
 		newParity = newLCR.bits.even_parity == PARITY_ODD ?
 #endif
-#line 3020
 			HOST_COM_PARITY_ODD : HOST_COM_PARITY_EVEN;
 	}
 
@@ -1619,10 +1581,8 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 3029
 	if (asp->line_control_reg.bits.parity_enabled == PARITY_OFF)
 #endif
-#line 3031
 	{
 		parity = HOST_COM_PARITY_NONE;
 	}
@@ -1631,10 +1591,8 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 3039
 		parity = asp->line_control_reg.bits.even_parity == PARITY_ODD ?
 #endif
-#line 3041
 			HOST_COM_PARITY_MARK : HOST_COM_PARITY_SPACE;
 	}
 	else /* regular parity */
@@ -1642,10 +1600,8 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#line 3048
 		parity = asp->line_control_reg.bits.even_parity == PARITY_ODD ?
 #endif
-#line 3050
 			HOST_COM_PARITY_ODD : HOST_COM_PARITY_EVEN;
 	}
 
@@ -1661,7 +1617,6 @@ static void set_line_control IFN2(int, adapter, int, value)
 	asp->line_control_reg.all = (unsigned char)value;
 }
 #endif // NEC_98
-#line 3068
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -1727,7 +1682,6 @@ static void set_dtr IFN1(int, adapter)
 	}
 }
 #endif // NEC_98
-#line 3158
 
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
@@ -1787,10 +1741,8 @@ static void set_rts IFN1(int, adapter)
 	}
 }
 #endif // NEC_98
-#line 3242
 
 #ifndef NEC_98
-#line 3244
 static void set_out1 IFN1(int, adapter)
 {
 	/*
@@ -1950,7 +1902,6 @@ static void set_loopback IFN1(int, adapter)
 	}
 }
 #endif // NEC_98
-#line 3403
 
 #ifdef SHORT_TRACE
 #error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
@@ -2093,7 +2044,6 @@ static void com_reset IFN1(int, adapter)
 #line 3640
 }
 #endif // NEC_98
-#line 3642
 
 #ifndef COM3_ADAPTOR
 #error "Unsupported SoftPC mirror configuration: !COM3_ADAPTOR"
@@ -2125,7 +2075,6 @@ static int timeout[4] = {RS232_COM1_TIMEOUT,
                          RS232_COM3_TIMEOUT,
                          RS232_COM4_TIMEOUT};
 #endif // NEC_98
-#line 3676
 
 
 #if defined(NEC_98)
@@ -2151,7 +2100,6 @@ GLOBAL VOID com_init IFN1(int, adapter)
 	io_define_inb(com_adaptor[adapter], com_inb);
 	io_define_outb(com_adaptor[adapter], com_outb);
 #endif /* NTVDM */
-#line 3802
 
 	for(i = port_start[adapter]; i <= port_end[adapter]; i++)
 		io_connect_port(i, com_adaptor[adapter], IO_READ_WRITE);
@@ -2166,7 +2114,6 @@ GLOBAL VOID com_init IFN1(int, adapter)
 	com_reset(adapter);
 
 #ifndef NTVDM
-#line 3816
 	/* Should we enable TX pacing ? */
 	tx_pacing_enabled = host_getenv("TX_PACING_ENABLED") ? TRUE : FALSE;
 #else /* not NTVDM */
@@ -2177,7 +2124,6 @@ GLOBAL VOID com_init IFN1(int, adapter)
 	return;
 }
 #endif // NEC_98
-#line 3826
 
 void com_post IFN1(int, adapter)
 {

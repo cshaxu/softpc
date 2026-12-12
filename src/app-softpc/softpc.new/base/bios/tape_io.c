@@ -109,7 +109,6 @@ half_word target_AR;
 #if defined(NTVDM) && defined(MONITOR)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* NTVDM & MONITOR */
-#line 125
         /*
          *	Determine function
          */
@@ -135,7 +134,6 @@ half_word target_AR;
                 inb(CMOS_DATA, &cmos_u_m_s_hi);
                 setAH(cmos_u_m_s_hi);
                 setAL(cmos_u_m_s_lo);
-#line 150
 #if defined(JAPAN) && defined(i386)
 #error "Unsupported SoftPC mirror configuration: defined(JAPAN) && defined(i386)"
 #endif // JAPAN && i386
@@ -143,7 +141,6 @@ half_word target_AR;
 #else
 #error "Unsupported SoftPC mirror configuration: !PM"
 #endif /* PM */
-#line 159
 		break;
         case INT15_MOVE_BLOCK:
 #ifdef PM
@@ -197,7 +194,6 @@ half_word target_AR;
 			sas_move_words_forward ( source_base, target_base, byte_count >> 1);
 			sas_enable_20_bit_wrapping();
 #endif /* NTVDM */
-#line 306
 		}
 		else
 			sas_move_words_forward ( source_base, target_base, byte_count >> 1);
@@ -288,7 +284,6 @@ half_word target_AR;
 		setES( getCS() );
 		setBX( CONF_TABLE_OFFSET );
 #endif
-#line 396
 		setAH( 0 );
 		setCF( 0 );
 		break;

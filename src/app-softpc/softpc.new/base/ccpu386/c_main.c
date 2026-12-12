@@ -237,7 +237,6 @@ LOCAL IU16 cpu_hw_interrupt_number;
 #if defined(SFELLOW)
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #else
-#line 229
 LOCAL IUM32	cpu_interrupt_map = 0;
 #endif	/* SFELLOW */
 
@@ -1648,7 +1647,6 @@ TYPE0FAB:
 #ifndef FIX_BT_BUG
 #error "Unsupported SoftPC mirror configuration: !FIX_BT_BUG"
 #else
-#line 1646
 	 goto TYPE0FAB;
 #endif
       case  0xbc:   /* T5 BSF Gv Ev */
@@ -3715,7 +3713,6 @@ TYPEE0:
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif
-#line 3832
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -4491,7 +4488,6 @@ LOCAL VOID
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 4644
       return *(*q)++;
 #endif /* BACK_M */
 #endif /* PIG */

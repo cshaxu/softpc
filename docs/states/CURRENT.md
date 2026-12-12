@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T100 S23 remains active. P1-P11 are verified; the task continues with the owner-required point-by-point audit of every XP-relative mirror difference. Earlier file-family dispositions do not prove whole-mirror completion. T100 remains open.
+M9 T100 S23 remains active. P1-P12 are verified; the task continues with the owner-required point-by-point audit of every XP-relative mirror difference. Earlier file-family dispositions do not prove whole-mirror completion. T100 remains open.
 
 Owner accepted and closed [S22](../history/M9-T100-S22-threeway-mirror-audit.md)
 on 2026-12-11, confirming that restoring the MIDI-playing snapshot no longer
@@ -24,11 +24,11 @@ See [Queue](QUEUE.md) and [TODO](TODO.md) for remaining work.
 | Admission And Approval | Owner admits S23 on 2026-12-11; explicitly includes both DSP function relocations and correction of the invalid-vector test. Follow-up admits TLS exit restoration and auditing/cleaning every mirror diff for unsupported defensive programming. |
 | Objective | The continuing audit must prove every remaining hunk and compound condition, including generated code, from actual production callers/state writers; withdraw unsupported defenses and exclusive tests. Unproven members remain unresolved. P1 delivered the four guard groups and two DSP relocations. P2 reviews every current XP-relative mirror hunk and removes unsupported defensive additions with proven production contracts, starting with ccpu386exitthread. P3 resolves all four U groups: queue membership, PIT current counter, keyboard mapping/count, and graphics entry checks; minimize XP-relative added/deleted lines and hunks. |
 | Non-goals | No guest behavior change, new fallback, host-policy move, shared-component change, or sibling repository modification; preserve other sessions and user media/configuration. |
-| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; P3 baseline 751c57be; P4 baseline 6249f72c; P5 baseline 12461844; P6 baseline fff691e7; P7 baseline 2bc214ce; P8 baseline ce78c1bb; P9 baseline d6e3a40a; P10 baseline 4c9f907a; P11 baseline 0d6e5c23; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
+| Reference Baseline | P1 baseline 6eced730; P2 baseline 2289555f; P3 baseline 751c57be; P4 baseline 6249f72c; P5 baseline 12461844; P6 baseline fff691e7; P7 baseline 2bc214ce; P8 baseline ce78c1bb; P9 baseline d6e3a40a; P10 baseline 4c9f907a; P11 baseline 0d6e5c23; P12 baseline 739f6f16; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, Source/XPSP1/NT/base/mvdm/softpc.new. External source is read-only comparison, never build input. |
 | Candidate Proposal | [Admitted reduction](../proposals/m9-xp-redundant-diff-reduction.md) holds the finite ledger. |
 | Files And ABI Surface | All 476 mirror files are the audit universe. The continuation may restore proven unnecessary defensive hunks and remove their exclusive tests; preserve ccpu386SimulateDepth, production consumers and valid pre-destruction tests. Update manifest/provenance; no NTVDM64 changes, new framework or compatibility route. |
 | Applicable Rules | Execution, Coding, Architecture and Documentation rules; design/CODING and design/ARCHITECTURE; source/research policy. |
-| Verification | Owner follow-up: follow and refresh the mirror-diff inventory each round; run small five after ten modified files accumulate (and before final delivery). Current P11 batch has 72 mirror paths. Small five: both full cached Ninja/ccache builds, all unit tests and required gates, dual EXE publication with timestamp/hash verification, independent P commit and push. Focused IRQ, checkpoint, queue and DSP units included. |
+| Verification | Owner follow-up: follow and refresh the mirror-diff inventory each round; run small five after ten modified files accumulate (and before final delivery). Current P12 batch reaches ten mirror paths. Small five: both full cached Ninja/ccache builds, all unit tests and required gates, dual EXE publication with timestamp/hash verification, independent P commit and push. Focused IRQ, checkpoint, queue and DSP units included. |
 | Expected Markers | No sentinel guard in do_intrupt; actual PIC acceptance boundaries retained; SAS restore machine-size checks retained; timer null falls through to zero; DSP event/size/rate validation retained; relocated DSP bodies byte-identical. |
 | Asset Needs | Existing package/ROM inputs only. Scratch owner S23: build/t100-s23, 2 GiB, 2 hours, 15 minutes without log progress; owned background jobs write logs and exit files there and are joined before cleanup. Preserve all other build children. |
 | Reporting Requirements | Refresh the complete current mirror-diff inventory every round, separate from historical frozen hunk IDs. Every round: removed logical difference points plus XP added/deleted/context-3 hunk counts before and after, source/test changed-path accounting, exact test coverage, EXE hashes/links, commit/push result and limitations. |
@@ -38,6 +38,15 @@ See [Queue](QUEUE.md) and [TODO](TODO.md) for remaining work.
 | Similar-Issue Sweep | Enumerate do_intrupt and SAS restore callers, timer action returns, DSP scheduling callers and bounds; retain capture query guards and necessary runtime validations. P2 freezes every diff hunk from all 476 files, classifies generated mechanical transforms, selected-subset exclusions and semantic changes, and traces every defensive candidate to production callers, tests and pinned XP before deciding. |
 
 ## Current Technical Baseline
+
+P12 removes 144 proven cross-conditional redundant #line directives in ten
+mirror files; 19 other candidates remain unresolved because comparison to XP
+shows that preserving an existing line map is not itself a necessity proof.
+The current inventory is +30150/-62898/6994 context-3 hunks. Source/preprocessor
+proof passes; both full cached builds and 182 units plus 15 gates per
+architecture pass. Fresh dual EXEs and the designated Win95 x64 copy are
+published and hash-verified; the whole-mirror audit remains open.
+
 
 P11 removes 469 redundant XP-added line directives in 72 mirror files, with
 identical preprocessed code/source mappings across all 1,204 C configurations

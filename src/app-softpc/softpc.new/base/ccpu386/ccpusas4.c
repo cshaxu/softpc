@@ -403,7 +403,6 @@ sas_init IFN1(PHY_ADDR, size)
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
-#line 387
 		CCPU_M = Start_of_M_area;
 #endif				/* BACK_M */
 	}
@@ -419,7 +418,6 @@ sas_init IFN1(PHY_ADDR, size)
 #ifdef BACK_M
 #error "Unsupported SoftPC mirror configuration: BACK_M"
 #endif
-#line 402
 
 	/* init the ROM (load the bios roms etc) */
 

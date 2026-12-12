@@ -1604,11 +1604,10 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P11 implementation)
+## Current mirror-diff inventory (P12 implementation)
 
 Owner requires following and updating this inventory every round; accumulate
-ten modified files before each small-five delivery. P11 has 72 modified mirror
-files. This is the latest whole-mirror count, not a whole-mirror acceptance.
+ten modified files before each small-five delivery. P12 reaches ten modified mirror files. This is the latest whole-mirror count, not a whole-mirror acceptance.
 The per-point proofs and unresolved obligations above retain authority for
 necessity; a file's category or its presence in this table is no retention proof.
 Historical frozen hunk IDs above do not change when current hunks regroup.
@@ -1617,11 +1616,11 @@ All 476 tracked mirror paths compared to fixed XP a2f6d7c93aa4f11efc51147566d596
 258 remain byte-equal after LF normalization; 218 differ. The identical paths
 are reproducible from the manifest's raw/local hashes. Counts below use native
 Git no-index diff, no textconv/ext-diff, LF normalization and context=3; no
-whitespace-ignore option. Whole-mirror P10 -> P11: +30763/-62898/6972 ->
-+30294/-62898/6988. This round removes 469 logical directive points and 469
+whitespace-ignore option. Whole-mirror P11 -> P12: +30294/-62898/6988 ->
++30150/-62898/6994. This round removes 144 logical directive points and 144
 XP-added lines; original-line deletion count is unchanged and hunk grouping
-increases by 16. A post-change repeat of the conservative redundant-directive
-scan finds zero remaining candidates of that exact mechanically proven form.
+increases by 6. P11 exhausted the conservative same-scope locator. P12 investigates the
+separate cross-conditional candidate set; unresolved members remain open.
 
 | Mirror path | XP-added lines | XP-deleted lines | Context-3 hunks |
 | --- | ---: | ---: | ---: |
@@ -1629,24 +1628,24 @@ scan finds zero remaining candidates of that exact mechanically proven form.
 | base/bios/cmos_bis.c | 2 | 6 | 1 |
 | base/bios/equipmnt.c | 2 | 6 | 1 |
 | base/bios/mem_size.c | 4 | 7 | 1 |
-| base/bios/reset.c | 105 | 864 | 31 |
+| base/bios/reset.c | 75 | 864 | 34 |
 | base/bios/rom_basc.c | 2 | 6 | 1 |
 | base/bios/slave_bs.c | 5 | 8 | 2 |
-| base/bios/tape_io.c | 38 | 254 | 15 |
+| base/bios/tape_io.c | 33 | 254 | 15 |
 | base/ccpu386/bound.c | 2 | 5 | 1 |
 | base/ccpu386/c-files | 0 | 3 | 3 |
 | base/ccpu386/c_bsic.c | 2 | 1 | 2 |
 | base/ccpu386/c_bsic.h | 1 | 0 | 1 |
 | base/ccpu386/c_debug.c | 47 | 0 | 4 |
 | base/ccpu386/c_debug.h | 3 | 0 | 1 |
-| base/ccpu386/c_intr.c | 23 | 43 | 9 |
-| base/ccpu386/c_main.c | 262 | 461 | 73 |
+| base/ccpu386/c_intr.c | 22 | 43 | 9 |
+| base/ccpu386/c_main.c | 258 | 461 | 73 |
 | base/ccpu386/c_main.h | 5 | 17 | 3 |
 | base/ccpu386/c_mem.h | 10 | 18 | 2 |
 | base/ccpu386/c_oprnd.h | 29 | 14 | 10 |
 | base/ccpu386/c_page.c | 23 | 186 | 12 |
 | base/ccpu386/c_page.h | 2 | 23 | 1 |
-| base/ccpu386/c_reg.c | 3 | 11 | 2 |
+| base/ccpu386/c_reg.c | 2 | 11 | 1 |
 | base/ccpu386/c_reg.h | 2 | 14 | 1 |
 | base/ccpu386/c_seg.c | 1 | 0 | 1 |
 | base/ccpu386/c_stack.c | 9 | 131 | 5 |
@@ -1658,7 +1657,7 @@ scan finds zero remaining candidates of that exact mechanically proven form.
 | base/ccpu386/c_xtrn.c | 2 | 1 | 1 |
 | base/ccpu386/call.c | 14 | 34 | 7 |
 | base/ccpu386/ccpupig.h | 1 | 154 | 1 |
-| base/ccpu386/ccpusas4.c | 79 | 60 | 19 |
+| base/ccpu386/ccpusas4.c | 77 | 60 | 19 |
 | base/ccpu386/ccpusas4.h | 2 | 1 | 1 |
 | base/ccpu386/cpu4gen.h | 443 | 1562 | 2 |
 | base/ccpu386/fpu.c | 19 | 48 | 9 |
@@ -1667,7 +1666,7 @@ scan finds zero remaining candidates of that exact mechanically proven form.
 | base/ccpu386/intx.c | 2 | 4 | 1 |
 | base/ccpu386/iret.c | 2 | 5 | 1 |
 | base/ccpu386/jmp.c | 6 | 16 | 3 |
-| base/ccpu386/lgdt.c | 8 | 8 | 3 |
+| base/ccpu386/lgdt.c | 6 | 8 | 3 |
 | base/ccpu386/lidt.c | 4 | 6 | 2 |
 | base/ccpu386/lldt.c | 2 | 1 | 1 |
 | base/ccpu386/lxs.c | 10 | 20 | 5 |
@@ -1681,10 +1680,10 @@ scan finds zero remaining candidates of that exact mechanically proven form.
 | base/ccpu386/shrd.c | 2 | 1 | 1 |
 | base/ccpu386/sidt.c | 4 | 6 | 2 |
 | base/ccpu386/zfrsrvd.c | 24 | 2 | 4 |
-| base/comms/com.c | 390 | 2574 | 70 |
-| base/comms/printer.c | 198 | 432 | 28 |
+| base/comms/com.c | 336 | 2574 | 72 |
+| base/comms/printer.c | 157 | 432 | 31 |
 | base/comms/printer_.c | 21 | 63 | 7 |
-| base/comms/rs232_io.c | 13 | 18 | 5 |
+| base/comms/rs232_io.c | 9 | 18 | 4 |
 | base/cvidc/ev_glue.c | 5 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
 | base/cvidc/sas4gen.h | 110 | 385 | 1 |
@@ -1878,3 +1877,146 @@ after joining its owned jobs; other sessions' build children are retained. S23 a
 Freshness x64: -- Published build timestamp: Dec 11 2026 16:00:02
 
 Freshness x86: -- Published build timestamp: Dec 11 2026 16:00:06
+
+
+## P12 cross-conditional line-control audit
+
+Baseline 739f6f16. Follow the current mirror inventory, rather than declaring
+file families complete. The first-ten-file source review rechecks c-files and
+the slave PIC correction: CMakeLists.txt reads c-files into actual CCPU targets;
+ccpupig.c, c_getset.c and nop.c are absent from the admitted subset. The retained
+three list omissions preserve that existing selection (S13 restored the other
+six workers). c_main.c's 90h handler performs NOP directly. These are build
+selection differences, not runtime defense. D11_int is installed at BIOS BOP
+72h/73h/74h/76h/77h. Its slave ISR path masks the serviced line, then must send
+20h to ICA1_PORT_0=A0h. ica_outb consumes odd A1h as OCW1/IMR and even A0h
+with value 20h as OCW2 -> ica_eoi. Retain this one repair: reverting it changes
+PIC state, not just failure presentation. No sibling project changes.
+
+The CMOS count operand remains a separately unresolved semantic point:
+initialization/reset write zero; rtc_tick consumes phases 0/1/17 and advances
+modulo 18; archive.c reads raw U32 into the signed field before restore.
+The count is not an array index. Whether rejecting noncanonical serialized
+phases is a required product contract remains unproved; raw-input possibility
+alone is not promoted to a final retention proof. No CMOS edit in this batch.
+
+P11's locator deliberately required identical conditional scope. Ignoring that
+filter finds 1,371 arithmetic candidates across 83 files; this is a candidate
+set, NOT 1,371 proven redundancies. Testing the first ten candidate C files
+against all four actual translation-unit configurations finds some deletions
+shift live line mappings. The incremental probe leaves each such directive unchanged for now,
+records its first mismatch below, and rechecks the final combined
+accepted deletion set against all four baselines. The next three C files
+(com.c, printer.c, rs232_io.c) pass their whole candidate sets. Ten files have
+accepted deletions; c_stack.c, c_tlb.c and zfrsrvd.c remain unchanged.
+
+Diagnostic copies only, in owned build scratch. Actual compile database
+options/include paths are preserved, original source directories supply quoted
+includes, date/time builtins are frozen and only the diagnostic main-file path
+is normalized. Compare every nonempty preprocessed line and its effective
+file/line; expand __LINE__/__FILE__ normally. No included C-file consumers of
+these paths exist in src/test. Final combinations match all 52 configurations
+(four per each of 13 files, including the three unchanged files). The initial
+40-case all-candidate batch had 10 differences; these are diagnosed line-map
+counterexamples, not passing results or production failures.
+
+Implementation deletes only 144 verified XP-added literal #line directives in
+ten main-tree files. Check each main file against its frozen before bytes,
+and each after copy against exactly the approved deletions. No C statements,
+conditions, comments, declarations, ABI or tests change. Across affected files,
+XP-native counts +1119/-4725/255 -> +975/-4725/261: 144 fewer added lines,
+unchanged original deletions, six more context-3 hunks from regrouping. Whole
+inventory above is refreshed; the ten-file boundary triggers the small-five evidence below.
+
+| Mirror path | Removed directive points | Before XP +added/-deleted/hunks | After |
+| --- | ---: | --- | --- |
+| base/bios/reset.c | 30 | +105/-864/31 | +75/-864/34 |
+| base/bios/tape_io.c | 5 | +38/-254/15 | +33/-254/15 |
+| base/ccpu386/c_intr.c | 1 | +23/-43/9 | +22/-43/9 |
+| base/ccpu386/c_main.c | 4 | +262/-461/73 | +258/-461/73 |
+| base/ccpu386/c_reg.c | 1 | +3/-11/2 | +2/-11/1 |
+| base/ccpu386/ccpusas4.c | 2 | +79/-60/19 | +77/-60/19 |
+| base/ccpu386/lgdt.c | 2 | +8/-8/3 | +6/-8/3 |
+| base/comms/com.c | 54 | +390/-2574/70 | +336/-2574/72 |
+| base/comms/printer.c | 41 | +198/-432/28 | +157/-432/31 |
+| base/comms/rs232_io.c | 4 | +13/-18/5 | +9/-18/4 |
+
+### Unresolved directives requiring XP line calibration
+
+Positions are P11 physical lines; effective lines below are before -> after
+removing the directive in an actual x64 compile configuration. Each case
+changes a live preprocessed source record. This proves a difference from the
+current mapping, NOT that the current mapping is correct or must be retained.
+
+| Mirror path | Physical directive line | Effective source line before -> after | First affected text |
+| --- | ---: | --- | --- |
+| base/ccpu386/c_main.c | 1106 | 1110 -> 1109 | `break;` |
+| base/ccpu386/c_main.c | 1230 | 1234 -> 1233 | `break;` |
+| base/ccpu386/c_main.c | 1245 | 1249 -> 1248 | `break;` |
+| base/ccpu386/c_main.c | 1539 | 1541 -> 1540 | `break;` |
+| base/ccpu386/c_main.c | 1570 | 1572 -> 1571 | `break;` |
+| base/ccpu386/c_main.c | 1580 | 1576 -> 1578 | `case 0xb3: instp32328 = BTR; goto TYPE0FAB;` |
+| base/ccpu386/c_main.c | 1723 | 1721 -> 1720 | `break;` |
+| base/ccpu386/c_main.c | 1756 | 1754 -> 1753 | `break;` |
+| base/ccpu386/c_main.c | 1789 | 1787 -> 1786 | `break;` |
+| base/ccpu386/c_main.c | 2211 | 2202 -> 2205 | `;;` |
+| base/ccpu386/c_main.c | 4641 | 4806 -> 4805 | `CCPU_GR[(3)] = ((0));` |
+| base/ccpu386/c_stack.c | 379 | 467 -> 466 | `if ( CCPU_MODE[0] == 0 )` |
+| base/ccpu386/c_tlb.c | 284 | 241 -> 240 | `static void deal_with_pte_cache_hit ();` |
+| base/ccpu386/c_tlb.c | 370 | 317 -> 318 | `IU32` |
+| base/ccpu386/c_tlb.c | 442 | 386 -> 385 | `{` |
+| base/ccpu386/c_tlb.c | 512 | 456 -> 455 | `{` |
+| base/ccpu386/c_tlb.c | 784 | 728 -> 727 | `{` |
+| base/ccpu386/c_tlb.c | 825 | 769 -> 768 | `{` |
+| base/ccpu386/zfrsrvd.c | 4877 | 4864 -> 4863 | `if (CCPU_FLAGS[9])` |
+
+The remaining cross-conditional candidates, semantic hunks and generated obligations remain open; no whole-mirror completion is claimed.
+
+
+P12 counter-review correction: comparing those witnesses to pinned XP rejects
+"preserve the current line map" as a sufficient necessity argument. For example,
+c_main.c's observed break maps to 1110 before but XP's break is at 1109;
+c_stack.c's GET_OPERAND_SIZE condition is XP line 466, not the current 467;
+c_tlb.c's deal_with_pte_cache_hit declaration is XP line 240, not 241;
+zfrsrvd.c's GET_IF condition is XP line 4863, not 4864. In these witnesses the
+candidate deletion moves toward the XP position. Other witnesses (for example
+c_main.c's 0xb3 case at XP 1576) move away from the correct original position.
+Thus all 19 remain unresolved pending original-location calibration across
+both CPU profiles; they are NOT 19 final retention proofs. The delivered
+144-deletion set preserves all current records and introduces none of these
+pre-existing mapping errors. This correction leaves production changes and
+the current inventory counts unchanged; the ongoing full audit must resolve
+these mapping differences rather than preserve them merely for compatibility.
+
+
+### P12 ten-file delivery evidence
+
+Both complete cached Ninja/ccache builds pass. All 182 unit tests and 15 gates
+per architecture pass (394 cases); no desktop/native-audio or guest-media
+integration run is claimed. Unchanged-source full rebuilds refresh timestamps;
+the previous published EXEs fail the negative freshness control and both new
+EXEs pass. Transactional dual publication and the designated Win95 x64 copy
+are hash-verified. Focused preprocessing proof and its limitations are above.
+The 19 counterexamples remain unresolved against XP, not retained-by-test.
+
+- x64 unit: 107.67 seconds, all passed.
+- x64 gates: 7.78 seconds, all passed.
+- x86 unit: 56.91 seconds, all passed.
+- x86 gates: 8.60 seconds, all passed.
+
+Actual-diff self-review: ten production mirror paths, +0/-144 lines, all literal
+XP-added #line removals; zero non-mirror production or test paths changed.
+Manifest verification covers all 476 bodies. The current inventory's 218 rows
+sum to +30150/-62898/6994; 258 paths remain identical after LF normalization.
+The independent P12 commit carries this batch. Other sessions, user INI and
+media remain untouched; cleanup is limited to joined S23-owned scratch.
+S23/T100 remain open and the complete audit is not claimed finished.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| softpc32.exe | a887b02c7bac96c0464f7de900baabe9199de3233491ff6c570a5174c9a52ac1 |
+| softpc64.exe | c223c737660693446d62d0688e25cdce9ea589bcb4a8ff46bd795c92a7cf45e4 |
+
+Freshness x64: -- Published build timestamp: Dec 11 2026 16:20:27
+
+Freshness x86: -- Published build timestamp: Dec 11 2026 16:20:31

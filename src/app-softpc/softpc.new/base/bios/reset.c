@@ -95,10 +95,8 @@
 VIDEOFUNCS      *working_video_funcs;
 KEYBDFUNCS      *working_keybd_funcs;
 #ifndef NTVDM
-#line 99
 ERRORFUNCS      *working_error_funcs;
 #endif
-#line 101
 HOSTMOUSEFUNCS  *working_mouse_funcs;
 
 /* Imports */
@@ -276,7 +274,6 @@ static void setup_ivt()
         sas_storew(int_addr(0x77), D11_INT_OFFSET);
         sas_storew(int_addr(0x77) + 2, D11_INT_SEGMENT);
 #endif // !NEC_98
-#line 435
 }
 
 /* Low Switch Settings */
@@ -327,7 +324,6 @@ half_word *low, *high;
 #ifdef CGAMONO
 #error "Unsupported SoftPC mirror configuration: CGAMONO"
 #endif
-#line 504
         high_switches |= (PPI_CGA_80_COLUMN);
         break;
     case MDA:
@@ -379,20 +375,17 @@ GLOBAL CHAR *get_copyright IFN0()
 void reset()
 {
 #ifndef NTVDM
-#line 674
         char *cp;
         char temp_str[256];
 #ifdef LIM
 #error "Unsupported SoftPC mirror configuration: LIM"
 #endif /* LIM */
 #endif /* NTVDM */
-#line 680
         EQUIPMENT_WORD equip_flag;
         half_word low_switches, high_switches;
         LONG gfxAdapt;
         int adapter;
 #ifndef NEC_98
-#line 685
 #ifdef PM
         half_word status_byte;
         half_word cmos_shutdown;
@@ -520,7 +513,6 @@ void reset()
 #ifdef  NPX
 #error "Unsupported SoftPC mirror configuration: NPX"
 #endif  /* NPX */
-#line 812
                                 outb(ICA0_PORT_0, (half_word)0x11);
                                 outb(ICA0_PORT_1, (half_word)0x08);
                                 outb(ICA0_PORT_1, (half_word)0x04);
@@ -590,13 +582,11 @@ void reset()
         cmos_write_byte(CMOS_DISKETTE,
                 (IU8)((half_word) gfi_drive_type(0) << 4 | gfi_drive_type(1)));
 #endif // !NEC_98
-#line 881
 
         /*
          * NTVDM: if soft reset We will never get here...
          */
 #ifndef NTVDM
-#line 886
         /*
          * If this isn't the first (re)set, then allow hosts to close down
          * timer and keyboard systems. Most ports will need to disable ALRM and
@@ -634,7 +624,6 @@ void reset()
 #line 927
         }
 #endif /* NTVDM */
-#line 929
 
         /*
          * Shutdown ODI network driver in case it was running
@@ -649,7 +638,6 @@ void reset()
 #ifdef MSWDVR
 #error "Unsupported SoftPC mirror configuration: MSWDVR"
 #endif
-#line 943
 #endif
 
 #if defined(NEC_98)
@@ -657,7 +645,6 @@ void reset()
 #else  // !NEC_98
 #line 950
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX)) || defined(ARCX86)
-#line 951
 #ifdef ARCX86
 #error "Unsupported SoftPC mirror configuration: ARCX86"
 #endif
@@ -669,9 +656,7 @@ void reset()
         setup_ivt();
     }
 #endif /* !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX)) || defined(ARCX86) */
-#line 962
 #endif // !NEC_98
-#line 963
 
 #ifndef NTVDM
 
@@ -758,7 +743,6 @@ void reset()
 
         gvi_init((half_word) gfxAdapt);
 #endif // !NEC_98
-#line 1066
 
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
@@ -767,10 +751,8 @@ void reset()
 
         SWTMR_init_funcptrs ();
 #ifndef NEC_98
-#line 1074
         time_of_day_init();
 #endif // !NEC_98
-#line 1076
         timer_init();
         timer_post();
         keyboard_init();
@@ -779,10 +761,8 @@ void reset()
 #endif // NEC_98
         keyboard_post();
 #ifndef NEC_98
-#line 1084
         AT_kbd_init();
 #endif // !NEC_98
-#line 1086
         AT_kbd_post();
 
         video_init();
@@ -793,7 +773,6 @@ void reset()
 
 #ifndef NEC_98
 #ifndef NTVDM   /* No signon for NTVDM - transparent integration */
-#line 1096
         if (soft_reset == 0)
         {
                 sprintf(temp_str,"%d KB OK", sas_w_at(MEMORY_VAR)
@@ -875,7 +854,6 @@ void reset()
         /* Now search for extra ROM modules */
         search_for_roms();
 #endif // !NEC_98
-#line 1194
 
         /* Now initialise the other BIOS handlers */
 #if defined (GEN_DRVR) || defined (CDROM)
@@ -885,17 +863,13 @@ void reset()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 1203
         for (adapter = 0; adapter < NUM_SERIAL_PORTS; adapter++)
 #endif // !NEC_98
-#line 1205
         {
                 com_init(adapter);
 #ifndef NEC_98
-#line 1208
                 com_post(adapter);
 #endif // !NEC_98
-#line 1210
         }
 
 #ifdef NPX
@@ -904,14 +878,12 @@ void reset()
         dma_init();
         dma_post();
 #ifndef NEC_98
-#line 1218
         fla_init();
         mouse_init();
         hda_init();
 #else  // NEC_98
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-#line 1224
 
 
 #ifdef PRINTER
@@ -947,10 +919,8 @@ void reset()
 #line 1286
 
 #ifndef NTVDM
-#line 1288
         host_reset();
 #endif
-#line 1290
 
         /* Do diskette BIOS POST */
         diskette_post();

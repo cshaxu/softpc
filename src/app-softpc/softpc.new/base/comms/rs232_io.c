@@ -58,20 +58,17 @@ static void return_status()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 63
 	inb((io_addr)(port + RS232_LSR), (IU8 *)&value);
 	setAH(value);
 	inb((io_addr)(port + RS232_MSR), (IU8 *)&value);
 	setAL(value);
 #endif // !NEC_98
-#line 68
 }
 
 
 void rs232_io()
 {
 #ifndef NEC_98
-#line 74
 #ifdef BIT_ORDER2
    union {
       half_word all;
@@ -290,6 +287,5 @@ void rs232_io()
       	break;
    }
 #endif // !NEC_98
-#line 299
 }
 

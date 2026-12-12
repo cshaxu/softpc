@@ -1240,7 +1240,6 @@ c_getCD()
    return (ISM32)GET_CD();
    }
 #endif	/* SPC486 */
-#line 1252
 
 GLOBAL IU16
 c_getSTATUS()

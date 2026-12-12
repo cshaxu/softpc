@@ -46,7 +46,6 @@ LGDT16
 #ifdef DOUBLE_CPU
 #error "Unsupported SoftPC mirror configuration: DOUBLE_CPU"
 #endif
-#line 50
    }
 
 GLOBAL VOID
@@ -64,5 +63,4 @@ LGDT32
 #ifdef DOUBLE_CPU
 #error "Unsupported SoftPC mirror configuration: DOUBLE_CPU"
 #endif
-#line 68
    }
