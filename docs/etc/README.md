@@ -6,7 +6,7 @@ active work, current architecture, rules, or queue order.
 | Indexed subtree | Owner and purpose | Promotion or retirement condition |
 | --- | --- | --- |
 | `evidence/` | The creating task; reproducible audits, verification notes, and retained migration ledgers. | Retain while linked history/current design needs it; promote a current decision into `design/` or `rules/`, or retire it through an admitted task. |
-| `evidence/softpc/m9-t101-s1*-controls.tsv` | S10–S15 frozen XP controls and dispositions. | Retain with T101. |
+| `evidence/softpc/m9-t101-s1*-controls.tsv` | S10–S15 frozen XP controls and dispositions plus S16 ordinary three-way counts. | Retain with T101. |
 | `evidence/softpc/m9-t101-s15-templates.tsv`, `m9-t101-s15-units.tsv` | S15 template comparison and compiled unit hashes. | Refresh with template changes. |
 | `evidence/softpc/m9-t101-s9-*.tsv` | S9 template counts and rendered hashes. | Refresh on reviewed changes. |
 | `evidence/softpc/m9-t101-s8-*.tsv` | S8 per-point controls, template counts and rendered hashes. | Refresh on reviewed changes. |

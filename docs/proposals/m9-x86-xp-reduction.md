@@ -1019,3 +1019,41 @@ four U0, +4/-4, pending independent verification there.
 
 Cached x86 build and repeat, stale stamp control, publication, 182 units
 and 16 checks passed. Published SHA-256 `896cfabbd19282b87d5a69cbe2ba15a1b5a8a0f286a4abc83d52d8f03d0cb1ff`.
+
+## S16 Three-way qualification
+
+Reconcile the [ordinary comparison](../etc/evidence/softpc/m9-t101-s16-controls.tsv)
+and [template union](../etc/evidence/softpc/m9-t101-s15-templates.tsv)
+against the frozen 910 records. Key by path and original ordinal and sum
+each retained span. Each file agrees with the independent U0, additions
+and deletions. Seven restorations, no new sites. Ordinary 608 U0
++3067/-2603, templates 295 U0 +480/-1136. Total 903 U0, 615 U3,
++3547/-3739. No S16 source or test changes.
+
+Peer d63ddfdb853df655861f79cf5490ca8ea1c52a98, clean mirror inputs.
+Pair XP conditional arms separately with each project's retained bodies.
+For each parent, preserve the text between child conditionals in order.
+Compare the intersection of corresponding enabled segments after excluding
+directives, excluded arms and six unreached SoftPC paths. Seven reached
+paths have no same-path peer. Of 429 paired ordinary paths, 342 have
+matching selection and 87 use the common subset. This is a source
+comparison, not an NTVDM64 build or runtime verification.
+
+| Common ordinary scope | U0 | Added | Deleted |
+| --- | ---: | ---: | ---: |
+| SoftPC vs XP | 563 | 2687 | 2531 |
+| NTVDM64 vs XP | 325 | 1221 | 427 |
+| SoftPC vs NTVDM64 | 485 | 2287 | 2925 |
+
+352 paired files match XP on that intersection. 15 share identical
+changes, 24 differ on SoftPC alone, six on NTVDM64 alone and 32 have
+different adaptations on both sides. These file categories include host
+ABI and snapshot differences. They are not a count of conflicting fixes.
+Compare templates separately. The original tree and generator match.
+The only peer template delta is the pair of Mode 1 saves and loads
+in sevid017.c.in, four U0 +4/-4. No peer edits.
+
+Six focused tests and both integration tiers passed.
+
+Cached x86 build and repeat, stale stamp control, publication, 182 units
+and 16 checks passed. Published SHA-256 `74bfb0a64589c10fe00ec6311b1d356439669d55351afdc894e03161c8362ed7`.
