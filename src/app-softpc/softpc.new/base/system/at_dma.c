@@ -64,8 +64,7 @@ LOCAL void do_transfer  IPT6(int, type, int, decrement,
         sys_addr, dma_addr, char *, hw_buffer, unsigned long, length,
         unsigned long, size);
 
-LOCAL   void bwd_dest_copy_to_M IPT4(host_addr, s, sys_addr, d, sys_addr, l,
-        unsigned long, size);
+LOCAL   void bwd_dest_copy_to_M IPT4(host_addr, s, sys_addr, d, sys_addr, l, unsigned long, size);
 
 LOCAL   void bwd_dest_copy_from_M       IPT4(sys_addr, s, host_addr, d,
         sys_addr, l, unsigned long, size);
@@ -135,6 +134,7 @@ GLOBAL  void dma_post   IFN0()
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 143
                         if (dma_logical_channel(cntrl, chan) == DMA_CASCADE_CHANNEL)
                                 adaptor.controller[cntrl].mode[chan].bits.mode = DMA_CASCADE_MODE;
                         else

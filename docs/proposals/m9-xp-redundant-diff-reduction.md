@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P51 verified)
+## Current mirror-diff inventory (P52 verified)
 
-P51 withdraws 13 XP-absent points in ten mirror files.
+P52 aligns five requested source expressions and the associated diagnostic reset with NTVDM64. The XP totals are unchanged.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+28445/-62844/6717 -> +28429/-62842/6716. Historical hunk IDs remain frozen.
++28429/-62842/6716 -> +28429/-62842/6716. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The [ordered directory ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv)
 records all file counts and Git hunk coordinates for this revision.
@@ -5162,3 +5162,65 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 91.64 s and 15 gates in 8.39 s. Built Dec 11 2026 22:27:48. SHA-256 `80cb892faaf009699f9df31ba020e5dacb3eb8520df5374f062b247a00d65d9e`
 - x64 passed 182 units in 136.24 s and 15 gates in 9.83 s. Built Dec 11 2026 22:27:44. SHA-256 `bc5360f40a49f13b0afa7bf847d58c949dd6643806f131fc5dd3d0ad2078b2c2`
+
+## P52 common DMA and CHAIN2 spelling
+
+Parent 6d6e0b52. The owner transferred the in-progress changes to this
+session. Only the five requested sites and their location control are
+included. No algorithm, test or c_debug.c change. NTVDM64 a33ba7c43
+was read only. Its two files were clean. LF-normalized comparison uses
+the same native Git numstat and three-line context as the XP ledger.
+Each entry below is additions, deletions and Git hunks with SoftPC on
+the right.
+
+| Path | XP before | XP after | NTVDM64 before | NTVDM64 after |
+| --- | --- | --- | --- | --- |
+| base/system/at_dma.c | +136/-121/19 | +136/-121/19 | +84/-16/8 | +82/-14/6 |
+| base/video/egwrtm12.c | +26/-84/20 | +26/-84/20 | +5/-6/6 | +1/-2/2 |
+| Combined | +162/-205/39 | +162/-205/39 | +89/-22/14 | +83/-16/8 |
+
+The five requested spellings alone give a source delta of +5/-6.
+Including the line control gives +6/-6. Five NTVDM64 spelling
+differences plus one diagnostic difference disappear. The five corrected sites still differ from XP.
+With the required location control the two-file XP zero-context
+count increases from 69 to 70 (DMA 43 to 44). There is one new
+diagnostic site, no new logic and no XP line or U3 reduction.
+NTVDM64 zero-context counts decrease from 19 to 13. The two-line DMA declaration
+becomes one line and the missing source location control takes its
+place in the XP additions. All 476 hashes, 217 differing rows and
+the directory ledger were recomputed. The previous DMA location
+record 52/139/144/142 is superseded by 137/138/143/142. The control
+at 52 still aligns the active text up to the NEC_98 branch. The other concurrent work was
+kept separate.
+
+- at_dma.c 67 retains the fourth size argument. The call at 889
+  passes the transfer width to the backward copy at 917. A byte
+  transfer and a word transfer have different strides. The declaration
+  now matches the single-line XP layout at 72 and the NTVDM64 IPT4
+  declaration at 66. The frame at 137 now resets to XP 143 before
+  the cascade comparison at 138. The NEC_98 arm removed two lines
+  and replaced them with one. The extra declaration line formerly
+  hid the displacement. The new control is identical to NTVDM64 136.
+- egwrtm12.c 295,329,628,699 retain the four mode 1/2 byte/word
+  starts. ega_writ.c 488-496 selects them and video.c invokes the
+  BIOS callbacks for CHAIN2 output. Guest offset 2 maps to storage
+  offset 8, preserving the plane address gap. The XP shift would
+  select 4. Only the repeated inline comments were removed.
+- All eight actual GCC commands across x86/x64 and SPC386/SPC486
+  were replayed with -E -dD -dI. Includes, definitions and expanded
+  tokens matched. The only output spelling changes were the joined
+  DMA prototype terminator and four spaces before semicolons. VGA
+  locations matched exactly. In each DMA command 28 nonblank output
+  lines previously reported as 75 through 138 moved back one line
+  into their XP positions, starting with the sibling declaration
+  at 74. The join moves its own terminator onto line 72. At the
+  cascade comparison the old and new locations both read 143.
+  Omitting the reset moved 30 more active outputs one line early,
+  up to the next independent reset. Retain the reset.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 91.15 s and 15 gates in 8.70 s. Built Dec 11 2026 22:44:58. SHA-256 `1da565faa941e4def6aeb02022e40f388f2f9afb171e8174cb3487bf61d08096`
+- x64 passed 182 units in 142.56 s and 15 gates in 10.36 s. Built Dec 11 2026 22:44:55. SHA-256 `0d02803c6eccbc78772d560ed67117d57111cc51f79fe1bfc26e8190f2d0410f`
