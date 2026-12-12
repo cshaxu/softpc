@@ -45,7 +45,6 @@ enum {
     MixerVoiceVolume
 } MixerState = MixerReset; // state of current command/data being set
 
-/* restore registers first; the output owner applies gains after rebuilding. */
 void softpc_device_snapshot_capture_sb_mixer(softpc_device_sb_mixer_state *state)
 {
     state->selected = MixerState;

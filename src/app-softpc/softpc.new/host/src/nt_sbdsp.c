@@ -606,14 +606,12 @@ int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
 
 int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *state)
 {
-    if ((state->TimeConstant > 255 && state->TimeConstant != 0xffff) ||
-        state->SBBlockSize >= sizeof(DspBuffer) || state->blockSize > 0xffff ||
+    if (state->SBBlockSize >= sizeof(DspBuffer) || state->blockSize > 0xffff ||
         state->DspTransferSize > sizeof(DspBuffer) ||
         state->DspTransferConsumed > state->DspTransferSize ||
         state->DspCompletionEvent > 0xfffe ||
         (state->DspOutputRate && (state->DspOutputRate < 3921 || state->DspOutputRate > 44100)) ||
         (state->DspTransferSize && !state->DspOutputRate) ||
-        state->ResetState < ResetNotStarted || state->ResetState > Reset1Written ||
         state->DSPWriteState < WriteCommand || state->DSPWriteState > UnsupportedMidiUart ||
         state->DSPReadState < NothingToRead || state->DSPReadState > ReadResReg ||
         state->DspMode > None || state->DspTransferMode > None ||

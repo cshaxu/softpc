@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P57 verified)
+## Current mirror-diff inventory (P58 verified)
 
-P57 withdraws 249 difference points in 10 mirror files, reducing XP deltas by 490 lines.
+P58 withdraws 33 difference points in 7 mirror files, reducing XP deltas by 54 lines.
 The count covers all 476 paths, 260 identical and 216 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+27905/-62400/7131 -> +27656/-62159/7367. Historical hunk IDs remain frozen.
++27656/-62159/7367 -> +27617/-62144/7381. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The [ordered directory ledger](../etc/evidence/softpc/m9-t100-s23-dir.tsv)
 records all file counts and Git hunk coordinates for this revision.
@@ -1728,7 +1728,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/cvidc/sevid027.c | 503 | 533 | 148 |
 | base/cvidc/sevid028.c | 640 | 670 | 164 |
 | base/cvidc/sevid029.c | 508 | 538 | 152 |
-| base/cvidc/sevid030.c | 354 | 375 | 92 |
+| base/cvidc/sevid030.c | 339 | 360 | 106 |
 | base/cvidc/sinit011.c | 442 | 460 | 22 |
 | base/cvidc/sinit012.c | 706 | 736 | 34 |
 | base/cvidc/sinit013.c | 720 | 747 | 55 |
@@ -1794,7 +1794,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/yoda.h | 2 | 19 | 2 |
 | base/keymouse/keyba.c | 262 | 1195 | 69 |
 | base/keymouse/keybd_io.c | 43 | 643 | 18 |
-| base/keymouse/mouse.c | 103 | 223 | 16 |
+| base/keymouse/mouse.c | 101 | 223 | 16 |
 | base/keymouse/ppi.c | 28 | 27 | 7 |
 | base/support/ios.c | 44 | 171 | 20 |
 | base/support/time_day.c | 34 | 284 | 16 |
@@ -1804,7 +1804,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/system/ica.c | 234 | 528 | 46 |
 | base/system/idetect.c | 18 | 158 | 9 |
 | base/system/illegalp.c | 13 | 233 | 7 |
-| base/system/quick_ev.c | 353 | 179 | 42 |
+| base/system/quick_ev.c | 350 | 179 | 42 |
 | base/system/rom.c | 47 | 259 | 23 |
 | base/system/timer.c | 476 | 762 | 60 |
 | base/system/timestrb.c | 6 | 10 | 4 |
@@ -1812,7 +1812,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/video/cga.c | 25 | 284 | 15 |
 | base/video/ega_dmmy.c | 2 | 6 | 1 |
 | base/video/ega_mode.c | 5 | 9 | 4 |
-| base/video/ega_prts.c | 42 | 635 | 18 |
+| base/video/ega_prts.c | 41 | 635 | 18 |
 | base/video/ega_read.c | 49 | 344 | 18 |
 | base/video/ega_vide.c | 119 | 661 | 47 |
 | base/video/ega_writ.c | 28 | 331 | 12 |
@@ -1847,10 +1847,10 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/src/nt_keycd.c | 18 | 534 | 8 |
 | host/src/nt_munge.c | 25 | 1 | 5 |
 | host/src/nt_sb.c | 147 | 381 | 16 |
-| host/src/nt_sbdsp.c | 532 | 1059 | 33 |
+| host/src/nt_sbdsp.c | 530 | 1059 | 33 |
 | host/src/nt_sbfm.c | 20 | 147 | 7 |
-| host/src/nt_sbmid.c | 261 | 424 | 12 |
-| host/src/nt_sbmxr.c | 43 | 0 | 5 |
+| host/src/nt_sbmid.c | 246 | 424 | 12 |
+| host/src/nt_sbmxr.c | 42 | 0 | 5 |
 | host/src/nt_sound.c | 16 | 144 | 10 |
 | host/src/nt_vga.c | 42 | 568 | 10 |
 
@@ -5639,3 +5639,146 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 84.00 s and 15 gates in 8.71 s. Built Dec 11 2026 23:11:29. SHA-256 `5715c1f677bc94827ea44e18a1e9d7ffb4e0293364a4a4c2fa39829b98a7aad0`
 - x64 passed 182 units in 133.50 s and 15 gates in 9.16 s. Built Dec 11 2026 23:11:26. SHA-256 `5bc62b46d481d79e7db2d61c389582dfd3076237155da6bc207410af7ad5f7ef`
+
+## P58 directory withdrawals
+
+Parent 109b988a. The table identifies physical lines in that parent.
+For generated units, R restores a GDP store after an unconditional return. S restores one
+between switch entry and its first case. Both positions have only
+comments before the assignment and no incoming label. Dispatch starts
+at the following case or another label. Each replacement is byte-exact
+XP, including tabs. Reachable offset-zero accesses retain the GDP adapter.
+For R and S the notation gives the local line, kind, XP line and following case number.
+The owner permits additional -U3 splits where real points and lines
+decrease. Exact XP whitespace is checked against the pinned lines.
+
+| File | Points removed | Before | After |
+| --- | ---: | --- | --- |
+| base/cvidc/sevid030.c | 15 | +354/-375/92 | +339/-360/106 |
+| base/keymouse/mouse.c | 2 | +103/-223/16 | +101/-223/16 |
+| base/system/quick_ev.c | 3 | +353/-179/42 | +350/-179/42 |
+| base/video/ega_prts.c | 1 | +42/-635/18 | +41/-635/18 |
+| host/src/nt_sbdsp.c | 2 | +532/-1059/33 | +530/-1059/33 |
+| host/src/nt_sbmid.c | 9 | +261/-424/12 | +246/-424/12 |
+| host/src/nt_sbmxr.c | 1 | +43/-0/5 | +42/-0/5 |
+
+- base/cvidc/sevid030.c 646/S/644/3046, 693/R/692/3047, 740/R/740/3048, 787/R/788/3049, 1016/R/1019/3051, 1225/R/1230/3053, 1459/R/1466/3055, 1673/R/1682/3057, 1817/R/1828/3059, 2073/R/2086/3061, 2217/R/2232/3063, 2483/R/2500/3065, 2530/R/2548/3066, 2577/R/2596/3067, 2624/R/2644/3068.
+
+- base/keymouse/mouse.c 126/snapshot, 127/snapshot.
+
+- base/system/quick_ev.c 1206/note/1, 1224/note/1, 1479/note/1.
+
+- base/video/ega_prts.c 1626/note/1.
+
+- host/src/nt_sbdsp.c 609/snapshot, 616/snapshot.
+
+- host/src/nt_sbmid.c 251/note/2, 383/note/2, 422/note/2, 475/note/2, 494/note/1, 501/note/1, 508/note/2, 571/note/1, 671/note/2.
+
+- host/src/nt_sbmxr.c 48/note/1.
+
+The following four predicates only reject noncanonical snapshot values.
+No dedicated rejection assertion was found. Valid captures and the
+wire layout remain unchanged.
+
+
+#### InPort mouse
+
+compat/devices/archive.c maps last_button_left and last_button_right
+via DEVICE_U16. The device owner narrows each to the unsigned half_word
+previous-button slot. Each is initialized to zero, copied during
+capture, compared to the corresponding current button at mouse.c
+253 or 258, and overwritten from that current button if different.
+Neither previous value is an index or operand of a shift, addition,
+subtraction or pointer expression. A noncanonical previous value can
+only indicate a change until the next comparison. Remove both membership
+tests. Keep the current buttons separate. The signed left shift and
+addition at 249 consume those values directly. A negative left operand
+or a right operand of INT_MAX with left set makes the expression invalid.
+An archive delta at a signed endpoint can overflow the corresponding
+addition at 389 or 390 before clamping on the next movement sent by
+machine.c. An id_toggle of INT_MIN overflows the subtraction at 191
+on ID port read. Keep those guards against the concrete arithmetic
+cases. The exact tightness of every range is a separate question.
+
+The keyboard item was delivered separately in P53.
+
+#### DSP reset
+
+archive.c maps ResetState through DEVICE_U8. The DSP owner saves and
+restores that value directly. The reset port dispatch in nt_sb.c 545
+calls DspResetWrite. A 1 writes Reset1Written unconditionally. A 0
+completes reset only when the old value equals Reset1Written. Other
+old states behave like ResetNotStarted on that transition. ResetAll
+writes ResetNotStarted. There is no table lookup or arithmetic use.
+Withdraw the compound ResetState membership check. DSP event,
+rate, buffer and transfer contracts stay intact.
+
+The archived DEVICE_U32 TimeConstant is not the output rate.
+DspPrepareOutput handles 0xffff by using the separately validated
+DspOutputRate. Every other value goes through GetSamplingRate, which
+clamps zero to 1 and every value above 0xea to 0xea before computing
+1000000 / (256 - TimeConstant). The remaining sampling call site
+also uses GetSamplingRate. No other calculation consumes this raw
+value. Remove the duplicate byte-domain rejection. Keep output rate
+bounds, the nonzero rate for a live transfer and the buffer bounds.
+
+#### Additional retained operands and open questions
+
+- DMA first_last is a DEVICE_U32 restored directly to the flip-flop.
+  at_dma.c indexes the two-byte DMA_WORD at 193, 204, 221, 232,
+  306-307, 318-319, 333-334 and 345-346 before toggling it.
+  Retain the upper bound of one.
+- PIT DEVICE_U32 mode and read_load restore into signed int m and rl.
+  A guest status latch command selects counters 0, 1 or 2 and calls
+  latchStatusValue. It evaluates m shifted by one and rl shifted by
+  four. Negative values and INT_MAX are concrete invalid operands.
+  Do not remove the range tests. Their exact tightness is still open.
+- The DSP write switch includes legacy MIDI opcode cases outside
+  the serialized state interval. In particular 0x38 enters MidiOutPoll.
+  An invalid read state advertises data while DspReadData's default
+  leaves the caller's 0xff intact. The MPU mode defaults ignore even
+  the reset transition. Whether every rejected value needs rejection
+  remains open. These are separate from ResetState.
+
+The note entries move explanations here. The number after note is
+the block length. quick_ev.c restores conversion settings before
+rescheduling the queue, uses CCPU execution samples and discards
+the matching execution counter when resetting timestamps. ega_prts.c
+owns the sequencer reset even for VGA. nt_sbmxr.c restores registers
+before applying the combined gains. nt_sbmid.c tracks one logical
+voice per channel and key across pause. Rebuild sostenuto before later
+notes, sustain before key releases, and begin each retry from silence
+to avoid duplicating an accepted prefix. Realtime messages preserve
+parser state. F9 and FD are ignored. SysEx reserves EOX and discards
+incomplete messages on a new status. Running status is explicitly
+prepended for the host. A paused executor treats output service as
+idle even when stop unblocks it before CPU exit. The corresponding
+code and all independent message tests remain.
+
+7 mirror files. 0 test and 0 build/check files changed.
+33 points removed. XP +27656/-62159/7367 -> +27617/-62144/7381.
+Verified all 476 hashes and recomputed all 216 differing rows against XP
+with Git --numstat and -U3. The wider audit remains open.
+
+The owner requested the large five for this batch alone. Full cached
+Ninja/ccache builds, unchanged-source rebuilds and old/new timestamp
+controls passed on x64 and x86. Both CTest inventories contain 212
+cases each, with 182 units, 15 repository gates and 15 integrations.
+All 424 passed. Seven background integrations per architecture covered
+snapshot transactions, cross-process restore, runtime, restart boot,
+input continuation, command provider and presentation shutdown.
+The eight serial native integrations per architecture covered audio
+lifecycle, SB MIDI, both package modes, native MIDI output, window
+retirement, window modality and console broker display. The verified
+candidates match the repository EXEs and the designated Win95 copy
+matches x64. No configuration or guest image is included.
+
+Git numstat versus the parent is +16/-40 for seven production files
+and no test change. XP-relative credit is 15 unreachable GDP stores,
+four snapshot predicates and fourteen comment blocks. No credit for
+the additional fourteen context hunks created by splitting deltas.
+Only noncanonical mouse history and DSP values have relaxed acceptance.
+The rest of S23 stays paused after this delivery.
+
+- x86 passed 182 units in 92.54 s and 15 gates in 9.53 s. Seven background integrations passed in 46.59 s and eight native integrations in 16.27 s. Built Dec 11 2026 23:21:12. SHA-256 `8338baf430beaaaa992ec41d7ec17e0b4efbc007c4a04d97b8acacbd6db507eb`
+- x64 passed 182 units in 79.16 s and 15 gates in 9.18 s. Seven background integrations passed in 47.73 s and eight native integrations in 13.30 s. Built Dec 11 2026 23:21:07. SHA-256 `40482a58998b8fc2c04bc15a6ed1a7910217bdf40122ce60563286af2cb86091`

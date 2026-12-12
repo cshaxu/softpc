@@ -1203,7 +1203,6 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	}
 	next_free_handle = state->next_quick_handle;
 	tic_next_free_handle = state->next_tick_handle;
-	/* Restore the conversion before restarting pending short-period events. */
 	usecPerIJC = state->calibration_usec;
 	jumpRestart = state->calibration_jump;
 	real_q_rate = state->calibration_real;
@@ -1221,7 +1220,6 @@ init_q_ratio IFN0()
 	ISH loop;
 
 #ifdef CCPU
-	/* The CCPU host supplies actual execution samples. */
 	DisableQuickTickRecal = FALSE;
 #endif
 	if (host_getenv("DisableQuickTickRecal") != (char *)0)
@@ -1476,7 +1474,6 @@ recalibrate_q_ratio IFN0()
 	/* idle, graphics, net waits all can spoil recalibrations day... */
 	if (tdiff > 5*54945)	/* 54945 is 1000000us/18.2 */
 	{
-		/* Discard matching time and execution samples together. */
 		(void)host_get_q_calib_val();
 		host_q_write_timestamp(&previous_tstamp);
 		ijc_tstamp = previous_tstamp;

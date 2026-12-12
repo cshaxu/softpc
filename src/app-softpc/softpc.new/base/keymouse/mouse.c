@@ -123,8 +123,6 @@ const softpc_device_inport_mouse_state *state;
 {
     if ((state->button_left != 0 && state->button_left != 1) ||
         (state->button_right != 0 && state->button_right != 1) ||
-        (state->last_button_left != 0 && state->last_button_left != 1) ||
-        (state->last_button_right != 0 && state->last_button_right != 1) ||
         state->delta_x < -128 || state->delta_x > 127 ||
         state->delta_y < -128 || state->delta_y > 127 ||
         (state->id_toggle != 0 && state->id_toggle != 1))

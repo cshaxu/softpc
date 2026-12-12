@@ -248,8 +248,6 @@ Return Value:
    dprintf2(("Midi Closed"));
 }
 
-/* logical sounding notes survive a host pause, not native handles or
- * envelopes. One voice per channel/key is the deliberate host-MIDI limit. */
 typedef struct { IU8 velocity, held, sostenuto; } MIDI_NOTE;
 static MIDI_NOTE MidiNotes[16][128];
 static IU8 MidiSustain[16], MidiSostenuto[16];
@@ -380,8 +378,6 @@ static lib_status RestoreMidiNotes(void)
         message[1] = 66;
         status = softpc_sb_midi_write(message, 3);
         if (status != LIB_STATUS_OK) return status;
-        /* Rebuild the sostenuto capture before playing later notes. Restore
-         * sustain before releasing keys which were pedal-held at pause. */
         for (phase = 0; phase < 2; ++phase) {
             for (key = 0; key < 128; ++key) {
                 MIDI_NOTE *note = &MidiNotes[channel][key];
@@ -419,8 +415,6 @@ lib_status MidiSetRunning(IBOOL running)
         return softpc_sb_midi_reset();
     }
     if (MidiRunning) return LIB_STATUS_OK;
-    /* A cancelled/failed restore may have submitted a prefix. Start from
-     * silence on every actual re-entry, never duplicate that prefix. */
     status = softpc_sb_midi_reset();
     if (status == LIB_STATUS_OK) status = RestoreMidiNotes();
     if (status == LIB_STATUS_OK) MidiRunning = TRUE;
@@ -472,8 +466,6 @@ Return Value:
     if (result != LIB_STATUS_OK) return result; /* No new byte accepted. */
 
     if (data >= 0xf8) {
-        /* System realtime does not affect running status or partial data.
-         * Undefined F9/FD are not valid host messages. */
         if (data == 0xf9 || data == 0xfd) return LIB_STATUS_OK;
         RealtimePending = data;
         return SendMidiRequest();
@@ -491,22 +483,18 @@ Return Value:
             return SendMidiRequest();
         }
         if (data < 0x80) {
-            /* Reserve one byte for EOX; never emit a truncated SysEx. */
             if (NextData < sizeof(MidiBuffer) - 1)
                 MidiBuffer[NextData++] = data;
             else
                 DiscardSysEx = TRUE;
             return LIB_STATUS_OK;
         }
-        /* A new non-realtime status aborts the incomplete SysEx. */
         NextData = 0;
         DiscardSysEx = FALSE;
         RunningStatus = 0;
     }
 
     if (data >= 0x80) {
-        /* A new status discards an incomplete command, not a valid prefix
-         * to be submitted as if it were a complete short message. */
         NextData = 0;
         BytesLeft = 0;
         if (data >= 0xf0) {
@@ -568,7 +556,6 @@ Return Value:
                 return LIB_STATUS_OK;
             }
 
-        /* Lib receives complete messages, never implicit running status. */
         MidiBuffer[NextData++] = RunningStatus;
     }
 
@@ -668,8 +655,6 @@ Return Value:
 
 {
     lib_status result;
-    /* A stop can release the paused executor before its CCPU exit signal.
-     * Servicing retained output while paused is idle, not a host fault. */
     if (!MidiRunning) return LIB_STATUS_OK;
     if (RealtimePending) {
         result = softpc_sb_midi_write(&RealtimePending, 1);
