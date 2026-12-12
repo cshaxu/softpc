@@ -677,7 +677,7 @@ through S_2729 in 019 and 020. After the selected backward continuations,
 callers only leave or transfer to a final leave. No later access needs
 the discarded parent pointer. Restore 12 tail transfers while keeping
 the gate for live callers. Combined x86 controls passed. The new VRAM
-Copy oracle checks the common prefix. See [odd count](../states/TODO.md#p2-backward-video-copy-count).
+Copy oracle checks the common prefix. See [odd count](#s9-backward-copy-count).
 
 Against S7, 18 fewer U0 and 50 fewer lines. Git diff --numstat gives
 three production templates +31/-19, one test +70/-1 and two checks
@@ -765,3 +765,46 @@ and all eight native integrations. Input origin remains open in TODO.
 Full cached x86 build and repeat, stale timestamp rejection, publication,
 182 units and 16 checks passed. Published SHA-256
 `a0d6f5f6433e0c657f508c35a95d566122aa63b4e1c96b900db056becbee3730`.
+
+## S9 backward Copy count
+
+Freeze S_2729 at 01e07bd8. Compare the entire plane buffer against
+independent backward byte addresses for both source and destination
+parities. Include zero after removing any pre-loop unsigned underflow.
+Verify the source paths and the word and DWORD delegates.
+
+The XP odd video destination branch decrements LocalIUH[4] before any
+byte is copied. The loop at L21_248w_t then decrements once per byte.
+With count zero the first decrement would wrap the unsigned counter.
+Remove only XP sevid020.c.in lines 1225–1226 (S8 lines 1187–1188).
+The next bit extraction defines r21 before use. The loop owns the count.
+Keep the plane steps, RAM branch, dirty callback and delegates unchanged.
+
+Search `rg 'Chain2ByteMove_Copy|S_2729_|move_byte_bwd_ev_glue' src`
+and inspect the CHAIN2 vector and the two copy bodies. The glue passes
+the count unchanged. No guest dispatch was demonstrated. The isolated
+S8 vector failed all 16 odd destination cases and passed all 16 even
+ones for sources 700h/701h, destinations 108h/109h and counts 1–8.
+Count six at 109h wrote five. S_2698 forward reproduced the same result
+and is tracked in [TODO](../states/TODO.md#p2-forward-video-copy-count)
+outside the admitted backward repair. The RAM loop has no extra decrement.
+
+The permanent test replaces the five-byte prefix check with full-buffer
+comparisons at both parities, counts 0–8, 36/36 passed. A separate
+probe passed 72/72 S_2730 and S_2731 calls at both parities and counts
+0–8 using their existing word-to-byte and DWORD-to-byte conversions.
+The word path starts the byte copy one byte higher. Existing RAM
+regression coverage stays in place.
+
+Git diff --numstat against 01e07bd8 gives one production template +0/-2,
+one test +12/-11 and one check +1/-1 for the new hash manifest.
+All 34 build outputs matched the [hashes](../etc/evidence/softpc/m9-t101-s9-units.tsv).
+XP [template differences](../etc/evidence/softpc/m9-t101-s9-templates.tsv)
+are +484/-1138 in 298 U0 and 226 U3. Ordinary paths are unchanged.
+Total +3555/-3745 in 909 U0 and 618 U3, up one point and two lines.
+NTVDM64 on 855ce9848 still has the decrement. Original and renderer
+match, adapted templates differ by 19 U0 and 52 lines.
+
+Full cached x86 build and repeat, stale timestamp rejection, publication,
+182 units and 16 checks passed. Published SHA-256
+`00d3ffd2205ec6aa6a3ae796c7d689244c68d24cfea5313d2052834a93a836aa`.

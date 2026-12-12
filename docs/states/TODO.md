@@ -44,10 +44,10 @@ The [S19 observations](../history/M9-T100-S19-desktop-startup-investigation.md)
 remain unresolved. Reopen only on owner admission with a reproducible
 current-build guest stall. Keep Console attachment failures separate.
 
-## P2: backward video Copy count
+## P2: forward video Copy count
 
-S8 direct vector probe on S7 found that S_2729 with video source 0x700,
-destination 0x109 and count 6 copies five bytes. The odd destination path
-decrements the count before the loop. No guest dispatch was established.
-Reopen on owner admission to verify the video-source contract and repair
-the count independently of XP restorations.
+S9 reproduced the analogous S_2698 forward video-source error on S8.
+At destination 0x109, sources 0x700 and 0x701, all counts 1 through 8
+copy one byte too few. Destination 0x108 passes. Reopen on owner admission
+for the forward Copy path and its delegates. Verify zero count after
+removing the unpaired decrement before L21_146if_f.
