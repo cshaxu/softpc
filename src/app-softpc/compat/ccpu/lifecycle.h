@@ -13,6 +13,7 @@ typedef struct softpc_ccpu_entry {
 } softpc_ccpu_entry;
 typedef void (*softpc_ccpu_checkpoint_observer)(void *context,
     unsigned long depth, const softpc_ccpu_entry *entry);
+/* Bind on the executing thread; clear its binding before that thread exits. */
 void softpc_ccpu_lifecycle_observe(softpc_ccpu_checkpoint_observer observer,
     void *context);
 void softpc_ccpu_lifecycle_checkpoint(int halted, unsigned long trap);

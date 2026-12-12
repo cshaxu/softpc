@@ -1,5 +1,92 @@
 # Runtime Performance Investigation
 
+## Owner-admitted inactive snapshot observer follow-up
+
+On 2026-12-11 the owner authorizes a narrow main-worktree repair after the
+Win98 comparison identifies emulated TLS lookup on the unbound checkpoint
+path. The owner requires independent x86/x64 builds while the S23 mirror
+audit continues, snapshot save/load regression, then publication to both
+authorized locations and a scoped commit/push when no other delivery is
+overwritten. The owner cancels further performance-benefit measurements.
+This does not close or expand the concurrent whole-mirror audit.
+
+Frozen validation baseline: 88c9d277. The finite implementation universe is
+Compat `ccpu/lifecycle.c`, its header contract, and the existing Machine
+`lifecycle_smoke.c`. No mirror, shared package, guest, snapshot schema or
+configuration change is required. Own scratch is `build/boot-perf`, including
+a detached validation worktree; shared compiler cache is reused, other build
+trees and task scratch are untouched. Each background step has a one-hour
+budget; fifteen minutes without log progress requires investigation. Retire
+the owned worktree and scratch after promoting final evidence.
+
+The sole observer-binding function counts null-to-bound and bound-to-null
+transitions with the existing Types relaxed atomic operations. Checkpoint
+returns before TLS lookup when that count is zero. Callback, context and
+resume entry remain thread-local; the counter never publishes another
+thread's callback. Rebinding does not increment twice and repeated clearing
+does not decrement twice. Same-thread binding precedes its own checkpoint;
+atomic modification order preserves concurrent threads' counts. Callers
+must clear their binding before their executing thread exits.
+
+The production-call sweep finds only Machine driver registration: capture
+completion and restored-CPU rendezvous clear before invoking the executor
+callback, and the common run exit clears on both success and failure. This
+order permits the parked executor to bind its next save and is unchanged.
+Existing test callers pair binding/clearing; checkpoint reentry intentionally
+replaces an existing binding before its final clear. No callback-globalization,
+new capture state machine or second save/load path is introduced.
+
+The existing lifecycle unit adds event-synchronized coverage for an unbound
+thread, ordinary binding, context replacement, repeated clearing, and two
+simultaneously bound threads. Clearing the main thread must not disable the
+worker's callback. Existing checkpoint, failure, boundary, transaction and
+cross-process tests remain the verification path for actual guest execution,
+nested resume, stop/error handling, paused saves and snapshot restoration.
+
+The original MinGW object calls `__emutls_get_address` before checking the
+observer pointer. Both changed x86/x64 objects first read the counter and jump
+to return on zero, before any emulated TLS call. This proves elimination of
+that inactive lookup, not a measured whole-application speedup. Earlier boot
+comparisons had distinct startup contents, serial-port dialogs and intermittent
+Welcome failures; they do not establish a reliable SoftPC/NTVDM64 speed ratio.
+The diagnostic no-op checkpoint executable was never a release candidate.
+
+Independent validation on 88c9d277 plus these three source/test files passes:
+each architecture builds all targets, passes all 182 unit cases, the three
+snapshot transaction/cross-process/runtime integration cases, and all 15 root
+gates. Both additional x86-to-x64 and x64-to-x86 snapshot save/load runs pass,
+including empty media and wrong-machine rejection. All cases pass first try.
+The new lifecycle checks execute on both architectures; existing checkpoint,
+platform failure and snapshot boundary tests pass as part of the full units.
+This is targeted integration coverage, not all native desktop/audio/package
+tests or a full Win98 installation qualification.
+
+Production is two Compat files, +9/-0; test code is one existing file,
++58/-0, measured by `git diff --numstat` against the frozen baseline. Mirror
+and shared-eight-component differences are zero for this follow-up. No test
+registration, production testing API, polling, allocation or snapshot format
+change is introduced. No timing gain is claimed.
+
+Delivery is independent S23 P17; the parallel mirror audit already owns P16
+and is not included or closed here. HEAD still equals 88c9d277 at publication,
+so the isolated candidate contains the latest committed base plus exactly the
+three reviewed source/test files. Its unchanged-source rebuild refreshes both
+timestamps; old published EXEs fail and both new candidates pass the timestamp
+check. Transactional publication verifies both package EXEs and the authorized
+external x64 copy. Both user INIs retain their pre-publication hashes.
+
+- x86: Dec 11 2026 17:36:51; SHA-256
+  `6bf644e0a22efd94a365f796ad1cfc52fabc32e1d5821963d40a4c8f7c880921`.
+- x64: Dec 11 2026 17:36:47; SHA-256
+  `599cd2b01b327ae98ece81392a60a7c91b54cbb5c3a4e6c86a6e04f0a30765c3`.
+
+Self-review confirms one binding owner, balanced production cleanup, preserved
+callback-before-stop semantics and same-thread rebind ordering. The count is
+only an inactive fast return, never guest state or a cross-thread context
+handoff. Source and test formatting checks pass. Only this follow-up's paths
+and EXEs are staged; the other session's mirror, gate, manifest and active
+packet edits remain untouched. T100 and its active audit remain open.
+
 ## Status and origin
 
 Owner requests on 2026-10-22 that the four performance candidates from T98
