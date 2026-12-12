@@ -18,25 +18,13 @@ allocates a numeric task identifier.
 
 ## Previously admitted
 
-T100 S23 [remaining XP diff reduction](../proposals/m9-xp-redundant-diff-reduction.md) is owner-admitted; CURRENT owns its active contract.
-
-T100 S22 [three-way mirror audit](../history/M9-T100-S22-threeway-mirror-audit.md) is owner-accepted and closed. T100 remains open; S21 is delivered and awaiting acceptance.
-
-T100 S21 delivers [XP quick-event calibration](../proposals/m9-xp-quick-event-calibration.md)
-and awaits acceptance. The remaining C-VID local storage delivery is an S20 completion supplement, not a separate S22. S20 P1 at 27146290 is owner-accepted and closed. The previously admitted [S19 startup investigation](../proposals/m9-desktop-startup-hang.md)
-remains unclosed and is preserved separately; it is not a newly numbered candidate.
+T100 is owner-closed through [S23](../history/M9-T100-S23-reduction.md).
+The [completion audit](../history/M9-T100-completion-audit.md) records
+the remaining [S19 investigation](../proposals/m9-desktop-startup-hang.md)
+and delivered [S21 calibration](../proposals/m9-xp-quick-event-calibration.md).
 
 Td S25 [script migration](../proposals/m9-maintenance-script-migration.md)
 is verified and still awaiting owner acceptance; it is not a new candidate.
-
-T100 remains open after owner closure of [S11](../history/M9-T100-S11-default-dac-width.md). Its mirror review is
-retained in the [T100 proposal](../proposals/m9-xp-mirror-original-first-audit.md#remaining-work-after-s3-owner-closure),
-completed through S4; S5 Compat simplification and S6 Monitor argument repair
-and S7 shared import are closed. S8 audit is closed without implementation;
-S9-S11 are owner-accepted and closed, including S10's investigation and local
-media delivery. [S12](../history/M9-T100-S12-build-test-publication-tools.md)
-completed build, test and publication tool migration. All admitted T100
-subtasks S1-S15 are closed, including [test ownership and integration layout](../history/M9-T100-S14-test-layout.md) and [TSS stack-pointer repair](../history/M9-T100-S15-tss-stack-pointer.md). Timing implementation was declined. T100 remains open for later admission.
 
 Owner closes Td S22 [build-cache governance](../history/M9-Td-S22-build-cache-governance.md).
 It is not an outstanding candidate or active task.

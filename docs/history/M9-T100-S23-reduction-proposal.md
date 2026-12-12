@@ -6,7 +6,7 @@ Owner: “好，请你准入S23来撤回这些镜像diff。”
 Owner explicitly includes DSP function order: “一起啊！只要是减少镜像diff点位和行数的，都一起做！”
 Owner approves correcting the invalid-vector IRQ test: “没错，去做！”
 
-The active contract is in [CURRENT](../states/CURRENT.md). T100 remains open.
+Owner closed this record at P58. See the [completion audit](M9-T100-completion-audit.md).
 Baseline: SoftPC 6eced730; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 Metric: native Git diff against LF-normalized pinned XP blobs, not mirror source size.
 No imports, new notices or licensing claims; existing provenance remains unchanged.

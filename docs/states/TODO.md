@@ -34,4 +34,10 @@ Shared-fixture timing TEST01 was resolved and accepted in
 [T100 S2](../history/M9-T100-S2-candidate-review.md). The ordered mirror review
 and final generated-file decisions are completed and owner-closed in
 [T100 S4](../history/M9-T100-S4-ordered-mirror-audit.md). They are not TODO debt.
-T100 itself remains open pending its separate closure audit.
+T100 is [closed](../history/M9-T100-completion-audit.md).
+
+## P2: guest desktop startup investigation
+
+The [S19 observations](../history/M9-T100-S19-desktop-startup-investigation.md)
+remain unresolved. Reopen only on owner admission with a reproducible
+current-build guest stall. Keep Console attachment failures separate.
