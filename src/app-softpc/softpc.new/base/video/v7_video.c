@@ -469,7 +469,6 @@ v7vga_extended_set_mode()
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
-#line 467
 #endif  //NEC_98
 #line 468
 }

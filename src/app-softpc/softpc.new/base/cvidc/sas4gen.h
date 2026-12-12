@@ -556,7 +556,6 @@ IMPORT	IBOOL	c_IOVirtualised	IPT4(IU16, port, IU32 *, value, IU32, offset, IU8, 
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
-#line 835
 
 /*======================================== END ========================================*/
 

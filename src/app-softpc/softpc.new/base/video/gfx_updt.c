@@ -146,11 +146,9 @@ int terminal_type = TERMINAL_TYPE_DEFAULT;
 #else
 #error "Unsupported SoftPC mirror configuration: #else"
 #endif
-#line 170
 #else /* VGG */
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
-#line 193
 #endif  //NEC_98
 #line 194
 
@@ -185,7 +183,6 @@ a 4-byte boundary. This macro makes this true and reports if it wasn't. */
 #else
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
-#line 228
 #endif  //NEC_98
 #line 229
 
@@ -248,11 +245,9 @@ static	DIRTY_PARTS	dirty[768];
 #else
 #error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
-#line 297
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif
-#line 300
 #else
 #error "Unsupported SoftPC mirror configuration: macintosh"
 #endif
@@ -3917,7 +3912,6 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 #endif /* V7VGA */
 #endif /* VGG */
 #endif /* !NTVDM | (NTVDM & !X86GFX) */
-#line 3911
 #endif  //NEC_98
 #line 3912
 	}
@@ -3958,7 +3952,6 @@ void cursor_changed IFN2(int, x, int, y)
 #line 3946
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 3948
 #else
 #error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif

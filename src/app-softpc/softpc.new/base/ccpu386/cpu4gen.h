@@ -1961,7 +1961,6 @@ IMPORT	void	c_trashIntelRegisters	IPT0();
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
-#line 3084
 
 #endif	/* _CPU4GEN_H_ */
 /*======================================== END ========================================*/

@@ -113,7 +113,6 @@ extern struct EGA_CPU_GLOBALS
 	 * generated VGAGLOBALSETTINGS carrier here.  NT4's permissive C accepted
 	 * assignment to the sibling VGA_GLOBALS view; use the actual source type. */
 	struct VGAGLOBALSETTINGS	*globals;
-#line 154
 #endif
 #endif // !NEC_98
 #line 156
@@ -305,7 +304,6 @@ extern IU32 latchval;	/* used for following latch macros */
 #else	/* CPU_40_STYLE */
 #error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
-#line 532
 #endif // !NEC_98
 #line 533
 

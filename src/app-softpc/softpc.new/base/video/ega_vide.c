@@ -2286,7 +2286,6 @@ sys_addr find_mode_table IFN2(int, mode, sys_addr *, save_addr)
 #if defined(NTVDM) && defined(X86GFX)
 #error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(X86GFX)"
 #endif  /* NTVDM & X86GFX */
-#line 2754
 
 #endif  //NEC_98
 #line 2756

@@ -1618,13 +1618,13 @@ P11 delivery commit carries these changes.
 No whole-mirror completion: generated semantic and other unproven differences remain in the continuing audit. S23 and T100 remain open.
 
 
-## Current mirror-diff inventory (P28 verified)
+## Current mirror-diff inventory (P29 verified)
 
-P28 removes 17 redundant line controls in ten mirror files.
+P29 removes 19 redundant line controls in ten mirror files.
 The count covers all 476 paths, 259 identical and 217 differing after LF
 normalization. Each row uses native Git -U3 against pinned XP without
 whitespace ignoring, external diff or text conversion. Whole inventory
-+29770/-62911/6935 -> +29753/-62911/6935. Historical hunk IDs remain frozen.
++29753/-62911/6935 -> +29667/-62844/6935. Historical hunk IDs remain frozen.
 Individual necessity proofs and unresolved obligations remain separate.
 The deletion total corrects an older counting omission: 18 deleted comment
 lines beginning --*/ appeared as ---*/ in the patch and were previously
@@ -1669,7 +1669,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/ccpu386/ccpupig.h | 1 | 154 | 1 |
 | base/ccpu386/ccpusas4.c | 77 | 60 | 19 |
 | base/ccpu386/ccpusas4.h | 1 | 1 | 1 |
-| base/ccpu386/cpu4gen.h | 443 | 1562 | 2 |
+| base/ccpu386/cpu4gen.h | 442 | 1562 | 2 |
 | base/ccpu386/fpu.c | 18 | 48 | 9 |
 | base/ccpu386/in.c | 2 | 4 | 1 |
 | base/ccpu386/into.c | 2 | 4 | 1 |
@@ -1696,7 +1696,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/comms/rs232_io.c | 8 | 18 | 4 |
 | base/cvidc/ev_glue.c | 4 | 4 | 3 |
 | base/cvidc/j_c_lang.h | 2 | 5 | 1 |
-| base/cvidc/sas4gen.h | 110 | 385 | 1 |
+| base/cvidc/sas4gen.h | 109 | 385 | 1 |
 | base/cvidc/sevid000.c | 491 | 526 | 80 |
 | base/cvidc/sevid001.c | 449 | 478 | 66 |
 | base/cvidc/sevid002.c | 595 | 625 | 171 |
@@ -1749,7 +1749,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/inc/debug.h | 6 | 270 | 1 |
 | base/inc/dma.h | 22 | 100 | 10 |
 | base/inc/dsktrace.h | 3 | 19 | 2 |
-| base/inc/egacpu.h | 33 | 255 | 6 |
+| base/inc/egacpu.h | 31 | 255 | 6 |
 | base/inc/egagraph.h | 11 | 12 | 5 |
 | base/inc/egamode.h | 3 | 3 | 1 |
 | base/inc/egaports.h | 6 | 12 | 2 |
@@ -1812,20 +1812,20 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | base/video/ega_dmmy.c | 2 | 6 | 1 |
 | base/video/ega_mode.c | 7 | 9 | 4 |
 | base/video/ega_prts.c | 116 | 635 | 49 |
-| base/video/ega_read.c | 75 | 344 | 27 |
-| base/video/ega_vide.c | 200 | 661 | 66 |
+| base/video/ega_read.c | 74 | 344 | 27 |
+| base/video/ega_vide.c | 199 | 661 | 66 |
 | base/video/ega_writ.c | 39 | 331 | 16 |
 | base/video/egawrtm0.c | 32 | 81 | 17 |
 | base/video/egwrtm12.c | 33 | 84 | 20 |
-| base/video/gfx_updt.c | 567 | 3560 | 139 |
+| base/video/gfx_updt.c | 493 | 3493 | 139 |
 | base/video/gvi.c | 39 | 61 | 11 |
 | base/video/v7_ports.c | 15 | 7 | 14 |
-| base/video/v7_video.c | 22 | 11 | 15 |
+| base/video/v7_video.c | 21 | 11 | 15 |
 | base/video/vga_mode.c | 58 | 243 | 27 |
 | base/video/vga_prts.c | 312 | 498 | 72 |
 | base/video/vga_vide.c | 72 | 101 | 25 |
-| base/video/video.c | 287 | 2990 | 75 |
-| base/video/video_io.c | 7 | 54 | 3 |
+| base/video/video.c | 284 | 2990 | 75 |
+| base/video/video_io.c | 6 | 54 | 3 |
 | host/inc/cfpu_def.h | 15 | 94 | 4 |
 | host/inc/error.h | 5 | 31 | 3 |
 | host/inc/host_cpu.h | 17 | 182 | 9 |
@@ -1842,7 +1842,7 @@ or reduction from this batch. Earlier frozen point proofs remain separate.
 | host/inc/nt_uis.h | 2 | 2 | 2 |
 | host/src/nt_cga.c | 62 | 2339 | 18 |
 | host/src/nt_ega.c | 46 | 528 | 13 |
-| host/src/nt_graph.c | 171 | 731 | 67 |
+| host/src/nt_graph.c | 170 | 731 | 67 |
 | host/src/nt_keycd.c | 23 | 534 | 9 |
 | host/src/nt_munge.c | 25 | 1 | 5 |
 | host/src/nt_sb.c | 147 | 381 | 16 |
@@ -3439,3 +3439,57 @@ The designated Win95 copy matches x64. No integration run.
 
 - x86 passed 182 units in 79.41 s and 15 gates in 8.70 s. Built Dec 11 2026 19:14:42. SHA-256 `49526a8c4d4dda1d2c86db539a747c8a05014bbbdafa2cb7b1d4584454b63419`
 - x64 passed 182 units in 143.23 s and 15 gates in 10.59 s. Built Dec 11 2026 19:14:37. SHA-256 `fc3351d8218b1af1a4457d54e13e954285fa352d5ace7e715e5f747696fb8e29`
+
+## P29 line-control verification
+
+Parent 447a8d65. Each position below gives the parent physical line and
+the reset operand. EOF ends the current file. A closing directive carries
+no source token. The next reset supersedes the candidate before any
+ordinary source line. A taken arm skips the alternative body. For chained
+withdrawals the final surviving reset is shown. No test or runtime change.
+
+| Path | Physical / operand / next reset or reason | Before | After |
+| --- | --- | --- | --- |
+| base/ccpu386/cpu4gen.h | 1964 / 3084 / 1 endif then EOF | +443/-1562/2 | +442/-1562/2 |
+| base/cvidc/sas4gen.h | 559 / 835 / 0 endif then EOF | +110/-385/1 | +109/-385/1 |
+| base/inc/egacpu.h | 116 / 154 / 2 endif then #line 156, 308 / 532 / 1 endif then #line 533 | +33/-255/6 | +31/-255/6 |
+| base/video/ega_read.c | 751 / 1022 / 1 endif then #line 1023 | +75/-344/27 | +74/-344/27 |
+| base/video/ega_vide.c | 2289 / 2754 / 1 endif then #line 2756 | +200/-661/66 | +199/-661/66 |
+| base/video/gfx_updt.c | 149 / 170 / skip alternative to 194, 153 / 193 / 1 endif then #line 194, 188 / 228 / 1 endif then #line 229, 251 / 297 / skip alternative to 304, 255 / 300 / skip alternative to 304, 3920 / 3911 / 1 endif then #line 3912, 3961 / 3948 / skip alternative to 3955 | +567/-3560/139 | +493/-3493/139 |
+| base/video/v7_video.c | 472 / 467 / 1 endif then #line 468 | +22/-11/15 | +21/-11/15 |
+| base/video/video.c | 51 / 56 / 1 endif then #line 57, 2220 / 2782 / 1 endif then #line 2783, 2911 / 4905 / 1 endif then #line 4907 | +287/-2990/75 | +284/-2990/75 |
+| base/video/video_io.c | 23 / 28 / 1 endif then #line 29 | +7/-54/3 | +6/-54/3 |
+| host/src/nt_graph.c | 826 / 1007 / 1 endif then #line 1015 | +171/-731/67 | +170/-731/67 |
+
+In gfx_updt.c the exact parent delta is seven removed directives. Native
+Git rematches 67 pairs of existing lines against XP, reducing the recorded
+addition count by 74 and deletion count by 67. Only seven points are credited.
+
+GCC -E -dD comparisons covered 28 real C compile commands on x86
+and x64. Each pair used the same scratch filename and original quote directory.
+Nonblank preprocessed content including macros matched. The file and effective
+line of each nonblank source line also matched.
+
+The two scratch trees include the preceding batch. The second tree adds
+only this batch. The complete control tree is checked against the main
+worktree before applying. Ninja dependencies select the affected commands
+among 748 C commands per host. GCC -H must find all expected candidate
+headers on both sides. GCC -E -P -dD outputs match after root substitution.
+
+x64 matched 145 pairs. base/ccpu386/cpu4gen.h 113, base/cvidc/sas4gen.h 109, base/inc/egacpu.h 46.
+
+x86 matched 145 pairs. base/ccpu386/cpu4gen.h 113, base/cvidc/sas4gen.h 109, base/inc/egacpu.h 46.
+
+An independent comparison read all 476 blobs from pinned XP, verified both sets of hashes and reproduced all 217 rows with directory-wide Git --numstat and -U3.
+
+Ten paths, +0/-19. 19 points removed. XP +29753/-62911/6935 -> +29667/-62844/6935.
+All 476 local hashes and 217 row totals checked. The ten rows were recomputed
+against pinned XP. The other 207 rows have unchanged local hashes.
+13 P27 follow-up candidates remain in 10 files. The wider audit remains open.
+
+Both full cached builds, all 394 unit/gate cases, unchanged-source rebuilds
+and old/new timestamp controls passed. Repository EXEs match the candidates.
+The designated Win95 copy matches x64. No integration run.
+
+- x86 passed 182 units in 77.84 s and 15 gates in 7.65 s. Built Dec 11 2026 19:21:46. SHA-256 `bfdf5b9b0ff5580485581ebeebaff56c1cdd9536bcf56112e6bd6a99bd4c1f5d`
+- x64 passed 182 units in 130.55 s and 15 gates in 10.18 s. Built Dec 11 2026 19:21:42. SHA-256 `cc78ee9edb717f42d2da93831674e169cbac999d97352d3a3c4db80aa7c20d57`

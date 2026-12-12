@@ -48,7 +48,6 @@
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 56
 #endif // !NEC_98
 #line 57
 
@@ -2217,7 +2216,6 @@ GLOBAL void vd_write_teletype IFN0()
 #line 2780
     re_entrant = (sas_w_at_no_check(0x42) < 0xa000);
 #endif // !JAPAN
-#line 2782
 #endif
 #line 2783
 
@@ -2908,7 +2906,6 @@ GLOBAL void video_init IFN0()
 #if defined(JAPAN) || defined(KOREA)
 #error "Unsupported SoftPC mirror configuration: JAPAN or KOREA"
 #endif // JAPAN
-#line 4905
 
 #endif // !NEC_98
 #line 4907
