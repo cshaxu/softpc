@@ -2,28 +2,9 @@
 
 ## Current Work
 
-M9 T101 S5 P1 is verified pending final review. S1 through S4 are closed. T101 remains open. Td S25 awaits acceptance.
-
-## M9 T101 S5 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S4 P3 and admitted the C-VID representation migration and closure. |
-| Objective | Share original templates and renderer. Derive adapted templates only from local units. |
-| Non-goals | No algorithm, ABI, CPU, guest, runtime or external dependency changes. |
-| Reference Baseline | SoftPC 96dbf7f5, NTVDM64 ee92789c2, XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
-| Candidate Proposal | [XP reduction](../proposals/m9-x86-xp-reduction.md#s5-c-vid-templates) |
-| Files And ABI Surface | 34 C-VID units, templates, CMake, checks and audit ledgers. No ABI change. |
-| Applicable Rules | Execution, architecture, coding, documentation and source research with owner-directed template generation. |
-| Verification | Exact XP blobs, Git and worktree bytes, negative controls, rebuilds, x86 cached large five and stamp rejection. |
-| Expected Markers | 34/34 per tree, identical original and renderer, single template census. |
-| Asset Needs | S5 owns build/t101-s5, mingw-gcc-x86-release and publish-transaction. Hidden logs and exits, 4 GiB, two hours, 15 minutes idle. |
-| Reporting Requirements | Counts, retained differences, coverage, SHA, commits, residual state. |
-| Stop Conditions | Byte drift, divergent renderer, external dependency or conflicting edits. |
-| Exit Criteria | Independent review of pushed implementation and all gates, then S closure. |
-| Original Owner Request | 收口本s准入新s，在 SoftPC 主工作树实施 C-VID 模板化迁移，与 NTVDM64 保持统一的源码组织、模板语法、生成机制和镜像差异统计规范。完成后要跑大五件套收口。 |
-| Similar-Issue Sweep | Search build, metadata, tests, audit and source paths for stale expanded file consumers. |
+No implementation subtask is active. Open task awaiting owner: T101.
+S1 through [S5](../history/M9-T101-S5-cvid-templates.md) are closed.
+Td S25 awaits acceptance.
 
 ## Current Technical Baseline
 
