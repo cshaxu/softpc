@@ -4908,3 +4908,41 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `5d982d0b0bd5d76943c87635fac8bb095a13a95eaeae2f20693d76b1cbbe93ac`. Existing INIs unchanged.
 412 necessary, 189 pending, 89 restored, 6 excluded and 201 temporary identities.
 Next review checks floppy result phases and pending drive status.
+
+## Round 99: Floppy sense slots
+
+One composite site in fla.c. XP has no standalone archive. The four
+slots are each three bytes (full, ST0, cylinder). Use the same copy
+as the adjacent FDC command and result arrays. The wire format stays
+unchanged. Reset by toggling the DOR, consume all slots with
+command 08h, restore, and read C0 through C3 again. Without restore
+drive zero returns 80. With just three slots drive three returns 80.
+SPC386 and SPC486 pass both the original assignments and array copy.
+
+The earlier test ignored RQM between SPECIFY bytes. A data write
+clears RQM. Poll status between writes, save after byte two, change
+controller state, restore, complete the command with ND set. Removing
+either command ID or command count fails to enable ND even with the
+corresponding internal assertions removed. Sense commands can bypass
+the normal command buffer. The current command cannot generally be
+derived from its first byte. Keep interrupt line distinct from gated
+PIC delivery. A motor-off DOR write need not change drive_selected.
+Early I/O returns may leave fla_busy observed by time_day.c.
+
+Independent finding in a private floppy image. SPECIFY with ND set
+then WRITE DATA accumulates 16 bytes and resumes with count 16,
+sector size 512. Guest bytes are 77, channel two memory is 33.
+With the old archive or a deliberately different AA buffer after
+restore, readback of sector two yields 33 at bytes 0, 15 and 511
+on both CPUs. Neither XP non-DMA buffer transfer helper runs.
+The current GFI image backend always uses dma_request. Record this
+separate functionality question and preserve the 8192-byte payload
+pending a decision. No hardware behavior or GFI change here.
+
+Mirror +2/-14. Other production unchanged. Tests +24/-2.
+479 paths, 85 different, +2803/-3348 in 807 U0 and 585 U3 give 6151 lines. Effective 801 U0, +2803/-2381 or 5184 lines. Down zero U0 and 12 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `11bc96d184dc1779f23c8b9ac0437962163618c881789628d27f941783b261da`. Existing INIs and snapshots unchanged.
+412 necessary, 188 pending, 89 restored, 6 excluded and 202 temporary identities.
+Next review checks InPort mouse latches, reads and reset.

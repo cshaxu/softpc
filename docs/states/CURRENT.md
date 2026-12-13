@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P98 restores the XP jump scale declaration, derives queue units
-on load and retains insertion order across handle wrap.
+T102 S4 P99 copies four original FDC sense slots as one byte array and
+checks continuation of an incomplete guest SPECIFY command.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 85 different, +2815/-3348 in 807 U0 and 585 U3 give 6163 lines.
+479 paths, 85 different, +2803/-3348 in 807 U0 and 585 U3 give 6151 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-412 necessary, 189 pending, 89 restored, 6 excluded and 201 temporary identities.
+412 necessary, 188 pending, 89 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 87 U0 and 1088 lines below entry. P35 identifies six
+Raw totals are 87 U0 and 1100 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 801 U0, +2815/-2381 or 5196 lines.
-Next review checks floppy result phases and pending drive status.
+after those exclusions is 801 U0, +2803/-2381 or 5184 lines.
+Next review checks InPort mouse latches, reads and reset.
 
 ## Recent M9 Closures
 

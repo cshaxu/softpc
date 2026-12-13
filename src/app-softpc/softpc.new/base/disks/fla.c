@@ -224,15 +224,9 @@ GLOBAL void
 softpc_device_snapshot_capture_fdc(state)
 softpc_device_fdc_state *state;
 {
-	int i;
-
 	memcpy(state->command, fdc_command_block, sizeof(fdc_command_block));
 	memcpy(state->result, fdc_result_block, sizeof(fdc_result_block));
-	for (i = 0; i < 4; ++i) {
-		state->sense[i][0] = fdc_sis_slot[i].full;
-		state->sense[i][1] = fdc_sis_slot[i].res[0];
-		state->sense[i][2] = fdc_sis_slot[i].res[1];
-	}
+	memcpy(state->sense, fdc_sis_slot, sizeof(state->sense));
 	memcpy(state->ndma, fla_ndma_buffer, sizeof(fla_ndma_buffer));
 	state->status = fdc_status;
 	state->current_command = fdc_current_command;
@@ -252,8 +246,6 @@ GLOBAL int
 softpc_device_snapshot_restore_fdc(state)
 const softpc_device_fdc_state *state;
 {
-	int i;
-
 	if (state->command_count > MAX_COMMAND_LEN ||
 	    state->result_count > MAX_RESULT_LEN ||
 	    state->drive_selected >= 4 ||
@@ -263,11 +255,7 @@ const softpc_device_fdc_state *state;
 		return FALSE;
 	memcpy(fdc_command_block, state->command, sizeof(fdc_command_block));
 	memcpy(fdc_result_block, state->result, sizeof(fdc_result_block));
-	for (i = 0; i < 4; ++i) {
-		fdc_sis_slot[i].full = state->sense[i][0];
-		fdc_sis_slot[i].res[0] = state->sense[i][1];
-		fdc_sis_slot[i].res[1] = state->sense[i][2];
-	}
+	memcpy(fdc_sis_slot, state->sense, sizeof(state->sense));
 	memcpy(fla_ndma_buffer, state->ndma, sizeof(fla_ndma_buffer));
 	fdc_status = state->status;
 	fdc_current_command = state->current_command;

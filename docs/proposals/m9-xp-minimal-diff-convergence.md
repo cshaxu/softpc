@@ -540,3 +540,7 @@ history from the saved port. Both existing snapshots now use SCPH.
 Round 98 [Queue units and order](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-98-queue-units-and-order)
 restores the XP jump scale declaration, derives queue units
 on load and retains insertion order across handle wrap.
+
+Round 99 [Floppy sense slots](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-99-floppy-sense-slots)
+copies four original FDC sense slots as one byte array and
+checks continuation of an incomplete guest SPECIFY command.

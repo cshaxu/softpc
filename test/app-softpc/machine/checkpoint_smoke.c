@@ -809,15 +809,37 @@ static void verify_controller_archives(void)
 
     outb(DISKETTE_DOR_REG, 0x1cu);
     outb(DISKETTE_DATA_REG, 0x03u); /* FDC SPECIFY */
+    inb(DISKETTE_STATUS_REG, &value);
     outb(DISKETTE_DATA_REG, 0xdfu);
-    outb(DISKETTE_DATA_REG, 0x02u);
     softpc_device_snapshot_capture_fdc(&fdc_saved);
+    /* Sense Interrupt Status consumes a separate two-byte result per
+       drive. Exhaust all reset slots, then replay the same guest reads. */
+    outb(DISKETTE_DOR_REG, 0u);
+    outb(DISKETTE_DOR_REG, 0x1cu);
+    softpc_device_snapshot_capture_fdc(&fdc_restored);
+    for (unsigned pass = 0; pass != 2; ++pass) {
+        if (pass) assert(softpc_device_snapshot_restore_fdc(&fdc_restored));
+        for (unsigned drive = 0; drive != 4; ++drive) {
+            inb(DISKETTE_STATUS_REG, &value);
+            outb(DISKETTE_DATA_REG, 0x08u);
+            inb(DISKETTE_STATUS_REG, &value);
+            inb(DISKETTE_DATA_REG, &value);
+            assert(value == 0xc0u + drive);
+            inb(DISKETTE_STATUS_REG, &value);
+            inb(DISKETTE_DATA_REG, &value);
+            assert(value == 0u);
+        }
+    }
     outb(DISKETTE_DOR_REG, 0u);
     assert(softpc_device_snapshot_restore_fdc(&fdc_saved));
     softpc_device_snapshot_capture_fdc(&fdc_restored);
     assert(fdc_restored.dor == fdc_saved.dor);
     assert(fdc_restored.current_command == fdc_saved.current_command);
-    assert(fdc_restored.command_count == fdc_saved.command_count);
+    assert(fdc_restored.command_count == 2u);
+    inb(DISKETTE_STATUS_REG, &value);
+    outb(DISKETTE_DATA_REG, 0x03u); /* Complete SPECIFY with ND set. */
+    softpc_device_snapshot_capture_fdc(&fdc_restored);
+    assert(fdc_restored.ndma_enabled);
 
     outb(0x1f2u, 0x03u);
     outb(0x1f3u, 0x05u);
