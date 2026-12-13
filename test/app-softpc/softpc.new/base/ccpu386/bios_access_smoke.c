@@ -18,9 +18,6 @@ extern void (*host_simulate_func)(void);
 static int probing, mapped, translations, fallback;
 static IUM8 requested;
 static int force_fallback;
-extern void c_setLDT_SELECTOR(IU16 value);
-extern void c_setLDT_BASE_LIMIT(IU32 base, IU32 limit);
-extern IBOOL c_SasRegisterVirtualSelectors(IU16 data, IU16 code);
 
 /* Permission cases observe the real mapper and substitute the nested handler.
    Width cases force one outer miss, then execute the original ROM fallback. */
@@ -49,43 +46,34 @@ static void simulated_guest_handler(void)
 static unsigned verify_fallback_width(softpc_machine *machine)
 {
     static const IU32 values[] = { 0x12345678ul, 0xfedcba98ul };
-    unsigned mode, pattern, width, failures = 0;
-    for (mode = 0; mode < 2; ++mode) {
-        c_setVM(0); c_setCPL(0); c_setEFLAGS(2);
-        if (mode) {
-            c_setLDT_SELECTOR(8);
-            c_setLDT_BASE_LIMIT(0x10000, 0xff);
-            (void)c_SasRegisterVirtualSelectors(0x0c, 0x14);
-            assert(c_setCS(0x14) == 0 && c_setDS(0x0c) == 0);
-        } else {
-            c_setVM(1); c_setCPL(3);
-            assert(c_setCS(0x1000) == 0 && c_setDS(0) == 0);
-        }
-        for (pattern = 0; pattern < 2; ++pattern)
-        for (width = 1; width <= 4; width *= 2) {
-            IU32 result, expected = values[pattern];
-            IU32 mask = width == 4 ? 0xfffffffful : (1ul << (width * 8)) - 1;
-            IU16 cs = c_getCS(), ds = c_getDS();
-            lib_memory_copy(c_GetPhyAdd(0x6100), &expected, 4);
-            c_setEAX(0xaabbccdd); c_setEDX(0x13572468);
-            c_setEBP(0x24681357); c_setEIP(0x1234);
-            flush_tlb(); force_fallback = 1;
-            if (width == 1) result = sas_hw_at(0x6100);
-            else if (width == 2) result = sas_w_at(0x6100);
-            else result = sas_dw_at(0x6100);
-            assert(!force_fallback);
-            assert(c_getCS() == cs && c_getDS() == ds && c_getEIP() == 0x1234);
-            assert(c_getEAX() == 0xaabbccdd && c_getEDX() == 0x13572468 &&
-                c_getEBP() == 0x24681357);
-            if (result != (expected & mask)) {
-                ++failures;
-                fprintf(stderr, "BIOS fallback mode=%u width=%u expected=%08lx actual=%08lx\n",
-                    mode, width, expected & mask, result);
-            }
+    unsigned pattern, width, failures = 0;
+    c_setVM(0); c_setCPL(0); c_setEFLAGS(2);
+    c_setVM(1); c_setCPL(3);
+    assert(c_setCS(0x1000) == 0 && c_setDS(0) == 0);
+    for (pattern = 0; pattern < 2; ++pattern)
+    for (width = 1; width <= 4; width *= 2) {
+        IU32 result, expected = values[pattern];
+        IU32 mask = width == 4 ? 0xfffffffful : (1ul << (width * 8)) - 1;
+        IU16 cs = c_getCS(), ds = c_getDS();
+        lib_memory_copy(c_GetPhyAdd(0x6100), &expected, 4);
+        c_setEAX(0xaabbccdd); c_setEDX(0x13572468);
+        c_setEBP(0x24681357); c_setEIP(0x1234);
+        flush_tlb(); force_fallback = 1;
+        if (width == 1) result = sas_hw_at(0x6100);
+        else if (width == 2) result = sas_w_at(0x6100);
+        else result = sas_dw_at(0x6100);
+        assert(!force_fallback);
+        assert(c_getCS() == cs && c_getDS() == ds && c_getEIP() == 0x1234);
+        assert(c_getEAX() == 0xaabbccdd && c_getEDX() == 0x13572468 &&
+            c_getEBP() == 0x24681357);
+        if (result != (expected & mask)) {
+            ++failures;
+            fprintf(stderr, "BIOS fallback V86 width=%u expected=%08lx actual=%08lx\n",
+                width, expected & mask, result);
         }
     }
     c_setVM(0); c_setCPL(0);
-    printf("BIOS original-ROM fallback: %u/12 passed\n", 12 - failures);
+    printf("BIOS original-ROM fallback: %u/6 passed\n", 6 - failures);
     return failures;
 }
 

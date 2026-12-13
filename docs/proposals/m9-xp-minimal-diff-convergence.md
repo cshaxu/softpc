@@ -179,3 +179,10 @@ machine configuration establish the copy sizes. Both-profile candidates and
 upstream negative controls, cross-process mismatch rejection and large-five
 delivery pass. No snapshot format or existing-image byte changes. The partial
 identity remains pending; remaining adapter minimum is the next review group.
+
+Round 17: [BIOS access production scope](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-17-bios-access-production-scope)
+restores two unconnected PM width expressions and independently proves eight
+CPL/V86 repairs necessary. Both CPU profiles receive individual original-expression
+controls. Large-five delivery passes after the documented initial Console input
+failure and unchanged baseline/candidate/full-repeat controls. Next: remaining
+SAS declarations, mapping boundary and snapshot adapter minimum.

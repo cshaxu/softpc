@@ -1673,7 +1673,7 @@ bios_read_word IFN1(LIN_ADDR, linAddr)
 		if (!selectors_set)
 			return;
 
-		return ((IU16)biosDoInst(code_sel, BIOS_RDW_OFFSET, 0, data_sel, linAddr));
+		return ((IU8)biosDoInst(code_sel, BIOS_RDW_OFFSET, 0, data_sel, linAddr));
 	}
 	else
 	{
@@ -1737,7 +1737,7 @@ bios_read_double IFN1(LIN_ADDR, linAddr)
 		if (!selectors_set)
 			return;
 
-		return ((IU32)biosDoInst(code_sel, BIOS_RDD_OFFSET, 0, data_sel, linAddr));
+		return ((IU8)biosDoInst(code_sel, BIOS_RDD_OFFSET, 0, data_sel, linAddr));
 	}
 	else
 	{

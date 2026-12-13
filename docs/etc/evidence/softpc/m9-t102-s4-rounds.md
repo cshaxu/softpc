@@ -1182,3 +1182,95 @@ other still-pending execution-state differences, not extra snapshot checking.
 
 Owned jobs are terminal and scratch was removed after evidence promotion.
 The global build residue check passes; no unrelated changes are included.
+
+## Round 17: BIOS access production scope
+
+Ten ccpu386/ccpusas4.c body identities (#4 through #13) receive individual
+controls. Six change CPL != 3 to CPL == 3 in byte/word/double reads and writes;
+two preserve V86 word/double return width; two preserve width in the separate
+protected-mode virtual-selector branch. Fixed XP blob expressions, not nearby
+line numbers, are the restoration reference.
+
+The real calls are SAS BIOS memory access: sas_hw_at_no_check,
+sas_w_at_no_check and sas_dw_at_no_check expand to c_sas_* accessors, which
+invoke these original BIOS readers. The video BIOS uses these macros for BDA
+fields; corresponding store accessors use the writers. The original request
+bit PG_U belongs to CPL3 access, not supervisor access. Changing the common
+mapper would break its other correct callers. Each affected caller therefore
+needs the single equality-token repair. No extra state or intermediate
+conversion is needed. For V86 fallback, biosDoInst returns the real ROM's EAX;
+casting it to IU8 destroys high bits before the typed word/double return.
+Correcting that existing cast is the minimum local repair and matches the
+reference project's effective expression. A later Compat conversion cannot
+recover bits already discarded at this point.
+
+Both CPU profiles run the independently expected 120 permission combinations
+(CPL0/1/2/3/V86, four page permission combinations, read/write and three widths)
+and six V86 original-ROM width cases. Each of the six CPL expressions is
+restored alone in a private candidate: every such variant has exactly 20
+permission failures per profile. Each V86 width cast is restored alone: each
+has exactly two width failures per profile. Current code and the final two-PM-
+restoration candidate pass all retained cases in both profiles. All variants
+compile and link; no compile error or timeout substitutes for behavior evidence.
+
+The PM selector path has a different product contract. As established in P15,
+selectors_set begins false and only c_SasRegisterVirtualSelectors sets it true.
+All src/test searches cover the original name, sas_init_pm_selectors, the
+SasVector member, cSasPtrs and SasSetPointers. The only caller was the width
+fixture. Product code copies the original table but never invokes that member;
+no external host module receives it. P15 already removed its unused snapshot
+state, and no product route now restores that state either. Thus neither PM
+cast correction has a production consumer. The exact two XP IU8 expressions
+are restored, without excluding any additional branch or deleting original
+registration/BIOS code. This deliberately does not claim the original dormant
+PM expressions are correct if that host facility were admitted in the future.
+Such admission would need its own functional review.
+
+The unchanged legacy fixture is also run against this candidate before changing
+the test. It has exactly four failures per profile, all PM word/double reads
+of the two patterns; the V86 cases pass. The failure comes from its artificial
+selector registration, not the guest's normal protected-mode support. The
+permanent fixture removes that unsupported-host setup and its six PM width
+cases, while retaining all 120 permission cases, all six real-ROM V86 width
+cases and register-preservation assertions. No production path is rewritten to
+satisfy a test, and no necessary V86 repair is dropped to make XP text match.
+
+Read-only NTVDM64 source retains all ten repairs; the observed file SHA-256 is
+`f035121df5083f6c7424d1aa73cf86ead1f7ea0bfa9a79d13bcf8f3966afcd4a`.
+Its source tree also contains the generated accessfn selector dispatcher that
+SoftPC does not include. Its actual host reachability must be audited there;
+this SoftPC-only absence proof is not a request to reverse its PM repair.
+The eight shared production fixes retain matching effective expressions.
+
+Projection: 480 paths, 88 different, 889 U0, 612 U3,
++3430/-3705 = 7135 lines. Ten points in one mirror file audited: two restored,
+eight necessary. XP diff decreases two points/four lines; unchanged physical
+mirror line count is not the benefit. Two source/test paths change +27/-39,
+net -12: mirror +2/-2, tests +25/-37. Non-mirror production is unchanged.
+Frozen identities now total 33 necessary, 856 pending, eight restored and zero
+temporary retention. Supplemental conditions remain twelve restored/two
+necessary. S4 cumulative body reduction is five points/116 lines, with no
+accounting change. The remaining declaration, SAS boundary and snapshot
+adapter identities are the next related review group.
+
+The initial full integration run passed fourteen cases but failed compact
+Console stage 16. Its captured monitor contained `;pause` followed by
+`Unknown command`, not the requested `pause`. The fixture's failure cleanup
+terminates and joins its child; no user instance was closed. An unchanged
+fixture was privately rebuilt with two package locations and identical generated
+configuration: P16 published baseline and P17 candidate each pass two compact
+runs. No Console production or fixture timing/expectation was changed. This
+bounds the observation but does not establish why the extra character appeared;
+it is not reported as a diagnosed Console repair. The full unchanged integration
+suite is repeated, retaining the original failure in this evidence.
+
+Final large five passes: full cached build/repeat, stale EXE rejection, 184
+units, all 15 integrations on the recorded repeat, all 17 checks, and both
+publications. Final EXE SHA-256 at both destinations:
+`a095a6b31729547dee522fb25e3202a28f499cb775c6ec9a1a7479025a401e25`.
+No production change occurred between the initial integration failure and the
+passing controls/repeat. Existing SCPC images and user INIs keep their hashes.
+
+Owned jobs and fixture children are terminal; scratch was removed after
+evidence promotion. The global build residue check passes. No unrelated
+production change or reference-repository edit is included.
