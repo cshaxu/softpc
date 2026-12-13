@@ -5761,3 +5761,37 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `e48ec3a48ff04a9c1480b0666c1eda381202aa30eb30c19bcb12aac0705d684a`. Existing INIs and snapshots unchanged.
 521 necessary, 65 pending, 104 restored, 6 excluded and 202 temporary identities.
 Next review checks port ownership and teardown against XP DeInstallIoHook.
+
+## Round 122: Sound port release
+
+Five frozen sites across two files. Production softpc_machine_destroy
+and the platform reboot callback both consume the result. The XP
+block alone cannot link SbCloseDevices. The full XP implementation
+needs the NT VDM control, device activity flag and dynamic WinMM
+lifetime. The peer still uses that host contract. Its DeInstallIoHook
+is also present here. The exact ten mandatory ports are 224-226,
+228-22A, 22C, 22E and 388-389 hex, and MpuBasePort is set only
+after acquiring the optional pair. Test both directions on foreign
+330 ownership after release. Reuse the XP macro and function with
+no new Compat port machinery.
+
+CleanUpWave sets bExitDMAThread then ResetDSP calls StopDspTransfer
+and saves DspCloseOutput's result. Compat can destroy the stream
+and still return a prior notification or clear failure. Calling
+close again on a null stream returns success. Both isolated CPUs
+showed two calls and destroy=0 on first-call-only failure before,
+one call and IO_ERROR (2) afterwards. With persistent failure,
+keep RAM for retry, still release MIDI and ports, then allow
+detached close and fresh device attachment. Both profiles pass
+commands, DMA and archive. Count close calls in the existing test.
+The frozen local declarations disappear. Restoring the XP call
+splits site 11 around it and the first-error result is taken before
+clearing attachment. Net U0 +1, U3 unchanged, ten fewer lines.
+
+Compat and other non-mirror production unchanged. Tests +6.
+479 paths, 83 different, +2687/-3313 in 794 U0 and 576 U3 give 6000 lines. Effective 788 U0, +2687/-2346 or 5033 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `5aeada5173e115b12f8553786d131ec19085392c0f1855f426a809d5feb987f9`. Existing INIs and snapshots unchanged.
+525 necessary, 60 pending, 105 restored, 6 excluded and 202 temporary identities.
+Next review checks XP port initialization and optional MIDI ownership.

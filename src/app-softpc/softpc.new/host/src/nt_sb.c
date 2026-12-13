@@ -238,23 +238,15 @@ Return Value:
 --*/
 
 {
-    IU32 i;
-    lib_status pcm_status, midi_status;
     if (bSBAttached) {
         CleanUpWave();
-        for (i = 0; i < sizeof(SbPorts) / sizeof(SbPorts[0]); ++i)
-            io_disconnect_port(SbPorts[i], SNDBLST_ADAPTER);
+        DeInstallIoHook();
     }
-    if (MpuBasePort) {
-        io_disconnect_port(MpuBasePort, SNDBLST_ADAPTER);
-        io_disconnect_port(MpuBasePort + 1, SNDBLST_ADAPTER);
-        MpuBasePort = 0;
-    }
+    lib_status pcm_status = bSBAttached ? DspGetStatus() : DspCloseOutput();
     bSBAttached = FALSE;
+    MpuBasePort = 0;
     ResetMidiParser();
-    pcm_status = DspCloseOutput();
-    midi_status = softpc_sb_midi_close();
-    return pcm_status == LIB_STATUS_OK && midi_status == LIB_STATUS_OK;
+    return softpc_sb_midi_close() == LIB_STATUS_OK && pcm_status == LIB_STATUS_OK;
 }
 
 BOOL

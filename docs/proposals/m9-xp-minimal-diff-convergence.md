@@ -632,3 +632,7 @@ Select only the required Windows headers for this source and its fixture.
 Round 121 [Sound mode reporting](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-121-sound-mode-reporting)
 restores XP mode reporting and all eight call sites.
 The DSP uses the same executor entry as the peer.
+
+Round 122 [Sound port release](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-122-sound-port-release)
+reuses XP DeInstallIoHook and preserves the first close error.
+Retry PCM cleanup only on a later termination.

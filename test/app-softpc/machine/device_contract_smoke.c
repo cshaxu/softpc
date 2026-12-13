@@ -359,6 +359,7 @@ static lib_status sb_active_status = LIB_STATUS_OK;
 static lib_bool sb_output_active = LIB_TRUE;
 static lib_bool sb_midi_opened;
 static lib_status sb_midi_open_status;
+static unsigned sb_close_calls;
 static lib_status sb_midi_cancel_failure;
 static lib_status sb_midi_write_status;
 static lib_u32 sb_midi_writes;
@@ -398,6 +399,7 @@ lib_status softpc_sb_pcm_open(lib_u32 rate, lib_u16 gain)
 }
 lib_status softpc_sb_pcm_close(void)
 {
+    ++sb_close_calls;
     if (sb_close_status != LIB_STATUS_OK) return sb_close_status;
     sb_output_rate = 0;
     return LIB_STATUS_OK;
@@ -770,6 +772,8 @@ static void verify_sb_ports(softpc_machine *machine)
     assert(Ios_in_adapter_table[0x330] == DMA_ADAPTOR);
     assert(Ios_in_adapter_table[0x331] == EMPTY_ADAPTOR && !sb_midi_opened);
     assert(SbTerminate());
+    assert(Ios_in_adapter_table[0x330] == DMA_ADAPTOR);
+    assert(Ios_out_adapter_table[0x330] == DMA_ADAPTOR);
     io_disconnect_port(0x330, DMA_ADAPTOR);
     sb_midi_open_status = LIB_STATUS_UNSUPPORTED;
     assert(SbInitialize());
@@ -897,7 +901,9 @@ static void verify_sb_ports(softpc_machine *machine)
     outb(0x22c, DSP_SET_SAMPLE_RATE); outb(0x22c, 0xd3);
     outb(0x226, 1); /* Leave a partial reset pulse in the old lifetime. */
     sb_close_status = LIB_STATUS_IO_ERROR;
+    sb_close_calls = 0;
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_IO_ERROR);
+    assert(sb_close_calls == 1 && !sb_midi_opened);
     assert(sb_output_rate != 0);
     assert(softpc_machine_read_physical(machine, 0x20000, &value, 1) ==
         SOFTPC_MACHINE_OK); /* Failed destruction retains the machine and RAM. */
