@@ -50,7 +50,6 @@ static unsigned verify_fallback_width(softpc_machine *machine)
 {
     static const IU32 values[] = { 0x12345678ul, 0xfedcba98ul };
     unsigned mode, pattern, width, failures = 0;
-    softpc_machine_executor_thread_enter(machine);
     for (mode = 0; mode < 2; ++mode) {
         c_setVM(0); c_setCPL(0); c_setEFLAGS(2);
         if (mode) {
@@ -86,7 +85,6 @@ static unsigned verify_fallback_width(softpc_machine *machine)
         }
     }
     c_setVM(0); c_setCPL(0);
-    softpc_machine_executor_thread_leave(machine);
     printf("BIOS original-ROM fallback: %u/12 passed\n", 12 - failures);
     return failures;
 }

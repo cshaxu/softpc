@@ -680,3 +680,90 @@ the complete qualification then passed. Both INIs retain their hashes.
 Full mirror re-scan confirms unchanged 480 paths, 89 differing, 894 U0, 614 U3,
 +3526/-3708 = 7234 lines. Published EXE SHA-256:
 `bc2caaa15c64971e04b9260d8eaef2f992d20c80147351b25ac3c1db947ace4a`.
+
+## Round 10: original simulation stack
+
+P10 reviews six context conditions plus three existing body identities in
+c_main.c and ntthread.c. A new capacity identity explicitly succeeds the old
+NT stack's capacity; it is counted, not hidden. MOV's one condition and one
+body candidate in a third file received partial controls and remain pending.
+
+The former NT selection was not required by the production ownership contract.
+vm_create admits one process-wide machine; the one executor performs CCPU
+simulation, nested BIOS calls and exception dispatch. The production consumers
+of depth are Compat lifecycle checkpoint/resume/exit, executor event/halt paths,
+and executor-side MIDI submission/reset. Cross-thread stop/cancel only publishes
+requests and wakes the executor. The enter/leave wrappers had only lifecycle and
+BIOS-access test callers. Existing observer TLS is a separate borrowed binding;
+it remains intact, including its thread-isolation test.
+
+Independent archives selected the fixed XP non-NT branches for both SPC386 and
+SPC486. Checkpoint, lifecycle, BIOS-access and sound controls all passed (eight
+executions). Research-only registration stubs permitted those old fixtures to
+link; production removes the unused wrappers and their test calls entirely.
+The original globals already existed, so no second state owner is introduced.
+Compat's existing lifecycle boundary now reads simulate_level and uses the
+original c_cpu_unsimulate after selecting the outer frame. Heap allocation,
+TLS lookup and NT thread registration disappear from the compiled CPU path.
+ntthread.c returns to fixed XP content and is no longer compiled. Its normalized
+SHA-256 is 4b5629b1fc2fa6b3eada0d6451297bf937bbf53613a7bd750811251a21bfb57b.
+
+The original non-NT FRAMES=9 would reduce the already delivered NT MAXDEPTH=20
+capacity. A guest INT 10h hook chains the actual ROM vector, reenters teletype
+only for AH=0Ah nineteen times, and passes cursor/other services unchanged.
+This executes real video BIOS/ROM reentry rather than calling simulation
+recursively from the test. Both previous TLS20 and candidate global20 execute
+20 levels, exhaust the guest counter and unwind to depth zero in both profiles.
+The permanent CPU-profile regression retains this distinguishing witness.
+One scalar change, FRAMES=20, preserves capacity without checks or new state.
+The first exploratory hook incorrectly redirected every BIOS operation and
+was discarded after uncontrolled recursion; a second used AH=09h and did not
+exercise the intended path. Neither is counted as evidence. Only the corrected
+AH=0Ah fixture supplies the capacity result.
+
+NTVDM64 genuinely selects NT thread contexts and need not adopt this host
+selection. Its repository is unchanged. Original non-NT statements map to XP
+lines 772, 4841, 4858 and 4884; both real compiler preprocessors select the
+original arrays without NT TLS entries. Necessary line controls preserve
+diagnostics. The restored original PROD endif contains upstream trailing space;
+the ordinary diff whitespace warning is recorded, not fixed by altering XP text.
+
+The separate MOV control restores XP's absence of WP invalidation. SPC386
+passes, but SPC486's real warm-translation write-protect test fails: a supervisor
+write bypasses the newly enabled protection. Current and unguarded invalidation
+pass both profiles. This proves a functional issue, not yet the minimum shape
+or the necessity of its SPC486 condition. No MOV source or disposition changes
+are included; unnecessary SPC386 invalidation cost remains to investigate.
+
+Full re-scan: 480 paths, 88 different, 892 U0, 613 U3, +3509/-3707 = 7216 lines.
+Against P9 this is two net body points/18 lines removed (three old identities
+restored, one capacity identity added). Six supplementary conditional points,
+12 directive lines, are restored separately. Combined reduction is eight
+points/30 lines; this does not change the inherited accounting method. Frozen
+body identities now number 896: 23 necessary, 869 pending, four restored.
+Conditional identities: eleven restored, two necessary, one pending. No point
+is marked temporary-retention. Relative to S4 entry the body total falls two
+points/35 lines. This is not a completed semantic scan of the remaining corpus.
+
+Twelve tracked code/build/test paths change +98/-79, net +19 physical lines,
+excluding records and EXE. Of these, two mirror paths change +34/-33; five
+non-mirror production paths +16/-31 (net -15), CMake +1/-3 (net -2), four test
+paths +47/-12 (net +35). Physical source size is not the mirror-diff benefit.
+The existing fault initialization, checkpoint lifecycle and independent tests
+remain; no replacement registration API or fallback path is retained.
+
+Large-five qualification: full cached build and unchanged-source repeat,
+expected stale-EXE rejection, 183/183 units, 15/15 integrations and 17/17 checks.
+Both x86 CPU profiles pass; production remains SPC486. Both EXE publications
+succeed and have SHA-256
+`ecba016a5ae913c526bcc66d08603dbbd4bb5b417fb7a08c4975d0bf047b7d67`.
+The runner's final INI equality assertion failed: the repository INI is
+unchanged, while the external INI changed during the run. The publishing code
+only handles the EXE and has no INI writer; no test/tool reference to that
+external configuration was found. The external contents are preserved.
+The old hash was not persisted, so no specific edit or editor is attributed,
+and configuration equality is not claimed. This postcheck does not invalidate
+the independently recorded successful build, tests and EXE digest verification.
+
+Next: finish MOV's minimum invalidation review and resume the unresolved
+snapshot-field/initialization candidates. S4 and T102 remain active.

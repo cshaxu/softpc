@@ -98,7 +98,6 @@ set(SOFTPC_CCPU_DIRECT_PORT_HEAD
     src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c
     src/app-softpc/softpc.new/base/ccpu386/c_main.c)
 set(SOFTPC_CCPU_DIRECT_PORT_TAIL
-    src/app-softpc/softpc.new/base/ccpu386/ntthread.c
     src/app-softpc/softpc.new/base/ccpu386/fpu.c
     src/app-softpc/softpc.new/base/ccpu386/zfrsrvd.c
     src/app-softpc/softpc.new/base/ccpu386/c_page.c
@@ -234,8 +233,7 @@ set_target_properties(softpc-machine-compat PROPERTIES
     C_STANDARD 90
     C_EXTENSIONS ON)
 target_compile_definitions(softpc-ccpu-core PRIVATE
-    CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD SOFTPC_STANDALONE=1
-    SOFTPC_CCPU_TLS_SIMSTACK=1)
+    CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD SOFTPC_STANDALONE=1)
 target_compile_definitions(softpc-machine-devices PRIVATE
     CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD EOI_HOOKS SOFTPC_STANDALONE=1)
 target_compile_definitions(softpc-machine-compat PRIVATE

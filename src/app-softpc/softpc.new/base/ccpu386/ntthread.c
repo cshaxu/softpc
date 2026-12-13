@@ -251,19 +251,3 @@ void ccpu386GotoThrdExptnPt()
     
     longjmp(simstack->excepts[simstack->level - 1], 1);
 }
-
-IS32 ccpu386SimulateDepth()
-{
-    ThreadSimBufPtr simstack;
-    simstack = (ThreadSimBufPtr)TlsGetValue(ccpuSimId);
-    return simstack ? simstack->level : 0;
-}
-
-void ccpu386UnsimulateOuter()
-{
-    ThreadSimBufPtr simstack;
-
-    simstack = (ThreadSimBufPtr)TlsGetValue(ccpuSimId);
-    simstack->level = 1;
-    ccpu386Unsimulate();
-}

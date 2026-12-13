@@ -172,12 +172,7 @@ softpc_machine_result softpc_machine_reset(softpc_machine *machine)
         }
         machine->hardware_initialized = 1;
     }
-    /* c_cpu_init creates the CCPU's per-thread simulation-stack facility.
-       It is an original machine-lifetime initialization, not a reset action:
-       repeating it leaks/replaces the TLS slot on every standalone start.
-       The executor that performs this first reset therefore owns the original
-       CPU context for the complete machine lifetime; later starts use the
-       original c_cpu_reset path only. */
+    /* Initialize original CPU fault state once; later cold runs use reset. */
     if (!machine->cpu_initialized) {
         /* CCPU owns the optional fault trace; the standalone machine owns its
            concrete stream rather than relying on a historical host logger. */
@@ -356,18 +351,6 @@ void softpc_machine_request_stop(softpc_machine *machine)
         (void)softpc_sb_midi_cancel();
         softpc_platform_request_executor_wake();
     }
-}
-
-void softpc_machine_executor_thread_enter(softpc_machine *machine)
-{
-    if (machine != NULL && machine->reset)
-        ccpu386newthread();
-}
-
-void softpc_machine_executor_thread_leave(softpc_machine *machine)
-{
-    if (machine != NULL && machine->reset)
-        ccpu386exitthread();
 }
 
 void softpc_machine_set_heartbeat(softpc_machine *machine, int enabled)

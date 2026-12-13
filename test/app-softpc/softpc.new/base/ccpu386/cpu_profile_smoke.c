@@ -252,6 +252,44 @@ static void hardware_acknowledgement(softpc_machine *machine)
     c_setEFLAGS(2);
 }
 
+static unsigned deepest_video_entry;
+
+static void observe_video_depth(void *unused, unsigned long depth,
+    const softpc_ccpu_entry *entry)
+{
+    (void)unused; (void)entry;
+    if (depth > deepest_video_entry) deepest_video_entry = depth;
+}
+
+static void video_reentry_capacity(softpc_machine *machine)
+{
+    /* Chain the real INT 10h vector. Re-enter teletype only for AH=0Ah,
+       nineteen times; cursor and other BIOS operations pass through. */
+    IU8 hook[] = {
+        0x80,0xfc,0x0a,0x75,0x10,
+        0x1e,0x50,0x31,0xc0,0x8e,0xd8,0xfe,0x0e,0x00,0x69,0x58,0x1f,
+        0x74,0x02,0xb4,0x0e,0x9c,0x9a,0,0,0,0,0xcf
+    };
+    const IU8 outer[] = {0xb8,0x41,0x0e,0xcd,0x10,0xeb,0xfe};
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    IU16 offset = sas_w_at(0x40), segment = sas_w_at(0x42);
+    hook[23] = offset; hook[24] = offset >> 8;
+    hook[25] = segment; hook[26] = segment >> 8;
+    assert(softpc_machine_write_physical(machine, 0x7000, hook, sizeof(hook)) == SOFTPC_MACHINE_OK);
+    assert(softpc_machine_write_physical(machine, 0x6000, outer, sizeof(outer)) == SOFTPC_MACHINE_OK);
+    sas_store(0x6900, 19);
+    sas_storew(0x40, 0x7000); sas_storew(0x42, 0);
+    assert(c_setCS(0) == 0 && c_setSS(0) == 0);
+    c_setEIP(0x6000); c_setESP(0x9000); c_setEFLAGS(2);
+    c_setEBX(7); c_setECX(1);
+    softpc_ccpu_lifecycle_observe(observe_video_depth, NULL);
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x6005) == SOFTPC_MACHINE_OK);
+    softpc_ccpu_lifecycle_observe(NULL, NULL);
+    CHECK(deepest_video_entry == 20 && sas_hw_at(0x6900) == 0);
+    CHECK(softpc_ccpu_lifecycle_depth() == 0);
+    sas_storew(0x40, offset); sas_storew(0x42, segment);
+}
+
 int main(void)
 {
     softpc_machine_options options = { "cpu-profile.img", NULL };
@@ -270,6 +308,7 @@ int main(void)
     write_protect();
     npx_acknowledgement();
     hardware_acknowledgement(machine);
+    video_reentry_capacity(machine);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(options.floppy_path));
     printf("SPC%u actual CPU dispatch/paging/NPX, 16 privilege gates: %d failures\n", profile486 ? 486 : 386, failures);

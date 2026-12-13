@@ -124,6 +124,12 @@ This restriction reflects original global CPU/device state, not a new machine
 lifecycle state. Internal non-owning driver wrappers serve serialized low-level
 tests, not an alternative application creation API.
 
+CCPU uses the original non-NT simulation and exception stacks, accessed only
+by that executor. The stack retains the previously supported 20-entry capacity.
+Compat observes the original recursion counter and requests outer unwind through
+the original unsimulate entry; it owns no duplicate CPU stack or depth state.
+The checkpoint observer binding remains executor-local and separate from CPU state.
+
 Compat's narrow CCPU ABI and host support declarations are internal contracts.
 Existing original declarations are reused where applicable; the narrow CPU
 contract avoids leaking original CPU macros into the VM adapter. Declaration

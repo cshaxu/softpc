@@ -72,21 +72,19 @@ static void check_observer_isolation(void)
 static void observe_entry(void *context, unsigned long depth, const softpc_ccpu_entry *entry)
 {
     (void)context; (void)entry;
-    assert(depth == 1u && ccpu386SimulateDepth() == 1);
+    assert(depth == 1u && softpc_ccpu_lifecycle_depth() == 1);
     assert(SetEvent(entered));
 }
 
 static DWORD WINAPI softpc_lifecycle_run(void *opaque)
 {
     softpc_machine *machine = (softpc_machine *)opaque;
-    assert(ccpu386SimulateDepth() == 0);
-    softpc_machine_executor_thread_enter(machine);
+    assert(softpc_ccpu_lifecycle_depth() == 0);
     softpc_ccpu_lifecycle_observe(observe_entry, NULL);
     softpc_machine_result result = softpc_machine_run(machine);
-    assert(ccpu386SimulateDepth() == 0);
+    assert(softpc_ccpu_lifecycle_depth() == 0);
     softpc_ccpu_lifecycle_observe(NULL, NULL);
     softpc_machine_set_heartbeat(machine, 0);
-    softpc_machine_executor_thread_leave(machine);
     InterlockedExchange(&softpc_lifecycle_result, (LONG)result);
     return 0u;
 }

@@ -130,3 +130,10 @@ proves the retained full map prevents actual high-port reads from consuming the
 slave PIC poll state. Existing low-port regressions alone did not distinguish the
 original mask. No mirror or non-mirror production change; the permanent regression
 covers generic I/O and CCPU dispatch. Next: MOV and simulation-context conditions.
+
+Round 10: [original simulation stack](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-10-original-simulation-stack)
+restores six original conditions and the non-NT stack, removing obsolete TLS
+registration and retaining the proven existing 20-entry capacity. Body totals
+decrease two points/18 lines; conditional totals decrease six points/12 lines.
+Large-five build, publication and complete regression passed. Next: complete
+the MOV minimum review, then remaining snapshot and initialization candidates.

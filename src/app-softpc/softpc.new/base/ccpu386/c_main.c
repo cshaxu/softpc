@@ -30,9 +30,10 @@ Actual worker routines are spun off elsewhere.
 #include  <bios.h>	/* need access to bop */
 #include  <debug.h>
 #include  <config.h>
-#if defined(NTVDM) || defined(SOFTPC_CCPU_TLS_SIMSTACK)
-#include <ntthread.h>
+#ifdef NTVDM
+#error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
+#line 36
 
 #include <c_main.h>	/* C CPU definitions-interfaces */
 #include <c_addr.h>
@@ -304,7 +305,7 @@ LOCAL BOOL quick_mode = FALSE;	/* true if no special processing (trap
    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
-#define FRAMES 9
+#define FRAMES 20
 
 /* keep track of each CPU recursion */
 GLOBAL IS32 simulate_level = 0;
@@ -736,11 +737,12 @@ IFN1(
 #line 767
 
    /* somewhere for exceptions to return to */
-#if defined(NTVDM) || defined(SOFTPC_CCPU_TLS_SIMSTACK)
-   setjmp(*ccpu386ThrdExptnPtr());
+#ifdef NTVDM
+#error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#error "Unsupported SoftPC mirror configuration: no CCPU TLS simulation stack"
+   setjmp(next_inst[simulate_level-1]);
 #endif
+#line 774
 
 #ifdef SYNCH_TIMERS
 #error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
@@ -4475,9 +4477,10 @@ LOCAL VOID
 #endif	/* PIG */
 #line 4683
 
-#if defined(NTVDM) || defined(SOFTPC_CCPU_TLS_SIMSTACK)
-      ccpu386InitThreadStuff();
+#ifdef NTVDM
+#error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
+#line 4687
 
       c_cpu_reset();
       SET_POP_DISP(0);
@@ -4638,11 +4641,12 @@ LOCAL VOID
 	 fprintf(stderr, "Stack overflow in host_simulate()!\n");
 
       /* Save current context and invoke a new CPU level */
-#if defined(NTVDM) || defined(SOFTPC_CCPU_TLS_SIMSTACK)
-      if ( setjmp(*ccpu386SimulatePtr()) == 0)
+#ifdef NTVDM
+#error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#error "Unsupported SoftPC mirror configuration: no CCPU TLS simulation stack"
+      if ( setjmp(longjmp_env_stack[simulate_level++]) == 0 )
 #endif
+#line 4843
 	 {
 	 in_C = 0;
 	 ccpu(FALSE);
@@ -4657,11 +4661,12 @@ LOCAL VOID
       {
       debug_exception_pending = FALSE;
 #line 4855
-#if defined(NTVDM) || defined(SOFTPC_CCPU_TLS_SIMSTACK)
-      ccpu386GotoThrdExptnPt();
+#ifdef NTVDM
+#error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#error "Unsupported SoftPC mirror configuration: no CCPU TLS simulation stack"
+      longjmp(next_inst[simulate_level-1], 1);
 #endif
+#line 4860
       }
 
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
@@ -4672,10 +4677,22 @@ LOCAL VOID
    GLOBAL VOID
    c_cpu_unsimulate IFN0()
       {
-#if defined(NTVDM) || defined(SOFTPC_CCPU_TLS_SIMSTACK)
-      ccpu386Unsimulate();
+#ifdef NTVDM
+#error "Unsupported SoftPC mirror configuration: NTVDM"
 #else
-#error "Unsupported SoftPC mirror configuration: no CCPU TLS simulation stack"
+      if (simulate_level == 0)
+         {
+	 fprintf(stderr, "host_unsimulate() - already at base of stack!\n");
+#ifndef	PROD
+#error "Unsupported SoftPC mirror configuration: !PROD"
+#endif	/* PROD */	 
+	 }
+      else
+	 {
+	 /* Return to previous context */
+	 in_C = 1;
+	 longjmp(longjmp_env_stack[--simulate_level], 1);
+	 }
 #endif
 #line 4887
       }

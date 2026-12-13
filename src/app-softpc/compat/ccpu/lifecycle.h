@@ -17,6 +17,8 @@ typedef void (*softpc_ccpu_checkpoint_observer)(void *context,
 void softpc_ccpu_lifecycle_observe(softpc_ccpu_checkpoint_observer observer,
     void *context);
 void softpc_ccpu_lifecycle_checkpoint(int halted, unsigned long trap);
+/* Executor-only access to the original CPU recursion depth. */
+long softpc_ccpu_lifecycle_depth(void);
 /* Resume only at an outer, previously captured entry on the executor.
  * CPU/device state must already be installed. No reset or new executor. */
 int softpc_ccpu_lifecycle_resume(const softpc_ccpu_entry *entry);
