@@ -367,3 +367,7 @@ removes a duplicate page assignment. All suites passed.
 Round 55 [CGA banks](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-55-cga-banks)
 verifies both CHAIN2 graphics banks against independent cell and
 rectangle expectations. All suites passed.
+
+Round 56 [Dirty alignment](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-56-dirty-alignment)
+restores the XP search and paint signatures, retaining one
+byte remainder in each dirty record. All suites passed.

@@ -677,10 +677,11 @@ static void verify_ega_dirty_alignment(void)
         assert(lib_memory_compare(complete, surface, size) == 0);
         /* A lone terminal group must not disappear through floor division;
            nor may clearing a shared row mark lose its next-row coverage. */
-        for (i = 0; i < 8; ++i) {
-            int row = i / 2;
+        for (i = 0; i < 12; ++i) {
+            int row = i / 3;
+            int column = i % 3 == 0 ? 0 : i % 3 == 1 ? 13 : columns - 1;
             int address = ((split % 2 && row >= 2 ? (row - 2) * stride :
-                origin + row * stride) + (i % 2 ? columns - 1 : 0)) % plane_limit;
+                origin + row * stride) + column) % plane_limit;
             EGA_planes[address * (split >= 4 ? 1 : 4)] ^= 0xff;
             lib_memory_set(video_copy, 0, 0x8000);
             video_copy[address >> 2] = 1;

@@ -3207,3 +3207,45 @@ and 17 checks passed. Both publications match SHA-256
 `762f186dedb57905d1e563e89cda1d63ab8c6c49d7643c2bb2c84f89750439ef`. Existing INIs and snapshots unchanged.
 202 necessary, 664 pending, 25 restored, 6 excluded and zero temporary identities.
 Next review covers EGA and VGA dirty record alignment and painter arguments.
+
+## Round 56: Dirty alignment
+
+Thirty frozen sites in gfx_updt.c. The ordinary search used to split
+a byte origin into quotient and remainder only to recombine them.
+The row record held a relative correction. Callers then had to
+supply a matching alignment again to both painters and both clears.
+Pass the byte address to the three-argument search. Store row & 3 in
+the existing v7frig member alongside row >> 2. V7 supplies the same
+remainder. The 16-byte aligned search already writes zero. Both XP
+paint expressions and signatures now work. Clear from floor of the
+first covered byte through ceiling of the exclusive end. Coalescing
+uses the first row while clearing still uses each individual record.
+No Compat callback can infer discarded row bits or fix a cleared mark.
+
+Paired controls restore XP searches, painter bodies and group-address
+inputs together. At stride 80 and origin 1 XP gives first pixel 1
+instead of 7. Zeroing the ordinary remainder reproduces it. Zeroing
+the V7 remainder loses a sparse change at address 81, pitch 82. XP
+paint and clear alone leave a mark at byte 1 for EGA. A separate VGA
+restore leaves the same mark on route 4. Extra noncrossing wrap and
+wrap-split runs pass with byte starts. Rounding either start down
+breaks pixel zero on route 2 or 3. The main old and new comparisons
+passed both CPUs, including an added interior byte at column 13
+alongside first and last columns, six routes, both scales, bank
+sizes, panning settings and all four origin residues.
+
+Restoring only painter interfaces gives 95 U0 and 339 lines. Also
+converting both ordinary and V7 search inputs to bytes gives 96 and
+334. Keep XP V7 group callers for now. Ordinary byte input with an
+extra local gives 94 and 331. Use the parameter itself for 94/330
+versus 104/369 before. NTVDM64 has XP arities and quarter-group
+clear semantics. Verify nonaligned origins there before considering
+shared changes. The separate V7 scan still needs review.
+
+Mirror +38/-39. Compat and other production unchanged. Tests +4/-3.
+480 paths, 88 different, +3197/-3492 in 861 U0 and 606 U3 give 6689 lines. Effective 855 U0, +3197/-2525 or 5722 lines. Ten fewer U0 and 39 fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`dfd6464574d6f4c6f837b7b60e140dc87d185203ec360b629835970e41f24c11`. Existing INIs and snapshots unchanged.
+207 necessary, 649 pending, 35 restored, 6 excluded and zero temporary identities.
+Next review compares V7 paired-row scanning with the ordinary byte search.

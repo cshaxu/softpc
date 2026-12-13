@@ -254,24 +254,23 @@ static	int	dirty_next=0;
 
 /* [5.2.2 INTERNAL PROCEDURE DEFINITIONS]				*/
 
-static	int	search_video_copy IFN4(int, start_line,
-	int, end_line, int, start_offset, int, alignment)
+static	int	search_video_copy IFN3(int, start_line,
+	int, end_line, int, start_offset)
 {
 #ifndef NEC_98
 	register	byte	*ptr,*k;
 	register	int	j;
-	int offset = (start_offset<<2) + alignment;
 	byte *vcopy,*end_ptr;
 
-	for (; start_line < end_line; start_line++, offset += get_offset_per_line())
+	for (; start_line < end_line; start_line++, start_offset += get_offset_per_line())
 	{
-		vcopy = &video_copy[offset>>2];
+		vcopy = &video_copy[start_offset>>2];
 		ptr = vcopy;
-		end_ptr = &video_copy[(offset+get_bytes_per_line()+3)>>2];
+		end_ptr = &video_copy[(start_offset+get_bytes_per_line()+3)>>2];
 		while (ptr < end_ptr && !*ptr) ptr++;
 		if(ptr >= end_ptr)continue;
 		/* Work out where in line we've reached */
-		j = (int)(ptr-vcopy)*4 - (offset & 3);
+		j = (int)(ptr-vcopy)*4 - (start_offset & 3);
 		if (j < 0) j = 0;
 		/*
 		 * Have found a dirty line. Find width
@@ -279,7 +278,7 @@ static	int	search_video_copy IFN4(int, start_line,
 		for ( k= end_ptr-1; *k == 0 ; k-- ) ; /* We know *ptr != 0, so k will stop at ptr */
 #ifdef VGG
 		add_dirty_rec(start_line, j,
-		              (int)(k-vcopy+1)*4-(offset & 3)-j, offset>>2,(offset & 3)-alignment);
+		              (int)(k-vcopy+1)*4-(start_offset & 3)-j, start_offset>>2,start_offset & 3);
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
@@ -337,7 +336,7 @@ static	int	v7_search_video_copy IFN3(int, start_line,
 			if (last > get_bytes_per_line()) last = get_bytes_per_line();
 			if (last > first)
 				add_dirty_rec(start_line+j,first,last-first,row_offset>>2,
-					(row_offset & 3)-(get_screen_start() & 3));
+					row_offset & 3);
 		}
 		/*
 		 * Don't clear out the marked area in case the plane wraps
@@ -395,7 +394,7 @@ static	int	search_video_copy_aligned IFN3(int, start_line,
 	return( get_dirty_rec_total() );
 }
 
-static	void	paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
+static	void	paint_records IFN2(int, start_rec, int, end_rec)
 {
 #ifndef NEC_98
 	register	DIRTY_PARTS	*i,*end_ptr;
@@ -457,7 +456,7 @@ static	void	paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 			cur_end = get_bytes_per_line();
 #ifdef VGG
 		if (cur_end > cur_start)
-			(*paint_screen)((dirty_vc_offset<<2) + dirty_frig + alignment + cur_start,
+			(*paint_screen)((dirty_vc_offset<<2) + dirty_frig + cur_start,
 			cur_start<<3, first_line, cur_end-cur_start,
 			last_line-first_line+1);
 #else
@@ -470,8 +469,8 @@ static	void	paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 	{
 		register byte *j,*end;
 #ifdef VGG
-		end = &video_copy[ i->video_copy_offset+((i->end+i->v7frig+alignment+3)>>2)];
-		j =  &video_copy[ i->video_copy_offset+((i->start+i->v7frig+alignment)>>2)];
+		end = &video_copy[ i->video_copy_offset+((i->end+i->v7frig+3)>>2)];
+		j =  &video_copy[ i->video_copy_offset+((i->start+i->v7frig)>>2)];
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
@@ -1887,14 +1886,14 @@ void	ega_wrap_split_graph_update IFN0()
 			next = 0;
 		}
 		else {
-			next = search_video_copy(0,screen_split,get_screen_start()>>2,get_screen_start() & 3);
+			next = search_video_copy(0,screen_split,get_screen_start());
 		}
-		next1 = search_video_copy(screen_split,(get_screen_height()/get_pc_pix_height()),0,0);
+		next1 = search_video_copy(screen_split,(get_screen_height()/get_pc_pix_height()),0);
 
 		if ( get_screen_start() + screen_split*get_offset_per_line() > EGA_PLANE_DISP_SIZE )
 			paint_wrapped_split(screen_split);
-		paint_records(0,next,get_screen_start() & 3);
-		paint_records(next,next1,0);
+		paint_records(0,next);
+		paint_records(next,next1);
 	}
 
 	clear_dirty();
@@ -1946,11 +1945,11 @@ void	ega_split_graph_update IFN0()
 
 		init_dirty_recs();
 
-		next = search_video_copy(0,screen_split,get_screen_start()>>2,get_screen_start() & 3);
-		next1 = search_video_copy(screen_split,screen_height,0,0);
+		next = search_video_copy(0,screen_split,get_screen_start());
+		next1 = search_video_copy(screen_split,screen_height,0);
 
-		paint_records(0,next,get_screen_start() & 3);
-		paint_records(next,next1,0);
+		paint_records(0,next);
+		paint_records(next,next1);
 	}
 
 	clear_dirty();
@@ -1962,7 +1961,7 @@ void	ega_split_graph_update IFN0()
 
 #ifdef VGG
 /* again v similar to ega version but works on 1 large plane instead of 4 */
-static	void	vga_paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
+static	void	vga_paint_records IFN2(int, start_rec, int, end_rec)
 {
 #ifndef NEC_98
 	register	DIRTY_PARTS	*i,*end_ptr;
@@ -2019,7 +2018,7 @@ static	void	vga_paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 		if (cur_end > get_bytes_per_line())
 			cur_end = get_bytes_per_line();
 		if (cur_end > cur_start)
-			(*paint_screen)((dirty_vc_offset<<2) + dirty_frig + alignment + cur_start,
+			(*paint_screen)((dirty_vc_offset<<2) + dirty_frig + cur_start,
 			cur_start, first_line, cur_end-cur_start,
 			last_line-first_line+1);
 	}
@@ -2027,8 +2026,8 @@ static	void	vga_paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 	for(i = &dirty[start_rec];i<end_ptr;i++)
 	{
 		register byte *j,*end;
-		end = &video_copy[ i->video_copy_offset+((i->end+i->v7frig+alignment+3)>>2)];
-		j =  &video_copy[ i->video_copy_offset+((i->start+i->v7frig+alignment)>>2)];
+		end = &video_copy[ i->video_copy_offset+((i->end+i->v7frig+3)>>2)];
+		j =  &video_copy[ i->video_copy_offset+((i->start+i->v7frig)>>2)];
 		do *j++ = 0; while(j<end);
 	}
 #endif  //NEC_98
@@ -2093,10 +2092,10 @@ void	vga_graph_update IFN0()
 						next = v7_search_video_copy(start_line,end_line,(get_screen_start()+start_line*opl)>>2);
 					else
 #endif /* VGG */
-						next = search_video_copy(start_line,end_line,(get_screen_start()+start_line*opl)>>2,get_screen_start() & 3);
+						next = search_video_copy(start_line,end_line,get_screen_start()+start_line*opl);
 				else
 					next = search_video_copy_aligned(start_line,end_line,(get_screen_start()+start_line*opl)>>2);
-				vga_paint_records(0,next,get_screen_start() & 3);
+				vga_paint_records(0,next);
 	
 #ifdef V7VGA
 		/*
@@ -2165,11 +2164,11 @@ void	vga_split_graph_update IFN0()
 
 		init_dirty_recs();
 
-		next = search_video_copy(0,screen_split,get_screen_start()>>2,get_screen_start() & 3);
-		next1 = search_video_copy(screen_split,screen_height,0,0);
+		next = search_video_copy(0,screen_split,get_screen_start());
+		next1 = search_video_copy(screen_split,screen_height,0);
 
-		vga_paint_records(0,next,get_screen_start() & 3);
-		vga_paint_records(next,next1,0);
+		vga_paint_records(0,next);
+		vga_paint_records(next,next1);
 	}
 
 	clear_dirty();
@@ -2226,12 +2225,12 @@ void	ega_graph_update IFN0()
 					else
 #endif /* VGG */
 						next = search_video_copy( start_line,
-								end_line, (get_screen_start()+start_line*opl) >> 2, get_screen_start() & 3 );
+								end_line, get_screen_start()+start_line*opl );
 				else
 					next = search_video_copy_aligned( start_line,
 								end_line, (get_screen_start()+start_line*opl) >> 2 );
 	
-				paint_records(0,next,get_screen_start() & 3);
+				paint_records(0,next);
 			}
 		}
 	}													/* Host updated EGA screen */
@@ -2315,10 +2314,10 @@ void	ega_wrap_graph_update IFN0()
 			 * Search video copy
 			 */
 
-			next = search_video_copy(0,ht1,get_screen_start()>>2,get_screen_start() & 3);
-			next1 = search_video_copy(ht1+1,(get_screen_height()/get_pc_pix_height()),wrapped_bytes>>2,wrapped_bytes & 3);
+			next = search_video_copy(0,ht1,get_screen_start());
+			next1 = search_video_copy(ht1+1,(get_screen_height()/get_pc_pix_height()),wrapped_bytes);
 
-			paint_records(0,next,get_screen_start() & 3);
+			paint_records(0,next);
 
 			/*
 			 * paint middle line anyway 'cos its too hard to work out whats happened
@@ -2336,15 +2335,15 @@ void	ega_wrap_graph_update IFN0()
 			 * now do wrapped area
 			 */
 
-			paint_records(next,next1,wrapped_bytes & 3);
+			paint_records(next,next1);
 			memset(&video_copy[(EGA_PLANE_DISP_SIZE-left_over)>>2],0,
 				(((EGA_PLANE_DISP_SIZE-left_over) & 3)+(left_over < bpl ? left_over : bpl)+3)>>2);
 			if (left_over < bpl)
 				memset(video_copy,0,(bpl-left_over+3)>>2);
 		}
 		else {
-			next = search_video_copy(0,(get_screen_height()/get_pc_pix_height()),get_screen_start()>>2,get_screen_start() & 3);
-			paint_records(0,next,get_screen_start() & 3);
+			next = search_video_copy(0,(get_screen_height()/get_pc_pix_height()),get_screen_start());
+			paint_records(0,next);
 		}
 	}
 
