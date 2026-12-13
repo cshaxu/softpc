@@ -584,3 +584,7 @@ replays the CRTC before restoring V7 write protection.
 Round 109 [VGA reset](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-109-vga-reset)
 reuses the XP VGA lifecycle and EB protection handler and
 removes the duplicate refresh before presentation rebuild.
+
+Round 110 [BIOS DAC width](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-110-bios-dac-width)
+resets V7 DAC width during existing BIOS mode setup and restores
+the XP default table loader. V86 text height still requires guest reads.

@@ -2424,11 +2424,16 @@ static void verify_default_dac_width(void)
             outb(0x3c4, 0xc1); outb(0x3c5, 0xa5);
             outb(0x3c4, 6); outb(0x3c5, enabled ? 0xea : 0xae);
             outb(0x3c4, index);
-            init_vga_dac(table);
+            if (table == 1) {
+                c_setAH(0x6f); c_setAL(5); c_setBX(0x63);
+            } else {
+                c_setAH(0); c_setAL(table == 0 ? 3 : 0x13);
+            }
+            BIOS[0x42u]();
+            assert(sequencer.address.as.abyte == 6);
+            assert(!sequencer.extensions_control.as_bfld.extension_enable);
             assert(DAC_data_bits == 6 && DAC_data_mask == 0x3f);
             assert(extensions_controller.dac_control.as.abyte == 0xa4);
-            assert(sequencer.address.as.abyte == index);
-            assert(sequencer.extensions_control.as_bfld.extension_enable == enabled);
             assert(DAC[7].red == 0x2a && DAC[7].green == 0x2a && DAC[7].blue == 0x2a);
             outb(0x3c8, 7); outb(0x3c9, 0xff);
             assert(DAC[7].red == 0x3f); /* Six-bit writes are masked too. */
@@ -2439,7 +2444,7 @@ static void verify_default_dac_width(void)
             assert(DAC[7].red == 0x81); /* Explicit eight-bit reentry survives. */
         }
     }
-    /* Exercise the actual BIOS mode-set caller, not only its table helper. */
+    /* Return from the explicit eight-bit palette to DOS text mode. */
     c_setAH(0); c_setAL(3); BIOS[0x42u]();
     assert(DAC_data_bits == 6 && DAC[7].red == 0x2a);
 }

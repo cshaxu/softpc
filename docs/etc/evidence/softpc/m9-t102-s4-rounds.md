@@ -5357,3 +5357,44 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `eae66a0a5ec45ad1b11e5440df18f9b5b9f133c32ca22238f9e0c18da3babe36`. Existing INIs and snapshots unchanged.
 463 necessary, 133 pending, 93 restored, 6 excluded and 202 temporary identities.
 Next review checks the BIOS default DAC width and V86 scan lines.
+
+## Round 110: BIOS DAC width
+
+Two identities in two files. The only production calls to
+init_vga_dac are the three branches of low_set_mode. The VGA path
+has already unlocked the extensions for all three tables. Set
+only C1 bit 0 to zero there via do_outb. The original sequence
+performs index selection and locking. This drops the entire
+nested unlock, save and restore and preserves the ordinary guest
+port route. The peer has the same old block and should test this
+at its VGA caller with GISP_SVGA excluded. The frozen vga_vide
+identity tracks the replacement at XP ega_vide.c line 523.
+
+Use BIOS modes 03h, V7 63h and 13h with extensions enabled and
+disabled on entry. Instrumented builds confirm tables 0, 1 and 2.
+All six palettes (4608 bytes) match between the prior and smaller
+repair on both CPUs, SHA-256
+`5dc42f4694cc3b8afc192778c682e341dc8ffbe99631794beff326a5ec2c80e0`.
+XP leaves width 8, mask FF and C1 A5 throughout. Both repairs
+produce 6, 3F and A4. Thus DAC7 2A is scaled to A8 instead of
+displayed as 2A. XP final SR index 6 and extensions disabled
+remain unchanged. Check explicit eight-bit reentry. This is
+the BIOS regression behind the earlier Win3.1 observation,
+not a new desktop run. Directly calling the loader with an
+arbitrary unlock state bypasses the production mode transition.
+
+In recalc_text, XP get_screen_height reads the physical display.
+Restoring XP alone fails BDA row count on both CPUs. The trapped
+mono or color CRTC can differ in both extent and multiplier.
+The late CR7 read follows row calculation and uses the fixed
+color port. Keep the three indexed reads, index restoration and
+existing XP rounding shared with the peer. Check 36 combinations
+per CPU with controlled virtual register responses.
+
+Compat and other production outside the mirror unchanged. Tests +9/-4.
+479 paths, 83 different, +2715/-3328 in 803 U0 and 583 U3 give 6043 lines. Effective 797 U0, +2715/-2361 or 5076 lines. Down zero U0 and twelve lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `fa90f5431c30c844952d3fb3d4ca3f3a3ac000567a32f8496b8f6f6ca62dc32d`. Existing INIs and snapshots unchanged.
+465 necessary, 131 pending, 93 restored, 6 excluded and 202 temporary identities.
+Next review checks V7 CPU addressing, display stride, pointers and preserved modes.

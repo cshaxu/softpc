@@ -469,6 +469,8 @@ void low_set_mode IFN1(int, mode)
         {
                 /* turn on extension registers */
                 do_outb(EGA_SEQ_INDEX, 6, 0xea);
+                do_outb(EGA_SEQ_INDEX, 0xc1, extensions_controller.dac_control.as.abyte & 0xfe);
+#line 524
 
                 if (mode < 0x46)
                 {
@@ -717,6 +719,7 @@ void recalc_text IFN1(int, height)
                 scan_lines = low | ((overflow & 2) << 7) | ((overflow & 0x40) << 3);
                 scan_lines = ((scan_lines + 1) << ((control >> 2) & 1)) + 1;
         }
+#line 790
         else
                 scan_lines = get_screen_height() + 1;
 
