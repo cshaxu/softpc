@@ -528,3 +528,7 @@ state from both SCPF snapshots while retaining the live IRQ backlog.
 Round 95 [DMA controller contracts](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-95-dma-controller-contracts)
 tests channel two through real format and readback and
 distinguishes fixed production channels from wider controller contracts.
+
+Round 96 [PIC snapshot state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-96-pic-snapshot-state)
+drops inactive PIC tracking from SCPG and verifies that
+withdrawing the final IRQ keeps the processor halted.

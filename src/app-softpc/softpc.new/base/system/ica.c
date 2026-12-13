@@ -1937,12 +1937,11 @@ softpc_device_pic_state *state;
 {
 	ADAPTER_STATE *source;
 	softpc_device_pic_adapter_state *target;
-	int adapter, line, depth;
+	int adapter, line;
 
 	for (adapter = 0; adapter < SOFTPC_DEVICE_PIC_COUNT; ++adapter) {
 		source = &adapter_state[adapter];
 		target = &state->adapter[adapter];
-		target->master = source->ica_master ? 1u : 0u;
 		target->sequence = sequence[adapter];
 		target->irr = source->ica_irr;
 		target->isr = source->ica_isr;
@@ -1953,40 +1952,22 @@ softpc_device_pic_state *state;
 		target->mode = source->ica_mode;
 		target->interrupt_line = source->ica_int_line;
 		target->cpu_interrupt = source->ica_cpu_int;
-		for (line = 0; line < SOFTPC_DEVICE_PIC_LINE_COUNT; ++line) {
+		for (line = 0; line < SOFTPC_DEVICE_PIC_LINE_COUNT; ++line)
 			target->count[line] = source->ica_count[line];
-			target->callback_parameter[line] = source->callback_parm[line];
-			target->isr_depth[line] = source->isr_depth[line];
-			for (depth = 0; depth <= SOFTPC_DEVICE_PIC_ISR_DEPTH; ++depth)
-				target->isr_progress[line][depth] =
-					source->isr_progress[line][depth];
-			for (depth = 0; depth < SOFTPC_DEVICE_PIC_ISR_DEPTH; ++depth)
-				target->isr_time_decay[line][depth] =
-					source->isr_time_decay[line][depth];
-		}
 	}
-	state->iret_hook_active = iretHookActive;
 }
 
-GLOBAL int
+GLOBAL void
 softpc_device_snapshot_restore_pic(state)
 const softpc_device_pic_state *state;
 {
 	ADAPTER_STATE *target;
 	const softpc_device_pic_adapter_state *source;
-	int adapter, line, depth;
+	int adapter, line;
 
 	for (adapter = 0; adapter < SOFTPC_DEVICE_PIC_COUNT; ++adapter) {
 		source = &state->adapter[adapter];
-		for (line = 0; line < SOFTPC_DEVICE_PIC_LINE_COUNT; ++line)
-			if (source->isr_depth[line] < 0 ||
-			    source->isr_depth[line] > SOFTPC_DEVICE_PIC_ISR_DEPTH)
-				return FALSE;
-	}
-	for (adapter = 0; adapter < SOFTPC_DEVICE_PIC_COUNT; ++adapter) {
-		source = &state->adapter[adapter];
 		target = &adapter_state[adapter];
-		target->ica_master = source->master ? TRUE : FALSE;
 		sequence[adapter] = source->sequence;
 		target->ica_irr = source->irr;
 		target->ica_isr = source->isr;
@@ -1997,21 +1978,9 @@ const softpc_device_pic_state *state;
 		target->ica_mode = source->mode;
 		target->ica_int_line = source->interrupt_line;
 		target->ica_cpu_int = source->cpu_interrupt;
-		for (line = 0; line < SOFTPC_DEVICE_PIC_LINE_COUNT; ++line) {
+		for (line = 0; line < SOFTPC_DEVICE_PIC_LINE_COUNT; ++line)
 			target->ica_count[line] = source->count[line];
-			target->callback_fn[line] = NO_ICA_CALLBACK;
-			target->callback_parm[line] = source->callback_parameter[line];
-			target->isr_depth[line] = source->isr_depth[line];
-			for (depth = 0; depth <= SOFTPC_DEVICE_PIC_ISR_DEPTH; ++depth)
-				target->isr_progress[line][depth] =
-					source->isr_progress[line][depth];
-			for (depth = 0; depth < SOFTPC_DEVICE_PIC_ISR_DEPTH; ++depth)
-				target->isr_time_decay[line][depth] =
-					source->isr_time_decay[line][depth];
-		}
 	}
-	iretHookActive = state->iret_hook_active;
-	return TRUE;
 }
 
 

@@ -14,7 +14,6 @@ enum {
     SOFTPC_DEVICE_DMA_PAGE_COUNT = 16,
     SOFTPC_DEVICE_PIC_COUNT = 2,
     SOFTPC_DEVICE_PIC_LINE_COUNT = 8,
-    SOFTPC_DEVICE_PIC_ISR_DEPTH = 3,
     SOFTPC_DEVICE_CMOS_SIZE = 64,
     SOFTPC_DEVICE_FDC_COMMAND_BYTES = 9,
     SOFTPC_DEVICE_FDC_RESULT_BYTES = 7,
@@ -158,27 +157,19 @@ void softpc_device_snapshot_capture_dma(softpc_device_dma_state *state);
 int softpc_device_snapshot_restore_dma(const softpc_device_dma_state *state);
 
 typedef struct softpc_device_pic_adapter_state {
-    uint32_t master;
     int32_t sequence;
     uint8_t irr, isr, imr, ssr;
     uint16_t base, hipri, mode;
     int32_t count[SOFTPC_DEVICE_PIC_LINE_COUNT];
     uint32_t interrupt_line, cpu_interrupt;
-    uint32_t callback_parameter[SOFTPC_DEVICE_PIC_LINE_COUNT];
-    int32_t isr_depth[SOFTPC_DEVICE_PIC_LINE_COUNT];
-    int32_t isr_progress[SOFTPC_DEVICE_PIC_LINE_COUNT]
-        [SOFTPC_DEVICE_PIC_ISR_DEPTH + 1];
-    int32_t isr_time_decay[SOFTPC_DEVICE_PIC_LINE_COUNT]
-        [SOFTPC_DEVICE_PIC_ISR_DEPTH];
 } softpc_device_pic_adapter_state;
 
 typedef struct softpc_device_pic_state {
     softpc_device_pic_adapter_state adapter[SOFTPC_DEVICE_PIC_COUNT];
-    uint16_t iret_hook_active;
 } softpc_device_pic_state;
 
 void softpc_device_snapshot_capture_pic(softpc_device_pic_state *state);
-int softpc_device_snapshot_restore_pic(const softpc_device_pic_state *state);
+void softpc_device_snapshot_restore_pic(const softpc_device_pic_state *state);
 
 typedef struct softpc_device_cmos_state {
     uint8_t bytes[SOFTPC_DEVICE_CMOS_SIZE];

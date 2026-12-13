@@ -286,7 +286,8 @@ softpc_device_archive *archive;
     if (!softpc_device_snapshot_restore_parallel_host(&archive->parallel_host))
         return FALSE;
     /* Register replay may change IRQ lines; restore saved PIC state last. */
-    return softpc_device_snapshot_restore_pic(&archive->pic);
+    softpc_device_snapshot_restore_pic(&archive->pic);
+    return TRUE;
 }
 
 /* The fixed snapshot types deliberately name every transferable field.  This
@@ -433,7 +434,6 @@ static const softpc_device_wire_field dma_fields[] = {
 };
 
 static const softpc_device_wire_field pic_adapter_fields[] = {
-    DEVICE_U32(softpc_device_pic_adapter_state, master),
     DEVICE_U32(softpc_device_pic_adapter_state, sequence),
     DEVICE_U8(softpc_device_pic_adapter_state, irr),
     DEVICE_U8(softpc_device_pic_adapter_state, isr),
@@ -444,15 +444,7 @@ static const softpc_device_wire_field pic_adapter_fields[] = {
     DEVICE_U16(softpc_device_pic_adapter_state, mode),
     DEVICE_U32(softpc_device_pic_adapter_state, count),
     DEVICE_U32(softpc_device_pic_adapter_state, interrupt_line),
-    DEVICE_U32(softpc_device_pic_adapter_state, cpu_interrupt),
-    DEVICE_U32(softpc_device_pic_adapter_state, callback_parameter),
-    DEVICE_U32(softpc_device_pic_adapter_state, isr_depth),
-    DEVICE_U32(softpc_device_pic_adapter_state, isr_progress),
-    DEVICE_U32(softpc_device_pic_adapter_state, isr_time_decay)
-};
-
-static const softpc_device_wire_field pic_fields[] = {
-    DEVICE_U16(softpc_device_pic_state, iret_hook_active)
+    DEVICE_U32(softpc_device_pic_adapter_state, cpu_interrupt)
 };
 
 static const softpc_device_wire_field cmos_fields[] = {
@@ -846,7 +838,6 @@ device_write_all(const softpc_device_archive *archive,
     if ((status = device_write_queue(archive, write, context)) != LIB_STATUS_OK) return status;
     WRITE_MAP(&archive->dma, dma_fields);
     for (index = 0u; index < SOFTPC_DEVICE_PIC_COUNT; ++index) WRITE_MAP(&archive->pic.adapter[index], pic_adapter_fields);
-    WRITE_MAP(&archive->pic, pic_fields);
     for (index = 0u; index < SOFTPC_DEVICE_PIT_COUNTER_COUNT; ++index) WRITE_MAP(&archive->pit.counter[index], pit_counter_fields);
     WRITE_MAP(&archive->pit, pit_fields); WRITE_MAP(&archive->cmos, cmos_fields); WRITE_MAP(&archive->fdc, fdc_fields);
     for (index = 0u; index < SOFTPC_DEVICE_HDD_DRIVE_COUNT; ++index) WRITE_MAP(&archive->hdd.drive[index], hdd_drive_fields);
@@ -876,7 +867,6 @@ device_read_all(softpc_device_archive *archive, softpc_snapshot_bytes_read read,
     if ((status = device_read_queue(archive, read, context)) != LIB_STATUS_OK) return status;
     READ_MAP(&archive->dma, dma_fields);
     for (index = 0u; index < SOFTPC_DEVICE_PIC_COUNT; ++index) READ_MAP(&archive->pic.adapter[index], pic_adapter_fields);
-    READ_MAP(&archive->pic, pic_fields);
     for (index = 0u; index < SOFTPC_DEVICE_PIT_COUNTER_COUNT; ++index) READ_MAP(&archive->pit.counter[index], pit_counter_fields);
     READ_MAP(&archive->pit, pit_fields); READ_MAP(&archive->cmos, cmos_fields); READ_MAP(&archive->fdc, fdc_fields);
     for (index = 0u; index < SOFTPC_DEVICE_HDD_DRIVE_COUNT; ++index) READ_MAP(&archive->hdd.drive[index], hdd_drive_fields);

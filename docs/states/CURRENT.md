@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P95 tests channel two through real format and readback and
-distinguishes fixed production channels from wider controller contracts.
+T102 S4 P96 drops inactive PIC tracking from SCPG and verifies that
+withdrawing the final IRQ keeps the processor halted.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 85 different, +2886/-3350 in 807 U0 and 585 U3 give 6236 lines.
+479 paths, 85 different, +2855/-3350 in 807 U0 and 585 U3 give 6205 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-400 necessary, 201 pending, 89 restored, 6 excluded and 201 temporary identities.
+405 necessary, 196 pending, 89 restored, 6 excluded and 201 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 87 U0 and 1015 lines below entry. P35 identifies six
+Raw totals are 87 U0 and 1046 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 801 U0, +2886/-2383 or 5269 lines.
-Next review traces PIC hook state, ICW sequence and delayed IRQs.
+after those exclusions is 801 U0, +2855/-2383 or 5238 lines.
+Next review checks CMOS clock conversion and PPI gate state.
 
 ## Recent M9 Closures
 

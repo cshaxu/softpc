@@ -223,6 +223,19 @@ static void finish_shadow(void *context, unsigned long depth,
     }
 }
 
+static void cancelled_halt(void *context, unsigned long depth,
+    const softpc_ccpu_entry *entry)
+{
+    checkpoint_probe *state = context;
+    assert(depth == 1u && entry->halted && c_getEIP() == 0x505u);
+    if (++state->calls == 1u) {
+        ica_hw_interrupt(ICA_MASTER, 5, 1);
+        ica_clear_int(ICA_MASTER, 5);
+    } else {
+        softpc_machine_request_stop(state->machine);
+    }
+}
+
 static void verify_reentry(void)
 {
     const unsigned char program[] = { 0xfa, 0xfb, 0x40, 0xfa, 0xf4 };
@@ -251,6 +264,16 @@ static void verify_reentry(void)
         assert(probe.calls == 1u);
         assert(((c_getEFLAGS() >> 8) & 1u) == !probe.entry.trap);
     }
+    /* With INTR withdrawn before the next sample, HLT must keep waiting. */
+    ica0_post(); ica1_post();
+    ica_outb(0x21u, 0xdfu);
+    c_setEFLAGS(0x202u);
+    probe.calls = probe.entry.trap = 0u;
+    softpc_ccpu_lifecycle_observe(cancelled_halt, &probe);
+    assert(softpc_ccpu_lifecycle_resume(&probe.entry));
+    softpc_ccpu_lifecycle_clear_exit();
+    softpc_ccpu_lifecycle_observe(NULL, NULL);
+    assert(probe.calls == 2u);
     c_setEFLAGS(2u);
     assert(softpc_machine_write_physical(probe.machine, 0x700u,
         program, sizeof(program)) == SOFTPC_MACHINE_OK);
@@ -424,7 +447,7 @@ static void verify_pic_initialization_archive(void)
         }
         saved = actual;
         saved.adapter[adapter].sequence = -1;
-        assert(softpc_device_snapshot_restore_pic(&saved));
+        softpc_device_snapshot_restore_pic(&saved);
         ica_outb(port + 1u, 0xffu); /* Power-on ignores data until ICW1. */
         softpc_device_snapshot_capture_pic(&actual);
         assert(actual.adapter[adapter].sequence == -1);
@@ -602,13 +625,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'F');
-    image_stream.bytes[3] = 'E';
+    assert(image_stream.bytes[3] == 'G');
+    image_stream.bytes[3] = 'F';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'F';
+    image_stream.bytes[3] = 'G';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
@@ -759,7 +782,7 @@ static void verify_controller_archives(void)
     ica_hw_interrupt(ICA_MASTER, 1u, 1);
     softpc_device_snapshot_capture_pic(&pic_saved);
     outb(0x21u, 0xffu);
-    assert(softpc_device_snapshot_restore_pic(&pic_saved));
+    softpc_device_snapshot_restore_pic(&pic_saved);
     softpc_device_snapshot_capture_pic(&pic_restored);
     assert(pic_restored.adapter[0].imr == pic_saved.adapter[0].imr);
     assert(pic_restored.adapter[0].irr == pic_saved.adapter[0].irr);

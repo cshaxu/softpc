@@ -4765,3 +4765,52 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `2e7c91fa21663ceb1cb1a59b5e06ab80bc5609ab10171ebe2dafa6c15d6e6124`. Existing INIs and snapshots unchanged.
 400 necessary, 201 pending, 89 restored, 6 excluded and 201 temporary identities.
 Next review traces PIC hook state, ICW sequence and delayed IRQs.
+
+## Round 96: PIC snapshot state
+
+Five pending identities in ica.c and a repeat of the P3 capability
+control. Both profiles pass checkpoint, IRQ, delayed IRQ and EOI
+with the old and reduced representations. Restoring XP hook support
+stops repeated guest IRQ0 delivery. CCPU never retires hook frames.
+The gate blocks depth increments, the non-BOP path never sets a
+hook bit, and no product device uses add_q_ev_int_action or calls
+action_interrupt directly. Reset invokes ica0_init and ica1_init,
+fixing adapter identities and clearing callbacks. Remove the unused
+hook mask, depth, progress, decay, callback parameter and role from
+the archive. No remaining PIC decode failure, so restore is void.
+
+XP has no checkpoint. Its function-local ICW phase is not available
+to capture. Omitting restoration fails the programmed vector base
+on both CPUs even with the phase assertion removed. The same IMR
+data port may expect ICW2, ICW3, ICW4 or OCW1. Replaying commands
+would clear live requests. The scan consumes IRR, IMR, ISR, priority
+and mode. Acknowledgement uses the vector base, cascade selection and
+per-line multiplicity. The asserted line and CPU latch determine
+whether an IMR write drops INTR. A single bit cannot represent
+multiple requests or distinguish a delayed line. NTVDM64 also masks
+DelayIrqLine during scan. XP without it exposes a pending request
+before the timed release. Deferring the entire raise would lose the
+guest-visible pending IRR and cancellation count.
+
+The older IRQ test masks the line before cancellation and passes
+without master withdrawal. StopDspTransfer and disk devices can
+clear it directly. The new test withdraws an unmasked IRQ during
+HLT with IF set. With XP on either CPU the next checkpoint leaves
+HLT. Rejecting a stale acknowledgement is too late. The master
+scan must retain other deliverable requests, which a blind host
+clear cannot decide.
+
+Both SCPF files have initialized roles and zero discarded tracking.
+Offline migration removes 586 bytes each. Source and SCPG each
+round-trip byte exactly with their own codecs on both CPU profiles.
+Repository and Win95 SCPG SHA-256 respectively
+5d41cae8c9044ad12a3327211730c5c84a3a0b2481046d0932b3da86985f6d25
+and ffb1df712ffb1286b9abf952eaa0d8c3aa9e025d185dc896cf909a7a6a76f637.
+
+Mirror +5/-36. Compat +4/-23. Machine +1/-1. Tests +28/-5.
+479 paths, 85 different, +2855/-3350 in 807 U0 and 585 U3 give 6205 lines. Effective 801 U0, +2855/-2383 or 5238 lines. Down zero U0 and 31 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `e498dbe6e9faa36c0c25cb197b03e39d7d38e9a4e909593e159bc7cb5a928970`. Existing INIs unchanged.
+405 necessary, 196 pending, 89 restored, 6 excluded and 201 temporary identities.
+Next review checks CMOS clock conversion and PPI gate state.
