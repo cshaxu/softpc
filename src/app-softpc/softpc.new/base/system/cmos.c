@@ -1173,8 +1173,7 @@ GLOBAL int
 softpc_device_snapshot_restore_cmos(state)
 const softpc_device_cmos_state *state;
 {
-	if (state->selected_index < 0 ||
-	    state->selected_index >= CMOS_SIZE ||
+	if ((unsigned)state->selected_index >= CMOS_SIZE ||
 	    state->cmos_count >= 18)
 		return FALSE;
 	memcpy(cmos, state->bytes, sizeof(cmos));

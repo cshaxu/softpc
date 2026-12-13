@@ -250,9 +250,8 @@ const softpc_device_fdc_state *state;
 	if (state->command_count > MAX_COMMAND_LEN ||
 	    state->result_count > MAX_RESULT_LEN ||
 	    state->drive_selected >= 4 ||
-	    state->ndma_count < 0 ||
-	    state->ndma_count > 8192 || state->ndma_sector_size < 0 ||
-	    state->ndma_sector_size > 8192)
+	    (unsigned)state->ndma_count > sizeof(fla_ndma_buffer) ||
+	    (unsigned)state->ndma_sector_size > sizeof(fla_ndma_buffer))
 		return FALSE;
 	memcpy(fdc_command_block, state->command, sizeof(fdc_command_block));
 	memcpy(fdc_result_block, state->result, sizeof(fdc_result_block));

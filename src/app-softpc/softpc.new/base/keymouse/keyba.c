@@ -2285,7 +2285,7 @@ const softpc_device_keyboard_state *state;
 {
 	static half_word pending[sizeof(state->anomalous_bytes)];
 	if (state->fifo_count > BUFF_6805_PMASK ||
-		state->held_count < 0 || state->held_count > HELD_EVENT_MAX ||
+		(unsigned)state->held_count > HELD_EVENT_MAX ||
 		state->anomalous_size > sizeof(pending) ||
 		state->scan_set < 1 || state->scan_set > 3) return FALSE;
 	key_set=state->scan_set; init_key_arrays();

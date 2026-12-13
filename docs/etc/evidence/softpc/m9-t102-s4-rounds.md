@@ -6967,3 +6967,24 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `c411b42b2e4f578d9909ad7f54f8cd7fb000f5b56637e78cf569e79602d5b103`. Both INIs and all three snapshots unchanged.
 894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
 Next review checks the unsigned device archive limits.
+
+## Round 152: Archive bounds
+
+Three private restore sites across three files, four ranges. These are
+SoftPC-only device state consumers, with no XP archive equivalent. Moving
+the checks to the decoder would leave direct in-memory restoration without
+the device limits. For each signed 32-bit value the negative half maps
+above INT32_MAX in unsigned arithmetic. Nonnegative inputs keep their
+value. Preserve inclusive FDC and keyboard capacities and exclusive CMOS
+size. Take both FDC limits from its byte array. No layout or format change.
+
+An isolated checkpoint fixture tried INT32_MIN, -1, 0, 1, maximum,
+maximum plus one and INT32_MAX for each field. All 28 decisions agree
+with the independent expected ranges on both SPC386 and SPC486 before
+and after. No performance claim. Same three XP insertion sites, two
+fewer added lines, no non-mirror production changes.
+479 paths, 84 different, +2623/-3286 in 821 U0 and 600 U3 give 5909 lines. Effective 815 U0, +2623/-2319 or 4942 lines. Cached build and repeat, stale timestamp
+rejection, 184 units, 15 integrations and 17 checks passed. Both
+EXEs match SHA-256 `24f33bdd6468aa94495fb06866a80953ef6376351d0c79cc3f64608830720928`. Both INIs and all three snapshots unchanged.
+894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
+Next review checks queue serialization and repeats the full projection.
