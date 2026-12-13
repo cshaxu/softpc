@@ -561,6 +561,7 @@ Return Value:
 
     MidiBuffer[NextData] = data;
     NextData++;
+    ToBufferIndex(NextData);
     BytesLeft--;
     if (!BytesLeft) return SendMidiRequest();
     return LIB_STATUS_OK;

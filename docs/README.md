@@ -1,6 +1,7 @@
 # Documentation Guide
 
-This is the sole documentation entry point.
+This is the sole documentation entry point. For an overview of the PC that
+SoftPC emulates and the role of the Windows host, see [Product Goal](design/GOAL.md).
 
 ## Task Reading Set
 

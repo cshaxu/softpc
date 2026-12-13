@@ -474,6 +474,17 @@ void SbApplyMixer(void)
 }
 
 
+void SbInitializeDMA(void)
+{
+        //
+        // Initialize DMA globals
+        //
+
+        pDmaAdp  = dmaGetAdaptor();
+        pDcp     = &pDmaAdp->controller[dma_physical_controller(SbDmaChannel)];
+        Chan     = dma_physical_channel(SbDmaChannel);
+}
+
 static lib_status DspScheduleCompletion(IU32 samples_minus_one)
 {
     lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
@@ -647,7 +658,6 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     DmaInfo.mode = state->dma_mode;
     DmaInfo.mask = state->dma_mask;
     memcpy(DspBuffer, state->buffer, sizeof(DspBuffer));
-    SbInitializeDMA();
     DspTransferQueued = DspTransferConsumed;
     DspCompletionEvent = 0;
     DspCompletionRate = DspCompletionChecks = 0;
@@ -673,13 +683,6 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
 
 Q_CALLBACK_FN __const__ softpc_event_sb_completion = DspCompleteBlock;
 
-
-void SbInitializeDMA(void)
-{
-    pDmaAdp = dmaGetAdaptor();
-    pDcp = &pDmaAdp->controller[dma_physical_controller(SbDmaChannel)];
-    Chan = dma_physical_channel(SbDmaChannel);
-}
 
 VOID
 DspReadStatus(

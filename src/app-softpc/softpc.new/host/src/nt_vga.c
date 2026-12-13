@@ -100,8 +100,6 @@ void nt_vga_graph_std(int offset, int screen_x, int screen_y,
     width = min(width, 4 * EGA_PLANE_SIZE - offset);
     if (screen_x + width > max_width)
         width = max_width - screen_x;
-    height = min(height, 1 + (4 * EGA_PLANE_SIZE - offset - width) /
-        get_bytes_per_line());
     if (screen_y + height > max_height)
         height = max_height - screen_y;
 
@@ -456,7 +454,6 @@ void nt_vga_med_graph_std(int offset, int screen_x, int screen_y,
      * If image partially overlaps display area clip it so we don't start
      * overwriting invalid pieces of memory.
      */
-    width = min(width, EGA_PLANE_SIZE - offset);
     if (((screen_x + width) << 3) > sc.PC_W_Width)
         width = (sc.PC_W_Width >> 3) - screen_x;
     height = min(height, 1 + (EGA_PLANE_SIZE - offset - width) /

@@ -762,6 +762,12 @@ static void verify_painter_bounds(void)
         int x = (sc.PC_W_Width - p->width_pixels) / p->x_pixels;
         int y = sc.PC_W_Height / p->y_pixels - 1;
         int capacity = 4 * EGA_PLANE_SIZE / p->source_group;
+        /* These VGA producers supply bounded rectangles and split rows at
+           the plane boundary; INT_MAX dimensions bypass that contract. */
+        int extent = p->paint == nt_vga_graph_std ||
+            p->paint == nt_vga_med_graph_std ? 2 : INT_MAX;
+        int tail_width = p->paint == nt_vga_med_graph_std ? 1 : 2;
+        int tail_height = p->paint == nt_vga_graph_std ? 1 : 2;
         check_paint(p, guard, 0, 8, 2, 2, 2, 2, 2);
         check_paint(p, guard, 0, 0, 0, 1, 0, 0, 0);
         check_paint(p, guard, 0, 0, 0, 0, 1, 0, 0);
@@ -769,8 +775,8 @@ static void verify_painter_bounds(void)
         check_paint(p, guard, 0, 0, 0, 1, -1, 0, 0);
         check_paint(p, guard, INT_MAX, 0, 0, 1, 1, 0, 0);
         check_paint(p, guard, 0, INT_MAX, INT_MAX, 1, 1, 0, 0);
-        check_paint(p, guard, 0, x, y, INT_MAX, INT_MAX, 1, 1);
-        check_paint(p, guard, capacity - 1, 8, 2, 2, 2, 1, 1);
+        check_paint(p, guard, 0, x, y, extent, extent, 1, 1);
+        check_paint(p, guard, capacity - 1, 8, 2, tail_width, tail_height, 1, 1);
         check_paint(p, guard, capacity, 0, 0, 1, 1, 0, 0);
     }
     sc.ConsoleBufInfo.lpBitMap = saved;

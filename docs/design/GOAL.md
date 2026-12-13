@@ -1,8 +1,13 @@
 # Product Goal
 
-SoftPC is a direct-launch, single-machine PC virtual machine built around the
-recovered original SoftPC machine. It is not an NTVDM host and does not expose
-DOS, WOW, BaseSrv, VDD, CSR, session, or product-service behavior.
+SoftPC is a standalone PC emulator. Each Windows host process manages one
+virtual PC. The recovered SoftPC core emulates the x86 CPU and
+devices. Guest software boots on that virtual hardware from a disk image.
+The host provides the [monitor console](UI.md#monitor) for controlling the
+virtual PC and a [debugger](UI.md#debugger) for inspecting its paused state.
+
+SoftPC does not host NTVDM or expose its DOS, WOW, BaseSrv, VDD, CSR,
+session, or product-service behavior.
 
 The executable has no command-line configuration surface. It loads the fixed
 `softpc.ini` next to itself, provides one fixed machine configuration, and

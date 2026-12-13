@@ -290,3 +290,164 @@ the supplied Windows 95 package. Both INIs unchanged. Passed all
 | Packaged snapshot | `cfb4e19a6470b6c6f4a8e1f6a379201ac353867c7f5b73bc1962eb13dacdb38b` |
 | Windows 95 snapshot | `789f45c87b9bd91722625bcbb7d9cce79910e69c3f74e00609ebc16a0c64090a` |
 | Windows 95 snapshot.1 | `15cdd5f930bbcee5e9df3a0bae1a996ce0d21f8303049147e19ee52a1a1ae7f7` |
+
+### S3 P2 remaining host points
+
+At f2293537 review the six outstanding S2 host probes by S9 U0.
+For nt_vga 2, 4 and 7 trace production register paths independently
+of direct painter fixtures. For nt_sbmid 15 and 30 distinguish buffer
+and device ownership from accidental diff alignment. Check the original
+subject of nt_sbdsp 28. Record a decision for each and recompute XP
+differences for any source change. No changes to reference trees.
+
+#### VGA scanout evidence
+
+At f2293537, instrument the x86 release vga-frame fixture in scratch.
+Reset the machine, select BIOS mode 13h, program the sequencer and CRTC
+through ports, and let host timer events call the selected update routine.
+Record source and destination clipping separately. No guest instructions
+or direct painter calls enter these observations.
+
+| S9 U0 | Observed production dispatch | Decision |
+| --- | --- | --- |
+| nt_vga 2 | A 1280 by 768 surface requested 640 by 384 source pixels at start 65535. All 384 rows survived. | Restore after the partial-update and boundary controls below. |
+| nt_vga 4 | Dirty records reached offsets 131056 and 131071 with widths 16 and 1 already. The full-frame reduction from 320 to 80 came from destination width. | Restore after bank and chain-transition controls below. |
+| nt_vga 5 | With start 65335 and stride 332 the medium painter reduced 200 source rows to 198 before doubling to 396. | Independent evidence for the source height limit. |
+| nt_vga 7 | With V7 sequential addressing, start 65535, stride 200 and 80 groups per row, the high painter reduced 400 rows to 328. The zero-start control at stride 160 kept 400. | Retain the height limit. |
+
+For a stable 256-colour mode set through the VGA ports, the byte-wide
+horizontal display count is halved and recalc_screen_params multiplies
+by at most eight. Thus the ordinary full-frame painter advances at most
+1016 bytes per row. With a 16-bit start and at most 384 visible source
+rows, the exclusive end is at most 455679 of 524288 bytes. This also
+covers full split segments starting at zero. Dirty records calculate
+their own origins from CRTC pitch, so the same start bound cannot be
+assumed for them. For point 4, paint_wrapped_split explicitly divides
+each row at the display bank boundary. Ordinary merged records cap the
+right edge at bytes per line, which alone gives no proof about the
+remaining plane width. Neither point changed the visible rectangle in
+the following matrix.
+
+#### VGA redraw comparison
+
+Use both chain 4 and unchained (sequencer register 4 set to 6), CRTC
+offsets 40, 41 and 42, starts 16, 17, 8192, 54000 and 56000, and either
+the default line compare or a split at scanline 200. Confirm ordinary,
+split, wrapped and wrapped split dispatch through update_alg.calc_update.
+After the initial refresh, write eight bytes on each of three rows via
+c_sas_store at A0000h plus start plus row times get_offset_per_line(),
+using values 31h, 32h and 33h. After timer delivery copy the 640 by 400
+indexed pixels, request screen_refresh_required(), tick again and compare
+every pixel. All 60 cases changed pixels during the incremental update.
+
+| Configuration | Different incremental and full frames |
+| --- | --- |
+| Current medium painter | 0 of 30 |
+| Current ordinary painter | 16 of 30 |
+| Ordinary scratch control using CRTC pitch for the positive stride check, height limit and row advance | 4 of 30, all wrapped without split |
+| Same control with paint_records passing cur_start in source pixels for these ordinary painter trials | 0 of 30 |
+
+At start 16 and offset 41, the ordinary painter advances 320 bytes
+while the dirty rows are 328 bytes apart. The full repaint places the
+second and third colours at host columns 16 and 32. The partial repaint
+omits them. The pitch control places both at column zero. XP also advances
+by bytes per line. The wrapped path uses the shared EGA conversion
+cur_start shifted left three bits. The second control isolates that
+conversion only for these trials. Other painters require their own units.
+Frame agreement alone cannot establish hardware fidelity. Track the
+separate rendering issue in the [review ledger](../states/TODO.md).
+
+#### P2 joint review and reductions
+
+The owner admitted all pending source and documentation changes together for
+large-five delivery. Review the three source files and five documentation
+files; include the updated mirror identity manifest and VGA test correction. README and Goal clarify
+the existing product boundary. Current records this admission. TODO preserves
+the independently reproduced pitch/partial-update issue without silently
+claiming its repair. No ring-buffer or initialization-wrapper prototype ships.
+
+For VGA #2, let B be bytes_per_line and O the CRTC pitch. For an in-range
+viewport and B <= O, the last dirty-record read is bounded by the viewport
+footprint S + H*O. For B > O, it is bounded by S + H*B. The ordinary display
+limits S <= 65535, H <= 384 and B <= 1016 give 455679 bytes, below 524288.
+For #4, in-plane dirty writes bound the final column by the remaining plane;
+merging later rows cannot enlarge that maximum beyond the first row's
+remaining extent. Wrapped rows split upstream. The separate height bound
+remains. These statements concern supported, in-range layouts, not arbitrary
+over-capacity CRTC states or complete hardware fidelity.
+
+The independently reviewed VGA probe records actual painter arguments after
+BIOS mode selection, register writes, memory writes and timer dispatch. The
+joint #2/#4 candidate passed 224 paired cases; 220 entered a target painter.
+Thirty additional pairs cover corrected bank/chain transitions and exact or
+near-capacity layouts. Requests match and no invalid extent was reported.
+Retain #7: sequential addressing at start 65535, stride 200, width 80 and
+400 rows requests endpoint 145415 in a 131072-group plane without that limit.
+The current bound reduces height to 328. Retain medium height fix #5 too.
+
+For MIDI #30, restore the XP ToBufferIndex after the short-message increment.
+That route has at most three bytes; SysEx returns through its separate bounded
+route, and restored parser state validates the short-message length. Thus
+modulo 4096 is an identity for valid input. This is source restoration, not
+a performance optimization. The separate ring prototype passed focused cases
+but added eleven U0 sites, more storage and measured fixture cost; it does not ship.
+
+For MIDI #15, failure cleanup belongs to the actual Compat/Lib output owner.
+Restoring InitializeMidi as a status-preserving Compat forwarding entry was
+compiled for both CPU profiles and passed the adapted Compat smoke. Across
+its three files it saves ten XP diff lines but adds four U0 sites and a
+permanent forwarding function. Retain the current direct initialization.
+The unrelated RestoreMidiNotes loop is not a reason to keep or restore that
+old failure-cleanup call; the old HMidiOut is not the current output owner.
+
+For DSP #28, place SbInitializeDMA at the XP initialization block with the
+original assignments and comment shape. Keep the unique standalone startup
+call. Remove its redundant snapshot call: dmaGetAdaptor returns the static
+adaptor; DMA archive restore mutates that object without reallocating it;
+the product uses the fixed VSB_DMA_CHANNEL. Tests selecting other channels
+explicitly bind them before use. No DMA algorithm or snapshot format changes.
+
+| Selected-body XP diff | Before U0 +/− U3 | After U0 +/− U3 |
+| --- | --- | --- |
+| host/src/nt_vga.c | 9 +29/-9 5 | 7 +26/-9 5 |
+| host/src/nt_sbmid.c | 34 +234/-385 12 | 33 +234/-384 12 |
+| host/src/nt_sbdsp.c | 87 +456/-925 35 | 87 +454/-920 36 |
+
+The fixed XP paired conditional projection excludes #error bodies and counts
+all retained text. Three fewer U0 sites and eleven fewer changed lines;
+one additional U3 hunk is alignment only. The resulting global baseline is
+894 U0, +3528/-3723 (7251 changed lines), 615 U3; 480 paths and 89 differing
+paths remain. Production worktree patch: three files, +12/-11. Counts measure
+XP differences, not production-code size.
+
+The first full unit run passed 181 of 182 tests. The remaining VGA fixture
+directly passed INT_MAX dimensions, outside the producer bounds above; the
+ordinary and medium painter arithmetic overflowed after the redundant clamps
+were removed. Its tail case also required an ordinary multi-row request past
+the final source byte and a medium row crossing the plane boundary. Keep
+the real source/host checks and other painters' independent cases. For these
+two painters, test destination-edge clipping with a bounded 2-by-2 request,
+the ordinary final source row with height one, and the medium final source
+column with width one. The medium multi-row height check remains. The full
+VGA fixture then passed. No production guards were added to satisfy synthetic
+inputs. Repeat the entire delivery qualification after this fixture correction.
+
+#### P2 delivery
+
+The corrected tree passed full cached x86 compilation and the unchanged repeat,
+including both supported CPU profiles. The timestamp gate accepted the current
+executable and rejected the preceding build. All 182 units and all 15 integration
+tests passed without skips, including native MIDI, desktop lifetime and both
+package-console modes. Fifteen of sixteen governance checks passed in the
+sandbox. The cleanup selftest was blocked only by EPERM while creating its
+temporary directory junction; its unmodified unsandboxed rerun passed.
+
+Published identical softpc32.exe files to the repository and supplied Windows 95
+packages. SHA-256: `b63669dbd35856ca228b08bcbd02b5d6ad9c3f08c4f5bce47f9e16a70f2d0392`.
+Both existing INIs remained byte-identical. No snapshot or guest medium changed.
+The four production/test paths have +20/-13 lines; three production paths
+account for +12/-11 and the VGA fixture +8/-2. The mirror reduction remains
+three U0 sites and eleven lines. All six host questions now have a retained
+or restored disposition above. T102/S3 remains open for owner review.
+Completed investigation scratch was removed after promoting its conclusions;
+the global build-residue check passed, retaining only the reusable caches.
