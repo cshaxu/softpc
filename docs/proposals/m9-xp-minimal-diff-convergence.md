@@ -564,3 +564,7 @@ the full ring while removing redundant controller state.
 Round 104 [BIOS video apertures](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-104-bios-video-apertures)
 verifies the BIOS text-page origins and limits, scroll fallback,
 CGA pixel stride and standalone teletype path.
+
+Round 105 [BIOS CHAIN2 writers](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-105-bios-chain2-writers)
+checks the CHAIN2 BIOS writers through INT 10h, including
+odd page strides, individual plane enables and protected writes.

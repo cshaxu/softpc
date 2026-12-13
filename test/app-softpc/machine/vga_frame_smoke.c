@@ -1911,6 +1911,45 @@ static void verify_chain4_mode2_planes(void)
     }
 }
 
+static void verify_bios_chain2_writers(void)
+{
+    extern void c_sas_storew(IU32, IU16);
+    c_setAH(0); c_setAL(3); BIOS[0x42]();
+    c_setAH(2); c_setBX(0x100); c_setDX(0); BIOS[0x42]();
+    for (unsigned mode = 0; mode < 3; ++mode)
+    for (unsigned planes = mode ? 15 : 3; planes; planes = mode == 2 && planes == 15 ? 4 : 0)
+    for (unsigned masked = 0; masked <= 1; ++masked)
+    for (unsigned odd = 0; odd <= 1; ++odd)
+    for (unsigned word_write = 0; word_write <= 1; ++word_write) {
+        outb(0x3c4, 2); outb(0x3c5, (IU8)planes);
+        video_gc(5, 0x10 | mode);
+        video_gc(8, masked ? 0x0f : 0xff);
+        assert(EGA_CPU.chain == CHAIN2);
+        /* BH selects page one. The guest BDA supplies its byte stride. */
+        c_sas_storew(0x44c, 0x1000 + odd);
+        setVideolatches(0x44332211);
+        lib_memory_set(EGA_planes + 0x4000, 0x55, 12);
+        c_setAH(word_write ? 9 : 10); c_setAL(0xaf); c_setBX(0x105); c_setCX(1);
+        BIOS[0x42]();
+        IU8 expected[12];
+        lib_memory_set(expected, 0x55, sizeof(expected));
+        for (unsigned i = 0; i <= word_write; ++i) {
+            unsigned cell = (odd + i) / 2, lane = (odd + i) % 2;
+            unsigned data = i ? 5 : 0xaf;
+            for (unsigned plane = lane; plane < 4; plane += 2) {
+                if (!(planes & (1u << plane))) continue;
+                unsigned latch = 0x11 * (plane + 1);
+                unsigned value = mode == 0 ? data : mode == 1 ? latch :
+                    (data & (1u << plane)) ? 0xff : 0;
+                if (masked) value = (value & 15) | (latch & 0xf0);
+                expected[8 * cell + plane] = (IU8)value;
+            }
+        }
+        assert(!lib_memory_compare(EGA_planes + 0x4000, expected, sizeof(expected)));
+    }
+    c_setAH(0); c_setAL(3); BIOS[0x42]();
+}
+
 static void verify_chain2_dirty_entries(void)
 {
     const unsigned offsets[] = { 0x100, 0x101, 0x107, 0x2100, 0xfffe, 0xffff };
@@ -3050,6 +3089,7 @@ int main(void)
     verify_bios_cga_pixel_handoff();
     verify_text_bios_aperture();
     verify_text_plane_handoff();
+    verify_bios_chain2_writers();
     verify_chain2_dirty_entries();
     const unsigned colour_resolution_failures = verify_colour_resolution_matrix(machine);
     verify_display_stride();

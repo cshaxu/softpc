@@ -5160,3 +5160,43 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `ffab18e18ab1d6fa3d2598c867a263cd005c224ca54f4103bf5ad13c8f1b5171`. Existing INIs unchanged.
 434 necessary, 166 pending, 89 restored, 6 excluded and 202 temporary identities.
 Next review checks CHAIN2 C fallback writers and their active dispatch.
+
+## Round 105: BIOS CHAIN2 writers
+
+Fifteen sites in two files. ega_write_routines_update selects BIOS
+callbacks independently of the generated SAS vector. Enter mode 3,
+set page one cursor to zero and select writes with sequencer 2,
+GC5 and GC8. AH09 uses the word callback and AH0A the byte callback.
+VID_LEN at 044C is guest writable. Its usual 1000h and a deliberate
+1001h reach both parities without injecting a handler. This verifies
+the guest interface, not frequency of odd page lengths in applications.
+
+On both CPUs check 32 combinations, comparing all twelve bytes
+including untouched lanes. A pair occupies eight bytes. An odd
+word crosses to the next even pair, while the high byte selects
+planes independently. All 30 one-site XP controls fail. The first
+two copy sites already fail text plane handoff. The other thirteen
+fail the new oracle, including Mode 2 plane 2 enabled alone.
+All fifteen corrections match the peer. They change only the
+wrong operand at each XP access. Pre-scaling the argument would
+also change the guest dirty address and leave the odd step wrong.
+
+Restore both files together and select SetBiosWrites using the
+current chain2_evid mode rather than its hardcoded copy index.
+Both CPUs lose the independent plane latches. For example 44332211
+with full plane enable and Mode 1 even byte must produce 11 and
+33 on planes 0 and 2. The candidate leaves 55 on plane 0 and
+writes 11 to plane 2. PLANES_ENABLED chooses one wplane pair for
+the generated path. Masked Mode 0 also yields 1F instead of 2F
+on an odd byte. Do not substitute this pair-specific interface.
+Copy alone already uses the selected pair, but swapping it to
+the other ABI would leave the XP handler table inconsistent and
+require new callback declarations and width adaptations.
+
+Mirror, Compat and machine unchanged. VGA tests +40/-0.
+479 paths, 85 different, +2763/-3348 in 807 U0 and 585 U3 give 6111 lines. Effective 801 U0, +2763/-2381 or 5144 lines. Down zero U0 and zero lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `cdc5f5907ba2b4b1c645f5e76c995b7c1cc26bdfecb46ba8f98d9620f34ce440`. Existing INIs unchanged.
+449 necessary, 151 pending, 89 restored, 6 excluded and 202 temporary identities.
+Next review checks rotation reset, read masks and VGA writer selection.
