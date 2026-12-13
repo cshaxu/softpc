@@ -1125,3 +1125,60 @@ a single adversarial translation sequence.
 
 All owned jobs are terminal; the owned scratch was removed after evidence
 promotion. The global build residue check passes. No unrelated change is staged.
+
+## Round 16: SAS restore length contract
+
+One body identity, ccpusas4.c#2, is reviewed further. This is another partial
+reduction, not a declaration that its whole adapter is minimal. XP has no
+snapshot adapter; the added restore check duplicated the configuration and
+length contract already established by its sole product caller.
+
+The actual chain is vm_driver_write_state -> softpc_snapshot_image_read ->
+softpc_ccpu_archive_read_core -> snapshot_read_sas. The driver supplies
+softpc_machine_memory_bytes. Machine memory_bytes is assigned once at creation;
+there is no production setter. The decoder compares both image memory length
+and page-type length against that configuration before allocating buffers.
+vm_driver_run resets the same machine before calling image/archive restore;
+sas_init uses that unchanged memory size. The other source of a valid archive
+is capture from those same live SAS globals. A search of all src/test users
+finds only archive_restore calling the mirror restore helper. Media changes
+do not change the machine's memory size.
+
+Private current/candidate archives in SPC386 and SPC486 delete only the three
+mirror comparison/failure lines and run the full checkpoint fixture. Both pass.
+The fixture now corrupts memory length and page-type length independently,
+checks rejection, and checks that no decoded buffers were allocated. A separate
+negative control removes the decoder's memory-length comparison while linked
+against the final mirror candidate. Both profiles fail the expected unallocated-buffer
+assertion. Thus the test observes the upstream contract, not an eventual read
+failure elsewhere. No malformed-input handling is moved to a new location.
+The real cross-process integration also attempts to load into a differently
+sized machine and verifies rejection while that machine remains stopped.
+
+Production removes the duplicate restore check, duplicate length calculation
+and constant-success return; the private ABI is void. The existing validated
+page-type length drives the copy. All original SAS memory, wrap and virtual
+selector behavior is unchanged. No new state, macro, fallback or alternative
+restore path is added. The format remains SCPC and existing image bytes remain
+unchanged. NTVDM64 has no corresponding standalone archive helper to adjust.
+The broader capture/restore adapter remains pending for minimum review.
+
+The final combined SPC386 checkpoint suite passes; formal tests exercise
+SPC486 and the existing both-profile units. Large five passes: full cached
+build/repeat, rejection of an older timestamp, 184 units, all 15 integrations,
+17 checks, and both publications. EXE SHA-256 at both destinations:
+`224af2761aff814f4ab6015e9dd42e02032d65bf432da5c3fc53f2796675eca6`.
+Both INIs and both current SCPC snapshots retain their pre-run hashes.
+
+Projection: 480 paths, 88 different, 891 U0, 612 U3,
++3432/-3707 = 7139 lines. One mirror point/file reviewed and reduced by seven
+added lines; zero whole points removed. Four source/test paths change +14/-20,
+net -6: mirror +2/-9, non-mirror production +4/-4, tests +8/-7. The projection
+uses the unchanged baseline and exclusions. Body identities stay 25 necessary,
+866 pending, six restored; temporary retention remains zero. Supplemental
+conditions stay twelve restored/two necessary. S4 cumulative body reduction
+is three points/112 lines. Next: remaining CPU/SAS adapter minimum and the
+other still-pending execution-state differences, not extra snapshot checking.
+
+Owned jobs are terminal and scratch was removed after evidence promotion.
+The global build residue check passes; no unrelated changes are included.

@@ -172,3 +172,10 @@ behavior retained. Both-profile candidate and negative controls, SCPC offline
 migration and large-five delivery pass. Fast TLB reconstruction remains an open
 minimum question; three partially reviewed body identities remain pending.
 Next: remaining SAS/CPU snapshot fields and validation contracts.
+
+Round 16: [SAS restore length contract](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-16-sas-restore-length-contract)
+removes seven mirror lines after proving the existing decoder and immutable
+machine configuration establish the copy sizes. Both-profile candidates and
+upstream negative controls, cross-process mismatch rejection and large-five
+delivery pass. No snapshot format or existing-image byte changes. The partial
+identity remains pending; remaining adapter minimum is the next review group.

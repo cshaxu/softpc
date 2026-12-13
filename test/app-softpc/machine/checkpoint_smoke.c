@@ -487,13 +487,14 @@ static void verify_snapshot_archive(void)
     assert(softpc_ccpu_archive_write_core(&image.ccpu,
         checkpoint_write_bytes, &stream) == LIB_STATUS_OK);
     assert(stream.byte_count != 0u);
-    stream.bytes[0] ^= 1u;
-    assert(softpc_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
-        checkpoint_read_bytes,
-        &stream) == LIB_STATUS_INVALID_ARGUMENT);
-    assert(decoded.memory == NULL && decoded.page_types == NULL &&
-        decoded.tlb_page_index == NULL);
-    stream.bytes[0] ^= 1u;
+    for (index = 0; index <= 4; index += 4) {
+        stream.offset = 0u; stream.bytes[index] ^= 1u;
+        assert(softpc_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
+            checkpoint_read_bytes, &stream) == LIB_STATUS_INVALID_ARGUMENT);
+        assert(decoded.memory == NULL && decoded.page_types == NULL &&
+            decoded.tlb_page_index == NULL);
+        stream.bytes[index] ^= 1u;
+    }
     stream.offset = 0u;
     assert(softpc_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
         checkpoint_read_bytes,

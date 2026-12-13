@@ -136,10 +136,10 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     lib_u32 index;
 
     if (archive == NULL || !archive->valid || archive->memory == NULL ||
-        archive->page_types == NULL || archive->tlb_page_index == NULL ||
-        !softpc_ccpu_snapshot_restore_sas(&archive->sas, archive->memory,
-            archive->page_types))
+        archive->page_types == NULL || archive->tlb_page_index == NULL)
         return 0;
+    softpc_ccpu_snapshot_restore_sas(&archive->sas, archive->memory,
+        archive->page_types);
     c_setCPL(0);
     c_setCR0(archive->registers.cr0); c_setCR2(archive->registers.cr2); c_setCR3(archive->registers.cr3);
     c_setEAX(archive->registers.eax); c_setECX(archive->registers.ecx);

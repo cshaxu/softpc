@@ -159,7 +159,7 @@ IFN3(
    memcpy(snapshot_page_types, memory_type, required_page_type_bytes);
 }
 
-GLOBAL IBOOL
+GLOBAL VOID
 softpc_ccpu_snapshot_restore_sas
 IFN3(
    const softpc_ccpu_sas_state *, state,
@@ -167,16 +167,9 @@ IFN3(
    const IU8 *, snapshot_page_types
 )
 {
-   IU32 required_page_type_bytes;
-
-   required_page_type_bytes = (IU32)((Length_of_M_area + NOWRAP_PROTECTION) >> 12);
-   if (state->memory_bytes != (IU32)Length_of_M_area ||
-       state->page_type_bytes != required_page_type_bytes)
-      return FALSE;
    memcpy(Start_of_M_area, snapshot_memory, state->memory_bytes);
-   memcpy(memory_type, snapshot_page_types, required_page_type_bytes);
+   memcpy(memory_type, snapshot_page_types, state->page_type_bytes);
    SasWrapMask = state->wrap_mask;
-   return TRUE;
 }
 
 #ifndef EGATEST
