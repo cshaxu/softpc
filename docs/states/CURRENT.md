@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P50 unifies completion and cancellation cleanup and removes duplicate
-closed-stream rejection. All suites passed.
+T102 S4 P51 restores the XP CleanUpWave entry and reset sequence at sound teardown.
+All suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3223/-3539 in 876 U0 and 610 U3 give 6762 lines.
+480 paths, 88 different, +3229/-3514 in 872 U0 and 611 U3 give 6743 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-159 necessary, 710 pending, 22 restored, 6 excluded and zero temporary identities.
+161 necessary, 706 pending, 24 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 18 U0 and 489 lines below entry. P35 identifies six
+Raw totals are 22 U0 and 508 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 870 U0, +3223/-2572 or 5795 lines.
-Next review covers XP CleanUpWave and standalone sound termination.
+after those exclusions is 866 U0, +3229/-2547 or 5776 lines.
+Next review covers PCM park and resume, speaker gain and mixer updates.
 
 ## Recent M9 Closures
 

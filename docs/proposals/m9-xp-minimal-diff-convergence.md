@@ -347,3 +347,7 @@ All suites passed.
 Round 50 [DMA retirement](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-50-dma-retirement)
 unifies completion and cancellation cleanup and removes duplicate
 closed-stream rejection. All suites passed.
+
+Round 51 [Wave cleanup](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-51-wave-cleanup)
+restores the XP CleanUpWave entry and reset sequence at sound teardown.
+All suites passed.

@@ -504,6 +504,37 @@ Return Value:
     return TRUE;
 }
 
+VOID
+CleanUpWave(
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function cleans up the dsp process.
+
+Arguments:
+
+    None.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    //
+    // stop any active threads
+    //
+
+    bDspReset = TRUE;
+    bExitDMAThread = TRUE;
+    ResetDSP();
+}
+
 static lib_status DspScheduleCompletion(IU32 samples_minus_one)
 {
     IU32 delay = (1000u * (samples_minus_one + 1) / DspOutputRate + 1) * 1000u;

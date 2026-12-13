@@ -2999,3 +2999,39 @@ and 17 checks passed. Both publications match SHA-256
 `8cfaa78614f095ce0b261abfed4ce9dbfd2a0c4ec1ece17d7561bf1b70a1628c`. Existing INIs and snapshots unchanged.
 159 necessary, 710 pending, 22 restored, 6 excluded and zero temporary identities.
 Next review covers XP CleanUpWave and standalone sound termination.
+
+## Round 51: Wave cleanup
+
+Seven frozen sites across nt_sbdsp.c and nt_sb.c. XP SbTerminate uses
+SbCloseDevices to reach CleanUpWave behind a second devices-active
+flag. Here machine destroy, reset and platform shutdown call SbTerminate
+on the executor. Use the existing attachment test and XP header
+declaration. Restore CleanUpWave through ResetDSP. The full reset now
+uses P50 retirement with close, clears the partial reset pulse and
+resets the DSP command machines before port disconnect. New attachment
+initializes these again before port use. No extra device flag or worker.
+
+Isolated SPC386 and SPC486 links ran commands, DMA and archive on
+the previous and restored paths. Skipping bExitDMAThread leaves activity
+after failed destruction and retry in verify_sb_ports. The existing
+test covers retained RAM, second detach, reattachment and an unfinished
+pulse. Full XP cleanup fails at DspBuffer = NULL on both targets. The
+array supplies DMA capture and archive storage. It has no VirtualAlloc
+owner. No allocated WaveHdrs, WaveBlockSizes or six worker events exist.
+Restoring those resources in Compat solely to release them creates
+a second lifetime. NTVDM64 actually allocates the wave storage and
+retains that tail. The standalone queue needs the callback address in
+compat/devices/archive.c for SB_COMPLETION, unlike XP's worker.
+
+The separate close after detach is unchanged. A failed destruction
+can leave a stream for a later detached retry. This does not prove
+that two close calls within one termination are required. Track that
+question with the MIDI result and disconnection sites.
+
+Mirror +32/-1. Compat, other production and tests unchanged.
+480 paths, 88 different, +3229/-3514 in 872 U0 and 611 U3 give 6743 lines. Effective 866 U0, +3229/-2547 or 5776 lines. Four fewer U0 and 19 fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`21bf443d5e21b132b6891bd3c8f917b3d7671351b624f4ae39605f380f99611d`. Existing INIs and snapshots unchanged.
+161 necessary, 706 pending, 24 restored, 6 excluded and zero temporary identities.
+Next review covers PCM park and resume, speaker gain and mixer updates.

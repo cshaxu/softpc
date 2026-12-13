@@ -241,7 +241,7 @@ Return Value:
     IU32 i;
     lib_status pcm_status, midi_status;
     if (bSBAttached) {
-        StopDspTransfer(TRUE);
+        CleanUpWave();
         for (i = 0; i < sizeof(SbPorts) / sizeof(SbPorts[0]); ++i)
             io_disconnect_port(SbPorts[i], SNDBLST_ADAPTER);
     }
