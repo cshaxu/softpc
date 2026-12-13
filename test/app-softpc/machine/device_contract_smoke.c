@@ -436,57 +436,65 @@ static void sb_start(unsigned count, int automatic)
 
 static void verify_sb_block(void)
 {
-    static const unsigned lengths[] = { 32, 700, 65536 };
-    unsigned direction, length, i;
+    static const struct {
+        unsigned length, queries, increment;
+    } blocks[] = {
+        {32, 0, 2}, {700, 0, 43}, {65536, 0, 4096},
+        {1024, 1, 256}, {1025, 1, 512}, {1025, 256, 5},
+        {700, 11, 63}, {700, 701, 0}
+    };
+    unsigned direction, block, i;
     sys_addr actual_address;
     word actual_count;
     SbDmaChannel = 1;
     SbInitializeDMA();
     for (direction = 0; direction != 2; ++direction)
-    for (length = 0; length != sizeof(lengths) / sizeof(lengths[0]); ++length) {
+    for (block = 0; block != sizeof(blocks) / sizeof(blocks[0]); ++block) {
+        unsigned length = blocks[block].length;
         IU16 start = direction ? 1 : 0xfffe;
         outb(0x0c, 0); dma_word(2, start); dma_word(3, 0x1234);
         outb(0x83, 2); outb(0x0b, (half_word)(0x49 | direction * 0x20));
         outb(0x0a, 1);
-        for (i = 0; i < lengths[length]; ++i) {
+        for (i = 0; i < length; ++i) {
             IU16 address = (IU16)(direction ? start - i : start + i);
             unsigned char sample = (unsigned char)(i * 7 + 3);
             c_sas_PWS(0x20000u + address, &sample, 1);
         }
         StopDspTransfer(TRUE); TimeConstant = 0xa6;
-        DspNumberDmaQueries = 0;
+        DspNumberDmaQueries = blocks[block].queries;
         sb_pcm_budget = 0;
-        sb_start(lengths[length] - 1, 0);
+        sb_start(length - 1, 0);
         assert(DspGetStatus() == LIB_STATUS_OK && sb_pcm_count == 0);
-        assert(DspVirtualInc == lengths[length] / 16);
+        assert(DspNumberDmaQueries == 0 && DspVirtualInc == blocks[block].increment);
         /* Modify the source after capture: pending PCM must remain frozen. */
-        for (i = 0; i < lengths[length]; ++i) {
+        for (i = 0; i < length; ++i) {
             IU16 address = (IU16)(direction ? start - i : start + i);
             unsigned char zero = 0;
             c_sas_PWS(0x20000u + address, &zero, 1);
         }
         sb_pcm_count = 0; sb_pcm_budget = 7;
         assert(DspServiceTransfer() == LIB_STATUS_OK && sb_pcm_count == 7 && !bWriteBurstStarted);
+        assert(DspVirtualInc == blocks[block].increment);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == start && actual_count == 0x1234);
         assert(DspServiceTransfer() == LIB_STATUS_OK && sb_pcm_count == 7);
-        sb_pcm_budget = lengths[length];
+        sb_pcm_budget = length;
         assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted);
-        assert(sb_pcm_count == lengths[length]);
-        for (i = 0; i < lengths[length]; ++i)
+        assert(sb_pcm_count == length && DspVirtualInc == blocks[block].increment);
+        for (i = 0; i < length; ++i)
             assert(sb_pcm_bytes[i] == (lib_u8)(i * 7 + 3));
-        assert(DspServiceTransfer() == LIB_STATUS_OK && sb_pcm_count == lengths[length]);
+        assert(DspServiceTransfer() == LIB_STATUS_OK && sb_pcm_count == length);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == start && actual_count == 0x1234);
         outb(0x0a, 5);
-        sb_start(lengths[length] - 1, 0);
+        sb_start(length - 1, 0);
         assert(DspGetStatus() == LIB_STATUS_OK && sb_pcm_count == 0);
         outb(0x0a, 1);
         /* Neither XP terminal count may start a block after unmasking. */
         outb(0x0c, 0);
         dma_word(3, direction ? 0xffff : 0);
         sb_pcm_budget = 7;
-        sb_start(lengths[length] - 1, 0);
+        sb_start(length - 1, 0);
         assert(DspServiceTransfer() == LIB_STATUS_OK && sb_pcm_count == 0);
         StopDspTransfer(TRUE);
     }

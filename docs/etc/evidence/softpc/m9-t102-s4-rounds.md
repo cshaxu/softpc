@@ -2523,3 +2523,51 @@ and 17 checks passed. Both publications match SHA-256
 `df6c800fa7499fab401105bf306c27255a87a384547724ff1208a720d7bd60dd`. Existing INIs and snapshots unchanged.
 109 necessary, 766 pending, 16 restored, 6 excluded and zero temporary identities.
 Next review covers XP DspProcessBlock and per-block virtual DMA increments.
+
+## Round 40: XP block processing
+
+Eleven frozen sites in one file, plus a fresh reachability check of
+excluded #86. The prior code reimplemented XP's once-per-block math in
+DmaDataToDsp and called the partial queue pump DspProcessBlock. Restore
+the actual XP function and calculation from the pinned blob. Input is
+the captured transfer length, in 1..65536, representable by XP LONG.
+Keep the mode for this block. Service handles a partial enqueue exactly
+once per attempt and arms only after the full prefix has been accepted.
+The former result and burst-ready check after successful pumping was
+redundant. No helper, alternative queue, new state or wire change.
+
+The original WaveBlockSizes index requires a populated header ring.
+XP's ReleaseSemaphore and Sleep(0) hand off to another thread. There
+is no such consumer here. The executor starts block processing directly.
+A blocking wait for another burst would prevent its own continuation.
+Compat provides ordered PCM acceptance and lacks guest DMA mode and
+query history. No host conversion can recover decrement and 16-bit
+wrapping from a linear span. Private contiguous SAS and increment-only
+controls both fail PCM byte comparison on both profiles. Changing the
+source after capture also verifies the lifetime of the copied block.
+
+Both x86 profiles pass sb-commands, sb-dma and sb-archive with P39 and
+the restored calculation. Eight sizes/query pairs in both directions
+include zero queries, the 1024/1025 boundary, both limits, truncation to
+zero and the full 65536 bytes. Skipping query reset or changing the
+threshold fails. The first partial-write check missed a later retry
+that recomputed the increment. Check again at full acceptance. Both
+profiles now reject that control. Retaining XP's four unused locals
+produces identical 30525-byte objects to omitting them on each profile.
+
+Revisit P35 after restoring the signature. Reintroducing #86 now
+compiles, but both private links fail on GenerateHdrs. Restoring it too
+attempts pointer assignment to the fixed array. The snapshot copies the
+full array independently of native resources. No worker caller appeared.
+The exclusion still matches the frozen payload. NTVDM64 retains the XP
+worker-side calculation and separately computes increments for its PCM
+path. Reuse the XP calculation once per accepted block there only after
+confirming worker selection. Do not import either worker or a second pump.
+
+Mirror +98/-37. Compat and other production unchanged. Test +22/-14.
+480 paths, 88 different, +3277/-3567 in 881 U0 and 610 U3 give 6844 lines. Effective 875 U0, +3277/-2600 or 5877 lines. Five U0 and 85 lines removed relative to XP.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`45e9685402083a43850efb89d984f3b4c214ecf16b3c63b09593372833bc09a9`. Existing INIs and snapshots unchanged.
+112 necessary, 760 pending, 19 restored, 6 excluded and zero temporary identities.
+Next review covers the remaining DMA data layout, mode and readiness obligations.

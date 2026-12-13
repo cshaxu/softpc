@@ -315,7 +315,7 @@ GetWaveOutPosition(
     );
 
 VOID AutoInitEoiHook(int IrqLine, int CallCount);
-static lib_status DspProcessBlock(void);
+VOID DspProcessBlock(DSP_MODE Mode);
 static lib_status DspPrepareOutput(void);
 static lib_status DspArmCompletion(void);
 static void DspCancelTransfer(void);
@@ -344,12 +344,24 @@ lib_status DspServiceTransfer(void)
     if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
     if (DspOutputSuspended || bDspPaused || !bDspActive || DspTransferSize == 0 || DspCompletionEvent != 0)
         return LIB_STATUS_OK;
-    DspTransferStatus = DspProcessBlock();
-    if (DspTransferStatus == LIB_STATUS_OK && bWriteBurstStarted) {
-        DspTransferStatus = DspArmCompletion();
-        if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
-            ExitAutoMode();
+    while (DspTransferQueued < DspTransferSize) {
+        IU32 count = DspTransferSize - DspTransferQueued;
+        lib_u32 accepted = 0;
+        lib_status status;
+        if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
+            count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
+        status = softpc_sb_pcm_write(DspBuffer + DspTransferQueued, count, &accepted);
+        DspTransferQueued += accepted;
+        if (status == LIB_STATUS_LIMIT_EXCEEDED) return LIB_STATUS_OK;
+        if (status != LIB_STATUS_OK) {
+            DspTransferStatus = status;
+            return status;
+        }
     }
+    bWriteBurstStarted = TRUE;
+    DspTransferStatus = DspArmCompletion();
+    if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
+        ExitAutoMode();
     return DspTransferStatus;
 }
 
@@ -1484,7 +1496,6 @@ Return Value:
     StartingDmaAddr = DmaInfo.addr;
     StartingDmaCount = DmaInfo.count;
     DspTransferSize = SBBlockSize + 1;
-    DspTransferMode = Mode;
     SbAnswerDMAPosition = SBBlockSize > 0xff;
     address = StartingDmaAddr;
     for (i = 0; i < DspTransferSize; ++i) {
@@ -1492,23 +1503,7 @@ Return Value:
         address = (IU16)(address + ((DmaInfo.mode & 0x20) ? -1 : 1));
     }
 
-    if (DspNumberDmaQueries == 0) {
-        DspVirtualInc = DspTransferSize >> 4;
-    } else {
-        DspVirtualInc = DspTransferSize / DspNumberDmaQueries;
-        if (DspTransferSize > 0x400) {
-            if (DspVirtualInc < 5) DspVirtualInc = 5;
-            else if (DspVirtualInc > 0x200) DspVirtualInc = 0x200;
-        } else if (DspVirtualInc > DspTransferSize / 4) {
-            DspVirtualInc = DspTransferSize / 4;
-        }
-    }
-    DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
-                                        // need to fall back to original value.
-
-    dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
-    DspNumberDmaQueries = 0;
-    DspServiceTransfer();
+    DspProcessBlock(Mode);
 }
 
 VOID
@@ -2321,22 +2316,88 @@ Return Value:
     return (mmResult == MMSYSERR_NOERROR);
 }
 
+VOID
+DspProcessBlock(
+    DSP_MODE Mode
+    )
 
-static lib_status DspProcessBlock(void)
+/*++
+
+Routine Description:
+
+    This function processes a single block of data as defined by the SB block
+    transfer size.
+
+Arguments:
+
+    PreviousHeader - specifies the index of previous header
+
+    TotalNumberOfHeaders - specifies the total number of header prepared.
+
+    BlockSIze - specifies the DSP block transfer size
+
+Return Value:
+
+    None.
+
+--*/
+
 {
-    while (DspTransferQueued < DspTransferSize) {
-        IU32 count = DspTransferSize - DspTransferQueued;
-        lib_u32 accepted = 0;
-        lib_status status;
-        if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
-            count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
-        status = softpc_sb_pcm_write(DspBuffer + DspTransferQueued, count, &accepted);
-        DspTransferQueued += accepted;
-        if (status == LIB_STATUS_LIMIT_EXCEEDED) return LIB_STATUS_OK;
-        if (status != LIB_STATUS_OK) return status;
+    ULONG i;
+    ULONG size;
+    LONG leftToPlay;
+    USHORT dmaVirtualStart;       // what the app thinks the addr is for this transfer
+    ULONG dmaSize;                // the size of the DMA memory-1
+
+    DspTransferMode = Mode;
+    leftToPlay = DspTransferSize;
+
+    //
+    // Compute virtual incr between dma queries.  It is based on the number of queries
+    // made by app while playing previous SBBlocksize samples.
+    //
+
+    if (DspNumberDmaQueries == 0) {
+        DspVirtualInc = leftToPlay >> 4;
+    } else {
+        DspVirtualInc = leftToPlay / DspNumberDmaQueries;
+        if (leftToPlay > 0x400) {
+
+            //
+            // Try to limit the virtual incr such that it won't be too small and too big.
+            // Note, the incr is dynamic.  It will be adjusted based on real sound playing
+            // rate.
+            //
+
+            if (DspVirtualInc < 5) {
+                DspVirtualInc = 5;
+            } else if (DspVirtualInc > 0x200) {
+                DspVirtualInc = 0x200;
+            }
+        } else {
+
+            //
+            // For small block, we will not do any real sound position queries.  So, the
+            // virtual incr is totally based on the data we got from playing last block samples.
+            //
+
+            if (DspVirtualInc > ((ULONG)leftToPlay / 4)) {
+                DspVirtualInc = (ULONG)leftToPlay / 4;
+            }
+        }
     }
-    bWriteBurstStarted = TRUE;
-    return LIB_STATUS_OK;
+
+    DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
+                                        // need to fall back to original value.
+
+    dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
+    DspNumberDmaQueries = 0;            // Reset number queries for current block.
+
+    //
+    // Now we are ready to queue samples to mm drivers.
+    //
+
+    DspServiceTransfer();
 }
 
 VOID

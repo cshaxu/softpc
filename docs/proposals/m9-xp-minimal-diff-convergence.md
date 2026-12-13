@@ -302,3 +302,8 @@ Round 39 [DMA block entry](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-39-
 restores XP's VOID DMA interface, EOI location, reset and
 count checks. One successful capture starts delivery. Full cached build
 and all suites passed.
+
+Round 40 [XP block processing](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-40-xp-block-processing)
+restores XP DspProcessBlock and its virtual DMA increment
+algorithm. Only the PCM service retries partial submissions.
+Full cached build and all suites passed.
