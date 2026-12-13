@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P89 keeps period state local to the calibrator and discards
-old CPU work once at the first timestamp.
+T102 S4 P90 removes two added separators and verifies conversion widths
+with queued delays, capture and pending rate changes.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 85 different, +2930/-3351 in 808 U0 and 588 U3 give 6281 lines.
+479 paths, 85 different, +2928/-3351 in 808 U0 and 588 U3 give 6279 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-380 necessary, 232 pending, 87 restored, 6 excluded and 192 temporary identities.
+385 necessary, 227 pending, 87 restored, 6 excluded and 192 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 86 U0 and 970 lines below entry. P35 identifies six
+Raw totals are 86 U0 and 972 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 802 U0, +2930/-2384 or 5314 lines.
-Next review traces conversion bounds through queue consumers.
+after those exclusions is 802 U0, +2928/-2384 or 5312 lines.
+Next review checks queue archive initialization and ownership.
 
 ## Recent M9 Closures
 

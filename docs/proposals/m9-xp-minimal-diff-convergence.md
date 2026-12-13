@@ -504,3 +504,7 @@ polling a masked keyboard response. Keep both one-line changes.
 Round 89 [Calibration window](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-89-calibration-window)
 keeps period state local to the calibrator and discards
 old CPU work once at the first timestamp.
+
+Round 90 [Queue conversions](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-90-queue-conversions)
+removes two added separators and verifies conversion widths
+with queued delays, capture and pending rate changes.

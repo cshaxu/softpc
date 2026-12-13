@@ -1309,7 +1309,6 @@ calc_q_inst_for_time IFN1(IU32, time)
 	
 	/* first adjust us -> jumps */
 	jumps = ((uint64_t)time * jumpRestart) / usecPerIJC;
-
 	if (jumps > ((uint64_t)UINT32_MAX * ideal_q_rate) / real_q_rate)
 		return UINT32_MAX;
 
@@ -1342,7 +1341,6 @@ calc_q_time_for_inst IFN1(IU32, inst)
 	
 	/* remove fine scaling */
 	jumps = ((uint64_t)inst * ideal_q_rate) / real_q_rate;
-
 	if (jumps > ((uint64_t)UINT32_MAX * jumpRestart) / usecPerIJC)
 		return UINT32_MAX;
 

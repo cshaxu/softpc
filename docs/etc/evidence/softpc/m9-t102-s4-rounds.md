@@ -4519,3 +4519,46 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `1f5bbfaa6a73ac32c06f8cce7a288615b5e379974fc95a7d9addbf5b8d1ec1c1`. Existing INIs and snapshots unchanged.
 380 necessary, 232 pending, 87 restored, 6 excluded and 192 temporary identities.
 Next review traces conversion bounds through queue consumers.
+
+## Round 90: Queue conversions
+
+Eight sites in quick_ev.c. Restore each XP edit independently and
+compare against the current and whitespace-only candidates on both
+CPUs. Use controlled rates with real queue operations. The peer
+has no equivalent non-NT queue body.
+
+At 500000 instructions per 50000 us following fine calibration,
+the 7000 us keyboard delay requires 70000 instructions. XP's narrow
+fine product yields 1280. Inverse scaling of 67400 instructions
+must save 6740 us but the XP product saves 727. For the last nine
+instructions XP reports nine us. Only one us remains at the queue's
+minimum resolution. A drop to 100 instructions per 50000 us then
+rounds the positive countdown to zero without the forward minimum.
+The CCPU heartbeat only dispatches on decrement from a nonzero value.
+
+A single DSP block can request 16 seconds through DspScheduleCompletion
+(62735 samples at 3921 Hz). Exercise that delay with controlled
+250 and 300 instructions/us. The original first product produces
+778774528 instead of 4000000000. Truncating the inverse intermediate
+before rescaling gives 934529400 instead of the counter maximum.
+Removing saturation yields 505032704. The products must widen before
+the multiply. The public 32-bit queue and CCPU counters need no change.
+
+Separate caller issue. Schedule 1 and 7 ms, cancel the first after
+0.5 ms. XP delete_event applies the time-to-instruction function to
+a count and its inverse to a delay. At the initial rate this leaves
+60050 instead of 650 instructions. At ten instructions/us it leaves
+5000 instead of 65000. Reversing the two calls in isolation gives
+both expected values. Successively cancelling two 1 ms heads before
+a 7 second delay also reaches the initial saturation path. Restoring
+the direct XP inverse wraps to 2704032804. The corrected caller gives
+700000. Revisit both fallback expressions and inverse saturation with
+this caller. Do not use arbitrary direct test inputs alone as proof.
+
+Mirror -2. Other production unchanged. Tests +30.
+479 paths, 85 different, +2928/-3351 in 808 U0 and 588 U3 give 6279 lines. Effective 802 U0, +2928/-2384 or 5312 lines. Down zero U0 and two lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `8a242667a969650187aa6f7db7fb50d3affa72a374f4d704c367b6b3adee7a15`. Existing INIs and snapshots unchanged.
+385 necessary, 227 pending, 87 restored, 6 excluded and 192 temporary identities.
+Next review checks queue archive initialization and ownership.

@@ -95,6 +95,35 @@ static Q_CALLBACK_FN decode(unsigned long id)
     return id == 1 ? callback : NULL;
 }
 
+static void verify_queue_conversions(void)
+{
+    Q_EVENT_SNAPSHOT_STATE state;
+    Q_EVENT_SNAPSHOT_ENTRY entry;
+    unsigned tick;
+    q_event_init();
+    for (tick = 0; tick <= FIRSTFEW; ++tick) sample(500000, 50000);
+    assert(add_q_event_t(callback, 7000, 1) != 0);
+    assert(countdown == 70000);
+    countdown -= 2600;
+    q_event_snapshot_capture(&state, &entry, NULL, encode);
+    assert(state.quick_delay_us == 6740);
+    countdown = 9;
+    q_event_snapshot_capture(&state, &entry, NULL, encode);
+    assert(state.quick_delay_us == 1);
+    sample(100, 50000);
+    assert(countdown == 1);
+
+    /* A long DSP block can fit at one host rate and exceed the
+       instruction counter at the next sample. */
+    q_event_init();
+    for (tick = 0; tick < FIRSTFEW; ++tick) sample(50000000, 200000);
+    assert(add_q_event_t(callback, 16000000, 1) != 0);
+    assert(countdown == 4000000000u);
+    sample(60000000, 200000);
+    assert(countdown == UINT32_MAX);
+    q_event_init();
+}
+
 static void verify_calibrated_archive(void)
 {
     Q_EVENT_SNAPSHOT_STATE state;
@@ -150,6 +179,7 @@ int main(void)
     Q_EVENT_SNAPSHOT_ENTRY entries[2];
     unsigned long count, hash[HASH_SIZE];
     verify_calibration();
+    verify_queue_conversions();
     verify_calibrated_archive();
     first.func = second.func = callback;
     first.handle = 1; second.handle = 17;
