@@ -692,3 +692,6 @@ three-byte replay writer across keys and pedals.
 Round 136 [Private MIDI output](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-136-private-midi-output)
 returns pending submission to the MIDI module.
 Only the running transition and guest parser enter the sender.
+
+Round 137 [PIT trigger](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-137-pit-trigger)
+reuses the XP mode decoder and omits unused waveform repetition.

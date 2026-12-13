@@ -35,20 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P136 returns pending submission to the MIDI module.
-Only the running transition and guest parser enter the sender.
+T102 S4 P137 reuses the XP mode decoder and omits unused waveform repetition.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2619/-3268 in 795 U0 and 576 U3 give 5887 lines.
+479 paths, 83 different, +2610/-3268 in 795 U0 and 576 U3 give 5878 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 578 necessary, 5 pending, 107 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 99 U0 and 1364 lines below entry. P35 identifies six
+Raw totals are 99 U0 and 1373 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 789 U0, +2619/-2301 or 4920 lines.
-Next review checks PIT action identities, mode-derived trigger and waveform fields.
+after those exclusions is 789 U0, +2610/-2301 or 4911 lines.
+Next review checks prior write state and gate continuation.
 
 ## Recent M9 Closures
 

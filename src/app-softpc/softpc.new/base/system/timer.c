@@ -2501,10 +2501,9 @@ LOCAL unsigned long snapshot_timer_state_id(SNAPSHOT_TIMER_STATE_FUNCTION state)
 LOCAL unsigned long snapshot_timer_action_id(SNAPSHOT_TIMER_ACTION action)
 {
     unsigned long id;
-    if (action != NULL)
-        for (id = 1; id < sizeof(snapshot_actions) / sizeof(snapshot_actions[0]); ++id)
-            if (action == snapshot_actions[id].wait || action == snapshot_actions[id].gate)
-                return id;
+    for (id = 0; id < sizeof(snapshot_actions) / sizeof(snapshot_actions[0]); ++id)
+        if (action == snapshot_actions[id].wait || action == snapshot_actions[id].gate)
+            return id;
     return 0;
 }
 
@@ -2575,12 +2574,10 @@ softpc_device_pit_counter_state *saved;
     saved->saved_count = counter->saveCount;
     saved->guesses_per_host_tick = counter->guessesPerHostTick;
     saved->guesses_so_far = counter->guessesSoFar;
-    saved->trigger = counter->trigger;
     saved->gate = counter->gate;
     saved->waveform_low = counter->out.clocksAtLoLogicLevel;
     saved->waveform_high = counter->out.clocksAtHiLogicLevel;
     saved->waveform_start_level = counter->out.startLogicLevel;
-    saved->waveform_repeats = counter->out.repeatWaveForm;
 }
 
 LOCAL int
@@ -2589,11 +2586,15 @@ COUNTER_UNIT *counter;
 const softpc_device_pit_counter_state *saved;
 {
     unsigned long state_count = sizeof(snapshot_states) / sizeof(snapshot_states[0]);
+    unsigned long count = sizeof(snapshot_actions) / sizeof(snapshot_actions[0]);
+    unsigned long wait = saved->action_on_wait_complete, gate = saved->action_on_gate_enabled;
 
     if (saved->mode < INT_ON_TERMINALCOUNT || saved->mode > HW_TRIG_STROBE ||
         saved->read_load < LATCH || saved->read_load > RL_LMSB ||
         saved->state == 0 || saved->state >= state_count ||
-        saved->state_prior_wait >= state_count || saved->state_on_gate >= state_count)
+        saved->state_prior_wait >= state_count || saved->state_on_gate >= state_count ||
+        wait >= count || (wait && !snapshot_actions[wait].wait) ||
+        gate >= count || (gate && !snapshot_actions[gate].gate))
         return FALSE;
     counter->m = saved->mode;
     counter->bcd = saved->bcd;
@@ -2617,26 +2618,17 @@ const softpc_device_pit_counter_state *saved;
     counter->saveCount = saved->saved_count;
     counter->guessesPerHostTick = saved->guesses_per_host_tick;
     counter->guessesSoFar = saved->guesses_so_far;
-    counter->trigger = saved->trigger;
+    pcu = counter;
+    setTriggerCond();
     counter->gate = saved->gate;
     counter->out.clocksAtLoLogicLevel = saved->waveform_low;
     counter->out.clocksAtHiLogicLevel = saved->waveform_high;
     counter->out.startLogicLevel = saved->waveform_start_level;
-    counter->out.repeatWaveForm = saved->waveform_repeats;
     counter->state = snapshot_states[saved->state];
     counter->statePriorWt = snapshot_states[saved->state_prior_wait];
     counter->stateOnGate = snapshot_states[saved->state_on_gate];
-    {
-        unsigned long wait = saved->action_on_wait_complete;
-        unsigned long gate = saved->action_on_gate_enabled;
-        unsigned long count = sizeof(snapshot_actions) / sizeof(snapshot_actions[0]);
-        if (wait >= count || (wait && !snapshot_actions[wait].wait))
-            return FALSE;
-        counter->actionOnWtComplete = snapshot_actions[wait].wait;
-        if (gate >= count || (gate && !snapshot_actions[gate].gate))
-            return FALSE;
-        counter->actionOnGateEnabled = snapshot_actions[gate].gate;
-    }
+    counter->actionOnWtComplete = snapshot_actions[wait].wait;
+    counter->actionOnGateEnabled = snapshot_actions[gate].gate;
     snapshot_timer_rebase(counter, saved->activation_age_microseconds);
     return TRUE;
 }
@@ -2670,8 +2662,7 @@ const softpc_device_pit_state *state;
     more_timer_mult = state->more_timer_multiple;
     timer_multiple_delay = state->timer_multiple_delay;
     active_int_event = state->active_interrupt_event;
-    host_timer2_waveform(timers[2].delay, timers[2].out.clocksAtLoLogicLevel,
-        timers[2].out.clocksAtHiLogicLevel, timers[2].out.startLogicLevel,
-        timers[2].out.repeatWaveForm);
+    host_timer2_waveform(0, timers[2].out.clocksAtLoLogicLevel,
+        timers[2].out.clocksAtHiLogicLevel, timers[2].out.startLogicLevel, NOREPEAT);
     return TRUE;
 }

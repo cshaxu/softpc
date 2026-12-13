@@ -328,10 +328,9 @@ typedef struct softpc_device_pit_counter_state {
     int32_t microtick, time_frig;
     uint16_t saved_count;
     int32_t guesses_per_host_tick, guesses_so_far;
-    int32_t trigger;
     uint16_t gate;
     int32_t waveform_low, waveform_high;
-    int32_t waveform_start_level, waveform_repeats;
+    int32_t waveform_start_level;
 } softpc_device_pit_counter_state;
 
 typedef struct softpc_device_pit_state {

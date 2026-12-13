@@ -133,7 +133,7 @@ The checkpoint observer binding remains executor-local and separate from CPU sta
 CPU snapshots retain the debug registers and pending exception, but not the
 derived breakpoint tables. Register installation and task-switch local-enable
 clearing rebuild those tables through the original setup_breakpoints entry.
-The current SCPT snapshot encoding omits duplicate tables, redundant saved
+The current SCPU snapshot encoding omits duplicate tables, redundant saved
 trap and unconnected host virtual-selector fields. The DSP restores its
 EOI hook from auto mode, activity from the open output rate and
 position eligibility from the captured block length. It stores command
@@ -153,8 +153,10 @@ VGA snapshots preserve the effective display mask after reset, clock and
 attribute writes. SR0 reads always return 3. V7 register 83h aliases
 the attribute index. Restore CRTC before applying V7 write protection.
 Drive identity comes from the slot at attachment. PIT restore reuses
-the time sources bound by timer initialization. It carries the live
-IRQ backlog across execution boundaries. PIC restore keeps the ICW
+the time sources bound by timer initialization and selects the trigger
+from the programmed mode. The speaker uses the low and high clock
+counts. The timer carries the live IRQ backlog across execution
+boundaries. PIC restore keeps the ICW
 sequence and live registers. Adapter roles are fixed at reset and
 the CCPU has no active IRET hook stack. The RTC rebuilds time
 conversions from register B, and the PPI derives both input levels

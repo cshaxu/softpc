@@ -37,7 +37,7 @@ static void verify_read_only_time(softpc_machine *machine,
     outb(0x42u, 0x0au);
     softpc_device_snapshot_capture_pit(&before);
     assert(before.counter[2].gate == GATE_SIGNAL_LOW);
-    assert(!before.counter[2].waveform_repeats);
+    assert(before.counter[2].waveform_low == 0 && before.counter[2].waveform_high == -1);
     outb(0x61u, 0u);
     original_irq = ica_hw_interrupt_func;
     ica_hw_interrupt_func = count_irq;
@@ -98,6 +98,29 @@ static void verify_read_only_time(softpc_machine *machine,
     ica_hw_interrupt_func = original_irq;
 }
 
+static void verify_half_write(softpc_machine *machine)
+{
+    softpc_device_pit_state saved, expected, actual;
+    unsigned mode;
+
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    outb(0x61u, 0u);
+    for (mode = 0; mode < 8; ++mode) {
+        outb(0x43u, (half_word)(0xb0u | (mode << 1)));
+        outb(0x42u, 0x34u);
+        softpc_device_snapshot_capture_pit(&saved);
+        outb(0x42u, 0x12u);
+        softpc_device_snapshot_capture_pit(&expected);
+        outb(0x43u, mode == 1 || mode == 5 ? 0xb6u : 0xb2u);
+        assert(softpc_device_snapshot_restore_pit(&saved));
+        outb(0x42u, 0x12u);
+        softpc_device_snapshot_capture_pit(&actual);
+        assert(actual.counter[2].initial_count == expected.counter[2].initial_count);
+        assert(actual.counter[2].state == expected.counter[2].state);
+        assert(actual.counter[2].action_on_gate_enabled == expected.counter[2].action_on_gate_enabled);
+    }
+}
+
 int main(void)
 {
     const char *path = "softpc-pit-smoke.img";
@@ -116,6 +139,7 @@ int main(void)
     for (mode = 0u; mode < sizeof(modes) / sizeof(modes[0]); ++mode)
         for (index = 0u; index < sizeof(divisors) / sizeof(divisors[0]); ++index)
             verify_read_only_time(machine, divisors[index], modes[mode]);
+    verify_half_write(machine);
     softpc_machine_destroy(machine);
     assert(softpc_test_remove_image(path));
     return 0;

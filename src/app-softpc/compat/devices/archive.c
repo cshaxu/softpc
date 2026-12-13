@@ -649,10 +649,10 @@ static const softpc_device_wire_field pit_counter_fields[] = {
     DEVICE_U32(softpc_device_pit_counter_state, microtick), DEVICE_U32(softpc_device_pit_counter_state, time_frig),
     DEVICE_U16(softpc_device_pit_counter_state, saved_count), DEVICE_U32(softpc_device_pit_counter_state, guesses_per_host_tick),
     DEVICE_U32(softpc_device_pit_counter_state, guesses_so_far),
-    DEVICE_U32(softpc_device_pit_counter_state, trigger), DEVICE_U16(softpc_device_pit_counter_state, gate),
+    DEVICE_U16(softpc_device_pit_counter_state, gate),
     DEVICE_U32(softpc_device_pit_counter_state, waveform_low),
     DEVICE_U32(softpc_device_pit_counter_state, waveform_high),
-    DEVICE_U32(softpc_device_pit_counter_state, waveform_start_level), DEVICE_U32(softpc_device_pit_counter_state, waveform_repeats)
+    DEVICE_U32(softpc_device_pit_counter_state, waveform_start_level)
 };
 static const softpc_device_wire_field pit_fields[] = {
     DEVICE_U32(softpc_device_pit_state, timer_interrupt_enabled), DEVICE_U32(softpc_device_pit_state, maximum_backlog),

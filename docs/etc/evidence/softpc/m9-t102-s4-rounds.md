@@ -6308,3 +6308,32 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `eec05c4973884d263c1d02ef04c364db15ac63455739c82ddd447699eacdb809`. Existing INIs and snapshots unchanged.
 578 necessary, 5 pending, 107 restored, 6 excluded and 202 temporary identities.
 Next review checks PIT action identities, mode-derived trigger and waveform fields.
+
+## Round 137: PIT trigger
+
+One frozen site in timer.c. XP and the peer lack this machine
+archive. Control writes normalize 6 and 7 before setTriggerCond
+selects edge for 1 and 5 and level otherwise. Select the counter
+as the original decoder does. The next public access selects its
+own counter. No extra cursor state is required. host_timer2_waveform
+uses the two clock counts for FreqT2. latchStatusValue still reads
+the starting level. Test silent output with low zero and high -1.
+The null action pair already encodes zero. WtComplete and gate
+enable consume different functions. Accepting a wait-only ID as
+a gate breaks checkpoint on both CPUs.
+
+Save halfway through a two-byte write for all eight mode codes,
+switch to the opposite trigger, restore and finish the write.
+Omitting trigger reconstruction changes the resulting initial count
+on both profiles. Old and new PIT, checkpoint and sound tests pass.
+Both codecs round-trip both files on both CPUs. Remove 24 bytes
+per image. SCPU snapshot SHA-256 in repository and Win95 order
+`2bd81cb871d7b80c1c5bd12d910a422ca22306f57624f79da778bfb28be27987`
+and `578253ea0c7a8c6a91c865c57d1abe783bb86ad82fca025bcaafb6141b836b8f`.
+Compat +3/-4. Machine +1/-1. Tests +28/-4.
+479 paths, 83 different, +2610/-3268 in 795 U0 and 576 U3 give 5878 lines. Effective 789 U0, +2610/-2301 or 4911 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `d0121d1eeb1c886c2b1b2f2022e5849b55a8d67990353deb87260a27091cce11`. Existing INIs unchanged.
+578 necessary, 5 pending, 107 restored, 6 excluded and 202 temporary identities.
+Next review checks prior write state and gate continuation.
