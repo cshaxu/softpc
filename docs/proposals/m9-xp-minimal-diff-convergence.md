@@ -415,3 +415,7 @@ odd DWORD fill. Both profiles and all suites passed.
 Round 67 [Fill tails](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-67-fill-tails)
 reduces five CHAIN2 tail calculations to one
 changed line each. Both CPU profiles and all suites passed.
+
+Round 68 [Copy words](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-68-copy-words)
+simplifies empty Copy operations and odd DWORD
+assembly. Both CPU profiles and all suites passed.

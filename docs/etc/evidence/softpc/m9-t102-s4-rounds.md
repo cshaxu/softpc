@@ -3684,3 +3684,38 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 `98c5ac59f330385412fa12fcf8384b96651684e1bf03093e038a72b42792455b`. Existing INIs and snapshots unchanged.
 273 necessary, 479 pending, 66 restored, 6 excluded and 73 temporary identities.
 Next review covers CHAIN2 Copy fills and their direct vector consumers.
+
+## Round 68: Copy words
+
+Nine identities in sevid019/020. Five Copy vectors store directly.
+A zero-length range must not enter a marker. Sending empty byte
+operations through the marker passes the old plane-only check and
+fails the new dirty check on both CPUs. Use one branch to the
+existing local exit before marking, including the backward source
+adjustment of the destination. This also replaces the second zero
+check before the odd WORD and DWORD stores. Nonempty ranges still
+mark exactly once. The generated loop uses saved count and source.
+A caller workaround would bypass the contract of these vectors.
+
+For S_2703 odd starts, peel A of A B C D. Two adjacent pairs of
+active planes then need B C and D A. Keep the final single-byte
+store. Restore XP intermediate operations, replacing only the two
+assignments of the words to emit. No extra scratch or dispatch.
+The isolated zero and assembly changes and their combination pass
+both profiles. Per CPU compare all plane bytes for six starts,
+128 patterns and counts 0..7. XP assembly passes 1669 of 6144,
+current and combined pass all. Verify seven empty operations across
+both parities and all three markers, including video and RAM moves.
+Keep direct-only reach open. Peer original and renderer match, new
+comparison 80 U0 +80/-200. Recommend the same two word expressions
+and early exits after local checks.
+
+Mirror +12/-24. Compat and other production unchanged, tests +21/-9.
+Four trailing whitespace warnings match XP. Two original identities
+retire, an adjacent stride shares the second replacement hunk.
+480 paths, 88 different, +3011/-3403 in 825 U0 and 593 U3 give 6414 lines. Effective 819 U0, +3011/-2436 or 5447 lines. Down 3 U0 and 18 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`ac2bcb6134a8361ee7af4f521b53ed193e82c09199440cdb50c4e3a85ee4fe44`. Existing INIs and snapshots unchanged.
+273 necessary, 470 pending, 68 restored, 6 excluded and 80 temporary identities.
+Next review covers Copy move continuations and paired stride restores.

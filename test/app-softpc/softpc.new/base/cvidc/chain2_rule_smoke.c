@@ -193,15 +193,27 @@ static void check_chain2_continuations(void)
                 (lib_u8)(0x11111111u >> ((i % width) * 8u)));
         }
     }
-    /* Empty byte/word fills also leave every plane untouched. */
-    for (parity = 0; parity < 2; ++parity)
-    for (slot = 0; slot < 2; ++slot) {
-        lib_memory_set(EGA_planes, 0x5a, sizeof(expected));
-        lib_memory_set(expected, 0x5a, sizeof(expected));
-        r1 = (IUH)Gdp; r2 = 0x100u + parity; r3 = 0x2211; r4 = 0;
-        if (slot == 0) c_ev_write_ptr.b_fill(0x100u + parity, 0x11, 0);
-        else c_ev_write_ptr.w_fill(0x100u + parity, 0x2211, 0);
-        assert(lib_memory_compare(EGA_planes, expected, sizeof(expected)) == 0);
+    /* An empty Copy must neither touch planes nor mark a dirty group. */
+    lib_memory_set(EGA_planes, 0x5a, sizeof(expected));
+    lib_memory_set(expected, 0x5a, sizeof(expected));
+    for (mode = 0; mode < 3; ++mode) {
+        setMarkPointers(mode);
+        for (parity = 0; parity < 2; ++parity)
+        for (slot = 0; slot < 7; ++slot) {
+            IHPE source = slot < 3 ? 0x2211 : slot < 5 ? (IHPE)(input + 32) : 0x700u;
+            offset = 0x100u + parity;
+            setVideodirty_total(0); setVideodirty_low(0x7fffffff); setVideodirty_high(-1);
+            r1 = (IUH)Gdp; r2 = offset; r3 = source; r4 = 0; r5 = slot < 5;
+            switch (slot) {
+            case 0: c_ev_write_ptr.b_fill(offset, 0x11, 0); break;
+            case 1: c_ev_write_ptr.w_fill(offset, 0x2211, 0); break;
+            case 2: c_ev_write_ptr.d_fill(offset, 0x2211, 0); break;
+            case 3: case 5: c_ev_write_ptr.b_fwd_move(offset, source, 0, slot < 5); break;
+            case 4: case 6: c_ev_write_ptr.b_bwd_move(offset, source, 0, slot < 5); break;
+            }
+            assert(getVideodirty_total() == 0 && getVideodirty_low() == 0x7fffffff && getVideodirty_high() == -1);
+            assert(lib_memory_compare(EGA_planes, expected, sizeof(expected)) == 0);
+        }
     }
     /* Check backward Copy against physical cells, including untouched planes. */
     lib_memory_set(input, 0x7d, sizeof(input));
