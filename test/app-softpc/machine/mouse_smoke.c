@@ -70,6 +70,12 @@ int main(void)
     assert(Ios_outb_function[MOUSE_ADAPTOR] == mouse_outb);
     assert(Ios_outb_function[COM1_ADAPTOR] == com_outb);
 
+    for (unsigned reg = 3; reg <= 6; ++reg) {
+        outb(MOUSE_PORT_0, (half_word)reg);
+        value = 0xa5u;
+        inb(MOUSE_PORT_1, &value);
+        assert(value == 0xffu);
+    }
     /* These are the original InPort adapter's alternating ID bytes. */
     inb(MOUSE_PORT_2, &value);
     assert(value == 0xdeu);
@@ -180,6 +186,31 @@ int main(void)
         softpc_device_snapshot_capture_inport_mouse(&state);
         assert(state.startup_interrupt_bursts == 4);
         softpc_device_archive_dispose(archive);
+    }
+    /* HOLD latches the previous buttons while new input accumulates. */
+    for (unsigned held = 0; held != 4; ++held) {
+        softpc_device_inport_mouse_state saved;
+        unsigned left = held >> 1, right = held & 1;
+        mouse_init();
+        outb(MOUSE_PORT_0, 7u);
+        assert(softpc_machine_mouse_input(machine, 0, 0, left, right) == SOFTPC_MACHINE_OK);
+        outb(MOUSE_PORT_1, 0x20u);
+        assert(softpc_machine_mouse_input(machine, -128, 127, !left, !right) == SOFTPC_MACHINE_OK);
+        softpc_device_snapshot_capture_inport_mouse(&saved);
+        mouse_init();
+        assert(softpc_device_snapshot_restore_inport_mouse(&saved));
+        outb(MOUSE_PORT_1, 0u);
+        outb(MOUSE_PORT_1, 0x20u);
+        outb(MOUSE_PORT_0, INTERNAL_MOUSE_STAT_REG);
+        inb(MOUSE_PORT_1, &value);
+        assert(value == (MOVEMENT | LEFT_BUTTON_CHANGE | RIGHT_BUTTON_CHANGE |
+            (!left << 2) | !right));
+        outb(MOUSE_PORT_0, INTERNAL_DATA1_REG);
+        inb(MOUSE_PORT_1, &value);
+        assert(value == 0x80u);
+        outb(MOUSE_PORT_0, INTERNAL_DATA2_REG);
+        inb(MOUSE_PORT_1, &value);
+        assert(value == 0x7fu);
     }
     /* Device reset retains XP data semantics; a new cold run must not inherit
        the previous run's pending movement, latches or button transitions. */

@@ -544,3 +544,7 @@ on load and retains insertion order across handle wrap.
 Round 99 [Floppy sense slots](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-99-floppy-sense-slots)
 copies four original FDC sense slots as one byte array and
 checks continuation of an incomplete guest SPECIFY command.
+
+Round 100 [InPort button history](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-100-inport-button-history)
+derives last latched buttons from status and stores the
+InPort registers and saturated movement in their byte widths.

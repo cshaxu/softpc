@@ -4946,3 +4946,41 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `11bc96d184dc1779f23c8b9ac0437962163618c881789628d27f941783b261da`. Existing INIs and snapshots unchanged.
 412 necessary, 188 pending, 89 restored, 6 excluded and 202 temporary identities.
 Next review checks InPort mouse latches, reads and reset.
+
+## Round 100: InPort button history
+
+Three sites in mouse.c. Machine mouse ingress normalizes both
+buttons. On the HOLD edge XP writes left into bit two and right
+into bit zero. Movement and edge flags occupy other bits. Subsequent
+motion and buttons accumulate independently until the next edge.
+Device reset leaves the latched status and previous buttons intact.
+Cold initialization clears both. Use those status bits for the two
+previous values. Keep the pending buttons, signed deltas, held data,
+status, mode, selector, interrupt burst counter and ID phase. The
+wire widths enforce the signed movement range. Invalid button or ID
+values would break bit positions or alternating chip identity.
+
+Both CPUs pass original and reduced mouse and checkpoint fixtures.
+All four held button combinations with opposite pending input and
+deltas -128 and 127 preserve changes and return 80 and 7f. Replacing
+history by current input loses the edge bits. Removing all cold
+initialization or only the XP reset call also fails. CCPU IN8
+dispatches directly to the device with an uninitialized temporary.
+Restoring XP leaves a seeded A5 unchanged for unimplemented registers
+3 through 6. Use IO_EMPTY_PORT_BYTE_VALUE as in ios.c. A Compat port
+wrapper would miss direct dispatch. The peer keeps XP reads and init.
+Check its input dispatch and session lifetime before sharing changes.
+
+SCPI and SCPJ round-trip exactly on both CPU profiles. Compare decoded
+values explicitly after both migrations. Repository data1/status are
+255/64 and Win95 0/32. Both use mode 9, selector 7 and burst count 5.
+Each image shrinks by 27 bytes. Repository and Win95 hashes respectively
+112113d8c17cbe31fb0cac37123acd4a275d1ada860d287acf20568e3fba0376
+and ca3a1a37051a08bcc7652fe7ae0fd0dfaf43257d60bc65c03ec2f4acae2e2d62.
+Mirror +4/-10. Compat +16/-20. Machine +1/-1. Tests +34/-3.
+479 paths, 85 different, +2797/-3348 in 807 U0 and 585 U3 give 6145 lines. Effective 801 U0, +2797/-2381 or 5178 lines. Down zero U0 and six lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `111e61b9268f4741065016ff313330852d34d2c79db08accce001f1668239ce1`. Existing INIs unchanged.
+415 necessary, 185 pending, 89 restored, 6 excluded and 202 temporary identities.
+Next review checks serial controller state and callback ownership.

@@ -225,13 +225,11 @@ void softpc_device_snapshot_restore_ppi(const softpc_device_ppi_state *state);
  * callback and cursor backing state have their own fixed-width map.
  */
 typedef struct softpc_device_inport_mouse_state {
-    int32_t button_left, button_right;
-    int32_t delta_x, delta_y;
-    uint16_t data_1, data_2, status;
-    uint16_t last_button_left, last_button_right;
-    uint16_t mode, address;
-    uint32_t startup_interrupt_bursts;
-    int32_t id_toggle;
+    uint8_t button_left, button_right;
+    int8_t delta_x, delta_y;
+    uint8_t data_1, data_2, status;
+    uint8_t mode, address;
+    uint8_t startup_interrupt_bursts, id_toggle;
 } softpc_device_inport_mouse_state;
 
 void softpc_device_snapshot_capture_inport_mouse(

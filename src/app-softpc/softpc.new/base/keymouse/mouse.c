@@ -109,8 +109,6 @@ softpc_device_inport_mouse_state *state;
     state->data_1 = data1_reg;
     state->data_2 = data2_reg;
     state->status = mouse_status_reg;
-    state->last_button_left = last_button_left;
-    state->last_button_right = last_button_right;
     state->mode = mouse_mode_reg;
     state->address = address_reg;
     state->startup_interrupt_bursts = loadsainterrupts;
@@ -121,11 +119,7 @@ int
 softpc_device_snapshot_restore_inport_mouse(state)
 const softpc_device_inport_mouse_state *state;
 {
-    if ((state->button_left != 0 && state->button_left != 1) ||
-        (state->button_right != 0 && state->button_right != 1) ||
-        state->delta_x < -128 || state->delta_x > 127 ||
-        state->delta_y < -128 || state->delta_y > 127 ||
-        (state->id_toggle != 0 && state->id_toggle != 1))
+    if (state->button_left > 1 || state->button_right > 1 || state->id_toggle > 1)
         return FALSE;
     button_left = state->button_left;
     button_right = state->button_right;
@@ -134,8 +128,8 @@ const softpc_device_inport_mouse_state *state;
     data1_reg = state->data_1;
     data2_reg = state->data_2;
     mouse_status_reg = state->status;
-    last_button_left = state->last_button_left;
-    last_button_right = state->last_button_right;
+    last_button_left = (mouse_status_reg >> 2) & 1;
+    last_button_right = mouse_status_reg & 1;
     mouse_mode_reg = state->mode;
     address_reg = state->address;
     loadsainterrupts = state->startup_interrupt_bursts;
@@ -145,7 +139,7 @@ const softpc_device_inport_mouse_state *state;
 
 void mouse_inb IFN2(io_addr, port, half_word *, value)
 {
-    *value = 0xff;
+    *value = IO_EMPTY_PORT_BYTE_VALUE;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98

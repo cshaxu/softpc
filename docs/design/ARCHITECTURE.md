@@ -133,7 +133,7 @@ The checkpoint observer binding remains executor-local and separate from CPU sta
 CPU snapshots retain the debug registers and pending exception, but not the
 derived breakpoint tables. Register installation and task-switch local-enable
 clearing rebuild those tables through the original setup_breakpoints entry.
-The current SCPI snapshot encoding omits duplicate tables, redundant saved
+The current SCPJ snapshot encoding omits duplicate tables, redundant saved
 trap and unconnected host virtual-selector fields. The DSP restores its
 EOI hook from auto mode and position eligibility from the captured block
 length. It stores command bytes and words at guest width. HDD restore
@@ -146,7 +146,8 @@ the CCPU has no active IRET hook stack. The RTC rebuilds time
 conversions from register B, and the PPI derives both input levels
 from its saved port. Queue membership selects countdown units.
 The host supplies its fixed jump scale on resume. Hash chains keep
-insertion order when event handles wrap. Old images are
+insertion order when event handles wrap. InPort status contains the
+last latched buttons, separate from pending input. Old images are
 converted offline, without a second runtime decoder. TLB cache state remains
 serialized independently because it can differ from the guest's current page tables.
 

@@ -502,19 +502,17 @@ static const softpc_device_wire_field ppi_fields[] = {
 };
 
 static const softpc_device_wire_field inport_mouse_fields[] = {
-    DEVICE_U32(softpc_device_inport_mouse_state, button_left),
-    DEVICE_U32(softpc_device_inport_mouse_state, button_right),
-    DEVICE_U32(softpc_device_inport_mouse_state, delta_x),
-    DEVICE_U32(softpc_device_inport_mouse_state, delta_y),
-    DEVICE_U16(softpc_device_inport_mouse_state, data_1),
-    DEVICE_U16(softpc_device_inport_mouse_state, data_2),
-    DEVICE_U16(softpc_device_inport_mouse_state, status),
-    DEVICE_U16(softpc_device_inport_mouse_state, last_button_left),
-    DEVICE_U16(softpc_device_inport_mouse_state, last_button_right),
-    DEVICE_U16(softpc_device_inport_mouse_state, mode),
-    DEVICE_U16(softpc_device_inport_mouse_state, address),
-    DEVICE_U32(softpc_device_inport_mouse_state, startup_interrupt_bursts),
-    DEVICE_U32(softpc_device_inport_mouse_state, id_toggle)
+    DEVICE_U8(softpc_device_inport_mouse_state, button_left),
+    DEVICE_U8(softpc_device_inport_mouse_state, button_right),
+    DEVICE_U8(softpc_device_inport_mouse_state, delta_x),
+    DEVICE_U8(softpc_device_inport_mouse_state, delta_y),
+    DEVICE_U8(softpc_device_inport_mouse_state, data_1),
+    DEVICE_U8(softpc_device_inport_mouse_state, data_2),
+    DEVICE_U8(softpc_device_inport_mouse_state, status),
+    DEVICE_U8(softpc_device_inport_mouse_state, mode),
+    DEVICE_U8(softpc_device_inport_mouse_state, address),
+    DEVICE_U8(softpc_device_inport_mouse_state, startup_interrupt_bursts),
+    DEVICE_U8(softpc_device_inport_mouse_state, id_toggle)
 };
 
 static const softpc_device_wire_field keyboard_fields[] = {
