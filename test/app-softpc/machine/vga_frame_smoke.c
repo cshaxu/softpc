@@ -1628,6 +1628,16 @@ static unsigned verify_video_masks(void)
             if (care & (1u << lane)) expected &= (compare & (1u << lane)) ? bits : (bits ^ 255);
         }
         assert((read_byte_ev_glue(0xa0100) & 255) == expected);
+        for (unsigned plane = 0; plane < 4; ++plane) {
+            IU8 sample = (IU8)~expected;
+            video_gc(4, plane);
+            assert(getVideoread_mapped_plane() == plane);
+            read_str_fwd_ev_glue(&sample, 0xa0100, 1);
+            assert(sample == expected);
+            sample = (IU8)~expected;
+            read_str_bwd_ev_glue(&sample, 0xa0100, 1);
+            assert(sample == expected);
+        }
     }
     /* Each expectation comes from plane bytes and GC inputs, not GDP masks.
        BIOS selects actual text CHAIN2 and packed CHAIN4 mappings. */

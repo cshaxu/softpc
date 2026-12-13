@@ -3727,12 +3727,9 @@ Screen 50 identities in sevid019/020 separately on both CPUs.
 63h with full mask selects Copy mode 4. SAS byte and word writes
 at A0101h expose #1 and #21 via dirty group 40h. The independent
 RAM oracle exposes #9-12 via distinct source bytes. #13 passes.
-Of the other controls, #2, #22 and #23 break the BIOS scroll check,
-#24 misses the odd word high byte. Reinstating #21/22 together also
-breaks scroll. Restoring just 16294/16295 at #22 and #32 emits extra
-stores. Eight alternating medians for 2.5 million direct word writes
-even/odd in ms go from 106.5/98.5 to 114/105.5 on SPC486 and
-89/72 to 97/94 on SPC386. No change at either site.
+Of the other controls, #2 and #23 break the BIOS scroll check,
+#24 misses the odd word high byte. For #22 and #32 use the corrected
+dirty bounds and timing controls in round 74.
 
 Copy consumes consecutive guest addresses. Plane offsets for n are
 4*(n & ~1) + (n & 1). Odd to next even costs seven, even to next
@@ -3835,8 +3832,8 @@ Next review covers read continuations, lane addressing and mask production.
 ## Round 72: Mask addresses
 
 Screen all 92 remaining sevid000/001 identities on both profiles.
-51 direct assertions, two failed nested returns and 39 passes per
-CPU. Resolve 35 identities here. The uniform mask fixture alone
+53 direct assertions, two failed nested returns and 37 passes per
+CPU after round 74 corrections. Resolve 35 identities here. The uniform mask fixture alone
 even passes the joint XP mask reversal. Instead drive BIOS modes
 and GC registers. CHAIN2 compare and care use four independent
 bytes from ega_read.c. Broadcasting would merge distinct planes.
@@ -3908,3 +3905,36 @@ Down 3 U0 and six lines. Cached build/repeat, stale timestamp rejection,
 match SHA-256 `536e4200d72fba41bc68839fa16ed12d6defd579b25fa97620cfbd137c681395`. Existing INIs and snapshots unchanged.
 303 necessary, 335 pending, 76 restored, 6 excluded and 177 temporary identities.
 Next review corrects the six zero-length template controls.
+
+## Round 74: Insertion controls
+
+Four templates, six deletions. For a Git +j,0 range insert after
+line j. Check each XP slice SHA-256 and both adjacent lines before
+rendering. The peer omits the same six ranges. This supersedes
+the controls flagged in round 73.
+
+On SPC386 and SPC486 the two sevid000/001 restorations fail both
+the independent string fixture and BIOS mode 12h GC4 selection.
+Mode 1 compares a complete four-plane group. Adding the Mode 0
+plane offset shifts that group into the next cell. Resetting GC4
+would lose the guest selection. Exercise all 256 compare/care pairs
+and four maps in both directions. Restoring only r22 = 1372 passes
+but adds an unused global store (movl $0x55c in optimized code).
+No speed claim. Keep direct entry reach provisional.
+
+Both odd Copy count reversions fail the physical byte comparison.
+For word #22 alone and #21/22 together the selected SAS write
+fails the dirty group 40h check. For DWORD #32 alone the direct
+write misses the 41h upper bound and #31/32 together miss required
+group coverage. The selected marker owns these bounds. Reinstating
+only GDP 16294/16295 before 16296/16297 passes but adds overwritten
+stores. Eight alternating medians for 2.5 million word calls, ms
+even/odd, current to partial XP: 486 90.5/85 to 95/92.5, 386 97/86
+to 96.5/90. No consistent penalty for even addresses.
+
+Mirror and non-mirror production unchanged. Tests +10. 479 paths, 87 different, +2966/-3360 in 818 U0 and 595 U3 give 6326 lines.
+Effective 812 U0, +2966/-2393 or 5359 lines. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Publications
+match SHA-256 `25740773baeb0ed954d93d2f5f10368611c3d4054fbec0b7bc6d4a9c556dc381`. Existing INIs and snapshots unchanged.
+303 necessary, 333 pending, 76 restored, 6 excluded and 179 temporary identities.
+Next review covers DWORD packing and unchained comparison.
