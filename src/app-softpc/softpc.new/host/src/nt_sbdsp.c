@@ -126,6 +126,11 @@ typedef struct _VDD_DMA_INFO {
     BYTE    mask;
 } VDD_DMA_INFO, *PVDD_DMA_INFO;
 
+static IU16 DmaDelta(IU8 mode, IU32 count)
+{
+    return (IU16)((mode & 0x20) ? -count : count);
+}
+
 VDD_DMA_INFO DmaInfo;
 
 DMA_ADAPT    *pDmaAdp;
@@ -539,8 +544,7 @@ static void DspCompleteBlock(long unused)
         DspResetOutput = TRUE;
     }
     DmaInfo.count = (IU16)(StartingDmaCount - DspTransferSize);
-    DmaInfo.addr = (IU16)((DmaInfo.mode & 0x20) ?
-        StartingDmaAddr - DspTransferSize : StartingDmaAddr + DspTransferSize);
+    DmaInfo.addr = StartingDmaAddr + DmaDelta(DmaInfo.mode, DspTransferSize);
     SetDMACountAddr(&DmaInfo);
     if (DmaInfo.count == 0xffff) SetDMAStatus(&DmaInfo, TRUE, TRUE);
     GenerateInterrupt(0);
@@ -895,10 +899,7 @@ Return Value:
 
                 QueryDMA(&dmaInfo);
                 dmaInfo.count -= (WORD)(SBBlockSize + 1);
-                if (dmaInfo.mode & 0x20)
-                    dmaInfo.addr -= (WORD)(SBBlockSize + 1);
-                else
-                    dmaInfo.addr += (WORD)(SBBlockSize + 1);
+                dmaInfo.addr += DmaDelta(dmaInfo.mode, SBBlockSize + 1);
 
                 SetDMACountAddr(&dmaInfo);
 
@@ -1094,10 +1095,7 @@ Return Value:
 
                 QueryDMA(&dmaInfo);
                 dmaInfo.count -= (WORD)(SBBlockSize + 1);
-                if (dmaInfo.mode & 0x20)
-                    dmaInfo.addr -= (WORD)(SBBlockSize + 1);
-                else
-                    dmaInfo.addr += (WORD)(SBBlockSize + 1);
+                dmaInfo.addr += DmaDelta(dmaInfo.mode, SBBlockSize + 1);
 
                 SetDMACountAddr(&dmaInfo);
 
@@ -1253,7 +1251,7 @@ Return Value:
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
         dMAInfo.count = dMAInfo.count - 1;
-        dMAInfo.addr += (dMAInfo.mode & 0x20) ? -1 : 1;
+        dMAInfo.addr += DmaDelta(dMAInfo.mode, 1);
         SetDMACountAddr(&dMAInfo);
         TableMungeFirstByte = FALSE;
     } else {
@@ -1273,7 +1271,7 @@ Return Value:
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
         dMAInfo.count = dMAInfo.count - 1;
-        dMAInfo.addr += (dMAInfo.mode & 0x20) ? -1 : 1;
+        dMAInfo.addr += DmaDelta(dMAInfo.mode, 1);
         SetDMACountAddr(&dMAInfo);
         if (dMAInfo.count==0xFFFF) {
             SetDMAStatus(&dMAInfo, FALSE, TRUE);
@@ -1500,7 +1498,7 @@ Return Value:
     address = StartingDmaAddr;
     for (i = 0; i < DspTransferSize; ++i) {
         sas_PRS(dma_system_address(SbDmaChannel, DmaInfo.page, address), &DspBuffer[i], 1);
-        address = (IU16)(address + ((DmaInfo.mode & 0x20) ? -1 : 1));
+        address += DmaDelta(DmaInfo.mode, 1);
     }
 
     DspProcessBlock(Mode);
@@ -2171,8 +2169,7 @@ Return Value:
     if (bDspActive && SbAnswerDMAPosition && bWriteBurstStarted) {
         dprintf3(("SbGetDMAPosition"));
         DspNumberDmaQueries++;
-        offset = (IU16)((DmaInfo.mode & 0x20) ?
-            StartingDmaAddr - DmaInfo.addr : DmaInfo.addr - StartingDmaAddr);
+        offset = DmaDelta(DmaInfo.mode, DmaInfo.addr - StartingDmaAddr);
         offset += DspVirtualInc;
         if (SBBlockSize < 0x400) {
 
@@ -2182,10 +2179,7 @@ Return Value:
             //
 
             if (offset < (SBBlockSize * 3 / 4)) {
-                if (DmaInfo.mode & 0x20)
-                    DmaInfo.addr -= (IU16)DspVirtualInc;
-                else
-                    DmaInfo.addr += (USHORT)DspVirtualInc;
+                DmaInfo.addr += DmaDelta(DmaInfo.mode, DspVirtualInc);
                 DmaInfo.count -= (USHORT)DspVirtualInc;
                 dprintf3(("virt addr = %x, count = %x", DmaInfo.addr, DmaInfo.count));
                 SetDMACountAddr(&DmaInfo);
@@ -2246,8 +2240,7 @@ Return Value:
         // Now update the dma controller with our emulation/real position
         //
 
-        DmaInfo.addr = (DmaInfo.mode & 0x20) ?
-            StartingDmaAddr - (IU16)offset : StartingDmaAddr + (IU16)offset;
+        DmaInfo.addr = StartingDmaAddr + DmaDelta(DmaInfo.mode, offset);
         DmaInfo.count = StartingDmaCount - (USHORT)offset;
 
         SetDMACountAddr(&DmaInfo);

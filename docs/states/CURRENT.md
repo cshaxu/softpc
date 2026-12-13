@@ -35,21 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P40 restores XP DspProcessBlock and its virtual DMA increment
-algorithm. Only the PCM service retries partial submissions.
-Full cached build and all suites passed.
+T102 S4 P41 unifies nine directional address calculations and exercises
+upper DMA pages. All suites passed on the cached build.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3277/-3567 in 881 U0 and 610 U3 give 6844 lines.
+480 paths, 88 different, +3270/-3567 in 881 U0 and 610 U3 give 6837 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-112 necessary, 760 pending, 19 restored, 6 excluded and zero temporary identities.
+125 necessary, 747 pending, 19 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 13 U0 and 407 lines below entry. P35 identifies six
+Raw totals are 13 U0 and 414 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 875 U0, +3277/-2600 or 5877 lines.
-Next review covers the remaining DMA data layout, mode and readiness obligations.
+after those exclusions is 875 U0, +3270/-2600 or 5870 lines.
+Next review covers single-byte SAS primitives and actual DMA readiness.
 
 ## Recent M9 Closures
 

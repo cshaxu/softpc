@@ -2571,3 +2571,54 @@ and 17 checks passed. Both publications match SHA-256
 `45e9685402083a43850efb89d984f3b4c214ecf16b3c63b09593372833bc09a9`. Existing INIs and snapshots unchanged.
 112 necessary, 760 pending, 19 restored, 6 excluded and zero temporary identities.
 Next review covers the remaining DMA data layout, mode and readiness obligations.
+
+## Round 41: DMA direction
+
+Eighteen frozen sites in one file. XP uses forward addresses in short
+commands, table accesses and position queries. Direction comes from
+the DMA mode read by QueryDMA. An unsigned displacement negated when
+bit 5 is set, narrowed to 16 bits, is its own inverse for converting
+a register distance back to sample count. Pass the full logical block
+length before narrowing. Absolute frame counts stay independent. The
+controller page must not change on a low-word wrap. Applying direction
+inside SetDMACountAddr would also reinterpret absolute register writes
+and would miss source fetches, positions and the saved internal cursor.
+
+The VDD_DMA_INFO definition matches the Windows SDK nt_vdd.h field
+layout exactly. Both production command lines fail without it and
+cannot include that SDK header. Keep a single declaration here with
+the local operation. Neither profile emits a separate DmaDelta symbol.
+NTVDM64 uses the same nine operations inline. Its native SDK imports
+differ but the direction operation can be shared in source.
+
+Relink both machine profiles against the actual device fixture. P40
+and P41 pass sb-commands, sb-dma and sb-archive. Retain only forward
+movement at each of the nine sites in turn. All eighteen controls fail:
+final address, short single and auto commands, first and second table
+increments, block data, relative distance, small address and large
+address. DMA channels 1 and 3 feed SbGetDMAPosition on low register
+reads in at_dma.c. There is no XP reader thread to take DspLock, no
+initialization for that critical section and no matching lock for either
+UnlockDsp. Checking HWaveOut instead of actual readiness misses all
+queries. Restoring the XP small offset or omitting 16-bit reduction
+fails. The large XP expression reached the same limit after 100 reads.
+With a submitted 1025-byte block and two queries from 0xfff0 or 0x0010,
+expect addresses 0x20070 or 0x2ff90 and count 0xf80. The isolated XP
+expression fails on both CPUs. Add this early observation permanently
+with the readiness fixture review.
+
+XP packs page << 28 in a DWORD then calls Sim32pGetVDMPointer.
+Both profiles leave that symbol unresolved. Even interpreting the
+packed segment and offset locally cannot recover lost high page bits.
+The silence test at 0x221000 fails this control. Omitting any of the
+three SAS writes independently fails silence or table byte checks.
+Add both wrap directions on page 0x22 to the permanent table test.
+Keep the shared dma_system_address calculation also used by NTVDM64.
+
+Mirror +14/-21. Compat and other production unchanged. Test +11/-5.
+480 paths, 88 different, +3270/-3567 in 881 U0 and 610 U3 give 6837 lines. Effective 875 U0, +3270/-2600 or 5870 lines. Zero net U0 removed, seven fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`88daf18d5374897b5ecd8416ee2d62f3ac55b22b2c489870cecc2de0650af7f3`. Existing INIs and snapshots unchanged.
+125 necessary, 747 pending, 19 restored, 6 excluded and zero temporary identities.
+Next review covers single-byte SAS primitives and actual DMA readiness.

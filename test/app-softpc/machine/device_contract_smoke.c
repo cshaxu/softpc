@@ -1179,22 +1179,28 @@ static void verify_sb_commands(void)
     dma_enquire((half_word)SbDmaChannel, &info_address, &info_count);
     assert((info_address & 0xffff) == 0x1000 && info_count == 2);
     verify_sb_interrupt(1);
+    outb(0x83, 0x22);
     DspWrite(DSP_READ); DspWrite(1); DspWrite(0);
-    c_sas_PRS(0x1000, &observed, 1);
+    c_sas_PRS(0x221000, &observed, 1);
     assert(observed == 0x80);
     verify_sb_interrupt(1);
+    for (edge = 0; edge != 2; ++edge)
     for (decrement = 0; decrement != 2; ++decrement) {
-        outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 2);
+        IU16 start = edge ? (decrement ? 0 : 0xffff) : 0x1000;
+        sys_addr page = edge ? 0x220000 : 0;
+        outb(0x83, (half_word)(page >> 16));
+        outb(0x0c, 0); dma_word(2, start); dma_word(3, 2);
         outb(0x0b, (half_word)(0x49 | decrement * 0x20));
         DspWrite(DSP_TABLE_MUNGE); DspWrite(0);
         DspWrite(DSP_TABLE_MUNGE); DspWrite(0);
-        c_sas_PRS(0x1000, &observed, 1);
+        c_sas_PRS(page + start, &observed, 1);
         assert(observed == 0x20);
-        c_sas_PRS(decrement ? 0xfff : 0x1001, &observed, 1);
+        c_sas_PRS(page + (IU16)(start + (decrement ? -1 : 1)), &observed, 1);
         assert(observed == 0xc5);
         dma_enquire((half_word)SbDmaChannel, &info_address, &info_count);
-        assert((info_address & 0xffff) == (decrement ? 0xffe : 0x1002) && info_count == 0);
+        assert(info_address == page + (IU16)(start + (decrement ? -2 : 2)) && info_count == 0);
     }
+    outb(0x83, 0);
 }
 
 static int sb_test_encode_event(Q_CALLBACK_FN callback, unsigned long *id)

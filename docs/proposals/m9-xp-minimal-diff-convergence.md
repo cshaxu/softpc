@@ -307,3 +307,7 @@ Round 40 [XP block processing](../etc/evidence/softpc/m9-t102-s4-rounds.md#round
 restores XP DspProcessBlock and its virtual DMA increment
 algorithm. Only the PCM service retries partial submissions.
 Full cached build and all suites passed.
+
+Round 41 [DMA direction](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-41-dma-direction)
+unifies nine directional address calculations and exercises
+upper DMA pages. All suites passed on the cached build.
