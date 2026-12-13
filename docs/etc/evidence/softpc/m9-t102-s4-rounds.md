@@ -1014,3 +1014,114 @@ not covered by this delivery, and no claim of whole-worktree qualification is
 made. The next group continues fast-cache and remaining snapshot field proofs.
 Owned scratch was removed. The global residue check still names the unowned
 winme-setup-investigation directory; it is preserved, not claimed as cleaned.
+
+## Round 15: redundant CPU and SAS snapshot fields
+
+The reviewed identities are c_tlb.c#2, c_main.c#6 and ccpusas4.c#2, across
+three mirror files. P14 is the independently delivered elapsed-heartbeat repair.
+All three body identities remain pending because these are partial reductions;
+their other fields are not declared irreducible.
+
+The fast-cache control uses real MOV_TR and lin2phy operations in SPC386 and
+SPC486. It installs a read translation, changes the guest PTE without flushing,
+then writes through a new dirty translation. Rewriting the second original
+TLB slot through MOV_TR with identical values clears its fast index. The two
+captures have byte-identical original entries, replacement cursors and fast
+addresses, but the page's fast index is A0 versus 00. Restoring the two states
+returns physical addresses 201100 versus 200100 for the same linear read.
+Both profiles pass. Thus slow entries alone do not reconstruct the current
+implementation's observable cache state. This deliberately unusual sequence
+does not establish an architectural guarantee for duplicate hardware TLB
+entries, nor prove that every saved cache field is independently necessary.
+Compact encodings and the minimum retained adapter still require review.
+
+The saved start_trap has a different result. All actual reads occur after
+the legal resume entrance: HALT installs entry.trap, while RESUME_FETCH reaches
+the original start_trap = GET_TF() before executing an instruction. The full
+execution-state copy therefore appears redundant with the existing entry
+contract, not a reason to remove that contract or to recompute a HALT trap
+from the possibly edited flags register.
+
+Private checkpoint tests cover both CPU profiles with current code, deletion
+of only the snapshot restore assignment, and a negative control deleting only
+the HALT entry assignment. They alternate saved HALT trap 0/1 against the
+opposite live TF, poison the copied execution trap with the opposite value,
+and repeat resume. The ordinary-fetch/IRQ-shadow case also receives a poisoned
+saved trap. Current and candidate complete the checkpoint suite in both
+profiles. Both negative controls terminate at the expected reentered_halt
+trap equality assertion. Compilation and linkage succeed in all six cases;
+no timeout is reported as a test result.
+
+The delivery removes both mirror copy assignments, the copied field and its
+sole codec fields. The actual CPU variable and original TF semantics remain
+intact. The permanent checkpoint test alternates saved HALT trap 0/1 against
+opposite current TF. Only the snapshot duplication is removed, not the resume
+entry or the original variable. Original XP has neither archive adapter; the
+new adapter had unnecessarily copied state already owned by that entry.
+
+The same review finds three unconnected SAS snapshot fields: selectors_set,
+code_sel and data_sel. The original registration function has only the BIOS
+access fixture as a caller. Full source searches cover its original name,
+sas_init_pm_selectors, the SasVector member, SasSetPointers, cSasPtrs and
+native dynamic symbol lookup. cSasPtrs installs the address into Sas, but no
+production code calls that member or hands the vector to an external module.
+The original static zero initialization therefore remains the actual product
+state. Both existing snapshots contain zero for all three fields. This is not
+inferred merely from missing direct calls or their presence in current tests.
+
+Current and six-copy-deletion candidate pass both CPU profiles' BIOS-access
+and checkpoint suites. A separate negative control changes the original
+registration to leave selectors_set false: both profiles fail six of twelve
+original-ROM fallback cases. Thus that original function and its independent
+fixture remain intact; the synthetic fixture does not justify extending the
+product snapshot format. No replacement setter, reset state or hidden macro is
+added. Original declarations and functions are not removed or newly excluded.
+NTVDM64 has no corresponding SoftPC archive fields to align; no reference edit
+is necessary. The remaining SAS copy/validation logic stays pending.
+
+SCPC is the single new format, with four 32-bit fields removed; there is no old
+runtime decoder. Offline migration removes those sixteen bytes and adjusts
+only the magic/core length. Device/media sections and the saved entry remain
+byte-identical. Both candidate images pass complete production reader/writer
+round trips in both CPU profiles, with byte-identical output. This proves the
+encoding migration, not a visual guest desktop boot. The final combined SPC386
+checkpoint suite also passes, supplementing the formal SPC486 test.
+
+Full projection: 480 paths, 88 different, 891 U0, 612 U3,
++3439/-3707 = 7146 lines. Three points/three mirror files reviewed; two files
+lose eight added lines with zero net point change. No accounting exclusion is
+added. Body identities remain 25 necessary, 866 pending and six restored;
+conditional identities remain twelve restored/two necessary. Temporary
+retention is zero. S4 cumulative reduction is three points/105 body lines.
+Six source/test paths change +12/-22 (net -10): mirror -8, non-mirror
+production -4, test net +2. Snapshot bytes are separate from source counts.
+
+The first full unit pass rejected the fixture's old SCPB magic assertion.
+It was corrected to assert SCPC and reject SCPB; this was not a functional
+counterexample to field deletion. Subsequent full qualification is recorded
+below. The initial private controls ran while independent heartbeat delivery
+was active; production edits began only after its P14 commit bad661f4.
+
+Large-five delivery passes: full cached build and unchanged-source repeat,
+old timestamp rejection, 184 units, all 15 integrations and all 17 checks.
+The first mirror gate ran before its updated manifest was available; the
+completed manifest passes the direct check and the repeated full gate suite.
+No production code changed after the successful final unit/integration run.
+Published EXE SHA-256 is
+`faffebd95ed0d6006765d06596e364edaef0df8b967faa6e1ee42cb478311023`
+at both destinations. User INIs retain their recorded pre-run hashes.
+
+Both existing snapshots were migrated after verifying their input hashes had
+not changed during testing. Package image: 18667057 -> 18667041 bytes,
+`60eec63039f0c00b2b7882e225b5e9019b54ee7aefbad6b4929e3dd0d721cd7a`
+-> `140912d8ec0b6103a423e57fc863ab218f0d068c88eaa745d3320e11d7ad0f7c`.
+External image: 18979244 -> 18979228 bytes,
+`4fd85f74c6f5a576ded6d8698c7fc447a66f2526f983ec4bf1cd7195f9c46485`
+-> `c5580182ef88d3ae304af29369bed12f8c6e9727281580be8d73bfa21f11f79f`.
+Only these explicitly migrated snapshot bytes change; guest disk media are
+untouched. Next are the remaining SAS/CPU snapshot and validation contracts;
+fast-cache minimum remains pending rather than being declared necessary from
+a single adversarial translation sequence.
+
+All owned jobs are terminal; the owned scratch was removed after evidence
+promotion. The global build residue check passes. No unrelated change is staged.

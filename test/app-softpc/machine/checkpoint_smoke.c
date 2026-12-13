@@ -232,13 +232,15 @@ static void verify_reentry(void)
     /* Debug may have changed TF while a previous HLT was paused. Its pending
        trap remains the one captured on instruction entry, not the new TF. */
     c_setEFLAGS(flags | 0x100u);
-    for (repeat = 0; repeat < 2u; ++repeat) {
+    for (repeat = 0; repeat < 4u; ++repeat) {
+        probe.entry.trap = repeat & 1u;
+        c_setEFLAGS((flags & ~0x100u) | (probe.entry.trap ? 0u : 0x100u));
         probe.calls = 0u;
         assert(softpc_ccpu_lifecycle_resume(&probe.entry));
         assert(softpc_ccpu_lifecycle_depth() == 0);
         softpc_ccpu_lifecycle_clear_exit();
         assert(probe.calls == 1u);
-        assert((c_getEFLAGS() & 0x100u) != 0u);
+        assert(((c_getEFLAGS() >> 8) & 1u) == !probe.entry.trap);
     }
     c_setEFLAGS(2u);
     assert(softpc_machine_write_physical(probe.machine, 0x700u,
@@ -550,13 +552,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'B');
-    image_stream.bytes[3] = 'A';
+    assert(image_stream.bytes[3] == 'C');
+    image_stream.bytes[3] = 'B';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'B';
+    image_stream.bytes[3] = 'C';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,

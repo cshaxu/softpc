@@ -35,24 +35,24 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P13 aligns the copied TLB slot with the original layout and removes
-two field-copy loops. Both CPU profiles pass actual 32-slot register capture/
-restore controls; the unchanged serializer produces identical canonical bytes.
-Full cached build/repeat, publication, 183 units, all 15 integrations and 17
-checks passed with stale EXE rejection. INIs and existing SCPB snapshots retain
-their hashes. Another session's later platform.c change is excluded from P13.
+T102 S4 P15 removes redundant saved-trap and unconnected SAS virtual-selector
+snapshot copies. Original CPU/SAS behavior is retained; both CPU profiles pass
+current/candidate controls and expected negative controls. Full cached build/
+repeat, stale EXE rejection, 184 units, all 15 integrations and 17 checks pass.
+Both x86 publications and offline SCPC migration are verified; INIs are unchanged.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3447/-3707 in 891 U0 and 612 U3: 7154 lines.
+480 paths, 88 different, +3439/-3707 in 891 U0 and 612 U3: 7146 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 25 necessary, 866 pending and six restored body identities. Outside the inherited
 body statistic, twelve conditional records are restored (24 directive lines),
-two are necessary and none remain pending. P13 removes 22 body lines with no
-point-count change; non-mirror production net is +1 comment line. S4 body totals
-are three points/97 lines lower than entry; no new exclusion is claimed. Next: continue
-TLB fast-cache and other snapshot-field minimum proofs, then remaining validation.
+two are necessary and none remain pending. P15 removes eight body lines with no
+point-count change; non-mirror production net is -4 lines. S4 body totals are
+three points/105 lines lower than entry; no new exclusion is claimed. Next:
+remaining SAS/CPU snapshot-field and validation minimum proofs, retaining the
+open TLB cache-minimum question.
 
 ## Recent M9 Closures
 

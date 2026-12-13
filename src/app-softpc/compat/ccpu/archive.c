@@ -260,7 +260,7 @@ static lib_status snapshot_write_execution(const softpc_ccpu_execution_state *st
     status = softpc_snapshot_stream_write_u32_array(write, context,
         state->test_registers, SOFTPC_CCPU_TEST_REGISTER_COUNT);
     if (status != LIB_STATUS_OK) return status;
-    SNAPSHOT_WRITE(state->interrupt_map); SNAPSHOT_WRITE(state->start_trap);
+    SNAPSHOT_WRITE(state->interrupt_map);
     SNAPSHOT_WRITE(state->debug_exception_pending);
     return LIB_STATUS_OK;
 }
@@ -275,7 +275,7 @@ static lib_status snapshot_read_execution(softpc_ccpu_execution_state *state,
     status = softpc_snapshot_stream_read_u32_array(read, context,
         state->test_registers, SOFTPC_CCPU_TEST_REGISTER_COUNT);
     if (status != LIB_STATUS_OK) return status;
-    SNAPSHOT_READ(state->interrupt_map); SNAPSHOT_READ(state->start_trap);
+    SNAPSHOT_READ(state->interrupt_map);
     SNAPSHOT_READ(state->debug_exception_pending);
     if (state->debug_exception_pending > 1u) return LIB_STATUS_INVALID_ARGUMENT;
     return LIB_STATUS_OK;
@@ -361,8 +361,7 @@ static lib_status snapshot_write_sas(const softpc_ccpu_archive *archive,
     if (archive == NULL || archive->memory == NULL || archive->page_types == NULL ||
         archive->tlb_page_index == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     SNAPSHOT_WRITE(archive->sas.memory_bytes); SNAPSHOT_WRITE(archive->sas.page_type_bytes);
-    SNAPSHOT_WRITE(archive->sas.wrap_mask); SNAPSHOT_WRITE(archive->sas.selectors_set);
-    SNAPSHOT_WRITE(archive->sas.code_selector); SNAPSHOT_WRITE(archive->sas.data_selector);
+    SNAPSHOT_WRITE(archive->sas.wrap_mask);
     status = softpc_snapshot_stream_write_bytes(write, context, archive->memory, archive->sas.memory_bytes);
     if (status != LIB_STATUS_OK) return status;
     status = softpc_snapshot_stream_write_bytes(write, context, archive->page_types, archive->sas.page_type_bytes);
@@ -378,8 +377,7 @@ static lib_status snapshot_read_sas(softpc_ccpu_archive *archive,
     softpc_ccpu_sas_state sas = {0};
     lib_status status;
     SNAPSHOT_READ(sas.memory_bytes); SNAPSHOT_READ(sas.page_type_bytes);
-    SNAPSHOT_READ(sas.wrap_mask); SNAPSHOT_READ(sas.selectors_set);
-    SNAPSHOT_READ(sas.code_selector); SNAPSHOT_READ(sas.data_selector);
+    SNAPSHOT_READ(sas.wrap_mask);
     /* The decoder can run before the target CCPU has been reset, so it must
        validate against the image's already checked machine configuration,
        never against the uninitialized live SAS globals.  This is the same

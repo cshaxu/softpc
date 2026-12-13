@@ -165,3 +165,10 @@ This corrects Compat's native-callback/XP-period mismatch without changing
 the mirror or replacing the ongoing convergence objective. Original/candidate
 PIT calibration controls precede delivery; pause, reset, snapshot and both CPU
 profiles are part of the verification boundary.
+
+Round 15: [redundant CPU/SAS snapshot fields](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-15-redundant-cpu-and-sas-snapshot-fields)
+removes eight mirror lines and four non-mirror production lines, with original
+behavior retained. Both-profile candidate and negative controls, SCPC offline
+migration and large-five delivery pass. Fast TLB reconstruction remains an open
+minimum question; three partially reviewed body identities remain pending.
+Next: remaining SAS/CPU snapshot fields and validation contracts.

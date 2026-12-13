@@ -41,7 +41,6 @@ typedef struct softpc_ccpu_execution_state {
     uint32_t debug_registers[SOFTPC_CCPU_DEBUG_REGISTER_COUNT];
     uint32_t test_registers[SOFTPC_CCPU_TEST_REGISTER_COUNT];
     uint32_t interrupt_map;
-    uint32_t start_trap;
     uint32_t debug_exception_pending;
 } softpc_ccpu_execution_state;
 
@@ -79,7 +78,6 @@ typedef struct softpc_ccpu_sas_state {
     uint32_t memory_bytes;
     uint32_t page_type_bytes;
     uint32_t wrap_mask;
-    uint32_t selectors_set, code_selector, data_selector;
 } softpc_ccpu_sas_state;
 
 void softpc_ccpu_snapshot_capture_execution(softpc_ccpu_execution_state *state);

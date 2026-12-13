@@ -153,9 +153,6 @@ IFN3(
    state->memory_bytes = (IU32)Length_of_M_area;
    state->page_type_bytes = required_page_type_bytes;
    state->wrap_mask = SasWrapMask;
-   state->selectors_set = selectors_set;
-   state->code_selector = code_sel;
-   state->data_selector = data_sel;
    if (snapshot_memory == NULL)
       return;
    memcpy(snapshot_memory, Start_of_M_area, state->memory_bytes);
@@ -179,9 +176,6 @@ IFN3(
    memcpy(Start_of_M_area, snapshot_memory, state->memory_bytes);
    memcpy(memory_type, snapshot_page_types, required_page_type_bytes);
    SasWrapMask = state->wrap_mask;
-   selectors_set = state->selectors_set != 0;
-   code_sel = (IU16)state->code_selector;
-   data_sel = (IU16)state->data_selector;
    return TRUE;
 }
 
