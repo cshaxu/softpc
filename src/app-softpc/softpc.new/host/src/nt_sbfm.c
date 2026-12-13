@@ -14,7 +14,6 @@
 
 #include "sndblst.h"
 #include "nt_sb.h"
-#include "compat/devices/snapshot.h"
 
 BOOL FMPortWrite(void);
 

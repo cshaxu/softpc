@@ -270,3 +270,8 @@ Round 32 [delayed NPX and TLB replay](../etc/evidence/softpc/m9-t102-s4-rounds.m
 eliminates two dedicated NPX accessors, retains the saved fault
 address and verifies masked PIC rejection and automatic TLB replacement.
 Full cached build and all test suites passed.
+
+Round 33 [shared SB declarations](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-33-shared-sb-declarations)
+checks 38 added includes across 24 paths, sharing one archive
+include across five Sound Blaster units. All 21 object pairs match exactly.
+Full cached build, unit, integration and check suites passed.

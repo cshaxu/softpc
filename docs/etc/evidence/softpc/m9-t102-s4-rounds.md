@@ -2203,3 +2203,46 @@ Full cached build/repeat, stale rejection, 184 units, 15 integrations and
 Existing INIs and snapshots unchanged.
 77 necessary, 810 pending, 10 restored and zero temporary identities.
 Next review covers remaining include and declaration differences across the mirror.
+
+## Round 33: shared SB declarations
+
+Thirty original identities across 24 paths, including six previous decisions
+(c_main #1-3, c_tlb #1, c_tsksw #1, ppi #1). Extract all added includes
+from the selected XP projection. For each CPU compare the actual command in
+syntax-only mode with one include removed, promoting implicit declarations to
+errors. Compare additional diagnostics only. All 37 directives in C sources
+produce new diagnostics. Removing sb_device.h from a private nt_sb.h also
+breaks each of five production SB objects and platform.c. Examples include
+MIDI capacity, lib_status, DspCloseOutput, SbApplyMixer and SbGetStatus.
+
+All five SB sources already include nt_sb.h. Replace their five separate
+snapshot includes with one adjacent to sb_device.h. This also exposes the
+guarded device declarations to platform.c and the tests. It adds no forced
+include, macro, implicit declaration or runtime dependency. Recompile each
+consumer at the same private path before and after the change, including
+both profiles and separately compiled fixtures. All 21 COFF object pairs
+match byte for byte without any normalization. Two entire points disappear.
+The FM point still deletes XP softpc.h. Mixed replacement points remain
+pending where a missing XP include must be assessed independently.
+
+The TSV names the production data or operation witnessed for each new
+decision. Device archive capture and restore in compat/devices/archive.c
+consume the typed ports. Private device state cannot be copied from Compat
+by dropping the declarations. A common include across unrelated devices
+would couple the entire mirror to the archive. These decisions cover each
+include, not every field carried by its consumers. Revisit if the last
+consumer is removed. CPU memory observation, CMOS disk configuration,
+speaker output, PIC end-of-interrupt and event scheduling have distinct
+owners. Replacing their headers with local declarations would duplicate
+the ABI. Video panning uses the plane size and extension state, unavailable
+without the EGA and VGA headers. NTVDM64 shares the DSP PCM, SAS and quick
+event includes but has different host callbacks and no matching standalone
+archive. No peer source changed.
+
+Mirror +1/-5. Compat and other production unchanged. 480 paths, 88 different, +3334/-3694 in 888 U0 and 609 U3 give 7028 lines.
+Two U0 and four lines removed. Full cached build/repeat, stale rejection,
+184 units, 15 integrations and 17 checks passed. Both publications match
+SHA-256 `06d8c4f0f0cb01c23e3c33bfd1b93ef08de77c373af2ba8528d6090537486c62`.
+Both INIs and snapshots unchanged.
+95 necessary, 790 pending, 12 restored and zero temporary identities.
+Next review covers SB FM, mixer and the remaining mixed include sites.

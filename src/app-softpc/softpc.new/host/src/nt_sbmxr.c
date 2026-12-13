@@ -16,7 +16,6 @@
 #include <windows.h>
 #include "sndblst.h"
 #include "nt_sb.h"
-#include "compat/devices/snapshot.h"
 
 void MixerSetMasterVolume(BYTE level);
 void MixerSetVoiceVolume(BYTE level);

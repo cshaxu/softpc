@@ -21,7 +21,6 @@
 #include "nt_sb.h"
 #include "compat/eoi.h"
 #include "quick_ev.h"
-#include "compat/devices/snapshot.h"
 
 /*****************************************************************************
 *
