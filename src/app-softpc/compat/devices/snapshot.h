@@ -283,7 +283,6 @@ int softpc_device_snapshot_rebuild_video_presentation(void);
  * selector order owned by the original video hook.
  */
 enum {
-    SOFTPC_DEVICE_VIDEO_SEQUENCE_REGISTER_COUNT = 5,
     SOFTPC_DEVICE_VIDEO_CRTC_REGISTER_COUNT = 25,
     SOFTPC_DEVICE_VIDEO_GRAPHICS_REGISTER_COUNT = 9,
     SOFTPC_DEVICE_VIDEO_ATTRIBUTE_REGISTER_COUNT = 21,
@@ -291,7 +290,7 @@ enum {
 };
 
 typedef struct softpc_device_video_controller_state {
-    uint8_t sequencer[SOFTPC_DEVICE_VIDEO_SEQUENCE_REGISTER_COUNT];
+    uint8_t display_disabled, clocking_mode, plane_enable, character_map_select, memory_mode;
     uint8_t crtc[SOFTPC_DEVICE_VIDEO_CRTC_REGISTER_COUNT];
     uint8_t graphics[SOFTPC_DEVICE_VIDEO_GRAPHICS_REGISTER_COUNT];
     uint8_t attribute[SOFTPC_DEVICE_VIDEO_ATTRIBUTE_REGISTER_COUNT];

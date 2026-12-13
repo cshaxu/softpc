@@ -5200,3 +5200,48 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `cdc5f5907ba2b4b1c645f5e76c995b7c1cc26bdfecb46ba8f98d9620f34ce440`. Existing INIs unchanged.
 449 necessary, 151 pending, 89 restored, 6 excluded and 202 temporary identities.
 Next review checks rotation reset, read masks and VGA writer selection.
+
+## Round 106: VGA display mask and writer selection
+
+Eight sites in four files. VGA SR0 reads always return 3. Its
+write enters ega_seq_reset which overwrites the private byte
+before consuming it. Reading the separate VGA shadow instead
+fails VGA frame on both CPUs. Reset followed by clock blank
+then enable leaves the display enabled, but replay of private
+reset 0 disables it again on both CPUs. Save the resulting
+mask after the last reset, clock or attribute write and apply
+it after register replay. Check all four SR0 values and both
+write orders. No second state or Compat access to private data.
+SCPN replaces one byte. Both SCPM samples had reset 3, clock
+bit 5 clear and attribute display enabled. Migrate to zero.
+Both images round trip identically with their respective old
+and new codecs on both CPUs. No claim for arbitrary SCPM input.
+
+C_GFX_ADAPTER selects VGA. vga_init takes over GC8 before
+guest use. vga_term restores the EGA table at disconnection.
+An abort probe at ega_mask_register_changed never fires in
+VGA and checkpoint tests. Revisit before enabling standalone
+EGA. Peer retains both GC8 changes. For VGA, CPU40 Glue is
+empty and the XP table argument is obsolete. Redirecting
+Glue also affects unrelated dispatch. Keep SetWritePointers
+at the real change. Single-site XP controls on each CPU fail
+510/8193 writer checks. Independent register reads without
+mask shape assertions fail 22664/24576 for XP CHAIN2 and
+18432/24576 for XP CHAIN4. Only their producer can cover
+all readers without duplicating the lane correction.
+
+XP rotation loses one writer selection check, not bytes.
+Six alternating samples per variant of 500000 c_sas_store
+writes after a nonzero shift returned to zero, checking all
+planes, give median selected vs stale generic milliseconds
+31.5 vs 49.5 on SPC386 and 35.5 vs 51 on SPC486.
+Remove only the guard. PROD erases always_trace3. Peer can
+use this smaller form if its trace requirements agree.
+
+Compat +6/-3, machine +1/-1, tests +28/-13.
+479 paths, 84 different, +2754/-3346 in 803 U0 and 582 U3 give 6100 lines. Effective 797 U0, +2754/-2379 or 5133 lines. Down four U0 and eleven lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `6f9d9fa19b6773b280b65dbdade658b1acb3ec9c9c9654a1d5da659586b2baaa`. Existing INIs unchanged.
+453 necessary, 143 pending, 93 restored, 6 excluded and 202 temporary identities.
+Next review checks VGA cursor, panning and register side effects.

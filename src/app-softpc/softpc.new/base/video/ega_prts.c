@@ -1623,11 +1623,6 @@ LOCAL void	ega_seq_outb_index IFN2(io_addr, port, half_word, value)
 #endif  //NEC_98
 }
 
-GLOBAL half_word ega_snapshot_seq_reset IFN0()
-{
-	return sequencer.reset.as.abyte;
-}
-
 void	ega_seq_reset IFN2(io_addr, port, half_word, value)
 {
 #ifndef NEC_98
@@ -2478,7 +2473,7 @@ GLOBAL VOID ega_mask_register_changed IFN1(BOOL, gotBitProtection)
 #else
 #if !(defined(NTVDM) && defined(MONITOR))
 #line 3026
-	SetWritePointers();
+	Glue_set_vid_wrt_ptrs(&mode_chain_handler_table[EGA_CPU.saved_mode_chain][state]);
 #endif /* !(NTVDM && MONITOR) */
 #endif /* A3CPU */
 

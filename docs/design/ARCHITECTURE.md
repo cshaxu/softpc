@@ -133,11 +133,13 @@ The checkpoint observer binding remains executor-local and separate from CPU sta
 CPU snapshots retain the debug registers and pending exception, but not the
 derived breakpoint tables. Register installation and task-switch local-enable
 clearing rebuild those tables through the original setup_breakpoints entry.
-The current SCPM snapshot encoding omits duplicate tables, redundant saved
+The current SCPN snapshot encoding omits duplicate tables, redundant saved
 trap and unconnected host virtual-selector fields. The DSP restores its
 EOI hook from auto mode and position eligibility from the captured block
 length. It stores command bytes and words at guest width. HDD restore
 derives both byte strides from guest heads and sectors per track.
+VGA snapshots preserve the effective display mask after reset, clock and
+attribute writes. SR0 reads always return 3.
 Drive identity comes from the slot at attachment. PIT restore reuses
 the time sources bound by timer initialization. It carries the live
 IRQ backlog across execution boundaries. PIC restore keeps the ICW

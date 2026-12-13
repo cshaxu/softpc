@@ -1345,7 +1345,7 @@ static void verify_snapshot_rebuilds_graphics_surface(softpc_machine *machine)
        registers.  Full presentation rebuilding additionally depends on the
        complete core-memory archive, so that is covered by snapshot tests. */
     softpc_device_snapshot_capture_video_controller(&saved);
-    assert(saved.sequencer[2] == getVideoplane_enable());
+    assert(saved.plane_enable == getVideoplane_enable());
     assert(saved.graphics[4] == getVideoread_mapped_plane());
     assert(saved.graphics[8] == (getVideobit_prot_mask() & 0xff));
     assert(saved.dac_mask == get_DAC_mask());
@@ -1368,17 +1368,32 @@ static void verify_snapshot_rebuilds_graphics_surface(softpc_machine *machine)
     assert(get_offset_per_line() == saved_offset);
     assert(get_screen_length() == saved_length);
     assert(get_display_disabled() == 0);
-    /* VGA routes reset writes to the EGA receiver, whose register storage is
-       distinct from VGA's unused reset field. Preserve all four reset states. */
+    /* SR0 reads as 3. A later clock write may supersede its display state. */
     for (reset = 0; reset < 4; ++reset) {
-        extern void ega_seq_reset(io_addr port, half_word value);
-        ega_seq_reset(0x3c5, (half_word)reset);
+        half_word value;
+        outb(0x3c4, 0); outb(0x3c5, (half_word)reset);
+        inb(0x3c5, &value);
+        assert(value == 3);
         softpc_device_snapshot_capture_video_controller(&captured);
-        assert(captured.sequencer[0] == reset);
-        ega_seq_reset(0x3c5, (half_word)(reset ^ 3));
+        assert(captured.display_disabled == ((~reset) & 3));
+        outb(0x3c5, (half_word)(reset ^ 3));
         assert(softpc_device_snapshot_restore_video_controller(&captured));
-        assert((get_display_disabled() & 3) == ((~reset) & 3));
+        assert(get_display_disabled() == ((~reset) & 3));
     }
+    outb(0x3c4, 0); outb(0x3c5, 0);
+    outb(0x3c4, 1); outb(0x3c5, saved.clocking_mode | 0x20);
+    outb(0x3c5, saved.clocking_mode);
+    assert(get_display_disabled() == 0);
+    softpc_device_snapshot_capture_video_controller(&captured);
+    assert(softpc_device_snapshot_restore_video_controller(&captured));
+    assert(get_display_disabled() == 0);
+    outb(0x3c5, saved.clocking_mode | 0x20);
+    outb(0x3c4, 0); outb(0x3c5, 3);
+    assert(get_display_disabled() == 0);
+    softpc_device_snapshot_capture_video_controller(&captured);
+    assert(softpc_device_snapshot_restore_video_controller(&captured));
+    assert(get_display_disabled() == 0);
+    assert(softpc_device_snapshot_restore_video_controller(&saved));
 }
 
 static void verify_v7_cpu_scanout(softpc_machine *machine)
@@ -2312,7 +2327,7 @@ static void verify_snapshot_video_writes(softpc_machine *machine)
             vga_gc_outw(0x3ce, (word)(((mask ? 0x55 : 0xff) << 8) | 8));
             setVideolatches(0x12345678);
             softpc_device_snapshot_capture_video_controller(&saved);
-            assert(saved.sequencer[2] == (mask ? 5 : 15));
+            assert(saved.plane_enable == (mask ? 5 : 15));
             assert(saved.graphics[4] == mode);
             lib_memory_set(EGA_planes, 0, sizeof(expected));
             write_byte_ev_glue(0xa0000, 0xa5);
@@ -2342,7 +2357,7 @@ static void verify_snapshot_video_writes(softpc_machine *machine)
             /* V7 pointer writes must still reach V7, not alias index 4 and
                switch the VGA memory layout when the pointer moves. */
             outb(0x3c4, 0x9c); outb(0x3c5, 3);
-            assert(sequencer.memory_mode.as.abyte == saved.sequencer[4]);
+            assert(sequencer.memory_mode.as.abyte == saved.memory_mode);
             assert(extensions_controller.ptr_horiz_posn_hi.as.abyte == 3);
         }
     }

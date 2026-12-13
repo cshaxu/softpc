@@ -450,7 +450,6 @@ VOID vga_seq_map_mask IPT2(io_addr,port,half_word,value);
 
 IMPORT VOID (*ega_seq_regs[]) IPT2(io_addr, port, half_word, value);
 IMPORT VOID ega_seq_reset IPT2(io_addr,port,half_word,value);
-IMPORT half_word ega_snapshot_seq_reset IPT0();
 IMPORT VOID ega_seq_clock IPT2(io_addr,port,half_word,value);
 IMPORT VOID ega_seq_map_mask IPT2(io_addr,port,half_word,value);
 IMPORT VOID ega_seq_char_map IPT2(io_addr,port,half_word,value);
@@ -3033,11 +3032,11 @@ softpc_device_video_controller_state *state;
     int index;
 
     memset(state, 0, sizeof(*state));
-    state->sequencer[0] = ega_snapshot_seq_reset();
-    state->sequencer[1] = sequencer.clocking_mode.as.abyte;
-    state->sequencer[2] = (uint8_t)getVideoplane_enable();
-    state->sequencer[3] = sequencer.character_map_select.as.abyte;
-    state->sequencer[4] = sequencer.memory_mode.as.abyte;
+    state->display_disabled = (uint8_t)get_display_disabled();
+    state->clocking_mode = sequencer.clocking_mode.as.abyte;
+    state->plane_enable = (uint8_t)getVideoplane_enable();
+    state->character_map_select = sequencer.character_map_select.as.abyte;
+    state->memory_mode = sequencer.memory_mode.as.abyte;
     state->sequencer_extension_control = sequencer.extensions_control.as.abyte;
     state->sequencer_index = sequencer.address.as.abyte;
     state->crtc_index = crt_controller.address.as.abyte;
@@ -3120,11 +3119,10 @@ const softpc_device_video_controller_state *state;
     set_double_pix_wid(NO);
     set_graph_shift_reg(NO);
     set_256_colour_mode(NO);
-    ega_seq_reset(EGA_SEQ_DATA, state->sequencer[0]);
-    vga_seq_clock(EGA_SEQ_DATA, state->sequencer[1]);
-    vga_seq_map_mask(EGA_SEQ_DATA, state->sequencer[2]);
-    vga_seq_char_map(EGA_SEQ_DATA, state->sequencer[3]);
-    vga_seq_mem_mode(EGA_SEQ_DATA, state->sequencer[4]);
+    vga_seq_clock(EGA_SEQ_DATA, state->clocking_mode);
+    vga_seq_map_mask(EGA_SEQ_DATA, state->plane_enable);
+    vga_seq_char_map(EGA_SEQ_DATA, state->character_map_select);
+    vga_seq_mem_mode(EGA_SEQ_DATA, state->memory_mode);
 
     sequencer.extensions_control.as.abyte = state->sequencer_extension_control;
 
@@ -3165,6 +3163,7 @@ const softpc_device_video_controller_state *state;
     vga_gc_outb_index(EGA_GC_INDEX, state->graphics_index);
     crt_controller.address.as.abyte = state->crtc_index;
     attribute_controller.address.as.abyte = state->attribute_index;
+    set_display_disabled(state->display_disabled);
     screen_refresh_required();
     return TRUE;
 }

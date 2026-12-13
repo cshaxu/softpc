@@ -557,7 +557,11 @@ static const softpc_device_wire_field video_memory_fields[] = {
 };
 
 static const softpc_device_wire_field video_controller_fields[] = {
-    DEVICE_U8(softpc_device_video_controller_state, sequencer),
+    DEVICE_U8(softpc_device_video_controller_state, display_disabled),
+    DEVICE_U8(softpc_device_video_controller_state, clocking_mode),
+    DEVICE_U8(softpc_device_video_controller_state, plane_enable),
+    DEVICE_U8(softpc_device_video_controller_state, character_map_select),
+    DEVICE_U8(softpc_device_video_controller_state, memory_mode),
     DEVICE_U8(softpc_device_video_controller_state, crtc),
     DEVICE_U8(softpc_device_video_controller_state, graphics),
     DEVICE_U8(softpc_device_video_controller_state, attribute),
