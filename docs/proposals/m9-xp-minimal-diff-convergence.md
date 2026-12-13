@@ -719,3 +719,6 @@ releases the previous FDC interrupt on acceptance of a complete command.
 
 Round 145 [Floppy programmed IO](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-145-floppy-programmed-io)
 connects non-DMA sector transfers to the existing FDC buffer.
+
+Round 146 [Registered reads](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-146-registered-reads)
+verifies the registered read and marker contracts in sevid000 and sevid001.

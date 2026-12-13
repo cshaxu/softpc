@@ -6660,3 +6660,65 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `939aa02858c630db8c855273ac9d7fc72f8753af00ce7c32d485f9ecbe3f3fa0`. INIs and snapshots unchanged.
 592 necessary, 0 pending, 108 restored, 6 excluded and 192 temporary identities.
 Next review compares the remaining C-VID registered interface adaptations.
+
+## Round 146: Registered reads
+
+The owner explicitly retained registered operations with reproducible
+wrong results, including direct calls not selected by current scalar
+guest dispatch. Resolve 68 frozen identities in P71-P75. The scope
+includes the unchained group marker. The frozen predecessor coordinates
+remain intact. Each row now also records the corresponding XP line of
+the current edit. Rechecked the other 25 active differences in these
+two units. No source, test, Compat or template changes.
+
+For each of the 93 exact U0 ranges, restore just that original slice
+between its unchanged neighbors, respecting zero-length insertion
+boundaries. Render with the production CMake tool, compile with the
+release commands, link that one object before the matching machine
+archive and run chain2-rule on both CPU profiles. Run vga-frame on
+survivors. Per CPU: 69 rule mismatches, 14 additional VGA failures,
+two lost nested frames and eight passing controls. Current code and the four XP exit
+reversions together pass both fixtures. XP restores at 822 and 1658
+return through a new activation without the caller's saved local
+pointer. P73 established that the second WORD must resume the parent.
+A wrapper or Compat change cannot replace a saved automatic frame.
+
+XP's partial first stores at 869, 1110, 1368, 1739, 2029 and 2987
+pass ordinary output checks but P71 identified the intervening DWORD
+loads of incompletely written slots with a deterministic A5h seed.
+Line 2421 now fails physical VGA DWORD comparison directly. Tried
+restoring all seven stores while initializing only slots 1, 2 and 3
+at the common sevid000 entry, a six-site saving. This passes both
+functional fixtures on both profiles. Timed matched object pairs
+under distinct symbol names in a single process with thread cycles,
+two link orders, one warmup then 32 alternating ABBA/BAAB batches,
+150000 calls per sample. Median paired penalties per call for the
+common clear, normal/reversed order, SPC486 then SPC386:
+CHAIN4 byte 2.13/2.02 and 1.80/2.27 cycles. Simple byte 1.80/1.92
+and 1.55/2.10. CHAIN2 DWORD 5.28/7.04 and 7.86/7.88. Keep targeted
+first stores. Do not add common work to scalar reads.
+
+The independent full four-plane register matrix of P72 rules out
+broadcasting CHAIN2 values. P73 exercises both destination orders,
+physical spacing and last latches. P74 covers GC4 readback, which
+cannot be zeroed to compensate mode 1. The P75 end-group marker
+contract includes zero count. These are device table requirements,
+without a claim about guest use of every element.
+
+Peer original and renderer are byte-identical. All new differences
+are four local exits versus eight XP lines in three files. Isolated
+XP reconstruction at the four labels matched the peer bytes.
+At 968 and 1858 the local forward exits avoid a new rule call.
+With eight bytes and mixed parity, 96000 calls in each leg of 32
+paired batches, XP minus current medians in thread cycles per call:
+mode 0 15.18/15.09 and 16.40/15.00, mode 1 14.07/12.51 and 6.89/1.02.
+Both signs hold across the four builds on the same test machine.
+Keep the two local exits for measured cost. No whole-guest speed claim.
+The remaining two peer exits need the write controls.
+
+479 paths, 84 different, +2627/-3290 in 819 U0 and 599 U3 give 5917 lines. Effective 813 U0, +2627/-2323 or 4950 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `b7dc4b5e5eb7172be52f37736de20f969a79afe9a3f454fe3b6b282eef3e76e6`. INIs and snapshots unchanged.
+660 necessary, 0 pending, 108 restored, 6 excluded and 124 temporary identities.
+Next review covers the registered C-VID fill, move and Copy rules.
