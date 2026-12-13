@@ -193,3 +193,9 @@ independent scalar expectations and both-profile original/current/alternative
 controls. No source reduction is claimed. Small-five verification and both
 publications pass after external transaction cleanup. Next: remaining SAS
 declarations and snapshot-adapter minimum; the complete goal remains active.
+
+Round 19: [SAS capture length intermediate](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-19-sas-capture-length-intermediate)
+removes three mirror lines without moving code or changing any copied field.
+Both-profile current/candidate checkpoint controls and medium-five delivery pass.
+The partial adapter identity remains pending; no performance claim is made.
+Next: other CPU call/interrupt differences and the remaining SAS/CPU state minima.

@@ -147,16 +147,13 @@ IFN3(
    IU8 *, snapshot_page_types
 )
 {
-   IU32 required_page_type_bytes;
-
-   required_page_type_bytes = (IU32)((Length_of_M_area + NOWRAP_PROTECTION) >> 12);
    state->memory_bytes = (IU32)Length_of_M_area;
-   state->page_type_bytes = required_page_type_bytes;
+   state->page_type_bytes = (IU32)((Length_of_M_area + NOWRAP_PROTECTION) >> 12);
    state->wrap_mask = SasWrapMask;
    if (snapshot_memory == NULL)
       return;
    memcpy(snapshot_memory, Start_of_M_area, state->memory_bytes);
-   memcpy(snapshot_page_types, memory_type, required_page_type_bytes);
+   memcpy(snapshot_page_types, memory_type, state->page_type_bytes);
 }
 
 GLOBAL VOID

@@ -1334,3 +1334,67 @@ SCPC images and user INIs retain their pre-round hashes.
 Owned control and delivery jobs are terminal. After evidence promotion the
 round's scratch is removed and the global residue check passes.
 No production or reference-repository edit is included in this round.
+
+## Round 19: SAS capture length intermediate
+
+The audited implementation identity is ccpusas4.c#2 (one point in one file),
+partially reduced in rounds 15/16. Fixed XP blob content SHA-256 remains
+`1673d63843341ed4861a1cada87e9c62bcc8d020587e68638fb97a663fceaab5`;
+it has no standalone archive capture/restore functions. A complete adapter
+restoration therefore requires an alternative real state path, not merely
+removal of its definitions. That larger minimum question remains pending.
+The adjacent host allocation declarations were traced to Compat memory.c;
+this round does not claim their necessity fully proved or restore them.
+
+The capture function calculated the page-type byte length into a local,
+assigned it to state->page_type_bytes, and retained the local across the RAM
+copy solely for the page-type copy. The candidate assigns that field directly
+and uses it for the copy. It removes the local, its separate assignment and
+associated blank line: three added mirror lines, no removed XP code. No code
+is relocated, no interface or saved field changes, and no new path is introduced.
+
+The real caller softpc_ccpu_archive_capture first queries sizes with null
+buffers, allocates separate RAM/page-type blocks, then captures into the archive's
+embedded SAS state plus those blocks. The sizing query's stack state and the
+second call's embedded state cannot overlap the separately allocated buffers.
+All writes occur on the existing executor capture path. Reading the assigned
+field after the RAM copy therefore gives exactly the former local value.
+The null-buffer query remains needed by the current allocation protocol;
+this is not a defensive check removed on speculation.
+
+Both actual SPC386 and SPC486 compiler commands compile private current and
+candidate sources. Full object equality was attempted and did NOT pass: the
+candidate reloads the stored length after memcpy and saves one fewer register.
+The capture function's aligned span remains 112 bytes. This is not reported as
+identical machine code or a measured performance improvement. The change is
+outside instruction dispatch and introduces no additional allocation or copy.
+Private current/candidate archives then run the unchanged real checkpoint smoke
+in both profiles: all four complete with exit zero. The fixture covers RAM and
+page-type byte comparisons through the canonical encoder/decoder, plus image
+restore and CPU/device continuation. Existing independent tests are reused;
+no test expectation is weakened and no implementation-mirroring test is added.
+
+A source sweep for required_*bytes and the null snapshot-memory query finds this
+local-copy pattern only here. NTVDM64's corresponding file has no standalone SAS
+snapshot adapter (file SHA-256
+`f035121df5083f6c7424d1aa73cf86ead1f7ea0bfa9a79d13bcf8f3966afcd4a`).
+There is no shared functional repair to synchronize for this local deletion.
+The snapshot format stays SCPC, including memory/page lengths and wrap mask.
+
+Full projection: 480 paths, 88 differing, 889 U0, 612 U3,
++3427/-3705 = 7132 lines. Reduction: zero whole points, three lines.
+Non-mirror production and tests are unchanged. Frozen dispositions stay
+34 necessary, 855 pending, eight restored, zero temporary-retention;
+conditions remain twelve restored/two necessary. The containing identity stays
+pending rather than being declared necessary because its regression passes.
+Cumulative S4 reductions are five body points and 119 lines, with no new exclusion.
+Next: other CPU call/interrupt differences and the remaining SAS/CPU state minima.
+
+Medium-five verification passes: full cached build/repeat, old timestamp rejection,
+all 184 units, snapshot_transaction_smoke and snapshot_cross_process integrations,
+and all 17 checks. Other thirteen integrations are not rerun for this bounded
+change. Both publications succeed with identical SHA-256:
+`72c07ee0e37c76cd0753cfb18e553a621e9feddbe32f4ab53cd9c85630a4c1a3`.
+Existing SCPC images and user INIs retain their pre-round hashes. No user process
+was stopped and no reference repository changed. All owned jobs are terminal;
+round scratch is removed after this evidence is promoted.
