@@ -298,3 +298,63 @@ Next: the two added V7VGA guards, verifying every actual producer configuration
 and complete translation-unit output before removal. Remaining conditional
 controls and all pending body points stay in scope; this local reduction does
 not count as a complete no-reduction scan.
+
+## Round 5 redundant video conditions
+
+Reviewed supplementary records `base/video/vga_vide.c@146` and
+`host/src/nt_graph.c@1569`, plus the trailing blank line of frozen body point
+`host/src/nt_graph.c#5`. Removed the two added V7VGA wrappers and the extra
+blank line; neither enclosed functional repair is removed or certified by
+this round. The body point remains pending.
+
+The production source lists put both files solely in softpc-machine-devices.
+Its target always defines V7VGA, independently of Release optimization. The
+SPC386 test archive copies those definitions and removes only SPC486. All four
+actual compile commands contain V7VGA. A source/build/test search found no
+direct include or separate fixture compilation of either C file. Therefore the
+added conditions select the same body for every supported producer and have
+no consumer requiring an alternate path. Keeping the existing build contract
+restores their unconditional shape without adding a macro or configuration.
+
+Four whole-translation-unit assembly comparisons, before versus candidate,
+are byte-identical. For both CPU profiles the vga_vide assembly SHA-256 is
+`8314c8442d5ce06878b4cc0640e9635ca90e796924a338950fb40c4008db646d`;
+nt_graph is
+`92bb687a9b19bcbcc025f65d82691ce9a4940cc6eb4871a00a1e477edc10850a`.
+The V7 DAC register sequence and high-graphics width calculation are unchanged.
+No runtime or test compatibility layer is added.
+
+Preprocessed diagnostic mapping also exposed an existing five-line drift:
+the original nt_graph text-mode comparison is XP line 1944, but current
+expansion mapped it to 1949. A single #line 1940 before the original resize
+comment restores that comparison to 1944 and the following graphics comparison
+to 1963 in both profiles. vga_vide's table switch remains at XP line 161 through
+its existing control. This necessary line compensation is not a diff saving.
+
+NTVDM64 already has the same unconditional width calculation and #line 1940.
+Its vga_vide still has the wrapper and an added rationale comment. Its supported
+configuration set must be checked independently before adopting this wrapper
+removal; no peer source was changed. The inner DAC and width repairs remain
+separate necessity questions, not proven by assembly equivalence of wrappers.
+
+Selected-body totals are now 480 paths, 89 differing, 894 U0, 614 U3,
++3522/-3718 = 7240 lines. This round reduces one body line and zero body points.
+Separately, two of the 14 supplementary condition records are restored,
+removing four directive lines; 12 remain pending. Do not add those four lines
+to the inherited body statistic. Cumulative body reduction is eleven lines,
+zero net U0 points. Fully proved body points remain 20, pending 874, temporary
+retentions zero. Physical tracked source changes are +1/-5 across two mirror
+files; Compat, non-mirror production and tests have zero code change. Existing
+tests, rather than tests mirroring deleted preprocessing directives, validate
+this equivalent-source delivery.
+
+Small-five verification passed: full cached build/repeat, fresh timestamp and
+stale EXE rejection, both publications, 183 units and 17 checks. Zero skips.
+The cleanup junction selftest again required its isolated unsandboxed rerun
+after sandbox EPERM. No new integrations were needed for byte-identical code;
+P4 remains the latest all-15 integration result. Both INIs retain their hashes.
+Published EXE SHA-256:
+`2c7608ff48e93e2aa9d08ae4d25044439b8985990b96dba562724c24b458576b`.
+
+Next: CPU/PIC enum selection and BIOS conditional contracts, then remaining
+initialization and validation candidates. No final no-reduction scan is claimed.

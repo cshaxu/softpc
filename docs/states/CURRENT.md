@@ -28,22 +28,23 @@ M9 T102 S4 is active. The owner accepted and closed
 
 ## Current Technical Baseline
 
-T102 S4 P4 removes the redundant DSP transfer-size rejection after correcting
-the existing snapshot low-byte bound. SCPA snapshot format remains unchanged.
+T102 S4 P5 removes two redundant added V7VGA guards and an extra blank line,
+with byte-identical assembly in both CPU profiles. SCPA remains unchanged.
 Full cached x86 build and repeat, both CPU profiles, publication, 183 units,
-all 15 integrations and 17 checks passed. Cleanup selftest required an
+and 17 checks passed. P4's all-15 integration result remains the latest full
+integration run; P5 required no new integration for identical code. Cleanup selftest required an
 unsandboxed junction-creation rerun; stale EXE timestamp rejection passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 89 different, +3523/-3718 in 894 U0 and 614 U3: 7241 lines.
+480 paths, 89 different, +3522/-3718 in 894 U0 and 614 U3: 7240 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-20 necessary and 874 pending body points, plus 14 pending conditional records
-outside the inherited body statistic. S4 has reduced ten lines and zero net
-U0 points; no accounting exclusion is claimed. The two partially reviewed DSP
-hunks remain pending. Next: redundant conditional controls, starting with the
-two added V7VGA guards, then remaining initialization/validation candidates.
+20 necessary and 874 pending body points. Outside the inherited body statistic,
+two conditional records are restored (four directive lines), 12 remain pending.
+S4 has reduced eleven body lines and zero net U0 points; no exclusion is claimed.
+Partially reviewed hunks remain pending. Next: CPU/PIC and BIOS conditional
+contracts, then remaining initialization/validation candidates.
 
 ## Recent M9 Closures
 

@@ -101,3 +101,8 @@ Round 4: [DSP block-length invariant](../etc/evidence/softpc/m9-t102-s4-rounds.m
 removes one redundant transfer check after fixing the saved low-byte bound.
 The rest of both containing hunks remains pending. Next: added conditional
 guards and remaining initialization/validation candidates.
+
+Round 5: [redundant video conditions](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-5-redundant-video-conditions)
+removes two added guards and one extra blank line with identical assembly in
+both CPU profiles. Two supplementary conditional records are restored, while
+12 remain pending. Next: CPU/PIC and BIOS conditions and remaining validation.

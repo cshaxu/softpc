@@ -1566,11 +1566,9 @@ static void check_win_size(register int height)
        width = CGA_WIN_WIDTH;
 #endif // !NEC_98
 
-#ifdef V7VGA
     if (paint_screen == nt_paint_funcs->v7vga_hi_graph)
         width = get_bytes_per_line();
-#endif
-
+#line 1940
     /*::::::::::::::::::::::::::::::::::::::::::::::::::::::: Resize window */
 
     if (sc.ModeType == TEXT)
