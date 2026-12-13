@@ -788,17 +788,20 @@ static void verify_painter_bounds(void)
            the plane boundary; INT_MAX dimensions bypass that contract. */
         int extent = p->paint == nt_vga_graph_std ||
             p->paint == nt_vga_med_graph_std ? 2 : INT_MAX;
-        int tail_width = p->paint == nt_vga_med_graph_std ? 1 : 2;
-        int tail_height = p->paint == nt_vga_graph_std ? 1 : 2;
         check_paint(p, guard, 0, 8, 2, 2, 2, 2, 2);
         check_paint(p, guard, 0, 0, 0, 1, 0, 0, 0);
         check_paint(p, guard, 0, 0, 0, 0, 1, 0, 0);
         check_paint(p, guard, 0, 0, 0, -1, 1, 0, 0);
         check_paint(p, guard, 0, 0, 0, 1, -1, 0, 0);
-        check_paint(p, guard, INT_MAX, 0, 0, 1, 1, 0, 0);
         check_paint(p, guard, 0, INT_MAX, INT_MAX, 1, 1, 0, 0);
         check_paint(p, guard, 0, x, y, extent, extent, 1, 1);
-        check_paint(p, guard, capacity - 1, 8, 2, tail_width, tail_height, 1, 1);
+        if (p->paint == nt_vga_graph_std) {
+            check_paint(p, guard, capacity - 1, 8, 2, 1, 1, 1, 1);
+            continue;
+        }
+        check_paint(p, guard, INT_MAX, 0, 0, 1, 1, 0, 0);
+        check_paint(p, guard, capacity - 1, 8, 2,
+            p->paint == nt_vga_med_graph_std ? 1 : 2, 2, 1, 1);
         check_paint(p, guard, capacity, 0, 0, 1, 1, 0, 0);
     }
     sc.ConsoleBufInfo.lpBitMap = saved;
@@ -2360,6 +2363,25 @@ static unsigned verify_colour_resolution_matrix(softpc_machine *machine)
     return failures;
 }
 
+static void verify_vga_first_line_split(void)
+{
+    extern boolean choose_vga_display_mode(void);
+    half_word value;
+
+    c_setAH(0); c_setAL(0x13); BIOS[0x42u]();
+    host_timer_event(); host_timer_event();
+    outb(0x3d4, 0x11); inb(0x3d5, &value); outb(0x3d5, value & 0x7f);
+    outb(0x3d4, 7); inb(0x3d5, &value); outb(0x3d5, value & 0xef);
+    outb(0x3d4, 9); inb(0x3d5, &value); outb(0x3d5, value & 0xbf);
+    outb(0x3d4, 0x18); outb(0x3d5, 0);
+    choose_vga_display_mode();
+    assert(paint_screen == nt_vga_graph_std && get_screen_split() == 1);
+    EGA_planes[0] = 0x73;
+    setVideodirty_total(20001);
+    (*update_alg.calc_update)();
+    assert(((unsigned char *)sc.ConsoleBufInfo.lpBitMap)[0] == 0x73);
+}
+
 static void verify_display_stride(void)
 {
     extern boolean choose_vga_display_mode(void);
@@ -3287,6 +3309,7 @@ int main(void)
     verify_bios_chain2_writers();
     verify_chain2_dirty_entries();
     const unsigned colour_resolution_failures = verify_colour_resolution_matrix(machine);
+    verify_vga_first_line_split();
     verify_display_stride();
     verify_pointer_update_pixels();
     verify_dib_generation_readiness();

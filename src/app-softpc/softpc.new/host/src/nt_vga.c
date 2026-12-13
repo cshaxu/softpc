@@ -95,7 +95,6 @@ void nt_vga_graph_std(int offset, int screen_x, int screen_y,
      * If image partially overlaps display area clip it so we don't start
      * overwriting invalid pieces of memory.
      */
-    width = min(width, 4 * EGA_PLANE_SIZE - offset);
     if (width <= 0 || height <= 0)
         return;
 #line 98

@@ -5563,3 +5563,37 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `44defbe84bf8699712ae9efec4825a2394915d43a90638184a6fce1cb87757a2`. Existing INIs and snapshots unchanged.
 494 necessary, 95 pending, 97 restored, 6 excluded and 205 temporary identities.
 Next review checks VGA source limits against actual producers.
+
+## Round 116: VGA sources
+
+Three provisional sites in one file. Mode 13h with line compare
+zero gives split 1. Both CPUs send 320 by 0 then 320 by 200 to
+the packed painter. CR1 zero gives 0 by 200. XP starts its do loop
+even with zero height. Keep the empty check and exercise the first
+split with real ports. The peer XP loop needs the same review.
+
+For this packed path full updates use a 16-bit origin or pieces
+bounded by the 128 KiB display bank, with BPL at most 2048.
+Incremental records originate in 128 KiB of video_copy with
+four packed bytes per mark. Both searches use the final marked
+group as the right limit. Merging earlier rows with later ones
+can only move that right edge to an earlier or equal source row.
+Clipping the first row to 512 KiB again is redundant. The direct
+fixture used an unrepresentable offset and a two-byte request at
+the final byte. Keep the real last byte and DIB edge probes and
+retain the other painters' independent cases.
+
+With SR4=2, GC5=50h, CR9=40h, start 65535 and pitch 400 the high
+planar painter receives 320 by 0, a one-group tail, then wrapped
+data including a 399-row request starting at offset 399. At the
+80-group DIB width only 327 full rows fit. Zero pitch separately
+reaches the same painter with height 400. Keep plane clipping
+before the host update, which has no source information.
+
+Compat and other production outside the mirror unchanged. Tests +27/-4.
+479 paths, 83 different, +2698/-3323 in 799 U0 and 580 U3 give 6021 lines. Effective 793 U0, +2698/-2356 or 5054 lines. Down one line with U0 unchanged.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `ed7af8e01b2acda460b119129993f118a8dfd443bfb08ea70059998e79f5b60d`. Existing INIs and snapshots unchanged.
+497 necessary, 95 pending, 97 restored, 6 excluded and 202 temporary identities.
+Next review checks host palette mapping, mode selection and stream IO.

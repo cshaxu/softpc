@@ -608,3 +608,7 @@ and panning through the attribute controller against a bit oracle.
 Round 115 [VGA clipping](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-115-vga-clipping)
 removes redundant VGA origin checks and exercises a complete
 V7 67h redraw. Recheck remaining source limits separately.
+
+Round 116 [VGA sources](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-116-vga-sources)
+removes packed first-row clipping and tests a split before
+the first doubled line. Keep the planar source limits.
