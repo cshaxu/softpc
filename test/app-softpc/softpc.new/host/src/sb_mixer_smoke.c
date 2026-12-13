@@ -3,7 +3,6 @@
 #include "insignia.h"
 #include "sndblst.h"
 #include "nt_sb.h"
-#include "compat/devices/snapshot.h"
 
 HWAVEOUT HWaveOut;
 HMIDIOUT HFM, HMidiOut;
@@ -40,7 +39,7 @@ int main(void)
         0u, 8191u, 16383u, 24575u, 32767u, 40959u, 49151u, 57343u
     };
     static const lib_u32 voice_levels[4] = { 0u, 16383u, 32767u, 49151u };
-    lib_u32 master, voice, fm, before;
+    lib_u32 master, channel, before;
     softpc_device_sb_mixer_state saved, restored;
 
     ResetMixer();
@@ -49,29 +48,24 @@ int main(void)
     lib_test_assert(read_register(MIXER_VOICE_VOLUME) == 4u);
     lib_test_assert(read_register(MIXER_FM_VOLUME) == 8u);
     lib_test_assert(read_register(MIXER_CD_VOLUME) == 0u);
-    for (master = 0u; master < 8u; ++master) {
-        for (voice = 0u; voice < 4u; ++voice) {
-            lib_u16 expected = (lib_u16)((lib_u64)master_levels[master] *
-                voice_levels[voice] / 65535u);
-            /* Reserved bits must read back, but must not affect attenuation. */
-            IU8 m = (IU8)((master << 1) | 0xf1u);
-            IU8 v = (IU8)((voice << 1) | 0xf9u);
-            write_register(MIXER_MASTER_VOLUME, m);
-            write_register(MIXER_VOICE_VOLUME, v);
-            lib_test_assert(voice_gain == expected);
-            lib_test_assert(read_register(MIXER_MASTER_VOLUME) == m);
-            lib_test_assert(read_register(MIXER_VOICE_VOLUME) == v);
-            write_register(MIXER_VOICE_VOLUME, 0u);
-            lib_test_assert(voice_gain == 0u);
-            write_register(MIXER_VOICE_VOLUME, v);
-            write_register(MIXER_MASTER_VOLUME, m);
-            lib_test_assert(voice_gain == expected);
-        }
-        for (fm = 0u; fm < 8u; ++fm) {
-            lib_u16 expected = (lib_u16)((lib_u64)master_levels[master] *
-                master_levels[fm] / 65535u);
-            write_register(MIXER_FM_VOLUME, (IU8)((fm << 1) | 0xf1u));
-            lib_test_assert(midi_gain == expected);
+    for (master = 0u; master < 256u; ++master) {
+        lib_u32 gain = master_levels[(master >> 1) & 7u];
+        write_register(MIXER_MASTER_VOLUME, (IU8)master);
+        lib_test_assert(read_register(MIXER_MASTER_VOLUME) == master);
+        for (channel = 0u; channel < 256u; ++channel) {
+            lib_u32 v = voice_levels[(channel >> 1) & 3u];
+            lib_u32 m = master_levels[(channel >> 1) & 7u];
+            write_register(MIXER_VOICE_VOLUME, (IU8)channel);
+            lib_test_assert(read_register(MIXER_VOICE_VOLUME) == channel);
+            lib_test_assert(voice_gain == gain * v / 65535u);
+            write_register(MIXER_FM_VOLUME, (IU8)channel);
+            lib_test_assert(read_register(MIXER_FM_VOLUME) == channel);
+            lib_test_assert(midi_gain == gain * m / 65535u);
+            write_register(MIXER_MASTER_VOLUME, 0u);
+            lib_test_assert(voice_gain == 0u && midi_gain == 0u);
+            write_register(MIXER_MASTER_VOLUME, (IU8)master);
+            lib_test_assert(voice_gain == gain * v / 65535u);
+            lib_test_assert(midi_gain == gain * m / 65535u);
         }
     }
     before = applied;

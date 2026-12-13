@@ -275,3 +275,8 @@ Round 33 [shared SB declarations](../etc/evidence/softpc/m9-t102-s4-rounds.md#ro
 checks 38 added includes across 24 paths, sharing one archive
 include across five Sound Blaster units. All 21 object pairs match exactly.
 Full cached build, unit, integration and check suites passed.
+
+Round 34 [mixer gain composition](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-34-mixer-gain-composition)
+shares master gain composition across PCM and MIDI. Both CPU
+profiles pass all byte pairs. NT-only includes remain excluded. Full cached
+build and all test suites passed.

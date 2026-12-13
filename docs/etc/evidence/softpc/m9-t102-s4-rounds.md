@@ -2246,3 +2246,49 @@ SHA-256 `06d8c4f0f0cb01c23e3c33bfd1b93ef08de77c373af2ba8528d6090537486c62`.
 Both INIs and snapshots unchanged.
 95 necessary, 790 pending, 12 restored and zero temporary identities.
 Next review covers SB FM, mixer and the remaining mixed include sites.
+
+## Round 34: mixer gain composition
+
+Eleven identities across four files. For nt_sbmxr.c #3-6, XP setters write
+one volume to native handles. Those handles do not provide the standalone
+PCM or MIDI gain. SbApplyMixer dispatches to opened outputs on a write,
+and the PCM and MIDI opens separately ask for their own current gain.
+The archive also reapplies the combination after recreation. Intercepting
+the native calls would miss writes when the corresponding handle is null.
+
+Exercise both production objects with the mixer fixture, comparing all
+256 master bytes against all 256 channel bytes for voice and FM separately.
+Independent level tables represent decoded zero explicitly. Verify reserved
+bit readback, master-only mute and reapplication. P33 and P34 both pass.
+With reset callback-count assertions disabled in a private control, dropping
+each of the three notifications separately fails the immediate gain checks.
+A first probe only rewrote an unchanged master and missed that case. Writing
+zero before reapplying the master exposed it. Omitting master composition
+also fails. The permanent suite retains reset and snapshot checks.
+
+The normalized product and master decode now have one implementation.
+The unsigned factors preserve P33 arithmetic even at zero, as the exhaustive
+table verifies. Both profile object sizes remain 5014 bytes, instruction
+scheduling differs. No speed claim. NTVDM64 shares the PCM scale but has an
+explicit zero guard and no corresponding combined MIDI getter. Its numeric
+voice result agrees. Sharing a MIDI-specific host interface is unnecessary.
+
+Individually restore 15 XP includes in the SB, DSP and FM translation units.
+All 30 production-profile syntax controls fail on missing headers. The NT
+private SDK trio and VDD interface belong to the NTVDM64 environment.
+Supplying individual fixed XP blobs in isolation shows softpc.h still needs
+v86def.h, and nt_eoi.h requires VDMVIRTUALICA. nt_reset.h and sim32.h can
+compile with their original blobs but would import unused WOW session and
+VDM mapping interfaces. Their inclusion has no consumer and would add
+unselected NT host files solely to shift the metric. Keep the standalone
+PCM progress, lifecycle and SAS headers verified in P33. NTVDM64 uses real
+NT headers and also includes PCM and SAS. No empty headers or aliases.
+
+Mirror +5/-9. Compat and all other production unchanged. Test +19/-25.
+480 paths, 88 different, +3330/-3694 in 888 U0 and 609 U3 give 7024 lines. Zero net U0 removed, four lines removed.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both EXEs match SHA-256
+`f10d13317fad584997837450afad122b85169541de5199ffac833dfbb8d8f2a8`.
+INIs and snapshots unchanged.
+106 necessary, 779 pending, 12 restored and zero temporary identities.
+Next review covers FM and mixer snapshot access and the original FM host functions.

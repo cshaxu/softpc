@@ -348,22 +348,18 @@ Return Value:
     SbApplyMixer();
 }
 
-static IU32 MixerGain(IU8 level, IU8 mask, IU32 step)
+static IU16 MixerGain(IU32 channel)
 {
-    IU32 decoded = (level >> 1) & mask;
-    return decoded * step - 1;
+    IU32 master = ((MixerSettings.MasterVolume >> 1) & 7) * 0x2000u;
+    return (IU16)(((master - 1) * (channel - 1)) / 65535);
 }
 
 IU16 MixerGetVoiceGain(void)
 {
-    IU32 master = MixerGain(MixerSettings.MasterVolume, 7, 0x2000);
-    IU32 voice = MixerGain(MixerSettings.VoiceVolume, 3, 0x4000);
-    return (IU16)((master * voice) / 65535);
+    return MixerGain(((MixerSettings.VoiceVolume >> 1) & 3) * 0x4000u);
 }
 
 IU16 MixerGetMidiGain(void)
 {
-    IU32 master = MixerGain(MixerSettings.MasterVolume, 7, 0x2000);
-    IU32 midi = MixerGain(MixerSettings.FMVolume, 7, 0x2000);
-    return (IU16)((master * midi) / 65535);
+    return MixerGain(((MixerSettings.FMVolume >> 1) & 7) * 0x2000u);
 }
