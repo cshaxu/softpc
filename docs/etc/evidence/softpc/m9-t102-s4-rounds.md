@@ -358,3 +358,95 @@ Published EXE SHA-256:
 
 Next: CPU/PIC enum selection and BIOS conditional contracts, then remaining
 initialization and validation candidates. No final no-reduction scan is claimed.
+
+## Round 6 BIOS return offset
+
+Reviewed `base/bios/reset.c@483` and `@547`, the two supplemental BIOS conditions.
+Both now match XP. Their necessary effect is represented by the existing host
+contract HOST_BOP_IP_FUDGE, corrected from -2 to 0. The new body identity
+`host/inc/host_def.h#S4-P6-BOP` explicitly succeeds both conditions. It is added
+to the frozen ledger rather than silently assigning it an old ordinal; all
+original 894 IDs and hashes remain intact. This is a source change, not an
+exclusion or redefinition of the accepted projection.
+
+CCPU advances the instruction pointer before dispatching either supported BOP
+encoding (c_main.c's C4 and D6 paths), then invalidates its host instruction
+pointer. The reset handler consumes guest return CS:IP from the BIOS data area
+or the block-move stack. There is no post-handler addition of two to compensate.
+Thus the NT host value -2 is wrong for this backend. The previous repair repeated
+that knowledge at both callers. No other production use of HOST_BOP_IP_FUDGE
+exists in the repository; both CPU profiles use this same CCPU/BIOS contract.
+
+Private-archive controls kept all other product code and the real ROM fixture:
+
+| Variant | SPC386 | SPC486 |
+| --- | --- | --- |
+| Current CPU_40 exclusions, host -2 | ROM/reset cases pass. | Pass. |
+| XP conditions, host -2 | Actual reset return-address assertion fails. | Same failure. |
+| XP conditions, host 0 | ROM/reset cases pass; entire reset.c assembly equals current. | Same. |
+
+The cases exercise BLOCK_MOVE, JMP_DWORD_NOICA and JMP_DWORD_ICA through the
+real CMOS and keyboard receivers and reset body, checking return address,
+stack adjustment and shutdown-byte clearing. Their expected CS:IP is the guest
+supplied value, not a compensating test expectation. Whole-unit assembly identity
+also covers the real CPU/BOP callers beyond the direct reset fixture. The first
+disposable compile bypassed the existing BIOS include shim and enabled LIM;
+it was rejected and corrected to preserve that shim's existing LIM exclusion.
+No production include selection was changed to obtain the passing controls.
+
+No new macro, dispatch branch, wrapper or guest state is introduced. Correcting
+the existing host offset is the single source of this capability; defining
+CPU_30_STYLE instead would select an explicitly unsupported host CPU branch.
+The two original expressions and original conditions now execute with the proper
+host value. Moving another override into Compat would duplicate the same constant
+without reducing the required host contract. NTVDM64 currently retains both
+CPU_40 exclusions and -2; the same consolidation is a candidate only after its
+own backend/return-path controls, never by copying this conclusion blindly.
+
+Separately tested supplemental `base/inc/ica.h@87`: removing its CPU_40 guard
+while retaining the rest of the current code makes actual c_main.c compilation
+fail in both profiles with duplicate switch values. The legacy header macro
+CPU_HW_INT=0 collides with cpuint_c.h's hardware-event enum=2 and reset enum=0.
+This is an actual CPU dispatcher conflict, not an impossible-state check.
+NTVDM64 uses a combined !CPU_30_STYLE && !CCPU condition instead. The common
+shape and minimum-placement comparison remains pending; this partial proof is
+not yet marked as a complete necessity review of the condition.
+
+Body accounting increases honestly by one point and two lines to 895 U0,
+615 U3, +3523/-3719 = 7242 lines (480 paths, 89 differing). The supplementary
+condition ledger separately restores two points/four changed directive lines.
+Across both already-recorded categories, this round removes one actual adaptation
+point and two diff lines. Do not report a decrease in the inherited body count.
+The initial S4 body baseline is now reduced by nine lines with one extra body
+point; four of the original 14 conditions are restored, ten remain pending.
+There are 21 necessary body identities, 874 pending and no temporary retentions.
+Two complete conditional contracts in two changed files were reviewed, plus
+the partial PIC condition in a third file. Source changes are +3/-3, with no
+Compat, other non-mirror production or test code change. Existing reset tests
+provide the direct regression; the full integration suite is run for delivery.
+
+The matching reset.c assembly SHA-256 for both profiles is
+`8a59e98b07afb49bd8a18f06d4e9590e976767134142bb29f2412e0e8663e70b`.
+The first delivery completed its full build but was externally interrupted
+during the repeat; it is not counted as completed verification. Process
+inspection confirmed no surviving owner job before restarting delivery.
+
+Follow-up PIC shape controls completed independently: the peer's combined
+condition produces byte-identical complete c_main.c and platform.c assembly
+on both profiles. This establishes the next candidate without changing P6's
+production scope. The current nested guard remains pending until that candidate
+is implemented and verified in its own delivery.
+
+Final delivery passed: full cached build/repeat, timestamp negative control,
+both publications, 183 units and all 15 integrations. Thirteen checks passed
+initially; four Node-based checks could not start because an external runtime
+update removed the executable referenced by CMake's cached
+SOFTPC_NODE_EXECUTABLE. Removing only that cache entry and reconfiguring selected
+the installed tool. All four reran successfully, completing 17 checks without
+remaining skipped coverage. No product source or compiler cache was changed
+to resolve the environment issue. Both INIs retain their pre-run hashes.
+Published EXE SHA-256:
+`16b581eb718231425818a27f4311e91cecfd5e632ae2b8b725a8cbc279742593`.
+
+Next: implement the common PIC condition and verify the remaining conditional
+contracts. The whole mirror remains under audit; no final scan or closure is claimed.

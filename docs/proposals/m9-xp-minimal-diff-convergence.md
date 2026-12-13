@@ -106,3 +106,9 @@ Round 5: [redundant video conditions](../etc/evidence/softpc/m9-t102-s4-rounds.m
 removes two added guards and one extra blank line with identical assembly in
 both CPU profiles. Two supplementary conditional records are restored, while
 12 remain pending. Next: CPU/PIC and BIOS conditions and remaining validation.
+
+Round 6: [BIOS return offset](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-6-bios-return-offset)
+restores two conditions through the existing host constant. Body totals increase
+one point/two lines; condition differences decrease two points/four lines.
+The explicit new body identity succeeds the two restored conditions. Next:
+implement the verified common PIC conditional shape and continue remaining guards.

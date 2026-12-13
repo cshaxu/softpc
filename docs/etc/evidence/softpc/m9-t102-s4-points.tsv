@@ -385,6 +385,7 @@ host/inc/cfpu_def.h#11	host/inc/cfpu_def.h	53,1	56	0	1	3c38b1cfe92e2f900863b8c5e
 host/inc/cfpu_def.h#12	host/inc/cfpu_def.h	54,0	57	1	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	3c38b1cfe92e2f900863b8c5ebb42b515dcf06da5b17289c281334ecaf636c87	pending	unreviewed
 host/inc/host_cpu.h#1	host/inc/host_cpu.h	33,1	37	0	1	dc789476b815436c7d907f2b3cd4db315e3cec5d0a4891e02b4f3e3b8293733b	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	pending	unreviewed
 host/inc/host_cpu.h#2	host/inc/host_cpu.h	34,0	38	1	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	dc789476b815436c7d907f2b3cd4db315e3cec5d0a4891e02b4f3e3b8293733b	pending	unreviewed
+host/inc/host_def.h#S4-P6-BOP	host/inc/host_def.h	79,1	89	1	1	f7418628057c6e68a48b161192fb33832c2788dfa144f38ad3a10393e667d237	928af66099d8a60dfe37308dfc65e0f351d87b2fb8e5625f94dc4746b12a1ef8	necessary	m9-t102-s4-rounds.md#round-6-bios-return-offset
 host/inc/host_def.h#1	host/inc/host_def.h	118,1	147	0	1	5229acdfd2295a803f7c84323b5d5523d3ecff4e5706fe946be71d162fb24845	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	pending	unreviewed
 host/inc/host_def.h#2	host/inc/host_def.h	120,1	148	0	1	d9d1e14a89851c51f1dd6af2c7cad74d8294dc7b1395f16f036629e97c2eeb67	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	pending	unreviewed
 host/inc/nt_graph.h#1	host/inc/nt_graph.h	381,1	419	2	1	cc9d963333c916dd300d3c77acf4879a0c94ee2a44ac2f405ea975a280949a8f	6838e700cf94f61f469e122a922c3d5c82fcda1ec3bd77db84a8be32d7f9d973	pending	unreviewed

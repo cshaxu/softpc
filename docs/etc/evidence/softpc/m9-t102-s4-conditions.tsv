@@ -1,6 +1,6 @@
 id	path	original_line	starting_line	original_condition	current_condition	disposition
-base/bios/reset.c@483	base/bios/reset.c	782	483	ifndefCPU_30_STYLE	if!defined(CPU_30_STYLE)&&!defined(CPU_40_STYLE)	pending
-base/bios/reset.c@547	base/bios/reset.c	846	547	ifndefCPU_30_STYLE	if!defined(CPU_30_STYLE)&&!defined(CPU_40_STYLE)	pending
+base/bios/reset.c@483	base/bios/reset.c	782	483	ifndefCPU_30_STYLE	if!defined(CPU_30_STYLE)&&!defined(CPU_40_STYLE)	restored
+base/bios/reset.c@547	base/bios/reset.c	846	547	ifndefCPU_30_STYLE	if!defined(CPU_30_STYLE)&&!defined(CPU_40_STYLE)	restored
 base/ccpu386/c_main.c@33	base/ccpu386/c_main.c	33	33	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_CCPU_TLS_SIMSTACK)	pending
 base/ccpu386/c_main.c@739	base/ccpu386/c_main.c	769	739	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_CCPU_TLS_SIMSTACK)	pending
 base/ccpu386/c_main.c@4478	base/ccpu386/c_main.c	4684	4478	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_CCPU_TLS_SIMSTACK)	pending
