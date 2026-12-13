@@ -1234,6 +1234,9 @@ static void verify_sb_commands(void)
         DspWrite(DSP_GET_VERSION); /* Unsupported input has no outgoing payload. */
         assert(sb_read() == 2 && sb_read() == 1 && sb_status() == 0x7f);
     }
+    DspWrite(0x39);
+    DspWrite(DSP_GET_VERSION);
+    assert(sb_read() == 2 && sb_read() == 1 && sb_status() == 0x7f);
     verify_sb_midi_framing();
     for (i = 0; i != 256; ++i) {
         DspWrite(DSP_CARD_IDENTIFY); DspWrite((IU8)i);

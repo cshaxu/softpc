@@ -981,18 +981,11 @@ Return Value:
 --*/
 
 {
+    if (command >= MIDI_READ_POLL_WRITE_POLL_UART && command <= MIDI_WRITE_POLL) {
+        DSPWriteState = command == MIDI_WRITE_POLL ? MidiOutPoll : UnsupportedMidiUart;
+        return;
+    }
     switch (command) {
-    case MIDI_WRITE_POLL:
-        DSPWriteState = MidiOutPoll;
-        break;
-
-    case MIDI_READ_POLL_WRITE_POLL_UART:
-    case MIDI_READ_INTERRUPT_WRITE_POLL_UART:
-    case MIDI_READ_TIMESTAMP_POLL_WRITE_POLL_UART:
-    case MIDI_READ_TIMESTAMP_INTERRUPT_WRITE_POLL_UART:
-        DSPWriteState = UnsupportedMidiUart;
-        break;
-
     case DSP_GET_VERSION:
         dprintf2(("Cmd-GetVer"));
         DSPReadState = FirstVersionByte;

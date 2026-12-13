@@ -6195,3 +6195,34 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `267e0191596d03a8790ef27c5ebfa9b5edb75ca64c970704606d1c48edb3f0cb`. Existing INIs and snapshots unchanged.
 562 necessary, 22 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks the missing DSP opcode name and contiguous framing range.
+
+## Round 134: DSP command range
+
+Two sites in two files. T100 R0449 correctly rejected deleting
+the 36h case alone. That experiment and the original XP command
+switch both expose a subsequent GET_VERSION as a command on
+SPC386 and SPC486. XP debug cases in DspWrite inspect parser
+state rather than the incoming command. Recognition belongs
+at command admission. The closed interval starts at 34h and
+ends at 38h. Only the high endpoint consumes one byte, so a
+single test with the XP names removes both the added constant
+and the duplicated case list. No Compat mapping or literal.
+
+Old and candidate pass the real command port tests including all
+256 subsequent values for each command, DMA, IRQ, parser reset
+and snapshot replay. 33h and 39h must still allow GET_VERSION.
+Extending the high endpoint to 39h fails on both profiles.
+The peer has the same five explicit cases and could adopt this
+paired change after checking its header users.
+Compat and other non-mirror production unchanged. Tests +3/-0.
+479 paths, 83 different, +2633/-3270 in 795 U0 and 576 U3 give 5903 lines. Effective 789 U0, +2633/-2303 or 4936 lines.
+The first integration pass had two package failures (13/15).
+Stage 17 stopped at the debug help prompt. Compact stage 16
+reported ?pause as unknown. The first script sends ? for help.
+The compact prefix remains unexplained. Repeated all integrations
+with unchanged binaries and conditions.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `2a1c3bed453fab12a3f861bcf4dc19e1255ecadefddce33bb2f54c30e6ab8228`. Existing INIs and snapshots unchanged.
+562 necessary, 21 pending, 107 restored, 6 excluded and 202 temporary identities.
+Next review checks per-note release and MIDI replay ordering.
