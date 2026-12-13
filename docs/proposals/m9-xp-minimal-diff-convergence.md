@@ -211,3 +211,11 @@ proves six frozen identities necessary using independent per-width original
 restorations and actual native x86 results. No source reduction or new test is
 claimed. Small-five delivery passes. Next: c_main instruction-boundary and
 conditional-jump adaptations, with snapshot minima still pending.
+
+Round 22: [conditional transfer minimum](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-22-conditional-transfer-minimum)
+proves four frozen identities necessary and simplifies two locations: redundant
+helper local removed, original LOOP dispatch shape restored. Seven mirror lines
+are removed; U0 increases by two solely through block splitting. Both-profile
+original/current/coordinated/candidate tests and measured hot loops precede
+large-five delivery. Initial Console failure and unchanged repeat/control results
+are recorded explicitly. Next: remaining CPU boundary and snapshot minima.

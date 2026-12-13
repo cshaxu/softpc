@@ -35,27 +35,29 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P21 proves the three XADD writeback-order repairs (six frozen points)
-necessary with per-width XP controls and native x86 instruction results. Original
-SPC486 ordering loses the sum for same-register operands; distinct registers
-and memory forms pass. SPC386 preserves invalid-instruction behavior. No
-production or test source changes. Full cached build/repeat, stale EXE rejection,
-184 units and 17 checks pass. Both publications match; existing snapshots/INIs
-retain their hashes. P21 is small five; P19 has the last two snapshot integrations
-and P17 the last full suite repeat.
+T102 S4 P22 simplifies the conditional-transfer helper and restores XP's LOOP
+address-size dispatch structure without changing behavior. Both CPU profiles pass
+768-case current/candidate matrices; original and coordinated-restoration controls
+show why the remaining helper and call sites are necessary. Full cached build/repeat,
+stale EXE rejection, 184 units and 17 checks pass. Full integration repeat passes
+15/15 after a documented first-run compact Console input failure; previous/candidate
+compact controls pass twice each. Both EXE publications match. Existing snapshots
+are unchanged; user configuration is preserved, including an external INI edit
+observed during the round. See the round evidence for limitations and counts.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3427/-3705 in 889 U0 and 612 U3: 7132 lines.
+480 paths, 88 different, +3426/-3699 in 891 U0 and 612 U3: 7125 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-42 necessary, 847 pending and eight restored body identities. Outside the inherited
-body statistic, twelve conditional records are restored (24 directive lines),
-two are necessary and none remain pending. P21 removes zero body points/lines;
-non-mirror production is unchanged. S4 body totals are
-five points/119 lines lower than entry; no new exclusion is claimed. Next:
-remaining c_main instruction-boundary/conditional-jump differences and snapshot minima;
-the TLB cache-minimum question also remains open.
+46 necessary, 843 pending and eight restored body identities; zero temporarily
+retained. Outside the inherited body statistic, twelve conditional records are
+restored (24 directive lines), two necessary and none pending. P22 simplifies
+two locations/seven lines; no complete functional identity is removed. U0 rises
+two because restored original structure splits a block, under the owner's approved
+accounting. Non-mirror production is unchanged. S4 totals are three U0/126 lines
+lower than entry; no new exclusion. Next: remaining c_main observer/interrupt
+boundaries and snapshot minima; TLB cache minimum remains open.
 
 ## Recent M9 Closures
 

@@ -1551,3 +1551,112 @@ have SHA-256
 `a1531392c7bb941e7279722176d969161ae68c1e96e4b7dff145f470142cce73`.
 Existing SCPC images and user INIs retain their hashes. No user process was
 stopped. Owned jobs are terminal; scratch is removed after evidence promotion.
+
+## Round 22: conditional transfer minimum
+
+Four frozen identities in one file: c_main.c#9 (shared helper), #15 (near Jcc),
+#22 (short Jcc), #25 (JCXZ/LOOP family). The pinned XP c_main.c identity is
+unchanged from round 21. Real CPU dispatch consumes all three call sites;
+this is normal instruction execution, not exceptional teardown or snapshot-only
+behavior. The common helper must distinguish sequential IP advancement from
+operand-sized taken targets. XP pre-truncates EIP using operand size even when
+the branch is not taken. A CS32 operand16 untaken branch above 64 KiB therefore
+loses the high EIP bits. Replacing that pre-update with normal CS-sized update
+alone instead loses carry before an operand32 taken branch across 64 KiB in CS16.
+The original c_xfer.c worker already applies taken-target operand width and marks
+took_relative_jump; untaken workers do not modify EIP. LOOP workers additionally
+update the address-sized count. No Compat callback can correct this dispatch
+arithmetic without acquiring another CPU execution path.
+
+The [Jcc operation](https://www.felixcloutier.com/x86/jcc) and
+[LOOP operation](https://www.felixcloutier.com/x86/loop%3Aloopcc) independently
+support distinct taken-target width and LOOP counter width. The inherited XP
+sequential helper also preserves a previously high EIP in a 16-bit code segment;
+this round preserves that existing baseline policy rather than claiming a new
+hardware correction. The shared helper's CCPU_save_EIP condition matches it.
+Existing private operands, callback behavior and took_relative_jump ownership
+are unchanged. No extra state, conversion, allocation or protective branch is added.
+
+Private builds use each real SPC386/SPC486 compile command and replace only
+c_main.c.obj in separate archives. The independent expected-value matrix executes
+768 cases per profile: both code/operand/address widths, six instruction forms,
+taken/untaken, four starts and forward/backward displacement. Starts cover below,
+at/crossing 64 KiB and already-high EIP; the permanent checkpoint regression
+adds the latter CS16 case (576 to 768 cases). The original policy guard is applied
+to the independent fallthrough expectation. All original assertions remain;
+only the disposable diagnostic fixture counts mismatches to visit every case.
+
+| Variant | SPC386 mismatches | SPC486 mismatches |
+| --- | ---: | ---: |
+| Pre-round production | 0 | 0 |
+| XP operand-sized pre-update and original dispatch | 124 | 124 |
+| Coordinated original dispatch with normal CS-sized pre-update | 54 | 54 |
+| Remove redundant helper local only | 0 | 0 |
+| Final combined candidate | 0 | 0 |
+
+The XP failures split into short Jcc 20, near Jcc 24 and 20 for each of JCXZ,
+LOOP, LOOPE and LOOPNE. CS-sized-pre-update failures split 8,14,8,8,8,8.
+Negative controls finish normally with status 1, never a timeout. Original-loop
+shape alone also passes both profiles' initial 576-case matrix. Thus coordinated
+restoration was tested, not dismissed after a single failed textual reversal.
+
+The adopted minimum removes nextEIP: compute directly into EIP, then read EIP
+on the untaken path where all six actual workers leave it unchanged. It also
+restores XP's address-size if/else structure around the two LOOP-family calls,
+replacing the ternary selection. The three call sites still share one helper.
+The remaining original pre-update cannot be restored for the counterexamples
+above; the worker algorithms themselves remain original. Similar-call sweep
+covers near/short Jcc and all four LOOP-family dispatch forms. Unrelated snapshot
+and interrupt-boundary adaptations retain pending dispositions.
+
+Object bytes differ, so no identical-machine-code claim is made. Disposable
+actual-CPU hot loops measure short JNZ, near JNZ and LOOP in CS16/CS32 in both
+profiles, one million iterations with seven alternating baseline/candidate pairs.
+Final elapsed-time median ratios range 0.9624 to 1.0281; the mixed changes do not
+establish a speed improvement or consistent degradation. An earlier helper-only
+run's two slower SPC386 near-Jcc samples were repeated at five million iterations,
+eleven pairs: ratios 0.9997 and 0.9964, not reproducing the slowdown. An initial
+benchmark setup lacked valid machine media/modes and failed creation; fixing
+only its disposable overlay fixture enabled the measurements. That setup failure
+is not a candidate failure or a performance sample. Published code has no benchmark
+switches, and no performance optimization is claimed.
+
+Read-only NTVDM64 already has the same semantic correction under the differently
+named CONDITIONAL_TRANSFER helper, and preserves the original LOOP if/else.
+SoftPC now matches that dispatch shape. The peer still has branch_next local;
+independent equivalent-local elimination is a possible peer follow-up, not a
+requested edit here. Helper spelling/argument conventions remain different;
+these are not evidence of a guest behavior difference or grounds to copy a file.
+
+Two logical locations are simplified, seven XP-relative lines removed: one
+helper line and six LOOP-shape difference lines. No complete functional identity
+is deleted. The latter original structure separates one old U0 block into three;
+under the owner's approved split-hunk rule totals become 480 paths, 88 differing,
+891 U0, 612 U3, +3426/-3699 = 7125 lines. This is +2 U0 and -7 lines versus P21,
+not two new functional adaptations. Physical source +10/-5 is not the benefit.
+Non-mirror production net is zero; one test file is +3/-3. No exclusions or
+statistical rules change. Frozen dispositions are 46 necessary, 843 pending,
+eight restored, zero temporary-retention; the four identities retain their frozen
+payloads, with #25 now mapping to three current U0 fragments. Supplemental
+conditions remain twelve restored/two necessary. S4 totals versus entry are
+three fewer U0 and 126 fewer lines. Next: remaining c_main observer/interrupt
+boundaries and independently redundant CPU/SAS snapshot fields.
+
+Large-five validation: full cached build/repeat and stale-EXE rejection pass;
+184 units and 17 checks pass. First integration run passes 14/15: compact Console
+receives `?pause` instead of `pause` and reports unknown command (stage 16).
+The entire 15-test suite passes unchanged on repeat. The same compact fixture
+then passes twice against the previous published P21 EXE and twice against the
+candidate. The unexpected prefix's root cause remains unproven; these results
+are not claimed to fix it or prove it impossible. No test assertion, input route
+or Console production code is changed, and the initial failure is retained here.
+Both publications succeed with matching SHA-256
+`fa48384e2cfc5aaa6c82e54a6756607d04990e89ce9f814a01be4e9acd638f07`.
+Repository INI and both existing SCPC images retain their start hashes. The
+external user INI changed during the round outside these edits; publication
+preserves its immediate pre-publication bytes. No user process was stopped.
+
+All owned jobs are terminal and this round's scratch was removed. The global
+cleanup check still reports another session's bios-large-disk directory; it is
+preserved, not claimed clean or removed without ownership evidence. This P
+is delivered while S4 remains active, not an S/T closure or final goal acceptance.

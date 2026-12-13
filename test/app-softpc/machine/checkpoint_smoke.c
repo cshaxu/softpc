@@ -1079,12 +1079,12 @@ static void verify_branch_ip_width(void)
     for (addr32 = 0; addr32 < 2; ++addr32)
     for (kind = 0; kind < 6; ++kind)
     for (taken = 0; taken < 2; ++taken)
-    for (location = 0; location < 3; ++location)
+    for (location = 0; location < 4; ++location)
     for (backwards = 0; backwards < 2; ++backwards) {
         unsigned char code[8] = {0};
         unsigned length = 0, i;
         unsigned long start = location == 0 ? 0x2340u :
-            location == 1 ? 0xfffcu : cs32 ? 0x12340u : 0xfffeu;
+            location == 1 ? 0xfffcu : location == 2 ? (cs32 ? 0x12340u : 0xfffeu) : 0x12340u;
         unsigned long displacement = backwards ? (unsigned long)-7 : 7u;
         unsigned long count, expected, flags = 2u;
         if (op32 != cs32) code[length++] = 0x66;
@@ -1106,7 +1106,7 @@ static void verify_branch_ip_width(void)
         if (taken) {
             expected += displacement;
             if (!op32) expected &= 0xffffu;
-        } else if (!cs32) expected &= 0xffffu;
+        } else if (!cs32 && start < 0x10000u) expected &= 0xffffu;
         assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
         assert(softpc_machine_write_physical(probe.machine,
             start, code, length) == SOFTPC_MACHINE_OK);
