@@ -731,3 +731,6 @@ maps every current U0 site to the S4 ledger and separates guard counts.
 
 Round 149 [Planar row pairs](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-149-planar-row-pairs)
 restores the XP planar doubling sequence with whole-row clipping.
+
+Round 150 [MIDI transition](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-150-midi-transition)
+removes an unobserved intermediate MIDI state write.

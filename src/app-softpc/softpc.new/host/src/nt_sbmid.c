@@ -381,7 +381,6 @@ lib_status MidiSetRunning(IBOOL running)
 {
     lib_status status = LIB_STATUS_OK;
     if (running != MidiRunning) {
-        MidiRunning = FALSE;
         status = softpc_sb_midi_reset();
         if (running && status == LIB_STATUS_OK) status = RestoreMidiNotes();
         MidiRunning = running && status == LIB_STATUS_OK;

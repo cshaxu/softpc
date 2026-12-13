@@ -160,6 +160,10 @@ int main(void)
     ResetMidiParser(); host_status = LIB_STATUS_OK;
     lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && sent == 0);
     feed_byte(60); feed_byte(127); lib_test_assert(sent == 0); /* No stale running status. */
+    host_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(MidiSetRunning(FALSE) == LIB_STATUS_IO_ERROR);
+    host_status = LIB_STATUS_OK;
+    lib_test_assert(BufferMidi(0xf8) == LIB_STATUS_INVALID_STATE && sent == 0);
     reset(); feed_byte(0x90); feed_byte(60); feed_byte(100);
     feed_byte(0xb0); feed_byte(66); feed_byte(127); /* Capture 60, not later 62. */
     feed_byte(0x90); feed_byte(62); feed_byte(110);

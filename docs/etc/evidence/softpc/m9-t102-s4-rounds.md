@@ -6878,3 +6878,48 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `8337b1d928425855ec498aa79ca69fd193f40fb14011dde891e56ce11c6e0402`. Both INIs and all three snapshots unchanged.
 894 frozen identities (781 necessary, 107 restored, 6 excluded) and 29 later identities (28 necessary, 1 restored). No pending or temporary identities.
 Next review examines remaining state, initialization and dispatch candidates.
+
+## Round 150: MIDI transition
+
+Screened all 814 sites for initializers, resets and clears. 156 matching
+lines in 71 sites across 21 files include loop initializers. Focused
+on the four nt_sbmid.c sites that use MidiRunning. The current U0 16
+spans both the transition and parser reset. Read frozen 16 and 17
+together here. The P148 identity accounting remains unchanged.
+
+The machine executor calls the heartbeat transition before publishing
+paused or running state. Platform calls SbSetRunning then MidiSetRunning.
+The completion mechanism is a Win32 event. Reset waits on transport
+completion or cancellation. Neither it nor RestoreMidiNotes dispatches
+guest ports. Cancellation from another thread does not read this bit.
+The only intermediate write therefore had no reader. Keep one assignment
+from the requested state and the reset/replay result. BufferMidi can
+observe the final value between transitions. The XP and peer WinMM
+ring has no equivalent parked parser. Moving the state into Compat would
+introduce a second owner.
+
+Linked the release device translation units to the MIDI fixture for
+both CPU profiles. Original SoftPC and the reduction pass. Omitting
+both writes loses the pause error. Setting the requested state without
+the result loses the resume failure. Omitting the independent archive
+write skips replay after parser reset. Added a failed pause and checked
+that a subsequent realtime byte is rejected even after transport recovery.
+
+Independent queue finding while checking hash initialization. With
+a long-lived first event, add and remove handles 2 through 65534,
+then enqueue a second handle 1 with an earlier deadline. Dispatch the
+newer event. XP removes the older hash member by handle. Quick and tick
+lists each retain one entry but capture head index 2. Restore fails on
+both profiles. Matching the dispatched object in isolation yields index
+1 and both remaining events can be cancelled after restore. This is a
+new XP issue outside the cancellation timing repair. No queue change
+in this commit. Keep its admission separate.
+
+One site reduced by one line, zero full sites removed. Compat and other
+production outside the mirror unchanged. Tests +4.
+479 paths, 84 different, +2624/-3285 in 820 U0 and 599 U3 give 5909 lines. Effective 814 U0, +2624/-2318 or 4942 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `3e82c549aad95aaa06b6d8dac821a2471a76863c937637ff9ad7fb415245047e`. Both INIs and all three snapshots unchanged.
+894 frozen identities (781 necessary, 107 restored, 6 excluded) and 29 later identities (28 necessary, 1 restored). No pending or temporary identities.
+Next review checks queue and device serialization against real producers.
