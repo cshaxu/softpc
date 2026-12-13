@@ -403,3 +403,7 @@ terminal calls in CHAIN2 forward moves. All suites passed.
 Round 64 [Backward moves](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-64-backward-moves)
 removes eight duplicate backward range marks and
 corrects the test argument order. All suites passed.
+
+Round 65 [Live arguments](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-65-live-arguments)
+restores 24 XP statements and omits twelve
+truncated writebacks. Both CPU profiles and all suites passed.

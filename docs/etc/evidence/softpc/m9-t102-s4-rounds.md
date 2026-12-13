@@ -3565,3 +3565,42 @@ lines. Cached build/repeat, stale timestamp rejection, 184 units,
 `6444d61c8d1509d440567dbb2d3d7d334ea3c4554d16695c10faf17374acf45e`. Existing INIs and snapshots unchanged.
 254 necessary, 567 pending, 51 restored, 6 excluded and 19 temporary identities.
 Next review covers CHAIN2 vector dispatch, width and fill dependencies.
+
+## Round 65: Live arguments
+
+Screen all 88 pending identities in sevid017/018 individually on both
+CPUs. On each profile 65 assertion failures, six lost continuations
+and 17 passes in the direct rule fixture. These outcomes alone do
+not establish need. Resolve 30 identities here. Revisit the other 58,
+including the successful terminal continuation sevid017 #45.
+
+S_2630/32/36/38, S_2666/68/72/74 and S_2684/86/90/92 save and reload
+a byte before calling a wide write or fill. Restoring both statements
+per wrapper fails all twelve direct comparisons per CPU. An isolated
+narrow save can appear to pass when untouched stack bytes happen to
+match. No intervening call or assignment changes r3. Each callee
+defines r20 before reading it. Restore both XP statements exactly,
+including their trailing tabs. Delete just the assignment back to r3.
+No caller can recover upper bits from the truncated byte. The paired
+candidate passes both profiles, with no new adapter or storage.
+Nine wide entries remain conditional on the direct vector contract.
+
+Independently switch from BIOS text to V7 63h, select planes 0/1,
+mask 0Fh and use SAS word stores at A0101h. XP wrapper pairs in modes
+0, 2 and 3 lose the second byte. Modes 1 through 3 also test odd
+401h and even 408h physical slots and adjacent sentinels. Each of
+the six XP stride reversions passes the shared scalar oracle yet
+fails the physical check on both profiles. The offset is eight
+bytes per pair, not four. Changing SAS would alter dirty addresses
+and other writers. Existing and candidate physical tests both pass.
+Peer original and renderer match. Suggest the same twelve deletions
+after independent validation. New template comparison is 48 U0
++40/-148, up 24 U0 and 60 lines.
+
+Mirror +24/-36. Compat and other production unchanged, tests +13.
+480 paths, 88 different, +3040/-3420 in 831 U0 and 598 U3 give 6460 lines. Effective 825 U0, +3040/-2453 or 5493 lines. Down 12 U0 and 36 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`ae3e947aa92e8188539334f73357a15a641025f87ae11313e3070c4828a069b8`. Existing INIs and snapshots unchanged.
+263 necessary, 537 pending, 63 restored, 6 excluded and 28 temporary identities.
+Next review covers terminal CHAIN2 re-entry and its same-unit callers.
