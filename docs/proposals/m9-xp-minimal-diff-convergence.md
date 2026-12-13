@@ -704,3 +704,6 @@ rebuilds the gate target for a pending one-shot or strobe and drops unused histo
 
 Round 140 [Floppy change](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-140-floppy-change)
 preserves the drive change line and head position through media exchange and snapshots.
+
+Round 141 [DMA stride](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-141-dma-stride)
+keeps word DMA lane order and the channel-three count port with two shorter loops.

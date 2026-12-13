@@ -6465,3 +6465,33 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `2157b6feca30c9469ad021b5bdab8a68bf22a6ced1ed72841922bbd8b02d12d2`. Existing INIs unchanged.
 579 necessary, 4 pending, 107 restored, 6 excluded and 202 temporary identities.
 Next review checks decrementing DMA and channel decoding.
+
+## Round 141: DMA stride
+
+Nine provisional sites and three established controls in at_dma.c.
+Source review during XP sound integration found the two defects.
+T93 S5 a34f858f transferred actual data with canaries. S6 065ac9ed
+covered ports on channels 1 and 3. These are device contracts.
+SoftPC fixes sound at channel 1 and GFI uses byte DMA. Owner
+confirmed coverage of correct device operations even without
+a current guest caller. P95 covers the actual GFI transfer.
+
+Repeat the XP read and write groups, split, address and count
+substitutions separately. Each fails the data or position oracle
+on both profiles. The header and call must agree with the unit
+passed by do_transfer. Length alone cannot distinguish two byte
+transfers from one word. A fixed step or a per-byte reversal
+cannot preserve both. Keep the peer's signature, unit copies
+and port calculation. Use a single loop increment per direction
+for the count and the two pointers, with one SAS operation as
+the body. Recommend the same iteration form to the peer.
+Both profiles pass DMA and SB DMA on current and candidate.
+objdump -dr matches instructions and relocations for both.
+The complete suite includes the P138 hard disk geometry checks.
+Mirror +2/-12. Compat, other production and tests unchanged.
+479 paths, 83 different, +2585/-3270 in 798 U0 and 579 U3 give 5855 lines. Effective 792 U0, +2585/-2303 or 4888 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `d618718c2a9c2648d6363c7bc6ee9c31fac73d1c1baf1b8452805c1253ea1bae`. Existing INIs and snapshots unchanged.
+588 necessary, 4 pending, 107 restored, 6 excluded and 193 temporary identities.
+Next review checks HDD in-flight commands and sector completion.

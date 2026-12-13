@@ -35,19 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P140 preserves the drive change line and head position through media exchange and snapshots.
+T102 S4 P141 keeps word DMA lane order and the channel-three count port with two shorter loops.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2595/-3270 in 798 U0 and 579 U3 give 5865 lines.
+479 paths, 83 different, +2585/-3270 in 798 U0 and 579 U3 give 5855 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-579 necessary, 4 pending, 107 restored, 6 excluded and 202 temporary identities.
+588 necessary, 4 pending, 107 restored, 6 excluded and 193 temporary identities.
 Supplemental conditions total thirteen restored and four necessary, including three P138 sites.
-Raw totals are 96 U0 and 1386 lines below entry. P35 identifies six
+Raw totals are 96 U0 and 1396 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 792 U0, +2595/-2303 or 4898 lines.
-Next review checks decrementing DMA and channel decoding.
+after those exclusions is 792 U0, +2585/-2303 or 4888 lines.
+Next review checks HDD in-flight commands and sector completion.
 
 ## Recent M9 Closures
 
