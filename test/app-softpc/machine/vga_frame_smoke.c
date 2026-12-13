@@ -1495,6 +1495,14 @@ static void verify_bios_cga_pixel_handoff(void)
             c_setAH(0x0d);
             BIOS[0x42]();
             assert((c_getAX() & 0xff) == colour);
+            if (mode != 6) {
+                c_setAH(0x0c); c_setAL(0x81); c_setBX(0);
+                c_setCX((IU16)x); c_setDX((IU16)y);
+                BIOS[0x42]();
+                c_setAH(0x0d);
+                BIOS[0x42]();
+                assert((c_getAX() & 0xff) == 2);
+            }
         }
     }
 }
@@ -1528,6 +1536,50 @@ static void verify_text_bios_aperture(void)
     BIOS[0x42]();
     assert((IU8)read_byte_ev_glue(0xb8000) == ' ');
     assert((IU8)read_byte_ev_glue(0xb809e) == ' ');
+    /* The hardware may display a different page from the BIOS caller. */
+    set_screen_start(0x800);
+    for (unsigned op = 6; op <= 7; ++op) {
+        for (unsigned last = 1; last <= 79; last += 78) {
+            write_byte_ev_glue(0xb8000, 'X');
+            write_byte_ev_glue(0xb80a0, 'Y');
+            c_setAH(op); c_setAL(1); c_setBX(0x1700); c_setCX(0); c_setDX(0x100 | last);
+            BIOS[0x42]();
+            assert((IU8)read_byte_ev_glue(0xb8000) == (op == 6 ? 'Y' : ' '));
+            assert((IU8)read_byte_ev_glue(0xb80a0) == (op == 6 ? ' ' : 'X'));
+        }
+    }
+    set_screen_start(0);
+    write_byte_ev_glue(0xb80a0, 'X');
+    write_byte_ev_glue(0xb8140, 'Z');
+    c_setAH(6); c_setAL(0); c_setBX(0x1700); c_setCX(0); c_setDX(0x014f);
+    BIOS[0x42]();
+    assert((IU8)read_byte_ev_glue(0xb80a0) == ' ');
+    assert((IU8)read_byte_ev_glue(0xb8140) == 'Z');
+    c_setAH(2); c_setBX(0); c_setDX(0);
+    BIOS[0x42]();
+    c_setAH(0x0e); c_setAL('T');
+    BIOS[0x42]();
+    assert((IU8)read_byte_ev_glue(0xb8000) == 'T');
+    c_setAH(2); c_setBX(0); c_setDX(0x1800);
+    BIOS[0x42]();
+    write_byte_ev_glue(0xb8f01, 0x37);
+    c_setAH(0x0e); c_setAL(10);
+    BIOS[0x42]();
+    assert((IU8)read_byte_ev_glue(0xb8f01) == 0x37);
+    assert(video_pc_low_regen == 0xa0000 && video_pc_high_regen == 0xaffff);
+    {
+        extern void c_sas_storew(IU32, IU16);
+        /* Only two complete cells fit before the BIOS page limit. */
+        video_pc_high_regen = 0xbfffd;
+        c_sas_storew(0x44e, 0x7ffc);
+        write_byte_ev_glue(0xbfffc, 'X');
+        write_byte_ev_glue(0xbfffe, 'Y');
+        c_setAH(6); c_setAL(0); c_setBX(0x1700); c_setCX(0); c_setDX(79);
+        BIOS[0x42]();
+        assert((IU8)read_byte_ev_glue(0xbfffc) == ' ');
+        assert((IU8)read_byte_ev_glue(0xbfffe) == ' ');
+        c_sas_storew(0x44e, 0);
+    }
     video_pc_low_regen = 0xb8000;
     video_pc_high_regen = 0xbffff;
 }

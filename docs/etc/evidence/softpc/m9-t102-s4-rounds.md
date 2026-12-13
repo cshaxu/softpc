@@ -5115,3 +5115,48 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `27bcbdb1e108d9240637e969393484003f8677a7eaf3fb85e9505fbfcce09bc6`. Existing INIs unchanged.
 418 necessary, 182 pending, 89 restored, 6 excluded and 202 temporary identities.
 Next review checks BIOS text addressing and scroll dispatch.
+
+## Round 104: BIOS video apertures
+
+Sixteen sites in video.c. The T99 S33 windowed DOS trace records
+VM=1, BDA mode 3, physical base A0000 and AH0A writes to the wrong
+page. Reproduce the split using unchained SAS and B8000 with the
+cached graphics range. XP mode setup also uses those globals for
+graphics. Changing the cache at dispatch would leak a text address
+to graphics. Saving and restoring around dispatch could overwrite a
+mode set by the guest INT 10h reentry in vd_write_teletype. Compat
+does not choose these SAS addresses. The peer uses the same single
+vd_text_mode expression. It avoids eleven copies of the mode lookup.
+
+Restore sites 2 to 11, 15 and 16 individually on both CPUs. Each
+loses its corresponding row, cell or attribute in the ledger.
+For 6, source below get_screen_base skips assignment. Forcing TRUE
+matches the XP down-scroll failure. FALSE preserves the SAS path.
+The original one-row fixture missed 4 and 5. With 4 alone the first
+clear expands to the page end and wipes a sentinel on row three.
+At page offset 7FFC only two words fit. An isolated fill probe
+observes a different count with 5 restored and AFFFF cached. The
+permanent fixture uses a synthetic shorter limit BFFFD to check
+the last word without issuing a large fill in a negative control.
+
+For 12 and 13, compare INT 10h AH0C writes with AH0D reads across
+three rows and twenty columns. XP halves the plane stride from
+eight to four per guest pair. Restoring XOR alone loses 3 XOR 1
+and restoring replacement alone loses 3 on both CPUs. Moving the
+conversion to the caller would change the dirty mark or CGA path.
+The peer still has both XP shifts. Verify its active dispatcher
+and plane layout before adopting the two SoftPC corrections.
+
+For 14, both isolated XP builds lack four stream names at 2751
+through 2754. XP defines them only under NTVDM. The peer selects
+that environment. Restoring declarations alone leaves the buffer
+and update backend missing. The earlier disabled Compat substitutes
+had no enable producer. Keep the one removal and real BIOS output.
+
+Mirror, Compat and machine unchanged. VGA tests +52/-0.
+479 paths, 85 different, +2763/-3348 in 807 U0 and 585 U3 give 6111 lines. Effective 801 U0, +2763/-2381 or 5144 lines. Down zero U0 and zero lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `ffab18e18ab1d6fa3d2598c867a263cd005c224ca54f4103bf5ad13c8f1b5171`. Existing INIs unchanged.
+434 necessary, 166 pending, 89 restored, 6 excluded and 202 temporary identities.
+Next review checks CHAIN2 C fallback writers and their active dispatch.

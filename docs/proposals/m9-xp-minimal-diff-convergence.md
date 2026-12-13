@@ -560,3 +560,7 @@ checks both timed and polled ACK transitions.
 Round 103 [Keyboard pending bytes](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-103-keyboard-pending-bytes)
 preserves pending keyboard bytes across scan-set changes and
 the full ring while removing redundant controller state.
+
+Round 104 [BIOS video apertures](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-104-bios-video-apertures)
+verifies the BIOS text-page origins and limits, scroll fallback,
+CGA pixel stride and standalone teletype path.
