@@ -668,3 +668,7 @@ PCM failure after successful enqueue.
 Round 130 [Queue ownership](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-130-queue-ownership)
 removes duplicate completion and delayed IRQ fields.
 SCPR saves 72 bytes per image.
+
+Round 131 [DSP activity](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-131-dsp-activity)
+derives DSP activity from the open PCM rate and writes
+the consumed cursor directly into the SCPS snapshot.

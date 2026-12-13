@@ -1139,7 +1139,7 @@ static void verify_sb_midi_framing(void)
             assert(softpc_device_snapshot_capture_sb_dsp(&actual));
             assert(actual.DSPWriteState == (command ? 13 : 1));
             assert(actual.DSPReadState == pending.DSPReadState && !actual.bHighSpeedMode);
-            assert(actual.DspMode == pending.DspMode && actual.bDspActive == pending.bDspActive);
+            assert(actual.DspMode == pending.DspMode && actual.DspOutputRate == pending.DspOutputRate);
             assert(actual.TimeConstant == pending.TimeConstant && actual.SBBlockSize == pending.SBBlockSize);
             assert(actual.blockSize == pending.blockSize && actual.IdentByte == pending.IdentByte);
             assert(actual.ReservedRegister == pending.ReservedRegister &&
@@ -1220,6 +1220,17 @@ static void verify_sb_commands(void)
     assert(bDspActive && !bHighSpeedMode);
     assert(TimeConstant == 0xffff && sb_output_rate == 11025);
     assert(SBBlockSize == 0x7ff && sb_read() == 0xaa);
+    {
+        softpc_device_sb_dsp_state idle;
+        DspWrite(DSP_STOP_AUTO);
+        assert(softpc_device_snapshot_capture_sb_dsp(&idle));
+        assert(!idle.DspTransferSize && idle.DspOutputRate == 11025);
+        StopDspTransfer(TRUE);
+        assert(softpc_device_snapshot_restore_sb_dsp(&idle));
+        DspSetRunning(TRUE);
+        DspWrite(DSP_WRITE_AUTO);
+        assert(bExitAuto);
+    }
     DspWrite(DSP_WRITE_HS);
     assert(bDspActive && bHighSpeedMode);
     DspResetWrite(1); DspResetWrite(0); (void)sb_read();

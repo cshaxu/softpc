@@ -368,7 +368,7 @@ typedef struct softpc_device_sb_dsp_state {
     uint8_t blockSize, dma_status, dma_mode;
     uint8_t IdentByte, ReservedRegister, TableMungeData, TableMungeFirstByte;
     uint8_t ResetState, DSPWriteState, DSPReadState, DspMode;
-    uint8_t bDspActive, bDspPaused, bExitAuto, bHighSpeedMode, DspSpeakerEnabled;
+    uint8_t bDspPaused, bExitAuto, bHighSpeedMode, DspSpeakerEnabled;
 } softpc_device_sb_dsp_state;
 
 typedef struct softpc_device_sb_state {

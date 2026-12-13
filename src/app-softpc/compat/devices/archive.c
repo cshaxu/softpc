@@ -762,7 +762,6 @@ static const softpc_device_wire_field sb_dsp_fields[] = {
     DEVICE_U8(softpc_device_sb_dsp_state, DSPWriteState),
     DEVICE_U8(softpc_device_sb_dsp_state, DSPReadState),
     DEVICE_U8(softpc_device_sb_dsp_state, DspMode),
-    DEVICE_U8(softpc_device_sb_dsp_state, bDspActive),
     DEVICE_U8(softpc_device_sb_dsp_state, bDspPaused),
     DEVICE_U8(softpc_device_sb_dsp_state, bExitAuto),
     DEVICE_U8(softpc_device_sb_dsp_state, bHighSpeedMode),

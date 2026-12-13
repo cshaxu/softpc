@@ -6077,3 +6077,46 @@ SHA-256 `e84b2b3c8667f0614aad081faca777cbb79a1c4d7c1d1f8470a9fd800d7aa9bf`. Exis
 and `5fd6c6fcbbaf9bbc7ec776512cc0431b2d12c16c5ffee549b7ad7400122b70cb`.
 552 necessary, 32 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks active output ownership and DSP scalar consumers.
+
+## Round 131: DSP activity
+
+Four sites in nt_sbdsp.c. XP and the peer retain bDspActive
+at runtime. XP worker start clears a stale stop only at first
+activation. Preserve that distinction across a save. Successful
+StartDspTransfer prepares a positive rate before setting active.
+A full reset clears both, a high-speed exit keeps both, and a
+rate change is synchronous. The EOI callback requires an already
+registered auto stream. Close and reopen failures are rejected
+by SbGetStatus before capture. Teardown does not resume a guest.
+
+Mask DMA, start high speed, issue the reset pulse, read AA and
+request STOP_AUTO with no current block. After restore, starting
+auto must still see the stop. Using transfer length drops it on
+both CPUs. Current and rate-derived versions pass sb-commands,
+sb-dma and sb-archive on both. Preserve the rate independently
+of the next time constant. Capture played frames into the archive
+with the same lib_u32 contract as the parked cursor. Initialize
+both live cursors from the consumed prefix together.
+
+The pending low command byte precedes the second write and can
+differ from the installed size. TableMunger retains both phase
+and first result across commands. P46 and parser archive tests
+cover reset, reads and partial writes. Guest RAM can be changed
+after submission. P37 and P38 distinguish the frozen block,
+queued and played prefixes, retry bound and status. P126 covers
+directional virtual progress. The next virtual increment depends
+on the previous query count, and slows to two near the end.
+SetDMAStatus merges the latched status with terminal and request
+bits. EOI, pause, speaker and high-speed state change independently
+of block size. P129 and P130 cover rearm and event ownership.
+
+Both existing images matched the rate invariant. Eight codec
+round trips were byte exact. No desktop boot inferred.
+Compat +1/-2, machine +1/-1, tests +15/-4.
+479 paths, 83 different, +2646/-3270 in 796 U0 and 577 U3 give 5916 lines. Effective 790 U0, +2646/-2303 or 4949 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `086c294fadbad3a87d3dab61ff66ac68f7d85e3360f0623bc6d2566ebfcd668a`. Existing INIs unchanged. Migrated image hashes
+`8dd97d89fac722d8042e7e4c6ec72e26b33ba25e22265f1b1883105c2292b206` and `67b2206ceab1ea6bf617f49d32a9e6256b4068a8a143bf9cedc19042393f46da`.
+555 necessary, 29 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks SB attachment, MPU ownership and snapshot identity.

@@ -133,11 +133,12 @@ The checkpoint observer binding remains executor-local and separate from CPU sta
 CPU snapshots retain the debug registers and pending exception, but not the
 derived breakpoint tables. Register installation and task-switch local-enable
 clearing rebuild those tables through the original setup_breakpoints entry.
-The current SCPR snapshot encoding omits duplicate tables, redundant saved
+The current SCPS snapshot encoding omits duplicate tables, redundant saved
 trap and unconnected host virtual-selector fields. The DSP restores its
-EOI hook from auto mode and position eligibility from the captured block
-length. It stores command bytes and words at guest width. The quick
-queue supplies delayed IRQ handles and the DSP completion handle.
+EOI hook from auto mode, activity from the open output rate and
+position eligibility from the captured block length. It stores command
+bytes and words at guest width. The quick queue supplies delayed IRQ
+handles and the DSP completion handle.
 Restore rebuilds the IRQ mask and cancels the saved completion before
 playback rearms from consumed samples. HDD restore
 derives both byte strides from guest heads and sectors per track.
