@@ -35,29 +35,29 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P22 simplifies the conditional-transfer helper and restores XP's LOOP
-address-size dispatch structure without changing behavior. Both CPU profiles pass
-768-case current/candidate matrices; original and coordinated-restoration controls
-show why the remaining helper and call sites are necessary. Full cached build/repeat,
-stale EXE rejection, 184 units and 17 checks pass. Full integration repeat passes
-15/15 after a documented first-run compact Console input failure; previous/candidate
-compact controls pass twice each. Both EXE publications match. Existing snapshots
-are unchanged; user configuration is preserved, including an external INI edit
-observed during the round. See the round evidence for limitations and counts.
+T102 S4 P23 simplifies the rejected hardware-interrupt dispatch guard, restoring
+four XP statements and their formatting. Current/candidate CPU code bytes and
+relocations match on both profiles; exact XP restoration dispatches a rejected
+acknowledgement incorrectly. Both CPU-profile and real-PIC IRQ controls pass.
+Full cached build/repeat, stale EXE rejection, 184 units and 17 checks pass;
+both publications match. Existing snapshots and user INIs are unchanged.
+P23 is small five; P22 remains the latest full integration repeat, including its
+documented initial Console failure. Other-session hard-disk investigation changes
+and scratch are preserved and excluded from this delivery.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3426/-3699 in 891 U0 and 612 U3: 7125 lines.
+480 paths, 88 different, +3421/-3695 in 891 U0 and 613 U3: 7116 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-46 necessary, 843 pending and eight restored body identities; zero temporarily
+47 necessary, 842 pending and eight restored body identities; zero temporarily
 retained. Outside the inherited body statistic, twelve conditional records are
-restored (24 directive lines), two necessary and none pending. P22 simplifies
-two locations/seven lines; no complete functional identity is removed. U0 rises
-two because restored original structure splits a block, under the owner's approved
-accounting. Non-mirror production is unchanged. S4 totals are three U0/126 lines
-lower than entry; no new exclusion. Next: remaining c_main observer/interrupt
-boundaries and snapshot minima; TLB cache minimum remains open.
+restored (24 directive lines), two necessary and none pending. P23 simplifies
+one location/nine lines; no complete functional identity is removed. U0 stays
+unchanged; U3 rises one through restored-context splitting. Non-mirror production
+and tests are unchanged. S4 totals are three U0/135 lines lower than entry;
+no new exclusion. Next: c_main debug/observer event boundaries and snapshot minima;
+TLB cache minimum remains open.
 
 ## Recent M9 Closures
 

@@ -4279,13 +4279,12 @@ TYPEFF_3:
 
 	 cpu_hw_interrupt_number = ica_intack(&hook_address);
 	 cpu_interrupt_map &= ~CPU_HW_INT_MASK;
-	 if (cpu_hw_interrupt_number != (IU16)-1)
-	 {
-	    EXT = EXTERNAL;
-	    SYNCH_TICK();
-	    do_intrupt(cpu_hw_interrupt_number, FALSE, FALSE, (IU16)0);
-	    CCPU_save_EIP = GET_EIP();   /* to reflect IP change */
-	 }
+	 if (cpu_hw_interrupt_number == (IU16)-1)
+	    goto NEXT_INST;
+	 EXT = EXTERNAL;
+	 SYNCH_TICK();
+	 do_intrupt(cpu_hw_interrupt_number, FALSE, FALSE, (IU16)0);
+	 CCPU_save_EIP = GET_EIP();   /* to reflect IP change */
       }
 #else	/* SFELLOW */
 #error "Unsupported SoftPC mirror configuration: SFELLOW"

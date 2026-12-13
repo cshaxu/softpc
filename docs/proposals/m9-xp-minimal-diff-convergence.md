@@ -219,3 +219,10 @@ are removed; U0 increases by two solely through block splitting. Both-profile
 original/current/coordinated/candidate tests and measured hot loops precede
 large-five delivery. Initial Console failure and unchanged repeat/control results
 are recorded explicitly. Next: remaining CPU boundary and snapshot minima.
+
+Round 23: [rejected IRQ dispatch shape](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-23-rejected-irq-dispatch-shape)
+restores four original statements around the necessary no-acknowledgement guard,
+using the existing NEXT_INST path. One point simplified, nine mirror lines removed;
+both-profile current/candidate code and relocations are identical, while original
+restoration wrongly dispatches rejection. Small-five delivery passes. No Compat
+or test source change. Next: debug/observer boundaries and snapshot minima.

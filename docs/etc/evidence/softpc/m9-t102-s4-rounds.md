@@ -1660,3 +1660,84 @@ All owned jobs are terminal and this round's scratch was removed. The global
 cleanup check still reports another session's bios-large-disk directory; it is
 preserved, not claimed clean or removed without ownership evidence. This P
 is delivered while S4 remains active, not an S/T closure or final goal acceptance.
+
+## Round 23: rejected IRQ dispatch shape
+
+One frozen identity, c_main.c#35, one mirror file. The original PIC itself returns
+ICA_INTACK_REJECT (-1) when ica_accept finds no deliverable line, including a
+previously registered CPU request whose device request was cleared. The original
+comments and executed ica_accept/ica_intack paths establish the contract, not an
+invented caller input range. The CPU hardware event bit is consumed before the
+rejection test. Original CCPU unconditionally narrows the acknowledgement to IU16
+and dispatches it, including 65535 after rejection. Valid interrupt vectors remain
+0 through 255. The test exercises host_set_hw_int through the real CPU loop;
+its real-PIC counterpart masks controllers, gets rejection, and verifies no CS,
+EIP, ESP, flags or stack-memory change from the stale request.
+
+The retained check is functional adaptation to the existing PIC rejection contract,
+not graceful handling of a fatal error. Altering Compat cannot guarantee that a
+core PIC request remains deliverable at later acknowledgement. Inventing a valid
+vector, suppressing CPU dispatch elsewhere or changing PIC rejection semantics
+would change behavior or duplicate ownership rather than restore XP safely.
+The CPU acknowledgement boundary is the single decision point. No new helper,
+state, cast, macro, fallback path or interrupt-controller change is introduced.
+
+Current code wraps four original lines in a new if block and reindents them.
+The candidate rejects with a two-line jump to the existing NEXT_INST label and
+restores those four lines byte-for-byte to pinned XP. The original closing brace
+and intervening excluded SFELLOW/PIG arms contain no supported executable work.
+NEXT_INST still dispatches pending events and then performs the same lifecycle
+checkpoint and instruction-fetch setup. The existing #line 4487 remains untouched;
+no exclusion or source-location rule is changed. This is removal of unnecessary
+code-shape differences, not moving functionality to another file.
+
+Private archives are built from actual SPC386/SPC486 compiler commands, replacing
+only c_main.c.obj. Current and candidate pass both CPU-profile and real-PIC IRQ
+fixtures on both profiles (eight successful runs). Exact XP restoration fails
+both CPU-profile runs normally with two checks each: rejection wrongly invokes
+the dispatch endpoint and reports vector 65535. Zero and 255 remain valid.
+The full profile fixture also covers the independent NPX acknowledgement route.
+No timeout/crash is used as negative evidence. Existing permanent regressions
+already check event consumption and real architectural state, so no duplicate
+regression or weaker assertion is added.
+
+The isolated current/candidate .text bytes and complete relocation records match
+exactly in both profiles (.text sizes 65648 and 68672 bytes). Thus this change
+retains compiled instruction work; no benchmark speedup is claimed. Source
+inspection plus the real-PIC tests cover the control-flow assumption rather than
+relying solely on equal code bytes. Similar-call search finds one other real
+acknowledgement consumer in zfrsrvd.c TakeNpxExceptionInt; it already uses the
+minimal two-line early return. Its independent full necessity audit remains
+pending, and it is not modified or counted as reviewed here.
+
+Read-only NTVDM64 also rejects -1, but uses a signed acknowledgement temporary,
+a CPU event-consumption helper and a host_hwint_hook before actual dispatch.
+Those host-specific responsibilities are not copied. It can independently check
+whether its own valid-acknowledgement block can use its existing NEXT_INST exit;
+SoftPC's proof alone does not authorize that change. Neither reference is edited.
+
+One logical location is simplified; no complete functional identity is removed.
+Relative XP changes go from +7/-4 to +2/-0: nine fewer mirror lines, unchanged
+U0 count. Physical source +6/-7 is not the metric benefit. Non-mirror production
+and test net changes are zero. The frozen identity becomes necessary with this
+reduced implementation; the remaining corpus stays explicitly pending.
+
+Full projection: 480 paths, 88 differing, 891 U0, 613 U3, +3421/-3695 = 7116
+lines. U3 increases by one when restored original context separates nearby
+changes; U0 is unchanged and nine lines are removed. The owner's split-hunk
+accounting applies; no new functional difference or exclusion is claimed.
+Frozen dispositions: 47 necessary, 842 pending, eight restored, zero temporary.
+Supplemental conditions remain twelve restored/two necessary. Relative S4 entry:
+three fewer U0 and 135 fewer lines. Next: c_main debug/observer event boundaries
+and remaining CPU/SAS snapshot state minima.
+
+Small-five delivery passes: full cached build and unchanged-source repeat,
+stale timestamp rejection, 184 unit tests, 17 checks and both publications.
+Integrations are not rerun: P22 is the latest full-suite repeat, with its first
+Console failure retained in that round's evidence. Both published EXEs have
+SHA-256 `a968bf521b341236f7b67a7f9ea2777878f6e97ffa27026b556ca5b486aa3a9d`.
+Both existing snapshots and both user INIs retain their starting hashes; no user
+process is stopped. Production change is one mirror file +6/-7; non-mirror
+production and test changes zero. Other-session hard-disk investigation records
+and scratch are excluded from this P and preserved. All owned jobs are terminal;
+owned scratch is removed after promotion. This is not S4 or goal closure.
