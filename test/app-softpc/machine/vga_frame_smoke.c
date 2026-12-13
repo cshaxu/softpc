@@ -616,19 +616,20 @@ static void verify_ega_dirty_alignment(void)
     plane_limit = EGA_PLANE_DISP_SIZE;
     for (scale = 1; scale <= 2; ++scale)
     for (stride = 80; stride <= 96; stride += 2)
-    for (split = 0; split < 6; ++split)
+    for (split = 0; split < 7; ++split)
     for (int cut = (split & 1) && stride == 82 ? 1 : 2;
          cut <= ((split & 1) && stride == 90 ? 3 : 2); ++cut)
     for (offset = 0; offset < 4; ++offset) {
+        int vga = split == 4 || split == 5;
         void (*update)(void) = split == 5 ? vga_split_graph_update :
             split == 4 ? vga_graph_update :
             split == 3 ? ega_wrap_split_graph_update :
-            split == 2 ? ega_wrap_graph_update :
+            split == 2 || split == 6 ? ega_wrap_graph_update :
             split == 1 ? ega_split_graph_update : ega_graph_update;
         int origin = split == 2 || split == 3 ?
             plane_limit - (split == 3 ? 1 : 2) * stride + offset : offset;
         int columns = stride & 2 ? stride : 80;
-        paint_screen = split >= 4 ? nt_v7vga_hi_graph_std : nt_ega_hi_graph_std;
+        paint_screen = vga ? nt_v7vga_hi_graph_std : nt_ega_hi_graph_std;
         set_pc_pix_height(scale);
         set_screen_height(4 * scale - 1);
         set_bytes_per_line(columns);
@@ -684,7 +685,7 @@ static void verify_ega_dirty_alignment(void)
             int column = i % 3 == 0 ? 0 : i % 3 == 1 ? 13 : columns - 1;
             int address = ((split % 2 && row >= cut ? (row - cut) * stride :
                 origin + row * stride) + column) % plane_limit;
-            EGA_planes[address * (split >= 4 ? 1 : 4)] ^= 0xff;
+            EGA_planes[address * (vga ? 1 : 4)] ^= 0xff;
             lib_memory_set(video_copy, 0, 0x8000);
             video_copy[address >> 2] = 1;
             setVideodirty_low(address >> 2);

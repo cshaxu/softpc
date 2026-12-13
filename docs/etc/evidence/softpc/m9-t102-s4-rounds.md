@@ -3352,3 +3352,41 @@ and 17 checks passed. Both publications match SHA-256
 `30e8ea2c374ca12d5e5dba6325bcae07ff2c14875ae5f882cfe672610713665e`. Existing INIs and snapshots unchanged.
 239 necessary, 609 pending, 43 restored, 6 excluded and zero temporary identities.
 Next review covers ordinary dirty bounds and wrapped middle rows.
+
+## Round 60: Wrap bounds
+
+Eleven identities in gfx_updt.c. In VGA CRTC start writes (0C/0D)
+vga_prts only reselects on crossing and requests a refresh. A former
+wrap callback can run on a linear address. Add route 6 to the oracle.
+Separate XP restorations on that route miss mark 320 at residue 1
+and overpaint on double scan in both full and dirty cases (dirty
+pixel 3200). The same floor clear fails at 320 on EGA and VGA.
+
+evidgen.h exposes unsigned IU32 mark indices. With origin 1 the
+first group starts before the screen. XP unsigned subtraction misses
+pixel zero on both ordinary paths. A mark spans four bytes. Even
+retaining signed subtraction, dropping +3 loses the sparse update
+at byte 81 on both. A group wholly before the screen needs signed
+high subtraction too, otherwise the upper limit wraps and scans a
+whole screen. The painters cannot recover a skipped record.
+
+Wrapped XP full clears miss 65532 and 160 respectively. For distance
+d to a four-byte-aligned bank end, the starting residue is (-d) mod 4.
+Ceiling of d/4 therefore suffices. Checked all distances through
+65536 and 131072 inclusive and both CPU fixtures. The pitch-84
+padding branch needs screen start at residue 1. Raw full height
+fails pitch 80. Starting the lower scan on the middle row corrupts
+pixel 1600, raw end height paints pixel 3200. The middle row always
+paints but still needs clearing. With pan 1, pitch 80, start 65380,
+mark byte 65460, then groups 1250 and 16383. Omitting the clear
+repaints the previous row at pixel 608 on both CPUs. Current leaves
+that row alone. NTVDM64 retains XP-style bounds and lower start.
+Verify with these address cases before unifying.
+
+Mirror +1/-1, only the repeated origin term removed. Compat and
+other production unchanged. Tests +5/-4. 480 paths, 88 different, +3176/-3448 in 851 U0 and 606 U3 give 6624 lines. Effective 845 U0, +3176/-2481 or 5657 lines.
+No U0 or line reduction. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Both publications match
+SHA-256 `3babdc15d5341d40d48bea82f31461d9050d791a48d0c77921ce71ff5601eef8`. Existing INIs and snapshots unchanged.
+250 necessary, 598 pending, 43 restored, 6 excluded and zero temporary identities.
+Next review covers CHAIN2 graphics marker selection and its production writers.

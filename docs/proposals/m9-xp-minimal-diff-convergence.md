@@ -383,3 +383,7 @@ panes independently on all split graphics routes. All suites passed.
 Round 59 [Split clamp](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-59-split-clamp)
 restores the XP split clamp before converting
 the bounded coordinate to display rows. All suites passed.
+
+Round 60 [Wrap bounds](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-60-wrap-bounds)
+simplifies the bank-end clear and covers the wrap callback
+after a return to linear display. All suites passed.

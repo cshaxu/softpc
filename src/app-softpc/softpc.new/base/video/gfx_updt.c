@@ -2299,7 +2299,7 @@ void	ega_wrap_graph_update IFN0()
 			register	int	ht2 = (get_screen_height()/get_pc_pix_height()) - ht1 - 1;
 			register	int	quarter_opl = opl>>2;
 
-			memset(vcopy,0,((get_screen_start() & 3)+offset+3)>>2);
+			memset(vcopy,0,(offset+3)>>2);
 			memset(&video_copy[0],0,(get_screen_length()-offset+3)>>2);
 			(*paint_screen)( get_screen_start(), 0, 0, bpl, ht1 );
 
