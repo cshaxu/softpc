@@ -137,3 +137,9 @@ registration and retaining the proven existing 20-entry capacity. Body totals
 decrease two points/18 lines; conditional totals decrease six points/12 lines.
 Large-five build, publication and complete regression passed. Next: complete
 the MOV minimum review, then remaining snapshot and initialization candidates.
+
+Round 11: [effective CR0 mask](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-11-effective-cr0-write-protection)
+removes the last pending supplementary condition with identical compiled code
+for both CPU profiles. The two-line functional repair remains necessary; the
+smaller mask-based candidate passes after original/no-guard counterexamples.
+Small-five verification passed. Next: the CPU/TLB snapshot-field minimum.

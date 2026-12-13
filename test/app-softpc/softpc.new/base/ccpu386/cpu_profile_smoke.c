@@ -191,6 +191,12 @@ static void write_protect(void)
     c_setCR0(original | 0x80000001ul);
     flush_tlb();
     CHECK(lin2phy(0x400100, 1) == 0x200100); /* warm supervisor-write permission */
+    pages[0] = 0x201005;
+    /* An unchanged CR0 (486), or an ignored reserved WP bit (386), must
+       not discard the warm translation and expose the edited page table. */
+    c_setCR0(c_getCR0() | (profile486 ? 0ul : 0x10000ul));
+    CHECK(lin2phy(0x400100, 1) == 0x200100);
+    pages[0] = 0x200005;
     c_setCR0(c_getCR0() | 0x10000);
     checking_page = 1;
     if (setjmp(page_fault) == 0) {

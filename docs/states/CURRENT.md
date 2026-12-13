@@ -28,25 +28,25 @@ M9 T102 S4 is active. The owner accepted and closed
 
 ## Current Technical Baseline
 
-T102 S4 P10 restores the original non-NT CCPU simulation stack and removes
-unused thread-registration wrappers. Real INT 10h reentry proves the retained
-20-entry capacity on both CPU profiles. Full cached x86 build/repeat, publication,
-183 units, all 15 integrations and 17 checks passed with stale EXE rejection.
-The external INI changed during delivery; it was preserved, not overwritten or
-reported hash-identical. The repository INI is unchanged.
+T102 S4 P11 removes MOV's separate SPC486 guard using the original CR0 valid-bit
+mask. Both CPU profiles retain byte-identical assembly; original/no-guard controls
+prove the write-protect repair and avoided cache invalidation respectively.
+Full cached x86 build/repeat, publication, 183 units and 17 checks passed with
+stale EXE rejection. Both INIs are unchanged. P10 remains the latest full
+15-integration result and restores the original non-NT simulation stack.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 480 paths, 88 different, +3509/-3707 in 892 U0 and 613 U3: 7216 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-23 necessary, 869 pending and four restored body identities. Outside the inherited
-body statistic, eleven conditional records are restored (22 directive lines),
-two are necessary and one remains pending. P10 removes two net body points/18 lines
-and six conditional points/12 lines. Non-mirror production net is -15 lines,
-with build configuration a further -2. S4 body totals are two points/35 lines lower
-than entry; no new exclusion is claimed as a saving. Next: finish MOV's minimum
-write-protect invalidation contract, then snapshot-field and validation candidates.
+24 necessary, 868 pending and four restored body identities. Outside the inherited
+body statistic, twelve conditional records are restored (24 directive lines),
+two are necessary and none remain pending. P11 removes one conditional point/two
+lines, with no body count or non-mirror production change. S4 body totals remain
+two points/35 lines lower than entry; no new exclusion is claimed as a saving.
+Next: the snapshot-field minimum, starting with CPU/TLB capture, serialization
+and installation, followed by remaining initialization/validation candidates.
 
 ## Recent M9 Closures
 

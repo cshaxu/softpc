@@ -767,3 +767,80 @@ the independently recorded successful build, tests and EXE digest verification.
 
 Next: finish MOV's minimum invalidation review and resume the unresolved
 snapshot-field/initialization candidates. S4 and T102 remain active.
+
+## Round 11: effective CR0 write protection
+
+One body point and one supplementary condition in mov.c were reviewed. The
+production path is decoded MOV CR -> MOV_CR; the public c_setCR0 entry calls
+that same function. c_tlb.c enables its original FAST_TLB, whose fast address
+table caches access permissions without rereading WP on a hit. A supervisor
+write warmed with WP clear therefore remains writable after WP is enabled
+unless that cached permission is invalidated. The normal slow lookup already
+consults access_check[GET_WP()]. The original MOV lacks the invalidation.
+
+The original/current/no-guard controls were rebuilt against the actual current
+archives and CPU-profile test in both configurations. XP restoration passes
+SPC386 but fails SPC486's warmed read-only page write check. Removing only the
+guard passes SPC486 but unnecessarily flushes SPC386 whenever the input has
+reserved bit 16 set: CR0_VALID_BITS discards that bit. A new permanent test
+warms a translation, edits its page-table address without invalidating, then
+writes unchanged CR0 on SPC486 or the ignored WP bit on SPC386. The current
+implementation preserves its cached address; the unguarded SPC386 candidate
+exposes the new address. This tests preservation of the existing fast-cache
+optimization, not a claim that every physical processor must retain that entry.
+
+A separate SPC386 throughput control performs three million CR0 writes plus
+translations without editing the page table. Three runs with the current
+condition take 0.025, 0.026 and 0.029 seconds; unguarded runs take 0.135, 0.150
+and 0.135 seconds, with identical result sums. These are a local focused cost
+measurement, not a guest-wide performance claim. They distinguish an actual
+extra cache sweep/refill from a theoretical concern or a test-only invariant.
+
+The separate preprocessor guard is nevertheless unnecessary. The selected
+implementation tests `(GET_CR(CR_STAT) ^ op2) & CR0_VALID_BITS & BIT16_MASK`
+and retains the original flush_tlb call. CR0_VALID_BITS is the original mask
+already used to store CR0, not a new alias, hidden patch or alternate path.
+Its bit 16 is zero for SPC386 and one for SPC486. Both real compiler outputs
+are byte-identical to their previous guarded implementation, and both isolated
+CPU-profile candidates pass. Assembly SHA-256: SPC386
+`e87c8b97d8790ba38e6280bd68268ace8a27c56d4be6ca1636d779e5ae01e73b`;
+SPC486 `de4cfb7a3346aea3c3a894895ba38b5941716187ec1bce1c519fead430c79e08`.
+The existing line control still anchors the following original statement at 127.
+
+Moving invalidation only into Compat's setter would miss the real guest MOV
+dispatch. Removing FAST_TLB would discard the existing fast implementation;
+checking WP at each hit or maintaining another permission state adds hot-path
+work/state rather than removing this two-line update-boundary repair. The
+source sweep covers MOV_CR, c_setCR0, SET_WP, flush_tlb and both fast/slow TLB
+consumers. The raw c_setWP accessor has no production caller; it does not justify
+another synchronization path. Snapshot installation restores its complete CPU
+and TLB state separately; its field minimum remains a later audit group.
+
+Read-only NTVDM64 has the same repair with the separate guard and an explanatory
+inline comment. It can adopt this effective-mask expression without algorithm
+changes; its actual supported configurations must be verified independently.
+No peer files were changed. The body repair is now necessary; its conditional
+record is restored. A failed simplistic restoration was followed through to a
+smaller successful candidate, not used to end the review.
+
+This round removes zero body points/lines and one supplementary conditional
+point/two directive lines. One mirror production path changes +1/-3 (net -2),
+one test path +6/-0; Compat and other non-mirror production remain unchanged.
+No statistical exclusions or template changes are introduced. Body identities
+are 24 necessary, 868 pending and four restored; supplementary conditions are
+twelve restored, two necessary and none pending. Temporary retention is zero.
+This does not establish necessity of the remaining body inventory.
+
+Full re-scan remains 480 paths, 88 different, 892 U0, 613 U3,
++3509/-3707 = 7216 lines. Small five passed after the final production edit:
+full cached build/repeat, stale EXE rejection, 183 units, 17 checks and both
+publications. Earlier pre-candidate qualification is not substituted for this
+final run. The existing P10 all-15 integration result remains applicable;
+this iteration adds no integration run or claim. Both INI hashes are unchanged.
+Published EXE SHA-256:
+`a6d25eda2a2369ff37acfdcb66e5e45a4ec43f7e51245a1caed7f209ee0fbfba`.
+The next group is CPU/TLB snapshot fields and their capture/serialization/install
+consumers. No complete no-reduction semantic scan is claimed; S4 remains active.
+The owned scratch was removed after all jobs terminated. The global cleanup
+check reports a newly present, unowned winme-setup-investigation directory;
+it is preserved. No global build-residue pass or S/T closure is claimed.
