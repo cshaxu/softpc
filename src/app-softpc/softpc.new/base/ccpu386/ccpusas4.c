@@ -57,6 +57,7 @@
 #include <c_reg.h>
 #include <timer.h>
 #include <yoda.h>
+#include <host.h>
 extern UTINY *host_sas_init IPT1(sys_addr, size);
 extern UTINY *host_sas_term IPT0();
 

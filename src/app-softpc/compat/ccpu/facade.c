@@ -1,5 +1,6 @@
 #include "mirror_types.h"
 #include "host_def.h"
+#include "xt.h"
 
 #include "../cvidc/evidgen.h"
 #include "cpu4.h"
@@ -23,16 +24,12 @@ IU32 c_effective_addr IFN2(IU16, selector, IU32, offset)
     return ((IU32)selector << 4) + offset;
 }
 
-/* tape_io.c retains the original pre-CPU40 descriptor-helper ABI.  CPU40
- * already owns descriptor decoding; this compatibility entry only exposes
- * that decoded state under the older mechanical interface. */
-void retrieve_descr_fields IFN4(half_word *, ar, sys_addr *, base,
-    sys_addr *, limit, sys_addr, descriptor_address)
+void read_descriptor IFN2(LIN_ADDR, address, DESCR *, entry)
 {
     CPU_DESCR descriptor;
 
-    read_descriptor_linear(descriptor_address, &descriptor);
-    *ar = descriptor.AR;
-    *base = descriptor.base;
-    *limit = descriptor.limit;
+    read_descriptor_linear(address, &descriptor);
+    entry->base = descriptor.base;
+    entry->limit = descriptor.limit;
+    entry->AR = descriptor.AR;
 }

@@ -480,3 +480,7 @@ Adds explicit monitor coverage of address zero and a mapped word.
 Round 83 [Floating point views](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-83-floating-point-views)
 restores four XP floating-point reads under a file-local GCC
 alias policy. A mixed-format calculation verifies the retained layouts.
+
+Round 84 [Base CPU interface](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-84-base-cpu-interface)
+restores the XP base CPU interface and removes the keyboard
+override. CPU_40_STYLE still selects the CCPU executor on both profiles.

@@ -138,8 +138,6 @@ add_library(softpc-machine-compat OBJECT
 # recovered original device does not force recompilation of the full executor.
 set_source_files_properties(src/app-softpc/softpc.new/base/system/illegalp.c PROPERTIES
     COMPILE_OPTIONS "-iquote${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/compat/system")
-set_source_files_properties(src/app-softpc/softpc.new/base/keymouse/keyba.c PROPERTIES
-    COMPILE_OPTIONS "-iquote${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/compat/keymouse")
 set_source_files_properties(src/app-softpc/softpc.new/base/support/time_day.c PROPERTIES
     COMPILE_OPTIONS "-iquote${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new/base/inc")
 add_library(softpc-machine-devices OBJECT
@@ -456,8 +454,6 @@ add_executable(softpc-bios-access-smoke test/app-softpc/softpc.new/base/ccpu386/
 target_link_libraries(softpc-bios-access-smoke PRIVATE softpc-vm)
 target_include_directories(softpc-bios-access-smoke PRIVATE
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-target_link_options(softpc-bios-access-smoke PRIVATE
-    -Wl,--wrap=xtrn2phy)
 add_test(NAME "app-softpc/softpc.new/base/ccpu386/bios_access_smoke" COMMAND softpc-bios-access-smoke)
 add_executable(softpc-cpu-profile-smoke test/app-softpc/softpc.new/base/ccpu386/cpu_profile_smoke.c)
 target_link_libraries(softpc-cpu-profile-smoke PRIVATE softpc-vm)
@@ -530,7 +526,10 @@ endforeach()
 foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke)
     target_link_options(${target} PRIVATE -Wl,--wrap=Int1_t -Wl,--wrap=Int1_f)
 endforeach()
-target_link_options(softpc-bios-access-spc386-smoke PRIVATE -Wl,--wrap=xtrn2phy)
+foreach(target IN ITEMS softpc-bios-access-smoke softpc-bios-access-spc386-smoke)
+    target_link_options(${target} PRIVATE -Wl,--wrap=xtrn2phy -Wl,--wrap=host_simulate)
+endforeach()
+target_link_options(softpc-vga-frame-smoke PRIVATE -Wl,--wrap=host_simulate)
 foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke)
     target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=softpc_host_debug_retired)
 endforeach()

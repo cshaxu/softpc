@@ -4272,3 +4272,68 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `3e81efd54659d355596500f842921b2f6f50fa439c7e1e4115c41254405bc5ae`. Existing INIs and snapshots unchanged.
 369 necessary, 249 pending, 81 restored, 6 excluded and 192 temporary identities.
 Next review checks DOS end markers and word I/O layout.
+
+## Round 84: Base CPU interface
+
+Ten body identities across seven paths plus ica.h@87. The joint
+change touches nine mirror files. It supersedes the conclusions
+about the old ABI in rounds 1, 6 and 7. Three independent XP
+terminal SUB controls fail GCC on both profiles in floppy.c
+(tape_io.h), ica.c (ica.h) and unexp_nt.c. A source filter would
+introduce another build representation. Retain those one-byte
+omissions. NTVDM alone or combined with CPU_30_STYLE selects the
+excluded NT PIC and SAS interfaces. XP ica.c exports VDMVIRTUALICA
+and depends on VDD services. Keep the standalone controller.
+
+Restoring only the old high-first reg order in vga_prts.c fails
+the plane oracle on both CPUs. AX supplies AL as index and AH as
+data. Defining CPU_30_STYLE alone also fails because the earlier
+subset excluded its host_cpu.h and xt.h branches. Reopen those
+XP branches together. The LITTLEND union now provides both bytes
+directly. Generic word I/O, CGA and floppy consumers use only X
+and the byte members. No consumer persists reg padding. Keep
+CPU_40_STYLE, CCPU, the existing SPC386 and SPC486 selection,
+the same SAS backend and the original interrupt callbacks.
+
+Both XP BIOS return sites now skip the -2 offset, allowing the
+original host constant. The XP 8042 pulse calls cpu_interrupt
+with CPU_HW_RESET. c_cpu_interrupt sets the same bit 14 as the
+former overlay. Remove the overlay, its include option and the
+empty notification. The XP ica.h condition also works unchanged.
+The two tests now check the actual c_main.c INTR bit 0 rather
+than a macro from a different PIC configuration.
+
+INT 15h calls read_descriptor directly. Compat maps the three
+members from the single CPU decoder into XP DESCR without casting
+between distinct struct types. Verify both attribute bytes, base,
+full limit and real block copies with A20 enabled and disabled.
+The old pointer canary applied to a removed output parameter.
+The read-only peer uses a manually corrected byte order on the
+other arm. It can investigate the same base interface only with
+its own NT interrupt, SAS, reset and descriptor consumers.
+
+The first partial relink passed IRQ, CPU profile, BIOS access,
+ROM, descriptor and VGA on both CPUs. It still linked the earlier
+ccpusas4 object. The full rebuild caught a VGA count failure and
+two stalled BIOS fixtures. XP's selected host_cpu.h no longer
+defines the host_simulate macro. ccpusas4 now calls the existing
+function directly. Include XP host.h at its host declarations
+to avoid a new implicit function call, confirmed on both CPUs.
+Delete the unused Compat slot. Wrap the real function at test
+link time only during the simulated guest cases. Keep all real
+ROM width checks. Rerun the three failures before full delivery.
+
+Validate XP source locations including tape_io lines 108,
+111 and 258, keyba 2847, host_def 149 and both reset returns.
+Only the selected XP branches count. The ABI choice removes
+two register-order sites and the old limit declaration through
+branch selection. Two host definitions return literally to XP.
+The independent condition is outside U0.
+
+Mirror +77/-373. Compat +6/-27, CMake +4/-5, tests +24/-27.
+479 paths, 85 different, +2947/-3352 in 808 U0 and 589 U3 give 6299 lines. Effective 802 U0, +2947/-2385 or 5332 lines. Down five U0 and six lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Publications match
+SHA-256 `574511e814974ae8f892c1c78e5969e3d3972b39dd77c33a8d90adf0d22eb952`. Existing INIs and snapshots unchanged.
+371 necessary, 242 pending, 86 restored, 6 excluded and 192 temporary identities.
+Next review checks BIOS disk counts, floppy status and ROM addresses.

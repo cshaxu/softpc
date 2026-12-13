@@ -78,9 +78,9 @@ void cassette_io()
 {
 #ifdef PM
 #ifndef	CPU_30_STYLE
-IMPORT void retrieve_descr_fields IPT4(half_word *, AR, sys_addr *, base,
-	sys_addr *, limit, sys_addr, descr_addr);
+#error "Unsupported SoftPC mirror configuration: !CPU_30_STYLE"
 #endif	/* not CPU_30_STYLE */
+#line 98
 half_word cmos_u_m_s_hi;
 half_word cmos_u_m_s_lo;
 sys_addr gdt;
@@ -88,18 +88,18 @@ sys_addr  source;
 sys_addr  source_base;
 sys_addr  target;
 #if (!defined(PROD) || !defined(CPU_30_STYLE))
-sys_addr      source_limit;
-sys_addr      target_limit;
+#error "Unsupported SoftPC mirror configuration: !PROD or !CPU_30_STYLE"
 #endif
+#line 108
 sys_addr  target_base;
 sys_addr byte_count;   /* Max size is 0x8000 * 2 = 10000 */
 #ifdef CPU_30_STYLE
-#error "Unsupported SoftPC mirror configuration: CPU_30_STYLE"
+DESCR src_entry;
+DESCR dst_entry;
 #else
-#line 114
-half_word source_AR;
-half_word target_AR;
+#error "Unsupported SoftPC mirror configuration: !CPU_30_STYLE"
 #endif /* CPU_30_STYLE */
+#line 117
 #endif /* PM */
 
 	half_word	mask,		/* interrupt mask			*/
@@ -157,15 +157,22 @@ half_word target_AR;
                target = gdt + 0x18;
 
 #ifdef CPU_30_STYLE
-#error "Unsupported SoftPC mirror configuration: CPU_30_STYLE"
-#else /* CPU_30_STYLE */
-#line 271
-		/* retrieve descriptor information for source */
-		retrieve_descr_fields(&source_AR, &source_base, &source_limit, source);
+	       read_descriptor(source, &src_entry);
+	       read_descriptor(target, &dst_entry);
+	       source_base = src_entry.base;
+	       target_base = dst_entry.base;
+#ifndef PROD
+#error "Unsupported SoftPC mirror configuration: !PROD"
+#endif
+#line 266
 
-		/* retrieve descriptor information for target */
-		retrieve_descr_fields(&target_AR, &target_base, &target_limit, target);
+		assert1( (src_entry.AR & 0x9e) == 0x92, "Bad source access rights %x", src_entry.AR );
+		assert1( (dst_entry.AR & 0x9e) == 0x92, "Bad dest access rights %x", dst_entry.AR );
+
+#else /* CPU_30_STYLE */
+#error "Unsupported SoftPC mirror configuration: !CPU_30_STYLE"
 #endif /* CPU_30_STYLE */
+#line 277
 
 		/* make word count into a byte count */
 		byte_count = getCX() << 1;

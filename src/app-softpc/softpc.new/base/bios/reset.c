@@ -481,7 +481,7 @@ void reset()
                                 user_stack += 2;
                                 sas_loadw(user_stack, &temp_word);
 #ifndef CPU_30_STYLE
-                                temp_word = temp_word + HOST_BOP_IP_FUDGE;
+#error "Unsupported SoftPC mirror configuration: !CPU_30_STYLE"
 #endif /* CPU_30_STYLE */
                                 setIP(temp_word);
                                 user_stack += 2;
@@ -545,7 +545,7 @@ void reset()
                             /* fake up jump to indicated point */
                             sas_loadw(effective_addr(BIOS_VAR_SEGMENT, IO_ROM_INIT), &temp_word);
 #ifndef CPU_30_STYLE
-                            temp_word = temp_word + HOST_BOP_IP_FUDGE;
+#error "Unsupported SoftPC mirror configuration: !CPU_30_STYLE"
 #endif /* CPU_30_STYLE */
                             setIP(temp_word);
                             sas_loadw(effective_addr(BIOS_VAR_SEGMENT, IO_ROM_SEG), &temp_word);

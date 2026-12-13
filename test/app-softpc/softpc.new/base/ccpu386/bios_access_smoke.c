@@ -14,7 +14,7 @@ extern void c_setVM(ISM32 value);
 extern void flush_tlb(void);
 extern IU8 *c_GetPhyAdd(IU32 address);
 extern IBOOL __real_xtrn2phy(IU32 address, IUM8 access, IU32 *physical);
-extern void (*host_simulate_func)(void);
+extern void __real_host_simulate(void);
 static int probing, mapped, translations, fallback;
 static IUM8 requested;
 static int force_fallback;
@@ -33,9 +33,12 @@ IBOOL __wrap_xtrn2phy(IU32 address, IUM8 access, IU32 *physical)
     }
     return result;
 }
-static void simulated_guest_handler(void)
+void __wrap_host_simulate(void)
 {
-    assert(probing);
+    if (!probing) {
+        __real_host_simulate();
+        return;
+    }
     ++fallback;
     assert(c_getCS() == 0xf000);
     c_setEAX(0x5a);
@@ -92,8 +95,6 @@ int main(void)
     assert(fclose(file) == 0);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    void (*original_simulate)(void) = host_simulate_func;
-    host_simulate_func = simulated_guest_handler;
     original_cr0 = c_getCR0(); original_flags = c_getEFLAGS();
     sas_disable_20_bit_wrapping();
     directory = (IU32 *)c_GetPhyAdd(0x300000);
@@ -143,7 +144,6 @@ int main(void)
         }
     }
     c_setVM(0); c_setCPL(0); c_setEFLAGS(original_flags); c_setCR0(original_cr0);
-    host_simulate_func = original_simulate;
     c_setCR0(original_cr0 | 0x80000001ul);
     failures += verify_fallback_width(machine);
     c_setCR0(original_cr0);

@@ -156,33 +156,9 @@ extern sys_addr Length_of_M_area;	/* sys addr (long) offset of end of M */
  *
  */
 #ifndef CPU_30_STYLE
-#define M_low (long)Start_of_M_area
-#define M_high (long)(Length_of_M_area-1)
-#ifdef BACK_M
-#error "Unsupported SoftPC mirror configuration: BACK_M"
-#else /* BACK_M */
-#line 173
-#define get_addr(type,address) (M_low+ (long)(address))
-#define get_offset_into_M(p) (p - M_low)
-#endif /* BACK_M */
-#define M_index_hw(p,a) (*(get_byte_addr(get_offset_into_M(p)+a))) 
-#define M_index_w(p,a) (*(get_word_addr(get_offset_into_M(p)+(a*sizeof (word))))) 
-#define M_index_dw(p,a) (*(get_double_word_addr(get_offset_into_M(p)+(a*sizeof(double_word)))))
-#define M_index(t,p,a) (*(get_addr(t,get_offset_into_M(p)+(a*sizeof(t)))))
-#define M_get_hw_ptr(a) get_byte_addr(a)
-#define M_get_w_ptr(a) get_word_addr(a)
-#define get_word_addr(address) ((host_addr)get_addr(word,address))
-#define get_double_word_addr(address) ((host_addr)get_addr(double_word,address))
-
-extern void sas_part_enable_20_bit_wrap IPT3(BOOL, for_write,
-	sys_addr, start_offset, sys_addr, end_offset);
-extern void sas_part_disable_20_bit_wrap IPT3(BOOL, for_write,
-	sys_addr, start_offset, sys_addr, end_offset);
-extern void sas_move_bytes_backward IPT3(sys_addr, src, sys_addr, dest,
-	sys_addr, len);
-extern void sas_move_words_backward IPT3(sys_addr, src, sys_addr, dest,
-	sys_addr, len);
+#error "Unsupported SoftPC mirror configuration: !CPU_30_STYLE"
 #endif /* !CPU_30_STYLE */
+#line 194
 
 /********************************************************/
 /* function declarations */

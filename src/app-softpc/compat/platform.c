@@ -524,14 +524,6 @@ void host_set_hw_int(void)
     c_cpu_interrupt(CPU_HW_INT, 0);
 }
 
-/* CPU_40's original keyboard controller sets the CCPU reset bit and then
- * calls this historical host notification. CCPU's original NT endpoint is
- * empty; the sole executor is already executing the 8042 command, so no
- * second scheduler or CPU-state owner is needed here. */
-void host_cpu_interrupt(void)
-{
-}
-
 void PurgeLostIretHookLine(line_num, depth)
     IU16 line_num;
 IU32 depth;
@@ -732,10 +724,6 @@ void LIM_w_write(sys_addr intel_addr)
     UNUSED(intel_addr);
 }
 
-#undef host_simulate
-/* CPU_40's original host contract dispatches through this slot.  The
- * standalone machine has one executor, so bind it directly at load time. */
-void (*host_simulate_func)() = c_cpu_simulate;
 void host_simulate(void)
 {
     c_cpu_simulate();

@@ -52,8 +52,6 @@ extern ISM32 c_setES(IU16 value);
 extern void c_setSI(IU16 value);
 extern ISM32 c_getZF(void);
 extern ISM32 c_getIF(void);
-extern void retrieve_descr_fields(half_word *ar, sys_addr *base,
-    sys_addr *limit, sys_addr descriptor_address);
 
 static int eoi_calls, eoi_irq, eoi_count;
 static void record_eoi(int irq, int count)
@@ -234,17 +232,13 @@ static void verify_descriptor(softpc_machine *machine)
     };
     unsigned index, wrapping;
     for (index = 0; index != sizeof(cases) / sizeof(cases[0]); ++index) {
-        struct { sys_addr before, value, after; } limit = {
-            0x13572468, 0xa5a5a5a5, 0x24681357
-        };
-        sys_addr base = 0;
-        half_word ar = 0;
+        DESCR entry;
         assert(softpc_machine_write_physical(machine, 0x600,
             cases[index].bytes, 8) == SOFTPC_MACHINE_OK);
-        retrieve_descr_fields(&ar, &base, &limit.value, 0x600);
-        assert(ar == 0x92 && base == cases[index].base);
-        assert(limit.value == cases[index].limit);
-        assert(limit.before == 0x13572468 && limit.after == 0x24681357);
+        read_descriptor(0x600, &entry);
+        assert(entry.AR == (cases[index].bytes[5] | (cases[index].bytes[6] << 8)));
+        assert(entry.base == cases[index].base);
+        assert(entry.limit == cases[index].limit);
     }
     for (wrapping = 0; wrapping != 2; ++wrapping) {
         unsigned char table[32] = { 0 }, source[32], result[32];

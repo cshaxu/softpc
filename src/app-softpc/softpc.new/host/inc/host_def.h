@@ -86,7 +86,7 @@ extern	quick_event_delays	host_delays;
 #define host_flush_global_mem_cache()
 #define host_process_sigio()
 #define host_rom_init()
-#define HOST_BOP_IP_FUDGE     0
+#define HOST_BOP_IP_FUDGE     -2
 
 #ifndef EGATEST
 #ifndef MONITOR
@@ -144,7 +144,9 @@ extern	quick_event_delays	host_delays;
 
 #define LIM
 
+#line 148
 
+#define CPU_30_STYLE
 #define PM
 
 #if !defined(MONITOR) && !defined(PROD)
@@ -215,7 +217,6 @@ extern unsigned char PifFgPriPercent;
 #ifdef ARCX86
 #error "Unsupported SoftPC mirror configuration: ARCX86"
 #endif
-#line 220
 
 // fomr unix.c
 void WakeUpNow(void);

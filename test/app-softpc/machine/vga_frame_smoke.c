@@ -2365,13 +2365,17 @@ extern void c_sas_store(IU32 addr, IU8 value);
 extern void c_sas_storew(IU32 addr, IU16 value);
 extern void c_setVM(ISM32 value);
 extern void c_setCPL(ISM32 value);
-extern void (*host_simulate_func)(void);
+extern void __real_host_simulate(void);
 static IU8 virtual_crtc[256], virtual_index, initial_index;
 static unsigned virtual_height_reads;
 static IU16 virtual_port;
 static int virtual_height_check;
-static void execute_virtual_crtc(void)
+void __wrap_host_simulate(void)
 {
+    if (!virtual_port) {
+        __real_host_simulate();
+        return;
+    }
     IU16 port = (IU16)c_getEDX();
     IU8 value = (IU8)c_getEAX();
     assert(port == 0x3d4 || port == 0x3d5 ||
@@ -2398,8 +2402,6 @@ static void verify_virtual_text_height(void)
     static const unsigned extents[] = { 399, 599 };
     unsigned mode, scale, extent, font, monochrome;
     IU32 flags = c_getEFLAGS(), cr0 = c_getCR0();
-    void (*simulate)(void) = host_simulate_func;
-    host_simulate_func = execute_virtual_crtc;
     c_setCR0((cr0 | 1u) & ~0x80000000u);
     for (mode = 0; mode < 3; ++mode)
     for (monochrome = 0; monochrome < 2; ++monochrome)
@@ -2435,7 +2437,7 @@ static void verify_virtual_text_height(void)
         if (mode == 1) assert(virtual_height_reads >= 3);
     }
     c_setVM(0); c_setCPL(0); c_setEFLAGS(flags); c_setCR0(cr0);
-    host_simulate_func = simulate;
+    virtual_port = 0;
     video_adapter = VGA;
 }
 

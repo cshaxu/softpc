@@ -38,9 +38,9 @@ static void verify_rejected_interrupt(softpc_machine *machine)
     outb(0xa1u, 0xffu);
     outb(0x21u, 0xdfu);
     ica_hw_interrupt(ICA_MASTER, 5, 1);
-    assert((cpu_interrupt_map & CPU_HW_INT_MASK) != 0);
+    assert((cpu_interrupt_map & 1u) != 0);
     outb(0x21u, 0xffu);
-    assert((cpu_interrupt_map & CPU_HW_INT_MASK) == 0);
+    assert((cpu_interrupt_map & 1u) == 0);
     ica_clear_int(ICA_MASTER, 5);
     rejected = ica_intack();
     assert(rejected == -1);

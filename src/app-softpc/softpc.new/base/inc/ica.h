@@ -83,19 +83,8 @@
 #define CPU_AT_DISK_INT		6
 
  
-#if !defined(CPU_30_STYLE) && !defined(CCPU)
-#line 87
-
-/* def of bits in the CPU_INTERRUPT_MAP ?? */
-#define CPU_HW_INT		0
-#define CPU_HW_INT_MASK		(1 << CPU_HW_INT)
-
-/*
- * CPU software interrupt definitions
- */
- 
-#define CPU_SW_INT              8
-#define CPU_SW_INT_MASK         (1 << CPU_SW_INT)
+#ifndef CPU_30_STYLE
+#error "Unsupported SoftPC mirror configuration: !CPU_30_STYLE"
 #endif /* 3.0 CPU */
 #line 99
 

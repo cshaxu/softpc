@@ -408,6 +408,7 @@ static void trace_retirement(softpc_machine *machine)
 
 static void hardware_acknowledgement(softpc_machine *machine)
 {
+    /* INTR occupies bit 0 in the CCPU pending map. */
     const lib_i32 vectors[] = {-1, 0, 255};
     const lib_u8 code[] = {0x90, 0xe9, 0xfc, 0x00}; /* NOP; JMP 7100 */
     for (lib_u32 i = 0; i < 3; ++i) {
@@ -418,15 +419,15 @@ static void hardware_acknowledgement(softpc_machine *machine)
         sas_storew(0x7100, 0xfeeb);
         ack = vectors[i]; dispatched = -1;
         ack_count = dispatch_count = 0; checking_ack = 1;
-        CHECK((cpu_interrupt_map & CPU_HW_INT_MASK) == 0);
+        CHECK((cpu_interrupt_map & 1u) == 0);
         host_set_hw_int();
-        CHECK((cpu_interrupt_map & CPU_HW_INT_MASK) != 0);
+        CHECK((cpu_interrupt_map & 1u) != 0);
         assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
             0x7100) == SOFTPC_MACHINE_OK);
         checking_ack = 0;
         CHECK(ack_count == 1 && dispatch_count == (vectors[i] >= 0));
         CHECK(dispatched == vectors[i]);
-        CHECK((cpu_interrupt_map & CPU_HW_INT_MASK) == 0);
+        CHECK((cpu_interrupt_map & 1u) == 0);
     }
     c_setEFLAGS(2);
 }
