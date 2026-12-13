@@ -10,7 +10,7 @@ M9 T102 S4 has met its delivery criteria and awaits owner acceptance. The owner 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted the persistent mirror-convergence goal, iterative P deliveries and automatic continuation; also explicitly approved the WinME elapsed-heartbeat Compat repair in the main worktree, small five, no defensive additions and reduced cyclomatic complexity. Owner approved P138 in the main tree: traditional BIOS CHS through 2 GiB, minimal unit tests and small five. Preserve verified device interface fixes even without current guest dispatch. Owner approved separate minimal fixes for HDD read continuation, queue cancellation and floppy non-DMA data transfer, including necessary new sites. Owner assigned P140 to audit and integrate floppy media change, including snapshot migration. Owner approved P151 as a separate one-line correction for wrapped handle dispatch with regression tests. |
+| Admission And Approval | Owner admitted the persistent mirror-convergence goal, iterative P deliveries and automatic continuation; also explicitly approved the WinME elapsed-heartbeat Compat repair in the main worktree, small five, no defensive additions and reduced cyclomatic complexity. Owner approved P138 in the main tree: traditional BIOS CHS through 2 GiB, minimal unit tests and small five. Preserve verified device interface fixes even without current guest dispatch. Owner approved separate minimal fixes for HDD read continuation, queue cancellation and floppy non-DMA data transfer, including necessary new sites. Owner assigned P140 to audit and integrate floppy media change, including snapshot migration. Owner approved P151 as a separate one-line correction for wrapped handle dispatch with regression tests. Owner added the Mode 13h pitch and wrapped coordinate repair to S4 as P155 with a focused pixel test and small five. |
 | Objective | Re-audit every effective XP mirror difference; restore all unnecessary adaptations and prove the minimum retained implementation. Repair the admitted Compat heartbeat mismatch without changing XP timer code. P138 translates only the BIOS parameter block and honors full DH, preserving controller and ROM. |
 | Non-goals | No reference edits, statistical hiding, duplicated implementations, unapproved guest-media changes or features beyond admitted device work. |
 | Reference Baseline | c360b92f; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; accepted S3 projection, x86 SPC386/SPC486. |
@@ -35,19 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4 verification is recorded below.
 
-T102 S4 P154 records two full scans with no further implementable reduction and the final large five.
+T102 S4 P155 fixes Mode 13h pitch and wrapped paint coordinates. The S3 display TODO is resolved.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 84 different, +2620/-3286 in 819 U0 and 601 U3 give 5906 lines.
+479 paths, 84 different, +2629/-3290 in 824 U0 and 603 U3 give 5919 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
+894 frozen identities (781 necessary, 107 restored, 6 excluded) and 35 later identities (34 necessary, 1 restored). No pending or temporary identities.
 The separate 14 conditional guards have 13 restored and one necessary.
-The 810 retained identities account for 813 effective U0 sites after splits and merges.
-Raw totals are 75 U0 and 1345 lines below entry. P35 identifies six
+The 815 retained identities account for 818 effective U0 sites after splits and merges.
+Raw totals are 70 U0 and 1332 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 813 U0, +2620/-2319 or 4939 lines.
+after those exclusions is 818 U0, +2629/-2323 or 4952 lines.
 S4 delivery is ready for acceptance. T102 stays open.
 
 ## Recent M9 Closures

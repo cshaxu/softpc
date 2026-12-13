@@ -7127,3 +7127,52 @@ snapshots unchanged in this final delivery. No production or test
 changes in this verification round.
 894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
 S4 delivery is ready for acceptance. T102 stays open.
+
+## Round 155: Mode 13h pitch
+
+Owner admitted this correction in S4 after the P154 convergence review.
+The [S3 comparison](../../history/M9-T102-S3-mirror-reductions-proposal.md#vga-redraw-comparison)
+identified two distinct unit mismatches. XP advances the packed painter
+by visible width. Its dirty search uses offset_per_line. Use that same
+CRTC pitch to advance the source. Width still clips the visible row.
+The other bytes_per_line assignment in nt_vga.c belongs to BIGWIN,
+outside the selected build. Medium and high painters already use pitch.
+
+Normal VGA updates pass the horizontal offset unchanged. Wrapped
+updates use shared EGA code. Apply the same VGA convention at each
+shared X conversion (dirty record, full seam, partial seam and split
+seam). EGA still expands each group to eight pixels. One private
+conversion with one mode decision, no new state, no additional branch
+in any caller. Restore XP line 481 after the helper. Compat cannot
+recover source positions from an already painted rectangle. The peer
+retains width stepping and EGA shifts. Verify its actual routes there.
+
+SPC386 and SPC486 each ran 60 isolated combinations of chain 4 and
+planar, CR13 40/41/42, starts 16/17/8192/54000/56000, with and without
+a split at 200. Unlike the S3 row-start probe, write eight bytes from
+column eight in three rows. Compare the complete incremental and full
+640 by 400 surfaces. Both profiles go from 22 mismatches to zero.
+Independently compare the doubled packed colours to 31h/32h/33h at
+their expected positions on both paints. Both go from 1184 wrong
+samples to zero. All existing EGA frame checks still pass.
+
+The permanent test uses one real mode and two different colour sets.
+With start D600h and pitch 328, byte zero appears at row 32 column
+256. Check the two consecutive rows at x8 and that seam after both
+dirty and full delivery. Baseline and X-only controls fail the row
+check. Pitch alone fails the seam. Combined passes on both CPUs.
+Separately force wrapped split at scanline 200. Reverting only the
+split X conversion loses that same seam on both profiles.
+
+Six edited regions in two files. Five new identities and one change
+inside gfx_updt.c#57. Relative to XP +5 U0 and +9/-4 additional
+lines. Git production +11/-5, test +24/-0, Compat and Machine
+unchanged. In the P154 map use gfx_updt.c 3=4-5 10-12=19-21
+68=82-83 and nt_vga.c 3-4=2. 489 exact, 67 grouped, 268 ordered.
+479 paths, 84 different, +2629/-3290 in 824 U0 and 603 U3 give 5919 lines. Effective 818 U0, +2629/-2323 or 4952 lines.
+Full cached x86 build and repeat, stale timestamp negative control,
+184/184 units and 17/17 checks passed. Integration suite outside
+the requested small five. Both EXEs match SHA-256
+`59e5ebb0811d6fd059690f404dac0a227c2f4c95038d3ed541b3c009c910498b`. Both INIs and all three snapshots unchanged.
+894 frozen identities (781 necessary, 107 restored, 6 excluded) and 35 later identities (34 necessary, 1 restored). No pending or temporary identities.
+S4 delivery is ready for acceptance. T102 stays open.

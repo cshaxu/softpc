@@ -2377,6 +2377,29 @@ static unsigned verify_colour_resolution_matrix(softpc_machine *machine)
     return failures;
 }
 
+static void verify_vga_pitch(void)
+{
+    extern void c_sas_store(IU32 address, IU8 value);
+    extern boolean choose_vga_display_mode(void);
+
+    c_setAH(0); c_setAL(0x13); BIOS[0x42]();
+    host_timer_event(); host_timer_event();
+    outb(0x3d4, 0x13); outb(0x3d5, 41); /* 320 visible bytes, 328 per row */
+    outb(0x3d4, 0x0c); outb(0x3d5, 0xd6);
+    choose_vga_display_mode();
+    host_timer_event(); host_timer_event();
+    for (int full = 0; full < 2; ++full) {
+        const unsigned char *pixels = sc.ConsoleBufInfo.lpBitMap;
+        c_sas_store(0xad608, 0x31 + full);
+        c_sas_store(0xad608 + 328, 0x41 + full);
+        c_sas_store(0xa0000, 0x51 + full); /* 0xd600 + 32 * 328 + 256 wraps */
+        if (full) setVideodirty_total(20001);
+        (*update_alg.calc_update)();
+        assert(pixels[16] == 0x31 + full && pixels[2 * 640 + 16] == 0x41 + full);
+        assert(pixels[64 * 640 + 512] == 0x51 + full);
+    }
+}
+
 static void verify_vga_first_line_split(void)
 {
     extern boolean choose_vga_display_mode(void);
@@ -3328,6 +3351,7 @@ int main(void)
     verify_bios_chain2_writers();
     verify_chain2_dirty_entries();
     const unsigned colour_resolution_failures = verify_colour_resolution_matrix(machine);
+    verify_vga_pitch();
     verify_vga_first_line_split();
     verify_display_stride();
     verify_pointer_update_pixels();

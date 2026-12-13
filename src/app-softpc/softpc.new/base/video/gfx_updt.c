@@ -428,6 +428,12 @@ static	int	search_video_copy_aligned IFN3(int, start_line,
 	return( get_dirty_rec_total() );
 }
 
+static int paint_x IFN1(int, x)
+{
+	return get_256_colour_mode() ? x : x << 3;
+}
+
+#line 481
 static	void	paint_records IFN2(int, start_rec, int, end_rec)
 {
 #ifndef NEC_98
@@ -491,7 +497,7 @@ static	void	paint_records IFN2(int, start_rec, int, end_rec)
 #ifdef VGG
 		if (cur_end > cur_start)
 			(*paint_screen)((dirty_vc_offset<<2) + dirty_frig + cur_start,
-			cur_start<<3, first_line, cur_end-cur_start,
+			paint_x(cur_start), first_line, cur_end-cur_start,
 			last_line-first_line+1);
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
@@ -1861,7 +1867,7 @@ static void paint_wrapped_split IFN1(int, height)
 			if (pass == 0) {
 				for (mark = first; mark < last && !video_copy[mark]; mark++) ;
 				if (getVideodirty_total() > 20000 || mark < last)
-					(*paint_screen)(offset,x<<3,row,width,1);
+					(*paint_screen)(offset,paint_x(x),row,width,1);
 			}
 			else
 				memset(&video_copy[first],0,last-first);
@@ -2312,7 +2318,7 @@ void	ega_wrap_graph_update IFN0()
 			}
 			else {
 				(*paint_screen)( get_screen_start()+ht1*opl, 0, ht1, left_over, 1);
-				(*paint_screen)( 0, left_over<<3, ht1, bpl-left_over, 1);
+				(*paint_screen)( 0, paint_x(left_over), ht1, bpl-left_over, 1);
 			}
 
 			(*paint_screen)( opl-left_over, 0, ht1+1, bpl, ht2 );
@@ -2350,7 +2356,7 @@ void	ega_wrap_graph_update IFN0()
 
 			if (left_over<bpl) {
 				(*paint_screen)(EGA_PLANE_DISP_SIZE-left_over,0,ht1,left_over,1);
-				(*paint_screen)(0,left_over<<3,ht1,bpl-left_over,1);
+				(*paint_screen)(0,paint_x(left_over),ht1,bpl-left_over,1);
 			}
 			else {
 				(*paint_screen)(EGA_PLANE_DISP_SIZE-left_over,0,ht1,bpl,1);

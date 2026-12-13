@@ -746,3 +746,6 @@ shares one clipping calculation among the low, medium and high resolution EGA pa
 
 Round 154 [Final convergence](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-154-final-convergence)
 records two full scans with no further implementable reduction and the final large five.
+
+Round 155 [Mode 13h pitch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-155-mode-13h-pitch)
+fixes Mode 13h pitch and wrapped paint coordinates. The S3 display TODO is resolved.
