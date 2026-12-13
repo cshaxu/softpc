@@ -5829,3 +5829,35 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `510dd2b88e65047ec471f02109ef0d72f35e882e5712799855404181bbdbd2ad`. Existing INIs and snapshots unchanged.
 529 necessary, 56 pending, 105 restored, 6 excluded and 202 temporary identities.
 Next review checks MIDI status dispatch, SysEx and message completion.
+
+## Round 124: MIDI status dispatch
+
+Seven sites in nt_sbmid.c. VsbByteOut passes UART bytes to
+BufferMidi and propagates non-optional failures. The peer
+uses the XP CMDHDR and chunk path. Compat accepts raw complete
+messages, so adding a ring and stripping the header again
+would duplicate storage and change timing. In particular a
+running-status command needs one synthesized status byte before
+the incoming data. Keep XP length selection and the original
+diagnostics at their status labels.
+
+SPC386 and SPC486 each ran ten prefixes crossed with all
+65,536 byte pairs followed by 01 02 F7. Emitted bytes and
+lengths, send count, cursor, remaining length, running status
+and remembered length give f8585cb00e98b945 before and after.
+XP 128-byte length accounting instead leaves the short SysEx
+incomplete when F7 arrives. XP default submission also sends
+reserved F4/F5 and orphan F7. Verify interruption of a pending
+note with each F4 through F7, only F6 emits one byte. The
+fixture checks all channel statuses and propagation of rejected
+writes with retry. Review the outer status gate separately.
+
+Restored anchors split surrounding U0 hunks. U0 rises by two,
+U3 drops one and the difference falls by 24 lines.
+Compat and other non-mirror production unchanged. Tests +6.
+479 paths, 83 different, +2680/-3286 in 795 U0 and 576 U3 give 5966 lines. Effective 789 U0, +2680/-2319 or 4999 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `bbe8c90526773ec76e65b0c748561423c6de337027a26ffb134775ee73c3a095`. Existing INIs and snapshots unchanged.
+535 necessary, 49 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks the outer MIDI gate and interrupted SysEx state.

@@ -484,7 +484,7 @@ Return Value:
         RunningStatus = 0;
     }
 
-    if (data >= 0x80) {
+    if (data >= 0x80 || BytesLeft == 0) {
         NextData = 0;
         BytesLeft = 0;
         if (data >= 0xf0) {
@@ -498,9 +498,11 @@ Return Value:
             switch (data) {
 
                 case 0xf0: // System Exclusive message
+                    dprintf3(("Sysex start!"));
                     RunningStatus = data;
-                MidiBuffer[NextData++] = data;
-                return LIB_STATUS_OK;
+                    MidiBuffer[NextData++] = data;
+                    return LIB_STATUS_OK;
+
                 case 0xf1:
                 case 0xf3:
                     BytesLeft=2;
@@ -509,11 +511,15 @@ Return Value:
                 case 0xf2:
                     BytesLeft=3;
                     break;
-            case 0xf6:
-                BytesLeft = 1;
-                break;
-            default:
-                return LIB_STATUS_OK;
+
+                case 0xf4:
+                case 0xf5:
+                    dprintf1(("Received undefined system common message 0x%x!",data));
+                case 0xf7:
+                    return LIB_STATUS_OK;
+
+                default:
+                    BytesLeft = 1;
             }
 
         } else if (data >= 0x80) {
@@ -532,8 +538,8 @@ Return Value:
             }
             LastCommandLength = BytesLeft;
 
-        }
-    } else if (!BytesLeft) {
+        } else {
+
             //
             // This should be the start of a new command.
             // We better have a valid running status.
@@ -550,7 +556,8 @@ Return Value:
                 return LIB_STATUS_OK;
             }
 
-        MidiBuffer[NextData++] = RunningStatus;
+            MidiBuffer[NextData++] = RunningStatus;
+        }
     }
 
     //
@@ -561,7 +568,14 @@ Return Value:
     NextData++;
     ToBufferIndex(NextData);
     BytesLeft--;
-    if (!BytesLeft) return SendMidiRequest();
+    if (BytesLeft == 0) {
+
+        //
+        // We have just completed loading a command.
+        //
+
+        return SendMidiRequest();
+    }
     return LIB_STATUS_OK;
 }
 

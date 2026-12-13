@@ -640,3 +640,7 @@ Retry PCM cleanup only on a later termination.
 Round 123 [Sound address initialization](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-123-sound-address-initialization)
 restores XP InitializeIoAddresses and attachment placement.
 Optional MPU ports stay unpublished until MIDI open succeeds.
+
+Round 124 [MIDI status dispatch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-124-midi-status-dispatch)
+restores the XP running status branch and completion check.
+The direct sink continues to receive complete MIDI messages.

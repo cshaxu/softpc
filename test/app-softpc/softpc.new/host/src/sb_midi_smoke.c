@@ -95,6 +95,12 @@ int main(void)
         expect(0, expected, sizes[i]);
         feed_byte(60); feed_byte(127); lib_test_assert(sent == 1); /* No running status. */
     }
+    for (lib_u32 status = 0xf4; status <= 0xf7; ++status) {
+        reset(); feed_byte(0x90); feed_byte(60);
+        feed_byte((IU8)status); feed_byte(1); feed_byte(2);
+        lib_test_assert(sent == (status == 0xf6));
+        if (sent) lib_test_assert(lengths[0] == 1 && messages[0][0] == 0xf6);
+    }
     reset(); feed_byte(0x90); feed_byte(60); feed_byte(0xc0); feed_byte(1);
     { const lib_u8 expected[] = {0xc0, 1}; expect(0, expected, 2); }
     feed_byte(0xf4); feed_byte(1); feed_byte(0xf5); feed_byte(1); feed_byte(0xf7);
