@@ -512,7 +512,7 @@ add_dependencies(softpc-ccpu-core-spc386 cvid-sources)
 target_link_libraries(softpc-machine-spc386 PRIVATE storage base audio-pcm audio-midi)
 get_target_property(cpu_test_links softpc-vm LINK_LIBRARIES)
 list(REMOVE_ITEM cpu_test_links softpc-machine)
-foreach(probe IN ITEMS cpu-profile bios-access machine x87-span x87-page bit-index tss-debug)
+foreach(probe IN ITEMS cpu-profile bios-access machine x87-span x87-page bit-index tss-debug irq)
     string(REPLACE "-" "_" test_name "${probe}")
     get_target_property(sources softpc-${probe}-smoke SOURCES)
     add_executable(softpc-${probe}-spc386-smoke ${sources} $<TARGET_OBJECTS:softpc-vm>)
@@ -734,7 +734,7 @@ set(SOFTPC_TEST_TARGETS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
     softpc-machine-smoke
     softpc-dual-media-smoke
     softpc-partition-image-smoke
-    softpc-irq-smoke
+    softpc-irq-smoke softpc-irq-spc386-smoke
     softpc-fdc-smoke
     softpc-printer-smoke
     softpc-parallel-failure-smoke
@@ -899,7 +899,7 @@ foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
         softpc-bios-access-smoke softpc-cpu-profile-smoke
         softpc-cpu-profile-spc386-smoke softpc-bios-access-spc386-smoke softpc-machine-spc386-smoke
         softpc-machine-smoke softpc-dual-media-smoke
-        softpc-partition-image-smoke softpc-pit-smoke softpc-irq-smoke
+        softpc-partition-image-smoke softpc-pit-smoke softpc-irq-smoke softpc-irq-spc386-smoke
         softpc-fdc-smoke softpc-printer-smoke softpc-parallel-failure-smoke
         softpc-serial-smoke softpc-mouse-smoke softpc-keycode-smoke
         softpc-vga-frame-smoke softpc-chain2-rule-smoke softpc-text-console-compat-smoke softpc-bop-smoke

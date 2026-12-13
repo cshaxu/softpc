@@ -215,7 +215,7 @@ LOCAL IS32 sequence[2]	/* -1 -> power is on but no ICWs received */
 #line 281
 /* iret hook related defines */
 #ifdef PROD
-#define host_valid_iret_hook()	(TRUE)
+#define host_valid_iret_hook()	(FALSE)
 #else		/* allow disabling of iret hooks whilst debugging */
 #error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
@@ -1636,7 +1636,12 @@ GLOBAL IU32 ica_iret_hook_needed IFN1(IU32, line)
 GLOBAL void
 ica_iret_hook_control IFN3(IU32, adapter, IU32, line, IBOOL, enable)
 {
-#line 1905
+	int mask = 1 << (line + (adapter << 3));
+
+	if (enable)
+		iretHookMask |= mask;
+	else
+		iretHookMask &= ~mask;
 }
 
 

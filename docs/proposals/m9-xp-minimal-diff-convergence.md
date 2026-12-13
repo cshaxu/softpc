@@ -90,3 +90,9 @@ Round 2: [five empty parameter-discard statements](../etc/evidence/softpc/m9-t10
 removed after four byte-identical assembly controls. Small-five verification
 passed for P2. A supplementary inventory adds 14 conditional guards
 to proof coverage without changing the inherited body-diff statistics.
+
+Round 3: [PIC capability control](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-3-pic-hook-capability)
+restores the XP control body after actual repeated-IRQ A/B/C controls in both
+CPU profiles. Large-five verification passed, including all integrations.
+The next group is audio command/snapshot
+invariants; S4 remains active with its full pending inventory.

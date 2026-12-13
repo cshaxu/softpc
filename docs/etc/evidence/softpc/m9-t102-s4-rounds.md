@@ -138,3 +138,88 @@ the old statistics. This closes an inventory gap without concealing it in the
 Next: paired PIC hook behavior, these conditional records, and remaining
 initialization/validation candidates. A failed naive restoration is not the end
 of the investigation.
+
+## Round 3 PIC hook capability
+
+Frozen `base/system/ica.c#6` is now represented by the existing
+`host_valid_iret_hook()` capability definition, not a rewritten control body.
+The selected non-NT `ica_iret_hook_control` is restored exactly to XP text.
+No new macro, wrapper, dispatch route or capability state is introduced. The
+predecessor ID remains in the ledger so moving the necessary decision cannot
+make coverage disappear. The original deleted body hash remains a frozen fact.
+
+The actual chain is timer/keyboard initialization -> hook mask setup ->
+CCPU `ica_intack` -> `ica_iret_hook_needed` -> incremented `isr_depth`.
+CCPU explicitly ignores the returned hook address and never calls
+`ica_iret_hook_called` on guest IRET. Original PIC `ica_scan_irr` rejects a line
+after MAX_ISR_DEPTH=3. Therefore XP's TRUE capability is false for this backend.
+This is the causal requirement; an old approval or test assertion is not its
+proof. The original host capability gate can prevent creating these bookkeeping
+entries while preserving the original mask-control function.
+
+An isolated IRQ fixture booted through the real ROM, retained its IRQ0 handler,
+and counted actual deliveries through an INT 1Ch callback. It made eight explicit
+IRQ0 requests and executed 256 guest instructions after each. The same fixture
+was linked to three otherwise identical archives for each supported CPU:
+
+| Variant | SPC386 | SPC486 |
+| --- | --- | --- |
+| Current disabled control entry | Eight deliveries, hook depth always zero; pass. | Same. |
+| Restored XP control, original TRUE capability | Depth 1,2,3; fourth request leaves callback counter at 3; assertion failure. | Same deterministic failure. |
+| Restored XP control, FALSE capability | Eight deliveries, depth always zero; pass. | Same. |
+
+These were completed failures, not timeouts. The fixture does not directly call
+an IRET callback to simulate missing CPU behavior. The permanent IRQ regression
+now requires eight actual deliveries, and the existing SPC386 fixture loop also
+builds/runs it. Diagnostic-only state prints from the experiment are not retained.
+Both preprocessed profiles place the following original hook function at XP
+line 1909; the restored body no longer needs the local closing-brace #line.
+
+The only actual callers enabling masks are timer and keyboard initialization.
+No production caller disables them or consumes `ica_iret_hook_needed` outside
+`ica_intack`; NT sound call sites are commented out. The original stale-hook
+tick still has its own purpose, but without a producer of nonzero depth it has
+no entries to age. Snapshot restore does not need a new field: initialization
+recreates the same mask and no new guest state is introduced. Existing PIC
+archive and startup tests remain required. Implementing CPU hook tracking or
+changing each initialization caller would be a larger and unnecessary repair.
+
+The necessary adaptation is now one TRUE-to-FALSE token at the original
+capability gate. It replaces six deleted original body lines with two changed
+lines: net 0 U0 points and -4 diff lines. This is a causal capability correction,
+not a new macro concealing project code. NTVDM64's NT-specific hook path is a
+different host contract; this standalone result is not permission to change it.
+
+This round uses the large five because PIC capability selection must preserve
+startup and snapshot behavior.
+The initial full-unit run passed 182 cases but the newly added SPC386 IRQ target
+faulted: it was omitted from the existing assertion/firmware and mock-audio
+target lists. Its compile command still had NDEBUG without UNDEBUG, removing
+assert-wrapped fixture initialization; its link also lacked firmware resources.
+Registering it alongside the other CPU clones fixes the test boundary. This is
+neither a product counterexample nor a passed test. All eight SPC386 clone
+compile commands were checked for enabled assertions; the full delivery is
+repeated after the registration fix.
+
+Final delivery: full cached x86 build/repeat, timestamp freshness and stale-EXE
+rejection, both publications, all 183 units, all 15 integrations and all 17
+checks passed. Tests had zero skips. The cleanup junction selftest required its
+documented unsandboxed rerun after sandbox EPERM. Both user INIs are unchanged.
+Published EXE SHA-256:
+`ae3afaf6bbede6db71b07adc4d8a0e2c4c69a325618a78baf8150a1a6bc7b196`.
+
+Reviewed one remaining adaptation in one mirror file and its production chain.
+Restored one old point, introduced one smaller necessary replacement: net zero
+U0 points, four fewer lines. Remaining: 480 paths, 89 differing, 894 U0,
+614 U3, +3524/-3718 = 7242 lines. Cumulative reduction from S4 entry is nine
+lines and zero U0 points. Twenty body points have current necessity evidence;
+874 body points and 14 conditional records remain pending. No new exclusion
+or temporary-retention disposition was used. The changed tracked code paths
+are one mirror file (+7/-2), one test (+10/-4), and CMakeLists.txt (+3/-3).
+Compat/non-mirror production net change is zero; the test net is +6 lines.
+
+Next: audio command/snapshot field invariants and redundant transfer checks.
+In particular, verify the low-byte intermediate field before removing its
+downstream size check; a direct test-only assignment of an impossible block
+size is not production evidence. The 14 conditional records stay in coverage.
+No full semantic no-reduction scan has yet qualified toward final closure.

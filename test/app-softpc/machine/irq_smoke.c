@@ -338,10 +338,16 @@ int main(void)
         sizeof(user_timer)) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_write_physical(machine, 0x70u, user_timer_vector,
         sizeof(user_timer_vector)) == SOFTPC_MACHINE_OK);
-    ica_hw_interrupt(ICA_MASTER, 0u, 1);
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 256u) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_read_physical(machine, 0x501u, &marker, 1u) == SOFTPC_MACHINE_OK);
-    assert(marker != 0u);
+    /* Complete more interrupts than the original PIC's IRET-hook depth limit.
+       CCPU completes the BIOS IRET without a separate host hook callback. */
+    for (unsigned request = 0; request < 8; ++request) {
+        unsigned char before;
+        assert(softpc_machine_read_physical(machine, 0x501u, &before, 1u) == SOFTPC_MACHINE_OK);
+        ica_hw_interrupt(ICA_MASTER, 0u, 1);
+        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 256u) == SOFTPC_MACHINE_OK);
+        assert(softpc_machine_read_physical(machine, 0x501u, &marker, 1u) == SOFTPC_MACHINE_OK);
+        assert(marker != before);
+    }
     assert(softpc_machine_write_physical(machine, 0x70u, prior_user_timer,
         sizeof(prior_user_timer)) == SOFTPC_MACHINE_OK);
     verify_rejected_interrupt(machine);
