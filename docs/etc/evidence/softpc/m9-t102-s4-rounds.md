@@ -6722,3 +6722,50 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `b7dc4b5e5eb7172be52f37736de20f969a79afe9a3f454fe3b6b282eef3e76e6`. INIs and snapshots unchanged.
 660 necessary, 0 pending, 108 restored, 6 excluded and 124 temporary identities.
 Next review covers the registered C-VID fill, move and Copy rules.
+
+## Round 147: Registered writes
+
+All 151 U0 sites in sevid016 through sevid020 were individually
+reverted to original template bytes, rendered and linked with each
+release CPU profile. The registered callbacks are supported interfaces,
+including bulk operations even where the present guest uses scalar SAS.
+This closes 124 provisional identities on 123 sites and rechecks 28
+others. No source, Compat, test or snapshot layout change.
+
+131 rule mismatches, 11 additional VGA failures, seven lost frames
+and two functional passes per profile. Of the 123, respectively 117,
+zero, five and one. At S_2703 the single block at XP 2144 spans two
+identities. Reverting just the DA value or just the next stride failed
+whole-plane comparisons for odd DWORD fill on both profiles.
+Rounds 62 through 75 detail paired alternatives, including the already
+restored reloads and the conflict between inline bounds and scalar
+marking. A host wrapper cannot repair wrong stores or a lost parent
+frame inside a rule. No guest workload frequency is assumed.
+
+Separated local exits from adjacent stride changes. Restoring only
+the calls at L21_143if_d, L21_147if_d and L21_149if_d passes.
+Two-byte Copy tests with opposite link orders on both CPUs measured
+positive median XP overhead for RAM to odd destination and both
+mixed-parity video directions (32 paired batches, 96000 calls per leg).
+For sevid019 L1540 alone, 200 alternating paired batches of 32000
+calls, RAM one-byte tail less the video control, XP adds median
+4.204/2.523 and 1.544/3.973 thread cycles per call on SPC486 and
+SPC386 respectively. Raw costs also favor the local exit.
+
+For sevid017 L3194 renamed-symbol comparisons actually favored XP in
+raw time. Repeated through the native chain2_evid[2] byte callback
+without renamed symbols, alternating eight process pairs with 32
+even/odd batches each, 180000 calls per leg. On SPC486 XP costs
+4.68 more odd cycles, 3.54 after even control subtraction. SPC386
+adjusted results changed from +4.12 to -1.75 between runs. Retain
+the live local exit for the observed SPC486 benefit consistent with
+round 66, without claiming a consistent SPC386 or desktop gain.
+These performance exits are candidates for peer measurement, not
+mandatory functional corrections.
+
+479 paths, 84 different, +2627/-3290 in 819 U0 and 599 U3 give 5917 lines. Effective 813 U0, +2627/-2323 or 4950 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `37db0da0e746e636279b2c338e1a2d6d5a8eb6ff22db931d14c6262c163fc008`. Both INIs and all three snapshots unchanged.
+784 necessary, 0 pending, 108 restored, 6 excluded and 0 temporary identities.
+Next review reconciles live sites with frozen identities before the final scans.

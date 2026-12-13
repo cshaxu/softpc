@@ -722,3 +722,6 @@ connects non-DMA sector transfers to the existing FDC buffer.
 
 Round 146 [Registered reads](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-146-registered-reads)
 verifies the registered read and marker contracts in sevid000 and sevid001.
+
+Round 147 [Registered writes](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-147-registered-writes)
+verifies the remaining registered C-VID store and Copy differences.

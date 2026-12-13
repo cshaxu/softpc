@@ -35,19 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P146 verifies the registered read and marker contracts in sevid000 and sevid001.
+T102 S4 P147 verifies the remaining registered C-VID store and Copy differences.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 479 paths, 84 different, +2627/-3290 in 819 U0 and 599 U3 give 5917 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-660 necessary, 0 pending, 108 restored, 6 excluded and 124 temporary identities.
+784 necessary, 0 pending, 108 restored, 6 excluded and 0 temporary identities.
 Supplemental conditions total thirteen restored and twenty-six necessary, including thirteen P145 sites.
 Raw totals are 75 U0 and 1334 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
 after those exclusions is 813 U0, +2627/-2323 or 4950 lines.
-Next review covers the registered C-VID fill, move and Copy rules.
+Next review reconciles live sites with frozen identities before the final scans.
 
 ## Recent M9 Closures
 
