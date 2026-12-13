@@ -2507,36 +2507,6 @@ LOCAL unsigned long snapshot_timer_action_id(SNAPSHOT_TIMER_ACTION action)
     return 0;
 }
 
-LOCAL long long
-snapshot_timer_elapsed_microseconds(now, then)
-struct host_timeval *now;
-struct host_timeval *then;
-{
-    return ((long long)now->tv_sec - (long long)then->tv_sec) * 1000000LL +
-        (long long)now->tv_usec - (long long)then->tv_usec;
-}
-
-LOCAL void
-snapshot_timer_rebase(counter, age)
-COUNTER_UNIT *counter;
-long long age;
-{
-    struct host_timeval now;
-    long long seconds;
-    long long microseconds;
-
-    (*counter->getTime)(&now);
-    if (age < 0) age = 0;
-    seconds = age / 1000000LL;
-    microseconds = age % 1000000LL;
-    counter->activationTime.tv_sec = now.tv_sec - (IS32)seconds;
-    counter->activationTime.tv_usec = now.tv_usec - (IS32)microseconds;
-    if (counter->activationTime.tv_usec < 0) {
-        counter->activationTime.tv_usec += 1000000L;
-        counter->activationTime.tv_sec--;
-    }
-}
-
 LOCAL void
 snapshot_capture_timer_counter(counter, saved)
 COUNTER_UNIT *counter;
@@ -2549,8 +2519,6 @@ softpc_device_pit_counter_state *saved;
     saved->bcd = counter->bcd;
     saved->read_load = counter->rl;
     saved->state = snapshot_timer_state_id(counter->state);
-    saved->state_prior_wait = snapshot_timer_state_id(counter->statePriorWt);
-    saved->state_on_gate = snapshot_timer_state_id(counter->stateOnGate);
     saved->action_on_wait_complete = snapshot_timer_action_id(counter->actionOnWtComplete);
     saved->action_on_gate_enabled = snapshot_timer_action_id(counter->actionOnGateEnabled);
     saved->output_lsb = counter->outblsb;
@@ -2565,7 +2533,8 @@ softpc_device_pit_counter_state *saved;
     saved->new_count = counter->newCount;
     saved->tick_adjust = counter->tickadjust;
     saved->activation_age_microseconds =
-        snapshot_timer_elapsed_microseconds(&now, &counter->activationTime);
+        ((long long)now.tv_sec - counter->activationTime.tv_sec) * 1000000LL +
+        now.tv_usec - counter->activationTime.tv_usec;
     saved->terminal_count = counter->tc;
     saved->freeze_counter = counter->freezeCounter;
     saved->last_ticks = counter->lastTicks;
@@ -2585,6 +2554,8 @@ snapshot_restore_timer_counter(counter, saved)
 COUNTER_UNIT *counter;
 const softpc_device_pit_counter_state *saved;
 {
+    struct host_timeval *stamp = &counter->activationTime;
+    long long age = saved->activation_age_microseconds;
     unsigned long state_count = sizeof(snapshot_states) / sizeof(snapshot_states[0]);
     unsigned long count = sizeof(snapshot_actions) / sizeof(snapshot_actions[0]);
     unsigned long wait = saved->action_on_wait_complete, gate = saved->action_on_gate_enabled;
@@ -2592,7 +2563,6 @@ const softpc_device_pit_counter_state *saved;
     if (saved->mode < INT_ON_TERMINALCOUNT || saved->mode > HW_TRIG_STROBE ||
         saved->read_load < LATCH || saved->read_load > RL_LMSB ||
         saved->state == 0 || saved->state >= state_count ||
-        saved->state_prior_wait >= state_count || saved->state_on_gate >= state_count ||
         wait >= count || (wait && !snapshot_actions[wait].wait) ||
         gate >= count || (gate && !snapshot_actions[gate].gate))
         return FALSE;
@@ -2625,11 +2595,19 @@ const softpc_device_pit_counter_state *saved;
     counter->out.clocksAtHiLogicLevel = saved->waveform_high;
     counter->out.startLogicLevel = saved->waveform_start_level;
     counter->state = snapshot_states[saved->state];
-    counter->statePriorWt = snapshot_states[saved->state_prior_wait];
-    counter->stateOnGate = snapshot_states[saved->state_on_gate];
     counter->actionOnWtComplete = snapshot_actions[wait].wait;
     counter->actionOnGateEnabled = snapshot_actions[gate].gate;
-    snapshot_timer_rebase(counter, saved->activation_age_microseconds);
+    if (counter->actionOnGateEnabled == startCounting)
+        counter->stateOnGate = counter->m == PROG_ONESHOT ? Counting1 : Counting_4_5;
+    (*counter->getTime)(stamp);
+    if (age > 0) {
+        stamp->tv_sec -= (IS32)(age / 1000000LL);
+        stamp->tv_usec -= (IS32)(age % 1000000LL);
+        if (stamp->tv_usec < 0) {
+            stamp->tv_usec += 1000000L;
+            stamp->tv_sec--;
+        }
+    }
     return TRUE;
 }
 

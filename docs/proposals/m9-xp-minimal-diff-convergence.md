@@ -698,3 +698,6 @@ reuses the XP mode decoder and omits unused waveform repetition.
 
 Round 138 [BIOS CHS](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-138-bios-chs)
 adds the separately approved large-disk feature. Count all three new sites.
+
+Round 139 [PIT continuation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-139-pit-continuation)
+rebuilds the gate target for a pending one-shot or strobe and drops unused history.

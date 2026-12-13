@@ -315,7 +315,7 @@ int softpc_device_snapshot_restore_video_controller(
  */
 typedef struct softpc_device_pit_counter_state {
     int32_t mode, bcd, read_load;
-    uint32_t state, state_prior_wait, state_on_gate;
+    uint32_t state;
     uint32_t action_on_wait_complete, action_on_gate_enabled;
     uint8_t output_lsb, output_msb, latch_value_lsb, latch_value_msb;
     uint8_t latch_status;

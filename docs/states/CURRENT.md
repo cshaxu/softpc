@@ -10,9 +10,9 @@ M9 T102 S4 is active. The owner accepted and closed
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted the persistent mirror-convergence goal, iterative P deliveries and automatic continuation; also explicitly approved the WinME elapsed-heartbeat Compat repair in the main worktree, small five, no defensive additions and reduced cyclomatic complexity. Owner approved P138 in the main tree: traditional BIOS CHS through 2 GiB, minimal unit tests and small five. |
+| Admission And Approval | Owner admitted the persistent mirror-convergence goal, iterative P deliveries and automatic continuation; also explicitly approved the WinME elapsed-heartbeat Compat repair in the main worktree, small five, no defensive additions and reduced cyclomatic complexity. Owner approved P138 in the main tree: traditional BIOS CHS through 2 GiB, minimal unit tests and small five. Preserve verified device interface fixes even without current guest dispatch. Owner approved separate minimal fixes for HDD read continuation, queue cancellation and floppy non-DMA data transfer, including necessary new sites. |
 | Objective | Re-audit every effective XP mirror difference; restore all unnecessary adaptations and prove the minimum retained implementation. Repair the admitted Compat heartbeat mismatch without changing XP timer code. P138 translates only the BIOS parameter block and honors full DH, preserving controller and ROM. |
-| Non-goals | No reference edits, statistical hiding, duplicated implementations, unapproved guest-media changes or features beyond the admitted CHS extension. |
+| Non-goals | No reference edits, statistical hiding, duplicated implementations, unapproved guest-media changes or features beyond admitted device work. |
 | Reference Baseline | c360b92f; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; accepted S3 projection, x86 SPC386/SPC486. |
 | Candidate Proposal | [Mirror convergence](../proposals/m9-xp-minimal-diff-convergence.md). |
 | Files And ABI Surface | All tracked softpc.new bodies and original/new templates; their real Compat, build, caller and test dependencies. |
@@ -35,19 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P138 extends traditional BIOS CHS to disk images through 2 GiB.
+T102 S4 P139 rebuilds the gate target for a pending one-shot or strobe and drops unused history.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2617/-3270 in 798 U0 and 579 U3 give 5887 lines.
+479 paths, 83 different, +2595/-3270 in 798 U0 and 579 U3 give 5865 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-578 necessary, 5 pending, 107 restored, 6 excluded and 202 temporary identities.
+579 necessary, 4 pending, 107 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions total thirteen restored and four necessary, including three P138 sites.
-Raw totals are 96 U0 and 1364 lines below entry. P35 identifies six
+Raw totals are 96 U0 and 1386 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 792 U0, +2617/-2303 or 4920 lines.
-Next review checks prior write state and gate continuation.
+after those exclusions is 792 U0, +2595/-2303 or 4898 lines.
+Next review checks decrementing DMA and channel decoding.
 
 ## Recent M9 Closures
 

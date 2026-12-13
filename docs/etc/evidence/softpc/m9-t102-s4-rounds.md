@@ -6378,3 +6378,43 @@ SHA-256 `3437fba4ab0ff9d6cb327e9b34d0b48a48005b41c2583db1e54e5721d9e2b27c`. Exis
 578 necessary, 5 pending, 107 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions total thirteen restored and four necessary.
 Next review checks prior write state and gate continuation.
+
+## Round 139: PIT continuation
+
+One frozen timer.c site. XP has six assignments to statePriorWt
+but no read. WtComplete dispatches the saved action instead.
+Only startCounting consumes stateOnGate without first setting it.
+CounterBufferLoaded reaches that action on low gate for EDGE only.
+LEVEL waits in WtComplete until the gate rises. Counting1 can also
+select startCounting for a retrigger. Restore the target only for
+that action. Other actions set their own target or bypass runCount.
+
+The first experiment lowered the gate while Counting1 ignored
+the falling edge. Program the other mode before lowering it.
+Save mode 1 or 5 with gate low, raise it, then load the opposite
+mode and restore. Removing target reconstruction now resumes
+the wrong state on both CPUs. Old and new PIT, sound and checkpoint
+tests pass on both. The peer has no matching standalone archive.
+
+Keep phase and write bytes for split programming, count and status
+latches for subsequent reads, trigger input, terminal and frozen
+count for resumeCounting, pending reload and tick adjustment for
+runCount. updateCounter, interpolation and rollback use lastTicks,
+microtick, timeFrig, saveCount and both guess counters. Scale age
+against the channel clock at restore. Fold both single-use time
+helpers into their callers. Retain subsecond borrowing, 64-bit
+difference and the clamp for host time reversal. XP setLastWrap
+instead converts ticks with rounding and changes lastTicks.
+P94 and P137 cover IRQ backlog and speaker waveform consumers.
+
+Both codecs round-trip both snapshots on both CPUs. SCPV saves
+24 bytes per file. Repository and Win95 SHA-256 respectively
+`3914b3a11596df74b9c6612d20fcef15ce4311417ab80533935c063a7f9aa5dd`
+and `cb79d2a7cfb495980f8f03dec182f8d060e9f0b56c94842a9de15d32daff636e`.
+Compat +1/-2. Machine +1/-1. Tests +19/-3.
+479 paths, 83 different, +2595/-3270 in 798 U0 and 579 U3 give 5865 lines. Effective 792 U0, +2595/-2303 or 4898 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `2b34c4b3ee09e113f0915656e0db94703aaa4b88b6a0a91ef6a06bdd63b87148`. Existing INIs unchanged.
+579 necessary, 4 pending, 107 restored, 6 excluded and 202 temporary identities.
+Next review checks decrementing DMA and channel decoding.

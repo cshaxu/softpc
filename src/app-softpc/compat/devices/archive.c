@@ -637,7 +637,6 @@ static const softpc_device_wire_field parallel_host_port_fields[] = {
 static const softpc_device_wire_field pit_counter_fields[] = {
     DEVICE_U32(softpc_device_pit_counter_state, mode), DEVICE_U32(softpc_device_pit_counter_state, bcd),
     DEVICE_U32(softpc_device_pit_counter_state, read_load), DEVICE_U32(softpc_device_pit_counter_state, state),
-    DEVICE_U32(softpc_device_pit_counter_state, state_prior_wait), DEVICE_U32(softpc_device_pit_counter_state, state_on_gate),
     DEVICE_U32(softpc_device_pit_counter_state, action_on_wait_complete), DEVICE_U32(softpc_device_pit_counter_state, action_on_gate_enabled),
     DEVICE_U8(softpc_device_pit_counter_state, output_lsb), DEVICE_U8(softpc_device_pit_counter_state, output_msb),
     DEVICE_U8(softpc_device_pit_counter_state, latch_value_lsb), DEVICE_U8(softpc_device_pit_counter_state, latch_value_msb), DEVICE_U8(softpc_device_pit_counter_state, latch_status),

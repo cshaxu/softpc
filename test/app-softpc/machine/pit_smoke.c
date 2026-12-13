@@ -118,6 +118,22 @@ static void verify_half_write(softpc_machine *machine)
         assert(actual.counter[2].initial_count == expected.counter[2].initial_count);
         assert(actual.counter[2].state == expected.counter[2].state);
         assert(actual.counter[2].action_on_gate_enabled == expected.counter[2].action_on_gate_enabled);
+        if (mode == 1 || mode == 5) {
+            softpc_device_snapshot_capture_pit(&saved);
+            outb(0x61u, 1u);
+            softpc_device_snapshot_capture_pit(&expected);
+            outb(0x43u, mode == 1 ? 0xbau : 0xb2u);
+            outb(0x61u, 0u);
+            outb(0x42u, 0x34u);
+            outb(0x42u, 0x12u);
+            assert(softpc_device_snapshot_restore_pit(&saved));
+            outb(0x61u, 1u);
+            softpc_device_snapshot_capture_pit(&actual);
+            assert(saved.counter[2].state != expected.counter[2].state);
+            assert(actual.counter[2].state == expected.counter[2].state);
+            outb(0x43u, 0xb6u);
+            outb(0x61u, 0u);
+        }
     }
 }
 
