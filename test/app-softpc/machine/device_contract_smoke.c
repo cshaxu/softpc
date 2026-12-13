@@ -1903,6 +1903,7 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
             assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted);
         }
         assert(DspGetStatus() == LIB_STATUS_OK);
+        DspWrite(prefix ? DSP_SPEAKER_ON : DSP_SPEAKER_OFF);
         sb_pcm_consumed = prefix == 2 ? 64 : 3;
         outb(0x224, MIXER_VOICE_VOLUME); outb(0x225, 0xa6);
         outb(0x388, 4); outb(0x389, 1);
@@ -1940,6 +1941,7 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
         assert(softpc_device_archive_restore(decoded));
         assert(softpc_device_snapshot_capture_sb(&sound));
         assert(sound.dsp.DspTransferConsumed == (prefix == 2 ? 64u : 3u));
+        assert(sb_output_gain == (prefix ? MixerGetVoiceGain() : 0));
         {
             softpc_device_sb_dsp_state invalid = sound.dsp;
             invalid.DspTransferSize = 65537;

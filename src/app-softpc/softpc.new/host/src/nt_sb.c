@@ -105,7 +105,7 @@ int softpc_device_snapshot_restore_sb(const softpc_device_sb_state *state)
         !softpc_device_snapshot_restore_sb_dsp(&state->dsp)) return FALSE;
     MpuMode = state->mpu_mode;
     MpuInData = state->mpu_input;
-    SbApplyMixer();
+    MidiApplyMixer();
     return SbGetStatus() == LIB_STATUS_OK;
 }
 

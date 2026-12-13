@@ -355,3 +355,7 @@ All suites passed.
 Round 52 [PCM transitions](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-52-pcm-transitions)
 shares PCM pause and resume state changes and checks speaker reset
 and failed park during DMA. All suites passed.
+
+Round 53 [Archive park](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-53-archive-park)
+reuses PCM park on snapshot restore and avoids applying restored
+voice gain twice. All suites passed.

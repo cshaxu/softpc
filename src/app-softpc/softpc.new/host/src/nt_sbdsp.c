@@ -656,16 +656,11 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     DmaInfo.mode = state->dma_mode;
     memcpy(DspBuffer, state->buffer, sizeof(DspBuffer));
     DspTransferQueued = DspTransferConsumed;
-    DspCompletionEvent = 0;
-    bWriteBurstStarted = FALSE;
     DspOutputRate = state->DspOutputRate;
-    DspOutputSuspended = DspOutputRate != 0;
-    DspTransferStatus = LIB_STATUS_OK;
     if (DspOutputRate) {
         DspTransferStatus = softpc_sb_pcm_open(DspOutputRate,
             DspSpeakerEnabled ? MixerGetVoiceGain() : 0);
-        if (DspTransferStatus == LIB_STATUS_OK)
-            DspTransferStatus = softpc_sb_pcm_set_active(LIB_FALSE);
+        DspSetRunning(FALSE);
         if (DspTransferStatus != LIB_STATUS_OK) return FALSE;
     }
     return DspMode != Auto || RegisterEOIHook(SbInterrupt, AutoInitEoiHook);

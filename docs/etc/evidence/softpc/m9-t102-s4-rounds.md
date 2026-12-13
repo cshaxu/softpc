@@ -3071,3 +3071,40 @@ and 17 checks passed. Both publications match SHA-256
 `05fff5a9ec4206728a1e80de690886540b819e444c6cb198961626fa8a1c471b`. Existing INIs and snapshots unchanged.
 164 necessary, 703 pending, 24 restored, 6 excluded and zero temporary identities.
 Next review covers duplicate DSP state and gain updates during archive restore.
+
+## Round 53: Archive park
+
+Four sites across nt_sb.c and nt_sbdsp.c. XP and NTVDM64 have no
+corresponding standalone archive boundary. archive.c first requires
+successful prepare_sb. StopDspTransfer(TRUE) retires the current
+completion and burst and closes PCM, setting suspension false and
+status OK. Restoring the event queue installs the saved event in the
+queue, not in the DSP variable. No DSP execution intervenes. Remove
+four repeated writes. With queued equal to consumed, P52 park does
+not query native progress. It suspends the opened stream and leaves
+the saved prefix intact. The open failure status still prevents park
+and aborts restore. No archive format or guest media change.
+
+The mixer registers are restored before opening the stream. Compat
+sets voice gain at open and the Win32 platform clear resets playback
+and submitted frames but never platform->gains. Avoid a second worker
+control request for that same gain. MIDI still has a separate target.
+No extra Compat state. Initial fixture assumed ResetAll unmuted every
+stream. It calls ResetDSP without always requesting full close. Both
+old and new failed that assumption. Explicitly issue speaker on or off
+through the guest command and verify the corresponding restored gain.
+
+SPC386 and SPC486 passed commands, DMA and archive on old and new.
+Unconditional voice gain fails muted restore. Skipping park leaves the
+stream active. Omitting the queued prefix loses the consumed count.
+Leaving the restored completion in the queue advances DMA incorrectly.
+Keep that cancellation separate from retiring the pre-load transfer.
+No claim on remaining archive validation or field minimality.
+
+Mirror +2/-7. Compat and other production unchanged. Tests +2.
+480 paths, 88 different, +3221/-3514 in 872 U0 and 611 U3 give 6735 lines. Effective 866 U0, +3221/-2547 or 5768 lines. Zero net U0 removed, five fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`56ec152b4a3a4232fe0f4add8e55c6416d8113cacf8714cc96e9d5e9d947574f`. Existing INIs and snapshots unchanged.
+165 necessary, 702 pending, 24 restored, 6 excluded and zero temporary identities.
+Next review covers CHAIN2 text geometry and dirty-line stride.
