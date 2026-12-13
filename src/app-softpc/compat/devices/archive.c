@@ -594,7 +594,6 @@ static const softpc_device_wire_field video_controller_fields[] = {
 };
 
 static const softpc_device_wire_field serial_port_fields[] = {
-    DEVICE_U16(softpc_device_serial_port_state, tx_buffer),
     DEVICE_U16(softpc_device_serial_port_state, rx_buffer),
     DEVICE_U16(softpc_device_serial_port_state, divisor_latch),
     DEVICE_U16(softpc_device_serial_port_state, int_enable),
@@ -604,23 +603,15 @@ static const softpc_device_wire_field serial_port_fields[] = {
     DEVICE_U16(softpc_device_serial_port_state, line_status),
     DEVICE_U16(softpc_device_serial_port_state, modem_status),
     DEVICE_U16(softpc_device_serial_port_state, scratch),
-    DEVICE_U32(softpc_device_serial_port_state, break_state),
-    DEVICE_U32(softpc_device_serial_port_state, loopback_state),
-    DEVICE_U32(softpc_device_serial_port_state, dtr_state),
-    DEVICE_U32(softpc_device_serial_port_state, rts_state),
-    DEVICE_U32(softpc_device_serial_port_state, out1_state),
-    DEVICE_U32(softpc_device_serial_port_state, out2_state),
     DEVICE_U32(softpc_device_serial_port_state, receiver_line_status_interrupt),
     DEVICE_U32(softpc_device_serial_port_state, data_available_interrupt),
     DEVICE_U32(softpc_device_serial_port_state, tx_empty_interrupt),
     DEVICE_U32(softpc_device_serial_port_state, modem_status_interrupt),
-    DEVICE_U32(softpc_device_serial_port_state, interrupt_priority),
-    DEVICE_U32(softpc_device_serial_port_state, baud_index),
-    DEVICE_U32(softpc_device_serial_port_state, had_first_read)
+    DEVICE_U8(softpc_device_serial_port_state, baud_index),
+    DEVICE_U8(softpc_device_serial_port_state, had_first_read)
 };
 static const softpc_device_wire_field serial_controller_fields[] = {
     DEVICE_U32(softpc_device_serial_controller_state, critical),
-    DEVICE_U16(softpc_device_serial_controller_state, line_control_flush_mask),
     DEVICE_U32(softpc_device_serial_controller_state, transmit_pacing)
 };
 static const softpc_device_wire_field serial_host_port_fields[] = {

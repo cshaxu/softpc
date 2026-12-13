@@ -3,7 +3,7 @@
 
 #include "compat/devices/archive.h"
 
-#define SOFTPC_SNAPSHOT_FORMAT 0x4a504353u
+#define SOFTPC_SNAPSHOT_FORMAT 0x4b504353u
 
 typedef struct softpc_snapshot_count_stream {
     lib_u64 count;

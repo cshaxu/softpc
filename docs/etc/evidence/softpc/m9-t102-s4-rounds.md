@@ -4984,3 +4984,43 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `111e61b9268f4741065016ff313330852d34d2c79db08accce001f1668239ce1`. Existing INIs unchanged.
 415 necessary, 185 pending, 89 restored, 6 excluded and 202 temporary identities.
 Next review checks serial controller state and callback ownership.
+
+## Round 101: Serial control state
+
+Two sites in com.c including the P33 header rationale. XP has no
+archive for its private port state. The peer also uses local state.
+The driver runs machine reset before image restore. BIOS reset calls
+com_init on all four ports, setting priorities 4/3/4/3. com_reset
+initializes the shared LCR mask to 59. Neither changes after setup.
+TX data goes to the host or RX synchronously within the port write.
+The next transmission overwrites it before use. Drop those copies.
+
+set_break, set_loopback, set_dtr, set_rts, set_out1 and set_out2
+update the edge history after the corresponding registers. Their
+ON/OFF values match the six bits for all 256 LCR by 32 MCR writes
+on each CPU. Restore those bits directly. Replaying guest writes
+would flush input and notify the host. COM1 loopback returns A5
+after destructive non-loopback traffic in both original and reduced
+checkpoint tests. Omitting loopback restoration fails both CPUs.
+
+Keep the RX byte, divisor and control/status registers, scratch and
+pending interrupt sources. Reading through ports consumes input or
+acknowledges interrupts. Only valid divisors update the delay index.
+The first read drains host input. Store the bounded index and flag
+as bytes. Retain the index upper limit for TX_delay and RX_delay.
+com_critical spans receive events and pacing depends on the launch
+environment. Both event callbacks are private to the XP module.
+
+Both CPUs round-trip both images byte exactly in SCPJ and SCPK.
+The old reader located COM at 80743 bytes from the device section
+end. All eight ports match reset constants and derived controls.
+Each image loses 146 bytes. Repository and Win95 hashes respectively
+9df8d7fba4117c0025ffb3981dd2bae9a97be738d61242df8255842b39a6d021
+and a116a0c75a661755877fc379ce6d39d2cd5bfaa92c09866cc3633ee6bda4ff52.
+Mirror +7/-20. Compat +4/-16. Machine +1/-1. Tests +17/-3.
+479 paths, 85 different, +2784/-3348 in 807 U0 and 585 U3 give 6132 lines. Effective 801 U0, +2784/-2381 or 5165 lines. Down zero U0 and thirteen lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `9593f2aa7bffcd184f3f41a533ace34965f7f1b067204d0ad8f61d3e8d3b6136`. Existing INIs unchanged.
+416 necessary, 184 pending, 89 restored, 6 excluded and 202 temporary identities.
+Next review checks parallel register widths and delayed event ownership.

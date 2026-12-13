@@ -625,13 +625,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'J');
-    image_stream.bytes[3] = 'I';
+    assert(image_stream.bytes[3] == 'K');
+    image_stream.bytes[3] = 'J';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'J';
+    image_stream.bytes[3] = 'K';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
@@ -928,6 +928,20 @@ static void verify_controller_archives(void)
     assert(lib_memory_compare(&serial_restored, &serial_saved, sizeof(serial_saved)) == 0);
     assert(lib_memory_compare(&serial_host_restored, &serial_host_saved,
         sizeof(serial_host_saved)) == 0);
+
+    /* Restored MCR must route the first write through loopback. */
+    outb(0x3fbu, 3u);
+    outb(0x3fcu, 0x1fu);
+    softpc_device_snapshot_capture_serial_controller(&serial_saved);
+    outb(0x3fcu, 0u);
+    assert(softpc_device_snapshot_restore_serial_controller(&serial_saved));
+    outb(0x3f8u, 0xa5u);
+    {
+        half_word received;
+        inb(0x3f8u, &received);
+        assert(received == 0xa5u);
+    }
+    outb(0x3fcu, 0u);
 
     outb(0x378u, 0x5au);
     outb(0x37au, 0xedu);

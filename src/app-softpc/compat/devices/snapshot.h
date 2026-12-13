@@ -55,20 +55,17 @@ enum {
  * rejected by their capture functions: external output is not snapshot data.
  */
 typedef struct softpc_device_serial_port_state {
-    uint16_t tx_buffer, rx_buffer, divisor_latch;
+    uint16_t rx_buffer, divisor_latch;
     uint16_t int_enable, int_id, line_control, modem_control;
     uint16_t line_status, modem_status, scratch;
-    int32_t break_state, loopback_state, dtr_state, rts_state;
-    int32_t out1_state, out2_state;
+    uint8_t baud_index, had_first_read;
     int32_t receiver_line_status_interrupt, data_available_interrupt;
     int32_t tx_empty_interrupt, modem_status_interrupt;
-    int32_t interrupt_priority, baud_index, had_first_read;
 } softpc_device_serial_port_state;
 
 typedef struct softpc_device_serial_controller_state {
     softpc_device_serial_port_state port[SOFTPC_DEVICE_SERIAL_PORT_COUNT];
     int32_t critical[SOFTPC_DEVICE_SERIAL_PORT_COUNT];
-    uint16_t line_control_flush_mask;
     int32_t transmit_pacing;
 } softpc_device_serial_controller_state;
 

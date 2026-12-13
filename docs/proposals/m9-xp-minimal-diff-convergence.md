@@ -548,3 +548,7 @@ checks continuation of an incomplete guest SPECIFY command.
 Round 100 [InPort button history](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-100-inport-button-history)
 derives last latched buttons from status and stores the
 InPort registers and saturated movement in their byte widths.
+
+Round 101 [Serial control state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-101-serial-control-state)
+restores serial control flags from the saved line and modem
+registers and relies on reset for IRQ routing and flush policy.
