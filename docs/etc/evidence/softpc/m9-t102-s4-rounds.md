@@ -6337,3 +6337,44 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `d0121d1eeb1c886c2b1b2f2022e5849b55a8d67990353deb87260a27091cce11`. Existing INIs unchanged.
 578 necessary, 5 pending, 107 restored, 6 excluded and 202 temporary identities.
 Next review checks prior write state and gate continuation.
+
+## Round 138: BIOS CHS
+
+Owner-approved capability in diskbios.c, three supplemental sites relative
+to fbb002f5. The XP blob 05e7caacf50b37a28fda01affebef3708b2b7865
+already has a separate AH=15h split correction in SoftPC. Keep that fix.
+The physical controller and the INT 41h table use 16 heads and 63 sectors.
+Compat receives linear offsets and cannot recover bits lost inside INT 13h.
+No transfer path, ROM resource, configuration or archive changes.
+
+In getdpb, 1025 cylinders include one diagnostic cylinder. Each step
+stores floor((cyls - 1) / 2) + 1 and doubles the heads. Stop before
+overflowing the byte read from a guest-owned table. The original request
+mask aliases head 128 to zero. The original maximum mask rejects head
+127 and miscalculates cylinder stride. The prior implementation fails
+the sector-count assertion and each mask restored separately fails seek
+on both SPC386 and SPC486. The preprocessed maxhead line remains 1764.
+Permanent tests cover the old split, both sides of the translation
+threshold, 1 and 2 GiB, reported limits and valid/invalid heads.
+
+On each CPU, a disposable 2 GiB image with guest tables for 504, 512,
+1024 and 2048 MiB passed two-sector reads across cylinder boundaries.
+At 2 GiB AH=08h returns 520 usable cylinders, 128 heads and 63 sectors,
+giving 4193280 sectors. BIOS 519/127/63 and physical 4159/15/63 both
+select offset 2146958848. Read a seeded sector, write via BIOS, read
+through controller ports, write through ports and read via BIOS.
+The first controller attempt omitted high-head enable and failed as XP
+specifies. Set bit 3 at 3F6h in the probe. Both directions pass with
+adjacent sectors intact. This qualifies traditional BIOS access only.
+No automatic repartitioning, WinME driver takeover or fresh-process
+snapshot recovery was tested.
+
+Source +8/-2 including one line directive. Effective +7/-2. Tests +23/-5.
+No other production source edits. Frozen identities unchanged.
+479 paths, 83 different, +2617/-3270 in 798 U0 and 579 U3 give 5887 lines. Effective 792 U0, +2617/-2303 or 4920 lines.
+Cached build/repeat, stale timestamp rejection, 184 units and 17 checks
+passed. Cleanup selftest required link permission on rerun. Both EXEs match
+SHA-256 `3437fba4ab0ff9d6cb327e9b34d0b48a48005b41c2583db1e54e5721d9e2b27c`. Existing INIs and snapshots unchanged.
+578 necessary, 5 pending, 107 restored, 6 excluded and 202 temporary identities.
+Supplemental conditions total thirteen restored and four necessary.
+Next review checks prior write state and gate continuation.

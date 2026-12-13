@@ -695,3 +695,6 @@ Only the running transition and guest parser enter the sender.
 
 Round 137 [PIT trigger](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-137-pit-trigger)
 reuses the XP mode decoder and omits unused waveform repetition.
+
+Round 138 [BIOS CHS](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-138-bios-chs)
+adds the separately approved large-disk feature. Count all three new sites.

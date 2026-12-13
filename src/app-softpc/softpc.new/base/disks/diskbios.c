@@ -466,7 +466,7 @@ void disk_io IFN0()
 	/* setup our command structure from the remaining registers */
 	com.drive = getDL () & 0x7f;
 	com.sectors = getAL ();
-	com.head = getDH () & 0xf;
+	com.head = getDH ();
 	com.cylinder_low = getCH ();
 	com.cylinder_high = (getCL () & 0xc0) >> 6;
 	com.start_sector = getCL () & 0x3f;
@@ -943,6 +943,12 @@ LOCAL void getdpb IFN1(int, drive)
 	dpb[drive].cyls = sas_w_at(pdpb);
 	dpb[drive].heads = sas_hw_at(pdpb + 2);
 	dpb[drive].sectors = sas_hw_at(pdpb + 14);
+	while (dpb[drive].cyls > 1025 && dpb[drive].heads < 128)
+	{
+		dpb[drive].cyls = (dpb[drive].cyls + 1) >> 1;
+		dpb[drive].heads <<= 1;
+	}
+#line 1732
 }
 
 /* detect segment overflow when reading/writing disk */
@@ -975,7 +981,7 @@ LOCAL long dosearchid IFN0()
 {
 	long maxhead, cylinder, bytes_per_cyl, bytes_per_track;
 
-	maxhead = (dpb[com.drive].heads-1) & 0xf;
+	maxhead = dpb[com.drive].heads-1;
 
 	/* head ok? (heads numbered from 0 - maxhead) */
 	if (com.head > maxhead)

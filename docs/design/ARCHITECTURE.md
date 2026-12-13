@@ -104,6 +104,13 @@ Emulator machine schedules execution, not individual disk reads/writes. Original
 CPU debug observations call the VM observer symbols without importing Emulator
 or App implementation. Such callbacks do not transfer CPU state ownership.
 
+For HDD images through 2 GiB, the INT 13h BOP in diskbios.c translates
+the guest parameter block into logical CHS. Reserve one diagnostic cylinder,
+then halve usable cylinders and double heads until the ten-bit cylinder
+field fits. AH=08h, AH=15h and transfers share this geometry. The controller
+keeps physical CHS. Both access the same linear medium. The ROM files,
+partition metadata and the signed host offset limit are unchanged.
+
 All VM C sources belong to one `softpc-vm` OBJECT target. App and x86
 integration tests link it; the exe's own sources are App and resources only.
 The recovered `softpc-machine` archive retains its CCPU/device/Compat OBJECT

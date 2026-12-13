@@ -1837,15 +1837,20 @@ static void verify_dma(softpc_machine *machine)
 static void verify_disk(softpc_machine *machine)
 {
     /* Guest-owned INT 41h parameter table: no real disk or assets required.
-       Keep the original reserved-cylinder convention; test only register split. */
+       AH=08h and AH=15h must agree after reserving the diagnostic cylinder. */
     static const struct {
         IU16 cylinders;
         IU8 heads, sectors;
-        IU16 high, low;
+        IU16 high, low, cx;
+        IU8 last_head;
     } cases[] = {
-        { 18, 4, 17, 0, 1156 },
-        { 513, 4, 32, 1, 0 },
-        { 1024, 16, 63, 15, 0xbc10 }
+        { 18, 4, 17, 0, 1156, 0x1011, 3 },
+        { 513, 4, 32, 1, 0, 0xff60, 3 },
+        { 1024, 16, 63, 15, 0xbc10, 0xfeff, 15 },
+        { 1025, 16, 63, 15, 0xc000, 0xffff, 15 },
+        { 1026, 16, 63, 15, 0xc000, 0xff7f, 31 },
+        { 2080, 16, 63, 31, 0xee40, 0x06bf, 63 },
+        { 4161, 16, 63, 63, 0xfc00, 0x07bf, 127 }
     };
     const unsigned char vector[4] = { 0, 6, 0, 0 };
     unsigned index;
@@ -1868,6 +1873,19 @@ static void verify_disk(softpc_machine *machine)
         assert((c_getAX() >> 8) == 3 && c_getCF() == 0);
         assert(c_getCX() == cases[index].high);
         assert(c_getDX() == cases[index].low);
+        c_setAX(0x0800);
+        c_setDX(0x0080);
+        BIOS[BIOS_DISK_IO]();
+        assert(!c_getCF() && c_getCX() == cases[index].cx);
+        assert((c_getDX() >> 8) == cases[index].last_head);
+    }
+    /* Seek the last advertised head of a 2 GiB image, then one past it. */
+    for (index = 127; index <= 128; ++index) {
+        c_setAX(0x0c00);
+        c_setCX(0x07bf);
+        c_setDX((IU16)((index << 8) | 0x80));
+        BIOS[BIOS_DISK_IO]();
+        assert(c_getCF() == (index == 128));
     }
     /* The public dispatcher rejects absent D: before read_dasd is called. */
     c_setAX(0x1500);
