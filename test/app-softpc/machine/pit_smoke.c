@@ -30,6 +30,15 @@ static void verify_read_only_time(softpc_machine *machine,
     unsigned int index;
 
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    /* Speaker data alone cannot raise the channel 2 gate. */
+    outb(0x61u, 2u);
+    outb(0x43u, 0xb6u);
+    outb(0x42u, 0x98u);
+    outb(0x42u, 0x0au);
+    softpc_device_snapshot_capture_pit(&before);
+    assert(before.counter[2].gate == GATE_SIGNAL_LOW);
+    assert(!before.counter[2].waveform_repeats);
+    outb(0x61u, 0u);
     original_irq = ica_hw_interrupt_func;
     ica_hw_interrupt_func = count_irq;
     irq_requests = 0u;
@@ -40,7 +49,7 @@ static void verify_read_only_time(softpc_machine *machine,
 
     /* No CPU execution consumes host ticks here. Reading a latched counter
        may interpolate its visible count, but cannot create elapsed time. */
-    for (index = 0u; index < 1000u; ++index) {
+    for (index = 0u; index < (mode == 0u && divisor == 1u ? 180000u : 1000u); ++index) {
         outb(0x43u, 0u);
         inb(0x40u, &value);
         inb(0x40u, &value);
@@ -54,6 +63,15 @@ static void verify_read_only_time(softpc_machine *machine,
 
     /* Actual timer heartbeats still wrap and request interrupts. */
     time_tick();
+    if (mode == 0u && divisor == 1u) {
+        /* Heavy polling can reduce the interpolated increment to zero. */
+        unsigned int requests = irq_requests;
+        outb(0x43u, 0u);
+        inb(0x40u, &value);
+        inb(0x40u, &value);
+        softpc_device_snapshot_capture_pit(&after);
+        assert(after.counter[0].microtick == 0 && irq_requests == requests);
+    }
     time_tick();
     assert(irq_requests != 0u);
     /* Dispatch the accepted backlog, not just the first immediate IRQ. */

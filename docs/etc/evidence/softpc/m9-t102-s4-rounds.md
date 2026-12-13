@@ -4647,3 +4647,45 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `dc9f60d1ec2126c13f9e08a00e6556c20042597438cf2700605ef12847d0fb17`. Existing INIs and snapshots unchanged.
 392 necessary, 220 pending, 87 restored, 6 excluded and 192 temporary identities.
 Next review checks timer wrap and interrupt delay consumers.
+
+## Round 93: PIT interpolation
+
+Six sites in timer.c. The XP counter initializer and throwaway both
+set guessesSoFar to 2. The only estimating branch calls guess which
+increments it on every call. Successful restore reinstates this
+counter. Real intervals still advance the timer. No separate flag or
+change to host clocks is needed.
+
+Both CPU profiles run the PIT fixture with each isolated change.
+The original three-site read block alone issues an IRQ during port
+polling. An explicit local flag passes. Using microtick fails after
+180000 reads of counter 0 in terminal mode at divisor one. The next
+read has guessesPerHostTick 90502, guessesSoFar 3, microtick zero
+and lastTicks 65524. It emits a false interrupt and moves lastTicks
+to 65523. The existing guess counter keeps 65524 and no interrupt
+on both CPUs. Exercise the zero increment in the permanent fixture.
+
+With the 54925 us constant the original division can yield zero
+on either the first burst or while timer_multiple_ints is active.
+Restore each clamp separately and both together. Each control exits
+with stack overflow on both CPUs. add_event invokes zero-delay
+callbacks synchronously by contract, including genuine synchronous
+device notifications. Do not change the shared queue semantics or
+cap the number of hardware interrupts.
+
+PPI initialization clears bit zero and records a low gate. XP
+timer_post drives it high. Writing only speaker data, then programming
+mode 3 divisor 2712, starts a repeating waveform with moving latched
+counts on both CPUs under XP. The corrected gate stays low and
+silent. PPI only handles transitions so the first low write cannot
+repair a wrong initial level. The peer has the original high gate
+and a distinct NT audio path. Verify its own post and speaker policy
+before aligning. No change to the peer.
+
+Mirror +3/-6. Other production unchanged. Tests +19/-1.
+479 paths, 85 different, +2917/-3350 in 807 U0 and 585 U3 give 6267 lines. Effective 801 U0, +2917/-2383 or 5300 lines. Down two U0 and five lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `e2d02bd10bc999b3a771a45dd62a8899f18f4a776577a5e85f60d7c012075bc7`. Existing INIs and snapshots unchanged.
+396 necessary, 214 pending, 89 restored, 6 excluded and 192 temporary identities.
+Next review traces PIT archive fields and callback identities.

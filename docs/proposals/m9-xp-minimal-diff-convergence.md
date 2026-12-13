@@ -516,3 +516,7 @@ already overwritten event-state clear.
 Round 92 [Period boundaries](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-92-period-boundaries)
 uses the validated sample for periodic calibration and
 restores the XP ideal-rate product at its proven bound.
+
+Round 93 [PIT interpolation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-93-pit-interpolation)
+restores the XP read condition and uses the existing guess
+counter to suppress interpolated wraps.

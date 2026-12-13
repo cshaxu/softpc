@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P92 uses the validated sample for periodic calibration and
-restores the XP ideal-rate product at its proven bound.
+T102 S4 P93 restores the XP read condition and uses the existing guess
+counter to suppress interpolated wraps.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 85 different, +2921/-3351 in 809 U0 and 587 U3 give 6272 lines.
+479 paths, 85 different, +2917/-3350 in 807 U0 and 585 U3 give 6267 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-392 necessary, 220 pending, 87 restored, 6 excluded and 192 temporary identities.
+396 necessary, 214 pending, 89 restored, 6 excluded and 192 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 85 U0 and 979 lines below entry. P35 identifies six
+Raw totals are 87 U0 and 984 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 803 U0, +2921/-2384 or 5305 lines.
-Next review checks timer wrap and interrupt delay consumers.
+after those exclusions is 801 U0, +2917/-2383 or 5300 lines.
+Next review traces PIT archive fields and callback identities.
 
 ## Recent M9 Closures
 
