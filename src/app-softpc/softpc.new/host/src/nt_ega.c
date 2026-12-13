@@ -542,6 +542,19 @@ void ega_nt_big_text_with_user_font(int offset, int cur_xpos,
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
 
+static inline int clip_ega(int offset, int x, int y, int *w, int *h, int sx, int sy)
+{
+    int pitch = get_offset_per_line();
+    *w = min(*w, (sc.PC_W_Width / sx - x) / 8);
+    *h = min(*h, sc.PC_W_Height / sy - y);
+    *w = min(*w, EGA_PLANE_SIZE - offset);
+    if (*w <= 0 || *h <= 0 || pitch <= 0)
+        return FALSE;
+    *h = min(*h, 1 + (EGA_PLANE_SIZE - offset - *w) / pitch);
+    return TRUE;
+}
+
+#line 572
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::: Paint win32 screen (MODE 13:  PC 320x200. SoftPC 640x400) ::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -578,14 +591,9 @@ void nt_ega_lo_graph_std(int offset, int screen_x, int screen_y,
     ** Tim September 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    width = min(width, (sc.PC_W_Width / 2 - screen_x) / 8);
-    height = min(height, sc.PC_W_Height / 2 - screen_y);
-    width = min(width, EGA_PLANE_SIZE - offset);
-    if (width <= 0 || height <= 0 || get_offset_per_line() <= 0) {
+    if (!clip_ega(offset, screen_x, screen_y, &width, &height, 2, 2)) {
 	return;
     }
-    height = min(height, 1 + (EGA_PLANE_SIZE - offset - width) /
-        get_offset_per_line());
 #line 612
 
 
@@ -1026,14 +1034,9 @@ void nt_ega_med_graph_std(int offset, int screen_x, int screen_y,
     ** Tim September 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    width = min(width, (sc.PC_W_Width - screen_x) / 8);
-    height = min(height, sc.PC_W_Height / 2 - screen_y);
-    width = min(width, EGA_PLANE_SIZE - offset);
-    if (width <= 0 || height <= 0 || get_offset_per_line() <= 0) {
+    if (!clip_ega(offset, screen_x, screen_y, &width, &height, 1, 2)) {
 	return;
     }
-    height = min(height, 1 + (EGA_PLANE_SIZE - offset - width) /
-        get_offset_per_line());
 #line 1054
 
 
@@ -1266,14 +1269,9 @@ void nt_ega_hi_graph_std(int offset, int screen_x, int screen_y,
     ** Tim September 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    width = min(width, (sc.PC_W_Width - screen_x) / 8);
-    height = min(height, sc.PC_W_Height - screen_y);
-    width = min(width, EGA_PLANE_SIZE - offset);
-    if (width <= 0 || height <= 0 || get_offset_per_line() <= 0) {
+    if (!clip_ega(offset, screen_x, screen_y, &width, &height, 1, 1)) {
 	return;
     }
-    height = min(height, 1 + (EGA_PLANE_SIZE - offset - width) /
-        get_offset_per_line());
 #line 1288
 
     /* Build up the device independent bitmap. */

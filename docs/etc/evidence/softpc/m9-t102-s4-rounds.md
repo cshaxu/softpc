@@ -6988,3 +6988,29 @@ rejection, 184 units, 15 integrations and 17 checks passed. Both
 EXEs match SHA-256 `24f33bdd6468aa94495fb06866a80953ef6376351d0c79cc3f64608830720928`. Both INIs and all three snapshots unchanged.
 894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
 Next review checks queue serialization and repeats the full projection.
+
+## Round 153: EGA painter clipping
+
+Six sites in one file. The three standard painters differ only in their
+horizontal and vertical scales (2/2, 1/2, 1/1). The first row must fit
+both the surface and plane before the last whole row can be derived.
+Pitch is an int field. Sample it once. Preserve zero pitch and empty
+extent rejection ahead of division. The host presentation layer only
+receives the finished rectangle. No caller or Compat change.
+
+Reinstating XP limits in all three painters fails the full VGA fixture
+on both profiles. Round 113 isolates the off-screen and plane cases.
+Old and shared clipping pass both profiles. Release objects have no
+out-of-line clip symbol and .text measures 7344 versus 7408 bytes on
+both CPUs. No timing claim. NTVDM64 still has XP fixed limits. Recheck
+its DIB and pitch inputs before adopting this implementation there.
+
+Return to XP 572 before the low mode heading. Keep 612, 1054 and 1288.
+In the P148 map nt_ega.c uses 1=2+5+8 2=1 4=4 6=7. 485 exact, 67 grouped
+and 267 ordered. Six changed locations become four. Three fewer added
+lines. U3 increases by one. No outside production or test changes.
+479 paths, 84 different, +2620/-3286 in 819 U0 and 601 U3 give 5906 lines. Effective 813 U0, +2620/-2319 or 4939 lines. Cached build and repeat, stale timestamp
+rejection, 184 units, 15 integrations and 17 checks passed. Both EXEs
+match SHA-256 `4d935bba02e8248d7ab378a0c84f34df55bf82941bd09cd0493b6dad32c61728`. Both INIs and all three snapshots unchanged.
+894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
+Next confirm the two full scans and final delivery.

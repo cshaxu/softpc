@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P152 Check four signed archive fields once each using the existing unsigned device idiom.
+T102 S4 P153 shares one clipping calculation among the low, medium and high resolution EGA painters.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 84 different, +2623/-3286 in 821 U0 and 600 U3 give 5909 lines.
+479 paths, 84 different, +2620/-3286 in 819 U0 and 601 U3 give 5906 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
 The separate 14 conditional guards have 13 restored and one necessary.
-The 810 retained identities account for 815 effective U0 sites after splits and merges.
-Raw totals are 73 U0 and 1342 lines below entry. P35 identifies six
+The 810 retained identities account for 813 effective U0 sites after splits and merges.
+Raw totals are 75 U0 and 1345 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 815 U0, +2623/-2319 or 4942 lines.
-Next review checks queue serialization and repeats the full projection.
+after those exclusions is 813 U0, +2620/-2319 or 4939 lines.
+Next confirm the two full scans and final delivery.
 
 ## Recent M9 Closures
 
