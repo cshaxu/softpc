@@ -4206,3 +4206,34 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `9f48f9bdcdfe0ac467792690dc195db0fdbaafbe511f9968575926f22a878470`. Existing INIs and snapshots unchanged.
 343 necessary, 279 pending, 77 restored, 6 excluded and 192 temporary identities.
 Next review checks memory observations and reverse x87 buffers.
+
+## Round 82: Operand observations
+
+Thirteen c_page.c identities. On each CPU compare the current
+code, eleven independent XP reversions (#2/3 and #10/11 grouped
+with their consumers), and two candidates. Each XP control loses
+a real machine observation. Word read and write first time out on
+the monitor watches. Skip that earlier fixture in isolation to
+check single steps. PUSH detects the missing write. POP alone does
+not detect #8. An explicit MOV from 0xa00 does. Read each scalar
+width at zero to exercise the supervisor path. Split program
+installation at the protocol's 32-byte request boundary.
+
+XP and the peer lack this standalone trace contract. Physical
+memory cannot reconstruct a guest linear address or distinguish
+one reverse x87 operand from independent bytes. Recording before
+a store would also report incomplete writes. Keep one observation
+at completion. Both loops advance the buffer once per byte.
+The slow loop also changes the linear address. Keep both starts.
+The npxbuff calls transfer 8/10/14/28/94/108 bytes within one
+array. Subtract its start from the final pointer instead of saving
+a third variable. Saving length and reconstructing the pointer
+also passes but does not improve the delta.
+
+Mirror +2/-4. Other production unchanged. Integration +8/-3.
+479 paths, 87 different, +2955/-3360 in 817 U0 and 594 U3 give 6315 lines. Effective 811 U0, +2955/-2393 or 5348 lines. Down zero U0 and two lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Publications match
+SHA-256 `be96c0dfb403d37126259cb26b6072beb006c0dd468f1822bcba792e4773107e`. Existing INIs and snapshots unchanged.
+356 necessary, 266 pending, 77 restored, 6 excluded and 192 temporary identities.
+Next review checks x87 number representation and integer conversion.

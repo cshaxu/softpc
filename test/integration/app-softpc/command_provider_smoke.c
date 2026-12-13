@@ -474,14 +474,18 @@ static void access_boundaries(emulator_machine *machine, emulator_machine_debug_
     const unsigned char program[] = {
         0xa0,0x00,0x0a, 0x66,0xa1,0x00,0x0a, 0xa2,0x04,0x0a,
         0x66,0xa3,0x04,0x0a, 0x50,0x58, 0xdb,0xe3, 0xdf,0x2e,0x00,0x0a,
-        0xdf,0x3e,0x10,0x0a };
-    const unsigned ends[] = {3,7,10,14,15,16,18,22,26};
-    const unsigned widths[] = {1,4,1,4,2,2,0,8,8};
+        0xdf,0x3e,0x10,0x0a,
+        0xa0,0,0, 0xa1,0,0 };
+    const unsigned ends[] = {3,7,10,14,15,16,18,22,26,29,32,36,39};
+    const unsigned widths[] = {1,4,1,4,2,2,0,8,8,1,2,4,2};
     unsigned i;
     x86_debug_request write = { .operation = X86_DEBUG_WRITE_LINEAR,
         .address = 0x800u, .bytes = sizeof(program) };
     lib_memory_copy(write.data, program, sizeof(program));
     (void)access(machine, lease, write);
+    (void)access(machine, lease, (x86_debug_request){
+        .operation = X86_DEBUG_WRITE_LINEAR, .address = 0x800u + sizeof(program),
+        .bytes = 7u, .data = {0x66,0xa1,0,0, 0xa1,0,0x0a} });
     /* Exactly representable: check both operand observation and integer roundtrip. */
     memory_word(machine, lease, 0xa00u, 0x1234u);
     memory_word(machine, lease, 0xa04u, 0u);
@@ -495,6 +499,7 @@ static void access_boundaries(emulator_machine *machine, emulator_machine_debug_
         assert(value.observation.count == (widths[i] ? 1u : 0u));
         if (!widths[i]) continue;
         assert(value.observation.accesses[0].bytes == widths[i]);
+        if (i >= 9u && i <= 11u) assert(value.observation.accesses[0].linear == 0u);
         if (i == 7u)
             assert(value.observation.accesses[0].data == 0x0000123400001234ull);
         if (i == 8u) {

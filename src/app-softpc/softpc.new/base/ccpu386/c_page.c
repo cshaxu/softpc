@@ -443,7 +443,6 @@ IFN4(
     )
    {
    IU8 *debug_data = destbuff;
-   IU32 debug_bytes = num_bytes;
    LIN_ADDR debug_address = lin_addr;
    if ( nr_data_break )
       {
@@ -462,7 +461,7 @@ IFN4(
 		lin_addr--;
    	}
    }
-   softpc_host_debug_access(debug_address, debug_bytes, 0, debug_data, 1);
+   softpc_host_debug_access(debug_address, destbuff - debug_data, 0, debug_data, 1);
 }
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
@@ -564,7 +563,6 @@ IFN4(
    {
    IU8 data_byte;
    IU8 *debug_data = data;
-   IU32 debug_bytes = num_bytes;
    LIN_ADDR debug_address = lin_addr;
 
    check_D(lin_addr, num_bytes);
@@ -586,7 +584,7 @@ IFN4(
 		lin_addr--;
       }
    }
-   softpc_host_debug_access(debug_address, debug_bytes, 1, debug_data, 1);
+   softpc_host_debug_access(debug_address, data - debug_data, 1, debug_data, 1);
 }
 
 
