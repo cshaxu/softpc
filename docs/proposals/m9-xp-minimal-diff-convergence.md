@@ -297,3 +297,8 @@ Two cached values removed. Both CPU profiles and all suites passed.
 Round 38 [PCM counter lifetime](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-38-pcm-counter-lifetime)
 removes redundant DSP epoch state and counter checks.
 The pause test now uses real cancellation. Cached build and all suites passed.
+
+Round 39 [DMA block entry](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-39-dma-block-entry)
+restores XP's VOID DMA interface, EOI location, reset and
+count checks. One successful capture starts delivery. Full cached build
+and all suites passed.

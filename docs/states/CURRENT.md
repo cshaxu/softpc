@@ -35,20 +35,21 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P38 removes redundant DSP epoch state and counter checks.
-The pause test now uses real cancellation. Cached build and all suites passed.
+T102 S4 P39 restores XP's VOID DMA interface, EOI location, reset and
+count checks. One successful capture starts delivery. Full cached build
+and all suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3300/-3693 in 888 U0 and 608 U3 give 6993 lines.
+480 paths, 88 different, +3289/-3640 in 886 U0 and 609 U3 give 6929 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-109 necessary, 769 pending, 13 restored, 6 excluded and zero temporary identities.
+109 necessary, 766 pending, 16 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are six U0 and 258 lines below entry. P35 identifies six
+Raw totals are 8 U0 and 322 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 882 U0, +3300/-2726 or 6026 lines.
-Next review covers XP AutoInitEoiHook and the DmaDataToDsp return contract.
+after those exclusions is 880 U0, +3289/-2673 or 5962 lines.
+Next review covers XP DspProcessBlock and per-block virtual DMA increments.
 
 ## Recent M9 Closures
 

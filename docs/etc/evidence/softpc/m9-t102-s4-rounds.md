@@ -2479,3 +2479,47 @@ and 17 checks passed. Both publications match SHA-256
 `1a862c86ab580c295e5dcf9146d80567641d90ddaf66654ee4707ef220d689fd`. Existing INIs and snapshots unchanged.
 109 necessary, 769 pending, 13 restored, 6 excluded and zero temporary identities.
 Next review covers XP AutoInitEoiHook and the DmaDataToDsp return contract.
+
+## Round 39: DMA block entry
+
+Ten frozen sites in one file. Compare XP AutoInitEoiHook, DmaDataToDsp
+and their standalone callers as one chain. The boolean result had only
+two consumers, both immediately submitting a ready block. Call service
+once at the end of successful capture. Failed capture returns before it.
+Restore the XP declaration, definition, return contract, reset guard and
+byte mask. SbDmaChannel is 1 on the product path. Start assigns DspMode
+before calling and the EOI callback admits only Auto. Therefore XP's
+DspMode test sees the same value as Mode. Preserve checking eligibility
+before recording starting coordinates so rejected requests leave state
+untouched. No host check or duplicate service path added.
+
+Return the callback to its XP position with the original interface and
+use the forward declaration also found in NTVDM64. Standalone registration
+precedes its definition. Keep the live status, active block and reset
+conditions for separate review. XP's WaveOut reopen and worker wake
+cannot provide the partial PCM submission. NTVDM64 still uses an IBOOL
+result and has a separate worker caller. Check that caller's behavior
+before adopting a common VOID contract there.
+
+P38, restored interface, final candidate and instrumented final candidate
+pass both profile sb-commands, sb-dma and sb-archive links. In private
+copies assert before every accepted block that mode agrees, transfer
+size and both cursors are zero, the previous burst is inactive and
+transfer status is OK. Start cancels first. EOI requires zero size and
+successful output preparation. Completion and cancellation clear both
+cursors and burst readiness. A restored zero size forces consumed and
+queued to zero, and restore clears readiness. No other production writer
+makes a nonempty cursor at zero size. Remove four repeated initializations.
+
+The permanent fixture now tries zero and 0xffff after unmasking. Omitting
+either comparison, the mask, immediate submission or the auto-init call
+fails on both CPUs. Existing checks cover 32, 700 and 65536 bytes, both
+directions, 16-bit wrapping, partial delivery and source mutation.
+
+Mirror +64/-22 against P38. Compat and other production unchanged. Test +6.
+480 paths, 88 different, +3289/-3640 in 886 U0 and 609 U3 give 6929 lines. Effective 880 U0, +3289/-2673 or 5962 lines. Two U0 and 64 lines removed relative to XP.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`df6c800fa7499fab401105bf306c27255a87a384547724ff1208a720d7bd60dd`. Existing INIs and snapshots unchanged.
+109 necessary, 766 pending, 16 restored, 6 excluded and zero temporary identities.
+Next review covers XP DspProcessBlock and per-block virtual DMA increments.

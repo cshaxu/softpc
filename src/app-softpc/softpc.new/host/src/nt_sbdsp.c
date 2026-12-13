@@ -284,7 +284,7 @@ SetDMAStatus(
     BOOL tc
     );
 
-static IBOOL
+VOID
 DmaDataToDsp(
     DSP_MODE mode
     );
@@ -314,6 +314,7 @@ GetWaveOutPosition(
     PULONG pPos
     );
 
+VOID AutoInitEoiHook(int IrqLine, int CallCount);
 static lib_status DspProcessBlock(void);
 static lib_status DspPrepareOutput(void);
 static lib_status DspArmCompletion(void);
@@ -352,16 +353,6 @@ lib_status DspServiceTransfer(void)
     return DspTransferStatus;
 }
 
-static void AutoInitEoiHook(int irq, int count)
-{
-    if (count < 0 || DspMode != Auto ||
-        bDspPaused || bDspReset || DspTransferStatus != LIB_STATUS_OK ||
-        DspTransferSize != 0) return;
-    DspTransferStatus = DspPrepareOutput();
-    if (DspTransferStatus == LIB_STATUS_OK && DmaDataToDsp(Auto))
-        DspServiceTransfer();
-}
-
 static void StartDspTransfer(DSP_MODE mode)
 {
     lib_status status;
@@ -385,7 +376,7 @@ static void StartDspTransfer(DSP_MODE mode)
     bDspActive = TRUE;
     bDspPaused = FALSE;
     DspMode = mode;
-    if (DmaDataToDsp(mode)) DspServiceTransfer();
+    DmaDataToDsp(mode);
 }
 
 lib_status DspCloseOutput(void)
@@ -1406,7 +1397,43 @@ Return Value:
     }
 }
 
-static IBOOL
+VOID
+AutoInitEoiHook(
+    int IrqLine,
+    int CallCount
+    )
+
+/*++
+
+Routine Description:
+
+    THis function is the callback function when application EOI SB_INTERRUPT line.
+    This routine is ONLY used for auto-init mode. Note we try to do the Dam transfer
+    in apps' context to better sync up the sound with apps.
+
+Arguments:
+
+    IrqLine - the irq line for the EOI command
+
+    CallCout - not use
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    if (CallCount < 0 || DspMode != Auto ||
+        bDspPaused || bDspReset || DspTransferStatus != LIB_STATUS_OK ||
+        DspTransferSize != 0) return;
+    DspTransferStatus = DspPrepareOutput();
+    if (DspTransferStatus == LIB_STATUS_OK) {
+        DmaDataToDsp(Auto);
+    }
+}
+
+VOID
 DmaDataToDsp(
     DSP_MODE Mode
     )
@@ -1424,26 +1451,41 @@ Arguments:
 
 Return Value:
 
-    TRUE when a DMA block is ready.
+    None.
 
 --*/
 
 {
     IU32 i;
     IU16 address;
-    if (Mode == Auto && bDspReset) return FALSE;
+    UCHAR mask;
+
+    //
+    // If Auto-init mode check for reset to exit HS auto-init mode or real reset
+    // Since in Auto-init mode, we most likely are in reader context.
+    //
+
+    if (DspMode == Auto) {
+        if (bDspReset) {
+            return;
+        }
+    }
+
     QueryDMA(&DmaInfo);
-    if (DmaInfo.count == 0xffff || DmaInfo.count == 0 ||
-        (DmaInfo.mask & (1u << SbDmaChannel))) return FALSE;
+    mask = 1 << SbDmaChannel;
+    if (DmaInfo.count == 0xFFFF || DmaInfo.count == 0 || (DmaInfo.mask & mask)) {
+
+        //
+        // Nothing to do.
+        //
+        return;
+    }
+
     StartingDmaAddr = DmaInfo.addr;
     StartingDmaCount = DmaInfo.count;
     DspTransferSize = SBBlockSize + 1;
-    DspTransferQueued = 0;
-    DspTransferConsumed = 0;
     DspTransferMode = Mode;
-    DspTransferStatus = LIB_STATUS_OK;
     SbAnswerDMAPosition = SBBlockSize > 0xff;
-    bWriteBurstStarted = FALSE;
     address = StartingDmaAddr;
     for (i = 0; i < DspTransferSize; ++i) {
         sas_PRS(dma_system_address(SbDmaChannel, DmaInfo.page, address), &DspBuffer[i], 1);
@@ -1466,7 +1508,7 @@ Return Value:
 
     dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
     DspNumberDmaQueries = 0;
-    return TRUE;
+    DspServiceTransfer();
 }
 
 VOID

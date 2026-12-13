@@ -482,6 +482,12 @@ static void verify_sb_block(void)
         sb_start(lengths[length] - 1, 0);
         assert(DspGetStatus() == LIB_STATUS_OK && sb_pcm_count == 0);
         outb(0x0a, 1);
+        /* Neither XP terminal count may start a block after unmasking. */
+        outb(0x0c, 0);
+        dma_word(3, direction ? 0xffff : 0);
+        sb_pcm_budget = 7;
+        sb_start(lengths[length] - 1, 0);
+        assert(DspServiceTransfer() == LIB_STATUS_OK && sb_pcm_count == 0);
         StopDspTransfer(TRUE);
     }
 }
