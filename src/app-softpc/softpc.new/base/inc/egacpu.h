@@ -105,7 +105,7 @@ extern struct EGA_CPU_GLOBALS
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 #ifndef	HOST_VGA_GLOBALS
-	struct VGAGLOBALSETTINGS	*globals;
+	VGA_GLOBALS	*globals;
 #endif
 #endif // !NEC_98
 #line 156

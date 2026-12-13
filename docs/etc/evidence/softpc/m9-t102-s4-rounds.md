@@ -5630,3 +5630,42 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `62876f18b6431a7f4731a7887aa70ff76e67296a756fe4feb95758b87df9f225`. Existing INIs and snapshots unchanged.
 504 necessary, 88 pending, 97 restored, 6 excluded and 202 temporary identities.
 Next review checks original C-VID declarations and ANSI configuration.
+
+## Round 118: C-VID declarations
+
+Two frozen identities and one replacement site in three files.
+Machine initialization still calls setup_vga_globals. The snapshot
+precondition once cited as a reader no longer exists. No current
+source or template reads the field or copies its parent wholesale.
+Each machine archive has 194 external EGA_CPU relocations. Including
+the defining object's BSS references, the only reference to bytes
+0 through 3 is the ev_glue store at text relocation D9D. Restoring
+the XP field alone passes VGA tests but produces an incompatible
+pointer assignment between VGA_GLOBALS and VGAGLOBALSETTINGS.
+The paired candidate removes that store, adds no cast or new
+state and preserves the ring initialization at XP 766. Check live
+bounds and cursor after real execution. Both CPU profiles pass
+original, current and paired controls. The peer retains the XP
+assignment. Confirm its own readers before changing it.
+
+The original vglfunc.c fails at setter declaration 46. Try the
+peer ANSI configuration by restoring the pinned ANSI branches
+in base_def.h and insignia.h in isolation. Both CPU objects have
+identical code, data and relocations, but diagnostics rise from
+39 to 78. The ANSI table specifies typed setters including bytes
+and pointers against the generated IHPE externs. Other consumers
+including the facade copying C_Video use the non-ANSI declaration.
+Widening ANSI to evidfunc raises warnings from 16 to 122, while
+ev_glue changes code and raises warnings from 11 to 13. Retain
+the two local directives for setter declaration syntax. Existing
+getter warnings remain. Do not mask diagnostics or change the
+shared rule ABI for this textual reduction.
+
+One new deletion identity is registered alongside the restored
+header site. Compat and other production outside the mirror
+unchanged. Tests +7. 479 paths, 83 different, +2697/-3323 in 799 U0 and 580 U3 give 6020 lines. Effective 793 U0, +2697/-2356 or 5053 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `8d65e49e22495853d1c3d8d8b49dfee1c0d5a5f1c30f9ee3c15d2878f7b3f5dd`. Existing INIs and snapshots unchanged.
+506 necessary, 86 pending, 98 restored, 6 excluded and 202 temporary identities.
+Next review checks Scan-1 table contracts and host includes.

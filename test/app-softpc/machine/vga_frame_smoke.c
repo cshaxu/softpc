@@ -25,6 +25,7 @@
 #include "nt_fulsc.h"
 #include "cpu_vid.h"
 #include "j_c_lang.h"
+#include "gdpvar.h"
 
 /* Original SoftPC headers erase const for pre-ANSI compilers.  Restore it
    for this C17 test's public-machine API calls. */
@@ -1954,6 +1955,12 @@ static void verify_mode2_plane_enable(void)
 static void verify_cvid_accessors(void)
 {
     lib_u8 sample[2] = {0x5a, 0xa5};
+    extern IUH SubrRingBuffer[25];
+
+    assert(GLOBAL_SubrRingLowIncl == SubrRingBuffer);
+    assert(GLOBAL_SubrRingHighIncl == SubrRingBuffer + 24);
+    assert(GLOBAL_SubrRingPtr >= GLOBAL_SubrRingLowIncl &&
+        GLOBAL_SubrRingPtr <= GLOBAL_SubrRingHighIncl);
     /* Exercise the installed getters/setters, including zero after nonzero,
        then restore each field before any device execution can consume it. */
 #define CHECK_VIDEO_ACCESSOR(name, type, value) do { \

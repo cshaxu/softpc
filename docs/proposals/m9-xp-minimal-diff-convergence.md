@@ -616,3 +616,7 @@ the first doubled line. Keep the planar source limits.
 Round 117 [Host graphics](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-117-host-graphics)
 uses the existing VGA port declaration and verifies raw DAC
 readback after both palette paths. No change to effective XP totals.
+
+Round 118 [C-VID declarations](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-118-c-vid-declarations)
+restores the XP EGA member and removes the unread GDP pointer
+assignment. Verify live ring bounds alongside all 39 accessors.

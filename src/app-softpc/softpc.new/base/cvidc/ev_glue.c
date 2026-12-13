@@ -762,7 +762,7 @@ OUTPUT: None.
 GLOBAL void
 setup_vga_globals IFN0()
 {
-	EGA_CPU.globals = &(GLOBAL_VGAGlobals);
+#line 766
         GLOBAL_SubrRingLowIncl = &SubrRingBuffer[0];
         GLOBAL_SubrRingHighIncl = GLOBAL_SubrRingLowIncl + (SUBRRINGBUFFERSIZE-1
 );
