@@ -451,3 +451,7 @@ against four physical cells. Both CPU profiles and all suites passed.
 Round 76 [Rotate and lanes](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-76-rotate-and-lanes)
 verifies three rotate counts and twelve CHAIN4 stores using
 guest memory writes. All fifteen adaptations retained.
+
+Round 77 [Invocation storage](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-77-invocation-storage)
+compares four storage policies and verifies the slot limit of
+each generated entry. The three shared fragments remain unchanged.

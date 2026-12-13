@@ -30,14 +30,23 @@ function verify(source) {
     assert(/SAVED\s+IUH\s*\*LocalIUH/.test(body), 'continuation pointer changed');
     assert(!/LocalIUH\s*=\s*\(IUH\s*\*\)\s*(?:malloc|calloc)/.test(body), 'heap allocation');
     assert(!/free\s*\(\s*LocalIUH\s*\)/.test(body), 'heap release');
-    const entries = (body.match(/ENTER_SECTION/g) || []).length;
-    const binds = (body.match(/LocalIUH\s*=\s*LocalStorage\s*;/g) || []).length;
-    assert.equal(binds, entries, 'entry binding missing');
+    const sections = body.split('ENTER_SECTION').slice(1);
+    const entries = sections.length;
+    assert.equal((body.match(/LocalIUH\s*=\s*LocalStorage\s*;/g) || []).length, entries, 'binding count');
+    let required = 0;
+    for (const section of sections) {
+        const bind = section.match(/if\(\s*(\d+)\s*>\s*0\s*\)\s*LocalIUH\s*=\s*LocalStorage\s*;/);
+        assert(bind, 'entry binding missing');
+        const slots = Number(bind[1]) / 4;
+        assert(Number.isInteger(slots) && slots > 0 && slots <= capacity, 'invalid XP entry size');
+        required = Math.max(required, slots);
+        for (const [, index] of section.matchAll(/LocalIUH\s*\+\s*(\d+)/g))
+            assert(Number(index) < slots, 'local index exceeds entry');
+    }
+    assert.equal(capacity, required, 'frame size differs from largest entry');
     assert.equal((body.match(/CopyLocalIUH\s*=\s*LocalIUH/g) || []).length, entries, 'save missing');
     assert.equal((body.match(/LocalIUH\s*=\s*CopyLocalIUH/g) || []).length, entries, 'restore missing');
     assert(!/memset\(LocalStorage/.test(body), 'unexpected frame clear');
-    for (const [, index] of body.matchAll(/LocalIUH\s*\+\s*(\d+)/g))
-        assert(Number(index) < capacity, 'local index exceeds frame');
     return { capacity, entries };
 }
 
@@ -56,6 +65,7 @@ for (const file of files) {
     assert.throws(() => verify(source.replace('IUH LocalStorage[', 'static IUH LocalStorage[')));
     assert.throws(() => verify(source.replace('LocalIUH=CopyLocalIUH', 'LocalIUH=0')));
     if (file === 'sevid000.c') {
+        assert.throws(() => verify(source.replace('LocalIUH+0', 'LocalIUH+3')), /exceeds entry/);
         // The first byte or word must define the entire accumulator before a DWORD read.
         for (const [rule, slot] of [[2089,2], [2093,1], [2097,2], [2101,2], [2105,1], [2109,3], [2117,1]]) {
             const code = source.split('case\tS_' + rule + '_')[1].split('J_LEAVE_SECTION')[0];

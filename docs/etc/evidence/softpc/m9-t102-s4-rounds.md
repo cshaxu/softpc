@@ -4009,3 +4009,49 @@ Effective 812 U0, +2965/-2392 or 5357 lines. Cached build/repeat, stale timestam
 match SHA-256 `298bc178c6e43fe7215ca9a7103400c80af2969365ac33a1ac20cbebb7f99003`. Existing INIs and snapshots unchanged.
 318 necessary, 305 pending, 76 restored, 6 excluded and 192 temporary identities.
 Next review covers the three storage fragments together.
+
+## Round 77: Invocation storage
+
+Keep all device logic fixed and render all 34 units with each
+of four policies. Compile and link all 272 objects across two CPU
+profiles. All eight runs pass the VGA fixture. After BIOS mode
+selection measure 400000 SAS calls per group at sequential offsets
+modulo 8192. Medians of five runs in milliseconds per operation group
+(byte read, word read, byte write, word write). Reverse policy order
+on SPC386. These are local loop results, not guest-wide speedups.
+
+| CPU | Policy | 12h | 13h |
+| --- | --- | --- | --- |
+| 486 | Current | 10/16/33/47 | 11/16/23/28 |
+| 486 | XP heap | 67/75/164/160 | 68/74/558/201 |
+| 486 | Compound literal | 12/18/33/52 | 10/13/24/28 |
+| 486 | Dynamic stack | 12/19/30/54 | 8/14/25/22 |
+| 386 | Current | 10/16/29/47 | 9/14/19/24 |
+| 386 | XP heap | 67/59/135/154 | 63/58/538/187 |
+| 386 | Compound literal | 9/14/26/42 | 9/12/18/25 |
+| 386 | Dynamic stack | 11/18/29/54 | 11/16/27/31 |
+
+XP works with its allocator and matching release together but
+loses on all sixteen comparisons. Entry-local compound literals
+or compiler stack allocation save the frame declaration. GCC
+-fstack-usage for crules reports maximum static sizes of 104
+bytes current, 56 plus heap for XP, 1060 for compound literals,
+and a dynamic estimate of 1456 for the compiler builtin on both
+profiles. The latter figure is not a runtime high-water mark.
+The alternatives add blanket clearing or dynamic stack allocation
+and neither consistently improves timings. Caller scratch would
+require separate nested ownership for SAVED and CopyLocalIUH.
+Compat allocator interception cannot grant caller stack lifetime.
+
+Each of the 34 capacities equals both the largest XP entry size
+in x86 slots and the highest referenced slot plus one. Verify
+all 1062 lexical entry ranges separately. A slot 3 access inside
+the first three-slot entry fits the nine-slot unit but now fails
+the negative control. Peer fragments are identical.
+
+No mirror or production changes. Verification +15/-5. 479 paths, 87 different, +2965/-3359 in 818 U0 and 595 U3 give 6324 lines.
+Effective 812 U0, +2965/-2392 or 5357 lines. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Publications
+match SHA-256 `c1ac990ea83721a4d7475442f9afe1f8cfe364dc1d6422492590e0c1cd60401b`. Existing INIs and snapshots unchanged.
+321 necessary, 302 pending, 76 restored, 6 excluded and 192 temporary identities.
+Next review returns to BIOS and CPU declarations and their consumers.
