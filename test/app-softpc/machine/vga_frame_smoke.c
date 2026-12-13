@@ -617,7 +617,8 @@ static void verify_ega_dirty_alignment(void)
     for (scale = 1; scale <= 2; ++scale)
     for (stride = 80; stride <= 96; stride += 2)
     for (split = 0; split < 6; ++split)
-    for (int cut = 2; cut <= ((split == 1 || split == 5) && stride == 90 ? 3 : 2); ++cut)
+    for (int cut = (split & 1) && stride == 82 ? 1 : 2;
+         cut <= ((split & 1) && stride == 90 ? 3 : 2); ++cut)
     for (offset = 0; offset < 4; ++offset) {
         void (*update)(void) = split == 5 ? vga_split_graph_update :
             split == 4 ? vga_graph_update :

@@ -3284,3 +3284,33 @@ and 17 checks passed. Both publications match SHA-256
 `f83b33c1f9c743c9c9cdfd36e1a7320f62705a4e0149afca0c2a34bbbd055eda`. Existing INIs and snapshots unchanged.
 217 necessary, 632 pending, 42 restored, 6 excluded and zero temporary identities.
 Next review covers split and wrapped graphics updates.
+
+## Round 58: Split pitch
+
+Twelve identities in gfx_updt.c. ega_mode and vga_mode dispatch to
+wrapped EGA, EGA and VGA split updates. XP truncates pitch in groups
+before multiplying by height. Restoring the declaration, assignment
+and both consumers leaves address 160 marked at origin 1 and pitch
+80 on EGA and VGA. Noncrossing wrapped EGA leaves 65456 marked.
+The top clear can mask a broken bottom clear if the panes alias.
+Give the bottom three rows at pitch 82. Restoring only the bottom
+calculation now leaves address 240 marked on all three routes, both
+CPUs. An SPC486 probe followed a full update with just an offscreen
+mark at index 3000. Each XP lower variant repainted visible pixels.
+The candidate did not. No dependency on a test-only clearing policy.
+
+Read byte pitch directly at both clears. The gvi.h accessor reads
+PCDisplay.offset_per_line. The DIB begin hook, nt_start_update and
+painters do not program CRTC pitch. Compat cannot correct an already
+rounded dirty map. Keep only deletion of the three XP declarations
+and assignments. NTVDM64 still truncates per row, so check its
+offscreen repaint behavior separately. Current and candidate pass
+both profiles with cuts 1, 2 and 3. Preserve the VGA closing line.
+
+Mirror +7/-12 including one line directive. Compat and other production
+unchanged. Tests +2/-1. 480 paths, 88 different, +3178/-3451 in 852 U0 and 605 U3 give 6629 lines. Effective 846 U0, +3178/-2484 or 5662 lines.
+Same U0, six fewer lines. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Both publications match
+SHA-256 `2638e4a45227dbf83e859fb1dc02f8851ded1056a5ea47be3462e5fefdb0dc9b`. Existing INIs and snapshots unchanged.
+229 necessary, 620 pending, 42 restored, 6 excluded and zero temporary identities.
+Next review covers wrapped split painting and panning marks.

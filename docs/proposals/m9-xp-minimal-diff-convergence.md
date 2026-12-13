@@ -375,3 +375,7 @@ byte remainder in each dirty record. All suites passed.
 Round 57 [Paired scan](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-57-paired-scan)
 uses one byte-addressed scan for unaligned EGA and VGA,
 including fractional strides. All suites passed.
+
+Round 58 [Split pitch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-58-split-pitch)
+removes three local pitch copies and verifies both
+panes independently on all split graphics routes. All suites passed.

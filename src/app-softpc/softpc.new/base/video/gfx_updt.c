@@ -1875,7 +1875,6 @@ void	ega_wrap_split_graph_update IFN0()
 #line 1875
 #ifndef NEC_98
 	register	int	bpl;
-	register	int	opl;
 	register	int	screen_split;
 
 	if ( getVideodirty_total() == 0 || get_display_disabled() )
@@ -1892,7 +1891,6 @@ void	ega_wrap_split_graph_update IFN0()
 		screen_split = (get_screen_height()/get_pc_pix_height());
 
 	bpl = get_bytes_per_line();
-	opl = get_offset_per_line();
 
 	host_start_update();
 
@@ -1903,11 +1901,11 @@ void	ega_wrap_split_graph_update IFN0()
 			paint_wrapped_split(screen_split);
 		}
 		else {
-			memset(&video_copy[get_screen_start()>>2],0,((get_screen_start() & 3)+screen_split*opl+3)>>2);
+			memset(&video_copy[get_screen_start()>>2],0,((get_screen_start() & 3)+screen_split*get_offset_per_line()+3)>>2);
 			(*paint_screen)( get_screen_start(), 0, 0, bpl, screen_split );
 		}
 		if (split_scanlines>0) {
-			memset(&video_copy[0],0,(split_scanlines*opl+3)>>2);
+			memset(&video_copy[0],0,(split_scanlines*get_offset_per_line()+3)>>2);
 			(*paint_screen)( 0, 0, screen_split, bpl, split_scanlines);
 		}
 	}
@@ -1941,7 +1939,6 @@ void	ega_split_graph_update IFN0()
 {
 #ifndef NEC_98
 	register	int	bpl;
-	register	int	opl;
 	register	int	screen_split;
 	register	int	screen_height;
 
@@ -1960,17 +1957,16 @@ void	ega_split_graph_update IFN0()
 		screen_split = screen_height;
 
 	bpl = get_bytes_per_line();
-	opl = get_offset_per_line();
 
     	host_start_update();
 
 	if (getVideodirty_total() > 20000 ) {
 		int split_scanlines = screen_height - screen_split;
 
-		memset(&video_copy[get_screen_start()>>2],0,((get_screen_start() & 3)+screen_split*opl+3)>>2);
+		memset(&video_copy[get_screen_start()>>2],0,((get_screen_start() & 3)+screen_split*get_offset_per_line()+3)>>2);
 		(*paint_screen)( get_screen_start(), 0, 0, bpl, screen_split );
 		if (split_scanlines>0) {
-			memset(&video_copy[0],0,(split_scanlines*opl+3)>>2);
+			memset(&video_copy[0],0,(split_scanlines*get_offset_per_line()+3)>>2);
 			(*paint_screen)( 0, 0, screen_split, bpl, split_scanlines);
 		}
 	}
@@ -2157,7 +2153,6 @@ void	vga_split_graph_update IFN0()
 {
 #ifndef NEC_98
 	register	int	bpl;
-	register	int	opl;
 	register	int	screen_split;
 	register	int	screen_height;
 
@@ -2177,17 +2172,16 @@ void	vga_split_graph_update IFN0()
 		screen_split = screen_height;
 
 	bpl = get_bytes_per_line();
-	opl = get_offset_per_line();
 
     	host_start_update();
 
 	if (getVideodirty_total() > 20000 ) {
 		int split_scanlines = screen_height - screen_split;
 
-		memset(&video_copy[get_screen_start()>>2],0,((get_screen_start() & 3)+screen_split*opl+3)>>2);
+		memset(&video_copy[get_screen_start()>>2],0,((get_screen_start() & 3)+screen_split*get_offset_per_line()+3)>>2);
 		(*paint_screen)( get_screen_start(), 0, 0, bpl, screen_split );
 		if (split_scanlines>0) {
-			memset(&video_copy[0],0,(split_scanlines*opl+3)>>2);
+			memset(&video_copy[0],0,(split_scanlines*get_offset_per_line()+3)>>2);
 			(*paint_screen)( 0, 0, screen_split, bpl, split_scanlines);
 		}
 	}
@@ -2207,6 +2201,7 @@ void	vga_split_graph_update IFN0()
 
     	host_end_update();
 #endif  //NEC_98
+#line 2213
 }
 
 #endif /* VGG */
