@@ -1479,3 +1479,75 @@ for this test/evidence-only round. Both published EXEs match SHA-256
 Existing SCPC images and INIs retain their pre-round hashes. No user process
 was stopped; no production or reference-repository source was changed.
 All owned jobs are terminal; scratch is removed after evidence promotion.
+
+## Round 21: XADD register-alias writeback
+
+Six frozen identities c_main.c#16 through #21 are three logical statement-order
+repairs (byte, word and dword), represented as a deletion/addition pair for each
+width. One file is audited. Fixed XP c_main.c SHA-256 is
+`68a2e734e6761f7df3d30866fb849e65fb872b544105645f3a947e890e2284e0`.
+The initially suspected repeated c_page/c_intr/c_debug/c_oprnd includes are
+already in that fixed original and are NOT removed or counted as local savings.
+The other c_main adapters remain pending in their existing identities.
+
+XP writes E (destination) and then G (source) after XADD computes copied operand
+results. Current writes G before E. Real CPU dispatch reaches these three blocks
+for opcodes 0F C0 /r and 0F C1 /r with the appropriate operand size; the product
+selects SPC486. F_E/F_G put initial operand values in distinct ops[] slots even
+when both decoded operands name the same architectural register. Original XADD
+correctly leaves the sum in ops[0] and old destination in ops[1]. The last
+writeback determines the visible value when both target the same register.
+Thus XP's destination-first sequence overwrites the sum with the old value.
+No allocator, host interface, exceptional failure or snapshot assumption is
+involved in this functional defect.
+
+The [instruction operation](https://www.felixcloutier.com/x86/xadd) specifies
+exchange followed by the sum becoming the destination. A separate native x86
+probe executes XADDB/XADDW/XADDL with identical source/destination registers,
+initial value 12345678. Actual host results are 123456F0, 1234ACF0 and 2468ACF0;
+all match the independent fixture expectations and current SoftPC behavior.
+This corroborates the alias case without relying only on a historical test.
+
+Private variants restore each exact fixed-XP statement pair independently and
+all three together. Both actual CPU build commands compile/link all variants.
+Current SPC486 passes. Its byte-only, word-only and dword-only restorations each
+fail exactly the corresponding same-register result; joint restoration fails
+three. Distinct-register and memory-destination cases continue to pass. SPC386
+passes every variant through its original invalid-instruction behavior: XADD
+is not implemented in that profile. All negatives exit normally with status 1;
+there is no timeout or crash used as failure evidence. The existing CPU-profile
+fixture already covers all three operand forms and widths, so no redundant
+permanent test is added and no assertion is weakened.
+
+Coordinated restoration was considered. The original XADD worker receives
+pointers to copied operand slots, not the decoded architectural register IDs;
+pointer equality there cannot identify this case. Swapping its outputs would
+break distinct-register and memory forms. Adding decode-aware alias handling
+or another writeback path would introduce a branch/state/dependency where the
+current simple order change suffices. Changing the shared E/G macros would
+affect unrelated instructions. Compat is absent from this arithmetic path and
+cannot fix the final register value without duplicating instruction execution.
+The retained repair changes order only: no new statement, state, allocation,
+conversion or runtime conditional, and no performance claim.
+
+The production-call sweep finds exactly these three XADD calls. Read-only
+NTVDM64 uses the same source-before-destination order at all three sites;
+its c_main.c SHA-256 is
+`06c124258f31f7ae4dcb9455e2e43e327c9f058f0d049f5b5766d0482f2a09df`.
+No cross-project change is needed for these common fixes.
+
+This round restores zero points/lines and changes no production or test source.
+Mirror projection remains 480 paths, 88 differing, 889 U0, 612 U3,
++3427/-3705 = 7132 lines. Non-mirror production net is zero. Frozen dispositions
+become 42 necessary, 847 pending, eight restored, zero temporary-retention;
+supplementary conditions stay twelve restored/two necessary. Cumulative S4
+reductions remain five body points/119 lines. Next: remaining c_main instruction
+boundary and conditional-jump adaptations, then independent snapshot minima.
+
+Small-five verification passes: full cached build/repeat, stale EXE rejection,
+all 184 units, all 17 checks and both publications. No integrations are rerun
+for this evidence-only round; no production or test source changes. Both EXEs
+have SHA-256
+`a1531392c7bb941e7279722176d969161ae68c1e96e4b7dff145f470142cce73`.
+Existing SCPC images and user INIs retain their hashes. No user process was
+stopped. Owned jobs are terminal; scratch is removed after evidence promotion.

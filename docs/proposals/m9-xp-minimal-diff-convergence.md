@@ -205,3 +205,9 @@ proves CALL and interrupt ESP repairs necessary through independent architecture
 semantics, per-site and joint XP controls, and actual guest ESP observations.
 No mirror or non-mirror production change; small-five delivery passes.
 Next: remaining c_main execution/interrupt differences and SAS/CPU state minima.
+
+Round 21: [XADD register-alias writeback](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-21-xadd-register-alias-writeback)
+proves six frozen identities necessary using independent per-width original
+restorations and actual native x86 results. No source reduction or new test is
+claimed. Small-five delivery passes. Next: c_main instruction-boundary and
+conditional-jump adaptations, with snapshot minima still pending.
