@@ -4562,3 +4562,39 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `8a242667a969650187aa6f7db7fb50d3affa72a374f4d704c367b6b3adee7a15`. Existing INIs and snapshots unchanged.
 385 necessary, 227 pending, 87 restored, 6 excluded and 192 temporary identities.
 Next review checks queue archive initialization and ownership.
+
+## Round 91: Staged queue ownership
+
+One composite site in quick_ev.c. XP has no archive. In the
+production device archive, measure counts for allocation, then
+capture every count, next handle, delay, rate and hash head.
+Capture needs no whole-state memset. Keep measure initialization.
+Moving zero writes solely to the ends of the hash chains passed
+for normal queues but left stale data on recapture of a list node
+absent from a restored bucket. Keep per-entry initialization.
+
+Only q_event_snapshot_restore calls snapshot_restore_list. It already
+destroys both staged lists via XP q_event_init_structs on failure.
+Link the first node to the private head as soon as it is initialized.
+Each following node is linked before any next allocation or check.
+XP traverses next independently of the hash, so the temporary index
+array needs neither NULL filling nor a second scan to release nodes.
+The live queues change only after both staged lists succeed.
+
+Both CPUs pass separate queue and checkpoint builds before and after.
+In an isolated allocator-counting fixture fail each of six allocation
+positions across two two-node queues, then fail a late callback and
+a cyclic bucket. Allocation counts return to baseline with the same
+live heads and timers, then zero after teardown. Omitting early head
+ownership leaks a node. Removing bucket initialization fails restore.
+Permanent coverage now reuses nonzero state and rejects the second
+tick callback after successful quick staging, then replays both ticks.
+No wire change or peer queue implementation.
+
+Mirror +2/-7. Other production unchanged. Tests +9/-4.
+479 paths, 85 different, +2923/-3351 in 808 U0 and 588 U3 give 6274 lines. Effective 802 U0, +2923/-2384 or 5307 lines. Down zero U0 and five lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `8461b3e8d6019a3128ae7dadc36430daa51a9da5dadf62441626ae3997e5dd74`. Existing INIs and snapshots unchanged.
+385 necessary, 227 pending, 87 restored, 6 excluded and 192 temporary identities.
+Next review checks periodic calibration and long host gaps.

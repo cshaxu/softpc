@@ -508,3 +508,7 @@ old CPU work once at the first timestamp.
 Round 90 [Queue conversions](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-90-queue-conversions)
 removes two added separators and verifies conversion widths
 with queued delays, capture and pending rate changes.
+
+Round 91 [Staged queue ownership](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-91-staged-queue-ownership)
+lets XP release partial restore lists and removes the
+already overwritten event-state clear.

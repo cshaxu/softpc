@@ -1030,7 +1030,6 @@ Q_EVENT_SNAPSHOT_ENTRY *quick_entries;
 Q_EVENT_SNAPSHOT_ENTRY *tick_entries;
 Q_SNAPSHOT_ENCODE_CALLBACK encode;
 {
-	memset(state, 0, sizeof(*state));
 	snapshot_capture_list(q_list_head, q_ev_hash_table, quick_entries,
 		&state->quick_entries, state->quick_hash_head, encode);
 	snapshot_capture_list(tic_list_head, tic_ev_hash_table, tick_entries,
@@ -1078,8 +1077,6 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	nodes = (t_q_event **)host_malloc(count * sizeof(*nodes));
 	if (nodes == NULL)
 		return FALSE;
-	for (i = 0; i < count; ++i)
-		nodes[i] = NULL;
 	for (i = 0; i < count; ++i) {
 		if (entries[i].event_type > (unsigned long)EVENT_TICK ||
 		    entries[i].handle == 0 ||
@@ -1098,6 +1095,8 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 		ptr->next_free = NULL;
 		if (i != 0)
 			nodes[i - 1]->next = ptr;
+		else
+			*head = ptr;
 	}
 	for (i = 0; i < HASH_SIZE; ++i) {
 		link = hash_head[i];
@@ -1114,14 +1113,10 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 			nodes[j]->next_free = link == 0 ? NULL : nodes[link - 1];
 		}
 	}
-	*head = nodes[0];
 	*tail = nodes[count - 1];
 	host_free(nodes);
 	return TRUE;
 failed:
-	for (j = 0; j < count; ++j)
-		if (nodes[j] != NULL)
-			host_free(nodes[j]);
 	host_free(nodes);
 	return FALSE;
 }

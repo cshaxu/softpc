@@ -1120,19 +1120,22 @@ static void verify_event_queue_archive(void)
     assert(add_q_event_i(record_event, 100u, 41) == 1);
     assert(add_q_event_i(record_event, 100u, 42) == 2);
     assert(add_tic_event(record_event, 3u, 51) == 1);
+    assert(add_tic_event(record_event, 4u, 52) == 2);
     c_cpu_q_ev_set_count(4u);
+    lib_memory_set(&state, 0xff, sizeof(state));
     q_event_snapshot_capture(&state, quick, tick,
         snapshot_encode_event);
-    assert(state.quick_entries == 2u && state.tick_entries == 1u);
+    assert(state.quick_entries == 2u && state.tick_entries == 2u);
+    assert(state.quick_hash_head[0] == 0 && state.tick_hash_head[0] == 0);
     assert(state.quick_delay_us == 40u && state.tick_count == 3u);
     assert(event_count == 0u);
     /* Rebuild must be all-or-nothing: a bad late tick callback must not
        discard the still-live quick queue while it validates the archive. */
-    saved_callback = tick[0].callback_id;
-    tick[0].callback_id = 99u;
+    saved_callback = tick[1].callback_id;
+    tick[1].callback_id = 99u;
     assert(!q_event_snapshot_restore(&state, quick, 4u, tick, 4u,
         snapshot_decode_event));
-    tick[0].callback_id = saved_callback;
+    tick[1].callback_id = saved_callback;
     assert(event_count == 0u && c_cpu_q_ev_get_count() == 4u);
     q_event_init();
     tic_event_init();
@@ -1145,6 +1148,8 @@ static void verify_event_queue_archive(void)
     assert(event_count == 2u && event_order[0] == 41 && event_order[1] == 42);
     dispatch_tic_event(); dispatch_tic_event(); dispatch_tic_event();
     assert(event_count == 3u && event_order[2] == 51);
+    dispatch_tic_event();
+    assert(event_count == 4u && event_order[3] == 52);
     q_event_init();
     tic_event_init();
     assert(softpc_platform_set_clock_running(1));
