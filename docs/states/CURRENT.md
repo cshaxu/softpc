@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P45 narrows the DSP low byte and tests port-level separation of
-MPU notes and unsupported DSP payloads. All suites passed.
+T102 S4 P46 uses DSP mode for EOI ownership and completion, removes eight saved
+fields and narrows three. Both existing images converted to SCPD.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3266/-3537 in 879 U0 and 611 U3 give 6803 lines.
+480 paths, 88 different, +3241/-3538 in 877 U0 and 610 U3 give 6779 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-145 necessary, 725 pending, 21 restored, 6 excluded and zero temporary identities.
+147 necessary, 722 pending, 22 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 15 U0 and 448 lines below entry. P35 identifies six
+Raw totals are 17 U0 and 472 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 873 U0, +3266/-2570 or 5836 lines.
-Next review covers DSP auto-mode ownership and completion state.
+after those exclusions is 871 U0, +3241/-2571 or 5812 lines.
+Next review covers PCM startup and the XP auto-mode registration sequence.
 
 ## Recent M9 Closures
 

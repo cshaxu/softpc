@@ -151,12 +151,10 @@ static IU8 DspBuffer[65536];
 static IU32 DspTransferSize, DspTransferQueued, DspTransferConsumed;
 static q_ev_handle DspCompletionEvent;
 static IU32 DspCompletionChecks;
-static DSP_MODE DspTransferMode;
 static lib_status DspTransferStatus;
 static IBOOL DspResetOutput;
 static IU32 DspOutputRate;
 static IBOOL DspSpeakerEnabled = TRUE;
-static IBOOL DspEoiRegistered;
 static IBOOL DspOutputSuspended;
 static BYTE blockSize, TableMungeData;
 static BOOL TableMungeFirstByte = TRUE; // munging first or second byte
@@ -380,10 +378,9 @@ static void StartDspTransfer(DSP_MODE mode)
     status = DspPrepareOutput();
     if (status == LIB_STATUS_OK && (mode == Single || DspMode != Auto))
         status = softpc_sb_pcm_clear();
-    if (status == LIB_STATUS_OK && mode == Auto && !DspEoiRegistered) {
-        if (RegisterEOIHook(SbInterrupt, AutoInitEoiHook)) DspEoiRegistered = TRUE;
-        else status = LIB_STATUS_INVALID_STATE;
-    }
+    if (status == LIB_STATUS_OK && mode == Auto && DspMode != Auto &&
+        !RegisterEOIHook(SbInterrupt, AutoInitEoiHook))
+        status = LIB_STATUS_INVALID_STATE;
     if (status != LIB_STATUS_OK) {
         StopDspTransfer(TRUE);
         DspTransferStatus = status;
@@ -531,7 +528,7 @@ static lib_status DspArmCompletion(void)
     if (status != LIB_STATUS_OK) return status;
     DspCompletionChecks = PreviousWaveOutPos = 0;
     size = size != 0 ? size - 1 : 0;
-    if (DspTransferMode == Auto) {
+    if (DspMode != Single) {
         if (size < 0x400) size += size / 8;
         else if (size > 0x1800) size -= AUTO_BLOCK_SIZE;
     } else {
@@ -556,7 +553,7 @@ static void DspCompleteBlock(long unused)
         DspTransferStatus = DspPendingSamples(&remaining);
     DspCompletionEvent = 0;
     if (DspTransferStatus != LIB_STATUS_OK) return;
-    if (PreviousWaveOutPos && remaining > (DspTransferMode == Single ? 4u : 0x20u)) {
+    if (PreviousWaveOutPos && remaining > (DspMode == Single ? 4u : 0x20u)) {
         if (++DspCompletionChecks < 10) {
             DspTransferStatus = DspScheduleCompletion(remaining);
             return;
@@ -581,7 +578,6 @@ int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
     state->DspTransferSize = DspTransferSize;
     state->DspCompletionEvent = DspCompletionEvent;
     state->DspOutputRate = DspOutputRate;
-    state->PreviousWaveOutPos = PreviousWaveOutPos;
     state->DspNumberDmaQueries = DspNumberDmaQueries;
     state->DspVirtualInc = DspVirtualInc;
     state->StartingDmaAddr = StartingDmaAddr;
@@ -594,22 +590,15 @@ int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
     state->DSPWriteState = DSPWriteState;
     state->DSPReadState = DSPReadState;
     state->DspMode = DspMode;
-    state->DspTransferMode = DspTransferMode;
     state->bDspActive = bDspActive;
     state->bDspPaused = bDspPaused;
-    state->SbAnswerDMAPosition = SbAnswerDMAPosition;
-    state->bExitDMAThread = bExitDMAThread;
-    state->bDspReset = bDspReset;
     state->bExitAuto = bExitAuto;
     state->bHighSpeedMode = bHighSpeedMode;
     state->DspSpeakerEnabled = DspSpeakerEnabled;
-    state->DspEoiRegistered = DspEoiRegistered;
     state->dma_addr = DmaInfo.addr;
     state->dma_count = DmaInfo.count;
-    state->dma_page = DmaInfo.page;
     state->dma_status = DmaInfo.status;
     state->dma_mode = DmaInfo.mode;
-    state->dma_mask = DmaInfo.mask;
     memcpy(state->buffer, DspBuffer, sizeof(DspBuffer));
     if (DspPlayedSamples(&consumed) != LIB_STATUS_OK) return FALSE;
     state->DspTransferConsumed = consumed;
@@ -618,24 +607,22 @@ int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
 
 int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *state)
 {
-    if (state->SBBlockSize >= sizeof(DspBuffer) || state->blockSize > 0xff ||
-        state->DspTransferSize > sizeof(DspBuffer) ||
+    if (state->DspTransferSize > sizeof(DspBuffer) ||
         state->DspTransferConsumed > state->DspTransferSize ||
         state->DspCompletionEvent > 0xfffe ||
         (state->DspOutputRate && (state->DspOutputRate < 3921 || state->DspOutputRate > 44100)) ||
         (state->DspTransferSize && !state->DspOutputRate) ||
         state->DSPWriteState < WriteCommand || state->DSPWriteState > UnsupportedMidiUart ||
         state->DSPReadState < NothingToRead || state->DSPReadState > ReadResReg ||
-        state->DspMode > None || state->DspTransferMode > None ||
-        (state->DspEoiRegistered && state->DspMode != Auto)) return FALSE;
+        state->DspMode > None) return FALSE;
     if (state->DspCompletionEvent)
         delete_q_event((q_ev_handle)state->DspCompletionEvent);
     TimeConstant = state->TimeConstant;
     SBBlockSize = state->SBBlockSize;
     blockSize = state->blockSize;
     DspTransferSize = state->DspTransferSize;
+    SbAnswerDMAPosition = DspTransferSize > 0x100;
     DspTransferConsumed = state->DspTransferConsumed;
-    PreviousWaveOutPos = state->PreviousWaveOutPos;
     DspNumberDmaQueries = state->DspNumberDmaQueries;
     DspVirtualInc = state->DspVirtualInc;
     StartingDmaAddr = state->StartingDmaAddr;
@@ -648,21 +635,15 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     DSPWriteState = state->DSPWriteState;
     DSPReadState = state->DSPReadState;
     DspMode = state->DspMode;
-    DspTransferMode = state->DspTransferMode;
     bDspActive = state->bDspActive;
     bDspPaused = state->bDspPaused;
-    SbAnswerDMAPosition = state->SbAnswerDMAPosition;
-    bExitDMAThread = state->bExitDMAThread;
-    bDspReset = state->bDspReset;
     bExitAuto = state->bExitAuto;
     bHighSpeedMode = state->bHighSpeedMode;
     DspSpeakerEnabled = state->DspSpeakerEnabled;
     DmaInfo.addr = state->dma_addr;
     DmaInfo.count = state->dma_count;
-    DmaInfo.page = state->dma_page;
     DmaInfo.status = state->dma_status;
     DmaInfo.mode = state->dma_mode;
-    DmaInfo.mask = state->dma_mask;
     memcpy(DspBuffer, state->buffer, sizeof(DspBuffer));
     DspTransferQueued = DspTransferConsumed;
     DspCompletionEvent = 0;
@@ -677,12 +658,7 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
             DspTransferStatus = softpc_sb_pcm_set_active(LIB_FALSE);
         if (DspTransferStatus != LIB_STATUS_OK) return FALSE;
     }
-    DspEoiRegistered = FALSE;
-    if (state->DspEoiRegistered) {
-        if (!RegisterEOIHook(SbInterrupt, AutoInitEoiHook)) return FALSE;
-        DspEoiRegistered = TRUE;
-    }
-    return TRUE;
+    return DspMode != Auto || RegisterEOIHook(SbInterrupt, AutoInitEoiHook);
 }
 
 Q_CALLBACK_FN __const__ softpc_event_sb_completion = DspCompleteBlock;
@@ -2368,7 +2344,6 @@ Return Value:
     USHORT dmaVirtualStart;       // what the app thinks the addr is for this transfer
     ULONG dmaSize;                // the size of the DMA memory-1
 
-    DspTransferMode = Mode;
     leftToPlay = DspTransferSize;
 
     //
@@ -2527,7 +2502,6 @@ Return Value:
     //
 
     RemoveEOIHook(SbInterrupt, AutoInitEoiHook);
-    DspEoiRegistered = FALSE;
     //ica_iret_hook_control(ICA_MASTER, SbInterrupt, FALSE);
     NextWaveOutPos = 0;
     dprintf2(("Auto-Init block done"));

@@ -398,15 +398,13 @@ typedef struct softpc_device_sb_midi_state {
 
 typedef struct softpc_device_sb_dsp_state {
     uint8_t buffer[65536];
-    uint32_t TimeConstant, SBBlockSize, blockSize;
     uint32_t DspTransferSize, DspTransferConsumed, DspCompletionEvent, DspOutputRate;
-    uint32_t PreviousWaveOutPos, DspNumberDmaQueries, DspVirtualInc;
-    uint16_t StartingDmaAddr, StartingDmaCount, dma_addr, dma_count, dma_page;
-    uint8_t dma_status, dma_mode, dma_mask;
+    uint32_t DspNumberDmaQueries, DspVirtualInc;
+    uint16_t TimeConstant, SBBlockSize, StartingDmaAddr, StartingDmaCount, dma_addr, dma_count;
+    uint8_t blockSize, dma_status, dma_mode;
     uint8_t IdentByte, ReservedRegister, TableMungeData, TableMungeFirstByte;
-    uint8_t ResetState, DSPWriteState, DSPReadState, DspMode, DspTransferMode;
-    uint8_t bDspActive, bDspPaused, SbAnswerDMAPosition, bExitDMAThread;
-    uint8_t bDspReset, bExitAuto, bHighSpeedMode, DspSpeakerEnabled, DspEoiRegistered;
+    uint8_t ResetState, DSPWriteState, DSPReadState, DspMode;
+    uint8_t bDspActive, bDspPaused, bExitAuto, bHighSpeedMode, DspSpeakerEnabled;
 } softpc_device_sb_dsp_state;
 
 typedef struct softpc_device_eoi_state {

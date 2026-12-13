@@ -1399,6 +1399,13 @@ static void verify_sb_position(void)
         sb_pcm_budget = 7;
         sb_start(small ? 0x100 : 0x400, automatic);
         assert(SbAnswerDMAPosition && !bWriteBurstStarted);
+        {
+            softpc_device_sb_dsp_state state;
+            assert(softpc_device_snapshot_capture_sb_dsp(&state));
+            StopDspTransfer(TRUE);
+            assert(softpc_device_snapshot_restore_sb_dsp(&state));
+            DspSetRunning(TRUE);
+        }
         SbGetDMAPosition();
         assert(DspNumberDmaQueries == 0);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
@@ -1786,12 +1793,6 @@ static void verify_sb_parser_archive(void)
             DspWrite(DSP_TABLE_MUNGE); DspWrite(0x17);
         }
         for (i = 0; i < prefix; ++i) DspWrite(commands[command].bytes[i]);
-        if (prefix == 2 && commands[command].bytes[0] == DSP_SET_BLOCK_SIZE) {
-            softpc_device_sb_dsp_state invalid;
-            assert(softpc_device_snapshot_capture_sb_dsp(&invalid));
-            invalid.blockSize = 0x100;
-            assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
-        }
         assert(softpc_device_archive_capture(saved));
         assert(softpc_device_archive_write(saved, sb_archive_write, file) == LIB_STATUS_OK);
         assert(fseek(file, 0, SEEK_SET) == 0);
@@ -1827,7 +1828,7 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
     const char *read_path)
 {
     unsigned automatic, prefix, i;
-    for (automatic = 0; automatic < 2; ++automatic)
+    for (automatic = 0; automatic < 3; ++automatic)
     for (prefix = 0; prefix < 3; ++prefix) {
         if ((write_path || read_path) && (automatic != 0 || prefix != 1)) continue;
         softpc_device_archive *saved = softpc_device_archive_create(), *decoded = NULL;
@@ -1842,14 +1843,19 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
         ResetAll();
         ica0_post(); ica1_post(); ica_outb(0x21, 0xdf);
         outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 63);
-        outb(0x83, 2); outb(0x0b, (IU8)(0x49 | automatic * 0x10));
+        outb(0x83, 2); outb(0x0b, (IU8)(0x49 | (automatic ? 0x10 : 0)));
         outb(0x0a, 1);
         for (i = 0; i < 64; ++i) {
             sample = (IU8)(i + 17);
             assert(softpc_machine_write_physical(machine, 0x21000 + i, &sample, 1) == SOFTPC_MACHINE_OK);
         }
-        sb_pcm_budget = prefix == 0 ? 7 : 64;
+        sb_pcm_budget = prefix == 0 || automatic == 2 ? 7 : 64;
         sb_start(63, automatic);
+        if (automatic == 2) {
+            DspWrite(DSP_STOP_AUTO);
+            sb_pcm_budget = 64;
+            assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted);
+        }
         assert(DspGetStatus() == LIB_STATUS_OK);
         sb_pcm_consumed = prefix == 2 ? 64 : 3;
         outb(0x224, MIXER_VOICE_VOLUME); outb(0x225, 0xa6);
@@ -1917,7 +1923,7 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
         dma_enquire((half_word)SbDmaChannel, &dma_address, &dma_count);
         assert((dma_address & 0xffff) == (automatic ? 0x1000 : 0x1040));
         assert(dma_count == (automatic ? 63 : 0xffff));
-        if (automatic) {
+        if (automatic == 1) {
             lib_u32 previous = sb_pcm_count;
             IU32 hook = 0;
             for (i = 0; i < 100 && (DelayIrqLine & (1u << SbInterrupt)); ++i) dispatch_q_event();
@@ -1927,6 +1933,10 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
             ica_outb(0x20, 0x65);
             assert(bWriteBurstStarted && sb_pcm_count == previous + 64);
             for (i = 0; i < 64; ++i) assert(sb_pcm_bytes[previous + i] == i + 17);
+        }
+        if (automatic == 2) {
+            assert(RegisterEOIHook(SbInterrupt, record_eoi));
+            assert(RemoveEOIHook(SbInterrupt, record_eoi));
         }
         softpc_device_archive_dispose(decoded);
         softpc_device_archive_dispose(saved);

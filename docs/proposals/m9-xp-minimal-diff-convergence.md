@@ -327,3 +327,7 @@ A real PIC regression covers rejected blocks. All suites passed.
 Round 45 [DSP parser state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-45-dsp-parser-state)
 narrows the DSP low byte and tests port-level separation of
 MPU notes and unsupported DSP payloads. All suites passed.
+
+Round 46 [DSP mode and snapshot](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-46-dsp-mode-and-snapshot)
+uses DSP mode for EOI ownership and completion, removes eight saved
+fields and narrows three. Both existing images converted to SCPD.

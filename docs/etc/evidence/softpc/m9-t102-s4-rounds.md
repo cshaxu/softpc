@@ -2764,3 +2764,65 @@ and 17 checks passed. Both publications match SHA-256
 `eeabd49316a9f618422132edc7128d579fb2f405cd796a1f9c30dc4ef5dd9e49`. Existing INIs and snapshots unchanged.
 145 necessary, 725 pending, 21 restored, 6 excluded and zero temporary identities.
 Next review covers DSP auto-mode ownership and completion state.
+
+## Round 46: DSP mode and snapshot
+
+Ten sites in nt_sbdsp.c. XP and SoftPC assign Auto only after attaching
+the hook and switch to None on exit. Starting Single removes it. Reset,
+stop and snapshot preparation also exit before starting again. No other
+production source registers it. A pending transfer is Single only in
+Single mode. None with a block still in flight is the last auto block
+after STOP_AUTO. Use the auto timing rule there, without reinstalling
+the hook. No active block survives a stop or new start. Remove both
+parallel flags. NTVDM64 still has its own thread entry and mode writes.
+Verify its additional transitions before sharing this simplification.
+
+On both CPUs, unconditional registration loses a repeated auto start.
+Missing registration loses block two. Omitting restore registration also
+loses block two, while treating None as Auto on restore occupies the IRQ
+after the last block. Exercise stopping during partial submission and
+restoring before completion. Omitting mode or activation breaks first
+submission. Omitting pause release initially passed. Allow auto restart
+after a paused EOI without a CONTINUE command and it stalls at 64 bytes
+instead of 96 on both profiles, matching XP's explicit pause release.
+Dropping the startup error loses the actual unsupported PCM open result.
+Registration conflicts need separate review because only the fixture
+installs a competing callback.
+
+The executor cannot capture inside synchronous ResetAll. The partial
+pulse is ResetState, retained. bExitDMAThread and bDspReset are clear
+at observation. DMA page and mask are read only after QueryDMA before
+capture, never to play the frozen block. Keep dma_status, used in
+SetDMAStatus, and actual mode and cursors. Re-arm clears PreviousWaveOutPos
+before any query or completion. Derive position eligibility from transfer
+size, independent of subsequent guest block commands. Omitting it passed
+the small archive tests but fails actual DMA readback after partial
+capture and restore at 257 and 1025 bytes. Include this case permanently.
+TimeConstant fits a byte or 0xffff. The programmed size is two bytes
+and the pending low byte is one. Wire widths enforce both bounds,
+replacing an impossible malformed low-byte test. Transfer size still
+allows 65536. The SCPC reader is not retained.
+
+First full unit run failed FM-only restore: the fixture initialized
+MIDI alone and serialized an uninitialized DSP (zero means Auto).
+ResetDSP requires the PIC dispatch and a master controller. Binding only
+dispatch recurses through SWPIC_clear_int without ica0_init. Initialize
+both before resetting DSP. Preserve all FM transition and restore checks.
+The production path already initializes the PIC and calls ResetAll.
+
+Both existing SCPC and migrated SCPD files round trip byte-exactly via
+their respective complete production image codecs in both profiles.
+Only magic, device length and DSP fields change. Each loses 19 bytes.
+Repository snapshot SHA-256
+`dbace70cc7206ad9ccbf58c57e718ff07251300e0b7aa44b66cbe262ddce3041`.
+Win95 snapshot.95 SHA-256
+`f17ef931acd41367d65f4391ea38f7fccb9a8edf8a143ddb72cb18321fe8d346`.
+This verifies encoding, not visual guest boot. Existing INIs unchanged.
+
+Mirror +9/-35. Compat +8/-18. Other production +1/-1. Tests +27/-13.
+480 paths, 88 different, +3241/-3538 in 877 U0 and 610 U3 give 6779 lines. Effective 871 U0, +3241/-2571 or 5812 lines. Two fewer U0 and 24 fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`ea49f484a218f1adb28f0aade7feb00b0a633f3cf840f4e9c0c8c2a5f4185816`.
+147 necessary, 722 pending, 22 restored, 6 excluded and zero temporary identities.
+Next review covers PCM startup and the XP auto-mode registration sequence.

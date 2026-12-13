@@ -1,6 +1,7 @@
 #include "lib/types/test.h"
 #include "insignia.h"
 #include "host_def.h"
+#include "ica.h"
 #include "nt_sb.h"
 
 static IU8 status(void)
@@ -18,6 +19,9 @@ int main(void)
     lib_u32 cleared, before, index, data;
     softpc_device_sb_state saved;
     ResetMidiParser();
+    SWPIC_init_funcptrs();
+    ica0_init();
+    ResetDSP();
     for (cleared = 0; cleared != 2; ++cleared) {
         for (before = 0; before != 4; ++before) {
             for (index = 0; index != 256; ++index) {

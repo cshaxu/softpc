@@ -133,8 +133,10 @@ The checkpoint observer binding remains executor-local and separate from CPU sta
 CPU snapshots retain the debug registers and pending exception, but not the
 derived breakpoint tables. Register installation and task-switch local-enable
 clearing rebuild those tables through the original setup_breakpoints entry.
-The current SCPC snapshot encoding omits the duplicate tables, redundant saved
-trap and unconnected host virtual-selector fields; old images are
+The current SCPD snapshot encoding omits duplicate tables, redundant saved
+trap and unconnected host virtual-selector fields. The DSP restores its
+EOI hook from auto mode and position eligibility from the captured block
+length. It stores command bytes and words at guest width. Old images are
 converted offline, without a second runtime decoder. TLB cache state remains
 serialized independently because it can differ from the guest's current page tables.
 
