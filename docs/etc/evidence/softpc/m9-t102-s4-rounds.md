@@ -3645,3 +3645,42 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 `87e393e8f955d650fc75a8ec34df5c67a26ed3f7bf2a59e54ccbcc5fafa8fab9`. Existing INIs and snapshots unchanged.
 264 necessary, 527 pending, 66 restored, 6 excluded and 34 temporary identities.
 Next review covers the other CHAIN2 continuations and byte dispatch.
+
+## Round 67: Fill tails
+
+Resolve the 48 outstanding identities in sevid017 and sevid018
+from round 65. Every one failed individual XP reversal on both CPUs.
+Nine have production evidence. Enter V7 63h via BIOS from text, write
+a masked odd word through SAS and check physical lanes and selected
+dirty group 40h. XP second-byte +3 instead of +1 fails in all four
+modes. The three inline CGA reversions fail bitmap or bounds. Only
+the selected callback knows the active marking scheme. Restoring
+S_2643 or S_2679 re-entry loses the same-unit parent word frame
+and stops both profiles. S_2661 differs as explained in round 66.
+Four other local branches fail on the first direct odd DWORD write
+in the corresponding mode, whose second word needs the parent frame.
+Do not generalize those four results to CPU DWORD stores.
+
+S_2633/51/69/87 and S_2657 now use original count times element
+size at the product, restoring the preceding XP statement including
+its tab. Check 148032 cases per profile and variant using the round
+66 matrix across both widths. XP displacement alone fails 8192,
+8224, 8224 and 8192 odd WORD cases by mode and 8224 odd latch
+DWORD cases. Current and candidate match all scalar bytes. Extend
+the permanent WORD test to nine and check actual dirty bounds in
+all modes. Other strides use the guest byte width, including the
+peeled first element and aligned loop. A paired XP caller would
+need to translate individual interior addresses. The byte writer
+already maps each guest pair to eight plane bytes, so changing its
+scale would also break ordinary SAS accesses. Each stride is one
+literal change. All 39 direct-only points remain provisional.
+Peer original and renderer match, new comparison 65 U0 +68/-176.
+Suggest the same five products alongside the round 66 edits.
+
+Mirror +10/-10. Compat and other production unchanged, tests +4/-1.
+480 paths, 88 different, +3026/-3406 in 828 U0 and 592 U3 give 6432 lines. Effective 822 U0, +3026/-2439 or 5465 lines. Same U0 and ten fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`98c5ac59f330385412fa12fcf8384b96651684e1bf03093e038a72b42792455b`. Existing INIs and snapshots unchanged.
+273 necessary, 479 pending, 66 restored, 6 excluded and 73 temporary identities.
+Next review covers CHAIN2 Copy fills and their direct vector consumers.

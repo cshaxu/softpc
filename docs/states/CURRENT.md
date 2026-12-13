@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P66 uses one byte displacement and one rotation per
-odd DWORD fill. Both profiles and all suites passed.
+T102 S4 P67 reduces five CHAIN2 tail calculations to one
+changed line each. Both CPU profiles and all suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3031/-3411 in 828 U0 and 592 U3 give 6442 lines.
+480 paths, 88 different, +3026/-3406 in 828 U0 and 592 U3 give 6432 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-264 necessary, 527 pending, 66 restored, 6 excluded and 34 temporary identities.
+273 necessary, 479 pending, 66 restored, 6 excluded and 73 temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 66 U0 and 809 lines below entry. P35 identifies six
+Raw totals are 66 U0 and 819 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 822 U0, +3031/-2444 or 5475 lines.
-Next review covers the other CHAIN2 continuations and byte dispatch.
+after those exclusions is 822 U0, +3026/-2439 or 5465 lines.
+Next review covers CHAIN2 Copy fills and their direct vector consumers.
 
 ## Recent M9 Closures
 

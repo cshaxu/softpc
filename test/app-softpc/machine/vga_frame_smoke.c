@@ -1860,7 +1860,10 @@ static void verify_chain2_dirty_entries(void)
         assert(getVideowrmode() == mode && EGA_CPU.chain == CHAIN2);
         setVideolatches(0);
         lib_memory_set(EGA_planes + 0x400, 0x55, 16);
+        video_copy[0x40] = 0;
+        setVideodirty_total(0); setVideodirty_low(INT_MAX); setVideodirty_high(-1);
         c_sas_storew(0xa0101, 0xadab);
+        assert(video_copy[0x40] && getVideodirty_low() == 0x40 && getVideodirty_high() == 0x40);
         assert(EGA_planes[0x401] == (mode == 1 ? 0 : mode == 2 ? 15 : 11));
         assert(EGA_planes[0x408] == (mode == 1 ? 0 : mode == 2 ? 15 : 13));
         assert(EGA_planes[0x400] == 0x55 && EGA_planes[0x409] == 0x55);
