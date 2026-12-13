@@ -391,3 +391,7 @@ after a return to linear display. All suites passed.
 Round 61 [CHAIN2 marker](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-61-chain2-marker)
 verifies the production marker and both ModeX lanes
 through BIOS, VGA ports and SAS. All suites passed.
+
+Round 62 [Forward byte](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-62-forward-byte)
+removes duplicate forward byte marking and restores
+the XP terminal transfer. All suites passed.

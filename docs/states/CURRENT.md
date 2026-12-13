@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P61 verifies the production marker and both ModeX lanes
-through BIOS, VGA ports and SAS. All suites passed.
+T102 S4 P62 removes duplicate forward byte marking and restores
+the XP terminal transfer. All suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3176/-3448 in 851 U0 and 606 U3 give 6624 lines.
+480 paths, 88 different, +3169/-3446 in 850 U0 and 605 U3 give 6615 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-254 necessary, 594 pending, 43 restored, 6 excluded and zero temporary identities.
+254 necessary, 589 pending, 44 restored, 6 excluded and 4 temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 43 U0 and 627 lines below entry. P35 identifies six
+Raw totals are 44 U0 and 636 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 845 U0, +3176/-2481 or 5657 lines.
-Next review covers the five remaining sevid016 compound and continuation sites.
+after those exclusions is 844 U0, +3169/-2479 or 5648 lines.
+Next review covers forward byte and word markers and returns in sevid017 and sevid018.
 
 ## Recent M9 Closures
 

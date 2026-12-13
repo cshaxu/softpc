@@ -302,7 +302,17 @@ static void check_chain2_continuations(void)
             case 3: c_ev_write_ptr.b_fill(offset, 0xa5, 4); break;
             case 4: c_ev_write_ptr.w_fill(offset, 0xa5, 4); break;
             case 5: c_ev_write_ptr.d_fill(offset, 0xa5, 4); break;
-            case 6: c_ev_write_ptr.b_fwd_move(offset, source, 4, in_ram); break;
+            case 6:
+                setVideodirty_total(0);
+                lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
+                c_ev_write_ptr.b_fwd_move(offset, source, 4, in_ram);
+                if (mode == 0) {
+                    assert(getVideodirty_total() == 4);
+                    for (i = 0x400; i < 0x440; ++i)
+                        if (EGA_planes[i] != (lib_u8)(i * 37u + (i >> 3)))
+                            assert(video_copy[i >> 4]);
+                }
+                break;
             case 7: c_ev_write_ptr.b_bwd_move(offset, source, 4, in_ram); break;
             case 8: c_ev_write_ptr.w_fwd_move(offset, source, 4, in_ram); break;
             case 9: c_ev_write_ptr.w_bwd_move(offset, source, 4, in_ram); break;

@@ -3425,3 +3425,54 @@ No U0 or line reduction. Cached build/repeat, stale timestamp rejection,
 SHA-256 `32bb2d5fa6fa505a082ae13810c90fa70c44a89345da73d4d13fa0c4f2519b57`. Existing INIs and snapshots unchanged.
 254 necessary, 594 pending, 43 restored, 6 excluded and zero temporary identities.
 Next review covers the five remaining sevid016 compound and continuation sites.
+
+## Round 62: Forward byte
+
+Five identities in sevid016.c.in. S_2628 calls S_2629 and only writes
+a GDP trace value and leaves. No parent local is read after L21_9if_d.
+Restore the two XP lines including trailing tabs. In contrast, restoring
+L21_1if_d loses the local pointer of S_2629 as soon as an odd byte
+returns into a live loop. The fresh crules activation starts with a
+null saved pointer. Both CPUs fail by the second count in the move
+matrix. XP fill steps individually and together fail the whole-plane
+comparison against consecutive byte writes. The correct plane stride
+is already implemented by S_2625. Changing the caller to compensate
+would require another guest-to-plane conversion.
+
+S_2629 already calls S_2625 for each byte in both source arms. Remove
+the six-line extra range marker. XP inline accounting at 4185 bypasses
+the chosen marker and reports, for example, 256..257 rather than 64.
+Retain its deletion. Compare the old, tail-only, marker-only removal,
+combined and XP accounting cases, with 768 RAM-source samples per CPU
+per variant. Three marker families, two bank configurations, eight
+start positions and lengths 1..16. The combined candidate has identical
+plane and bitmap checksums to current. Total now counts each byte
+once. CGA upper bounds change in 28 cases per CPU. All new bounds
+match the actual byte targets folded with 0xdfff. For a single byte
+at 256 the prior string call included unwritten byte 257. The new
+test checks four writes and dirty coverage for changed plane bytes.
+
+SPC486 medians in ms over nine rotated trials of 400000 direct calls
+at lengths 1,2,4,8 were 31/43/70/120 initially, 32/45/71/122 for XP
+tail alone, 23/36/60/105 removing just the duplicate mark, and
+25/37/63/113 combined. SPC386 gave 30/44/68/118, 34/44/74/120,
+24/35/60/101 and 26/39/63/116 respectively. The return has a cost,
+but all combined medians beat entry. No guest speedup claimed.
+
+Keep four identities temporary pending the vector-wide decision.
+ega_writ registers bulk callbacks via gmi_define_mem. The CCPU SAS
+bulk paths use scalar operations. No read of the registered bulk
+pointers was found. A direct vector failure is real but does not
+prove guest dispatch. Next compare same-file caller graphs and all
+bindings before classifying direct-only entries. The peer can adopt
+the paired change after checking its own vector. Original and renderer
+match, peer new differs by two U0 +2/-7. Refresh S15 comparison and
+generated hash, including the peer's already converged sevid017 row.
+
+Mirror +2/-7. Compat and other production unchanged. Tests +11/-1,
+source check +3/-3. 480 paths, 88 different, +3169/-3446 in 850 U0 and 605 U3 give 6615 lines. Effective 844 U0, +3169/-2479 or 5648 lines. One fewer U0 and nine
+fewer lines. Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`0c52aa737b186e156c19b190b910612d1f3d0713b50951bb56600eb0967508ca`. Existing INIs and snapshots unchanged.
+254 necessary, 589 pending, 44 restored, 6 excluded and 4 temporary identities.
+Next review covers forward byte and word markers and returns in sevid017 and sevid018.
