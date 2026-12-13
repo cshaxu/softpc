@@ -96,3 +96,8 @@ restores the XP control body after actual repeated-IRQ A/B/C controls in both
 CPU profiles. Large-five verification passed, including all integrations.
 The next group is audio command/snapshot
 invariants; S4 remains active with its full pending inventory.
+
+Round 4: [DSP block-length invariant](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-4-dsp-block-length-invariant)
+removes one redundant transfer check after fixing the saved low-byte bound.
+The rest of both containing hunks remains pending. Next: added conditional
+guards and remaining initialization/validation candidates.

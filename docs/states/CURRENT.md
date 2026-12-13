@@ -28,8 +28,8 @@ M9 T102 S4 is active. The owner accepted and closed
 
 ## Current Technical Baseline
 
-T102 S4 P3 restores the XP non-NT PIC hook control body and declares the
-existing capability false for CCPU. SCPA snapshot remains unchanged.
+T102 S4 P4 removes the redundant DSP transfer-size rejection after correcting
+the existing snapshot low-byte bound. SCPA snapshot format remains unchanged.
 Full cached x86 build and repeat, both CPU profiles, publication, 183 units,
 all 15 integrations and 17 checks passed. Cleanup selftest required an
 unsandboxed junction-creation rerun; stale EXE timestamp rejection passed.
@@ -37,12 +37,13 @@ Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 89 different, +3524/-3718 in 894 U0 and 614 U3: 7242 lines.
+480 paths, 89 different, +3523/-3718 in 894 U0 and 614 U3: 7241 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 20 necessary and 874 pending body points, plus 14 pending conditional records
-outside the inherited body statistic. S4 has reduced nine lines and zero net
-U0 points; no accounting exclusion is claimed. Next: audio command/snapshot
-invariants and redundant transfer checks, then the remaining conditional controls.
+outside the inherited body statistic. S4 has reduced ten lines and zero net
+U0 points; no accounting exclusion is claimed. The two partially reviewed DSP
+hunks remain pending. Next: redundant conditional controls, starting with the
+two added V7VGA guards, then remaining initialization/validation candidates.
 
 ## Recent M9 Closures
 

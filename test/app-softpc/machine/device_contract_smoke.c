@@ -481,9 +481,6 @@ static void verify_sb_block(void)
         sb_start(lengths[length] - 1, 0);
         assert(DspGetStatus() == LIB_STATUS_OK && sb_pcm_count == 0);
         outb(0x0a, 1);
-        SBBlockSize = 65536; /* Corrupt state must not overrun the capture buffer. */
-        DspWrite(DSP_WRITE_AUTO);
-        assert(DspGetStatus() == LIB_STATUS_OK && sb_pcm_count == 0);
         StopDspTransfer(TRUE);
     }
 }
@@ -1685,6 +1682,8 @@ static void verify_sb_parser_archive(void)
         { { DSP_LOAD_RES_REG, 0x96 }, 2, 0 },
         { { DSP_SET_SAMPLE_RATE, 0xd3 }, 2, 0 },
         { { DSP_SET_BLOCK_SIZE, 0x34, 0x12 }, 3, 0 },
+        { { DSP_SET_BLOCK_SIZE, 0, 0 }, 3, 0 },
+        { { DSP_SET_BLOCK_SIZE, 0xff, 0xff }, 3, 0 },
         { { DSP_WRITE, 3, 0 }, 3, 0 },
         { { DSP_READ, 0, 0 }, 3, 0 },
         { { DSP_TABLE_MUNGE, 0x17 }, 2, 0 },
@@ -1711,6 +1710,12 @@ static void verify_sb_parser_archive(void)
             DspWrite(DSP_TABLE_MUNGE); DspWrite(0x17);
         }
         for (i = 0; i < prefix; ++i) DspWrite(commands[command].bytes[i]);
+        if (prefix == 2 && commands[command].bytes[0] == DSP_SET_BLOCK_SIZE) {
+            softpc_device_sb_dsp_state invalid;
+            assert(softpc_device_snapshot_capture_sb_dsp(&invalid));
+            invalid.blockSize = 0x100;
+            assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
+        }
         assert(softpc_device_archive_capture(saved));
         assert(softpc_device_archive_write(saved, sb_archive_write, file) == LIB_STATUS_OK);
         assert(fseek(file, 0, SEEK_SET) == 0);

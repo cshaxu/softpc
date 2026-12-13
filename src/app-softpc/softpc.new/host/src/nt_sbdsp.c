@@ -610,7 +610,7 @@ int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
 
 int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *state)
 {
-    if (state->SBBlockSize >= sizeof(DspBuffer) || state->blockSize > 0xffff ||
+    if (state->SBBlockSize >= sizeof(DspBuffer) || state->blockSize > 0xff ||
         state->DspTransferSize > sizeof(DspBuffer) ||
         state->DspTransferConsumed > state->DspTransferSize ||
         state->DspCompletionEvent > 0xfffe ||
@@ -1456,7 +1456,6 @@ Return Value:
     QueryDMA(&DmaInfo);
     if (DmaInfo.count == 0xffff || DmaInfo.count == 0 ||
         (DmaInfo.mask & (1u << SbDmaChannel))) return FALSE;
-    if (SBBlockSize >= sizeof(DspBuffer)) return FALSE;
     StartingDmaAddr = DmaInfo.addr;
     StartingDmaCount = DmaInfo.count;
     DspTransferSize = SBBlockSize + 1;

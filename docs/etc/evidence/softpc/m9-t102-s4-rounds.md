@@ -223,3 +223,78 @@ In particular, verify the low-byte intermediate field before removing its
 downstream size check; a direct test-only assignment of an impossible block
 size is not production evidence. The 14 conditional records stay in coverage.
 No full semantic no-reduction scan has yet qualified toward final closure.
+
+## Round 4 DSP block length invariant
+
+Reviewed the length checks within frozen `host/src/nt_sbdsp.c#39` and `#65`.
+Both contain other adaptations, so these partial findings do not certify their
+whole hunks. Their ledger disposition remains pending with this proof attached.
+
+The production chain is SB port write -> `DspWrite(BYTE)` -> one of three
+first-byte states storing `blockSize` -> the corresponding second-byte state
+forming `SBBlockSize = blockSize + (data << 8)`. The only other live writers are
+initialization/reset (0x7ff) and device snapshot restoration. Repository-wide
+assignment search found no additional production writer. XP has the same
+8-bit command input and does not have the added transfer-size rejection.
+
+The snapshot boundary previously admitted `blockSize` through 0xffff even
+though it is a saved low byte. That permits restoration to manufacture a state
+the command parser cannot generate. Keep the existing boundary check but use
+its actual 0xff limit; remove the downstream `SBBlockSize >= sizeof(DspBuffer)`
+check from `DmaDataToDsp`. A valid command or restored state now always yields
+0..65535 and therefore 1..65536 transfer bytes in the existing 65536-byte array.
+No check is moved to a new layer, and no new branch, state, format or conversion
+is introduced. All legitimately captured snapshots already satisfy the bound.
+
+The original transfer routine is not transplanted wholesale: it owns a different
+NT audio threading/buffer protocol. The narrow original behavior under test is
+absence of this extra length rejection. Both supported CPU profiles used private
+archives replacing only nt_sbdsp.c and the real device-contract fixture:
+
+| Control | Commands, DMA and valid archive cases | Invalid saved low byte |
+| --- | --- | --- |
+| Current | Pass on SPC386 and SPC486. | Incorrectly accepted; rejection assertion fails on both. |
+| Remove downstream guard only | Pass on both. | Still incorrectly accepted; same failure on both. |
+| Correct existing restore limit and remove guard | Pass on both. | Rejected on both; the original live parser still completes and round-trips. |
+
+Each rejection failure completed at the intended assertion, not by timeout or
+an out-of-bounds transfer. Valid archive cases now include block commands with
+0x0000 and 0xffff, saved after each prefix, alongside existing write/read and
+other parser states. Existing command tests retain 32-, 700- and 65536-byte PCM
+transfers, wrapping addresses and DMA masks. Remove only the test that directly
+assigned an impossible 65536 to the private block-length global to justify the
+old guard. This is replaced by a test at the real snapshot boundary. The first
+isolated fixture compile lacked its original parent include directory; adding
+that directory to the disposable compile command resolved it without a product
+change. No external reference is a fixture or build dependency.
+
+Read-only NTVDM64 comparison finds no downstream block-length guard and no
+SoftPC snapshot restoration interface. The removal aligns this transfer behavior;
+the stricter SoftPC restore contract has no peer endpoint to synchronize. Moving
+the command parser to Compat would duplicate device ownership and cannot justify
+another path. The unrelated DMA-count checks are original XP decisions and were
+not removed as if they were added defense.
+
+The full projection is 480 paths, 89 differing, 894 U0, 614 U3,
++3523/-3718 = 7241 lines: one fewer added line, zero net U0 points. S4 cumulative
+reduction is ten lines, zero net points, with no exclusion or accounting change.
+Two partial sites in one mirror file were reviewed; 20 body points remain fully
+proved necessary, 874 pending and no temporary retentions. The 14 supplementary
+conditional records remain pending. Mirror source changes are +1/-2; the one
+test changes +8/-3. Compat and other non-mirror production code change by zero;
+test code nets +5. Full snapshot integration is included in this delivery.
+
+Delivery passed: full cached x86 build and unchanged-source repeat; both
+publications; 183 units, all 15 integrations and 17 checks, zero skips. The
+cleanup selftest's sandbox junction EPERM was resolved by its isolated
+unsandboxed rerun. The first stale-EXE probe supplied the source directory
+instead of the binary directory for build.stamp and was inconclusive; the
+corrected invocation reached the intended "Published EXE does not contain this
+build timestamp" rejection. No product timestamp logic changed. Both user INIs
+retain their pre-run hashes. Published EXE SHA-256:
+`99330e89bdd90965abcb521e53257650e997d987ca2cb0eaeba22cae70cc3ef3`.
+
+Next: the two added V7VGA guards, verifying every actual producer configuration
+and complete translation-unit output before removal. Remaining conditional
+controls and all pending body points stay in scope; this local reduction does
+not count as a complete no-reduction scan.
