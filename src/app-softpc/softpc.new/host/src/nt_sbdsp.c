@@ -480,8 +480,28 @@ void SbApplyMixer(void)
             DspSpeakerEnabled ? MixerGetVoiceGain() : 0);
 }
 
+BOOL
+PrepareWaveInitialization(
+    VOID
+    )
 
-void SbInitializeDMA(void)
+/*++
+
+Routine Description:
+
+    This function initializes the required resources for playing wave music.
+    It does not actually initialize the wave out device.
+
+Arguments:
+
+    None.
+
+Return Value:
+
+    Success or failure.
+
+--*/
+
 {
         //
         // Initialize DMA globals
@@ -490,6 +510,7 @@ void SbInitializeDMA(void)
         pDmaAdp  = dmaGetAdaptor();
         pDcp     = &pDmaAdp->controller[dma_physical_controller(SbDmaChannel)];
         Chan     = dma_physical_channel(SbDmaChannel);
+    return TRUE;
 }
 
 static lib_status DspScheduleCompletion(IU32 samples_minus_one)

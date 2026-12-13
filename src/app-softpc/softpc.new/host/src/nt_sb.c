@@ -188,7 +188,7 @@ Return Value:
     BasePort = 0x220;
     SbInterrupt = VSB_INTERRUPT;
     SbDmaChannel = VSB_DMA_CHANNEL;
-    SbInitializeDMA();
+    PrepareWaveInitialization();
     bExitDMAThread = TRUE;
     ResetAll();
     if (DspServiceTransfer() != LIB_STATUS_OK) return FALSE;

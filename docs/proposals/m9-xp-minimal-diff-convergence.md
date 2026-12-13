@@ -315,3 +315,7 @@ upper DMA pages. All suites passed on the cached build.
 Round 42 [DMA byte access](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-42-dma-byte-access)
 uses single physical bytes and gates position on block size and
 completed submission. All suites passed.
+
+Round 43 [Wave initialization](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-43-wave-initialization)
+restores the XP PrepareWaveInitialization entry for DMA bindings
+and removes the private declaration. All suites passed.

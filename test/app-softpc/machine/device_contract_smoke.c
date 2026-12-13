@@ -446,7 +446,7 @@ static void verify_sb_block(void)
     sys_addr actual_address;
     word actual_count;
     SbDmaChannel = 1;
-    SbInitializeDMA();
+    PrepareWaveInitialization();
     for (direction = 0; direction != 2; ++direction)
     for (block = 0; block != sizeof(blocks) / sizeof(blocks[0]); ++block) {
         unsigned length = blocks[block].length;
@@ -664,7 +664,7 @@ static void verify_sb_transfer_failures(void)
 {
     half_word pending;
     StopDspTransfer(TRUE);
-    SbDmaChannel = 1; SbInitializeDMA();
+    SbDmaChannel = 1; PrepareWaveInitialization();
     TimeConstant = 0xa6; SBBlockSize = 31;
     ica0_post(); ica_outb(0x21, 0xdf);
     outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 63);
@@ -1087,7 +1087,7 @@ static void verify_sb_commands(void)
     word info_count;
     unsigned char observed;
     SbDmaChannel = 1;
-    SbInitializeDMA();
+    PrepareWaveInitialization();
     ica0_post();
     ica_outb(0x21, 0xdf);
     GenerateInterrupt(0);
@@ -1321,7 +1321,7 @@ static void verify_sb_dma_read_ports(void)
     for (count = 0; count != 2; ++count) {
         io_addr port = (io_addr)(channel * 2 + count);
         SbDmaChannel = (IU16)channel;
-        SbInitializeDMA();
+        PrepareWaveInitialization();
         outb(0x0c, 0); dma_word((io_addr)(channel * 2), 0x12f0);
         dma_word((io_addr)(channel * 2 + 1), 0x1000);
         outb(0x0b, (half_word)(0x48 | channel | decrement * 0x20));
@@ -1354,7 +1354,7 @@ static void verify_sb_position(void)
     sys_addr actual_address;
     word actual_count;
     SbDmaChannel = 1;
-    SbInitializeDMA();
+    PrepareWaveInitialization();
     for (decrement = 0; decrement != 2; ++decrement)
     for (small = 0; small != 2; ++small)
     for (automatic = 0; automatic != 2; ++automatic) {
@@ -1423,7 +1423,7 @@ static void verify_sb_dma(void)
     for (decrement = 0; decrement != 2; ++decrement) {
         StopDspTransfer(TRUE); TimeConstant = 0xa6;
         SbDmaChannel = (IU16)channel;
-        SbInitializeDMA();
+        PrepareWaveInitialization();
         outb(0x0c, 0);
         dma_word((io_addr)(channel * 2), 0x9234);
         dma_word((io_addr)(channel * 2 + 1), 31);
@@ -1452,7 +1452,7 @@ static void verify_sb_dma(void)
     }
     StopDspTransfer(TRUE);
     SbDmaChannel = 1;
-    SbInitializeDMA();
+    PrepareWaveInitialization();
     verify_sb_position();
     verify_sb_dma_read_ports();
 }

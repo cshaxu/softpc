@@ -2652,3 +2652,33 @@ and 17 checks passed. Both publications match SHA-256
 `9cf09bf7f1687e35b190277f5fc909fbf02cbc3077a54b82841f264d6fdcdfb3`. Existing INIs and snapshots unchanged.
 130 necessary, 742 pending, 19 restored, 6 excluded and zero temporary identities.
 Next review covers the XP wave initialization entry and its DMA bindings.
+
+## Round 43: Wave initialization
+
+Five frozen DSP sites across the initialization boundary and one
+production caller in nt_sb.c. XP and NTVDM64 declare and call
+PrepareWaveInitialization. Use that existing nt_sb.h ABI in place of
+SbInitializeDMA, including all seven fixture calls. Remove the private
+Compat declaration. No forwarding function. The three XP assignments
+remain unchanged. SbInitialize sets the configured channel first.
+dmaGetAdaptor returns the address of static storage. This operation
+cannot fail. Do not add a failure branch or bring in another host API.
+
+Full XP body links fail on both profiles at GenerateHdrs. Restoring that
+allocator too would allocate a WaveOut header ring and create handles
+without a reader or cleanup in the direct PCM service. There is no
+VirtualAlloc page requirement or thread sharing the DSP lock. A private
+one-time page latch also fails sb-dma on both CPUs after the fixture
+changes channel. Production fixes channel 1, so this fixture difference
+alone does not justify extra production paths. Both original SoftPC and
+the restored entry pass sb-dma, sb-commands and sb-archive in isolated
+links for both CPUs. NTVDM64 has additional wave resources. Compare
+the common signature and three assignments independently of their lifetime.
+
+Mirror +23/-2. Compat -1. Other production unchanged. Tests +7/-7.
+480 paths, 88 different, +3269/-3546 in 879 U0 and 611 U3 give 6815 lines. Effective 873 U0, +3269/-2579 or 5848 lines. Two fewer U0, 21 fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`e2a5afe1d816529183a0dbc52dee1176f7428f712a04de3900dfd0a4b45d0edf`. Existing INIs and snapshots unchanged.
+132 necessary, 738 pending, 21 restored, 6 excluded and zero temporary identities.
+Next review covers DMA capture coordinates, reset and rejected requests.
