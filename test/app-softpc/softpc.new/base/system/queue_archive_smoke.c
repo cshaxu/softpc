@@ -61,13 +61,22 @@ static void verify_calibration(void)
     assert(countdown >= 19998 && countdown <= 20000);
     assert(calc_q_time_for_inst(countdown) >= 999);
     count = countdown;
+    /* Exclude both pre-resume work and the partial first tick. */
+    sample_count = 7100000;
     sample_time += 2000000000u;
     quick_tick_rebaseline();
     assert(countdown == count);
-    for (tick = 0; tick < FIRSTFEW + 1; ++tick) sample(1000000, 50000);
+    sample(4500000, 50000);
+    for (tick = 1; tick < FIRSTFEW; ++tick) sample(1000000, 50000);
     assert(calc_q_inst_for_time(1000) == 20000);
     assert(calc_q_time_for_inst(1) == 1);
+    assert(countdown == 20000);
     countdown = 0;
+    init_q_ratio();
+    for (tick = 0; tick < FIRSTFEW; ++tick) sample(500000, 50000);
+    /* The 90 completed samples total 4.5 billion instructions. */
+    for (tick = 0; tick < IJCPERIOD; ++tick) sample(50000000, 200000);
+    assert(calc_q_inst_for_time(1) == 250);
     init_q_ratio();
     assert(calc_q_inst_for_time(1) == 1);
     assert(calc_q_time_for_inst(UINT32_MAX) == UINT32_MAX);

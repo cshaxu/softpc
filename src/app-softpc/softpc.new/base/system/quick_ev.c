@@ -1361,14 +1361,10 @@ calc_q_time_for_inst IFN1(IU32, inst)
 #define IJCPERIOD 91
 
 static int firstfew = FIRSTFEW;
-static QTIMESTAMP ijc_tstamp;
-static IU32 ijc_recount;
-static uint64_t ijc_calib;
 
 GLOBAL void quick_tick_rebaseline IFN0()
 {
 	firstfew = FIRSTFEW;
-	(void)host_get_q_calib_val();
 }
 
 LOCAL void
@@ -1378,6 +1374,9 @@ recalibrate_q_ratio IFN0()
 	IU32 idealrate, realrate;
 	IUH tdiff;
 	extern int soft_reset;
+	static QTIMESTAMP ijc_tstamp;
+	static IU32 ijc_recount;
+	static uint64_t ijc_calib;
 
 #if defined(CCPU) || !defined(PROD)
 	/* allow dev disabling of quick tick recal. Yoda 'qrecal {on|off}' */

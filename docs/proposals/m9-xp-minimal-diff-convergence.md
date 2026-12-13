@@ -500,3 +500,7 @@ strides from the restored geometry. Both existing snapshots use SCPE.
 Round 88 [Keyboard port and IRQ](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-88-keyboard-port-and-irq)
 checks the 8042 input strap and acknowledges the PIC after
 polling a masked keyboard response. Keep both one-line changes.
+
+Round 89 [Calibration window](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-89-calibration-window)
+keeps period state local to the calibrator and discards
+old CPU work once at the first timestamp.

@@ -4480,3 +4480,42 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `d7098ea68c0a15c67c1e9bf9797acd5fdd34513bd2c1eedb4c3fa84f6d8fa171`. Existing INIs and snapshots unchanged.
 376 necessary, 236 pending, 87 restored, 6 excluded and 192 temporary identities.
 Next review checks calibration state, reset and periodic sampling.
+
+## Round 89: Calibration window
+
+Five sites in quick_ev.c. CCPU increments cpu_calibration_count on
+QUICK_EVENT_TICK. Its sole reader returns and clears the accumulated
+count. Platform resume, queue initialization and restore restart
+firstfew. All paths to a measurement pass the first host timestamp.
+Discarding at restart as well is redundant. Dropping the timestamp
+discard instead includes instructions with no corresponding time.
+No caller change or second timer required. The peer does not ship
+this C file.
+
+The controlled queue fixture includes the production implementation.
+Test both CPU configurations. XP forcing calibration off keeps a
+1 ms delay at 100 instructions after measuring 10 instructions/us.
+Removing the restart misses the first calibrated count after reset.
+Removing only the uncalibrated sentinel retains the previous speed.
+Removing only the window reset or the first discard fails the
+9999..10000 interval. Verify a resume with old accumulated work,
+a partial first tick and a fresh interval, before another fine
+adjustment can mask an error. The pending 1 ms remains 20000 at
+20 instructions/us.
+
+Only firstfew needs file scope. Restore the periodic timestamp to
+its original declaration and keep both period counters local. In
+a controlled 91-tick window at 50 million instructions per 200 ms
+the 90 accumulated samples exceed 32 bits. With XP's narrow sum
+the stride is 88 instead of 4 and a 1 us delay gets 242 rather
+than 250 instructions on both CPUs. This tests arithmetic range,
+not a speed measurement. Preserve the wide sum. Restoring the
+timestamp separates two remaining edits in the U0 projection.
+
+Mirror +3/-4. Other production unchanged. Tests +10/-1.
+479 paths, 85 different, +2930/-3351 in 808 U0 and 588 U3 give 6281 lines. Effective 802 U0, +2930/-2384 or 5314 lines. One additional U0 split, three fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `1f5bbfaa6a73ac32c06f8cce7a288615b5e379974fc95a7d9addbf5b8d1ec1c1`. Existing INIs and snapshots unchanged.
+380 necessary, 232 pending, 87 restored, 6 excluded and 192 temporary identities.
+Next review traces conversion bounds through queue consumers.
