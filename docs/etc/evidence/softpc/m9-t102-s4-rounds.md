@@ -2622,3 +2622,33 @@ and 17 checks passed. Both publications match SHA-256
 `88daf18d5374897b5ecd8416ee2d62f3ac55b22b2c489870cecc2de0650af7f3`. Existing INIs and snapshots unchanged.
 125 necessary, 747 pending, 19 restored, 6 excluded and zero temporary identities.
 Next review covers single-byte SAS primitives and actual DMA readiness.
+
+## Round 42: DMA byte access
+
+Six sites in nt_sbdsp.c. P41 demonstrated the lost high DMA page with
+the XP pointer. ccpusas4.c dispatches one phy_w8 or phy_r8 per byte in
+the two physical string operations. For length one, call the corresponding
+SAS byte primitive directly at all four sites. Both CPU objects replace
+the string dependencies with those same byte targets. No speed claim.
+
+XP checks HWaveOut and coordinates a worker. Neither owns progress here.
+Only DspServiceTransfer on an active transfer sets bWriteBurstStarted,
+after complete submission. Cancellation clears readiness before stopping,
+as do pause, completion and restore. Reset stops the transfer. There is
+no concurrent wave worker. Remove the redundant activity predicate.
+The old fixture forced a stopped but ready combination. Program DMA and
+use the actual start, service and stop calls instead. Check both directions
+and modes, channels 1 and 3, 256 versus 257 bytes, seven bytes submitted
+and a full submission, including the early 1025-byte observation from
+P41. In isolated links on both CPUs, old and new pass sb-commands,
+sb-dma and sb-archive. Removing either remaining predicate advances
+the address too early. NTVDM64 retains string operations and an activity
+check. Its service and cancellation ownership need independent review.
+
+Mirror +5/-6. Compat and other production unchanged. Tests +29/-26.
+480 paths, 88 different, +3269/-3567 in 881 U0 and 610 U3 give 6836 lines. Effective 875 U0, +3269/-2600 or 5869 lines. Zero net U0 removed, one fewer line.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`9cf09bf7f1687e35b190277f5fc909fbf02cbc3077a54b82841f264d6fdcdfb3`. Existing INIs and snapshots unchanged.
+130 necessary, 742 pending, 19 restored, 6 excluded and zero temporary identities.
+Next review covers the XP wave initialization entry and its DMA bindings.

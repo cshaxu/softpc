@@ -930,8 +930,7 @@ Return Value:
             ULONG dMAPhysicalAddress;
 
             if ((dMAPhysicalAddress=GetDMATransferAddress()) != -1L) {
-                BYTE silence = 0x80;
-                sas_PWS(dMAPhysicalAddress, &silence, 1);
+                sas_PW8(dMAPhysicalAddress, 0x80);
             }
             GenerateInterrupt(2);
         }
@@ -1246,7 +1245,7 @@ Return Value:
             dprintf1(("Unable to get dma address"));
             return;
         }
-        sas_PWS(dMAPhysicalAddress, &data, 1);
+        sas_PW8(dMAPhysicalAddress, data);
 
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
@@ -1266,7 +1265,7 @@ Return Value:
             dprintf1(("Unable to get dma address"));
             return;
         }
-        sas_PWS(dMAPhysicalAddress, &data, 1);
+        sas_PW8(dMAPhysicalAddress, data);
 
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
@@ -1497,7 +1496,7 @@ Return Value:
     SbAnswerDMAPosition = SBBlockSize > 0xff;
     address = StartingDmaAddr;
     for (i = 0; i < DspTransferSize; ++i) {
-        sas_PRS(dma_system_address(SbDmaChannel, DmaInfo.page, address), &DspBuffer[i], 1);
+        DspBuffer[i] = sas_PR8(dma_system_address(SbDmaChannel, DmaInfo.page, address));
         address += DmaDelta(DmaInfo.mode, 1);
     }
 
@@ -2166,7 +2165,7 @@ Return Value:
     ULONG offset;       // the amount of sound really played
     ULONG virtOffset;   // the amount of sound virtually/expectedly played
 
-    if (bDspActive && SbAnswerDMAPosition && bWriteBurstStarted) {
+    if (SbAnswerDMAPosition && bWriteBurstStarted) {
         dprintf3(("SbGetDMAPosition"));
         DspNumberDmaQueries++;
         offset = DmaDelta(DmaInfo.mode, DmaInfo.addr - StartingDmaAddr);

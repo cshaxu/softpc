@@ -311,3 +311,7 @@ Full cached build and all suites passed.
 Round 41 [DMA direction](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-41-dma-direction)
 unifies nine directional address calculations and exercises
 upper DMA pages. All suites passed on the cached build.
+
+Round 42 [DMA byte access](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-42-dma-byte-access)
+uses single physical bytes and gates position on block size and
+completed submission. All suites passed.

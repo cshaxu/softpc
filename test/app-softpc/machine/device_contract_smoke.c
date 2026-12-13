@@ -327,7 +327,6 @@ extern IU32 SBBlockSize;
 extern IBOOL bExitAuto, bDspPaused;
 extern IBOOL bDspActive, SbAnswerDMAPosition, bWriteBurstStarted;
 extern IU32 PreviousWaveOutPos, DspNumberDmaQueries, DspVirtualInc;
-extern IU16 StartingDmaAddr, StartingDmaCount;
 static lib_u8 sb_pcm_bytes[65536];
 static lib_u32 sb_pcm_count, sb_pcm_budget;
 static lib_status sb_pcm_status = LIB_STATUS_OK;
@@ -1310,7 +1309,7 @@ static void verify_sb_completion(void)
         sb_progress_status = LIB_STATUS_OK;
         StopDspTransfer(TRUE);
     }
-    bDspActive = FALSE;
+    assert(!bDspActive);
 }
 
 static void verify_sb_dma_read_ports(void)
@@ -1323,16 +1322,15 @@ static void verify_sb_dma_read_ports(void)
         io_addr port = (io_addr)(channel * 2 + count);
         SbDmaChannel = (IU16)channel;
         SbInitializeDMA();
-        StartingDmaAddr = 0x12f0; StartingDmaCount = 0x1000;
-        outb(0x0c, 0); dma_word((io_addr)(channel * 2), StartingDmaAddr);
-        dma_word((io_addr)(channel * 2 + 1), StartingDmaCount);
+        outb(0x0c, 0); dma_word((io_addr)(channel * 2), 0x12f0);
+        dma_word((io_addr)(channel * 2 + 1), 0x1000);
         outb(0x0b, (half_word)(0x48 | channel | decrement * 0x20));
         outb(0x0a, (half_word)SbDmaChannel);
-        sb_pcm_budget = 0;
+        TimeConstant = 0xa6;
+        DspNumberDmaQueries = 0;
+        sb_pcm_budget = 1025;
         sb_start(0x400, 0);
-        DspVirtualInc = 64;
-        DspNumberDmaQueries = PreviousWaveOutPos = 0;
-        bDspActive = SbAnswerDMAPosition = bWriteBurstStarted = TRUE;
+        assert(bDspActive && SbAnswerDMAPosition && bWriteBurstStarted);
         outb(0x0c, 0);
         inb(port, &low);
         assert(DspNumberDmaQueries == 1);
@@ -1344,11 +1342,10 @@ static void verify_sb_dma_read_ports(void)
         outb(0x0c, 0); inb(0, &low); inb(0, &high);
         outb(0xd8, 0); inb(0xc4, &low); inb(0xc4, &high);
         assert(DspNumberDmaQueries == 1);
-        bDspActive = FALSE;
+        StopDspTransfer(TRUE);
         outb(0x0c, 0); inb(port, &low); inb(port, &high);
         assert(DspNumberDmaQueries == 1);
     }
-    SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
 }
 
 static void verify_sb_position(void)
@@ -1361,27 +1358,33 @@ static void verify_sb_position(void)
     for (decrement = 0; decrement != 2; ++decrement)
     for (small = 0; small != 2; ++small)
     for (automatic = 0; automatic != 2; ++automatic) {
-        StartingDmaAddr = decrement ? 0x0010 : 0xfff0;
-        StartingDmaCount = 0x1000;
-        outb(0x0c, 0); dma_word(2, StartingDmaAddr); dma_word(3, StartingDmaCount);
+        IU16 start = decrement ? 0x0010 : 0xfff0;
+        outb(0x0c, 0); dma_word(2, start); dma_word(3, 0x1000);
         outb(0x83, 2); outb(0x0b, (half_word)(0x49 | decrement * 0x20));
         outb(0x0a, (half_word)SbDmaChannel);
         StopDspTransfer(TRUE); TimeConstant = 0xa6;
-        sb_pcm_budget = 0;
-        sb_start(small ? 0xff : 0x400, automatic);
-        DspVirtualInc = small ? 16 : 64;
-        PreviousWaveOutPos = DspNumberDmaQueries = 0;
-        bDspActive = FALSE; SbAnswerDMAPosition = bWriteBurstStarted = TRUE;
+        DspNumberDmaQueries = 0;
+        sb_pcm_budget = 256;
+        sb_start(0xff, automatic);
+        assert(bWriteBurstStarted && !SbAnswerDMAPosition);
         SbGetDMAPosition();
-        bDspActive = TRUE; SbAnswerDMAPosition = FALSE;
-        SbGetDMAPosition();
-        SbAnswerDMAPosition = TRUE; bWriteBurstStarted = FALSE;
+        assert(DspNumberDmaQueries == 0);
+        sb_pcm_budget = 7;
+        sb_start(small ? 0x100 : 0x400, automatic);
+        assert(SbAnswerDMAPosition && !bWriteBurstStarted);
         SbGetDMAPosition();
         assert(DspNumberDmaQueries == 0);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
-        assert((actual_address & 0xffff) == StartingDmaAddr && actual_count == 0x1000);
-        bWriteBurstStarted = TRUE;
-        for (i = 0; i != 100; ++i) SbGetDMAPosition();
+        assert((actual_address & 0xffff) == start && actual_count == 0x1000);
+        sb_pcm_budget = 1025;
+        assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted);
+        SbGetDMAPosition();
+        SbGetDMAPosition();
+        dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
+        assert(actual_address == (small ? (decrement ? 0x2fff0 : 0x20010)
+                                       : (decrement ? 0x2ff90 : 0x20070)));
+        assert(actual_count == (small ? 0x0fe0 : 0x0f80));
+        for (i = 2; i != 100; ++i) SbGetDMAPosition();
         assert(DspNumberDmaQueries == 100);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address >> 16) == 2);
@@ -1395,7 +1398,7 @@ static void verify_sb_position(void)
             assert(PreviousWaveOutPos == (automatic ? 0u : 100u));
         }
     }
-    bDspActive = SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
+    StopDspTransfer(TRUE);
 }
 
 static void verify_sb_dma(void)
