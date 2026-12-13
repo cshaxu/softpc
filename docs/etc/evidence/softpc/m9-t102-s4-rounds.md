@@ -5939,3 +5939,41 @@ SHA-256 `0a425caff647d73e582cd93d2d8b4afb55e85ac5450eaa66339c3af3cf696f23`. Exis
 and `b901075706f3284da1f70009d37cd8ab97455c051d018677e9fbf385493513ec`.
 545 necessary, 39 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks DSP rate ownership, transfer preparation and XP wave format.
+
+## Round 127: DSP rate ownership
+
+Nine frozen sites in nt_sbdsp.c. XP initializes and resets
+WaveFormat.wf.nSamplesPerSec. Use that storage directly, with
+the existing archive field. The requested time constant can
+change before a transfer ends. Capture after D3 shows the
+pending D3 alongside the active 11025. Keep the XP FFFF
+sentinel when no new request exists. A failed ordinary rate
+change retains the old stream and status. Full reset clears
+the XP format even on teardown failure, which stops execution.
+Detached retry closes the stream regardless of the rate field.
+
+On both CPUs the original SetWaveFormat path enters
+TestWaveFormat via the unbound OpenProc and fails. The Lib
+output owner handles actual device negotiation. The peer also
+has an executor rate variable, but its separate WinMM path
+writes WaveFormat. Verify that ownership before sharing this
+change. Group scheduling and preparation before first use.
+The scheduling callback references its scheduler, so its
+prototype is still needed. Moving the XP process function
+and hook definitions would instead disturb unrelated XP text.
+
+Both CPUs pass commands, DMA and archive before and after.
+The initial fixture experiment changed the rate just before
+a repeated same-rate request and broke that test on both.
+Observe the existing rate-change request instead. At the
+real auto-init EOI, updating before capture changes 11025 to
+22050. Removing preparation fails the new check on both
+CPUs. The paired version covers both transfer directions. The wire format stays SCPQ.
+
+Compat and other non-mirror production unchanged. Tests +8.
+479 paths, 83 different, +2655/-3272 in 796 U0 and 577 U3 give 5927 lines. Effective 790 U0, +2655/-2305 or 4960 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `eeb028d7d9219526578213b926e4842c4cc534a98ae669b7fc14c7458fdb5c9a`. Existing INIs and snapshots unchanged.
+550 necessary, 34 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks guest DMA pause and residual return statements.

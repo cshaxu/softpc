@@ -652,3 +652,7 @@ SCPP removes five bytes from each snapshot.
 Round 126 [Sound snapshot counts](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-126-sound-snapshot-counts)
 reconstructs MIDI and DMA counts from saved positions.
 SCPQ omits six more bytes per image.
+
+Round 127 [DSP rate ownership](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-127-dsp-rate-ownership)
+reuses XP WaveFormat for the active sample rate and removes
+two private forward declarations.

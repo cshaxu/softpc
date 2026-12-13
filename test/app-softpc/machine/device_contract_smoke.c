@@ -553,6 +553,11 @@ static void verify_sb_output(void)
     assert(DspGetStatus() == LIB_STATUS_OK && sb_open_calls == opens);
     sb_close_status = LIB_STATUS_IO_ERROR;
     DspWrite(DSP_SET_SAMPLE_RATE); DspWrite(0xd3);
+    {
+        softpc_device_sb_dsp_state pending;
+        assert(softpc_device_snapshot_capture_sb_dsp(&pending));
+        assert(pending.TimeConstant == 0xd3 && pending.DspOutputRate == 11025);
+    }
     sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_IO_ERROR);
     assert(sb_output_rate == 11025 && sb_open_calls == opens);
@@ -659,7 +664,10 @@ static void verify_sb_transfer(void)
         assert(sb_pcm_count == 32); /* IRQ alone does not capture another block. */
         host_EOI_hook(SbInterrupt, -1);
         assert(sb_pcm_count == 32 && !bWriteBurstStarted);
+        DspWrite(DSP_SET_SAMPLE_RATE); DspWrite(0xd3);
+        assert(sb_output_rate == 11025);
         verify_sb_interrupt(0); /* Actual PIC acknowledge + EOI starts block two. */
+        assert(sb_output_rate == 22050);
         assert(sb_pcm_count == 64 && bWriteBurstStarted);
         for (i = 32; i != 64; ++i) assert(sb_pcm_bytes[i] == i);
         DspWrite(DSP_PAUSE_DMA);
