@@ -19,7 +19,6 @@
 
 #include "insignia.h"
 #include "host_def.h"
-#undef BIGWIN
 
 #include "xt.h"
 #include "gvi.h"
@@ -67,9 +66,15 @@ extern char *image_buffer;
 static unsigned int cga_med_graph_hi_nyb[256];
 static unsigned int cga_med_graph_lo_nyb[256];
 #ifdef BIGWIN
-#error "Unsupported SoftPC mirror configuration: BIGWIN"
+static unsigned int cga_med_graph_hi_lut_big[256];
+static unsigned int cga_med_graph_mid_lut_big[256];
+static unsigned int cga_med_graph_lo_lut_big[256];
+
+static unsigned int cga_med_graph_lut4_huge[256];
+static unsigned int cga_med_graph_lut3_huge[256];
+static unsigned int cga_med_graph_lut2_huge[256];
+static unsigned int cga_med_graph_lut1_huge[256];
 #endif
-#line 118
 
 /*
  *  cga_graph_inc_val depends on whether data is interleaved ( EGA/VGA )
@@ -177,9 +182,32 @@ void nt_init_cga_colour_med_graph()
                                         | ( byte2 << 8 ) | byte2;
 
 #ifdef BIGWIN
-#error "Unsupported SoftPC mirror configuration: BIGWIN"
+                        cga_med_graph_hi_lut_big[i]
+                                = ( byte3 << 24 ) | ( byte4 << 16)
+                                        | ( byte4 << 8 ) | byte4;
+                        cga_med_graph_mid_lut_big[i]
+                                = ( byte2 << 24) | ( byte2 << 16 )
+                                        | ( byte3 << 8 ) | byte3;
+                        cga_med_graph_lo_lut_big[i]
+                                = ( byte1 << 24 ) | ( byte1 << 16)
+                                        | ( byte1 << 8 ) | byte2;
+
+                        cga_med_graph_lut4_huge[i]
+                                = ( byte4 << 24 ) | ( byte4 << 16)
+                                        | ( byte4 << 8 ) | byte4;
+
+                        cga_med_graph_lut3_huge[i]
+                                = ( byte3 << 24 ) | ( byte3 << 16)
+                                        | ( byte3 << 8 ) | byte3;
+
+                        cga_med_graph_lut2_huge[i]
+                                = ( byte2 << 24 ) | ( byte2 << 16)
+                                        | ( byte2 << 8 ) | byte2;
+
+                        cga_med_graph_lut1_huge[i]
+                                = ( byte1 << 24 ) | ( byte1 << 16)
+                                        | ( byte1 << 8 ) | byte1;
 #endif /* BIGWIN */
-#line 325
 #endif /* LITTLEND */
 
                 }
@@ -239,9 +267,9 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
     ScreenY = ScreenY / get_host_char_height();
 #endif
 
-    if (ScreenX < 0 || ScreenY < 0 ||
-        !softpc_standalone_text_prepare(now_width, now_height))
+    if (ScreenX < 0 || !softpc_standalone_text_prepare(now_width, now_height))
         return;
+#line 383
 
     /*:: Clip requested re-paint region to currently selected console buffer */
 
@@ -475,9 +503,94 @@ void nt_cga_colour_med_graph_big(int offset, int screen_x, int screen_y,
                                  int len, int height)
 {
 #ifdef BIGWIN
-#error "Unsupported SoftPC mirror configuration: BIGWIN"
+    UTINY       *intelmem_ptr;
+    ULONG       *graph_ptr;
+    LONG         local_len,
+                 bytes_per_scanline,
+                 longs_per_scanline;
+    ULONG	 inc;
+    SMALL_RECT   rect;
+
+    sub_note_trace5(CGA_HOST_VERBOSE,
+              "nt_cga_colour_med_graph_big off=%d x=%d y=%d len=%d height=%d\n",
+                    offset, screen_x, screen_y, len, height);
+
+    /*
+    ** Tim Jan 93, rapid mode changes cause mismatch between update and
+    ** paint rountines. Ignore paint request when invalid parameter
+    ** causes crash.
+    */
+    if( screen_y > 400 ){
+	assert1( NO, "VDM: med gfx big rejected y=%d\n", screen_y );
+	return;
+    }
+
+    /*
+    ** Tim September 92, bounce call if handle to screen buffer is null.
+    ** This can happen when VDM session is about to suspend, buffer has
+    ** been closed, but still get a paint request.
+    */
+    if( sc.ScreenBufHandle == (HANDLE)NULL ){
+	assert0( NO, "VDM: rejected paint request due to NULL handle" );
+	return;
+    }
+
+    /* Clip to window */
+    height = 1;
+    if (len > 80)
+	len = 80;
+
+    bytes_per_scanline = BYTES_PER_SCANLINE(sc.ConsoleBufInfo.lpBitMapInfo);
+    longs_per_scanline = LONGS_PER_SCANLINE(sc.ConsoleBufInfo.lpBitMapInfo);
+    inc = offset & 1 ? 3 : 1;
+    intelmem_ptr = get_screen_ptr(offset);
+    graph_ptr = (ULONG *) ((UTINY *) sc.ConsoleBufInfo.lpBitMap +
+                           SCALE(screen_y * bytes_per_scanline + screen_x));
+    local_len = len;
+
+    /* Grab the mutex. */
+    GrabMutex(sc.ConsoleBufInfo.hMutex);
+
+    do
+    {
+        *(graph_ptr + 2 * longs_per_scanline) =
+            *(graph_ptr + longs_per_scanline) =
+            *graph_ptr =
+            cga_med_graph_hi_lut_big[*intelmem_ptr];
+        graph_ptr++;
+
+        *(graph_ptr + 2 * longs_per_scanline) =
+            *(graph_ptr + longs_per_scanline) =
+            *graph_ptr =
+            cga_med_graph_mid_lut_big[*intelmem_ptr];
+        graph_ptr++;
+
+        *(graph_ptr + 2 * longs_per_scanline) =
+            *(graph_ptr + longs_per_scanline) =
+            *graph_ptr =
+            cga_med_graph_lo_lut_big[*intelmem_ptr];
+        graph_ptr++;
+
+        intelmem_ptr += inc;
+        inc ^= 2;
+    }
+    while( --local_len );
+
+    /* Release the mutex. */
+    RelMutex(sc.ConsoleBufInfo.hMutex);
+
+    /* Display the new image. */
+    rect.Left = SCALE(screen_x);
+    rect.Top = SCALE(screen_y);
+    rect.Right = rect.Left + SCALE(len << 3) - 1;
+    rect.Bottom = rect.Top + SCALE(height << 1) - 1;
+
+    if( sc.ScreenBufHandle )
+	if (!InvalidateConsoleDIBits(sc.ScreenBufHandle, &rect))
+		assert1( NO, "VDM: InvalidateConsoleDIBits() error:%#x",
+			 GetLastError() );
+        //DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
 #endif /* BIGWIN */
-#line 741
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -488,9 +601,100 @@ void nt_cga_colour_med_graph_huge(int offset, int screen_x, int screen_y,
                                   int len, int height)
 {
 #ifdef BIGWIN
-#error "Unsupported SoftPC mirror configuration: BIGWIN"
+    UTINY       *intelmem_ptr;
+    ULONG       *graph_ptr;
+    LONG         local_len,
+                 bytes_per_scanline,
+                 longs_per_scanline;
+    ULONG	 inc;
+    SMALL_RECT   rect;
+
+    sub_note_trace5(CGA_HOST_VERBOSE,
+             "nt_cga_colour_med_graph_huge off=%d x=%d y=%d len=%d height=%d\n",
+                    offset, screen_x, screen_y, len, height );
+
+    /*
+    ** Tim Jan 93, rapid mode changes cause mismatch between update and
+    ** paint rountines. Ignore paint request when invalid parameter
+    ** causes crash.
+    */
+    if( screen_y > 400 ){
+	assert1( NO, "VDM: med gfx huge rejected y=%d\n", screen_y );
+	return;
+    }
+
+    /*
+    ** Tim September 92, bounce call if handle to screen buffer is null.
+    ** This can happen when VDM session is about to suspend, buffer has
+    ** been closed, but still get a paint request.
+    */
+    if( sc.ScreenBufHandle == (HANDLE)NULL ){
+	assert0( NO, "VDM: rejected paint request due to NULL handle" );
+	return;
+    }
+
+    /* Clip to window */
+    height = 1;
+    if (len > 80)
+	len = 80;
+
+    bytes_per_scanline = BYTES_PER_SCANLINE(sc.ConsoleBufInfo.lpBitMapInfo);
+    longs_per_scanline = LONGS_PER_SCANLINE(sc.ConsoleBufInfo.lpBitMapInfo);
+    inc = offset & 1 ? 3 : 1;
+    intelmem_ptr = get_screen_ptr(offset);
+    graph_ptr = (ULONG *) ((UTINY *) sc.ConsoleBufInfo.lpBitMap +
+                           SCALE(screen_y * bytes_per_scanline + screen_x));
+    local_len = len;
+
+    /* Grab the mutex. */
+    GrabMutex(sc.ConsoleBufInfo.hMutex);
+
+    do
+    {
+        *(graph_ptr + 3 * longs_per_scanline) =
+            *(graph_ptr + 2 * longs_per_scanline) =
+            *(graph_ptr + longs_per_scanline) =
+            *graph_ptr = cga_med_graph_lut4_huge[*intelmem_ptr];
+        graph_ptr++;
+
+        *(graph_ptr + 3 * longs_per_scanline) =
+            *(graph_ptr + 2 * longs_per_scanline) =
+            *(graph_ptr + longs_per_scanline) =
+            *graph_ptr = cga_med_graph_lut3_huge[*intelmem_ptr];
+        graph_ptr++;
+
+        *(graph_ptr + 3 * longs_per_scanline) =
+            *(graph_ptr + 2 * longs_per_scanline) =
+            *(graph_ptr + longs_per_scanline) =
+            *graph_ptr = cga_med_graph_lut2_huge[*intelmem_ptr];
+        graph_ptr++;
+
+        *(graph_ptr + 3 * longs_per_scanline) =
+            *(graph_ptr + 2 * longs_per_scanline) =
+            *(graph_ptr + longs_per_scanline) =
+            *graph_ptr = cga_med_graph_lut1_huge[*intelmem_ptr];
+        graph_ptr++;
+
+        intelmem_ptr += inc;
+        inc ^= 2;
+    }
+    while(--local_len);
+
+    /* Release the mutex. */
+    RelMutex(sc.ConsoleBufInfo.hMutex);
+
+    /* Display the new image. */
+    rect.Left = SCALE(screen_x);
+    rect.Top = SCALE(screen_y);
+    rect.Right = rect.Left + SCALE(len << 3) - 1;
+    rect.Bottom = rect.Top + SCALE(height << 1) - 1;
+
+    if( sc.ScreenBufHandle )
+	if (!InvalidateConsoleDIBits(sc.ScreenBufHandle, &rect))
+		assert1( NO, "VDM: InvalidateConsoleDIBits() error:%#x",
+			 GetLastError() );
+        //DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
 #endif /* BIGWIN */
-#line 845
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -578,9 +782,82 @@ void nt_cga_colour_hi_graph_big(int offset, int screen_x, int screen_y,
                                 int len, int height)
 {
 #ifdef BIGWIN
-#error "Unsupported SoftPC mirror configuration: BIGWIN"
+    register char   *intelmem,
+                    *bufptr;
+    register int    i;
+    char            *buffer;
+    int             bytes_per_scanline;
+    SMALL_RECT      rect;
+
+    sub_note_trace5(CGA_HOST_VERBOSE,
+              "nt_cga_colour_hi_graph_big off=%d x=%d y=%d len=%d height=%d\n",
+                    offset, screen_x, screen_y, len, height );
+    /*
+    ** Tim September 92, bounce call if handle to screen buffer is null.
+    ** This can happen when VDM session is about to suspend, buffer has
+    ** been closed, but still get a paint request.
+    */
+    if( sc.ScreenBufHandle == (HANDLE)NULL ){
+	assert0( NO, "VDM: rejected paint request due to NULL handle" );
+	return;
+    }
+
+    /* Clip to window */
+    height = 1;
+    if (len > 80)
+	len = 80;
+
+    /*
+     * In this mode each byte becomes 12 bits (1.5 screen size) so if screen_x
+     * is on an odd byte boundary the resulting bitmap starts on a half-byte
+     * boundary. To avoid this set screen_x to the previous even byte.
+     */
+    if (screen_x & 8)
+    {
+        screen_x -= 8;
+        offset -= CGA_GRAPH_INCVAL;
+        len++;
+    }
+
+    /* `len' must be even for `high_stretch3' to work. */
+    if (len & 1)
+        len++;
+
+    bytes_per_scanline = BYTES_PER_SCANLINE(sc.ConsoleBufInfo.lpBitMapInfo);
+    bufptr = buffer = (char *) sc.ConsoleBufInfo.lpBitMap +
+                      SCALE(screen_y * bytes_per_scanline + (screen_x >> 3));
+    intelmem = (char *) get_screen_ptr(offset);
+
+    /* Grab the mutex. */
+    GrabMutex(sc.ConsoleBufInfo.hMutex);
+
+    for(i = len; i > 0; i--)
+    {
+        *bufptr = *intelmem;
+        intelmem += CGA_GRAPH_INCVAL;
+        bufptr++;
+    }
+
+    high_stretch3((unsigned char *) buffer, len);
+
+    memcpy(buffer + bytes_per_scanline, buffer, SCALE(len));
+    memcpy(buffer + 2 * bytes_per_scanline, buffer, SCALE(len));
+
+    /* Release the mutex. */
+    RelMutex(sc.ConsoleBufInfo.hMutex);
+
+    /* Display the new image. */
+    rect.Left = SCALE(screen_x);
+    rect.Top = SCALE(screen_y);
+    rect.Right = rect.Left + SCALE(len << 3) - 1;
+    rect.Bottom = rect.Top + SCALE(height << 1) - 1;
+
+    if( sc.ScreenBufHandle )
+	if (!InvalidateConsoleDIBits(sc.ScreenBufHandle, &rect))
+		assert1( NO, "VDM: InvalidateConsoleDIBits() error:%#x",
+			 GetLastError() );
+        //DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
 #endif /* BIGWIN */
-#line 1008
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -591,9 +868,67 @@ void nt_cga_colour_hi_graph_huge(int offset, int screen_x, int screen_y,
                                  int len, int height )
 {
 #ifdef BIGWIN
-#error "Unsupported SoftPC mirror configuration: BIGWIN"
+    register char   *intelmem,
+                    *bufptr;
+    char            *buffer;
+    register int    i;
+    int             bytes_per_scanline;
+    SMALL_RECT      rect;
+
+    sub_note_trace5(CGA_HOST_VERBOSE,
+              "nt_cga_colour_hi_graph_huge off=%d x=%d y=%d len=%d height=%d\n",
+                    offset, screen_x, screen_y, len, height );
+    /*
+    ** Tim September 92, bounce call if handle to screen buffer is null.
+    ** This can happen when VDM session is about to suspend, buffer has
+    ** been closed, but still get a paint request.
+    */
+    if( sc.ScreenBufHandle == (HANDLE)NULL ){
+	assert0( NO, "VDM: rejected paint request due to NULL handle" );
+	return;
+    }
+
+    /* Clip to window */
+    height = 1;
+    if (len > 80)
+	len = 80;
+
+    bytes_per_scanline = BYTES_PER_SCANLINE(sc.ConsoleBufInfo.lpBitMapInfo);
+    intelmem = (char *) get_screen_ptr(offset);
+    bufptr = buffer = (char *) sc.ConsoleBufInfo.lpBitMap +
+                      SCALE(screen_y * bytes_per_scanline + (screen_x >> 3));
+
+    /* Grab the mutex. */
+    GrabMutex(sc.ConsoleBufInfo.hMutex);
+
+    for( i = len; i > 0; i-- )
+    {
+        *bufptr = *intelmem;
+        intelmem += CGA_GRAPH_INCVAL;
+        bufptr++;
+    }
+
+    high_stretch4((unsigned char *) buffer, len);
+
+    memcpy(buffer + bytes_per_scanline, buffer, SCALE(len));
+    memcpy(buffer + 2 * bytes_per_scanline, buffer, SCALE(len));
+    memcpy(buffer + 3 * bytes_per_scanline, buffer, SCALE(len));
+
+    /* Release the mutex. */
+    RelMutex(sc.ConsoleBufInfo.hMutex);
+
+    /* Display the new image. */
+    rect.Left = SCALE(screen_x);
+    rect.Top = SCALE(screen_y);
+    rect.Right = rect.Left + SCALE(len << 3) - 1;
+    rect.Bottom = rect.Top + SCALE(height << 1) - 1;
+
+    if( sc.ScreenBufHandle )
+	if (!InvalidateConsoleDIBits(sc.ScreenBufHandle, &rect))
+		assert1( NO, "VDM: InvalidateConsoleDIBits() error:%#x",
+			 GetLastError() );
+        //DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
 #endif /* BIGWIN */
-#line 1079
 }
 
 #ifdef MONITOR

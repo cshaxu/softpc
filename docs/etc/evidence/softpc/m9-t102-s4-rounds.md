@@ -5434,3 +5434,36 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `1a2d2d73cdf875280ac16c9f3673b0240e2abd0553edf4a9b51666d9b48b160c`. Existing INIs and snapshots unchanged.
 468 necessary, 126 pending, 95 restored, 6 excluded and 202 temporary identities.
 Next review checks the CGA build boundary and text addressing.
+
+## Round 112: CGA and text
+
+Nine sites in two files. Reversing the undef alone encounters six
+BIGWIN exclusions. Restore their exact XP bodies together, as in
+NTVDM64. Check all six original line ranges, remove obsolete line
+resets and retain the BIGEND rejection (negative compile on both
+CPUs). The additional seven tables initialize once for CGA color.
+Compat supplies scale 2. Modes 04 and 05 use the standard painter.
+The large painters have no runtime selection at that scale.
+
+CRTC start 8 and cursor 7 give a visible cursor at -1,0. Hiding it
+repaints the old location at plane offset 28. Negative rows already
+hide the cursor, and host scrolling returns false. Other text updates
+start at nonnegative rows. At four scan lines per character a mode 3
+change needs 80 by 100. Instrumentation on both CPUs shows 80 by 50
+after resizeWindow clips. Keep preparation at paint time. Two timer
+events did not suffice for this transition, so sample after ten.
+The standalone geometry fixture alone did not prove this need.
+
+XP raw addressing alone and the paired XP text copy both fail the
+cell comparison including padded rows. XP medium CGA start and step
+each fail the incremental comparison. Fixing the generic pointer
+would rescale physical offsets in other modes. The peer also uses
+the dedicated pair conversion. Keep the trace call arity local.
+
+Compat and other production outside the mirror unchanged. Tests +28.
+479 paths, 83 different, +2712/-3326 in 800 U0 and 581 U3 give 6038 lines. Effective 794 U0, +2712/-2359 or 5071 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `316f3558e44cd4a34e189c70027708c2ddb8914cd28b30b9e3573dd6a5928827`. Existing INIs and snapshots unchanged.
+476 necessary, 117 pending, 96 restored, 6 excluded and 202 temporary identities.
+Next review checks EGA painter bounds and panning.

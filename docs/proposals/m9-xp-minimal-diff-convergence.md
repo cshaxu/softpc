@@ -592,3 +592,7 @@ the XP default table loader. V86 text height still requires guest reads.
 Round 111 [VGA scanout](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-111-vga-scanout)
 derives the display chain bit once and restores XP stride and
 wrap predicates. Exercise packed mode and CPU odd/even together.
+
+Round 112 [CGA and text](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-112-cga)
+restores XP BIGWIN selection and removes the redundant negative
+row test. Preserve cursor and surface handling demonstrated by CRTC writes.

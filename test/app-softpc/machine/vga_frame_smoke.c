@@ -1650,6 +1650,32 @@ static void verify_text_bios_aperture(void)
     video_pc_high_regen = 0xbffff;
 }
 
+static void verify_text_cursor_and_resize(void)
+{
+    extern LONG dirty_curs_offs, dirty_curs_x, dirty_curs_y;
+    unsigned long columns, rows;
+
+    c_setAH(0); c_setAL(3); BIOS[0x42u]();
+    host_timer_event(); host_timer_event();
+    outb(0x3d4, 0x0d); outb(0x3d5, 8);
+    outb(0x3d4, 0x0f); outb(0x3d5, 7);
+    outb(0x3d4, 0x0a); outb(0x3d5, 14);
+    outb(0x3d4, 0x0b); outb(0x3d5, 15);
+    assert(is_cursor_visible() && get_cur_x() == -1 && !get_cur_y());
+    setVideodirty_total(20001);
+    ega_text_update();
+    assert(dirty_curs_offs == 28 && dirty_curs_x == -1 && !dirty_curs_y);
+    outb(0x3d4, 0x0a); outb(0x3d5, 0x2e);
+    setVideodirty_total(1);
+    ega_text_update();
+    assert(dirty_curs_offs == -1);
+
+    outb(0x3d4, 9); outb(0x3d5, 3);
+    for (int i = 0; i < 10; ++i) host_timer_event();
+    assert(softpc_standalone_text_surface_geometry(&columns, &rows));
+    assert(columns == 80 && rows == 100);
+}
+
 static void verify_text_plane_handoff(void)
 {
     extern void outb(io_addr port, half_word value);
@@ -2722,6 +2748,7 @@ static void verify_chain2_cga_shadow(void)
     c_setAH(0); c_setAL(4);
     BIOS[0x42]();
     host_timer_event(); host_timer_event();
+    assert(get_screen_scale() == 2 && paint_screen == nt_cga_colour_med_graph_std);
     unsigned char *planes = get_screen_ptr(0);
     paint_screen = (void (*)())cga_shadow_paint;
     for (unsigned i = 0; i < 8192; ++i) {
@@ -3191,6 +3218,7 @@ int main(void)
     verify_chain2_cga_shadow();
     verify_bios_cga_pixel_handoff();
     verify_text_bios_aperture();
+    verify_text_cursor_and_resize();
     verify_text_plane_handoff();
     verify_bios_chain2_writers();
     verify_chain2_dirty_entries();
