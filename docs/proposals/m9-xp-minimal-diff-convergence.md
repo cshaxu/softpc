@@ -524,3 +524,7 @@ counter to suppress interpolated wraps.
 Round 94 [PIT snapshot state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-94-pit-snapshot-state)
 reuses initialized PIT clocks and drops transient or unused
 state from both SCPF snapshots while retaining the live IRQ backlog.
+
+Round 95 [DMA controller contracts](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-95-dma-controller-contracts)
+tests channel two through real format and readback and
+distinguishes fixed production channels from wider controller contracts.

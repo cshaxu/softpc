@@ -222,7 +222,7 @@ int main(void)
     unsigned int attempts;
     FDC_CMD_BLOCK format_command[MAX_COMMAND_LEN] = { 0 };
     FDC_RESULT_BLOCK format_result[MAX_RESULT_LEN] = { 0 };
-    unsigned char format_ids[4] = { 0u, 0u, 1u, 2u };
+    unsigned char format_ids[4] = { 0u, 0u, 2u, 2u };
 
     write_floppy(path);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
@@ -335,14 +335,28 @@ int main(void)
     assert(get_r0_ST0(format_result) == 0u);
     assert(get_r0_ST1(format_result) == 0u);
     assert(get_r0_ST2(format_result) == 0u);
-    program_dma_read();
+    /* Decrement through offset zero on channel 2. The final CHRN byte
+       wraps to ffff within the same DMA page. */
+    {
+        const unsigned char reversed[] = { 1u, 0u, 0u };
+        assert(softpc_machine_write_physical(machine, 0x40000u, reversed,
+            sizeof(reversed)) == SOFTPC_MACHINE_OK);
+        assert(softpc_machine_write_physical(machine, 0x4ffffu, &format_ids[3],
+            1u) == SOFTPC_MACHINE_OK);
+        program_dma_write(2u, 3u);
+        outb(0x81u, 4u);
+        outb(0x0bu, 0x6au);
+        assert(gfi_fdc_command(format_command, format_result) == SUCCESS);
+        assert(get_r0_ST0(format_result) == 0u);
+    }
+    program_dma_read_multi();
     fdc_write(FDC_READ_DATA);
     fdc_write(0x00u);
     fdc_write(0x00u);
     fdc_write(0x00u);
     fdc_write(0x01u);
     fdc_write(0x02u);
-    fdc_write(0x01u);
+    fdc_write(0x02u);
     fdc_write(0x1bu);
     fdc_write(0xffu);
     for (attempts = 0u; attempts < 4u; ++attempts) {
@@ -354,6 +368,9 @@ int main(void)
     assert(result == 0u);
     fdc_drain_data_result();
     assert(softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
+        SOFTPC_MACHINE_OK);
+    assert(byte == 0xe5u);
+    assert(softpc_machine_read_physical(machine, 0x800u, &byte, 1u) ==
         SOFTPC_MACHINE_OK);
     assert(byte == 0xe5u);
     softpc_machine_destroy(machine);

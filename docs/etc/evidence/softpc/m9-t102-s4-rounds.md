@@ -4725,3 +4725,43 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `9d220286a08f55eadaa88617321d099eaa0fed831b6a8af536cb2e3367380092`. Existing INIs unchanged.
 396 necessary, 214 pending, 89 restored, 6 excluded and 192 temporary identities.
 Next review checks DMA channel decoding, wrap and transfer width.
+
+## Round 95: DMA controller contracts
+
+Thirteen sites in at_dma.c and dma.h. XP guards the adapter accessor
+under NTVDM. Removing its object definition from a private machine
+archive leaves nt_sbdsp and archive unresolved on both CPUs. The
+selected accessor keeps the XP body. Direct global exposure changes
+the original DSP call and bypasses the API. Enabling NTVDM would
+select an unrelated environment. No second controller in Compat.
+
+For an active burst the low address read samples the DSP and updates
+the DMA registers. XP compares port 2 to channel 1 and misses that
+sample. Independently restoring the count comparison passes with
+VSB_DMA_CHANNEL 1 (port 3) but fails on channel 3 (port 7, XP
+expects 5). A shared caller cannot remap these ports without
+misdirecting the actual controller read. Retain the paired decoding
+pending the scope decision on non-default devices.
+
+On both CPUs the real GFI writes sector two from a forward list
+then formats sector one from offsets 2, 1, 0, ffff on page four.
+XP split omits zero, command dispatch succeeds but ST0 reports
+failure. Independently restoring the XP read group increments the
+wrong side and decrements the output pointer. Even when ST0 passes,
+readback lacks the expected filler. Check both sectors. A paired
+byte-only candidate with d++ and s-- passes FDC but fails the word
+read matrix. XP write alone fails word memory comparison. A word
+must preserve lane order while stepping down two bytes. The two
+prototypes, two calls, two definitions and two loop bodies propagate
+the unit from do_transfer without shared state. Only the floppy
+uses dma_request in this product. Do not silently drop the secondary
+controller contract or count it as proven product usage. NTVDM64
+uses the same decode, split and unit-aware copies.
+
+Mirror and other production unchanged. Tests +20/-3.
+479 paths, 85 different, +2886/-3350 in 807 U0 and 585 U3 give 6236 lines. Effective 801 U0, +2886/-2383 or 5269 lines. No U0 or line reduction.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `2e7c91fa21663ceb1cb1a59b5e06ab80bc5609ab10171ebe2dafa6c15d6e6124`. Existing INIs and snapshots unchanged.
+400 necessary, 201 pending, 89 restored, 6 excluded and 201 temporary identities.
+Next review traces PIC hook state, ICW sequence and delayed IRQs.
