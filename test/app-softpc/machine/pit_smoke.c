@@ -79,6 +79,16 @@ static void verify_read_only_time(softpc_machine *machine,
     assert(divisor != 1u || mode == 0u || after.active_interrupt_event);
     if (after.active_interrupt_event) {
         unsigned int before_dispatch = irq_requests;
+        before = after;
+        before.active_interrupt_event = 0;
+        before.more_timer_multiple = before.timer_multiple_delay = 0;
+        assert(softpc_device_snapshot_restore_pit(&before));
+        outb(0x43u, 0x80u);
+        assert(softpc_device_snapshot_restore_pit(&after));
+        softpc_device_snapshot_capture_pit(&before);
+        assert(before.active_interrupt_event == after.active_interrupt_event);
+        assert(before.more_timer_multiple == after.more_timer_multiple);
+        assert(before.timer_multiple_delay == after.timer_multiple_delay);
         c_cpu_q_ev_set_count(0);
         dispatch_q_event();
         softpc_device_snapshot_capture_pit(&after);

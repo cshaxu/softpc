@@ -37,8 +37,7 @@ enum {
 };
 
 enum {
-    SOFTPC_DEVICE_QUEUE_TIMER_CLEAR_TOO_SOON = 1,
-    SOFTPC_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS,
+    SOFTPC_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS = 2,
     SOFTPC_DEVICE_QUEUE_RTC_PERIODIC,
     SOFTPC_DEVICE_QUEUE_RTC_ALARM,
     SOFTPC_DEVICE_QUEUE_RTC_SYNC,
@@ -351,21 +350,15 @@ typedef struct softpc_device_pit_counter_state {
     int32_t microtick, time_frig;
     uint16_t saved_count;
     int32_t guesses_per_host_tick, guesses_so_far;
-    uint32_t delay;
     int32_t trigger;
-    uint16_t gate, clock;
-    int32_t waveform_low, waveform_high, waveform_period;
+    uint16_t gate;
+    int32_t waveform_low, waveform_high;
     int32_t waveform_start_level, waveform_repeats;
 } softpc_device_pit_counter_state;
 
 typedef struct softpc_device_pit_state {
     softpc_device_pit_counter_state counter[SOFTPC_DEVICE_PIT_COUNTER_COUNT];
-    int32_t current_counter;
-    int32_t ticks_blocked, timer_interrupt_enabled;
-    int32_t time_lock, need_tick;
-    int32_t too_soon_after_previous, ticks_lost_this_time;
-    uint32_t instructions_per_tick, adjusted_instructions_per_tick;
-    uint32_t real_mode_instruction_limit, adjusted_real_mode_tick_limit;
+    int32_t timer_interrupt_enabled;
     uint32_t maximum_backlog, more_timer_multiple, timer_multiple_delay;
     int32_t active_interrupt_event;
 } softpc_device_pit_state;

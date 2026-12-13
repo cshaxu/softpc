@@ -39,7 +39,6 @@ struct softpc_device_archive {
 };
 
 /* Legacy base_def.h erases const. The mirror bindings use GCC __const__. */
-extern Q_CALLBACK_FN const softpc_event_timer_clear_too_soon;
 extern Q_CALLBACK_FN const softpc_event_timer_multiple_interrupts;
 extern Q_CALLBACK_FN const softpc_event_rtc_periodic;
 extern Q_CALLBACK_FN const softpc_event_rtc_alarm;
@@ -53,7 +52,6 @@ extern Q_CALLBACK_FN const softpc_event_sb_completion;
 extern Q_CALLBACK_FN const softpc_event_delayed_irq;
 
 static Q_CALLBACK_FN const *const queue_callbacks[] = {
-    [SOFTPC_DEVICE_QUEUE_TIMER_CLEAR_TOO_SOON] = &softpc_event_timer_clear_too_soon,
     [SOFTPC_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS] = &softpc_event_timer_multiple_interrupts,
     [SOFTPC_DEVICE_QUEUE_RTC_PERIODIC] = &softpc_event_rtc_periodic,
     [SOFTPC_DEVICE_QUEUE_RTC_ALARM] = &softpc_event_rtc_alarm,
@@ -691,20 +689,14 @@ static const softpc_device_wire_field pit_counter_fields[] = {
     DEVICE_U32(softpc_device_pit_counter_state, freeze_counter), DEVICE_U32(softpc_device_pit_counter_state, last_ticks),
     DEVICE_U32(softpc_device_pit_counter_state, microtick), DEVICE_U32(softpc_device_pit_counter_state, time_frig),
     DEVICE_U16(softpc_device_pit_counter_state, saved_count), DEVICE_U32(softpc_device_pit_counter_state, guesses_per_host_tick),
-    DEVICE_U32(softpc_device_pit_counter_state, guesses_so_far), DEVICE_U32(softpc_device_pit_counter_state, delay),
+    DEVICE_U32(softpc_device_pit_counter_state, guesses_so_far),
     DEVICE_U32(softpc_device_pit_counter_state, trigger), DEVICE_U16(softpc_device_pit_counter_state, gate),
-    DEVICE_U16(softpc_device_pit_counter_state, clock), DEVICE_U32(softpc_device_pit_counter_state, waveform_low),
-    DEVICE_U32(softpc_device_pit_counter_state, waveform_high), DEVICE_U32(softpc_device_pit_counter_state, waveform_period),
+    DEVICE_U32(softpc_device_pit_counter_state, waveform_low),
+    DEVICE_U32(softpc_device_pit_counter_state, waveform_high),
     DEVICE_U32(softpc_device_pit_counter_state, waveform_start_level), DEVICE_U32(softpc_device_pit_counter_state, waveform_repeats)
 };
 static const softpc_device_wire_field pit_fields[] = {
-    DEVICE_U32(softpc_device_pit_state, current_counter), DEVICE_U32(softpc_device_pit_state, ticks_blocked),
-    DEVICE_U32(softpc_device_pit_state, timer_interrupt_enabled), DEVICE_U32(softpc_device_pit_state, time_lock),
-    DEVICE_U32(softpc_device_pit_state, need_tick),
-    DEVICE_U32(softpc_device_pit_state, too_soon_after_previous), DEVICE_U32(softpc_device_pit_state, ticks_lost_this_time),
-    DEVICE_U32(softpc_device_pit_state, instructions_per_tick),
-    DEVICE_U32(softpc_device_pit_state, adjusted_instructions_per_tick), DEVICE_U32(softpc_device_pit_state, real_mode_instruction_limit),
-    DEVICE_U32(softpc_device_pit_state, adjusted_real_mode_tick_limit), DEVICE_U32(softpc_device_pit_state, maximum_backlog),
+    DEVICE_U32(softpc_device_pit_state, timer_interrupt_enabled), DEVICE_U32(softpc_device_pit_state, maximum_backlog),
     DEVICE_U32(softpc_device_pit_state, more_timer_multiple), DEVICE_U32(softpc_device_pit_state, timer_multiple_delay),
     DEVICE_U32(softpc_device_pit_state, active_interrupt_event)
 };

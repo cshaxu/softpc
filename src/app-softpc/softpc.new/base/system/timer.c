@@ -2464,7 +2464,6 @@ void    timer_post IFN0()
 #error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif /* DOCUMENTATION */
 
-Q_CALLBACK_FN __const__ softpc_event_timer_clear_too_soon = timer_no_longer_too_soon;
 Q_CALLBACK_FN __const__ softpc_event_timer_multiple_interrupts = timer_multiple_ints;
 
 typedef STATE_FUNCTION (*SNAPSHOT_TIMER_STATE_FUNCTION) IPT2(int, signal,
@@ -2576,22 +2575,18 @@ softpc_device_pit_counter_state *saved;
     saved->saved_count = counter->saveCount;
     saved->guesses_per_host_tick = counter->guessesPerHostTick;
     saved->guesses_so_far = counter->guessesSoFar;
-    saved->delay = counter->delay;
     saved->trigger = counter->trigger;
     saved->gate = counter->gate;
-    saved->clock = counter->clk;
     saved->waveform_low = counter->out.clocksAtLoLogicLevel;
     saved->waveform_high = counter->out.clocksAtHiLogicLevel;
-    saved->waveform_period = counter->out.period;
     saved->waveform_start_level = counter->out.startLogicLevel;
     saved->waveform_repeats = counter->out.repeatWaveForm;
 }
 
 LOCAL int
-snapshot_restore_timer_counter(counter, saved, index)
+snapshot_restore_timer_counter(counter, saved)
 COUNTER_UNIT *counter;
 const softpc_device_pit_counter_state *saved;
-int index;
 {
     unsigned long state_count = sizeof(snapshot_states) / sizeof(snapshot_states[0]);
 
@@ -2622,16 +2617,12 @@ int index;
     counter->saveCount = saved->saved_count;
     counter->guessesPerHostTick = saved->guesses_per_host_tick;
     counter->guessesSoFar = saved->guesses_so_far;
-    counter->delay = saved->delay;
     counter->trigger = saved->trigger;
     counter->gate = saved->gate;
-    counter->clk = saved->clock;
     counter->out.clocksAtLoLogicLevel = saved->waveform_low;
     counter->out.clocksAtHiLogicLevel = saved->waveform_high;
-    counter->out.period = saved->waveform_period;
     counter->out.startLogicLevel = saved->waveform_start_level;
     counter->out.repeatWaveForm = saved->waveform_repeats;
-    counter->getTime = index == 0 ? getIdealTime : getHostSysTime;
     counter->state = snapshot_states[saved->state];
     counter->statePriorWt = snapshot_states[saved->state_prior_wait];
     counter->stateOnGate = snapshot_states[saved->state_on_gate];
@@ -2658,17 +2649,7 @@ softpc_device_pit_state *state;
 
     for (index = 0; index < 3; index++)
         snapshot_capture_timer_counter(&timers[index], &state->counter[index]);
-    state->current_counter = pcu - timers;
-    state->ticks_blocked = ticks_blocked;
     state->timer_interrupt_enabled = timer_int_enabled;
-    state->time_lock = timelock;
-    state->need_tick = needtick;
-    state->too_soon_after_previous = too_soon_after_previous;
-    state->ticks_lost_this_time = ticks_lost_this_time;
-    state->instructions_per_tick = instrs_per_tick;
-    state->adjusted_instructions_per_tick = adj_instrs_per_tick;
-    state->real_mode_instruction_limit = n_rm_instrs_before_full_speed;
-    state->adjusted_real_mode_tick_limit = adj_n_real_mode_ticks_before_full_speed;
     state->maximum_backlog = max_backlog;
     state->more_timer_multiple = more_timer_mult;
     state->timer_multiple_delay = timer_multiple_delay;
@@ -2681,22 +2662,10 @@ const softpc_device_pit_state *state;
 {
     int index;
 
-    if (state->current_counter < 0 || state->current_counter >= 3)
-        return FALSE;
     for (index = 0; index < 3; index++)
-        if (!snapshot_restore_timer_counter(&timers[index], &state->counter[index], index))
+        if (!snapshot_restore_timer_counter(&timers[index], &state->counter[index]))
             return FALSE;
-    pcu = &timers[state->current_counter];
-    ticks_blocked = state->ticks_blocked;
     timer_int_enabled = state->timer_interrupt_enabled;
-    timelock = state->time_lock;
-    needtick = state->need_tick;
-    too_soon_after_previous = state->too_soon_after_previous;
-    ticks_lost_this_time = state->ticks_lost_this_time;
-    instrs_per_tick = state->instructions_per_tick;
-    adj_instrs_per_tick = state->adjusted_instructions_per_tick;
-    n_rm_instrs_before_full_speed = state->real_mode_instruction_limit;
-    adj_n_real_mode_ticks_before_full_speed = state->adjusted_real_mode_tick_limit;
     max_backlog = state->maximum_backlog;
     more_timer_mult = state->more_timer_multiple;
     timer_multiple_delay = state->timer_multiple_delay;

@@ -4689,3 +4689,39 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `e2d02bd10bc999b3a771a45dd62a8899f18f4a776577a5e85f60d7c012075bc7`. Existing INIs and snapshots unchanged.
 396 necessary, 214 pending, 89 restored, 6 excluded and 192 temporary identities.
 Next review traces PIT archive fields and callback identities.
+
+## Round 94: PIT snapshot state
+
+One composite site in timer.c. XP has no standalone snapshot. The peer
+uses the NT timer lifecycle. vm_driver_run resets the machine before
+restoring the image. timer_init calls Timer_init, which binds channel
+zero to getIdealTime and the other channels to getHostSysTime.
+The snapshot does not replace the timer objects. Every public access
+selects its channel. checktimelock drains synchronous work before the
+execution boundary. No production caller of axe_ticks, no activation
+of hack_active and hence no timer_no_longer_too_soon event. Retire
+callback ID 1 without renumbering event 2. Calibration defaults are
+not live execution state. Per-channel clk and output period have no
+reader. runCount consumes delay during setup and outputWaveForm clears
+it. host_timer2_waveform takes pitch from the low and high counts.
+
+SPC386 and SPC486 checkpoint and PIT pass before and after reduction.
+An isolated build clears pcu and checks all three initialized clock
+bindings during restore. Both suites still pass. The PIT test selects
+channel two and restores a live backlog before actual event dispatch.
+Losing active_int_event fails this test on both CPUs. Two SCPE files
+have 11 and 64 outstanding interrupts with delays 4577 and 845.
+Both source and converted images round-trip byte exactly through
+their respective codecs on both CPU profiles. Migrate both in place,
+70 bytes smaller each. No alternate reader. SCPF hashes in order
+(repository, Win95) are
+102bc9a12f685f7c8738ac030e0010ef8eaa12d210db075577de45363ad2c497
+and 4ce6ae033c40802f07d7a18f239aa2ef69842f754c4f8d0ad14ee1a2f47beca4.
+
+Mirror +2/-33. Compat +8/-23. Machine +1/-1. Tests +13/-3.
+479 paths, 85 different, +2886/-3350 in 807 U0 and 585 U3 give 6236 lines. Effective 801 U0, +2886/-2383 or 5269 lines. Down zero U0 and 31 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `9d220286a08f55eadaa88617321d099eaa0fed831b6a8af536cb2e3367380092`. Existing INIs unchanged.
+396 necessary, 214 pending, 89 restored, 6 excluded and 192 temporary identities.
+Next review checks DMA channel decoding, wrap and transfer width.

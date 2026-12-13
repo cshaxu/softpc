@@ -520,3 +520,7 @@ restores the XP ideal-rate product at its proven bound.
 Round 93 [PIT interpolation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-93-pit-interpolation)
 restores the XP read condition and uses the existing guess
 counter to suppress interpolated wraps.
+
+Round 94 [PIT snapshot state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-94-pit-snapshot-state)
+reuses initialized PIT clocks and drops transient or unused
+state from both SCPF snapshots while retaining the live IRQ backlog.
