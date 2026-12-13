@@ -6540,3 +6540,43 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `c93dee3ba8ecaf2edbf20d2a5857c52a4a1c924443727f5237cddad1bcc4a252`. Existing INIs and snapshots unchanged.
 589 necessary, 3 pending, 107 restored, 6 excluded and 193 temporary identities.
 Next review checks cancellation and conversion bounds on the event queue.
+
+## Round 143: Queue cancellation
+
+Three frozen sites and the delete_event caller in quick_ev.c.
+At a half millisecond into a 1 ms event, removing it must leave
+6.5 ms until the 7 ms event. XP treats the instruction countdown
+as time then converts the next delay back the wrong way. This
+leaves 60050 instead of 650 instructions before calibration and
+5000 instead of 65000 at ten instructions per microsecond.
+The tick queue uses identity functions in both directions.
+
+Switching the two calls alone still fails on both CPUs. At 100
+instructions per 50000 us a 122 us RTC delay becomes one instruction
+representing 500 us. No time has passed. Negative elapsed time
+would dispatch the next event immediately. Treat it as zero and
+retain all 14 instructions of a 7000 us second event. At boot
+cancel the middle of three near-coincident events after dispatch
+of the first. XP returns zero, stopping the heartbeat. The one
+instruction minimum is still required independently of calibration.
+
+At initialization the queue clears the countdown. Add, dispatch,
+restore and cancellation now set it from a 32-bit time. The CCPU
+only decrements. At the initial rate a real maximum is UINT32_MAX
+divided by ten. Replace the artificial full counter assertion with
+the actual largest round trip. P90's successive cancellations now
+give 700000 even with the original initial inverse. Under calibration
+the forward conversion rounds down twice or saturates, so applying
+the inverse with the same ratio cannot exceed the input. The one
+instruction minimum at slow rates maps to at most one calibration
+interval or one coarse step. Recalibration converts the remainder
+before updating the ratio. No other production counter writer.
+Keep 64-bit products for the real keyboard and DSP cases in P90.
+The peer has no equivalent active non-NT queue path.
+Mirror +5/-6. Tests +40/-1. Compat and other production unchanged.
+479 paths, 83 different, +2588/-3276 in 805 U0 and 586 U3 give 5864 lines. Effective 799 U0, +2588/-2309 or 4897 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `0501e53c13696c9c926134449f7d9618307178143d1580703424af807af183ee`. Existing INIs and snapshots unchanged.
+591 necessary, 0 pending, 108 restored, 6 excluded and 193 temporary identities.
+Next review checks WinME media changes before non-DMA transfer.

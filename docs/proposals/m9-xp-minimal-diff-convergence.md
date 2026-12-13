@@ -710,3 +710,6 @@ keeps word DMA lane order and the channel-three count port with two shorter loop
 
 Round 142 [HDD continuation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-142-hdd-continuation)
 restores the active disk transfer and advances to the next sector before an inline callback.
+
+Round 143 [Queue cancellation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-143-queue-cancellation)
+uses the correct units when cancelling the head and restores the XP initial inverse.

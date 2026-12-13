@@ -35,19 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P142 restores the active disk transfer and advances to the next sector before an inline callback.
+T102 S4 P143 uses the correct units when cancelling the head and restores the XP initial inverse.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2587/-3274 in 804 U0 and 584 U3 give 5861 lines.
+479 paths, 83 different, +2588/-3276 in 805 U0 and 586 U3 give 5864 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-589 necessary, 3 pending, 107 restored, 6 excluded and 193 temporary identities.
-Supplemental conditions total thirteen restored and ten necessary, including three P138 and six P142 sites.
-Raw totals are 90 U0 and 1390 lines below entry. P35 identifies six
+591 necessary, 0 pending, 108 restored, 6 excluded and 193 temporary identities.
+Supplemental conditions total thirteen restored and twelve necessary, including three P138, six P142 and two P143 sites.
+Raw totals are 89 U0 and 1387 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 798 U0, +2587/-2307 or 4894 lines.
-Next review checks cancellation and conversion bounds on the event queue.
+after those exclusions is 799 U0, +2588/-2309 or 4897 lines.
+Next review checks WinME media changes before non-DMA transfer.
 
 ## Recent M9 Closures
 

@@ -80,7 +80,7 @@ static void verify_calibration(void)
     assert(calc_q_inst_for_time(1) == 250);
     init_q_ratio();
     assert(calc_q_inst_for_time(1) == 1);
-    assert(calc_q_time_for_inst(UINT32_MAX) == UINT32_MAX);
+    assert(calc_q_time_for_inst(calc_q_inst_for_time(UINT32_MAX)) == UINT32_MAX / 10u * 10u);
 }
 
 static void callback(long value) { (void)value; }
@@ -217,6 +217,44 @@ static void verify_wrapped_handles(void)
     tic_event_init();
 }
 
+static void verify_cancellation(void)
+{
+    q_ev_handle first;
+    unsigned tick;
+    q_event_init();
+    first = add_q_event_t(callback, 1000, 1);
+    add_q_event_t(callback, 7000, 2);
+    countdown -= 50;
+    delete_q_event(first);
+    assert(countdown == 650);
+
+    q_event_init();
+    for (tick = 0; tick < FIRSTFEW; ++tick) sample(500000, 50000);
+    first = add_q_event_t(callback, 1000, 1);
+    add_q_event_t(callback, 7000, 2);
+    countdown -= 5000;
+    delete_q_event(first);
+    assert(countdown == 65000);
+
+    /* One instruction exceeds the cancelled delay at a low CPU rate. */
+    q_event_init();
+    for (tick = 0; tick < FIRSTFEW; ++tick) sample(100, 50000);
+    add_q_event_t(callback, 7000, 2);
+    first = add_q_event_t(callback, 122, 1);
+    delete_q_event(first);
+    assert(countdown == 14);
+
+    q_event_init();
+    add_q_event_t(callback, 1000, 1);
+    first = add_q_event_t(callback, 1001, 2);
+    add_q_event_t(callback, 1002, 3);
+    countdown = 0;
+    dispatch_q_event();
+    delete_q_event(first);
+    assert(countdown == 1);
+    q_event_init();
+}
+
 int main(void)
 {
     t_q_event first = {0}, second = {0};
@@ -224,6 +262,7 @@ int main(void)
     Q_EVENT_SNAPSHOT_ENTRY entries[2];
     unsigned long count, hash[HASH_SIZE];
     verify_calibration();
+    verify_cancellation();
     verify_period_boundary();
     verify_queue_conversions();
     verify_calibrated_archive();

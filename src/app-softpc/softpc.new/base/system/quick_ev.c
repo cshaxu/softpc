@@ -928,8 +928,9 @@ delete_event IFN7(t_q_event **, head, t_q_event **, tail, t_q_event **, free,
 #line 970
 #endif
 
-			time_to_next_trigger = (*scale_func)(cur_counter);
-			time_counted_down = ptr->time_from_last - time_to_next_trigger;
+			time_to_next_trigger = (*unscale_func)(cur_counter);
+			time_counted_down = time_to_next_trigger < ptr->time_from_last ?
+				ptr->time_from_last - time_to_next_trigger : 0;
 
 			*head = ptr->next;
 			pptr = ptr->next;
@@ -949,7 +950,7 @@ delete_event IFN7(t_q_event **, head, t_q_event **, tail, t_q_event **, free,
 					/* set countdown from new head */
 					pptr->time_from_last -= time_counted_down;
 					(*set_count)(
-						(*unscale_func)( pptr->time_from_last ));
+						(*scale_func)( pptr->time_from_last ));
 				}
 			}else {
 				/* event list is now empty */
@@ -1325,12 +1326,10 @@ calc_q_time_for_inst IFN1(IU32, inst)
 
 	/* be crude before initialisation */
 	if (usecPerIJC == (IU32)-1)
-		return inst > UINT32_MAX / 10 ? UINT32_MAX : inst * 10;
+		return(inst * 10);	/* CCPU style! */
 	
 	/* remove fine scaling */
 	jumps = ((uint64_t)inst * ideal_q_rate) / real_q_rate;
-	if (jumps > ((uint64_t)UINT32_MAX * jumpRestart) / usecPerIJC)
-		return UINT32_MAX;
 
 	/* now usec/jump adjustment */
 	time = (jumps * usecPerIJC) / jumpRestart;
