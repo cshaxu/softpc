@@ -3040,7 +3040,7 @@ VOID    vote_vga_mode IFN0()
 #endif /* HUNTER */
 
 LOCAL byte snapshot_v7_selectors[SOFTPC_DEVICE_VIDEO_V7_REGISTER_COUNT] = {
-    0x83, 0x94, 0x9c, 0x9d, 0x9e, 0x9f, 0xa4, 0xa5, 0xc1, 0xeb,
+    0x94, 0x9c, 0x9d, 0x9e, 0x9f, 0xa4, 0xa5, 0xc1, 0xeb,
     0xec, 0xed, 0xee, 0xef, 0xf1, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7,
     0xf8, 0xf9, 0xfa, 0xfb, 0xfc, 0xfd, 0xfe, 0xff
 };
@@ -3049,10 +3049,8 @@ GLOBAL void
 softpc_device_snapshot_capture_video_controller(state)
 softpc_device_video_controller_state *state;
 {
-    half_word value;
     int index;
 
-    memset(state, 0, sizeof(*state));
     state->display_disabled = (uint8_t)get_display_disabled();
     state->clocking_mode = sequencer.clocking_mode.as.abyte;
     state->plane_enable = (uint8_t)getVideoplane_enable();
@@ -3065,37 +3063,22 @@ softpc_device_video_controller_state *state;
     state->attribute_index = attribute_controller.address.as.abyte;
     for (index = 0; index < SOFTPC_DEVICE_VIDEO_CRTC_REGISTER_COUNT; ++index) {
         crt_controller.address.as.abyte = (byte)index;
-        vga_crtc_inb(EGA_CRTC_DATA, &value);
-        state->crtc[index] = (uint8_t)value;
+        vga_crtc_inb(EGA_CRTC_DATA, &state->crtc[index]);
     }
     crt_controller.address.as.abyte = state->crtc_index;
-    state->graphics[0] = graphics_controller.set_or_reset.as.abyte;
-    state->graphics[1] = graphics_controller.enable_set_or_reset.as.abyte;
-    state->graphics[2] = graphics_controller.color_compare.as.abyte;
-    state->graphics[3] = graphics_controller.data_rotate.as.abyte;
-    state->graphics[4] = (uint8_t)getVideoread_mapped_plane();
-    state->graphics[5] = graphics_controller.mode.as.abyte;
-    state->graphics[6] = graphics_controller.miscellaneous.as.abyte;
-    state->graphics[7] = graphics_controller.color_dont_care.as.abyte;
-    state->graphics[8] = (uint8_t)getVideobit_prot_mask();
-    for (index = 0; index < 16; ++index)
-        state->attribute[index] = attribute_controller.palette[index].as.abyte;
-    state->attribute[16] = attribute_controller.mode_control.as.abyte;
-    state->attribute[17] = attribute_controller.overscan_color.as.abyte;
-    state->attribute[18] = attribute_controller.color_plane_enable.as.abyte;
-    state->attribute[19] = attribute_controller.horizontal_pel_panning.as.abyte;
-    state->attribute[20] = attribute_controller.pixel_padding.as.abyte;
+    for (index = 0; index < SOFTPC_DEVICE_VIDEO_GRAPHICS_REGISTER_COUNT; ++index) {
+        graphics_controller.address.as.abyte = (byte)index;
+        vga_gc_inb(EGA_GC_DATA, &state->graphics[index]);
+    }
+    graphics_controller.address.as.abyte = state->graphics_index;
+    for (index = 0; index < SOFTPC_DEVICE_VIDEO_ATTRIBUTE_REGISTER_COUNT; ++index) {
+        attribute_controller.address.as.abyte = (byte)index;
+        vga_ac_inb(EGA_AC_SECRET, &state->attribute[index]);
+    }
+    attribute_controller.address.as.abyte = state->attribute_index;
     for (index = 0; index < SOFTPC_DEVICE_VIDEO_V7_REGISTER_COUNT; ++index) {
-        switch (snapshot_v7_selectors[index]) {
-        case 0xa5: value = extensions_controller.cursor_attrs.as.abyte; break;
-        case 0xf3: value = extensions_controller.masked_write_control.as.abyte; break;
-        case 0xf9: value = extensions_controller.page_select.as.abyte; break;
-        case 0xfe: value = extensions_controller.fg_bg_control.as.abyte; break;
-        default:
-            sequencer.address.as.abyte = snapshot_v7_selectors[index];
-            vga_extn_inb(EGA_SEQ_DATA, &value);
-        }
-        state->v7[index] = value;
+        sequencer.address.as.abyte = snapshot_v7_selectors[index];
+        vga_extn_inb(EGA_SEQ_DATA, &state->v7[index]);
     }
     sequencer.address.as.abyte = state->sequencer_index;
     state->miscellaneous_output = miscellaneous_output_register.as.abyte;
@@ -3113,7 +3096,6 @@ GLOBAL int
 softpc_device_snapshot_restore_video_controller(state)
 const softpc_device_video_controller_state *state;
 {
-    half_word unused;
     int index;
 
     if (state->dac_component > DAC_BLUE) return FALSE;
@@ -3147,25 +3129,19 @@ const softpc_device_video_controller_state *state;
 
     sequencer.extensions_control.as.abyte = state->sequencer_extension_control;
 
+    for (index = 0; index < SOFTPC_DEVICE_VIDEO_CRTC_REGISTER_COUNT; ++index) {
+        vga_crtc_outb(EGA_CRTC_INDEX, (half_word)index);
+        vga_crtc_outb(EGA_CRTC_DATA, state->crtc[index]);
+    }
     for (index = 0; index < SOFTPC_DEVICE_VIDEO_V7_REGISTER_COUNT; ++index) {
         sequencer.address.as.abyte = snapshot_v7_selectors[index];
         vga_extn_outb(EGA_SEQ_DATA, state->v7[index]);
     }
 
-    vga_crtc_outb(EGA_CRTC_INDEX, 0x11);
-    vga_crtc_outb(EGA_CRTC_DATA, state->crtc[0x11] & 0x7f);
-    for (index = 0; index < SOFTPC_DEVICE_VIDEO_CRTC_REGISTER_COUNT; ++index) {
-        if (index == 0x11) continue;
-        vga_crtc_outb(EGA_CRTC_INDEX, (half_word)index);
-        vga_crtc_outb(EGA_CRTC_DATA, state->crtc[index]);
-    }
-    vga_crtc_outb(EGA_CRTC_INDEX, 0x11);
-    vga_crtc_outb(EGA_CRTC_DATA, state->crtc[0x11]);
     for (index = 0; index < SOFTPC_DEVICE_VIDEO_GRAPHICS_REGISTER_COUNT; ++index)
         vga_gc_outw(EGA_GC_INDEX, (word)(((word)state->graphics[index] << 8) |
             (word)index));
 
-    vga_ipstat1_inb(EGA_IPSTAT1_REG, &unused);
     for (index = 0; index < SOFTPC_DEVICE_VIDEO_ATTRIBUTE_REGISTER_COUNT; ++index) {
         vga_ac_outb(EGA_AC_INDEX_DATA, (half_word)(index |
             (state->attribute_index & 0x20)));

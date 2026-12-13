@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P107 restores the XP cursor branches with a one-row height and
-whole-register comparison. Tests verify actual split pixels.
+T102 S4 P108 uses XP register readers, removes duplicate AC storage and
+replays the CRTC before restoring V7 write protection.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 84 different, +2755/-3328 in 803 U0 and 583 U3 give 6083 lines.
+479 paths, 84 different, +2731/-3328 in 803 U0 and 583 U3 give 6059 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-462 necessary, 134 pending, 93 restored, 6 excluded and 202 temporary identities.
+462 necessary, 133 pending, 93 restored, 6 excluded and 203 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 91 U0 and 1168 lines below entry. P35 identifies six
+Raw totals are 91 U0 and 1192 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 797 U0, +2755/-2361 or 5116 lines.
-Next review checks VGA snapshot register capture and replay.
+after those exclusions is 797 U0, +2731/-2361 or 5092 lines.
+Next review checks remaining VGA reset and DAC requirements.
 
 ## Recent M9 Closures
 

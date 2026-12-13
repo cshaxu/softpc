@@ -1386,6 +1386,30 @@ static void verify_snapshot_rebuilds_graphics_surface(softpc_machine *machine)
     assert(get_offset_per_line() == saved_offset);
     assert(get_screen_length() == saved_length);
     assert(get_display_disabled() == 0);
+    /* Lock CRTC only after programming it. The restored lock must still work. */
+    outb(0x3c4, 6); outb(0x3c5, 0xea);
+    outb(0x3c4, 0xeb); outb(0x3c5, 0);
+    outb(0x3d4, 0x0a); outb(0x3d5, 5);
+    outb(0x3c4, 0xeb); outb(0x3c5, 0x38);
+    outb(0x3c4, 0xa5); outb(0x3c5, 0x7f);
+    outb(0x3c4, 0xf3); outb(0x3c5, 0xff);
+    outb(0x3c4, 0xf9); outb(0x3c5, 0xff);
+    outb(0x3c4, 0xfe); outb(0x3c5, 0xf1);
+    outb(0x3c4, 0x83); outb(0x3c5, 0xb3);
+    softpc_device_snapshot_capture_video_controller(&captured);
+    assert(captured.attribute_index == 0xb3);
+    assert(attribute_controller.address.as.abyte == 0xb3);
+    assert(captured.v7[6] == 9 && captured.v7[14] == 3);
+    assert(captured.v7[20] == 1 && captured.v7[25] == 0);
+    assert(captured.crtc[10] == 5);
+    assert(softpc_device_snapshot_restore_video_controller(&captured));
+    assert(crt_controller.cursor_start.as.abyte == 5);
+    assert(attribute_controller.address.as.abyte == 0xb3);
+    outb(0x3c0, 5);
+    assert(attribute_controller.horizontal_pel_panning.as.abyte == 5);
+    outb(0x3d4, 0x0a); outb(0x3d5, 6);
+    assert(crt_controller.cursor_start.as.abyte == 5);
+    assert(softpc_device_snapshot_restore_video_controller(&saved));
     /* SR0 reads as 3. A later clock write may supersede its display state. */
     for (reset = 0; reset < 4; ++reset) {
         half_word value;

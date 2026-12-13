@@ -5277,3 +5277,42 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `ab51607470daa8621b5c19d6c15015c1e0f0214a123d54513316c42c4f394c45`. Existing INIs unchanged.
 462 necessary, 134 pending, 93 restored, 6 excluded and 202 temporary identities.
 Next review checks VGA snapshot register capture and replay.
+
+## Round 108: VGA register replay
+
+One composite site in one file. XP lacks the device archive used
+on pause, reload and same-process resume. The VGA unit owns the
+private DAC phase and register handlers. Moving its controller
+state to Compat would split the same transaction. No peer snapshot
+contract to align. Drop the duplicate GC and AC field maps and
+read directly into the four byte arrays via XP port readers.
+Restore each selector immediately, including the AC data phase.
+All fields are assigned. Compare zero-initialized test objects
+so padding is not a reason to clear the entire production record.
+
+V7 A5, F3, F9 and FE expose 89h, 03h, 01h and 0Eh respectively.
+The other bits are unused per vgaports.h. Pointer switching uses
+bit 7, banking uses bit 0 and the write path uses bit 3 of FE.
+Its whole-byte cache comparison only triggers reselection.
+Exercise discarded bits and active fields on both CPUs.
+V7 83h aliases the AC index exactly. Drop its extra byte and
+the status port read that reset the phase after duplicate replay.
+The cleared address starts in index phase. Verify a data write
+immediately after reload. SCPO migration checked that the device
+payload only loses byte 60 of the controller in both samples.
+All eight old/new image codec round trips were byte exact.
+
+With CRA 5 and V7 EB 38h both old CPU builds lose CRA on reload.
+Program CRTC in ascending order while unlocked. CR11 protects only
+earlier indices. Apply V7 afterward so EB cannot suppress replay.
+Both CPUs now recover 5 and ignore the subsequent protected 6.
+Keep C-VID foreground latches independent. The V7 BIOS also uses
+foreground_latch_1 as mode identity and can clear it directly.
+
+Compat and machine each +1/-1. Tests +29/-5.
+479 paths, 84 different, +2731/-3328 in 803 U0 and 583 U3 give 6059 lines. Effective 797 U0, +2731/-2361 or 5092 lines. Down zero U0 and 24 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `d801283df91241672fd7d7f3b43317da17778e38c34edb8689478ae846a00319`. Existing INIs unchanged.
+462 necessary, 133 pending, 93 restored, 6 excluded and 203 temporary identities.
+Next review checks remaining VGA reset and DAC requirements.

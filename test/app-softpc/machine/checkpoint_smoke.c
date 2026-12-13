@@ -625,13 +625,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'N');
-    image_stream.bytes[3] = 'M';
+    assert(image_stream.bytes[3] == 'O');
+    image_stream.bytes[3] = 'N';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'N';
+    image_stream.bytes[3] = 'O';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
@@ -763,8 +763,8 @@ static void verify_controller_archives(void)
     softpc_device_keyboard_state keyboard_saved, keyboard_restored;
     static softpc_device_video_memory_state video_memory_saved,
         video_memory_restored;
-    softpc_device_video_controller_state video_controller_saved,
-        video_controller_restored;
+    softpc_device_video_controller_state video_controller_saved = {0},
+        video_controller_restored = {0};
     softpc_device_serial_controller_state serial_saved, serial_restored;
     softpc_device_serial_host_state serial_host_saved, serial_host_restored;
     softpc_device_parallel_controller_state parallel_saved = {0}, parallel_restored = {0};

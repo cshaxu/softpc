@@ -576,3 +576,7 @@ and removes the relocated rotation guard.
 Round 107 [VGA cursor and panning](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-107-vga-cursor-panning)
 restores the XP cursor branches with a one-row height and
 whole-register comparison. Tests verify actual split pixels.
+
+Round 108 [VGA register replay](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-108-vga-register-replay)
+uses XP register readers, removes duplicate AC storage and
+replays the CRTC before restoring V7 write protection.
