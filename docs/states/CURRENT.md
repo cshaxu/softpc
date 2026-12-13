@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P43 restores the XP PrepareWaveInitialization entry for DMA bindings
-and removes the private declaration. All suites passed.
+T102 S4 P44 restores XP starting coordinates before the DMA eligibility check.
+A real PIC regression covers rejected blocks. All suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3269/-3546 in 879 U0 and 611 U3 give 6815 lines.
+480 paths, 88 different, +3267/-3537 in 879 U0 and 611 U3 give 6804 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-132 necessary, 738 pending, 21 restored, 6 excluded and zero temporary identities.
+139 necessary, 731 pending, 21 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 15 U0 and 436 lines below entry. P35 identifies six
+Raw totals are 15 U0 and 447 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 873 U0, +3269/-2579 or 5848 lines.
-Next review covers DMA capture coordinates, reset and rejected requests.
+after those exclusions is 873 U0, +3267/-2570 or 5837 lines.
+Next review covers DSP MIDI framing and partial-command snapshot state.
 
 ## Recent M9 Closures
 

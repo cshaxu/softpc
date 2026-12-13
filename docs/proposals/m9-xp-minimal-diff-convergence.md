@@ -319,3 +319,7 @@ completed submission. All suites passed.
 Round 43 [Wave initialization](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-43-wave-initialization)
 restores the XP PrepareWaveInitialization entry for DMA bindings
 and removes the private declaration. All suites passed.
+
+Round 44 [DMA capture and reset](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-44-dma-capture-and-reset)
+restores XP starting coordinates before the DMA eligibility check.
+A real PIC regression covers rejected blocks. All suites passed.

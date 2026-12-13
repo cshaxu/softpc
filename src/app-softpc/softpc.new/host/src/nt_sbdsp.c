@@ -1502,6 +1502,13 @@ Return Value:
     }
 
     QueryDMA(&DmaInfo);
+    StartingDmaAddr = DmaInfo.addr;
+    StartingDmaCount = DmaInfo.count;
+
+    //
+    // Remember the dma state to update dma controller addr and count later
+    //
+
     mask = 1 << SbDmaChannel;
     if (DmaInfo.count == 0xFFFF || DmaInfo.count == 0 || (DmaInfo.mask & mask)) {
 
@@ -1511,8 +1518,8 @@ Return Value:
         return;
     }
 
-    StartingDmaAddr = DmaInfo.addr;
-    StartingDmaCount = DmaInfo.count;
+    dprintf2(("Wt: xfer DMA data to DspBuffer"));
+
     DspTransferSize = SBBlockSize + 1;
     SbAnswerDMAPosition = SBBlockSize > 0xff;
     address = StartingDmaAddr;

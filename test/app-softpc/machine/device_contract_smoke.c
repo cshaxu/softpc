@@ -1355,6 +1355,26 @@ static void verify_sb_position(void)
     word actual_count;
     SbDmaChannel = 1;
     PrepareWaveInitialization();
+    StopDspTransfer(TRUE);
+    TimeConstant = 0xa6;
+    outb(0x0c, 0); dma_word(2, 0x1234); dma_word(3, 0x1000);
+    outb(0x83, 2); outb(0x0b, 0x59);
+    outb(0x0a, 5);
+    sb_pcm_budget = 1025;
+    DspNumberDmaQueries = 0;
+    sb_start(0x400, 1);
+    SbGetDMAPosition();
+    assert(DspNumberDmaQueries == 0 && !bWriteBurstStarted);
+    DspWrite(DSP_SET_BLOCK_SIZE); DspWrite(0xff); DspWrite(0);
+    outb(0x0a, 1);
+    ica0_post(); ica_outb(0x21, 0xdf);
+    DspWrite(DSP_GENERATE_INT);
+    verify_sb_interrupt(1);
+    SbGetDMAPosition();
+    dma_enquire(1, &actual_address, &actual_count);
+    assert(actual_address == 0x21234 && actual_count == 0x1000);
+    assert(DspNumberDmaQueries == 0 && bWriteBurstStarted);
+    StopDspTransfer(TRUE);
     for (decrement = 0; decrement != 2; ++decrement)
     for (small = 0; small != 2; ++small)
     for (automatic = 0; automatic != 2; ++automatic) {

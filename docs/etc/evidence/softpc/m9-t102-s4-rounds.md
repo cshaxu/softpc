@@ -2682,3 +2682,43 @@ and 17 checks passed. Both publications match SHA-256
 `e2a5afe1d816529183a0dbc52dee1176f7428f712a04de3900dfd0a4b45d0edf`. Existing INIs and snapshots unchanged.
 132 necessary, 738 pending, 21 restored, 6 excluded and zero temporary identities.
 Next review covers DMA capture coordinates, reset and rejected requests.
+
+## Round 44: DMA capture and reset
+
+Seven frozen sites in nt_sbdsp.c. Reconsider P39. QueryDMA already
+records the sampled registers even on rejection. The two starting fields
+can likewise record that sample. Their inactive archive bytes can change.
+Start cancels old work and auto EOI excludes in-flight blocks. No completion
+or position query can use these coordinates until the next accepted
+capture overwrites them. Restore XP order, comments and transfer trace.
+Keep the P41 physical byte cursor. Counter 65536 must fit, address wraps
+within the page. Restoring LockDsp and UnlockDsp fails both links on
+the Rtl pair. Linking more libraries would still leave an uninitialized
+critical section and no parallel reader (P43).
+
+Early XP position enable is observable. Mask channel 1, request 1025
+auto bytes, set the next block to 256, unmask and issue DSP_GENERATE_INT.
+After actual PIC acknowledgement and EOI a query must leave address
+0x21234 and count 0x1000 intact. XP latches the earlier large size and
+fails both profiles. Moving the XP conditional after admission passes
+but costs two extra additions compared with the single assignment and
+relies on previous cleanup. P43 and final pass sb-dma, sb-commands and
+sb-archive on both CPUs. NTVDM64 also samples only on admission. Review
+the order there independently, retaining size eligibility on admission.
+
+XP ResetDSP fails both links on StopDspDmaThread. Its worker completion,
+semaphore and startup events have neither allocation nor consumer here.
+Omit StopDspTransfer and the ordinary reset after high-speed exit leaves
+PCM open on both CPUs. NTVDM64 shares that stop operation. Remove only
+ResetState initialization and port 22e reports a second reply after
+reattach. NIDDB_System_Reboot calls SbTerminate and host_reset calls
+SbInitialize in the same process. A pulse begun before reboot cannot
+finish in the next device lifetime. Keep one reset at the parser owner.
+
+Mirror +9/-2. Compat and other production unchanged. Tests +20/-0.
+480 paths, 88 different, +3267/-3537 in 879 U0 and 611 U3 give 6804 lines. Effective 873 U0, +3267/-2570 or 5837 lines. Zero net U0 removed, eleven fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`7d58b4284595793df2d6f4026cc523559db28332db4e8a5d4f4e9a3dafb53867`. Existing INIs and snapshots unchanged.
+139 necessary, 731 pending, 21 restored, 6 excluded and zero temporary identities.
+Next review covers DSP MIDI framing and partial-command snapshot state.
