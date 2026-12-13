@@ -1535,6 +1535,7 @@ Return Value:
     if (WaveFormat.wf.nSamplesPerSec == 0) return;
     DspSpeakerEnabled = On;
     SbApplyMixer();
+    return;
 }
 
 VOID
@@ -2396,6 +2397,7 @@ Return Value:
     //
 
     DspServiceTransfer();
+    return;
 }
 
 VOID

@@ -1415,8 +1415,9 @@ static void verify_sb_completion(void)
 
 static void verify_sb_dma_read_ports(void)
 {
-    unsigned channel, decrement, count;
+    unsigned channel, decrement, count, paused;
     half_word low, high;
+    for (paused = 0; paused != 2; ++paused)
     for (channel = 1; channel <= 3; channel += 2)
     for (decrement = 0; decrement != 2; ++decrement)
     for (count = 0; count != 2; ++count) {
@@ -1433,10 +1434,15 @@ static void verify_sb_dma_read_ports(void)
         sb_start(0x400, 0);
         assert(bDspActive && SbAnswerDMAPosition && bWriteBurstStarted);
         outb(0x0c, 0);
+        if (paused) DspWrite(DSP_PAUSE_DMA);
         inb(port, &low);
         assert(DspNumberDmaQueries == 1);
         inb(port, &high);
         assert(DspNumberDmaQueries == 1);
+        if (paused) {
+            assert(bDspPaused);
+            DspWrite(DSP_CONTINUE_DMA);
+        }
         assert(((unsigned)high * 256 + low) ==
             (count ? 0x0fc0u : decrement ? 0x12b0u : 0x1330u));
         /* Another channel and the word-wide controller must not sample SB. */

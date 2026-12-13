@@ -5977,3 +5977,31 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `eeb028d7d9219526578213b926e4842c4cc534a98ae669b7fc14c7458fdb5c9a`. Existing INIs and snapshots unchanged.
 550 necessary, 34 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks guest DMA pause and residual return statements.
+
+## Round 128: Paused DMA reads
+
+Three sites in nt_sbdsp.c. Whole-corpus check of replaced
+terminal return statements found two equivalent void endings
+in the speaker and block processor. Both restored, with
+identical objdump -drs sections, instructions and relocations
+in each CPU profile. Remaining MIDI sites return lib_status.
+
+On both CPUs the original conditional in PauseDMA is reachable
+during single-cycle playback. An isolated probe stopped at an
+unset GetPositionProc, loaded only by LoadWinmm. The unmodified
+call also fails in both profiles. Its result only controls Sleep(0)
+for the former WaveOut worker. A Compat wrapper would need to
+invent a handle, wave origin and burst threshold without such a
+worker. Guest DMA position instead follows at_dma.c and the
+controller flip-flop. Suppressing queries while paused failed
+the first-byte check on both CPUs. Exercise paused and running
+address and count reads in both directions on channels 1 and 3.
+The peer retains separate WaveOut support.
+
+Compat and other non-mirror production unchanged. Tests +7/-1.
+479 paths, 83 different, +2655/-3270 in 796 U0 and 577 U3 give 5925 lines. Effective 790 U0, +2655/-2303 or 4958 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `be9b8f261ce73327ffac08ba74f9cfada9c9754116fd2d43725fc2c966205daa`. Existing INIs and snapshots unchanged.
+551 necessary, 33 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks DSP completion timing and the pre-deadline progress query.

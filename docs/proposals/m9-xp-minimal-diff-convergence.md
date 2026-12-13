@@ -656,3 +656,7 @@ SCPQ omits six more bytes per image.
 Round 127 [DSP rate ownership](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-127-dsp-rate-ownership)
 reuses XP WaveFormat for the active sample rate and removes
 two private forward declarations.
+
+Round 128 [Paused DMA reads](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-128-paused-dma-reads)
+restores both XP void returns and verifies paused DMA
+address and count reads.
