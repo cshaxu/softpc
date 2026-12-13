@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P112 restores XP BIGWIN selection and removes the redundant negative
-row test. Preserve cursor and surface handling demonstrated by CRTC writes.
+T102 S4 P113 combines coordinate checks with clipping in all three standard
+EGA painters. Keep the source pitch limit and verify both DIB edges.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2712/-3326 in 800 U0 and 581 U3 give 6038 lines.
+479 paths, 83 different, +2703/-3323 in 800 U0 and 581 U3 give 6026 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-476 necessary, 117 pending, 96 restored, 6 excluded and 202 temporary identities.
+482 necessary, 111 pending, 96 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 94 U0 and 1213 lines below entry. P35 identifies six
+Raw totals are 94 U0 and 1225 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 794 U0, +2712/-2359 or 5071 lines.
-Next review checks EGA painter bounds and panning.
+after those exclusions is 794 U0, +2703/-2356 or 5059 lines.
+Next review checks the remaining EGA panning and plane-mask paths.
 
 ## Recent M9 Closures
 

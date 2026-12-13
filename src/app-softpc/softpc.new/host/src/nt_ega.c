@@ -578,16 +578,15 @@ void nt_ega_lo_graph_std(int offset, int screen_x, int screen_y,
     ** Tim September 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    if (height <= 0 ||
-        screen_x >= sc.PC_W_Width / 2 || screen_y >= sc.PC_W_Height / 2 ||
-        offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
-	return;
     width = min(width, (sc.PC_W_Width / 2 - screen_x) / 8);
     height = min(height, sc.PC_W_Height / 2 - screen_y);
     width = min(width, EGA_PLANE_SIZE - offset);
-    if (width <= 0) return;
+    if (width <= 0 || height <= 0 || get_offset_per_line() <= 0) {
+	return;
+    }
     height = min(height, 1 + (EGA_PLANE_SIZE - offset - width) /
         get_offset_per_line());
+#line 612
 
 
     /* Get source and destination data pointers. */
@@ -1027,16 +1026,15 @@ void nt_ega_med_graph_std(int offset, int screen_x, int screen_y,
     ** Tim September 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    if (height <= 0 ||
-        screen_x >= sc.PC_W_Width || screen_y >= sc.PC_W_Height / 2 ||
-        offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
-	return;
     width = min(width, (sc.PC_W_Width - screen_x) / 8);
     height = min(height, sc.PC_W_Height / 2 - screen_y);
     width = min(width, EGA_PLANE_SIZE - offset);
-    if (width <= 0) return;
+    if (width <= 0 || height <= 0 || get_offset_per_line() <= 0) {
+	return;
+    }
     height = min(height, 1 + (EGA_PLANE_SIZE - offset - width) /
         get_offset_per_line());
+#line 1054
 
 
     /*
@@ -1268,16 +1266,15 @@ void nt_ega_hi_graph_std(int offset, int screen_x, int screen_y,
     ** Tim September 92, sanity check parameters, if they're too big
     ** it can cause a crash.
     */
-    if (height <= 0 ||
-        screen_x >= sc.PC_W_Width || screen_y >= sc.PC_W_Height ||
-        offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
-	return;
     width = min(width, (sc.PC_W_Width - screen_x) / 8);
     height = min(height, sc.PC_W_Height - screen_y);
     width = min(width, EGA_PLANE_SIZE - offset);
-    if (width <= 0) return;
+    if (width <= 0 || height <= 0 || get_offset_per_line() <= 0) {
+	return;
+    }
     height = min(height, 1 + (EGA_PLANE_SIZE - offset - width) /
         get_offset_per_line());
+#line 1288
 
     /* Build up the device independent bitmap. */
     p0 = ( unsigned int *) get_regen_ptr( 0, offset << 2 );

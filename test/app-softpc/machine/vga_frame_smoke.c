@@ -1650,6 +1650,32 @@ static void verify_text_bios_aperture(void)
     video_pc_high_regen = 0xbffff;
 }
 
+static void verify_ega_active_width(void)
+{
+    const unsigned char modes[] = {0x0d, 0x0e, 0x12};
+    const int groups[] = {42, 84, 96};
+
+    for (int i = 0; i < 3; ++i) {
+        half_word protect;
+        unsigned char *surface;
+
+        c_setAH(0); c_setAL(modes[i]); BIOS[0x42u]();
+        host_timer_event(); host_timer_event();
+        outb(0x3d4, 0x11); inb(0x3d5, &protect);
+        outb(0x3d5, protect & 0x7f);
+        outb(0x3d4, 1); outb(0x3d5, groups[i] - 1);
+        host_timer_event(); host_timer_event();
+        assert(get_bytes_per_line() == groups[i] && sc.PC_W_Width == 640);
+        surface = sc.ConsoleBufInfo.lpBitMap;
+        lib_memory_set(EGA_planes, 0, 4u * EGA_PLANE_SIZE);
+        surface[0] = surface[639] = 0xa5;
+        setVideodirty_total(20001);
+        (*update_alg.calc_update)();
+        assert(surface == sc.ConsoleBufInfo.lpBitMap);
+        assert(surface[0] == 0 && surface[639] == 0);
+    }
+}
+
 static void verify_text_cursor_and_resize(void)
 {
     extern LONG dirty_curs_offs, dirty_curs_x, dirty_curs_y;
@@ -3218,6 +3244,7 @@ int main(void)
     verify_chain2_cga_shadow();
     verify_bios_cga_pixel_handoff();
     verify_text_bios_aperture();
+    verify_ega_active_width();
     verify_text_cursor_and_resize();
     verify_text_plane_handoff();
     verify_bios_chain2_writers();

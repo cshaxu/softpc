@@ -596,3 +596,7 @@ wrap predicates. Exercise packed mode and CPU odd/even together.
 Round 112 [CGA and text](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-112-cga)
 restores XP BIGWIN selection and removes the redundant negative
 row test. Preserve cursor and surface handling demonstrated by CRTC writes.
+
+Round 113 [EGA clipping](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-113-ega-clip)
+combines coordinate checks with clipping in all three standard
+EGA painters. Keep the source pitch limit and verify both DIB edges.

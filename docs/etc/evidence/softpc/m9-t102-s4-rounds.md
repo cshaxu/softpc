@@ -5467,3 +5467,36 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `316f3558e44cd4a34e189c70027708c2ddb8914cd28b30b9e3573dd6a5928827`. Existing INIs and snapshots unchanged.
 476 necessary, 117 pending, 96 restored, 6 excluded and 202 temporary identities.
 Next review checks EGA painter bounds and panning.
+
+## Round 113: EGA clipping
+
+Six sites in one file. In modes 0D, 0E and 12 unlock CR11, then
+set CR1 to 41, 83 and 95 respectively. The selected update receives
+42, 84 and 96 groups while the surface remains 640 pixels wide.
+With all six XP sections restored, both edges retain A5 in all
+three modes on both CPUs. Current and candidate write zero with
+cleared planes. A single timer event can leave the update pending
+in all versions. Allow mode selection and call the selected update
+as in the other refresh tests. Fixed limits also reject V7 65h.
+NTVDM64 retains those limits. Replay the port cases there first.
+
+Separate full refresh probes set CR9 low bits to 15, CR13 to FF
+and start to 8000h. The actual painter inputs on both CPUs are
+40 by 200, 80 by 200 and 80 by 480 with pitch 510. Only 193 rows
+fit the 128 KiB plane. gvi.c computes length using character height
+while gfx_updt uses scan doubling. A pitch of zero also occurs at
+CR13 zero. The wrap routine may submit zero width or height at
+an exact bank boundary. Compat sees rectangles after painting.
+A global pitch or width change would alter dirty or wrap decisions.
+
+For nonnegative producer coordinates, clipping to the remaining
+DIB and plane first subsumes the three separate origin checks.
+Test for empty extents and zero pitch once before dividing. Restore
+XP closing braces and map following code to XP 612, 1054, 1288.
+Compat and other production outside the mirror unchanged. Tests +27.
+479 paths, 83 different, +2703/-3323 in 800 U0 and 581 U3 give 6026 lines. Effective 794 U0, +2703/-2356 or 5059 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `2054feafaeb0cb277d638c4b97c79e613972c18e05bfc1d99d4d5ee5911072a3`. Existing INIs and snapshots unchanged.
+482 necessary, 111 pending, 96 restored, 6 excluded and 202 temporary identities.
+Next review checks the remaining EGA panning and plane-mask paths.
