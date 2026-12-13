@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P82 derives x87 transfer lengths from buffer positions.
-Adds explicit monitor coverage of address zero and a mapped word.
+T102 S4 P83 restores four XP floating-point reads under a file-local GCC
+alias policy. A mixed-format calculation verifies the retained layouts.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 87 different, +2955/-3360 in 817 U0 and 594 U3 give 6315 lines.
+479 paths, 87 different, +2949/-3356 in 813 U0 and 592 U3 give 6305 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-356 necessary, 266 pending, 77 restored, 6 excluded and 192 temporary identities.
+369 necessary, 249 pending, 81 restored, 6 excluded and 192 temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 77 U0 and 936 lines below entry. P35 identifies six
+Raw totals are 81 U0 and 946 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 811 U0, +2955/-2393 or 5348 lines.
-Next review checks x87 number representation and integer conversion.
+after those exclusions is 807 U0, +2949/-2389 or 5338 lines.
+Next review checks DOS end markers and word I/O layout.
 
 ## Recent M9 Closures
 

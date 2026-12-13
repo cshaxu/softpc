@@ -109,6 +109,9 @@ list(REMOVE_ITEM SOFTPC_CCPU_SOURCES
     ${SOFTPC_CCPU_DIRECT_PORT_TAIL})
 include(tools/CvidSources.cmake)
 
+# The XP FPU reads floating-point storage through integer and bit-field views.
+set_source_files_properties(src/app-softpc/softpc.new/base/ccpu386/fpu.c PROPERTIES
+    COMPILE_OPTIONS "-fno-strict-aliasing")
 set_source_files_properties(src/app-softpc/softpc.new/base/bios/reset.c PROPERTIES
     COMPILE_OPTIONS "-iquote${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/compat/bios")
 add_library(softpc-ccpu-core OBJECT

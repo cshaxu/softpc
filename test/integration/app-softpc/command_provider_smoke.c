@@ -609,6 +609,27 @@ static void x87_values(emulator_machine *machine, emulator_machine_debug_lease *
             .bytes = formats[i].bytes });
         assert(lib_memory_compare(result.data, formats[i].value, formats[i].bytes) == 0);
     }
+    /* Cross formats so matching load/store layout errors cannot cancel. */
+    {
+        const unsigned char program[] = {
+            0xdb,0xe3, 0xd9,0x06,0,0x0a, 0xdb,0x2e,4,0x0a, 0xde,0xc1,
+            0xdf,0x36,0x20,0x0a, 0xdd,0x3e,0x2a,0x0a };
+        x86_debug_response result;
+        const unsigned char one[10] = {1};
+        (void)access(machine, lease, (x86_debug_request){
+            .operation = X86_DEBUG_WRITE_LINEAR, .address = 0xa00u, .bytes = 14u,
+            .data = {0,0,0xc0,0xbf, 0,0,0,0,0,0,0,0xa0,0,0x40} }); /* -1.5f + 2.5L */
+        write.address = 0x800u; write.bytes = sizeof(program);
+        lib_memory_copy(write.data, program, sizeof(program));
+        (void)access(machine, lease, write);
+        setreg(machine, lease, X86_DEBUG_EIP, 0x800u);
+        trace.instruction_count = 6u;
+        run_plan(machine, lease, events, trace, 0x800u + sizeof(program), 6u);
+        result = access(machine, lease, (x86_debug_request){
+            .operation = X86_DEBUG_READ_LINEAR, .address = 0xa20u, .bytes = 12u });
+        assert(lib_memory_compare(result.data, one, sizeof(one)) == 0);
+        assert((result.data[10] & 0x3fu) == 0u);
+    }
     trace.instruction_count = 4u;
     for (i = 0; i < sizeof(arithmetic) / sizeof(arithmetic[0]); ++i) {
         unsigned char program[] = {0xdb,0xe3,0xdd,0x06,0,0x0a,

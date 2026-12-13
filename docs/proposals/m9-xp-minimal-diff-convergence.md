@@ -476,3 +476,7 @@ Both generated zfrsrvd objects match the prior implementation.
 Round 82 [Operand observations](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-82-operand-observations)
 derives x87 transfer lengths from buffer positions.
 Adds explicit monitor coverage of address zero and a mapped word.
+
+Round 83 [Floating point views](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-83-floating-point-views)
+restores four XP floating-point reads under a file-local GCC
+alias policy. A mixed-format calculation verifies the retained layouts.

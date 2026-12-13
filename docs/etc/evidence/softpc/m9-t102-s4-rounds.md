@@ -4237,3 +4237,38 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `be96c0dfb403d37126259cb26b6072beb006c0dd468f1822bcba792e4773107e`. Existing INIs and snapshots unchanged.
 356 necessary, 266 pending, 77 restored, 6 excluded and 192 temporary identities.
 Next review checks x87 number representation and integer conversion.
+
+## Round 83: Floating point views
+
+Two files, 17 identities. Recompile fpu.c separately on each CPU.
+Restoring #1-4 under the old optimization policy loses the exact
+0x123400001234 integer in FILD/FISTP. The same XP code with
+-fno-strict-aliasing passes, as does the previous copy with either
+setting. Other original operations also access double storage
+through aggregate views. Limit the option to this translation
+unit in both targets, keeping -O3. No runtime adapter. Restoring
+#5 alone or together with #1-4 (even with that flag) instead fails
+nearest-even 3.5 to qword, low byte 00 versus 04. Keep npx_rint
+before integer extraction. Peer shares the casts and rounding.
+
+Restore each of six type layouts separately and together against
+the candidate. All layouts together, FP64HI alone and FP64 alone
+lose the exact qword. Existing format roundtrips pass with each
+of the other four original layouts. In particular an unevaluated
+BCD value can be copied without consulting the nibble tables.
+Add FLD single -1.5, FLD extended 2.5, FADDP, FBSTP and FNSTSW
+after FNINIT. Both CPUs with XP single fields set exception bits.
+Either extended field reversal loses packed one. XP FPU_I64
+also loses it because BCDLowNibble and BCDHighNibble initialize
+the low half first. The integer store alone uses named fields
+and misses this. Current and candidate pass. Keep the peer's x86
+field order. Swapping inputs cannot correct both native float
+interpretation and field access or fix positional constants.
+
+Mirror +4/-6. CMake +3, Compat unchanged, integration +21.
+479 paths, 87 different, +2949/-3356 in 813 U0 and 592 U3 give 6305 lines. Effective 807 U0, +2949/-2389 or 5338 lines. Down four U0 and ten lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Publications match
+SHA-256 `3e81efd54659d355596500f842921b2f6f50fa439c7e1e4115c41254405bc5ae`. Existing INIs and snapshots unchanged.
+369 necessary, 249 pending, 81 restored, 6 excluded and 192 temporary identities.
+Next review checks DOS end markers and word I/O layout.
