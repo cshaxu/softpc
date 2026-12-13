@@ -5059,3 +5059,59 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `854fd1f5ab375d7eb03e352af315c793bcd2ef7a4ad29c70c5c56595941bf0e4`. Existing INIs unchanged.
 417 necessary, 183 pending, 89 restored, 6 excluded and 202 temporary identities.
 Next review checks keyboard modifier flags, FIFO and held key arrays.
+
+## Round 103: Keyboard pending bytes
+
+One composite site in keyba.c. The peer uses the same extra break
+tables but does not implement this archive. Two independent production
+sequences fail with the old archive on both CPUs.
+
+* With Num Lock, press key 83, drain four make bytes, then send F0 01.
+  The virtual keyboard still owes Set 2 E0 F0 12. XP switches tables
+  without changing the pending pointer. The old capture records -1 for
+  the slot and restore fails. Preserve the actual zero to three bytes.
+  Only the active flag distinguishes an empty Set 3 sequence. The key
+  identifies release. Controller-owned storage survives disposal of
+  the image. With the source cleared, the next key yields translated
+  E0 AA. Left and right Shift also preserve E0 12 and E0 59.
+* Send 50 EE commands before reading. One byte reaches the output
+  latch. The old 48-byte limit rejects 49 queued replies. XP uses a
+  64-entry ring with one reserved slot. Immediate replies and overrun
+  bypass the ordinary key threshold. Copy logical bytes, accept 49
+  and 63, reject 64 and reuse calc_buff_6805_left to clamp free space.
+  Masked occupancy always fits. Capture no longer needs a failure API.
+
+Both CPUs pass 256 command bytes, AD/AE, output port writes with
+reset inactive, and 64 modifier combinations. Derive translation
+and interface disable from the command byte and the A20 latch from
+output bit one. IRQ enable has an independent D1 writer. Command
+responses can set status without filling the scan latch. Keep both.
+AT_kbd_init receives fixed VGA from config_inquire, giving BF.
+Modifier flags are the union of left and right. Waiting for a
+keyboard parameter also suspends scanning until held events replay.
+A held key 30 across F3 and 0B yields 3A. Clearing suspension loses
+the make. XP key 30 is Caps Lock, not the Set 1 code 1E.
+
+Retain scan set, programmable key types, down counts, Num Lock,
+overrun and split translation state, scanning enable, both protocol
+sequences, command destination and refill handle. They select break
+generation, suppress repeated makes, control queued responses and
+cancel delayed refill. The scratch pair is written before consumption.
+Only do_key_repeats observes repeat timing. Both machine archives
+define that function and its pointer in keyba alone with no consumer
+of either. Omit timing and repeat-key payload. Keep XP code intact.
+
+SCPM uses byte arrays for FIFO, key types and controller bytes.
+SCPL and SCPM round-trip both images exactly on both CPUs. The old
+reader places keyboard data 606893 bytes before device section end.
+Both images have no active pending break and match derived flags.
+Each loses 230 bytes. Repository and Win95 hashes respectively
+3c2cf8146921157e46124d4242eb8621ace1c5d0f6920e6d3a13d074f0769910
+and e86dfe2da15951044d912cc36680848fa33261c5d0e7e1e31616e7e719cd8dca.
+Mirror +35/-49. Compat +24/-42. Machine +1/-1. Tests +59/-29.
+479 paths, 85 different, +2763/-3348 in 807 U0 and 585 U3 give 6111 lines. Effective 801 U0, +2763/-2381 or 5144 lines. Down zero U0 and fourteen lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `27bcbdb1e108d9240637e969393484003f8677a7eaf3fb85e9505fbfcce09bc6`. Existing INIs unchanged.
+418 necessary, 182 pending, 89 restored, 6 excluded and 202 temporary identities.
+Next review checks BIOS text addressing and scroll dispatch.

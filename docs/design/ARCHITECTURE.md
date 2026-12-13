@@ -133,7 +133,7 @@ The checkpoint observer binding remains executor-local and separate from CPU sta
 CPU snapshots retain the debug registers and pending exception, but not the
 derived breakpoint tables. Register installation and task-switch local-enable
 clearing rebuild those tables through the original setup_breakpoints entry.
-The current SCPL snapshot encoding omits duplicate tables, redundant saved
+The current SCPM snapshot encoding omits duplicate tables, redundant saved
 trap and unconnected host virtual-selector fields. The DSP restores its
 EOI hook from auto mode and position eligibility from the captured block
 length. It stores command bytes and words at guest width. HDD restore
@@ -151,6 +151,10 @@ last latched buttons, separate from pending input. Serial restore
 derives break and modem controls from the saved registers. Reset sets
 the IRQ routing and flush mask before restore. Parallel registers and
 phases use byte arrays alongside the two 64-bit event handles per port.
+The keyboard stores up to 63 pending bytes in logical order. XP limits
+ordinary key traffic to 48 but allows immediate replies beyond that.
+Pending modifier break bytes retain their original scan set across
+guest commands. The restored controller owns those bytes.
 Old images are
 converted offline, without a second runtime decoder. TLB cache state remains
 serialized independently because it can differ from the guest's current page tables.

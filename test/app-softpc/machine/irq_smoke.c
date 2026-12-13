@@ -149,13 +149,13 @@ static void verify_keyboard_eoi_order(void)
 {
     softpc_device_keyboard_state saved, state;
     unsigned early, i;
-    assert(softpc_device_snapshot_capture_keyboard(&saved));
+    softpc_device_snapshot_capture_keyboard(&saved);
     for (early = 0; early < 2; ++early) {
         half_word status, value;
         IU32 hook = 0;
         ica0_post(); ica1_post(); outb(0x21, 0xfd);
         state = saved;
-        state.translating = 0; state.interface_disabled = 0;
+        state.command_byte = 0x05u;
         state.interrupt_enabled = 1; state.output_full = 0;
         state.status &= ~1u; state.fifo_count = 2;
         state.fifo[0] = 0x1e; state.fifo[1] = 0x9e;
@@ -166,7 +166,7 @@ static void verify_keyboard_eoi_order(void)
         for (i = 0; i < 4; ++i) {
             inb(0x64, &status); assert(status & 1);
             continue_output(); dispatch_q_event();
-            assert(softpc_device_snapshot_capture_keyboard(&state));
+            softpc_device_snapshot_capture_keyboard(&state);
             assert(state.output_full && state.output_contents == 0x1e);
         }
         inb(0x60, &value); assert(value == 0x1e);
@@ -183,21 +183,20 @@ static void verify_keyboard_translation(void)
     softpc_device_keyboard_state saved, state;
     lib_u32 fingerprint = 2166136261u;
     unsigned code;
-    assert(softpc_device_snapshot_capture_keyboard(&saved));
+    softpc_device_snapshot_capture_keyboard(&saved);
     for (code = 0; code < 256; ++code) {
         state = saved;
-        state.translating = 1;
-        state.interface_disabled = 0;
+        state.command_byte = 0x44u;
         state.interrupt_enabled = 0;
         state.output_full = state.waiting_for_upcode = 0;
         state.status &= ~1u;
         state.fifo_count = 1;
-        state.fifo[0] = (lib_u16)code;
+        state.fifo[0] = (lib_u8)code;
         assert(softpc_device_snapshot_restore_keyboard(&state));
         if (code == 0xf0u) {
             /* A split break prefix produces no byte until its successor. */
             continue_output();
-            assert(softpc_device_snapshot_capture_keyboard(&state));
+            softpc_device_snapshot_capture_keyboard(&state);
             assert(state.waiting_for_upcode && !state.output_full);
             assert(state.fifo_count == 0 && !(state.status & 1u));
             state.fifo_count = 1;
@@ -217,10 +216,12 @@ static void verify_keyboard_translation(void)
 static void verify_keyboard_pending_break(void)
 {
     static const int shift[] = { 0, 44, 57 };
-    static const int slot[] = { 127, 128, 129 };
+    static const lib_u8 pending[][3] = {
+        { 0xe0, 0xf0, 0x12 }, { 0xe0, 0x12, 0 }, { 0xe0, 0x59, 0 }
+    };
     softpc_device_keyboard_state saved, state, restored;
     unsigned i;
-    assert(softpc_device_snapshot_capture_keyboard(&saved));
+    softpc_device_snapshot_capture_keyboard(&saved);
     assert(saved.num_lock_on && saved.scan_set == 2);
     for (i = 0; i < 3; ++i) {
         if (shift[i]) {
@@ -229,18 +230,47 @@ static void verify_keyboard_pending_break(void)
             host_key_down(shift[i]);
         }
         host_key_down(83);
-        assert(softpc_device_snapshot_capture_keyboard(&state));
-        assert(state.anomalous_active && state.anomalous_index == slot[i]);
+        softpc_device_snapshot_capture_keyboard(&state);
+        assert(state.anomalous_active && !lib_memory_compare(state.anomalous_bytes, pending[i], 3));
         assert(state.anomalous_size == (shift[i] ? 2 : 3));
         assert(softpc_device_snapshot_restore_keyboard(&saved));
         assert(softpc_device_snapshot_restore_keyboard(&state));
-        assert(softpc_device_snapshot_capture_keyboard(&restored));
-        assert(restored.anomalous_active && restored.anomalous_index == slot[i]);
+        softpc_device_snapshot_capture_keyboard(&restored);
+        assert(restored.anomalous_active && !lib_memory_compare(restored.anomalous_bytes, pending[i], 3));
         assert(restored.anomalous_size == state.anomalous_size);
-        ++state.anomalous_size;
+        state.anomalous_size = 4;
         assert(!softpc_device_snapshot_restore_keyboard(&state));
         assert(softpc_device_snapshot_restore_keyboard(&saved));
     }
+
+    /* Immediate replies can use all 63 physical queue slots. */
+    for (i = 1; i <= 64; ++i) {
+        outb(0x60u, 0xeeu);
+        if (i != 50 && i != 64) continue;
+        softpc_device_snapshot_capture_keyboard(&state);
+        assert(state.fifo_count == i - 1);
+        assert(softpc_device_snapshot_restore_keyboard(&saved));
+        assert(softpc_device_snapshot_restore_keyboard(&state));
+        softpc_device_snapshot_capture_keyboard(&restored);
+        assert(restored.fifo_count == i - 1);
+        assert(!lib_memory_compare(state.fifo, restored.fifo, i - 1));
+    }
+    assert(softpc_device_snapshot_restore_keyboard(&saved));
+
+    /* Set 2 still owes its Num Lock break after the guest selects Set 1. */
+    host_key_down(83);
+    for (i = 0; i < 4; ++i) keyboard_read();
+    keyboard_command(0xf0u);
+    keyboard_command(1u);
+    softpc_device_snapshot_capture_keyboard(&state);
+    assert(state.scan_set == 1 && state.anomalous_size == 3);
+    assert(softpc_device_snapshot_restore_keyboard(&saved));
+    assert(softpc_device_snapshot_restore_keyboard(&state));
+    lib_memory_set(&state, 0, sizeof(state));
+    host_key_down(30);
+    keyboard_expect(0xe0u);
+    keyboard_expect(0xaau);
+    assert(softpc_device_snapshot_restore_keyboard(&saved));
 }
 
 static void verify_keyboard_sets(void)
@@ -252,7 +282,7 @@ static void verify_keyboard_sets(void)
     softpc_device_keyboard_state saved, state, restored;
     unsigned set, item, type, key;
     lib_memory_set(&saved, 0, sizeof(saved));
-    assert(softpc_device_snapshot_capture_keyboard(&saved));
+    softpc_device_snapshot_capture_keyboard(&saved);
     /* Disable translation, leaving the physical controller and its normal
        command/response path in charge. Do not set scan_set through a fixture. */
     outb(0x64u, 0x60u);
@@ -261,11 +291,11 @@ static void verify_keyboard_sets(void)
         keyboard_command(0xf0u);
         keyboard_command((half_word)set);
         lib_memory_set(&state, 0, sizeof(state));
-        assert(softpc_device_snapshot_capture_keyboard(&state));
+        softpc_device_snapshot_capture_keyboard(&state);
         assert(state.scan_set == (int)set);
         assert(softpc_device_snapshot_restore_keyboard(&state));
         lib_memory_set(&restored, 0, sizeof(restored));
-        assert(softpc_device_snapshot_capture_keyboard(&restored));
+        softpc_device_snapshot_capture_keyboard(&restored);
         assert(lib_memory_compare(&state, &restored, sizeof(state)) == 0);
         keyboard_command(0xfau); /* Enable make/break for every set-3 key. */
         for (item = 0; item < sizeof(added) / sizeof(added[0]); ++item) {
@@ -275,7 +305,7 @@ static void verify_keyboard_sets(void)
                though its scan tables contain reserved values. */
             if (added[item].key == 14) {
                 host_key_up((int)added[item].key);
-                assert(softpc_device_snapshot_capture_keyboard(&state));
+                softpc_device_snapshot_capture_keyboard(&state);
                 assert(state.fifo_count == 0 && !state.output_full);
                 assert(state.key_down_count[14] == 0);
                 continue;
@@ -293,13 +323,13 @@ static void verify_keyboard_sets(void)
         keyboard_command(0xfau);
         keyboard_command((half_word)(0xfau + type));
         keyboard_command(added[item].make[2]);
-        assert(softpc_device_snapshot_capture_keyboard(&state));
+        softpc_device_snapshot_capture_keyboard(&state);
         for (key = 1; key < 127; ++key)
             assert(state.set_3_key_state[key] ==
                 (key == added[item].key ? type : 4u));
     }
     keyboard_command(0xf6u);
-    assert(softpc_device_snapshot_capture_keyboard(&state));
+    softpc_device_snapshot_capture_keyboard(&state);
     assert(state.waiting_for_next_code == 0);
     assert(state.keyboard_disabled == 0);
     assert(softpc_device_snapshot_restore_keyboard(&saved));

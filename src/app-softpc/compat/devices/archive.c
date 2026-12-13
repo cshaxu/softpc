@@ -202,8 +202,7 @@ softpc_device_archive *archive;
     softpc_device_snapshot_capture_floppy_host(&archive->floppy_host);
     softpc_device_snapshot_capture_ppi(&archive->ppi);
     softpc_device_snapshot_capture_inport_mouse(&archive->inport_mouse);
-    if (!softpc_device_snapshot_capture_keyboard(&archive->keyboard))
-        return FALSE;
+    softpc_device_snapshot_capture_keyboard(&archive->keyboard);
     if (!softpc_device_snapshot_capture_video_memory(&archive->video_memory))
         return FALSE;
     softpc_device_snapshot_capture_video_controller(&archive->video_controller);
@@ -516,53 +515,39 @@ static const softpc_device_wire_field inport_mouse_fields[] = {
 };
 
 static const softpc_device_wire_field keyboard_fields[] = {
-    DEVICE_U16(softpc_device_keyboard_state, fifo),
-    DEVICE_U16(softpc_device_keyboard_state, set_3_key_state),
+    DEVICE_U8(softpc_device_keyboard_state, fifo),
+    DEVICE_U8(softpc_device_keyboard_state, set_3_key_state),
     DEVICE_U32(softpc_device_keyboard_state, key_down_count),
     DEVICE_U32(softpc_device_keyboard_state, held_key),
     DEVICE_U32(softpc_device_keyboard_state, held_type),
-    DEVICE_U32(softpc_device_keyboard_state, fifo_count),
+    DEVICE_U8(softpc_device_keyboard_state, fifo_count),
     DEVICE_U32(softpc_device_keyboard_state, sent_overrun),
-    DEVICE_U32(softpc_device_keyboard_state, anomalous_index),
-    DEVICE_U32(softpc_device_keyboard_state, anomalous_size),
+    DEVICE_U8(softpc_device_keyboard_state, anomalous_bytes),
+    DEVICE_U8(softpc_device_keyboard_state, anomalous_size),
     DEVICE_U32(softpc_device_keyboard_state, anomalous_key),
-    DEVICE_U32(softpc_device_keyboard_state, anomalous_active),
+    DEVICE_U8(softpc_device_keyboard_state, anomalous_active),
     DEVICE_U32(softpc_device_keyboard_state, held_count),
     DEVICE_U32(softpc_device_keyboard_state, scan_set),
-    DEVICE_U32(softpc_device_keyboard_state, repeat_delay_target),
-    DEVICE_U32(softpc_device_keyboard_state, repeat_target),
-    DEVICE_U32(softpc_device_keyboard_state, repeat_delay_count),
-    DEVICE_U32(softpc_device_keyboard_state, repeat_count),
-    DEVICE_U32(softpc_device_keyboard_state, typematic_key),
-    DEVICE_U32(softpc_device_keyboard_state, input_port_value),
-    DEVICE_U32(softpc_device_keyboard_state, typematic_key_valid),
     DEVICE_U32(softpc_device_keyboard_state, waiting_for_next_code),
     DEVICE_U32(softpc_device_keyboard_state, waiting_for_next_8042_code),
     DEVICE_U32(softpc_device_keyboard_state, num_lock_on),
-    DEVICE_U32(softpc_device_keyboard_state, shift_on),
     DEVICE_U32(softpc_device_keyboard_state, left_shift_on),
     DEVICE_U32(softpc_device_keyboard_state, right_shift_on),
-    DEVICE_U32(softpc_device_keyboard_state, ctrl_on),
     DEVICE_U32(softpc_device_keyboard_state, left_ctrl_on),
     DEVICE_U32(softpc_device_keyboard_state, right_ctrl_on),
-    DEVICE_U32(softpc_device_keyboard_state, alt_on),
     DEVICE_U32(softpc_device_keyboard_state, left_alt_on),
     DEVICE_U32(softpc_device_keyboard_state, right_alt_on),
     DEVICE_U32(softpc_device_keyboard_state, waiting_for_upcode),
     DEVICE_U32(softpc_device_keyboard_state, next_code_sequence),
     DEVICE_U32(softpc_device_keyboard_state, next_8042_sequence),
     DEVICE_U32(softpc_device_keyboard_state, set_3_key_type_change_destination),
-    DEVICE_U32(softpc_device_keyboard_state, translating),
     DEVICE_U32(softpc_device_keyboard_state, keyboard_disabled),
     DEVICE_U32(softpc_device_keyboard_state, interrupt_enabled),
     DEVICE_U32(softpc_device_keyboard_state, output_full),
-    DEVICE_U32(softpc_device_keyboard_state, interface_disabled),
-    DEVICE_U32(softpc_device_keyboard_state, scanning_discontinued),
-    DEVICE_U32(softpc_device_keyboard_state, gate_a20_status),
-    DEVICE_U16(softpc_device_keyboard_state, output_contents),
-    DEVICE_U16(softpc_device_keyboard_state, status),
-    DEVICE_U16(softpc_device_keyboard_state, output_port_bits),
-    DEVICE_U16(softpc_device_keyboard_state, command_byte),
+    DEVICE_U8(softpc_device_keyboard_state, output_contents),
+    DEVICE_U8(softpc_device_keyboard_state, status),
+    DEVICE_U8(softpc_device_keyboard_state, output_port_bits),
+    DEVICE_U8(softpc_device_keyboard_state, command_byte),
     DEVICE_U32(softpc_device_keyboard_state, refill_event_handle)
 };
 

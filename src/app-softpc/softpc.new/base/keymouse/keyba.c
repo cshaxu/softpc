@@ -2245,89 +2245,75 @@ LOCAL VOID allowRefill IFN1(long, unusedParam)
 
 Q_CALLBACK_FN __const__ softpc_event_keyboard_refill = allowRefill;
 
-int
+void
 softpc_device_snapshot_capture_keyboard(state)
 softpc_device_keyboard_state *state;
 {
 	int index, count;
 	count = (buff_6805_in_ptr - buff_6805_out_ptr) & BUFF_6805_PMASK;
-	if (count > BUFF_6805_VMAX)
-		return FALSE;
-	state->anomalous_index = -1;
+	memset(state->anomalous_bytes, 0, sizeof(state->anomalous_bytes));
 	if (in_anomalous_state)
-		for (index = NUM_LOCK_ADD_ARRAY; index <= R_SHIFT_ADD_ARRAY; ++index)
-			if (anomalous_array == break_arrays[index]) {
-				state->anomalous_index = index;
-				break;
-			}
+		memcpy(state->anomalous_bytes, anomalous_array, anomalous_size);
 	for (index = 0; index < count; ++index)
 		state->fifo[index] = buff_6805[(buff_6805_out_ptr + index) & BUFF_6805_PMASK];
-	for (; index < BUFF_6805_VMAX; ++index) state->fifo[index] = 0;
-	for (index = 0; index < 127; ++index) {
-		state->set_3_key_state[index] = set_3_key_state[index];
-		state->key_down_count[index] = key_down_count[index];
-	}
-	for (index = 0; index < HELD_EVENT_MAX; ++index) {
-		state->held_key[index] = held_event_key[index]; state->held_type[index] = held_event_type[index];
-	}
-	state->fifo_count=count; state->sent_overrun=sent_overrun; state->anomalous_size=anomalous_size;
+	for (; index < BUFF_6805_PMASK; ++index) state->fifo[index] = 0;
+	memcpy(state->set_3_key_state, set_3_key_state, sizeof(set_3_key_state));
+	memcpy(state->key_down_count, key_down_count, sizeof(key_down_count));
+	memcpy(state->held_key, held_event_key, sizeof(held_event_key));
+	memcpy(state->held_type, held_event_type, sizeof(held_event_type));
+	state->fifo_count=count; state->sent_overrun=sent_overrun; state->anomalous_size=in_anomalous_state ? anomalous_size : 0;
 	state->anomalous_key=anom_key; state->anomalous_active=in_anomalous_state;
 	state->held_count=held_event_count; state->scan_set=key_set;
-	state->repeat_delay_target=repeat_delay_target; state->repeat_target=repeat_target;
-	state->repeat_delay_count=repeat_delay_count; state->repeat_count=repeat_count;
-	state->typematic_key=typematic_key; state->input_port_value=input_port_val;
-	state->typematic_key_valid=typematic_key_valid; state->waiting_for_next_code=waiting_for_next_code;
+	state->waiting_for_next_code=waiting_for_next_code;
 	state->waiting_for_next_8042_code=waiting_for_next_8042_code; state->num_lock_on=num_lock_on;
-	state->shift_on=shift_on; state->left_shift_on=l_shift_on; state->right_shift_on=r_shift_on;
-	state->ctrl_on=ctrl_on; state->left_ctrl_on=l_ctrl_on; state->right_ctrl_on=r_ctrl_on;
-	state->alt_on=alt_on; state->left_alt_on=l_alt_on; state->right_alt_on=r_alt_on;
+	state->left_shift_on=l_shift_on; state->right_shift_on=r_shift_on;
+	state->left_ctrl_on=l_ctrl_on; state->right_ctrl_on=r_ctrl_on;
+	state->left_alt_on=l_alt_on; state->right_alt_on=r_alt_on;
 	state->waiting_for_upcode=waiting_for_upcode; state->next_code_sequence=next_code_sequence_number;
 	state->next_8042_sequence=next_8042_code_sequence_number;
 	state->set_3_key_type_change_destination=set_3_key_type_change_dest;
-	state->translating=translating; state->keyboard_disabled=keyboard_disabled;
+	state->keyboard_disabled=keyboard_disabled;
 	state->interrupt_enabled=int_enabled; state->output_full=output_full;
-	state->interface_disabled=keyboard_interface_disabled;
-	state->scanning_discontinued=scanning_discontinued; state->gate_a20_status=gate_a20_status;
 	state->output_contents=output_contents; state->status=kbd_status;
 	state->output_port_bits=op_port_remembered_bits; state->command_byte=cmd_byte_8042;
 	state->refill_event_handle=refillDelayedHandle;
-	return TRUE;
 }
 
 int
 softpc_device_snapshot_restore_keyboard(state)
 const softpc_device_keyboard_state *state;
 {
-	int index, slot = state->anomalous_index;
-	if (state->fifo_count < 0 || state->fifo_count > BUFF_6805_VMAX ||
+	static half_word pending[sizeof(state->anomalous_bytes)];
+	if (state->fifo_count > BUFF_6805_PMASK ||
 		state->held_count < 0 || state->held_count > HELD_EVENT_MAX ||
+		state->anomalous_size > sizeof(pending) ||
 		state->scan_set < 1 || state->scan_set > 3) return FALSE;
 	key_set=state->scan_set; init_key_arrays();
-	if (state->anomalous_active && (slot < NUM_LOCK_ADD_ARRAY || slot > R_SHIFT_ADD_ARRAY ||
-		state->anomalous_size != break_sizes[NUM_LOCK_ADD + (slot - NUM_LOCK_ADD_ARRAY)])) return FALSE;
 	buff_6805_out_ptr=0; buff_6805_in_ptr=state->fifo_count;
-	for (index=0; index<state->fifo_count; ++index) buff_6805[index]=state->fifo[index];
-	free_6805_buff_size=BUFF_6805_VMAX-state->fifo_count;
-	for (index=0; index<127; ++index) { set_3_key_state[index]=state->set_3_key_state[index]; key_down_count[index]=state->key_down_count[index]; }
-	for (index=0; index<HELD_EVENT_MAX; ++index) { held_event_key[index]=state->held_key[index]; held_event_type[index]=state->held_type[index]; }
+	memcpy(buff_6805, state->fifo, state->fifo_count);
+	calc_buff_6805_left();
+	memcpy(set_3_key_state, state->set_3_key_state, sizeof(set_3_key_state));
+	memcpy(key_down_count, state->key_down_count, sizeof(key_down_count));
+	memcpy(held_event_key, state->held_key, sizeof(held_event_key));
+	memcpy(held_event_type, state->held_type, sizeof(held_event_type));
+	memcpy(pending, state->anomalous_bytes, sizeof(pending));
 	sent_overrun=state->sent_overrun; anomalous_size=state->anomalous_size; anom_key=state->anomalous_key;
-	in_anomalous_state=state->anomalous_active; anomalous_array=in_anomalous_state ? break_arrays[slot] : NULL;
-	held_event_count=state->held_count; repeat_delay_target=state->repeat_delay_target; repeat_target=state->repeat_target;
-	repeat_delay_count=state->repeat_delay_count; repeat_count=state->repeat_count; typematic_key=state->typematic_key;
-	input_port_val=state->input_port_value; typematic_key_valid=state->typematic_key_valid;
-	waiting_for_next_code=state->waiting_for_next_code; waiting_for_next_8042_code=state->waiting_for_next_8042_code;
-	num_lock_on=state->num_lock_on; shift_on=state->shift_on; l_shift_on=state->left_shift_on; r_shift_on=state->right_shift_on;
-	ctrl_on=state->ctrl_on; l_ctrl_on=state->left_ctrl_on; r_ctrl_on=state->right_ctrl_on;
-	alt_on=state->alt_on; l_alt_on=state->left_alt_on; r_alt_on=state->right_alt_on;
+	in_anomalous_state=state->anomalous_active; anomalous_array=pending;
+	held_event_count=state->held_count;
+	scanning_discontinued=waiting_for_next_code=state->waiting_for_next_code; waiting_for_next_8042_code=state->waiting_for_next_8042_code;
+	num_lock_on=state->num_lock_on; l_shift_on=state->left_shift_on; r_shift_on=state->right_shift_on; shift_on=l_shift_on || r_shift_on;
+	l_ctrl_on=state->left_ctrl_on; r_ctrl_on=state->right_ctrl_on; ctrl_on=l_ctrl_on || r_ctrl_on;
+	l_alt_on=state->left_alt_on; r_alt_on=state->right_alt_on; alt_on=l_alt_on || r_alt_on;
 	waiting_for_upcode=state->waiting_for_upcode; next_code_sequence_number=state->next_code_sequence;
 	next_8042_code_sequence_number=state->next_8042_sequence; set_3_key_type_change_dest=state->set_3_key_type_change_destination;
-	translating=state->translating; keyboard_disabled=state->keyboard_disabled; int_enabled=state->interrupt_enabled;
-	output_full=state->output_full; keyboard_interface_disabled=state->interface_disabled;
-	scanning_discontinued=state->scanning_discontinued; gate_a20_status=state->gate_a20_status;
+	keyboard_disabled=state->keyboard_disabled; int_enabled=state->interrupt_enabled;
+	output_full=state->output_full;
 	output_contents=state->output_contents; kbd_status=state->status;
 	op_port_remembered_bits=state->output_port_bits; cmd_byte_8042=state->command_byte;
 	refillDelayedHandle=state->refill_event_handle;
-	scan_code_6805_size=0; scan_code_6805_array=NULL;
+	translating=(cmd_byte_8042 & 0x40) != 0;
+	keyboard_interface_disabled=(cmd_byte_8042 & 0x30) != 0;
+	gate_a20_status=(op_port_remembered_bits & 2) != 0;
 	return TRUE;
 }
 

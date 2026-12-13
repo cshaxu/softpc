@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P102 copies XP parallel register and phase arrays at byte width and
-checks both timed and polled ACK transitions.
+T102 S4 P103 preserves pending keyboard bytes across scan-set changes and
+the full ring while removing redundant controller state.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 85 different, +2777/-3348 in 807 U0 and 585 U3 give 6125 lines.
+479 paths, 85 different, +2763/-3348 in 807 U0 and 585 U3 give 6111 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-417 necessary, 183 pending, 89 restored, 6 excluded and 202 temporary identities.
+418 necessary, 182 pending, 89 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 87 U0 and 1126 lines below entry. P35 identifies six
+Raw totals are 87 U0 and 1140 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 801 U0, +2777/-2381 or 5158 lines.
-Next review checks keyboard modifier flags, FIFO and held key arrays.
+after those exclusions is 801 U0, +2763/-2381 or 5144 lines.
+Next review checks BIOS text addressing and scroll dispatch.
 
 ## Recent M9 Closures
 

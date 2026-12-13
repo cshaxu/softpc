@@ -556,3 +556,7 @@ registers and relies on reset for IRQ routing and flush policy.
 Round 102 [Parallel register arrays](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-102-parallel-register-arrays)
 copies XP parallel register and phase arrays at byte width and
 checks both timed and polled ACK transitions.
+
+Round 103 [Keyboard pending bytes](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-103-keyboard-pending-bytes)
+preserves pending keyboard bytes across scan-set changes and
+the full ring while removing redundant controller state.

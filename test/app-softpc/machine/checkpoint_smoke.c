@@ -625,13 +625,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'L');
-    image_stream.bytes[3] = 'K';
+    assert(image_stream.bytes[3] == 'M');
+    image_stream.bytes[3] = 'L';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'L';
+    image_stream.bytes[3] = 'M';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
@@ -1071,15 +1071,15 @@ static void verify_controller_archives(void)
     outb(0x64u, 0x60u);
     outb(0x60u, 0x25u);
     lib_memory_set(&keyboard_saved, 0, sizeof(keyboard_saved));
-    assert(softpc_device_snapshot_capture_keyboard(&keyboard_saved));
+    softpc_device_snapshot_capture_keyboard(&keyboard_saved);
     outb(0x64u, 0xadu);
     insert_code_into_6805_buf(0x30u);
     assert(softpc_device_snapshot_restore_keyboard(&keyboard_saved));
     lib_memory_set(&keyboard_restored, 0, sizeof(keyboard_restored));
-    assert(softpc_device_snapshot_capture_keyboard(&keyboard_restored));
+    softpc_device_snapshot_capture_keyboard(&keyboard_restored);
     assert(lib_memory_compare(&keyboard_restored, &keyboard_saved,
         sizeof(keyboard_saved)) == 0);
-    keyboard_restored.fifo_count = 49;
+    keyboard_restored.fifo_count = 64;
     assert(!softpc_device_snapshot_restore_keyboard(&keyboard_restored));
 
     /* The IRQ is synchronous. Reading the port schedules a delayed refill. */
@@ -1097,11 +1097,11 @@ static void verify_controller_archives(void)
     assert(softpc_device_archive_capture(keyboard_archive));
     q_event_init();
     assert(softpc_device_archive_restore(keyboard_archive));
-    assert(softpc_device_snapshot_capture_keyboard(&keyboard_restored));
+    softpc_device_snapshot_capture_keyboard(&keyboard_restored);
     assert(keyboard_restored.refill_event_handle != 0);
     c_cpu_q_ev_set_count(0u);
     dispatch_q_event();
-    assert(softpc_device_snapshot_capture_keyboard(&keyboard_restored));
+    softpc_device_snapshot_capture_keyboard(&keyboard_restored);
     assert(keyboard_restored.refill_event_handle == 0);
     softpc_device_archive_dispose(keyboard_archive);
 }
