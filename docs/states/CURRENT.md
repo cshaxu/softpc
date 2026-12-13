@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P54 restores XP dirty-cell traversal and cursor attribute fetch and
-removes a duplicate page assignment. All suites passed.
+T102 S4 P55 verifies both CHAIN2 graphics banks against independent cell and
+rectangle expectations. All suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 480 paths, 88 different, +3217/-3511 in 871 U0 and 610 U3 give 6728 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-191 necessary, 675 pending, 25 restored, 6 excluded and zero temporary identities.
+202 necessary, 664 pending, 25 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
 Raw totals are 23 U0 and 523 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
 after those exclusions is 865 U0, +3217/-2544 or 5761 lines.
-Next review covers CHAIN2 CGA graphics full and partial bank traversal.
+Next review covers EGA and VGA dirty record alignment and painter arguments.
 
 ## Recent M9 Closures
 

@@ -2421,6 +2421,51 @@ static void verify_chain2_text_shadow(void)
     set_screen_ptr(saved);
 }
 
+static unsigned cga_paints;
+
+static void cga_shadow_paint(int offset, int x, int y, int width, int height)
+{
+    assert(height == 1);
+    if (getVideodirty_total() == 1) {
+        assert(offset == (int)(cga_paints * 8192 + 3 * 80 + 4) * 2);
+        assert(y == 12 + (int)cga_paints * 2 && x == 32 && width == 70);
+    }
+    ++cga_paints;
+}
+
+static void verify_chain2_cga_shadow(void)
+{
+    void (*saved_paint)() = paint_screen;
+    c_setAH(0); c_setAL(4);
+    BIOS[0x42]();
+    host_timer_event(); host_timer_event();
+    unsigned char *planes = get_screen_ptr(0);
+    paint_screen = (void (*)())cga_shadow_paint;
+    for (unsigned i = 0; i < 8192; ++i) {
+        planes[8 * i] = (unsigned char)i;
+        planes[8 * i + 1] = (unsigned char)(i >> 8);
+    }
+    for (unsigned pass = 0; pass < 3; ++pass) {
+        if (pass == 1) {
+            for (unsigned bank = 0; bank < 2; ++bank) {
+                unsigned base = bank * 8192 + 3 * 80;
+                planes[(base + 4) * 4] ^= 1;
+                planes[(base + 72) * 4 + 1] ^= 2;
+            }
+        }
+        cga_paints = 0;
+        setVideodirty_low(3 * 80); setVideodirty_high(4 * 80 + 79);
+        setVideodirty_total(pass ? 1 : 5001);
+        cga_med_graph_update();
+        assert(cga_paints == (pass == 0 ? 200 : pass == 1 ? 2 : 0));
+        for (unsigned i = 0; i < 8192; ++i) {
+            assert(video_copy[2 * i] == planes[8 * i]);
+            assert(video_copy[2 * i + 1] == planes[8 * i + 1]);
+        }
+    }
+    paint_screen = saved_paint;
+}
+
 static void verify_text_geometry_capacity(softpc_machine *machine)
 {
     const unsigned rows[] = {25, 400, 768, 769, 400, 400, 512, 256, 25};
@@ -2860,6 +2905,7 @@ int main(void)
     verify_bios_dac_block_and_state();
     verify_preserved_v7_modes();
     verify_v7_cpu_scanout(machine);
+    verify_chain2_cga_shadow();
     verify_bios_cga_pixel_handoff();
     verify_text_bios_aperture();
     verify_text_plane_handoff();

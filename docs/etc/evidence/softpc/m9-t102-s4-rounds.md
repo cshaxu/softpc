@@ -3173,3 +3173,37 @@ and 17 checks passed. Both publications match SHA-256
 `d2930a513546cccad76062154f1881952a774a4d755d436a1bfd42b1aee82c37`. Existing INIs and snapshots unchanged.
 191 necessary, 675 pending, 25 restored, 6 excluded and zero temporary identities.
 Next review covers CHAIN2 CGA graphics full and partial bank traversal.
+
+## Round 55: CGA banks
+
+Eleven sites in gfx_updt.c, #46-56. BIOS mode 4 on VGA uses
+cga_med_graph_update and its CHAIN2 path. nt_cga.c advances byte
+addresses by one then seven. The dirty shadow stores two consecutive
+bytes for every eight in the source. The XP four-byte spacing cannot
+be repaired in a painter that never receives missed rectangles.
+Changing global storage would also break text, the paired planes
+and the write rules. NTVDM64's function is identical after CRLF
+normalization. Using pointers to two-word arrays instead changes
+the declarations, casts, comparisons and copies for the same 104
+U0 and 369 lines. Four-word arrays give 108 and 383. Neither offers
+the text loop's benefit. Retain the existing single-line corrections.
+
+Current and full XP group tested on both CPUs. XP fails full shadow
+comparison. Restore each site separately on SPC486. A full 8192-pair
+pattern, sparse updates in both banks starting at row three and an
+unchanged follow-up distinguish nine reversals. The two reverse
+searches initially pass because they copy the right bytes and make
+the same number of calls. Measure actual bounds for changes at byte
+4 and byte 73. Both current rectangles start at x=32 with width 70
+at y=12 and 14. XP #48 produces width 76 at y=12, XP #53 width 76
+at y=14. The exact bounds check rejects each on both CPUs. Keep the
+corrections for six fewer source bytes converted per affected row
+in this case. No general timing claim.
+
+Mirror, Compat and other production unchanged. Tests +46.
+480 paths, 88 different, +3217/-3511 in 871 U0 and 610 U3 give 6728 lines. Effective 865 U0, +3217/-2544 or 5761 lines. Zero U0 and zero lines removed.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`762f186dedb57905d1e563e89cda1d63ab8c6c49d7643c2bb2c84f89750439ef`. Existing INIs and snapshots unchanged.
+202 necessary, 664 pending, 25 restored, 6 excluded and zero temporary identities.
+Next review covers EGA and VGA dirty record alignment and painter arguments.
