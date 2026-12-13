@@ -716,3 +716,6 @@ uses the correct units when cancelling the head and restores the XP initial inve
 
 Round 144 [WinME floppy change after reset](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-144-winme-floppy)
 releases the previous FDC interrupt on acceptance of a complete command.
+
+Round 145 [Floppy programmed IO](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-145-floppy-programmed-io)
+connects non-DMA sector transfers to the existing FDC buffer.

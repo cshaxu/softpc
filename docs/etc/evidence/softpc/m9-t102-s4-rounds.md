@@ -6618,3 +6618,45 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `b40ad42be63dbce6ba8eefd6868bc7276c655f9e13d091f1997674d0306101e6`. Existing INIs and snapshots unchanged.
 591 necessary, 0 pending, 108 restored, 6 excluded and 193 temporary identities.
 Next review checks floppy non-DMA transfer and continuation.
+
+## Round 145: Floppy programmed IO
+
+Revisited fla.c#2 and the command, port, IRQ and GFI consumers.
+Fixed XP blobs 955fc3c916ac2732c4f825b1d9b540de5b2f453a and
+11e0898c86422467e5e2f08f108eb31118c080c3. P99 found a write of 77h
+using the channel 2 contents (33h) at sector two instead of one.
+The original controller advances on preflight, submits on byte 513,
+and reads result bytes without ever serving the read payload.
+Switching GFI alone still changes sector on the first byte. Changing
+only the controller still lets the preflight and transfer consume DMA.
+SPC386 and SPC486 failed both partial candidates and the baseline.
+
+The same sector loop now calls the XP buffer accessors for one sector
+per programmed request. Read refill uses the existing atomic command,
+interrupt, result and timeout path. Both directions advance from the
+GFI result CHRN. That removes a second computation of EOT, MT and head
+changes. A change of cylinder ends execution. A controller timeout
+returns to idle, a media error enters result phase. Invalid size code
+7 cannot index the seven-entry size table in either direction. GFI still
+owns rejection of non-512-byte sectors. XP's independent unimplemented
+read-track and format cases are outside the admitted read/write transfer.
+
+Both profiles verify each byte and IRQ6, two sectors with differing
+patterns and a separate 9Bh second head confirmed by DMA. Reverting
+the next-sector assignment to XP fails that head read. Omitting write
+IRQ acknowledgement loses the next vector. The PIO read leaves the
+DMA destination and pending channel unchanged. Snapshot at write byte
+117 and read byte 123, advance into sector two, restore and compare
+every byte. Omitting the buffer restore fails on both profiles. The
+8192-byte field remains in its original layout. Empty media, absent
+drive timeout and invalid N exercise phase transitions. NTVDM64 has
+the early increment and recursive next-byte flush, but its NT command
+path needs independent host validation. No peer edits.
+
+Mirror +38/-14 in two files, Compat +9/-6, test +126.
+479 paths, 84 different, +2627/-3290 in 819 U0 and 599 U3 give 5917 lines. Effective 813 U0, +2627/-2323 or 4950 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `939aa02858c630db8c855273ac9d7fc72f8753af00ce7c32d485f9ecbe3f3fa0`. INIs and snapshots unchanged.
+592 necessary, 0 pending, 108 restored, 6 excluded and 192 temporary identities.
+Next review compares the remaining C-VID registered interface adaptations.

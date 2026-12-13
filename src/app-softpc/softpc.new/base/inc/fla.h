@@ -112,6 +112,8 @@
 
 extern boolean fla_busy;
 extern boolean fla_ndma;
+extern void fla_ndma_req_rd IPT2(char *, buf, int, n);
+extern void fla_ndma_req_wt IPT2(char *, buf, int, n);
 
 /*
  * The adaptor functions

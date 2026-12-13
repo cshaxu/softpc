@@ -35,19 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P144 releases the previous FDC interrupt on acceptance of a complete command.
+T102 S4 P145 connects non-DMA sector transfers to the existing FDC buffer.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2589/-3276 in 806 U0 and 587 U3 give 5865 lines.
+479 paths, 84 different, +2627/-3290 in 819 U0 and 599 U3 give 5917 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-591 necessary, 0 pending, 108 restored, 6 excluded and 193 temporary identities.
-Supplemental conditions total thirteen restored and thirteen necessary, including three P138, six P142, two P143 and one P144 site.
-Raw totals are 88 U0 and 1386 lines below entry. P35 identifies six
+592 necessary, 0 pending, 108 restored, 6 excluded and 192 temporary identities.
+Supplemental conditions total thirteen restored and twenty-six necessary, including thirteen P145 sites.
+Raw totals are 75 U0 and 1334 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 800 U0, +2589/-2309 or 4898 lines.
-Next review checks floppy non-DMA transfer and continuation.
+after those exclusions is 813 U0, +2627/-2323 or 4950 lines.
+Next review compares the remaining C-VID registered interface adaptations.
 
 ## Recent M9 Closures
 

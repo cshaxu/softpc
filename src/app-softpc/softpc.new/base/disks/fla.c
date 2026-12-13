@@ -102,6 +102,7 @@ static void fdc_ndma_bufmgr_wt IPT1(half_word, value);
 static void fla_atomicxqt IPT0();
 static void fla_ndmaxqt IPT0();
 static void fla_ndma_bump_sectid IPT0();
+static void fdc_request_write_data_to_cpu IPT0();
 
 /*
  * The command and result blocks that are used to communicate to the GFI
@@ -393,6 +394,17 @@ void fla_inb IFN2(io_addr, port, half_word *,value)
 	if (fdc_result_count == 0)
 		fla_clear_int();
 
+	if (fdc_status & FDC_NDMA)
+	{
+		*value = (half_word)fla_ndma_buffer[fla_ndma_sector_size - fla_ndma_buffer_count];
+		if (--fla_ndma_buffer_count == 0)
+			fla_ndma_bump_sectid();
+		fdc_request_write_data_to_cpu();
+		fdc_status &= ~FDC_RQM;
+		fla_busy = FALSE;
+		return;
+	}
+
 	/*
 	 * Read the result bytes out of the result block one at a time.
 	 */
@@ -640,8 +652,11 @@ void fla_outb IFN2(io_addr, port, half_word, value)
 	{
 	    /* pass written byte to buffer manager
 	     */
+	    fla_clear_int();
 	    fdc_ndma_bufmgr_wt (value);
-	    if (!fdc_int_line && dor.bits.interrupts_enabled)
+	    if (!(fdc_status & FDC_BUSY))
+		fdc_status &= ~FDC_NDMA;
+	    else if (!fdc_interrupt_pending && dor.bits.interrupts_enabled)
                 fla_hw_interrupt();
 	}
 
@@ -869,6 +884,13 @@ static void fla_atomicxqt IFN0()
 
 static void fdc_request_write_data_to_cpu IFN0()
 {
+	if ((fdc_status & FDC_NDMA) && !fla_ndma_buffer_count)
+	{
+		fla_atomicxqt();
+		if (!fla_ndma_buffer_count)
+			fdc_status &= ~FDC_NDMA;
+		return;
+	}
 	if (!fdc_int_line && dor.bits.interrupts_enabled)
             fla_hw_interrupt();
 }
@@ -912,7 +934,7 @@ static void fla_ndmaxqt IFN0()
         case 0:         /* sector read(s)                               */
 
                 n = get_c0_N(fdc_command_block);
-                if (n)
+                if (n && n <= 6)
                         fla_ndma_sector_size = fla_ndma_sectsize[n];
                 else
                         fla_ndma_sector_size = get_c0_DTL(fdc_command_block);
@@ -928,7 +950,7 @@ static void fla_ndmaxqt IFN0()
         case 1:         /* sector write(s)                              */
 
                 n = get_c0_N(fdc_command_block);
-                if (n)
+                if (n && n <= 6)
                         fla_ndma_sector_size = fla_ndma_sectsize[n];
                 else
                         fla_ndma_sector_size = get_c0_DTL(fdc_command_block);
@@ -1029,10 +1051,6 @@ static void fdc_ndma_bufmgr_wt IFN1(half_word, value)
 			fdc_status &= ~FDC_DIO;
 			return;
 		case 1:		/* FDC cooking */
-			/* ... increment the sector id (as the controller
-			 * would do given half a chance!!
-			 */
-			fla_ndma_bump_sectid();
 			break;
 		case 2: 	/* FDC does not like command parameters
 				 * if it doesn't ... neither do i !!
@@ -1045,9 +1063,7 @@ static void fdc_ndma_bufmgr_wt IFN1(half_word, value)
 		}
 	}
 
-	/* is there room in the buffer ? ... flush out if not
-	 * and recurse.
-	 */
+	fla_ndma_buffer[fla_ndma_buffer_count++] = value;
 
 	if (fla_ndma_buffer_count == fla_ndma_sector_size)
 	{
@@ -1069,7 +1085,7 @@ static void fdc_ndma_bufmgr_wt IFN1(half_word, value)
 		else
 		{
 			if (get_r1_ST0_int_code(fdc_result_block) == FDC_NORMAL_TERMINATION)
-			fdc_ndma_bufmgr_wt(value);
+				fla_ndma_bump_sectid();
 			else
 			{
 				if (!fdc_int_line && dor.bits.interrupts_enabled)
@@ -1079,8 +1095,6 @@ static void fdc_ndma_bufmgr_wt IFN1(half_word, value)
 			}
 		}
 	}
-	else
-		fla_ndma_buffer[fla_ndma_buffer_count++] = value;
 
 }
 
@@ -1089,7 +1103,15 @@ static void fla_ndma_bump_sectid IFN0()
 {
 	int i;
 
-	i = get_c0_sector(fdc_command_block) + 1;
+	if (get_r0_cyl(fdc_result_block) != get_c0_cyl(fdc_command_block))
+	{
+		fdc_status &= ~FDC_NDMA;
+		fdc_status |= FDC_DIO;
+		return;
+	}
+	put_c0_head(fdc_command_block, get_r0_head(fdc_result_block));
+	put_c0_hd(fdc_command_block, get_r0_head(fdc_result_block));
+	i = get_r0_sector(fdc_result_block);
 	put_c0_sector(fdc_command_block, ((unsigned char)i));
 }
 

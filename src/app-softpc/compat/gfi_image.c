@@ -124,8 +124,11 @@ static int softpc_gfi_transfer(softpc_gfi_image_drive *drive,
     if (drive->medium == NULL ||
         cylinder >= drive->cylinders || head >= drive->heads ||
         sector == 0u || sector > drive->sectors) return 0;
-    dma_enquire(DMA_DISKETTE_CHANNEL, &ignored_address, &dma_count);
-    count = ((unsigned int)dma_count + 1u + sector_bytes - 1u) / sector_bytes;
+    if (fla_ndma) count = 1u;
+    else {
+        dma_enquire(DMA_DISKETTE_CHANNEL, &ignored_address, &dma_count);
+        count = ((unsigned int)dma_count + 1u + sector_bytes - 1u) / sector_bytes;
+    }
     for (index = 0u; index < count; ++index) {
         unsigned int current_sector = sector + index;
         unsigned long offset;
@@ -134,15 +137,15 @@ static int softpc_gfi_transfer(softpc_gfi_image_drive *drive,
             drive->sectors + (current_sector - 1u)) * sector_bytes;
         if (writing) {
             if (drive->mode == LIB_STORAGE_MEDIUM_READONLY) return 0;
-            (void)dma_request(DMA_DISKETTE_CHANNEL, buffer,
-                (word)sector_bytes);
+            if (fla_ndma) fla_ndma_req_rd(buffer, (int)sector_bytes);
+            else (void)dma_request(DMA_DISKETTE_CHANNEL, buffer, (word)sector_bytes);
             if (lib_storage_medium_write_at(drive->medium, offset, buffer,
                     sector_bytes) != LIB_STATUS_OK) return 0;
         } else {
             if (lib_storage_medium_read_at(drive->medium, offset, buffer,
                     sector_bytes) != LIB_STATUS_OK) return 0;
-            (void)dma_request(DMA_DISKETTE_CHANNEL, buffer,
-                (word)sector_bytes);
+            if (fla_ndma) fla_ndma_req_wt(buffer, (int)sector_bytes);
+            else (void)dma_request(DMA_DISKETTE_CHANNEL, buffer, (word)sector_bytes);
         }
     }
     drive->cylinder = cylinder;

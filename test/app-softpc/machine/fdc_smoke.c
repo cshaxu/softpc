@@ -1,6 +1,7 @@
 #include "lib/types/types_interface.h"
 #include "machine/machine.h"
 #include "compat/ccpu/abi.h"
+#include "compat/devices/snapshot.h"
 #include "../fixture_cleanup.h"
 
 #include <assert.h>
@@ -247,6 +248,129 @@ static void fdc_drain_data_result(void)
     }
 }
 
+static unsigned char fdc_read(unsigned char phase)
+{
+    half_word status, value;
+    inb(DISKETTE_STATUS_REG, &status);
+    inb(DISKETTE_STATUS_REG, &status);
+    assert((status & (FDC_RQM | FDC_DIO | FDC_NDMA)) ==
+        (FDC_RQM | FDC_DIO | phase));
+    inb(DISKETTE_DATA_REG, &value);
+    return value;
+}
+
+static void sector_command(unsigned char op, unsigned char head, unsigned char end)
+{
+    const unsigned char bytes[] = { op, (unsigned char)(head << 2),
+        0, head, 1, 2, end, 0x1b, 0xff };
+    for (unsigned i = 0; i < sizeof(bytes); ++i) fdc_write(bytes[i]);
+}
+
+static void check_non_dma_errors(softpc_machine *machine)
+{
+    half_word status;
+    unsigned char invalid[] = { FDC_READ_DATA, 0, 0, 0, 1, 7, 1, 0x1b, 0xff };
+    fdc_write(FDC_SPECIFY); fdc_write(0xdfu); fdc_write(3u);
+    for (unsigned i = 0; i < sizeof(invalid); ++i) fdc_write(invalid[i]);
+    assert(fdc_read(0u) == 0x40u);
+    assert(fdc_read(0u) == 4u);
+    for (unsigned i = 0; i < 5; ++i) (void)fdc_read(0u);
+    invalid[0] = FDC_WRITE_DATA;
+    for (unsigned i = 0; i < sizeof(invalid); ++i) fdc_write(invalid[i]);
+    fdc_write(0x55u);
+    assert(fdc_read(0u) == 0x40u);
+    fdc_drain_data_result();
+    assert(softpc_machine_set_floppy(machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) ==
+        SOFTPC_MACHINE_OK);
+    sector_command(FDC_READ_DATA, 0u, 1u);
+    assert(fdc_read(0u) == 0x40u);
+    fdc_drain_data_result();
+    sector_command(FDC_WRITE_DATA, 0u, 1u);
+    fdc_write(0x55u);
+    assert(fdc_read(0u) == 0x40u);
+    fdc_drain_data_result();
+    invalid[1] = 1u; /* An absent drive times out without a result phase. */
+    invalid[5] = 2u;
+    for (unsigned i = 0; i < sizeof(invalid); ++i) fdc_write(invalid[i]);
+    fdc_write(0x55u);
+    inb(DISKETTE_STATUS_REG, &status);
+    assert(!(status & (FDC_BUSY | FDC_DIO | FDC_NDMA)));
+}
+
+static void check_non_dma(softpc_machine *machine)
+{
+    softpc_device_fdc_state saved;
+    IU32 hook = 0;
+    half_word mask;
+    inb(0x21u, &mask);
+    outb(0x21u, 0xbfu);
+    unsigned char data[1024];
+    for (unsigned i = 0; i < sizeof(data); ++i) data[i] = 0x33u;
+    assert(softpc_machine_write_physical(machine, 0x600u, data, sizeof(data)) ==
+        SOFTPC_MACHINE_OK);
+    program_dma_write(0x600u, 1023u);
+    fdc_write(FDC_SPECIFY); fdc_write(0xdfu); fdc_write(3u);
+    sector_command(FDC_WRITE_DATA, 0u, 2u);
+    for (unsigned i = 0; i < sizeof(data); ++i) {
+        assert(ica_intack(&hook) == 14);
+        outb(0x20u, 0x66u);
+        if (i == 117u) {
+            softpc_device_snapshot_capture_fdc(&saved);
+            assert(saved.ndma_count == 117 && saved.command[4] == 1u);
+            for (unsigned j = i; j < 513u; ++j) fdc_write(0u);
+            assert(softpc_device_snapshot_restore_fdc(&saved));
+        }
+        fdc_write((unsigned char)(i + i / 512u));
+    }
+    assert(fdc_read(0u) == 0u);
+    fdc_drain_data_result();
+    program_dma_read_multi();
+    sector_command(FDC_READ_DATA, 0u, 2u);
+    for (unsigned i = 0; i < sizeof(data); ++i) {
+        assert(ica_intack(&hook) == 14);
+        outb(0x20u, 0x66u);
+        if (i == 123u) {
+            softpc_device_snapshot_capture_fdc(&saved);
+            for (unsigned j = i; j < 513u; ++j) (void)fdc_read(FDC_NDMA);
+            assert(softpc_device_snapshot_restore_fdc(&saved));
+        }
+        assert(fdc_read(FDC_NDMA) == (unsigned char)(i + i / 512u));
+    }
+    assert(fdc_read(0u) == 0u);
+    fdc_drain_data_result();
+    assert(softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
+        SOFTPC_MACHINE_OK);
+    for (unsigned i = 0; i < sizeof(data); ++i) assert(data[i] == 0x33u);
+
+    outb(0x21u, mask);
+    sector_command(FDC_WRITE_DATA | 0x80u, 0u, 1u);
+    for (unsigned i = 0; i < sizeof(data); ++i)
+        fdc_write(i < 512u ? (unsigned char)i : 0x9bu);
+    assert(fdc_read(0u) == 0u);
+    fdc_drain_data_result();
+    sector_command(FDC_READ_DATA | 0x80u, 0u, 1u);
+    for (unsigned i = 0; i < sizeof(data); ++i)
+        assert(fdc_read(FDC_NDMA) == (i < 512u ? (unsigned char)i : 0x9bu));
+    assert(fdc_read(0u) == 0u);
+    fdc_drain_data_result();
+    /* The untouched channel must still transfer both sectors in DMA mode. */
+    fdc_write(FDC_SPECIFY); fdc_write(0xdfu); fdc_write(2u);
+    sector_command(FDC_READ_DATA, 0u, 2u);
+    assert(fdc_read(0u) == 0u);
+    fdc_drain_data_result();
+    assert(softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
+        SOFTPC_MACHINE_OK);
+    for (unsigned i = 0; i < sizeof(data); ++i)
+        assert(data[i] == (unsigned char)(i + i / 512u));
+    program_dma_read();
+    sector_command(FDC_READ_DATA, 1u, 1u);
+    assert(fdc_read(0u) == 4u);
+    fdc_drain_data_result();
+    assert(softpc_machine_read_physical(machine, 0x600u, data, 512u) ==
+        SOFTPC_MACHINE_OK);
+    for (unsigned i = 0; i < 512u; ++i) assert(data[i] == 0x9bu);
+}
+
 int main(void)
 {
     const char *path = "softpc-fdc-smoke.img";
@@ -428,6 +552,8 @@ int main(void)
     assert(softpc_machine_read_physical(machine, 0x800u, &byte, 1u) ==
         SOFTPC_MACHINE_OK);
     assert(byte == 0xe5u);
+    check_non_dma(machine);
+    check_non_dma_errors(machine);
     softpc_machine_destroy(machine);
     /* Detaching the raw-image port must restore the original gfi_mpty
        empty-drive server, just as the original real-floppy backend does. */
