@@ -68,17 +68,15 @@ lib_status softpc_snapshot_image_capture(softpc_snapshot_image *image,
     return status;
 }
 
-lib_status softpc_snapshot_image_restore(softpc_snapshot_image *image,
-    softpc_ccpu_entry *entry)
+lib_status softpc_snapshot_image_restore(softpc_snapshot_image *image)
 {
-    if (image == NULL || entry == NULL || !image->ccpu.valid)
+    if (image == NULL || !image->ccpu.valid)
         return LIB_STATUS_INVALID_ARGUMENT;
     {
         lib_status status = softpc_media_archive_restore(image->media);
         if (status != LIB_STATUS_OK) return status;
     }
     if (!softpc_ccpu_archive_restore(&image->ccpu)) return LIB_STATUS_IO_ERROR;
-    *entry = image->entry;
     return LIB_STATUS_OK;
 }
 

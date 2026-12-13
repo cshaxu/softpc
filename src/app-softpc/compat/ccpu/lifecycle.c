@@ -55,7 +55,6 @@ int softpc_ccpu_lifecycle_resume(const softpc_ccpu_entry *entry)
         (!entry->halted && entry->trap != 0ul)) return 0;
     resume_entry = entry;
     c_cpu_simulate();
-    resume_entry = NULL;
     return 1;
 }
 

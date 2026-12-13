@@ -69,7 +69,7 @@ typedef struct checkpoint_probe {
     unsigned long counter;
     softpc_snapshot snapshot;
     unsigned captures;
-    unsigned timeouts;
+    unsigned timeouts, wakes;
 } checkpoint_probe;
 
 static checkpoint_probe probe;
@@ -193,6 +193,14 @@ static void capture_shadow(void *context, unsigned long depth,
     softpc_machine_request_stop(state->machine);
 }
 
+static void resumed_wake(void *context)
+{
+    checkpoint_probe *state = context;
+    /* The first restored checkpoint must precede queued host work. */
+    assert(state->calls != 0u);
+    ++state->wakes;
+}
+
 static void finish_shadow(void *context, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {
@@ -264,9 +272,12 @@ static void verify_reentry(void)
     ica_hw_interrupt(ICA_MASTER, 0u, 1);
     probe.calls = probe.halted = 0u;
     softpc_ccpu_lifecycle_observe(finish_shadow, &probe);
+    softpc_machine_set_executor_callback(probe.machine, resumed_wake, &probe);
+    softpc_machine_request_wake(probe.machine);
     assert(softpc_ccpu_lifecycle_resume(&probe.entry));
     softpc_ccpu_lifecycle_clear_exit();
-    assert(probe.halted == 1u);
+    softpc_machine_set_executor_callback(probe.machine, NULL, NULL);
+    assert(probe.halted == 1u && probe.wakes != 0u);
     softpc_ccpu_lifecycle_observe(NULL, NULL);
 }
 
@@ -432,7 +443,7 @@ static void verify_snapshot_archive(void)
     softpc_snapshot_image decoded_image = {0};
     softpc_ccpu_archive decoded = {0};
     softpc_device_archive *decoded_devices = NULL;
-    softpc_ccpu_entry entry = {1, 0u}, restored = {0};
+    softpc_ccpu_entry entry = {1, 0u};
     checkpoint_byte_stream stream = {0};
     checkpoint_byte_stream device_stream = {0};
     checkpoint_byte_stream device_round_trip = {0};
@@ -598,7 +609,7 @@ static void verify_snapshot_archive(void)
     assert(softpc_machine_prepare_media(probe.machine, image.media) == LIB_STATUS_OK);
     assert(softpc_device_snapshot_restore_floppy_host(
         &(softpc_device_floppy_host_state){{4u, 0u}}));
-    assert(softpc_snapshot_image_restore(&image, &restored) == LIB_STATUS_OK);
+    assert(softpc_snapshot_image_restore(&image) == LIB_STATUS_OK);
     assert(debug_exception_pending);
     {
         softpc_device_floppy_host_state floppy;
@@ -612,7 +623,7 @@ static void verify_snapshot_archive(void)
     assert(NpxIntrNeeded && NpxFIP == 0x55667788u);
     TakeNpxExceptionInt();
     assert(!NpxIntrNeeded && NpxFIP == 0x11223344u);
-    assert(restored.halted && restored.trap == 0u);
+    assert(image.entry.halted && image.entry.trap == 0u);
     assert(c_getEAX() == 0x12345678u && c_getEIP() == 0x7654u);
     assert(CCPU_DR[0] == 0x1234u && CCPU_DR[7] == 1u);
     assert(nr_inst_break == 1u && nr_data_break == 0u);

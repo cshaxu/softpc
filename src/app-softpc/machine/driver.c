@@ -180,7 +180,6 @@ static lib_bool vm_driver_run(void *opaque)
     if (driver == NULL) return LIB_FALSE;
     softpc_debug_bind(&driver->debug);
     if (driver->restore_pending) {
-        softpc_ccpu_entry entry;
         driver->restore_active = LIB_TRUE;
         result = softpc_machine_reset(driver->machine) == SOFTPC_MACHINE_OK &&
             softpc_platform_set_clock_running(0);
@@ -188,8 +187,7 @@ static lib_bool vm_driver_run(void *opaque)
             /* Bootstrap notifications are not part of the saved execution.
                Join before discarding them; restore cannot manufacture ticks. */
             softpc_platform_set_boot_clock(0);
-            result = softpc_snapshot_image_restore(&driver->staged_image,
-                &entry) == LIB_STATUS_OK;
+            result = softpc_snapshot_image_restore(&driver->staged_image) == LIB_STATUS_OK;
         }
         /* The restored CPU has an exact continuation boundary.  Let its first
            checkpoint enter Emulator's already-requested pause rendezvous before
@@ -198,7 +196,7 @@ static lib_bool vm_driver_run(void *opaque)
             driver->restore_active = LIB_FALSE;
             driver->restore_rendezvous_pending = LIB_TRUE;
             softpc_ccpu_lifecycle_observe(vm_driver_snapshot_observe, driver);
-            result = softpc_ccpu_lifecycle_resume(&entry) != 0;
+            result = softpc_ccpu_lifecycle_resume(&driver->staged_image.entry) != 0;
         }
         driver->restore_active = LIB_FALSE;
         driver->restore_rendezvous_pending = LIB_FALSE;

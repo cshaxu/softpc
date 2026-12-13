@@ -751,13 +751,11 @@ IFN1(
 
    if (softpc_ccpu_lifecycle_take_entry(&entry))
       {
-      if (entry.halted)
-         {
-         start_trap = entry.trap;
-         p = p_start = NULL;
-         goto RESUME_HALT;
-         }
-      goto RESUME_FETCH;
+      if (!entry.halted)
+         goto RESUME_FETCH;
+      start_trap = entry.trap;
+      p = p_start = NULL;
+      goto RESUME_HALT;
       }
    goto NEXT_INST;
 

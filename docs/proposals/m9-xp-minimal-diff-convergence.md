@@ -235,3 +235,8 @@ Round 25 [executor wake ordering](../etc/evidence/softpc/m9-t102-s4-rounds.md#ro
 combines the fast-path decision and validates both dispatch locations with
 independent reversals. One difference line removed, one U0 split. Large five
 passed on full integration repeat after the documented Console failure.
+
+Round 26 [snapshot entry handoff](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-26-snapshot-entry-handoff)
+flattens the resumed fetch decision and removes a driver copy and redundant
+Compat clear. Both-profile entry controls and large five pass. Next examine
+debugger refetch and remaining CPU state.

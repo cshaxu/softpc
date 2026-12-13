@@ -1868,3 +1868,73 @@ U0 increases by one under the approved split rule. No whole identity vanishes.
 There are 53 necessary, 836 pending, eight restored and zero temporary records.
 S4 is down two U0 and 139 lines from entry. Next examine resumed execution
 at #13 and #36 and the checkpoint fields controlling first fetch.
+
+## Round 26: snapshot entry handoff
+
+Five c_main.c identities. The pinned XP initial jump to NEXT_INST is retained
+for ordinary runs. XP has no staged standalone resume. The driver installs
+media and CPU state, binds its observer and enters the CPU with the saved phase.
+Its first observation allows the executor to park before guest work resumes.
+The peer also has the ordinary NEXT_INST entry without this Machine snapshot
+contract. No common instruction correction or peer edit is needed.
+
+- #10 receives one value on the CPU stack. The consuming call clears the
+  saved pointer before any observer, nested BIOS simulation or exception
+  restart. Keeping a borrowed Machine object in the CPU or reading pending
+  state twice would extend ownership or duplicate the decision. The local
+  carries both the saved phase and the HLT entry trap.
+- #12 now exits directly to RESUME_FETCH for a non-halted entry. This removes
+  two nesting lines. For a halted entry the recorded trap and equal null
+  instruction pointers are needed. The ordinary completion check advances
+  IP when p differs from p_start. Both are process globals that may refer to
+  a previous decode. The saved HLT IP is already advanced. Re-reading TF
+  after a paused flag edit loses the trap that belonged to the halted instruction.
+- #26 names the wait loop after the original HLT IP update. Replaying HLT
+  or entering the next instruction would change the saved execution phase.
+  #27 reports that phase inside the loop so a halted machine can rendezvous
+  before interrupt or timer work even without another instruction.
+- #36 retains initial pending-event delivery proven in round 25. The resume
+  label bypasses it once, allowing the fetch checkpoint to park first.
+  A common dispatch before the checkpoint reverses this ordering. Moving
+  observation outside CCPU misses nested depth and the in-loop halt state.
+
+The Machine restore output copied image.entry to a driver local. Search of
+src and test found only vm_driver_run and the archive fixture. The staged
+image remains owned through synchronous resume and is disposed afterwards.
+Pass its entry to the same consuming API directly. The archive regression
+still checks the phase after restore and independently compares decoded fields.
+Compat previously cleared resume_entry again after c_cpu_simulate. At admitted
+depth zero its initial setjmp enters ccpu, which consumes the entry before any
+return, longjmp or callback can intervene. There is no other production writer.
+Keep the consumption clear and remove the post-return clear. No snapshot
+bytes, product interfaces outside this private path or guest media changed.
+
+Private checkpoint runs on both SPC386 and SPC486 passed for the original
+SoftPC implementation, flattened branch plus single clear, and complete
+candidate including driver and archive changes. Restoring XP entry or using
+live TF instead of saved trap each triggered the halted-entry assertion on both
+profiles. Routing resumed fetch through NEXT_INST instead triggered the new
+queued-wake assertion before the first checkpoint on both. These diagnostics
+come from assertions in the test process. The added regression queues an
+actual Machine wake after the saved STI and requires it to arrive after the
+first restored observation. It retains the guest IRQ handler check for AX
+after INC and the halted reentry checks with deliberately different live TF.
+
+A separate disposable observer probe initially failed compilation due to
+fixture variable scope. After correcting the probe, both unchanged controls
+passed. Without #36's checkpoint the probe reported first decode at 0500
+before capture (exit 41). Without #27 it reached event service at 0505 after
+HLT before capture (exit 42). Both results repeated on both profiles.
+No timeout or incidental process failure serves as a negative result.
+
+Full scan of 480 paths, 88 differing, gives 892 U0, 613 U3 and +3417/-3693
+or 7110 lines. One mirror location simplified, two lines removed, zero entire
+identities removed. S4 is down two U0 and 141 lines. Frozen ledger totals are
+58 necessary, 831 pending, eight restored, zero temporary. Mirror source +5/-7.
+Compat -1 and Machine -5 net, total non-mirror production +5/-11. Checkpoint
+test +16/-5. Full cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed on first delivery run. Both publications
+match SHA-256
+`8337fba5bd164c9391e97035a94ca014edfb302303130b29cb35af4c41464915`.
+Both INIs and existing snapshots retain their hashes. Next review covers
+debugger refetch and the remaining saved CPU fields.
