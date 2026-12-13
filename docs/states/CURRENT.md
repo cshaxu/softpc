@@ -28,19 +28,21 @@ M9 T102 S4 is active. The owner accepted and closed
 
 ## Current Technical Baseline
 
-T102 S4 P1 retains the S3 P2 production implementation and SCPA snapshot.
+T102 S4 P2 removes five empty parameter-discard statements without changing
+the S3 P2 production behavior or SCPA snapshot.
 Full cached x86 build and repeat, both CPU profiles, publication, 182 units and
 17 checks passed. Cleanup selftest required an unsandboxed junction-creation
-rerun; the stale EXE timestamp negative control passed. S4 P1 did not rerun
+rerun; the stale EXE timestamp negative control passed. S4 P2 did not rerun
 integrations; all 15 passed at S3 P2.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 89 different, +3528/-3723 in 894 U0 and 615 U3.
+480 paths, 89 different, +3523/-3723 in 894 U0 and 615 U3: 7246 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-19 necessary and 875 pending points; no source reduction or accounting exclusion
-is claimed for P1. Next: defensive-adapter and PIC hook controls.
+19 necessary and 875 pending body points, plus 14 pending conditional records
+outside the inherited body statistic. P2 reduces five lines and no entire point;
+no accounting exclusion is claimed. Next: PIC hook and conditional controls.
 
 ## Recent M9 Closures
 

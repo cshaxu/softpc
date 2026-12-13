@@ -1636,10 +1636,7 @@ GLOBAL IU32 ica_iret_hook_needed IFN1(IU32, line)
 GLOBAL void
 ica_iret_hook_control IFN3(IU32, adapter, IU32, line, IBOOL, enable)
 {
-#line 1901
-	UNUSED(adapter);
-	UNUSED(line);
-	UNUSED(enable);
+#line 1905
 }
 
 

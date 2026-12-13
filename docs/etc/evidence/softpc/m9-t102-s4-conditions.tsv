@@ -1,0 +1,15 @@
+id	path	original_line	starting_line	original_condition	current_condition	disposition
+base/bios/reset.c@483	base/bios/reset.c	782	483	ifndefCPU_30_STYLE	if!defined(CPU_30_STYLE)&&!defined(CPU_40_STYLE)	pending
+base/bios/reset.c@547	base/bios/reset.c	846	547	ifndefCPU_30_STYLE	if!defined(CPU_30_STYLE)&&!defined(CPU_40_STYLE)	pending
+base/ccpu386/c_main.c@33	base/ccpu386/c_main.c	33	33	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_CCPU_TLS_SIMSTACK)	pending
+base/ccpu386/c_main.c@739	base/ccpu386/c_main.c	769	739	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_CCPU_TLS_SIMSTACK)	pending
+base/ccpu386/c_main.c@4478	base/ccpu386/c_main.c	4684	4478	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_CCPU_TLS_SIMSTACK)	pending
+base/ccpu386/c_main.c@4641	base/ccpu386/c_main.c	4838	4641	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_CCPU_TLS_SIMSTACK)	pending
+base/ccpu386/c_main.c@4660	base/ccpu386/c_main.c	4855	4660	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_CCPU_TLS_SIMSTACK)	pending
+base/ccpu386/c_main.c@4675	base/ccpu386/c_main.c	4870	4675	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_CCPU_TLS_SIMSTACK)	pending
+base/ccpu386/mov.c@127	base/ccpu386/mov.c	-	127	-	ifdefSPC486	pending
+base/inc/ica.h@87	base/inc/ica.h	-	87	-	ifndefCPU_40_STYLE	pending
+base/inc/ios.h@23	base/inc/ios.h	23	23	ifdefined(NTVDM)||defined(GISP_SVGA)||defined(SFELLOW)	ifdefined(SOFTPC_STANDALONE)||defined(NTVDM)||defined(GISP_SVGA)||defined(SFELLOW)	pending
+base/keymouse/ppi.c@157	base/keymouse/ppi.c	170	157	ifdefNTVDM	ifdefined(NTVDM)||defined(SOFTPC_STANDALONE)	pending
+base/video/vga_vide.c@146	base/video/vga_vide.c	-	146	-	ifdefV7VGA	pending
+host/src/nt_graph.c@1569	host/src/nt_graph.c	-	1569	-	ifdefV7VGA	pending

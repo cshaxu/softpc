@@ -85,3 +85,8 @@ The projection reproduces the baseline. Nineteen declaration points in seven
 files have current production-contract evidence; 875 points remain pending.
 No source reduction or new accounting exclusion is claimed in this round.
 Small-five verification passed; next comes the defensive-adapter group.
+
+Round 2: [five empty parameter-discard statements](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-2-partial-reductions)
+removed after four byte-identical assembly controls. Small-five verification
+passed for P2. A supplementary inventory adds 14 conditional guards
+to proof coverage without changing the inherited body-diff statistics.

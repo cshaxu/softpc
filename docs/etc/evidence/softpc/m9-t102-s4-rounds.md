@@ -74,3 +74,67 @@ Published `softpc32.exe` SHA-256:
 `8c29af66c7922efb37e8166fb6b988de738c8a1c2f1ac881b4d036009ce4dca6`.
 The actual Git diff contains no mirror or Compat production change.
 This evidence and the tool/gate changes ship together as T102 S4 P1.
+
+## Round 2 partial reductions
+
+Reviewed all added `UNUSED`, `UNREFERENCED_*`, standalone `(void)` parameter
+discard and assertion statements in the effective hunk inventory. The complete
+parameter-discard hit set is five statements in three points across two files:
+`base/system/ica.c#6`, `host/src/nt_sbdsp.c#14` and `#37`. No added assertion
+hit was found. Only these five statements are removed.
+
+`base/inc/base_def.h` defines UNUSED as empty on every supported configuration;
+lint is an excluded arm. None of the five statements has a producer, side effect,
+diagnostic or runtime consumer after preprocessing. They were added to express
+unused parameters in the disabled IRET-hook entry and two PCM callbacks. The
+actual compiler already accepts these unused parameters. No Compat change,
+replacement macro, branch, runtime state or test exception is needed.
+Read-only peer sweep found a remaining `UNUSED(unused)` in NTVDM64's audio
+implementation, which it can audit against its own macro/configuration. Its
+excluded non-NT PIC branch is not a reason to copy SoftPC's implementation.
+
+Isolated current/candidate assembly is byte-identical for both complete source
+files in SPC386 and SPC486, using their actual production compile commands.
+The PIC entry stays disabled: this does not restore XP hook-mask writes or claim
+that the remainder of that difference is necessary. The two audio callbacks
+retain their complete existing behavior. Whole-point dispositions remain pending
+until their functional remainder is audited; the five removed statements cannot
+be used as proof for the surrounding functions.
+
+The PIC boundary now uses `#line 1905` at its original closing brace. Both
+preprocessed profiles place `ica_iret_hook_called` at XP line 1909. This corrects
+the previous boundary while removing the three empty statements; necessary line
+control is excluded under the unchanged statistics policy.
+
+Three points are simplified, zero entire points eliminated. Relative to XP:
++3523/-3723 = 7246 lines, 894 U0 and 615 U3; reduction is 0 points and 5 lines.
+Both template trees are unchanged. Compat/non-mirror production net change: zero.
+Two tracked mirror production paths change physically by +1/-6 (including the
+line-control adjustment); this physical size is not the claimed benefit.
+Status remains 19 necessary, 875 pending, zero temporary-retention dispositions.
+
+Full cached build/repeat and old-timestamp rejection passed. All 182 units
+passed, zero skips; all 17 checks passed after the same sandbox junction EPERM
+was resolved by an unsandboxed cleanup-selftest rerun. Both publications agree,
+and user INIs are unchanged. Published EXE SHA-256:
+`9eec83e6f17279ace6bab21ba65c382d9db501043d2dae7d87cb7667ba7a3f12`.
+The four full-assembly equivalence controls justify no additional behavioral
+test for the removed empty statements; this small-five round adds no integration
+claim. Deliver as T102 S4 P2.
+
+### Conditional coverage refinement
+
+An independent strict conditional-tree comparison found 14 changed/added guards
+in eight files (including two guard additions in video). The inherited selected
+body projection does not count conditional directives. They must still receive
+necessity review: `m9-t102-s4-conditions.tsv` now records them separately. This
+refines proof coverage, not the accepted numerical metric; none is claimed as a
+reduction or exclusion. There are 875 pending body points plus 14 pending
+conditional records. The root causes and actual supported configurations of
+these guards are not yet verified, so no necessity conclusion is imported from
+the old statistics. This closes an inventory gap without concealing it in the
+894-body-point total.
+
+Next: paired PIC hook behavior, these conditional records, and remaining
+initialization/validation candidates. A failed naive restoration is not the end
+of the investigation.

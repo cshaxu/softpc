@@ -356,7 +356,6 @@ lib_status DspServiceTransfer(void)
 
 static void AutoInitEoiHook(int irq, int count)
 {
-    UNUSED(irq);
     if (count < 0 || DspMode != Auto ||
         bDspPaused || bDspReset || DspTransferStatus != LIB_STATUS_OK ||
         DspTransferSize != 0) return;
@@ -534,7 +533,6 @@ static void DspCompleteBlock(long unused)
     lib_audio_pcm_progress progress;
     lib_u64 played;
     IU32 remaining;
-    UNUSED(unused);
     DspCompletionEvent = 0;
     if (DspTransferStatus != LIB_STATUS_OK) return;
     DspTransferStatus = softpc_sb_pcm_progress(&progress);
