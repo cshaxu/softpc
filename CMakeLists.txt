@@ -140,6 +140,9 @@ set_source_files_properties(src/app-softpc/softpc.new/base/system/illegalp.c PRO
     COMPILE_OPTIONS "-iquote${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/compat/system")
 set_source_files_properties(src/app-softpc/softpc.new/base/support/time_day.c PROPERTIES
     COMPILE_OPTIONS "-iquote${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new/base/inc")
+set_source_files_properties(src/app-softpc/softpc.new/host/src/nt_sound.c
+    test/app-softpc/softpc.new/host/src/sound_state_smoke.c PROPERTIES
+    COMPILE_DEFINITIONS WIN32_LEAN_AND_MEAN)
 add_library(softpc-machine-devices OBJECT
     src/app-softpc/softpc.new/base/support/ios.c
     src/app-softpc/softpc.new/base/system/ica.c

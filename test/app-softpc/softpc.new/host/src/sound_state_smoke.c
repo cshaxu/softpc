@@ -84,5 +84,7 @@ int main(void)
     ticks = 1000; ET2TicCount = 999;
     HostPpiState(3);
     assert(calls == 1 && frequency == 1000 && duration == INFINITE);
+    HostPpiState(0);
+    assert(calls == 2 && frequency == 0 && duration == 0);
     return 0;
 }

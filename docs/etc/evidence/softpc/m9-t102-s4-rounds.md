@@ -5697,3 +5697,36 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `5cff3e739d5d9d2c7103aa0fa794665576d953251df1fc634104e0f975c1ca29`. Existing INIs and snapshots unchanged.
 509 necessary, 83 pending, 98 restored, 6 excluded and 202 temporary identities.
 Next review checks the speaker controller and Win32 sound imports.
+
+## Round 120: PC speaker
+
+Nine sites in one file. Compare on both CPUs. The whole original
+source lacks nt.h. Reversing just the local undef imports a WinMM
+PlaySoundA declaration incompatible with the XP one-argument
+function. WIN32_LEAN_AND_MEAN selects the SDK subset still
+providing MessageBeep and the controller types. The fixture
+includes windows.h before the source so both translation units
+use the same explicit CMake setting. No replacement declaration
+or renamed call. Both profiles have identical disassembly,
+contents and relocations in isolation. Check exactly three
+compile commands including the fixture. Leave SB WinMM users alone.
+
+The two XP session blocks fail separately at NtCurrentPeb.
+InitSound has no production caller. Its compiled definition still
+requires valid types, and deleting that entire XP function would
+increase raw divergence. The production timer calls
+host_timer2_waveform and the heartbeat calls PlayContinuousTone.
+XP LazyBeep requires IO_STATUS_BLOCK and BEEP_SET_PARAMETERS,
+an NT session test and native device handle. The standalone
+worker consumes a nonblocking frequency and duration request.
+The INFINITE start must return to process the gate-off request.
+Check both requests at the PPI boundary. The NT peer has the
+session and device path, so no cross-port change is appropriate.
+
+Compat and other production outside the mirror unchanged.
+Build +3, tests +2. 479 paths, 83 different, +2696/-3323 in 798 U0 and 580 U3 give 6019 lines. Effective 792 U0, +2696/-2356 or 5052 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `012321ffa316e6b53dc754f0060049033c0de2331c579bdcc3607408841d86f1`. Existing INIs and snapshots unchanged.
+517 necessary, 74 pending, 99 restored, 6 excluded and 202 temporary identities.
+Next review checks all sound mode reporting sites together.

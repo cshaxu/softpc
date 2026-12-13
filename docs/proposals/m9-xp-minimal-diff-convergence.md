@@ -624,3 +624,7 @@ assignment. Verify live ring bounds alongside all 39 accessors.
 Round 119 [Scan-1 input](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-119-scan-1-input)
 checks the private NT imports and both Scan-1 ranges through
 the machine event adapter. No mirror change.
+
+Round 120 [PC speaker](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-120-pc-speaker)
+restores the XP speaker name without a local macro adjustment.
+Select only the required Windows headers for this source and its fixture.

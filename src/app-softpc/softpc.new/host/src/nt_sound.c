@@ -1,5 +1,4 @@
 #include <windows.h>
-#undef PlaySound
 #include "insignia.h"
 #include "host_def.h"
 /*
