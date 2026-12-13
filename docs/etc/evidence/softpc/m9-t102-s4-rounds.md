@@ -611,3 +611,72 @@ tests; this was not counted as verification. Final qualification used `checks`
 and `--no-tests=error`, and all 17 executed. Both INIs retain their original
 hashes. Published EXE SHA-256:
 `3f34e2c1bfcdd47bd3a00b194cc1bfb6a0cac413245afa61698262ff49102f2f`.
+
+## Round 9 I/O map condition
+
+Reviewed supplementary `base/inc/ios.h@23` and its consumers in ios.c, in.c,
+out.c and the device port registrations. The fixed XP condition chooses 1024
+entries for this non-NT build; SoftPC's added condition selects XP's existing
+65536-entry form. All actual PC_IO_MEM_SIZE uses are in those three C units and
+the defining header. Independent archives recompiled all three with the original
+condition, in both CPU profiles, leaving production unchanged.
+
+Seven existing device cases (DMA, CMOS, EOI, IRQ, SB DMA, SB commands and disk)
+and the full sound fixture pass for both current and original forms in both
+profiles: 32 executions. The registered device ranges fit in the small table.
+Neither these passes nor the generic existence of a 16-bit x86 port operand
+is enough to decide that the full table is necessary.
+
+The distinguishing control uses the real initialized PIC and CCPU IN8 path.
+After programming the slave PIC mask to A5, generic inb at unregistered 0421
+returns FF currently but A5 with the original table. After enabling the slave
+PIC poll command at A0, CCPU IN8 at unregistered 0420 currently returns FF and
+leaves slave mode 1011 unchanged. The original table returns 07 and changes
+slave mode from 1011 to 0011: an unrelated high-port read consumes the slave
+PIC poll state. Both profiles reproduce these exact values. The new permanent
+regression checks both the returned values and the real PIC state transition,
+not a table-size macro or a private initialization assumption.
+
+The cause is the 03FF dispatch mask: the high addresses select the table entries
+for master PIC ports 20/21, but the handler receives the original full address.
+SWPIC's actual adapter_for_port selects the slave for anything outside 20/21.
+This is not a faithful alias to the master PIC. Similar checks found device
+handlers with full-address validation, bit-masked decoding and register side
+effects, so restoring the mask while assuming every handler ignores aliases
+would be unsound. No claim about all physical ISA alias behavior is needed for
+this concrete cross-device misdispatch.
+
+The real production chain is the decoded guest IN instruction -> IN8 -> the
+shared table -> SWPIC_inb; BIOS generic I/O uses the same table separately.
+Compat does not intercept either dispatch, and a wrapper solely around generic
+inb would miss the CPU path. Restoring 1024 entries while validating or remapping
+every high port at callers/device handlers would add branches and multiple
+device adaptations instead of removing this one condition. Defining NTVDM,
+GISP_SVGA or SFELLOW merely to select the table would select unrelated explicitly
+unsupported host/CPU/video branches; a hidden build-time override would only
+move the same adaptation. The retained condition chooses the existing XP map
+without a new dispatch path, runtime check, duplicate state or conversion.
+
+NTVDM64 selects the same original 65536-entry branch through its genuine NTVDM
+configuration and excludes the alternative branch. The projects already share
+the actual map algorithm; no peer edit or source-shape substitution is justified.
+This completes the necessity/minimum review of the condition, with no production
+change. One conditional point in one header was audited; zero body or conditional
+points/lines were restored. Compat and other production net change is zero.
+The body total remains 894 U0/7234 lines, with 22 necessary, 872 pending and one
+restored identity. Conditions now have five restored, two necessary, seven pending.
+
+Next: the SPC486 MOV condition and the six CCPU simulation-context conditions.
+The unresolved snapshot-field minimum remains in the active audit, not dropped.
+
+Small five passed: full cached build and unchanged repeat, stale timestamp
+rejection, 183 units, 17 checks and both publications. The new test lives in the
+existing device-contract EOI case; one test path changes +21/-1, net +20 lines.
+P8 remains the latest all-15 integration run; no new integration is necessary
+for this test-only delivery. The first build attempt found the fixture does not
+expose CCPU private include directories. Its existing local-declaration boundary
+was used for IN8, without adding production declarations or changing build scope;
+the complete qualification then passed. Both INIs retain their hashes.
+Full mirror re-scan confirms unchanged 480 paths, 89 differing, 894 U0, 614 U3,
++3526/-3708 = 7234 lines. Published EXE SHA-256:
+`bc2caaa15c64971e04b9260d8eaef2f992d20c80147351b25ac3c1db947ace4a`.

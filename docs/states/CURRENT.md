@@ -28,11 +28,12 @@ M9 T102 S4 is active. The owner accepted and closed
 
 ## Current Technical Baseline
 
-T102 S4 P8 restores the original non-NT PPI callbacks through Compat's existing
-audio owner. The finite-request loop and reset boundary preserve short pulses,
-continuous output and restored speaker state; SCPA format is unchanged.
-Full cached x86 build and repeat, both CPU profiles, publication, 183 units,
-15 integrations and 17 checks passed, with stale EXE timestamp rejection.
+T102 S4 P9 proves the full I/O map condition prevents unregistered high-port
+reads from consuming slave PIC poll state. A permanent regression covers the
+generic and real CCPU paths; no production behavior or SCPA change is made.
+Full cached x86 build/repeat, both CPU controls, publication, 183 units and
+17 checks passed with stale EXE rejection. P8 remains the latest full 15-integration
+result, including the restored original PPI callbacks and Compat audio repair.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
@@ -41,10 +42,10 @@ Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 22 necessary, 872 pending and one restored body identity. Outside the inherited
 body statistic, five conditional records are restored (ten directive lines),
-one is necessary and eight remain pending. P8 removes one body point/eight lines
+two are necessary and seven remain pending. P8 removed one body point/eight lines
 and one conditional point/two lines, with non-mirror production net +4 lines.
 S4 body totals are 17 lines lower and equal in point count to entry; no exclusion
-is claimed. Next: ios.h and remaining conditional contracts, then the unresolved
+is claimed. P9 reduces no mirror diff. Next: MOV and CCPU context conditions, then the unresolved
 snapshot-field minimum and initialization/validation candidates.
 
 ## Recent M9 Closures

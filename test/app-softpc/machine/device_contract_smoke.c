@@ -28,6 +28,7 @@
 #include <stdio.h>
 
 extern void disk_io(void);
+extern void IN8(IU32 *value, IU32 port);
 extern void reset(void);
 extern int soft_reset;
 extern void c_setAX(IU16 value);
@@ -2004,6 +2005,25 @@ static void verify_sb_paged_dma(softpc_machine *machine)
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
 }
 
+static void verify_io_port_isolation(void)
+{
+    half_word generic = 0;
+    IU32 instruction = 0;
+    softpc_device_pic_state before, after;
+
+    /* An unregistered high port must not read the slave PIC's mask or
+       consume its pending poll through a truncated dispatch-table index. */
+    outb(0xa1, 0xa5);
+    inb(0x421, &generic);
+    outb(0xa0, 0x0c);
+    softpc_device_snapshot_capture_pic(&before);
+    IN8(&instruction, 0x420);
+    softpc_device_snapshot_capture_pic(&after);
+    assert(generic == 0xff);
+    assert(instruction == 0xff);
+    assert(before.adapter[1].mode == after.adapter[1].mode);
+}
+
 int main(int argc, char **argv)
 {
     const char *path = "device-contract.img";
@@ -2031,7 +2051,7 @@ int main(int argc, char **argv)
     else if (lib_text_compare(argv[1], "cmos") == 0)
         verify_cmos();
     else if (lib_text_compare(argv[1], "eoi") == 0)
-    { verify_eoi(); verify_pic_reinitialization(); verify_unused_irq(); }
+    { verify_eoi(); verify_pic_reinitialization(); verify_unused_irq(); verify_io_port_isolation(); }
     else if (lib_text_compare(argv[1], "irq") == 0)
         verify_delayed_irq();
     else if (lib_text_compare(argv[1], "sb-dma") == 0)

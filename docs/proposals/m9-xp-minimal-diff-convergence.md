@@ -124,3 +124,9 @@ restores the non-NT device path with corrected Compat request/reset ownership.
 One body point/eight lines and one supplemental condition/two directive lines
 are removed. Snapshot type linkage is necessary; the remaining snapshot-field
 minimum stays pending. Next comes ios.h and the remaining conditional contracts.
+
+Round 9: [I/O map condition](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-9-io-map-condition)
+proves the retained full map prevents actual high-port reads from consuming the
+slave PIC poll state. Existing low-port regressions alone did not distinguish the
+original mask. No mirror or non-mirror production change; the permanent regression
+covers generic I/O and CCPU dispatch. Next: MOV and simulation-context conditions.
