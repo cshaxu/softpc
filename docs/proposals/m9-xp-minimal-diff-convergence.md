@@ -427,3 +427,7 @@ checks. Both profiles and all suites passed.
 Round 70 [SAS reach](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-70-sas-reach)
 checks the 124 provisional CHAIN2 identities
 with isolated reversal and SAS dispatch probes. All suites passed.
+
+Round 71 [Read accumulators](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-71-read-accumulators)
+restores seven XP entries and removes frame
+clearing. Both CPU profiles and all suites passed.

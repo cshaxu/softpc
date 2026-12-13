@@ -26,24 +26,22 @@ function verify(source) {
     assert(!/free\s*\(\s*LocalIUH\s*\)/.test(body), 'heap release');
     const entries = (body.match(/ENTER_SECTION/g) || []).length;
     const binds = (body.match(/LocalIUH\s*=\s*LocalStorage\s*;/g) || []).length;
-    const zeroes = [...body.matchAll(/LocalIUH\s*=\s*\(IUH\s*\*\)memset\(LocalStorage,\s*0,\s*(\d+)u\s*\*\s*sizeof\(IUH\)\)/g)];
-    assert.equal(binds + zeroes.length, entries, 'entry binding or zeroing missing');
+    assert.equal(binds, entries, 'entry binding missing');
     assert.equal((body.match(/CopyLocalIUH\s*=\s*LocalIUH/g) || []).length, entries, 'save missing');
     assert.equal((body.match(/LocalIUH\s*=\s*CopyLocalIUH/g) || []).length, entries, 'restore missing');
-    for (const [, count] of zeroes) assert(Number(count) <= capacity, 'zeroing exceeds frame');
+    assert(!/memset\(LocalStorage/.test(body), 'unexpected frame clear');
     for (const [, index] of body.matchAll(/LocalIUH\s*\+\s*(\d+)/g))
         assert(Number(index) < capacity, 'local index exceeds frame');
-    return { capacity, entries, zeroes: zeroes.length };
+    return { capacity, entries };
 }
 
 const files = readdirSync(directory).filter(name => /^(?:sevid\d{3}|sinit01[123])\.c$/.test(name)).sort();
 assert.equal(files.length, 34);
-let entries = 0, zeroes = 0;
+let entries = 0;
 for (const file of files) {
     const source = readFileSync(resolve(directory, file), 'utf8');
     const count = verify(source);
     entries += count.entries;
-    zeroes += count.zeroes;
     assert.throws(() => verify(source.replace('switch ( id )', '(IS32)(1407); switch ( id )')));
     if (source.includes('(IS32)(1379)'))
         assert.throws(() => verify(source.replace('(IS32)(1379)', '(IS32)(1378)')));
@@ -51,8 +49,14 @@ for (const file of files) {
     assert.throws(() => verify(source.replace(/IUH LocalStorage\[\d+\]/, `IUH LocalStorage[${count.capacity - 1}]`)));
     assert.throws(() => verify(source.replace('IUH LocalStorage[', 'static IUH LocalStorage[')));
     assert.throws(() => verify(source.replace('LocalIUH=CopyLocalIUH', 'LocalIUH=0')));
-    if (count.zeroes) assert.throws(() => verify(source.replace('memset(LocalStorage, 0,', 'memset(LocalStorage, 1,')));
+    if (file === 'sevid000.c') {
+        // The first byte or word must define the entire accumulator before a DWORD read.
+        for (const [rule, slot] of [[2089,2], [2093,1], [2097,2], [2101,2], [2105,1], [2109,3], [2117,1]]) {
+            const code = source.split('case\tS_' + rule + '_')[1].split('J_LEAVE_SECTION')[0];
+            const first = code.split('\n').find(line => line.includes('(LocalIUH+' + slot + ')'));
+            assert.match(first, /^\s*\*\(\(IU32\s*\*\)\(LocalIUH\+\d+\)\s*\+\s*REGLONG\)\s*=/);
+        }
+    }
 }
 assert.equal(entries, 1062);
-assert.equal(zeroes, 7);
-console.log(`C-VID local storage: 34 bounded frames, 1062 entries, ${zeroes} zeroing sites; negative controls passed`);
+console.log('C-VID local storage: 34 bounded frames, 1062 direct entries, seven full-width accumulators; negative controls passed');

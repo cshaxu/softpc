@@ -29,6 +29,16 @@ static void check_rule_reads(void)
     IU32 compare = getVideocolour_comp(), care = getVideodont_care();
     IU32 shift = getVideoread_shift_count();
     lib_u32 chain, mode, plane, entry, i;
+    {
+        extern EVID_READ_POINTERS simple_read_evid;
+        IU8 *saved = getVideoscreen_ptr();
+        IU8 bytes[] = { 0x55, 0x11, 0x22, 0x33, 0x44 };
+        setVideoscreen_ptr(bytes);
+        r1 = (IUH)Gdp; r2 = 0xa5a5a5a5u; r3 = 1;
+        simple_read_evid.d_read(1);
+        assert((IU32)r2 == 0x44332211u);
+        setVideoscreen_ptr(saved);
+    }
     setVideocolour_comp(0);
     setVideodont_care(0);
     for (chain = 0; chain < 3; ++chain)

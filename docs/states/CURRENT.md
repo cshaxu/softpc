@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P70 checks the 124 provisional CHAIN2 identities
-with isolated reversal and SAS dispatch probes. All suites passed.
+T102 S4 P71 restores seven XP entries and removes frame
+clearing. Both CPU profiles and all suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3011/-3403 in 825 U0 and 593 U3 give 6414 lines.
+479 paths, 87 different, +3009/-3403 in 824 U0 and 589 U3 give 6412 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-279 necessary, 420 pending, 68 restored, 6 excluded and 124 temporary identities.
+279 necessary, 412 pending, 69 restored, 6 excluded and 131 temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 69 U0 and 837 lines below entry. P35 identifies six
+Raw totals are 70 U0 and 839 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 819 U0, +3011/-2436 or 5447 lines.
-Next review covers partial local writes in the seven C-VID read entries.
+after those exclusions is 818 U0, +3009/-2436 or 5445 lines.
+Next review covers read continuations, lane addressing and mask production.
 
 ## Recent M9 Closures
 

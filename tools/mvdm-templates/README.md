@@ -1,8 +1,8 @@
 # C-VID templates
 
 Edit only src/mvdm-templates/new/cvidc. Both trees use the same renderer.
-A frame argument counts IUH slots, an enter argument counts bytes,
-and clear takes bytes followed by the number of IUH slots to initialize.
+A frame argument counts IUH slots and an enter argument counts bytes.
+DWORD reads initialize the full accumulator on the first partial load.
 Only normal entries bind storage. Continuations stay in the rule body.
 
 The root [target](../CvidSources.cmake) owns the 34 outputs in each

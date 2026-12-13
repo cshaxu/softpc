@@ -3797,3 +3797,37 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 `581e795015af5b5f52eb3bccc267603ab69a3a14bd1aed3b7fb58a2b03155929`. Existing INIs and snapshots unchanged.
 279 necessary, 420 pending, 68 restored, 6 excluded and 124 temporary identities.
 Next review covers partial local writes in the seven C-VID read entries.
+
+## Round 71: Read accumulators
+
+Eight frozen identities across two templates. The bounded frame
+can bind directly for all 1062 entries. At the seven DWORD readers,
+a byte or word first defines part of a local subsequently accessed
+as a DWORD. S_2089, S_2097 and S_2101 start slot 2 with a WORD.
+S_2093, S_2105 and S_2117 start slot 1 with a byte and S_2109
+starts slot 3 with a byte. Assign that same unsigned source to a
+full DWORD. No larger memory read, changed latch order, bulk clear,
+new state, renderer change or caller work. Clearing all local slots
+for other rules would be unnecessary. Direct DWORD dispatch remains
+subject to the same contract question as round 70.
+
+Ordinary results pass with the old clears, XP entries alone, and
+the full first stores. Prefill private automatic storage with A5h
+and observe the upper half immediately after the first assignment.
+All seven XP-entry-only controls retain the seed on both profiles.
+No seed remains with previous or candidate initialization. Check
+simple reads with distinct bytes in addition to the six chain and
+mode combinations. Seven independent narrowed first writes all
+fail the new source check. Peer original and renderer match. New
+comparison 95 U0 +94/-216. Recommend the seven stores and removal
+of clear.tpl to the peer after validating its own IUH layout.
+
+Mirror +14/-16. Compat and other production unchanged, test +10,
+source check +13/-9. Removing the only project-only clear template
+drops one path and one difference. Seven entry edits become seven
+first-store edits. 479 paths, 87 different, +3009/-3403 in 824 U0 and 589 U3 give 6412 lines. Effective 818 U0, +3009/-2436 or 5445 lines. Down 1 U0 and two lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`b96163b31ee82f0adb5070e6ac88a2576e88ef022c78bcdfc138faa93d903ae4`. Existing INIs and snapshots unchanged.
+279 necessary, 412 pending, 69 restored, 6 excluded and 131 temporary identities.
+Next review covers read continuations, lane addressing and mask production.
