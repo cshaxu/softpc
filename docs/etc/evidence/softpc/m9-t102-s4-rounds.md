@@ -3831,3 +3831,39 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 `b96163b31ee82f0adb5070e6ac88a2576e88ef022c78bcdfc138faa93d903ae4`. Existing INIs and snapshots unchanged.
 279 necessary, 412 pending, 69 restored, 6 excluded and 131 temporary identities.
 Next review covers read continuations, lane addressing and mask production.
+
+## Round 72: Mask addresses
+
+Screen all 92 remaining sevid000/001 identities on both profiles.
+51 direct assertions, two failed nested returns and 39 passes per
+CPU. Resolve 35 identities here. The uniform mask fixture alone
+even passes the joint XP mask reversal. Instead drive BIOS modes
+and GC registers. CHAIN2 compare and care use four independent
+bytes from ega_read.c. Broadcasting would merge distinct planes.
+The XP last-byte offsets fail 16592 of 22528 CHAIN2 checks per
+profile. Read the selected GDP byte instead of shifting a DWORD.
+
+For each of the 36 selections, independently force plane 3 over
+16 compare values by 16 care values by eight offsets, with direct
+DWORD and both destination orders enabled. In each profile 32
+individual reversions fail 256 to 3712 checks each. Selections
+7, 8, 19 and 20 pass. S_2100 reads plane pairs 1/3 then 0/2 at
+odd starts and 0/2 then 1/3 at even starts. Use constants for
+all sixteen accesses, restoring the four plane 3 sites verbatim.
+S_2099 and both strings use the low two address bits. At six early
+loads the address register is not assigned yet, so take its saved
+source. XP byte load, XOR and OR lines are unchanged. Current,
+dynamic and final fixed variants pass 24576 CHAIN2 checks on
+both profiles. Direct string reach remains provisional. Peer
+original and renderer match. New comparison 130 U0 +162/-284.
+Recommend the same address calculation and parity gate to the peer.
+
+Mirror +68/-68. Compat and other production unchanged. Tests +3/-5,
+source check +6. Forty trailing tabs are exact XP restores. Four
+identities retire and the byte rule splits one hunk. 479 paths, 87 different, +2969/-3363 in 821 U0 and 595 U3 give 6332 lines.
+Effective 815 U0, +2969/-2396 or 5365 lines. Down 3 U0 and 80 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`a1fae2cee7439063266e30bc73c5aa6af7f9a1d4debd2f61d26cbd4b1e7ffab7`. Existing INIs and snapshots unchanged.
+294 necessary, 377 pending, 73 restored, 6 excluded and 147 temporary identities.
+Next review covers read latches, strides and nested returns.

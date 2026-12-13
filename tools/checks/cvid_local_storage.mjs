@@ -9,6 +9,12 @@ function verify(source) {
     assert(!/softpc_gdp_|gdp_rule_access/.test(source), 'indirect GDP storage');
     // CHAIN4 mode 1 replicates both masks across the full GDP word.
     for (const rule of body.split(/(?=^\s*case\s+S_\d+_)/m)) {
+        if (/case\s+S_2100_RdMode1Chain2WordRead_id/.test(rule)) {
+            const lanes = [1, 3, 0, 2, 0, 2, 1, 3];
+            const masks = [...rule.matchAll(/\(IS32\)\((137[6-9]|138[0-3]|1407)\)/g)].map(m => Number(m[1]));
+            assert.deepEqual(masks, lanes.flatMap(lane => [1376 + lane, 1380 + lane]));
+            continue;
+        }
         const offsets = [...rule.matchAll(/\(IS32\)\((1378|1379|1382|1383|1407)\)/g)].map(m => Number(m[1]));
         const name = rule.match(/^\s*case\s+S_\d+_RdMode1Chain4(\w+)_id/m)?.[1];
         const expected = name === 'ByteRead' ? [1379, 1383] :

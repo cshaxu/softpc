@@ -1669,10 +1669,8 @@ static unsigned verify_video_masks(void)
                 ++checks[chain + 1]; failures[chain + 1] += (actual & 65535) != (expected & 65535);
                 actual = c_sas_dw_at(base + offset);
                 ++checks[chain + 1]; failures[chain + 1] += actual != expected;
-                if (chain) {
-                    actual = read_dword_ev_glue(base + offset);
-                    ++checks[chain + 1]; failures[chain + 1] += actual != expected;
-                }
+                actual = read_dword_ev_glue(base + offset);
+                ++checks[chain + 1]; failures[chain + 1] += actual != expected;
                 IU8 copied[4];
                 read_str_fwd_ev_glue(copied + 3, base + offset, 4);
                 for (unsigned part = 0; part < 4; ++part) {
@@ -1685,7 +1683,7 @@ static unsigned verify_video_masks(void)
                     failures[chain + 1] += copied[3 - part] != ((expected >> (8 * part)) & 255);
                 }
                 /* The glue uses RAM order. Exercise the other destination order too. */
-                if (chain) for (unsigned back = 0; back < 2; ++back) {
+                for (unsigned back = 0; back < 2; ++back) {
                     IU8 *dest = copied + (back ? 3 : 0);
                     unsigned start = offset + (back ? 3 : 0);
                     r1 = (IUH)Gdp; r2 = (IUH)dest; r3 = start; r4 = 4; r5 = 0;

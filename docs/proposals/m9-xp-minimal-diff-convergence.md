@@ -431,3 +431,7 @@ with isolated reversal and SAS dispatch probes. All suites passed.
 Round 71 [Read accumulators](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-71-read-accumulators)
 restores seven XP entries and removes frame
 clearing. Both CPU profiles and all suites passed.
+
+Round 72 [Mask addresses](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-72-mask-addresses)
+restores XP byte loads and four fixed plane
+offsets. Both profiles and all suites passed.
