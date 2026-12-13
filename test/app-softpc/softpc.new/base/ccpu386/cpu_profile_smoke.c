@@ -6,6 +6,7 @@
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
+#include "ios.h"
 #include "ica.h"
 #undef const
 #include "../../../fixture_cleanup.h"
@@ -23,7 +24,8 @@ extern IU32 CCPU_TR[8];
 extern void INVLPG(IU32 address);
 #endif
 extern void TakeNpxExceptionInt(void);
-extern void softpc_ccpu_snapshot_set_delayed_npx(IBOOL pending, IU32 eip);
+extern void DoNpxException(void);
+extern IU32 NpxFIP;
 extern IBOOL NpxIntrNeeded;
 extern void __real_PF(IU16 error, IU16 code);
 extern ISM32 __real_ica_intack(IU32 *hook);
@@ -49,7 +51,7 @@ void __wrap_PF(IU16 error, IU16 code)
 }
 ISM32 __wrap_ica_intack(IU32 *hook)
 {
-    if (!checking_ack) return __real_ica_intack(hook);
+    if (checking_ack != 1) return __real_ica_intack(hook);
     ++ack_count;
     *hook = 0;
     return ack;
@@ -219,6 +221,21 @@ static void tlb_archive_slots(softpc_machine *machine)
     softpc_ccpu_snapshot_capture_tlb(&restored, again);
     CHECK(lib_memory_compare(&saved, &restored, sizeof(saved)) == 0);
     CHECK(lib_memory_compare(index, again, SOFTPC_CCPU_FAST_TLB_PAGE_COUNT) == 0);
+    /* Replay automatic replacement and observe the chosen set through TR7. */
+    for (unsigned step = 0; step < 4; ++step) {
+        IU32 replacement = 0;
+        IU32 la = 0x800000 + (step << 15);
+        softpc_ccpu_snapshot_capture_tlb(&saved, index);
+        for (unsigned replay = 0; replay < 2; ++replay) {
+            if (replay) softpc_ccpu_snapshot_restore_tlb(&saved, index);
+            MOV_TR(7, 0x300000);
+            MOV_TR(6, la | 0x800);
+            MOV_TR(6, la | 0x801);
+            CHECK(CCPU_TR[7] & 0x10);
+            if (!replay) replacement = CCPU_TR[7];
+            else CHECK(CCPU_TR[7] == replacement);
+        }
+    }
     lib_release(index); lib_release(again);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
 }
@@ -300,12 +317,23 @@ static void write_protect(void)
 
 static void npx_acknowledgement(void)
 {
+    IU8 master, slave;
     c_setEFLAGS(0x202);
+    inb(0x21, &master); inb(0xa1, &slave);
+    outb(0x21, 0xff); outb(0xa1, 0xff);
+    /* Observe dispatch but let the masked PIC supply the acknowledgement. */
+    checking_ack = 2;
+    dispatched = -1;
+    DoNpxException();
+    TakeNpxExceptionInt();
+    CHECK(dispatched == -1 && !NpxIntrNeeded);
+    outb(0xa1, slave); outb(0x21, master);
     checking_ack = 1;
     for (unsigned valid = 0; valid < 2; ++valid) {
         ack = valid ? 0x75 : -1;
         dispatched = -1;
-        softpc_ccpu_snapshot_set_delayed_npx(1, 0x1234);
+        NpxFIP = 0x1234;
+        DoNpxException();
         TakeNpxExceptionInt();
         CHECK(dispatched == (valid ? 0x75 : -1));
         CHECK(!NpxIntrNeeded);

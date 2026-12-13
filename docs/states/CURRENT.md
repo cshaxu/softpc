@@ -35,19 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P31 validates replacement cursors while reading the image, before
-applying guest state. The TLB restore function now only copies private arrays.
+T102 S4 P32 eliminates two dedicated NPX accessors, retains the saved fault
+address and verifies masked PIC rejection and automatic TLB replacement.
 Full cached build and all test suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3354/-3693 in 890 U0 and 611 U3 give 7047 lines.
+480 paths, 88 different, +3338/-3694 in 890 U0 and 611 U3 give 7032 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-74 necessary, 813 pending, 10 restored and zero temporary identities.
+77 necessary, 810 pending, 10 restored and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-S4 totals are four U0 and 204 lines below entry.
-Next review covers TLB replacement replay and delayed NPX state.
+S4 totals are four U0 and 219 lines below entry.
+Next review covers remaining include and declaration differences across the mirror.
 
 ## Recent M9 Closures
 

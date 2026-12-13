@@ -13,15 +13,13 @@
 #include "c_debug.h"
 
 extern IU8 *memory_type;
-extern IU32 NpxLastSel, NpxLastOff, NpxFEA, NpxFDS, NpxFIP, NpxFOP, NpxFCS;
+extern IU32 NpxLastSel, NpxLastOff, NpxFEA, NpxFDS, NpxFIP, NpxFOP, NpxFCS, NpxExceptionEIP;
 extern BOOL POPST, DOUBLEPOP, UNORDERED, REVERSE;
 extern BOOL NPX_ADDRESS_SIZE_32, NPX_PROT_MODE, NpxException;
 extern IBOOL NpxIntrNeeded;
 extern IU32 getNpxControlReg(void), getNpxStatusReg(void);
 extern void setNpxControlReg(IU32), setNpxStatusReg(IU32);
 extern void getNpxStackRegs(FPSTACKENTRY *), setNpxStackRegs(FPSTACKENTRY *);
-extern IU32 softpc_ccpu_snapshot_delayed_npx_eip(void);
-extern void softpc_ccpu_snapshot_set_delayed_npx(IBOOL, IU32);
 
 static lib_u32 page_type_bytes_for(lib_u32 memory_bytes)
 {
@@ -133,7 +131,7 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     archive->fpu.protected_mode = NPX_PROT_MODE;
     archive->fpu.exception_pending = NpxException;
     archive->fpu.delayed_interrupt = NpxIntrNeeded;
-    archive->fpu.delayed_exception_eip = softpc_ccpu_snapshot_delayed_npx_eip();
+    archive->fpu.delayed_exception_eip = NpxExceptionEIP;
     getNpxStackRegs(fpu_stack);
     for (index = 0; index < 8; index++) {
         lib_memory_copy(&archive->fpu.stack[index].value_bits, &fpu_stack[index].fpvalue,
@@ -214,8 +212,8 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     NPX_ADDRESS_SIZE_32 = archive->fpu.address_size_32 != 0;
     NPX_PROT_MODE = archive->fpu.protected_mode != 0;
     NpxException = archive->fpu.exception_pending != 0;
-    softpc_ccpu_snapshot_set_delayed_npx(archive->fpu.delayed_interrupt != 0,
-        archive->fpu.delayed_exception_eip);
+    NpxIntrNeeded = archive->fpu.delayed_interrupt != 0;
+    NpxExceptionEIP = archive->fpu.delayed_exception_eip;
     return softpc_device_archive_restore(archive->devices);
 }
 

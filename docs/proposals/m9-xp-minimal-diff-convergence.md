@@ -265,3 +265,8 @@ Round 31 [TLB cursor decoding](../etc/evidence/softpc/m9-t102-s4-rounds.md#round
 validates replacement cursors while reading the image, before
 applying guest state. The TLB restore function now only copies private arrays.
 Full cached build and all test suites passed.
+
+Round 32 [delayed NPX and TLB replay](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-32-delayed-npx-and-tlb-replay)
+eliminates two dedicated NPX accessors, retains the saved fault
+address and verifies masked PIC rejection and automatic TLB replacement.
+Full cached build and all test suites passed.

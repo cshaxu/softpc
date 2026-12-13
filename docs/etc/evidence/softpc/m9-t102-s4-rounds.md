@@ -2153,3 +2153,53 @@ Cached build/repeat, stale rejection, 184 units, 15 integrations and
 Both INIs and existing snapshots retained their hashes.
 74 necessary, 813 pending, 10 restored and zero temporary identities.
 Next review covers TLB replacement replay and delayed NPX state.
+
+## Round 32: delayed NPX and TLB replay
+
+Three identities in two files. zfrsrvd.c #1 now changes only the linkage
+of the existing IU32 NpxExceptionEIP next to NpxIntrNeeded. Only the CPU
+archive imports it, in the same declaration as NpxFIP and its peers.
+This expands internal symbol visibility. No public Machine API, storage,
+copy of CPU state or new accessor is added. The former getter and setter,
+their declarations and line compensation disappear. The CPU test now calls
+the XP DoNpxException producer. The pinned XP LOCAL alone has no read path
+for capture. TakeNpxExceptionInt has interrupt side effects and consumes the
+event. NTVDM64 does not use this archive and can keep LOCAL.
+
+Private profile runs execute FLDCW (037B), FLD1, FDIV m32real with zero.
+At the stop after FDIV the fault IP is 7006. A CPU reset runs InitNpx,
+leaving a pending event with current FIP zero. This is observed behavior,
+not a new requirement for reset semantics. Capture, replace the fault via
+DoNpxException at 1234, restore and deliver with IF off. P31 and the shared
+variable both recover 7006 on both profiles. Substituting current FIP at
+capture gives zero and omitting saved IP restore gives 1234. Neither is
+equivalent. Keep both fields without relying on the old synthetic test.
+
+zfrsrvd.c #2 handles the real masked PIC returning no vector. With both
+masks FF and IF set, the XP reversal dispatches despite rejection. The
+existing synthetic rejection also fails and a valid 75 hex still works.
+SPC386 and SPC486 agree. The check precedes EXT and dispatch, as in
+NTVDM64. A downstream check cannot undo the upstream state change.
+
+c_tlb.c #2 now has a separate replay control. Capture before an automatic
+TR7/TR6 allocation and query the selected set through TR7. Repeat from
+the capture for four consecutive allocations. Omitting cursor restore
+changes all four selections and saving zero changes three, on both CPUs.
+The 32-slot test separately verifies all slow entries. In private runs,
+align the cursor, warm a read at 200100, edit the PTE and write through
+201100. Capture, flush and fill all ways with 202100, then restore.
+Reading linear 400100 returns 201100. Omitting fast addresses gives 202100,
+omitting the A0 page index gives 200100. Both CPUs agree. Together with
+P13/P15 this rules out rebuilding from slow entries. Four separately owned
+LOCAL arrays require four copies in each direction. The two direct routines
+avoid exporting arrays, adding a second layout or a direction branch.
+
+Mirror source +1/-19 including line control. Selected XP distance replaces
+17 additions with +1/-1, saving 15 lines at one site, zero net U0.
+Compat +4/-6, other production unchanged, tests +31/-3. 480 paths, 88 different, +3338/-3694 in 890 U0 and 611 U3 give 7032 lines.
+Full cached build/repeat, stale rejection, 184 units, 15 integrations and
+17 checks passed. Both EXEs match SHA-256
+`6d6b743507170e8248945057404f3fdaeb50a54469055a25339d97e3e4964742`.
+Existing INIs and snapshots unchanged.
+77 necessary, 810 pending, 10 restored and zero temporary identities.
+Next review covers remaining include and declaration differences across the mirror.
