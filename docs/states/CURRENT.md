@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P120 restores the XP speaker name without a local macro adjustment.
-Select only the required Windows headers for this source and its fixture.
+T102 S4 P121 restores XP mode reporting and all eight call sites.
+The DSP uses the same executor entry as the peer.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2696/-3323 in 798 U0 and 580 U3 give 6019 lines.
+479 paths, 83 different, +2696/-3314 in 793 U0 and 576 U3 give 6010 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-517 necessary, 74 pending, 99 restored, 6 excluded and 202 temporary identities.
+521 necessary, 65 pending, 104 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 96 U0 and 1232 lines below entry. P35 identifies six
+Raw totals are 101 U0 and 1241 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 792 U0, +2696/-2356 or 5052 lines.
-Next review checks all sound mode reporting sites together.
+after those exclusions is 787 U0, +2696/-2347 or 5043 lines.
+Next review checks port ownership and teardown against XP DeInstallIoHook.
 
 ## Recent M9 Closures
 

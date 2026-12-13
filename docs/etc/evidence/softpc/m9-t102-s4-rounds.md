@@ -5730,3 +5730,34 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `012321ffa316e6b53dc754f0060049033c0de2331c579bdcc3607408841d86f1`. Existing INIs and snapshots unchanged.
 517 necessary, 74 pending, 99 restored, 6 excluded and 202 temporary identities.
 Next review checks all sound mode reporting sites together.
+
+## Round 121: Sound mode reporting
+
+Nine frozen sites in four files including the formerly excluded
+definitions in nt_sbmid.c. Restoring the switch together with
+the declarations, storage and routine resolves the earlier
+missing-symbol control. The peer agrees on the report definitions
+and eight calls. XP tests a function designator in DisplaySbMode.
+The actual debugger check happens in DbgOut. Ordinary execution
+updates only the mode filter, and an attached debugger can now
+receive mode diagnostics. Repeated reports of one mode are suppressed.
+No guest or archive state added.
+
+On SPC386 and SPC486 both baseline and candidate pass sb-commands,
+sb-dma and sb-archive. Check the mixer, MPU, AdLib and high speed
+DSP port transitions. Restoring the four XP start calls as well
+fails linking StartDspDmaThread on both. Its XP worker waits on
+events, while the live path captures DMA and arms completion on
+the executor. A thread-named wrapper or fabricated BOOL would not
+supply the worker contract. Retain StartDspTransfer at the same
+four sites as NTVDM64. The two independent parser fixtures link
+without nt_sb.c, so supply test sinks to count changes and reject
+unexpected reports during direct parser input respectively.
+
+Compat and other non-mirror production unchanged. Tests +15.
+479 paths, 83 different, +2696/-3314 in 793 U0 and 576 U3 give 6010 lines. Effective 787 U0, +2696/-2347 or 5043 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `e48ec3a48ff04a9c1480b0666c1eda381202aa30eb30c19bcb12aac0705d684a`. Existing INIs and snapshots unchanged.
+521 necessary, 65 pending, 104 restored, 6 excluded and 202 temporary identities.
+Next review checks port ownership and teardown against XP DeInstallIoHook.

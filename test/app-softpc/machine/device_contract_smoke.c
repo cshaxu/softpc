@@ -802,6 +802,7 @@ static void verify_sb_ports(softpc_machine *machine)
     assert(sb_midi_writes == 0); /* XP ignores intelligent-mode MIDI data. */
     inb(0x331, &value); assert(value == 0x80);
     outb(0x331, 0xff);
+    assert(DisplayFlags == (USHORT)~DISPLAY_MIDI);
     inb(0x331, &value); assert(value == 0x00);
     inb(0x330, &value); assert(value == 0xfe);
     inb(0x330, &value); assert(value == 0xff);
@@ -836,12 +837,14 @@ static void verify_sb_ports(softpc_machine *machine)
     inb(0x388, &value); assert(value == 0xc6);
     inb(0x228, &value); assert(value == 0xc6);
     outb(0x388, 4); outb(0x229, 0x82);
+    assert(DisplayFlags == (USHORT)~DISPLAY_ADLIB);
     inb(0x228, &value); assert(value == 0xa0);
     inb(0x229, &value); assert(value == 0xff); /* XP has no data read. */
     inb(0x389, &value); assert(value == 0xff);
     assert(SbInitialize()); /* Repeated admission preserves FM state too. */
     inb(0x388, &value); assert(value == 0xa0);
     outb(0x224, MIXER_MASTER_VOLUME); outb(0x225, 0x0e);
+    assert(DisplayFlags == (USHORT)~DISPLAY_MIXER);
     assert(sb_midi_gain == MixerGetMidiGain());
     outb(0x224, MIXER_FM_VOLUME); outb(0x225, 0x06);
     assert(sb_midi_gain == MixerGetMidiGain());
@@ -877,6 +880,7 @@ static void verify_sb_ports(softpc_machine *machine)
     outb(0x22c, DSP_SET_SAMPLE_RATE); outb(0x22c, 0xa5);
     outb(0x0a, 5); /* Masked channel: no transfer, but real high-speed state. */
     outb(0x22c, DSP_WRITE_HS);
+    assert(DisplayFlags == (USHORT)~DISPLAY_HS_SINGLE);
     assert(bHighSpeedMode);
     inb(0x22c, &value); assert(value == 0xff);
     outb(0x22c, DSP_GET_VERSION); /* Writes ignored until reset. */

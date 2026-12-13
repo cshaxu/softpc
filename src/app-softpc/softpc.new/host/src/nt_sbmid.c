@@ -5,9 +5,8 @@
 #include "nt_sb.h"
 
 #if REPORT_SB_MODE
-#error "Unsupported SoftPC mirror configuration: NTVDM sound mode diagnostics"
+USHORT  DisplayFlags = 0xffff;
 #endif
-#line 8
 
 #define MIDI_BUFFER_SIZE 0x1000
 #define MESSAGE_HEADERS 4
@@ -710,5 +709,36 @@ Return Value:
 }
 
 #if REPORT_SB_MODE
-#error "Unsupported SoftPC mirror configuration: NTVDM sound mode diagnostics"
+void
+DisplaySbMode(
+    USHORT Mode
+    )
+{
+    if (IsDebuggerPresent && (DisplayFlags & Mode)) {
+        switch(Mode){
+            case DISPLAY_SINGLE:
+                DbgOut("VSB: SINGLE CYCLE mode\n");
+                break;
+            case DISPLAY_HS_SINGLE:
+                DbgOut("VSB: HIGH SPEED SINGLE CYCLE mode\n");
+                break;
+            case DISPLAY_AUTO:
+                DbgOut("VSB: AUTO-INIT mode\n");
+                break;
+            case DISPLAY_HS_AUTO:
+                DbgOut("VSB: HIGH SPEED AUTO-INIT mode\n");
+                break;
+            case DISPLAY_MIDI:
+                DbgOut("VSB: MIDI mode\n");
+                break;
+            case DISPLAY_MIXER:
+                DbgOut("VSB: MIXER mode\n");
+                break;
+            case DISPLAY_ADLIB:
+                DbgOut("VSB: ADLIB/FM mode\n");
+                break;
+        }
+        DisplayFlags = 0xffff & ~Mode;
+    }
+}
 #endif

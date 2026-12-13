@@ -13,6 +13,9 @@ SETMIDIVOLUMEPROC SetMidiVolumeProc;
 MIDIRESETPROC MidiResetProc;
 MIDIUNPREPAREHEADERPROC MidiUnprepareHeaderProc;
 
+static unsigned reports;
+void DbgOut(LPSTR format, ...) { lib_test_assert(format != NULL); ++reports; }
+
 static lib_u8 messages[64][LIB_AUDIO_MIDI_SYSEX_MAX_BYTES];
 static lib_u32 lengths[64], sent, attempts, resets, fail_attempt;
 static lib_status host_status;
@@ -50,6 +53,11 @@ static void expect(lib_u32 index, const lib_u8 *bytes, lib_u32 count)
 
 int main(void)
 {
+    DisplaySbMode(DISPLAY_MIDI);
+    DisplaySbMode(DISPLAY_MIDI);
+    lib_test_assert(reports == 1);
+    DisplaySbMode(DISPLAY_MIXER);
+    lib_test_assert(reports == 2);
     softpc_device_sb_midi_state saved, invalid;
     static const lib_u8 channel_lengths[] = {3, 3, 3, 3, 2, 2, 3};
     static const lib_u8 realtime[] = {0xf8, 0xfa, 0xfb, 0xfc, 0xfe, 0xff};

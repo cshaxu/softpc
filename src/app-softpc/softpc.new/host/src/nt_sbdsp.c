@@ -911,6 +911,7 @@ Return Value:
             GenerateInterrupt(2);  // 2ms to play the 0x10 bytes data
             break;
         }
+        DisplaySbMode(DISPLAY_SINGLE);
         StartDspTransfer(Single);
         break;
 
@@ -1079,6 +1080,7 @@ Return Value:
     case DSP_WRITE_HS:
         dprintf2(("Cmd- DSP HS OUT"));
         bHighSpeedMode = TRUE;
+        DisplaySbMode(DISPLAY_HS_SINGLE);
         StartDspTransfer(Single);
         break;
 
@@ -1106,12 +1108,14 @@ Return Value:
             GenerateInterrupt(2);  // 2ms to play the 0x10 bytes
             break;
         }
+        DisplaySbMode(DISPLAY_AUTO);
         StartDspTransfer(Auto);
         break;
 
     case DSP_WRITE_HS_AUTO:
         dprintf2(("Cmd-DSP HS OUT AUTO"));
         bHighSpeedMode = TRUE;
+        DisplaySbMode(DISPLAY_HS_AUTO);
         StartDspTransfer(Auto);
         break;
 

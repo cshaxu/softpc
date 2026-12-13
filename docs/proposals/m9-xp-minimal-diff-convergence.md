@@ -628,3 +628,7 @@ the machine event adapter. No mirror change.
 Round 120 [PC speaker](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-120-pc-speaker)
 restores the XP speaker name without a local macro adjustment.
 Select only the required Windows headers for this source and its fixture.
+
+Round 121 [Sound mode reporting](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-121-sound-mode-reporting)
+restores XP mode reporting and all eight call sites.
+The DSP uses the same executor entry as the peer.

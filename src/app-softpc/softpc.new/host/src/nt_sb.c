@@ -557,6 +557,7 @@ Return Value:
         break;
 
     case MIXER_ADDRESS:
+        DisplaySbMode(DISPLAY_MIXER);
         MixerAddrWrite(data);
         break;
 
@@ -602,6 +603,7 @@ Return Value:
     case MPU401_COMMAND_PORT:
     case ALT_MPU401_COMMAND_PORT:
 
+        DisplaySbMode(DISPLAY_MIDI);
 
         dprintf0(("r-MPU wtCmd %x", data));
 
@@ -634,6 +636,7 @@ Return Value:
                 break;
 
             case MPU_PASSTHROUGH_MODE:
+                DisplaySbMode(DISPLAY_MIDI);
                 dprintf2(("Switching MPU to UART (dumb) mode."));
 
                 MpuMode = MPU_UART_MODE;
@@ -653,6 +656,7 @@ Return Value:
         break;
 
     case ADLIB_REGISTER_SELECT_PORT:
+        DisplaySbMode(DISPLAY_ADLIB);
         FMRegisterSelect(data);
         break;
 

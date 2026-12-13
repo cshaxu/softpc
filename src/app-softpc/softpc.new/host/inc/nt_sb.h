@@ -329,9 +329,20 @@ void DbgOut(LPSTR lpszFormat, ...);
 // Temp stuff
 //
 
+#define REPORT_SB_MODE 1
 
 #if REPORT_SB_MODE
-#error "Unsupported SoftPC mirror configuration: NTVDM sound mode diagnostics"
+
+#define DISPLAY_SINGLE     1
+#define DISPLAY_HS_SINGLE  2
+#define DISPLAY_AUTO       4
+#define DISPLAY_HS_AUTO    8
+#define DISPLAY_MIDI       16
+#define DISPLAY_MIXER      32
+#define DISPLAY_ADLIB      64
+extern USHORT  DisplayFlags;
+extern void DisplaySbMode(USHORT Mode);
+
 #endif
 
 
