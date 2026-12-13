@@ -186,3 +186,10 @@ CPL/V86 repairs necessary. Both CPU profiles receive individual original-express
 controls. Large-five delivery passes after the documented initial Console input
 failure and unchanged baseline/candidate/full-repeat controls. Next: remaining
 SAS declarations, mapping boundary and snapshot adapter minimum.
+
+Round 18: [physical RAM tail reads](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-18-physical-ram-tail-reads)
+proves the one-line boundary correction necessary with public Machine reads,
+independent scalar expectations and both-profile original/current/alternative
+controls. No source reduction is claimed. Small-five verification and both
+publications pass after external transaction cleanup. Next: remaining SAS
+declarations and snapshot-adapter minimum; the complete goal remains active.

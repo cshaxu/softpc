@@ -1274,3 +1274,63 @@ passing controls/repeat. Existing SCPC images and user INIs keep their hashes.
 Owned jobs and fixture children are terminal; scratch was removed after
 evidence promotion. The global build residue check passes. No unrelated
 production change or reference-repository edit is included.
+
+## Round 18: physical RAM tail reads
+
+Body identity ccpusas4.c#3 is necessary, based on a fresh fixed-XP/current/
+alternative control rather than its historical label. The original condition
+`(addr + typeSize + 1) >= Length_of_M_area` rejects legitimate final RAM bytes.
+The retained condition checks the starting address and remaining size without
+addition overflow. Its real product chain includes
+softpc_machine_read_physical -> softpc_platform_read_physical -> c_sas_PRS ->
+phy_r8 -> phyR, as well as original BIOS scalar reads. An earlier outer-range
+check cannot correct a later false rejection of a valid byte. Changing Compat
+would require bypassing the original SAS bus path and its video/memory-type
+semantics, which is not a legitimate substitute for this one-line repair.
+
+The fixture writes an independent sixteen-byte pattern through the public
+Machine physical-write entry, then reads it through the public read entry.
+It also calculates little-endian BYTE/WORD/DWORD expectations independently
+for every fully contained start in those sixteen bytes: 44 scalar cases.
+The original phy_r32 implementation performs two word reads; that structure
+is retained. Six default outside-memory reads cover the first unavailable
+address and FFFFFFFC, in the three widths. Including the public readback,
+there are 51 checks per CPU profile. No writes outside guest RAM are made.
+
+Private SPC386/SPC486 archives compare current code, the exact fixed XP
+expression, and `addr > Length_of_M_area - typeSize`. Current and alternative
+pass both profiles. XP fails eight checks in each: the public byte-buffer
+readback, six valid tail scalar reads, and the high-address DWORD result.
+The valid-read failures alone establish a functional issue, independent of
+any interest in making invalid access fail more gracefully. All variants
+compile and link, and complete with the expected normal test exit codes.
+The valid-size alternative passes but does not remove an XP point or line;
+no performance benefit is established. Current and NTVDM64 already use the
+same one-line correction. Keep that minimum point/line representation rather
+than introduce a new difference just to change the expression's spelling.
+
+The permanent CPU-profile test retains the public and scalar-read controls.
+Original/current/alternative experiments are private evidence, not additional
+production paths. No production source, interface, snapshot format or user
+configuration changes. The mirror remains 480 paths, 88 differing, 889 U0,
+612 U3, +3430/-3705 = 7135 lines. This round audits one point/file and removes
+zero points/lines. Non-mirror production net is zero; the one test file adds
+36 lines. Frozen dispositions become 34 necessary, 855 pending, eight
+restored and zero temporary-retention; supplementary conditions stay twelve
+restored/two necessary. Cumulative S4 reductions remain five points/116 lines.
+Next: remaining SAS declaration and snapshot-adapter points, then the other
+CPU differences, with the full pending universe still open.
+Small-five verification passes: full cached build and unchanged-source repeat,
+stale EXE rejection, all 184 units and all 17 checks. Integrations are not rerun
+for this test/evidence-only round; P17 records the last full qualification.
+Both published EXEs have SHA-256
+`4cb321f2819c71b1bd87ec2b549b04cd7846a16e92bbbc1600ad12f884afa18c`.
+The external publication first placed and verified the EXE, then could not delete
+the mapped old-image backup while the user's instance remained running. After
+that instance exited independently, the official RECOVER entry completed the
+committed transaction cleanup. No user process was terminated. Both existing
+SCPC images and user INIs retain their pre-round hashes.
+
+Owned control and delivery jobs are terminal. After evidence promotion the
+round's scratch is removed and the global residue check passes.
+No production or reference-repository edit is included in this round.

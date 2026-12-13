@@ -218,6 +218,41 @@ static void tlb_archive_slots(softpc_machine *machine)
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
 }
 
+extern IU8 phy_r8(IU32 address);
+extern IU16 phy_r16(IU32 address);
+extern IU32 phy_r32(IU32 address);
+
+static void physical_ram_tail(softpc_machine *machine)
+{
+    lib_u8 data[16], actual[16];
+    lib_u32 length = softpc_machine_memory_bytes(machine);
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    sas_disable_20_bit_wrapping();
+    for (unsigned i = 0; i < sizeof(data); ++i) data[i] = 0x31u + i * 7u;
+    assert(softpc_machine_write_physical(machine, length - sizeof(data),
+        data, sizeof(data)) == SOFTPC_MACHINE_OK);
+    assert(softpc_machine_read_physical(machine, length - sizeof(data),
+        actual, sizeof(actual)) == SOFTPC_MACHINE_OK);
+    CHECK(lib_memory_compare(data, actual, sizeof(data)) == 0);
+    for (unsigned width = 1; width <= 4; width *= 2)
+    for (unsigned offset = width; offset <= sizeof(data); ++offset) {
+        IU32 expected = 0;
+        for (unsigned byte = 0; byte < width; ++byte)
+            expected |= (IU32)data[sizeof(data) - offset + byte] << (8u * byte);
+        IU32 address = length - offset;
+        IU32 value = width == 1 ? phy_r8(address) :
+            width == 2 ? phy_r16(address) : phy_r32(address);
+        CHECK(value == expected);
+    }
+    CHECK(phy_r8(length) == 0xfeu);
+    CHECK(phy_r16(length) == 0xfefeu);
+    CHECK(phy_r32(length) == 0xfefefefeul);
+    CHECK(phy_r8(0xfffffffcul) == 0xfeu);
+    CHECK(phy_r16(0xfffffffcul) == 0xfefeu);
+    CHECK(phy_r32(0xfffffffcul) == 0xfefefefeul);
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+}
+
 static void write_protect(void)
 {
     IU32 original = c_getCR0();
@@ -353,6 +388,7 @@ int main(void)
     instructions(machine);
     privilege_gates(machine);
     tlb_archive_slots(machine);
+    physical_ram_tail(machine);
     write_protect();
     npx_acknowledgement();
     hardware_acknowledgement(machine);
