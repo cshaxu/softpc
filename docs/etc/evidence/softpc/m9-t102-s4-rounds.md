@@ -2427,3 +2427,55 @@ and 17 checks passed. Both publications match SHA-256
 `undefined`. Existing INIs and snapshots unchanged.
 107 necessary, 771 pending, 13 restored, 6 excluded and zero temporary identities.
 Next review covers actual PCM clear consumers and quick-event handle bounds.
+
+## Round 38: PCM counter lifetime
+
+Four frozen sites, one file. #20 includes both descendants of P37's
+split. XP wave headers do not provide an executor-owned consumed cursor.
+DspPendingSamples limits stream backlog to this block and DspPlayedSamples
+skips querying an empty prefix during pause or save. P37 proves both
+cursor arithmetic and the need for the cap. The device owns the DMA
+cursor, so Compat does not need another block counter.
+
+Trace every epoch writer in Lib PCM stream.c. Only clear increments it
+and resets all three counts. Worker reports update submitted and consumed,
+never accepted or epoch. The private stream in compat/sb_pcm.c has one
+producer. Stop cancels first. A transfer replacement cancels before clear.
+EOI cannot prepare a new stream with a live transfer. Pause samples before
+set_active(false), then cancels the event and rebases queued to consumed
+on the same executor. Failure stops service. Archive restore has no live
+event or queued prefix when it deactivates output. Close also quiesces
+the transfer. Each positive enqueue advances accepted by precisely the
+accepted prefix. Thus accepted cannot fall below that prefix in production.
+
+The old fixture incremented epoch in isolation, kept nonzero counts and
+dispatched the old deadline. Replace that combination with DspSetRunning
+and verify an actual clear, no deadline, IRQ or DMA advance. P37 and P38
+pass sb-commands, sb-dma and sb-archive on both profiles. Omitting event
+cancellation fails the deadline check. Keep both real stream failure
+observations. The worker can fail after enqueue, before the scheduled
+event. Removing the initial status read misses that error. Bypassing
+completion progress fails the delayed IRQ test. Both negative controls
+fail on both profiles. No change to Lib or Compat error propagation.
+
+For #31, add_q_event_t forwards positive microseconds unchanged in
+CPU_40_STYLE. add_event returns zero only for immediate dispatch, skips
+zero and 0xffff for allocated handles and returns 0xffff on malloc failure.
+The 65536-byte bound (round 4) limits the first product to 65537000,
+including a retry. Small automatic blocks grow only below 1024 samples.
+At 3921 Hz or above, delay is 1000 to 16715000 microseconds. Use IU32.
+An x86 harness compiled both scheduler bodies with the same recording
+event endpoint. All 15616918 comparisons matched: sizes 0 through 65536
+for divisors 256 minus 1 through 234, plus seven boundaries at every
+integer rate 3921 to 44100. Handle 1 succeeds and 65535 clears the
+stored event and reports failure. NTVDM64 checks 1 and retains its
+epoch. Check its own event provider and stream reset ownership before
+adopting either change. Do not share a platform-specific sentinel.
+
+Mirror +5/-14. Compat and other production unchanged. Test +18/-5.
+480 paths, 88 different, +3300/-3693 in 888 U0 and 608 U3 give 6993 lines. Effective 882 U0, +3300/-2726 or 6026 lines. Zero net U0 removed, nine fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`1a862c86ab580c295e5dcf9146d80567641d90ddaf66654ee4707ef220d689fd`. Existing INIs and snapshots unchanged.
+109 necessary, 769 pending, 13 restored, 6 excluded and zero temporary identities.
+Next review covers XP AutoInitEoiHook and the DmaDataToDsp return contract.

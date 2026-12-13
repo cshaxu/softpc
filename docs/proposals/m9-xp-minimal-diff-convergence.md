@@ -293,3 +293,7 @@ build and all suites passed.
 Round 37 [DSP progress](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-37-dsp-progress)
 shares PCM progress between pause, capture and completion.
 Two cached values removed. Both CPU profiles and all suites passed.
+
+Round 38 [PCM counter lifetime](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-38-pcm-counter-lifetime)
+removes redundant DSP epoch state and counter checks.
+The pause test now uses real cancellation. Cached build and all suites passed.

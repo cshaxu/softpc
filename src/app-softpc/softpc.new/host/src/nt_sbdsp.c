@@ -146,7 +146,6 @@ static IU8 DspBuffer[65536];
 static IU32 DspTransferSize, DspTransferQueued, DspTransferConsumed;
 static q_ev_handle DspCompletionEvent;
 static IU32 DspCompletionChecks;
-static lib_u64 DspHostEpoch;
 static DSP_MODE DspTransferMode;
 static lib_status DspTransferStatus;
 static IBOOL DspResetOutput;
@@ -407,9 +406,6 @@ static lib_status DspPendingSamples(IU32 *pending)
     lib_u64 outstanding;
     lib_status status = softpc_sb_pcm_progress(&progress);
     if (status != LIB_STATUS_OK) return status;
-    if (progress.accepted_frames < queued ||
-        (DspCompletionEvent && progress.epoch != DspHostEpoch))
-        return LIB_STATUS_INVALID_STATE;
     outstanding = progress.accepted_frames - progress.consumed_frames;
     *pending = outstanding < queued ? (IU32)outstanding : queued;
     return LIB_STATUS_OK;
@@ -490,10 +486,9 @@ void SbInitializeDMA(void)
 
 static lib_status DspScheduleCompletion(IU32 samples_minus_one)
 {
-    lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
-        DspOutputRate + 1ull) * 1000ull;
-    DspCompletionEvent = add_q_event_t(DspCompleteBlock, (unsigned long)delay, 0);
-    if (DspCompletionEvent == 0 || DspCompletionEvent == 0xffff) {
+    IU32 delay = (1000u * (samples_minus_one + 1) / DspOutputRate + 1) * 1000u;
+    DspCompletionEvent = add_q_event_t(DspCompleteBlock, delay, 0);
+    if (DspCompletionEvent == 0xffff) {
         DspCompletionEvent = 0;
         return LIB_STATUS_IO_ERROR;
     }
@@ -503,13 +498,9 @@ static lib_status DspScheduleCompletion(IU32 samples_minus_one)
 static lib_status DspArmCompletion(void)
 {
     lib_audio_pcm_progress progress;
-    lib_status status;
-    IU32 size;
-    status = softpc_sb_pcm_progress(&progress);
+    IU32 size = DspTransferSize - DspTransferConsumed;
+    lib_status status = softpc_sb_pcm_progress(&progress);
     if (status != LIB_STATUS_OK) return status;
-    size = DspTransferSize - DspTransferConsumed;
-    if (progress.accepted_frames < size) return LIB_STATUS_INVALID_STATE;
-    DspHostEpoch = progress.epoch;
     DspCompletionChecks = PreviousWaveOutPos = 0;
     size = size != 0 ? size - 1 : 0;
     if (DspTransferMode == Auto) {
