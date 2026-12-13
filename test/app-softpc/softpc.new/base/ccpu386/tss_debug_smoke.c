@@ -1,5 +1,7 @@
 #include "../../../fixture_execution.h"
 #include "compat/ccpu/abi.h"
+#include "compat/ccpu/archive.h"
+#include "compat/ccpu/lifecycle.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
@@ -131,6 +133,42 @@ static lib_i32 breakpoint_case(softpc_machine *machine, lib_u32 kind, lib_bool s
     return !ok;
 }
 
+static void capture_hit(void *context, unsigned long depth, const softpc_ccpu_entry *entry)
+{
+    if (c_getEIP() != 0x7004) return;
+    assert(depth == 1 && !entry->halted);
+    assert(softpc_ccpu_archive_capture(context));
+}
+
+static int deferred_hit(softpc_machine *machine)
+{
+    /* MOV SS,[0300] defers the watched read until after INC AX. */
+    const lib_u8 code[] = {0x8e, 0x16, 0, 3, 0x40, 0xe9, 0xf8, 4};
+    softpc_ccpu_archive image = {0};
+    int failed;
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(c_setCS(0) == 0 && c_setDS(0) == 0 && c_setSS(0) == 0);
+    c_setEIP(0x7000); c_setESP(0x9000); c_setEAX(0);
+    c_setEFLAGS(2); c_setIDT_BASE_LIMIT(0, 0x3ff);
+    sas_storedw(4, 0x7500);
+    sas_storew(0x300, 0);
+    sas_storew(0x7500, 0xfeeb);
+    lib_memory_copy(c_GetPhyAdd(0x7000), code, sizeof(code));
+    MOV_DR(0, 0x300);
+    MOV_DR(7, 0x30001);
+    deliveries = 0;
+    softpc_ccpu_lifecycle_observe(capture_hit, &image);
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7500) == SOFTPC_MACHINE_OK);
+    softpc_ccpu_lifecycle_observe(NULL, NULL);
+    failed = deliveries != 1 || first_ip != 0x7005 || c_getEAX() != 1;
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(softpc_ccpu_archive_restore(&image));
+    softpc_ccpu_archive_dispose(&image);
+    deliveries = first_ip = 0;
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7500) == SOFTPC_MACHINE_OK);
+    return failed || deliveries != 1 || first_ip != 0x7005 || c_getEAX() != 1;
+}
+
 static int reset_at_hit(softpc_machine *machine)
 {
     const lib_u8 store[] = {0xa2, 0, 3, 0xc4, 0xc4, 0xfe};
@@ -217,6 +255,7 @@ int main(void)
     assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot)); assert(fclose(file) == 0);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     failures += breakpoint_case(machine, 3, LIB_FALSE);
+    failures += deferred_hit(machine);
     failures += reset_at_hit(machine);
     failures += debug_refetch(machine);
     for (lib_u32 nesting = 0; nesting < 2; ++nesting)
@@ -233,6 +272,6 @@ int main(void)
         failures += breakpoint_case(machine, kind, (lib_bool)sticky);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(options.floppy_path));
-    printf("tss-debug cases=49 failures=%d\n", failures);
+    printf("tss-debug cases=50 failures=%d\n", failures);
     return failures != 0;
 }

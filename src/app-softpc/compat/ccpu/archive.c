@@ -1,10 +1,13 @@
 #include "lib/types/types_interface.h"
 #include "archive.h"
 #include "abi.h"
+#include "lifecycle.h"
 #include "../devices/archive.h"
 #include "mirror_types.h"
 #include "host_def.h"
 #include "cfpu_def.h"
+#include "c_reg.h"
+#include "c_debug.h"
 
 extern IU32 NpxLastSel, NpxLastOff, NpxFEA, NpxFDS, NpxFIP, NpxFOP, NpxFCS;
 extern BOOL POPST, DOUBLEPOP, UNORDERED, REVERSE;
@@ -95,7 +98,12 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     SNAPSHOT_SEGMENT(2, SS); SNAPSHOT_SEGMENT(3, DS);
     SNAPSHOT_SEGMENT(4, FS); SNAPSHOT_SEGMENT(5, GS);
 #undef SNAPSHOT_SEGMENT
-    softpc_ccpu_snapshot_capture_execution(&archive->execution);
+    lib_memory_copy(archive->execution.debug_registers, CCPU_DR,
+        sizeof(archive->execution.debug_registers));
+    lib_memory_copy(archive->execution.test_registers, CCPU_TR,
+        sizeof(archive->execution.test_registers));
+    archive->execution.interrupt_map = *softpc_ccpu_interrupt_map_address();
+    archive->execution.debug_exception_pending = debug_exception_pending;
     softpc_ccpu_snapshot_capture_tlb(&archive->tlb, archive->tlb_page_index);
 
     archive->fpu.control = getNpxControlReg();
@@ -163,7 +171,12 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     RESTORE_SNAPSHOT_SEGMENT(4, FS); RESTORE_SNAPSHOT_SEGMENT(5, GS);
 #undef RESTORE_SNAPSHOT_SEGMENT
     c_setCPL(archive->registers.cpl);
-    softpc_ccpu_snapshot_restore_execution(&archive->execution);
+    lib_memory_copy(CCPU_DR, archive->execution.debug_registers,
+        sizeof(archive->execution.debug_registers));
+    lib_memory_copy(CCPU_TR, archive->execution.test_registers,
+        sizeof(archive->execution.test_registers));
+    *softpc_ccpu_interrupt_map_address() = archive->execution.interrupt_map;
+    debug_exception_pending = archive->execution.debug_exception_pending;
     setup_breakpoints();
     if (!softpc_ccpu_snapshot_restore_tlb(&archive->tlb,
             archive->tlb_page_index))

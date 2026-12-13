@@ -80,9 +80,6 @@ typedef struct softpc_ccpu_sas_state {
     uint32_t wrap_mask;
 } softpc_ccpu_sas_state;
 
-void softpc_ccpu_snapshot_capture_execution(softpc_ccpu_execution_state *state);
-void softpc_ccpu_snapshot_restore_execution(
-    const softpc_ccpu_execution_state *state);
 /* TLB buffers use the archive-owned SOFTPC_CCPU_FAST_TLB_PAGE_COUNT allocation. */
 void softpc_ccpu_snapshot_capture_tlb(softpc_ccpu_tlb_state *state,
     uint8_t *page_index);

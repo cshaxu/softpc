@@ -250,3 +250,8 @@ Round 28 [debug event lifetime](../etc/evidence/softpc/m9-t102-s4-rounds.md#roun
 checks ten sites in four files. Keep one pending flag independent
 of DR6. Cached build/repeat, stale rejection, 184 units, 17 checks and both
 publications pass. No production change.
+
+Round 29 [execution archive](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-29-execution-archive)
+removes two snapshot functions and their dedicated declarations.
+The archive uses existing CPU interfaces. MOV SS demonstrates a deferred hit
+across a checkpoint. Large five passed on both test profiles with x86 release.

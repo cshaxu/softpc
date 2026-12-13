@@ -55,7 +55,6 @@ Actual worker routines are spun off elsewhere.
 #include <fault.h>
 #include <ica.h>
 #include <timer.h>
-#include "snapshot.h"
 #include "host_callbacks.h"
 
 extern void force_yoda(void);
@@ -409,30 +408,6 @@ GLOBAL IU32 CCPU_MODE[3];	/* Current Operating Mode */
    at the end of the INT.
  */
 LOCAL IU32 start_trap;
-
-GLOBAL VOID
-softpc_ccpu_snapshot_capture_execution
-IFN1(
-    softpc_ccpu_execution_state *, state
-)
-{
-    memcpy(state->debug_registers, CCPU_DR, sizeof(CCPU_DR));
-    memcpy(state->test_registers, CCPU_TR, sizeof(CCPU_TR));
-    state->interrupt_map = cpu_interrupt_map;
-    state->debug_exception_pending = debug_exception_pending;
-}
-
-GLOBAL VOID
-softpc_ccpu_snapshot_restore_execution
-IFN1(
-    const softpc_ccpu_execution_state *, state
-)
-{
-    memcpy(CCPU_DR, state->debug_registers, sizeof(CCPU_DR));
-    memcpy(CCPU_TR, state->test_registers, sizeof(CCPU_TR));
-    cpu_interrupt_map = state->interrupt_map;
-    debug_exception_pending = state->debug_exception_pending;
-}
 
 /*
    Host Pointer to Instruction Start.

@@ -2020,3 +2020,53 @@ Both EXEs match SHA-256
 Both INIs and snapshots retain their hashes.
 69 necessary, 820 pending, eight restored and zero temporary identities.
 Next review covers reachability of saved pending events at checkpoints.
+
+## Round 29: execution archive
+
+Five identities in c_main.c. Restore #6 completely and remove snapshot.h
+from #3. XP has no archive routines here. The only two callers already own
+register capture and restore. c_reg.h exposes CCPU_DR and CCPU_TR, c_debug.h
+exposes the pending event, and lifecycle.h already supplies the address of
+the private interrupt map for the keyboard and lifecycle consumers. No new
+accessor, state or format. The archive copies its existing fixed arrays with
+lib_memory_copy, then restores the breakpoint tables in the original order.
+Two functions, their declarations and calls disappear. No replacement wrappers.
+
+At MOV SS,[0300] the memory read hits a data breakpoint. SS loading passes
+directly to NEXT_INST without dispatching it. The driver's depth-one capture
+can therefore see an outstanding hit at 7004. Capture there through the real
+lifecycle observer, run INC AX, then reset and restore the captured archive.
+The delivered and reduced implementations each report AX=1 and one exception
+at 7005 before and after restore on SPC386 and SPC486. Omitting pending on
+both sides preserves AX but loses the resumed event on both. All 50 TSS
+cases pass per CPU with the reduced implementation. The disk schema and
+existing snapshots are unchanged.
+
+Remove each declaration independently under both profile commands with
+implicit declarations promoted to errors. Compare only new diagnostics.
+XP's EDL_fast_bop call already lacks a visible declaration under this extra
+check. The normal delivery build accepts it. Additional errors identify:
+
+- #1 c_addr.h supplies d_mem and address_add in operand decoding, lifecycle.h
+  supplies the checkpoint entry type and observer.
+- #2 c_seg.h supplies load_pseudo_descr at hardware reset.
+- #3 ica.h supplies ica_intack on IRQ delivery, timer.h supplies host_timer_event,
+  host_callbacks.h supplies the debugger and executor contracts.
+- #4 force_yoda and TakeNpxExceptionInt supply the SAD and deferred NPX call
+  prototypes. The former links to a stub. Whether a shared declaration can
+  serve other translation units remains open, so keep #4 pending.
+
+NTVDM64 uses the same address, segment, PIC, timer and two function
+declarations. SoftPC lifecycle and executor interfaces are project-specific.
+Moving those declarations into unrelated shared headers would hide coupling.
+
+Mirror -25, Compat +15/-5, other production unchanged, production net -15.
+TSS test +40/-1. 480 paths, 88 different, +3392/-3693 in 891 U0 and 612 U3 give 7085 lines. One U0 and 25 lines removed this round.
+Full cached build/repeat, stale rejection, 184 units, 15 integrations and
+17 checks passed. The sandbox denied symlink creation in the cleanup
+self-test on the first run. All checks passed on retry outside the sandbox
+with temporary storage under the task build directory. Both publications match SHA-256
+`050fc53fd387d1f32211679a710f4d594cd583a721fe0370cf7397baea2ba556`.
+INIs and snapshots unchanged.
+72 necessary, 816 pending, 9 restored and zero temporary identities.
+Next review covers the SAS snapshot sizing and two-pass capture.
