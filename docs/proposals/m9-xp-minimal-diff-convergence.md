@@ -280,3 +280,7 @@ Round 34 [mixer gain composition](../etc/evidence/softpc/m9-t102-s4-rounds.md#ro
 shares master gain composition across PCM and MIDI. Both CPU
 profiles pass all byte pairs. NT-only includes remain excluded. Full cached
 build and all test suites passed.
+
+Round 35 [whole host functions](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-35-whole-host-functions)
+separates twelve unconnected XP functions from effective
+differences. No source changes. Both CPU profiles and all suites passed.

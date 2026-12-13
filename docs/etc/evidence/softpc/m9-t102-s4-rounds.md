@@ -2292,3 +2292,47 @@ and 17 checks passed. Both EXEs match SHA-256
 INIs and snapshots unchanged.
 106 necessary, 779 pending, 12 restored and zero temporary identities.
 Next review covers FM and mixer snapshot access and the original FM host functions.
+
+## Round 35: whole host functions
+
+Six pure deletions in five host files, twelve complete functions. Match
+each deleted projection to its frozen ledger SHA-256 using LF-terminated
+Latin-1 lines. All six match with zero inserted lines. DSP and beep omit
+already inactive XP lines. Do not subtract any active replacement or a
+partial signature such as nt_sbdsp.c #82.
+
+Search all src and test references including callback addresses and
+resolver names. Only declarations remain. Check nm -a for definitions
+and references including locals in both x86 Machine archives and package
+EXE. None of the twelve names occur there or as narrow or UTF-16 strings.
+The WinMM resolver list imports multimedia APIs only. Restore each deletion
+separately into a private copy using both production device compile commands.
+
+- nt_keycd.c #4, 168 lines. BiosKeyToInputRecord converts BIOS keys to
+  console records. The input path consumes scan codes through the normal
+  and extended key tables. Both CPU profile smoke links pass normally,
+  both fail with the restored object on NT_SUCCESS. No reverse consumer.
+- nt_sb.c #13, 209 lines. InitDevices, SbCloseDevices, ConnectPorts and
+  InstallIoHook require VDM_PM_CLI_DATA. SbInitialize attaches SbPorts
+  to io_connect_port and opens MIDI. SbTerminate owns shutdown.
+- nt_sb.c #24, 100 lines. SbReinitialize expects VDMForWOW. No WOW
+  session transition exists in standalone initialization or reset.
+- nt_sbdsp.c #86, 349 lines. StartDspDmaThread, StopDspDmaThread and
+  DspThreadEntry expect DspProcessBlock(mode). DspServiceTransfer drives
+  DspProcessBlock(void) from the running transfer without an NT worker.
+- nt_sbfm.c #4, 100 lines. OpenFMDevice and CloseFMDevice need the VDM
+  Adlib driver interface. VsbByteIn and VsbByteOut use FMStatusRead,
+  FMRegisterSelect and FMDataWrite after ResetFM.
+- nt_sound.c #6, 41 lines. OpenBeepDevice uses NT object attributes
+  and NtOpenFile. LazyBeep uses softpc_standalone_audio_set_tone.
+
+NTVDM64 retains host counterparts in all five files. Adding SDK or Compat
+stubs would create no standalone caller. Revisit if a consumer appears.
+Raw 480 paths, 88 different, +3330/-3694 in 888 U0 and 609 U3 give 7024 lines. Effective 882 U0, +3330/-2727 or 6057 lines.
+The 967 deleted lines are an accounting exclusion only. Zero sites and
+zero lines restored. Mirror, Compat, other production and tests unchanged.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`1cc63582a32c8265cc957c012d75603850a293a4c449c7e78660e8aa1f7cb507`. INIs and snapshots unchanged.
+106 necessary, 773 pending, 12 restored, 6 excluded and zero temporary identities.
+Next review covers FM and mixer snapshot access through the SB composite.
