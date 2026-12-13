@@ -1792,3 +1792,79 @@ Small five passed with full cached build/repeat, stale rejection, 184 units,
 `eb0efe3a8cb91ee9ec9ea45f3c6d0424e6e727a33a5f23519e9b367fd6ed1f84`.
 Both INIs and snapshots retain their hashes. Integrations were not rerun.
 Next review covers the remaining debug entry and executor event decisions.
+
+## Round 25: executor wake ordering
+
+Three frozen c_main.c records cover different decisions. Round 24 proved the
+retirement part of #31. Its remaining fast-path test must see a queued wake
+even when no guest interrupt or debug status is present. #32 dispatches before
+the CPU accepts an IRQ. #36 dispatches at NEXT_INST, including initial entry
+and exits that skip ordinary completion. This round reviews only that dispatch
+within #36. Resume-fetch and lifecycle checkpoint work remains pending.
+
+The production VM driver requests a Machine wake. Machine and the PCM callback
+can set the Compat wake flag. The host clock has a separate pending flag.
+The query in platform.c only loads these atomics. It cannot change the CPU's
+private quick_mode or invoke callbacks. The executor exchanges pending flags
+when dispatching, runs host timer work and calls the VM executor callback.
+This separation keeps device and CPU mutation on the executor. Sending a
+fabricated CPU interrupt or mutating CPU state on the producer would break
+that ownership. The other dispatch inside HLT serves a sleeping CPU and does
+not cover executing code. The keyboard idle query precedes a wait. Neither
+can replace the instruction-boundary query.
+
+The old code cleared quick_mode on a pending event and immediately tested
+quick_mode again. All supported paths falling through the fast jump already
+clear it before any further work. Merge the conditions, preserving evaluation
+order of quick_mode, the atomic query and DR6. If quick mode is off, neither
+form calls the query. If a wake is pending, both enter the slow path. Otherwise
+both use the original DR6 decision. There is no intervening supported callback
+or other reader before the original slow-path assignment. In the private builds
+both profiles retain one call site for the query. SPC486 disassembly removes a
+reload, comparison and branch following it. Code bytes differ and no elapsed
+time improvement is claimed. The peer retains XP's fast test with its own CPU
+event mechanism. SoftPC's separate producer flags require a local test and
+there is no common peer correction here.
+
+The CPU-profile regression wraps the existing retirement call only in the two
+test executables, calls the real observer, then requests a real Machine wake
+at 7001 after NOP. INC AX and STI distinguish later delivery. A second case
+also requests a hardware interrupt and records how many acknowledgements
+precede the executor stop. The third queues the wake before entry. The
+permanent fixture stops the host timer and drains earlier events before
+binding its callback, then restarts the timer. Existing tests remain enabled.
+
+Isolated SPC386 and SPC486 variants use the actual compiler and test link
+commands. Current and merged builds both stop at 7001, 7001 and 7000 with AX
+zero and no prior acknowledgement. Each independent reversal returns 1 on
+both CPU profiles. Restoring XP's fast test lets INC and STI run through 7003
+with AX one. Dropping #32 while keeping NEXT_INST dispatch acknowledges the
+IRQ first, consuming a request before the queued stop. Dropping NEXT_INST
+dispatch while keeping #32 executes NOP before the initial wake, reaching
+7001 instead of 7000. These observations distinguish the two consumers of
+the same host function. Merging them at either existing location changes
+observable ordering. The test does not assert a host timing threshold.
+
+Large-five verification includes full cached build and repeat, rejection of
+the earlier timestamp and 184 passing units. The initial integration run passed
+14/15. The ordinary package fixture failed at stage 16 with two unexpected
+characters before pause, displayed as `??pause`. Its source sends only pause
+and carriage return there. The same test then passed three alternating pairs
+against P24 and the candidate with identical fixture logic. The prefix remains
+unexplained, as with the related P22 observation. No Console code or package
+assertion changed. The isolated CPU controls above remain independent of
+desktop command delivery.
+
+The complete unchanged repeat passed 15 integrations and all 17 checks passed.
+Both publications match SHA-256
+`69afab7264203072d3220b4b341bad69700c39af30c03b3000c4785b3975c379`.
+Both INIs and snapshots retain their hashes across the repeat and publication.
+One mirror file +1/-4, CPU test +46/-0 and test-only link configuration +1/-1.
+No non-mirror production change. Across 480 paths and 88 differing files,
++3419/-3693 gives 7112 lines, 892 U0, 613 U3. The old four-line addition
+now maps to one retirement insertion and one fast-test replacement separated
+by original whitespace. One logical simplification saves one difference line.
+U0 increases by one under the approved split rule. No whole identity vanishes.
+There are 53 necessary, 836 pending, eight restored and zero temporary records.
+S4 is down two U0 and 139 lines from entry. Next examine resumed execution
+at #13 and #36 and the checkpoint fields controlling first fetch.

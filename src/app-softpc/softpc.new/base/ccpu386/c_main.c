@@ -4189,10 +4189,7 @@ TYPEFF_3:
     */
    softpc_host_debug_retired();
 
-   if (quick_mode && softpc_platform_has_pending_executor_event())
-      quick_mode = FALSE;
-
-   if ( quick_mode && GET_DR(DR_DSR) == 0 )
+   if ( quick_mode && !softpc_platform_has_pending_executor_event() && GET_DR(DR_DSR) == 0 )
       goto DO_INST;
 
 #ifdef SYNCH_TIMERS

@@ -230,3 +230,8 @@ or test source change. Next: debug/observer boundaries and snapshot minima.
 Round 24 [instruction retirement boundaries](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-24-instruction-retirement-boundaries)
 restores three XP blank lines and proves four bypass notifications necessary.
 The shared retirement and entry identities remain partially open. Small five passed.
+
+Round 25 [executor wake ordering](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-25-executor-wake-ordering)
+combines the fast-path decision and validates both dispatch locations with
+independent reversals. One difference line removed, one U0 split. Large five
+passed on full integration repeat after the documented Console failure.

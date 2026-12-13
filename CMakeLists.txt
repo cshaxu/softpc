@@ -529,7 +529,7 @@ foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke)
 endforeach()
 target_link_options(softpc-bios-access-spc386-smoke PRIVATE -Wl,--wrap=xtrn2phy)
 foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke)
-    target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt)
+    target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=softpc_host_debug_retired)
 endforeach()
 set_tests_properties("app-softpc/softpc.new/base/ccpu386/cpu_profile_spc486" PROPERTIES TIMEOUT 120)
 add_executable(softpc-device-contract-smoke

@@ -35,23 +35,23 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P24 restores three XP blank lines and proves four instruction retirement
-exits necessary. The new single-step regression covers five routes on each CPU.
-Both profiles retain identical code bytes and relocations. Full cached build/repeat,
-stale rejection, 184 units, 17 checks and both publications pass. P22 remains
-the last full integration repeat with its documented first-run Console failure.
+T102 S4 P25 merges the quick-mode event check into the fast-path decision.
+Both CPU profiles distinguish fast-path wake, pre-IRQ dispatch and initial entry.
+Full cached build/repeat, stale rejection, 184 units, 17 checks and both
+publications pass. Integration initially passed 14/15 with an unexpected Console
+command prefix. Three P24/P25 pairs and the unchanged full repeat passed 15/15
+for the suite. The prefix cause remains unresolved.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3421/-3692 in 891 U0 and 613 U3 give 7113 lines.
+480 paths, 88 different, +3419/-3693 in 892 U0 and 613 U3 give 7112 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-51 necessary, 838 pending, eight restored and zero temporary identities.
-Supplemental conditions remain twelve restored and two necessary. P24 removes
-three difference lines and no whole point. Non-mirror production is unchanged.
-S4 totals are three U0 and 138 lines below entry. Next review covers debug
-entry, executor events and remaining CPU/SAS snapshot minima.
-
+53 necessary, 836 pending, eight restored and zero temporary identities.
+Supplemental conditions remain twelve restored and two necessary. P25 removes
+one difference line with one additional U0 through splitting. Non-mirror
+production is unchanged. S4 totals are two U0 and 139 lines below entry.
+Next review covers debug refetch, snapshot resume and CPU/SAS state minima.
 
 ## Recent M9 Closures
 
