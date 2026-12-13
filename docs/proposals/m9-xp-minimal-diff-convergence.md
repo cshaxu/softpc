@@ -580,3 +580,7 @@ whole-register comparison. Tests verify actual split pixels.
 Round 108 [VGA register replay](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-108-vga-register-replay)
 uses XP register readers, removes duplicate AC storage and
 replays the CRTC before restoring V7 write protection.
+
+Round 109 [VGA reset](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-109-vga-reset)
+reuses the XP VGA lifecycle and EB protection handler and
+removes the duplicate refresh before presentation rebuild.

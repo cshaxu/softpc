@@ -1372,11 +1372,6 @@ static void verify_snapshot_rebuilds_graphics_surface(softpc_machine *machine)
     host_timer_event(); host_timer_event();
     assert(softpc_machine_presentation_dib(machine, &bits, &info, &width, &height));
     assert(width == 1024u && height == 768u);
-    /* A previous low-resolution/packed mode must not retain its flags when
-       the saved register's zero bits skip a change-only handler. */
-    set_double_pix_wid(TRUE);
-    set_graph_shift_reg(TRUE);
-    set_256_colour_mode(TRUE);
     assert(softpc_device_snapshot_restore_video_controller(&saved));
     assert(!get_double_pix_wid());
     assert(!get_graph_shift_reg());
@@ -1386,6 +1381,20 @@ static void verify_snapshot_rebuilds_graphics_surface(softpc_machine *machine)
     assert(get_offset_per_line() == saved_offset);
     assert(get_screen_length() == saved_length);
     assert(get_display_disabled() == 0);
+    /* Register 5 selects both display flags. Restore mode changes
+       across actual ports, including the zero-valued register. */
+    for (int shift = 0; shift <= 2; ++shift) {
+        outb(0x3ce, 5); outb(0x3cf, (half_word)(shift << 5));
+        assert(!!get_graph_shift_reg() == (shift == 1));
+        assert(!!get_256_colour_mode() == (shift == 2));
+        outb(0x3c4, 1); outb(0x3c5, saved.clocking_mode | 8);
+        outb(0x3c4, 4); outb(0x3c5, 0x0e);
+        assert(get_chain4_mode());
+        assert(get_double_pix_wid());
+        assert(softpc_device_snapshot_restore_video_controller(&saved));
+        assert(!get_chain4_mode() && !get_graph_shift_reg());
+        assert(!get_256_colour_mode() && !get_double_pix_wid());
+    }
     /* Lock CRTC only after programming it. The restored lock must still work. */
     outb(0x3c4, 6); outb(0x3c5, 0xea);
     outb(0x3c4, 0xeb); outb(0x3c5, 0);

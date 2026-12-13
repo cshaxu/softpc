@@ -5316,3 +5316,44 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `d801283df91241672fd7d7f3b43317da17778e38c34edb8689478ae846a00319`. Existing INIs unchanged.
 462 necessary, 133 pending, 93 restored, 6 excluded and 203 temporary identities.
 Next review checks remaining VGA reset and DAC requirements.
+
+## Round 109: VGA reset
+
+One composite site in one file. XP has no controller restore.
+Reuse vga_term before vga_init. All disconnected ports are rebound,
+nt_free_font is inert, read and write dispatch are initialized
+after termination and CR14 unconditionally sets doubleword mode.
+The XP teardown clears CHAIN4, shift and packed display state.
+Use its EB handler to clear the three V7 protection flags before
+CRTC replay. CR11 protects earlier indices separately. Omit the
+final dirty count store. The sole production caller rebuilds via
+choose_display_mode then host_mark_screen_refresh, which calls
+screen_refresh_required before flushing, with no intervening frame.
+
+Replace direct test flag writes with GC5, SR1 and SR4 changes.
+Both CPUs fail when simply removing the three resets or omitting
+the independent double pixel width reset. A clock bit of zero
+cannot trigger a transition from a cleared register. This same
+old vs new comparison governs CR9 height (zero means one row,
+vga_init presets eight), GC0/1 set/reset, GC3 function, GC5 mode,
+and miscellaneous RAM enable. Clear register images, matching
+cached CPU state and the odd/even display bit before replay.
+Odd/even voting only clears on a transition from two votes to one.
+Clearing EGA_CPU wholesale would also erase bound pointers.
+Attribute index phase and V7 banking must be clean before init.
+The register and mode caches have distinct consumers. The peer
+does not implement this standalone archive.
+
+Without the phase check, restoring DAC component 3 leaves two
+successive 3C9 reads at their different input sentinels 4D and
+B2. Both CPUs stay in phase 3. The production read switch has
+no transition there. Reject before teardown. This is the only
+check between decoding that byte and exposing the guest ports.
+
+Compat and other production outside the mirror unchanged. Tests +14/-5.
+479 paths, 84 different, +2727/-3328 in 803 U0 and 583 U3 give 6055 lines. Effective 797 U0, +2727/-2361 or 5088 lines. Down zero U0 and four lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `eae66a0a5ec45ad1b11e5440df18f9b5b9f133c32ca22238f9e0c18da3babe36`. Existing INIs and snapshots unchanged.
+463 necessary, 133 pending, 93 restored, 6 excluded and 202 temporary identities.
+Next review checks the BIOS default DAC width and V86 scan lines.

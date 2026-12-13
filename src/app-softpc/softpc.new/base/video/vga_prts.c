@@ -3099,15 +3099,15 @@ const softpc_device_video_controller_state *state;
     int index;
 
     if (state->dac_component > DAC_BLUE) return FALSE;
+    vga_term();
     memset(&sequencer, 0, sizeof(sequencer));
     memset(&crt_controller, 0, sizeof(crt_controller));
     memset(&graphics_controller, 0, sizeof(graphics_controller));
     memset(&attribute_controller, 0, sizeof(attribute_controller));
     memset(&extensions_controller, 0, sizeof(extensions_controller));
     crtc_0_7_protect = FALSE;
-    crtc_0_8_protect = FALSE;
-    crtc_9_b_protect = FALSE;
-    crtc_c_protect = FALSE;
+    sequencer.address.as.abyte = 0xeb;
+    vga_extn_outb(EGA_SEQ_DATA, 0);
 
     EGA_CPU.ega_state.mode_0.lookup = 0;
     EGA_CPU.set_reset = 0;
@@ -3117,11 +3117,8 @@ const softpc_device_video_controller_state *state;
 
     set_char_height(1);
 
-    set_chain4_mode(NO);
     set_memory_chained(NO);
     set_double_pix_wid(NO);
-    set_graph_shift_reg(NO);
-    set_256_colour_mode(NO);
     vga_seq_clock(EGA_SEQ_DATA, state->clocking_mode);
     vga_seq_map_mask(EGA_SEQ_DATA, state->plane_enable);
     vga_seq_char_map(EGA_SEQ_DATA, state->character_map_select);
@@ -3161,7 +3158,6 @@ const softpc_device_video_controller_state *state;
     crt_controller.address.as.abyte = state->crtc_index;
     attribute_controller.address.as.abyte = state->attribute_index;
     set_display_disabled(state->display_disabled);
-    screen_refresh_required();
     return TRUE;
 }
 
