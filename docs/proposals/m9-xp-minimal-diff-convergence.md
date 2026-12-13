@@ -443,3 +443,7 @@ latches. Both profiles and all suites passed.
 Round 74 [Insertion controls](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-74-insertion-controls)
 corrects six isolated restoration controls and verifies Mode 1
 strings across all four map selections. No mirror changes.
+
+Round 75 [Upper bytes](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-75-upper-bytes)
+simplifies two DWORD insertions and checks unchained GC results
+against four physical cells. Both CPU profiles and all suites passed.

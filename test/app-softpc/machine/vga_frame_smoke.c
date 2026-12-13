@@ -1621,13 +1621,19 @@ static unsigned verify_video_masks(void)
     for (unsigned compare = 0; compare < 16; ++compare)
     for (unsigned care = 0; care < 16; ++care) {
         video_gc(2, compare); video_gc(7, care);
-        unsigned expected = 255;
-        for (unsigned lane = 0; lane < 4; ++lane) {
-            unsigned bits = 0x35 + lane * 47;
-            EGA_planes[0x400 + lane] = (IU8)bits;
-            if (care & (1u << lane)) expected &= (compare & (1u << lane)) ? bits : (bits ^ 255);
+        unsigned packed = 0;
+        for (unsigned cell = 0; cell < 4; ++cell) {
+            unsigned match = 255;
+            for (unsigned lane = 0; lane < 4; ++lane) {
+                unsigned bits = (0x35 + lane * 47 + cell * 83) & 255;
+                EGA_planes[0x400 + cell * 4 + lane] = (IU8)bits;
+                if (care & (1u << lane)) match &= (compare & (1u << lane)) ? bits : (bits ^ 255);
+            }
+            packed |= match << (cell * 8);
         }
+        unsigned expected = packed & 255;
         assert((read_byte_ev_glue(0xa0100) & 255) == expected);
+        assert(read_dword_ev_glue(0xa0100) == packed);
         for (unsigned plane = 0; plane < 4; ++plane) {
             IU8 sample = (IU8)~expected;
             video_gc(4, plane);

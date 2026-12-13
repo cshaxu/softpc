@@ -3938,3 +3938,41 @@ Effective 812 U0, +2966/-2393 or 5359 lines. Cached build/repeat, stale timestam
 match SHA-256 `25740773baeb0ed954d93d2f5f10368611c3d4054fbec0b7bc6d4a9c556dc381`. Existing INIs and snapshots unchanged.
 303 necessary, 333 pending, 76 restored, 6 excluded and 179 temporary identities.
 Next review covers DWORD packing and unchained comparison.
+
+## Round 75: Upper bytes
+
+Thirteen identities in sevid000/001. S_2097 cannot stride eight
+guest addresses between consecutive words. S_2105's XP shift by
+23 overwrites bit 23 and loses bit 31 (1024 CHAIN4 mismatches per
+profile). Keep the original 23+9 range check, insert the final byte
+directly at 24 in the zero-extended accumulator. The preceding
+nine-bit field at 16 has a byte source and sets bit 24 to zero.
+S_2109 also initializes its full accumulator. Drop the redundant
+low-word conversion and use the same byte insertion at 16 as at
+24. The two original scratch assignments never change the result.
+Both fail separately and together in the direct fixture. Neither
+failed the former unchained VGA test. Now both fail independently
+against four distinct cells and all GC compare/care combinations.
+Both old and simplified implementations pass on SPC386 and SPC486.
+
+In each direction jointly restoring the two XP string loop bodies
+fails the six-cell fixture. The last byte alone cannot represent
+four independent plane masks. Starting a DWORD at the last byte
+mixes two GDP fields. The port tests and both destination orders
+require all four lanes. Changing the caller's map cannot synthesize
+missing bits. S_2134 is selected via setMarkPointers(2). XP passes
+the direct Copy smoke but fails the last group for an exact end
+boundary. Removing only the empty range exit changes low/high on
+count zero in both CPU fixtures. A different caller count would
+corrupt dirty_total. Keep direct-only reach open for these vectors.
+The peer uses the previous two insertions. Recommend the same
+change with full-width initialization. New comparison 139 U0
++172/-294. The two trailing tabs are original XP bytes.
+
+Mirror +4/-4, test +11/-5, other production unchanged. 479 paths, 87 different, +2965/-3359 in 818 U0 and 595 U3 give 6324 lines.
+Effective 812 U0, +2965/-2392 or 5357 lines. Two identities simplified, zero net U0 and
+two fewer lines. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Publications
+match SHA-256 `e96f532ad5894cae837be599784f97333c9f1ff9cd2c1163a72f303049b161b4`. Existing INIs and snapshots unchanged.
+303 necessary, 320 pending, 76 restored, 6 excluded and 192 temporary identities.
+Next review covers generic rotate and CHAIN4 Mode 2 lanes.
