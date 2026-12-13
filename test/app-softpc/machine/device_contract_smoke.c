@@ -762,7 +762,10 @@ static void verify_sb_ports(softpc_machine *machine)
     inb(0x330, &value); assert(value == 0xff);
     outb(0x331, 0x3f);
     inb(0x330, &value); assert(value == 0xfe);
-    outb(0x330, 0x90); outb(0x330, 60); outb(0x330, 127);
+    outb(0x330, 0x90); outb(0x330, 60);
+    outb(0x22c, 0x38); outb(0x22c, 34); /* DSP data must not finish an MPU note. */
+    assert(sb_midi_writes == 0);
+    outb(0x330, 127);
     assert(sb_midi_writes == 1 && sb_midi_length == 3);
     assert(sb_midi_message[0] == 0x90 && sb_midi_message[1] == 60 && sb_midi_message[2] == 127);
     outb(0x330, 61); outb(0x330, 100);
@@ -1031,6 +1034,10 @@ static void verify_sb_midi_framing(void)
         ica0_post(); ica_outb(0x21, 0xdf);
         dma_enquire((half_word)SbDmaChannel, &before_address, &before_count);
         lib_u32 midi = sb_midi_writes, pcm = sb_open_calls;
+        outb(0x22c, commands[command]);
+        outb(0x22c, DSP_GET_VERSION);
+        inb(0x22e, &value); assert(value == 0x7f);
+        sb_reset_ports();
         outb(0x22c, commands[command]);
         assert(softpc_device_snapshot_capture_sb_dsp(&pending));
         assert(pending.DSPWriteState == (command ? 13 : 12));

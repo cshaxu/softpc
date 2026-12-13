@@ -323,3 +323,7 @@ and removes the private declaration. All suites passed.
 Round 44 [DMA capture and reset](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-44-dma-capture-and-reset)
 restores XP starting coordinates before the DMA eligibility check.
 A real PIC regression covers rejected blocks. All suites passed.
+
+Round 45 [DSP parser state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-45-dsp-parser-state)
+narrows the DSP low byte and tests port-level separation of
+MPU notes and unsupported DSP payloads. All suites passed.

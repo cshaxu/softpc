@@ -2722,3 +2722,45 @@ and 17 checks passed. Both publications match SHA-256
 `7d58b4284595793df2d6f4026cc523559db28332db4e8a5d4f4e9a3dafb53867`. Existing INIs and snapshots unchanged.
 139 necessary, 731 pending, 21 restored, 6 excluded and zero temporary identities.
 Next review covers DSP MIDI framing and partial-command snapshot state.
+
+## Round 45: DSP parser state
+
+Seven sites in nt_sbdsp.c. P4 proves all three writers of blockSize
+and restored values fit a byte. Use BYTE with the existing table byte,
+keeping XP expressions and the archive format. A low byte in progress
+cannot overwrite SBBlockSize while the previous block still serves
+position queries. In private links restore the XP function-local storage
+in turn. Changing the length between capture and restore breaks the
+completed block size. Restoring table locals loses the guest byte 0xe2
+after a saved first byte. DMA memory is writable and cannot recreate
+that value or parser phase. Keep the sole copy accessible to the codec.
+
+P39-P42 exercise frozen data during partial submission including a
+65536-byte block. XP PUCHAR DspBuffer belongs to GenerateHdrs, absent
+after P43. A pointer alone has neither storage nor the extent required
+by capture, restore and size validation (four bytes on these profiles).
+Adding a dynamic lifetime duplicates the fixed upper bound. NTVDM64
+keeps a separate transfer array beside its WaveOut resources.
+
+WriteCommandByte receives opcodes, DspWrite selects a state from a
+different domain. The XP MIDI cases in the latter switch cannot consume
+the command. Remove the poll or UART dispatch and a payload equal to
+DSP_GET_VERSION incorrectly produces data at 22e after 38h or 34h.
+Check through ports before any state assertions, retaining coverage for
+35h through 37h and all 256 payload values. Returning to command after
+one byte cannot implement UART framing until reset. These rules match
+NTVDM64. Its BufferMidi call would break SoftPC's MPU-only contract.
+With the broad DSP sweep omitted in a private control, restoring the
+call after 38h submits an MPU note early: 90h, 60 on 330h then 38h,
+34 on 22ch, before velocity 127 on 330h. A check inside BufferMidi
+cannot distinguish the source. Omit only that call. Both CPUs reproduce
+these controls and pass sb-dma, sb-commands and sb-archive before and
+after narrowing.
+
+Mirror +1/-2. Compat and other production unchanged. Tests +8/-1.
+480 paths, 88 different, +3266/-3537 in 879 U0 and 611 U3 give 6803 lines. Effective 873 U0, +3266/-2570 or 5836 lines. Zero net U0 removed, one fewer line.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`eeabd49316a9f618422132edc7128d579fb2f405cd796a1f9c30dc4ef5dd9e49`. Existing INIs and snapshots unchanged.
+145 necessary, 725 pending, 21 restored, 6 excluded and zero temporary identities.
+Next review covers DSP auto-mode ownership and completion state.

@@ -158,8 +158,7 @@ static IU32 DspOutputRate;
 static IBOOL DspSpeakerEnabled = TRUE;
 static IBOOL DspEoiRegistered;
 static IBOOL DspOutputSuspended;
-static DWORD blockSize;
-static BYTE TableMungeData;
+static BYTE blockSize, TableMungeData;
 static BOOL TableMungeFirstByte = TRUE; // munging first or second byte
 static void DspCompleteBlock(long unused);
 
