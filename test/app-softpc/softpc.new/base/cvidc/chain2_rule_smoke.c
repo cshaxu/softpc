@@ -215,19 +215,21 @@ static void check_chain2_continuations(void)
             assert(lib_memory_compare(EGA_planes, expected, sizeof(expected)) == 0);
         }
     }
-    /* Check backward Copy against physical cells, including untouched planes. */
-    lib_memory_set(input, 0x7d, sizeof(input));
+    /* RAM order is reversed relative to guest offsets in both directions. */
+    for (i = 0; i < sizeof(input); ++i) input[i] = (lib_u8)(i * 17u + 0x35u);
+    for (slot = 0; slot < 2; ++slot)
     for (parity = 0; parity < 8; ++parity)
     for (pass = 1; pass <= 8; ++pass) {
         offset = 0x100u + parity;
         lib_memory_set(expected, 0x5a, sizeof(expected));
         lib_memory_set(EGA_planes, 0x5a, sizeof(expected));
         for (i = 0; i < pass; ++i) {
-            lib_u32 address = offset - i;
-            expected[4u * (address & ~1u) + (address & 1u)] = 0x7d;
+            lib_u32 address = slot ? offset - i : offset + i;
+            expected[4u * (address & ~1u) + (address & 1u)] = input[slot ? 32 + i : 32 - i];
         }
         r1 = (IUH)Gdp; r2 = offset; r3 = (IUH)(input + 32); r4 = pass; r5 = 1;
-        c_ev_write_ptr.b_bwd_move(offset, (IHPE)(input + 32), pass, TRUE);
+        if (slot) c_ev_write_ptr.b_bwd_move(offset, (IHPE)(input + 32), pass, TRUE);
+        else c_ev_write_ptr.b_fwd_move(offset, (IHPE)(input + 32), pass, TRUE);
         assert(lib_memory_compare(expected, EGA_planes, sizeof(expected)) == 0);
     }
     /* A complete plane oracle also catches writes beyond the requested tail. */
@@ -255,7 +257,6 @@ static void check_chain2_continuations(void)
         printf("CHAIN2 Copy DWORD fill: %u/%u passed\n", cases - failures, cases);
         assert(failures == 0);
     }
-    for (i = 0; i < sizeof(input); ++i) input[i] = (lib_u8)(i * 17u + 0x35u);
     /* Guest offsets are consecutive. The byte rule alone maps each lane
        to an odd/even plane. Compare all planes, including untouched bytes. */
     for (flag = 0; flag < 2; ++flag)

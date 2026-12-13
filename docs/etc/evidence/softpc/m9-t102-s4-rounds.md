@@ -3719,3 +3719,45 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 `ac2bcb6134a8361ee7af4f521b53ed193e82c09199440cdb50c4e3a85ee4fe44`. Existing INIs and snapshots unchanged.
 273 necessary, 470 pending, 68 restored, 6 excluded and 80 temporary identities.
 Next review covers Copy move continuations and paired stride restores.
+
+## Round 69: Copy dispatch
+
+Screen 50 identities in sevid019/020 separately on both CPUs.
+43 XP reversions fail existing checks. For the other seven, BIOS
+63h with full mask selects Copy mode 4. SAS byte and word writes
+at A0101h expose #1 and #21 via dirty group 40h. The independent
+RAM oracle exposes #9-12 via distinct source bytes. #13 passes.
+Of the other controls, #2, #22 and #23 break the BIOS scroll check,
+#24 misses the odd word high byte. Reinstating #21/22 together also
+breaks scroll. Restoring just 16294/16295 at #22 and #32 emits extra
+stores. Eight alternating medians for 2.5 million direct word writes
+even/odd in ms go from 106.5/98.5 to 114/105.5 on SPC486 and
+89/72 to 97/94 on SPC386. No change at either site.
+
+Copy consumes consecutive guest addresses. Plane offsets for n are
+4*(n & ~1) + (n & 1). Odd to next even costs seven, even to next
+odd one. Reverse the sequence for backward moves. The source RAM
+pointer runs opposite the guest destination. XP compact addressing
+cannot be repaired by changing a starting pointer, and setting
+a different global stride would break scalar text cells. Keep the
+S9 count correction for video sources. #31/32 fail together as
+well as separately. Neither the direct-only DWORD nor the move
+results establish CPU use. Keep those provisional.
+
+S_2698 callers S_2701/2704 no longer read locals before leaving.
+Restoring only XP calls at #10,13,16,18 separately and together
+passes both profiles with corrected strides. Nine alternating
+medians for 2.2 million eight-byte calls in ms, video even/odd then
+RAM even/odd: SPC486 198/192/183/190 to 188/212/189/204,
+SPC386 199/195/171/185 to 194/213/189/201. Odd cases slow on both.
+Isolating #13 also raises both RAM medians per CPU. Retain all four
+provisionally pending the direct contract review. Peer uses the same
+four local branches. No guest performance claim.
+
+Mirror unchanged, Compat and other production unchanged. Tests +18/-6.
+480 paths, 88 different, +3011/-3403 in 825 U0 and 593 U3 give 6414 lines. Effective 819 U0, +3011/-2436 or 5447 lines. No reduction.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`5755f8631778338b46b5fcde18f93a0d8663f72a62aabfa256607cef0cdd54dc`. Existing INIs and snapshots unchanged.
+279 necessary, 420 pending, 68 restored, 6 excluded and 124 temporary identities.
+Next review covers production dispatch of the direct-only CHAIN2 vectors.

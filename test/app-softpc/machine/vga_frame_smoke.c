@@ -1871,6 +1871,17 @@ static void verify_chain2_dirty_entries(void)
     video_gc(5, 0x10);
     video_gc(0, 0);
     outb(0x3ce, 8); outb(0x3cf, 0xff);
+    assert(getVideowrmode() == 4);
+    for (entry = 0; entry < 2; ++entry) {
+        extern void c_sas_store(IU32 addr, IU8 value);
+        video_copy[0x40] = 0;
+        lib_memory_set(EGA_planes + 0x400, 0x55, 16);
+        setVideodirty_total(0); setVideodirty_low(INT_MAX); setVideodirty_high(-1);
+        if (entry) c_sas_storew(0xa0101, 0xadab);
+        else c_sas_store(0xa0101, 0xab);
+        assert(EGA_planes[0x401] == 0xab && EGA_planes[0x408] == (entry ? 0xad : 0x55));
+        assert(video_copy[0x40] && getVideodirty_low() == 0x40 && getVideodirty_high() == 0x40);
+    }
     saved_writer = c_ev_write_ptr;
 
     /* Exercise all five selected byte writers, parity/group boundaries and

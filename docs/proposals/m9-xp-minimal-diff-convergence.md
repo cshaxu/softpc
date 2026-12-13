@@ -419,3 +419,7 @@ changed line each. Both CPU profiles and all suites passed.
 Round 68 [Copy words](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-68-copy-words)
 simplifies empty Copy operations and odd DWORD
 assembly. Both CPU profiles and all suites passed.
+
+Round 69 [Copy dispatch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-69-copy-dispatch)
+adds CPU Copy marker and directional RAM
+checks. Both profiles and all suites passed.
