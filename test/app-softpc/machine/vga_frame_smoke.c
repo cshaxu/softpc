@@ -634,7 +634,7 @@ static void verify_ega_dirty_alignment(void)
         set_bytes_per_line(columns);
         set_offset_per_line(stride);
         set_screen_length(stride * 4);
-        set_screen_split(cut * scale - 1);
+        set_screen_split(cut * scale - 1 + (split == 3 && scale == 2 && (offset & 1)));
         set_screen_start(origin);
         /* Independent row/address oracle, still using the real painter. */
         lib_memory_set(surface, 0xa5, size);

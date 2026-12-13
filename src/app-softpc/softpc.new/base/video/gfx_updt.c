@@ -1881,16 +1881,17 @@ void	ega_wrap_split_graph_update IFN0()
 		return;
 
 	mark_panned_neighbours();
-	screen_split=get_screen_split()/get_pc_pix_height();
+	screen_split=get_screen_split();
 
 	/*
 	 * make sure don't fall off end of screen
 	 */
 
-	if (screen_split>(get_screen_height()/get_pc_pix_height()))
-		screen_split = (get_screen_height()/get_pc_pix_height());
+	if (screen_split>get_screen_height())
+		screen_split = get_screen_height();
 
 	bpl = get_bytes_per_line();
+	screen_split /= get_pc_pix_height();
 
 	host_start_update();
 

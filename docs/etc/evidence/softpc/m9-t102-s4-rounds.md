@@ -3314,3 +3314,41 @@ Same U0, six fewer lines. Cached build/repeat, stale timestamp rejection,
 SHA-256 `2638e4a45227dbf83e859fb1dc02f8851ded1056a5ea47be3462e5fefdb0dc9b`. Existing INIs and snapshots unchanged.
 229 necessary, 620 pending, 42 restored, 6 excluded and zero temporary identities.
 Next review covers wrapped split painting and panning marks.
+
+## Round 59: Split clamp
+
+Eleven identities in gfx_updt.c. Take the minimum in raw scanlines
+before dividing once. The division replaces the earlier
+quarter-pitch assignment site (#61). No pitch copy returns. For positive pixel height this equals the
+minimum of the two quotients. vga_prts selects 1 or 2. Exercise the
+interior of a doubled scanline on odd wrapped origins. Both variants
+pass both CPUs. XP raw split and height together fail the independent
+row oracle at pitch 80 residue zero on both. Raw split or raw lower
+full height alone fail there too. Raw lower search paints pixel 3200
+outside the four logical rows (165 versus 3).
+
+XP and the peer ignore the crossing in the full branch. nt_ega clips
+to memory, so it cannot reconstruct a second segment. Removing the
+crossing painter fails the full oracle. Even with a byte address the
+XP linear top search on the 64 KiB bank paints pixel 824 incorrectly
+(2 versus 3, both CPUs). Search the lower pane before clearing the
+top. Moving the wrapped paint into the first condition loses pixel
+1600 on both CPUs. Clearing inside the row loop loses sparse byte 1
+at origin 1. The second condition needs no sentinel or new state.
+
+nt_munge uses bits from the following byte when panned. Removing
+each mark propagation call separately breaks sparse versus full at
+pitch 80 on routes 3, 1, 0 and 2 at addresses 0, 80, 80 and 65456.
+Capture mark zero before ascending propagation to avoid cascading.
+Clamp to the bank selected by the CRTC. Only the ordinary scan uses
+dirty line bounds but all four painters need preceding marks. A host
+callback cannot reconstruct a missing paint. Check these cases on
+NTVDM64 before proposing a common change.
+
+Mirror +4/-3. Compat and other production unchanged. Tests +1/-1.
+480 paths, 88 different, +3176/-3448 in 851 U0 and 606 U3 give 6624 lines. Effective 845 U0, +3176/-2481 or 5657 lines. One fewer U0 and five fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`30e8ea2c374ca12d5e5dba6325bcae07ff2c14875ae5f882cfe672610713665e`. Existing INIs and snapshots unchanged.
+239 necessary, 609 pending, 43 restored, 6 excluded and zero temporary identities.
+Next review covers ordinary dirty bounds and wrapped middle rows.

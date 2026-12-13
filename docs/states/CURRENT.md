@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P58 removes three local pitch copies and verifies both
-panes independently on all split graphics routes. All suites passed.
+T102 S4 P59 restores the XP split clamp before converting
+the bounded coordinate to display rows. All suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3178/-3451 in 852 U0 and 605 U3 give 6629 lines.
+480 paths, 88 different, +3176/-3448 in 851 U0 and 606 U3 give 6624 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-229 necessary, 620 pending, 42 restored, 6 excluded and zero temporary identities.
+239 necessary, 609 pending, 43 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 42 U0 and 622 lines below entry. P35 identifies six
+Raw totals are 43 U0 and 627 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 846 U0, +3178/-2484 or 5662 lines.
-Next review covers wrapped split painting and panning marks.
+after those exclusions is 845 U0, +3176/-2481 or 5657 lines.
+Next review covers ordinary dirty bounds and wrapped middle rows.
 
 ## Recent M9 Closures
 

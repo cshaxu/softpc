@@ -379,3 +379,7 @@ including fractional strides. All suites passed.
 Round 58 [Split pitch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-58-split-pitch)
 removes three local pitch copies and verifies both
 panes independently on all split graphics routes. All suites passed.
+
+Round 59 [Split clamp](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-59-split-clamp)
+restores the XP split clamp before converting
+the bounded coordinate to display rows. All suites passed.
