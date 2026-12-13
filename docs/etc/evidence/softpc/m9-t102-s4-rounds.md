@@ -5245,3 +5245,35 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `6f9d9fa19b6773b280b65dbdade658b1acb3ec9c9c9654a1d5da659586b2baaa`. Existing INIs unchanged.
 453 necessary, 143 pending, 93 restored, 6 excluded and 202 temporary identities.
 Next review checks VGA cursor, panning and register side effects.
+
+## Round 107: VGA cursor and panning
+
+Nine sites in two files. Both CPUs fail each single XP reversal.
+CRA disable and reversed ranges must hide on every recalculation.
+CRA readback also requires storing the whole byte when only bit 5
+changes. The XP assignment to visibility is overwritten on every
+path in do_new_cursor before host notification. Keep the original
+write block and compare its existing eight-bit temporary, including
+bit 5. Peer final visibility check alone fails the CRA round trip.
+Restore the XP zero-end branch. Only start zero reaches it, so set
+height to one. Retain inclusive height for nonzero intervals.
+Both window and console consume these spans over four font heights.
+Fixing in Compat would miss register readback and duplicate the
+shape policy. CR14 alone needs a refresh to publish the underline.
+
+No substitute for the shared declaration in egaports. Both the
+dirty update and the three EGA painters need the AC shift with
+line compare applied. A zero shift stub fails the one-pel pixel
+oracle. Without checking the dirty count, individual XP controls
+lose the shifted top row on AC13 or leave the lower split shifted
+on AC10. Preserve change detection to avoid repainting identical
+values. The peer still stores AC13 without this repaint mechanism.
+It should verify its own host path before adopting these changes.
+
+Compat and other production outside the mirror unchanged. Tests +18.
+479 paths, 84 different, +2755/-3328 in 803 U0 and 583 U3 give 6083 lines. Effective 797 U0, +2755/-2361 or 5116 lines. Down zero U0 and seventeen lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `ab51607470daa8621b5c19d6c15015c1e0f0214a123d54513316c42c4f394c45`. Existing INIs unchanged.
+462 necessary, 134 pending, 93 restored, 6 excluded and 202 temporary identities.
+Next review checks VGA snapshot register capture and replay.

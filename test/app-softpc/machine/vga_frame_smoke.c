@@ -656,6 +656,24 @@ static void verify_ega_dirty_alignment(void)
         if (lib_memory_compare(complete, surface, size) != 0)
             fprintf(stderr, "EGA full/oracle mismatch route %d stride %d residue %d\n", split, stride, offset);
         assert(lib_memory_compare(complete, surface, size) == 0);
+        if (!pan && !bank && split == 1 && scale == 1 && stride == 80 && !offset) {
+            /* Register-only changes must repaint even when VRAM is clean. */
+            struct attribute_controller previous = attribute_controller;
+            attribute_controller.address.as_bfld.index_state = 0;
+            attribute_controller.mode_control.as_bfld.horiz_pan_mode = 0;
+            assert(!getVideodirty_total());
+            vga_ac_outb(0x3c0, 0x33); vga_ac_outb(0x3c0, 1);
+            update();
+            assert(lib_memory_compare(surface, complete + 1, 7) == 0);
+            int lower = cut * sc.PC_W_Width;
+            assert(lib_memory_compare(surface + lower, complete + lower + 1, 7) == 0);
+            vga_ac_outb(0x3c0, 0x30);
+            vga_ac_outb(0x3c0, attribute_controller.mode_control.as.abyte | 0x20);
+            update();
+            assert(lib_memory_compare(surface, complete + 1, 7) == 0);
+            assert(lib_memory_compare(surface + lower, complete + lower, 8) == 0);
+            attribute_controller = previous;
+        }
         for (i = 0; i < columns * 4; ++i) {
             int row = i / columns;
             int address = ((split % 2 && row >= cut ? (row - cut) * stride :

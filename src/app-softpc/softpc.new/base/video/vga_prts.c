@@ -574,9 +574,20 @@ LOCAL VOID	do_new_cursor IFN0()
 	if (crt_controller.cursor_start.as_bfld.cursor_off ||
 		crt_controller.cursor_end.as_bfld.cursor_end < crt_controller.cursor_start.as_bfld.cursor_start ||
 		crt_controller.cursor_start.as_bfld.cursor_start >= (unsigned)get_char_height() ) {
+#line 578
 		note_entrance0("No cursor");
 		set_cursor_visible(FALSE);
 		host_cursor_size_changed(crt_controller.cursor_start.as_bfld.cursor_start | 0x20,
+					crt_controller.cursor_end.as_bfld.cursor_end);
+	}
+	else if (crt_controller.cursor_end.as_bfld.cursor_end == 0) {
+		note_entrance0("cursor from start to bum");
+		set_cursor_start1(0);
+		set_cursor_height1(0);
+		set_cursor_start(crt_controller.cursor_start.as_bfld.cursor_start);
+		set_cursor_height(1);
+		set_cursor_visible(TRUE);
+		host_cursor_size_changed(crt_controller.cursor_start.as_bfld.cursor_start,
 					crt_controller.cursor_end.as_bfld.cursor_end);
 	}
 	else if (crt_controller.cursor_end.as_bfld.cursor_end < crt_controller.cursor_start.as_bfld.cursor_start) {
@@ -1422,7 +1433,17 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 					if (crtc_9_b_protect == FALSE)
 					{
 #endif /* V7VGA */
-						crt_controller.cursor_start.as.abyte = value;
+						new.value = value;
+						if (crt_controller.cursor_start.as_bfld.cursor_off)
+							set_cursor_visible(FALSE);
+						else
+							set_cursor_visible(TRUE);
+
+						if (crt_controller.cursor_start.as.abyte != new.value)
+#line 1488
+						{
+							crt_controller.cursor_start.as.abyte = value;
+						}
 
 						do_new_cursor();
 #ifdef V7VGA

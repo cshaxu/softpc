@@ -572,3 +572,7 @@ odd page strides, individual plane enables and protected writes.
 Round 106 [VGA display mask and writer selection](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-106-vga-display-mask)
 restores EGA-only GC8 dispatch, saves effective VGA display state
 and removes the relocated rotation guard.
+
+Round 107 [VGA cursor and panning](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-107-vga-cursor-panning)
+restores the XP cursor branches with a one-row height and
+whole-register comparison. Tests verify actual split pixels.
