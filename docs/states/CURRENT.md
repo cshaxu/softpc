@@ -35,20 +35,21 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P35 separates twelve unconnected XP functions from effective
-differences. No source changes. Both CPU profiles and all suites passed.
+T102 S4 P36 restores the FM body and drops two private functions.
+SB captures and restores both existing XP bytes directly. Full cached
+build and all suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3330/-3694 in 888 U0 and 609 U3 give 7024 lines.
+480 paths, 88 different, +3321/-3694 in 887 U0 and 608 U3 give 7015 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-106 necessary, 773 pending, 12 restored, 6 excluded and zero temporary identities.
+107 necessary, 771 pending, 13 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are six U0 and 227 lines below entry. P35 identifies six
+Raw totals are seven U0 and 236 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 882 U0, +3330/-2727 or 6057 lines.
-Next review covers FM and mixer snapshot access through the SB composite.
+after those exclusions is 881 U0, +3321/-2727 or 6048 lines.
+Next review covers duplicate PCM progress and DSP completion state.
 
 ## Recent M9 Closures
 

@@ -2336,3 +2336,48 @@ and 17 checks passed. Both publications match SHA-256
 `1cc63582a32c8265cc957c012d75603850a293a4c449c7e78660e8aa1f7cb507`. INIs and snapshots unchanged.
 106 necessary, 773 pending, 12 restored, 6 excluded and zero temporary identities.
 Next review covers FM and mixer snapshot access through the SB composite.
+
+## Round 36: FM and mixer archive
+
+Three sites in three files. nt_sbfm.c #3 restored, nt_sbmxr.c #2 necessary.
+The FM part of nt_sb.c #4 is verified below, its other responsibilities
+remain pending. No wire change, new storage or extra access path.
+
+XP exposes AdlibRegister and Status as BYTE objects. The device archive
+reads and writes both through sb_fm_fields. FMStatusRead only exposes
+Status. Selecting an index cannot recover the previous selection. The
+SoftPC composite now directly copies both values in the same order as
+before, removing two calls, definitions and Compat declarations. Neither
+a host handle nor a timer worker supplies these values. NTVDM64 has the
+same globals without this standalone snapshot contract.
+
+Relink the exhaustive FM test with the real Machine and existing audio
+fixtures, removing local WinMM placeholders. The first private control
+skipped ResetMidiParser from ResetAll. XP starts LastCommandLength at 1,
+but idle parser restore expects zero. Both old and new controls failed
+before FM checks. Initialize the parser as production does. Both x86
+profiles pass 524288 combinations each on P35 and candidate with complete
+SB capture/restore and assertions on both saved bytes. Omitting selection
+fails the next data write, omitting status fails immediate readback.
+Removing both fails as well. Keep the full matrix in the permanent test.
+
+MixerSettings and MixerState instead use XP anonymous aggregate and enum
+types. A second declaration would duplicate their private layouts. Mapping
+raw bytes would couple a wire field to neighboring fields and padding.
+The four bytes are independently readable including reserved bits, and
+the selected register determines the next write. The archive names all
+five fields. Omitting each restore assignment separately fails readback
+in both production profiles. Replaying the setters instead emits gain
+updates before DSP and MIDI restore, confirmed by the fixture callback
+counter. The actual SbApplyMixer reaches MidiApplyMixer and active PCM.
+Reading by address would change the selection and reset reads invoke
+ResetMixer. Keep the five typed transfers each way in their defining
+unit. NTVDM64 has the same anonymous types without these archive hooks.
+
+Mirror +5/-14, Compat -2, other production unchanged. Build list +3/-4,
+test +5/-7. 480 paths, 88 different, +3321/-3694 in 887 U0 and 608 U3 give 7015 lines. Effective 881 U0, +3321/-2727 or 6048 lines. One U0 and nine lines removed.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`6f7244ede6e637051105504a60246a142e17d92da3affbe1ced0a8039334e848`. Existing INIs and snapshots unchanged.
+107 necessary, 771 pending, 13 restored, 6 excluded and zero temporary identities.
+Next review covers duplicate PCM progress and DSP completion state.

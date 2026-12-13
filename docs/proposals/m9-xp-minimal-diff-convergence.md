@@ -284,3 +284,8 @@ build and all test suites passed.
 Round 35 [whole host functions](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-35-whole-host-functions)
 separates twelve unconnected XP functions from effective
 differences. No source changes. Both CPU profiles and all suites passed.
+
+Round 36 [FM and mixer archive](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-36-fm-and-mixer-archive)
+restores the FM body and drops two private functions.
+SB captures and restores both existing XP bytes directly. Full cached
+build and all suites passed.

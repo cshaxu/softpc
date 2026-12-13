@@ -43,18 +43,6 @@ BYTE Status = 0x06; // or 0x00, see sb programming book page xi
 *
 ****************************************************************************/
 
-void softpc_device_snapshot_capture_sb_fm(softpc_device_sb_fm_state *state)
-{
-    state->selected = AdlibRegister;
-    state->status = Status;
-}
-
-void softpc_device_snapshot_restore_sb_fm(const softpc_device_sb_fm_state *state)
-{
-    AdlibRegister = state->selected;
-    Status = state->status;
-}
-
 VOID
 ResetFM(
     VOID

@@ -66,6 +66,7 @@ BOOL LoadWinmm(VOID);
 BOOL InitDevices(VOID);
 
 extern IBOOL bExitDMAThread;
+extern BYTE AdlibRegister, Status;
 static lib_status MidiStatus;
 
 int softpc_device_snapshot_capture_sb(softpc_device_sb_state *state)
@@ -76,7 +77,8 @@ int softpc_device_snapshot_capture_sb(softpc_device_sb_state *state)
     state->mpu_mode = MpuMode;
     state->mpu_input = MpuInData;
     softpc_device_snapshot_capture_sb_mixer(&state->mixer);
-    softpc_device_snapshot_capture_sb_fm(&state->fm);
+    state->fm.selected = AdlibRegister;
+    state->fm.status = Status;
     softpc_device_snapshot_capture_sb_midi(&state->midi);
     return softpc_device_snapshot_capture_sb_dsp(&state->dsp);
 }
@@ -97,7 +99,8 @@ int softpc_device_snapshot_prepare_sb(const softpc_device_sb_state *state)
 int softpc_device_snapshot_restore_sb(const softpc_device_sb_state *state)
 {
     softpc_device_snapshot_restore_sb_mixer(&state->mixer);
-    softpc_device_snapshot_restore_sb_fm(&state->fm);
+    AdlibRegister = state->fm.selected;
+    Status = state->fm.status;
     if (!softpc_device_snapshot_restore_sb_midi(&state->midi) ||
         !softpc_device_snapshot_restore_sb_dsp(&state->dsp)) return FALSE;
     MpuMode = state->mpu_mode;

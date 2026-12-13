@@ -812,11 +812,10 @@ add_test(NAME "app-softpc/softpc.new/host/src/sb_mixer_smoke" COMMAND softpc-sb-
 set_tests_properties("app-softpc/softpc.new/host/src/sb_mixer_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-mixer-smoke)
 add_executable(softpc-sb-fm-smoke
-    test/app-softpc/softpc.new/host/src/sb_fm_smoke.c
-    src/app-softpc/softpc.new/host/src/nt_sbfm.c)
+    test/app-softpc/softpc.new/host/src/sb_fm_smoke.c)
 target_include_directories(softpc-sb-fm-smoke PRIVATE src src/app-softpc
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-target_link_libraries(softpc-sb-fm-smoke PRIVATE types)
+target_link_libraries(softpc-sb-fm-smoke PRIVATE softpc-vm)
 add_test(NAME "app-softpc/softpc.new/host/src/sb_fm_smoke" COMMAND softpc-sb-fm-smoke)
 set_tests_properties("app-softpc/softpc.new/host/src/sb_fm_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-fm-smoke)
@@ -910,7 +909,7 @@ foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
         softpc-x87-span-smoke softpc-x87-span-spc386-smoke
         softpc-bios-access-smoke softpc-cpu-profile-smoke
         softpc-cpu-profile-spc386-smoke softpc-bios-access-spc386-smoke softpc-machine-spc386-smoke
-        softpc-machine-smoke softpc-dual-media-smoke
+        softpc-machine-smoke softpc-dual-media-smoke softpc-sb-fm-smoke
         softpc-partition-image-smoke softpc-pit-smoke softpc-irq-smoke softpc-irq-spc386-smoke
         softpc-fdc-smoke softpc-printer-smoke softpc-parallel-failure-smoke
         softpc-serial-smoke softpc-mouse-smoke softpc-keycode-smoke
