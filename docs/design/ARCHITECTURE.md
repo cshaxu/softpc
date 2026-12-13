@@ -133,7 +133,7 @@ The checkpoint observer binding remains executor-local and separate from CPU sta
 CPU snapshots retain the debug registers and pending exception, but not the
 derived breakpoint tables. Register installation and task-switch local-enable
 clearing rebuild those tables through the original setup_breakpoints entry.
-The current SCPG snapshot encoding omits duplicate tables, redundant saved
+The current SCPH snapshot encoding omits duplicate tables, redundant saved
 trap and unconnected host virtual-selector fields. The DSP restores its
 EOI hook from auto mode and position eligibility from the captured block
 length. It stores command bytes and words at guest width. HDD restore
@@ -142,7 +142,9 @@ Drive identity comes from the slot at attachment. PIT restore reuses
 the time sources bound by timer initialization. It carries the live
 IRQ backlog across execution boundaries. PIC restore keeps the ICW
 sequence and live registers. Adapter roles are fixed at reset and
-the CCPU has no active IRET hook stack. Old images are
+the CCPU has no active IRET hook stack. The RTC rebuilds time
+conversions from register B, and the PPI derives both input levels
+from its saved port. Old images are
 converted offline, without a second runtime decoder. TLB cache state remains
 serialized independently because it can differ from the guest's current page tables.
 

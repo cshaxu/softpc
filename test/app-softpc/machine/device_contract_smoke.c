@@ -279,8 +279,21 @@ static void verify_cmos(void)
     softpc_device_cmos_state state;
     /* Reading the RTC mode and writing it back must preserve 24-hour time. */
     softpc_device_snapshot_capture_cmos(&state);
-    state.host_time[2] = 15;
-    assert(softpc_device_snapshot_restore_cmos(&state));
+    {
+        static const lib_i32 clock[] = { 52, 41, 15, 19, 10, 97, 5 };
+        static const half_word regs[] = { CMOS_SECONDS, CMOS_MINUTES, CMOS_HOURS,
+            CMOS_DAY_MONTH, CMOS_MONTH, CMOS_YEAR, CMOS_DAY_WEEK };
+        static const half_word expected[] = { 0x52, 0x41, 0x15, 0x19, 0x11, 0x97, 6 };
+        lib_memory_copy(state.host_time, clock, sizeof(clock));
+        assert(softpc_device_snapshot_restore_cmos(&state));
+        softpc_device_snapshot_capture_cmos(&state);
+        assert(lib_memory_compare(state.host_time, clock, sizeof(clock)) == 0);
+        for (unsigned i = 0; i < sizeof(regs) / sizeof(regs[0]); ++i) {
+            cmos_outb(CMOS_PORT, regs[i]);
+            cmos_inb(CMOS_DATA, &value);
+            assert(value == expected[i]);
+        }
+    }
     cmos_outb(CMOS_PORT, CMOS_REG_B);
     cmos_inb(CMOS_DATA, &value);
     cmos_outb(CMOS_DATA, value);
@@ -289,7 +302,19 @@ static void verify_cmos(void)
     assert(value == 0x15u);
     softpc_device_snapshot_capture_cmos(&state);
     assert(state.bytes[CMOS_REG_B] == REG_B_INIT);
-    assert(state.data_mode_yes && state.twenty4_hour_clock);
+    for (unsigned mode = 0; mode <= (DM | _24_HR); mode += _24_HR) {
+        cmos_outb(CMOS_PORT, CMOS_REG_B);
+        cmos_outb(CMOS_DATA, (half_word)mode);
+        cmos_outb(CMOS_PORT, CMOS_HOURS);
+        softpc_device_snapshot_capture_cmos(&state);
+        cmos_outb(CMOS_PORT, CMOS_REG_B);
+        cmos_outb(CMOS_DATA, (half_word)(mode ^ (DM | _24_HR)));
+        assert(softpc_device_snapshot_restore_cmos(&state));
+        cmos_inb(CMOS_DATA, &value);
+        assert(value == ((mode & _24_HR) ? (mode & DM ? 15u : 0x15u) : 0x83u));
+    }
+    cmos_outb(CMOS_PORT, CMOS_REG_B);
+    cmos_outb(CMOS_DATA, REG_B_INIT);
     /* The fixture has more than 256 KiB of extended memory: comparing a
        byte with the unmasked full KiB value must not be the contract. */
     assert((sas_memory_size() - 0x100000) / 1024 > 255);

@@ -4814,3 +4814,52 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `e498dbe6e9faa36c0c25cb197b03e39d7d38e9a4e909593e159bc7cb5a928970`. Existing INIs unchanged.
 405 necessary, 196 pending, 89 restored, 6 excluded and 201 temporary identities.
 Next review checks CMOS clock conversion and PPI gate state.
+
+## Round 97: RTC and speaker state
+
+Four sites across cmos.c and ppi.c. SPC386 and SPC486 pass original
+product and reduced checkpoint, CMOS, floppy and sound runs.
+The XP constant reports a hard disk to a floppy-only machine. POST
+needs both configured slots from Compat. Removing REG_B_INIT breaks
+the 15:00 BCD readback. XP sets the conversion functions but leaves
+the byte zero at cold boot or stale at reset. A guest reading and
+rewriting it can switch the hour format. No NTVDM64 equivalent CMOS
+file in the selected tree. Its PPI uses the NT speaker backend.
+
+After copying the register bank, writing B back to itself through
+cmos_outb selects the original conversions. The value compares equal
+so no periodic event is scheduled or cancelled. Restore the selected
+address directly without changing NMI. Skipping replay fails guest
+hour reads after changing modes. Exercise all four combinations.
+Keep the selected index bound for the pointer and the phase bound
+for the next modulo-18 increment. The IRQ enable is set by cmos_init
+and never cleared. rtc_init synchronizes and dereferences ht before
+any snapshot. Only seven consecutive int fields from the selected
+XP host_tm are visible. Copy these to the typed 32-bit field array,
+keeping field-wise wire encoding. Both individual assignments and
+the array copy pass. A six-field control fails. Check all seven via
+independent port reads and recapture. Neither yday nor isdst feeds
+the RTC. XP adds to user_time but has no consumer of the result.
+Keep the alarm reset, tick phase, live period and event handle. POST
+writes A without necessarily computing a period. The sync, alarm and
+periodic callbacks must survive the queue codec.
+
+PPI initialization sets both low histories. Writes update bits zero
+and one with their edge latches, reads toggle only bits four and
+five. Restore derives both latches without sending a gate transition
+to the just-restored PIT. Omitting gate restoration loses the next
+falling edge in mode three on both profiles. Check the actual PIT
+gate and speaker behavior instead of a redundant archived boolean.
+
+SCPG and SCPH round-trip byte exactly on both CPUs. Each existing
+image shrinks by 33 bytes. Repository and Win95 hashes respectively
+72b4a2be19201b545d64a2fdfe019770042ff5298115b63fc43fd5d5c2d672e0
+and 06d4da4bd35b0e22d13f083f1f6ffede686b57fda9359bc0a2f35badb20eed90.
+Mirror +6/-38. Compat +3/-13. Machine +1/-1. Tests +36/-9.
+479 paths, 85 different, +2823/-3350 in 807 U0 and 585 U3 give 6173 lines. Effective 801 U0, +2823/-2383 or 5206 lines. Down zero U0 and 32 lines.
+The initial check flagged a raw int32_t in the added fixture. Use lib_i32 and repeat all suites.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `ecf5674676676f5e16ddb91cf2d13e4b4d1e6d3b3dfc92c5f926db6597901894`. Existing INIs unchanged.
+409 necessary, 192 pending, 89 restored, 6 excluded and 201 temporary identities.
+Next review checks queue restart scale and hash identity.

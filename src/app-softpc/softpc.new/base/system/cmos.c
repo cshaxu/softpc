@@ -1162,22 +1162,9 @@ softpc_device_cmos_state *state;
 {
 	memcpy(state->bytes, cmos, sizeof(cmos));
 	state->selected_index = cmos_index;
-	state->data_mode_yes = data_mode_yes;
-	state->twenty4_hour_clock = twenty4_hour_clock;
 	state->reset_alarm = reset_alarm;
-	state->rtc_int_enabled = rtc_int_enabled;
 	state->cmos_count = cmos_count;
-	state->host_time_valid = ht != NULL;
-	state->host_time[0] = ht == NULL ? 0 : ht->tm_sec;
-	state->host_time[1] = ht == NULL ? 0 : ht->tm_min;
-	state->host_time[2] = ht == NULL ? 0 : ht->tm_hour;
-	state->host_time[3] = ht == NULL ? 0 : ht->tm_mday;
-	state->host_time[4] = ht == NULL ? 0 : ht->tm_mon;
-	state->host_time[5] = ht == NULL ? 0 : ht->tm_year;
-	state->host_time[6] = ht == NULL ? 0 : ht->tm_wday;
-	state->host_time[7] = ht == NULL ? 0 : ht->tm_yday;
-	state->host_time[8] = ht == NULL ? 0 : ht->tm_isdst;
-	state->user_time = (int64_t)user_time;
+	memcpy(state->host_time, ht, sizeof(state->host_time));
 	state->periodic_milliseconds = rtc_period_mSeconds;
 	state->periodic_event_handle = (int64_t)rtc_periodic_event_handle;
 }
@@ -1191,31 +1178,13 @@ const softpc_device_cmos_state *state;
 	    state->cmos_count >= 18)
 		return FALSE;
 	memcpy(cmos, state->bytes, sizeof(cmos));
-	cmos_index = state->selected_index;
-	cmos_register = &cmos[cmos_index];
-	data_mode_yes = state->data_mode_yes;
-	bin2bcd = data_mode_yes ? yes_bin2bcd : no_bin2bcd;
-	bcd2bin = data_mode_yes ? yes_bcd2bin : no_bcd2bin;
-	twenty4_hour_clock = state->twenty4_hour_clock;
-	_24to12 = twenty4_hour_clock ? no_24to12 : yes_24to12;
-	_12to24 = twenty4_hour_clock ? no_12to24 : yes_12to24;
+	cmos_register = &cmos[cmos_index = CMOS_REG_B];
+	cmos_outb(CMOS_DATA, *cmos_register);
+	cmos_register = &cmos[cmos_index = state->selected_index];
 	reset_alarm = state->reset_alarm;
-	rtc_int_enabled = state->rtc_int_enabled;
 	cmos_count = state->cmos_count;
-	user_time = (time_t)state->user_time;
 	rtc_period_mSeconds = state->periodic_milliseconds;
 	rtc_periodic_event_handle = (q_ev_handle)state->periodic_event_handle;
-	if (state->host_time_valid) {
-		ht->tm_sec = state->host_time[0];
-		ht->tm_min = state->host_time[1];
-		ht->tm_hour = state->host_time[2];
-		ht->tm_mday = state->host_time[3];
-		ht->tm_mon = state->host_time[4];
-		ht->tm_year = state->host_time[5];
-		ht->tm_wday = state->host_time[6];
-		ht->tm_yday = state->host_time[7];
-		ht->tm_isdst = state->host_time[8];
-	} else
-		ht = NULL;
+	memcpy(ht, state->host_time, sizeof(state->host_time));
 	return TRUE;
 }

@@ -203,7 +203,6 @@ softpc_device_snapshot_capture_ppi(state)
 softpc_device_ppi_state *state;
 {
 	state->register_value = ppi_register;
-	state->gate_2_was_low = gate_2_was_low ? 1u : 0u;
 }
 
 GLOBAL void
@@ -212,7 +211,7 @@ const softpc_device_ppi_state *state;
 {
 	ppi_register = state->register_value;
 	SPKRDATA_was_low = (ppi_register & 2) == 0;
-	gate_2_was_low = state->gate_2_was_low ? TRUE : FALSE;
+	gate_2_was_low = (ppi_register & 1) == 0;
 	if (SPKRDATA_was_low) host_disable_timer2_sound();
 	else host_enable_timer2_sound();
 }

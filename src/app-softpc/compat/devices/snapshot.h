@@ -174,11 +174,8 @@ void softpc_device_snapshot_restore_pic(const softpc_device_pic_state *state);
 typedef struct softpc_device_cmos_state {
     uint8_t bytes[SOFTPC_DEVICE_CMOS_SIZE];
     int32_t selected_index;
-    int32_t data_mode_yes, twenty4_hour_clock;
-    int32_t reset_alarm, rtc_int_enabled, cmos_count;
-    int32_t host_time_valid;
-    int32_t host_time[9];
-    int64_t user_time;
+    int32_t reset_alarm, cmos_count;
+    int32_t host_time[7];
     uint32_t periodic_milliseconds;
     int64_t periodic_event_handle;
 } softpc_device_cmos_state;
@@ -217,7 +214,6 @@ int softpc_device_snapshot_restore_hdd(const softpc_device_hdd_state *state);
 
 typedef struct softpc_device_ppi_state {
     uint8_t register_value;
-    uint8_t gate_2_was_low;
 } softpc_device_ppi_state;
 
 void softpc_device_snapshot_capture_ppi(softpc_device_ppi_state *state);

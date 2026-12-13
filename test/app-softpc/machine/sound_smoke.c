@@ -267,11 +267,15 @@ static void ppi_snapshot_matrix(void)
                 softpc_device_snapshot_restore_ppi(&saved_ppi);
                 softpc_device_snapshot_capture_ppi(&actual);
                 assert(actual.register_value == saved_ppi.register_value);
-                assert(actual.gate_2_was_low == saved_ppi.gate_2_was_low);
                 assert((PpiState != FALSE) == ((value & 2u) != 0));
                 if ((mode == 2 || mode == 3) && value == 3) {
                     assert(FreqT2 > 10u);
                     assert(BeepLastFreq == FreqT2);
+                }
+                if (mode == 3 && (value & 1u)) {
+                    outb(PPI_GENERAL, (half_word)(value ^ 1u));
+                    softpc_device_snapshot_capture_pit(&saved_pit);
+                    assert(saved_pit.counter[2].gate == GATE_SIGNAL_LOW);
                 }
                 outb(PPI_GENERAL, (half_word)(value ^ 2u));
                 assert((PpiState != FALSE) == ((value & 2u) == 0));
@@ -299,7 +303,6 @@ int main(void)
     softpc_device_snapshot_capture_pit(&pit);
     softpc_device_snapshot_capture_ppi(&ppi);
     assert(ppi.register_value == 0u);
-    assert(ppi.gate_2_was_low != 0u);
 
 #ifdef _WIN32
     /* Both executions are the actual DOS fixture program, not direct calls

@@ -532,3 +532,7 @@ distinguishes fixed production channels from wider controller contracts.
 Round 96 [PIC snapshot state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-96-pic-snapshot-state)
 drops inactive PIC tracking from SCPG and verifies that
 withdrawing the final IRQ keeps the processor halted.
+
+Round 97 [RTC and speaker state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-97-rtc-and-speaker-state)
+reuses XP register B conversions and derives PPI gate
+history from the saved port. Both existing snapshots now use SCPH.

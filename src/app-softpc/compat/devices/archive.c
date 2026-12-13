@@ -450,14 +450,9 @@ static const softpc_device_wire_field pic_adapter_fields[] = {
 static const softpc_device_wire_field cmos_fields[] = {
     DEVICE_U8(softpc_device_cmos_state, bytes),
     DEVICE_U32(softpc_device_cmos_state, selected_index),
-    DEVICE_U32(softpc_device_cmos_state, data_mode_yes),
-    DEVICE_U32(softpc_device_cmos_state, twenty4_hour_clock),
     DEVICE_U32(softpc_device_cmos_state, reset_alarm),
-    DEVICE_U32(softpc_device_cmos_state, rtc_int_enabled),
     DEVICE_U32(softpc_device_cmos_state, cmos_count),
-    DEVICE_U32(softpc_device_cmos_state, host_time_valid),
     DEVICE_U32(softpc_device_cmos_state, host_time),
-    DEVICE_U64(softpc_device_cmos_state, user_time),
     DEVICE_U32(softpc_device_cmos_state, periodic_milliseconds),
     DEVICE_U64(softpc_device_cmos_state, periodic_event_handle)
 };
@@ -503,8 +498,7 @@ static const softpc_device_wire_field hdd_fields[] = {
 };
 
 static const softpc_device_wire_field ppi_fields[] = {
-    DEVICE_U8(softpc_device_ppi_state, register_value),
-    DEVICE_U8(softpc_device_ppi_state, gate_2_was_low)
+    DEVICE_U8(softpc_device_ppi_state, register_value)
 };
 
 static const softpc_device_wire_field inport_mouse_fields[] = {

@@ -625,13 +625,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'G');
-    image_stream.bytes[3] = 'F';
+    assert(image_stream.bytes[3] == 'H');
+    image_stream.bytes[3] = 'G';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'G';
+    image_stream.bytes[3] = 'H';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
@@ -870,7 +870,6 @@ static void verify_controller_archives(void)
     softpc_device_snapshot_restore_ppi(&ppi_saved);
     softpc_device_snapshot_capture_ppi(&ppi_restored);
     assert(ppi_restored.register_value == ppi_saved.register_value);
-    assert(ppi_restored.gate_2_was_low == ppi_saved.gate_2_was_low);
 
     /* COM and LPT each have a controller plus a finite virtual host carrier.
        Restore both after destructive port traffic; output-file endpoints are
