@@ -6835,3 +6835,46 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `3f392812029b2b9aa36f9d9a671843150ebb0b63c9e63d97f5165bd18a12141c`. Both INIs and all three snapshots unchanged.
 894 frozen identities (781 necessary, 107 restored, 6 excluded) and 29 later identities (28 necessary, 1 restored). No pending or temporary identities.
 Next review checks for residual dispensable edits inside retained blocks.
+
+## Round 149: Planar row pairs
+
+Screened the 813 effective sites across 84 files for whitespace-only
+edges, comments, and statements shared inside replacements. In call.c,
+gfx_updt.c and nt_sbmid.c matching the old indentation would imply
+nesting under a removed branch. The DSP function end would acquire
+the indentation of an inner loop. The MIDI empty-ring comment describes
+a removed LastData cursor and would be false. PIC and queue comments
+still belong to the relocated original logic.
+
+Two nt_vga.c points partially restored, no full identity removed.
+The medium planar painter now limits the requested height to whole
+available pairs before scaling. An empty result includes an origin
+on the final unmatched physical row. This replaces the separate Y
+rejection. Restore both XP shifts and their comments at the original
+location. Keep the X limit in groups, avoiding a shift of an outside
+coordinate. Only after X clipping is the source width known. Scale
+the remaining plane rows by two to compare physical heights. For
+positive stride, taking twice the lesser row count equals taking the
+lesser of the doubled counts. The plane holds at most 65536 groups.
+The host DIB sees neither the source pitch nor its remaining rows.
+
+Round 115 supplies the actual mode 13h wrap path. Added two tests at
+399 physical rows. Row 198 paints 396 and 397 only. Row 199 paints
+nothing. The isolated XP pair fails on SPC386 and SPC486 even with
+only these medium painter cases. Removing just destination clipping
+fails the pixel comparison. Both prior and revised implementations
+pass both complete VGA suites, including last-plane and empty cases.
+Preprocessing locates the two shifts at XP 440 and 441 and local_height
+at 462 on both profiles. NTVDM64 retains the XP partial pair logic.
+Verify odd DIB extents there before adopting this repair.
+
+The split restores five consecutive original lines. The two blocks
+(+9/-8) become three (+7/-3). Net seven fewer difference lines and
+one more U0, unchanged U3. In the round 148 reconciliation add
+`nt_vga.c 2-3=2`. 484 exact, 63 grouped, 273 ordered. No other
+production changes. Tests +7. 479 paths, 84 different, +2625/-3285 in 820 U0 and 599 U3 give 5910 lines. Effective 814 U0, +2625/-2318 or 4943 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `8337b1d928425855ec498aa79ca69fd193f40fb14011dde891e56ce11c6e0402`. Both INIs and all three snapshots unchanged.
+894 frozen identities (781 necessary, 107 restored, 6 excluded) and 29 later identities (28 necessary, 1 restored). No pending or temporary identities.
+Next review examines remaining state, initialization and dispatch candidates.

@@ -728,3 +728,6 @@ verifies the remaining registered C-VID store and Copy differences.
 
 Round 148 [Live site reconciliation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-148-live-site-reconciliation)
 maps every current U0 site to the S4 ledger and separates guard counts.
+
+Round 149 [Planar row pairs](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-149-planar-row-pairs)
+restores the XP planar doubling sequence with whole-row clipping.

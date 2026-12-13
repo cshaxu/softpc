@@ -789,6 +789,13 @@ static void verify_painter_bounds(void)
            the plane boundary; INT_MAX dimensions bypass that contract. */
         int extent = p->paint == nt_vga_graph_std ||
             p->paint == nt_vga_med_graph_std ? 2 : INT_MAX;
+        if (p->paint == nt_vga_med_graph_std) {
+            int saved_height = sc.PC_W_Height;
+            sc.PC_W_Height = 399;
+            check_paint(p, guard, 0, 0, 198, 1, 2, 1, 1);
+            check_paint(p, guard, 0, 0, 199, 1, 1, 0, 0);
+            sc.PC_W_Height = saved_height;
+        }
         check_paint(p, guard, 0, 8, 2, 2, 2, 2, 2);
         check_paint(p, guard, 0, 0, 0, 1, 0, 0, 0);
         check_paint(p, guard, 0, 0, 0, 0, 1, 0, 0);

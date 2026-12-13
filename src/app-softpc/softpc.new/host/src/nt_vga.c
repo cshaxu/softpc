@@ -440,10 +440,17 @@ void nt_vga_med_graph_std(int offset, int screen_x, int screen_y,
         return;
     }
 
-    if (width <= 0 || height <= 0 ||
-        screen_x >= sc.PC_W_Width / 8 || screen_y >= sc.PC_W_Height / 2 ||
-        offset >= EGA_PLANE_SIZE || get_offset_per_line() <= 0)
-#line 445
+    height = min(height, sc.PC_W_Height / 2 - screen_y);
+    if (width <= 0 || height <= 0 || offset >= EGA_PLANE_SIZE ||
+        get_offset_per_line() <= 0)
+        return;
+#line 439
+    /* This mode doubles vertically so, multiply vertical parameters by 2. */
+    screen_y <<= 1;
+    height <<= 1;
+
+    /* If the image is completely outside the display area do nothing. */
+    if (screen_x >= sc.PC_W_Width / 8)
     {
         sub_note_trace2(EGA_HOST_VERBOSE,
                         "VDM: nt_vga_med_graph_std() x=%d y=%d",
@@ -457,13 +464,8 @@ void nt_vga_med_graph_std(int offset, int screen_x, int screen_y,
      */
     if (((screen_x + width) << 3) > sc.PC_W_Width)
         width = (sc.PC_W_Width >> 3) - screen_x;
-    height = min(height, 1 + (EGA_PLANE_SIZE - offset - width) /
-        get_offset_per_line());
-    height = min(height, sc.PC_W_Height / 2 - screen_y);
-    /* This mode doubles vertically so, multiply vertical parameters by 2. */
-    screen_y <<= 1;
-    height <<= 1;
-#line 460
+    height = min(height, 2 * (1 + (EGA_PLANE_SIZE - offset - width) /
+        get_offset_per_line()));
 
     /* local_height is number of lines in video memory. */
     local_height = height >> 1;
