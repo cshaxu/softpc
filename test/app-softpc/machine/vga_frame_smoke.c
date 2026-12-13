@@ -1676,6 +1676,34 @@ static void verify_ega_active_width(void)
     }
 }
 
+static void verify_ega_plane_panning(void)
+{
+    c_setAH(0); c_setAL(0x12); BIOS[0x42u]();
+    host_timer_event(); host_timer_event();
+    assert(paint_screen == nt_ega_hi_graph_std);
+    for (int i = 0; i < 12; ++i)
+        EGA_planes[i] = (unsigned char)(37 * i + 19);
+    for (int mask = 0; mask < 16; ++mask) {
+        half_word status;
+        inb(0x3da, &status);
+        outb(0x3c0, 0x32); outb(0x3c0, mask);
+        assert(get_plane_mask() == mask);
+        for (int pan = 0; pan < 8; ++pan) {
+            const unsigned char *pixels = sc.ConsoleBufInfo.lpBitMap;
+            outb(0x3c0, 0x33); outb(0x3c0, pan);
+            (*paint_screen)(0, 0, 0, 2, 1);
+            for (int x = 0; x < 16; ++x) {
+                int bit = x + pan;
+                int expected = 0;
+                for (int p = 0; p < 4; ++p)
+                    if (EGA_planes[4 * (bit / 8) + p] & (0x80 >> (bit % 8)))
+                        expected |= 1 << p;
+                assert(pixels[x] == (expected & mask));
+            }
+        }
+    }
+}
+
 static void verify_text_cursor_and_resize(void)
 {
     extern LONG dirty_curs_offs, dirty_curs_x, dirty_curs_y;
@@ -3245,6 +3273,7 @@ int main(void)
     verify_bios_cga_pixel_handoff();
     verify_text_bios_aperture();
     verify_ega_active_width();
+    verify_ega_plane_panning();
     verify_text_cursor_and_resize();
     verify_text_plane_handoff();
     verify_bios_chain2_writers();

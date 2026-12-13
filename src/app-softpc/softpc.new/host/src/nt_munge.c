@@ -69,7 +69,6 @@ ega_colour_hi_munge(unsigned char *plane0_ptr, int width,
 	FAST unsigned int	lo_res;
 	FAST unsigned int	*l_ptr;
 	FAST half_word		*data;
-	unsigned int panned;
 
 	/* make sure we get the line offset in ints not bytes */
 	line_offset /= sizeof(int);
@@ -80,7 +79,7 @@ ega_colour_hi_munge(unsigned char *plane0_ptr, int width,
 	{
 	    for ( ; width > 0; width--)
 	    {
-		panned = ega_colour_panned_group(plane0_ptr, pan);
+		unsigned int panned = ega_colour_panned_group(plane0_ptr, pan);
 		plane0_ptr += 4;
 		data = (half_word *)&panned;
 		/* Get 8 bytes (2 longs) of output data from 1 byte of plane 0
@@ -127,7 +126,7 @@ ega_colour_hi_munge(unsigned char *plane0_ptr, int width,
 	{
 	    for ( ; width > 0; width--)
 	    {
-		panned = ega_colour_panned_group(plane0_ptr, pan);
+		unsigned int panned = ega_colour_panned_group(plane0_ptr, pan);
 		plane0_ptr += 4;
 		data = (half_word *)&panned;
 		/* Get 8 bytes (2 longs) of output data from 1 byte of plane 0

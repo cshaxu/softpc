@@ -5500,3 +5500,32 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `2054feafaeb0cb277d638c4b97c79e613972c18e05bfc1d99d4d5ee5911072a3`. Existing INIs and snapshots unchanged.
 482 necessary, 111 pending, 96 restored, 6 excluded and 202 temporary identities.
 Next review checks the remaining EGA panning and plane-mask paths.
+
+## Round 114: EGA plane panning
+
+Nine sites in three files. Restore the XP low read, both caller
+signatures, header, converter and loops together under the existing
+Compat mutex overlay. On both CPUs mode 12h mask 1 pan 1 pixel 2
+is 0 instead of 1. Revert each loop separately. Mask 15 pan 1
+pixel 0 is 8 instead of 4 for the full loop. The partial loop
+reproduces the mask 1 failure. Independently remove the low read
+adaptation or zero just the medium or high argument. All three fail
+their respective pixel comparisons. NTVDM64 lacks the shared shift.
+Recommend checking its AC path with these cases.
+
+The new test programs all 16 masks and eight shifts, computing
+16 pixels from plane bits across three groups. Existing tests
+cover split, doubling and both bank boundaries. Compat receives
+converted indices after edge bits have already been discarded.
+Do not change guest plane storage or cache per-screen shift.
+Narrow the word lifetime at the two existing assignments. XP
+loop structure and one shared algorithm remain. The 3936 bytes
+of object .text compare equal before and after for each CPU.
+
+Compat and other production outside the mirror unchanged. Tests +29.
+479 paths, 83 different, +2702/-3323 in 799 U0 and 580 U3 give 6025 lines. Effective 793 U0, +2702/-2356 or 5058 lines. Down one U0 and one line.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `3f09aeb0756e7b6c195f6a8f252fa671c58dec69737f21f069086b95062fe778`. Existing INIs and snapshots unchanged.
+490 necessary, 102 pending, 97 restored, 6 excluded and 202 temporary identities.
+Next review checks packed and planar VGA painter dimensions.
