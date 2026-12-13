@@ -6120,3 +6120,39 @@ SHA-256 `086c294fadbad3a87d3dab61ff66ac68f7d85e3360f0623bc6d2566ebfcd668a`. Exis
 `8dd97d89fac722d8042e7e4c6ec72e26b33ba25e22265f1b1883105c2292b206` and `67b2206ceab1ea6bf617f49d32a9e6256b4068a8a143bf9cedc19042393f46da`.
 555 necessary, 29 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks SB attachment, MPU ownership and snapshot identity.
+
+## Round 132: Sound attachment
+
+One site in nt_sb.c. Cold start and restore both require
+softpc_machine_reset and softpc_platform_executor_ready.
+host_reset calls SbInitialize and latches failure. Reboot
+terminates SB before queue replacement, then calls host_reset
+in the same BIOS operation. The two early returns in reset
+precede detach. The executor cannot capture a detached card
+in a successful guest run. XP and the peer do not implement
+this standalone checkpoint. The FM unit fixture works without
+a machine and needs only the FM registers.
+
+An occupied port or unsupported MIDI output can leave MPU absent.
+Compare both directions before stopping the old stream. With that
+check removed, capture after writing passthrough to 331h, attach
+with unsupported output and restore. The call succeeds but a read
+of 330h returns FF instead of FE on both CPUs. Omitting the input
+latch also loses FE with the same device. Omitting mode loses the
+pending note 90 3C 64. The unsigned mode has only 0 and 1.
+A single upper bound preserves rejection of unknown dispatch
+states. Keep this format check distinct from port availability.
+
+Old and candidate pass commands, archive and DMA on both CPUs.
+Both real images had attached 1, present 1, UART 1 and FF input.
+Eight old and new codec round trips were byte exact on the two
+profiles. No desktop boot inferred. Compat +1/-2, machine +1/-1,
+tests +13/-3.
+479 paths, 83 different, +2643/-3270 in 796 U0 and 577 U3 give 5913 lines. Effective 790 U0, +2643/-2303 or 4946 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `84892c48fee09eaaf4d9a9993e4971796a0cb68652124028dd9b075ffedcf77a`. Existing INIs unchanged. Migrated image hashes
+`786506ef41ad06bbec95adf4ebf41dec3a33fa30cd97b1199d8d4f2dfd8e8a77`
+and `94109e7e5917cf941992224f2a11a884d51acf6b6a174af006a8de4625a66b7f`.
+555 necessary, 29 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks MPU dispatch, executor service and reset ownership.

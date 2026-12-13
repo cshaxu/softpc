@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P131 derives DSP activity from the open PCM rate and writes
-the consumed cursor directly into the SCPS snapshot.
+T102 S4 P132 omits the mandatory SB attachment byte from SCPT.
+Retain the optional MPU identity and pending reply.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2646/-3270 in 796 U0 and 577 U3 give 5916 lines.
+479 paths, 83 different, +2643/-3270 in 796 U0 and 577 U3 give 5913 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 555 necessary, 29 pending, 106 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 98 U0 and 1335 lines below entry. P35 identifies six
+Raw totals are 98 U0 and 1338 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 790 U0, +2646/-2303 or 4949 lines.
-Next review checks SB attachment, MPU ownership and snapshot identity.
+after those exclusions is 790 U0, +2643/-2303 or 4946 lines.
+Next review checks MPU dispatch, executor service and reset ownership.
 
 ## Recent M9 Closures
 

@@ -779,7 +779,6 @@ static const softpc_device_wire_field sb_dsp_fields[] = {
 };
 
 static const softpc_device_wire_field sb_fields[] = {
-    DEVICE_U8(softpc_device_sb_state, attached),
     DEVICE_U8(softpc_device_sb_state, mpu_present),
     DEVICE_U8(softpc_device_sb_state, mpu_mode),
     DEVICE_U8(softpc_device_sb_state, mpu_input),

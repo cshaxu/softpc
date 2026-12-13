@@ -779,6 +779,10 @@ static void verify_sb_ports(softpc_machine *machine)
     static const IU16 ports[] = { 0x224, 0x225, 0x226, 0x228, 0x229,
         0x22a, 0x22c, 0x22e, 0x388, 0x389 };
     unsigned i;
+    softpc_device_sb_state saved;
+    outb(0x331, MPU_PASSTHROUGH_MODE);
+    assert(softpc_device_snapshot_capture_sb(&saved) && saved.mpu_present);
+    assert(saved.mpu_input == 0xfe);
     assert(SbTerminate()); /* Machine reset installed the production device. */
     io_connect_port(0x330, DMA_ADAPTOR, IO_READ_WRITE);
     assert(SbInitialize()); /* An occupied optional MPU does not disable DSP/FM. */
@@ -797,6 +801,8 @@ static void verify_sb_ports(softpc_machine *machine)
     assert(SbInitialize());
     assert(Ios_in_adapter_table[0x330] == EMPTY_ADAPTOR);
     assert(Ios_in_adapter_table[0x331] == EMPTY_ADAPTOR && !sb_midi_opened);
+    assert(!softpc_device_snapshot_prepare_sb(&saved));
+    assert(softpc_device_snapshot_capture_sb(&saved) && !saved.mpu_present);
     assert(SbTerminate());
     sb_midi_open_status = LIB_STATUS_OK;
     for (i = 0; i < sizeof(ports) / sizeof(ports[0]); ++i) {
@@ -812,6 +818,10 @@ static void verify_sb_ports(softpc_machine *machine)
         io_disconnect_port(ports[i], DMA_ADAPTOR);
     }
     assert(SbInitialize());
+    assert(!softpc_device_snapshot_prepare_sb(&saved));
+    assert(softpc_device_snapshot_capture_sb(&saved));
+    saved.mpu_mode = 2;
+    assert(!softpc_device_snapshot_prepare_sb(&saved));
     for (i = 0; i < sizeof(ports) / sizeof(ports[0]); ++i) {
         assert(Ios_in_adapter_table[ports[i]] == SNDBLST_ADAPTER);
         assert(Ios_out_adapter_table[ports[i]] == SNDBLST_ADAPTER);

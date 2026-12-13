@@ -672,3 +672,7 @@ SCPR saves 72 bytes per image.
 Round 131 [DSP activity](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-131-dsp-activity)
 derives DSP activity from the open PCM rate and writes
 the consumed cursor directly into the SCPS snapshot.
+
+Round 132 [Sound attachment](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-132-sb-attachment)
+omits the mandatory SB attachment byte from SCPT.
+Retain the optional MPU identity and pending reply.
