@@ -488,3 +488,7 @@ override. CPU_40_STYLE still selects the CCPU executor on both profiles.
 Round 85 [BIOS and drive status](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-85-bios-and-drive-status)
 forms the empty-drive ST3 result once and verifies every
 selection byte for absent units. Bound the ROM segment regression.
+
+Round 86 [Synchronous events](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-86-synchronous-events)
+removes four synchronous event bindings and verifies
+that the delayed keyboard refill survives restore.

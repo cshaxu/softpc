@@ -1155,5 +1155,3 @@ void fla_init IFN0()
     fla_busy = FALSE;
 #endif // !NEC_98
 }
-
-Q_CALLBACK_FN __const__ softpc_event_fdc_interrupt = fla_int_call_back;

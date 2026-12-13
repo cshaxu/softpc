@@ -44,10 +44,6 @@ extern Q_CALLBACK_FN const softpc_event_timer_multiple_interrupts;
 extern Q_CALLBACK_FN const softpc_event_rtc_periodic;
 extern Q_CALLBACK_FN const softpc_event_rtc_alarm;
 extern Q_CALLBACK_FN const softpc_event_rtc_sync;
-extern Q_CALLBACK_FN const softpc_event_fdc_interrupt;
-extern Q_CALLBACK_FN const softpc_event_hdd_pause;
-extern Q_CALLBACK_FN const softpc_event_hdd_interrupt;
-extern Q_CALLBACK_FN const softpc_event_keyboard_interrupt;
 extern Q_CALLBACK_FN const softpc_event_keyboard_refill;
 extern Q_CALLBACK_FN const softpc_event_serial_receive;
 extern Q_CALLBACK_FN const softpc_event_serial_send;
@@ -62,10 +58,6 @@ static Q_CALLBACK_FN const *const queue_callbacks[] = {
     [SOFTPC_DEVICE_QUEUE_RTC_PERIODIC] = &softpc_event_rtc_periodic,
     [SOFTPC_DEVICE_QUEUE_RTC_ALARM] = &softpc_event_rtc_alarm,
     [SOFTPC_DEVICE_QUEUE_RTC_SYNC] = &softpc_event_rtc_sync,
-    [SOFTPC_DEVICE_QUEUE_FDC_INTERRUPT] = &softpc_event_fdc_interrupt,
-    [SOFTPC_DEVICE_QUEUE_HDD_PAUSE] = &softpc_event_hdd_pause,
-    [SOFTPC_DEVICE_QUEUE_HDD_INTERRUPT] = &softpc_event_hdd_interrupt,
-    [SOFTPC_DEVICE_QUEUE_KEYBOARD_INTERRUPT] = &softpc_event_keyboard_interrupt,
     [SOFTPC_DEVICE_QUEUE_KEYBOARD_REFILL] = &softpc_event_keyboard_refill,
     [SOFTPC_DEVICE_QUEUE_SERIAL_RECEIVE] = &softpc_event_serial_receive,
     [SOFTPC_DEVICE_QUEUE_SERIAL_SEND] = &softpc_event_serial_send,
@@ -140,7 +132,7 @@ static int encode_callback(Q_CALLBACK_FN callback, unsigned long *callback_id)
 {
     unsigned long id;
     for (id = 1; id < sizeof(queue_callbacks) / sizeof(queue_callbacks[0]); ++id) {
-        if (*queue_callbacks[id] == callback) {
+        if (queue_callbacks[id] && *queue_callbacks[id] == callback) {
             *callback_id = id;
             return TRUE;
         }
@@ -150,7 +142,7 @@ static int encode_callback(Q_CALLBACK_FN callback, unsigned long *callback_id)
 
 static Q_CALLBACK_FN decode_callback(unsigned long id)
 {
-    if (!id || id >= sizeof(queue_callbacks) / sizeof(queue_callbacks[0]))
+    if (id >= sizeof(queue_callbacks) / sizeof(queue_callbacks[0]) || !queue_callbacks[id])
         return NULL;
     return *queue_callbacks[id];
 }

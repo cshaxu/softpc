@@ -989,18 +989,28 @@ static void verify_controller_archives(void)
     keyboard_restored.fifo_count = 49;
     assert(!softpc_device_snapshot_restore_keyboard(&keyboard_restored));
 
-    /* The archive must preserve the delayed 8042 interrupt as semantic work,
-       rather than accepting the controller state while rejecting its pending
-       callback.  The fresh queue makes this a keyboard-only callback proof. */
+    /* The IRQ is synchronous. Reading the port schedules a delayed refill. */
+    Q_EVENT_SNAPSHOT_STATE queue;
     q_event_init();
+    outb(0x64u, 0x60u);
+    outb(0x60u, 0x05u);
     host_key_down(30);
+    q_event_snapshot_measure(&queue);
+    assert(queue.quick_entries == 0u);
+    inb(0x60u, &value);
+    q_event_snapshot_measure(&queue);
+    assert(queue.quick_entries == 1u);
     keyboard_archive = softpc_device_archive_create();
     assert(keyboard_archive != NULL);
     assert(softpc_device_archive_capture(keyboard_archive));
     q_event_init();
     assert(softpc_device_archive_restore(keyboard_archive));
+    assert(softpc_device_snapshot_capture_keyboard(&keyboard_restored));
+    assert(keyboard_restored.refill_event_handle != 0);
     c_cpu_q_ev_set_count(0u);
     dispatch_q_event();
+    assert(softpc_device_snapshot_capture_keyboard(&keyboard_restored));
+    assert(keyboard_restored.refill_event_handle == 0);
     softpc_device_archive_dispose(keyboard_archive);
 }
 

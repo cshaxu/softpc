@@ -4373,3 +4373,34 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `5264c4401aeb9be3ea9add0ae8f99a9dce6eb180a858fe80d856114bc3bddb2e`. Existing INIs and snapshots unchanged.
 374 necessary, 239 pending, 86 restored, 6 excluded and 192 temporary identities.
 Next review checks which zero-delay device callbacks can enter the archive.
+
+## Round 86: Synchronous events
+
+Three sites in three files. The only producers use add_q_event_i.
+The four platform delays are zero throughout operation. Instruction
+events pass that delay through unchanged. add_event invokes each
+function and returns zero before allocating a node. XP and peer
+do not export these bindings for standalone snapshots.
+
+Observe the prior callbacks by wrapping add_q_event_i on both CPUs
+during checkpoint boot and a two-sector read on a 17-sector image.
+The floppy IRQ, ATA pause and IRQ, and keyboard IRQ each report
+delay and handle zero. The ATA queue remains empty after sector one.
+Separate builds without these exports pass the same probes and
+checkpoint and FDC tests. Preserve the remaining wire IDs and reject
+the vacant slots. No change to the event producer is needed.
+
+The previous keyboard assertion observed an empty queue. Command
+byte 25h left the keyboard disabled. Write 05h, inject the key,
+verify zero nodes, then read port 60h. This schedules one delayed
+refill. Restore and dispatch must clear its nonzero handle. Removing
+the refill binding fails restore on SPC386 and leaves the handle
+set on SPC486. Retain that binding.
+
+Mirror -6. Compat +3/-15. Tests +13/-3.
+479 paths, 85 different, +2940/-3352 in 807 U0 and 588 U3 give 6292 lines. Effective 801 U0, +2940/-2385 or 5325 lines. Down one U0 and six lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Publications match
+SHA-256 `6ab37e96466b8dfb111195f118b52e6104d50b79421741333d3b15f062197b15`. Existing INIs and snapshots unchanged.
+374 necessary, 238 pending, 87 restored, 6 excluded and 192 temporary identities.
+Next review checks hard disk command and geometry state.

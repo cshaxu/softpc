@@ -2243,7 +2243,6 @@ LOCAL VOID allowRefill IFN1(long, unusedParam)
 #endif
 #line 2298
 
-Q_CALLBACK_FN __const__ softpc_event_keyboard_interrupt = do_int;
 Q_CALLBACK_FN __const__ softpc_event_keyboard_refill = allowRefill;
 
 int

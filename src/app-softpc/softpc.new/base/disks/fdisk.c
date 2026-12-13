@@ -1874,9 +1874,6 @@ GLOBAL VOID hda_init IFN0()
 	fdisk_reset();
 }
 
-Q_CALLBACK_FN __const__ softpc_event_hdd_pause = fdisk_pause;
-Q_CALLBACK_FN __const__ softpc_event_hdd_interrupt = disk_int_call_back;
-
 LOCAL void (*const snapshot_active_commands[])() = {
 	NULL, restore, seek, rsector, wsector, format,
 	rverify, diagnose, setparams, bad

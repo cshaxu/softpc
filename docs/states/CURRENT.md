@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P85 forms the empty-drive ST3 result once and verifies every
-selection byte for absent units. Bound the ROM segment regression.
+T102 S4 P86 removes four synchronous event bindings and verifies
+that the delayed keyboard refill survives restore.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 85 different, +2946/-3352 in 808 U0 and 589 U3 give 6298 lines.
+479 paths, 85 different, +2940/-3352 in 807 U0 and 588 U3 give 6292 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-374 necessary, 239 pending, 86 restored, 6 excluded and 192 temporary identities.
+374 necessary, 238 pending, 87 restored, 6 excluded and 192 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 86 U0 and 953 lines below entry. P35 identifies six
+Raw totals are 87 U0 and 959 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 802 U0, +2946/-2385 or 5331 lines.
-Next review checks which zero-delay device callbacks can enter the archive.
+after those exclusions is 801 U0, +2940/-2385 or 5325 lines.
+Next review checks hard disk command and geometry state.
 
 ## Recent M9 Closures
 
