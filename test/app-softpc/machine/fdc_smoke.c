@@ -240,10 +240,9 @@ int main(void)
     /* An absent drive still answers a controller status query. */
     for (unsigned unit = 1u; unit < MAX_DISKETTES; ++unit) {
         assert(gfi_drive_type(unit) == GFI_DRIVE_TYPE_NULL);
-        for (unsigned head = 0u; head < 2u; ++head) {
-            unsigned char selection = (unsigned char)(unit | (head << 2));
+        for (unsigned selection = unit; selection < 256u; selection += 4u) {
             fdc_write(FDC_SENSE_DRIVE_STATUS);
-            fdc_write(selection);
+            fdc_write((unsigned char)selection);
             for (attempts = 0u; attempts < 4u; ++attempts) {
                 inb(DISKETTE_STATUS_REG, &result);
                 if ((result & (FDC_RQM | FDC_DIO)) ==
@@ -251,7 +250,7 @@ int main(void)
             }
             assert((result & (FDC_RQM | FDC_DIO)) == (FDC_RQM | FDC_DIO));
             inb(DISKETTE_DATA_REG, &result);
-            assert(result == selection);
+            assert(result == (selection & 7u));
             inb(DISKETTE_STATUS_REG, &result);
             assert((result & (FDC_BUSY | FDC_DIO)) == 0u);
         }

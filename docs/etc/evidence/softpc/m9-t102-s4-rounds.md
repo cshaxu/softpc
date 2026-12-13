@@ -4337,3 +4337,39 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `574511e814974ae8f892c1c78e5969e3d3972b39dd77c33a8d90adf0d22eb952`. Existing INIs and snapshots unchanged.
 371 necessary, 242 pending, 86 restored, 6 excluded and 192 temporary identities.
 Next review checks BIOS disk counts, floppy status and ROM addresses.
+
+## Round 85: BIOS and drive status
+
+Three sites in three files. Link each XP control separately on
+both CPUs. INT 13h AH=15h gets the count from the guest table.
+XP divides at 256 and truncates both halves. At 65536 it reports
+zero sectors. Shift and cast pass too, at equal diff cost. Keep
+the peer's two 16-bit halves. Changing setCX/setDX cannot restore
+bits already discarded by the caller.
+
+The XP ROM control timed out. Write the same six-byte guest CS
+report and far return at the truncated address in the fixture.
+XP then returns but fails the C000 check on each CPU. A USHORT
+cast works but does not reduce the diff. Retain the peer's
+expression. No host policy change can repair a lost segment.
+
+The empty backend initializes failure. XP and the peer break
+before reporting success. The controller never signals a result.
+Success alone and each single-field control do produce results
+but return the wrong ST3. The active image backend has additional
+drive and media flags, so it cannot replace this empty backend.
+Write the only status byte from the original drive and head
+accessors in one assignment. A raw mask of command byte 1 passes
+but bypasses both named field getters at equal cost. Test all
+64 combinations for each of three absent units through the FDC,
+including both heads and all unused upper bits. Original SoftPC
+and both candidates pass on each CPU. Recommend the peer verify
+whether its empty backend is reachable before aligning.
+
+Mirror +1/-2. Other production unchanged. Tests +5/-4.
+479 paths, 85 different, +2946/-3352 in 808 U0 and 589 U3 give 6298 lines. Effective 802 U0, +2946/-2385 or 5331 lines. Down zero U0 and one line.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Publications match
+SHA-256 `5264c4401aeb9be3ea9add0ae8f99a9dce6eb180a858fe80d856114bc3bddb2e`. Existing INIs and snapshots unchanged.
+374 necessary, 239 pending, 86 restored, 6 excluded and 192 temporary identities.
+Next review checks which zero-delay device callbacks can enter the archive.

@@ -484,3 +484,7 @@ alias policy. A mixed-format calculation verifies the retained layouts.
 Round 84 [Base CPU interface](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-84-base-cpu-interface)
 restores the XP base CPU interface and removes the keyboard
 override. CPU_40_STYLE still selects the CCPU executor on both profiles.
+
+Round 85 [BIOS and drive status](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-85-bios-and-drive-status)
+forms the empty-drive ST3 result once and verifies every
+selection byte for absent units. Bound the ROM segment regression.

@@ -1778,6 +1778,8 @@ static void verify_rom(softpc_machine *machine)
     /* Firmware installation is a host write, not a guest bus write to ROM. */
     assert(c_GetPhyAdd(0xc8000) != NULL);
     lib_memory_copy(c_GetPhyAdd(0xc8000), rom, sizeof(rom));
+    /* A truncated CS enters 0000:8003. Return with its actual segment too. */
+    lib_memory_copy(c_GetPhyAdd(0x8003), rom + 3, 6);
     c_setSS(0);
     c_setSP(0x7000);
     c_setDS(0);

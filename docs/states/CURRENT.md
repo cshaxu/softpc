@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P84 restores the XP base CPU interface and removes the keyboard
-override. CPU_40_STYLE still selects the CCPU executor on both profiles.
+T102 S4 P85 forms the empty-drive ST3 result once and verifies every
+selection byte for absent units. Bound the ROM segment regression.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 85 different, +2947/-3352 in 808 U0 and 589 U3 give 6299 lines.
+479 paths, 85 different, +2946/-3352 in 808 U0 and 589 U3 give 6298 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-371 necessary, 242 pending, 86 restored, 6 excluded and 192 temporary identities.
+374 necessary, 239 pending, 86 restored, 6 excluded and 192 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 86 U0 and 952 lines below entry. P35 identifies six
+Raw totals are 86 U0 and 953 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 802 U0, +2947/-2385 or 5332 lines.
-Next review checks BIOS disk counts, floppy status and ROM addresses.
+after those exclusions is 802 U0, +2946/-2385 or 5331 lines.
+Next review checks which zero-delay device callbacks can enter the archive.
 
 ## Recent M9 Closures
 
