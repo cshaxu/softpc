@@ -1398,3 +1398,84 @@ change. Both publications succeed with identical SHA-256:
 Existing SCPC images and user INIs retain their pre-round hashes. No user process
 was stopped and no reference repository changed. All owned jobs are terminal;
 round scratch is removed after this evidence is promoted.
+
+## Round 20: privilege-transition stack pointer loads
+
+Two complete identities in two files are reviewed: call.c#1 and c_intr.c#1.
+The fixed XP CALL path chooses SET_SP or SET_ESP using gate operand width;
+the fixed XP interrupt path uses set_current_SP, which selects the write width
+from the destination SS descriptor. Both current sites load the entire new ESP
+with SET_ESP(new_sp). They are necessary functional repairs, not graceful-failure
+checks, host adaptations, or performance claims.
+
+The independent architectural references are Intel's
+[CALL operation](https://github.com/intel/SDM/blob/main/data/sdm/CALL.docbook)
+and the [INT operation reference](https://www.felixcloutier.com/x86/intn%3Ainto%3Aint3%3Aint1).
+For legacy inter-privilege transfers the TSS supplies NewESP and that value is
+installed in ESP before the return frame is pushed. Gate width determines frame
+item width; SS.B determines subsequent stack addressing. Neither selects a
+partial write of the initial TSS-supplied pointer. The original
+get_stack_selector_from_TSS already reads a dword from a 386 TSS or zero-extends
+a word from a 286 TSS, so the data acquisition does not need another repair.
+
+Actual production entries are CPU dispatch of far CALL and software/hardware
+interrupts through CALLF/do_intrupt, then original descriptor validation and TSS
+lookup, the two stack loads, and original spush operations. The test executes
+real far CALL and INT opcodes over all sixteen combinations of transfer kind,
+TSS width, gate width and destination stack width. Distinct caller and callee
+ESP high halves reveal partial loads. Expected frame addresses and contents
+are calculated independently from TSS input and widths. The fixture now also
+executes MOV EAX,ESP in the destination guest code and checks EAX/EIP, so the
+high-half mismatch is not just a host-side introspection requirement.
+
+Fresh private archives restore each exact fixed-XP expression independently,
+and both together, for SPC386 and SPC486. All compile/link steps succeed.
+Current passes both profiles. XP CALL alone fails twenty checks per profile:
+four ESP comparisons, twelve return-frame words, and four guest MOV results.
+XP interrupt alone fails eight: four ESP comparisons and four guest MOV results.
+Joint XP restoration fails twenty-eight. Each negative ends normally with the
+expected exit 1; no timeout or process crash is treated as a counterexample.
+The prior fixture without guest MOV had 16/4/20 failures respectively; it is
+superseded by the final stronger controls. Existing expectations are retained.
+
+Coordinated restoration was examined rather than dismissing a failed revert.
+Changing SET_SP globally would break its original word-register contract.
+Making set_current_SP always write ESP would also change original LEAVE and IRET
+consumers; those use stack-address width for a different operation. Altering
+GET_OPERAND_SIZE to force the CALL branch changes parameter/frame item width.
+Writing ESP inside the TSS lookup would mutate guest state before subsequent
+stack/descriptor/IP validation has succeeded. Compat is not on this instruction
+path and cannot correct its semantics without a second execution path. These
+are not valid ways to restore the original sites. The retained one-statement
+repairs are the minimum direct fixes at their respective commit points.
+
+Read-only NTVDM64 already has the same SET_ESP(new_sp) statements in both places.
+There is no implementation divergence to repair here. Fixed XP and reference
+file identities are:
+
+| File | Fixed XP SHA-256 | NTVDM64 file SHA-256 |
+| --- | --- | --- |
+| call.c | 5aaed65e8ebd53fe17197cbafe38b517ff3d5d5ead509eb8de337a4d0b7247f6 | c0b5ade15e32f1a13e7c421fc45441c0ed109096dcae9d5100375e1afa0bd4e0 |
+| c_intr.c | f8304c89a2de979778274b2e824431aaceded682c1588c6dcbac81d5d5e97674 | 6a0ecb7f686fa37c2c9e6f28026fc21654505368ad1e0747c19c9920140e1163 |
+
+Similar-issue sweep follows get_stack_selector_from_TSS, set_current_SP,
+SET_SP and SET_ESP consumers in the original CCPU. The shared setter remains
+unchanged; neither LEAVE nor IRET is silently turned into a new mirror patch.
+All other pending CPU identities remain separately open.
+
+Mirror totals remain 480 paths, 88 differing, 889 U0, 612 U3,
++3427/-3705 = 7132 lines. This round removes zero points/lines. Non-mirror
+production net is zero; the existing CPU-profile fixture adds four lines.
+Frozen body dispositions become 36 necessary, 853 pending, eight restored,
+zero temporary-retention; supplementary conditions stay twelve restored/two
+necessary. Cumulative S4 reductions remain five body points/119 lines.
+Next: remaining c_main execution and interrupt-boundary differences, while
+SAS/CPU snapshot minima stay open in their existing identities.
+
+Small-five verification passes: full cached build and unchanged-source repeat,
+stale EXE rejection, all 184 units and all 17 checks. Integrations are not rerun
+for this test/evidence-only round. Both published EXEs match SHA-256
+`06091e1bae8610b50226e146669086a76384e9d7fa023f0ea5e5b021c829aec9`.
+Existing SCPC images and INIs retain their pre-round hashes. No user process
+was stopped; no production or reference-repository source was changed.
+All owned jobs are terminal; scratch is removed after evidence promotion.

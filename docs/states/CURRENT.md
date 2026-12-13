@@ -35,25 +35,26 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P19 removes the redundant SAS capture page-length local, retaining
-all state fields and the SCPC format. Current/candidate checkpoint controls pass
-both CPU profiles; object code differs as documented, so no machine-code identity
-or performance improvement is claimed. Full cached build/repeat, stale EXE
-rejection, 184 units, two snapshot integrations and 17 checks pass. Both
-publications match; existing snapshots and INIs retain their hashes. P19 is
-medium five; the last full integration qualification remains P17's repeat.
+T102 S4 P20 proves the two privilege-transition ESP repairs necessary using
+independent instruction semantics and exact per-site XP restorations in both
+CPU profiles. The permanent fixture adds an actual guest MOV EAX,ESP observation.
+Current passes; original CALL/interrupt expressions fail twenty/eight checks
+per profile, jointly twenty-eight. No production change is made. Full cached
+build/repeat, stale EXE rejection, 184 units and 17 checks pass. Both publications
+match, and existing snapshots/INIs retain their hashes. P20 is small five;
+P19 has the last two snapshot integrations and P17 the last full suite repeat.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 480 paths, 88 different, +3427/-3705 in 889 U0 and 612 U3: 7132 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-34 necessary, 855 pending and eight restored body identities. Outside the inherited
+36 necessary, 853 pending and eight restored body identities. Outside the inherited
 body statistic, twelve conditional records are restored (24 directive lines),
-two are necessary and none remain pending. P19 removes zero body points/three lines;
+two are necessary and none remain pending. P20 removes zero body points/lines;
 non-mirror production is unchanged. S4 body totals are
 five points/119 lines lower than entry; no new exclusion is claimed. Next:
-other CPU call/interrupt differences and remaining SAS/CPU state minima;
+remaining c_main execution/interrupt differences and SAS/CPU state minima;
 the TLB cache-minimum question also remains open.
 
 ## Recent M9 Closures

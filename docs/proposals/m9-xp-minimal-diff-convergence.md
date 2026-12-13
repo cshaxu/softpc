@@ -199,3 +199,9 @@ removes three mirror lines without moving code or changing any copied field.
 Both-profile current/candidate checkpoint controls and medium-five delivery pass.
 The partial adapter identity remains pending; no performance claim is made.
 Next: other CPU call/interrupt differences and the remaining SAS/CPU state minima.
+
+Round 20: [privilege-transition stack pointer loads](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-20-privilege-transition-stack-pointer-loads)
+proves CALL and interrupt ESP repairs necessary through independent architecture
+semantics, per-site and joint XP controls, and actual guest ESP observations.
+No mirror or non-mirror production change; small-five delivery passes.
+Next: remaining c_main execution/interrupt differences and SAS/CPU state minima.

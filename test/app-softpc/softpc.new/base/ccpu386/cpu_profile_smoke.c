@@ -141,6 +141,7 @@ static void privilege_gates(softpc_machine *machine)
         IU32 expected = new_sp - (interrupt ? 5 : 6) * width;
         const IU8 code[] = {0x9a, 0, 0, 0x2b, 0};
         const IU8 int_code[] = {0xcd, 0x80};
+        const IU8 observe_sp[] = {0x66, 0x89, 0xe0}; /* MOV EAX,ESP */
         assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
         sas_disable_20_bit_wrapping();
         descriptor(0x10008, 0, 0x9a, 0);
@@ -176,6 +177,9 @@ static void privilege_gates(softpc_machine *machine)
             CHECK((gate32 ? sas_dw_at(frame + i * width) : sas_w_at(frame + i * width)) ==
                 ((interrupt ? int_values[i] : call_values[i]) & mask));
         }
+        lib_memory_copy(c_GetPhyAdd(0x6000), observe_sp, sizeof(observe_sp));
+        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == SOFTPC_MACHINE_OK);
+        CHECK(c_getEAX() == expected && c_getEIP() == 0x6003);
     }
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
 }
