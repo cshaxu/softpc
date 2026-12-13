@@ -65,11 +65,21 @@ static void verify_rejected_interrupt(softpc_machine *machine)
 static void verify_keyboard_read_releases_irq(void)
 {
     half_word irr = 0;
-    half_word response = 0;
+    half_word response = 0, mask;
+    IU32 hook = 0;
+
+    /* Controller command C0h reads the colour adapter input strap. */
+    outb(0x64u, 0xc0u);
+    inb(0x64u, &response);
+    assert(response & 1u);
+    inb(0x60u, &response);
+    assert(response == 0xbfu);
 
     /* A keyboard-device response raises IRQ1.  Reading its one-byte output
        buffer must lower the same line even if the guest polls the PIC while
        IRQ1 is masked instead of accepting the interrupt. */
+    inb(0x21u, &mask);
+    outb(0x21u, 0xffu);
     outb(0x20u, 0x0au);
     outb(0x60u, 0xf2u);
     inb(0x20u, &irr);
@@ -78,6 +88,9 @@ static void verify_keyboard_read_releases_irq(void)
     assert(response == 0xfau);
     inb(0x20u, &irr);
     assert((irr & 0x02u) == 0u);
+    outb(0x21u, 0xfdu);
+    assert(ica_intack(&hook) == -1);
+    outb(0x21u, mask);
 }
 
 static void verify_scan_input(void)

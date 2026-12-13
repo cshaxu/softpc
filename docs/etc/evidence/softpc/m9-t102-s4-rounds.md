@@ -4450,3 +4450,33 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `9facec9f583f3f7d760894b1c00d8194c58511bd0dfeda64977deef0b85e07f5`. Existing INIs unchanged.
 374 necessary, 238 pending, 87 restored, 6 excluded and 192 temporary identities.
 Next review checks the 8042 input port and IRQ acknowledgement.
+
+## Round 88: Keyboard port and IRQ
+
+Two sites in keyba.c. Exercise XP restorations singly, together and
+against the current controller in the booted IRQ fixture on both CPUs.
+
+C0h sets code_to_send_valid in XP without assigning the local output.
+The output register receives 00h rather than BFh for colour video in
+these builds. Its value is not defined by XP. Initializing the local
+at entry also passes but replaces a declaration instead of inserting
+one assignment. The present case matches the peer's actual assignment
+and keeps the strap selection at the device. A host default cannot
+supply an omitted local read.
+
+Reading port 60h after a polled F2h response consumes FAh. Explicitly
+mask IRQ1, read, then unmask only IRQ1. XP leaves IRR=02h and returns
+vector 9. With the clear, IRR=00h and acknowledgement returns -1.
+XP only clears here under JOKER, which also bypasses the standalone
+reset and A20 paths. A PIC change cannot infer consumption of a byte
+by the controller. The peer has a distinct NT keyboard read path.
+Keep the single call at the consuming port. Cover early and late EOI
+with the existing separate tests.
+
+No production or mirror change. Tests +14/-1.
+479 paths, 85 different, +2932/-3352 in 807 U0 and 588 U3 give 6284 lines. Effective 801 U0, +2932/-2385 or 5317 lines. Down zero U0 and zero lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `d7098ea68c0a15c67c1e9bf9797acd5fdd34513bd2c1eedb4c3fa84f6d8fa171`. Existing INIs and snapshots unchanged.
+376 necessary, 236 pending, 87 restored, 6 excluded and 192 temporary identities.
+Next review checks calibration state, reset and periodic sampling.
