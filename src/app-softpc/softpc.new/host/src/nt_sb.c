@@ -185,18 +185,23 @@ Return Value:
         if (Ios_in_adapter_table[port] != EMPTY_ADAPTOR ||
             Ios_out_adapter_table[port] != EMPTY_ADAPTOR) return FALSE;
     }
-    BasePort = 0x220;
-    SbInterrupt = VSB_INTERRUPT;
-    SbDmaChannel = VSB_DMA_CHANNEL;
+
+    //
+    // Get Io addresses and hook them
+    //
+
+    if (InitializeIoAddresses() == FALSE) {
+        return FALSE;
+    }
+    MpuBasePort = 0;
     PrepareWaveInitialization();
     bExitDMAThread = TRUE;
     ResetAll();
-    if (DspServiceTransfer() != LIB_STATUS_OK) return FALSE;
+    if (DspGetStatus() != LIB_STATUS_OK) return FALSE;
     io_define_inb(SNDBLST_ADAPTER, VsbByteIn);
     io_define_outb(SNDBLST_ADAPTER, VsbByteOut);
     for (i = 0; i < sizeof(SbPorts) / sizeof(SbPorts[0]); ++i)
         io_connect_port(SbPorts[i], SNDBLST_ADAPTER, IO_READ_WRITE);
-    bSBAttached = TRUE;
 
     if (Ios_in_adapter_table[MPU401_DATA_PORT] == EMPTY_ADAPTOR &&
         Ios_out_adapter_table[MPU401_DATA_PORT] == EMPTY_ADAPTOR &&
@@ -209,10 +214,11 @@ Return Value:
             io_connect_port(MpuBasePort + 1, SNDBLST_ADAPTER, IO_READ_WRITE);
         } else if (status != LIB_STATUS_UNSUPPORTED) {
             MidiStatus = status;
-            return FALSE;
         }
     }
-    return TRUE;
+
+    bSBAttached = TRUE;
+    return MidiStatus == LIB_STATUS_OK;
 
 }
 

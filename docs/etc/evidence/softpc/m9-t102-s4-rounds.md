@@ -5795,3 +5795,37 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `5aeada5173e115b12f8553786d131ec19085392c0f1855f426a809d5feb987f9`. Existing INIs and snapshots unchanged.
 525 necessary, 60 pending, 105 restored, 6 excluded and 202 temporary identities.
 Next review checks XP port initialization and optional MIDI ownership.
+
+## Round 123: Sound address initialization
+
+Four sites in nt_sb.c. The XP body stops at VDMForWOW on
+both profiles. The peer has NT port hooks and a WinMM loader.
+Standalone ios.c has void connection semantics and overwrites
+the owner, so XP ConnectPorts cannot roll back a collision.
+The preflight runs before any registration, and a repeated
+attach reports existing health without resetting the mixer.
+
+The XP address helper supplies the correct base, IRQ and DMA
+channel for PrepareWaveInitialization. Its provisional MPU
+address makes ResetMixer call MidiApplyMixer before open,
+reproduced on both CPUs. The actual Compat gain call returns
+INVALID_STATE without an output. Clear the optional address
+before reset and only publish it after open. Restoring a
+nonzero address for an occupied pair would also let the XP
+disconnect macro clear someone else's ports. DspEndTransfer
+has cleared transfer size at reset, so query DspGetStatus
+instead of servicing an empty queue. Record attachment once,
+including on hard open failure so teardown can release ports.
+Return the existing status. Missing backend remains optional.
+
+Previous and paired versions pass commands, DMA and archive
+on SPC386 and SPC486. Check gain only on open MIDI, failed
+open and repeat, teardown after failure, occupied MPU, each
+mandatory collision, unavailable output and normal attachment.
+Compat and other non-mirror production unchanged. Tests +11/-1.
+479 paths, 83 different, +2685/-3305 in 793 U0 and 577 U3 give 5990 lines. Effective 787 U0, +2685/-2338 or 5023 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `510dd2b88e65047ec471f02109ef0d72f35e882e5712799855404181bbdbd2ad`. Existing INIs and snapshots unchanged.
+529 necessary, 56 pending, 105 restored, 6 excluded and 202 temporary identities.
+Next review checks MIDI status dispatch, SysEx and message completion.

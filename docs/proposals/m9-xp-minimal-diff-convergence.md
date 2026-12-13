@@ -636,3 +636,7 @@ The DSP uses the same executor entry as the peer.
 Round 122 [Sound port release](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-122-sound-port-release)
 reuses XP DeInstallIoHook and preserves the first close error.
 Retry PCM cleanup only on a later termination.
+
+Round 123 [Sound address initialization](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-123-sound-address-initialization)
+restores XP InitializeIoAddresses and attachment placement.
+Optional MPU ports stay unpublished until MIDI open succeeds.

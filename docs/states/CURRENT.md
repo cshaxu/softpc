@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P122 reuses XP DeInstallIoHook and preserves the first close error.
-Retry PCM cleanup only on a later termination.
+T102 S4 P123 restores XP InitializeIoAddresses and attachment placement.
+Optional MPU ports stay unpublished until MIDI open succeeds.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2687/-3313 in 794 U0 and 576 U3 give 6000 lines.
+479 paths, 83 different, +2685/-3305 in 793 U0 and 577 U3 give 5990 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-525 necessary, 60 pending, 105 restored, 6 excluded and 202 temporary identities.
+529 necessary, 56 pending, 105 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 100 U0 and 1251 lines below entry. P35 identifies six
+Raw totals are 101 U0 and 1261 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 788 U0, +2687/-2346 or 5033 lines.
-Next review checks XP port initialization and optional MIDI ownership.
+after those exclusions is 787 U0, +2685/-2338 or 5023 lines.
+Next review checks MIDI status dispatch, SysEx and message completion.
 
 ## Recent M9 Closures
 

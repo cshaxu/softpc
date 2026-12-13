@@ -380,7 +380,12 @@ lib_status softpc_sb_midi_dispose(void) { return softpc_sb_midi_close(); }
 lib_status softpc_sb_midi_reset(void) { return LIB_STATUS_OK; }
 lib_status softpc_sb_midi_cancel(void) { return LIB_STATUS_OK; }
 lib_status softpc_sb_midi_status(void) { return sb_midi_cancel_failure; }
-lib_status softpc_sb_midi_gain(lib_u16 gain) { sb_midi_gain = gain; return LIB_STATUS_OK; }
+lib_status softpc_sb_midi_gain(lib_u16 gain)
+{
+    assert(sb_midi_opened);
+    sb_midi_gain = gain;
+    return LIB_STATUS_OK;
+}
 lib_status softpc_sb_midi_write(const lib_u8 *bytes, lib_u32 count)
 {
     assert(sb_midi_opened && count <= sizeof(sb_midi_message));
@@ -775,6 +780,11 @@ static void verify_sb_ports(softpc_machine *machine)
     assert(Ios_in_adapter_table[0x330] == DMA_ADAPTOR);
     assert(Ios_out_adapter_table[0x330] == DMA_ADAPTOR);
     io_disconnect_port(0x330, DMA_ADAPTOR);
+    sb_midi_open_status = LIB_STATUS_IO_ERROR;
+    assert(!SbInitialize() && SbGetStatus() == LIB_STATUS_IO_ERROR);
+    assert(!SbInitialize() && !sb_midi_opened);
+    assert(SbTerminate());
+    assert(Ios_in_adapter_table[0x224] == EMPTY_ADAPTOR);
     sb_midi_open_status = LIB_STATUS_UNSUPPORTED;
     assert(SbInitialize());
     assert(Ios_in_adapter_table[0x330] == EMPTY_ADAPTOR);
