@@ -295,6 +295,11 @@ static void check_chain2_continuations(void)
                 EGA_planes[i] = (lib_u8)(i * 37u + (i >> 3));
             r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5; r4 = 4; r5 = in_ram;
             if (slot >= 6) r3 = (IUH)source;
+            int forward = mode < 4 && (slot == 6 || slot == 8);
+            if (forward) {
+                setVideodirty_total(0);
+                lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
+            }
             switch (slot) {
             case 0: c_ev_write_ptr.b_write(offset, 0xa5); break;
             case 1: c_ev_write_ptr.w_write(offset, 0xa5); break;
@@ -302,22 +307,18 @@ static void check_chain2_continuations(void)
             case 3: c_ev_write_ptr.b_fill(offset, 0xa5, 4); break;
             case 4: c_ev_write_ptr.w_fill(offset, 0xa5, 4); break;
             case 5: c_ev_write_ptr.d_fill(offset, 0xa5, 4); break;
-            case 6:
-                setVideodirty_total(0);
-                lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
-                c_ev_write_ptr.b_fwd_move(offset, source, 4, in_ram);
-                if (mode == 0) {
-                    assert(getVideodirty_total() == 4);
-                    for (i = 0x400; i < 0x440; ++i)
-                        if (EGA_planes[i] != (lib_u8)(i * 37u + (i >> 3)))
-                            assert(video_copy[i >> 4]);
-                }
-                break;
+            case 6: c_ev_write_ptr.b_fwd_move(offset, source, 4, in_ram); break;
             case 7: c_ev_write_ptr.b_bwd_move(offset, source, 4, in_ram); break;
             case 8: c_ev_write_ptr.w_fwd_move(offset, source, 4, in_ram); break;
             case 9: c_ev_write_ptr.w_bwd_move(offset, source, 4, in_ram); break;
             case 10: c_ev_write_ptr.d_fwd_move(offset, source, 4, in_ram); break;
             case 11: c_ev_write_ptr.d_bwd_move(offset, source, 4, in_ram); break;
+            }
+            if (forward) {
+                assert(getVideodirty_total() == (slot == 6 ? 4 : 8));
+                for (i = 0x400; i < 0x480; ++i)
+                    if (EGA_planes[i] != (lib_u8)(i * 37u + (i >> 3)))
+                        assert(video_copy[i >> 4]);
             }
             r1 = (IUH)Gdp; r2 = 0x500; r3 = 0x69;
             c_ev_write_ptr.b_write(0x500, 0x69);

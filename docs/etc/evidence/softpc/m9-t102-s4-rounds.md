@@ -3476,3 +3476,50 @@ fewer lines. Cached build/repeat, stale timestamp rejection, 184 units,
 `0c52aa737b186e156c19b190b910612d1f3d0713b50951bb56600eb0967508ca`. Existing INIs and snapshots unchanged.
 254 necessary, 589 pending, 44 restored, 6 excluded and 4 temporary identities.
 Next review covers forward byte and word markers and returns in sevid017 and sevid018.
+
+## Round 63: Forward moves
+
+Fourteen identities in sevid017 and sevid018. S_2635, S_2647, S_2653,
+S_2665, S_2671, S_2683 and S_2689 have eleven direct calls including
+DWORD delegation. All proceed to trace and leave without another
+local read. The seven re-entries end with a leave. Restore their
+XP lines including the fourteen trailing whitespace warnings.
+Each RAM and video arm delegates stores to the selected scalar
+writers. Repeating inline XP CGA accounting before these calls
+changes bounds and totals. Keep just the deletion of that code.
+
+Per CPU, 1344 RAM-source samples per variant across the seven rules,
+three marker families, two banks, four origins and counts 1..8.
+Compare current, XP spans, tail only, no range mark and both changes.
+All plane checksums match. Tail only changes no counters or maps.
+XP spans change 672 low bounds and 676 high bounds. The candidate
+counts actual byte writes once, changes 96 high bounds and removes
+eight spurious bitmap marks. Intercepting the active byte callback
+and forwarding to it confirms exact coverage and bounds in every
+candidate case. The permanent test checks totals and actual changed
+plane coverage across the eight forward byte and word ModeX slots.
+
+Separate observation for vector review. An odd RAM word move from
+destination 259 with count one targets 259 and 258 in S_2635.
+The previous range marker included group 65 for byte 260, which is
+not written. The odd prologue decrements destination then adds four
+times remaining count. No destination or source order change here.
+Verify direct-only semantics and consumer reachability separately.
+
+Six rotated direct-vector samples of 80000 calls per length 1/2/4/8
+gave aggregate median ms 644.5 to 624.5 on SPC486 and 598.5 to
+563.5 on SPC386. Individual results varied. Longer WORD-only retests
+(300000 calls per length, five trials) gave 1567 to 1454 and 1580
+to 1485. There is no demonstrated guest speedup. Keep the seven
+remaining deletion identities temporary for the same vector-boundary
+review as round 62. NTVDM64 original and renderer match. Its new
+tree now differs by 16 U0 +16/-56. Verify its own marker and return
+behavior before adopting these changes.
+
+Mirror +14/-49. Compat and other production unchanged. Tests +12/-11,
+source check +4/-4. 480 paths, 88 different, +3120/-3432 in 843 U0 and 598 U3 give 6552 lines. Effective 837 U0, +3120/-2465 or 5585 lines. Seven fewer U0 and
+63 fewer lines. Cached build/repeat, stale timestamp rejection, 184
+units, 15 integrations and 17 checks passed. Both publications match
+SHA-256 `3b986ed37e428bf87016cbe106e1eaab87b786aad506e81b5eb5380824b02095`. Existing INIs and snapshots unchanged.
+254 necessary, 575 pending, 51 restored, 6 excluded and 11 temporary identities.
+Next review covers backward ModeX byte and word markers in sevid019 and sevid020.

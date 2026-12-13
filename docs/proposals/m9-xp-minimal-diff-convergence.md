@@ -395,3 +395,7 @@ through BIOS, VGA ports and SAS. All suites passed.
 Round 62 [Forward byte](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-62-forward-byte)
 removes duplicate forward byte marking and restores
 the XP terminal transfer. All suites passed.
+
+Round 63 [Forward moves](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-63-forward-moves)
+removes seven more redundant marks and restores XP
+terminal calls in CHAIN2 forward moves. All suites passed.

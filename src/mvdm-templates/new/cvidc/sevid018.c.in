@@ -1045,12 +1045,6 @@ switch ( id )
 	*((IUH	*)(LocalIUH+1))	=	*((IUH	*)&(r3))	;	
 	*((IU32	*)(LocalIUH+2)	+	REGLONG)	=	*((IU32	*)&(r4)	+	REGLONG)	;	
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r5)	+	REGBYTE)	;	
-	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG);
-	if (*((IU32 *)&(r3) + REGLONG) != 0)
-	{
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
-	}
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IU32	*)(LocalIUH+4)	+	REGLONG)	=	*((IU32	*)(LocalIUH+0)	+	REGLONG)	;	
@@ -1136,7 +1130,8 @@ switch ( id )
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
 	case	L21_81if_f_id	:
 		L21_81if_f:	;	
-	goto L21_77if_d;
+	{	extern	IUH	L21_77if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_77if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_76if_f_id	:
 		L21_76if_f:	;	
@@ -1530,12 +1525,6 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	*((IUH	*)(LocalIUH+1))	=	*((IUH	*)&(r3))	;	
 	*((IU32	*)(LocalIUH+2)	+	REGLONG)	=	*((IU32	*)&(r4)	+	REGLONG)	;	
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r5)	+	REGBYTE)	;	
-	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG) * 2u;
-	if (*((IU32 *)&(r3) + REGLONG) != 0)
-	{
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
-	}
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IU32	*)(LocalIUH+4)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	;	
@@ -1620,7 +1609,8 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_94w_t;	
 	case	L21_95w_d_id	:
 		L21_95w_d:	;	
-	goto L21_92if_d;
+	{	extern	IUH	L21_92if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_92if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_91if_f_id	:
 		L21_91if_f:	;	
@@ -2383,12 +2373,6 @@ if(*((IU32	*)&(r20)	+	REGLONG)>=32)
 	*((IUH	*)(LocalIUH+1))	=	*((IUH	*)&(r3))	;	
 	*((IU32	*)(LocalIUH+2)	+	REGLONG)	=	*((IU32	*)&(r4)	+	REGLONG)	;	
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r5)	+	REGBYTE)	;	
-	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG);
-	if (*((IU32 *)&(r3) + REGLONG) != 0)
-	{
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
-	}
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IU32	*)(LocalIUH+4)	+	REGLONG)	=	*((IU32	*)(LocalIUH+0)	+	REGLONG)	;	
@@ -2474,7 +2458,8 @@ if(*((IU32	*)&(r20)	+	REGLONG)>=32)
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
 	case	L21_115if_f_id	:
 		L21_115if_f:	;	
-	goto L21_111if_d;
+	{	extern	IUH	L21_111if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_111if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_110if_f_id	:
 		L21_110if_f:	;	
@@ -2868,12 +2853,6 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	*((IUH	*)(LocalIUH+1))	=	*((IUH	*)&(r3))	;	
 	*((IU32	*)(LocalIUH+2)	+	REGLONG)	=	*((IU32	*)&(r4)	+	REGLONG)	;	
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r5)	+	REGBYTE)	;	
-	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG) * 2u;
-	if (*((IU32 *)&(r3) + REGLONG) != 0)
-	{
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
-	}
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IU32	*)(LocalIUH+4)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	;	
@@ -2958,7 +2937,8 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_128w_t;	
 	case	L21_129w_d_id	:
 		L21_129w_d:	;	
-	goto L21_126if_d;
+	{	extern	IUH	L21_126if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_126if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_125if_f_id	:
 		L21_125if_f:	;	
