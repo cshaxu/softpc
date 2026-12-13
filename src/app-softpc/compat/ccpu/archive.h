@@ -15,7 +15,6 @@ typedef struct softpc_device_archive softpc_device_archive;
 typedef struct softpc_ccpu_archive {
     softpc_ccpu_register_state registers;
     softpc_ccpu_execution_state execution;
-    softpc_ccpu_debug_state debug;
     softpc_ccpu_tlb_state tlb;
     softpc_ccpu_fpu_state fpu;
     softpc_ccpu_sas_state sas;

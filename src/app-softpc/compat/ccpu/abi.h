@@ -55,6 +55,7 @@ extern void c_setTR_SELECTOR(unsigned short selector);
 extern void c_setTR_BASE_LIMIT_AR(unsigned long base, unsigned long limit,
     unsigned short ar);
 
+void setup_breakpoints(void);
 void c_cpu_init(void);
 void c_cpu_reset(void);
 void c_cpu_simulate(void);

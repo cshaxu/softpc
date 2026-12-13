@@ -45,25 +45,6 @@ typedef struct softpc_ccpu_execution_state {
     uint32_t debug_exception_pending;
 } softpc_ccpu_execution_state;
 
-typedef struct softpc_ccpu_instruction_break_state {
-    uint32_t linear_address;
-    uint32_t register_index;
-} softpc_ccpu_instruction_break_state;
-
-typedef struct softpc_ccpu_data_break_state {
-    uint32_t start_address;
-    uint32_t end_address;
-    uint32_t type;
-    uint32_t register_index;
-} softpc_ccpu_data_break_state;
-
-typedef struct softpc_ccpu_debug_state {
-    uint32_t instruction_break_count;
-    uint32_t data_break_count;
-    softpc_ccpu_instruction_break_state instruction_breaks[4];
-    softpc_ccpu_data_break_state data_breaks[4];
-} softpc_ccpu_debug_state;
-
 typedef struct softpc_ccpu_tlb_entry_state {
     uint32_t linear_page;
     uint32_t physical_page;
@@ -103,8 +84,6 @@ typedef struct softpc_ccpu_sas_state {
 void softpc_ccpu_snapshot_capture_execution(softpc_ccpu_execution_state *state);
 void softpc_ccpu_snapshot_restore_execution(
     const softpc_ccpu_execution_state *state);
-void softpc_ccpu_snapshot_capture_debug(softpc_ccpu_debug_state *state);
-void softpc_ccpu_snapshot_restore_debug(const softpc_ccpu_debug_state *state);
 /* TLB buffers use the archive-owned SOFTPC_CCPU_FAST_TLB_PAGE_COUNT allocation. */
 void softpc_ccpu_snapshot_capture_tlb(softpc_ccpu_tlb_state *state,
     uint8_t *page_index);

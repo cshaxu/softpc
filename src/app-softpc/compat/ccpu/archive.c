@@ -96,7 +96,6 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     SNAPSHOT_SEGMENT(4, FS); SNAPSHOT_SEGMENT(5, GS);
 #undef SNAPSHOT_SEGMENT
     softpc_ccpu_snapshot_capture_execution(&archive->execution);
-    softpc_ccpu_snapshot_capture_debug(&archive->debug);
     softpc_ccpu_snapshot_capture_tlb(&archive->tlb, archive->tlb_page_index);
 
     archive->fpu.control = getNpxControlReg();
@@ -165,7 +164,7 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
 #undef RESTORE_SNAPSHOT_SEGMENT
     c_setCPL(archive->registers.cpl);
     softpc_ccpu_snapshot_restore_execution(&archive->execution);
-    softpc_ccpu_snapshot_restore_debug(&archive->debug);
+    setup_breakpoints();
     if (!softpc_ccpu_snapshot_restore_tlb(&archive->tlb,
             archive->tlb_page_index))
         return 0;
@@ -279,44 +278,6 @@ static lib_status snapshot_read_execution(softpc_ccpu_execution_state *state,
     SNAPSHOT_READ(state->interrupt_map); SNAPSHOT_READ(state->start_trap);
     SNAPSHOT_READ(state->debug_exception_pending);
     if (state->debug_exception_pending > 1u) return LIB_STATUS_INVALID_ARGUMENT;
-    return LIB_STATUS_OK;
-}
-
-static lib_status snapshot_write_debug(const softpc_ccpu_debug_state *state,
-    softpc_snapshot_bytes_write write, void *context)
-{
-    lib_status status; unsigned index;
-    SNAPSHOT_WRITE(state->instruction_break_count); SNAPSHOT_WRITE(state->data_break_count);
-    for (index = 0u; index < 4u; ++index) {
-        SNAPSHOT_WRITE(state->instruction_breaks[index].linear_address);
-        SNAPSHOT_WRITE(state->instruction_breaks[index].register_index);
-    }
-    for (index = 0u; index < 4u; ++index) {
-        SNAPSHOT_WRITE(state->data_breaks[index].start_address);
-        SNAPSHOT_WRITE(state->data_breaks[index].end_address);
-        SNAPSHOT_WRITE(state->data_breaks[index].type);
-        SNAPSHOT_WRITE(state->data_breaks[index].register_index);
-    }
-    return LIB_STATUS_OK;
-}
-
-static lib_status snapshot_read_debug(softpc_ccpu_debug_state *state,
-    softpc_snapshot_bytes_read read, void *context)
-{
-    lib_status status; unsigned index;
-    SNAPSHOT_READ(state->instruction_break_count); SNAPSHOT_READ(state->data_break_count);
-    if (state->instruction_break_count > 4u || state->data_break_count > 4u)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    for (index = 0u; index < 4u; ++index) {
-        SNAPSHOT_READ(state->instruction_breaks[index].linear_address);
-        SNAPSHOT_READ(state->instruction_breaks[index].register_index);
-    }
-    for (index = 0u; index < 4u; ++index) {
-        SNAPSHOT_READ(state->data_breaks[index].start_address);
-        SNAPSHOT_READ(state->data_breaks[index].end_address);
-        SNAPSHOT_READ(state->data_breaks[index].type);
-        SNAPSHOT_READ(state->data_breaks[index].register_index);
-    }
     return LIB_STATUS_OK;
 }
 
@@ -448,7 +409,6 @@ lib_status softpc_ccpu_archive_write_core(const softpc_ccpu_archive *archive,
     status = snapshot_write_sas(archive, write, context);
     if (status == LIB_STATUS_OK) status = snapshot_write_registers(&archive->registers, write, context);
     if (status == LIB_STATUS_OK) status = snapshot_write_execution(&archive->execution, write, context);
-    if (status == LIB_STATUS_OK) status = snapshot_write_debug(&archive->debug, write, context);
     if (status == LIB_STATUS_OK) status = snapshot_write_tlb(&archive->tlb, write, context);
     if (status == LIB_STATUS_OK) status = snapshot_write_fpu(&archive->fpu, write, context);
     return status;
@@ -465,7 +425,6 @@ lib_status softpc_ccpu_archive_read_core(softpc_ccpu_archive *archive,
     status = snapshot_read_sas(archive, expected_memory_bytes, read, context);
     if (status == LIB_STATUS_OK) status = snapshot_read_registers(&archive->registers, read, context);
     if (status == LIB_STATUS_OK) status = snapshot_read_execution(&archive->execution, read, context);
-    if (status == LIB_STATUS_OK) status = snapshot_read_debug(&archive->debug, read, context);
     if (status == LIB_STATUS_OK) status = snapshot_read_tlb(&archive->tlb, read, context);
     if (status == LIB_STATUS_OK) status = snapshot_read_fpu(&archive->fpu, read, context);
     return status;

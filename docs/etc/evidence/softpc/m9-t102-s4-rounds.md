@@ -844,3 +844,102 @@ consumers. No complete no-reduction semantic scan is claimed; S4 remains active.
 The owned scratch was removed after all jobs terminated. The global cleanup
 check reports a newly present, unowned winme-setup-investigation directory;
 it is preserved. No global build-residue pass or S/T closure is claimed.
+
+## Round 12: derived breakpoint tables
+
+P12 completes two old snapshot points in c_debug.c and adds one explicitly
+counted necessary synchronization point in c_tsksw.c. TLB capture/restore and
+other CPU state were inspected as consumers but remain pending, not marked
+proven from this narrower result. Historical tests had required preserving a
+stale breakpoint table after local DR7 enables were cleared. That was not
+sufficient evidence to retain duplicate state: the production cause was traced.
+
+MOV_DR already rebuilds tables after address/control updates. Reset uses that
+entry. Task switching alone clears LOCAL_BRK_ENABLE directly, without rebuilding.
+The instruction/data checks consume the cached active table. Thus task switching
+can leave an old task's local breakpoint active in the new task. A private fixture
+uses MOV_DR to establish a local breakpoint at the new TSS entry and executes
+actual CALL/JMP task switches over 16/32-bit TSS, T-bit and sticky-status cases.
+Both current CPU profiles fail 12 of the existing 22 cases; adding only the
+original setup_breakpoints call after local-enable clearing passes all 22.
+Separate global-enable controls pass with and without the call: global breakpoints
+remain active. The exploratory global fixture initially conflated ordinary #DB
+with the T-bit's DR6.BT status; correcting that assertion gives the reported
+results. It is not a production workaround. Fixture compilation is selected by
+actual target identity, since these shared test sources have no SPC486 macro;
+each run links the corresponding real CPU archive.
+
+The permanent TSS regression now has 46 cases: original, local-enabled and
+global-enabled task switches plus the independent existing breakpoint cases.
+Global cases omit simultaneous T-bit delivery to keep their assertion independent.
+The fake direct-DR7-clear checkpoint assertion is removed; actual task switching
+now proves the relevant contract. The other pending-exception, delayed-NPX and
+register assertions remain. The permanent full-image test verifies reconstructed
+instruction breakpoints actually set DR6 after restoration.
+
+The minimum joint solution uses that same original rebuild function after
+snapshot execution-register installation. Complete archive controls cover 192
+combinations per profile: each of four registers, local/global/both enable,
+four access kinds and four length encodings. Capturing actual state, replacing
+it, then restoring the archive preserves active table entries/counts, DR6, DR7
+and both pending-exception values. Inactive table slots are not semantic state.
+The private capture helper supplies a before/after oracle only for this experiment;
+it is removed from production, not retained as a second implementation.
+
+Two snapshot functions and their include disappear from c_debug.c (41 lines).
+Compat's copied breakpoint structures, member and stream encoding disappear too.
+No raw host-layout copy, new cached state, alternate restore path or hidden macro
+replaces them. c_tsksw.c gains one actual rebuild call; its line control preserves
+the following XP location. The existing debug pending flag and DR6 repairs remain
+unchanged. NTVDM64's current task-switch source has the same missing rebuild;
+it may adopt the one-call repair after independently checking its production
+profiles. It has no identical snapshot-table removal requirement. Its files were
+read only and remain unchanged.
+
+SCPB replaces SCPA with no runtime compatibility branch. Offline conversion
+removes the 104-byte duplicate table section and decreases the core section length
+by 104, changing the format tag. Register, TLB, RAM, device and media bytes are
+preserved. Both discovered existing images have zero breakpoint counts and DR6/7.
+Private new-format controls and then the final production archives/VM objects
+read each converted image and write it back byte-for-byte, in both CPU profiles.
+Original identities are checked again immediately before replacing the images.
+Only after qualification and EXE publication were the two images replaced.
+
+| Existing image | Before SHA-256 | Migrated SHA-256 |
+| --- | --- | --- |
+| Repository package snapshot | cfb4e19a6470b6c6f4a8e1f6a379201ac353867c7f5b73bc1962eb13dacdb38b | 60eec63039f0c00b2b7882e225b5e9019b54ee7aefbad6b4929e3dd0d721cd7a |
+| External Win95 snapshot | 15cdd5f930bbcee5e9df3a0bae1a996ce0d21f8303049147e19ee52a1a1ae7f7 | 4fd85f74c6f5a576ded6d8698c7fc447a66f2526f983ec4bf1cd7195f9c46485 |
+
+This is format/read-write and generated-state restore evidence, not a claim of
+visually booting those existing guest sessions. User INIs and disk images are
+unchanged. Conversion candidates and backups belong only to the owned scratch.
+
+Full mirror projection: 480 paths, 88 different, 891 U0, 612 U3,
++3469/-3707 = 7176 lines. Two restored points/41 lines minus one new necessary
+point/one line gives one net point/40 lines removed. Frozen body identities now
+number 897: 25 necessary, 866 pending, six restored; no temporary retention.
+Conditions remain twelve restored/two necessary. S4 cumulative body reduction
+is three points/75 lines. The projection rules and template corpus are unchanged.
+Nine code/test paths change +25/-123, net -98: mirror +2/-41 (including one
+necessary line control), five non-mirror production paths +3/-65 (net -62), and
+two test paths +20/-17 (net +3). This physical size is separate from XP savings.
+
+Large five: full cached build and unchanged repeat, stale EXE rejection,
+183/183 units, 15/15 integrations, 17/17 checks, both publications. The new
+SPC386/SPC486 task-switch tests pass in the full suite. Published EXE SHA-256:
+`cd6718f1e588a652c0044748f053da303239ce7ae0c3ab75d9fc0965e5b81dd6`.
+Final line-control review uses fixed XP physical locations, not the stripped
+projection's line numbers: the following task-switch comment is at 502 and
+the restored debug definitions at 79. A temporary projection-based line-control
+candidate was corrected before final delivery. Final cached rebuild/repeat and
+stale rejection pass; both CPU task-switch objects remain byte-identical across
+that diagnostic-only verification (SHA-256
+`556dbe605ae49f0b37852802046932a7360febb63638ac2412dfdb4cfeab01d9`).
+Next: TLB fast-cache minimum and remaining CPU snapshot fields. The TLB next_set
+range check is not duplicated by the current decoder and is not removed under
+that false premise. Test-register writes make fast-cache reconstruction require
+its own proof. Neither these pending questions nor two complete final semantic
+scans are declared finished. S4 and T102 remain active.
+Owned scratch and migration backups were removed after all jobs terminated.
+The global cleanup check still reports the unowned winme-setup-investigation
+directory, which is preserved; no global residue pass or task closure is claimed.

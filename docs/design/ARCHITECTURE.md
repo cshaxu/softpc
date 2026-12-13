@@ -130,6 +130,13 @@ Compat observes the original recursion counter and requests outer unwind through
 the original unsimulate entry; it owns no duplicate CPU stack or depth state.
 The checkpoint observer binding remains executor-local and separate from CPU state.
 
+CPU snapshots retain the debug registers and pending exception, but not the
+derived breakpoint tables. Register installation and task-switch local-enable
+clearing rebuild those tables through the original setup_breakpoints entry.
+The current SCPB snapshot encoding omits the duplicate tables; old images are
+converted offline, without a second runtime decoder. TLB cache state remains
+serialized independently because it can differ from the guest's current page tables.
+
 Compat's narrow CCPU ABI and host support declarations are internal contracts.
 Existing original declarations are reused where applicable; the narrow CPU
 contract avoids leaking original CPU macros into the VM adapter. Declaration

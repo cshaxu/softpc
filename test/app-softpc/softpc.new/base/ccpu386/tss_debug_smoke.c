@@ -12,6 +12,7 @@ extern IU32 CCPU_DR[8];
 extern void __real_Int1_t(void);
 extern void __real_Int1_f(void);
 extern void setup_breakpoints(void);
+extern void MOV_DR(IU32, IU32);
 extern void c_cpu_continue(void);
 static lib_u32 deliveries, first_ip;
 
@@ -37,12 +38,12 @@ void __wrap_Int1_f(void)
 }
 
 static lib_i32 task_case(softpc_machine *machine, lib_bool wide,
-    lib_bool trap, lib_bool sticky, lib_bool nesting)
+    lib_bool trap, lib_bool sticky, lib_bool nesting, lib_u32 enable)
 {
     lib_u8 jump[] = {nesting ? 0x9a : 0xea, 0, 0, 0x20, 0};
     const lib_u8 task[] = {0xff, 0x06, 0x00, 0x03, 0xe9, 0xf9, 0x01};
     const lib_u8 handler[] = {0xff, 0x06, 0x02, 0x03, 0x66, 0xcf};
-    lib_bool expected = wide && trap, ok;
+    lib_bool expected = (wide && trap) || enable == 2u, ok;
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     sas_disable_20_bit_wrapping();
     lib_memory_set(c_GetPhyAdd(0x10000), 0, 0x4000);
@@ -76,13 +77,14 @@ static lib_i32 task_case(softpc_machine *machine, lib_bool wide,
     assert(c_setCS(8) == 0 && c_setSS(0x10) == 0 && c_setDS(0x10) == 0);
     c_setTR_SELECTOR(0x18); c_setTR_BASE_LIMIT_AR(0x11000, 0x67, 0x8b);
     c_setESP(0x9000); c_setEIP(0x7000);
+    MOV_DR(0, 0x7300); MOV_DR(7, enable);
     CCPU_DR[6] = sticky ? 0x8000 : 0;
     deliveries = first_ip = 0;
     assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
         0x7500) == SOFTPC_MACHINE_OK);
     ok = deliveries == expected && (!expected || first_ip == 0x7300) &&
         sas_hw_at(0x300) == 1 && sas_hw_at(0x302) == expected &&
-        ((CCPU_DR[6] & 0x8000) != 0) == (sticky || expected);
+        ((CCPU_DR[6] & 0x8000) != 0) == (sticky || (wide && trap));
     if (!ok) printf("TSS=%u T=%u sticky=%u call=%u deliveries=%u first=%lx task=%u handler=%u: FAIL\n",
         wide ? 32u : 16u, trap, sticky, nesting, deliveries, (unsigned long)first_ip,
         sas_hw_at(0x300), sas_hw_at(0x302));
@@ -135,12 +137,16 @@ int main(void)
     for (lib_u32 wide = 0; wide < 2; ++wide)
     for (lib_u32 trap = 0; trap < 2; ++trap)
     for (lib_u32 sticky = 0; sticky < 2; ++sticky)
-        failures += task_case(machine, (lib_bool)wide, (lib_bool)trap, (lib_bool)sticky, (lib_bool)nesting);
+    for (lib_u32 enable = 0; enable < 3; ++enable) {
+        if (enable == 2u && trap) continue;
+        failures += task_case(machine, (lib_bool)wide, (lib_bool)trap,
+            (lib_bool)sticky, (lib_bool)nesting, enable);
+    }
     for (lib_u32 kind = 0; kind < 3; ++kind)
     for (lib_u32 sticky = 0; sticky < 2; ++sticky)
         failures += breakpoint_case(machine, kind, (lib_bool)sticky);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(options.floppy_path));
-    printf("tss-debug cases=22 failures=%d\n", failures);
+    printf("tss-debug cases=46 failures=%d\n", failures);
     return failures != 0;
 }

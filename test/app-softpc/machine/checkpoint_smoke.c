@@ -350,16 +350,9 @@ static void verify_cpu_side_state(void)
     CCPU_DR[7] = 1u; /* Local instruction breakpoint 0. */
     setup_breakpoints();
     assert(nr_inst_break == 1u && nr_data_break == 0u);
-    /* c_tsksw clears the local DR7 enable bits without rebuilding the table.
-       Rebuilding during snapshot load would silently change this behavior. */
-    CCPU_DR[7] &= ~0x155u; /* Original LOCAL_BRK_ENABLE, including LE. */
     CCPU_DR[6] = 0u;
     check_for_inst_exception(0x1234u);
     assert(CCPU_DR[6] == 1u && nr_inst_break == 1u);
-    setup_breakpoints();
-    CCPU_DR[6] = 0u;
-    check_for_inst_exception(0x1234u);
-    assert(CCPU_DR[6] == 0u && nr_inst_break == 0u);
     assert(debug_exception_pending);
     assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
     assert(!debug_exception_pending);
@@ -508,8 +501,8 @@ static void verify_snapshot_archive(void)
     assert(decoded.registers.eax == image.ccpu.registers.eax);
     assert(decoded.execution.interrupt_map == image.ccpu.execution.interrupt_map);
     assert(decoded.execution.debug_exception_pending == 1u);
-    assert(decoded.debug.instruction_break_count ==
-        image.ccpu.debug.instruction_break_count);
+    assert(decoded.execution.debug_registers[7] ==
+        image.ccpu.execution.debug_registers[7]);
     assert(decoded.tlb.entries[0][0].linear_page ==
         image.ccpu.tlb.entries[0][0].linear_page);
     assert(decoded.fpu.control == image.ccpu.fpu.control);
@@ -557,13 +550,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'A');
-    image_stream.bytes[3] = '9';
+    assert(image_stream.bytes[3] == 'B');
+    image_stream.bytes[3] = 'A';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'A';
+    image_stream.bytes[3] = 'B';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
@@ -619,6 +612,10 @@ static void verify_snapshot_archive(void)
     assert(restored.halted && restored.trap == 0u);
     assert(c_getEAX() == 0x12345678u && c_getEIP() == 0x7654u);
     assert(CCPU_DR[0] == 0x1234u && CCPU_DR[7] == 1u);
+    assert(nr_inst_break == 1u && nr_data_break == 0u);
+    CCPU_DR[6] = 0u;
+    check_for_inst_exception(0x1234u);
+    assert((CCPU_DR[6] & 1u) != 0u);
     assert(getNpxControlReg() == 0x027fu && getNpxStatusReg() == 0x2800u);
     getNpxStackRegs(fpu_stack);
     for (index = 0; index < 8u; ++index) {

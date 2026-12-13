@@ -143,3 +143,10 @@ removes the last pending supplementary condition with identical compiled code
 for both CPU profiles. The two-line functional repair remains necessary; the
 smaller mask-based candidate passes after original/no-guard counterexamples.
 Small-five verification passed. Next: the CPU/TLB snapshot-field minimum.
+
+Round 12: [derived breakpoint tables](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-12-derived-breakpoint-tables)
+removes redundant snapshot state after correcting the original task-switch
+local-breakpoint update. Both-profile actual TSS and full-archive controls
+precede implementation. Large-five verification and offline SCPB migration pass.
+Net body reduction is one point/40 lines; non-mirror production decreases 62
+lines. Next: remaining TLB and CPU snapshot field proofs.
