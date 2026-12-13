@@ -41,6 +41,7 @@
 #endif
 #include "debug.h"
 #include "compat/devices/snapshot.h"
+#line 47
 
 /*
  * ============================================================================
@@ -134,6 +135,17 @@ void ppi_outb IFN2(io_addr, port, half_word, value)
 	 */
 
 #ifndef NTVDM
+		if ( (value & 0x02) && SPKRDATA_was_low)
+		{
+			host_enable_timer2_sound();
+			SPKRDATA_was_low = FALSE;
+		}
+		else
+		if ( !(value & 0x02) && !SPKRDATA_was_low)
+		{
+			host_disable_timer2_sound();
+			SPKRDATA_was_low = TRUE;
+		}
 #endif
 #line 152
 
@@ -154,15 +166,10 @@ void ppi_outb IFN2(io_addr, port, half_word, value)
 		    timer_gate(TIMER2_REG, GATE_SIGNAL_LOW); 
 		    gate_2_was_low = TRUE;
 		}
-#if defined(NTVDM) || defined(SOFTPC_STANDALONE)
-                /*
-                 *  Tell the host the full PpiState because this effects
-                 *  whether we are playing Timer 2 Freq, Ppi Freq or both.
-                 *  Do this after calling timer_gate to avoid playing old
-                 *  frequencies.
-                 */
-                HostPpiState(value);
+#ifdef NTVDM
+#error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif	
+#line 179
 	}
     else
 	    note_trace2(PPI_VERBOSE, "ppi_outb() - Value %x to unsupported port %x", value, port);
@@ -186,6 +193,7 @@ void ppi_init IFN0()
 
     ppi_register = 0x00;
     gate_2_was_low = TRUE;
+    SPKRDATA_was_low = TRUE;
 #endif   //NEC_98
 #line 206
 }
@@ -203,6 +211,8 @@ softpc_device_snapshot_restore_ppi(state)
 const softpc_device_ppi_state *state;
 {
 	ppi_register = state->register_value;
+	SPKRDATA_was_low = (ppi_register & 2) == 0;
 	gate_2_was_low = state->gate_2_was_low ? TRUE : FALSE;
-	HostPpiState(ppi_register);
+	if (SPKRDATA_was_low) host_disable_timer2_sound();
+	else host_enable_timer2_sound();
 }

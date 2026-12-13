@@ -214,11 +214,11 @@ static void audio_probe_sb_blocks(softpc_machine *machine)
     }
 }
 
-/* This is AUDIO.COM's tone setup: program Timer 2 to 439Hz, enable the PPI
-   speaker gate, then hold that state. */
+/* Enable speaker data first, then run the AUDIO.COM timer/gate sequence.
+   A separate gate-only transition must start the continuous tone. */
 static void audio_probe_execute_audio_com(softpc_machine *machine)
 {
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c13u) == SOFTPC_MACHINE_OK);
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c17u) == SOFTPC_MACHINE_OK);
     assert(PpiState != FALSE);
 }
 
@@ -230,7 +230,7 @@ extern void host_timer2_waveform(int delay, ULONG loclocks, ULONG hiclocks,
 static void make_boot_disk(const char *path)
 {
     static const unsigned char program[] = {
-        0xb0u,0xb6u,0xe6u,0x43u,0xb8u,0x98u,0x0au,0xe6u,
+        0xb0u,0x02u,0xe6u,0x61u,0xb0u,0xb6u,0xe6u,0x43u,0xb8u,0x98u,0x0au,0xe6u,
         0x42u,0x88u,0xe0u,0xe6u,0x42u,0xe4u,0x61u,0x0cu,
         0x03u,0xe6u,0x61u,0xebu,0xfeu
     };
@@ -244,6 +244,41 @@ static void make_boot_disk(const char *path)
     assert(fseek(file, 1474560L - 1L, SEEK_SET) == 0);
     assert(fputc(0, file) == 0);
     assert(fclose(file) == 0);
+}
+
+
+static void ppi_snapshot_matrix(void)
+{
+    unsigned mode, value, other;
+    softpc_device_pit_state saved_pit;
+    softpc_device_ppi_state saved_ppi, actual;
+    for (mode = 0; mode < 6; ++mode)
+        for (value = 0; value < 4; ++value)
+            for (other = 0; other < 4; ++other) {
+                outb(PPI_GENERAL, 0);
+                outb(TIMER_MODE_REG, (half_word)(0xb0u | (mode << 1)));
+                outb(TIMER2_REG, 0x98);
+                outb(TIMER2_REG, 0x0a);
+                outb(PPI_GENERAL, (half_word)value);
+                softpc_device_snapshot_capture_pit(&saved_pit);
+                softpc_device_snapshot_capture_ppi(&saved_ppi);
+                outb(PPI_GENERAL, (half_word)other);
+                assert(softpc_device_snapshot_restore_pit(&saved_pit));
+                softpc_device_snapshot_restore_ppi(&saved_ppi);
+                softpc_device_snapshot_capture_ppi(&actual);
+                assert(actual.register_value == saved_ppi.register_value);
+                assert(actual.gate_2_was_low == saved_ppi.gate_2_was_low);
+                assert((PpiState != FALSE) == ((value & 2u) != 0));
+                if ((mode == 2 || mode == 3) && value == 3) {
+                    assert(FreqT2 > 10u);
+                    assert(BeepLastFreq == FreqT2);
+                }
+                outb(PPI_GENERAL, (half_word)(value ^ 2u));
+                assert((PpiState != FALSE) == ((value & 2u) == 0));
+                outb(PPI_GENERAL, (half_word)value);
+                assert((PpiState != FALSE) == ((value & 2u) != 0));
+            }
+    outb(PPI_GENERAL, 0);
 }
 
 int main(void)
@@ -345,6 +380,8 @@ int main(void)
     assert(audio_probe_first_positive != LIB_FALSE && audio_probe_first_negative != LIB_FALSE);
     assert(audio_probe_second_positive != LIB_FALSE && audio_probe_second_negative != LIB_FALSE);
 #endif
+
+    ppi_snapshot_matrix();
 
     /* Original reset.c clears the same Timer-2/PPI path. A standalone audio
        worker must therefore have no tone or guest state to retain across a

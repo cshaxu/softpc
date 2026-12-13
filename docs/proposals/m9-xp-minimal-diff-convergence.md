@@ -118,3 +118,9 @@ unifies the necessary shared exclusion, with no XP body or conditional diff
 saving. Four conditions are restored, one necessary, nine pending. The partial
 PPI negative control leads to a coordinated original-callback investigation,
 not a conclusion that its current adaptation is irreducible.
+
+Round 8: [original PPI callbacks](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-8-original-ppi-callbacks)
+restores the non-NT device path with corrected Compat request/reset ownership.
+One body point/eight lines and one supplemental condition/two directive lines
+are removed. Snapshot type linkage is necessary; the remaining snapshot-field
+minimum stays pending. Next comes ios.h and the remaining conditional contracts.

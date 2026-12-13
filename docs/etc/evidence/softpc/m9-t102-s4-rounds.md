@@ -510,3 +510,104 @@ Both user INIs retain their pre-run hashes. Published EXE SHA-256:
 
 Next: paired original PPI callbacks and the full speaker state sequence, then
 the remaining conditional contracts. No final no-reduction scan is claimed.
+
+## Round 8 original PPI callbacks
+
+Reviewed three body identities and the supplementary condition in ppi.c.
+Restored the exact fixed-XP non-NT speaker enable/disable block and its original
+NT-only post-gate condition. The now unsupported NT body follows the existing
+single-error rule; its removal contributes no body-diff savings. The two timer
+gate calls retain XP diagnostic lines 160/167 and ppi_init remains at 194.
+An inherited one-line offset after the snapshot header is corrected: actual
+preprocessing now places ppi_outb at XP line 112 on both CPU profiles.
+
+The restoration requires correcting the existing host boundary, not merely
+deleting its notification. The old complete-port adaptation mixed gate tracking
+with the host speaker route. XP's non-NT callbacks describe speaker enablement;
+the actual PIT state machine already owns the gate and waveform. In level modes,
+gate removal emits a constant output, and host_timer2_waveform sets FreqT2 to
+zero. Edge-triggered one-shot modes retain their original counting semantics.
+Compat's enable entry selects the existing nt_sound route with HostPpiState(3);
+disable selects zero. No PPI register read, duplicate gate state, queue or device
+algorithm is introduced. Reading ppi_inb to reconstruct a complete value was
+rejected: it also toggles the emulated register's status bits and still fails
+the separate gate-only transition control.
+
+The coordinated controls used private core archives for both SPC386/SPC486,
+with real guest port instructions, original PIT/PPI, Compat and Lib delivery.
+Current code passes the original combined-enable boot case but fails the added
+data-first/gate-later case. Restoring only the callback condition fails because
+the deleted non-NT callback block is missing. Restoring the full block also
+requires reinitializing its existing SPKRDATA cache on cold reset and deriving
+it from the saved register on restore; no archive field or format is added.
+
+The first complete callback candidate exposed a separate Compat handoff defect:
+a preserved one-millisecond onset may precede an already queued continuous
+request. The worker used to finish the finite request and leave its loop,
+although the pending wake had been consumed. The same loop now continues to
+the latest request; its existing zero-frequency path owns the final flush.
+No extra worker or retry state is added. A deterministic real-worker fixture
+requires the 48-frame onset followed by a 512-frame continuous block and one
+flush. Current fails; the candidate passes. Existing finite/continuous output
+failure cases still pass. Production heartbeat calls PlayContinuousTone, so the
+stopped-guest control does not establish permanent silence during guest progress.
+
+A second counterexample prevented accepting that first candidate: the old
+disable helper had been used only during reset, and canceled an unheard onset.
+Using it for ordinary guest disable would swallow a short speaker pulse. A
+real-waveform enable/disable negative control fails with that old helper; the
+final candidate passes. The old cancel-only helper is removed. The existing
+host_reset boundary calls one audio reset function which clears requests through
+the already existing stop_request implementation. Ordinary disable does not
+discard accepted/pending onset delivery. The permanent fixture distinguishes
+ordinary gate-off (one output) from reset (no old output). An earlier probe
+incorrectly injected a tone below LazyBeep's cached state; it was corrected to
+use host_timer2_waveform and the real host callbacks before drawing conclusions.
+
+The permanent sound fixture additionally covers 6 PIT modes x 4 saved PPI
+states x 4 intervening states, then toggles speaker data after restore. It uses
+the production PIT-before-PPI archive ordering, checks restored port state and
+cache transitions, and requires the saved continuous tone in modes 2/3. Current
+fails that immediate-tone assertion; the final candidate passes all 96 cases
+on both CPUs, along with cold reset, repeated boot, combined and separate
+enable sequences and actual PCM delivery. This is device-state verification,
+not a claim of exhaustive physical speaker waveform emulation.
+
+Body #1 is necessary: the archive calls capture/restore through the typed shared
+snapshot contract; removing its one include produces unknown-type compilation
+failures in both CPU profiles. Duplicating declarations or moving state ownership
+would not restore the contract more simply. Body #2 and the supplemental guard
+are restored. Body #3 is adapted for the restored callbacks but stays pending: the minimum of
+the whole snapshot-field/reset addition still needs its own complete review.
+History or a passing archive round trip is not treated as that proof.
+
+NTVDM64's latest PPI retains the NT host route and explicitly excludes the
+non-NT callbacks. It has no SoftPC asynchronous PCM or SCPA ownership, so copying
+this adapter into that project would be unjustified. The common device code
+now uses each original XP host branch; no reference repository was modified.
+Similar-issue search covered all host_enable/disable_timer2_sound consumers,
+speaker onset/stop helpers, T2State/PpiState consumers, PIT waveforms, host reset
+and archive restore. The only production T2State consumer is nt_sound PlaySound;
+no additional port-state consumer or alternate sound delivery owner was found.
+
+The inherited projection is now 480 paths, 89 differing, 894 U0, 614 U3,
++3526/-3708 = 7234 lines: one body point and eight lines fewer than P7.
+The supplementary condition adds one restored point/two directive lines, giving
+two actual adaptations and ten diff lines removed across the separate ledgers.
+No generated code, error body or line-control exclusion is claimed as a saving.
+Four production and two test paths change. Non-mirror production is +19/-15,
+net +4; tests are +74/-4. The frozen body ledger now has 22 necessary, 872 pending
+and one restored identity; conditions have five restored, one necessary and
+eight pending. No temporary retention or final no-reduction scan is claimed.
+
+Next: the ios.h condition and remaining conditional contracts, followed by
+the unresolved snapshot-field minimum.
+
+Large five passed on final source: full cached x86 build and unchanged repeat,
+stale timestamp rejection, 183 units, all 15 integrations (including the explicit
+desktop/native-audio cases), 17 checks, and both x86 publications. No tests were
+skipped. The preliminary gate selector used singular `check` and matched zero
+tests; this was not counted as verification. Final qualification used `checks`
+and `--no-tests=error`, and all 17 executed. Both INIs retain their original
+hashes. Published EXE SHA-256:
+`3f34e2c1bfcdd47bd3a00b194cc1bfb6a0cac413245afa61698262ff49102f2f`.

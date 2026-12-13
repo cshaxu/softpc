@@ -1,3 +1,4 @@
+#include "audio.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/atomic.h"
 #include "mirror_types.h"
@@ -689,6 +690,7 @@ void host_timer_shutdown(void)
 }
 void host_reset(void)
 {
+    softpc_platform_audio_reset();
     /* Both cold and guest resets reach here after rebuilding the I/O table. */
     if (!softpc_sound_reset_failed && !SbInitialize()) {
         softpc_sound_reset_failed = TRUE;

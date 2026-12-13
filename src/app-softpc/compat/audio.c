@@ -19,14 +19,16 @@ ULONG GetPerfCounter(VOID)
     return (ULONG)(milliseconds * 10u);
 }
 
-static void softpc_speaker_cancel_onset(void);
+/* The original PPI callbacks enable the speaker route. PIT waveform
+   notifications already express the timer gate and counting mode. */
+void host_enable_timer2_sound(void)
+{
+    HostPpiState(3u);
+}
 
-/* reset.c retains the original host stop call.  PPI writes themselves use the
-   original complete post-gate HostPpiState transition in ppi.c. */
 void host_disable_timer2_sound(void)
 {
     HostPpiState(0u);
-    softpc_speaker_cancel_onset();
 }
 
 #define SOFTPC_SPEAKER_MIN_HZ 10ul
@@ -95,15 +97,6 @@ static void softpc_speaker_write_request(ULONG frequency, ULONG duration)
         base_sync_mutex_unlock(softpc_speaker_request_lock);
 }
 
-static void softpc_speaker_cancel_onset(void)
-{
-    if (softpc_speaker_request_lock != NULL)
-        base_sync_mutex_lock(softpc_speaker_request_lock);
-    softpc_speaker_onset_pending = LIB_FALSE;
-    if (softpc_speaker_request_lock != NULL)
-        base_sync_mutex_unlock(softpc_speaker_request_lock);
-}
-
 static void softpc_speaker_stop_request(void)
 {
     if (softpc_speaker_request_lock != NULL)
@@ -114,6 +107,12 @@ static void softpc_speaker_stop_request(void)
     softpc_speaker_onset_pending = LIB_FALSE;
     if (softpc_speaker_request_lock != NULL)
         base_sync_mutex_unlock(softpc_speaker_request_lock);
+}
+
+void softpc_platform_audio_reset(void)
+{
+    HostPpiState(0u);
+    softpc_speaker_stop_request();
 }
 
 static lib_status softpc_speaker_submit(lib_audio_pcm_stream *stream,
@@ -183,7 +182,7 @@ static lib_status softpc_speaker_submit_finite(lib_audio_pcm_stream *stream,
             if (status != LIB_STATUS_OK) return status;
         }
     }
-    return lib_audio_pcm_stream_flush(stream);
+    return LIB_STATUS_OK;
 }
 
 static void softpc_speaker_complete_finite(const softpc_speaker_tone *request)
@@ -237,7 +236,7 @@ static void softpc_speaker_worker(void *unused, const base_sync_task *task)
                     onset_pending == LIB_FALSE, &phase);
                 if (status != LIB_STATUS_OK) goto failed;
                 softpc_speaker_complete_finite(&request);
-                break;
+                continue;
             }
             status = softpc_speaker_submit(stream, request.frequency,
                 SOFTPC_SPEAKER_BLOCK_FRAMES, &phase, &accepted);
@@ -342,6 +341,7 @@ lib_status softpc_platform_audio_shutdown(void)
     return LIB_STATUS_OK;
 }
 #else
+void softpc_platform_audio_reset(void) {}
 void softpc_standalone_audio_set_tone(ULONG frequency, ULONG duration)
 { UNUSED(frequency); UNUSED(duration); }
 lib_status softpc_platform_audio_start(void) { return LIB_STATUS_OK; }

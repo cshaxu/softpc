@@ -135,6 +135,10 @@ static lib_status fake_enqueue(lib_audio_pcm_stream *stream, const lib_i16 *samp
     ++enqueues;
     if (enqueues <= 2u) first_sample[enqueues - 1u] = samples[0];
     if (scenario == 3 && enqueues == 1u) test_request_stop();
+    if (scenario == 5) {
+        assert(frames == (enqueues == 1u ? 48u : 512u));
+        if (enqueues == 2u) test_request_stop();
+    }
     if (scenario == 1) {
         *accepted = 0u;
         return LIB_STATUS_IO_ERROR;
@@ -355,6 +359,35 @@ int main(void)
     softpc_speaker_worker(NULL, NULL);
     assert(enqueues == 5u && clears == 0u && flushes == 1u &&
         writable_waits == 1u && waits == 2u);
+
+    /* A finite onset must drain the already queued continuous request. */
+    scenario = 5;
+    clears = flushes = enqueues = waits = writable_waits = 0u;
+    softpc_speaker_request.frequency = 0u;
+    softpc_speaker_request.duration = 0u;
+    softpc_speaker_onset_pending = LIB_FALSE;
+    softpc_standalone_audio_set_tone(220u, 1u);
+    softpc_standalone_audio_set_tone(440u, INFINITE);
+    softpc_speaker_worker(NULL, NULL);
+    assert(enqueues == 2u && flushes == 1u && clears == 0u && waits == 2u);
+
+    /* Ordinary guest speaker-off must not erase an unheard onset. */
+    scenario = 0;
+    clears = flushes = enqueues = waits = writable_waits = 0u;
+    softpc_speaker_request.frequency = 0u;
+    softpc_speaker_onset_pending = LIB_FALSE;
+    host_timer2_waveform(0, 1360u, 1360u, 0, 1);
+    host_enable_timer2_sound();
+    host_disable_timer2_sound();
+    softpc_speaker_worker(NULL, NULL);
+    assert(enqueues == 1u && flushes == 1u && waits == 2u);
+
+    /* Cold/guest reset discards presentation requests from the old run. */
+    clears = flushes = enqueues = waits = writable_waits = 0u;
+    softpc_standalone_audio_set_tone(440u, INFINITE);
+    softpc_platform_audio_reset();
+    softpc_speaker_worker(NULL, NULL);
+    assert(enqueues == 0u && flushes == 1u && waits == 2u);
 
     assert(reports == 3u); /* Successful tones and normal cancellation are quiet. */
     for (fault = 1; fault <= 4; ++fault) {
