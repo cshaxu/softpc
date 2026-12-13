@@ -5398,3 +5398,39 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `fa90f5431c30c844952d3fb3d4ca3f3a3ac000567a32f8496b8f6f6ca62dc32d`. Existing INIs and snapshots unchanged.
 465 necessary, 131 pending, 93 restored, 6 excluded and 202 temporary identities.
 Next review checks V7 CPU addressing, display stride, pointers and preserved modes.
+
+## Round 111: VGA scanout
+
+Five sites in three files. Reverse separately on both CPUs.
+V7 mode E7 leaves the previous mode selected. Masking at the
+caller would discard the no-clear request. The pointer control
+misses pixel (8,6) and the pitch control fails when SR4 changes
+in V7 modes 66 through 69. Preserve sequential scanout independent
+of CPU addresses. Compat receives already scaled coordinates.
+
+The previous stride fixture injected the display bit. Program
+mode 13h, SR4 02, GC5 50 and CR13 40 through the actual ports.
+At start 49536 the XP stride control gives 160 and 32000 instead
+of 80 and 16000. At 49537 the XP wrap control misses the crossing.
+The previous two local corrections got those numbers right but
+still indexed choose_mode at 40h and 41h, selecting text on both
+CPUs. The plane pointer and painter need the same interpretation.
+
+Derive the existing display bit from CPU chain and shift mode at
+selection. Leave CPU memory access unchanged. The selected indices
+become 0 and 1. Check the first two scan rows and last pixel of
+the real 640 by 400 surface on both sides of the wrap. Leaving
+256 colors without changing odd/even restores stride 160. The
+separate synthetic matrix now supplies CPU chain, not a derived
+output. NTVDM64 has the earlier local predicates. Recommend the
+same port and graphics selection checks there. One new expression
+adjoins the existing sequential pitch fix. Two separate predicates
+are restored, a net reduction of one logical decision and two U0.
+
+Compat and other production outside the mirror unchanged. Tests +33/-1.
+479 paths, 83 different, +2714/-3326 in 801 U0 and 582 U3 give 6040 lines. Effective 795 U0, +2714/-2359 or 5073 lines. Down two U0 and three lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `1a2d2d73cdf875280ac16c9f3673b0240e2abd0553edf4a9b51666d9b48b160c`. Existing INIs and snapshots unchanged.
+468 necessary, 126 pending, 95 restored, 6 excluded and 202 temporary identities.
+Next review checks the CGA build boundary and text addressing.

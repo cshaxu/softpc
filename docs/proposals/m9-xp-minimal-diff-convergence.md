@@ -588,3 +588,7 @@ removes the duplicate refresh before presentation rebuild.
 Round 110 [BIOS DAC width](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-110-bios-dac-width)
 resets V7 DAC width during existing BIOS mode setup and restores
 the XP default table loader. V86 text height still requires guest reads.
+
+Round 111 [VGA scanout](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-111-vga-scanout)
+derives the display chain bit once and restores XP stride and
+wrap predicates. Exercise packed mode and CPU odd/even together.

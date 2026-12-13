@@ -2284,6 +2284,38 @@ static void verify_display_stride(void)
 {
     extern boolean choose_vga_display_mode(void);
     unsigned colour, chained, chain4, edge;
+    /* CPU odd/even does not double planar 256-color scanout. */
+    c_setAH(0); c_setAL(0x13); BIOS[0x42]();
+    outb(0x3c4, 6); outb(0x3c5, 0xea);
+    outb(0x3c4, 0xfc); outb(0x3c5, 0);
+    outb(0x3c4, 0xf6); outb(0x3c5, 0);
+    outb(0x3c4, 4); outb(0x3c5, 2);
+    outb(0x3ce, 5); outb(0x3cf, 0x50);
+    outb(0x3d4, 0x13); outb(0x3d5, 40);
+    assert(EGA_CPU.chain == CHAIN2 && get_256_colour_mode() && !get_chain4_mode());
+    for (edge = 0; edge < 2; ++edge) {
+        unsigned origin = 65536 - 80 * 200 + edge;
+        outb(0x3d4, 0x0c); outb(0x3d5, (half_word)(origin >> 8));
+        outb(0x3d4, 0x0d); outb(0x3d5, (half_word)origin);
+        choose_vga_display_mode();
+        assert(softpc_platform_presentation_is_graphics());
+        assert(paint_screen == nt_vga_med_graph_std);
+        unsigned char *surface = sc.ConsoleBufInfo.lpBitMap;
+        EGA_planes[origin * 4] = 0x4d;
+        EGA_planes[(origin + 80) * 4] = 0x3c;
+        EGA_planes[((origin + 15999) & 0xffff) * 4 + 3] = 0x7b;
+        (*update_alg.calc_update)();
+        assert(sc.PC_W_Height == 400 && sc.PC_W_Width == 640);
+        assert(surface[400 * 640 - 1] == 0x7b);
+        assert(EGA_CPU.chain == CHAIN2);
+        assert(surface[0] == 0x4d && surface[2 * sc.PC_W_Width] == 0x3c);
+        assert(get_offset_per_line() == 80);
+        assert(get_screen_length() == 80 * 200);
+        assert(!!get_screen_can_wrap() == edge);
+    }
+    outb(0x3ce, 5); outb(0x3cf, 0x10);
+    choose_vga_display_mode();
+    assert(get_memory_chained() && get_offset_per_line() == 160);
     /* Exercise the original mode selector, not a painter with a manually
        corrected stride. The same derived units govern length and wrap. */
     set_actual_offset_per_line(80);
@@ -2297,7 +2329,7 @@ static void verify_display_stride(void)
         set_screen_height(399);
         set_char_height(1);
         set_256_colour_mode(colour);
-        set_memory_chained(chained);
+        EGA_CPU.chain = chain4 ? CHAIN4 : chained ? CHAIN2 : UNCHAINED;
         set_chain4_mode(chain4);
         set_screen_start(EGA_PLANE_DISP_SIZE - 80 * 400 + edge);
         choose_vga_display_mode();

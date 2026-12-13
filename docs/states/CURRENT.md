@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P110 resets V7 DAC width during existing BIOS mode setup and restores
-the XP default table loader. V86 text height still requires guest reads.
+T102 S4 P111 derives the display chain bit once and restores XP stride and
+wrap predicates. Exercise packed mode and CPU odd/even together.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2715/-3328 in 803 U0 and 583 U3 give 6043 lines.
+479 paths, 83 different, +2714/-3326 in 801 U0 and 582 U3 give 6040 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-465 necessary, 131 pending, 93 restored, 6 excluded and 202 temporary identities.
+468 necessary, 126 pending, 95 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 91 U0 and 1208 lines below entry. P35 identifies six
+Raw totals are 93 U0 and 1211 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 797 U0, +2715/-2361 or 5076 lines.
-Next review checks V7 CPU addressing, display stride, pointers and preserved modes.
+after those exclusions is 795 U0, +2714/-2359 or 5073 lines.
+Next review checks the CGA build boundary and text addressing.
 
 ## Recent M9 Closures
 
