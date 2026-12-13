@@ -85,9 +85,5 @@ void softpc_ccpu_snapshot_capture_tlb(softpc_ccpu_tlb_state *state,
     uint8_t *page_index);
 int softpc_ccpu_snapshot_restore_tlb(const softpc_ccpu_tlb_state *state,
     const uint8_t *page_index);
-void softpc_ccpu_snapshot_capture_sas(softpc_ccpu_sas_state *state,
-    uint8_t *memory, uint8_t *page_types);
-void softpc_ccpu_snapshot_restore_sas(const softpc_ccpu_sas_state *state,
-    const uint8_t *memory, const uint8_t *page_types);
 
 #endif

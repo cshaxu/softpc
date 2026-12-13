@@ -6,9 +6,13 @@
 #include "mirror_types.h"
 #include "host_def.h"
 #include "cfpu_def.h"
+#include "host_gen.h"
+#include "sas.h"
+#include "ccpusas4.h"
 #include "c_reg.h"
 #include "c_debug.h"
 
+extern IU8 *memory_type;
 extern IU32 NpxLastSel, NpxLastOff, NpxFEA, NpxFDS, NpxFIP, NpxFOP, NpxFCS;
 extern BOOL POPST, DOUBLEPOP, UNORDERED, REVERSE;
 extern BOOL NPX_ADDRESS_SIZE_32, NPX_PROT_MODE, NpxException;
@@ -18,6 +22,11 @@ extern void setNpxControlReg(IU32), setNpxStatusReg(IU32);
 extern void getNpxStackRegs(FPSTACKENTRY *), setNpxStackRegs(FPSTACKENTRY *);
 extern IU32 softpc_ccpu_snapshot_delayed_npx_eip(void);
 extern void softpc_ccpu_snapshot_set_delayed_npx(IBOOL, IU32);
+
+static lib_u32 page_type_bytes_for(lib_u32 memory_bytes)
+{
+    return (memory_bytes + NOWRAP_PROTECTION) >> 12;
+}
 
 static int softpc_ccpu_archive_allocate(softpc_ccpu_archive *archive,
     lib_u32 memory_bytes, lib_u32 page_type_bytes)
@@ -67,14 +76,15 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
 
     if (archive == NULL) return 0;
     archive->valid = 0;
-    lib_memory_set(&sas, 0, sizeof(sas));
-    softpc_ccpu_snapshot_capture_sas(&sas, NULL, NULL);
-    if (sas.memory_bytes == 0u || sas.page_type_bytes == 0u ||
-        !softpc_ccpu_archive_allocate(archive, sas.memory_bytes,
-            sas.page_type_bytes))
+    sas.memory_bytes = Length_of_M_area;
+    sas.page_type_bytes = page_type_bytes_for(sas.memory_bytes);
+    sas.wrap_mask = SasWrapMask;
+    if (sas.memory_bytes == 0u || !softpc_ccpu_archive_allocate(archive,
+        sas.memory_bytes, sas.page_type_bytes))
         return 0;
-    softpc_ccpu_snapshot_capture_sas(&archive->sas, archive->memory,
-        archive->page_types);
+    archive->sas = sas;
+    lib_memory_copy(archive->memory, Start_of_M_area, sas.memory_bytes);
+    lib_memory_copy(archive->page_types, memory_type, sas.page_type_bytes);
     archive->registers.eax = c_getEAX(); archive->registers.ecx = c_getECX();
     archive->registers.edx = c_getEDX(); archive->registers.ebx = c_getEBX();
     archive->registers.esp = c_getESP(); archive->registers.ebp = c_getEBP();
@@ -146,8 +156,9 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     if (archive == NULL || !archive->valid || archive->memory == NULL ||
         archive->page_types == NULL || archive->tlb_page_index == NULL)
         return 0;
-    softpc_ccpu_snapshot_restore_sas(&archive->sas, archive->memory,
-        archive->page_types);
+    lib_memory_copy(Start_of_M_area, archive->memory, archive->sas.memory_bytes);
+    lib_memory_copy(memory_type, archive->page_types, archive->sas.page_type_bytes);
+    SasWrapMask = archive->sas.wrap_mask;
     c_setCPL(0);
     c_setCR0(archive->registers.cr0); c_setCR2(archive->registers.cr2); c_setCR3(archive->registers.cr3);
     c_setEAX(archive->registers.eax); c_setECX(archive->registers.ecx);
@@ -395,11 +406,10 @@ static lib_status snapshot_read_sas(softpc_ccpu_archive *archive,
        validate against the image's already checked machine configuration,
        never against the uninitialized live SAS globals.  This is the same
        page-type length the original SAS implementation derives. */
-    if (expected_memory_bytes > UINT32_MAX - 0x10020u ||
+    if (expected_memory_bytes > UINT32_MAX - NOWRAP_PROTECTION ||
         sas.memory_bytes == 0u || sas.page_type_bytes == 0u ||
         sas.memory_bytes != expected_memory_bytes ||
-        sas.page_type_bytes !=
-            ((expected_memory_bytes + 0x10020u) >> 12))
+        sas.page_type_bytes != page_type_bytes_for(expected_memory_bytes))
         return LIB_STATUS_INVALID_ARGUMENT;
     if (!softpc_ccpu_archive_allocate(archive, sas.memory_bytes,
         sas.page_type_bytes)) return LIB_STATUS_NO_MEMORY;

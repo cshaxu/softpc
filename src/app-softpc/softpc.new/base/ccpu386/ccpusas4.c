@@ -57,7 +57,6 @@
 #include <c_reg.h>
 #include <timer.h>
 #include <yoda.h>
-#include "snapshot.h"
 extern UTINY *host_sas_init IPT1(sys_addr, size);
 extern UTINY *host_sas_term IPT0();
 
@@ -138,36 +137,6 @@ GLOBAL PHY_ADDR  Length_of_M_area = 0;
 #line 139
 
 void	    (*temp_func) ();
-
-GLOBAL VOID
-softpc_ccpu_snapshot_capture_sas
-IFN3(
-   softpc_ccpu_sas_state *, state,
-   IU8 *, snapshot_memory,
-   IU8 *, snapshot_page_types
-)
-{
-   state->memory_bytes = (IU32)Length_of_M_area;
-   state->page_type_bytes = (IU32)((Length_of_M_area + NOWRAP_PROTECTION) >> 12);
-   state->wrap_mask = SasWrapMask;
-   if (snapshot_memory == NULL)
-      return;
-   memcpy(snapshot_memory, Start_of_M_area, state->memory_bytes);
-   memcpy(snapshot_page_types, memory_type, state->page_type_bytes);
-}
-
-GLOBAL VOID
-softpc_ccpu_snapshot_restore_sas
-IFN3(
-   const softpc_ccpu_sas_state *, state,
-   const IU8 *, snapshot_memory,
-   const IU8 *, snapshot_page_types
-)
-{
-   memcpy(Start_of_M_area, snapshot_memory, state->memory_bytes);
-   memcpy(memory_type, snapshot_page_types, state->page_type_bytes);
-   SasWrapMask = state->wrap_mask;
-}
 
 #ifndef EGATEST
 #define READ_SELF_MOD(addr)	   (SAS_MEM_TYPE)( memory_type[(addr)>>12] )

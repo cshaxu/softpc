@@ -17,6 +17,7 @@
 #include "ios.h"
 #include "ica.h"
 #include "cmos.h"
+#include "sas.h"
 #include "c_tlb.h"
 #include "c_debug.h"
 #include "quick_ev.h"
@@ -430,6 +431,29 @@ static void verify_pic_initialization_archive(void)
         assert(actual.adapter[adapter].imr == saved.adapter[adapter].imr);
     }
     assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
+}
+
+static void verify_sas_archive(softpc_machine *machine)
+{
+    softpc_ccpu_archive archive = {0};
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    for (unsigned wrap = 0; wrap < 2; ++wrap) {
+        sas_connect_memory(0x40000, 0x40fff, SAS_RAM);
+        sas_store(0x40000, 0x42 + wrap);
+        sas_connect_memory(0x40000, 0x40fff, SAS_ROM);
+        if (wrap) sas_enable_20_bit_wrapping();
+        else sas_disable_20_bit_wrapping();
+        assert(softpc_ccpu_archive_capture(&archive));
+        sas_connect_memory(0x40000, 0x40fff, SAS_RAM);
+        sas_store(0x40000, 0);
+        if (wrap) sas_disable_20_bit_wrapping();
+        else sas_enable_20_bit_wrapping();
+        assert(softpc_ccpu_archive_restore(&archive));
+        assert(sas_hw_at(0x40000) == 0x42 + wrap);
+        assert(sas_memory_type(0x40000) == SAS_ROM);
+        assert(!!sas_twenty_bit_wrapping_enabled() == wrap);
+    }
+    softpc_ccpu_archive_dispose(&archive);
 }
 
 static void verify_snapshot_archive(void)
@@ -1219,6 +1243,7 @@ int main(void)
     verify_stack_address_width();
     verify_cpu_side_state();
     verify_pic_initialization_archive();
+    verify_sas_archive(probe.machine);
     verify_snapshot_archive();
     verify_pit_archive();
     verify_controller_archives();

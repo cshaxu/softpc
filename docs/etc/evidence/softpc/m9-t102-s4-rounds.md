@@ -2070,3 +2070,47 @@ with temporary storage under the task build directory. Both publications match S
 INIs and snapshots unchanged.
 72 necessary, 816 pending, 9 restored and zero temporary identities.
 Next review covers the SAS snapshot sizing and two-pass capture.
+
+## Round 30: SAS archive
+
+Two ccpusas4.c sites. The original exports Start_of_M_area, Length_of_M_area,
+SasWrapMask and the memory_type pointer. The first three already have
+declarations in sas.h and ccpusas4.h. The archive declares the last with its
+actual IU8 pointer type. These are snapshot block copies only. Guest memory
+access continues through the original SAS routines.
+
+Restore #2 to XP and drop the snapshot include from #1. The archive was the
+sole caller. It used a null destination to request lengths, allocated or
+reused buffers, then queried all three fields again. A single sample now
+drives allocation and the two copies. Assignment follows allocation so reuse
+still compares the old lengths. A positive live size from the SAS allocator
+includes the XP NOWRAP_PROTECTION allowance for the map, so the derived map
+length cannot be zero. Decode retains its overflow and shape checks against
+the machine configuration before reading any buffers. It shares the sizing
+function and XP constant instead of two copies of 0x10020. Restore still
+copies RAM and page types, then sets the wrap mask. No format change.
+
+Both CPU test links were run with the P29 objects and private reduced objects.
+Capture the same archive twice, reusing buffers with different bytes and both
+A20 settings. Change a page from ROM to RAM, overwrite the byte and invert
+wrapping before restore. Current and candidate pass. Removing each restore
+copy or the wrap assignment separately fails the corresponding byte, type
+or wrapping assertion on both profiles. Checkpoint smoke now retains this case.
+
+#1 retains the two allocator declarations. Under both profile commands
+promoting implicit declarations to errors, removing either adds a diagnostic
+for that pointer-returning function, independent of existing LIM write
+diagnostics. The original callers cast the init result and compare the term
+result against NULL. Compat memory.c returns UTINY pointers. An implicit int
+is not the interface even on x86. NTVDM64 has no matching standalone archive
+or visible pair of declarations in its corresponding source. No duplicate
+declarations in SoftPC headers were found.
+
+Mirror -31, Compat +22/-16, other production unchanged, production net -25.
+Checkpoint test +25. 480 paths, 88 different, +3361/-3693 in 890 U0 and 611 U3 give 7054 lines.
+One U0 and 31 lines removed. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Both EXEs match SHA-256
+`a998fcacdb6260933f016f0b02dab2c4b91cec50f42eb93d705188df8195a5ec`.
+Existing INIs and snapshots unchanged.
+73 necessary, 814 pending, 10 restored and zero temporary identities.
+Next review covers TLB replacement cursor decoding and restore.

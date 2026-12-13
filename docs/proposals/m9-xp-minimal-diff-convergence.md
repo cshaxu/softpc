@@ -255,3 +255,8 @@ Round 29 [execution archive](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-2
 removes two snapshot functions and their dedicated declarations.
 The archive uses existing CPU interfaces. MOV SS demonstrates a deferred hit
 across a checkpoint. Large five passed on both test profiles with x86 release.
+
+Round 30 [SAS archive](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-30-sas-archive)
+removes the two-pass SAS query and both snapshot adapters.
+Capture and decoding now share XP page sizing. Both profiles verified with
+RAM, mapping and A20 controls. Full cached build and all test suites passed.

@@ -35,19 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P29 removes two snapshot functions and their dedicated declarations.
-The archive uses existing CPU interfaces. MOV SS demonstrates a deferred hit
-across a checkpoint. Large five passed on both test profiles with x86 release.
+T102 S4 P30 removes the two-pass SAS query and both snapshot adapters.
+Capture and decoding now share XP page sizing. Both profiles verified with
+RAM, mapping and A20 controls. Full cached build and all test suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3392/-3693 in 891 U0 and 612 U3 give 7085 lines.
+480 paths, 88 different, +3361/-3693 in 890 U0 and 611 U3 give 7054 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-72 necessary, 816 pending, 9 restored and zero temporary identities.
+73 necessary, 814 pending, 10 restored and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-S4 totals are three U0 and 166 lines below entry.
-Next review covers the SAS snapshot sizing and two-pass capture.
+S4 totals are four U0 and 197 lines below entry.
+Next review covers TLB replacement cursor decoding and restore.
 
 ## Recent M9 Closures
 
