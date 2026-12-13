@@ -707,3 +707,6 @@ preserves the drive change line and head position through media exchange and sna
 
 Round 141 [DMA stride](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-141-dma-stride)
 keeps word DMA lane order and the channel-three count port with two shorter loops.
+
+Round 142 [HDD continuation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-142-hdd-continuation)
+restores the active disk transfer and advances to the next sector before an inline callback.

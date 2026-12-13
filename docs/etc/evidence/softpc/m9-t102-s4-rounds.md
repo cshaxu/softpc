@@ -6495,3 +6495,48 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `d618718c2a9c2648d6363c7bc6ee9c31fac73d1c1baf1b8452805c1253ea1bae`. Existing INIs and snapshots unchanged.
 588 necessary, 4 pending, 107 restored, 6 excluded and 193 temporary identities.
 Next review checks HDD in-flight commands and sector completion.
+
+## Round 142: HDD continuation
+
+One frozen composite site in fdisk.c and the XP command bodies.
+P87 reproduced D2h instead of 50h after ten data words, an intervening
+two-sector command and restore. Reproduce again on both profiles.
+The XP controller has one activecmd, one sector buffer and one
+index. Each of three commands hid a function-static phase. Only
+START can select a new command. Share the XP phase variable at
+controller scope. The register path invokes activecmd on BRDY
+and CONTINUE. A Compat replay would reissue disk writes and IRQs.
+
+A register-based reconstruction passed the basic data cases,
+but could not distinguish write phases 1 and 4 or the failed
+and successful completions 10 and 11. Reset can change registers
+without starting a new command. Extend the existing command table
+to identify valid command and phase pairs. This avoids another
+serialized field or an independent validation table. Existing
+SCPW images hold IDs 0 and 9, unchanged and phase independent.
+Only active transfers need the newly assigned IDs.
+
+XP also requests fdisk_pause before setting phase 32. Compat
+uses zero delay and add_event invokes it immediately. Phase 30
+ignores CONTINUE, then fdisk_inb returns BUSY without polling
+the state machine. Put phase 32 first. The peer uses the XP order.
+Verify its backend delay before adopting this change.
+
+On SPC386 and SPC486, omitting phase restore loses the status
+after an interrupted read. Late phase assignment stalls even
+an uninterrupted two-sector read. Check the distinct A5 byte in
+sector two and the old and new halves of an interrupted write.
+The old write retains busy status. Complete a format after restore.
+The test uses a disposable overlay and also checks all table IDs.
+Mirror source +18/-20. Compat and other production unchanged.
+Tests +49/-2.
+479 paths, 83 different, +2587/-3274 in 804 U0 and 584 U3 give 5861 lines. Effective 798 U0, +2587/-2307 or 4894 lines.
+Initial integration 14/15. Compact console stage 16 received
+ipause and reported an unknown command. Second pass 14/15,
+standard console received nlpause. Origin of added input unresolved.
+Repeat the entire integration group without changing the build.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `c93dee3ba8ecaf2edbf20d2a5857c52a4a1c924443727f5237cddad1bcc4a252`. Existing INIs and snapshots unchanged.
+589 necessary, 3 pending, 107 restored, 6 excluded and 193 temporary identities.
+Next review checks cancellation and conversion bounds on the event queue.

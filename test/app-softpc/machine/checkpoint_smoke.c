@@ -873,7 +873,52 @@ static void verify_controller_archives(void)
         inw(0x1f0u, &data);
         assert(data == (i == 0u ? 0x5au : 0u));
     }
-    for (command = 0; command <= 9; ++command) {
+    /* Interrupt the transfer in the other read phase before restoring. */
+    for (unsigned count = 1; count <= 2; ++count) {
+        word data;
+        outb(0x1f2u, (half_word)count);
+        outb(0x1f3u, 3u);
+        outb(0x1f7u, 0x20u);
+        for (unsigned i = 0; i < 10; ++i) inw(0x1f0u, &data);
+        softpc_device_snapshot_capture_hdd(&hdd_restored);
+        for (unsigned i = 10; i < 256 * count; ++i) inw(0x1f0u, &data);
+        inb(0x1f7u, &value);
+        assert((value & 0x89u) == 0);
+        outb(0x1f2u, (half_word)(3 - count));
+        outb(0x1f3u, 3u);
+        outb(0x1f7u, 0x20u);
+        assert(softpc_device_snapshot_restore_hdd(&hdd_restored));
+        for (unsigned i = 10; i < 256; ++i) inw(0x1f0u, &data);
+        inb(0x1f7u, &value);
+        assert((value & 0x89u) == (count == 2 ? 8u : 0u));
+        if (count == 2) {
+            for (unsigned i = 0; i < 256; ++i) {
+                inw(0x1f0u, &data);
+                assert(data == (i == 0 ? 0xa5u : 0u));
+            }
+        }
+    }
+    for (unsigned op = 0x30u; op <= 0x50u; op += 0x20u) {
+        word data;
+        outb(0x1f2u, 1u);
+        outb(0x1f3u, 3u);
+        outb(0x1f7u, (half_word)op);
+        for (unsigned i = 0; i < 10; ++i) outw(0x1f0u, 0x1122u);
+        softpc_device_snapshot_capture_hdd(&hdd_restored);
+        for (unsigned i = 10; i < 256; ++i) outw(0x1f0u, 0x3344u);
+        assert(softpc_device_snapshot_restore_hdd(&hdd_restored));
+        for (unsigned i = 10; i < 256; ++i) outw(0x1f0u, 0x5566u);
+        inb(0x1f7u, &value);
+        assert(!(value & 0x89u));
+        outb(0x1f2u, 1u);
+        outb(0x1f3u, 3u);
+        outb(0x1f7u, 0x20u);
+        for (unsigned i = 0; i < 256; ++i) {
+            inw(0x1f0u, &data);
+            assert(data == (i < 10 ? 0x1122u : 0x5566u));
+        }
+    }
+    for (command = 0; command <= 15; ++command) {
         hdd_restored = hdd_saved;
         hdd_restored.active_command = command;
         assert(softpc_device_snapshot_restore_hdd(&hdd_restored));
@@ -882,7 +927,7 @@ static void verify_controller_archives(void)
     }
     hdd_restored.active_command = -1;
     assert(!softpc_device_snapshot_restore_hdd(&hdd_restored));
-    hdd_restored.active_command = 10;
+    hdd_restored.active_command = 16;
     assert(!softpc_device_snapshot_restore_hdd(&hdd_restored));
     assert(softpc_device_snapshot_restore_hdd(&hdd_saved));
 
@@ -1343,6 +1388,8 @@ int main(void)
     file = fopen("softpc-checkpoint-hdd.img", "wb");
     assert(file && fseek(file, 32L * 512L, SEEK_SET) == 0);
     assert(fputc(0x5a, file) == 0x5a);
+    assert(fseek(file, 33L * 512L, SEEK_SET) == 0);
+    assert(fputc(0xa5, file) == 0xa5);
     assert(fseek(file, 2016L * 512L - 1L, SEEK_SET) == 0);
     assert(fputc(0, file) == 0 && fclose(file) == 0);
     options.hard_disk_path = "softpc-checkpoint-hdd.img";

@@ -154,6 +154,10 @@ the saved configuration before stopping audio.
 Restore rebuilds the IRQ mask and cancels the saved completion before
 playback rearms from consumed samples. HDD restore
 derives both byte strides from guest heads and sectors per track.
+The HDD command ID identifies the active command and transfer phase.
+Reads, writes and formats share the controller's single sector buffer
+and one phase. Read completion enters the next-sector phase before
+the zero-delay callback can run.
 DSP restore derives the DMA count from the starting count and signed
 address progress modulo 65536. MIDI restore derives channel message
 length and remaining bytes from status and cursor.

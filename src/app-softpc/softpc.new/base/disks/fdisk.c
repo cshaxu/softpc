@@ -442,6 +442,7 @@ LOCAL void     (*dispatch[]) IPT1(int, state) =
  * command
  */
 LOCAL void     (*activecmd) IPT1(int, state);
+LOCAL int      s;
 
 /*
  * sector buffer variables
@@ -662,7 +663,6 @@ fdisk_pause IFN1(long, junk)
 LOCAL void
 rsector IFN1(int, state)
 {
-	static int      s;
 	long            offset;
 
 	if (state == START)
@@ -766,8 +766,8 @@ rsector IFN1(int, state)
 				 * crucial as reading the disk status
 				 * register deasserts the interrupt.
 				 */
-				add_q_event_i(fdisk_pause, HOST_FDISK_DELAY_1, 0);
 				s = 32;
+				add_q_event_i(fdisk_pause, HOST_FDISK_DELAY_1, 0);
 			}
 			return;
 		case 31:
@@ -796,7 +796,6 @@ rsector IFN1(int, state)
 LOCAL void
 wsector IFN1(int, state)
 {
-	static int      s;
 	long            offset;
 
 	if (state == START)
@@ -935,7 +934,6 @@ wsector IFN1(int, state)
 LOCAL void
 format IFN1(int, state)
 {
-	static int      s;
 
 	if (state == START)
 	{
@@ -1874,26 +1872,21 @@ GLOBAL VOID hda_init IFN0()
 	fdisk_reset();
 }
 
-LOCAL void (*const snapshot_active_commands[])() = {
-	NULL, restore, seek, rsector, wsector, format,
-	rverify, diagnose, setparams, bad
+LOCAL const struct {
+	void (*command)();
+	int phase;
+} snapshot_active_commands[] = {
+	{ NULL, 0 }, { restore, 0 }, { seek, 0 }, { rsector, 31 },
+	{ wsector, 11 }, { format, 3 }, { rverify, 0 }, { diagnose, 0 },
+	{ setparams, 0 }, { bad, 0 }, { rsector, 30 }, { rsector, 32 },
+	{ wsector, 1 }, { wsector, 4 }, { wsector, 10 }, { format, 1 }
 };
-
-LOCAL int
-snapshot_encode_active_command(command)
-void (*command)();
-{
-	int index;
-	for (index = 0; index < (int)(sizeof(snapshot_active_commands) /
-	                            sizeof(snapshot_active_commands[0])); ++index)
-		if (command == snapshot_active_commands[index]) return index;
-	return -1;
-}
 
 GLOBAL void
 softpc_device_snapshot_capture_hdd(state)
 softpc_device_hdd_state *state;
 {
+	unsigned index;
 	int drive;
 
 	for (drive = 0; drive < 2; ++drive) {
@@ -1909,7 +1902,11 @@ softpc_device_hdd_state *state;
 	state->sector_index = sectindx;
 	state->selected_drive = pseldrv == NULL ? -1 :
 		(pseldrv == &drives[0] ? 0 : 1);
-	state->active_command = snapshot_encode_active_command(activecmd);
+	for (index = 0; index < sizeof(snapshot_active_commands) / sizeof(snapshot_active_commands[0]); ++index)
+		if (snapshot_active_commands[index].command == activecmd &&
+		    (!snapshot_active_commands[index].phase || snapshot_active_commands[index].phase == s))
+			break;
+	state->active_command = index;
 }
 
 GLOBAL int
@@ -1936,7 +1933,8 @@ const softpc_device_hdd_state *state;
 	digipreg = state->digital_input_register;
 	sectindx = state->sector_index;
 	pseldrv = state->selected_drive < 0 ? NULL : &drives[state->selected_drive];
-	activecmd = snapshot_active_commands[state->active_command];
+	activecmd = snapshot_active_commands[state->active_command].command;
+	s = snapshot_active_commands[state->active_command].phase;
 	return TRUE;
 }
 
