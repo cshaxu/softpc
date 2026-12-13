@@ -618,6 +618,7 @@ void fla_outb IFN2(io_addr, port, half_word, value)
 	        fdc_command_block[fdc_command_count++] = value;
 	        if (fdc_command_count >= gfi_fdc_description[fdc_current_command].cmd_bytes)
 	        {
+		    fla_clear_int();
 	        /* n.b; the field 'dma_required' is a misnomer ... it
 	         * strictly should be 'data_required'
 	         */

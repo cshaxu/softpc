@@ -6580,3 +6580,41 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `0501e53c13696c9c926134449f7d9618307178143d1580703424af807af183ee`. Existing INIs and snapshots unchanged.
 591 necessary, 0 pending, 108 restored, 6 excluded and 193 temporary identities.
 Next review checks WinME media changes before non-DMA transfer.
+
+## Round 144: WinME floppy change after reset
+
+One command boundary in base/disks/fla.c, +1 mirror line. No Compat,
+snapshot or other production changes. The 22 added test lines drive
+the PIC and FDC ports. The P140 tests exercised GFI operations and DIR
+but missed the transition from a reset interrupt to a second IRQ6.
+
+Booted the 1 GiB WinME installation with 48 MiB and hard disk overlay,
+no initial floppy. Paused, inserted MPU401.IMG read-only, resumed and
+opened A: through guest input. The original controller raises IRQ6 on
+DOR 18h then 1Ch. WinME acknowledges the PIC without sending FDC
+Sense Interrupt Status. The controller still considers its line high.
+Recalibrate 07h cannot raise the next interrupt. The guest repeats
+07h at cylinder zero and DIR remains high with media present.
+Clearing the change flag on recalibration alone only moves the loop to
+READ ID 4Ah. That trial was discarded, including its test and binary.
+
+Reuse fla_clear_int once the complete command has arrived, before
+execution. This handles the old line and PIC request together. The
+separate Sense Interrupt Status and result read paths remain intact.
+On both SPC386 and SPC486 the old controller fails the second PIC
+acknowledgement and the new one returns vector 14 for both.
+With the original GFI, WinME now issues 08h, seeks 0 to 1 to 0, clears
+DIR by actual movement, reads IDs and sectors and displays MPU401.INF,
+MSMPU401.DRV, MSMPU401.VXD and README.TXT. No drive-specific workaround.
+A separate harness linked the uninstrumented release machine library.
+Opening A: while empty first displayed the Chinese insert prompt.
+Pause, insert read-only and resume dismissed it without another key
+and displayed all four files. Both runs used the machine API.
+The peer uses the NTVDM completion path and shares the line guard.
+Reproduce the reset sequence there before adopting the change.
+479 paths, 83 different, +2589/-3276 in 806 U0 and 587 U3 give 5865 lines. Effective 800 U0, +2589/-2309 or 4898 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `b40ad42be63dbce6ba8eefd6868bc7276c655f9e13d091f1997674d0306101e6`. Existing INIs and snapshots unchanged.
+591 necessary, 0 pending, 108 restored, 6 excluded and 193 temporary identities.
+Next review checks floppy non-DMA transfer and continuation.

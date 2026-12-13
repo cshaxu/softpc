@@ -713,3 +713,6 @@ restores the active disk transfer and advances to the next sector before an inli
 
 Round 143 [Queue cancellation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-143-queue-cancellation)
 uses the correct units when cancelling the head and restores the XP initial inverse.
+
+Round 144 [WinME floppy change after reset](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-144-winme-floppy)
+releases the previous FDC interrupt on acceptance of a complete command.

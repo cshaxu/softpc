@@ -11,6 +11,7 @@
 #include "xt.h"
 #include "bios.h"
 #include "ios.h"
+#include "ica.h"
 #include "fla.h"
 #include "gfi.h"
 #include "cmos.h"
@@ -209,6 +210,25 @@ static void fdc_write(unsigned char value)
     outb(DISKETTE_DATA_REG, value);
 }
 
+static void check_reset_recalibrate(void)
+{
+    IU32 hook = 0;
+    half_word mask;
+    inb(0x21u, &mask);
+    ica0_post();
+    outb(0x21u, 0xbfu);
+    outb(DISKETTE_DOR_REG, 0x18u);
+    outb(DISKETTE_DOR_REG, 0x1cu);
+    assert(ica_intack(&hook) == 14);
+    outb(0x20u, 0x66u);
+    /* WinME skips Sense Interrupt Status between reset and recalibration. */
+    fdc_write(FDC_RECALIBRATE);
+    fdc_write(0u);
+    assert(ica_intack(&hook) == 14);
+    outb(0x20u, 0x66u);
+    outb(0x21u, mask);
+}
+
 static void fdc_drain_data_result(void)
 {
     unsigned char status = 0u;
@@ -294,6 +314,8 @@ int main(void)
     assert(softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
         SOFTPC_MACHINE_OK);
     assert(byte == 0x5au);
+
+    check_reset_recalibrate();
 
     /* Swap without ejecting. The head stays on track 1 across the swap. */
     put_c8_cmd(format_command, FDC_SEEK);
