@@ -28,12 +28,11 @@ M9 T102 S4 is active. The owner accepted and closed
 
 ## Current Technical Baseline
 
-T102 S4 P6 restores two XP BIOS conditions by correcting the existing host
-BOP offset to zero. Reset assembly is identical in both profiles; SCPA is unchanged.
+T102 S4 P7 unifies the PIC legacy-map exclusion with NTVDM64's CCPU condition.
+Complete assembly controls are identical in both profiles; SCPA is unchanged.
 Full cached x86 build and repeat, both CPU profiles, publication, 183 units,
-all 15 integrations and 17 checks passed. The interrupted repeat was restarted
-after verifying no remaining process. Four checks needed a stale Node tool-path
-cache refresh and rerun; stale EXE timestamp rejection passed.
+and 17 checks passed, with stale EXE timestamp rejection. P6 remains the latest
+full 15-integration result; P7 required no new integration for identical code.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
@@ -41,11 +40,11 @@ Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 480 paths, 89 different, +3523/-3719 in 895 U0 and 615 U3: 7242 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 21 necessary and 874 pending body points. Outside the inherited body statistic,
-four conditional records are restored (eight directive lines), ten remain pending.
-P6 adds one body point/two lines and removes two condition points/four lines;
-the combined reduction is one actual adaptation point/two lines, not a body decrease.
+four conditional records are restored (eight directive lines), one is necessary
+and nine remain pending. P7 changes no XP diff totals; it unifies a necessary
+condition. P6's combined reduction was one actual adaptation point/two lines.
 S4 body totals are nine lines lower and one point higher than entry; no exclusion
-is claimed. Next: unify the proved equivalent PIC condition with the peer,
+is claimed. Next: paired restoration of the original PPI host callbacks,
 then remaining conditional contracts and initialization/validation candidates.
 
 ## Recent M9 Closures

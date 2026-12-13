@@ -450,3 +450,63 @@ Published EXE SHA-256:
 
 Next: implement the common PIC condition and verify the remaining conditional
 contracts. The whole mirror remains under audit; no final scan or closure is claimed.
+
+## Round 7 common PIC condition
+
+Completed supplementary `base/inc/ica.h@87`: replace the nested CPU_40 exclusion
+with the peer's `#if !defined(CPU_30_STYLE) && !defined(CCPU)` at the original
+condition. The frozen record retains its starting identity and condition text;
+this paragraph traces its current placement. Original diagnostic controls are
+retained. NTVDM64 is unchanged.
+
+The actual CPU dispatcher uses CPU_HW_INT=2 from cpuint_c.h; legacy ica.h
+defines the same name as the bit index 0. Restoring that legacy branch makes
+c_main.c's hardware-event case collide with CPU_HW_RESET=0, as demonstrated by
+real compile failures in both profiles in round 6. The hardware acknowledgement
+regression enters through actual host_set_hw_int and consumes/distributes
+vectors -1, 0 and 255, so an integer cast or renamed private caller constant is
+not a valid replacement for the shared contract. Changing include order cannot
+make a macro and distinct enum of the same name coexist at the consumer.
+Removing the header would lose the PIC declarations and require new copies;
+defining CPU_30_STYLE selects an explicitly unsupported host CPU branch.
+
+The combined expression excludes precisely the CCPU legacy-map conflict without
+a new macro, wrapper, state or dispatch path. Every actual compile-command entry
+was checked: none defines only one of CCPU and CPU_40_STYLE. Consequently the
+replacement also covers test consumers with neither symbol. The whole-unit
+assembly controls in round 6 compared both current/combined forms for c_main.c
+and platform.c under both profiles and were byte-identical. This completes the
+minimum single-condition form and aligns the common repair with NTVDM64.
+
+Also investigated `base/keymouse/ppi.c@157`, which remains pending. Private
+archives restored only its NTVDM condition, then ran the existing sound_smoke
+on both CPUs. Current passes; restored fails at `PpiState != FALSE` after the
+actual boot program writes PIT channel 2 and PPI port 61h. This is a completed
+missing-notification result, not an audio-device timeout. The same fixture tests
+PCM delivery, while audio_lifecycle alone tests only opening/closing the sink.
+The original non-NT branch separately calls host_enable_timer2_sound and
+host_disable_timer2_sound on SPKRDATA transitions. That deleted block must be
+included in a coordinated-restoration candidate before deciding the notification
+adaptation is irreducible. Gate-only transitions, reset, and snapshot restoration
+must be checked too; a failure from dropping only the post-gate notification is
+not enough to rule out the alternative. No PPI production source changed here.
+
+Reviewed two conditions in two files, completing one and leaving the other
+explicitly pending. This round reduces zero XP body points/lines and zero
+conditional adaptation points/lines: combining a two-line added guard into a
+one-line replacement still costs two changed lines against XP. Physical source
+is +1/-3 in one header; that source-size change is not reported as mirror-diff
+savings. Compat, other non-mirror production and tests have zero code change.
+The body projection remains 480 paths, 89 differing, 895 U0, 615 U3,
++3523/-3719 = 7242 lines, with 21 necessary and 874 pending body identities.
+Supplementary conditions: four restored, one necessary, nine pending.
+
+Small five passed: full cached x86 build and repeat, stale EXE timestamp
+rejection, both publications, 183 units and 17 checks, zero skips. Existing
+SPC386/SPC486 acknowledgement and IRQ tests pass. P6 remains the latest full
+15-integration run; no new integration is needed for identical compiled code.
+Both user INIs retain their pre-run hashes. Published EXE SHA-256:
+`77eccbf62ed4f169db1ad09b0ff72731bf6f0bd4d39a0a985a7b8add039dac0c`.
+
+Next: paired original PPI callbacks and the full speaker state sequence, then
+the remaining conditional contracts. No final no-reduction scan is claimed.

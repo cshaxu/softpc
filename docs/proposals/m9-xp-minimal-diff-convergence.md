@@ -112,3 +112,9 @@ restores two conditions through the existing host constant. Body totals increase
 one point/two lines; condition differences decrease two points/four lines.
 The explicit new body identity succeeds the two restored conditions. Next:
 implement the verified common PIC conditional shape and continue remaining guards.
+
+Round 7: [common PIC condition](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-7-common-pic-condition)
+unifies the necessary shared exclusion, with no XP body or conditional diff
+saving. Four conditions are restored, one necessary, nine pending. The partial
+PPI negative control leads to a coordinated original-callback investigation,
+not a conclusion that its current adaptation is irreducible.
