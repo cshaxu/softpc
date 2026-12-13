@@ -483,7 +483,7 @@ static	void	paint_records IFN3(int, start_rec, int, end_rec, int, alignment)
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
-#define get_char_attr(unsigned_long_ptr)     (((*(unsigned_long_ptr)) & 0xffff))
+#define get_char_attr(cell)     ((*(cell))[0])
 #endif
 
 #ifdef EGG
@@ -501,20 +501,20 @@ static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
 	register	int	offset,cur_y;
 	register	int	char_height=get_host_char_height();
 	register	int	opl=get_offset_per_line();
-	register	IU32	*from;
+	register	USHORT	(*from)[4];
 	register	USHORT	*to;
 
 	for(i=start_line,offset=0,cur_y=start_line*char_height; i<end_line;
 						i++,offset += opl, cur_y += char_height )
 	{
 		to = (USHORT *) &vcopy[offset];
-		from = (IU32 *) &planes[(offset<<2)];
-		for(j=0;j<shorts_per_line;j++,from+=2)
+		from = (USHORT (*)[4]) &planes[(offset<<2)];
+		for(j=0;j<shorts_per_line;j++)
 		{
-			if(*to++ != get_char_attr(from))
+			if(*to++ != get_char_attr(from++))
 			{
-				to--;
-				for(k=shorts_per_line-1-j;*(to+k) == get_char_attr(from+(k<<1));k--)
+				to--;from--;
+				for(k=shorts_per_line-1-j;*(to+k) == get_char_attr(from+k);k--)
 					;
 
 				/*
@@ -791,7 +791,7 @@ void	ega_wrap_split_text_update IFN0()
 		else
 		{
 			to = (USHORT *) &video_copy[screen_start >> 1];
-			from = (USHORT * ) get_chain2_screen_ptr(screen_start);
+#line 880
 			limit = (split_line * get_offset_per_line()) >> 1;
 
 			for( i = 0; i < limit; i++ )
@@ -1155,7 +1155,7 @@ void ega_text_update IFN0()
 		dirty_curs_y = get_cur_y();
 
 		dirty_curs_offs = screen_start+dirty_curs_y * (get_offset_per_line()<<1) + (dirty_curs_x<<2);
-		attr = *(get_chain2_screen_ptr(dirty_curs_offs + 1));
+		attr = *(get_screen_ptr(dirty_curs_offs + 1));
 
 		host_paint_cursor( dirty_curs_x, dirty_curs_y, attr );
 	}

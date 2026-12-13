@@ -359,3 +359,7 @@ and failed park during DMA. All suites passed.
 Round 53 [Archive park](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-53-archive-park)
 reuses PCM park on snapshot restore and avoids applying restored
 voice gain twice. All suites passed.
+
+Round 54 [CHAIN2 text](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-54-chain2-text)
+restores XP dirty-cell traversal and cursor attribute fetch and
+removes a duplicate page assignment. All suites passed.

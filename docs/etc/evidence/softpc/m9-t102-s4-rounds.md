@@ -3108,3 +3108,68 @@ and 17 checks passed. Both publications match SHA-256
 `56ec152b4a3a4232fe0f4add8e55c6416d8113cacf8714cc96e9d5e9d947574f`. Existing INIs and snapshots unchanged.
 165 necessary, 702 pending, 24 restored, 6 excluded and zero temporary identities.
 Next review covers CHAIN2 text geometry and dirty-line stride.
+
+## Round 54: CHAIN2 text
+
+27 frozen sites in gfx_updt.c, #19 through #45. vga_mode.c registers
+normal, split, wrap and wrap-split handlers. vga_prts.c updates the
+start on CRTC 0C/0D writes and checks for crossing into wrap. Moving
+back below the boundary need not reselect the handler immediately.
+Preserve both crossing and noncrossing paths. Plane selection can
+start at EGA_planes or EGA_planes+2. nt_text copies a cell every eight
+bytes and steps rows by four times logical pitch. XP assumes four
+bytes per cell. Correcting only the final painter cannot repair a
+missed change, a stale shadow or a redundant repaint. Compacting
+storage in Compat would duplicate the shadow or conflict with actual
+CHAIN2 writes and plane selection. NTVDM64 uses the earlier explicit
+forward and reverse scaling and could adopt this representation after
+checking its own plane and text consumers.
+
+For #19-21 retain three adaptations but reduce ten lines to six.
+The comparison now names a cell as four USHORTs at the declaration
+and row pointer. The existing accessor reads word zero. No wider or
+unaligned load, hidden offset arithmetic or new macro. The XP loop,
+postincrement, backstep and tail scan are verbatim. The three live
+differences are accessor, type and row start. Restoring all XP scan
+lines, halving the row displacement alone or halving the cell stride
+alone repaints unchanged rows on both profiles.
+
+For #22-23, #25-40 and #42-44 restore each XP site independently.
+The original uniform plane fill and a first attempt repeating every
+256 cells masked some wrong page choices. Encode both halves of the
+cell number. Now every individual reversal fails. Full copies mismatch
+the character or attribute. Incremental scans miss the first changed
+character or last attribute, or repaint unchanged cells. For #39 a
+complete repaint happened to repair the shadow. Count painted rows
+to distinguish it from the one changed row. For #28 the initial
+pointer already has the correct page. Nothing advances it on the
+noncrossing path. Delete the reassignment and retain the next XP line
+number 880. Both CPU profiles pass the combined full and incremental
+tests for both plane pairs. No speed claim.
+
+For #24 a runtime pass with an unprototyped callback is inconclusive.
+With the real nt_text five-integer signature visible at the call, XP
+fails compilation on both targets. Height controls clipping and row
+iteration. The single-cell erase needs height one. In contrast #45
+passes an attribute to nt_paint_cursor. platform.c installs only
+nt_video_funcs. Preprocessing both targets removes the sole trace use.
+The cursor sink only moves the cursor. Restore XP despite its different
+attribute address. This does not change text painting. NTVDM64 should
+check its own cursor sink and diagnostics before matching.
+
+For #41 CRTC 13 accepts zero, making the row divisor zero. A 256-row
+pitch of 512 and start one reaches byte 131074 despite the last
+visible word fitting. Conversely 512 rows at pitch 256 and 160 columns
+fit the 131072-byte shadow but the last visible row exceeds the plane.
+769 rows at pitch 160 fit both byte limits but exceed dirty[768].
+Keep all four conditions. The register fixture adds the zero and
+full-copy-only cases. A host clip would run after the reads.
+
+Mirror +9/-9 including line control. Compat and other production
+unchanged. Tests +67/-3. File 105/376 to 104/369.
+480 paths, 88 different, +3217/-3511 in 871 U0 and 610 U3 give 6728 lines. Effective 865 U0, +3217/-2544 or 5761 lines. One fewer U0 and seven fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`d2930a513546cccad76062154f1881952a774a4d755d436a1bfd42b1aee82c37`. Existing INIs and snapshots unchanged.
+191 necessary, 675 pending, 25 restored, 6 excluded and zero temporary identities.
+Next review covers CHAIN2 CGA graphics full and partial bank traversal.

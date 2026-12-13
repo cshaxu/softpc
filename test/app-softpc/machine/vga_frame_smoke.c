@@ -2364,9 +2364,66 @@ static void text_geometry_paint(int offset, int x, int y, int width, int height)
     if (width != 2) ++text_geometry_paints;
 }
 
+static void verify_chain2_text_shadow(void)
+{
+    void (*updates[])(void) = { ega_text_update, ega_split_text_update,
+        ega_wrap_text_update, ega_wrap_split_text_update, ega_wrap_split_text_update };
+    void (*saved_paint)() = paint_screen;
+    unsigned char *saved = get_screen_ptr(0);
+    int split = EGA_GRAPH.screen_split.as_word, visible = is_cursor_visible();
+    assert(get_screen_start() == 0 && get_offset_per_line() == 160);
+    set_screen_split((10 * get_char_height() >> EGA_GRAPH.multiply_vert_by_two) - 1);
+    paint_screen = (void (*)())text_geometry_paint;
+    for (unsigned pair = 0; pair <= 2; pair += 2)
+    for (unsigned mode = 0; mode < 5; ++mode) {
+        unsigned page = mode == 4 ? 65536 - 160 : 2048;
+        set_screen_start(page);
+        set_cursor_visible(mode == 0);
+        unsigned char *planes = EGA_planes + pair;
+        set_screen_ptr(planes);
+        lib_memory_set(video_copy, 0, 0x20000);
+        for (unsigned i = 0; i < 65536; ++i) {
+            planes[i * 8] = (unsigned char)(i + 1);
+            planes[i * 8 + 1] = (unsigned char)((i >> 8) ^ 7);
+        }
+        setVideodirty_total(1501);
+        updates[mode]();
+        for (unsigned i = 0; i < 2000; ++i) {
+            unsigned cell = mode == 4 ? (page + i) % 65536 :
+                (mode & 1) && i >= 800 ? i - 800 : page + i;
+            assert(video_copy[cell * 2] == planes[cell * 8]);
+            assert(video_copy[cell * 2 + 1] == planes[cell * 8 + 1]);
+        }
+        unsigned first = page + 81, last = page + 158;
+        planes[first * 8] ^= 1;
+        planes[last * 8 + 1] ^= 2;
+        if (mode == 4) {
+            text_geometry_paints = 0;
+            setVideodirty_total(1);
+            ega_wrap_text_update();
+            assert(text_geometry_paints == 1);
+            assert(video_copy[first * 2] == planes[first * 8]);
+            planes[first * 8] ^= 4;
+        }
+        setVideodirty_total(1);
+        updates[mode]();
+        assert(video_copy[first * 2] == planes[first * 8]);
+        assert(video_copy[last * 2 + 1] == planes[last * 8 + 1]);
+        text_geometry_paints = 0;
+        setVideodirty_total(1);
+        updates[mode]();
+        assert(!text_geometry_paints);
+    }
+    paint_screen = saved_paint;
+    set_cursor_visible(visible);
+    set_screen_split(split);
+    set_screen_start(0);
+    set_screen_ptr(saved);
+}
+
 static void verify_text_geometry_capacity(softpc_machine *machine)
 {
-    const unsigned rows[] = {25, 400, 768, 769, 400, 400, 512};
+    const unsigned rows[] = {25, 400, 768, 769, 400, 400, 512, 256, 25};
 
     for (unsigned i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
         half_word protect, overflow;
@@ -2394,6 +2451,11 @@ static void verify_text_geometry_capacity(softpc_machine *machine)
             } else if (i == 5) {
                 outb(0x3d4, 0x0c); outb(0x3d5, 0x9c);
                 outb(0x3d4, 0x0d); outb(0x3d5, 0x40);
+            } else if (i == 7) {
+                outb(0x3d4, 0x13); outb(0x3d5, 128);
+                outb(0x3d4, 0x0d); outb(0x3d5, 1);
+            } else if (i == 8) {
+                outb(0x3d4, 0x13); outb(0x3d5, 0);
             } else {
                 outb(0x3d4, 1); outb(0x3d5, 159);
                 outb(0x3d4, 0x13); outb(0x3d5, 64);
@@ -2401,9 +2463,10 @@ static void verify_text_geometry_capacity(softpc_machine *machine)
         }
         host_timer_event(); host_timer_event();
         assert(get_chars_per_line() == (i == 0 ? 161 : i == 6 ? 160 : 80));
-        assert(get_screen_length() / get_offset_per_line() == (int)rows[i]);
+        if (i == 8) assert(!get_offset_per_line());
+        else assert(get_screen_length() / get_offset_per_line() == (int)rows[i]);
         assert(get_display_disabled() == 0);
-        assert(get_screen_start() == (i == 5 ? 40000 : 0));
+        assert(get_screen_start() == (i == 5 ? 40000 : i == 7 ? 1 : 0));
         void (*saved_paint)() = paint_screen;
         paint_screen = (void (*)())text_geometry_paint;
         text_geometry_paints = 0;
@@ -2446,6 +2509,7 @@ int main(void)
     assert(bits != NULL && info != NULL);
     assert(width == 1280u && height == 768u);
     verify_text_geometry_capacity(machine);
+    verify_chain2_text_shadow();
     verify_text_stride();
     verify_text_clear();
     verify_text_scroll_fallback();
