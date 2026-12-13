@@ -503,8 +503,8 @@ static void verify_snapshot_archive(void)
     assert(decoded.execution.debug_exception_pending == 1u);
     assert(decoded.execution.debug_registers[7] ==
         image.ccpu.execution.debug_registers[7]);
-    assert(decoded.tlb.entries[0][0].linear_page ==
-        image.ccpu.tlb.entries[0][0].linear_page);
+    assert(lib_memory_compare(decoded.tlb.entries, image.ccpu.tlb.entries,
+        sizeof(decoded.tlb.entries)) == 0);
     assert(decoded.fpu.control == image.ccpu.fpu.control);
     assert(decoded.sas.memory_bytes == image.ccpu.sas.memory_bytes);
     assert(lib_memory_compare(decoded.memory, image.ccpu.memory,

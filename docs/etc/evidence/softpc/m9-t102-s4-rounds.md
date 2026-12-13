@@ -943,3 +943,74 @@ scans are declared finished. S4 and T102 remain active.
 Owned scratch and migration backups were removed after all jobs terminated.
 The global cleanup check still reports the unowned winme-setup-investigation
 directory, which is preserved; no global residue pass or task closure is claimed.
+
+## Round 13: TLB copied-slot layout
+
+One existing c_tlb.c snapshot body point is partially reduced. The original
+TLB_ENTRY consists of linear address, physical address, valid, dirty and mode,
+in that order. Compat's copied slot placed mode before valid/dirty, requiring
+two nested field-by-field copy loops. The supported x86 ABI represents all five
+fields as four-byte scalars; the entry is 20 bytes with the same array stride.
+The incompatibility is in our copied structure, not an XP machine algorithm.
+
+The candidate reorders the Compat fields to the original slot layout and uses
+memcpy for capture and installation. It does not move the loops elsewhere,
+add another structure, copy host pointers or change the original TLB layout.
+The disk writer/reader remain unchanged and continue encoding named fields
+explicitly in their previous order. SCPB and both existing snapshot files
+remain unchanged; this internal C ABI adjustment requires no format migration.
+
+Independent current/candidate archives in both CPU profiles use real MOV_TR
+operations to fill all 32 slots. Linear and physical pages are unique; valid,
+dirty and permission fields vary independently. Capture is checked against
+those independently calculated values, then the original TLB is flushed and
+restored. Original test-register lookups confirm each physical page and set.
+The subsequent copied slots, replacement cursor, fast addresses and page index
+equal the captured state. The strengthened permanent CPU-profile regression
+performs these same operations. The full-image codec regression now compares
+all copied TLB entries rather than one address field.
+
+A private wrapper exposes only the existing static production TLB writer to
+the experiment. It is not a production entry or replacement serializer. For
+both current/candidate and both profiles, the actual writer emits identical
+1184-byte canonical data, SHA-256
+`bc6da9ba2f77abe6aae4cb2c00efcc60132eee25d5bbf803a39e851cff68b56d`.
+The initial exploratory data correlated valid and dirty; it was strengthened
+before acceptance so a swapped pair could not pass unnoticed. An initial
+candidate script selected the inner loop boundary incorrectly and did not
+compile; the bounded source edit was corrected before the reported controls.
+Neither exploratory result supplies the final equivalence claim.
+
+The copied structure documents its original-slot ABI. No additional runtime
+validation, temporary conversion buffer or alternative implementation is added.
+This proof applies to the actual SPC386/SPC486 x86 builds, not an unspecified
+future host ABI. NTVDM64 has no corresponding SoftPC snapshot adapter to align;
+its original TLB layout remains the same read-only reference shape.
+
+Fast-cache field deletion is not inferred from successful copying. The original
+test-register write path can clear a fast index without creating a new one, and
+slow entries can survive guest page-table edits. Rebuilding or dropping that
+state therefore needs an independent behavioral/minimum review. The next_set
+range check is likewise retained; there is no duplicate decoder check proven
+by this round. The frozen point remains pending with a partial-reduction note.
+
+Full projection: 480 paths, 88 different, 891 U0, 612 U3,
++3447/-3707 = 7154 lines. One point was investigated; zero net points and 22
+lines removed. The remaining 33-line body is not declared irreducible.
+Body identities remain 25 necessary, 866 pending, six restored; conditional
+identities remain twelve restored/two necessary. Temporary retention is zero.
+S4 cumulative body reduction is three points/97 lines with unchanged accounting.
+Four code/test paths change +50/-29 (net +21): mirror +4/-26, Compat header
++2/-1 (net +1, including its ABI comment), two test paths +44/-2 (net +42).
+Physical test/source size is not substituted for the XP difference result.
+
+Large five passed: full cached build/repeat, stale EXE rejection, 183 units,
+15 integrations, 17 checks and both publications. Published EXE SHA-256:
+`ba0a585297e71494d293e1ac63796622238f9b82f942b74bb5a88e835158156c`.
+Both INIs and both existing SCPB images keep their pre-run hashes. A later
+unrelated platform.c clock edit appeared after EXE generation; it is preserved
+and excluded from this commit. The current source tree therefore includes work
+not covered by this delivery, and no claim of whole-worktree qualification is
+made. The next group continues fast-cache and remaining snapshot field proofs.
+Owned scratch was removed. The global residue check still names the unowned
+winme-setup-investigation directory; it is preserved, not claimed as cleaned.

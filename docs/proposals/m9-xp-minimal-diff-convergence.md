@@ -150,3 +150,10 @@ local-breakpoint update. Both-profile actual TSS and full-archive controls
 precede implementation. Large-five verification and offline SCPB migration pass.
 Net body reduction is one point/40 lines; non-mirror production decreases 62
 lines. Next: remaining TLB and CPU snapshot field proofs.
+
+Round 13: [TLB copied-slot layout](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-13-tlb-copied-slot-layout)
+removes two field-copy loops after fixing Compat's internal field ordering.
+Actual register controls and canonical-byte comparisons pass both profiles.
+Large-five verification passes without changing SCPB or existing snapshots.
+The point remains partially reviewed: 22 lines removed, remaining fast-cache
+and field-minimum questions still pending. Next: those independent state proofs.

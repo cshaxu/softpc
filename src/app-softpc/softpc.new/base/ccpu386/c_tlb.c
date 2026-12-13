@@ -130,19 +130,7 @@ IFN2(
    IU8 *, snapshot_page_index
 )
 {
-   IU32 set, entry;
-
-   for (set = 0; set < NR_TLB_SETS; set++) {
-      for (entry = 0; entry < NR_TLB_ENTRIES; entry++) {
-         TLB_ENTRY *source = &tlb[set][entry];
-         softpc_ccpu_tlb_entry_state *target = &state->entries[set][entry];
-         target->linear_page = source->la;
-         target->physical_page = source->pa;
-         target->mode = source->mode;
-         target->valid = source->v;
-         target->dirty = source->d;
-      }
-   }
+   memcpy(state->entries, tlb, sizeof(tlb));
    memcpy(state->next_set, next_set, sizeof(next_set));
    memcpy(snapshot_page_index, page_index, sizeof(page_index));
    memcpy(state->page_address, page_address, sizeof(page_address));
@@ -155,19 +143,9 @@ IFN2(
    const IU8 *, snapshot_page_index
 )
 {
-   IU32 set, entry;
+   IU32 entry;
 
-   for (set = 0; set < NR_TLB_SETS; set++) {
-      for (entry = 0; entry < NR_TLB_ENTRIES; entry++) {
-         const softpc_ccpu_tlb_entry_state *source = &state->entries[set][entry];
-         TLB_ENTRY *target = &tlb[set][entry];
-         target->la = source->linear_page;
-         target->pa = source->physical_page;
-         target->mode = source->mode;
-         target->v = source->valid;
-         target->d = source->dirty;
-      }
-   }
+   memcpy(tlb, state->entries, sizeof(tlb));
    for (entry = 0; entry < NR_TLB_ENTRIES; entry++) {
       if (state->next_set[entry] >= NR_TLB_SETS)
          return FALSE;

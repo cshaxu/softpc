@@ -28,23 +28,23 @@ M9 T102 S4 is active. The owner accepted and closed
 
 ## Current Technical Baseline
 
-T102 S4 P12 removes the duplicate breakpoint-table snapshot. The original
-rebuild entry now follows task-switch local-enable clearing and snapshot
-register installation. Actual TSS and complete-archive controls pass both CPU
-profiles. Full cached build/repeat, publication, 183 units, all 15 integrations
-and 17 checks passed with stale EXE rejection. Both INIs are unchanged; the two
-existing snapshots were independently validated and migrated to SCPB.
+T102 S4 P13 aligns the copied TLB slot with the original layout and removes
+two field-copy loops. Both CPU profiles pass actual 32-slot register capture/
+restore controls; the unchanged serializer produces identical canonical bytes.
+Full cached build/repeat, publication, 183 units, all 15 integrations and 17
+checks passed with stale EXE rejection. INIs and existing SCPB snapshots retain
+their hashes. Another session's later platform.c change is excluded from P13.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3469/-3707 in 891 U0 and 612 U3: 7176 lines.
+480 paths, 88 different, +3447/-3707 in 891 U0 and 612 U3: 7154 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 25 necessary, 866 pending and six restored body identities. Outside the inherited
 body statistic, twelve conditional records are restored (24 directive lines),
-two are necessary and none remain pending. P12 removes one net body point/40
-lines; non-mirror production net is -62 lines. S4 body totals are three points/75
-lines lower than entry; no new exclusion is claimed as a saving. Next: continue
+two are necessary and none remain pending. P13 removes 22 body lines with no
+point-count change; non-mirror production net is +1 comment line. S4 body totals
+are three points/97 lines lower than entry; no new exclusion is claimed. Next: continue
 TLB fast-cache and other snapshot-field minimum proofs, then remaining validation.
 
 ## Recent M9 Closures

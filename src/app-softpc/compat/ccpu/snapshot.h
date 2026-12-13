@@ -45,12 +45,13 @@ typedef struct softpc_ccpu_execution_state {
     uint32_t debug_exception_pending;
 } softpc_ccpu_execution_state;
 
+/* Copied fields follow the original x86 TLB slot; disk encoding is explicit. */
 typedef struct softpc_ccpu_tlb_entry_state {
     uint32_t linear_page;
     uint32_t physical_page;
-    uint32_t mode;
     uint32_t valid;
     uint32_t dirty;
+    uint32_t mode;
 } softpc_ccpu_tlb_entry_state;
 
 typedef struct softpc_ccpu_tlb_state {

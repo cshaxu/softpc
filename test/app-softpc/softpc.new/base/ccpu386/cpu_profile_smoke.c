@@ -1,6 +1,7 @@
 #include "../../../fixture_execution.h"
 #include "compat/ccpu/abi.h"
 #include "compat/ccpu/lifecycle.h"
+#include "compat/ccpu/snapshot.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
@@ -15,6 +16,8 @@ extern void host_set_hw_int(void);
 extern IUH host_get_q_calib_val(void);
 extern IU32 lin2phy(IU32 address, ISM32 access);
 extern void flush_tlb(void);
+extern void MOV_TR(IU32, IU32);
+extern IU32 CCPU_TR[8];
 #ifdef SPC486
 extern void INVLPG(IU32 address);
 #endif
@@ -177,6 +180,44 @@ static void privilege_gates(softpc_machine *machine)
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
 }
 
+static void tlb_archive_slots(softpc_machine *machine)
+{
+    softpc_ccpu_tlb_state saved, restored;
+    lib_u8 *index = lib_allocate(SOFTPC_CCPU_FAST_TLB_PAGE_COUNT);
+    lib_u8 *again = lib_allocate(SOFTPC_CCPU_FAST_TLB_PAGE_COUNT);
+    assert(index && again);
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    flush_tlb();
+    for (unsigned set = 0; set < 4; ++set) for (unsigned entry = 0; entry < 8; ++entry) {
+        IU32 la = 0x400000 + ((set * 8 + entry) << 12);
+        IU32 pa = 0x200000 + ((set * 8 + entry) << 12);
+        IU32 valid = set & 1, dirty = (entry >> 1) & 1, mode = (set & 2) | (entry & 1);
+        MOV_TR(7, pa | 0x10 | (set << 2));
+        MOV_TR(6, la | (valid << 11) | (dirty << 10) | ((mode & 2) << 7) | ((mode & 1) << 6));
+    }
+    softpc_ccpu_snapshot_capture_tlb(&saved, index);
+    for (unsigned set = 0; set < 4; ++set) for (unsigned entry = 0; entry < 8; ++entry) {
+        const softpc_ccpu_tlb_entry_state *item = &saved.entries[set][entry];
+        CHECK(item->linear_page == 0x400000 + ((set * 8 + entry) << 12));
+        CHECK(item->physical_page == 0x200000 + ((set * 8 + entry) << 12));
+        CHECK(item->valid == (set & 1) && item->dirty == ((entry >> 1) & 1));
+        CHECK(item->mode == ((set & 2) | (entry & 1)));
+    }
+    flush_tlb();
+    assert(softpc_ccpu_snapshot_restore_tlb(&saved, index));
+    for (unsigned set = 0; set < 4; ++set) for (unsigned entry = 0; entry < 8; ++entry) {
+        IU32 la = 0x400000 + ((set * 8 + entry) << 12);
+        IU32 pa = 0x200000 + ((set * 8 + entry) << 12);
+        MOV_TR(6, la | ((set & 1) << 11) | 1);
+        CHECK((CCPU_TR[7] & 0xfffff01c) == (pa | 0x10 | (set << 2)));
+    }
+    softpc_ccpu_snapshot_capture_tlb(&restored, again);
+    CHECK(lib_memory_compare(&saved, &restored, sizeof(saved)) == 0);
+    CHECK(lib_memory_compare(index, again, SOFTPC_CCPU_FAST_TLB_PAGE_COUNT) == 0);
+    lib_release(index); lib_release(again);
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+}
+
 static void write_protect(void)
 {
     IU32 original = c_getCR0();
@@ -311,6 +352,7 @@ int main(void)
     CHECK(c_getEDX() == (profile486 ? 0xe401u : 0x303u));
     instructions(machine);
     privilege_gates(machine);
+    tlb_archive_slots(machine);
     write_protect();
     npx_acknowledgement();
     hardware_acknowledgement(machine);
