@@ -447,3 +447,7 @@ strings across all four map selections. No mirror changes.
 Round 75 [Upper bytes](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-75-upper-bytes)
 simplifies two DWORD insertions and checks unchained GC results
 against four physical cells. Both CPU profiles and all suites passed.
+
+Round 76 [Rotate and lanes](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-76-rotate-and-lanes)
+verifies three rotate counts and twelve CHAIN4 stores using
+guest memory writes. All fifteen adaptations retained.

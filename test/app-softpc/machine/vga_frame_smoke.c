@@ -1585,6 +1585,8 @@ static unsigned verify_video_masks(void)
     extern IU32 read_word_ev_glue(IU32 address);
     extern IU32 read_dword_ev_glue(IU32 address);
     extern IU32 c_sas_dw_at(IU32 address);
+    extern void c_sas_store(IU32 address, IU8 value);
+    extern void c_sas_storew(IU32 address, IU16 value);
     extern void read_str_fwd_ev_glue(IU8 *dest, IU32 address, IU32 count);
     extern void read_str_bwd_ev_glue(IU8 *dest, IU32 address, IU32 count);
     unsigned failures[3] = {0}, checks[3] = {0};
@@ -1612,8 +1614,20 @@ static unsigned verify_video_masks(void)
         }
     }
     video_gc(8, 0xff); video_gc(3, 0);
+    video_gc(1, 0);
     EVID_WRT_POINTERS unrotated = c_ev_write_ptr;
-    video_gc(3, 1); video_gc(3, 0);
+    for (unsigned shift = 1; shift <= 7; ++shift) {
+        video_gc(3, shift);
+        c_sas_store(0xa0100, 0x93);
+        c_sas_storew(0xa0101, 0x6da7);
+        for (unsigned cell = 0; cell < 3; ++cell) {
+            unsigned data = (0x6da793u >> (cell * 8)) & 255;
+            IU8 rotated = (IU8)((data >> shift) | (data << (8 - shift)));
+            for (unsigned lane = 0; lane < 4; ++lane)
+                assert(EGA_planes[0x400 + 4 * cell + lane] == rotated);
+        }
+    }
+    video_gc(3, 0);
     ++checks[0]; failures[0] += c_ev_write_ptr.b_write != unrotated.b_write;
     c_setAH(0); c_setAL(0x12); BIOS[0x42]();
     video_gc(5, 8);
@@ -1795,6 +1809,7 @@ static void verify_cvid_accessors(void)
 
 static void verify_chain4_mode2_planes(void)
 {
+    extern void c_sas_store(IU32 address, IU8 value);
     extern void c_sas_storew(IU32 address, IU16 value);
     extern IU32 read_byte_ev_glue(IU32 address);
     extern void c_sas_storedw(IU32 address, IU32 value);
@@ -1823,7 +1838,7 @@ static void verify_chain4_mode2_planes(void)
                 EGA_planes[0x200 + i] = (IU8)latch[i];
             (void)read_byte_ev_glue(0xa0200);
             assert(getVideolatches() == 0x78563412);
-            if (width == 1) write_byte_ev_glue(0xa0000 + offset, (IU8)value);
+            if (width == 1) c_sas_store(0xa0000 + offset, (IU8)value);
             if (width == 2) c_sas_storew(0xa0000 + offset, (IU16)value);
             if (width == 4) c_sas_storedw(0xa0000 + offset, value);
             for (unsigned i = 0; i < 16; ++i) {

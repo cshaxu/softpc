@@ -3976,3 +3976,36 @@ two fewer lines. Cached build/repeat, stale timestamp rejection,
 match SHA-256 `e96f532ad5894cae837be599784f97333c9f1ff9cd2c1163a72f303049b161b4`. Existing INIs and snapshots unchanged.
 303 necessary, 320 pending, 76 restored, 6 excluded and 192 temporary identities.
 Next review covers generic rotate and CHAIN4 Mode 2 lanes.
+
+## Round 76: Rotate and lanes
+
+Three templates, fifteen independent XP reversions on each CPU.
+GC3 in vga_prts.c and ega_prts.c sets a count from 0 to 7.
+sinit013 stores the DWORD at 1404 and checks it for dispatch.
+sinit012 returns the whole value. Broadcasting to byte 1407
+would change that API. Test BIOS 12h, disable set/reset before
+sampling the writer, rotate 93h and 6da7h by one through seven
+via c_sas_store and c_sas_storew. Verify all planes and the
+return to the original writer. All three XP offsets fail. The
+initial private fixture compared two different GC1 settings.
+Matching them removes that unrelated pointer failure.
+
+S_2877 through S_2880 and S_2893 through S_2896 expand CPU bits
+to separate plane bytes. Latches and mask operations can make
+each byte distinct. The word high byte selects its own plane,
+including wrap from 3 to 0. No single broadcast or caller offset
+can fix the XP low byte. All twelve individual reversions fail
+the BIOS 13h plane oracle on both CPUs. Also check byte writes
+through SAS in place of the direct glue call. Both CPUs reject
+the first reverted byte write in this configuration. The word
+and DWORD checks already use SAS. Testing direct byte indexing
+instead of shifts passes in each unit but saves no XP points or
+lines and introduces twelve peer differences. Keep the shared
+single-expression fixes. All three units match the peer.
+
+Mirror and other production unchanged, tests +17/-2. 479 paths, 87 different, +2965/-3359 in 818 U0 and 595 U3 give 6324 lines.
+Effective 812 U0, +2965/-2392 or 5357 lines. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Publications
+match SHA-256 `298bc178c6e43fe7215ca9a7103400c80af2969365ac33a1ac20cbebb7f99003`. Existing INIs and snapshots unchanged.
+318 necessary, 305 pending, 76 restored, 6 excluded and 192 temporary identities.
+Next review covers the three storage fragments together.
