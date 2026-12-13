@@ -4135,3 +4135,38 @@ passed after refreshing the local manifest hash and rerunning all checks. Both p
 and snapshots unchanged.
 331 necessary, 291 pending, 77 restored, 6 excluded and 192 temporary identities.
 Next review checks HLT dispatch, waiting and hardware interrupt release.
+
+## Round 80: Halt and withdrawal
+
+Three frozen c_main identities. In a private checkpoint fixture
+resume the same halted CPU with IF clear. Request one Machine
+wake, record calls to the actual executor callback, count attempted
+waits with a link wrapper that immediately returns, stop on the
+second halted checkpoint. Cases in order: idle, quick count five,
+hardware bit set. Both CPUs, current and candidate: wakes 1/1/1,
+waits 1/0/0, quick count becomes four. Restoring XP at #28 gives
+zero callbacks in every case. Restoring #29 produces no idle wait.
+Unconditional wait blocks progress in both nonidle cases. The
+external timer and input paths signal the executor, so dispatch
+cannot depend on whether the CPU can wait. Inside this unit
+c_cpu_q_ev_get_count just returns cpu_heartbeat. Check it directly.
+
+Mask pending master IRQ5 through OCW1. Both CPU profiles leave
+the hardware bit asserted with a no-op host clear like the peer's
+selected CCPU body. Rejecting a stale acknowledgement later cannot
+help HLT with IF clear. Implement the existing host_clear_hw_int
+contract in c_main using its own CPU_HW_INT_MASK. All callers
+in reset and ica already use this contract. Only the removed
+Compat wrapper called c_cpu_clearHwInt. cpu4gen.h retains its
+original declaration but no selected consumer references that
+symbol. No duplicate mask or change to the assertion path.
+Recommend checking withdrawal independently in the peer.
+The final reset definition maps to XP line 4732 on both profiles.
+
+Mirror +3/-3 including line control. Compat -5. Tests +6.
+479 paths, 87 different, +2960/-3360 in 817 U0 and 594 U3 give 6320 lines. Effective 811 U0, +2960/-2393 or 5353 lines. Down zero U0 and one line. Cached build/repeat,
+stale timestamp rejection, 184 units, 15 integrations and
+17 checks passed. Publications match SHA-256 `cc23ea16b446a0f0de4f8031134e3d52659211a525f88fdf41f47b5072fd3bce`. Existing
+INIs and snapshots unchanged.
+334 necessary, 288 pending, 77 restored, 6 excluded and 192 temporary identities.
+Next review examines x87 operand widths and repeated page checks.

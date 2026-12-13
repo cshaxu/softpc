@@ -35,21 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P79 shares the original CCPU event map with its executor clients
-and removes the calibration forwarding call. Both profiles and
-all suites passed.
+T102 S4 P80 removes the hardware clear forwarding call and reads the local
+heartbeat at HLT. IRQ5 withdrawal checked on both profiles.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 87 different, +2961/-3360 in 817 U0 and 594 U3 give 6321 lines.
+479 paths, 87 different, +2960/-3360 in 817 U0 and 594 U3 give 6320 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-331 necessary, 291 pending, 77 restored, 6 excluded and 192 temporary identities.
+334 necessary, 288 pending, 77 restored, 6 excluded and 192 temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 77 U0 and 930 lines below entry. P35 identifies six
+Raw totals are 77 U0 and 931 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 811 U0, +2961/-2393 or 5354 lines.
-Next review checks HLT dispatch, waiting and hardware interrupt release.
+after those exclusions is 811 U0, +2960/-2393 or 5353 lines.
+Next review examines x87 operand widths and repeated page checks.
 
 ## Recent M9 Closures
 

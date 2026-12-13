@@ -524,11 +524,6 @@ void host_set_hw_int(void)
     c_cpu_interrupt(CPU_HW_INT, 0);
 }
 
-void host_clear_hw_int(void)
-{
-    c_cpu_clearHwInt();
-}
-
 /* CPU_40's original keyboard controller sets the CCPU reset bit and then
  * calls this historical host notification. CCPU's original NT endpoint is
  * empty; the sole executor is already executing the 8042 command, so no

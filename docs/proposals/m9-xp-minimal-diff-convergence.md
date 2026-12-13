@@ -464,3 +464,7 @@ Round 79 [CPU event state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-79-
 shares the original CCPU event map with its executor clients
 and removes the calibration forwarding call. Both profiles and
 all suites passed.
+
+Round 80 [Halt and withdrawal](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-80-halt-and-withdrawal)
+removes the hardware clear forwarding call and reads the local
+heartbeat at HLT. IRQ5 withdrawal checked on both profiles.

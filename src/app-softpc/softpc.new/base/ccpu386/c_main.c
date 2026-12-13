@@ -3848,7 +3848,7 @@ RESUME_HALT:
          softpc_platform_dispatch_pending_events();
          SYNCH_TICK();
          QUICK_EVENT_TICK();
-         if (cpu_interrupt_map == 0 && c_cpu_q_ev_get_count() == 0)
+         if (cpu_interrupt_map == 0 && cpu_heartbeat == 0)
             softpc_platform_wait_for_executor_event();
 #line 4011
 	 }
@@ -4493,12 +4493,12 @@ LOCAL VOID
       quick_mode = FALSE;
       }
 
-   GLOBAL VOID
-   c_cpu_clearHwInt IFN0()
+   GLOBAL VOID host_clear_hw_int IFN0()
       {
       cpu_interrupt_map &= ~CPU_HW_INT_MASK;
       }
 
+#line 4728
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
    /* Act like CPU 'reset' line activated. (Well nearly)                 */
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
