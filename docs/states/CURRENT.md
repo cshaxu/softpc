@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P125 derives SysEx overflow and saved channel length from existing state.
-SCPP removes five bytes from each snapshot.
+T102 S4 P126 reconstructs MIDI and DMA counts from saved positions.
+SCPQ omits six more bytes per image.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2665/-3274 in 794 U0 and 577 U3 give 5939 lines.
+479 paths, 83 different, +2659/-3273 in 795 U0 and 577 U3 give 5932 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-542 necessary, 42 pending, 106 restored, 6 excluded and 202 temporary identities.
+545 necessary, 39 pending, 106 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 100 U0 and 1312 lines below entry. P35 identifies six
+Raw totals are 99 U0 and 1319 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 788 U0, +2665/-2307 or 4972 lines.
-Next review checks the remaining MIDI countdown and DSP archive dependencies.
+after those exclusions is 789 U0, +2659/-2306 or 4965 lines.
+Next review checks DSP rate ownership, transfer preparation and XP wave format.
 
 ## Recent M9 Closures
 

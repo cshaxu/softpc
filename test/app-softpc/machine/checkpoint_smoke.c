@@ -625,13 +625,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'P');
-    image_stream.bytes[3] = 'O';
+    assert(image_stream.bytes[3] == 'Q');
+    image_stream.bytes[3] = 'P';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'P';
+    image_stream.bytes[3] = 'Q';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,

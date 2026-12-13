@@ -1504,6 +1504,15 @@ static void verify_sb_position(void)
         assert(actual_address == (small ? (decrement ? 0x2fff0 : 0x20010)
                                        : (decrement ? 0x2ff90 : 0x20070)));
         assert(actual_count == (small ? 0x0fe0 : 0x0f80));
+        if (small) {
+            softpc_device_sb_dsp_state state;
+            assert(softpc_device_snapshot_capture_sb_dsp(&state));
+            SbGetDMAPosition();
+            StopDspTransfer(TRUE);
+            assert(softpc_device_snapshot_restore_sb_dsp(&state));
+            sb_pcm_budget = 1025;
+            DspSetRunning(TRUE);
+        }
         for (i = 2; i != 100; ++i) SbGetDMAPosition();
         assert(DspNumberDmaQueries == 100);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);

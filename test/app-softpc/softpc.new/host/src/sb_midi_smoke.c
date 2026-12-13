@@ -244,6 +244,17 @@ int main(void)
             expect(0, expected, count);
         }
     }
+    for (lib_u32 status = 0xf1; status <= 0xf3; ++status) {
+        lib_u8 expected[] = {(lib_u8)status, 1, 2};
+        reset(); feed_byte((IU8)status);
+        softpc_device_snapshot_capture_sb_midi(&saved);
+        ResetMidiParser();
+        lib_test_assert(softpc_device_snapshot_restore_sb_midi(&saved));
+        lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK);
+        sent = 0;
+        feed_byte(1); feed_byte(2);
+        expect(0, expected, status == 0xf2 ? 3 : 2);
+    }
     reset(); feed_byte(0xf0); feed_byte(1); feed_byte(2);
     softpc_device_snapshot_capture_sb_midi(&saved);
     ResetMidiParser();
@@ -272,7 +283,7 @@ int main(void)
         switch (kind) {
         case 0: invalid.next_data = sizeof(invalid.buffer) + 1; break;
         case 1: invalid.next_data = 0; break;
-        case 2: invalid.bytes_left = 1; break;
+        case 2: invalid.buffer[0] = 0x90; break;
         case 3: invalid.running_status = 0xf1; break;
         }
         lib_test_assert(!softpc_device_snapshot_restore_sb_midi(&invalid));

@@ -133,12 +133,14 @@ The checkpoint observer binding remains executor-local and separate from CPU sta
 CPU snapshots retain the debug registers and pending exception, but not the
 derived breakpoint tables. Register installation and task-switch local-enable
 clearing rebuild those tables through the original setup_breakpoints entry.
-The current SCPP snapshot encoding omits duplicate tables, redundant saved
+The current SCPQ snapshot encoding omits duplicate tables, redundant saved
 trap and unconnected host virtual-selector fields. The DSP restores its
 EOI hook from auto mode and position eligibility from the captured block
 length. It stores command bytes and words at guest width. HDD restore
 derives both byte strides from guest heads and sectors per track.
-MIDI restore derives channel message length from running status.
+DSP restore derives the DMA count from the starting count and signed
+address progress modulo 65536. MIDI restore derives channel message
+length and remaining bytes from status and cursor.
 A full buffer with active F0 has no room for F7 and is discarded at
 termination. A complete pending SysEx has cleared F0 and retains its F7.
 VGA snapshots preserve the effective display mask after reset, clock and

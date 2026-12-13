@@ -648,3 +648,7 @@ The direct sink continues to receive complete MIDI messages.
 Round 125 [MIDI SysEx state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-125-midi-sysex-state)
 derives SysEx overflow and saved channel length from existing state.
 SCPP removes five bytes from each snapshot.
+
+Round 126 [Sound snapshot counts](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-126-sound-snapshot-counts)
+reconstructs MIDI and DMA counts from saved positions.
+SCPQ omits six more bytes per image.

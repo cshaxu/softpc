@@ -5899,3 +5899,43 @@ SHA-256 `f962f33524975c5397df2780f63d31c37f7c7668c04dc2ca55e938e97082a31f`. INIs
 and `08c9a7f902dff495c3c81d0f7f23a7035b637a88348982369d795717aed8e720`.
 542 necessary, 42 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks the remaining MIDI countdown and DSP archive dependencies.
+
+## Round 126: Sound snapshot counts
+
+Five sites in two files. XP and the peer do not supply the
+standalone paused executor archive. The MIDI cursor with its
+status byte distinguishes a partial command, a completed blocked
+message and an idle running status. F0 is delimited by F7 and
+has no short-message countdown. Decode the length from the first
+byte when present, otherwise the channel running status. Starting
+at zero remaining bytes regardless of cursor fails on both CPUs.
+Check F1 through F3 prefixes plus channel, running, SysEx and
+cancellation cases. Retain cursor and command consistency before
+copying because they drive subsequent byte placement and output.
+
+QueryDMA copies starting address and count together. Every update
+moves the address forward or backward by the consumed count modulo
+65536. DmaDelta is its own inverse on this ring. Two samples
+give 4095 minus 2048 = 2047 and 1375 minus 1376 = 65535.
+In the sub-400h path, interrupt a sequence after two position
+queries and perturb the live state. Starting count alone fails
+the final 0F50 check. Reconstructing with direction passes both
+wraps in single and auto modes on each CPU. Large blocks recompute
+from absolute progress and reset PreviousWaveOutPos on rearm.
+Inserting a rearm in that uninterrupted 100-query test breaks
+its assumption on both baseline and candidate. Preserve that
+separate test and exercise mid-query restore on incremental counts.
+
+Both real snapshots had zero cursor and zero remaining MIDI bytes.
+The offline conversion removes four bytes there and two from DMA.
+Eight old/new codec round trips across both profiles and images
+were byte exact. No guest desktop boot inferred.
+Compat +2/-4, machine +1/-1, tests +24/-4.
+479 paths, 83 different, +2659/-3273 in 795 U0 and 577 U3 give 5932 lines. Effective 789 U0, +2659/-2306 or 4965 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `0a425caff647d73e582cd93d2d8b4afb55e85ac5450eaa66339c3af3cf696f23`. Existing INIs unchanged. Migrated image hashes
+`6323dbfca5e0ef02279b5fa52895ab35379bbec0a15a012099c898b6d3e57c38`
+and `b901075706f3284da1f70009d37cd8ab97455c051d018677e9fbf385493513ec`.
+545 necessary, 39 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks DSP rate ownership, transfer preparation and XP wave format.

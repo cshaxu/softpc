@@ -606,7 +606,6 @@ int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
     state->bHighSpeedMode = bHighSpeedMode;
     state->DspSpeakerEnabled = DspSpeakerEnabled;
     state->dma_addr = DmaInfo.addr;
-    state->dma_count = DmaInfo.count;
     state->dma_status = DmaInfo.status;
     state->dma_mode = DmaInfo.mode;
     memcpy(state->buffer, DspBuffer, sizeof(DspBuffer));
@@ -651,9 +650,9 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     bHighSpeedMode = state->bHighSpeedMode;
     DspSpeakerEnabled = state->DspSpeakerEnabled;
     DmaInfo.addr = state->dma_addr;
-    DmaInfo.count = state->dma_count;
     DmaInfo.status = state->dma_status;
     DmaInfo.mode = state->dma_mode;
+    DmaInfo.count = StartingDmaCount - DmaDelta(DmaInfo.mode, DmaInfo.addr - StartingDmaAddr);
     memcpy(DspBuffer, state->buffer, sizeof(DspBuffer));
     DspTransferQueued = DspTransferConsumed;
     DspOutputRate = state->DspOutputRate;

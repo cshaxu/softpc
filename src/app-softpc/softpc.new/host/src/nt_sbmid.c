@@ -258,7 +258,6 @@ void softpc_device_snapshot_capture_sb_midi(softpc_device_sb_midi_state *state)
     _Static_assert(sizeof(state->buffer) == sizeof(MidiBuffer), "MIDI archive capacity");
     memcpy(state->buffer, MidiBuffer, sizeof(MidiBuffer));
     state->next_data = NextData;
-    state->bytes_left = BytesLeft;
     state->running_status = RunningStatus;
     state->realtime = RealtimePending;
     memcpy(state->sustain, MidiSustain, sizeof(MidiSustain));
@@ -269,27 +268,24 @@ void softpc_device_snapshot_capture_sb_midi(softpc_device_sb_midi_state *state)
 int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *state)
 {
     IU32 length = 0;
-    IU8 command = state->buffer[0], running = state->running_status;
-    if (state->next_data > sizeof(MidiBuffer) || state->bytes_left > 2 ||
-        (running && (running < 0x80 || running > 0xf0))) return FALSE;
-    if (running >= 0x80 && running < 0xf0)
-        length = (running >= 0xc0 && running < 0xe0) ? 2 : 3;
-    if (running == 0xf0 || (state->next_data && command == 0xf0)) {
-        if (!state->next_data || command != 0xf0 || state->bytes_left ||
+    IU8 running = state->running_status;
+    IU8 command = state->next_data ? state->buffer[0] : running;
+    if (command == 0xf0) {
+        if (!state->next_data || state->next_data > sizeof(MidiBuffer) ||
             (running != 0xf0 && (running || state->next_data < 2 ||
                 state->buffer[state->next_data - 1] != 0xf7))) return FALSE;
-    } else if (state->next_data) {
+    } else if (state->next_data || running) {
         if (command < 0x80 || command >= 0xf7 ||
             command == 0xf4 || command == 0xf5) return FALSE;
         length = command == 0xf6 ? 1 :
             ((command >= 0xc0 && command < 0xe0) ||
             command == 0xf1 || command == 0xf3) ? 2 : 3;
-        if (state->next_data + state->bytes_left != length ||
+        if (state->next_data > length ||
             (command < 0xf0 ? running != command : running != 0)) return FALSE;
-    } else if (state->bytes_left) return FALSE;
+    }
     memcpy(MidiBuffer, state->buffer, sizeof(MidiBuffer));
     NextData = state->next_data;
-    BytesLeft = state->bytes_left;
+    BytesLeft = NextData && length ? length - NextData : 0;
     LastCommandLength = running ? length : 0;
     RunningStatus = running;
     RealtimePending = state->realtime;

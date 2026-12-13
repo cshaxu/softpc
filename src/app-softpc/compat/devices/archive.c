@@ -752,7 +752,6 @@ static const softpc_device_wire_field sb_midi_fields[] = {
     DEVICE_U8(softpc_device_sb_midi_state, sustain),
     DEVICE_U8(softpc_device_sb_midi_state, sostenuto),
     DEVICE_U32(softpc_device_sb_midi_state, next_data),
-    DEVICE_U32(softpc_device_sb_midi_state, bytes_left),
 };
 
 static const softpc_device_wire_field sb_dsp_fields[] = {
@@ -776,7 +775,6 @@ static const softpc_device_wire_field sb_dsp_fields[] = {
     DEVICE_U16(softpc_device_sb_dsp_state, StartingDmaAddr),
     DEVICE_U16(softpc_device_sb_dsp_state, StartingDmaCount),
     DEVICE_U16(softpc_device_sb_dsp_state, dma_addr),
-    DEVICE_U16(softpc_device_sb_dsp_state, dma_count),
     DEVICE_U16(softpc_device_sb_dsp_state, TimeConstant),
     DEVICE_U16(softpc_device_sb_dsp_state, SBBlockSize),
     DEVICE_U32(softpc_device_sb_dsp_state, DspTransferSize),

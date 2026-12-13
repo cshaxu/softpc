@@ -355,7 +355,7 @@ typedef struct softpc_device_sb_fm_state {
 
 typedef struct softpc_device_sb_midi_state {
     uint8_t buffer[4096];
-    uint32_t next_data, bytes_left;
+    uint32_t next_data;
     uint8_t running_status, realtime;
     uint8_t notes[16][128][3], sustain[16], sostenuto[16];
 } softpc_device_sb_midi_state;
@@ -364,7 +364,7 @@ typedef struct softpc_device_sb_dsp_state {
     uint8_t buffer[65536];
     uint32_t DspTransferSize, DspTransferConsumed, DspCompletionEvent, DspOutputRate;
     uint32_t DspNumberDmaQueries, DspVirtualInc;
-    uint16_t TimeConstant, SBBlockSize, StartingDmaAddr, StartingDmaCount, dma_addr, dma_count;
+    uint16_t TimeConstant, SBBlockSize, StartingDmaAddr, StartingDmaCount, dma_addr;
     uint8_t blockSize, dma_status, dma_mode;
     uint8_t IdentByte, ReservedRegister, TableMungeData, TableMungeFirstByte;
     uint8_t ResetState, DSPWriteState, DSPReadState, DspMode;
