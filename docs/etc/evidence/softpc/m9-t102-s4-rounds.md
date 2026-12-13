@@ -1973,3 +1973,50 @@ TSS test +57/-1, 47 cases per CPU. Cached build and repeat, stale rejection,
 INI and snapshot hashes unchanged.
 59 necessary, 830 pending, eight restored and zero temporary identities.
 Next review covers pending debug events and sticky status.
+
+## Round 28: debug event lifetime
+
+DR6 is guest-visible history. The same set bit can mean either a previous
+delivery or a new hit on the same address. Clearing DR6 changes guest state,
+and comparing old and new bits misses the repeated hit. The CPU must decide
+before Compat sees the next instruction. One shared Boolean carries the event
+across memory access, task switch and retirement. The snapshot copies of this
+flag in c_main.c #6 require a separate reachability check.
+
+Use private objects in each TSS test link. Each row removes only the named
+change. The fixed XP tests of DR6 were extracted at the trap and fault checks.
+SPC386 and SPC486 each pass 49 cases today. Failures per profile follow.
+
+| Site | Counterfactual | Failures |
+| --- | --- | ---: |
+| c_main.c #33 | XP BT or B0..3 as new trap | 35 |
+| c_main.c #34 | XP any DR6 as instruction hit | 11 |
+| Both | XP pair together | 35 |
+| c_main.c #39 | Leave hit across reset | 1 |
+| c_main.c #41 | Leave hit on CPU continuation | 23 |
+| c_debug.c #4 | Drop data hit | 2 |
+| c_debug.c #5 | Drop instruction hit | 11 |
+| c_tsksw.c #2 | Drop T-bit event | 8 |
+
+A prior BS bit causes the XP instruction check to deliver at 7001 instead
+of the configured 7004. A watched store writes 41 hex at 300 before the
+keyboard BIOS reboot request wins retirement priority. Without #39 the hit
+survives to F000:FFF0. Skipping #41 repeats delivery in the handler and also
+leaves a data event from an instruction that faulted. These are CPU events,
+not assumptions from directly setting the pending variable in checkpoint tests.
+
+Removing c_debug.h #1 or c_tsksw.c #1 leaves the production CPU or task
+consumer without the declaration. Dropping c_debug.c #2 from a private archive
+with the original object removed leaves unresolved production references.
+The zero initializer already fits on the definition line. Moving storage to
+Compat retains both the state and its consumers. NTVDM64 uses the same event
+producers, checks and resets. No shared algorithm difference to reconcile.
+
+Full scan 480 paths, 88 differing, 892 U0, 613 U3, +3417/-3693 (7110 lines).
+No sites or lines removed. Compat and other production unchanged. TSS test
++31/-1. Cached build/repeat, stale rejection, 184 units and 17 checks passed.
+Both EXEs match SHA-256
+`218ced8c7703b469a6efb2dda7a4a48a81a322078e53117676d1c7ae8705c2e7`.
+Both INIs and snapshots retain their hashes.
+69 necessary, 820 pending, eight restored and zero temporary identities.
+Next review covers reachability of saved pending events at checkpoints.

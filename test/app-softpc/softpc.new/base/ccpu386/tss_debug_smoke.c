@@ -9,6 +9,8 @@
 
 extern IU8 *c_GetPhyAdd(IU32 address);
 extern IU32 CCPU_DR[8];
+extern BOOL debug_exception_pending;
+extern void reboot(void);
 extern void __real_Int1_t(void);
 extern void __real_Int1_f(void);
 extern void setup_breakpoints(void);
@@ -112,6 +114,12 @@ static lib_i32 breakpoint_case(softpc_machine *machine, lib_u32 kind, lib_bool s
     CCPU_DR[0] = kind == 1 ? 0x7001 : 0x300;
     CCPU_DR[7] = kind == 1 ? 1 : 0x30001;
     CCPU_DR[6] = sticky ? 0x8000 : 0;
+    if (kind == 3) {
+        /* A previous single step must not trigger the code breakpoint early. */
+        CCPU_DR[0] = 0x7004;
+        CCPU_DR[7] = 1;
+        CCPU_DR[6] = 0x4000;
+    }
     setup_breakpoints(); deliveries = first_ip = 0;
     assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
         0x7500) == SOFTPC_MACHINE_OK);
@@ -121,6 +129,26 @@ static lib_i32 breakpoint_case(softpc_machine *machine, lib_u32 kind, lib_bool s
     if (!ok) printf("breakpoint kind=%u sticky=%u deliveries=%u first=%lx: FAIL\n",
         kind, sticky, deliveries, (unsigned long)first_ip);
     return !ok;
+}
+
+static int reset_at_hit(softpc_machine *machine)
+{
+    const lib_u8 store[] = {0xa2, 0, 3, 0xc4, 0xc4, 0xfe};
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(c_setCS(0) == 0 && c_setDS(0) == 0);
+    c_setEIP(0x7000);
+    c_setEFLAGS(2);
+    c_setEAX(0x41);
+    sas_store(0x300, 0);
+    lib_memory_copy(c_GetPhyAdd(0x7000), store, sizeof(store));
+    MOV_DR(0, 0x300);
+    MOV_DR(7, 0x30001);
+    deliveries = 0;
+    /* RESET takes priority over the data hit on the retiring store. */
+    reboot();
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
+        0xffff0) == SOFTPC_MACHINE_OK);
+    return sas_hw_at(0x300) != 0x41 || debug_exception_pending || deliveries || c_getEIP() != 0xfff0;
 }
 
 static void change_instruction(void *context)
@@ -188,6 +216,8 @@ int main(void)
     assert(file); boot[510] = 0x55; boot[511] = 0xaa;
     assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot)); assert(fclose(file) == 0);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+    failures += breakpoint_case(machine, 3, LIB_FALSE);
+    failures += reset_at_hit(machine);
     failures += debug_refetch(machine);
     for (lib_u32 nesting = 0; nesting < 2; ++nesting)
     for (lib_u32 wide = 0; wide < 2; ++wide)
@@ -203,6 +233,6 @@ int main(void)
         failures += breakpoint_case(machine, kind, (lib_bool)sticky);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(options.floppy_path));
-    printf("tss-debug cases=47 failures=%d\n", failures);
+    printf("tss-debug cases=49 failures=%d\n", failures);
     return failures != 0;
 }

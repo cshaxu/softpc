@@ -245,3 +245,8 @@ Round 27 [debugger refetch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-27
 validates the debugger stop, refetch and fast-mode reset on both
 profiles. No production change. Cached build/repeat, stale rejection, 184
 units, 17 checks and both publications pass.
+
+Round 28 [debug event lifetime](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-28-debug-event-lifetime)
+checks ten sites in four files. Keep one pending flag independent
+of DR6. Cached build/repeat, stale rejection, 184 units, 17 checks and both
+publications pass. No production change.

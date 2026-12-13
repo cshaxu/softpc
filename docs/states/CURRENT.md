@@ -35,19 +35,19 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P27 validates the debugger stop, refetch and fast-mode reset on both
-profiles. No production change. Cached build/repeat, stale rejection, 184
-units, 17 checks and both publications pass.
+T102 S4 P28 checks ten sites in four files. Keep one pending flag independent
+of DR6. Cached build/repeat, stale rejection, 184 units, 17 checks and both
+publications pass. No production change.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 480 paths, 88 different, +3417/-3693 in 892 U0 and 613 U3 give 7110 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-59 necessary, 830 pending, eight restored and zero temporary identities.
+69 necessary, 820 pending, eight restored and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
 S4 totals are two U0 and 141 lines below entry.
-Next review covers pending debug events and sticky status.
+Next review covers reachability of saved pending events at checkpoints.
 
 ## Recent M9 Closures
 
