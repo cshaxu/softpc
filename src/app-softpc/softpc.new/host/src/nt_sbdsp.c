@@ -324,14 +324,12 @@ static void DspCancelTransfer(void);
 
 void StopDspTransfer(IBOOL reset)
 {
-    lib_status status;
     ExitAutoMode();
     DspCancelTransfer();
     host_DelayHwInterrupt(SbInterrupt, 0, 0xfffffffful);
     ica_clear_int(ICA_MASTER, SbInterrupt);
-    status = reset ? DspCloseOutput() :
+    DspTransferStatus = reset ? DspCloseOutput() :
         (DspOutputRate != 0 ? softpc_sb_pcm_clear() : LIB_STATUS_OK);
-    DspTransferStatus = status;
     DspResetOutput = FALSE;
     if (reset) bDspActive = FALSE;
 }
@@ -348,7 +346,7 @@ lib_status DspServiceTransfer(void)
         return LIB_STATUS_OK;
     while (DspTransferQueued < DspTransferSize) {
         IU32 count = DspTransferSize - DspTransferQueued;
-        lib_u32 accepted = 0;
+        lib_u32 accepted;
         lib_status status;
         if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
             count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
@@ -376,16 +374,15 @@ static void StartDspTransfer(DSP_MODE mode)
     if (mode == Single) ExitAutoMode();
     DspCancelTransfer();
     status = DspPrepareOutput();
-    if (status == LIB_STATUS_OK && (mode == Single || DspMode != Auto))
+    if (status == LIB_STATUS_OK && DspMode != Auto)
         status = softpc_sb_pcm_clear();
-    if (status == LIB_STATUS_OK && mode == Auto && DspMode != Auto &&
-        !RegisterEOIHook(SbInterrupt, AutoInitEoiHook))
-        status = LIB_STATUS_INVALID_STATE;
     if (status != LIB_STATUS_OK) {
         StopDspTransfer(TRUE);
         DspTransferStatus = status;
         return;
     }
+    if (mode == Auto && DspMode != Auto)
+        RegisterEOIHook(SbInterrupt, AutoInitEoiHook);
     bDspActive = TRUE;
     bDspPaused = FALSE;
     DspMode = mode;
@@ -542,7 +539,6 @@ static void DspCancelTransfer(void)
     if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
     DspCompletionEvent = 0;
     DspTransferSize = DspTransferQueued = DspTransferConsumed = 0;
-    DspTransferStatus = LIB_STATUS_OK;
     SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
 }
 

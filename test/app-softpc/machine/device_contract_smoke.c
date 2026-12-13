@@ -670,11 +670,16 @@ static void verify_sb_transfer_failures(void)
     outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 63);
     outb(0x0b, 0x59); outb(0x0a, 1);
     sb_pcm_budget = 4096;
-    assert(RegisterEOIHook(5, record_eoi));
+    DspWrite(DSP_STOP_AUTO);
     sb_start(31, 1);
-    assert(DspServiceTransfer() == LIB_STATUS_INVALID_STATE);
-    assert(!bDspActive && sb_output_rate == 0);
-    assert(RemoveEOIHook(5, record_eoi)); /* Failed start retains other owner. */
+    assert(sb_pcm_count == 32);
+    DspWrite(DSP_PAUSE_DMA);
+    DspWrite(DSP_WRITE_AUTO);
+    assert(sb_pcm_count == 64 && !bDspPaused);
+    sb_start(31, 0);
+    assert(sb_pcm_count == 32);
+    assert(RegisterEOIHook(5, record_eoi));
+    assert(RemoveEOIHook(5, record_eoi));
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
     sb_open_status = LIB_STATUS_UNSUPPORTED;
     sb_start(31, 1);

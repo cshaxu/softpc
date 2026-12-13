@@ -2826,3 +2826,46 @@ and 17 checks passed. Both publications match SHA-256
 `ea49f484a218f1adb28f0aade7feb00b0a633f3cf840f4e9c0c8c2a5f4185816`.
 147 necessary, 722 pending, 22 restored, 6 excluded and zero temporary identities.
 Next review covers PCM startup and the XP auto-mode registration sequence.
+
+## Round 47: DSP startup
+
+Ten DSP sites. Only startup and restore register AutoInitEoiHook.
+SbInterrupt is fixed to 5. No other production caller registers any
+hook. P46 established the lifetime: stop, reset, entering Single and
+restore preparation all withdraw the matching callback. On successful
+entry to Auto use XP direct registration. NTVDM64 also has a separate
+thread route. Its additional ownership needs independent verification.
+
+Remove only the injected competing owner from the DSP failure fixture.
+Retain the dedicated conflict tests for Compat, PCM open and enqueue
+failures. Replace that scenario with STOP_AUTO while inactive, auto start,
+pause and another explicit auto start without CONTINUE, followed by
+single-cycle transfer and an observation of the released slot. Skipping
+the idle exit-flag reset or pause release loses the second 32 frames.
+Omitting ExitAutoMode does not discard the preceding auto samples.
+Since it sets None, a subsequent Single test in the clear predicate
+is redundant. Clearing every time also fails repeated auto playback.
+Repeated registration without the transition test happens to pass now
+because Compat rejects a duplicate. Avoid that redundant call.
+
+DspCancelTransfer has two callers: successful entry has OK already and
+stop publishes the PCM result itself. The intermediate status is never
+observed. SoftPC and test PCM writers both set the accepted count before
+any return. The real writer enforces 512 frames, forwards partial
+acceptance and explicitly zeros the output on errors before enqueue.
+SbGetStatus uses DspGetStatus without enqueue or event side effects
+during capture, attach and platform checks. XP WaveOut has no such
+executor service. Both profiles pass commands, DMA and archive before
+and after. Calling XP StartDspDmaThread directly fails both links.
+DisplaySbMode also requires the excluded REPORT_SB_MODE profile.
+Keep the four call sites open for paired assessment. Removing the prior
+status check passed the initial suite, requiring a consecutive-command
+control before any conclusion.
+
+Mirror +5/-9. Compat and other production unchanged. Tests +9/-4.
+480 paths, 88 different, +3237/-3538 in 877 U0 and 610 U3 give 6775 lines. Effective 871 U0, +3237/-2571 or 5808 lines. Zero net U0 removed, four fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`9d66d87b59fbf1476be1b71e8542d2f06f112608d89d497c8a02a6a5b84670f1`. Existing INIs and snapshots unchanged.
+148 necessary, 721 pending, 22 restored, 6 excluded and zero temporary identities.
+Next review covers service eligibility, consecutive commands and EOI dispatch.

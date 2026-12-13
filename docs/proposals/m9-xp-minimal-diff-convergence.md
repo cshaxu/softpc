@@ -331,3 +331,7 @@ MPU notes and unsupported DSP payloads. All suites passed.
 Round 46 [DSP mode and snapshot](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-46-dsp-mode-and-snapshot)
 uses DSP mode for EOI ownership and completion, removes eight saved
 fields and narrows three. Both existing images converted to SCPD.
+
+Round 47 [DSP startup](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-47-dsp-startup)
+restores direct XP registration on entry to auto mode,
+simplifies stop status and exercises restart. All suites passed.
