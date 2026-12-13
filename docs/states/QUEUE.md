@@ -5,10 +5,14 @@ allocates a numeric task identifier.
 
 ## Ordered candidates
 
-1. [Runtime performance investigation](../proposals/m9-runtime-performance-investigation.md)
-   covers mouse-triggered refresh, presentation and snapshot I/O.
+No pending candidates.
 
 ## Previously admitted
+
+T103 [runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md)
+was admitted with both objectives. [Current](CURRENT.md) owns active scope.
+
+T102 closed through S4 after the [completion audit](../history/M9-T102-completion-audit.md).
 
 Td S25 [maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md)
 is accepted and closed.

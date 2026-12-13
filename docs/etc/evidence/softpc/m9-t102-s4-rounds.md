@@ -1,6 +1,6 @@
 # T102 S4 convergence evidence
 
-The [proposal](../../../proposals/m9-xp-minimal-diff-convergence.md) owns the
+The [proposal](../../../history/M9-T102-S4-mirror-convergence-proposal.md) owns the
 coverage contract. `m9-t102-s4-files.tsv` freezes all 480 paths at c360b92f;
 `m9-t102-s4-points.tsv` freezes 894 U0 identities, not 894 prior approvals.
 Payload hashes include a final LF for every added/deleted line. Point identities
