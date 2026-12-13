@@ -4863,3 +4863,48 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `ecf5674676676f5e16ddb91cf2d13e4b4d1e6d3b3dfc92c5f926db6597901894`. Existing INIs unchanged.
 409 necessary, 192 pending, 89 restored, 6 excluded and 201 temporary identities.
 Next review checks queue restart scale and hash identity.
+
+## Round 98: Queue units and order
+
+Three pending sites in quick_ev.c. The selected peer has no equivalent
+quick_ev.c. On both CPUs the scale from host_get_jump_restart is
+always 1000. Read it at rebaseline before converting a restored
+deadline. Restoring with the cold sentinel still installed loses the
+1000 us to 10000 instruction conversion. Both existing files contain
+1000. The XP jumpRestart declaration can return to its original scope.
+Putting usecPerIJC there also fails in capture, restore and init_q_ratio.
+Even moving the entire archive past its first use would not fix
+initialization. A new forward alias or reset wrapper buys no reduction.
+
+Under CPU_40_STYLE insertion already uses the same unit for time
+and instruction requests. Both dispatch and cancellation apply the
+same conversions. Only the separate tick list counts ticks directly.
+Derive one kind per list. Deliberately selecting quick units on the
+tick list escaped the one-tick test because of the minimum delay.
+With two ticks between callbacks it fires early on both CPUs. The
+build found a DSP test tied to the removed tag. Check the actual
+completion callback and its 93000 us deadline instead.
+
+XP appends handles in allocation order but links events by deadline.
+Reusing handle 1 after ffff with the later insertion due first
+proves why the archive must preserve both orders. Rebuilding by
+deadline cancels the wrong event. Keep bucket membership, next
+handles, original and relative times, parameters, callback IDs,
+remaining countdowns and measured ratios. One bounded traversal
+now wires each bucket through successive slots. P91 partial
+allocation, late callback and cycle controls still pass. Old and
+new queue and checkpoint variants pass on both CPU profiles.
+
+SCPH and SCPI codecs independently round-trip both images byte
+exactly on both CPUs. Each has one quick and two tick entries,
+saving 16 bytes including the host scale. Repository and Win95
+hashes respectively
+3d97215edacbf2a2e3ba1f68a940aeb5b3a6e5294f31671a431d9cad48e024cc
+and 4392fa9006d4e216e2b30649632f890ee20065d69a6cc34c14d5f931dc8c5319.
+Mirror +15/-21. Compat +5/-6. Machine +1/-1. Tests +36/-8.
+479 paths, 85 different, +2815/-3348 in 807 U0 and 585 U3 give 6163 lines. Effective 801 U0, +2815/-2381 or 5196 lines. Down zero U0 and 10 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `5d982d0b0bd5d76943c87635fac8bb095a13a95eaeae2f20693d76b1cbbe93ac`. Existing INIs unchanged.
+412 necessary, 189 pending, 89 restored, 6 excluded and 201 temporary identities.
+Next review checks floppy result phases and pending drive status.

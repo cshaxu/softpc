@@ -625,13 +625,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'H');
-    image_stream.bytes[3] = 'G';
+    assert(image_stream.bytes[3] == 'I');
+    image_stream.bytes[3] = 'H';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'H';
+    image_stream.bytes[3] = 'I';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
@@ -1142,7 +1142,7 @@ static void verify_event_queue_archive(void)
     assert(add_q_event_i(record_event, 100u, 41) == 1);
     assert(add_q_event_i(record_event, 100u, 42) == 2);
     assert(add_tic_event(record_event, 3u, 51) == 1);
-    assert(add_tic_event(record_event, 4u, 52) == 2);
+    assert(add_tic_event(record_event, 5u, 52) == 2);
     c_cpu_q_ev_set_count(4u);
     lib_memory_set(&state, 0xff, sizeof(state));
     q_event_snapshot_capture(&state, quick, tick,
@@ -1170,6 +1170,8 @@ static void verify_event_queue_archive(void)
     assert(event_count == 2u && event_order[0] == 41 && event_order[1] == 42);
     dispatch_tic_event(); dispatch_tic_event(); dispatch_tic_event();
     assert(event_count == 3u && event_order[2] == 51);
+    dispatch_tic_event();
+    assert(event_count == 3u);
     dispatch_tic_event();
     assert(event_count == 4u && event_order[3] == 52);
     q_event_init();

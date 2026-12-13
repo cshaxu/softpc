@@ -178,9 +178,7 @@ LOCAL q_ev_handle tic_next_free_handle = 1;
 LOCAL ULONG tic_event_count = 0;
 
 #if defined(CPU_40_STYLE) && !defined(SFELLOW)
-static IU32 jumpRestart = (IU32)-1;
 static IU32 usecPerIJC = (IU32)-1;
-
 LOCAL void init_q_ratio IPT0();
 LOCAL void add_new_q_ratio IPT2(IU32, jumps_ms, IU32, time_ms);
 LOCAL void q_weighted_ratio IPT2(IU32 *, mant, IU32 *, divis);
@@ -1004,7 +1002,6 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 		entries[i].original_time = ptr->original_time;
 		entries[i].handle = ptr->handle;
 		entries[i].param = ptr->param;
-		entries[i].event_type = (unsigned long)ptr->event_type;
 		entries[i].hash_next_index = 0;
 		(*encode)(ptr->func, &entries[i].callback_id);
 	}
@@ -1039,7 +1036,6 @@ Q_SNAPSHOT_ENCODE_CALLBACK encode;
 	state->quick_delay_us = host_calc_q_ev_time_for_inst(host_q_ev_get_count());
 	state->tick_count = tic_ev_get_count();
 	state->calibration_usec = usecPerIJC;
-	state->calibration_jump = jumpRestart;
 	state->calibration_real = real_q_rate;
 	state->calibration_ideal = ideal_q_rate;
 }
@@ -1058,7 +1054,7 @@ Q_EVENT_SNAPSHOT_STATE *state;
 }
 
 LOCAL int
-snapshot_restore_list(head, tail, table, entries, count, hash_head, decode)
+snapshot_restore_list(head, tail, table, entries, count, hash_head, decode, type)
 t_q_event **head;
 t_q_event **tail;
 TQ_TABLE table;
@@ -1066,6 +1062,7 @@ const Q_EVENT_SNAPSHOT_ENTRY *entries;
 unsigned long count;
 unsigned long hash_head[];
 Q_SNAPSHOT_DECODE_CALLBACK decode;
+EVENTTYPE type;
 {
 	t_q_event **nodes;
 	t_q_event *ptr;
@@ -1078,8 +1075,7 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	if (nodes == NULL)
 		return FALSE;
 	for (i = 0; i < count; ++i) {
-		if (entries[i].event_type > (unsigned long)EVENT_TICK ||
-		    entries[i].handle == 0 ||
+		if (entries[i].handle == 0 ||
 		    (callback = (*decode)(entries[i].callback_id)) == NULL ||
 		    (nodes[i] = (t_q_event *)host_malloc(sizeof(*nodes[i]))) == NULL)
 			goto failed;
@@ -1089,7 +1085,7 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 		ptr->original_time = entries[i].original_time;
 		ptr->handle = entries[i].handle;
 		ptr->param = entries[i].param;
-		ptr->event_type = (EVENTTYPE)entries[i].event_type;
+		ptr->event_type = type;
 		ptr->previous = i == 0 ? NULL : nodes[i - 1];
 		ptr->next = NULL;
 		ptr->next_free = NULL;
@@ -1099,18 +1095,15 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 			*head = ptr;
 	}
 	for (i = 0; i < HASH_SIZE; ++i) {
-		link = hash_head[i];
-		if (link > count)
-			goto failed;
-		table[i] = link == 0 ? NULL : nodes[link - 1];
+		t_q_event **slot = &table[i];
 		seen_count = 0;
-		while (link != 0) {
+		for (link = hash_head[i]; link; link = entries[j].hash_next_index) {
 			j = link - 1;
-			if ((nodes[j]->handle & HASH_MASK) != i || ++seen_count > count ||
-			    entries[j].hash_next_index > count)
+			if (j >= count || (nodes[j]->handle & HASH_MASK) != i ||
+			    ++seen_count > count)
 				goto failed;
-			link = entries[j].hash_next_index;
-			nodes[j]->next_free = link == 0 ? NULL : nodes[link - 1];
+			*slot = nodes[j];
+			slot = &nodes[j]->next_free;
 		}
 	}
 	*tail = nodes[count - 1];
@@ -1140,16 +1133,15 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 
 	if (state->calibration_usec == 0 ||
 	    state->calibration_real == 0 || state->calibration_ideal == 0 ||
-	    (state->calibration_usec != (IU32)-1 && state->calibration_jump == 0) ||
 	    state->quick_entries > quick_capacity ||
 	    state->tick_entries > tick_capacity)
 		return FALSE;
 	if (!snapshot_restore_list(&new_quick_head, &new_quick_tail,
 		new_quick_table, quick_entries,
-		state->quick_entries, state->quick_hash_head, decode) ||
+		state->quick_entries, state->quick_hash_head, decode, EVENT_TIME) ||
 	    !snapshot_restore_list(&new_tick_head, &new_tick_tail,
 		new_tick_table, tick_entries,
-		state->tick_entries, state->tick_hash_head, decode)) {
+		state->tick_entries, state->tick_hash_head, decode, EVENT_TICK)) {
 		q_event_init_structs(&new_quick_head, &new_quick_tail,
 			&unused_free, new_quick_table, &unused_handle);
 		q_event_init_structs(&new_tick_head, &new_tick_tail,
@@ -1169,7 +1161,6 @@ Q_SNAPSHOT_DECODE_CALLBACK decode;
 	next_free_handle = state->next_quick_handle;
 	tic_next_free_handle = state->next_tick_handle;
 	usecPerIJC = state->calibration_usec;
-	jumpRestart = state->calibration_jump;
 	real_q_rate = state->calibration_real;
 	ideal_q_rate = state->calibration_ideal;
 	quick_tick_rebaseline();
@@ -1284,6 +1275,8 @@ tick adjust ratio is therefore   realjc * requestime / idealjc
 */
 #define SYNCS_PER_USEC		3
 
+static IU32 jumpRestart = (IU32)-1;
+
 /*
  * host_calc_q_ev_inst_for_time for CPU_40_STYLE ports. See above for
  * recalibration vars used to scale time->jumps
@@ -1357,6 +1350,7 @@ static int firstfew = FIRSTFEW;
 
 GLOBAL void quick_tick_rebaseline IFN0()
 {
+	jumpRestart = host_get_jump_restart();
 	firstfew = FIRSTFEW;
 }
 

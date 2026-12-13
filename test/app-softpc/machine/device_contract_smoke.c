@@ -1261,8 +1261,9 @@ static void verify_sb_commands(void)
 
 static int sb_test_encode_event(Q_CALLBACK_FN callback, unsigned long *id)
 {
+    extern Q_CALLBACK_FN const softpc_event_sb_completion;
     assert(callback != NULL);
-    *id = 1;
+    *id = callback == softpc_event_sb_completion;
     return 1;
 }
 
@@ -1273,8 +1274,8 @@ static void verify_sb_deadline(unsigned expected)
     unsigned long i, matches = 0;
     q_event_snapshot_capture(&state, quick, tick, sb_test_encode_event);
     for (i = 0; i < state.quick_entries; ++i)
-        if (quick[i].original_time == 93000 && quick[i].event_type == 0) ++matches;
-    assert(matches == expected); /* 1025 samples at 11025 Hz: 92 + 1 milliseconds, EVENT_TIME. */
+        if (quick[i].callback_id && quick[i].original_time == 93000) ++matches;
+    assert(matches == expected); /* 1025 samples at 11025 Hz: 92 + 1 milliseconds. */
 }
 
 static void verify_sb_completion(void)

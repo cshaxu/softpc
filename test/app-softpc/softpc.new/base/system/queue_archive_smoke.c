@@ -158,6 +158,7 @@ static void verify_calibrated_archive(void)
     q_event_snapshot_capture(&state, entries, NULL, encode);
     assert(state.quick_delay_us == 1000 && state.quick_entries == 1);
     q_event_init();
+    jumpRestart = (IU32)-1;
     assert(q_event_snapshot_restore(&state, entries, 1, NULL, 0, decode));
     assert(countdown == 10000 && calc_q_time_for_inst(countdown) == 1000);
     /* A second host speed must not change the saved event's time remainder. */
@@ -171,7 +172,7 @@ static void verify_calibrated_archive(void)
     assert(countdown == 5000 && calc_q_time_for_inst(countdown) == 1000);
     /* Invalid calibration must not replace the live queue or countdown. */
     {
-        IU32 *fields[] = { &state.calibration_usec, &state.calibration_jump,
+        IU32 *fields[] = { &state.calibration_usec,
             &state.calibration_real, &state.calibration_ideal };
         unsigned i;
         for (i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
@@ -193,6 +194,29 @@ static void verify_calibrated_archive(void)
     q_event_init();
 }
 
+static void verify_wrapped_handles(void)
+{
+    Q_EVENT_SNAPSHOT_STATE state;
+    Q_EVENT_SNAPSHOT_ENTRY quick[2], ticks[2];
+    q_event_init();
+    tic_event_init();
+    assert(add_q_event_t(callback, 1200, 11) == 1);
+    /* After wrap, handle lookup follows insertion order, not deadline order. */
+    next_free_handle = 0xffff;
+    assert(add_q_event_i(callback, 80, 12) == 1);
+    assert(add_tic_event(callback, 5, 21) == 1);
+    tic_next_free_handle = 0xffff;
+    assert(add_tic_event(callback, 2, 22) == 1);
+    q_event_snapshot_capture(&state, quick, ticks, encode);
+    assert(q_event_snapshot_restore(&state, quick, 2, ticks, 2, decode));
+    delete_q_event(1);
+    delete_tic_event(1);
+    assert(q_list_head == q_list_tail && q_list_head->param == 12);
+    assert(tic_list_head == tic_list_tail && tic_list_head->param == 22);
+    q_event_init();
+    tic_event_init();
+}
+
 int main(void)
 {
     t_q_event first = {0}, second = {0};
@@ -203,6 +227,7 @@ int main(void)
     verify_period_boundary();
     verify_queue_conversions();
     verify_calibrated_archive();
+    verify_wrapped_handles();
     first.func = second.func = callback;
     first.handle = 1; second.handle = 17;
     first.next = first.next_free = &second;

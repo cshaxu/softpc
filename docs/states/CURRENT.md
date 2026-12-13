@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P97 reuses XP register B conversions and derives PPI gate
-history from the saved port. Both existing snapshots now use SCPH.
+T102 S4 P98 restores the XP jump scale declaration, derives queue units
+on load and retains insertion order across handle wrap.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 85 different, +2823/-3350 in 807 U0 and 585 U3 give 6173 lines.
+479 paths, 85 different, +2815/-3348 in 807 U0 and 585 U3 give 6163 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-409 necessary, 192 pending, 89 restored, 6 excluded and 201 temporary identities.
+412 necessary, 189 pending, 89 restored, 6 excluded and 201 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 87 U0 and 1078 lines below entry. P35 identifies six
+Raw totals are 87 U0 and 1088 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 801 U0, +2823/-2383 or 5206 lines.
-Next review checks queue restart scale and hash identity.
+after those exclusions is 801 U0, +2815/-2381 or 5196 lines.
+Next review checks floppy result phases and pending drive status.
 
 ## Recent M9 Closures
 
