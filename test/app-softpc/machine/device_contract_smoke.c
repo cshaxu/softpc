@@ -109,7 +109,7 @@ static void verify_eoi(void)
 static void verify_unused_irq(void)
 {
     unsigned scenario, failures = 0;
-    extern void D11_int(void);
+    assert(BIOS[0x73] == D11_int);
     for (scenario = 0; scenario < 4; ++scenario) {
         IU32 hook = 0;
         IU8 master, slave, mask;
@@ -121,7 +121,7 @@ static void verify_unused_irq(void)
                 scenario == 1 ? 3 : scenario == 2 ? 5 : 2, 1);
             (void)ica_intack(&hook);
         }
-        D11_int();
+        BIOS[0x73]();
         ica_outb(0x20, 0x0b); ica_inb(0x20, &master);
         ica_outb(0xa0, 0x0b); ica_inb(0xa0, &slave);
         ica_inb(0xa1, &mask);

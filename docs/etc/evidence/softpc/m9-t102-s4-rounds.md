@@ -4055,3 +4055,42 @@ Effective 812 U0, +2965/-2392 or 5357 lines. Cached build/repeat, stale timestam
 match SHA-256 `c1ac990ea83721a4d7475442f9afe1f8cfe364dc1d6422492590e0c1cd60401b`. Existing INIs and snapshots unchanged.
 321 necessary, 302 pending, 76 restored, 6 excluded and 192 temporary identities.
 Next review returns to BIOS and CPU declarations and their consumers.
+
+## Round 78: BIOS and linkage
+
+Four files, seven identities. Both profiles fail to link the
+original reset pair. mouse_init already handles the bus adapter.
+The peer has mouse_io.c, including instance allocation and INT 33h
+services, outside this hardware profile. Replacing them with empty
+Compat calls would duplicate no useful behavior. D11_int is bound
+at 73h in device_bop.c. XP writes 20h to A1h after updating the
+mask. Both the direct and table calls yield slave ISR 08h and mask
+20h instead of 00h and FFh. A1h must remain the real data port.
+The peer agrees on A0h.
+
+Reinstate each ntstubs definition alone in both CPU links.
+The duplicate owners are ev_glue.c, rom.c and fpu.c. The last
+two supply empty functions in this configuration too. The conflict
+is symbol ownership, not different computation. The unit also
+provides Cpu, Video and SAS functions. The peer does not build
+this same stub unit. A per-file -fcommon trial passes EOI but nm
+shows seven common symbols including Cpu and Video. Keep the one
+extern and three static qualifiers instead of broadening linkage
+or removing entire functions to obtain a statistical exclusion.
+
+Removing both c_main declarations passes the GNU90 link but adds
+implicit int calls to two void definitions in stubs.c and zfrsrvd.c.
+Compare diagnostics with -Werror=implicit-function-declaration:
+both controls already report EDL_fast_bop. Only XP adds force_yoda
+and TakeNpxExceptionInt. The former is a production no-op, yet SAD
+still compiles a call. yoda.h would suppress that call and other
+checks, with no line saving. The latter changes deferred NPX state.
+No shared prototype exists. Moving both to host callbacks would
+misclassify CPU internals. The peer has both declarations.
+
+Mirror and non-mirror production unchanged. Tests +2/-2. 479 paths, 87 different, +2965/-3359 in 818 U0 and 595 U3 give 6324 lines.
+Effective 812 U0, +2965/-2392 or 5357 lines. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Publications
+match SHA-256 `cf05cab1a6ae9e488734162c07564d6658f23b0c794a339d75f4fa87a4bad31e`. Existing INIs and snapshots unchanged.
+328 necessary, 295 pending, 76 restored, 6 excluded and 192 temporary identities.
+Next review checks interrupt map ownership and calibration counters.

@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P77 compares four storage policies and verifies the slot limit of
-each generated entry. The three shared fragments remain unchanged.
+T102 S4 P78 checks seven BIOS and CPU differences independently and dispatches
+the IRQ11 fixture through the production BIOS table.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 479 paths, 87 different, +2965/-3359 in 818 U0 and 595 U3 give 6324 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-321 necessary, 302 pending, 76 restored, 6 excluded and 192 temporary identities.
+328 necessary, 295 pending, 76 restored, 6 excluded and 192 temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
 Raw totals are 76 U0 and 927 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
 after those exclusions is 812 U0, +2965/-2392 or 5357 lines.
-Next review returns to BIOS and CPU declarations and their consumers.
+Next review checks interrupt map ownership and calibration counters.
 
 ## Recent M9 Closures
 

@@ -455,3 +455,7 @@ guest memory writes. All fifteen adaptations retained.
 Round 77 [Invocation storage](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-77-invocation-storage)
 compares four storage policies and verifies the slot limit of
 each generated entry. The three shared fragments remain unchanged.
+
+Round 78 [BIOS and linkage](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-78-bios-and-linkage)
+checks seven BIOS and CPU differences independently and dispatches
+the IRQ11 fixture through the production BIOS table.
