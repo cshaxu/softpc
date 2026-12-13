@@ -1741,3 +1741,54 @@ process is stopped. Production change is one mirror file +6/-7; non-mirror
 production and test changes zero. Other-session hard-disk investigation records
 and scratch are excluded from this P and preserved. All owned jobs are terminal;
 owned scratch is removed after promotion. This is not S4 or goal closure.
+
+## Round 24: instruction retirement boundaries
+
+Six c_main.c identities examined. Fixed XP has two empty lines after DO_INST
+and one between the IP update and each SS fast exit. Restore those three missing
+lines at #13, #14 and #23. Both supported CPU builds produce identical .text
+bytes and relocation records before and after. The product needs the four
+special retirement calls at #14 POP SS, #23 MOV SS, #24 IRET and #30 STI.
+Each completes the instruction and goes directly to NEXT_INST, bypassing the
+ordinary completion block at #31. The debugger execution plan uses the retired
+count to stop before executing the next instruction. The callback also ends
+operand observation before interrupt work. The ordinary call is necessary too,
+but #31 includes a separate executor event decision still pending. The #13
+entry and refetch minimum remains pending after the whitespace restoration.
+
+The new CPU-profile regression executes TRACE 1 at 7000 with a following INC AX.
+POP SS consumes a prepared zero selector, MOV SS uses AX=0, and IRET returns
+to 0000:7001 from the prepared stack. STI and NOP complete the cases. The
+expected EIP is 7002 for MOV SS and 7001 otherwise, with EAX still zero.
+Both profiles pass before and after. Removing each notification independently
+restores the original lack of observation on that route. Each of ten controls
+fails the corresponding stop check. SPC486 reports EIP 7002/7003/7002/7002/7003
+and EAX 1 respectively. The initial SPC386 ordinary-call removal timed out in
+the broader fixture and is inconclusive. Running the five cases alone with
+a trailing STI gives a bounded stop at 7003 with EAX 1 there too. All decisive
+negative runs return 1 normally. The other four SPC386 negatives each fail
+one stop check in the full fixture. The added 21 test lines retain all existing
+assertions and run through the actual Machine debug plan and instruction loop.
+
+The goto NEXT_INST sweep also finds initial entry, debug stop/refetch, reset
+and rejected IRQ. Counting at that label would include non-retirement entries
+and double-count ordinary slow completions. Delaying the callback until the
+next begin would include intervening memory operations and exception restarts.
+The original check_I stub is empty with do_condition_checks false and sits
+before decode. It cannot establish successful completion. A new shared exit
+label would replace four XP gotos and add another dispatch label and call.
+The current one call per bypass retains original flow with no new flag or
+counter in the mirror. Compat lacks completion information. NTVDM64 preserves
+these XP exits without SoftPC's Machine trace interface and has separate
+debug-context handling. There is no shared instruction defect to transfer.
+
+Full projection across 480 paths, 88 different, 891 U0 and 613 U3 gives
++3421/-3692 = 7113 lines. Three locations regain original whitespace, three
+fewer differences in lines and zero whole points removed. One mirror file +3/-0,
+one test +21/-0, zero non-mirror production change. 51 necessary, 838 pending,
+eight restored and zero temporary. S4 is down three U0 and 138 lines from entry.
+Small five passed with full cached build/repeat, stale rejection, 184 units,
+17 checks and matching publications at SHA-256
+`eb0efe3a8cb91ee9ec9ea45f3c6d0424e6e727a33a5f23519e9b367fd6ed1f84`.
+Both INIs and snapshots retain their hashes. Integrations were not rerun.
+Next review covers the remaining debug entry and executor event decisions.

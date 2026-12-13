@@ -313,6 +313,26 @@ static void npx_acknowledgement(void)
     c_setEFLAGS(2);
 }
 
+static void trace_retirement(softpc_machine *machine)
+{
+    /* POP SS, MOV SS, IRET and STI skip the ordinary retirement path.
+       The next INC must still be pending after a single step. */
+    static const IU8 code[][4] = {
+        {0x17, 0x40, 0xfb}, {0x8e, 0xd0, 0x40, 0xfb},
+        {0xcf, 0x40, 0xfb}, {0xfb, 0x40, 0xfb}, {0x90, 0x40, 0xfb}
+    };
+    for (unsigned i = 0; i < sizeof(code) / sizeof(code[0]); ++i) {
+        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        assert(c_setCS(0) == 0 && c_setSS(0) == 0);
+        c_setEIP(0x7000); c_setESP(0x9000); c_setEFLAGS(2); c_setEAX(0);
+        lib_memory_copy(c_GetPhyAdd(0x7000), code[i], sizeof(code[i]));
+        sas_storew(0x9000, i == 2 ? 0x7001 : 0);
+        sas_storew(0x9002, 0); sas_storew(0x9004, 2);
+        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == SOFTPC_MACHINE_OK);
+        CHECK(c_getEIP() == (i == 1 ? 0x7002u : 0x7001u) && c_getEAX() == 0);
+    }
+}
+
 static void hardware_acknowledgement(softpc_machine *machine)
 {
     const lib_i32 vectors[] = {-1, 0, 255};
@@ -395,6 +415,7 @@ int main(void)
     physical_ram_tail(machine);
     write_protect();
     npx_acknowledgement();
+    trace_retirement(machine);
     hardware_acknowledgement(machine);
     video_reentry_capacity(machine);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);

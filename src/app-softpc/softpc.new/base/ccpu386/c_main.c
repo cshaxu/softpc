@@ -762,6 +762,7 @@ IFN1(
    goto NEXT_INST;
 
 DO_INST:
+
    if (softpc_host_debug_begin())
       {
       quick_mode = FALSE;
@@ -936,6 +937,7 @@ TYPE05:
          {
          /* locally update IP - interrupts are supressed after POP SS */
          UPDATE_INTEL_IP(p);
+
          softpc_host_debug_retired();
          goto NEXT_INST;
          }
@@ -2614,6 +2616,7 @@ TYPE83_0:
          {
          /* locally update IP - interrupts are supressed after MOV SS,xx */
          UPDATE_INTEL_IP(p);
+
          softpc_host_debug_retired();
          goto NEXT_INST;
          }

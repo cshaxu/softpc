@@ -226,3 +226,7 @@ using the existing NEXT_INST path. One point simplified, nine mirror lines remov
 both-profile current/candidate code and relocations are identical, while original
 restoration wrongly dispatches rejection. Small-five delivery passes. No Compat
 or test source change. Next: debug/observer boundaries and snapshot minima.
+
+Round 24 [instruction retirement boundaries](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-24-instruction-retirement-boundaries)
+restores three XP blank lines and proves four bypass notifications necessary.
+The shared retirement and entry identities remain partially open. Small five passed.
