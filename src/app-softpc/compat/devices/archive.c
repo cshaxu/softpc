@@ -631,10 +631,10 @@ static const softpc_device_wire_field serial_host_port_fields[] = {
     DEVICE_U16(softpc_device_serial_host_port_state, last_msr)
 };
 static const softpc_device_wire_field parallel_controller_fields[] = {
-    DEVICE_U16(softpc_device_parallel_controller_state, output),
-    DEVICE_U16(softpc_device_parallel_controller_state, control),
-    DEVICE_U16(softpc_device_parallel_controller_state, status),
-    DEVICE_U32(softpc_device_parallel_controller_state, state),
+    DEVICE_U8(softpc_device_parallel_controller_state, output),
+    DEVICE_U8(softpc_device_parallel_controller_state, control),
+    DEVICE_U8(softpc_device_parallel_controller_state, status),
+    DEVICE_U8(softpc_device_parallel_controller_state, state),
     DEVICE_U64(softpc_device_parallel_controller_state, out_event),
     DEVICE_U64(softpc_device_parallel_controller_state, out_ack_event),
     DEVICE_U8(softpc_device_parallel_controller_state, retry_error_count)

@@ -625,13 +625,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'K');
-    image_stream.bytes[3] = 'J';
+    assert(image_stream.bytes[3] == 'L');
+    image_stream.bytes[3] = 'K';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'K';
+    image_stream.bytes[3] = 'L';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
@@ -767,7 +767,7 @@ static void verify_controller_archives(void)
         video_controller_restored;
     softpc_device_serial_controller_state serial_saved, serial_restored;
     softpc_device_serial_host_state serial_host_saved, serial_host_restored;
-    softpc_device_parallel_controller_state parallel_saved, parallel_restored;
+    softpc_device_parallel_controller_state parallel_saved = {0}, parallel_restored = {0};
     softpc_device_parallel_host_state parallel_host_saved, parallel_host_restored;
     softpc_device_archive *keyboard_archive, *parallel_archive;
     half_word value;
@@ -982,6 +982,19 @@ static void verify_controller_archives(void)
     assert(value == 0x33u);
     c_cpu_q_ev_set_count(0u);
     dispatch_q_event();
+    inb(0x379u, &value);
+    assert((value & 0x40u) == 0u);
+    inb(0x379u, &value);
+    assert((value & 0x40u) != 0u);
+    /* Polling before either timer fires must cancel both callbacks. */
+    Q_EVENT_SNAPSHOT_STATE queue;
+    assert(softpc_device_archive_restore(parallel_archive));
+    inb(0x379u, &value);
+    assert((value & 0x40u) != 0u);
+    inb(0x379u, &value);
+    assert((value & 0x40u) == 0u);
+    q_event_snapshot_measure(&queue);
+    assert(queue.quick_entries == 0u);
     softpc_device_archive_dispose(parallel_archive);
 
     /* Preserve the InPort's held movement and selected register without
@@ -1070,7 +1083,6 @@ static void verify_controller_archives(void)
     assert(!softpc_device_snapshot_restore_keyboard(&keyboard_restored));
 
     /* The IRQ is synchronous. Reading the port schedules a delayed refill. */
-    Q_EVENT_SNAPSHOT_STATE queue;
     q_event_init();
     outb(0x64u, 0x60u);
     outb(0x60u, 0x05u);

@@ -82,10 +82,10 @@ typedef struct softpc_device_serial_host_state {
 } softpc_device_serial_host_state;
 
 typedef struct softpc_device_parallel_controller_state {
-    uint16_t output[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
-    uint16_t control[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
-    uint16_t status[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
-    int32_t state[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
+    uint8_t output[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
+    uint8_t control[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
+    uint8_t status[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
+    uint8_t state[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
     int64_t out_event[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
     int64_t out_ack_event[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
     uint8_t retry_error_count;

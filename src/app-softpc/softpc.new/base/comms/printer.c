@@ -739,15 +739,12 @@ void
 softpc_device_snapshot_capture_parallel_controller(state_out)
 softpc_device_parallel_controller_state *state_out;
 {
-	int adapter;
-	for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-		state_out->output[adapter] = output_reg[adapter];
-		state_out->control[adapter] = control_reg[adapter];
-		state_out->status[adapter] = status_reg[adapter];
-		state_out->state[adapter] = state[adapter];
-		state_out->out_event[adapter] = handle_for_out_event[adapter];
-		state_out->out_ack_event[adapter] = handle_for_outa_event[adapter];
-	}
+	memcpy(state_out->output, output_reg, sizeof(output_reg));
+	memcpy(state_out->control, control_reg, sizeof(control_reg));
+	memcpy(state_out->status, status_reg, sizeof(status_reg));
+	memcpy(state_out->state, state, sizeof(state));
+	memcpy(state_out->out_event, handle_for_out_event, sizeof(handle_for_out_event));
+	memcpy(state_out->out_ack_event, handle_for_outa_event, sizeof(handle_for_outa_event));
 	state_out->retry_error_count = retryErrorCount;
 }
 
@@ -755,16 +752,12 @@ void
 softpc_device_snapshot_restore_parallel_controller(state_in)
 const softpc_device_parallel_controller_state *state_in;
 {
-	int adapter;
-	for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-		output_reg[adapter] = state_in->output[adapter];
-		control_reg[adapter] = state_in->control[adapter];
-		status_reg[adapter] = state_in->status[adapter];
-		state[adapter] = state_in->state[adapter];
-		handle_for_out_event[adapter] = (q_ev_handle)state_in->out_event[adapter];
-		handle_for_outa_event[adapter] =
-			(q_ev_handle)state_in->out_ack_event[adapter];
-	}
+	memcpy(output_reg, state_in->output, sizeof(output_reg));
+	memcpy(control_reg, state_in->control, sizeof(control_reg));
+	memcpy(status_reg, state_in->status, sizeof(status_reg));
+	memcpy(state, state_in->state, sizeof(state));
+	memcpy(handle_for_out_event, state_in->out_event, sizeof(handle_for_out_event));
+	memcpy(handle_for_outa_event, state_in->out_ack_event, sizeof(handle_for_outa_event));
 	retryErrorCount = state_in->retry_error_count;
 }
 

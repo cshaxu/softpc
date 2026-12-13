@@ -552,3 +552,7 @@ InPort registers and saturated movement in their byte widths.
 Round 101 [Serial control state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-101-serial-control-state)
 restores serial control flags from the saved line and modem
 registers and relies on reset for IRQ routing and flush policy.
+
+Round 102 [Parallel register arrays](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-102-parallel-register-arrays)
+copies XP parallel register and phase arrays at byte width and
+checks both timed and polled ACK transitions.

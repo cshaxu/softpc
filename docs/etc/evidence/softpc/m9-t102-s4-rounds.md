@@ -5024,3 +5024,38 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `9593f2aa7bffcd184f3f41a533ace34965f7f1b067204d0ad8f61d3e8d3b6136`. Existing INIs unchanged.
 416 necessary, 184 pending, 89 restored, 6 excluded and 202 temporary identities.
 Next review checks parallel register widths and delayed event ownership.
+
+## Round 102: Parallel register arrays
+
+One composite site in printer.c. XP and the peer have static register
+arrays, a shared retry counter and per-port timer handles. Compat owns
+the host buffer, not the pending STROBE, status or ACK phase.
+Reads advance state, writes can print twice. Replaying I/O cannot
+reconstruct private state. Keep both callback bindings and handles.
+The first OUT event starts ACK and the second ends it. Polls cancel
+the corresponding queued callback. A failed host_print_byte, including
+a failed open of the virtual buffer, sets two status retries. The
+status bit alone cannot encode whether a retry has been consumed.
+
+Both builds use three ports, byte half_word and IU8, signed 64-bit
+q_ev_handle. Match these in the archive and copy each array directly.
+No new representation for Compat to translate. The original and
+reduced checkpoint fixtures pass on both CPUs. Dispatch first gives
+ACK low then high. Polling before dispatch gives high then low and
+leaves no queued callbacks. Replacing the restored phase with READY
+passes the first case because dispatch sets OUTA, but loses the low
+pulse on early polling on both CPUs.
+
+The SCPK reader places parallel state 79209 bytes before the device
+section end. Both SCPK and SCPL round-trip byte exactly on both CPUs.
+All four arrays fit bytes. The two images each lose 18 bytes.
+Repository and Win95 SHA-256 respectively
+2d8b5629fee27e61a19d48967c40d28473c633e446702b2bc88c03f84ea22ea4
+and c0df1c6fa43bb532cb1eeb03025e0ac033e6615d4a687df8386bd1659df41404.
+Mirror +12/-19. Compat +8/-8. Machine +1/-1. Tests +17/-5.
+479 paths, 85 different, +2777/-3348 in 807 U0 and 585 U3 give 6125 lines. Effective 801 U0, +2777/-2381 or 5158 lines. Down zero U0 and seven lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `854fd1f5ab375d7eb03e352af315c793bcd2ef7a4ad29c70c5c56595941bf0e4`. Existing INIs unchanged.
+417 necessary, 183 pending, 89 restored, 6 excluded and 202 temporary identities.
+Next review checks keyboard modifier flags, FIFO and held key arrays.
