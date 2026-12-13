@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P114 scopes the shifted word to one group and tests plane enable
-and panning through the attribute controller against a bit oracle.
+T102 S4 P115 removes redundant VGA origin checks and exercises a complete
+V7 67h redraw. Recheck remaining source limits separately.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2702/-3323 in 799 U0 and 580 U3 give 6025 lines.
+479 paths, 83 different, +2699/-3323 in 799 U0 and 580 U3 give 6022 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-490 necessary, 102 pending, 97 restored, 6 excluded and 202 temporary identities.
+494 necessary, 95 pending, 97 restored, 6 excluded and 205 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 95 U0 and 1226 lines below entry. P35 identifies six
+Raw totals are 95 U0 and 1229 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 793 U0, +2702/-2356 or 5058 lines.
-Next review checks packed and planar VGA painter dimensions.
+after those exclusions is 793 U0, +2699/-2356 or 5055 lines.
+Next review checks VGA source limits against actual producers.
 
 ## Recent M9 Closures
 

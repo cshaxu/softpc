@@ -569,11 +569,11 @@ Round 105 [BIOS CHAIN2 writers](../etc/evidence/softpc/m9-t102-s4-rounds.md#roun
 checks the CHAIN2 BIOS writers through INT 10h, including
 odd page strides, individual plane enables and protected writes.
 
-Round 106 [VGA display mask and writer selection](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-106-vga-display-mask)
+Round 106 [VGA display mask and writer selection](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-106-vga-display-mask-and-writer-selection)
 restores EGA-only GC8 dispatch, saves effective VGA display state
 and removes the relocated rotation guard.
 
-Round 107 [VGA cursor and panning](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-107-vga-cursor-panning)
+Round 107 [VGA cursor and panning](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-107-vga-cursor-and-panning)
 restores the XP cursor branches with a one-row height and
 whole-register comparison. Tests verify actual split pixels.
 
@@ -593,14 +593,18 @@ Round 111 [VGA scanout](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-111-vg
 derives the display chain bit once and restores XP stride and
 wrap predicates. Exercise packed mode and CPU odd/even together.
 
-Round 112 [CGA and text](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-112-cga)
+Round 112 [CGA and text](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-112-cga-and-text)
 restores XP BIGWIN selection and removes the redundant negative
 row test. Preserve cursor and surface handling demonstrated by CRTC writes.
 
-Round 113 [EGA clipping](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-113-ega-clip)
+Round 113 [EGA clipping](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-113-ega-clipping)
 combines coordinate checks with clipping in all three standard
 EGA painters. Keep the source pitch limit and verify both DIB edges.
 
-Round 114 [EGA plane panning](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-114-ega-pan)
+Round 114 [EGA plane panning](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-114-ega-plane-panning)
 scopes the shifted word to one group and tests plane enable
 and panning through the attribute controller against a bit oracle.
+
+Round 115 [VGA clipping](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-115-vga-clipping)
+removes redundant VGA origin checks and exercises a complete
+V7 67h redraw. Recheck remaining source limits separately.

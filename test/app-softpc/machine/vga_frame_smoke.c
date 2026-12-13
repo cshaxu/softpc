@@ -3147,6 +3147,14 @@ int main(void)
         assert(softpc_machine_presentation_take_dirty(machine, &left, &top,
             &right, &bottom));
         assert(left == 0 && top == 0 && right == 1 && bottom == 0);
+
+        unsigned last = width * height - 1;
+        assert(get_offset_per_line() == 640);
+        EGA_planes[last] = 0x57;
+        surface[last] = 0;
+        setVideodirty_total(20001);
+        (*update_alg.calc_update)();
+        assert(surface[last] == 0x57);
     }
 
     /* 68h and 69h use the same original packed V7 painter at the remaining

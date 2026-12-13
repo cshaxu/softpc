@@ -5529,3 +5529,37 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `3f09aeb0756e7b6c195f6a8f252fa671c58dec69737f21f069086b95062fe778`. Existing INIs and snapshots unchanged.
 490 necessary, 102 pending, 97 restored, 6 excluded and 202 temporary identities.
 Next review checks packed and planar VGA painter dimensions.
+
+## Round 115: VGA clipping
+
+Seven sites in one file. On both CPUs the XP V7 pair rejects
+640 by 480. Forcing the selected update before consuming damage
+leaves the final pixel zero instead of 57h. Both current and
+candidate paint it. Do the regression after the separate dirty
+rectangle test so it does not consume its first update. NTVDM64
+should check its original size limits with the same BIOS modes.
+
+Program V7 69h with CR13=96 and start F800h. The selected painter
+gets 800 by 600, stride 768 and length 460800. Row 598 takes 4Bh
+and row 599 keeps 57h. Only 768 source bytes remain there. The
+DIB cannot infer this from damage records. Combine the X, Y and
+offset checks with existing clips. For packed VGA a zero BPL
+supplies zero width in full updates and caps dirty record end
+at zero. No separate test is needed.
+
+Planar 13h, SR4=2, GC5=50h, CR13=40, CR12=142 and origin 49617
+select wrap with a 399-line DIB on both CPUs. Observe the final
+request at y199 height 200. XP doubles to 398 then clips to one
+line. Its local_height becomes zero before the do loop. Keep
+whole-pair clipping and express the height limit with min.
+The standalone INT_MAX fixture is not evidence of production
+plane ranges. Continue checking those limits independently.
+
+Correct five proposal links to their actual section headings.
+Compat and other production outside the mirror unchanged. Tests +8.
+479 paths, 83 different, +2699/-3323 in 799 U0 and 580 U3 give 6022 lines. Effective 793 U0, +2699/-2356 or 5055 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `44defbe84bf8699712ae9efec4825a2394915d43a90638184a6fce1cb87757a2`. Existing INIs and snapshots unchanged.
+494 necessary, 95 pending, 97 restored, 6 excluded and 205 temporary identities.
+Next review checks VGA source limits against actual producers.
