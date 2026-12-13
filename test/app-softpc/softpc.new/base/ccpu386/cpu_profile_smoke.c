@@ -209,7 +209,7 @@ static void tlb_archive_slots(softpc_machine *machine)
         CHECK(item->mode == ((set & 2) | (entry & 1)));
     }
     flush_tlb();
-    assert(softpc_ccpu_snapshot_restore_tlb(&saved, index));
+    softpc_ccpu_snapshot_restore_tlb(&saved, index);
     for (unsigned set = 0; set < 4; ++set) for (unsigned entry = 0; entry < 8; ++entry) {
         IU32 la = 0x400000 + ((set * 8 + entry) << 12);
         IU32 pa = 0x200000 + ((set * 8 + entry) << 12);

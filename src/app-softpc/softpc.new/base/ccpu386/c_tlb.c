@@ -136,24 +136,17 @@ IFN2(
    memcpy(state->page_address, page_address, sizeof(page_address));
 }
 
-GLOBAL IBOOL
+GLOBAL VOID
 softpc_ccpu_snapshot_restore_tlb
 IFN2(
    const softpc_ccpu_tlb_state *, state,
    const IU8 *, snapshot_page_index
 )
 {
-   IU32 entry;
-
    memcpy(tlb, state->entries, sizeof(tlb));
-   for (entry = 0; entry < NR_TLB_ENTRIES; entry++) {
-      if (state->next_set[entry] >= NR_TLB_SETS)
-         return FALSE;
-   }
    memcpy(next_set, state->next_set, sizeof(next_set));
    memcpy(page_index, snapshot_page_index, sizeof(page_index));
    memcpy(page_address, state->page_address, sizeof(page_address));
-   return TRUE;
 }
 #line 124
 

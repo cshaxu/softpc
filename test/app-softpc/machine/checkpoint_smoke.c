@@ -551,6 +551,20 @@ static void verify_snapshot_archive(void)
         image.ccpu.sas.page_type_bytes) == 0);
     assert(lib_memory_compare(decoded.tlb_page_index, image.ccpu.tlb_page_index,
         SOFTPC_CCPU_FAST_TLB_PAGE_COUNT) == 0);
+    assert(lib_memory_compare(decoded.tlb.next_set, image.ccpu.tlb.next_set,
+        sizeof(decoded.tlb.next_set)) == 0);
+    /* The final cursor is checked before the decoded image can be applied. */
+    {
+        lib_u32 *last = &image.ccpu.tlb.next_set[SOFTPC_CCPU_TLB_ENTRY_COUNT - 1];
+        lib_u32 saved = *last;
+        *last = SOFTPC_CCPU_TLB_SET_COUNT;
+        stream.byte_count = stream.offset = 0;
+        assert(softpc_ccpu_archive_write_core(&image.ccpu,
+            checkpoint_write_bytes, &stream) == LIB_STATUS_OK);
+        *last = saved;
+        assert(softpc_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
+            checkpoint_read_bytes, &stream) == LIB_STATUS_INVALID_ARGUMENT);
+    }
     softpc_ccpu_archive_dispose(&decoded);
     lib_release(stream.bytes);
 

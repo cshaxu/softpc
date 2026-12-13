@@ -260,3 +260,8 @@ Round 30 [SAS archive](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-30-sas-
 removes the two-pass SAS query and both snapshot adapters.
 Capture and decoding now share XP page sizing. Both profiles verified with
 RAM, mapping and A20 controls. Full cached build and all test suites passed.
+
+Round 31 [TLB cursor decoding](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-31-tlb-cursor-decoding)
+validates replacement cursors while reading the image, before
+applying guest state. The TLB restore function now only copies private arrays.
+Full cached build and all test suites passed.

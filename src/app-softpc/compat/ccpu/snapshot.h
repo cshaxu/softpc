@@ -83,7 +83,7 @@ typedef struct softpc_ccpu_sas_state {
 /* TLB buffers use the archive-owned SOFTPC_CCPU_FAST_TLB_PAGE_COUNT allocation. */
 void softpc_ccpu_snapshot_capture_tlb(softpc_ccpu_tlb_state *state,
     uint8_t *page_index);
-int softpc_ccpu_snapshot_restore_tlb(const softpc_ccpu_tlb_state *state,
+void softpc_ccpu_snapshot_restore_tlb(const softpc_ccpu_tlb_state *state,
     const uint8_t *page_index);
 
 #endif

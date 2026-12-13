@@ -2114,3 +2114,42 @@ One U0 and 31 lines removed. Cached build/repeat, stale timestamp rejection,
 Existing INIs and snapshots unchanged.
 73 necessary, 814 pending, 10 restored and zero temporary identities.
 Next review covers TLB replacement cursor decoding and restore.
+
+## Round 31: TLB cursor decoding
+
+Two sites in c_tlb.c. XP has no image reader. Its next_set is private,
+initialized to zero and advanced modulo four at both allocation sites.
+Normal captures therefore have valid cursors. The other production source is
+softpc_snapshot_image_read via softpc_ccpu_archive_read_core. It marks the
+decoded CPU valid only after successful decoding. No third producer supplies
+arbitrary states for restore. The CPU profile test uses a real capture.
+
+P30 accepted out-of-range cursors during decoding. Its restore checked them
+only after writing RAM, CPU registers and TLB entries. Read each cursor with
+the same u32 reader used by the old array routine and validate it in that
+loop alongside the entry checks. This removes a second pass and the fallible
+restore interface. The snapshot layout, valid cursor values and byte order
+are unchanged. No capture-side check or second validation path was added.
+
+In private checkpoint links using each Machine archive, write a core with
+the last cursor equal to the set count. P30 and an otherwise reduced variant
+that skips the last cursor both fail the new rejection assertion. Both
+candidates checking all eight positions pass, including a valid round trip.
+The CPU profile test still reads back all 32 slots and compares the entire
+saved state and fast page index after restore. Only its obsolete success
+return assertion was removed.
+
+Dropping #1 separately fails both compiles at the private state type.
+XP's four arrays are LOCAL. Compat has no direct view like SAS, and replacing
+these copies with public mutable pointers would expand the interface.
+NTVDM64 has no matching SoftPC archive decoder. #2 remains pending for a
+separate cursor replay control and the minimum size of the retained copies.
+
+Mirror +1/-8, Compat +7/-7, other production unchanged, tests +15/-1.
+One site simplified, zero U0 removed, seven lines removed. 480 paths, 88 different, +3354/-3693 in 890 U0 and 611 U3 give 7047 lines.
+Cached build/repeat, stale rejection, 184 units, 15 integrations and
+17 checks passed. Both publications match SHA-256
+`5f3318b21555434e806992d5c36727966e6306e892490a3743dbf6ab56c48db7`.
+Both INIs and existing snapshots retained their hashes.
+74 necessary, 813 pending, 10 restored and zero temporary identities.
+Next review covers TLB replacement replay and delayed NPX state.

@@ -189,9 +189,7 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     *softpc_ccpu_interrupt_map_address() = archive->execution.interrupt_map;
     debug_exception_pending = archive->execution.debug_exception_pending;
     setup_breakpoints();
-    if (!softpc_ccpu_snapshot_restore_tlb(&archive->tlb,
-            archive->tlb_page_index))
-        return 0;
+    softpc_ccpu_snapshot_restore_tlb(&archive->tlb, archive->tlb_page_index);
     /* Preserve native padding outside the serialized value/tag fields. */
     getNpxStackRegs(fpu_stack);
     for (index = 0; index < 8; index++) {
@@ -333,9 +331,11 @@ static lib_status snapshot_read_tlb(softpc_ccpu_tlb_state *state,
             SNAPSHOT_READ(item->mode); SNAPSHOT_READ(item->valid); SNAPSHOT_READ(item->dirty);
             if (item->valid > 1u || item->dirty > 1u) return LIB_STATUS_INVALID_ARGUMENT;
         }
-    status = softpc_snapshot_stream_read_u32_array(read, context,
-        state->next_set, SOFTPC_CCPU_TLB_ENTRY_COUNT);
-    if (status != LIB_STATUS_OK) return status;
+    for (entry = 0u; entry < SOFTPC_CCPU_TLB_ENTRY_COUNT; ++entry) {
+        SNAPSHOT_READ(state->next_set[entry]);
+        if (state->next_set[entry] >= SOFTPC_CCPU_TLB_SET_COUNT)
+            return LIB_STATUS_INVALID_ARGUMENT;
+    }
     return softpc_snapshot_stream_read_u32_array(read, context,
         state->page_address, SOFTPC_CCPU_FAST_TLB_ADDRESS_COUNT);
 }
