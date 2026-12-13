@@ -3390,3 +3390,38 @@ No U0 or line reduction. Cached build/repeat, stale timestamp rejection,
 SHA-256 `3babdc15d5341d40d48bea82f31461d9050d791a48d0c77921ce71ff5601eef8`. Existing INIs and snapshots unchanged.
 250 necessary, 598 pending, 43 restored, 6 excluded and zero temporary identities.
 Next review covers CHAIN2 graphics marker selection and its production writers.
+
+## Round 61: CHAIN2 marker
+
+Nine identities across gfx_updt.c and sevid016.c.in, five still open.
+Mode 03h to V7 63h selects EGA graphics marking under CHAIN2.
+set_gfx_update_routines and ega_write_routines_update both install
+markers. XP only asserts in the CHAIN2 case. After the mode change,
+a SAS store at A0100h increments total but retains low INT_MAX,
+high -1 and bitmap zero. Selecting set 2 yields group 64. A Compat
+change cannot distinguish the active marking type downstream.
+NTVDM64 has the same selector and identical sevid016 template.
+
+With plane mask 3 and bit mask 0Fh, setWritePointers selects mode 0.
+Two SAS bytes at A0100h and A0101h give 45h and 4Bh at physical
+1024 and 1025 on both profiles. Restore only XP inline accounting
+and the bytes remain but bounds become 256..257 with no bitmap.
+Restore odd or even shift alone and the corresponding byte moves to
+513 or 512 respectively. Paired XP marker and all eight template
+restores fail both mapping and bitmap. Existing scalar comparisons
+reuse the writer and missed both shifts. New odd SAS word at A0101h
+checks independent locations 401h and 408h and bitmap group 40h
+before any test table assignment. All four individual restorations
+fail the new test on both CPUs. Both current runs pass.
+
+Single-point vector controls also show #3 fails a nested operation
+but passes an ordinary SAS word. Each of #5 and #6 and the pair
+fail the fill comparison. #7 and #8 pass individually and together.
+Separate those from the confirmed production results pending review.
+
+Production unchanged, tests +15/-0. 480 paths, 88 different, +3176/-3448 in 851 U0 and 606 U3 give 6624 lines. Effective 845 U0, +3176/-2481 or 5657 lines.
+No U0 or line reduction. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Both publications match
+SHA-256 `32bb2d5fa6fa505a082ae13810c90fa70c44a89345da73d4d13fa0c4f2519b57`. Existing INIs and snapshots unchanged.
+254 necessary, 594 pending, 43 restored, 6 excluded and zero temporary identities.
+Next review covers the five remaining sevid016 compound and continuation sites.

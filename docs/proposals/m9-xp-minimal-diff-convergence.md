@@ -387,3 +387,7 @@ the bounded coordinate to display rows. All suites passed.
 Round 60 [Wrap bounds](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-60-wrap-bounds)
 simplifies the bank-end clear and covers the wrap callback
 after a return to linear display. All suites passed.
+
+Round 61 [CHAIN2 marker](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-61-chain2-marker)
+verifies the production marker and both ModeX lanes
+through BIOS, VGA ports and SAS. All suites passed.

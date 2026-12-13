@@ -1836,10 +1836,25 @@ static void verify_chain2_dirty_entries(void)
     EVID_WRT_POINTERS saved_writer;
     unsigned marking, mode, entry, group;
 
+    extern void c_sas_storew(IU32 addr, IU16 value);
+
+    /* Enter graphics from text before selecting any marker by hand. */
+    c_setAH(0); c_setAL(3); BIOS[0x42]();
+    host_timer_event(); host_timer_event();
     c_setAH(0x6f); c_setAL(5); c_setBX(0x63);
     BIOS[0x42]();
     host_timer_event(); host_timer_event();
     assert(EGA_CPU.chain == CHAIN2);
+    outb(0x3c4, 2); outb(0x3c5, 3);
+    outb(0x3ce, 8); outb(0x3cf, 0x0f);
+    assert(getVideowrmode() == 0);
+    video_copy[0x40] = 0;
+    EGA_planes[0x401] = EGA_planes[0x408] = 0;
+    setVideodirty_total(0); setVideodirty_low(INT_MAX); setVideodirty_high(-1);
+    c_sas_storew(0xa0101, 0xacab);
+    assert((EGA_planes[0x401] & 15) == 11 && (EGA_planes[0x408] & 15) == 12);
+    assert(video_copy[0x40] && getVideodirty_low() == 0x40 && getVideodirty_high() == 0x40);
+    outb(0x3ce, 8); outb(0x3cf, 0xff);
     saved_writer = c_ev_write_ptr;
 
     /* Exercise all five selected byte writers, parity/group boundaries and
