@@ -9,19 +9,19 @@
 
 extern IU8 *c_GetPhyAdd(IU32 address);
 
-/* Six widths, reads/writes, and six mapping controls. Real guest #PF delivery
+/* Six widths, reads/writes, and seven mapping controls. Real guest #PF delivery
  * and a same-page reference check both permissions and noncontiguous data. */
 static lib_i32 page_case(softpc_machine *machine, lib_u32 group, lib_bool read,
     lib_u32 mode, lib_u8 reference[108])
 {
     static const lib_u32 spans[] = {8, 10, 14, 28, 94, 108};
-    lib_u32 span = spans[group], offset = mode ? 0xffcu : 0x800u;
+    lib_u32 span = spans[group], offset = mode == 6 ? 0xfffu : mode ? 0xffcu : 0x800u;
     lib_u32 address = 0x400000u + offset;
     lib_bool wide = group == 3 || group == 5;
     lib_bool fault = mode == 2 || mode == 4 || mode == 5 || (mode == 3 && !read);
     lib_u8 input[108] = {0}, output[108] = {0}, guard[108];
     lib_u8 program[32] = {0xdb, 0xe3, 0xd9, 0xe8}; /* FNINIT; FLD1 */
-    lib_u32 length = 4, first_count = mode ? 4u : span;
+    lib_u32 length = 4, first_count = mode ? 0x1000u - offset : span;
     lib_bool ok;
     lib_u8 *first, *second, *wrong;
 
@@ -118,7 +118,7 @@ int main(void)
     for (lib_u32 group = 0; group < 6; ++group)
     for (lib_u32 read = 0; read < 2; ++read) {
         lib_u8 reference[108] = {0};
-        for (lib_u32 mode = 0; mode < 6; ++mode)
+        for (lib_u32 mode = 0; mode < 7; ++mode)
             failures += page_case(machine, group, (lib_bool)read, mode, reference);
     }
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);

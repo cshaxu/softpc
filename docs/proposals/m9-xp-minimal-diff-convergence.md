@@ -468,3 +468,7 @@ all suites passed.
 Round 80 [Halt and withdrawal](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-80-halt-and-withdrawal)
 removes the hardware clear forwarding call and reads the local
 heartbeat at HLT. IRQ5 withdrawal checked on both profiles.
+
+Round 81 [Operand widths](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-81-operand-widths)
+shares first-word translation across four x87 operand decoders.
+Both generated zfrsrvd objects match the prior implementation.

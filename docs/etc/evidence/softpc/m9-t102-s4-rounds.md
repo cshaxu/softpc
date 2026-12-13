@@ -4170,3 +4170,39 @@ stale timestamp rejection, 184 units, 15 integrations and
 INIs and snapshots unchanged.
 334 necessary, 288 pending, 77 restored, 6 excluded and 192 temporary identities.
 Next review examines x87 operand widths and repeated page checks.
+
+## Round 81: Operand widths
+
+Nine c_oprnd.h differences. Recompile zfrsrvd for the x87
+decoders and c_main for memory bit operations. Test both CPUs.
+XP #1 through #7 together fail 48 of 84 page cases and four of
+eight span cases per profile. Separately #2/3/4/7 fail 8/8/16/16
+page cases. #5 accepts a short 32-bit range, #6 rejects an exact
+16-bit range, two failures each. Restore neither incorrect size.
+
+Keep the first word check before the final byte. usr_chk_word
+already translates the second byte when the first word straddles
+the boundary. It cannot validate the remaining pages of a longer
+operand. This belongs at decode, before transfer. Bind both steps
+once in the existing D_NPX_PAGES macro and drop four duplicate
+translations at call sites and their redundant line controls.
+No runtime checks added. Extend the fixture with the final byte
+of a page as the first address and a nonadjacent second page.
+All 84 page cases and eight span cases pass. The old and new
+zfrsrvd objects match byte for byte within each CPU profile.
+
+Individually #8/9 fail 56/80 of 288 bit cases. An index of -1
+requires the preceding element and address_add handles the
+selected address width. A signed cast of the aligned index
+followed by exact division by eight passes too but relies on
+out-of-range signed conversion and saves no mirror lines.
+Keep the peer expressions. Suggest the same x87 macro change
+to the peer, with the full-width checks intact.
+
+Mirror +1/-8 including four line directives. Other production
+unchanged. Test +4/-4. 479 paths, 87 different, +2957/-3360 in 817 U0 and 594 U3 give 6317 lines. Effective 811 U0, +2957/-2393 or 5350 lines. Down zero U0 and three lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Publications match
+SHA-256 `9f48f9bdcdfe0ac467792690dc195db0fdbaafbe511f9968575926f22a878470`. Existing INIs and snapshots unchanged.
+343 necessary, 279 pending, 77 restored, 6 excluded and 192 temporary identities.
+Next review checks memory observations and reverse x87 buffers.
