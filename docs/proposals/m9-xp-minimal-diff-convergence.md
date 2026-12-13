@@ -664,3 +664,7 @@ address and count reads.
 Round 129 [Final auto deadline](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-129-final-auto-deadline)
 checks final auto timing across rearm and verifies
 PCM failure after successful enqueue.
+
+Round 130 [Queue ownership](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-130-queue-ownership)
+removes duplicate completion and delayed IRQ fields.
+SCPR saves 72 bytes per image.

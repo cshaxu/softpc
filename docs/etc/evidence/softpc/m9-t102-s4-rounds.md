@@ -6041,3 +6041,39 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `252d14489a70d03e6f49576ef11ad693a857188f2c93f0e5c38b9816ed28f3ad`. Existing INIs and snapshots unchanged.
 552 necessary, 32 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks duplicate DSP and delayed interrupt event handles.
+
+## Round 130: Queue ownership
+
+Two sites in nt_sbdsp.c. XP WaveOut and the peer have no
+standalone archive contract. Machine service can observe guest
+state before stopping the heartbeat. DspScheduleCompletion adds
+one quick callback with argument zero. host_DelayHwInterrupt
+queues one release per line. Both are already in the captured
+event stream. Reject duplicate owners, invalid arguments, tick
+entries and invalid handles before changing live state. Recover
+the delay mask and handles from those same records. After the
+old devices stop and the saved queue is installed, cancel its
+completion once. Playback rearms from samples actually consumed.
+
+Old and candidate both passed sb-archive, sb-commands and sb-dma
+on SPC386 and SPC486. Keeping the stale completion left an extra
+event before resume. Skipping IRQ reconstruction lost the pending
+line. Both negative controls failed on both profiles. Corrupt a
+real delay parameter to 16 and verify rejection preserves old
+output. Inspect the actual quick queue across reset and restore.
+
+Each real image held one quick and two tick entries. No sound
+events were outstanding and all removed fields matched the queue.
+Eight old/new codec checks across both images and profiles were
+byte exact. Active cases use the device tests. No desktop boot
+inferred. Compat +28/-57, machine +1/-1, tests +29/-20.
+479 paths, 83 different, +2651/-3270 in 796 U0 and 577 U3 give 5921 lines. Effective 790 U0, +2651/-2303 or 4954 lines.
+The first Types check identified a direct scalar spelling in eoi.c.
+Use lib_u32 there and rerun the complete delivery.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `e84b2b3c8667f0614aad081faca777cbb79a1c4d7c1d1f8470a9fd800d7aa9bf`. Existing INIs unchanged. Migrated image hashes
+`1c3462a21c7edacc837d8b161bab756fa10457a980e1f6e8658399a9279dfec1`
+and `5fd6c6fcbbaf9bbc7ec776512cc0431b2d12c16c5ffee549b7ad7400122b70cb`.
+552 necessary, 32 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks active output ownership and DSP scalar consumers.

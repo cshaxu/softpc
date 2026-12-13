@@ -583,7 +583,6 @@ int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
     state->SBBlockSize = SBBlockSize;
     state->blockSize = blockSize;
     state->DspTransferSize = DspTransferSize;
-    state->DspCompletionEvent = DspCompletionEvent;
     state->DspOutputRate = WaveFormat.wf.nSamplesPerSec;
     state->DspNumberDmaQueries = DspNumberDmaQueries;
     state->DspVirtualInc = DspVirtualInc;
@@ -615,14 +614,11 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
 {
     if (state->DspTransferSize > sizeof(DspBuffer) ||
         state->DspTransferConsumed > state->DspTransferSize ||
-        state->DspCompletionEvent > 0xfffe ||
         (state->DspOutputRate && (state->DspOutputRate < 3921 || state->DspOutputRate > 44100)) ||
         (state->DspTransferSize && !state->DspOutputRate) ||
         state->DSPWriteState < WriteCommand || state->DSPWriteState > UnsupportedMidiUart ||
         state->DSPReadState < NothingToRead || state->DSPReadState > ReadResReg ||
         state->DspMode > None) return FALSE;
-    if (state->DspCompletionEvent)
-        delete_q_event((q_ev_handle)state->DspCompletionEvent);
     TimeConstant = state->TimeConstant;
     SBBlockSize = state->SBBlockSize;
     blockSize = state->blockSize;

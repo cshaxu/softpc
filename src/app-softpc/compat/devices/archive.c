@@ -34,7 +34,6 @@ struct softpc_device_archive {
     softpc_device_parallel_controller_state parallel_controller;
     softpc_device_parallel_host_state parallel_host;
     softpc_device_sb_state sb;
-    softpc_device_eoi_state eoi;
     int valid;
 };
 
@@ -214,40 +213,31 @@ softpc_device_archive *archive;
         return FALSE;
     softpc_device_snapshot_capture_hdd(&archive->hdd);
     if (!softpc_device_snapshot_capture_sb(&archive->sb)) return FALSE;
-    softpc_device_snapshot_capture_eoi(&archive->eoi);
     archive->valid = TRUE;
     return TRUE;
 }
 
-/* Only the SB completion owner may remove its restored native-progress event.
- * Delayed IRQ parameters become array indices when dispatched. Validate both
- * directions of these handle/callback relationships before mutating devices. */
-static int device_sound_events_valid(const softpc_device_archive *archive)
+/* Recover device ownership from the queue before touching live devices. */
+static int device_sound_events(const softpc_device_archive *archive,
+    lib_u32 delayed[16], q_ev_handle *completion)
 {
     unsigned long i;
-    lib_u32 irq_mask = 0, completion = 0;
     for (i = 0; i < archive->events.quick_entries + archive->events.tick_entries; ++i) {
         const Q_EVENT_SNAPSHOT_ENTRY *entry = i < archive->events.quick_entries ?
             &archive->quick_entries[i] : &archive->tick_entries[i - archive->events.quick_entries];
+        if (entry->callback_id != SOFTPC_DEVICE_QUEUE_SB_COMPLETION &&
+            entry->callback_id != SOFTPC_DEVICE_QUEUE_DELAYED_IRQ) continue;
+        if (i >= archive->events.quick_entries || entry->handle <= 0 ||
+            entry->handle > 0xfffe) return FALSE;
         if (entry->callback_id == SOFTPC_DEVICE_QUEUE_SB_COMPLETION) {
-            if (i >= archive->events.quick_entries || completion || entry->param ||
-                !entry->handle || entry->handle != archive->sb.dsp.DspCompletionEvent)
+            if (*completion || entry->param) return FALSE;
+            *completion = entry->handle;
+        } else {
+            if (entry->param < 0 || entry->param >= 16 || delayed[entry->param])
                 return FALSE;
-            completion = 1;
-        } else if (entry->callback_id == SOFTPC_DEVICE_QUEUE_DELAYED_IRQ) {
-            lib_u32 bit;
-            if (i >= archive->events.quick_entries || entry->param < 0 || entry->param >= 16)
-                return FALSE;
-            bit = 1u << entry->param;
-            if ((irq_mask & bit) || !entry->handle ||
-                entry->handle != archive->eoi.handles[entry->param]) return FALSE;
-            irq_mask |= bit;
+            delayed[entry->param] = (lib_u32)entry->handle;
         }
     }
-    if (completion != (archive->sb.dsp.DspCompletionEvent != 0) ||
-        irq_mask != archive->eoi.mask) return FALSE;
-    for (i = 0; i < 16; ++i)
-        if (((irq_mask >> i) & 1u) != (archive->eoi.handles[i] != 0)) return FALSE;
     return TRUE;
 }
 
@@ -255,7 +245,10 @@ int
 softpc_device_archive_restore(archive)
 softpc_device_archive *archive;
 {
-    if (archive == NULL || !archive->valid || !device_sound_events_valid(archive) ||
+    lib_u32 delayed[16] = {0};
+    q_ev_handle completion = 0;
+    if (archive == NULL || !archive->valid ||
+        !device_sound_events(archive, delayed, &completion) ||
         !softpc_device_snapshot_prepare_sb(&archive->sb) ||
         !softpc_device_snapshot_restore_dma(&archive->dma) ||
         !softpc_device_snapshot_restore_pit(&archive->pit) ||
@@ -274,8 +267,10 @@ softpc_device_archive *archive;
             archive->quick_capacity, archive->tick_entries,
             archive->tick_capacity, decode_callback))
         return FALSE;
-    if (!softpc_device_snapshot_restore_eoi(&archive->eoi) ||
-        !softpc_device_snapshot_restore_sb(&archive->sb)) return FALSE;
+    /* The DSP rearms from consumed samples on resume. */
+    if (completion) delete_q_event(completion);
+    softpc_device_snapshot_restore_eoi(delayed);
+    if (!softpc_device_snapshot_restore_sb(&archive->sb)) return FALSE;
     if (!softpc_device_snapshot_rebuild_video_presentation()) return FALSE;
     if (!softpc_device_snapshot_restore_serial_controller(
             &archive->serial_controller) ||
@@ -779,7 +774,6 @@ static const softpc_device_wire_field sb_dsp_fields[] = {
     DEVICE_U16(softpc_device_sb_dsp_state, SBBlockSize),
     DEVICE_U32(softpc_device_sb_dsp_state, DspTransferSize),
     DEVICE_U32(softpc_device_sb_dsp_state, DspTransferConsumed),
-    DEVICE_U32(softpc_device_sb_dsp_state, DspCompletionEvent),
     DEVICE_U32(softpc_device_sb_dsp_state, DspOutputRate),
     DEVICE_U32(softpc_device_sb_dsp_state, DspNumberDmaQueries),
     DEVICE_U32(softpc_device_sb_dsp_state, DspVirtualInc),
@@ -790,11 +784,6 @@ static const softpc_device_wire_field sb_fields[] = {
     DEVICE_U8(softpc_device_sb_state, mpu_present),
     DEVICE_U8(softpc_device_sb_state, mpu_mode),
     DEVICE_U8(softpc_device_sb_state, mpu_input),
-};
-
-static const softpc_device_wire_field eoi_fields[] = {
-    DEVICE_U32(softpc_device_eoi_state, mask),
-    DEVICE_U32(softpc_device_eoi_state, handles),
 };
 
 static lib_status
@@ -821,7 +810,6 @@ device_write_all(const softpc_device_archive *archive,
     WRITE_MAP(&archive->sb.fm, sb_fm_fields);
     WRITE_MAP(&archive->sb.midi, sb_midi_fields);
     WRITE_MAP(&archive->sb.dsp, sb_dsp_fields);
-    WRITE_MAP(&archive->eoi, eoi_fields);
 #undef WRITE_MAP
     return LIB_STATUS_OK;
 }
@@ -850,7 +838,6 @@ device_read_all(softpc_device_archive *archive, softpc_snapshot_bytes_read read,
     READ_MAP(&archive->sb.fm, sb_fm_fields);
     READ_MAP(&archive->sb.midi, sb_midi_fields);
     READ_MAP(&archive->sb.dsp, sb_dsp_fields);
-    READ_MAP(&archive->eoi, eoi_fields);
 #undef READ_MAP
     return LIB_STATUS_OK;
 }

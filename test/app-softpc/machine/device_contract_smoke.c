@@ -978,6 +978,8 @@ static void verify_sb_ports(softpc_machine *machine)
     assert(SbTerminate());
 }
 
+static void verify_sb_deadline(unsigned expected, unsigned long delay);
+
 static void verify_sb_executor(softpc_machine *machine)
 {
     unsigned fail, i;
@@ -1008,14 +1010,15 @@ static void verify_sb_executor(softpc_machine *machine)
             assert(DspGetStatus() == LIB_STATUS_OK);
             for (i = 0; i != 64; ++i) assert(sb_pcm_bytes[i] == i);
             assert(softpc_device_snapshot_capture_sb_dsp(&sound));
-            assert(sound.DspCompletionEvent != 0);
+            verify_sb_deadline(1, 0);
             /* Guest BIOS restart must retire the old completion before its
                quick-event queue is rebuilt, then attach the same DSP anew. */
             soft_reset = 1;
             reset();
             assert(softpc_platform_executor_ready());
             assert(softpc_device_snapshot_capture_sb_dsp(&sound));
-            assert(sound.DspCompletionEvent == 0 && sound.DspTransferSize == 0);
+            verify_sb_deadline(0, 0);
+            assert(sound.DspTransferSize == 0);
             assert(!bDspActive && !bWriteBurstStarted);
             outb(0x226, 1); outb(0x226, 0);
             inb(0x22a, &reply); assert(reply == 0xaa);
@@ -1142,8 +1145,8 @@ static void verify_sb_midi_framing(void)
             assert(actual.ReservedRegister == pending.ReservedRegister &&
                 actual.DspSpeakerEnabled == pending.DspSpeakerEnabled);
             assert(actual.bDspPaused == pending.bDspPaused && actual.bExitAuto == pending.bExitAuto);
-            assert(actual.DspTransferSize == pending.DspTransferSize &&
-                actual.DspCompletionEvent == pending.DspCompletionEvent);
+            assert(actual.DspTransferSize == pending.DspTransferSize);
+            verify_sb_deadline(0, 0);
             assert(sb_midi_writes == midi && sb_open_calls == pcm);
             ica_outb(0x20, 0x0a); ica_inb(0x20, &value);
             assert(!(value & 0x20) && !(DelayIrqLine & (1ul << 5)));
@@ -1302,7 +1305,7 @@ static void verify_sb_deadline(unsigned expected, unsigned long delay)
     unsigned long i, matches = 0;
     q_event_snapshot_capture(&state, quick, tick, sb_test_encode_event);
     for (i = 0; i < state.quick_entries; ++i)
-        if (quick[i].callback_id && quick[i].original_time == delay) ++matches;
+        if (quick[i].callback_id && (!delay || quick[i].original_time == delay)) ++matches;
     assert(matches == expected);
 }
 
@@ -2004,26 +2007,32 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
         assert(softpc_device_archive_read(&decoded, sb_archive_read, file) == LIB_STATUS_OK);
         if (!read_path) {
             softpc_device_archive *invalid = NULL;
-            softpc_device_eoi_state pending;
-            lib_u8 mask[4];
-            softpc_device_snapshot_capture_eoi(&pending);
-            /* Last record is the fixed EOI mask followed by sixteen u32 handles.
-             * A mask without its callback must fail before old output is cleared. */
-            assert(fseek(file, -68, SEEK_END) == 0);
-            for (i = 0; i < 4; ++i) mask[i] = (lib_u8)((pending.mask ^ 1u) >> (i * 8));
-            assert(fwrite(mask, 1, 4, file) == 4 && fflush(file) == 0);
+            lib_u32 header[9 + 2 * 16], event[6], invalid_irq = 16;
+            unsigned long pending = DelayIrqLine;
+            long param;
+            /* Corrupt the delayed IRQ in the quick queue before resetting output. */
+            rewind(file);
+            assert(fread(header, sizeof(header), 1, file) == 1);
+            for (i = 0; i < header[7]; ++i) {
+                assert(fread(event, sizeof(event), 1, file) == 1);
+                if (event[4] == SOFTPC_DEVICE_QUEUE_DELAYED_IRQ) break;
+            }
+            assert(i < header[7]);
+            param = ftell(file) - 3 * (long)sizeof(lib_u32);
+            assert(fseek(file, param, SEEK_SET) == 0);
+            assert(fwrite(&invalid_irq, sizeof(invalid_irq), 1, file) == 1);
             assert(fseek(file, 0, SEEK_SET) == 0);
             assert(softpc_device_archive_read(&invalid, sb_archive_read, file) == LIB_STATUS_OK);
             assert(!softpc_device_archive_restore(invalid));
-            assert(DelayIrqLine == pending.mask && sb_output_active);
+            assert(DelayIrqLine == pending && sb_output_active);
             softpc_device_archive_dispose(invalid);
-            assert(fseek(file, -68, SEEK_END) == 0);
-            for (i = 0; i < 4; ++i) mask[i] = (lib_u8)(pending.mask >> (i * 8));
-            assert(fwrite(mask, 1, 4, file) == 4 && fflush(file) == 0);
+            assert(fseek(file, param, SEEK_SET) == 0);
+            assert(fwrite(&event[3], sizeof(event[3]), 1, file) == 1 && fflush(file) == 0);
         }
         ResetAll();
         sb_pcm_budget = 65536;
         assert(softpc_device_archive_restore(decoded));
+        verify_sb_deadline(0, 0);
         assert(softpc_device_snapshot_capture_sb(&sound));
         assert(sound.dsp.DspTransferConsumed == (prefix == 2 ? 64u : 3u));
         assert(sb_output_gain == (prefix ? MixerGetVoiceGain() : 0));

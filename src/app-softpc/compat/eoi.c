@@ -23,25 +23,14 @@ static void softpc_eoi_release(long irq)
     if (line & 0x80) ica_interrupt_cpu(adapter, line & 7);
 }
 
-void softpc_device_snapshot_capture_eoi(softpc_device_eoi_state *state)
+void softpc_device_snapshot_restore_eoi(const lib_u32 delayed[16])
 {
     lib_u32 irq;
-    state->mask = (lib_u32)DelayIrqLine;
-    for (irq = 0; irq < 16; ++irq)
-        state->handles[irq] = (lib_u32)softpc_eoi_delay_handles[irq];
-}
-
-int softpc_device_snapshot_restore_eoi(const softpc_device_eoi_state *state)
-{
-    lib_u32 irq;
-    if (state->mask > 0xffffu) return FALSE;
-    for (irq = 0; irq < 16; ++irq)
-        if (state->handles[irq] > 0xfffeu ||
-            ((state->mask >> irq) & 1u) != (state->handles[irq] != 0)) return FALSE;
-    DelayIrqLine = state->mask;
-    for (irq = 0; irq < 16; ++irq)
-        softpc_eoi_delay_handles[irq] = state->handles[irq];
-    return TRUE;
+    DelayIrqLine = 0;
+    for (irq = 0; irq < 16; ++irq) {
+        softpc_eoi_delay_handles[irq] = delayed[irq];
+        if (delayed[irq]) DelayIrqLine |= 1ul << irq;
+    }
 }
 
 Q_CALLBACK_FN const softpc_event_delayed_irq = softpc_eoi_release;

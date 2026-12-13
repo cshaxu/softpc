@@ -362,7 +362,7 @@ typedef struct softpc_device_sb_midi_state {
 
 typedef struct softpc_device_sb_dsp_state {
     uint8_t buffer[65536];
-    uint32_t DspTransferSize, DspTransferConsumed, DspCompletionEvent, DspOutputRate;
+    uint32_t DspTransferSize, DspTransferConsumed, DspOutputRate;
     uint32_t DspNumberDmaQueries, DspVirtualInc;
     uint16_t TimeConstant, SBBlockSize, StartingDmaAddr, StartingDmaCount, dma_addr;
     uint8_t blockSize, dma_status, dma_mode;
@@ -370,10 +370,6 @@ typedef struct softpc_device_sb_dsp_state {
     uint8_t ResetState, DSPWriteState, DSPReadState, DspMode;
     uint8_t bDspActive, bDspPaused, bExitAuto, bHighSpeedMode, DspSpeakerEnabled;
 } softpc_device_sb_dsp_state;
-
-typedef struct softpc_device_eoi_state {
-    uint32_t mask, handles[16];
-} softpc_device_eoi_state;
 
 typedef struct softpc_device_sb_state {
     uint8_t attached, mpu_present, mpu_mode, mpu_input;
@@ -389,8 +385,7 @@ int softpc_device_snapshot_restore_sb(const softpc_device_sb_state *state);
 
 int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state);
 int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *state);
-void softpc_device_snapshot_capture_eoi(softpc_device_eoi_state *state);
-int softpc_device_snapshot_restore_eoi(const softpc_device_eoi_state *state);
+void softpc_device_snapshot_restore_eoi(const uint32_t delayed[16]);
 
 void softpc_device_snapshot_capture_sb_mixer(softpc_device_sb_mixer_state *state);
 void softpc_device_snapshot_restore_sb_mixer(const softpc_device_sb_mixer_state *state);

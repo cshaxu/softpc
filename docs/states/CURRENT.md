@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P129 checks final auto timing across rearm and verifies
-PCM failure after successful enqueue.
+T102 S4 P130 removes duplicate completion and delayed IRQ fields.
+SCPR saves 72 bytes per image.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 83 different, +2655/-3270 in 796 U0 and 577 U3 give 5925 lines.
+479 paths, 83 different, +2651/-3270 in 796 U0 and 577 U3 give 5921 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 552 necessary, 32 pending, 106 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
-Raw totals are 98 U0 and 1326 lines below entry. P35 identifies six
+Raw totals are 98 U0 and 1330 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 790 U0, +2655/-2303 or 4958 lines.
-Next review checks duplicate DSP and delayed interrupt event handles.
+after those exclusions is 790 U0, +2651/-2303 or 4954 lines.
+Next review checks active output ownership and DSP scalar consumers.
 
 ## Recent M9 Closures
 
