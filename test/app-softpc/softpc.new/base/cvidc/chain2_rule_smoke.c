@@ -250,7 +250,7 @@ static void check_chain2_continuations(void)
     for (mode = 0; mode < 5; ++mode)
     for (parity = 0; parity < 8; ++parity)
     for (slot = 1; slot < 6; ++slot)
-    for (pass = 1; pass <= (slot < 3 ? 1u : 4u); ++pass) {
+    for (pass = 1; pass <= (slot < 3 ? 1u : slot == 5 ? 9u : 4u); ++pass) {
         const lib_u32 width = 1u << (slot % 3u);
         const lib_u32 value = flag ? 0x3c5ae197u : 0x44332211u;
         if (flag && mode == 3) {

@@ -407,3 +407,7 @@ corrects the test argument order. All suites passed.
 Round 65 [Live arguments](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-65-live-arguments)
 restores 24 XP statements and omits twelve
 truncated writebacks. Both CPU profiles and all suites passed.
+
+Round 66 [Odd DWORD fills](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-66-odd-dword-fills)
+uses one byte displacement and one rotation per
+odd DWORD fill. Both profiles and all suites passed.

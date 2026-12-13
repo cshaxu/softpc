@@ -1435,8 +1435,8 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	*((IUH	*)&(r20))	=	(IS32)(1)	;	
 	*((IU32	*)(LocalIUH+4)	+	REGLONG)	=	*((IU32	*)(LocalIUH+4)	+	REGLONG)	-	*((IU32	*)&(r20)	+	REGLONG)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16500)	;	
-	*((IUH	*)&(r21))	=	(IS32)(4)	;	
-	*((IU32	*)&(r20)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	*	*((IU32	*)&(r21)	+	REGLONG)	;	
+	*((IUH	*)&(r21))	=	(IS32)(8)	;	
+	*((IU32 *)&(r20) + REGLONG) = (IU32)LocalIUH[2] * sizeof(IU32);
 	*((IU32	*)&(r20)	+	REGLONG)	=	*((IU32	*)&(r20)	+	REGLONG)	+	*((IU32	*)(LocalIUH+4)	+	REGLONG)	;		
 	*((IU32	*)&(r2)	+	REGLONG)	=	*((IU32	*)&(r20)	+	REGLONG)	;	
 	*((IUH	*)&(r21))	=	(IS32)(24)	;	
@@ -1453,7 +1453,7 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 /*	J_LOAD_RETURN	NOT	IMPLIMENTED	*/
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
 	*((IUH	*)&(r22))	=	(IS32)(8)	;	
-	*((IU16	*)&(r20)	+	REGWORD	)	= (IU16)((IU32)LocalIUH[1] >> 16);
+	*((IU16	*)&(r20)	+	REGWORD	)	=	*((IU16	*)(LocalIUH+1)	+	REGWORD)	;	
 if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	CrulesRuntimeError("Bad	Bit	No");
 	else
@@ -1461,8 +1461,8 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 		*((IU16	*)&(r20)	+	REGWORD	)	=	(*((IU16	*)(LocalIUH+1)	+	REGWORD)	<<	((16)	-	*((IU16	*)&(r22)	+	REGWORD	))	)	|	(*((IU16	*)&(r20)	+	REGWORD	)	>>	*((IU16	*)&(r22)	+	REGWORD	));
 	*((IU16	*)&(r21)	+	REGWORD)	=	*((IU16	*)&(r20)	+	REGWORD)	;	
 	*((IU16	*)(LocalIUH+5)	+	REGWORD)	=	*((IU16	*)&(r21)	+	REGWORD	)	;	
-	*((IUH	*)&(r20))	=	(IS32)(0)	;	
-	*((IUH	*)&(r22))	=	(IS32)(32)	;	
+	*((IUH	*)&(r20))	=	(IS32)(16)	;	
+	*((IUH	*)&(r22))	=	(IS32)(16)	;	
 	if	(*((IU32	*)&(r22)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	>	32	||	*((IU32	*)&(r22)	+	REGLONG)	==	0)
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
@@ -1478,7 +1478,7 @@ if(*((IU32	*)&(r20)	+	REGLONG)>=32)
 	if	(*((IU32	*)&(r23)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)	>	32)
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
-	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	(*((IU32	*)(LocalIUH+5)	+	REGLONG)	&	~mask((IUH)(*((IU32	*)&(r22)	+	REGLONG)),	(IUH)(*((IU32	*)&(r23)	+	REGLONG))	))	|	((*((IU32	*)&(r21)	+	REGLONG)	<<	*((IU32	*)&(r22)	+	REGLONG))	&	mask((IUH)(*((IU32	*)&(r22)	+	REGLONG)),	(IUH)(*((IU32	*)&(r23)	+	REGLONG))))	;
+	LocalIUH[5] = ((IU32)LocalIUH[1] << 8) | ((IU32)LocalIUH[1] >> 24);
 	*((IUH	*)(r1+0))	=	(IS32)(16512)	;	
 	*((IUH	*)&(r20))	=	(IS32)(2)	;	
 	*((IU32	*)&(r21)	+	REGLONG)	=	*((IU32	*)(LocalIUH+4)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		

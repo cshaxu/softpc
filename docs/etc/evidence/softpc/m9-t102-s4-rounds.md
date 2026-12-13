@@ -3604,3 +3604,44 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 `ae3e947aa92e8188539334f73357a15a641025f87ae11313e3070c4828a069b8`. Existing INIs and snapshots unchanged.
 263 necessary, 537 pending, 63 restored, 6 excluded and 28 temporary identities.
 Next review covers terminal CHAIN2 re-entry and its same-unit callers.
+
+## Round 66: Odd DWORD fills
+
+Ten identities across sevid017/018. S_2661 odd mode 2 writes return
+through L21_69if_d. Its same-unit wrapper S_2660 does not read the
+discarded locals after the call. The compound callers use other units.
+XP re-entry and the current goto both pass rule and physical VGA tests.
+Retain the branch on performance evidence alone. Twelve alternating
+pairs timed three million direct mode 2 writes per parity, using even
+addresses as controls. XP minus current odd cost adjusted for the even
+difference was positive in 11/12 pairs on each CPU, median 8.5 ms on
+SPC486 and 8 ms on SPC386. BIOS 63h exercises the writer, without a
+claim about application speed. NTVDM64 also uses this local branch.
+
+S_2639, S_2675 and S_2693 consume the first odd byte and decrement the
+loop count. The tail displacement from start minus one must use the
+original count times four. XP uses eight times the remaining count,
+accidentally right at count two. Correct the product only. XP word
+assembly also rotates two fragments independently. Place the original
+low to high bytes A B C D in D A B C order at the aligned origin by
+rotating once where the halves would have been merged. GCC release
+emits one 32-bit ROL per site. No external adapter can alter the odd
+tail separately without duplicating rule logic. Retain the direct
+vector question. Recommend both changes for independent peer checks.
+Original and renderer match. New comparison 60 U0 +58/-166.
+
+Per CPU and variant, compare scalar bytes and all surrounding bytes
+in the first 1536 plane bytes for 257 patterns, eight start residues,
+counts 1..9 and four modes. Of 74016 cases, returning only to XP
+displacement fails 8192/8224/8192 odd cases in modes 0/2/3. Returning
+only to XP assembly fails 9252/6840/9216. Even starts and latch mode
+pass. Current and combined candidate pass all. Extend the permanent
+DWORD test to count nine. Twelve trailing tabs restore exact XP lines.
+
+Mirror +18/-18. Compat and other production unchanged, test +1/-1.
+480 paths, 88 different, +3031/-3411 in 828 U0 and 592 U3 give 6442 lines. Effective 822 U0, +3031/-2444 or 5475 lines. Down 3 U0 and 18 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`87e393e8f955d650fc75a8ec34df5c67a26ed3f7bf2a59e54ccbcc5fafa8fab9`. Existing INIs and snapshots unchanged.
+264 necessary, 527 pending, 66 restored, 6 excluded and 34 temporary identities.
+Next review covers the other CHAIN2 continuations and byte dispatch.
