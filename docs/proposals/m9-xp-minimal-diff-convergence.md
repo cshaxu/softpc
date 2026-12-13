@@ -343,3 +343,7 @@ interleaved interrupts and consecutive guest requests. All suites passed.
 Round 49 [DSP completion retries](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-49-dsp-completion-retries)
 removes the second PCM clear after a watched transfer times out.
 All suites passed.
+
+Round 50 [DMA retirement](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-50-dma-retirement)
+unifies completion and cancellation cleanup and removes duplicate
+closed-stream rejection. All suites passed.

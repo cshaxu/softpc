@@ -385,7 +385,7 @@ lib_status softpc_sb_pcm_close(void)
 }
 lib_status softpc_sb_pcm_clear(void)
 {
-    assert(sb_output_rate != 0);
+    if (sb_output_rate == 0) return LIB_STATUS_INVALID_STATE;
     sb_pcm_count = 0; sb_pcm_prior = sb_pcm_consumed = 0; ++sb_pcm_epoch;
     return LIB_STATUS_OK;
 }
@@ -696,6 +696,10 @@ static void verify_sb_transfer_failures(void)
     assert(SbGetStatus() == LIB_STATUS_IO_ERROR && sb_pcm_count == 32);
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
     sb_open_status = LIB_STATUS_UNSUPPORTED;
+    DspWrite(DSP_WRITE_HS_AUTO);
+    assert(SbGetStatus() == LIB_STATUS_UNSUPPORTED && bHighSpeedMode);
+    DspResetWrite(1); DspResetWrite(0);
+    assert(SbGetStatus() == LIB_STATUS_OK && !bHighSpeedMode);
     sb_start(31, 1);
     assert(DspServiceTransfer() == LIB_STATUS_UNSUPPORTED);
     assert(!bDspActive && sb_output_rate == 0);
@@ -723,6 +727,7 @@ static void verify_sb_transfer_failures(void)
     GenerateInterrupt(2);
     assert(DelayIrqLine & 0x20);
     StopDspTransfer(TRUE);
+    assert(!(DelayIrqLine & 0x20));
     dispatch_q_event();
     assert(!(DelayIrqLine & 0x20));
     ica_outb(0x20, 0x0a); ica_inb(0x20, &pending);

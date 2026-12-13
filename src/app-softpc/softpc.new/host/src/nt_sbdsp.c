@@ -319,12 +319,19 @@ VOID AutoInitEoiHook(int IrqLine, int CallCount);
 VOID DspProcessBlock(DSP_MODE Mode);
 static lib_status DspPrepareOutput(void);
 static lib_status DspArmCompletion(void);
-static void DspCancelTransfer(void);
+
+static void DspEndTransfer(q_ev_handle pending)
+{
+    if (pending != 0) delete_q_event(pending);
+    DspCompletionEvent = 0;
+    DspTransferSize = DspTransferQueued = DspTransferConsumed = 0;
+    SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
+}
 
 void StopDspTransfer(IBOOL reset)
 {
     ExitAutoMode();
-    DspCancelTransfer();
+    DspEndTransfer(DspCompletionEvent);
     host_DelayHwInterrupt(SbInterrupt, 0, 0xfffffffful);
     ica_clear_int(ICA_MASTER, SbInterrupt);
     DspTransferStatus = reset ? DspCloseOutput() :
@@ -369,7 +376,7 @@ static void StartDspTransfer(DSP_MODE mode)
         return;
     if (!bDspActive) bExitAuto = FALSE;
     if (mode == Single) ExitAutoMode();
-    DspCancelTransfer();
+    DspEndTransfer(DspCompletionEvent);
     status = DspPrepareOutput();
     if (status == LIB_STATUS_OK && DspMode != Auto)
         status = softpc_sb_pcm_clear();
@@ -445,7 +452,6 @@ static lib_status DspPrepareOutput(void)
 {
     IU32 rate = TimeConstant == 0xffff ? DspOutputRate : GetSamplingRate();
     lib_status status;
-    if (rate == 0) return LIB_STATUS_INVALID_STATE;
     if (rate != DspOutputRate) {
         status = DspCloseOutput();
         if (status != LIB_STATUS_OK) return status;
@@ -526,14 +532,6 @@ static lib_status DspArmCompletion(void)
     return DspScheduleCompletion(size);
 }
 
-static void DspCancelTransfer(void)
-{
-    if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
-    DspCompletionEvent = 0;
-    DspTransferSize = DspTransferQueued = DspTransferConsumed = 0;
-    SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
-}
-
 static void DspCompleteBlock(long unused)
 {
     IU32 remaining;
@@ -550,8 +548,7 @@ static void DspCompleteBlock(long unused)
     SetDMACountAddr(&DmaInfo);
     if (DmaInfo.count == 0xffff) SetDMAStatus(&DmaInfo, TRUE, TRUE);
     GenerateInterrupt(0);
-    SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
-    DspTransferSize = DspTransferQueued = DspTransferConsumed = 0;
+    DspEndTransfer(0);
 }
 
 int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)

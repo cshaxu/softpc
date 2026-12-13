@@ -2953,3 +2953,49 @@ and 17 checks passed. Both publications match SHA-256
 `3f68585a1abb0fb843d1b9df539b6523233436b160b34c04290b0a04762da3e8`. Existing INIs and snapshots unchanged.
 154 necessary, 715 pending, 22 restored, 6 excluded and zero temporary identities.
 Next review covers shared DMA retirement and the PCM output lifecycle.
+
+## Round 50: DMA retirement
+
+Ten sites in nt_sbdsp.c. P49 proved both counter and readiness resets.
+Replace the two copies with one end operation. Cancellation passes the
+pending handle. Completion has already consumed the event and passes
+zero. The first no-argument candidate also passed but both compilers'
+profile objects grew a delete_q_event reference in DspCompleteBlock
+after the interrupt. Passing the actual pending handle avoids it. Both
+objects retain four delete references, none in normal completion.
+No callback order or new transfer state. XP's worker cleanup cannot
+cancel a quick event. NTVDM64 has similar retirement code but its
+additional thread entry must be checked before unifying.
+
+GetSamplingRate clamps non-sentinel input to a positive supported rate.
+The sentinel selects the existing rate. A closed stream with no rate
+is not a valid active auto block. A new start then calls PCM clear
+outside Auto. Removing the zero-rate check failed only because the
+fixture asserted a stream existed. Compat sb_pcm.c returns INVALID_STATE
+without touching a null stream. Its dedicated test checks that contract.
+Match it in the fixture. The old invalid-state assertion after closing
+the stream still passes. Omitting the sentinel itself instead fails
+that direct close case even without tests of the internal flag. Keep the
+paired command and snapshot question open.
+
+Stop has different semantics from a new start. A high-speed open failure
+followed by a guest reset must leave high speed without clearing a
+nonexistent stream. Omitting the output test in stop initially passed,
+then failed that sequence on both CPUs. Removing PIC clear leaves IRQ5
+pending. Dropping delay withdrawal passed after dispatch, because the
+timer had already expired. Observe DelayIrqLine before dispatch and both
+profiles fail. An uncleared delay would mask the next request. Removing
+reset deactivation leaves stale activity. Dropping close failure or rate
+reset permits reopening an owned stream or using a closed one. Dropping
+suspension reset stalls the next transfer. Omitting speaker reset
+initially passed. Mute, reset, restart and write mixer volume in a
+private control: gain remains zero on both profiles. P49 and final
+pass commands, DMA and archive. Recheck the mute case in mixer review.
+
+Mirror +11/-14. Compat and other production unchanged. Tests +6/-1.
+480 paths, 88 different, +3223/-3539 in 876 U0 and 610 U3 give 6762 lines. Effective 870 U0, +3223/-2572 or 5795 lines. Zero net U0 removed, three fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`8cfaa78614f095ce0b261abfed4ce9dbfd2a0c4ec1ece17d7561bf1b70a1628c`. Existing INIs and snapshots unchanged.
+159 necessary, 710 pending, 22 restored, 6 excluded and zero temporary identities.
+Next review covers XP CleanUpWave and standalone sound termination.
