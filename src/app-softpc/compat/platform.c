@@ -54,31 +54,19 @@ static IBOOL softpc_sound_reset_failed;
 static IBOOL softpc_clock_failed;
 
 #ifdef _WIN32
-/* Original timestrb.c documents a host alarm of roughly 20 Hz.  The timer
-   queue callback only marks the CCPU event pending; host_timer_event() stays
+/* The native timer only wakes the executor. Actual elapsed time determines
+   the original HOST_IDEAL_ALARM heartbeats; host_timer_event() stays
    on the machine/executor thread where the original device state lives. */
 static HANDLE softpc_clock_timer;
 static HANDLE softpc_executor_event;
 static int softpc_executor_wait_failed;
-static lib_atomic_i32 softpc_clock_pending_ticks;
+static lib_atomic_i32 softpc_clock_pending;
+static lib_u64 softpc_clock_sample;
+static lib_u64 softpc_clock_paused_elapsed;
+static lib_u64 softpc_clock_ticks(void);
 static lib_atomic_i32 softpc_executor_wake_pending;
 static void (*softpc_executor_callback)(void *);
 static void *softpc_executor_callback_context;
-
-static IBOOL softpc_platform_take_pending(lib_atomic_i32 *pending)
-{
-    lib_i32 observed = lib_atomic_i32_load_explicit(pending,
-        LIB_MEMORY_ORDER_ACQUIRE);
-
-    do
-    {
-        if (observed <= 0)
-            return FALSE;
-    } while (!lib_atomic_i32_compare_exchange_strong_explicit(pending,
-        &observed, observed - 1, LIB_MEMORY_ORDER_ACQ_REL,
-        LIB_MEMORY_ORDER_ACQUIRE));
-    return TRUE;
-}
 
 static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
 {
@@ -87,9 +75,9 @@ static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
     /* The host timer is not allowed to mutate CCPU state.  The generated
        executor consumes this mailbox at an instruction boundary and then
        performs the original timer event on its owning thread. */
-    (void)lib_atomic_i32_fetch_add_explicit(&softpc_clock_pending_ticks, 1,
+    lib_atomic_i32_store_explicit(&softpc_clock_pending, 1,
         LIB_MEMORY_ORDER_RELEASE);
-    if (softpc_executor_event != NULL) SetEvent(softpc_executor_event);
+    SetEvent(softpc_executor_event);
 }
 #endif
 
@@ -99,7 +87,7 @@ static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
 IBOOL softpc_platform_has_pending_executor_event(void)
 {
 #ifdef _WIN32
-    return lib_atomic_i32_load_explicit(&softpc_clock_pending_ticks,
+    return lib_atomic_i32_load_explicit(&softpc_clock_pending,
                LIB_MEMORY_ORDER_ACQUIRE) > 0 ||
            lib_atomic_i32_load_explicit(&softpc_executor_wake_pending,
                LIB_MEMORY_ORDER_ACQUIRE) > 0;
@@ -153,9 +141,12 @@ void softpc_platform_set_boot_clock(int active)
 #ifdef _WIN32
     /* Timer availability is owned by original timer.c.  Reset may call this
        legacy lifecycle hook, but it must not manufacture guest heartbeats. */
-    if (!active)
-        lib_atomic_i32_store_explicit(&softpc_clock_pending_ticks, 0,
+    if (!active) {
+        softpc_clock_sample = softpc_clock_ticks();
+        softpc_clock_paused_elapsed = 0;
+        lib_atomic_i32_store_explicit(&softpc_clock_pending, 0,
             LIB_MEMORY_ORDER_RELEASE);
+    }
 #else
     UNUSED(active);
 #endif
@@ -163,8 +154,7 @@ void softpc_platform_set_boot_clock(int active)
 
 void softpc_platform_set_runtime_heartbeat(int enabled)
 {
-    /* Join the producer before suspending output. Retain already accepted
-       ticks and the independent control wake event. */
+    /* Join before suspending output. Retain elapsed time and control wakes. */
     if (!enabled && !softpc_platform_set_clock_running(0))
         goto clock_failed;
     SbSetRunning(enabled != 0);
@@ -497,11 +487,13 @@ int softpc_platform_set_clock_running(int running)
         if (!DeleteTimerQueueTimer(NULL, softpc_clock_timer,
                 INVALID_HANDLE_VALUE)) return 0;
         softpc_clock_timer = NULL;
+        softpc_clock_paused_elapsed = softpc_clock_ticks() - softpc_clock_sample;
         return 1;
     }
     if (softpc_executor_event == NULL) return 0;
     if (softpc_clock_timer != NULL) return 1;
     quick_tick_rebaseline();
+    softpc_clock_sample = softpc_clock_ticks() - softpc_clock_paused_elapsed;
     if (!CreateTimerQueueTimer(&softpc_clock_timer, NULL,
             softpc_clock_tick, NULL, 50u, 50u, WT_EXECUTEDEFAULT)) {
         softpc_clock_timer = NULL;
@@ -517,6 +509,8 @@ int softpc_platform_set_clock_running(int running)
 void host_timer_init(void)
 {
 #ifdef _WIN32
+    softpc_clock_sample = softpc_clock_ticks();
+    softpc_clock_paused_elapsed = 0;
     if (softpc_executor_event == NULL)
         softpc_executor_event = CreateEventA(NULL, FALSE, FALSE, NULL);
     if (!softpc_platform_set_clock_running(1))
@@ -572,9 +566,19 @@ void host_timer_event(void)
 void softpc_platform_dispatch_pending_events(void)
 {
 #ifdef _WIN32
-    if (softpc_platform_take_pending(&softpc_clock_pending_ticks))
-        host_timer_event();
-    if (softpc_platform_take_pending(&softpc_executor_wake_pending))
+    if (lib_atomic_i32_exchange_explicit(&softpc_clock_pending, 0,
+            LIB_MEMORY_ORDER_ACQ_REL)) {
+        lib_u64 now = softpc_clock_ticks();
+        if (!softpc_clock_failed && now - softpc_clock_sample >= HOST_IDEAL_ALARM) {
+            softpc_clock_sample += HOST_IDEAL_ALARM;
+            /* Leave elapsed backlog for the next instruction boundary. */
+            lib_atomic_i32_store_explicit(&softpc_clock_pending, 1,
+                LIB_MEMORY_ORDER_RELEASE);
+            host_timer_event();
+        }
+    }
+    if (lib_atomic_i32_exchange_explicit(&softpc_executor_wake_pending, 0,
+            LIB_MEMORY_ORDER_ACQ_REL))
         softpc_platform_executor_event();
 #endif
 }
@@ -602,7 +606,7 @@ void host_note_queue_added(IU32 value)
  * recalibration.  Do the same at the standalone host boundary: clock() is
  * process CPU time, so it stops advancing while the window/event loop waits
  * and makes a real machine's elapsed-time accounting depend on host load. */
-static IUH softpc_clock_ticks(void)
+static lib_u64 softpc_clock_ticks(void)
 {
     lib_u64 frequency;
     lib_u64 counter;
@@ -610,19 +614,21 @@ static IUH softpc_clock_ticks(void)
     ULONGLONG remainder;
     ULONGLONG microseconds;
 
-    if (base_clock_monotonic_counter(&counter, &frequency) != LIB_STATUS_OK ||
-        frequency == 0u)
+    if (base_clock_monotonic_counter(&counter, &frequency) != LIB_STATUS_OK) {
+        softpc_clock_failed = TRUE;
+        softpc_ccpu_lifecycle_request_exit();
         return 0;
+    }
     seconds = (ULONGLONG)counter / (ULONGLONG)frequency;
     remainder = (ULONGLONG)counter % (ULONGLONG)frequency;
     microseconds = seconds * 1000000ULL +
                    (remainder * 1000000ULL) / (ULONGLONG)frequency;
-    return (IUH)microseconds;
+    return microseconds;
 }
 
 void host_q_write_timestamp(QTIMESTAMP_PTR stamp)
 {
-    IUH now = softpc_clock_ticks();
+    IUH now = (IUH)softpc_clock_ticks();
     stamp->data[0] = now;
     stamp->data[1] = 0;
 }

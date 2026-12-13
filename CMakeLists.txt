@@ -862,6 +862,20 @@ foreach(probe IN ITEMS platform audio hdd_media gfi_image)
     list(APPEND SOFTPC_TEST_TARGETS ${probe_target})
 endforeach()
 get_target_property(shutdown_test_links softpcvm LINK_LIBRARIES)
+add_executable(softpc-platform-failure-spc386-smoke
+    test/app-softpc/compat/platform_failure_smoke.c $<TARGET_OBJECTS:softpc-vm>)
+target_include_directories(softpc-platform-failure-spc386-smoke PRIVATE src src/app-softpc
+    $<TARGET_PROPERTY:softpc-machine-compat-spc386,INCLUDE_DIRECTORIES>)
+target_compile_definitions(softpc-platform-failure-spc386-smoke PRIVATE
+    $<TARGET_PROPERTY:softpc-machine-compat-spc386,COMPILE_DEFINITIONS>)
+target_link_libraries(softpc-platform-failure-spc386-smoke PRIVATE
+    softpc-machine-spc386 ${cpu_test_links})
+set_target_properties(softpc-platform-failure-spc386-smoke PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
+add_test(NAME "app-softpc/compat/platform_failure_smoke_spc386"
+    COMMAND softpc-platform-failure-spc386-smoke)
+set_tests_properties("app-softpc/compat/platform_failure_smoke_spc386"
+    PROPERTIES LABELS "unit" TIMEOUT 15)
+list(APPEND SOFTPC_TEST_TARGETS softpc-platform-failure-spc386-smoke)
 add_executable(softpc-presentation-shutdown-smoke
     test/integration/app-softpc/presentation_shutdown_smoke.c)
 target_include_directories(softpc-presentation-shutdown-smoke PRIVATE src src/app-softpc
@@ -902,7 +916,7 @@ foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
         softpc-serial-smoke softpc-mouse-smoke softpc-keycode-smoke
         softpc-vga-frame-smoke softpc-chain2-rule-smoke softpc-text-console-compat-smoke softpc-bop-smoke
         softpc-quick-time-smoke softpc-lifecycle-smoke softpc-checkpoint-smoke
-        softpc-platform-failure-smoke softpc-snapshot-transaction-smoke
+        softpc-platform-failure-smoke softpc-platform-failure-spc386-smoke softpc-snapshot-transaction-smoke
         softpc-runtime-smoke softpc-runtime-restart-boot-smoke
         softpc-runtime-input-continuation-smoke softpc-command-provider-smoke
         softpc-presentation-shutdown-smoke)

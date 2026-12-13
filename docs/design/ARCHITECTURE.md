@@ -451,6 +451,13 @@ timer/device work. Runtime scheduling may wait or yield host CPU time but may
 not manufacture guest ticks, map nominal MHz to instruction counts, or add a
 second guest clock.
 
+Compat treats native timer callbacks as coalesced executor notifications.
+The executor earns each original `HOST_IDEAL_ALARM` heartbeat from elapsed
+Lib monotonic time, delivering at most one per instruction boundary. A joined
+pause retains elapsed credit but excludes paused host time; reset and snapshot
+restore discard bootstrap credit. Native callback frequency does not advance
+the guest clock directly.
+
 ## KVM Input And Shutdown Admission
 
 Window has one final event filter after shared matching. Frozen ordinary

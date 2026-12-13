@@ -157,3 +157,11 @@ Actual register controls and canonical-byte comparisons pass both profiles.
 Large-five verification passes without changing SCPB or existing snapshots.
 The point remains partially reviewed: 22 lines removed, remaining fast-cache
 and field-minimum questions still pending. Next: those independent state proofs.
+
+The owner additionally approved the bounded
+[elapsed-heartbeat repair](../etc/evidence/softpc/m9-t102-s4-heartbeat.md)
+in the main worktree, with small-five delivery and lower cyclomatic complexity.
+This corrects Compat's native-callback/XP-period mismatch without changing
+the mirror or replacing the ongoing convergence objective. Original/candidate
+PIT calibration controls precede delivery; pause, reset, snapshot and both CPU
+profiles are part of the verification boundary.
