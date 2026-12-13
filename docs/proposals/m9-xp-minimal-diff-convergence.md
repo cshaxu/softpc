@@ -660,3 +660,7 @@ two private forward declarations.
 Round 128 [Paused DMA reads](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-128-paused-dma-reads)
 restores both XP void returns and verifies paused DMA
 address and count reads.
+
+Round 129 [Final auto deadline](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-129-final-auto-deadline)
+checks final auto timing across rearm and verifies
+PCM failure after successful enqueue.

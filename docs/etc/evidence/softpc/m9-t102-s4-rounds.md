@@ -6005,3 +6005,39 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `be9b8f261ce73327ffac08ba74f9cfada9c9754116fd2d43725fc2c966205daa`. Existing INIs and snapshots unchanged.
 551 necessary, 33 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks DSP completion timing and the pre-deadline progress query.
+
+## Round 129: Final auto deadline
+
+One site in nt_sbdsp.c. XP DspThreadEntry uses a one eighth
+extension for short auto blocks and subtracts a burst above
+1800h. The executor schedules remaining frames with the same
+rounding. At 11025 Hz a 512-byte final auto block has delay
+53 ms, versus 47 ms for single. Issue STOP_AUTO and complete
+the preceding block by real PIC acknowledgement. ExitAutoMode
+removes the hook after scheduling and leaves None. Treating
+only Auto as auto on restore loses the 53 ms event on both
+CPUs. Check it before and after rearm.
+
+The unused progress payload suggested dropping the status
+read. Lib enqueue checks failure under lock then releases the
+lock and wakes the platform worker. The worker can fail after
+acceptance. In an isolated Lib stream fixture, enqueue succeeded,
+the blocked native worker resumed with IO_ERROR and the real
+progress API returned IO_ERROR too. Compat wake only requests
+executor service. Once an event is armed the service skips
+the stream until completion. Removing the status read leaves
+the DSP reporting OK and schedules a deadline in that window.
+Both profiles fail the error check. Verify all 1025 frames
+were accepted before the injected failure and no event was
+armed. The peer checks progress and additionally tracks a
+native epoch. No epoch copy is needed here.
+
+Compat and all other production unchanged. Tests +30/-10.
+479 paths, 83 different, +2655/-3270 in 796 U0 and 577 U3 give 5925 lines. Effective 790 U0, +2655/-2303 or 4958 lines.
+The package supervisor returned User interrupt on the first run
+(14 of 15). The full integration repeat used the same binaries.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `252d14489a70d03e6f49576ef11ad693a857188f2c93f0e5c38b9816ed28f3ad`. Existing INIs and snapshots unchanged.
+552 necessary, 32 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks duplicate DSP and delayed interrupt event handles.

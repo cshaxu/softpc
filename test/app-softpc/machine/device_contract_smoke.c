@@ -1295,15 +1295,15 @@ static int sb_test_encode_event(Q_CALLBACK_FN callback, unsigned long *id)
     return 1;
 }
 
-static void verify_sb_deadline(unsigned expected)
+static void verify_sb_deadline(unsigned expected, unsigned long delay)
 {
     Q_EVENT_SNAPSHOT_STATE state;
     Q_EVENT_SNAPSHOT_ENTRY quick[32], tick[32];
     unsigned long i, matches = 0;
     q_event_snapshot_capture(&state, quick, tick, sb_test_encode_event);
     for (i = 0; i < state.quick_entries; ++i)
-        if (quick[i].callback_id && quick[i].original_time == 93000) ++matches;
-    assert(matches == expected); /* 1025 samples at 11025 Hz: 92 + 1 milliseconds. */
+        if (quick[i].callback_id && quick[i].original_time == delay) ++matches;
+    assert(matches == expected);
 }
 
 static void verify_sb_completion(void)
@@ -1323,12 +1323,12 @@ static void verify_sb_completion(void)
         sb_pcm_consumed = 0; sb_pcm_budget = 0;
         sb_start(0x400, 0);
         assert(DspGetStatus() == LIB_STATUS_OK && sb_pcm_count == 0);
-        verify_sb_deadline(0);
+        verify_sb_deadline(0, 93000);
         /* Prior submitted audio can straddle the 32-bit counter boundary. */
         sb_pcm_prior = direction ? 0x100000007ull : 0;
         sb_pcm_budget = 13;
         assert(DspServiceTransfer() == LIB_STATUS_OK && !bWriteBurstStarted);
-        verify_sb_deadline(0);
+        verify_sb_deadline(0, 93000);
         if (direction) {
             softpc_device_sb_dsp_state partial;
             sb_pcm_consumed = sb_pcm_prior - 7;
@@ -1340,9 +1340,11 @@ static void verify_sb_completion(void)
         }
         sb_pcm_budget = 1025;
         if (scenario == 6) {
+            /* Last enqueue succeeds, then the output worker reports failure. */
             sb_progress_status = LIB_STATUS_IO_ERROR;
             assert(DspServiceTransfer() == LIB_STATUS_IO_ERROR);
-            verify_sb_deadline(0);
+            assert(sb_pcm_count == 1025);
+            verify_sb_deadline(0, 93000);
             sb_progress_status = LIB_STATUS_OK;
             sb_pcm_prior = sb_pcm_consumed = 0;
             StopDspTransfer(TRUE);
@@ -1352,9 +1354,9 @@ static void verify_sb_completion(void)
         assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted && !bHighSpeedMode);
         DspWrite(DSP_PAUSE_DMA); assert(bDspPaused);
         DspWrite(DSP_CONTINUE_DMA); assert(!bDspPaused);
-        verify_sb_deadline(1);
+        verify_sb_deadline(1, 93000);
         assert(DspServiceTransfer() == LIB_STATUS_OK && sb_pcm_count == 1025);
-        verify_sb_deadline(1); /* Servicing a live deadline must not recapture. */
+        verify_sb_deadline(1, 93000); /* Servicing a live deadline must not recapture. */
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == 0x1000 && actual_count == 0x400);
         assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
@@ -1370,14 +1372,14 @@ static void verify_sb_completion(void)
             lib_u64 epoch = sb_pcm_epoch;
             DspSetRunning(FALSE);
             assert(sb_pcm_epoch == epoch + 1 && !sb_output_active && !sb_pcm_count);
-            verify_sb_deadline(0);
+            verify_sb_deadline(0, 93000);
         }
         if (scenario == 7) {
             sb_active_status = LIB_STATUS_IO_ERROR;
             DspSetRunning(FALSE);
             sb_active_status = LIB_STATUS_OK;
             assert(DspGetStatus() == LIB_STATUS_IO_ERROR && sb_output_active);
-            verify_sb_deadline(1);
+            verify_sb_deadline(1, 93000);
         }
         if (scenario == 4) sb_progress_status = LIB_STATUS_IO_ERROR;
         if (scenario == 5) StopDspTransfer(TRUE);
@@ -1408,6 +1410,24 @@ static void verify_sb_completion(void)
         }
         sb_pcm_prior = sb_pcm_consumed = 0;
         sb_progress_status = LIB_STATUS_OK;
+        StopDspTransfer(TRUE);
+    }
+    {
+        softpc_device_sb_dsp_state state;
+        ica0_post(); ica_outb(0x21, 0xdf);
+        outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 511);
+        outb(0x0b, 0x59); outb(0x0a, 1);
+        TimeConstant = 0xa6; sb_pcm_budget = 2048;
+        sb_start(511, 1);
+        DspWrite(DSP_STOP_AUTO);
+        dispatch_q_event(); verify_sb_interrupt(0);
+        /* Final auto block stays on the auto deadline after hook removal. */
+        verify_sb_deadline(1, 53000);
+        assert(softpc_device_snapshot_capture_sb_dsp(&state));
+        StopDspTransfer(TRUE);
+        assert(softpc_device_snapshot_restore_sb_dsp(&state));
+        DspSetRunning(TRUE);
+        verify_sb_deadline(1, 53000);
         StopDspTransfer(TRUE);
     }
     assert(!bDspActive);
