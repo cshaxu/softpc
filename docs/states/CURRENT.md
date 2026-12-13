@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T102 S4 is active. The owner accepted and closed
+M9 T102 S4 has met its delivery criteria and awaits owner acceptance. The owner accepted and closed
 [S3](../history/M9-T102-S3-mirror-reductions.md).
 
 ## M9 T102 S4 Packet
@@ -33,9 +33,9 @@ changes. [Root cause and verification](../etc/evidence/softpc/m9-t102-s4-heartbe
 record real WinME initialization, both CPU-profile fixtures, 184 units,
 17 checks, seven affected integrations and both publications. Production
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
-The owner-approved repair is delivered; S4's mirror-convergence work remains open.
+The owner-approved repair is delivered; S4 verification is recorded below.
 
-T102 S4 P153 shares one clipping calculation among the low, medium and high resolution EGA painters.
+T102 S4 P154 records two full scans with no further implementable reduction and the final large five.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
@@ -48,7 +48,7 @@ The 810 retained identities account for 813 effective U0 sites after splits and 
 Raw totals are 75 U0 and 1345 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
 after those exclusions is 813 U0, +2620/-2319 or 4939 lines.
-Next confirm the two full scans and final delivery.
+S4 delivery is ready for acceptance. T102 stays open.
 
 ## Recent M9 Closures
 

@@ -743,3 +743,6 @@ Check four signed archive fields once each using the existing unsigned device id
 
 Round 153 [EGA painter clipping](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-153-ega-painter-clipping)
 shares one clipping calculation among the low, medium and high resolution EGA painters.
+
+Round 154 [Final convergence](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-154-final-convergence)
+records two full scans with no further implementable reduction and the final large five.

@@ -7014,3 +7014,116 @@ rejection, 184 units, 15 integrations and 17 checks passed. Both EXEs
 match SHA-256 `4d935bba02e8248d7ab378a0c84f34df55bf82941bd09cd0493b6dad32c61728`. Both INIs and all three snapshots unchanged.
 894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
 Next confirm the two full scans and final delivery.
+
+## Round 154: Final convergence
+
+Review of the main tree through 92524f3e against c360b92f. All
+changes to the last three production deliveries were reviewed again.
+P151 dispatch identifies the due event. Explicit cancellation keeps
+the lookup order. P152 only coalesces checks on the same signed fields.
+P153 centralizes clipping before pointer formation. All three retain
+the previous archive format. No change to XP or NTVDM64.
+
+Each pass recomputed fixed-blob bodies and original/new template
+differences independently in a fresh directory. Both scans agree with the two delivery projections. The final JSON SHA-256 is
+`e6dbf6e6f1f133ad2d7c656ba590b393aed8f4c2bc84b56efc535c8fd35898a4`. Apply the round 148 map with the
+following complete group list, then pair residual rows in file order.
+
+```text
+c_main.c 24-26=25 32-33=31
+ica.c 3=6
+quick_ev.c 19-20=17 23-24=20
+ega_vide.c 1=vga_vide.c:1
+gfx_updt.c 3=4-5 8-10=19-21 66=82-83
+nt_ega.c 1=2+5+8 2=1 4=4 6=7
+nt_sb.c 5-6=5-7 9-11=11
+nt_sbdsp.c 9-11=10-11 13-14=31 15-16=32-34 17=13+84-85 18=23-24+62 19=15-16 20=17 23-24=20 25=21-22 26=25+27 28-29=30 33=40-41 54=14 56-58=66-68 71-72=84-85
+nt_sbmid.c 2-3=3 10-11=10-11 12=12-13 19=20-21 20-21=22 26-27=28 28-30=29
+sevid000.c.in 21-22=22
+sevid019.c.in 40=42-43
+nt_vga.c 2-3=2
+```
+
+485 exact including six exclusions, 67 grouped and 267 ordered.
+The 813 effective sites resolve to all 810 necessary identities.
+All retained and excluded entries reference evidence in 118 rounds.
+The original 480 paths include clear.tpl removed in P71.
+
+| Directory | Files | U0 | Added | Deleted |
+| --- | ---: | ---: | ---: | ---: |
+| base/bios | 2 | 2 | 1 | 3 |
+| base/ccpu386 | 16 | 107 | 179 | 64 |
+| base/comms | 2 | 4 | 112 | 0 |
+| base/cvidc | 2 | 2 | 2 | 1 |
+| base/disks | 4 | 28 | 168 | 22 |
+| base/inc | 8 | 8 | 7 | 4 |
+| base/keymouse | 3 | 10 | 143 | 0 |
+| base/system | 7 | 60 | 583 | 72 |
+| base/video | 11 | 136 | 353 | 163 |
+| host/inc | 4 | 16 | 13 | 11 |
+| host/src | 12 | 178 | 790 | 932 |
+| templates/cvidc | 13 | 262 | 269 | 1047 |
+
+Pass one examined all old and new payloads, including nested matching
+lines and boundaries. 110 pure deletions (732 lines), 528 replacements
+(2672 lines) and 175 insertions (1535 lines). Zero sites or lines
+restored. Rechecked the P149 indentation matches in call.c, gfx_updt.c,
+nt_sbmid.c and the DSP closing brace. They belong to changed nesting.
+The isolated MIDI delimiter belongs to removed ring documentation.
+PIC and calibration comments travel with upstream logic. No independent
+new comment or declaration to drop.
+
+Pass two again covered all 84 files and 813 sites, matching both
+sides across files, following the ledger to the production controls,
+and screening the added text for control flow (344 matching lines),
+initializers (155), declarations/includes (100) and repeated sequences.
+Counts are overlapping search hits. For queue recapture a restored list
+entry can still be absent from a bucket (P91). P151 fixes creation
+during dispatch but does not make an existing list complete. Keep
+per-entry clearing. Zero additional sites or lines restored.
+
+Four repeated runs of three added lines over 48 normalized characters
+occur in distinct hunks. DAC expansion follows two different index
+paths (P117), planar panning feeds full and masked plane loops (P114),
+and MIDI device initialization clears parser state while FF clears only
+notes and pedals after successful output. Extracting each pair adds a
+function plus calls for only six lines. C-VID forward/backward compare
+needs all four lanes. An isolated common three-line fragment rendered
+34 identical files but expanded the XP template count from 262 U0/1316
+lines to 263/1311 and the peer difference from 4/12 to 9/31. It moves
+rule arithmetic away from the two common bodies, leaving all four
+edits in place. Keep the shared shape. Original templates and renderer still match the peer.
+The four remaining peer differences are continuation calls in sevid000,
+sevid017 and sevid019. No renderer or source change.
+
+479 paths, 84 different, +2620/-3286 in 819 U0 and 601 U3 give 5906 lines. Effective 813 U0, +2620/-2319 or 4939 lines. Entry on the same exclusion basis was
+888 U0 and 6284 lines. Net reduction 75 U0 and 1345 lines. Six full
+deletions (967 lines) are excluded at both ends. No accounting credit.
+The 14 conditional guards retain only ios.h@23.
+
+Tracked lines by git diff --numstat c360b92f 92524f3e. These are
+worktree changes, distinct from the XP comparison above.
+
+| Area | Files | Added | Removed | Net |
+| --- | ---: | ---: | ---: | ---: |
+| Mirror and templates | 63 | 1671 | 2038 | -367 |
+| Compat | 19 | 298 | 522 | -224 |
+| Machine | 5 | 7 | 34 | -27 |
+| Tests | 27 | 2691 | 471 | +2220 |
+| Tools excluding README | 5 | 206 | 23 | +183 |
+| CMakeLists.txt | 1 | 37 | 17 | +20 |
+
+Devices keep private state. Compat owns archive encoding, media and
+host endpoints. Machine owns lifecycle. The old CPU thread wrappers
+and extra template clearing path are absent. The independent S3
+mode 13h pitch investigation remains with the display maintainer
+in TODO. It is not a restoration of a retained adaptation.
+
+The final package was rebuilt after the P153 push.
+Final cached x86 build and repeat after P153, stale timestamp negative
+control, 184/184 units, 15/15 integrations and 17/17 checks passed.
+Both EXEs match SHA-256 `ade2e6575aa76be94728816d0ab6602b6dfc6dfe9f282337c3f9e61c1ef9d0ee`. Both INIs and the three current
+snapshots unchanged in this final delivery. No production or test
+changes in this verification round.
+894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
+S4 delivery is ready for acceptance. T102 stays open.
