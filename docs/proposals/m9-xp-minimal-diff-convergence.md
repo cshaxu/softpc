@@ -620,3 +620,7 @@ readback after both palette paths. No change to effective XP totals.
 Round 118 [C-VID declarations](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-118-c-vid-declarations)
 restores the XP EGA member and removes the unread GDP pointer
 assignment. Verify live ring bounds alongside all 39 accessors.
+
+Round 119 [Scan-1 input](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-119-scan-1-input)
+checks the private NT imports and both Scan-1 ranges through
+the machine event adapter. No mirror change.

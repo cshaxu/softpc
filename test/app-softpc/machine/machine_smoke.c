@@ -711,9 +711,13 @@ static void run_keyboard_boot_image(const char *path)
     kvm_input_event event = { 0 };
     event.type = KVM_EVENT_KEY;
     event.data.key.key = BASE_KEY_BREAK;
-    event.data.key.scan_code = 0x46u;
-    event.data.key.flags = BASE_KEY_FLAG_EXTENDED;
     event.data.key.pressed = LIB_TRUE;
+    event.data.key.scan_code = 133u;
+    assert(!vm_keyboard_inject_machine_event(machine, &event));
+    event.data.key.flags = BASE_KEY_FLAG_EXTENDED;
+    event.data.key.scan_code = 84u;
+    assert(!vm_keyboard_inject_machine_event(machine, &event));
+    event.data.key.scan_code = 0x46u;
     assert(vm_keyboard_inject_machine_event(machine, &event));
     event.data.key.pressed = LIB_FALSE;
     assert(vm_keyboard_inject_machine_event(machine, &event));

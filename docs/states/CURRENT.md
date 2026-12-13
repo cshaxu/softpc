@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P118 restores the XP EGA member and removes the unread GDP pointer
-assignment. Verify live ring bounds alongside all 39 accessors.
+T102 S4 P119 checks the private NT imports and both Scan-1 ranges through
+the machine event adapter. No mirror change.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 479 paths, 83 different, +2697/-3323 in 799 U0 and 580 U3 give 6020 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-506 necessary, 86 pending, 98 restored, 6 excluded and 202 temporary identities.
+509 necessary, 83 pending, 98 restored, 6 excluded and 202 temporary identities.
 Supplemental conditions remain thirteen restored and one necessary.
 Raw totals are 95 U0 and 1231 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
 after those exclusions is 793 U0, +2697/-2356 or 5053 lines.
-Next review checks Scan-1 table contracts and host includes.
+Next review checks the speaker controller and Win32 sound imports.
 
 ## Recent M9 Closures
 

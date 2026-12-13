@@ -5669,3 +5669,31 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `8d65e49e22495853d1c3d8d8b49dfee1c0d5a5f1c30f9ee3c15d2878f7b3f5dd`. Existing INIs and snapshots unchanged.
 506 necessary, 86 pending, 98 restored, 6 excluded and 202 temporary identities.
 Next review checks Scan-1 table contracts and host includes.
+
+## Round 119: Scan-1 input
+
+Three sites in one file. Restore the XP imports together and
+one at a time. Both CPU compiles lack nt.h, ntrtl.h and nturtl.h.
+The selected mapping already uses windows.h. No empty headers or
+new NT SDK dependency. The peer builds with NT-specific headers.
+
+Run the original comparisons on defined table entries under
+both profiles. The fingerprints, modifiers, make/break and Pause
+versus NumLock checks agree with the current mapper. Compare the
+endpoints by the declared table counts. An index equal to the
+count cannot designate an entry. The peer uses the same inclusive
+rejection. No alternate table or length knowledge belongs in
+Compat. The legacy byte entry masks to seven bits. The public path
+also receives Win32 window and console scans. base_keyboard_platform_transition
+and vm_keyboard_inject_machine_event preserve eight bits, with an
+independent extended flag and virtual key. The new checks exercise
+that adapter for both unmapped endpoints before a valid Break
+press and release. No claim about their physical frequency.
+
+Compat and other production outside the mirror unchanged. Tests +6/-2.
+479 paths, 83 different, +2697/-3323 in 799 U0 and 580 U3 give 6020 lines. Effective 793 U0, +2697/-2356 or 5053 lines. No U0 or line reduction.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `5cff3e739d5d9d2c7103aa0fa794665576d953251df1fc634104e0f975c1ca29`. Existing INIs and snapshots unchanged.
+509 necessary, 83 pending, 98 restored, 6 excluded and 202 temporary identities.
+Next review checks the speaker controller and Win32 sound imports.
