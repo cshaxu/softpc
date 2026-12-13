@@ -43,6 +43,8 @@
 #include "egagraph.h"
 #include "egacpu.h"
 #include "egaports.h"
+#include "vgaports.h"
+#line 46
 #include "egamode.h"
 #include "host.h"
 #include "host_rrr.h"
@@ -78,7 +80,6 @@
 extern int  ega_int_enable;
 #endif
 
-extern int DAC_data_bits;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98

@@ -5597,3 +5597,36 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `ed7af8e01b2acda460b119129993f118a8dfd443bfb08ea70059998e79f5b60d`. Existing INIs and snapshots unchanged.
 497 necessary, 95 pending, 97 restored, 6 excluded and 202 temporary identities.
 Next review checks host palette mapping, mode selection and stream IO.
+
+## Round 117: Host graphics
+
+Seven sites in one file. On both CPUs removing the DAC import alone
+leaves DAC_data_bits undeclared. Include the existing XP vgaports.h
+after egaports.h instead of maintaining a separate declaration.
+Return to XP line 46. The peer still declares the variable locally.
+
+Reverse the two palette loops individually and together with the
+scale and declaration. All three controls lose the 129 red value.
+V7 C1 changes both DAC_data_bits and the input mask. Reading port
+3C9 after presentation still returns the raw RGB bytes at both
+widths. Pre-scaling storage would break readback. Once the BYTE
+cast has discarded the high bits, Compat cannot recover them.
+The peer repeats the same conditional for each channel. Prefer
+one decision per palette as here.
+
+XP sequential selection alone fails the CPU addressing transition
+matrix. XP width alone or both together lose the 640 by 400 mode
+66h geometry. Generic character doubling does not apply to V7
+packed bytes. The DIB consumer lacks register and mode context.
+XP stream restoration fails to link stream_io_update. Its body
+in gfx_updt.c is NTVDM-only and consumes a stream BIOS buffer
+and count. No producer selects that console state. Adding a dummy
+endpoint or enabling NTVDM solely to retain the call is unwarranted.
+
+Compat and other production outside the mirror unchanged. Tests +5.
+479 paths, 83 different, +2698/-3323 in 799 U0 and 580 U3 give 6021 lines. Effective 793 U0, +2698/-2356 or 5054 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `62876f18b6431a7f4731a7887aa70ff76e67296a756fe4feb95758b87df9f225`. Existing INIs and snapshots unchanged.
+504 necessary, 88 pending, 97 restored, 6 excluded and 202 temporary identities.
+Next review checks original C-VID declarations and ANSI configuration.

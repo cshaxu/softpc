@@ -3282,6 +3282,11 @@ int main(void)
                 assert(dib->colours[packed ? 1 : 0].green == (eight ? 150 : 88));
                 assert(dib->colours[packed ? 1 : 0].blue == (eight ? 251 : 236));
             }
+            half_word channel;
+            outb(0x3c7, 1);
+            inb(0x3c9, &channel); assert(channel == (eight ? 0x81 : 0x21));
+            inb(0x3c9, &channel); assert(channel == (eight ? 0x96 : 0x16));
+            inb(0x3c9, &channel); assert(channel == (eight ? 0xfb : 0x3b));
         }
         outb(0x3c4, 0xc1); outb(0x3c5, saved_dac_control);
         DAC[1] = saved_dac;

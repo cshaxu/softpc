@@ -612,3 +612,7 @@ V7 67h redraw. Recheck remaining source limits separately.
 Round 116 [VGA sources](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-116-vga-sources)
 removes packed first-row clipping and tests a split before
 the first doubled line. Keep the planar source limits.
+
+Round 117 [Host graphics](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-117-host-graphics)
+uses the existing VGA port declaration and verifies raw DAC
+readback after both palette paths. No change to effective XP totals.
