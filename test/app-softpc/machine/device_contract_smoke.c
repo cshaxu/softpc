@@ -855,6 +855,8 @@ static void verify_sb_ports(softpc_machine *machine)
     inb(0x330, &value); assert(value == 0xfe);
     outb(0x330, 100); assert(sb_midi_writes == 2);
     outb(0x331, MPU_PASSTHROUGH_MODE); inb(0x330, &value);
+    outb(0x330, 100);
+    assert(sb_midi_writes == 2);
     outb(0x330, 0xf0);
     for (i = 0; i < LIB_AUDIO_MIDI_SYSEX_MAX_BYTES; ++i) outb(0x330, 1);
     assert(sb_midi_oversize_reports == 0 && sb_midi_writes == 2);
@@ -897,9 +899,33 @@ static void verify_sb_ports(softpc_machine *machine)
     }
     assert(SbInitialize()); /* Repeated attach must not reset mixer state. */
     inb(0x225, &value); assert(value == 0x0e);
+    outb(0x331, MPU_RESET);
+    outb(0x331, MPU_PASSTHROUGH_MODE);
+    outb(0x330, 0x90); outb(0x330, 64);
+    {
+        lib_u32 before = sb_midi_writes;
+        sb_midi_write_status = LIB_STATUS_INVALID_STATE;
+        assert(BufferMidi(95) == LIB_STATUS_INVALID_STATE);
+        assert(SbGetStatus() == LIB_STATUS_OK && sb_midi_writes == before);
+        assert(softpc_device_snapshot_capture_sb(&saved));
+        sb_midi_write_status = LIB_STATUS_OK;
+        assert(softpc_device_snapshot_prepare_sb(&saved));
+        assert(softpc_device_snapshot_restore_sb(&saved));
+        assert(SbService() == LIB_STATUS_OK && sb_midi_writes == before);
+        SbSetRunning(TRUE);
+        assert(sb_midi_writes == before + 33 && sb_midi_length == 3);
+        assert(sb_midi_message[0] == 0x90 && sb_midi_message[1] == 64 && sb_midi_message[2] == 95);
+        assert(SbService() == LIB_STATUS_OK && sb_midi_writes == before + 33);
+    }
     outb(0x226, 1);
     inb(0x225, &value); assert(value == 0x0e);
     outb(0x226, 0);
+    inb(0x330, &value); assert(value == 0xff);
+    {
+        lib_u32 before = sb_midi_writes;
+        outb(0x330, 0x90); outb(0x330, 60); outb(0x330, 100);
+        assert(sb_midi_writes == before);
+    }
     inb(0x22e, &value); assert(value == 0xff);
     inb(0x388, &value); assert(value == 6);
     inb(0x22a, &value); assert(value == 0xaa);

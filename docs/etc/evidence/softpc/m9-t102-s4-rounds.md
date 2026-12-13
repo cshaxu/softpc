@@ -6156,3 +6156,42 @@ SHA-256 `84892c48fee09eaaf4d9a9993e4971796a0cb68652124028dd9b075ffedcf77a`. Exis
 and `94109e7e5917cf941992224f2a11a884d51acf6b6a174af006a8de4625a66b7f`.
 555 necessary, 29 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks MPU dispatch, executor service and reset ownership.
+
+## Round 133: MIDI dispatch
+
+Seven sites in nt_sb.c. XP read/write activation fails to
+link InitDevices on both CPUs. Restoring its implementation
+would require NT CLI control, FindWaveDevice, a second WinMM
+MIDI owner and FM activation. A no-op provider or permanent
+active bit would create a dead path. The peer has those NT
+contracts. SoftPC decides optional port admission at reset.
+
+The XP data guard drops the first note. Restoring UART open,
+data and reset together reaches an unbound MidiOpenProc in the
+isolated probe, stopped before the call. XP close alone leaves
+a partial note which completes after re-entering UART. Restoring
+XP ResetAll leaves a prior I/O failure on reattach. Independently
+omitting reply or mode reset breaks status or emits intelligent
+mode data. Preserve both. Lib reset stops notes without retiring
+the port. Keep status handling for oversized SysEx, host errors
+and cancellation.
+
+BufferMidi sends complete messages immediately. Compat retries
+backpressure synchronously. A terminal failure prevents service
+and an exit skips it in softpc_platform_executor_event. Loading
+a pending message sets MidiRunning false until SbSetRunning.
+Injecting exit outside CPU simulation failed on old and candidate
+because lifecycle checks simulation depth. Exercise the parser
+directly with an interrupted final byte instead. Save and restore,
+service paused, resume and service again. Both profiles send
+32 controller resets and exactly one note. Removing the resume
+send loses that note. Remove only the per-wake retry and keep
+DSP fault precedence. No snapshot format or Compat change.
+
+Tests +26/-0. Other non-mirror production unchanged.
+479 paths, 83 different, +2641/-3270 in 796 U0 and 577 U3 give 5911 lines. Effective 790 U0, +2641/-2303 or 4944 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `267e0191596d03a8790ef27c5ebfa9b5edb75ca64c970704606d1c48edb3f0cb`. Existing INIs and snapshots unchanged.
+562 necessary, 22 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks the missing DSP opcode name and contiguous framing range.

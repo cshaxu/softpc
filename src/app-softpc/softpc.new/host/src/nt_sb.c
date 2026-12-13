@@ -129,9 +129,7 @@ void MidiApplyMixer(void)
 lib_status SbService(void)
 {
     lib_status status = DspServiceTransfer();
-    if (status != LIB_STATUS_OK) return status;
-    if (MpuBasePort && MidiStatus == LIB_STATUS_OK) MidiResult(SendMidiRequest());
-    return MidiStatus;
+    return status != LIB_STATUS_OK ? status : MidiStatus;
 }
 
 void SbSetRunning(IBOOL running)

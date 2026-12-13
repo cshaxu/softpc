@@ -676,3 +676,7 @@ the consumed cursor directly into the SCPS snapshot.
 Round 132 [Sound attachment](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-132-sb-attachment)
 omits the mandatory SB attachment byte from SCPT.
 Retain the optional MPU identity and pending reply.
+
+Round 133 [MIDI dispatch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-133-midi-dispatch)
+removes duplicate MIDI submission from executor wakes.
+Keep the resume path and separate guest reset actions.
