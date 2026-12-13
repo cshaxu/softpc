@@ -110,7 +110,7 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
         sizeof(archive->execution.debug_registers));
     lib_memory_copy(archive->execution.test_registers, CCPU_TR,
         sizeof(archive->execution.test_registers));
-    archive->execution.interrupt_map = *softpc_ccpu_interrupt_map_address();
+    archive->execution.interrupt_map = cpu_interrupt_map;
     archive->execution.debug_exception_pending = debug_exception_pending;
     softpc_ccpu_snapshot_capture_tlb(&archive->tlb, archive->tlb_page_index);
 
@@ -184,7 +184,7 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
         sizeof(archive->execution.debug_registers));
     lib_memory_copy(CCPU_TR, archive->execution.test_registers,
         sizeof(archive->execution.test_registers));
-    *softpc_ccpu_interrupt_map_address() = archive->execution.interrupt_map;
+    cpu_interrupt_map = archive->execution.interrupt_map;
     debug_exception_pending = archive->execution.debug_exception_pending;
     setup_breakpoints();
     softpc_ccpu_snapshot_restore_tlb(&archive->tlb, archive->tlb_page_index);

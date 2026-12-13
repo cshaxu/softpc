@@ -4094,3 +4094,44 @@ Effective 812 U0, +2965/-2392 or 5357 lines. Cached build/repeat, stale timestam
 match SHA-256 `cf05cab1a6ae9e488734162c07564d6658f23b0c794a339d75f4fa87a4bad31e`. Existing INIs and snapshots unchanged.
 328 necessary, 295 pending, 76 restored, 6 excluded and 192 temporary identities.
 Next review checks interrupt map ownership and calibration counters.
+
+## Round 79: CPU event state
+
+Four frozen identities in c_main.c. Keyba sets the reset bit.
+The execution archive reads and restores pending events. Cold
+restart clears them. The old API returned the address of the
+same static object unconditionally. Declare the original 32-bit
+map through the internal lifecycle contract and change its linkage
+once. Remove the address getter, dereferences, CPU4 alias and
+unreachable null test. No second owner, host thread or serialized
+field. The peer uses interlocked updates on a volatile map, a
+different threading contract.
+
+The next quick event delay counts down only when armed. It cannot
+measure elapsed CPU activity. QUICK_EVENT_TICK increments a separate
+sample even with no deadline. quick_tick_rebaseline discards a
+sample and quick_ev consumes the next one for rate calculation.
+Implement the original cpu4gen.h host_get_q_calib_val contract
+directly beside the private counter. Drop the extra CPU symbol and
+Compat forwarding function. Keep the same read/reset semantics.
+The peer also groups the readout with its counter but uses a
+separate host provider. Do not reuse PigSynchCount.
+
+Compile all affected consumers together. XP without the additions
+cannot link archive, lifecycle and platform consumers, independently
+of the tests. Remove the increment alone and CPU profile instructions
+return zero. Existing and final coordinated versions pass both
+profile and IRQ fixtures on each CPU. Recheck the final and XP
+links with the original c_main, keyba, lifecycle and platform
+objects removed from private archives. No stale definition can
+supply the two endpoints. GCC preprocessing on both profiles maps
+cpu_interrupt_map, took_relative_jump, PigSynchCount and the
+heartbeat setter to XP lines 229, 233, 468 and 4591 respectively.
+
+Mirror +8/-12 including line control. Compat +5/-20. Tests +4/-4.
+479 paths, 87 different, +2961/-3360 in 817 U0 and 594 U3 give 6321 lines. Effective 811 U0, +2961/-2393 or 5354 lines. Down one U0 and three lines. Cached build/repeat, stale
+timestamp rejection, 184 units, 15 integrations and 17 checks
+passed after refreshing the local manifest hash and rerunning all checks. Both publications match SHA-256 `f424d55946f8ec3acb1420c55c183729d70f36cf26edf7e14c42478411c46b51`. Existing INIs
+and snapshots unchanged.
+331 necessary, 291 pending, 77 restored, 6 excluded and 192 temporary identities.
+Next review checks HLT dispatch, waiting and hardware interrupt release.

@@ -643,13 +643,6 @@ IUH host_get_jump_restart(void)
     return 1000;
 }
 
-extern IU32 c_cpu_q_calib_read(void);
-
-IUH host_get_q_calib_val(void)
-{
-    return c_cpu_q_calib_read();
-}
-
 extern int soft_reset;
 
 /* Ctrl-Alt-Del reaches this original keyboard BIOS hook. The host side of

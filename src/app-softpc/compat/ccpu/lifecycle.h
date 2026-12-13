@@ -30,7 +30,7 @@ void softpc_ccpu_lifecycle_clear_exit(void);
 void softpc_ccpu_lifecycle_clear_pending_interrupts(void);
 int softpc_ccpu_lifecycle_exit_requested(void);
 void softpc_ccpu_lifecycle_return_outer(void);
-/* Original keyba's narrow reset-bit access, not a product state API. */
-unsigned long *softpc_ccpu_interrupt_map_address(void);
+/* Executor-only CCPU event bits shared with keyba and the state archive. */
+extern unsigned long cpu_interrupt_map;
 
 #endif

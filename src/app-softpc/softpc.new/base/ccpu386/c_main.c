@@ -232,13 +232,9 @@ LOCAL IU16 cpu_hw_interrupt_number;
 #if defined(SFELLOW)
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #else
-LOCAL IUM32	cpu_interrupt_map = 0;
+GLOBAL IUM32	cpu_interrupt_map = 0;
 #endif	/* SFELLOW */
 
-GLOBAL IU32 *softpc_ccpu_interrupt_map_address(void)
-{
-   return &cpu_interrupt_map;
-}
 
 GLOBAL IBOOL took_relative_jump;
 extern IBOOL NpxIntrNeeded;
@@ -455,6 +451,13 @@ GLOBAL IU8 pf_table[] =
  */
 LOCAL IU32 cpu_heartbeat;
 LOCAL IU32 cpu_calibration_count;
+GLOBAL IUH host_get_q_calib_val IFN0()
+{
+   IU32 count = cpu_calibration_count;
+   cpu_calibration_count = 0;
+   return count;
+}
+#line 468
 GLOBAL IUH PigSynchCount = 0;
 
 IMPORT VOID dispatch_q_event();
@@ -4373,13 +4376,6 @@ LOCAL VOID
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
    /* Set the CPU heartbeat timer (for quick events).                    */
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-   GLOBAL IU32 c_cpu_q_calib_read IFN0()
-      {
-      IU32 count = cpu_calibration_count;
-      cpu_calibration_count = 0;
-      return count;
-      }
-
    GLOBAL VOID c_cpu_q_ev_set_count IFN1( IU32, countval )
       {
 /*	printf("setting q counter to %d\n", countval); */

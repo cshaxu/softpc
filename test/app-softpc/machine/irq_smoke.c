@@ -46,7 +46,7 @@ static void verify_rejected_interrupt(softpc_machine *machine)
     assert((flags & 0x200u) != 0u);
     host_set_hw_int();
     assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32u) == SOFTPC_MACHINE_OK);
-    assert((*softpc_ccpu_interrupt_map_address() & 1u) == 0u);
+    assert((cpu_interrupt_map & 1u) == 0u);
     assert(c_getCS() == cs && c_getEIP() == ip);
     assert(c_getESP() == sp && c_getEFLAGS() == flags);
     assert(softpc_machine_read_physical(machine, stack, after,

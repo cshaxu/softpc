@@ -80,8 +80,7 @@ void softpc_ccpu_lifecycle_clear_exit(void)
 
 void softpc_ccpu_lifecycle_clear_pending_interrupts(void)
 {
-    unsigned long *interrupt_map = softpc_ccpu_interrupt_map_address();
-    if (interrupt_map != NULL) *interrupt_map = 0u;
+    cpu_interrupt_map = 0;
 }
 
 int softpc_ccpu_lifecycle_exit_requested(void)

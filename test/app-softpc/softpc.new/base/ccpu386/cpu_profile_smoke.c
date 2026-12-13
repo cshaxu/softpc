@@ -418,15 +418,15 @@ static void hardware_acknowledgement(softpc_machine *machine)
         sas_storew(0x7100, 0xfeeb);
         ack = vectors[i]; dispatched = -1;
         ack_count = dispatch_count = 0; checking_ack = 1;
-        CHECK((*softpc_ccpu_interrupt_map_address() & CPU_HW_INT_MASK) == 0);
+        CHECK((cpu_interrupt_map & CPU_HW_INT_MASK) == 0);
         host_set_hw_int();
-        CHECK((*softpc_ccpu_interrupt_map_address() & CPU_HW_INT_MASK) != 0);
+        CHECK((cpu_interrupt_map & CPU_HW_INT_MASK) != 0);
         assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
             0x7100) == SOFTPC_MACHINE_OK);
         checking_ack = 0;
         CHECK(ack_count == 1 && dispatch_count == (vectors[i] >= 0));
         CHECK(dispatched == vectors[i]);
-        CHECK((*softpc_ccpu_interrupt_map_address() & CPU_HW_INT_MASK) == 0);
+        CHECK((cpu_interrupt_map & CPU_HW_INT_MASK) == 0);
     }
     c_setEFLAGS(2);
 }

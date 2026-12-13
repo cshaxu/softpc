@@ -459,3 +459,8 @@ each generated entry. The three shared fragments remain unchanged.
 Round 78 [BIOS and linkage](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-78-bios-and-linkage)
 checks seven BIOS and CPU differences independently and dispatches
 the IRQ11 fixture through the production BIOS table.
+
+Round 79 [CPU event state](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-79-cpu-event-state)
+shares the original CCPU event map with its executor clients
+and removes the calibration forwarding call. Both profiles and
+all suites passed.
