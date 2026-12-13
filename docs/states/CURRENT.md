@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P47 restores direct XP registration on entry to auto mode,
-simplifies stop status and exercises restart. All suites passed.
+T102 S4 P48 removes redundant active, mode and reset tests. Exercise
+interleaved interrupts and consecutive guest requests. All suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3237/-3538 in 877 U0 and 610 U3 give 6775 lines.
+480 paths, 88 different, +3235/-3538 in 877 U0 and 610 U3 give 6773 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-148 necessary, 721 pending, 22 restored, 6 excluded and zero temporary identities.
+152 necessary, 717 pending, 22 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 17 U0 and 476 lines below entry. P35 identifies six
+Raw totals are 17 U0 and 478 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 871 U0, +3237/-2571 or 5808 lines.
-Next review covers service eligibility, consecutive commands and EOI dispatch.
+after those exclusions is 871 U0, +3235/-2571 or 5806 lines.
+Next review covers completion retries and the PCM reset flag.
 
 ## Recent M9 Closures
 

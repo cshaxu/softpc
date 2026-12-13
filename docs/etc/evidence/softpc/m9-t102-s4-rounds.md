@@ -2869,3 +2869,45 @@ and 17 checks passed. Both publications match SHA-256
 `9d66d87b59fbf1476be1b71e8542d2f06f112608d89d497c8a02a6a5b84670f1`. Existing INIs and snapshots unchanged.
 148 necessary, 721 pending, 22 restored, 6 excluded and zero temporary identities.
 Next review covers service eligibility, consecutive commands and EOI dispatch.
+
+## Round 48: DSP service and EOI
+
+Five frozen DSP sites. Start sets active before a successful capture.
+Stop and reset cancel the block before clearing active. A valid restored
+block preserves that relation. P46-P47 established that only auto mode
+registers the callback. Exit removes it before clearing the PIC. Reset
+does not yield the executor inside the synchronous transition and the
+XP capture path itself checks reset. Remove three redundant conditions.
+Return the existing transfer status on every ineligible service call.
+
+Private links on both CPUs pass commands, DMA and archive before and
+after. Remove the first-failure gate in StartDspTransfer: the original
+suite passes. A second command before the next platform service instead
+reopens PCM after an unsupported open. Preserve the first failure.
+Omitting guest pause advances seven accepted bytes when capacity returns.
+Omitting output suspension consumes data on a parked executor event.
+The platform invokes the executor callback before SbService, including
+the stop observation path. Omitting the empty-block check reaches a
+zero-rate deadline without audio. Omitting the pending-event check arms
+duplicate deadlines. P40-P42 and P47 show why partial writes must keep
+the queued count and retry only on the next service opportunity.
+Neither XP's header queue nor Compat owns this guest command state.
+
+ica_clear_int issues a negative notification distinct from normal EOI.
+Removing that check captures block two early. Removing pause or block
+eligibility originally passed. Invoke SbService after continue and a
+paused EOI now spuriously plays another block. Overwrite byte eight after
+seven accepted frames and issue DSP_GENERATE_INT followed by real PIC
+acknowledgement. Without the in-flight check, the remaining frozen data
+changes in both directions. Finally fail speaker gain between completion
+and EOI. Omitting the callback status test loses the error and restarts
+playback. Retain all four predicates. NTVDM64 still has an independent
+worker path. Check its mode and reset ownership before removing gates.
+
+Mirror +3/-5. Compat and other production unchanged. Tests +17/-1.
+480 paths, 88 different, +3235/-3538 in 877 U0 and 610 U3 give 6773 lines. Effective 871 U0, +3235/-2571 or 5806 lines. Zero net U0 removed, two fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`836023f48df080df31c9d565809b52d6cddfda5379939abd373a039efb37a662`. Existing INIs and snapshots unchanged.
+152 necessary, 717 pending, 22 restored, 6 excluded and zero temporary identities.
+Next review covers completion retries and the PCM reset flag.

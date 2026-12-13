@@ -335,3 +335,7 @@ fields and narrows three. Both existing images converted to SCPD.
 Round 47 [DSP startup](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-47-dsp-startup)
 restores direct XP registration on entry to auto mode,
 simplifies stop status and exercises restart. All suites passed.
+
+Round 48 [DSP service and EOI](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-48-dsp-service-and-eoi)
+removes redundant active, mode and reset tests. Exercise
+interleaved interrupts and consecutive guest requests. All suites passed.

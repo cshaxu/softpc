@@ -341,9 +341,8 @@ lib_status DspGetStatus(void)
 
 lib_status DspServiceTransfer(void)
 {
-    if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
-    if (DspOutputSuspended || bDspPaused || !bDspActive || DspTransferSize == 0 || DspCompletionEvent != 0)
-        return LIB_STATUS_OK;
+    if (DspTransferStatus != LIB_STATUS_OK || DspOutputSuspended || bDspPaused ||
+        DspTransferSize == 0 || DspCompletionEvent != 0) return DspTransferStatus;
     while (DspTransferQueued < DspTransferSize) {
         IU32 count = DspTransferSize - DspTransferQueued;
         lib_u32 accepted;
@@ -1425,8 +1424,7 @@ Return Value:
 --*/
 
 {
-    if (CallCount < 0 || DspMode != Auto ||
-        bDspPaused || bDspReset || DspTransferStatus != LIB_STATUS_OK ||
+    if (CallCount < 0 || bDspPaused || DspTransferStatus != LIB_STATUS_OK ||
         DspTransferSize != 0) return;
     DspTransferStatus = DspPrepareOutput();
     if (DspTransferStatus == LIB_STATUS_OK) {

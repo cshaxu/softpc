@@ -548,6 +548,8 @@ static void verify_sb_output(void)
     sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_UNSUPPORTED && sb_output_rate == 0);
     sb_open_status = LIB_STATUS_OK;
+    sb_start(31, 0);
+    assert(SbGetStatus() == LIB_STATUS_UNSUPPORTED && sb_output_rate == 0);
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
     sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_OK && sb_output_rate == 11025);
@@ -601,6 +603,10 @@ static void verify_sb_transfer(void)
         assert(bDspActive && sb_pcm_count == 7);
         assert(!bWriteBurstStarted && DspServiceTransfer() == LIB_STATUS_OK);
         assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
+        value = 0xff;
+        c_sas_PWS(direction ? 0x20ff9 : 0x21007, &value, 1);
+        DspWrite(DSP_GENERATE_INT);
+        verify_sb_interrupt(1); /* Unrelated EOI must not recapture the pending bytes. */
         /* Host capacity returning must not resume a guest-paused partial block. */
         DspWrite(DSP_PAUSE_DMA);
         sb_pcm_budget = 4096;
@@ -631,7 +637,7 @@ static void verify_sb_transfer(void)
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == 0x1000 && actual_count == 63);
         DspWrite(DSP_CONTINUE_DMA);
-        assert(sb_pcm_count == 64); /* Continue alone does not invent an EOI. */
+        assert(SbService() == LIB_STATUS_OK && sb_pcm_count == 64); /* Continue alone does not invent an EOI. */
         DspWrite(DSP_WRITE_AUTO);
         assert(sb_pcm_count == 96);
         DspWrite(DSP_STOP_AUTO);
@@ -680,6 +686,14 @@ static void verify_sb_transfer_failures(void)
     assert(sb_pcm_count == 32);
     assert(RegisterEOIHook(5, record_eoi));
     assert(RemoveEOIHook(5, record_eoi));
+    StopDspTransfer(TRUE); TimeConstant = 0xa6;
+    sb_start(31, 1);
+    dispatch_q_event();
+    sb_gain_status = LIB_STATUS_IO_ERROR;
+    SetSpeaker(FALSE);
+    sb_gain_status = LIB_STATUS_OK;
+    verify_sb_interrupt(0);
+    assert(SbGetStatus() == LIB_STATUS_IO_ERROR && sb_pcm_count == 32);
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
     sb_open_status = LIB_STATUS_UNSUPPORTED;
     sb_start(31, 1);
@@ -985,6 +999,8 @@ static void verify_sb_machine_pause(softpc_machine *machine)
         softpc_machine_set_heartbeat(machine, 0);
         assert(sb_pcm_epoch == epoch); /* Repeated park cannot discard twice. */
         sb_pcm_budget = 4096;
+        softpc_platform_executor_event();
+        assert(SbGetStatus() == LIB_STATUS_OK && sb_pcm_count == 0 && !bWriteBurstStarted);
         assert(DspServiceTransfer() == LIB_STATUS_OK && sb_pcm_count == 0);
         dma_enquire((half_word)SbDmaChannel, &after_address, &after_count);
         assert((after_address & 0xffff) == (before_address & 0xffff) && after_count == before_count);
