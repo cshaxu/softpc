@@ -7131,7 +7131,7 @@ S4 delivery is ready for acceptance. T102 stays open.
 ## Round 155: Mode 13h pitch
 
 Owner admitted this correction in S4 after the P154 convergence review.
-The [S3 comparison](../../history/M9-T102-S3-mirror-reductions-proposal.md#vga-redraw-comparison)
+The [S3 comparison](../../../history/M9-T102-S3-mirror-reductions-proposal.md#vga-redraw-comparison)
 identified two distinct unit mismatches. XP advances the packed painter
 by visible width. Its dirty search uses offset_per_line. Use that same
 CRTC pitch to advance the source. Width still clips the visible row.
