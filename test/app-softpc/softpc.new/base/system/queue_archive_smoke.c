@@ -213,6 +213,20 @@ static void verify_wrapped_handles(void)
     delete_tic_event(1);
     assert(q_list_head == q_list_tail && q_list_head->param == 12);
     assert(tic_list_head == tic_list_tail && tic_list_head->param == 22);
+
+    /* Dispatch removes the due object, even if an older handle matches. */
+    assert(q_event_snapshot_restore(&state, quick, 2, ticks, 2, decode));
+    countdown = 0;
+    dispatch_q_event();
+    dispatch_tic_event();
+    dispatch_tic_event();
+    assert(q_list_head == q_list_tail && q_list_head->param == 11);
+    assert(tic_list_head == tic_list_tail && tic_list_head->param == 21);
+    q_event_snapshot_capture(&state, quick, ticks, encode);
+    assert(q_event_snapshot_restore(&state, quick, 2, ticks, 2, decode));
+    delete_q_event(1);
+    delete_tic_event(1);
+    assert(!q_list_head && !tic_list_head);
     q_event_init();
     tic_event_init();
 }

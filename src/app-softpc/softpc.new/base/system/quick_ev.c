@@ -727,7 +727,7 @@ dispatch_event IFN6(t_q_event **, head, t_q_event **, tail, t_q_event **, free,
 				finished2 = TRUE;
 				always_trace0("quick event being done but not in hash list!!");
 			} else {
-				if (hptr->handle == handle) {
+				if (hptr == ptr) {
 					/* found it! */
 					finished2 = TRUE;
 					if (last_hptr == hptr) {

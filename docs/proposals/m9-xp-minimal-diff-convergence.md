@@ -734,3 +734,6 @@ restores the XP planar doubling sequence with whole-row clipping.
 
 Round 150 [MIDI transition](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-150-midi-transition)
 removes an unobserved intermediate MIDI state write.
+
+Round 151 [Wrapped event dispatch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-151-wrapped-event-dispatch)
+unlinks the dispatched event by identity after handle wrap.

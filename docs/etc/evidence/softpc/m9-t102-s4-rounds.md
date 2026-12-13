@@ -6923,3 +6923,47 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `3e82c549aad95aaa06b6d8dac821a2471a76863c937637ff9ad7fb415245047e`. Both INIs and all three snapshots unchanged.
 894 frozen identities (781 necessary, 107 restored, 6 excluded) and 29 later identities (28 necessary, 1 restored). No pending or temporary identities.
 Next review checks queue and device serialization against real producers.
+
+## Round 151: Wrapped event dispatch
+
+Owner-approved separate repair. One new site in base/system/quick_ev.c,
++1/-1 against XP. Neither a restoration nor an exclusion. No Compat,
+other production or archive layout changes. Regression +14 lines.
+The fixed XP blob has the same comparison by handle. The peer does
+not carry this selected queue implementation.
+
+Handles cycle from 65534 to 1. XP appends to a bucket in insertion
+order but dispatches by deadline. A newer event with an earlier
+deadline can share a handle with a live event. Comparing the handle
+removes the wrong bucket member. Dispatch already holds the selected
+node. Compare that pointer. No allocator, counter, cancellation,
+serialization or callback changes. The only other matching search is
+explicit deletion by caller handle, which still selects the first
+registered event. Changing cancellation would violate round 98.
+
+Before and after controls on both CPU profiles exercise both queues.
+Allocate the first event, add and cancel 2 through 65534, then insert
+a shorter delay. XP dispatch leaves a one-entry list with archive
+bucket head 2. Restore fails. The corrected head is 1. The permanent
+test reuses the existing wrap fixture and restores it a second time
+to contrast cancellation with dispatch. Original code fails the
+post-dispatch round trip. Both corrected queues restore and cancel.
+
+Separate machine control through actual ports with controlled time.
+A read of 60h schedules 8042 refill at 7000 us. Toggle RTC periodic
+interrupts with register A set to 2Fh, then select 23h and enable the
+122 us period at wrap. Both handles are 1. Dispatch RTC first, which
+schedules handle 2. With the released pre-fix machine libraries both
+profiles fail device archive restore. Changing just the comparison
+passes. Rebuilt production libraries also restore after disabling the
+rearmed RTC. This demonstrates device impact under forced scheduling,
+not spontaneous occurrence during a desktop session.
+
+The additional exact point is quick_ev.c ordinal 4. In the round 148
+mapping the remaining quick_ev.c groups become 19-20=17 and 23-24=20.
+485 exact, 63 grouped, 273 ordered. 479 paths, 84 different, +2625/-3286 in 821 U0 and 600 U3 give 5911 lines. Effective 815 U0, +2625/-2319 or 4944 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `c411b42b2e4f578d9909ad7f54f8cd7fb000f5b56637e78cf569e79602d5b103`. Both INIs and all three snapshots unchanged.
+894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
+Next review checks the unsigned device archive limits.

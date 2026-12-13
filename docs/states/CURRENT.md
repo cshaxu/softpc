@@ -10,7 +10,7 @@ M9 T102 S4 is active. The owner accepted and closed
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted the persistent mirror-convergence goal, iterative P deliveries and automatic continuation; also explicitly approved the WinME elapsed-heartbeat Compat repair in the main worktree, small five, no defensive additions and reduced cyclomatic complexity. Owner approved P138 in the main tree: traditional BIOS CHS through 2 GiB, minimal unit tests and small five. Preserve verified device interface fixes even without current guest dispatch. Owner approved separate minimal fixes for HDD read continuation, queue cancellation and floppy non-DMA data transfer, including necessary new sites. Owner assigned P140 to audit and integrate floppy media change, including snapshot migration. |
+| Admission And Approval | Owner admitted the persistent mirror-convergence goal, iterative P deliveries and automatic continuation; also explicitly approved the WinME elapsed-heartbeat Compat repair in the main worktree, small five, no defensive additions and reduced cyclomatic complexity. Owner approved P138 in the main tree: traditional BIOS CHS through 2 GiB, minimal unit tests and small five. Preserve verified device interface fixes even without current guest dispatch. Owner approved separate minimal fixes for HDD read continuation, queue cancellation and floppy non-DMA data transfer, including necessary new sites. Owner assigned P140 to audit and integrate floppy media change, including snapshot migration. Owner approved P151 as a separate one-line correction for wrapped handle dispatch with regression tests. |
 | Objective | Re-audit every effective XP mirror difference; restore all unnecessary adaptations and prove the minimum retained implementation. Repair the admitted Compat heartbeat mismatch without changing XP timer code. P138 translates only the BIOS parameter block and honors full DH, preserving controller and ROM. |
 | Non-goals | No reference edits, statistical hiding, duplicated implementations, unapproved guest-media changes or features beyond admitted device work. |
 | Reference Baseline | c360b92f; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; accepted S3 projection, x86 SPC386/SPC486. |
@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P150 removes an unobserved intermediate MIDI state write.
+T102 S4 P151 unlinks the dispatched event by identity after handle wrap.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-479 paths, 84 different, +2624/-3285 in 820 U0 and 599 U3 give 5909 lines.
+479 paths, 84 different, +2625/-3286 in 821 U0 and 600 U3 give 5911 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-894 frozen identities (781 necessary, 107 restored, 6 excluded) and 29 later identities (28 necessary, 1 restored). No pending or temporary identities.
+894 frozen identities (781 necessary, 107 restored, 6 excluded) and 30 later identities (29 necessary, 1 restored). No pending or temporary identities.
 The separate 14 conditional guards have 13 restored and one necessary.
-The 809 retained identities account for 814 effective U0 sites after splits and merges.
-Raw totals are 74 U0 and 1342 lines below entry. P35 identifies six
+The 810 retained identities account for 815 effective U0 sites after splits and merges.
+Raw totals are 73 U0 and 1340 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 814 U0, +2624/-2318 or 4942 lines.
-Next review checks queue and device serialization against real producers.
+after those exclusions is 815 U0, +2625/-2319 or 4944 lines.
+Next review checks the unsigned device archive limits.
 
 ## Recent M9 Closures
 
