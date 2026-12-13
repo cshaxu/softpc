@@ -639,8 +639,8 @@ foreach(unit IN ITEMS 016 017 018 019 020)
         endif()
     endforeach()
 endforeach()
-if(NOT chain2_marker_count EQUAL 20)
-    message(FATAL_ERROR "CHAIN2 marker ledger must contain exactly 20 entries")
+if(NOT chain2_marker_count EQUAL 12)
+    message(FATAL_ERROR "CHAIN2 marker ledger must contain exactly 12 entries")
 endif()
 # Continuations reached through same-file nested callers retain their activation.
 # XP tail returns are valid when callers no longer consume the local frame.

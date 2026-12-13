@@ -3523,3 +3523,45 @@ units, 15 integrations and 17 checks passed. Both publications match
 SHA-256 `3b986ed37e428bf87016cbe106e1eaab87b786aad506e81b5eb5380824b02095`. Existing INIs and snapshots unchanged.
 254 necessary, 575 pending, 51 restored, 6 excluded and 11 temporary identities.
 Next review covers backward ModeX byte and word markers in sevid019 and sevid020.
+
+## Round 64: Backward moves
+
+Eight identities in sevid019 and sevid020, across the four ModeX
+byte and word backward pairs. Each source arm ultimately delegates
+to scalar writers. Register the selected marker once there. XP
+inline counters bypass the selected marker. No Compat endpoint sees
+the individual addresses. Keep only the deletion of each XP range
+calculation, pending review of direct-only vector coverage. No
+change to the Copy paths, which store data directly.
+
+On each CPU compare 1536 RAM-source cases per variant with three
+marker types, two bank settings, four start residues and counts 1..8.
+Restoring XP accounting changes 788 low and 1080 high bounds. Omitting
+the duplicate range call changes 20 low and 296 high bounds and
+counts every byte just once. Both comparisons preserve the plane and
+bitmap checksums. Trace the scalar marker arguments, forward them to
+the real callbacks and compare every resulting bound and every
+marked and unmarked group. The candidate passes on both profiles.
+Median elapsed ms across six alternating aggregate runs for lengths
+1,2,4,8 with 80000 calls each were 832 to 773 on SPC486 and 747.5
+to 661.5 on SPC386. Some individual samples were slower. No guest
+speed claim or proven dispatch of these backward vectors.
+
+The first expanded test failed even on the untouched library. S_0417
+loads the dirty total into r2. The test added in rounds 62 and 63
+reset it after loading the destination. This made its forward address
+coverage unreliable and gave the first backward case a zero origin.
+The independent measurements set registers last. Correct the permanent
+test to match, check the initial group explicitly and cover both
+directions. Both previous and XP accounting now fail the count check,
+both candidate profiles pass. NTVDM64 can independently check the same
+duplicate marks. Its original and renderer match, new differs in
+24 U0 +16/-112.
+
+Mirror +0/-56. Compat and other production unchanged. Tests +8/-7,
+source check +2/-2. 480 paths, 88 different, +3064/-3432 in 843 U0 and 598 U3 give 6496 lines. Effective 837 U0, +3064/-2465 or 5529 lines. Same U0 and 56 fewer
+lines. Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`6444d61c8d1509d440567dbb2d3d7d334ea3c4554d16695c10faf17374acf45e`. Existing INIs and snapshots unchanged.
+254 necessary, 567 pending, 51 restored, 6 excluded and 19 temporary identities.
+Next review covers CHAIN2 vector dispatch, width and fill dependencies.

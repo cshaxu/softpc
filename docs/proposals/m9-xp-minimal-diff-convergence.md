@@ -399,3 +399,7 @@ the XP terminal transfer. All suites passed.
 Round 63 [Forward moves](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-63-forward-moves)
 removes seven more redundant marks and restores XP
 terminal calls in CHAIN2 forward moves. All suites passed.
+
+Round 64 [Backward moves](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-64-backward-moves)
+removes eight duplicate backward range marks and
+corrects the test argument order. All suites passed.

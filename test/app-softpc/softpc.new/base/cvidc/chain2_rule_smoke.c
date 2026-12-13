@@ -293,13 +293,13 @@ static void check_chain2_continuations(void)
             IHPE source = in_ram ? (IHPE)(input + ((slot & 1u) ? 64u : 32u) + (parity & 1u)) : (IHPE)0x700u;
             for (i = 0; i < sizeof(expected); ++i)
                 EGA_planes[i] = (lib_u8)(i * 37u + (i >> 3));
-            r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5; r4 = 4; r5 = in_ram;
-            if (slot >= 6) r3 = (IUH)source;
-            int forward = mode < 4 && (slot == 6 || slot == 8);
-            if (forward) {
+            int move = mode < 4 && slot >= 6 && slot <= 9;
+            if (move) {
                 setVideodirty_total(0);
                 lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
             }
+            r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5; r4 = 4; r5 = in_ram;
+            if (slot >= 6) r3 = (IUH)source;
             switch (slot) {
             case 0: c_ev_write_ptr.b_write(offset, 0xa5); break;
             case 1: c_ev_write_ptr.w_write(offset, 0xa5); break;
@@ -314,9 +314,10 @@ static void check_chain2_continuations(void)
             case 10: c_ev_write_ptr.d_fwd_move(offset, source, 4, in_ram); break;
             case 11: c_ev_write_ptr.d_bwd_move(offset, source, 4, in_ram); break;
             }
-            if (forward) {
-                assert(getVideodirty_total() == (slot == 6 ? 4 : 8));
-                for (i = 0x400; i < 0x480; ++i)
+            if (move) {
+                assert(getVideodirty_total() == (slot < 8 ? 4 : 8));
+                assert(video_copy[offset >> 2]);
+                for (i = 0x380; i < 0x480; ++i)
                     if (EGA_planes[i] != (lib_u8)(i * 37u + (i >> 3)))
                         assert(video_copy[i >> 4]);
             }
