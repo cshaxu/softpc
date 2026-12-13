@@ -492,3 +492,7 @@ selection byte for absent units. Bound the ROM segment regression.
 Round 86 [Synchronous events](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-86-synchronous-events)
 removes four synchronous event bindings and verifies
 that the delayed keyboard refill survives restore.
+
+Round 87 [Hard disk geometry](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-87-hard-disk-geometry)
+removes five archive fields per drive and reconstructs byte
+strides from the restored geometry. Both existing snapshots use SCPE.

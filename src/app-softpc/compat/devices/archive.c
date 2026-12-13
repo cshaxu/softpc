@@ -496,15 +496,10 @@ static const softpc_device_wire_field fdc_fields[] = {
 };
 
 static const softpc_device_wire_field hdd_drive_fields[] = {
-    DEVICE_U32(softpc_device_hdd_drive_state, drive_id),
     DEVICE_U32(softpc_device_hdd_drive_state, max_head),
     DEVICE_U32(softpc_device_hdd_drive_state, max_cylinder),
-    DEVICE_U32(softpc_device_hdd_drive_state, max_sector),
     DEVICE_U32(softpc_device_hdd_drive_state, sectors_per_track),
-    DEVICE_U32(softpc_device_hdd_drive_state, bytes_per_cylinder),
-    DEVICE_U32(softpc_device_hdd_drive_state, bytes_per_track),
-    DEVICE_U32(softpc_device_hdd_drive_state, wired_up),
-    DEVICE_U32(softpc_device_hdd_drive_state, current_offset)
+    DEVICE_U32(softpc_device_hdd_drive_state, wired_up)
 };
 
 static const softpc_device_wire_field hdd_fields[] = {

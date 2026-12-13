@@ -1897,15 +1897,10 @@ softpc_device_hdd_state *state;
 	int drive;
 
 	for (drive = 0; drive < 2; ++drive) {
-		state->drive[drive].drive_id = drives[drive].driveid;
 		state->drive[drive].max_head = drives[drive].maxhead;
 		state->drive[drive].max_cylinder = drives[drive].maxcyl;
-		state->drive[drive].max_sector = drives[drive].maxsect;
 		state->drive[drive].sectors_per_track = drives[drive].nsecspertrack;
-		state->drive[drive].bytes_per_cylinder = drives[drive].nbytespercyl;
-		state->drive[drive].bytes_per_track = drives[drive].nbytespertrack;
 		state->drive[drive].wired_up = drives[drive].wiredup;
-		state->drive[drive].current_offset = drives[drive].curoffset;
 	}
 	memcpy(state->taskfile, taskfile, sizeof(taskfile));
 	memcpy(state->sector, sectbuffer, sizeof(sectbuffer));
@@ -1928,15 +1923,12 @@ const softpc_device_hdd_state *state;
 		sizeof(snapshot_active_commands) / sizeof(snapshot_active_commands[0]))
 		return FALSE;
 	for (drive = 0; drive < 2; ++drive) {
-		drives[drive].driveid = state->drive[drive].drive_id;
 		drives[drive].maxhead = state->drive[drive].max_head;
 		drives[drive].maxcyl = state->drive[drive].max_cylinder;
-		drives[drive].maxsect = state->drive[drive].max_sector;
 		drives[drive].nsecspertrack = state->drive[drive].sectors_per_track;
-		drives[drive].nbytespercyl = state->drive[drive].bytes_per_cylinder;
-		drives[drive].nbytespertrack = state->drive[drive].bytes_per_track;
+		drives[drive].nbytespertrack = drives[drive].nsecspertrack * 512L;
+		drives[drive].nbytespercyl = drives[drive].nbytespertrack * (drives[drive].maxhead + 1L);
 		drives[drive].wiredup = state->drive[drive].wired_up;
-		drives[drive].curoffset = state->drive[drive].current_offset;
 	}
 	memcpy(taskfile, state->taskfile, sizeof(taskfile));
 	memcpy(sectbuffer, state->sector, sizeof(sectbuffer));

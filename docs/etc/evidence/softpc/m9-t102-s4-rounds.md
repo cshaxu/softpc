@@ -4404,3 +4404,49 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `6ab37e96466b8dfb111195f118b52e6104d50b79421741333d3b15f062197b15`. Existing INIs and snapshots unchanged.
 374 necessary, 238 pending, 87 restored, 6 excluded and 192 temporary identities.
 Next review checks hard disk command and geometry state.
+
+## Round 87: Hard disk geometry
+
+One composite site in fdisk.c. XP and the peer have no standalone
+archive. XP fdisk_physattach assigns driveid from the slot before
+checking configuration. No guest command changes it. maxsect is
+consumed during fdisk_ioattach after fresh physical attachment in
+hda_init. No code consumes curoffset. Keep XP's declarations.
+Both attachment and SET PARAMETERS derive byte strides from 512,
+sectors per track and head count. Restore those products locally.
+Replaying attachment would change the BIOS table and discard the
+guest geometry. SET PARAMETERS also changes controller status.
+
+On each CPU set four heads and five sectors through 91h, capture,
+change to one head and nine sectors, restore and read CHS 1/2/3
+through 20h. Both old and reduced versions return sector 32.
+Zeroing head limit, cylinder limit or sectors gives 5Bh. Clearing
+the connection gives 0Bh. Without track or cylinder stride the
+read reports success but returns sector 2 or 12 respectively.
+The permanent test checks all 256 words. Both checkpoint profiles
+pass independently with the old and new layout.
+
+Offline conversion from SCPD to SCPE changes only the format,
+device length and two drive records. Verify old slot IDs, unused
+offsets, physical sector limits and both products before conversion.
+Both existing files shrink by 40 bytes. Each old and new file
+round trips byte-for-byte with the corresponding full codecs on
+both CPUs. This verifies encoding, not a desktop boot.
+Repository snapshot SHA-256
+`424c1facf000a082fcfff89b7109935483ef482c16bf5039742bdfed09f362d1`.
+Win95 snapshot.95 SHA-256
+`e745229bc13646df994db8524fd7ba67160fbe622fe89834c5d630191f30ce86`.
+
+Independent issue reproduced before and after on both CPUs.
+Save a single-sector read after ten words, finish it, issue a
+two-sector read, restore and finish the saved sector. Status D2h
+differs from uninterrupted 50h. The function-local rsector phase
+survives the intervening command. Keep this separate from geometry.
+
+Mirror +2/-10. Compat +2/-10. Image version +1/-1. Tests +32/-3.
+479 paths, 85 different, +2932/-3352 in 807 U0 and 588 U3 give 6284 lines. Effective 801 U0, +2932/-2385 or 5317 lines. Down zero U0 and eight lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `9facec9f583f3f7d760894b1c00d8194c58511bd0dfeda64977deef0b85e07f5`. Existing INIs unchanged.
+374 necessary, 238 pending, 87 restored, 6 excluded and 192 temporary identities.
+Next review checks the 8042 input port and IRQ acknowledgement.

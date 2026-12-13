@@ -211,10 +211,7 @@ void softpc_device_snapshot_capture_fdc(softpc_device_fdc_state *state);
 int softpc_device_snapshot_restore_fdc(const softpc_device_fdc_state *state);
 
 typedef struct softpc_device_hdd_drive_state {
-    int32_t drive_id;
-    int32_t max_head, max_cylinder, max_sector;
-    int32_t sectors_per_track, bytes_per_cylinder, bytes_per_track;
-    int32_t wired_up, current_offset;
+    int32_t max_head, max_cylinder, sectors_per_track, wired_up;
 } softpc_device_hdd_drive_state;
 
 typedef struct softpc_device_hdd_state {

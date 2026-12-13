@@ -602,13 +602,13 @@ static void verify_snapshot_archive(void)
     assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
-    assert(image_stream.bytes[3] == 'D');
-    image_stream.bytes[3] = 'C';
+    assert(image_stream.bytes[3] == 'E');
+    image_stream.bytes[3] = 'D';
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
-    image_stream.bytes[3] = 'D';
+    image_stream.bytes[3] = 'E';
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
         image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
@@ -806,6 +806,28 @@ static void verify_controller_archives(void)
     softpc_device_snapshot_capture_hdd(&hdd_restored);
     assert(lib_memory_compare(hdd_restored.taskfile, hdd_saved.taskfile,
         sizeof(hdd_saved.taskfile)) == 0);
+    /* CHS 1/2/3 with four heads and five sectors maps to sector 32. */
+    outb(0x1f6u, 0xa3u);
+    outb(0x1f2u, 5u);
+    outb(0x1f7u, 0x91u);
+    softpc_device_snapshot_capture_hdd(&hdd_restored);
+    outb(0x1f6u, 0xa0u);
+    outb(0x1f2u, 9u);
+    outb(0x1f7u, 0x91u);
+    assert(softpc_device_snapshot_restore_hdd(&hdd_restored));
+    outb(0x1f6u, 0xa2u);
+    outb(0x1f2u, 1u);
+    outb(0x1f3u, 3u);
+    outb(0x1f4u, 1u);
+    outb(0x1f5u, 0u);
+    outb(0x1f7u, 0x20u);
+    inb(0x1f7u, &value);
+    assert((value & 9u) == 8u);
+    for (unsigned i = 0; i < 256u; ++i) {
+        word data;
+        inw(0x1f0u, &data);
+        assert(data == (i == 0u ? 0x5au : 0u));
+    }
     for (command = 0; command <= 9; ++command) {
         hdd_restored = hdd_saved;
         hdd_restored.active_command = command;
@@ -1241,6 +1263,12 @@ int main(void)
     assert(file != NULL);
     assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
     assert(fclose(file) == 0);
+    file = fopen("softpc-checkpoint-hdd.img", "wb");
+    assert(file && fseek(file, 32L * 512L, SEEK_SET) == 0);
+    assert(fputc(0x5a, file) == 0x5a);
+    assert(fseek(file, 2016L * 512L - 1L, SEEK_SET) == 0);
+    assert(fputc(0, file) == 0 && fclose(file) == 0);
+    options.hard_disk_path = "softpc-checkpoint-hdd.img";
     options.floppy_path = path;
     options.floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY;
     options.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
@@ -1276,6 +1304,7 @@ int main(void)
     verify_branch_ip_width();
     verify_return_stack_width();
     softpc_machine_destroy(probe.machine);
+    assert(softpc_test_remove_image(options.hard_disk_path));
     assert(softpc_test_remove_image(path));
     return 0;
 }
