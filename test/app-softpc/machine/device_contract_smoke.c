@@ -534,6 +534,11 @@ static void verify_sb_output(void)
     StopDspTransfer(TRUE); TimeConstant = 0xd3;
     sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_OK && sb_output_rate == 22050 && sb_open_calls == opens + 1);
+    DspWrite(DSP_SPEAKER_OFF);
+    DspResetWrite(1); DspResetWrite(0);
+    sb_start(31, 0);
+    MixerSetVoiceVolume(6);
+    assert(sb_output_gain == MixerGetVoiceGain() && sb_output_gain != 0);
     sb_gain_status = LIB_STATUS_IO_ERROR;
     DspWrite(DSP_SPEAKER_OFF);
     assert(DspServiceTransfer() == LIB_STATUS_IO_ERROR);
@@ -1261,7 +1266,7 @@ static void verify_sb_completion(void)
     StopDspTransfer(TRUE);
     for (direction = 0; direction != 2; ++direction)
     for (automatic = 0; automatic != 2; ++automatic)
-    for (scenario = 0; scenario != 7; ++scenario) {
+    for (scenario = 0; scenario != 8; ++scenario) {
         ica0_post(); ica_outb(0x21, 0xdf);
         outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 0x400);
         outb(0x83, 2); outb(0x0b, (half_word)(0x49 | direction * 0x20 | automatic * 0x10));
@@ -1319,6 +1324,13 @@ static void verify_sb_completion(void)
             assert(sb_pcm_epoch == epoch + 1 && !sb_output_active && !sb_pcm_count);
             verify_sb_deadline(0);
         }
+        if (scenario == 7) {
+            sb_active_status = LIB_STATUS_IO_ERROR;
+            DspSetRunning(FALSE);
+            sb_active_status = LIB_STATUS_OK;
+            assert(DspGetStatus() == LIB_STATUS_IO_ERROR && sb_output_active);
+            verify_sb_deadline(1);
+        }
         if (scenario == 4) sb_progress_status = LIB_STATUS_IO_ERROR;
         if (scenario == 5) StopDspTransfer(TRUE);
         dispatch_q_event();
@@ -1326,7 +1338,7 @@ static void verify_sb_completion(void)
             assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
             dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
             assert((actual_address & 0xffff) == 0x1000 && actual_count == 0x400);
-            assert(DspServiceTransfer() == (scenario == 4 ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK));
+            assert(DspServiceTransfer() == (scenario == 4 || scenario == 7 ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK));
         } else {
             dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
             assert((actual_address >> 16) == 2);

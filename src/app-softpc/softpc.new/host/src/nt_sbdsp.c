@@ -430,21 +430,18 @@ void DspSetRunning(IBOOL running)
 {
     if (DspOutputRate == 0 || DspTransferStatus != LIB_STATUS_OK ||
         DspOutputSuspended == !running) return;
-    if (!running) {
-        DspTransferStatus = DspPlayedSamples(&DspTransferConsumed);
-        if (DspTransferStatus != LIB_STATUS_OK) return;
-        DspTransferStatus = softpc_sb_pcm_set_active(LIB_FALSE);
-        if (DspTransferStatus != LIB_STATUS_OK) return;
+    if (!running) DspTransferStatus = DspPlayedSamples(&DspTransferConsumed);
+    if (DspTransferStatus == LIB_STATUS_OK)
+        DspTransferStatus = softpc_sb_pcm_set_active(running != 0);
+    if (DspTransferStatus != LIB_STATUS_OK) return;
+    DspOutputSuspended = !running;
+    if (running) {
+        DspServiceTransfer();
+    } else {
         if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
         DspCompletionEvent = 0;
         DspTransferQueued = DspTransferConsumed;
         bWriteBurstStarted = FALSE;
-        DspOutputSuspended = TRUE;
-    } else {
-        DspTransferStatus = softpc_sb_pcm_set_active(LIB_TRUE);
-        if (DspTransferStatus != LIB_STATUS_OK) return;
-        DspOutputSuspended = FALSE;
-        DspServiceTransfer();
     }
 }
 

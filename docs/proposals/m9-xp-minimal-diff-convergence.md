@@ -351,3 +351,7 @@ closed-stream rejection. All suites passed.
 Round 51 [Wave cleanup](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-51-wave-cleanup)
 restores the XP CleanUpWave entry and reset sequence at sound teardown.
 All suites passed.
+
+Round 52 [PCM transitions](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-52-pcm-transitions)
+shares PCM pause and resume state changes and checks speaker reset
+and failed park during DMA. All suites passed.

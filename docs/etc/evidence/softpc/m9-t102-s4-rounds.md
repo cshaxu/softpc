@@ -3035,3 +3035,39 @@ and 17 checks passed. Both publications match SHA-256
 `21bf443d5e21b132b6891bd3c8f917b3d7671351b624f4ae39605f380f99611d`. Existing INIs and snapshots unchanged.
 161 necessary, 706 pending, 24 restored, 6 excluded and zero temporary identities.
 Next review covers PCM park and resume, speaker gain and mixer updates.
+
+## Round 52: PCM transitions
+
+Six sites in nt_sbdsp.c. XP PauseDMA and ContinueDMA are guest commands.
+They do not park the host stream. platform.c changes executor clock
+state through SbSetRunning independently. Lib stream.c clears the queue
+on deactivation. Compat has neither the guest DMA prefix nor the event
+handle. Measure the consumed prefix first, share one active call and
+commit suspension only on success. Resume services the remaining bytes.
+Pausing retires the deadline and readiness. SbGetDMAPosition reads
+readiness before updating the guest address. XP PauseDMA also yields
+based on wave position, a separate question.
+
+Both CPU profiles passed commands, DMA and archive before and after.
+Removing the host operation or active call fails the cleared queue check.
+Skipping resume service leaves no burst. Omitting rewind loses the
+unplayed suffix. Leaving readiness set misreports the parked burst.
+Omitting the post-call check initially passed because the failure test
+ran after completion. With a 1025-byte transfer in flight, failed park
+leaves Lib active. Only the unchecked variant cancels its live deadline.
+Check retention and no IRQ or guest address advance on failed dispatch.
+
+XP SetSpeaker depends on HWaveOut. This product opens a Lib stream.
+Dropping the speaker assignment fails mute and dropping its reset leaves
+gain at zero on a mixer write after restart. Add the latter sequence.
+NTVDM64 uses the same SetSpeaker body but retains the wave worker and
+does not have this executor suspension entry. P34 covers channel writes.
+Check the second gain update during restore separately.
+
+Mirror +8/-11. Compat and other production unchanged. Tests +14/-2.
+480 paths, 88 different, +3226/-3514 in 872 U0 and 611 U3 give 6740 lines. Effective 866 U0, +3226/-2547 or 5773 lines. Zero net U0 removed, three fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`05fff5a9ec4206728a1e80de690886540b819e444c6cb198961626fa8a1c471b`. Existing INIs and snapshots unchanged.
+164 necessary, 703 pending, 24 restored, 6 excluded and zero temporary identities.
+Next review covers duplicate DSP state and gain updates during archive restore.
