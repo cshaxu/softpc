@@ -240,3 +240,8 @@ Round 26 [snapshot entry handoff](../etc/evidence/softpc/m9-t102-s4-rounds.md#ro
 flattens the resumed fetch decision and removes a driver copy and redundant
 Compat clear. Both-profile entry controls and large five pass. Next examine
 debugger refetch and remaining CPU state.
+
+Round 27 [debugger refetch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-27-debugger-refetch)
+validates the debugger stop, refetch and fast-mode reset on both
+profiles. No production change. Cached build/repeat, stale rejection, 184
+units, 17 checks and both publications pass.

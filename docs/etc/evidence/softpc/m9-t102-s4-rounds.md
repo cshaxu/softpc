@@ -1938,3 +1938,38 @@ match SHA-256
 `8337fba5bd164c9391e97035a94ca014edfb302303130b29cb35af4c41464915`.
 Both INIs and existing snapshots retain their hashes. Next review covers
 debugger refetch and the remaining saved CPU fields.
+
+## Round 27: debugger refetch
+
+One identity in one file, c_main.c #13. A linear stop in DO_INST can return
+from softpc_host_debug_begin through the executor callback on the same stack.
+Machine debug register writes change EIP and TF while p still points to the
+old instruction. NEXT_INST rebuilds p and samples TF but only sets quick_mode
+when eligible. It does not clear a previous true value. Compat cannot update
+the local fetch pointer. The XP check_I stub does not request a refetch.
+
+Link private c_main objects before the Machine archive with each profile's
+TSS debug test. Stop at 7000 (exit), set EIP to 7100 (INC AX then exit),
+set flags to 102 hex and trace one instruction. Both CPUs give these results.
+
+| Variant | AX | Traps | Final IP (hex) |
+| --- | ---: | ---: | --- |
+| XP without observer | 0 | 0 | 7003 |
+| Notify only | 0 | 0 | 7103 |
+| Refetch without reset | 1 | 0 | 7101 |
+| Delivered or shared reset | 1 | 1 at 7101 | 7400 |
+
+Jumping to a new label before the initial reset saves two lines but adds a
+second site and repeats the unrelated lifecycle_take_entry TLS lookup on
+debug resume. Resetting at NEXT_INST also affects normal slow paths. Keep
+the direct reset and jump. NTVDM64 clears quick_mode when applying its own
+debug context and has no equivalent Machine observer to share.
+
+Zero sites or lines removed. Full scan 480 paths, 88 differing, 892 U0,
+613 U3, +3417/-3693 (7110 lines). Compat and other production unchanged.
+TSS test +57/-1, 47 cases per CPU. Cached build and repeat, stale rejection,
+184 units and 17 checks passed. Both published EXEs match SHA-256
+`e34894bff2349d956d33b39f5e49852568280881e38eb6e2b058de8e0baff82f`.
+INI and snapshot hashes unchanged.
+59 necessary, 830 pending, eight restored and zero temporary identities.
+Next review covers pending debug events and sticky status.

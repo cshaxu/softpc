@@ -123,6 +123,61 @@ static lib_i32 breakpoint_case(softpc_machine *machine, lib_u32 kind, lib_bool s
     return !ok;
 }
 
+static void change_instruction(void *context)
+{
+    softpc_test_execution *execution = context;
+    x86_debug_request request = { .operation = X86_DEBUG_GET_EXECUTION_RESULT };
+    x86_debug_response response;
+    assert(softpc_machine_debug(execution->machine, &execution->debug,
+        &request, &response) == LIB_STATUS_OK);
+    if (!response.enabled) return;
+    if (c_getEIP() != 0x7000) {
+        softpc_machine_request_stop(execution->machine);
+        return;
+    }
+    /* Resume on a different instruction with single-step enabled. */
+    request.operation = X86_DEBUG_WRITE_REGISTER;
+    request.register_id = X86_DEBUG_EIP;
+    request.address = 0x7100;
+    assert(softpc_machine_debug(execution->machine, &execution->debug,
+        &request, &response) == LIB_STATUS_OK);
+    request.register_id = X86_DEBUG_EFLAGS;
+    request.address = 0x102;
+    assert(softpc_machine_debug(execution->machine, &execution->debug,
+        &request, &response) == LIB_STATUS_OK);
+    request.operation = X86_DEBUG_SET_EXECUTION_PLAN;
+    request.execution_kind = X86_DEBUG_EXECUTION_TRACE;
+    request.instruction_count = 1;
+    assert(softpc_machine_debug(execution->machine, &execution->debug,
+        &request, &response) == LIB_STATUS_OK);
+    softpc_debug_bind(&execution->debug);
+}
+
+static int debug_refetch(softpc_machine *machine)
+{
+    softpc_test_execution execution = { .machine = machine };
+    x86_debug_request request = { .operation = X86_DEBUG_SET_EXECUTION_PLAN,
+        .execution_kind = X86_DEBUG_EXECUTION_BREAK_LINEAR, .address = 0x7000 };
+    x86_debug_response response;
+    const IU8 code[] = {0x40, 0xc4, 0xc4, 0xfe}; /* INC AX then exit */
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(c_setCS(0) == 0 && c_setSS(0) == 0);
+    c_setESP(0x9000); c_setEIP(0x7000);
+    c_setEFLAGS(2); c_setEAX(0); c_setIDT_BASE_LIMIT(0, 0x3ff);
+    sas_storedw(4, 0x7400);
+    lib_memory_copy(c_GetPhyAdd(0x7000), code + 1, 3);
+    lib_memory_copy(c_GetPhyAdd(0x7100), code, sizeof(code));
+    lib_memory_copy(c_GetPhyAdd(0x7400), code + 1, 3);
+    deliveries = first_ip = 0;
+    assert(softpc_machine_debug(machine, &execution.debug, &request, &response) == LIB_STATUS_OK);
+    softpc_debug_bind(&execution.debug);
+    softpc_machine_set_executor_callback(machine, change_instruction, &execution);
+    assert(softpc_machine_run(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine_set_executor_callback(machine, NULL, NULL);
+    softpc_debug_bind(NULL);
+    return c_getEAX() != 1 || deliveries != 1 || first_ip != 0x7101 || c_getEIP() != 0x7400;
+}
+
 int main(void)
 {
     softpc_machine_options options = { "tss-debug.img", NULL };
@@ -133,6 +188,7 @@ int main(void)
     assert(file); boot[510] = 0x55; boot[511] = 0xaa;
     assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot)); assert(fclose(file) == 0);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+    failures += debug_refetch(machine);
     for (lib_u32 nesting = 0; nesting < 2; ++nesting)
     for (lib_u32 wide = 0; wide < 2; ++wide)
     for (lib_u32 trap = 0; trap < 2; ++trap)
@@ -147,6 +203,6 @@ int main(void)
         failures += breakpoint_case(machine, kind, (lib_bool)sticky);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(options.floppy_path));
-    printf("tss-debug cases=46 failures=%d\n", failures);
+    printf("tss-debug cases=47 failures=%d\n", failures);
     return failures != 0;
 }
