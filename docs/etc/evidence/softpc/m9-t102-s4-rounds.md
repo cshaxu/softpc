@@ -3761,3 +3761,39 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 `5755f8631778338b46b5fcde18f93a0d8663f72a62aabfa256607cef0cdd54dc`. Existing INIs and snapshots unchanged.
 279 necessary, 420 pending, 68 restored, 6 excluded and 124 temporary identities.
 Next review covers production dispatch of the direct-only CHAIN2 vectors.
+
+## Round 70: SAS reach
+
+Five templates, 124 frozen provisional identities, 123 current
+hunks because two adjacent edits share a hunk. Starting from
+the new templates, preserve the 28 proven scalar hunks and
+reverse all remaining U0 hunks in sevid016 through sevid020.
+This would remove +120/-737. Render privately and link those
+objects ahead of the production archive in both profiles.
+
+Physical DWORD stores split in ccpusas4.c phy_w32 into two
+phy_w16 calls. Cross-page c_sas_storedw also dispatches two words.
+String fills and forward moves loop through scalar SAS operations.
+gmi_define_mem populates move and fill slots but no active reader
+uses the bulk tables. ev_glue.c installs the full vector. Instrument
+all twelve glue dispatches privately and run BIOS 63h, modes 0..3
+and Copy. One ordinary and one page-crossing DWORD, then four
+each of byte, word and DWORD fills and forward copies from RAM,
+yield eight byte, 28 word and zero other dispatches per mode.
+Identical on both profiles with and without the 123 reversions.
+
+Both VGA tests pass, including a new independent physical check for
+an odd SAS DWORD fill followed by a video-to-video DWORD copy.
+Both reverted direct tests fail at the first Copy byte fill cell.
+That mismatch concerns real registered interface behavior even if
+not reached from CCPU. T101 S7 retained that contract. Scope is
+disputed and pending owner decision. Do not discard direct tests,
+alter dispatch or count the hypothetical reduction. Continue reads.
+
+Mirror unchanged, Compat and other production unchanged, tests +12.
+480 paths, 88 different, +3011/-3403 in 825 U0 and 593 U3 give 6414 lines. Effective 819 U0, +3011/-2436 or 5447 lines. No reduction.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both publications match SHA-256
+`581e795015af5b5f52eb3bccc267603ab69a3a14bd1aed3b7fb58a2b03155929`. Existing INIs and snapshots unchanged.
+279 necessary, 420 pending, 68 restored, 6 excluded and 124 temporary identities.
+Next review covers partial local writes in the seven C-VID read entries.

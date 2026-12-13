@@ -423,3 +423,7 @@ assembly. Both CPU profiles and all suites passed.
 Round 69 [Copy dispatch](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-69-copy-dispatch)
 adds CPU Copy marker and directional RAM
 checks. Both profiles and all suites passed.
+
+Round 70 [SAS reach](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-70-sas-reach)
+checks the 124 provisional CHAIN2 identities
+with isolated reversal and SAS dispatch probes. All suites passed.

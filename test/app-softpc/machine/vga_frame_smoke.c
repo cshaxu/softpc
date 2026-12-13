@@ -1882,6 +1882,18 @@ static void verify_chain2_dirty_entries(void)
         assert(EGA_planes[0x401] == 0xab && EGA_planes[0x408] == (entry ? 0xad : 0x55));
         assert(video_copy[0x40] && getVideodirty_low() == 0x40 && getVideodirty_high() == 0x40);
     }
+    {
+        extern void c_sas_fillsdw(IU32 dest, IU32 value, IU32 count);
+        extern void c_sas_move_doubles_forward(IU32 src, IU32 dest, IU32 count);
+        lib_memory_set(EGA_planes + 0x400, 0x55, 0x100);
+        c_sas_fillsdw(0xa0101, 0x44332211, 3);
+        c_sas_move_doubles_forward(0xa0101, 0xa0121, 3);
+        for (entry = 0; entry < 0x40; ++entry) {
+            unsigned cell = entry & 31;
+            unsigned value = cell && cell <= 12 ? 0x11 * (1 + (cell - 1) % 4) : 0x55;
+            assert(EGA_planes[0x400 + 4 * (entry & ~1u) + (entry & 1u)] == value);
+        }
+    }
     saved_writer = c_ev_write_ptr;
 
     /* Exercise all five selected byte writers, parity/group boundaries and

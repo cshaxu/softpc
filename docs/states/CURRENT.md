@@ -35,8 +35,8 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P69 adds CPU Copy marker and directional RAM
-checks. Both profiles and all suites passed.
+T102 S4 P70 checks the 124 provisional CHAIN2 identities
+with isolated reversal and SAS dispatch probes. All suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
@@ -48,7 +48,7 @@ Supplemental conditions remain twelve restored and two necessary.
 Raw totals are 69 U0 and 837 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
 after those exclusions is 819 U0, +3011/-2436 or 5447 lines.
-Next review covers production dispatch of the direct-only CHAIN2 vectors.
+Next review covers partial local writes in the seven C-VID read entries.
 
 ## Recent M9 Closures
 
