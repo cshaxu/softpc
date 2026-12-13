@@ -5861,3 +5861,41 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `bbe8c90526773ec76e65b0c748561423c6de337027a26ffb134775ee73c3a095`. Existing INIs and snapshots unchanged.
 535 necessary, 49 pending, 106 restored, 6 excluded and 202 temporary identities.
 Next review checks the outer MIDI gate and interrupted SysEx state.
+
+## Round 125: MIDI SysEx state
+
+Ten sites in nt_sbmid.c. VsbByteOut accepts one byte at a time.
+An F0 buffer of 4095 bytes can accept F7. A full active F0 cannot.
+A complete 4096-byte frame waiting on output has already cleared F0.
+Use the natural cursor limit and drop the separate flag. An incoming
+channel status already resets both counts and replaces the status.
+Restore the XP outer command boundary. Without interruption handling
+the next note is incorrect. With only the flag clear deleted, an
+interrupted oversize frame suppresses the next valid SysEx.
+
+The XP realtime branch corrupts partial note delivery on both CPUs.
+A stop can interrupt Compat submission with INVALID_STATE even after
+the guest has emitted a realtime byte. The executor resumes pending
+delivery after restoring held notes. Keep the byte independent of the
+incomplete message. The peer ring and XP header limit cannot provide
+the standalone complete 4096-byte payload. On both CPUs the P124 sweep
+again gives f8585cb00e98b945. Check each channel status at both an
+unfinished prefix and the completed running-status boundary. Restore
+maximum and overflowing partial SysEx and distinguish their results.
+
+Both existing images have empty cursors, no overflow, status 8D or
+9E and derived length 3. Remove the flag and length offline, adjust
+the section length and SCPO to SCPP. Two images by two CPU profiles
+by two formats gave eight byte-exact codec round trips. This checks
+encoding, not a guest desktop boot. No runtime compatibility branch.
+The parser countdown remains a separate reduction candidate.
+
+Compat +2/-4, machine +1/-1, tests +34/-8.
+479 paths, 83 different, +2665/-3274 in 794 U0 and 577 U3 give 5939 lines. Effective 788 U0, +2665/-2307 or 4972 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `f962f33524975c5397df2780f63d31c37f7c7668c04dc2ca55e938e97082a31f`. INIs unchanged. Migrated snapshot hashes
+`21b3f2e6cd9caba20668302397e7a3ca50713575a5a0b97e0207632e71c3203b`
+and `08c9a7f902dff495c3c81d0f7f23a7035b637a88348982369d795717aed8e720`.
+542 necessary, 42 pending, 106 restored, 6 excluded and 202 temporary identities.
+Next review checks the remaining MIDI countdown and DSP archive dependencies.

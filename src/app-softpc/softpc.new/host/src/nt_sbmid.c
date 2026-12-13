@@ -41,7 +41,6 @@ typedef struct {
 } CMDHDR;
 
 static IU8 RealtimePending;
-static IBOOL DiscardSysEx;
 
 BOOL
 OpenMidiDevice(
@@ -260,10 +259,8 @@ void softpc_device_snapshot_capture_sb_midi(softpc_device_sb_midi_state *state)
     memcpy(state->buffer, MidiBuffer, sizeof(MidiBuffer));
     state->next_data = NextData;
     state->bytes_left = BytesLeft;
-    state->last_length = LastCommandLength;
     state->running_status = RunningStatus;
     state->realtime = RealtimePending;
-    state->discard_sysex = DiscardSysEx;
     memcpy(state->sustain, MidiSustain, sizeof(MidiSustain));
     memcpy(state->sostenuto, MidiSostenuto, sizeof(MidiSostenuto));
     memcpy(state->notes, MidiNotes, sizeof(MidiNotes));
@@ -277,33 +274,25 @@ int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *st
         (running && (running < 0x80 || running > 0xf0))) return FALSE;
     if (running >= 0x80 && running < 0xf0)
         length = (running >= 0xc0 && running < 0xe0) ? 2 : 3;
-    if (state->last_length != length) return FALSE;
     if (running == 0xf0 || (state->next_data && command == 0xf0)) {
         if (!state->next_data || command != 0xf0 || state->bytes_left ||
-            (running == 0xf0 && state->next_data >= sizeof(MidiBuffer)) ||
             (running != 0xf0 && (running || state->next_data < 2 ||
-                state->buffer[state->next_data - 1] != 0xf7)) ||
-            (state->discard_sysex && (running != 0xf0 ||
-                state->next_data != sizeof(MidiBuffer) - 1))) return FALSE;
-    } else {
-        if (state->discard_sysex) return FALSE;
-        if (state->next_data) {
-            if (command < 0x80 || command >= 0xf7 ||
-                command == 0xf4 || command == 0xf5) return FALSE;
-            length = command == 0xf6 ? 1 :
-                ((command >= 0xc0 && command < 0xe0) ||
-                command == 0xf1 || command == 0xf3) ? 2 : 3;
-            if (state->next_data + state->bytes_left != length ||
-                (command < 0xf0 ? running != command : running != 0)) return FALSE;
-        } else if (state->bytes_left) return FALSE;
-    }
+                state->buffer[state->next_data - 1] != 0xf7))) return FALSE;
+    } else if (state->next_data) {
+        if (command < 0x80 || command >= 0xf7 ||
+            command == 0xf4 || command == 0xf5) return FALSE;
+        length = command == 0xf6 ? 1 :
+            ((command >= 0xc0 && command < 0xe0) ||
+            command == 0xf1 || command == 0xf3) ? 2 : 3;
+        if (state->next_data + state->bytes_left != length ||
+            (command < 0xf0 ? running != command : running != 0)) return FALSE;
+    } else if (state->bytes_left) return FALSE;
     memcpy(MidiBuffer, state->buffer, sizeof(MidiBuffer));
     NextData = state->next_data;
     BytesLeft = state->bytes_left;
-    LastCommandLength = state->last_length;
+    LastCommandLength = running ? length : 0;
     RunningStatus = running;
     RealtimePending = state->realtime;
-    DiscardSysEx = state->discard_sysex;
     memcpy(MidiSustain, state->sustain, sizeof(MidiSustain));
     memcpy(MidiSostenuto, state->sostenuto, sizeof(MidiSostenuto));
     memcpy(MidiNotes, state->notes, sizeof(MidiNotes));
@@ -418,7 +407,6 @@ void ResetMidiParser(void)
     LastCommandLength = 0;
     RunningStatus = 0;
     RealtimePending = 0;
-    DiscardSysEx = FALSE;
     memset(MidiNotes, 0, sizeof(MidiNotes));
     memset(MidiSustain, 0, sizeof(MidiSustain));
     memset(MidiSostenuto, 0, sizeof(MidiSostenuto));
@@ -464,29 +452,38 @@ Return Value:
     if (RunningStatus == 0xf0) {  // We are in a sysex message.
         if (data == 0xf7) {
             RunningStatus = 0;
-            if (DiscardSysEx) {
+            if (NextData == sizeof(MidiBuffer)) {
                 NextData = 0;
-                DiscardSysEx = FALSE;
                 return LIB_STATUS_UNSUPPORTED;
             }
             MidiBuffer[NextData++] = data;
             return SendMidiRequest();
         }
         if (data < 0x80) {
-            if (NextData < sizeof(MidiBuffer) - 1)
+            if (NextData < sizeof(MidiBuffer))
                 MidiBuffer[NextData++] = data;
-            else
-                DiscardSysEx = TRUE;
             return LIB_STATUS_OK;
         }
-        NextData = 0;
-        DiscardSysEx = FALSE;
-        RunningStatus = 0;
     }
 
-    if (data >= 0x80 || BytesLeft == 0) {
+    if (data >= 0x80) {
         NextData = 0;
         BytesLeft = 0;
+    }
+
+    if (BytesLeft == 0) {
+
+        //
+        // We are starting a new MIDI command.
+        //
+
+
+        //
+        // Now calculate the length of the incomming command based
+        // on its status byte or on the running status.  Also,
+        // track the running status.
+        //
+
         if (data >= 0xf0) {
             //
             // This is a system common message. It cancels any running status.

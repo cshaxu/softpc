@@ -126,6 +126,12 @@ int main(void)
         feed_byte(0x90); feed_byte(60); feed_byte(127); expect(1, note, sizeof(note));
     }
 
+    reset(); feed_byte(0xf0);
+    for (lib_u32 i = 0; i < LIB_AUDIO_MIDI_SYSEX_MAX_BYTES; ++i) feed_byte(1);
+    feed_byte(0x90); feed_byte(60); feed_byte(127);
+    expect(0, note, sizeof(note));
+    feed_byte(0xf0); feed_byte(1); feed_byte(2); feed_byte(0xf7);
+    expect(1, sysex, sizeof(sysex));
     reset(); feed_byte(0x90); feed_byte(60); host_status = LIB_STATUS_LIMIT_EXCEEDED;
     lib_test_assert(BufferMidi(127) == LIB_STATUS_LIMIT_EXCEEDED && sent == 0);
     host_status = LIB_STATUS_OK;
@@ -229,6 +235,13 @@ int main(void)
             sent = 0;
             for (lib_u32 i = prefix; i < count; ++i) feed_byte(expected[i]);
             expect(0, expected, count);
+            softpc_device_snapshot_capture_sb_midi(&saved);
+            ResetMidiParser();
+            lib_test_assert(softpc_device_snapshot_restore_sb_midi(&saved));
+            lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK);
+            sent = 0;
+            for (lib_u32 i = 1; i < count; ++i) feed_byte(expected[i]);
+            expect(0, expected, count);
         }
     }
     reset(); feed_byte(0xf0); feed_byte(1); feed_byte(2);
@@ -238,19 +251,32 @@ int main(void)
     lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK);
     sent = 0;
     feed_byte(0xf7); expect(0, sysex, sizeof(sysex));
+    for (lib_u32 full = 0; full < 2; ++full) {
+        reset(); feed_byte(0xf0);
+        for (lib_u32 i = 0; i < sizeof(saved.buffer) - 2 + full; ++i) feed_byte(1);
+        softpc_device_snapshot_capture_sb_midi(&saved);
+        ResetMidiParser();
+        lib_test_assert(softpc_device_snapshot_restore_sb_midi(&saved));
+        lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK);
+        sent = 0;
+        if (full) {
+            lib_test_assert(BufferMidi(0xf7) == LIB_STATUS_UNSUPPORTED && !sent);
+        } else {
+            feed_byte(0xf7);
+            lib_test_assert(sent == 1 && lengths[0] == sizeof(saved.buffer));
+        }
+    }
     /* Invalid archives cannot leave an unsafe prefix or mutate the parser. */
-    for (lib_u32 kind = 0; kind < 6; ++kind) {
+    for (lib_u32 kind = 0; kind < 4; ++kind) {
         invalid = saved;
         switch (kind) {
         case 0: invalid.next_data = sizeof(invalid.buffer) + 1; break;
-        case 1: invalid.next_data = sizeof(invalid.buffer); break;
+        case 1: invalid.next_data = 0; break;
         case 2: invalid.bytes_left = 1; break;
         case 3: invalid.running_status = 0xf1; break;
-        case 4: invalid.last_length = 3; break;
-        case 5: invalid.discard_sysex = 1; break;
         }
         lib_test_assert(!softpc_device_snapshot_restore_sb_midi(&invalid));
     }
-    feed_byte(60); lib_test_assert(sent == 1); /* Rejected state did not restore F0. */
+    feed_byte(60); feed_byte(0xf7); lib_test_assert(!sent); /* Rejected state did not restore F0. */
     return 0;
 }

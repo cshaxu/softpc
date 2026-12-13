@@ -355,8 +355,8 @@ typedef struct softpc_device_sb_fm_state {
 
 typedef struct softpc_device_sb_midi_state {
     uint8_t buffer[4096];
-    uint32_t next_data, bytes_left, last_length;
-    uint8_t running_status, realtime, discard_sysex;
+    uint32_t next_data, bytes_left;
+    uint8_t running_status, realtime;
     uint8_t notes[16][128][3], sustain[16], sostenuto[16];
 } softpc_device_sb_midi_state;
 

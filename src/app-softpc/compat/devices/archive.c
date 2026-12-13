@@ -748,13 +748,11 @@ static const softpc_device_wire_field sb_midi_fields[] = {
     DEVICE_U8(softpc_device_sb_midi_state, buffer),
     DEVICE_U8(softpc_device_sb_midi_state, running_status),
     DEVICE_U8(softpc_device_sb_midi_state, realtime),
-    DEVICE_U8(softpc_device_sb_midi_state, discard_sysex),
     DEVICE_U8(softpc_device_sb_midi_state, notes),
     DEVICE_U8(softpc_device_sb_midi_state, sustain),
     DEVICE_U8(softpc_device_sb_midi_state, sostenuto),
     DEVICE_U32(softpc_device_sb_midi_state, next_data),
     DEVICE_U32(softpc_device_sb_midi_state, bytes_left),
-    DEVICE_U32(softpc_device_sb_midi_state, last_length),
 };
 
 static const softpc_device_wire_field sb_dsp_fields[] = {
