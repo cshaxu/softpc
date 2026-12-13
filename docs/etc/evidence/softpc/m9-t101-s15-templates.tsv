@@ -3,8 +3,8 @@ cvidc/clear.tpl	0	0	0	0	0	2	1	1	Peer only, SoftPC initializes the first accumula
 cvidc/enter.tpl	1	1	1	1	0	0	0	0	Bind caller-local storage
 cvidc/frame.tpl	1	0	1	1	0	0	0	0	Bounded invocation storage
 cvidc/leave.tpl	0	1	1	1	0	0	0	0	Restore parent pointers without freeing automatic storage
-cvidc/sevid000.c.in	75	85	69	41	66	66	41	21	Full-width first stores, direct DWORD assembly, CHAIN2 addressing, continuations and lanes, four-plane string compare
-cvidc/sevid001.c.in	31	34	27	17	16	16	8	2	Odd/even stride, read width, byte lanes and exact dirty endpoints, four-plane string compare
+cvidc/sevid000.c.in	73	83	67	41	70	70	45	23	Full-width first stores, direct DWORD assembly, CHAIN2 addressing, continuations and lanes, four-plane string compare
+cvidc/sevid001.c.in	30	33	26	17	18	18	10	3	Odd/even stride, read width, byte lanes and exact dirty endpoints, four-plane string compare
 cvidc/sevid002.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid003.c.in	0	0	0	0	0	0	0	0	Identical
 cvidc/sevid004.c.in	3	3	3	3	0	0	0	0	GDP byte lanes

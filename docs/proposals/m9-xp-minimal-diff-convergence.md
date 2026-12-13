@@ -435,3 +435,7 @@ clearing. Both CPU profiles and all suites passed.
 Round 72 [Mask addresses](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-72-mask-addresses)
 restores XP byte loads and four fixed plane
 offsets. Both profiles and all suites passed.
+
+Round 73 [Read latches](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-73-read-latches)
+restores three XP shifts and checks word and string
+latches. Both profiles and all suites passed.

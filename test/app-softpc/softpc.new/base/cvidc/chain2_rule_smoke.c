@@ -68,6 +68,11 @@ static void check_rule_reads(void)
             r1 = (IUH)Gdp; r3 = offset + i;
             reader.w_read(offset + i);
             assert((lib_u16)r2 == (lib_u16)(expected >> (8u * i)));
+            if (chain == 1) {
+                lib_u32 latch;
+                lib_memory_copy(&latch, EGA_planes + 4u * ((offset + i + 1) & ~1u), 4);
+                assert(getVideolatches() == latch);
+            }
         }
         r1 = (IUH)Gdp; r2 = 0xa5a5a5a5u; r3 = offset;
         reader.d_read(offset);
@@ -78,26 +83,29 @@ static void check_rule_reads(void)
     setVideocolour_comp(0x00ffff00u);
     setVideodont_care(0xff0000ffu);
     for (mode = 0; mode < 2; ++mode)
+    for (unsigned back = 0; back < 2; ++back)
     for (entry = 0; entry < 2; ++entry)
     for (plane = 0; plane < 2; ++plane) {
         lib_u8 bytes[16], scalar[6];
-        lib_u32 start = 0x10au + entry;
+        lib_u32 start = 0x108u + entry;
         EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
         for (i = 0; i < 64; ++i)
             getVideorplane()[0x400 + i] = (lib_u8)(i * 23u + (i >> 1));
         for (i = 0; i < 6; ++i) {
-            r1 = (IUH)Gdp; r3 = start - i;
-            reader.b_read(start - i);
+            unsigned address = back ? start - i : start + i;
+            r1 = (IUH)Gdp; r3 = address;
+            reader.b_read(address);
             scalar[i] = (lib_u8)r2;
         }
         lib_memory_set(bytes, 0xcc, sizeof(bytes));
         r1 = (IUH)Gdp; r2 = (IUH)(bytes + 8); r3 = start; r4 = 6; r5 = plane;
-        reader.str_bwd_read(bytes + 8, start, 6);
+        if (back) reader.str_bwd_read(bytes + 8, start, 6);
+        else reader.str_fwd_read(bytes + 8, start, 6);
         for (i = 0; i < 6; ++i)
-            assert(bytes[plane ? 8 + i : 8 - i] == scalar[i]);
+            assert(bytes[plane == back ? 8 + i : 8 - i] == scalar[i]);
         {
             lib_u32 latch;
-            lib_memory_copy(&latch, getVideorplane() + 4u * ((start - 5u) & ~1u), 4);
+            lib_memory_copy(&latch, getVideorplane() + 4u * ((back ? start - 5u : start + 5u) & ~1u), 4);
             assert(getVideolatches() == latch);
         }
     }

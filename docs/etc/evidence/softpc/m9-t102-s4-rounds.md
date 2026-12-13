@@ -3867,3 +3867,44 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 `a1fae2cee7439063266e30bc73c5aa6af7f9a1d4debd2f61d26cbd4b1e7ffab7`. Existing INIs and snapshots unchanged.
 294 necessary, 377 pending, 73 restored, 6 excluded and 147 temporary identities.
 Next review covers read latches, strides and nested returns.
+
+## Round 73: Read latches
+
+42 identities in sevid000 and sevid001. Compute the physical
+starting offset once where S_2090, S_2102 and S_2122 bind slot 5,
+using the parity-preserving mapping already used in S_2119.
+The previous intermediate scale adjustment is no longer needed.
+Returning to XP for both changes fails the scalar byte comparison.
+The selected plane offset still applies independently.
+
+In both modes inspect the full latch after each word against the
+physical pair containing its last byte. Both previously passing XP
+half-stride reversions fail this check. Extend strings to forward
+and backward entry, both buffer orders, odd and even starts and
+check the last latch. The old XOR two or four-byte latch alignment
+fails data or latch checks. Neither changing the SAS address nor
+the read plane can fix a stride that changes with parity. Both
+nested WORD exits still need the same activation in direct DWORD
+reads. Restoring four string continuations alone or jointly passes
+with correct steps. For 900000 eight-byte forward calls, six
+alternating medians in ms for mode 0 even/odd then mode 1 even/odd:
+SPC486 current 46/45.5/88/89.5, XP returns 58.5/57.5/99.5/102.5,
+candidate 46.5/44.5/89.5/88.5. SPC386 current 44.5/45/93/90.5,
+XP returns 57/56.5/102/106.5, candidate 42.5/42.5/91/90.
+Keep direct read scope open. Peer original and renderer match,
+new comparison 136 U0 +168/-290. Suggest matching three starts.
+
+Audit correction pending: the private single-hunk tool used the
+line before the insertion boundary on zero-length new ranges.
+Disregard P69 sevid019 #14/22/32 and sevid020 #7 isolated and
+paired evidence, including the GDP timings, and P72 sevid000
+#67 and sevid001 #22 screening pending corrected controls.
+No production changes were generated from these six insertions.
+
+Mirror +6/-6. Compat and other production unchanged. Tests +14/-6.
+Three trailing tabs match XP. 479 paths, 87 different, +2966/-3360 in 818 U0 and 595 U3 give 6326 lines. Effective 812 U0, +2966/-2393 or 5359 lines.
+Down 3 U0 and six lines. Cached build/repeat, stale timestamp rejection,
+184 units, 15 integrations and 17 checks passed. Both publications
+match SHA-256 `536e4200d72fba41bc68839fa16ed12d6defd579b25fa97620cfbd137c681395`. Existing INIs and snapshots unchanged.
+303 necessary, 335 pending, 76 restored, 6 excluded and 177 temporary identities.
+Next review corrects the six zero-length template controls.
