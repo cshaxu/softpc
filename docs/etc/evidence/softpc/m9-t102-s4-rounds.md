@@ -2911,3 +2911,45 @@ and 17 checks passed. Both publications match SHA-256
 `836023f48df080df31c9d565809b52d6cddfda5379939abd373a039efb37a662`. Existing INIs and snapshots unchanged.
 152 necessary, 717 pending, 22 restored, 6 excluded and zero temporary identities.
 Next review covers completion retries and the PCM reset flag.
+
+## Round 49: DSP completion retries
+
+Nine DSP sites. XP DspThreadEntry waits only if the guest has polled
+large-block position. XP sets the single threshold to four samples and
+sets NextWaveOutPos to zero on the tenth unsuccessful observation.
+The original WaveOut restart protocol does not describe the PCM queue.
+
+DspArmCompletion resets PreviousWaveOutPos. Only SbGetDMAPosition
+increments it, only in Single mode. Auto never reaches the 0x20 retry
+threshold. Starting another block cancels the old completion, and restore
+rearms from zero. Thus only a watched Single can exhaust the checks.
+No auto hook is then registered. The next explicit start from Single or
+None already clears PCM in StartDspTransfer. Stop closes or clears it.
+Remove DspResetOutput and its duplicate operation, including the dead
+restore and stop assignments. Keep XP's 0xffff sampling sentinel. The
+high-speed flag clears at single arm as in XP, before reset decides
+between leaving high speed and full teardown. NTVDM64 retains the flag
+and separately updates PreviousWaveOutPos on its worker path. Check those
+writers before applying this simplification there.
+
+For both CPU links test a polled timeout with programmed increment and
+decrement, reprogram DMA and enter either single or auto playback.
+The real submission fixture records two stream clears in P48 and one
+now, with the same 1025 accepted bytes. No wall-clock speed claim.
+Keep zero and exactly four samples outstanding in separate cases.
+Using >= 4, nine checks, eleven checks or retrying without polling
+fails DMA address or IRQ timing on both CPUs. Commands, DMA and archive
+pass with both expected clear counts. Removing cancellation of the event,
+clearing its handle, discarding transfer counters or retiring readiness
+individually fails deadline or partial playback checks. Omitting final
+DMA commit, terminal count, IRQ, counter retirement or readiness release
+fails address, status, PIC or subsequent playback checks. Omitting
+terminal count passed commands alone but failed sb-dma status reads.
+
+Mirror +4/-14. Compat and other production unchanged. Tests +9/-1.
+480 paths, 88 different, +3226/-3539 in 876 U0 and 610 U3 give 6765 lines. Effective 870 U0, +3226/-2572 or 5798 lines. One fewer U0 and eight fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`3f68585a1abb0fb843d1b9df539b6523233436b160b34c04290b0a04762da3e8`. Existing INIs and snapshots unchanged.
+154 necessary, 715 pending, 22 restored, 6 excluded and zero temporary identities.
+Next review covers shared DMA retirement and the PCM output lifecycle.

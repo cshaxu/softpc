@@ -339,3 +339,7 @@ simplifies stop status and exercises restart. All suites passed.
 Round 48 [DSP service and EOI](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-48-dsp-service-and-eoi)
 removes redundant active, mode and reset tests. Exercise
 interleaved interrupts and consecutive guest requests. All suites passed.
+
+Round 49 [DSP completion retries](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-49-dsp-completion-retries)
+removes the second PCM clear after a watched transfer times out.
+All suites passed.

@@ -152,7 +152,6 @@ static IU32 DspTransferSize, DspTransferQueued, DspTransferConsumed;
 static q_ev_handle DspCompletionEvent;
 static IU32 DspCompletionChecks;
 static lib_status DspTransferStatus;
-static IBOOL DspResetOutput;
 static IU32 DspOutputRate;
 static IBOOL DspSpeakerEnabled = TRUE;
 static IBOOL DspOutputSuspended;
@@ -330,7 +329,6 @@ void StopDspTransfer(IBOOL reset)
     ica_clear_int(ICA_MASTER, SbInterrupt);
     DspTransferStatus = reset ? DspCloseOutput() :
         (DspOutputRate != 0 ? softpc_sb_pcm_clear() : LIB_STATUS_OK);
-    DspResetOutput = FALSE;
     if (reset) bDspActive = FALSE;
 }
 
@@ -456,11 +454,6 @@ static lib_status DspPrepareOutput(void)
         DspOutputRate = rate;
     }
     TimeConstant = 0xffff;
-    if (DspResetOutput) {
-        status = softpc_sb_pcm_clear();
-        if (status != LIB_STATUS_OK) return status;
-        DspResetOutput = FALSE;
-    }
     return LIB_STATUS_OK;
 }
 
@@ -548,12 +541,9 @@ static void DspCompleteBlock(long unused)
         DspTransferStatus = DspPendingSamples(&remaining);
     DspCompletionEvent = 0;
     if (DspTransferStatus != LIB_STATUS_OK) return;
-    if (PreviousWaveOutPos && remaining > (DspMode == Single ? 4u : 0x20u)) {
-        if (++DspCompletionChecks < 10) {
-            DspTransferStatus = DspScheduleCompletion(remaining);
-            return;
-        }
-        DspResetOutput = TRUE;
+    if (PreviousWaveOutPos && remaining > 4 && ++DspCompletionChecks < 10) {
+        DspTransferStatus = DspScheduleCompletion(remaining);
+        return;
     }
     DmaInfo.count = (IU16)(StartingDmaCount - DspTransferSize);
     DmaInfo.addr = StartingDmaAddr + DmaDelta(DmaInfo.mode, DspTransferSize);
@@ -642,7 +632,7 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     memcpy(DspBuffer, state->buffer, sizeof(DspBuffer));
     DspTransferQueued = DspTransferConsumed;
     DspCompletionEvent = 0;
-    bWriteBurstStarted = DspResetOutput = FALSE;
+    bWriteBurstStarted = FALSE;
     DspOutputRate = state->DspOutputRate;
     DspOutputSuspended = DspOutputRate != 0;
     DspTransferStatus = LIB_STATUS_OK;

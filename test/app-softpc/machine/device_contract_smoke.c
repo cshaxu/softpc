@@ -1306,7 +1306,7 @@ static void verify_sb_completion(void)
                 dispatch_q_event();
                 assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
             }
-            if (scenario == 1) sb_pcm_consumed = sb_pcm_prior + 1025;
+            if (scenario == 1) sb_pcm_consumed = sb_pcm_prior + (direction ? 1021 : 1025);
         }
         if (scenario == 3) {
             lib_u64 epoch = sb_pcm_epoch;
@@ -1332,6 +1332,14 @@ static void verify_sb_completion(void)
             verify_sb_interrupt(0);
             assert(DspServiceTransfer() == LIB_STATUS_OK);
             assert(sb_pcm_count == 1025); /* Completion cannot queue the block again. */
+            if (scenario == 2) {
+                lib_u64 epoch = sb_pcm_epoch;
+                outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 0x400);
+                outb(0x0a, 1);
+                sb_pcm_budget = 1025;
+                sb_start(0x400, automatic);
+                assert(sb_pcm_count == 1025 && sb_pcm_epoch == epoch + 1);
+            }
         }
         sb_pcm_prior = sb_pcm_consumed = 0;
         sb_progress_status = LIB_STATUS_OK;
