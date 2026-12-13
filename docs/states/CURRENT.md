@@ -35,20 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P56 restores the XP search and paint signatures, retaining one
-byte remainder in each dirty record. All suites passed.
+T102 S4 P57 uses one byte-addressed scan for unaligned EGA and VGA,
+including fractional strides. All suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3197/-3492 in 861 U0 and 606 U3 give 6689 lines.
+480 paths, 88 different, +3184/-3451 in 852 U0 and 605 U3 give 6635 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
-207 necessary, 649 pending, 35 restored, 6 excluded and zero temporary identities.
+217 necessary, 632 pending, 42 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are 33 U0 and 562 lines below entry. P35 identifies six
+Raw totals are 42 U0 and 616 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 855 U0, +3197/-2525 or 5722 lines.
-Next review compares V7 paired-row scanning with the ordinary byte search.
+after those exclusions is 846 U0, +3184/-2484 or 5668 lines.
+Next review covers split and wrapped graphics updates.
 
 ## Recent M9 Closures
 

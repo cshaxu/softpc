@@ -260,25 +260,32 @@ static	int	search_video_copy IFN3(int, start_line,
 #ifndef NEC_98
 	register	byte	*ptr,*k;
 	register	int	j;
+	int rows = (get_offset_per_line() & 3) ? 2 : 1;
 	byte *vcopy,*end_ptr;
 
-	for (; start_line < end_line; start_line++, start_offset += get_offset_per_line())
+	for (; start_line < end_line; start_line += rows, start_offset += rows*get_offset_per_line())
 	{
 		vcopy = &video_copy[start_offset>>2];
 		ptr = vcopy;
-		end_ptr = &video_copy[(start_offset+get_bytes_per_line()+3)>>2];
+		end_ptr = &video_copy[(start_offset+get_bytes_per_line()+3+
+			(rows == 2 && start_line+1 < end_line ? get_offset_per_line() : 0))>>2];
 		while (ptr < end_ptr && !*ptr) ptr++;
 		if(ptr >= end_ptr)continue;
-		/* Work out where in line we've reached */
-		j = (int)(ptr-vcopy)*4 - (start_offset & 3);
-		if (j < 0) j = 0;
 		/*
 		 * Have found a dirty line. Find width
 		 */
 		for ( k= end_ptr-1; *k == 0 ; k-- ) ; /* We know *ptr != 0, so k will stop at ptr */
 #ifdef VGG
-		add_dirty_rec(start_line, j,
-		              (int)(k-vcopy+1)*4-(start_offset & 3)-j, start_offset>>2,start_offset & 3);
+		for (j = 0; j < rows && start_line+j < end_line; j++)
+		{
+			int row_offset = start_offset+j*get_offset_per_line();
+			int first = (int)(ptr-video_copy)*4-row_offset;
+			int last = (int)(k-video_copy+1)*4-row_offset;
+			if (first < 0) first = 0;
+			if (last > get_bytes_per_line()) last = get_bytes_per_line();
+			if (last > first)
+				add_dirty_rec(start_line+j,first,last-first,row_offset>>2,row_offset & 3);
+		}
 #else
 #error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
@@ -309,41 +316,68 @@ static	int	v7_search_video_copy IFN3(int, start_line,
 	register	byte	*ptr,*k;
 	register	int	j;
 	register	int	half_opl = get_offset_per_line()>>1;
-	byte	*vcopy;
-	byte *end_ptr;
-	int offset, row_offset, first, last;
+	register	int	quarter_opl = get_offset_per_line()>>2;
+	byte	*vcopy = &video_copy[start_offset];
+	byte save,*end_ptr;
+	long length;
+	int bodge = 0;
 
-	offset = (start_offset<<2) +
-		((get_screen_start()+start_line*get_offset_per_line()) & 3);
-	for (; start_line < end_line; start_line += 2, offset += half_opl<<2)
+	if (start_line & 1)
+		bodge = 2;
+	ptr = vcopy;
+
+	/*
+	 * This calculation sets end_ptr slightly too high to
+	 * ensure that all the dirty areas get found.
+	 */
+
+	end_ptr = ptr + (half_opl*(end_line-start_line+1))/2;
+
+	save = *end_ptr;
+	*end_ptr = 1;	/* End marker */
+	while(ptr < end_ptr)
 	{
-		vcopy = &video_copy[offset>>2];
-		ptr = vcopy;
-		end_ptr = &video_copy[(offset+get_bytes_per_line()+3+
-			(start_line+1 < end_line ? get_offset_per_line() : 0))>>2];
-		while (ptr < end_ptr && !*ptr) ptr++;
-		if (ptr >= end_ptr) continue;
+		if(!*ptr)
+		{
+			while (!(*++ptr));
+		}
+		if(ptr >= end_ptr)break;
+		/* Work out where in line we've reached */
+		j = (int)((ptr - vcopy)%half_opl);
 		/*
 		 * Have found a dirty line. Find width
 		 */
-		for ( k= end_ptr-1; *k == 0 ; k-- ) ; /* We know *ptr != 0, so k will stop at ptr */
-		for (j = 0; j < 2 && start_line+j < end_line; j++)
-		{
-			row_offset = offset+j*get_offset_per_line();
-			first = (int)(ptr-video_copy)*4-row_offset;
-			last = (int)(k-video_copy+1)*4-row_offset;
-			if (first < 0) first = 0;
-			if (last > get_bytes_per_line()) last = get_bytes_per_line();
-			if (last > first)
-				add_dirty_rec(start_line+j,first,last-first,row_offset>>2,
-					row_offset & 3);
+		for ( k= ptr+half_opl-j-1; *k == 0 ; k-- ) ; /* We know *ptr != 0, so k will stop at ptr */
+
+		length = k-ptr+1;
+		if (j <= quarter_opl)
+		{	
+			if (length > quarter_opl-j)
+			{
+				add_dirty_rec((int)(2*(ptr-vcopy)/half_opl)+start_line,
+		              	j<<2, (int)(half_opl-2*j)<<1, ptr-video_copy-j,bodge);
+				add_dirty_rec((int)(2*(ptr-vcopy)/half_opl)+start_line+1,
+		              	0, ((int)(j+length-quarter_opl)<<2)-2, ptr-video_copy-j+quarter_opl,2+bodge);
+			}
+			else
+			{
+				add_dirty_rec((int)(2*(ptr-vcopy)/half_opl)+start_line,
+		              	j<<2, (int)(length)<<2, ptr-video_copy-j,bodge);
+			}
 		}
+		else
+		{
+			add_dirty_rec((int)(2*(ptr-vcopy)/half_opl)+start_line,
+		             (j-quarter_opl-1)<<2, (int)((length)<<2), ptr-video_copy-j+quarter_opl,2+bodge);
+		}
+
+		ptr += half_opl - j;
 		/*
 		 * Don't clear out the marked area in case the plane wraps
 		 */
 	}
+	*end_ptr = save;
 #endif  //NEC_98
-#line 431
 	return( get_dirty_rec_total() );
 }
 #endif /* VGG */
@@ -2088,11 +2122,9 @@ void	vga_graph_update IFN0()
 				/* see if we can search the video copy by ints instead of bytes - need opl divisible by 16 */
 				if((opl & 15) || (get_screen_start() & 15))
 #ifdef VGG
-					if (opl & 3)
-						next = v7_search_video_copy(start_line,end_line,(get_screen_start()+start_line*opl)>>2);
-					else
+					next = search_video_copy(start_line,end_line,get_screen_start()+start_line*opl);
 #endif /* VGG */
-						next = search_video_copy(start_line,end_line,get_screen_start()+start_line*opl);
+#line 2131
 				else
 					next = search_video_copy_aligned(start_line,end_line,(get_screen_start()+start_line*opl)>>2);
 				vga_paint_records(0,next);
@@ -2219,13 +2251,10 @@ void	ega_graph_update IFN0()
 	
 				if(( opl & 15 ) || ( get_screen_start() & 15 ))
 #ifdef VGG
-					if (opl & 3)
-						next = v7_search_video_copy( start_line,
-								end_line, (get_screen_start()+start_line*opl) >> 2 );
-					else
+					next = search_video_copy( start_line,
+						end_line, get_screen_start()+start_line*opl );
 #endif /* VGG */
-						next = search_video_copy( start_line,
-								end_line, get_screen_start()+start_line*opl );
+#line 2263
 				else
 					next = search_video_copy_aligned( start_line,
 								end_line, (get_screen_start()+start_line*opl) >> 2 );

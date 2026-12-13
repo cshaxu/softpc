@@ -3249,3 +3249,38 @@ and 17 checks passed. Both publications match SHA-256
 `dfd6464574d6f4c6f837b7b60e140dc87d185203ec360b629835970e41f24c11`. Existing INIs and snapshots unchanged.
 207 necessary, 649 pending, 35 restored, 6 excluded and zero temporary identities.
 Next review compares V7 paired-row scanning with the ordinary byte search.
+
+## Round 57: Paired scan
+
+Seventeen frozen identities in gfx_updt.c. XP V7 with its group
+callers loses pixel 3200 at stride 82, origin residue 0, route 0
+(165 versus 12) on both CPUs. The VGA alignment predicate restored
+alone gives pixel zero 37 versus 255 at pitch 80 residue 1, route 4.
+These addresses and group boundaries are lost before Compat paints.
+The NTVDM64 XP-style V7 path needs equivalent local verification.
+
+Clip a pair of rows to the remaining height for pitches not divisible
+by four. Intersect the dirty span separately with each visible row.
+Omitting the final row bound failed route 1 at pitch 90 pixel 3200
+(165 versus 9). Add odd split coverage to EGA and VGA, retaining
+even cuts, both scales, both banks, panning and all origin residues.
+Both old and new pass both profiles. The static V7 function is now
+identical to XP including its four whitespace warnings. Neither CPU
+object emits it. The aligned fast path remains unchanged.
+
+The single-row alternative passes but loses batching. Windows clock
+milliseconds, SPC486 Release, five alternating trials, pitch 90,
+origin 1, 200 rows, no pan, every 23rd group dirty. For 400 normal
+updates EGA/VGA medians went from 36/10 to 70/56 with single rows.
+Paired retest old vs new gave 32/10 vs 33/11. For 300 updates split
+at 100 rows, 109/108 became 25/9. These are fixture-specific results.
+Two separately adapted scans cost 94 U0 and 330 lines before this
+round. Single rows cost 86/267, unified batching costs 85/276.
+
+Mirror +69/-40. Compat and other production unchanged. Tests +5/-4.
+480 paths, 88 different, +3184/-3451 in 852 U0 and 605 U3 give 6635 lines. Effective 846 U0, +3184/-2484 or 5668 lines. Nine fewer U0 and 54 fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`f83b33c1f9c743c9c9cdfd36e1a7320f62705a4e0149afca0c2a34bbbd055eda`. Existing INIs and snapshots unchanged.
+217 necessary, 632 pending, 42 restored, 6 excluded and zero temporary identities.
+Next review covers split and wrapped graphics updates.

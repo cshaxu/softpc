@@ -617,6 +617,7 @@ static void verify_ega_dirty_alignment(void)
     for (scale = 1; scale <= 2; ++scale)
     for (stride = 80; stride <= 96; stride += 2)
     for (split = 0; split < 6; ++split)
+    for (int cut = 2; cut <= ((split == 1 || split == 5) && stride == 90 ? 3 : 2); ++cut)
     for (offset = 0; offset < 4; ++offset) {
         void (*update)(void) = split == 5 ? vga_split_graph_update :
             split == 4 ? vga_graph_update :
@@ -632,12 +633,12 @@ static void verify_ega_dirty_alignment(void)
         set_bytes_per_line(columns);
         set_offset_per_line(stride);
         set_screen_length(stride * 4);
-        set_screen_split(2 * scale - 1);
+        set_screen_split(cut * scale - 1);
         set_screen_start(origin);
         /* Independent row/address oracle, still using the real painter. */
         lib_memory_set(surface, 0xa5, size);
         for (i = 0; i < 4; ++i) {
-            int address = (split % 2 && i >= 2 ? (i - 2) * stride :
+            int address = (split % 2 && i >= cut ? (i - cut) * stride :
                 origin + i * stride) % plane_limit;
             int first = plane_limit - address;
             if (first > columns) first = columns;
@@ -655,7 +656,7 @@ static void verify_ega_dirty_alignment(void)
         assert(lib_memory_compare(complete, surface, size) == 0);
         for (i = 0; i < columns * 4; ++i) {
             int row = i / columns;
-            int address = ((split % 2 && row >= 2 ? (row - 2) * stride :
+            int address = ((split % 2 && row >= cut ? (row - cut) * stride :
                 origin + row * stride) + i % columns) % plane_limit;
             if (video_copy[address >> 2] != 0)
                 fprintf(stderr, "EGA uncleared full mark route %d stride %d residue %d address %d\n",
@@ -680,7 +681,7 @@ static void verify_ega_dirty_alignment(void)
         for (i = 0; i < 12; ++i) {
             int row = i / 3;
             int column = i % 3 == 0 ? 0 : i % 3 == 1 ? 13 : columns - 1;
-            int address = ((split % 2 && row >= 2 ? (row - 2) * stride :
+            int address = ((split % 2 && row >= cut ? (row - cut) * stride :
                 origin + row * stride) + column) % plane_limit;
             EGA_planes[address * (split >= 4 ? 1 : 4)] ^= 0xff;
             lib_memory_set(video_copy, 0, 0x8000);
