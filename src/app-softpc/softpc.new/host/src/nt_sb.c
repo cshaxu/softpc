@@ -137,11 +137,7 @@ void SbSetRunning(IBOOL running)
     DspSetRunning(running);
     if (!MpuBasePort) return;
     MidiResult(softpc_sb_midi_status());
-    if (MidiStatus == LIB_STATUS_OK) {
-        MidiResult(MidiSetRunning(running));
-        if (running && MidiStatus == LIB_STATUS_OK) MidiResult(SendMidiRequest());
-    }
-
+    if (MidiStatus == LIB_STATUS_OK) MidiResult(MidiSetRunning(running));
     if (!running && MidiStatus != LIB_STATUS_OK) MidiResult(softpc_sb_midi_close());
 }
 

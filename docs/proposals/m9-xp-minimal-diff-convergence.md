@@ -688,3 +688,7 @@ named endpoints for all five DSP MIDI commands.
 Round 135 [MIDI key release](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-135-midi-key-release)
 checks note ownership at release and shares the
 three-byte replay writer across keys and pedals.
+
+Round 136 [Private MIDI output](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-136-private-midi-output)
+returns pending submission to the MIDI module.
+Only the running transition and guest parser enter the sender.

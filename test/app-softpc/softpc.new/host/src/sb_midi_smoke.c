@@ -74,7 +74,7 @@ int main(void)
         feed_byte(60); if (length == 3) feed_byte(127);
         lib_test_assert(sent == 2);
         expect(1, expected, length); /* Running status materialized once. */
-        lib_test_assert(SendMidiRequest() == LIB_STATUS_OK && sent == 2);
+        lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && sent == 2);
     }
     for (lib_u32 i = 0; i < sizeof(realtime); ++i) {
         reset();
@@ -135,14 +135,14 @@ int main(void)
     reset(); feed_byte(0x90); feed_byte(60); host_status = LIB_STATUS_LIMIT_EXCEEDED;
     lib_test_assert(BufferMidi(127) == LIB_STATUS_LIMIT_EXCEEDED && sent == 0);
     host_status = LIB_STATUS_OK;
-    lib_test_assert(SendMidiRequest() == LIB_STATUS_OK);
+    lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK);
     expect(0, note, sizeof(note)); /* Drain tail without another guest byte. */
-    lib_test_assert(SendMidiRequest() == LIB_STATUS_OK && sent == 1);
+    lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && sent == 1);
 
     reset(); feed_byte(0x90); feed_byte(60); host_status = LIB_STATUS_INVALID_STATE;
     lib_test_assert(BufferMidi(0xf8) == LIB_STATUS_INVALID_STATE);
     host_status = LIB_STATUS_OK;
-    lib_test_assert(SendMidiRequest() == LIB_STATUS_OK);
+    lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK);
     feed_byte(127); expect(1, note, sizeof(note));
     lib_test_assert(sent == 2 && messages[0][0] == 0xf8);
 
@@ -151,14 +151,14 @@ int main(void)
     lib_test_assert(BufferMidi(0xf7) == LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(BufferMidi(0x90) == LIB_STATUS_LIMIT_EXCEEDED && sent == 0);
     host_status = LIB_STATUS_OK;
-    lib_test_assert(SendMidiRequest() == LIB_STATUS_OK);
+    lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK);
     expect(0, sysex, sizeof(sysex));
     feed_byte(60); feed_byte(127); lib_test_assert(sent == 1); /* Rejected 90 not parsed. */
 
     reset(); feed_byte(0x90); feed_byte(60); host_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(BufferMidi(127) == LIB_STATUS_IO_ERROR);
     ResetMidiParser(); host_status = LIB_STATUS_OK;
-    lib_test_assert(SendMidiRequest() == LIB_STATUS_OK && sent == 0);
+    lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && sent == 0);
     feed_byte(60); feed_byte(127); lib_test_assert(sent == 0); /* No stale running status. */
     reset(); feed_byte(0x90); feed_byte(60); feed_byte(100);
     feed_byte(0xb0); feed_byte(66); feed_byte(127); /* Capture 60, not later 62. */
@@ -170,7 +170,7 @@ int main(void)
     softpc_device_snapshot_capture_sb_midi(&saved);
     ResetMidiParser();
     lib_test_assert(softpc_device_snapshot_restore_sb_midi(&saved));
-    lib_test_assert(SendMidiRequest() == LIB_STATUS_OK && sent == 0);
+    lib_test_assert(MidiSetRunning(FALSE) == LIB_STATUS_OK && sent == 0);
     lib_test_assert(BufferMidi(0x90) == LIB_STATUS_INVALID_STATE && sent == 0);
     lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && resets == 2);
     {
@@ -226,6 +226,12 @@ int main(void)
     sent = 0;
     lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && sent == 33);
     { const lib_u8 held[] = {0x9f,127,126}; expect(32, held, 3); }
+    feed_byte(0xb0); feed_byte(64); feed_byte(127);
+    feed_byte(66); feed_byte(127);
+    feed_byte(0xff);
+    lib_test_assert(MidiSetRunning(FALSE) == LIB_STATUS_OK);
+    sent = 0;
+    lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && sent == 32);
     /* Every channel status and every unfinished prefix survive a new lifetime. */
     for (lib_u32 status = 0x80; status < 0xf0; ++status) {
         lib_u32 count = channel_lengths[(status - 0x80) / 16];
@@ -236,7 +242,7 @@ int main(void)
             softpc_device_snapshot_capture_sb_midi(&saved);
             ResetMidiParser();
             lib_test_assert(softpc_device_snapshot_restore_sb_midi(&saved));
-            lib_test_assert(SendMidiRequest() == LIB_STATUS_OK && sent == 0);
+            lib_test_assert(MidiSetRunning(FALSE) == LIB_STATUS_OK && sent == 0);
             lib_test_assert(BufferMidi(1) == LIB_STATUS_INVALID_STATE);
             lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK);
             sent = 0;

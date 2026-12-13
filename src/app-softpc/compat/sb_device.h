@@ -5,7 +5,6 @@
 #include "sb_midi.h"
 
 void ResetMidiParser(void);
-lib_status SendMidiRequest(void);
 lib_status SbGetStatus(void);
 lib_status SbService(void);
 void MidiApplyMixer(void);

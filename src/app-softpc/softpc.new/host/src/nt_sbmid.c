@@ -42,6 +42,11 @@ typedef struct {
 
 static IU8 RealtimePending;
 
+static lib_status
+SendMidiRequest(
+    void
+    );
+
 BOOL
 OpenMidiDevice(
     HANDLE CallbackEvent
@@ -374,13 +379,14 @@ static lib_status RestoreMidiNotes(void)
 
 lib_status MidiSetRunning(IBOOL running)
 {
-    lib_status status;
-    if (running == MidiRunning) return LIB_STATUS_OK;
-    MidiRunning = FALSE;
-    status = softpc_sb_midi_reset();
-    if (running && status == LIB_STATUS_OK) status = RestoreMidiNotes();
-    MidiRunning = running && status == LIB_STATUS_OK;
-    return status;
+    lib_status status = LIB_STATUS_OK;
+    if (running != MidiRunning) {
+        MidiRunning = FALSE;
+        status = softpc_sb_midi_reset();
+        if (running && status == LIB_STATUS_OK) status = RestoreMidiNotes();
+        MidiRunning = running && status == LIB_STATUS_OK;
+    }
+    return MidiRunning ? SendMidiRequest() : status;
 }
 
 void ResetMidiParser(void)
@@ -621,7 +627,7 @@ Return Value:
     return totalLength;
 }
 
-lib_status
+static lib_status
 SendMidiRequest(
     VOID
     )
@@ -644,7 +650,6 @@ Return Value:
 
 {
     lib_status result;
-    if (!MidiRunning) return LIB_STATUS_OK;
     if (RealtimePending) {
         result = softpc_sb_midi_write(&RealtimePending, 1);
         if (result != LIB_STATUS_OK) return result;

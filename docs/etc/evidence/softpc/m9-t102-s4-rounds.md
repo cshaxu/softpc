@@ -6272,3 +6272,39 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `c1cfc640eea5b88dba817face237b12212119af3563d156c1f04fe16c0d99e74`. Existing INIs and snapshots unchanged.
 571 necessary, 12 pending, 107 restored, 6 excluded and 202 temporary identities.
 Next review checks parser return contracts, cancellation and message submission.
+
+## Round 136: Private MIDI output
+
+Ten frozen sites in three files. XP and the peer use a header
+ring, native callbacks and a distinct WinMM output lifetime.
+P125 and P135 cover allocation, parser cursor, replay and native
+activation. P133 proves a saved complete message requires a drain
+on resume. Make the sender private with the XP declaration shape.
+Reusing that declaration splits one U0 hunk. Eliminate the extra
+Compat prototype and the second host call. Preserve the result
+of a failed transition. Paused service cannot reach the sender.
+BufferMidi still guards the port itself. machine/debug.c can
+dispatch an output byte while execution is parked.
+
+Exercise repeated activation, pending messages and paused instances
+through the public transition. Dropping resume submission loses
+the interrupted final note in the device test. Omitting realtime
+or note tracking breaks emitted messages. A realtime system reset
+after a held note and both pedals must leave only 32 controller
+resets at resume. Removing the clear fails on both profiles.
+The parser test forces blocked SysEx. Compat normally retries
+capacity synchronously. The equivalent pending prefix can survive
+an exit cancellation, so retain retry before accepting more bytes.
+XP VOID also loses the distinction between an oversize report and
+a terminal host write error. Old and new MIDI, command and archive
+tests pass on both CPU profiles.
+Compat +0/-1. Other non-mirror production unchanged. Tests +14/-8.
+479 paths, 83 different, +2619/-3268 in 795 U0 and 576 U3 give 5887 lines. Effective 789 U0, +2619/-2301 or 4920 lines.
+First integration pass 14/15. Compact stage 16 reported an
+unknown joined command startpause. The cause is unresolved.
+Repeat all integrations with identical binaries and conditions.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `eec05c4973884d263c1d02ef04c364db15ac63455739c82ddd447699eacdb809`. Existing INIs and snapshots unchanged.
+578 necessary, 5 pending, 107 restored, 6 excluded and 202 temporary identities.
+Next review checks PIT action identities, mode-derived trigger and waveform fields.
