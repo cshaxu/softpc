@@ -1,14 +1,15 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { selectedBodies } from './mirror-projection.mjs';
 
 const prefix = 'src/app-softpc/softpc.new/';
 
-function git(args, allowDifference = false) {
-    const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+function git(args, allowDifference = false, encoding = 'utf8') {
+    const result = spawnSync('git', args, { encoding, maxBuffer: 32 * 1024 * 1024 });
     if (result.error) throw result.error;
     if (result.status !== 0 && !(allowDifference && result.status === 1))
         throw new Error('Git failed: ' + args.join(' ') + '\n' + result.stderr.trim());
@@ -135,15 +136,86 @@ function audit(repo, originalRoot) {
     };
 }
 
+function selectedAudit(repo, originalRepo, work) {
+    const revision = 'a2f6d7c93aa4f11efc51147566d5961c59a8ef89';
+    const root = realpathSync(join(repo, 'build'));
+    const scratch = realpathSync(work);
+    const inside = relative(root, scratch);
+    if (!inside || inside.startsWith('..') || isAbsolute(inside) ||
+        ['.ninja', '.ccache'].includes(inside.split(/[\\/]/)[0]))
+        throw new Error('Use an existing disposable directory under build');
+    const paths = git(['-C', repo, 'ls-files', '-z', '--', prefix]).split('\0').filter(Boolean);
+    const identities = paths.map(path => revision + ':Source/XPSP1/NT/base/mvdm/softpc.new/' + path.slice(prefix.length));
+    const batch = spawnSync('git', ['-C', originalRepo, 'cat-file', '--batch'], {
+        input: identities.join('\n') + '\n', maxBuffer: 64 * 1024 * 1024
+    });
+    if (batch.error) throw batch.error;
+    if (batch.status !== 0) throw new Error(batch.stderr.toString());
+    let offset = 0;
+    const files = [], left = join(scratch, 'mirror-original'), right = join(scratch, 'mirror-current');
+    function compare(path, original, current, projection = null, blob = null) {
+        const a = projection ? Buffer.from(projection.original, 'latin1') : original;
+        const b = projection ? Buffer.from(projection.current, 'latin1') : current;
+        const row = { path, original_blob: blob, original_sha256: hash(original),
+            current_sha256: hash(current), added: 0, deleted: 0, U3: 0, points: [] };
+        if (!a.equals(b)) {
+            writeFileSync(left, a); writeFileSync(right, b);
+            const diff = git(['-c', 'core.autocrlf=false', 'diff', '--no-index', '--no-ext-diff',
+                '--no-textconv', '--no-renames', '--no-color', '-U0', '--', left, right], true, 'latin1');
+            for (const hunk of diff.split(/(?=^@@ )/m).slice(1)) {
+                const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@[^\n]*\n/.exec(hunk);
+                if (!match) throw new Error('Invalid hunk: ' + path);
+                const [old, oldCount, next, newCount] = match.slice(1).map(x => x === undefined ? 1 : Number(x));
+                const body = hunk.slice(match[0].length).split('\n');
+                const deleted = body.filter(x => x.startsWith('-')).map(x => x.slice(1));
+                const added = body.filter(x => x.startsWith('+')).map(x => x.slice(1));
+                row.points.push({ id: row.points.length + 1, old, old_count: oldCount, new: next,
+                    new_count: newCount, anchor: projection && next ? projection.currentLines[next - 1] + Number(!newCount) : next,
+                    deleted, added });
+                row.added += added.length; row.deleted += deleted.length;
+            }
+            row.U3 = compareDiff(left, right, false).hunks.length;
+            if (!row.points.length) throw new Error('Uncounted byte difference: ' + path);
+        }
+        files.push(row);
+    }
+    for (const path of paths) {
+        const end = batch.stdout.indexOf(10, offset);
+        const header = batch.stdout.subarray(offset, end).toString().split(' ');
+        if (header[1] !== 'blob') throw new Error('Missing pinned blob: ' + path);
+        const size = Number(header[2]);
+        const original = batch.stdout.subarray(end + 1, end + 1 + size);
+        offset = end + size + 2;
+        const current = readFileSync(join(repo, path));
+        compare(path.slice(prefix.length), original, current,
+            selectedBodies(original.toString('latin1'), current.toString('latin1')), header[0]);
+    }
+    const base = join(repo, 'src/mvdm-templates');
+    const units = [...new Set([...originalFiles(join(base, 'original')), ...originalFiles(join(base, 'new'))])].sort();
+    for (const path of units) compare('templates/' + path,
+        readPeer(join(base, 'original', path)) ?? Buffer.alloc(0), readPeer(join(base, 'new', path)) ?? Buffer.alloc(0));
+    const totals = { paths: files.length, different: 0, U0: 0, U3: 0, added: 0, deleted: 0 };
+    for (const row of files) {
+        totals.different += Number(row.points.length > 0); totals.U0 += row.points.length;
+        for (const key of ['U3', 'added', 'deleted']) totals[key] += row[key];
+    }
+    return { revision, totals, rows: files };
+}
+
 try {
     const { values } = parseArgs({ options: {
         'original-root': { type: 'string' },
         templates: { type: 'boolean' },
         'peer-root': { type: 'string' },
+        'selected-original-repository': { type: 'string' },
+        work: { type: 'string' },
         'repository-root': { type: 'string', default: dirname(dirname(fileURLToPath(import.meta.url))) }
     } });
     const repo = realpathSync(values['repository-root']);
-    if (values.templates || values['peer-root'])
+    if (values['selected-original-repository']) {
+        if (!values.work) throw new Error('Selected audit requires --work <disposable build directory>');
+        console.log(JSON.stringify(selectedAudit(repo, values['selected-original-repository'], values.work), null, 2));
+    } else if (values.templates || values['peer-root'])
         console.log(JSON.stringify(templateAudit(repo, values['peer-root']), null, 2));
     else if (values['original-root'])
         console.log(JSON.stringify(audit(repo, realpathSync(values['original-root'])), null, 2));

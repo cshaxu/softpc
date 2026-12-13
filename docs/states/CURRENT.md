@@ -2,22 +2,45 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T102.
+M9 T102 S4 is active. The owner accepted and closed
+[S3](../history/M9-T102-S3-mirror-reductions.md).
 
-The owner accepted and closed [S3](../history/M9-T102-S3-mirror-reductions.md).
-T102 remains open; no subsequent S is admitted.
+## M9 T102 S4 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admitted the persistent mirror-convergence goal, iterative P deliveries and automatic continuation. |
+| Objective | Re-audit every effective XP mirror difference; restore all unnecessary adaptations and prove the minimum retained implementation. |
+| Non-goals | No reference edits, statistical hiding, duplicated implementations, unapproved guest-media changes or new feature scope. |
+| Reference Baseline | c360b92f; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; accepted S3 projection, x86 SPC386/SPC486. |
+| Candidate Proposal | [Mirror convergence](../proposals/m9-xp-minimal-diff-convergence.md). |
+| Files And ABI Surface | All tracked softpc.new bodies and original/new templates; their real Compat, build, caller and test dependencies. |
+| Applicable Rules | Execution, architecture, coding, documentation, source research and template comparison. |
+| Verification | Frozen per-point ledger; original/current/candidate controls; full cached build, publish, all units and gates per P; affected integrations; final large five. |
+| Expected Markers | Reproduce 894 U0 and 7251 lines first. Report source reductions separately from exclusions and accounting corrections. |
+| Asset Needs | Coordinator owns build/t102-s4, 4 GiB, two hours per round, 15 minutes without progress; preserve reusable caches, INIs and guest media. |
+| Reporting Requirements | Per-round audited paths/sites, source and non-mirror deltas, remaining counts and necessity states, proof, delivery and next group. |
+| Stop Conditions | Stop only the affected candidate for unresolved behavior, conflicting edits or reference identity; record disputed items and continue independent work. |
+| Exit Criteria | Every effective point justified or restored; all testable candidates disposed; two full no-reduction scans; final large five passes. |
+| Original Owner Request | 在 T102 S4 下持续追加 P 提交，自主、迭代地审计和精简全部镜像差异，直到每一处剩余差异都有充分的必要性证据。 Full request retained in the proposal. |
+| Similar-Issue Sweep | Re-scan the entire corpus after each related group; investigate failed restorations and test assumptions; compare shared fixes with read-only NTVDM64. |
 
 ## Current Technical Baseline
 
-T102 S3 P2 x86 release with SPC386 and SPC486 profiles, SCPA snapshot.
-Full cached build and repeat, 182 units, all 15 integrations and 16 checks
-passed; cleanup selftest required an unsandboxed junction-creation rerun.
+T102 S4 P1 retains the S3 P2 production implementation and SCPA snapshot.
+Full cached x86 build and repeat, both CPU profiles, publication, 182 units and
+17 checks passed. Cleanup selftest required an unsandboxed junction-creation
+rerun; the stale EXE timestamp negative control passed. S4 P1 did not rerun
+integrations; all 15 passed at S3 P2.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
 480 paths, 89 different, +3528/-3723 in 894 U0 and 615 U3.
+The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
+19 necessary and 875 pending points; no source reduction or accounting exclusion
+is claimed for P1. Next: defensive-adapter and PIC hook controls.
 
 ## Recent M9 Closures
 

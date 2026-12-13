@@ -1,0 +1,87 @@
+# XP mirror minimal necessary differences
+
+## Owner admission
+
+T102 S4 continues from accepted S3 at c360b92f. Append independently verified
+P deliveries without per-round approval. T102 remains open. The fixed original
+is XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; NTVDM64 is read-only
+cross-reference, never a build, test or runtime dependency.
+
+> 长期目标：XP 镜像最小必要差异持续收敛
+>
+> 在 T102 S4 下持续追加 P 提交，自主、迭代地审计和精简全部镜像差异，直到每一处剩余差异都有充分的必要性证据。
+>
+> 审计范围：src/app-softpc/softpc.new；src/mvdm-templates/new 对比 original。
+> 保持当前统计口径，排除 #error 分支、必要的 #line 补偿、未接入的完整函数及独立数据、Git 忽略的生成代码。
+> 以固定 XP SP1 Git blob 为唯一原版基准。隔壁 NTVDM64 作为只读交叉参考。
+>
+> 每个差异点必须回答：
+> 1. XP 原版为什么不能直接使用？
+> 2. 当前实际生产路径是否需要这个修改？
+> 3. 产生差异的根本原因是什么？
+> 4. 能否通过修正 Compat、构建配置或调用者来恢复 XP？
+> 5. 能否消除重复适配、过度防御、额外状态或中间转换？
+> 6. 如果必须保留，当前实现是否已经达到最小必要规模？
+> 7. 如果 NTVDM64 也存在相同问题，双方能否统一实现？
+> 历史批准、已有测试通过和已有登记说明，均不能单独作为必要性证明。
+>
+> 每轮自主选择一组相关点位，核实原版、当前实现、生产消费者和历史证据；
+> 设计最小恢复或精简候选；在隔离环境进行原版、现版和候选对照。
+> 如果恢复后测试失败，继续调查失败原因和测试自身假设，验证配套恢复的可能性。
+> 实施已经证明正确的精简方案，补充或修正单元测试，执行小五件套，必要时升级。
+> 更新逐点登记、统计结果、提交并推送，自动进入下一轮，无须等待用户逐轮确认。
+> 允许跨组件联合精简。禁止通过简单搬迁代码、隐藏宏、重复实现或改变统计方法制造虚假收益。
+>
+> 优先级：非功能性差异、注释、空白及冗余声明；防御性检查、额外初始化和异常处理；
+> 未被生产消费者使用的适配；重复状态、中间缓存及转换；可以通过 Compat 正确适配而恢复的 XP 原始代码；
+> 与 NTVDM64 重叠但实现不同的共同修复；缺乏性能证据的优化；剩余全部点位的逐项必要性复核。
+> 每轮完成后重新扫描，前一轮精简可能使其他适配失去存在必要。
+>
+> 每轮报告审计点位数、文件数；恢复和精简点位数、行数；Compat 及其他非镜像代码净变化；
+> 剩余总点位和总行数；已证明必要、仍待验证、暂时保留数量；编译、测试、发布和提交结果；下一轮自动目标。
+>
+> 仅在全部有效点位完成必要性审计、所有可安全恢复差异已恢复、所有可验证候选已处理、
+> 剩余适配有可追溯生产必要性证据、连续两轮完整扫描无新精简且最终大五件套通过时结束。
+> 独立争议项记录并暂时跳过，继续其他点位，不得因此停止整个任务。
+
+## Coverage and proof contract
+
+Freeze the starting tracked mirror/template union and each source identity.
+The accepted S3 reference has 480 paths, 89 differing paths, 894 U0 sites and
++3528/-3723 (7251 lines). Reproduce that projection before changing code.
+Resolve any discrepancy explicitly; an accounting correction is not a source
+reduction. Keep ordinary line-ending handling and byte-exact template comparison.
+Necessary line controls and rejected arms are not candidate source savings.
+Exclude a whole unconnected function/data item only with recorded identity and
+reachability evidence; absence of a direct textual call alone is insufficient.
+
+Each point receives a stable identity, path, frozen source range, original and
+local payload identity, seven answers, actual production chain, candidate/control
+result, reference comparison and disposition. Historical records are leads.
+Initial disposition is pending; do not copy old approval into proven necessity.
+Allowed dispositions: pending, necessary, temporary-retention, restored, reduced,
+excluded. Temporary retention names the unresolved decision and available next
+control. Exclusions are separate from restoration totals. Splits and merges
+preserve predecessor identities so coverage cannot disappear in Git alignment.
+
+Each round freezes its related sites, tests both supported CPU profiles where
+affected, and writes all temporary candidates/logs/objects under build/t102-s4.
+Production changes use the main worktree. Full cached x86 build, publication,
+all units and required gates precede every implementation P commit and push;
+add affected integrations as needed. Preserve INIs and guest media. Recompute
+the full inventory after each round, then choose the next group automatically.
+Re-review every remaining point before the final two no-reduction scans. A
+passing test cannot substitute for a causal necessity argument.
+
+The final predicate is universal coverage with no pending or temporary-retained
+effective point, all executable candidates disposed, two complete consecutive
+scans without implementable reductions, and a successful final large five.
+Independent owner decisions do not block auditing other groups.
+
+## Rounds
+
+Round 1: [frozen ledger and declaration evidence](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-1).
+The projection reproduces the baseline. Nineteen declaration points in seven
+files have current production-contract evidence; 875 points remain pending.
+No source reduction or new accounting exclusion is claimed in this round.
+Small-five verification passed; next comes the defensive-adapter group.
