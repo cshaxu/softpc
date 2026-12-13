@@ -448,6 +448,7 @@ Both existing INIs remained byte-identical. No snapshot or guest medium changed.
 The four production/test paths have +20/-13 lines; three production paths
 account for +12/-11 and the VGA fixture +8/-2. The mirror reduction remains
 three U0 sites and eleven lines. All six host questions now have a retained
-or restored disposition above. T102/S3 remains open for owner review.
+or restored disposition above. The owner subsequently accepted and
+[closed S3](../history/M9-T102-S3-mirror-reductions.md), keeping T102 open.
 Completed investigation scratch was removed after promoting its conclusions;
 the global build-residue check passed, retaining only the reusable caches.

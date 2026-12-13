@@ -17,7 +17,7 @@
 
 Verify the script migration and C-VID storage delivery against Git and
 the current tree. Remove the two entries from the backlog and preserve
-historical evidence. Restore the [T102 S1 review](../proposals/m9-hardware-acknowledgement.md)
+historical evidence. Restore the [T102 S1 review](../history/M9-T102-S3-mirror-reductions-proposal.md)
 after this documentation task.
 
 ## Review
