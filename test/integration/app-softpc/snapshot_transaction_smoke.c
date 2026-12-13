@@ -152,12 +152,13 @@ static lib_bool snapshot_media_bytes(lib_bool write, lib_bool later)
         if (view.medium == NULL || view.mode != LIB_STORAGE_MEDIUM_OVERLAY)
             return LIB_FALSE;
         if (i == 0) {
-            lib_storage_medium *no_replacement = NULL;
+            softpc_device_floppy_host_state drive;
+            softpc_device_snapshot_capture_floppy_host(&drive);
             if (write) {
-                if (softpc_floppy_media_restore(0, view.path, view.mode,
-                        &no_replacement, later ? 1u : 37u) != LIB_STATUS_OK)
-                    return LIB_FALSE;
-            } else if (view.cylinder != 37u) return LIB_FALSE;
+                drive.cylinder = later ? 1u : 37u;
+                drive.changed = !later;
+                if (!softpc_device_snapshot_restore_floppy_host(&drive)) return LIB_FALSE;
+            } else if (drive.cylinder != 37u || !drive.changed) return LIB_FALSE;
         }
         lib_memory_set(bytes, later ? 0x99 : value, sizeof(bytes));
         if (write) {
@@ -371,7 +372,7 @@ static int snapshot_run_save(const char *media_path, const char *snapshot_path,
     /* A non-default hardware profile must survive both a different media
        format and an empty media slot, including cross-process/width load. */
     assert(softpc_device_snapshot_restore_floppy_host(
-        &(softpc_device_floppy_host_state){{3u, 0u}}));
+        &(softpc_device_floppy_host_state){{3u, 0u}, 37u, !empty}));
     assert(emulator_machine_resume(machine));
     assert(wait_for_state(machine, EMULATOR_MACHINE_RUNNING));
     assert(emulator_machine_read_state(machine,
@@ -438,6 +439,7 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
         softpc_device_snapshot_capture_floppy_host(&floppy);
         assert(floppy.drive_type[0] == 3u && floppy.drive_type[1] == 0u);
         softpc_floppy_media_view(0, &media);
+        assert(floppy.cylinder == 37u && floppy.changed == !empty);
         if (empty) assert(media.medium == NULL);
         else assert(snapshot_media_bytes(LIB_FALSE, LIB_FALSE));
     }

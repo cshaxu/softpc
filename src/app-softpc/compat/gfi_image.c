@@ -32,6 +32,7 @@ typedef struct {
     unsigned int sectors;
     unsigned int drive_type;
     unsigned int cylinder;
+    lib_bool changed;
 } softpc_gfi_image_drive;
 
 static softpc_gfi_image_drive softpc_gfi_drives[MAX_DISKETTES];
@@ -218,12 +219,10 @@ static SHORT softpc_gfi_command(FDC_CMD_BLOCK *command,
     case FDC_SPECIFY:
         return SUCCESS;
     case FDC_RECALIBRATE:
-        drive->cylinder = 0u;
-        put_r3_ST0(result, (half_word)(0x20u | unit));
-        put_r3_PCN(result, 0);
-        return SUCCESS;
     case FDC_SEEK:
-        drive->cylinder = get_c8_new_cyl(command);
+        cylinder = get_type_cmd(command) == FDC_SEEK ? get_c8_new_cyl(command) : 0u;
+        if (cylinder != drive->cylinder) drive->changed = LIB_FALSE;
+        drive->cylinder = cylinder;
         put_r3_ST0(result, (half_word)(0x20u | unit));
         put_r3_PCN(result, (half_word)drive->cylinder);
         return SUCCESS;
@@ -269,13 +268,9 @@ static SHORT softpc_gfi_drive_type IFN1(UTINY, drive)
 { return drive < MAX_DISKETTES ? (SHORT)softpc_gfi_drives[drive].drive_type : GFI_DRIVE_TYPE_NULL; }
 static SHORT softpc_gfi_change IFN1(UTINY, drive)
 {
-    /* GFI returns SUCCESS while the disk-change line is clear.  A mounted
-     * image is immediately stable from the fixed VM's point of view; return
-     * FAILURE for absent media, otherwise the original rd_wr_vf()
-     * treats every boot read as an open-drive condition and never issues its
-     * FDC READ DATA command. */
+    /* DIR bit 7 stays asserted until a step with media present. */
     return drive < MAX_DISKETTES &&
-        softpc_gfi_drives[drive].medium != NULL ?
+        softpc_gfi_drives[drive].medium != NULL && !softpc_gfi_drives[drive].changed ?
         SUCCESS : FAILURE;
 }
 static SHORT softpc_gfi_reset IFN2(FDC_RESULT_BLOCK *, result, UTINY, drive)
@@ -329,6 +324,8 @@ int softpc_platform_floppy_attach(const char *path, lib_storage_medium_mode mode
     /* Initial media selects the physical profile once. Eject and later
        images change media geometry, never the installed drive capability. */
     candidate.drive_type = drive->drive_type;
+    candidate.cylinder = drive->cylinder;
+    candidate.changed = drive->drive_type != GFI_DRIVE_TYPE_NULL && path != NULL;
     if (candidate.drive_type == GFI_DRIVE_TYPE_NULL) {
         if (candidate.cylinders == 40u) candidate.drive_type = GFI_DRIVE_TYPE_360;
         else if (candidate.sectors == 9u) candidate.drive_type = GFI_DRIVE_TYPE_720;
@@ -362,6 +359,8 @@ void softpc_device_snapshot_capture_floppy_host(softpc_device_floppy_host_state 
 {
     state->drive_type[0] = softpc_gfi_drives[0].drive_type;
     state->drive_type[1] = softpc_gfi_drives[1].drive_type;
+    state->cylinder = (lib_u8)softpc_gfi_drives[0].cylinder;
+    state->changed = softpc_gfi_drives[0].changed;
 }
 
 int softpc_device_snapshot_restore_floppy_host(const softpc_device_floppy_host_state *state)
@@ -371,6 +370,8 @@ int softpc_device_snapshot_restore_floppy_host(const softpc_device_floppy_host_s
         state->drive_type[0] > GFI_DRIVE_TYPE_288 ||
         state->drive_type[1] != GFI_DRIVE_TYPE_NULL) return 0;
     softpc_gfi_drives[0].drive_type = state->drive_type[0];
+    softpc_gfi_drives[0].cylinder = state->cylinder;
+    softpc_gfi_drives[0].changed = state->changed != 0;
     softpc_gfi_install(0);
     return 1;
 }
@@ -382,17 +383,15 @@ void softpc_floppy_media_view(unsigned slot, softpc_media_view *view)
     view->medium = softpc_gfi_drives[slot].medium;
     view->path = softpc_gfi_drives[slot].path;
     view->mode = softpc_gfi_drives[slot].mode;
-    view->cylinder = softpc_gfi_drives[slot].cylinder;
 }
 
 lib_status softpc_floppy_media_restore(unsigned slot, const char *path,
-    lib_storage_medium_mode mode, lib_storage_medium **replacement,
-    lib_u32 cylinder)
+    lib_storage_medium_mode mode, lib_storage_medium **replacement)
 {
     softpc_gfi_image_drive *drive;
     lib_storage_medium *retired = NULL;
     lib_status status = LIB_STATUS_OK;
-    if (slot >= MAX_DISKETTES || replacement == NULL || cylinder > 255u ||
+    if (slot >= MAX_DISKETTES || replacement == NULL ||
         mode > LIB_STORAGE_MEDIUM_OVERLAY ||
         (path != NULL && lib_text_length(path) >= sizeof(softpc_gfi_drives[slot].path)))
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -425,6 +424,5 @@ lib_status softpc_floppy_media_restore(unsigned slot, const char *path,
         lib_text_compare(drive->path, path) != 0) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    drive->cylinder = cylinder;
     return status;
 }

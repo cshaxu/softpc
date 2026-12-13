@@ -12,7 +12,7 @@ typedef struct media_page {
 } media_page;
 
 typedef struct media_slot {
-    lib_u32 present, mode, cylinder;
+    lib_u32 present, mode;
     lib_u64 size, page_count;
     lib_u8 digest[32];
     char path[SOFTPC_MEDIA_ARCHIVE_PATH_MAX];
@@ -161,7 +161,7 @@ static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
     if (source == NULL) return LIB_STATUS_OK;
     if (view->path == NULL || lib_text_length(view->path) >= sizeof(slot->path))
         return LIB_STATUS_INVALID_ARGUMENT;
-    slot->present = 1; slot->mode = view->mode; slot->cylinder = view->cylinder;
+    slot->present = 1; slot->mode = view->mode;
     lib_memory_copy(slot->path, view->path, lib_text_length(view->path) + 1u);
     size = lib_storage_medium_byte_count(source); slot->size = size;
     if (view->mode == LIB_STORAGE_MEDIUM_OVERLAY) {
@@ -235,7 +235,6 @@ lib_status softpc_media_archive_write(const softpc_media_archive *archive,
         status = softpc_snapshot_stream_write_u32(write, context, slot->present);
         if (status != LIB_STATUS_OK || !slot->present) continue;
         status = softpc_snapshot_stream_write_u32(write, context, slot->mode);
-        if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write, context, slot->cylinder);
         if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u64(write, context, slot->size);
         if (status == LIB_STATUS_OK) status = write(context, slot->digest, sizeof(slot->digest));
         if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write,
@@ -272,7 +271,6 @@ lib_status softpc_media_archive_read(softpc_media_archive **archive,
         if (slot->present > 1) { status = LIB_STATUS_INVALID_ARGUMENT; break; }
         if (!slot->present) continue;
         status = softpc_snapshot_stream_read_u32(read, context, &slot->mode);
-        if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_read_u32(read, context, &slot->cylinder);
         if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_read_u64(read, context, &slot->size);
         if (status == LIB_STATUS_OK) status = read(context, slot->digest, sizeof(slot->digest));
         if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_read_u32(read,
@@ -288,7 +286,6 @@ lib_status softpc_media_archive_read(softpc_media_archive **archive,
         if (slot->mode > LIB_STORAGE_MEDIUM_OVERLAY || slot->size == 0 ||
             slot->size > (lib_u64)(lib_size)-1 || slot->size < 512 ||
             (i < 2 && slot->size % 512 != 0) ||
-            slot->cylinder > (i < 2 ? 255u : 0u) ||
             slot->page_count > (slot->size-1)/MEDIA_BLOCK_BYTES+1 ||
             (slot->mode != LIB_STORAGE_MEDIUM_OVERLAY && slot->page_count != 0)) {
             status = LIB_STATUS_INVALID_ARGUMENT; break;
@@ -416,7 +413,7 @@ lib_status softpc_media_archive_restore(softpc_media_archive *archive)
         lib_storage_medium *replacement = NULL;
         lib_storage_medium_mode mode = (lib_storage_medium_mode)archive->slots[i].mode;
         if (i < 2u)
-            status = softpc_floppy_media_restore(i, NULL, mode, &replacement, 0u);
+            status = softpc_floppy_media_restore(i, NULL, mode, &replacement);
         else
             status = softpc_hdd_media_restore(i - 2u, NULL, mode, &replacement);
         if (status != LIB_STATUS_OK) return status;
@@ -432,8 +429,7 @@ lib_status softpc_media_archive_restore(softpc_media_archive *archive)
             status = media_apply_pages(slot, replacement);
         if (status == LIB_STATUS_OK) {
             if (i < 2u)
-                status = softpc_floppy_media_restore(i, slot->path, mode,
-                    &replacement, slot->cylinder);
+                status = softpc_floppy_media_restore(i, slot->path, mode, &replacement);
             else
                 status = softpc_hdd_media_restore(i - 2u, slot->path, mode,
                     &replacement);

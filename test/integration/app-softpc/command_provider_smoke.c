@@ -909,6 +909,11 @@ int main(void)
     wait_for(events.paused);
     provider.note_runtime(provider.context, EMULATOR_SESSION_MACHINE_INIT,
         EMULATOR_SESSION_MACHINE_RESET_COMPLETED, &result);
+    submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "floppy eject", &result);
+    assert(lib_text_compare(result.text, "Floppy ejected.\r\n") == 0);
+    submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED,
+        "floppy insert overlay debug-commands-smoke.img", &result);
+    assert(lib_text_compare(result.text, "Floppy inserted.\r\n") == 0);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "debug", &result);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "r", &result);
     assert(lib_text_find_substring(debug_text(&result), "AX=") != NULL && lib_text_find_substring(debug_text(&result), "failed") == NULL);
@@ -981,6 +986,8 @@ int main(void)
     /* mov word [0600],1234; mov word [0602],5678; jmp $ */
     assert(reg(machine, &lease, X86_DEBUG_CS) == 0u);
     assert(reg(machine, &lease, X86_DEBUG_EIP) == 0x520u);
+    assert(access(machine, &lease, (x86_debug_request){
+        .operation = X86_DEBUG_READ_PORT, .port = 0x3f7u, .bytes = 1u }).value & 0x80u);
     execution_plans(machine, &lease, &events);
     command_matrix(machine, &lease, &provider);
     trace_cli(machine, &lease, &events, &provider);

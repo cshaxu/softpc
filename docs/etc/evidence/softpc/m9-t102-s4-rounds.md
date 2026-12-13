@@ -6418,3 +6418,50 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `2b34c4b3ee09e113f0915656e0db94703aaa4b88b6a0a91ef6a06bdd63b87148`. Existing INIs unchanged.
 579 necessary, 4 pending, 107 restored, 6 excluded and 202 temporary identities.
 Next review checks decrementing DMA and channel decoding.
+
+## Round 140: Floppy change
+
+Owner assigned the pending floppy exchange work for integration.
+No mirror edits. Review one pathway in fla.c through gfi_change,
+the physical A drive and the media transaction. The prior GFI
+implementation reported stable for any inserted image. The XP
+DIR read takes bit seven directly from the host change result.
+Preserve initial boot, same attachment and empty drive behavior.
+Hot insertion latches change until a seek or recalibration moves
+the head. A failed open does not commit the candidate.
+
+The incoming patch packed change with cylinder in a present
+medium's record. Empty slots lack that record. An intervening seek
+could leak into the next insertion after an empty-slot restore.
+Keep both bytes in the existing physical drive archive after
+the drive types. Remove the unused four-byte field from each
+present media slot, including HDD. Machine restores media before
+devices. No mirror branch or compatibility decoder.
+
+Both CPU profiles reject unconditional stable, clearing on
+same-track seek and losing head position during replacement.
+Check DIR through 3F7h, actual DMA bytes 5A then A5, same-path
+requests, write protection and paused command handling. Restore
+cylinder 37 across processes with an empty or mounted drive
+and verify the change line when mounted. Move the cylinder
+assertion from the storage fixture to the drive owner.
+Both original files have one HDD, no mounted floppy and no
+recorded head position. Initialize the empty drive at zero.
+Both codecs round-trip both files on both CPU profiles. SCPW
+saves two bytes per file. Repository and Win95 SHA-256
+`378afba3d00674489dc69802672aa40e135c6b3d388395e49663f3cc04f3c5c1`
+and `a81e71fd2941509a5237ef4849cda54556fc62c4fbe52e5d4da1a68fb87d03ab`.
+Compat +23/-27. Machine +1/-1. Tests +74/-35.
+Initial units 183/184. The media fixture still expected the
+old 17662 bytes. Independently rebuild its two overlays, verify
+the previous digest and omit the two four-byte cylinder words.
+The 17654-byte result hashes to
+`60157e095cda6845b85e977a48642a4e0ee30a4fcb3f928f127c77bcdded34be`.
+All five focused tests passed. The type check flagged a native
+uint8_t cast in the GFI adapter. Use lib_u8 and rerun all stages.
+479 paths, 83 different, +2595/-3270 in 798 U0 and 579 U3 give 5865 lines. Effective 792 U0, +2595/-2303 or 4898 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `2157b6feca30c9469ad021b5bdab8a68bf22a6ced1ed72841922bbd8b02d12d2`. Existing INIs unchanged.
+579 necessary, 4 pending, 107 restored, 6 excluded and 202 temporary identities.
+Next review checks decrementing DMA and channel decoding.

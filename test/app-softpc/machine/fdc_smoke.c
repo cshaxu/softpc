@@ -16,7 +16,7 @@
 #include "cmos.h"
 
 extern void (*BIOS[256])(void);
-static void write_floppy(const char *path);
+static void write_floppy(const char *path, unsigned char marker);
 
 static void check_identity(softpc_machine *machine, unsigned int type)
 {
@@ -73,6 +73,13 @@ static void check_empty(void)
     assert(get_r1_ST1_no_data(result) && !get_r1_ST1_write_protected(result));
 }
 
+static void check_change_line(int changed)
+{
+    half_word value;
+    inb(DISKETTE_DIR_REG, &value);
+    assert(!!(value & DIR_DISKETTE_CHANGE) == changed);
+}
+
 static void check_lifecycle(const char *path)
 {
     static const long sizes[] = {368640L, 1228800L, 737280L, 1474560L, 2949120L};
@@ -98,13 +105,23 @@ static void check_lifecycle(const char *path)
         /* Replacing any startup profile with a 1.44M image must not change
            hardware. All media access modes keep the same empty-drive facts. */
         assert(softpc_machine_set_floppy(machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_OK);
-        write_floppy(path);
+        write_floppy(path, 0x5au);
         for (mode = 0; mode <= LIB_STORAGE_MEDIUM_OVERLAY; ++mode) {
             FDC_CMD_BLOCK command[MAX_COMMAND_LEN] = {0};
             FDC_RESULT_BLOCK result[MAX_RESULT_LEN] = {0};
             assert(softpc_machine_set_floppy(machine, path, mode) == SOFTPC_MACHINE_OK);
             check_identity(machine, type);
-            assert(gfi_function_table[0].change_fn(0) == SUCCESS);
+            outb(DISKETTE_DOR_REG, 0x1cu);
+            check_change_line(1);
+            put_c8_cmd(command, FDC_SEEK);
+            put_c8_new_cyl(command, 0u);
+            assert(gfi_fdc_command(command, result) == SUCCESS);
+            check_change_line(1);
+            put_c8_new_cyl(command, 1u);
+            assert(gfi_fdc_command(command, result) == SUCCESS);
+            check_change_line(0);
+            assert(softpc_machine_set_floppy(machine, path, mode) == SOFTPC_MACHINE_OK);
+            check_change_line(0);
             put_c7_cmd(command, FDC_SENSE_DRIVE_STATUS);
             assert(gfi_fdc_command(command, result) == SUCCESS);
             assert(get_r2_ST3_ready(result));
@@ -122,12 +139,12 @@ static void check_lifecycle(const char *path)
     }
 }
 
-static void write_floppy(const char *path)
+static void write_floppy(const char *path, unsigned char marker)
 {
     unsigned char sector[512] = { 0 };
     FILE *file = fopen(path, "wb");
     assert(file != NULL);
-    sector[0] = 0x5au;
+    sector[0] = marker;
     sector[510] = 0x55u;
     sector[511] = 0xaau;
     assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
@@ -213,6 +230,7 @@ static void fdc_drain_data_result(void)
 int main(void)
 {
     const char *path = "softpc-fdc-smoke.img";
+    const char *replacement = "softpc-fdc-swap.img";
     softpc_machine_options options = { path, NULL };
     softpc_machine *machine = NULL;
     unsigned char byte = 0u;
@@ -224,7 +242,7 @@ int main(void)
     FDC_RESULT_BLOCK format_result[MAX_RESULT_LEN] = { 0 };
     unsigned char format_ids[4] = { 0u, 0u, 2u, 2u };
 
-    write_floppy(path);
+    write_floppy(path, 0x5au);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     assert(gfi_drive_type(0) == GFI_DRIVE_TYPE_144);
@@ -237,6 +255,7 @@ int main(void)
     assert(cmos_diskette == 0x40u);
     program_dma_read();
     outb(DISKETTE_DOR_REG, 0x1cu);
+    check_change_line(0);
     /* An absent drive still answers a controller status query. */
     for (unsigned unit = 1u; unit < MAX_DISKETTES; ++unit) {
         assert(gfi_drive_type(unit) == GFI_DRIVE_TYPE_NULL);
@@ -276,6 +295,18 @@ int main(void)
         SOFTPC_MACHINE_OK);
     assert(byte == 0x5au);
 
+    /* Swap without ejecting. The head stays on track 1 across the swap. */
+    put_c8_cmd(format_command, FDC_SEEK);
+    put_c8_new_cyl(format_command, 1u);
+    assert(gfi_fdc_command(format_command, format_result) == SUCCESS);
+    write_floppy(replacement, 0xa5u);
+    assert(softpc_machine_set_floppy(machine, replacement,
+        LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_OK);
+    check_change_line(1);
+    put_c6_cmd(format_command, FDC_RECALIBRATE);
+    assert(gfi_fdc_command(format_command, format_result) == SUCCESS);
+    check_change_line(0);
+
     /* Original nt_rflop advances the result CHRN after a multi-sector DMA
        command.  The raw-image port must preserve that GFI-server contract
        rather than reporting the input CHRN after every successful read. */
@@ -295,6 +326,8 @@ int main(void)
         assert(get_r0_cyl(command_result) == 0u);
         assert(get_r0_head(command_result) == 0u);
         assert(get_r0_sector(command_result) == 3u);
+        assert(softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
+            SOFTPC_MACHINE_OK && byte == 0xa5u);
         assert(get_r0_N(command_result) == 2u);
 
         /* Raw IBM images have fixed 512-byte sectors.  A mismatched N must
@@ -378,6 +411,7 @@ int main(void)
        empty-drive server, just as the original real-floppy backend does. */
     assert(gfi_drive_type(0) == GFI_DRIVE_TYPE_NULL);
     check_lifecycle(path);
+    assert(softpc_test_remove_image(replacement));
     assert(softpc_test_remove_image(path));
     return 0;
 }

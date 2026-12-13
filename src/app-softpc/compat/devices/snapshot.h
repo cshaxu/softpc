@@ -145,6 +145,7 @@ typedef struct softpc_device_dma_state {
 
 typedef struct softpc_device_floppy_host_state {
     uint32_t drive_type[2];
+    uint8_t cylinder, changed;
 } softpc_device_floppy_host_state;
 
 void softpc_device_snapshot_capture_floppy_host(softpc_device_floppy_host_state *state);

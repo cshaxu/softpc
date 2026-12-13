@@ -20,23 +20,23 @@ int main(void)
     assert(view.medium != NULL && lib_text_compare(view.path, "second") == 0);
     assert(lib_storage_medium_create_zero_overlay(512u, &replacement) == LIB_STATUS_OK);
     assert(softpc_floppy_media_restore(0u, "third", LIB_STORAGE_MEDIUM_OVERLAY,
-        &replacement, 31u) == LIB_STATUS_IO_ERROR);
+        &replacement) == LIB_STATUS_IO_ERROR);
     softpc_floppy_media_view(0u, &view);
-    assert(replacement == NULL && view.medium != NULL && view.cylinder == 31u);
+    assert(replacement == NULL && view.medium != NULL);
     assert(lib_text_compare(view.path, "third") == 0);
     assert(softpc_floppy_media_restore(0u, NULL, LIB_STORAGE_MEDIUM_OVERLAY,
-        &replacement, 0u) == LIB_STATUS_IO_ERROR);
+        &replacement) == LIB_STATUS_IO_ERROR);
     softpc_floppy_media_view(0u, &view);
     assert(view.medium == NULL && view.path[0] == '\0');
     assert(softpc_gfi_drives[0].drive_type != GFI_DRIVE_TYPE_NULL);
     calls = closes;
     assert(softpc_floppy_media_restore(0u, NULL, LIB_STORAGE_MEDIUM_OVERLAY,
-        &replacement, 0u) == LIB_STATUS_OK && closes == calls);
+        &replacement) == LIB_STATUS_OK && closes == calls);
     fail_close = 0;
     assert(open_medium("oversize", LIB_STORAGE_MEDIUM_OVERLAY, &replacement) == LIB_STATUS_OK);
     reported_bytes = (lib_size)LONG_MAX + 1u;
     assert(softpc_floppy_media_restore(0u, "oversize", LIB_STORAGE_MEDIUM_OVERLAY,
-        &replacement, 0u) == LIB_STATUS_INVALID_ARGUMENT && replacement != NULL);
+        &replacement) == LIB_STATUS_INVALID_ARGUMENT && replacement != NULL);
     assert(close_medium(&replacement) == LIB_STATUS_OK);
     puts("App-SoftPC GFI media failure and capacity: OK");
     return 0;

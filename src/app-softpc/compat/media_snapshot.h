@@ -9,7 +9,6 @@ typedef struct softpc_media_view {
     lib_storage_medium *medium;
     const char *path;
     lib_storage_medium_mode mode;
-    lib_u32 cylinder;
 } softpc_media_view;
 
 enum { SOFTPC_MEDIA_ARCHIVE_PATH_MAX = 1024u };
@@ -18,7 +17,7 @@ void softpc_floppy_media_view(unsigned slot, softpc_media_view *view);
 void softpc_hdd_media_view(unsigned slot, softpc_media_view *view);
 lib_status softpc_floppy_media_restore(unsigned slot,
     const char *path, lib_storage_medium_mode mode,
-    lib_storage_medium **replacement, lib_u32 cylinder);
+    lib_storage_medium **replacement);
 lib_status softpc_hdd_media_restore(unsigned slot,
     const char *path, lib_storage_medium_mode mode,
     lib_storage_medium **replacement);

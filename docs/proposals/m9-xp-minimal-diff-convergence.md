@@ -701,3 +701,6 @@ adds the separately approved large-disk feature. Count all three new sites.
 
 Round 139 [PIT continuation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-139-pit-continuation)
 rebuilds the gate target for a pending one-shot or strobe and drops unused history.
+
+Round 140 [Floppy change](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-140-floppy-change)
+preserves the drive change line and head position through media exchange and snapshots.

@@ -10,7 +10,7 @@ M9 T102 S4 is active. The owner accepted and closed
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted the persistent mirror-convergence goal, iterative P deliveries and automatic continuation; also explicitly approved the WinME elapsed-heartbeat Compat repair in the main worktree, small five, no defensive additions and reduced cyclomatic complexity. Owner approved P138 in the main tree: traditional BIOS CHS through 2 GiB, minimal unit tests and small five. Preserve verified device interface fixes even without current guest dispatch. Owner approved separate minimal fixes for HDD read continuation, queue cancellation and floppy non-DMA data transfer, including necessary new sites. |
+| Admission And Approval | Owner admitted the persistent mirror-convergence goal, iterative P deliveries and automatic continuation; also explicitly approved the WinME elapsed-heartbeat Compat repair in the main worktree, small five, no defensive additions and reduced cyclomatic complexity. Owner approved P138 in the main tree: traditional BIOS CHS through 2 GiB, minimal unit tests and small five. Preserve verified device interface fixes even without current guest dispatch. Owner approved separate minimal fixes for HDD read continuation, queue cancellation and floppy non-DMA data transfer, including necessary new sites. Owner assigned P140 to audit and integrate floppy media change, including snapshot migration. |
 | Objective | Re-audit every effective XP mirror difference; restore all unnecessary adaptations and prove the minimum retained implementation. Repair the admitted Compat heartbeat mismatch without changing XP timer code. P138 translates only the BIOS parameter block and honors full DH, preserving controller and ROM. |
 | Non-goals | No reference edits, statistical hiding, duplicated implementations, unapproved guest-media changes or features beyond admitted device work. |
 | Reference Baseline | c360b92f; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; accepted S3 projection, x86 SPC386/SPC486. |
@@ -35,7 +35,7 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P139 rebuilds the gate target for a pending one-shot or strobe and drops unused history.
+T102 S4 P140 preserves the drive change line and head position through media exchange and snapshots.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).

@@ -452,7 +452,9 @@ static const softpc_device_wire_field cmos_fields[] = {
 };
 
 static const softpc_device_wire_field floppy_host_fields[] = {
-    DEVICE_U32(softpc_device_floppy_host_state, drive_type)
+    DEVICE_U32(softpc_device_floppy_host_state, drive_type),
+    DEVICE_U8(softpc_device_floppy_host_state, cylinder),
+    DEVICE_U8(softpc_device_floppy_host_state, changed)
 };
 
 static const softpc_device_wire_field fdc_fields[] = {

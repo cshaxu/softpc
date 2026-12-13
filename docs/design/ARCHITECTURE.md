@@ -85,8 +85,11 @@ The GFI host adapter distinguishes the physical drive from its inserted image.
 First hardware initialization installs A: (default 1.44 MB when empty, or the
 existing initial-image profile); B: remains absent. Insert/eject changes media,
 not physical identity; reset preserves both and teardown removes the drive.
-The Core device archive carries physical A/B types independently of media
-presence. Original FDC/BIOS logic consumes these host capabilities; no frontend
+The Core device archive carries physical A/B types, the A drive cylinder
+and its disk-change latch independently of media presence. Initial boot
+media starts stable. Insertion asserts DIR bit 7 until a seek or
+recalibration actually moves the head. An empty drive reports change.
+Original FDC/BIOS logic consumes these host capabilities. No frontend
 or guest-version-specific identity correction is involved.
 
 ### x86 Build And ABI Boundaries
@@ -140,7 +143,7 @@ The checkpoint observer binding remains executor-local and separate from CPU sta
 CPU snapshots retain the debug registers and pending exception, but not the
 derived breakpoint tables. Register installation and task-switch local-enable
 clearing rebuild those tables through the original setup_breakpoints entry.
-The current SCPV snapshot encoding omits duplicate tables, redundant saved
+The current SCPW snapshot encoding omits duplicate tables, redundant saved
 trap and unconnected host virtual-selector fields. The DSP restores its
 EOI hook from auto mode, activity from the open output rate and
 position eligibility from the captured block length. It stores command

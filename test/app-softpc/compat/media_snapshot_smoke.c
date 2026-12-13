@@ -53,9 +53,8 @@ static lib_status replace(unsigned slot, const char *path,
 }
 lib_status softpc_floppy_media_restore(unsigned slot,
     const char *path, lib_storage_medium_mode mode,
-    lib_storage_medium **replacement, lib_u32 cylinder)
+    lib_storage_medium **replacement)
 {
-    views[slot].cylinder = cylinder;
     return replace(slot, path, mode, replacement);
 }
 lib_status softpc_hdd_media_restore(unsigned slot, const char *path,
@@ -85,7 +84,7 @@ static lib_status read_bytes(void *context, lib_u8 *bytes, lib_size count)
 static void attach(unsigned slot, const char *path, lib_storage_medium_mode mode)
 {
     assert(lib_storage_medium_destroy(&views[slot].medium) == LIB_STATUS_OK);
-    views[slot] = (softpc_media_view){NULL,NULL,mode,0};
+    views[slot] = (softpc_media_view){NULL,NULL,mode};
     lib_memory_copy(view_paths[slot], path, lib_text_length(path) + 1u);
     views[slot].path = view_paths[slot];
     assert(lib_storage_medium_open(path, mode, &views[slot].medium) == LIB_STATUS_OK);
@@ -185,7 +184,6 @@ int main(void)
     assert(fwrite(base,1,sizeof(base),file)==sizeof(base)); assert(fclose(file)==0);
     attach(0,path,LIB_STORAGE_MEDIUM_OVERLAY);
     attach(2,path,LIB_STORAGE_MEDIUM_OVERLAY);
-    views[0].cylinder=37;
     for(slot=0;slot<4;slot+=2) {
         assert(lib_storage_medium_fill_at(views[slot].medium,4090,12,0x41+slot)==LIB_STATUS_OK);
         assert(lib_storage_medium_fill_at(views[slot].medium,8192,512,0x51+slot)==LIB_STATUS_OK);
@@ -194,14 +192,14 @@ int main(void)
     assert(saved->slots[0].page_count==3 && saved->slots[2].page_count==3);
     assert(saved->slots[0].pages->next->next->count==512);
     assert(softpc_media_archive_write(saved,write_bytes,&stream)==LIB_STATUS_OK);
-    { /* Golden media payload from the pre-index linked-list implementation. */
+    { /* SCPW media payload for two overlays with three pages each. */
         static const lib_u8 expected[32]={
-            0x93,0xd1,0x5a,0x71,0x7c,0x8a,0xb7,0xf3,0xf7,0x8d,0xb3,0x1f,0x6d,0x66,0x65,0x09,
-            0xa0,0x84,0x5f,0x2e,0x21,0x10,0xc8,0xef,0x07,0xd0,0xd0,0xa1,0x5d,0xf5,0x11,0xf4
+            0x60,0x15,0x7e,0x09,0x5c,0xda,0x68,0x45,0xb8,0x5e,0x97,0x7a,0x48,0x64,0x2a,0x4e,
+            0x0e,0xe3,0x0a,0x4f,0xcb,0x3f,0x92,0x8f,0x12,0x7c,0x77,0xbc,0xdd,0xed,0x34,0xbe
         };
         media_hash hash=hash_begin();
         lib_u8 digest[32];
-        assert(stream.count==17662u);
+        assert(stream.count==17654u);
         hash_add(&hash,stream.bytes,stream.count); hash_end(&hash,digest);
         assert(lib_memory_compare(digest,expected,sizeof(digest))==0);
     }
@@ -210,9 +208,7 @@ int main(void)
     assert(softpc_media_archive_prepare(decoded) == LIB_STATUS_OK);
     /* A later write must not survive replacement, including an old dirty page. */
     assert(lib_storage_medium_fill_at(views[0].medium,1024,512,0xee)==LIB_STATUS_OK);
-    views[0].cylinder=0;
     assert(softpc_media_archive_restore(decoded)==LIB_STATUS_OK);
-    assert(views[0].cylinder==37);
     for(slot=0;slot<4;slot+=2) {
         lib_memory_set(base,0,sizeof(base)); lib_memory_set(base+4090,0x41+slot,12);
         lib_memory_set(base+8192,0x51+slot,512);
@@ -232,7 +228,7 @@ int main(void)
     }
     /* Slot 0's first page follows its fixed fields, copied path and count. */
     {
-        lib_size first = 4u + 4u + 4u + 8u + 32u + 4u + lib_text_length(path) + 8u;
+        lib_size first = 4u + 4u + 8u + 32u + 4u + lib_text_length(path) + 8u;
         stream.bytes[first]=1; stream.position=0;
         assert(softpc_media_archive_read(&decoded,read_bytes,&stream)!=LIB_STATUS_OK);
         stream.bytes[first]=0;
