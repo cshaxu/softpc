@@ -331,7 +331,7 @@ extern IU16 StartingDmaAddr, StartingDmaCount;
 static lib_u8 sb_pcm_bytes[65536];
 static lib_u32 sb_pcm_count, sb_pcm_budget;
 static lib_status sb_pcm_status = LIB_STATUS_OK;
-static lib_u64 sb_pcm_epoch = 1, sb_pcm_consumed;
+static lib_u64 sb_pcm_epoch = 1, sb_pcm_consumed, sb_pcm_prior;
 static lib_status sb_progress_status = LIB_STATUS_OK;
 static lib_u32 sb_output_rate, sb_gain_calls, sb_open_calls;
 static lib_u16 sb_output_gain;
@@ -408,7 +408,7 @@ lib_status softpc_sb_pcm_set_gain(lib_u16 gain)
 lib_status softpc_sb_pcm_progress(lib_audio_pcm_progress *progress)
 {
     progress->epoch = sb_pcm_epoch;
-    progress->accepted_frames = progress->submitted_frames = sb_pcm_count;
+    progress->accepted_frames = progress->submitted_frames = sb_pcm_prior + sb_pcm_count;
     progress->consumed_frames = sb_pcm_consumed;
     return sb_progress_status;
 }
@@ -1219,9 +1219,20 @@ static void verify_sb_completion(void)
         sb_start(0x400, 0);
         assert(DspGetStatus() == LIB_STATUS_OK && sb_pcm_count == 0);
         verify_sb_deadline(0);
+        /* Prior submitted audio can straddle the 32-bit counter boundary. */
+        sb_pcm_prior = direction ? 0x100000007ull : 0;
         sb_pcm_budget = 13;
         assert(DspServiceTransfer() == LIB_STATUS_OK && !bWriteBurstStarted);
         verify_sb_deadline(0);
+        if (direction) {
+            softpc_device_sb_dsp_state partial;
+            sb_pcm_consumed = sb_pcm_prior - 7;
+            assert(softpc_device_snapshot_capture_sb_dsp(&partial));
+            assert(partial.DspTransferConsumed == 0);
+            sb_pcm_consumed = sb_pcm_prior + 3;
+            assert(softpc_device_snapshot_capture_sb_dsp(&partial));
+            assert(partial.DspTransferConsumed == 3);
+        }
         sb_pcm_budget = 1025;
         bHighSpeedMode = TRUE;
         assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted && !bHighSpeedMode);
@@ -1239,7 +1250,7 @@ static void verify_sb_completion(void)
                 dispatch_q_event();
                 assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
             }
-            if (scenario == 1) sb_pcm_consumed = 1025;
+            if (scenario == 1) sb_pcm_consumed = sb_pcm_prior + 1025;
         }
         if (scenario == 3) ++sb_pcm_epoch;
         if (scenario == 4) sb_progress_status = LIB_STATUS_IO_ERROR;
@@ -1262,6 +1273,7 @@ static void verify_sb_completion(void)
             assert(DspServiceTransfer() == LIB_STATUS_OK);
             assert(sb_pcm_count == 1025); /* Completion cannot queue the block again. */
         }
+        sb_pcm_prior = sb_pcm_consumed = 0;
         sb_progress_status = LIB_STATUS_OK;
         StopDspTransfer(TRUE);
     }

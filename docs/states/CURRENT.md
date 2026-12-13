@@ -35,21 +35,20 @@ record real WinME initialization, both CPU-profile fixtures, 184 units,
 net is +6 lines; aggregate cyclomatic complexity falls from 156 to 153.
 The owner-approved repair is delivered; S4's mirror-convergence work remains open.
 
-T102 S4 P36 restores the FM body and drops two private functions.
-SB captures and restores both existing XP bytes directly. Full cached
-build and all suites passed.
+T102 S4 P37 shares PCM progress between pause, capture and completion.
+Two cached values removed. Both CPU profiles and all suites passed.
 Apply the [P1 changes](../history/M9-T102-S3-mirror-reductions-proposal.md#s3-p1-evidence)
 and [P2 reductions](../history/M9-T102-S3-mirror-reductions-proposal.md#p2-joint-review-and-reductions)
 to the [S2 baseline](../etc/evidence/softpc/m9-t102-s2-review.tsv).
 Count enabled ordinary bodies and all template bytes once, excluding expanded C.
-480 paths, 88 different, +3321/-3694 in 887 U0 and 608 U3 give 7015 lines.
+480 paths, 88 different, +3309/-3693 in 888 U0 and 608 U3 give 7002 lines.
 The [S4 point ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md) has
 107 necessary, 771 pending, 13 restored, 6 excluded and zero temporary identities.
 Supplemental conditions remain twelve restored and two necessary.
-Raw totals are seven U0 and 236 lines below entry. P35 identifies six
+Raw totals are six U0 and 249 lines below entry. P35 identifies six
 unconnected whole-function deletions separately. Effective projection
-after those exclusions is 881 U0, +3321/-2727 or 6048 lines.
-Next review covers duplicate PCM progress and DSP completion state.
+after those exclusions is 882 U0, +3309/-2726 or 6035 lines.
+Next review covers actual PCM clear consumers and quick-event handle bounds.
 
 ## Recent M9 Closures
 

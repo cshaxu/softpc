@@ -289,3 +289,7 @@ Round 36 [FM and mixer archive](../etc/evidence/softpc/m9-t102-s4-rounds.md#roun
 restores the FM body and drops two private functions.
 SB captures and restores both existing XP bytes directly. Full cached
 build and all suites passed.
+
+Round 37 [DSP progress](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-37-dsp-progress)
+shares PCM progress between pause, capture and completion.
+Two cached values removed. Both CPU profiles and all suites passed.

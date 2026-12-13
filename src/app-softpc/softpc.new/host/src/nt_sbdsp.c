@@ -145,8 +145,8 @@ DSP_MODE DspMode;
 static IU8 DspBuffer[65536];
 static IU32 DspTransferSize, DspTransferQueued, DspTransferConsumed;
 static q_ev_handle DspCompletionEvent;
-static IU32 DspCompletionRate, DspCompletionChecks;
-static lib_u64 DspHostOrigin, DspHostEpoch;
+static IU32 DspCompletionChecks;
+static lib_u64 DspHostEpoch;
 static DSP_MODE DspTransferMode;
 static lib_status DspTransferStatus;
 static IBOOL DspResetOutput;
@@ -317,7 +317,7 @@ GetWaveOutPosition(
 
 static lib_status DspProcessBlock(void);
 static lib_status DspPrepareOutput(void);
-static lib_status DspArmCompletion(IU32 rate);
+static lib_status DspArmCompletion(void);
 static void DspCancelTransfer(void);
 
 void StopDspTransfer(IBOOL reset)
@@ -346,7 +346,7 @@ lib_status DspServiceTransfer(void)
         return LIB_STATUS_OK;
     DspTransferStatus = DspProcessBlock();
     if (DspTransferStatus == LIB_STATUS_OK && bWriteBurstStarted) {
-        DspTransferStatus = DspArmCompletion(DspOutputRate);
+        DspTransferStatus = DspArmCompletion();
         if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
             ExitAutoMode();
     }
@@ -400,24 +400,29 @@ lib_status DspCloseOutput(void)
     return status;
 }
 
-static lib_status DspPlayedSamples(IU32 *consumed)
+static lib_status DspPendingSamples(IU32 *pending)
 {
     lib_audio_pcm_progress progress;
-    lib_u64 origin, played;
     IU32 queued = DspTransferQueued - DspTransferConsumed;
-    lib_status status;
-
-    *consumed = DspTransferConsumed;
-    if (!queued) return LIB_STATUS_OK;
-    status = softpc_sb_pcm_progress(&progress);
+    lib_u64 outstanding;
+    lib_status status = softpc_sb_pcm_progress(&progress);
     if (status != LIB_STATUS_OK) return status;
     if (progress.accepted_frames < queued ||
         (DspCompletionEvent && progress.epoch != DspHostEpoch))
         return LIB_STATUS_INVALID_STATE;
-    origin = progress.accepted_frames - queued;
-    played = progress.consumed_frames > origin ? progress.consumed_frames - origin : 0;
-    *consumed += played < queued ? (IU32)played : queued;
+    outstanding = progress.accepted_frames - progress.consumed_frames;
+    *pending = outstanding < queued ? (IU32)outstanding : queued;
     return LIB_STATUS_OK;
+}
+
+static lib_status DspPlayedSamples(IU32 *consumed)
+{
+    IU32 pending = 0;
+    lib_status status = LIB_STATUS_OK;
+    if (DspTransferQueued != DspTransferConsumed)
+        status = DspPendingSamples(&pending);
+    if (status == LIB_STATUS_OK) *consumed = DspTransferQueued - pending;
+    return status;
 }
 
 void DspSetRunning(IBOOL running)
@@ -486,7 +491,7 @@ void SbInitializeDMA(void)
 static lib_status DspScheduleCompletion(IU32 samples_minus_one)
 {
     lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
-        DspCompletionRate + 1ull) * 1000ull;
+        DspOutputRate + 1ull) * 1000ull;
     DspCompletionEvent = add_q_event_t(DspCompleteBlock, (unsigned long)delay, 0);
     if (DspCompletionEvent == 0 || DspCompletionEvent == 0xffff) {
         DspCompletionEvent = 0;
@@ -495,7 +500,7 @@ static lib_status DspScheduleCompletion(IU32 samples_minus_one)
     return LIB_STATUS_OK;
 }
 
-static lib_status DspArmCompletion(IU32 rate)
+static lib_status DspArmCompletion(void)
 {
     lib_audio_pcm_progress progress;
     lib_status status;
@@ -504,9 +509,7 @@ static lib_status DspArmCompletion(IU32 rate)
     if (status != LIB_STATUS_OK) return status;
     size = DspTransferSize - DspTransferConsumed;
     if (progress.accepted_frames < size) return LIB_STATUS_INVALID_STATE;
-    DspHostOrigin = progress.accepted_frames - size;
     DspHostEpoch = progress.epoch;
-    DspCompletionRate = rate;
     DspCompletionChecks = PreviousWaveOutPos = 0;
     size = size != 0 ? size - 1 : 0;
     if (DspTransferMode == Auto) {
@@ -529,29 +532,17 @@ static void DspCancelTransfer(void)
 
 static void DspCompleteBlock(long unused)
 {
-    lib_audio_pcm_progress progress;
-    lib_u64 played;
     IU32 remaining;
+    if (DspTransferStatus == LIB_STATUS_OK)
+        DspTransferStatus = DspPendingSamples(&remaining);
     DspCompletionEvent = 0;
     if (DspTransferStatus != LIB_STATUS_OK) return;
-    DspTransferStatus = softpc_sb_pcm_progress(&progress);
-    if (DspTransferStatus != LIB_STATUS_OK) return;
-    if (progress.epoch != DspHostEpoch) {
-        DspTransferStatus = LIB_STATUS_INVALID_STATE;
-        return;
-    }
-    if (PreviousWaveOutPos != 0) {
-        played = progress.consumed_frames > DspHostOrigin ?
-            progress.consumed_frames - DspHostOrigin : 0;
-        played += DspTransferConsumed;
-        remaining = played >= DspTransferSize ? 0 : DspTransferSize - (IU32)played;
-        if (remaining > (DspTransferMode == Single ? 4u : 0x20u)) {
-            if (++DspCompletionChecks < 10) {
-                DspTransferStatus = DspScheduleCompletion(remaining);
-                return;
-            }
-            DspResetOutput = TRUE;
+    if (PreviousWaveOutPos && remaining > (DspTransferMode == Single ? 4u : 0x20u)) {
+        if (++DspCompletionChecks < 10) {
+            DspTransferStatus = DspScheduleCompletion(remaining);
+            return;
         }
+        DspResetOutput = TRUE;
     }
     DmaInfo.count = (IU16)(StartingDmaCount - DspTransferSize);
     DmaInfo.addr = (IU16)((DmaInfo.mode & 0x20) ?
@@ -657,8 +648,6 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     memcpy(DspBuffer, state->buffer, sizeof(DspBuffer));
     DspTransferQueued = DspTransferConsumed;
     DspCompletionEvent = 0;
-    DspCompletionRate = DspCompletionChecks = 0;
-    DspHostOrigin = DspHostEpoch = 0;
     bWriteBurstStarted = DspResetOutput = FALSE;
     DspOutputRate = state->DspOutputRate;
     DspOutputSuspended = DspOutputRate != 0;

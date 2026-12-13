@@ -2381,3 +2381,49 @@ and 17 checks passed. Both publications match SHA-256
 `6f7244ede6e637051105504a60246a142e17d92da3affbe1ced0a8039334e848`. Existing INIs and snapshots unchanged.
 107 necessary, 771 pending, 13 restored, 6 excluded and zero temporary identities.
 Next review covers duplicate PCM progress and DSP completion state.
+
+## Round 37: DSP progress
+
+One file, eight frozen points, each still contains other statements or
+guards to review. #20 now spans two U0 hunks, split at a blank XP line.
+XP GenerateHdrs and InitWave allocate WinMM wave headers and thread
+events. CleanUpWave shuts them down. Reinstating those fragments leaves
+the executor without a PCM block deadline or partial consumption result.
+P35's thread restoration also proved the old processor signature differs.
+
+DspProcessBlock is the sole writer to the private SB PCM stream. When
+armed, DspServiceTransfer will not enqueue again. A new transfer cancels
+the old deadline before preparing output. AutoInitEoiHook requires zero
+transfer size. Output rate changes at prepare, close or archive recreation,
+all outside the live deadline. Reuse DspOutputRate. Retries reset on arm
+and the saved epoch is read only while an event exists. Archive recreation
+sets the event to zero and the next arm supplies both values.
+
+The PCM contract gives consumed <= submitted <= accepted in a stream
+epoch. For this transfer's submitted prefix q excluding prior playback,
+the old origin is accepted minus q. Clamping playback relative to that
+origin is equivalent to subtracting min(q, accepted minus consumed) from
+the queued cursor. Compute pending once in 64-bit arithmetic before
+narrowing. Completion uses pending directly. Pause and capture skip the
+query with no queued frames, while the timer still samples progress on a
+fully consumed block. The event remains set through this query for epoch
+validation. No new state, wire changes or host calls. NTVDM64 also caches
+origin and rate. Verify its own producer and worker lifetime before reuse.
+
+Relink sb-commands, sb-dma and sb-archive against SPC386 and SPC486,
+with separate working directories because the fixture owns a fixed image
+name. P36 and candidate pass all twelve runs. Extend the permanent test
+with an earlier PCM prefix beyond 32 bits. With thirteen new frames queued,
+seven old frames outstanding means zero new consumption, then three new
+frames must be captured. Omitting the cap, counting older frames as new,
+or ignoring partial playback fails in both profiles. Removing epoch
+checking signals an interrupt in the fixture's forced epoch change.
+That injection alone does not prove a production epoch change is possible.
+
+Mirror +28/-39. Compat and other production unchanged. Test +15/-3.
+480 paths, 88 different, +3309/-3693 in 888 U0 and 608 U3 give 7002 lines. Effective 882 U0, +3309/-2726 or 6035 lines. One U0 split, thirteen fewer lines.
+Cached build/repeat, stale timestamp rejection, 184 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+`undefined`. Existing INIs and snapshots unchanged.
+107 necessary, 771 pending, 13 restored, 6 excluded and zero temporary identities.
+Next review covers actual PCM clear consumers and quick-event handle bounds.
