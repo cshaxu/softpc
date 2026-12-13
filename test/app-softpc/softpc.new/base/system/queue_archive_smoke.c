@@ -5,7 +5,7 @@ void host_note_queue_added(IU32 value);
 
 /* Controlled host samples, with the original queue and calibrator unchanged. */
 int soft_reset = 1;
-static IU32 sample_time, sample_count, countdown;
+static IU32 sample_time, sample_count, countdown, delayed_read;
 IUH host_get_jump_restart(void) { return 1000; }
 IUH host_get_q_calib_val(void)
 {
@@ -15,6 +15,7 @@ IUH host_get_q_calib_val(void)
 }
 void host_q_write_timestamp(QTIMESTAMP_PTR stamp)
 {
+    if (delayed_read && --delayed_read == 0) sample_time += 5000000;
     stamp->data[0] = sample_time;
     stamp->data[1] = 0;
 }
@@ -93,6 +94,26 @@ static int encode(Q_CALLBACK_FN function, unsigned long *id)
 static Q_CALLBACK_FN decode(unsigned long id)
 {
     return id == 1 ? callback : NULL;
+}
+
+static void verify_period_boundary(void)
+{
+    unsigned tick, stall;
+    IU32 reference = 0;
+    for (stall = 0; stall <= 1; ++stall) {
+        q_event_init();
+        for (tick = 1; tick < FIRSTFEW + IJCPERIOD; ++tick)
+            sample(500000, 50000);
+        countdown = 9987;
+        sample(1000, 100);
+        assert(countdown == 9987);
+        /* Pause after sampling the last interval of a full period. */
+        countdown = 10000;
+        delayed_read = stall ? 2 : 0;
+        sample(499000, 49900);
+        if (!stall) reference = countdown;
+        assert(countdown == reference && countdown >= 9999 && countdown <= 10000);
+    }
 }
 
 static void verify_queue_conversions(void)
@@ -179,6 +200,7 @@ int main(void)
     Q_EVENT_SNAPSHOT_ENTRY entries[2];
     unsigned long count, hash[HASH_SIZE];
     verify_calibration();
+    verify_period_boundary();
     verify_queue_conversions();
     verify_calibrated_archive();
     first.func = second.func = callback;

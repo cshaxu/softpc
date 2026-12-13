@@ -512,3 +512,7 @@ with queued delays, capture and pending rate changes.
 Round 91 [Staged queue ownership](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-91-staged-queue-ownership)
 lets XP release partial restore lists and removes the
 already overwritten event-state clear.
+
+Round 92 [Period boundaries](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-92-period-boundaries)
+uses the validated sample for periodic calibration and
+restores the XP ideal-rate product at its proven bound.

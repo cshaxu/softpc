@@ -4598,3 +4598,52 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `8461b3e8d6019a3128ae7dadc36430daa51a9da5dadf62441626ae3997e5dd74`. Existing INIs and snapshots unchanged.
 385 necessary, 227 pending, 87 restored, 6 excluded and 192 temporary identities.
 Next review checks periodic calibration and long host gaps.
+
+## Round 92: Period boundaries
+
+Seven original sites in quick_ev.c. Both CPU profiles, controlled
+clock and real conversion and queue code. No equivalent peer body.
+Host timer dispatch can drain elapsed work at successive instruction
+boundaries. Keep the device's boot and period state in its own
+calibrator. The executor only supplies elapsed time and CPU progress.
+
+The XP order updates the 91st period before rejecting a 2050 ms
+gap. A 10000 countdown becomes 6896 even when also resetting the
+window afterwards. Without discarding old work the next count is
+30000 instead of 20000. Without resetting the long window the next
+stride is 146 instead of 100. Preserve the early guard. Use its
+sample directly to restart both clocks after a gap.
+
+A second host read inside the valid periodic branch can itself
+cross a stop. Inject five seconds between reads. The prior result
+is 98, or 662 with only XP idealrate restored, against 9999 with
+one sample. One validated interval now bounds the final product
+by 274725 * 1000, below UINT32_MAX. host_get_jump_restart supplies
+1000 on the first tick before any period, including after restore.
+The long period still crosses 32 bits. XP's narrow period product
+gives a stride of 2 instead of 50 on the next full window.
+The new deletion and the restored expression belong to this same
+calculation. Preserve the original timestamp difference after the
+period code because it reuses tdiff for the longer interval.
+
+With no initial work, dropping the retry divides by zero. Keeping
+the old timestamp on retry gives the wrong first speed. Sixteen
+hundred million instructions over 6.4 s gives stride 4, or 1 with
+the narrow product. Omitting the ratio reset carries the old fine
+factor into the next baseline. At controlled 500000/100 us first
+samples or 6000000/5000 us period samples the quotient can truncate
+to zero. Without the minimum both profiles divide by zero. These are
+arithmetic range controls, not measured machine throughput.
+
+Without the wrapper a speed change leaves 10000 rather than 20000.
+Without the change check a rejected 100 us sample rounds 9987 to
+9980. The wrapper covers the first baseline, periodic and fine updates
+without separate rescaling at every exit.
+
+Mirror +2/-4. Other production unchanged. Tests +23/-1.
+479 paths, 85 different, +2921/-3351 in 809 U0 and 587 U3 give 6272 lines. Effective 803 U0, +2921/-2384 or 5305 lines. Up one U0 for the removed second sample, down two lines and one U3.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `dc9f60d1ec2126c13f9e08a00e6556c20042597438cf2700605ef12847d0fb17`. Existing INIs and snapshots unchanged.
+392 necessary, 220 pending, 87 restored, 6 excluded and 192 temporary identities.
+Next review checks timer wrap and interrupt delay consumers.

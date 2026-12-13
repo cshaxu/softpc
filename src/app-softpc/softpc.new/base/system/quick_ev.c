@@ -1450,8 +1450,7 @@ recalibrate_q_ratio IFN0()
 	if (tdiff > 5*54945)	/* 54945 is 1000000us/18.2 */
 	{
 		(void)host_get_q_calib_val();
-		host_q_write_timestamp(&previous_tstamp);
-		ijc_tstamp = previous_tstamp;
+		ijc_tstamp = previous_tstamp = now;
 		ijc_calib = 1;
 		ijc_recount = IJCPERIOD;
 		return;
@@ -1464,7 +1463,6 @@ recalibrate_q_ratio IFN0()
 		{
 			if (ijc_calib > 50000)	/* questimate value 1% of us */
 			{
-				host_q_write_timestamp(&now);
 				tdiff = host_q_timestamp_diff(&ijc_tstamp, &now);
 				usecPerIJC = ((uint64_t)tdiff * jumpRestart) / ijc_calib;
 				if (usecPerIJC == 0) usecPerIJC = 1;
@@ -1490,7 +1488,7 @@ recalibrate_q_ratio IFN0()
 
 	tdiff = host_q_timestamp_diff(&previous_tstamp, &now);
 
-	idealrate = ((uint64_t)tdiff * jumpRestart) / usecPerIJC;
+	idealrate = (tdiff * jumpRestart) / usecPerIJC;
 
 	if (idealrate == 0)
 		return;		/* usecPerIJC too high - idling or stuck in C */
