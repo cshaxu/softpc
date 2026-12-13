@@ -296,14 +296,10 @@ int softpc_device_snapshot_restore_sb_midi(const softpc_device_sb_midi_state *st
     return TRUE;
 }
 
-static void PruneMidiNotes(IU32 channel)
+static void PruneMidiNote(IU32 channel, MIDI_NOTE *note)
 {
-    IU32 key;
-    for (key = 0; key < 128; ++key) {
-        MIDI_NOTE *note = &MidiNotes[channel][key];
-        if (!note->held && !MidiSustain[channel] && !note->sostenuto)
-            note->velocity = 0;
-    }
+    if (!note->held && !MidiSustain[channel] && !note->sostenuto)
+        note->velocity = 0;
 }
 
 static void RememberMidiMessage(const IU8 *bytes)
@@ -318,7 +314,7 @@ static void RememberMidiMessage(const IU8 *bytes)
             note->held = TRUE;
         } else {
             note->held = FALSE;
-            PruneMidiNotes(channel);
+            PruneMidiNote(channel, note);
         }
     } else if (kind == 0xb0) {
         IU8 control = bytes[1], value = bytes[2];
@@ -335,46 +331,41 @@ static void RememberMidiMessage(const IU8 *bytes)
             if (!MidiSostenuto[channel]) note->sostenuto = FALSE;
             if (control == 120) note->velocity = note->held = note->sostenuto = 0;
             if (control >= 123) note->held = FALSE;
+            PruneMidiNote(channel, note);
         }
-        PruneMidiNotes(channel);
     }
+}
+
+static lib_status ReplayMidi(IU8 command, IU8 key, IU8 value)
+{
+    IU8 message[] = {command, key, value};
+    return softpc_sb_midi_write(message, sizeof(message));
 }
 
 static lib_status RestoreMidiNotes(void)
 {
     IU32 channel, key, phase;
     lib_status status;
-    IU8 message[3];
     for (channel = 0; channel < 16; ++channel) {
-        message[0] = (IU8)(0xb0 | channel); message[2] = 0;
-        message[1] = 64;
-        status = softpc_sb_midi_write(message, 3);
+        status = ReplayMidi(0xb0 | channel, 64, 0);
         if (status != LIB_STATUS_OK) return status;
-        message[1] = 66;
-        status = softpc_sb_midi_write(message, 3);
+        status = ReplayMidi(0xb0 | channel, 66, 0);
         if (status != LIB_STATUS_OK) return status;
         for (phase = 0; phase < 2; ++phase) {
             for (key = 0; key < 128; ++key) {
                 MIDI_NOTE *note = &MidiNotes[channel][key];
                 if (!note->velocity || (note->sostenuto != 0) != (phase == 0)) continue;
-                message[0] = (IU8)(0x90 | channel);
-                message[1] = (IU8)key; message[2] = note->velocity;
-                status = softpc_sb_midi_write(message, 3);
+                status = ReplayMidi(0x90 | channel, key, note->velocity);
                 if (status != LIB_STATUS_OK) return status;
             }
-            if ((phase == 0 && MidiSostenuto[channel]) ||
-                (phase == 1 && MidiSustain[channel])) {
-                message[0] = (IU8)(0xb0 | channel);
-                message[1] = phase == 0 ? 66 : 64; message[2] = 127;
-                status = softpc_sb_midi_write(message, 3);
+            if (phase ? MidiSustain[channel] : MidiSostenuto[channel]) {
+                status = ReplayMidi(0xb0 | channel, phase ? 64 : 66, 127);
                 if (status != LIB_STATUS_OK) return status;
             }
         }
         for (key = 0; key < 128; ++key) {
             if (!MidiNotes[channel][key].velocity || MidiNotes[channel][key].held) continue;
-            message[0] = (IU8)(0x80 | channel);
-            message[1] = (IU8)key; message[2] = 0;
-            status = softpc_sb_midi_write(message, 3);
+            status = ReplayMidi(0x80 | channel, key, 0);
             if (status != LIB_STATUS_OK) return status;
         }
     }
@@ -384,15 +375,11 @@ static lib_status RestoreMidiNotes(void)
 lib_status MidiSetRunning(IBOOL running)
 {
     lib_status status;
-    if (!running) {
-        if (!MidiRunning) return LIB_STATUS_OK;
-        MidiRunning = FALSE;
-        return softpc_sb_midi_reset();
-    }
-    if (MidiRunning) return LIB_STATUS_OK;
+    if (running == MidiRunning) return LIB_STATUS_OK;
+    MidiRunning = FALSE;
     status = softpc_sb_midi_reset();
-    if (status == LIB_STATUS_OK) status = RestoreMidiNotes();
-    if (status == LIB_STATUS_OK) MidiRunning = TRUE;
+    if (running && status == LIB_STATUS_OK) status = RestoreMidiNotes();
+    MidiRunning = running && status == LIB_STATUS_OK;
     return status;
 }
 

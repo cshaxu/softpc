@@ -684,3 +684,7 @@ Keep the resume path and separate guest reset actions.
 Round 134 [DSP command range](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-134-dsp-command-range)
 restores the XP header at 36h and uses the original
 named endpoints for all five DSP MIDI commands.
+
+Round 135 [MIDI key release](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-135-midi-key-release)
+checks note ownership at release and shares the
+three-byte replay writer across keys and pedals.

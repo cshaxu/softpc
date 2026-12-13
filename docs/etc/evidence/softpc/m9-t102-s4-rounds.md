@@ -6226,3 +6226,49 @@ Cached build/repeat, stale timestamp rejection, 184 units,
 SHA-256 `2a1c3bed453fab12a3f861bcf4dc19e1255ecadefddce33bb2f54c30e6ab8228`. Existing INIs and snapshots unchanged.
 562 necessary, 21 pending, 107 restored, 6 excluded and 202 temporary identities.
 Next review checks per-note release and MIDI replay ordering.
+
+## Round 135: MIDI key release
+
+Nine frozen sites in nt_sbmid.c. XP and the peer use native
+headers and have no saved pedal replay for the standalone executor.
+The port sends complete messages, and only successful writes change
+the note table. One key release cannot change the ownership of any
+other key. Recheck only that key. A controller transition already
+visits the channel, so check each note there without another pass.
+Share the stack message across replay call sites. The heartbeat entry
+supplies boolean running values. Stop admission during reset
+and only enable after a successful replay.
+
+For each CPU, compare 8192 sequences of 16 messages over all
+channels with seeded note on/off, sustain, sostenuto, sound off,
+reset, all notes off and mode changes. Captured notes, pedals,
+message counts and bytes match across old and candidate. Each
+51451026-byte stream hashes to
+`5c8d0191de9013d5ef99b3315c7ae5dcba60f6c8d36c9093a6a7daac6d0465a1`.
+Skipping the individual release replays key zero on channel 15.
+Skipping controller pruning keeps a released sostenuto key.
+Reversing pedal order changes bytes and omitting replay loses
+held notes. Existing tests include failure during replay and retry.
+
+Restoring XP InitializeMidi fails on both CPUs at both assignments
+to the fixed buffer. Switching back to pointers also needs the
+CMDHDR ring, WinMM table and cleanup. XP CloseMidiDevice is on
+that failed initialization path. Compare a typed forwarding
+function calling the current Compat open from the real attachment
+site. Both CPUs pass commands and archive. Raw unfiltered file
+comparisons of nt_sb.c, nt_sbmid.c and nt_sb.h give 57 U0 and
+1064 lines for the candidate. The forwarding version with corrected
+purpose gives 60 and 1050, and the compact version 60 and 1064.
+The apparent saving comes from reviving the prologue. Reject this
+extra forwarding layer. These experiments are separate from the
+official projection below.
+
+The one fewer U0 hunk reflects alignment within XP initialization.
+No complete historical point was restored in this round.
+Compat and other non-mirror production unchanged. Tests +7/-0.
+479 paths, 83 different, +2621/-3271 in 794 U0 and 576 U3 give 5892 lines. Effective 788 U0, +2621/-2304 or 4925 lines.
+Cached build/repeat, stale timestamp rejection, 184 units,
+15 integrations and 17 checks passed. Both EXEs match
+SHA-256 `c1cfc640eea5b88dba817face237b12212119af3563d156c1f04fe16c0d99e74`. Existing INIs and snapshots unchanged.
+571 necessary, 12 pending, 107 restored, 6 excluded and 202 temporary identities.
+Next review checks parser return contracts, cancellation and message submission.

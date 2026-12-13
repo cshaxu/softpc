@@ -219,6 +219,13 @@ int main(void)
     fail_attempt = 0; sent = 0;
     lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && sent == 33 && resets == 2);
     { const lib_u8 expected[] = {0x90,60,100}; expect(2, expected, 3); }
+    reset();
+    feed_byte(0x9f); feed_byte(0); feed_byte(1); feed_byte(127); feed_byte(126);
+    feed_byte(0x8f); feed_byte(0); feed_byte(64);
+    lib_test_assert(MidiSetRunning(FALSE) == LIB_STATUS_OK);
+    sent = 0;
+    lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && sent == 33);
+    { const lib_u8 held[] = {0x9f,127,126}; expect(32, held, 3); }
     /* Every channel status and every unfinished prefix survive a new lifetime. */
     for (lib_u32 status = 0x80; status < 0xf0; ++status) {
         lib_u32 count = channel_lengths[(status - 0x80) / 16];
