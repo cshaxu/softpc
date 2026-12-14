@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T104 S5 x86-ibmpc active. [Ordered review](../etc/evidence/softpc/m9-t104-s5.md) covers 10/20 paths.
+M9 T104 S5 x86-ibmpc active. [Ordered review](../etc/evidence/softpc/m9-t104-s5.md) covers 20/20 paths.
 
 ## M9 T104 S5 Packet
 
