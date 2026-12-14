@@ -29,10 +29,34 @@ function(shared_register_test corpus source)
     set(${list_name} "${${list_name}}" PARENT_SCOPE)
 endfunction()
 
+# Both the source check (inactive configurations) and the configured targets
+# (expanded variables and registration helpers) use this dependency policy.
+function(shared_check_test_links corpus links)
+    set(outer "app-|softpc")
+    if(corpus STREQUAL "lib")
+        string(APPEND outer "|emulator-|x86-")
+    elseif(corpus STREQUAL "emulator")
+        string(APPEND outer "|x86-")
+    elseif(corpus STREQUAL "x86-debug")
+        string(APPEND outer "|x86-ibmpc-")
+    endif()
+    string(TOLOWER "${links}" links)
+    if(links MATCHES "(^|[ \t\r\n;(:>,\"])(${outer})[a-z0-9_-]*")
+        message(FATAL_ERROR "Outward test link in ${corpus}: ${CMAKE_MATCH_0}")
+    endif()
+endfunction()
+
 # Explicit script/verifier registrations share the same public contract as
 # smoke registrations.  Check it during configure so a missing owner label
 # cannot silently weaken selection in either standalone or embedded builds.
 function(shared_verify_test_registration corpus)
+    get_property(targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(target IN LISTS targets)
+        foreach(property IN ITEMS LINK_LIBRARIES INTERFACE_LINK_LIBRARIES)
+            get_property(links TARGET "${target}" PROPERTY "${property}")
+            shared_check_test_links("${corpus}" "${links}")
+        endforeach()
+    endforeach()
     get_property(registered_tests DIRECTORY PROPERTY TESTS)
     foreach(test_name IN LISTS registered_tests)
         if(NOT test_name MATCHES "^${corpus}[.]")

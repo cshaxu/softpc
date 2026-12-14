@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T104 S6 P3 shared include and fixture checks are active.
+M9 T104 S6 P4 shared test link checks are verified.
 
 ## M9 T104 S6 Packet
 
@@ -41,6 +41,19 @@ stale package rejection, 185 units, 15 integrations and 17 checks.
 Both publications match SHA-256
 `6045505c0561abaa1b7e528389ea877412aa4e438ea99efb24be3478a9e82020`.
 
+P3 checked literal includes, private implementation ownership and fixture
+boundaries. Four negative inputs became .in templates. Same-owner white-box
+units and same-layer integration composition remain covered. Cached x86
+build, repeat build, stale EXE rejection, 185 units, 15 integrations and
+17 checks passed. Both publications matched SHA-256
+828e7f3cf96b2c6621b417e612fcdf2c859bdfb3aa8544d9ee93989fc76f6759.
+
+P4 checks direct and expanded test links with a common layer policy.
+Mixed case, quoted targets, App links and indirect references have controls.
+Cached x86 build, repeat build, stale EXE rejection, 185 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+1f7a200e60863d266e28aaefb2c82a64ee728768ade6444fad2269601fe483e0.
+
 ## Current Technical Baseline
 
 T104 qualified the Windows x86 release at a18ee906 across all four shared components.
@@ -63,4 +76,3 @@ remains at 818 effective sites and 4952 lines in 84 paths.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
-828e7f3cf96b2c6621b417e612fcdf2c859bdfb3aa8544d9ee93989fc76f6759.
