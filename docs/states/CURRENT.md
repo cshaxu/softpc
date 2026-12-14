@@ -2,11 +2,28 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T104.
+M9 T104 S2 emulator active. [Ordered review](../etc/evidence/softpc/m9-t104-s2.md) covers 10/51 paths.
 
-The owner accepted and closed [S1 Lib](../history/M9-T104-S1-lib.md) through P21.
-S2 Emulator is next in the [T104 plan](../proposals/m9-shared-component-simplification.md) and awaits admission.
+## M9 T104 S2 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner delegated execution through the end of T104 in proposal order. |
+| Objective | Unify session transitions, executor notifications, request completion and teardown. |
+| Non-goals | No outer component changes, NXVM edits, XP edits or new runtime paths. |
+| Reference Baseline | 98a18475 on main. Path order frozen at 39dd22cd. |
+| Candidate Proposal | [Shared component simplification](../proposals/m9-shared-component-simplification.md). |
+| Files And ABI Surface | src/emulator and test/emulator including manifests. Preserve public contracts and inward dependency order. |
+| Applicable Rules | Execution, documentation, architecture and coding rules, system architecture and source layout. |
+| Verification | Ten ordered paths per P, final remainder separately. Each P gets full cached x86 build, all units, integrations and checks, both publications, commit and push. |
+| Expected Markers | 51 ordered paths reviewed. No outward dependencies. |
+| Asset Needs | Implementation scratch under build/t104-s2 only, 2 GiB, one hour, 15 minutes without progress. Preserve user configuration and media. |
+| Reporting Requirements | Report CCN totals and peaks, line deltas, file restructuring, dependency changes and regression evidence. |
+| Stop Conditions | Isolate behavior changes, ownership regressions and dependency violations before delivery. |
+| Exit Criteria | Account for each path and verify production and test behavior, manifests, inward dependencies and qualification. |
+| Original Owner Request | 这样吧，请你自行设定目标，完成本T规定的所有任务。 |
+| Similar-Issue Sweep | Check all sibling handlers, failure paths and fixtures for duplicate decisions and missing checks. Unify session transitions, executor notifications, request completion and teardown. |
 
 ## Current Technical Baseline
 
