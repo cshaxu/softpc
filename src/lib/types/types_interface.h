@@ -80,12 +80,12 @@ static inline void *lib_memory_move(void *destination, const void *source,
     lib_size byte_count)
 { return memmove(destination, source, byte_count); }
 
+static inline lib_i32 lib_compare_sign(int result)
+{ return (result > 0) - (result < 0); }
+
 static inline lib_i32 lib_memory_compare(const void *left, const void *right,
     lib_size byte_count)
-{
-    int result = memcmp(left, right, byte_count);
-    return result < 0 ? -1 : result > 0 ? 1 : 0;
-}
+{ return lib_compare_sign(memcmp(left, right, byte_count)); }
 
 static inline const void *lib_memory_find(const void *bytes, lib_i32 value,
     lib_size byte_count)
@@ -95,17 +95,11 @@ static inline lib_size lib_text_length(const char *text)
 { return strlen(text); }
 
 static inline lib_i32 lib_text_compare(const char *left, const char *right)
-{
-    int result = strcmp(left, right);
-    return result < 0 ? -1 : result > 0 ? 1 : 0;
-}
+{ return lib_compare_sign(strcmp(left, right)); }
 
 static inline lib_i32 lib_text_compare_n(const char *left, const char *right,
     lib_size byte_count)
-{
-    int result = strncmp(left, right, byte_count);
-    return result < 0 ? -1 : result > 0 ? 1 : 0;
-}
+{ return lib_compare_sign(strncmp(left, right, byte_count)); }
 
 static inline char *lib_text_find_character(const char *text, lib_i32 value)
 { return (char *)strchr(text, (int)value); }
