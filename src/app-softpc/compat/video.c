@@ -26,13 +26,11 @@ int softpc_platform_presentation_is_graphics(void)
     return sc.ModeType == GRAPHICS;
 }
 
-int softpc_platform_presentation_state(lib_u32 *mode_type_out,
+void softpc_platform_presentation_state(lib_u32 *mode_type_out,
     lib_u32 *screen_state_out)
 {
-    if (mode_type_out == NULL || screen_state_out == NULL) return 0;
     *mode_type_out = (lib_u32)sc.ModeType;
     *screen_state_out = (lib_u32)sc.ScreenState;
-    return 1;
 }
 
 void softpc_platform_presentation_request_refresh(void)
@@ -70,8 +68,7 @@ int softpc_platform_presentation_text_extent(unsigned long *columns_out,
     unsigned long *rows_out)
 {
     extern int now_width, now_height;
-    if (columns_out == NULL || rows_out == NULL ||
-        get_display_disabled() || get_mode_change_required() ||
+    if (get_display_disabled() || get_mode_change_required() ||
         now_width <= 0 || now_height <= 0)
         return 0;
     /* textResize commits these dimensions for the selected text painter.
@@ -83,43 +80,35 @@ int softpc_platform_presentation_text_extent(unsigned long *columns_out,
 }
 
 int softpc_platform_presentation_fonts(lib_u8 *primary, lib_u8 *secondary,
-                                       unsigned long *height_out, unsigned long *attribute_select_out)
+                                       lib_u32 *height_out, lib_u32 *attribute_select_out)
 {
     static const unsigned long font_offsets[8] = {
         0u, 0x4000u, 0x8000u, 0xc000u, 0x2000u, 0x6000u, 0xa000u, 0xe000u};
     unsigned long height;
-    unsigned long font;
-    unsigned long character;
+    unsigned long character, bank;
+    lib_u8 *fonts[] = {primary, secondary};
+    unsigned long indices[2];
 
-    unsigned long secondary_font;
-
-    if (primary == NULL || secondary == NULL || height_out == NULL ||
-        attribute_select_out == NULL || EGA_planes == NULL)
-        return 0;
+    if (EGA_planes == NULL) return 0;
     height = get_char_height();
-    font = (unsigned long)get_prim_font_index() & 7u;
-    secondary_font = (unsigned long)get_sec_font_index() & 7u;
-    lib_memory_set(primary, 0, 256u * FONT_MAX_HEIGHT);
-    lib_memory_set(secondary, 0, 256u * FONT_MAX_HEIGHT);
+    indices[0] = get_prim_font_index() & 7u;
+    indices[1] = get_sec_font_index() & 7u;
     *height_out = height;
     *attribute_select_out = get_attrib_font_select() ? 1u : 0u;
     /* Preserve unsupported metadata for the receiving frame validator. No
        glyph may be copied beyond the fixed destination bank. Zero means the
        existing default height, not an unsupported font. */
-    if (height > FONT_MAX_HEIGHT) return 1;
     if (height == 0u) height = 16u;
-    for (character = 0u; character < 256u; ++character)
-    {
-        unsigned long row;
-        byte *source = EGA_planes + FONT_BASE_ADDR + (font_offsets[font] << 2) +
-                       ((unsigned long)FONT_MAX_HEIGHT * character << 2);
-        byte *secondary_source = EGA_planes + FONT_BASE_ADDR +
-                                 (font_offsets[secondary_font] << 2) +
-                                 ((unsigned long)FONT_MAX_HEIGHT * character << 2);
-        for (row = 0u; row < height; ++row)
-        {
-            primary[character * FONT_MAX_HEIGHT + row] = source[row << 2];
-            secondary[character * FONT_MAX_HEIGHT + row] = secondary_source[row << 2];
+    for (bank = 0; bank < 2; ++bank) {
+        byte *source = EGA_planes + FONT_BASE_ADDR + (font_offsets[indices[bank]] << 2);
+        lib_memory_set(fonts[bank], 0, 256u * FONT_MAX_HEIGHT);
+        if (height > FONT_MAX_HEIGHT) continue;
+        for (character = 0; character < 256; ++character) {
+            unsigned long row;
+            for (row = 0; row < height; ++row) {
+                unsigned long index = character * FONT_MAX_HEIGHT + row;
+                fonts[bank][index] = source[index << 2];
+            }
         }
     }
     return 1;
@@ -127,19 +116,22 @@ int softpc_platform_presentation_fonts(lib_u8 *primary, lib_u8 *secondary,
 
 int softpc_platform_video_buffers_init(void)
 {
-    (void)softpc_standalone_dib_init();
+    if (!softpc_standalone_dib_init()) return 0;
     host_init_screen();
     return video_copy != NULL && EGA_planes != NULL && DAC != NULL;
 }
+
+_Static_assert(SOFTPC_DEVICE_VIDEO_PLANE_BYTES == 4u * EGA_PLANE_SIZE,
+    "Archive must contain all four video planes");
+_Static_assert(SOFTPC_DEVICE_VIDEO_DAC_COUNT == VGA_DAC_SIZE,
+    "Archive must contain the hardware palette");
 
 int softpc_device_snapshot_capture_video_memory(
     softpc_device_video_memory_state *state)
 {
     unsigned long index;
 
-    if (state == NULL || EGA_planes == NULL || DAC == NULL ||
-        sizeof(state->plane) != 4u * EGA_PLANE_SIZE ||
-        SOFTPC_DEVICE_VIDEO_DAC_COUNT != VGA_DAC_SIZE)
+    if (EGA_planes == NULL || DAC == NULL)
         return 0;
     lib_memory_copy(state->plane, EGA_planes, sizeof(state->plane));
     for (index = 0u; index < SOFTPC_DEVICE_VIDEO_DAC_COUNT; ++index) {
@@ -155,10 +147,7 @@ int softpc_device_snapshot_restore_video_memory(
 {
     unsigned long index;
 
-    if (state == NULL || EGA_planes == NULL || DAC == NULL ||
-        !softpc_standalone_dib_init() ||
-        sizeof(state->plane) != 4u * EGA_PLANE_SIZE ||
-        SOFTPC_DEVICE_VIDEO_DAC_COUNT != VGA_DAC_SIZE)
+    if (EGA_planes == NULL || DAC == NULL)
         return 0;
     lib_memory_copy(EGA_planes, state->plane, sizeof(state->plane));
     for (index = 0u; index < SOFTPC_DEVICE_VIDEO_DAC_COUNT; ++index) {

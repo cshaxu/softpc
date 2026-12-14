@@ -660,12 +660,12 @@ static void check_watch_combinations(softpc_machine *machine)
                 .operation = enabled[kind] ? X86_DEBUG_SET_WATCH : X86_DEBUG_CLEAR_WATCH,
                 .watch_kind = kind, .address = addresses[kind] };
             for (unsigned repeat = 0u; repeat < 2u; ++repeat) {
-                assert(softpc_machine_debug(machine, &state, &request, &result) == LIB_STATUS_OK);
+                assert(softpc_machine_debug(&state, &request, &result) == LIB_STATUS_OK);
                 assert(result.enabled == enabled[kind] && result.value == addresses[kind]);
                 for (unsigned other = 0u; other < 3u; ++other) {
                     const x86_debug_request query = {
                         .operation = X86_DEBUG_GET_WATCH, .watch_kind = other };
-                    assert(softpc_machine_debug(machine, &state, &query, &result) == LIB_STATUS_OK);
+                    assert(softpc_machine_debug(&state, &query, &result) == LIB_STATUS_OK);
                     assert(result.enabled == enabled[other] && result.value == addresses[other]);
                 }
             }
@@ -674,7 +674,7 @@ static void check_watch_combinations(softpc_machine *machine)
     for (int invalid = -1; invalid <= 3; invalid += 4) {
         const x86_debug_request request = {
             .operation = X86_DEBUG_SET_WATCH, .watch_kind = (x86_debug_watch_kind)invalid };
-        assert(softpc_machine_debug(machine, &state, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
+        assert(softpc_machine_debug(&state, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
     }
 }
 

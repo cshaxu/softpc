@@ -287,9 +287,6 @@ softpc_device_archive *archive;
 
 /* The supported x86 host stores fixed-width integer fields in wire order.
  * Transfer named fields only, never structure padding or host pointers. */
-#if __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
-#error SoftPC device snapshots require a little-endian host
-#endif
 typedef struct softpc_device_wire_field {
     lib_size offset, bytes;
 } softpc_device_wire_field;

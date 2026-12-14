@@ -111,3 +111,30 @@ Batch including companion paths: total CCN 732 to 679. Source and test +169/-328
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `7f571fc0f1a9d2189d8a48e6d2ef3a2548f2593c63aa76e8eda74fc30790e6f7`.
+
+## P6 files 41 to 50
+
+The UART replay buffer has no enqueue path. Restored input drains before file input. File handles, paths and offsets stay outside the serialized value. The register archive and device archive share the same little-endian stream contract. Cross-process saves and loads exercise both directions against P5.
+
+V7 clipping retains the source mask origin while storing only the visible background. DIB replacement invalidates the saved generation. Both font banks share row selection. The driver checks machine availability before debug dispatch. Execution fixtures and the machine tests pass the embedded state and result directly.
+
+Batch including companion paths: total CCN 867 to 809. Source and test +222/-396. Cumulative CCN 5946 to 5626.
+- `src/app-softpc/compat/devices/archive.c` 16/94/20 to 16/94/20.
+- `src/app-softpc/compat/platform.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/compat/serial.c` 16/74/17 to 16/62/17.
+- `src/app-softpc/compat/snapshot_stream.c` 10/32/5 to 10/18/4.
+- `src/app-softpc/compat/snapshot_stream.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/compat/v7_pointer.c` 2/30/23 to 2/17/13.
+- `src/app-softpc/compat/video.c` 11/54/11 to 11/41/8.
+- `src/app-softpc/machine/debug.c` 8/92/42 to 10/86/30.
+- `src/app-softpc/machine/debug.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/machine/driver.c` 24/138/26 to 24/139/26.
+- `src/app-softpc/machine/machine.c` 27/177/24 to 27/176/24.
+- `test/app-softpc/fixture_execution.h` 2/5/3 to 2/5/3.
+- `test/app-softpc/machine/machine_smoke.c` 63/100/10 to 63/100/10.
+- `test/app-softpc/softpc.new/base/ccpu386/tss_debug_smoke.c` 10/71/19 to 10/71/19.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `b9b51d163265323c5af556f6f39dc03e05fe088fb570a1b1ec8284338f0ee264`.

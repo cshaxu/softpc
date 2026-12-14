@@ -194,7 +194,7 @@ static void change_instruction(void *context)
     softpc_test_execution *execution = context;
     x86_debug_request request = { .operation = X86_DEBUG_GET_EXECUTION_RESULT };
     x86_debug_response response;
-    assert(softpc_machine_debug(execution->machine, &execution->debug,
+    assert(softpc_machine_debug(&execution->debug,
         &request, &response) == LIB_STATUS_OK);
     if (!response.enabled) return;
     if (c_getEIP() != 0x7000) {
@@ -205,16 +205,16 @@ static void change_instruction(void *context)
     request.operation = X86_DEBUG_WRITE_REGISTER;
     request.register_id = X86_DEBUG_EIP;
     request.address = 0x7100;
-    assert(softpc_machine_debug(execution->machine, &execution->debug,
+    assert(softpc_machine_debug(&execution->debug,
         &request, &response) == LIB_STATUS_OK);
     request.register_id = X86_DEBUG_EFLAGS;
     request.address = 0x102;
-    assert(softpc_machine_debug(execution->machine, &execution->debug,
+    assert(softpc_machine_debug(&execution->debug,
         &request, &response) == LIB_STATUS_OK);
     request.operation = X86_DEBUG_SET_EXECUTION_PLAN;
     request.execution_kind = X86_DEBUG_EXECUTION_TRACE;
     request.instruction_count = 1;
-    assert(softpc_machine_debug(execution->machine, &execution->debug,
+    assert(softpc_machine_debug(&execution->debug,
         &request, &response) == LIB_STATUS_OK);
     softpc_debug_bind(&execution->debug);
 }
@@ -235,7 +235,7 @@ static int debug_refetch(softpc_machine *machine)
     lib_memory_copy(c_GetPhyAdd(0x7100), code, sizeof(code));
     lib_memory_copy(c_GetPhyAdd(0x7400), code + 1, 3);
     deliveries = first_ip = 0;
-    assert(softpc_machine_debug(machine, &execution.debug, &request, &response) == LIB_STATUS_OK);
+    assert(softpc_machine_debug(&execution.debug, &request, &response) == LIB_STATUS_OK);
     softpc_debug_bind(&execution.debug);
     softpc_machine_set_executor_callback(machine, change_instruction, &execution);
     assert(softpc_machine_run(machine) == SOFTPC_MACHINE_OK);

@@ -17,7 +17,7 @@ typedef struct softpc_debug_state {
 } softpc_debug_state;
 
 void softpc_debug_bind(softpc_debug_state *state);
-lib_status softpc_machine_debug(softpc_machine *machine, softpc_debug_state *state,
+lib_status softpc_machine_debug(softpc_debug_state *state,
     const x86_debug_request *request,
     x86_debug_response *result);
 

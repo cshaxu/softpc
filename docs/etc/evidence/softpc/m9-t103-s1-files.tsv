@@ -39,22 +39,22 @@ order	path	entry	review	current	batch	disposition
 38	src/app-softpc/compat/sb_midi.c	10/59/12	10/59/12	11/58/12	P5	One observation of external gain changes on gain update and close. Keep cancellable waits outside the publication lock, including stale cancellation retry.
 39	src/app-softpc/compat/sb_midi.h	0/0/0	0/0/0	0/0/0	P5	Executor owns submission. Guarded cancel and sticky failure have separate callers. Preserve complete-message and optional volume contracts.
 40	src/app-softpc/compat/sb_pcm.c	8/26/7	8/26/7	8/26/7	P5	Retain 512-frame conversion bound, accepted prefix and cleanup precedence. PCM status requires INVALID_STATE before open and after close. Native stream APIs have different null contracts.
-41	src/app-softpc/compat/sb_pcm.h	0/0/0	-	0/0/0	-	pending
-42	src/app-softpc/compat/serial.c	16/74/17	-	16/74/17	-	pending
-43	src/app-softpc/compat/snapshot_stream.c	10/32/5	-	10/32/5	-	pending
-44	src/app-softpc/compat/snapshot_stream.h	0/0/0	-	0/0/0	-	pending
-45	src/app-softpc/compat/speaker_port.h	0/0/0	-	0/0/0	-	pending
-46	src/app-softpc/compat/system/error.h	0/0/0	-	0/0/0	-	pending
-47	src/app-softpc/compat/v7_pointer.c	2/30/23	-	2/30/23	-	pending
-48	src/app-softpc/compat/video.c	11/54/11	-	11/54/11	-	pending
-49	src/app-softpc/machine/debug.c	8/92/42	-	8/92/42	-	pending
-50	src/app-softpc/machine/debug.h	0/0/0	-	0/0/0	-	pending
+41	src/app-softpc/compat/sb_pcm.h	0/0/0	0/0/0	0/0/0	P6	Distinct DSP and PC speaker wake and close contracts. Keep mute separate.
+42	src/app-softpc/compat/serial.c	16/74/17	16/74/17	16/62/17	P6	Separate replayable UART state from native endpoints. Compact unread bytes at capture and validate all ports before restore. Only restored bytes enter RX.
+43	src/app-softpc/compat/snapshot_stream.c	10/32/5	10/32/5	10/18/4	P6	Use one bounded byte transfer for each fixed-width field or register array. Preserve wire order without structure padding.
+44	src/app-softpc/compat/snapshot_stream.h	0/0/0	0/0/0	0/0/0	P6	Enforce little-endian storage at the common stream boundary.
+45	src/app-softpc/compat/speaker_port.h	0/0/0	0/0/0	0/0/0	P6	Executor owns speaker port access. Legacy lock hooks need no worker mutex.
+46	src/app-softpc/compat/system/error.h	0/0/0	0/0/0	0/0/0	P6	Overlay selects the original error enum through its own guard.
+47	src/app-softpc/compat/v7_pointer.c	2/30/23	2/30/23	2/17/13	P6	Clip once before narrowing coordinates. Preserve one visible background rectangle tied to DIB generation.
+48	src/app-softpc/compat/video.c	11/54/11	11/54/11	11/41/8	P6	Unify font copying and frame metadata. Verify DAC and plane storage sizes at compile time. Machine owns public pointer checks.
+49	src/app-softpc/machine/debug.c	8/92/42	8/92/42	10/86/30	P6	One plan reset and update, one real-mode address calculation. Keep selector and mode validation.
+50	src/app-softpc/machine/debug.h	0/0/0	0/0/0	0/0/0	P6	Remove unused machine argument from internal debug API. Driver owns availability.
 51	src/app-softpc/machine/debug_memory.c	1/17/17	-	1/17/17	-	pending
-52	src/app-softpc/machine/driver.c	24/138/26	-	24/138/26	-	pending
+52	src/app-softpc/machine/driver.c	24/138/26	-	24/139/26	-	pending
 53	src/app-softpc/machine/driver.h	0/0/0	-	0/0/0	-	pending
 54	src/app-softpc/machine/input.c	2/61/54	-	2/61/54	-	pending
 55	src/app-softpc/machine/input.h	0/0/0	-	0/0/0	-	pending
-56	src/app-softpc/machine/machine.c	27/177/24	-	27/177/24	-	pending
+56	src/app-softpc/machine/machine.c	27/177/24	-	27/176/24	-	pending
 57	src/app-softpc/machine/machine.h	0/0/0	-	0/0/0	-	pending
 58	src/app-softpc/machine/snapshot.c	3/14/7	-	3/14/7	-	pending
 59	src/app-softpc/machine/snapshot.h	0/0/0	-	0/0/0	-	pending

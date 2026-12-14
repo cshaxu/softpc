@@ -34,7 +34,7 @@ has 818 effective U0 sites and 4952 lines in 84 paths. Preserve the
 existing projection and the single-owner architecture. See the
 [ordered S1 ledger](../etc/evidence/softpc/m9-t103-s1-files.tsv).
 
-S1 review progress through [P5](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 40/134 files.
+S1 review progress through [P6](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 50/134 files.
 
 ## Recent M9 Closures
 

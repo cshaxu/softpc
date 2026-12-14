@@ -19,63 +19,26 @@
 
 #include "lib/storage/file_interface.h"
 
-#define SOFTPC_COM_PORTS 4
-#define SOFTPC_COM_QUEUE_SIZE 256
 #define SOFTPC_COM_OUTPUT_PATH_MAX 1024
 
-typedef struct {
-    UTINY rx[SOFTPC_COM_QUEUE_SIZE];
-    unsigned int rx_head;
-    unsigned int rx_tail;
-    unsigned int rx_count;
-    unsigned int tx_count;
-    int baud;
-    int data_bits;
-    int stop_bits;
-    int parity;
-    int break_enabled;
-    int dtr;
-    int rts;
-    int opened;
-    int xon_enabled;
-    int modem;
-    half_word last_msr;
+static softpc_device_serial_host_state serial;
+static struct {
     lib_storage_file_writer *output;
-    char output_path[SOFTPC_COM_OUTPUT_PATH_MAX];
-} HOST_COM;
+    char path[SOFTPC_COM_OUTPUT_PATH_MAX];
+    unsigned consumed;
+} endpoints[SOFTPC_DEVICE_SERIAL_PORT_COUNT];
 
-static HOST_COM host_com[SOFTPC_COM_PORTS];
-
-/* The configured file endpoint is outside machine state.  The remaining
- * standalone carrier is finite virtual state and can be copied semantically. */
 int softpc_device_snapshot_capture_serial_host(
     softpc_device_serial_host_state *state)
 {
-    int adapter, index;
-    HOST_COM *port;
-    if (state == NULL) return FALSE;
-    for (adapter = 0; adapter < SOFTPC_COM_PORTS; ++adapter) {
-        port = &host_com[adapter];
-        if (port->output_path[0] != '\0' || port->rx_count > SOFTPC_COM_QUEUE_SIZE)
-            return FALSE;
-        for (index = 0; index < (int)port->rx_count; ++index)
-            state->port[adapter].rx[index] = port->rx[(port->rx_tail + index) %
-                SOFTPC_COM_QUEUE_SIZE];
-        for (; index < SOFTPC_COM_QUEUE_SIZE; ++index)
-            state->port[adapter].rx[index] = 0;
-        state->port[adapter].rx_count = port->rx_count;
-        state->port[adapter].tx_count = port->tx_count;
-        state->port[adapter].baud = port->baud;
-        state->port[adapter].data_bits = port->data_bits;
-        state->port[adapter].stop_bits = port->stop_bits;
-        state->port[adapter].parity = port->parity;
-        state->port[adapter].break_enabled = port->break_enabled;
-        state->port[adapter].dtr = port->dtr;
-        state->port[adapter].rts = port->rts;
-        state->port[adapter].opened = port->opened;
-        state->port[adapter].xon_enabled = port->xon_enabled;
-        state->port[adapter].modem = port->modem;
-        state->port[adapter].last_msr = port->last_msr;
+    int adapter;
+    for (adapter = 0; adapter < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++adapter) {
+        softpc_device_serial_host_port_state *port = &state->port[adapter];
+        if (endpoints[adapter].path[0] || endpoints[adapter].output) return FALSE;
+        *port = serial.port[adapter];
+        /* Receive data is installed in order on restore and only consumed. */
+        lib_memory_move(port->rx, port->rx + endpoints[adapter].consumed, port->rx_count);
+        lib_memory_set(port->rx + port->rx_count, 0, sizeof(port->rx) - port->rx_count);
     }
     return TRUE;
 }
@@ -83,64 +46,41 @@ int softpc_device_snapshot_capture_serial_host(
 int softpc_device_snapshot_restore_serial_host(
     const softpc_device_serial_host_state *state)
 {
-    int adapter, index;
-    HOST_COM *port;
-    if (state == NULL) return FALSE;
-    for (adapter = 0; adapter < SOFTPC_COM_PORTS; ++adapter) {
-        port = &host_com[adapter];
-        if (port->output_path[0] != '\0' ||
-            state->port[adapter].rx_count > SOFTPC_COM_QUEUE_SIZE)
-            return FALSE;
-        port->rx_head = state->port[adapter].rx_count % SOFTPC_COM_QUEUE_SIZE;
-        port->rx_tail = 0;
-        port->rx_count = state->port[adapter].rx_count;
-        for (index = 0; index < SOFTPC_COM_QUEUE_SIZE; ++index)
-            port->rx[index] = state->port[adapter].rx[index];
-        port->tx_count = state->port[adapter].tx_count;
-        port->baud = state->port[adapter].baud;
-        port->data_bits = state->port[adapter].data_bits;
-        port->stop_bits = state->port[adapter].stop_bits;
-        port->parity = state->port[adapter].parity;
-        port->break_enabled = state->port[adapter].break_enabled;
-        port->dtr = state->port[adapter].dtr;
-        port->rts = state->port[adapter].rts;
-        port->opened = state->port[adapter].opened;
-        port->xon_enabled = state->port[adapter].xon_enabled;
-        port->modem = state->port[adapter].modem;
-        port->last_msr = state->port[adapter].last_msr;
-    }
+    int adapter;
+    for (adapter = 0; adapter < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++adapter)
+        if (endpoints[adapter].path[0] || endpoints[adapter].output ||
+            state->port[adapter].rx_count > SOFTPC_DEVICE_SERIAL_RX_COUNT) return FALSE;
+    serial = *state;
+    for (adapter = 0; adapter < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++adapter)
+        endpoints[adapter].consumed = 0;
     return TRUE;
 }
 
-static HOST_COM *host_com_port(int adapter)
+static softpc_device_serial_host_port_state *host_com_port(int adapter)
 {
-    if (adapter < 0 || adapter >= SOFTPC_COM_PORTS) return 0;
-    return &host_com[adapter];
+    if ((unsigned)adapter >= SOFTPC_DEVICE_SERIAL_PORT_COUNT) return NULL;
+    return &serial.port[adapter];
 }
 
 int softpc_host_com_set_output_path(int adapter, const char *path)
 {
-    HOST_COM *port = host_com_port(adapter);
+    softpc_device_serial_host_port_state *port = host_com_port(adapter);
     lib_size length;
     if (port == 0) return FALSE;
-    if (path == 0) {
-        port->output_path[0] = '\0';
-        return TRUE;
-    }
+    if (path == NULL) path = "";
     length = lib_text_length(path);
-    if (length >= sizeof(port->output_path)) return FALSE;
-    lib_memory_copy(port->output_path, path, length + 1u);
+    if (length >= sizeof(endpoints[adapter].path)) return FALSE;
+    lib_memory_copy(endpoints[adapter].path, path, length + 1u);
     return TRUE;
 }
 
 void host_com_init(adapter)
 int adapter;
 {
-    HOST_COM *port = host_com_port(adapter);
+    softpc_device_serial_host_port_state *port = host_com_port(adapter);
     if (port != 0) {
         port->opened = FALSE;
-        port->rx_head = 0;
-        port->rx_tail = 0;
+        endpoints[adapter].consumed = 0;
         port->rx_count = 0;
         port->tx_count = 0;
     }
@@ -149,11 +89,11 @@ int adapter;
 int host_com_open(adapter)
 int adapter;
 {
-    HOST_COM *port = host_com_port(adapter);
+    softpc_device_serial_host_port_state *port = host_com_port(adapter);
     if (port == 0) return FALSE;
-    if (port->output_path[0] != '\0' && port->output == 0) {
-        if (lib_storage_file_writer_open(port->output_path,
-                LIB_STORAGE_FILE_WRITER_APPEND, &port->output) != LIB_STATUS_OK)
+    if (endpoints[adapter].path[0] != '\0' && endpoints[adapter].output == 0) {
+        if (lib_storage_file_writer_open(endpoints[adapter].path,
+                LIB_STORAGE_FILE_WRITER_APPEND, &endpoints[adapter].output) != LIB_STATUS_OK)
             return FALSE;
     }
     port->opened = TRUE;
@@ -163,10 +103,9 @@ int adapter;
 void host_com_reset(adapter)
 int adapter;
 {
-    HOST_COM *port = host_com_port(adapter);
+    softpc_device_serial_host_port_state *port = host_com_port(adapter);
     if (port == 0) return;
-    port->rx_head = 0;
-    port->rx_tail = 0;
+    endpoints[adapter].consumed = 0;
     port->rx_count = 0;
     port->tx_count = 0;
     port->baud = HOST_COM_B9600;
@@ -185,15 +124,14 @@ int adapter;
 void host_com_close(adapter)
 int adapter;
 {
-    HOST_COM *port = host_com_port(adapter);
+    softpc_device_serial_host_port_state *port = host_com_port(adapter);
     if (port == 0) return;
     port->opened = FALSE;
-    if (port->output != 0) {
-        (void)lib_storage_file_writer_close(port->output);
-        port->output = 0;
+    if (endpoints[adapter].output != 0) {
+        (void)lib_storage_file_writer_close(endpoints[adapter].output);
+        endpoints[adapter].output = 0;
     }
-    port->rx_head = 0;
-    port->rx_tail = 0;
+    endpoints[adapter].consumed = 0;
     port->rx_count = 0;
     port->tx_count = 0;
 }
@@ -201,7 +139,7 @@ int adapter;
 void host_com_close_all(void)
 {
     int adapter;
-    for (adapter = 0; adapter < SOFTPC_COM_PORTS; ++adapter)
+    for (adapter = 0; adapter < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++adapter)
         host_com_close(adapter);
 }
 
@@ -218,35 +156,30 @@ int adapter;
 UTINY *value;
 int *error_mask;
 {
-    HOST_COM *port = host_com_port(adapter);
-    if (value != 0) *value = 0;
-    if (error_mask != 0) *error_mask = HOST_COM_NO_DATA;
-    if (port == 0 || port->rx_count == 0) return;
-    if (value != 0) *value = port->rx[port->rx_tail];
-    port->rx_tail = (port->rx_tail + 1u) % SOFTPC_COM_QUEUE_SIZE;
+    softpc_device_serial_host_port_state *port = host_com_port(adapter);
+    if (port == NULL || port->rx_count == 0) {
+        *value = 0;
+        *error_mask = HOST_COM_NO_DATA;
+        return;
+    }
+    *value = port->rx[endpoints[adapter].consumed++];
     --port->rx_count;
-    if (error_mask != 0) *error_mask = 0;
+    *error_mask = 0;
 }
 
 void host_com_write(adapter, value)
 int adapter;
 char value;
 {
-    HOST_COM *port = host_com_port(adapter);
-    /* The historical controller opened a product-host endpoint only when an
-       application touched UART line control.  The detached build instead
-       opens a configured synchronous output endpoint at its first original
-       transmit callback. */
-    if (port == 0) return;
-    if ((!port->opened || (port->output_path[0] != '\0' &&
-        port->output == 0)) && !host_com_open(adapter)) return;
-    if (port->output != 0) {
-        if (lib_storage_file_writer_write(port->output, &value, 1u) != LIB_STATUS_OK ||
-            lib_storage_file_writer_flush(port->output) != LIB_STATUS_OK) return;
+    softpc_device_serial_host_port_state *port = host_com_port(adapter);
+    if (!host_com_open(adapter)) return;
+    if (endpoints[adapter].output != 0) {
+        if (lib_storage_file_writer_write(endpoints[adapter].output, &value, 1u) != LIB_STATUS_OK ||
+            lib_storage_file_writer_flush(endpoints[adapter].output) != LIB_STATUS_OK) return;
     }
     /* nt_com.c's WriteFile exit is a successful virtual sink here.  Keep a
        bounded accounting value so FLUSH and close retain original meaning. */
-    if (port->tx_count != SOFTPC_COM_QUEUE_SIZE) ++port->tx_count;
+    if (port->tx_count != SOFTPC_DEVICE_SERIAL_RX_COUNT) ++port->tx_count;
 }
 
 void host_com_ioctl(adapter, request, argument)
@@ -254,7 +187,7 @@ int adapter;
 int request;
 lib_iptr argument;
 {
-    HOST_COM *port = host_com_port(adapter);
+    softpc_device_serial_host_port_state *port = host_com_port(adapter);
     if (port == 0) return;
     switch (request) {
     case HOST_COM_SBRK: port->break_enabled = TRUE; break;
@@ -281,7 +214,7 @@ void host_com_xon_change(host_id, apply)
 IU8 host_id;
 IBOOL apply;
 {
-    HOST_COM *port = host_com_port((int)host_id);
+    softpc_device_serial_host_port_state *port = host_com_port((int)host_id);
     if (port != 0) port->xon_enabled = apply != 0;
 }
 
@@ -297,6 +230,6 @@ void host_com_msr_callback(adapter, status)
 int adapter;
 half_word status;
 {
-    HOST_COM *port = host_com_port(adapter);
+    softpc_device_serial_host_port_state *port = host_com_port(adapter);
     if (port != 0) port->last_msr = status;
 }

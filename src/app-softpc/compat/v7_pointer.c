@@ -23,17 +23,12 @@
 #define SOFTPC_V7_POINTER_MASK_SIZE \
     (SOFTPC_V7_POINTER_HEIGHT * SOFTPC_V7_POINTER_MASK_BYTES_PER_ROW)
 
-static unsigned char softpc_v7_pointer_background[
-    SOFTPC_V7_POINTER_WIDTH * SOFTPC_V7_POINTER_HEIGHT];
-static unsigned long softpc_v7_pointer_background_width;
-static unsigned long softpc_v7_pointer_background_height;
-static unsigned long softpc_v7_pointer_background_generation;
-static long softpc_v7_pointer_left;
-static long softpc_v7_pointer_top;
-static long softpc_v7_pointer_right;
-static long softpc_v7_pointer_bottom;
-static int softpc_v7_pointer_visible;
-
+static struct {
+    unsigned char background[SOFTPC_V7_POINTER_HEIGHT][SOFTPC_V7_POINTER_WIDTH];
+    SMALL_RECT rect;
+    unsigned long generation;
+    int visible;
+} pointer;
 
 static void softpc_v7_pointer_clear(x, y)
 word x;
@@ -49,31 +44,18 @@ word y;
 
     UNUSED(x);
     UNUSED(y);
-    if (!softpc_v7_pointer_visible || softpc_v7_pointer_background_generation !=
-            softpc_standalone_dib_generation() ||
-        !softpc_standalone_dib_surface(&surface, &info, &width, &height) ||
-        width != softpc_v7_pointer_background_width ||
-        height != softpc_v7_pointer_background_height)
-    {
-        softpc_v7_pointer_visible = 0;
-        return;
-    }
+    if (!pointer.visible) return;
+    pointer.visible = 0;
+    /* Every rebind advances the generation, including same-size changes. */
+    if (pointer.generation != softpc_standalone_dib_generation()) return;
+    softpc_standalone_dib_surface(&surface, &info, &width, &height);
     pixels = (unsigned char *)surface;
     stride = (width + 3u) & ~3u;
-    for (row = softpc_v7_pointer_top; row <= softpc_v7_pointer_bottom; ++row)
-        lib_memory_copy(pixels + (unsigned long)row * stride + softpc_v7_pointer_left,
-            softpc_v7_pointer_background + (row - softpc_v7_pointer_top) *
-                SOFTPC_V7_POINTER_WIDTH,
-            (lib_size)(softpc_v7_pointer_right - softpc_v7_pointer_left + 1));
-    {
-        SMALL_RECT dirty;
-        dirty.Left = (SHORT)softpc_v7_pointer_left;
-        dirty.Top = (SHORT)softpc_v7_pointer_top;
-        dirty.Right = (SHORT)softpc_v7_pointer_right;
-        dirty.Bottom = (SHORT)softpc_v7_pointer_bottom;
-        (void)softpc_standalone_dib_damage(&dirty, FALSE);
-    }
-    softpc_v7_pointer_visible = 0;
+    for (row = pointer.rect.Top; row <= pointer.rect.Bottom; ++row)
+        lib_memory_copy(pixels + row * stride + pointer.rect.Left,
+            pointer.background[row - pointer.rect.Top],
+            pointer.rect.Right - pointer.rect.Left + 1);
+    (void)softpc_standalone_dib_damage(&pointer.rect, FALSE);
 }
 
 static void softpc_v7_pointer_paint(pattern, x, y)
@@ -88,9 +70,10 @@ word y;
     unsigned char *pixels;
     const unsigned char *cursor;
     unsigned long stride;
-    unsigned long row;
+    long row;
     long left = (long)x;
     long top = (long)y;
+    SMALL_RECT *rect = &pointer.rect;
 
     /* A V7 pattern occupies 256 physical bytes.  EGA_planes contains all
        four interleaved VGA planes, so this check also covers the one-MiB
@@ -98,76 +81,38 @@ word y;
     if (!softpc_standalone_dib_body_ready() ||
         EGA_planes == NULL || pattern > (4u * EGA_PLANE_SIZE) -
         (2u * SOFTPC_V7_POINTER_MASK_SIZE) ||
-        !softpc_standalone_dib_surface(&surface, &info, &width, &height) ||
-        width == 0u || height == 0u)
+        !softpc_standalone_dib_surface(&surface, &info, &width, &height))
         return;
 
     softpc_v7_pointer_clear(0, 0);
-    if (left >= (long)width || top >= (long)height ||
-        left + (long)SOFTPC_V7_POINTER_WIDTH <= 0 ||
-        top + (long)SOFTPC_V7_POINTER_HEIGHT <= 0)
-        return;
-
-    softpc_v7_pointer_left = left < 0 ? 0 : left;
-    softpc_v7_pointer_top = top < 0 ? 0 : top;
-    softpc_v7_pointer_right = left + (long)SOFTPC_V7_POINTER_WIDTH - 1;
-    if (softpc_v7_pointer_right >= (long)width)
-        softpc_v7_pointer_right = (long)width - 1;
-    softpc_v7_pointer_bottom = top + (long)SOFTPC_V7_POINTER_HEIGHT - 1;
-    if (softpc_v7_pointer_bottom >= (long)height)
-        softpc_v7_pointer_bottom = (long)height - 1;
-    softpc_v7_pointer_background_width = width;
-    softpc_v7_pointer_background_height = height;
-    softpc_v7_pointer_background_generation =
-        softpc_standalone_dib_generation();
+    /* Clip once. Pattern coordinates remain relative to the original
+       pointer, while saved pixels are relative to the visible rectangle. */
+    if (left >= (long)width || top >= (long)height) return;
+    rect->Left = (SHORT)max(0L, left);
+    rect->Top = (SHORT)max(0L, top);
+    rect->Right = (SHORT)(min((long)width, left + (long)SOFTPC_V7_POINTER_WIDTH) - 1);
+    rect->Bottom = (SHORT)(min((long)height, top + (long)SOFTPC_V7_POINTER_HEIGHT) - 1);
+    if (rect->Left > rect->Right || rect->Top > rect->Bottom) return;
+    pointer.generation = softpc_standalone_dib_generation();
     pixels = (unsigned char *)surface;
     cursor = EGA_planes + pattern;
     stride = (width + 3u) & ~3u;
-
-    for (row = 0u; row < SOFTPC_V7_POINTER_HEIGHT; ++row)
-    {
-        const unsigned char *screen_mask_bytes = cursor + row *
-            SOFTPC_V7_POINTER_MASK_BYTES_PER_ROW;
-        const unsigned char *xor_mask_bytes = cursor + SOFTPC_V7_POINTER_MASK_SIZE +
-            row * SOFTPC_V7_POINTER_MASK_BYTES_PER_ROW;
-        unsigned long column;
-        for (column = 0u; column < SOFTPC_V7_POINTER_WIDTH; ++column)
-        {
-            long pixel_x = left + (long)column;
-            long pixel_y = top + (long)row;
-            unsigned char screen_mask;
-            unsigned char cursor_mask;
-            unsigned char *pixel;
-            unsigned long saved;
-
-            if (pixel_x < softpc_v7_pointer_left ||
-                pixel_x > softpc_v7_pointer_right ||
-                pixel_y < softpc_v7_pointer_top ||
-                pixel_y > softpc_v7_pointer_bottom)
-                continue;
-            screen_mask = (unsigned char)((screen_mask_bytes[column >> 3u] >>
-                (7u - (column & 7u))) & 1u);
-            cursor_mask = (unsigned char)((xor_mask_bytes[column >> 3u] >>
-                (7u - (column & 7u))) & 1u);
-            pixel = pixels + (unsigned long)pixel_y * stride +
-                (unsigned long)pixel_x;
-            saved = (unsigned long)(pixel_y - softpc_v7_pointer_top) *
-                SOFTPC_V7_POINTER_WIDTH +
-                (unsigned long)(pixel_x - softpc_v7_pointer_left);
-            softpc_v7_pointer_background[saved] = *pixel;
-            *pixel = (unsigned char)((*pixel & (screen_mask ? 0xffu : 0u)) ^
-                (cursor_mask ? 0xffu : 0u));
+    for (row = rect->Top; row <= rect->Bottom; ++row) {
+        const unsigned char *mask = cursor + (row - top) * SOFTPC_V7_POINTER_MASK_BYTES_PER_ROW;
+        unsigned char *pixel = pixels + row * stride + rect->Left;
+        long col;
+        lib_memory_copy(pointer.background[row - rect->Top], pixel,
+            rect->Right - rect->Left + 1);
+        for (col = rect->Left; col <= rect->Right; ++col, ++pixel) {
+            unsigned bit = (unsigned)(col - left);
+            unsigned index = bit >> 3;
+            unsigned select = 0x80u >> (bit & 7u);
+            if (!(mask[index] & select)) *pixel = 0;
+            if (mask[SOFTPC_V7_POINTER_MASK_SIZE + index] & select) *pixel ^= 0xffu;
         }
     }
-    softpc_v7_pointer_visible = 1;
-    {
-        SMALL_RECT dirty;
-        dirty.Left = (SHORT)softpc_v7_pointer_left;
-        dirty.Top = (SHORT)softpc_v7_pointer_top;
-        dirty.Right = (SHORT)softpc_v7_pointer_right;
-        dirty.Bottom = (SHORT)softpc_v7_pointer_bottom;
-        (void)softpc_standalone_dib_damage(&dirty, FALSE);
-    }
+    pointer.visible = 1;
+    (void)softpc_standalone_dib_damage(rect, FALSE);
 }
 
 void (*paint_v7ptr)() = softpc_v7_pointer_paint;

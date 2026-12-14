@@ -395,7 +395,8 @@ int softpc_machine_presentation_state(const softpc_machine *machine,
 {
     if (machine == NULL || !machine->reset || mode_type_out == NULL ||
         screen_state_out == NULL) return 0;
-    return softpc_platform_presentation_state(mode_type_out, screen_state_out);
+    softpc_platform_presentation_state(mode_type_out, screen_state_out);
+    return 1;
 }
 
 int softpc_machine_presentation_take_dirty(const softpc_machine *machine,
@@ -467,16 +468,9 @@ int softpc_machine_presentation_fonts(const softpc_machine *machine,
     lib_u8 primary[256u * 32u], lib_u8 secondary[256u * 32u],
     lib_u32 *height_out, lib_u32 *attribute_select_out)
 {
-    unsigned long height;
-    unsigned long attribute_select;
-
-    if (machine == NULL || !machine->reset || primary == NULL ||
-        secondary == NULL || height_out == NULL || attribute_select_out == NULL ||
-        !softpc_platform_presentation_fonts(primary, secondary, &height,
-            &attribute_select)) return 0;
-    *height_out = (lib_u32)height;
-    *attribute_select_out = (lib_u32)attribute_select;
-    return 1;
+    return machine != NULL && machine->reset && primary != NULL &&
+        secondary != NULL && height_out != NULL && attribute_select_out != NULL &&
+        softpc_platform_presentation_fonts(primary, secondary, height_out, attribute_select_out);
 }
 
 softpc_machine_result softpc_machine_destroy(softpc_machine *machine)

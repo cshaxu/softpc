@@ -2,8 +2,6 @@
 #include "machine/debug.h"
 #include "compat/ccpu/abi.h"
 #include "compat/platform.h"
-#include "x86-debug/product/protocol_interface.h"
-
 
 extern void inb(unsigned short port, unsigned char *value);
 extern void outb(unsigned short port, unsigned char value);
@@ -63,12 +61,15 @@ static x86_debug_segment_snapshot softpc_debug_segment(
     value.type = ar & 15u;
     value.accessed = (ar & 1u) != 0u;
     value.executable = (ar & 8u) != 0u;
-    value.conform = value.executable && (ar & 4u) != 0u;
-    value.readable = value.executable && (ar & 2u) != 0u;
-    value.defsize = value.executable && (ar & 0x4000u) != 0u;
-    value.big = !value.executable && (ar & 0x4000u) != 0u;
-    value.expdown = !value.executable && (ar & 4u) != 0u;
-    value.writable = !value.executable && (ar & 2u) != 0u;
+    if (value.executable) {
+        value.conform = (ar & 4u) != 0u;
+        value.readable = (ar & 2u) != 0u;
+        value.defsize = (ar & 0x4000u) != 0u;
+    } else {
+        value.expdown = (ar & 4u) != 0u;
+        value.writable = (ar & 2u) != 0u;
+        value.big = (ar & 0x4000u) != 0u;
+    }
     return value;
 }
 
@@ -171,15 +172,41 @@ unsigned long softpc_host_debug_read(unsigned long address, unsigned long bytes,
     return data;
 }
 
-lib_status softpc_machine_debug(softpc_machine *machine, softpc_debug_state *state,
-    const x86_debug_request *request,
-    x86_debug_response *result)
+static lib_u32 real_address(const x86_debug_request *request)
+{
+    return ((lib_u32)request->segment << 4u) + request->offset;
+}
+
+static lib_status update_plan(softpc_debug_state *state,
+    const x86_debug_request *request)
+{
+    if (request->operation == X86_DEBUG_CLEAR_EXECUTION_PLAN) {
+        state->kind = X86_DEBUG_EXECUTION_NONE;
+    } else {
+        if (request->execution_kind < X86_DEBUG_EXECUTION_TRACE ||
+            request->execution_kind > X86_DEBUG_EXECUTION_BREAK_LINEAR ||
+            (request->execution_kind == X86_DEBUG_EXECUTION_TRACE &&
+                (request->instruction_count == 0u || request->instruction_count > UINT32_MAX)))
+            return LIB_STATUS_INVALID_ARGUMENT;
+        state->skip_first = (state->result_ready || state->skip_first) &&
+            state->stopped_address == c_getCS_BASE() + c_getEIP();
+        state->kind = request->execution_kind;
+        state->target_count = request->instruction_count;
+        state->address = request->execution_kind == X86_DEBUG_EXECUTION_BREAK_REAL ?
+            real_address(request) : request->address;
+    }
+    state->executed = 0u;
+    state->stop_pending = state->result_ready = LIB_FALSE;
+    state->observation = (x86_debug_observation){0};
+    return LIB_STATUS_OK;
+}
+
+lib_status softpc_machine_debug(softpc_debug_state *state,
+    const x86_debug_request *request, x86_debug_response *result)
 {
     lib_u32 address;
     lib_bool write;
-    if (machine == NULL || state == NULL || request == NULL || result == NULL ||
-        request->bytes > X86_DEBUG_BYTES)
-        return LIB_STATUS_INVALID_ARGUMENT;
+    if (request->bytes > X86_DEBUG_BYTES) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(result, 0, sizeof(*result));
     switch (request->operation) {
     case X86_DEBUG_READ_REGISTER:
@@ -225,7 +252,7 @@ lib_status softpc_machine_debug(softpc_machine *machine, softpc_debug_state *sta
     case X86_DEBUG_WRITE_LINEAR:
         address = request->operation == X86_DEBUG_READ_REAL ||
             request->operation == X86_DEBUG_WRITE_REAL ?
-            ((lib_u32)request->segment << 4u) + request->offset : request->address;
+            real_address(request) : request->address;
         write = request->operation == X86_DEBUG_WRITE_REAL ||
             request->operation == X86_DEBUG_WRITE_LINEAR;
         if (write) lib_memory_copy(result->data, request->data, request->bytes);
@@ -234,29 +261,8 @@ lib_status softpc_machine_debug(softpc_machine *machine, softpc_debug_state *sta
         result->bytes = request->bytes;
         return LIB_STATUS_OK;
     case X86_DEBUG_CLEAR_EXECUTION_PLAN:
-        state->kind = X86_DEBUG_EXECUTION_NONE;
-        state->executed = 0u;
-        state->stop_pending = state->result_ready = LIB_FALSE;
-        state->observation = (x86_debug_observation) { 0 };
-        return LIB_STATUS_OK;
     case X86_DEBUG_SET_EXECUTION_PLAN:
-        if (request->execution_kind < X86_DEBUG_EXECUTION_TRACE ||
-            request->execution_kind > X86_DEBUG_EXECUTION_BREAK_LINEAR ||
-            (request->execution_kind == X86_DEBUG_EXECUTION_TRACE &&
-                (request->instruction_count == 0u || request->instruction_count > UINT32_MAX)))
-            return LIB_STATUS_INVALID_ARGUMENT;
-        address = request->execution_kind == X86_DEBUG_EXECUTION_BREAK_REAL ?
-            ((lib_u32)request->segment << 4u) + request->offset : request->address;
-        write = (state->result_ready || state->skip_first) &&
-            state->stopped_address == c_getCS_BASE() + c_getEIP();
-        state->kind = request->execution_kind;
-        state->target_count = request->instruction_count;
-        state->address = address;
-        state->executed = 0u;
-        state->stop_pending = state->result_ready = LIB_FALSE;
-        state->skip_first = write;
-        state->observation = (x86_debug_observation) { 0 };
-        return LIB_STATUS_OK;
+        return update_plan(state, request);
     case X86_DEBUG_GET_EXECUTION_RESULT:
         result->enabled = state->result_ready;
         result->value = state->executed;
