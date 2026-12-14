@@ -485,13 +485,6 @@ static void win32_window_mouse(lib_win32_hwnd window, kvm_win32_window_context *
         win32_window_queue_mouse(window, context, dx, dy);
 }
 
-static void win32_window_mouse_buttons(kvm_win32_window_context *context)
-{
-    win32_window_emit_mouse(context, 0, 0,
-        (context->left_button ? BASE_MOUSE_BUTTON_LEFT : 0u) |
-        (context->right_button ? BASE_MOUSE_BUTTON_RIGHT : 0u));
-}
-
 static void win32_window_release_mouse(kvm_win32_window_context *context)
 {
     if (context == LIB_NULL) return;
@@ -677,6 +670,23 @@ static lib_status win32_window_notify(void *opaque)
     return LIB_STATUS_IO_ERROR;
 }
 
+static void win32_window_button(lib_win32_hwnd window, kvm_win32_window_context *context,
+    lib_bool *button, lib_bool pressed)
+{
+    if (!win32_window_accepting_content_input(context)) return;
+    /* The first click captures the host mouse. Only release a guest-visible press. */
+    if (!kvm_win32_mouse_captured(&context->mouse)) {
+        if (pressed) win32_window_capture_mouse(window, context);
+        return;
+    }
+    if (!pressed && !*button) return;
+    win32_window_flush_mouse(context);
+    *button = pressed;
+    win32_window_emit_mouse(context, 0, 0,
+        (context->left_button ? BASE_MOUSE_BUTTON_LEFT : 0u) |
+        (context->right_button ? BASE_MOUSE_BUTTON_RIGHT : 0u));
+}
+
 static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd window, lib_win32_uint message,
     lib_win32_wparam wparam, lib_win32_lparam lparam)
 {
@@ -853,44 +863,12 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         }
         break;
     case LIB_WIN32_WM_LBUTTONDOWN:
-        if (!win32_window_accepting_content_input(context)) return 0;
-        /* The first client click is the host-only capture gesture. Content
-         * button state starts only with a later click while already captured. */
-        if (!kvm_win32_mouse_captured(&context->mouse)) {
-            win32_window_capture_mouse(window, context);
-            return 0;
-        }
-        win32_window_flush_mouse(context);
-        context->left_button = LIB_TRUE;
-        win32_window_mouse_buttons(context);
-        return 0;
     case LIB_WIN32_WM_LBUTTONUP:
-        if (!win32_window_accepting_content_input(context)) return 0;
-        /* A button which was never made content-visible is the matching
-         * release of the host-only capture gesture. */
-        if (!kvm_win32_mouse_captured(&context->mouse) || !context->left_button)
-            return 0;
-        win32_window_flush_mouse(context);
-        context->left_button = LIB_FALSE;
-        win32_window_mouse_buttons(context);
+        win32_window_button(window, context, &context->left_button, message == LIB_WIN32_WM_LBUTTONDOWN);
         return 0;
     case LIB_WIN32_WM_RBUTTONDOWN:
-        if (!win32_window_accepting_content_input(context)) return 0;
-        if (!kvm_win32_mouse_captured(&context->mouse)) {
-            win32_window_capture_mouse(window, context);
-            return 0;
-        }
-        win32_window_flush_mouse(context);
-        context->right_button = LIB_TRUE;
-        win32_window_mouse_buttons(context);
-        return 0;
     case LIB_WIN32_WM_RBUTTONUP:
-        if (!win32_window_accepting_content_input(context)) return 0;
-        if (!kvm_win32_mouse_captured(&context->mouse) || !context->right_button)
-            return 0;
-        win32_window_flush_mouse(context);
-        context->right_button = LIB_FALSE;
-        win32_window_mouse_buttons(context);
+        win32_window_button(window, context, &context->right_button, message == LIB_WIN32_WM_RBUTTONDOWN);
         return 0;
     case LIB_WIN32_WM_KILLFOCUS:
         win32_window_release_mouse(context);
