@@ -117,7 +117,6 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
 {
     lib_console_text_frame text_frame = { 0 };
     const kvm_text_frame *text;
-    lib_u32 top = 0u, bottom = 0u;
     kvm_text_cursor_span spans[2];
     lib_u32 height;
     lib_size count;
@@ -182,16 +181,17 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
     /* Native Console owns blinking; source phase cannot be reproduced exactly. */
     text_frame.cursor_visible = kvm_text_cursor_shape(text,
         &text_frame.font_height, spans) != 0u;
-    /* Native Console approximates the first (topmost) resolved span by height;
-     * it cannot represent the gap or scanline origin of a split cursor. */
-    if (text_frame.cursor_visible) {
-        top = spans[0].start;
-        bottom = top + spans[0].height;
-    }
     text_frame.cursor_phase = LIB_TRUE;
-    /* The native contract represents a full cell by an inverted range, even
-     * for logical fonts taller than its byte-sized cursor coordinates. */
-    text_frame.cursor_top = bottom == text_frame.font_height && top == 0u ? 1u : (lib_u8)top;
-    text_frame.cursor_bottom = bottom == 0u || (bottom == text_frame.font_height && top == 0u) ? 0u : (lib_u8)(bottom - 1u);
+    /* The native cursor uses the first span and an inverted full-cell range. */
+    if (text_frame.cursor_visible) {
+        lib_u32 top = spans[0].start;
+        lib_u32 bottom = top + spans[0].height;
+        if (top == 0u && bottom == text_frame.font_height)
+            text_frame.cursor_top = 1u;
+        else {
+            text_frame.cursor_top = (lib_u8)top;
+            text_frame.cursor_bottom = (lib_u8)(bottom - 1u);
+        }
+    }
     return lib_console_write_text_frame(console->logical_console, &text_frame);
 }
