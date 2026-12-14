@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T104 S6 P4 shared test link checks are verified.
+M9 T104 S6 P5 size and external vocabulary checks are verified.
 
 ## M9 T104 S6 Packet
 
@@ -35,8 +35,8 @@ P2 removed both redundant casts (+2/-2). A whole-token scan of the 148
 shared production and 101 test C/H files found only the ten aliases in
 scalar.h. All four source verifiers rejected raw uint32_t and accepted
 lib_u32. The test verifier rejected raw least-width types in all four
-trees, including a separate fixture probe. Other boundary findings
-are in [TODO](TODO.md). Windows x86 passed the cached build, repeat build,
+trees, including a separate fixture probe. P3 through P5 address the remaining
+boundary findings. Windows x86 passed the cached build, repeat build,
 stale package rejection, 185 units, 15 integrations and 17 checks.
 Both publications match SHA-256
 `6045505c0561abaa1b7e528389ea877412aa4e438ea99efb24be3478a9e82020`.
@@ -53,6 +53,19 @@ Mixed case, quoted targets, App links and indirect references have controls.
 Cached x86 build, repeat build, stale EXE rejection, 185 units, 15 integrations
 and 17 checks passed. Both publications match SHA-256
 1f7a200e60863d266e28aaefb2c82a64ee728768ade6444fad2269601fe483e0.
+
+P5 adds size_t to scalar ownership and shares external vocabulary checks
+between three portable layers and all four shared test trees.
+Native tests can select a platform. MEM_COMMIT is rejected while assembler
+addressing modes such as MEM_BX_SI remain valid. Across 148 production and
+97 test C/H files only scalar.h declares the 11 raw aliases. All eight
+manifest sets match. No product C or ABI changed in P3 through P5.
+The first compact_console run showed ipause instead of pause. The unchanged
+package passed three consecutive repeats and the full integration rerun.
+The origin of the extra input is undetermined.
+Cached x86 build, repeat build, stale EXE rejection, 185 units, 15 integrations
+and 17 checks passed. Both publications match SHA-256
+09845518a2a28382d5a3d9684e03ab3578ff8a10d9d1a36eb7f9854e08f68ed1.
 
 ## Current Technical Baseline
 
