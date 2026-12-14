@@ -18,52 +18,27 @@
 #include "host_lpt.h"
 #include "compat/devices/snapshot.h"
 
-#define KBUFFER_SIZE 1024
 #define HIGH_WATER 1020
 #define SOFTPC_LPT_OUTPUT_PATH_MAX 1024
 
-typedef struct {
-    unsigned long port_status;
-    int inactive_counter;
-    int inactive_trigger;
-    int bytes_in_buffer;
-    int flush_threshold;
-    boolean active;
-    boolean direct_access;
-    boolean no_device_attached;
-    byte *buffer;
+/* The port owns its fixed buffer. Only the host sink is outside the
+ * checkpoint, and an attached output file prevents capture or replay. */
+static softpc_device_parallel_host_state ports;
+static struct {
     lib_storage_file_writer *output;
-    char output_path[SOFTPC_LPT_OUTPUT_PATH_MAX];
-} HOST_LPT;
-
-static HOST_LPT host_lpt[NUM_PARALLEL_PORTS];
+    char path[SOFTPC_LPT_OUTPUT_PATH_MAX];
+} sinks[NUM_PARALLEL_PORTS];
 
 int softpc_device_snapshot_capture_parallel_host(
     softpc_device_parallel_host_state *state)
 {
     int adapter;
-    HOST_LPT *lpt;
-    if (state == NULL) return FALSE;
     for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-        lpt = &host_lpt[adapter];
-        if (lpt->output_path[0] != '\0' || lpt->bytes_in_buffer < 0 ||
-            lpt->bytes_in_buffer > KBUFFER_SIZE ||
-            (lpt->active && lpt->buffer == NULL))
-            return FALSE;
-        if (lpt->bytes_in_buffer != 0)
-            lib_memory_copy(state->port[adapter].buffer, lpt->buffer,
-                (lib_size)lpt->bytes_in_buffer);
-        if (lpt->bytes_in_buffer < KBUFFER_SIZE)
-            lib_memory_set(state->port[adapter].buffer + lpt->bytes_in_buffer, 0,
-                KBUFFER_SIZE - (lib_size)lpt->bytes_in_buffer);
-        state->port[adapter].port_status = lpt->port_status;
-        state->port[adapter].inactive_counter = lpt->inactive_counter;
-        state->port[adapter].inactive_trigger = lpt->inactive_trigger;
-        state->port[adapter].bytes_in_buffer = lpt->bytes_in_buffer;
-        state->port[adapter].flush_threshold = lpt->flush_threshold;
-        state->port[adapter].active = lpt->active;
-        state->port[adapter].direct_access = lpt->direct_access;
-        state->port[adapter].no_device_attached = lpt->no_device_attached;
+        softpc_device_parallel_host_port_state *port = &state->port[adapter];
+        if (sinks[adapter].path[0] || sinks[adapter].output) return FALSE;
+        *port = ports.port[adapter];
+        lib_memory_set(port->buffer + port->bytes_in_buffer, 0,
+            sizeof(port->buffer) - port->bytes_in_buffer);
     }
     return TRUE;
 }
@@ -72,68 +47,29 @@ int softpc_device_snapshot_restore_parallel_host(
     const softpc_device_parallel_host_state *state)
 {
     int adapter;
-    HOST_LPT *lpt;
-    byte *buffer[NUM_PARALLEL_PORTS];
-    if (state == NULL) return FALSE;
     for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-        lpt = &host_lpt[adapter];
-        if (lpt->output_path[0] != '\0' || state->port[adapter].active < 0 ||
-            state->port[adapter].active > 1 ||
-            state->port[adapter].direct_access < 0 ||
-            state->port[adapter].direct_access > 1 ||
-            state->port[adapter].no_device_attached < 0 ||
-            state->port[adapter].no_device_attached > 1 ||
-            state->port[adapter].bytes_in_buffer < 0 ||
-            state->port[adapter].bytes_in_buffer > KBUFFER_SIZE ||
-            (!state->port[adapter].active &&
-                state->port[adapter].bytes_in_buffer != 0) ||
-            (state->port[adapter].active &&
-                (state->port[adapter].flush_threshold <= 0 ||
-                 state->port[adapter].flush_threshold > KBUFFER_SIZE)))
-            return FALSE;
+        const softpc_device_parallel_host_port_state *port = &state->port[adapter];
+        if (sinks[adapter].path[0] || sinks[adapter].output ||
+            (unsigned)port->active > 1u || (unsigned)port->direct_access > 1u ||
+            (unsigned)port->no_device_attached > 1u ||
+            (unsigned)port->bytes_in_buffer > sizeof(port->buffer)) return FALSE;
+        if (port->active) {
+            if (port->flush_threshold <= 0 ||
+                (unsigned)port->flush_threshold > sizeof(port->buffer)) return FALSE;
+        } else if (port->bytes_in_buffer != 0) return FALSE;
     }
-    for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-        buffer[adapter] = NULL;
-        if (state->port[adapter].active) {
-            buffer[adapter] = (byte *)lib_allocate(KBUFFER_SIZE);
-            if (buffer[adapter] == NULL) {
-                while (--adapter >= 0) lib_release(buffer[adapter]);
-                return FALSE;
-            }
-            lib_memory_copy(buffer[adapter], state->port[adapter].buffer, KBUFFER_SIZE);
-        }
-    }
-    for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-        lpt = &host_lpt[adapter];
-        host_lpt_close(adapter);
-        lpt->no_device_attached = state->port[adapter].no_device_attached;
-        if (state->port[adapter].active) {
-            lpt->buffer = buffer[adapter];
-            lpt->active = TRUE;
-        }
-        lpt->port_status = state->port[adapter].port_status;
-        lpt->inactive_counter = state->port[adapter].inactive_counter;
-        lpt->inactive_trigger = state->port[adapter].inactive_trigger;
-        lpt->bytes_in_buffer = state->port[adapter].bytes_in_buffer;
-        lpt->flush_threshold = state->port[adapter].flush_threshold;
-        lpt->direct_access = state->port[adapter].direct_access;
-    }
+    ports = *state;
     return TRUE;
 }
 
 int softpc_host_lpt_set_output_path(int adapter, const char *path)
 {
-    HOST_LPT *lpt;
     lib_size length;
-    if (adapter < 0 || adapter >= NUM_PARALLEL_PORTS) return FALSE;
-    lpt = &host_lpt[adapter];
-    if (path == 0) {
-        lpt->output_path[0] = '\0';
-        return TRUE;
-    }
+    if ((unsigned)adapter >= NUM_PARALLEL_PORTS) return FALSE;
+    if (path == NULL) path = "";
     length = lib_text_length(path);
-    if (length >= sizeof(lpt->output_path)) return FALSE;
-    lib_memory_copy(lpt->output_path, path, length + 1u);
+    if (length >= sizeof(sinks[adapter].path)) return FALSE;
+    lib_memory_copy(sinks[adapter].path, path, length + 1u);
     return TRUE;
 }
 
@@ -143,13 +79,13 @@ int softpc_host_lpt_set_output_path(int adapter, const char *path)
  * sink, while all original buffering/state transitions stay intact. */
 static boolean flush_buffer(int adapter)
 {
-    HOST_LPT *lpt = &host_lpt[adapter];
+    softpc_device_parallel_host_port_state *lpt = &ports.port[adapter];
     lib_size written;
     lib_status status;
 
     if (!lpt->active) return FALSE;
-    if (lpt->output != 0 && lpt->bytes_in_buffer != 0) {
-        status = lib_storage_file_writer_write_some(lpt->output, lpt->buffer,
+    if (sinks[adapter].output != 0 && lpt->bytes_in_buffer != 0) {
+        status = lib_storage_file_writer_write_some(sinks[adapter].output, lpt->buffer,
             (lib_size)lpt->bytes_in_buffer, &written);
         if (written != 0u && written < (lib_size)lpt->bytes_in_buffer) {
             lib_memory_move(lpt->buffer, lpt->buffer + written,
@@ -161,7 +97,7 @@ static boolean flush_buffer(int adapter)
         /* Storage accepted the whole buffer. A later flush failure has no
            replay-safe prefix, so do not send those bytes twice. */
         lpt->bytes_in_buffer = 0;
-        return lib_storage_file_writer_flush(lpt->output) == LIB_STATUS_OK &&
+        return lib_storage_file_writer_flush(sinks[adapter].output) == LIB_STATUS_OK &&
             status == LIB_STATUS_OK;
     }
     lpt->bytes_in_buffer = 0;
@@ -170,21 +106,14 @@ static boolean flush_buffer(int adapter)
 
 static SHORT host_lpt_open(int adapter, boolean direct_access)
 {
-    HOST_LPT *lpt;
-    if (adapter < 0 || adapter >= NUM_PARALLEL_PORTS) return FALSE;
-    lpt = &host_lpt[adapter];
-    if (direct_access && lpt->no_device_attached) return FALSE;
+    softpc_device_parallel_host_port_state *lpt;
+    if ((unsigned)adapter >= NUM_PARALLEL_PORTS) return FALSE;
+    lpt = &ports.port[adapter];
+    if (direct_access && lpt->no_device_attached) goto busy;
     if (lpt->active) return TRUE;
-    lpt->buffer = (byte *)lib_allocate(KBUFFER_SIZE);
-    if (lpt->buffer == NULL) return FALSE;
-    if (lpt->output_path[0] != '\0') {
-        if (lib_storage_file_writer_open(lpt->output_path,
-                LIB_STORAGE_FILE_WRITER_APPEND, &lpt->output) != LIB_STATUS_OK) {
-            lib_release(lpt->buffer);
-            lpt->buffer = NULL;
-            return FALSE;
-        }
-    }
+    if (sinks[adapter].path[0] && lib_storage_file_writer_open(sinks[adapter].path,
+        LIB_STORAGE_FILE_WRITER_APPEND, &sinks[adapter].output) != LIB_STATUS_OK)
+        goto busy;
     lpt->bytes_in_buffer = 0;
     lpt->flush_threshold = HIGH_WATER;
     lpt->port_status = 0;
@@ -193,21 +122,22 @@ static SHORT host_lpt_open(int adapter, boolean direct_access)
     lpt->direct_access = direct_access;
     lpt->active = TRUE;
     return TRUE;
+busy:
+    lpt->port_status = HOST_LPT_BUSY;
+    return FALSE;
 }
 
 void host_lpt_close(int adapter)
 {
-    HOST_LPT *lpt;
-    if (adapter < 0 || adapter >= NUM_PARALLEL_PORTS) return;
-    lpt = &host_lpt[adapter];
+    softpc_device_parallel_host_port_state *lpt;
+    if ((unsigned)adapter >= NUM_PARALLEL_PORTS) return;
+    lpt = &ports.port[adapter];
     if (!lpt->active) return;
     (void)flush_buffer(adapter);
-    if (lpt->output != NULL) {
-        (void)lib_storage_file_writer_close(lpt->output);
-        lpt->output = NULL;
+    if (sinks[adapter].output != NULL) {
+        (void)lib_storage_file_writer_close(sinks[adapter].output);
+        sinks[adapter].output = NULL;
     }
-    lib_release(lpt->buffer);
-    lpt->buffer = NULL;
     lpt->bytes_in_buffer = 0;
     lpt->active = FALSE;
     lpt->direct_access = FALSE;
@@ -223,19 +153,14 @@ void host_lpt_close_all(void)
 
 unsigned long host_lpt_status(int adapter)
 {
-    if (adapter < 0 || adapter >= NUM_PARALLEL_PORTS) return HOST_LPT_BUSY;
-    return host_lpt[adapter].port_status;
+    if ((unsigned)adapter >= NUM_PARALLEL_PORTS) return HOST_LPT_BUSY;
+    return ports.port[adapter].port_status;
 }
 
 boolean host_set_lpt_direct_access(int adapter, boolean direct_access)
 {
     host_lpt_close(adapter);
-    if (!host_lpt_open(adapter, direct_access)) {
-        if (adapter >= 0 && adapter < NUM_PARALLEL_PORTS)
-            host_lpt[adapter].port_status = HOST_LPT_BUSY;
-        return FALSE;
-    }
-    return TRUE;
+    return host_lpt_open(adapter, direct_access);
 }
 
 UCHAR host_read_printer_status_port(int adapter)
@@ -248,32 +173,20 @@ BOOL host_print_byte(adapter, value)
 int adapter;
 byte value;
 {
-    HOST_LPT *lpt;
-    if (!host_lpt_open(adapter, FALSE)) {
-        if (adapter >= 0 && adapter < NUM_PARALLEL_PORTS)
-            host_lpt[adapter].port_status = HOST_LPT_BUSY;
-        return FALSE;
-    }
-    lpt = &host_lpt[adapter];
-    /* A failed flush retains its unconfirmed tail. Never append past the
-       fixed host buffer while that tail still occupies it. */
-    if (lpt->bytes_in_buffer >= lpt->flush_threshold &&
-        !flush_buffer(adapter)) {
-        lpt->port_status = HOST_LPT_BUSY;
-        return FALSE;
-    }
-    if (lpt->bytes_in_buffer >= KBUFFER_SIZE) {
-        lpt->port_status = HOST_LPT_BUSY;
-        return FALSE;
-    }
+    softpc_device_parallel_host_port_state *lpt;
+    if (!host_lpt_open(adapter, FALSE)) return FALSE;
+    lpt = &ports.port[adapter];
+    /* A failed flush can leave an unconfirmed tail at the threshold. */
+    if (lpt->bytes_in_buffer >= lpt->flush_threshold && !flush_buffer(adapter))
+        goto busy;
     lpt->buffer[lpt->bytes_in_buffer++] = value;
-    if (lpt->bytes_in_buffer >= lpt->flush_threshold &&
-        !flush_buffer(adapter)) {
-        lpt->port_status = HOST_LPT_BUSY;
-        return FALSE;
-    }
+    if (lpt->bytes_in_buffer >= lpt->flush_threshold && !flush_buffer(adapter))
+        goto busy;
     lpt->inactive_counter = 0;
     return TRUE;
+busy:
+    lpt->port_status = HOST_LPT_BUSY;
+    return FALSE;
 }
 
 BOOL host_print_doc(int adapter)
@@ -298,7 +211,7 @@ void host_lpt_heart_beat(void)
 {
     int adapter;
     for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-        HOST_LPT *lpt = &host_lpt[adapter];
+        softpc_device_parallel_host_port_state *lpt = &ports.port[adapter];
         if (lpt->active && lpt->inactive_trigger != 0 &&
             ++lpt->inactive_counter == lpt->inactive_trigger)
             host_lpt_close(adapter);

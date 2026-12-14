@@ -1,7 +1,7 @@
-#include "../../lib/types/types_interface.h"
 #ifndef SOFTPC_PLATFORM_H
 #define SOFTPC_PLATFORM_H
 
+#include "lib/types/types_interface.h"
 #include "lib/storage/medium_interface.h"
 #include "ccpu/host_callbacks.h"
 struct kvm_text_frame;
@@ -19,7 +19,7 @@ void softpc_platform_keyboard_discard_stale_output(void);
 void softpc_platform_request_executor_wake(void);
 int softpc_platform_executor_ready(void);
 void softpc_platform_presentation_request_refresh(void);
-void softpc_platform_set_boot_clock(int active);
+void softpc_platform_reset_boot_clock(void);
 /* Executor-owned producer control. Stop joins callbacks without consuming
  * accepted ticks or closing the wake event. Runtime resume owns restart after
  * pause/save/load; no original device clock is advanced by this operation. */

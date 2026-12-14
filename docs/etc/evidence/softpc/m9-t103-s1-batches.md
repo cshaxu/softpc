@@ -89,3 +89,25 @@ Batch including companion paths: total CCN 506 to 447. Source and test +273/-341
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `e30387b71ae667d4f26b69e2e56e51448acf0a60b03c60946163f7ce9fe8f643`.
+
+## P5 files 31 to 40
+
+The virtual parallel endpoint owns one fixed buffer per port instead of allocating temporary and active buffers and copying every scalar field twice. File writers stay in separate sinks. Capture zeroes unused bytes. Restore validates every port before replacement. The failure fixture checks partial writes, accepted data after flush failure, tail normalization and invalid subsequent-port rollback. The pre-write threshold retry and post-write threshold flush have different obligations.
+
+The executor rebase API replaces a boolean whose true branch did nothing. Reset and driver callers and the platform fixture use the single rebase. Keep separate producer wake and timer mailboxes. Original ccpusas4.c assigns the host allocation directly to Start_of_M_area, publishes Length_of_M_area and clears the pointer on release. Only the two Machine accessors call the physical bridges and check reset, buffer and length. Original gfx_updt and ega_vide still use the memory fills. The MIDI test covers external volume changes, reset, unavailable volume and teardown retry.
+
+Batch including companion paths: total CCN 732 to 679. Source and test +169/-328. Cumulative CCN 5946 to 5684.
+- `src/app-softpc/compat/memory.c` 4/11/4 to 8/17/3.
+- `src/app-softpc/compat/parallel.c` 18/90/23 to 18/62/12.
+- `src/app-softpc/compat/platform.c` 54/150/15 to 50/120/14.
+- `src/app-softpc/compat/platform.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/compat/sb_midi.c` 10/59/12 to 11/58/12.
+- `src/app-softpc/machine/driver.c` 24/138/26 to 24/138/26.
+- `src/app-softpc/machine/machine.c` 27/177/24 to 27/177/24.
+- `test/app-softpc/compat/parallel_failure_smoke.c` 3/13/7 to 3/13/7.
+- `test/app-softpc/compat/platform_failure_smoke.c` 20/68/16 to 20/68/16.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `7f571fc0f1a9d2189d8a48e6d2ef3a2548f2593c63aa76e8eda74fc30790e6f7`.

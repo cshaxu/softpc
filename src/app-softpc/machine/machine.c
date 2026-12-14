@@ -192,7 +192,6 @@ softpc_machine_result softpc_machine_reset(softpc_machine *machine)
        reaches CCPU's independent CPU reset path and retains its original
        warm-reset semantics. */
     soft_reset = 0;
-    softpc_platform_set_boot_clock(1);
     reset();
     /* The original reset recreates the keyboard controller, but an IRQ1 that
        was already asserted by the completed standalone run is an interrupt
@@ -205,7 +204,7 @@ softpc_machine_result softpc_machine_reset(softpc_machine *machine)
        the CCPU delivery map after that final line drop, rather than only
        before reset(), so no old IRQ1 reaches the new boot image. */
     softpc_ccpu_lifecycle_clear_pending_interrupts();
-    softpc_platform_set_boot_clock(0);
+    softpc_platform_reset_boot_clock();
     if (!softpc_platform_executor_ready()) return SOFTPC_MACHINE_IO_ERROR;
     machine->reset = 1;
     return SOFTPC_MACHINE_OK;

@@ -186,7 +186,7 @@ static lib_bool vm_driver_run(void *opaque)
         if (result) {
             /* Bootstrap notifications are not part of the saved execution.
                Join before discarding them; restore cannot manufacture ticks. */
-            softpc_platform_set_boot_clock(0);
+            softpc_platform_reset_boot_clock();
             result = softpc_snapshot_image_restore(&driver->staged_image) == LIB_STATUS_OK;
         }
         /* The restored CPU has an exact continuation boundary.  Let its first

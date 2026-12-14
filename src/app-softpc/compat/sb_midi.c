@@ -14,10 +14,10 @@ void softpc_sb_midi_report_oversize(void)
 static base_sync_mutex *softpc_sb_midi_guard;
 static lib_audio_midi_output *softpc_sb_midi_output;
 static lib_status softpc_sb_midi_cancel_failure;
-static lib_u16 softpc_sb_midi_original_left, softpc_sb_midi_original_right;
-static lib_u16 softpc_sb_midi_last_gain;
-static lib_bool softpc_sb_midi_restore_volume;
-static lib_bool softpc_sb_midi_changed_volume;
+static struct {
+    lib_u16 left, right, last_gain;
+    lib_bool saved, changed;
+} volume;
 
 lib_status softpc_sb_midi_prepare(void)
 {
@@ -25,24 +25,35 @@ lib_status softpc_sb_midi_prepare(void)
     return base_sync_mutex_create(&softpc_sb_midi_guard);
 }
 
+/* The last successful gain identifies our setting. A newer external
+ * setting becomes the baseline and must survive close. */
+static lib_status observe_volume(void)
+{
+    lib_u16 left, right;
+    lib_status status = lib_audio_midi_output_get_volume(softpc_sb_midi_output,
+        &left, &right);
+    if (status == LIB_STATUS_OK && (!volume.changed ||
+        left != volume.last_gain || right != volume.last_gain)) {
+        volume.left = left;
+        volume.right = right;
+        volume.saved = LIB_TRUE;
+        volume.changed = LIB_FALSE;
+    }
+    return status;
+}
+
 lib_status softpc_sb_midi_gain(lib_u16 gain)
 {
     lib_status status;
     if (softpc_sb_midi_output == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    if (softpc_sb_midi_restore_volume && softpc_sb_midi_changed_volume) {
-        lib_u16 left, right;
-        status = lib_audio_midi_output_get_volume(softpc_sb_midi_output, &left, &right);
+    if (volume.changed) {
+        status = observe_volume();
         if (status != LIB_STATUS_OK && status != LIB_STATUS_UNSUPPORTED) return status;
-        if (status == LIB_STATUS_OK && (left != softpc_sb_midi_last_gain ||
-            right != softpc_sb_midi_last_gain)) {
-            softpc_sb_midi_original_left = left;
-            softpc_sb_midi_original_right = right;
-        }
     }
     status = lib_audio_midi_output_set_volume(softpc_sb_midi_output, gain, gain);
     if (status == LIB_STATUS_OK) {
-        softpc_sb_midi_last_gain = gain;
-        softpc_sb_midi_changed_volume = LIB_TRUE;
+        volume.last_gain = gain;
+        volume.changed = volume.saved;
     }
     return status;
 }
@@ -59,15 +70,11 @@ lib_status softpc_sb_midi_open(lib_u16 gain)
     softpc_sb_midi_output = output;
     softpc_sb_midi_cancel_failure = LIB_STATUS_OK;
     base_sync_mutex_unlock(softpc_sb_midi_guard);
-    softpc_sb_midi_changed_volume = LIB_FALSE;
-    status = lib_audio_midi_output_get_volume(output,
-        &softpc_sb_midi_original_left, &softpc_sb_midi_original_right);
-    softpc_sb_midi_restore_volume = status == LIB_STATUS_OK;
-    if (status == LIB_STATUS_UNSUPPORTED) status = LIB_STATUS_OK;
-    if (status == LIB_STATUS_OK) {
+    volume.saved = volume.changed = LIB_FALSE;
+    status = observe_volume();
+    if (status == LIB_STATUS_OK || status == LIB_STATUS_UNSUPPORTED)
         status = softpc_sb_midi_gain(gain);
-        if (status == LIB_STATUS_UNSUPPORTED) status = LIB_STATUS_OK;
-    }
+    if (status == LIB_STATUS_UNSUPPORTED) return LIB_STATUS_OK;
     if (status != LIB_STATUS_OK) {
         lib_status cleanup = softpc_sb_midi_close();
         if (cleanup != LIB_STATUS_OK) return cleanup;
@@ -145,21 +152,17 @@ lib_status softpc_sb_midi_close(void)
      * Terminal faults still need Lib's explicit destruction/cleanup path. */
     reset_status = softpc_sb_midi_reset();
     if (reset_status == LIB_STATUS_INVALID_STATE) return reset_status;
-    if (reset_status == LIB_STATUS_OK && softpc_sb_midi_restore_volume &&
-        softpc_sb_midi_changed_volume) {
-        lib_u16 left, right;
-        volume_status = lib_audio_midi_output_get_volume(softpc_sb_midi_output, &left, &right);
-        if (volume_status == LIB_STATUS_OK && left == softpc_sb_midi_last_gain &&
-            right == softpc_sb_midi_last_gain)
+    if (reset_status == LIB_STATUS_OK && volume.changed) {
+        volume_status = observe_volume();
+        if (volume_status == LIB_STATUS_OK && volume.changed)
             volume_status = lib_audio_midi_output_set_volume(softpc_sb_midi_output,
-                softpc_sb_midi_original_left, softpc_sb_midi_original_right);
+                volume.left, volume.right);
         if (volume_status == LIB_STATUS_UNSUPPORTED) volume_status = LIB_STATUS_OK;
     }
     base_sync_mutex_lock(softpc_sb_midi_guard);
     status = lib_audio_midi_output_destroy(&softpc_sb_midi_output);
     base_sync_mutex_unlock(softpc_sb_midi_guard);
     if (status != LIB_STATUS_OK) return status;
-    softpc_sb_midi_restore_volume = softpc_sb_midi_changed_volume = LIB_FALSE;
     return reset_status != LIB_STATUS_OK ? reset_status : volume_status;
 }
 

@@ -214,7 +214,7 @@ static void verify_pending_dispatch(softpc_machine *machine)
     assert(softpc_platform_set_clock_running(0));
     controlled_clock = 1;
     clock_microseconds = 5000000000ULL;
-    softpc_platform_set_boot_clock(0);
+    softpc_platform_reset_boot_clock();
     fake_timer = 1;
     assert(softpc_platform_set_clock_running(1));
     softpc_platform_set_executor_callback(observe_dispatch, NULL);
@@ -246,7 +246,7 @@ static void verify_pending_dispatch(softpc_machine *machine)
     assert(softpc_platform_set_clock_running(0));
     fake_timer = 0;
     controlled_clock = 0;
-    softpc_platform_set_boot_clock(0);
+    softpc_platform_reset_boot_clock();
     lib_atomic_i32_store_explicit(&softpc_clock_pending, 0, LIB_MEMORY_ORDER_RELEASE);
     assert(softpc_platform_set_clock_running(1));
 }
@@ -257,7 +257,7 @@ static void verify_elapsed_heartbeats(softpc_machine *machine)
     assert(softpc_platform_set_clock_running(0));
     controlled_clock = 1;
     clock_microseconds = 5000000000ULL;
-    softpc_platform_set_boot_clock(0);
+    softpc_platform_reset_boot_clock();
     fake_timer = 1;
     assert(softpc_platform_set_clock_running(1));
     before = heartbeat_calls;
@@ -300,7 +300,7 @@ static void verify_elapsed_heartbeats(softpc_machine *machine)
     /* The production restore path discards bootstrap timing after joining. */
     clock_microseconds += 10000u;
     assert(softpc_platform_set_clock_running(0));
-    softpc_platform_set_boot_clock(0);
+    softpc_platform_reset_boot_clock();
     assert(softpc_platform_set_clock_running(1));
     clock_microseconds += HOST_IDEAL_ALARM - 1u;
     saved_tick(NULL, FALSE);
@@ -321,7 +321,7 @@ static void verify_elapsed_heartbeats(softpc_machine *machine)
     host_timer_shutdown();
     softpc_ccpu_lifecycle_clear_exit();
     fake_timer = controlled_clock = 0;
-    softpc_platform_set_boot_clock(0);
+    softpc_platform_reset_boot_clock();
     host_timer_init();
 }
 

@@ -29,16 +29,16 @@ order	path	entry	review	current	batch	disposition
 28	src/app-softpc/compat/keyboard.c	6/8/3	6/8/3	6/8/3	P4	Scan-1 translates through the original key mapper. Both inputs share the key transition. Keep the backing-byte reset for stale acknowledgements.
 29	src/app-softpc/compat/media_snapshot.c	18/153/41	18/153/41	22/145/16	P4	Hash capture and verification use the same scan. Separate slot metadata from ordered page decoding. One install dispatch for both passes, detaching all before opening any.
 30	src/app-softpc/compat/media_snapshot.h	0/0/0	0/0/0	0/0/0	P4	Specify prepared slot, bounded path and transfer ownership. No same-path query disguised as a restore.
-31	src/app-softpc/compat/memory.c	4/11/4	-	4/11/4	-	pending
-32	src/app-softpc/compat/mirror_types.h	0/0/0	-	0/0/0	-	pending
-33	src/app-softpc/compat/nt_graph.h	0/0/0	-	0/0/0	-	pending
-34	src/app-softpc/compat/parallel.c	18/90/23	-	18/90/23	-	pending
-35	src/app-softpc/compat/platform.c	54/150/15	-	54/150/15	-	pending
-36	src/app-softpc/compat/platform.h	0/0/0	-	0/0/0	-	pending
-37	src/app-softpc/compat/sb_device.h	0/0/0	-	0/0/0	-	pending
-38	src/app-softpc/compat/sb_midi.c	10/59/12	-	10/59/12	-	pending
-39	src/app-softpc/compat/sb_midi.h	0/0/0	-	0/0/0	-	pending
-40	src/app-softpc/compat/sb_pcm.c	8/26/7	-	8/26/7	-	pending
+31	src/app-softpc/compat/memory.c	4/11/4	4/11/4	8/17/3	P5	Machine validates active nonempty buffers. SAS owns the pointer and size and clears the pointer after host_sas_term. One bounded range predicate, original video-aware physical bus functions, and the three memory fill ports.
+32	src/app-softpc/compat/mirror_types.h	0/0/0	0/0/0	0/0/0	P5	One include overlay limits legacy const erasure. No second typedef set.
+33	src/app-softpc/compat/nt_graph.h	0/0/0	0/0/0	0/0/0	P5	Executor serialization replaces native Console locking. Both overrides evaluate their arguments once.
+34	src/app-softpc/compat/parallel.c	18/90/23	18/90/23	18/62/12	P5	Fixed per-port state is the runtime and snapshot value. Separate writers and paths never cross the boundary. Validate all before assignment. Threshold bounds imply space following successful preflush.
+35	src/app-softpc/compat/platform.c	54/150/15	54/150/15	50/120/14	P5	Remove dead OS branches, unused host_memset and ineffective clock enable. Rebase after reset. Classify scalar and string configuration in one switch. Transfer fills to memory.c.
+36	src/app-softpc/compat/platform.h	0/0/0	0/0/0	0/0/0	P5	Reset clock names the sole operation and is called by both machine and driver. Keep runtime pause distinct. Move types include within guard.
+37	src/app-softpc/compat/sb_device.h	0/0/0	0/0/0	0/0/0	P5	Separate declarations for DSP and MIDI device lifetimes. No second mixer policy.
+38	src/app-softpc/compat/sb_midi.c	10/59/12	10/59/12	11/58/12	P5	One observation of external gain changes on gain update and close. Keep cancellable waits outside the publication lock, including stale cancellation retry.
+39	src/app-softpc/compat/sb_midi.h	0/0/0	0/0/0	0/0/0	P5	Executor owns submission. Guarded cancel and sticky failure have separate callers. Preserve complete-message and optional volume contracts.
+40	src/app-softpc/compat/sb_pcm.c	8/26/7	8/26/7	8/26/7	P5	Retain 512-frame conversion bound, accepted prefix and cleanup precedence. PCM status requires INVALID_STATE before open and after close. Native stream APIs have different null contracts.
 41	src/app-softpc/compat/sb_pcm.h	0/0/0	-	0/0/0	-	pending
 42	src/app-softpc/compat/serial.c	16/74/17	-	16/74/17	-	pending
 43	src/app-softpc/compat/snapshot_stream.c	10/32/5	-	10/32/5	-	pending

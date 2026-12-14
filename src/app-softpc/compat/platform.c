@@ -53,7 +53,6 @@
 static IBOOL softpc_sound_reset_failed;
 static IBOOL softpc_clock_failed;
 
-#ifdef _WIN32
 /* The native timer only wakes the executor. Actual elapsed time determines
    the original HOST_IDEAL_ALARM heartbeats; host_timer_event() stays
    on the machine/executor thread where the original device state lives. */
@@ -79,21 +78,16 @@ static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
         LIB_MEMORY_ORDER_RELEASE);
     SetEvent(softpc_executor_event);
 }
-#endif
 
 /* Timer and control threads never mutate CPU/device state.  They only cause
  * the generated executor to leave its original quick loop, after which the
  * normal CCPU instruction boundary consumes the pending mailbox record. */
 IBOOL softpc_platform_has_pending_executor_event(void)
 {
-#ifdef _WIN32
     return lib_atomic_i32_load_explicit(&softpc_clock_pending,
                LIB_MEMORY_ORDER_ACQUIRE) > 0 ||
            lib_atomic_i32_load_explicit(&softpc_executor_wake_pending,
                LIB_MEMORY_ORDER_ACQUIRE) > 0;
-#else
-    return FALSE;
-#endif
 }
 
 /* A frontend may request that an HLT loop return to its owning executor so
@@ -102,12 +96,10 @@ IBOOL softpc_platform_has_pending_executor_event(void)
  * controller state. */
 void softpc_platform_request_executor_wake(void)
 {
-#ifdef _WIN32
     lib_atomic_i32_store_explicit(&softpc_executor_wake_pending, 1,
         LIB_MEMORY_ORDER_RELEASE);
     if (softpc_executor_event != NULL)
         SetEvent(softpc_executor_event);
-#endif
 }
 
 /* Used by CCPU HLT and original keyboard idle after pending sources have
@@ -115,41 +107,26 @@ void softpc_platform_request_executor_wake(void)
  * original host timer or frontend input wakes this executor immediately. */
 void softpc_platform_wait_for_executor_event(void)
 {
-#ifdef _WIN32
     if (softpc_executor_event == NULL ||
         WaitForSingleObject(softpc_executor_event, INFINITE) != WAIT_OBJECT_0)
     {
         softpc_executor_wait_failed = 1;
         softpc_ccpu_lifecycle_return_outer();
     }
-#endif
 }
 
 int softpc_platform_executor_ready(void)
 {
-#ifdef _WIN32
     return softpc_executor_event != NULL && !softpc_clock_failed &&
         !softpc_executor_wait_failed && !softpc_sound_reset_failed &&
         SbGetStatus() == LIB_STATUS_OK;
-#else
-    return 0;
-#endif
 }
 
-void softpc_platform_set_boot_clock(int active)
+void softpc_platform_reset_boot_clock(void)
 {
-#ifdef _WIN32
-    /* Timer availability is owned by original timer.c.  Reset may call this
-       legacy lifecycle hook, but it must not manufacture guest heartbeats. */
-    if (!active) {
-        softpc_clock_sample = softpc_clock_ticks();
-        softpc_clock_paused_elapsed = 0;
-        lib_atomic_i32_store_explicit(&softpc_clock_pending, 0,
-            LIB_MEMORY_ORDER_RELEASE);
-    }
-#else
-    UNUSED(active);
-#endif
+    softpc_clock_sample = softpc_clock_ticks();
+    softpc_clock_paused_elapsed = 0;
+    lib_atomic_i32_store_explicit(&softpc_clock_pending, 0, LIB_MEMORY_ORDER_RELEASE);
 }
 
 void softpc_platform_set_runtime_heartbeat(int enabled)
@@ -161,14 +138,12 @@ void softpc_platform_set_runtime_heartbeat(int enabled)
     /* Preserve the original keyboard idle policy at executor entry. */
     IDLE_ctl(enabled);
     if (enabled) IDLE_init();
-#ifdef _WIN32
     /* Initial entry precedes host_timer_init. Later resumes restart the
        producer only after output restoration has finished. */
     if (enabled && softpc_executor_event != NULL &&
         SbGetStatus() == LIB_STATUS_OK &&
         !softpc_platform_set_clock_running(1))
         goto clock_failed;
-#endif
     return;
 clock_failed:
     softpc_clock_failed = TRUE;
@@ -186,38 +161,6 @@ void softpc_platform_set_executor_callback(void (*callback)(void *),
 
 CHAR *SPC_Product_Name = "SoftPC";
 
-void host_memset(address, value, size) char *address;
-char value;
-unsigned int size;
-{
-    if (address != NULL)
-        lib_memory_set(address, (unsigned char)value, size);
-}
-
-void memfill(unsigned char data, unsigned char *first, unsigned char *last)
-{
-    if (first != NULL && last >= first)
-        lib_memory_set(first, data,
-               (lib_size)(last - first) + 1u);
-}
-
-void fwd_word_fill(unsigned short data, unsigned char *destination, int count)
-{
-    int index;
-    for (index = 0; destination != NULL && index < count; ++index)
-    {
-        destination[index * 2] = (unsigned char)data;
-        destination[index * 2 + 1] = (unsigned char)(data >> 8u);
-    }
-}
-
-void memset4(unsigned int data, unsigned int *destination, unsigned int count)
-{
-    unsigned int index;
-    for (index = 0u; destination != NULL && index < count; ++index)
-        destination[index] = data;
-}
-
 #define SOFTPC_CONFIG_GFX_ADAPTER 54u
 #define SOFTPC_VGA_ADAPTER 5u
 
@@ -227,11 +170,9 @@ void memset4(unsigned int data, unsigned int *destination, unsigned int count)
    the auto-reset event. Timer/input/control producers all signal this event. */
 void host_release_timeslice(void)
 {
-#ifdef _WIN32
     if (!softpc_platform_has_pending_executor_event()) {
         softpc_platform_wait_for_executor_event();
     }
-#endif
 }
 
 /* The original CMOS controller expects the product configuration service.
@@ -247,39 +188,31 @@ static CHAR softpc_empty_config_value[] = "";
    reports only which concrete fixed-media backends have been attached. */
 half_word softpc_host_cmos_fixed_disk_type(void)
 {
-    half_word disk = 0u;
-    if (softpc_hdd_media_config_path(0u) != NULL &&
-        softpc_hdd_media_config_path(0u)[0] != '\0')
-        disk = 0x30u;
-    if (softpc_hdd_media_config_path(1u) != NULL &&
-        softpc_hdd_media_config_path(1u)[0] != '\0')
-        disk |= 0x04u;
-    return disk;
+    return (softpc_hdd_media_config_path(0u) ? 0x30u : 0u) |
+        (softpc_hdd_media_config_path(1u) ? 0x04u : 0u);
 }
 void *config_inquire(host_id, values)
 UTINY host_id;
 void *values;
 {
     UNUSED(values);
-    if (host_id == SOFTPC_CONFIG_GFX_ADAPTER)
+    switch (host_id) {
+    case SOFTPC_CONFIG_GFX_ADAPTER:
         return (void *)(ULONG_PTR)SOFTPC_VGA_ADAPTER;
-    /* nt_graph obtains this historical scalar through config_inquire(),
-       encoded as a pointer.  The original NT host uses scale 2 by default. */
-    if (host_id == SOFTPC_CONFIG_WIN_SIZE)
+    case SOFTPC_CONFIG_WIN_SIZE:
         return (void *)(ULONG_PTR)2u;
-    if (host_id == SOFTPC_CONFIG_HARD_DISK1_NAME)
-        return (void *)(softpc_hdd_media_config_path(0u) != NULL ? softpc_hdd_media_config_path(0u) : softpc_empty_config_value);
-    if (host_id == SOFTPC_CONFIG_HARD_DISK2_NAME)
-        return (void *)(softpc_hdd_media_config_path(1u) != NULL ? softpc_hdd_media_config_path(1u) : softpc_empty_config_value);
-    if (host_id == SOFTPC_CONFIG_FLOPPY_A_DEVICE)
+    case SOFTPC_CONFIG_HARD_DISK1_NAME:
+    case SOFTPC_CONFIG_HARD_DISK2_NAME: {
+        const CHAR *path = softpc_hdd_media_config_path(host_id - SOFTPC_CONFIG_HARD_DISK1_NAME);
+        return (void *)(path ? path : softpc_empty_config_value);
+    }
+    case SOFTPC_CONFIG_FLOPPY_A_DEVICE:
         return softpc_platform_floppy_config_value();
     /* config_inquire historically transports both string paths and scalar
        settings through void *.  Never use the empty-string address as a
        scalar false value: original code casts these settings to integers.
        The fixed standalone machine exposes no LIM, product security, NPX
        switch, printer/serial flush or other product configuration. */
-    switch (host_id)
-    {
     case C_EXTENDED_MEM_SIZE:
     case C_LIM_SIZE:
     case C_MEM_LIMIT:
@@ -304,7 +237,6 @@ int binary;
 {
     UNUSED(resource_id);
     UNUSED(binary);
-#ifdef _WIN32
     HRSRC resource;
     HGLOBAL loaded;
     DWORD bytes;
@@ -330,12 +262,6 @@ int binary;
         bytes = (DWORD)maximum;
     lib_memory_copy((void *)destination, LockResource(loaded), (lib_size)bytes);
     return (long)bytes;
-#else
-    UNUSED(name);
-    UNUSED(destination);
-    UNUSED(maximum);
-    return 0L;
-#endif
 }
 
 void config_get(host_id, values)
@@ -359,9 +285,7 @@ void *error_data;
 SHORT host_runtime_inquire(what)
 UTINY what;
 {
-    if (what == C_SOUND_ON)
-        return TRUE;
-    return 0;
+    return what == C_SOUND_ON;
 }
 
 /* GFI's old product configuration callbacks are retained as inert fixed-VM
@@ -386,11 +310,7 @@ BOOL req_state;
 BOOL config_get_active(host_id)
 UTINY host_id;
 {
-    if (host_id < SOFTPC_CONFIG_HARD_DISK1_NAME ||
-        host_id > SOFTPC_CONFIG_HARD_DISK2_NAME)
-        return FALSE;
-    return softpc_hdd_media_config_path(host_id -
-                                         SOFTPC_CONFIG_HARD_DISK1_NAME) != NULL;
+    return softpc_hdd_media_config_path(host_id - SOFTPC_CONFIG_HARD_DISK1_NAME) != NULL;
 }
 
 SHORT host_gfi_rdiskette_valid(host_id, values, error)
@@ -481,7 +401,6 @@ IU32 host_speed(IU32 nominal_instructions)
 
 int softpc_platform_set_clock_running(int running)
 {
-#ifdef _WIN32
     if (!running) {
         if (softpc_clock_timer == NULL) return 1;
         if (!DeleteTimerQueueTimer(NULL, softpc_clock_timer,
@@ -500,22 +419,16 @@ int softpc_platform_set_clock_running(int running)
         return 0;
     }
     return 1;
-#else
-    UNUSED(running);
-    return 0;
-#endif
 }
 
 void host_timer_init(void)
 {
-#ifdef _WIN32
     softpc_clock_sample = softpc_clock_ticks();
     softpc_clock_paused_elapsed = 0;
     if (softpc_executor_event == NULL)
         softpc_executor_event = CreateEventA(NULL, FALSE, FALSE, NULL);
     if (!softpc_platform_set_clock_running(1))
         softpc_clock_failed = TRUE;
-#endif
 }
 
 quick_event_delays host_delays = {0, 0, 0, 0, 0, 0, 25000};
@@ -552,7 +465,6 @@ void host_timer_event(void)
 
 void softpc_platform_dispatch_pending_events(void)
 {
-#ifdef _WIN32
     if (lib_atomic_i32_exchange_explicit(&softpc_clock_pending, 0,
             LIB_MEMORY_ORDER_ACQ_REL)) {
         lib_u64 now = softpc_clock_ticks();
@@ -567,7 +479,6 @@ void softpc_platform_dispatch_pending_events(void)
     if (lib_atomic_i32_exchange_explicit(&softpc_executor_wake_pending, 0,
             LIB_MEMORY_ORDER_ACQ_REL))
         softpc_platform_executor_event();
-#endif
 }
 
 void softpc_platform_executor_event(void)
@@ -597,20 +508,13 @@ static lib_u64 softpc_clock_ticks(void)
 {
     lib_u64 frequency;
     lib_u64 counter;
-    ULONGLONG seconds;
-    ULONGLONG remainder;
-    ULONGLONG microseconds;
-
     if (base_clock_monotonic_counter(&counter, &frequency) != LIB_STATUS_OK) {
         softpc_clock_failed = TRUE;
         softpc_ccpu_lifecycle_request_exit();
         return 0;
     }
-    seconds = (ULONGLONG)counter / (ULONGLONG)frequency;
-    remainder = (ULONGLONG)counter % (ULONGLONG)frequency;
-    microseconds = seconds * 1000000ULL +
-                   (remainder * 1000000ULL) / (ULONGLONG)frequency;
-    return microseconds;
+    return (counter / frequency) * 1000000ULL +
+        (counter % frequency) * 1000000ULL / frequency;
 }
 
 void host_q_write_timestamp(QTIMESTAMP_PTR stamp)
@@ -660,7 +564,6 @@ void NIDDB_System_Reboot(void)
 }
 void host_timer_shutdown(void)
 {
-#ifdef _WIN32
     if (softpc_clock_timer != NULL)
     {
         (void)DeleteTimerQueueTimer(NULL, softpc_clock_timer,
@@ -672,7 +575,6 @@ void host_timer_shutdown(void)
     softpc_executor_event = NULL;
     softpc_executor_wait_failed = 0;
     softpc_clock_failed = FALSE;
-#endif
 }
 void host_reset(void)
 {

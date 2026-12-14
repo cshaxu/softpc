@@ -38,14 +38,12 @@ static lib_status fake_flush(lib_storage_file_writer *output)
 
 int main(void)
 {
-    HOST_LPT *lpt = &host_lpt[0];
+    softpc_device_parallel_host_port_state *lpt = &ports.port[0];
     int index;
 
-    lpt->buffer = lib_allocate(KBUFFER_SIZE);
-    assert(lpt->buffer != NULL);
     for (index = 0; index < HIGH_WATER; ++index)
         lpt->buffer[index] = (byte)index;
-    lpt->output = (lib_storage_file_writer *)1;
+    sinks[0].output = (lib_storage_file_writer *)1;
     lpt->active = TRUE;
     lpt->bytes_in_buffer = HIGH_WATER;
     lpt->flush_threshold = HIGH_WATER;
@@ -79,9 +77,17 @@ int main(void)
     write_error = LIB_TRUE;
     assert(!host_print_doc(0));
     assert(lpt->bytes_in_buffer == 0 && flush_count == 1u);
-    lpt->output = NULL;
-    lpt->active = FALSE;
-    lib_release(lpt->buffer);
-    lpt->buffer = NULL;
+    sinks[0].output = NULL;
+    {
+        softpc_device_parallel_host_state saved;
+        assert(softpc_device_snapshot_capture_parallel_host(&saved));
+        assert(saved.port[0].buffer[0] == 0);
+        saved.port[0].bytes_in_buffer = 1;
+        saved.port[1].active = 1;
+        saved.port[1].flush_threshold = 0;
+        assert(!softpc_device_snapshot_restore_parallel_host(&saved));
+        assert(lpt->bytes_in_buffer == 0);
+    }
+    host_lpt_close(0);
     return 0;
 }
