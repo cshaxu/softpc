@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T104 S1 covers Lib and its tests. [P3 review](../etc/evidence/softpc/m9-t104-s1.md) covers 30/201 paths. T103 closed through S4.
+M9 T104 S1 covers Lib and its tests. [P4 review](../etc/evidence/softpc/m9-t104-s1.md) covers 40/201 paths. T103 closed through S4.
 
 ## M9 T104 S1 Packet
 
