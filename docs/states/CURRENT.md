@@ -25,7 +25,7 @@ M9 T103 S3 is active. The owner accepted and [closed S2](../history/M9-T103-S2-t
 | Original Owner Request | 收口S2、准入S3，审计本项目和NTVDM64的softpc.new 和 mvdm-templates 的重合部分的diff，找出双方修复是否值得统一、消除、恢复或引入。以本项目的dir文件顺序执行审计和整理；自行设定目标连续执行，每一轮（10个文件）给我一次对比汇报和处理结果；每一轮跑小五件套，每10轮跑大五件套） |
 | Similar-Issue Sweep | Trace adjacent declarations, equivalent edits at different positions, callers, device tests and host boundaries. |
 
-S3 progress through P4 covers 40/85 changed pairs in the [comparison record](../etc/evidence/softpc/m9-t103-s3-batches.md).
+S3 progress through P5 covers 50/85 changed pairs in the [comparison record](../etc/evidence/softpc/m9-t103-s3-batches.md).
 
 ## Current Technical Baseline
 

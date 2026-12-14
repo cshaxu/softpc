@@ -100,3 +100,16 @@ Groups same/different/SoftPC/peer 9/3/16/15.
 - ica.c 1–2 and 6 expose initialization sequence and PIC state for resume. Peer 3–4 cancel EOI owners on ICW reset. Standalone AutoInitEoiHook is the only registered device handler and returns immediately for negative counts. Do not import a notification with no effect. Conversely standalone group 5 drops a stale master request. Test the peer pending bit after withdrawal before adopting, since its CCPU host_clear_hw_int body is empty. Keep the public NT interrupt bridge local.
 
 Passed 184 units and 17 checks. Both publications match 4d67329378a58bf0bd9c41840164f313a14655be838f9fee5f79b253a9804997.
+
+## P5 base/system/rom.c through base/video/gfx_updt.c
+
+Files both/SoftPC/peer 7/2/1. SoftPC 114 (+380/-140), peer 56 (+71/-59).
+Groups same/different/SoftPC/peer 51/2/61/3.
+
+- rom.c shifts the upper address into a real-mode CS on both sides. unexp_nt.c drops a DOS EOF byte for GCC. timer.c restores timer state and starts gate 2 low with standalone PPI edge history. Check peer gate and PPI reset together before importing.
+- ega_prts.c is a peer rollback candidate. Its GC8 change substitutes SetWritePointers for obsolete glue. Both products select VGA (peer host/src/config.c C_GFX_ADAPTER). T102 S4 round 106 found vga_init takes over before guest use. Verify no peer EGA handler call during connect, restore or disconnect, then revert just XP 3026. Retain the live vga_prts.c change.
+- ega_read.c keeps IU32 return contracts and full CHAIN2/4 masks. ega_vide.c VM scan-line logic agrees token for token including index restore. Only indentation differs. ega_writ.c keeps IU16 fills and rotated dispatch. egawrtm0.c and egwrtm12.c agree on preserving A0, plane selection and the second byte at +8.
+- gfx_updt.c 10–14 walk eight bytes per text cell on both sides. Prefer the typed SoftPC USHORT[4] step to the peer IU32 pair and mask if peer consumers use the same layout. Groups 15–48 otherwise largely agree on CHAIN2 and marking. Test 34–37 on the peer first. The full repaint still reads get_screen_ptr and steps two USHORTs, while its incremental path must agree with the eight-byte layout. Compare both sides of the 1500 threshold at a nonzero origin.
+- gfx_updt.c 1–9 and 49–89 need actual pitch, residue, split and panning tests before porting. The standalone path accounts for a dirty byte covering four addresses and row starts sharing a byte. Test two-row odd pitches, wrapped split and neighbour damage with the peer painter. Keep coordinate conversion paired with its host. No evidence for restoring XP on standalone.
+
+Passed 184 units and 17 checks. Both publications match 71e26ea058818c52f68df17a3b8703c46ed37ff9cf0529033918cfbef24f919d.
