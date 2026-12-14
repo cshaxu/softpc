@@ -55,6 +55,14 @@ for restoration or adoption. Distinguish host boundaries from common
 device behavior. Record recommendations only, without changing either
 implementation or making either external checkout a build dependency.
 
+## S4 guest execution investigation
+
+> 好，收口S3，保持T103开放。接下来S4，我要你开始做性能优化调查，看看怎样可以让我们虚拟机跑得更快。
+
+Measure the released instruction path first. Use the same guest work and
+CPU profile in each comparison. Keep mouse refresh in the presentation
+investigation. Distinguish measured local effects from desktop hypotheses.
+
 ## Later performance questions and acceptance
 
 Follow an operation from its producer to its final consumer. Identify who
@@ -79,8 +87,8 @@ layers or reducing line count alone does not establish either benefit.
 | S1 | Audit owned code in directory order and remove redundant control flow. | Per-file reasoning, measured complexity and full regression per batch. |
 | S2 | Review owned tests, all integration cases and tools in directory order. | Per-file reasoning, complexity and full qualification per batch. |
 | S3 | Audit overlapping SoftPC and NTVDM64 mirrors against XP. | Ordered comparison and disposition, small delivery per ten changed files and large every tenth round. |
-| S4 | Follow mouse input through refresh and cursor composition. | Compare idle and repeatable movement. Measure CPU time, refresh count and input latency. Verify cursor position and responsiveness. |
-| S5 | Follow frame preparation, exchange, conversion and display. | Count bytes copied and frames produced, replaced and presented. Verify pixels, frame lifetime and shutdown. |
+| S4 | Investigate guest execution throughput. | Repeat fixed workloads and isolate costs in private comparisons. |
+| S5 | Follow mouse refresh, cursor composition, frame preparation, exchange, conversion and display. | Count bytes copied and frames produced, replaced and presented. Verify pixels, frame lifetime and shutdown. |
 | S6 | Separate snapshot capture, media hashing, overlay reads, validation and restore. | Time stages and count bytes read. Preserve media identity checks, rollback and restored guest state. |
 | S7 | Recheck selected changes together and review component boundaries. | Repeat the baseline, reconcile retained paths and regressions, and run full qualification. |
 

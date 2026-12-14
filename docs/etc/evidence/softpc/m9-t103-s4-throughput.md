@@ -1,0 +1,94 @@
+# T103 S4 guest throughput investigation
+
+## Candidate
+
+At 79878b49 the x86 release CCPU in c_main.c can call
+softpc_platform_dispatch_pending_events twice on a slow instruction,
+including NEXT_INST. Even if both mailboxes are empty, Compat platform.c
+executes two memory xchg instructions (verified in the linked baseline).
+The quick path already polls both flags using acquire loads.
+
+In a disposable copy only, start the existing dispatch function with
+
+```c
+if (!softpc_platform_has_pending_executor_event()) return;
+```
+
+Both flags have binary producers. Preserve the two original consuming
+exchanges and their order when either flag is set. A concurrent wake
+after a load must stay pending for the next boundary. Keep the signaled
+event for HLT. Before shipping, stress concurrent wake, timer backlog,
+stop during dispatch and pause/resume on real desktops. Do not modify
+interrupt masking, virtual clock rate or XP code.
+
+## Reproduction and limits
+
+Use cached Release machine-smoke objects, firmware and test audio in
+private links. Boot a disposable floppy into BIOS mode 13h. Set DS to
+1000h and ES to A000h. Use STI or CLI after mode selection. Wrap OUT8
+only for port E9h to bracket batches using QueryPerformanceCounter and
+QueryThreadCycleTime on the executor. Delegate all other ports.
+Check sequential AL markers 0 through 5 and stop via the machine API.
+For each timed batch load DX with 8 and clear CX. Clear DI per outer
+iteration. Repeat the selected body 65536 times per iteration via
+DEC CX and JNZ. DEC DX and JNZ repeat the outer loop. INC AX then
+OUT E9h,AL advances the marker. All three bodies increment AX first.
+
+| Body after INC AX, before DEC CX | Work |
+| --- | --- |
+| XOR BX,AX then INC DI | Register arithmetic |
+| MOV [DI],AX then ADD BX,[DI] then INC DI | Overlapping RAM words |
+| MOV ES:[DI],AL then INC DI | Sequential VGA writes |
+
+No instruction trace in timing runs. The markers establish completed
+loops, without a framebuffer or RAM content oracle. Separate wrapped
+dispatch counts for SPC486 register work were approximately 1.049 million
+per batch with interrupts enabled and 5.243 million with CLI and an
+outstanding hardware IRQ. CPU interrupt map bit 0 stayed set in the latter.
+The first shortened instrumentation run still expected nine markers.
+Correct that fixture to six and exclude the failed run.
+
+## Results
+
+Four alternating process pairs per case. Use the mean of the last two
+batches with matching IRQ state per process and compare median times.
+The first baseline used the archive object. The candidate was linked
+explicitly, so repeat with matched object order below.
+
+| Profile | IRQ state | Register ms | RAM ms | VGA ms |
+| --- | --- | --- | --- | --- |
+| 486 | STI | 72.90 → 64.16 | 112.96 → 104.74 | 107.24 → 98.93 |
+| 386 | STI | 74.83 → 59.70 | 118.01 → 103.22 | 111.61 → 98.93 |
+| 486 | CLI pending | 173.20 → 85.07 | 232.75 → 137.98 | 206.61 → 124.54 |
+| 386 | CLI pending | 170.86 → 86.79 | 231.38 → 135.38 | 207.77 → 123.09 |
+
+Repeat on production SPC486 with STI, explicitly linking platform.c in
+the same position on both sides. Six pairs per case, reversing order
+each pair. Report median paired baseline/candidate minus one. Separate
+time medians need not produce the same ratio.
+
+| Work | Median ms | Throughput | Range | Faster pairs | Median cycle ratio gain |
+| --- | --- | --- | --- | --- | --- |
+| Register | 78.07 → 65.29 | +20.1% | −7.5% to +23.2% | 5/6 | +21.5% |
+| RAM | 123.78 → 111.64 | +10.1% | −11.3% to +13.7% | 5/6 | +10.6% |
+| VGA | 118.68 → 105.95 | +12.6% | +9.4% to +17.3% | 6/6 | +13.4% |
+
+An exploratory partial LTO link of c_main, c_page, debug and platform
+showed no consistent advantage with CLI. Do not prioritize this option.
+A five-HLT loop with STI completed five batches on both variants in
+about 350 ms total each, under 2 million executor cycles each. This is
+a wake smoke, not a wake latency guarantee. In a separate baseline probe,
+eight sets of 512 direct nt_graphics_tick calls alternated no input
+with a one-pixel horizontal InPort movement alternating direction per
+tick. Idle after warmup cost 0.014–0.016 microseconds per tick, movement
+49.8–53.6 microseconds including input and forced refresh. This excludes
+the window, guest cursor driver and concurrent frame consumption.
+
+Private candidate platform-failure, cpu-profile and machine smoke tests
+passed on SPC386 and SPC486 (six executions). Platform-failure compiled
+the altered file directly, the other four used its linked object.
+Coverage includes simultaneous wake and clock, wake retained on callback
+exit and empty dispatch. No production build or publication changed.
+These measured loop gains cannot predict Windows desktop speed. Next
+measure protected-mode work and real guest display activity with matched
+output, then qualify the single Compat change if admitted.
