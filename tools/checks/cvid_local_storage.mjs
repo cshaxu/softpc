@@ -4,6 +4,13 @@ import { resolve } from 'node:path';
 
 const directory = resolve(process.argv[2]);
 
+const chain4Masks = new Map([
+    ['ByteRead', [1379, 1383]],
+    ['WordRead', [1378, 1382]],
+    ['StringReadFwd', [1379, 1383, 1379, 1383]],
+    ['StringReadBwd', [1379, 1383, 1379, 1383]]
+]);
+
 function verify(source) {
     const body = source.slice(source.indexOf('LOCAL   IUH     crules  IFN5'));
     assert(!/softpc_gdp_|gdp_rule_access/.test(source), 'indirect GDP storage');
@@ -17,10 +24,7 @@ function verify(source) {
         }
         const offsets = [...rule.matchAll(/\(IS32\)\((1378|1379|1382|1383|1407)\)/g)].map(m => Number(m[1]));
         const name = rule.match(/^\s*case\s+S_\d+_RdMode1Chain4(\w+)_id/m)?.[1];
-        const expected = name === 'ByteRead' ? [1379, 1383] :
-            name === 'WordRead' ? [1378, 1382] :
-            name === 'StringReadFwd' || name === 'StringReadBwd' ? [1379, 1383, 1379, 1383] : [];
-        assert.deepEqual(offsets, expected, 'high-lane GDP offset');
+        assert.deepEqual(offsets, chain4Masks.get(name) ?? [], 'high-lane GDP offset');
     }
     const frame = body.match(/^IUH LocalStorage\[(\d+)\];/m);
     assert(frame, 'missing invocation-owned frame');

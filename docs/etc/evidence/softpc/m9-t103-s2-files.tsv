@@ -89,3 +89,14 @@ P	Path	Before	After	Disposition
 9	tools/ccpu_sources.cmake	D0	D0	Single source list has no decision logic.
 9	tools/checks/build_cleanup_selftest.mjs	10/10/1	10/10/1	Pin isolated fixtures to build and test conflicting modes before any deletion.
 9	tools/checks/build_ownership.cmake	D15	D15	Keep configure-time ownership, manifest comparison and expected negative failures separate.
+10	tools/checks/build_timestamp.cmake	D4	D4	Preserve object freshness, exact literals and stale executable rejection.
+10	tools/checks/cvid_local_storage.mjs	12/26/15	12/23/12	Table-drive CHAIN4 byte, word and both string expectations. Keep CHAIN2 lane permutations separate.
+10	tools/checks/cvid_templates.mjs	9/13/3	9/13/3	Both identity proofs, negative inputs and incremental outputs check distinct renderer contracts.
+10	tools/checks/inward_component_boundaries.cmake	D14	D14	Keep source, build and document dependency checks with one layer ordering.
+10	tools/checks/inward_component_boundaries_selftest.cmake	D5	D2	One rejection driver preserves witness path and expected dependency for all three probes.
+10	tools/checks/lib_types_base_convergence.cmake	D9	D9	Token scans must exclude the mirror while checking App sources and tests.
+10	tools/checks/lib_types_base_convergence_negative.cmake	D3	D0	Use the same bytes in App and mirror locations and share the status runner.
+10	tools/checks/mirror_projection.mjs	4/4/1	4/4/1	Nested selection, continuation and ambiguous alignment tests cover independent projection properties.
+10	tools/checks/standalone_source_boundary.cmake	D98	D98	Reuse already read window and composition sources. Keep renderer and ownership checks distinct.
+10	tools/checks/win32_presentation_manifest.cmake	D6	D6	Verify manifest before testing private naming. The checks cover different constraints.
+10+	tools/checks/fixture_check.cmake	-	D3	One fixture process runner checks status and expected failure text. No test content belongs to this helper.

@@ -480,14 +480,13 @@ endif()
 
 # Presentation is deliberately a DIB consumer.  Controller planes and DAC
 # interpretation stay in the original nt_cga/nt_ega/nt_vga renderer path.
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/kvm-window/win32/component.c" window_frontend)
-string(TOLOWER "${window_frontend}" normalized_window_frontend)
+string(TOLOWER "${native_window_source}" normalized_window_frontend)
 if(normalized_window_frontend MATCHES "ega_planes|\\bdac\\b")
     message(FATAL_ERROR "Standalone window bypasses the original SoftPC renderer")
 endif()
 
 file(READ "${SOFTPC_SOURCE_DIR}/src/lib/kvm-console/win32/component.c" console_frontend)
-string(TOLOWER "${window_frontend}${console_frontend}" normalized_frontends)
+string(TOLOWER "${native_window_source}${console_frontend}" normalized_frontends)
 if(normalized_frontends MATCHES "host_key_(down|up)|mouse_send")
     message(FATAL_ERROR "Standalone frontend bypasses original SoftPC input controllers")
 endif()
@@ -513,16 +512,15 @@ endforeach()
 
 # Shared Product owns the one callback-safe teardown path.  The App hands it a
 # composed private machine but never recreates Emulator teardown locally.
-file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/product/composition.c" composition_source)
 foreach(required_teardown IN ITEMS
     "emulator_machine_shutdown" "emulator_ui_destroy" "emulator_session_destroy"
     "emulator_machine_destroy" "machine.bind" "machine.destroy")
-    string(FIND "${composition_source}" "${required_teardown}" teardown_index)
+    string(FIND "${shared_product_composition}" "${required_teardown}" teardown_index)
     if(teardown_index EQUAL -1)
         message(FATAL_ERROR "Shared Product is missing teardown step: ${required_teardown}")
     endif()
 endforeach()
-if(composition_source MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-enter")
+if(shared_product_composition MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-enter")
     message(FATAL_ERROR "Composition must not interpret commands, hotkeys or debugger policy")
 endif()
 file(GLOB shared_provider_sources "${SOFTPC_SOURCE_DIR}/src/x86-ibmpc/product/*.c")

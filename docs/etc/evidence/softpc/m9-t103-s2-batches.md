@@ -65,3 +65,9 @@ No files split or merged. One process runner owns Git exit handling and buffer s
 No files split or merged. Cleanup separates options and exact-name selection from execution. Preflight still precedes every removal. The self-test now creates its disposable repository under build regardless of system temp settings. The documentation checker uses one maximum-identifier implementation.
 
 68/34 to 68/13 CCN, 3 files changed, 33 insertions(+), 32 deletions(-). Tests 184/15/17. SHA-256 `29e556b6a65c81aa43b7b9269d09a7bf3394f824148d4a358c5ff5e8640bb637`.
+
+## P10
+
+Extracted one CMake fixture helper for dependency and type gates. Fixture contents and expected errors stay with their owners. The type probe moves the same file across the ownership boundary. The source gate reads the native window and composition once each. The CHAIN4 lane table keeps both string directions explicit.
+
+43/15 to 40/12 CCN, 5 files changed, 44 insertions(+), 62 deletions(-). Tests 184/15/17. SHA-256 `97d13498a57564a64ce540dcf0c3684cd16c990c2aa89b623c77f25a3dfdadbf`.
