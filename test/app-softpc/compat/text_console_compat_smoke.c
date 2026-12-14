@@ -20,6 +20,13 @@ static unsigned char attribute_at(const unsigned char *cells,
     return cells[(row * stride + column) * cell_bytes + 1u];
 }
 
+static void expect_damage(long x1, long y1, long x2, long y2)
+{
+    long left, top, right, bottom;
+    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
+    assert(left == x1 && top == y1 && right == x2 && bottom == y2);
+}
+
 static void verify_mono_dib_translation(void)
 {
     BITMAPINFO info = { 0 };
@@ -30,10 +37,6 @@ static void verify_mono_dib_translation(void)
     const unsigned char *pixels;
     unsigned long width;
     unsigned long height;
-    long left;
-    long top;
-    long right;
-    long bottom;
 
     info.bmiHeader.biSize = sizeof(info.bmiHeader);
     info.bmiHeader.biWidth = 9;
@@ -51,8 +54,7 @@ static void verify_mono_dib_translation(void)
     assert(binding.lpBitMap != surface);
     assert(pixels[0] == 1u && pixels[1] == 0u && pixels[7] == 0u &&
         pixels[8] == 1u);
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    assert(left == 0 && top == 0 && right == 8 && bottom == 0);
+    expect_damage(0, 0, 8, 0);
 }
 
 static void verify_dib_update_transaction(void)
@@ -60,10 +62,7 @@ static void verify_dib_update_transaction(void)
     BITMAPINFO info;
     PALETTEENTRY palette;
     SMALL_RECT rect;
-    long left;
-    long top;
-    long right;
-    long bottom;
+    long left, top, right, bottom;
 
     ZeroMemory(&info, sizeof(info));
     info.bmiHeader.biSize = sizeof(info.bmiHeader);
@@ -76,8 +75,7 @@ static void verify_dib_update_transaction(void)
     rect.Left = rect.Top = 0;
     rect.Right = 639; rect.Bottom = 479;
     assert(softpc_standalone_dib_damage(&rect, TRUE));
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    assert(left == 0 && top == 0 && right == 639 && bottom == 479);
+    expect_damage(0, 0, 639, 479);
 
     ZeroMemory(&palette, sizeof(palette));
     rect.Left = 0;
@@ -87,8 +85,7 @@ static void verify_dib_update_transaction(void)
     /* A host callback without an enclosing original display update is still
        one complete transaction; no producer-specific outlet is needed. */
     assert(softpc_standalone_dib_damage(&rect, FALSE));
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    assert(left == 0 && top == 4 && right == 5 && bottom == 6);
+    expect_damage(0, 4, 5, 6);
 
     softpc_standalone_dib_begin_update();
     assert(softpc_standalone_dib_damage(&rect, FALSE));
@@ -96,8 +93,7 @@ static void verify_dib_update_transaction(void)
     softpc_standalone_dib_set_palette_entries(&palette, 1);
     assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
     softpc_standalone_dib_end_update();
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    assert(left == 0 && top == 0 && right == 639 && bottom == 479);
+    expect_damage(0, 0, 639, 479);
 
     rect.Left = 7;
     rect.Top = 8;
@@ -109,8 +105,7 @@ static void verify_dib_update_transaction(void)
     softpc_standalone_dib_end_update();
     assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
     softpc_standalone_dib_end_update();
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    assert(left == 7 && top == 8 && right == 9 && bottom == 10);
+    expect_damage(7, 8, 9, 10);
 
     /* Consecutive complete updates before a frame copy retain both damage
        regions.  The presentation side will copy only the newest surface. */
@@ -128,14 +123,12 @@ static void verify_dib_update_transaction(void)
     softpc_standalone_dib_begin_update();
     assert(softpc_standalone_dib_damage(&rect, FALSE));
     softpc_standalone_dib_end_update();
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    assert(left == 11 && top == 12 && right == 17 && bottom == 18);
+    expect_damage(11, 12, 17, 18);
 
     softpc_standalone_dib_begin_update();
     softpc_standalone_dib_set_palette_entries(&palette, 1);
     softpc_standalone_dib_end_update();
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    assert(left == 0 && top == 0 && right == 639 && bottom == 479);
+    expect_damage(0, 0, 639, 479);
 
     info.bmiHeader.biWidth = 1280;
     assert(softpc_standalone_dib_bind(&info));
@@ -145,8 +138,7 @@ static void verify_dib_update_transaction(void)
     rect.Left = rect.Top = 0;
     rect.Right = 1279; rect.Bottom = 479;
     assert(softpc_standalone_dib_damage(&rect, TRUE));
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    assert(left == 0 && top == 0 && right == 1279 && bottom == 479);
+    expect_damage(0, 0, 1279, 479);
 }
 
 int main(void)

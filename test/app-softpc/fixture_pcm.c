@@ -22,6 +22,11 @@ lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *optio
 }
 lib_status lib_audio_pcm_stream_destroy(lib_audio_pcm_stream **out)
 { lib_release(*out); *out = NULL; return LIB_STATUS_OK; }
+static lib_status signal_progress(lib_audio_pcm_stream *out)
+{
+    return out->notify ? out->notify(out->context) : LIB_STATUS_OK;
+}
+
 lib_status lib_audio_pcm_stream_enqueue(lib_audio_pcm_stream *out,
     const lib_i16 *samples, lib_u32 count, lib_u32 *accepted)
 {
@@ -32,7 +37,7 @@ lib_status lib_audio_pcm_stream_enqueue(lib_audio_pcm_stream *out,
     out->progress.accepted_frames += count;
     out->progress.submitted_frames += count;
     out->progress.consumed_frames += count;
-    return out->notify ? out->notify(out->context) : LIB_STATUS_OK;
+    return signal_progress(out);
 }
 lib_status lib_audio_pcm_stream_query(lib_audio_pcm_stream *out, lib_u32 *queued, lib_u32 *writable)
 { lib_test_assert(out); *queued = 0; *writable = 512; return LIB_STATUS_OK; }
@@ -43,7 +48,7 @@ lib_status lib_audio_pcm_stream_set_notify(lib_audio_pcm_stream *out,
 {
     lib_test_assert(out);
     out->notify = notify; out->context = context;
-    return notify ? notify(context) : LIB_STATUS_OK;
+    return signal_progress(out);
 }
 lib_status lib_audio_pcm_stream_wait_writable(lib_audio_pcm_stream *out)
 { lib_test_assert(out); return LIB_STATUS_OK; }

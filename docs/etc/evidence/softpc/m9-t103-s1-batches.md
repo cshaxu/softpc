@@ -194,3 +194,20 @@ Batch including companion paths: total CCN 206 to 207. Source and test +152/-130
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `c811c3381bf8b4265bd1a85baa7f48e49171009b887954042dcfca737848aa0d`.
+
+## P10 files 81 to 90
+
+The independent DIB oracle checks all four coordinates after consuming exactly one notification. Its callers include monochrome, full-frame palette, clipped and accumulated damage. Playback checks retain prior ordering across failed startup and repeated close. Deadline users include the native package and snapshot tests. The clock call remains outside the assertion. The speaker, MIDI and regular PCM sinks intentionally expose different device contracts.
+
+Batch including companion paths: total CCN 223 to 204. Source and test +82/-81. Cumulative CCN 5946 to 5547.
+- `test/app-softpc/compat/sb_midi_smoke.c` 15/54/20 to 16/54/20.
+- `test/app-softpc/compat/sb_pcm_smoke.c` 10/59/37 to 12/61/18.
+- `test/app-softpc/compat/text_console_compat_smoke.c` 5/51/22 to 6/31/18.
+- `test/app-softpc/fixture_pcm.c` 12/23/6 to 13/23/5.
+- `test/app-softpc/fixture_time.h` 2/3/2 to 2/2/1.
+- `test/app-softpc/machine/bop_smoke.c` 2/6/5 to 2/6/5.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `0432a2844a53bf975f87cf19ecf8ddcf4cd80ede7a9dd1c3e96afe980b8af2a3`.

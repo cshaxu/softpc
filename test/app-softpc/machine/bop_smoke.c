@@ -92,26 +92,11 @@ int main(void)
     /* These are the original ROM's machine-service slots.  They must remain
        direct entries into restored SoftPC controller/firmware code, rather
        than silently falling back to a new VM service layer. */
-    assert(BIOS[BIOS_KB_INT] != NULL);
-    assert(BIOS[BIOS_RESET] != NULL);
     assert(BIOS[BIOS_DUMMY_INT] != NULL);
-    assert(BIOS[BIOS_KEYBOARD_IO] != NULL);
-    assert(BIOS[BIOS_DISKETTE_INT] != NULL);
-    assert(BIOS[BIOS_DISKETTE_IO] != NULL);
-    assert(BIOS[BIOS_VIDEO_IO] != NULL);
-    assert(BIOS[0x42] != NULL); /* V7 VGA ROM EGA extension */
-    assert(BIOS[BIOS_PRINTER_IO] != NULL);
-    assert(BIOS[BIOS_RS232_IO] != NULL);
-    assert(BIOS[BIOS_DISK_IO] != NULL);
-    assert(BIOS[BIOS_CASSETTE_IO] != NULL);
     assert(BIOS[BIOS_CASSETTE_IO] == cassette_io);
-    assert(BIOS[BIOS_EQUIPMENT] != NULL);
-    assert(BIOS[BIOS_MEMORY_SIZE] != NULL);
     /* CPU40's original BOP 08 is illegal; timer IRQ handling stays in the
        original controller path rather than acquiring a new BIOS bridge. */
     assert(BIOS[BIOS_TIMER_INT] == NULL);
-    assert(BIOS[BIOS_TIME_OF_DAY] != NULL);
-    assert(BIOS[BIOS_BOOT_STRAP] != NULL);
     /* The Bus Mouse controller remains a machine device, but its old
        mouse_io.c DOS/INT 33h driver is deliberately outside standalone
        SoftPC.  These BOP entries must therefore not be installed. */

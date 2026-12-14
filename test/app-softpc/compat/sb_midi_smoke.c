@@ -35,11 +35,17 @@ lib_status lib_audio_midi_output_set_volume(lib_audio_midi_output *value,
 }
 lib_status lib_audio_midi_output_cancel_wait(lib_audio_midi_output *value)
 { lib_test_assert(value == &output && guard.held); ++cancels; return cancel_status; }
+static lib_status after_cancel(lib_status status)
+{
+    if (!stale_cancel) return status;
+    stale_cancel = LIB_FALSE;
+    return LIB_STATUS_INVALID_STATE;
+}
+
 lib_status lib_audio_midi_output_reset(lib_audio_midi_output *value)
 {
     lib_test_assert(value == &output && !guard.held); ++resets;
-    if (stale_cancel) { stale_cancel = LIB_FALSE; return LIB_STATUS_INVALID_STATE; }
-    return reset_status;
+    return after_cancel(reset_status);
 }
 lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **value)
 {
@@ -52,8 +58,7 @@ lib_status lib_audio_midi_output_send_short(lib_audio_midi_output *value,
 {
     lib_test_assert(value == &output && !guard.held && count == 3 && bytes[0] == 0x90);
     ++shorts;
-    if (stale_cancel) { stale_cancel = LIB_FALSE; return LIB_STATUS_INVALID_STATE; }
-    return send_status;
+    return after_cancel(send_status);
 }
 lib_status lib_audio_midi_output_send_sysex(lib_audio_midi_output *value,
     const lib_u8 *bytes, lib_u32 count)
