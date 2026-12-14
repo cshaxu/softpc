@@ -153,7 +153,7 @@ static void vm_driver_snapshot_observe(void *opaque, unsigned long depth,
         vm_driver_executor_event(driver);
         return;
     }
-    if (!softpc_snapshot_checkpoint(&driver->capture, depth, entry)) return;
+    if (!softpc_snapshot_checkpoint(&driver->capture, depth)) return;
     status = driver->capture.status;
     if (status == LIB_STATUS_OK) {
         softpc_snapshot_image_dispose(&driver->captured_image);
@@ -255,6 +255,15 @@ static void vm_driver_deliver_input(void *opaque,
             (event->data.mouse.buttons & BASE_MOUSE_BUTTON_RIGHT) != 0u);
 }
 
+static void copy_palette(lib_u32 *palette, const BITMAPINFO *dib, lib_size count)
+{
+    for (lib_size i = 0; i < count; ++i) {
+        const RGBQUAD *colour = &dib->bmiColors[i];
+        palette[i] = ((lib_u32)colour->rgbRed << 16u) |
+            ((lib_u32)colour->rgbGreen << 8u) | colour->rgbBlue;
+    }
+}
+
 static lib_status vm_driver_copy_graphics(vm_driver *driver,
     kvm_window_frame_storage *frame, lib_bool *produced)
 {
@@ -291,11 +300,7 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
     status = kvm_window_frame_prepare_graphics(frame, width, height, width);
     if (status != LIB_STATUS_OK) return status;
     image = frame->data.graphics;
-    for (lib_u32 index = 0u; index < 256u; ++index) {
-        const RGBQUAD *colour = &dib->bmiColors[index];
-        palette[index] = ((lib_u32)colour->rgbRed << 16u) |
-            ((lib_u32)colour->rgbGreen << 8u) | (lib_u32)colour->rgbBlue;
-    }
+    copy_palette(palette, dib, 256u);
     for (row = 0u; row < height; ++row) {
         const lib_u8 *source = (const lib_u8 *)bits + row * row_stride;
         lib_u32 *destination = image->pixels + row * width;
@@ -318,7 +323,9 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
     const lib_u8 *cells;
     lib_u32 text_row;
     lib_u32 attribute_select;
-    kvm_text_frame *targets[2];
+    kvm_text_frame *target;
+    const void *bits, *info;
+    lib_u32 width, height;
     kvm_text_cell attributes[256];
     lib_status status;
 
@@ -336,15 +343,11 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
         status = kvm_console_frame_prepare(console, columns, rows, columns);
     if (status != LIB_STATUS_OK) return status;
     text = frame->data.text;
-    targets[0] = &text->base;
-    targets[1] = &console->base;
-    for (lib_size target = 0u; target < 2u; ++target)
-        lib_memory_set(targets[target]->text_palette, 0, sizeof(targets[target]->text_palette));
+    target = &text->base;
     if (!softpc_machine_presentation_fonts(driver->machine, text->font,
         text->secondary_font, &text->base.font_height,
         &attribute_select))
         return LIB_STATUS_IO_ERROR;
-    console->base.font_height = text->base.font_height;
     for (lib_u32 attribute = 0u; attribute < 256u; ++attribute)
         attributes[attribute] = (kvm_text_cell){
             0u, attribute_select && (attribute & 0x08u) ? 1u : 0u,
@@ -359,34 +362,25 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
             lib_u8 attribute = cell_bytes >= 2u ? cells[source + 1u] : 7u;
             kvm_text_cell cell = attributes[attribute];
             cell.glyph_index = cells[source];
-            for (lib_size target = 0u; target < 2u; ++target)
-                targets[target]->cells[destination] = cell;
+            target->cells[destination] = cell;
         }
     }
-    {
-        const void *bits;
-        const void *info;
-        lib_u32 width;
-        lib_u32 height;
-        if (softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
-                &height) && info != NULL) {
-            const BITMAPINFO *dib = (const BITMAPINFO *)info;
-            lib_u32 index;
-            for (index = 0u; index < 16u; ++index) {
-                lib_u32 colour = ((lib_u32)dib->bmiColors[index].rgbRed << 16u) |
-                    ((lib_u32)dib->bmiColors[index].rgbGreen << 8u) | (lib_u32)dib->bmiColors[index].rgbBlue;
-                for (lib_size target = 0u; target < 2u; ++target)
-                    targets[target]->text_palette[index] = colour;
-            }
-        }
-    }
-    for (lib_size target = 0u; target < 2u; ++target) {
-        softpc_platform_presentation_text_style(targets[target]);
-    }
-    {
-        lib_status status = kvm_window_frame_validate(&frame->frame);
-        if (status != LIB_STATUS_OK) return status;
-    }
+    if (softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
+            &height) && info != NULL)
+        copy_palette(target->text_palette, info, 16u);
+    else
+        lib_memory_set(target->text_palette, 0, sizeof(target->text_palette));
+    softpc_platform_presentation_text_style(target);
+    status = kvm_window_frame_validate(&frame->frame);
+    if (status != LIB_STATUS_OK) return status;
+
+    /* Both views share the same decoded text, but own separate allocations. */
+    kvm_text_cell *console_cells = console->base.cells;
+    lib_size capacity = console->base.capacity;
+    console->base = *target;
+    console->base.cells = console_cells;
+    console->base.capacity = capacity;
+    lib_memory_copy(console_cells, target->cells, columns * rows * sizeof(*console_cells));
     lib_memory_copy(console->characters->primary, vm_driver_pc_glyphs, sizeof(vm_driver_pc_glyphs));
     lib_memory_copy(console->characters->secondary, vm_driver_pc_glyphs, sizeof(vm_driver_pc_glyphs));
     *produced = LIB_TRUE;

@@ -3,19 +3,15 @@
 
 #define SOFTPC_SNAPSHOT_FORMAT 0x57504353u
 
-typedef struct softpc_snapshot_count_stream {
-    lib_u64 count;
-} softpc_snapshot_count_stream;
-
 static lib_status
 softpc_snapshot_count_write(void *context, const lib_u8 *bytes,
     lib_size byte_count)
 {
-    softpc_snapshot_count_stream *stream = context;
+    lib_u64 *count = context;
     (void)bytes;
-    if ((lib_u64)byte_count > UINT64_MAX - stream->count)
+    if ((lib_u64)byte_count > UINT64_MAX - *count)
         return LIB_STATUS_INVALID_ARGUMENT;
-    stream->count += (lib_u64)byte_count;
+    *count += (lib_u64)byte_count;
     return LIB_STATUS_OK;
 }
 
@@ -84,7 +80,7 @@ lib_status softpc_snapshot_image_restore(softpc_snapshot_image *image)
 lib_status softpc_snapshot_image_write(const softpc_snapshot_image *image,
     softpc_snapshot_bytes_write write, void *context)
 {
-    softpc_snapshot_count_stream core = {0}, devices = {0}, media = {0};
+    lib_u64 core = 0, devices = 0, media = 0;
     lib_status status;
     if (!image_complete(image) || write == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -99,15 +95,15 @@ lib_status softpc_snapshot_image_write(const softpc_snapshot_image *image,
     if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write,
         context, (lib_u32)image->ccpu.sas.memory_bytes);
     if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u64(write,
-        context, core.count);
+        context, core);
     if (status == LIB_STATUS_OK) status = softpc_ccpu_archive_write_core(
         &image->ccpu, write, context);
     if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u64(write,
-        context, devices.count);
+        context, devices);
     if (status == LIB_STATUS_OK) status = softpc_device_archive_write(
         image->devices, write, context);
     if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u64(write,
-        context, media.count);
+        context, media);
     if (status == LIB_STATUS_OK) status = softpc_media_archive_write(
         image->media, write, context);
     if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write,
@@ -162,6 +158,7 @@ lib_status softpc_snapshot_image_read(softpc_snapshot_image *image,
         return status;
     }
     decoded.entry = (softpc_ccpu_entry){ (int)halted, trap };
-    softpc_snapshot_image_dispose(image); *image = decoded;
+    softpc_snapshot_image_dispose(image);
+    *image = decoded;
     return LIB_STATUS_OK;
 }

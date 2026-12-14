@@ -15,12 +15,13 @@ int softpc_machine_debug_memory(IU32 address, IU8 *data, IU32 bytes, int write)
     PHY_ADDR physical[32];
     IU32 index;
     SAS_MEM_TYPE type;
-    if (data == NULL || bytes > 32u || bytes == 0u || address > 0xffffffffu - (bytes - 1u))
+    if (bytes == 0u || bytes > sizeof(physical) / sizeof(physical[0]) ||
+        address > UINT32_MAX - (bytes - 1u))
         return 0;
     for (index = 0; index < bytes; ++index) {
         physical[index] = address + index;
         if ((c_getCR0() & 0x80000000u) &&
-            !xtrn2phy(address + index, write ? 1 : 0, &physical[index])) return 0;
+            !xtrn2phy(address + index, write, &physical[index])) return 0;
         if (c_sas_twenty_bit_wrapping_enabled()) physical[index] &= 0xfffffu;
         if (physical[index] >= c_sas_memory_size()) return 0;
         type = c_sas_memory_type(physical[index]);

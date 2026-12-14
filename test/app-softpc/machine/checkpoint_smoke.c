@@ -146,7 +146,7 @@ static void observe(void *context, unsigned long depth,
     assert(++state->calls < 100u);
     assert(depth == 1u || depth == 2u);
     assert(softpc_ccpu_lifecycle_depth() == (long)depth);
-    if (softpc_snapshot_checkpoint(&state->snapshot, depth, entry)) {
+    if (softpc_snapshot_checkpoint(&state->snapshot, depth)) {
         assert(depth == 1u && state->nested_returned);
         assert(state->snapshot.phase == SOFTPC_SNAPSHOT_READY);
         ++state->captures;
@@ -310,7 +310,7 @@ static void observe_timeout(void *context, unsigned long depth,
 {
     checkpoint_probe *state = context;
     ++state->calls; /* No instruction/iteration budget: only the host deadline. */
-    if (!softpc_snapshot_checkpoint(&state->snapshot, depth, entry)) return;
+    if (!softpc_snapshot_checkpoint(&state->snapshot, depth)) return;
     assert(depth == 2u && entry->halted && !state->nested_returned);
     assert(state->snapshot.phase == SOFTPC_SNAPSHOT_FAILED);
     assert(state->snapshot.status == LIB_STATUS_LIMIT_EXCEEDED);

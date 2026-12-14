@@ -36,18 +36,36 @@ extern FILE *trace_file;
 #define SOFTPC_MINIMUM_RAM_BYTES (1024ul * 1024ul)
 #define SOFTPC_MEDIA_PATH_MAX 1024u
 
+typedef struct machine_medium {
+    char path[SOFTPC_MEDIA_PATH_MAX];
+    lib_storage_medium_mode mode;
+} machine_medium;
+
 struct softpc_machine {
-    softpc_machine_options options;
-    unsigned long memory_bytes;
+    machine_medium floppy;
+    machine_medium hard_disk;
+    lib_u32 memory_bytes;
     int reset;
     int hardware_initialized;
     int cpu_initialized;
-    char floppy_path[SOFTPC_MEDIA_PATH_MAX];
-    char hard_disk_path[SOFTPC_MEDIA_PATH_MAX];
-    char serial_output_path[SOFTPC_MEDIA_PATH_MAX];
-    char printer_output_path[SOFTPC_MEDIA_PATH_MAX];
 };
 
+static int configure_medium(machine_medium *medium, const char *path,
+    lib_storage_medium_mode mode)
+{
+    lib_size length;
+    if (path == NULL) path = "";
+    length = lib_text_length(path);
+    if (length >= sizeof(medium->path)) return 0;
+    lib_memory_copy(medium->path, path, length + 1u);
+    medium->mode = mode;
+    return 1;
+}
+
+static const char *medium_path(const machine_medium *medium)
+{
+    return medium->path[0] ? medium->path : NULL;
+}
 
 static int softpc_machine_media_exists(const char *path)
 {
@@ -73,55 +91,12 @@ softpc_machine_result softpc_machine_create(const softpc_machine_options *option
         return SOFTPC_MACHINE_INVALID_ARGUMENT;
     machine = lib_allocate_zero(1u, sizeof(*machine));
     if (machine == NULL) return SOFTPC_MACHINE_IO_ERROR;
-    machine->options = *options;
-    if (options->floppy_path != NULL) {
-        lib_size length = lib_text_length(options->floppy_path);
-        if (length >= sizeof(machine->floppy_path)) {
-            lib_release(machine);
-            return SOFTPC_MACHINE_INVALID_ARGUMENT;
-        }
-        lib_memory_copy(machine->floppy_path, options->floppy_path, length + 1u);
-        machine->options.floppy_path = machine->floppy_path;
-    }
-    if (options->hard_disk_path != NULL) {
-        lib_size length = lib_text_length(options->hard_disk_path);
-        if (length >= sizeof(machine->hard_disk_path)) {
-            lib_release(machine);
-            return SOFTPC_MACHINE_INVALID_ARGUMENT;
-        }
-        lib_memory_copy(machine->hard_disk_path, options->hard_disk_path, length + 1u);
-        machine->options.hard_disk_path = machine->hard_disk_path;
-    }
-    if (options->serial_output_path != NULL) {
-        lib_size length = lib_text_length(options->serial_output_path);
-        if (length >= sizeof(machine->serial_output_path)) {
-            lib_release(machine);
-            return SOFTPC_MACHINE_INVALID_ARGUMENT;
-        }
-        lib_memory_copy(machine->serial_output_path, options->serial_output_path,
-            length + 1u);
-        machine->options.serial_output_path = machine->serial_output_path;
-    }
-    if (options->printer_output_path != NULL) {
-        lib_size length = lib_text_length(options->printer_output_path);
-        if (length >= sizeof(machine->printer_output_path)) {
-            lib_release(machine);
-            return SOFTPC_MACHINE_INVALID_ARGUMENT;
-        }
-        lib_memory_copy(machine->printer_output_path, options->printer_output_path,
-            length + 1u);
-        machine->options.printer_output_path = machine->printer_output_path;
-    }
-    if (!softpc_host_com_set_output_path(0,
-        machine->options.serial_output_path) ||
-        !softpc_host_lpt_set_output_path(0,
-            machine->options.printer_output_path)) {
-        lib_release(machine);
-        return SOFTPC_MACHINE_INVALID_ARGUMENT;
-    }
-    machine->memory_bytes = options->memory_bytes == 0u ?
-        SOFTPC_FIXED_RAM_BYTES : (unsigned long)options->memory_bytes;
-    if (machine->memory_bytes < SOFTPC_MINIMUM_RAM_BYTES) {
+    machine->memory_bytes = options->memory_bytes ? options->memory_bytes : SOFTPC_FIXED_RAM_BYTES;
+    if (machine->memory_bytes < SOFTPC_MINIMUM_RAM_BYTES ||
+        !configure_medium(&machine->floppy, options->floppy_path, options->floppy_mode) ||
+        !configure_medium(&machine->hard_disk, options->hard_disk_path, options->hard_disk_mode) ||
+        !softpc_host_com_set_output_path(0, options->serial_output_path) ||
+        !softpc_host_lpt_set_output_path(0, options->printer_output_path)) {
         lib_release(machine);
         return SOFTPC_MACHINE_INVALID_ARGUMENT;
     }
@@ -162,11 +137,11 @@ softpc_machine_result softpc_machine_reset(softpc_machine *machine)
         /* Startup media is mounted once with the hardware.  A cold reset
            resets guest devices only; it retains the live media objects and
            their overlays, including a later monitor-driven floppy swap. */
-        if (!softpc_platform_hdd_attach(machine->options.hard_disk_path,
-            machine->options.hard_disk_mode))
+        if (!softpc_platform_hdd_attach(medium_path(&machine->hard_disk),
+                machine->hard_disk.mode))
             return SOFTPC_MACHINE_IO_ERROR;
-        if (!softpc_platform_floppy_attach(machine->floppy_path[0] == '\0' ? NULL :
-            machine->floppy_path, machine->options.floppy_mode)) {
+        if (!softpc_platform_floppy_attach(medium_path(&machine->floppy),
+                machine->floppy.mode)) {
             softpc_platform_hdd_detach();
             return SOFTPC_MACHINE_IO_ERROR;
         }
@@ -212,40 +187,30 @@ softpc_machine_result softpc_machine_reset(softpc_machine *machine)
 
 lib_u32 softpc_machine_memory_bytes(const softpc_machine *machine)
 {
-    if (machine == NULL || machine->memory_bytes > UINT32_MAX) return 0u;
-    return (lib_u32)machine->memory_bytes;
+    return machine ? machine->memory_bytes : 0u;
+}
+
+static lib_status prepare_medium(softpc_media_archive *archive, lib_u32 slot,
+    machine_medium *medium)
+{
+    const char *path;
+    lib_storage_medium_mode mode;
+    lib_status status = softpc_media_archive_attachment(archive, slot, &path, &mode);
+    if (status != LIB_STATUS_OK) return status;
+    return configure_medium(medium, path, mode) ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
 }
 
 lib_status softpc_machine_prepare_media(softpc_machine *machine,
     softpc_media_archive *archive)
 {
-    const char *floppy_path;
-    const char *hard_disk_path;
-    lib_storage_medium_mode floppy_mode;
-    lib_storage_medium_mode hard_disk_mode;
+    machine_medium floppy = {0};
     lib_status status;
     if (machine == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = softpc_media_archive_prepare(archive);
+    if (status == LIB_STATUS_OK) status = prepare_medium(archive, 0u, &floppy);
+    if (status == LIB_STATUS_OK) status = prepare_medium(archive, 2u, &machine->hard_disk);
     if (status != LIB_STATUS_OK) return status;
-    status = softpc_media_archive_attachment(archive, 0u, &floppy_path,
-        &floppy_mode);
-    if (status == LIB_STATUS_OK)
-        status = softpc_media_archive_attachment(archive, 2u, &hard_disk_path,
-            &hard_disk_mode);
-    if (status != LIB_STATUS_OK ||
-        (floppy_path != NULL && lib_text_length(floppy_path) >= sizeof(machine->floppy_path)) ||
-        (hard_disk_path != NULL && lib_text_length(hard_disk_path) >= sizeof(machine->hard_disk_path)))
-        return status == LIB_STATUS_OK ? LIB_STATUS_LIMIT_EXCEEDED : status;
-    if (floppy_path == NULL) machine->floppy_path[0] = '\0';
-    else lib_memory_copy(machine->floppy_path, floppy_path, lib_text_length(floppy_path) + 1u);
-    if (hard_disk_path == NULL) machine->hard_disk_path[0] = '\0';
-    else lib_memory_copy(machine->hard_disk_path, hard_disk_path, lib_text_length(hard_disk_path) + 1u);
-    machine->options.floppy_path = machine->floppy_path[0] == '\0' ? NULL :
-        machine->floppy_path;
-    machine->options.hard_disk_path = machine->hard_disk_path[0] == '\0' ? NULL :
-        machine->hard_disk_path;
-    machine->options.floppy_mode = floppy_mode;
-    machine->options.hard_disk_mode = hard_disk_mode;
+    machine->floppy = floppy;
     return LIB_STATUS_OK;
 }
 
@@ -283,25 +248,14 @@ softpc_machine_result softpc_machine_mouse_input(softpc_machine *machine,
 softpc_machine_result softpc_machine_set_floppy(softpc_machine *machine,
     const char *path, lib_storage_medium_mode mode)
 {
-    lib_size length;
-    if (machine == NULL || mode > LIB_STORAGE_MEDIUM_OVERLAY)
+    machine_medium floppy = {0};
+    if (machine == NULL || mode > LIB_STORAGE_MEDIUM_OVERLAY ||
+        !configure_medium(&floppy, path, path ? mode : machine->floppy.mode) ||
+        (!machine->hardware_initialized && !softpc_machine_media_exists(path)))
         return SOFTPC_MACHINE_INVALID_ARGUMENT;
-    if (path != NULL) {
-        length = lib_text_length(path);
-        if (length >= sizeof(machine->floppy_path) ||
-            (!machine->hardware_initialized && !softpc_machine_media_exists(path)))
-            return SOFTPC_MACHINE_INVALID_ARGUMENT;
-    }
-    if (machine->hardware_initialized &&
-        !softpc_platform_floppy_attach(path, mode))
+    if (machine->hardware_initialized && !softpc_platform_floppy_attach(path, mode))
         return SOFTPC_MACHINE_IO_ERROR;
-    if (path == NULL) machine->floppy_path[0] = '\0';
-    else {
-        lib_memory_copy(machine->floppy_path, path, length + 1u);
-    }
-    machine->options.floppy_path = machine->floppy_path[0] == '\0' ?
-        NULL : machine->floppy_path;
-    if (path != NULL) machine->options.floppy_mode = mode;
+    machine->floppy = floppy;
     return SOFTPC_MACHINE_OK;
 }
 

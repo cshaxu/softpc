@@ -138,3 +138,26 @@ Batch including companion paths: total CCN 867 to 809. Source and test +222/-396
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `b9b51d163265323c5af556f6f39dc03e05fe088fb570a1b1ec8284338f0ee264`.
+
+## P7 files 51 to 60
+
+COM and LPT both already copy paths into bounded 1024-byte endpoints. Machine no longer holds copies or self-referential option pointers. A staged floppy and a checked hard disk assignment preserve the prior pair if either archive entry fails. The driver keeps two buffers with identical logical text geometry. It prepares both before filling, preserves the console allocation and capacity and never shares cell ownership.
+
+The lifecycle observer retains entry validation and image capture. Both checkpoint fixtures now pass only nesting depth to deadline selection and continue to assert nested return, timer and failure behavior. The terminal phase selection adds one measured decision in exchange for a single completion path.
+
+Batch including companion paths: total CCN 690 to 632. Source and test +144/-200. Cumulative CCN 5946 to 5568.
+- `src/app-softpc/machine/debug_memory.c` 1/17/17 to 1/15/15.
+- `src/app-softpc/machine/driver.c` 24/139/26 to 25/135/21.
+- `src/app-softpc/machine/input.c` 2/61/54 to 2/20/13.
+- `src/app-softpc/machine/machine.c` 27/176/24 to 30/164/18.
+- `src/app-softpc/machine/machine.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/machine/snapshot.c` 3/14/7 to 3/15/8.
+- `src/app-softpc/machine/snapshot.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/machine/snapshot_image.c` 9/61/20 to 9/61/20.
+- `test/app-softpc/machine/checkpoint_smoke.c` 28/207/33 to 28/207/33.
+- `test/app-softpc/machine/snapshot_boundary_smoke.c` 3/15/12 to 3/15/12.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `883b8859b0174b1a164d5f37f22eb815c86fbf6734c3135966de8a814d642238`.

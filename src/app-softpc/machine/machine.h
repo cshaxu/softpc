@@ -1,6 +1,6 @@
-#include "../../lib/types/types_interface.h"
 #ifndef SOFTPC_MACHINE_H
 #define SOFTPC_MACHINE_H
+#include "../../lib/types/types_interface.h"
 
 #include "lib/storage/medium_interface.h"
 

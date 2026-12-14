@@ -18,7 +18,7 @@ lib_status softpc_snapshot_begin(softpc_snapshot *snapshot)
 }
 
 lib_bool softpc_snapshot_checkpoint(softpc_snapshot *snapshot,
-    unsigned long depth, const softpc_ccpu_entry *entry)
+    unsigned long depth)
 {
     lib_u64 now, frequency;
     if (snapshot->phase != SOFTPC_SNAPSHOT_WAITING) return LIB_FALSE;
@@ -32,12 +32,9 @@ lib_bool softpc_snapshot_checkpoint(softpc_snapshot *snapshot,
             return LIB_FALSE;
         else if (!softpc_platform_set_clock_running(0))
             snapshot->status = LIB_STATUS_IO_ERROR;
-        else {
-            snapshot->phase = SOFTPC_SNAPSHOT_READY;
-            return LIB_TRUE;
-        }
     }
-    snapshot->phase = SOFTPC_SNAPSHOT_FAILED;
+    snapshot->phase = snapshot->status == LIB_STATUS_OK ?
+        SOFTPC_SNAPSHOT_READY : SOFTPC_SNAPSHOT_FAILED;
     return LIB_TRUE;
 }
 

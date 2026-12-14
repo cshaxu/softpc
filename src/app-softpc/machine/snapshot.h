@@ -21,8 +21,7 @@ typedef struct softpc_snapshot {
     lib_u64 started, frequency;
 } softpc_snapshot;
 
-/* VM-private state image for S4 roundtrip proof.  Later sections encode these
-   copied values; this type is deliberately not a public Emulator payload. */
+/* Owned by the VM. Emulator only sees the serialized stream. */
 typedef struct softpc_snapshot_image {
     softpc_ccpu_archive ccpu;
     softpc_device_archive *devices;
@@ -33,7 +32,7 @@ typedef struct softpc_snapshot_image {
 lib_status softpc_snapshot_begin(softpc_snapshot *snapshot);
 /* True exactly once on reaching READY/FAILED. Never unwinds the CPU. */
 lib_bool softpc_snapshot_checkpoint(softpc_snapshot *snapshot,
-    unsigned long depth, const softpc_ccpu_entry *entry);
+    unsigned long depth);
 /* Finish capture bookkeeping; the runtime resume path restarts the clock. */
 lib_status softpc_snapshot_finish(softpc_snapshot *snapshot);
 void softpc_snapshot_image_dispose(softpc_snapshot_image *image);

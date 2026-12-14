@@ -49,16 +49,16 @@ order	path	entry	review	current	batch	disposition
 48	src/app-softpc/compat/video.c	11/54/11	11/54/11	11/41/8	P6	Unify font copying and frame metadata. Verify DAC and plane storage sizes at compile time. Machine owns public pointer checks.
 49	src/app-softpc/machine/debug.c	8/92/42	8/92/42	10/86/30	P6	One plan reset and update, one real-mode address calculation. Keep selector and mode validation.
 50	src/app-softpc/machine/debug.h	0/0/0	0/0/0	0/0/0	P6	Remove unused machine argument from internal debug API. Driver owns availability.
-51	src/app-softpc/machine/debug_memory.c	1/17/17	-	1/17/17	-	pending
-52	src/app-softpc/machine/driver.c	24/138/26	-	24/139/26	-	pending
-53	src/app-softpc/machine/driver.h	0/0/0	-	0/0/0	-	pending
-54	src/app-softpc/machine/input.c	2/61/54	-	2/61/54	-	pending
-55	src/app-softpc/machine/input.h	0/0/0	-	0/0/0	-	pending
-56	src/app-softpc/machine/machine.c	27/177/24	-	27/176/24	-	pending
-57	src/app-softpc/machine/machine.h	0/0/0	-	0/0/0	-	pending
-58	src/app-softpc/machine/snapshot.c	3/14/7	-	3/14/7	-	pending
-59	src/app-softpc/machine/snapshot.h	0/0/0	-	0/0/0	-	pending
-60	src/app-softpc/machine/snapshot_image.c	7/88/34	-	9/61/20	-	pending
+51	src/app-softpc/machine/debug_memory.c	1/17/17	1/17/17	1/15/15	P7	One caller passes the embedded debug array and a boolean write flag. Keep physical array capacity, range, paging, A20 and permissions preflight before any I/O.
+52	src/app-softpc/machine/driver.c	24/138/26	24/139/26	25/135/21	P7	Single palette conversion. Decode text once, copy validated cells and metadata into independently allocated console storage. Keep graphics readiness and indexed DIB validation.
+53	src/app-softpc/machine/driver.h	0/0/0	0/0/0	0/0/0	P7	Non-owning test wrapper remains separate from singleton acquisition and teardown.
+54	src/app-softpc/machine/input.c	2/61/54	2/61/54	2/20/13	P7	43 irregular mappings are data. Retain four disjoint protocol ranges and unknown-key rejection.
+55	src/app-softpc/machine/input.h	0/0/0	0/0/0	0/0/0	P7	Private KVM event bridge isolates Win32 types.
+56	src/app-softpc/machine/machine.c	27/177/24	27/176/24	30/164/18	P7	Machine owns only two boot attachments and RAM size. Port endpoints own their paths. Stage changes before publication. Apply one bounded assignment on create, restore and swap.
+57	src/app-softpc/machine/machine.h	0/0/0	0/0/0	0/0/0	P7	Guard dependencies with declarations. Public options remain borrowed input.
+58	src/app-softpc/machine/snapshot.c	3/14/7	3/14/7	3/15/8	P7	Check depth and deadline without borrowing a CPU entry. Publish terminal phase once from the recorded status.
+59	src/app-softpc/machine/snapshot.h	0/0/0	0/0/0	0/0/0	P7	Separate checkpoint contract from image entry and storage.
+60	src/app-softpc/machine/snapshot_image.c	7/88/34	9/61/20	9/61/20	P7	Count directly in three scalar lengths. Keep exact section consumption, distinct codecs, preflight before emitting bytes and transaction on decode.
 61	src/app-softpc/machine/vm_interface.h	0/0/0	-	0/0/0	-	pending
 62	src/app-softpc/product/composed_machine.c	3/10/8	-	3/10/8	-	pending
 63	src/app-softpc/product/composed_machine.h	0/0/0	-	0/0/0	-	pending

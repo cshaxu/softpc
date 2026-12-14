@@ -16,30 +16,33 @@ static WORD vm_keyboard_to_virtual_key(lib_u32 key)
         return (WORD)(VK_F1 + key - BASE_KEY_F1);
     if (key >= BASE_KEY_F13 && key <= BASE_KEY_F24)
         return (WORD)(VK_F13 + key - BASE_KEY_F13);
-    switch (key) {
-    case ' ': return VK_SPACE; case ';': return VK_OEM_1; case '=': return VK_OEM_PLUS;
-    case ',': return VK_OEM_COMMA; case '-': return VK_OEM_MINUS;
-    case '.': return VK_OEM_PERIOD; case '/': return VK_OEM_2;
-    case '`': return VK_OEM_3; case '[': return VK_OEM_4;
-    case '\\': return VK_OEM_5; case ']': return VK_OEM_6; case '\'': return VK_OEM_7;
-    case BASE_KEY_BACKSPACE: return VK_BACK; case BASE_KEY_TAB: return VK_TAB;
-    case BASE_KEY_ENTER: return VK_RETURN; case BASE_KEY_ESCAPE: return VK_ESCAPE;
-    case BASE_KEY_SHIFT: return VK_SHIFT; case BASE_KEY_CONTROL: return VK_CONTROL;
-    case BASE_KEY_ALT: return VK_MENU; case BASE_KEY_CAPS_LOCK: return VK_CAPITAL;
-    case BASE_KEY_NUM_LOCK: return VK_NUMLOCK; case BASE_KEY_SCROLL_LOCK: return VK_SCROLL;
-    case BASE_KEY_BREAK: return VK_CANCEL;
-    case BASE_KEY_PAUSE: return VK_PAUSE; case BASE_KEY_PRINT_SCREEN: return VK_SNAPSHOT;
-    case BASE_KEY_HOME: return VK_HOME; case BASE_KEY_END: return VK_END;
-    case BASE_KEY_PAGE_UP: return VK_PRIOR; case BASE_KEY_PAGE_DOWN: return VK_NEXT;
-    case BASE_KEY_LEFT: return VK_LEFT; case BASE_KEY_UP: return VK_UP;
-    case BASE_KEY_RIGHT: return VK_RIGHT; case BASE_KEY_DOWN: return VK_DOWN;
-    case BASE_KEY_INSERT: return VK_INSERT; case BASE_KEY_DELETE: return VK_DELETE;
-    case BASE_KEY_LEFT_WINDOWS: return VK_LWIN; case BASE_KEY_RIGHT_WINDOWS: return VK_RWIN;
-    case BASE_KEY_MENU: return VK_APPS; case BASE_KEY_KEYPAD_MULTIPLY: return VK_MULTIPLY;
-    case BASE_KEY_KEYPAD_ADD: return VK_ADD; case BASE_KEY_KEYPAD_SUBTRACT: return VK_SUBTRACT;
-    case BASE_KEY_KEYPAD_DECIMAL: return VK_DECIMAL; case BASE_KEY_KEYPAD_DIVIDE: return VK_DIVIDE;
-    default: return 0u;
-    }
+    static const struct { base_key key; WORD vk; } special[] = {
+        { ' ', VK_SPACE }, { ';', VK_OEM_1 },
+        { '=', VK_OEM_PLUS }, { ',', VK_OEM_COMMA },
+        { '-', VK_OEM_MINUS }, { '.', VK_OEM_PERIOD },
+        { '/', VK_OEM_2 }, { '`', VK_OEM_3 },
+        { '[', VK_OEM_4 }, { '\\', VK_OEM_5 },
+        { ']', VK_OEM_6 }, { '\'', VK_OEM_7 },
+        { BASE_KEY_BACKSPACE, VK_BACK }, { BASE_KEY_TAB, VK_TAB },
+        { BASE_KEY_ENTER, VK_RETURN }, { BASE_KEY_ESCAPE, VK_ESCAPE },
+        { BASE_KEY_SHIFT, VK_SHIFT }, { BASE_KEY_CONTROL, VK_CONTROL },
+        { BASE_KEY_ALT, VK_MENU }, { BASE_KEY_CAPS_LOCK, VK_CAPITAL },
+        { BASE_KEY_NUM_LOCK, VK_NUMLOCK }, { BASE_KEY_SCROLL_LOCK, VK_SCROLL },
+        { BASE_KEY_BREAK, VK_CANCEL }, { BASE_KEY_PAUSE, VK_PAUSE },
+        { BASE_KEY_PRINT_SCREEN, VK_SNAPSHOT }, { BASE_KEY_HOME, VK_HOME },
+        { BASE_KEY_END, VK_END }, { BASE_KEY_PAGE_UP, VK_PRIOR },
+        { BASE_KEY_PAGE_DOWN, VK_NEXT }, { BASE_KEY_LEFT, VK_LEFT },
+        { BASE_KEY_UP, VK_UP }, { BASE_KEY_RIGHT, VK_RIGHT },
+        { BASE_KEY_DOWN, VK_DOWN }, { BASE_KEY_INSERT, VK_INSERT },
+        { BASE_KEY_DELETE, VK_DELETE }, { BASE_KEY_LEFT_WINDOWS, VK_LWIN },
+        { BASE_KEY_RIGHT_WINDOWS, VK_RWIN }, { BASE_KEY_MENU, VK_APPS },
+        { BASE_KEY_KEYPAD_MULTIPLY, VK_MULTIPLY }, { BASE_KEY_KEYPAD_ADD, VK_ADD },
+        { BASE_KEY_KEYPAD_SUBTRACT, VK_SUBTRACT }, { BASE_KEY_KEYPAD_DECIMAL, VK_DECIMAL },
+        { BASE_KEY_KEYPAD_DIVIDE, VK_DIVIDE },
+    };
+    for (lib_size i = 0; i < sizeof(special) / sizeof(special[0]); ++i)
+        if (special[i].key == key) return special[i].vk;
+    return 0u;
 }
 
 int vm_keyboard_inject_machine_event(softpc_machine *machine,
