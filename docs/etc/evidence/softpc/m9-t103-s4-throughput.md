@@ -92,3 +92,29 @@ exit and empty dispatch. No production build or publication changed.
 These measured loop gains cannot predict Windows desktop speed. Next
 measure protected-mode work and real guest display activity with matched
 output, then qualify the single Compat change if admitted.
+
+## P2 empty dispatch delivery
+
+P1 above was the investigation. The first production optimization adds
+one early return to Compat platform.c. Git numstat against e3bff6ed for
+src and test is +1/-0 production, zero test changes. No mirror changes.
+The packaged x86 disassembly checks the two flags and returns without
+either xchg on the empty path. Event order and HLT signaling are unchanged.
+
+Both CPU profiles passed existing clock backlog, stop during dispatch,
+wake, pause and resume cases. A temporary extension of platform_failure_smoke
+issued 50000 wakes from a producer thread per CPU profile, waiting for
+each executor callback before sending another. Both completed with exact
+counts and no pending flag. The first probe used a C99 loop declaration,
+corrected for the GNU90 fixture before execution.
+
+A private machine link booted the Windows 95 disk in overlay mode with
+48 MiB. Suspending the heartbeat for 100 ms at 20 seconds and restarting
+it yielded 837 callbacks through 45 seconds, 778 with paging enabled.
+The machine stopped and was destroyed normally. This checks progress,
+not desktop appearance, frame rate or end-to-end speed.
+
+Full cached x86 build and repeat passed. The stale executable was rejected.
+184 units, 15 integrations and 17 checks passed. Both published copies
+match SHA-256 `1c2b78229233e5ff9e029912bd7932288c76edd6aba096d38a31409c8df6e362`. The two INIs,
+three snapshots and Windows 95 base image retained their hashes.

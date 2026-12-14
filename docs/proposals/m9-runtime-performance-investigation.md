@@ -63,6 +63,10 @@ Measure the released instruction path first. Use the same guest work and
 CPU profile in each comparison. Keep mouse refresh in the presentation
 investigation. Distinguish measured local effects from desktop hypotheses.
 
+The owner approved the first measured change for large delivery. Skip
+empty dispatch using the existing pending query. Keep the clock and wake
+exchanges in order and preserve the HLT event and executor callbacks.
+
 ## Later performance questions and acceptance
 
 Follow an operation from its producer to its final consumer. Identify who

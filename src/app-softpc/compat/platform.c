@@ -465,6 +465,7 @@ void host_timer_event(void)
 
 void softpc_platform_dispatch_pending_events(void)
 {
+    if (!softpc_platform_has_pending_executor_event()) return;
     if (lib_atomic_i32_exchange_explicit(&softpc_clock_pending, 0,
             LIB_MEMORY_ORDER_ACQ_REL)) {
         lib_u64 now = softpc_clock_ticks();
