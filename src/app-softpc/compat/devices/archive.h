@@ -4,12 +4,13 @@
 #include "../snapshot_stream.h"
 
 /* Opaque private archive. Queue links, callback addresses and legacy
-   controller structs stay inside the device implementation. */
+   controller structs stay inside the device implementation. Capture can
+   reuse an existing archive. Read receives an empty output slot. Only
+   successful operations publish an archive for restore or write. */
 typedef struct softpc_device_archive softpc_device_archive;
 
-softpc_device_archive *softpc_device_archive_create(void);
 void softpc_device_archive_dispose(softpc_device_archive *archive);
-int softpc_device_archive_capture(softpc_device_archive *archive);
+int softpc_device_archive_capture(softpc_device_archive **slot);
 int softpc_device_archive_restore(softpc_device_archive *archive);
 lib_status softpc_device_archive_write(const softpc_device_archive *archive,
     softpc_snapshot_bytes_write write, void *context);

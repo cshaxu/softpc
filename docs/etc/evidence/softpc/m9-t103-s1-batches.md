@@ -44,3 +44,23 @@ Batch including companion paths: total CCN 572 to 539. Source and test +228/-374
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `6043212e20e9934c72a1eedace6928d32c539c487cb01615e47350feb5b10c3c`.
+
+## P3 files 11 to 20
+
+Removed the parallel field lists, width switches and per-operation map macros. On the supported little-endian x86 target, the named fixed-width integer fields and arrays already have their wire representation. Only those spans are transferred. Section strides keep per-port, per-drive and per-adapter order. Queue handles remain a separate explicit 32-bit encoding because the native handle is wider. Machine and the three test callers now ask capture to populate their slot. There is no externally allocated incomplete device archive or separate valid bit. The checkpoint fixture verifies an invalid second DMA controller leaves the first untouched.
+
+P2 and P3 snapshot transaction binaries ran the cross-process fixture in both writer/reader directions, including empty media and mismatched startup media. The DIB has one process lifetime. Its packed staging buffer uses the maximum padded monochrome row, 160 bytes at 1280 pixels. Indexed painters share the output. Host commits expand before redrawing the V7 pointer. Standalone damage uses the same nesting as original host updates. The text console fixture covers 9-pixel monochrome, palette-only, nested and coalesced damage.
+
+Batch including companion paths: total CCN 1116 to 1046. Source and test +517/-692. Cumulative CCN 5946 to 5796.
+- `src/app-softpc/compat/devices/archive.c` 18/125/22 to 16/94/20.
+- `src/app-softpc/compat/devices/archive.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/compat/dib_surface.c` 26/140/18 to 26/105/14.
+- `src/app-softpc/machine/snapshot_image.c` 9/62/20 to 9/61/20.
+- `test/app-softpc/machine/checkpoint_smoke.c` 28/208/33 to 28/207/33.
+- `test/app-softpc/machine/device_contract_smoke.c` 59/569/47 to 59/567/47.
+- `test/app-softpc/machine/mouse_smoke.c` 2/10/9 to 2/10/9.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `1b01902cbe7dc859da26a2371e093ecea3cff4846cab4c9a912b4df857d520c6`.

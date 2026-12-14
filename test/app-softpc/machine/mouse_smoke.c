@@ -158,8 +158,7 @@ int main(void)
         softpc_device_inport_mouse_state state;
         softpc_device_pic_state pic;
         Q_EVENT_SNAPSHOT_STATE queue;
-        softpc_device_archive *archive = softpc_device_archive_create();
-        assert(archive != NULL);
+        softpc_device_archive *archive = NULL;
         q_event_init();
         tic_event_init();
         mouse_init();
@@ -180,7 +179,7 @@ int main(void)
         assert(queue.quick_entries == 0);
         outb(MOUSE_PORT_0, 0x87u);
         outb(MOUSE_PORT_1, 0x11u);
-        assert(softpc_device_archive_capture(archive));
+        assert(softpc_device_archive_capture(&archive));
         outb(MOUSE_PORT_0, 0x87u);
         assert(softpc_device_archive_restore(archive));
         softpc_device_snapshot_capture_inport_mouse(&state);

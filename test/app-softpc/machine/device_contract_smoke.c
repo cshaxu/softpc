@@ -1977,13 +1977,13 @@ static void verify_sb_parser_archive(void)
     unsigned command, prefix, i;
     for (command = 0; command < sizeof(commands) / sizeof(commands[0]); ++command)
     for (prefix = 1; prefix < commands[command].length; ++prefix) {
-        softpc_device_archive *saved = softpc_device_archive_create(), *decoded = NULL;
+        softpc_device_archive *saved = NULL, *decoded = NULL;
         softpc_device_sb_dsp_state initial, expected, actual;
         IU8 observed = 0;
         sys_addr expected_dma_address, actual_dma_address;
     word expected_dma_count, actual_dma_count;
         FILE *file = tmpfile();
-        assert(saved && file);
+        assert(file);
         ResetAll();
         StopDspTransfer(TRUE);
         assert(softpc_device_snapshot_capture_sb_dsp(&initial));
@@ -1995,7 +1995,7 @@ static void verify_sb_parser_archive(void)
             DspWrite(DSP_TABLE_MUNGE); DspWrite(0x17);
         }
         for (i = 0; i < prefix; ++i) DspWrite(commands[command].bytes[i]);
-        assert(softpc_device_archive_capture(saved));
+        assert(softpc_device_archive_capture(&saved));
         assert(softpc_device_archive_write(saved, sb_archive_write, file) == LIB_STATUS_OK);
         assert(fseek(file, 0, SEEK_SET) == 0);
         assert(softpc_device_archive_read(&decoded, sb_archive_read, file) == LIB_STATUS_OK);
@@ -2033,14 +2033,14 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
     for (automatic = 0; automatic < 3; ++automatic)
     for (prefix = 0; prefix < 3; ++prefix) {
         if ((write_path || read_path) && (automatic != 0 || prefix != 1)) continue;
-        softpc_device_archive *saved = softpc_device_archive_create(), *decoded = NULL;
+        softpc_device_archive *saved = NULL, *decoded = NULL;
         softpc_device_sb_state sound;
         sys_addr dma_address;
     word dma_count;
         IU8 value, sample;
         FILE *file = write_path ? fopen(write_path, "w+b") :
             read_path ? fopen(read_path, "rb") : tmpfile();
-        assert(saved && file);
+        assert(file);
         assert(softpc_platform_set_clock_running(0));
         ResetAll();
         ica0_post(); ica1_post(); ica_outb(0x21, 0xdf);
@@ -2067,7 +2067,7 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
         outb(0x330, 0x90); outb(0x330, 60);
         DspWrite(DSP_GET_VERSION); DspReadData(&value); assert(value == 2);
         GenerateInterrupt(5); /* Delayed IRQ and completion are independent. */
-        assert(softpc_device_archive_capture(saved));
+        assert(softpc_device_archive_capture(&saved));
         if (!read_path) {
             assert(softpc_device_archive_write(saved, sb_archive_write, file) == LIB_STATUS_OK);
             assert(fflush(file) == 0 && fseek(file, 0, SEEK_SET) == 0);

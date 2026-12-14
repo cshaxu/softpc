@@ -415,13 +415,12 @@ static void verify_pic_initialization_archive(void)
         const unsigned char icw[] = {0x11u, adapter ? 0x70u : 0x38u,
             adapter ? 2u : 4u, 1u};
         for (step = 1; step <= 4; ++step) {
-            softpc_device_archive *archive = softpc_device_archive_create();
+            softpc_device_archive *archive = NULL;
             softpc_device_archive *decoded = NULL;
             checkpoint_byte_stream stream = {0};
-            assert(archive != NULL);
             ica0_post(); ica1_post();
             for (i = 0; i < step; ++i) ica_outb(port + (i != 0), icw[i]);
-            assert(softpc_device_archive_capture(archive));
+            assert(softpc_device_archive_capture(&archive));
             assert(softpc_device_archive_write(archive, checkpoint_write_bytes,
                 &stream) == LIB_STATUS_OK);
             for (i = step; i < 4; ++i) ica_outb(port + 1u, icw[i]);
@@ -803,6 +802,11 @@ static void verify_controller_archives(void)
     outb(DMA_CH2_ADDRESS, 0u);
     outb(DMA_CH2_ADDRESS, 0u);
     outb(DMA_FLA_PAGE_REG, 0u);
+    dma_restored = dma_saved;
+    dma_restored.first_last[1] = 2u;
+    assert(!softpc_device_snapshot_restore_dma(&dma_restored));
+    softpc_device_snapshot_capture_dma(&dma_restored);
+    assert(dma_restored.base_address[0][2][0] == 0u);
     assert(softpc_device_snapshot_restore_dma(&dma_saved));
     softpc_device_snapshot_capture_dma(&dma_restored);
     assert(lib_memory_compare(dma_restored.base_address[0][2],
@@ -961,8 +965,8 @@ static void verify_controller_archives(void)
         inb(0x3f8u, &received); /* Data-ready -> follow-up input query. */
         assert(received == 0x51u);
         {
-            softpc_device_archive *pending = softpc_device_archive_create();
-            assert(pending != NULL && softpc_device_archive_capture(pending));
+            softpc_device_archive *pending = NULL;
+            assert(softpc_device_archive_capture(&pending));
             softpc_device_archive_dispose(pending);
         }
         softpc_device_snapshot_capture_serial_controller(&serial_saved);
@@ -1021,9 +1025,8 @@ static void verify_controller_archives(void)
     outb(0x378u, 0x33u);
     outb(0x37au, 0xecu);
     outb(0x37au, 0xedu);
-    parallel_archive = softpc_device_archive_create();
-    assert(parallel_archive != NULL);
-    assert(softpc_device_archive_capture(parallel_archive));
+    parallel_archive = NULL;
+    assert(softpc_device_archive_capture(&parallel_archive));
     outb(0x378u, 0u);
     q_event_init();
     assert(softpc_device_archive_restore(parallel_archive));
@@ -1141,9 +1144,8 @@ static void verify_controller_archives(void)
     inb(0x60u, &value);
     q_event_snapshot_measure(&queue);
     assert(queue.quick_entries == 1u);
-    keyboard_archive = softpc_device_archive_create();
-    assert(keyboard_archive != NULL);
-    assert(softpc_device_archive_capture(keyboard_archive));
+    keyboard_archive = NULL;
+    assert(softpc_device_archive_capture(&keyboard_archive));
     q_event_init();
     assert(softpc_device_archive_restore(keyboard_archive));
     softpc_device_snapshot_capture_keyboard(&keyboard_restored);

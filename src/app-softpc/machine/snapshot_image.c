@@ -55,9 +55,8 @@ lib_status softpc_snapshot_image_capture(softpc_snapshot_image *image,
         !softpc_ccpu_entry_valid(entry->halted, entry->trap))
         return LIB_STATUS_INVALID_ARGUMENT;
     lib_status status = LIB_STATUS_IO_ERROR;
-    if (image->devices == NULL) image->devices = softpc_device_archive_create();
     if (softpc_ccpu_archive_capture(&image->ccpu) &&
-        softpc_device_archive_capture(image->devices))
+        softpc_device_archive_capture(&image->devices))
         status = softpc_media_archive_capture(&image->media);
     if (status == LIB_STATUS_OK) image->entry = *entry;
     else softpc_snapshot_image_dispose(image);

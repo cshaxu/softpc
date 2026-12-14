@@ -34,7 +34,6 @@ struct softpc_device_archive {
     softpc_device_parallel_controller_state parallel_controller;
     softpc_device_parallel_host_state parallel_host;
     softpc_device_sb_state sb;
-    int valid;
 };
 
 /* Legacy base_def.h erases const. The mirror bindings use GCC __const__. */
@@ -98,10 +97,10 @@ int softpc_device_snapshot_restore_dma(const softpc_device_dma_state *state)
     DMA_ADAPT *dma = dmaGetAdaptor();
     unsigned i, j, k;
 
+    for (i = 0; i < DMA_ADAPTOR_CONTROLLERS; ++i)
+        if (state->first_last[i] > 1u) return FALSE;
     for (i = 0; i < DMA_ADAPTOR_CONTROLLERS; ++i) {
         DMA_CNTRL *controller = &dma->controller[i];
-        if (state->first_last[i] > 1u)
-            return FALSE;
         for (j = 0; j < DMA_CONTROLLER_CHANNELS; ++j) {
             for (k = 0; k < 2; ++k) {
                 controller->base_address[j][k] = state->base_address[i][j][k];
@@ -144,8 +143,7 @@ static Q_CALLBACK_FN decode_callback(unsigned long id)
     return *queue_callbacks[id];
 }
 
-softpc_device_archive *
-softpc_device_archive_create(void)
+static softpc_device_archive *softpc_device_archive_create(void)
 {
     return (softpc_device_archive *)lib_allocate_zero(1, sizeof(softpc_device_archive));
 }
@@ -177,14 +175,10 @@ softpc_device_archive *archive;
     lib_release(archive);
 }
 
-int
-softpc_device_archive_capture(archive)
-softpc_device_archive *archive;
+static int capture_devices(softpc_device_archive *archive)
 {
     Q_EVENT_SNAPSHOT_STATE measured;
 
-    if (archive == NULL) return FALSE;
-    archive->valid = FALSE;
     q_event_snapshot_measure(&measured);
     if (!resize_entries(&archive->quick_entries, &archive->quick_capacity,
             measured.quick_entries) ||
@@ -212,9 +206,17 @@ softpc_device_archive *archive;
     if (!softpc_device_snapshot_capture_parallel_host(&archive->parallel_host))
         return FALSE;
     softpc_device_snapshot_capture_hdd(&archive->hdd);
-    if (!softpc_device_snapshot_capture_sb(&archive->sb)) return FALSE;
-    archive->valid = TRUE;
-    return TRUE;
+    return softpc_device_snapshot_capture_sb(&archive->sb);
+}
+
+int softpc_device_archive_capture(softpc_device_archive **slot)
+{
+    if (*slot == NULL) *slot = softpc_device_archive_create();
+    if (*slot == NULL) return FALSE;
+    if (capture_devices(*slot)) return TRUE;
+    softpc_device_archive_dispose(*slot);
+    *slot = NULL;
+    return FALSE;
 }
 
 /* Recover device ownership from the queue before touching live devices. */
@@ -233,7 +235,7 @@ static int device_sound_events(const softpc_device_archive *archive,
             if (*completion || entry->param) return FALSE;
             *completion = entry->handle;
         } else {
-            if (entry->param < 0 || entry->param >= 16 || delayed[entry->param])
+            if ((unsigned long)entry->param >= 16u || delayed[entry->param])
                 return FALSE;
             delayed[entry->param] = (lib_u32)entry->handle;
         }
@@ -247,8 +249,7 @@ softpc_device_archive *archive;
 {
     lib_u32 delayed[16] = {0};
     q_ev_handle completion = 0;
-    if (archive == NULL || !archive->valid ||
-        !device_sound_events(archive, delayed, &completion) ||
+    if (!device_sound_events(archive, delayed, &completion) ||
         !softpc_device_snapshot_prepare_sb(&archive->sb) ||
         !softpc_device_snapshot_restore_dma(&archive->dma) ||
         !softpc_device_snapshot_restore_pit(&archive->pit) ||
@@ -284,381 +285,268 @@ softpc_device_archive *archive;
     return TRUE;
 }
 
-/* The fixed snapshot types deliberately name every transferable field.  This
-   small table interpreter writes those fields with their declared width; it
-   never serializes struct padding or a legacy host representation. */
-typedef enum softpc_device_wire_kind {
-    SOFTPC_DEVICE_WIRE_U8,
-    SOFTPC_DEVICE_WIRE_U16,
-    SOFTPC_DEVICE_WIRE_U32,
-    SOFTPC_DEVICE_WIRE_U64
-} softpc_device_wire_kind;
-
+/* The supported x86 host stores fixed-width integer fields in wire order.
+ * Transfer named fields only, never structure padding or host pointers. */
+#if __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
+#error SoftPC device snapshots require a little-endian host
+#endif
 typedef struct softpc_device_wire_field {
-    lib_size offset;
-    lib_size count;
-    softpc_device_wire_kind kind;
+    lib_size offset, bytes;
 } softpc_device_wire_field;
 
-#define DEVICE_WIRE_FIELD(type, member, field_kind, element_type) \
-    { (lib_size)offsetof(type, member), \
-      (lib_size)(sizeof(((type *)0)->member) / sizeof(element_type)), field_kind }
-#define DEVICE_U8(type, member) \
-    DEVICE_WIRE_FIELD(type, member, SOFTPC_DEVICE_WIRE_U8, lib_u8)
-#define DEVICE_U16(type, member) \
-    DEVICE_WIRE_FIELD(type, member, SOFTPC_DEVICE_WIRE_U16, lib_u16)
-#define DEVICE_U32(type, member) \
-    DEVICE_WIRE_FIELD(type, member, SOFTPC_DEVICE_WIRE_U32, lib_u32)
-#define DEVICE_U64(type, member) \
-    DEVICE_WIRE_FIELD(type, member, SOFTPC_DEVICE_WIRE_U64, lib_u64)
-
-static lib_status
-device_write_map(const void *object, const softpc_device_wire_field *fields,
-    lib_size field_count, softpc_snapshot_bytes_write write, void *context)
-{
-    const lib_u8 *base = (const lib_u8 *)object;
-    lib_size field_index;
-
-    for (field_index = 0u; field_index < field_count; ++field_index) {
-        const softpc_device_wire_field *field = &fields[field_index];
-        const lib_u8 *bytes = base + field->offset;
-        lib_size index;
-        lib_status status;
-
-        if (field->kind == SOFTPC_DEVICE_WIRE_U8) {
-            status = softpc_snapshot_stream_write_bytes(write, context, bytes,
-                field->count);
-            if (status != LIB_STATUS_OK) return status;
-            continue;
-        }
-        for (index = 0u; index < field->count; ++index) {
-            switch (field->kind) {
-            case SOFTPC_DEVICE_WIRE_U16: {
-                lib_u16 value;
-                lib_memory_copy(&value, bytes + index * sizeof(value), sizeof(value));
-                status = softpc_snapshot_stream_write_u16(write, context, value);
-                break;
-            }
-            case SOFTPC_DEVICE_WIRE_U32: {
-                lib_u32 value;
-                lib_memory_copy(&value, bytes + index * sizeof(value), sizeof(value));
-                status = softpc_snapshot_stream_write_u32(write, context, value);
-                break;
-            }
-            case SOFTPC_DEVICE_WIRE_U64: {
-                lib_u64 value;
-                lib_memory_copy(&value, bytes + index * sizeof(value), sizeof(value));
-                status = softpc_snapshot_stream_write_u64(write, context, value);
-                break;
-            }
-            default:
-                return LIB_STATUS_INVALID_ARGUMENT;
-            }
-            if (status != LIB_STATUS_OK) return status;
-        }
-    }
-    return LIB_STATUS_OK;
-}
-
-static lib_status
-device_read_map(void *object, const softpc_device_wire_field *fields,
-    lib_size field_count, softpc_snapshot_bytes_read read, void *context)
-{
-    lib_u8 *base = (lib_u8 *)object;
-    lib_size field_index;
-
-    for (field_index = 0u; field_index < field_count; ++field_index) {
-        const softpc_device_wire_field *field = &fields[field_index];
-        lib_u8 *bytes = base + field->offset;
-        lib_size index;
-        lib_status status;
-
-        if (field->kind == SOFTPC_DEVICE_WIRE_U8) {
-            status = softpc_snapshot_stream_read_bytes(read, context, bytes,
-                field->count);
-            if (status != LIB_STATUS_OK) return status;
-            continue;
-        }
-        for (index = 0u; index < field->count; ++index) {
-            switch (field->kind) {
-            case SOFTPC_DEVICE_WIRE_U16: {
-                lib_u16 value;
-                status = softpc_snapshot_stream_read_u16(read, context, &value);
-                lib_memory_copy(bytes + index * sizeof(value), &value, sizeof(value));
-                break;
-            }
-            case SOFTPC_DEVICE_WIRE_U32: {
-                lib_u32 value;
-                status = softpc_snapshot_stream_read_u32(read, context, &value);
-                lib_memory_copy(bytes + index * sizeof(value), &value, sizeof(value));
-                break;
-            }
-            case SOFTPC_DEVICE_WIRE_U64: {
-                lib_u64 value;
-                status = softpc_snapshot_stream_read_u64(read, context, &value);
-                lib_memory_copy(bytes + index * sizeof(value), &value, sizeof(value));
-                break;
-            }
-            default:
-                return LIB_STATUS_INVALID_ARGUMENT;
-            }
-            if (status != LIB_STATUS_OK) return status;
-        }
-    }
-    return LIB_STATUS_OK;
-}
-
+#define DEVICE_FIELD(type, member) \
+    { offsetof(type, member), sizeof(((type *)0)->member) }
 #define DEVICE_FIELD_COUNT(fields) (sizeof(fields) / sizeof((fields)[0]))
 
 static const softpc_device_wire_field dma_fields[] = {
-    DEVICE_U8(softpc_device_dma_state, base_address),
-    DEVICE_U8(softpc_device_dma_state, base_count),
-    DEVICE_U8(softpc_device_dma_state, current_address),
-    DEVICE_U8(softpc_device_dma_state, current_count),
-    DEVICE_U8(softpc_device_dma_state, temporary_address),
-    DEVICE_U8(softpc_device_dma_state, temporary_count),
-    DEVICE_U8(softpc_device_dma_state, status),
-    DEVICE_U8(softpc_device_dma_state, command),
-    DEVICE_U8(softpc_device_dma_state, temporary),
-    DEVICE_U8(softpc_device_dma_state, mode),
-    DEVICE_U8(softpc_device_dma_state, mask),
-    DEVICE_U8(softpc_device_dma_state, request),
-    DEVICE_U32(softpc_device_dma_state, first_last),
-    DEVICE_U8(softpc_device_dma_state, page)
+    DEVICE_FIELD(softpc_device_dma_state, base_address),
+    DEVICE_FIELD(softpc_device_dma_state, base_count),
+    DEVICE_FIELD(softpc_device_dma_state, current_address),
+    DEVICE_FIELD(softpc_device_dma_state, current_count),
+    DEVICE_FIELD(softpc_device_dma_state, temporary_address),
+    DEVICE_FIELD(softpc_device_dma_state, temporary_count),
+    DEVICE_FIELD(softpc_device_dma_state, status),
+    DEVICE_FIELD(softpc_device_dma_state, command),
+    DEVICE_FIELD(softpc_device_dma_state, temporary),
+    DEVICE_FIELD(softpc_device_dma_state, mode),
+    DEVICE_FIELD(softpc_device_dma_state, mask),
+    DEVICE_FIELD(softpc_device_dma_state, request),
+    DEVICE_FIELD(softpc_device_dma_state, first_last),
+    DEVICE_FIELD(softpc_device_dma_state, page)
 };
 
 static const softpc_device_wire_field pic_adapter_fields[] = {
-    DEVICE_U32(softpc_device_pic_adapter_state, sequence),
-    DEVICE_U8(softpc_device_pic_adapter_state, irr),
-    DEVICE_U8(softpc_device_pic_adapter_state, isr),
-    DEVICE_U8(softpc_device_pic_adapter_state, imr),
-    DEVICE_U8(softpc_device_pic_adapter_state, ssr),
-    DEVICE_U16(softpc_device_pic_adapter_state, base),
-    DEVICE_U16(softpc_device_pic_adapter_state, hipri),
-    DEVICE_U16(softpc_device_pic_adapter_state, mode),
-    DEVICE_U32(softpc_device_pic_adapter_state, count),
-    DEVICE_U32(softpc_device_pic_adapter_state, interrupt_line),
-    DEVICE_U32(softpc_device_pic_adapter_state, cpu_interrupt)
+    DEVICE_FIELD(softpc_device_pic_adapter_state, sequence),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, irr),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, isr),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, imr),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, ssr),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, base),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, hipri),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, mode),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, count),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, interrupt_line),
+    DEVICE_FIELD(softpc_device_pic_adapter_state, cpu_interrupt)
 };
 
 static const softpc_device_wire_field cmos_fields[] = {
-    DEVICE_U8(softpc_device_cmos_state, bytes),
-    DEVICE_U32(softpc_device_cmos_state, selected_index),
-    DEVICE_U32(softpc_device_cmos_state, reset_alarm),
-    DEVICE_U32(softpc_device_cmos_state, cmos_count),
-    DEVICE_U32(softpc_device_cmos_state, host_time),
-    DEVICE_U32(softpc_device_cmos_state, periodic_milliseconds),
-    DEVICE_U64(softpc_device_cmos_state, periodic_event_handle)
+    DEVICE_FIELD(softpc_device_cmos_state, bytes),
+    DEVICE_FIELD(softpc_device_cmos_state, selected_index),
+    DEVICE_FIELD(softpc_device_cmos_state, reset_alarm),
+    DEVICE_FIELD(softpc_device_cmos_state, cmos_count),
+    DEVICE_FIELD(softpc_device_cmos_state, host_time),
+    DEVICE_FIELD(softpc_device_cmos_state, periodic_milliseconds),
+    DEVICE_FIELD(softpc_device_cmos_state, periodic_event_handle)
 };
 
 static const softpc_device_wire_field floppy_host_fields[] = {
-    DEVICE_U32(softpc_device_floppy_host_state, drive_type),
-    DEVICE_U8(softpc_device_floppy_host_state, cylinder),
-    DEVICE_U8(softpc_device_floppy_host_state, changed)
+    DEVICE_FIELD(softpc_device_floppy_host_state, drive_type),
+    DEVICE_FIELD(softpc_device_floppy_host_state, cylinder),
+    DEVICE_FIELD(softpc_device_floppy_host_state, changed)
 };
 
 static const softpc_device_wire_field fdc_fields[] = {
-    DEVICE_U8(softpc_device_fdc_state, command),
-    DEVICE_U8(softpc_device_fdc_state, result),
-    DEVICE_U8(softpc_device_fdc_state, sense),
-    DEVICE_U8(softpc_device_fdc_state, ndma),
-    DEVICE_U8(softpc_device_fdc_state, status),
-    DEVICE_U8(softpc_device_fdc_state, current_command),
-    DEVICE_U8(softpc_device_fdc_state, interrupt_line),
-    DEVICE_U8(softpc_device_fdc_state, dor),
-    DEVICE_U8(softpc_device_fdc_state, drive_selected),
-    DEVICE_U8(softpc_device_fdc_state, interrupt_pending),
-    DEVICE_U8(softpc_device_fdc_state, busy),
-    DEVICE_U8(softpc_device_fdc_state, ndma_enabled),
-    DEVICE_U32(softpc_device_fdc_state, command_count),
-    DEVICE_U32(softpc_device_fdc_state, result_count),
-    DEVICE_U32(softpc_device_fdc_state, ndma_count),
-    DEVICE_U32(softpc_device_fdc_state, ndma_sector_size)
+    DEVICE_FIELD(softpc_device_fdc_state, command),
+    DEVICE_FIELD(softpc_device_fdc_state, result),
+    DEVICE_FIELD(softpc_device_fdc_state, sense),
+    DEVICE_FIELD(softpc_device_fdc_state, ndma),
+    DEVICE_FIELD(softpc_device_fdc_state, status),
+    DEVICE_FIELD(softpc_device_fdc_state, current_command),
+    DEVICE_FIELD(softpc_device_fdc_state, interrupt_line),
+    DEVICE_FIELD(softpc_device_fdc_state, dor),
+    DEVICE_FIELD(softpc_device_fdc_state, drive_selected),
+    DEVICE_FIELD(softpc_device_fdc_state, interrupt_pending),
+    DEVICE_FIELD(softpc_device_fdc_state, busy),
+    DEVICE_FIELD(softpc_device_fdc_state, ndma_enabled),
+    DEVICE_FIELD(softpc_device_fdc_state, command_count),
+    DEVICE_FIELD(softpc_device_fdc_state, result_count),
+    DEVICE_FIELD(softpc_device_fdc_state, ndma_count),
+    DEVICE_FIELD(softpc_device_fdc_state, ndma_sector_size)
 };
 
 static const softpc_device_wire_field hdd_drive_fields[] = {
-    DEVICE_U32(softpc_device_hdd_drive_state, max_head),
-    DEVICE_U32(softpc_device_hdd_drive_state, max_cylinder),
-    DEVICE_U32(softpc_device_hdd_drive_state, sectors_per_track),
-    DEVICE_U32(softpc_device_hdd_drive_state, wired_up)
+    DEVICE_FIELD(softpc_device_hdd_drive_state, max_head),
+    DEVICE_FIELD(softpc_device_hdd_drive_state, max_cylinder),
+    DEVICE_FIELD(softpc_device_hdd_drive_state, sectors_per_track),
+    DEVICE_FIELD(softpc_device_hdd_drive_state, wired_up)
 };
 
 static const softpc_device_wire_field hdd_fields[] = {
-    DEVICE_U8(softpc_device_hdd_state, taskfile),
-    DEVICE_U16(softpc_device_hdd_state, sector),
-    DEVICE_U8(softpc_device_hdd_state, fixed_disk_register),
-    DEVICE_U8(softpc_device_hdd_state, digital_input_register),
-    DEVICE_U8(softpc_device_hdd_state, sector_index),
-    DEVICE_U32(softpc_device_hdd_state, selected_drive),
-    DEVICE_U32(softpc_device_hdd_state, active_command)
+    DEVICE_FIELD(softpc_device_hdd_state, taskfile),
+    DEVICE_FIELD(softpc_device_hdd_state, sector),
+    DEVICE_FIELD(softpc_device_hdd_state, fixed_disk_register),
+    DEVICE_FIELD(softpc_device_hdd_state, digital_input_register),
+    DEVICE_FIELD(softpc_device_hdd_state, sector_index),
+    DEVICE_FIELD(softpc_device_hdd_state, selected_drive),
+    DEVICE_FIELD(softpc_device_hdd_state, active_command)
 };
 
 static const softpc_device_wire_field ppi_fields[] = {
-    DEVICE_U8(softpc_device_ppi_state, register_value)
+    DEVICE_FIELD(softpc_device_ppi_state, register_value)
 };
 
 static const softpc_device_wire_field inport_mouse_fields[] = {
-    DEVICE_U8(softpc_device_inport_mouse_state, button_left),
-    DEVICE_U8(softpc_device_inport_mouse_state, button_right),
-    DEVICE_U8(softpc_device_inport_mouse_state, delta_x),
-    DEVICE_U8(softpc_device_inport_mouse_state, delta_y),
-    DEVICE_U8(softpc_device_inport_mouse_state, data_1),
-    DEVICE_U8(softpc_device_inport_mouse_state, data_2),
-    DEVICE_U8(softpc_device_inport_mouse_state, status),
-    DEVICE_U8(softpc_device_inport_mouse_state, mode),
-    DEVICE_U8(softpc_device_inport_mouse_state, address),
-    DEVICE_U8(softpc_device_inport_mouse_state, startup_interrupt_bursts),
-    DEVICE_U8(softpc_device_inport_mouse_state, id_toggle)
+    DEVICE_FIELD(softpc_device_inport_mouse_state, button_left),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, button_right),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, delta_x),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, delta_y),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, data_1),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, data_2),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, status),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, mode),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, address),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, startup_interrupt_bursts),
+    DEVICE_FIELD(softpc_device_inport_mouse_state, id_toggle)
 };
 
 static const softpc_device_wire_field keyboard_fields[] = {
-    DEVICE_U8(softpc_device_keyboard_state, fifo),
-    DEVICE_U8(softpc_device_keyboard_state, set_3_key_state),
-    DEVICE_U32(softpc_device_keyboard_state, key_down_count),
-    DEVICE_U32(softpc_device_keyboard_state, held_key),
-    DEVICE_U32(softpc_device_keyboard_state, held_type),
-    DEVICE_U8(softpc_device_keyboard_state, fifo_count),
-    DEVICE_U32(softpc_device_keyboard_state, sent_overrun),
-    DEVICE_U8(softpc_device_keyboard_state, anomalous_bytes),
-    DEVICE_U8(softpc_device_keyboard_state, anomalous_size),
-    DEVICE_U32(softpc_device_keyboard_state, anomalous_key),
-    DEVICE_U8(softpc_device_keyboard_state, anomalous_active),
-    DEVICE_U32(softpc_device_keyboard_state, held_count),
-    DEVICE_U32(softpc_device_keyboard_state, scan_set),
-    DEVICE_U32(softpc_device_keyboard_state, waiting_for_next_code),
-    DEVICE_U32(softpc_device_keyboard_state, waiting_for_next_8042_code),
-    DEVICE_U32(softpc_device_keyboard_state, num_lock_on),
-    DEVICE_U32(softpc_device_keyboard_state, left_shift_on),
-    DEVICE_U32(softpc_device_keyboard_state, right_shift_on),
-    DEVICE_U32(softpc_device_keyboard_state, left_ctrl_on),
-    DEVICE_U32(softpc_device_keyboard_state, right_ctrl_on),
-    DEVICE_U32(softpc_device_keyboard_state, left_alt_on),
-    DEVICE_U32(softpc_device_keyboard_state, right_alt_on),
-    DEVICE_U32(softpc_device_keyboard_state, waiting_for_upcode),
-    DEVICE_U32(softpc_device_keyboard_state, next_code_sequence),
-    DEVICE_U32(softpc_device_keyboard_state, next_8042_sequence),
-    DEVICE_U32(softpc_device_keyboard_state, set_3_key_type_change_destination),
-    DEVICE_U32(softpc_device_keyboard_state, keyboard_disabled),
-    DEVICE_U32(softpc_device_keyboard_state, interrupt_enabled),
-    DEVICE_U32(softpc_device_keyboard_state, output_full),
-    DEVICE_U8(softpc_device_keyboard_state, output_contents),
-    DEVICE_U8(softpc_device_keyboard_state, status),
-    DEVICE_U8(softpc_device_keyboard_state, output_port_bits),
-    DEVICE_U8(softpc_device_keyboard_state, command_byte),
-    DEVICE_U32(softpc_device_keyboard_state, refill_event_handle)
+    DEVICE_FIELD(softpc_device_keyboard_state, fifo),
+    DEVICE_FIELD(softpc_device_keyboard_state, set_3_key_state),
+    DEVICE_FIELD(softpc_device_keyboard_state, key_down_count),
+    DEVICE_FIELD(softpc_device_keyboard_state, held_key),
+    DEVICE_FIELD(softpc_device_keyboard_state, held_type),
+    DEVICE_FIELD(softpc_device_keyboard_state, fifo_count),
+    DEVICE_FIELD(softpc_device_keyboard_state, sent_overrun),
+    DEVICE_FIELD(softpc_device_keyboard_state, anomalous_bytes),
+    DEVICE_FIELD(softpc_device_keyboard_state, anomalous_size),
+    DEVICE_FIELD(softpc_device_keyboard_state, anomalous_key),
+    DEVICE_FIELD(softpc_device_keyboard_state, anomalous_active),
+    DEVICE_FIELD(softpc_device_keyboard_state, held_count),
+    DEVICE_FIELD(softpc_device_keyboard_state, scan_set),
+    DEVICE_FIELD(softpc_device_keyboard_state, waiting_for_next_code),
+    DEVICE_FIELD(softpc_device_keyboard_state, waiting_for_next_8042_code),
+    DEVICE_FIELD(softpc_device_keyboard_state, num_lock_on),
+    DEVICE_FIELD(softpc_device_keyboard_state, left_shift_on),
+    DEVICE_FIELD(softpc_device_keyboard_state, right_shift_on),
+    DEVICE_FIELD(softpc_device_keyboard_state, left_ctrl_on),
+    DEVICE_FIELD(softpc_device_keyboard_state, right_ctrl_on),
+    DEVICE_FIELD(softpc_device_keyboard_state, left_alt_on),
+    DEVICE_FIELD(softpc_device_keyboard_state, right_alt_on),
+    DEVICE_FIELD(softpc_device_keyboard_state, waiting_for_upcode),
+    DEVICE_FIELD(softpc_device_keyboard_state, next_code_sequence),
+    DEVICE_FIELD(softpc_device_keyboard_state, next_8042_sequence),
+    DEVICE_FIELD(softpc_device_keyboard_state, set_3_key_type_change_destination),
+    DEVICE_FIELD(softpc_device_keyboard_state, keyboard_disabled),
+    DEVICE_FIELD(softpc_device_keyboard_state, interrupt_enabled),
+    DEVICE_FIELD(softpc_device_keyboard_state, output_full),
+    DEVICE_FIELD(softpc_device_keyboard_state, output_contents),
+    DEVICE_FIELD(softpc_device_keyboard_state, status),
+    DEVICE_FIELD(softpc_device_keyboard_state, output_port_bits),
+    DEVICE_FIELD(softpc_device_keyboard_state, command_byte),
+    DEVICE_FIELD(softpc_device_keyboard_state, refill_event_handle)
 };
 
 static const softpc_device_wire_field video_memory_fields[] = {
-    DEVICE_U8(softpc_device_video_memory_state, plane),
-    DEVICE_U8(softpc_device_video_memory_state, dac)
+    DEVICE_FIELD(softpc_device_video_memory_state, plane),
+    DEVICE_FIELD(softpc_device_video_memory_state, dac)
 };
 
 static const softpc_device_wire_field video_controller_fields[] = {
-    DEVICE_U8(softpc_device_video_controller_state, display_disabled),
-    DEVICE_U8(softpc_device_video_controller_state, clocking_mode),
-    DEVICE_U8(softpc_device_video_controller_state, plane_enable),
-    DEVICE_U8(softpc_device_video_controller_state, character_map_select),
-    DEVICE_U8(softpc_device_video_controller_state, memory_mode),
-    DEVICE_U8(softpc_device_video_controller_state, crtc),
-    DEVICE_U8(softpc_device_video_controller_state, graphics),
-    DEVICE_U8(softpc_device_video_controller_state, attribute),
-    DEVICE_U8(softpc_device_video_controller_state, v7),
-    DEVICE_U8(softpc_device_video_controller_state, sequencer_extension_control),
-    DEVICE_U8(softpc_device_video_controller_state, miscellaneous_output),
-    DEVICE_U8(softpc_device_video_controller_state, feature_control),
-    DEVICE_U8(softpc_device_video_controller_state, sequencer_index),
-    DEVICE_U8(softpc_device_video_controller_state, crtc_index),
-    DEVICE_U8(softpc_device_video_controller_state, graphics_index),
-    DEVICE_U8(softpc_device_video_controller_state, attribute_index),
-    DEVICE_U8(softpc_device_video_controller_state, dac_mask),
-    DEVICE_U8(softpc_device_video_controller_state, dac_read_address),
-    DEVICE_U8(softpc_device_video_controller_state, dac_write_address),
-    DEVICE_U8(softpc_device_video_controller_state, dac_component),
-    DEVICE_U8(softpc_device_video_controller_state, dac_state),
-    DEVICE_U32(softpc_device_video_controller_state, cvid_latches),
-    DEVICE_U32(softpc_device_video_controller_state, cvid_v7_foreground_latches)
+    DEVICE_FIELD(softpc_device_video_controller_state, display_disabled),
+    DEVICE_FIELD(softpc_device_video_controller_state, clocking_mode),
+    DEVICE_FIELD(softpc_device_video_controller_state, plane_enable),
+    DEVICE_FIELD(softpc_device_video_controller_state, character_map_select),
+    DEVICE_FIELD(softpc_device_video_controller_state, memory_mode),
+    DEVICE_FIELD(softpc_device_video_controller_state, crtc),
+    DEVICE_FIELD(softpc_device_video_controller_state, graphics),
+    DEVICE_FIELD(softpc_device_video_controller_state, attribute),
+    DEVICE_FIELD(softpc_device_video_controller_state, v7),
+    DEVICE_FIELD(softpc_device_video_controller_state, sequencer_extension_control),
+    DEVICE_FIELD(softpc_device_video_controller_state, miscellaneous_output),
+    DEVICE_FIELD(softpc_device_video_controller_state, feature_control),
+    DEVICE_FIELD(softpc_device_video_controller_state, sequencer_index),
+    DEVICE_FIELD(softpc_device_video_controller_state, crtc_index),
+    DEVICE_FIELD(softpc_device_video_controller_state, graphics_index),
+    DEVICE_FIELD(softpc_device_video_controller_state, attribute_index),
+    DEVICE_FIELD(softpc_device_video_controller_state, dac_mask),
+    DEVICE_FIELD(softpc_device_video_controller_state, dac_read_address),
+    DEVICE_FIELD(softpc_device_video_controller_state, dac_write_address),
+    DEVICE_FIELD(softpc_device_video_controller_state, dac_component),
+    DEVICE_FIELD(softpc_device_video_controller_state, dac_state),
+    DEVICE_FIELD(softpc_device_video_controller_state, cvid_latches),
+    DEVICE_FIELD(softpc_device_video_controller_state, cvid_v7_foreground_latches)
 };
 
 static const softpc_device_wire_field serial_port_fields[] = {
-    DEVICE_U16(softpc_device_serial_port_state, rx_buffer),
-    DEVICE_U16(softpc_device_serial_port_state, divisor_latch),
-    DEVICE_U16(softpc_device_serial_port_state, int_enable),
-    DEVICE_U16(softpc_device_serial_port_state, int_id),
-    DEVICE_U16(softpc_device_serial_port_state, line_control),
-    DEVICE_U16(softpc_device_serial_port_state, modem_control),
-    DEVICE_U16(softpc_device_serial_port_state, line_status),
-    DEVICE_U16(softpc_device_serial_port_state, modem_status),
-    DEVICE_U16(softpc_device_serial_port_state, scratch),
-    DEVICE_U32(softpc_device_serial_port_state, receiver_line_status_interrupt),
-    DEVICE_U32(softpc_device_serial_port_state, data_available_interrupt),
-    DEVICE_U32(softpc_device_serial_port_state, tx_empty_interrupt),
-    DEVICE_U32(softpc_device_serial_port_state, modem_status_interrupt),
-    DEVICE_U8(softpc_device_serial_port_state, baud_index),
-    DEVICE_U8(softpc_device_serial_port_state, had_first_read)
+    DEVICE_FIELD(softpc_device_serial_port_state, rx_buffer),
+    DEVICE_FIELD(softpc_device_serial_port_state, divisor_latch),
+    DEVICE_FIELD(softpc_device_serial_port_state, int_enable),
+    DEVICE_FIELD(softpc_device_serial_port_state, int_id),
+    DEVICE_FIELD(softpc_device_serial_port_state, line_control),
+    DEVICE_FIELD(softpc_device_serial_port_state, modem_control),
+    DEVICE_FIELD(softpc_device_serial_port_state, line_status),
+    DEVICE_FIELD(softpc_device_serial_port_state, modem_status),
+    DEVICE_FIELD(softpc_device_serial_port_state, scratch),
+    DEVICE_FIELD(softpc_device_serial_port_state, receiver_line_status_interrupt),
+    DEVICE_FIELD(softpc_device_serial_port_state, data_available_interrupt),
+    DEVICE_FIELD(softpc_device_serial_port_state, tx_empty_interrupt),
+    DEVICE_FIELD(softpc_device_serial_port_state, modem_status_interrupt),
+    DEVICE_FIELD(softpc_device_serial_port_state, baud_index),
+    DEVICE_FIELD(softpc_device_serial_port_state, had_first_read)
 };
 static const softpc_device_wire_field serial_controller_fields[] = {
-    DEVICE_U32(softpc_device_serial_controller_state, critical),
-    DEVICE_U32(softpc_device_serial_controller_state, transmit_pacing)
+    DEVICE_FIELD(softpc_device_serial_controller_state, critical),
+    DEVICE_FIELD(softpc_device_serial_controller_state, transmit_pacing)
 };
 static const softpc_device_wire_field serial_host_port_fields[] = {
-    DEVICE_U8(softpc_device_serial_host_port_state, rx),
-    DEVICE_U32(softpc_device_serial_host_port_state, rx_count),
-    DEVICE_U32(softpc_device_serial_host_port_state, tx_count),
-    DEVICE_U32(softpc_device_serial_host_port_state, baud),
-    DEVICE_U32(softpc_device_serial_host_port_state, data_bits),
-    DEVICE_U32(softpc_device_serial_host_port_state, stop_bits),
-    DEVICE_U32(softpc_device_serial_host_port_state, parity),
-    DEVICE_U32(softpc_device_serial_host_port_state, break_enabled),
-    DEVICE_U32(softpc_device_serial_host_port_state, dtr),
-    DEVICE_U32(softpc_device_serial_host_port_state, rts),
-    DEVICE_U32(softpc_device_serial_host_port_state, opened),
-    DEVICE_U32(softpc_device_serial_host_port_state, xon_enabled),
-    DEVICE_U32(softpc_device_serial_host_port_state, modem),
-    DEVICE_U16(softpc_device_serial_host_port_state, last_msr)
+    DEVICE_FIELD(softpc_device_serial_host_port_state, rx),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, rx_count),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, tx_count),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, baud),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, data_bits),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, stop_bits),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, parity),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, break_enabled),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, dtr),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, rts),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, opened),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, xon_enabled),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, modem),
+    DEVICE_FIELD(softpc_device_serial_host_port_state, last_msr)
 };
 static const softpc_device_wire_field parallel_controller_fields[] = {
-    DEVICE_U8(softpc_device_parallel_controller_state, output),
-    DEVICE_U8(softpc_device_parallel_controller_state, control),
-    DEVICE_U8(softpc_device_parallel_controller_state, status),
-    DEVICE_U8(softpc_device_parallel_controller_state, state),
-    DEVICE_U64(softpc_device_parallel_controller_state, out_event),
-    DEVICE_U64(softpc_device_parallel_controller_state, out_ack_event),
-    DEVICE_U8(softpc_device_parallel_controller_state, retry_error_count)
+    DEVICE_FIELD(softpc_device_parallel_controller_state, output),
+    DEVICE_FIELD(softpc_device_parallel_controller_state, control),
+    DEVICE_FIELD(softpc_device_parallel_controller_state, status),
+    DEVICE_FIELD(softpc_device_parallel_controller_state, state),
+    DEVICE_FIELD(softpc_device_parallel_controller_state, out_event),
+    DEVICE_FIELD(softpc_device_parallel_controller_state, out_ack_event),
+    DEVICE_FIELD(softpc_device_parallel_controller_state, retry_error_count)
 };
 static const softpc_device_wire_field parallel_host_port_fields[] = {
-    DEVICE_U8(softpc_device_parallel_host_port_state, buffer),
-    DEVICE_U32(softpc_device_parallel_host_port_state, port_status),
-    DEVICE_U32(softpc_device_parallel_host_port_state, inactive_counter),
-    DEVICE_U32(softpc_device_parallel_host_port_state, inactive_trigger),
-    DEVICE_U32(softpc_device_parallel_host_port_state, bytes_in_buffer),
-    DEVICE_U32(softpc_device_parallel_host_port_state, flush_threshold),
-    DEVICE_U32(softpc_device_parallel_host_port_state, active),
-    DEVICE_U32(softpc_device_parallel_host_port_state, direct_access),
-    DEVICE_U32(softpc_device_parallel_host_port_state, no_device_attached)
+    DEVICE_FIELD(softpc_device_parallel_host_port_state, buffer),
+    DEVICE_FIELD(softpc_device_parallel_host_port_state, port_status),
+    DEVICE_FIELD(softpc_device_parallel_host_port_state, inactive_counter),
+    DEVICE_FIELD(softpc_device_parallel_host_port_state, inactive_trigger),
+    DEVICE_FIELD(softpc_device_parallel_host_port_state, bytes_in_buffer),
+    DEVICE_FIELD(softpc_device_parallel_host_port_state, flush_threshold),
+    DEVICE_FIELD(softpc_device_parallel_host_port_state, active),
+    DEVICE_FIELD(softpc_device_parallel_host_port_state, direct_access),
+    DEVICE_FIELD(softpc_device_parallel_host_port_state, no_device_attached)
 };
 static const softpc_device_wire_field pit_counter_fields[] = {
-    DEVICE_U32(softpc_device_pit_counter_state, mode), DEVICE_U32(softpc_device_pit_counter_state, bcd),
-    DEVICE_U32(softpc_device_pit_counter_state, read_load), DEVICE_U32(softpc_device_pit_counter_state, state),
-    DEVICE_U32(softpc_device_pit_counter_state, action_on_wait_complete), DEVICE_U32(softpc_device_pit_counter_state, action_on_gate_enabled),
-    DEVICE_U8(softpc_device_pit_counter_state, output_lsb), DEVICE_U8(softpc_device_pit_counter_state, output_msb),
-    DEVICE_U8(softpc_device_pit_counter_state, latch_value_lsb), DEVICE_U8(softpc_device_pit_counter_state, latch_value_msb), DEVICE_U8(softpc_device_pit_counter_state, latch_status),
-    DEVICE_U32(softpc_device_pit_counter_state, initial_count), DEVICE_U32(softpc_device_pit_counter_state, read_state),
-    DEVICE_U32(softpc_device_pit_counter_state, count_latched), DEVICE_U16(softpc_device_pit_counter_state, count),
-    DEVICE_U16(softpc_device_pit_counter_state, new_count), DEVICE_U16(softpc_device_pit_counter_state, tick_adjust),
-    DEVICE_U64(softpc_device_pit_counter_state, activation_age_microseconds), DEVICE_U32(softpc_device_pit_counter_state, terminal_count),
-    DEVICE_U32(softpc_device_pit_counter_state, freeze_counter), DEVICE_U32(softpc_device_pit_counter_state, last_ticks),
-    DEVICE_U32(softpc_device_pit_counter_state, microtick), DEVICE_U32(softpc_device_pit_counter_state, time_frig),
-    DEVICE_U16(softpc_device_pit_counter_state, saved_count), DEVICE_U32(softpc_device_pit_counter_state, guesses_per_host_tick),
-    DEVICE_U32(softpc_device_pit_counter_state, guesses_so_far),
-    DEVICE_U16(softpc_device_pit_counter_state, gate),
-    DEVICE_U32(softpc_device_pit_counter_state, waveform_low),
-    DEVICE_U32(softpc_device_pit_counter_state, waveform_high),
-    DEVICE_U32(softpc_device_pit_counter_state, waveform_start_level)
+    DEVICE_FIELD(softpc_device_pit_counter_state, mode), DEVICE_FIELD(softpc_device_pit_counter_state, bcd),
+    DEVICE_FIELD(softpc_device_pit_counter_state, read_load), DEVICE_FIELD(softpc_device_pit_counter_state, state),
+    DEVICE_FIELD(softpc_device_pit_counter_state, action_on_wait_complete), DEVICE_FIELD(softpc_device_pit_counter_state, action_on_gate_enabled),
+    DEVICE_FIELD(softpc_device_pit_counter_state, output_lsb), DEVICE_FIELD(softpc_device_pit_counter_state, output_msb),
+    DEVICE_FIELD(softpc_device_pit_counter_state, latch_value_lsb), DEVICE_FIELD(softpc_device_pit_counter_state, latch_value_msb), DEVICE_FIELD(softpc_device_pit_counter_state, latch_status),
+    DEVICE_FIELD(softpc_device_pit_counter_state, initial_count), DEVICE_FIELD(softpc_device_pit_counter_state, read_state),
+    DEVICE_FIELD(softpc_device_pit_counter_state, count_latched), DEVICE_FIELD(softpc_device_pit_counter_state, count),
+    DEVICE_FIELD(softpc_device_pit_counter_state, new_count), DEVICE_FIELD(softpc_device_pit_counter_state, tick_adjust),
+    DEVICE_FIELD(softpc_device_pit_counter_state, activation_age_microseconds), DEVICE_FIELD(softpc_device_pit_counter_state, terminal_count),
+    DEVICE_FIELD(softpc_device_pit_counter_state, freeze_counter), DEVICE_FIELD(softpc_device_pit_counter_state, last_ticks),
+    DEVICE_FIELD(softpc_device_pit_counter_state, microtick), DEVICE_FIELD(softpc_device_pit_counter_state, time_frig),
+    DEVICE_FIELD(softpc_device_pit_counter_state, saved_count), DEVICE_FIELD(softpc_device_pit_counter_state, guesses_per_host_tick),
+    DEVICE_FIELD(softpc_device_pit_counter_state, guesses_so_far),
+    DEVICE_FIELD(softpc_device_pit_counter_state, gate),
+    DEVICE_FIELD(softpc_device_pit_counter_state, waveform_low),
+    DEVICE_FIELD(softpc_device_pit_counter_state, waveform_high),
+    DEVICE_FIELD(softpc_device_pit_counter_state, waveform_start_level)
 };
 static const softpc_device_wire_field pit_fields[] = {
-    DEVICE_U32(softpc_device_pit_state, timer_interrupt_enabled), DEVICE_U32(softpc_device_pit_state, maximum_backlog),
-    DEVICE_U32(softpc_device_pit_state, more_timer_multiple), DEVICE_U32(softpc_device_pit_state, timer_multiple_delay),
-    DEVICE_U32(softpc_device_pit_state, active_interrupt_event)
+    DEVICE_FIELD(softpc_device_pit_state, timer_interrupt_enabled), DEVICE_FIELD(softpc_device_pit_state, maximum_backlog),
+    DEVICE_FIELD(softpc_device_pit_state, more_timer_multiple), DEVICE_FIELD(softpc_device_pit_state, timer_multiple_delay),
+    DEVICE_FIELD(softpc_device_pit_state, active_interrupt_event)
 };
 
 static lib_status
@@ -669,7 +557,6 @@ device_write_queue(const softpc_device_archive *archive,
     unsigned long index;
     lib_status status;
 #define QUEUE_U32(value) do { \
-    if ((unsigned long)(value) > UINT32_MAX) return LIB_STATUS_INVALID_ARGUMENT; \
     status = softpc_snapshot_stream_write_u32(write, context, (lib_u32)(value)); \
     if (status != LIB_STATUS_OK) return status; \
 } while (0)
@@ -728,137 +615,143 @@ device_read_queue(softpc_device_archive *archive, softpc_snapshot_bytes_read rea
 
 
 static const softpc_device_wire_field sb_mixer_fields[] = {
-    DEVICE_U8(softpc_device_sb_mixer_state, selected),
-    DEVICE_U8(softpc_device_sb_mixer_state, master),
-    DEVICE_U8(softpc_device_sb_mixer_state, fm),
-    DEVICE_U8(softpc_device_sb_mixer_state, cd),
-    DEVICE_U8(softpc_device_sb_mixer_state, voice),
+    DEVICE_FIELD(softpc_device_sb_mixer_state, selected),
+    DEVICE_FIELD(softpc_device_sb_mixer_state, master),
+    DEVICE_FIELD(softpc_device_sb_mixer_state, fm),
+    DEVICE_FIELD(softpc_device_sb_mixer_state, cd),
+    DEVICE_FIELD(softpc_device_sb_mixer_state, voice),
 };
 
 static const softpc_device_wire_field sb_fm_fields[] = {
-    DEVICE_U8(softpc_device_sb_fm_state, selected),
-    DEVICE_U8(softpc_device_sb_fm_state, status),
+    DEVICE_FIELD(softpc_device_sb_fm_state, selected),
+    DEVICE_FIELD(softpc_device_sb_fm_state, status),
 };
 
 static const softpc_device_wire_field sb_midi_fields[] = {
-    DEVICE_U8(softpc_device_sb_midi_state, buffer),
-    DEVICE_U8(softpc_device_sb_midi_state, running_status),
-    DEVICE_U8(softpc_device_sb_midi_state, realtime),
-    DEVICE_U8(softpc_device_sb_midi_state, notes),
-    DEVICE_U8(softpc_device_sb_midi_state, sustain),
-    DEVICE_U8(softpc_device_sb_midi_state, sostenuto),
-    DEVICE_U32(softpc_device_sb_midi_state, next_data),
+    DEVICE_FIELD(softpc_device_sb_midi_state, buffer),
+    DEVICE_FIELD(softpc_device_sb_midi_state, running_status),
+    DEVICE_FIELD(softpc_device_sb_midi_state, realtime),
+    DEVICE_FIELD(softpc_device_sb_midi_state, notes),
+    DEVICE_FIELD(softpc_device_sb_midi_state, sustain),
+    DEVICE_FIELD(softpc_device_sb_midi_state, sostenuto),
+    DEVICE_FIELD(softpc_device_sb_midi_state, next_data),
 };
 
 static const softpc_device_wire_field sb_dsp_fields[] = {
-    DEVICE_U8(softpc_device_sb_dsp_state, buffer),
-    DEVICE_U8(softpc_device_sb_dsp_state, blockSize),
-    DEVICE_U8(softpc_device_sb_dsp_state, dma_status),
-    DEVICE_U8(softpc_device_sb_dsp_state, dma_mode),
-    DEVICE_U8(softpc_device_sb_dsp_state, IdentByte),
-    DEVICE_U8(softpc_device_sb_dsp_state, ReservedRegister),
-    DEVICE_U8(softpc_device_sb_dsp_state, TableMungeData),
-    DEVICE_U8(softpc_device_sb_dsp_state, TableMungeFirstByte),
-    DEVICE_U8(softpc_device_sb_dsp_state, ResetState),
-    DEVICE_U8(softpc_device_sb_dsp_state, DSPWriteState),
-    DEVICE_U8(softpc_device_sb_dsp_state, DSPReadState),
-    DEVICE_U8(softpc_device_sb_dsp_state, DspMode),
-    DEVICE_U8(softpc_device_sb_dsp_state, bDspPaused),
-    DEVICE_U8(softpc_device_sb_dsp_state, bExitAuto),
-    DEVICE_U8(softpc_device_sb_dsp_state, bHighSpeedMode),
-    DEVICE_U8(softpc_device_sb_dsp_state, DspSpeakerEnabled),
-    DEVICE_U16(softpc_device_sb_dsp_state, StartingDmaAddr),
-    DEVICE_U16(softpc_device_sb_dsp_state, StartingDmaCount),
-    DEVICE_U16(softpc_device_sb_dsp_state, dma_addr),
-    DEVICE_U16(softpc_device_sb_dsp_state, TimeConstant),
-    DEVICE_U16(softpc_device_sb_dsp_state, SBBlockSize),
-    DEVICE_U32(softpc_device_sb_dsp_state, DspTransferSize),
-    DEVICE_U32(softpc_device_sb_dsp_state, DspTransferConsumed),
-    DEVICE_U32(softpc_device_sb_dsp_state, DspOutputRate),
-    DEVICE_U32(softpc_device_sb_dsp_state, DspNumberDmaQueries),
-    DEVICE_U32(softpc_device_sb_dsp_state, DspVirtualInc),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, buffer),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, blockSize),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, dma_status),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, dma_mode),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, IdentByte),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, ReservedRegister),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, TableMungeData),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, TableMungeFirstByte),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, ResetState),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, DSPWriteState),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, DSPReadState),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, DspMode),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, bDspPaused),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, bExitAuto),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, bHighSpeedMode),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, DspSpeakerEnabled),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, StartingDmaAddr),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, StartingDmaCount),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, dma_addr),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, TimeConstant),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, SBBlockSize),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, DspTransferSize),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, DspTransferConsumed),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, DspOutputRate),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, DspNumberDmaQueries),
+    DEVICE_FIELD(softpc_device_sb_dsp_state, DspVirtualInc),
 };
 
 static const softpc_device_wire_field sb_fields[] = {
-    DEVICE_U8(softpc_device_sb_state, mpu_present),
-    DEVICE_U8(softpc_device_sb_state, mpu_mode),
-    DEVICE_U8(softpc_device_sb_state, mpu_input),
+    DEVICE_FIELD(softpc_device_sb_state, mpu_present),
+    DEVICE_FIELD(softpc_device_sb_state, mpu_mode),
+    DEVICE_FIELD(softpc_device_sb_state, mpu_input),
 };
 
-static lib_status
-device_write_all(const softpc_device_archive *archive,
-    softpc_snapshot_bytes_write write, void *context)
-{
-    lib_size index; lib_status status;
-#define WRITE_MAP(object, map) do { status = device_write_map(object, map, DEVICE_FIELD_COUNT(map), write, context); if (status != LIB_STATUS_OK) return status; } while (0)
-    if ((status = device_write_queue(archive, write, context)) != LIB_STATUS_OK) return status;
-    WRITE_MAP(&archive->dma, dma_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_PIC_COUNT; ++index) WRITE_MAP(&archive->pic.adapter[index], pic_adapter_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_PIT_COUNTER_COUNT; ++index) WRITE_MAP(&archive->pit.counter[index], pit_counter_fields);
-    WRITE_MAP(&archive->pit, pit_fields); WRITE_MAP(&archive->cmos, cmos_fields); WRITE_MAP(&archive->fdc, fdc_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_HDD_DRIVE_COUNT; ++index) WRITE_MAP(&archive->hdd.drive[index], hdd_drive_fields);
-    WRITE_MAP(&archive->hdd, hdd_fields); WRITE_MAP(&archive->ppi, ppi_fields); WRITE_MAP(&archive->inport_mouse, inport_mouse_fields); WRITE_MAP(&archive->keyboard, keyboard_fields); WRITE_MAP(&archive->video_memory, video_memory_fields); WRITE_MAP(&archive->video_controller, video_controller_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++index) WRITE_MAP(&archive->serial_controller.port[index], serial_port_fields);
-    WRITE_MAP(&archive->serial_controller, serial_controller_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++index) WRITE_MAP(&archive->serial_host.port[index], serial_host_port_fields);
-    WRITE_MAP(&archive->parallel_controller, parallel_controller_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_PARALLEL_PORT_COUNT; ++index) WRITE_MAP(&archive->parallel_host.port[index], parallel_host_port_fields);
-    WRITE_MAP(&archive->floppy_host, floppy_host_fields);
-    WRITE_MAP(&archive->sb, sb_fields);
-    WRITE_MAP(&archive->sb.mixer, sb_mixer_fields);
-    WRITE_MAP(&archive->sb.fm, sb_fm_fields);
-    WRITE_MAP(&archive->sb.midi, sb_midi_fields);
-    WRITE_MAP(&archive->sb.dsp, sb_dsp_fields);
-#undef WRITE_MAP
-    return LIB_STATUS_OK;
-}
+/* Array elements are interleaved on the wire in declaration order. */
+typedef struct {
+    lib_size offset, count, stride;
+    const softpc_device_wire_field *fields;
+    lib_size field_count;
+} device_section;
 
-static lib_status
-device_read_all(softpc_device_archive *archive, softpc_snapshot_bytes_read read,
-    void *context)
-{
-    lib_size index; lib_status status;
-#define READ_MAP(object, map) do { status = device_read_map(object, map, DEVICE_FIELD_COUNT(map), read, context); if (status != LIB_STATUS_OK) return status; } while (0)
-    if ((status = device_read_queue(archive, read, context)) != LIB_STATUS_OK) return status;
-    READ_MAP(&archive->dma, dma_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_PIC_COUNT; ++index) READ_MAP(&archive->pic.adapter[index], pic_adapter_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_PIT_COUNTER_COUNT; ++index) READ_MAP(&archive->pit.counter[index], pit_counter_fields);
-    READ_MAP(&archive->pit, pit_fields); READ_MAP(&archive->cmos, cmos_fields); READ_MAP(&archive->fdc, fdc_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_HDD_DRIVE_COUNT; ++index) READ_MAP(&archive->hdd.drive[index], hdd_drive_fields);
-    READ_MAP(&archive->hdd, hdd_fields); READ_MAP(&archive->ppi, ppi_fields); READ_MAP(&archive->inport_mouse, inport_mouse_fields); READ_MAP(&archive->keyboard, keyboard_fields); READ_MAP(&archive->video_memory, video_memory_fields); READ_MAP(&archive->video_controller, video_controller_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++index) READ_MAP(&archive->serial_controller.port[index], serial_port_fields);
-    READ_MAP(&archive->serial_controller, serial_controller_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++index) READ_MAP(&archive->serial_host.port[index], serial_host_port_fields);
-    READ_MAP(&archive->parallel_controller, parallel_controller_fields);
-    for (index = 0u; index < SOFTPC_DEVICE_PARALLEL_PORT_COUNT; ++index) READ_MAP(&archive->parallel_host.port[index], parallel_host_port_fields);
-    READ_MAP(&archive->floppy_host, floppy_host_fields);
-    READ_MAP(&archive->sb, sb_fields);
-    READ_MAP(&archive->sb.mixer, sb_mixer_fields);
-    READ_MAP(&archive->sb.fm, sb_fm_fields);
-    READ_MAP(&archive->sb.midi, sb_midi_fields);
-    READ_MAP(&archive->sb.dsp, sb_dsp_fields);
-#undef READ_MAP
-    return LIB_STATUS_OK;
-}
+#define SECTION(member, map) \
+    { offsetof(softpc_device_archive, member), 1, 0, map, DEVICE_FIELD_COUNT(map) }
+#define SECTIONS(member, map) \
+    { offsetof(softpc_device_archive, member), \
+      DEVICE_FIELD_COUNT(((softpc_device_archive *)0)->member), \
+      sizeof(((softpc_device_archive *)0)->member[0]), map, DEVICE_FIELD_COUNT(map) }
 
-lib_status
-softpc_device_archive_write(const softpc_device_archive *archive,
-    softpc_snapshot_bytes_write write, void *context)
-{
-    if (archive == NULL || !archive->valid || write == NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return device_write_all(archive, write, context);
-}
+static const device_section device_layout[] = {
+    SECTION(dma, dma_fields),
+    SECTIONS(pic.adapter, pic_adapter_fields),
+    SECTIONS(pit.counter, pit_counter_fields),
+    SECTION(pit, pit_fields),
+    SECTION(cmos, cmos_fields),
+    SECTION(fdc, fdc_fields),
+    SECTIONS(hdd.drive, hdd_drive_fields),
+    SECTION(hdd, hdd_fields),
+    SECTION(ppi, ppi_fields),
+    SECTION(inport_mouse, inport_mouse_fields),
+    SECTION(keyboard, keyboard_fields),
+    SECTION(video_memory, video_memory_fields),
+    SECTION(video_controller, video_controller_fields),
+    SECTIONS(serial_controller.port, serial_port_fields),
+    SECTION(serial_controller, serial_controller_fields),
+    SECTIONS(serial_host.port, serial_host_port_fields),
+    SECTION(parallel_controller, parallel_controller_fields),
+    SECTIONS(parallel_host.port, parallel_host_port_fields),
+    SECTION(floppy_host, floppy_host_fields),
+    SECTION(sb, sb_fields),
+    SECTION(sb.mixer, sb_mixer_fields),
+    SECTION(sb.fm, sb_fm_fields),
+    SECTION(sb.midi, sb_midi_fields),
+    SECTION(sb.dsp, sb_dsp_fields),
+};
 
-lib_status
-softpc_device_archive_read(softpc_device_archive **out_archive,
+static lib_status device_fields(const softpc_device_archive *source,
+    softpc_device_archive *destination, softpc_snapshot_bytes_write write,
     softpc_snapshot_bytes_read read, void *context)
 {
-    softpc_device_archive *archive; lib_status status;
-    if (out_archive == NULL || read == NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_archive = NULL;
-    archive = softpc_device_archive_create();
+    lib_size i, j, k;
+    for (i = 0; i < DEVICE_FIELD_COUNT(device_layout); ++i) {
+        const device_section *section = &device_layout[i];
+        for (j = 0; j < section->count; ++j) {
+            lib_size base = section->offset + j * section->stride;
+            for (k = 0; k < section->field_count; ++k) {
+                const softpc_device_wire_field *field = &section->fields[k];
+                lib_size offset = base + field->offset;
+                lib_status status = read ?
+                    read(context, (lib_u8 *)destination + offset, field->bytes) :
+                    write(context, (const lib_u8 *)source + offset, field->bytes);
+                if (status != LIB_STATUS_OK) return status;
+            }
+        }
+    }
+    return LIB_STATUS_OK;
+}
+
+lib_status softpc_device_archive_write(const softpc_device_archive *archive,
+    softpc_snapshot_bytes_write write, void *context)
+{
+    lib_status status = device_write_queue(archive, write, context);
+    if (status != LIB_STATUS_OK) return status;
+    return device_fields(archive, NULL, write, NULL, context);
+}
+
+lib_status softpc_device_archive_read(softpc_device_archive **out_archive,
+    softpc_snapshot_bytes_read read, void *context)
+{
+    softpc_device_archive *archive = softpc_device_archive_create();
     if (archive == NULL) return LIB_STATUS_NO_MEMORY;
-    status = device_read_all(archive, read, context);
-    if (status != LIB_STATUS_OK) { softpc_device_archive_dispose(archive); return status; }
-    archive->valid = TRUE; *out_archive = archive; return LIB_STATUS_OK;
+    lib_status status = device_read_queue(archive, read, context);
+    if (status == LIB_STATUS_OK)
+        status = device_fields(NULL, archive, NULL, read, context);
+    if (status == LIB_STATUS_OK) *out_archive = archive;
+    else softpc_device_archive_dispose(archive);
+    return status;
 }

@@ -9,16 +9,16 @@ order	path	entry	review	current	batch	disposition
 8	src/app-softpc/compat/ccpu/facade.c	3/3/1	3/3/1	3/3/1	P2	Separate bootstrap, real-mode address and descriptor ABI conversions have no duplicated state. Keep typed descriptor copy.
 9	src/app-softpc/compat/ccpu/host_callbacks.h	0/0/0	0/0/0	0/0/0	P2	Only declarations for executor notifications and debugger events. The CCPU need not see Machine or product types.
 10	src/app-softpc/compat/ccpu/lifecycle.c	10/23/8	11/21/4	11/21/4	P2	Retain executor-local bindings, process-wide observer count for the hot path and the atomic exit request across threads. Machine and resume share entry validation.
-11	src/app-softpc/compat/ccpu/lifecycle.h	0/0/0	-	0/0/0	-	pending
-12	src/app-softpc/compat/ccpu/snapshot.h	0/0/0	-	0/0/0	-	pending
-13	src/app-softpc/compat/cmos/port.h	0/0/0	-	0/0/0	-	pending
-14	src/app-softpc/compat/conapi.h	0/0/0	-	0/0/0	-	pending
-15	src/app-softpc/compat/device_bop.c	2/2/1	-	2/2/1	-	pending
-16	src/app-softpc/compat/devices/archive.c	18/125/22	-	18/125/22	-	pending
-17	src/app-softpc/compat/devices/archive.h	0/0/0	-	0/0/0	-	pending
-18	src/app-softpc/compat/devices/quick_snapshot.h	0/0/0	-	0/0/0	-	pending
-19	src/app-softpc/compat/devices/snapshot.h	0/0/0	-	0/0/0	-	pending
-20	src/app-softpc/compat/dib_surface.c	26/140/18	-	26/140/18	-	pending
+11	src/app-softpc/compat/ccpu/lifecycle.h	0/0/0	0/0/0	0/0/0	P3	Entry validity belongs to CCPU. Observer, outer return and asynchronous exit carry distinct executor contracts. No duplicated decision.
+12	src/app-softpc/compat/ccpu/snapshot.h	0/0/0	0/0/0	0/0/0	P3	Fixed register, FPU, TLB and SAS state types only. Array bounds drive the core codec and CPU callbacks.
+13	src/app-softpc/compat/cmos/port.h	0/0/0	0/0/0	0/0/0	P3	CMOS uses one topology query, independent of media content or path.
+14	src/app-softpc/compat/conapi.h	0/0/0	0/0/0	0/0/0	P3	Console A/W macros route to the same Compat DIB and text endpoints, with no second host path.
+15	src/app-softpc/compat/device_bop.c	2/2/1	2/2/1	2/2/1	P3	Two straight-line BOP endpoints. ROM video and V7 slots differ. Unsupported EDL cannot silently provide a service.
+16	src/app-softpc/compat/devices/archive.c	18/125/22	18/125/22	16/94/20	P3	One ordered field layout for both directions. Capture owns allocation and failure cleanup. Queue IDs are sparse and handles differ in width. DMA validates both controllers before mutation. Replay PIC last.
+17	src/app-softpc/compat/devices/archive.h	0/0/0	0/0/0	0/0/0	P3	Removed the empty archive constructor from consumers. Only capture and decode yield usable opaque state.
+18	src/app-softpc/compat/devices/quick_snapshot.h	0/0/0	0/0/0	0/0/0	P3	Queue order and hash membership are independently restored across handle reuse. Keep wide host handles out of fixed device fields.
+19	src/app-softpc/compat/devices/snapshot.h	0/0/0	0/0/0	0/0/0	P3	Fixed-width fields are the only serialized device payloads. Retain DMA failure signal for an invalid flip-flop and discrete sparse queue tags.
+20	src/app-softpc/compat/dib_surface.c	26/140/18	26/140/18	26/105/14	P3	One surface owns indexed output, packed monochrome staging and both damage records. All damage enters the nested transaction. One outer commit preserves V7 ordering and full-refresh readiness.
 21	src/app-softpc/compat/dib_surface.h	0/0/0	-	0/0/0	-	pending
 22	src/app-softpc/compat/eoi.c	6/30/11	-	6/30/11	-	pending
 23	src/app-softpc/compat/eoi.h	0/0/0	-	0/0/0	-	pending
@@ -58,7 +58,7 @@ order	path	entry	review	current	batch	disposition
 57	src/app-softpc/machine/machine.h	0/0/0	-	0/0/0	-	pending
 58	src/app-softpc/machine/snapshot.c	3/14/7	-	3/14/7	-	pending
 59	src/app-softpc/machine/snapshot.h	0/0/0	-	0/0/0	-	pending
-60	src/app-softpc/machine/snapshot_image.c	7/88/34	-	9/62/20	-	pending
+60	src/app-softpc/machine/snapshot_image.c	7/88/34	-	9/61/20	-	pending
 61	src/app-softpc/machine/vm_interface.h	0/0/0	-	0/0/0	-	pending
 62	src/app-softpc/product/composed_machine.c	3/10/8	-	3/10/8	-	pending
 63	src/app-softpc/product/composed_machine.h	0/0/0	-	0/0/0	-	pending
@@ -89,8 +89,8 @@ order	path	entry	review	current	batch	disposition
 88	test/app-softpc/fixture_pcm.c	12/23/6	-	12/23/6	-	pending
 89	test/app-softpc/fixture_time.h	2/3/2	-	2/3/2	-	pending
 90	test/app-softpc/machine/bop_smoke.c	2/6/5	-	2/6/5	-	pending
-91	test/app-softpc/machine/checkpoint_smoke.c	28/206/33	-	28/208/33	-	pending
-92	test/app-softpc/machine/device_contract_smoke.c	59/569/47	-	59/569/47	-	pending
+91	test/app-softpc/machine/checkpoint_smoke.c	28/206/33	-	28/207/33	-	pending
+92	test/app-softpc/machine/device_contract_smoke.c	59/569/47	-	59/567/47	-	pending
 93	test/app-softpc/machine/dual_media_smoke.c	2/2/1	-	2/2/1	-	pending
 94	test/app-softpc/machine/fdc_smoke.c	16/63/16	-	16/63/16	-	pending
 95	test/app-softpc/machine/irq_smoke.c	11/47/12	-	11/47/12	-	pending
