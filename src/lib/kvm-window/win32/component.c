@@ -626,17 +626,15 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
         }
         else if (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN) {
             if (context->frozen == control.payload[0]) continue;
-            if (context->frozen && !control.payload[0]) {
-                (void)lib_win32_set_foreground_window(window);
-                if (!win32_window_accepting_input(context)) return LIB_FALSE;
-                (void)lib_win32_set_focus(window);
-                if (!win32_window_accepting_input(context)) return LIB_FALSE;
-            }
             if (control.payload[0]) {
                 win32_window_release_mouse(context);
                 if (!win32_window_accepting_input(context)) return LIB_FALSE;
                 if (!win32_window_reset_input(context)) return LIB_FALSE;
             } else {
+                (void)lib_win32_set_foreground_window(window);
+                if (!win32_window_accepting_input(context)) return LIB_FALSE;
+                (void)lib_win32_set_focus(window);
+                if (!win32_window_accepting_input(context)) return LIB_FALSE;
                 context->cursor_blink_visible = LIB_TRUE;
                 context->cursor_blink_due = lib_win32_get_tick_count() +
                     WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
@@ -655,7 +653,7 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
         else if (control.kind == KVM_WINDOW_CONTROL_REQUEST_ACK) {
             const kvm_input_event ack = { .type = KVM_EVENT_WINDOW_ACK };
             win32_window_consume_frame(window, context);
-            if (!win32_window_emit_normalized(context, &ack)) return LIB_FALSE;
+            (void)win32_window_emit_normalized(context, &ack);
         }
     }
     return win32_window_accepting_input(context);
