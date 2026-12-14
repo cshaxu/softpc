@@ -22,7 +22,6 @@ long softpc_ccpu_lifecycle_depth(void)
     return simulate_level;
 }
 
-
 void softpc_ccpu_lifecycle_observe(softpc_ccpu_checkpoint_observer observer,
     void *context)
 {
@@ -48,11 +47,15 @@ void softpc_ccpu_lifecycle_checkpoint(int halted, unsigned long trap)
         softpc_ccpu_lifecycle_return_outer();
 }
 
+int softpc_ccpu_entry_valid(unsigned long halted, unsigned long trap)
+{
+    return halted <= 1ul && trap <= halted;
+}
+
 int softpc_ccpu_lifecycle_resume(const softpc_ccpu_entry *entry)
 {
     if (softpc_ccpu_lifecycle_depth() != 0 || entry == NULL ||
-        (entry->halted != 0 && entry->halted != 1) || entry->trap > 1ul ||
-        (!entry->halted && entry->trap != 0ul)) return 0;
+        !softpc_ccpu_entry_valid(entry->halted, entry->trap)) return 0;
     resume_entry = entry;
     c_cpu_simulate();
     return 1;

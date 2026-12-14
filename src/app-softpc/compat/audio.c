@@ -57,8 +57,7 @@ static lib_bool softpc_speaker_take_request(softpc_speaker_tone *request)
 {
     lib_bool onset_pending;
 
-    if (softpc_speaker_request_lock != NULL)
-        base_sync_mutex_lock(softpc_speaker_request_lock);
+    base_sync_mutex_lock(softpc_speaker_request_lock);
     onset_pending = softpc_speaker_onset_pending;
     if (onset_pending != LIB_FALSE) {
         *request = softpc_speaker_onset;
@@ -66,33 +65,27 @@ static lib_bool softpc_speaker_take_request(softpc_speaker_tone *request)
     } else {
         *request = softpc_speaker_request;
     }
-    if (softpc_speaker_request_lock != NULL)
-        base_sync_mutex_unlock(softpc_speaker_request_lock);
+    base_sync_mutex_unlock(softpc_speaker_request_lock);
     return onset_pending;
 }
 
 static void softpc_speaker_read_request(softpc_speaker_tone *request)
 {
-    if (softpc_speaker_request_lock != NULL)
-        base_sync_mutex_lock(softpc_speaker_request_lock);
+    base_sync_mutex_lock(softpc_speaker_request_lock);
     *request = softpc_speaker_request;
-    if (softpc_speaker_request_lock != NULL)
-        base_sync_mutex_unlock(softpc_speaker_request_lock);
+    base_sync_mutex_unlock(softpc_speaker_request_lock);
 }
 
 static void softpc_speaker_write_request(ULONG frequency, ULONG duration)
 {
     if (softpc_speaker_request_lock != NULL)
         base_sync_mutex_lock(softpc_speaker_request_lock);
+    softpc_speaker_tone next = {frequency, duration, softpc_speaker_request.generation + 1u};
     if (frequency != 0u && softpc_speaker_request.frequency == 0u) {
-        softpc_speaker_onset.frequency = frequency;
-        softpc_speaker_onset.duration = duration;
-        softpc_speaker_onset.generation = softpc_speaker_request.generation + 1u;
+        softpc_speaker_onset = next;
         softpc_speaker_onset_pending = LIB_TRUE;
     }
-    softpc_speaker_request.frequency = frequency;
-    softpc_speaker_request.duration = duration;
-    ++softpc_speaker_request.generation;
+    softpc_speaker_request = next;
     if (softpc_speaker_request_lock != NULL)
         base_sync_mutex_unlock(softpc_speaker_request_lock);
 }
@@ -122,36 +115,22 @@ static lib_status softpc_speaker_submit(lib_audio_pcm_stream *stream,
     lib_i16 samples[SOFTPC_SPEAKER_BLOCK_FRAMES];
     lib_u32 next_phase;
     lib_u32 index;
-    lib_u32 accepted;
     lib_status status;
 
     next_phase = *phase;
     for (index = 0u; index < frame_count; ++index)
     {
-        samples[index] = frequency == 0u ? 0 :
-            (next_phase < (SOFTPC_SPEAKER_SAMPLE_RATE / 2u) ?
-                12000 : -12000);
-        next_phase += (lib_u32)frequency;
-        if (next_phase >= SOFTPC_SPEAKER_SAMPLE_RATE)
-            next_phase -= SOFTPC_SPEAKER_SAMPLE_RATE;
+        samples[index] = next_phase < SOFTPC_SPEAKER_SAMPLE_RATE / 2u ? 12000 : -12000;
+        next_phase = (next_phase + frequency) % SOFTPC_SPEAKER_SAMPLE_RATE;
     }
-    accepted = 0u;
-    status = lib_audio_pcm_stream_enqueue(stream, samples,
-        frame_count, &accepted);
-    if (accepted != frame_count) {
-        next_phase = *phase;
-        for (index = 0u; index < accepted; ++index) {
-            next_phase += (lib_u32)frequency;
-            if (next_phase >= SOFTPC_SPEAKER_SAMPLE_RATE)
-                next_phase -= SOFTPC_SPEAKER_SAMPLE_RATE;
-        }
-        *phase = next_phase;
-        *out_accepted = accepted;
-        return status == LIB_STATUS_OK ? LIB_STATUS_LIMIT_EXCEEDED : status;
-    }
-    *phase = next_phase;
-    *out_accepted = accepted;
-    return status;
+    status = lib_audio_pcm_stream_enqueue(stream, samples, frame_count, out_accepted);
+    if (status != LIB_STATUS_OK && status != LIB_STATUS_LIMIT_EXCEEDED)
+        return status;
+    /* Advance only the prefix the stream owns, including partial writes. */
+    *phase = (*phase + *out_accepted * frequency) % SOFTPC_SPEAKER_SAMPLE_RATE;
+    if (*out_accepted < frame_count)
+        return lib_audio_pcm_stream_wait_writable(stream);
+    return LIB_STATUS_OK;
 }
 
 static lib_status softpc_speaker_submit_finite(lib_audio_pcm_stream *stream,
@@ -174,28 +153,21 @@ static lib_status softpc_speaker_submit_finite(lib_audio_pcm_stream *stream,
         }
         status = softpc_speaker_submit(stream, request->frequency, frame_count,
             phase, &accepted);
-        if (status != LIB_STATUS_OK && status != LIB_STATUS_LIMIT_EXCEEDED)
-            return status;
+        if (status != LIB_STATUS_OK) return status;
         frames_remaining -= accepted;
-        if (status == LIB_STATUS_LIMIT_EXCEEDED) {
-            status = lib_audio_pcm_stream_wait_writable(stream);
-            if (status != LIB_STATUS_OK) return status;
-        }
     }
     return LIB_STATUS_OK;
 }
 
 static void softpc_speaker_complete_finite(const softpc_speaker_tone *request)
 {
-    if (softpc_speaker_request_lock != NULL)
-        base_sync_mutex_lock(softpc_speaker_request_lock);
+    base_sync_mutex_lock(softpc_speaker_request_lock);
     if (softpc_speaker_request.generation == request->generation) {
         softpc_speaker_request.frequency = 0u;
         softpc_speaker_request.duration = 0u;
         ++softpc_speaker_request.generation;
     }
-    if (softpc_speaker_request_lock != NULL)
-        base_sync_mutex_unlock(softpc_speaker_request_lock);
+    base_sync_mutex_unlock(softpc_speaker_request_lock);
 }
 
 static void softpc_speaker_worker(void *unused, const base_sync_task *task)
@@ -240,12 +212,7 @@ static void softpc_speaker_worker(void *unused, const base_sync_task *task)
             }
             status = softpc_speaker_submit(stream, request.frequency,
                 SOFTPC_SPEAKER_BLOCK_FRAMES, &phase, &accepted);
-            if (status != LIB_STATUS_OK && status != LIB_STATUS_LIMIT_EXCEEDED)
-                goto failed;
-            if (status == LIB_STATUS_LIMIT_EXCEEDED) {
-                status = lib_audio_pcm_stream_wait_writable(stream);
-                if (status != LIB_STATUS_OK) goto failed;
-            }
+            if (status != LIB_STATUS_OK) goto failed;
             softpc_speaker_read_request(&current);
             if (current.generation != request.generation) {
                 if (current.frequency == 0u) {
@@ -317,8 +284,7 @@ lib_status softpc_platform_audio_shutdown(void)
         /* wait_writable blocks on native completion, not the task cancel
            event; clear the producer request before joining it. */
         softpc_speaker_stop_request();
-        lib_audio_pcm_stream *stream = softpc_speaker_stream;
-        if (stream != NULL) (void)lib_audio_pcm_stream_cancel_wait(stream);
+        (void)lib_audio_pcm_stream_cancel_wait(softpc_speaker_stream);
         status = base_sync_task_destroy(softpc_speaker_task);
         if (status != LIB_STATUS_OK) {
             fputs("softpcvm: cannot join audio worker\n", stderr);

@@ -58,7 +58,6 @@ static int softpc_ccpu_archive_allocate(softpc_ccpu_archive *archive,
 
 void softpc_ccpu_archive_dispose(softpc_ccpu_archive *archive)
 {
-    if (archive == NULL) return;
     lib_release(archive->memory);
     lib_release(archive->page_types);
     lib_release(archive->tlb_page_index);
@@ -72,7 +71,6 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     FPSTACKENTRY fpu_stack[8];
     lib_u32 index;
 
-    if (archive == NULL) return 0;
     archive->valid = 0;
     sas.memory_bytes = Length_of_M_area;
     sas.page_type_bytes = page_type_bytes_for(sas.memory_bytes);
@@ -140,10 +138,8 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     }
     if (archive->devices == NULL)
         archive->devices = softpc_device_archive_create();
-    if (archive->devices == NULL ||
-        !softpc_device_archive_capture(archive->devices)) return 0;
-    archive->valid = 1;
-    return 1;
+    archive->valid = softpc_device_archive_capture(archive->devices);
+    return archive->valid;
 }
 
 int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
@@ -151,9 +147,7 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     FPSTACKENTRY fpu_stack[8];
     lib_u32 index;
 
-    if (archive == NULL || !archive->valid || archive->memory == NULL ||
-        archive->page_types == NULL || archive->tlb_page_index == NULL)
-        return 0;
+    if (!archive->valid) return 0;
     lib_memory_copy(Start_of_M_area, archive->memory, archive->sas.memory_bytes);
     lib_memory_copy(memory_type, archive->page_types, archive->sas.page_type_bytes);
     SasWrapMask = archive->sas.wrap_mask;
@@ -380,8 +374,6 @@ static lib_status snapshot_write_sas(const softpc_ccpu_archive *archive,
     softpc_snapshot_bytes_write write, void *context)
 {
     lib_status status;
-    if (archive == NULL || archive->memory == NULL || archive->page_types == NULL ||
-        archive->tlb_page_index == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     SNAPSHOT_WRITE(archive->sas.memory_bytes); SNAPSHOT_WRITE(archive->sas.page_type_bytes);
     SNAPSHOT_WRITE(archive->sas.wrap_mask);
     status = softpc_snapshot_stream_write_bytes(write, context, archive->memory, archive->sas.memory_bytes);
@@ -405,7 +397,6 @@ static lib_status snapshot_read_sas(softpc_ccpu_archive *archive,
        never against the uninitialized live SAS globals.  This is the same
        page-type length the original SAS implementation derives. */
     if (expected_memory_bytes > UINT32_MAX - NOWRAP_PROTECTION ||
-        sas.memory_bytes == 0u || sas.page_type_bytes == 0u ||
         sas.memory_bytes != expected_memory_bytes ||
         sas.page_type_bytes != page_type_bytes_for(expected_memory_bytes))
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -424,7 +415,7 @@ lib_status softpc_ccpu_archive_write_core(const softpc_ccpu_archive *archive,
     softpc_snapshot_bytes_write write, void *context)
 {
     lib_status status;
-    if (archive == NULL || !archive->valid || write == NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!archive->valid || write == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = snapshot_write_sas(archive, write, context);
     if (status == LIB_STATUS_OK) status = snapshot_write_registers(&archive->registers, write, context);
     if (status == LIB_STATUS_OK) status = snapshot_write_execution(&archive->execution, write, context);
@@ -438,7 +429,7 @@ lib_status softpc_ccpu_archive_read_core(softpc_ccpu_archive *archive,
     void *context)
 {
     lib_status status;
-    if (archive == NULL || expected_memory_bytes == 0u || read == NULL)
+    if (expected_memory_bytes == 0u || read == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     archive->valid = 0;
     status = snapshot_read_sas(archive, expected_memory_bytes, read, context);

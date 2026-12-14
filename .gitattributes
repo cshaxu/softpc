@@ -27,3 +27,6 @@ test/emulator/** text eol=lf
 test/x86/** text eol=lf
 test/register.cmake text eol=lf
 src/core/softpc.new/base/video/ega_vide.c text eol=crlf
+
+# Keep extracted driver files byte-identical to the guest floppy contents.
+assets/drivers/** binary

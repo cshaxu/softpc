@@ -1,0 +1,56 @@
+; SoftPC ISA MPU-401. Local subset of Windows 98 MIDI.INF.
+[Version]
+Signature="$CHICAGO$"
+Class=MEDIA
+ClassGUID={4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider=%MSFT%
+
+[Manufacturer]
+%MSFT%=Generic
+
+[Generic]
+%*PNPB006.DeviceDesc%=MPU401, *PNPB006
+
+[DestinationDirs]
+DefaultDestDir=11
+
+[SourceDisksNames]
+1=%Disk%,,,
+
+[SourceDisksFiles]
+msmpu401.drv=1
+msmpu401.vxd=1
+
+[MPU401]
+LogConfig=*PNPB006.LogConfig
+CopyFiles=MPU401.CopyList
+AddReg=MIDI.AddReg,MPU401.AddReg,PNPB006.AddReg
+
+[*PNPB006.LogConfig]
+ConfigPriority=HARDRECONFIG
+IOConfig=330-331
+IRQConfig=7
+
+[MPU401.CopyList]
+msmpu401.drv,,
+msmpu401.vxd,,
+
+[MIDI.AddReg]
+HKR,,Devloader,,mmdevldr.vxd
+HKR,Drivers,MIGRATED,,0
+HKLM,%KEY_IOC%\MPlay,,,
+
+[MPU401.AddReg]
+HKR,,Driver,,msmpu401.vxd
+HKR,Drivers\midi\msmpu401.drv,Driver,,msmpu401.drv
+HKR,Drivers\midi\msmpu401.drv,External,1,01,00,00,00
+HKR,Drivers,SubClasses,,"midi"
+
+[PNPB006.AddReg]
+HKR,Drivers\midi\msmpu401.drv,Description,,%*PNPB006.DeviceDesc%
+
+[Strings]
+MSFT="Microsoft"
+*PNPB006.DeviceDesc="MPU-401 Compatible"
+KEY_IOC="SYSTEM\CurrentControlSet\Control\MediaResources\InstallOptionalComponents"
+Disk="SoftPC MPU-401 for Windows 9x"

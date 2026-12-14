@@ -4,7 +4,25 @@ The owner expanded the queued investigation to include architecture as
 an independent objective. [Current](../states/CURRENT.md) identifies the
 one active step. Preserve the x86 release and both guest CPU profiles.
 
-## Questions and acceptance
+## S1 structure review
+
+> 好。先说S1目标，不管性能。我要你看的是代码结构。非公共组件、非镜像代码的部分，请你按照dir文件顺序，审计每个文件的cyclomatic复杂度、防御性编程、特判，并一一消除。每个P提交批量处理10个文件；如果必要，允许跨文件修复；允许修改文件名和文件位置，允许合理合并/拆分组件。每一个P提交，要求跑通大五件套。
+>
+> 请你自行设定目标完整执行S1，做到每个范围内的文件都得到有效覆盖和修复。
+
+[File dispositions](../etc/evidence/softpc/m9-t103-s1-files.tsv) follow
+git ls-tree -r --name-only 6bee2520 for src/app-softpc, test/app-softpc
+and test/integration/app-softpc, excluding only src/app-softpc/softpc.new.
+The 134 paths include the owned tests of mirror behavior. Preserve the
+original order after moves. Follow new paths to their receivers.
+Use Lizard 1.26.1 analyze_source_code on complete unpreprocessed C and
+headers as in T102. Triples are function count / sum CCN / maximum CCN.
+Zero functions does not excuse review of macros and declarations. Inspect
+resource and build inputs directly. Avoid moving decisions into macros or
+splitting functions just to change a score. The final audit reconciles
+all paths and every cross-batch change against the admission tree.
+
+## Later performance questions and acceptance
 
 Follow an operation from its producer to its final consumer. Identify who
 may change state, which thread owns each buffer, what triggers work, and
@@ -25,14 +43,13 @@ layers or reducing line count alone does not establish either benefit.
 
 | Step | Investigation | Evidence |
 | --- | --- | --- |
-| S1 | Map the executor, input, presentation and snapshot paths. Establish repeatable baselines and prioritize candidates. | Trace concrete producers, consumers and ownership. Record workload, CPU profile, sample variation and observable correctness. |
+| S1 | Audit owned code in directory order and remove redundant control flow. | Per-file reasoning, measured complexity and full regression per batch. |
 | S2 | Follow mouse input through refresh and cursor composition. | Compare idle and repeatable movement. Measure CPU time, refresh count and input latency. Verify cursor position and responsiveness. |
 | S3 | Follow frame preparation, exchange, conversion and display. | Count bytes copied and frames produced, replaced and presented. Verify pixels, frame lifetime and shutdown. |
 | S4 | Separate snapshot capture, media hashing, overlay reads, validation and restore. | Time stages and count bytes read. Preserve media identity checks, rollback and restored guest state. |
 | S5 | Recheck selected changes together and review component boundaries. | Repeat the baseline, reconcile retained paths and regressions, and run full qualification. |
 
-The initial paths come from the queued questions. Record cross-cutting
-findings in S1 before choosing implementation order. Preserve one machine
+Establish a repeatable baseline for each later performance investigation. Preserve one machine
 executor and the existing public component contracts during measurement.
 Do not assume a process split, a new frame format or a snapshot migration.
 Use the [architecture map](../design/ARCHITECTURE.md) and the

@@ -9,21 +9,21 @@ M9 T103 S1 is active. The owner accepted and closed T102 through S4.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | New |
-| Admission And Approval | Owner closed T102 and admitted T103 for both performance and architecture optimization. S1 establishes the baseline. |
-| Objective | Map runtime ownership and measure mouse-driven refresh, frame delivery and snapshot I/O. Identify structural simplifications and costs with reproducible evidence. |
-| Non-goals | No production changes in this baseline step. No preselected architecture, second executor, protocol change or relaxation of media verification. |
-| Reference Baseline | T102 through d4a32426, x86 release, SPC386 and SPC486. Use the same workload and configuration for paired measurements. |
+| Admission And Approval | Owner made S1 a structural review, ten files per P with full qualification, permitting cross-file fixes and justified moves, merges or splits. Include all 18 approved driver assets in P1. |
+| Objective | Audit and simplify cyclomatic complexity, defensive checks and special cases in every owned implementation and test file in directory order. Verify the real caller contract. |
+| Non-goals | No performance work in S1. Leave shared components, XP mirror and C-VID templates unchanged. Preserve required error handling and distinct device semantics. |
+| Reference Baseline | 6bee2520, x86 release with SPC386 and SPC486. Freeze the original file list at admission. |
 | Candidate Proposal | [Runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md). |
-| Files And ABI Surface | Trace src/app-softpc machine and Compat, src/emulator session and UI, src/lib KVM and storage, relevant tests and build entries. No ABI change. |
+| Files And ABI Surface | src/app-softpc except softpc.new, test/app-softpc including its own mirror tests, and test/integration/app-softpc. Keep public contracts stable. |
 | Applicable Rules | Execution, architecture, coding and documentation rules, current system architecture and source layout. |
-| Verification | Repeat controlled workloads per profile. Cross-check input, cursor, pixels, snapshot integrity and restore outcomes. Run focused tests for measurements and full applicable gates for any retained tooling. |
-| Expected Markers | Named caller and owner, trigger, thread, copies and conversions per path. CPU time, latency, work counts, I/O volume and variation with units and sample counts. |
-| Asset Needs | S1 executor owns build/t103-s1, 4 GiB, two hours per run, 15 minutes without progress. Use disposable overlays only. Protect published INIs, media and snapshots. |
-| Reporting Requirements | Describe the baseline, ranked causes, alternatives, structural and timing evidence, trade-offs and unresolved questions. Separate architecture and performance outcomes. |
-| Stop Conditions | Stop the affected experiment on conflicting changes, mutable source media, measurement interference or unclear state ownership. Record the limitation and continue independent paths. |
-| Exit Criteria | Each of the three workloads has a reproducible baseline and ownership map. Each proposed change has a measurable acceptance test or a documented reason to leave the path intact. |
-| Original Owner Request | 好，收口S4和T102，准入T103.不过，不是性能优化，是性能+架构优化 |
-| Similar-Issue Sweep | Trace equivalent console and window consumers, both CPU profiles, and in-memory and file-backed snapshot paths. Identify shared causes before recommending local changes. |
+| Verification | Per P full cached build and repeat, timestamp negative control, both publications, all unit, integration and check suites, self-review, commit and push. |
+| Expected Markers | Per-file function count, sum and maximum CCN, disposition and evidence. Count companion edits and inspect cases outside what the metric parses. |
+| Asset Needs | S1 executor owns build/t103-s1 and build/t103-s1-metric, 4 GiB, two hours per batch, 15 minutes without progress. Keep analysis tools only until the S1 audit ends. Preserve media, INIs and snapshots. |
+| Reporting Requirements | Ten ordered primary files per P except the final remainder. Identify every cross-file change separately. Record verification, publication and residual coverage. |
+| Stop Conditions | Isolate conflicts and unproven changes. Resolve failed checks before delivery. Continue independent review without altering guest state. |
+| Exit Criteria | Every frozen file and its successors reviewed, every supported reduction delivered, required cases explained, full checks green and worktree clean. |
+| Original Owner Request | 先说S1目标，不管性能。非公共组件、非镜像代码的部分，按目录文件顺序逐个审计和修复复杂度、防御性编程及特判。每个P提交要求跑通大五件套。完整要求见提案。 |
+| Similar-Issue Sweep | Check sibling paths, direct callers and both success and failure ownership. Revisit earlier rows when later changes affect them. |
 
 ## Current Technical Baseline
 
@@ -31,7 +31,10 @@ The [T102 completion audit](../history/M9-T102-completion-audit.md) records
 the x86 release, both CPU profiles and the final Mode 13h correction.
 The [XP ledger](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-155-mode-13h-pitch)
 has 818 effective U0 sites and 4952 lines in 84 paths. Preserve the
-existing projection and the single-owner architecture during measurement.
+existing projection and the single-owner architecture. See the
+[ordered S1 ledger](../etc/evidence/softpc/m9-t103-s1-files.tsv).
+
+S1 review progress through [P1](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 10/134 files.
 
 ## Recent M9 Closures
 

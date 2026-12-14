@@ -1,4 +1,3 @@
-#include "../../../lib/types/types_interface.h"
 #ifndef SOFTPC_CCPU_ARCHIVE_H
 #define SOFTPC_CCPU_ARCHIVE_H
 
@@ -7,11 +6,9 @@
 
 typedef struct softpc_device_archive softpc_device_archive;
 
-/* Internal canonical-stream callbacks. The eventual VM image composes this
- * core section with the separately owned device section; neither callback
- * carries a file, path, handle, pointer into guest state or product policy. */
-/* Heap ownership is local to the standalone adapter.  The backing pointers
-   never cross into the snapshot payload or the Common machine boundary. */
+/* Callers supply a non-null archive, initially zeroed. Only capture or
+ * complete image decoding sets valid, with all three buffers installed.
+ * Backing pointers never cross the snapshot or machine boundary. */
 typedef struct softpc_ccpu_archive {
     softpc_ccpu_register_state registers;
     softpc_ccpu_execution_state execution;

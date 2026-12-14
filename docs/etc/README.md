@@ -7,6 +7,7 @@ active work, current architecture, rules, or queue order.
 | --- | --- | --- |
 | `evidence/` | The creating task; reproducible audits, verification notes, and retained migration ledgers. | Retain while linked history/current design needs it; promote a current decision into `design/` or `rules/`, or retire it through an admitted task. |
 | [BIOS large-HDD experiment](evidence/softpc/bios-large-hdd-experiment.md) | Historical CHS prototype and verification limits. | Superseded for BIOS CHS by [P138](evidence/softpc/m9-t102-s4-rounds.md#round-138-bios-chs). |
+| `evidence/softpc/m9-t103-s1-*` | T103 S1 file order, structural review and delivery evidence. | Update through S1, retain with T103. |
 | `evidence/softpc/m9-t102-s4-*` | T102 S4 frozen file/point universe and per-round necessity evidence. | Update dispositions and predecessor links through convergence; retain with T102. |
 | `evidence/softpc/m9-t102-s3-continuations.tsv` | T102 S3 paired C-VID rule timings. | Retain with T102. |
 | `evidence/softpc/m9-t102-s2-review.tsv` | T102 S2 point review, old control outcomes and causal checks. | Retain with T102. |
