@@ -9,8 +9,10 @@ No pending candidates.
 
 ## Previously admitted
 
-T103 [runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md)
-was admitted with both objectives. [Current](CURRENT.md) owns active scope.
+T104 [shared component simplification](../proposals/m9-shared-component-simplification.md)
+was admitted in component order. [Current](CURRENT.md) owns active scope.
+
+T103 [runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md) closed through S4 after the [completion audit](../history/M9-T103-completion-audit.md).
 
 T102 closed through S4 after the [completion audit](../history/M9-T102-completion-audit.md).
 
