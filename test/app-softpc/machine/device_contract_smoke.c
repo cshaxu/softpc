@@ -2058,108 +2058,115 @@ static void verify_invalid_delayed_irq(FILE *file)
     assert(fwrite(&event[3], sizeof(event[3]), 1, file) == 1 && fflush(file) == 0);
 }
 
+static void verify_sb_archive_case(softpc_machine *machine, FILE *file,
+    int writing, unsigned automatic, unsigned prefix)
+{
+    softpc_device_archive *saved = NULL, *decoded = NULL;
+    softpc_device_sb_state sound;
+    sys_addr dma_address;
+    word dma_count;
+    IU8 value, sample;
+    unsigned i;
+    assert(file);
+    assert(softpc_platform_set_clock_running(0));
+    ResetAll();
+    ica0_post(); ica1_post(); ica_outb(0x21, 0xdf);
+    outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 63);
+    outb(0x83, 2); outb(0x0b, (IU8)(0x49 | (automatic ? 0x10 : 0)));
+    outb(0x0a, 1);
+    for (i = 0; i < 64; ++i) {
+        sample = (IU8)(i + 17);
+        assert(softpc_machine_write_physical(machine, 0x21000 + i, &sample, 1) == SOFTPC_MACHINE_OK);
+    }
+    sb_pcm_budget = prefix == 0 || automatic == 2 ? 7 : 64;
+    sb_start(63, automatic);
+    if (automatic == 2) {
+        DspWrite(DSP_STOP_AUTO);
+        sb_pcm_budget = 64;
+        assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted);
+    }
+    assert(DspGetStatus() == LIB_STATUS_OK);
+    DspWrite(prefix ? DSP_SPEAKER_ON : DSP_SPEAKER_OFF);
+    sb_pcm_consumed = prefix == 2 ? 64 : 3;
+    outb(0x224, MIXER_VOICE_VOLUME); outb(0x225, 0xa6);
+    outb(0x388, 4); outb(0x389, 1);
+    outb(0x331, MPU_PASSTHROUGH_MODE); /* Retain unread ACK and partial note. */
+    outb(0x330, 0x90); outb(0x330, 60);
+    DspWrite(DSP_GET_VERSION); DspReadData(&value); assert(value == 2);
+    GenerateInterrupt(5); /* Delayed IRQ and completion are independent. */
+    assert(softpc_device_archive_capture(&saved));
+    if (writing) {
+        assert(softpc_device_archive_write(saved, sb_archive_write, file) == LIB_STATUS_OK);
+        assert(fflush(file) == 0 && fseek(file, 0, SEEK_SET) == 0);
+    }
+    assert(softpc_device_archive_read(&decoded, sb_archive_read, file) == LIB_STATUS_OK);
+    if (writing) verify_invalid_delayed_irq(file);
+    ResetAll();
+    sb_pcm_budget = 65536;
+    assert(softpc_device_archive_restore(decoded));
+    verify_sb_deadline(0, 0);
+    assert(softpc_device_snapshot_capture_sb(&sound));
+    assert(sound.dsp.DspTransferConsumed == (prefix == 2 ? 64u : 3u));
+    assert(sb_output_gain == (prefix ? MixerGetVoiceGain() : 0));
+    {
+        softpc_device_sb_dsp_state invalid = sound.dsp;
+        invalid.DspTransferSize = 65537;
+        assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
+        invalid = sound.dsp; invalid.DspTransferConsumed = 65;
+        assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
+        invalid = sound.dsp; invalid.DSPWriteState = 0;
+        assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
+        invalid = sound.dsp; invalid.DspOutputRate = 0;
+        assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
+    }
+    assert(!sb_output_active && sb_pcm_count == 0);
+    DspReadData(&value); assert(value == 1);
+    inb(0x225, &value); assert(value == 0xa6);
+    inb(0x388, &value); assert(value == 0xc6);
+    inb(0x330, &value); assert(value == 0xfe);
+    assert(DelayIrqLine & (1u << SbInterrupt));
+    SbSetRunning(TRUE);
+    assert(SbGetStatus() == LIB_STATUS_OK);
+    assert(sb_pcm_count == (prefix == 2 ? 0u : 61u));
+    for (i = 0; i < sb_pcm_count; ++i) assert(sb_pcm_bytes[i] == i + 20);
+    outb(0x330, 100);
+    assert(sb_midi_length == 3 && sb_midi_message[0] == 0x90 &&
+        sb_midi_message[1] == 60 && sb_midi_message[2] == 100);
+    for (i = 0; i < 100 && bWriteBurstStarted; ++i) dispatch_q_event();
+    assert(!bWriteBurstStarted);
+    dma_enquire((half_word)SbDmaChannel, &dma_address, &dma_count);
+    assert((dma_address & 0xffff) == (automatic ? 0x1000 : 0x1040));
+    assert(dma_count == (automatic ? 63 : 0xffff));
+    if (automatic == 1) {
+        lib_u32 previous = sb_pcm_count;
+        IU32 hook = 0;
+        for (i = 0; i < 100 && (DelayIrqLine & (1u << SbInterrupt)); ++i) dispatch_q_event();
+        assert(!(DelayIrqLine & (1u << SbInterrupt)));
+        assert(ica_scan_irr(ICA_MASTER) & 0x80);
+        assert(ica_intack(&hook) == 0x0d);
+        ica_outb(0x20, 0x65);
+        assert(bWriteBurstStarted && sb_pcm_count == previous + 64);
+        for (i = 0; i < 64; ++i) assert(sb_pcm_bytes[previous + i] == i + 17);
+    }
+    if (automatic == 2) {
+        assert(RegisterEOIHook(SbInterrupt, record_eoi));
+        assert(RemoveEOIHook(SbInterrupt, record_eoi));
+    }
+    softpc_device_archive_dispose(decoded);
+    softpc_device_archive_dispose(saved);
+    assert(fclose(file) == 0);
+}
+
 static void verify_sb_archive(softpc_machine *machine, const char *write_path,
     const char *read_path)
 {
-    unsigned automatic, prefix, i;
-    for (automatic = 0; automatic < 3; ++automatic)
-    for (prefix = 0; prefix < 3; ++prefix) {
-        if ((write_path || read_path) && (automatic != 0 || prefix != 1)) continue;
-        softpc_device_archive *saved = NULL, *decoded = NULL;
-        softpc_device_sb_state sound;
-        sys_addr dma_address;
-        word dma_count;
-        IU8 value, sample;
-        FILE *file = write_path ? fopen(write_path, "w+b") :
-            read_path ? fopen(read_path, "rb") : tmpfile();
-        assert(file);
-        assert(softpc_platform_set_clock_running(0));
-        ResetAll();
-        ica0_post(); ica1_post(); ica_outb(0x21, 0xdf);
-        outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 63);
-        outb(0x83, 2); outb(0x0b, (IU8)(0x49 | (automatic ? 0x10 : 0)));
-        outb(0x0a, 1);
-        for (i = 0; i < 64; ++i) {
-            sample = (IU8)(i + 17);
-            assert(softpc_machine_write_physical(machine, 0x21000 + i, &sample, 1) == SOFTPC_MACHINE_OK);
-        }
-        sb_pcm_budget = prefix == 0 || automatic == 2 ? 7 : 64;
-        sb_start(63, automatic);
-        if (automatic == 2) {
-            DspWrite(DSP_STOP_AUTO);
-            sb_pcm_budget = 64;
-            assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted);
-        }
-        assert(DspGetStatus() == LIB_STATUS_OK);
-        DspWrite(prefix ? DSP_SPEAKER_ON : DSP_SPEAKER_OFF);
-        sb_pcm_consumed = prefix == 2 ? 64 : 3;
-        outb(0x224, MIXER_VOICE_VOLUME); outb(0x225, 0xa6);
-        outb(0x388, 4); outb(0x389, 1);
-        outb(0x331, MPU_PASSTHROUGH_MODE); /* Retain unread ACK and partial note. */
-        outb(0x330, 0x90); outb(0x330, 60);
-        DspWrite(DSP_GET_VERSION); DspReadData(&value); assert(value == 2);
-        GenerateInterrupt(5); /* Delayed IRQ and completion are independent. */
-        assert(softpc_device_archive_capture(&saved));
-        if (!read_path) {
-            assert(softpc_device_archive_write(saved, sb_archive_write, file) == LIB_STATUS_OK);
-            assert(fflush(file) == 0 && fseek(file, 0, SEEK_SET) == 0);
-        }
-        assert(softpc_device_archive_read(&decoded, sb_archive_read, file) == LIB_STATUS_OK);
-        if (!read_path) verify_invalid_delayed_irq(file);
-        ResetAll();
-        sb_pcm_budget = 65536;
-        assert(softpc_device_archive_restore(decoded));
-        verify_sb_deadline(0, 0);
-        assert(softpc_device_snapshot_capture_sb(&sound));
-        assert(sound.dsp.DspTransferConsumed == (prefix == 2 ? 64u : 3u));
-        assert(sb_output_gain == (prefix ? MixerGetVoiceGain() : 0));
-        {
-            softpc_device_sb_dsp_state invalid = sound.dsp;
-            invalid.DspTransferSize = 65537;
-            assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
-            invalid = sound.dsp; invalid.DspTransferConsumed = 65;
-            assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
-            invalid = sound.dsp; invalid.DSPWriteState = 0;
-            assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
-            invalid = sound.dsp; invalid.DspOutputRate = 0;
-            assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
-        }
-        assert(!sb_output_active && sb_pcm_count == 0);
-        DspReadData(&value); assert(value == 1);
-        inb(0x225, &value); assert(value == 0xa6);
-        inb(0x388, &value); assert(value == 0xc6);
-        inb(0x330, &value); assert(value == 0xfe);
-        assert(DelayIrqLine & (1u << SbInterrupt));
-        SbSetRunning(TRUE);
-        assert(SbGetStatus() == LIB_STATUS_OK);
-        assert(sb_pcm_count == (prefix == 2 ? 0u : 61u));
-        for (i = 0; i < sb_pcm_count; ++i) assert(sb_pcm_bytes[i] == i + 20);
-        outb(0x330, 100);
-        assert(sb_midi_length == 3 && sb_midi_message[0] == 0x90 &&
-            sb_midi_message[1] == 60 && sb_midi_message[2] == 100);
-        for (i = 0; i < 100 && bWriteBurstStarted; ++i) dispatch_q_event();
-        assert(!bWriteBurstStarted);
-        dma_enquire((half_word)SbDmaChannel, &dma_address, &dma_count);
-        assert((dma_address & 0xffff) == (automatic ? 0x1000 : 0x1040));
-        assert(dma_count == (automatic ? 63 : 0xffff));
-        if (automatic == 1) {
-            lib_u32 previous = sb_pcm_count;
-            IU32 hook = 0;
-            for (i = 0; i < 100 && (DelayIrqLine & (1u << SbInterrupt)); ++i) dispatch_q_event();
-            assert(!(DelayIrqLine & (1u << SbInterrupt)));
-            assert(ica_scan_irr(ICA_MASTER) & 0x80);
-            assert(ica_intack(&hook) == 0x0d);
-            ica_outb(0x20, 0x65);
-            assert(bWriteBurstStarted && sb_pcm_count == previous + 64);
-            for (i = 0; i < 64; ++i) assert(sb_pcm_bytes[previous + i] == i + 17);
-        }
-        if (automatic == 2) {
-            assert(RegisterEOIHook(SbInterrupt, record_eoi));
-            assert(RemoveEOIHook(SbInterrupt, record_eoi));
-        }
-        softpc_device_archive_dispose(decoded);
-        softpc_device_archive_dispose(saved);
-        assert(fclose(file) == 0);
+    if (write_path || read_path) {
+        FILE *file = write_path ? fopen(write_path, "w+b") : fopen(read_path, "rb");
+        verify_sb_archive_case(machine, file, write_path != NULL, 0, 1);
+    } else {
+        for (unsigned automatic = 0; automatic < 3; ++automatic)
+            for (unsigned prefix = 0; prefix < 3; ++prefix)
+                verify_sb_archive_case(machine, tmpfile(), 1, automatic, prefix);
     }
     ResetAll();
     if (!write_path && !read_path) verify_sb_parser_archive();

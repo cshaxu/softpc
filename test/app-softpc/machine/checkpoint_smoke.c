@@ -1278,6 +1278,24 @@ static void verify_event_queue_archive(void)
     assert(softpc_platform_set_clock_running(1));
 }
 
+static unsigned encode_branch(unsigned char *code, unsigned cs32, unsigned op32,
+    unsigned addr32, unsigned kind, unsigned long displacement)
+{
+    unsigned length = 0, i;
+    if (op32 != cs32) code[length++] = 0x66;
+    if (addr32 != cs32) code[length++] = 0x67;
+    if (kind == 1) {
+        code[length++] = 0x0f; code[length++] = 0x85;
+        for (i = 0; i < (op32 ? 4u : 2u); ++i)
+            code[length++] = (unsigned char)(displacement >> (8u * i));
+    } else {
+        static const unsigned char opcode[] = {0x75, 0, 0xe3, 0xe2, 0xe1, 0xe0};
+        code[length++] = opcode[kind];
+        code[length++] = (unsigned char)displacement;
+    }
+    return length;
+}
+
 static void verify_branch_ip_width(void)
 {
     /* Independent target/fall-through oracles, including the Win95 trigger:
@@ -1295,21 +1313,11 @@ static void verify_branch_ip_width(void)
     for (location = 0; location < 4; ++location)
     for (backwards = 0; backwards < 2; ++backwards) {
         unsigned char code[8] = {0};
-        unsigned length = 0, i;
+        unsigned length;
         unsigned long start = starts[cs32][location];
         unsigned long displacement = backwards ? (unsigned long)-7 : 7u;
         unsigned long count, expected, flags = 2u;
-        if (op32 != cs32) code[length++] = 0x66;
-        if (addr32 != cs32) code[length++] = 0x67;
-        if (kind == 1) {
-            code[length++] = 0x0f; code[length++] = 0x85;
-            for (i = 0; i < (op32 ? 4u : 2u); ++i)
-                code[length++] = (unsigned char)(displacement >> (8u * i));
-        } else {
-            static const unsigned char opcode[] = {0x75, 0, 0xe3, 0xe2, 0xe1, 0xe0};
-            code[length++] = opcode[kind];
-            code[length++] = (unsigned char)displacement;
-        }
+        length = encode_branch(code, cs32, op32, addr32, kind, displacement);
         if (kind < 2) flags |= taken ? 0u : 0x40u;
         if (kind == 4) flags |= 0x40u;
         count = kind == 2 ? (taken ? 0u : 7u) : (taken ? 2u : 1u);
@@ -1351,6 +1359,7 @@ static void verify_return_stack_width(void)
         const unsigned long values[] = {0x600, 0x0b,
             kind ? 0x12345678 : 2, kind ? 0x13 : 0x12345678, 0x13};
         unsigned i, j, width = wide ? 4 : 2;
+        unsigned adjustment = kind == 2 ? 4u : 0u;
         assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
         gdt[8] = gdt[9] = 0xff;
         gdt[13] = 0xfb; /* Present ring-3 code. */
@@ -1358,7 +1367,7 @@ static void verify_return_stack_width(void)
         gdt[21] = 0xf3; /* Present ring-3 writable data. */
         gdt[22] = big ? 0x40 : 0;
         for (i = 0; i < (kind ? 4u : 5u); ++i) for (j = 0; j < width; ++j)
-            stack[i * width + j + (kind == 2 && i >= 2 ? 4 : 0)] =
+            stack[i * width + j + (i >= 2 ? adjustment : 0)] =
                 (unsigned char)(values[i] >> (8 * j));
         assert(softpc_machine_write_physical(probe.machine, 0x700, gdt, sizeof(gdt)) == SOFTPC_MACHINE_OK);
         assert(softpc_machine_write_physical(probe.machine, 0x900, stack, sizeof(stack)) == SOFTPC_MACHINE_OK);
@@ -1377,8 +1386,8 @@ static void verify_return_stack_width(void)
         assert(c_getCPL() == 3 && c_getEIP() == 0x600u);
         assert(c_getCS() == 0x0bu && c_getSS() == 0x13u);
         /* A 32-bit return restores ESP even when the returned SS has B=0. */
-        if (wide) assert(c_getESP() == 0x12345678u + (kind == 2 ? 4u : 0u));
-        else assert((c_getESP() & 0xffffu) == 0x5678u + (kind == 2 ? 4u : 0u));
+        if (wide) assert(c_getESP() == 0x12345678u + adjustment);
+        else assert((c_getESP() & 0xffffu) == 0x5678u + adjustment);
     }
 }
 

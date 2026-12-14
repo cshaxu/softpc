@@ -19,3 +19,13 @@ P	Path	Before	After	Disposition
 2	test/app-softpc/fixture_execution.h	2/5/3	2/5/3	Only a successful execution can report completion. Only trace mode has a trace count.
 2	test/app-softpc/fixture_floppy.h	3/4/2	3/4/2	Preserve boot signature and final-byte extension. Blank media need a different byte contract.
 2	test/app-softpc/fixture_midi.c	10/17/5	10/17/5	Simple sink preserves message shape and volume state without scripted failures.
+3	test/app-softpc/fixture_pcm.c	13/23/5	13/23/5	Keep PCM progress and notify lifecycle in the immediate sink, independent of fault injection.
+3	test/app-softpc/fixture_time.h	2/2/1	2/2/1	Shared sleep and monotonic reads are already single service calls.
+3	test/app-softpc/machine/bop_smoke.c	1/5/5	1/5/5	Direct boot sequences exercise separate BOP effects with few branches.
+3	test/app-softpc/machine/checkpoint_smoke.c	28/201/29	29/200/24	Separate branch encoding from the independent destination oracle. Compute return adjustment once.
+3	test/app-softpc/machine/device_contract_smoke.c	61/569/40	62/567/38	Dispatch one external archive case directly. Keep all nine local combinations and independent parser tests.
+3	test/app-softpc/machine/dual_media_smoke.c	2/2/1	2/2/1	Separate empty disk and invalid floppy preserve media-specific expectations.
+3	test/app-softpc/machine/fdc_smoke.c	18/58/16	18/58/16	Share blank image creation. Retain all drive profiles and media modes.
+3	test/app-softpc/machine/irq_smoke.c	11/47/12	11/47/12	Distinct early and late acknowledgement and pending break cases require event order.
+3	test/app-softpc/machine/lifecycle_smoke.c	7/13/4	7/13/4	Keep active and stopped depth checks within live context only.
+3	test/app-softpc/machine/machine_smoke.c	64/97/10	64/97/10	Separate BIOS, PIO and interrupt guest programs observe different outputs. Preserve their dispatch.

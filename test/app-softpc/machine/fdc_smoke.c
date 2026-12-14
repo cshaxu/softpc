@@ -91,13 +91,7 @@ static void check_lifecycle(const char *path)
     unsigned int mode, profile;
     for (profile = 0; profile <= 5u; ++profile) {
         unsigned int type = profile == 0u ? GFI_DRIVE_TYPE_144 : profile;
-        if (profile != 0u) {
-            FILE *file = fopen(path, "wb");
-            assert(file != NULL);
-            assert(fseek(file, sizes[profile - 1u] - 1L, SEEK_SET) == 0);
-            assert(fputc(0, file) == 0);
-            assert(fclose(file) == 0);
-        }
+        if (profile != 0u) softpc_test_blank_image(path, sizes[profile - 1u]);
         options.floppy_path = path;
         assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
         if (profile == 0u)

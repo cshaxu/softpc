@@ -1,6 +1,6 @@
 #include <assert.h>
 #include <windows.h>
-#include <stdio.h>
+#include "../fixture_floppy.h"
 
 #include "machine/machine.h"
 #include "compat/conapi.h"
@@ -141,20 +141,27 @@ static void verify_dib_update_transaction(void)
     expect_damage(0, 0, 1279, 479);
 }
 
+static const unsigned char *expect_surface(unsigned long width, unsigned long height,
+    unsigned long *stride, unsigned long *cell_bytes)
+{
+    const void *surface;
+    unsigned long columns, rows;
+    assert(softpc_standalone_text_surface(&surface, &columns, &rows, stride, cell_bytes));
+    assert(surface != NULL && *cell_bytes >= 2u);
+    assert(columns == width && rows == height && *stride == width);
+    return surface;
+}
+
 int main(void)
 {
     const char *path = "softpc-text-console-compat.img";
     softpc_machine_options options = { path, NULL };
     softpc_machine *machine = NULL;
-    FILE *image = fopen(path, "wb");
-    const void *surface;
     const unsigned char *cells;
-    unsigned long columns;
-    unsigned long rows;
     unsigned long stride;
     unsigned long cell_bytes;
     CONSOLE_SCREEN_BUFFER_INFO info;
-    COORD origin;
+    const COORD origin = {0, 0};
     COORD final_cell;
     COORD invalid;
     DWORD written;
@@ -162,10 +169,7 @@ int main(void)
 
     /* Binding requests the original full repaint, so use the actual Machine
        initialization owner rather than duplicating its C-VID setup here. */
-    assert(image != NULL);
-    assert(fseek(image, 1474560L - 1L, SEEK_SET) == 0);
-    assert(fputc(0, image) == 0);
-    assert(fclose(image) == 0);
+    softpc_test_blank_image(path, 1474560L);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_standalone_dib_init());
@@ -174,19 +178,13 @@ int main(void)
     /* Rebind indexed -> mono -> indexed without losing either contract. */
     verify_mono_dib_translation();
     verify_dib_update_transaction();
-    assert(softpc_standalone_text_surface(&surface, &columns, &rows, &stride,
-        &cell_bytes));
-    assert(surface != NULL && columns == 80u && rows == 25u &&
-        stride == 80u && cell_bytes >= 2u);
-    cells = (const unsigned char *)surface;
+    cells = expect_surface(80u, 25u, &stride, &cell_bytes);
 
     assert(softpc_compat_get_console_buffer_info(NULL, &info));
     assert(info.dwSize.X == 80 && info.dwSize.Y == 25);
     assert(info.srWindow.Left == 0 && info.srWindow.Top == 0 &&
         info.srWindow.Right == 79 && info.srWindow.Bottom == 24);
 
-    origin.X = 0;
-    origin.Y = 0;
     assert(softpc_compat_fill_console_character(NULL, 'X', 80u * 25u,
         origin, &written));
     assert(written == 80u * 25u);
@@ -207,29 +205,17 @@ int main(void)
     final_cell.X = 132;
     final_cell.Y = 25;
     assert(softpc_compat_set_console_buffer_size(NULL, final_cell));
-    assert(softpc_standalone_text_surface(&surface, &columns, &rows, &stride, &cell_bytes));
-    assert(columns == 132u && rows == 25u && stride == 132u);
-    cells = surface;
+    cells = expect_surface(132u, 25u, &stride, &cell_bytes);
     assert(softpc_compat_get_console_buffer_info(NULL, &info));
     assert(info.dwSize.X == 132 && info.dwSize.Y == 25);
     assert(info.dwMaximumWindowSize.X == 132 && info.dwMaximumWindowSize.Y == 25);
-    final_cell.X = 0;
-    final_cell.Y = 0;
-    invalid.X = 131;
-    invalid.Y = 24;
     {
-        SMALL_RECT viewport;
-        viewport.Left = final_cell.X;
-        viewport.Top = final_cell.Y;
-        viewport.Right = invalid.X;
-        viewport.Bottom = invalid.Y;
+        SMALL_RECT viewport = {0, 0, 131, 24};
         assert(softpc_compat_set_console_window_info(NULL, TRUE, &viewport));
         assert(softpc_compat_get_console_buffer_info(NULL, &info));
         assert(info.srWindow.Right == 131 && info.srWindow.Bottom == 24);
     }
 
-    origin.X = 0;
-    origin.Y = 0;
     assert(softpc_compat_fill_console_character(NULL, ' ', 132u * 25u,
         origin, &written));
     assert(written == 132u * 25u);
@@ -239,9 +225,7 @@ int main(void)
     final_cell.X = 80;
     final_cell.Y = 50;
     assert(softpc_compat_set_console_buffer_size(NULL, final_cell));
-    assert(softpc_standalone_text_surface(&surface, &columns, &rows, &stride, &cell_bytes));
-    assert(columns == 80u && rows == 50u && stride == 80u);
-    cells = surface;
+    cells = expect_surface(80u, 50u, &stride, &cell_bytes);
 
     final_cell.X = 78;
     final_cell.Y = 49;

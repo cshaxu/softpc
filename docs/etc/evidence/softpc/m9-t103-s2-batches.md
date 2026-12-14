@@ -23,3 +23,9 @@ No file split or merge. Separate speaker submission from native delivery. Only t
 Split MIDI phases within the same file. No files split or merged. Separate operation status from side-effect assertions to distinguish failures. This removes short-circuit operators counted by Lizard, not an equivalent number of scenarios. PCM checks all 512 samples against the signed scaling formula. Startup recovery no longer assumes two earlier destructions.
 
 262/20 to 227/18 CCN, 2 files changed, 104 insertions(+), 55 deletions(-). Tests 184/15/17. SHA-256 `4be22d607f8a1aecf427750dd4edfa29c8c1167589b29b815b7d811ffddb6d71`.
+
+## P3
+
+No files split or merged. Two companions from P2 now share the blank image path with FDC and validate console geometry in one place. Blank files never gain a boot signature. Archive mode selection is outside the matrix. Instruction encoding stays separate from expected IP computation.
+
+1052/40 to 1046/38 CCN, 5 files changed, 158 insertions(+), 155 deletions(-). Tests 184/15/17. SHA-256 `eb18b782fe2bc80239d8bc78909b9c764eb5520c54e0ec017ace608e0bf7e9c4`.

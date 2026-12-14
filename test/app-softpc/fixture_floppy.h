@@ -4,6 +4,15 @@
 #include <assert.h>
 #include <stdio.h>
 
+static inline void softpc_test_blank_image(const char *path, long bytes)
+{
+    FILE *file = fopen(path, "wb");
+    assert(file != NULL);
+    assert(fseek(file, bytes - 1L, SEEK_SET) == 0);
+    assert(fputc(0, file) == 0);
+    assert(fclose(file) == 0);
+}
+
 static void softpc_test_write_image(const char *path, unsigned char sector[512], long bytes)
 {
     FILE *file = fopen(path, "wb");
