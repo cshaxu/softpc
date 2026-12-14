@@ -1,3 +1,4 @@
+#include "../../app-softpc/fixture_floppy.h"
 #include "lib/types/types_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"
 #include "product/extensions.h"
@@ -806,12 +807,34 @@ static void check_vm_owner(const char *path)
     }
 }
 
+static void check_failed_session(emulator_session_command_provider provider)
+{
+    emulator_session_command_result result = {0};
+    const char *rejected[] = { "start", "pause", "resume", "reset", "stop",
+        "save state", "load state" };
+    for (unsigned index = 0; index < sizeof(rejected) / sizeof(rejected[0]); ++index) {
+        submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, rejected[index], &result);
+        assert(result.request == EMULATOR_SESSION_REQUEST_NONE);
+        assert(lib_text_find_substring(result.text, "Machine has failed;") != NULL);
+        assert(result.arm_prompt && lib_text_compare(result.prompt, "> ") == 0);
+    }
+    submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, "help", &result);
+    assert(lib_text_find_substring(result.text, "Control your virtual machine") != NULL);
+    submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, "floppy eject", &result);
+    assert(lib_text_find_substring(result.text, "Machine has failed;") == NULL &&
+        result.arm_prompt);
+    assert(lib_text_compare(result.text, "Floppy ejected.\r\n") == 0);
+    /* This command really changes media even though the supplied monitor
+       state is ERROR. Restore the boot fixture before exercising reset. */
+    submit(&provider, EMULATOR_SESSION_MACHINE_INIT,
+        "floppy insert overlay debug-commands-smoke.img", &result);
+    assert(lib_text_compare(result.text, "Floppy inserted.\r\n") == 0);
+}
+
 int main(void)
 {
     const char *path = "debug-commands-smoke.img";
     const char *snapshot_path = "debug-commands-smoke.spcs";
-    unsigned char sector[512] = { 0xeb, 0xfe };
-    FILE *file;
     softpc_machine_options options = { .floppy_path = path,
         .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY };
@@ -832,11 +855,7 @@ int main(void)
         EMULATOR_SESSION_MACHINE_INIT, EMULATOR_SESSION_MACHINE_STOPPED };
     lib_size index;
     assert(events.paused && events.running && events.stopped);
-    sector[510] = 0x55; sector[511] = 0xaa;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_idle_sector(path);
     assert(softpc_machine_create(&options, &product) == SOFTPC_MACHINE_OK);
     assert(vm_driver_create(&adapter, product) == LIB_STATUS_OK);
     vm_driver_describe(adapter, &driver);
@@ -859,37 +878,16 @@ int main(void)
         "load missing-snapshot.spcs", &result);
     assert(lib_text_find_substring(result.text, "Cannot load machine state.") != NULL &&
         result.arm_prompt);
-    {
-        const char *rejected[] = { "start", "pause", "resume", "reset", "stop",
-            "save state", "load state" };
-        for (unsigned index = 0; index < sizeof(rejected) / sizeof(rejected[0]); ++index) {
-            submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, rejected[index], &result);
-            assert(result.request == EMULATOR_SESSION_REQUEST_NONE);
-            assert(lib_text_find_substring(result.text, "Machine has failed;") != NULL);
-            assert(result.arm_prompt && lib_text_compare(result.prompt, "> ") == 0);
-        }
-        submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, "help", &result);
-        assert(lib_text_find_substring(result.text, "Control your virtual machine") != NULL);
-        submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, "floppy eject", &result);
-        assert(lib_text_find_substring(result.text, "Machine has failed;") == NULL &&
-            result.arm_prompt);
-        assert(lib_text_compare(result.text, "Floppy ejected.\r\n") == 0);
-        /* This command really changes media even though the supplied monitor
-           state is ERROR. Restore the boot fixture before exercising reset. */
-        submit(&provider, EMULATOR_SESSION_MACHINE_INIT,
-            "floppy insert overlay debug-commands-smoke.img", &result);
-        assert(lib_text_compare(result.text, "Floppy inserted.\r\n") == 0);
-    }
+    check_failed_session(provider);
     /* Exercise the actual composed provider, not a second hotkey dispatcher. */
     assert(provider.context == &commands.monitor &&
         provider.open == emulator_product_monitor_provider_open);
     assert(provider.submit_line == x86_ibmpc_product_command_provider_submit_line);
-    assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
-        "send-ctrl-alt-del", &result) && result.request == EMULATOR_SESSION_REQUEST_NONE);
-    assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
-        "send-alt-enter", &result) && result.request == EMULATOR_SESSION_REQUEST_NONE);
-    assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
-        "send-alt-tab", &result) && result.request == EMULATOR_SESSION_REQUEST_NONE);
+    const char *keys[] = {"send-ctrl-alt-del", "send-alt-enter", "send-alt-tab"};
+    for (index = 0; index < sizeof(keys) / sizeof(keys[0]); ++index) {
+        assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
+            keys[index], &result) && result.request == EMULATOR_SESSION_REQUEST_NONE);
+    }
     assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
         "release-window-mouse", &result) && result.release_window_mouse);
     assert(!provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,

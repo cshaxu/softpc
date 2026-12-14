@@ -1,4 +1,3 @@
-#include "../../app-softpc/fixture_time.h"
 #include "lib/types/types_interface.h"
 #include "machine_fixture.h"
 
@@ -60,16 +59,6 @@ static int wait_for_caption(emulator_machine *runtime, const runtime_caption *ca
         caption->x, caption->y, caption->width, caption->height, caption->hash);
     kvm_window_frame_release(&frame);
     return matched;
-}
-
-static int wait_for_state(emulator_machine *runtime, emulator_machine_state state)
-{
-    lib_u64 deadline = softpc_test_clock_milliseconds() + 10000u;
-    do {
-        if (emulator_machine_state_get(runtime) == state) return 1;
-        softpc_test_sleep_milliseconds(10u);
-    } while (softpc_test_clock_milliseconds() < deadline);
-    return 0;
 }
 
 static ULONGLONG cpu_ticks(const FILETIME *kernel, const FILETIME *user)
@@ -184,7 +173,7 @@ static int run_reaches_post_bios(emulator_machine *runtime,
     runtime_frame_probe *probe, lib_u32 run_generation,
     lib_u32 prior_sequence)
 {
-    if (!wait_for_state(runtime, EMULATOR_MACHINE_RUNNING)) goto failed;
+    if (!softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 10000u, 10u)) goto failed;
     /* This is deliberately stronger than an executor/IP check: a new cold
      * run must commit a copied frame tagged with its own run generation.
      * Otherwise the product layer could retain the previous run's surface
@@ -200,23 +189,6 @@ failed:
         (unsigned long)run_generation, (int)emulator_machine_state_get(runtime));
     report_last_frame(runtime);
     return 0;
-}
-
-static int enter_windows(emulator_machine *runtime)
-{
-    const lib_u32 keys[] = { 'W', 'I', 'N', BASE_KEY_ENTER };
-    const lib_u32 scans[] = { 0x11u, 0x17u, 0x31u, 0x1cu };
-    for (unsigned index = 0; index < 4u; ++index) {
-        kvm_input_event event = { 0 };
-        event.type = KVM_EVENT_KEY;
-        event.data.key.key = keys[index];
-        event.data.key.scan_code = scans[index];
-        event.data.key.pressed = 1u;
-        if (emulator_machine_enqueue_input(runtime, &event) != LIB_STATUS_OK) return 0;
-        event.data.key.pressed = 0u;
-        if (emulator_machine_enqueue_input(runtime, &event) != LIB_STATUS_OK) return 0;
-    }
-    return wait_for_caption(runtime, &program_manager);
 }
 
 static int send_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan, int down)
@@ -282,6 +254,23 @@ static int type_command(emulator_machine *runtime, const char *text)
     return tap_key(runtime, BASE_KEY_ENTER, 0x1c);
 }
 
+static int enter_windows(emulator_machine *runtime)
+{
+    const lib_u32 keys[] = { 'W', 'I', 'N', BASE_KEY_ENTER };
+    const lib_u32 scans[] = { 0x11u, 0x17u, 0x31u, 0x1cu };
+    for (unsigned i = 0; i < 4u; ++i) {
+        if (!send_key(runtime, keys[i], scans[i], 1) ||
+            !send_key(runtime, keys[i], scans[i], 0)) return 0;
+    }
+    return wait_for_caption(runtime, &program_manager);
+}
+
+static int alt_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
+{
+    return send_key(runtime, BASE_KEY_ALT, 0x38, 1) &&
+        tap_key(runtime, key, scan) && send_key(runtime, BASE_KEY_ALT, 0x38, 0);
+}
+
 static int prompt_roundtrip(emulator_machine *runtime, int windowed)
 {
     kvm_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
@@ -290,10 +279,7 @@ static int prompt_roundtrip(emulator_machine *runtime, int windowed)
     if (frame == NULL) return 0;
     if (!wait_for_caption(runtime, &program_manager)) goto done;
     /* Program Manager File/Run, through the ordinary machine input queue. */
-    if (!send_key(runtime, BASE_KEY_ALT, 0x38, 1) ||
-        !tap_key(runtime, 'F', 0x21) ||
-        !send_key(runtime, BASE_KEY_ALT, 0x38, 0) ||
-        !tap_key(runtime, 'R', 0x13)) goto done;
+    if (!alt_key(runtime, 'F', 0x21) || !tap_key(runtime, 'R', 0x13)) goto done;
     if (!wait_for_caption(runtime, &run_dialog)) goto done;
     if (!emulator_machine_copy_published_frame(runtime, frame,
             emulator_machine_run_generation(runtime)) ||
@@ -306,9 +292,7 @@ static int prompt_roundtrip(emulator_machine *runtime, int windowed)
         if (!emulator_machine_copy_published_frame(runtime, frame,
                 emulator_machine_run_generation(runtime))) goto done;
         lib_u32 prior = frame->frame.sequence;
-        if (!send_key(runtime, BASE_KEY_ALT, 0x38, 1) ||
-            !tap_key(runtime, BASE_KEY_ENTER, 0x1c) ||
-            !send_key(runtime, BASE_KEY_ALT, 0x38, 0) ||
+        if (!alt_key(runtime, BASE_KEY_ENTER, 0x1c) ||
             !wait_for_mode(runtime, windowed ^ ((i & 1u) == 0u), prior)) goto done;
         /* Let rendering/input continue after the first mode notification. */
         softpc_test_sleep_milliseconds(1000u);
@@ -396,9 +380,9 @@ int main(void)
        bugs often appear only after one or more prior controller lifetimes. */
     for (cycle = 0u; cycle < 3u; ++cycle) {
         REQUIRE(emulator_machine_pause(runtime));
-        REQUIRE(wait_for_state(runtime, EMULATOR_MACHINE_PAUSED));
+        REQUIRE(softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 10000u, 10u));
         REQUIRE(emulator_machine_stop(runtime));
-        REQUIRE(wait_for_state(runtime, EMULATOR_MACHINE_STOPPED));
+        REQUIRE(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 10000u, 10u));
         REQUIRE(emulator_machine_start(runtime));
         generation = emulator_machine_run_generation(runtime);
         REQUIRE(generation != 0u);
@@ -412,12 +396,12 @@ int main(void)
     REQUIRE(prompt_roundtrip(runtime, 0));
     REQUIRE(prompt_roundtrip(runtime, 1));
     REQUIRE(emulator_machine_stop(runtime));
-    REQUIRE(wait_for_state(runtime, EMULATOR_MACHINE_STOPPED));
+    REQUIRE(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 10000u, 10u));
     REQUIRE(emulator_machine_start(runtime));
     REQUIRE(run_reaches_post_bios(runtime, &frame_probe,
         emulator_machine_run_generation(runtime), sequence));
     REQUIRE(emulator_machine_stop(runtime));
-    REQUIRE(wait_for_state(runtime, EMULATOR_MACHINE_STOPPED));
+    REQUIRE(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 10000u, 10u));
     softpc_machine_fixture_destroy(&fixture);
     softpc_machine_destroy(machine);
     return 0;

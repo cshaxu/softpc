@@ -1,6 +1,5 @@
-#include "../../app-softpc/fixture_time.h"
 #include "lib/types/types_interface.h"
-#include "machine/driver.h"
+#include "machine_fixture.h"
 #include "machine/snapshot.h"
 #include "compat/ccpu/archive.h"
 #include "compat/media_snapshot.h"
@@ -86,17 +85,6 @@ static lib_status snapshot_file_read(void *opaque, lib_u8 *bytes,
         return LIB_STATUS_INVALID_ARGUMENT;
     return byte_count == 0u || fread(bytes, 1u, byte_count, file) == byte_count ?
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
-}
-
-static lib_bool wait_for_state(emulator_machine *machine,
-    emulator_machine_state expected)
-{
-    lib_u64 deadline = softpc_test_clock_milliseconds() + 5000u;
-    do {
-        if (emulator_machine_state_get(machine) == expected) return LIB_TRUE;
-        softpc_test_sleep_milliseconds(10u);
-    } while (softpc_test_clock_milliseconds() < deadline);
-    return LIB_FALSE;
 }
 
 static lib_bool snapshot_write_media(const char *path)
@@ -223,10 +211,10 @@ static int snapshot_run_transaction(void)
     assert(emulator_machine_create(&machine, &description) == LIB_STATUS_OK);
 
     assert(emulator_machine_start(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_RUNNING));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(snapshot_wait_for_pixels(machine, 0xfc5454u)); /* BIOS DAC 3Fh/15h/15h, scaled by four. */
     assert(emulator_machine_pause(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_PAUSED));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
     assert(snapshot_media_bytes(LIB_TRUE, LIB_FALSE));
     /* A failed capture must release its observer before a new paused request. */
     assert(emulator_machine_read_state(machine,
@@ -250,7 +238,7 @@ static int snapshot_run_transaction(void)
         EMULATOR_MACHINE_PAUSED);
     assert(snapshot_media_bytes(LIB_TRUE, LIB_TRUE));
     assert(emulator_machine_stop(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_STOPPED));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
 
     /* Fixed-width format identity rejects incompatible raw video layouts. */
     assert(stream.count >= 16u);
@@ -293,7 +281,7 @@ static int snapshot_run_transaction(void)
             emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     }
     assert(emulator_machine_stop(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_STOPPED));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
 
     /* A declared payload boundary must be consumed exactly, never ignored. */
     {
@@ -328,9 +316,9 @@ static int snapshot_run_transaction(void)
         assert(frame.frame.text != LIB_NULL || frame.frame.graphics != LIB_NULL);
     }
     assert(emulator_machine_resume(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_RUNNING));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(emulator_machine_stop(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_STOPPED));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
 
     emulator_machine_destroy(machine);
     vm_driver_destroy(driver);
@@ -361,10 +349,10 @@ static int snapshot_run_save(const char *media_path, const char *snapshot_path,
     file = fopen(snapshot_path, "wb");
     assert(file != NULL);
     assert(emulator_machine_start(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_RUNNING));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(snapshot_wait_for_pixels(machine, 0xfc5454u));
     assert(emulator_machine_pause(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_PAUSED));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
     assert(snapshot_media_bytes(LIB_TRUE, LIB_FALSE));
     if (empty)
         assert(softpc_machine_set_floppy(product, NULL,
@@ -374,7 +362,7 @@ static int snapshot_run_save(const char *media_path, const char *snapshot_path,
     assert(softpc_device_snapshot_restore_floppy_host(
         &(softpc_device_floppy_host_state){{3u, 0u}, 37u, !empty}));
     assert(emulator_machine_resume(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_RUNNING));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(emulator_machine_read_state(machine,
         &(emulator_machine_state_writer) { snapshot_file_write, file }) ==
         LIB_STATUS_OK);
@@ -444,7 +432,7 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
         else assert(snapshot_media_bytes(LIB_FALSE, LIB_FALSE));
     }
     assert(emulator_machine_resume(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_RUNNING));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     {
         kvm_input_event event = { 0 };
         event.type = KVM_EVENT_KEY;
@@ -459,7 +447,7 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
         assert(snapshot_wait_for_pixels(machine, 0x54fc54u)); /* BIOS DAC 15h/3Fh/15h. */
     }
     assert(emulator_machine_stop(machine));
-    assert(wait_for_state(machine, EMULATOR_MACHINE_STOPPED));
+    assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
     emulator_machine_destroy(machine);
     vm_driver_destroy(driver);
     softpc_machine_destroy(product);

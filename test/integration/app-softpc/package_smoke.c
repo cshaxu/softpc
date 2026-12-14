@@ -463,6 +463,87 @@ static int package_window_restart(PROCESS_INFORMATION *process, HANDLE input, HA
  * as the reported failure.  It intentionally does not call the machine API
  * directly: monitor lines, raw CAP recognition, reconciler actions, broker
  * replacement, and the new cold run must all occur in the child package. */
+static int prepare_console(HANDLE output)
+{
+    /* This hidden test-owned Console needs room for an 80x25 raw surface.
+     * Narrow desktops can make the inherited font too large. Change only
+     * this child's fixture font, never the user's Console or product policy. */
+    if (!package_window_display) {
+        COORD maximum = GetLargestConsoleWindowSize(output);
+        if (maximum.X < 80 || maximum.Y < 25) {
+            CONSOLE_FONT_INFOEX font = {0};
+            font.cbSize = sizeof(font);
+            font.dwFontSize.Y = 8;
+            font.FontFamily = FF_MODERN;
+            font.FontWeight = FW_NORMAL;
+            lib_memory_copy(font.FaceName, L"Consolas", sizeof(L"Consolas"));
+            if (!SetCurrentConsoleFontEx(output, FALSE, &font)) return 21;
+            maximum = GetLargestConsoleWindowSize(output);
+            if (maximum.X < 80 || maximum.Y < 25) return 21;
+        }
+    }
+    if (package_compact_console) {
+        SMALL_RECT viewport = {0, 0, 29, 11};
+        COORD extent = {30, 12};
+        /* Only this test-owned child Console is resized, never the parent. */
+        if (!SetConsoleWindowInfo(output, TRUE, &viewport) ||
+            !SetConsoleScreenBufferSize(output, extent)) return 19;
+    }
+    return 0;
+}
+
+static int start_monitor(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
+{
+    /* First launch includes native audio/host initialization; an online RDP
+     * run took over ten seconds before this same child became ready. Give
+     * startup its own fixture budget, retaining the exact prompt assertion
+     * and the shorter budgets for subsequent machine/UI operations. */
+    if (!package_wait_monitor_prompt(output, process->hProcess, 30000u)) return 3;
+    if (!package_check_viewport()) return 22;
+    /* Exercise the shipping CLI provider, not only the debug library link.
+       Entering before start must leave the machine stopped and permit help. */
+    if (!package_compact_console && (!package_send_text(input, "debug\r") ||
+        !package_wait_debug_prompt(output) ||
+        !package_send_text(input, "r\r") ||
+        !package_wait_for_text(output, "Machine must be paused", 5000u) ||
+        !package_send_text(input, "?\r") ||
+        !package_wait_for_text(output, "debug32", 5000u) ||
+        !package_send_text(input, "q\r"))) return 17;
+    if (!package_send_text(input, "start\r")) return 4;
+    return 0;
+}
+
+static int restart_console(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
+{
+    if (!package_wait_for_dos_prompt(output, 10000u)) return 5;
+    /* Raw activation rightly gives its Console focus. The test owns this
+     * Console, so hide it again after that transition; all following input
+     * and output assertions use its handles rather than visible pixels. */
+    ShowWindow(GetConsoleWindow(), SW_HIDE);
+    if (!package_send_text(input, "ver\r") ||
+        !package_wait_for_buffer_text(output, "Version", 5000u)) return 14;
+    if (!package_send_text(input, "cls\r") ||
+        !package_wait_for_absent_buffer_text(output, "Version", 5000u)) return 15;
+    if (!package_send_pause_hotkey(input)) return 6;
+    /* The product attaches the monitor Console only after PAUSED completion;
+       the visible proof is its rearmed cooked prompt, not text written while
+       the former VM Console was still Current. */
+    if (!package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 7;
+    /* Debugger column-layout assertions belong to the normal-size route. */
+    if (!package_compact_console && !package_debug_execution(input, output)) return 18;
+    if (!package_send_text(input, "stop\r")) return 8;
+    if (!package_wait_for_text(output, "Machine stopped.", 5000u)) return 9;
+    if (!package_send_text(input, "start\r")) return 10;
+    /* The Console screen retains its last cells until the new raw renderer
+       writes.  Require the former DOS prompt to disappear, then observe the
+       fresh boot banner and a newly rendered prompt in that order: otherwise
+       a stale first-run prompt would be a false green result. */
+    if (!package_wait_for_absent_dos_prompt(output, 5000u)) return 11;
+    if (!package_wait_for_buffer_text(output, "Starting MS-DOS", 10000u)) return 12;
+    if (!package_wait_for_dos_prompt(output, 10000u)) return 13;
+    return 0;
+}
+
 static int verify_package_monitor_restart(PROCESS_INFORMATION *process,
     int *out_stage, DWORD *out_error)
 {
@@ -470,11 +551,7 @@ static int verify_package_monitor_restart(PROCESS_INFORMATION *process,
     HANDLE output = INVALID_HANDLE_VALUE;
     lib_u64 deadline;
     int stage = 0;
-    int success = 0;
 
-    if (out_stage != NULL) *out_stage = stage;
-    if (out_error != NULL) *out_error = ERROR_SUCCESS;
-    if (process == NULL) return 0;
     (void)FreeConsole();
     deadline = softpc_test_clock_milliseconds() + 5000u;
     do {
@@ -493,96 +570,24 @@ static int verify_package_monitor_restart(PROCESS_INFORMATION *process,
     if (input == INVALID_HANDLE_VALUE || output == INVALID_HANDLE_VALUE) {
         stage = 2; goto done;
     }
-    /* This hidden test-owned Console needs room for an 80x25 raw surface.
-     * Narrow desktops can make the inherited font too large. Change only
-     * this child's fixture font, never the user's Console or product policy. */
-    if (!package_window_display) {
-        COORD maximum = GetLargestConsoleWindowSize(output);
-        if (maximum.X < 80 || maximum.Y < 25) {
-            CONSOLE_FONT_INFOEX font = {0};
-            font.cbSize = sizeof(font);
-            font.dwFontSize.Y = 8;
-            font.FontFamily = FF_MODERN;
-            font.FontWeight = FW_NORMAL;
-            lib_memory_copy(font.FaceName, L"Consolas", sizeof(L"Consolas"));
-            if (!SetCurrentConsoleFontEx(output, FALSE, &font)) { stage = 21; goto done; }
-            maximum = GetLargestConsoleWindowSize(output);
-            if (maximum.X < 80 || maximum.Y < 25) { stage = 21; goto done; }
-        }
+    stage = prepare_console(output);
+    if (!stage) stage = start_monitor(process, input, output);
+    if (!stage) {
+        if (package_window_display)
+            stage = package_window_restart(process, input, output) ? 0 : 16;
+        else
+            stage = restart_console(process, input, output);
     }
-    if (package_compact_console) {
-        SMALL_RECT viewport = {0, 0, 29, 11};
-        COORD extent = {30, 12};
-        /* Only this test-owned child Console is resized, never the parent. */
-        if (!SetConsoleWindowInfo(output, TRUE, &viewport) ||
-            !SetConsoleScreenBufferSize(output, extent)) { stage = 19; goto done; }
-    }
-    /* First launch includes native audio/host initialization; an online RDP
-     * run took over ten seconds before this same child became ready. Give
-     * startup its own fixture budget, retaining the exact prompt assertion
-     * and the shorter budgets for subsequent machine/UI operations. */
-    if (!package_wait_monitor_prompt(output, process->hProcess, 30000u)) { stage = 3; goto done; }
-    if (!package_check_viewport()) { stage = 22; goto done; }
-    /* Exercise the shipping CLI provider, not only the debug library link.
-       Entering before start must leave the machine stopped and permit help. */
-    if (!package_compact_console && (!package_send_text(input, "debug\r") ||
-        !package_wait_debug_prompt(output) ||
-        !package_send_text(input, "r\r") ||
-        !package_wait_for_text(output, "Machine must be paused", 5000u) ||
-        !package_send_text(input, "?\r") ||
-        !package_wait_for_text(output, "debug32", 5000u) ||
-        !package_send_text(input, "q\r"))) { stage = 17; goto done; }
-    if (!package_send_text(input, "start\r")) { stage = 4; goto done; }
-    if (package_window_display) {
-        success = package_window_restart(process, input, output);
-        stage = 16;
-        goto done;
-    }
-    if (!package_wait_for_dos_prompt(output, 10000u)) { stage = 5; goto done; }
-    /* Raw activation rightly gives its Console focus. The test owns this
-     * Console, so hide it again after that transition; all following input
-     * and output assertions use its handles rather than visible pixels. */
-    ShowWindow(GetConsoleWindow(), SW_HIDE);
-    if (!package_send_text(input, "ver\r") ||
-        !package_wait_for_buffer_text(output, "Version", 5000u)) { stage = 14; goto done; }
-    if (!package_send_text(input, "cls\r") ||
-        !package_wait_for_absent_buffer_text(output, "Version", 5000u)) { stage = 15; goto done; }
-    if (!package_send_pause_hotkey(input)) { stage = 6; goto done; }
-    /* The product attaches the monitor Console only after PAUSED completion;
-       the visible proof is its rearmed cooked prompt, not text written while
-       the former VM Console was still Current. */
-    if (!package_wait_monitor_prompt(output, process->hProcess, 5000u)) {
-        stage = 7; goto done;
-    }
-    /* Debugger column-layout assertions belong to the normal-size route. */
-    if (!package_compact_console && !package_debug_execution(input, output)) {
-        stage = 18; goto done;
-    }
-    if (!package_send_text(input, "stop\r")) { stage = 8; goto done; }
-    if (!package_wait_for_text(output, "Machine stopped.", 5000u)) {
-        stage = 9; goto done;
-    }
-    if (!package_send_text(input, "start\r")) { stage = 10; goto done; }
-    /* The Console screen retains its last cells until the new raw renderer
-       writes.  Require the former DOS prompt to disappear, then observe the
-       fresh boot banner and a newly rendered prompt in that order: otherwise
-       a stale first-run prompt would be a false green result. */
-    if (!package_wait_for_absent_dos_prompt(output, 5000u)) {
-        stage = 11; goto done;
-    }
-    if (!package_wait_for_buffer_text(output, "Starting MS-DOS", 10000u)) {
-        stage = 12; goto done;
-    }
-    if (!package_wait_for_dos_prompt(output, 10000u)) { stage = 13; goto done; }
-    success = 1;
 done:
-    if (!success && out_stage != NULL) *out_stage = stage;
-    if (!success && out_error != NULL) *out_error = GetLastError();
-    if (!success) (void)package_buffer_contains(output, "");
+    *out_stage = stage;
+    if (stage) {
+        *out_error = GetLastError();
+        (void)package_buffer_contains(output, "");
+    }
     if (input != INVALID_HANDLE_VALUE) CloseHandle(input);
     if (output != INVALID_HANDLE_VALUE) CloseHandle(output);
     (void)FreeConsole();
-    return success;
+    return stage == 0;
 }
 
 int main(int argc, char **argv)

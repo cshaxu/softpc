@@ -1,4 +1,3 @@
-#include "../../app-softpc/fixture_time.h"
 #include "lib/types/types_interface.h"
 #include "machine_fixture.h"
 #include "../../app-softpc/fixture_cleanup.h"
@@ -21,16 +20,6 @@ static int runtime_input_wait_for_byte(softpc_machine *machine,
         softpc_test_sleep_milliseconds(1u);
     } while (softpc_test_clock_milliseconds() < deadline);
     if (observed != NULL) *observed = value;
-    return 0;
-}
-
-static int runtime_input_wait_for_state(emulator_machine *runtime,
-    emulator_machine_state expected, lib_u64 deadline)
-{
-    do {
-        if (emulator_machine_state_get(runtime) == expected) return 1;
-        softpc_test_sleep_milliseconds(1u);
-    } while (softpc_test_clock_milliseconds() < deadline);
     return 0;
 }
 
@@ -112,12 +101,10 @@ int main(void)
        must remain clear. Unlike a total IRQ count, ordinary boot-controller
        records cannot make this assertion flaky. */
     assert(emulator_machine_pause(runtime));
-    assert(runtime_input_wait_for_state(runtime, EMULATOR_MACHINE_PAUSED,
-        softpc_test_clock_milliseconds() + 5000u));
+    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 1u));
     assert(!runtime_input_enqueue_key(runtime, 0x1du, BASE_KEY_CONTROL, 0u));
     assert(emulator_machine_stop(runtime));
-    assert(runtime_input_wait_for_state(runtime, EMULATOR_MACHINE_STOPPED,
-        softpc_test_clock_milliseconds() + 5000u));
+    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 1u));
     /* Guest RAM survives a reset. Clear the boot marker while stopped, so
        the next wait proves that the next cold run reached this boot sector
        rather than observing the prior run's retained 55h. */

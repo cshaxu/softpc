@@ -119,18 +119,18 @@ order	path	entry	review	current	batch	disposition
 118	test/app-softpc/softpc.new/host/src/keycode_smoke.c	4/17/11	4/17/11	4/17/11	P13	Preserve original table fingerprint and Pause versus Num Lock distinction across modifier combinations.
 119	test/app-softpc/softpc.new/host/src/sb_fm_smoke.c	2/13/12	2/13/12	2/13/12	P13	Full FM index and data matrix exercises reset, timer flags and saved index.
 120	test/app-softpc/softpc.new/host/src/sb_midi_smoke.c	7/73/61	7/73/61	10/76/25	P13	Separate messages, pedal state and unfinished archived prefixes. Retain independent stale note and partial input validation.
-121	test/app-softpc/softpc.new/host/src/sb_mixer_smoke.c	4/12/9	-	4/12/9	-	pending
-122	test/app-softpc/softpc.new/host/src/sound_state_smoke.c	6/26/21	-	6/26/21	-	pending
-123	test/integration/app-softpc/audio_lifecycle_smoke.c	1/1/1	-	1/1/1	-	pending
-124	test/integration/app-softpc/command_provider_smoke.c	21/119/36	-	21/119/36	-	pending
-125	test/integration/app-softpc/machine_fixture.c	2/6/4	-	2/6/4	-	pending
-126	test/integration/app-softpc/machine_fixture.h	0/0/0	-	0/0/0	-	pending
-127	test/integration/app-softpc/package_smoke.c	29/228/53	-	29/228/53	-	pending
-128	test/integration/app-softpc/presentation_shutdown_smoke.c	13/30/10	-	13/30/10	-	pending
-129	test/integration/app-softpc/runtime_input_continuation_smoke.c	5/11/5	-	5/11/5	-	pending
-130	test/integration/app-softpc/runtime_restart_boot_smoke.c	18/114/25	-	18/114/25	-	pending
-131	test/integration/app-softpc/runtime_smoke.c	5/22/14	-	5/22/14	-	pending
+121	test/app-softpc/softpc.new/host/src/sb_mixer_smoke.c	4/12/9	4/12/9	4/12/9	P14	Retain exhaustive mixer register combinations with independent gain expectation.
+122	test/app-softpc/softpc.new/host/src/sound_state_smoke.c	6/26/21	6/26/21	6/26/21	P14	Keep pulse, mute and clock rollover assertions on scripted ticks.
+123	test/integration/app-softpc/audio_lifecycle_smoke.c	1/1/1	1/1/1	1/1/1	P14	Repeat start and restart exercise separate audio ownership invariants.
+124	test/integration/app-softpc/command_provider_smoke.c	21/119/36	21/119/36	22/119/32	P14	Isolate failed-session behavior, enumerate hotkeys with identical expected results and reuse the idle boot sector.
+125	test/integration/app-softpc/machine_fixture.c	2/6/4	2/6/4	2/6/4	P14	Non-owning fixture wraps borrowed Machine. Failed creation releases only the driver. Destroy order follows ownership.
+126	test/integration/app-softpc/machine_fixture.h	0/0/0	0/0/0	1/3/3	P14	One state wait with explicit timeout and poll interval. Frame generation and memory completion remain separate.
+127	test/integration/app-softpc/package_smoke.c	29/228/53	29/228/53	32/227/22	P14	Separate console geometry, startup and console restart. Keep stage diagnostics, single handle cleanup and the window-specific route.
+128	test/integration/app-softpc/presentation_shutdown_smoke.c	13/30/10	13/30/10	13/30/10	P14	Shutdown ordering and injected UI failures have separate observable resource obligations.
+129	test/integration/app-softpc/runtime_input_continuation_smoke.c	5/11/5	5/11/5	4/8/5	P14	Reuse state wait at 1 ms polling. Retain physical byte threshold and diagnostic observation.
+130	test/integration/app-softpc/runtime_restart_boot_smoke.c	18/114/25	18/114/25	18/110/21	P14	Send key records through one adapter. Compose Alt chords once. Keep immediate boot input, paced commands and actual frame generation checks.
+131	test/integration/app-softpc/runtime_smoke.c	5/22/14	-	4/19/14	-	pending
 132	test/integration/app-softpc/sb_midi_native_smoke.c	4/6/2	-	4/6/2	-	pending
 133	test/integration/app-softpc/snapshot_cross_process.cmake	n/a	-	n/a	-	pending
-134	test/integration/app-softpc/snapshot_transaction_smoke.c	17/99/21	-	17/99/21	-	pending
+134	test/integration/app-softpc/snapshot_transaction_smoke.c	17/99/21	-	16/96/21	-	pending
 S1a	test/app-softpc/fixture_floppy.h	0/0/0	0/0/0	3/4/2	P12	Successor shared by seven device fixtures. Owns signature and exact floppy image extent. Each test supplies its own boot sector.

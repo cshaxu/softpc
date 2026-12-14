@@ -1,4 +1,3 @@
-#include "../../app-softpc/fixture_time.h"
 #include "lib/types/types_interface.h"
 #include "machine_fixture.h"
 #include "../../app-softpc/fixture_cleanup.h"
@@ -33,17 +32,6 @@ static void runtime_frame_probe_receive(void *opaque, lib_u32 sequence,
     (void)run_generation;
     if (probe == NULL) return;
     (void)InterlockedIncrement(&probe->frame_facts);
-}
-
-static int runtime_wait(emulator_machine *runtime,
-    emulator_machine_state expected)
-{
-    lib_u64 deadline = softpc_test_clock_milliseconds() + 5000u;
-    do {
-        if (emulator_machine_state_get(runtime) == expected) return 1;
-        softpc_test_sleep_milliseconds(10u);
-    } while (softpc_test_clock_milliseconds() < deadline);
-    return 0;
 }
 
 int main(void)
@@ -153,12 +141,12 @@ int main(void)
     /* Lifecycle policy is interpreted by the injected product control;
        this runtime unit directly proves the executor request/completion ABI. */
     assert(emulator_machine_pause(runtime));
-    assert(runtime_wait(runtime, EMULATOR_MACHINE_PAUSED));
+    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
     assert(emulator_machine_set_removable_media(runtime, NULL, LIB_STORAGE_MEDIUM_OVERLAY));
     assert(emulator_machine_resume(runtime));
-    assert(runtime_wait(runtime, EMULATOR_MACHINE_RUNNING));
+    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(emulator_machine_stop(runtime));
-    assert(runtime_wait(runtime, EMULATOR_MACHINE_STOPPED));
+    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
     /* The preceding media test ejected the only boot device. Restore this
        fixture's program before testing a new cold run, not an empty BIOS boot. */
     assert(emulator_machine_set_removable_media(runtime, path, LIB_STORAGE_MEDIUM_OVERLAY));
@@ -167,15 +155,15 @@ int main(void)
        BIOS setup but never re-enters the executor. */
     assert(emulator_machine_start(runtime));
     assert(emulator_machine_run_generation(runtime) != first_run);
-    assert(runtime_wait(runtime, EMULATOR_MACHINE_RUNNING));
+    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     /* Reset is now one runtime command.  It hides its stop/start sequence
        and returns only once the new run has reached its public paused state. */
     assert(emulator_machine_reset(runtime));
-    assert(runtime_wait(runtime, EMULATOR_MACHINE_PAUSED));
+    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
     assert(emulator_machine_resume(runtime));
-    assert(runtime_wait(runtime, EMULATOR_MACHINE_RUNNING));
+    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(emulator_machine_stop(runtime));
-    assert(runtime_wait(runtime, EMULATOR_MACHINE_STOPPED));
+    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
     assert(emulator_machine_set_removable_media(runtime, NULL, LIB_STORAGE_MEDIUM_OVERLAY));
     kvm_window_frame_release(frame); lib_release(frame);
     softpc_machine_fixture_destroy(&fixture);

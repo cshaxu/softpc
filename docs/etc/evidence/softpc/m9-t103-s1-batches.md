@@ -290,3 +290,23 @@ Batch including companion paths: total CCN 696 to 687, peak 122 to 41. 9 paths e
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `89947b210039e11e93e0479490df6e40dc5680e0087428230ab41b9b43c70187`.
+
+## P14 files 121 to 130
+
+The four state polls had identical comparisons and termination checks. Runtime smoke and snapshot transaction are companion consumers. The fixture keeps the 5 or 10 second budgets and 1 or 10 millisecond intervals used by each test. Snapshot transaction can use the header-only wait without owning real-time semantics.
+
+The sole package caller supplies process, stage and error storage. Zero means success. Each failure still reports its original stage before common cleanup. Normal, compact and window presentation keep their separate expectations. The provider exercises the failed state through the same bound context, and restores real media after eject.
+
+Batch including companion paths: total CCN 668 to 657, peak 53 to 32. 7 paths edited, 2 companions. No source or test file splits, merges or moves. Source and test +160/-198. Cumulative CCN 5946 to 5506.
+- `test/integration/app-softpc/command_provider_smoke.c` 21/119/36 to 22/119/32.
+- `test/integration/app-softpc/machine_fixture.h` 0/0/0 to 1/3/3.
+- `test/integration/app-softpc/package_smoke.c` 29/228/53 to 32/227/22.
+- `test/integration/app-softpc/runtime_input_continuation_smoke.c` 5/11/5 to 4/8/5.
+- `test/integration/app-softpc/runtime_restart_boot_smoke.c` 18/114/25 to 18/110/21.
+- `test/integration/app-softpc/runtime_smoke.c` 5/22/14 to 4/19/14.
+- `test/integration/app-softpc/snapshot_transaction_smoke.c` 17/99/21 to 16/96/21.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `46093bdc525b02f8db2043086942dbdb9708d28d2e6dc09bd324cf864aaf6e81`.
