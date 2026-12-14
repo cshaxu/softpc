@@ -140,3 +140,16 @@ Groups same/different/SoftPC/peer 23/19/117/25.
 - nt_sbmxr.c keeps voice and MIDI under one standalone gain helper. Enumerating 8 master steps by 4 voice and 8 MIDI steps found zero mismatches between explicit zero handling and the unsigned 32-bit product divided by 65535 then narrowed to 16 bits. No correctness reason to copy the peer branch. Apply mixer updates at the local device boundary.
 
 Passed 184 units and 17 checks. Both publications match 3d5ddd60c59e39c8fba16657e6a0a638470e37930e82d963d807e4e227195d7b.
+
+## P8 host/src/nt_sound.c through templates/cvidc/sevid017.c.in
+
+Files both/SoftPC/peer 9/1/0. SoftPC 162 (+170/-404), peer 142 (+145/-357).
+Groups same/different/SoftPC/peer 141/1/20/0.
+
+- nt_sound.c keeps programmable speaker control on the standalone audio endpoint instead of NT session and beep device calls. Transferring either host protocol would add a second owner.
+- nt_vga.c 2 is a strong peer adoption candidate. At XP 108 the peer still advances rows by visible width. Test Mode 13h with a CRTC offset that makes stride exceed visible bytes and paint the second row. Prefer get_offset_per_line as in SoftPC (T102 S4 round 155). Groups 1 and 3–9 bound source and destination. A size check against screen dimensions alone misses a nonzero origin. Exercise partial right and bottom edges and the last plane row before unifying.
+- enter.tpl, frame.tpl and leave.tpl replace per-entry heap operations as a unit. Both sides retain the active frame through nested rules. Do not restore malloc/free in isolation. sevid000 and sevid001 keep byte lanes, latches, DWORD assembly and stepping. sevid004, sevid016 and sevid017 keep correct widths, address steps and live parent exits.
+- sevid000 groups 12 and 50 at XP 968 and 1858 are S_2090 and S_2102 tail exits. Peer T495 S17 P67 observed no live parent to lose. XP is functionally usable for these two. SoftPC T102 S4 tested 32 paired batches of 96000 calls per leg. XP cost 1.02–16.40 more thread cycles per call across modes and builds.
+- sevid017 group 37 at XP 3194 is S_2661. Peer P68 observed S_2660 consumes no lost local. SoftPC native odd-write controls favor the goto on SPC486 by 3.54 adjusted cycles. SPC386 changed sign. Keep for measured local benefit, without claiming general guest speed or a peer functional defect.
+
+Passed 184 units and 17 checks. Both publications match 75fe974e44aea698d75b457e9b66b65b7d17b0503601dfc02d5fc9d297a2f18e.
