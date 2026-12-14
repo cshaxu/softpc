@@ -64,21 +64,26 @@ int main(void)
 
     static const struct {
         const char *statement;
-        lib_u8 expected[4];
+        lib_u8 length;
+        lib_u8 expected[5];
     } moves[] = {
-        { "mov dr0,eax", { 0x67, 0x0f, 0x23, 0xc0 } },
-        { "mov eax,dr0", { 0x67, 0x0f, 0x21, 0xc0 } },
-        { "mov tr6,eax", { 0x67, 0x0f, 0x26, 0xf0 } },
-        { "mov eax,tr6", { 0x67, 0x0f, 0x24, 0xf0 } }
+        { "mov al,12", 2, { 0xb0, 0x12 } },
+        { "mov ax,1234", 4, { 0x66, 0xb8, 0x34, 0x12 } },
+        { "mov eax,12345678", 5, { 0xb8, 0x78, 0x56, 0x34, 0x12 } },
+        { "mov dr0,eax", 4, { 0x67, 0x0f, 0x23, 0xc0 } },
+        { "mov eax,dr0", 4, { 0x67, 0x0f, 0x21, 0xc0 } },
+        { "mov tr6,eax", 4, { 0x67, 0x0f, 0x26, 0xf0 } },
+        { "mov eax,tr6", 4, { 0x67, 0x0f, 0x24, 0xf0 } }
     };
     for (lib_size i = 0; i < sizeof(moves) / sizeof(moves[0]); ++i) {
         if (x86_debug_xasm32_assemble(moves[i].statement, lib_text_length(moves[i].statement),
                 code, sizeof(code), &length, LIB_TRUE) != LIB_STATUS_OK ||
-            length != sizeof(moves[i].expected) ||
+            length != moves[i].length ||
             lib_memory_compare(code, moves[i].expected, length) != 0) return 14;
     }
 
     /* Cover every ModRM/SIB path; non-SIB addressing must not use SIB state. */
+    lib_u32 addressing_hash = 2166136261u;
     code[0] = 0x8bu; /* MOV r32,r/m32 */
     for (lib_u32 modrm = 0; modrm < 256; ++modrm) {
         lib_u32 mod = modrm >> 6, rm = modrm & 7;
@@ -94,7 +99,9 @@ int main(void)
             if (x86_debug_xasm32_disassemble(code, sizeof(code), statement,
                     sizeof(statement), &statement_length, &length, LIB_TRUE) !=
                     LIB_STATUS_OK || length != expected) return 18;
+            for (lib_size i = 0; i < statement_length; ++i)
+                addressing_hash = (addressing_hash ^ (lib_u8)statement[i]) * 16777619u;
         }
     }
-    return 0;
+    return addressing_hash == 0x3313823bu ? 0 : 20;
 }
