@@ -123,3 +123,10 @@ P3 checks literal includes, path spelling, private implementation access
 and compiled fixtures. P4 checks test links across command spellings and
 outer targets. P5 checks size and external vocabulary. Preserve legitimate
 white-box coverage and exercise each rule with positive and negative cases.
+
+## S7 Asynchronous Window acknowledgement
+
+Place an explicit acknowledgement in the ordinary Window control FIFO.
+Check preceding controls and pending frame consumption before delivery
+through the existing event sink. Leave serialization, waiting and timeout
+policy with the caller. Verify failure and retirement without peer changes.

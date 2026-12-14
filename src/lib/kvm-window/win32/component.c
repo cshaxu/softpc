@@ -611,7 +611,7 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
                 LIB_MEMORY_ORDER_RELEASE);
             return LIB_FALSE;
         }
-        if (control.kind > KVM_WINDOW_CONTROL_RELEASE_MOUSE ||
+        if (control.kind > KVM_WINDOW_CONTROL_REQUEST_ACK ||
             (control.kind == KVM_WINDOW_CONTROL_SET_TITLE &&
                 lib_memory_find(control.payload, '\0', KVM_WINDOW_TITLE_CAPACITY) == LIB_NULL) ||
             (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN && control.payload[0] > 1u)) {
@@ -652,6 +652,11 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
             if (!win32_window_invalidate(window, context, LIB_NULL)) return LIB_FALSE;
         } else if (control.kind == KVM_WINDOW_CONTROL_RELEASE_MOUSE)
             win32_window_release_mouse(context);
+        else if (control.kind == KVM_WINDOW_CONTROL_REQUEST_ACK) {
+            const kvm_input_event ack = { .type = KVM_EVENT_WINDOW_ACK };
+            win32_window_consume_frame(window, context);
+            if (!win32_window_emit_normalized(context, &ack)) return LIB_FALSE;
+        }
     }
     return win32_window_accepting_input(context);
 }

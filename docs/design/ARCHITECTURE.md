@@ -527,6 +527,10 @@ not fault notification. STOP/fault closes both frame and control admission
 atomically without bypassing FIFO control consumption up to STOP. Frame and
 control have independent locks; only terminal admission takes both, frame first.
 Ordinary control does not wait for rendering or frame observation.
+An explicit Window ACK marks a FIFO position. The worker processes prior
+controls and consumes the pending latest frame before emitting one ACK
+through the existing input sink. It does not wait for native paint. Frame
+coalescing still applies. Callers own request ordering and waiting policy.
 
 Logical Console metadata/event/output gates, KVM frame/control and broker
 output/transaction locks use Base blocking mutexes. Each consumer owns its lock
