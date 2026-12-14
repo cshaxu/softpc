@@ -161,3 +161,20 @@ Batch including companion paths: total CCN 690 to 632. Source and test +144/-200
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `883b8859b0174b1a164d5f37f22eb815c86fbf6734c3135966de8a814d642238`.
+
+## P8 files 61 to 70
+
+The config input is allocated by Storage and grown through the same allocator. Quoted delimiters, unknown-key rejection, final unterminated lines and mixed path separators remain distinct parser obligations. The monitor accepts case-insensitive media keywords while the INI grammar is exact. Save and load keep separate legal states, I/O ownership and error messages. The audio exercise keeps scenario order and cumulative report assertions. Extra named test functions raise its total by five while reducing its maximum from 57 to 24.
+
+Batch including companion paths: total CCN 269 to 266. Source and test +158/-202. Cumulative CCN 5946 to 5565.
+- `src/app-softpc/product/composed_machine.c` 3/10/8 to 4/8/4.
+- `src/app-softpc/product/config.c` 9/77/33 to 11/74/21.
+- `src/app-softpc/product/config.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/product/extensions.c` 10/58/12 to 10/58/12.
+- `src/app-softpc/product/main.c` 1/10/10 to 1/7/7.
+- `test/app-softpc/compat/audio_failure_smoke.c` 23/114/57 to 28/119/24.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `81ec328d8e3d12511f84f789a86b06f9fbe25ec6cd612823a57f92c49e524561`.

@@ -261,51 +261,40 @@ static lib_status fake_signal(base_sync_event *event)
 static void test_request_stop(void)
 { softpc_standalone_audio_set_tone(0u, 0u); }
 
-int main(void)
+static void begin_scenario(int number)
 {
-    unsigned finite;
-    initialization_step = stream_create_step = task_create_step = 0u;
-    event_create_count = 0u;
-    scenario = 0;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
-    assert(softpc_platform_audio_start() == LIB_STATUS_OK);
-    assert(stream_create_step != 0u && stream_create_step < task_create_step);
-    assert(enqueues == 0u && flushes == 0u);
+    scenario = number;
+    clears = flushes = enqueues = waits = writable_waits = last_frame_count = 0u;
+}
+
+static void continuous_tone(int number)
+{
+    begin_scenario(number);
     speaker.request.frequency = 440u;
     speaker.request.duration = INFINITE;
-    speaker.request.generation = 1u;
-
-    scenario = 0;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
-    last_frame_count = 0u;
+    ++speaker.request.generation;
     softpc_speaker_worker(NULL, NULL);
+}
+
+static void check_stream_failures(void)
+{
+    continuous_tone(0);
     assert(enqueues == 5u && clears == 0u && flushes == 0u && waits == 1u);
     assert(reports == 1u && reported == LIB_STATUS_IO_ERROR);
 
-    scenario = 1;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
-    last_frame_count = 0u;
-    speaker.request.frequency = 440u;
-    speaker.request.duration = INFINITE;
-    ++speaker.request.generation;
-    softpc_speaker_worker(NULL, NULL);
+    continuous_tone(1);
     assert(enqueues == 1u && clears == 0u && flushes == 0u && waits == 1u);
     assert(reports == 2u && reported == LIB_STATUS_IO_ERROR);
 
-    scenario = 2;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
-    last_frame_count = 0u;
-    speaker.request.frequency = 440u;
-    speaker.request.duration = INFINITE;
-    ++speaker.request.generation;
-    softpc_speaker_worker(NULL, NULL);
+    continuous_tone(2);
     assert(enqueues == 2u && clears == 0u && flushes == 0u && waits == 1u &&
         first_sample[0] == 12000 && first_sample[1] == -12000);
     assert(reports == 3u && reported == LIB_STATUS_IO_ERROR);
+}
 
-    scenario = 0;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
-    last_frame_count = 0u;
+static void check_tone_transitions(void)
+{
+    begin_scenario(0);
     signals = 0u;
     softpc_standalone_audio_set_tone(100u, 1u);
     assert(speaker.request.frequency == 100u &&
@@ -314,18 +303,12 @@ int main(void)
     assert(enqueues == 1u && last_frame_count == 48u && clears == 0u &&
         flushes == 1u && waits == 2u);
 
-    scenario = 3;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
-    speaker.request.frequency = 440u;
-    speaker.request.duration = INFINITE;
-    ++speaker.request.generation;
-    softpc_speaker_worker(NULL, NULL);
+    continuous_tone(3);
     assert(enqueues == 1u && clears == 0u && flushes == 1u && waits == 2u);
 
     /* A PPI start and its following gate-off can occur before a new worker
        has run.  The onset must still reach the existing PCM producer once. */
-    scenario = 0;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
+    begin_scenario(0);
     speaker.request.frequency = 0u;
     speaker.request.duration = 0u;
     speaker.onset = (softpc_speaker_tone){0};
@@ -340,8 +323,7 @@ int main(void)
     /* A PPI gate-off can arrive while the producer is waiting for an Audio
        FIFO slot.  It must end the current continuous tone rather than let
        the stale request synthesize another block after that wait. */
-    scenario = 4;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
+    begin_scenario(4);
     speaker.request.frequency = 440u;
     speaker.request.duration = INFINITE;
     ++speaker.request.generation;
@@ -351,8 +333,7 @@ int main(void)
         writable_waits == 1u && waits == 2u);
 
     /* A finite onset must drain the already queued continuous request. */
-    scenario = 5;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
+    begin_scenario(5);
     speaker.request.frequency = 0u;
     speaker.request.duration = 0u;
     speaker.onset = (softpc_speaker_tone){0};
@@ -362,8 +343,7 @@ int main(void)
     assert(enqueues == 2u && flushes == 1u && clears == 0u && waits == 2u);
 
     /* Ordinary guest speaker-off must not erase an unheard onset. */
-    scenario = 0;
-    clears = flushes = enqueues = waits = writable_waits = 0u;
+    begin_scenario(0);
     speaker.request.frequency = 0u;
     speaker.onset = (softpc_speaker_tone){0};
     host_timer2_waveform(0, 1360u, 1360u, 0, 1);
@@ -380,6 +360,11 @@ int main(void)
     assert(enqueues == 0u && flushes == 1u && waits == 2u);
 
     assert(reports == 3u); /* Successful tones and normal cancellation are quiet. */
+}
+
+static void check_worker_faults(void)
+{
+    unsigned finite;
     for (fault = 1; fault <= 4; ++fault) {
         for (finite = 0u; finite < 2u; ++finite) {
             clears = flushes = enqueues = waits = writable_waits = reports = 0u;
@@ -412,6 +397,16 @@ int main(void)
     softpc_speaker_worker(NULL, NULL);
     assert(reports == 1u && reported == LIB_STATUS_INVALID_STATE);
     fault = 0;
+}
+
+int main(void)
+{
+    assert(softpc_platform_audio_start() == LIB_STATUS_OK);
+    assert(stream_create_step != 0u && stream_create_step < task_create_step);
+    assert(enqueues == 0u && flushes == 0u);
+    check_stream_failures();
+    check_tone_transitions();
+    check_worker_faults();
 
     shutdown_failure = 1;
     cancel_waits = task_destroys = stream_destroys = signals = 0u;

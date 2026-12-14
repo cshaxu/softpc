@@ -9,9 +9,13 @@ int main(int argc, char **argv)
 {
     const char *product_name = "Insignia SoftPC";
     char config_path[SOFTPC_CONFIG_PATH_MAX];
-    app_startup_config config = { { 0 }, { 0 }, { 0 }, { 0 }, 16u * 1024u * 1024u,
-        EMULATOR_SESSION_DISPLAY_CONSOLE, 1, LIB_STORAGE_MEDIUM_OVERLAY,
-        LIB_STORAGE_MEDIUM_OVERLAY };
+    app_startup_config config = {
+        .memory_bytes = 16u * 1024u * 1024u,
+        .presentation = EMULATOR_SESSION_DISPLAY_CONSOLE,
+        .console_control = 1,
+        .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
+        .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY
+    };
     x86_ibmpc_product_definition definition;
     emulator_product_machine machine;
     x86_ibmpc_product_ui_options ui;
@@ -30,10 +34,7 @@ int main(int argc, char **argv)
             config_path);
         return 1;
     }
-    if (!app_resolve_image_path(config.floppy_path, config_path) ||
-        !app_resolve_image_path(config.hard_disk_path, config_path) ||
-        !app_resolve_image_path(config.serial_output_path, config_path) ||
-        !app_resolve_image_path(config.printer_output_path, config_path)) {
+    if (!app_resolve_paths(&config, config_path)) {
         fprintf(stderr, "softpcvm: path in '%s' is too long\n", config_path);
         return 1;
     }

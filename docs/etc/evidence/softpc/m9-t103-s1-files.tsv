@@ -59,16 +59,16 @@ order	path	entry	review	current	batch	disposition
 58	src/app-softpc/machine/snapshot.c	3/14/7	3/14/7	3/15/8	P7	Check depth and deadline without borrowing a CPU entry. Publish terminal phase once from the recorded status.
 59	src/app-softpc/machine/snapshot.h	0/0/0	0/0/0	0/0/0	P7	Separate checkpoint contract from image entry and storage.
 60	src/app-softpc/machine/snapshot_image.c	7/88/34	9/61/20	9/61/20	P7	Count directly in three scalar lengths. Keep exact section consumption, distinct codecs, preflight before emitting bytes and transaction on decode.
-61	src/app-softpc/machine/vm_interface.h	0/0/0	-	0/0/0	-	pending
-62	src/app-softpc/product/composed_machine.c	3/10/8	-	3/10/8	-	pending
-63	src/app-softpc/product/composed_machine.h	0/0/0	-	0/0/0	-	pending
-64	src/app-softpc/product/config.c	9/77/33	-	9/77/33	-	pending
-65	src/app-softpc/product/config.h	0/0/0	-	0/0/0	-	pending
-66	src/app-softpc/product/extensions.c	10/58/12	-	10/58/12	-	pending
-67	src/app-softpc/product/extensions.h	0/0/0	-	0/0/0	-	pending
-68	src/app-softpc/product/firmware.rc	n/a	-	n/a	-	pending
-69	src/app-softpc/product/main.c	1/10/10	-	1/10/10	-	pending
-70	test/app-softpc/compat/audio_failure_smoke.c	23/117/57	-	23/114/57	-	pending
+61	src/app-softpc/machine/vm_interface.h	0/0/0	0/0/0	0/0/0	P8	Opaque VM, UTF-8 borrowed creation input and explicit destroy. Keep platform internals out of Product.
+62	src/app-softpc/product/composed_machine.c	3/10/8	3/10/8	4/8/4	P8	Normalize optional paths once. Product composition requires a bind callback even without an extra binding step.
+63	src/app-softpc/product/composed_machine.h	0/0/0	0/0/0	0/0/0	P8	Small composition boundary keeps concrete VM out of startup and session APIs.
+64	src/app-softpc/product/config.c	9/77/33	9/77/33	11/74/21	P8	Split line scanning from typed setting application. Grow owned bytes by one terminator. Resolve relative paths in place and batch the four config paths.
+65	src/app-softpc/product/config.h	0/0/0	0/0/0	0/0/0	P8	Hide INI-only mode parsing. Expose grouped path resolution and keep UI projection separate.
+66	src/app-softpc/product/extensions.c	10/58/12	10/58/12	10/58/12	P8	Handlers return messages. Submission owns prompt and formatting. Lazy save open avoids truncation on rejected capture. Preserve first error across close.
+67	src/app-softpc/product/extensions.h	0/0/0	0/0/0	0/0/0	P8	Only extension registration is exposed.
+68	src/app-softpc/product/firmware.rc	n/a	n/a	n/a	P8	Resource list has no runtime conditions. Retain ROM bindings.
+69	src/app-softpc/product/main.c	1/10/10	1/10/10	1/7/7	P8	Designated boot defaults. Delegate paths to configuration and preserve distinct user diagnostics.
+70	test/app-softpc/compat/audio_failure_smoke.c	23/117/57	23/114/57	28/119/24	P8	Reset scenario counters once, reuse continuous tones and isolate stream failures, transitions and worker faults. Keep startup and retryable teardown in main.
 71	test/app-softpc/compat/audio_first_delivery_smoke.c	13/26/10	-	13/26/10	-	pending
 72	test/app-softpc/compat/audio_first_tone_smoke.c	9/19/8	-	9/19/8	-	pending
 73	test/app-softpc/compat/ccpu/host_environment_smoke.c	1/1/1	-	1/1/1	-	pending
