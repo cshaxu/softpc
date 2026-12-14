@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T104 S2 emulator active. [Ordered review](../etc/evidence/softpc/m9-t104-s2.md) covers 50/51 paths.
+M9 T104 S2 emulator active. [Ordered review](../etc/evidence/softpc/m9-t104-s2.md) covers 51/51 paths.
 
 ## M9 T104 S2 Packet
 
