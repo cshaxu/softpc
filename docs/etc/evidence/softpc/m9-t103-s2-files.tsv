@@ -59,3 +59,13 @@ P	Path	Before	After	Disposition
 6	test/integration/app-softpc/machine_fixture.c	2/6/4	2/6/4	Adapter construction and partial cleanup have one fixture owner.
 6	test/integration/app-softpc/machine_fixture.h	1/3/3	1/3/3	Owner struct and reset helper are shared by four consumers.
 6	test/integration/app-softpc/package_smoke.c	32/227/22	33/227/20	Resolve assignment after stripping comments. One predicate checks both packaged media paths, preserving optional floppy.
+7	test/integration/app-softpc/presentation_shutdown_smoke.c	13/30/10	12/26/7	Use one blank file and one cleanup for all four shutdown outcomes including destroy failure.
+7	test/integration/app-softpc/runtime_input_continuation_smoke.c	4/8/5	4/7/4	Drop the timeout output. Its only caller asserts success and never inspects it on failure.
+7	test/integration/app-softpc/runtime_restart_boot_smoke.c	18/110/21	18/108/20	Borrow the caller frame through the mode transition. Preceding launch or EXIT already confirms the caption.
+7	test/integration/app-softpc/runtime_smoke.c	4/17/14	4/17/14	Keep independent generation, cursor and idle checks. A frame can be temporarily unavailable during painting.
+7	test/integration/app-softpc/sb_midi_native_smoke.c	4/6/2	4/6/2	Unsupported native MIDI remains an explicit capability outcome.
+7	test/integration/app-softpc/snapshot_cross_process.cmake	D6	D6	One cleanup function covers entry, failures and both archive variants.
+7	test/integration/app-softpc/snapshot_transaction_smoke.c	16/68/9	16/62/9	Use the existing signed sector writer with exactly 17 sectors. Preserve pixel and rollback checks.
+7	test/lib/integration/console_broker_display_smoke.c	21/96/27	21/96/27	Lib-owned. Read-only review of scroll, clipping, resize and restore failure cases.
+7	test/lib/integration/kvm_window_modal_smoke.c	8/41/18	8/41/18	Lib-owned. Both modal loop kinds and all sizing edges exercise native callbacks.
+7	test/lib/integration/kvm_window_retirement_smoke.c	27/93/22	27/93/22	Lib-owned. Numeric retirement scenarios could be named upstream. Preserve independent failure injections.

@@ -47,3 +47,9 @@ No file split or merge. C-VID string invocation is shared within the rule test. 
 No file moves or merges. The inactive monitor phase shares provider context with execution but owns its output. Existing lease-based register operations replace repeated request literals. Prompt shape is checked independently of message text. Package paths share one containment and existence predicate.
 
 500/32 to 495/21 CCN, 4 files changed, 82 insertions(+), 63 deletions(-). Tests 184/15/17. SHA-256 `f658f5a44e54e822d856ce5f872851dc97b442c4c3c0c32f6581624295b5f15e`.
+
+## P7
+
+No file splits or merges. Two integration tests now consume the existing floppy fixture. The shutdown suite closes all four cases with one file removal. Mode waits use the frame already owned by the prompt roundtrip and still require a newer publication. Three shared native tests reviewed read-only.
+
+469/27 to 456/27 CCN, 5 files changed, 31 insertions(+), 65 deletions(-). Tests 184/15/17. SHA-256 `94f7abdc0ec13857361d54d6476c7a272ead3624ff245e882cd41e579d39dde9`.

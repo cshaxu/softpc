@@ -209,12 +209,12 @@ static int tap_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
     return 1;
 }
 
-static int wait_for_mode(emulator_machine *runtime, int graphics, lib_u32 after)
+static int wait_for_mode(emulator_machine *runtime, kvm_window_frame_storage *frame,
+    int graphics)
 {
-    kvm_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
+    lib_u32 after = frame->frame.sequence;
     lib_u64 deadline = softpc_test_clock_milliseconds() + 10000u;
     int matched = 0;
-    if (frame == NULL) return 0;
     do {
         if (emulator_machine_state_get(runtime) != EMULATOR_MACHINE_RUNNING) break;
         if (emulator_machine_copy_published_frame(runtime, frame,
@@ -234,7 +234,6 @@ static int wait_for_mode(emulator_machine *runtime, int graphics, lib_u32 after)
         fprintf(stderr, "fullscreen palette: gray=%06x white=%06x\n",
             frame->frame.text->base.text_palette[7],
             frame->frame.text->base.text_palette[15]);
-    kvm_window_frame_release(frame); lib_release(frame);
     return matched;
 }
 
@@ -277,7 +276,6 @@ static int prompt_roundtrip(emulator_machine *runtime, int windowed)
     int succeeded = 0;
     unsigned stage = 0u;
     if (frame == NULL) return 0;
-    if (!wait_for_caption(runtime, &program_manager)) goto done;
     /* Program Manager File/Run, through the ordinary machine input queue. */
     if (!alt_key(runtime, 'F', 0x21) || !tap_key(runtime, 'R', 0x13)) goto done;
     if (!wait_for_caption(runtime, &run_dialog)) goto done;
@@ -286,14 +284,13 @@ static int prompt_roundtrip(emulator_machine *runtime, int windowed)
         !type_command(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF")) goto done;
     softpc_test_sleep_milliseconds(2000u);
     stage = 1u;
-    if (!wait_for_mode(runtime, windowed, frame->frame.sequence)) goto done;
+    if (!wait_for_mode(runtime, frame, windowed)) goto done;
     for (unsigned i = 0; i < 6u; ++i) {
         stage = 2u + i;
         if (!emulator_machine_copy_published_frame(runtime, frame,
                 emulator_machine_run_generation(runtime))) goto done;
-        lib_u32 prior = frame->frame.sequence;
         if (!alt_key(runtime, BASE_KEY_ENTER, 0x1c) ||
-            !wait_for_mode(runtime, windowed ^ ((i & 1u) == 0u), prior)) goto done;
+            !wait_for_mode(runtime, frame, windowed ^ ((i & 1u) == 0u))) goto done;
         /* Let rendering/input continue after the first mode notification. */
         softpc_test_sleep_milliseconds(1000u);
         if (emulator_machine_state_get(runtime) != EMULATOR_MACHINE_RUNNING) goto done;
@@ -304,7 +301,7 @@ static int prompt_roundtrip(emulator_machine *runtime, int windowed)
         !type_command(runtime, "EXIT")) goto done;
     softpc_test_sleep_milliseconds(2000u);
     stage = 8u;
-    if (!wait_for_mode(runtime, 1, frame->frame.sequence)) goto done;
+    if (!wait_for_mode(runtime, frame, 1)) goto done;
     if (!wait_for_caption(runtime, &program_manager)) goto done;
     succeeded = 1;
 done:

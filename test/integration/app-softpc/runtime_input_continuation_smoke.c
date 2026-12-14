@@ -9,7 +9,7 @@
 #include <windows.h>
 
 static int runtime_input_wait_for_byte(softpc_machine *machine,
-    lib_u32 address, lib_u8 expected, lib_u64 deadline, lib_u8 *observed)
+    lib_u32 address, lib_u8 expected, lib_u64 deadline)
 {
     lib_u8 value = 0u;
 
@@ -19,7 +19,6 @@ static int runtime_input_wait_for_byte(softpc_machine *machine,
             return 1;
         softpc_test_sleep_milliseconds(1u);
     } while (softpc_test_clock_milliseconds() < deadline);
-    if (observed != NULL) *observed = value;
     return 0;
 }
 
@@ -80,7 +79,7 @@ int main(void)
     runtime = fixture.machine;
     assert(emulator_machine_start(runtime));
     assert(runtime_input_wait_for_byte(machine, 0x501u, 0x55u,
-        softpc_test_clock_milliseconds() + 5000u, NULL));
+        softpc_test_clock_milliseconds() + 5000u));
     softpc_test_sleep_milliseconds(250u);
     assert(softpc_machine_read_physical(machine, 0x500u, &delivered,
         sizeof(delivered)) == SOFTPC_MACHINE_OK);
@@ -91,8 +90,7 @@ int main(void)
     assert(runtime_input_enqueue_key(runtime, 0x1du, BASE_KEY_CONTROL, 1u));
     assert(runtime_input_enqueue_key(runtime, 0x1du, BASE_KEY_CONTROL, 0u));
     deadline = softpc_test_clock_milliseconds() + 1000u;
-    assert(runtime_input_wait_for_byte(machine, 0x502u, 0x01u, deadline,
-        &delivered));
+    assert(runtime_input_wait_for_byte(machine, 0x502u, 0x01u, deadline));
     assert(emulator_machine_state_get(runtime) == EMULATOR_MACHINE_RUNNING);
 
     /* Paused is a monitor/control state, not a second guest-input mode.  A
@@ -115,7 +113,7 @@ int main(void)
         sizeof(stale_input)) == SOFTPC_MACHINE_OK);
     assert(emulator_machine_start(runtime));
     assert(runtime_input_wait_for_byte(machine, 0x501u, 0x55u,
-        softpc_test_clock_milliseconds() + 5000u, NULL));
+        softpc_test_clock_milliseconds() + 5000u));
     softpc_test_sleep_milliseconds(250u);
     assert(softpc_machine_read_physical(machine, 0x502u, &stale_input,
         sizeof(stale_input)) == SOFTPC_MACHINE_OK);

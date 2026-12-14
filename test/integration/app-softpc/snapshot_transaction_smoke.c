@@ -1,5 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "machine_fixture.h"
+#include "../../app-softpc/fixture_floppy.h"
 #include "machine/snapshot.h"
 #include "compat/ccpu/archive.h"
 #include "compat/media_snapshot.h"
@@ -81,7 +82,7 @@ static lib_status snapshot_file_read(void *opaque, lib_u8 *bytes,
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
 
-static lib_bool snapshot_write_media(const char *path)
+static void snapshot_write_media(const char *path)
 {
     lib_u8 sector[512] = { 0 };
     static const lib_u8 program[] = {
@@ -93,23 +94,8 @@ static lib_bool snapshot_write_media(const char *path)
         0xe4, 0x64, 0xa8, 0x01, 0x74, 0xfa, /* poll keyboard status */
         0xe4, 0x60, 0xb0, 0x0a, 0xeb, 0xec /* consume key; repaint */
     };
-    FILE *file;
-
-    if (path == NULL) return LIB_FALSE;
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    if (file == NULL) return LIB_FALSE;
-    if (fwrite(sector, 1u, sizeof(sector), file) != sizeof(sector)) {
-        fclose(file);
-        return LIB_FALSE;
-    }
-    lib_memory_set(sector, 0, sizeof(sector));
-    for (unsigned i = 1; i < 17; ++i)
-        if (fwrite(sector, 1u, sizeof(sector), file) != sizeof(sector)) {
-            fclose(file); return LIB_FALSE;
-        }
-    return fclose(file) == 0 ? LIB_TRUE : LIB_FALSE;
+    softpc_test_write_image(path, sector, 17L * 512L);
 }
 
 static void snapshot_options(softpc_machine_options *options, const char *path)
@@ -195,7 +181,7 @@ static int snapshot_run_transaction(void)
     snapshot_bytes stream = { 0 };
     snapshot_bytes retained = { 0 };
     softpc_snapshot_image expected = { 0 };
-    assert(snapshot_write_media(path));
+    snapshot_write_media(path);
     snapshot_options(&options, path);
     assert(softpc_machine_create(&options, &product) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_fixture_create(product, &fixture));
@@ -330,7 +316,7 @@ static int snapshot_run_save(const char *media_path, const char *snapshot_path,
     emulator_machine *machine = NULL;
     FILE *file;
 
-    assert(snapshot_write_media(media_path));
+    snapshot_write_media(media_path);
     snapshot_options(&options, media_path);
     assert(softpc_machine_create(&options, &product) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_fixture_create(product, &fixture));
@@ -375,7 +361,7 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
     /* A new process starts with deliberately different INI media. Preparation
        must replace those private VM attachments before the first reset, not
        let startup configuration leak into the restored image. */
-    assert(snapshot_write_media(startup_media_path));
+    snapshot_write_media(startup_media_path);
     snapshot_options(&options, startup_media_path);
     options.floppy_mode = LIB_STORAGE_MEDIUM_READONLY;
     options.hard_disk_mode = LIB_STORAGE_MEDIUM_DIRECT;

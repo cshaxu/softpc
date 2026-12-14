@@ -5,27 +5,17 @@
 #include "product/composed_machine.h"
 
 #include <assert.h>
-#include <stdio.h>
+#include "../../app-softpc/fixture_floppy.h"
 
 struct emulator_ui { emulator_ui_options options; };
 
 static emulator_ui surface;
-static lib_u32 scenario;
+static enum { NORMAL_EXIT, CONSOLE_ERROR, DELIVERY_ERROR, DESTROY_ERROR } scenario;
 static lib_u32 requests;
 static lib_u32 destroyed;
 static lib_u32 reported;
 static lib_u32 generations;
 static lib_u32 states;
-
-static void create_image(const char *path)
-{
-    const unsigned char sector[512] = {0};
-    FILE *file = fopen(path, "wb");
-
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
-}
 
 lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *options)
 {
@@ -38,7 +28,7 @@ lib_status emulator_ui_destroy(emulator_ui *ui)
 {
     assert(ui == &surface && requests == 1u);
     ++destroyed;
-    return scenario == 3u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+    return scenario == DESTROY_ERROR ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
 lib_status emulator_ui_request_monitor_line(emulator_ui *ui)
@@ -46,11 +36,11 @@ lib_status emulator_ui_request_monitor_line(emulator_ui *ui)
     emulator_ui_event event = {0};
 
     assert(ui == &surface && ++requests == 1u);
-    if (scenario == 0u || scenario == 3u) {
+    if (scenario == NORMAL_EXIT || scenario == DESTROY_ERROR) {
         event.kind = EMULATOR_UI_EVENT_MONITOR_LINE;
         lib_memory_copy(event.value.line.text, "exit", 5u);
         event.value.line.length = 4u;
-    } else if (scenario == 1u) {
+    } else if (scenario == CONSOLE_ERROR) {
         event.kind = EMULATOR_UI_EVENT_CONSOLE_FAILED;
     } else {
         event.kind = EMULATOR_UI_EVENT_KVM_DELIVERY_FAILED;
@@ -119,7 +109,7 @@ int main(void)
     app_startup_config config = {0};
     x86_ibmpc_product_definition definition = {0};
 
-    create_image(path);
+    softpc_test_blank_image(path, 512L);
     lib_text_copy(config.floppy_path, path);
     config.presentation = EMULATOR_SESSION_DISPLAY_WINDOW;
     config.floppy_mode = LIB_STORAGE_MEDIUM_READONLY;
@@ -127,22 +117,14 @@ int main(void)
     assert(app_startup_compose_ui(&config, &definition.ui) == LIB_STATUS_OK);
     definition.name = "presentation-shutdown";
     definition.banner = definition.name;
-    for (scenario = 0u; scenario < 3u; ++scenario) {
+    for (scenario = NORMAL_EXIT; scenario <= DESTROY_ERROR; ++scenario) {
         requests = destroyed = reported = generations = states = 0u;
         assert(softpc_product_compose_machine(&config, &definition.machine) ==
             LIB_STATUS_OK);
-        assert(x86_ibmpc_product_run(&definition) == (scenario == 0u ? 0 : 1));
+        assert(x86_ibmpc_product_run(&definition) == (scenario == NORMAL_EXIT ? 0 : 1));
         assert(destroyed == 1u && generations != 0u && states != 0u &&
-            reported == (scenario == 1u || scenario == 2u));
+            reported == (scenario == CONSOLE_ERROR || scenario == DELIVERY_ERROR));
     }
     assert(remove(path) == 0);
-
-    scenario = 3u;
-    requests = destroyed = reported = generations = states = 0u;
-    create_image(path);
-    assert(softpc_product_compose_machine(&config, &definition.machine) ==
-        LIB_STATUS_OK);
-    assert(x86_ibmpc_product_run(&definition) == 1);
-    assert(destroyed == 1u && generations != 0u && states != 0u && reported == 0u);
     return 0;
 }
