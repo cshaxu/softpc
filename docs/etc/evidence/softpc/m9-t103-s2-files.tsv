@@ -9,3 +9,13 @@ P	Path	Before	After	Disposition
 1	test/app-softpc/compat/media_fixture.h	3/7/4	3/7/4	Separate reported size from allocation to test rejection without large files.
 1	test/app-softpc/compat/media_snapshot_smoke.c	13/50/12	13/50/12	Independent hash vectors and saved/live mode pairs cover distinct rollback paths.
 1	test/app-softpc/compat/mirror_types_smoke.c	1/1/1	1/1/1	Compile-time qualifier and macro checks have no run-time alternatives.
+2	test/app-softpc/compat/parallel_failure_smoke.c	3/13/7	3/13/7	Partial writes, flush failures and invalid archive ownership require separate oracles.
+2	test/app-softpc/compat/platform_failure_smoke.c	24/72/7	24/72/7	Independent clock, wait, dispatch and cancellation controls reproduce different event orders. Keep bounded observation.
+2	test/app-softpc/compat/quick_time_smoke.c	1/1/1	1/1/1	Retain wall-clock lower and upper bounds against process-time substitution.
+2	test/app-softpc/compat/sb_midi_smoke.c	16/54/20	19/45/5	Separate playback and terminal failure lifetimes. Exercise both external-volume ownership transitions in one helper.
+2	test/app-softpc/compat/sb_pcm_smoke.c	12/61/18	12/35/5	Name cleanup phases, count destroys relative to entry and check every converted sample.
+2	test/app-softpc/compat/text_console_compat_smoke.c	6/31/18	6/31/18	Indexed and mono rebinding plus edge clipping remain distinct. Consolidate repeated geometry checks with blank-media callers in P3.
+2	test/app-softpc/fixture_cleanup.h	2/4/3	2/4/3	Keep platform-specific deletion retry bounded for delayed file release.
+2	test/app-softpc/fixture_execution.h	2/5/3	2/5/3	Only a successful execution can report completion. Only trace mode has a trace count.
+2	test/app-softpc/fixture_floppy.h	3/4/2	3/4/2	Preserve boot signature and final-byte extension. Blank media need a different byte contract.
+2	test/app-softpc/fixture_midi.c	10/17/5	10/17/5	Simple sink preserves message shape and volume state without scripted failures.

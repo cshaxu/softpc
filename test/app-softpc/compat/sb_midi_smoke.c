@@ -78,55 +78,74 @@ lib_status lib_audio_midi_output_wait_writable(lib_audio_midi_output *value)
     return wait_status;
 }
 
-int main(void)
+static void verify_external_volume(lib_u16 left, lib_u16 right, lib_bool change_gain)
 {
-    const lib_u8 note[] = {0x90, 60, 127}, sysex[] = {0xf0, 1, 0xf7};
+    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_OK);
+    current_left = left;
+    current_right = right;
+    if (change_gain) lib_test_assert(softpc_sb_midi_gain(16000) == LIB_STATUS_OK);
+    lib_test_assert(softpc_sb_midi_close() == LIB_STATUS_OK);
+    lib_test_assert(current_left == left && current_right == right);
+}
+
+static const lib_u8 note[] = {0x90, 60, 127}, sysex[] = {0xf0, 1, 0xf7};
+
+static void verify_playback(void)
+{
     lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(softpc_sb_midi_prepare() == LIB_STATUS_OK);
     lib_test_assert(softpc_sb_midi_prepare() == LIB_STATUS_OK);
     create_status = LIB_STATUS_UNSUPPORTED;
-    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_UNSUPPORTED && creates == 1);
+    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(creates == 1);
     create_status = LIB_STATUS_OK;
-    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_OK && sets == 1);
-    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_INVALID_STATE && creates == 2);
-    lib_test_assert(softpc_sb_midi_write(note, 3) == LIB_STATUS_OK && shorts == 1);
+    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_OK);
+    lib_test_assert(sets == 1);
+    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(creates == 2);
+    lib_test_assert(softpc_sb_midi_write(note, 3) == LIB_STATUS_OK);
+    lib_test_assert(shorts == 1);
     stale_cancel = LIB_TRUE;
-    lib_test_assert(softpc_sb_midi_write(note, 3) == LIB_STATUS_OK && shorts == 3);
+    lib_test_assert(softpc_sb_midi_write(note, 3) == LIB_STATUS_OK);
+    lib_test_assert(shorts == 3);
     send_status = LIB_STATUS_LIMIT_EXCEEDED;
-    lib_test_assert(softpc_sb_midi_write(sysex, 3) == LIB_STATUS_OK && longs == 2 && waits == 1);
+    lib_test_assert(softpc_sb_midi_write(sysex, 3) == LIB_STATUS_OK);
+    lib_test_assert(longs == 2 && waits == 1);
     send_status = LIB_STATUS_LIMIT_EXCEEDED; inject_cancel = LIB_TRUE;
     lib_test_assert(softpc_sb_midi_write(sysex, 3) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(cancels == 1 && longs == 3 && waits == 2);
-    lib_test_assert(softpc_sb_midi_write(note, 3) == LIB_STATUS_INVALID_STATE && shorts == 3);
+    lib_test_assert(softpc_sb_midi_write(note, 3) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(shorts == 3);
     exit_requested = inject_cancel = LIB_FALSE; send_status = LIB_STATUS_OK;
-    lib_test_assert(softpc_sb_midi_write(sysex, 3) == LIB_STATUS_OK && longs == 4);
+    lib_test_assert(softpc_sb_midi_write(sysex, 3) == LIB_STATUS_OK);
+    lib_test_assert(longs == 4);
     stale_cancel = LIB_TRUE;
-    lib_test_assert(softpc_sb_midi_reset() == LIB_STATUS_OK && resets == 2);
+    lib_test_assert(softpc_sb_midi_reset() == LIB_STATUS_OK);
+    lib_test_assert(resets == 2);
     lib_test_assert(softpc_sb_midi_gain(40000) == LIB_STATUS_OK);
-    lib_test_assert(softpc_sb_midi_close() == LIB_STATUS_OK && destroys == 1);
+    lib_test_assert(softpc_sb_midi_close() == LIB_STATUS_OK);
+    lib_test_assert(destroys == 1);
     lib_test_assert(current_left == 12000 && current_right == 23000);
-    lib_test_assert(softpc_sb_midi_cancel() == LIB_STATUS_OK && cancels == 1);
+    lib_test_assert(softpc_sb_midi_cancel() == LIB_STATUS_OK);
+    lib_test_assert(cancels == 1);
 
-    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_OK);
-    current_left = 111; current_right = 222; /* Another client owns newer volume. */
-    lib_test_assert(softpc_sb_midi_close() == LIB_STATUS_OK);
-    lib_test_assert(current_left == 111 && current_right == 222);
-    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_OK);
-    current_left = 333; current_right = 444;
-    lib_test_assert(softpc_sb_midi_gain(16000) == LIB_STATUS_OK);
-    lib_test_assert(softpc_sb_midi_close() == LIB_STATUS_OK);
-    lib_test_assert(current_left == 333 && current_right == 444);
+    verify_external_volume(111, 222, LIB_FALSE);
+    verify_external_volume(333, 444, LIB_TRUE);
     volume_status = LIB_STATUS_UNSUPPORTED;
     lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_OK);
     lib_test_assert(softpc_sb_midi_write(note, 3) == LIB_STATUS_OK);
     lib_test_assert(softpc_sb_midi_gain(16000) == LIB_STATUS_UNSUPPORTED);
     destroy_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(softpc_sb_midi_dispose() == LIB_STATUS_IO_ERROR);
-    lib_test_assert(softpc_sb_midi_cancel() == LIB_STATUS_OK && cancels == 2);
+    lib_test_assert(softpc_sb_midi_cancel() == LIB_STATUS_OK);
+    lib_test_assert(cancels == 2);
     destroy_status = LIB_STATUS_OK;
     lib_test_assert(softpc_sb_midi_dispose() == LIB_STATUS_OK);
     lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_INVALID_STATE);
+}
 
+static void verify_terminal_failures(void)
+{
     lib_test_assert(softpc_sb_midi_prepare() == LIB_STATUS_OK);
     volume_status = LIB_STATUS_IO_ERROR; reset_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_IO_ERROR);
@@ -165,5 +184,11 @@ int main(void)
     lib_test_assert(softpc_sb_midi_dispose() == LIB_STATUS_OK);
     lib_test_assert(softpc_sb_midi_status() == LIB_STATUS_OK);
     lib_test_assert(softpc_sb_midi_dispose() == LIB_STATUS_OK);
+}
+
+int main(void)
+{
+    verify_playback();
+    verify_terminal_failures();
     return 0;
 }
