@@ -6,6 +6,7 @@
 #include "sas.h"
 #undef const
 #include "../../../fixture_cleanup.h"
+#include "../../../fixture_floppy.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -92,12 +93,7 @@ int main(void)
     IU32 *directory, *pages, *target;
     unsigned state, page, write, width, i, failures = 0, cases = 0;
     unsigned long original_cr0, original_flags;
-    unsigned char boot[512] = { 0xeb, 0xfe };
-    FILE *file = fopen(options.floppy_path, "wb");
-    assert(file != NULL);
-    boot[510] = 0x55; boot[511] = 0xaa;
-    assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot));
-    assert(fclose(file) == 0);
+    softpc_test_write_idle_sector(options.floppy_path);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     original_cr0 = c_getCR0(); original_flags = c_getEFLAGS();

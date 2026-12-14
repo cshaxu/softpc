@@ -268,3 +268,25 @@ Batch including companion paths: total CCN 1078 to 1070, peak 87 to 53. 11 paths
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `9538e48d328fa62219135c228383e664ea8a98eedf63ca3cc91b79d58f43f2e6`.
+
+## P13 files 111 to 120
+
+The six CPU tests all require a 512-byte self-loop image. They share the sector writer with full floppies while retaining their exact size. P12 BIOS access, bit index and CPU profile tests plus the common header are companions. Page mappings list concrete entries and both expected permissions separately. The six x87 formats explicitly identify the opcodes and follow-up capture instructions.
+
+CHAIN2 probes keep the original order within one initialized controller and restore its prior write table once. The independent RAM input is initialized by the suite. One seed function serves read and write reentry. The expected plane array remains one static allocation with an explicit extent. Distinct compound entry signatures remain direct calls. MIDI retains the same ordered parser transitions. The extra declarations and case tables increase fixture lines but reduce the maximum from 122 to 41.
+
+Batch including companion paths: total CCN 696 to 687, peak 122 to 41. 9 paths edited, 4 companions. No source or test file splits, merges or moves. Source and test +163/-85. Cumulative CCN 5946 to 5517.
+- `test/app-softpc/fixture_floppy.h` 1/1/1 to 3/4/2.
+- `test/app-softpc/softpc.new/base/ccpu386/bios_access_smoke.c` 5/48/28 to 5/48/28.
+- `test/app-softpc/softpc.new/base/ccpu386/bit_index_smoke.c` 2/28/22 to 2/28/22.
+- `test/app-softpc/softpc.new/base/ccpu386/cpu_profile_smoke.c` 19/116/24 to 19/116/24.
+- `test/app-softpc/softpc.new/base/ccpu386/tss_debug_smoke.c` 10/71/19 to 10/71/19.
+- `test/app-softpc/softpc.new/base/ccpu386/x87_page_smoke.c` 2/64/60 to 2/45/41.
+- `test/app-softpc/softpc.new/base/ccpu386/x87_span_smoke.c` 2/24/22 to 2/24/22.
+- `test/app-softpc/softpc.new/base/cvidc/chain2_rule_smoke.c` 3/163/122 to 10/167/40.
+- `test/app-softpc/softpc.new/host/src/sb_midi_smoke.c` 7/73/61 to 10/76/25.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `89947b210039e11e93e0479490df6e40dc5680e0087428230ab41b9b43c70187`.

@@ -5,6 +5,7 @@
 #include "sas.h"
 #undef const
 #include "../../../fixture_cleanup.h"
+#include "../../../fixture_floppy.h"
 #include <stdio.h>
 
 extern IU8 *c_GetPhyAdd(IU32 address);
@@ -14,11 +15,34 @@ extern IU8 *c_GetPhyAdd(IU32 address);
 static lib_i32 page_case(softpc_machine *machine, lib_u32 group, lib_bool read,
     lib_u32 mode, lib_u8 reference[108])
 {
-    static const lib_u32 spans[] = {8, 10, 14, 28, 94, 108};
-    lib_u32 span = spans[group], offset = mode == 6 ? 0xfffu : mode ? 0xffcu : 0x800u;
+    static const struct {
+        lib_u32 span;
+        lib_bool wide;
+        lib_u8 opcode, load, store, capture;
+    } formats[] = {
+        {  8, 0, 0xdd, 0x05, 0x15, 0xdd}, /* double */
+        { 10, 0, 0xdb, 0x2d, 0x3d, 0xdd}, /* extended */
+        { 14, 0, 0xd9, 0x25, 0x35, 0xd9}, /* environment */
+        { 28, 1, 0xd9, 0x25, 0x35, 0xd9},
+        { 94, 0, 0xdd, 0x25, 0x35, 0xdd}, /* state */
+        {108, 1, 0xdd, 0x25, 0x35, 0xdd}
+    };
+    static const struct {
+        lib_u32 offset, first_pte, second_pte;
+        lib_bool read_fault, write_fault;
+    } mappings[] = {
+        {0x800, 0x200007, 0x203007, 0, 0},
+        {0xffc, 0x200007, 0x203007, 0, 0},
+        {0xffc, 0x200007, 0,        1, 1},
+        {0xffc, 0x200007, 0x203005, 0, 1},
+        {0xffc, 0x200007, 0x203003, 1, 1},
+        {0xffc, 0x200003, 0x203007, 1, 1},
+        {0xfff, 0x200007, 0x203007, 0, 0}
+    };
+    lib_u32 span = formats[group].span, offset = mappings[mode].offset;
     lib_u32 address = 0x400000u + offset;
-    lib_bool wide = group == 3 || group == 5;
-    lib_bool fault = mode == 2 || mode == 4 || mode == 5 || (mode == 3 && !read);
+    lib_bool wide = formats[group].wide;
+    lib_bool fault = read ? mappings[mode].read_fault : mappings[mode].write_fault;
     lib_u8 input[108] = {0}, output[108] = {0}, guard[108];
     lib_u8 program[32] = {0xdb, 0xe3, 0xd9, 0xe8}; /* FNINIT; FLD1 */
     lib_u32 length = 4, first_count = mode ? 0x1000u - offset : span;
@@ -48,8 +72,8 @@ static lib_i32 page_case(softpc_machine *machine, lib_u32 group, lib_bool read,
     sas_storedw(0x300000, 0x301007);
     sas_storedw(0x300004, 0x302007);
     for (lib_u32 i = 0; i < 1024; ++i) sas_storedw(0x301000 + i * 4, i * 4096 + 7);
-    sas_storedw(0x302000, 0x200000 | (mode == 5 ? 3 : 7));
-    sas_storedw(0x302004, mode == 2 ? 0 : 0x203000 | (mode == 3 ? 5 : mode == 4 ? 3 : 7));
+    sas_storedw(0x302000, mappings[mode].first_pte);
+    sas_storedw(0x302004, mappings[mode].second_pte);
     sas_storedw(0x10018, 0x0000ffff); sas_storedw(0x1001c, 0x0000fa00);
     sas_storedw(0x10020, 0x0000ffff); sas_storedw(0x10024, 0x00cff200);
     c_setGDT_BASE_LIMIT(0x10000, 0x27);
@@ -59,13 +83,12 @@ static lib_i32 page_case(softpc_machine *machine, lib_u32 group, lib_bool read,
     c_setIDT_BASE_LIMIT(0x12000, 14 * 8 + 7);
     if (wide) program[length++] = 0x66;
     program[length++] = 0x67;
-    program[length++] = group == 1 ? 0xdb : (group == 2 || group == 3) ? 0xd9 : 0xdd;
-    program[length++] = group == 0 ? (read ? 0x05 : 0x15) :
-        group == 1 ? (read ? 0x2d : 0x3d) : (read ? 0x25 : 0x35);
+    program[length++] = formats[group].opcode;
+    program[length++] = read ? formats[group].load : formats[group].store;
     lib_memory_copy(program + length, &address, 4); length += 4;
     if (read) {
         if (wide) program[length++] = 0x66;
-        program[length++] = (group == 2 || group == 3) ? 0xd9 : 0xdd;
+        program[length++] = formats[group].capture;
         program[length++] = group < 2 ? 0x1e : 0x36;
         program[length++] = 0; program[length++] = 0x18;
     }
@@ -109,11 +132,8 @@ int main(void)
 {
     softpc_machine_options options = { "x87-page.img", NULL };
     softpc_machine *machine = NULL;
-    lib_u8 boot[512] = {0xeb, 0xfe};
     lib_i32 failures = 0;
-    FILE *file = fopen(options.floppy_path, "wb");
-    assert(file); boot[510] = 0x55; boot[511] = 0xaa;
-    assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot)); assert(fclose(file) == 0);
+    softpc_test_write_idle_sector(options.floppy_path);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     for (lib_u32 group = 0; group < 6; ++group)
     for (lib_u32 read = 0; read < 2; ++read) {

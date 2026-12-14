@@ -5,6 +5,7 @@
 #include "sas.h"
 #undef const
 #include "../../../fixture_cleanup.h"
+#include "../../../fixture_floppy.h"
 #include <stdio.h>
 
 extern IU8 *c_GetPhyAdd(IU32 address);
@@ -80,13 +81,8 @@ int main(void)
 {
     softpc_machine_options options = { "x87-span.img", NULL };
     softpc_machine *machine = NULL;
-    lib_u8 boot[512] = {0xeb, 0xfe};
     lib_i32 failures = 0;
-    FILE *file = fopen(options.floppy_path, "wb");
-    assert(file);
-    boot[510] = 0x55; boot[511] = 0xaa;
-    assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot));
-    assert(fclose(file) == 0);
+    softpc_test_write_idle_sector(options.floppy_path);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     for (lib_u32 which = 0; which < 8; ++which) failures += span_case(machine, which);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);

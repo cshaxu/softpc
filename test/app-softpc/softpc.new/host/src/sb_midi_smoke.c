@@ -51,18 +51,13 @@ static void expect(lib_u32 index, const lib_u8 *bytes, lib_u32 count)
         lib_test_assert(messages[index][i] == bytes[i]);
 }
 
-int main(void)
+static const lib_u8 channel_lengths[] = {3, 3, 3, 3, 2, 2, 3};
+static const lib_u8 sysex[] = {0xf0, 1, 2, 0xf7};
+
+static void check_midi_messages(void)
 {
-    DisplaySbMode(DISPLAY_MIDI);
-    DisplaySbMode(DISPLAY_MIDI);
-    lib_test_assert(reports == 1);
-    DisplaySbMode(DISPLAY_MIXER);
-    lib_test_assert(reports == 2);
-    softpc_device_sb_midi_state saved, invalid;
-    static const lib_u8 channel_lengths[] = {3, 3, 3, 3, 2, 2, 3};
     static const lib_u8 realtime[] = {0xf8, 0xfa, 0xfb, 0xfc, 0xfe, 0xff};
     static const lib_u8 note[] = {0x90, 60, 127};
-    static const lib_u8 sysex[] = {0xf0, 1, 2, 0xf7};
     for (lib_u32 status = 0x80; status < 0xf0; ++status) {
         lib_u32 length = channel_lengths[(status - 0x80) / 16];
         lib_u8 expected[] = {(lib_u8)status, 60, 127};
@@ -164,6 +159,11 @@ int main(void)
     lib_test_assert(MidiSetRunning(FALSE) == LIB_STATUS_IO_ERROR);
     host_status = LIB_STATUS_OK;
     lib_test_assert(BufferMidi(0xf8) == LIB_STATUS_INVALID_STATE && sent == 0);
+}
+
+static void check_midi_pedals(void)
+{
+    softpc_device_sb_midi_state saved;
     reset(); feed_byte(0x90); feed_byte(60); feed_byte(100);
     feed_byte(0xb0); feed_byte(66); feed_byte(127); /* Capture 60, not later 62. */
     feed_byte(0x90); feed_byte(62); feed_byte(110);
@@ -236,6 +236,11 @@ int main(void)
     lib_test_assert(MidiSetRunning(FALSE) == LIB_STATUS_OK);
     sent = 0;
     lib_test_assert(MidiSetRunning(TRUE) == LIB_STATUS_OK && sent == 32);
+}
+
+static void check_midi_archive(void)
+{
+    softpc_device_sb_midi_state saved, invalid;
     /* Every channel status and every unfinished prefix survive a new lifetime. */
     for (lib_u32 status = 0x80; status < 0xf0; ++status) {
         lib_u32 count = channel_lengths[(status - 0x80) / 16];
@@ -306,5 +311,17 @@ int main(void)
         lib_test_assert(!softpc_device_snapshot_restore_sb_midi(&invalid));
     }
     feed_byte(60); feed_byte(0xf7); lib_test_assert(!sent); /* Rejected state did not restore F0. */
+}
+
+int main(void)
+{
+    DisplaySbMode(DISPLAY_MIDI);
+    DisplaySbMode(DISPLAY_MIDI);
+    lib_test_assert(reports == 1);
+    DisplaySbMode(DISPLAY_MIXER);
+    lib_test_assert(reports == 2);
+    check_midi_messages();
+    check_midi_pedals();
+    check_midi_archive();
     return 0;
 }

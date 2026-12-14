@@ -4,16 +4,29 @@
 #include <assert.h>
 #include <stdio.h>
 
-static void softpc_test_write_floppy(const char *path, unsigned char sector[512])
+static void softpc_test_write_image(const char *path, unsigned char sector[512], long bytes)
 {
     FILE *file = fopen(path, "wb");
     assert(file != NULL);
     sector[510] = 0x55u;
     sector[511] = 0xaau;
     assert(fwrite(sector, 1u, 512u, file) == 512u);
-    assert(fseek(file, 1474560L - 1L, SEEK_SET) == 0);
-    assert(fputc(0, file) == 0);
+    if (bytes > 512) {
+        assert(fseek(file, bytes - 1, SEEK_SET) == 0);
+        assert(fputc(0, file) == 0);
+    }
     assert(fclose(file) == 0);
+}
+
+static inline void softpc_test_write_floppy(const char *path, unsigned char sector[512])
+{
+    softpc_test_write_image(path, sector, 1474560L);
+}
+
+static inline void softpc_test_write_idle_sector(const char *path)
+{
+    unsigned char sector[512] = {0xeb, 0xfe};
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 #endif
