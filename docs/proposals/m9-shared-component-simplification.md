@@ -15,8 +15,15 @@ Counts show all files with C source and headers in parentheses.
 | --- | --- | ---: | ---: | --- |
 | S1 | lib | 123 (109) | 78 (71) | Console output locking, mouse button handling, PCM control and lifetime tests. |
 | S2 | emulator | 28 (19) | 23 (19) | Session invariants, completion routing, executor notification and teardown. |
-| S3 | x86-debug | 15 (10) | 9 (6) | Fix false success on zero bytes in assembler tests first. Separate register descriptions from editing. Evaluate mnemonic dispatch and address parsing. |
-| S4 | x86-ibmpc | 13 (8) | 7 (4) | Hotkey ownership, key sequences, command routing and fixture checks. |
+| S3 | lib (internal layering) | 123 (109) | 78 (71) | Recheck internal dependencies after S1 and correct violations in production and tests. |
+| S4 | x86-debug | 15 (10) | 9 (6) | Fix false success on zero bytes in assembler tests first. Separate register descriptions from editing. Evaluate mnemonic dispatch and address parsing. |
+| S5 | x86-ibmpc | 13 (8) | 7 (4) | Hotkey ownership, key sequences, command routing and fixture checks. |
+
+S3 revisits the S1 paths against the delivered Lib implementation. Count
+them once in the 296 unique paths across the four components. S1 stays
+closed. S2, S4 and S5 each own their component's internal dependency
+review and repairs in both source and tests. Recheck any paths already
+reviewed under the earlier scope, including the first S2 batch.
 
 For each path record changed, retained with a reason, or supporting
 material checked for dependencies. Track additions, moves and removals.
@@ -39,7 +46,56 @@ outer types in inner contracts or dependency cycles. Outer composition
 supplies implementations of inner-owned contracts. Preserve manifest
 checks and negative dependency tests. NXVM stays read-only.
 
+## Responsibility across layers
+
+Across all five steps, review dependencies both between components and within
+each component, including its tests. Before removing duplication, identify
+which layer owns each contract and which layer supplies policy. Trace
+includes, types, calls, callbacks and link dependencies against that
+ownership. Directory names and runtime call direction alone do not
+establish layer order. Keep dependencies inward at every level. When an
+inner layer needs an outer service, the outer layer implements an
+inner-owned contract. Check for reverse dependencies and cycles after edits.
+
+Give each responsibility one owner. When layers duplicate logic, keep
+the inner layer's implementation of its own contract.
+Remove a caller's repeated check, conversion or processing only after
+verifying that the contract guarantees the same result on that path.
+Keep caller-specific limits and policy in the caller. Do not move them
+into an inner layer to reduce duplication.
+
+For example, a successful file length query guarantees a nonnegative
+length. The caller still enforces its own maximum size.
+
+## S3 Lib internal layering
+
+Map the layers within each Lib component and its fixtures. Use the
+following findings as starting points and sweep for similar cases.
+
+- Break the include cycle between `types/types_interface.h` and
+  `types/atomic.h`. Verify direct and transitive consumers, including
+  standalone header use.
+- Trace both directions between `kvm-console/console.c` and
+  `kvm-console/win32/component.c`. Separate portable worker decisions
+  from platform operations where needed. Preserve frame ownership,
+  event detachment and shutdown order. Distinguish callbacks through
+  inner-owned contracts from dependencies on outer implementations.
+- Review the two KVM keyboard lifetime tests that include
+  `kvm-base/input.c` and the shutdown failure test that includes
+  `kvm-base/mailbox.c`. Remove unnecessary access to private code while
+  preserving fault injection and end-to-end coverage.
+- Check whether Storage Medium's direct use of
+  `storage_file_platform_open` bypasses File policy. Document the owning
+  contract if it is valid. Avoid a forwarding wrapper with no responsibility.
+- Extend dependency checks to detect internal header cycles with a
+  failing fixture and a valid acyclic control. Keep existing component
+  checks and verify the result against the actual source graph.
+
 ## Acceptance
+
+Before closing each of S2 through S5, record the internal dependency
+directions, corrected violations and reasons for retained dependencies.
+Verify that no reverse dependency or cycle remains in the reviewed layers.
 
 Prove equivalent behavior with focused regressions and failure cases,
 including state ordering and resource ownership. For register editing,

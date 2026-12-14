@@ -28,6 +28,12 @@ function(check_layout expected)
 endfunction()
 file(WRITE "${probe}" "#include <stdint.h>\n")
 check_layout(pass)
+file(WRITE "${probe}" "#include \"lib/types/peer.h\"\n")
+file(WRITE "${fixture}/types/peer.h" "#include \"lib/types/probe.h\"\n")
+check_layout(fail "Lib header cycle")
+file(WRITE "${fixture}/types/peer.h" "#include \"lib/types/scalar.h\"\n")
+check_layout(pass)
+file(REMOVE "${fixture}/types/peer.h")
 foreach(definition IN ITEMS "typedef lib_u32 lib_key" "typedef lib_u32 base_key"
         "enum { LIB_KEY_ENTER = 1 }" "enum { BASE_MOUSE_BUTTON_LEFT = 1 }"
         "typedef struct base_key_input { lib_u32 key; } base_key_input")
