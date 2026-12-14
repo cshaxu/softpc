@@ -44,6 +44,17 @@ Preserve independent expectations and meaningful failure distinctions.
 Report function CCN separately from script decision counts and track
 cross-file effects in the batch evidence.
 
+## S3 three-way mirror review
+
+> 收口S2、准入S3，审计本项目和NTVDM64的softpc.new 和 mvdm-templates 的重合部分的diff，找出双方修复是否值得统一、消除、恢复或引入。以本项目的dir文件顺序执行审计和整理；自行设定目标连续执行，每一轮（10个文件）给我一次对比汇报和处理结果；每一轮跑小五件套，每10轮跑大五件套）
+
+Inventory every matching path including guest ROMs. Compare both products
+with the fixed XP baseline, using original versus new for templates.
+Review shared changes for convergence or removal and one-sided changes
+for restoration or adoption. Distinguish host boundaries from common
+device behavior. Record recommendations only, without changing either
+implementation or making either external checkout a build dependency.
+
 ## Later performance questions and acceptance
 
 Follow an operation from its producer to its final consumer. Identify who
@@ -67,10 +78,11 @@ layers or reducing line count alone does not establish either benefit.
 | --- | --- | --- |
 | S1 | Audit owned code in directory order and remove redundant control flow. | Per-file reasoning, measured complexity and full regression per batch. |
 | S2 | Review owned tests, all integration cases and tools in directory order. | Per-file reasoning, complexity and full qualification per batch. |
-| S3 | Follow mouse input through refresh and cursor composition. | Compare idle and repeatable movement. Measure CPU time, refresh count and input latency. Verify cursor position and responsiveness. |
-| S4 | Follow frame preparation, exchange, conversion and display. | Count bytes copied and frames produced, replaced and presented. Verify pixels, frame lifetime and shutdown. |
-| S5 | Separate snapshot capture, media hashing, overlay reads, validation and restore. | Time stages and count bytes read. Preserve media identity checks, rollback and restored guest state. |
-| S6 | Recheck selected changes together and review component boundaries. | Repeat the baseline, reconcile retained paths and regressions, and run full qualification. |
+| S3 | Audit overlapping SoftPC and NTVDM64 mirrors against XP. | Ordered comparison and disposition, small delivery per ten changed files and large every tenth round. |
+| S4 | Follow mouse input through refresh and cursor composition. | Compare idle and repeatable movement. Measure CPU time, refresh count and input latency. Verify cursor position and responsiveness. |
+| S5 | Follow frame preparation, exchange, conversion and display. | Count bytes copied and frames produced, replaced and presented. Verify pixels, frame lifetime and shutdown. |
+| S6 | Separate snapshot capture, media hashing, overlay reads, validation and restore. | Time stages and count bytes read. Preserve media identity checks, rollback and restored guest state. |
+| S7 | Recheck selected changes together and review component boundaries. | Repeat the baseline, reconcile retained paths and regressions, and run full qualification. |
 
 Establish a repeatable baseline for each later performance investigation. Preserve one machine
 executor and the existing public component contracts during measurement.

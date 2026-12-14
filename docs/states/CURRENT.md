@@ -2,28 +2,30 @@
 
 ## Current Work
 
-M9 T103 S2 is ready for owner acceptance. The owner accepted and closed S1 through P15 at f876d165.
+M9 T103 S3 is active. The owner accepted and [closed S2](../history/M9-T103-S2-test-tools.md) at e127f509.
 
-## M9 T103 S2 Packet
+## M9 T103 S3 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S1 and admitted S2 for autonomous structural review of tests and tools under the same batch and qualification requirements. |
-| Objective | Review test and tool ownership, coupling, cyclomatic complexity, special cases and redundant state. Preserve independent expectations and diagnostic quality. |
-| Non-goals | No production, shared component, mirror, template renderer or performance changes. Inspect shared integration cases read-only. |
-| Reference Baseline | f876d165, x86 release with SPC386 and SPC486. |
+| Admission And Approval | Owner admitted autonomous ordered three-way comparison and delivery. |
+| Objective | Review only compiled conditional paths. Skip clean pairs. Decide which overlapping changes to keep, unify, retire or port in either direction. |
+| Non-goals | No implementation changes, peer writes, profiling or new build dependencies. |
+| Reference Baseline | SoftPC e127f509, NTVDM64 911444610 worktree content, fixed XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
 | Candidate Proposal | [Runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md). |
-| Files And ABI Surface | Owned tests including mirror units, every integration test, root test infrastructure and tools. Preserve external commands and test coverage. |
+| Files And ABI Surface | softpc.new and mvdm-templates. Preserve both implementations and ABIs. |
 | Applicable Rules | Execution, architecture, coding and documentation rules, current system architecture and source layout. |
-| Verification | Per P full cached build and repeat, timestamp negative control, both publications, all unit, integration and check suites, self-review, commit and push. |
-| Expected Markers | Per-file function count, sum and maximum CCN, disposition and evidence. Count companion edits and inspect cases outside what the metric parses. |
-| Asset Needs | S2 executor owns build/t103-s2 and build/t103-s2-metric, 4 GiB, two hours per batch, 15 minutes without progress. Retain metric tools through S2 only. Preserve media, INIs and snapshots. |
-| Reporting Requirements | Ten ordered primary files per P except the final remainder. Identify every cross-file change separately. Record total and peak CCN, line deltas, file splits or merges, coupling changes, verification, publication and residual coverage. |
-| Stop Conditions | Isolate conflicts and unproven changes. Resolve failed checks before delivery. Continue independent review without altering guest state. |
-| Exit Criteria | Every frozen file and its successors reviewed, every supported reduction delivered, required cases explained, full checks green and worktree clean. |
-| Original Owner Request | 收口s1，准入s2。s2负责审查所有test中非公共组件（包括全部集成测试，非公共组件的所有单元测试包括镜像代码的单元测试），和tools的工具代码，目标一样是架构和复杂度精简，圈复杂度减少，etc。自行设定目标执行 |
-| Similar-Issue Sweep | Check sibling paths, direct callers and both success and failure ownership. Revisit earlier rows when later changes affect them. |
+| Verification | Full cached build, repeat and timestamp rejection, both publications, all units and checks each P, all integrations every tenth P. Commit and push each P. |
+| Expected Markers | Frozen hashes, XP coordinates, dispositions and qualification evidence. |
+| Asset Needs | S3 executor owns build/t103-s3 until final reconciliation and build/t103-s3-run per round. 4 GiB, two hours per round, 15 minutes without progress. Preserve media, INIs and snapshots. |
+| Reporting Requirements | Ten changed paths per round in SoftPC order with final remainder. Report both, SoftPC only and NTVDM64 only, actions and qualification. |
+| Stop Conditions | Resolve failed gates, isolate peer drift, keep unrelated changes out. |
+| Exit Criteria | Every shared path accounted for, all differences reviewed, final large delivery verified. |
+| Original Owner Request | 收口S2、准入S3，审计本项目和NTVDM64的softpc.new 和 mvdm-templates 的重合部分的diff，找出双方修复是否值得统一、消除、恢复或引入。以本项目的dir文件顺序执行审计和整理；自行设定目标连续执行，每一轮（10个文件）给我一次对比汇报和处理结果；每一轮跑小五件套，每10轮跑大五件套） |
+| Similar-Issue Sweep | Trace adjacent declarations, equivalent edits at different positions, callers, device tests and host boundaries. |
+
+S3 progress through P1 covers 10/92 changed pairs in the [comparison record](../etc/evidence/softpc/m9-t103-s3-batches.md).
 
 ## Current Technical Baseline
 
