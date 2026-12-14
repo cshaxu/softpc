@@ -33,6 +33,7 @@ static base_sync_wait_result retirement_wait_any(base_sync_event *const *events,
 }
 /* Compile the production worker; only its wait result is controllable. */
 #define base_sync_wait_any retirement_wait_any
+#include "lib/kvm-console/worker.c"
 #include "lib/kvm-console/win32/component.c"
 #undef base_sync_wait_any
 
