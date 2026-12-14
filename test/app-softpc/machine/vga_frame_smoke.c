@@ -1805,6 +1805,32 @@ static void video_gc(unsigned index, unsigned value)
     outb(0x3ce, (half_word)index); outb(0x3cf, (half_word)value);
 }
 
+static unsigned plane_match(unsigned plane, unsigned bits, unsigned compare, unsigned care)
+{
+    unsigned mask = 1u << plane;
+    if (!(care & mask)) return 255;
+    return (compare & mask) ? bits : (bits ^ 255);
+}
+
+static unsigned seed_chain_pixels(unsigned chain4, unsigned offset,
+    unsigned compare, unsigned care)
+{
+    unsigned expected = 0;
+    for (unsigned part = 0; part < 4; ++part) {
+        unsigned address = offset + part, result = 255;
+        unsigned physical = chain4 ? address : 4 * (address & ~1u) + (address & 1);
+        unsigned lanes = chain4 ? 1 : 2;
+        for (unsigned lane = 0; lane < lanes; ++lane) {
+            unsigned plane = chain4 ? 0 : (address & 1) + 2 * lane;
+            unsigned bits = (address * 37 + plane * 61 + 0x53) & 255;
+            EGA_planes[physical + 2 * lane] = (IU8)bits;
+            result &= plane_match(plane, bits, compare, care);
+        }
+        expected |= result << (8 * part);
+    }
+    return expected;
+}
+
 static unsigned verify_video_masks(void)
 {
     extern IU32 read_byte_ev_glue(IU32 address);
@@ -1867,7 +1893,7 @@ static unsigned verify_video_masks(void)
             for (unsigned lane = 0; lane < 4; ++lane) {
                 unsigned bits = (0x35 + lane * 47 + cell * 83) & 255;
                 EGA_planes[0x400 + cell * 4 + lane] = (IU8)bits;
-                if (care & (1u << lane)) match &= (compare & (1u << lane)) ? bits : (bits ^ 255);
+                match &= plane_match(lane, bits, compare, care);
             }
             packed |= match << (cell * 8);
         }
@@ -1901,24 +1927,7 @@ static unsigned verify_video_masks(void)
                 assert(getVideodont_care() == ((care & 1) ? 0u : 0xffffffffu));
             }
             for (unsigned offset = 0x100; offset < 0x108; ++offset) {
-                unsigned expected = 0;
-                for (unsigned part = 0; part < 4; ++part) {
-                    unsigned address = offset + part, result = 255;
-                    unsigned physical = chain ? address : 4 * (address & ~1u) + (address & 1);
-                    if (chain) {
-                        unsigned bits = (address * 37 + 0x53) & 255;
-                        EGA_planes[physical] = (IU8)bits;
-                        result = (care & 1) ? ((compare & 1) ? bits : (bits ^ 255)) : 255;
-                    } else {
-                        for (unsigned lane = 0; lane < 2; ++lane) {
-                            unsigned plane = (address & 1) + 2 * lane;
-                            unsigned bits = (address * 37 + plane * 61 + 0x53) & 255;
-                            EGA_planes[physical + 2 * lane] = (IU8)bits;
-                            if (care & (1u << plane)) result &= (compare & (1u << plane)) ? bits : (bits ^ 255);
-                        }
-                    }
-                    expected |= result << (8 * part);
-                }
+                unsigned expected = seed_chain_pixels(chain, offset, compare, care);
                 unsigned actual = read_byte_ev_glue(base + offset);
                 ++checks[chain + 1]; failures[chain + 1] += (actual & 255) != (expected & 255);
                 actual = read_word_ev_glue(base + offset);

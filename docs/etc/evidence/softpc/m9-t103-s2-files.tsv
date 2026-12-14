@@ -39,3 +39,13 @@ P	Path	Before	After	Disposition
 4	test/app-softpc/machine/vga_frame_smoke.c	54/683/53	57/666/49	Reuse independent row starts, seven routes and packed-pair assertions. Extract font and paint setup.
 4	test/app-softpc/product/config_smoke.c	3/5/2	3/5/2	Capacity failure differs from valid configuration input.
 4	test/app-softpc/product/extensions_smoke.c	7/24/12	7/24/12	Keep failures before, during and after capture to prove rollback.
+5	test/app-softpc/softpc.new/base/ccpu386/bios_access_smoke.c	5/48/28	5/48/28	Keep fallback, observer and read width checks independent of translated access.
+5	test/app-softpc/softpc.new/base/ccpu386/bit_index_smoke.c	2/28/22	2/28/22	Signed bit-index adjustment and upper-register sentinels distinguish address and operand widths.
+5	test/app-softpc/softpc.new/base/ccpu386/cpu_profile_smoke.c	19/116/24	19/116/24	Profile and privilege matrices check differing instruction results and translation slots.
+5	test/app-softpc/softpc.new/base/ccpu386/tss_debug_smoke.c	10/71/19	10/71/19	Separate task and breakpoint delivery order. Exclude combinations without a distinct expected outcome.
+5	test/app-softpc/softpc.new/base/ccpu386/x87_page_smoke.c	2/45/41	2/41/37	Move expected read and write error words and fault page to each mapping. Retain independent reference and guard.
+5	test/app-softpc/softpc.new/base/ccpu386/x87_span_smoke.c	2/24/22	2/23/21	Set both empty-tag bytes together. Keep distinct exact-limit and one-byte-short observations.
+5	test/app-softpc/softpc.new/base/cvidc/chain2_rule_smoke.c	10/167/40	12/166/32	One string runner checks direction and both sentinels for scalar and independently computed results.
+5	test/app-softpc/softpc.new/base/cvidc/gdp_state_smoke.c	1/3/3	1/3/3	Static offsets and runtime bytes independently verify layout.
+5	test/app-softpc/softpc.new/base/system/queue_archive_smoke.c	18/61/13	18/61/13	Calibrated and instruction queues require different timing expectations. Keep archive ordering checks.
+5	test/app-softpc/softpc.new/host/inc/x87_layout_smoke.c	1/14/14	1/14/14	Direct host layout assertions keep expected offsets independent of machine execution.

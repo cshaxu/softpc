@@ -35,3 +35,9 @@ No files split or merged. Two companions from P2 now share the blank image path 
 No file split or merge. One row oracle supplies full and sparse addresses independently of production updates. Packed modes share a damage check. Font verification owns its local state. Audio compares two independently counted runs through one capture path. The wait helper already asserts the minimum count. The C-VID port mask matrix is revisited alongside the rule tests.
 
 843/53 to 825/49 CCN, 2 files changed, 129 insertions(+), 140 deletions(-). Tests 184/15/17. SHA-256 `5aaa9830de81398f83e2d6bc49bdbfdf3804dbf07bc34141ce12293bbea82bf6`.
+
+## P5
+
+No file split or merge. C-VID string invocation is shared within the rule test. CHAIN2 still checks the latch. The companion VGA port test derives plane matches from register values without using rule outputs. x87 mapping expectations no longer identify individual cases by mode number for error selection.
+
+1243/49 to 1236/42 CCN, 4 files changed, 73 insertions(+), 56 deletions(-). Tests 184/15/17. SHA-256 `1dea8a9c4ae5cec4838049b2cd625f1e0e8cd76373cdea6756f520c77ff013e4`.

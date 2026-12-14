@@ -29,20 +29,21 @@ static lib_i32 page_case(softpc_machine *machine, lib_u32 group, lib_bool read,
     };
     static const struct {
         lib_u32 offset, first_pte, second_pte;
-        lib_bool read_fault, write_fault;
+        lib_u32 read_error, write_error;
+        lib_bool first_page_fault;
     } mappings[] = {
-        {0x800, 0x200007, 0x203007, 0, 0},
-        {0xffc, 0x200007, 0x203007, 0, 0},
-        {0xffc, 0x200007, 0,        1, 1},
-        {0xffc, 0x200007, 0x203005, 0, 1},
-        {0xffc, 0x200007, 0x203003, 1, 1},
-        {0xffc, 0x200003, 0x203007, 1, 1},
-        {0xfff, 0x200007, 0x203007, 0, 0}
+        {0x800, 0x200007, 0x203007, 0, 0, 0},
+        {0xffc, 0x200007, 0x203007, 0, 0, 0},
+        {0xffc, 0x200007, 0,        4, 6, 0},
+        {0xffc, 0x200007, 0x203005, 0, 7, 0},
+        {0xffc, 0x200007, 0x203003, 5, 7, 0},
+        {0xffc, 0x200003, 0x203007, 5, 7, 1},
+        {0xfff, 0x200007, 0x203007, 0, 0, 0}
     };
     lib_u32 span = formats[group].span, offset = mappings[mode].offset;
     lib_u32 address = 0x400000u + offset;
     lib_bool wide = formats[group].wide;
-    lib_bool fault = read ? mappings[mode].read_fault : mappings[mode].write_fault;
+    lib_u32 error = read ? mappings[mode].read_error : mappings[mode].write_error;
     lib_u8 input[108] = {0}, output[108] = {0}, guard[108];
     lib_u8 program[32] = {0xdb, 0xe3, 0xd9, 0xe8}; /* FNINIT; FLD1 */
     lib_u32 length = 4, first_count = mode ? 0x1000u - offset : span;
@@ -60,7 +61,7 @@ static lib_i32 page_case(softpc_machine *machine, lib_u32 group, lib_bool read,
     else if (group == 1) { input[7] = 0x80; input[8] = 0xff; input[9] = 0x3f; }
     else {
         input[0] = 0x7f; input[1] = 2;
-        input[wide ? 8 : 4] = 0xff; input[wide ? 9 : 5] = 0xff;
+        lib_memory_set(input + (wide ? 8 : 4), 0xff, 2);
     }
     lib_memory_copy(first + offset, input, first_count);
     lib_memory_copy(second, input + first_count, span - first_count);
@@ -102,19 +103,19 @@ static lib_i32 page_case(softpc_machine *machine, lib_u32 group, lib_bool read,
     c_setESP(0x9000); c_setEIP(0x7000);
     assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
         0x7100) == SOFTPC_MACHINE_OK);
-    ok = c_getESP() == (fault ? 0x8ff0u : 0x9000u);
-    if (fault) {
-        lib_u32 error = (mode == 2 ? 4u : 5u) | (read ? 0u : 2u);
+    ok = c_getESP() == (error ? 0x8ff0u : 0x9000u);
+    if (error) {
         ok = ok && sas_dw_at(0x8ff0) == error && sas_dw_at(0x8ff4) == 0x7004;
-        ok = ok && c_getCR2() == (mode == 5 ? address : address + span - 1);
+        ok = ok && c_getCR2() == (mappings[mode].first_page_fault ? address : address + span - 1);
     }
     ok = ok && lib_memory_compare(wrong, guard, sizeof(guard)) == 0;
-    if (fault || read) {
+    if (error || read) {
         ok = ok && lib_memory_compare(first + offset, input, first_count) == 0;
         ok = ok && lib_memory_compare(second, input + first_count, span - first_count) == 0;
     }
-    if (!fault) {
-        lib_u32 count = read && group < 2 ? 8u : span;
+    if (!error) {
+        lib_bool numeric_read = read && group < 2;
+        lib_u32 count = numeric_read ? 8u : span;
         if (read) lib_memory_copy(output, c_GetPhyAdd(0x1800), count);
         else {
             lib_memory_copy(output, first + offset, first_count);
@@ -122,7 +123,7 @@ static lib_i32 page_case(softpc_machine *machine, lib_u32 group, lib_bool read,
         }
         if (mode == 0) lib_memory_copy(reference, output, count);
         else ok = ok && lib_memory_compare(output, reference, count) == 0;
-        if (group < 2 && read) ok = ok && output[6] == 0xf0 && output[7] == 0x3f;
+        if (numeric_read) ok = ok && output[6] == 0xf0 && output[7] == 0x3f;
     }
     printf("x87 span=%u %s mapping=%u: %s\n", span, read ? "read" : "write", mode, ok ? "PASS" : "FAIL");
     return !ok;

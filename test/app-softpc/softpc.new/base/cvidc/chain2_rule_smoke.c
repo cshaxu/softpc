@@ -23,10 +23,22 @@ extern IU8 *EGA_planes;
 extern EVID_WRT_POINTERS c_ev_write_ptr, chain2_evid[];
 extern EVID_READ_POINTERS read_mode0_evid[], read_mode1_evid[];
 
-static void check_rule_reads(void)
+static void check_string_read(EVID_READ_POINTERS reader, lib_u32 start,
+    unsigned backward, unsigned reverse, const lib_u8 expected[6])
+{
+    lib_u8 bytes[16];
+    lib_memory_set(bytes, 0xcc, sizeof(bytes));
+    r1 = (IUH)Gdp; r2 = (IUH)(bytes + 8); r3 = start; r4 = 6; r5 = reverse;
+    if (backward) reader.str_bwd_read(bytes + 8, start, 6);
+    else reader.str_fwd_read(bytes + 8, start, 6);
+    for (unsigned i = 0; i < 6; ++i)
+        assert(bytes[backward == reverse ? 8 + i : 8 - i] == expected[i]);
+    assert(bytes[2] == 0xcc && bytes[14] == 0xcc);
+}
+
+static void check_word_reads(void)
 {
     const lib_u32 offsets[] = { 0x100, 0x101, 0x103, 0x107, 0x3fff, 0xfff9, 0xfffd };
-    IU32 compare = getVideocolour_comp(), care = getVideodont_care();
     IU32 shift = getVideoread_shift_count();
     lib_u32 chain, mode, plane, entry, i;
     {
@@ -79,6 +91,13 @@ static void check_rule_reads(void)
         assert((lib_u32)r2 == expected);
     }
     setVideoread_shift_count(shift);
+}
+
+static void check_rule_reads(void)
+{
+    IU32 compare = getVideocolour_comp(), care = getVideodont_care();
+    lib_u32 mode, entry, plane, i;
+    check_word_reads();
     /* CHAIN2 masks can differ by plane. CHAIN4 uses the port-driven matrix. */
     setVideocolour_comp(0x00ffff00u);
     setVideodont_care(0xff0000ffu);
@@ -86,7 +105,7 @@ static void check_rule_reads(void)
     for (unsigned back = 0; back < 2; ++back)
     for (entry = 0; entry < 2; ++entry)
     for (plane = 0; plane < 2; ++plane) {
-        lib_u8 bytes[16], scalar[6];
+        lib_u8 scalar[6];
         lib_u32 start = 0x108u + entry;
         EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
         for (i = 0; i < 64; ++i)
@@ -97,12 +116,7 @@ static void check_rule_reads(void)
             reader.b_read(address);
             scalar[i] = (lib_u8)r2;
         }
-        lib_memory_set(bytes, 0xcc, sizeof(bytes));
-        r1 = (IUH)Gdp; r2 = (IUH)(bytes + 8); r3 = start; r4 = 6; r5 = plane;
-        if (back) reader.str_bwd_read(bytes + 8, start, 6);
-        else reader.str_fwd_read(bytes + 8, start, 6);
-        for (i = 0; i < 6; ++i)
-            assert(bytes[plane == back ? 8 + i : 8 - i] == scalar[i]);
+        check_string_read(reader, start, back, plane, scalar);
         {
             lib_u32 latch;
             lib_memory_copy(&latch, getVideorplane() + 4u * ((back ? start - 5u : start + 5u) & ~1u), 4);
@@ -110,7 +124,7 @@ static void check_rule_reads(void)
         }
     }
     {
-        lib_u8 output[16], expected[6];
+        lib_u8 expected[6];
         IU32 map = getVideoread_mapped_plane();
         lib_u32 backward, reverse, offset;
         setVideocolour_comp(0x00ff00ffu);
@@ -131,13 +145,7 @@ static void check_rule_reads(void)
                 read_mode1_evid[0].b_read(at);
                 assert((lib_u8)r2 == expected[i]);
             }
-            lib_memory_set(output, 0xcc, sizeof(output));
-            r1 = (IUH)Gdp; r2 = (IUH)(output + 8); r3 = offset; r4 = 6; r5 = reverse;
-            if (backward) read_mode1_evid[0].str_bwd_read(output + 8, offset, 6);
-            else read_mode1_evid[0].str_fwd_read(output + 8, offset, 6);
-            for (i = 0; i < 6; ++i)
-                assert(output[backward == reverse ? 8 + i : 8 - i] == expected[i]);
-            assert(output[2] == 0xcc && output[14] == 0xcc);
+            check_string_read(read_mode1_evid[0], offset, backward, reverse, expected);
         }
         setVideoread_mapped_plane(map);
     }

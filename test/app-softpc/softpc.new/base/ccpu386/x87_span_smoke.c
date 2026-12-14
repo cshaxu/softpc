@@ -54,8 +54,7 @@ static lib_i32 span_case(softpc_machine *machine, lib_u32 which)
     lib_memory_set(before + span, 0xa5, sizeof(before) - span);
     if (restore) {
         before[0] = 0x7f; before[1] = 3; /* masked x87 exceptions */
-        before[wide ? 8 : 4] = 0xff;
-        before[wide ? 9 : 5] = 0xff; /* empty register stack */
+        lib_memory_set(before + (wide ? 8 : 4), 0xff, 2); /* empty register stack */
     }
     lib_memory_copy(c_GetPhyAdd(0x1000), before, sizeof(before));
     assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
