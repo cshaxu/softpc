@@ -32,6 +32,18 @@ resource and build inputs directly. Avoid moving decisions into macros or
 splitting functions just to change a score. The final audit reconciles
 all paths and every cross-batch change against the admission tree.
 
+## S2 test and tool review
+
+Freeze Git tree order at f876d165 under test and tools. Exclude the four
+shared component test trees except integration cases. Inspect shared
+integration tests and the common template renderer without changing them.
+Include test registration, negative controls, mirror-unit fixtures and
+documentation alongside executable cases. Review ten primary paths per
+batch and nine in the last. Inspect any successor in its introducing batch.
+Preserve independent expectations and meaningful failure distinctions.
+Report function CCN separately from script decision counts and track
+cross-file effects in the batch evidence.
+
 ## Later performance questions and acceptance
 
 Follow an operation from its producer to its final consumer. Identify who
@@ -54,10 +66,11 @@ layers or reducing line count alone does not establish either benefit.
 | Step | Investigation | Evidence |
 | --- | --- | --- |
 | S1 | Audit owned code in directory order and remove redundant control flow. | Per-file reasoning, measured complexity and full regression per batch. |
-| S2 | Follow mouse input through refresh and cursor composition. | Compare idle and repeatable movement. Measure CPU time, refresh count and input latency. Verify cursor position and responsiveness. |
-| S3 | Follow frame preparation, exchange, conversion and display. | Count bytes copied and frames produced, replaced and presented. Verify pixels, frame lifetime and shutdown. |
-| S4 | Separate snapshot capture, media hashing, overlay reads, validation and restore. | Time stages and count bytes read. Preserve media identity checks, rollback and restored guest state. |
-| S5 | Recheck selected changes together and review component boundaries. | Repeat the baseline, reconcile retained paths and regressions, and run full qualification. |
+| S2 | Review owned tests, all integration cases and tools in directory order. | Per-file reasoning, complexity and full qualification per batch. |
+| S3 | Follow mouse input through refresh and cursor composition. | Compare idle and repeatable movement. Measure CPU time, refresh count and input latency. Verify cursor position and responsiveness. |
+| S4 | Follow frame preparation, exchange, conversion and display. | Count bytes copied and frames produced, replaced and presented. Verify pixels, frame lifetime and shutdown. |
+| S5 | Separate snapshot capture, media hashing, overlay reads, validation and restore. | Time stages and count bytes read. Preserve media identity checks, rollback and restored guest state. |
+| S6 | Recheck selected changes together and review component boundaries. | Repeat the baseline, reconcile retained paths and regressions, and run full qualification. |
 
 Establish a repeatable baseline for each later performance investigation. Preserve one machine
 executor and the existing public component contracts during measurement.

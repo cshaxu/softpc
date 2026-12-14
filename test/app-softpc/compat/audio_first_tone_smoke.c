@@ -40,19 +40,12 @@ static lib_status fake_audio_enqueue(lib_audio_pcm_stream *stream,
     return LIB_STATUS_IO_ERROR;
 }
 
-static lib_status fake_audio_clear(lib_audio_pcm_stream *stream)
-{ assert(stream == (lib_audio_pcm_stream *)1); return LIB_STATUS_OK; }
-
-static lib_status fake_audio_flush(lib_audio_pcm_stream *stream)
+static lib_status fake_audio_success(lib_audio_pcm_stream *stream)
 { assert(stream == (lib_audio_pcm_stream *)1); return LIB_STATUS_OK; }
 
 static lib_status fake_audio_wait_writable(lib_audio_pcm_stream *stream)
 { assert(stream == (lib_audio_pcm_stream *)1); return LIB_STATUS_IO_ERROR; }
 
-static lib_status fake_audio_cancel_wait(lib_audio_pcm_stream *stream)
-{ assert(stream == (lib_audio_pcm_stream *)1); return LIB_STATUS_OK; }
-
-static lib_status fake_audio_destroy(lib_audio_pcm_stream **stream);
 void fake_host_ppi_state(IU8 value);
 
 static lib_status fake_audio_destroy(lib_audio_pcm_stream **stream)
@@ -64,16 +57,17 @@ static lib_status fake_audio_destroy(lib_audio_pcm_stream **stream)
 
 #define lib_audio_pcm_stream_create fake_audio_create
 #define lib_audio_pcm_stream_enqueue fake_audio_enqueue
-#define lib_audio_pcm_stream_clear fake_audio_clear
-#define lib_audio_pcm_stream_flush fake_audio_flush
+#define lib_audio_pcm_stream_clear fake_audio_success
+#define lib_audio_pcm_stream_flush fake_audio_success
 #define lib_audio_pcm_stream_wait_writable fake_audio_wait_writable
-#define lib_audio_pcm_stream_cancel_wait fake_audio_cancel_wait
+#define lib_audio_pcm_stream_cancel_wait fake_audio_success
 #define lib_audio_pcm_stream_destroy fake_audio_destroy
 #define HostPpiState fake_host_ppi_state
 #include "compat/audio.c"
 #undef HostPpiState
 #undef lib_audio_pcm_stream_cancel_wait
 #undef lib_audio_pcm_stream_destroy
+#undef lib_audio_pcm_stream_wait_writable
 #undef lib_audio_pcm_stream_flush
 #undef lib_audio_pcm_stream_clear
 #undef lib_audio_pcm_stream_enqueue
@@ -89,7 +83,6 @@ int main(void)
     softpc_standalone_audio_set_tone(439u, INFINITE);
     assert(base_sync_event_wait(first_submission, 1000u) ==
         BASE_SYNC_WAIT_SIGNALED);
-    assert(enqueue_count >= 1u);
     assert(softpc_platform_audio_shutdown() == LIB_STATUS_OK);
     /* An idle worker must join using task cancellation alone. */
     assert(softpc_platform_audio_start() == LIB_STATUS_OK);

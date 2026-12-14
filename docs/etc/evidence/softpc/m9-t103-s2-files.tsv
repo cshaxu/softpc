@@ -1,0 +1,11 @@
+P	Path	Before	After	Disposition
+1	test/README.md	n/a	n/a	Correct machine fixture users to include snapshot transaction.
+1	test/app-softpc/compat/audio_failure_smoke.c	28/119/24	29/119/21	Name worker inputs and centralize tone setup. Preserve partial acceptance, reset and shutdown retry.
+1	test/app-softpc/compat/audio_first_delivery_smoke.c	13/24/8	13/21/6	Only signal after non-silent bipolar output. Drop redundant cross-thread observations.
+1	test/app-softpc/compat/audio_first_tone_smoke.c	9/17/6	7/15/6	Require both signs at submission. Share identical success stubs. Retain the second-call error and idle join.
+1	test/app-softpc/compat/ccpu/host_environment_smoke.c	1/1/1	1/1/1	Keep explicit independent floating environment checks and caller restoration.
+1	test/app-softpc/compat/gfi_image_failure_smoke.c	1/7/7	1/7/7	Keep capacity rejection distinct from ownership after a failed close.
+1	test/app-softpc/compat/hdd_media_failure_smoke.c	5/15/6	5/15/6	Preserve transfer offset checks and the representability condition on wide hosts.
+1	test/app-softpc/compat/media_fixture.h	3/7/4	3/7/4	Separate reported size from allocation to test rejection without large files.
+1	test/app-softpc/compat/media_snapshot_smoke.c	13/50/12	13/50/12	Independent hash vectors and saved/live mode pairs cover distinct rollback paths.
+1	test/app-softpc/compat/mirror_types_smoke.c	1/1/1	1/1/1	Compile-time qualifier and macro checks have no run-time alternatives.

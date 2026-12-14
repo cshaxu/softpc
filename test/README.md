@@ -35,7 +35,7 @@ The profile fixture executes actual instruction dispatch, checks CR0.WP/TLB
 transitions and observes accepted/rejected NPX interrupt acknowledgements.
 
 `integration/app-softpc/machine_fixture.c/h` assembles one SoftPC driver and Emulator machine
-for three worker/boot tests. It owns only these two test objects; callers own
+for four worker, boot and snapshot tests. It owns only these two test objects; callers own
 the original machine. Tests call Emulator directly after assembly. It is not the
 neutral fake machine from test/emulator and is not part of any reusable corpus.
 `integration/app-softpc/snapshot_cross_process.cmake` orchestrates disposable save/load

@@ -4,13 +4,11 @@
 #include <assert.h>
 
 struct audio_pcm_stream_platform {
-    lib_bool delivered_non_silent_pcm;
     lib_u64 submitted;
 };
 
 static audio_pcm_stream_platform first_platform;
 static base_sync_event *first_delivery;
-static lib_u32 delivery_count;
 
 void HostPpiState(IU8 value);
 
@@ -19,7 +17,6 @@ lib_status audio_pcm_stream_platform_create(const lib_audio_pcm_stream_options *
 {
     assert(options != LIB_NULL && out_platform != LIB_NULL);
     assert(options->sample_rate == 48000u && options->channel_count == 1u);
-    first_platform.delivered_non_silent_pcm = LIB_FALSE;
     first_platform.submitted = 0u;
     *out_platform = &first_platform;
     return LIB_STATUS_OK;
@@ -50,10 +47,8 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
         saw_negative |= samples[index] < 0;
     }
     *out_accepted_frames = frame_count;
-    if (!saw_positive && !saw_negative) return LIB_STATUS_OK;
-    assert(saw_positive && saw_negative);
-    platform->delivered_non_silent_pcm = LIB_TRUE;
-    ++delivery_count;
+    assert(saw_positive == saw_negative);
+    if (!saw_positive) return LIB_STATUS_OK;
     assert(base_sync_event_signal(first_delivery) == LIB_STATUS_OK);
     return LIB_STATUS_OK;
 }
@@ -121,8 +116,6 @@ int main(void)
     softpc_standalone_audio_set_tone(439u, INFINITE);
     assert(base_sync_event_wait(first_delivery, 1000u) ==
         BASE_SYNC_WAIT_SIGNALED);
-    assert(delivery_count != 0u &&
-        first_platform.delivered_non_silent_pcm != LIB_FALSE);
     assert(softpc_platform_audio_shutdown() == LIB_STATUS_OK);
     base_sync_event_destroy(first_delivery);
     return 0;

@@ -2,27 +2,27 @@
 
 ## Current Work
 
-M9 T103 S1 is ready for owner acceptance. The owner accepted and closed T102 through S4.
+M9 T103 S2 is active. The owner accepted and closed S1 through P15 at f876d165.
 
-## M9 T103 S1 Packet
+## M9 T103 S2 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New |
-| Admission And Approval | Owner made S1 a structural review, ten files per P with full qualification, permitting cross-file fixes and justified moves, merges or splits. P2 revisits P1 for end-state simplicity and decoupling. P3 resumes at file 11. |
-| Objective | Audit and simplify cyclomatic complexity, defensive checks and special cases in every owned implementation and test file in directory order. Verify real callers, unify equivalent paths and separate unrelated ownership. |
-| Non-goals | No performance work in S1. Shared edits need separate approval. No new XP or template differences. Preserve required error handling and distinct device semantics. |
-| Reference Baseline | 6bee2520, x86 release with SPC386 and SPC486. Freeze the original file list at admission. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner closed S1 and admitted S2 for autonomous structural review of tests and tools under the same batch and qualification requirements. |
+| Objective | Review test and tool ownership, coupling, cyclomatic complexity, special cases and redundant state. Preserve independent expectations and diagnostic quality. |
+| Non-goals | No production, shared component, mirror, template renderer or performance changes. Inspect shared integration cases read-only. |
+| Reference Baseline | f876d165, x86 release with SPC386 and SPC486. |
 | Candidate Proposal | [Runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md). |
-| Files And ABI Surface | src/app-softpc except softpc.new, test/app-softpc including its own mirror tests, and test/integration/app-softpc. Keep public contracts stable. |
+| Files And ABI Surface | Owned tests including mirror units, every integration test, root test infrastructure and tools. Preserve external commands and test coverage. |
 | Applicable Rules | Execution, architecture, coding and documentation rules, current system architecture and source layout. |
 | Verification | Per P full cached build and repeat, timestamp negative control, both publications, all unit, integration and check suites, self-review, commit and push. |
 | Expected Markers | Per-file function count, sum and maximum CCN, disposition and evidence. Count companion edits and inspect cases outside what the metric parses. |
-| Asset Needs | S1 executor owns build/t103-s1 and build/t103-s1-metric, 4 GiB, two hours per batch, 15 minutes without progress. Keep analysis tools only until the S1 audit ends. Preserve media, INIs and snapshots. |
+| Asset Needs | S2 executor owns build/t103-s2 and build/t103-s2-metric, 4 GiB, two hours per batch, 15 minutes without progress. Retain metric tools through S2 only. Preserve media, INIs and snapshots. |
 | Reporting Requirements | Ten ordered primary files per P except the final remainder. Identify every cross-file change separately. Record total and peak CCN, line deltas, file splits or merges, coupling changes, verification, publication and residual coverage. |
 | Stop Conditions | Isolate conflicts and unproven changes. Resolve failed checks before delivery. Continue independent review without altering guest state. |
 | Exit Criteria | Every frozen file and its successors reviewed, every supported reduction delivered, required cases explained, full checks green and worktree clean. |
-| Original Owner Request | 先说S1目标，不管性能。非公共组件、非镜像代码的部分，按目录文件顺序逐个审计和修复复杂度、防御性编程及特判。每个P提交要求跑通大五件套。完整要求见提案。 |
+| Original Owner Request | 收口s1，准入s2。s2负责审查所有test中非公共组件（包括全部集成测试，非公共组件的所有单元测试包括镜像代码的单元测试），和tools的工具代码，目标一样是架构和复杂度精简，圈复杂度减少，etc。自行设定目标执行 |
 | Similar-Issue Sweep | Check sibling paths, direct callers and both success and failure ownership. Revisit earlier rows when later changes affect them. |
 
 ## Current Technical Baseline
@@ -35,6 +35,8 @@ existing projection and the single-owner architecture. See the
 [ordered S1 ledger](../etc/evidence/softpc/m9-t103-s1-files.tsv).
 
 S1 review progress through [P15](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 134/134 files plus one new test header. All 15 batches qualified. [Final reconciliation](../etc/evidence/softpc/m9-t103-s1-batches.md#final-reconciliation-against-6bee2520) records production and test CCN, code size and ownership changes.
+
+S2 review progress through [P1](../etc/evidence/softpc/m9-t103-s2-batches.md#p1) covers 10/109 [paths](../etc/evidence/softpc/m9-t103-s2-files.tsv).
 
 ## Recent M9 Closures
 
