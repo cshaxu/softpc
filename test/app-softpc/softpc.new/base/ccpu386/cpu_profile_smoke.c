@@ -343,13 +343,13 @@ static void npx_acknowledgement(void)
     c_setEFLAGS(2);
 }
 
-extern void __real_softpc_host_debug_retired(void);
+extern void __real_softpc_debug_retired(softpc_debug_state *state);
 static softpc_machine *wake_machine;
 static unsigned wake_ip, wake_ack;
 
-void __wrap_softpc_host_debug_retired(void)
+void __wrap_softpc_debug_retired(softpc_debug_state *state)
 {
-    __real_softpc_host_debug_retired();
+    __real_softpc_debug_retired(state);
     if (wake_machine && c_getEIP() == 0x7001)
         softpc_machine_request_wake(wake_machine);
 }
@@ -366,6 +366,9 @@ static void instruction_wake(softpc_machine *machine)
     /* NOP followed by INC AX and STI. A late wake is visible at the next exit. */
     const IU8 code[] = {0x90, 0x40, 0xfb, 0xeb, 0xfe};
     for (unsigned mode = 0; mode < 3; ++mode) {
+        softpc_debug_state trace = {
+            .kind = X86_DEBUG_EXECUTION_TRACE, .target_count = 2u
+        };
         assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
         assert(c_setCS(0) == 0 && c_setSS(0) == 0);
         c_setEIP(0x7000); c_setESP(0x9000); c_setEFLAGS(0x202); c_setEAX(0);
@@ -376,12 +379,17 @@ static void instruction_wake(softpc_machine *machine)
         wake_ip = wake_ack = 0;
         softpc_machine_set_executor_callback(machine, observe_wake, machine);
         if (mode == 2) softpc_machine_request_wake(machine);
-        else wake_machine = machine;
+        else {
+            wake_machine = machine;
+            softpc_debug_bind(&trace);
+        }
         if (mode == 1) host_set_hw_int();
         assert(softpc_machine_run(machine) == SOFTPC_MACHINE_OK);
+        softpc_debug_bind(NULL);
         softpc_machine_set_executor_callback(machine, NULL, NULL);
         wake_machine = NULL; checking_ack = 0;
         assert(softpc_platform_set_clock_running(1));
+        CHECK(trace.executed == (mode == 2 ? 0u : 1u));
         CHECK(wake_ip == (mode == 2 ? 0x7000u : 0x7001u));
         CHECK(c_getEAX() == 0 && wake_ack == 0);
     }

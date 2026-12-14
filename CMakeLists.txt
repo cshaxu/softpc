@@ -534,7 +534,7 @@ foreach(target IN ITEMS softpc-bios-access-smoke softpc-bios-access-spc386-smoke
 endforeach()
 target_link_options(softpc-vga-frame-smoke PRIVATE -Wl,--wrap=host_simulate)
 foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke)
-    target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=softpc_host_debug_retired)
+    target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=softpc_debug_retired)
 endforeach()
 set_tests_properties("app-softpc/softpc.new/base/ccpu386/cpu_profile_spc486" PROPERTIES TIMEOUT 120)
 add_executable(softpc-device-contract-smoke

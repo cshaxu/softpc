@@ -2,27 +2,27 @@
 
 ## Current Work
 
-M9 T103 S4 remains open after [P2 empty event dispatch](../etc/evidence/softpc/m9-t103-s4-throughput.md#p2-empty-dispatch-delivery). The owner accepted and [closed S3](../history/M9-T103-S3-mirror-review.md) at 79878b49. T103 remains open.
+M9 T103 S4 remains open after [P3 inactive debug callbacks](../etc/evidence/softpc/m9-t103-s4-throughput.md#p3-inactive-debug-callbacks). The owner accepted and [closed S3](../history/M9-T103-S3-mirror-review.md) at 79878b49. T103 remains open.
 
 ## M9 T103 S4 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved the first measured optimization and large delivery. P1 recorded the investigation. P2 implements it. |
-| Objective | Skip both empty event exchanges using the existing acquire checks. |
-| Non-goals | No XP, ABI, timer cadence, media or shared component changes. No desktop speed claim from isolated loops. |
-| Reference Baseline | 79878b49 cached x86 release, SPC486 production and SPC386 control. |
+| Admission And Approval | Owner tested P2 and requested the next optimization with the same qualification. |
+| Objective | Reduce idle callback cost on the guest instruction path while preserving debug, control and wake behavior. |
+| Non-goals | No XP, public ABI, timer cadence, media or shared component changes. No desktop speed claim from isolated loops. |
+| Reference Baseline | 8d4b12a8 cached x86 release, SPC486 production and SPC386 control. |
 | Candidate Proposal | [Runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md). |
-| Files And ABI Surface | src/app-softpc/compat/platform.c only for production. Preserve the executor as sole consumer. |
+| Files And ABI Surface | Private Machine and Compat CPU callback boundary and focused controls. Preserve the executor as sole consumer. |
 | Applicable Rules | Execution, architecture, coding and documentation rules, current system architecture and source layout. |
 | Verification | Full cached build, repeat and stale rejection, all units, integrations and checks, both publications, commit and push. |
 | Expected Markers | Completed operations, elapsed time, CPU cost, observed spread and explicit measurement limits. |
 | Asset Needs | S4 owns build/t103-s4 with delivery.json and per-stage logs. 2 GiB, one hour, 15 minutes without progress. Preserve INIs, snapshots and guest media. |
 | Reporting Requirements | Rank measured opportunities separately from hypotheses and give validation requirements. |
 | Stop Conditions | Discard invalid measurements and isolate failed candidates. |
-| Exit Criteria | Verify the empty fast path, existing event controls, full regression and matching artifacts. Keep S4 and T103 open. |
-| Original Owner Request | 好，收口S3，保持T103开放。接下来S4，我要你开始做性能优化调查，看看怎样可以让我们虚拟机跑得更快。赞，请你作为P1修复+大五件套。 |
+| Exit Criteria | Verify idle and active callbacks, existing event controls, full regression and matching artifacts. Keep S4 and T103 open. |
+| Original Owner Request | 好，收口S3，保持T103开放。接下来S4，我要你开始做性能优化调查，看看怎样可以让我们虚拟机跑得更快。赞，请你作为P1修复+大五件套。非常好！我测了没问题，你继续下一个性能优化 |
 | Similar-Issue Sweep | Compare register, memory and video activity and account for idle versus running time. |
 
 ## Current Technical Baseline

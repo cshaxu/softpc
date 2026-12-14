@@ -118,3 +118,51 @@ Full cached x86 build and repeat passed. The stale executable was rejected.
 184 units, 15 integrations and 17 checks passed. Both published copies
 match SHA-256 `1c2b78229233e5ff9e029912bd7932288c76edd6aba096d38a31409c8df6e362`. The two INIs,
 three snapshots and Windows 95 base image retained their hashes.
+
+## P3 inactive debug callbacks
+
+At 8d4b12a8 even a normal run entered Machine functions to discover that
+no debug plan or watch was bound. The private Compat header now tests
+the same executor-owned pointer before calling Machine at instruction
+start, retirement and operand access. CCPU sees only an opaque type.
+Machine still binds and clears the pointer. Reads forward the value
+already fetched. There is no second flag, polling interval or CPU loop.
+The packaged x86 code tests the binding before the calls. The two
+production files change by +38/-25. XP and shared components are unchanged.
+
+The CPU profile fixture now wraps the active retirement handler. Bind a
+two-instruction trace and inject wake after one NOP, with and without
+a pending hardware interrupt. Check one retirement, EIP 7001h, unchanged
+AX and no acknowledgement. A preexisting wake with no binding must stop
+at 7000h before the NOP.
+
+Repeat the three bodies above with STI, using matched private links of
+c_main.c, c_page.c and debug.c with the cached release flags. Alternate
+baseline and candidate order across five pairs, then six with the added
+objects placed first. All 132 runs completed markers 0 through 5. Discard
+the first batch and sum four batches (2097152 inner iterations per run).
+The table gives the median of eleven paired baseline/candidate ratios
+minus one for elapsed time and thread cycles. Times are separate medians
+in ms. The range covers every paired elapsed throughput change.
+
+| CPU | Body | Old ms | New ms | Throughput | Range | Work per cycle |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| SPC486 | Registers | 221.16 | 210.60 | +13.6% | -26.1 to +23.1% | +11.1% |
+| SPC486 | RAM | 381.79 | 345.38 | +15.2% | +9.8 to +80.2% | +12.4% |
+| SPC486 | VGA | 349.54 | 347.57 | +7.4% | -11.3 to +23.9% | +9.1% |
+| SPC386 | Registers | 237.93 | 183.48 | +12.6% | -4.8 to +69.0% | +11.4% |
+| SPC386 | RAM | 426.42 | 407.82 | +8.4% | -21.3 to +37.1% | +8.7% |
+| SPC386 | VGA | 340.82 | 378.02 | +7.8% | -15.2 to +13.0% | +5.7% |
+
+Both groups improved register and RAM medians on both profiles. SPC486
+used fewer cycles in all 22 register and RAM pairs. VGA was variable.
+SPC486 VGA group medians were +0.6% and +11.8%, and SPC386 VGA took
+longer by unpaired median. Do not extrapolate to desktop performance.
+A separate 48 MiB Windows 95 overlay link recorded 837 callbacks in 45 s,
+781 with paging, and graphics after a 100 ms heartbeat interruption at
+20 s. This checks progress only.
+
+Full cached x86 build and repeat passed. The stale EXE was rejected.
+All 184 units, 15 integrations and 17 checks passed. Both publications
+match SHA-256 `f10d2a028c7181278980eed09f79e4703dfed7528a04ea7f5fc048cba594fbc8`.
+Both INIs, three snapshots and the Windows 95 base image kept their hashes.

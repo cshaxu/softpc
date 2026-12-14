@@ -67,6 +67,10 @@ The owner approved the first measured change for large delivery. Skip
 empty dispatch using the existing pending query. Keep the clock and wake
 exchanges in order and preserve the HLT event and executor callbacks.
 
+P3 checks the executor's existing debug binding at the CPU call sites.
+Preserve active trace and watch events and verify wake ordering on both
+CPU profiles. Compare equal guest work with no debugger attached.
+
 ## Later performance questions and acceptance
 
 Follow an operation from its producer to its final consumer. Identify who
