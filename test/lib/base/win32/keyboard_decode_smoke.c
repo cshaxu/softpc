@@ -73,19 +73,26 @@ int main(void)
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
     lib_test_assert(input.key==BASE_KEY_ENTER && input.scan_code==0x1c);
     record.pressed=LIB_FALSE;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED && !input.pressed);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(!input.pressed);
     record=(base_keyboard_record){.kind=BASE_KEYBOARD_TRANSITION,
         .scan=0xe04d,.key=LIB_WIN32_KEY_RIGHT,.flags=BASE_KEY_FLAG_EXTENDED,.pressed=LIB_TRUE};
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
     lib_test_assert(input.key==BASE_KEY_RIGHT && input.scan_code==0x4d && input.extended);
     record.scan=0x4d;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED && input.scan_code==0x4d);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(input.scan_code==0x4d);
     record=(base_keyboard_record){.kind=BASE_KEYBOARD_TRANSITION,.key=LIB_WIN32_KEY_PACKET,.pressed=LIB_TRUE};
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_UNMAPPED);
+    record.key = 0xffffu;
+    record.scan = 0x1cu;
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_UNMAPPED);
     record=(base_keyboard_record){.kind=BASE_KEYBOARD_CHARACTER,.utf16=0xd83d,.repeat_count=1};
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED && !input.scalar);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(!input.scalar);
     record.utf16=0xde00;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED && input.scalar==0x1f600);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(input.scalar==0x1f600);
     record.utf16=0xdc00;
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_REJECTED);
     record.utf16=0xd800;
@@ -94,9 +101,11 @@ int main(void)
         lib_test_assert(decoder.pending_high_surrogate==0xd800 && !input.scalar);
     }
     record.utf16='a';
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED && input.scalar=='a');
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(input.scalar=='a');
     record.utf16=0x4e00;
-    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED && input.scalar==0x4e00);
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(input.scalar==0x4e00);
     lib_test_assert(decoder.pending_high_surrogate==0);
     /* Repetition belongs to the complete scalar, not individual UTF-16 units. */
     static const struct {
