@@ -1,6 +1,7 @@
 #include "lib/types/types_interface.h"
 #include "machine/machine.h"
 #include "../fixture_cleanup.h"
+#include "../fixture_floppy.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -18,19 +19,6 @@ enum {
     SOFTPC_RS232_MSR = 6
 };
 
-static void make_boot_disk(const char *path)
-{
-    unsigned char sector[512] = { 0 };
-    FILE *file = fopen(path, "wb");
-    assert(file != NULL);
-    sector[510] = 0x55u;
-    sector[511] = 0xaau;
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fseek(file, 1474560L - 1L, SEEK_SET) == 0);
-    assert(fputc(0, file) == 0);
-    assert(fclose(file) == 0);
-}
-
 int main(void)
 {
     const char *path = "softpc-serial-smoke.img";
@@ -44,7 +32,7 @@ int main(void)
     int input_ready = TRUE;
     int modem = 0;
 
-    make_boot_disk(path);
+    softpc_test_write_floppy(path, (unsigned char[512]){0});
     assert(_wremove(native_path) == 0 || errno == ENOENT);
     options.serial_output_path = output_path;
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);

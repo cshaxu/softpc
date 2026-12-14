@@ -1,5 +1,6 @@
 #include "machine/machine.h"
 #include "../fixture_cleanup.h"
+#include "../fixture_floppy.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -26,19 +27,6 @@ static void check_parallel_snapshot_rejection(void)
     host_lpt_close_all();
 }
 
-static void make_boot_disk(const char *path)
-{
-    unsigned char sector[512] = { 0 };
-    FILE *file = fopen(path, "wb");
-    assert(file != NULL);
-    sector[510] = 0x55u;
-    sector[511] = 0xaau;
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fseek(file, 1474560L - 1L, SEEK_SET) == 0);
-    assert(fputc(0, file) == 0);
-    assert(fclose(file) == 0);
-}
-
 int main(void)
 {
     const char *path = "softpc-printer-smoke.img";
@@ -49,7 +37,7 @@ int main(void)
     half_word status = 0u;
 
     check_parallel_snapshot_rejection();
-    make_boot_disk(path);
+    softpc_test_write_floppy(path, (unsigned char[512]){0});
     assert(_wremove(native_path) == 0 || errno == ENOENT);
     options.printer_output_path = output_path;
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);

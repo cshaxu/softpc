@@ -4,6 +4,7 @@
 #include "compat/audio.h"
 #include "compat/devices/snapshot.h"
 #include "../fixture_cleanup.h"
+#include "../fixture_floppy.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -29,12 +30,12 @@ extern ULONG BeepLastDuration;
 struct audio_pcm_stream_platform { lib_bool live; lib_u64 submitted; };
 static struct audio_pcm_stream_platform audio_probe_platform;
 static volatile LONG audio_probe_phase;
-static volatile LONG audio_probe_first_frame_count;
-static volatile LONG audio_probe_second_frame_count;
-static lib_bool audio_probe_first_positive;
-static lib_bool audio_probe_first_negative;
-static lib_bool audio_probe_second_positive;
-static lib_bool audio_probe_second_negative;
+typedef struct tone_probe {
+    volatile LONG frames;
+    lib_bool positive, negative;
+} tone_probe;
+
+static tone_probe tones[2];
 static volatile LONG audio_probe_program_first_delivery;
 static volatile LONG audio_probe_program_second_delivery;
 static volatile LONG audio_probe_program_first_frames;
@@ -79,18 +80,16 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
         if (samples[index] != 0) non_silent = LIB_TRUE;
     phase = InterlockedCompareExchange(&audio_probe_phase, 0, 0);
     if (non_silent != LIB_FALSE && (phase == 1 || phase == 2)) {
-        volatile LONG *frames = phase == 1 ? &audio_probe_first_frame_count : &audio_probe_second_frame_count;
-        lib_bool *positive = phase == 1 ? &audio_probe_first_positive : &audio_probe_second_positive;
-        lib_bool *negative = phase == 1 ? &audio_probe_first_negative : &audio_probe_second_negative;
-        LONG remaining = 512 - InterlockedCompareExchange(frames, 0, 0);
+        tone_probe *tone = &tones[phase - 1];
+        LONG remaining = 512 - InterlockedCompareExchange(&tone->frames, 0, 0);
         lib_u32 count = frame_count < (lib_u32)remaining ? frame_count : (lib_u32)remaining;
         /* Compare a fixed sample prefix, independent of worker dequeue batches. */
         for (index = 0u; index < count; ++index) {
             assert(samples[index] == 12000 || samples[index] == -12000);
-            if (samples[index] > 0) *positive = LIB_TRUE;
-            if (samples[index] < 0) *negative = LIB_TRUE;
+            tone->positive |= samples[index] > 0;
+            tone->negative |= samples[index] < 0;
         }
-        if (count != 0u) (void)InterlockedAdd(frames, (LONG)count);
+        if (count != 0u) (void)InterlockedAdd(&tone->frames, (LONG)count);
     }
     if (non_silent != LIB_FALSE && phase == 3) {
         /* Compare the same three complete blocks, not extra output delivered
@@ -235,15 +234,8 @@ static void make_boot_disk(const char *path)
         0x03u,0xe6u,0x61u,0xebu,0xfeu
     };
     unsigned char sector[512] = { 0 };
-    FILE *file = fopen(path, "wb");
-    assert(file != NULL);
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u;
-    sector[511] = 0xaau;
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fseek(file, 1474560L - 1L, SEEK_SET) == 0);
-    assert(fputc(0, file) == 0);
-    assert(fclose(file) == 0);
+    softpc_test_write_floppy(path, sector);
 }
 
 
@@ -336,7 +328,7 @@ int main(void)
 #ifdef _WIN32
     InterlockedExchange(&audio_probe_phase, 1);
     audio_probe_run_audio_com();
-    audio_probe_wait_for_count(&audio_probe_first_frame_count, 512);
+    audio_probe_wait_for_count(&tones[0].frames, 512);
 #else
     outb(TIMER_MODE_REG, 0xb6u);
     outb(TIMER2_REG, 0x98u);
@@ -372,16 +364,16 @@ int main(void)
        sink directly. */
     InterlockedExchange(&audio_probe_phase, 2);
     audio_probe_run_audio_com();
-    audio_probe_wait_for_count(&audio_probe_second_frame_count, 512);
+    audio_probe_wait_for_count(&tones[1].frames, 512);
     outb(PPI_GENERAL, 0x00u);
     assert(PpiState == FALSE);
     assert(T2State == FALSE);
     assert(BeepLastFreq == 0u);
     assert(BeepLastDuration == 0u);
-    assert(InterlockedCompareExchange(&audio_probe_first_frame_count, 0, 0) == 512);
-    assert(InterlockedCompareExchange(&audio_probe_second_frame_count, 0, 0) == 512);
-    assert(audio_probe_first_positive != LIB_FALSE && audio_probe_first_negative != LIB_FALSE);
-    assert(audio_probe_second_positive != LIB_FALSE && audio_probe_second_negative != LIB_FALSE);
+    assert(InterlockedCompareExchange(&tones[0].frames, 0, 0) == 512);
+    assert(InterlockedCompareExchange(&tones[1].frames, 0, 0) == 512);
+    assert(tones[0].positive != LIB_FALSE && tones[0].negative != LIB_FALSE);
+    assert(tones[1].positive != LIB_FALSE && tones[1].negative != LIB_FALSE);
 #endif
 
     ppi_snapshot_matrix();

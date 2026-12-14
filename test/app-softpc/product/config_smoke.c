@@ -19,9 +19,9 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size limit,
     (void)path;
     *count = lib_text_length(input);
     assert(*count <= limit);
-    *bytes = lib_allocate(*count + 1u);
+    *bytes = lib_allocate(*count ? *count : 1u);
     assert(*bytes != NULL);
-    lib_memory_copy(*bytes, input, *count + 1u);
+    lib_memory_copy(*bytes, input, *count);
     return LIB_STATUS_OK;
 }
 
@@ -96,5 +96,12 @@ int main(void)
     assert(lib_text_compare(config.printer_output_path, "\xe6\xb5\x8b.bin") == 0);
     assert(app_resolve_image_path(config.floppy_path, path));
     assert(lib_text_compare(config.floppy_path, "C:/\xe6\xb5\x8b\\\xe6\xb5\x8b.img") == 0);
+    input = "floppy=a.img\r\nhard_disk=b.img\nserial_output=c.log\rprinter_output=d.log";
+    assert(app_load_startup_config(path, &config));
+    assert(app_resolve_paths(&config, "C:/test\\disk/softpc.ini"));
+    assert(lib_text_compare(config.floppy_path, "C:/test\\disk/a.img") == 0);
+    assert(lib_text_compare(config.hard_disk_path, "C:/test\\disk/b.img") == 0);
+    assert(lib_text_compare(config.serial_output_path, "C:/test\\disk/c.log") == 0);
+    assert(lib_text_compare(config.printer_output_path, "C:/test\\disk/d.log") == 0);
     return 0;
 }

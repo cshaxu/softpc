@@ -244,3 +244,27 @@ Batch including companion paths: total CCN 1039 to 1026, peak 47 to 40. 5 paths 
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `a2b411dc247fde3a171da083f8bac18d791a4fde6924fc9ee4af232850e7fc9e`.
+
+## P12 files 101 to 110
+
+Seven independent image writers had the same 512-byte sector, signature and exact 1.44 MB file length. The new test-only fixture handles that one format. BOP, FDC and mouse are companion edits. The latter two still supply their original marker or IRQ program, as does the primary sound fixture. The other four callers supply a zero sector. The new header is counted from zero and recorded separately from the 134 admission paths. No production dependency changed.
+
+The VGA driver test passes borrowed frame storage and the same console allocation into each scenario. The padded DIB test still rejects all six malformed headers before consuming damage. Configuration now receives exactly the bytes reported by the test file reader.
+
+Batch including companion paths: total CCN 1078 to 1070, peak 87 to 53. 11 paths edited, 4 companions. One new shared test header consolidates seven writers. No files renamed or removed. Source and test +315/-334. Cumulative CCN 5946 to 5526.
+- `test/app-softpc/fixture_floppy.h` 0/0/0 to 1/1/1.
+- `test/app-softpc/machine/bop_smoke.c` 2/6/5 to 1/5/5.
+- `test/app-softpc/machine/fdc_smoke.c` 18/58/16 to 18/58/16.
+- `test/app-softpc/machine/mouse_smoke.c` 2/10/9 to 2/10/9.
+- `test/app-softpc/machine/printer_smoke.c` 3/5/3 to 2/4/3.
+- `test/app-softpc/machine/serial_smoke.c` 2/6/5 to 1/5/5.
+- `test/app-softpc/machine/sound_smoke.c` 18/73/28 to 18/68/23.
+- `test/app-softpc/machine/vga_frame_smoke.c` 51/680/87 to 54/683/53.
+- `test/app-softpc/product/config_smoke.c` 3/4/2 to 3/5/2.
+- `test/app-softpc/softpc.new/base/ccpu386/bios_access_smoke.c` 4/49/30 to 5/48/28.
+- `test/app-softpc/softpc.new/base/ccpu386/bit_index_smoke.c` 2/32/26 to 2/28/22.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `9538e48d328fa62219135c228383e664ea8a98eedf63ca3cc91b79d58f43f2e6`.

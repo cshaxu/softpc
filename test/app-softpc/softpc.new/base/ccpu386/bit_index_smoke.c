@@ -23,6 +23,7 @@ static lib_i32 bit_case(softpc_machine *machine, lib_u32 operation,
     lib_i64 bit = index % bits;
     lib_u32 target, base, mask, value, source;
     lib_u8 expected[0x10000], program[16] = {0};
+    const lib_u32 displacement_bytes = address32 ? 4u : 2u;
     lib_u32 length = 0;
     lib_bool ok;
     if (bit < 0) { --element; bit += bits; }
@@ -53,17 +54,16 @@ static lib_i32 bit_case(softpc_machine *machine, lib_u32 operation,
     if (address32) program[length++] = 0x67;
     program[length++] = 0x0f; program[length++] = opcodes[operation];
     program[length++] = address32 ? 0x0d : 0x0e; /* [disp], (E)CX */
-    lib_memory_copy(program + length, &base, address32 ? 4 : 2);
-    length += address32 ? 4 : 2;
+    lib_memory_copy(program + length, &base, displacement_bytes);
+    length += displacement_bytes;
     program[length++] = 0xe9;
     program[length] = (lib_u8)(0x100u - length - 2u); program[length + 1] = 0; length += 2;
     lib_memory_copy(c_GetPhyAdd(0x7000), program, length);
     sas_store(0x7100, 0xeb); sas_store(0x7101, 0xfe);
     assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
         0x7100) == SOFTPC_MACHINE_OK);
-    if (operation == 1) value |= mask;
-    if (operation == 2) value &= ~mask;
-    if (operation == 3) value ^= mask;
+    const lib_u32 results[] = {value, value | mask, value & ~mask, value ^ mask};
+    value = results[operation];
     lib_memory_copy(expected + target, &value, width);
     ok = c_getESP() == 0x9000 && (c_getEFLAGS() & 1u) == initial && c_getECX() == source;
     ok = ok && lib_memory_compare(c_GetPhyAdd(0x20000), expected, sizeof(expected)) == 0;

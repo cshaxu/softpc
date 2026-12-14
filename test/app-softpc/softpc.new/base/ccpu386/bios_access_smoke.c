@@ -46,7 +46,14 @@ void __wrap_host_simulate(void)
 
 /* Force only the outer mapping attempt to fallback; the real CPU then reads
    valid memory through the unchanged embedded BIOS, without a mock EAX value. */
-static unsigned verify_fallback_width(softpc_machine *machine)
+static IU32 read_width(IU32 address, unsigned width)
+{
+    if (width == 1) return sas_hw_at(address);
+    if (width == 2) return sas_w_at(address);
+    return sas_dw_at(address);
+}
+
+static unsigned verify_fallback_width(void)
 {
     static const IU32 values[] = { 0x12345678ul, 0xfedcba98ul };
     unsigned pattern, width, failures = 0;
@@ -62,9 +69,7 @@ static unsigned verify_fallback_width(softpc_machine *machine)
         c_setEAX(0xaabbccdd); c_setEDX(0x13572468);
         c_setEBP(0x24681357); c_setEIP(0x1234);
         flush_tlb(); force_fallback = 1;
-        if (width == 1) result = sas_hw_at(0x6100);
-        else if (width == 2) result = sas_w_at(0x6100);
-        else result = sas_dw_at(0x6100);
+        result = read_width(0x6100, width);
         assert(!force_fallback);
         assert(c_getCS() == cs && c_getDS() == ds && c_getEIP() == 0x1234);
         assert(c_getEAX() == 0xaabbccdd && c_getEDX() == 0x13572468 &&
@@ -128,9 +133,7 @@ int main(void)
             else if (width == 2) sas_storew(0x400100, 0xa5a5);
             else sas_storedw(0x400100, 0xa5a5a5a5);
         } else {
-            if (width == 1) result = sas_hw_at(0x400100);
-            else if (width == 2) result = sas_w_at(0x400100);
-            else result = sas_dw_at(0x400100);
+            result = read_width(0x400100, width);
         }
         probing = 0; ++cases;
         if (translations != 1 || requested != (write | (cpl == 3 ? 2 : 0) |
@@ -145,7 +148,7 @@ int main(void)
     }
     c_setVM(0); c_setCPL(0); c_setEFLAGS(original_flags); c_setCR0(original_cr0);
     c_setCR0(original_cr0 | 0x80000001ul);
-    failures += verify_fallback_width(machine);
+    failures += verify_fallback_width();
     c_setCR0(original_cr0);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(options.floppy_path));

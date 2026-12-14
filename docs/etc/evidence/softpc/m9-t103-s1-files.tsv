@@ -88,7 +88,7 @@ order	path	entry	review	current	batch	disposition
 87	test/app-softpc/fixture_midi.c	10/17/5	10/17/5	10/17/5	P10	Memory MIDI sink checks framing and tracks gain. Scripted failures remain local to fault tests.
 88	test/app-softpc/fixture_pcm.c	12/23/6	12/23/6	13/23/5	P10	Use the installed notification for both registration and immediate progress. Keep inactive rejection and zero-length handling.
 89	test/app-softpc/fixture_time.h	2/3/2	2/3/2	2/2/1	P10	Assert clock success. Returning zero repeatedly could leave deadline loops waiting indefinitely.
-90	test/app-softpc/machine/bop_smoke.c	2/6/5	2/6/5	2/6/5	P10	Remove non-null checks implied by exact function identity. Retain dummy presence, unavailable slots and real service invocations.
+90	test/app-softpc/machine/bop_smoke.c	2/6/5	2/6/5	1/5/5	P10	Remove non-null checks implied by exact function identity. Retain dummy presence, unavailable slots and real service invocations.
 91	test/app-softpc/machine/checkpoint_smoke.c	28/206/33	28/207/33	28/201/29	P11	Use explicit branch origins and return opcode data. Keep independent width and fall-through oracles for every CS, operand, address and count combination.
 92	test/app-softpc/machine/device_contract_smoke.c	59/569/47	59/567/47	61/569/40	P11	Separate command DMA edges and delayed-event archive validation from surrounding device tests. Preserve the independent per-lane transfer model.
 93	test/app-softpc/machine/dual_media_smoke.c	2/2/1	2/2/1	2/2/1	P11	Guest boot markers distinguish both simultaneous drives. No conditional fallback.
@@ -99,16 +99,16 @@ order	path	entry	review	current	batch	disposition
 98	test/app-softpc/machine/mouse_smoke.c	2/10/9	2/10/9	2/10/9	P11	Retain register, rate, held button and guest interrupt matrices.
 99	test/app-softpc/machine/partition_image_smoke.c	4/5/2	4/5/2	4/5/2	P11	Independent little-endian MBR and EBR bytes. The guest reads both markers.
 100	test/app-softpc/machine/pit_smoke.c	4/25/12	4/25/12	4/24/11	P11	One heavy polling predicate. Preserve divisor and mode matrix and independent gate signal assertions.
-101	test/app-softpc/machine/printer_smoke.c	3/5/3	-	3/5/3	-	pending
-102	test/app-softpc/machine/serial_smoke.c	2/6/5	-	2/6/5	-	pending
-103	test/app-softpc/machine/snapshot_boundary_smoke.c	3/15/12	-	3/15/12	-	pending
-104	test/app-softpc/machine/sound_smoke.c	18/73/28	-	18/73/28	-	pending
-105	test/app-softpc/machine/vga_frame_smoke.c	51/680/87	-	51/680/87	-	pending
-106	test/app-softpc/product/config_smoke.c	3/4/2	-	3/4/2	-	pending
-107	test/app-softpc/product/extensions_smoke.c	7/24/12	-	7/24/12	-	pending
-108	test/app-softpc/softpc.new/base/ccpu386/bios_access_smoke.c	4/49/30	-	4/49/30	-	pending
-109	test/app-softpc/softpc.new/base/ccpu386/bit_index_smoke.c	2/32/26	-	2/32/26	-	pending
-110	test/app-softpc/softpc.new/base/ccpu386/cpu_profile_smoke.c	19/116/24	-	19/116/24	-	pending
+101	test/app-softpc/machine/printer_smoke.c	3/5/3	3/5/3	2/4/3	P12	Use common floppy writer. Retain port-specific output checks and malformed snapshot rejection.
+102	test/app-softpc/machine/serial_smoke.c	2/6/5	2/6/5	1/5/5	P12	Same shared image contract. Serial replay is separate from native file append.
+103	test/app-softpc/machine/snapshot_boundary_smoke.c	3/15/12	3/15/12	3/15/12	P12	Distinct nested-depth, deadline, changing frequency and timer failure cases. Finishing never restarts the timer.
+104	test/app-softpc/machine/sound_smoke.c	18/73/28	18/73/28	18/68/23	P12	Group speaker prefix state by tone. Preserve atomic completion and DSP sample verification. Delegate disk extent.
+105	test/app-softpc/machine/vga_frame_smoke.c	51/680/87	51/680/87	54/683/53	P12	Isolate font updates, text transitions, attribute selection and padded graphics. Keep the original order, mode loop and physical masks.
+106	test/app-softpc/product/config_smoke.c	3/4/2	3/4/2	3/5/2	P12	Model Storage bytes without a supplied terminator. Verify mixed delimiters and relative resolution of all four paths.
+107	test/app-softpc/product/extensions_smoke.c	7/24/12	7/24/12	7/24/12	P12	Keep separate read/write callbacks and session-state assertions for each command.
+108	test/app-softpc/softpc.new/base/ccpu386/bios_access_smoke.c	4/49/30	4/49/30	5/48/28	P12	One width reader for both normal translation and fallback. Drop unused machine parameter.
+109	test/app-softpc/softpc.new/base/ccpu386/bit_index_smoke.c	2/32/26	2/32/26	2/28/22	P12	One displacement width and four explicit independent expected bit results. Retain signed floor and wrap oracle.
+110	test/app-softpc/softpc.new/base/ccpu386/cpu_profile_smoke.c	19/116/24	19/116/24	19/116/24	P12	Real privilege, TLB replacement, page-tail and wake matrices test distinct CPU profiles. Keep direct hardware interrupt entry.
 111	test/app-softpc/softpc.new/base/ccpu386/tss_debug_smoke.c	10/71/19	-	10/71/19	-	pending
 112	test/app-softpc/softpc.new/base/ccpu386/x87_page_smoke.c	2/64/60	-	2/64/60	-	pending
 113	test/app-softpc/softpc.new/base/ccpu386/x87_span_smoke.c	2/24/22	-	2/24/22	-	pending
@@ -133,3 +133,4 @@ order	path	entry	review	current	batch	disposition
 132	test/integration/app-softpc/sb_midi_native_smoke.c	4/6/2	-	4/6/2	-	pending
 133	test/integration/app-softpc/snapshot_cross_process.cmake	n/a	-	n/a	-	pending
 134	test/integration/app-softpc/snapshot_transaction_smoke.c	17/99/21	-	17/99/21	-	pending
+S1a	test/app-softpc/fixture_floppy.h	0/0/0	0/0/0	1/1/1	P12	Successor shared by seven device fixtures. Owns signature and exact floppy image extent. Each test supplies its own boot sector.
