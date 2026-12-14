@@ -161,27 +161,26 @@ add_test(NAME lib.manifest
     add_test(NAME lib.component-dag
         COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${LIB_ROOT}
             -P "${LIB_ROOT}/verify_component_dependencies.cmake")
-    add_test(NAME lib.component-dag-forbidden-include
+function(lib_reject_dependency name fixture expected)
+    add_test(NAME lib.${name}
         COMMAND "${CMAKE_COMMAND}"
-            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/dag
+            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/${fixture}
             -DLIBRARY_VERIFIER:FILEPATH=${LIB_ROOT}/verify_component_dependencies.cmake
-            "-DLIBRARY_EXPECTED_ERROR:STRING=Forbidden component edge: console-broker -> kvm-window"
+            "-DLIBRARY_EXPECTED_ERROR:STRING=${expected}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/component_dag_forbidden_include_smoke.cmake")
-    add_test(NAME lib.component-dag-relative-include
-        COMMAND "${CMAKE_COMMAND}"
-            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/relative
-            -DLIBRARY_VERIFIER:FILEPATH=${LIB_ROOT}/verify_component_dependencies.cmake
-            "-DLIBRARY_EXPECTED_ERROR:STRING=canonical lib/"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/component_dag_forbidden_include_smoke.cmake")
+endfunction()
+
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base/probe.c"
+    "#include \"lib/unknown/probe.h\"\n")
+lib_reject_dependency(component-dag-forbidden-include dag
+    "Forbidden component edge: console-broker -> kvm-window")
+lib_reject_dependency(component-dag-relative-include relative "canonical lib/")
+lib_reject_dependency(component-dag-unknown-include unknown "Unknown component edge: base -> unknown")
+lib_reject_dependency(component-control-ownership control "Window controls belong to kvm-window")
     add_test(NAME lib.kvm-naming
         COMMAND "${CMAKE_COMMAND}" -DKVM_NAMING_ROOT:PATH=${LIB_ROOT}
             -P "${LIB_ROOT}/verify_kvm_naming.cmake")
-    add_test(NAME lib.component-control-ownership
-        COMMAND "${CMAKE_COMMAND}"
-            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/control
-            -DLIBRARY_VERIFIER:FILEPATH=${LIB_ROOT}/verify_component_dependencies.cmake
-            "-DLIBRARY_EXPECTED_ERROR:STRING=Window controls belong to kvm-window"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/component_dag_forbidden_include_smoke.cmake")
     add_test(NAME lib.kvm-naming-forbidden
         COMMAND "${CMAKE_COMMAND}"
             -DKVM_NAMING_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/naming
@@ -206,6 +205,7 @@ set_tests_properties(
     lib.component-dag
     lib.component-dag-forbidden-include
     lib.component-dag-relative-include
+    lib.component-dag-unknown-include
     lib.kvm-naming
     lib.component-control-ownership
     lib.kvm-naming-forbidden
