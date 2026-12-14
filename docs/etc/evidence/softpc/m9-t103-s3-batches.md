@@ -87,3 +87,16 @@ Groups same/different/SoftPC/peer 2/0/32/0.
 - dma.h types the adaptor getter for nt_sbdsp.c. Peer already declares the pointer return. egaports.h declares the line panning query for gfx_updt.c and nt_ega.c. Keep with the consumers. Both gvi.h copies expand CHAIN2 group spacing while preserving plane bits. ica.h removes DOS EOF for GCC, unnecessary on MSVC.
 
 Passed 184 units and 17 checks. Both publications match c9fe93551d2e07917dc8887c1eb459873bd622f4743beb1dec0d92f732e9af59.
+
+## P4 base/inc/mouse_io.h through base/system/ica.c
+
+Files both/SoftPC/peer 4/4/2. SoftPC 28 (+224/-25), peer 27 (+53/-18).
+Groups same/different/SoftPC/peer 9/3/16/15.
+
+- mouse_io.h stores cursor kind and text location for mouse_io.c restore in the peer. The standalone InPort path has no such owner. sas.h follows the backing memory type at Length_of_M_area. Peer EGA_ROM_END bounds the 32 KiB reservation in nt_umb.c, which standalone lacks.
+- sndblst.h follows the actual SbTerminate definitions (IBOOL versus void). Keep time_t host_time on standalone and long on the peer. tape_io.h strips the DOS EOF byte for GCC like ica.h.
+- keyba.c group 9 agrees on returning input_port_val. Keep the peer input history through held events and prefixes separate from standalone snapshot callback identity. mouse.c initialization prevents stale motion and button state, with an empty-port default for unhandled reads. Test peer reinitialization and caller-provided read defaults before transferring these two changes. ppi.c restores edge history on reset and resume.
+- at_dma.c 10 and 12 are equivalent full-element backward loops for byte and word transfers. Prefer the two compact SoftPC loops on peer review, retaining type size, direction and sub-element termination. Both need channel selection and inclusive wrap arithmetic. The standalone getter supplies sound DMA.
+- ica.c 1–2 and 6 expose initialization sequence and PIC state for resume. Peer 3–4 cancel EOI owners on ICW reset. Standalone AutoInitEoiHook is the only registered device handler and returns immediately for negative counts. Do not import a notification with no effect. Conversely standalone group 5 drops a stale master request. Test the peer pending bit after withdrawal before adopting, since its CCPU host_clear_hw_int body is empty. Keep the public NT interrupt bridge local.
+
+Passed 184 units and 17 checks. Both publications match 4d67329378a58bf0bd9c41840164f313a14655be838f9fee5f79b253a9804997.
