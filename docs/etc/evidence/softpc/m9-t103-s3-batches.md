@@ -58,3 +58,18 @@ Groups same/different/SoftPC/peer 30/7/21/30.
 - c_main.c 1–11, 13–17, 26–27, 31–47 and 50–68 separate standalone checkpoints, dispatch and debug retirement from NT event atomics, waits, hooks and exception unwinding. Keep FRAMES=20 on the standalone jump stack to match the prior NT depth. NT uses its thread stack. Groups 52–53 both consume a stale IRQ without vector dispatch. Group 10 increments an unused-result counter equivalently. Prefix spelling would align text without saving an XP edit. Keep 12, 18–25, 28–30 and 48–49 together for conditional EIP width, operand ordering and pending debug delivery. No joint rollback identified.
 
 Passed 184 units and 17 checks. Both publications match be815dc01500f03714dae80c6a10482e9f335fa6131ee8e42cfa8c8a77f578d9.
+
+## P2 base/ccpu386/c_page.c through base/ccpu386/ntthread.c
+
+Files both/SoftPC/peer 5/3/2. SoftPC 45 (+76/-33), peer 34 (+270/-16).
+Groups same/different/SoftPC/peer 11/4/30/19.
+
+- c_page.c reports original linear addresses, widths and values for normal and split accesses. Moving this down to physical memory loses the guest address. c_tlb.c captures cached translations for standalone resume. Neither service belongs in the NT worker by default.
+- c_tsksw.c group 2 is a peer adoption candidate. SET_DR in peer c_reg.h only assigns. Clearing LOCAL_BRK_ENABLE leaves c_debug.c instruction/data tables stale. Rebuild once with setup_breakpoints, as MOV_DR does. Reproduce T102 S4 P12 local versus global TSS switches on both peer profiles before accepting. Group 3 T-bit delivery already agrees modulo comment.
+- c_xcptn.c needs all five peer brace pairs. XP unconditionally continues even when the protected-mode exception hook declines. Standalone excludes that hook. call.c needs full ESP for the same reason as c_intr.c.
+- ccpusas4.c keeps width-aware physical bounds, CPL checks and VM word/dword results. Peer protected-selector returns fix IU8 truncation in an NT-only branch. External remap and guest range services follow peer ownership. No standalone import.
+- cpu4gen.h has 13 peer signature candidates. Its IUH segment setter and IBOOL flag getter declarations disagree with ISM32 definitions in c_reg.c (unsigned int or int versus long in insignia.h). Match definitions even on ILP32 after checking peer callback types. fpu.c agrees on rounding before CVTFPHI64. Retain XP comment where present.
+- mov.c should converge on SoftPC CR0_VALID_BITS filtering. SPC386 discards WP, so the peer needlessly evicts a warm translation. SPC486 needs the flush. See the warm-map and unchanged-write controls in the T102 S4 record near line 785.
+- ntthread.c completion flags pair with NT exceptional unwinding and frame reuse in c_main.c. Do not introduce this second frame owner on standalone.
+
+Passed 184 units and 17 checks. Both publications match 7b84f70022a3f2b7dd05d76ea5bcda4de7509e237e969029478d751d8ffc7449.
