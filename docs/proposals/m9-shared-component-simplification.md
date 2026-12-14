@@ -112,3 +112,8 @@ independent NTVDM64 cases at 75b18dc47 with SoftPC dae0d50a. Cover right
 Control, tall text, wide graphics, allocation failure and reuse, and
 invalid Window options in existing units. Inspect fixed-width type
 enforcement separately. Defer synchronous freeze and its tests.
+
+P2 enforces scalar.h as the sole owner of raw fixed-width, least, fast,
+pointer-width and maximum-width integer type names in shared C sources,
+headers and tests. Reuse the production and test boundary scans. Verify
+pointer conversions and both accepted and rejected spellings.

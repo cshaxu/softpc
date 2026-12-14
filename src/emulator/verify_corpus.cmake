@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_fixed_scalars.cmake")
 if(NOT DEFINED EMULATOR_ROOT)
     set(EMULATOR_ROOT "${CMAKE_CURRENT_LIST_DIR}")
 endif()
@@ -31,6 +32,7 @@ foreach(path IN LISTS paths)
         message(FATAL_ERROR "Unknown Emulator component: ${path}")
     endif()
     file(READ "${EMULATOR_ROOT}/${path}" source)
+    check_fixed_scalars("${path}" "${source}")
     # Assembly text legitimately contains DWORD; inspect tokens, not literals.
     string(REGEX REPLACE "\"[^\"]*\"" "" tokens "${source}")
     string(REGEX REPLACE "/\\*([^*]|\\*+[^*/])*\\*+/" "" tokens "${tokens}")

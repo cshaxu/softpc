@@ -14,6 +14,8 @@ function(reject source build expected)
         message(FATAL_ERROR "Expected rejection ${expected}, got ${result}: ${output}${error}")
     endif()
 endfunction()
+string(CONCAT raw "uint" "32_t")
+reject("${raw} value;" "" "Raw scalar ${raw}")
 reject("#include <windows.h>\n" "" "Noncanonical")
 reject("void *pointer = NULL;\n" "" "Raw CRT vocabulary")
 foreach(header IN ITEMS assert limits stddef stdint stdio stdlib string stdarg

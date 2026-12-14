@@ -9,10 +9,10 @@
 #define lib_process_exit_immediate _Exit
 
 static inline lib_uptr lib_pointer_to_uptr(const void *pointer)
-{ return (lib_uptr)(uintptr_t)pointer; }
+{ return (lib_uptr)pointer; }
 
 static inline void *lib_uptr_to_pointer(lib_uptr value)
-{ return (void *)(uintptr_t)value; }
+{ return (void *)value; }
 
 /* Cross-platform C runtime vocabulary.  These functions deliberately expose
  * no platform handle, product state, or I/O policy. */

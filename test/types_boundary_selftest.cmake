@@ -4,7 +4,11 @@ endif()
 set(probe "${TEST_WORK_DIR}/types-boundary-probe")
 file(MAKE_DIRECTORY "${probe}")
 function(check_source source expected)
-    file(WRITE "${probe}/probe.c" "${source}\n")
+    set(path "${probe}/probe.c")
+    if(ARGC GREATER 2)
+        set(path "${probe}/${ARGV2}")
+    endif()
+    file(WRITE "${path}" "${source}\n")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOTS=${probe}"
         -P "${CMAKE_CURRENT_LIST_DIR}/verify_types_boundary.cmake"
         RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
@@ -17,6 +21,13 @@ function(check_source source expected)
     endif()
 endfunction()
 
+foreach(suffix IN ITEMS 8 16 32 64 _least32 _fast16 ptr max)
+    set(raw "uint${suffix}_t")
+    check_source("${raw} value;" "Raw scalar ${raw}")
+endforeach()
+check_source("const char *s = \"// ${raw}\"; /* ${raw} */ lib_uptr my_${raw};" "")
+check_source("const char *s = \"//\"; ${raw} value;" "Raw scalar ${raw}" "fixtures/scalar.h")
+file(REMOVE "${probe}/fixtures/scalar.h")
 foreach(type IN ITEMS LONG LONGLONG LPCWSTR SIZE_T SHORT PCONSOLE_SCREEN_BUFFER_INFO
         PCONSOLE_SCREEN_BUFFER_INFOEX PINPUT_RECORD PRAWINPUTDEVICE PUINT
         PCRAWINPUTDEVICE PSMALL_RECT SC_SIZE SC_MOVE SC_KEYMENU)
