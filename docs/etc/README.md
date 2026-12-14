@@ -8,10 +8,10 @@ active work, current architecture, rules, or queue order.
 | `evidence/` | The creating task; reproducible audits, verification notes, and retained migration ledgers. | Retain while linked history/current design needs it; promote a current decision into `design/` or `rules/`, or retire it through an admitted task. |
 | [BIOS large-HDD experiment](evidence/softpc/bios-large-hdd-experiment.md) | Historical CHS prototype and verification limits. | Superseded for BIOS CHS by [P138](evidence/softpc/m9-t102-s4-rounds.md#round-138-bios-chs). |
 | [T104 Lib review](evidence/softpc/m9-t104-s1.md) | Ordered file decisions and batch qualification. | Retain with T104. |
-| [T104 x86-ibmpc review](evidence/softpc/m9-t104-s5.md) | Ordered file decisions and batch qualification. | Retain with T104. |
-| [T104 x86-debug review](evidence/softpc/m9-t104-s4.md) | Ordered file decisions and batch qualification. | Retain with T104. |
-| [T104 lib review](evidence/softpc/m9-t104-s3.md) | Ordered file decisions and batch qualification. | Retain with T104. |
 | [T104 emulator review](evidence/softpc/m9-t104-s2.md) | Ordered file decisions and batch qualification. | Retain with T104. |
+| [T104 Lib internal layering review](evidence/softpc/m9-t104-s3.md) | Ordered file decisions and batch qualification. | Retain with T104. |
+| [T104 x86-debug review](evidence/softpc/m9-t104-s4.md) | Ordered file decisions and batch qualification. | Retain with T104. |
+| [T104 x86-ibmpc review](evidence/softpc/m9-t104-s5.md) | Ordered file decisions and batch qualification. | Retain with T104. |
 | `evidence/softpc/m9-t103-s1-*` | T103 S1 file order, structural review and delivery evidence. | Update through S1, retain with T103. |
 | `evidence/softpc/m9-t103-s2-*` | T103 S2 file order, structural review and delivery evidence. | Update through S2, retain with T103. |
 | `evidence/softpc/m9-t103-s3-*` | T103 S3 mirror identities, XP coordinates and comparison decisions. | Update through S3, retain with T103. |
