@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { cleanBuild } from '../Clean-Build.mjs';
 
-const root = mkdtempSync(join(tmpdir(), 'softpc-cleanup-'));
+const buildRoot = fileURLToPath(new URL('../../build/', import.meta.url));
+mkdirSync(buildRoot, { recursive: true });
+const root = mkdtempSync(join(buildRoot, 'softpc-cleanup-'));
 const build = join(root, 'build');
 const scratch = join(build, 'scratch with spaces');
 const sentinel = join(build, 'first', 'sentinel');
@@ -23,7 +25,10 @@ try {
 
     for (const unsafe of ['.ninja', '.CCACHE', '../assets', '.', '...', 'stale.',
         '.ninja/child', 'scratch with spaces']) assert.throws(() => run(...apply, unsafe), /exact/);
-    assert.throws(() => run('--apply', 'first'), /quiescent/);
+    for (const args of [['--apply', 'first'], ['--quiescent', 'first'], apply,
+        ['--check', 'first'], ['--check', ...apply, 'first']])
+        assert.throws(() => run(...args), /quiescent/);
+    assert.ok(existsSync(sentinel));
     assert.throws(() => run('--check'), /residue|remain/);
     run('first');
     assert.ok(existsSync(sentinel));

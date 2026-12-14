@@ -59,3 +59,9 @@ No file splits or merges. Two integration tests now consume the existing floppy 
 No files split or merged. One process runner owns Git exit handling and buffer settings. Template, NTVDM64 peer and fixed XP selected reports compared byte-for-byte before and after. Selected SHA-256 067F57C63BA5BF4B93CAE79663B0E0D2973ABA20E7D2C00428B702C9CD2260F1 covers 479 paths, 84 differing, 824 raw U0 and 5919 lines. No change to the effective projection. Shared root checks remain read-only.
 
 89/14 to 89/12 CCN, 1 file changed, 28 insertions(+), 19 deletions(-). Tests 184/15/17. SHA-256 `fc62670942e39efac463634aa29b1b1dc51637b2e480ccdbd3359bb32c033d70`.
+
+## P9
+
+No files split or merged. Cleanup separates options and exact-name selection from execution. Preflight still precedes every removal. The self-test now creates its disposable repository under build regardless of system temp settings. The documentation checker uses one maximum-identifier implementation.
+
+68/34 to 68/13 CCN, 3 files changed, 33 insertions(+), 32 deletions(-). Tests 184/15/17. SHA-256 `29e556b6a65c81aa43b7b9269d09a7bf3394f824148d4a358c5ff5e8640bb637`.

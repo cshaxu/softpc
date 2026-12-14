@@ -36,7 +36,7 @@ existing projection and the single-owner architecture. See the
 
 S1 review progress through [P15](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 134/134 files plus one new test header. All 15 batches qualified. [Final reconciliation](../etc/evidence/softpc/m9-t103-s1-batches.md#final-reconciliation-against-6bee2520) records production and test CCN, code size and ownership changes.
 
-S2 review progress through [P8](../etc/evidence/softpc/m9-t103-s2-batches.md#p8) covers 80/109 [paths](../etc/evidence/softpc/m9-t103-s2-files.tsv).
+S2 review progress through [P9](../etc/evidence/softpc/m9-t103-s2-batches.md#p9) covers 90/109 [paths](../etc/evidence/softpc/m9-t103-s2-files.tsv).
 
 ## Recent M9 Closures
 

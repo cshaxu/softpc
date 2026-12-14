@@ -33,7 +33,7 @@ function preflight(location, entry) {
     for (const child of directoryEntries(location)) preflight(join(location, child.name), child);
 }
 
-export function cleanBuild(repository, args, report = console.log) {
+function parseOptions(args) {
     const flags = new Set();
     const names = [];
     for (const arg of args) {
@@ -46,11 +46,25 @@ export function cleanBuild(repository, args, report = console.log) {
     }
     const apply = flags.has('--apply');
     const check = flags.has('--check');
-    if ((apply && (!flags.has('--quiescent') || names.length === 0)) ||
-        (check && (names.length || flags.size !== 1)) ||
-        (!apply && flags.has('--quiescent')))
+    if (apply !== flags.has('--quiescent') || (apply && !names.length) ||
+        (check && (names.length || apply)))
         throw new Error('Use --check, exact child names for preview, or --apply --quiescent with exact names');
+    return { names, apply, check };
+}
 
+function selectTargets(disposable, names) {
+    const key = windows ? name => name.toLowerCase() : name => name;
+    const targets = [];
+    for (const name of new Set(names.map(key))) {
+        const matches = disposable.filter(entry => key(entry.name) === name);
+        if (matches.length > 1) throw new Error('Ambiguous build child: ' + name);
+        if (matches.length) targets.push(matches[0]);
+    }
+    return targets;
+}
+
+export function cleanBuild(repository, args, report = console.log) {
+    const { names, apply, check } = parseOptions(args);
     const rootEntries = directoryEntries(repository);
     const buildEntry = rootEntries.find(entry => entry.name === 'build') ??
         (windows ? rootEntries.find(entry => entry.name.toLowerCase() === 'build') : undefined);
@@ -70,22 +84,16 @@ export function cleanBuild(repository, args, report = console.log) {
         for (const entry of disposable) report(entry.name);
         return;
     }
-    const key = windows ? name => name.toLowerCase() : name => name;
-    const targets = [];
-    for (const name of new Set(names.map(key))) {
-        const matches = disposable.filter(entry => key(entry.name) === name);
-        if (matches.length > 1) throw new Error('Ambiguous build child: ' + name);
-        if (matches.length) targets.push(matches[0]);
-    }
-    for (const entry of targets) {
+    const targets = selectTargets(disposable, names);
+    const locations = targets.map(entry => {
         const location = join(build, entry.name);
         preflight(location, entry);
         if (entry.name.toLowerCase() === 'output' && lstatSync(location).isDirectory() &&
             readdirSync(location).some(name => name.toLowerCase() === 'softpc.ini'))
             throw new Error('User configuration must be relocated by its owner: ' + location);
-    }
-    for (const entry of targets) {
-        const location = join(build, entry.name);
+        return location;
+    });
+    for (const location of locations) {
         if (apply) rmSync(location, { recursive: true });
         report((apply ? 'Removed disposable generated work: ' : 'Would remove: ') + location);
     }
