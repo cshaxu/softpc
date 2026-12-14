@@ -126,3 +126,17 @@ Groups same/different/SoftPC/peer 28/1/17/7.
 - cfpu_def.h agrees on fixed-width fields and high words. host_def.h removes different feature selections for the two environments. Do not equate the standalone NTVDM exclusion with the peer CPU style. nt_graph.h matches the panning painter ABI and nt_sb.h the standalone status and save interfaces.
 
 Passed 184 units and 17 checks. Both publications match 0f44c235a13983b9e17b1273068df32c13ced877d494807e477b1306e9254fea.
+
+## P7 host/src/nt_cga.c through host/src/nt_sbmxr.c
+
+Files both/SoftPC/peer 7/3/0. SoftPC 161 (+768/-891), peer 70 (+443/-214).
+Groups same/different/SoftPC/peer 23/19/117/25.
+
+- nt_cga.c shares CHAIN2 addressing and alternating 1/7 advances. Both copy cells rather than a packed row. Keep standalone text preparation and the removed surplus macro argument (XP 486) for GCC. nt_ega.c and nt_munge.c carry clipping and panned group reads together. Test the peer with a partial final group and split panning before transferring either.
+- nt_graph.c 17–18 produce the same six-bit times four and eight-bit identity mapping. Prefer a single scale per palette pass if peer DAC width is stable during the pass. Presentation begin/end, stream suppression, palette delivery and text configuration belong to different console owners. nt_keycd.c agrees on bounds before both Scan-1 table reads. NT includes follow the compile environment.
+- nt_sb.c uses standalone device and snapshot lifetime. nt_sbdsp.c agrees on direction-aware DMA progress, transfer length and virtual increments even where their placement differs (34, 58–61, 67). Retain completion scheduling with the respective PCM owner. Do not import thread guards into single-owner playback. Auto registration uses IRQ 5 and stop, reset, single mode and restore preparation release the hook. A competing owner is not a standalone production path. Groups 39, 51 and 53 write one byte. Compare peer mapping callbacks before preferring sas_PW8.
+- nt_sbdsp.c 55 is a real comment difference. Both handlers reject negative CallCount. SoftPC retains the incorrect XP “not use” note. Prefer explaining the cancellation in the ledger and restoring the peer comment only if peer documentation policy permits. No change to the guard.
+- nt_sbfm.c checks NT service success on the peer, with standalone headers supplied separately. nt_sbmid.c 29 aligns and wraps the peer queue. Standalone submits messages directly and restores notes, with no corresponding circular cursor.
+- nt_sbmxr.c keeps voice and MIDI under one standalone gain helper. Enumerating 8 master steps by 4 voice and 8 MIDI steps found zero mismatches between explicit zero handling and the unsigned 32-bit product divided by 65535 then narrowed to 16 bits. No correctness reason to copy the peer branch. Apply mixer updates at the local device boundary.
+
+Passed 184 units and 17 checks. Both publications match 3d5ddd60c59e39c8fba16657e6a0a638470e37930e82d963d807e4e227195d7b.
