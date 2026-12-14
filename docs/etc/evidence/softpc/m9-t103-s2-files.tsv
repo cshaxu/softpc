@@ -69,3 +69,13 @@ P	Path	Before	After	Disposition
 7	test/lib/integration/console_broker_display_smoke.c	21/96/27	21/96/27	Lib-owned. Read-only review of scroll, clipping, resize and restore failure cases.
 7	test/lib/integration/kvm_window_modal_smoke.c	8/41/18	8/41/18	Lib-owned. Both modal loop kinds and all sizing edges exercise native callbacks.
 7	test/lib/integration/kvm_window_retirement_smoke.c	27/93/22	27/93/22	Lib-owned. Numeric retirement scenarios could be named upstream. Preserve independent failure injections.
+8	test/lib/integration/native_midi_output_smoke.c	1/4/4	1/4/4	Lib-owned. Unsupported capability must not be counted as playback.
+8	test/register.cmake	D6	D6	Shared test registration matches NXVM. Preserve owner labels and assertion flags.
+8	test/registration_selftest.cmake	D10	D10	Shared registration negative fixture matches NXVM. Preserve label omission failures.
+8	test/test_boundaries_selftest.cmake	D8	D8	Shared boundary negatives must distinguish layer and local implementation violations.
+8	test/types_boundary_selftest.cmake	D7	D7	Shared type negatives distinguish raw constants and direct platform calls.
+8	test/verify_manifest.cmake	D17	D17	Shared manifest verifier matches NXVM. Preserve ordering and byte identity.
+8	test/verify_test_boundaries.cmake	D26	D26	Keep the four-layer dependency order separate from same-owner directory checks.
+8	test/verify_types_boundary.cmake	D10	D10	Shared test type gate checks calls, headers and tokens separately.
+8	tools/Audit-MirrorDiff.mjs	22/85/14	25/85/12	Share Git invocation, diff flags, tracked paths and template union while preserving binary and text encodings.
+8	tools/Build.cmd	D10	D10	Build entry separates invalid arguments, missing tools and nonzero tool results. Preserve working directory and exit code.

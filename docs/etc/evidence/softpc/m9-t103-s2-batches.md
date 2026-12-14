@@ -53,3 +53,9 @@ No file moves or merges. The inactive monitor phase shares provider context with
 No file splits or merges. Two integration tests now consume the existing floppy fixture. The shutdown suite closes all four cases with one file removal. Mode waits use the frame already owned by the prompt roundtrip and still require a newer publication. Three shared native tests reviewed read-only.
 
 469/27 to 456/27 CCN, 5 files changed, 31 insertions(+), 65 deletions(-). Tests 184/15/17. SHA-256 `94f7abdc0ec13857361d54d6476c7a272ead3624ff245e882cd41e579d39dde9`.
+
+## P8
+
+No files split or merged. One process runner owns Git exit handling and buffer settings. Template, NTVDM64 peer and fixed XP selected reports compared byte-for-byte before and after. Selected SHA-256 067F57C63BA5BF4B93CAE79663B0E0D2973ABA20E7D2C00428B702C9CD2260F1 covers 479 paths, 84 differing, 824 raw U0 and 5919 lines. No change to the effective projection. Shared root checks remain read-only.
+
+89/14 to 89/12 CCN, 1 file changed, 28 insertions(+), 19 deletions(-). Tests 184/15/17. SHA-256 `fc62670942e39efac463634aa29b1b1dc51637b2e480ccdbd3359bb32c033d70`.

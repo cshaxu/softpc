@@ -8,11 +8,11 @@ import { selectedBodies } from './mirror-projection.mjs';
 
 const prefix = 'src/app-softpc/softpc.new/';
 
-function git(args, allowDifference = false, encoding = 'utf8') {
-    const result = spawnSync('git', args, { encoding, maxBuffer: 32 * 1024 * 1024 });
+function git(args, { allowDifference, ...options } = {}) {
+    const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...options });
     if (result.error) throw result.error;
     if (result.status !== 0 && !(allowDifference && result.status === 1))
-        throw new Error('Git failed: ' + args.join(' ') + '\n' + result.stderr.trim());
+        throw new Error('Git failed: ' + args.join(' ') + '\n' + result.stderr.toString().trim());
     return result.stdout;
 }
 
@@ -29,12 +29,16 @@ function hash(bytes) {
     return createHash('sha256').update(bytes).digest('hex').toUpperCase();
 }
 
-function compareDiff(original, current, ignoreTrailing, context = 3) {
-    const counts = { added: 0, deleted: 0, hunks: [] };
+function diffText(original, current, context, ignoreTrailing, encoding) {
     const args = ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false',
         'diff', '--no-index', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--unified=' + context];
     if (ignoreTrailing) args.push('--ignore-space-at-eol');
-    for (const line of git([...args, '--', original, current], true).split('\n')) {
+    return git([...args, '--', original, current], { allowDifference: true, encoding });
+}
+
+function compareDiff(original, current, ignoreTrailing, context = 3) {
+    const counts = { added: 0, deleted: 0, hunks: [] };
+    for (const line of diffText(original, current, context, ignoreTrailing, 'utf8').split('\n')) {
         if (line.startsWith('Binary files ')) throw new Error('Binary difference: ' + current);
         if (line.startsWith('@@ ')) counts.hunks.push(line);
         else if (counts.hunks.length) {
@@ -51,6 +55,14 @@ function* originalFiles(root, relative = '') {
         if (lstatSync(join(root, next)).isDirectory()) yield* originalFiles(root, next);
         else yield next;
     }
+}
+
+function mirrorPaths(repo) {
+    return git(['-C', repo, 'ls-files', '-z', '--', prefix]).split('\0').filter(Boolean);
+}
+
+function templatePaths(left, right) {
+    return [...new Set([...originalFiles(left), ...originalFiles(right)])].sort();
 }
 
 function templateAudit(repo, peer) {
@@ -71,7 +83,7 @@ function templateAudit(repo, peer) {
         reference = join(peer, base, 'new');
     }
     const total = { added: 0, deleted: 0, U0: 0, U3: 0 };
-    const paths = [...new Set([...files(reference), ...files(current)])].sort();
+    const paths = templatePaths(reference, current);
     const rows = paths.map(path => {
         const left = join(reference, path), right = join(current, path);
         const a = readPeer(left), b = readPeer(right);
@@ -98,7 +110,7 @@ function templateAudit(repo, peer) {
 }
 
 function audit(repo, originalRoot) {
-    const paths = git(['-C', repo, 'ls-files', '-z', '--', prefix]).split('\0').filter(Boolean);
+    const paths = mirrorPaths(repo);
     const files = paths.map(path => {
         const relative = path.slice(prefix.length);
         const current = join(repo, path);
@@ -144,13 +156,11 @@ function selectedAudit(repo, originalRepo, work) {
     if (!inside || inside.startsWith('..') || isAbsolute(inside) ||
         ['.ninja', '.ccache'].includes(inside.split(/[\\/]/)[0]))
         throw new Error('Use an existing disposable directory under build');
-    const paths = git(['-C', repo, 'ls-files', '-z', '--', prefix]).split('\0').filter(Boolean);
+    const paths = mirrorPaths(repo);
     const identities = paths.map(path => revision + ':Source/XPSP1/NT/base/mvdm/softpc.new/' + path.slice(prefix.length));
-    const batch = spawnSync('git', ['-C', originalRepo, 'cat-file', '--batch'], {
-        input: identities.join('\n') + '\n', maxBuffer: 64 * 1024 * 1024
+    const batch = git(['-C', originalRepo, 'cat-file', '--batch'], {
+        input: identities.join('\n') + '\n', encoding: null, maxBuffer: 64 * 1024 * 1024
     });
-    if (batch.error) throw batch.error;
-    if (batch.status !== 0) throw new Error(batch.stderr.toString());
     let offset = 0;
     const files = [], left = join(scratch, 'mirror-original'), right = join(scratch, 'mirror-current');
     function compare(path, original, current, projection = null, blob = null) {
@@ -160,8 +170,7 @@ function selectedAudit(repo, originalRepo, work) {
             current_sha256: hash(current), added: 0, deleted: 0, U3: 0, points: [] };
         if (!a.equals(b)) {
             writeFileSync(left, a); writeFileSync(right, b);
-            const diff = git(['-c', 'core.autocrlf=false', 'diff', '--no-index', '--no-ext-diff',
-                '--no-textconv', '--no-renames', '--no-color', '-U0', '--', left, right], true, 'latin1');
+            const diff = diffText(left, right, 0, false, 'latin1');
             for (const hunk of diff.split(/(?=^@@ )/m).slice(1)) {
                 const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@[^\n]*\n/.exec(hunk);
                 if (!match) throw new Error('Invalid hunk: ' + path);
@@ -180,18 +189,18 @@ function selectedAudit(repo, originalRepo, work) {
         files.push(row);
     }
     for (const path of paths) {
-        const end = batch.stdout.indexOf(10, offset);
-        const header = batch.stdout.subarray(offset, end).toString().split(' ');
+        const end = batch.indexOf(10, offset);
+        const header = batch.subarray(offset, end).toString().split(' ');
         if (header[1] !== 'blob') throw new Error('Missing pinned blob: ' + path);
         const size = Number(header[2]);
-        const original = batch.stdout.subarray(end + 1, end + 1 + size);
+        const original = batch.subarray(end + 1, end + 1 + size);
         offset = end + size + 2;
         const current = readFileSync(join(repo, path));
         compare(path.slice(prefix.length), original, current,
             selectedBodies(original.toString('latin1'), current.toString('latin1')), header[0]);
     }
     const base = join(repo, 'src/mvdm-templates');
-    const units = [...new Set([...originalFiles(join(base, 'original')), ...originalFiles(join(base, 'new'))])].sort();
+    const units = templatePaths(join(base, 'original'), join(base, 'new'));
     for (const path of units) compare('templates/' + path,
         readPeer(join(base, 'original', path)) ?? Buffer.alloc(0), readPeer(join(base, 'new', path)) ?? Buffer.alloc(0));
     const totals = { paths: files.length, different: 0, U0: 0, U3: 0, added: 0, deleted: 0 };
