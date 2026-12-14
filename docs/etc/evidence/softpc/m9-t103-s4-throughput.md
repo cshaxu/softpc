@@ -229,3 +229,71 @@ The older timestamp was rejected. All 184 units, 15 integrations and
 17 checks passed. Both published EXEs match SHA-256
 `4e3f1c2cf548c613ad9f8cac0f817fbf5b18bbb013165167e4953f3bd721efee`.
 Both INIs, three snapshots and the Windows 95 base retained their hashes.
+
+## P5 masked interrupt decision
+
+Keep P4 production code. A pending hardware IRQ with IF clear suppresses
+CCPU quick mode. It also makes the CPU fetch the next instruction from
+the current mapping. Removing that work is observable.
+
+Use P4 (3ff98873) cached x86 objects and private CCPU links. Both
+profiles reproduce late acknowledgement when simply extending XP's
+condition. STI goes directly to NEXT_INST and can leave quick_mode set.
+Recomputing the boolean at fetch fixes that case. Check NOP, STI followed
+by NOP, POPF and IRET with the existing PIC wrapper at the expected IP.
+The NOP case also covers -1, 0 and 255 acknowledgements.
+
+Even with the boolean recomputed, a sequential fetch executed INC BX
+instead of DEC BX after switching CR3, invalidating the code translation
+with INVLPG (486), or wrapping 16-bit IP in a non-page-aligned segment.
+The isolated probes map 7000h to 8000h for the next instruction and
+distinguish physical 10100h from 100h for IP wrap. P4 returned FFFFh
+and the relaxed version returned 1. The retained regression starts at
+0710:FFFF with IF clear and INTR asserted. Wrapped fetch finds STI and
+NOP, sequential fetch finds CLI and NOP. Require one acknowledgement
+at IP 2 and a cleared pending bit. Both profiles pass P4 and reject both
+unsafe variants. The fixture grows from 503 to 522 lines and 116 to
+119 total CCN, peak 24 unchanged. No production CCN or size change.
+
+For the controlled comparisons use P3's equal-work protocol with a fixed
+logical processor and all six orders per group. Assert INTR through
+host_set_hw_int at marker zero for CLI. Compare only matched marker
+intervals with the requested IRQ state on both ends. All 24 measured
+intervals per cell qualified. Discard a preliminary mismatched baseline
+link that ran an overlay probe instead of the timed floppy. Require five
+completed batches before accepting a timing run.
+
+Both corrected variants pass the isolated CPU controls. Fetch goes
+through RESUME_FETCH when the masked IRQ is present. Clear forces slow
+execution at MOV CR, INVLPG and IP wrap. Two other experiments leave
+XP unchanged and add platform.c alone or with lifecycle.c to P4 LTO.
+Each group of two candidates and its own control ran 216 times across
+both CPUs, three bodies and two interrupt states. Median paired throughput
+changes in percent follow, in register / RAM / VGA order.
+
+| Candidate | CPU | CLI with IRQ | STI |
+| --- | --- | --- | --- |
+| Fetch | 486 | +1.9 / +6.9 / +7.9 | -1.4 / -0.6 / -7.3 |
+| Clear | 486 | +35.3 / +33.2 / +33.5 | -9.4 / -4.5 / -5.0 |
+| Fetch | 386 | +7.8 / +12.4 / +0.3 | -10.5 / -2.3 / +6.7 |
+| Clear | 386 | +36.8 / +37.0 / +27.2 | +5.6 / -8.4 / -4.5 |
+| Platform | 486 | -9.8 / -0.5 / +5.4 | -7.8 / +2.9 / +10.0 |
+| Both | 486 | +3.9 / +3.9 / -0.2 | -2.6 / -1.8 / +14.6 |
+| Platform | 386 | -6.5 / -4.1 / +2.0 | -0.8 / -1.3 / -0.9 |
+| Both | 386 | +6.2 / -0.3 / -3.3 | +2.1 / -1.0 / -3.8 |
+
+Clear lost 10.9% register work per thread cycle with STI on SPC486.
+A 45 s P4 Windows 95 overlay sample with 48 MiB counted 1509179 of
+555646481 instruction starts with only masked INTR (0.27%). A relaxed
+instrumented trial dropped out of paging and graphics twice across three
+starts, once stopping at CS base 6DF0h and IP 72Ch. Subsequent short
+runs including uninstrumented controls also progressed normally. No
+specific cause established for the intermittent guest symptom. The
+isolated correctness failures and common-path costs independently rule
+out deployment. Keep the XP ledger at 818 effective sites and 4952 lines.
+
+Full cached x86 build and unchanged rebuild passed. The older timestamp
+was rejected. All 184 unit tests, 15 integrations and 17 checks passed.
+Both publications match SHA-256
+`cdcfed233a0e164d347c948fd3f2ef3edc8160840a3ed19531e7e3fec532173c`.
+Both INIs, the three snapshots and the Windows 95 base kept their hashes.

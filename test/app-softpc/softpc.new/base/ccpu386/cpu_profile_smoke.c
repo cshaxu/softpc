@@ -33,7 +33,7 @@ extern ISM32 __real_ica_intack(IU32 *hook);
 extern void __real_do_intrupt(IU16 vector, IBOOL privilege, IBOOL error, IU16 code);
 static jmp_buf page_fault;
 static int checking_page, checking_ack, ack, dispatched, failures;
-static lib_u32 ack_count, dispatch_count;
+static lib_u32 ack_count, dispatch_count, ack_ip;
 static IU16 fault_error;
 #ifdef SPC486
 enum { profile486 = 1 };
@@ -53,6 +53,7 @@ void __wrap_PF(IU16 error, IU16 code)
 ISM32 __wrap_ica_intack(IU32 *hook)
 {
     if (checking_ack != 1) return __real_ica_intack(hook);
+    ack_ip = c_getEIP();
     ++ack_count;
     *hook = 0;
     return ack;
@@ -414,6 +415,23 @@ static void trace_retirement(softpc_machine *machine)
     }
 }
 
+static void masked_irq(softpc_machine *machine)
+{
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(c_setCS(0x710) == 0);
+    c_setEIP(0xffff); c_setEFLAGS(2);
+    /* NOP wraps IP to zero. Only the wrapped stream enables interrupts. */
+    *c_GetPhyAdd(0x170ff) = 0x90;
+    sas_storew(0x17100, 0x90fa); /* CLI, NOP */
+    sas_storew(0x7100, 0x90fb);  /* STI, NOP */
+    ack = -1; ack_count = 0; checking_ack = 1;
+    host_set_hw_int();
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 3) == SOFTPC_MACHINE_OK);
+    checking_ack = 0;
+    CHECK(ack_count == 1 && ack_ip == 2);
+    CHECK(c_getEIP() == 2 && (cpu_interrupt_map & 1u) == 0);
+}
+
 static void hardware_acknowledgement(softpc_machine *machine)
 {
     /* INTR occupies bit 0 in the CCPU pending map. */
@@ -494,6 +512,7 @@ int main(void)
     npx_acknowledgement();
     instruction_wake(machine);
     trace_retirement(machine);
+    masked_irq(machine);
     hardware_acknowledgement(machine);
     video_reentry_capacity(machine);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);

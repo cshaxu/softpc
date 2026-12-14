@@ -76,6 +76,10 @@ P3 and a narrow link-time optimization of the three translation units.
 Verify instruction-boundary wake behavior independently of inlining.
 Report source size, decision counts and equal-work throughput together.
 
+P5 tests masked IRQ quick execution against normal throughput and
+instruction fetch after map changes and IP wrap. Keep the original
+dispatch when no candidate passes both correctness and performance.
+
 ## Later performance questions and acceptance
 
 Follow an operation from its producer to its final consumer. Identify who
