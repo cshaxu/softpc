@@ -114,6 +114,14 @@ if(WIN32)
     shared_register_test(lib base/win32/sync base)
     shared_register_test(lib kvm-base/kvm_keyboard_lifetime kvm-base)
     shared_register_test(lib kvm-console/win32/console_keyboard_lifetime kvm-console)
+    add_library(kvm-test-keyboard OBJECT kvm-base/keyboard_layout.c "${LIB_ROOT}/kvm-base/input.c")
+    target_link_libraries(kvm-test-keyboard PRIVATE kvm-base)
+    target_compile_definitions(kvm-test-keyboard PRIVATE base_keyboard_map_scalar=test_keyboard_map_scalar)
+    foreach(target IN ITEMS lib-test-kvm-base-kvm_keyboard_lifetime
+            lib-test-kvm-console-win32-console_keyboard_lifetime
+            lib-test-kvm-window-win32-window_keyboard_lifetime)
+        target_sources(${target} PRIVATE $<TARGET_OBJECTS:kvm-test-keyboard>)
+    endforeach()
     foreach(probe IN ITEMS kvm-console/win32/kvm_shutdown_failure kvm-window/win32/kvm_window_capture_contract
             audio/pcm/stream console-broker/win32/console_broker_cancel)
         string(REPLACE "/" "-" target "lib-test-${probe}")

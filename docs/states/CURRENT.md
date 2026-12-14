@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T104 S3 lib active. [Ordered review](../etc/evidence/softpc/m9-t104-s3.md) covers 149/201 paths.
+M9 T104 S3 lib active. [Ordered review](../etc/evidence/softpc/m9-t104-s3.md) covers 201/201 paths.
 
 ## M9 T104 S3 Packet
 
