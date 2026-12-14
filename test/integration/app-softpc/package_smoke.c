@@ -68,6 +68,12 @@ static int resolve_package_value(const char *value, char *resolved,
     return length > 0 && (lib_size)length < capacity;
 }
 
+static int package_media_exists(const char *path)
+{
+    return is_below(path, SOFTPC_PACKAGE_MEDIA_DIRECTORY) &&
+        GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+}
+
 static int verify_fixed_ini(void)
 {
     char ini_path[MAX_PATH];
@@ -82,11 +88,12 @@ static int verify_fixed_ini(void)
     file = fopen(ini_path, "r");
     if (file == NULL) return 0;
     while (fgets(line, sizeof(line), file) != NULL) {
-        char *equals = lib_text_find_character(line, '=');
+        char *equals;
         char *key;
         char *value;
         char *comment = lib_text_find_character(line, ';');
         if (comment != NULL) *comment = '\0';
+        equals = lib_text_find_character(line, '=');
         if (equals == NULL) continue;
         *equals = '\0';
         key = trim(line);
@@ -109,12 +116,8 @@ static int verify_fixed_ini(void)
        floppy plus hard disk.  The user-owned adjacent INI therefore makes
        floppy optional; when supplied it must still resolve inside package
        media and exist. */
-    return valid && hard_disk[0] != '\0' &&
-        is_below(hard_disk, SOFTPC_PACKAGE_MEDIA_DIRECTORY) &&
-        GetFileAttributesA(hard_disk) != INVALID_FILE_ATTRIBUTES &&
-        (floppy[0] == '\0' ||
-            (is_below(floppy, SOFTPC_PACKAGE_MEDIA_DIRECTORY) &&
-             GetFileAttributesA(floppy) != INVALID_FILE_ATTRIBUTES));
+    return valid && hard_disk[0] != '\0' && package_media_exists(hard_disk) &&
+        (floppy[0] == '\0' || package_media_exists(floppy));
 }
 
 static int package_send_key_event(HANDLE input, WORD virtual_key,

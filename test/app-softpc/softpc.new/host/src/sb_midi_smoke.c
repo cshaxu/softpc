@@ -54,10 +54,11 @@ static void expect(lib_u32 index, const lib_u8 *bytes, lib_u32 count)
 static const lib_u8 channel_lengths[] = {3, 3, 3, 3, 2, 2, 3};
 static const lib_u8 sysex[] = {0xf0, 1, 2, 0xf7};
 
+static const lib_u8 note[] = {0x90, 60, 127};
+
 static void check_midi_messages(void)
 {
     static const lib_u8 realtime[] = {0xf8, 0xfa, 0xfb, 0xfc, 0xfe, 0xff};
-    static const lib_u8 note[] = {0x90, 60, 127};
     for (lib_u32 status = 0x80; status < 0xf0; ++status) {
         lib_u32 length = channel_lengths[(status - 0x80) / 16];
         lib_u8 expected[] = {(lib_u8)status, 60, 127};
@@ -102,7 +103,10 @@ static void check_midi_messages(void)
     feed_byte(0xf9); feed_byte(0xfd); lib_test_assert(sent == 1);
     feed_byte(0xf0); feed_byte(1); feed_byte(0x90); feed_byte(60); feed_byte(127);
     expect(1, note, sizeof(note)); /* Interrupted SysEx is not submitted. */
+}
 
+static void check_sysex_capacity(void)
+{
     reset(); feed_byte(0xf0);
     for (lib_u32 i = 0; i < LIB_AUDIO_MIDI_SYSEX_MAX_BYTES - 2; ++i)
         feed_byte((IU8)(i % 128));
@@ -127,6 +131,10 @@ static void check_midi_messages(void)
     expect(0, note, sizeof(note));
     feed_byte(0xf0); feed_byte(1); feed_byte(2); feed_byte(0xf7);
     expect(1, sysex, sizeof(sysex));
+}
+
+static void check_midi_backpressure(void)
+{
     reset(); feed_byte(0x90); feed_byte(60); host_status = LIB_STATUS_LIMIT_EXCEEDED;
     lib_test_assert(BufferMidi(127) == LIB_STATUS_LIMIT_EXCEEDED && sent == 0);
     host_status = LIB_STATUS_OK;
@@ -321,6 +329,8 @@ int main(void)
     DisplaySbMode(DISPLAY_MIXER);
     lib_test_assert(reports == 2);
     check_midi_messages();
+    check_sysex_capacity();
+    check_midi_backpressure();
     check_midi_pedals();
     check_midi_archive();
     return 0;

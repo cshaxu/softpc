@@ -807,6 +807,12 @@ static void check_vm_owner(const char *path)
     }
 }
 
+static void expect_prompt(const emulator_session_command_result *result, const char *prompt)
+{
+    assert(result->arm_prompt);
+    assert(lib_text_compare(result->prompt, prompt) == 0);
+}
+
 static void check_failed_session(emulator_session_command_provider provider)
 {
     emulator_session_command_result result = {0};
@@ -816,7 +822,7 @@ static void check_failed_session(emulator_session_command_provider provider)
         submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, rejected[index], &result);
         assert(result.request == EMULATOR_SESSION_REQUEST_NONE);
         assert(lib_text_find_substring(result.text, "Machine has failed;") != NULL);
-        assert(result.arm_prompt && lib_text_compare(result.prompt, "> ") == 0);
+        expect_prompt(&result, "> ");
     }
     submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, "help", &result);
     assert(lib_text_find_substring(result.text, "Control your virtual machine") != NULL);
@@ -829,6 +835,47 @@ static void check_failed_session(emulator_session_command_provider provider)
     submit(&provider, EMULATOR_SESSION_MACHINE_INIT,
         "floppy insert overlay debug-commands-smoke.img", &result);
     assert(lib_text_compare(result.text, "Floppy inserted.\r\n") == 0);
+}
+
+static void check_inactive_commands(emulator_session_command_provider provider,
+    x86_ibmpc_product_command_context *commands, emulator_machine *machine)
+{
+    emulator_session_command_result result = {0};
+    const emulator_session_machine_state inactive[] = {
+        EMULATOR_SESSION_MACHINE_INIT, EMULATOR_SESSION_MACHINE_STOPPED };
+    lib_size index;
+    /* The monitor begins in INIT. SoftPC load retains its historic
+       INIT-as-stopped admission rule; a missing file proves the extension
+       does not reject INIT as paused before it reaches file handling. */
+    submit(&provider, EMULATOR_SESSION_MACHINE_INIT,
+        "load missing-snapshot.spcs", &result);
+    assert(lib_text_find_substring(result.text, "Cannot load machine state.") != NULL &&
+        result.arm_prompt);
+    check_failed_session(provider);
+    /* Exercise the actual composed provider, not a second hotkey dispatcher. */
+    assert(provider.context == &commands->monitor &&
+        provider.open == emulator_product_monitor_provider_open);
+    assert(provider.submit_line == x86_ibmpc_product_command_provider_submit_line);
+    const char *keys[] = {"send-ctrl-alt-del", "send-alt-enter", "send-alt-tab"};
+    for (index = 0; index < sizeof(keys) / sizeof(keys[0]); ++index) {
+        assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
+            keys[index], &result) && result.request == EMULATOR_SESSION_REQUEST_NONE);
+    }
+    assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
+        "release-window-mouse", &result) && result.release_window_mouse);
+    assert(!provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
+        NULL, &result));
+    for (index = 0u; index < sizeof(inactive) / sizeof(inactive[0]); ++index) {
+        submit(&provider, inactive[index], "debug", &result);
+        assert(commands->debug_active && result.request == EMULATOR_SESSION_REQUEST_NONE);
+        expect_prompt(&result, "-");
+        submit(&provider, inactive[index], "?", &result);
+        assert(lib_text_find_substring(debug_text(&result), "assemble") != NULL);
+        submit(&provider, inactive[index], "r", &result);
+        assert(lib_text_find_substring(debug_text(&result), "must be paused") != NULL && commands->debug_active);
+        submit(&provider, inactive[index], "q", &result);
+        assert(!commands->debug_active && emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
+    }
 }
 
 int main(void)
@@ -851,9 +898,6 @@ int main(void)
     completions events = { CreateEventA(NULL, FALSE, FALSE, NULL),
         CreateEventA(NULL, FALSE, FALSE, NULL), CreateEventA(NULL, FALSE, FALSE, NULL) };
     lib_u32 saved_eax;
-    const emulator_session_machine_state inactive[] = {
-        EMULATOR_SESSION_MACHINE_INIT, EMULATOR_SESSION_MACHINE_STOPPED };
-    lib_size index;
     assert(events.paused && events.running && events.stopped);
     softpc_test_write_idle_sector(path);
     assert(softpc_machine_create(&options, &product) == SOFTPC_MACHINE_OK);
@@ -871,38 +915,7 @@ int main(void)
     assert(x86_ibmpc_product_command_provider_initialize(&commands, machine,
         EMULATOR_SESSION_DISPLAY_WINDOW, &extensions,
         &provider) == LIB_STATUS_OK);
-    /* The monitor begins in INIT. SoftPC load retains its historic
-       INIT-as-stopped admission rule; a missing file proves the extension
-       does not reject INIT as paused before it reaches file handling. */
-    submit(&provider, EMULATOR_SESSION_MACHINE_INIT,
-        "load missing-snapshot.spcs", &result);
-    assert(lib_text_find_substring(result.text, "Cannot load machine state.") != NULL &&
-        result.arm_prompt);
-    check_failed_session(provider);
-    /* Exercise the actual composed provider, not a second hotkey dispatcher. */
-    assert(provider.context == &commands.monitor &&
-        provider.open == emulator_product_monitor_provider_open);
-    assert(provider.submit_line == x86_ibmpc_product_command_provider_submit_line);
-    const char *keys[] = {"send-ctrl-alt-del", "send-alt-enter", "send-alt-tab"};
-    for (index = 0; index < sizeof(keys) / sizeof(keys[0]); ++index) {
-        assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
-            keys[index], &result) && result.request == EMULATOR_SESSION_REQUEST_NONE);
-    }
-    assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
-        "release-window-mouse", &result) && result.release_window_mouse);
-    assert(!provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
-        NULL, &result));
-    for (index = 0u; index < sizeof(inactive) / sizeof(inactive[0]); ++index) {
-        submit(&provider, inactive[index], "debug", &result);
-        assert(commands.debug_active && result.request == EMULATOR_SESSION_REQUEST_NONE);
-        assert(result.arm_prompt && lib_text_compare(result.prompt, "-") == 0);
-        submit(&provider, inactive[index], "?", &result);
-        assert(lib_text_find_substring(debug_text(&result), "assemble") != NULL);
-        submit(&provider, inactive[index], "r", &result);
-        assert(lib_text_find_substring(debug_text(&result), "must be paused") != NULL && commands.debug_active);
-        submit(&provider, inactive[index], "q", &result);
-        assert(!commands.debug_active && emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
-    }
+    check_inactive_commands(provider, &commands, machine);
     assert(emulator_machine_reset(machine));
     wait_for(events.paused);
     provider.note_runtime(provider.context, EMULATOR_SESSION_MACHINE_INIT,
@@ -917,27 +930,19 @@ int main(void)
     assert(lib_text_find_substring(debug_text(&result), "AX=") != NULL && lib_text_find_substring(debug_text(&result), "failed") == NULL);
     assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
     synchronous_access(machine, &lease);
-    assert(execute_x86(machine, &lease,
-        &(x86_debug_request){ .operation = X86_DEBUG_READ_REGISTER,
-            .register_id = X86_DEBUG_EAX }, &value) == LIB_STATUS_OK);
-    saved_eax = value.value;
+    saved_eax = reg(machine, &lease, X86_DEBUG_EAX);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "r ax", &result);
-    assert(result.arm_prompt && lib_text_compare(result.prompt, ":") == 0);
+    expect_prompt(&result, ":");
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "1234", &result);
-    assert(execute_x86(machine, &lease,
-        &(x86_debug_request){ .operation = X86_DEBUG_READ_REGISTER,
-            .register_id = X86_DEBUG_EAX }, &value) == LIB_STATUS_OK);
-    assert((value.value & 0xffffu) == 0x1234u);
-    assert(execute_x86(machine, &lease,
-        &(x86_debug_request){ .operation = X86_DEBUG_WRITE_REGISTER,
-            .register_id = X86_DEBUG_EAX, .address = saved_eax }, &value) == LIB_STATUS_OK);
+    assert((reg(machine, &lease, X86_DEBUG_EAX) & 0xffffu) == 0x1234u);
+    setreg(machine, &lease, X86_DEBUG_EAX, saved_eax);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "e 0:500 12 34", &result);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "d 0:500", &result);
     assert(lib_text_find_substring(debug_text(&result), "12 34") != NULL);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "u f000:fff0", &result);
     assert(lib_text_find_substring(debug_text(&result), "F000:FFF0") != NULL);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "a 0:510", &result);
-    assert(result.arm_prompt && lib_text_compare(result.prompt, "0000:0510 ") == 0);
+    expect_prompt(&result, "0000:0510 ");
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "nop", &result);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "", &result);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "d 0:510", &result);
@@ -1025,7 +1030,7 @@ int main(void)
     assert(emulator_machine_stop(machine));
     wait_for(events.stopped);
     submit(&provider, EMULATOR_SESSION_MACHINE_STOPPED, "q", &result);
-    assert(result.arm_prompt && lib_text_compare(result.prompt, "> ") == 0);
+    expect_prompt(&result, "> ");
     /* Product commands use the actual provider, Emulator rendezvous and VM
        archive; only the test owns these two disposable files. */
     assert(emulator_machine_start(machine));
@@ -1037,7 +1042,7 @@ int main(void)
     wait_for(events.paused);
     provider.note_runtime(provider.context, EMULATOR_SESSION_MACHINE_RUNNING,
         EMULATOR_SESSION_MACHINE_PAUSED, &result);
-    assert(result.arm_prompt && lib_text_compare(result.prompt, "> ") == 0);
+    expect_prompt(&result, "> ");
     /* A second save must capture paused edits, not reuse the first image. */
     assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
     (void)access(machine, &lease, (x86_debug_request){
@@ -1049,8 +1054,8 @@ int main(void)
     memory_word(machine, &lease, 0x680u, 0x13579bdfu);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED,
         "save debug-commands-smoke.spcs", &result);
-    assert(result.arm_prompt && lib_text_compare(result.prompt, "> ") == 0 &&
-        lib_text_find_substring(result.text, "Machine saved and paused.") != NULL);
+    expect_prompt(&result, "> ");
+    assert(lib_text_find_substring(result.text, "Machine saved and paused.") != NULL);
     assert(emulator_machine_stop(machine));
     wait_for(events.stopped);
     provider.note_runtime(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,

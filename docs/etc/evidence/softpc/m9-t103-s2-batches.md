@@ -41,3 +41,9 @@ No file split or merge. One row oracle supplies full and sparse addresses indepe
 No file split or merge. C-VID string invocation is shared within the rule test. CHAIN2 still checks the latch. The companion VGA port test derives plane matches from register values without using rule outputs. x87 mapping expectations no longer identify individual cases by mode number for error selection.
 
 1243/49 to 1236/42 CCN, 4 files changed, 73 insertions(+), 56 deletions(-). Tests 184/15/17. SHA-256 `1dea8a9c4ae5cec4838049b2cd625f1e0e8cd76373cdea6756f520c77ff013e4`.
+
+## P6
+
+No file moves or merges. The inactive monitor phase shares provider context with execution but owns its output. Existing lease-based register operations replace repeated request literals. Prompt shape is checked independently of message text. Package paths share one containment and existence predicate.
+
+500/32 to 495/21 CCN, 4 files changed, 82 insertions(+), 63 deletions(-). Tests 184/15/17. SHA-256 `f658f5a44e54e822d856ce5f872851dc97b442c4c3c0c32f6581624295b5f15e`.

@@ -34,9 +34,10 @@ int main(void)
                     FMRegisterSelect((IU8)index);
                     lib_test_assert(status() == expected);
                     FMDataWrite((IU8)data);
-                    if (index == 4 && data >= 128) expected = 0;
-                    if (index == 4)
+                    if (index == 4) {
+                        if (data >= 128) expected = 0;
                         expected = (IU8)(expected | flags[data % 4]);
+                    }
                     lib_test_assert(status() == expected);
                     lib_test_assert(status() == expected); /* Reads do not clear. */
                     lib_test_assert(softpc_device_snapshot_capture_sb(&saved));
