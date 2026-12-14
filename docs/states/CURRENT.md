@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T104 S4 x86-debug active. [Ordered review](../etc/evidence/softpc/m9-t104-s4.md) covers 10/24 paths.
+M9 T104 S4 x86-debug active. [Ordered review](../etc/evidence/softpc/m9-t104-s4.md) covers 20/24 paths.
 
 ## M9 T104 S4 Packet
 
