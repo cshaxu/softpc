@@ -109,6 +109,10 @@ list(REMOVE_ITEM SOFTPC_CCPU_SOURCES
     ${SOFTPC_CCPU_DIRECT_PORT_TAIL})
 include(tools/CvidSources.cmake)
 
+# Inline the private debug binding checks into the two CPU callers.
+set_source_files_properties(src/app-softpc/machine/debug.c
+    src/app-softpc/softpc.new/base/ccpu386/c_main.c
+    src/app-softpc/softpc.new/base/ccpu386/c_page.c PROPERTIES COMPILE_OPTIONS "-flto")
 # The XP FPU reads floating-point storage through integer and bit-field views.
 set_source_files_properties(src/app-softpc/softpc.new/base/ccpu386/fpu.c PROPERTIES
     COMPILE_OPTIONS "-fno-strict-aliasing")
@@ -495,6 +499,10 @@ add_test(NAME "app-softpc/softpc.new/base/ccpu386/tss_debug_spc486" COMMAND soft
 # A test-only archive compiles the same source lists without the 486 extension.
 # Product and integration targets always retain the production archive above.
 add_library(softpc-machine-spc386 STATIC)
+foreach(machine IN ITEMS softpc-machine softpc-machine-spc386)
+    set_property(TARGET ${machine} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+    target_link_options(${machine} INTERFACE -flto-partition=one)
+endforeach()
 foreach(owner IN ITEMS softpc-ccpu-core softpc-machine-devices softpc-machine-compat)
     get_target_property(sources ${owner} SOURCES)
     add_library(${owner}-spc386 OBJECT ${sources})
@@ -534,7 +542,7 @@ foreach(target IN ITEMS softpc-bios-access-smoke softpc-bios-access-spc386-smoke
 endforeach()
 target_link_options(softpc-vga-frame-smoke PRIVATE -Wl,--wrap=host_simulate)
 foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke)
-    target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=softpc_debug_retired)
+    target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=OUT8)
 endforeach()
 set_tests_properties("app-softpc/softpc.new/base/ccpu386/cpu_profile_spc486" PROPERTIES TIMEOUT 120)
 add_executable(softpc-device-contract-smoke

@@ -343,15 +343,14 @@ static void npx_acknowledgement(void)
     c_setEFLAGS(2);
 }
 
-extern void __real_softpc_debug_retired(softpc_debug_state *state);
+extern void __real_OUT8(IU32 port, IU32 value);
 static softpc_machine *wake_machine;
 static unsigned wake_ip, wake_ack;
 
-void __wrap_softpc_debug_retired(softpc_debug_state *state)
+void __wrap_OUT8(IU32 port, IU32 value)
 {
-    __real_softpc_debug_retired(state);
-    if (wake_machine && c_getEIP() == 0x7001)
-        softpc_machine_request_wake(wake_machine);
+    if (wake_machine && port == 0xe9) softpc_machine_request_wake(wake_machine);
+    else __real_OUT8(port, value);
 }
 
 static void observe_wake(void *context)
@@ -363,8 +362,8 @@ static void observe_wake(void *context)
 
 static void instruction_wake(softpc_machine *machine)
 {
-    /* NOP followed by INC AX and STI. A late wake is visible at the next exit. */
-    const IU8 code[] = {0x90, 0x40, 0xfb, 0xeb, 0xfe};
+    /* OUT requests wake. It must retire before dispatch, without executing INC AX. */
+    const IU8 code[] = {0xe6, 0xe9, 0x40, 0xfb, 0xeb, 0xfe};
     for (unsigned mode = 0; mode < 3; ++mode) {
         softpc_debug_state trace = {
             .kind = X86_DEBUG_EXECUTION_TRACE, .target_count = 2u
@@ -390,7 +389,7 @@ static void instruction_wake(softpc_machine *machine)
         wake_machine = NULL; checking_ack = 0;
         assert(softpc_platform_set_clock_running(1));
         CHECK(trace.executed == (mode == 2 ? 0u : 1u));
-        CHECK(wake_ip == (mode == 2 ? 0x7000u : 0x7001u));
+        CHECK(wake_ip == (mode == 2 ? 0x7000u : 0x7002u));
         CHECK(c_getEAX() == 0 && wake_ack == 0);
     }
 }

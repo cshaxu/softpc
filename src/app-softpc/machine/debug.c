@@ -74,7 +74,7 @@ static x86_debug_segment_snapshot softpc_debug_segment(
 }
 
 /* Bound and cleared by the one admitted machine's executor. */
-softpc_debug_state *softpc_active_debug;
+static softpc_debug_state *active_debug;
 
 void softpc_debug_bind(softpc_debug_state *state)
 {
@@ -83,16 +83,18 @@ void softpc_debug_bind(softpc_debug_state *state)
         state->in_instruction = LIB_FALSE;
         state = NULL;
     }
-    softpc_active_debug = state;
+    active_debug = state;
 }
 
 /* Stop only before an instruction, after original inter-instruction work.
  * The existing executor rendezvous parks this same thread. CCPU must refetch
  * on return because paused debug access may have changed CS:EIP or memory. */
-int softpc_debug_begin(softpc_debug_state *state)
+int softpc_host_debug_begin(void)
 {
+    softpc_debug_state *state = active_debug;
     lib_u32 address;
     lib_bool skip;
+    if (state == NULL) return 0;
     address = c_getCS_BASE() + c_getEIP();
     skip = state->skip_first && state->stopped_address == address;
     state->skip_first = LIB_FALSE;
@@ -120,8 +122,10 @@ int softpc_debug_begin(softpc_debug_state *state)
     return 1;
 }
 
-void softpc_debug_retired(softpc_debug_state *state)
+__attribute__((always_inline)) inline void softpc_host_debug_retired(void)
 {
+    softpc_debug_state *state = active_debug;
+    if (state == NULL) return;
     state->in_instruction = LIB_FALSE;
     if (state->kind == X86_DEBUG_EXECUTION_NONE &&
         state->watch_mask == 0u) return;
@@ -132,15 +136,16 @@ void softpc_debug_retired(softpc_debug_state *state)
 }
 
 /* CCPU copied operand notification. Never read memory again for tracing. */
-void softpc_debug_access(softpc_debug_state *state, unsigned long address,
-    unsigned long bytes, int write, const unsigned char *data, int reversed)
+void softpc_host_debug_access(unsigned long address, unsigned long bytes,
+    int write, const unsigned char *data, int reversed)
 {
+    softpc_debug_state *state = active_debug;
     x86_debug_observation *record;
     x86_debug_watch_kind kind = write ? X86_DEBUG_WATCH_WRITE :
         X86_DEBUG_WATCH_READ;
     lib_u32 index;
     lib_u64 value = 0;
-    if (!state->in_instruction || bytes == 0u) return;
+    if (state == NULL || !state->in_instruction || bytes == 0u) return;
     record = &state->observation;
     if ((state->watch_mask & (1u << kind)) &&
         (lib_u32)(state->watch_addresses[kind] - address) < bytes && !record->watch_hit) {
@@ -157,6 +162,13 @@ void softpc_debug_access(softpc_debug_state *state, unsigned long address,
         value |= (lib_u64)data[reversed ? bytes - 1u - index : index] << (index * 8u);
     record->accesses[record->count++] = (x86_debug_memory_access) {
         .write = write != 0, .linear = address, .bytes = bytes, .data = value };
+}
+
+unsigned long softpc_host_debug_read(unsigned long address, unsigned long bytes,
+    unsigned long data)
+{
+    softpc_host_debug_access(address, bytes, 0, (const unsigned char *)&data, 0);
+    return data;
 }
 
 static lib_u32 real_address(const x86_debug_request *request)

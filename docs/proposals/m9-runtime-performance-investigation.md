@@ -71,6 +71,11 @@ P3 checks the executor's existing debug binding at the CPU call sites.
 Preserve active trace and watch events and verify wake ordering on both
 CPU profiles. Compare equal guest work with no debugger attached.
 
+P4 restores private binding ownership. Compare the P2 interface with
+P3 and a narrow link-time optimization of the three translation units.
+Verify instruction-boundary wake behavior independently of inlining.
+Report source size, decision counts and equal-work throughput together.
+
 ## Later performance questions and acceptance
 
 Follow an operation from its producer to its final consumer. Identify who

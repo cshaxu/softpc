@@ -166,3 +166,66 @@ Full cached x86 build and repeat passed. The stale EXE was rejected.
 All 184 units, 15 integrations and 17 checks passed. Both publications
 match SHA-256 `f10d2a028c7181278980eed09f79e4703dfed7528a04ea7f5fc048cba594fbc8`.
 Both INIs, three snapshots and the Windows 95 base image kept their hashes.
+
+## P4 private debug binding
+
+P3 exposed the executor binding to Compat so three inline wrappers could
+check it. Restore the P2 declarations and keep the sole pointer static in
+Machine. Compile only debug.c and its c_main.c and c_page.c callers with
+GCC link-time optimization. Both archives use CMake IPO for plugin-aware
+indexing of their object libraries. Plain ar and ranlib failed to index
+the CPU symbols. One link partition keeps the pointer local and avoids
+serial partition warnings. This adds link work for each machine consumer.
+
+The initial private link retained register throughput, but a one-partition
+archive link lost 9.5% against P3 on SPC486 register work. Plain inline
+still left three calls per CPU binary. Require inlining only for retirement.
+The released program and both CPU profile tests have no direct calls to
+the four debug callbacks in objdump. No XP or shared file changed.
+
+Use the same S1 source count for the two production files. Count one per
+function and one per if, loop, case, conditional operator and short-circuit
+operator. Exclude comments, preprocessor definitions and compiler attributes.
+
+| Revision | Lines | Functions | Total CCN | Peak CCN |
+| --- | ---: | ---: | ---: | ---: |
+| P2 8d4b12a8 | 300 | 10 | 86 | 30 |
+| P3 8357a831 | 313 | 13 | 89 | 30 |
+| P4 | 299 | 10 | 86 | 30 |
+
+Production +24/-38, CMake +9/-1 and CPU profile test +7/-8 against P3.
+The three fewer entries explain the CCN reduction. Decision count stays
+at 76. The callback subset alone goes from 36 to 33 with peak 13 to 14.
+The test stays at 116 CCN. Inject wake through OUT E9h,AL during the
+first instruction instead of intercepting the retirement function. Check
+one retirement and IP 7002h before INC or IRQ acknowledgement. The
+preexisting wake case keeps IP 7000h with no binding. Separate NOP and
+special retirement controls remain.
+
+Repeat the P3 STI workloads on one logical processor after qualification.
+Use private machine links for P2 and P3 with their corresponding debug
+and CPU objects and the P4 build's Machine archive and VM objects for P4.
+Run all six orders twice per CPU and body. All 216 runs passed the marker
+checks. Times below are separate medians for four measured batches after
+one warm-up. Percentages are medians of twelve paired throughput changes
+for equal work. The range and work per thread cycle refer to P3 as baseline.
+
+| CPU | Body | P2 ms | P3 ms | P4 ms | vs P2 | vs P3 | Range vs P3 | Work per cycle vs P3 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SPC486 | Registers | 254.31 | 216.76 | 206.79 | +13.0% | +6.3% | -14.7 to +36.5% | +3.0% |
+| SPC486 | RAM | 385.31 | 343.27 | 336.47 | +10.8% | +1.8% | -18.6 to +11.7% | +0.8% |
+| SPC486 | VGA | 314.91 | 279.96 | 262.38 | +7.9% | +0.6% | -17.7 to +40.1% | -1.3% |
+| SPC386 | Registers | 196.88 | 208.22 | 183.27 | +18.9% | +11.3% | -29.0 to +24.7% | +10.1% |
+| SPC386 | RAM | 362.82 | 315.42 | 294.94 | +10.9% | +5.8% | -15.9 to +51.1% | +4.1% |
+| SPC386 | VGA | 312.72 | 329.11 | 305.44 | +5.8% | +6.2% | -7.2 to +19.2% | +5.5% |
+
+Retain P3's gains over P2. Individual comparisons vary in both directions.
+An earlier six-order private trial showed -4.2% on SPC386 RAM versus P3.
+SPC486 VGA cycles disagree with wall time. No stable incremental VGA
+gain or whole-desktop speedup is claimed.
+
+Full cached build and repeat passed (39.2 s and 8.2 s with warm caches).
+The older timestamp was rejected. All 184 units, 15 integrations and
+17 checks passed. Both published EXEs match SHA-256
+`4e3f1c2cf548c613ad9f8cac0f817fbf5b18bbb013165167e4953f3bd721efee`.
+Both INIs, three snapshots and the Windows 95 base retained their hashes.
