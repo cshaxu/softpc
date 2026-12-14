@@ -10,6 +10,16 @@ one active step. Preserve the x86 release and both guest CPU profiles.
 >
 > 请你自行设定目标完整执行S1，做到每个范围内的文件都得到有效覆盖和修复。
 
+> 纠正你的说法，我要的不是“极简修复”，而是“修复后极简”。新的P2去审计和继续深刻简化P1的成果。
+>
+> 要求实现文件结构和代码结构的简化，最好能减少代码行数，在正确的前提下让逻辑和代码极简、统一。能统一的路径统一（入口和出口统一，中间可以根据条件判断，等）。正确的封装和解耦合这些。
+
+Review ownership, dependencies and the resulting structure across functions
+and components. Prefer one path for one operation. Preserve distinct contracts.
+P2 rechecks P1 in depth. P3 resumes at file 11 and P15 covers the last four.
+Shared edits require separate approval. No new XP differences are allowed.
+Document any independently verified removal of existing mirror differences.
+
 [File dispositions](../etc/evidence/softpc/m9-t103-s1-files.tsv) follow
 git ls-tree -r --name-only 6bee2520 for src/app-softpc, test/app-softpc
 and test/integration/app-softpc, excluding only src/app-softpc/softpc.new.

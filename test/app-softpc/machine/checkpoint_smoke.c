@@ -558,7 +558,10 @@ static void verify_snapshot_archive(void)
         checkpoint_read_bytes,
         &stream) == LIB_STATUS_OK);
     assert(stream.offset == stream.byte_count);
-    assert(decoded.valid == 0);
+    /* A complete core alone cannot be installed as a machine image. */
+    decoded_image.ccpu = decoded;
+    assert(softpc_snapshot_image_restore(&decoded_image) == LIB_STATUS_INVALID_ARGUMENT);
+    decoded_image.ccpu = (softpc_ccpu_archive){0};
     assert(decoded.registers.eax == image.ccpu.registers.eax);
     assert(decoded.execution.interrupt_map == image.ccpu.execution.interrupt_map);
     assert(decoded.execution.debug_exception_pending == 1u);
@@ -587,11 +590,12 @@ static void verify_snapshot_archive(void)
         *last = saved;
         assert(softpc_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
             checkpoint_read_bytes, &stream) == LIB_STATUS_INVALID_ARGUMENT);
+        assert(!softpc_ccpu_archive_restore(&decoded));
     }
     softpc_ccpu_archive_dispose(&decoded);
     lib_release(stream.bytes);
 
-    assert(softpc_device_archive_write(image.ccpu.devices,
+    assert(softpc_device_archive_write(image.devices,
         checkpoint_write_bytes, &device_stream) == LIB_STATUS_OK);
     assert(device_stream.byte_count != 0u);
     /* The eight canonical identity bytes are mandatory; a truncated stream
@@ -641,7 +645,7 @@ static void verify_snapshot_archive(void)
         image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.offset == image_stream.byte_count);
-    assert(decoded_image.ccpu.valid != 0);
+    assert(decoded_image.ccpu.memory && decoded_image.devices && decoded_image.media);
     assert(decoded_image.ccpu.execution.debug_exception_pending == 1u);
     assert(decoded_image.entry.halted == image.entry.halted);
     assert(decoded_image.entry.trap == image.entry.trap);

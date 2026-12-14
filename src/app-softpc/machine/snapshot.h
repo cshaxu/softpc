@@ -4,6 +4,7 @@
 #include "lib/types/types_interface.h"
 #include "compat/ccpu/lifecycle.h"
 #include "compat/ccpu/archive.h"
+#include "compat/devices/archive.h"
 #include "compat/media_snapshot.h"
 
 /* Executor-owned operation state, not a second machine lifecycle. */
@@ -24,6 +25,7 @@ typedef struct softpc_snapshot {
    copied values; this type is deliberately not a public Emulator payload. */
 typedef struct softpc_snapshot_image {
     softpc_ccpu_archive ccpu;
+    softpc_device_archive *devices;
     softpc_media_archive *media;
     softpc_ccpu_entry entry;
 } softpc_snapshot_image;

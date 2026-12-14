@@ -9,9 +9,9 @@ M9 T103 S1 is active. The owner accepted and closed T102 through S4.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | New |
-| Admission And Approval | Owner made S1 a structural review, ten files per P with full qualification, permitting cross-file fixes and justified moves, merges or splits. Include all 18 approved driver assets in P1. |
-| Objective | Audit and simplify cyclomatic complexity, defensive checks and special cases in every owned implementation and test file in directory order. Verify the real caller contract. |
-| Non-goals | No performance work in S1. Leave shared components, XP mirror and C-VID templates unchanged. Preserve required error handling and distinct device semantics. |
+| Admission And Approval | Owner made S1 a structural review, ten files per P with full qualification, permitting cross-file fixes and justified moves, merges or splits. P2 revisits P1 for end-state simplicity and decoupling. P3 resumes at file 11. |
+| Objective | Audit and simplify cyclomatic complexity, defensive checks and special cases in every owned implementation and test file in directory order. Verify real callers, unify equivalent paths and separate unrelated ownership. |
+| Non-goals | No performance work in S1. Shared edits need separate approval. No new XP or template differences. Preserve required error handling and distinct device semantics. |
 | Reference Baseline | 6bee2520, x86 release with SPC386 and SPC486. Freeze the original file list at admission. |
 | Candidate Proposal | [Runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md). |
 | Files And ABI Surface | src/app-softpc except softpc.new, test/app-softpc including its own mirror tests, and test/integration/app-softpc. Keep public contracts stable. |
@@ -34,7 +34,7 @@ has 818 effective U0 sites and 4952 lines in 84 paths. Preserve the
 existing projection and the single-owner architecture. See the
 [ordered S1 ledger](../etc/evidence/softpc/m9-t103-s1-files.tsv).
 
-S1 review progress through [P1](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 10/134 files.
+S1 review progress through [P2](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 10/134 files.
 
 ## Recent M9 Closures
 

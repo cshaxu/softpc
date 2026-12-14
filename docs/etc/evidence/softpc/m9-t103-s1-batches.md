@@ -22,3 +22,25 @@ Batch including companion paths: total CCN 296 to 249. Source and test +42/-86. 
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `b27d8e13c688eb3f5c2aef9f07eb364a4341518f3d288824aa788c0d450b206c`.
+
+## P2 files 1 to 10
+
+Owner-directed second review of files 1 through 10. This supersedes the P1 ownership description. Subsequent batches resume at file 11. The firmware overlay, ABI and callback contracts remain independent of Machine policy.
+
+The speaker now has one resource lifetime. Startup failures and normal shutdown share cleanup. The worker alone submits PCM outside the mutex, then consumes the accepted prefix and observes request changes under the mutex. The one audible onset is a nonzero tone, so no second pending flag is needed. Reset before startup has no worker request to discard. Only the Windows x86 build exists. Removed unused non-Windows stubs. The audio failure fixture uses the event and task from startup through retry, including short writes, finite and continuous playback, gate changes, cancellation and join failure.
+
+The Machine image now composes three independently owned sections. CPU capture and restore have no device dependency. The CPU memory size determines the page type length, checked on input before use. The three existing byte arrays occupy one size-checked allocation in the same order, without padding. One bounded reader accounts for each section. Any leftover bytes prevent advancing. Failure disposes incomplete state without publishing it. Restore still installs media before CPU and devices. The checkpoint test rejects a core-only image and a failed CPU decode, checks the three byte spans and exercises full restore. No wire or snapshot migration.
+
+Batch including companion paths: total CCN 572 to 539. Source and test +228/-374. Cumulative CCN 5946 to 5866.
+- `src/app-softpc/compat/audio.c` 19/67/16 to 11/54/15.
+- `src/app-softpc/compat/ccpu/archive.c` 17/83/9 to 18/77/9.
+- `src/app-softpc/compat/ccpu/archive.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/machine/snapshot.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/machine/snapshot_image.c` 7/75/31 to 9/62/20.
+- `test/app-softpc/compat/audio_failure_smoke.c` 23/117/57 to 23/114/57.
+- `test/app-softpc/machine/checkpoint_smoke.c` 28/206/33 to 28/208/33.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `6043212e20e9934c72a1eedace6928d32c539c487cb01615e47350feb5b10c3c`.

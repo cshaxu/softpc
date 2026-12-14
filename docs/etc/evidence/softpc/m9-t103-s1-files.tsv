@@ -1,14 +1,14 @@
 order	path	entry	review	current	batch	disposition
-1	src/app-softpc/compat/audio.c	19/83/19	19/83/19	19/67/16	P1	Worker-only operations own the mutex and stream until join. One prefix update and wait path for finite and continuous PCM. Keep pre-start reset and retryable shutdown.
-2	src/app-softpc/compat/audio.h	0/0/0	0/0/0	0/0/0	P1	Lifecycle declarations only. Shutdown retains resources on join failure.
-3	src/app-softpc/compat/bios/host_def.h	0/0/0	0/0/0	0/0/0	P1	Only reset overlay disables absent LIM after XP definitions. Removing it selects an unprovided service.
-4	src/app-softpc/compat/ccpu/abi.h	0/0/0	0/0/0	0/0/0	P1	Typed register families and segment setters mirror CCPU exports. No runtime branching or fallback.
-5	src/app-softpc/compat/ccpu/archive.c	17/99/9	17/99/9	17/83/9	P1	Capture and decode establish valid only with allocated buffers. Drop repeated pointer checks and implied zero sizes. Keep allocation failure and stream error propagation.
-6	src/app-softpc/compat/ccpu/archive.h	0/0/0	0/0/0	0/0/0	P1	Document one non-null internal archive contract and the buffer invariant. Remove duplicate type import.
-7	src/app-softpc/compat/ccpu/cfpu_def.h	0/0/0	0/0/0	0/0/0	P1	Host fenv names bind original CFPU operations to distinct rounding and exception flags. No duplicate state.
-8	src/app-softpc/compat/ccpu/facade.c	3/3/1	3/3/1	3/3/1	P1	Three straight-line adapters install Video, calculate real-mode ROM offsets and convert descriptor types.
-9	src/app-softpc/compat/ccpu/host_callbacks.h	0/0/0	0/0/0	0/0/0	P1	Callback declarations describe separate executor and debugger events. No decisions.
-10	src/app-softpc/compat/ccpu/lifecycle.c	10/23/8	10/23/8	11/21/4	P1	One entry predicate for resume, capture, write and decode. Zero observer count and per-thread observer checks have different scopes.
+1	src/app-softpc/compat/audio.c	19/83/19	19/67/16	11/54/15	P2	One speaker owns the task, event, mutex, stream and both tones. One PCM loop, gate-off flush and shutdown path. Only a latched finite onset survives supersession.
+2	src/app-softpc/compat/audio.h	0/0/0	0/0/0	0/0/0	P2	Machine starts and joins the worker. Tone callbacks cannot own shutdown or device emulation. Keep retryable failure distinct from reset.
+3	src/app-softpc/compat/bios/host_def.h	0/0/0	0/0/0	0/0/0	P2	Only reset excludes absent LIM. A global host override would leak policy into other mirror consumers.
+4	src/app-softpc/compat/ccpu/abi.h	0/0/0	0/0/0	0/0/0	P2	Typed declarations match actual CCPU register and segment exports. No shadow register state or dispatch.
+5	src/app-softpc/compat/ccpu/archive.c	17/99/9	17/83/9	18/77/9	P2	Removed all device handling. One checked allocation in wire order owns memory and both derived views. A failed decode disposes partial state.
+6	src/app-softpc/compat/ccpu/archive.h	0/0/0	0/0/0	0/0/0	P2	Removed device type, device pointer and redundant validity bit. The Machine image owns peer sections.
+7	src/app-softpc/compat/ccpu/cfpu_def.h	0/0/0	0/0/0	0/0/0	P2	CFPU overlay only translates host rounding and exception operations. Keep the distinct fenv flags and XP data types.
+8	src/app-softpc/compat/ccpu/facade.c	3/3/1	3/3/1	3/3/1	P2	Separate bootstrap, real-mode address and descriptor ABI conversions have no duplicated state. Keep typed descriptor copy.
+9	src/app-softpc/compat/ccpu/host_callbacks.h	0/0/0	0/0/0	0/0/0	P2	Only declarations for executor notifications and debugger events. The CCPU need not see Machine or product types.
+10	src/app-softpc/compat/ccpu/lifecycle.c	10/23/8	11/21/4	11/21/4	P2	Retain executor-local bindings, process-wide observer count for the hot path and the atomic exit request across threads. Machine and resume share entry validation.
 11	src/app-softpc/compat/ccpu/lifecycle.h	0/0/0	-	0/0/0	-	pending
 12	src/app-softpc/compat/ccpu/snapshot.h	0/0/0	-	0/0/0	-	pending
 13	src/app-softpc/compat/cmos/port.h	0/0/0	-	0/0/0	-	pending
@@ -58,7 +58,7 @@ order	path	entry	review	current	batch	disposition
 57	src/app-softpc/machine/machine.h	0/0/0	-	0/0/0	-	pending
 58	src/app-softpc/machine/snapshot.c	3/14/7	-	3/14/7	-	pending
 59	src/app-softpc/machine/snapshot.h	0/0/0	-	0/0/0	-	pending
-60	src/app-softpc/machine/snapshot_image.c	7/88/34	-	7/75/31	-	pending
+60	src/app-softpc/machine/snapshot_image.c	7/88/34	-	9/62/20	-	pending
 61	src/app-softpc/machine/vm_interface.h	0/0/0	-	0/0/0	-	pending
 62	src/app-softpc/product/composed_machine.c	3/10/8	-	3/10/8	-	pending
 63	src/app-softpc/product/composed_machine.h	0/0/0	-	0/0/0	-	pending
@@ -68,7 +68,7 @@ order	path	entry	review	current	batch	disposition
 67	src/app-softpc/product/extensions.h	0/0/0	-	0/0/0	-	pending
 68	src/app-softpc/product/firmware.rc	n/a	-	n/a	-	pending
 69	src/app-softpc/product/main.c	1/10/10	-	1/10/10	-	pending
-70	test/app-softpc/compat/audio_failure_smoke.c	23/117/57	-	23/117/57	-	pending
+70	test/app-softpc/compat/audio_failure_smoke.c	23/117/57	-	23/114/57	-	pending
 71	test/app-softpc/compat/audio_first_delivery_smoke.c	13/26/10	-	13/26/10	-	pending
 72	test/app-softpc/compat/audio_first_tone_smoke.c	9/19/8	-	9/19/8	-	pending
 73	test/app-softpc/compat/ccpu/host_environment_smoke.c	1/1/1	-	1/1/1	-	pending
@@ -89,7 +89,7 @@ order	path	entry	review	current	batch	disposition
 88	test/app-softpc/fixture_pcm.c	12/23/6	-	12/23/6	-	pending
 89	test/app-softpc/fixture_time.h	2/3/2	-	2/3/2	-	pending
 90	test/app-softpc/machine/bop_smoke.c	2/6/5	-	2/6/5	-	pending
-91	test/app-softpc/machine/checkpoint_smoke.c	28/206/33	-	28/206/33	-	pending
+91	test/app-softpc/machine/checkpoint_smoke.c	28/206/33	-	28/208/33	-	pending
 92	test/app-softpc/machine/device_contract_smoke.c	59/569/47	-	59/569/47	-	pending
 93	test/app-softpc/machine/dual_media_smoke.c	2/2/1	-	2/2/1	-	pending
 94	test/app-softpc/machine/fdc_smoke.c	16/63/16	-	16/63/16	-	pending

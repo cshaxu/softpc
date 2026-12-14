@@ -2,7 +2,6 @@
 #include "archive.h"
 #include "abi.h"
 #include "lifecycle.h"
-#include "../devices/archive.h"
 #include "mirror_types.h"
 #include "host_def.h"
 #include "cfpu_def.h"
@@ -26,59 +25,45 @@ static lib_u32 page_type_bytes_for(lib_u32 memory_bytes)
     return (memory_bytes + NOWRAP_PROTECTION) >> 12;
 }
 
-static int softpc_ccpu_archive_allocate(softpc_ccpu_archive *archive,
-    lib_u32 memory_bytes, lib_u32 page_type_bytes)
+/* The wire format already stores these three byte arrays consecutively. */
+static lib_u64 sas_bytes(const softpc_ccpu_sas_state *sas)
 {
-    lib_u8 *memory;
-    lib_u8 *page_types;
-    lib_u8 *tlb_page_index;
-
-    if (archive->memory != NULL && archive->sas.memory_bytes == memory_bytes &&
-        archive->sas.page_type_bytes == page_type_bytes)
-        return 1;
-    memory = lib_allocate(memory_bytes);
-    page_types = lib_allocate(page_type_bytes);
-    tlb_page_index = lib_allocate(SOFTPC_CCPU_FAST_TLB_PAGE_COUNT);
-    if (memory == NULL || page_types == NULL || tlb_page_index == NULL) {
-        lib_release(memory);
-        lib_release(page_types);
-        lib_release(tlb_page_index);
-        return 0;
-    }
-    lib_release(archive->memory);
-    lib_release(archive->page_types);
-    lib_release(archive->tlb_page_index);
-    softpc_device_archive_dispose(archive->devices);
-    archive->devices = NULL;
-    archive->memory = memory;
-    archive->page_types = page_types;
-    archive->tlb_page_index = tlb_page_index;
-    return 1;
+    return (lib_u64)sas->memory_bytes + sas->page_type_bytes +
+        SOFTPC_CCPU_FAST_TLB_PAGE_COUNT;
 }
 
 void softpc_ccpu_archive_dispose(softpc_ccpu_archive *archive)
 {
     lib_release(archive->memory);
-    lib_release(archive->page_types);
-    lib_release(archive->tlb_page_index);
-    softpc_device_archive_dispose(archive->devices);
     *archive = (softpc_ccpu_archive){0};
+}
+
+static int softpc_ccpu_archive_allocate(softpc_ccpu_archive *archive,
+    softpc_ccpu_sas_state sas)
+{
+    if (archive->sas.memory_bytes != sas.memory_bytes) {
+        softpc_ccpu_archive_dispose(archive);
+        if (sas_bytes(&sas) > SIZE_MAX) return 0;
+        archive->memory = lib_allocate((lib_size)sas_bytes(&sas));
+        if (archive->memory == NULL) return 0;
+        archive->page_types = archive->memory + sas.memory_bytes;
+        archive->tlb_page_index = archive->page_types + sas.page_type_bytes;
+    }
+    archive->sas = sas;
+    return 1;
 }
 
 int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
 {
     softpc_ccpu_sas_state sas;
-    FPSTACKENTRY fpu_stack[8];
+    FPSTACKENTRY fpu_stack[SOFTPC_CCPU_FPU_STACK_COUNT];
     lib_u32 index;
 
-    archive->valid = 0;
     sas.memory_bytes = Length_of_M_area;
     sas.page_type_bytes = page_type_bytes_for(sas.memory_bytes);
     sas.wrap_mask = SasWrapMask;
-    if (sas.memory_bytes == 0u || !softpc_ccpu_archive_allocate(archive,
-        sas.memory_bytes, sas.page_type_bytes))
+    if (sas.memory_bytes == 0u || !softpc_ccpu_archive_allocate(archive, sas))
         return 0;
-    archive->sas = sas;
     lib_memory_copy(archive->memory, Start_of_M_area, sas.memory_bytes);
     lib_memory_copy(archive->page_types, memory_type, sas.page_type_bytes);
     archive->registers.eax = c_getEAX(); archive->registers.ecx = c_getECX();
@@ -131,23 +116,20 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     archive->fpu.delayed_interrupt = NpxIntrNeeded;
     archive->fpu.delayed_exception_eip = NpxExceptionEIP;
     getNpxStackRegs(fpu_stack);
-    for (index = 0; index < 8; index++) {
+    for (index = 0; index < SOFTPC_CCPU_FPU_STACK_COUNT; index++) {
         lib_memory_copy(&archive->fpu.stack[index].value_bits, &fpu_stack[index].fpvalue,
             sizeof(archive->fpu.stack[index].value_bits));
         archive->fpu.stack[index].tag = fpu_stack[index].tagvalue;
     }
-    if (archive->devices == NULL)
-        archive->devices = softpc_device_archive_create();
-    archive->valid = softpc_device_archive_capture(archive->devices);
-    return archive->valid;
+    return 1;
 }
 
 int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
 {
-    FPSTACKENTRY fpu_stack[8];
+    FPSTACKENTRY fpu_stack[SOFTPC_CCPU_FPU_STACK_COUNT];
     lib_u32 index;
 
-    if (!archive->valid) return 0;
+    if (archive->memory == NULL) return 0;
     lib_memory_copy(Start_of_M_area, archive->memory, archive->sas.memory_bytes);
     lib_memory_copy(memory_type, archive->page_types, archive->sas.page_type_bytes);
     SasWrapMask = archive->sas.wrap_mask;
@@ -184,7 +166,7 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     softpc_ccpu_snapshot_restore_tlb(&archive->tlb, archive->tlb_page_index);
     /* Preserve native padding outside the serialized value/tag fields. */
     getNpxStackRegs(fpu_stack);
-    for (index = 0; index < 8; index++) {
+    for (index = 0; index < SOFTPC_CCPU_FPU_STACK_COUNT; index++) {
         lib_memory_copy(&fpu_stack[index].fpvalue, &archive->fpu.stack[index].value_bits,
             sizeof(archive->fpu.stack[index].value_bits));
         fpu_stack[index].tagvalue = archive->fpu.stack[index].tag;
@@ -208,7 +190,7 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     NpxException = archive->fpu.exception_pending != 0;
     NpxIntrNeeded = archive->fpu.delayed_interrupt != 0;
     NpxExceptionEIP = archive->fpu.delayed_exception_eip;
-    return softpc_device_archive_restore(archive->devices);
+    return 1;
 }
 
 #define SNAPSHOT_WRITE(value) do { \
@@ -376,12 +358,8 @@ static lib_status snapshot_write_sas(const softpc_ccpu_archive *archive,
     lib_status status;
     SNAPSHOT_WRITE(archive->sas.memory_bytes); SNAPSHOT_WRITE(archive->sas.page_type_bytes);
     SNAPSHOT_WRITE(archive->sas.wrap_mask);
-    status = softpc_snapshot_stream_write_bytes(write, context, archive->memory, archive->sas.memory_bytes);
-    if (status != LIB_STATUS_OK) return status;
-    status = softpc_snapshot_stream_write_bytes(write, context, archive->page_types, archive->sas.page_type_bytes);
-    if (status != LIB_STATUS_OK) return status;
-    return softpc_snapshot_stream_write_bytes(write, context, archive->tlb_page_index,
-        SOFTPC_CCPU_FAST_TLB_PAGE_COUNT);
+    return softpc_snapshot_stream_write_bytes(write, context, archive->memory,
+        (lib_size)sas_bytes(&archive->sas));
 }
 
 static lib_status snapshot_read_sas(softpc_ccpu_archive *archive,
@@ -400,22 +378,16 @@ static lib_status snapshot_read_sas(softpc_ccpu_archive *archive,
         sas.memory_bytes != expected_memory_bytes ||
         sas.page_type_bytes != page_type_bytes_for(expected_memory_bytes))
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (!softpc_ccpu_archive_allocate(archive, sas.memory_bytes,
-        sas.page_type_bytes)) return LIB_STATUS_NO_MEMORY;
-    archive->sas = sas;
-    status = softpc_snapshot_stream_read_bytes(read, context, archive->memory, sas.memory_bytes);
-    if (status != LIB_STATUS_OK) return status;
-    status = softpc_snapshot_stream_read_bytes(read, context, archive->page_types, sas.page_type_bytes);
-    if (status != LIB_STATUS_OK) return status;
-    return softpc_snapshot_stream_read_bytes(read, context, archive->tlb_page_index,
-        SOFTPC_CCPU_FAST_TLB_PAGE_COUNT);
+    if (!softpc_ccpu_archive_allocate(archive, sas)) return LIB_STATUS_NO_MEMORY;
+    return softpc_snapshot_stream_read_bytes(read, context, archive->memory,
+        (lib_size)sas_bytes(&sas));
 }
 
 lib_status softpc_ccpu_archive_write_core(const softpc_ccpu_archive *archive,
     softpc_snapshot_bytes_write write, void *context)
 {
     lib_status status;
-    if (!archive->valid || write == NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (archive->memory == NULL || write == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = snapshot_write_sas(archive, write, context);
     if (status == LIB_STATUS_OK) status = snapshot_write_registers(&archive->registers, write, context);
     if (status == LIB_STATUS_OK) status = snapshot_write_execution(&archive->execution, write, context);
@@ -431,12 +403,12 @@ lib_status softpc_ccpu_archive_read_core(softpc_ccpu_archive *archive,
     lib_status status;
     if (expected_memory_bytes == 0u || read == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    archive->valid = 0;
     status = snapshot_read_sas(archive, expected_memory_bytes, read, context);
     if (status == LIB_STATUS_OK) status = snapshot_read_registers(&archive->registers, read, context);
     if (status == LIB_STATUS_OK) status = snapshot_read_execution(&archive->execution, read, context);
     if (status == LIB_STATUS_OK) status = snapshot_read_tlb(&archive->tlb, read, context);
     if (status == LIB_STATUS_OK) status = snapshot_read_fpu(&archive->fpu, read, context);
+    if (status != LIB_STATUS_OK) softpc_ccpu_archive_dispose(archive);
     return status;
 }
 

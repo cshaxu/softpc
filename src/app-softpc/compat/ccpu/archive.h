@@ -4,11 +4,8 @@
 #include "../snapshot_stream.h"
 #include "snapshot.h"
 
-typedef struct softpc_device_archive softpc_device_archive;
-
-/* Callers supply a non-null archive, initially zeroed. Only capture or
- * complete image decoding sets valid, with all three buffers installed.
- * Backing pointers never cross the snapshot or machine boundary. */
+/* Zero-initialize before use. memory owns the complete SAS payload.
+ * page_types and tlb_page_index are views into that allocation. */
 typedef struct softpc_ccpu_archive {
     softpc_ccpu_register_state registers;
     softpc_ccpu_execution_state execution;
@@ -18,8 +15,6 @@ typedef struct softpc_ccpu_archive {
     lib_u8 *memory;
     lib_u8 *page_types;
     lib_u8 *tlb_page_index;
-    softpc_device_archive *devices;
-    int valid;
 } softpc_ccpu_archive;
 
 void softpc_ccpu_archive_dispose(softpc_ccpu_archive *archive);
