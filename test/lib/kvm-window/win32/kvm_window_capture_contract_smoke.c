@@ -799,6 +799,32 @@ static lib_win32_dword LIB_WIN32_WINAPI idle_worker(void *opaque)
     return 0;
 }
 
+static void check_surface_cleanup(void)
+{
+    static kvm_win32_window_context surface;
+    lib_test_assert(!win32_window_ensure_surface((lib_win32_hwnd)1,&surface,8,8));
+    lib_test_assert(!surface.surface_width && !surface.surface_height && !surface.surface_dc && !surface.surface_pixels);
+    lib_test_assert(selections==1 && deleted_bitmaps==1 && deleted_dcs==1);
+    selection_ok=1;
+    lib_test_assert(win32_window_ensure_surface((lib_win32_hwnd)1,&surface,8,8));
+    lib_test_assert(surface.surface_width==8 && selections==2);
+    win32_window_destroy_surface(&surface);
+    lib_test_assert(selections==2 && deleted_bitmaps==2 && deleted_dcs==2);
+    for (cleanup_fault = 1u; cleanup_fault <= 3u; ++cleanup_fault) {
+        kvm_win32_window_context failed = { .surface_dc = (lib_win32_hdc)2,
+            .surface_bitmap = (lib_win32_hbitmap)3, .surface_previous_bitmap = (lib_win32_hgdiobj)4,
+            .transparent_cursor = (lib_win32_hcursor)5 };
+        lib_u32 bitmaps = deleted_bitmaps, dcs = deleted_dcs;
+        lib_test_assert(win32_window_destroy(&failed, LIB_NULL) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(deleted_dcs == dcs+1u && deleted_cursors == cleanup_fault);
+        lib_test_assert(deleted_bitmaps == bitmaps+(cleanup_fault!=1u));
+        lib_test_assert((failed.surface_dc != LIB_NULL) == (cleanup_fault==1u));
+        lib_test_assert((failed.surface_bitmap != LIB_NULL) == (cleanup_fault!=3u));
+        lib_test_assert((failed.transparent_cursor != LIB_NULL) == (cleanup_fault==3u));
+    }
+    cleanup_fault = 0u;
+}
+
 int main(int argc, char **argv)
 {
     kvm_window_options lifetime_options = { .initial_title = "",
@@ -824,28 +850,7 @@ int main(int argc, char **argv)
         title_text[2]==0xdfb5u && title_text[3]==0u);
     lib_test_assert(!kvm_window_apply_title((lib_win32_hwnd)1,"\xc0\xaf") && title_calls==1u);
     check_invalid_controls();
-    static kvm_win32_window_context surface;
-    lib_test_assert(!win32_window_ensure_surface((lib_win32_hwnd)1,&surface,8,8));
-    lib_test_assert(!surface.surface_width && !surface.surface_height && !surface.surface_dc && !surface.surface_pixels);
-    lib_test_assert(selections==1 && deleted_bitmaps==1 && deleted_dcs==1);
-    selection_ok=1;
-    lib_test_assert(win32_window_ensure_surface((lib_win32_hwnd)1,&surface,8,8));
-    lib_test_assert(surface.surface_width==8 && selections==2);
-    win32_window_destroy_surface(&surface);
-    lib_test_assert(selections==2 && deleted_bitmaps==2 && deleted_dcs==2);
-    for (cleanup_fault = 1u; cleanup_fault <= 3u; ++cleanup_fault) {
-        kvm_win32_window_context failed = { .surface_dc = (lib_win32_hdc)2,
-            .surface_bitmap = (lib_win32_hbitmap)3, .surface_previous_bitmap = (lib_win32_hgdiobj)4,
-            .transparent_cursor = (lib_win32_hcursor)5 };
-        lib_u32 bitmaps = deleted_bitmaps, dcs = deleted_dcs;
-        lib_test_assert(win32_window_destroy(&failed, LIB_NULL) == LIB_STATUS_IO_ERROR);
-        lib_test_assert(deleted_dcs == dcs+1u && deleted_cursors == cleanup_fault);
-        lib_test_assert(deleted_bitmaps == bitmaps+(cleanup_fault!=1u));
-        lib_test_assert((failed.surface_dc != LIB_NULL) == (cleanup_fault==1u));
-        lib_test_assert((failed.surface_bitmap != LIB_NULL) == (cleanup_fault!=3u));
-        lib_test_assert((failed.transparent_cursor != LIB_NULL) == (cleanup_fault==3u));
-    }
-    cleanup_fault = 0u;
+    check_surface_cleanup();
     static kvm_window window;
     static kvm_win32_window_context c;
     kvm_component_options options={.input_sink=input,.failure_sink=failure};
@@ -1071,10 +1076,20 @@ int main(int argc, char **argv)
     win32_window_flush_mouse(&c);
     lib_test_assert(events==before+1 && raw_reads==reads_before+1);
     /* Buttons retain their legacy route and do not re-read/double motion. */
-    reads_before=raw_reads; before=events;
-    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_LBUTTONDOWN,0,0);
-    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_LBUTTONUP,0,0);
-    lib_test_assert(events==before+2 && raw_reads==reads_before);
+    const lib_win32_uint buttons[][2] = {
+        {LIB_WIN32_WM_LBUTTONDOWN, LIB_WIN32_WM_LBUTTONUP},
+        {LIB_WIN32_WM_RBUTTONDOWN, LIB_WIN32_WM_RBUTTONUP}
+    };
+    for (lib_size i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
+        reads_before=raw_reads; before=events;
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][0], 0, 0);
+        lib_test_assert(c.left_button == (i == 0));
+        lib_test_assert(c.right_button == (i == 1));
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], 0, 0);
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], 0, 0);
+        lib_test_assert(!c.left_button && !c.right_button);
+        lib_test_assert(events==before+2 && raw_reads==reads_before);
+    }
     /* Clipping loss is detected on the next raw packet; no later content. */
     clipped.right+=100;
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_INPUT,0,1);
