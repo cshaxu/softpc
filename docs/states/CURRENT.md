@@ -2,7 +2,34 @@
 
 ## Current Work
 
-No implementation subtask is active.
+M9 T104 S6 P1 shared Lib unit coverage is verified and awaiting owner review.
+
+## M9 T104 S6 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Owner-Reopen |
+| Admission And Approval | Owner explicitly reopens T104 for independent peer unit cases missing after S5. |
+| Objective | Cover right Control, frame dimensions, failed allocation recovery and invalid Window options. |
+| Non-goals | No synchronous freeze, production edits, release or sibling changes. |
+| Reference Baseline | dae0d50a and read-only NTVDM64 75b18dc47. |
+| Candidate Proposal | [Shared Lib regressions](../proposals/m9-shared-component-simplification.md#s6-shared-lib-unit-coverage) |
+| Files And ABI Surface | Three existing test/lib units and their manifest. No ABI change. |
+| Applicable Rules | Execution, documentation, architecture and coding rules, system architecture and source layout. |
+| Verification | Build the three x86 unit targets, run focused tests, full units and checks. |
+| Expected Markers | Current tests pass with all added observations and manifest verification. |
+| Asset Needs | build/t104-s6 logs and exit status only, 30 minutes maximum, 10 minutes without progress. |
+| Reporting Requirements | Report coverage, changed lines and separate scalar policy findings. |
+| Stop Conditions | Investigate any behavioral discrepancy before changing scope. |
+| Exit Criteria | Verify three test owners with no runtime changes. |
+| Original Owner Request | 同意，请你正确引入我们单元测试。同步冻结这个待会再说。重开T104，准入新S。 |
+| Similar-Issue Sweep | Compare peer-only cases in the four shared Lib subtrees, excluding path-only changes and freeze. |
+
+P1 extends three existing C tests (+13/-2) and refreshes the test manifest.
+Windows x86 passed three repetitions per target, 185 units and 17 checks.
+The cleanup selftest needed a rerun outside the sandbox for directory links.
+The scalar audit found two direct uintptr_t casts in types_interface.h.
+No production or package change.
 
 ## Current Technical Baseline
 

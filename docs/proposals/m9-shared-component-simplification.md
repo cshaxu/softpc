@@ -104,3 +104,11 @@ dispatch compare every spelling, alias, operand parameter and invalid
 input against the existing behavior. Use typed handlers without casts.
 Finish each step after all paths have dispositions, the applicable
 shared gates and full product regression pass, and changes are reviewed.
+
+## S6 Shared Lib unit coverage
+
+The owner reopened T104 after the original five steps. Compare the
+independent NTVDM64 cases at 75b18dc47 with SoftPC dae0d50a. Cover right
+Control, tall text, wide graphics, allocation failure and reuse, and
+invalid Window options in existing units. Inspect fixed-width type
+enforcement separately. Defer synchronous freeze and its tests.
