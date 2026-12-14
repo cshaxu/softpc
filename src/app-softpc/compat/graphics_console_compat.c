@@ -54,7 +54,7 @@ void DelayMouseEvents(ULONG count)
 HANDLE softpc_compat_create_graphics_buffer(
     PCONSOLE_GRAPHICS_BUFFER_INFO info)
 {
-    if (info == NULL || info->lpBitMapInfo == NULL ||
+    if (info == NULL ||
         !softpc_standalone_dib_bind(info->lpBitMapInfo))
         return INVALID_HANDLE_VALUE;
     info->lpBitMap = sc.ConsoleBufInfo.lpBitMap;
@@ -157,10 +157,8 @@ static BOOL softpc_compat_fill_console_cell(HANDLE output, unsigned char value,
 
     UNUSED(output);
     if (written != NULL) *written = 0u;
-    if (coordinate.X < 0 || coordinate.Y < 0 ||
-        softpc_compat_console_size.X <= 0 || softpc_compat_console_size.Y <= 0 ||
-        coordinate.X >= softpc_compat_console_size.X ||
-        coordinate.Y >= softpc_compat_console_size.Y) return FALSE;
+    if ((unsigned)coordinate.X >= (unsigned)softpc_compat_console_size.X ||
+        (unsigned)coordinate.Y >= (unsigned)softpc_compat_console_size.Y) return FALSE;
     columns = (unsigned long)softpc_compat_console_size.X;
     rows = (unsigned long)softpc_compat_console_size.Y;
     if (!softpc_standalone_text_surface_geometry(&surface_columns, &surface_rows))
@@ -175,10 +173,8 @@ static BOOL softpc_compat_fill_console_cell(HANDLE output, unsigned char value,
 
         /* A temporary original Console extent can differ from the selected
            painter. Only their visible intersection belongs to this surface. */
-        if (!softpc_standalone_text_surface_write_cell(column, row,
-                attribute ? 1u : 0u, value) &&
-            (column < surface_columns && row < surface_rows))
-            return FALSE;
+        if (column < surface_columns && row < surface_rows)
+            softpc_standalone_text_surface_write_cell(column, row, attribute, value);
     }
     if (written != NULL) *written = (DWORD)actual;
     return TRUE;

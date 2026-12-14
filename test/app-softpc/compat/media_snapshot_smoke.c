@@ -51,13 +51,13 @@ static lib_status replace(unsigned slot, const char *path,
     views[slot].path = view_paths[slot];
     return LIB_STATUS_OK;
 }
-lib_status softpc_floppy_media_restore(unsigned slot,
+lib_status softpc_floppy_media_install(unsigned slot,
     const char *path, lib_storage_medium_mode mode,
     lib_storage_medium **replacement)
 {
     return replace(slot, path, mode, replacement);
 }
-lib_status softpc_hdd_media_restore(unsigned slot, const char *path,
+lib_status softpc_hdd_media_install(unsigned slot, const char *path,
     lib_storage_medium_mode mode, lib_storage_medium **replacement)
 { return replace(slot+2, path, mode, replacement); }
 

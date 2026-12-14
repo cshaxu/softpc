@@ -19,16 +19,16 @@ order	path	entry	review	current	batch	disposition
 18	src/app-softpc/compat/devices/quick_snapshot.h	0/0/0	0/0/0	0/0/0	P3	Queue order and hash membership are independently restored across handle reuse. Keep wide host handles out of fixed device fields.
 19	src/app-softpc/compat/devices/snapshot.h	0/0/0	0/0/0	0/0/0	P3	Fixed-width fields are the only serialized device payloads. Retain DMA failure signal for an invalid flip-flop and discrete sparse queue tags.
 20	src/app-softpc/compat/dib_surface.c	26/140/18	26/140/18	26/105/14	P3	One surface owns indexed output, packed monochrome staging and both damage records. All damage enters the nested transaction. One outer commit preserves V7 ordering and full-refresh readiness.
-21	src/app-softpc/compat/dib_surface.h	0/0/0	-	0/0/0	-	pending
-22	src/app-softpc/compat/eoi.c	6/30/11	-	6/30/11	-	pending
-23	src/app-softpc/compat/eoi.h	0/0/0	-	0/0/0	-	pending
-24	src/app-softpc/compat/gfi_image.c	19/126/20	-	19/126/20	-	pending
-25	src/app-softpc/compat/graphics_console_compat.c	22/67/16	-	22/67/16	-	pending
-26	src/app-softpc/compat/hdd_media.c	12/53/14	-	12/53/14	-	pending
-27	src/app-softpc/compat/hdd_media.h	0/0/0	-	0/0/0	-	pending
-28	src/app-softpc/compat/keyboard.c	6/8/3	-	6/8/3	-	pending
-29	src/app-softpc/compat/media_snapshot.c	18/153/41	-	18/153/41	-	pending
-30	src/app-softpc/compat/media_snapshot.h	0/0/0	-	0/0/0	-	pending
+21	src/app-softpc/compat/dib_surface.h	0/0/0	0/0/0	0/0/0	P4	Made mandatory output addresses explicit. Keep the historical Console ABI separate from owned painter storage.
+22	src/app-softpc/compat/eoi.c	6/30/11	6/30/11	6/26/10	P4	Use one unsigned range test for 16 PIC lines. Keep distinct cancellation sentinel, queue failure handles and PIC request accounting.
+23	src/app-softpc/compat/eoi.h	0/0/0	0/0/0	0/0/0	P4	Negative EOI counts withdraw requests. A timed release has its own cancellation contract. No executable decisions.
+24	src/app-softpc/compat/gfi_image.c	19/126/20	19/126/20	20/102/16	P4	One install for live and saved media. Determine geometry and initial drive type together before transfer. Preserve head position, drive capability and GFI rebind on same path.
+25	src/app-softpc/compat/graphics_console_compat.c	22/67/16	22/67/16	22/60/10	P4	Logical coordinates and painter bounds are distinct. Clip visible cells once at Console dispatch, pass the byte offset directly, and leave DIB validation to bind.
+26	src/app-softpc/compat/hdd_media.c	12/53/14	12/53/14	12/36/7	P4	Single close-all and install paths. Reads and writes share checked sector extent. The 2 GiB limit makes 16383 cylinders unreachable at 16 heads and 63 sectors.
+27	src/app-softpc/compat/hdd_media.h	0/0/0	0/0/0	0/0/0	P4	CMOS receives an optional path for a fixed drive. No second attachment owner or executable logic.
+28	src/app-softpc/compat/keyboard.c	6/8/3	6/8/3	6/8/3	P4	Scan-1 translates through the original key mapper. Both inputs share the key transition. Keep the backing-byte reset for stale acknowledgements.
+29	src/app-softpc/compat/media_snapshot.c	18/153/41	18/153/41	22/145/16	P4	Hash capture and verification use the same scan. Separate slot metadata from ordered page decoding. One install dispatch for both passes, detaching all before opening any.
+30	src/app-softpc/compat/media_snapshot.h	0/0/0	0/0/0	0/0/0	P4	Specify prepared slot, bounded path and transfer ownership. No same-path query disguised as a restore.
 31	src/app-softpc/compat/memory.c	4/11/4	-	4/11/4	-	pending
 32	src/app-softpc/compat/mirror_types.h	0/0/0	-	0/0/0	-	pending
 33	src/app-softpc/compat/nt_graph.h	0/0/0	-	0/0/0	-	pending
@@ -72,7 +72,7 @@ order	path	entry	review	current	batch	disposition
 71	test/app-softpc/compat/audio_first_delivery_smoke.c	13/26/10	-	13/26/10	-	pending
 72	test/app-softpc/compat/audio_first_tone_smoke.c	9/19/8	-	9/19/8	-	pending
 73	test/app-softpc/compat/ccpu/host_environment_smoke.c	1/1/1	-	1/1/1	-	pending
-74	test/app-softpc/compat/gfi_image_failure_smoke.c	1/6/6	-	1/6/6	-	pending
+74	test/app-softpc/compat/gfi_image_failure_smoke.c	1/6/6	-	1/7/7	-	pending
 75	test/app-softpc/compat/hdd_media_failure_smoke.c	5/15/6	-	5/15/6	-	pending
 76	test/app-softpc/compat/media_fixture.h	3/8/5	-	3/8/5	-	pending
 77	test/app-softpc/compat/media_snapshot_smoke.c	12/48/16	-	12/48/16	-	pending

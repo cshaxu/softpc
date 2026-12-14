@@ -25,7 +25,7 @@
 
 typedef struct {
     lib_storage_medium *medium;
-    char path[1024];
+    char path[SOFTPC_MEDIA_ARCHIVE_PATH_MAX];
     lib_storage_medium_mode mode;
     unsigned int cylinders;
     unsigned int heads;
@@ -39,27 +39,26 @@ static softpc_gfi_image_drive softpc_gfi_drives[MAX_DISKETTES];
 static char softpc_gfi_attached_config_value[] = "floppy";
 static char softpc_gfi_empty_config_value[] = "";
 
-static int softpc_gfi_geometry(long bytes, softpc_gfi_image_drive *drive)
+/* The default also serves short boot fixtures. Physical access past EOF
+ * still reports no data. Only initial insertion selects the drive type. */
+static unsigned softpc_gfi_geometry(lib_size bytes, softpc_gfi_image_drive *drive)
 {
-    unsigned long sectors = (unsigned long)bytes / SOFTPC_GFI_SECTOR_BYTES;
-    if ((unsigned long)bytes % SOFTPC_GFI_SECTOR_BYTES != 0u) return 0;
-    if (sectors == 720ul) {
-        drive->cylinders = 40u; drive->heads = 2u; drive->sectors = 9u;
-    } else if (sectors == 1440ul) {
-        drive->cylinders = 80u; drive->heads = 2u; drive->sectors = 9u;
-    } else if (sectors == 2400ul) {
-        drive->cylinders = 80u; drive->heads = 2u; drive->sectors = 15u;
-    } else if (sectors == 2880ul) {
-        drive->cylinders = 80u; drive->heads = 2u; drive->sectors = 18u;
-    } else if (sectors == 5760ul) {
-        drive->cylinders = 80u; drive->heads = 2u; drive->sectors = 36u;
-    } else if (sectors >= 1ul) {
-        /* Preserve the VM's long-standing permissive image contract for
-           small boot fixtures; physical sector access beyond EOF still
-           reports the original FDC no-data result. */
-        drive->cylinders = 80u; drive->heads = 2u; drive->sectors = 18u;
-    } else return 0;
-    return 1;
+    drive->cylinders = 80u;
+    drive->heads = 2u;
+    switch (bytes / SOFTPC_GFI_SECTOR_BYTES) {
+    case 720: drive->cylinders = 40u; drive->sectors = 9u; return GFI_DRIVE_TYPE_360;
+    case 1440: drive->sectors = 9u; return GFI_DRIVE_TYPE_720;
+    case 2400: drive->sectors = 15u; return GFI_DRIVE_TYPE_12;
+    case 5760: drive->sectors = 36u; return GFI_DRIVE_TYPE_288;
+    default: drive->sectors = 18u; return GFI_DRIVE_TYPE_144;
+    }
+}
+
+static unsigned long sector_offset(const softpc_gfi_image_drive *drive,
+    unsigned cylinder, unsigned head, unsigned sector)
+{
+    return ((cylinder * drive->heads + head) * drive->sectors + sector - 1u) *
+        SOFTPC_GFI_SECTOR_BYTES;
 }
 
 static void softpc_gfi_result(FDC_RESULT_BLOCK *result, UTINY drive,
@@ -123,7 +122,7 @@ static int softpc_gfi_transfer(softpc_gfi_image_drive *drive,
     if (size_code != 2u) return 0;
     if (drive->medium == NULL ||
         cylinder >= drive->cylinders || head >= drive->heads ||
-        sector == 0u || sector > drive->sectors) return 0;
+        sector == 0u) return 0;
     if (fla_ndma) count = 1u;
     else {
         dma_enquire(DMA_DISKETTE_CHANNEL, &ignored_address, &dma_count);
@@ -133,8 +132,7 @@ static int softpc_gfi_transfer(softpc_gfi_image_drive *drive,
         unsigned int current_sector = sector + index;
         unsigned long offset;
         if (current_sector > drive->sectors) return 0;
-        offset = (((unsigned long)cylinder * drive->heads + head) *
-            drive->sectors + (current_sector - 1u)) * sector_bytes;
+        offset = sector_offset(drive, cylinder, head, current_sector);
         if (writing) {
             if (drive->mode == LIB_STORAGE_MEDIUM_READONLY) return 0;
             if (fla_ndma) fla_ndma_req_rd(buffer, (int)sector_bytes);
@@ -191,8 +189,7 @@ static int softpc_gfi_format(softpc_gfi_image_drive *drive,
             (unsigned char)id[3] != get_c3_N(command) || sector == 0u ||
             sector > drive->sectors)
             return 0;
-        offset = (((unsigned long)cylinder * drive->heads + head) *
-            drive->sectors + (sector - 1u)) * sector_bytes;
+        offset = sector_offset(drive, cylinder, head, sector);
         if (lib_storage_medium_write_at(drive->medium, offset, filler,
                 sector_bytes) != LIB_STATUS_OK)
             return 0;
@@ -296,50 +293,57 @@ static void softpc_gfi_install(UTINY drive)
     gfi_function_table[drive].change_fn = softpc_gfi_change;
 }
 
+lib_status softpc_floppy_media_install(unsigned slot, const char *path,
+    lib_storage_medium_mode mode, lib_storage_medium **replacement)
+{
+    softpc_gfi_image_drive *drive = &softpc_gfi_drives[0];
+    softpc_gfi_image_drive next = {0};
+    lib_storage_medium *retired = NULL;
+    unsigned type = GFI_DRIVE_TYPE_144;
+    lib_status status;
+
+    /* The four-slot archive has an empty B position. */
+    if (slot != 0u) return path == NULL ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
+    if (path != NULL) {
+        lib_size bytes = lib_storage_medium_byte_count(*replacement);
+        if (bytes == 0u || bytes > LONG_MAX || bytes % SOFTPC_GFI_SECTOR_BYTES)
+            return LIB_STATUS_INVALID_ARGUMENT;
+        type = softpc_gfi_geometry(bytes, &next);
+        next.mode = mode;
+        lib_memory_copy(next.path, path, lib_text_length(path) + 1u);
+    }
+    next.drive_type = drive->drive_type == GFI_DRIVE_TYPE_NULL ? type : drive->drive_type;
+    next.cylinder = drive->cylinder;
+    next.changed = drive->drive_type != GFI_DRIVE_TYPE_NULL && path != NULL;
+    status = lib_storage_medium_replace(&drive->medium, *replacement, &retired);
+    if (status != LIB_STATUS_OK) return status;
+    *replacement = NULL;
+    next.medium = drive->medium;
+    *drive = next;
+    softpc_gfi_install(0);
+    return lib_storage_medium_destroy(&retired);
+}
+
 int softpc_platform_floppy_attach(const char *path, lib_storage_medium_mode mode)
 {
     softpc_gfi_image_drive *drive = &softpc_gfi_drives[0];
-    softpc_gfi_image_drive candidate = {0};
-    softpc_gfi_image_drive retired;
-    lib_size bytes;
+    lib_storage_medium *medium = NULL;
+    lib_status status;
+
     if (mode > LIB_STORAGE_MEDIUM_OVERLAY) return 0;
-    /* A request can name the current attachment.  Keep it in place: Windows
-       need not permit a second open of the same file, and there is no
-       replacement to commit.  The original GFI vectors still need their
-       normal installation. */
-    if (path != NULL && drive->medium != NULL && drive->mode == mode &&
-        lib_text_compare(drive->path, path) == 0) {
-        softpc_gfi_install(0);
-        return 1;
-    }
-    if (path != NULL && lib_text_length(path) >= sizeof(candidate.path)) return 0;
-    if (path != NULL && (lib_storage_medium_open(path, mode, &candidate.medium) !=
-            LIB_STATUS_OK ||
-        (bytes = lib_storage_medium_byte_count(candidate.medium)) > LONG_MAX ||
-        !softpc_gfi_geometry((long)bytes, &candidate))) {
-        lib_storage_medium_destroy(&candidate.medium);
-        return 0;
-    }
     if (path != NULL) {
-        candidate.mode = mode;
-        lib_memory_copy(candidate.path, path, lib_text_length(path) + 1u);
+        /* Exclusive files cannot be reopened just to reinstall GFI vectors. */
+        if (drive->medium != NULL && drive->mode == mode &&
+            lib_text_compare(drive->path, path) == 0) {
+            softpc_gfi_install(0);
+            return 1;
+        }
+        if (lib_text_length(path) >= sizeof(drive->path)) return 0;
+        if (lib_storage_medium_open(path, mode, &medium) != LIB_STATUS_OK) return 0;
     }
-    /* Initial media selects the physical profile once. Eject and later
-       images change media geometry, never the installed drive capability. */
-    candidate.drive_type = drive->drive_type;
-    candidate.cylinder = drive->cylinder;
-    candidate.changed = drive->drive_type != GFI_DRIVE_TYPE_NULL && path != NULL;
-    if (candidate.drive_type == GFI_DRIVE_TYPE_NULL) {
-        if (candidate.cylinders == 40u) candidate.drive_type = GFI_DRIVE_TYPE_360;
-        else if (candidate.sectors == 9u) candidate.drive_type = GFI_DRIVE_TYPE_720;
-        else if (candidate.sectors == 15u) candidate.drive_type = GFI_DRIVE_TYPE_12;
-        else if (candidate.sectors == 36u) candidate.drive_type = GFI_DRIVE_TYPE_288;
-        else candidate.drive_type = GFI_DRIVE_TYPE_144;
-    }
-    retired = *drive;
-    *drive = candidate;
-    softpc_gfi_install(0);
-    return lib_storage_medium_destroy(&retired.medium) == LIB_STATUS_OK;
+    status = softpc_floppy_media_install(0, path, mode, &medium);
+    lib_storage_medium_destroy(&medium);
+    return status == LIB_STATUS_OK;
 }
 
 void softpc_platform_floppy_detach(void)
@@ -386,46 +390,4 @@ void softpc_floppy_media_view(unsigned slot, softpc_media_view *view)
     view->medium = softpc_gfi_drives[slot].medium;
     view->path = softpc_gfi_drives[slot].path;
     view->mode = softpc_gfi_drives[slot].mode;
-}
-
-lib_status softpc_floppy_media_restore(unsigned slot, const char *path,
-    lib_storage_medium_mode mode, lib_storage_medium **replacement)
-{
-    softpc_gfi_image_drive *drive;
-    lib_storage_medium *retired = NULL;
-    lib_status status = LIB_STATUS_OK;
-    if (slot >= MAX_DISKETTES || replacement == NULL ||
-        mode > LIB_STORAGE_MEDIUM_OVERLAY ||
-        (path != NULL && lib_text_length(path) >= sizeof(softpc_gfi_drives[slot].path)))
-        return LIB_STATUS_INVALID_ARGUMENT;
-    /* This product exposes only drive A through the GFI attach route. An
-       absent archive slot for any other controller position is a no-op; it
-       must not detach drive A while replaying the fixed four-slot archive. */
-    if (slot != 0u)
-        return path == NULL && *replacement == NULL ? LIB_STATUS_OK :
-            LIB_STATUS_INVALID_ARGUMENT;
-    drive = &softpc_gfi_drives[slot];
-    if (path == NULL) {
-        if (*replacement != NULL) return LIB_STATUS_INVALID_ARGUMENT;
-        return softpc_platform_floppy_attach(NULL, mode) ? LIB_STATUS_OK :
-            LIB_STATUS_IO_ERROR;
-    }
-    if (*replacement != NULL) {
-        if (lib_storage_medium_byte_count(*replacement) > LONG_MAX)
-            return LIB_STATUS_INVALID_ARGUMENT;
-        status = lib_storage_medium_replace(&drive->medium, *replacement, &retired);
-        if (status != LIB_STATUS_OK) return status;
-        *replacement = NULL;
-        status = lib_storage_medium_destroy(&retired);
-        drive->mode = mode;
-        lib_memory_copy(drive->path, path, lib_text_length(path) + 1u);
-        if (drive->medium == NULL || !softpc_gfi_geometry(
-            (long)lib_storage_medium_byte_count(drive->medium), drive))
-            return LIB_STATUS_INVALID_ARGUMENT;
-        softpc_gfi_install((UTINY)slot);
-    } else if (drive->medium == NULL || drive->mode != mode ||
-        lib_text_compare(drive->path, path) != 0) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    return status;
 }

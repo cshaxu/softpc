@@ -34,7 +34,7 @@ static void check_hdd(void)
     unsigned calls;
     assert(softpc_platform_hdd_attach("first", LIB_STORAGE_MEDIUM_OVERLAY));
     assert(lib_storage_medium_create_zero_overlay(512u, &replacement) == LIB_STATUS_OK);
-    assert(softpc_hdd_media_restore(1u, "other", LIB_STORAGE_MEDIUM_OVERLAY,
+    assert(softpc_hdd_media_install(1u, "other", LIB_STORAGE_MEDIUM_OVERLAY,
         &replacement) == LIB_STATUS_OK);
     fail_close = 1; calls = opens;
     assert(!softpc_platform_hdd_attach("second", LIB_STORAGE_MEDIUM_OVERLAY));
@@ -47,17 +47,17 @@ static void check_hdd(void)
     assert(softpc_platform_hdd_attach("first", LIB_STORAGE_MEDIUM_OVERLAY));
     assert(lib_storage_medium_create_zero_overlay(512u, &replacement) == LIB_STATUS_OK);
     fail_close = 1;
-    assert(softpc_hdd_media_restore(0u, "replacement", LIB_STORAGE_MEDIUM_OVERLAY,
+    assert(softpc_hdd_media_install(0u, "replacement", LIB_STORAGE_MEDIUM_OVERLAY,
         &replacement) == LIB_STATUS_IO_ERROR);
     softpc_hdd_media_view(0u, &view);
     assert(replacement == NULL && view.medium != NULL);
     assert(lib_text_compare(view.path, "replacement") == 0);
-    assert(softpc_hdd_media_restore(0u, NULL, LIB_STORAGE_MEDIUM_OVERLAY,
+    assert(softpc_hdd_media_install(0u, NULL, LIB_STORAGE_MEDIUM_OVERLAY,
         &replacement) == LIB_STATUS_IO_ERROR);
     softpc_hdd_media_view(0u, &view);
     assert(view.medium == NULL && view.path[0] == '\0');
     calls = closes;
-    assert(softpc_hdd_media_restore(0u, NULL, LIB_STORAGE_MEDIUM_OVERLAY,
+    assert(softpc_hdd_media_install(0u, NULL, LIB_STORAGE_MEDIUM_OVERLAY,
         &replacement) == LIB_STATUS_OK && closes == calls);
     fail_close = 0;
 }
@@ -71,7 +71,7 @@ static void check_hdd_bounds(void)
     opened_bytes = limit;
     assert(softpc_platform_hdd_attach("limit", LIB_STORAGE_MEDIUM_OVERLAY));
     assert(open_medium("restored-limit", LIB_STORAGE_MEDIUM_OVERLAY, &replacement) == LIB_STATUS_OK);
-    assert(softpc_hdd_media_restore(0u, "restored-limit", LIB_STORAGE_MEDIUM_OVERLAY,
+    assert(softpc_hdd_media_install(0u, "restored-limit", LIB_STORAGE_MEDIUM_OVERLAY,
         &replacement) == LIB_STATUS_OK && replacement == NULL);
     assert(host_fdisk_rd(0, 0, 1, buffer));
     assert(host_fdisk_wt(0, INT_MAX - 511, 1, buffer));
@@ -84,7 +84,7 @@ static void check_hdd_bounds(void)
     assert(transfers == calls);
     assert(open_medium("too-large", LIB_STORAGE_MEDIUM_OVERLAY, &replacement) == LIB_STATUS_OK);
     reported_bytes = limit + 512u;
-    assert(softpc_hdd_media_restore(0u, "too-large", LIB_STORAGE_MEDIUM_OVERLAY,
+    assert(softpc_hdd_media_install(0u, "too-large", LIB_STORAGE_MEDIUM_OVERLAY,
         &replacement) == LIB_STATUS_INVALID_ARGUMENT && replacement != NULL);
     assert(softpc_hdd_media[0].total_sectors == 4194304u);
     assert(close_medium(&replacement) == LIB_STATUS_OK);

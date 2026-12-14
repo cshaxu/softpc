@@ -64,3 +64,28 @@ Batch including companion paths: total CCN 1116 to 1046. Source and test +517/-6
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `1b01902cbe7dc859da26a2371e093ecea3cff4846cab4c9a912b4df857d520c6`.
+
+## P4 files 21 to 30
+
+Normal mounts and snapshot replay validate a candidate before installing it. A failed retirement consumes the old lease and leaves the new attachment visible. The GFI fixture also rejects an unaligned candidate while preserving both the old path and caller ownership. The HDD fixture checks close failures, the last sector of 2 GiB and the first excessive request. A 2 GiB disk fits 4161 whole cylinders at the fixed translation. Physical capacity checks remain independent of that BIOS presentation.
+
+The archive decoder now advances by the end of the previous aligned page. Each page must fill its block or the exact last fragment. Non-overlay views cannot produce pages and the reader rejects such input. The media fixture checks the fixed payload digest, all 17654 truncated lengths, overlay tails, allocation failures, all live/saved mode pairs and swapped paths. Console and EOI consumers still distinguish out-of-window cells and negative withdrawal notices.
+
+The first compact console integration transcript showed zpause and Unknown command at stage 16. The fixture sends pause. The extra character's origin is unconfirmed. Repeated the full delivery without changing any code, assertions or timeouts.
+
+Batch including companion paths: total CCN 506 to 447. Source and test +273/-341. Cumulative CCN 5946 to 5737.
+- `src/app-softpc/compat/dib_surface.h` 0/0/0 to 0/0/0.
+- `src/app-softpc/compat/eoi.c` 6/30/11 to 6/26/10.
+- `src/app-softpc/compat/gfi_image.c` 19/126/20 to 20/102/16.
+- `src/app-softpc/compat/graphics_console_compat.c` 22/67/16 to 22/60/10.
+- `src/app-softpc/compat/hdd_media.c` 12/53/14 to 12/36/7.
+- `src/app-softpc/compat/media_snapshot.c` 18/153/41 to 22/145/16.
+- `src/app-softpc/compat/media_snapshot.h` 0/0/0 to 0/0/0.
+- `test/app-softpc/compat/gfi_image_failure_smoke.c` 1/6/6 to 1/7/7.
+- `test/app-softpc/compat/hdd_media_failure_smoke.c` 5/15/6 to 5/15/6.
+- `test/app-softpc/compat/media_snapshot_smoke.c` 12/48/16 to 12/48/16.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `e30387b71ae667d4f26b69e2e56e51448acf0a60b03c60946163f7ce9fe8f643`.

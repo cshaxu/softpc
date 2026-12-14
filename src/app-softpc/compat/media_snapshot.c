@@ -112,23 +112,53 @@ static void media_view(unsigned index, softpc_media_view *view)
     else softpc_hdd_media_view(index - 2, view);
 }
 
-static lib_status verify_base(const media_slot *slot, lib_storage_medium *base)
+/* Capture and verification hash the same base bytes. Only overlay capture
+ * also compares the effective medium and records changed pages. */
+static lib_status scan_base(lib_storage_medium *base, lib_size size,
+    lib_u8 digest[32], lib_storage_medium *overlay, media_slot *changes)
 {
     media_hash hash = hash_begin();
-    lib_u8 bytes[64u * 1024u], digest[32];
+    lib_u8 original[64u * 1024u], effective[sizeof(original)];
+    media_page **tail = changes ? &changes->pages : NULL;
     lib_size offset = 0;
-    if (lib_storage_medium_byte_count(base) != slot->size)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    while (offset < slot->size) {
-        lib_size count = (lib_size)slot->size - offset;
+    if (lib_storage_medium_byte_count(base) != size) return LIB_STATUS_INVALID_ARGUMENT;
+    while (offset < size) {
+        lib_size local, count = size - offset;
         lib_status status;
-        if (count > sizeof(bytes)) count = sizeof(bytes);
-        status = lib_storage_medium_read_at(base, offset, bytes, count);
+        if (count > sizeof(original)) count = sizeof(original);
+        status = lib_storage_medium_read_at(base, offset, original, count);
         if (status != LIB_STATUS_OK) return status;
-        hash_add(&hash, bytes, count);
+        hash_add(&hash, original, count);
+        if (overlay != NULL) {
+            status = lib_storage_medium_read_at(overlay, offset, effective, count);
+            if (status != LIB_STATUS_OK) return status;
+            for (local = 0; local < count; local += MEDIA_BLOCK_BYTES) {
+                lib_size bytes = count - local;
+                media_page *page;
+                if (bytes > MEDIA_BLOCK_BYTES) bytes = MEDIA_BLOCK_BYTES;
+                if (lib_memory_compare(original + local, effective + local, bytes) == 0)
+                    continue;
+                page = lib_allocate_zero(1, sizeof(*page));
+                if (page == NULL) return LIB_STATUS_NO_MEMORY;
+                page->offset = offset + local;
+                page->count = (lib_u32)bytes;
+                lib_memory_copy(page->bytes, effective + local, bytes);
+                *tail = page;
+                tail = &page->next;
+                ++changes->page_count;
+            }
+        }
         offset += count;
     }
     hash_end(&hash, digest);
+    return LIB_STATUS_OK;
+}
+
+static lib_status verify_base(const media_slot *slot, lib_storage_medium *base)
+{
+    lib_u8 digest[32];
+    lib_status status = scan_base(base, (lib_size)slot->size, digest, NULL, NULL);
+    if (status != LIB_STATUS_OK) return status;
     return lib_memory_compare(digest, slot->digest, sizeof(digest)) == 0 ?
         LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
 }
@@ -151,58 +181,21 @@ void softpc_media_archive_dispose(softpc_media_archive **archive)
 static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
 {
     lib_storage_medium *base = NULL;
-    lib_storage_medium *source = view->medium;
-    media_page **tail = &slot->pages;
-    media_hash hash = hash_begin();
-    lib_u8 original[64u * 1024u], effective[sizeof(original)];
-    lib_size offset, size, local;
-    lib_status status = LIB_STATUS_OK;
-
-    if (source == NULL) return LIB_STATUS_OK;
+    lib_status status, closed;
+    if (view->medium == NULL) return LIB_STATUS_OK;
     if (view->path == NULL || lib_text_length(view->path) >= sizeof(slot->path))
         return LIB_STATUS_INVALID_ARGUMENT;
-    slot->present = 1; slot->mode = view->mode;
+    slot->present = 1;
+    slot->mode = view->mode;
+    slot->size = lib_storage_medium_byte_count(view->medium);
     lib_memory_copy(slot->path, view->path, lib_text_length(view->path) + 1u);
-    size = lib_storage_medium_byte_count(source); slot->size = size;
-    if (view->mode == LIB_STORAGE_MEDIUM_OVERLAY) {
-        status = lib_storage_medium_open(view->path, LIB_STORAGE_MEDIUM_READONLY, &base);
-        if (status != LIB_STATUS_OK) return status;
-        if (lib_storage_medium_byte_count(base) != size) {
-            lib_storage_medium_destroy(&base);
-            return LIB_STATUS_INVALID_ARGUMENT;
-        }
-    }
-    for (offset=0; status == LIB_STATUS_OK && offset<size; ) {
-        lib_size count = size-offset;
-        if (count > sizeof(original)) count = sizeof(original);
-        status = lib_storage_medium_read_at(base != NULL ? base : source,
-            offset, original, count);
-        if (status != LIB_STATUS_OK) break;
-        hash_add(&hash, original, count);
-        if (base != NULL) {
-            status = lib_storage_medium_read_at(source, offset, effective, count);
-            if (status != LIB_STATUS_OK) break;
-            for (local = 0; local < count; local += MEDIA_BLOCK_BYTES) {
-                lib_size bytes = count - local;
-                media_page *page;
-                if (bytes > MEDIA_BLOCK_BYTES) bytes = MEDIA_BLOCK_BYTES;
-                if (lib_memory_compare(original + local, effective + local, bytes) == 0)
-                    continue;
-                page = lib_allocate_zero(1, sizeof(*page));
-                if (page == NULL) { status = LIB_STATUS_NO_MEMORY; break; }
-                page->offset = offset + local; page->count = (lib_u32)bytes;
-                lib_memory_copy(page->bytes, effective + local, bytes);
-                *tail = page; tail = &page->next; ++slot->page_count;
-            }
-        }
-        offset += count;
-    }
-    if (status == LIB_STATUS_OK) hash_end(&hash, slot->digest);
-    {
-        lib_status closed = lib_storage_medium_destroy(&base);
-        if (status == LIB_STATUS_OK) status = closed;
-    }
-    return status;
+    if (view->mode != LIB_STORAGE_MEDIUM_OVERLAY)
+        return scan_base(view->medium, (lib_size)slot->size, slot->digest, NULL, NULL);
+    status = lib_storage_medium_open(view->path, LIB_STORAGE_MEDIUM_READONLY, &base);
+    if (status != LIB_STATUS_OK) return status;
+    status = scan_base(base, (lib_size)slot->size, slot->digest, view->medium, slot);
+    closed = lib_storage_medium_destroy(&base);
+    return status == LIB_STATUS_OK ? closed : status;
 }
 
 lib_status softpc_media_archive_capture(softpc_media_archive **archive)
@@ -251,67 +244,84 @@ lib_status softpc_media_archive_write(const softpc_media_archive *archive,
     return status;
 }
 
+static lib_status read_pages(media_slot *slot, softpc_snapshot_bytes_read read,
+    void *context)
+{
+    media_page **tail = &slot->pages;
+    lib_u64 i, next = 0;
+    lib_status status = softpc_snapshot_stream_read_u64(read, context, &slot->page_count);
+    if (status != LIB_STATUS_OK) return status;
+    if (slot->page_count > (slot->size - 1) / MEDIA_BLOCK_BYTES + 1 ||
+        (slot->mode != LIB_STORAGE_MEDIUM_OVERLAY && slot->page_count != 0))
+        return LIB_STATUS_INVALID_ARGUMENT;
+    for (i = 0; i < slot->page_count; ++i) {
+        lib_u64 offset, remaining;
+        lib_u32 bytes;
+        media_page *page;
+        status = softpc_snapshot_stream_read_u64(read, context, &offset);
+        if (status != LIB_STATUS_OK) return status;
+        status = softpc_snapshot_stream_read_u32(read, context, &bytes);
+        if (status != LIB_STATUS_OK) return status;
+        if (offset < next || offset >= slot->size || offset % MEDIA_BLOCK_BYTES != 0)
+            return LIB_STATUS_INVALID_ARGUMENT;
+        remaining = slot->size - offset;
+        if (bytes != (remaining < MEDIA_BLOCK_BYTES ? remaining : MEDIA_BLOCK_BYTES))
+            return LIB_STATUS_INVALID_ARGUMENT;
+        page = lib_allocate_zero(1, sizeof(*page));
+        if (page == NULL) return LIB_STATUS_NO_MEMORY;
+        page->offset = offset;
+        page->count = bytes;
+        *tail = page;
+        tail = &page->next;
+        next = offset + bytes;
+        status = read(context, page->bytes, bytes);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    return LIB_STATUS_OK;
+}
+
+static lib_status read_slot(media_slot *slot, unsigned index,
+    softpc_snapshot_bytes_read read, void *context)
+{
+    lib_u32 length;
+    lib_status status = softpc_snapshot_stream_read_u32(read, context, &slot->present);
+    if (status != LIB_STATUS_OK || !slot->present) return status;
+    if (slot->present != 1) return LIB_STATUS_INVALID_ARGUMENT;
+    status = softpc_snapshot_stream_read_u32(read, context, &slot->mode);
+    if (status != LIB_STATUS_OK) return status;
+    status = softpc_snapshot_stream_read_u64(read, context, &slot->size);
+    if (status != LIB_STATUS_OK) return status;
+    if (slot->mode > LIB_STORAGE_MEDIUM_OVERLAY || slot->size < 512 ||
+        slot->size > LIB_SIZE_MAX || (index < 2 && slot->size % 512 != 0))
+        return LIB_STATUS_INVALID_ARGUMENT;
+    status = read(context, slot->digest, sizeof(slot->digest));
+    if (status != LIB_STATUS_OK) return status;
+    status = softpc_snapshot_stream_read_u32(read, context, &length);
+    if (status != LIB_STATUS_OK) return status;
+    if (length == 0u || length >= sizeof(slot->path)) return LIB_STATUS_INVALID_ARGUMENT;
+    /* The archive starts zeroed, including the byte after the path. */
+    status = read(context, (lib_u8 *)slot->path, length);
+    if (status != LIB_STATUS_OK) return status;
+    return read_pages(slot, read, context);
+}
+
 lib_status softpc_media_archive_read(softpc_media_archive **archive,
     softpc_snapshot_bytes_read read, void *context)
 {
     softpc_media_archive *result;
-    lib_status status;
     unsigned i;
     if (archive == NULL || read == NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = LIB_STATUS_OK;
     result = lib_allocate_zero(1, sizeof(*result));
     if (result == NULL) return LIB_STATUS_NO_MEMORY;
-    for (i=0; i<MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
-        media_slot *slot = &result->slots[i];
-        media_page **tail = &slot->pages;
-        lib_u64 p, previous = 0;
-        lib_u32 path_length;
-        status = softpc_snapshot_stream_read_u32(read, context, &slot->present);
-        if (status != LIB_STATUS_OK) break;
-        if (slot->present > 1) { status = LIB_STATUS_INVALID_ARGUMENT; break; }
-        if (!slot->present) continue;
-        status = softpc_snapshot_stream_read_u32(read, context, &slot->mode);
-        if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_read_u64(read, context, &slot->size);
-        if (status == LIB_STATUS_OK) status = read(context, slot->digest, sizeof(slot->digest));
-        if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_read_u32(read,
-            context, &path_length);
-        if (status == LIB_STATUS_OK && (path_length == 0u ||
-            path_length >= sizeof(slot->path)))
-            status = LIB_STATUS_INVALID_ARGUMENT;
-        if (status == LIB_STATUS_OK)
-            status = read(context, (lib_u8 *)slot->path, path_length);
-        if (status == LIB_STATUS_OK) slot->path[path_length] = '\0';
-        if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_read_u64(read, context, &slot->page_count);
-        if (status != LIB_STATUS_OK) break;
-        if (slot->mode > LIB_STORAGE_MEDIUM_OVERLAY || slot->size == 0 ||
-            slot->size > (lib_u64)(lib_size)-1 || slot->size < 512 ||
-            (i < 2 && slot->size % 512 != 0) ||
-            slot->page_count > (slot->size-1)/MEDIA_BLOCK_BYTES+1 ||
-            (slot->mode != LIB_STORAGE_MEDIUM_OVERLAY && slot->page_count != 0)) {
-            status = LIB_STATUS_INVALID_ARGUMENT; break;
-        }
-        for (p=0; p<slot->page_count; ++p) {
-            lib_u64 offset;
-            lib_u32 bytes;
-            media_page *page;
-            status = softpc_snapshot_stream_read_u64(read, context, &offset);
-            if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_read_u32(read, context, &bytes);
-            if (status != LIB_STATUS_OK) break;
-            if (offset >= slot->size || offset % MEDIA_BLOCK_BYTES != 0 ||
-                (p != 0 && offset <= previous) || bytes == 0 ||
-                bytes != (slot->size-offset < MEDIA_BLOCK_BYTES ? slot->size-offset : MEDIA_BLOCK_BYTES)) {
-                status = LIB_STATUS_INVALID_ARGUMENT; break;
-            }
-            page = lib_allocate_zero(1, sizeof(*page));
-            if (page == NULL) { status = LIB_STATUS_NO_MEMORY; break; }
-            page->offset = offset; page->count = bytes;
-            *tail = page; tail = &page->next; previous = offset;
-            status = read(context, page->bytes, bytes);
-            if (status != LIB_STATUS_OK) break;
+    for (i = 0; i < MEDIA_SLOTS; ++i) {
+        lib_status status = read_slot(&result->slots[i], i, read, context);
+        if (status != LIB_STATUS_OK) {
+            softpc_media_archive_dispose(&result);
+            return status;
         }
     }
-    if (status != LIB_STATUS_OK) { softpc_media_archive_dispose(&result); return status; }
-    softpc_media_archive_dispose(archive); *archive = result;
+    softpc_media_archive_dispose(archive);
+    *archive = result;
     return LIB_STATUS_OK;
 }
 
@@ -397,6 +407,15 @@ lib_status softpc_media_archive_attachment(const softpc_media_archive *archive,
     return LIB_STATUS_OK;
 }
 
+static lib_status install_slot(unsigned index, const media_slot *slot,
+    lib_storage_medium **medium)
+{
+    const char *path = *medium ? slot->path : NULL;
+    lib_storage_medium_mode mode = (lib_storage_medium_mode)slot->mode;
+    return index < 2 ? softpc_floppy_media_install(index, path, mode, medium) :
+        softpc_hdd_media_install(index - 2, path, mode, medium);
+}
+
 lib_status softpc_media_archive_restore(softpc_media_archive *archive)
 {
     unsigned i;
@@ -411,11 +430,7 @@ lib_status softpc_media_archive_restore(softpc_media_archive *archive)
        currently hold that path with exclusive direct access. */
     for (i = 0; i < MEDIA_SLOTS; ++i) {
         lib_storage_medium *replacement = NULL;
-        lib_storage_medium_mode mode = (lib_storage_medium_mode)archive->slots[i].mode;
-        if (i < 2u)
-            status = softpc_floppy_media_restore(i, NULL, mode, &replacement);
-        else
-            status = softpc_hdd_media_restore(i - 2u, NULL, mode, &replacement);
+        status = install_slot(i, &archive->slots[i], &replacement);
         if (status != LIB_STATUS_OK) return status;
     }
     for (i = 0; i < MEDIA_SLOTS; ++i) {
@@ -425,15 +440,8 @@ lib_status softpc_media_archive_restore(softpc_media_archive *archive)
         if (!slot->present) continue;
         status = lib_storage_medium_open(slot->path, mode, &replacement);
         if (status == LIB_STATUS_OK) status = verify_base(slot, replacement);
-        if (status == LIB_STATUS_OK && mode == LIB_STORAGE_MEDIUM_OVERLAY)
-            status = media_apply_pages(slot, replacement);
-        if (status == LIB_STATUS_OK) {
-            if (i < 2u)
-                status = softpc_floppy_media_restore(i, slot->path, mode, &replacement);
-            else
-                status = softpc_hdd_media_restore(i - 2u, slot->path, mode,
-                    &replacement);
-        }
+        if (status == LIB_STATUS_OK) status = media_apply_pages(slot, replacement);
+        if (status == LIB_STATUS_OK) status = install_slot(i, slot, &replacement);
         if (status != LIB_STATUS_OK) {
             (void)lib_storage_medium_destroy(&replacement);
             return status;

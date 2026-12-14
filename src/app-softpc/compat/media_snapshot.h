@@ -15,10 +15,13 @@ enum { SOFTPC_MEDIA_ARCHIVE_PATH_MAX = 1024u };
 
 void softpc_floppy_media_view(unsigned slot, softpc_media_view *view);
 void softpc_hdd_media_view(unsigned slot, softpc_media_view *view);
-lib_status softpc_floppy_media_restore(unsigned slot,
+/* Attach and snapshot replay both pass a validated local drive index and
+ * a bounded path with an owned medium, or a null pair to eject. On commit
+ * the replacement is consumed even if closing the previous medium fails. */
+lib_status softpc_floppy_media_install(unsigned slot,
     const char *path, lib_storage_medium_mode mode,
     lib_storage_medium **replacement);
-lib_status softpc_hdd_media_restore(unsigned slot,
+lib_status softpc_hdd_media_install(unsigned slot,
     const char *path, lib_storage_medium_mode mode,
     lib_storage_medium **replacement);
 

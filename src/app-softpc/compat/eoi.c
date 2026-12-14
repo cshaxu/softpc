@@ -39,7 +39,7 @@ int host_DelayHwInterrupt(int irq, int count, unsigned long delay)
 {
     unsigned long bit;
     q_ev_handle handle;
-    if (irq < 0 || irq >= 16 || count < 0) return 0;
+    if ((unsigned)irq >= 16u || count < 0) return 0;
     bit = 1ul << irq;
     if (delay == 0xfffffffful) {
         if (softpc_eoi_delay_handles[irq] != 0) {
@@ -64,7 +64,7 @@ int host_DelayHwInterrupt(int irq, int count, unsigned long delay)
 
 int RegisterEOIHook(int irq, EOIHOOKPROC hook)
 {
-    if (irq < 0 || irq >= 16 || hook == LIB_NULL ||
+    if ((unsigned)irq >= 16u || hook == LIB_NULL ||
         softpc_eoi_hooks[irq] != LIB_NULL) return 0;
     softpc_eoi_hooks[irq] = hook;
     return 1;
@@ -72,7 +72,7 @@ int RegisterEOIHook(int irq, EOIHOOKPROC hook)
 
 int RemoveEOIHook(int irq, EOIHOOKPROC hook)
 {
-    if (irq < 0 || irq >= 16 || hook == LIB_NULL ||
+    if ((unsigned)irq >= 16u || hook == LIB_NULL ||
         softpc_eoi_hooks[irq] != hook) return 0;
     softpc_eoi_hooks[irq] = LIB_NULL;
     return 1;
@@ -80,6 +80,6 @@ int RemoveEOIHook(int irq, EOIHOOKPROC hook)
 
 void host_EOI_hook(int irq, int count)
 {
-    if (irq >= 0 && irq < 16 && softpc_eoi_hooks[irq] != LIB_NULL)
+    if ((unsigned)irq < 16u && softpc_eoi_hooks[irq] != LIB_NULL)
         softpc_eoi_hooks[irq](irq, count);
 }

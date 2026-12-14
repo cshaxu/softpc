@@ -34,60 +34,35 @@ const CHAR *softpc_hdd_media_config_path(unsigned int index)
         softpc_hdd_media[index].path;
 }
 
-static int softpc_hdd_attach_media(softpc_disk_media *media, const char *path,
-                                   lib_storage_medium_mode mode)
+static int close_disks(void)
 {
-    lib_size bytes;
-
-    media->medium = NULL;
-    media->mode = mode;
-    media->total_sectors = 0u;
-    media->path[0] = '\0';
-    if (path == NULL)
-        return 1;
-    if (lib_text_length(path) >= sizeof(media->path)) return 0;
-    if (lib_storage_medium_open(path, mode, &media->medium) !=
-        LIB_STATUS_OK) return 0;
-    bytes = lib_storage_medium_byte_count(media->medium);
-    if (!softpc_hdd_size_supported(bytes)) goto attach_failed;
-    media->total_sectors = (IU32)(bytes / SOFTPC_DISK_SECTOR_BYTES);
-    lib_memory_copy(media->path, path, lib_text_length(path) + 1u);
-    return 1;
-attach_failed:
-    lib_storage_medium_destroy(&media->medium);
-    return 0;
-}
-
-int softpc_platform_hdd_attach(const char *hard_disk_path, lib_storage_medium_mode mode)
-{
-    unsigned int index;
+    unsigned index;
     int closed = 1;
-    for (index = 0u; index < 2u; ++index)
-    {
+    for (index = 0; index < 2; ++index) {
         if (lib_storage_medium_destroy(&softpc_hdd_media[index].medium) !=
             LIB_STATUS_OK) closed = 0;
-        softpc_hdd_media[index].total_sectors = 0u;
-        softpc_hdd_media[index].path[0] = '\0';
+        softpc_hdd_media[index] = (softpc_disk_media){0};
     }
-    if (!closed) return 0;
-    /* Fixed disks belong solely to the original fixed-disk controller.
-       Removable media is attached separately through original FLA/GFI/FDC. */
-    if (!softpc_hdd_attach_media(&softpc_hdd_media[0], hard_disk_path, mode))
-        return 0;
-    (void)softpc_hdd_attach_media(&softpc_hdd_media[1], NULL, mode);
-    return 1;
+    return closed;
+}
+
+int softpc_platform_hdd_attach(const char *path, lib_storage_medium_mode mode)
+{
+    lib_storage_medium *medium = NULL;
+    lib_status status;
+    if (!close_disks()) return 0;
+    if (path == NULL) return 1;
+    if (lib_text_length(path) >= SOFTPC_MEDIA_ARCHIVE_PATH_MAX) return 0;
+    if (lib_storage_medium_open(path, mode, &medium) != LIB_STATUS_OK) return 0;
+    status = softpc_hdd_media_install(0, path, mode, &medium);
+    lib_storage_medium_destroy(&medium);
+    return status == LIB_STATUS_OK;
 }
 
 void softpc_platform_hdd_detach(void)
 {
-    unsigned int index;
     fdisk_iodetach();
-    for (index = 0u; index < 2u; ++index)
-    {
-        lib_storage_medium_destroy(&softpc_hdd_media[index].medium);
-        softpc_hdd_media[index].total_sectors = 0u;
-        softpc_hdd_media[index].path[0] = '\0';
-    }
+    close_disks();
 }
 
 void host_fdisk_get_params(driveid, cylinders, heads, sectors) int driveid;
@@ -96,15 +71,13 @@ int *heads;
 int *sectors;
 {
     IU32 total_sectors = 0u;
-    if (driveid >= 0 && driveid < 2)
+    if ((unsigned)driveid < 2u)
         total_sectors = softpc_hdd_media[driveid].total_sectors;
     *heads = 16;
     *sectors = 63;
     *cylinders = (int)(total_sectors / ((IU32)*heads * (IU32)*sectors));
     if (*cylinders < 1)
         *cylinders = 1;
-    if (*cylinders > 16383)
-        *cylinders = 16383;
 }
 
 static softpc_disk_media *softpc_hdd_transfer(int driveid, int offset,
@@ -112,7 +85,7 @@ static softpc_disk_media *softpc_hdd_transfer(int driveid, int offset,
 {
     softpc_disk_media *media;
     lib_size extent;
-    if (driveid < 0 || driveid >= 2 || offset < 0 || sectors < 0)
+    if ((unsigned)driveid >= 2u || offset < 0 || sectors < 0)
         return NULL;
     media = &softpc_hdd_media[driveid];
     extent = (lib_size)media->total_sectors * SOFTPC_DISK_SECTOR_BYTES;
@@ -131,11 +104,8 @@ char *buffer;
 {
     lib_size bytes;
     softpc_disk_media *media = softpc_hdd_transfer(driveid, offset, sectors, &bytes);
-    if (media == NULL) return 0;
-    if (lib_storage_medium_read_at(media->medium, (lib_size)offset, buffer,
-            bytes) != LIB_STATUS_OK)
-        return 0;
-    return 1;
+    return media != NULL && lib_storage_medium_read_at(media->medium, (lib_size)offset, buffer,
+        bytes) == LIB_STATUS_OK;
 }
 
 int host_fdisk_wt(driveid, offset, sectors, buffer)
@@ -146,11 +116,8 @@ char *buffer;
 {
     lib_size bytes;
     softpc_disk_media *media = softpc_hdd_transfer(driveid, offset, sectors, &bytes);
-    if (media == NULL) return 0;
-    if (lib_storage_medium_write_at(media->medium, (lib_size)offset, buffer,
-            bytes) != LIB_STATUS_OK)
-        return 0;
-    return 1;
+    return media != NULL && lib_storage_medium_write_at(media->medium, (lib_size)offset, buffer,
+        bytes) == LIB_STATUS_OK;
 }
 
 void host_fdisk_seek0(driveid) int driveid;
@@ -167,36 +134,23 @@ void softpc_hdd_media_view(unsigned slot, softpc_media_view *view)
     view->mode = softpc_hdd_media[slot].mode;
 }
 
-lib_status softpc_hdd_media_restore(unsigned slot, const char *path,
+lib_status softpc_hdd_media_install(unsigned slot, const char *path,
     lib_storage_medium_mode mode, lib_storage_medium **replacement)
 {
+    softpc_disk_media *media = &softpc_hdd_media[slot];
     lib_storage_medium *retired = NULL;
+    lib_size bytes = 0;
     lib_status status;
-    softpc_disk_media *media;
-    if (slot >= 2u || replacement == NULL || mode > LIB_STORAGE_MEDIUM_OVERLAY ||
-        (path != NULL && lib_text_length(path) >= sizeof(softpc_hdd_media[slot].path)))
-        return LIB_STATUS_INVALID_ARGUMENT;
-    media = &softpc_hdd_media[slot];
-    if (path == NULL) {
-        if (*replacement != NULL) return LIB_STATUS_INVALID_ARGUMENT;
-        status = lib_storage_medium_destroy(&media->medium);
-        *media = (softpc_disk_media){0};
-        return status;
+    if (path != NULL) {
+        bytes = lib_storage_medium_byte_count(*replacement);
+        if (!softpc_hdd_size_supported(bytes)) return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (*replacement != NULL) {
-        if (!softpc_hdd_size_supported(lib_storage_medium_byte_count(*replacement)))
-            return LIB_STATUS_INVALID_ARGUMENT;
-        status = lib_storage_medium_replace(&media->medium, *replacement, &retired);
-        if (status != LIB_STATUS_OK) return status;
-        *replacement = NULL;
-        status = lib_storage_medium_destroy(&retired);
-        media->mode = mode;
-        media->total_sectors = (IU32)(lib_storage_medium_byte_count(media->medium) /
-            SOFTPC_DISK_SECTOR_BYTES);
-        lib_memory_copy(media->path, path, lib_text_length(path) + 1u);
-        return status;
-    }
-    if (media->medium == NULL || media->mode != mode || lib_text_compare(media->path, path) != 0)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    return LIB_STATUS_OK;
+    status = lib_storage_medium_replace(&media->medium, *replacement, &retired);
+    if (status != LIB_STATUS_OK) return status;
+    *replacement = NULL;
+    media->mode = mode;
+    media->total_sectors = (IU32)(bytes / SOFTPC_DISK_SECTOR_BYTES);
+    if (path != NULL) lib_memory_copy(media->path, path, lib_text_length(path) + 1u);
+    else media->path[0] = '\0';
+    return lib_storage_medium_destroy(&retired);
 }
