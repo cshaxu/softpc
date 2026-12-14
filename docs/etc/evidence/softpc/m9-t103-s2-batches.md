@@ -29,3 +29,9 @@ Split MIDI phases within the same file. No files split or merged. Separate opera
 No files split or merged. Two companions from P2 now share the blank image path with FDC and validate console geometry in one place. Blank files never gain a boot signature. Archive mode selection is outside the matrix. Instruction encoding stays separate from expected IP computation.
 
 1052/40 to 1046/38 CCN, 5 files changed, 158 insertions(+), 155 deletions(-). Tests 184/15/17. SHA-256 `eb18b782fe2bc80239d8bc78909b9c764eb5520c54e0ec017ace608e0bf7e9c4`.
+
+## P4
+
+No file split or merge. One row oracle supplies full and sparse addresses independently of production updates. Packed modes share a damage check. Font verification owns its local state. Audio compares two independently counted runs through one capture path. The wait helper already asserts the minimum count. The C-VID port mask matrix is revisited alongside the rule tests.
+
+843/53 to 825/49 CCN, 2 files changed, 129 insertions(+), 140 deletions(-). Tests 184/15/17. SHA-256 `5aaa9830de81398f83e2d6bc49bdbfdf3804dbf07bc34141ce12293bbea82bf6`.

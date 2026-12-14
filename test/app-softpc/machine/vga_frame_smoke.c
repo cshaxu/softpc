@@ -592,6 +592,18 @@ static void verify_panning_pixels(void)
 
 static void verify_ega_dirty_alignment(void)
 {
+    static const struct {
+        void (*update)(void);
+        int vga, wrap_rows;
+    } routes[] = {
+        {ega_graph_update, 0, 0},
+        {ega_split_graph_update, 0, 0},
+        {ega_wrap_graph_update, 0, 2},
+        {ega_wrap_split_graph_update, 0, 1},
+        {vga_graph_update, 1, 0},
+        {vga_split_graph_update, 1, 0},
+        {ega_wrap_graph_update, 0, 0}
+    };
     DISPLAY_GLOBS saved = PCDisplay;
     struct attribute_controller saved_ac = attribute_controller;
     void (*saved_paint)() = paint_screen;
@@ -622,14 +634,11 @@ static void verify_ega_dirty_alignment(void)
     for (int cut = (split & 1) && stride == 82 ? 1 : 2;
          cut <= ((split & 1) && stride == 90 ? 3 : 2); ++cut)
     for (offset = 0; offset < 4; ++offset) {
-        int vga = split == 4 || split == 5;
-        void (*update)(void) = split == 5 ? vga_split_graph_update :
-            split == 4 ? vga_graph_update :
-            split == 3 ? ega_wrap_split_graph_update :
-            split == 2 || split == 6 ? ega_wrap_graph_update :
-            split == 1 ? ega_split_graph_update : ega_graph_update;
-        int origin = split == 2 || split == 3 ?
-            plane_limit - (split == 3 ? 1 : 2) * stride + offset : offset;
+        int row_start[4];
+        int vga = routes[split].vga;
+        void (*update)(void) = routes[split].update;
+        int wrap = routes[split].wrap_rows;
+        int origin = wrap ? plane_limit - wrap * stride + offset : offset;
         int columns = stride & 2 ? stride : 80;
         paint_screen = vga ? nt_v7vga_hi_graph_std : nt_ega_hi_graph_std;
         set_pc_pix_height(scale);
@@ -645,6 +654,7 @@ static void verify_ega_dirty_alignment(void)
             int address = (split % 2 && i >= cut ? (i - cut) * stride :
                 origin + i * stride) % plane_limit;
             int first = plane_limit - address;
+            row_start[i] = address;
             if (first > columns) first = columns;
             (*paint_screen)(address, 0, i, first, 1);
             if (first < columns)
@@ -678,8 +688,7 @@ static void verify_ega_dirty_alignment(void)
         }
         for (i = 0; i < columns * 4; ++i) {
             int row = i / columns;
-            int address = ((split % 2 && row >= cut ? (row - cut) * stride :
-                origin + row * stride) + i % columns) % plane_limit;
+            int address = (row_start[row] + i % columns) % plane_limit;
             if (video_copy[address >> 2] != 0)
                 fprintf(stderr, "EGA uncleared full mark route %d stride %d residue %d address %d\n",
                     split, stride, offset, address);
@@ -700,11 +709,11 @@ static void verify_ega_dirty_alignment(void)
         assert(lib_memory_compare(complete, surface, size) == 0);
         /* A lone terminal group must not disappear through floor division;
            nor may clearing a shared row mark lose its next-row coverage. */
+        const int probes[] = {0, 13, columns - 1};
         for (i = 0; i < 12; ++i) {
             int row = i / 3;
-            int column = i % 3 == 0 ? 0 : i % 3 == 1 ? 13 : columns - 1;
-            int address = ((split % 2 && row >= cut ? (row - cut) * stride :
-                origin + row * stride) + column) % plane_limit;
+            int column = probes[i % 3];
+            int address = (row_start[row] + column) % plane_limit;
             EGA_planes[address * (vga ? 1 : 4)] ^= 0xff;
             lib_memory_set(video_copy, 0, 0x8000);
             video_copy[address >> 2] = 1;
@@ -2960,58 +2969,40 @@ static void verify_text_geometry_capacity(softpc_machine *machine)
     host_timer_event(); host_timer_event();
 }
 
-int main(void)
+static void prepare_paint(softpc_machine *machine)
 {
-    const char *path = "softpc-original-dib-smoke.img";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    const void *bits = NULL;
-    const void *info = NULL;
-    lib_u32 width = 0;
-    lib_u32 height = 0;
-
-    /* No native mutex is owned by the single-executor renderer. */
-    GrabMutex(NULL);
-    RelMutex(NULL);
-    softpc_test_write_floppy(path, (unsigned char[512]){0});
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-
-    /* ModeType becomes authoritative only after the original controller has
-       selected its first display mode.  Do not impose the retired standalone
-       dispatcher's reset-time TEXT default here. */
-    assert(softpc_machine_presentation_dib(machine, &bits, &info, &width,
-        &height));
-    assert(bits != NULL && info != NULL);
-    assert(width == 1280u && height == 768u);
-    verify_text_geometry_capacity(machine);
-    verify_chain2_text_shadow();
-    verify_text_stride();
-    verify_text_clear();
-    verify_text_scroll_fallback();
-    verify_cursor_metadata();
-
-    /* Original mode selection has a bounded two-tick wait. Repeated
-       invalidations must not indefinitely postpone selecting the painter. */
-    {
-        unsigned tick;
-        for (tick = 0; tick < 20; ++tick) {
-            flag_mode_change_required();
-            host_timer_event();
-            assert(get_mode_change_required() == ((tick & 1u) == 0u));
-        }
+    lib_i32 left, top, right, bottom;
+    while (softpc_machine_presentation_take_dirty(machine, &left, &top,
+        &right, &bottom)) {
     }
+    host_flush_screen();
+    softpc_standalone_dib_invalidate_all();
+    assert(softpc_machine_presentation_take_dirty(machine, &left, &top,
+        &right, &bottom));
+}
 
-    /* This fixed V7 model is the original 512 KiB card: INT 10h/6Fh/07h
-       reports two 256 KiB blocks.  Do not infer a 1 MiB virtual adapter from
-       any host-side surface allocation. */
-    c_setAH(0x6fu);
-    c_setAL(7u);
-    BIOS[0x42u]();
-    assert(c_getAX() == 0x826fu);
-    assert(c_getBX() == 0x7070u);
-    assert(c_getCX() == 0u);
+static void verify_packed_pair(softpc_machine *machine, const void *bits,
+    unsigned char first, unsigned char second)
+{
+    lib_i32 left;
+    lib_i32 top;
+    lib_i32 right;
+    lib_i32 bottom;
+    unsigned char *surface = (unsigned char *)bits;
 
+    prepare_paint(machine);
+    EGA_planes[0] = first;
+    EGA_planes[1] = second;
+    nt_v7vga_hi_graph_std(0, 0, 0, 2, 1);
+    assert(surface[0] == first);
+    assert(surface[1] == second);
+    assert(softpc_machine_presentation_take_dirty(machine, &left, &top,
+        &right, &bottom));
+    assert(left == 0 && top == 0 && right == 1 && bottom == 0);
+}
+
+static void verify_loaded_fonts(softpc_machine *machine)
+{
     /* The standalone front end gets its glyphs from the original loaded
        EGA/VGA font plane, never a host-installed TrueType font. */
     {
@@ -3067,6 +3058,61 @@ int main(void)
             set_sec_font_index(saved_secondary);
         }
     }
+}
+
+int main(void)
+{
+    const char *path = "softpc-original-dib-smoke.img";
+    softpc_machine_options options = { path, NULL };
+    softpc_machine *machine = NULL;
+    const void *bits = NULL;
+    const void *info = NULL;
+    lib_u32 width = 0;
+    lib_u32 height = 0;
+
+    /* No native mutex is owned by the single-executor renderer. */
+    GrabMutex(NULL);
+    RelMutex(NULL);
+    softpc_test_write_floppy(path, (unsigned char[512]){0});
+    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+
+    /* ModeType becomes authoritative only after the original controller has
+       selected its first display mode.  Do not impose the retired standalone
+       dispatcher's reset-time TEXT default here. */
+    assert(softpc_machine_presentation_dib(machine, &bits, &info, &width,
+        &height));
+    assert(bits != NULL && info != NULL);
+    assert(width == 1280u && height == 768u);
+    verify_text_geometry_capacity(machine);
+    verify_chain2_text_shadow();
+    verify_text_stride();
+    verify_text_clear();
+    verify_text_scroll_fallback();
+    verify_cursor_metadata();
+
+    /* Original mode selection has a bounded two-tick wait. Repeated
+       invalidations must not indefinitely postpone selecting the painter. */
+    {
+        unsigned tick;
+        for (tick = 0; tick < 20; ++tick) {
+            flag_mode_change_required();
+            host_timer_event();
+            assert(get_mode_change_required() == ((tick & 1u) == 0u));
+        }
+    }
+
+    /* This fixed V7 model is the original 512 KiB card: INT 10h/6Fh/07h
+       reports two 256 KiB blocks.  Do not infer a 1 MiB virtual adapter from
+       any host-side surface allocation. */
+    c_setAH(0x6fu);
+    c_setAL(7u);
+    BIOS[0x42u]();
+    assert(c_getAX() == 0x826fu);
+    assert(c_getBX() == 0x7070u);
+    assert(c_getCX() == 0u);
+
+    verify_loaded_fonts(machine);
 
     /* The C-VID mode-transition path can emit an empty text repaint. */
     nt_text(0, 0, 0, 160, 0);
@@ -3142,13 +3188,7 @@ int main(void)
         lib_i32 right;
         lib_i32 bottom;
 
-        while (softpc_machine_presentation_take_dirty(machine, &left, &top,
-            &right, &bottom)) {
-        }
-        host_flush_screen();
-        softpc_standalone_dib_invalidate_all();
-        assert(softpc_machine_presentation_take_dirty(machine, &left, &top,
-            &right, &bottom));
+        prepare_paint(machine);
         EGA_planes[0] = 0x80u;
         EGA_planes[1] = 0x00u;
         EGA_planes[2] = 0x00u;
@@ -3193,27 +3233,8 @@ int main(void)
         &height));
     assert(width == 640u && height == 480u);
     {
-        lib_i32 left;
-        lib_i32 top;
-        lib_i32 right;
-        lib_i32 bottom;
         unsigned char *surface = (unsigned char *)bits;
-
-        while (softpc_machine_presentation_take_dirty(machine, &left, &top,
-            &right, &bottom)) {
-        }
-        host_flush_screen();
-        softpc_standalone_dib_invalidate_all();
-        assert(softpc_machine_presentation_take_dirty(machine, &left, &top,
-            &right, &bottom));
-        EGA_planes[0] = 0x2au;
-        EGA_planes[1] = 0x7eu;
-        nt_v7vga_hi_graph_std(0, 0, 0, 2, 1);
-        assert(surface[0] == 0x2au);
-        assert(surface[1] == 0x7eu);
-        assert(softpc_machine_presentation_take_dirty(machine, &left, &top,
-            &right, &bottom));
-        assert(left == 0 && top == 0 && right == 1 && bottom == 0);
+        verify_packed_pair(machine, bits, 0x2au, 0x7eu);
 
         unsigned last = width * height - 1;
         assert(get_offset_per_line() == 640);
@@ -3248,29 +3269,7 @@ int main(void)
         &height));
     assert(width == 800u && height == 600u);
     verify_painter_bounds();
-    {
-        lib_i32 left;
-        lib_i32 top;
-        lib_i32 right;
-        lib_i32 bottom;
-        unsigned char *surface = (unsigned char *)bits;
-
-        while (softpc_machine_presentation_take_dirty(machine, &left, &top,
-            &right, &bottom)) {
-        }
-        host_flush_screen();
-        softpc_standalone_dib_invalidate_all();
-        assert(softpc_machine_presentation_take_dirty(machine, &left, &top,
-            &right, &bottom));
-        EGA_planes[0] = 0x33u;
-        EGA_planes[1] = 0x66u;
-        nt_v7vga_hi_graph_std(0, 0, 0, 2, 1);
-        assert(surface[0] == 0x33u);
-        assert(surface[1] == 0x66u);
-        assert(softpc_machine_presentation_take_dirty(machine, &left, &top,
-            &right, &bottom));
-        assert(left == 0 && top == 0 && right == 1 && bottom == 0);
-    }
+    verify_packed_pair(machine, bits, 0x33u, 0x66u);
 
     /* The original nt_graph VLT maps the attribute-controller palette to
        DIB entries; simply copying DAC[] would leave index zero black here. */

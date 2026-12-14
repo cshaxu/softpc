@@ -29,3 +29,13 @@ P	Path	Before	After	Disposition
 3	test/app-softpc/machine/irq_smoke.c	11/47/12	11/47/12	Distinct early and late acknowledgement and pending break cases require event order.
 3	test/app-softpc/machine/lifecycle_smoke.c	7/13/4	7/13/4	Keep active and stopped depth checks within live context only.
 3	test/app-softpc/machine/machine_smoke.c	64/97/10	64/97/10	Separate BIOS, PIO and interrupt guest programs observe different outputs. Preserve their dispatch.
+4	test/app-softpc/machine/mouse_smoke.c	2/10/9	2/10/9	Keep rate, held-button and register permutations for the mouse device.
+4	test/app-softpc/machine/partition_image_smoke.c	4/5/2	4/5/2	Verify primary and extended partition records separately.
+4	test/app-softpc/machine/pit_smoke.c	4/24/11	4/24/11	Heavy polling and gated modes have distinct IRQ timing requirements.
+4	test/app-softpc/machine/printer_smoke.c	2/4/3	2/4/3	Unicode spool naming and pre-existing output are observable printer behavior.
+4	test/app-softpc/machine/serial_smoke.c	1/5/5	1/5/5	Preserve separate serial append, reopen and absent-output cases.
+4	test/app-softpc/machine/snapshot_boundary_smoke.c	3/15/12	3/15/12	Counter checks distinguish successful restart from failed boundary ownership.
+4	test/app-softpc/machine/sound_smoke.c	18/68/23	18/67/21	Store consecutive program runs in one indexed fixture. Keep tone and SB rate probes distinct.
+4	test/app-softpc/machine/vga_frame_smoke.c	54/683/53	57/666/49	Reuse independent row starts, seven routes and packed-pair assertions. Extract font and paint setup.
+4	test/app-softpc/product/config_smoke.c	3/5/2	3/5/2	Capacity failure differs from valid configuration input.
+4	test/app-softpc/product/extensions_smoke.c	7/24/12	7/24/12	Keep failures before, during and after capture to prove rollback.

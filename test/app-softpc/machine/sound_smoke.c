@@ -36,10 +36,9 @@ typedef struct tone_probe {
 } tone_probe;
 
 static tone_probe tones[2];
-static volatile LONG audio_probe_program_first_delivery;
-static volatile LONG audio_probe_program_second_delivery;
-static volatile LONG audio_probe_program_first_frames;
-static volatile LONG audio_probe_program_second_frames;
+static struct {
+    volatile LONG delivery, frames;
+} programs[2];
 static volatile LONG audio_probe_program_fast_frames;
 static volatile LONG audio_probe_sb_frames;
 static lib_u32 audio_probe_rate;
@@ -91,17 +90,12 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
         }
         if (count != 0u) (void)InterlockedAdd(&tone->frames, (LONG)count);
     }
-    if (non_silent != LIB_FALSE && phase == 3) {
-        /* Compare the same three complete blocks, not extra output delivered
-           while the following machine reset waits for host cleanup. */
-        if (InterlockedCompareExchange(&audio_probe_program_first_delivery, 0, 0) < 3)
-            (void)InterlockedAdd(&audio_probe_program_first_frames, (LONG)frame_count);
-        (void)InterlockedIncrement(&audio_probe_program_first_delivery);
-    }
-    if (non_silent != LIB_FALSE && phase == 4) {
-        if (InterlockedCompareExchange(&audio_probe_program_second_delivery, 0, 0) < 3)
-            (void)InterlockedAdd(&audio_probe_program_second_frames, (LONG)frame_count);
-        (void)InterlockedIncrement(&audio_probe_program_second_delivery);
+    if (non_silent && (phase == 3 || phase == 4)) {
+        unsigned run = phase - 3;
+        /* Compare three blocks per run, ignoring output during reset. */
+        if (InterlockedCompareExchange(&programs[run].delivery, 0, 0) < 3)
+            (void)InterlockedAdd(&programs[run].frames, (LONG)frame_count);
+        (void)InterlockedIncrement(&programs[run].delivery);
     }
     if (non_silent != LIB_FALSE && phase == 5)
         (void)InterlockedAdd(&audio_probe_program_fast_frames, (LONG)frame_count);
@@ -299,20 +293,16 @@ int main(void)
 #ifdef _WIN32
     /* Both executions are the actual DOS fixture program, not direct calls
        to the presentation boundary. */
-    InterlockedExchange(&audio_probe_phase, 3);
-    audio_probe_execute_audio_com(machine);
-    audio_probe_wait_for_count(&audio_probe_program_first_delivery, 3);
-    assert(InterlockedCompareExchange(&audio_probe_program_first_delivery, 0, 0) != 0);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    InterlockedExchange(&audio_probe_phase, 4);
-    audio_probe_execute_audio_com(machine);
-    audio_probe_wait_for_count(&audio_probe_program_second_delivery, 3);
-    assert(InterlockedCompareExchange(&audio_probe_program_second_delivery, 0, 0) != 0);
-    assert(InterlockedCompareExchange(&audio_probe_program_first_frames, 0, 0) * 4 >=
-        InterlockedCompareExchange(&audio_probe_program_second_frames, 0, 0) * 3);
-    assert(InterlockedCompareExchange(&audio_probe_program_second_frames, 0, 0) * 4 >=
-        InterlockedCompareExchange(&audio_probe_program_first_frames, 0, 0) * 3);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    for (unsigned run = 0; run < 2; ++run) {
+        InterlockedExchange(&audio_probe_phase, 3 + run);
+        audio_probe_execute_audio_com(machine);
+        audio_probe_wait_for_count(&programs[run].delivery, 3);
+        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    }
+    assert(InterlockedCompareExchange(&programs[0].frames, 0, 0) * 4 >=
+        InterlockedCompareExchange(&programs[1].frames, 0, 0) * 3);
+    assert(InterlockedCompareExchange(&programs[1].frames, 0, 0) * 4 >=
+        InterlockedCompareExchange(&programs[0].frames, 0, 0) * 3);
 
     /* Continuous guest execution to the breakpoint requires no host yield.
        The existing Audio producer must then sustain the programmed tone. */
