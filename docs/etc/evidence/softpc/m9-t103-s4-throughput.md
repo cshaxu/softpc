@@ -297,3 +297,81 @@ was rejected. All 184 unit tests, 15 integrations and 17 checks passed.
 Both publications match SHA-256
 `cdcfed233a0e164d347c948fd3f2ef3edc8160840a3ed19531e7e3fec532173c`.
 Both INIs, the three snapshots and the Windows 95 base kept their hashes.
+
+## P6 memory and translation decision
+
+Retain the P5 production build at 405e8e57. The repeatable improvement
+was concentrated in a word crossing two pages. Ordinary accesses did
+not establish a consistent gain across SPC486 and SPC386.
+
+### Controlled trials
+
+Link private machine probes against the cached x86 release with the
+selected replacement objects before the archive. Stop the host clock,
+drain pending work, clear IF and pin each comparison to one logical
+processor. Run actual 16-bit guest loops. Time five batches of 262144
+iterations between OUT markers using QPC and thread cycles, discarding
+the first. Check accumulator markers, BX and the last physical word for
+memory loops. Each pair compares 1048576 iterations per executable.
+The register control increments AX and XORs BX with AX. Memory loops
+increment AX, store it and add the word back to BX. Advance DI by two
+for streams. Separate consecutive physical frames by 8 KiB under paging.
+Hold DI at 4095 for crossing. For conflict use EDI with a 32 KiB stride
+masked to 38000h, cycling eight pages with identical bits 14 through 12
+in a four-way TLB. Compare only like workloads.
+
+- Four balanced orders per CPU and workload tested extra LTO for
+  c_tlb.c, ccpusas4.c or both. TLB alone gained 6.9% in the paged
+  SPC486 stream but lost 17.7% unpaged. Physical access alone was flat
+  on that paged stream. Both lost 3.1% there and 6.3% on SPC386.
+- Four more orders tested partial inlining, a RAM/ROM byte-copy
+  replacement and factoring out the TLB search. None improved both
+  paged streams. GCC merged the factored helper back into lin2phy.
+- Six permutations tested keeping the search out of line with cold or
+  noinline. Disassembly of usr_chk_word showed direct page_index and
+  page_address probes. Missing translations and unavailable access
+  modes used the original search and walk. Crossing gained 14.6% and
+  12.3% respectively on SPC486 and 16.3% and 15.3% on SPC386.
+- Six permutations tested adding c_addr.c alone and with c_tlb.c to
+  the P4 LTO scope. Combined SPC486 unpaged throughput rose 15.0%,
+  paged throughput fell 0.1% and register throughput fell 17.8%.
+  Address decoding alone lost 2.9% and 1.8% on the two paged streams.
+
+### Confirmation against the unchanged archive
+
+Ten alternating pairs per row for the cold helper. Percentages are
+paired baseline time or cycles divided by candidate minus one. Positive
+means more work per unit. The range is for elapsed-time throughput.
+The register spread shows why a small positive median is inconclusive.
+
+| CPU | Work | Median % | Range % | Wins | Work per cycle % |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 486 | Register | +0.3 | -18.8 to +19.6 | 5 | +0.9 |
+| 486 | Unpaged | -2.5 | -18.9 to +21.6 | 5 | -3.7 |
+| 486 | Paged | +3.4 | -9.3 to +74.6 | 7 | +3.3 |
+| 486 | Crossing | +16.2 | -7.2 to +24.2 | 9 | +14.8 |
+| 486 | Conflict | +2.9 | -6.3 to +8.7 | 7 | +1.1 |
+| 386 | Register | -6.3 | -21.3 to +2.2 | 3 | -5.1 |
+| 386 | Unpaged | -0.9 | -8.5 to +11.9 | 4 | -2.7 |
+| 386 | Paged | 0.0 | -11.1 to +77.5 | 5 | -3.0 |
+| 386 | Crossing | +9.5 | -1.5 to +18.0 | 9 | +10.0 |
+| 386 | Conflict | -1.8 | -13.6 to +29.8 | 4 | -0.6 |
+
+A crossing word requires checking both pages before access and then
+translating the split bytes. That amplifies hit cost. These trials
+do not measure how often a desktop crosses pages or predict its speed.
+No compiler change, XP edit, new dispatch path or runtime state ships.
+The ledger stays at 818 effective sites and 4952 lines.
+
+The CPU profile regression executes MOV, XCHG and MOV at a data page
+boundary. Verify both accessed bits before writing, both dirty bits
+after writing and a guard byte in the adjacent physical frame. The
+test file grows from 522 to 557 lines and 20 to 21 functions. Total
+source CCN rises from 119 to 120 with peak 24 unchanged. Production
+lines and CCN are unchanged.
+
+All 880 timed probe processes completed their result checks. Full
+cached x86 build, repeat and stale timestamp rejection passed. All
+184 units, 15 integrations and 17 checks passed. Both releases match
+SHA-256 `ec45fab82613aa28f58cdeeed9ab72ce9d3bb6a350ca400721ae295a486df143`.
+Both INIs, three snapshots and the Windows 95 base retained their hashes.

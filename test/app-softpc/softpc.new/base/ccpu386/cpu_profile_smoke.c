@@ -277,6 +277,40 @@ static void physical_ram_tail(softpc_machine *machine)
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
 }
 
+static void paged_word(softpc_machine *machine)
+{
+    /* Read, swap AL and AH, then write across two nonadjacent frames. */
+    const IU8 code[] = {0xa1,0xff,0x0f, 0x86,0xe0, 0xa3,0xff,0x0f};
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    sas_disable_20_bit_wrapping();
+    assert(c_setCS(0) == 0);
+    assert(c_setDS(0x1000) == 0);
+    c_setEIP(0x7000); c_setEFLAGS(2);
+    lib_memory_copy(c_GetPhyAdd(0x7000), code, sizeof(code));
+    IU32 *pages = (IU32 *)c_GetPhyAdd(0x301000);
+    lib_memory_set(c_GetPhyAdd(0x300000), 0, 8192);
+    *(IU32 *)c_GetPhyAdd(0x300000) = 0x301007;
+    pages[7] = 0x7007;
+    pages[16] = 0x200007;
+    pages[17] = 0x203007;
+    *c_GetPhyAdd(0x200fff) = 0x34;
+    *c_GetPhyAdd(0x201000) = 0xaa;
+    *c_GetPhyAdd(0x203000) = 0x12;
+    c_setCR3(0x300000);
+    c_setCR0(c_getCR0() | 0x80000001ul);
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == SOFTPC_MACHINE_OK);
+    CHECK((c_getEAX() & 0xffff) == 0x1234);
+    CHECK(pages[16] == 0x200027);
+    CHECK(pages[17] == 0x203027);
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 2) == SOFTPC_MACHINE_OK);
+    CHECK(*c_GetPhyAdd(0x200fff) == 0x12);
+    CHECK(*c_GetPhyAdd(0x203000) == 0x34);
+    CHECK(*c_GetPhyAdd(0x201000) == 0xaa);
+    CHECK(pages[16] == 0x200067);
+    CHECK(pages[17] == 0x203067);
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+}
+
 static void write_protect(void)
 {
     IU32 original = c_getCR0();
@@ -508,6 +542,7 @@ int main(void)
     privilege_gates(machine);
     tlb_archive_slots(machine);
     physical_ram_tail(machine);
+    paged_word(machine);
     write_protect();
     npx_acknowledgement();
     instruction_wake(machine);

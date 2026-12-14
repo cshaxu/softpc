@@ -80,6 +80,10 @@ P5 tests masked IRQ quick execution against normal throughput and
 instruction fetch after map changes and IP wrap. Keep the original
 dispatch when no candidate passes both correctness and performance.
 
+P6 measures physical access, effective address calculation and TLB
+hits and misses. Check both CPU profiles against fixed guest work and
+verify cross-page reads and writes through distinct physical frames.
+
 ## Later performance questions and acceptance
 
 Follow an operation from its producer to its final consumer. Identify who
