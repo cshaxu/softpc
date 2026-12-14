@@ -24,8 +24,7 @@ static lib_status snapshot_write(void *opaque, const lib_u8 *bytes,
     snapshot_bytes *stream = opaque;
     lib_u8 *replacement;
     lib_size required;
-    if (stream == NULL || (bytes == NULL && byte_count != 0u) ||
-        byte_count > (lib_size)-1 - stream->count)
+    if (!stream || byte_count > LIB_SIZE_MAX - stream->count)
         return LIB_STATUS_INVALID_ARGUMENT;
     required = stream->count + byte_count;
     if (required > stream->capacity) {
@@ -43,8 +42,7 @@ static lib_status snapshot_read(void *opaque, lib_u8 *bytes,
     lib_size byte_count)
 {
     snapshot_bytes *stream = opaque;
-    if (stream == NULL || (bytes == NULL && byte_count != 0u) ||
-        stream->offset > stream->count || byte_count > stream->count - stream->offset)
+    if (stream->offset > stream->count || byte_count > stream->count - stream->offset)
         return LIB_STATUS_INVALID_ARGUMENT;
     if (byte_count != 0u) lib_memory_copy(bytes, stream->bytes + stream->offset, byte_count);
     stream->offset += byte_count;
@@ -71,8 +69,6 @@ static lib_status snapshot_file_write(void *opaque, const lib_u8 *bytes,
     lib_size byte_count)
 {
     FILE *file = opaque;
-    if (file == NULL || (bytes == NULL && byte_count != 0u))
-        return LIB_STATUS_INVALID_ARGUMENT;
     return byte_count == 0u || fwrite(bytes, 1u, byte_count, file) == byte_count ?
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
@@ -81,8 +77,6 @@ static lib_status snapshot_file_read(void *opaque, lib_u8 *bytes,
     lib_size byte_count)
 {
     FILE *file = opaque;
-    if (file == NULL || (bytes == NULL && byte_count != 0u))
-        return LIB_STATUS_INVALID_ARGUMENT;
     return byte_count == 0u || fread(bytes, 1u, byte_count, file) == byte_count ?
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
@@ -128,42 +122,41 @@ static void snapshot_options(softpc_machine_options *options, const char *path)
 }
 
 /* The executor is parked for these direct host-media fixture operations. */
-static lib_bool snapshot_media_bytes(lib_bool write, lib_bool later)
+typedef enum media_step {
+    WRITE_ORIGINAL, WRITE_LATER, CHECK_RESTORED
+} media_step;
+
+static void snapshot_media_bytes(media_step step)
 {
-    unsigned i;
-    for (i = 0; i < 2; ++i) {
-        softpc_media_view view;
-        lib_u8 bytes[512];
-        lib_u8 value = (lib_u8)(0x41u + i);
-        if (i == 0) softpc_floppy_media_view(0, &view);
-        else softpc_hdd_media_view(0, &view);
-        if (view.medium == NULL || view.mode != LIB_STORAGE_MEDIUM_OVERLAY)
-            return LIB_FALSE;
-        if (i == 0) {
-            softpc_device_floppy_host_state drive;
-            softpc_device_snapshot_capture_floppy_host(&drive);
-            if (write) {
-                drive.cylinder = later ? 1u : 37u;
-                drive.changed = !later;
-                if (!softpc_device_snapshot_restore_floppy_host(&drive)) return LIB_FALSE;
-            } else if (drive.cylinder != 37u || !drive.changed) return LIB_FALSE;
-        }
-        lib_memory_set(bytes, later ? 0x99 : value, sizeof(bytes));
-        if (write) {
-            if (lib_storage_medium_write_at(view.medium, later ? 4096 : 8192,
-                    bytes, sizeof(bytes)) != LIB_STATUS_OK) return LIB_FALSE;
+    lib_bool later = step == WRITE_LATER;
+    softpc_device_floppy_host_state drive;
+    softpc_media_view views[2];
+    softpc_floppy_media_view(0, &views[0]);
+    softpc_hdd_media_view(0, &views[1]);
+    softpc_device_snapshot_capture_floppy_host(&drive);
+    if (step != CHECK_RESTORED) {
+        drive.cylinder = later ? 1u : 37u;
+        drive.changed = !later;
+        assert(softpc_device_snapshot_restore_floppy_host(&drive));
+    } else {
+        assert(drive.cylinder == 37u && drive.changed);
+    }
+    for (unsigned i = 0; i < 2; ++i) {
+        lib_storage_medium *medium = views[i].medium;
+        lib_u8 expected[512], actual[512];
+        assert(medium && views[i].mode == LIB_STORAGE_MEDIUM_OVERLAY);
+        lib_memory_set(expected, later ? 0x99 : 0x41u + i, sizeof(expected));
+        if (step != CHECK_RESTORED) {
+            assert(lib_storage_medium_write_at(medium, later ? 4096 : 8192,
+                expected, sizeof(expected)) == LIB_STATUS_OK);
         } else {
-            if (lib_storage_medium_read_at(view.medium, 8192, bytes,
-                    sizeof(bytes)) != LIB_STATUS_OK) return LIB_FALSE;
-            for (unsigned n = 0; n < sizeof(bytes); ++n)
-                if (bytes[n] != value) return LIB_FALSE;
-            if (lib_storage_medium_read_at(view.medium, 4096, bytes,
-                    sizeof(bytes)) != LIB_STATUS_OK) return LIB_FALSE;
-            for (unsigned n = 0; n < sizeof(bytes); ++n)
-                if (bytes[n] != 0) return LIB_FALSE;
+            assert(lib_storage_medium_read_at(medium, 8192, actual, sizeof(actual)) == LIB_STATUS_OK);
+            assert(lib_memory_compare(actual, expected, sizeof(actual)) == 0);
+            lib_memory_set(expected, 0, sizeof(expected));
+            assert(lib_storage_medium_read_at(medium, 4096, actual, sizeof(actual)) == LIB_STATUS_OK);
+            assert(lib_memory_compare(actual, expected, sizeof(actual)) == 0);
         }
     }
-    return LIB_TRUE;
 }
 
 static lib_bool snapshot_has_pixels(emulator_machine *machine, lib_u32 colour)
@@ -196,9 +189,8 @@ static int snapshot_run_transaction(void)
 {
     const char *path = "softpc-snapshot-transaction-smoke.img";
     softpc_machine_options options = { 0 };
-    emulator_machine_driver description = { 0 };
+    softpc_machine_fixture fixture;
     softpc_machine *product = NULL;
-    vm_driver *driver = NULL;
     emulator_machine *machine = NULL;
     snapshot_bytes stream = { 0 };
     snapshot_bytes retained = { 0 };
@@ -206,16 +198,15 @@ static int snapshot_run_transaction(void)
     assert(snapshot_write_media(path));
     snapshot_options(&options, path);
     assert(softpc_machine_create(&options, &product) == SOFTPC_MACHINE_OK);
-    assert(vm_driver_create(&driver, product) == LIB_STATUS_OK);
-    vm_driver_describe(driver, &description);
-    assert(emulator_machine_create(&machine, &description) == LIB_STATUS_OK);
+    assert(softpc_machine_fixture_create(product, &fixture));
+    machine = fixture.machine;
 
     assert(emulator_machine_start(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(snapshot_wait_for_pixels(machine, 0xfc5454u)); /* BIOS DAC 3Fh/15h/15h, scaled by four. */
     assert(emulator_machine_pause(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
-    assert(snapshot_media_bytes(LIB_TRUE, LIB_FALSE));
+    snapshot_media_bytes(WRITE_ORIGINAL);
     /* A failed capture must release its observer before a new paused request. */
     assert(emulator_machine_read_state(machine,
         &(emulator_machine_state_writer) { snapshot_write, NULL }) ==
@@ -236,7 +227,7 @@ static int snapshot_run_transaction(void)
         LIB_STATUS_OK);
     assert(retained.count == stream.count && emulator_machine_state_get(machine) ==
         EMULATOR_MACHINE_PAUSED);
-    assert(snapshot_media_bytes(LIB_TRUE, LIB_TRUE));
+    snapshot_media_bytes(WRITE_LATER);
     assert(emulator_machine_stop(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
 
@@ -270,7 +261,7 @@ static int snapshot_run_transaction(void)
             observed.sas.page_type_bytes) == 0);
         softpc_ccpu_archive_dispose(&observed);
     }
-    assert(snapshot_media_bytes(LIB_FALSE, LIB_FALSE));
+    snapshot_media_bytes(CHECK_RESTORED);
     /* Save while parked inside the restore rendezvous, then rearm once more. */
     for (unsigned capture = 0; capture < 2; ++capture) {
         retained.count = 0;
@@ -310,19 +301,19 @@ static int snapshot_run_transaction(void)
         LIB_STATUS_OK);
     assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     {
-        static kvm_window_frame_storage frame;
+        kvm_window_frame_storage frame = {0};
         assert(emulator_machine_copy_published_frame(machine, &frame,
             emulator_machine_run_generation(machine)));
         assert(frame.frame.text != LIB_NULL || frame.frame.graphics != LIB_NULL);
+        kvm_window_frame_release(&frame);
     }
     assert(emulator_machine_resume(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(emulator_machine_stop(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
 
-    emulator_machine_destroy(machine);
-    vm_driver_destroy(driver);
-    softpc_machine_destroy(product);
+    softpc_machine_fixture_destroy(&fixture);
+    assert(softpc_machine_destroy(product) == SOFTPC_MACHINE_OK);
     softpc_snapshot_image_dispose(&expected);
     lib_release(stream.bytes);
     lib_release(retained.bytes);
@@ -334,18 +325,16 @@ static int snapshot_run_save(const char *media_path, const char *snapshot_path,
     lib_bool empty)
 {
     softpc_machine_options options;
-    emulator_machine_driver description = { 0 };
+    softpc_machine_fixture fixture;
     softpc_machine *product = NULL;
-    vm_driver *driver = NULL;
     emulator_machine *machine = NULL;
     FILE *file;
 
     assert(snapshot_write_media(media_path));
     snapshot_options(&options, media_path);
     assert(softpc_machine_create(&options, &product) == SOFTPC_MACHINE_OK);
-    assert(vm_driver_create(&driver, product) == LIB_STATUS_OK);
-    vm_driver_describe(driver, &description);
-    assert(emulator_machine_create(&machine, &description) == LIB_STATUS_OK);
+    assert(softpc_machine_fixture_create(product, &fixture));
+    machine = fixture.machine;
     file = fopen(snapshot_path, "wb");
     assert(file != NULL);
     assert(emulator_machine_start(machine));
@@ -353,7 +342,7 @@ static int snapshot_run_save(const char *media_path, const char *snapshot_path,
     assert(snapshot_wait_for_pixels(machine, 0xfc5454u));
     assert(emulator_machine_pause(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
-    assert(snapshot_media_bytes(LIB_TRUE, LIB_FALSE));
+    snapshot_media_bytes(WRITE_ORIGINAL);
     if (empty)
         assert(softpc_machine_set_floppy(product, NULL,
             LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_OK);
@@ -368,9 +357,8 @@ static int snapshot_run_save(const char *media_path, const char *snapshot_path,
         LIB_STATUS_OK);
     assert(fclose(file) == 0);
     assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
-    emulator_machine_destroy(machine);
-    vm_driver_destroy(driver);
-    softpc_machine_destroy(product);
+    softpc_machine_fixture_destroy(&fixture);
+    assert(softpc_machine_destroy(product) == SOFTPC_MACHINE_OK);
     return 0;
 }
 
@@ -378,9 +366,8 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
     lib_bool expect_success, lib_bool empty)
 {
     softpc_machine_options options;
-    emulator_machine_driver description = { 0 };
+    softpc_machine_fixture fixture;
     softpc_machine *product = NULL;
-    vm_driver *driver = NULL;
     emulator_machine *machine = NULL;
     FILE *file = fopen(snapshot_path, "rb");
 
@@ -394,32 +381,18 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
     options.hard_disk_mode = LIB_STORAGE_MEDIUM_DIRECT;
     if (!expect_success) options.memory_bytes = 1024u * 1024u;
     assert(softpc_machine_create(&options, &product) == SOFTPC_MACHINE_OK);
-    assert(vm_driver_create(&driver, product) == LIB_STATUS_OK);
-    vm_driver_describe(driver, &description);
-    assert(emulator_machine_create(&machine, &description) == LIB_STATUS_OK);
-    if (!expect_success) {
-        assert(emulator_machine_write_state(machine,
-            &(emulator_machine_state_reader) { snapshot_file_read, file }) !=
-            LIB_STATUS_OK);
-        assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
-        assert(fclose(file) == 0);
-        emulator_machine_destroy(machine);
-        vm_driver_destroy(driver);
-        softpc_machine_destroy(product);
-        assert(remove(startup_media_path) == 0);
-        return 0;
-    }
-    assert(emulator_machine_write_state(machine,
-        &(emulator_machine_state_reader) { snapshot_file_read, file }) ==
-        LIB_STATUS_OK);
+    assert(softpc_machine_fixture_create(product, &fixture));
+    machine = fixture.machine;
+    lib_status status = emulator_machine_write_state(machine,
+        &(emulator_machine_state_reader) { snapshot_file_read, file });
     assert(fclose(file) == 0);
-    assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
-    {
-        static kvm_window_frame_storage frame;
-        assert(emulator_machine_copy_published_frame(machine, &frame,
-            emulator_machine_run_generation(machine)));
-        assert(frame.frame.text != LIB_NULL || frame.frame.graphics != LIB_NULL);
+    if (!expect_success) {
+        assert(status != LIB_STATUS_OK);
+        assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
+        goto done;
     }
+    assert(status == LIB_STATUS_OK);
+    assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     assert(snapshot_has_pixels(machine, 0xfc5454u));
     {
         softpc_device_floppy_host_state floppy;
@@ -429,7 +402,7 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
         softpc_floppy_media_view(0, &media);
         assert(floppy.cylinder == 37u && floppy.changed == !empty);
         if (empty) assert(media.medium == NULL);
-        else assert(snapshot_media_bytes(LIB_FALSE, LIB_FALSE));
+        else snapshot_media_bytes(CHECK_RESTORED);
     }
     assert(emulator_machine_resume(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
@@ -448,9 +421,9 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
     }
     assert(emulator_machine_stop(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
-    emulator_machine_destroy(machine);
-    vm_driver_destroy(driver);
-    softpc_machine_destroy(product);
+done:
+    softpc_machine_fixture_destroy(&fixture);
+    assert(softpc_machine_destroy(product) == SOFTPC_MACHINE_OK);
     assert(remove(startup_media_path) == 0);
     return 0;
 }
@@ -458,17 +431,19 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
 int main(int argc, char **argv)
 {
     if (argc == 1) return snapshot_run_transaction();
-    if (argc == 4 && lib_text_compare(argv[1], "save") == 0)
+    if (argc != 4) goto usage;
+    if (lib_text_compare(argv[1], "save") == 0)
         return snapshot_run_save(argv[2], argv[3], LIB_FALSE);
-    if (argc == 4 && lib_text_compare(argv[1], "save-empty") == 0)
+    if (lib_text_compare(argv[1], "save-empty") == 0)
         return snapshot_run_save(argv[2], argv[3], LIB_TRUE);
-    if (argc == 4 && lib_text_compare(argv[1], "load") == 0)
+    if (lib_text_compare(argv[1], "load") == 0)
         return snapshot_run_load(argv[2], argv[3], LIB_TRUE, LIB_FALSE);
-    if (argc == 4 && lib_text_compare(argv[1], "load-empty") == 0)
+    if (lib_text_compare(argv[1], "load-empty") == 0)
         return snapshot_run_load(argv[2], argv[3], LIB_TRUE, LIB_TRUE);
-    if (argc == 4 && lib_text_compare(argv[1], "load-mismatch") == 0)
+    if (lib_text_compare(argv[1], "load-mismatch") == 0)
         return snapshot_run_load(argv[2], argv[3], LIB_FALSE, LIB_FALSE);
-    fprintf(stderr, "usage: %s [save|load media snapshot]\n", argv[0]);
+usage:
+    fprintf(stderr, "usage: %s [save|save-empty|load|load-empty|load-mismatch media snapshot]\n", argv[0]);
     return 1;
 }
 #else

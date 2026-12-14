@@ -310,3 +310,32 @@ Batch including companion paths: total CCN 668 to 657, peak 53 to 32. 7 paths ed
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `46093bdc525b02f8db2043086942dbdb9708d28d2e6dc09bd324cf864aaf6e81`.
+
+## P15 files 131 to 134
+
+The snapshot transaction executable now includes the existing machine_fixture.c in its test target (one additional CMake source line). Its driver and Emulator wrapper own one lifecycle. The borrowed SoftPC machine stays under test control. A mismatched memory load must fail while stopped, a successful load must pause and then repaint. Both use one read and cleanup. A full pixel check subsumes the second process's redundant frame-presence copy. The transaction's independent frame check releases its allocation.
+
+Memory streams keep null writer context injection, arithmetic overflow and truncation checks. All reader contexts and files come from initialized fixtures. Overlay phases have names instead of paired flags. Both restored sectors are compared in full against independent expected bytes. The disk archive format did not change.
+
+Batch including companion paths: total CCN 121 to 91, peak 21 to 14. 2 paths edited, 0 companions. No source or test file splits, merges or moves. Source and test +73/-109. Cumulative CCN 5946 to 5476.
+- `test/integration/app-softpc/runtime_smoke.c` 4/19/14 to 4/17/14.
+- `test/integration/app-softpc/snapshot_transaction_smoke.c` 16/96/21 to 16/68/9.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `e4203da170be067b8414cea3981e33f5bee0cb6ee11317e5feba665f3bcfa905`.
+
+## Final reconciliation against 6bee2520
+
+Replayed P1 through P14 and the P15 candidate in order. Every review value agrees with the pre-batch source and the current values agree with the final source. P2 repeats the initial ten. The 134 admitted files are all present. One successor test header is tracked from a zero baseline. No other source or test path changed. Each batch includes its companion files. The totals below count each file once.
+
+| Scope | Paths | Functions | Total CCN | Peak CCN | Lines added / removed | Net |
+| --- | --- | --- | --- | --- | --- | --- |
+| Production | 69 | 406 to 415 | 2180 to 1797 | 54 to 30 | 1556 / 2420 | -864 |
+| Tests | 65 to 66 | 635 to 671 | 3766 to 3679 | 122 to 53 | 1279 / 1352 | -73 |
+| All | 134 to 135 | 1041 to 1086 | 5946 to 5476 | 122 to 53 | 2835 / 3772 | -937 |
+
+Forty production files and 43 existing test files changed. Seven test writers were consolidated into one new header, later reused by six CPU fixtures and two integration tests. No existing files were removed or relocated. The root build manifest adds one test source line outside these counts. The firmware resource script and cross-process CMake runner were reviewed manually.
+
+The remaining production maximum is the CPU debug operation dispatcher. Different register, memory and execution operations still require distinct dispatch contracts. The remaining test maximum is shared by the EGA dirty alignment matrix and VGA test entry point. The matrix independently exercises bank, scale, pitch, split and tail combinations. The entry point checks ordered mode transitions on the same live machine. These counts include compound assertions. The metrics do not establish performance changes or quantify coupling. Ownership and dependencies are described per batch. No XP mirror, C-VID template, shared runtime or shared test edits.

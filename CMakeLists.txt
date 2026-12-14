@@ -583,6 +583,7 @@ target_include_directories(softpc-checkpoint-smoke PRIVATE
 add_test(NAME "app-softpc/machine/checkpoint_smoke" COMMAND softpc-checkpoint-smoke)
 set_tests_properties("app-softpc/machine/checkpoint_smoke" PROPERTIES TIMEOUT 15)
 add_executable(softpc-snapshot-transaction-smoke
+    test/integration/app-softpc/machine_fixture.c
     test/integration/app-softpc/snapshot_transaction_smoke.c)
 add_executable(softpc-media-snapshot-smoke test/app-softpc/compat/media_snapshot_smoke.c
     src/app-softpc/compat/snapshot_stream.c)

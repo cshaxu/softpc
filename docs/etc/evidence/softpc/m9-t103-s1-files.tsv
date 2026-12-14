@@ -129,8 +129,8 @@ order	path	entry	review	current	batch	disposition
 128	test/integration/app-softpc/presentation_shutdown_smoke.c	13/30/10	13/30/10	13/30/10	P14	Shutdown ordering and injected UI failures have separate observable resource obligations.
 129	test/integration/app-softpc/runtime_input_continuation_smoke.c	5/11/5	5/11/5	4/8/5	P14	Reuse state wait at 1 ms polling. Retain physical byte threshold and diagnostic observation.
 130	test/integration/app-softpc/runtime_restart_boot_smoke.c	18/114/25	18/114/25	18/110/21	P14	Send key records through one adapter. Compose Alt chords once. Keep immediate boot input, paced commands and actual frame generation checks.
-131	test/integration/app-softpc/runtime_smoke.c	5/22/14	-	4/19/14	-	pending
-132	test/integration/app-softpc/sb_midi_native_smoke.c	4/6/2	-	4/6/2	-	pending
-133	test/integration/app-softpc/snapshot_cross_process.cmake	n/a	-	n/a	-	pending
-134	test/integration/app-softpc/snapshot_transaction_smoke.c	17/99/21	-	16/96/21	-	pending
+131	test/integration/app-softpc/runtime_smoke.c	5/22/14	4/19/14	4/17/14	P15	Both registered callbacks always receive the completion probe. Reuse the idle boot image. Check destruction before image removal.
+132	test/integration/app-softpc/sb_midi_native_smoke.c	4/6/2	4/6/2	4/6/2	P15	Native MIDI capability absence is the explicit skip contract. Keep real cancellation ordering and teardown.
+133	test/integration/app-softpc/snapshot_cross_process.cmake	n/a	n/a	n/a	P15	The independent writer and optional reader exercise populated and empty save, mismatched memory and successful load. Clean disposable media on every process outcome.
+134	test/integration/app-softpc/snapshot_transaction_smoke.c	17/99/21	16/96/21	16/68/9	P15	Use the same fixture for transaction, writer and reader. One load attempt and teardown. Retain failed capture injection, truncation, exact consumption and full frame verification.
 S1a	test/app-softpc/fixture_floppy.h	0/0/0	0/0/0	3/4/2	P12	Successor shared by seven device fixtures. Owns signature and exact floppy image extent. Each test supplies its own boot sector.

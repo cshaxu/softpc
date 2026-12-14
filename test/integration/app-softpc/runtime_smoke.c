@@ -1,6 +1,7 @@
 #include "lib/types/types_interface.h"
 #include "machine_fixture.h"
 #include "../../app-softpc/fixture_cleanup.h"
+#include "../../app-softpc/fixture_floppy.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -19,7 +20,6 @@ static void runtime_state_probe_receive(void *opaque, emulator_machine_state sta
     runtime_completion_probe *probe = (runtime_completion_probe *)opaque;
     (void)state;
     (void)run_generation;
-    if (probe == NULL) return;
     (void)InterlockedIncrement(&probe->state_facts);
 }
 
@@ -30,15 +30,12 @@ static void runtime_frame_probe_receive(void *opaque, lib_u32 sequence,
     (void)sequence;
     (void)graphics;
     (void)run_generation;
-    if (probe == NULL) return;
     (void)InterlockedIncrement(&probe->frame_facts);
 }
 
 int main(void)
 {
     const char *path = "softpc-runtime-smoke.img";
-    unsigned char sector[512] = { 0 };
-    FILE *file;
     softpc_machine_options options = { path, NULL };
     softpc_machine *machine = NULL;
     softpc_machine_fixture fixture = { 0 };
@@ -49,15 +46,7 @@ int main(void)
 
     options.floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY;
     options.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    sector[0] = 0xebu;
-    sector[1] = 0xfeu;
-    sector[510] = 0x55u;
-    sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
-
+    softpc_test_write_idle_sector(path);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_fixture_create(machine, &fixture));
     runtime = fixture.machine;
@@ -167,7 +156,7 @@ int main(void)
     assert(emulator_machine_set_removable_media(runtime, NULL, LIB_STORAGE_MEDIUM_OVERLAY));
     kvm_window_frame_release(frame); lib_release(frame);
     softpc_machine_fixture_destroy(&fixture);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(path));
     return 0;
 }

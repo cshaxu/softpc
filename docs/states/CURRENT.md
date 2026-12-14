@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T103 S1 is active. The owner accepted and closed T102 through S4.
+M9 T103 S1 is ready for owner acceptance. The owner accepted and closed T102 through S4.
 
 ## M9 T103 S1 Packet
 
@@ -19,7 +19,7 @@ M9 T103 S1 is active. The owner accepted and closed T102 through S4.
 | Verification | Per P full cached build and repeat, timestamp negative control, both publications, all unit, integration and check suites, self-review, commit and push. |
 | Expected Markers | Per-file function count, sum and maximum CCN, disposition and evidence. Count companion edits and inspect cases outside what the metric parses. |
 | Asset Needs | S1 executor owns build/t103-s1 and build/t103-s1-metric, 4 GiB, two hours per batch, 15 minutes without progress. Keep analysis tools only until the S1 audit ends. Preserve media, INIs and snapshots. |
-| Reporting Requirements | Ten ordered primary files per P except the final remainder. Identify every cross-file change separately. Record verification, publication and residual coverage. |
+| Reporting Requirements | Ten ordered primary files per P except the final remainder. Identify every cross-file change separately. Record total and peak CCN, line deltas, file splits or merges, coupling changes, verification, publication and residual coverage. |
 | Stop Conditions | Isolate conflicts and unproven changes. Resolve failed checks before delivery. Continue independent review without altering guest state. |
 | Exit Criteria | Every frozen file and its successors reviewed, every supported reduction delivered, required cases explained, full checks green and worktree clean. |
 | Original Owner Request | 先说S1目标，不管性能。非公共组件、非镜像代码的部分，按目录文件顺序逐个审计和修复复杂度、防御性编程及特判。每个P提交要求跑通大五件套。完整要求见提案。 |
@@ -34,7 +34,7 @@ has 818 effective U0 sites and 4952 lines in 84 paths. Preserve the
 existing projection and the single-owner architecture. See the
 [ordered S1 ledger](../etc/evidence/softpc/m9-t103-s1-files.tsv).
 
-S1 review progress through [P14](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 130/134 files.
+S1 review progress through [P15](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 134/134 files plus one new test header. All 15 batches qualified. [Final reconciliation](../etc/evidence/softpc/m9-t103-s1-batches.md#final-reconciliation-against-6bee2520) records production and test CCN, code size and ownership changes.
 
 ## Recent M9 Closures
 
