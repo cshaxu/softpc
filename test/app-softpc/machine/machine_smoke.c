@@ -645,7 +645,7 @@ static void await_boot_probe(softpc_machine *machine)
     assert(ready == 0x55u);
 }
 
-static void check_watch_combinations(softpc_machine *machine)
+static void check_watch_combinations(void)
 {
     softpc_debug_state state = { 0 };
     lib_bool enabled[3] = { 0 };
@@ -678,31 +678,34 @@ static void check_watch_combinations(softpc_machine *machine)
     }
 }
 
-static void run_boot_image(const char *path, int floppy, unsigned char expected)
+static softpc_machine *reset_boot_machine(const char *path, int floppy)
 {
-    softpc_machine_smoke_note(__func__);
-    unsigned char marker = 0;
-    softpc_machine_options options = { NULL, NULL };
-    softpc_machine *machine = NULL;
+    softpc_machine_options options = {0};
+    softpc_machine *machine;
     if (floppy) options.floppy_path = path;
     else options.hard_disk_path = path;
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    check_watch_combinations(machine);
+    return machine;
+}
+
+static void run_boot_image(const char *path, int floppy, unsigned char expected)
+{
+    softpc_machine_smoke_note(__func__);
+    unsigned char marker = 0;
+    softpc_machine *machine = reset_boot_machine(path, floppy);
+    check_watch_combinations();
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
     assert(marker == expected);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_keyboard_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
@@ -721,17 +724,14 @@ static void run_keyboard_boot_image(const char *path)
     assert(vm_keyboard_inject_machine_event(machine, &event));
     event.data.key.pressed = LIB_FALSE;
     assert(vm_keyboard_inject_machine_event(machine, &event));
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int16_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     await_boot_probe(machine);
     assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
     boot_machine(machine);
@@ -739,17 +739,14 @@ static void run_int16_boot_image(const char *path)
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
     assert(marker == 0x1eu);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int1d_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char vector[4] = { 0u };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     /* Original reset.c exposes the Video Parameter Table through INT 1Dh.
        It intentionally does not install an IRET/BOP handler at that vector. */
     assert(softpc_machine_read_physical(machine, 0x1du * 4u, vector,
@@ -757,32 +754,26 @@ static void run_int1d_boot_image(const char *path)
         SOFTPC_MACHINE_OK);
     assert(vector[0] == 0xa4u && vector[1] == 0xf0u &&
         vector[2] == 0x00u && vector[3] == 0xf0u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int75_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0u;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) ==
         SOFTPC_MACHINE_OK);
     assert(marker == 0x75u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int15_memory_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char memory_kib[10] = { 0 };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, memory_kib,
         sizeof(memory_kib)) == SOFTPC_MACHINE_OK);
@@ -791,18 +782,15 @@ static void run_int15_memory_boot_image(const char *path)
     assert(memory_kib[4] == 0u && memory_kib[5] == 0xf0u); /* ES */
     assert(memory_kib[6] == 0xf5u && memory_kib[7] == 0xe6u); /* BX */
     assert((memory_kib[8] & 1u) == 0u); /* CF clear */
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int15_block_move_boot_image(const char *path)
 {
     unsigned char status[5] = { 0xffu, 0xffu, 0xffu, 0xffu, 0xffu };
     unsigned char copied = 0u;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
     softpc_machine_smoke_note(__func__);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, status,
         sizeof(status)) == SOFTPC_MACHINE_OK);
@@ -814,32 +802,26 @@ static void run_int15_block_move_boot_image(const char *path)
             "INT 15h/AH=87h copied %02x, flags %02x AX %02x%02x CX %02x%02x\n",
             copied, status[0], status[2], status[1], status[4], status[3]);
     assert(copied == 0x31u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_a20_boot_image(const char *path)
 {
     unsigned char values[3] = { 0u, 0u, 0u };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
     softpc_machine_smoke_note(__func__);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x502u, values,
         sizeof(values)) == SOFTPC_MACHINE_OK);
     assert(values[0] == 0x11u && values[1] == 0x22u && values[2] == 0x33u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int16_ascii_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     await_boot_probe(machine);
     assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_key_scancode(machine, 0x9eu) == SOFTPC_MACHINE_OK);
@@ -848,17 +830,14 @@ static void run_int16_ascii_boot_image(const char *path)
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
     assert(marker == 'a');
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_irq1_int16_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     await_boot_probe(machine);
     assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
     boot_machine(machine);
@@ -867,17 +846,14 @@ static void run_irq1_int16_boot_image(const char *path)
     assert(softpc_machine_read_physical(machine, 0x500u, &marker,
         1u) == SOFTPC_MACHINE_OK);
     assert(marker == 0x1eu);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int16_check_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     await_boot_probe(machine);
     assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_key_scancode(machine, 0x9eu) == SOFTPC_MACHINE_OK);
@@ -886,47 +862,38 @@ static void run_int16_check_boot_image(const char *path)
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
     assert(marker == 0x1eu);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int13_parameters_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char values[2] = { 0, 0 };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, values, sizeof(values)) == SOFTPC_MACHINE_OK);
     assert(values[0] == 18u && values[1] == 1u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_timer_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
     /* The original 8253 advances between the guest's load and read I/O
        instructions; the old standalone PIT incorrectly returned 34h. */
     assert(marker == 0x71u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_cmos_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char markers[2] = { 0u, 0u };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, markers,
         sizeof(markers)) == SOFTPC_MACHINE_OK);
@@ -936,70 +903,58 @@ static void run_cmos_boot_image(const char *path)
     /* The original POST also sees the attached drive through the fixed
        machine's configuration port and publishes DISKETTE_PRESENT. */
     assert(markers[1] == 0x01u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_text_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char cell[2] = { 0, 0 };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0xb8000u, cell,
         sizeof(cell)) == SOFTPC_MACHINE_OK);
     assert(cell[0] == 'V');
     assert(cell[1] == 0x07u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int10_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char cell[2] = { 0, 0 };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0xb8000u, cell,
         sizeof(cell)) == SOFTPC_MACHINE_OK);
     assert(cell[0] == 'V');
     assert(cell[1] == 0x07u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int10_mode_cursor_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char values[4] = { 0, 0, 0, 0 };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, values,
         sizeof(values)) == SOFTPC_MACHINE_OK);
     assert(values[0] == 0x03u && values[1] == 0x50u);
     assert(values[2] == 2u && values[3] == 3u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int12_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char memory_kib[2] = { 0, 0 };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, memory_kib,
         sizeof(memory_kib)) == SOFTPC_MACHINE_OK);
     assert(memory_kib[0] == 0x80u && memory_kib[1] == 0x02u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int11_boot_image(const char *path, int floppy,
@@ -1007,18 +962,13 @@ static void run_int11_boot_image(const char *path, int floppy,
 {
     softpc_machine_smoke_note(__func__);
     unsigned char equipment[2] = { 0, 0 };
-    softpc_machine_options options = { NULL, NULL };
-    softpc_machine *machine = NULL;
-    if (floppy) options.floppy_path = path;
-    else options.hard_disk_path = path;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, floppy);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, equipment,
         sizeof(equipment)) == SOFTPC_MACHINE_OK);
     assert(((unsigned short)equipment[0] |
         ((unsigned short)equipment[1] << 8)) == expected);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_bda_configuration_image(const char *path, int floppy,
@@ -1027,12 +977,7 @@ static void run_bda_configuration_image(const char *path, int floppy,
     softpc_machine_smoke_note(__func__);
     unsigned char configuration[6] = { 0, 0, 0, 0, 0, 0 };
     unsigned char fixed_disk_count = 0xffu;
-    softpc_machine_options options = { NULL, NULL };
-    softpc_machine *machine = NULL;
-    if (floppy) options.floppy_path = path;
-    else options.hard_disk_path = path;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, floppy);
     assert(softpc_machine_read_physical(machine, 0x410u, configuration,
         sizeof(configuration)) == SOFTPC_MACHINE_OK);
     assert(((unsigned short)configuration[0] |
@@ -1043,7 +988,7 @@ static void run_bda_configuration_image(const char *path, int floppy,
     assert(softpc_machine_read_physical(machine, 0x475u, &fixed_disk_count,
         sizeof(fixed_disk_count)) == SOFTPC_MACHINE_OK);
     assert(fixed_disk_count == (floppy ? 0u : 1u));
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int1a_boot_image(const char *path)
@@ -1052,10 +997,7 @@ static void run_int1a_boot_image(const char *path)
     unsigned char ticks[4] = { 0xffu, 0xffu, 0xffu, 0xffu };
     unsigned char bda_ticks[4] = { 0xffu, 0xffu, 0xffu, 0xffu };
     unsigned char complete = 0u;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x504u, &complete,
         sizeof(complete)) == SOFTPC_MACHINE_OK);
@@ -1067,50 +1009,39 @@ static void run_int1a_boot_image(const char *path)
     /* The original time_of_day BOP derives the response from the host clock
        and refreshes the BDA; it does not return the test's earlier 1234h. */
     assert(lib_memory_compare(ticks, bda_ticks, sizeof(ticks)) == 0);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_hdd_pio_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine_options options = { NULL, path };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 0);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
     assert(marker == 0x5au);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int13_boot_image(const char *path, int floppy, unsigned char expected)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine_options options = { NULL, NULL };
-    softpc_machine *machine = NULL;
-    if (floppy) options.floppy_path = path;
-    else options.hard_disk_path = path;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, floppy);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
     assert(marker == expected);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_hdd_pio_write_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char written[2] = { 0, 0 };
-    softpc_machine_options options = { NULL, path };
-    softpc_machine *machine = NULL;
     FILE *file;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 0);
     boot_machine(machine);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     file = fopen(path, "rb");
     assert(file != NULL);
     assert(fseek(file, 512L, SEEK_SET) == 0);
@@ -1123,16 +1054,13 @@ static void run_hdd_identify_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char identify[4] = { 0, 0, 0, 0 };
-    softpc_machine_options options = { NULL, path };
-    softpc_machine *machine = NULL;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 0);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, identify,
         sizeof(identify)) == SOFTPC_MACHINE_OK);
     assert(identify[0] == 0x40u && identify[1] == 0u);
     assert(identify[2] == 2u && identify[3] == 0u);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int13_multi_boot_image(const char *path, int floppy,
@@ -1140,31 +1068,23 @@ static void run_int13_multi_boot_image(const char *path, int floppy,
 {
     softpc_machine_smoke_note(__func__);
     unsigned char markers[2] = { 0, 0 };
-    softpc_machine_options options = { NULL, NULL };
-    softpc_machine *machine = NULL;
-    if (floppy) options.floppy_path = path;
-    else options.hard_disk_path = path;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, floppy);
     boot_machine(machine);
     assert(softpc_machine_read_physical(machine, 0x500u, markers,
         sizeof(markers)) == SOFTPC_MACHINE_OK);
     assert(markers[0] == first_expected);
     assert(markers[1] == second_expected);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
 static void run_int13_write_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
     unsigned char marker = 0u;
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
     FILE *file;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
-    softpc_machine_destroy(machine);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     file = fopen(path, "rb");
     assert(file != NULL);
     assert(fseek(file, 512L, SEEK_SET) == 0);

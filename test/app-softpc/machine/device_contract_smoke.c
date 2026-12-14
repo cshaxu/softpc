@@ -1199,17 +1199,66 @@ static void verify_sb_midi_framing(void)
     }
 }
 
-static void verify_sb_commands(void)
+static void verify_sb_command_dma(void)
 {
     static const struct { unsigned address, incremented, decremented; } edges[] = {
         { 0x1000, 0x1003, 0x0ffd },
         { 0xfffe, 0x0001, 0xfffb },
         { 0x0001, 0x0004, 0xfffe }
     };
-    unsigned i, automatic, decrement, edge;
+    unsigned automatic, decrement, edge;
     sys_addr info_address;
     word info_count;
     unsigned char observed;
+    for (automatic = 0; automatic != 2; ++automatic)
+    for (decrement = 0; decrement != 2; ++decrement)
+    for (edge = 0; edge != sizeof(edges) / sizeof(edges[0]); ++edge) {
+        outb(0x0c, 0); dma_word(2, edges[edge].address); dma_word(3, 2);
+        outb(0x83, 2); outb(0x0b, (half_word)(0x49 | decrement * 0x20));
+        DspWrite(automatic ? DSP_SET_BLOCK_SIZE : DSP_WRITE);
+        DspWrite(2); DspWrite(0);
+        if (automatic) DspWrite(DSP_WRITE_AUTO);
+        dma_enquire((half_word)SbDmaChannel, &info_address, &info_count);
+        assert((info_address & 0xffff) == (decrement ? edges[edge].decremented : edges[edge].incremented));
+        assert(info_count == 0xffff && (info_address >> 16) == 2);
+        assert(dmaGetAdaptor()->controller[0].status.all & 2);
+        assert(!bDspActive);
+        verify_sb_interrupt(1);
+    }
+    /* XP's one-byte probe raises IRQ without advancing the DMA registers. */
+    outb(0x83, 0);
+    outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 2);
+    DspWrite(DSP_WRITE); DspWrite(0); DspWrite(0);
+    dma_enquire((half_word)SbDmaChannel, &info_address, &info_count);
+    assert((info_address & 0xffff) == 0x1000 && info_count == 2);
+    verify_sb_interrupt(1);
+    outb(0x83, 0x22);
+    DspWrite(DSP_READ); DspWrite(1); DspWrite(0);
+    c_sas_PRS(0x221000, &observed, 1);
+    assert(observed == 0x80);
+    verify_sb_interrupt(1);
+    for (edge = 0; edge != 2; ++edge)
+    for (decrement = 0; decrement != 2; ++decrement) {
+        IU16 start = edge ? (decrement ? 0 : 0xffff) : 0x1000;
+        sys_addr page = edge ? 0x220000 : 0;
+        outb(0x83, (half_word)(page >> 16));
+        outb(0x0c, 0); dma_word(2, start); dma_word(3, 2);
+        outb(0x0b, (half_word)(0x49 | decrement * 0x20));
+        DspWrite(DSP_TABLE_MUNGE); DspWrite(0);
+        DspWrite(DSP_TABLE_MUNGE); DspWrite(0);
+        c_sas_PRS(page + start, &observed, 1);
+        assert(observed == 0x20);
+        c_sas_PRS(page + (IU16)(start + (decrement ? -1 : 1)), &observed, 1);
+        assert(observed == 0xc5);
+        dma_enquire((half_word)SbDmaChannel, &info_address, &info_count);
+        assert(info_address == page + (IU16)(start + (decrement ? -2 : 2)) && info_count == 0);
+    }
+    outb(0x83, 0);
+}
+
+static void verify_sb_commands(void)
+{
+    unsigned i;
     SbDmaChannel = 1;
     PrepareWaveInitialization();
     ica0_post();
@@ -1293,51 +1342,7 @@ static void verify_sb_commands(void)
     DspWrite(DSP_STOP_AUTO); assert(bExitAuto);
     DspWrite(DSP_GENERATE_INT); verify_sb_interrupt(1);
     DspWrite(0xff); assert(sb_status() == 0x7f && !bDspActive);
-
-    for (automatic = 0; automatic != 2; ++automatic)
-    for (decrement = 0; decrement != 2; ++decrement)
-    for (edge = 0; edge != sizeof(edges) / sizeof(edges[0]); ++edge) {
-        outb(0x0c, 0); dma_word(2, edges[edge].address); dma_word(3, 2);
-        outb(0x83, 2); outb(0x0b, (half_word)(0x49 | decrement * 0x20));
-        DspWrite(automatic ? DSP_SET_BLOCK_SIZE : DSP_WRITE);
-        DspWrite(2); DspWrite(0);
-        if (automatic) DspWrite(DSP_WRITE_AUTO);
-        dma_enquire((half_word)SbDmaChannel, &info_address, &info_count);
-        assert((info_address & 0xffff) == (decrement ? edges[edge].decremented : edges[edge].incremented));
-        assert(info_count == 0xffff && (info_address >> 16) == 2);
-        assert(dmaGetAdaptor()->controller[0].status.all & 2);
-        assert(!bDspActive);
-        verify_sb_interrupt(1);
-    }
-    /* XP's one-byte probe raises IRQ without advancing the DMA registers. */
-    outb(0x83, 0);
-    outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 2);
-    DspWrite(DSP_WRITE); DspWrite(0); DspWrite(0);
-    dma_enquire((half_word)SbDmaChannel, &info_address, &info_count);
-    assert((info_address & 0xffff) == 0x1000 && info_count == 2);
-    verify_sb_interrupt(1);
-    outb(0x83, 0x22);
-    DspWrite(DSP_READ); DspWrite(1); DspWrite(0);
-    c_sas_PRS(0x221000, &observed, 1);
-    assert(observed == 0x80);
-    verify_sb_interrupt(1);
-    for (edge = 0; edge != 2; ++edge)
-    for (decrement = 0; decrement != 2; ++decrement) {
-        IU16 start = edge ? (decrement ? 0 : 0xffff) : 0x1000;
-        sys_addr page = edge ? 0x220000 : 0;
-        outb(0x83, (half_word)(page >> 16));
-        outb(0x0c, 0); dma_word(2, start); dma_word(3, 2);
-        outb(0x0b, (half_word)(0x49 | decrement * 0x20));
-        DspWrite(DSP_TABLE_MUNGE); DspWrite(0);
-        DspWrite(DSP_TABLE_MUNGE); DspWrite(0);
-        c_sas_PRS(page + start, &observed, 1);
-        assert(observed == 0x20);
-        c_sas_PRS(page + (IU16)(start + (decrement ? -1 : 1)), &observed, 1);
-        assert(observed == 0xc5);
-        dma_enquire((half_word)SbDmaChannel, &info_address, &info_count);
-        assert(info_address == page + (IU16)(start + (decrement ? -2 : 2)) && info_count == 0);
-    }
-    outb(0x83, 0);
+    verify_sb_command_dma();
 }
 
 static int sb_test_encode_event(Q_CALLBACK_FN callback, unsigned long *id)
@@ -2026,6 +2031,33 @@ static void verify_sb_parser_archive(void)
     ResetAll();
 }
 
+static void verify_invalid_delayed_irq(FILE *file)
+{
+    unsigned i;
+    softpc_device_archive *invalid = NULL;
+    lib_u32 header[9 + 2 * 16], event[6], invalid_irq = 16;
+    unsigned long pending = DelayIrqLine;
+    long param;
+    /* Corrupt the delayed IRQ in the quick queue before resetting output. */
+    rewind(file);
+    assert(fread(header, sizeof(header), 1, file) == 1);
+    for (i = 0; i < header[7]; ++i) {
+        assert(fread(event, sizeof(event), 1, file) == 1);
+        if (event[4] == SOFTPC_DEVICE_QUEUE_DELAYED_IRQ) break;
+    }
+    assert(i < header[7]);
+    param = ftell(file) - 3 * (long)sizeof(lib_u32);
+    assert(fseek(file, param, SEEK_SET) == 0);
+    assert(fwrite(&invalid_irq, sizeof(invalid_irq), 1, file) == 1);
+    assert(fseek(file, 0, SEEK_SET) == 0);
+    assert(softpc_device_archive_read(&invalid, sb_archive_read, file) == LIB_STATUS_OK);
+    assert(!softpc_device_archive_restore(invalid));
+    assert(DelayIrqLine == pending && sb_output_active);
+    softpc_device_archive_dispose(invalid);
+    assert(fseek(file, param, SEEK_SET) == 0);
+    assert(fwrite(&event[3], sizeof(event[3]), 1, file) == 1 && fflush(file) == 0);
+}
+
 static void verify_sb_archive(softpc_machine *machine, const char *write_path,
     const char *read_path)
 {
@@ -2036,7 +2068,7 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
         softpc_device_archive *saved = NULL, *decoded = NULL;
         softpc_device_sb_state sound;
         sys_addr dma_address;
-    word dma_count;
+        word dma_count;
         IU8 value, sample;
         FILE *file = write_path ? fopen(write_path, "w+b") :
             read_path ? fopen(read_path, "rb") : tmpfile();
@@ -2073,30 +2105,7 @@ static void verify_sb_archive(softpc_machine *machine, const char *write_path,
             assert(fflush(file) == 0 && fseek(file, 0, SEEK_SET) == 0);
         }
         assert(softpc_device_archive_read(&decoded, sb_archive_read, file) == LIB_STATUS_OK);
-        if (!read_path) {
-            softpc_device_archive *invalid = NULL;
-            lib_u32 header[9 + 2 * 16], event[6], invalid_irq = 16;
-            unsigned long pending = DelayIrqLine;
-            long param;
-            /* Corrupt the delayed IRQ in the quick queue before resetting output. */
-            rewind(file);
-            assert(fread(header, sizeof(header), 1, file) == 1);
-            for (i = 0; i < header[7]; ++i) {
-                assert(fread(event, sizeof(event), 1, file) == 1);
-                if (event[4] == SOFTPC_DEVICE_QUEUE_DELAYED_IRQ) break;
-            }
-            assert(i < header[7]);
-            param = ftell(file) - 3 * (long)sizeof(lib_u32);
-            assert(fseek(file, param, SEEK_SET) == 0);
-            assert(fwrite(&invalid_irq, sizeof(invalid_irq), 1, file) == 1);
-            assert(fseek(file, 0, SEEK_SET) == 0);
-            assert(softpc_device_archive_read(&invalid, sb_archive_read, file) == LIB_STATUS_OK);
-            assert(!softpc_device_archive_restore(invalid));
-            assert(DelayIrqLine == pending && sb_output_active);
-            softpc_device_archive_dispose(invalid);
-            assert(fseek(file, param, SEEK_SET) == 0);
-            assert(fwrite(&event[3], sizeof(event[3]), 1, file) == 1 && fflush(file) == 0);
-        }
+        if (!read_path) verify_invalid_delayed_irq(file);
         ResetAll();
         sb_pcm_budget = 65536;
         assert(softpc_device_archive_restore(decoded));

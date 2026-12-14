@@ -211,3 +211,36 @@ Batch including companion paths: total CCN 223 to 204. Source and test +82/-81. 
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `0432a2844a53bf975f87cf19ecf8ddcf4cd80ede7a9dd1c3e96afe980b8af2a3`.
+
+## Structure and coupling through P10
+
+Each batch counts its primary and companion paths once. Peaks include unchanged files in scope. No implementation or test files split, merged or moved. The last column names the dependency changed. File-level measurements and residual obligations are recorded above and in the ledger.
+
+| P | Total CCN | Peak CCN | Code lines | Companion files | Responsibility |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 296 to 249 | 34 to 31 | -44 | 2 | One CPU entry predicate |
+| 2 | 572 to 539 | 57 to 57 | -146 | 4 | Speaker request and worker ownership |
+| 3 | 1116 to 1046 | 47 to 47 | -175 | 4 | Single traversal of device fields |
+| 4 | 506 to 447 | 41 to 16 | -68 | 3 | Media installation and retirement |
+| 5 | 732 to 679 | 26 to 26 | -159 | 4 | Printer state and native sinks |
+| 6 | 867 to 809 | 42 to 30 | -174 | 7 | Serial state and native endpoints |
+| 7 | 690 to 632 | 54 to 33 | -56 | 2 | Machine media and common text decode |
+| 8 | 269 to 266 | 57 to 24 | -44 | 0 | Startup parser and monitor messages |
+| 9 | 206 to 207 | 16 to 12 | +22 | 0 | Per-resource platform failure scenarios |
+| 10 | 223 to 204 | 37 to 20 | +1 | 0 | Damage and progress oracles |
+
+## P11 files 91 to 100
+
+Single-drive boot tests use the same setup with an explicit floppy selection. Tests retain their own input, execution boundaries and expected markers. Dual media boot has a distinct setup. Sound command parsing and DMA edge expectations run in their original order. The invalid delayed IRQ exercise restores the edited bytes before subsequent cross-process use. The FDC result reader handles status polling while non-DMA data reads check an exact phase and timing.
+
+Batch including companion paths: total CCN 1039 to 1026, peak 47 to 40. 5 paths edited, 0 companions. No source or test file splits, merges or moves. Source and test +179/-258. Cumulative CCN 5946 to 5534.
+- `test/app-softpc/machine/checkpoint_smoke.c` 28/207/33 to 28/201/29.
+- `test/app-softpc/machine/device_contract_smoke.c` 59/567/47 to 61/569/40.
+- `test/app-softpc/machine/fdc_smoke.c` 16/63/16 to 18/58/16.
+- `test/app-softpc/machine/machine_smoke.c` 63/100/10 to 64/97/10.
+- `test/app-softpc/machine/pit_smoke.c` 4/25/12 to 4/24/11.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `a2b411dc247fde3a171da083f8bac18d791a4fde6924fc9ee4af232850e7fc9e`.

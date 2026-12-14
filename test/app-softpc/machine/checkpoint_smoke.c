@@ -1282,6 +1282,10 @@ static void verify_branch_ip_width(void)
 {
     /* Independent target/fall-through oracles, including the Win95 trigger:
        a 32-bit CS, 66 JECXZ and nonzero ECX must retain the high EIP bits. */
+    static const unsigned long starts[][4] = {
+        {0x2340, 0xfffc, 0xfffe, 0x12340},
+        {0x2340, 0xfffc, 0x12340, 0x12340}
+    };
     unsigned cs32, op32, addr32, kind, taken, location, backwards;
     for (cs32 = 0; cs32 < 2; ++cs32)
     for (op32 = 0; op32 < 2; ++op32)
@@ -1292,8 +1296,7 @@ static void verify_branch_ip_width(void)
     for (backwards = 0; backwards < 2; ++backwards) {
         unsigned char code[8] = {0};
         unsigned length = 0, i;
-        unsigned long start = location == 0 ? 0x2340u :
-            location == 1 ? 0xfffcu : location == 2 ? (cs32 ? 0x12340u : 0xfffeu) : 0x12340u;
+        unsigned long start = starts[cs32][location];
         unsigned long displacement = backwards ? (unsigned long)-7 : 7u;
         unsigned long count, expected, flags = 2u;
         if (op32 != cs32) code[length++] = 0x66;
@@ -1343,7 +1346,8 @@ static void verify_return_stack_width(void)
         unsigned char gdt[24] = {0};
         unsigned char stack[24] = {0};
         /* IRET, RETF, RETF 4: exercise the original decoder and stack frame. */
-        const unsigned char code[] = {0x66, kind ? (kind == 2 ? 0xca : 0xcb) : 0xcf, 4, 0};
+        static const unsigned char opcode[] = {0xcf, 0xcb, 0xca};
+        const unsigned char code[] = {0x66, opcode[kind], 4, 0};
         const unsigned long values[] = {0x600, 0x0b,
             kind ? 0x12345678 : 2, kind ? 0x13 : 0x12345678, 0x13};
         unsigned i, j, width = wide ? 4 : 2;

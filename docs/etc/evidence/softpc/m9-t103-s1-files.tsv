@@ -89,16 +89,16 @@ order	path	entry	review	current	batch	disposition
 88	test/app-softpc/fixture_pcm.c	12/23/6	12/23/6	13/23/5	P10	Use the installed notification for both registration and immediate progress. Keep inactive rejection and zero-length handling.
 89	test/app-softpc/fixture_time.h	2/3/2	2/3/2	2/2/1	P10	Assert clock success. Returning zero repeatedly could leave deadline loops waiting indefinitely.
 90	test/app-softpc/machine/bop_smoke.c	2/6/5	2/6/5	2/6/5	P10	Remove non-null checks implied by exact function identity. Retain dummy presence, unavailable slots and real service invocations.
-91	test/app-softpc/machine/checkpoint_smoke.c	28/206/33	-	28/207/33	-	pending
-92	test/app-softpc/machine/device_contract_smoke.c	59/569/47	-	59/567/47	-	pending
-93	test/app-softpc/machine/dual_media_smoke.c	2/2/1	-	2/2/1	-	pending
-94	test/app-softpc/machine/fdc_smoke.c	16/63/16	-	16/63/16	-	pending
-95	test/app-softpc/machine/irq_smoke.c	11/47/12	-	11/47/12	-	pending
-96	test/app-softpc/machine/lifecycle_smoke.c	7/13/4	-	7/13/4	-	pending
-97	test/app-softpc/machine/machine_smoke.c	63/100/10	-	63/100/10	-	pending
-98	test/app-softpc/machine/mouse_smoke.c	2/10/9	-	2/10/9	-	pending
-99	test/app-softpc/machine/partition_image_smoke.c	4/5/2	-	4/5/2	-	pending
-100	test/app-softpc/machine/pit_smoke.c	4/25/12	-	4/25/12	-	pending
+91	test/app-softpc/machine/checkpoint_smoke.c	28/206/33	28/207/33	28/201/29	P11	Use explicit branch origins and return opcode data. Keep independent width and fall-through oracles for every CS, operand, address and count combination.
+92	test/app-softpc/machine/device_contract_smoke.c	59/569/47	59/567/47	61/569/40	P11	Separate command DMA edges and delayed-event archive validation from surrounding device tests. Preserve the independent per-lane transfer model.
+93	test/app-softpc/machine/dual_media_smoke.c	2/2/1	2/2/1	2/2/1	P11	Guest boot markers distinguish both simultaneous drives. No conditional fallback.
+94	test/app-softpc/machine/fdc_smoke.c	16/63/16	16/63/16	18/58/16	P11	One bounded direction wait and one result reader. Non-DMA phase checks retain exact port read counts.
+95	test/app-softpc/machine/irq_smoke.c	11/47/12	11/47/12	11/47/12	P11	Keep both EOI orders, queue checkpoints at 49 and 63 and all scan set combinations. They select independent controller states.
+96	test/app-softpc/machine/lifecycle_smoke.c	7/13/4	7/13/4	7/13/4	P11	Native thread observer separation and real executor unwind establish per-thread isolation.
+97	test/app-softpc/machine/machine_smoke.c	63/100/10	63/100/10	64/97/10	P11	One boot machine factory for 27 cases. Check destruction before reopening images. Watch matrix no longer borrows a machine.
+98	test/app-softpc/machine/mouse_smoke.c	2/10/9	2/10/9	2/10/9	P11	Retain register, rate, held button and guest interrupt matrices.
+99	test/app-softpc/machine/partition_image_smoke.c	4/5/2	4/5/2	4/5/2	P11	Independent little-endian MBR and EBR bytes. The guest reads both markers.
+100	test/app-softpc/machine/pit_smoke.c	4/25/12	4/25/12	4/24/11	P11	One heavy polling predicate. Preserve divisor and mode matrix and independent gate signal assertions.
 101	test/app-softpc/machine/printer_smoke.c	3/5/3	-	3/5/3	-	pending
 102	test/app-softpc/machine/serial_smoke.c	2/6/5	-	2/6/5	-	pending
 103	test/app-softpc/machine/snapshot_boundary_smoke.c	3/15/12	-	3/15/12	-	pending

@@ -28,6 +28,7 @@ static void verify_read_only_time(softpc_machine *machine,
     void (*original_irq)(IU32, IU32, IS32);
     half_word value;
     unsigned int index;
+    const int heavy_poll = mode == 0u && divisor == 1u;
 
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     /* Speaker data alone cannot raise the channel 2 gate. */
@@ -49,7 +50,7 @@ static void verify_read_only_time(softpc_machine *machine,
 
     /* No CPU execution consumes host ticks here. Reading a latched counter
        may interpolate its visible count, but cannot create elapsed time. */
-    for (index = 0u; index < (mode == 0u && divisor == 1u ? 180000u : 1000u); ++index) {
+    for (index = 0u; index < (heavy_poll ? 180000u : 1000u); ++index) {
         outb(0x43u, 0u);
         inb(0x40u, &value);
         inb(0x40u, &value);
@@ -63,7 +64,7 @@ static void verify_read_only_time(softpc_machine *machine,
 
     /* Actual timer heartbeats still wrap and request interrupts. */
     time_tick();
-    if (mode == 0u && divisor == 1u) {
+    if (heavy_poll) {
         /* Heavy polling can reduce the interpolated increment to zero. */
         unsigned int requests = irq_requests;
         outb(0x43u, 0u);

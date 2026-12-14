@@ -199,15 +199,27 @@ static void program_dma_write(unsigned short address, unsigned short count)
     outb(0x0au, 0x02u);
 }
 
+static void fdc_wait(unsigned char direction)
+{
+    unsigned char status;
+    for (unsigned attempt = 0; attempt < 4; ++attempt) {
+        inb(DISKETTE_STATUS_REG, &status);
+        if ((status & (FDC_RQM | FDC_DIO)) == direction) return;
+    }
+    assert(0 && "FDC did not enter the expected direction");
+}
+
+static unsigned char fdc_result(void)
+{
+    unsigned char value;
+    fdc_wait(FDC_RQM | FDC_DIO);
+    inb(DISKETTE_DATA_REG, &value);
+    return value;
+}
+
 static void fdc_write(unsigned char value)
 {
-    unsigned char status = 0u;
-    unsigned int attempts;
-    for (attempts = 0u; attempts < 4u; ++attempts) {
-        inb(DISKETTE_STATUS_REG, &status);
-        if ((status & (FDC_RQM | FDC_DIO)) == FDC_RQM) break;
-    }
-    assert((status & (FDC_RQM | FDC_DIO)) == FDC_RQM);
+    fdc_wait(FDC_RQM);
     outb(DISKETTE_DATA_REG, value);
 }
 
@@ -232,19 +244,11 @@ static void check_reset_recalibrate(void)
 
 static void fdc_drain_data_result(void)
 {
-    unsigned char status = 0u;
-    unsigned char ignored;
     unsigned int index;
-    unsigned int attempts;
     /* READ/WRITE/FORMAT complete with a seven-byte result phase.  The
        original FLA cannot accept the next command until every byte is read. */
     for (index = 0u; index < 6u; ++index) {
-        for (attempts = 0u; attempts < 4u; ++attempts) {
-            inb(DISKETTE_STATUS_REG, &status);
-            if ((status & (FDC_RQM | FDC_DIO)) == (FDC_RQM | FDC_DIO)) break;
-        }
-        assert((status & (FDC_RQM | FDC_DIO)) == (FDC_RQM | FDC_DIO));
-        inb(DISKETTE_DATA_REG, &ignored);
+        (void)fdc_result();
     }
 }
 
@@ -381,7 +385,6 @@ int main(void)
     unsigned char result;
     unsigned char cmos_disk = 0u;
     unsigned char cmos_diskette = 0u;
-    unsigned int attempts;
     FDC_CMD_BLOCK format_command[MAX_COMMAND_LEN] = { 0 };
     FDC_RESULT_BLOCK format_result[MAX_RESULT_LEN] = { 0 };
     unsigned char format_ids[4] = { 0u, 0u, 2u, 2u };
@@ -406,13 +409,7 @@ int main(void)
         for (unsigned selection = unit; selection < 256u; selection += 4u) {
             fdc_write(FDC_SENSE_DRIVE_STATUS);
             fdc_write((unsigned char)selection);
-            for (attempts = 0u; attempts < 4u; ++attempts) {
-                inb(DISKETTE_STATUS_REG, &result);
-                if ((result & (FDC_RQM | FDC_DIO)) ==
-                        (FDC_RQM | FDC_DIO)) break;
-            }
-            assert((result & (FDC_RQM | FDC_DIO)) == (FDC_RQM | FDC_DIO));
-            inb(DISKETTE_DATA_REG, &result);
+            result = fdc_result();
             assert(result == (selection & 7u));
             inb(DISKETTE_STATUS_REG, &result);
             assert((result & (FDC_BUSY | FDC_DIO)) == 0u);
@@ -427,12 +424,7 @@ int main(void)
     fdc_write(0x01u);
     fdc_write(0x1bu);
     fdc_write(0xffu);
-    for (attempts = 0u; attempts < 4u; ++attempts) {
-        inb(DISKETTE_STATUS_REG, &result);
-        if ((result & (FDC_RQM | FDC_DIO)) == (FDC_RQM | FDC_DIO)) break;
-    }
-    assert((result & (FDC_RQM | FDC_DIO)) == (FDC_RQM | FDC_DIO));
-    inb(DISKETTE_DATA_REG, &result);
+    result = fdc_result();
     assert(result == 0u);
     fdc_drain_data_result();
     assert(softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
@@ -538,12 +530,7 @@ int main(void)
     fdc_write(0x02u);
     fdc_write(0x1bu);
     fdc_write(0xffu);
-    for (attempts = 0u; attempts < 4u; ++attempts) {
-        inb(DISKETTE_STATUS_REG, &result);
-        if ((result & (FDC_RQM | FDC_DIO)) == (FDC_RQM | FDC_DIO)) break;
-    }
-    assert((result & (FDC_RQM | FDC_DIO)) == (FDC_RQM | FDC_DIO));
-    inb(DISKETTE_DATA_REG, &result);
+    result = fdc_result();
     assert(result == 0u);
     fdc_drain_data_result();
     assert(softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
