@@ -27,6 +27,8 @@ foreach(suffix IN ITEMS 8 16 32 64 _least32 _fast16 ptr max)
 endforeach()
 check_source("const char *s = \"// ${raw}\"; /* ${raw} */ lib_uptr my_${raw};" "")
 check_source("const char *s = \"//\"; ${raw} value;" "Raw scalar ${raw}" "fixtures/scalar.h")
+check_source("#include <windows.h>" "header bypasses Types" "fixtures/scalar.h")
+check_source("DWORD value;" "bypasses Types" "fixtures/scalar.h")
 file(REMOVE "${probe}/fixtures/scalar.h")
 foreach(type IN ITEMS LONG LONGLONG LPCWSTR SIZE_T SHORT PCONSOLE_SCREEN_BUFFER_INFO
         PCONSOLE_SCREEN_BUFFER_INFOEX PINPUT_RECORD PRAWINPUTDEVICE PUINT

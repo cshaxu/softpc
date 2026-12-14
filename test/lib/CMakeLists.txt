@@ -23,7 +23,7 @@ foreach(fixture IN ITEMS "dag/console-broker/forbidden_include.c"
         "relative/console-broker/forbidden_relative_include.c"
         "control/kvm-base/control.h" "naming/old_identifier.c")
     get_filename_component(name "${fixture}" NAME)
-    configure_file("fixtures/${name}" "fixtures/${fixture}" COPYONLY)
+    configure_file("fixtures/${name}.in" "fixtures/${fixture}" COPYONLY)
 endforeach()
 
 add_test(NAME lib.test-boundaries COMMAND "${CMAKE_COMMAND}"

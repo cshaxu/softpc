@@ -117,3 +117,9 @@ P2 enforces scalar.h as the sole owner of raw fixed-width, least, fast,
 pointer-width and maximum-width integer type names in shared C sources,
 headers and tests. Reuse the production and test boundary scans. Verify
 pointer conversions and both accepted and rejected spellings.
+
+The owner admitted the remaining boundary checks in three deliveries.
+P3 checks literal includes, path spelling, private implementation access
+and compiled fixtures. P4 checks test links across command spellings and
+outer targets. P5 checks size and external vocabulary. Preserve legitimate
+white-box coverage and exercise each rule with positive and negative cases.

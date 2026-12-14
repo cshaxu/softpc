@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T104 S6 P2 shared fixed-width scalar checks are verified and awaiting owner review.
+M9 T104 S6 P3 shared include and fixture checks are active.
 
 ## M9 T104 S6 Packet
 
@@ -10,19 +10,19 @@ M9 T104 S6 P2 shared fixed-width scalar checks are verified and awaiting owner r
 | --- | --- |
 | Identifier Mode | Owner-Reopen |
 | Admission And Approval | Owner explicitly reopens T104 for independent peer unit cases missing after S5. |
-| Objective | Preserve P1 coverage and enforce one raw fixed-width scalar owner across the four shared source and test trees. |
+| Objective | P3 include and fixture ownership, P4 link boundaries, P5 size and external vocabulary across shared production and tests. |
 | Non-goals | No synchronous freeze, mirror, App or sibling changes. |
 | Reference Baseline | dae0d50a and read-only NTVDM64 75b18dc47. |
 | Candidate Proposal | [Shared Lib regressions](../proposals/m9-shared-component-simplification.md#s6-shared-lib-unit-coverage) |
-| Files And ABI Surface | Shared Types pointer conversions, component validators, tests, manifests and x86 publication. No ABI change. |
+| Files And ABI Surface | Shared validators, fixture inputs, tests, manifests and x86 publications. No ABI change. |
 | Applicable Rules | Execution, documentation, architecture and coding rules, system architecture and source layout. |
 | Verification | Positive and negative probes, full cached x86 build, timestamp check, units, integrations, checks and matching publications. |
-| Expected Markers | Only src/lib/types/scalar.h owns raw fixed-width integer types. Preserve pointer round trips. |
+| Expected Markers | Reject demonstrated violations while preserving legitimate inward and same-owner dependencies. |
 | Asset Needs | build/t104-s6 logs, exit status and publication staging, one hour maximum, 15 minutes without progress. |
 | Reporting Requirements | Report coverage, changed lines and separate scalar policy findings. |
 | Stop Conditions | Investigate any behavioral discrepancy before changing scope. |
 | Exit Criteria | Check all eight trees and verify the x86 release. |
-| Original Owner Request | 同意，请你正确引入我们单元测试。同步冻结这个待会再说。重开T104，准入新S。只允许 src/lib/types/scalar.h 使用固定标量。请你帮我实施！类似的门禁检查还有哪些缺口？ |
+| Original Owner Request | 同意，请你正确引入我们单元测试。同步冻结这个待会再说。重开T104，准入新S。只允许 src/lib/types/scalar.h 使用固定标量。请你帮我实施！类似的门禁检查还有哪些缺口？所有这些高优先级门禁一起做好。中低的也要一起做了，加P。 |
 | Similar-Issue Sweep | Check platform headers, fixtures, other components and test boundary exclusions. |
 
 P1 extends three existing C tests (+13/-2) and refreshes the test manifest.
@@ -63,3 +63,4 @@ remains at 818 effective sites and 4952 lines in 84 paths.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
+828e7f3cf96b2c6621b417e612fcdf2c859bdfb3aa8544d9ee93989fc76f6759.
