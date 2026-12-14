@@ -12,64 +12,78 @@ Compare new against original exactly, never count generated C again.
 rename detection after tools/mirror-projection.mjs selectedBodies on each
 pair. Preserve binary bytes. Apply the six existing SoftPC disconnected
 deletion exclusions by file and deleted text hash from the T102 S4 ledger.
-Peer counts are comparative selected text, without claiming peer runtime
-reachability. Each side lists physical XP start, local start, removal
+Use the intersection of compiled arms below. Each side lists physical XP start, local start, removal
 and addition counts. Zero-length ranges use the preceding line.
 Group intersecting XP intervals or insertions at the same gap. IDs restart
 per file. Shared exact changes require identical ranges and text. Adjacent
 insertions and alternate host surfaces need separate semantic review.
 
-Of 471 pairs, 379 have no selected change on either side. The remaining
-92 split into 55 both, 26 SoftPC alone and 11 peer alone. SoftPC contributes
-781 sites (+2320/-2274), peer 585 (+1402/-1444). Across 911 coordinate
-groups, 413 match, 37 differ, 329 are SoftPC only and 132 peer only.
-SoftPC overall stays at 818 sites and 4952 lines including unmatched paths.
+Of 471 pairs, 386 have no difference in scope. The remaining 85 split
+into 55 both, 25 SoftPC alone and five peer alone. SoftPC contributes
+772 sites (+2304/-2270), peer 539 (+1302/-1418). Across 856 coordinate
+groups, 413 match, 37 differ, 320 are SoftPC only and 86 peer only.
+The wider SoftPC inventory stays at 818 sites and 4952 lines.
+
+## Common compilation scope
+
+This record supersedes the union used in P1 and P2. Discard their
+out-of-scope conclusions. Refill both batches in path order from the
+same unchanged source baseline. Skip clean pairs and unilateral branches.
+Attach each change to its enclosing XP arm by ordinal alignment in
+selectedBodies. Probe arm entry in disposable copies with GCC -E using
+SoftPC compile_commands.json and MSVC /EP using peer x86 worker Ninja
+flags. Require a common SPC386 or SPC486 profile for the same XP arm.
+Include header consumers through the Compat overlays. Drop nine SoftPC
+and 47 peer hunks from the initial textual projection. No retained hunk
+straddles an excluded arm. Count comments and macro arguments within
+common arms even when they emit no tokens. Templates have no conditional
+arms and both products compile the generated units. A common arm does
+not imply an identical host service or runtime consumer.
 
 Each delivery includes cached x86 release and repeat, stale timestamp
-rejection, both CPU profiles, both softpc32.exe destinations and their
-verified SHA-256 below. Protected INIs and snapshots stay unchanged.
-Recommendations concern source inspection. SoftPC tests exercise the
-delivered implementation, without certifying speculative ports or peer builds.
+rejection, both CPU profiles and both softpc32.exe publications at the
+verified SHA-256 below. Protected INIs and snapshots remain unchanged.
+These are audit recommendations, not results of unperformed peer tests.
 
-## Build condition filter
+## P1 base/bios/slave_bs.c through base/ccpu386/c_tlb.c
 
-Use existing release build inputs only. Check conditional selection with
-temporary per-logical-line tokens in copies of the changed sources and
-included headers. Use GCC -E from SoftPC compile_commands.json and MSVC
-/EP with NTVDM64 worker flags for x86 SPC386 and SPC486. The x64 launcher
-has no separate softpc.new CPU build. Probe deletions at the surviving
-gap. Follow Compat includes back into the copied host headers. Templates
-have no conditional arms and their generated units are in both build graphs.
-Of 519 SoftPC and 328 peer non-template hunks before this filter, only
-two lack a token hit. Keep nt_cga.c at XP 486 because debug.h still parses
-six sub_note_trace4 arguments before discarding them. Skip peer nt_sbdsp.c
-at XP 1294 (comment only). Count complete U0 spans for selected changes,
-including formatting within a span. Skip all unchanged pairs.
+Files both/SoftPC/peer 7/2/1. SoftPC 73 (+140/-33), peer 64 (+147/-39).
+Groups same/different/SoftPC/peer 30/7/36/27.
 
-## P1 base/bios/reset.c through base/ccpu386/c_oprnd.h
-
-Files both/SoftPC/peer 7/1/2. SoftPC 58 (+97/-29), peer 67 (+156/-42).
-Groups same/different/SoftPC/peer 30/7/21/30.
-
-- reset.c drops the DOS mouse driver lifecycle only on standalone hardware. Keep NT guest driver registration separate. Both slave_bs.c copies must send EOI to the PIC command port, not the mask register.
-- tape_io.c uses a full-width limit pointer in the peer PM descriptor branch. SoftPC selects CPU_30_STYLE there. Keep the peer correction with its descriptor provider and c_bsic.c DPMI binding, without porting the unused entry.
+- slave_bs.c must send EOI to the PIC command port on both sides.
+- c_bsic.c exposes descriptor fields for the peer DPMI binding. Standalone has no matching consumer.
 - c_bsic.h groups 1 and 2 declare the same IU32 c_getEFLAGS one blank line apart. Prefer the SoftPC placement next to getFLAGS on the next peer edit. Neither side should fall back to implicit int.
 - c_debug.c and c_debug.h keep debug delivery pending independently of sticky DR6. c_intr.c must load the full new ESP across a stack switch. c_oprnd.h checks both ends of x87 operands through 94/108 bytes and preserves signed bit offsets and address wrapping.
-- c_main.c 1–11, 13–17, 26–27, 31–47 and 50–68 separate standalone checkpoints, dispatch and debug retirement from NT event atomics, waits, hooks and exception unwinding. Keep FRAMES=20 on the standalone jump stack to match the prior NT depth. NT uses its thread stack. Groups 52–53 both consume a stale IRQ without vector dispatch. Group 10 increments an unused-result counter equivalently. Prefix spelling would align text without saving an XP edit. Keep 12, 18–25, 28–30 and 48–49 together for conditional EIP width, operand ordering and pending debug delivery. No joint rollback identified.
+- c_main.c 1–11, 13–16, 25–26, 30–46 and 49–66 separate standalone checkpoints, dispatch and debug retirement from NT event atomics, waits, hooks and exception unwinding. Keep FRAMES=20 on the standalone jump stack to match the prior NT depth. NT uses its thread stack. Groups 51–52 both consume a stale IRQ without vector dispatch. Group 10 increments an unused-result counter equivalently. Prefix spelling would align text without saving an XP edit. Keep 12, 17–24, 27–29 and 47–48 together for conditional EIP width, operand ordering and pending debug delivery. No joint rollback identified.
+- c_page.c reports original linear addresses, widths and values for normal and split accesses. Moving this down to physical memory loses the guest address. c_tlb.c captures cached translations for standalone resume. Neither service belongs in the NT worker by default.
 
 Passed 184 units and 17 checks. Both publications match be815dc01500f03714dae80c6a10482e9f335fa6131ee8e42cfa8c8a77f578d9.
 
-## P2 base/ccpu386/c_page.c through base/ccpu386/ntthread.c
+## P2 base/ccpu386/c_tsksw.c through base/cvidc/ev_glue.c
 
-Files both/SoftPC/peer 5/3/2. SoftPC 45 (+76/-33), peer 34 (+270/-16).
-Groups same/different/SoftPC/peer 11/4/30/19.
+Files both/SoftPC/peer 7/3/0. SoftPC 36 (+148/-29), peer 25 (+275/-17).
+Groups same/different/SoftPC/peer 12/4/20/9.
 
-- c_page.c reports original linear addresses, widths and values for normal and split accesses. Moving this down to physical memory loses the guest address. c_tlb.c captures cached translations for standalone resume. Neither service belongs in the NT worker by default.
 - c_tsksw.c group 2 is a peer adoption candidate. SET_DR in peer c_reg.h only assigns. Clearing LOCAL_BRK_ENABLE leaves c_debug.c instruction/data tables stale. Rebuild once with setup_breakpoints, as MOV_DR does. Reproduce T102 S4 P12 local versus global TSS switches on both peer profiles before accepting. Group 3 T-bit delivery already agrees modulo comment.
-- c_xcptn.c needs all five peer brace pairs. XP unconditionally continues even when the protected-mode exception hook declines. Standalone excludes that hook. call.c needs full ESP for the same reason as c_intr.c.
-- ccpusas4.c keeps width-aware physical bounds, CPL checks and VM word/dword results. Peer protected-selector returns fix IU8 truncation in an NT-only branch. External remap and guest range services follow peer ownership. No standalone import.
+- call.c must load the full new ESP across a stack switch.
+- ccpusas4.c keeps width-aware physical bounds, CPL checks and VM word/dword results. Peer protected-selector returns fix IU8 truncation. Do not import the two casts. Standalone publishes c_SasRegisterVirtualSelectors in sascdef.c but no production caller sets selectors_set (T102 S4 P15). External remap and guest range services follow peer ownership. No standalone import.
 - cpu4gen.h has 13 peer signature candidates. Its IUH segment setter and IBOOL flag getter declarations disagree with ISM32 definitions in c_reg.c (unsigned int or int versus long in insignia.h). Match definitions even on ILP32 after checking peer callback types. fpu.c agrees on rounding before CVTFPHI64. Retain XP comment where present.
 - mov.c should converge on SoftPC CR0_VALID_BITS filtering. SPC386 discards WP, so the peer needlessly evicts a warm translation. SPC486 needs the flush. See the warm-map and unchanged-write controls in the T102 S4 record near line 785.
-- ntthread.c completion flags pair with NT exceptional unwinding and frame reuse in c_main.c. Do not introduce this second frame owner on standalone.
+- zfrsrvd.c agrees on rejecting a stale IRQ acknowledgement. The peer routes valid vectors through its hook. Standalone exports NpxExceptionEIP for CPU snapshots. com.c and printer.c similarly expose event identities and state for serial and printer resume. Keep these local.
+- ev_glue.c has distinct vector setup owners. The peer binds selected providers. Standalone removes the XP globals store with incompatible pointer types and no field reader (T102 S4 round 118). Verify peer field reads and layout before proposing the same removal. Restoring the store alone is unwarranted.
 
 Passed 184 units and 17 checks. Both publications match 7b84f70022a3f2b7dd05d76ea5bcda4de7509e237e969029478d751d8ffc7449.
+
+## P3 base/cvidc/vglfunc.c through base/inc/ica.h
+
+Files both/SoftPC/peer 2/8/0. SoftPC 34 (+175/-23), peer 2 (+3/-2).
+Groups same/different/SoftPC/peer 2/0/32/0.
+
+- vglfunc.c needs the local IFN1 spelling for generated setters. Peer ANSI selection is not a drop-in replacement. The paired ANSI experiment increased diagnostics from 39 to 78 in T102 S4 round 118.
+- diskbios.c agrees on splitting the AH=15 sector count at 65536. Keep head and cylinder translation together on standalone. The BIOS cannot recover a masked head later. Recommend the three changes as a set only for a peer exposing translated CHS above 1024 usable cylinders, with threshold and head 127/128 controls.
+- fdisk.c makes in-flight progress and the queued pause restorable. Retain with the snapshot owner. Do not export that state to a worker without this save path.
+- fla.c groups 1 and 3 cover state. The remaining controller changes and fla.h belong with Compat gfi_image.c for non-DMA byte exchange, final CHRN and interrupt progression. nt_rflop.c uses dma_enquire/dma_request. A controller-only port would not deliver the bytes. Test the whole path if the peer exposes non-DMA transfers.
+- gfi_mpty.c supplies unit/head status for an empty drive. Peer XP SENSE_DRIVE_STATUS breaks without populating status. Check whether its result is initialized by the caller and test nonzero head/unit before adopting.
+- dma.h types the adaptor getter for nt_sbdsp.c. Peer already declares the pointer return. egaports.h declares the line panning query for gfx_updt.c and nt_ega.c. Keep with the consumers. Both gvi.h copies expand CHAIN2 group spacing while preserving plane bits. ica.h removes DOS EOF for GCC, unnecessary on MSVC.
+
+Passed 184 units and 17 checks. Both publications match c9fe93551d2e07917dc8887c1eb459873bd622f4743beb1dec0d92f732e9af59.

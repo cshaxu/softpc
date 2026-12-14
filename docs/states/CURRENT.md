@@ -10,13 +10,13 @@ M9 T103 S3 is active. The owner accepted and [closed S2](../history/M9-T103-S2-t
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner admitted autonomous ordered three-way comparison and delivery. |
-| Objective | Review only compiled conditional paths. Skip clean pairs. Decide which overlapping changes to keep, unify, retire or port in either direction. |
+| Objective | Review only jointly compiled conditional paths including comments. Skip clean pairs. Decide which overlapping changes to keep, unify, retire or port in either direction. |
 | Non-goals | No implementation changes, peer writes, profiling or new build dependencies. |
 | Reference Baseline | SoftPC e127f509, NTVDM64 911444610 worktree content, fixed XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
 | Candidate Proposal | [Runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md). |
 | Files And ABI Surface | softpc.new and mvdm-templates. Preserve both implementations and ABIs. |
 | Applicable Rules | Execution, architecture, coding and documentation rules, current system architecture and source layout. |
-| Verification | Full cached build, repeat and timestamp rejection, both publications, all units and checks each P, all integrations every tenth P. Commit and push each P. |
+| Verification | Full cached build, repeat and timestamp rejection, both publications, all units and checks each P, all integrations every tenth P and final remainder. Commit and push each P. |
 | Expected Markers | Frozen hashes, XP coordinates, dispositions and qualification evidence. |
 | Asset Needs | S3 executor owns build/t103-s3 until final reconciliation and build/t103-s3-run per round. 4 GiB, two hours per round, 15 minutes without progress. Preserve media, INIs and snapshots. |
 | Reporting Requirements | Ten changed paths per round in SoftPC order with final remainder. Report both, SoftPC only and NTVDM64 only, actions and qualification. |
@@ -25,7 +25,7 @@ M9 T103 S3 is active. The owner accepted and [closed S2](../history/M9-T103-S2-t
 | Original Owner Request | 收口S2、准入S3，审计本项目和NTVDM64的softpc.new 和 mvdm-templates 的重合部分的diff，找出双方修复是否值得统一、消除、恢复或引入。以本项目的dir文件顺序执行审计和整理；自行设定目标连续执行，每一轮（10个文件）给我一次对比汇报和处理结果；每一轮跑小五件套，每10轮跑大五件套） |
 | Similar-Issue Sweep | Trace adjacent declarations, equivalent edits at different positions, callers, device tests and host boundaries. |
 
-S3 progress through P2 covers 20/92 changed pairs in the [comparison record](../etc/evidence/softpc/m9-t103-s3-batches.md).
+S3 progress through P3 covers 30/85 changed pairs in the [comparison record](../etc/evidence/softpc/m9-t103-s3-batches.md).
 
 ## Current Technical Baseline
 
