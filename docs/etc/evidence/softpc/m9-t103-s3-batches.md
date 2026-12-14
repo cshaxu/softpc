@@ -1,7 +1,7 @@
 # T103 S3 three-way comparison
 
 [File identities](m9-t103-s3-files.tsv) use SoftPC e127f509 directory order
-and NTVDM64 911444610 working bytes. Match exact relative paths in the
+and NTVDM64 911444610 working bytes refreshed at 97da7e86e. Match exact relative paths in the
 host (430) and guest (4) against XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89
 under Source/XPSP1/NT/base/mvdm/softpc.new. Eight paths have no counterpart.
 Same basenames in other XP directories are not equivalent baselines.
@@ -20,8 +20,8 @@ insertions and alternate host surfaces need separate semantic review.
 
 Of 471 pairs, 386 have no difference in scope. The remaining 85 split
 into 55 both, 25 SoftPC alone and five peer alone. SoftPC contributes
-772 sites (+2304/-2270), peer 539 (+1302/-1418). Across 856 coordinate
-groups, 413 match, 37 differ, 320 are SoftPC only and 86 peer only.
+772 sites (+2304/-2270), peer 540 (+1288/-1418). Across 857 coordinate
+groups, 413 match, 37 differ, 320 are SoftPC only and 87 peer only.
 The wider SoftPC inventory stays at 818 sites and 4952 lines.
 
 ## Common compilation scope
@@ -33,6 +33,7 @@ Attach each change to its enclosing XP arm by ordinal alignment in
 selectedBodies. Probe arm entry in disposable copies with GCC -E using
 SoftPC compile_commands.json and MSVC /EP using peer x86 worker Ninja
 flags. Require a common SPC386 or SPC486 profile for the same XP arm.
+The joint_cpu column records this intersection. Only six shared c_main.c operand-order edits require SPC486.
 Include header consumers through the Compat overlays. Drop nine SoftPC
 and 47 peer hunks from the initial textual projection. No retained hunk
 straddles an excluded arm. Count comments and macro arguments within
@@ -129,13 +130,13 @@ Passed 184 units and 17 checks. Both publications match 0f44c235a13983b9e17b1273
 
 ## P7 host/src/nt_cga.c through host/src/nt_sbmxr.c
 
-Files both/SoftPC/peer 7/3/0. SoftPC 161 (+768/-891), peer 70 (+443/-214).
-Groups same/different/SoftPC/peer 23/19/117/25.
+Files both/SoftPC/peer 7/3/0. SoftPC 161 (+768/-891), peer 71 (+429/-214).
+Groups same/different/SoftPC/peer 23/19/117/26.
 
 - nt_cga.c shares CHAIN2 addressing and alternating 1/7 advances. Both copy cells rather than a packed row. Keep standalone text preparation and the removed surplus macro argument (XP 486) for GCC. nt_ega.c and nt_munge.c carry clipping and panned group reads together. Test the peer with a partial final group and split panning before transferring either.
-- nt_graph.c 17–18 produce the same six-bit times four and eight-bit identity mapping. Prefer a single scale per palette pass if peer DAC width is stable during the pass. Presentation begin/end, stream suppression, palette delivery and text configuration belong to different console owners. nt_keycd.c agrees on bounds before both Scan-1 table reads. NT includes follow the compile environment.
+- nt_graph.c 18–19 produce the same six-bit times four and eight-bit identity mapping. Prefer a single scale per palette pass if peer DAC width is stable during the pass. Presentation begin/end, stream suppression, palette delivery and text configuration belong to different console owners. nt_keycd.c agrees on bounds before both Scan-1 table reads. NT includes follow the compile environment.
 - nt_sb.c uses standalone device and snapshot lifetime. nt_sbdsp.c agrees on direction-aware DMA progress, transfer length and virtual increments even where their placement differs (34, 58–61, 67). Retain completion scheduling with the respective PCM owner. Do not import thread guards into single-owner playback. Auto registration uses IRQ 5 and stop, reset, single mode and restore preparation release the hook. A competing owner is not a standalone production path. Groups 39, 51 and 53 write one byte. Compare peer mapping callbacks before preferring sas_PW8.
-- nt_sbdsp.c 55 is a real comment difference. Both handlers reject negative CallCount. SoftPC retains the incorrect XP “not use” note. Prefer explaining the cancellation in the ledger and restoring the peer comment only if peer documentation policy permits. No change to the guard.
+- nt_sbdsp.c 55 is a real comment difference. Both handlers reject negative CallCount. SoftPC retains the incorrect XP “not use” note. The peer comment is more accurate. Keep its explanation there and document the cancellation here under the SoftPC policy of retaining XP comments. No change to the guard.
 - nt_sbfm.c checks NT service success on the peer, with standalone headers supplied separately. nt_sbmid.c 29 aligns and wraps the peer queue. Standalone submits messages directly and restores notes, with no corresponding circular cursor.
 - nt_sbmxr.c keeps voice and MIDI under one standalone gain helper. Enumerating 8 master steps by 4 voice and 8 MIDI steps found zero mismatches between explicit zero handling and the unsigned 32-bit product divided by 65535 then narrowed to 16 bits. No correctness reason to copy the peer branch. Apply mixer updates at the local device boundary.
 
@@ -153,3 +154,30 @@ Groups same/different/SoftPC/peer 141/1/20/0.
 - sevid017 group 37 at XP 3194 is S_2661. Peer P68 observed S_2660 consumes no lost local. SoftPC native odd-write controls favor the goto on SPC486 by 3.54 adjusted cycles. SPC386 changed sign. Keep for measured local benefit, without claiming general guest speed or a peer functional defect.
 
 Passed 184 units and 17 checks. Both publications match 75fe974e44aea698d75b457e9b66b65b7d17b0503601dfc02d5fc9d297a2f18e.
+
+## P9 templates/cvidc/sevid018.c.in through templates/cvidc/sevid025.c.in
+
+Files both/SoftPC/peer 5/0/0. SoftPC 118 (+122/-685), peer 117 (+121/-683).
+Groups same/different/SoftPC/peer 117/0/1/0.
+
+- sevid018 preserves odd DWORD fill tails and independent plane advances. sevid019 and sevid020 keep the paired S_2698 and S_2729 forward and backward odd-count corrections. Consume the initial byte only once, preserve the remaining count and match the dirty interval to actual writes. Live nested continuations still need the parent frame.
+- sevid019 group 13 at XP 1540 is the fourth peer difference. The S_2698 one-byte continuation can return through XP without a subsequent local read by the wrapper (peer T495 S17 P68). SoftPC T102 S4 isolated 200 pairs of 32000 calls. XP cost an additional median 1.544–4.204 thread cycles per call across CPU and link orders. Retain as a local optimization. Benchmark on MSVC before requesting convergence.
+- sevid024 and sevid025 use the address residue to select the source byte of the DWORD. Repeating the low byte fails unequal-lane values. Both sides agree at all twelve stores.
+- All 37 original templates and render.cmake match. Of 37 new files, 34 match. Reinstating the four XP calls in an in-memory comparison alone makes all 37 identical. SoftPC versus original is 262 sites (+269/-1047), peer 258 (+265/-1039). No functional divergence established in these four differences.
+
+## Reconciliation
+
+P9 refreshed the peer at 97da7e86e. Only host/src/nt_graph.c changed
+within the compared tree since admission. The peer now owns text flush
+and sync routing locally, removing three provider callbacks. Keep this
+within the peer console. P7 peer totals change from 70 (+443/-214)
+to 71 (+429/-214). Neither the file order nor the joint arms changed.
+
+No common rollback or standalone import was demonstrated as necessary.
+First peer checks are the cached DR7 table, CR0.WP, CHAIN2 BIOS dots
+and Mode 13h pitch. Treat the EGA-only GC8 substitution as a rollback
+candidate pending peer dispatch evidence. Other convergence proposals
+above depend on the named callers or measurement. No source edits, XP
+savings, performance changes or peer deliveries are claimed.
+
+Passed 184 units and 17 checks and 15 integrations. Both publications match a2cb9c32197cb5e44d411383a7e91b2dddcfe8647d7392e6f2d5d61906b742ca.
