@@ -71,3 +71,35 @@ No files split or merged. Cleanup separates options and exact-name selection fro
 Extracted one CMake fixture helper for dependency and type gates. Fixture contents and expected errors stay with their owners. The type probe moves the same file across the ownership boundary. The source gate reads the native window and composition once each. The CHAIN4 lane table keeps both string directions explicit.
 
 43/15 to 40/12 CCN, 5 files changed, 44 insertions(+), 62 deletions(-). Tests 184/15/17. SHA-256 `97d13498a57564a64ce540dcf0c3684cd16c990c2aa89b623c77f25a3dfdadbf`.
+
+## P11
+
+No file split or merge. Two additional negative suites use the P10 runner. The guest-media tool opens its companion once. Template and companion share geometry, root lookup and cluster reading. A single writer assigns file clusters before directory emission. Synthetic FAT16 templates with plain files, guest HIMEM, FAT16 and FAT12 companions, and EMM386 produced five byte-identical outputs against the preceding commit. Overwrite attempts and six paired malformed input cases were rejected without new output.
+
+105/17 to 102/15 CCN, 3 files changed, 90 insertions(+), 165 deletions(-). Tests 184/15/17. SHA-256 `d687f0f54f3bc3e0aa23a206f0433f974ed526d5b9f97991386b7ad21113fc44`.
+
+## Reconciliation against f876d165
+
+The 109 primary rows cover 54 App paths and the test guide, 12 App
+integration paths, four Lib native integration sources, seven shared test
+infrastructure scripts and 31 tool paths. P10 added and reviewed one CMake
+helper. All 15 registered integration cases ran, including the two package
+variants. No shared test sources or production files changed.
+
+| Surface | Functions | CCN sum | Peak | Script decisions | Lines |
+| --- | --- | --- | --- | --- | --- |
+| Tests and test guide | 728 to 745 | 3913 to 3824 | 53 to 42 | 90 to 90 | +656 / -632 |
+| Tools | 103 to 107 | 301 to 295 | 34 to 15 | 348 to 336 | +195 / -278 |
+| Combined | 831 to 852 | 4214 to 4119 | 53 to 42 | 438 to 426 | +851 / -910 |
+
+The comparison counts each path once. P3 revisits console and floppy
+fixtures from P2. P5 revisits the VGA matrix from P4. The remaining peak
+is the driver geometry test. Independent display configurations and
+hardware expectations remain explicit. Decomposing tests into more
+functions adds a base point per function. Separating status assertions
+from side effects also reduces measured short-circuit decisions. These
+scores do not measure performance or the number of distinct test cases.
+
+Shared integration and registration files were inspected without changing
+their owners. The Lib window retirement test still numbers its scenarios.
+The read-only NTVDM64 and XP comparisons introduced no build dependency.

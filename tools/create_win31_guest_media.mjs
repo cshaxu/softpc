@@ -76,120 +76,75 @@ function expandSzdd(input) {
     return output;
 }
 
-const partitionLba = image.readUInt32LE(0x1be + 8);
-const bootOffset = partitionLba * 512;
-const bytesPerSector = image.readUInt16LE(bootOffset + 11);
-const sectorsPerCluster = image[bootOffset + 13];
-const reservedSectors = image.readUInt16LE(bootOffset + 14);
-const fatCount = image[bootOffset + 16];
-const rootEntryCount = image.readUInt16LE(bootOffset + 17);
-const totalSectors = image.readUInt16LE(bootOffset + 19) || image.readUInt32LE(bootOffset + 32);
-const sectorsPerFat = image.readUInt16LE(bootOffset + 22);
-if (bytesPerSector !== 512 || sectorsPerCluster === 0 || fatCount < 1 || rootEntryCount === 0 || totalSectors === 0 || sectorsPerFat === 0) fail('template is not the expected FAT16 hard-disk layout');
-const rootSectors = Math.ceil(rootEntryCount * 32 / bytesPerSector);
-const fatOffset = bootOffset + reservedSectors * bytesPerSector;
-const rootOffset = fatOffset + fatCount * sectorsPerFat * bytesPerSector;
-const dataOffset = rootOffset + rootSectors * bytesPerSector;
-const clusterBytes = bytesPerSector * sectorsPerCluster;
-const clusterCount = Math.floor((totalSectors - reservedSectors - fatCount * sectorsPerFat - rootSectors) / sectorsPerCluster);
-const maxCluster = clusterCount + 1;
+function volume(bytes, companionPath) {
+    const boot = companionPath && bytes.readUInt16LE(11) === 512 ? 0 : bytes.readUInt32LE(0x1be + 8) * 512;
+    const sector = bytes.readUInt16LE(boot + 11);
+    const sectors = bytes[boot + 13];
+    const reserved = bytes.readUInt16LE(boot + 14);
+    const fatCount = bytes[boot + 16];
+    const rootEntryCount = bytes.readUInt16LE(boot + 17);
+    const total = bytes.readUInt16LE(boot + 19) || bytes.readUInt32LE(boot + 32);
+    const fatSectors = bytes.readUInt16LE(boot + 22);
+    if (sector !== 512 || !sectors || !fatCount || !rootEntryCount || !fatSectors || (!companionPath && !total))
+        fail(companionPath ? 'DOS companion is not the expected FAT image: ' + companionPath :
+            'template is not the expected FAT16 hard-disk layout');
+    const fatOffset = boot + reserved * sector;
+    const fatBytes = fatSectors * sector;
+    const rootOffset = fatOffset + fatCount * fatBytes;
+    const rootSectors = Math.ceil(rootEntryCount * 32 / sector);
+    const dataOffset = rootOffset + rootSectors * sector;
+    const clusterBytes = sectors * sector;
+    const clusterCount = Math.floor((total - reserved - fatCount * fatSectors - rootSectors) / sectors);
+    const fat12 = companionPath && clusterCount < 4085;
+    const limit = companionPath ? 65535 : clusterCount;
+    const maxCluster = companionPath ? 0xffff : clusterCount + 1;
 
-function fatValue(cluster) { return image.readUInt16LE(fatOffset + cluster * 2); }
-function clusterOffset(cluster) {
-    if (cluster < 2 || cluster > maxCluster) fail(`invalid cluster ${cluster}`);
-    return dataOffset + (cluster - 2) * clusterBytes;
-}
-function originalRootEntry(name) {
-    const wanted = shortName(name);
-    for (let index = 0; index < rootEntryCount; ++index) {
-        const offset = rootOffset + index * 32;
-        if (image[offset] === 0) break;
-        if (image[offset] === 0xe5 || image[offset + 11] === 0x0f) continue;
-        if (image.subarray(offset, offset + 11).equals(wanted)) return { attr: image[offset + 11], firstCluster: image.readUInt16LE(offset + 26), size: image.readUInt32LE(offset + 28) };
+    function next(cluster) {
+        if (!fat12) return bytes.readUInt16LE(fatOffset + cluster * 2);
+        const pair = bytes.readUInt16LE(fatOffset + Math.floor(cluster * 3 / 2));
+        return (cluster & 1) === 0 ? pair & 0x0fff : pair >>> 4;
     }
-    fail(`DOS boot file ${name} is absent from the template`);
-}
-function readOriginalFile(entry) {
-    const chunks = [];
-    let cluster = entry.firstCluster;
-    let remaining = entry.size;
-    let guard = 0;
-    while (remaining > 0) {
-        if (cluster < 2 || cluster > maxCluster || guard++ > clusterCount) fail('invalid FAT chain in DOS template');
-        const amount = Math.min(remaining, clusterBytes);
-        chunks.push(Buffer.from(image.subarray(clusterOffset(cluster), clusterOffset(cluster) + amount)));
-        remaining -= amount;
-        cluster = fatValue(cluster);
+    function clusterOffset(cluster) {
+        return dataOffset + (cluster - 2) * clusterBytes;
     }
-    return Buffer.concat(chunks);
-}
-
-function readFatRootFile(imagePath, name) {
-    const companion = fs.readFileSync(imagePath);
-    const companionBootOffset = companion.readUInt16LE(11) === 512 ? 0 :
-        companion.readUInt32LE(0x1be + 8) * 512;
-    const companionBytesPerSector = companion.readUInt16LE(companionBootOffset + 11);
-    const companionSectorsPerCluster = companion[companionBootOffset + 13];
-    const companionReserved = companion.readUInt16LE(companionBootOffset + 14);
-    const companionFats = companion[companionBootOffset + 16];
-    const companionRootCount = companion.readUInt16LE(companionBootOffset + 17);
-    const companionSectorsPerFat = companion.readUInt16LE(companionBootOffset + 22);
-    if (companionBytesPerSector !== 512 || companionSectorsPerCluster === 0 ||
-        companionFats < 1 || companionRootCount === 0 || companionSectorsPerFat === 0)
-        fail(`DOS companion is not the expected FAT image: ${imagePath}`);
-    const companionFatOffset = companionBootOffset + companionReserved * companionBytesPerSector;
-    const companionRootOffset = companionFatOffset + companionFats * companionSectorsPerFat * companionBytesPerSector;
-    const companionDataOffset = companionRootOffset + Math.ceil(companionRootCount * 32 / companionBytesPerSector) * companionBytesPerSector;
-    const companionClusterBytes = companionBytesPerSector * companionSectorsPerCluster;
-    const companionTotalSectors = companion.readUInt16LE(companionBootOffset + 19) ||
-        companion.readUInt32LE(companionBootOffset + 32);
-    const companionRootSectors = Math.ceil(companionRootCount * 32 / companionBytesPerSector);
-    const companionClusterCount = Math.floor((companionTotalSectors - companionReserved -
-        companionFats * companionSectorsPerFat - companionRootSectors) / companionSectorsPerCluster);
-    const companionFat12 = companionClusterCount < 4085;
-    function companionFatValue(cluster) {
-        if (!companionFat12) return companion.readUInt16LE(companionFatOffset + cluster * 2);
-        const offset = companionFatOffset + Math.floor(cluster * 3 / 2);
-        const value = companion.readUInt16LE(offset);
-        return (cluster & 1) === 0 ? value & 0x0fff : value >>> 4;
-    }
-    const wanted = shortName(name);
-    let entry = null;
-    for (let index = 0; index < companionRootCount; ++index) {
-        const offset = companionRootOffset + index * 32;
-        if (companion[offset] === 0) break;
-        if (companion[offset] === 0xe5 || companion[offset + 11] === 0x0f) continue;
-        if (companion.subarray(offset, offset + 11).equals(wanted)) {
-            entry = { attr: companion[offset + 11], firstCluster: companion.readUInt16LE(offset + 26), size: companion.readUInt32LE(offset + 28) };
-            break;
+    function read(name) {
+        const wanted = shortName(name);
+        for (let index = 0; index < rootEntryCount; ++index) {
+            const offset = rootOffset + index * 32;
+            if (!bytes[offset]) break;
+            if (bytes[offset] === 0xe5 || bytes[offset + 11] === 0x0f) continue;
+            if (!bytes.subarray(offset, offset + 11).equals(wanted)) continue;
+            const chunks = [];
+            let cluster = bytes.readUInt16LE(offset + 26);
+            let remaining = bytes.readUInt32LE(offset + 28);
+            while (remaining > 0) {
+                if (cluster < 2 || cluster > maxCluster || chunks.length > limit)
+                    fail(companionPath ? 'invalid FAT chain for DOS companion ' + name : 'invalid FAT chain in DOS template');
+                const start = clusterOffset(cluster);
+                const amount = Math.min(remaining, clusterBytes);
+                chunks.push(bytes.subarray(start, start + amount));
+                remaining -= amount;
+                cluster = next(cluster);
+            }
+            return { name, attr: bytes[offset + 11], data: Buffer.concat(chunks) };
         }
+        fail(companionPath ? 'DOS companion file ' + name + ' is absent' :
+            'DOS boot file ' + name + ' is absent from the template');
     }
-    if (entry === null) fail(`DOS companion file ${name} is absent`);
-    const chunks = [];
-    let cluster = entry.firstCluster;
-    let remaining = entry.size;
-    let guard = 0;
-    while (remaining > 0) {
-        if (cluster < 2 || guard++ > 65535) fail(`invalid FAT chain for DOS companion ${name}`);
-        const offset = companionDataOffset + (cluster - 2) * companionClusterBytes;
-        const amount = Math.min(remaining, companionClusterBytes);
-        chunks.push(Buffer.from(companion.subarray(offset, offset + amount)));
-        remaining -= amount;
-        cluster = companionFatValue(cluster);
-    }
-    return { name, attr: entry.attr, data: Buffer.concat(chunks) };
+    return { read, next, clusterOffset, clusterBytes, clusterCount, fatCount, fatBytes,
+        fatOffset, rootOffset, rootEntryCount };
 }
-const bootFiles = ['IO.SYS', 'MSDOS.SYS', 'COMMAND.COM'].map((name) => {
-    const entry = originalRootEntry(name);
-    return { name, attr: entry.attr, data: readOriginalFile(entry) };
-});
+
+const disk = volume(image);
+const { fatOffset, rootOffset, rootEntryCount, fatCount, fatBytes, clusterCount, clusterBytes } = disk;
+const maxCluster = clusterCount + 1;
+const files = ['IO.SYS', 'MSDOS.SYS', 'COMMAND.COM'].map(disk.read);
 
 /* Rebuild the file allocation layer while retaining the template's MBR,
  * partition table and DOS boot sector. */
-for (let copy = 0; copy < fatCount; ++copy) image.fill(0, fatOffset + copy * sectorsPerFat * bytesPerSector, fatOffset + (copy + 1) * sectorsPerFat * bytesPerSector);
-image.fill(0, rootOffset, rootOffset + rootEntryCount * 32);
+image.fill(0, fatOffset, rootOffset + rootEntryCount * 32);
 function setFat(cluster, value) {
-    for (let copy = 0; copy < fatCount; ++copy) image.writeUInt16LE(value, fatOffset + copy * sectorsPerFat * bytesPerSector + cluster * 2);
+    for (let copy = 0; copy < fatCount; ++copy) image.writeUInt16LE(value, fatOffset + copy * fatBytes + cluster * 2);
 }
 setFat(0, 0xfff8);
 setFat(1, 0xffff);
@@ -203,16 +158,16 @@ function allocate(count) {
     return first;
 }
 function writeClusters(firstCluster, data) {
-    if (data.length === 0) return;
     let cluster = firstCluster;
     let inputOffset = 0;
     while (inputOffset < data.length) {
-        const destination = clusterOffset(cluster);
+        if (cluster < 2 || cluster > maxCluster) fail('invalid cluster ' + cluster);
+        const destination = disk.clusterOffset(cluster);
         image.fill(0, destination, destination + clusterBytes);
         const amount = Math.min(clusterBytes, data.length - inputOffset);
         data.copy(image, destination, inputOffset, inputOffset + amount);
         inputOffset += amount;
-        cluster = image.readUInt16LE(fatOffset + cluster * 2);
+        cluster = disk.next(cluster);
     }
 }
 function writeDirectoryEntry(destination, name, attr, firstCluster, size) {
@@ -223,12 +178,12 @@ function writeDirectoryEntry(destination, name, attr, firstCluster, size) {
     destination.writeUInt32LE(size, 28);
 }
 
-const files = [];
-for (const bootFile of bootFiles) {
-    const firstCluster = allocate(Math.ceil(bootFile.data.length / clusterBytes));
-    writeClusters(firstCluster, bootFile.data);
-    files.push({ ...bootFile, firstCluster });
+function storeFile(data) {
+    const firstCluster = allocate(Math.ceil(data.length / clusterBytes));
+    writeClusters(firstCluster, data);
+    return firstCluster;
 }
+
 if (guestHimem && !companionPath) {
     /* HIMEM remains a guest DOS driver.  This merely stages the original
        Windows 3.1 distribution file and a guest CONFIG.SYS; it neither links
@@ -239,32 +194,26 @@ if (guestHimem && !companionPath) {
         data: Buffer.from('DEVICE=HIMEM.SYS\r\nFILES=30\r\n', 'ascii') };
     const autoexec = { name: 'AUTOEXEC.BAT', attr: 0x20,
         data: Buffer.from('', 'ascii') };
-    for (const file of [himem, config, autoexec]) {
-        const firstCluster = allocate(Math.ceil(file.data.length / clusterBytes));
-        writeClusters(firstCluster, file.data);
-        files.push({ ...file, firstCluster });
-    }
+    files.push(himem, config, autoexec);
 }
 if (companionPath) {
+    const companion = volume(fs.readFileSync(companionPath), companionPath);
     for (const name of ['HIMEM.SYS', 'CONFIG.SYS', 'AUTOEXEC.BAT']) {
-        const companionFile = readFatRootFile(companionPath, name);
+        const companionFile = companion.read(name);
         if (guestEmm386 && name === 'CONFIG.SYS') {
             companionFile.data = Buffer.from(
                 'DEVICE=HIMEM.SYS\r\nDEVICE=EMM386.EXE RAM\r\nDOS=HIGH,UMB\r\nFILES=30\r\n',
                 'ascii');
         }
-        const firstCluster = allocate(Math.ceil(companionFile.data.length / clusterBytes));
-        writeClusters(firstCluster, companionFile.data);
-        files.push({ ...companionFile, firstCluster });
+        files.push(companionFile);
     }
 }
 if (guestEmm386) {
     const packed = fs.readFileSync(path.join(sourcePath, 'EMM386.EX_'));
     const data = expandSzdd(packed);
-    const firstCluster = allocate(Math.ceil(data.length / clusterBytes));
-    writeClusters(firstCluster, data);
-    files.push({ name: 'EMM386.EXE', attr: 0x20, data, firstCluster });
+    files.push({ name: 'EMM386.EXE', attr: 0x20, data });
 }
+for (const file of files) file.firstCluster = storeFile(file.data);
 const directoryEntries = 2 + sourceEntries.length;
 const sourceDirectoryCluster = allocate(Math.ceil(directoryEntries * 32 / clusterBytes));
 const directoryData = Buffer.alloc(Math.ceil(directoryEntries * 32 / clusterBytes) * clusterBytes);
@@ -272,8 +221,7 @@ writeDirectoryEntry(directoryData.subarray(0, 32), '.', 0x10, sourceDirectoryClu
 writeDirectoryEntry(directoryData.subarray(32, 64), '..', 0x10, 0, 0);
 for (let index = 0; index < sourceEntries.length; ++index) {
     const source = sourceEntries[index];
-    const firstCluster = allocate(Math.ceil(source.data.length / clusterBytes));
-    writeClusters(firstCluster, source.data);
+    const firstCluster = storeFile(source.data);
     writeDirectoryEntry(directoryData.subarray((index + 2) * 32, (index + 3) * 32), source.name, 0x20, firstCluster, source.data.length);
 }
 writeClusters(sourceDirectoryCluster, directoryData);

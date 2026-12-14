@@ -100,3 +100,12 @@ P	Path	Before	After	Disposition
 10	tools/checks/standalone_source_boundary.cmake	D98	D98	Reuse already read window and composition sources. Keep renderer and ownership checks distinct.
 10	tools/checks/win32_presentation_manifest.cmake	D6	D6	Verify manifest before testing private naming. The checks cover different constraints.
 10+	tools/checks/fixture_check.cmake	-	D3	One fixture process runner checks status and expected failure text. No test content belongs to this helper.
+11	tools/checks/x86_boundary.cmake	D18	D18	Layer-specific include policy distinguishes composition, private headers and mirror exceptions. Retain separate owner decisions.
+11	tools/checks/x86_boundary_negative.cmake	D4	D1	Reuse the fixture runner for legal composition and rejected paths, raw calls and absolute includes.
+11	tools/checks/xp_mirror.cmake	D14	D14	Keep manifest identity, unique path, selected bytes and binary versus text rules independent.
+11	tools/checks/xp_mirror_selftest.cmake	D4	D1	Reuse the fixture runner. Preserve individual expected errors and newline controls.
+11	tools/create_win31_guest_media.mjs	18/70/17	16/67/15	One volume reader handles both FAT sources, keeping template and companion layout rules. Store root and directory files through one allocator.
+11	tools/mirror-projection.mjs	14/35/12	14/35/12	Leave conditional alignment and line mapping separate from Git diff parsing. Full projection agrees with the fixed reference.
+11	tools/mvdm-templates/README.md	n/a	n/a	Instructions match standalone and cached renderer inputs. No code.
+11	tools/mvdm-templates/render.cmake	D6	D6	Shared renderer is byte-identical to the peer. Keep fragment and unresolved-token checks unchanged.
+11	tools/verify_firmware_roms.cmake	D10	D10	Keep per-ROM identity, membership and digest checks. The manifest and embedded input have different roles.

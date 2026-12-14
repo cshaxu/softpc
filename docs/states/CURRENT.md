@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T103 S2 is active. The owner accepted and closed S1 through P15 at f876d165.
+M9 T103 S2 is ready for owner acceptance. The owner accepted and closed S1 through P15 at f876d165.
 
 ## M9 T103 S2 Packet
 
@@ -36,7 +36,7 @@ existing projection and the single-owner architecture. See the
 
 S1 review progress through [P15](../etc/evidence/softpc/m9-t103-s1-batches.md) covers 134/134 files plus one new test header. All 15 batches qualified. [Final reconciliation](../etc/evidence/softpc/m9-t103-s1-batches.md#final-reconciliation-against-6bee2520) records production and test CCN, code size and ownership changes.
 
-S2 review progress through [P10](../etc/evidence/softpc/m9-t103-s2-batches.md#p10) covers 100/109 [paths](../etc/evidence/softpc/m9-t103-s2-files.tsv).
+S2 review progress through [P11](../etc/evidence/softpc/m9-t103-s2-batches.md#p11) covers 109/109 [paths](../etc/evidence/softpc/m9-t103-s2-files.tsv) and one new fixture helper. All 11 batches qualified. See [final reconciliation](../etc/evidence/softpc/m9-t103-s2-batches.md#reconciliation-against-f876d165).
 
 ## Recent M9 Closures
 
