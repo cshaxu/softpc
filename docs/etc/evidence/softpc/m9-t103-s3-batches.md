@@ -113,3 +113,16 @@ Groups same/different/SoftPC/peer 51/2/61/3.
 - gfx_updt.c 1–9 and 49–89 need actual pitch, residue, split and panning tests before porting. The standalone path accounts for a dirty byte covering four addresses and row starts sharing a byte. Test two-row odd pitches, wrapped split and neighbour damage with the peer painter. Keep coordinate conversion paired with its host. No evidence for restoring XP on standalone.
 
 Passed 184 units and 17 checks. Both publications match 71e26ea058818c52f68df17a3b8703c46ed37ff9cf0529033918cfbef24f919d.
+
+## P6 base/video/v7_ports.c through host/inc/nt_sb.h
+
+Files both/SoftPC/peer 7/2/1. SoftPC 46 (+177/-40), peer 36 (+44/-29).
+Groups same/different/SoftPC/peer 28/1/17/7.
+
+- v7_ports.c and v7_video.c agree on sequencer selection and mode validation. Peer mouse mode notifications belong with its saved cursor. vga_mode.c group 1 shares the CHAIN4 predicate. Prefer recomputing memory_chained once as on SoftPC if the peer verifies CHAIN2 to 256-colour and back with both register orders. This replaces the two reader guards at 492 and 519 and also determines what later readers observe.
+- vga_prts.c keeps SetWritePointers on the actual GC8 path. Test peer cursor heights with equal start/end, inclusive end, disabled and reversed ranges. Its host nt_graph.c uses height for visibility and size. Carry panning invalidation with a painter that samples the offset. Leave snapshot selectors local.
+- vga_vide.c peer DAC save/unlock/write/relock sequence can be shortened only if its mode caller already owns the unlocked window. Verify C1 bit 0 before relock and compare indices and palettes for modes 03h, 63h and 13h (T102 S4 round 110). Reverting the width change itself would darken text.
+- video.c places the same vd_text_mode access behind both sets of text operations. Keep common page and cursor addressing. Recommend the two SoftPC vd_write_dot expressions at XP 2539 and 2559 on the peer. For offset 2 the XP shift yields 4 instead of CHAIN2 offset 8. Verify XOR and replace at 2 and 3 and untouched neighbours. Keep stream buffering tied to its host.
+- cfpu_def.h agrees on fixed-width fields and high words. host_def.h removes different feature selections for the two environments. Do not equate the standalone NTVDM exclusion with the peer CPU style. nt_graph.h matches the panning painter ABI and nt_sb.h the standalone status and save interfaces.
+
+Passed 184 units and 17 checks. Both publications match 0f44c235a13983b9e17b1273068df32c13ced877d494807e477b1306e9254fea.
