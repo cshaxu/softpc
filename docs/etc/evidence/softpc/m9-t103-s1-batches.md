@@ -178,3 +178,19 @@ Batch including companion paths: total CCN 269 to 266. Source and test +158/-202
 15 integration passed.
 17 checks passed.
 Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `81ec328d8e3d12511f84f789a86b06f9fbe25ec6cd612823a57f92c49e524561`.
+
+## P9 files 71 to 80
+
+The platform exercise still uses one real machine until the HLT failure retires the host binding. Fresh machines probe failed sound initialization and teardown separately. The clock test isolates its retained event and pending count from idle and reset checks. The media matrix still checks both drive types for all nine mode pairs. The fixture retains actual Storage leases and never allocates a multi-gigabyte image. Named scenario functions increase total complexity by one across this group while reducing the platform peak from 16 to 7 and the media peak from 16 to 12.
+
+Batch including companion paths: total CCN 206 to 207. Source and test +152/-130. Cumulative CCN 5946 to 5566.
+- `test/app-softpc/compat/audio_first_delivery_smoke.c` 13/26/10 to 13/24/8.
+- `test/app-softpc/compat/audio_first_tone_smoke.c` 9/19/8 to 9/17/6.
+- `test/app-softpc/compat/media_fixture.h` 3/8/5 to 3/7/4.
+- `test/app-softpc/compat/media_snapshot_smoke.c` 12/48/16 to 13/50/12.
+- `test/app-softpc/compat/platform_failure_smoke.c` 20/68/16 to 24/72/7.
+
+184 unit passed.
+15 integration passed.
+17 checks passed.
+Full cached x86 build and repeat, stale timestamp rejected. Both publications match SHA-256 `c811c3381bf8b4265bd1a85baa7f48e49171009b887954042dcfca737848aa0d`.

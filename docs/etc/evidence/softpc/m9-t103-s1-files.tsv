@@ -69,16 +69,16 @@ order	path	entry	review	current	batch	disposition
 68	src/app-softpc/product/firmware.rc	n/a	n/a	n/a	P8	Resource list has no runtime conditions. Retain ROM bindings.
 69	src/app-softpc/product/main.c	1/10/10	1/10/10	1/7/7	P8	Designated boot defaults. Delegate paths to configuration and preserve distinct user diagnostics.
 70	test/app-softpc/compat/audio_failure_smoke.c	23/117/57	23/114/57	28/119/24	P8	Reset scenario counters once, reuse continuous tones and isolate stream failures, transitions and worker faults. Keep startup and retryable teardown in main.
-71	test/app-softpc/compat/audio_first_delivery_smoke.c	13/26/10	-	13/26/10	-	pending
-72	test/app-softpc/compat/audio_first_tone_smoke.c	9/19/8	-	9/19/8	-	pending
-73	test/app-softpc/compat/ccpu/host_environment_smoke.c	1/1/1	-	1/1/1	-	pending
-74	test/app-softpc/compat/gfi_image_failure_smoke.c	1/6/6	-	1/7/7	-	pending
-75	test/app-softpc/compat/hdd_media_failure_smoke.c	5/15/6	-	5/15/6	-	pending
-76	test/app-softpc/compat/media_fixture.h	3/8/5	-	3/8/5	-	pending
-77	test/app-softpc/compat/media_snapshot_smoke.c	12/48/16	-	12/48/16	-	pending
-78	test/app-softpc/compat/mirror_types_smoke.c	1/1/1	-	1/1/1	-	pending
-79	test/app-softpc/compat/parallel_failure_smoke.c	3/13/7	-	3/13/7	-	pending
-80	test/app-softpc/compat/platform_failure_smoke.c	20/68/16	-	20/68/16	-	pending
+71	test/app-softpc/compat/audio_first_delivery_smoke.c	13/26/10	13/26/10	13/24/8	P9	Accumulate both sample polarities and assign accepted length once. Silent frames do not signal first delivery.
+72	test/app-softpc/compat/audio_first_tone_smoke.c	9/19/8	9/19/8	9/17/6	P9	Same polarity observation. Preserve the scripted first success then stream error.
+73	test/app-softpc/compat/ccpu/host_environment_smoke.c	1/1/1	1/1/1	1/1/1	P9	Independent rounding modes and sticky-flag assertions restore the original environment.
+74	test/app-softpc/compat/gfi_image_failure_smoke.c	1/6/6	1/7/7	1/7/7	P9	Malformed replacement, failed retirement and repeated detach have different ownership outcomes.
+75	test/app-softpc/compat/hdd_media_failure_smoke.c	5/15/6	5/15/6	5/15/6	P9	Keep signed transfer limits, exact 2 GiB endpoint and conditional wider size case. It avoids truncating an unrepresentable test value.
+76	test/app-softpc/compat/media_fixture.h	3/8/5	3/8/5	3/7/4	P9	Only nonempty leases consume a scripted close fault. Clear size ownership once.
+77	test/app-softpc/compat/media_snapshot_smoke.c	12/48/16	12/48/16	13/50/12	P9	Separate the saved/live mode matrix from codec corruption and external base checks. One initialization loop for three equal base images.
+78	test/app-softpc/compat/mirror_types_smoke.c	1/1/1	1/1/1	1/1/1	P9	Compile-time const qualification checks cover the mirror include boundary.
+79	test/app-softpc/compat/parallel_failure_smoke.c	3/13/7	3/13/7	3/13/7	P9	Partial acceptance, flush failure and retry constrain distinct observable results.
+80	test/app-softpc/compat/platform_failure_smoke.c	20/68/16	20/68/16	24/72/7	P9	Group reset failures, idle delivery, clock freeze and sound callbacks by resource lifetime. Preserve real executor and pending tick sequencing.
 81	test/app-softpc/compat/quick_time_smoke.c	1/1/1	-	1/1/1	-	pending
 82	test/app-softpc/compat/sb_midi_smoke.c	15/54/20	-	15/54/20	-	pending
 83	test/app-softpc/compat/sb_pcm_smoke.c	10/59/37	-	10/59/37	-	pending

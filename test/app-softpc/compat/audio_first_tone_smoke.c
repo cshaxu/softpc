@@ -26,8 +26,8 @@ static lib_status fake_audio_enqueue(lib_audio_pcm_stream *stream,
     assert(stream == (lib_audio_pcm_stream *)1 && samples != LIB_NULL);
     assert(frame_count == 512u && out_accepted != LIB_NULL);
     for (index = 0u; index < frame_count; ++index) {
-        if (samples[index] > 0) saw_positive = LIB_TRUE;
-        if (samples[index] < 0) saw_negative = LIB_TRUE;
+        saw_positive |= samples[index] > 0;
+        saw_negative |= samples[index] < 0;
     }
     assert(saw_positive != LIB_FALSE && saw_negative != LIB_FALSE);
     ++enqueue_count;

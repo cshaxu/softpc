@@ -12,8 +12,9 @@ static lib_storage_medium *sized_medium;
    native audio device or multi-gigabyte allocation is needed by these units. */
 static lib_status close_medium(lib_storage_medium **medium)
 {
-    int fail = *medium != NULL && fail_close;
+    int fail = 0;
     if (*medium != NULL) {
+        fail = fail_close;
         ++closes;
         if (*medium == sized_medium) sized_medium = NULL;
     }

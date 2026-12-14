@@ -164,6 +164,33 @@ static void check_base_tail(const char *path)
     assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
 }
 
+static void check_mode_pairs(const char *path, const char *second_path)
+{
+    softpc_media_archive *saved = NULL;
+    unsigned slot;
+    /* Each saved mode overrides every current mode, for both drive kinds.
+       Same-path restore must detach/install once, not retain an old handle. */
+    for (unsigned saved_mode=0;saved_mode<=LIB_STORAGE_MEDIUM_OVERLAY;++saved_mode) {
+        for (unsigned live_mode=0;live_mode<=LIB_STORAGE_MEDIUM_OVERLAY;++live_mode) {
+            attach(0,path,(lib_storage_medium_mode)saved_mode);
+            attach(2,second_path,(lib_storage_medium_mode)saved_mode);
+            assert(softpc_media_archive_capture(&saved)==LIB_STATUS_OK);
+            attach(0,path,(lib_storage_medium_mode)live_mode);
+            attach(2,second_path,(lib_storage_medium_mode)live_mode);
+            lib_memory_set(detach_count,0,sizeof(detach_count));
+            lib_memory_set(install_count,0,sizeof(install_count));
+            assert(softpc_media_archive_prepare(saved)==LIB_STATUS_OK);
+            assert(detach_count[0]==0 && detach_count[2]==0);
+            assert(softpc_media_archive_restore(saved)==LIB_STATUS_OK);
+            for (slot=0;slot<4;slot+=2) {
+                assert(detach_count[slot]==1 && install_count[slot]==1);
+                assert(views[slot].mode==(lib_storage_medium_mode)saved_mode);
+            }
+            softpc_media_archive_dispose(&saved);
+        }
+    }
+}
+
 int main(void)
 {
     const char *path = "media-snapshot-base.img";
@@ -176,12 +203,13 @@ int main(void)
     unsigned slot;
     check_sha256();
     check_base_tail(path);
-    file=fopen(path,"wb"); assert(file!=NULL);
-    assert(fwrite(base,1,sizeof(base),file)==sizeof(base)); assert(fclose(file)==0);
-    file=fopen(second_path,"wb"); assert(file!=NULL);
-    assert(fwrite(base,1,sizeof(base),file)==sizeof(base)); assert(fclose(file)==0);
-    file=fopen(third_path,"wb"); assert(file!=NULL);
-    assert(fwrite(base,1,sizeof(base),file)==sizeof(base)); assert(fclose(file)==0);
+    const char *paths[] = {path, second_path, third_path};
+    for (unsigned i = 0; i < sizeof(paths) / sizeof(paths[0]); ++i) {
+        file = fopen(paths[i], "wb");
+        assert(file != NULL);
+        assert(fwrite(base, 1, sizeof(base), file) == sizeof(base));
+        assert(fclose(file) == 0);
+    }
     attach(0,path,LIB_STORAGE_MEDIUM_OVERLAY);
     attach(2,path,LIB_STORAGE_MEDIUM_OVERLAY);
     for(slot=0;slot<4;slot+=2) {
@@ -262,27 +290,7 @@ int main(void)
         assert(fputc(0,file)==0); assert(fclose(file)==0);
         softpc_media_archive_dispose(&saved);
     }
-    /* Each saved mode overrides every current mode, for both drive kinds.
-       Same-path restore must detach/install once, not retain an old handle. */
-    for (unsigned saved_mode=0;saved_mode<=LIB_STORAGE_MEDIUM_OVERLAY;++saved_mode) {
-        for (unsigned live_mode=0;live_mode<=LIB_STORAGE_MEDIUM_OVERLAY;++live_mode) {
-            attach(0,path,(lib_storage_medium_mode)saved_mode);
-            attach(2,second_path,(lib_storage_medium_mode)saved_mode);
-            assert(softpc_media_archive_capture(&saved)==LIB_STATUS_OK);
-            attach(0,path,(lib_storage_medium_mode)live_mode);
-            attach(2,second_path,(lib_storage_medium_mode)live_mode);
-            lib_memory_set(detach_count,0,sizeof(detach_count));
-            lib_memory_set(install_count,0,sizeof(install_count));
-            assert(softpc_media_archive_prepare(saved)==LIB_STATUS_OK);
-            assert(detach_count[0]==0 && detach_count[2]==0);
-            assert(softpc_media_archive_restore(saved)==LIB_STATUS_OK);
-            for (slot=0;slot<4;slot+=2) {
-                assert(detach_count[slot]==1 && install_count[slot]==1);
-                assert(views[slot].mode==(lib_storage_medium_mode)saved_mode);
-            }
-            softpc_media_archive_dispose(&saved);
-        }
-    }
+    check_mode_pairs(path, second_path);
     /* Swapped live direct paths must both close before either saved path opens. */
     assert(lib_storage_medium_destroy(&views[0].medium)==LIB_STATUS_OK);
     assert(lib_storage_medium_destroy(&views[2].medium)==LIB_STATUS_OK);

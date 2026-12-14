@@ -46,17 +46,14 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
         out_accepted_frames != LIB_NULL);
     platform->submitted += frame_count;
     for (index = 0u; index < frame_count; ++index) {
-        if (samples[index] > 0) saw_positive = LIB_TRUE;
-        if (samples[index] < 0) saw_negative = LIB_TRUE;
+        saw_positive |= samples[index] > 0;
+        saw_negative |= samples[index] < 0;
     }
-    if (saw_positive == LIB_FALSE && saw_negative == LIB_FALSE) {
-        *out_accepted_frames = frame_count;
-        return LIB_STATUS_OK;
-    }
-    assert(saw_positive != LIB_FALSE && saw_negative != LIB_FALSE);
+    *out_accepted_frames = frame_count;
+    if (!saw_positive && !saw_negative) return LIB_STATUS_OK;
+    assert(saw_positive && saw_negative);
     platform->delivered_non_silent_pcm = LIB_TRUE;
     ++delivery_count;
-    *out_accepted_frames = frame_count;
     assert(base_sync_event_signal(first_delivery) == LIB_STATUS_OK);
     return LIB_STATUS_OK;
 }
