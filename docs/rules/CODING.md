@@ -88,3 +88,15 @@ owner. New code names its ownership path (`softpc_host_*`, `softpc_vm_*`, or
 Structural relocation uses `git mv`; formatting-only and behavioral changes
 remain distinguishable in review. Tests preserve their declared unit or
 integration input boundary.
+
+## XP production reachability
+
+Apply the same standard to physical mirror bodies and adaptation templates.
+Retain a difference only for a supported build or ABI requirement, a
+demonstrated production behavior or a measured benefit on a production path.
+Trace callers through dispatch tables and nested calls on each supported
+profile. Registration, linkage of a body and a direct test alone do not
+establish use. Restore unused code to pinned XP even when direct invocation
+has a known defect. Record the defect and revalidate before admitting a
+new caller. Keep independent expected results at the production boundary.
+Never discard reachable coverage to justify restoration.

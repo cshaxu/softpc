@@ -42,3 +42,14 @@ snapshots and guest media were preserved. S1 P7, S1 P13 and S2 P1 had
 intermittent console input anomalies before successful unchanged reruns.
 Their cause remains unknown. Windows x86 was qualified, native Linux was
 not exercised. The closing change only updates governance records.
+
+## Reopened scope and final acceptance
+
+The owner closes the reopened task at 5482705d. The five reviews above,
+[S6](M9-T104-S6-shared-guards.md) and [S7](M9-T104-S7-ack.md) cover
+all admitted steps. S6 enforces inward boundaries and scalar ownership.
+Against acdb5d87 S7 changes five production C/H files (+25/-9), three
+test C files (+151/-58) and their manifests. Window alone handles ACK
+in the existing FIFO. Both steps passed the x86 full suites, including
+native input and audio. The driver asset updates do not change this path.
+No queue or debt transfer. Peer adoption remains independent.

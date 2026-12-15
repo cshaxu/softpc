@@ -9,8 +9,7 @@ No pending candidates.
 
 ## Previously admitted
 
-T104 [shared component simplification](../proposals/m9-shared-component-simplification.md)
-continues with S7 after [S6](../history/M9-T104-S6-shared-guards.md) and the [S1 to S5 audit](../history/M9-T104-completion-audit.md).
+T104 [shared component simplification](../proposals/m9-shared-component-simplification.md) closed after the [completion audit](../history/M9-T104-completion-audit.md).
 
 T103 [runtime performance and architecture](../proposals/m9-runtime-performance-investigation.md) closed through S4 after the [completion audit](../history/M9-T103-completion-audit.md).
 
