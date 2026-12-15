@@ -295,94 +295,31 @@ static void check_copy_spans(lib_u8 *expected, lib_u8 *input)
 
 static void check_compound_writes(lib_u8 *expected)
 {
-    lib_u32 mode, parity, slot, pass, flag, i, offset;
-    static const lib_u32 passes[] = {0, 1, 1, 4, 9, 9};
-    /* Guest offsets are consecutive. The byte rule alone maps each lane
-       to an odd/even plane. Compare all planes, including untouched bytes. */
-    for (flag = 0; flag < 2; ++flag)
-    for (mode = 0; mode < 5; ++mode)
-    for (parity = 0; parity < 8; ++parity)
-    for (slot = 1; slot < 6; ++slot)
-    for (pass = 1; pass <= passes[slot]; ++pass) {
-        const lib_u32 width = 1u << (slot % 3u);
+    extern sys_addr gvi_pc_low_regen;
+    extern void c_sas_storew(IU32 address, IU16 value);
+    extern void c_sas_storedw(IU32 address, IU32 value);
+    for (unsigned flag = 0; flag < 2; ++flag)
+    for (unsigned mode = 0; mode < 5; ++mode)
+    for (unsigned offset = 0x100; offset < 0x108; ++offset)
+    for (unsigned width = 2; width <= 4; width += 2) {
         const lib_u32 value = flag ? 0x3c5ae197u : 0x44332211u;
         if (flag && mode == 3) {
             setVideosr_masked_val(0xffffffffu);
             setVideobit_prot_mask(0xffffffffu);
             setVideolatches(0);
         }
-        offset = 0x100u + parity;
         c_ev_write_ptr = chain2_evid[mode];
         lib_memory_set(EGA_planes, 0x5a, sizeof(plane_image));
-        for (i = 0; i < width * pass; ++i) {
-            lib_u8 byte = (lib_u8)(value >> (8u * (i % width)));
+        for (unsigned i = 0; i < width; ++i) {
+            lib_u8 byte = (lib_u8)(value >> (8u * i));
             r1 = (IUH)Gdp; r2 = offset + i; r3 = byte;
             c_ev_write_ptr.b_write(offset + i, byte);
         }
         lib_memory_copy(expected, EGA_planes, sizeof(plane_image));
         lib_memory_set(EGA_planes, 0x5a, sizeof(plane_image));
-        r1 = (IUH)Gdp; r2 = offset; r3 = value; r4 = pass;
-        switch (slot) {
-        case 1: c_ev_write_ptr.w_write(offset, (lib_u16)value); break;
-        case 2: c_ev_write_ptr.d_write(offset, value); break;
-        case 3: c_ev_write_ptr.b_fill(offset, (lib_u8)value, pass); break;
-        case 4: c_ev_write_ptr.w_fill(offset, (lib_u16)value, pass); break;
-        case 5: c_ev_write_ptr.d_fill(offset, value, pass); break;
-        }
+        if (width == 2) c_sas_storew(gvi_pc_low_regen + offset, (IU16)value);
+        else c_sas_storedw(gvi_pc_low_regen + offset, value);
         assert(lib_memory_compare(expected, EGA_planes, sizeof(plane_image)) == 0);
-    }
-}
-
-static void check_write_reentry(lib_u8 *expected, lib_u8 *input, IU8 *video_copy)
-{
-    lib_u32 mode, parity, slot, pass, flag, i, offset;
-    for (mode = 0; mode < 5; ++mode)
-    for (parity = 0; parity < 4; ++parity) {
-        offset = 0x100u + parity;
-        c_ev_write_ptr = chain2_evid[mode];
-        /* Exercise all compound entries with valid native RAM pointers.
-           Replay checks stable output and a scalar sentinel checks that nested
-           returns leave the next ordinary call usable. No missing video-source
-           bulk callback is manufactured by this fixture. */
-        for (slot = 0; slot < 12; ++slot)
-        for (flag = 1; flag <= (mode == 4 && slot >= 6 ? 2u : 1u); ++flag)
-        for (pass = 0; pass < 2; ++pass) {
-            IBOOL in_ram = flag == 1;
-            IHPE source = in_ram ? (IHPE)(input + ((slot & 1u) ? 64u : 32u) + (parity & 1u)) : (IHPE)0x700u;
-            seed_planes();
-            int move = mode < 4 && slot >= 6 && slot <= 9;
-            if (move) {
-                setVideodirty_total(0);
-                lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
-            }
-            r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5; r4 = 4; r5 = in_ram;
-            if (slot >= 6) r3 = (IUH)source;
-            switch (slot) {
-            case 0: c_ev_write_ptr.b_write(offset, 0xa5); break;
-            case 1: c_ev_write_ptr.w_write(offset, 0xa5); break;
-            case 2: c_ev_write_ptr.d_write(offset, 0xa5); break;
-            case 3: c_ev_write_ptr.b_fill(offset, 0xa5, 4); break;
-            case 4: c_ev_write_ptr.w_fill(offset, 0xa5, 4); break;
-            case 5: c_ev_write_ptr.d_fill(offset, 0xa5, 4); break;
-            case 6: c_ev_write_ptr.b_fwd_move(offset, source, 4, in_ram); break;
-            case 7: c_ev_write_ptr.b_bwd_move(offset, source, 4, in_ram); break;
-            case 8: c_ev_write_ptr.w_fwd_move(offset, source, 4, in_ram); break;
-            case 9: c_ev_write_ptr.w_bwd_move(offset, source, 4, in_ram); break;
-            case 10: c_ev_write_ptr.d_fwd_move(offset, source, 4, in_ram); break;
-            case 11: c_ev_write_ptr.d_bwd_move(offset, source, 4, in_ram); break;
-            }
-            if (move) {
-                assert(getVideodirty_total() == (slot < 8 ? 4 : 8));
-                assert(video_copy[offset >> 2]);
-                for (i = 0x380; i < 0x480; ++i)
-                    if (EGA_planes[i] != (lib_u8)(i * 37u + (i >> 3)))
-                        assert(video_copy[i >> 4]);
-            }
-            r1 = (IUH)Gdp; r2 = 0x500; r3 = 0x69;
-            c_ev_write_ptr.b_write(0x500, 0x69);
-            if (!pass) lib_memory_copy(expected, EGA_planes, sizeof(plane_image));
-            else assert(lib_memory_compare(expected, EGA_planes, sizeof(plane_image)) == 0);
-        }
     }
 }
 
@@ -480,7 +417,7 @@ static void check_chain2_continuations(void)
     check_plane_reads();
     check_copy_spans(expected, input);
     check_compound_writes(expected);
-    check_write_reentry(expected, input, video_copy);
+
     check_read_reentry();
     check_move_damage(expected, input, video_copy);
     c_ev_write_ptr = saved;

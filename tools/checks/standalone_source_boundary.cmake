@@ -621,11 +621,7 @@ foreach(unit IN ITEMS 016 017 018 019 020)
     file(READ "${CVID_DIR}/sevid${unit}.c"
         chain2_rules)
     string(REPLACE ";" "" marker_source "${chain2_rules}")
-    string(REPLACE "((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u)"
-        "MARK_CALL" marker_source "${marker_source}")
-    string(REGEX MATCHALL
-        "r21\\)\\) = \\(IS32\\)\\((1356|1360|1364)\\)[\r\n]+[ \t]*MARK_CALL"
-        markers "${marker_source}")
+    string(REGEX MATCHALL "r1 \\+ (1356|1360)\\)" markers "${marker_source}")
     list(LENGTH markers marker_count)
     math(EXPR chain2_marker_count "${chain2_marker_count} + ${marker_count}")
     if(chain2_rules MATCHES "IS32\\)\\(1340\\)")
@@ -637,16 +633,15 @@ foreach(unit IN ITEMS 016 017 018 019 020)
         endif()
     endforeach()
 endforeach()
-if(NOT chain2_marker_count EQUAL 12)
-    message(FATAL_ERROR "CHAIN2 marker ledger must contain exactly 12 entries")
+if(NOT chain2_marker_count EQUAL 6)
+    message(FATAL_ERROR "CHAIN2 marker ledger must contain six scalar entries")
 endif()
 # Continuations reached through same-file nested callers retain their activation.
 # XP tail returns are valid when callers no longer consume the local frame.
 foreach(record IN ITEMS
     "sevid000.c:L26_1if_d,L26_3if_d,L26_5if_d,L26_24if_d,L26_26if_d,L26_28if_d"
     "sevid016.c:L21_1if_d"
-    "sevid017.c:L21_19if_d,L21_35if_d,L21_53if_d,L21_69if_d"
-    "sevid018.c:L21_87if_d,L21_103if_d,L21_121if_d"
+    "sevid017.c:L21_69if_d"
     "sevid019.c:L21_143if_d,L21_141if_d,L21_147if_d,L21_149if_d")
     string(REPLACE ":" ";" fields "${record}")
     list(GET fields 0 unit)

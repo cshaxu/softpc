@@ -31,7 +31,6 @@ function verify(source) {
     const capacity = Number(frame[1]);
     assert(capacity > 0 && capacity <= 12, 'unbounded frame');
     assert(!/static\s+IUH\s+LocalStorage/.test(body), 'shared frame');
-    assert(/SAVED\s+IUH\s*\*LocalIUH/.test(body), 'continuation pointer changed');
     assert(!/LocalIUH\s*=\s*\(IUH\s*\*\)\s*(?:malloc|calloc)/.test(body), 'heap allocation');
     assert(!/free\s*\(\s*LocalIUH\s*\)/.test(body), 'heap release');
     const sections = body.split('ENTER_SECTION').slice(1);
@@ -60,6 +59,8 @@ let entries = 0;
 for (const file of files) {
     const source = readFileSync(resolve(directory, file), 'utf8');
     const count = verify(source);
+    const local = /^sevid01[78]\.c$/.test(file);
+    assert.equal(/^SAVED IUH\s+\*LocalIUH/m.test(source), !local, file);
     entries += count.entries;
     assert.throws(() => verify(source.replace('switch ( id )', '(IS32)(1407); switch ( id )')));
     if (source.includes('(IS32)(1379)'))
