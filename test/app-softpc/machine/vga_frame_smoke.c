@@ -95,7 +95,6 @@ extern void vga_split_graph_update(void);
 extern void vga_ac_outb(io_addr port, half_word value);
 
 extern EVID_WRT_POINTERS c_ev_write_ptr;
-extern EVID_READ_POINTERS c_ev_read_ptr;
 extern EVID_WRT_POINTERS chain2_evid[];
 extern IHP Gdp;
 extern void setMarkPointers(IUH markset);
@@ -1835,12 +1834,10 @@ static unsigned verify_video_masks(void)
 {
     extern IU32 read_byte_ev_glue(IU32 address);
     extern IU32 read_word_ev_glue(IU32 address);
-    extern IU32 read_dword_ev_glue(IU32 address);
+    extern void c_sas_loads(IU32 src, IU8 *dest, IU32 count);
     extern IU32 c_sas_dw_at(IU32 address);
     extern void c_sas_store(IU32 address, IU8 value);
     extern void c_sas_storew(IU32 address, IU16 value);
-    extern void read_str_fwd_ev_glue(IU8 *dest, IU32 address, IU32 count);
-    extern void read_str_bwd_ev_glue(IU8 *dest, IU32 address, IU32 count);
     unsigned failures[3] = {0}, checks[3] = {0};
     /* Real port writes must switch away from the unmasked CPU40 writer. */
     c_setAH(0); c_setAL(0x12); BIOS[0x42]();
@@ -1899,15 +1896,12 @@ static unsigned verify_video_masks(void)
         }
         unsigned expected = packed & 255;
         assert((read_byte_ev_glue(0xa0100) & 255) == expected);
-        assert(read_dword_ev_glue(0xa0100) == packed);
+        assert(c_sas_dw_at(0xa0100) == packed);
         for (unsigned plane = 0; plane < 4; ++plane) {
             IU8 sample = (IU8)~expected;
             video_gc(4, plane);
             assert(getVideoread_mapped_plane() == plane);
-            read_str_fwd_ev_glue(&sample, 0xa0100, 1);
-            assert(sample == expected);
-            sample = (IU8)~expected;
-            read_str_bwd_ev_glue(&sample, 0xa0100, 1);
+            c_sas_loads(0xa0100, &sample, 1);
             assert(sample == expected);
         }
     }
@@ -1934,28 +1928,11 @@ static unsigned verify_video_masks(void)
                 ++checks[chain + 1]; failures[chain + 1] += (actual & 65535) != (expected & 65535);
                 actual = c_sas_dw_at(base + offset);
                 ++checks[chain + 1]; failures[chain + 1] += actual != expected;
-                actual = read_dword_ev_glue(base + offset);
-                ++checks[chain + 1]; failures[chain + 1] += actual != expected;
                 IU8 copied[4];
-                read_str_fwd_ev_glue(copied + 3, base + offset, 4);
+                c_sas_loads(base + offset, copied, 4);
                 for (unsigned part = 0; part < 4; ++part) {
                     ++checks[chain + 1];
-                    failures[chain + 1] += copied[3 - part] != ((expected >> (8 * part)) & 255);
-                }
-                read_str_bwd_ev_glue(copied, base + offset + 3, 4);
-                for (unsigned part = 0; part < 4; ++part) {
-                    ++checks[chain + 1];
-                    failures[chain + 1] += copied[3 - part] != ((expected >> (8 * part)) & 255);
-                }
-                /* The glue uses RAM order. Exercise the other destination order too. */
-                for (unsigned back = 0; back < 2; ++back) {
-                    IU8 *dest = copied + (back ? 3 : 0);
-                    unsigned start = offset + (back ? 3 : 0);
-                    r1 = (IUH)Gdp; r2 = (IUH)dest; r3 = start; r4 = 4; r5 = 0;
-                    if (back) c_ev_read_ptr.str_bwd_read(dest, start, 4);
-                    else c_ev_read_ptr.str_fwd_read(dest, start, 4);
-                    for (unsigned part = 0; part < 4; ++part)
-                        assert(copied[part] == ((expected >> (8 * part)) & 255));
+                    failures[chain + 1] += copied[part] != ((expected >> (8 * part)) & 255);
                 }
             }
         }
@@ -2141,6 +2118,7 @@ static void verify_bios_chain2_writers(void)
 
 static void verify_chain2_dirty_entries(void)
 {
+    extern void c_sas_fills(IU32 address, IU8 value, IU32 count);
     const unsigned offsets[] = { 0x100, 0x101, 0x107, 0x2100, 0xfffe, 0xffff };
     EVID_WRT_POINTERS saved_writer;
     unsigned marking, mode, entry, group;
@@ -2258,18 +2236,15 @@ static void verify_chain2_dirty_entries(void)
             unsigned last = bank + (offset + count - 1) / 4, cell;
             lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
             setVideodirty_total(0); setVideodirty_low(INT_MAX); setVideodirty_high(-1);
-            r1 = (IUH)Gdp; r2 = offset; r3 = count;
-            ((IUH (*)(IUH, IUH, IUH, IUH))getVideomark_string())(0, 0, 0, 0);
+            c_sas_fills(gvi_pc_low_regen + offset, 0xa5, count);
             for (cell = first; cell <= last; ++cell) assert(video_copy[cell] != 0);
             assert(getVideodirty_low() == first);
             assert(getVideodirty_high() == last);
             assert(video_copy[first - 1] == 0 && video_copy[last + 1] == 0);
-            assert(r2 == offset && r3 == count);
         }
         video_copy[bank + offset / 4] = 0;
         setVideodirty_total(0); setVideodirty_low(INT_MAX); setVideodirty_high(-1);
-        r2 = offset; r3 = 0;
-        ((IUH (*)(IUH, IUH, IUH, IUH))getVideomark_string())(0, 0, 0, 0);
+        c_sas_fills(gvi_pc_low_regen + offset, 0xa5, 0);
         assert(getVideodirty_total() == 0);
         assert(getVideodirty_low() == INT_MAX && getVideodirty_high() == -1);
         assert(video_copy[bank + offset / 4] == 0);

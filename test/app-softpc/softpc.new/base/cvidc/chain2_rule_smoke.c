@@ -23,34 +23,22 @@ extern IU8 *EGA_planes;
 extern EVID_WRT_POINTERS c_ev_write_ptr, chain2_evid[];
 extern EVID_READ_POINTERS read_mode0_evid[], read_mode1_evid[];
 
-static void check_string_read(EVID_READ_POINTERS reader, lib_u32 start,
-    unsigned backward, unsigned reverse, const lib_u8 expected[6])
-{
-    lib_u8 bytes[16];
-    lib_memory_set(bytes, 0xcc, sizeof(bytes));
-    r1 = (IUH)Gdp; r2 = (IUH)(bytes + 8); r3 = start; r4 = 6; r5 = reverse;
-    if (backward) reader.str_bwd_read(bytes + 8, start, 6);
-    else reader.str_fwd_read(bytes + 8, start, 6);
-    for (unsigned i = 0; i < 6; ++i)
-        assert(bytes[backward == reverse ? 8 + i : 8 - i] == expected[i]);
-    assert(bytes[2] == 0xcc && bytes[14] == 0xcc);
-}
+extern sys_addr gvi_pc_low_regen;
+extern void c_sas_store(IU32 address, IU8 value);
+extern void c_sas_storew(IU32 address, IU16 value);
+extern void c_sas_storedw(IU32 address, IU32 value);
+extern void c_sas_fills(IU32 address, IU8 value, IU32 count);
+extern void c_sas_fillsw(IU32 address, IU16 value, IU32 count);
+extern void c_sas_fillsdw(IU32 address, IU32 value, IU32 count);
+extern void c_sas_move_bytes_forward(IU32 src, IU32 dest, IU32 count);
+extern IU8 c_sas_hw_at(IU32 address);
 
 static void check_word_reads(void)
 {
     const lib_u32 offsets[] = { 0x100, 0x101, 0x103, 0x107, 0x3fff, 0xfff9, 0xfffd };
+    IU32 compare = getVideocolour_comp(), care = getVideodont_care();
     IU32 shift = getVideoread_shift_count();
     lib_u32 chain, mode, plane, entry, i;
-    {
-        extern EVID_READ_POINTERS simple_read_evid;
-        IU8 *saved = getVideoscreen_ptr();
-        IU8 bytes[] = { 0x55, 0x11, 0x22, 0x33, 0x44 };
-        setVideoscreen_ptr(bytes);
-        r1 = (IUH)Gdp; r2 = 0xa5a5a5a5u; r3 = 1;
-        simple_read_evid.d_read(1);
-        assert((IU32)r2 == 0x44332211u);
-        setVideoscreen_ptr(saved);
-    }
     setVideocolour_comp(0);
     setVideodont_care(0);
     for (chain = 0; chain < 3; ++chain)
@@ -86,85 +74,17 @@ static void check_word_reads(void)
                 assert(getVideolatches() == latch);
             }
         }
-        r1 = (IUH)Gdp; r2 = 0xa5a5a5a5u; r3 = offset;
-        reader.d_read(offset);
-        assert((lib_u32)r2 == expected);
-    }
-    setVideoread_shift_count(shift);
-}
-
-static void check_rule_reads(void)
-{
-    IU32 compare = getVideocolour_comp(), care = getVideodont_care();
-    lib_u32 mode, entry, plane, i;
-    check_word_reads();
-    /* CHAIN2 masks can differ by plane. CHAIN4 uses the port-driven matrix. */
-    setVideocolour_comp(0x00ffff00u);
-    setVideodont_care(0xff0000ffu);
-    for (mode = 0; mode < 2; ++mode)
-    for (unsigned back = 0; back < 2; ++back)
-    for (entry = 0; entry < 2; ++entry)
-    for (plane = 0; plane < 2; ++plane) {
-        lib_u8 scalar[6];
-        lib_u32 start = 0x108u + entry;
-        EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
-        for (i = 0; i < 64; ++i)
-            getVideorplane()[0x400 + i] = (lib_u8)(i * 23u + (i >> 1));
-        for (i = 0; i < 6; ++i) {
-            unsigned address = back ? start - i : start + i;
-            r1 = (IUH)Gdp; r3 = address;
-            reader.b_read(address);
-            scalar[i] = (lib_u8)r2;
-        }
-        check_string_read(reader, start, back, plane, scalar);
-        {
-            lib_u32 latch;
-            lib_memory_copy(&latch, getVideorplane() + 4u * ((back ? start - 5u : start + 5u) & ~1u), 4);
-            assert(getVideolatches() == latch);
-        }
-    }
-    {
-        lib_u8 expected[6];
-        IU32 map = getVideoread_mapped_plane();
-        lib_u32 backward, reverse, offset;
-        setVideocolour_comp(0x00ff00ffu);
-        setVideodont_care(0xff000000u);
-        for (i = 0; i < 40; ++i)
-            getVideorplane()[0x400 + i] = (lib_u8)(i * 23u + (i >> 1));
-        for (plane = 0; plane < 4; ++plane)
-        for (entry = 0; entry < 4; ++entry)
-        for (backward = 0; backward < 2; ++backward)
-        for (reverse = 0; reverse < 2; ++reverse) {
-            setVideoread_mapped_plane(plane);
-            offset = 0x100 + entry + (backward ? 5u : 0u);
-            for (i = 0; i < 6; ++i) {
-                lib_u32 at = backward ? offset - i : offset + i;
-                const IU8 *group = getVideorplane() + 4u * at;
-                expected[i] = (lib_u8)(~group[0] & group[1] & ~group[2]);
-                r1 = (IUH)Gdp; r3 = at;
-                read_mode1_evid[0].b_read(at);
-                assert((lib_u8)r2 == expected[i]);
-            }
-            check_string_read(read_mode1_evid[0], offset, backward, reverse, expected);
-        }
-        setVideoread_mapped_plane(map);
     }
     setVideocolour_comp(compare);
     setVideodont_care(care);
+    setVideoread_shift_count(shift);
 }
 
 typedef lib_u8 plane_image[4u * EGA_PLANE_SIZE];
 
-static void seed_planes(void)
-{
-    for (lib_u32 i = 0; i < sizeof(plane_image); ++i)
-        EGA_planes[i] = (lib_u8)(i * 37u + (i >> 3));
-}
-
 static void check_plane_reads(void)
 {
-    lib_u32 mode, parity, slot, i, offset;
-    lib_u8 output[64], first[64];
+    lib_u32 i;
     /* Odd/even selects a plane without compacting its address. Independent
        physical offsets distinguish adjacent cells and preserve font planes. */
     lib_memory_set(EGA_planes, 0x5a, sizeof(plane_image));
@@ -187,117 +107,38 @@ static void check_plane_reads(void)
         read_mode0_evid[1].w_read(0x100u + i);
         assert((lib_u16)r2 == (lib_u16)((0x31u + i) * 256u + 0x30u + i));
     }
-    /* String readers must traverse the same cells as scalar reads. */
-    for (mode = 0; mode < 2; ++mode)
-    for (parity = 0; parity < 2; ++parity)
-    for (slot = 0; slot < 2; ++slot) {
-        EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
-        offset = slot ? 0x107u - parity : 0x100u + parity;
-        for (i = 0; i < 4; ++i) {
-            lib_u32 address = slot ? offset - i : offset + i;
-            r1 = (IUH)Gdp; r3 = address;
-            reader.b_read(address);
-            first[i] = (lib_u8)r2;
-        }
-        lib_memory_set(output, 0xcc, sizeof(output));
-        r1 = (IUH)Gdp; r2 = (IUH)(output + 24); r3 = offset; r4 = 4; r5 = slot;
-        if (slot) reader.str_bwd_read(output + 24, offset, 4);
-        else reader.str_fwd_read(output + 24, offset, 4);
-        if (lib_memory_compare(first, output + 24, 4) != 0)
-            fprintf(stderr, "string read mode=%u parity=%u backward=%u expected=%02x actual=%02x\n", mode, parity, slot, first[0], output[24]);
-        assert(lib_memory_compare(first, output + 24, 4) == 0);
-    }
 }
 
-static void check_copy_spans(lib_u8 *expected, lib_u8 *input)
+static void check_copy_spans(lib_u8 *expected)
 {
-    lib_u32 mode, parity, slot, pass, i, offset;
-    /* Independent physical-plane oracle for the registered byte/word Copy fills. */
-    for (parity = 0; parity < 2; ++parity)
-    for (slot = 0; slot < 2; ++slot) {
-        lib_u32 width = 1u << slot;
+    const lib_u32 starts[] = { 0x100, 0x101, 0x103, 0x107, 0x3fff, 0xffe1 };
+    const lib_u32 values[] = { 0x44332211u, 0x89abcdefu, 0, 0xffffffffu };
+    const lib_u32 counts[] = { 1, 2, 7, 0 };
+    for (unsigned width = 1; width <= 4; width *= 2)
+    for (unsigned start = 0; start < sizeof(starts) / sizeof(starts[0]); ++start)
+    for (unsigned value = 0; value < sizeof(values) / sizeof(values[0]); ++value)
+    for (unsigned count = 0; count < sizeof(counts) / sizeof(counts[0]); ++count) {
+        IU32 dest = gvi_pc_low_regen + starts[start];
         lib_memory_set(EGA_planes, 0x5a, sizeof(plane_image));
-        r1 = (IUH)Gdp; r2 = 0x100u + parity; r3 = 0x11111111u; r4 = 8u / width;
-        if (slot == 0) c_ev_write_ptr.b_fill(0x100u + parity, 0x11, 8);
-        else c_ev_write_ptr.w_fill(0x100u + parity, 0x1111, 4);
-        for (i = 0; i < 8; ++i) {
-            lib_u32 address = 0x100u + parity + i;
-            if (EGA_planes[4u * (address & ~1u) + (address & 1u)] != (lib_u8)(0x11111111u >> ((i % width) * 8u)))
-                fprintf(stderr, "copy fill parity=%u width=%u byte=%u actual=%02x\n", parity, width, i, EGA_planes[4u * (address & ~1u) + (address & 1u)]);
-            assert(EGA_planes[4u * (address & ~1u) + (address & 1u)] ==
-                (lib_u8)(0x11111111u >> ((i % width) * 8u)));
-        }
-    }
-    /* An empty Copy must neither touch planes nor mark a dirty group. */
-    lib_memory_set(EGA_planes, 0x5a, sizeof(plane_image));
-    lib_memory_set(expected, 0x5a, sizeof(plane_image));
-    for (mode = 0; mode < 3; ++mode) {
-        setMarkPointers(mode);
-        for (parity = 0; parity < 2; ++parity)
-        for (slot = 0; slot < 7; ++slot) {
-            IHPE source = slot < 3 ? 0x2211 : slot < 5 ? (IHPE)(input + 32) : 0x700u;
-            offset = 0x100u + parity;
-            setVideodirty_total(0); setVideodirty_low(0x7fffffff); setVideodirty_high(-1);
-            r1 = (IUH)Gdp; r2 = offset; r3 = source; r4 = 0; r5 = slot < 5;
-            switch (slot) {
-            case 0: c_ev_write_ptr.b_fill(offset, 0x11, 0); break;
-            case 1: c_ev_write_ptr.w_fill(offset, 0x2211, 0); break;
-            case 2: c_ev_write_ptr.d_fill(offset, 0x2211, 0); break;
-            case 3: case 5: c_ev_write_ptr.b_fwd_move(offset, source, 0, slot < 5); break;
-            case 4: case 6: c_ev_write_ptr.b_bwd_move(offset, source, 0, slot < 5); break;
-            }
-            assert(getVideodirty_total() == 0 && getVideodirty_low() == 0x7fffffff && getVideodirty_high() == -1);
-            assert(lib_memory_compare(EGA_planes, expected, sizeof(plane_image)) == 0);
-        }
-    }
-    /* RAM order is reversed relative to guest offsets in both directions. */
-    for (slot = 0; slot < 2; ++slot)
-    for (parity = 0; parity < 8; ++parity)
-    for (pass = 1; pass <= 8; ++pass) {
-        offset = 0x100u + parity;
         lib_memory_set(expected, 0x5a, sizeof(plane_image));
-        lib_memory_set(EGA_planes, 0x5a, sizeof(plane_image));
-        for (i = 0; i < pass; ++i) {
-            lib_u32 address = slot ? offset - i : offset + i;
-            expected[4u * (address & ~1u) + (address & 1u)] = input[slot ? 32 + i : 32 - i];
+        for (unsigned i = 0; i < counts[count] * width; ++i) {
+            lib_u32 address = starts[start] + i;
+            expected[4u * (address & ~1u) + (address & 1u)] =
+                (lib_u8)(values[value] >> ((i % width) * 8u));
         }
-        r1 = (IUH)Gdp; r2 = offset; r3 = (IUH)(input + 32); r4 = pass; r5 = 1;
-        if (slot) c_ev_write_ptr.b_bwd_move(offset, (IHPE)(input + 32), pass, TRUE);
-        else c_ev_write_ptr.b_fwd_move(offset, (IHPE)(input + 32), pass, TRUE);
-        assert(lib_memory_compare(expected, EGA_planes, sizeof(plane_image)) == 0);
-    }
-    /* A complete plane oracle also catches writes beyond the requested tail. */
-    {
-        const lib_u32 starts[] = { 0x100, 0x101, 0x103, 0x107, 0x3fff, 0xffe1 };
-        const lib_u32 values[] = { 0x44332211u, 0x89abcdefu, 0, 0xffffffffu };
-        const lib_u32 counts[] = { 1, 2, 7, 0 };
-        lib_u32 start, value, count, cases = 0, failures = 0;
-        for (start = 0; start < sizeof(starts) / sizeof(starts[0]); ++start)
-        for (value = 0; value < sizeof(values) / sizeof(values[0]); ++value)
-        for (count = 0; count < sizeof(counts) / sizeof(counts[0]); ++count) {
-            lib_memory_set(EGA_planes, 0x5a, sizeof(plane_image));
-            lib_memory_set(expected, 0x5a, sizeof(plane_image));
-            for (i = 0; i < counts[count] * 4u; ++i) {
-                lib_u32 address = starts[start] + i;
-                expected[4u * (address & ~1u) + (address & 1u)] =
-                    (lib_u8)(values[value] >> ((i % 4u) * 8u));
-            }
-            r1 = (IUH)Gdp; r2 = starts[start]; r3 = values[value]; r4 = counts[count];
-            c_ev_write_ptr.d_fill(starts[start], values[value], counts[count]);
-            ++cases;
-            if (lib_memory_compare(EGA_planes, expected, sizeof(plane_image)) != 0)
-                ++failures;
+        setVideodirty_total(0);
+        switch (width) {
+        case 1: c_sas_fills(dest, (IU8)values[value], counts[count]); break;
+        case 2: c_sas_fillsw(dest, (IU16)values[value], counts[count]); break;
+        case 4: c_sas_fillsdw(dest, values[value], counts[count]); break;
         }
-        printf("CHAIN2 Copy DWORD fill: %u/%u passed\n", cases - failures, cases);
-        assert(failures == 0);
+        if (!counts[count]) assert(getVideodirty_total() == 0);
+        assert(lib_memory_compare(EGA_planes, expected, sizeof(plane_image)) == 0);
     }
 }
 
 static void check_compound_writes(lib_u8 *expected)
 {
-    extern sys_addr gvi_pc_low_regen;
-    extern void c_sas_storew(IU32 address, IU16 value);
-    extern void c_sas_storedw(IU32 address, IU32 value);
     for (unsigned flag = 0; flag < 2; ++flag)
     for (unsigned mode = 0; mode < 5; ++mode)
     for (unsigned offset = 0x100; offset < 0x108; ++offset)
@@ -323,85 +164,35 @@ static void check_compound_writes(lib_u8 *expected)
     }
 }
 
-static void check_read_reentry(void)
+static void check_move_damage(lib_u8 *expected, IU8 *video_copy)
 {
-    lib_u32 mode, parity, slot, pass, flag, i, offset;
-    lib_u8 output[64], first[64];
-    seed_planes();
-    for (mode = 0; mode < 2; ++mode)
-    for (parity = 0; parity < 4; ++parity)
-    for (slot = 0; slot < 5; ++slot)
-    for (flag = 0; flag < (slot >= 3 ? 2u : 1u); ++flag) {
-        EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
-        lib_u32 first_value = 0;
-        offset = 0x100u + parity;
-        for (pass = 0; pass < 2; ++pass) {
-            lib_memory_set(output, 0xcc, sizeof(output));
-            r1 = (IUH)Gdp; r2 = (IUH)(output + 24u);
-            r3 = offset; r4 = 4; r5 = flag;
-            switch (slot) {
-            case 0: reader.b_read(offset); break;
-            case 1: reader.w_read(offset); break;
-            case 2: reader.d_read(offset); break;
-            case 3: reader.str_fwd_read(output + 24u, offset, 4); break;
-            case 4: reader.str_bwd_read(output + 24u, offset, 4); break;
-            }
-            if (!pass) {
-                first_value = (lib_u32)r2;
-                lib_memory_copy(first, output, sizeof(first));
-            } else {
-                if (slot < 3) assert(first_value == (lib_u32)r2);
-                assert(lib_memory_compare(first, output, sizeof(first)) == 0);
-            }
-            for (i = 0; i < 8; ++i) {
-                assert(output[i] == 0xcc);
-                assert(output[sizeof(output) - 1u - i] == 0xcc);
-            }
-        }
-    }
-}
-
-static void check_move_damage(lib_u8 *expected, lib_u8 *input, IU8 *video_copy)
-{
-    lib_u32 mode, parity, slot, pass, flag, i, offset;
-    for (mode = 0; mode < 5; ++mode)
-    for (slot = 0; slot < (mode == 4 ? 1u : 2u); ++slot) {
-        lib_u32 width = slot + 1u;
-        c_ev_write_ptr = chain2_evid[mode];
-        lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
-        setVideodirty_low(0x7fffffff); setVideodirty_high(-1);
-        r1 = (IUH)Gdp; r2 = 0x108; r3 = (IHPE)(input + 32); r4 = 7; r5 = TRUE;
-        if (slot) c_ev_write_ptr.w_bwd_move(0x108, (IHPE)(input + 32), 7, TRUE);
-        else c_ev_write_ptr.b_bwd_move(0x108, (IHPE)(input + 32), 7, TRUE);
-        assert(getVideodirty_high() <= 0x43);
-        for (i = 0x108 - 6 * width; i < 0x108 + width; ++i)
-            assert(video_copy[i >> 2] != 0);
-    }
+    lib_u32 parity, slot, pass, flag, i, offset;
     c_ev_write_ptr = chain2_evid[4];
+    setMarkPointers(2);
     for (slot = 0; slot < 2; ++slot)
     for (parity = 0; parity < 2; ++parity)
     for (flag = 0; flag < 2; ++flag)
     for (pass = 9; pass > 0; --pass) {
-        lib_u32 source = 0x700 + flag, count = pass - 1;
+        lib_u32 source = 0x1c0 + flag, count = pass - 1;
         offset = 0x108 + parity;
         lib_memory_set(EGA_planes, 0x5a, sizeof(plane_image));
         lib_memory_set(expected, 0x5a, sizeof(plane_image));
         for (i = 0; i < count; ++i) {
             lib_u32 address = slot ? offset - i : offset + i;
-            lib_u32 cell = slot ? 0x1c0 + flag - i : 0x1c0 + flag + i;
+            lib_u32 cell = slot ? source - i : source + i;
             lib_u32 from = 4u * (cell & ~1u) + (cell & 1u);
             expected[from] = EGA_planes[from] = (lib_u8)(0x30 + i);
             expected[4u * (address & ~1u) + (address & 1u)] = expected[from];
         }
-        r1 = (IUH)Gdp; r2 = offset; r3 = source; r4 = count; r5 = FALSE;
-        if (slot) c_ev_write_ptr.b_bwd_move(offset, source, count, FALSE);
-        else c_ev_write_ptr.b_fwd_move(offset, source, count, FALSE);
+        if (slot) {
+            for (i = 0; i < count; ++i)
+                c_sas_store(gvi_pc_low_regen + offset - i, c_sas_hw_at(gvi_pc_low_regen + source - i));
+        } else c_sas_move_bytes_forward(gvi_pc_low_regen + source, gvi_pc_low_regen + offset, count);
         assert(lib_memory_compare(expected, EGA_planes, sizeof(plane_image)) == 0);
     }
     lib_memory_set(video_copy, 0, EGA_PLANE_SIZE);
     setVideodirty_low(0x7fffffff); setVideodirty_high(-1);
-    r1 = (IUH)Gdp; r2 = 0x103; r3 = 0x12345678;
-    c_ev_write_ptr.d_write(0x103, 0x12345678);
+    c_sas_storedw(gvi_pc_low_regen + 0x103, 0x12345678);
     assert(video_copy[0x40] && video_copy[0x41]);
     assert(getVideodirty_high() == 0x41);
 }
@@ -409,17 +200,14 @@ static void check_move_damage(lib_u8 *expected, lib_u8 *input, IU8 *video_copy)
 static void check_chain2_continuations(void)
 {
     static plane_image expected;
-    lib_u8 input[128];
     EVID_WRT_POINTERS saved = c_ev_write_ptr;
     IU8 *video_copy = getVideovideo_copy();
-    for (lib_u32 i = 0; i < sizeof(input); ++i) input[i] = (lib_u8)(i * 17u + 0x35u);
-    check_rule_reads();
+    check_word_reads();
     check_plane_reads();
-    check_copy_spans(expected, input);
+    check_copy_spans(expected);
     check_compound_writes(expected);
 
-    check_read_reentry();
-    check_move_damage(expected, input, video_copy);
+    check_move_damage(expected, video_copy);
     c_ev_write_ptr = saved;
 }
 

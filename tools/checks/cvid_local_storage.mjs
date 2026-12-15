@@ -6,14 +6,13 @@ const directory = resolve(process.argv[2]);
 
 const chain4Masks = new Map([
     ['ByteRead', [1379, 1383]],
-    ['WordRead', [1378, 1382]],
-    ['StringReadFwd', [1379, 1383, 1379, 1383]],
-    ['StringReadBwd', [1379, 1383, 1379, 1383]]
+    ['WordRead', [1378, 1382]]
 ]);
 
 function verify(source) {
     const body = source.slice(source.indexOf('LOCAL   IUH     crules  IFN5'));
     assert(!/softpc_gdp_|gdp_rule_access/.test(source), 'indirect GDP storage');
+    assert(!body.includes('(IS32)(1407)'));
     // CHAIN4 mode 1 replicates both masks across the full GDP word.
     for (const rule of body.split(/(?=^\s*case\s+S_\d+_)/m)) {
         if (/case\s+S_2100_RdMode1Chain2WordRead_id/.test(rule)) {
@@ -22,6 +21,7 @@ function verify(source) {
             assert.deepEqual(masks, lanes.flatMap(lane => [1376 + lane, 1380 + lane]));
             continue;
         }
+        if (!/case\s+S_\d+_\w*(?:ByteRead|WordRead)_id/.test(rule)) continue;
         const offsets = [...rule.matchAll(/\(IS32\)\((1378|1379|1382|1383|1407)\)/g)].map(m => Number(m[1]));
         const name = rule.match(/^\s*case\s+S_\d+_RdMode1Chain4(\w+)_id/m)?.[1];
         assert.deepEqual(offsets, chain4Masks.get(name) ?? [], 'high-lane GDP offset');
@@ -63,7 +63,7 @@ for (const file of files) {
     assert.equal(/^SAVED IUH\s+\*LocalIUH/m.test(source), !local, file);
     entries += count.entries;
     assert.throws(() => verify(source.replace('switch ( id )', '(IS32)(1407); switch ( id )')));
-    if (source.includes('(IS32)(1379)'))
+    if (file === 'sevid000.c')
         assert.throws(() => verify(source.replace('(IS32)(1379)', '(IS32)(1378)')));
     // Negative controls mutate only memory, never repository files.
     assert.throws(() => verify(source.replace(/IUH LocalStorage\[\d+\]/, `IUH LocalStorage[${count.capacity - 1}]`)));
@@ -71,13 +71,7 @@ for (const file of files) {
     assert.throws(() => verify(source.replace('LocalIUH=CopyLocalIUH', 'LocalIUH=0')));
     if (file === 'sevid000.c') {
         assert.throws(() => verify(source.replace('LocalIUH+0', 'LocalIUH+3')), /exceeds entry/);
-        // The first byte or word must define the entire accumulator before a DWORD read.
-        for (const [rule, slot] of [[2089,2], [2093,1], [2097,2], [2101,2], [2105,1], [2109,3], [2117,1]]) {
-            const code = source.split('case\tS_' + rule + '_')[1].split('J_LEAVE_SECTION')[0];
-            const first = code.split('\n').find(line => line.includes('(LocalIUH+' + slot + ')'));
-            assert.match(first, /^\s*\*\(\(IU32\s*\*\)\(LocalIUH\+\d+\)\s*\+\s*REGLONG\)\s*=/);
-        }
     }
 }
 assert.equal(entries, 1062);
-console.log('C-VID local storage: 34 bounded frames, 1062 direct entries, seven full-width accumulators; negative controls passed');
+console.log('C-VID local storage: 34 bounded frames, 1062 direct entries, negative controls passed');

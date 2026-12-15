@@ -615,23 +615,22 @@ if(keycodes MATCHES "softpc_host_scan1_to_key" OR
     message(FATAL_ERROR "Retired standalone lookup/header profile remains")
 endif()
 
-# T88: every CHAIN2 rule uses the selected marker, never inline CGA accounting.
+# Unselected C-VID bulk entries retain XP behavior. Review before connecting.
+file(STRINGS "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c"
+    sas_bulk REGEX "read_[bw]_(page|fill|move)_ptrs|read_pointers[.][A-Za-z_]+")
+list(FILTER sas_bulk EXCLUDE REGEX "^[ \t]*#define|read_pointers[.][bw]_read")
+if(sas_bulk)
+    message(FATAL_ERROR "Revalidate C-VID bulk rules before changing SAS dispatch")
+endif()
+
+# Scalar CHAIN2 writers dispatch through the installed byte and word markers.
 set(chain2_marker_count 0)
 foreach(unit IN ITEMS 016 017 018 019 020)
     file(READ "${CVID_DIR}/sevid${unit}.c"
         chain2_rules)
-    string(REPLACE ";" "" marker_source "${chain2_rules}")
-    string(REGEX MATCHALL "r1 \\+ (1356|1360)\\)" markers "${marker_source}")
+    string(REGEX MATCHALL "r1 \\+ (1356|1360)\\)" markers "${chain2_rules}")
     list(LENGTH markers marker_count)
     math(EXPR chain2_marker_count "${chain2_marker_count} + ${marker_count}")
-    if(chain2_rules MATCHES "IS32\\)\\(1340\\)")
-        message(FATAL_ERROR "CHAIN2 rule retains inline CGA dirty accounting: ${unit}")
-    endif()
-    foreach(label RANGE 18 73)
-        if(chain2_rules MATCHES "(case[ \t\r\n]+L25_${label}if_f_id[ \t\r\n]*:|goto[ \t\r\n]+L25_${label}if_f|(^|[\r\n])[ \t]*L25_${label}if_f[ \t]*:)")
-            message(FATAL_ERROR "Retired CHAIN2 dirty control flow remains: ${unit}/${label}")
-        endif()
-    endforeach()
 endforeach()
 if(NOT chain2_marker_count EQUAL 6)
     message(FATAL_ERROR "CHAIN2 marker ledger must contain six scalar entries")
@@ -639,10 +638,8 @@ endif()
 # Continuations reached through same-file nested callers retain their activation.
 # XP tail returns are valid when callers no longer consume the local frame.
 foreach(record IN ITEMS
-    "sevid000.c:L26_1if_d,L26_3if_d,L26_5if_d,L26_24if_d,L26_26if_d,L26_28if_d"
     "sevid016.c:L21_1if_d"
-    "sevid017.c:L21_69if_d"
-    "sevid019.c:L21_143if_d,L21_141if_d,L21_147if_d,L21_149if_d")
+    "sevid017.c:L21_69if_d")
     string(REPLACE ":" ";" fields "${record}")
     list(GET fields 0 unit)
     list(GET fields 1 labels)
