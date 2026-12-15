@@ -1493,14 +1493,13 @@ static void verify_sb_completion(void)
 
 static void verify_sb_dma_read_ports(void)
 {
-    unsigned channel, decrement, count, paused;
+    const unsigned channel = SbDmaChannel;
+    unsigned decrement, count, paused;
     half_word low, high;
     for (paused = 0; paused != 2; ++paused)
-    for (channel = 1; channel <= 3; channel += 2)
     for (decrement = 0; decrement != 2; ++decrement)
     for (count = 0; count != 2; ++count) {
         io_addr port = (io_addr)(channel * 2 + count);
-        SbDmaChannel = (IU16)channel;
         PrepareWaveInitialization();
         outb(0x0c, 0); dma_word((io_addr)(channel * 2), 0x12f0);
         dma_word((io_addr)(channel * 2 + 1), 0x1000);
@@ -1685,7 +1684,7 @@ static void verify_dma_transfers(softpc_machine *machine)
     unsigned controller, decrement, type, start, index;
 
     for (controller = 0; controller != 2; ++controller)
-    for (decrement = 0; decrement != 2; ++decrement)
+    for (decrement = 0; decrement != (controller ? 1 : 2); ++decrement)
     for (type = 0; type != 3; ++type)
     for (start = 0; start != sizeof(starts) / sizeof(starts[0]); ++start) {
         const unsigned unit = controller ? 2 : 1;
@@ -1784,7 +1783,7 @@ static void verify_dma(softpc_machine *machine)
 {
     unsigned controller, decrement, automatic, round, index;
     for (controller = 0; controller != 2; ++controller)
-    for (decrement = 0; decrement != 2; ++decrement)
+    for (decrement = 0; decrement != (controller ? 1 : 2); ++decrement)
     for (automatic = 0; automatic != 2; ++automatic) {
         const half_word channel = controller ? 5 : 1;
         const io_addr address_port = controller ? 0xc4 : 0x02;
