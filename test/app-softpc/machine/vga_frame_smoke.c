@@ -376,10 +376,13 @@ static void verify_text_stride(void)
     assert(columns == 100u && rows == 5u && stride == 100u);
     for (unsigned mode = 0; mode < sizeof(widths)/sizeof(widths[0]); ++mode)
     for (int pitch = widths[mode]; pitch <= widths[mode]+10; pitch += 10)
-    for (int partial = 0; partial < 2; ++partial)
-    for (int count = 1; count <= 3; count += 2) {
+    {
         int visible = widths[mode];
-        int x = partial ? 3 : 0, width = partial ? 7 : visible;
+        const struct { int x, y, width, height; } requests[] = {
+            {0, 1, visible, 1}, {0, 1, visible, 3}, {3, 1, 7, 1}, {3, 1, 7, 3},
+            {visible - 1, 1, 2, 1}, {3, 4, 7, 2}, {visible - 1, 4, 2, 2},
+            {visible, 1, 1, 1}, {3, 5, 1, 1}
+        };
         now_width = visible;
         set_chars_per_line(visible);
         set_offset_per_line(pitch * 2);
@@ -387,16 +390,19 @@ static void verify_text_stride(void)
         assert(softpc_standalone_text_surface(&cells, &columns, &rows, &stride, &cell_bytes));
         assert(columns == (unsigned)visible && rows == 5u && stride == columns);
         lib_size bytes = rows * stride * cell_bytes;
-        lib_memory_set(cells, 0xcc, bytes);
-        lib_memory_set(expected, 0xcc, bytes);
-        for (int row = 0; row < count; ++row)
-        for (int column = 0; column < width; ++column)
-            lib_memory_copy(expected + ((row + 1) * visible + x + column) * cell_size,
-                source + (row * pitch + x + column) * 8u, cell_size);
-        /* The real painter receives pixels; destination row deliberately != 0. */
-        nt_text(x * cell_size, x * get_pix_char_width(),
-            get_host_char_height(), width * 2, count);
-        assert(lib_memory_compare(cells, expected, bytes) == 0);
+        for (unsigned i = 0; i < sizeof(requests) / sizeof(requests[0]); ++i) {
+            int x = requests[i].x, y = requests[i].y;
+            int width = requests[i].width, height = requests[i].height;
+            lib_memory_set(cells, 0xcc, bytes);
+            lib_memory_set(expected, 0xcc, bytes);
+            for (int row = y; row < y + height && row < now_height; ++row)
+            for (int column = x; column < x + width && column < visible; ++column)
+                lib_memory_copy(expected + (row * visible + column) * cell_size,
+                    source + ((row - y) * pitch + column) * 8u, cell_size);
+            nt_text(x * cell_size, x * get_pix_char_width(),
+                y * get_host_char_height(), width * 2, height);
+            assert(lib_memory_compare(cells, expected, bytes) == 0);
+        }
     }
     set_screen_ptr(saved_source);
     set_chars_per_line(saved_columns);

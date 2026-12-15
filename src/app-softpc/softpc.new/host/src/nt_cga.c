@@ -277,7 +277,7 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
     if(ScreenX + clen > now_width)
     {
 	/* Is it possible to adjust the repaint regions width */
-	if(ScreenX+1 >= now_width)
+	if(ScreenX >= now_width)
 	{
 	    assert4(NO,"VDM: nt_text() repaint region out of ranged x:%d y:%d w:%d h:%d\n",
 		    ScreenX, ScreenY, clen, height);
@@ -296,7 +296,7 @@ void nt_text(int ScreenOffset, int ScreenX, int ScreenY,
     if(ScreenY + height > now_height)
     {
 	/* Is it possible to adjust the repaint regions height */
-	if(ScreenY+1 >= now_height)
+	if(ScreenY >= now_height)
 	{
 	    assert4(NO,"VDM: nt_text() repaint region out of ranged x:%d y:%d w:%d h:%d\n",
 		    ScreenX, ScreenY, clen, height);
