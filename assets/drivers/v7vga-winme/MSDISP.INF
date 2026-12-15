@@ -1,0 +1,101 @@
+; Video Seven on Windows Me, single emulated primary adapter only.
+; Target: Enum\Root\*PNP0901\0000. See README.TXT before installing.
+[Version]
+Signature="$CHICAGO$"
+Class=Display
+ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+
+[Manufacturer]
+%Maker%=Models
+
+[Models]
+%Model%=Video7,*PNP0901
+
+[DestinationDirs]
+Video7.Copy=11
+Detection.Copy=17
+
+[SourceDisksNames]
+1=%Disk%,,,
+
+[SourceDisksFiles]
+MSDISP.INF=1
+FRAMEBUF.DRV=1
+VIDEO7.VXD=1
+SUPERVGA.DRV=1
+FRAMEBUF.DLL=1
+
+; Device Manager: bind the existing hardware, never create another adapter.
+[Video7]
+CopyFiles=Video7.Copy,Detection.Copy
+DelReg=Prev.DelReg
+AddReg=Video7.AddReg,Detection.AddReg
+LogConfig=VGA.LogConfig
+
+; Right-click Install: repair an already bound adapter without resetting modes.
+[DefaultInstall]
+CopyFiles=Detection.Copy
+AddReg=Detection.AddReg
+
+[Detection.Copy]
+MSDISP.INF,,,16
+
+; Same resource ranges as the detected Win98 Video Seven on this virtual PC.
+; Flags 2 and 3 preserve existing string and binary values respectively.
+[Detection.AddReg]
+HKLM,%Node%,InfName,2,MSDISP.INF
+HKLM,%Node%,DetFunc,2,*:DETECTV7
+HKLM,%Node%,DetFlags,3,00,00,00,00
+HKLM,%Node%,BootConfig,3,0a,04,00,00,00,00,00,00,14,00,00,00,02,00,00,00,00,00,0c,00,\
+  b0,03,bb,03,00,00,00,03,14,00,00,00,02,00,00,00,00,00,0c,00,\
+  c0,03,df,03,00,00,00,03,18,00,00,00,01,00,00,00,00,00,14,00,\
+  00,00,0a,00,ff,ff,0a,00,00,00,00,00,18,00,00,00,01,00,00,00,\
+  00,00,14,00,00,80,0b,00,ff,ff,0b,00,00,00,00,00,00,00,00,00
+HKLM,%Node%,VerifyKey,3,ff,ff,ff,ff,00,00,00,00,00,00
+
+[Video7.Copy]
+VIDEO7.VXD
+FRAMEBUF.DRV,,,16
+FRAMEBUF.DLL,,,16
+SUPERVGA.DRV,,,16
+
+[Prev.DelReg]
+HKR,,Ver
+HKR,,DevLoader
+HKR,,EnumPropPages
+HKR,INFO
+HKR,DEFAULT
+HKR,MODES
+HKR,CURRENT
+
+[VGA.LogConfig]
+ConfigPriority=HARDWIRED
+IOConfig=3B0-3BB
+IOConfig=3C0-3DF
+MemConfig=A0000-AFFFF
+MemConfig=B8000-BFFFF
+MemConfig=C0000-C7FFF,D0000-D7FFF,E0000-E5FFF,E0000-E7FFF
+
+[Video7.AddReg]
+HKR,,Ver,,4.0
+HKR,,InfPath,,MSDISP.INF
+HKR,,DevLoader,,*vdd
+HKR,DEFAULT,Mode,,"4,640,480"
+HKR,DEFAULT,drv,,framebuf.drv
+HKR,DEFAULT,vdd,,"*vdd,*vflatd"
+HKR,DEFAULT,minivdd,,video7.vxd
+HKR,"MODES\4\640,480",drv,,vga.drv
+HKR,"MODES\4\640,480",vdd,,*vdd
+HKR,"MODES\4\800,600",drv,,supervga.drv
+HKR,"MODES\4\800,600",vdd,,*vdd
+HKR,"MODES\8\640,480"
+HKR,"MODES\8\800,600"
+HKR,"MODES\8\1024,768"
+
+[Strings]
+Provider="Microsoft"
+Maker="Video Seven"
+Model="Video Seven VRAM/VRAM II/1024i"
+Disk="Video Seven for Windows Me"
+Node="Enum\Root\*PNP0901\0000"
