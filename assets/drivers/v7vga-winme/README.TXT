@@ -8,19 +8,23 @@ Do not use for a second adapter, another instance or physical hardware.
 Save a copy of your guest disk first. Copy this entire folder to C:\V7ME
 inside the guest. Use the Windows Me guest for all installation steps.
 
-A. Video Seven is already listed but has a yellow ! (Code 23)
--------------------------------------------------------------
+A. Video Seven is listed but shows Code 23 or stays in 16 colors
+----------------------------------------------------------------
 Confirm the key above has HardwareID *PNP0901 and Driver Display\0000
 (or the assigned Display instance), and the Video Seven driver is present.
-Right-click C:\V7ME\MSDISP.INF and choose Install. Alternatively use
-Start > Run in Windows Me and enter the following single line:
+If you installed an earlier package, replace the files in C:\V7ME with
+this version. Use Start > Run in Windows Me and enter this single line:
 
 rundll32.exe setupapi.dll,InstallHinfSection DefaultInstall 128 C:\V7ME\MSDISP.INF
 
-Restart Windows Me. Wait for Windows to finish updating the hardware
-database. This can take several minutes. Check Device Manager again.
-The repair only supplies missing detection values and a missing INF.
-It does not install driver binaries or change your selected display mode.
+Alternatively, right-click C:\V7ME\MSDISP.INF and choose Install.
+Use the short directory name for Win16 Setup. Do not run the older INF
+from WINDOWS\INF. The repair preserves an existing copy there.
+
+Restart Windows Me. Allow several minutes for hardware detection.
+The repair supplies missing detection values and a missing INF, and
+configures the display services described below. It keeps your selected
+mode and does not reinstall the driver binaries.
 
 B. The existing *PNP0901 device has no Video Seven driver
 --------------------------------------------------------
@@ -29,7 +33,7 @@ Other devices) and choose Properties > Driver > Update Driver. Choose
 manual selection, Display adapters if needed, then Have Disk. Browse to
 C:\V7ME\MSDISP.INF and choose Video Seven VRAM/VRAM II/1024i.
 Keep newer system files. Restart. Do not add a duplicate adapter.
-The Video7 section includes the detection repair from A.
+The Video7 section includes both repairs from A.
 
 After restart
 -------------
@@ -42,7 +46,19 @@ Display Adapter (VGA) in Safe Mode.
 Package details
 ---------------
 MSDISP.INF is a local Video Seven-only definition for the InfName expected
-by Windows Me detection. It leaves MILLDISP.INF and SYSTEM.INI alone.
+by Windows Me detection. It leaves MILLDISP.INF alone.
+Both installation methods set these entries in WINDOWS\SYSTEM.INI:
+
+[boot]
+display.drv=pnpdrvr.drv
+
+[386Enh]
+display=*vdd,*vflatd
+
+These settings let Windows use the selected PnP display mode at startup.
+They replace any previous values for these two keys. They do not force
+256 colors. Keep the Windows Me versions of shared display files.
+
 The detection section supplies DetFunc, DetFlags, BootConfig and VerifyKey
 from the matching Win98 emulated adapter. It does not set FailReason,
 CHIPID or INFO. Windows derives device status during startup.

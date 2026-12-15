@@ -32,11 +32,18 @@ CopyFiles=Video7.Copy,Detection.Copy
 DelReg=Prev.DelReg
 AddReg=Video7.AddReg,Detection.AddReg
 LogConfig=VGA.LogConfig
+UpdateInis=Video7.Ini
 
 ; Right-click Install: repair an already bound adapter without resetting modes.
 [DefaultInstall]
 CopyFiles=Detection.Copy
 AddReg=Detection.AddReg
+UpdateInis=Video7.Ini
+
+; Select the PnP display driver and its protected-mode display services.
+[Video7.Ini]
+system.ini,boot,,"display.drv=pnpdrvr.drv"
+system.ini,386Enh,,"display=*vdd,*vflatd"
 
 [Detection.Copy]
 MSDISP.INF,,,16
