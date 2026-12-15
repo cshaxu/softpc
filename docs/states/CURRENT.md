@@ -2,34 +2,34 @@
 
 ## Current Work
 
-M9 T105 S5 production mirror convergence.
+M9 T105 S6 production mirror convergence.
 
-## M9 T105 S5 Packet
+## M9 T105 S6 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner approved all six steps and continuous execution. |
-| Objective | Audit ordinary mirror U0 sites in directory order in groups of ten and restore unselected paths. |
+| Objective | Reconcile the production audit against XP and peer, then qualify the complete task. |
 | Non-goals | No alternate paths, peer writes, unsupported build changes or guest media edits. |
-| Reference Baseline | 5645507f, XP SP1 a2f6d7c93 and peer f031dc7d47. |
+| Reference Baseline | 1fb51c6c, XP SP1 a2f6d7c93 and peer f031dc7d47. |
 | Candidate Proposal | [Production mirror](../proposals/m9-production-mirror.md) |
-| Files And ABI Surface | Physical source mirror, relevant checks, test coverage and reviewed identities. |
+| Files And ABI Surface | Audit ledger, acceptance evidence and refreshed publications. No code or ABI edits planned. |
 | Applicable Rules | Execution, coding, architecture, documentation, source layout and UI. |
-| Verification | Check linked consumers and byte DMA, compare against pinned XP and peer. Full cached x86 build twice, stale control, units, checks, integrations and both publications. |
+| Verification | Recount 479 paths and verify peer inputs and template identities. Full cached x86 build twice, stale control, units, checks, integrations and both publications. |
 | Expected Markers | Stable production behavior on SPC386 and SPC486, traceable U0 counts. |
-| Asset Needs | Executor owns build/t105-s5 logs, exit status and probes, 2 GiB, one hour per job, 15 minutes idle. |
+| Asset Needs | Executor owns build/t105-s6 logs, exit status and probes, 2 GiB, one hour per job, 15 minutes idle. |
 | Reporting Requirements | XP sites and lines, peer differences, non-mirror size, complexity and test results. |
-| Stop Conditions | Investigate any regression on a supported path or ABI. |
+| Stop Conditions | Investigate any unexplained difference or failed control. |
 | Exit Criteria | Review actual diff, verify large delivery, commit and push. |
-| Original Owner Request | 没有生产接入的代码统一恢复xp原样。 好 就按你的建议来 自行设定目标持续执行 |
+| Original Owner Request | 全部采纳。 好 就按你的建议来 自行设定目标持续执行 |
 | Similar-Issue Sweep | Check both profiles, indirect consumers, test-only assumptions and analogous registrations. |
 
-Previous step [review](../history/M9-T105-S4-text.md).
+Previous step [review](../history/M9-T105-S5-physical.md).
 
 ## Current Technical Baseline
 
-T104 closed at 5482705d. S4 effective XP baseline 630 sites and 3927 lines.
+T104 closed at 5482705d. S5 effective XP baseline 622 sites and 3901 lines.
 
 ## Recent M9 Closures
 
@@ -52,10 +52,9 @@ T104 closed at 5482705d. S4 effective XP baseline 630 sites and 3927 lines.
 
 ## Delivery
 
-S5 P1. [Eight batches](../etc/evidence/softpc/m9-t105-physical.md)
-reviewed 558 ordinary points in 71 files. Eight restored, one narrowed.
-Effective 622 / 3901 (-8 / -26). No ABI change outside private DMA
-helpers. Both CPU links passed focused controls. Repeated cached x86 build,
-stale control, 185 units, 17 checks and 15 integrations passed.
+S6 P1 [recount](../etc/evidence/softpc/m9-t105-final.md).
+479 paths verified, 622 / 3901 effective, no new code or complexity
+change. Full cached build and repeat, stale rejection, 185 units,
+17 checks and 15 integrations passed without retry.
 Both publications match SHA-256
-c7a53a7a6ea436cd32c2bafc4ec0f2c922516d068a9061059b33cedb4b20bb32.
+17b945df6d594674a0ce0c746aff01d374c625dbb55eef15eb6217159dec8b92.
