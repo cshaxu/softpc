@@ -1158,11 +1158,20 @@ static void verify_sb_midi_framing(void)
         sb_reset_ports();
         outb(0x22c, commands[command]);
         assert(softpc_device_snapshot_capture_sb_dsp(&pending));
-        assert(pending.DSPWriteState == (command ? 13 : 12));
-        invalid = pending; invalid.DSPWriteState = 14;
-        assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
+        assert(pending.DSPWriteState == (command ? 0x34 : 12));
+        invalid = pending;
+        for (unsigned code = 14; code <= 255; ++code) {
+            if (code == 0x34) continue;
+            invalid.DSPWriteState = (IU8)code;
+            assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
+        }
         assert(softpc_device_snapshot_capture_sb_dsp(&actual));
         assert(actual.DSPWriteState == pending.DSPWriteState);
+        invalid.DSPWriteState = 13;
+        assert(softpc_device_snapshot_restore_sb_dsp(&invalid));
+        assert(softpc_device_snapshot_capture_sb_dsp(&actual));
+        assert(actual.DSPWriteState == 0x34);
+        assert(softpc_device_snapshot_restore_sb_dsp(&pending));
         /* Reset abandons either pending form; a valid command works again. */
         sb_reset_ports();
         outb(0x22c, DSP_GET_VERSION);
@@ -1174,7 +1183,7 @@ static void verify_sb_midi_framing(void)
             outb(0x22c, (IU8)data);
             inb(0x22c, &value); assert(value == 0x7f);
             assert(softpc_device_snapshot_capture_sb_dsp(&actual));
-            assert(actual.DSPWriteState == (command ? 13 : 1));
+            assert(actual.DSPWriteState == (command ? 0x34 : 1));
             assert(actual.DSPReadState == pending.DSPReadState && !actual.bHighSpeedMode);
             assert(actual.DspMode == pending.DspMode && actual.DspOutputRate == pending.DspOutputRate);
             assert(actual.TimeConstant == pending.TimeConstant && actual.SBBlockSize == pending.SBBlockSize);
@@ -1973,6 +1982,8 @@ static void verify_sb_parser_archive(void)
 {
     static const struct { IU8 bytes[3]; unsigned length, prime_munge; } commands[] = {
         { { DSP_CARD_IDENTIFY, 0x5a }, 2, 0 },
+        { { 0x34, DSP_GET_VERSION }, 2, 0 },
+        { { 0x38, DSP_GET_VERSION }, 2, 0 },
         { { DSP_LOAD_RES_REG, 0x96 }, 2, 0 },
         { { DSP_SET_SAMPLE_RATE, 0xd3 }, 2, 0 },
         { { DSP_SET_BLOCK_SIZE, 0x34, 0x12 }, 3, 0 },

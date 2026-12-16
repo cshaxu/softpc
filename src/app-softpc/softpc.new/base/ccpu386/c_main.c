@@ -472,7 +472,7 @@ IMPORT VOID dispatch_q_event();
 
 #define QUICK_EVENT_TICK() 				\
 	{						\
-		cpu_calibration_count++;			\
+		++cpu_calibration_count;			\
 		if (cpu_heartbeat != 0)			\
 		{					\
 			if ((--cpu_heartbeat) == 0) {	\
@@ -538,7 +538,7 @@ GLOBAL	PHY_ADDR	SasWrapMask = 0xfffff;
          GET_CS_AR_X() == USE16)                                      \
          SET_EIP(GET_EIP() & WORD_MASK);                              \
    }
-
+#line 585
 /* mark host format IP as inoperative */
 #define CANCEL_HOST_IP()					\
    quick_mode = FALSE;	\

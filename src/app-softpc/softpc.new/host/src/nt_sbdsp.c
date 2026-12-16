@@ -190,7 +190,7 @@ enum {
     BlockSizeFirstByteRead,
     BlockSizeSecondByteRead,
     MidiOutPoll,
-    UnsupportedMidiUart
+    UnsupportedMidiUart = MIDI_READ_POLL_WRITE_POLL_UART
 }
 DSPWriteState = WriteCommand; // state of current command/data being written
 
@@ -608,11 +608,12 @@ int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
 
 int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *state)
 {
+    IU8 writeState = state->DSPWriteState == 13 ? UnsupportedMidiUart : state->DSPWriteState;
     if (state->DspTransferSize > sizeof(DspBuffer) ||
         state->DspTransferConsumed > state->DspTransferSize ||
         (state->DspOutputRate && (state->DspOutputRate < 3921 || state->DspOutputRate > 44100)) ||
         (state->DspTransferSize && !state->DspOutputRate) ||
-        state->DSPWriteState < WriteCommand || state->DSPWriteState > UnsupportedMidiUart ||
+        writeState < WriteCommand || (writeState > MidiOutPoll && writeState != UnsupportedMidiUart) ||
         state->DSPReadState < NothingToRead || state->DSPReadState > ReadResReg ||
         state->DspMode > None) return FALSE;
     TimeConstant = state->TimeConstant;
@@ -630,7 +631,7 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     TableMungeData = state->TableMungeData;
     TableMungeFirstByte = state->TableMungeFirstByte;
     ResetState = state->ResetState;
-    DSPWriteState = state->DSPWriteState;
+    DSPWriteState = writeState;
     DSPReadState = state->DSPReadState;
     DspMode = state->DspMode;
     bDspActive = state->DspOutputRate != 0;

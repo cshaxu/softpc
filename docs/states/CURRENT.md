@@ -2,41 +2,39 @@
 
 ## Current Work
 
-M9 T106 S5 restores the two CHAIN2 terminal calls after [S4](../history/M9-T106-S4-sb.md).
+M9 T106 S6 aligns seven shared mirror sites following [S5](../history/M9-T106-S5-chain2.md).
 
-## M9 T106 S5 Packet
+## M9 T106 S6 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S4 and admitted S5. Follow-up approved direct restoration and waived comparative performance experiments. |
-| Objective | Restore XP L21_69if_d then L21_1if_d using the local original templates. |
-| Non-goals | No four-way guest timing or instrumentation, bulk admission, frame, tail, renderer or peer edits. |
-| Reference Baseline | f35860f8 and fixed XP SP1 a2f6d7c93. NTVDM64 a90eb67ab is read-only context. |
-| Candidate Proposal | Owner request following [peer review](../proposals/m9-peer-mirror-review.md). |
-| Files And ABI Surface | Two new C-VID templates, current output hashes, obsolete goto check and x86 publications. No ABI change. |
-| Applicable Rules | Execution, architecture, coding and documentation. |
-| Verification | Compare XP calls and peer templates. Owner specified “只要跑小五件套。” Run cached x86 builds, stale control, CHAIN2 on both CPUs, checks and units. Skip integration. |
-| Expected Markers | Two fewer XP sites and six fewer changed lines. No other generated changes. |
-| Asset Needs | Executor owns build/t106-s5, 1 GiB, one hour per job, ten minutes without progress, named logs and exit files. |
-| Reporting Requirements | Report template differences, code impact, regression and publications. |
-| Stop Conditions | Stop release on semantic regression or unintended generated changes. |
-| Exit Criteria | Publish, commit, push and leave S5 open for review. |
-| Original Owner Request | 收口s4 准入s5。请在 SoftPC 当前任务体系中准入 CHAIN2 两处显存写入优化的独立复核及 XP 原版恢复任务。那我们就不用再重新复核了，请你直接恢复XP原版代码，使得它和XP NTVDM64保持一致即可。 |
-| Similar-Issue Sweep | Review both tail targets, remaining goto requirements, scalar marker and bulk dispatch checks. |
-
-## Delivery
-
-S5 P1 is ready for owner review. Both CPU profiles passed the CHAIN2
-fixture. Full cached x86 builds, 185 units and 17 checks passed.
-Both publications match. Integration was omitted by owner request.
-S5 and T106 remain open.
+| Admission And Approval | Owner closed S5 and explicitly approved the seven S6 changes including snapshot state migration. |
+| Objective | Align CPU calibration, jump and x87 macro boundaries, two DAC paths, SB UART and mixer semantics. |
+| Non-goals | No nt_cga, nt_vga, DspProcessBlock, lifecycle, mapping, locks, peer edits or external dependency. |
+| Reference Baseline | SoftPC 3402fa57, NTVDM64 56c9e1b16 read-only and XP SP1 a2f6d7c93. |
+| Candidate Proposal | Owner-directed follow-up to [peer review](../proposals/m9-peer-mirror-review.md). |
+| Files And ABI Surface | Five mirror files, current digests, VGA and DSP fixtures. The existing DSP state byte accepts old UART encoding. |
+| Applicable Rules | Execution, coding, architecture and documentation. |
+| Verification | CPU source positions, both DAC widths and routes, UART commands, state rejection and archive replay, voice and MIDI gains. Full cached x86 rebuilds, stale control, units, checks and integration. |
+| Expected Markers | XP anchors 585 and 202, six-bit times four, identity at eight bits, UART 34h, silent zero controls. |
+| Asset Needs | Executor owns build/t106-s6, 1 GiB, one hour per job and ten minutes without progress. Named logs and exit files. |
+| Reporting Requirements | Per-site XP and peer accounting, behavior checks and release evidence. |
+| Stop Conditions | Stop publication on semantic regression, stale build or unaccounted changes. |
+| Exit Criteria | Verify, publish both copies, commit and push, leave S6 open for review. |
+| Original Owner Request | 收口本s准入新s。请在 SoftPC 当前任务体系中准入一个新的 S，执行与 NTVDM64 的 XP 镜像代码差异统一治理。本轮处理以下七组点位。优先恢复 XP 原文，其次统一两项目共有的必要修复。保留确有宿主架构差异的实现。 |
+| Similar-Issue Sweep | Inspect all count increments, both macro boundaries, DAC writes, DSP state consumers and gain receivers. |
 
 ## Current Technical Baseline
 
-S4 closed through f35860f8 with 630 effective XP sites and 3996 lines.
-[S5 CHAIN2 restoration](../etc/evidence/softpc/m9-t106-s5-chain2.md)
-reduces the total to 628 sites and 3990 lines.
+S5 closed at 3402fa57 with 628 effective XP sites and 3990 lines.
+[S6 P1 alignment](../etc/evidence/softpc/m9-t106-s6-alignment.md) leaves
+627 sites and 3988 lines. UART state 34h reuses the existing snapshot byte.
+
+## Delivery
+
+S6 P1 passed two cached x86 builds, stale timestamp rejection, 185 units,
+17 checks and 15 integrations. Both EXE copies match. S6 awaits owner review.
 
 ## Recent M9 Closures
 

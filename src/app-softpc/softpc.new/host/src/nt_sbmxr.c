@@ -351,7 +351,7 @@ Return Value:
 static IU16 MixerGain(IU32 channel)
 {
     IU32 master = ((MixerSettings.MasterVolume >> 1) & 7) * 0x2000u;
-    return (IU16)(((master - 1) * (channel - 1)) / 65535);
+    return master && channel ? (IU16)(((master - 1) * (channel - 1)) / 65535) : 0;
 }
 
 IU16 MixerGetVoiceGain(void)

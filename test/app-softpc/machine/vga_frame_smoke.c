@@ -3305,22 +3305,27 @@ int main(void)
             outb(0x3c4, 6); outb(0x3c5, 0xea);
             outb(0x3c4, 0xc1);
             outb(0x3c5, (saved_dac_control & ~1u) | eight);
-            outb(0x3c8, 1);
-            outb(0x3c9, eight ? 0x81 : 0x21);
-            outb(0x3c9, eight ? 0x96 : 0x16);
-            outb(0x3c9, eight ? 0xfb : 0x3b);
-            for (int packed = 0; packed < 2; ++packed) {
-                set_256_colour_mode(packed);
-                set_the_vlt();
-                assert(dib->colours[packed ? 1 : 0].red == (eight ? 129 : 132));
-                assert(dib->colours[packed ? 1 : 0].green == (eight ? 150 : 88));
-                assert(dib->colours[packed ? 1 : 0].blue == (eight ? 251 : 236));
+            unsigned mask = eight ? 255 : 63;
+            unsigned shift = eight ? 0 : 2;
+            for (unsigned red = 0; red <= mask; ++red) {
+                unsigned green = mask - red, blue = (red + 17) & mask;
+                half_word channel;
+                outb(0x3c8, 1);
+                outb(0x3c9, red);
+                outb(0x3c9, green);
+                outb(0x3c9, blue);
+                for (int packed = 0; packed < 2; ++packed) {
+                    set_256_colour_mode(packed);
+                    set_the_vlt();
+                    assert(dib->colours[packed].red == (red << shift));
+                    assert(dib->colours[packed].green == (green << shift));
+                    assert(dib->colours[packed].blue == (blue << shift));
+                }
+                outb(0x3c7, 1);
+                inb(0x3c9, &channel); assert(channel == red);
+                inb(0x3c9, &channel); assert(channel == green);
+                inb(0x3c9, &channel); assert(channel == blue);
             }
-            half_word channel;
-            outb(0x3c7, 1);
-            inb(0x3c9, &channel); assert(channel == (eight ? 0x81 : 0x21));
-            inb(0x3c9, &channel); assert(channel == (eight ? 0x96 : 0x16));
-            inb(0x3c9, &channel); assert(channel == (eight ? 0xfb : 0x3b));
         }
         outb(0x3c4, 0xc1); outb(0x3c5, saved_dac_control);
         DAC[1] = saved_dac;
