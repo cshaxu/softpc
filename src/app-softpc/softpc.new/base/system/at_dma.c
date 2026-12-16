@@ -23,8 +23,8 @@
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 31
 
+#line 32
 /*
  *      System include files
  */
@@ -930,8 +930,8 @@ LOCAL   void    bwd_dest_copy_from_M    IFN3(sys_addr, s, host_addr, d,
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
-#line 1005
 
+#line 1006
 GLOBAL  void dma_init   IFN0()
 {
         io_addr port;
