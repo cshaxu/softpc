@@ -2,35 +2,40 @@
 
 ## Current Work
 
-M9 T106 S2 measures Windows Me workloads after the [S1 investigation](../history/M9-T106-S1-review.md).
+M9 T106 S3 implements the [measured linear RAM transfer](../history/M9-T106-S2-measurement.md).
 
-## M9 T106 S2 Packet
+## M9 T106 S3 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted isolated performance validation only. |
-| Objective | Compare XP SAS loops with page copies for Windows Me startup, file copy and folder use. |
-| Non-goals | No product edits, guest source media writes, publication or peer changes. |
-| Reference Baseline | aa91c3f3, XP a2f6d7c93, NTVDM64 aff24b38a. |
+| Admission And Approval | Owner approved the S2 large-copy recommendation. |
+| Objective | Batch linear SAS RAM transfers within each mapped page and retain XP byte semantics. |
+| Non-goals | No physical block, controller, rendering, host service, guest image or peer changes. |
+| Reference Baseline | d8aff7da, XP SP1 a2f6d7c93. |
 | Candidate Proposal | [Peer mirror review](../proposals/m9-peer-mirror-review.md) |
-| Files And ABI Surface | Documentation and disposable guest and machine probes. No ABI change. |
-| Applicable Rules | Execution, documentation, coding and architecture rules. |
-| Verification | Use an isolated x86 machine and identical overlays. Compare alternating trials and data checks. Documentation gate. Full regression before any future production adoption. |
-| Expected Markers | Guest completion milestones, wall time, transfer volume and sample variability. |
-| Asset Needs | Executor owns build/t106-s2, disposable disk copy and overlays, logs and exit files by probe name. 4 GiB, 60 minutes per job, 10 minutes without progress. |
-| Reporting Requirements | Report samples, medians and missing evidence separately. |
-| Stop Conditions | Reject invalid outputs or inconclusive speedups. |
-| Exit Criteria | Recommend adoption only with clear repeatable user-visible benefit. |
-| Original Owner Request | 对，准入S2。我的目标是你先验证好所有XP的性能，改善你的那些差异点位。要有实测证据，比如说启动Windows ME啊，比如说Windows ME里面进行文件复制操作，或者打开这个文件夹等等这种常用操作。你给我测一下这个性能是否有明显改善。如果没有的话，就不应该准入。 |
-| Similar-Issue Sweep | Separate linear SAS, physical transfers, device dispatch and PIO. |
+| Files And ABI Surface | ccpusas4.c, BIOS access tests, reviewed digest, evidence and x86 publications. No public ABI change. |
+| Applicable Rules | Execution, documentation, architecture and coding. |
+| Verification | Both CPU profiles, BIOS fallback, pages, alias and devices. Repeat Me overlays. Full cached x86 builds, stale control, units, checks and integrations. |
+| Expected Markers | One translation per failed byte, correct memory, repeatable large-copy gain. |
+| Asset Needs | Executor owns build/t106-s3, 4 GiB, one hour per job, ten minutes without progress, named logs and exit files. Use disposable copies and fresh overlays only. |
+| Reporting Requirements | Report XP intervals, code and test changes, paired timings and release proofs. |
+| Stop Conditions | No publication on regression or inconclusive large-copy results. |
+| Exit Criteria | Validate, publish, commit and push. Keep task open for owner review. |
+| Original Owner Request | 批准此项 |
+| Similar-Issue Sweep | Audit load, store, no-check aliases, A20, mapping failures, overlap and non-RAM dispatch. |
 
-[Windows Me measurements](../etc/evidence/softpc/m9-t106-s2-windows-me.md)
-support reviewing large linear RAM transfers. No production change.
+## Delivery
+
+S3 P1 delivered for owner review. Two full cached x86 builds, stale
+timestamp rejection, 185 units, 17 checks, 15 integrations and both
+publications passed. T106 and S3 remain open.
 
 ## Current Technical Baseline
 
-T105 closed through S6 P1 at 73415699. Effective XP baseline 622 sites and 3901 lines.
+T105 closed through S6 P1 at 73415699. T106 S3 P1 adds five sites
+and 76 lines to that effective XP baseline, reaching 627 sites and
+3977 lines. See [S3 measurements and verification](../etc/evidence/softpc/m9-t106-s3-sas.md).
 
 ## Recent M9 Closures
 

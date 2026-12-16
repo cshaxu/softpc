@@ -909,23 +909,53 @@ IFN2(LIN_ADDR, addr, IU32, val)
 }
 
 /*********** STRING OPS ***********/
+LOCAL IU8 bios_read_byte_fault IPT1(LIN_ADDR, linAddr);
+LOCAL void bios_write_byte_fault IPT2(LIN_ADDR, linAddr, IU8, value);
+
+LOCAL void sas_transfer IFN4(LIN_ADDR, addr, IU8 *, buffer, LIN_ADDR, len, IUM8, write)
+{
+	while (len) {
+		PHY_ADDR phys = addr;
+		IU32 count = 1;
+		IUM8 access = write | (getCPL() == 3 ? PG_U : PG_S) | (getVM() ? 4 : 0);
+
+		if (c_getPG() && !xtrn2phy(addr, access, &phys)) {
+			if (write)
+				bios_write_byte_fault(addr, *buffer);
+			else
+				*buffer = bios_read_byte_fault(addr);
+		} else {
+			phys &= SasWrapMask;
+			if (phys < Length_of_M_area && c_sas_memory_type(phys) == SAS_RAM &&
+			    (IHPE)buffer - (IHPE)Start_of_M_area >= Length_of_M_area) {
+				IU8 *ram = c_GetPhyAdd(phys);
+				count = 4096 - (phys & 4095);
+				if (count > len) count = len;
+				if (count > Length_of_M_area - phys) count = Length_of_M_area - phys;
+				if (write)
+					memcpy(ram, buffer, count);
+				else
+					memcpy(buffer, ram, count);
+			} else if (write)
+				phy_w8(phys, *buffer);
+			else
+				*buffer = phy_r8(phys);
+		}
+		addr += count;
+		buffer += count;
+		len -= count;
+	}
+}
+
+#line 940
 /* load a string from M */
 GLOBAL void c_sas_loads 
 IFN3(LIN_ADDR, src, IU8 *, dest, LIN_ADDR, len)
 {
-	/*
-	 * This is a linear address op, so we have to call the byte operation
-	 * lots of times.
-	 */
-
-	IU8 *destP;
-
-	for (destP = dest; destP < (dest + len); destP++) {
-		*destP = c_sas_hw_at(src);
-		src++;
-	}
+	sas_transfer(src, dest, len, PG_R);
 }
 
+#line 957
 GLOBAL void c_sas_loads_no_check
 IFN3(LIN_ADDR, src, IU8 *, dest, LIN_ADDR, len)
 {
@@ -936,23 +966,10 @@ IFN3(LIN_ADDR, src, IU8 *, dest, LIN_ADDR, len)
 GLOBAL void c_sas_stores 
 IFN3(LIN_ADDR, dest, IU8 *, src, LIN_ADDR, len)
 {
-	/*
-	 * This is a linear address op, so we have to call the byte operation
-	 * lots of times.
-	 */
-
-	IU8 *srcP;
-	LIN_ADDR savedDest;
-
-	sub_note_trace3(SAS_VERBOSE, "c_sas_stores dest=%x, src=%x, len=%d\n", dest, src, len);
-
-	savedDest = dest;
-	for (srcP = src; srcP < (src + len); srcP++) {
-		c_sas_store(dest, *srcP);
-		dest++;
-	}
+	sas_transfer(dest, src, len, PG_W);
 }
 
+#line 984
 GLOBAL void c_sas_stores_no_check
 IFN3(LIN_ADDR, dest, IU8 *, src, LIN_ADDR, len)
 {
@@ -1566,6 +1583,12 @@ bios_read_byte IFN1(LIN_ADDR, linAddr)
 		return(phy_r8(phyAddr));
 	}
 
+	return bios_read_byte_fault(linAddr);
+}
+
+LOCAL IU8 bios_read_byte_fault IFN1(LIN_ADDR, linAddr)
+{
+#line 1599
 	/* Handle Address Mapping Failure... */
 
 	if(getPE() && !getVM())
@@ -1759,6 +1782,12 @@ bios_write_byte IFN2(LIN_ADDR, linAddr, IU8, value)
 		return;
 	}
 	
+	bios_write_byte_fault(linAddr, value);
+}
+
+LOCAL void bios_write_byte_fault IFN2(LIN_ADDR, linAddr, IU8, value)
+{
+#line 1792
 	/* Handle Address Mapping Failure... */
 
 	if(getPE() && !getVM())

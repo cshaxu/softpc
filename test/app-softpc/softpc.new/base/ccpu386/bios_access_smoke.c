@@ -29,7 +29,7 @@ IBOOL __wrap_xtrn2phy(IU32 address, IUM8 access, IU32 *physical)
         return FALSE;
     }
     IBOOL result = __real_xtrn2phy(address, access, physical);
-    if (probing && address == 0x400100) {
+    if (probing && address >= 0x400100 && address < 0x400104) {
         ++translations; requested = access; mapped = result;
     }
     return result;
@@ -86,6 +86,45 @@ static unsigned verify_fallback_width(void)
     return failures;
 }
 
+static void verify_linear_pages(IU32 *pages)
+{
+    IU8 source[4098], copy[4098];
+    for (unsigned i = 0; i < sizeof(source); ++i)
+        source[i] = (IU8)(i ^ (i >> 8));
+    pages[0x201] = 0x220007;
+    flush_tlb();
+    sas_stores(0x200fff, source, sizeof(source));
+    assert(*c_GetPhyAdd(0x200fff) == source[0]);
+    assert(*c_GetPhyAdd(0x202000) == source[4097]);
+    for (unsigned i = 0; i < 4096; ++i)
+        assert(c_GetPhyAdd(0x220000)[i] == source[i + 1]);
+
+    sas_connect_memory(0x220000, 0x220fff, SAS_ROM);
+    lib_memory_set(copy, 0xea, sizeof(copy));
+    sas_stores(0x200fff, copy, sizeof(copy));
+    sas_loads(0x200fff, copy, sizeof(copy));
+    assert(copy[0] == 0xea && copy[4097] == 0xea);
+    for (unsigned i = 1; i <= 4096; ++i) assert(copy[i] == source[i]);
+    sas_connect_memory(0x220000, 0x220fff, SAS_RAM);
+    pages[0x201] = 0x201007;
+    flush_tlb();
+}
+
+static void verify_linear_aliases(void)
+{
+    IU8 *ram = c_GetPhyAdd(0x8200);
+    sas_enable_20_bit_wrapping();
+    /* XP copies forward. Each byte sees the previous byte's write. */
+    lib_memory_set(ram, 0, 64);
+    ram[0] = 0x5a;
+    sas_stores(0x108201, ram, 63);
+    for (unsigned i = 1; i < 64; ++i) assert(ram[i] == 0x5a);
+    ram[0] = 0xa5;
+    sas_loads(0x108200, ram + 1, 63);
+    for (unsigned i = 1; i < 64; ++i) assert(ram[i] == 0xa5);
+    sas_disable_20_bit_wrapping();
+}
+
 int main(void)
 {
     softpc_machine_options options = { "bios-access.img", NULL };
@@ -97,7 +136,7 @@ int main(void)
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     original_cr0 = c_getCR0(); original_flags = c_getEFLAGS();
-    sas_disable_20_bit_wrapping();
+    verify_linear_aliases();
     directory = (IU32 *)c_GetPhyAdd(0x300000);
     pages = (IU32 *)c_GetPhyAdd(0x301000);
     target = (IU32 *)c_GetPhyAdd(0x302000);
@@ -107,13 +146,16 @@ int main(void)
     directory[0] = 0x301007;
     c_setCR3(0x300000);
     c_setCR0(original_cr0 | 0x80000001ul);
+    verify_linear_pages(pages);
     for (state = 0; state < 5; ++state)
     for (page = 0; page < 4; ++page)
     for (write = 0; write < 2; ++write)
-    for (width = 1; width <= 4; width *= 2) {
+    for (width = 1; width <= 4; ++width) {
         unsigned cpl = state == 4 ? 3 : state;
         unsigned user = page >> 1, writable = page & 1;
         int allowed = cpl < 3 || (user && (!write || writable));
+        /* Width three exercises the string API alongside scalar widths. */
+        int accesses = width == 3 && !allowed ? 3 : 1;
         IU32 result = 0, mask = width == 4 ? 0xfffffffful : (1ul << (width * 8)) - 1;
         IU8 *data = c_GetPhyAdd(0x200100);
         directory[1] = 0x302001 | (user << 2) | (writable << 1);
@@ -124,7 +166,11 @@ int main(void)
         c_setCPL((ISM32)cpl);
         lib_memory_set(data, 0x5a, 4);
         translations = fallback = 0; probing = 1;
-        if (write) {
+        if (width == 3) {
+            IU8 src[] = { 0xa5, 0xa5, 0xa5 };
+            if (write) sas_stores(0x400100, src, sizeof(src));
+            else sas_loads(0x400100, (IU8 *)&result, sizeof(src));
+        } else if (write) {
             if (width == 1) sas_store(0x400100, 0xa5);
             else if (width == 2) sas_storew(0x400100, 0xa5a5);
             else sas_storedw(0x400100, 0xa5a5a5a5);
@@ -132,14 +178,15 @@ int main(void)
             result = read_width(0x400100, width);
         }
         probing = 0; ++cases;
-        if (translations != 1 || requested != (write | (cpl == 3 ? 2 : 0) |
+        if (translations != accesses || requested != (write | (cpl == 3 ? 2 : 0) |
             (state == 4 ? 4 : 0)) || mapped != allowed ||
-            fallback != (state == 4 && !allowed) ||
+            fallback != (state == 4 && !allowed ? accesses : 0) ||
             (!write && allowed && result != (0x5a5a5a5aul & mask)) ||
             (write && data[0] != (allowed ? 0xa5 : 0x5a))) {
             ++failures;
-            fprintf(stderr, "BIOS access state=%u page=%u write=%u width=%u request=%u mapped=%d fallback=%d\n",
-                state, page, write, width, requested, mapped, fallback);
+            fprintf(stderr, "BIOS access state=%u page=%u write=%u width=%u request=%u "
+                "mapped=%d translations=%d fallback=%d\n",
+                state, page, write, width, requested, mapped, translations, fallback);
         }
     }
     c_setVM(0); c_setCPL(0); c_setEFLAGS(original_flags); c_setCR0(original_cr0);
