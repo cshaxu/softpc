@@ -758,9 +758,19 @@ static void check_paint(const painter_probe *p, unsigned char *guard,
     int expected_h)
 {
     int dx, dy;
+    long left, top, right, bottom;
     lib_size size = (lib_size)sc.PC_W_Width * sc.PC_W_Height;
     lib_memory_set(guard, 0xa5, size + 32u);
+    (void)softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom);
     p->paint(offset, x, y, width, height);
+    if (p->paint == nt_vga_med_graph_std) {
+        int dirty = softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom);
+        assert(dirty == (expected_w > 0 && expected_h > 0));
+        if (dirty) {
+            assert(left == x * 8 && top == y * 2);
+            assert(right == left + expected_w * 8 - 1 && bottom == top + expected_h * 2 - 1);
+        }
+    }
     for (dy = 0; dy < sc.PC_W_Height; ++dy)
         for (dx = 0; dx < sc.PC_W_Width; ++dx) {
             int inside = expected_w > 0 && expected_h > 0 &&
@@ -800,12 +810,21 @@ static void verify_painter_bounds(void)
         int x = (sc.PC_W_Width - p->width_pixels) / p->x_pixels;
         int y = sc.PC_W_Height / p->y_pixels - 1;
         int capacity = 4 * EGA_PLANE_SIZE / p->source_group;
-        /* These VGA producers supply bounded rectangles and split rows at
-           the plane boundary; INT_MAX dimensions bypass that contract. */
+        /* Use bounded requests for the doubled VGA modes. */
         int extent = p->paint == nt_vga_graph_std ||
             p->paint == nt_vga_med_graph_std ? 2 : INT_MAX;
         if (p->paint == nt_vga_med_graph_std) {
             int saved_height = sc.PC_W_Height;
+            int pitch = get_offset_per_line();
+            set_offset_per_line(sc.PC_W_Width / 8);
+            check_paint(p, guard, 0, 0, 0, x + 1, y + 1, x + 1, y + 1);
+            set_offset_per_line(0);
+            check_paint(p, guard, 0, 0, 0, 1, 1, 0, 0);
+            set_offset_per_line(1024);
+            check_paint(p, guard, capacity - 1, 0, 0, 1, 1, 1, 1);
+            check_paint(p, guard, capacity - 1025, 3, 4, 2, 2, 2, 1);
+            check_paint(p, guard, capacity - 1, 0, 0, 2, 2, 1, 1);
+            set_offset_per_line(pitch);
             sc.PC_W_Height = 399;
             check_paint(p, guard, 0, 0, 198, 1, 2, 1, 1);
             check_paint(p, guard, 0, 0, 199, 1, 1, 0, 0);
@@ -823,8 +842,7 @@ static void verify_painter_bounds(void)
             continue;
         }
         check_paint(p, guard, INT_MAX, 0, 0, 1, 1, 0, 0);
-        check_paint(p, guard, capacity - 1, 8, 2,
-            p->paint == nt_vga_med_graph_std ? 1 : 2, 2, 1, 1);
+        check_paint(p, guard, capacity - 1, 8, 2, 2, 2, 1, 1);
         check_paint(p, guard, capacity, 0, 0, 1, 1, 0, 0);
     }
     sc.ConsoleBufInfo.lpBitMap = saved;

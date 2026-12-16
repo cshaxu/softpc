@@ -440,9 +440,9 @@ void nt_vga_med_graph_std(int offset, int screen_x, int screen_y,
         return;
     }
 
+    width = min(width, EGA_PLANE_SIZE - offset);
     height = min(height, sc.PC_W_Height / 2 - screen_y);
-    if (width <= 0 || height <= 0 || offset >= EGA_PLANE_SIZE ||
-        get_offset_per_line() <= 0)
+    if (width <= 0 || height <= 0 || get_offset_per_line() <= 0)
         return;
 #line 439
     /* This mode doubles vertically so, multiply vertical parameters by 2. */
