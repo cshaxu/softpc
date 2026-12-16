@@ -83,6 +83,7 @@ lib_status vm_create(const vm_options *options, vm_driver **out_driver)
     machine_options.serial_output_path = options->serial_output_path;
     machine_options.printer_output_path = options->printer_output_path;
     machine_options.memory_bytes = options->memory_bytes;
+    machine_options.sb_resources = options->sb_resources;
     machine_options.floppy_mode = options->floppy_mode;
     machine_options.hard_disk_mode = options->hard_disk_mode;
     if (options->floppy_mode > LIB_STORAGE_MEDIUM_OVERLAY ||

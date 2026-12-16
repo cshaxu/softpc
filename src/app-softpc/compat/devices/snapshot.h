@@ -372,7 +372,7 @@ typedef struct softpc_device_sb_dsp_state {
 } softpc_device_sb_dsp_state;
 
 typedef struct softpc_device_sb_state {
-    uint8_t mpu_present, mpu_mode, mpu_input;
+    uint8_t resources, mpu_mode, mpu_input;
     softpc_device_sb_mixer_state mixer;
     softpc_device_sb_fm_state fm;
     softpc_device_sb_midi_state midi;

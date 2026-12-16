@@ -27,6 +27,7 @@ lib_status softpc_product_compose_machine(const app_startup_config *config,
     options.floppy_mode = config->floppy_mode;
     options.hard_disk_mode = config->hard_disk_mode;
     options.memory_bytes = config->memory_bytes;
+    options.sb_resources = config->sb_resources;
     options.serial_output_path = optional_path(config->serial_output_path);
     options.printer_output_path = optional_path(config->printer_output_path);
     status = vm_create(&options, &driver);

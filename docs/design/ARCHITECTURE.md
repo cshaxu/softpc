@@ -149,8 +149,14 @@ EOI hook from auto mode, activity from the open output rate and
 position eligibility from the captured block length. It stores command
 bytes and words at guest width. The quick queue supplies delayed IRQ
 handles and the DSP completion handle. A successful machine reset
-attaches the sound card. Restore checks the optional MPU port against
-the saved configuration before stopping audio.
+attaches the sound card. Product passes the [selected resources](UI.md#sound-blaster-resources)
+through the VM and machine options once. The original SB initialization
+decodes that configuration on every reset. DSP, mixer and FM aliases
+use the selected base. The controller samples the DSP on the low byte
+of the selected channel's address or count. Restore checks the saved
+resource byte before stopping audio. Bit zero records MPU presence as
+before. Bits 1, 2 and 3 select 240h, IRQ7 and DMA3 respectively.
+Default snapshots keep their original layout and values.
 Restore rebuilds the IRQ mask and cancels the saved completion before
 playback rearms from consumed samples. HDD restore
 derives both byte strides from guest heads and sectors per track.

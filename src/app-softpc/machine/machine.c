@@ -4,6 +4,7 @@
 #include "compat/ccpu/abi.h"
 #include "compat/platform.h"
 #include "compat/sb_midi.h"
+#include "compat/sb_resources.h"
 #include "compat/dib_surface.h"
 #include "compat/media_snapshot.h"
 #include "lib/storage/medium_interface.h"
@@ -93,6 +94,7 @@ softpc_machine_result softpc_machine_create(const softpc_machine_options *option
     if (machine == NULL) return SOFTPC_MACHINE_IO_ERROR;
     machine->memory_bytes = options->memory_bytes ? options->memory_bytes : SOFTPC_FIXED_RAM_BYTES;
     if (machine->memory_bytes < SOFTPC_MINIMUM_RAM_BYTES ||
+        !softpc_host_configure_sb(options->sb_resources) ||
         !configure_medium(&machine->floppy, options->floppy_path, options->floppy_mode) ||
         !configure_medium(&machine->hard_disk, options->hard_disk_path, options->hard_disk_mode) ||
         !softpc_host_com_set_output_path(0, options->serial_output_path) ||

@@ -5,6 +5,7 @@
 
 #include "sndblst.h"
 #include "nt_sb.h"
+#include "compat/sb_resources.h"
 #include "compat/ccpu/lifecycle.h"
 #include <stdio.h>
 
@@ -68,11 +69,20 @@ BOOL InitDevices(VOID);
 extern IBOOL bExitDMAThread;
 extern BYTE AdlibRegister, Status;
 static lib_status MidiStatus;
+static lib_u8 SbResources;
+
+int softpc_host_configure_sb(lib_u8 resources)
+{
+    if (bSBAttached || (resources & ~(SOFTPC_SB_240 | SOFTPC_SB_IRQ7 | SOFTPC_SB_DMA3)))
+        return FALSE;
+    SbResources = resources;
+    return TRUE;
+}
 
 int softpc_device_snapshot_capture_sb(softpc_device_sb_state *state)
 {
     if (SbGetStatus() != LIB_STATUS_OK) return FALSE;
-    state->mpu_present = MpuBasePort != 0;
+    state->resources = SbResources | (MpuBasePort != 0);
     state->mpu_mode = MpuMode;
     state->mpu_input = MpuInData;
     softpc_device_snapshot_capture_sb_mixer(&state->mixer);
@@ -84,7 +94,8 @@ int softpc_device_snapshot_capture_sb(softpc_device_sb_state *state)
 
 int softpc_device_snapshot_prepare_sb(const softpc_device_sb_state *state)
 {
-    if (state->mpu_present != (MpuBasePort != 0) || state->mpu_mode > MPU_UART_MODE)
+    if (state->resources != (SbResources | (MpuBasePort != 0)) ||
+        state->mpu_mode > MPU_UART_MODE)
         return FALSE;
 
     StopDspTransfer(TRUE);
@@ -141,9 +152,6 @@ void SbSetRunning(IBOOL running)
     if (!running && MidiStatus != LIB_STATUS_OK) MidiResult(softpc_sb_midi_close());
 }
 
-static const IU16 SbPorts[] = { 0x224, 0x225, 0x226, 0x228, 0x229,
-    0x22a, 0x22c, 0x22e, ADLIB_REGISTER_SELECT_PORT, ADLIB_DATA_PORT };
-
 BOOL
 SbInitialize(
     void
@@ -171,12 +179,6 @@ Return Value:
     lib_status status;
     if (bSBAttached) return SbGetStatus() == LIB_STATUS_OK;
 
-    for (i = 0; i < sizeof(SbPorts) / sizeof(SbPorts[0]); ++i) {
-        IU16 port = SbPorts[i];
-        if (Ios_in_adapter_table[port] != EMPTY_ADAPTOR ||
-            Ios_out_adapter_table[port] != EMPTY_ADAPTOR) return FALSE;
-    }
-
     //
     // Get Io addresses and hook them
     //
@@ -184,7 +186,16 @@ Return Value:
     if (InitializeIoAddresses() == FALSE) {
         return FALSE;
     }
-    MpuBasePort = 0;
+    const IU16 SbPorts[] = {
+        BasePort + 4, BasePort + 5, BasePort + 6, BasePort + 8, BasePort + 9,
+        BasePort + 10, BasePort + 12, BasePort + 14, ADLIB_REGISTER_SELECT_PORT, ADLIB_DATA_PORT
+    };
+    for (i = 0; i < sizeof(SbPorts) / sizeof(SbPorts[0]); ++i) {
+        IU16 port = SbPorts[i];
+        if (Ios_in_adapter_table[port] != EMPTY_ADAPTOR ||
+            Ios_out_adapter_table[port] != EMPTY_ADAPTOR) return FALSE;
+    }
+
     PrepareWaveInitialization();
     bExitDMAThread = TRUE;
     ResetAll();
@@ -276,10 +287,10 @@ Return Value:
     // So, here we simply use the default value.
     //
 
-    BasePort = 0x220;
-    MpuBasePort = MPU401_DATA_PORT;
-    SbInterrupt = VSB_INTERRUPT;
-    SbDmaChannel = VSB_DMA_CHANNEL;
+    BasePort = SbResources & SOFTPC_SB_240 ? 0x240 : 0x220;
+    MpuBasePort = 0;
+    SbInterrupt = SbResources & SOFTPC_SB_IRQ7 ? 7 : VSB_INTERRUPT;
+    SbDmaChannel = SbResources & SOFTPC_SB_DMA3 ? 3 : VSB_DMA_CHANNEL;
 
     return TRUE;
 }

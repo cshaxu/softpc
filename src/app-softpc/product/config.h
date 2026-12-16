@@ -17,6 +17,7 @@ typedef struct app_startup_config {
     int console_control;
     lib_storage_medium_mode floppy_mode;
     lib_storage_medium_mode hard_disk_mode;
+    lib_u8 sb_resources;
 } app_startup_config;
 
 int app_get_config_path(char *path);

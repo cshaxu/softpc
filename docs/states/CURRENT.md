@@ -2,40 +2,40 @@
 
 ## Current Work
 
-M9 T106 S3 implements the [measured linear RAM transfer](../history/M9-T106-S2-measurement.md).
+M9 T106 S4 Sound Blaster DMA and resource selection follows [closed S3](../history/M9-T106-S3-sas.md).
 
-## M9 T106 S3 Packet
+## M9 T106 S4 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved the S2 large-copy recommendation. |
-| Objective | Batch linear SAS RAM transfers within each mapped page and retain XP byte semantics. |
-| Non-goals | No physical block, controller, rendering, host service, guest image or peer changes. |
-| Reference Baseline | d8aff7da, XP SP1 a2f6d7c93. |
-| Candidate Proposal | [Peer mirror review](../proposals/m9-peer-mirror-review.md) |
-| Files And ABI Surface | ccpusas4.c, BIOS access tests, reviewed digest, evidence and x86 publications. No public ABI change. |
-| Applicable Rules | Execution, documentation, architecture and coding. |
-| Verification | Both CPU profiles, BIOS fallback, pages, alias and devices. Repeat Me overlays. Full cached x86 builds, stale control, units, checks and integrations. |
-| Expected Markers | One translation per failed byte, correct memory, repeatable large-copy gain. |
-| Asset Needs | Executor owns build/t106-s3, 4 GiB, one hour per job, ten minutes without progress, named logs and exit files. Use disposable copies and fresh overlays only. |
-| Reporting Requirements | Report XP intervals, code and test changes, paired timings and release proofs. |
-| Stop Conditions | No publication on regression or inconclusive large-copy results. |
-| Exit Criteria | Validate, publish, commit and push. Keep task open for owner review. |
-| Original Owner Request | 批准此项 |
-| Similar-Issue Sweep | Audit load, store, no-check aliases, A20, mapping failures, overlap and non-RAM dispatch. |
+| Admission And Approval | Owner closed S3 and admitted S4 implementation and verification. |
+| Objective | Decode the byte count port by channel and select the eight requested SB profiles at machine creation. |
+| Non-goals | No hot reconfiguration, guest environment editing, peer dependency or XP reinitialization service. |
+| Reference Baseline | eace188c, XP SP1 a2f6d7c93, read-only peer 2992a3131. |
+| Candidate Proposal | Owner request below, following [peer review](../proposals/m9-peer-mirror-review.md). |
+| Files And ABI Surface | Product INI to machine options to original SB attachment, device archive identity, at_dma.c, tests, ledger and x86 publications. |
+| Applicable Rules | Execution, architecture, coding and documentation. |
+| Verification | D0–3 controller tests, independent DOS D1/D3, old count negative control, reset, collisions and snapshot identity. Full cached builds, stale control, units, checks and integrations. |
+| Expected Markers | Intermediate address and count progress independently and completion IRQ on chosen line. |
+| Asset Needs | Executor owns build/t106-s4, 2 GiB, one hour per job, ten minutes without progress, named logs and exits. Disposable DOS copies only. |
+| Reporting Requirements | Explain IRQ sharing and guest BLASTER, XP deltas, DOS evidence and delivery. |
+| Stop Conditions | No publication on default regression, missing playback evidence or resource misrouting. |
+| Exit Criteria | Validate, publish, commit, push and leave S4 open for review. |
+| Original Owner Request | 收口s3 准入s4。请在 SoftPC 当前任务体系中准入 Sound Blaster DMA 兼容性修复及硬件资源动态配置任务。请先审计现状、规划实施范围和预计代码规模，然后按 SoftPC 自身执行规范完成任务。 |
+| Similar-Issue Sweep | Audit both DMA controllers, port registration and release, DSP progress, PIC, EOI, MPU, printer and restore. |
 
 ## Delivery
 
-S3 P1 delivered for owner review. Two full cached x86 builds, stale
-timestamp rejection, 185 units, 17 checks, 15 integrations and both
-publications passed. T106 and S3 remain open.
+S4 P1 is ready for owner review. Eleven DOS comparisons, two cached
+x86 builds, stale timestamp rejection, 185 units, 17 checks and 15
+integrations passed. Both x86 publications match. S4 and T106 remain open.
 
 ## Current Technical Baseline
 
-T105 closed through S6 P1 at 73415699. T106 S3 P1 adds five sites
-and 76 lines to that effective XP baseline, reaching 627 sites and
-3977 lines. See [S3 measurements and verification](../etc/evidence/softpc/m9-t106-s3-sas.md).
+S3 closed at eace188c with 627 effective XP sites and 3977 lines.
+The [S4 resource and DMA audit](../etc/evidence/softpc/m9-t106-s4-sb.md)
+records 630 sites and 3996 lines. Default A220 I5 D1 remains unchanged.
 
 ## Recent M9 Closures
 

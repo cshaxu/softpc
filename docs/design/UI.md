@@ -6,6 +6,26 @@
 not accept command-line arguments. Startup opens the monitor console and does
 not automatically run the guest.
 
+### Sound Blaster resources
+
+The following optional INI settings show the defaults. Each can
+change independently. Restart SoftPC to select a different profile.
+
+```ini
+sb_port=220
+sb_irq=5
+sb_dma=1
+```
+
+The base port is hexadecimal without a prefix (220 or 240). IRQ accepts
+5 or 7 and byte DMA accepts 1 or 3. Set the guest driver to match.
+For example, with 240, 7 and 3 use `SET BLASTER=A240 I7 D3 T3` in DOS.
+The DOS variable tells applications where to find the card. Changing
+it cannot move the virtual hardware. AdLib stays at 388h and the optional
+MPU at 330h. Avoid IRQ7 when the guest enables LPT interrupt delivery
+or assigns that line to a MIDI driver. Use the original resource
+settings when loading a snapshot.
+
 ## Monitor
 
 The monitor owns human-facing commands, not machine state. It presents a

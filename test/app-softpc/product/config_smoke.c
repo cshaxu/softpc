@@ -1,5 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "product/config.h"
+#include "compat/sb_resources.h"
 #include "lib/storage/file_interface.h"
 #include "lib/base/process_interface.h"
 #include <assert.h>
@@ -37,6 +38,23 @@ int main(void)
     assert(app_load_startup_config("unused", &config));
     assert(lib_text_compare(config.floppy_path, "disk.img") == 0);
     assert(config.memory_bytes == 32u * 1024u * 1024u);
+    assert(config.sb_resources == 0);
+    input = "sb_port=240\n";
+    assert(app_load_startup_config(path, &config) && config.sb_resources == SOFTPC_SB_240);
+    input = "sb_irq=7\n";
+    assert(app_load_startup_config(path, &config));
+    assert(config.sb_resources == (SOFTPC_SB_240 | SOFTPC_SB_IRQ7));
+    input = "sb_dma=3\n";
+    assert(app_load_startup_config(path, &config));
+    assert(config.sb_resources == (SOFTPC_SB_240 | SOFTPC_SB_IRQ7 | SOFTPC_SB_DMA3));
+    input = "sb_port=220\nsb_irq=5\nsb_dma=1\n";
+    assert(app_load_startup_config(path, &config) && config.sb_resources == 0);
+    input = "sb_port=260\n";
+    assert(!app_load_startup_config(path, &config));
+    input = "sb_irq=9\n";
+    assert(!app_load_startup_config(path, &config));
+    input = "sb_dma=2\n";
+    assert(!app_load_startup_config(path, &config));
     assert(config.presentation == EMULATOR_SESSION_DISPLAY_WINDOW);
     assert(config.console_control == 0);
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_READONLY);

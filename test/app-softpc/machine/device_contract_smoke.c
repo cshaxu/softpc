@@ -1,5 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "compat/sb_pcm.h"
+#include "compat/sb_resources.h"
 #include "compat/sb_midi.h"
 #include "compat/platform.h"
 #include "compat/ccpu/abi.h"
@@ -781,7 +782,7 @@ static void verify_sb_ports(softpc_machine *machine)
     unsigned i;
     softpc_device_sb_state saved;
     outb(0x331, MPU_PASSTHROUGH_MODE);
-    assert(softpc_device_snapshot_capture_sb(&saved) && saved.mpu_present);
+    assert(softpc_device_snapshot_capture_sb(&saved) && saved.resources == 1);
     assert(saved.mpu_input == 0xfe);
     assert(SbTerminate()); /* Machine reset installed the production device. */
     io_connect_port(0x330, DMA_ADAPTOR, IO_READ_WRITE);
@@ -802,7 +803,7 @@ static void verify_sb_ports(softpc_machine *machine)
     assert(Ios_in_adapter_table[0x330] == EMPTY_ADAPTOR);
     assert(Ios_in_adapter_table[0x331] == EMPTY_ADAPTOR && !sb_midi_opened);
     assert(!softpc_device_snapshot_prepare_sb(&saved));
-    assert(softpc_device_snapshot_capture_sb(&saved) && !saved.mpu_present);
+    assert(softpc_device_snapshot_capture_sb(&saved) && saved.resources == 0);
     assert(SbTerminate());
     sb_midi_open_status = LIB_STATUS_OK;
     for (i = 0; i < sizeof(ports) / sizeof(ports[0]); ++i) {
@@ -1493,13 +1494,14 @@ static void verify_sb_completion(void)
 
 static void verify_sb_dma_read_ports(void)
 {
-    const unsigned channel = SbDmaChannel;
-    unsigned decrement, count, paused;
+    unsigned channel, decrement, count, paused;
     half_word low, high;
+    for (channel = 0; channel < 4; ++channel)
     for (paused = 0; paused != 2; ++paused)
     for (decrement = 0; decrement != 2; ++decrement)
     for (count = 0; count != 2; ++count) {
         io_addr port = (io_addr)(channel * 2 + count);
+        SbDmaChannel = (IU16)channel;
         PrepareWaveInitialization();
         outb(0x0c, 0); dma_word((io_addr)(channel * 2), 0x12f0);
         dma_word((io_addr)(channel * 2 + 1), 0x1000);
@@ -1522,8 +1524,11 @@ static void verify_sb_dma_read_ports(void)
         }
         assert(((unsigned)high * 256 + low) ==
             (count ? 0x0fc0u : decrement ? 0x12b0u : 0x1330u));
-        /* Another channel and the word-wide controller must not sample SB. */
-        outb(0x0c, 0); inb(0, &low); inb(0, &high);
+        /* Other channels and the word-wide controller must not sample SB. */
+        for (io_addr other = 0; other < 8; ++other) {
+            if (other / 2 == channel) continue;
+            outb(0x0c, 0); inb(other, &low); inb(other, &high);
+        }
         outb(0xd8, 0); inb(0xc4, &low); inb(0xc4, &high);
         assert(DspNumberDmaQueries == 1);
         StopDspTransfer(TRUE);
@@ -2390,6 +2395,32 @@ int main(int argc, char **argv)
         verify_disk(machine);
     }
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    if (lib_text_compare(argv[1], "sb-dma") == 0) {
+        softpc_device_sb_state saved;
+        options.sb_resources = 1; /* The MPU presence bit belongs to the archive. */
+        assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_INVALID_ARGUMENT);
+        options.sb_resources = SOFTPC_SB_240 | SOFTPC_SB_IRQ7 | SOFTPC_SB_DMA3;
+        assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+        for (int reset = 0; reset < 2; ++reset) {
+            assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+            assert(!softpc_host_configure_sb(0));
+            assert(SbInterrupt == 7 && SbDmaChannel == 3);
+            assert(Ios_in_adapter_table[0x22a] == EMPTY_ADAPTOR);
+            assert(Ios_out_adapter_table[0x24c] == SNDBLST_ADAPTER);
+            assert(Ios_in_adapter_table[0x388] == SNDBLST_ADAPTER);
+            assert(softpc_device_snapshot_capture_sb(&saved));
+            assert(saved.resources == (options.sb_resources | 1));
+            for (unsigned flag = SOFTPC_SB_240; flag <= SOFTPC_SB_DMA3; flag *= 2) {
+                saved.resources ^= flag;
+                assert(!softpc_device_snapshot_prepare_sb(&saved));
+                saved.resources ^= flag;
+            }
+            assert(softpc_device_snapshot_prepare_sb(&saved));
+            assert(softpc_device_snapshot_restore_sb(&saved));
+        }
+        assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+        assert(Ios_out_adapter_table[0x24c] == EMPTY_ADAPTOR);
+    }
     assert(softpc_test_remove_image(path));
     puts("App SoftPC device contract: OK");
     return 0;

@@ -28,6 +28,7 @@ typedef struct softpc_machine_options {
        contracts. NULL retains their bounded virtual sinks. */
     const char *serial_output_path;
     const char *printer_output_path;
+    lib_u8 sb_resources;
 } softpc_machine_options;
 
 softpc_machine_result softpc_machine_create(const softpc_machine_options *options,

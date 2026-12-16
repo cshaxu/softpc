@@ -14,6 +14,7 @@ typedef struct vm_options {
     lib_u32 memory_bytes;
     lib_storage_medium_mode floppy_mode;
     lib_storage_medium_mode hard_disk_mode;
+    lib_u8 sb_resources;
 } vm_options;
 
 /* Composition creates the process's one concrete backend and injects its driver.

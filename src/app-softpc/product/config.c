@@ -1,5 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "config.h"
+#include "compat/sb_resources.h"
 #include "lib/base/process_interface.h"
 #include "lib/storage/file_interface.h"
 
@@ -87,6 +88,15 @@ int app_resolve_image_path(char *path, const char *config_path)
     return 1;
 }
 
+static int app_sb_setting(lib_u8 *resources, const char *value, const char *standard,
+    const char *alternate, lib_u8 flag)
+{
+    if (lib_text_compare(value, standard) == 0) *resources &= (lib_u8)~flag;
+    else if (lib_text_compare(value, alternate) == 0) *resources |= flag;
+    else return 0;
+    return 1;
+}
+
 static int app_apply_setting(app_startup_config *config, char *line)
 {
     char *comment = app_find_comment(line);
@@ -110,6 +120,12 @@ static int app_apply_setting(app_startup_config *config, char *line)
         return app_parse_media_mode(value, &config->floppy_mode);
     if (lib_text_compare(key, "hard_disk_mode") == 0)
         return app_parse_media_mode(value, &config->hard_disk_mode);
+    if (lib_text_compare(key, "sb_port") == 0)
+        return app_sb_setting(&config->sb_resources, value, "220", "240", SOFTPC_SB_240);
+    if (lib_text_compare(key, "sb_irq") == 0)
+        return app_sb_setting(&config->sb_resources, value, "5", "7", SOFTPC_SB_IRQ7);
+    if (lib_text_compare(key, "sb_dma") == 0)
+        return app_sb_setting(&config->sb_resources, value, "1", "3", SOFTPC_SB_DMA3);
     if (lib_text_compare(key, "memory_mb") == 0) {
         char *end;
         unsigned long mib = strtoul(value, &end, 10);

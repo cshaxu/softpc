@@ -210,7 +210,7 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
         case    DMA_CH1_COUNT:
         case    DMA_CH2_COUNT:
         case    DMA_CH3_COUNT:
-                if (port == (SbDmaChannel + 2) && dcp->first_last == 0) {
+                if ((port-DMA_CH0_COUNT)/2 == SbDmaChannel && dcp->first_last == 0) {
                     SbGetDMAPosition();
                 }
 #if defined(NEC_98)
