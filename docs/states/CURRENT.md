@@ -2,30 +2,31 @@
 
 ## Current Work
 
-M9 T106 S1 compares the standalone and NTVDM64 mirrors.
+M9 T106 S2 measures Windows Me workloads after the [S1 investigation](../history/M9-T106-S1-review.md).
 
-## M9 T106 S1 Packet
+## M9 T106 S2 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New |
-| Admission And Approval | Owner admitted T106 for investigation. |
-| Objective | Identify supported XP restorations, performance and functional imports. |
-| Non-goals | No code, build, publication, configuration, media or peer edits. |
-| Reference Baseline | SoftPC 540adadc, NTVDM64 4ea64aacf working tree and XP SP1 a2f6d7c93. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admitted isolated performance validation only. |
+| Objective | Compare XP SAS loops with page copies for Windows Me startup, file copy and folder use. |
+| Non-goals | No product edits, guest source media writes, publication or peer changes. |
+| Reference Baseline | aa91c3f3, XP a2f6d7c93, NTVDM64 aff24b38a. |
 | Candidate Proposal | [Peer mirror review](../proposals/m9-peer-mirror-review.md) |
-| Files And ABI Surface | Documentation only. Inspect physical mirrors and template inputs. |
-| Applicable Rules | Execution and documentation governance. |
-| Verification | Check path identities, shared arms, template and renderer identity, production callers, peer evidence and documentation gate. No runnable change. |
-| Expected Markers | Account for all 479 baseline inputs and any new intersection. |
-| Asset Needs | In-memory comparisons, no disposable files or external build inputs. |
-| Reporting Requirements | State limits of peer evidence and classify candidates by local receiver. |
-| Stop Conditions | Flag any untraceable baseline or moving source input before drawing conclusions. |
-| Exit Criteria | Deliver reviewed findings and leave T106 open for owner decision. |
-| Original Owner Request | 请你准入T106，调查一下你和NTVDM64之间镜像代码部分的差异。然后看看这些差异是否在对方那边已经有可以是直接消除的证据，或者有明确的性能优化值得你从对方导入的，或者有明确的这个功能改进是值得引入的。 |
-| Similar-Issue Sweep | Trace corresponding RAM, DMA, display and device dispatch in both trees. |
+| Files And ABI Surface | Documentation and disposable guest and machine probes. No ABI change. |
+| Applicable Rules | Execution, documentation, coding and architecture rules. |
+| Verification | Use an isolated x86 machine and identical overlays. Compare alternating trials and data checks. Documentation gate. Full regression before any future production adoption. |
+| Expected Markers | Guest completion milestones, wall time, transfer volume and sample variability. |
+| Asset Needs | Executor owns build/t106-s2, disposable disk copy and overlays, logs and exit files by probe name. 4 GiB, 60 minutes per job, 10 minutes without progress. |
+| Reporting Requirements | Report samples, medians and missing evidence separately. |
+| Stop Conditions | Reject invalid outputs or inconclusive speedups. |
+| Exit Criteria | Recommend adoption only with clear repeatable user-visible benefit. |
+| Original Owner Request | 对，准入S2。我的目标是你先验证好所有XP的性能，改善你的那些差异点位。要有实测证据，比如说启动Windows ME啊，比如说Windows ME里面进行文件复制操作，或者打开这个文件夹等等这种常用操作。你给我测一下这个性能是否有明显改善。如果没有的话，就不应该准入。 |
+| Similar-Issue Sweep | Separate linear SAS, physical transfers, device dispatch and PIO. |
 
-[S1 findings](../etc/evidence/softpc/m9-t106-s1-mirror.md) are ready for review.
+[Windows Me measurements](../etc/evidence/softpc/m9-t106-s2-windows-me.md)
+support reviewing large linear RAM transfers. No production change.
 
 ## Current Technical Baseline
 
