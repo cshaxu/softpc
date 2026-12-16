@@ -635,23 +635,6 @@ endforeach()
 if(NOT chain2_marker_count EQUAL 6)
     message(FATAL_ERROR "CHAIN2 marker ledger must contain six scalar entries")
 endif()
-# Continuations reached through same-file nested callers retain their activation.
-# XP tail returns are valid when callers no longer consume the local frame.
-foreach(record IN ITEMS
-    "sevid016.c:L21_1if_d"
-    "sevid017.c:L21_69if_d")
-    string(REPLACE ":" ";" fields "${record}")
-    list(GET fields 0 unit)
-    list(GET fields 1 labels)
-    string(REPLACE "," ";" labels "${labels}")
-    file(READ "${CVID_DIR}/${unit}" rules)
-    foreach(label IN LISTS labels)
-        if(NOT rules MATCHES "goto [ \t]*${label};" OR
-           rules MATCHES "returnValue[ \t]*=[ \t]*${label}\\(")
-            message(FATAL_ERROR "CHAIN2 continuation loses its local activation: ${unit}/${label}")
-        endif()
-    endforeach()
-endforeach()
 if(build_definition MATCHES "tests/")
     message(FATAL_ERROR "CMake retains a legacy tests/ source reference")
 endif()

@@ -2,43 +2,41 @@
 
 ## Current Work
 
-M9 T106 S4 Sound Blaster DMA and resource selection follows [closed S3](../history/M9-T106-S3-sas.md).
+M9 T106 S5 restores the two CHAIN2 terminal calls after [S4](../history/M9-T106-S4-sb.md).
 
-## M9 T106 S4 Packet
+## M9 T106 S5 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S3 and admitted S4. P2 aligns two at_dma.c line directives only. Owner request “好，批准S4追加P2，把这两组#line向NTVDM64看齐，不跑五件套”. |
-| Objective | Decode the byte count port by channel and select the eight requested SB profiles at machine creation. |
-| Non-goals | No hot reconfiguration, guest environment editing, peer dependency or XP reinitialization service. |
-| Reference Baseline | eace188c, XP SP1 a2f6d7c93, read-only peer 2992a3131. |
-| Candidate Proposal | Owner request below, following [peer review](../proposals/m9-peer-mirror-review.md). |
-| Files And ABI Surface | Product INI to machine options to original SB attachment, device archive identity, at_dma.c, tests, ledger and x86 publications. |
+| Admission And Approval | Owner closed S4 and admitted S5. Follow-up approved direct restoration and waived comparative performance experiments. |
+| Objective | Restore XP L21_69if_d then L21_1if_d using the local original templates. |
+| Non-goals | No four-way guest timing or instrumentation, bulk admission, frame, tail, renderer or peer edits. |
+| Reference Baseline | f35860f8 and fixed XP SP1 a2f6d7c93. NTVDM64 a90eb67ab is read-only context. |
+| Candidate Proposal | Owner request following [peer review](../proposals/m9-peer-mirror-review.md). |
+| Files And ABI Surface | Two new C-VID templates, current output hashes, obsolete goto check and x86 publications. No ABI change. |
 | Applicable Rules | Execution, architecture, coding and documentation. |
-| Verification | P1 covered D0–3, DOS D1/D3, reset, collisions, snapshots and full delivery. P2 checks both CPU preprocessors, XP source locations, peer diff and ledger only. |
-| Expected Markers | Intermediate address and count progress independently and completion IRQ on chosen line. |
-| Asset Needs | Executor owns build/t106-s4, 2 GiB, one hour per job, ten minutes without progress, named logs and exits. Disposable DOS copies only. |
-| Reporting Requirements | Explain IRQ sharing and guest BLASTER, XP deltas, DOS evidence and delivery. |
-| Stop Conditions | No publication on default regression, missing playback evidence or resource misrouting. |
-| Exit Criteria | P1 published. Commit and push P2 after focused checks, leave S4 open for review. |
-| Original Owner Request | 收口s3 准入s4。请在 SoftPC 当前任务体系中准入 Sound Blaster DMA 兼容性修复及硬件资源动态配置任务。请先审计现状、规划实施范围和预计代码规模，然后按 SoftPC 自身执行规范完成任务。 |
-| Similar-Issue Sweep | Audit both DMA controllers, port registration and release, DSP progress, PIC, EOI, MPU, printer and restore. |
+| Verification | Compare XP calls and peer templates. Owner specified “只要跑小五件套。” Run cached x86 builds, stale control, CHAIN2 on both CPUs, checks and units. Skip integration. |
+| Expected Markers | Two fewer XP sites and six fewer changed lines. No other generated changes. |
+| Asset Needs | Executor owns build/t106-s5, 1 GiB, one hour per job, ten minutes without progress, named logs and exit files. |
+| Reporting Requirements | Report template differences, code impact, regression and publications. |
+| Stop Conditions | Stop release on semantic regression or unintended generated changes. |
+| Exit Criteria | Publish, commit, push and leave S5 open for review. |
+| Original Owner Request | 收口s4 准入s5。请在 SoftPC 当前任务体系中准入 CHAIN2 两处显存写入优化的独立复核及 XP 原版恢复任务。那我们就不用再重新复核了，请你直接恢复XP原版代码，使得它和XP NTVDM64保持一致即可。 |
+| Similar-Issue Sweep | Review both tail targets, remaining goto requirements, scalar marker and bulk dispatch checks. |
 
 ## Delivery
 
-S4 P1 is ready for owner review. Eleven DOS comparisons, two cached
-x86 builds, stale timestamp rejection, 185 units, 17 checks and 15
-integrations passed. Both x86 publications match. S4 and T106 remain open.
-
-P2 aligns the two line controls with NTVDM64. Both CPU profiles
-preserve preprocessed content and locations. P1 binaries remain current.
+S5 P1 is ready for owner review. Both CPU profiles passed the CHAIN2
+fixture. Full cached x86 builds, 185 units and 17 checks passed.
+Both publications match. Integration was omitted by owner request.
+S5 and T106 remain open.
 
 ## Current Technical Baseline
 
-S3 closed at eace188c with 627 effective XP sites and 3977 lines.
-The [S4 resource and DMA audit](../etc/evidence/softpc/m9-t106-s4-sb.md)
-records 630 sites and 3996 lines. Default A220 I5 D1 remains unchanged.
+S4 closed through f35860f8 with 630 effective XP sites and 3996 lines.
+[S5 CHAIN2 restoration](../etc/evidence/softpc/m9-t106-s5-chain2.md)
+reduces the total to 628 sites and 3990 lines.
 
 ## Recent M9 Closures
 
