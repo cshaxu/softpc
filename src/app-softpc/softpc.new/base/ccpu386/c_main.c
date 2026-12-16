@@ -37,10 +37,11 @@ Actual worker routines are spun off elsewhere.
 
 #include <c_main.h>	/* C CPU definitions-interfaces */
 #include <c_addr.h>
-#include <lifecycle.h>
+#line 38
 #include <c_page.h>	/* Paging Interface */
 #include <c_mem.h>	/* CPU - Memory Interface */
 #include <c_seg.h>
+#line 40
 #include <c_intr.h>	/* Interrupt Interface */
 #include <c_debug.h>	/* Debug Regs and Breakpoint Interface */
 #include <c_oprnd.h>	/* Operand decoding functions(macros) */
@@ -55,10 +56,12 @@ Actual worker routines are spun off elsewhere.
 #include <fault.h>
 #include <ica.h>
 #include <timer.h>
+#include <lifecycle.h>
 #include "host_callbacks.h"
-
 extern void force_yoda(void);
 extern void TakeNpxExceptionInt(void);
+
+#line 53
 #include  <aaa.h>	/* The workers */
 #include  <aad.h>	/*     ...     */
 #include  <aam.h>	/*     ...     */

@@ -16,6 +16,11 @@ void SbApplyMixer(void)
 {
     ++applied;
     voice_gain = MixerGetVoiceGain();
+}
+
+void MidiApplyMixer(void)
+{
+    ++applied;
     midi_gain = MixerGetMidiGain();
 }
 
@@ -43,7 +48,7 @@ int main(void)
     softpc_device_sb_mixer_state saved, restored;
 
     ResetMixer();
-    lib_test_assert(applied == 3u);
+    lib_test_assert(applied == 4u);
     lib_test_assert(read_register(MIXER_MASTER_VOLUME) == 8u);
     lib_test_assert(read_register(MIXER_VOICE_VOLUME) == 4u);
     lib_test_assert(read_register(MIXER_FM_VOLUME) == 8u);
@@ -68,6 +73,16 @@ int main(void)
             lib_test_assert(midi_gain == gain * m / 65535u);
         }
     }
+    for (master = 0; master < 8; ++master) {
+        write_register(MIXER_MASTER_VOLUME, (IU8)(master << 1));
+        for (channel = 0; channel < 32; ++channel) {
+            unsigned voice = channel / 8, midi = channel % 8;
+            write_register(MIXER_VOICE_VOLUME, (IU8)(voice << 1));
+            write_register(MIXER_FM_VOLUME, (IU8)(midi << 1));
+            lib_test_assert(voice_gain == master_levels[master] * voice_levels[voice] / 65535u);
+            lib_test_assert(midi_gain == master_levels[master] * master_levels[midi] / 65535u);
+        }
+    }
     before = applied;
     write_register(MIXER_CD_VOLUME, 0xa5u);
     lib_test_assert(applied == before && read_register(MIXER_CD_VOLUME) == 0xa5u);
@@ -77,7 +92,7 @@ int main(void)
     lib_test_assert(read_register(MIXER_CD_VOLUME) == 0x5au);
     before = applied;
     lib_test_assert(read_register(MIXER_RESET) == 0xffu);
-    lib_test_assert(applied == before + 3u);
+    lib_test_assert(applied == before + 4u);
     lib_test_assert(read_register(MIXER_MASTER_VOLUME) == 8u);
     lib_test_assert(read_register(MIXER_VOICE_VOLUME) == 4u);
     write_register(MIXER_RESET, 0xffu);

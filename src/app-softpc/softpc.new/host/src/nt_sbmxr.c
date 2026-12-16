@@ -260,6 +260,7 @@ Return Value:
         volume = volume + (volume << 16);   // Both speaker
         SetVolumeProc(HWaveOut, volume);    // ????
     }
+    MidiApplyMixer();
     SbApplyMixer();
 }
 
@@ -345,7 +346,7 @@ Return Value:
             SetMidiVolumeProc(HMidiOut, volume);
         }
     }
-    SbApplyMixer();
+    MidiApplyMixer();
 }
 
 static IU16 MixerGain(IU32 channel)

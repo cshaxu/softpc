@@ -16,10 +16,10 @@
 #include "ica.h"
 #include "xt.h"
 #include "dma.h"
-#include "sas.h"
+#include "compat/eoi.h"
 #include "sndblst.h"
 #include "nt_sb.h"
-#include "compat/eoi.h"
+#include "sas.h"
 #include "quick_ev.h"
 
 /*****************************************************************************
@@ -128,7 +128,7 @@ typedef struct _VDD_DMA_INFO {
 
 static IU16 DmaDelta(IU8 mode, IU32 count)
 {
-    return (IU16)((mode & 0x20) ? -count : count);
+    return (IU16)((mode & 0x20) ? 0u - count : count);
 }
 
 VDD_DMA_INFO DmaInfo;
@@ -147,7 +147,7 @@ typedef enum {
 
 DSP_MODE DspMode;
 
-static IU8 DspBuffer[65536];
+static IU8 DspTransferBuffer[65536];
 static lib_u32 DspTransferSize, DspTransferQueued, DspTransferConsumed;
 static q_ev_handle DspCompletionEvent;
 static IU32 DspCompletionChecks;
@@ -379,7 +379,7 @@ lib_status DspServiceTransfer(void)
         lib_status status;
         if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
             count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
-        status = softpc_sb_pcm_write(DspBuffer + DspTransferQueued, count, &accepted);
+        status = softpc_sb_pcm_write(DspTransferBuffer + DspTransferQueued, count, &accepted);
         DspTransferQueued += accepted;
         if (status == LIB_STATUS_LIMIT_EXCEEDED) return LIB_STATUS_OK;
         if (status != LIB_STATUS_OK) {
@@ -487,7 +487,6 @@ void DspSetRunning(IBOOL running)
 
 void SbApplyMixer(void)
 {
-    MidiApplyMixer();
     if (WaveFormat.wf.nSamplesPerSec != 0 && DspTransferStatus == LIB_STATUS_OK)
         DspTransferStatus = softpc_sb_pcm_set_gain(
             DspSpeakerEnabled ? MixerGetVoiceGain() : 0);
@@ -602,14 +601,14 @@ int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state)
     state->dma_addr = DmaInfo.addr;
     state->dma_status = DmaInfo.status;
     state->dma_mode = DmaInfo.mode;
-    memcpy(state->buffer, DspBuffer, sizeof(DspBuffer));
+    memcpy(state->buffer, DspTransferBuffer, sizeof(DspTransferBuffer));
     return DspPlayedSamples(&state->DspTransferConsumed) == LIB_STATUS_OK;
 }
 
 int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *state)
 {
     IU8 writeState = state->DSPWriteState == 13 ? UnsupportedMidiUart : state->DSPWriteState;
-    if (state->DspTransferSize > sizeof(DspBuffer) ||
+    if (state->DspTransferSize > sizeof(DspTransferBuffer) ||
         state->DspTransferConsumed > state->DspTransferSize ||
         (state->DspOutputRate && (state->DspOutputRate < 3921 || state->DspOutputRate > 44100)) ||
         (state->DspTransferSize && !state->DspOutputRate) ||
@@ -643,7 +642,7 @@ int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *stat
     DmaInfo.status = state->dma_status;
     DmaInfo.mode = state->dma_mode;
     DmaInfo.count = StartingDmaCount - DmaDelta(DmaInfo.mode, DmaInfo.addr - StartingDmaAddr);
-    memcpy(DspBuffer, state->buffer, sizeof(DspBuffer));
+    memcpy(DspTransferBuffer, state->buffer, sizeof(DspTransferBuffer));
     WaveFormat.wf.nSamplesPerSec = state->DspOutputRate;
     if (WaveFormat.wf.nSamplesPerSec) {
         DspTransferStatus = softpc_sb_pcm_open(WaveFormat.wf.nSamplesPerSec,
@@ -1410,7 +1409,7 @@ Arguments:
 
     IrqLine - the irq line for the EOI command
 
-    CallCout - not use
+    CallCount - negative values reject completion
 
 Return Value:
 
@@ -1488,7 +1487,7 @@ Return Value:
     SbAnswerDMAPosition = SBBlockSize > 0xff;
     address = StartingDmaAddr;
     for (i = 0; i < DspTransferSize; ++i) {
-        DspBuffer[i] = sas_PR8(dma_system_address(SbDmaChannel, DmaInfo.page, address));
+        DspTransferBuffer[i] = sas_PR8(dma_system_address(SbDmaChannel, DmaInfo.page, address));
         address += DmaDelta(DmaInfo.mode, 1);
     }
 
@@ -1517,10 +1516,8 @@ Return Value:
 --*/
 
 {
-    if (WaveFormat.wf.nSamplesPerSec == 0) return;
     DspSpeakerEnabled = On;
     SbApplyMixer();
-    return;
 }
 
 VOID

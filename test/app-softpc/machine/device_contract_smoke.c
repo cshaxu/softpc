@@ -369,6 +369,7 @@ void softpc_sb_midi_report_oversize(void) { ++sb_midi_oversize_reports; }
 static lib_u8 sb_midi_message[4096];
 static lib_u32 sb_midi_length;
 static lib_u16 sb_midi_gain;
+static lib_u32 sb_midi_gain_calls;
 lib_status softpc_sb_midi_prepare(void) { return LIB_STATUS_OK; }
 lib_status softpc_sb_midi_open(lib_u16 gain)
 {
@@ -384,6 +385,7 @@ lib_status softpc_sb_midi_status(void) { return sb_midi_cancel_failure; }
 lib_status softpc_sb_midi_gain(lib_u16 gain)
 {
     assert(sb_midi_opened);
+    ++sb_midi_gain_calls;
     sb_midi_gain = gain;
     return LIB_STATUS_OK;
 }
@@ -530,12 +532,22 @@ static void verify_sb_block(void)
 static void verify_sb_output(void)
 {
     lib_u32 opens, calls;
+    softpc_device_sb_dsp_state speaker;
     StopDspTransfer(TRUE); ResetMixer();
+    calls = sb_gain_calls;
+    DspWrite(DSP_SPEAKER_OFF);
+    assert(softpc_device_snapshot_capture_sb_dsp(&speaker));
+    assert(!speaker.DspSpeakerEnabled && !speaker.DspOutputRate);
+    DspWrite(DSP_SPEAKER_ON);
+    assert(softpc_device_snapshot_restore_sb_dsp(&speaker));
+    assert(softpc_device_snapshot_capture_sb_dsp(&speaker));
+    assert(!speaker.DspSpeakerEnabled && sb_gain_calls == calls);
     outb(0x0a, 5); /* Output lifecycle without submitting PCM. */
     TimeConstant = 0xa6;
     sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_OK);
     assert(sb_output_rate == 11025 && sb_output_gain == 16383);
+    assert(softpc_device_snapshot_capture_sb_dsp(&speaker) && speaker.DspSpeakerEnabled);
     assert(TimeConstant == 0xffff);
     opens = sb_open_calls;
     sb_start(31, 0);
@@ -564,7 +576,9 @@ static void verify_sb_output(void)
     assert(sb_output_rate == 11025 && sb_open_calls == opens);
     sb_close_status = LIB_STATUS_OK;
     StopDspTransfer(TRUE); TimeConstant = 0xd3;
+    DspWrite(DSP_SPEAKER_OFF);
     sb_start(31, 0);
+    assert(sb_output_gain == MixerGetVoiceGain() && sb_output_gain != 0);
     assert(DspGetStatus() == LIB_STATUS_OK && sb_output_rate == 22050 && sb_open_calls == opens + 1);
     DspWrite(DSP_SPEAKER_OFF);
     DspResetWrite(1); DspResetWrite(0);
@@ -883,6 +897,13 @@ static void verify_sb_ports(softpc_machine *machine)
     assert(sb_midi_gain == MixerGetMidiGain());
     outb(0x224, MIXER_FM_VOLUME); outb(0x225, 0x06);
     assert(sb_midi_gain == MixerGetMidiGain());
+    {
+        lib_u32 calls = sb_midi_gain_calls;
+        outb(0x22c, DSP_SPEAKER_OFF);
+        outb(0x22c, DSP_SPEAKER_ON);
+        MixerSetVoiceVolume(4);
+        assert(sb_midi_gain_calls == calls);
+    }
     outb(0x224, MIXER_MASTER_VOLUME);
     outb(0x331, MPU_PASSTHROUGH_MODE);
     inb(0x330, &value); assert(value == 0xfe);
@@ -1347,7 +1368,7 @@ static void verify_sb_commands(void)
     {
         lib_u32 calls = sb_gain_calls;
         DspWrite(DSP_SPEAKER_ON); DspWrite(DSP_SPEAKER_OFF);
-        assert(sb_gain_calls == calls); /* Closed output ignores speaker commands. */
+        assert(sb_gain_calls == calls); /* Closed output receives no gain writes. */
     }
     DspWrite(DSP_STOP_AUTO); assert(bExitAuto);
     DspWrite(DSP_GENERATE_INT); verify_sb_interrupt(1);
