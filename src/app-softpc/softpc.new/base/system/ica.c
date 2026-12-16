@@ -1286,7 +1286,10 @@ ica_intack IFN1(IU32 *, hook_address)
     bit  = (1 << line);
     if (adapter_state[ICA_MASTER].ica_ssr & bit)
     {
+        ica_lock_set(1);
         line = ica_accept(ICA_SLAVE);
+        ica_lock_set(0);
+#line 1488
 	int_no = line + adapter_state[ICA_SLAVE].ica_base;
 
 #if defined (CPU_40_STYLE) || defined (NTVDM)

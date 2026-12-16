@@ -23,6 +23,57 @@ extern void host_key_down(int key);
 extern void host_key_up(int key);
 extern void continue_output(void);
 
+static void verify_pic_delivery(softpc_machine *machine)
+{
+    /* Guest handlers count IRQ5/6 (or IRQ13/14) and return through IRET. */
+    unsigned char handler[] = { 0x2e, 0xfe, 0x06, 0x02, 0x05, 0xcf };
+    unsigned char counts[2];
+    for (unsigned slave = 0; slave < 2; ++slave)
+    for (unsigned automatic = 0; automatic < 2; ++automatic)
+    for (unsigned different = 0; different < 2; ++different) {
+        for (unsigned i = 0; i < 2; ++i) {
+            unsigned port = i ? 0xa0 : 0x20;
+            unsigned char vector[] = { (unsigned char)(i * 8), 9, 0, 0 };
+            handler[3] = 2 + i;
+            assert(softpc_machine_write_physical(machine, 0x900 + i * 8,
+                handler, sizeof(handler)) == SOFTPC_MACHINE_OK);
+            assert(softpc_machine_write_physical(machine, 4 * (0x65 + slave * 8 + i),
+                vector, sizeof(vector)) == SOFTPC_MACHINE_OK);
+            outb(port, 0x11);
+            outb(port + 1, i ? 0x68 : 0x60);
+            outb(port + 1, i ? 2 : 4);
+            outb(port + 1, automatic ? 3 : 1);
+            outb(port + 1, i == slave ? 0x9f : i ? 0xff : 0xfb);
+        }
+        counts[0] = counts[1] = 0;
+        assert(softpc_machine_write_physical(machine, 0x502, counts, 2) == SOFTPC_MACHINE_OK);
+        c_setEFLAGS(2);
+        ica_hw_interrupt(slave, 5, 1);
+        ica_hw_interrupt(slave, 5 + different, 1);
+        for (unsigned step = 0; step < 4; ++step) {
+            if (step == 1) c_setEFLAGS(0x202);
+            assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32) == SOFTPC_MACHINE_OK);
+            assert(softpc_machine_read_physical(machine, 0x502, counts, 2) == SOFTPC_MACHINE_OK);
+            unsigned expected = !step ? 0 : step == 1 && !automatic ? 1 : 2;
+            if (counts[0] + counts[1] != expected)
+                fprintf(stderr, "slave=%u auto=%u different=%u step=%u delivered=%u,%u expected=%u\n",
+                    slave, automatic, different, step, counts[0], counts[1], expected);
+            assert(counts[0] + counts[1] == expected);
+            assert(counts[1] == (expected == 2 && different));
+            if (!automatic && (step == 1 || step == 2)) {
+                if (slave) outb(0xa0, 0x20);
+                outb(0x20, 0x20);
+            }
+        }
+        assert(!(cpu_interrupt_map & 1u));
+    }
+    unsigned long ip = c_getEIP(), sp = c_getESP();
+    ica_hw_interrupt(ICA_MASTER, 2, 1); /* Empty slave cascade. */
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32) == SOFTPC_MACHINE_OK);
+    assert(!(cpu_interrupt_map & 1u));
+    assert(c_getEIP() == ip && c_getESP() == sp);
+}
+
 static void verify_rejected_interrupt(softpc_machine *machine)
 {
     IU8 master_mask, slave_mask;
@@ -406,6 +457,8 @@ int main(void)
     verify_keyboard_eoi_order();
     verify_keyboard_translation();
     verify_keyboard_read_releases_irq();
+
+    verify_pic_delivery(machine);
 
     /* The original 8042 output-port pulse requests a CPU reset through the
        original keyboard controller; it is not a standalone reset shortcut. */

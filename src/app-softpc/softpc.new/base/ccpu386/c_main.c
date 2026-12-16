@@ -4253,8 +4253,8 @@ TYPEFF_3:
 
 	 IU32 hook_address;	
 
-	 cpu_hw_interrupt_number = ica_intack(&hook_address);
 	 cpu_interrupt_map &= ~CPU_HW_INT_MASK;
+	 cpu_hw_interrupt_number = ica_intack(&hook_address);
 	 if (cpu_hw_interrupt_number == (IU16)-1)
 	    goto NEXT_INST;
 	 EXT = EXTERNAL;

@@ -3050,6 +3050,55 @@ static void verify_loaded_fonts(softpc_machine *machine)
     }
 }
 
+static void verify_graphics_blink(softpc_machine *machine)
+{
+    extern half_word bg_col_mask;
+    softpc_device_video_controller_state saved;
+    const void *bits, *info;
+    lib_u32 width, height;
+    half_word status;
+
+    for (unsigned blink = 0; blink < 2; ++blink) {
+        c_setAH(0); c_setAL(3); BIOS[0x42]();
+        c_setAH(0x10); c_setAL(3); c_setBX(blink); BIOS[0x42]();
+        assert(bg_col_mask == (blink ? 0x70 : 0xf0));
+        c_setAH(0); c_setAL(0x13); BIOS[0x42]();
+        assert(get_256_colour_mode());
+        c_setAH(0); c_setAL(0x12); BIOS[0x42]();
+        host_timer_event(); host_timer_event();
+        assert(!get_256_colour_mode());
+        assert(softpc_machine_presentation_dib(machine, &bits, &info, &width, &height));
+        const softpc_test_dib_info *dib = info;
+        unsigned mode = (attribute_controller.mode_control.as.abyte & ~8u) | (blink << 3);
+        inb(0x3da, &status);
+        outb(0x3c0, 0x30); outb(0x3c0, mode);
+        assert(get_intensity() == blink);
+        assert(bg_col_mask == (blink ? 0x70 : 0xf0));
+        softpc_device_snapshot_capture_video_controller(&saved);
+        outb(0x3c0, 0x30); outb(0x3c0, mode ^ 8);
+        assert(softpc_device_snapshot_restore_video_controller(&saved));
+        assert(attribute_controller.mode_control.as.abyte == mode);
+        /* BIOS 1003h takes bit zero for AC10 but tests all of BL for text. */
+        if (!blink) {
+            c_setAH(0x10); c_setAL(3); c_setBX(2); BIOS[0x42]();
+            assert(bg_col_mask == 0x70);
+            assert(!(attribute_controller.mode_control.as.abyte & 8));
+            set_the_vlt();
+            assert(dib->colours[0].red == 0);
+        }
+        for (unsigned mask = 0x70; mask <= 0xf0; mask += 0x80) {
+            bg_col_mask = mask;
+            set_the_vlt();
+            unsigned grey = blink ? 84 : 0;
+            assert(dib->colours[0].red == grey && dib->colours[0].green == grey &&
+                dib->colours[0].blue == grey);
+            assert(dib->colours[8].red == 84 && dib->colours[8].green == 84 &&
+                dib->colours[8].blue == 84);
+        }
+        bg_col_mask = blink ? 0x70 : 0xf0;
+    }
+}
+
 int main(void)
 {
     const char *path = "softpc-original-dib-smoke.img";
@@ -3336,6 +3385,7 @@ int main(void)
     verify_panning_refresh();
     verify_panning_pixels();
     verify_writer_contract();
+    verify_graphics_blink(machine);
     verify_driver_geometry(machine);
     verify_snapshot_rebuilds_graphics_surface(machine);
     verify_snapshot_video_writes(machine);
