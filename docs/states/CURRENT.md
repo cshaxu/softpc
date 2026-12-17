@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T106 S17 P2 [repeated work audit](../etc/evidence/softpc/m9-t106-s17-reuse.md) delivered for owner review. No implementation admitted. T106 remains open.
+M9 T106 S18 P1 [four owner optimizations](../etc/evidence/softpc/m9-t106-s18-reuse.md) delivered for owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
-M9 T106 [S16](../history/M9-T106-S16-snapshot-load.md) accepted and closed at ff68642e. Shared packages are frozen. Full cached x86 build, 223 checks and both publications passed. XP inventory 630 sites and 3994 lines.
+M9 T106 [S17](../history/M9-T106-S17-reuse.md) accepted and closed at a0f21724. S18 passed full cached x86 qualification, 223 cases and two publications. Shared packages frozen again. XP inventory 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -32,23 +32,23 @@ M9 T106 [S16](../history/M9-T106-S16-snapshot-load.md) accepted and closed at ff
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S17 Packet
+## M9 T106 S18 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S16 and admitted a single all-component audit including all eight shared packages. |
-| Objective | Trace repeated work across component boundaries and rank avoidable costs with production evidence. |
-| Non-goals | No implementation, unfreezing, ABI changes, publication, external repository or user media writes. |
-| Reference Baseline | ff68642e |
-| Candidate Proposal | [Repeated work across all components](../proposals/m9-resource-reuse.md) |
-| Files And ABI Surface | All 978 tracked src and test files including mirror, templates, shared packages, fixtures and integration tests. Read-only code review. |
+| Admission And Approval | Owner closed S17 and approved A1 through A4 in order with a limited shared-package thaw. |
+| Objective | Reduce repeated frame validation work, overlay reads, PCM copies and graphics notice production. |
+| Non-goals | No XP, template, user data or external repository edits. U1–U7 reserved for the queued review. |
+| Reference Baseline | a0f21724 |
+| Candidate Proposal | [Four owner optimizations](../proposals/m9-reuse-optimizations.md) |
+| Files And ABI Surface | Lib KVM Window, Storage, Audio PCM and Emulator Machine, UI or Product as required, corresponding tests and manifests. Keep public behavior. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Reconcile the frozen inventory and trace callers, invalidation and resource lifetime. Measure suspected waste with controls. Run documentation gates and residue check. Specify regression tests for each proposed change. |
-| Expected Markers | Exact inventory coverage, measured costs and justified dispositions with named consumers. |
-| Asset Needs | Coordinator owns build/t106-s17 for disposable probes and logs, 1 GiB total, 15 minutes per job, 3 minutes idle. Read-only inputs. |
-| Reporting Requirements | Report component coverage, evidence, costs, risks, unresolved cases and proposed validation in priority order. |
-| Stop Conditions | Stop affected probes on unsafe writes, changed inputs or budget exhaustion. Record limits and continue independent reviews. |
-| Exit Criteria | Reconcile every file to a disposition, document remaining uncertainty and submit ranked findings for owner review. |
-| Original Owner Request | 好，整入下一个 S任务。全组件重复工作的审计呢，这个是一个 S任务啊，放在 S17里面。你先把 S16收口了吧。 |
-| Similar-Issue Sweep | Follow reads, hashes, decoding, allocation, copies, conversions and discarded work across all owners and their consumers. |
+| Verification | Isolated comparisons, owner regressions, full cached x86 build, full unit and integration inventory, gates and both publications. |
+| Expected Markers | Equivalent results, measured savings and matching candidate hashes. |
+| Asset Needs | Coordinator owns build/t106-s18 probes and logs, 1 GiB, 20 min per job, 5 min idle. Read-only inputs and disposable overlays. |
+| Reporting Requirements | Timing, counts, correctness, complexity, scope, limits and delivery. |
+| Stop Conditions | Stop affected changes on regression or scope conflict. Preserve user data. |
+| Exit Criteria | Four dispositions, full verified release, clean residue, commit and remote verification. |
+| Original Owner Request | 好，收口S17，准入S18，按照你的建议依次实施这四组优化，公共八组件仅限本次整改解冻。保持架构统一、代码极简、圈复杂度最低，实测验证性能收益及正确性，老规矩大五件套。剩余疑点请你一起收入S19进行下一轮审计修复。 |
+| Similar-Issue Sweep | Check callers, mode transitions, full and partial extents and both FIFO directions. |

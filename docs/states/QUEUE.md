@@ -5,4 +5,4 @@ allocates a numeric task identifier.
 
 ## Ordered candidates
 
-No candidates.
+1. [Audit and repair remaining repeated work](../proposals/m9-reuse-followup.md)

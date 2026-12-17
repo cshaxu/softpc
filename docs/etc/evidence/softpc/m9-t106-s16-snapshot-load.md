@@ -101,7 +101,7 @@ one loop, one short-circuit condition and one conditional expression
 Single actual-object samples with both original SHA scans measured ME
 18844.414 ms and 95 9310.041 ms to paused with a frame. The ME sample
 overlapped build activity. No end-to-end speed claim for this layer alone.
-The broader [audit](../../../proposals/m9-resource-reuse.md) is queued.
+The broader [audit](../../../history/M9-T106-S17-reuse-proposal.md) is queued.
 
 ## P3 — digest ownership
 

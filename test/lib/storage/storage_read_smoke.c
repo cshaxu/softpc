@@ -53,6 +53,23 @@ int main(void)
     lib_test_assert(base_sha256_update(hash, expected, length) == LIB_STATUS_OK);
     lib_test_assert(base_sha256_finish(hash, reference) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(digest, reference, sizeof(digest)));
+    /* Partial edges keep their old bytes. Complete pages and the short
+       last page have no dependency on the old contents. */
+    reads = 0;
+    lib_test_assert(lib_storage_medium_write_at(medium, 6 * page - 1,
+        expected, page + 2) == LIB_STATUS_OK);
+    lib_test_assert(reads == 2);
+    lib_test_assert(lib_storage_medium_fill_at(medium, 9 * page - 1,
+        page + 2, 0x31) == LIB_STATUS_OK);
+    lib_test_assert(reads == 4);
+    lib_test_assert(lib_storage_medium_fill_at(medium, 16 * page, 7, 0x31) == LIB_STATUS_OK);
+    lib_test_assert(reads == 4);
+    lib_memory_copy(expected + 6 * page - 1, expected, page + 2);
+    lib_memory_set(expected + 9 * page - 1, 0x31, page + 2);
+    lib_memory_set(expected + 16 * page, 0x31, 7);
+    lib_memory_set(expected + 3 * page - 5, 0xac, 10);
+    lib_test_assert(lib_storage_medium_read_at(medium, 0, actual, length) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(actual, expected, length));
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     return 0;
 }

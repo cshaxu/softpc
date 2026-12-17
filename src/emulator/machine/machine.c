@@ -10,6 +10,7 @@ struct emulator_machine {
     kvm_frame_exchange *console_frames;
     lib_status (*console_status_source)(void *context, kvm_console_text_frame *frame);
     void *console_status_context;
+    lib_bool fixed_console_status;
     base_sync_mutex *frame_lock;
     base_sync_mutex *request_lock;
     lib_u32 published_frame_sequence;
@@ -98,11 +99,14 @@ static lib_status emulator_machine_publish(emulator_machine *machine)
     if (status != LIB_STATUS_OK || !produced) return status;
     status = kvm_window_frame_validate(frame);
     if (status != LIB_STATUS_OK) return status;
-    if (frame->graphics && machine->console_status_source != LIB_NULL) {
+    lib_bool publish_console = frame->graphics == LIB_NULL;
+    if (frame->graphics && machine->console_status_source &&
+        !(machine->fixed_console_status && machine->published_frame_graphics)) {
         status = machine->console_status_source(machine->console_status_context, console);
         if (status != LIB_STATUS_OK) return status;
+        publish_console = LIB_TRUE;
     }
-    if (!frame->graphics || machine->console_status_source != LIB_NULL) {
+    if (publish_console) {
         status = kvm_console_text_frame_validate(console);
         if (status != LIB_STATUS_OK) return status;
     }
@@ -110,9 +114,9 @@ static lib_status emulator_machine_publish(emulator_machine *machine)
     frame->sequence = machine->published_frame_sequence + 1u;
     if (frame->sequence == 0u) frame->sequence = 1u;
     kvm_frame_exchange_publish(machine->frames);
-    if (!frame->graphics || machine->console_status_source != LIB_NULL)
+    if (publish_console)
         kvm_frame_exchange_publish(machine->console_frames);
-    else
+    else if (!machine->console_status_source)
         kvm_frame_exchange_invalidate(machine->console_frames);
     machine->published_frame_sequence = frame->sequence;
     generation = emulator_machine_run_generation(machine);
@@ -868,11 +872,12 @@ kvm_frame_exchange *emulator_machine_console_exchange(emulator_machine *machine)
 { return machine == LIB_NULL ? LIB_NULL : machine->console_frames; }
 
 void emulator_machine_set_console_status_source(emulator_machine *machine,
-    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context)
+    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context, lib_bool fixed)
 {
     if (machine == LIB_NULL) return;
     machine->console_status_source = produce;
     machine->console_status_context = context;
+    machine->fixed_console_status = fixed;
 }
 
 lib_bool emulator_machine_read_presentation(emulator_machine *machine,

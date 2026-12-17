@@ -150,7 +150,7 @@ static lib_status emulator_product_compose_ui(emulator_product *product,
         return status;
     }
     emulator_machine_set_console_status_source(product->emulator_machine,
-        emulator_ui_produce_console_status, ui);
+        emulator_ui_produce_console_status, ui, LIB_TRUE);
     return LIB_STATUS_OK;
 }
 

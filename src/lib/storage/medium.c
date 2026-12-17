@@ -197,7 +197,7 @@ lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
 }
 
 static lib_status lib_storage_medium_page_for_write(lib_storage_medium *medium,
-    lib_size index, lib_storage_medium_page **out_page)
+    lib_size index, lib_size written, lib_storage_medium_page **out_page)
 {
     lib_storage_medium_page *page = medium->pages[index];
     lib_size offset;
@@ -213,7 +213,7 @@ static lib_status lib_storage_medium_page_for_write(lib_storage_medium *medium,
     offset = index * LIB_STORAGE_MEDIUM_PAGE_BYTES;
     count = medium->byte_count - offset;
     if (count > LIB_STORAGE_MEDIUM_PAGE_BYTES) count = LIB_STORAGE_MEDIUM_PAGE_BYTES;
-    {
+    if (written < count) {
         lib_status status = lib_storage_medium_read_base(medium, offset, page->bytes, count);
         if (status != LIB_STATUS_OK) {
             lib_release(page);
@@ -261,20 +261,18 @@ lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,
     return LIB_STATUS_OK;
 }
 
-static lib_status lib_storage_medium_write(lib_storage_medium *medium,
-    lib_size offset, const void *bytes, lib_size byte_count)
+static lib_status write_direct(lib_storage_medium *medium, lib_size offset,
+    const void *bytes, lib_size count)
 {
-    const lib_u8 *cursor = bytes;
+    lib_status status = lib_storage_file_seek_absolute(&medium->file, (lib_i64)offset);
+    if (status == LIB_STATUS_OK)
+        status = lib_storage_file_write_exact(&medium->file, bytes, count);
+    return status;
+}
 
-    if (lib_storage_medium_range(medium, offset, byte_count, bytes) != LIB_STATUS_OK)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    if (medium->mode == LIB_STORAGE_MEDIUM_READONLY) return LIB_STATUS_INVALID_STATE;
-    if (medium->mode == LIB_STORAGE_MEDIUM_DIRECT) {
-        lib_status status = lib_storage_file_seek_absolute(&medium->file, (lib_i64)offset);
-        if (status == LIB_STATUS_OK)
-            status = lib_storage_file_write_exact(&medium->file, bytes, byte_count);
-        return status;
-    }
+static lib_status write_overlay(lib_storage_medium *medium, lib_size offset,
+    const lib_u8 *cursor, lib_size byte_count, lib_u8 fill)
+{
     while (byte_count != 0u) {
         lib_size page_index = offset / LIB_STORAGE_MEDIUM_PAGE_BYTES;
         lib_size page_offset = offset % LIB_STORAGE_MEDIUM_PAGE_BYTES;
@@ -282,13 +280,12 @@ static lib_status lib_storage_medium_write(lib_storage_medium *medium,
         lib_storage_medium_page *page;
 
         if (count > byte_count) count = byte_count;
-        {
-            lib_status status = lib_storage_medium_page_for_write(medium, page_index,
-                &page);
-            if (status != LIB_STATUS_OK) return status;
-        }
-        lib_memory_copy(page->bytes + page_offset, cursor, count);
-        cursor += count;
+        lib_status status = lib_storage_medium_page_for_write(medium, page_index, count, &page);
+        if (status != LIB_STATUS_OK) return status;
+        if (cursor) {
+            lib_memory_copy(page->bytes + page_offset, cursor, count);
+            cursor += count;
+        } else lib_memory_set(page->bytes + page_offset, fill, count);
         offset += count;
         byte_count -= count;
     }
@@ -298,9 +295,13 @@ static lib_status lib_storage_medium_write(lib_storage_medium *medium,
 lib_status lib_storage_medium_write_at(lib_storage_medium *medium,
     lib_size offset, const void *bytes, lib_size byte_count)
 {
-    lib_status status = lib_storage_medium_write(medium, offset, bytes, byte_count);
-    if (status == LIB_STATUS_OK && medium->mode == LIB_STORAGE_MEDIUM_DIRECT)
-        status = lib_storage_file_flush(&medium->file);
+    if (lib_storage_medium_range(medium, offset, byte_count, bytes) != LIB_STATUS_OK)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    if (medium->mode == LIB_STORAGE_MEDIUM_READONLY) return LIB_STATUS_INVALID_STATE;
+    if (medium->mode == LIB_STORAGE_MEDIUM_OVERLAY)
+        return write_overlay(medium, offset, bytes, byte_count, 0);
+    lib_status status = write_direct(medium, offset, bytes, byte_count);
+    if (status == LIB_STATUS_OK) status = lib_storage_file_flush(&medium->file);
     return status;
 }
 
@@ -314,19 +315,20 @@ lib_status lib_storage_medium_fill_at(lib_storage_medium *medium,
     if (lib_storage_medium_range(medium, offset, byte_count, &value) != LIB_STATUS_OK)
         return LIB_STATUS_INVALID_ARGUMENT;
     if (byte_count == 0u) return LIB_STATUS_OK;
+    if (medium->mode == LIB_STORAGE_MEDIUM_READONLY) return LIB_STATUS_INVALID_STATE;
+    if (medium->mode == LIB_STORAGE_MEDIUM_OVERLAY)
+        return write_overlay(medium, offset, LIB_NULL, byte_count, value);
     lib_memory_set(buffer, value, sizeof(buffer));
     while (byte_count != 0u) {
         count = byte_count > sizeof(buffer) ? sizeof(buffer) : byte_count;
-        status = lib_storage_medium_write(medium, offset, buffer, count);
+        status = write_direct(medium, offset, buffer, count);
         if (status != LIB_STATUS_OK) break;
         offset += count;
         byte_count -= count;
     }
-    if (medium->mode == LIB_STORAGE_MEDIUM_DIRECT) {
-        /* Flush partial writes too; preserve the first write error. */
-        lib_status flush_status = lib_storage_file_flush(&medium->file);
-        if (status == LIB_STATUS_OK) status = flush_status;
-    }
+    /* Flush partial writes too; preserve the first write error. */
+    lib_status flush_status = lib_storage_file_flush(&medium->file);
+    if (status == LIB_STATUS_OK) status = flush_status;
     return status;
 }
 
