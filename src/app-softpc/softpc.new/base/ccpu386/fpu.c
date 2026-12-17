@@ -1793,7 +1793,9 @@ Function	: This generator is associated with the result of an
 
 LOCAL VOID PostCheckOUP IFN0()
 {
-	if (HostGetOverflowException() != 0) {
+	int flags = fpgetsticky();
+#line 1828
+	if ((flags & FP_X_OFL) != 0) {
 		NpxStatus |= SW_OE_MASK;	/* Set the overflow bit */
 		/* For the masked overflow case, the result delivered by */
 		/* the host will be correct, provided it is IEEE compliant. */
@@ -1804,7 +1806,7 @@ LOCAL VOID PostCheckOUP IFN0()
 		}
 	} else {
 		/* Overflow and underflow being mutually exclusive... */
-		if (HostGetUnderflowException() != 0) {
+		if ((flags & FP_X_UFL) != 0) {
 			NpxStatus |= SW_UE_MASK;
 			if ((NpxControl & CW_UM_MASK) == 0) {
 				AdjustUnderflowResponse();
@@ -1813,7 +1815,7 @@ LOCAL VOID PostCheckOUP IFN0()
 			}
 		}
 	}
-	if (HostGetPrecisionException() != 0) {
+	if ((flags & FP_X_IMP) != 0) {
 		SetPrecisionBit();
 		if ((NpxControl & CW_PM_MASK) == 0) {
 			NpxStatus |= SW_ES_MASK;
@@ -4814,8 +4816,10 @@ the value back or anything like that. */
 
 LOCAL VOID CheckOUPForIntel IFN0()
 {
+	int flags = fpgetsticky();
+#line 4849
 	tag_or=0;	/* Prime tag_or */
-	if (HostGetOverflowException() != 0) {
+	if ((flags & FP_X_OFL) != 0) {
 		NpxStatus |= SW_OE_MASK;	/* Set the overflow bit */
 		/* For the masked overflow case, the result delivered by */
 		/* the host will be correct, provided it is IEEE compliant. */
@@ -4826,7 +4830,7 @@ LOCAL VOID CheckOUPForIntel IFN0()
 		}
 	} else {
 		/* Overflow and underflow being mutually exclusive... */
-		if (HostGetUnderflowException() != 0) {
+		if ((flags & FP_X_UFL) != 0) {
 			NpxStatus |= SW_UE_MASK;
 			if ((NpxControl & CW_UM_MASK) == 0) {
 				NpxStatus |= SW_ES_MASK;
@@ -4835,7 +4839,7 @@ LOCAL VOID CheckOUPForIntel IFN0()
 			}
 		}
 	}
-	if (HostGetPrecisionException() != 0) {
+	if ((flags & FP_X_IMP) != 0) {
 		SetPrecisionBit();
 		if ((NpxControl & CW_PM_MASK) == 0) {
 			NpxStatus |= SW_ES_MASK;

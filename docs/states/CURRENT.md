@@ -8,7 +8,7 @@ M9 T106 S23 is evaluating measured guest bottlenecks. T106 remains open.
 
 [S21](../history/M9-T106-S21-debug-transfers.md) accepted at 9f4d22cd.
 [S22](../history/M9-T106-S22-guest-profile.md) accepted at 7eed3f51.
-Shared scope limited to digest evaluation. XP inventory 633 sites and 4011 lines.
+Shared scope limited to digest evaluation. XP inventory 640 sites and 4025 lines.
 
 ## Recent M9 Closures
 

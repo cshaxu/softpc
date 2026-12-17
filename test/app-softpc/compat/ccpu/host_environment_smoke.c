@@ -35,6 +35,11 @@ int main(void)
     assert(!HostGetUnderflowException());
     HostClearExceptions();
     assert(fetestexcept(FE_ALL_EXCEPT) == 0);
+    assert(feraiseexcept(FE_OVERFLOW | FE_INEXACT) == 0);
+    assert((fpgetsticky() & (FP_X_OFL | FP_X_UFL | FP_X_IMP)) == (FP_X_OFL | FP_X_IMP));
+    assert(HostGetOverflowException() && HostGetPrecisionException());
+    assert(!HostGetUnderflowException());
+    assert(fegetround() == FE_TOWARDZERO);
     assert(fesetenv(&saved) == 0);
     return 0;
 }
