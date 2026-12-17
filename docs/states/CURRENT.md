@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T106 S15 P6 passed all 186 units and 19 checks including the fixture rerun. S15 awaits owner acceptance. Shared package contents remain frozen. See [layer results](../etc/evidence/softpc/m9-t106-s15-header-migration.md).
+M9 T106 S16 P1 measured [snapshot.me load latency](../etc/evidence/softpc/m9-t106-s16-snapshot-load.md). Investigation awaits owner review. No production change.
 
 ## Current Technical Baseline
 
-M9 T106 [S14](../history/M9-T106-S14-sb-resource-boundary.md) is accepted and closed at ce2be0fb. All 221 cases passed. The effective XP inventory is 630 sites and 3994 lines.
+M9 T106 [S15](../history/M9-T106-S15-header-migration.md) is accepted and closed at 0ff23afa. Shared packages remain frozen. XP inventory 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -32,25 +32,23 @@ M9 T106 [S14](../history/M9-T106-S14-sb-resource-boundary.md) is accepted and cl
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S15 Packet
+## M9 T106 S16 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted Td S30 and unfroze eight shared packages only for this migration. |
-| Objective | Close cross-component includes in provider order without weakening behavior tests. |
-| Non-goals | Mirror except authorized existing project imports with no XP diff growth, template, firmware, guest behavior, external repositories and unrelated shared changes. |
-| Reference Baseline | 7b8e7b3b |
-| Candidate Proposal | [Provider migration](../proposals/m9-header-migration.md) |
-| Files And ABI Surface | Local src and test components, gates, manifests, CMake and guides. Preserve runtime ABI. |
+| Admission And Approval | Owner accepted S15 and requested S16 investigation. |
+| Objective | Attribute snapshot.me loading delay with measured controls. |
+| Non-goals | No production, package, configuration, snapshot or guest media changes. |
+| Reference Baseline | 0ff23afa |
+| Candidate Proposal | [Load latency](../proposals/m9-snapshot-load-time.md) |
+| Files And ABI Surface | Observe Product, Machine and Compat with the existing archive ABI. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Per-layer include review, positive and negative cases, complete cached build and CTest inventory. |
-| Expected Markers | No unauthorized edges, matched manifests and publication hashes. |
-| Asset Needs | Coordinator owns build/t106-s15, 1 GiB, 40 min per job, 6 min idle. Preserve INIs and media. |
-| Reporting Requirements | Layer counts, size, complexity, coupling and seven-area review. |
-| Stop Conditions | Lost coverage, changed ABI, unsafe publication or unowned modifications. |
-| Exit Criteria | Verified full delivery and remote revision. |
-| Original Owner Request | 好，验收通过，收口Td S30，准入T106 S15，按照队列首位的方案从Lib Types开始逐层整改，公共八组件仅限本次整改解冻。自行设定目标持续执行，每层汇报圈复杂度、代码规模、接口和耦合变化，最后跑大五件套和七项自审。如果这些点位当前没有diff，改名会新增diff点位或行数，便允许例外。否则一律要修改引用。 |
-| P6 approval | Separate small five with targeted boundary controls. Leave mirror, templates, production and shared packages untouched. |
-| P5 approval | Owner requested one separate delivery for the five follow-up findings, including full requalification. |
-| Similar-Issue Sweep | Reconcile the Td S30 inventory and all new direct includes across source, tests and integration fixtures. |
+| Verification | Repeated real archive loads to paused state, stage timings and media preservation. Documentation checks for record-only delivery. |
+| Expected Markers | Successful loads and reproducible attribution. |
+| Asset Needs | Coordinator owns build/t106-s16 and job logs, 512 MiB, 15 min per job, 3 min idle. Read O:/assets/softpc-win95 overlay inputs only. |
+| Reporting Requirements | Timing samples, limits, cause and recommended next step. |
+| Stop Conditions | Unexpected media writes, unstable input or wrong state. |
+| Exit Criteria | Reproducible investigation and documented findings. |
+| Original Owner Request | 批准收口准入s16 调查为什么加载smapshot.me太慢 执行效率有严重问题 |
+| Similar-Issue Sweep | Compare snapshot.95 and review capture and restore media scans. |

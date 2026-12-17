@@ -1,0 +1,75 @@
+# T106 S16 P1 snapshot load latency
+
+Baseline 0ff23afa. Disposable x86 Release probe linked the snapshot
+transaction fixture with the existing VM driver, original machine
+objects and host audio substitutes. A fresh process opened each real
+archive in O:/assets/softpc-win95 with the Product storage reader,
+called emulator_machine_write_state, closed the reader and checked
+PAUSED. A published frame was available after each successful load.
+Timing uses QueryPerformanceCounter from reader open through close.
+This excludes startup, monitor interaction, presentation and guest
+resume. File cache was not flushed. No release binary was changed.
+
+## Samples in milliseconds
+
+| Input and variant | Load times | Median |
+| --- | --- | ---: |
+| ME unchanged objects, outer timer only | 17994.375, 17226.725, 18965.079 | 17994.375 |
+| ME stage timers | 17777.814, 15858.631, 17107.955 | 17107.955 |
+| 95 stage timers | 10115.794, 9082.061, 9789.119 | 9789.119 |
+| ME Windows CNG SHA-256, two passes | 5232.604, 5091.230, 5055.547 | 5091.230 |
+| ME CNG and contiguous base reads, two passes | 3854.964, 3820.931, 3842.951 | 3842.951 |
+| 95 same two-pass control | 1854.497, 1886.212 | 1870.355 |
+| ME CNG and overlay handoff, paged reads | 3853.687, 3121.408 | 3487.548 |
+| ME CNG, contiguous reads and overlay handoff | 2292.482, 1954.425, 1858.006 | 1954.425 |
+| 95 same one-pass control | 1028.194 | 1028.194 |
+
+Loads were interleaved within each experiment. One follow-up invocation
+looked for the stock executable in the wrong probe directory. Retried
+with the original executable. No failed invocation was timed as a load.
+
+## Attribution
+
+The ME archive has 52,310,480 bytes, 48 MiB RAM and 73 overlay pages.
+Its 1 GiB base is hashed twice, even when cached. The 95 archive has
+18,977,907 bytes, 16 MiB RAM, 129 pages and a 504 MiB base. Both
+were opened in overlay mode. The two scans took 95.29%, 99.63% and
+99.66% of the ME stage runs. Independent ME medians were 28.63 ms
+decode, 14938.87 ms SHA-256, 1997.88 ms storage reads, 16.83 ms
+CPU and device apply, and 0.66 ms to copy the published frame after
+load. The second scan is nested in reset. Do not add it twice.
+
+Machine driver staging decodes the stream and calls media_prepare_slot.
+Verification protects live attachments before reset. Preparation closes
+its verifier. During reset mount_media calls softpc_media_archive_restore.
+It detaches, reopens the saved path and verifies the replacement because
+identity can change in the gap. Both use scan_base with 64 KiB blocks.
+The first read takes 16384 base requests. The replacement overlay has
+no dirty pages yet but lib_storage_medium_read_at splits each block into
+16 separate 4 KiB seeks and reads, 262144 in all. Only then are the
+saved pages applied. Capture shares the digest code and compares effective
+pages separately. Capture was not benchmarked.
+
+## Candidate boundaries
+
+The lowest-risk experiment replaced only the private SHA-256 engine
+with Windows CNG, preserving both checks and existing digests. It cut
+the measured stage median by 70%. Consider this first. Consolidating
+consecutive clean pages in Lib requires separate shared-component
+authorization and mixed dirty-page regression tests.
+
+The fastest probe retained the very same newly opened overlay through
+verification and install. It removed the second scan without trusting
+a path or timestamp. A disposable copy with one digest bit changed
+was rejected before reset. A scratch Windows file opened with the
+same read sharing denied write and delete opens until release.
+The harness did not modify any user file. Its input inventory check
+compared sizes and modification times, not full file hashes.
+
+This last experiment only supports fresh overlays. Do not just drop
+the second check. Review lease disposal, failed preparation, current
+exclusive attachments, swapped direct disks and the existing replacement
+disappearance test before adopting any handoff. Keep existing preflight
+failure behavior, digest format and direct-mode semantics. No archive,
+production, mirror or shared component edits or guest benchmark are
+part of this investigation.
