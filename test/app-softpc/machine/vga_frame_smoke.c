@@ -869,6 +869,11 @@ static lib_bool copy_driver_frame(const emulator_machine_driver *driver,
 {
     lib_bool produced;
     assert(driver->copy_frame(driver->context, frame, console, &produced) == LIB_STATUS_OK);
+    if (produced && frame->frame.text) {
+        assert(kvm_window_frame_validate(&frame->frame) == LIB_STATUS_OK);
+        assert(kvm_console_text_frame_validate(console) == LIB_STATUS_OK);
+        assert(frame->data.text->base.cells != console->base.cells);
+    }
     return produced;
 }
 
@@ -1116,7 +1121,7 @@ static void verify_text_transitions(softpc_machine *machine, emulator_machine_dr
     set_char_height(33u);
     host_start_update(); host_end_update();
     assert(driver.copy_frame(driver.context, frame, console, &produced) == LIB_STATUS_UNSUPPORTED);
-    assert(frame->data.text->base.font_height == 33u);
+    assert(!produced && frame->data.text->base.font_height == 33u);
     set_char_height(0u);
     host_start_update(); host_end_update();
     assert(copy_driver_frame(&driver, frame, console));

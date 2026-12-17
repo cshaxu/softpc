@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S19 P1 [audit of seven questions](../etc/evidence/softpc/m9-t106-s19-audit.md) delivered for review. No implementation authorized yet. Shared packages frozen. T106 remains open.
+M9 T106 S19 [P2–P5](../etc/evidence/softpc/m9-t106-s19-results.md) follow the [P1 audit](../etc/evidence/softpc/m9-t106-s19-audit.md) in order. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -37,18 +37,18 @@ M9 T106 S19 P1 [audit of seven questions](../etc/evidence/softpc/m9-t106-s19-aud
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S18 and authorized parallel investigation only. Shared packages thawed only for this work. |
-| Objective | Determine whether U1–U7 repeat work and what safe changes merit measurement. |
-| Non-goals | No implementation, ABI, guest, configuration, mirror or external repository changes. |
-| Reference Baseline | 4e817219 |
+| Admission And Approval | Owner approved P2–P5 after P1. Parallel isolation, sequential adoption. Shared packages thawed only for these changes. |
+| Objective | Validate U1 text, U2 fonts, U3 pressure and U7 search. Adopt only measured, correct improvements. |
+| Non-goals | No unrelated ABI, guest, configuration, mirror or external repository changes. |
+| Reference Baseline | 3208764a |
 | Candidate Proposal | [Remaining repeated work](../proposals/m9-reuse-followup.md) |
-| Files And ABI Surface | Inspect Machine, Compat, Lib, Emulator, CPU, debugger and tests. Only records and refreshed x86 binary delivered. |
+| Files And ABI Surface | Machine, Compat, shared debug or audio contracts where needed, owner tests, manifests and x86 release. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
 | Verification | Consumer and ownership traces, controls, cached x86 build, all CTest labels, two publications and documentation checks. |
-| Expected Markers | Seven dispositions, complete passing inventory and matching candidate hashes. |
+| Expected Markers | Isolated performance and correctness evidence per decision. Full passing inventory and matching candidate hashes. |
 | Asset Needs | Coordinator owns build/t106-s19 logs, exit codes and probes. 1 GiB, 20 min per job, 5 min idle. |
 | Reporting Requirements | Evidence strength, work bounds, tradeoffs and tests per question. |
 | Stop Conditions | Stop affected probe on ownership conflict or user data risk. |
-| Exit Criteria | Seven reviewed findings, full baseline qualification, clean residue, push and remote verification. Await owner decision before changes. |
-| Original Owner Request | 好，收口S18，准入S19，采用多agent最大化并行审计这七组疑点，先不实施，给我出一个完整汇报。公共八组件仅限本次整改解冻，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。 |
+| Exit Criteria | Four dispositions, full final qualification, clean residue, push and remote verification. |
+| Original Owner Request | 好，收口S18，准入S19，采用多agent最大化并行审计这七组疑点，先不实施，给我出一个完整汇报。公共八组件仅限本次整改解冻，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。追加：好，批准S19追加P2至P5，按照你的建议依次执行，公共八组件仅限本次整改解冻。先隔离实测，确认有性能收益且不影响正确性后再实施，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。多agent并行执行 |
 | Similar-Issue Sweep | Include adjacent consumers, retries, independent owners and side effects in each group. |

@@ -347,6 +347,7 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
         text->secondary_font, &text->base.font_height,
         &attribute_select))
         return LIB_STATUS_IO_ERROR;
+    if (target->font_height > KVM_WINDOW_FONT_HEIGHT) return LIB_STATUS_UNSUPPORTED;
     for (lib_u32 attribute = 0u; attribute < 256u; ++attribute)
         attributes[attribute] = (kvm_text_cell){
             0u, attribute_select && (attribute & 0x08u) ? 1u : 0u,
@@ -369,8 +370,6 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
     else
         lib_memory_set(target->text_palette, 0, sizeof(target->text_palette));
     softpc_platform_presentation_text_style(target);
-    status = kvm_window_frame_validate(&frame->frame);
-    if (status != LIB_STATUS_OK) return status;
 
     /* Both views share the same decoded text, but own separate allocations. */
     kvm_text_cell *console_cells = console->base.cells;
