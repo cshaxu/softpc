@@ -32,7 +32,8 @@ lib_status softpc_media_archive_write(const softpc_media_archive *archive,
     softpc_snapshot_bytes_write write, void *context);
 lib_status softpc_media_archive_read(softpc_media_archive **archive,
     softpc_snapshot_bytes_read read, void *context);
-/* Verify base images before installing the saved attachments and modes. */
+/* Prepare owns verified replacements until restore or disposal.
+ * A conflicting exclusive path is reopened and verified after detach. */
 lib_status softpc_media_archive_prepare(softpc_media_archive *archive);
 lib_status softpc_media_archive_restore(softpc_media_archive *archive);
 

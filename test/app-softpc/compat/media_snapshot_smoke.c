@@ -1,4 +1,14 @@
 #include "lib/types/types_interface.h"
+#include "lib/storage/medium_interface.h"
+
+static unsigned digest_count;
+static lib_status counted_digest(const lib_storage_medium *medium,
+    lib_u8 digest[BASE_SHA256_BYTES], lib_storage_changed_page visit, void *context)
+{
+    ++digest_count;
+    return lib_storage_medium_base_sha256(medium, digest, visit, context);
+}
+
 static int allocations_before_failure = -1;
 static void *allocate_zero(lib_size count, lib_size bytes)
 {
@@ -9,10 +19,12 @@ static void *allocate_zero(lib_size count, lib_size bytes)
     if (allocations_before_failure > 0) --allocations_before_failure;
     return lib_allocate_zero(count, bytes);
 }
+#define lib_storage_medium_base_sha256 counted_digest
 #define lib_allocate_zero allocate_zero
 /* Test the private archive and real Storage without a CPU or media emulator. */
 #include "compat/media_snapshot.c"
 #undef lib_allocate_zero
+#undef lib_storage_medium_base_sha256
 #include <assert.h>
 #include <stdio.h>
 
@@ -158,9 +170,13 @@ static void check_mode_pairs(const char *path, const char *second_path)
             attach(2,second_path,(lib_storage_medium_mode)live_mode);
             lib_memory_set(detach_count,0,sizeof(detach_count));
             lib_memory_set(install_count,0,sizeof(install_count));
+            digest_count = 0;
             assert(softpc_media_archive_prepare(saved)==LIB_STATUS_OK);
             assert(detach_count[0]==0 && detach_count[2]==0);
             assert(softpc_media_archive_restore(saved)==LIB_STATUS_OK);
+            assert(digest_count == ((saved_mode == LIB_STORAGE_MEDIUM_DIRECT ||
+                live_mode == LIB_STORAGE_MEDIUM_DIRECT) ? 4u : 2u));
+            assert(softpc_media_archive_restore(saved)==LIB_STATUS_INVALID_STATE);
             for (slot=0;slot<4;slot+=2) {
                 assert(detach_count[slot]==1 && install_count[slot]==1);
                 assert(views[slot].mode==(lib_storage_medium_mode)saved_mode);
@@ -286,8 +302,7 @@ int main(void)
     assert(lib_text_compare(views[0].path,path)==0 && lib_text_compare(views[2].path,second_path)==0);
     softpc_media_archive_dispose(&saved);
 
-    /* Preparation has no retained verifier: a fresh direct target can open
-       after the readonly base check closes. */
+    /* A fresh exclusive target is retained until installation. */
     attach(0,path,LIB_STORAGE_MEDIUM_DIRECT);
     assert(softpc_media_archive_capture(&saved)==LIB_STATUS_OK);
     assert(lib_storage_medium_destroy(&views[0].medium)==LIB_STATUS_OK);
@@ -303,8 +318,14 @@ int main(void)
         ++saved->slots[0].size;
         assert(softpc_media_archive_prepare(saved)!=LIB_STATUS_OK);
         --saved->slots[0].size;
+        saved->slots[2].digest[0] ^= 1;
+        assert(softpc_media_archive_prepare(saved)!=LIB_STATUS_OK);
+        assert(saved->slots[0].medium==NULL);
+        saved->slots[2].digest[0] ^= 1;
         assert(detach_count[2]==detached);
     }
+    assert(softpc_media_archive_prepare(saved)==LIB_STATUS_OK);
+    assert(saved->slots[0].medium!=NULL);
     assert(softpc_media_archive_prepare(saved)==LIB_STATUS_OK);
     assert(softpc_media_archive_restore(saved)==LIB_STATUS_OK);
     assert(views[0].mode==LIB_STORAGE_MEDIUM_DIRECT);
@@ -325,8 +346,9 @@ int main(void)
        replacement is reported and the prior attachment is not resurrected. */
     attach(2,third_path,LIB_STORAGE_MEDIUM_READONLY);
     assert(softpc_media_archive_capture(&saved)==LIB_STATUS_OK);
-    attach(2,second_path,LIB_STORAGE_MEDIUM_READONLY);
+    attach(2,third_path,LIB_STORAGE_MEDIUM_DIRECT);
     assert(softpc_media_archive_prepare(saved)==LIB_STATUS_OK);
+    assert(lib_storage_medium_destroy(&views[2].medium)==LIB_STATUS_OK);
     assert(remove(third_path)==0);
     assert(softpc_media_archive_restore(saved)!=LIB_STATUS_OK);
     assert(views[2].medium==NULL);

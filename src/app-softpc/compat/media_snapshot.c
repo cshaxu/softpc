@@ -17,6 +17,7 @@ typedef struct media_slot {
     lib_u8 digest[BASE_SHA256_BYTES];
     char path[SOFTPC_MEDIA_ARCHIVE_PATH_MAX];
     media_page *pages;
+    lib_storage_medium *medium;
 } media_slot;
 
 struct softpc_media_archive {
@@ -40,10 +41,19 @@ static lib_status verify_base(const media_slot *slot, lib_storage_medium *base)
         LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
 }
 
+static void release_media(softpc_media_archive *archive)
+{
+    unsigned i;
+    for (i = 0; i < MEDIA_SLOTS; ++i)
+        (void)lib_storage_medium_destroy(&archive->slots[i].medium);
+    archive->prepared = LIB_FALSE;
+}
+
 void softpc_media_archive_dispose(softpc_media_archive **archive)
 {
     unsigned i;
     if (archive == NULL || *archive == NULL) return;
+    release_media(*archive);
     for (i=0; i<MEDIA_SLOTS; ++i) {
         media_slot *slot = &(*archive)->slots[i];
         media_page *page = slot->pages;
@@ -236,33 +246,26 @@ static lib_status media_apply_pages(const media_slot *slot,
     return status;
 }
 
-static lib_status media_prepare_slot(const media_slot *slot)
+static lib_status open_verified(media_slot *slot)
 {
-    softpc_media_view view;
-    lib_storage_medium *base_opened = NULL;
-    lib_storage_medium *base = NULL;
-    lib_status status;
-    unsigned i;
+    lib_status status = lib_storage_medium_open(slot->path,
+        (lib_storage_medium_mode)slot->mode, &slot->medium);
+    return status == LIB_STATUS_OK ? verify_base(slot, slot->medium) : status;
+}
 
+static lib_status media_prepare_slot(media_slot *slot)
+{
+    unsigned i;
     if (!slot->present) return LIB_STATUS_OK;
-    for (i = 0; i < MEDIA_SLOTS && base == NULL; ++i) {
+    /* An exclusive handoff can only borrow the live base until detach. */
+    for (i = 0; i < MEDIA_SLOTS; ++i) {
+        softpc_media_view view;
         media_view(i, &view);
         if (media_same_path(slot, &view) &&
-            view.mode != LIB_STORAGE_MEDIUM_OVERLAY)
-            base = view.medium;
+            (slot->mode == LIB_STORAGE_MEDIUM_DIRECT || view.mode == LIB_STORAGE_MEDIUM_DIRECT))
+            return verify_base(slot, view.medium);
     }
-    if (base == NULL) {
-        status = lib_storage_medium_open(slot->path, LIB_STORAGE_MEDIUM_READONLY,
-            &base_opened);
-        if (status != LIB_STATUS_OK) return status;
-        base = base_opened;
-    }
-    status = verify_base(slot, base);
-    {
-        lib_status closed = lib_storage_medium_destroy(&base_opened);
-        if (status == LIB_STATUS_OK) status = closed;
-    }
-    return status;
+    return open_verified(slot);
 }
 
 lib_status softpc_media_archive_prepare(softpc_media_archive *archive)
@@ -272,18 +275,16 @@ lib_status softpc_media_archive_prepare(softpc_media_archive *archive)
 
     if (archive == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    archive->prepared = LIB_FALSE;
+    release_media(archive);
     /* This product exposes only floppy A: and fixed disk C:.  Rejecting a
        populated unsupported slot avoids silently claiming to restore it. */
     if (archive->slots[1].present || archive->slots[3].present)
         return LIB_STATUS_INVALID_ARGUMENT;
-    for (i = 0; i < MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
-        media_slot *slot = &archive->slots[i];
-        status = media_prepare_slot(slot);
-    }
-    if (status != LIB_STATUS_OK) return status;
-    archive->prepared = LIB_TRUE;
-    return LIB_STATUS_OK;
+    for (i = 0; i < MEDIA_SLOTS && status == LIB_STATUS_OK; ++i)
+        status = media_prepare_slot(&archive->slots[i]);
+    if (status == LIB_STATUS_OK) archive->prepared = LIB_TRUE;
+    else release_media(archive);
+    return status;
 }
 
 static lib_status install_slot(unsigned index, const media_slot *slot,
@@ -305,26 +306,19 @@ lib_status softpc_media_archive_restore(softpc_media_archive *archive)
        attachment deliberately leaves that slot detached: preparation is the
        no-side-effect validation boundary, not a rollback transaction. */
     archive->prepared = LIB_FALSE;
-    /* Retire every old slot before opening any saved path: another slot may
-       currently hold that path with exclusive direct access. */
-    for (i = 0; i < MEDIA_SLOTS; ++i) {
-        lib_storage_medium *replacement = NULL;
-        status = install_slot(i, &archive->slots[i], &replacement);
-        if (status != LIB_STATUS_OK) return status;
+    /* Retire all slots before reopening deferred exclusive paths. */
+    status = LIB_STATUS_OK;
+    for (i = 0; i < MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
+        lib_storage_medium *empty = NULL;
+        status = install_slot(i, &archive->slots[i], &empty);
     }
-    for (i = 0; i < MEDIA_SLOTS; ++i) {
+    for (i = 0; i < MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
         media_slot *slot = &archive->slots[i];
-        lib_storage_medium *replacement = NULL;
-        lib_storage_medium_mode mode = (lib_storage_medium_mode)slot->mode;
         if (!slot->present) continue;
-        status = lib_storage_medium_open(slot->path, mode, &replacement);
-        if (status == LIB_STATUS_OK) status = verify_base(slot, replacement);
-        if (status == LIB_STATUS_OK) status = media_apply_pages(slot, replacement);
-        if (status == LIB_STATUS_OK) status = install_slot(i, slot, &replacement);
-        if (status != LIB_STATUS_OK) {
-            (void)lib_storage_medium_destroy(&replacement);
-            return status;
-        }
+        if (slot->medium == NULL) status = open_verified(slot);
+        if (status == LIB_STATUS_OK) status = media_apply_pages(slot, slot->medium);
+        if (status == LIB_STATUS_OK) status = install_slot(i, slot, &slot->medium);
     }
-    return LIB_STATUS_OK;
+    if (status != LIB_STATUS_OK) release_media(archive);
+    return status;
 }

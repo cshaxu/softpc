@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T106 S16 P1 measured [snapshot.me load latency](../etc/evidence/softpc/m9-t106-s16-snapshot-load.md). Continuing with approved storage and media work. No production change.
+M9 T106 S16 P4 delivered [snapshot load optimization](../etc/evidence/softpc/m9-t106-s16-snapshot-load.md). Awaiting owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
-M9 T106 [S15](../history/M9-T106-S15-header-migration.md) is accepted and closed at 0ff23afa. Shared packages remain frozen. XP inventory 630 sites and 3994 lines.
+M9 T106 [S15](../history/M9-T106-S15-header-migration.md) is accepted and closed at 0ff23afa. S16 P2–P3 updated Lib and its tests for contiguous reads and SHA-256. Shared packages are frozen again. Full cached x86 build, 223 checks and both publications passed. XP inventory 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 

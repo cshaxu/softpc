@@ -85,7 +85,11 @@ publication; its injected VM driver calls the SoftPC machine boundary.
 
 Machine retains the startup profile separately from mounted hardware.
 Load checks SCPW RAM dimensions and media fingerprints before applying
-the saved profile. Cold initialization clears CPU paging before SAS loads
+the saved profile. The archive retains each verified medium until
+installation or disposal. When a live or requested direct attachment
+requires exclusive access to the same path, preparation checks the
+live backing bytes and restore rechecks the newly opened medium
+after detach. Cold initialization clears CPU paging before SAS loads
 ROM into resized RAM. Load installs the archived media once before POST,
 then restores CPU and devices. A subsequent start remounts configured
 media. Repeated starts retain their live overlays. COM/LPT paths and
