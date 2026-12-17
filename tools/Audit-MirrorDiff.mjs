@@ -162,8 +162,9 @@ function selectedAudit(repo, originalRepo, work) {
         input: identities.join('\n') + '\n', encoding: null, maxBuffer: 64 * 1024 * 1024
     });
     let offset = 0;
-    const files = [], left = join(scratch, 'mirror-original'), right = join(scratch, 'mirror-current');
+    const files = [], conditions = [], left = join(scratch, 'mirror-original'), right = join(scratch, 'mirror-current');
     function compare(path, original, current, projection = null, blob = null) {
+        for (const change of projection?.conditions ?? []) conditions.push({ path, ...change });
         const a = projection ? Buffer.from(projection.original, 'latin1') : original;
         const b = projection ? Buffer.from(projection.current, 'latin1') : current;
         const row = { path, original_blob: blob, original_sha256: hash(original),
@@ -208,7 +209,7 @@ function selectedAudit(repo, originalRepo, work) {
         totals.different += Number(row.points.length > 0); totals.U0 += row.points.length;
         for (const key of ['U3', 'added', 'deleted']) totals[key] += row[key];
     }
-    return { revision, totals, rows: files };
+    return { revision, totals, conditions, rows: files };
 }
 
 try {

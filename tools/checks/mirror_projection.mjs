@@ -20,6 +20,25 @@ assert.equal(selectedBodies('first\nsecond\n', 'first\n#ifdef SPC486\nsecond\n#e
     'first\nsecond\n');
 assert.equal(selectedBodies('#if A && \\\n B\nbody\n#endif\n',
     '#if A && \\\n B\nbody\n#endif\n').current, 'body\n');
+// Guard changes are separate evidence even when both projected bodies match.
+const drift = selectedBodies('#if A\nx\n#elif B\ny\n#endif\n',
+    '#if C\nx\n#elif D\ny\n#endif\n');
+assert.equal(drift.original, drift.current);
+assert.deepEqual(drift.conditions, [
+    { before: { line: 1, text: '#if A' }, after: { line: 1, text: '#if C' } },
+    { before: { line: 3, text: '#elif B' }, after: { line: 3, text: '#elif D' } }
+]);
+assert.equal(selectedBodies('#if A && \\\n B\nx\n#endif\n',
+    '#if A && \\\n C\nx\n#endif\n').conditions.length, 1);
+assert.deepEqual(selectedBodies('x\n', '#ifdef SPC486\nx\n#endif\n').conditions,
+    [{ before: null, after: { line: 1, text: '#ifdef SPC486' } }]);
+assert.deepEqual(selectedBodies('#if A\nx\n#elif B\ny\n#endif\n',
+    '#if A\nx\n#elif C\n#error unsupported\n#endif\n').conditions, []);
+assert.equal(selectedBodies('#if A\nx\n#else\ny\n#endif\n',
+    '#if B\n#error unsupported\n#else\ny\n#endif\n').conditions.length, 1);
+assert.deepEqual(result.conditions, []);
+assert.equal(selectedBodies('#if A\nx\n#endif\n', ' #if A\nx\n#endif\n').conditions.length, 1);
+
 assert.throws(() => selectedBodies('#if A\nx\n', 'x\n'), /Unclosed/);
 assert.throws(() => selectedBodies('#else\nx\n', 'x\n'), /Unmatched/);
 assert.throws(() => selectedBodies('x\n', '#if A\nx\n#endif\n#if B\ny\n#endif\n'), /Ambiguous/);

@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T106 S11 is active.
+M9 T106 S12 is verified and awaits owner acceptance. See [evidence](../etc/evidence/softpc/m9-t106-s12-quality.md).
 
 ## Current Technical Baseline
 
-M9 T106 [S10](../history/M9-T106-S10-quality.md) is accepted through 56fc697d. The effective XP inventory is 630 sites and 3994 lines.
+M9 T106 [S11](../history/M9-T106-S11-quality.md) is accepted through de0de3ef. The effective XP inventory is 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -28,23 +28,23 @@ M9 T106 [S10](../history/M9-T106-S10-quality.md) is accepted through 56fc697d. T
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S11 Packet
+## M9 T106 S12 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner approved four ordered stages and delegated review and integration to the coordinator. |
-| Objective | Stabilize frame assertions and exercise cross-process audio and both VGA CPUs. |
+| Objective | Report retained condition changes independently and verify the XP inventory. |
 | Non-goals | Frozen shared trees, guest content and XP runtime changes. |
-| Reference Baseline | 56fc697d on main. S8 established the prior product baseline. |
+| Reference Baseline | de0de3ef on main. S8 established the prior product baseline. |
 | Candidate Proposal | [Quality review](../proposals/m9-quality-followup.md) |
-| Files And ABI Surface | Root CMake and App fixtures. No public ABI change. |
+| Files And ABI Surface | Mirror audit tools and their tests. No public ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Both CPU fixtures, archive pair and runtime. Cached x86 build, unchanged rebuild, publication and full CTest by environment. |
+| Verification | Projection controls and fixed XP audit. Cached x86 build, unchanged rebuild, publication and full CTest by environment. |
 | Expected Markers | Fresh PE timestamp, matching hashes and passing unit, integration and check inventories. |
 | Asset Needs | Preserve INI and media. Coordinator owns build/quality-next for staged proposals and qualification, 2 GiB, 30 min/job and 5 min idle limit. |
 | Reporting Requirements | Evidence, complexity, coupling, numstat, exceptions and remote commit. |
 | Stop Conditions | Unrelated edits in scope, changed public contract or unexplained regression. |
 | Exit Criteria | Focused probes and regression pass, self-review and pushed delivery, followed by coordinator review. |
 | Original Owner Request | 批准。请你按照多agent执行；主会话负责推进、验证、合入和审计每subagent预研成果 |
-| Similar-Issue Sweep | Check sibling inputs and consumers for Root CMake and App fixtures and record disposition. |
+| Similar-Issue Sweep | Check sibling inputs and consumers for Mirror audit tools and their tests and record disposition. |

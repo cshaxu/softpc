@@ -21,7 +21,7 @@ verify_sb_archive_case at 69 to 53 with a separate writer at 17,
 and runtime main at 49 to 51 for the additional observations. The
 three translation units including assertions total 2785 to 2748.
 Two local test functions and one integration script were added.
-Git numstat across root CMake and four test paths gives +115/-94.
+Git numstat across root CMake and four test paths gives +114/-93.
 
 Two cached x86 builds refreshed the compiler timestamp. The previous
 package failed the new timestamp check. Matching CTest names across
