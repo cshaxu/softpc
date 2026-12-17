@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S17 is active. Audit repeated work across all components in one subtask. Report findings before implementation.
+M9 T106 S17 P2 [repeated work audit](../etc/evidence/softpc/m9-t106-s17-reuse.md) delivered for owner review. No implementation admitted. T106 remains open.
 
 ## Current Technical Baseline
 
