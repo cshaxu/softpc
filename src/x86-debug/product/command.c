@@ -1794,98 +1794,74 @@ static void xa(command_context *debugContext)
         seterr(debugContext, 2);
     }
 }
-/* compare */
-static void xc(command_context *debugContext)
+static lib_u8 transfer_size(lib_u32 remaining)
 {
-    lib_size i, count;
-    lib_u32 lin1, lin2;
-    lib_u8 val1, val2;
-    if (narg != 4)
-    {
-        seterr(debugContext, narg - 1);
-    }
-    else
-    {
-        lin1 = scannubit32(debugContext, arg[1]);
-        if (nErrPos)
-        {
-            return;
-        }
-        lin2 = scannubit32(debugContext, arg[2]);
-        if (nErrPos)
-        {
-            return;
-        }
-        count = scannubit32(debugContext, arg[3]);
-        if (nErrPos)
-        {
-            return;
-        }
-        if (!count)
-        {
-            return;
-        }
-        if (!xcheckrange(debugContext, lin1, (lib_u32)count) ||
-            !xcheckrange(debugContext, lin2, (lib_u32)count)) return;
-        for (i = 0; i < count; ++i)
-        {
-            if (command_read_linear(debugContext, (lib_u32)(lin1 + i), (void *)(&val1), 1)) return;
-            if (command_read_linear(debugContext, (lib_u32)(lin2 + i), (void *)(&val2), 1)) return;
-            if (val1 != val2)
+    return (lib_u8)(remaining < X86_DEBUG_TRANSFER_BYTES ? remaining : X86_DEBUG_TRANSFER_BYTES);
+}
+
+static void xpair(command_context *debugContext, x86_debug_operation operation)
+{
+    x86_debug_request request = { .operation = operation };
+    x86_debug_response result;
+    if (narg != 4) { seterr(debugContext, narg - 1); return; }
+    lib_u32 first = scannubit32(debugContext, arg[1]);
+    if (nErrPos) return;
+    lib_u32 second = scannubit32(debugContext, arg[2]);
+    if (nErrPos) return;
+    lib_u32 count = scannubit32(debugContext, arg[3]);
+    if (nErrPos || !xcheckrange(debugContext, first, count) ||
+        !xcheckrange(debugContext, second, count)) return;
+    lib_bool move = operation == X86_DEBUG_MOVE_LINEAR;
+    if (move && first == second) return;
+    for (lib_u32 i = 0; i < count; i += request.bytes) {
+        request.bytes = transfer_size(count - i);
+        lib_u32 offset = move && second > first ? count - i - request.bytes : i;
+        request.address = first + offset;
+        request.second_address = second + offset;
+        if (command_execute(debugContext, &request, &result)) return;
+        if (move) continue;
+        for (lib_u32 j = 0; j < request.bytes; ++j) {
+            lib_u8 a = result.data[2u * j], b = result.data[2u * j + 1u];
+            if (a != b)
                 command_printf(debugContext, "L%08X  %02X  %02X  L%08X\n",
-                           (lib_u32)(lin1 + i), val1, val2, (lib_u32)(lin2 + i));
+                    request.address + j, a, b, request.second_address + j);
         }
     }
 }
+
 /* dump */
 static void xdprint(command_context *debugContext, lib_u32 linear, lib_u32 count)
 {
-    char t, c[0x11];
-    lib_u32 ilinear;
-    lib_u32 start = linear;
-    lib_u32 end;
-    c[0x10] = '\0';
-    if (!count)
-    {
-        return;
+    x86_debug_request request = { .operation = X86_DEBUG_DUMP_LINEAR };
+    x86_debug_response result;
+    if (!count || !xcheckrange(debugContext, linear, count)) return;
+    lib_u32 end = linear + count - 1u;
+    lib_u32 row = linear & ~15u;
+    for (;;) {
+        char text[17] = "                ";
+        lib_u32 first = linear - row;
+        lib_u32 last = end - row < 15u ? end - row : 15u;
+        request.address = linear;
+        request.bytes = (lib_u8)(last - first + 1u);
+        if (command_execute(debugContext, &request, &result)) return;
+        command_printf(debugContext, "L%08X  ", row);
+        for (lib_u32 i = 0; i < 16u; ++i) {
+            if (i < first || i > last) {
+                command_printf(debugContext, "   ");
+                continue;
+            }
+            char t = (char)result.data[i - first];
+            command_printf(debugContext, "%02X ", t & 0xff);
+            if (i == 7u && i < last) command_printf(debugContext, "\b-");
+            text[i] = ((t >= 1 && t <= 7) || t == 11 || t == 12 || t >= 14) ? t : '.';
+        }
+        command_printf(debugContext, "  %s\n", text);
+        if (row == LIB_UINT32_MAX - 15u) { xdlin = LIB_UINT32_MAX; return; }
+        row += 16u;
+        if (row > end) break;
+        linear = row;
     }
-    if (!xcheckrange(debugContext, linear, count)) return;
-    end = linear + (count - 1u);
-    for (ilinear = start - (start % 0x10); ilinear <= (end | 0x0fu); ++ilinear)
-    {
-        if (ilinear % 0x10 == 0)
-            command_printf(debugContext, "L%08X  ", ilinear);
-        if (ilinear < start || ilinear > end)
-        {
-            command_printf(debugContext, "  ");
-            c[ilinear % 0x10] = ' ';
-        }
-        else
-        {
-            if (command_read_linear(debugContext, ilinear, (void *)(&c[ilinear % 0x10]), 1)) return;
-            command_printf(debugContext, "%02X", c[ilinear % 0x10] & 0xff);
-            t = c[ilinear % 0x10];
-            if ((t >= 1 && t <= 7) || t == ' ' ||
-                (t >= 11 && t <= 12) ||
-                (t >= 14 && t <= 31) ||
-                (t >= 33))
-                ;
-            else
-                c[ilinear % 0x10] = '.';
-        }
-        command_printf(debugContext, " ");
-        if (ilinear % 0x10 == 7 && ilinear >= start && ilinear < end)
-            command_printf(debugContext, "\b-");
-        if (ilinear % 0x10 == 0x0f)
-        {
-            command_printf(debugContext, "  %s\n", c);
-        }
-        if (ilinear == 0xffffffff)
-        {
-            break;
-        }
-    }
-    xdlin = ilinear;
+    xdlin = row;
 }
 static void xd(command_context *debugContext)
 {
@@ -1959,7 +1935,9 @@ static void xe(command_context *debugContext)
 /* fill */
 static void xf(command_context *debugContext)
 {
-    lib_size i, count, length;
+    x86_debug_request request = { .operation = X86_DEBUG_FILL_LINEAR };
+    x86_debug_response result;
+    lib_size count, length;
     lib_u32 linear;
     lib_u8 bytes[X86_DEBUG_LINE_CAPACITY];
     if (narg < 4u) { seterr(debugContext, narg - 1u); return; }
@@ -1967,9 +1945,13 @@ static void xf(command_context *debugContext)
     count = scannubit32(debugContext, arg[2]);
     length = scanlist(debugContext, 3u, bytes);
     if (nErrPos || !xcheckrange(debugContext, linear, (lib_u32)count)) return;
-    for (i = 0u; i < count; ++i)
-        if (command_write_linear(debugContext, linear + (lib_u32)i,
-                &bytes[i % length], 1)) return;
+    for (lib_u32 i = 0; i < count; i += request.bytes) {
+        request.address = linear + i;
+        request.bytes = transfer_size(count - i);
+        for (lib_u32 j = 0; j < request.bytes; ++j)
+            request.data[j] = bytes[(i + j) % length];
+        if (command_execute(debugContext, &request, &result)) return;
+    }
 }
 
 /* go */
@@ -2007,43 +1989,6 @@ static void xg(command_context *debugContext)
     if (command_set_break(debugContext, linear)) return;
     command_begin_break(debugContext, count);
     command_resume(debugContext);
-}
-/* move */
-static void xm(command_context *debugContext)
-{
-    lib_u8 val;
-    lib_size i;
-    lib_u32 lin1, lin2, count, offset;
-    if (narg != 4)
-    {
-        seterr(debugContext, narg - 1);
-    }
-    else
-    {
-        lin1 = scannubit32(debugContext, arg[1]);
-        if (nErrPos)
-        {
-            return;
-        }
-        lin2 = scannubit32(debugContext, arg[2]);
-        if (nErrPos)
-        {
-            return;
-        }
-        count = scannubit32(debugContext, arg[3]);
-        if (nErrPos)
-        {
-            return;
-        }
-        if (!xcheckrange(debugContext, lin1, count) ||
-            !xcheckrange(debugContext, lin2, count) || lin1 == lin2) return;
-        for (i = 0; i < count; ++i)
-        {
-            offset = lin2 > lin1 ? count - 1u - (lib_u32)i : (lib_u32)i;
-            if (command_read_linear(debugContext, lin1 + offset, (void *)(&val), 1)) return;
-            if (command_write_linear(debugContext, lin2 + offset, (void *)(&val), 1)) return;
-        }
-    }
 }
 /* search */
 static void xs(command_context *debugContext)
@@ -2273,7 +2218,7 @@ static void x(command_context *debugContext)
     }
     else if (!lib_text_compare(arg[0], "c"))
     {
-        xc(debugContext);
+        xpair(debugContext, X86_DEBUG_COMPARE_LINEAR);
     }
     else if (!lib_text_compare(arg[0], "d"))
     {
@@ -2293,7 +2238,7 @@ static void x(command_context *debugContext)
     }
     else if (!lib_text_compare(arg[0], "m"))
     {
-        xm(debugContext);
+        xpair(debugContext, X86_DEBUG_MOVE_LINEAR);
     }
     else if (!lib_text_compare(arg[0], "r"))
     {

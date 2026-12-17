@@ -278,6 +278,13 @@ protocol sizes and operation limits. Failure returns zero response length and
 does not change caller output bytes; a failed wait requires shutdown before
 reusing the slot. Plan cancellation remains distinct from request completion.
 
+XD, XC, XM and XF submit ordered transfers of at most 16 bytes per
+address through this slot. The debugger owns row formatting, range
+checks, fill pattern position and chunk order. Machine interleaves each
+pair of bus operations and preserves the successful prefix on failure.
+Each batch uses the existing paused lease. Ordinary block reads and
+writes retain whole-request preflight.
+
 Debug owns growable command output; its public result borrows that text until
 the next producing call/open/destroy. The X86 command binding forwards it as Session's
 borrowed additional text, valid until the next provider invocation. Session

@@ -2,16 +2,15 @@
 
 ## Current Work
 
-M9 T106 S20 P1 delivered for owner acceptance. T106 remains open.
+M9 T106 S21 P1 delivered for owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
-[S20 review and qualification](../etc/evidence/softpc/m9-t106-s20-contracts.md)
-covers 978 paths. All 223 cases passed including a rerun of the desktop
-group after an intermittent extra console character. Both x86 publications
-match. Shared packages frozen again. XP inventory 630 sites and 3994 lines.
-[S19](../history/M9-T106-S19-reuse.md) closed at 0a8ebf3a.
-Later proposals remain unadmitted.
+[S21 qualification](../etc/evidence/softpc/m9-t106-s21-transfers.md)
+covers four debugger commands, all 223 cases and both x86 publications.
+Shared packages frozen again. XP inventory 630 sites and 3994 lines.
+[S20](../history/M9-T106-S20-contract-review.md) accepted at bcd7598a.
+Remaining proposals await separate admission.
 
 ## Recent M9 Closures
 
@@ -37,23 +36,23 @@ Later proposals remain unadmitted.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S20 Packet
+## M9 T106 S21 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved parallel review and cleanup, limited shared thaw and planning only for later work. |
-| Objective | Remove redundant defenses and testing-only obligations while preserving meaningful contract failures. |
-| Non-goals | No later performance changes, external repositories, new compatibility paths, altered guest semantics or relaxed public contracts. |
-| Reference Baseline | 0a8ebf3a |
-| Candidate Proposal | [Defensive code review](../proposals/m9-contract-review.md) |
-| Files And ABI Surface | All source and test owners, including shared packages. XP differences reviewed separately. Shared ABI unchanged. Removed one unused Compat diagnostic declaration. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Contract review, focused negative and positive cases, full cached x86 build, both CTest groups, two publications. |
-| Expected Markers | Full inventory, successful package and unchanged XP scope. |
-| Asset Needs | Coordinator owns build/t106-s20 probes, logs and exit records. 1 GiB, 20 min per job, 5 min idle. |
-| Reporting Requirements | Coverage, rationale, complexity, line counts, boundaries, delivery and deferred decisions. |
-| Stop Conditions | Stop an affected edit if ownership or failure semantics cannot be established. |
-| Exit Criteria | Seven dispositions, verified delivery, clean residue, push and remote confirmation. |
-| Original Owner Request | 好，准入T106 S20，按照你的建议对这七类防御性编程进行全面审计和清理，公共八组件仅限本次整改解冻。采用多agent最大化并行执行，主会话负责复核、验证和合入，结合上下游生产调用契约判断必要性。保持架构统一、代码极简、圈复杂度最低，自行设定目标持续执行，老规矩大五件套。同时批准你对后续S任务的规划，加入proposal，等S20完成后我再批准执行。 |
-| Similar-Issue Sweep | Reconcile private callers, shared consumers, callbacks and white-box tests by directory. |
+| Admission And Approval | Owner accepted S20 and admitted the queued debugger proposal with parallel execution. |
+| Objective | Reduce paused executor round trips for XD, XC, XM and XF with measured evidence. |
+| Non-goals | No mirror, template, other applications, guest tuning, raw memory shortcuts or new executor. |
+| Reference Baseline | bcd7598a |
+| Candidate Proposal | [Debugger transfers](../proposals/m9-debug-transfers.md) |
+| Files And ABI Surface | x86-debug copied protocol and commands, SoftPC Machine adapter, matching tests and manifests. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md), [debugger](../design/UI.md#debugger). |
+| Verification | Compare baseline and candidate on the paused executor, verify order, boundaries, failure and lease semantics, large five. |
+| Expected Markers | Fewer crossings, equivalent commands, all registered cases and both x86 publications. |
+| Asset Needs | Coordinator owns build/t106-s21 probes, logs and exit records. 1 GiB, 20 min per job, 5 min idle. |
+| Reporting Requirements | Timing, request counts, complexity, coupling, test coverage, release identities. |
+| Stop Conditions | Reject candidates changing successful prefixes, bus order or without demonstrated benefit. |
+| Exit Criteria | Verified delivery, clean residue, push and remote confirmation. |
+| Original Owner Request | 收口S20，准入S21，自行安排多agent高效执行。 |
+| Similar-Issue Sweep | Review linear byte loops, XS, ordinary block reads and real-mode command isolation. |

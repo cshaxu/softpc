@@ -201,6 +201,34 @@ static lib_status update_plan(softpc_debug_state *state,
     return LIB_STATUS_OK;
 }
 
+static lib_status transfer_linear(const x86_debug_request *request, x86_debug_response *result)
+{
+    lib_u32 count = request->bytes;
+    lib_bool compare = request->operation == X86_DEBUG_COMPARE_LINEAR;
+    lib_bool move = request->operation == X86_DEBUG_MOVE_LINEAR;
+    lib_bool fill = request->operation == X86_DEBUG_FILL_LINEAR;
+    lib_bool paired = compare || move;
+    lib_bool backward = move && request->second_address > request->address;
+    if (!count || count > X86_DEBUG_TRANSFER_BYTES ||
+        count - 1u > UINT32_MAX - request->address ||
+        (paired && count - 1u > UINT32_MAX - request->second_address))
+        return LIB_STATUS_INVALID_ARGUMENT;
+
+    /* Preserve single-byte bus order and the successful prefix on a fault. */
+    for (lib_u32 i = 0; i < count; ++i) {
+        lib_u32 offset = backward ? count - 1u - i : i;
+        lib_u8 *data = &result->data[compare ? 2u * i : i];
+        if (fill) *data = request->data[i];
+        if (!softpc_machine_debug_memory(request->address + offset, data, 1u, fill))
+            return LIB_STATUS_INVALID_ARGUMENT;
+        if (paired && !softpc_machine_debug_memory(
+                request->second_address + offset, compare ? data + 1 : data, 1u, move))
+            return LIB_STATUS_INVALID_ARGUMENT;
+    }
+    result->bytes = request->bytes;
+    return LIB_STATUS_OK;
+}
+
 static lib_status search_linear(const x86_debug_request *request, x86_debug_response *result)
 {
     lib_u8 data[X86_DEBUG_BYTES];
@@ -263,6 +291,11 @@ lib_status softpc_machine_debug(softpc_debug_state *state,
         return LIB_STATUS_OK;
     case X86_DEBUG_SEARCH_LINEAR:
         return search_linear(request, result);
+    case X86_DEBUG_DUMP_LINEAR:
+    case X86_DEBUG_COMPARE_LINEAR:
+    case X86_DEBUG_MOVE_LINEAR:
+    case X86_DEBUG_FILL_LINEAR:
+        return transfer_linear(request, result);
     case X86_DEBUG_READ_REAL:
     case X86_DEBUG_WRITE_REAL:
     case X86_DEBUG_READ_LINEAR:

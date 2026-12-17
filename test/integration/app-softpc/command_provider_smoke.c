@@ -101,6 +101,41 @@ static void memory_word(emulator_machine *machine, const emulator_machine_debug_
     (void)access(machine, lease, request);
 }
 
+static void ordered_transfers(emulator_machine *machine, const emulator_machine_debug_lease *lease)
+{
+    x86_debug_request request = { .operation = X86_DEBUG_MOVE_LINEAR,
+        .address = 0x2ffcu, .second_address = 0x2ffdu, .bytes = 4u };
+    x86_debug_response result;
+    assert(access(machine, lease, request).bytes == 4u);
+    request.operation = X86_DEBUG_COMPARE_LINEAR;
+    result = access(machine, lease, request);
+    assert(result.bytes == 4u &&
+        !lib_memory_compare(result.data, "\x44\x44\x44\x33\x33\x22\x22\x11", 8u));
+    request.second_address = UINT32_MAX;
+    assert(execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
+
+    request = (x86_debug_request){ .operation = X86_DEBUG_FILL_LINEAR,
+        .address = 0x3ffeu, .bytes = 4u, .data = { 5, 6, 7, 8 } };
+    result.value = 0x55u;
+    assert(execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
+    assert(result.value == 0x55u);
+    request.operation = X86_DEBUG_MOVE_LINEAR;
+    request.second_address = 0x3000u;
+    assert(execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
+    request = (x86_debug_request){ .operation = X86_DEBUG_DUMP_LINEAR,
+        .address = 0x3000u, .bytes = 4u };
+    result = access(machine, lease, request);
+    assert(result.bytes == 4u && !lib_memory_compare(result.data, "\x05\x06\x66\x55", 4u));
+    request.bytes = 0u;
+    assert(execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
+    request.bytes = X86_DEBUG_TRANSFER_BYTES + 1u;
+    assert(execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
+    request.address = UINT32_MAX;
+    request.bytes = 2u;
+    assert(execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
+    memory_word(machine, lease, 0x3ffcu, 0x12345678u);
+}
+
 static void synchronous_access(emulator_machine *machine, const emulator_machine_debug_lease *lease)
 {
     x86_debug_response before = access(machine, lease,
@@ -188,6 +223,7 @@ static void synchronous_access(emulator_machine *machine, const emulator_machine
     assert(execute_x86(machine, lease, &request, &after) == LIB_STATUS_INVALID_ARGUMENT);
     request.windows = X86_DEBUG_SEARCH_WINDOWS + 1u;
     assert(execute_x86(machine, lease, &request, &after) == LIB_STATUS_INVALID_ARGUMENT);
+    ordered_transfers(machine, lease);
     memory_word(machine, lease, 0x3000u, 0xaabbccddu);
     assert(execute_x86(machine, lease,
         &(x86_debug_request){ .operation = X86_DEBUG_READ_LINEAR,
