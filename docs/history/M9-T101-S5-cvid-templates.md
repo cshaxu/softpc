@@ -1,7 +1,7 @@
 # M9 T101 S5 C-VID template closure
 
 The owner admitted migration and delegated closure after large delivery.
-P1 8f87187e implements the [approved scope and census](../proposals/m9-x86-xp-reduction.md#s5-c-vid-templates).
+P1 8f87187e implements the [approved scope and census](M9-T101-x86-xp-reduction-proposal.md#s5-c-vid-templates).
 S4 closed at [96dbf7f5](M9-T101-S4-reduction.md).
 
 Review compared the pushed tree against 96dbf7f5. Exactly 34 legacy

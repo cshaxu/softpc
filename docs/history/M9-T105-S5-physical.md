@@ -9,7 +9,7 @@
 | Objective | Audit ordinary mirror U0 sites in directory order in groups of ten and restore unselected paths. |
 | Non-goals | No alternate paths, peer writes, unsupported build changes or guest media edits. |
 | Reference Baseline | 5645507f, XP SP1 a2f6d7c93 and peer f031dc7d47. |
-| Candidate Proposal | [Production mirror](../proposals/m9-production-mirror.md) |
+| Candidate Proposal | [Production mirror](M9-T105-production-mirror-proposal.md) |
 | Files And ABI Surface | Physical source mirror, relevant checks, test coverage and reviewed identities. |
 | Applicable Rules | Execution, coding, architecture, documentation, source layout and UI. |
 | Verification | Check linked consumers and byte DMA, compare against pinned XP and peer. Full cached x86 build twice, stale control, units, checks, integrations and both publications. |

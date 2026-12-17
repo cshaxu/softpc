@@ -9,7 +9,7 @@
 | Objective | Compare XP SAS loops with page copies for Windows Me startup, file copy and folder use. |
 | Non-goals | No product edits, guest source media writes, publication or peer changes. |
 | Reference Baseline | aa91c3f3, XP a2f6d7c93, NTVDM64 aff24b38a. |
-| Candidate Proposal | [Peer mirror review](../proposals/m9-peer-mirror-review.md) |
+| Candidate Proposal | [Peer mirror review](M9-T106-S1-peer-mirror-review-proposal.md) |
 | Files And ABI Surface | Documentation and disposable guest and machine probes. No ABI change. |
 | Applicable Rules | Execution, documentation, coding and architecture rules. |
 | Verification | Use an isolated x86 machine and identical overlays. Compare alternating trials and data checks. Documentation gate. Full regression before any future production adoption. |

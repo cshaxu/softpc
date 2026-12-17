@@ -4,7 +4,7 @@ Owner direction on 2026-12-11
 
 > 收口本S和本T。准入一个新的T任务，目标是减小和XP之间的镜像diff。它的S1目标是停止x64编译；仅发布x86版本 "softpc32.exe"
 
-The [original request](../proposals/m9-xp-mirror-original-first-audit.md)
+The [original request](M9-T100-xp-mirror-original-first-audit-proposal.md)
 called for directory-order review against XP, restoration of nonsemantic
 differences and evidence for necessary behavior. S1-S4 produced the
 decision records. S5-S22 addressed the admitted runtime and tooling work.

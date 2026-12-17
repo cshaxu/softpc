@@ -316,5 +316,5 @@ not proof that add_q_event_i promises exact retired instruction counts. XP
 routes both event APIs through its time estimate. S21 supersedes the proposed
 fixed conversion with the original calibration algorithm and independently
 qualified counter, arithmetic and lifecycle adaptations. See the
-[calibration record](../proposals/m9-xp-quick-event-calibration.md). No S19 closure or complete
+[calibration record](M9-T100-S21-xp-quick-event-calibration-proposal.md). No S19 closure or complete
 Win98 stability claim follows from that delivery.

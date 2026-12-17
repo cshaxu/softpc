@@ -1,7 +1,7 @@
 # M9 T103 completion audit
 
 The owner closed T103 on 2026-12-13 after S4 and admitted T104 for
-the shared components. The [original proposal](../proposals/m9-runtime-performance-investigation.md)
+the shared components. The [original proposal](M9-T103-runtime-performance-investigation-proposal.md)
 paired architecture simplification with measured performance work.
 
 ## Scope and disposition

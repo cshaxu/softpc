@@ -1,5 +1,7 @@
 # Windows 1.01 startup diagnosis and repair
 
+Archived at the original decision point. See the [T85 closure](M9-T85-completion-audit.md).
+
 ## S14 shared IBM PC Product adoption
 
 The owner retains optional `serial_output=` and `printer_output=`. SoftPC App

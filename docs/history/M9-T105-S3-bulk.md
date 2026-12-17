@@ -9,7 +9,7 @@
 | Objective | Restore XP outside production C-VID dispatch and verify through SAS. |
 | Non-goals | No alternate paths, peer writes, unsupported build changes or guest media edits. |
 | Reference Baseline | 85482e6e, XP SP1 a2f6d7c93 and peer f031dc7d47. |
-| Candidate Proposal | [Production mirror](../proposals/m9-production-mirror.md) |
+| Candidate Proposal | [Production mirror](M9-T105-production-mirror-proposal.md) |
 | Files And ABI Surface | Seven adaptation templates, unit tests, source gates and hashes. |
 | Applicable Rules | Execution, coding, architecture, documentation, source layout and UI. |
 | Verification | Reconcile all S1 candidates, test read, move, fill and dirty behavior. Full cached x86 build twice, stale control, units, checks, integrations and both publications. |

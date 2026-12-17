@@ -18,7 +18,7 @@ coverage also proved and corrected CHAIN4 DWORD byte packing. Same-fixture
 x86/x64 negative controls failed before repair and passed afterward; full
 qualification ultimately passed 188 background plus eight native tests per
 architecture, 392 total. The initial x86 documentation-gate failure was corrected
-and retested; no runtime failure is omitted. [P1 evidence](../proposals/m9-xp-mirror-original-first-audit.md#s9-p1-implementation-and-evidence)
+and retested; no runtime failure is omitted. [P1 evidence](M9-T100-xp-mirror-original-first-audit-proposal.md#s9-p1-implementation-and-evidence)
 retains the counts, published EXE hashes, similar-issue sweep and limits.
 
 Coordinator review rechecked the actual P1 source/test diff, task scope and
@@ -43,7 +43,7 @@ package-Console TODO and performance Queue candidate remain outside S9.
 | Objective | Prove and repair stale write dispatch and CHAIN2/CHAIN4 mode1 mask errors in SoftPC. |
 | Non-goals | No blind patch import, new path, guest modification, shared package or snapshot change. |
 | Reference Baseline | SoftPC 1d6b7388; NTVDM64 b4618e921 read-only comparison. |
-| Candidate Proposal | [S9 investigation](../proposals/m9-xp-mirror-original-first-audit.md#s9-video-dispatch-and-read-mask-verification). |
+| Candidate Proposal | [S9 investigation](M9-T100-xp-mirror-original-first-audit-proposal.md#s9-video-dispatch-and-read-mask-verification). |
 | Files And ABI Surface | Six EGA/VGA and generated-reader mirrors, existing VGA fixtures; mirror manifest/evidence. No GDP or shared-package change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source research policy. |
 | Verification | Same real register/SAS fixture before and after; x86/x64 cached EXE publication, full background and native tests. |
@@ -55,7 +55,7 @@ package-Console TODO and performance Queue candidate remain outside S9.
 | Original Owner Request | 准入一个新S，把这三组问题在SoftPC实际路径中验证清楚，确认有错再做极简统一修复，不直接照搬补丁。老规矩，编译双EXE、发布、全量测试、提交推送、自审后等我验收。 |
 | Similar-Issue Sweep | Other write-selector transitions and mode1 byte/word/dword/copy mask consumers. |
 
-Evidence: [S9 P1](../proposals/m9-xp-mirror-original-first-audit.md#s9-p1-implementation-and-evidence).
+Evidence: [S9 P1](M9-T100-xp-mirror-original-first-audit-proposal.md#s9-p1-implementation-and-evidence).
 Dual cached publication and 392 final test passes completed; S9 remains open for acceptance.
 Scratch build/t100-s9 is retired after promoting evidence; reusable caches remain.
 

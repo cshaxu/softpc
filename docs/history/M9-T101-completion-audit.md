@@ -1,6 +1,6 @@
 # M9 T101 completion audit
 
-Owner objective from the [proposal](../proposals/m9-x86-xp-reduction.md)
+Owner objective from the [proposal](M9-T101-x86-xp-reduction-proposal.md)
 
 > 收口本S和本T。准入一个新的T任务，目标是减小和XP之间的镜像diff。它的S1目标是停止x64编译；仅发布x86版本 "softpc32.exe"
 
@@ -26,7 +26,7 @@ remain independent of the two reference checkouts.
 | [S13](M9-T101-S13-point-review.md) | e435dc2c reviewed 118 audio and timing points, restored two. |
 | [S14](M9-T101-S14-point-review.md) | 3de10d65 rejected 16 unsupported XP subset reversions. |
 | [S15](M9-T101-S15-point-review.md) | 12d866d8 reviewed 299 template points, restored four. |
-| [S16](../proposals/m9-x86-xp-reduction.md#s16-three-way-qualification) | a4783b2b reconciled every frozen ID, the peer intersection and final release. |
+| [S16](M9-T101-x86-xp-reduction-proposal.md#s16-three-way-qualification) | a4783b2b reconciled every frozen ID, the peer intersection and final release. |
 
 ## Accounting and boundaries
 

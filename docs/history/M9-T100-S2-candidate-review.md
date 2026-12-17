@@ -15,10 +15,10 @@ has a disposition for every member, not eight implemented repairs.
 | D003 | Owner declines generated bulk DWORD fill repair this round; original defect evidence retained. |
 | TEST01 | Investigation P5 `c28d22d4`; approved two-line RUN_SERIAL configuration, P6 `62474beb`, existing budgets and coverage retained. |
 
-Evidence: [candidate review](../proposals/m9-xp-mirror-original-first-audit.md#s2-owner-admitted-candidate-review),
+Evidence: [candidate review](M9-T100-xp-mirror-original-first-audit-proposal.md#s2-owner-admitted-candidate-review),
 [P2](../etc/evidence/softpc/m9-t100-s2-repairs.md),
 [D004](../etc/evidence/softpc/m9-t100-s2-d004.md),
-[P6](../proposals/m9-xp-mirror-original-first-audit.md#test01-p6-delivery).
+[P6](M9-T100-xp-mirror-original-first-audit-proposal.md#test01-p6-delivery).
 Actual `git diff --numstat 894a92d2..62474beb -- src test tools` gives production
 +15/-13, test C sources +87/-0, test CMake +2/-2 and manifests +2/-2.
 No new helper, runtime state or alternate device path was introduced.

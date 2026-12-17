@@ -11,7 +11,7 @@ Owner accepted and closed S6 through P5 acdb5d87.
 | Objective | P3 include and fixture ownership, P4 link boundaries, P5 size and external vocabulary across shared production and tests. |
 | Non-goals | No synchronous freeze, mirror, App or sibling changes. |
 | Reference Baseline | dae0d50a and read-only NTVDM64 75b18dc47. |
-| Candidate Proposal | [Shared Lib regressions](../proposals/m9-shared-component-simplification.md#s6-shared-lib-unit-coverage) |
+| Candidate Proposal | [Shared Lib regressions](M9-T104-shared-component-simplification-proposal.md#s6-shared-lib-unit-coverage) |
 | Files And ABI Surface | Shared validators, fixture inputs, tests, manifests and x86 publications. No ABI change. |
 | Applicable Rules | Execution, documentation, architecture and coding rules, system architecture and source layout. |
 | Verification | Positive and negative probes, full cached x86 build, timestamp check, units, integrations, checks and matching publications. |

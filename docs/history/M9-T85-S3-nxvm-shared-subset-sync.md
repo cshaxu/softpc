@@ -7,7 +7,7 @@ after confirming that this delivery changes no production code.
 
 ## Coverage and actual-change review
 
-The [proposal ledger](../proposals/m9-windows-101-startup-repair.md) freezes
+The [proposal ledger](M9-T85-windows-101-startup-repair-proposal.md) freezes
 SoftPC's 227 six-root paths against NXVM
 9240a3041f8298bc8b166848e3aed6db2ea542ac. SHA-256 proves 219 selected files
 plus test/register.cmake byte-identical. The eight x86 package metadata files

@@ -9,7 +9,7 @@
 | Objective | Clip text repaints to the final visible column and row. |
 | Non-goals | No alternate paths, peer writes, unsupported build changes or guest media edits. |
 | Reference Baseline | fb407d8e, XP SP1 a2f6d7c93 and peer f031dc7d47. |
-| Candidate Proposal | [Production mirror](../proposals/m9-production-mirror.md) |
+| Candidate Proposal | [Production mirror](M9-T105-production-mirror-proposal.md) |
 | Files And ABI Surface | nt_cga.c, reviewed digest and VGA unit. Preserve runtime stride. |
 | Applicable Rules | Execution, coding, architecture, documentation, source layout and UI. |
 | Verification | Verify 40/80/100/132 columns, two pitches, both edges and fully outside requests. Full cached x86 build twice, stale control, units, checks, integrations and both publications. |

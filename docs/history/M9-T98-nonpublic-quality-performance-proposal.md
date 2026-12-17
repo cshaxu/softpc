@@ -64,7 +64,7 @@ status; rediscovering them does not establish a new regression.
   audit and minimal Lib-owned path conversion, preserving each I/O contract.
 - Each S builds/releases/tests/commits/pushes and waits for acceptance before
   the next admission. Owner transfers performance profiling to a separate
-  [queued task](../proposals/m9-runtime-performance-investigation.md) on 2026-10-22;
+  [queued task](M9-T103-runtime-performance-investigation-proposal.md) on 2026-10-22;
   T98 remains open for further public-component governance.
 
 ## Findings and verification
@@ -1328,7 +1328,7 @@ production implementation and product regressions are not yet admitted.
 ### Performance candidates - evidence of work, not measured speedup
 
 Owner transfers all four candidates together on 2026-10-22 into the independent
-[runtime performance proposal](../proposals/m9-runtime-performance-investigation.md), now
+[runtime performance proposal](M9-T103-runtime-performance-investigation-proposal.md), now
 queued for a future T. That proposal owns their source leads, measurement plan,
 constraints and disposition ledger. No optimization or measurement is claimed
 by this transfer. These are no longer pending S tasks within T98; T98 remains

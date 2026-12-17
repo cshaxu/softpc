@@ -6,7 +6,7 @@
 
 The S3 executor owns the 476 paths and 3036 enabled U0 blocks at b0fabf53
 in the [S2 inventory](../etc/evidence/softpc/m9-t101-s2-dir.tsv).
-Use the [S2 metric](../proposals/m9-x86-xp-reduction.md) for each round.
+Use the [S2 metric](M9-T101-x86-xp-reduction-proposal.md) for each round.
 A block may mix changes. Restore original text, move standalone archive
 contracts to Compat, simplify a proven redundant edit or retain for a
 named production, ABI, performance or validation constraint. Closure

@@ -9,7 +9,7 @@
 | Objective | Identify supported XP restorations, performance and functional imports. |
 | Non-goals | No code, build, publication, configuration, media or peer edits. |
 | Reference Baseline | SoftPC 540adadc, NTVDM64 4ea64aacf working tree and XP SP1 a2f6d7c93. |
-| Candidate Proposal | [Peer mirror review](../proposals/m9-peer-mirror-review.md) |
+| Candidate Proposal | [Peer mirror review](M9-T106-S1-peer-mirror-review-proposal.md) |
 | Files And ABI Surface | Documentation only. Inspect physical mirrors and template inputs. |
 | Applicable Rules | Execution and documentation governance. |
 | Verification | Check path identities, shared arms, template and renderer identity, production callers, peer evidence and documentation gate. No runnable change. |

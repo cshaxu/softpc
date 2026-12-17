@@ -380,7 +380,7 @@ and close after reconnection; see [closure](../history/M9-T98-S14-kvm-lifetime-f
 
 S13 remains [closed](../history/M9-T98-S13-directional-sizing.md). T98's four
 performance candidates are transferred to a separate unnumbered
-[queued proposal](../proposals/m9-runtime-performance-investigation.md);
+[queued proposal](M9-T103-runtime-performance-investigation-proposal.md);
 that performance candidate remains unnumbered and unadmitted.
 
 T98 S3 and S4 remain closed in [S3 history](../history/M9-T98-S3-shared-import.md) and [S4 history](../history/M9-T98-S4-public-api-consolidation.md). Owner now explicitly closes Td S22; its [closure](../history/M9-Td-S22-build-cache-governance.md) preserves delivery/review 7758a9c4/f805483f and verification limits.

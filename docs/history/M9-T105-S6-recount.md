@@ -9,7 +9,7 @@
 | Objective | Reconcile the production audit against XP and peer, then qualify the complete task. |
 | Non-goals | No alternate paths, peer writes, unsupported build changes or guest media edits. |
 | Reference Baseline | 1fb51c6c, XP SP1 a2f6d7c93 and peer f031dc7d47. |
-| Candidate Proposal | [Production mirror](../proposals/m9-production-mirror.md) |
+| Candidate Proposal | [Production mirror](M9-T105-production-mirror-proposal.md) |
 | Files And ABI Surface | Audit ledger, acceptance evidence and refreshed publications. No code or ABI edits planned. |
 | Applicable Rules | Execution, coding, architecture, documentation, source layout and UI. |
 | Verification | Recount 479 paths and verify peer inputs and template identities. Full cached x86 build twice, stale control, units, checks, integrations and both publications. |

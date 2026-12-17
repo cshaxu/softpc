@@ -39,7 +39,7 @@ changing its acceptance state. T100 expressly remains open.
 | Objective | Default BIOS DAC tables initialize matching six-bit width after an eight-bit Windows mode, restoring fullscreen DOS text brightness. |
 | Non-goals | No brightness compensation, Win3.1 branch, new state owner, shared/Compat/Machine change, firmware/media/INI edit, snapshot schema change or unrelated repair. |
 | Reference Baseline | 2a2bd54b; existing investigation at 8f6a95c1. |
-| Candidate Proposal | [T100 proposal](../proposals/m9-xp-mirror-original-first-audit.md); [Probe evidence and minimal design](../etc/evidence/softpc/m9-t100-owner-decisions.md#win31-fullscreen-dos-text-dac-width-investigation); [S11 record](../etc/evidence/softpc/m9-t100-s11-default-dac-width.md). |
+| Candidate Proposal | [T100 proposal](M9-T100-xp-mirror-original-first-audit-proposal.md); [Probe evidence and minimal design](../etc/evidence/softpc/m9-t100-owner-decisions.md#win31-fullscreen-dos-text-dac-width-investigation); [S11 record](../etc/evidence/softpc/m9-t100-s11-default-dac-width.md). |
 | Files And ABI Surface | base/video/vga_vide.c:init_vga_dac; existing VGA and Win31 runtime tests; mirror manifest and evidence. No new ABI. |
 | Applicable Rules | Documentation reading set, execution/architecture/coding/document rules and source research policy; approved narrow mirror BIOS repair. |
 | Verification | Before/after negative controls; all three default tables; port-owned width/mask, preserved index/enable/other C1 bits, explicit eight-bit reentry; real Win31 fullscreen palette; dual cached builds/publication and full background/native suites. |

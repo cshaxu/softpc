@@ -46,7 +46,7 @@ changes only governance records; no rebuild or repeat runtime tests are needed.
 | Objective | Audit every frozen Compat file for unnecessary code, duplicated owners/paths, thin wrappers and coherent file consolidation; favor fewer concepts and actual repository-wide reduction. |
 | Non-goals | No guest/configuration/media changes; no mirror diff growth, shared-package changes, new framework, alias, polling or second path merely to shrink Compat. No performance claims without measurement. |
 | Reference Baseline | SoftPC2464862d; existing in-tree XP mirror is comparison material, not a new import. |
-| Candidate Proposal | [S5 ordered Compat audit](../proposals/m9-xp-mirror-original-first-audit.md#s5-ordered-compat-simplification-audit). |
+| Candidate Proposal | [S5 ordered Compat audit](M9-T100-xp-mirror-original-first-audit-proposal.md#s5-ordered-compat-simplification-audit). |
 | Files And ABI Surface | src/app-softpc/compat plus read-only caller/build/test inspection. Approved changes must identify all consumers before implementation; evidence-backed mirror diff reduction is allowed without adding a second path. |
 | Applicable Rules | docs/README.md reading set; execution, architecture, coding, documentation and source policies. |
 | Verification | Frozen dir order, hashes and tracked-file equality; per-file real callers and ownership proof. Documentation-only checks now; approved implementation uses cached dual builds and proportional/full regression, publication and review. |

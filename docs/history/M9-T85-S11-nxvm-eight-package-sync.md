@@ -7,7 +7,7 @@ units are +1430/-122, net +1308, including five inward test relocations.
 Dual full Release builds pass; focused 28/28 plus PC timeline 1/1 each;
 background x64 469/469 (460.53s), x86 469/469 (327.16s), desktop excluded.
 Full finite ledger, failure disclosure and review remain in the
-[proposal](../proposals/m9-windows-101-startup-repair.md#s11-eight-package-test-corpus-synchronization).
+[proposal](M9-T85-windows-101-startup-repair-proposal.md#s11-eight-package-test-corpus-synchronization).
 
 Owner now requests: 没关系，没关系，你可以准入一个新的 S 任务，把 NXVM 的所有有差异的部分导入进来，然后再跑这个测试，四个测试。
 This replaces S11's wait with the next synchronization, S12. Its completed

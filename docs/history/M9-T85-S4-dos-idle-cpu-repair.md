@@ -9,7 +9,7 @@ S4 closes on 2026-10-04. T85 stays open with no active S.
 
 Observation P1 `1bc02185` and implementation P2 `a841b5d3` are pushed.
 Coordinator reviews the actual seven-path implementation against the request,
-packet and [proposal evidence](../proposals/m9-windows-101-startup-repair.md).
+packet and [proposal evidence](M9-T85-windows-101-startup-repair-proposal.md).
 One production file, Compat platform.c, enables/resets original idle detection
 on continuous run entry and disables it on exit. Its existing host idle callback
 waits on the existing executor event unless work is pending or execution is

@@ -1007,7 +1007,7 @@ S8 delivery remains recorded without implementation of its cleanup candidates.
 | Objective | Audit all non-mirror components and public test ownership for file shape, connection mechanisms, valid short circuits and special cases. |
 | Non-goals | No production patches or benchmark claims. Inspect mirror only at concrete diff-reduction boundaries. |
 | Reference Baseline | SoftPC bd4e823f, source retained from accepted T100 S7 except Td tooling. |
-| Candidate Proposal | [S8 audit scope and evidence](../proposals/m9-xp-mirror-original-first-audit.md#s8-component-quality-audit). |
+| Candidate Proposal | [S8 audit scope and evidence](M9-T100-xp-mirror-original-first-audit-proposal.md#s8-component-quality-audit). |
 | Files And ABI Surface | All shared source/test trees, App Product, Machine and Compat, with root test/build wiring. Documentation-only delivery. |
 | Applicable Rules | Execution, architecture, coding, documentation and source research policy. |
 | Verification | Inventory frozen tracked scope, inspect live paths and fixture coverage, validate documentation and worktree. |

@@ -1,6 +1,6 @@
 # M9 T104 completion audit
 
-The owner delegated the full [shared component review](../proposals/m9-shared-component-simplification.md)
+The owner delegated the full [shared component review](M9-T104-shared-component-simplification-proposal.md)
 and approved the five-step sequence. The request covered source and tests,
 simpler decisions, single ownership of transitions and cleanup, and inward
 dependencies. This audit closes T104 through the S5 P2 release at a18ee906.

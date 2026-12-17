@@ -12,7 +12,7 @@ The S20 completion supplement does not change calibration or claim acceptance of
 | Objective | Establish whether the existing XP quick_ev calibration can be correctly wired to current CCPU and lifecycle with minimal mirror differences. |
 | Non-goals | No fixed-ratio delivery, NTVDM queue import, second timer/queue, new thread, Computer Use, original media mutation or floppy-driver re-enablement. |
 | Reference Baseline | 27146290; S19 diagnostic timing results precede the independent S20 C-VID optimization and must not be relabelled as current-baseline measurements. |
-| Candidate Proposal | [XP quick-event calibration research](../proposals/m9-xp-quick-event-calibration.md). |
+| Candidate Proposal | [XP quick-event calibration research](M9-T100-S21-xp-quick-event-calibration-proposal.md). |
 | Files And ABI Surface | Existing quick_ev.c algorithm, CCPU calibration counter, Compat clock/lifecycle and necessary queue snapshot representation; no shared-component redesign. |
 | Applicable Rules | Execution, architecture, coding, documentation and source/research policy; fixed XP comparison only, NTVDM64 read-only reference. |
 | Verification | Frozen ledger covering counter units, actual compiled paths, initialization, lifecycle, arithmetic, queue semantics and controlled x86/x64 experiments; driver-disabled paired Win98 replay where needed. |

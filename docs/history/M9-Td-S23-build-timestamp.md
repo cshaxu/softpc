@@ -11,7 +11,7 @@ Build/check code +49/-2; no second banner path or generated C/H is introduced.
 Repeated unchanged-source builds refresh both timestamps, and the old EXE is
 rejected. Both architectures pass 196/196 tests including native desktop,
 audio and package integration. See [evidence](../etc/evidence/softpc/m9-td-s23-build-timestamp.md)
-and [retained brief](../proposals/m9-build-timestamp-governance.md).
+and [retained brief](M9-Td-S23-build-timestamp-governance-proposal.md).
 
 The closure only updates records; scratch is removed, documentation and
 build-residue checks pass. No new numeric T is allocated and T99 remains open.

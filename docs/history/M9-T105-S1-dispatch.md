@@ -9,7 +9,7 @@
 | Objective | Map production scalar roots and compare all 184 peer decisions. |
 | Non-goals | No alternate paths, peer writes, unsupported build changes or guest media edits. |
 | Reference Baseline | c735afce, XP SP1 a2f6d7c93 and peer f031dc7d47. |
-| Candidate Proposal | [Production mirror](../proposals/m9-production-mirror.md) |
+| Candidate Proposal | [Production mirror](M9-T105-production-mirror-proposal.md) |
 | Files And ABI Surface | Evidence and documentation only. No ABI change. |
 | Applicable Rules | Execution, coding, architecture, documentation, source layout and UI. |
 | Verification | Recount every EVID slot and template hunk. Full cached x86 build twice, stale control, units, checks, integrations and both publications. |

@@ -1,6 +1,6 @@
 # M9 T100 original-first mirror audit
 
-CURRENT owns active status; the [approved method](../../../proposals/m9-xp-mirror-original-first-audit.md)
+CURRENT owns active status; the [approved method](../../../history/M9-T100-xp-mirror-original-first-audit-proposal.md)
 preserves the original request and execution contract.
 
 ## S1 admission and initial evidence

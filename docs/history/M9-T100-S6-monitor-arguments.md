@@ -26,7 +26,7 @@ Both cached architectures built/published and passed 188 background plus eight
 native tests each, 392/392, with no final build warnings/errors. The final
 normal-eject test-only addition passed on both architectures. Accepted EXEs
 remain P1 publications; closure performs no rebuild or new guest validation.
-[Implementation, hashes and migration evidence](../proposals/m9-xp-mirror-original-first-audit.md#s6-p1-delivery-evidence).
+[Implementation, hashes and migration evidence](M9-T100-xp-mirror-original-first-audit-proposal.md#s6-p1-delivery-evidence).
 
 Coordinator review checked the actual committed change set against the amended
 request, callback lifetime, pre-dispatch syntax rejection, preservation of
@@ -48,7 +48,7 @@ closure documentation changes; the working tree was clean before closure.
 | Objective | Monitor alone lexes command and all arguments; fixed and extension callbacks consume borrowed argument lists. DEBUG retains its own grammar. |
 | Non-goals | No mirror, Lib, guest, snapshot schema, INI, threading or queue changes. |
 | Reference Baseline | e3e75612; clean main worktree. |
-| Candidate Proposal | [T100](../proposals/m9-xp-mirror-original-first-audit.md). |
+| Candidate Proposal | [T100](M9-T100-xp-mirror-original-first-audit-proposal.md). |
 | Files And ABI Surface | Emulator Monitor and X86 IBMPC callback ABI; App extensions, DEBUG N, corresponding tests/CMake/docs/manifests. INI remains unchanged. |
 | Applicable Rules | Execution, Coding, Architecture, Documentation; source policy and UI. |
 | Verification | Cached x86/x64 builds, dual publication, focused and full background/native regression; actual-diff self-review. |

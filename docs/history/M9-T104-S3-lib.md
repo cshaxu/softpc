@@ -2,7 +2,7 @@
 
 The owner delegated execution through the end of T104. Reviewed the
 [ordered changes](../etc/evidence/softpc/m9-t104-s3.md) against the
-[plan](../proposals/m9-shared-component-simplification.md) through 80fb8418.
+[plan](M9-T104-shared-component-simplification-proposal.md) through 80fb8418.
 All 204 paths are accounted for. Reproduce line counts with
 `git diff --numstat 2bede49b 80fb8418 -- src/lib test/lib`.
 

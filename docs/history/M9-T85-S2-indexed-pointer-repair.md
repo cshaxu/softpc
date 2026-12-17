@@ -2,7 +2,7 @@
 
 Owner request: repair the Win3.1 pointer regression, build/test/commit/push,
 then await verification. Owner accepts and approves closure on 2026-09-28.
-T85 remains open. [Proposal and finite proof ledger](../proposals/m9-windows-101-startup-repair.md).
+T85 remains open. [Proposal and finite proof ledger](M9-T85-windows-101-startup-repair-proposal.md).
 
 ## Actual-change review
 

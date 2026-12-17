@@ -26,7 +26,7 @@ The frozen scope is P1 through P3, based on `4a6aca27`, with these dispositions:
   snapshots must be recreated, as explicitly approved.
 - Driver: Microsoft Mouse 6.24's updated Windows 1.01 MOUSE.DRV is verified
   by installation and actual guest input. Provenance and hash are in the
-  [proposal](../proposals/m9-windows-101-startup-repair.md). No downloaded driver
+  [proposal](M9-T85-windows-101-startup-repair-proposal.md). No downloaded driver
   or modified guest image is added to Git.
 - Delivery: P2 `ee62ad01`, reviewed in P3 `9d102563`, contains dual EXEs.
   External x64 copy matches the package. The separately authorized test-HDD

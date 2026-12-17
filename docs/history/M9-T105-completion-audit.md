@@ -1,6 +1,6 @@
 # T105 completion audit
 
-The owner approved [production mirror convergence](../proposals/m9-production-mirror.md)
+The owner approved [production mirror convergence](M9-T105-production-mirror-proposal.md)
 and autonomous completion. Td S28 changed the rule before implementation.
 Registration alone no longer justifies changes for direct-only cases.
 

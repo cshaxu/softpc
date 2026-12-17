@@ -12,7 +12,7 @@ admitted work. This does not infer manual acceptance for earlier deliveries.
 ## Requirement and evidence review
 
 Implementation f97ecbea and actual-change review a51bf19b are pushed. All 48
-paths match the admitted IBM PC scope. The [proposal](../proposals/m9-windows-101-startup-repair.md)
+paths match the admitted IBM PC scope. The [proposal](M9-T85-windows-101-startup-repair-proposal.md)
 retains the pre-change estimate, exact per-path code accounting, frozen
 54-path test ledger and coordinator review.
 

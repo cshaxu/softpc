@@ -11,7 +11,7 @@ admitted S9 to verify three mirror-video groups. S8's research packet is
 therefore retired from CURRENT; T100 remains open. No S8 cleanup is implemented
 or claimed as a runtime improvement.
 
-The [proposal](../proposals/m9-xp-mirror-original-first-audit.md#s8-p2-counter-review)
+The [proposal](M9-T100-xp-mirror-original-first-audit-proposal.md#s8-p2-counter-review)
 retains the evidence, corrected observations, candidate estimates and limitations.
 The counter-review checked actual call sites and ownership rather than treating
 the first audit as proof. Remaining suggestions are optional research, not

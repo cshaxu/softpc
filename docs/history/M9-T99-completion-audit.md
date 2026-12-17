@@ -88,7 +88,7 @@ owner's present whole-T closure; S35's withdrawal alone was not acceptance.
 ## Remaining work and qualification
 
 TODO is empty. The four performance candidates remain in the single
-[unnumbered queued task](../proposals/m9-runtime-performance-investigation.md).
+[unnumbered queued task](M9-T103-runtime-performance-investigation-proposal.md).
 They are not measured optimizations. Subsequent WHP/JIT conversation and the
 suggested S44 were discussion only; no S44 was admitted or silently closed.
 

@@ -2,7 +2,7 @@
 
 These historical measurements and admission notes describe their respective
 checkpoints. [S20](M9-T100-S20-cvid-local-storage.md) delivered the Win95
-optimization. See the [remaining scope](../proposals/m9-runtime-performance-investigation.md).
+optimization. See the [remaining scope](M9-T103-runtime-performance-investigation-proposal.md).
 
 ## Owner-admitted idle DEBUG binding follow-up
 

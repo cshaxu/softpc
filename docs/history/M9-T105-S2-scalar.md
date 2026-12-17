@@ -9,7 +9,7 @@
 | Objective | Simplify live CHAIN2 markers and validate XP terminal returns with invocation-local storage. |
 | Non-goals | No alternate paths, peer writes, unsupported build changes or guest media edits. |
 | Reference Baseline | b2a1bc90, XP SP1 a2f6d7c93 and peer f031dc7d47. |
-| Candidate Proposal | [Production mirror](../proposals/m9-production-mirror.md) |
+| Candidate Proposal | [Production mirror](M9-T105-production-mirror-proposal.md) |
 | Files And ABI Surface | C-VID adaptation templates, checks and generated identities. No ABI change. |
 | Applicable Rules | Execution, coding, architecture, documentation, source layout and UI. |
 | Verification | Compare scalar and nested writes on both CPUs, time active handlers. Full cached x86 build twice, stale control, units, checks, integrations and both publications. |

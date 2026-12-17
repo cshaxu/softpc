@@ -39,7 +39,7 @@ and limits. This audit does not claim to re-audit every unchanged source line.
 
 The four performance leads (C-VID lookup, mouse/frame conversion, execution
 checks and snapshot I/O) were transferred by the owner to the separate
-[queued performance task](../proposals/m9-runtime-performance-investigation.md).
+[queued performance task](M9-T103-runtime-performance-investigation-proposal.md).
 They are not measured speedups or completed optimizations.
 
 The five handoff observations were removed from TODO and now belong solely to

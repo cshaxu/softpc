@@ -18,7 +18,7 @@ Against 549714c1, production C/H +89/-37 (net +52), tests +71/-14 (net +57),
 manifest +8/-8. Both cached architectures built and published without warnings
 or errors, then each passed 188 background and eight native tests, 392/392 on
 the first attempt. This closure does not rebuild or claim new runtime testing.
-[Detailed evidence and artifact hashes](../proposals/m9-xp-mirror-original-first-audit.md#s7-p1-delivery-evidence).
+[Detailed evidence and artifact hashes](M9-T100-xp-mirror-original-first-audit-proposal.md#s7-p1-delivery-evidence).
 
 Post-push coordinator review checked the actual committed scope, shared tree
 identity, publication hashes and original request against the packet. The
@@ -44,7 +44,7 @@ was clean before this closure and must be clean after its commit/push.
 | Objective | Import the eight shared trees byte-for-byte from pinned NXVM, preserving SoftPC behavior; qualify local products independently. |
 | Non-goals | No NXVM writes, App/mirror/guest/configuration/snapshot changes, new hotkey bindings, alternative implementation or S/T closure. |
 | Reference Baseline | SoftPC 549714c167c41c83c1836e20af0d0988c638668c; NXVM f45c34b85f01587aad1d830def04551a781bdc13, whose eight trees equal reviewed 8018a03dd. |
-| Candidate Proposal | [S7 import brief](../proposals/m9-xp-mirror-original-first-audit.md#s7-verbatim-shared-import). |
+| Candidate Proposal | [S7 import brief](M9-T100-xp-mirror-original-first-audit-proposal.md#s7-verbatim-shared-import). |
 | Files And ABI Surface | src/test pairs lib, emulator, x86-debug, x86-ibmpc; only six X86 IBMPC production files, two tests and two manifests differ. Optional borrowed hotkey extensions replace old separate help/registration helpers; existing SoftPC initializers remain valid. |
 | Applicable Rules | Execution, architecture, coding, documentation, source/research policy and linked governance skills; single-session executor then coordinator actual-diff review. |
 | Verification | Exact eight-tree bytes/manifests; real command matcher and entry tests; cached x86/x64 full builds, all background gates/unit/integration tests and serial desktop/native-audio tests; timestamp/publication hashes; final diff and ownership audit. |

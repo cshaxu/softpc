@@ -1,7 +1,7 @@
 # M9 T104 S1 Lib closure
 
 The owner accepted S1 through P21 at e89aa6c5. The coordinator reviewed
-the changed paths against the [plan](../proposals/m9-shared-component-simplification.md)
+the changed paths against the [plan](M9-T104-shared-component-simplification-proposal.md)
 and [ordered evidence](../etc/evidence/softpc/m9-t104-s1.md).
 All 201 paths are accounted for. PCM owns endpoint cleanup, the broker
 owns bound output locking and KVM owns shared input transitions.

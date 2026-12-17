@@ -2,7 +2,7 @@
 
 The owner delegated execution through the end of T104. Reviewed the
 [ordered changes](../etc/evidence/softpc/m9-t104-s2.md) against the
-[plan](../proposals/m9-shared-component-simplification.md) through f1c9daaf.
+[plan](M9-T104-shared-component-simplification-proposal.md) through f1c9daaf.
 All 51 paths are accounted for. Reproduce line counts with
 `git diff --numstat 39dd22cd f1c9daaf -- src/emulator test/emulator`.
 

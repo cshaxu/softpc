@@ -341,7 +341,7 @@ Windows IRQ burst 和后加的 8255 总线探测回显，以原 quick-event 调�
 探测传输”是历史描述，不再作为该回显正确性的依据。真实更新版
 Win1.01 驱动及 Win3.1 菜单输入已有探针证据；owner 明确批准快照采用
 新格式、不兼容旧格式。S/T 尚未收口。范围、来源和验证见
-[T85 proposal](../../../proposals/m9-windows-101-startup-repair.md)。
+[T85 proposal](../../../history/M9-T85-windows-101-startup-repair-proposal.md)。
 
 ### T70 S10 显示初始化修复
 
