@@ -156,16 +156,41 @@ The GNU package presets explicitly select Release with `-O3 -DNDEBUG`,
 including when reusing an existing build cache. Tests separately undefine
 NDEBUG so their operations and assertions remain live in optimized builds.
 
-Default `ctest --preset test-x86` runs background tests only
-with a bounded eight-way schedule: it excludes `desktop|native_audio`. Real
-Window/Console tests use explicit
-the `test-desktop-x86` preset, serially and only during a
-reserved desktop testing period. Do not use an unfiltered CTest invocation
-for background work; standalone suites use `-LE "desktop|native_audio"`. Build/test commands
-run with captured output (no new terminal window); any Start-Process helper
-must use hidden launch. Report background and desktop results separately;
-a background pass is not a full-suite pass. x86 rendering is not hidden
-or otherwise changed to make a desktop test appear background-safe.
+## Qualification
+
+Build the test targets, then run the background suite:
+
+```bat
+cmake --preset ninja-ccache-gcc-x86-release
+cmake --build --preset ninja-ccache-tests-x86
+ctest --preset ninja-ccache-test-x86
+```
+
+These presets include unit tests, repository gates and background integration tests, but **exclude
+native desktop and audio tests**. To include the latter, keep an interactive
+Windows desktop or RDP session connected with the required audio/MIDI devices
+available. The two native package tests run the build-tree candidate with an
+overlay disk fixture. They use the pinned headless-run v2.0.0 x64 supervisor:
+
+```bat
+cmake -P tools/Headless-Run.cmake
+```
+
+For offline use, pass `-DOFFLINE=absolute/path/to/headless-run.exe` before `-P`,
+or set `SOFTPC_HEADLESS_RUN` to a local copy. Both paths verify the same digest.
+Run the native suites separately:
+
+```bat
+ctest --test-dir build/.ninja/gcc-x86-release -L "desktop|native_audio" -j 1 --output-on-failure
+```
+
+Compare the combined test names with the inventory from
+`ctest --preset ninja-ccache-test-x86 -N` for the background set and
+`ctest --test-dir build/.ninja/gcc-x86-release -N` for all cases.
+Report unit, integration and checks separately, including retries.
+Keep native tests on a reserved desktop with working audio. For standalone
+background suites use `-LE "desktop|native_audio"`. Capture command output
+and use hidden Start-Process helpers without hiding the renderer under test.
 
 The preserved SoftPC baseline contains source, headers, scripts, and runtime
 resources only. Checked-in or newly generated object files, libraries, and

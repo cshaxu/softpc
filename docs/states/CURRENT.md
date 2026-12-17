@@ -2,7 +2,9 @@
 
 ## Current Work
 
-M9 Td S29 [audit](../etc/evidence/softpc/m9-td-s29-documentation.md) is verified and awaits owner acceptance. Open task awaiting owner: T106.
+M9 Td S29 [audit](../etc/evidence/softpc/m9-td-s29-documentation.md) is accepted. P2–P7 remediation is active.
+
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
@@ -33,18 +35,18 @@ M9 T106 [S13](../history/M9-T106-S13-snapshot-hardware.md) is accepted and close
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Governance |
-| Admission And Approval | Owner accepted S13 and requested this parallel review. |
-| Objective | Audit repository documentation and propose prioritized remedies. |
-| Non-goals | Product, build, asset, rule or bulk documentation edits. |
+| Admission And Approval | Owner accepted S13, requested parallel review and approved P2–P7. |
+| Objective | Apply the audited remedies and require final full delivery and seven quality checks on every numeric T. |
+| Non-goals | Product behavior, frozen package edits, owner configuration and the separate App dependency repair. |
 | Reference Baseline | ddb4dba9 |
 | Candidate Proposal | [Review and coverage ledger](../proposals/m9-documentation-audit.md) |
-| Files And ABI Surface | Documentation records only. No ABI changes. |
+| Files And ABI Surface | Rules, design, guides, archives and documentation checks. No product ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md) and [documentation](../rules/DOCUMENT.md). |
 | Verification | Git inventory, local references, authority checks, reviewer reconciliation, documentation gate and residue check. |
 | Expected Markers | Reconciled coverage and reproducible findings with receivers. |
-| Asset Needs | No scratch directories, media or builds. In-memory checks only. |
+| Asset Needs | Coordinator owns build/td29 and checks worker owns build/td29-gate. 256 MiB each, 10 min per job, 3 min idle. No guest media. |
 | Reporting Requirements | Coverage, limits, priority, recommendation and proof. |
-| Stop Conditions | Conflicting ownership or an implementation change. |
-| Exit Criteria | Linked report, verified records and remote review. |
-| Original Owner Request | 非常棒，测试成功，收口S13。接下来准入一个Td进行全仓库文档质量审计，采用多agent并行审计并给出整改意见。 |
+| Stop Conditions | Conflicting ownership or a product change. |
+| Exit Criteria | Six verified and pushed deliveries, negative controls and independent final review. |
+| Original Owner Request | 非常棒，测试成功，收口S13。接下来准入一个Td进行全仓库文档质量审计，采用多agent并行审计并给出整改意见。 好，批准Td S29追加P2至P7，按照你的建议采用多agent并行整改，主会话负责审计、验证、合入、提交和推送。自行设定目标持续执行到全部完成。还有啊，需要你更新/consolidate执行规范，要求每个T任务完成后，都要跑通大五件套，并且自我审计和修复7项质量问题：性能/圈复杂度/组件文件边界组合/代码精简/组件内外层依赖关系/src-test对应关系/任务执行效率检讨。 |
 | Similar-Issue Sweep | Compare architecture, platform, status and link claims across all documentation families. |

@@ -23,9 +23,10 @@ to integration and carry `native_audio` or `desktop`. App non-audio tests use
 App-owned PCM/MIDI memory sinks at existing Lib APIs; audio contract tests
 retain their own scripted sinks and failure injection.
 Self-contained tests create disposable media in their build working directory.
-Only `runtime_restart_boot_smoke` reads the fixed installed image;
-`package_smoke` exercises the matching packaged EXE and owner configuration.
-They use non-mutating media modes; tests must not overwrite supplied media/INI.
+The restart boot test and both package smoke cases use the installed
+Win3.1 image. The package tests run the build-tree executable with a
+generated overlay INI. They do not exercise the owner's package INI.
+Keep supplied media and configuration unchanged.
 
 The root build runs the CPU-profile, BIOS-access and machine units against
 both SPC486 and SPC386 on x86. The 386 test archive uses
@@ -41,14 +42,8 @@ neutral fake machine from test/emulator and is not part of any reusable corpus.
 `integration/app-softpc/snapshot_cross_process.cmake` orchestrates disposable save/load
 processes using the existing snapshot transaction test.
 
-Configure with `cmake --preset mingw-gcc-x86-release`, then build with
-`cmake --build --preset tests-x86`. `ctest --preset test-x86`
-excludes `desktop|native_audio` and is safe for background work.
-Run native audio integrations explicitly with `ctest --test-dir <build> -L
-native_audio --output-on-failure`; missing capability is not playback proof.
-`test-desktop-x86` requires reserved desktop access;
-never use an unfiltered invocation while the owner is using the desktop.
-List exact cases with `ctest --preset test-x86 -N` or the desktop preset.
+Use the [qualification recipe](../docs/design/CODING.md#qualification)
+for the cached build, background suite and serial desktop and audio tests.
 
 The old unregistered direct-slice and Setup diagnostics are retired, not
 supported runners. Their source and historical evidence remain in Git; no

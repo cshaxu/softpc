@@ -17,9 +17,9 @@ accepted -> planned -> active -> implemented -> verified -> closed
                                   +-> blocked    +-> deferred
 ```
 
-A build or one smoke does not close a task. Runnable-path work needs x64 and
-x86 build/test evidence proportional to the change. Artifact media remains
-non-mutating unless its active packet explicitly admits disposable output.
+Artifact media remains non-mutating unless the active packet explicitly
+admits disposable output. Name the focused and regression evidence in
+the packet. Do not invent external media or ROM prerequisites.
 
 ## Active Packet And Identifier State
 
@@ -37,7 +37,9 @@ Request`, and `Similar-Issue Sweep`.
 The packet is the executable task contract. A material scope, acceptance, or
 risk change requires its owner-approved revision before implementation
 continues. An idle `CURRENT.md` states that no implementation subtask is
-active and contains no packet.
+active and contains no packet. While the latest numeric task is open
+without an active implementation S, include the exact line
+`Open task awaiting owner: T<n>.` with its number, even during a Td.
 
 `Identifier Mode` is one of:
 
@@ -77,12 +79,9 @@ partial local vector. After that push, the coordinator independently reviews
 the actual changed paths against the packet, authorities, and evidence; only a
 truthful status/history closure may follow as the next governance P.
 
-An S closes only after its exit criteria and applicable gates pass. A numeric T
-closes only after a separate T-level audit maps the original owner request,
-every admitted S, relevant open TODO/Queue transfers, changed production path,
-and applicable full regression evidence to its stated completion standard. A
-passing narrow test, artifact build, or one S is never evidence that a T is
-closed.
+An S closes after its exit criteria and applicable gates pass with owner
+acceptance. Every numeric T requires the [final review](#numeric-task-closure)
+before closure, including after a reopening.
 
 Any task claiming complete, all, closure, audit, qualification, or another
 whole-domain result first records a finite convergence ledger in its proposal
@@ -92,11 +91,6 @@ predicate. A discovery may refine the ledger only with a recorded reason and
 disposition for affected members. This requirement does not turn a bounded
 repair into a whole-domain claim.
 
-Runnable-path verification names the actual focused and full regression
-evidence in its packet. x86/x64 build and test evidence remains required in
-proportion to the changed path; a task must not invent an unavailable external
-media/ROM integration gate merely to make a closure look stronger.
-
 ## Delivery Tiers
 
 Owner-defined delivery terms have these exact scopes:
@@ -105,12 +99,46 @@ Owner-defined delivery terms have these exact scopes:
 - Medium five (中五件套): small five plus targeted integration tests.
 - Large five (大五件套): small five plus all integration tests.
 
-Run the applicable x86 and x64 configurations. Full cached build means the
-complete build using the persistent Ninja/ccache trees, not only the EXE target.
+Use the [qualification recipe](../design/CODING.md#qualification) for the
+complete x86 build including tests. Exercise both supported guest CPU
+profiles where applicable. The x64 test supervisor is a host tool only.
 Use execution-class labels to distinguish unit and integration coverage;
 background-safe tests are not automatically unit tests. Name targeted
 integration cases and report passed, failed and unrun coverage accurately.
 Every tier retains required gates, actual-diff self-review and artifact checks.
+
+## Numeric task closure
+
+For **every numeric T**, review the cumulative diff from admission to the
+final candidate. Map the original requests, every admitted S, changed
+production paths, test evidence and TODO or Queue transfers to the exit
+criteria in the T completion audit. Review all seven areas below. Record
+evidence, findings, corrections and rechecks for each. Explain any area
+with no affected path. A checklist of pass labels is insufficient.
+
+| Area | Required evidence and action |
+| --- | --- |
+| Performance | Compare affected user workloads under matching conditions. Record samples and variability. Resolve regressions and remove optimizations without demonstrated benefit. |
+| Cyclomatic complexity | Use the same method before and after. Report totals, peaks and changed hotspots. Simplify avoidable decisions and justify remaining increases. |
+| Components and files | Review cohesion, ownership and file boundaries. Merge misplaced fragments or split unrelated responsibilities. Explain structural changes. |
+| Code simplicity | Compare production and test line deltas separately. Remove redundant state, special cases, wrappers and duplicate paths while preserving necessary behavior. |
+| Dependencies | Trace internal layers and cross-component dependencies, including headers and build visibility. Correct outward edges, cycles and private API bypasses. |
+| Source and test correspondence | Map each changed behavior to its owning source and tests. Check missing, obsolete and misplaced cases, negative controls and registration. |
+| Execution efficiency | Review elapsed time, repeated work, cache use, parallel ownership and failed attempts. Correct avoidable waste and record how recurrence is prevented. |
+
+Fix in-scope findings and verify the corrections before acceptance.
+If a correction needs expanded authority, record the blocker and obtain
+an owner decision before closing. Track genuinely unrelated findings
+under the similar-issue rule. Do not defer a failed T criterion to TODO.
+
+Run the **large five (大五件套)** on the final corrected candidate for
+every numeric T, regardless of earlier P or S tiers. A final S run counts
+only if it covers that same final candidate and every T-level requirement.
+Repeat after any change affecting the build, behavior, tests or package.
+Record the build and published identities, full test inventory by class,
+failures and retries, commit and verified remote revision. Missing, skipped
+or inconclusive cases do not count as passes. Only then may the coordinator
+recommend owner closure. A separate Td uses its own governance checks.
 
 ## Changed-Path Accounting And Build Hygiene
 
@@ -168,7 +196,7 @@ owning product and bypass compiler launchers/caches. Incremental dependency
 skipping is also caching: disabling ccache alone is insufficient. Keep normal
 objects cached; never clear whole build trees or touch tracked sources to
 refresh a banner. Publication must verify the fresh object's compiler date/time
-in each EXE, not merely its filesystem modification time. Qualification includes
+in the published EXE, not merely its filesystem modification time. Qualification includes
 an unchanged-source rebuild and rejection of an older published timestamp.
 
 ### Long-running execution
@@ -187,8 +215,7 @@ result.
 
 `assets/binary/softpc.ini` is user-owned package configuration. An agent
 must not create, rewrite, copy over, normalize, or otherwise modify it. Builds
-and packaging may refresh only `softpc32.exe` and `softpc64.exe` in that
-directory. When the owner has changed the INI, an agent must stage, commit,
+and packaging may refresh only `softpc32.exe` in that directory. When the owner has changed the INI, an agent must stage, commit,
 and push that change with the current completed task; only the owner may edit
 its contents.
 
@@ -205,8 +232,7 @@ implementation commits.
 
 Historical milestone-local task labels remain immutable facts. The auditable
 historical count is M1=2, M2=1, M3=2, M5=1, M6=1, M7=5: twelve tasks total.
-The completed staged test-boundary task is M8 T13; future queued M8 tasks use
-T14 and above. No future task may reuse an earlier T number.
+M8 T13 introduced the staged test boundary. No future task may reuse an earlier T number.
 
 Only an admitted Td may edit `docs/rules/`. Before any closure, run:
 

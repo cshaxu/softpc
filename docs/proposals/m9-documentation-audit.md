@@ -13,4 +13,16 @@ Independent reviewers cover product design and README, history and evidence,
 and component guides respectively. Cross-check actionable findings against
 their current owner. Finish when the inventory reconciles, all three reviews
 return and each recommendation has a priority, receiver and verification.
-Do not rewrite the reviewed material in this audit.
+P1 recorded findings only.
+
+## Approved follow-up
+
+The owner authorized repairs against 4f65f0f9. P2 consolidates execution,
+host targets, seven quality checks and full T delivery. P3 verifies user
+and driver instructions. P4 archives admitted proposals and fixes inbound
+links. P5 repairs the remaining destinations, anchors and malformed records.
+P6 adds regression checks with positive and negative cases. P7 verifies
+design, scope, coverage and remaining debt against the P1 report.
+The product guide, archive and gate reviewers work on separate paths.
+The coordinator reviews, tests, commits and verifies each remote revision.
+The shared package and VM dependency findings remain with their owners.

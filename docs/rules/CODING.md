@@ -75,7 +75,7 @@ and test configurations and the local patch ledger before changing it. Keep
 raw original, selected-subset and local differences separately auditable;
 record restored directives in provenance and retain each `#error` as a visible
 local difference rather than concealing it in the subset baseline. Validate that
-supported x86/x64 paths still compile and retain their behavior, and that
+supported x86 paths for SPC386 and SPC486 still compile and retain their behavior, and that
 deliberately enabling an excluded configuration fails at its `#error`. Verify relevant diagnostic
 file/line mappings when line-control directives are restored or added. Do not
 generate transformed source as a build input.
