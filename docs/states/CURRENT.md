@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T106 S18 P1 [four owner optimizations](../etc/evidence/softpc/m9-t106-s18-reuse.md) delivered for owner acceptance. T106 remains open.
+M9 T106 S19 P1 [audit of seven questions](../etc/evidence/softpc/m9-t106-s19-audit.md) delivered for review. No implementation authorized yet. Shared packages frozen. T106 remains open.
 
 ## Current Technical Baseline
 
-M9 T106 [S17](../history/M9-T106-S17-reuse.md) accepted and closed at a0f21724. S18 passed full cached x86 qualification, 223 cases and two publications. Shared packages frozen again. XP inventory 630 sites and 3994 lines.
+[S18](../history/M9-T106-S18-reuse.md) accepted and closed at 4e817219. XP inventory 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -32,23 +32,23 @@ M9 T106 [S17](../history/M9-T106-S17-reuse.md) accepted and closed at a0f21724. 
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S18 Packet
+## M9 T106 S19 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S17 and approved A1 through A4 in order with a limited shared-package thaw. |
-| Objective | Reduce repeated frame validation work, overlay reads, PCM copies and graphics notice production. |
-| Non-goals | No XP, template, user data or external repository edits. U1–U7 reserved for the queued review. |
-| Reference Baseline | a0f21724 |
-| Candidate Proposal | [Four owner optimizations](../proposals/m9-reuse-optimizations.md) |
-| Files And ABI Surface | Lib KVM Window, Storage, Audio PCM and Emulator Machine, UI or Product as required, corresponding tests and manifests. Keep public behavior. |
+| Admission And Approval | Owner accepted S18 and authorized parallel investigation only. Shared packages thawed only for this work. |
+| Objective | Determine whether U1–U7 repeat work and what safe changes merit measurement. |
+| Non-goals | No implementation, ABI, guest, configuration, mirror or external repository changes. |
+| Reference Baseline | 4e817219 |
+| Candidate Proposal | [Remaining repeated work](../proposals/m9-reuse-followup.md) |
+| Files And ABI Surface | Inspect Machine, Compat, Lib, Emulator, CPU, debugger and tests. Only records and refreshed x86 binary delivered. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Isolated comparisons, owner regressions, full cached x86 build, full unit and integration inventory, gates and both publications. |
-| Expected Markers | Equivalent results, measured savings and matching candidate hashes. |
-| Asset Needs | Coordinator owns build/t106-s18 probes and logs, 1 GiB, 20 min per job, 5 min idle. Read-only inputs and disposable overlays. |
-| Reporting Requirements | Timing, counts, correctness, complexity, scope, limits and delivery. |
-| Stop Conditions | Stop affected changes on regression or scope conflict. Preserve user data. |
-| Exit Criteria | Four dispositions, full verified release, clean residue, commit and remote verification. |
-| Original Owner Request | 好，收口S17，准入S18，按照你的建议依次实施这四组优化，公共八组件仅限本次整改解冻。保持架构统一、代码极简、圈复杂度最低，实测验证性能收益及正确性，老规矩大五件套。剩余疑点请你一起收入S19进行下一轮审计修复。 |
-| Similar-Issue Sweep | Check callers, mode transitions, full and partial extents and both FIFO directions. |
+| Verification | Consumer and ownership traces, controls, cached x86 build, all CTest labels, two publications and documentation checks. |
+| Expected Markers | Seven dispositions, complete passing inventory and matching candidate hashes. |
+| Asset Needs | Coordinator owns build/t106-s19 logs, exit codes and probes. 1 GiB, 20 min per job, 5 min idle. |
+| Reporting Requirements | Evidence strength, work bounds, tradeoffs and tests per question. |
+| Stop Conditions | Stop affected probe on ownership conflict or user data risk. |
+| Exit Criteria | Seven reviewed findings, full baseline qualification, clean residue, push and remote verification. Await owner decision before changes. |
+| Original Owner Request | 好，收口S18，准入S19，采用多agent最大化并行审计这七组疑点，先不实施，给我出一个完整汇报。公共八组件仅限本次整改解冻，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。 |
+| Similar-Issue Sweep | Include adjacent consumers, retries, independent owners and side effects in each group. |
