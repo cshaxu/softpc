@@ -6,6 +6,7 @@ The current source tree is organized by owner.
 ```text
 src/
   app-softpc/
+    sb_config.h                        Sound Blaster resource values only
     product/
       main.c, config.c, composed_machine.c, extensions.c, firmware.rc
     softpc.new/

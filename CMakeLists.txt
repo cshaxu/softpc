@@ -48,7 +48,7 @@ set_source_files_properties("${SOFTPC_FIRMWARE_RESOURCE}" PROPERTIES
     OBJECT_DEPENDS "${SOFTPC_FIRMWARE_ROMS}")
 
 add_library(softpc-machine STATIC)
-target_include_directories(softpc-machine PUBLIC src src/app-softpc PRIVATE src/app-softpc/compat)
+target_include_directories(softpc-machine PUBLIC src PRIVATE src/app-softpc src/app-softpc/compat)
 target_compile_definitions(softpc-machine PRIVATE _CRT_SECURE_NO_WARNINGS)
 
 # This is a source-synchronised local component, not a cross-repository
@@ -76,7 +76,7 @@ add_library(softpc-vm OBJECT
     src/app-softpc/machine/debug_memory.c
     src/app-softpc/machine/snapshot.c
     src/app-softpc/machine/snapshot_image.c)
-target_include_directories(softpc-vm PUBLIC src)
+target_include_directories(softpc-vm PUBLIC src PRIVATE src/app-softpc)
 target_compile_definitions(softpc-vm PRIVATE _CRT_SECURE_NO_WARNINGS
     SOFTPC_STANDALONE=1)
 target_link_libraries(softpc-vm PUBLIC softpc-machine emulator-machine storage kvm-base)
@@ -324,11 +324,11 @@ enable_testing()
 add_executable(softpc-machine-smoke test/app-softpc/machine/machine_smoke.c)
 add_executable(softpc-config-smoke test/app-softpc/product/config_smoke.c src/app-softpc/product/config.c)
 add_executable(softpc-extensions-smoke test/app-softpc/product/extensions_smoke.c)
-target_include_directories(softpc-extensions-smoke PRIVATE src src/app-softpc)
+target_include_directories(softpc-extensions-smoke PRIVATE src)
 target_link_libraries(softpc-extensions-smoke PRIVATE emulator-product)
 add_test(NAME "app-softpc/product/extensions_smoke" COMMAND softpc-extensions-smoke)
 set_tests_properties("app-softpc/product/extensions_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
-target_include_directories(softpc-config-smoke PRIVATE src src/app-softpc)
+target_include_directories(softpc-config-smoke PRIVATE src)
 target_link_libraries(softpc-config-smoke PRIVATE types base)
 foreach(config_test IN ITEMS softpc-config-smoke softpc-extensions-smoke)
     if(MSVC)
@@ -944,6 +944,7 @@ foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
 endforeach()
 target_sources(softpc-sound-smoke PRIVATE $<TARGET_OBJECTS:softpc-test-midi>)
 foreach(softpc_test_target IN LISTS SOFTPC_TEST_TARGETS)
+    target_include_directories(${softpc_test_target} PRIVATE src/app-softpc)
     # The machine resource port reads fixed firmware from the hosting module.
     # Keep every executable test self-contained, just like the launcher.
     target_sources(${softpc_test_target} PRIVATE ${SOFTPC_FIRMWARE_RESOURCE})

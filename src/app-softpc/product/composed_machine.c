@@ -2,7 +2,7 @@
 
 #include "config.h"
 #include "composed_machine.h"
-#include "machine/vm_interface.h"
+#include "app-softpc/machine/vm_interface.h"
 
 static lib_status softpc_product_bind(void *machine, emulator_machine *emulator);
 static lib_status softpc_product_destroy(void *machine);

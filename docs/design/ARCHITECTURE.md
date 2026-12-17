@@ -107,11 +107,12 @@ or guest-version-specific identity correction is involved.
 
 Core is only a source grouping of Machine, Compat and softpc.new, not a new
 runtime layer. The relocation preserves the original mirror byte-for-byte.
-The machine target currently exports `src/app-softpc` as an include
-root. Product configuration uses this visibility to read the resource
-flags in `compat/sb_resources.h`. That dependency violates the target
-boundary above. The [boundary review](../etc/evidence/softpc/m9-td-s29-documentation.md#high-priority)
-records the production edge and the check that misses it.
+Product and Compat share only the resource values in
+`app-softpc/sb_config.h` for Sound Blaster configuration. Machine selects
+the startup or saved byte and calls the private Compat operation.
+The launcher and Product unit tests use the `src` include root. Machine
+and VM keep `src/app-softpc` private. The x86 check also resolves short
+includes used by device fixtures and checks Product tests and root headers.
 The preserved-corpus spelling in Coding Rules and historical evidence refers
 to this same corpus at its current app-softpc/softpc.new location.
 

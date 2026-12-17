@@ -2,13 +2,11 @@
 
 ## Current Work
 
-M9 Td S29 [audit](../etc/evidence/softpc/m9-td-s29-documentation.md) is accepted. P2–P7 [remediation](../etc/evidence/softpc/m9-td-s29-documentation.md#remediation-review) is verified and awaits owner acceptance.
-
-Open task awaiting owner: T106.
+M9 T106 S14 [P1](../etc/evidence/softpc/m9-t106-s14-sb-resource-boundary.md) is verified and awaits owner acceptance.
 
 ## Current Technical Baseline
 
-M9 T106 [S13](../history/M9-T106-S13-snapshot-hardware.md) is accepted and closed at ddb4dba9. The x86 package passed all 220 then-registered cases. The current inventory adds one documentation check. The effective XP inventory is 630 sites and 3994 lines.
+M9 T106 [S13](../history/M9-T106-S13-snapshot-hardware.md) is accepted and closed at ddb4dba9. The x86 package passed all 220 then-registered cases. S14 passed all 221 cases including the additional documentation check. The effective XP inventory is 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -23,6 +21,8 @@ M9 T106 [S13](../history/M9-T106-S13-snapshot-hardware.md) is accepted and close
 
 ## Recent Governance
 
+- [Td S29](../history/M9-Td-S29-documentation.md) accepted and closed.
+
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S26 records review](../history/M9-Td-S26-record-reconciliation.md) is closed.
@@ -30,23 +30,23 @@ M9 T106 [S13](../history/M9-T106-S13-snapshot-hardware.md) is accepted and close
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 Td S29 Packet
+## M9 T106 S14 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance |
-| Admission And Approval | Owner accepted S13, requested parallel review and approved P2–P7. |
-| Objective | Apply the audited remedies and require final full delivery and seven quality checks on every numeric T. |
-| Non-goals | Product behavior, frozen package edits, owner configuration and the separate App dependency repair. |
-| Reference Baseline | ddb4dba9 |
-| Candidate Proposal | [Review and coverage ledger](../proposals/m9-documentation-audit.md) |
-| Files And ABI Surface | Rules, design, guides, archives and documentation checks. No product ABI change. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md) and [documentation](../rules/DOCUMENT.md). |
-| Verification | Git inventory, local references, authority checks, reviewer reconciliation, documentation gate and residue check. |
-| Expected Markers | Reconciled coverage and reproducible findings with receivers. |
-| Asset Needs | Coordinator owns build/td29 and checks worker owns build/td29-gate. 256 MiB each, 10 min per job, 3 min idle. No guest media. |
-| Reporting Requirements | Coverage, limits, priority, recommendation and proof. |
-| Stop Conditions | Conflicting ownership or a product change. |
-| Exit Criteria | Six verified and pushed deliveries, negative controls and independent final review. |
-| Original Owner Request | 非常棒，测试成功，收口S13。接下来准入一个Td进行全仓库文档质量审计，采用多agent并行审计并给出整改意见。 好，批准Td S29追加P2至P7，按照你的建议采用多agent并行整改，主会话负责审计、验证、合入、提交和推送。自行设定目标持续执行到全部完成。还有啊，需要你更新/consolidate执行规范，要求每个T任务完成后，都要跑通大五件套，并且自我审计和修复7项质量问题：性能/圈复杂度/组件文件边界组合/代码精简/组件内外层依赖关系/src-test对应关系/任务执行效率检讨。 |
-| Similar-Issue Sweep | Compare architecture, platform, status and link claims across all documentation families. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner closed Td S29 and admitted T106 S14. |
+| Objective | Separate the App resource values from Compat and check real include paths. |
+| Non-goals | Device semantics, archive changes, XP mirror and frozen packages. |
+| Reference Baseline | 08fa2ff2 |
+| Candidate Proposal | [Resource ownership](../proposals/m9-sb-resource-boundary.md) |
+| Files And ABI Surface | Product, Compat header, build visibility, configuration tests and x86 boundary checks. Byte layout unchanged. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md) and [documentation](../rules/DOCUMENT.md). |
+| Verification | Old and new boundary controls, eight profiles and full cached x86 delivery. |
+| Expected Markers | Private imports rejected, valid composition accepted, complete CTest inventory and matching published hashes. |
+| Asset Needs | Coordinator owns build/t106-s14, 512 MiB, 30 min per job, 5 min idle. Publish assets/binary and O:/assets/softpc-win95. Preserve INIs and media. |
+| Reporting Requirements | Dependencies, code size, complexity, test results and release proof. |
+| Stop Conditions | ABI drift, an unverified release or unrelated edits in scope. |
+| Exit Criteria | Full delivery verified and pushed, owner acceptance pending. |
+| Original Owner Request | 好，验收通过，收口Td S29，准入T106 S14，消除App对Compat的声卡资源依赖，修复对应门禁盲区，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。 |
+| Similar-Issue Sweep | Check production and test includes, short and qualified paths, shared values and VM entry ownership. |

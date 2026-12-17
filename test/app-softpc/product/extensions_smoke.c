@@ -1,6 +1,6 @@
 #include <assert.h>
 #include "lib/types/win32/file.h"
-#include "product/extensions.c"
+#include "app-softpc/product/extensions.c"
 
 static int capture;
 static unsigned media_calls, snapshot_calls;

@@ -13,6 +13,7 @@ endforeach()
 
 # All owned file exits use Storage's UTF-8 boundary, not a locale opener.
 file(GLOB_RECURSE owned_file_sources
+    "${SOFTPC_SOURCE_DIR}/src/app-softpc/sb_config.h"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.[ch]")
@@ -128,8 +129,8 @@ foreach(retired_root IN ITEMS mvdm vm compat)
 endforeach()
 file(GLOB product_entries RELATIVE "${SOFTPC_SOURCE_DIR}/src/app-softpc"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/*")
-if(NOT product_entries STREQUAL "compat;machine;product;softpc.new")
-    message(FATAL_ERROR "App Product root must contain Product, Machine, Compat and the original mirror")
+if(NOT product_entries STREQUAL "compat;machine;product;sb_config.h;softpc.new")
+    message(FATAL_ERROR "Unexpected App root layout: ${product_entries}")
 endif()
 foreach(app_source IN ITEMS
     "src/app-softpc/product/main.c"
@@ -198,11 +199,7 @@ set(allowed_emulator_product_contracts
     "x86-ibmpc/product/entry_interface.h"
     "emulator/product/machine_interface.h"
     "x86-debug/xasm32/xasm32_interface.h")
-file(GLOB_RECURSE product_emulator_consumers
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.[ch]")
-foreach(source IN LISTS product_emulator_consumers)
+foreach(source IN LISTS owned_file_sources)
     file(STRINGS "${source}" emulator_include_lines REGEX
         "#[ \t]*include[ \t]+[<\"](emulator|x86-debug|x86-ibmpc)/[^>\"]+[>\"]")
     foreach(include_line IN LISTS emulator_include_lines)
@@ -274,6 +271,7 @@ endforeach()
 # same-component inline helper where the canonical corpus needs its declarations
 # to compile; that transitive implementation detail is not a x86 include.
 file(GLOB_RECURSE product_lib_consumers
+    "${SOFTPC_SOURCE_DIR}/src/app-softpc/sb_config.h"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.[ch]")
 foreach(source IN LISTS product_lib_consumers)

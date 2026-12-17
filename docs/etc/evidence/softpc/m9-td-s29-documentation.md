@@ -2,7 +2,7 @@
 
 ## Coverage
 
-At ddb4dba9 the [ledger](../../../proposals/m9-documentation-audit.md)
+At ddb4dba9 the [ledger](../../../history/M9-Td-S29-documentation-audit-proposal.md)
 covers 1,419 tracked documents. Enumerate with `git ls-tree -rz --name-only ddb4dba9`.
 Select .md, .tsv and .txt case-insensitively, excluding CMakeLists.txt.
 This gives 877 Markdown, 538 TSV and four text documents. Images, manifests,

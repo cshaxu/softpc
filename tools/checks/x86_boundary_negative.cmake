@@ -12,8 +12,22 @@ file(WRITE "${fixture}/src/app-softpc/machine/legal.c" "#include <app-softpc/com
 file(WRITE "${fixture}/src/app-softpc/compat/legal.c" "#include <lib/storage/medium_interface.h>\n")
 file(WRITE "${fixture}/src/app-softpc/softpc.new/legal.c" "#include <app-softpc/compat/ccpu/lifecycle.h>\n")
 file(WRITE "${fixture}/src/app-softpc/softpc.new/original.c" "#include <compat/devices/snapshot.h>\n")
+file(WRITE "${fixture}/src/app-softpc/product/values.c" "#include <app-softpc/sb_config.h>\n")
+file(WRITE "${fixture}/src/app-softpc/compat/values.c" "#include <app-softpc/sb_config.h>\n")
 check_fixture(x86_boundary "${fixture}" pass)
-foreach(pair IN ITEMS "app-softpc/product/config.c|../machine/vm_interface.h" "app-softpc/product/main.c|app-softpc/machine/vm_interface.h"
+file(WRITE "${fixture}/src/app-softpc/compat/sb_resources.h" "#include <app-softpc/sb_config.h>\n")
+set(test "${fixture}/test/app-softpc/product/config_smoke.c")
+file(WRITE "${test}" "#include <compat/sb_resources.h>\n")
+check_fixture(x86_boundary "${fixture}" "x86 boundary")
+file(REMOVE "${test}")
+foreach(pair IN ITEMS
+    "app-softpc/product/config.c|compat/sb_resources.h"
+    "app-softpc/product/config.c|sb_resources.h"
+    "app-softpc/product/config.c|./App-SoftPC/Compat/sb_resources.h"
+    "app-softpc/product/config.c|machine/vm_interface.h"
+    "app-softpc/product/config.c|softpc.new/base/inc/cpu4.h"
+    "app-softpc/sb_config.h|compat/sb_resources.h"
+    "app-softpc/product/config.c|../machine/vm_interface.h" "app-softpc/product/main.c|app-softpc/machine/vm_interface.h"
     "app-softpc/product/composed_machine.h|app-softpc/machine/vm_interface.h" "app-softpc/product/main.c|app-softpc/compat/platform.h"
     "app-softpc/product/extensions.h|../compat/platform.h" "app-softpc/machine/vm_interface.h|app-softpc/compat/platform.h"
     "app-softpc/machine/driver.c|app-softpc/product/config.h" "app-softpc/compat/platform.c|emulator/machine/machine_interface.h"
