@@ -1,4 +1,4 @@
-#include "../../fixtures/console_frame.h"
+#include "../../fixtures/console_frame_interface.h"
 static kvm_frame_exchange *frames;
 #include "lib/types/test_interface.h"
 #include "lib/types/win32/scalar_interface.h"
@@ -6,7 +6,7 @@ static kvm_frame_exchange *frames;
 #include "lib/kvm-console/console.h"
 #include "lib/console/binding_interface.h"
 #include "lib/types/win32/sync_interface.h"
-#include "../../fixtures/lifetime.h"
+#include "../../fixtures/lifetime_interface.h"
 
 static lib_win32_handle asleep;
 static base_sync_event *held_worker;

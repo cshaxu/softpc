@@ -1,109 +1,31 @@
 #include "mirror_types.h"
-#include "lib/audio/pcm/stream.h"
+#include "../../lib/audio/pcm/probe_interface.h"
+#include "lib/base/sync_interface.h"
 
 #include <assert.h>
 
-struct audio_pcm_stream_platform {
-    lib_u64 submitted;
-};
-
-static audio_pcm_stream_platform first_platform;
+const lib_u32 test_pcm_rate = 48000u;
+const lib_u32 test_pcm_gain_rate = 0;
+const lib_u32 test_pcm_wait_ms = 0;
 static base_sync_event *first_delivery;
 
 void HostPpiState(IU8 value);
 
-lib_status audio_pcm_stream_platform_create(const lib_audio_pcm_stream_options *options,
-    audio_pcm_stream_platform **out_platform)
-{
-    assert(options != LIB_NULL && out_platform != LIB_NULL);
-    assert(options->sample_rate == 48000u && options->channel_count == 1u);
-    first_platform.submitted = 0u;
-    *out_platform = &first_platform;
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *platform)
-{
-    assert(platform == &first_platform);
-    return LIB_STATUS_OK;
-}
-
-void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform)
-{ assert(platform == &first_platform); }
-
-lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 *out_accepted_frames)
+void test_pcm_samples(lib_u32 rate, const lib_i16 *samples, lib_u32 frame_count)
 {
     lib_bool saw_positive = LIB_FALSE;
     lib_bool saw_negative = LIB_FALSE;
     lib_u32 index;
 
-    assert(platform == &first_platform && samples != LIB_NULL);
-    assert(frame_count != 0u && frame_count <= AUDIO_PCM_STREAM_PLAY_BATCH &&
-        out_accepted_frames != LIB_NULL);
-    platform->submitted += frame_count;
+    assert(rate == test_pcm_rate);
     for (index = 0u; index < frame_count; ++index) {
         saw_positive |= samples[index] > 0;
         saw_negative |= samples[index] < 0;
     }
-    *out_accepted_frames = frame_count;
     assert(saw_positive == saw_negative);
-    if (!saw_positive) return LIB_STATUS_OK;
-    assert(base_sync_event_signal(first_delivery) == LIB_STATUS_OK);
-    return LIB_STATUS_OK;
+    if (saw_positive) assert(base_sync_event_signal(first_delivery) == LIB_STATUS_OK);
 }
 
-lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform)
-{
-    assert(platform == &first_platform);
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *platform)
-{
-    assert(platform == &first_platform);
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform)
-{
-    assert(platform == &first_platform);
-    platform->submitted = 0u;
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platform,
-    lib_u64 *submitted, lib_u64 *consumed)
-{
-    *submitted = *consumed = platform->submitted;
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_wait_progress(audio_pcm_stream_platform *platform)
-{
-    (void)platform;
-    assert(0); /* This fixture consumes immediately. */
-    return LIB_STATUS_INVALID_STATE;
-}
-
-lib_status audio_pcm_stream_platform_set_gain(audio_pcm_stream_platform *platform,
-    const lib_u16 *gains, lib_u32 channel_count)
-{
-    (void)platform;
-    (void)gains;
-    (void)channel_count;
-    assert(0); /* The speaker never changes native stream gain. */
-    return LIB_STATUS_INVALID_STATE;
-}
-
-lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platform)
-{
-    assert(platform != LIB_NULL && *platform == &first_platform);
-    *platform = LIB_NULL;
-    return LIB_STATUS_OK;
-}
-
-#include "lib/audio/pcm/stream.c"
 #include "compat/audio.c"
 
 void HostPpiState(IU8 value) { (void)value; }

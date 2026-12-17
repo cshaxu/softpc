@@ -14,7 +14,7 @@
 #include "ios.h"
 #include "timer.h"
 #include "quick_ev.h"
-#include "lib/audio/pcm/stream.h"
+#include "../../lib/audio/pcm/probe_interface.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -27,8 +27,9 @@ extern ULONG BeepLastDuration;
 /* This smoke links the real Core, Compat and Lib Audio worker.  Only the
    final platform leaf is replaced so it records actual Lib delivery for two
    complete AUDIO.COM-equivalent runs without opening a host audio device. */
-struct audio_pcm_stream_platform { lib_bool live; lib_u64 submitted; };
-static struct audio_pcm_stream_platform audio_probe_platform;
+const lib_u32 test_pcm_rate = 48000u;
+const lib_u32 test_pcm_gain_rate = 11025u;
+const lib_u32 test_pcm_wait_ms = 20u; /* Pace the worker like a 1024-frame WaveOut block. */
 static volatile LONG audio_probe_phase;
 typedef struct tone_probe {
     volatile LONG frames;
@@ -41,40 +42,13 @@ static struct {
 } programs[2];
 static volatile LONG audio_probe_program_fast_frames;
 static volatile LONG audio_probe_sb_frames;
-static lib_u32 audio_probe_rate;
 
-lib_status audio_pcm_stream_platform_create(const lib_audio_pcm_stream_options *options,
-    audio_pcm_stream_platform **out_platform)
-{
-    assert(options != NULL && out_platform != NULL);
-    assert((options->sample_rate == 48000u || options->sample_rate == 11025u) &&
-        options->channel_count == 1u);
-    assert(!audio_probe_platform.live);
-    audio_probe_rate = options->sample_rate;
-    audio_probe_platform.live = LIB_TRUE;
-    audio_probe_platform.submitted = 0u;
-    *out_platform = &audio_probe_platform;
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *platform)
-{
-    assert(platform == &audio_probe_platform);
-    return LIB_STATUS_OK;
-}
-
-void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform)
-{ assert(platform == &audio_probe_platform); }
-
-lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 *accepted)
+void test_pcm_samples(lib_u32 audio_probe_rate, const lib_i16 *samples, lib_u32 frame_count)
 {
     lib_u32 index;
     lib_bool non_silent = LIB_FALSE;
     LONG phase;
 
-    assert(platform == &audio_probe_platform && platform->live != LIB_FALSE);
-    assert(samples != NULL && accepted != NULL);
     for (index = 0u; index < frame_count; ++index)
         if (samples[index] != 0) non_silent = LIB_TRUE;
     phase = InterlockedCompareExchange(&audio_probe_phase, 0, 0);
@@ -106,60 +80,6 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
             assert(samples[index] == ((lib_i32)(offset + index) * 4 - 128) * 256);
         (void)InterlockedAdd(&audio_probe_sb_frames, (LONG)frame_count);
     }
-    *accepted = frame_count;
-    platform->submitted += frame_count;
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform)
-{
-    assert(platform == &audio_probe_platform);
-    /* 1024 mono frames at 48kHz take about 21ms.  This keeps the real Lib
-       worker under the same bounded four-slot backpressure it sees at WaveOut
-       instead of letting a fake endpoint drain all PCM immediately. */
-    softpc_test_sleep_milliseconds(20u);
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *platform)
-{ assert(platform == &audio_probe_platform); return LIB_STATUS_OK; }
-
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform)
-{
-    assert(platform == &audio_probe_platform);
-    platform->submitted = 0u;
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platform,
-    lib_u64 *submitted, lib_u64 *consumed)
-{
-    assert(platform == &audio_probe_platform);
-    *submitted = *consumed = platform->submitted;
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_wait_progress(audio_pcm_stream_platform *platform)
-{
-    (void)platform;
-    assert(0); /* This fixture consumes each accepted block immediately. */
-    return LIB_STATUS_INVALID_STATE;
-}
-
-lib_status audio_pcm_stream_platform_set_gain(audio_pcm_stream_platform *platform,
-    const lib_u16 *gains, lib_u32 channel_count)
-{
-    assert(platform == &audio_probe_platform && audio_probe_rate == 11025u);
-    assert(gains != NULL && channel_count == 1u);
-    return LIB_STATUS_OK;
-}
-
-lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platform)
-{
-    assert(platform != NULL && *platform == &audio_probe_platform);
-    audio_probe_platform.live = LIB_FALSE;
-    *platform = NULL;
-    return LIB_STATUS_OK;
 }
 
 static void audio_probe_wait_for_count(volatile LONG *delivered, LONG required)

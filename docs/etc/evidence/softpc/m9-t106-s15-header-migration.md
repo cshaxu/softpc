@@ -25,3 +25,25 @@ All 242 previous Types imports now use authorized contract names.
 No C control flow, function or state changed. Cyclomatic delta zero
 in every layer. Explicit native declarations replace the broad test
 includes. No new production component edge. Remaining candidates 165.
+
+## P2 Lib probes
+
+All 18 remaining Lib sites (15 in Lib tests, three in App tests) resolved.
+Three fixture interfaces renamed. Three new test-only contracts separate
+PCM delivery, Broker output inspection and Window fault injection.
+Production +0/-0. Test C/H 21 paths +970/-952 including two split fixtures
+whose original integration filenames remain. No change to product coupling.
+The App uses the real PCM stream and one recording platform instead of
+including stream.c and providing two platform doubles. The desktop drivers
+still switch and publish or destroy through the public API.
+
+Lexical C complexity counts one per function plus if, for, while, case,
+conditional and short-circuit operators before macro expansion. Affected
+PCM functions 84 to 73, Broker 95 to 99 and Window 93 to 97. Combined
+272 to 269, peak 27 unchanged. The extra test functions separate native
+observations from public assertions. The initial attempt to register a
+desktop unit failed the registration guard. Kept both original native
+integration registrations and linked owner fixtures instead.
+All nine focused cases passed including desktop and both real PCM tests.
+Integration positive and private header and implementation negatives
+passed on recheck with the manifest. Remaining App sites 147.

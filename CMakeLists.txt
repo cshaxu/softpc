@@ -389,7 +389,7 @@ set_target_properties(softpc-parallel-failure-smoke PROPERTIES
     C_STANDARD 90 C_EXTENSIONS ON)
 add_test(NAME "app-softpc/compat/parallel_failure_smoke" COMMAND softpc-parallel-failure-smoke)
 set_tests_properties("app-softpc/compat/parallel_failure_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
-add_executable(softpc-sound-smoke test/app-softpc/machine/sound_smoke.c)
+add_executable(softpc-sound-smoke test/app-softpc/machine/sound_smoke.c test/lib/audio/pcm/probe.c)
 target_link_libraries(softpc-sound-smoke PRIVATE softpc-vm)
 target_include_directories(softpc-sound-smoke PRIVATE
     src/app-softpc/softpc.new/host/inc
@@ -805,8 +805,8 @@ set_target_properties(softpc-audio-first-tone-smoke PROPERTIES C_STANDARD 90 C_E
 add_test(NAME "app-softpc/compat/audio_first_tone_smoke" COMMAND softpc-audio-first-tone-smoke)
 set_tests_properties("app-softpc/compat/audio_first_tone_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-audio-first-tone-smoke)
-add_executable(softpc-audio-first-delivery-smoke test/app-softpc/compat/audio_first_delivery_smoke.c)
-target_link_libraries(softpc-audio-first-delivery-smoke PRIVATE base types)
+add_executable(softpc-audio-first-delivery-smoke test/app-softpc/compat/audio_first_delivery_smoke.c test/lib/audio/pcm/probe.c)
+target_link_libraries(softpc-audio-first-delivery-smoke PRIVATE audio-pcm base types)
 target_include_directories(softpc-audio-first-delivery-smoke PRIVATE src src/app-softpc
     $<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>)
 target_compile_definitions(softpc-audio-first-delivery-smoke PRIVATE

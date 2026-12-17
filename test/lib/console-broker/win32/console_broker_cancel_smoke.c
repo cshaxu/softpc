@@ -3,7 +3,7 @@
 #include "lib/types/win32/console_interface.h"
 #include "lib/types/win32/sync_interface.h"
 #include "lib/console/binding_interface.h"
-#include "../../fixtures/lifetime.h"
+#include "../../fixtures/lifetime_interface.h"
 
 static lib_win32_handle entered, finish_read, delivered;
 static lib_u32 lines, flushes, fragments;

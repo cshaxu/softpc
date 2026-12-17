@@ -1,4 +1,4 @@
-#include "../../fixtures/console_frame.h"
+#include "../../fixtures/console_frame_interface.h"
 static kvm_frame_exchange *frames;
 #include "lib/types/test_interface.h"
 #include "lib/console/binding_interface.h"
