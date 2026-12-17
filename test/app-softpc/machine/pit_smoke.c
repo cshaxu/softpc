@@ -137,10 +137,35 @@ static void verify_phase(softpc_machine *machine)
     outb(0x40, 0x40);
     assert(latched_count() == 16384);
 
+    /* A reload after a wrap must start at the divisor with no fractional carry. */
+    time_tick();
+    outb(0x40, 0);
+    outb(0x40, 0x40);
+    assert(latched_count() == 16384);
+    time_tick();
+    assert(latched_count() == 16384 - (54925u * 1193u / 1000u) % 16384);
+
     /* Cross the 32-bit tick boundary with both IRQ and queue pending. */
     start_counter(machine, 16384, 2);
     for (int i = 0; i < 70000; ++i) time_tick();
     assert(latched_count() == 16384 - (70000ULL * 54925 * 1193 / 1000) % 16384);
+
+    /* Ideal time is now far ahead of host time, so repeated reads of the
+       other channels must not commit an estimated terminal count. */
+    outb(0x61, 1);
+    for (unsigned ch = 1; ch <= 2; ++ch) {
+        outb(0x43, (ch << 6) | 0x30);
+        outb(0x40 + ch, 64);
+        outb(0x40 + ch, 0);
+        for (int i = 0; i < 2; ++i) {
+            outb(0x43, ch << 6);
+            inb(0x40 + ch, &lo);
+            inb(0x40 + ch, &hi);
+        }
+        softpc_device_snapshot_capture_pit(&state);
+        assert(!state.counter[ch].terminal_count);
+        assert(!state.counter[ch].activation_age_microseconds);
+    }
 }
 
 static void verify_delivery(softpc_machine *machine, int reload)

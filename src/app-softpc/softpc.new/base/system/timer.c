@@ -1966,10 +1966,8 @@ LOCAL void issueIREQ0 IFN1(unsigned int, n)
                         {
                                 /* spread interrupts through system tick */
                                 int_delay = SYSTEM_TICK_INTV / (n + 1);
-                                if (int_delay == 0)
-                                        int_delay = 1;
                                 if (int_delay < timer_multiple_delay)
-                                        timer_multiple_delay = int_delay;
+                                        timer_multiple_delay = max(1, int_delay);
                                 more_timer_mult = min(more_timer_mult + n, max_backlog);
                         }
                         else
@@ -1984,10 +1982,10 @@ LOCAL void issueIREQ0 IFN1(unsigned int, n)
                                 {
                                         /* spread interrupts through system tick */
                                         timer_generate_int(1);
-                                        timer_multiple_delay = min(SYSTEM_TICK_INTV / n,
+                                        timer_multiple_delay = SYSTEM_TICK_INTV / n;
+                                        int_delay = min(timer_multiple_delay,
                                                 timers[0].initialCount * TIMER_CLOCK_NUMER / (2 * TIMER_CLOCK_DENOM));
-                                        if (timer_multiple_delay == 0)
-                                                timer_multiple_delay = 1;
+                                        timer_multiple_delay = max(1, int_delay);
                                         active_int_event = add_q_event_t(timer_multiple_ints, timer_multiple_delay, n-1);
                                 }
                         }
@@ -2499,15 +2497,11 @@ void    timer_post IFN0()
 
 GLOBAL unsigned long softpc_pit_service IFN0()
 {
-    COUNTER_UNIT *saved = pcu;
-    unsigned long delay = HOST_IDEAL_ALARM;
     pcu = &timers[0];
-    if (timer_int_enabled && !pcu->tc) {
-        updateCounter();
-        delay = timer_conv(pcu->Count) * TIMER_CLOCK_NUMER / TIMER_CLOCK_DENOM;
-    }
-    pcu = saved;
-    return delay;
+    if (!timer_int_enabled || pcu->tc)
+        return HOST_IDEAL_ALARM;
+    updateCounter();
+    return timer_conv(pcu->Count) * TIMER_CLOCK_NUMER / TIMER_CLOCK_DENOM;
 }
 
 Q_CALLBACK_FN __const__ softpc_event_timer_multiple_interrupts = timer_multiple_ints;

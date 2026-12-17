@@ -2,14 +2,14 @@
 
 ## Current Work
 
-M9 T106 S25 P1 awaits owner acceptance of [PIT0 timing and delivery](../etc/evidence/softpc/m9-t106-s25-pit.md). T106 remains open.
+M9 T106 S25 P2 awaits owner acceptance of the historical review and simplified [PIT0 timing and delivery](../etc/evidence/softpc/m9-t106-s25-pit.md). T106 remains open.
 
 ## Current Technical Baseline
 
 [S21](../history/M9-T106-S21-debug-transfers.md) accepted at 9f4d22cd.
 [S22](../history/M9-T106-S22-guest-profile.md) accepted at 7eed3f51.
 [S23](../history/M9-T106-S23-guest-throughput.md) accepted at 6f71205f.
-[S24](../history/M9-T106-S24-pit.md) accepted at 7b8b7384. Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 lines. S25 has 653 sites and 4095 lines.
+[S24](../history/M9-T106-S24-pit.md) accepted at 7b8b7384. Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. P2 has 652 sites and 4089 lines.
 
 ## Recent M9 Closures
 
@@ -40,10 +40,10 @@ M9 T106 S25 P1 awaits owner acceptance of [PIT0 timing and delivery](../etc/evid
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S24 and approved F including PIT0 port ABI and host integration. |
+| Admission And Approval | Owner accepted S24 and approved F including PIT0 port ABI and host integration. Owner approved P2 review of historical and F changes with full qualification. |
 | Objective | One running timeline for PIT0 count, latch, expiry, reload and queued IRQ0. |
 | Non-goals | No guest workaround, other channel redesign, shared component changes or user media edits. |
-| Reference Baseline | 7b8b7384 |
+| Reference Baseline | P1 7b8b7384, P2 1e872249 |
 | Candidate Proposal | [PIT0 delivery](../proposals/m9-win95-startup.md) |
 | Files And ABI Surface | timer.c, Quick Event cancellation, Compat platform and archive, corresponding tests, mirror ledger and release. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
@@ -53,5 +53,5 @@ M9 T106 S25 P1 awaits owner acceptance of [PIT0 timing and delivery](../etc/evid
 | Reporting Requirements | XP sites and lines, code review, guest samples, qualification and remote identity. |
 | Stop Conditions | Stop on unexplained regressions or risk to original media. |
 | Exit Criteria | Focused controls, large five, reviewed evidence, cleanup and verified push. |
-| Original Owner Request | 好，收口S24，准入S25，按照方案F正式实施，统一解决PIT0的时间推进、计数读取和中断交付问题。保持架构统一、代码极简、圈复杂度最低，尽量减少相对XP的镜像diff，做好剩余验证和真实客体性能回归，老规矩大五件套。 |
+| Original Owner Request | 好，收口S24，准入S25，按照方案F正式实施，统一解决PIT0的时间推进、计数读取和中断交付问题。保持架构统一、代码极简、圈复杂度最低，尽量减少相对XP的镜像diff，做好剩余验证和真实客体性能回归，老规矩大五件套。P2 全面审计和精简历史PIT修复及方案F本身的差异，能恢复XP原版的全部恢复，做好双CPU验证和真实客体性能回归，老规矩大五件套。 |
 | Similar-Issue Sweep | Check counter advancement, pending notifications, reset, pause, restore and related channels. |
