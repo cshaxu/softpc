@@ -13,7 +13,7 @@ endforeach()
 
 # All owned file exits use Storage's UTF-8 boundary, not a locale opener.
 file(GLOB_RECURSE owned_file_sources
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/sb_config.h"
+    "${SOFTPC_SOURCE_DIR}/src/app-softpc/sb_config_interface.h"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.[ch]")
@@ -129,7 +129,7 @@ foreach(retired_root IN ITEMS mvdm vm compat)
 endforeach()
 file(GLOB product_entries RELATIVE "${SOFTPC_SOURCE_DIR}/src/app-softpc"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/*")
-if(NOT product_entries STREQUAL "compat;machine;product;sb_config.h;softpc.new")
+if(NOT product_entries STREQUAL "compat;machine;product;sb_config_interface.h;softpc.new")
     message(FATAL_ERROR "Unexpected App root layout: ${product_entries}")
 endif()
 foreach(app_source IN ITEMS
@@ -271,7 +271,7 @@ endforeach()
 # same-component inline helper where the canonical corpus needs its declarations
 # to compile; that transitive implementation detail is not a x86 include.
 file(GLOB_RECURSE product_lib_consumers
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/sb_config.h"
+    "${SOFTPC_SOURCE_DIR}/src/app-softpc/sb_config_interface.h"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.[ch]")
 foreach(source IN LISTS product_lib_consumers)

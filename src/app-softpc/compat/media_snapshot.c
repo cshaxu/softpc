@@ -1,5 +1,5 @@
 #include "lib/types/types_interface.h"
-#include "media_snapshot.h"
+#include "media_snapshot_interface.h"
 
 
 enum { MEDIA_SLOTS = 4, MEDIA_BLOCK_BYTES = 4096 };

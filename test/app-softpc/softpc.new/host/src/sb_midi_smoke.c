@@ -2,8 +2,8 @@
 #include "insignia.h"
 #include "host_def.h"
 #include "nt_sb.h"
-#include "compat/sb_midi.h"
-#include "compat/devices/snapshot.h"
+#include "compat/sb_midi_interface.h"
+#include "compat/devices/snapshot_interface.h"
 
 MIDIOPENPROC MidiOpenProc;
 MIDIPREPAREHEADERPROC MidiPrepareHeaderProc;

@@ -1,9 +1,9 @@
 #include "lib/types/types_interface.h"
 #include "machine/machine.h"
-#include "machine/driver.h"
-#include "compat/ccpu/abi.h"
-#include "../fixture_cleanup.h"
-#include "../fixture_floppy.h"
+#include "machine/driver_interface.h"
+#include "compat/ccpu/abi_interface.h"
+#include "../fixture_cleanup_interface.h"
+#include "../fixture_floppy_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "bios.h"
@@ -18,11 +18,11 @@
 #include "egacpu.h"
 #include "config.h"
 #include "vgaports.h"
-#include "compat/dib_surface.h"
-#include "compat/platform.h"
-#include "compat/conapi.h"
-#include "compat/devices/snapshot.h"
-#include "nt_graph.h"
+#include "compat/dib_surface_interface.h"
+#include "compat/platform_interface.h"
+#include "compat/console_interface.h"
+#include "compat/devices/snapshot_interface.h"
+#include "softpc.new/host/inc/nt_graph.h"
 #include "nt_fulsc.h"
 #include "cpu_vid.h"
 #include "j_c_lang.h"
@@ -3131,9 +3131,6 @@ int main(void)
     lib_u32 width = 0;
     lib_u32 height = 0;
 
-    /* No native mutex is owned by the single-executor renderer. */
-    GrabMutex(NULL);
-    RelMutex(NULL);
     softpc_test_write_floppy(path, (unsigned char[512]){0});
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);

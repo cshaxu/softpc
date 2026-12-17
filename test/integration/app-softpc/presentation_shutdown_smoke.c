@@ -1,11 +1,11 @@
 #include "lib/types/types_interface.h"
 #include "emulator/ui/ui_interface.h"
 #include "x86-ibmpc/product/entry_interface.h"
-#include "product/config.h"
-#include "product/composed_machine.h"
+#include "product/config_interface.h"
+#include "product/composed_machine_interface.h"
 
 #include <assert.h>
-#include "../../app-softpc/fixture_floppy.h"
+#include "../../app-softpc/fixture_floppy_interface.h"
 
 struct emulator_ui { emulator_ui_options options; };
 

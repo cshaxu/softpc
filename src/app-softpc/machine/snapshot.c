@@ -1,5 +1,5 @@
 #include "snapshot.h"
-#include "compat/platform.h"
+#include "compat/platform_interface.h"
 #include "lib/base/clock_interface.h"
 
 lib_status softpc_snapshot_begin(softpc_snapshot *snapshot)

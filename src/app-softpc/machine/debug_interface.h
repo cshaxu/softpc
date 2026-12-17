@@ -1,7 +1,7 @@
 #ifndef VM_DEBUG_H
 #define VM_DEBUG_H
 
-#include "machine/machine.h"
+#include "machine/machine_interface.h"
 #include "x86-debug/product/protocol_interface.h"
 
 /* Product driver owns this state; only its executor accesses it. */

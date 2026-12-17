@@ -1,6 +1,6 @@
 #include "machine/machine.h"
-#include "compat/devices/snapshot.h"
-#include "../fixture_cleanup.h"
+#include "compat/devices/snapshot_interface.h"
+#include "../fixture_cleanup_interface.h"
 
 #include <assert.h>
 #include <stdio.h>

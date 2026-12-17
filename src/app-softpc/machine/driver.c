@@ -1,11 +1,11 @@
 #include "lib/types/types_interface.h"
-#include "machine/driver.h"
+#include "machine/driver_interface.h"
 #include "input.h"
-#include "machine/debug.h"
+#include "machine/debug_interface.h"
 #include "machine/snapshot.h"
-#include "compat/ccpu/lifecycle.h"
-#include "compat/audio.h"
-#include "compat/platform.h"
+#include "compat/ccpu/lifecycle_interface.h"
+#include "compat/audio_interface.h"
+#include "compat/platform_interface.h"
 #include "lib/types/atomic_interface.h"
 
 #include <windows.h>

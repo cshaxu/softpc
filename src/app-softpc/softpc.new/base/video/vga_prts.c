@@ -361,7 +361,7 @@ ERROR RECOVERY	  :	none.
 #include	"config.h"
 
 #include	"host_gfx.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 
 /* [3.1.2 DECLARATIONS]                                                 */
 

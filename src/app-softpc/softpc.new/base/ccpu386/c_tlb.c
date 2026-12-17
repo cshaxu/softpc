@@ -35,7 +35,7 @@ Translation Lookaside Buffer Emulation.
 #include <ccpusas4.h>
 #include <ccpupig.h>
 #include <fault.h>
-#include "snapshot.h"
+#include "snapshot_interface.h"
 
 
 /*

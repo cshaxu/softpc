@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
-#include "mirror_types.h"
-#include "platform.h"
-#include "devices/snapshot.h"
+#include "mirror_types_interface.h"
+#include "platform_interface.h"
+#include "devices/snapshot_interface.h"
 
 #ifdef const
 #error "Mirror types must not leak the legacy const macro"

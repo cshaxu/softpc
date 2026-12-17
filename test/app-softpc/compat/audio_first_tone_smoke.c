@@ -1,4 +1,4 @@
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
 

@@ -5,8 +5,8 @@
 
 #include "sndblst.h"
 #include "nt_sb.h"
-#include "compat/sb_resources.h"
-#include "compat/ccpu/lifecycle.h"
+#include "compat/sb_resources_interface.h"
+#include "compat/ccpu/lifecycle_interface.h"
 #include <stdio.h>
 
 //

@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S15 is active. See [layer results](../etc/evidence/softpc/m9-t106-s15-header-migration.md).
+M9 T106 S15 P4 passed all 221 cases and awaits owner acceptance. The shared packages are frozen again. See [layer results](../etc/evidence/softpc/m9-t106-s15-header-migration.md).
 
 ## Current Technical Baseline
 

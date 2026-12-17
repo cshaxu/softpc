@@ -1,15 +1,15 @@
 #include "lib/types/types_interface.h"
-#include "archive.h"
-#include "snapshot.h"
+#include "archive_interface.h"
+#include "snapshot_interface.h"
 
 #include <limits.h>
 
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
 #include "xt.h"
 #include "dma.h"
 #include "quick_ev.h"
-#include "quick_snapshot.h"
+#include "quick_snapshot_interface.h"
 
 struct softpc_device_archive {
     Q_EVENT_SNAPSHOT_STATE events;

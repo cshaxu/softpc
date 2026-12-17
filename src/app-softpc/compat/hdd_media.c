@@ -1,12 +1,12 @@
 #include "lib/types/types_interface.h"
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
-#include "platform.h"
+#include "platform_interface.h"
 
 #include "fdisk.h"
 #include "lib/storage/medium_interface.h"
 #include "hdd_media.h"
-#include "media_snapshot.h"
+#include "media_snapshot_interface.h"
 
 typedef struct softpc_disk_media
 {

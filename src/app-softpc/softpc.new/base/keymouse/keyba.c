@@ -76,7 +76,7 @@
 #include "ica.h"
 #include "keyba.h"
 #include "quick_ev.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 #ifdef macintosh
 #error "Unsupported SoftPC mirror configuration: legacy Mac"
 #endif /* macintosh */

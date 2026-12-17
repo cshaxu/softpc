@@ -1,6 +1,6 @@
 #include "config.h"
-#include "extensions.h"
-#include "composed_machine.h"
+#include "extensions_interface.h"
+#include "composed_machine_interface.h"
 #include "x86-ibmpc/product/entry_interface.h"
 
 #include <stdio.h>

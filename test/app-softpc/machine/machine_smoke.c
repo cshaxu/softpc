@@ -1,8 +1,8 @@
-#include "../fixture_execution.h"
+#include "../fixture_execution_interface.h"
 #include "lib/types/types_interface.h"
 #include "machine/machine.h"
 #include "machine/input.h"
-#include "../fixture_cleanup.h"
+#include "../fixture_cleanup_interface.h"
 
 #include <assert.h>
 #include <stdio.h>

@@ -93,7 +93,7 @@
 #endif	/* SFELLOW */
 
 #include "quick_ev.h"
-#include "compat/devices/quick_snapshot.h"
+#include "compat/devices/quick_snapshot_interface.h"
 
 #if defined(CPU_40_STYLE) && !defined (SFELLOW)
 #include "timestmp.h"	/* for timestamp definitions */

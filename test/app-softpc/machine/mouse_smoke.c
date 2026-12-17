@@ -1,7 +1,7 @@
-#include "../fixture_execution.h"
+#include "../fixture_execution_interface.h"
 #include "machine/machine.h"
-#include "../fixture_cleanup.h"
-#include "../fixture_floppy.h"
+#include "../fixture_cleanup_interface.h"
+#include "../fixture_floppy_interface.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -12,9 +12,9 @@
 #include "ios.h"
 #include "mouse.h"
 #include "quick_ev.h"
-#include "compat/devices/quick_snapshot.h"
-#include "compat/devices/snapshot.h"
-#include "compat/devices/archive.h"
+#include "compat/devices/quick_snapshot_interface.h"
+#include "compat/devices/snapshot_interface.h"
+#include "compat/devices/archive_interface.h"
 
 extern void com_outb IPT2(io_addr, port, half_word, value);
 

@@ -233,7 +233,7 @@ IMPORT	int	soft_reset;
 #include "debug.h"
 #include "sas.h"
 #include "quick_ev.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 
 /* [3.1.2 DECLARATIONS]                                                 */
 

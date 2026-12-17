@@ -1,12 +1,12 @@
 #include "lib/types/types_interface.h"
 #include "machine_fixture.h"
-#include "../../app-softpc/fixture_floppy.h"
-#include "machine/snapshot.h"
-#include "compat/ccpu/archive.h"
-#include "compat/ccpu/abi.h"
-#include "compat/media_snapshot.h"
-#include "compat/devices/snapshot.h"
-#include "compat/sb_resources.h"
+#include "../../app-softpc/fixture_floppy_interface.h"
+#include "machine/snapshot_interface.h"
+#include "compat/ccpu/archive_interface.h"
+#include "compat/ccpu/abi_interface.h"
+#include "compat/media_snapshot_interface.h"
+#include "compat/devices/snapshot_interface.h"
+#include "compat/sb_resources_interface.h"
 
 #include <assert.h>
 #include <stdio.h>

@@ -1,13 +1,13 @@
 #include "lib/types/types_interface.h"
-#include "compat/sb_pcm.h"
-#include "compat/sb_resources.h"
-#include "compat/sb_midi.h"
-#include "compat/platform.h"
-#include "compat/ccpu/abi.h"
-#include "compat/devices/archive.h"
-#include "compat/devices/snapshot.h"
+#include "compat/sb_pcm_interface.h"
+#include "compat/sb_resources_interface.h"
+#include "compat/sb_midi_interface.h"
+#include "compat/platform_interface.h"
+#include "compat/ccpu/abi_interface.h"
+#include "compat/devices/archive_interface.h"
+#include "compat/devices/snapshot_interface.h"
 #include "machine/machine.h"
-#include "../fixture_cleanup.h"
+#include "../fixture_cleanup_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "xt.h"
@@ -20,9 +20,9 @@
 #include "sas.h"
 #define HOOKED_IRETS
 #include "ica.h"
-#include "compat/eoi.h"
+#include "compat/eoi_interface.h"
 #include "quick_ev.h"
-#include "compat/devices/quick_snapshot.h"
+#include "compat/devices/quick_snapshot_interface.h"
 
 #undef const
 #include <assert.h>

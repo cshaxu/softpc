@@ -1,6 +1,6 @@
 #include "lib/types/test_interface.h"
 #include "lib/base/sync_interface.h"
-#include "compat/sb_midi.h"
+#include "compat/sb_midi_interface.h"
 
 struct base_sync_mutex { lib_bool held; };
 struct lib_audio_midi_output { lib_u32 token; };

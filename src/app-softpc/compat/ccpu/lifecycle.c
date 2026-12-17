@@ -1,5 +1,5 @@
-#include "lifecycle.h"
-#include "abi.h"
+#include "lifecycle_interface.h"
+#include "abi_interface.h"
 
 #include "lib/types/atomic_interface.h"
 

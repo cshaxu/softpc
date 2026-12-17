@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
 #include "machine_fixture.h"
-#include "../../app-softpc/fixture_cleanup.h"
-#include "../../app-softpc/fixture_floppy.h"
+#include "../../app-softpc/fixture_cleanup_interface.h"
+#include "../../app-softpc/fixture_floppy_interface.h"
 
 #include <assert.h>
 #include <stdio.h>

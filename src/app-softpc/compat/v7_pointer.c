@@ -1,5 +1,5 @@
 #include "lib/types/types_interface.h"
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
 
 #include "gmi.h"
@@ -9,7 +9,7 @@
 #include "egamode.h"
 #include "egagraph.h"
 #include "egavideo.h"
-#include "dib_surface.h"
+#include "dib_surface_interface.h"
 
 /* V7's original controller owns the hardware-pointer registers.  Its pattern
    storage is 32 rows of four screen-mask plane bytes, followed by 32 rows of

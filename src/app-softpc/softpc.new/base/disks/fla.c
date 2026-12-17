@@ -73,7 +73,7 @@
 #include "debug.h"
 #include "fdisk.h"
 #include "quick_ev.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 
 /*
  * ============================================================================

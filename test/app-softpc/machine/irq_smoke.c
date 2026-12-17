@@ -1,7 +1,7 @@
-#include "../fixture_execution.h"
+#include "../fixture_execution_interface.h"
 #include "lib/types/types_interface.h"
 #include "machine/machine.h"
-#include "../fixture_cleanup.h"
+#include "../fixture_cleanup_interface.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -11,10 +11,10 @@
 #include "ios.h"
 #include "ica.h"
 #include "quick_ev.h"
-#include "compat/ccpu/abi.h"
-#include "compat/ccpu/lifecycle.h"
-#include "compat/platform.h"
-#include "compat/devices/snapshot.h"
+#include "compat/ccpu/abi_interface.h"
+#include "compat/ccpu/lifecycle_interface.h"
+#include "compat/platform_interface.h"
+#include "compat/devices/snapshot_interface.h"
 #include "app-softpc/softpc.new/base/ccpu386/c_intr.h"
 
 extern void reboot(void);

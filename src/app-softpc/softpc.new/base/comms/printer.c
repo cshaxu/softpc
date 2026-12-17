@@ -101,7 +101,7 @@
 #include "host_lpt.h"
 #include "ica.h"
 #include "quick_ev.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 
 #include "debug.h"
 #ifndef PROD

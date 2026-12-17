@@ -1,5 +1,5 @@
-#include "sb_midi.h"
-#include "ccpu/lifecycle.h"
+#include "sb_midi_interface.h"
+#include "ccpu/lifecycle_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/types/file_interface.h"
 

@@ -9,13 +9,13 @@
  * has no implicit host serial device: receive queues start empty and output
  * goes to a virtual sink.
  */
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
-#include "platform.h"
+#include "platform_interface.h"
 
 #include "xt.h"
 #include "host_com.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 
 #include "lib/storage/file_interface.h"
 

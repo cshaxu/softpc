@@ -64,7 +64,7 @@
 #include "timeval.h"
 #include "idetect.h"
 #include "debug.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 #include "quick_ev.h"
 
 #ifndef PROD

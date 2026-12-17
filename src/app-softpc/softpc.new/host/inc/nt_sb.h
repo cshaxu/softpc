@@ -1,6 +1,6 @@
 #include <mmsystem.h>
 #include "compat/sb_device.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 #line 2
 //
 // Definitions for MM api entry points. The functions will be linked

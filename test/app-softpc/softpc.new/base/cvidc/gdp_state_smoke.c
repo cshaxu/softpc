@@ -1,5 +1,5 @@
 #include "lib/types/types_interface.h"
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "evid_c.h"
 #include "gdpvar.h"
 #include <assert.h>

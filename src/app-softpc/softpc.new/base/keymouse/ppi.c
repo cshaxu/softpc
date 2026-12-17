@@ -40,7 +40,7 @@
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 #include "debug.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 #line 47
 
 /*

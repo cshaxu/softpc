@@ -57,7 +57,7 @@
 #include "trace.h"
 #include "video.h"
 #include "mouse.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 #include "mouse_io.h"
 
 

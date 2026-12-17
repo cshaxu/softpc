@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
 #include "machine/machine.h"
-#include "../fixture_cleanup.h"
-#include "../fixture_floppy.h"
+#include "../fixture_cleanup_interface.h"
+#include "../fixture_floppy_interface.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -11,7 +11,7 @@
 #include "insignia.h"
 #include "host_def.h"
 #include "host_com.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 #include "ios.h"
 
 enum {

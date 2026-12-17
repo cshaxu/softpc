@@ -1,11 +1,11 @@
-#include "audio.h"
+#include "audio_interface.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/atomic_interface.h"
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
-#include "platform.h"
+#include "platform_interface.h"
 #include "quick_ev.h"
-#include "devices/quick_snapshot.h"
+#include "devices/quick_snapshot_interface.h"
 
 #include <stdio.h>
 #include <time.h>
@@ -34,9 +34,9 @@
 #include "video.h"
 #include "host_com.h"
 #include "virtual.h"
-#include "dib_surface.h"
+#include "dib_surface_interface.h"
 #include "nt_graph.h"
-#include "lifecycle.h"
+#include "lifecycle_interface.h"
 #include "hdd_media.h"
 #include "nt_sb.h"
 #include "sndblst.h"

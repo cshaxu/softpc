@@ -8,15 +8,15 @@
  * virtual printer sink.  No product monitor, DOS-open state or system handle
  * leaks across this boundary.
  */
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
-#include "platform.h"
+#include "platform_interface.h"
 
 #include "lib/storage/file_interface.h"
 
 #include "xt.h"
 #include "host_lpt.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 
 #define HIGH_WATER 1020
 #define SOFTPC_LPT_OUTPUT_PATH_MAX 1024

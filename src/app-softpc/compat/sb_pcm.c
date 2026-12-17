@@ -1,5 +1,5 @@
-#include "sb_pcm.h"
-#include "platform.h"
+#include "sb_pcm_interface.h"
+#include "platform_interface.h"
 
 static lib_audio_pcm_stream *softpc_sb_pcm_stream;
 

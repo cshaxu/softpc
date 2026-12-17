@@ -2,7 +2,7 @@
 #define SOFTPC_CCPU_ARCHIVE_H
 
 #include "../snapshot_stream.h"
-#include "snapshot.h"
+#include "snapshot_interface.h"
 
 /* Zero-initialize before use. memory owns the complete SAS payload.
  * page_types and tlb_page_index are views into that allocation. */

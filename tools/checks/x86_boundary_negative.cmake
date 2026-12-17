@@ -8,25 +8,40 @@ file(WRITE "${fixture}/src/app-softpc/machine/vm_interface.h" "#include <emulato
 file(WRITE "${fixture}/src/app-softpc/product/composed_machine.c" "#include <app-softpc/machine/vm_interface.h>\n")
 file(WRITE "${fixture}/src/app-softpc/product/legal.c" "#include <lib/storage/file_interface.h>\n")
 file(WRITE "${fixture}/src/emulator/legal.c" "#include <lib/base/sync_interface.h>\n")
-file(WRITE "${fixture}/src/app-softpc/machine/legal.c" "#include <app-softpc/compat/platform.h>\n")
+file(WRITE "${fixture}/src/app-softpc/machine/legal.c" "#include <app-softpc/compat/platform_interface.h>\n")
+file(WRITE "${fixture}/src/app-softpc/compat/device.h" "/* private */\n")
+file(WRITE "${fixture}/test/app-softpc/compat/legal.c" "#include \"compat/device.h\"\n")
+file(WRITE "${fixture}/test/integration/app-softpc/legal.c" "#include \"compat/platform_interface.h\"\n")
 file(WRITE "${fixture}/src/app-softpc/compat/legal.c" "#include <lib/storage/medium_interface.h>\n")
-file(WRITE "${fixture}/src/app-softpc/softpc.new/legal.c" "#include <app-softpc/compat/ccpu/lifecycle.h>\n")
-file(WRITE "${fixture}/src/app-softpc/softpc.new/original.c" "#include <compat/devices/snapshot.h>\n")
-file(WRITE "${fixture}/src/app-softpc/product/values.c" "#include <app-softpc/sb_config.h>\n")
-file(WRITE "${fixture}/src/app-softpc/compat/values.c" "#include <app-softpc/sb_config.h>\n")
+file(WRITE "${fixture}/src/app-softpc/softpc.new/legal.c" "#include <app-softpc/compat/ccpu/lifecycle_interface.h>\n")
+file(WRITE "${fixture}/src/app-softpc/softpc.new/original.c" "#include <compat/devices/snapshot_interface.h>\n")
+file(WRITE "${fixture}/src/app-softpc/product/values.c" "#include <app-softpc/sb_config_interface.h>\n")
+file(WRITE "${fixture}/src/app-softpc/compat/values.c" "#include <app-softpc/sb_config_interface.h>\n")
 check_fixture(x86_boundary "${fixture}" pass)
-file(WRITE "${fixture}/src/app-softpc/compat/sb_resources.h" "#include <app-softpc/sb_config.h>\n")
+file(WRITE "${fixture}/src/app-softpc/compat/sb_resources.h" "#include <app-softpc/sb_config_interface.h>\n")
 set(test "${fixture}/test/app-softpc/product/config_smoke.c")
 file(WRITE "${test}" "#include <compat/sb_resources.h>\n")
 check_fixture(x86_boundary "${fixture}" "x86 boundary")
 file(REMOVE "${test}")
 foreach(pair IN ITEMS
+    "app-softpc/machine/probe_interface.h|compat/device.h"
+    "app-softpc/machine/probe.c|../compat/device.h"
+    "app-softpc/machine/probe.c|App-SoftPC\\Compat\\device.h"
+    "app-softpc/machine/probe.c|compat/backend.c"
+    "app-softpc/machine/probe.c|lib/types/test_interface.h"
+    "app-softpc/compat/probe.c|machine/machine_interface.h"
+    "app-softpc/product/probe.c|compat/platform_interface.h"
+    "../test/app-softpc/machine/probe.c|compat/device.h"
+    "../test/integration/app-softpc/probe.c|compat/backend.c"
+    "../test/integration/app-softpc/probe.c|machine/machine.h"
+    "../test/integration/app-softpc/probe.c|lib/audio/pcm/stream.c"
+    "../test/app-softpc/machine/probe.c|lib/kvm-base/worker_interface.h"
     "app-softpc/product/config.c|compat/sb_resources.h"
     "app-softpc/product/config.c|sb_resources.h"
     "app-softpc/product/config.c|./App-SoftPC/Compat/sb_resources.h"
     "app-softpc/product/config.c|machine/vm_interface.h"
     "app-softpc/product/config.c|softpc.new/base/inc/cpu4.h"
-    "app-softpc/sb_config.h|compat/sb_resources.h"
+    "app-softpc/sb_config_interface.h|compat/sb_resources.h"
     "app-softpc/product/config.c|../machine/vm_interface.h" "app-softpc/product/main.c|app-softpc/machine/vm_interface.h"
     "app-softpc/product/composed_machine.h|app-softpc/machine/vm_interface.h" "app-softpc/product/main.c|app-softpc/compat/platform.h"
     "app-softpc/product/extensions.h|../compat/platform.h" "app-softpc/machine/vm_interface.h|app-softpc/compat/platform.h"

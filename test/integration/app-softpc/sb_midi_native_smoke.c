@@ -1,6 +1,6 @@
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
-#include "compat/sb_midi.h"
+#include "compat/sb_midi_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "nt_sb.h"

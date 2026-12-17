@@ -1,8 +1,8 @@
 #include "lib/types/types_interface.h"
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
 #include "host_gen.h"
-#include "platform.h"
+#include "platform_interface.h"
 
 #include "cpu4.h"
 #include "sas.h"

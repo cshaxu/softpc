@@ -8,7 +8,7 @@
 *        DSP 2.01+ (excluding SB-MIDI port)
 *
 ***************************************************************************/
-#include "compat/sb_pcm.h"
+#include "compat/sb_pcm_interface.h"
 #include <windows.h>
 #include "insignia.h"
 #include "host_def.h"
@@ -16,7 +16,7 @@
 #include "ica.h"
 #include "xt.h"
 #include "dma.h"
-#include "compat/eoi.h"
+#include "compat/eoi_interface.h"
 #include "sndblst.h"
 #include "nt_sb.h"
 #include "sas.h"

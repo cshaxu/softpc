@@ -118,16 +118,17 @@ directory does not grant access to every internal component.
 | Platforms | A native backend belongs to its service. Types platform declarations serve matching platform consumers only. |
 | Tests | The corresponding unit directory tests its provider. Integration and shared fixture roots are external consumers. Each reusable fixture has a test-only provider. |
 
-The baseline still contains private imports, including native Types names
-and the S14 value header. The [inventory](../etc/evidence/softpc/m9-td-s30-headers.md)
-tracks these for migration.
+The [original private imports](../etc/evidence/softpc/m9-td-s30-headers.md)
+are reconciled in the [S15 migration](../etc/evidence/softpc/m9-t106-s15-header-migration.md).
+White-box probes stay with their implementation owners. External test
+drivers use test-only contracts to observe the corresponding behavior.
 
 ### x86 Build And ABI Boundaries
 
 Core is only a source grouping of Machine, Compat and softpc.new, not a new
 runtime layer. The relocation preserves the original mirror byte-for-byte.
 Product and Compat share only the resource values in
-`app-softpc/sb_config.h` for Sound Blaster configuration. Machine selects
+`app-softpc/sb_config_interface.h` for Sound Blaster configuration. Machine selects
 the startup or saved byte and calls the private Compat operation.
 The launcher and Product unit tests use the `src` include root. Machine
 and VM keep `src/app-softpc` private. The x86 check also resolves short

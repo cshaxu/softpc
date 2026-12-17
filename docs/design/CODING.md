@@ -6,7 +6,7 @@ The current source tree follows the [include ownership map](ARCHITECTURE.md#incl
 ```text
 src/
   app-softpc/
-    sb_config.h                        Sound Blaster resource values only
+    sb_config_interface.h                        Sound Blaster resource values only
     product/
       main.c, config.c, composed_machine.c, extensions.c, firmware.rc
     softpc.new/

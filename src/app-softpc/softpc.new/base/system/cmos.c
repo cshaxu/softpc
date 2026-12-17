@@ -46,7 +46,7 @@
 #include "sas.h"
 #include "debug.h"
 #include "quick_ev.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 
 
 /*

@@ -15,7 +15,7 @@ corpus and standalone checks passed. This host did not run a Linux build.
 
 | Consumer | Previous Types private sites src/test | C/H files src/test | Lines src | Lines test |
 | --- | --- | --- | --- | --- |
-| Lib | 49/128 | 26/65 | +50/-75 | +149/-129 |
+| Lib | 49/128 | 45/65 | +56/-81 | +149/-129 |
 | Emulator | 3/23 | 3/19 | +3/-3 | +23/-23 |
 | x86-debug | 2/11 | 2/6 | +2/-2 | +13/-11 |
 | x86-ibmpc | 2/3 | 2/3 | +2/-2 | +3/-3 |
@@ -59,3 +59,108 @@ composition_smoke drives input through a real Base task. Made its test
 link direct and recorded the Base edge in the test graph only.
 44 other cases passed. All seven boundary, manifest and UI composition
 cases passed on rerun. No production graph change. App inventory 147.
+
+## P4 Compat, Machine, Product and integration
+
+Resolved 18 production and 129 test sites. Renamed the shared value
+contract, 16 Compat, two Machine, two Product and four fixture headers
+in place. Four mixed headers kept their private halves. Exposed console
+declarations, machine operations, snapshot operations and configuration
+values. Machine execution state, snapshot control and INI parsing remain
+internal. C/H production 77 paths +244/-218, tests 46 +144/-144.
+
+The old boundary checker missed the new negative control. Rechecked
+qualified, relative, short, mixed case and separator variants, forbidden
+directions, test-only and implementation imports. Native Compat test
+drivers use the public Machine harness for setup. Production Compat
+cannot include Machine. Twelve focused checks passed after restoring
+the internal debug header and testing Compat mutex macros in the
+owning platform probe on both CPU models.
+
+Audit-MirrorDiff.mjs against fixed XP SP1 before and after P4 found
+479 paths, 82 changed, 636 U0, 450 U3 and +2480/-2481 both times.
+Excluding six disconnected deletions in [S8](m9-t106-s8-p3-restoration.md)
+leaves 630 effective sites and +2480/-1514 (3994 lines) both ways.
+Every point retains its coordinates, spans, anchor and deleted text.
+Only 20 existing added lines in 17 files insert _interface before .h.
+The XP conapi.h and nt_graph.h pairs in nt_cga, nt_ega, nt_graph,
+nt_munge and nt_vga stay unchanged to avoid new differences.
+
+| Mirror file | XP U0 start | Previous include |
+| --- | ---: | --- |
+| base/ccpu386/c_main.c | 45 | `#include <lifecycle.h>` |
+| base/ccpu386/c_tlb.c | 37 | `#include "snapshot.h"` |
+| base/comms/com.c | 43 | `#include "compat/devices/snapshot.h"` |
+| base/comms/printer.c | 91 | `#include "compat/devices/snapshot.h"` |
+| base/disks/fdisk.c | 231 | `#include "compat/devices/snapshot.h"` |
+| base/disks/fla.c | 68 | `#include "compat/devices/snapshot.h"` |
+| base/keymouse/keyba.c | 71 | `#include "compat/devices/snapshot.h"` |
+| base/keymouse/mouse.c | 52 | `#include "compat/devices/snapshot.h"` |
+| base/keymouse/ppi.c | 32 | `#include "compat/devices/snapshot.h"` |
+| base/system/cmos.c | 43 | `#include "compat/devices/snapshot.h"` |
+| base/system/ica.c | 149 | `#include "compat/devices/snapshot.h"` |
+| base/system/ica.c | 149 | `#include "compat/eoi.h"` |
+| base/system/quick_ev.c | 83 | `#include "compat/devices/quick_snapshot.h"` |
+| base/system/timer.c | 59 | `#include "compat/devices/snapshot.h"` |
+| base/video/vga_prts.c | 361 | `#include "compat/devices/snapshot.h"` |
+| host/inc/nt_sb.h | 1 | `#include "compat/devices/snapshot.h"` |
+| host/src/nt_sb.c | 11 | `#include "compat/sb_resources.h"` |
+| host/src/nt_sb.c | 11 | `#include "compat/ccpu/lifecycle.h"` |
+| host/src/nt_sbdsp.c | 11 | `#include "compat/sb_pcm.h"` |
+| host/src/nt_sbdsp.c | 21 | `#include "compat/eoi.h"` |
+
+## S15 reconciliation and seven-area review
+
+Repeat `git diff -M --numstat 7b8e7b3b HEAD -- src test tools` at P4.
+Count C/H paths once per rename including brace-form destinations.
+Exclude README and digest ledgers. The corrected P1 count includes all
+19 renamed Types paths. The layers overlap across P commits.
+
+| Area | Paths | Added | Removed | Net |
+| --- | ---: | ---: | ---: | ---: |
+| Production C/H | 129 | 313 | 312 | 1 |
+| Test C/H | 152 | 1309 | 1267 | 42 |
+| Source package checks | 4 | 7 | 8 | -1 |
+| Test build and checks | 9 | 35 | 22 | 13 |
+| Repository checks | 4 | 117 | 75 | 42 |
+
+1. Performance. Production .c changes concern preprocessing only.
+   No workload, rendering loop, storage layout or dispatch optimization
+   changed. Tested real playback and desktop behavior. No comparative
+   runtime benchmark or speed claim.
+2. Complexity. Same lexical method as P2 on changed non-mirror P4 C
+   files. 354 production functions remain at 1511 total, peak 30.
+   538 test functions remain at 2975, peak 39. The only C flow delta
+   across S15 is the P2 fixture split, net minus three.
+3. Boundaries. Kept native probes with Lib owners and separate drivers
+   for public integration behavior. Removed broad native test imports.
+   No forwarding headers. Rechecked manifests for all eight packages.
+4. Simplicity. Net production growth of one line reflects declaration
+   boundaries. No extra runtime state or fallback. Test growth preserves
+   platform-specific observations behind test-only declarations.
+5. Dependencies. Repeated the S30 literal scan. Production now has
+   226 own, 260 interface, 115 mirror and 55 external includes.
+   Tests have 209 own, 445 interface, 146 mirror and 98 external.
+   No unresolved quoted header, private cross-owner or implementation
+   import remains outside the mirror. The two device_bop.c macro
+   includes still resolve via the original bindings.
+6. Source and tests. PCM fake output belongs to PCM. Broker and Window
+   probes expose observations to integration tests. The VGA driver uses
+   the original screen declaration. Compat tests retain the single
+   executor macro checks. Rechecked registration and rejection cases.
+7. Efficiency. Used focused builds between providers and reused GCC x86
+   Ninja and ccache for final qualification. The first integration and
+   UI fixture failures showed why to check test registration and direct
+   link dependencies before expanding a migration. Rechecked those
+   gates before the two-worker background and serial native runs.
+
+## Final qualification
+
+Two cached Windows x86 builds refreshed the timestamp. The previous EXE
+failed the new timestamp check as intended. Background 213/213 in
+348.23 seconds and serial native 8/8 in 14.31 seconds matched every
+registered CTest name exactly (186 unit, 16 integration, 19 checks).
+Both assets/binary and O:/assets/softpc-win95 passed the timestamp
+and package identity checks for softpc32.exe.
+
+SHA-256 `7d5db94e8cfcf3704849e1ae34c01d4669c0ba7cbedf3e311825c2639884f215`

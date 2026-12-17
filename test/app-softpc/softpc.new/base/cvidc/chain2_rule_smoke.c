@@ -8,8 +8,8 @@
 #undef const
 #include <assert.h>
 #include <stdio.h>
-#include "machine/machine.h"
-#include "../../../fixture_cleanup.h"
+#include "machine/machine_interface.h"
+#include "../../../fixture_cleanup_interface.h"
 
 extern void c_setAH(IU8 value);
 extern void c_setAL(IU8 value);

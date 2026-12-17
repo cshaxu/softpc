@@ -1,11 +1,11 @@
 #include "lib/types/types_interface.h"
 #include <windows.h>
 
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
 #include "conapi.h"
 #include "nt_graph.h"
-#include "dib_surface.h"
+#include "dib_surface_interface.h"
 
 BYTE Red[] = { 0, 0, 0, 0, 128, 128, 128, 192, 128, 0, 0, 0,
     255, 255, 255, 255 };

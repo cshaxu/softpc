@@ -1,11 +1,11 @@
 #include <windows.h>
-#include "machine/machine.h"
+#include "machine/machine_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/base/clock_interface.h"
 #include <assert.h>
 #include <stdio.h>
 #include <time.h>
-#include "../fixture_cleanup.h"
+#include "../fixture_cleanup_interface.h"
 
 static int controlled_clock, fail_counter;
 static lib_u64 clock_microseconds;
@@ -511,6 +511,9 @@ static void verify_sound_failures(const softpc_machine_options *options)
 int main(void)
 {
     time_t written = 0;
+    /* No native mutex is owned by the single-executor renderer. */
+    GrabMutex(NULL);
+    RelMutex(NULL);
     verify_concurrent_pending();
     supplied_time = sizeof(time_t) > 4 ? (time_t)4294967297LL : (time_t)1234567890;
     assert(host_time(&written) == supplied_time && written == supplied_time);

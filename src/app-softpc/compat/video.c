@@ -1,9 +1,9 @@
 #include "lib/types/types_interface.h"
 #include "lib/kvm-base/frame_interface.h"
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
-#include "platform.h"
-#include "devices/snapshot.h"
+#include "platform_interface.h"
+#include "devices/snapshot_interface.h"
 
 
 #include "gmi.h"
@@ -17,7 +17,7 @@
 #include "egavideo.h"
 #include "video.h"
 #include "conapi.h"
-#include "dib_surface.h"
+#include "dib_surface_interface.h"
 #include "nt_graph.h"
 
 

@@ -51,7 +51,7 @@
 #include "quick_ev.h"
 #include "idetect.h"
 #include "ckmalloc.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 #ifdef GISP_CPU
 #error "Unsupported SoftPC mirror configuration: GISP_CPU"
 #endif /* GISP_CPU */

@@ -1,7 +1,7 @@
 #ifndef SOFTPC_SB_RESOURCES_H
 #define SOFTPC_SB_RESOURCES_H
 
-#include "app-softpc/sb_config.h"
+#include "app-softpc/sb_config_interface.h"
 #include "lib/types/types_interface.h"
 
 /* The machine selects the cold-start or saved profile before hardware reset. */

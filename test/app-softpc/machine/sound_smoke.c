@@ -1,10 +1,10 @@
-#include "../fixture_execution.h"
-#include "../fixture_time.h"
+#include "../fixture_execution_interface.h"
+#include "../fixture_time_interface.h"
 #include "machine/machine.h"
-#include "compat/audio.h"
-#include "compat/devices/snapshot.h"
-#include "../fixture_cleanup.h"
-#include "../fixture_floppy.h"
+#include "compat/audio_interface.h"
+#include "compat/devices/snapshot_interface.h"
+#include "../fixture_cleanup_interface.h"
+#include "../fixture_floppy_interface.h"
 
 #include <assert.h>
 #include <stdio.h>

@@ -158,8 +158,8 @@
 #include "host.h"
 #include "yoda.h"
 #include "debug.h"
-#include "compat/devices/snapshot.h"
-#include "compat/eoi.h"
+#include "compat/devices/snapshot_interface.h"
+#include "compat/eoi_interface.h"
 
 #ifdef NOVELL
 #error "Unsupported SoftPC mirror configuration: NOVELL"

@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
-#include "platform.h"
+#include "platform_interface.h"
 
 
 #include "xt.h"
@@ -11,8 +11,8 @@
 #include "gfi.h"
 #include "config.h"
 #include "lib/storage/medium_interface.h"
-#include "media_snapshot.h"
-#include "devices/snapshot.h"
+#include "media_snapshot_interface.h"
+#include "devices/snapshot_interface.h"
 
 /*
  * This is a host media port, not an FDC implementation.  The original FLA,

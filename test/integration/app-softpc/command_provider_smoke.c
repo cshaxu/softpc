@@ -1,8 +1,8 @@
-#include "../../app-softpc/fixture_floppy.h"
+#include "../../app-softpc/fixture_floppy_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"
-#include "product/extensions.h"
-#include "machine/driver.h"
+#include "product/extensions_interface.h"
+#include "machine/driver_interface.h"
 
 #include <windows.h>
 #include <assert.h>

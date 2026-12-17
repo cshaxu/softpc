@@ -2,13 +2,13 @@
 #include <windows.h>
 #include <stdio.h>
 
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
 #include "gmi.h"
 #include "gvi.h"
 #include "gfx_upd.h"
 #include "egacpu.h"
-#include "dib_surface.h"
+#include "dib_surface_interface.h"
 #include "nt_graph.h"
 
 #define SOFTPC_DIB_MAX_WIDTH 1280u

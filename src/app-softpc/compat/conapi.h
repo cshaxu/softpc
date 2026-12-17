@@ -5,7 +5,7 @@
  * original SoftPC renderers.  It deliberately exposes a DIB endpoint, not a
  * console-server or VDM service. */
 #include <windows.h>
-#include "dib_surface.h"
+#include "console_interface.h"
 
 #define CONSOLE_GRAPHICS_BUFFER 2
 #define SYSPAL_STATIC 1
@@ -19,32 +19,15 @@
 #undef ScrollConsoleScreenBuffer
 #endif
 
-HANDLE softpc_compat_create_graphics_buffer(
-    PCONSOLE_GRAPHICS_BUFFER_INFO info);
 BOOL softpc_compat_set_console_palette(HANDLE output, HPALETTE palette,
     UINT usage);
 BOOL softpc_compat_set_console_active_buffer(HANDLE output);
 BOOL softpc_compat_close_handle(HANDLE object);
 UINT softpc_compat_set_palette_entries(HPALETTE palette, UINT start,
     UINT count, const PALETTEENTRY *entries);
-BOOL softpc_compat_get_console_buffer_info(HANDLE output,
-    PCONSOLE_SCREEN_BUFFER_INFO info);
-BOOL softpc_compat_set_console_window_info(HANDLE output, BOOL absolute,
-    const SMALL_RECT *window);
-BOOL softpc_compat_set_console_buffer_size(HANDLE output, COORD size);
-BOOL softpc_compat_fill_console_character(HANDLE output, CHAR value,
-    DWORD count, COORD coordinate, LPDWORD written);
-BOOL softpc_compat_fill_console_attribute(HANDLE output, WORD value,
-    DWORD count, COORD coordinate, LPDWORD written);
 BOOL softpc_compat_scroll_console_buffer(HANDLE output,
     const SMALL_RECT *scroll, const SMALL_RECT *clip, COORD destination,
     const CHAR_INFO *fill);
-BOOL softpc_compat_set_console_cursor_position(HANDLE output, COORD position);
-BOOL softpc_compat_set_console_cursor_info(HANDLE output,
-    const CONSOLE_CURSOR_INFO *cursor);
-/* The original nt_graph renderer reaches the standalone presenter through
- * the two Console cursor calls above.  This copied value is presentation
- * metadata only; frontends never inspect the video controller directly. */
 BOOL softpc_compat_get_current_console_font(HANDLE output, BOOL maximum,
     PCONSOLE_FONT_INFO font);
 COORD softpc_compat_get_console_font_size(HANDLE output, DWORD font);

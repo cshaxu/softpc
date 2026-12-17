@@ -1,13 +1,13 @@
-#include "../../../fixture_execution.h"
-#include "compat/ccpu/abi.h"
-#include "compat/ccpu/archive.h"
-#include "compat/ccpu/lifecycle.h"
+#include "../../../fixture_execution_interface.h"
+#include "compat/ccpu/abi_interface.h"
+#include "compat/ccpu/archive_interface.h"
+#include "compat/ccpu/lifecycle_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
 #undef const
-#include "../../../fixture_cleanup.h"
-#include "../../../fixture_floppy.h"
+#include "../../../fixture_cleanup_interface.h"
+#include "../../../fixture_floppy_interface.h"
 #include <stdio.h>
 
 extern IU8 *c_GetPhyAdd(IU32 address);

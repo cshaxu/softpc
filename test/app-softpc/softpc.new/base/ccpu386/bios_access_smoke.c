@@ -1,12 +1,12 @@
 #include "lib/types/types_interface.h"
-#include "machine/machine.h"
-#include "compat/ccpu/abi.h"
+#include "machine/machine_interface.h"
+#include "compat/ccpu/abi_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
 #undef const
-#include "../../../fixture_cleanup.h"
-#include "../../../fixture_floppy.h"
+#include "../../../fixture_cleanup_interface.h"
+#include "../../../fixture_floppy_interface.h"
 #include <assert.h>
 #include <stdio.h>
 

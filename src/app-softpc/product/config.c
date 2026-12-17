@@ -1,6 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "config.h"
-#include "app-softpc/sb_config.h"
+#include "app-softpc/sb_config_interface.h"
 #include "lib/base/process_interface.h"
 #include "lib/storage/file_interface.h"
 

@@ -2,7 +2,7 @@
 #define SOFTPC_COMPAT_SB_DEVICE_H
 
 #include "insignia.h"
-#include "sb_midi.h"
+#include "sb_midi_interface.h"
 
 void ResetMidiParser(void);
 lib_status SbGetStatus(void);

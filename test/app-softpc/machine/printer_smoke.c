@@ -1,6 +1,6 @@
 #include "machine/machine.h"
-#include "../fixture_cleanup.h"
-#include "../fixture_floppy.h"
+#include "../fixture_cleanup_interface.h"
+#include "../fixture_floppy_interface.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -11,7 +11,7 @@
 #include "host_def.h"
 #include "ios.h"
 #include "host_lpt.h"
-#include "compat/devices/snapshot.h"
+#include "compat/devices/snapshot_interface.h"
 
 static void check_parallel_snapshot_rejection(void)
 {

@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "compat/sb_pcm.h"
+#include "compat/sb_pcm_interface.h"
 
 struct lib_audio_pcm_stream { lib_u32 token; };
 static struct lib_audio_pcm_stream stream;

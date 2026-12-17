@@ -1,16 +1,16 @@
-#include "../../../fixture_execution.h"
-#include "compat/ccpu/abi.h"
-#include "compat/platform.h"
-#include "compat/ccpu/lifecycle.h"
-#include "compat/ccpu/snapshot.h"
+#include "../../../fixture_execution_interface.h"
+#include "compat/ccpu/abi_interface.h"
+#include "compat/platform_interface.h"
+#include "compat/ccpu/lifecycle_interface.h"
+#include "compat/ccpu/snapshot_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
 #include "ios.h"
 #include "ica.h"
 #undef const
-#include "../../../fixture_cleanup.h"
-#include "../../../fixture_floppy.h"
+#include "../../../fixture_cleanup_interface.h"
+#include "../../../fixture_floppy_interface.h"
 #include <setjmp.h>
 #include <stdio.h>
 

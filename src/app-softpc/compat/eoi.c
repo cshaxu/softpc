@@ -1,11 +1,11 @@
-#include "mirror_types.h"
+#include "mirror_types_interface.h"
 #include "host_def.h"
 #include "xt.h"
 #include "ica.h"
 #include "quick_ev.h"
-#include "eoi.h"
+#include "eoi_interface.h"
 #include "lib/types/types_interface.h"
-#include "devices/snapshot.h"
+#include "devices/snapshot_interface.h"
 
 /* One registration per original PIC line, like XP's host EOI boundary.
  * Device teardown removes its registration before withdrawing pending IRQs. */

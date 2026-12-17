@@ -1,7 +1,7 @@
 #ifndef SOFTPC_TEST_EXECUTION_FIXTURE_H
 #define SOFTPC_TEST_EXECUTION_FIXTURE_H
 
-#include "machine/debug.h"
+#include "machine/debug_interface.h"
 #include <assert.h>
 
 typedef struct softpc_test_execution {

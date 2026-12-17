@@ -2,7 +2,7 @@
 #define VM_DRIVER_H
 
 #include "vm_interface.h"
-#include "machine/machine.h"
+#include "machine/machine_interface.h"
 
 /* Internal non-owning wrapper for serialized low-level tests; production
  * acquires machine/audio ownership only through vm_create. */

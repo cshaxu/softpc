@@ -1,4 +1,4 @@
-#include "compat/audio.h"
+#include "compat/audio_interface.h"
 
 #ifdef NDEBUG
 #error Audio lifecycle verification requires live assertions

@@ -1,8 +1,8 @@
 #ifndef SOFTPC_MACHINE_FIXTURE_H
 #define SOFTPC_MACHINE_FIXTURE_H
 
-#include "machine/driver.h"
-#include "../../app-softpc/fixture_time.h"
+#include "machine/driver_interface.h"
+#include "../../app-softpc/fixture_time_interface.h"
 
 typedef struct softpc_machine_fixture {
     emulator_machine *machine;

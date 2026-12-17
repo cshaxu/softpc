@@ -2,7 +2,7 @@
 #include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 
-#include "extensions.h"
+#include "extensions_interface.h"
 
 static void softpc_extension_message(emulator_session_command_result *out,
     const char *message)

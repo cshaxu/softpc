@@ -1,10 +1,10 @@
 #include <assert.h>
 #include <windows.h>
-#include "../fixture_floppy.h"
+#include "../fixture_floppy_interface.h"
 
-#include "machine/machine.h"
-#include "compat/conapi.h"
-#include "compat/dib_surface.h"
+#include "machine/machine_interface.h"
+#include "compat/console_interface.h"
+#include "compat/dib_surface_interface.h"
 
 static unsigned char character_at(const unsigned char *cells,
     unsigned long column, unsigned long row, unsigned long stride,

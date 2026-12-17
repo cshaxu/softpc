@@ -1,9 +1,9 @@
-#include "../fixture_time.h"
+#include "../fixture_time_interface.h"
 #include "lib/types/types_interface.h"
 #include "machine/machine.h"
-#include "compat/ccpu/lifecycle.h"
-#include "compat/ccpu/abi.h"
-#include "../fixture_cleanup.h"
+#include "compat/ccpu/lifecycle_interface.h"
+#include "compat/ccpu/abi_interface.h"
+#include "../fixture_cleanup_interface.h"
 
 #include <assert.h>
 #include <stdio.h>

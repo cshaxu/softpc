@@ -1,7 +1,8 @@
 #include "lib/types/types_interface.h"
-#include "machine/debug.h"
-#include "compat/ccpu/abi.h"
-#include "compat/platform.h"
+#include "machine/debug_interface.h"
+#include "machine.h"
+#include "compat/ccpu/abi_interface.h"
+#include "compat/platform_interface.h"
 
 extern void inb(unsigned short port, unsigned char *value);
 extern void outb(unsigned short port, unsigned char value);
