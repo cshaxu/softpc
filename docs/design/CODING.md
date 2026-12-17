@@ -1,7 +1,7 @@
 # Source Layout
 
 See [Coding Rules](../rules/CODING.md) for source change requirements.
-The current source tree is organized by owner.
+The current source tree follows the [include ownership map](ARCHITECTURE.md#include-ownership).
 
 ```text
 src/

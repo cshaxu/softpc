@@ -103,6 +103,25 @@ recalibration actually moves the head. An empty drive reports change.
 Original FDC/BIOS logic consumes these host capabilities. No frontend
 or guest-version-specific identity correction is involved.
 
+### Include ownership
+
+The [direct include rule](../rules/CODING.md#direct-project-includes)
+uses the following owners. A package, build target or common parent
+directory does not grant access to every internal component.
+
+| Area | Owner |
+| --- | --- |
+| Lib | Each service below Lib, with separate audio/pcm, audio/midi and audio/fm owners. Types owns scalar and native vocabulary. |
+| Emulator | Machine, Session, UI and Product separately. |
+| x86-debug and x86-ibmpc | Each product and the xasm32 engine separately. |
+| SoftPC | Compat including its device adapters, Machine and Product separately. The root Sound Blaster values are a shared input contract with no implementation. |
+| Platforms | A native backend belongs to its service. Types platform declarations serve matching platform consumers only. |
+| Tests | The corresponding unit directory tests its provider. Integration and shared fixture roots are external consumers. Each reusable fixture has a test-only provider. |
+
+The baseline still contains private imports, including native Types names
+and the S14 value header. The [inventory](../etc/evidence/softpc/m9-td-s30-headers.md)
+tracks these for migration.
+
 ### x86 Build And ABI Boundaries
 
 Core is only a source grouping of Machine, Compat and softpc.new, not a new
@@ -380,11 +399,10 @@ parser. The snapshot write-state byte stores UART as 34h. Restore maps
 legacy decimal 13 to 34h and accepts the other states 1 through 12 unchanged.
 DSP write readiness is not a playback ACK.
 
-All cross-component contracts are declared at the owning component root.
-Each component's `win32/` and `linux/` files are exclusively its own platform
-implementation; neither sibling components nor root forwarding headers may
-include them. The exception is `types/{win32,linux}`, which supplies shared
-external vocabulary to matching platform sources. Native input decoding is
+Neutral service contracts live at the owning component root.
+Native implementations stay with their service. Types owns the external
+vocabulary needed by matching platforms. Its platform contracts have
+that narrower audience under the same direct include rule. Native input decoding is
 declared by Base's adapter support interface and implemented only by Base;
 callers never reach its platform headers. KVM owns neutral event delivery and
 text synthesis; Window-only message decoding and key-state queries remain in

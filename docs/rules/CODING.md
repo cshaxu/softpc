@@ -3,6 +3,40 @@
 Apply the shared [coding-governance skill](https://github.com/cshaxu/skills/blob/main/coding-governance/SKILL.md).
 The concrete SoftPC source layout is [Source Layout](../design/CODING.md).
 
+## Direct project includes
+
+Use the [ownership map](../design/ARCHITECTURE.md#include-ownership).
+For every direct include, resolve the actual file with the compiling
+target's quote and include search order. Check each supported resolution,
+including short names, relative paths, qualified paths and macro expansions.
+Normalize separators, dot segments and case according to the target filesystem.
+Angle brackets alone do not identify an SDK or third-party file. Classify
+those by origin. XP mirror sources, their generated code and corresponding
+templates follow the mirror rules below. Keep edges to the mirror under its
+port ABI. Tests of the mirror still obey these rules for all other owners.
+
+Across owners, every project header must end in `_interface.h`. Apply this
+to each edge, including those originating in an interface header. Require
+both an allowed dependency direction and an authorized consumer of the
+specific interface. A support contract may have narrower consumers than
+its component. Never include another owner's implementation file. No
+reverse dependencies, private umbrella headers, forwarding shims,
+permanent aliases or copied implementations.
+
+Keep private headers inside their owner. Same-owner white-box unit tests
+may exercise private code. External unit tests, integration tests and
+shared fixtures have no such privilege. A test-only contract cannot be
+consumed by production. Keep white-box probes with the implementation
+and verify externally observable behavior through the authorized interface.
+
+Rename an existing pure contract in place. For mixed files expose only
+the required declarations, leaving implementation details private.
+Update consumers, build inputs, manifests and checks together. Exercise
+permitted use, private and implementation imports, and a wrong-direction
+interface in boundary tests.
+
+## XP mirror
+
 Keep original SoftPC source formatting and behavior intact. New standalone
 code is C17 and belongs outside `src/app-softpc/softpc.new/`. A narrow source-level
 portability adjustment may be made directly at its affected point only for a
