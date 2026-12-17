@@ -2135,40 +2135,35 @@ static void xm(command_context *debugContext)
 /* search */
 static void xs(command_context *debugContext)
 {
-    lib_size i, count, bcount;
-    lib_u32 linear;
-    lib_u8 mem[256], line[256];
-    if (narg < 4)
-    {
+    if (narg < 4) {
         seterr(debugContext, narg - 1);
+        return;
     }
-    else
-    {
-        linear = scannubit32(debugContext, arg[1]);
-        if (nErrPos)
-        {
-            return;
-        }
-        count = scannubit32(debugContext, arg[2]);
-        if (nErrPos)
-        {
-            return;
-        }
-        bcount = scanlist(debugContext, 3u, line);
-        if (nErrPos || !xcheckrange(debugContext, linear, (lib_u32)count)) return;
-        if (count < bcount) return;
-        for (i = 0; i <= count - bcount; ++i)
-        {
-            if (command_read_linear(debugContext, (lib_u32)(linear + i), (void *)mem, (lib_u8)bcount))
-            {
-                command_printf(debugContext, "debug: fail to read from L%08X.\n", linear + i);
-                return;
-            }
-            if (!lib_memory_compare((void *)mem, (void *)line, bcount))
-            {
-                command_printf(debugContext, "L%08X\n", linear + i);
-            }
-        }
+    lib_u32 linear = scannubit32(debugContext, arg[1]);
+    if (nErrPos) return;
+    lib_u32 count = scannubit32(debugContext, arg[2]);
+    if (nErrPos) return;
+    lib_u8 line[X86_DEBUG_LINE_CAPACITY];
+    lib_size length = scanlist(debugContext, 3u, line);
+    if (nErrPos || !xcheckrange(debugContext, linear, count) || count < length) return;
+
+    x86_debug_request request = { .operation = X86_DEBUG_SEARCH_LINEAR };
+    if (length > sizeof(request.data)) {
+        debugContext->access_status = LIB_STATUS_INVALID_ARGUMENT;
+        return;
+    }
+    request.bytes = (lib_u8)length;
+    lib_memory_copy(request.data, line, length);
+    lib_u32 starts = count - request.bytes + 1u;
+    for (lib_u32 i = 0; i < starts; i += request.windows) {
+        x86_debug_response result;
+        request.address = linear + i;
+        request.windows = (lib_u8)(starts - i < X86_DEBUG_SEARCH_WINDOWS ?
+            starts - i : X86_DEBUG_SEARCH_WINDOWS);
+        if (command_execute(debugContext, &request, &result)) return;
+        for (lib_u32 bit = 0; bit < request.windows; ++bit)
+            if (result.value & (1u << bit))
+                command_printf(debugContext, "L%08X\n", request.address + bit);
     }
 }
 /* trace */

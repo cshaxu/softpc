@@ -19,6 +19,15 @@ static lib_status execute_x86(emulator_machine *m, const emulator_machine_debug_
         if (request->register_id == X86_DEBUG_DS) result->value = data_segment;
     } else if (request->operation == X86_DEBUG_GET_CODE_DEFAULT_SIZE) {
         result->value = 1u;
+    } else if (request->operation == X86_DEBUG_SEARCH_LINEAR) {
+        lib_u32 start = request->address - memory_base;
+        lib_test_assert(request->windows && request->windows <= X86_DEBUG_SEARCH_WINDOWS);
+        for (lib_u32 i = 0; i < request->windows; ++i) {
+            ++reads;
+            if (start + i + request->bytes > sizeof(memory)) return LIB_STATUS_INVALID_ARGUMENT;
+            if (!lib_memory_compare(memory + start + i, request->data, request->bytes))
+                result->value |= 1u << i;
+        }
     } else if (request->operation == X86_DEBUG_READ_LINEAR ||
                request->operation == X86_DEBUG_WRITE_LINEAR ||
                request->operation == X86_DEBUG_READ_REAL ||
@@ -122,6 +131,9 @@ int main(void)
         lib_test_assert(lib_text_find_substring(submit(invalid[i]), "^ Error") != LIB_NULL);
         lib_test_assert(reads == 0 && writes == 0);
     }
+    lib_memory_set(memory + sizeof(memory) - 2u, 0x41, 2u);
+    lib_test_assert(lib_text_compare(submit("xs 11fffe 5 41 41"),
+        "Debug machine access failed.") == 0 && reads == 2);
     memory_base = 0xfffff000u;
     lib_memory_set(memory, 0x90, sizeof(memory));
     submit("xu ffffffff 100");

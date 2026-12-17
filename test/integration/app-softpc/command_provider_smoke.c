@@ -175,6 +175,19 @@ static void synchronous_access(emulator_machine *machine, const emulator_machine
     after = access(machine, lease, (x86_debug_request){
         .operation = X86_DEBUG_READ_LINEAR, .address = 0x2ffcu, .bytes = 8u });
     assert(after.data[0] == 0x44u && after.data[4] == 0x88u);
+    request = (x86_debug_request){ .operation = X86_DEBUG_SEARCH_LINEAR,
+        .address = 0x2ffeu, .bytes = 2u, .windows = 3u, .data = {0x11u, 0x88u} };
+    assert(access(machine, lease, request).value == 2u);
+    request.address = 0x3ffeu;
+    request.data[0] = 0x34u;
+    request.data[1] = 0x12u;
+    after.value = 0x55u;
+    assert(execute_x86(machine, lease, &request, &after) == LIB_STATUS_INVALID_ARGUMENT);
+    assert(after.value == 0x55u);
+    request.windows = 0u;
+    assert(execute_x86(machine, lease, &request, &after) == LIB_STATUS_INVALID_ARGUMENT);
+    request.windows = X86_DEBUG_SEARCH_WINDOWS + 1u;
+    assert(execute_x86(machine, lease, &request, &after) == LIB_STATUS_INVALID_ARGUMENT);
     memory_word(machine, lease, 0x3000u, 0xaabbccddu);
     assert(execute_x86(machine, lease,
         &(x86_debug_request){ .operation = X86_DEBUG_READ_LINEAR,
@@ -341,6 +354,9 @@ static void command_matrix(emulator_machine *machine, emulator_machine_debug_lea
         assert(lib_text_find_substring(debug_text(&result), commands[i].contains));
         assert(result.request == EMULATOR_SESSION_REQUEST_NONE);
     }
+    submit(provider, EMULATOR_SESSION_MACHINE_PAUSED, "xf c00 22 41", &result);
+    submit(provider, EMULATOR_SESSION_MACHINE_PAUSED, "xs c00 22 41 41", &result);
+    assert(lib_text_find_substring(debug_text(&result), "L00000C1E\nL00000C1F\nL00000C20"));
     bytes = access(machine, lease, (x86_debug_request){
         .operation = X86_DEBUG_READ_LINEAR, .address = 0xb50u, .bytes = 4u });
     assert(lib_memory_compare(bytes.data, "\x12\x34\x56\x56", 4u) == 0);

@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T106 S19 [P2–P5](../etc/evidence/softpc/m9-t106-s19-results.md) follow the [P1 audit](../etc/evidence/softpc/m9-t106-s19-audit.md) in order. T106 remains open.
+M9 T106 S19 [P2–P5](../etc/evidence/softpc/m9-t106-s19-results.md) delivered after the [P1 audit](../etc/evidence/softpc/m9-t106-s19-audit.md). S19 awaits owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
-[S18](../history/M9-T106-S18-reuse.md) accepted and closed at 4e817219. XP inventory 630 sites and 3994 lines.
+[S18](../history/M9-T106-S18-reuse.md) accepted and closed at 4e817219. S19 passed 223 cases and both x86 publications. Shared packages frozen again. XP inventory 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 

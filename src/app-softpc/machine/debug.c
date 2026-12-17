@@ -201,6 +201,21 @@ static lib_status update_plan(softpc_debug_state *state,
     return LIB_STATUS_OK;
 }
 
+static lib_status search_linear(const x86_debug_request *request, x86_debug_response *result)
+{
+    lib_u8 data[X86_DEBUG_BYTES];
+    if (!request->bytes || !request->windows || request->windows > X86_DEBUG_SEARCH_WINDOWS ||
+        request->windows - 1u > UINT32_MAX - request->address)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    for (lib_u32 i = 0; i < request->windows; ++i) {
+        if (!softpc_machine_debug_memory(request->address + i, data, request->bytes, 0))
+            return LIB_STATUS_INVALID_ARGUMENT;
+        if (!lib_memory_compare(data, request->data, request->bytes))
+            result->value |= 1u << i;
+    }
+    return LIB_STATUS_OK;
+}
+
 lib_status softpc_machine_debug(softpc_debug_state *state,
     const x86_debug_request *request, x86_debug_response *result)
 {
@@ -246,6 +261,8 @@ lib_status softpc_machine_debug(softpc_debug_state *state,
             return LIB_STATUS_INVALID_ARGUMENT;
         outb(request->port, (unsigned char)request->address);
         return LIB_STATUS_OK;
+    case X86_DEBUG_SEARCH_LINEAR:
+        return search_linear(request, result);
     case X86_DEBUG_READ_REAL:
     case X86_DEBUG_WRITE_REAL:
     case X86_DEBUG_READ_LINEAR:

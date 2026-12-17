@@ -6,6 +6,7 @@
 /* Copied in-process x86 values shared by frontend and CPU adapters.
  * Not a serialized format and not a dependency on the command parser. */
 #define X86_DEBUG_BYTES 32u
+#define X86_DEBUG_SEARCH_WINDOWS 32u
 
 typedef enum x86_debug_operation {
     X86_DEBUG_READ_REGISTER,
@@ -24,7 +25,8 @@ typedef enum x86_debug_operation {
     X86_DEBUG_GET_WATCH,
     X86_DEBUG_SET_EXECUTION_PLAN,
     X86_DEBUG_CLEAR_EXECUTION_PLAN,
-    X86_DEBUG_GET_EXECUTION_RESULT
+    X86_DEBUG_GET_EXECUTION_RESULT,
+    X86_DEBUG_SEARCH_LINEAR
 } x86_debug_operation;
 
 typedef enum x86_debug_watch_kind {
@@ -84,6 +86,9 @@ typedef struct x86_debug_request {
     lib_u64 instruction_count;
     lib_u8 bytes; /* Memory payload size; port I/O explicitly requires 1 (byte). */
     lib_u8 data[X86_DEBUG_BYTES];
+    /* SEARCH_LINEAR compares data at consecutive starts in order.
+       Each window reads bytes independently. Response value bit i marks a match. */
+    lib_u8 windows;
 } x86_debug_request;
 
 #define X86_DEBUG_ACCESS_CAPACITY 32u
