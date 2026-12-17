@@ -74,3 +74,19 @@ outside ccache and relinks dependent programs. Splitting the shared
 monitor target would not remove the launcher's LTO link. Keep the
 current component and freshness boundaries. Unchanged C-VID inputs
 need no regeneration. Retain glob tracking for removed templates.
+
+## P4 Fixture setup and scheduling
+
+Apply the same local success and isolated rejection rule to check_fixture.
+The two XP mirror and two convergence successes no longer need child
+processes. Compare both complete fixture scripts on Kitware, A/B/B/A
+2.065/1.532/1.593/1.935 s. All nine failure probes still require the
+expected message and nonzero status. The inward selftest only expects
+failures. The x86 cases are treated together in P5.
+
+Reviewed RUN_SERIAL, PROCESSORS, RESOURCE_LOCK and fixture directories.
+Retain serialization for the Types and Emulator subprocess storms given
+baseline timeouts. The restart boot fixture needs all eight slots for
+bounded guest waits. Native audio and desktop jobs retain exclusive
+device use. The remaining background cases have isolated directories.
+No timeout, assertion or test resource reservation was relaxed.
