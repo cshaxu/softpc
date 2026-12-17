@@ -426,24 +426,9 @@ add_test(NAME "app-softpc/compat/mirror_types_smoke" COMMAND softpc-mirror-types
 add_executable(softpc-vga-frame-smoke
     test/app-softpc/machine/vga_frame_smoke.c)
 target_link_libraries(softpc-vga-frame-smoke PRIVATE softpc-vm)
-target_compile_options(softpc-vga-frame-smoke PRIVATE
-    -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast)
-target_include_directories(softpc-vga-frame-smoke PRIVATE
-    src/app-softpc/compat
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/inc
-    src/app-softpc/softpc.new/base/cvidc)
-target_compile_definitions(softpc-vga-frame-smoke PRIVATE
-    CPU_40_STYLE CCPU C_VID CPU_486 V7VGA PROD SOFTPC_STANDALONE=1)
 add_test(NAME "app-softpc/machine/vga_frame_smoke" COMMAND softpc-vga-frame-smoke)
 add_executable(softpc-chain2-rule-smoke test/app-softpc/softpc.new/base/cvidc/chain2_rule_smoke.c)
 target_link_libraries(softpc-chain2-rule-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-chain2-rule-smoke PRIVATE
-    $<TARGET_PROPERTY:softpc-vga-frame-smoke,INCLUDE_DIRECTORIES>)
-target_compile_definitions(softpc-chain2-rule-smoke PRIVATE
-    $<TARGET_PROPERTY:softpc-vga-frame-smoke,COMPILE_DEFINITIONS>)
-target_compile_options(softpc-chain2-rule-smoke PRIVATE
-    -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast)
 add_test(NAME "app-softpc/softpc.new/base/cvidc/chain2_rule_smoke" COMMAND softpc-chain2-rule-smoke)
 add_executable(softpc-text-console-compat-smoke
     test/app-softpc/compat/text_console_compat_smoke.c)
@@ -520,7 +505,7 @@ add_dependencies(softpc-ccpu-core-spc386 cvid-sources)
 target_link_libraries(softpc-machine-spc386 PRIVATE storage base audio-pcm audio-midi)
 get_target_property(cpu_test_links softpc-vm LINK_LIBRARIES)
 list(REMOVE_ITEM cpu_test_links softpc-machine)
-foreach(probe IN ITEMS cpu-profile bios-access machine x87-span x87-page bit-index tss-debug irq)
+foreach(probe IN ITEMS cpu-profile bios-access machine x87-span x87-page bit-index tss-debug irq vga-frame)
     string(REPLACE "-" "_" test_name "${probe}")
     get_target_property(sources softpc-${probe}-smoke SOURCES)
     add_executable(softpc-${probe}-spc386-smoke ${sources} $<TARGET_OBJECTS:softpc-vm>)
@@ -540,7 +525,20 @@ endforeach()
 foreach(target IN ITEMS softpc-bios-access-smoke softpc-bios-access-spc386-smoke)
     target_link_options(${target} PRIVATE -Wl,--wrap=xtrn2phy -Wl,--wrap=host_simulate)
 endforeach()
-target_link_options(softpc-vga-frame-smoke PRIVATE -Wl,--wrap=host_simulate)
+foreach(target IN ITEMS softpc-vga-frame-smoke softpc-vga-frame-spc386-smoke softpc-chain2-rule-smoke)
+    target_compile_options(${target} PRIVATE
+        -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast)
+    target_include_directories(${target} BEFORE PRIVATE
+        src/app-softpc/compat
+        src/app-softpc/softpc.new/host/inc
+        src/app-softpc/softpc.new/base/inc
+        src/app-softpc/softpc.new/base/cvidc)
+    target_compile_definitions(${target} PRIVATE
+        CPU_40_STYLE CCPU C_VID CPU_486 V7VGA PROD SOFTPC_STANDALONE=1)
+endforeach()
+foreach(target IN ITEMS softpc-vga-frame-smoke softpc-vga-frame-spc386-smoke)
+    target_link_options(${target} PRIVATE -Wl,--wrap=host_simulate)
+endforeach()
 foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke)
     target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=OUT8)
 endforeach()
@@ -612,6 +610,11 @@ add_test(NAME "integration/app-softpc/snapshot_cross_process"
         "-DSNAPSHOT_WORKING_DIRECTORY=${SOFTPC_SNAPSHOT_CROSS_PROCESS_WORK_DIRECTORY}"
         -P "${CMAKE_SOURCE_DIR}/test/integration/app-softpc/snapshot_cross_process.cmake")
 set_tests_properties("integration/app-softpc/snapshot_cross_process" PROPERTIES TIMEOUT 30 LABELS "integration")
+add_test(NAME "integration/app-softpc/sb_archive_cross_process"
+    COMMAND "${CMAKE_COMMAND}"
+        "-DSB_EXECUTABLE=$<TARGET_FILE:softpc-device-contract-smoke>"
+        -P "${CMAKE_SOURCE_DIR}/test/integration/app-softpc/sb_archive_cross_process.cmake")
+set_tests_properties("integration/app-softpc/sb_archive_cross_process" PROPERTIES TIMEOUT 30 LABELS "integration")
 add_executable(softpc-snapshot-boundary-smoke test/app-softpc/machine/snapshot_boundary_smoke.c)
 target_include_directories(softpc-snapshot-boundary-smoke PRIVATE src src/app-softpc)
 add_test(NAME "app-softpc/machine/snapshot_boundary_smoke" COMMAND softpc-snapshot-boundary-smoke)
@@ -755,7 +758,7 @@ set(SOFTPC_TEST_TARGETS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
     softpc-serial-smoke
     softpc-mouse-smoke
     softpc-keycode-smoke
-    softpc-vga-frame-smoke
+    softpc-vga-frame-smoke softpc-vga-frame-spc386-smoke
     softpc-text-console-compat-smoke
     softpc-bop-smoke
     softpc-device-contract-smoke
@@ -927,7 +930,7 @@ foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
         softpc-partition-image-smoke softpc-pit-smoke softpc-irq-smoke softpc-irq-spc386-smoke
         softpc-fdc-smoke softpc-printer-smoke softpc-parallel-failure-smoke
         softpc-serial-smoke softpc-mouse-smoke softpc-keycode-smoke
-        softpc-vga-frame-smoke softpc-chain2-rule-smoke softpc-text-console-compat-smoke softpc-bop-smoke
+        softpc-vga-frame-smoke softpc-vga-frame-spc386-smoke softpc-chain2-rule-smoke softpc-text-console-compat-smoke softpc-bop-smoke
         softpc-quick-time-smoke softpc-lifecycle-smoke softpc-checkpoint-smoke
         softpc-platform-failure-smoke softpc-platform-failure-spc386-smoke softpc-snapshot-transaction-smoke
         softpc-runtime-smoke softpc-runtime-restart-boot-smoke

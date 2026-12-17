@@ -1,0 +1,10 @@
+set(archive "${CMAKE_CURRENT_BINARY_DIR}/sb-archive.bin")
+foreach(operation IN ITEMS sb-save sb-load)
+    execute_process(COMMAND "${SB_EXECUTABLE}" "${operation}" "${archive}"
+        RESULT_VARIABLE result)
+    if(NOT result STREQUAL "0")
+        file(REMOVE "${archive}")
+        message(FATAL_ERROR "${operation} failed with ${result}")
+    endif()
+endforeach()
+file(REMOVE "${archive}")

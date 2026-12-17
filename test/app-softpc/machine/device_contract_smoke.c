@@ -2094,17 +2094,12 @@ static void verify_invalid_delayed_irq(FILE *file)
     assert(fwrite(&event[3], sizeof(event[3]), 1, file) == 1 && fflush(file) == 0);
 }
 
-static void verify_sb_archive_case(softpc_machine *machine, FILE *file,
-    int writing, unsigned automatic, unsigned prefix)
+static void write_sb_archive_case(softpc_machine *machine, FILE *file,
+    unsigned automatic, unsigned prefix)
 {
-    softpc_device_archive *saved = NULL, *decoded = NULL;
-    softpc_device_sb_state sound;
-    sys_addr dma_address;
-    word dma_count;
+    softpc_device_archive *saved = NULL;
     IU8 value, sample;
     unsigned i;
-    assert(file);
-    assert(softpc_platform_set_clock_running(0));
     ResetAll();
     ica0_post(); ica1_post(); ica_outb(0x21, 0xdf);
     outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 63);
@@ -2131,10 +2126,23 @@ static void verify_sb_archive_case(softpc_machine *machine, FILE *file,
     DspWrite(DSP_GET_VERSION); DspReadData(&value); assert(value == 2);
     GenerateInterrupt(5); /* Delayed IRQ and completion are independent. */
     assert(softpc_device_archive_capture(&saved));
-    if (writing) {
-        assert(softpc_device_archive_write(saved, sb_archive_write, file) == LIB_STATUS_OK);
-        assert(fflush(file) == 0 && fseek(file, 0, SEEK_SET) == 0);
-    }
+    assert(softpc_device_archive_write(saved, sb_archive_write, file) == LIB_STATUS_OK);
+    softpc_device_archive_dispose(saved);
+    assert(fflush(file) == 0 && fseek(file, 0, SEEK_SET) == 0);
+}
+
+static void verify_sb_archive_case(softpc_machine *machine, FILE *file,
+    int writing, unsigned automatic, unsigned prefix)
+{
+    softpc_device_archive *decoded = NULL;
+    softpc_device_sb_state sound;
+    sys_addr dma_address;
+    word dma_count;
+    IU8 value;
+    unsigned i;
+    assert(file);
+    assert(softpc_platform_set_clock_running(0));
+    if (writing) write_sb_archive_case(machine, file, automatic, prefix);
     assert(softpc_device_archive_read(&decoded, sb_archive_read, file) == LIB_STATUS_OK);
     if (writing) verify_invalid_delayed_irq(file);
     ResetAll();
@@ -2189,7 +2197,6 @@ static void verify_sb_archive_case(softpc_machine *machine, FILE *file,
         assert(RemoveEOIHook(SbInterrupt, record_eoi));
     }
     softpc_device_archive_dispose(decoded);
-    softpc_device_archive_dispose(saved);
     assert(fclose(file) == 0);
 }
 
