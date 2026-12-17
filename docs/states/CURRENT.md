@@ -42,7 +42,7 @@ M9 T106 [S15](../history/M9-T106-S15-header-migration.md) is accepted and closed
 | Non-goals | No external project writes, mirror, wire format, user configuration or media changes. |
 | Reference Baseline | 0ff23afa |
 | Candidate Proposal | [Load latency](../proposals/m9-snapshot-load-time.md) |
-| Files And ABI Surface | Lib Storage and Compat media snapshot ownership. Keep the archive ABI. |
+| Files And ABI Surface | Lib Types, Base, Storage and matching tests plus Compat media snapshot ownership. Keep the archive ABI. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
 | Verification | Repeated real archive loads to paused state, stage timings and media preservation. Focused controls for each layer, full cached qualification and publication on the final candidate. |
 | Expected Markers | Successful loads and reproducible attribution. |
@@ -52,4 +52,5 @@ M9 T106 [S15](../history/M9-T106-S15-header-migration.md) is accepted and closed
 | Exit Criteria | Measured improvements, integrity and ownership tests, clean publication and remote verification. |
 | Original Owner Request | 批准收口准入s16 调查为什么加载smapshot.me太慢 执行效率有严重问题 |
 | Follow-up | 赞成优先审计usecase再决定最小api设计 包括nxvm项目下的各app。统一 Lib Storage 连续读取路径批准。批准照此原则修复。还有 代码中十分存在类似的浪费已经读取和计算的资源导致的性能问题 我要你加入proposal作为下一个s任务统一审计 全体组件包括公共八组件都要审计。Direct 不是问题。 |
+| Digest scope | nxvm当然是只读。lib base增加sha 256接口，lib storage增加介质摘要api调用lib base的sha 256 api，要求达到后续nxum可以原样导入的标准。 |
 | Similar-Issue Sweep | Compare snapshot.95 and review capture and restore media scans. |

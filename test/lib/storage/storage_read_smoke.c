@@ -11,6 +11,15 @@ static lib_status counted_read(const lib_storage_file *file, void *bytes, lib_si
 #define lib_storage_file_read_exact counted_read
 #include "lib/storage/medium.c"
 
+static lib_status changed(void *context, lib_size offset, const lib_u8 *bytes, lib_size count)
+{
+    lib_size *pages = context;
+    lib_test_assert(offset == (2 + *pages) * 4096 && count == 4096);
+    lib_test_assert(bytes[*pages ? 0 : 4095] == 0xac);
+    ++*pages;
+    return LIB_STATUS_OK;
+}
+
 int main(void)
 {
     enum { page = LIB_STORAGE_MEDIUM_PAGE_BYTES, length = 16 * page + 7 };
@@ -33,6 +42,17 @@ int main(void)
     lib_test_assert(lib_storage_medium_read_at(medium, 11, actual + 11, length - 11) == LIB_STATUS_OK);
     lib_test_assert(reads == 2 && !lib_memory_compare(actual + 11, expected + 11, length - 11));
     lib_test_assert(actual[10] == 0);
+    lib_u8 digest[BASE_SHA256_BYTES], reference[BASE_SHA256_BYTES];
+    base_sha256 *hash;
+    reads = 0;
+    lib_size pages = 0;
+    lib_test_assert(lib_storage_medium_base_sha256(medium, digest, changed, &pages) == LIB_STATUS_OK);
+    lib_test_assert(reads == 2 && pages == 2);
+    for (lib_size i = 0; i < length; ++i) expected[i] = (lib_u8)(i / page + i);
+    lib_test_assert(base_sha256_create(&hash) == LIB_STATUS_OK);
+    lib_test_assert(base_sha256_update(hash, expected, length) == LIB_STATUS_OK);
+    lib_test_assert(base_sha256_finish(hash, reference) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(digest, reference, sizeof(digest)));
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     return 0;
 }

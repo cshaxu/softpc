@@ -102,3 +102,7 @@ Single actual-object samples with both original SHA scans measured ME
 18844.414 ms and 95 9310.041 ms to paused with a frame. The ME sample
 overlapped build activity. No end-to-end speed claim for this layer alone.
 The broader [audit](../../../proposals/m9-resource-reuse.md) is queued.
+
+## P3 — digest ownership
+
+Base exposes incremental SHA-256. Windows uses CNG with private bcrypt linkage, Linux uses the portable C transform moved out of Compat. Storage feeds one backing-file scan to Base and optionally visits changed pages, omitting allocated pages equal to the base. The archive still owns page serialization. Neither API references an application. Empty input, split abc, a million a bytes and cancellation passed on both implementations under host GCC. The portable leaf was tested separately on Windows, not on a Linux runtime. Eight targeted checks passed including the two-read 65543-byte backing file and existing archive digest and page comparisons. With two validation passes still present, real paused loads took 4.135713 and 4.192738 s for ME and 1.962871 s for 95.

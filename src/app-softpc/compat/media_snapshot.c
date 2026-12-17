@@ -14,7 +14,7 @@ typedef struct media_page {
 typedef struct media_slot {
     lib_u32 present, mode;
     lib_u64 size, page_count;
-    lib_u8 digest[32];
+    lib_u8 digest[BASE_SHA256_BYTES];
     char path[SOFTPC_MEDIA_ARCHIVE_PATH_MAX];
     media_page *pages;
 } media_slot;
@@ -24,140 +24,17 @@ struct softpc_media_archive {
     lib_bool prepared;
 };
 
-typedef struct media_hash {
-    lib_u32 h[8];
-    lib_u64 bytes;
-    lib_u8 block[64];
-    unsigned used;
-} media_hash;
-
-static lib_u32 rotate(lib_u32 n, unsigned bits)
-{ return (n >> bits) | (n << (32u - bits)); }
-
-static void hash_block(media_hash *hash)
-{
-    static const lib_u32 k[64] = {
-        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
-    };
-    lib_u32 w[64], a,b,c,d,e,f,g,h;
-    unsigned i;
-    for (i = 0; i < 16; ++i) {
-        const lib_u8 *p = hash->block + i * 4u;
-        w[i] = ((lib_u32)p[0] << 24) | ((lib_u32)p[1] << 16) |
-            ((lib_u32)p[2] << 8) | p[3];
-    }
-    for (; i < 64; ++i) {
-        lib_u32 x = w[i-15], y = w[i-2];
-        w[i] = w[i-16] + (rotate(x,7)^rotate(x,18)^(x>>3)) +
-            w[i-7] + (rotate(y,17)^rotate(y,19)^(y>>10));
-    }
-    a=hash->h[0]; b=hash->h[1]; c=hash->h[2]; d=hash->h[3];
-    e=hash->h[4]; f=hash->h[5]; g=hash->h[6]; h=hash->h[7];
-    for (i = 0; i < 64; ++i) {
-        lib_u32 t1 = h + (rotate(e,6)^rotate(e,11)^rotate(e,25)) +
-            ((e&f)^((~e)&g)) + k[i] + w[i];
-        lib_u32 t2 = (rotate(a,2)^rotate(a,13)^rotate(a,22)) +
-            ((a&b)^(a&c)^(b&c));
-        h=g; g=f; f=e; e=d+t1; d=c; c=b; b=a; a=t1+t2;
-    }
-    hash->h[0]+=a; hash->h[1]+=b; hash->h[2]+=c; hash->h[3]+=d;
-    hash->h[4]+=e; hash->h[5]+=f; hash->h[6]+=g; hash->h[7]+=h;
-}
-
-static media_hash hash_begin(void)
-{
-    media_hash h = {{0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
-        0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19},0,{0},0};
-    return h;
-}
-
-static void hash_add(media_hash *h, const lib_u8 *bytes, lib_size count)
-{
-    h->bytes += count;
-    while (count != 0) {
-        lib_size n = 64u - h->used;
-        if (n > count) n = count;
-        lib_memory_copy(h->block + h->used, bytes, n);
-        h->used += (unsigned)n; bytes += n; count -= n;
-        if (h->used == 64) { hash_block(h); h->used = 0; }
-    }
-}
-
-static void hash_end(media_hash *h, lib_u8 digest[32])
-{
-    lib_u64 bits = h->bytes * 8u;
-    unsigned i;
-    h->block[h->used++] = 0x80;
-    if (h->used > 56) {
-        lib_memory_set(h->block + h->used, 0, 64u - h->used);
-        hash_block(h); h->used = 0;
-    }
-    lib_memory_set(h->block + h->used, 0, 56u - h->used);
-    for (i=0; i<8; ++i) h->block[63u-i] = (lib_u8)(bits >> (i*8u));
-    hash_block(h);
-    for (i=0; i<32; ++i)
-        digest[i] = (lib_u8)(h->h[i/4] >> (24u-(i%4)*8u));
-}
-
 static void media_view(unsigned index, softpc_media_view *view)
 {
     if (index < 2) softpc_floppy_media_view(index, view);
     else softpc_hdd_media_view(index - 2, view);
 }
 
-/* Capture and verification hash the same base bytes. Only overlay capture
- * also compares the effective medium and records changed pages. */
-static lib_status scan_base(lib_storage_medium *base, lib_size size,
-    lib_u8 digest[32], lib_storage_medium *overlay, media_slot *changes)
-{
-    media_hash hash = hash_begin();
-    lib_u8 original[64u * 1024u], effective[sizeof(original)];
-    media_page **tail = changes ? &changes->pages : NULL;
-    lib_size offset = 0;
-    if (lib_storage_medium_byte_count(base) != size) return LIB_STATUS_INVALID_ARGUMENT;
-    while (offset < size) {
-        lib_size local, count = size - offset;
-        lib_status status;
-        if (count > sizeof(original)) count = sizeof(original);
-        status = lib_storage_medium_read_at(base, offset, original, count);
-        if (status != LIB_STATUS_OK) return status;
-        hash_add(&hash, original, count);
-        if (overlay != NULL) {
-            status = lib_storage_medium_read_at(overlay, offset, effective, count);
-            if (status != LIB_STATUS_OK) return status;
-            for (local = 0; local < count; local += MEDIA_BLOCK_BYTES) {
-                lib_size bytes = count - local;
-                media_page *page;
-                if (bytes > MEDIA_BLOCK_BYTES) bytes = MEDIA_BLOCK_BYTES;
-                if (lib_memory_compare(original + local, effective + local, bytes) == 0)
-                    continue;
-                page = lib_allocate_zero(1, sizeof(*page));
-                if (page == NULL) return LIB_STATUS_NO_MEMORY;
-                page->offset = offset + local;
-                page->count = (lib_u32)bytes;
-                lib_memory_copy(page->bytes, effective + local, bytes);
-                *tail = page;
-                tail = &page->next;
-                ++changes->page_count;
-            }
-        }
-        offset += count;
-    }
-    hash_end(&hash, digest);
-    return LIB_STATUS_OK;
-}
-
 static lib_status verify_base(const media_slot *slot, lib_storage_medium *base)
 {
-    lib_u8 digest[32];
-    lib_status status = scan_base(base, (lib_size)slot->size, digest, NULL, NULL);
+    lib_u8 digest[BASE_SHA256_BYTES];
+    if (lib_storage_medium_byte_count(base) != slot->size) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_status status = lib_storage_medium_base_sha256(base, digest, NULL, NULL);
     if (status != LIB_STATUS_OK) return status;
     return lib_memory_compare(digest, slot->digest, sizeof(digest)) == 0 ?
         LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
@@ -178,10 +55,27 @@ void softpc_media_archive_dispose(softpc_media_archive **archive)
     lib_release(*archive); *archive = NULL;
 }
 
+typedef struct media_capture {
+    media_page **tail;
+    lib_u64 count;
+} media_capture;
+
+static lib_status capture_page(void *context, lib_size offset, const lib_u8 *bytes, lib_size count)
+{
+    media_capture *capture = context;
+    media_page *page = lib_allocate_zero(1, sizeof(*page));
+    if (page == NULL) return LIB_STATUS_NO_MEMORY;
+    page->offset = offset;
+    page->count = (lib_u32)count;
+    lib_memory_copy(page->bytes, bytes, count);
+    *capture->tail = page;
+    capture->tail = &page->next;
+    ++capture->count;
+    return LIB_STATUS_OK;
+}
+
 static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
 {
-    lib_storage_medium *base = NULL;
-    lib_status status, closed;
     if (view->medium == NULL) return LIB_STATUS_OK;
     if (view->path == NULL || lib_text_length(view->path) >= sizeof(slot->path))
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -189,13 +83,11 @@ static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
     slot->mode = view->mode;
     slot->size = lib_storage_medium_byte_count(view->medium);
     lib_memory_copy(slot->path, view->path, lib_text_length(view->path) + 1u);
-    if (view->mode != LIB_STORAGE_MEDIUM_OVERLAY)
-        return scan_base(view->medium, (lib_size)slot->size, slot->digest, NULL, NULL);
-    status = lib_storage_medium_open(view->path, LIB_STORAGE_MEDIUM_READONLY, &base);
-    if (status != LIB_STATUS_OK) return status;
-    status = scan_base(base, (lib_size)slot->size, slot->digest, view->medium, slot);
-    closed = lib_storage_medium_destroy(&base);
-    return status == LIB_STATUS_OK ? closed : status;
+    media_capture capture = { &slot->pages, 0 };
+    lib_status status = lib_storage_medium_base_sha256(view->medium, slot->digest,
+        capture_page, &capture);
+    slot->page_count = capture.count;
+    return status;
 }
 
 lib_status softpc_media_archive_capture(softpc_media_archive **archive)

@@ -158,6 +158,44 @@ static lib_status lib_storage_medium_read_base(const lib_storage_medium *medium,
     }
 }
 
+static lib_status visit_changes(const lib_storage_medium *medium, lib_size offset,
+    const lib_u8 *base, lib_size size, lib_storage_changed_page visit, void *context)
+{
+    for (lib_size i = 0; i < size; i += LIB_STORAGE_MEDIUM_PAGE_BYTES) {
+        const lib_storage_medium_page *page = medium->pages[(offset + i) / LIB_STORAGE_MEDIUM_PAGE_BYTES];
+        if (page == LIB_NULL) continue;
+        lib_size count = size - i;
+        if (count > LIB_STORAGE_MEDIUM_PAGE_BYTES) count = LIB_STORAGE_MEDIUM_PAGE_BYTES;
+        if (lib_memory_compare(page->bytes, base + i, count) != 0) {
+            lib_status status = visit(context, offset + i, page->bytes, count);
+            if (status != LIB_STATUS_OK) return status;
+        }
+    }
+    return LIB_STATUS_OK;
+}
+
+lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
+    lib_u8 digest[BASE_SHA256_BYTES], lib_storage_changed_page visit, void *context)
+{
+    lib_u8 buffer[16 * LIB_STORAGE_MEDIUM_PAGE_BYTES];
+    base_sha256 *hash;
+    if (medium == LIB_NULL || digest == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_status status = base_sha256_create(&hash);
+    if (status != LIB_STATUS_OK) return status;
+    for (lib_size offset = 0; offset < medium->byte_count && status == LIB_STATUS_OK;) {
+        lib_size count = medium->byte_count - offset;
+        if (count > sizeof(buffer)) count = sizeof(buffer);
+        status = lib_storage_medium_read_base(medium, offset, buffer, count);
+        if (status == LIB_STATUS_OK) status = base_sha256_update(hash, buffer, count);
+        if (status == LIB_STATUS_OK && visit && medium->pages)
+            status = visit_changes(medium, offset, buffer, count, visit, context);
+        offset += count;
+    }
+    if (status == LIB_STATUS_OK) return base_sha256_finish(hash, digest);
+    base_sha256_finish(hash, LIB_NULL);
+    return status;
+}
+
 static lib_status lib_storage_medium_page_for_write(lib_storage_medium *medium,
     lib_size index, lib_storage_medium_page **out_page)
 {

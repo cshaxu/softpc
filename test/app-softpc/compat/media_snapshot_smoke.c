@@ -90,44 +90,23 @@ static void attach(unsigned slot, const char *path, lib_storage_medium_mode mode
     assert(lib_storage_medium_open(path, mode, &views[slot].medium) == LIB_STATUS_OK);
 }
 
-static void check_sha256(void)
-{
-    static const lib_u8 expected[32] = {
-        0xba,0x78,0x16,0xbf,0x8f,0x01,0xcf,0xea,0x41,0x41,0x40,0xde,0x5d,0xae,0x22,0x23,
-        0xb0,0x03,0x61,0xa3,0x96,0x17,0x7a,0x9c,0xb4,0x10,0xff,0x61,0xf2,0x00,0x15,0xad
-    };
-    static const lib_u8 long_expected[32] = {
-        0xcd,0xc7,0x6e,0x5c,0x99,0x14,0xfb,0x92,0x81,0xa1,0xc7,0xe2,0x84,0xd7,0x3e,0x67,
-        0xf1,0x80,0x9a,0x48,0xa4,0x97,0x20,0x0e,0x04,0x6d,0x39,0xcc,0xc7,0x11,0x2c,0xd0
-    };
-    media_hash h = hash_begin();
-    lib_u8 digest[32], a[1000];
-    hash_add(&h,(const lib_u8 *)"a",1);
-    hash_add(&h,(const lib_u8 *)"bc",2);
-    hash_end(&h,digest);
-    assert(lib_memory_compare(digest,expected,32)==0);
-    h=hash_begin(); lib_memory_set(a,'a',sizeof(a));
-    for (unsigned i=0;i<1000;++i) hash_add(&h,a,sizeof(a));
-    hash_end(&h,digest);
-    assert(lib_memory_compare(digest,long_expected,32)==0);
-}
-
 static void check_base_tail(const char *path)
 {
     lib_storage_medium *medium = NULL;
     media_slot slot = {0};
-    media_hash hash = hash_begin();
+    base_sha256 *hash;
+    assert(base_sha256_create(&hash) == LIB_STATUS_OK);
     lib_u8 bytes[512];
     FILE *file = fopen(path, "wb");
     assert(file != NULL);
     for (unsigned i = 0; i < 129u; ++i) {
         lib_memory_set(bytes, i, sizeof(bytes));
         assert(fwrite(bytes, 1, sizeof(bytes), file) == sizeof(bytes));
-        hash_add(&hash, bytes, sizeof(bytes));
+        assert(base_sha256_update(hash, bytes, sizeof(bytes)) == LIB_STATUS_OK);
     }
     assert(fclose(file) == 0);
     slot.size = 129u * sizeof(bytes);
-    hash_end(&hash, slot.digest);
+    assert(base_sha256_finish(hash, slot.digest) == LIB_STATUS_OK);
     assert(lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_READONLY, &medium) == LIB_STATUS_OK);
     assert(verify_base(&slot, medium) == LIB_STATUS_OK);
     assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
@@ -201,7 +180,6 @@ int main(void)
     lib_u8 base[8704]={0}, data[8704];
     FILE *file;
     unsigned slot;
-    check_sha256();
     check_base_tail(path);
     const char *paths[] = {path, second_path, third_path};
     for (unsigned i = 0; i < sizeof(paths) / sizeof(paths[0]); ++i) {
@@ -225,10 +203,12 @@ int main(void)
             0x60,0x15,0x7e,0x09,0x5c,0xda,0x68,0x45,0xb8,0x5e,0x97,0x7a,0x48,0x64,0x2a,0x4e,
             0x0e,0xe3,0x0a,0x4f,0xcb,0x3f,0x92,0x8f,0x12,0x7c,0x77,0xbc,0xdd,0xed,0x34,0xbe
         };
-        media_hash hash=hash_begin();
+        base_sha256 *hash;
+        assert(base_sha256_create(&hash) == LIB_STATUS_OK);
         lib_u8 digest[32];
         assert(stream.count==17654u);
-        hash_add(&hash,stream.bytes,stream.count); hash_end(&hash,digest);
+        assert(base_sha256_update(hash,stream.bytes,stream.count) == LIB_STATUS_OK);
+        assert(base_sha256_finish(hash,digest) == LIB_STATUS_OK);
         assert(lib_memory_compare(digest,expected,sizeof(digest))==0);
     }
     assert(softpc_media_archive_read(&decoded,read_bytes,&stream)==LIB_STATUS_OK);

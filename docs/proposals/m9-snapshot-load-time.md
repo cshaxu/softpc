@@ -8,6 +8,7 @@ any proposed implementation and preserve archive and disk identity.
 ## Implementation after measurement
 
 Inspect SoftPC and NXVM app digest consumers before choosing an API.
+Provide Base SHA-256 over byte chunks and let Storage digest a medium through Base. Keep NXVM read-only.
 Coalesce reads across clean pages without crossing dirty pages or the
 requested range. Transfer the verified medium itself when possible.
 Respect exclusive direct attachments, changes of mode, repeated preparation,
