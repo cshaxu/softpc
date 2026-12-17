@@ -678,6 +678,8 @@ add_test(NAME "checks/standalone_source_boundary"
         "-DCVID_DIR=${cvid_output}" -P "${CMAKE_SOURCE_DIR}/tools/checks/standalone_source_boundary.cmake")
 find_program(SOFTPC_NODE_EXECUTABLE NAMES node)
 if(SOFTPC_NODE_EXECUTABLE)
+    add_test(NAME "checks/documentation_links"
+        COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/documentation_links.mjs")
     add_test(NAME "checks/mirror_projection"
         COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/mirror_projection.mjs")
     add_test(NAME "checks/cvid_local_storage"
@@ -688,14 +690,15 @@ if(SOFTPC_NODE_EXECUTABLE)
     add_test(NAME "checks/build_cleanup/selftest"
         COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/build_cleanup_selftest.mjs")
 else()
+    add_test(NAME "checks/documentation_links" COMMAND "${CMAKE_COMMAND}" -E false)
     add_test(NAME "checks/mirror_projection" COMMAND "${CMAKE_COMMAND}" -E false)
     add_test(NAME "checks/cvid_templates" COMMAND "${CMAKE_COMMAND}" -E false)
     add_test(NAME "checks/cvid_local_storage" COMMAND "${CMAKE_COMMAND}" -E false)
     add_test(NAME "checks/build_cleanup/selftest"
         COMMAND "${CMAKE_COMMAND}" -E false)
-    message(STATUS "Node.js is required to run the root build cleanup selftest")
+    message(STATUS "Node.js is required for repository checks including documentation links")
 endif()
-set_tests_properties("checks/build_cleanup/selftest" PROPERTIES LABELS "checks" TIMEOUT 60)
+set_tests_properties("checks/build_cleanup/selftest" "checks/documentation_links" PROPERTIES LABELS "checks" TIMEOUT 60)
 set_tests_properties("checks/mirror_projection" PROPERTIES LABELS "checks" TIMEOUT 30)
 set_tests_properties("checks/cvid_templates" PROPERTIES LABELS "checks" TIMEOUT 180)
 set_tests_properties("checks/cvid_local_storage" PROPERTIES LABELS "checks" TIMEOUT 60)
