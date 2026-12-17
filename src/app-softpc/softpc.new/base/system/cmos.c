@@ -37,7 +37,7 @@
 #include "spcfile.h"
 #include "error.h"
 #include "config.h"
-#include <cmos/port.h>
+#include <cmos/port_interface.h>
 #include "timeval.h"
 #include "ica.h"
 #include "timer.h"

@@ -57,7 +57,7 @@ Actual worker routines are spun off elsewhere.
 #include <ica.h>
 #include <timer.h>
 #include <lifecycle_interface.h>
-#include "host_callbacks.h"
+#include "host_callbacks_interface.h"
 extern void force_yoda(void);
 extern void TakeNpxExceptionInt(void);
 

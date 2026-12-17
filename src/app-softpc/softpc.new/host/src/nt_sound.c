@@ -36,7 +36,7 @@
 void host_ica_lock(void);
 void host_ica_unlock(void);
 
-#include "speaker_port.h"
+#include "speaker_port_interface.h"
 IMPORT ULONG GetPerfCounter(VOID);
 
 #ifndef NEC_98

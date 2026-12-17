@@ -3,7 +3,7 @@
 
 #include "lib/types/types_interface.h"
 #include "lib/storage/medium_interface.h"
-#include "ccpu/host_callbacks.h"
+#include "ccpu/host_callbacks_interface.h"
 struct kvm_text_frame;
 
 /* Host support used by the machine bootstrap and VM adapter. Implementations

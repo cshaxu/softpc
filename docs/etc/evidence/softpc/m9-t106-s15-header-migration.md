@@ -109,7 +109,7 @@ nt_munge and nt_vga stay unchanged to avoid new differences.
 | host/src/nt_sbdsp.c | 11 | `#include "compat/sb_pcm.h"` |
 | host/src/nt_sbdsp.c | 21 | `#include "compat/eoi.h"` |
 
-## S15 reconciliation and seven-area review
+## S15 through P4 and seven-area review
 
 Repeat `git diff -M --numstat 7b8e7b3b HEAD -- src test tools` at P4.
 Count C/H paths once per rename including brace-form destinations.
@@ -154,7 +154,7 @@ Exclude README and digest ledgers. The corrected P1 count includes all
    link dependencies before expanding a migration. Rechecked those
    gates before the two-worker background and serial native runs.
 
-## Final qualification
+## P4 qualification
 
 Two cached Windows x86 builds refreshed the timestamp. The previous EXE
 failed the new timestamp check as intended. Background 213/213 in
@@ -164,3 +164,85 @@ Both assets/binary and O:/assets/softpc-win95 passed the timestamp
 and package identity checks for softpc32.exe.
 
 SHA-256 `7d5db94e8cfcf3704849e1ae34c01d4669c0ba7cbedf3e311825c2639884f215`
+
+## P5 compiler search paths and fixture authorization
+
+Base 855e8d3b. P4 closed the non-mirror inventory but missed five
+project imports originating inside the mirror. The 816-entry CMake
+database supplied 35 ordered search contexts for this check. The
+compiler probes used the matching GCC options before -o, followed by
+-E -H on the translation unit or -E -H -x c - for a literal probe.
+XP comparisons used Git blobs at a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
+No external checkout participates in the automated checks.
+
+| Mirror path | XP U0 start | Previous name |
+| --- | ---: | --- |
+| base/ccpu386/c_main.c | 45 | host_callbacks.h |
+| base/ccpu386/c_page.c | 28 | host_callbacks.h |
+| base/system/cmos.c | 35 | cmos/port.h |
+| host/inc/nt_sb.h | 1 | compat/sb_device.h |
+| host/src/nt_sound.c | 38 | speaker_port.h |
+
+All five names now end in _interface.h. The platform interface and
+audio consumer follow the same rename. The selected mirror comparison
+before and after differs only by these five added include spellings.
+All 636 U0 positions, 450 U3 blocks, +2480/-2481 and the effective
+630 positions, +2480/-1514 stay fixed. Updated five local digests.
+
+The original 17 private sites become 12 in the named translation units.
+All ten painter bindings and both cfpu_def.h bindings are XP lines.
+Including -iquote adds two more original bindings, reset.c to bios/host_def.h
+and illegalp.c to system/error.h. Verified both with GCC and the fixed
+blobs. The final scan found 39 distinct mirror-to-Compat imports, 25
+interface and 14 exact original overlays. The overlay contract checks
+the source, quoted or angle-bracket spelling and resolved provider.
+
+### Seven-area follow-up
+
+1. Performance. There is no changed executable C statement, data layout
+   or workload. The compiler database and Node checker run at validation
+   time only. No guest performance claim.
+2. Complexity. Production and test C cyclomatic deltas zero. For the
+   mixed-language gates count decision sites separately (CMake if,
+   elseif, foreach, while and JS if, for, while, case and ternary).
+   The x86 checker goes from 29 to 40 including its CMake launcher,
+   its negative suite from 1 to 2 and test ownership from 25 to 29.
+   The extra decisions cover actual lookup and authorization. A table
+   records overlay bindings and a separate table records fixture users.
+3. Boundaries. One Node lookup implementation replaces the CMake
+   heuristic. Headers inherit each includer's search context. Uncompiled
+   files use static project roots. This is a literal include check for
+   the current GCC builds, not a general preprocessor.
+4. Simplicity. P5 C/H +7/-7 across 11 paths including four pure renames.
+   Test gates +30/-0, repository checks +145/-104, root CMake +2/-0.
+   No forwarding alias, new runtime path or duplicate resolver.
+5. Dependencies. Only platform_failure_smoke and text_console_compat_smoke
+   in Compat tests may create real hardware via the Machine interface.
+   The PCM probe is limited to audio_first_delivery_smoke and sound_smoke.
+   Shared Lib fixtures require the provider graph and a matching consumer.
+6. Correspondence. Both added suites failed with P4 rules. The VGA
+   command resolved <../../../compat/ccpu/cfpu_def.h> to private Compat
+   storage. The revised checker rejected that spelling and its mixed-case
+   backslash variant in a relocated fixture and accepted the corresponding
+   host_callbacks_interface.h. Tests cover local shadowing, wrong XP
+   delimiters, ordinary Compat tests, wrong-way fixture edges and an
+   unauthorized consumer even with the proper suffix.
+7. Efficiency. Reused cached build trees and grouped identical include
+   paths. Three focused cases passed before final table consolidation.
+   Added the two stronger rejection cases to the full rerun.
+
+Cumulative through P5 using `git diff -M --numstat 7b8e7b3b HEAD -- src test tools CMakeLists.txt`
+and excluding docs and manifests as above. Production C/H 134 paths
++320/-319, test C/H 152 paths +1309/-1267. Root, source, test and
+repository build or verification scripts together 19 paths +248/-121.
+
+### P5 final qualification
+
+Two x86 cached builds refreshed the timestamp and the prior executable
+failed the new marker check. Background 213/213 in 311.03 s, native
+desktop and audio 8/8 in 16.77 s. Matched all 221 registered names,
+186 unit, 16 integration and 19 checks. Both softpc32.exe publications
+in assets/binary and O:/assets/softpc-win95 matched the candidate
+timestamp and SHA-256.
+
+`2cd3689edab67cc1ffaa0ee05cc03f8eae81c18577d3e0787bf4529d6fac4621`

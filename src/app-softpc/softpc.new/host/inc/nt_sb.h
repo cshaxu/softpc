@@ -1,5 +1,5 @@
 #include <mmsystem.h>
-#include "compat/sb_device.h"
+#include "compat/sb_device_interface.h"
 #include "compat/devices/snapshot_interface.h"
 #line 2
 //

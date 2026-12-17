@@ -26,7 +26,7 @@ Paging Support.
 #include <c_mem.h>	/* CPU - Physical Memory interface */
 #include <c_tlb.h>	/* Translation Lookaside Buffer interface */
 #include <ccpusas4.h>	/* CPU <-> sas interface */
-#include "host_callbacks.h"
+#include "host_callbacks_interface.h"
 #include <c_debug.h>	/* Debugging Regs and Breakpoint interface */
 
 

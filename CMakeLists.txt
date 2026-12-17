@@ -3,6 +3,7 @@ if(DEFINED SOFTPC_ARTIFACT_ARCHITECTURE AND NOT SOFTPC_ARTIFACT_ARCHITECTURE STR
     message(FATAL_ERROR "SoftPC supports only x86")
 endif()
 include(tools/build_cache.cmake)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 project(softpcvm LANGUAGES C RC)
 
 # The CCPU is a full instruction interpreter. A single-config generator
@@ -675,6 +676,7 @@ target_compile_definitions(softpc-gdp-state-smoke PRIVATE
 add_test(NAME "app-softpc/softpc.new/base/cvidc/gdp_state_smoke" COMMAND softpc-gdp-state-smoke)
 add_test(NAME "checks/standalone_source_boundary"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+        "-DCOMPILATION_DATABASE=${CMAKE_BINARY_DIR}/compile_commands.json"
         "-DCVID_DIR=${cvid_output}" -P "${CMAKE_SOURCE_DIR}/tools/checks/standalone_source_boundary.cmake")
 find_program(SOFTPC_NODE_EXECUTABLE NAMES node)
 if(SOFTPC_NODE_EXECUTABLE)

@@ -17,13 +17,32 @@ file(WRITE "${fixture}/src/app-softpc/softpc.new/legal.c" "#include <app-softpc/
 file(WRITE "${fixture}/src/app-softpc/softpc.new/original.c" "#include <compat/devices/snapshot_interface.h>\n")
 file(WRITE "${fixture}/src/app-softpc/product/values.c" "#include <app-softpc/sb_config_interface.h>\n")
 file(WRITE "${fixture}/src/app-softpc/compat/values.c" "#include <app-softpc/sb_config_interface.h>\n")
+file(WRITE "${fixture}/src/app-softpc/machine/device.h" "/* local */\n")
+file(WRITE "${fixture}/src/app-softpc/machine/shadow.c" "#include \"device.h\"\n")
+file(WRITE "${fixture}/src/app-softpc/softpc.new/base/ccpu386/fpu.c" "#include \"cfpu_def.h\"\n")
+file(WRITE "${fixture}/src/app-softpc/compat/ccpu/cfpu_def.h" "/* XP */\n")
+file(WRITE "${fixture}/test/app-softpc/compat/platform_failure_smoke.c" "#include <machine/machine_interface.h>\n")
+set(roots "-I${fixture}/src/app-softpc/compat -I${fixture}/src/app-softpc/softpc.new/base/inc -I${fixture}/src/app-softpc")
+file(WRITE "${fixture}/compile_commands.json"
+    "[{\"directory\":\"${fixture}\",\"file\":\"src/app-softpc/machine/shadow.c\",\"command\":\"cc ${roots}\"}]")
 check_fixture(x86_boundary "${fixture}" pass)
+foreach(header IN ITEMS device.h ../../../compat/device.h)
+    file(WRITE "${fixture}/src/app-softpc/machine/shadow.c" "#include <${header}>\n")
+    check_fixture(x86_boundary "${fixture}" "x86 boundary")
+endforeach()
+file(REMOVE "${fixture}/src/app-softpc/machine/shadow.c")
+file(WRITE "${fixture}/src/app-softpc/softpc.new/base/ccpu386/fpu.c" "#include <cfpu_def.h>\n")
+check_fixture(x86_boundary "${fixture}" "x86 boundary")
+file(REMOVE "${fixture}/src/app-softpc/softpc.new/base/ccpu386/fpu.c")
 file(WRITE "${fixture}/src/app-softpc/compat/sb_resources.h" "#include <app-softpc/sb_config_interface.h>\n")
 set(test "${fixture}/test/app-softpc/product/config_smoke.c")
 file(WRITE "${test}" "#include <compat/sb_resources.h>\n")
 check_fixture(x86_boundary "${fixture}" "x86 boundary")
 file(REMOVE "${test}")
 foreach(pair IN ITEMS
+    "../test/app-softpc/compat/probe.c|machine/machine_interface.h"
+    "app-softpc/softpc.new/base/ccpu386/other.c|cfpu_def.h"
+    "app-softpc/softpc.new/base/system/example.c|compat/device.h"
     "app-softpc/machine/probe_interface.h|compat/device.h"
     "app-softpc/machine/probe.c|../compat/device.h"
     "app-softpc/machine/probe.c|App-SoftPC\\Compat\\device.h"
