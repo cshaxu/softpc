@@ -5,11 +5,13 @@ on:
     paths:
       - 'src/lib/**'
       - 'test/lib/**'
+      - 'test/*.cmake'
       - '.github/workflows/lib.yml'
   pull_request:
     paths:
       - 'src/lib/**'
       - 'test/lib/**'
+      - 'test/*.cmake'
       - '.github/workflows/lib.yml'
 
 jobs:

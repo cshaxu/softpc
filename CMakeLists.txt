@@ -975,6 +975,9 @@ set_tests_properties("integration/app-softpc/package_smoke" "integration/app-sof
 
 set(SOFTPC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 include(tools/checks/build_ownership.cmake)
+add_test(NAME "checks/test_registration" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
+    "${CMAKE_SOURCE_DIR}/tools/checks/test_registration.mjs"
+    "${CMAKE_CTEST_COMMAND}" "${CMAKE_BINARY_DIR}" ${product_tests})
 add_test(NAME "checks/build_ownership_negative" COMMAND "${CMAKE_COMMAND}"
     "-DSOFTPC_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/checks/build_ownership.cmake")

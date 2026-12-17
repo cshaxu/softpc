@@ -1,0 +1,14 @@
+import { execFileSync } from 'node:child_process';
+import { normalize } from 'node:path';
+
+const [ctest, directory, ...expected] = process.argv.slice(2);
+const { tests } = JSON.parse(execFileSync(ctest,
+    ['--test-dir', directory, '--show-only=json-v1'], { encoding: 'utf8' }));
+const registered = new Set();
+for (const { name, command } of tests) {
+    if (!command || !/^(integration\/)?app-softpc\//.test(name)) continue;
+    const program = command.find(arg => arg.startsWith('-DPROGRAM='));
+    registered.add(normalize(program ? program.slice(10) : command[0]));
+}
+for (const path of expected)
+    if (!registered.has(normalize(path))) throw new Error('Unregistered test executable: ' + path);

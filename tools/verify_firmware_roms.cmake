@@ -1,6 +1,7 @@
 function(softpc_verify_firmware_roms source_root)
     set(firmware_roms ${ARGN})
     set(manifest "${source_root}/docs/etc/evidence/softpc/xp-sp1-current-manifest.tsv")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${firmware_roms} "${manifest}")
     if(NOT EXISTS "${manifest}")
         message(FATAL_ERROR "Firmware ROM gate: missing XP manifest")
     endif()

@@ -9,7 +9,7 @@ No pending candidates.
 
 ## Previously admitted
 
-T106 [peer mirror review](../proposals/m9-peer-mirror-review.md) remains open after [S8](../history/M9-T106-S8-convergence.md).
+T106 [peer mirror review](../proposals/m9-peer-mirror-review.md) continues after [S8](../history/M9-T106-S8-convergence.md) with the [quality review](../proposals/m9-quality-followup.md).
 
 T105 [production mirror convergence](../proposals/m9-production-mirror.md) closed after the [completion audit](../history/M9-T105-completion-audit.md).
 
