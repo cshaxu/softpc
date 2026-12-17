@@ -2,13 +2,13 @@
 
 ## Current Work
 
-M9 T106 S23 is evaluating measured guest bottlenecks. T106 remains open.
+M9 T106 S23 P5 awaits owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
 [S21](../history/M9-T106-S21-debug-transfers.md) accepted at 9f4d22cd.
 [S22](../history/M9-T106-S22-guest-profile.md) accepted at 7eed3f51.
-Shared scope limited to digest evaluation. XP inventory 640 sites and 4025 lines.
+[S23 review](../etc/evidence/softpc/m9-t106-s23-review.md). Shared components remain frozen. XP inventory 640 sites and 4025 lines.
 
 ## Recent M9 Closures
 
