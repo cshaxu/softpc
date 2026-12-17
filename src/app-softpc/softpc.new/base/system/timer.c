@@ -65,6 +65,8 @@
 #include "idetect.h"
 #include "debug.h"
 #include "compat/devices/snapshot_interface.h"
+#include "compat/platform_interface.h"
+#line 71
 #include "quick_ev.h"
 
 #ifndef PROD
@@ -396,7 +398,7 @@ LOCAL void timer_multiple_ints IPT1(long, n);
 
 #define MAX_BACK_SECS 15
 LOCAL IU32 max_backlog = 0;     /* max # of ints allowed to queue up */
-IBOOL active_int_event = FALSE; /* current quick_event for timer queue */
+q_ev_handle active_int_event = FALSE; /* current quick_event for timer queue */
 IU32 more_timer_mult = 0;       /* additions to timer int queue */
 IU32 timer_multiple_delay = 0;  /* us delay to next timer queue elem */
 #endif
@@ -976,6 +978,16 @@ LOCAL void loadCounter IFN0()
         {
             /* Get rid of pending interrupts - these may no longer me appropriate - eg. in Sailing */
             ica_hw_interrupt_cancel(ICA_MASTER,CPU_TIMER_INT);
+            if (active_int_event)
+            {
+                delete_q_event_for(active_int_event, timer_multiple_ints);
+                active_int_event = FALSE;
+                more_timer_mult = 0;
+            }
+            pcu->tickadjust = 0;
+            timestamp();
+            softpc_platform_request_clock();
+#line 1064
 #ifdef NTVDM
 #error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif
@@ -1689,6 +1701,12 @@ LOCAL unsigned long clocksSinceCounterActivated IFN1(struct host_timeval *, now)
 
     first = &pcu->activationTime;
     (*pcu->getTime)(now);
+    if (pcu == &timers[0]) {
+        long long elapsed = ((long long)now->tv_sec - first->tv_sec) * 1000000 +
+                            now->tv_usec - first->tv_usec;
+        return elapsed * TIMER_CLOCK_DENOM / TIMER_CLOCK_NUMER;
+    }
+#line 1810
 
     /* calculate #.usecs elapsed */
 
@@ -1901,7 +1919,7 @@ LOCAL void timer_multiple_ints IFN1(long, num_ints)
         else    /* more work to do */
         {
                 /* set new quick_ev off - delay determined by timer wrap rate */
-                add_q_event_t(timer_multiple_ints, timer_multiple_delay, num_ints);
+                active_int_event = add_q_event_t(timer_multiple_ints, timer_multiple_delay, num_ints);
         }
 
 }
@@ -1952,7 +1970,7 @@ LOCAL void issueIREQ0 IFN1(unsigned int, n)
                                         int_delay = 1;
                                 if (int_delay < timer_multiple_delay)
                                         timer_multiple_delay = int_delay;
-                                more_timer_mult += n;
+                                more_timer_mult = min(more_timer_mult + n, max_backlog);
                         }
                         else
                         {
@@ -1966,11 +1984,11 @@ LOCAL void issueIREQ0 IFN1(unsigned int, n)
                                 {
                                         /* spread interrupts through system tick */
                                         timer_generate_int(1);
-                                        timer_multiple_delay = SYSTEM_TICK_INTV / n;
+                                        timer_multiple_delay = min(SYSTEM_TICK_INTV / n,
+                                                timers[0].initialCount * TIMER_CLOCK_NUMER / (2 * TIMER_CLOCK_DENOM));
                                         if (timer_multiple_delay == 0)
                                                 timer_multiple_delay = 1;
-                                        active_int_event = TRUE;
-                                        add_q_event_t(timer_multiple_ints, timer_multiple_delay, n-1);
+                                        active_int_event = add_q_event_t(timer_multiple_ints, timer_multiple_delay, n-1);
                                 }
                         }
 
@@ -2028,6 +2046,14 @@ LOCAL void updateCount IFN3(unsigned long, ticks, unsigned long *, wrap,
          * number of elapsed ticks.
          */
 
+        if (pcu == &timers[0]) {
+                unsigned long delta = ticks - pcu->lastTicks;
+                pcu->lastTicks = ticks;
+                if (pcu->tc)
+                        modulo = 0x10000L;
+                ticks = delta + modulo - timer_conv(pcu->Count);
+        } else
+#line 2528
         if ((long)(ticks - pcu->lastTicks) <= 0){
                 ticks = guess();
         }else{
@@ -2063,8 +2089,13 @@ LOCAL void updateCount IFN3(unsigned long, ticks, unsigned long *, wrap,
         /* calculate new counter value */
         pcu->Count = (word)(modulo-ticks);
 
+        if (pcu == &timers[0]) {
+                if (pcu->tc) *wrap = 0;
+                return;
+        }
         if (pcu->guessesSoFar != 2)
                 *wrap = 0;
+#line 2566
         /* calculate time at which last wrap point occurred, and
          * use this to stamp the counter
          */
@@ -2246,8 +2277,10 @@ LOCAL unsigned long timer_conv IFN1(word, count)
 
 LOCAL void getIdealTime IFN1(struct host_timeval *, t)
 {
-        t->tv_sec = idealtime.tv_sec;
-        t->tv_usec = idealtime.tv_usec;
+        lib_u64 us = idealtime.tv_usec + softpc_platform_clock_remainder();
+        t->tv_sec = idealtime.tv_sec + us / 1000000;
+        t->tv_usec = us % 1000000;
+#line 2758
 }
 
 /* update our ideal time by the period (in usecs) between timer signals
@@ -2463,6 +2496,19 @@ void    timer_post IFN0()
 #ifdef DOCUMENTATION
 #error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif /* DOCUMENTATION */
+
+GLOBAL unsigned long softpc_pit_service IFN0()
+{
+    COUNTER_UNIT *saved = pcu;
+    unsigned long delay = HOST_IDEAL_ALARM;
+    pcu = &timers[0];
+    if (timer_int_enabled && !pcu->tc) {
+        updateCounter();
+        delay = timer_conv(pcu->Count) * TIMER_CLOCK_NUMER / TIMER_CLOCK_DENOM;
+    }
+    pcu = saved;
+    return delay;
+}
 
 Q_CALLBACK_FN __const__ softpc_event_timer_multiple_interrupts = timer_multiple_ints;
 

@@ -74,8 +74,7 @@ static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
     /* The host timer is not allowed to mutate CCPU state.  The generated
        executor consumes this mailbox at an instruction boundary and then
        performs the original timer event on its owning thread. */
-    lib_atomic_i32_store_explicit(&softpc_clock_pending, 1,
-        LIB_MEMORY_ORDER_RELEASE);
+    softpc_platform_request_clock();
     SetEvent(softpc_executor_event);
 }
 
@@ -414,7 +413,7 @@ int softpc_platform_set_clock_running(int running)
     quick_tick_rebaseline();
     softpc_clock_sample = softpc_clock_ticks() - softpc_clock_paused_elapsed;
     if (!CreateTimerQueueTimer(&softpc_clock_timer, NULL,
-            softpc_clock_tick, NULL, 50u, 50u, WT_EXECUTEDEFAULT)) {
+            softpc_clock_tick, NULL, 1u, 50u, WT_EXECUTEDEFAULT)) {
         softpc_clock_timer = NULL;
         return 0;
     }
@@ -463,20 +462,44 @@ void host_timer_event(void)
     softpc_platform_executor_event();
 }
 
+void softpc_platform_request_clock(void)
+{
+    lib_atomic_i32_store_explicit(&softpc_clock_pending, 1, LIB_MEMORY_ORDER_RELEASE);
+}
+
+lib_u64 softpc_platform_clock_remainder(void)
+{
+    return softpc_clock_timer ? softpc_clock_ticks() - softpc_clock_sample :
+        softpc_clock_paused_elapsed;
+}
+
+static void dispatch_clock(void)
+{
+    if (!softpc_clock_timer) return;
+    lib_u64 elapsed = softpc_platform_clock_remainder();
+    if (softpc_clock_failed) return;
+    if (elapsed >= HOST_IDEAL_ALARM) {
+        softpc_clock_sample += HOST_IDEAL_ALARM;
+        /* Leave elapsed backlog for the next instruction boundary. */
+        softpc_platform_request_clock();
+        host_timer_event();
+    } else {
+        unsigned long pit = softpc_pit_service();
+        lib_u64 remaining = HOST_IDEAL_ALARM - elapsed;
+        DWORD ms = (DWORD)(((pit < remaining ? pit : remaining) + 999) / 1000);
+        if (!ChangeTimerQueueTimer(NULL, softpc_clock_timer, ms ? ms : 1, 50)) {
+            softpc_clock_failed = TRUE;
+            softpc_ccpu_lifecycle_request_exit();
+        }
+    }
+}
+
 void softpc_platform_dispatch_pending_events(void)
 {
     if (!softpc_platform_has_pending_executor_event()) return;
     if (lib_atomic_i32_exchange_explicit(&softpc_clock_pending, 0,
-            LIB_MEMORY_ORDER_ACQ_REL)) {
-        lib_u64 now = softpc_clock_ticks();
-        if (!softpc_clock_failed && now - softpc_clock_sample >= HOST_IDEAL_ALARM) {
-            softpc_clock_sample += HOST_IDEAL_ALARM;
-            /* Leave elapsed backlog for the next instruction boundary. */
-            lib_atomic_i32_store_explicit(&softpc_clock_pending, 1,
-                LIB_MEMORY_ORDER_RELEASE);
-            host_timer_event();
-        }
-    }
+            LIB_MEMORY_ORDER_ACQ_REL))
+        dispatch_clock();
     if (lib_atomic_i32_exchange_explicit(&softpc_executor_wake_pending, 0,
             LIB_MEMORY_ORDER_ACQ_REL))
         softpc_platform_executor_event();

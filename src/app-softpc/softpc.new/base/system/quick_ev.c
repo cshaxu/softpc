@@ -820,7 +820,7 @@ unit_scaler IFN1
 }
 
 LOCAL VOID
-delete_event IFN7(t_q_event **, head, t_q_event **, tail, t_q_event **, free,
+delete_event IFN8(Q_CALLBACK_FN, owner, t_q_event **, head, t_q_event **, tail, t_q_event **, free,
 			TQ_TABLE, table, q_ev_handle, handle, VOID_FUNC, set_count,
 			ULONG_FUNC, get_count )
 {
@@ -846,7 +846,7 @@ delete_event IFN7(t_q_event **, head, t_q_event **, tail, t_q_event **, free,
 			/* we can't find the handle in the hash structure */
 			finished = TRUE;
 		} else {
-			if (ptr->handle == handle) {
+			if (ptr->handle == handle && (!owner || ptr->func == owner)) {
 				/* found it ! */
 				if (last_ptr == ptr) {
 					/* it was the first in the list */
@@ -965,11 +965,17 @@ delete_event IFN7(t_q_event **, head, t_q_event **, tail, t_q_event **, free,
 
 VOID delete_q_event IFN1(q_ev_handle, handle )
 {
+	delete_q_event_for(handle, NULL);
+}
+
+VOID delete_q_event_for IFN2(q_ev_handle, handle, Q_CALLBACK_FN, owner)
+{
+#line 1008
 #if defined NTVDM && !defined MONITOR
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 
-	delete_event( &q_list_head, &q_list_tail, &q_free_list_head,
+	delete_event( owner, &q_list_head, &q_list_tail, &q_free_list_head,
 		q_ev_hash_table, handle, host_q_ev_set_count,
 		host_q_ev_get_count );
 
@@ -980,7 +986,7 @@ VOID delete_q_event IFN1(q_ev_handle, handle )
 
 VOID delete_tic_event IFN1(q_ev_handle,  handle )
 {
-	delete_event( &tic_list_head, &tic_list_tail, &tic_free_list_head,
+	delete_event( NULL, &tic_list_head, &tic_list_tail, &tic_free_list_head,
 		tic_ev_hash_table, handle, tic_ev_set_count,
 		tic_ev_get_count );
 }

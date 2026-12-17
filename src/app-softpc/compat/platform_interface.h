@@ -19,6 +19,10 @@ void softpc_platform_keyboard_discard_stale_output(void);
 void softpc_platform_request_executor_wake(void);
 int softpc_platform_executor_ready(void);
 void softpc_platform_presentation_request_refresh(void);
+/* Executor only. The PIT consumes the running fraction of the heartbeat. */
+lib_u64 softpc_platform_clock_remainder(void);
+void softpc_platform_request_clock(void);
+unsigned long softpc_pit_service(void);
 void softpc_platform_reset_boot_clock(void);
 /* Executor-owned producer control. Stop joins callbacks without consuming
  * accepted ticks or closing the wake event. Runtime resume owns restart after

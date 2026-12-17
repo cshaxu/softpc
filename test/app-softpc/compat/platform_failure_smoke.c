@@ -56,13 +56,21 @@ static BOOL WINAPI create_timer(PHANDLE timer, HANDLE queue,
 {
     ++timer_calls;
     if (fake_timer && !fail_timer) {
-        assert(due == 50u && period == 50u);
+        assert(due == 1u && period == 50u);
         saved_tick = callback;
         *timer = (HANDLE)(ULONG_PTR)1u;
         return TRUE;
     }
     return fail_timer ? FALSE :
         CreateTimerQueueTimer(timer, queue, callback, context, due, period, flags);
+}
+static DWORD scheduled_ms;
+static BOOL WINAPI change_timer(HANDLE queue, HANDLE timer, DWORD due, DWORD period)
+{
+    if (!fake_timer) return ChangeTimerQueueTimer(queue, timer, due, period);
+    assert(timer == (HANDLE)(ULONG_PTR)1u && period == 50u);
+    scheduled_ms = due;
+    return TRUE;
 }
 static BOOL WINAPI delete_timer(HANDLE queue, HANDLE timer, HANDLE completion)
 {
@@ -96,6 +104,7 @@ static DWORD WINAPI wait_event(HANDLE event, DWORD timeout)
 #define time_strobe counted_time_strobe
 #define CreateEventA create_event
 #define CreateTimerQueueTimer create_timer
+#define ChangeTimerQueueTimer change_timer
 #define DeleteTimerQueueTimer delete_timer
 #define WaitForSingleObject wait_event
 #define SbInitialize initialize_sound
@@ -111,6 +120,7 @@ static DWORD WINAPI wait_event(HANDLE event, DWORD timeout)
 #undef SbInitialize
 #undef WaitForSingleObject
 #undef CreateTimerQueueTimer
+#undef ChangeTimerQueueTimer
 #undef DeleteTimerQueueTimer
 #undef CreateEventA
 
@@ -262,6 +272,11 @@ static void verify_elapsed_heartbeats(softpc_machine *machine)
     assert(softpc_platform_set_clock_running(1));
     before = heartbeat_calls;
 
+    outb(0x43, 0x34);
+    outb(0x40, 0);
+    outb(0x40, 0x40);
+    softpc_platform_dispatch_pending_events();
+    assert(scheduled_ms == 14 && heartbeat_calls == before);
     /* A hundred scheduling notifications cannot manufacture a PIT interval. */
     clock_microseconds += 50000u;
     for (index = 0; index < 100; ++index) saved_tick(NULL, FALSE);

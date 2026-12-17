@@ -20,6 +20,8 @@ typedef void (*Q_CALLBACK_FN) IPT1(long, parm);
 
 extern void q_event_init IPT0();
 extern void delete_q_event IPT1(q_ev_handle, handle);
+extern void delete_q_event_for IPT2(q_ev_handle, handle, Q_CALLBACK_FN, owner);
+#line 23
 extern void dispatch_q_event IPT0();
 extern void delete_tic_event IPT1(q_ev_handle, handle);
 extern void tic_event_init IPT0();

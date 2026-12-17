@@ -566,6 +566,15 @@ pause retains elapsed credit but excludes paused host time; reset and snapshot
 restore discard bootstrap credit. Native callback frequency does not advance
 the guest clock directly.
 
+PIT0 uses that same timeline including the elapsed fraction of the
+current heartbeat. Sampling a counter and servicing a wake settle the
+same phase. Neither path invents clocks between samples. The executor
+schedules the earlier of the next heartbeat and the PIT deadline.
+Only the heartbeat advances other devices. Quick Event spreads overdue
+IRQ0 requests. A completed reload cancels the old PIC request and
+the queued callback by handle and owner, including after handle wrap.
+SCPW keeps its active flag and the queue supplies the handle on restore.
+
 ## KVM Input And Shutdown Admission
 
 Window has one final event filter after shared matching. Frozen ordinary

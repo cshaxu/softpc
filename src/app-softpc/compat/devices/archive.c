@@ -189,6 +189,8 @@ static int capture_devices(softpc_device_archive *archive)
         archive->tick_entries, encode_callback);
     softpc_device_snapshot_capture_pic(&archive->pic);
     softpc_device_snapshot_capture_pit(&archive->pit);
+    /* SCPW stores a flag. The queue owns the live timer handle. */
+    archive->pit.active_interrupt_event = archive->pit.active_interrupt_event != 0;
     softpc_device_snapshot_capture_dma(&archive->dma);
     softpc_device_snapshot_capture_cmos(&archive->cmos);
     softpc_device_snapshot_capture_fdc(&archive->fdc);
@@ -220,18 +222,22 @@ int softpc_device_archive_capture(softpc_device_archive **slot)
 }
 
 /* Recover device ownership from the queue before touching live devices. */
-static int device_sound_events(const softpc_device_archive *archive,
-    lib_u32 delayed[16], q_ev_handle *completion)
+static int device_queue_events(const softpc_device_archive *archive,
+    lib_u32 delayed[16], q_ev_handle *completion, lib_i32 *timer)
 {
     unsigned long i;
     for (i = 0; i < archive->events.quick_entries + archive->events.tick_entries; ++i) {
         const Q_EVENT_SNAPSHOT_ENTRY *entry = i < archive->events.quick_entries ?
             &archive->quick_entries[i] : &archive->tick_entries[i - archive->events.quick_entries];
-        if (entry->callback_id != SOFTPC_DEVICE_QUEUE_SB_COMPLETION &&
+        if (entry->callback_id != SOFTPC_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS &&
+            entry->callback_id != SOFTPC_DEVICE_QUEUE_SB_COMPLETION &&
             entry->callback_id != SOFTPC_DEVICE_QUEUE_DELAYED_IRQ) continue;
         if (i >= archive->events.quick_entries || entry->handle <= 0 ||
             entry->handle > 0xfffe) return FALSE;
-        if (entry->callback_id == SOFTPC_DEVICE_QUEUE_SB_COMPLETION) {
+        if (entry->callback_id == SOFTPC_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS) {
+            if (*timer) return FALSE;
+            *timer = entry->handle;
+        } else if (entry->callback_id == SOFTPC_DEVICE_QUEUE_SB_COMPLETION) {
             if (*completion || entry->param) return FALSE;
             *completion = entry->handle;
         } else {
@@ -255,10 +261,12 @@ softpc_device_archive *archive;
 {
     lib_u32 delayed[16] = {0};
     q_ev_handle completion = 0;
-    if (!device_sound_events(archive, delayed, &completion) ||
+    softpc_device_pit_state pit = archive->pit;
+    pit.active_interrupt_event = 0;
+    if (!device_queue_events(archive, delayed, &completion, &pit.active_interrupt_event) ||
         !softpc_device_snapshot_prepare_sb(&archive->sb) ||
         !softpc_device_snapshot_restore_dma(&archive->dma) ||
-        !softpc_device_snapshot_restore_pit(&archive->pit) ||
+        !softpc_device_snapshot_restore_pit(&pit) ||
         !softpc_device_snapshot_restore_cmos(&archive->cmos) ||
         !softpc_device_snapshot_restore_fdc(&archive->fdc) ||
         !softpc_device_snapshot_restore_floppy_host(&archive->floppy_host))

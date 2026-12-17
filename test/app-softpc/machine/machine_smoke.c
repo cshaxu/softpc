@@ -243,11 +243,12 @@ static void write_timer_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     FILE *file;
-    /* program PIT channel 0 with 1234h; read its low byte into [0500]. */
+    /* Program PIT0 with 1234h and read both bytes into [0500]. */
     unsigned char program[] = {
+        0xc6u, 0x06u, 0x01u, 0x05u, 0x55u, 0xebu, 0xfeu,
         0xb0u, 0x34u, 0xe6u, 0x43u, 0xb0u, 0x34u, 0xe6u, 0x40u,
         0xb0u, 0x12u, 0xe6u, 0x40u, 0xe4u, 0x40u, 0xa2u, 0x00u,
-        0x05u, 0xebu, 0xfeu
+        0x05u, 0xe4u, 0x40u, 0xa2u, 0x01u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
     sector[510] = 0x55u; sector[511] = 0xaau;
@@ -879,13 +880,15 @@ static void run_int13_parameters_boot_image(const char *path)
 static void run_timer_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
-    unsigned char marker = 0;
+    unsigned char count[2] = { 0 };
     softpc_machine *machine = reset_boot_machine(path, 1);
+    await_boot_probe(machine);
+    softpc_machine_set_heartbeat(machine, 0);
+    release_boot_probe(machine);
     boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
-    /* The original 8253 advances between the guest's load and read I/O
-       instructions; the old standalone PIT incorrectly returned 34h. */
-    assert(marker == 0x71u);
+    assert(softpc_machine_read_physical(machine, 0x500u, count, sizeof(count)) == SOFTPC_MACHINE_OK);
+    /* Instructions alone cannot consume PIT clocks while the heartbeat is stopped. */
+    assert(count[0] == 0x34u && count[1] == 0x12u);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
