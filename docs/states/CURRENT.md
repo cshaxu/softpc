@@ -2,7 +2,9 @@
 
 ## Current Work
 
-M9 T106 S27 P6 reports [qualification results](../etc/evidence/softpc/m9-t106-s27-qualification.md) for owner review. T106 remains open.
+No implementation subtask is active.
+
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
@@ -12,6 +14,7 @@ M9 T106 S27 P6 reports [qualification results](../etc/evidence/softpc/m9-t106-s2
 [S24](../history/M9-T106-S24-pit.md) accepted at 7b8b7384.
 [S25](../history/M9-T106-S25-pit.md) accepted at 97253c2f.
 [S26](../history/M9-T106-S26-me.md) accepted and closed through 3762a972.
+[S27](../history/M9-T106-S27-qualification.md) accepted and closed through 2a6668a6.
 
 Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. P2 has 652 sites and 4089 lines.
 
@@ -38,24 +41,3 @@ Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 line
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
-
-## M9 T106 S27 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S26 and approved S27 P1 through P6. |
-| Objective | Reduce measured qualification cost while preserving all checks. |
-| Non-goals | No runtime, mirror, guest, configuration or public ABI changes. |
-| Reference Baseline | 2a9a5b39 |
-| Candidate Proposal | [Qualification cost](../proposals/m9-qualification-cost.md) |
-| Files And ABI Surface | Build and verification tools, Types layout tests, documentation only. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Compare cold and cached work, positive and negative cases, final large five. |
-| Expected Markers | Complete inventory, fresh published EXE, equal test names and passing checks. |
-| Asset Needs | Coordinator owns build/t106-s27 including per-job logs and exit files. 5 GiB, 60 min per job, 10 min idle. |
-| Reporting Requirements | Timings, limits, coverage, seven-area review and remote identity. |
-| Stop Conditions | Stop affected trial on fixture collision, media risk or unproven equivalence. |
-| Exit Criteria | Retain measured improvements only, review and deliver full qualification. |
-| Original Owner Request | 好 批准执行s27 |
-| Similar-Issue Sweep | Inspect repeated verifier scans, subprocesses, dependency work and serial fixtures. |

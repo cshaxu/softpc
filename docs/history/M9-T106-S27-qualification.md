@@ -1,4 +1,9 @@
-# Build and verification efficiency
+# M9 T106 S27 Build and verification efficiency
+
+Accepted through 2a6668a6. All 224 cases passed on the final candidate.
+The changes affect qualification only. Product sources and user settings are unchanged.
+
+## Admitted brief
 
 Time cold and cached builds, serial fixtures and governance checks. Start with Types layout selftest. Preserve all negative cases, isolation and publication freshness.
 
