@@ -1,34 +1,12 @@
 // Resolve direct imports in each consumer's actual compilation context.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const [, , root, database] = process.argv;
-const key = path => relative(root, path).replaceAll('\\', '/').toLowerCase();
-const files = new Map();
-for (const tree of ['src', 'test']) {
-    for (const name of readdirSync(resolve(root, tree), { recursive: true })) {
-        const path = resolve(root, tree, name);
-        if (/\.(?:c|h|rc)$/i.test(name)) files.set(key(path), path);
-    }
-}
 const app = 'src/app-softpc/';
 const mirror = app + 'softpc.new/';
 const compat = app + 'compat/';
 const defaults = [app, 'src', compat, compat + 'ccpu', mirror + 'host/inc', mirror + 'base/inc'];
-const scanned = new Set();
-const contents = new Map();
-
-function locate(file, header, quoted, search) {
-    const roots = quoted ? [dirname(file), ...search.quote, ...search.include] : search.include;
-    for (const directory of roots) {
-        const target = key(resolve(root, directory, header));
-        if (files.has(target)) return target;
-    }
-    // Classify absent project targets in negative fixtures and inactive branches.
-    if (/^(compat|product|machine|softpc\.new)\//.test(header)) return app + header;
-    return key(resolve(root, header.startsWith('../') ? dirname(file) : 'src', header));
-}
-
 // The key includes the original delimiter. Only these XP lines may bind an overlay.
 const overlays = new Map([
     ['base/bios/reset.c "host_def.h"', 'bios/host_def.h'],
@@ -90,40 +68,67 @@ function logicalSource(text) {
         token => token.startsWith('/') ? ' ' : token);
 }
 
-function inspect(file, search) {
-    if (search.seen.has(file) || !files.has(file)) return;
-    search.seen.add(file);
-    scanned.add(file);
-    const text = contents.get(file) ?? logicalSource(readFileSync(files.get(file), 'latin1'));
-    contents.set(file, text);
-    const fail = detail => { throw Error('x86 boundary: ' + file + ' -> ' + detail); };
-    if (owner(file) === 'app-softpc/product' && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');
-    if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\bvm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
-    for (const [, token] of text.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*("[^"\n]+"|<[^>\n]+>|\w+)/gm)) {
-        if (file.startsWith(app) && owner(file) === 'app-softpc') fail('nonempty value dependencies');
-        if (!/^["<]/.test(token)) {
-            if (!file.startsWith(mirror) && !(file === compat + 'device_bop.c' && /^(CpuH|TypesH)$/.test(token))) fail(token);
-            continue;
+export function checkBoundary(root, database) {
+    const key = path => relative(root, path).replaceAll('\\', '/').toLowerCase();
+    const files = new Map();
+    for (const tree of ['src', 'test']) {
+        for (const name of readdirSync(resolve(root, tree), { recursive: true })) {
+            const path = resolve(root, tree, name);
+            if (/\.(?:c|h|rc)$/i.test(name)) files.set(key(path), path);
         }
-        const header = token.slice(1, -1).replaceAll('\\', '/').toLowerCase().replace(/^(\.\/)+/, '');
-        const target = locate(file, header, token.startsWith('"'), search);
-        if (!/^(src\/(app-softpc|lib|emulator|x86-debug|x86-ibmpc|host)\/|test\/)/.test(target)) continue;
-        if (!allowed(file, token, target)) fail(token + ' -> ' + target);
-        if (target.startsWith(app) || target.startsWith('test/app-softpc/')) inspect(target, search);
     }
+    const scanned = new Set();
+    const contents = new Map();
+
+    function locate(file, header, quoted, search) {
+        const roots = quoted ? [dirname(file), ...search.quote, ...search.include] : search.include;
+        for (const directory of roots) {
+            const target = key(resolve(root, directory, header));
+            if (files.has(target)) return target;
+        }
+        // Classify absent project targets in negative fixtures and inactive branches.
+        if (/^(compat|product|machine|softpc\.new)\//.test(header)) return app + header;
+        return key(resolve(root, header.startsWith('../') ? dirname(file) : 'src', header));
+    }
+
+    function inspect(file, search) {
+        if (search.seen.has(file) || !files.has(file)) return;
+        search.seen.add(file);
+        scanned.add(file);
+        const text = contents.get(file) ?? logicalSource(readFileSync(files.get(file), 'latin1'));
+        contents.set(file, text);
+        const fail = detail => { throw Error('x86 boundary: ' + file + ' -> ' + detail); };
+        if (owner(file) === 'app-softpc/product' && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');
+        if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\bvm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
+        for (const [, token] of text.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*("[^"\n]+"|<[^>\n]+>|\w+)/gm)) {
+            if (file.startsWith(app) && owner(file) === 'app-softpc') fail('nonempty value dependencies');
+            if (!/^["<]/.test(token)) {
+                if (!file.startsWith(mirror) && !(file === compat + 'device_bop.c' && /^(CpuH|TypesH)$/.test(token))) fail(token);
+                continue;
+            }
+            const header = token.slice(1, -1).replaceAll('\\', '/').toLowerCase().replace(/^(\.\/)+/, '');
+            const target = locate(file, header, token.startsWith('"'), search);
+            if (!/^(src\/(app-softpc|lib|emulator|x86-debug|x86-ibmpc|host)\/|test\/)/.test(target)) continue;
+            if (!allowed(file, token, target)) fail(token + ' -> ' + target);
+            if (target.startsWith(app) || target.startsWith('test/app-softpc/')) inspect(target, search);
+        }
+    }
+
+    const contexts = new Map();
+    for (const { file, directory, command } of JSON.parse(readFileSync(database, 'utf8'))) {
+        const source = key(resolve(directory, file));
+        if (!files.has(source) || !/^(src|test\/(app-softpc|integration))\//.test(source)) continue;
+        const quote = [], include = [];
+        for (const [, option, quoted, bare] of command.matchAll(/(?:^|\s)-(iquote|I)\s*(?:"([^"]+)"|(\S+))/g))
+            (option === 'I' ? include : quote).push(key(resolve(directory, quoted ?? bare)));
+        const id = JSON.stringify([quote, include]);
+        if (!contexts.has(id)) contexts.set(id, { quote, include, seen: new Set() });
+        inspect(source, contexts.get(id));
+    }
+    const inactive = { quote: [], include: defaults, seen: scanned };
+    for (const file of files.keys())
+        if (/^(src|test\/(app-softpc|integration))\//.test(file)) inspect(file, inactive);
 }
 
-const contexts = new Map();
-for (const { file, directory, command } of JSON.parse(readFileSync(database, 'utf8'))) {
-    const source = key(resolve(directory, file));
-    if (!files.has(source) || !/^(src|test\/(app-softpc|integration))\//.test(source)) continue;
-    const quote = [], include = [];
-    for (const [, option, quoted, bare] of command.matchAll(/(?:^|\s)-(iquote|I)\s*(?:"([^"]+)"|(\S+))/g))
-        (option === 'I' ? include : quote).push(key(resolve(directory, quoted ?? bare)));
-    const id = JSON.stringify([quote, include]);
-    if (!contexts.has(id)) contexts.set(id, { quote, include, seen: new Set() });
-    inspect(source, contexts.get(id));
-}
-const inactive = { quote: [], include: defaults, seen: scanned };
-for (const file of files.keys())
-    if (/^(src|test\/(app-softpc|integration))\//.test(file)) inspect(file, inactive);
+if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)
+    checkBoundary(process.argv[2], process.argv[3]);

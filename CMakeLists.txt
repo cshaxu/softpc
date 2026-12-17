@@ -340,10 +340,6 @@ foreach(config_test IN ITEMS softpc-config-smoke softpc-extensions-smoke)
 endforeach()
 add_test(NAME "app-softpc/product/config_smoke" COMMAND softpc-config-smoke)
 set_tests_properties("app-softpc/product/config_smoke" PROPERTIES LABELS "unit")
-add_test(NAME "checks/x86_boundary_negative" COMMAND ${CMAKE_COMMAND}
-    -DSOFTPC_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
-    -P ${CMAKE_CURRENT_SOURCE_DIR}/tools/checks/x86_boundary_negative.cmake)
-set_tests_properties("checks/x86_boundary_negative" PROPERTIES LABELS "checks")
 target_link_libraries(softpc-machine-smoke PRIVATE softpc-vm)
 add_test(NAME "app-softpc/machine/machine_smoke" COMMAND softpc-machine-smoke)
 add_executable(softpc-dual-media-smoke test/app-softpc/machine/dual_media_smoke.c)
@@ -984,6 +980,9 @@ set_tests_properties("integration/app-softpc/package_smoke" "integration/app-sof
 
 set(SOFTPC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 include(tools/checks/build_ownership.cmake)
+add_test(NAME "checks/x86_boundary_negative" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
+    "${CMAKE_SOURCE_DIR}/tools/checks/x86_boundary_negative.mjs")
+set_tests_properties("checks/x86_boundary_negative" PROPERTIES LABELS "checks")
 add_test(NAME "checks/test_registration" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/test_registration.mjs"
     "${CMAKE_CTEST_COMMAND}" "${CMAKE_BINARY_DIR}" ${product_tests})

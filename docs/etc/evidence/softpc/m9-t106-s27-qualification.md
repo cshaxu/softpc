@@ -90,3 +90,24 @@ baseline timeouts. The restart boot fixture needs all eight slots for
 bounded guest waits. Native audio and desktop jobs retain exclusive
 device use. The remaining background cases have isolated directories.
 No timeout, assertion or test resource reservation was relaxed.
+
+## P5 Repository gates
+
+Use one Node process for the x86 fixture sequence. Recreate the actual
+checker maps per invocation, including search histories and source
+contents. Keep the CLI for the full compilation database. Check the
+same 46 ordered file/header pairs and ten further rejections, including
+LF and CRLF, shadowing, absolute paths, forbidden implementation files
+and raw calls. Keep the legal graph. The isolated candidate/reference/
+candidate runs took 2.123/43.157/1.916 s. A bad machine import also
+failed through the CLI.
+
+For the component gate walk the existing layer order once, checking
+only outward references and target prefixes. Keep both root checks
+even on the outermost layer. Isolated candidate/reference/reference/
+candidate timings were 1.474/2.363/1.899/1.745 s. Markdown links already
+read each document once. Keep separate structure and existence checks.
+C-VID builds exercise distinct regeneration and failure states.
+
+Cross-checked all 25 layer pairs in both the source-path and test
+target cases against the original gate. All 50 outcomes agreed.
