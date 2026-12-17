@@ -1,6 +1,6 @@
-# Deliver unified PIT0 timing
+# Investigate Windows Me timing variability
 
-Implement [candidate F](../etc/evidence/softpc/m9-t106-s24-sizing.md).
-Keep the executor clock and XP deferred interrupts. Verify phase,
-reprogramming, outstanding events, pause and archive recovery. Compare
-real guest performance and effective XP changes before delivery.
+Compare the two [S25 links](../etc/evidence/softpc/m9-t106-s25-pit.md)
+using the same guest operations. Separate timer semantics from host
+scheduling, core placement and guest workload differences. Report
+limitations and leave changes subject to approval.

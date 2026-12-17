@@ -2,14 +2,15 @@
 
 ## Current Work
 
-M9 T106 S25 P2 awaits owner acceptance of the historical review and simplified [PIT0 timing and delivery](../etc/evidence/softpc/m9-t106-s25-pit.md). T106 remains open.
+M9 T106 S26 P1 reports [Windows Me timing attribution](../etc/evidence/softpc/m9-t106-s26-me.md) for owner review. T106 remains open.
 
 ## Current Technical Baseline
 
 [S21](../history/M9-T106-S21-debug-transfers.md) accepted at 9f4d22cd.
 [S22](../history/M9-T106-S22-guest-profile.md) accepted at 7eed3f51.
 [S23](../history/M9-T106-S23-guest-throughput.md) accepted at 6f71205f.
-[S24](../history/M9-T106-S24-pit.md) accepted at 7b8b7384. Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. P2 has 652 sites and 4089 lines.
+[S24](../history/M9-T106-S24-pit.md) accepted at 7b8b7384.
+[S25](../history/M9-T106-S25-pit.md) accepted at 97253c2f. Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. P2 has 652 sites and 4089 lines.
 
 ## Recent M9 Closures
 
@@ -35,23 +36,23 @@ M9 T106 S25 P2 awaits owner acceptance of the historical review and simplified [
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S25 Packet
+## M9 T106 S26 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S24 and approved F including PIT0 port ABI and host integration. Owner approved P2 review of historical and F changes with full qualification. |
-| Objective | One running timeline for PIT0 count, latch, expiry, reload and queued IRQ0. |
-| Non-goals | No guest workaround, other channel redesign, shared component changes or user media edits. |
-| Reference Baseline | P1 7b8b7384, P2 1e872249 |
-| Candidate Proposal | [PIT0 delivery](../proposals/m9-win95-startup.md) |
-| Files And ABI Surface | timer.c, Quick Event cancellation, Compat platform and archive, corresponding tests, mirror ledger and release. |
+| Admission And Approval | Owner accepted S25 and admitted parallel read-only investigation. |
+| Objective | Attribute Me timing variation and test for a P2 regression. |
+| Non-goals | No tracked code, package, user media, configuration or system setting changes. |
+| Reference Baseline | 1e872249 and 97253c2f |
+| Candidate Proposal | [Me timing](../proposals/m9-win95-startup.md) |
+| Files And ABI Surface | Documentation and disposable measurement fixtures only. No ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Dual CPU PIT controls, archive, cold boot and performance probes, complete cached build, publication and all unit, integration and repository checks. |
-| Expected Markers | Stable frozen count, no stale IRQ after reload, correct phase and guest progress. |
-| Asset Needs | Coordinator owns build/t106-s25 and publish-transaction, disposable overlays, private links, job logs and exit records. 10 GiB, 120 min per job, 10 min idle. |
-| Reporting Requirements | XP sites and lines, code review, guest samples, qualification and remote identity. |
-| Stop Conditions | Stop on unexplained regressions or risk to original media. |
-| Exit Criteria | Focused controls, large five, reviewed evidence, cleanup and verified push. |
-| Original Owner Request | 好，收口S24，准入S25，按照方案F正式实施，统一解决PIT0的时间推进、计数读取和中断交付问题。保持架构统一、代码极简、圈复杂度最低，尽量减少相对XP的镜像diff，做好剩余验证和真实客体性能回归，老规矩大五件套。P2 全面审计和精简历史PIT修复及方案F本身的差异，能恢复XP原版的全部恢复，做好双CPU验证和真实客体性能回归，老规矩大五件套。 |
-| Similar-Issue Sweep | Check counter advancement, pending notifications, reset, pause, restore and related channels. |
+| Verification | Crossed and repeated runs, independent timer and workload reviews, documentation gates. No product regression or release in this investigation. |
+| Expected Markers | Shell, verified copy, list readiness, redraw and completion. |
+| Asset Needs | Coordinator owns build/t106-s26 with disposable images, links, job logs and exit files. 6 GiB, 120 min per job, 10 min idle. |
+| Reporting Requirements | Results by version and host placement, counterevidence, remaining uncertainty. |
+| Stop Conditions | Stop a trial on any risk to original media or ambiguous identity. |
+| Exit Criteria | Explain observations and limits with controlled comparisons, review, clean up and verify record. |
+| Original Owner Request | 好，收口S25，准入S26，采用多agent并行调查Windows Me的性能波动，确认S25 P2是否真的引入了性能退化，找到确切原因，先只读调查，暂不实施。 |
+| Similar-Issue Sweep | Check S22 and S23 evidence, test harness overhead and thread placement. |
