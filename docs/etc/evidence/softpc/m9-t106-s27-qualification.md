@@ -57,3 +57,20 @@ diagnostic expressions. All 81 valid checks remain and one more verifies
 the restored fixture. Child invocations fell from 326 to 245. These
 focused samples overlapped other host activity. Rely on process counts
 and the final suite for confirmation.
+
+## P3 Configuration and dependencies
+
+The root build-ownership check expanded every source with filesystem
+path conversion. Normalize slash spelling and resolve dot components
+lexically with cmake_path. Retain file(RELATIVE_PATH) for Windows case
+and volume behavior. Compared both mappings on 290 C paths and four
+absolute, case and separator variants. No mismatches. Before/after/
+after/before path-loop timings were 267.641/20.923/32.112/238.395 ms.
+This measures only the loop. Other absolute root conversions in
+manifests are one-time costs.
+
+The unchanged build still touches build.stamp, rebuilds composition
+outside ccache and relinks dependent programs. Splitting the shared
+monitor target would not remove the launcher's LTO link. Keep the
+current component and freshness boundaries. Unchanged C-VID inputs
+need no regeneration. Retain glob tracking for removed templates.
