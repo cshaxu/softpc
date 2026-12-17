@@ -2,13 +2,13 @@
 
 ## Current Work
 
-M9 T106 S23 P5 awaits owner acceptance. T106 remains open.
+M9 T106 S24 P1 [startup investigation](../etc/evidence/softpc/m9-t106-s24-win95.md) awaits owner review. T106 remains open.
 
 ## Current Technical Baseline
 
 [S21](../history/M9-T106-S21-debug-transfers.md) accepted at 9f4d22cd.
 [S22](../history/M9-T106-S22-guest-profile.md) accepted at 7eed3f51.
-[S23 review](../etc/evidence/softpc/m9-t106-s23-review.md). Shared components remain frozen. XP inventory 640 sites and 4025 lines.
+[S23](../history/M9-T106-S23-guest-throughput.md) accepted at 6f71205f. Shared components remain frozen. XP inventory 640 sites and 4025 lines.
 
 ## Recent M9 Closures
 
@@ -34,23 +34,23 @@ M9 T106 S23 P5 awaits owner acceptance. T106 remains open.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S23 Packet
+## M9 T106 S24 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S22 and approved P1 through P5 in order with parallel research. |
-| Objective | Reduce real guest time under matched conditions with preserved semantics. |
-| Non-goals | No guest edits in user media, UI automation, unrelated optimizations or speculative merges. |
-| Reference Baseline | 7eed3f51 |
-| Candidate Proposal | [Guest throughput](../proposals/m9-guest-throughput.md) |
-| Files And ABI Surface | CCPU memory, execution and floating point, digest path and owner tests. No ABI changes. |
+| Admission And Approval | Owner accepted S23 and admitted parallel investigation only. |
+| Objective | Reproduce and explain the intermittent pre-Shell stall and recommend a remedy. |
+| Non-goals | No production, test, package, configuration or original media changes. |
+| Reference Baseline | 6f71205f |
+| Candidate Proposal | [Windows 95 startup](../proposals/m9-win95-startup.md) |
+| Files And ABI Surface | Documentation and disposable probes only. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Isolated paired trials on both profiles, focused correctness and large five. |
-| Expected Markers | Checked milestones, unchanged data and repeatable end-to-end gains for any implementation. |
-| Asset Needs | Coordinator owns build/t106-s23 including private images, probes, logs and exit records. 10 GiB, 120 min per job, 10 min idle. |
-| Reporting Requirements | Samples, correctness limits, architecture, complexity, XP delta and qualification. |
-| Stop Conditions | Reject uncertain gains, regressions and unproven equivalence. Exclude interrupted trials. |
-| Exit Criteria | Five dispositions, review, full qualification, residue check and verified push. |
-| Original Owner Request | 好，验收通过，收口S22，准入S23，按照你的建议依次执行P1至P5，从DWORD物理内存访问开始。采用多agent并行预研，主会话负责复核、验证和合入。先隔离实测，确认有真实客体性能收益且不影响正确性后再实施，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。如果没有明确收益，就不要合入，只写好证据。 |
-| Similar-Issue Sweep | Check paired reads and writes, page and device boundaries, exceptional arithmetic and both media. |
+| Verification | Compare matched cold starts, guest and device state, controls and documentation gates. No product regression run for investigation alone. |
+| Expected Markers | Disk progress, guest execution and independent successful startup evidence. |
+| Asset Needs | Coordinator owns build/t106-s24 with boot and history investigators, private media, probes, job logs and exit records. 10 GiB, 120 min per job, 10 min idle. |
+| Reporting Requirements | Evidence, limitations, remedy and verification plan. |
+| Stop Conditions | Preserve original media. Never infer cause from timeout alone. |
+| Exit Criteria | Causal findings with controls or explicit unresolved limits, reviewed report, cleanup and verified push. |
+| Original Owner Request | 好，验收通过，收口S23，准入S24，采用多agent并行调查Win95偶发启动卡住的问题，先复现并找到确切原因，给我汇报和修复建议，暂不实施。 |
+| Similar-Issue Sweep | Check both baseline and current boot reports, timer, IRQ, storage and guest waits. |
