@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "compat/sb_pcm.h"
 
 struct lib_audio_pcm_stream { lib_u32 token; };

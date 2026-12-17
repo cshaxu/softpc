@@ -1,5 +1,5 @@
 #include "lib/audio/pcm/stream_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 /* Non-audio tests: immediate, ordered memory sink. This is not a model of
  * WASAPI timing; audio contract tests keep their own progress/failure scripts. */

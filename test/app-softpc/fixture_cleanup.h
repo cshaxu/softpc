@@ -3,11 +3,13 @@
 
 /* App tests may remove an image only after their machine/runtime has been
  * destroyed. Windows filters can retain a closed handle briefly. */
-#include "lib/types/test.h"
-#include "lib/types/file.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
 
 #ifdef _WIN32
-#include "lib/types/win32/test.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
+#include "lib/types/win32/window_interface.h"
 static lib_i32 softpc_test_remove_image(const char *path)
 {
     lib_win32_dword deadline = lib_win32_get_tick_count() + 1000u;

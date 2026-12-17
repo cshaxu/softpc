@@ -1,5 +1,5 @@
 #include "lib/audio/midi/output_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 /* Non-MIDI tests use a synchronous memory sink, never a host device. Tests of
  * MIDI failure/backpressure retain their own scripted fixtures instead. */

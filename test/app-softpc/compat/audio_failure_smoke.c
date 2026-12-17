@@ -4,7 +4,7 @@
 
 #include "lib/base/sync_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static unsigned reports;
 static lib_status reported;

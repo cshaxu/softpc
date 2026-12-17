@@ -1,7 +1,7 @@
 #ifndef SOFTPC_TEST_FIXTURE_TIME_H
 #define SOFTPC_TEST_FIXTURE_TIME_H
 
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/base/clock_interface.h"
 #include "lib/base/sync_interface.h"
 

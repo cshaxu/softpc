@@ -6,7 +6,7 @@
 #include "lib/base/clock_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include <stdio.h>
 
 /* Standalone audio is only a presentation sink.  nt_sound.c owns the

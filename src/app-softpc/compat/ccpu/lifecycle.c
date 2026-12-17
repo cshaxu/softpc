@@ -1,7 +1,7 @@
 #include "lifecycle.h"
 #include "abi.h"
 
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 
 #if defined(_MSC_VER)
 #define SOFTPC_CCPU_THREAD_LOCAL __declspec(thread)

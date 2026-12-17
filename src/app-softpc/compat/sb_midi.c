@@ -1,7 +1,7 @@
 #include "sb_midi.h"
 #include "ccpu/lifecycle.h"
 #include "lib/base/sync_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 void softpc_sb_midi_report_oversize(void)
 {

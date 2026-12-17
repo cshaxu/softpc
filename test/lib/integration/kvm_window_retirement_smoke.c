@@ -1,10 +1,10 @@
 #include "../fixtures/window_frame.h"
 static kvm_frame_exchange *frames;
-#include "lib/types/test.h"
-#include "lib/types/win32/test.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/win32/scalar_interface.h"
 #include "lib/kvm-window/window.h"
-#include "lib/types/win32/window.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/win32/window_interface.h"
+#include "lib/types/win32/sync_interface.h"
 
 static lib_win32_handle waiting, proceed;
 static lib_win32_hwnd created;

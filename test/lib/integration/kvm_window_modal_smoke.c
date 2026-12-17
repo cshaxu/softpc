@@ -1,6 +1,9 @@
-#include "lib/types/test.h"
-#include "lib/types/file.h"
-#include "lib/types/win32/test.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
+#include "lib/types/win32/window_interface.h"
+#include "lib/types/win32/process_interface.h"
 #include "lib/kvm-window/window_interface.h"
 #include "../fixtures/window_frame.h"
 

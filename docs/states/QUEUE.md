@@ -5,4 +5,4 @@ allocates a numeric task identifier.
 
 ## Ordered candidates
 
-1. [Migrate direct project includes by provider](../proposals/m9-header-migration.md)
+No pending candidates.

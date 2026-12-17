@@ -1,5 +1,5 @@
 #include <assert.h>
-#include "lib/types/win32/file.h"
+#include "lib/types/win32/file_interface.h"
 #include "app-softpc/product/extensions.c"
 
 static int capture;

@@ -1,6 +1,6 @@
 #include "audio.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 #include "mirror_types.h"
 #include "host_def.h"
 #include "platform.h"

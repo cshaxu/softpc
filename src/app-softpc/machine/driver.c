@@ -6,7 +6,7 @@
 #include "compat/ccpu/lifecycle.h"
 #include "compat/audio.h"
 #include "compat/platform.h"
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 
 #include <windows.h>
 

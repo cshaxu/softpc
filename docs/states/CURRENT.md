@@ -2,9 +2,7 @@
 
 ## Current Work
 
-M9 Td S30 [P1](../etc/evidence/softpc/m9-td-s30-headers.md) awaits owner acceptance.
-
-Open task awaiting owner: T106.
+M9 T106 S15 is active. See [layer results](../etc/evidence/softpc/m9-t106-s15-header-migration.md).
 
 ## Current Technical Baseline
 
@@ -23,6 +21,8 @@ M9 T106 [S14](../history/M9-T106-S14-sb-resource-boundary.md) is accepted and cl
 
 ## Recent Governance
 
+- [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
+
 - [Td S29](../history/M9-Td-S29-documentation.md) accepted and closed.
 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
@@ -32,23 +32,23 @@ M9 T106 [S14](../history/M9-T106-S14-sb-resource-boundary.md) is accepted and cl
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 Td S30 Packet
+## M9 T106 S15 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance |
-| Admission And Approval | Owner accepted S14 and admitted Td S30 for interface rules. |
-| Objective | Define direct include ownership and baseline the migration. |
-| Non-goals | Source, tests, build changes, releases, mirror and external repositories. |
-| Reference Baseline | ce2be0fb |
-| Candidate Proposal | [Interface inventory](../proposals/m9-header-inventory.md) |
-| Files And ABI Surface | Coding rules, design, history, evidence and queue only. No ABI change. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md) and [documentation](../rules/DOCUMENT.md). |
-| Verification | Inventory reconciliation, reference checks, documentation governance and residue checks. |
-| Expected Markers | Source and test counts with explicit exclusions and remediation owners. |
-| Asset Needs | In-memory inspection of tracked files and existing compilation metadata. No media. |
-| Reporting Requirements | Baseline, scope limits, sequence and verification results. |
-| Stop Conditions | Conflicting owner or need for product edits. |
-| Exit Criteria | One rule authority, linked evidence and ordered implementation proposal, verified and pushed. |
-| Original Owner Request | 验收 S14，准入 Td S30。第一阶段，先通过 Td 将规则写入 docs/rules/CODING.md，必要时同步架构和设计文档。明确组件、内部子组件、平台实现与测试夹具的所有权。除 XP 镜像及对应生成模板另行治理外，所有跨组件直接引用的项目头文件必须以 _interface.h 结尾，包括接口头自身的依赖。后缀是必要条件，依赖方向和消费者授权仍须合法。禁止反向依赖、跨组件直接包含实现文件。同组件内部及其自身白盒单测可访问自身私有头。外部单测、集成测试及跨组件共享夹具遵守同一规则。系统和第三方头按来源区分。 |
-| Similar-Issue Sweep | Include every non-mirror C source and header, platform and fixture consumers, and direct implementation imports. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted Td S30 and unfroze eight shared packages only for this migration. |
+| Objective | Close cross-component includes in provider order without weakening behavior tests. |
+| Non-goals | Mirror except authorized existing project imports with no XP diff growth, template, firmware, guest behavior, external repositories and unrelated shared changes. |
+| Reference Baseline | 7b8e7b3b |
+| Candidate Proposal | [Provider migration](../proposals/m9-header-migration.md) |
+| Files And ABI Surface | Local src and test components, gates, manifests, CMake and guides. Preserve runtime ABI. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Per-layer include review, positive and negative cases, complete cached build and CTest inventory. |
+| Expected Markers | No unauthorized edges, matched manifests and publication hashes. |
+| Asset Needs | Coordinator owns build/t106-s15, 1 GiB, 40 min per job, 6 min idle. Preserve INIs and media. |
+| Reporting Requirements | Layer counts, size, complexity, coupling and seven-area review. |
+| Stop Conditions | Lost coverage, changed ABI, unsafe publication or unowned modifications. |
+| Exit Criteria | Verified full delivery and remote revision. |
+| Original Owner Request | 好，验收通过，收口Td S30，准入T106 S15，按照队列首位的方案从Lib Types开始逐层整改，公共八组件仅限本次整改解冻。自行设定目标持续执行，每层汇报圈复杂度、代码规模、接口和耦合变化，最后跑大五件套和七项自审。如果这些点位当前没有diff，改名会新增diff点位或行数，便允许例外。否则一律要修改引用。 |
+| Similar-Issue Sweep | Reconcile the Td S30 inventory and all new direct includes across source, tests and integration fixtures. |
