@@ -73,3 +73,32 @@ disappearance test before adopting any handoff. Keep existing preflight
 failure behavior, digest format and direct-mode semantics. No archive,
 production, mirror or shared component edits or guest benchmark are
 part of this investigation.
+
+## P2 contiguous storage reads and API review
+
+The owner approved contiguous reads and lease handoff after investigation.
+Read-only NXVM audit at a54a874ee covered all eight app directories.
+MyOB300 identifies a card buffer and MyRaidenII validates ROM buffers
+with SHA-256. MyPC110 has a provenance comment, MyNES uses a distinct
+64-bit identity and the other apps have no SHA-256 runtime consumer.
+SoftPC needs incremental hashing during its existing scan. A file-only
+API would not serve both. Prefer Base owning incremental bytes with
+one digest size and one release path, no storage dependency, file method,
+or extra one-shot convenience layer. NXVM remains unchanged.
+
+Storage now extends the current clean run only while there are requested
+bytes and no dirty page. Dirty pages, direct and read-only media keep
+their old paths. No read-ahead, cache, new API or lifetime state.
+The new owner test failed on the old count assertion. It now measures one
+base read per 64 KiB instead of 16, and two for an unaligned range around
+two adjacent dirty pages ending at a partial final page. Bytes and the
+preceding sentinel matched. The range bounds the addition and next index.
+Other storage writes still require per-page materialization.
+
+Full cached build and 14 focused checks passed. Production +5 lines,
+one loop, one short-circuit condition and one conditional expression
+(+3 lexical decisions). Unit C +38 lines and one registration.
+Single actual-object samples with both original SHA scans measured ME
+18844.414 ms and 95 9310.041 ms to paused with a frame. The ME sample
+overlapped build activity. No end-to-end speed claim for this layer alone.
+The broader [audit](../../../proposals/m9-resource-reuse.md) is queued.

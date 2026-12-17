@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S16 P1 measured [snapshot.me load latency](../etc/evidence/softpc/m9-t106-s16-snapshot-load.md). Investigation awaits owner review. No production change.
+M9 T106 S16 P1 measured [snapshot.me load latency](../etc/evidence/softpc/m9-t106-s16-snapshot-load.md). Continuing with approved storage and media work. No production change.
 
 ## Current Technical Baseline
 
@@ -37,18 +37,19 @@ M9 T106 [S15](../history/M9-T106-S15-header-migration.md) is accepted and closed
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S15 and requested S16 investigation. |
-| Objective | Attribute snapshot.me loading delay with measured controls. |
-| Non-goals | No production, package, configuration, snapshot or guest media changes. |
+| Admission And Approval | Owner accepted S15 and requested S16 investigation, then approved contiguous reads and verified lease transfer. Shared edits limited to approved work. |
+| Objective | Measure and reduce snapshot.me latency while preserving media integrity and ownership. |
+| Non-goals | No external project writes, mirror, wire format, user configuration or media changes. |
 | Reference Baseline | 0ff23afa |
 | Candidate Proposal | [Load latency](../proposals/m9-snapshot-load-time.md) |
-| Files And ABI Surface | Observe Product, Machine and Compat with the existing archive ABI. |
+| Files And ABI Surface | Lib Storage and Compat media snapshot ownership. Keep the archive ABI. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Repeated real archive loads to paused state, stage timings and media preservation. Documentation checks for record-only delivery. |
+| Verification | Repeated real archive loads to paused state, stage timings and media preservation. Focused controls for each layer, full cached qualification and publication on the final candidate. |
 | Expected Markers | Successful loads and reproducible attribution. |
 | Asset Needs | Coordinator owns build/t106-s16 and job logs, 512 MiB, 15 min per job, 3 min idle. Read O:/assets/softpc-win95 overlay inputs only. |
 | Reporting Requirements | Timing samples, limits, cause and recommended next step. |
 | Stop Conditions | Unexpected media writes, unstable input or wrong state. |
-| Exit Criteria | Reproducible investigation and documented findings. |
+| Exit Criteria | Measured improvements, integrity and ownership tests, clean publication and remote verification. |
 | Original Owner Request | 批准收口准入s16 调查为什么加载smapshot.me太慢 执行效率有严重问题 |
+| Follow-up | 赞成优先审计usecase再决定最小api设计 包括nxvm项目下的各app。统一 Lib Storage 连续读取路径批准。批准照此原则修复。还有 代码中十分存在类似的浪费已经读取和计算的资源导致的性能问题 我要你加入proposal作为下一个s任务统一审计 全体组件包括公共八组件都要审计。Direct 不是问题。 |
 | Similar-Issue Sweep | Compare snapshot.95 and review capture and restore media scans. |

@@ -208,6 +208,11 @@ lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,
         page = medium->pages[page_index];
         if (page != LIB_NULL) lib_memory_copy(cursor, page->bytes + page_offset, count);
         else {
+            while (count < byte_count && medium->pages[page_index + 1] == LIB_NULL) {
+                lib_size left = byte_count - count;
+                count += left < LIB_STORAGE_MEDIUM_PAGE_BYTES ? left : LIB_STORAGE_MEDIUM_PAGE_BYTES;
+                ++page_index;
+            }
             lib_status status = lib_storage_medium_read_base(medium, offset, cursor, count);
             if (status != LIB_STATUS_OK) return status;
         }
