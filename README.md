@@ -32,10 +32,10 @@ assets\binary\softpc32.exe
 SoftPC loads the adjacent `softpc.ini` and accepts no command-line arguments. Relative media
 paths in the INI are resolved from its directory.
 
-At the monitor prompt, enter `start`. The checked-in configuration attaches the
-bundled Windows 3.1 hard-disk image with `hard_disk_mode=overlay`, 16 MiB RAM,
-and `display=console`. Text appears in the Console; graphics open a separate
-window. Set `display=window` to use the window for both text and graphics.
+At the monitor prompt, enter `start`. See the [package INI](assets/binary/softpc.ini)
+for the current startup disk, access mode, memory size and display setting.
+With `display=window`, text and graphics share a window. With `display=console`,
+text appears in the Console and graphics open a separate window.
 
 ### Monitor and input
 
@@ -49,8 +49,8 @@ Enter `help` for the command list. Common operations are:
 | `stop` | Stop the machine. |
 | `save <file>` | Save a running or paused machine and leave it paused. |
 | `load <file>` | Load a snapshot before starting or after stopping; then use `resume`. |
-| `floppy insert <readonly\|direct\|overlay> <image>` | Insert drive A media while stopped or paused. |
-| `floppy eject` | Eject drive A media while stopped or paused. |
+| `floppy insert <readonly\|direct\|overlay> <image>` | Insert drive A media before start, while stopped or while paused. |
+| `floppy eject` | Eject drive A media before start, while stopped or while paused. |
 | `debug` | Enter the x86 debugger; machine access requires paused state. |
 | `exit` | Exit SoftPC. |
 
@@ -60,13 +60,15 @@ Ctrl+Alt+Del, Alt+Enter and Alt+Tab respectively to the guest. These are guest
 view hotkeys, not cooked monitor commands. See [Product UI](docs/design/UI.md)
 for state rules, debugger commands and window sizing behavior.
 
-Snapshots use the current machine-state format; compatibility with snapshots
-from older builds is not guaranteed. Keep the matching guest media available.
+[Loading a snapshot](docs/design/UI.md#snapshot-hardware) restores the saved
+hardware and disk access modes. A saved `direct` attachment can write to its
+base image even when the INI selects `overlay`.
 
 ### Media and devices
 
 `softpc.ini` selects memory, floppy/hard-disk images, independent attachment
-modes, display and optional serial/printer output files. The floppy drive exists
+modes, [Sound Blaster resources](docs/design/UI.md#sound-blaster-resources),
+display and optional serial/printer output files. The floppy drive exists
 even when no image is inserted. Boot order is A: then C:.
 
 | Media mode | Guest writes |
@@ -142,35 +144,10 @@ for cleanup ownership and the existing cleanup tool.
 
 ## Test
 
-Build the test targets, then run the background suite:
-
-```bat
-cmake --preset ninja-ccache-gcc-x86-release
-cmake --build --preset ninja-ccache-tests-x86
-ctest --preset ninja-ccache-test-x86
-```
-
-These presets include unit tests, repository gates and background integration tests, but **exclude
-native desktop and audio tests**. To include the latter, keep an interactive
-Windows desktop or RDP session connected with the required audio/MIDI devices
-available. The two native package tests run the build-tree candidate with an
-overlay disk fixture. They use the pinned headless-run v2.0.0 x64 supervisor:
-
-```bat
-cmake -P tools/Headless-Run.cmake
-```
-
-For offline use, pass `-DOFFLINE=absolute/path/to/headless-run.exe` before `-P`,
-or set `SOFTPC_HEADLESS_RUN` to a local copy. Both paths verify the same digest.
-Run the native suites separately:
-
-```bat
-ctest --test-dir build/.ninja/gcc-x86-release -L "desktop|native_audio" -j 1 --output-on-failure
-```
-
-A complete run requires the background and native suites. Native tests
-require their real host devices and session. The background
-suite alone is not a complete integration run.
+Follow the [qualification instructions](docs/design/CODING.md#qualification)
+for the cached Ninja build, background tests and serial desktop and audio
+tests. Full verification requires an interactive Windows session and working
+audio and MIDI devices.
 
 ## Source and documentation
 

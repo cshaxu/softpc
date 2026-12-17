@@ -1,8 +1,24 @@
 SoftPC Sound Blaster 2.0 (DSP 2.01, ISA, *PNPB001)
 Windows 98 legacy audio drivers for local Windows 9x use
 
-Back up the guest disk. Mount SB20W9X.IMG as a read-only floppy in A:.
-This is a data disk. Start Windows before installing.
+Back up the guest disk. No floppy image is supplied. Use a disk image
+editor to create a 1.44 MB FAT12 floppy image. Copy these files from
+this directory to the root of the image, keeping their names.
+
+  SB20.INF, MSSBLST.DRV, MSSBLST.VXD and MSOPL.DRV
+
+This INF requires the default Sound Blaster resources.
+  I/O 0220-022F and 0388-0389, IRQ 5, DMA 1. No high DMA channel.
+  If using other settings, set sb_port=220, sb_irq=5 and sb_dma=1 in
+  softpc.ini before launching SoftPC. Cold-start the guest with start.
+  Loading a snapshot restores its saved resources. Leave IRQ 7 available
+  if you also install the MPU-401 driver.
+
+Start Windows from the guest hard disk, then pause SoftPC. At the
+monitor, replace the example path below with your image path.
+
+  floppy insert readonly "sb20.img"
+  resume
 
 1. If Device Manager already lists the Sound Blaster (*PNPB001), update
    that device. Avoid creating a second instance.
@@ -12,9 +28,6 @@ This is a data disk. Start Windows before installing.
    If a resource conflict appears, resolve it before proceeding.
 4. Restart Windows. Check Device Manager and play a short PCM WAV file
    using Sound Recorder. Try 8-bit mono at 11025 Hz.
-
-SoftPC resources
-  I/O 0220-022F and 0388-0389, IRQ 5, DMA 1. No high DMA channel.
 
 The INF uses the Windows 98 WAVE.INF PNPB001 device registrations and
 copy list, with one SoftPC resource configuration and local disk paths.

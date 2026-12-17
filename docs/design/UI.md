@@ -23,19 +23,29 @@ For example, with 240, 7 and 3 use `SET BLASTER=A240 I7 D3 T3` in DOS.
 The DOS variable tells applications where to find the card. Changing
 it cannot move the virtual hardware. AdLib stays at 388h and the optional
 MPU at 330h. Avoid IRQ7 when the guest enables LPT interrupt delivery
-or assigns that line to a MIDI driver. `start` uses the INI hardware settings.
-`load` restores the saved RAM size, Sound Blaster resources and media
-(including their access modes). Keep the referenced base images available.
-The local display, audio and COM/LPT output settings still apply.
+or assigns that line to a MIDI driver.
+
+## Snapshot hardware
+
+SoftPC reads the adjacent INI at launch. `start` uses its virtual hardware
+settings. `load` selects the snapshot's RAM size, Sound Blaster resources,
+device state, media and access modes. Keep the matching base images at
+their saved paths. A saved `direct` attachment writes to its base image
+even if the INI specifies `overlay`. Older snapshot formats may not load.
+
+The local display, console controls and serial/printer output paths stay
+with the host. Restoring a snapshot cannot undo bytes already sent to a
+host file. After `load`, use `resume` to continue the saved guest. Use
+`stop` followed by `start` to return to the startup hardware.
 
 ## Monitor
 
-The monitor owns human-facing commands, not machine state. It presents a
-small fixed command set:
+The monitor accepts these commands.
 
-- `start`, `resume`, `pause`, `reset`, and `stop` request lifecycle changes;
-- `floppy insert <readonly|direct|overlay> <image>` and `floppy eject` swap configured drive-A media
-  while stopped or paused; and
+- `start`, `resume`, `pause`, `reset` and `stop` request lifecycle changes.
+- `save <file>` and `load <file>` capture and restore a machine snapshot.
+- `floppy insert <readonly|direct|overlay> <image>` and `floppy eject` change
+  drive A media before start, while stopped or while paused.
 - `help` and `exit` are local monitor commands.
 - `debug` enters the debugger CLI without changing machine state.
 
@@ -54,10 +64,10 @@ INI retains its separate configuration grammar.
 Commands enqueue requests and receive a published result. They never directly
 call a CPU, controller, BOP, or renderer function.
 
-Lifecycle commands have one stable-state matrix. `init` is the monitor before
-its first machine completion; it differs from `stopped` only in its local
-message. A rejected cell names every lifecycle command usable in that state,
-immediately returns to the prompt, and does not enqueue an intent.
+The table shows successful transitions and guidance for unavailable
+commands. `init` is the monitor state before the first machine completion.
+Rejected lifecycle commands list the available lifecycle actions and
+return to the prompt without enqueuing a request.
 
 | Command | init | stopped | paused | running |
 | --- | --- | --- | --- | --- |
@@ -66,6 +76,8 @@ immediately returns to the prompt, and does not enqueue an intent.
 | `resume` | not started | stopped | resume → running | already running |
 | `reset` | cold reset → paused | cold reset → paused | cold reset → paused | cold reset → paused |
 | `stop` | not started | already stopped | stop → stopped | stop → stopped |
+| `save <file>` | start first | start first | save → paused | save → paused |
+| `load <file>` | load → paused | load → paused | stop first | stop first |
 
 Machine ERROR is terminal, not stopped. The monitor retains its prompt and
 rejects lifecycle, media and snapshot commands with an instruction to exit and
@@ -286,7 +298,7 @@ Console handles/modes, or the product decision to exist.
 SoftPC creates either component with a copied table of registered host-hotkey
 chords and identifier strings. `kvm-base` provides only generic source-local
 matching. A matched chord is discarded as normal input and produces one copied
-`kvm_HOTKEY(identifier)` event at SoftPC's queue entry; lib does not interpret
+`KVM_EVENT_HOTKEY(identifier)` event at SoftPC's queue entry; lib does not interpret
 the identifier. Unmatched input is emitted as ordinary copied key/text/mouse
 events in keyboard order; mouse/close events do not wait behind keyboard prefixes. Matcher state is per component instance: keys
 are not merged across Window and VM Console. A record's modifier snapshot may
@@ -322,7 +334,7 @@ state and emits a source input reset, then begins filtering ordinary
 key/text/mouse output. The Session releases only guest keys it previously
 recorded from that source; withheld or consumed hotkey prefixes never become
 synthetic guest breaks. New frozen key transitions still pass through the
-source-local matcher, so a matched `kvm_HOTKEY` reaches SoftPC, while ordinary
+source-local matcher, so a matched `KVM_EVENT_HOTKEY` reaches SoftPC, while ordinary
 output is silently discarded and never buffered for resume.
 While paused, SoftPC
 accepts current-run hotkeys and monitor lines as product control input, but it
@@ -340,8 +352,8 @@ SoftPC's one input queue accepts both event families as distinct payloads in
 arrival order; its control thread is their sole consumer. No monitor line is
 mislabeled as a KVM event, and no KVM component parses monitor commands.
 
-For key events, the shared ABI carries a lib-defined `kvm_key`, optional
-physical scan code, neutral key flags (currently `kvm_KEY_FLAG_EXTENDED`),
+For key events, the shared ABI carries a lib-defined `base_key`, optional
+physical scan code, neutral key flags (currently `BASE_KEY_FLAG_EXTENDED`),
 generic Ctrl/Alt/Shift state, and make/break. It never carries a native
 virtual-key code or native control-state word. A platform adapter translates
 native input before emitting the event; SoftPC's private keyboard binding

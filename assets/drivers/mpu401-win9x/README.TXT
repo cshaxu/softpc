@@ -1,8 +1,21 @@
 SoftPC MPU-401 Compatible (ISA, *PNPB006)
 Windows 98 MIDI output driver for local Windows 9x use
 
-Back up the guest disk. Mount MPU401.IMG as a read-only floppy in A:.
-Start Windows. This is a data disk.
+Back up the guest disk. No floppy image is supplied. Use a disk image
+editor to create a 1.44 MB FAT12 floppy image. Copy these files from
+this directory to the root of the image, keeping their names.
+
+  MPU401.INF, MSMPU401.DRV and MSMPU401.VXD
+
+Sound Blaster PCM defaults to 220h, IRQ 5, DMA 1. If configured for
+IRQ 7, move it to IRQ 5 in SoftPC and the guest before installing this
+MPU-401 driver. Use a cold start to apply changed INI settings.
+
+Start Windows from the guest hard disk, then pause SoftPC. At the
+monitor, replace the example path below with your image path.
+
+  floppy insert readonly "mpu401.img"
+  resume
 
 1. If MPU-401 Compatible is already present, update that device.
    Otherwise open Control Panel > Add New Hardware and choose manual
@@ -14,7 +27,6 @@ Start Windows. This is a data disk.
    Multimedia > Audio (Me) or Multimedia > MIDI (98), select MPU-401
    Compatible for MIDI playback. Apply and play a .MID file.
 
-This device is separate from Sound Blaster PCM audio (220h, IRQ 5, DMA 1).
 The INF keeps the Windows 98 MIDI.INF MPU401 copy and registration
 sections, limits resources to SoftPC and omits legacy driver removal.
 The guest provides MMDEVLDR.VXD. Installation on Me is not boot-tested.
