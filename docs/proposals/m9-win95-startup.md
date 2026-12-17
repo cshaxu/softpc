@@ -11,4 +11,6 @@ Extend the [cold-start findings](../etc/evidence/softpc/m9-t106-s24-win95.md)
 to PIT0 time progression, visible count and IRQ delivery. Compare
 frozen reads, reload, outstanding interrupts, acknowledgement, elapsed
 phase and snapshot ownership before proposing a unified design.
+Compare private candidates against the fixed XP baseline and report
+the affected components, file sizes and remaining qualification work.
 Leave implementation subject to approval.
