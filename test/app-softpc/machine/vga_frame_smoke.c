@@ -3066,6 +3066,12 @@ static void verify_loaded_fonts(softpc_machine *machine)
                     assert(font[255u * FONT_MAX_HEIGHT + row] == (visible ? 1u + row : 0u));
                     assert(secondary_font[255u * FONT_MAX_HEIGHT + row] == (visible ? 33u + row : 0u));
                 }
+                set_sec_font_index(0u);
+                lib_memory_set(secondary_font, 0xcc, sizeof(secondary_font));
+                assert(softpc_machine_presentation_fonts(machine, font,
+                    secondary_font, &font_height, &attribute_font_select));
+                assert(lib_memory_compare(font, secondary_font, sizeof(font)) == 0);
+                set_sec_font_index(1u);
             }
             for (unsigned bank = 0; bank < 2u; ++bank)
                 for (row = 0; row < FONT_MAX_HEIGHT; ++row)

@@ -21,3 +21,17 @@ rejection at 33 without production, variable rows and independent outputs.
 An initial disposable test used an untagged union pointer as a frame kind.
 Use the public frame discriminator. Compile driver and fixture separately
 to avoid XP macro substitutions. No changes to graphics or invalidation.
+
+## P3 — identical VGA font banks
+
+Gather a bank once per frame for equal selectors and copy the padded
+output. Both buffers remain independently owned. No reuse across frames.
+Reset-machine comparisons against the linked original and independent
+expected bytes covered 8×8 selectors and heights 0–33 (2176 cases per
+CPU), guard bytes, metadata and changed glyphs. The permanent test
+poisons the secondary bank before collecting equal selectors.
+
+Height 16, one warmup then eight alternating 5000-call batches. Median
+µs per pair for identical selectors fell from 6.3909 to 3.4832 on SPC486
+and 6.1469 to 3.4103 on SPC386. Different selectors were 6.3615 to
+6.2925 and 6.3064 to 6.1306 respectively. Treat the latter as noise.

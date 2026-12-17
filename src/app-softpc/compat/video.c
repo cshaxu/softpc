@@ -99,7 +99,8 @@ int softpc_platform_presentation_fonts(lib_u8 *primary, lib_u8 *secondary,
        glyph may be copied beyond the fixed destination bank. Zero means the
        existing default height, not an unsupported font. */
     if (height == 0u) height = 16u;
-    for (bank = 0; bank < 2; ++bank) {
+    unsigned long banks = 1u + (indices[0] != indices[1]);
+    for (bank = 0; bank < banks; ++bank) {
         byte *source = EGA_planes + FONT_BASE_ADDR + (font_offsets[indices[bank]] << 2);
         lib_memory_set(fonts[bank], 0, 256u * FONT_MAX_HEIGHT);
         if (height > FONT_MAX_HEIGHT) continue;
@@ -111,6 +112,7 @@ int softpc_platform_presentation_fonts(lib_u8 *primary, lib_u8 *secondary,
             }
         }
     }
+    if (banks == 1u) lib_memory_copy(secondary, primary, 256u * FONT_MAX_HEIGHT);
     return 1;
 }
 
