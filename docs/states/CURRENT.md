@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T106 S13 is verified and awaits owner acceptance. See [evidence](../etc/evidence/softpc/m9-t106-s13-snapshot-hardware.md).
+M9 Td S29 [audit](../etc/evidence/softpc/m9-td-s29-documentation.md) is verified and awaits owner acceptance. Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
-M9 T106 [S12](../history/M9-T106-S12-quality.md) is closed through cbd0c054. The effective XP inventory is 630 sites and 3994 lines.
+M9 T106 [S13](../history/M9-T106-S13-snapshot-hardware.md) is accepted and closed at ddb4dba9. The x86 package passed 220 checks. The effective XP inventory is 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -28,23 +28,23 @@ M9 T106 [S12](../history/M9-T106-S12-quality.md) is closed through cbd0c054. The
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S13 Packet
+## M9 Td S29 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S12 and admitted S13 on the existing T106. |
-| Objective | Cold start uses configured hardware. Load uses archived RAM, sound resources and media. Keep output paths and UI local. |
-| Non-goals | Frozen components, guest data, INI rewrites, format changes and XP edits. |
-| Reference Baseline | cbd0c054. Existing 16 and 48 MiB SCPW images. |
-| Candidate Proposal | [Snapshot hardware](../proposals/m9-snapshot-hardware.md) |
-| Files And ABI Surface | App Machine, Compat and private archive contract, tests and design. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Negative controls, alternating loads and restart, cached x86 twice, all CTest classes and two publications. |
-| Expected Markers | Restored RAM and ports, pause and resume, original hashes, fresh PE and matching test names. |
-| Asset Needs | Existing Win95 and ME overlays. Coordinator owns build/load95 and build/quality-next, 2 GiB, 30 min/job and 5 min idle. |
-| Reporting Requirements | Complexity, path ownership, numstat, runtime probes and published hash. |
-| Stop Conditions | Guest mutation, changed wire layout or unexplained regression. |
-| Exit Criteria | Verified alternating loads, full regression, delivery, push and actual-change review. |
-| Original Owner Request | 好，收口S12，准入T106 S13。按照你的建议统一修复，start使用INI的虚拟硬件配置，load完全使用snapshot自己的虚拟硬件配置，宿主配置仍然使用INI。保持架构统一、代码极简、圈复杂度最低，用snapshot.95和snapshot.me交替加载验证，老规矩大五件套。 |
-| Similar-Issue Sweep | Trace all startup options through creation, reset, save, restore and teardown. |
+| Identifier Mode | Governance |
+| Admission And Approval | Owner accepted S13 and requested this parallel review. |
+| Objective | Audit repository documentation and propose prioritized remedies. |
+| Non-goals | Product, build, asset, rule or bulk documentation edits. |
+| Reference Baseline | ddb4dba9 |
+| Candidate Proposal | [Review and coverage ledger](../proposals/m9-documentation-audit.md) |
+| Files And ABI Surface | Documentation records only. No ABI changes. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md) and [documentation](../rules/DOCUMENT.md). |
+| Verification | Git inventory, local references, authority checks, reviewer reconciliation, documentation gate and residue check. |
+| Expected Markers | Reconciled coverage and reproducible findings with receivers. |
+| Asset Needs | No scratch directories, media or builds. In-memory checks only. |
+| Reporting Requirements | Coverage, limits, priority, recommendation and proof. |
+| Stop Conditions | Conflicting ownership or an implementation change. |
+| Exit Criteria | Linked report, verified records and remote review. |
+| Original Owner Request | 非常棒，测试成功，收口S13。接下来准入一个Td进行全仓库文档质量审计，采用多agent并行审计并给出整改意见。 |
+| Similar-Issue Sweep | Compare architecture, platform, status and link claims across all documentation families. |
