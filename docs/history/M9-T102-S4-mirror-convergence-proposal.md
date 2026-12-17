@@ -673,7 +673,7 @@ Round 131 [DSP activity](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-131-d
 derives DSP activity from the open PCM rate and writes
 the consumed cursor directly into the SCPS snapshot.
 
-Round 132 [Sound attachment](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-132-sb-attachment)
+Round 132 [Sound attachment](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-132-sound-attachment)
 omits the mandatory SB attachment byte from SCPT.
 Retain the optional MPU identity and pending reply.
 
@@ -714,7 +714,7 @@ restores the active disk transfer and advances to the next sector before an inli
 Round 143 [Queue cancellation](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-143-queue-cancellation)
 uses the correct units when cancelling the head and restores the XP initial inverse.
 
-Round 144 [WinME floppy change after reset](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-144-winme-floppy)
+Round 144 [WinME floppy change after reset](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-144-winme-floppy-change-after-reset)
 releases the previous FDC interrupt on acceptance of a complete command.
 
 Round 145 [Floppy programmed IO](../etc/evidence/softpc/m9-t102-s4-rounds.md#round-145-floppy-programmed-io)

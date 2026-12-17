@@ -32,8 +32,8 @@ time nor creates a second clock or changes original device/ROM/BOP behavior.
 - `softpc-win32-window-smoke` proves the actual Win32 endpoint still starts,
   paints and closes through the runtime lifecycle.
 - Serial CTest passed `18/18` on both x64 MinGW and x86 Clang.
-- `softpc-real-boot-smoke --floppy O:\assets\fdd.img --hdd
-  O:\assets\hdd1.img --overlay --windows-setup` reached the Windows Setup
+- `softpc-real-boot-smoke --floppy fdd.img --hdd
+  hdd1.img --overlay --windows-setup` reached the Windows Setup
   welcome screen on both widths after the change.
 
 The media runs are local overlay evidence only; no guest-media byte is a

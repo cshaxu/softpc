@@ -620,8 +620,8 @@ T98 S3 and S4 remain closed in [S3 history](../history/M9-T98-S3-shared-import.m
 - Win3.1 verified MIDI configuration is MPU330/IRQ7, SB220/IRQ5, all sixteen
   Mapper channels to MPU. [Product UI](../design/UI.md#windows-31-midi-playback)
   owns instructions. No FM or SB-MIDI capability was added.
-- Existing [TODO](TODO.md) items remain open. No unrelated debt is repaired or
-  removed by this investigation closure; current candidates are in [Queue](QUEUE.md).
+- Existing [TODO](../states/TODO.md) items remain open. No unrelated debt is repaired or
+  removed by this investigation closure; current candidates are in [Queue](../states/QUEUE.md).
 
 ## Recent M9 Closures
 

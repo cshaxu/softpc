@@ -37,6 +37,6 @@ frames through the runtime.
 - Freshly relinked `softpc-machine-smoke`, `softpc-dual-media-smoke` and
   `softpc-runtime-smoke` passed on x86 Clang and x64 MinGW.
 - Fresh serial CTest passed `18/18` on both host widths.
-- Fresh x86 and x64 `softpc-real-boot-smoke --floppy O:\assets\fdd.img
-  --hdd O:\assets\hdd1.img --overlay --windows-setup` runs reached the
+- Fresh x86 and x64 `softpc-real-boot-smoke --floppy fdd.img
+  --hdd hdd1.img --overlay --windows-setup` runs reached the
   Windows Setup Welcome screen without changing either guest image.

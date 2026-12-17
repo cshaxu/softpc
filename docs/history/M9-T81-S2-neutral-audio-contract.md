@@ -47,8 +47,8 @@ manifest lines reported separately from source.
   same 112-item route, with its final 12/12 independently rerun after a tool
   session ended while silent. No desktop-labelled test was run.
 - Both Release package targets built and refreshed
-  [softpc64.exe](/O:/repos.hobby/softpc/assets/binary/softpc64.exe) and
-  [softpc32.exe](/O:/repos.hobby/softpc/assets/binary/softpc32.exe).
+  `softpc64.exe` and
+  `softpc32.exe`.
 - Lib/test manifests, Types layout, component DAG, `git diff --check` and
   documentation governance pass.
 

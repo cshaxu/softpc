@@ -25,7 +25,7 @@ fault injection deterministic without weakening expected errors. Original CLI
 test bodies retain their content except the fixture type name.
 
 An immediate debug-close/paused-destroy race discovered in extra testing remains
-in the separate, unadmitted [terminal-wake proposal](../proposals/m9-common-machine-shutdown-wake.md).
+in the separate, unadmitted [terminal-wake proposal](M9-T75-terminal-wake-intake-proposal.md).
 S5 retains the original stop-completion teardown and does not claim that race
 fixed. This is an explicit follow-up, not a missing test-package migration.
 

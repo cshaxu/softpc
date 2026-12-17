@@ -2,7 +2,7 @@
 
 ## Defect
 
-The fixed output configuration referred to `O:\assets\hdd.img`, which is not
+The fixed output configuration referred to `hdd.img`, which is not
 present.  Both delivered launchers consequently failed before the monitor with
 `invalid argument or media`.
 
@@ -11,8 +11,8 @@ present.  Both delivered launchers consequently failed before the monitor with
 The fixed configuration now names the available and verified pair:
 
 ```ini
-floppy=O:\assets\fdd.img
-hard_disk=O:\assets\hdd1.img
+floppy=fdd.img
+hard_disk=hdd1.img
 media_mode=overlay
 ```
 

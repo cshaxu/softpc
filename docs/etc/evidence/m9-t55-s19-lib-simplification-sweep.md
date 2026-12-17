@@ -6,7 +6,7 @@ implementation seams: stale public create prose, storage status collapsing, and
 repeatable startup notifier selection.
 
 The associated admitted design is retained in
-[`M9-T55-S19-lib-simplification-sweep.md`](../../../history/M9-T55-S19-lib-simplification-sweep.md).
+[`M9-T55-S19-lib-simplification-sweep.md`](../../history/M9-T55-S19-lib-simplification-sweep.md).
 
 Verification records the focused notifier rejection proof, x64/x86 builds and
 full CTest, strict-library CTest, and manifest, dependency and documentation

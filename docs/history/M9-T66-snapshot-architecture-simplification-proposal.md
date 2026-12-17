@@ -59,14 +59,14 @@ Lib/Common 被允许纳入本次审计，不代表其 API 或生产代码已获�
 
 ### A1：寄存器复制保持在镜像（保留决定）
 
-[c_reg.c](../../src/mvdm/softpc.new/base/ccpu386/c_reg.c) 的新增 capture/restore
+[c_reg.c](https://github.com/cshaxu/softpc/blob/0196a3d1684bdc0ed1825f4ca2568a67adedd25a/src/mvdm/softpc.new/base/ccpu386/c_reg.c) 的新增 capture/restore
 虽然只组合既有 `c_get*`/`c_set*`，但它描述的是 CPU 架构与隐藏段状态的完整恢复
 顺序。它目前位于状态所有者旁，不需要 Compat 学习该顺序或引入一组跨层 accessor
 ABI。按优先级 1/2，这 68 行镜像 diff 保留；不为优先级 3 的数字收益外移。
 
 ### A2：删掉快照复制的 Graphics Controller 分派
 
-[vga_prts.c](../../src/mvdm/softpc.new/base/video/vga_prts.c) 的
+[vga_prts.c](https://github.com/cshaxu/softpc/blob/0196a3d1684bdc0ed1825f4ca2568a67adedd25a/src/mvdm/softpc.new/base/video/vga_prts.c) 的
 `snapshot_write_graphics()` 另列九项 switch；原始 `vga_gc_outw()` 已按原表分派。
 候选改为复用该入口，预计净减 15–18 行。必须验证初始化后的 handler 表、
 动态 bit-mask handler 和全部四种写模式，不能仅凭名称宣布等价。
@@ -74,7 +74,7 @@ P9 的 V7 enable latch、真实掩码、零寄存器派生状态初始化是必�
 
 ### A3：PIT 同一状态解码只保留一份
 
-[timer.c](../../src/mvdm/softpc.new/base/system/timer.c) 为 current/prior/gate
+[timer.c](https://github.com/cshaxu/softpc/blob/0196a3d1684bdc0ed1825f4ca2568a67adedd25a/src/mvdm/softpc.new/base/system/timer.c) 为 current/prior/gate
 状态分别恢复，后两者创建临时 COUNTER_UNIT 只取函数指针。
 候选改为一个有校验的状态 ID 解码，各字段直接赋值，预计净减 15–30 行。
 原函数指针属于原始内部状态，仍留镜像；wait-action 与 gate-action 的合法集合
@@ -82,9 +82,9 @@ P9 的 V7 enable latch、真实掩码、零寄存器派生状态初始化是必�
 
 ### A4：无行为残留清理
 
-[com.c](../../src/mvdm/softpc.new/base/comms/com.c) 的新增重复 recv_char /
+[com.c](https://github.com/cshaxu/softpc/blob/0196a3d1684bdc0ed1825f4ca2568a67adedd25a/src/mvdm/softpc.new/base/comms/com.c) 的新增重复 recv_char /
 do_wait_on_send 声明、timer.c 新增无关空行，以及
-[Compat video.c](../../src/compat/video.c) 未使用的 Currently_emulated_video_mode
+[Compat video.c](https://github.com/cshaxu/softpc/blob/0196a3d1684bdc0ed1825f4ca2568a67adedd25a/src/compat/video.c) 未使用的 Currently_emulated_video_mode
 声明可清理。保留必须早于首次引用的声明；只恢复本次新增差异，不格式化原始周边。
 验收：预处理/双宽度编译、原始 diff；按调用点扫描同类残留。
 
@@ -97,30 +97,30 @@ c_main 续执行位置、TLB、FPU、quick-event 链表、DOS 鼠标驱动等私
 
 ### B1：archive 读/写字段顺序保持直接表达（保留决定）
 
-[CCPU archive](../../src/compat/ccpu/archive.c) 与设备 archive 的直接读/写字段序列
+[CCPU archive](https://github.com/cshaxu/softpc/blob/0196a3d1684bdc0ed1825f4ca2568a67adedd25a/src/compat/ccpu/archive.c) 与设备 archive 的直接读/写字段序列
 就是固定二进制格式的可审计定义。为消除文字重复而建立 descriptor、union 或通用
 serializer，会添加格式解释层和方向相关的失败路径，优先级 1/2 不成立。保持直接
 表达，不纳入 T66 实施。
 
 ### B2：操作临时数据归局部作用域
 
-[VM driver](../../src/vm/driver.c) 的 `captured_image` 初审后确认必须保留：首次
+[VM driver](https://github.com/cshaxu/softpc/blob/0196a3d1684bdc0ed1825f4ca2568a67adedd25a/src/vm/driver.c) 的 `captured_image` 初审后确认必须保留：首次
 save 之后，它是 PAUSED VM 可再次写出的稳定 checkpoint；`staged_image` 同样跨越
 load 请求与 executor 恢复。两者都不是可安全局部化的数据，不能为减字段破坏
 已验收的 paused-save/load 语义。
 
-[snapshot](../../src/vm/snapshot.c) 的 entry 副本则没有生产读取，运行路径始终使用
+[snapshot](https://github.com/cshaxu/softpc/blob/0196a3d1684bdc0ed1825f4ca2568a67adedd25a/src/vm/snapshot.c) 的 entry 副本则没有生产读取，运行路径始终使用
 callback entry 和 snapshot image 内的 entry。S3 只删除这一份无用副本，并修正只验证
 该副本的测试。收益很小但所有权事实更直接；不改 transaction、等待或 image lifetime。
 
 ### C1：Common 同步请求收敛及发布顺序
 
-Owner 已将本项转入独立 [Common 同步请求任务](m9-common-machine-request-simplification.md)。
+Owner 已将本项转入独立 [Common 同步请求任务](M9-T65-common-machine-request-order.md)。
 本候选不再实施该 Common 改动；发布、请求槽及验收由该 proposal 唯一维护。
 
 ### C2：VM 快照收尾失败处理
 
-[VM driver](../../src/vm/driver.c) 还忽略 snapshot_finish 的失败返回；应纳入已有
+[VM driver](https://github.com/cshaxu/softpc/blob/0196a3d1684bdc0ed1825f4ca2568a67adedd25a/src/vm/driver.c) 还忽略 snapshot_finish 的失败返回；应纳入已有
 操作/执行终止路径，明确已发完成与后续时钟恢复失败的关系，不新增旁路通知。
 本项仍由本候选负责，不属于独立 Common 任务。Common 不判断内部安全点，
 VM 仍负责安全点与一秒期限。改动规模和净减需独立设计，不以删除必要等待/

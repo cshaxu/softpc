@@ -131,7 +131,7 @@ is position 41, base/ccpu386/c-files; dependency reads do not advance that front
 ## P2 per-file text counts
 
 Owner requests counts for every file in the remaining list. The
-[121-file table](m9-t100-s4-real-diff-files.md#difference-counting-convention)
+[121-file table](m9-t100-s4-real-diff-files.md#counting-convention)
 now includes zero-context Git Myers hunk counts and XP-relative added/deleted
 lines: 15,778 hunks, +24,764/-24,069, 48,833 added+deleted lines. All frozen raw
 hashes match. Excluded bodies are omitted without their own entries; line

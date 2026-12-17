@@ -66,8 +66,8 @@ within the estimate.
 
 | Package | Bytes | SHA256 |
 | --- | ---: | --- |
-| [softpc32.exe](/O:/repos.hobby/softpc/assets/binary/softpc32.exe) | 3693615 | 7EB6969914802C16D073B30AE35E01F331DE84A6E7152271723A117C9F632E8A |
-| [softpc64.exe](/O:/repos.hobby/softpc/assets/binary/softpc64.exe) | 3080018 | 4E4FCE8922991E362CB193CDE9DB0E38C8F4267E4A74A71D10635A17579B518B |
+| `softpc32.exe` | 3693615 | 7EB6969914802C16D073B30AE35E01F331DE84A6E7152271723A117C9F632E8A |
+| `softpc64.exe` | 3080018 | 4E4FCE8922991E362CB193CDE9DB0E38C8F4267E4A74A71D10635A17579B518B |
 
 The files are rebuilt deliverables, but their current product link graph has
 no Audio consumer until S5, so their byte sizes/hashes do not yet demonstrate

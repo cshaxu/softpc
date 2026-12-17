@@ -38,7 +38,7 @@ data or build output is a repository dependency.
 
 With a clean worktree, the serial CTest suites again passed 18 of 18 on both
 the x64 MinGW build and x86 Clang build.  `softpc-real-boot-smoke` then used
-`O:\assets\fdd.img` and `O:\assets\hdd1.img` in overlay mode on both widths;
+`fdd.img` and `hdd1.img` in overlay mode on both widths;
 each run reached the original Windows Setup Welcome screen.
 
 ## Clean Build Reliability

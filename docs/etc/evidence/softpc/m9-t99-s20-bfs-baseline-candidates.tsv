@@ -13,7 +13,7 @@ base/system/rom.c	784	if	!defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) 
 base/video/cga.c	4	if	!defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	288	107	1267	deferred_coupled_or_review
 base/video/ega_vide.c	677	if	!(defined(NTVDM) && defined(X86GFX)) || defined(ARCX86)	2	624	625	deferred_coupled_or_review
 base/video/ega_vide.c	2238	if	!defined(NTVDM) || ( defined(NTVDM) && !defined(X86GFX) ) || defined(ARCX86)	8	1709	1720	deferred_coupled_or_review
-base/video/gfx_updt.c	3746	if	!defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	/* remove uneeded code */	27	3673	3770	deferred_coupled_or_review
-base/video/gfx_updt.c	3889	if	!defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	/* remove unneeded code */	12	3804	3820	deferred_coupled_or_review
+base/video/gfx_updt.c	3746	if	"!defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	/* remove uneeded code */"	27	3673	3770	deferred_coupled_or_review
+base/video/gfx_updt.c	3889	if	"!defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	/* remove unneeded code */"	12	3804	3820	deferred_coupled_or_review
 base/video/vga_prts.c	2460	ifndef	NEC_98	16	2406	2468	nested_parent_review
 base/ccpu386/c_main.c	4870	ifdef	NTVDM	3	4699	4710	existing_local_override_review

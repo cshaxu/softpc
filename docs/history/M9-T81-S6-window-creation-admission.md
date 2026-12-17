@@ -44,8 +44,8 @@ helper, state flag, callback or plan variant was needed.
 
 | Package | SHA256 |
 | --- | --- |
-| [softpc32.exe](/O:/repos.hobby/softpc/assets/binary/softpc32.exe) | EF3110FCEBA20F7A267E1712324CCB517A87410A9810D414C1994D9B999A5D5F |
-| [softpc64.exe](/O:/repos.hobby/softpc/assets/binary/softpc64.exe) | 40B8C3D964442773B0BB491EA78A780834CE4FC22FC41FD88A15BB0B9E8CA8D9 |
+| `softpc32.exe` | EF3110FCEBA20F7A267E1712324CCB517A87410A9810D414C1994D9B999A5D5F |
+| `softpc64.exe` | 40B8C3D964442773B0BB491EA78A780834CE4FC22FC41FD88A15BB0B9E8CA8D9 |
 
 Coordinator review of `37562abb` confirms that the one production condition is
 the sole `CREATE_WINDOW` emitter, matches the admitted invariant, preserves

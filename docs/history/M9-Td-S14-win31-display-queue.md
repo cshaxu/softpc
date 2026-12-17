@@ -9,7 +9,7 @@
 Baseline: `e0c9ae3`, T58 closed. P1 `f41d8a5` was committed and pushed.
 The reviewer inspected its actual proposal and Queue/TODO diff.
 
-- The [proposal](../proposals/m9-win31-display-roundtrip.md) preserves the
+- The [proposal](M9-T69-display-roundtrip-proposal.md) preserves the
   Win3.1 MS-DOS prompt fullscreen -> CAF -> Window -> Alt+Enter -> fullscreen
   -> CLS stale-content reproduction, with ordinary DOS CLS as a passing control.
 - Root cause remains unknown; future investigation must locate the first

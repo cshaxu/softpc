@@ -17,7 +17,7 @@ an import authority.
 
 S1 changed documentation only. It did not modify shared production/test code,
 Audio, App, Core, Compat, VM, package configuration or media. The retained
-[proposal](../proposals/m9-nxvm-shared-corpus-import.md) contains the frozen
+[proposal](M9-T82-nxvm-shared-corpus-import-proposal.md) contains the frozen
 ledger, path classifications and initial import sequence.
 
 The owner subsequently clarified that S2 is one dependency-closed full

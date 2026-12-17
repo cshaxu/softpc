@@ -672,7 +672,7 @@ Machine destruction hang. Attached x64 stacks show the caller joining while
 the worker waits at its outer command event. S5 retains the original mixed
 test's stop-completion barrier before disposal; it does not fix that runtime
 interleaving. The unadmitted
-[terminal-wake candidate](../proposals/m9-common-machine-shutdown-wake.md) owns the evidence
+[terminal-wake candidate](M9-T75-terminal-wake-intake-proposal.md) owns the evidence
 and proposed deterministic proof. Existing neutral active/paused shutdown
 assertions were not removed. Initial x86 also reported a manifest mismatch
 because temporary diagnostic logging was inserted while that run was finishing;

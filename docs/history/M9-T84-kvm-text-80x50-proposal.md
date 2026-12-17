@@ -695,7 +695,7 @@ regression attribution, not admission to change the original CPU algorithm.
 ### Bounded text capacity implementation
 
 Baseline: `9fbf7369`; owner request and frozen coverage ledger are in the
-[proposal](../proposals/m9-kvm-text-80x50.md). This is S1 evidence, not T closure.
+[proposal](#request-and-admitted-design). This is S1 evidence, not T closure.
 
 ### Actual implementation and ownership
 

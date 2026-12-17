@@ -47,8 +47,8 @@ file under `core/softpc.new` changed.
 
 | Package | SHA256 |
 | --- | --- |
-| [softpc32.exe](/O:/repos.hobby/softpc/assets/binary/softpc32.exe) | 8C4310DC282BFD59FD0A05BF74DD7B855A742F526BD84F9B598BF0BBFD542F4F |
-| [softpc64.exe](/O:/repos.hobby/softpc/assets/binary/softpc64.exe) | 3DC205F11FD4F8FC6A9B42D1413A0F1AB96C0A1FF8FA39ECA3D92DD562AAD6A3 |
+| `softpc32.exe` | 8C4310DC282BFD59FD0A05BF74DD7B855A742F526BD84F9B598BF0BBFD542F4F |
+| `softpc64.exe` | 3DC205F11FD4F8FC6A9B42D1413A0F1AB96C0A1FF8FA39ECA3D92DD562AAD6A3 |
 
 S5 implementation is ready for the owner's bounded audible DOS/Win3.x PC
 Speaker check. T81 remains open until that acceptance and its separate

@@ -2,7 +2,7 @@
 
 This identifier record preserves the task-step identity used by the active-task
 governance gate.  The complete contemporaneous implementation narrative is in
-[M9-T63-machine-snapshots.md](M9-T63-machine-snapshots.md#M9-T63-S10-complete-fddhdd-overlay-snapshots).
+[M9-T63-machine-snapshots.md](M9-T63-machine-snapshots.md#m9-t63-s10-complete-fddhdd-overlay-snapshots).
 
 S10 added fixed-slot FDD/HDD overlay payload archive and restore without
 copying DIRECT or READONLY media.  It passed focused x86/x64 snapshot tests and

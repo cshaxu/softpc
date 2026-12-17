@@ -55,8 +55,8 @@ mode registry, compatibility flag or alternate attach route.
 - `Verify-DocumentationGovernance.cmake`, diff whitespace check, and search
   for production `media_mode` consumers passed.
 - x64 and x86 package presets refreshed
-  [softpc64.exe](/O:/repos.hobby/softpc/assets/binary/softpc64.exe) and
-  [softpc32.exe](/O:/repos.hobby/softpc/assets/binary/softpc32.exe).
+  `softpc64.exe` and
+  `softpc32.exe`.
 
 S1 is closed. T67 remains open for explicit transactional floppy insertion in
 S2.
