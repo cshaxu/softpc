@@ -1,6 +1,6 @@
 # M9 T106 S19 P1 — remaining repeated work
 
-At 4e817219, review [U1 through U7](../../../proposals/m9-reuse-followup.md)
+At 4e817219, review [U1 through U7](../../../history/M9-T106-S19-reuse-proposal.md)
 under one [packet](../../../states/CURRENT.md). Parallel reviews covered
 U1–2, U3–4, U5–6 and U7. The coordinator cross-checked source, tests,
 archive structure and cost. Earlier evidence is identified as

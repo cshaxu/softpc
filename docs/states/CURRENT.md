@@ -2,11 +2,12 @@
 
 ## Current Work
 
-M9 T106 S19 [P2–P5](../etc/evidence/softpc/m9-t106-s19-results.md) delivered after the [P1 audit](../etc/evidence/softpc/m9-t106-s19-audit.md). S19 awaits owner acceptance. T106 remains open.
+No implementation subtask is active.
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
-[S18](../history/M9-T106-S18-reuse.md) accepted and closed at 4e817219. S19 passed 223 cases and both x86 publications. Shared packages frozen again. XP inventory 630 sites and 3994 lines.
+[S19](../history/M9-T106-S19-reuse.md) accepted and closed at 5c9208a6. All 223 cases passed and both x86 publications matched. Shared packages frozen. XP inventory 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -31,24 +32,3 @@ M9 T106 S19 [P2–P5](../etc/evidence/softpc/m9-t106-s19-results.md) delivered a
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
-
-## M9 T106 S19 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner approved P2–P5 after P1. Parallel isolation, sequential adoption. Shared packages thawed only for these changes. |
-| Objective | Validate U1 text, U2 fonts, U3 pressure and U7 search. Adopt only measured, correct improvements. |
-| Non-goals | No unrelated ABI, guest, configuration, mirror or external repository changes. |
-| Reference Baseline | 3208764a |
-| Candidate Proposal | [Remaining repeated work](../proposals/m9-reuse-followup.md) |
-| Files And ABI Surface | Machine, Compat, shared debug or audio contracts where needed, owner tests, manifests and x86 release. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Consumer and ownership traces, controls, cached x86 build, all CTest labels, two publications and documentation checks. |
-| Expected Markers | Isolated performance and correctness evidence per decision. Full passing inventory and matching candidate hashes. |
-| Asset Needs | Coordinator owns build/t106-s19 logs, exit codes and probes. 1 GiB, 20 min per job, 5 min idle. |
-| Reporting Requirements | Evidence strength, work bounds, tradeoffs and tests per question. |
-| Stop Conditions | Stop affected probe on ownership conflict or user data risk. |
-| Exit Criteria | Four dispositions, full final qualification, clean residue, push and remote verification. |
-| Original Owner Request | 好，收口S18，准入S19，采用多agent最大化并行审计这七组疑点，先不实施，给我出一个完整汇报。公共八组件仅限本次整改解冻，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。追加：好，批准S19追加P2至P5，按照你的建议依次执行，公共八组件仅限本次整改解冻。先隔离实测，确认有性能收益且不影响正确性后再实施，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。多agent并行执行 |
-| Similar-Issue Sweep | Include adjacent consumers, retries, independent owners and side effects in each group. |
