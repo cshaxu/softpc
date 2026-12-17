@@ -2,13 +2,13 @@
 
 ## Current Work
 
-M9 T106 S22 P1 awaits owner acceptance. T106 remains open.
+M9 T106 S23 is evaluating measured guest bottlenecks. T106 remains open.
 
 ## Current Technical Baseline
 
 [S21](../history/M9-T106-S21-debug-transfers.md) accepted at 9f4d22cd.
-[S22 results](../etc/evidence/softpc/m9-t106-s22-guest-profile.md) cover measurement only.
-Shared components stay frozen. XP inventory 630 sites and 3994 lines.
+[S22](../history/M9-T106-S22-guest-profile.md) accepted at 7eed3f51.
+Shared scope limited to digest evaluation. XP inventory 633 sites and 4011 lines.
 
 ## Recent M9 Closures
 
@@ -34,23 +34,23 @@ Shared components stay frozen. XP inventory 630 sites and 3994 lines.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S22 Packet
+## M9 T106 S23 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S21 and admitted parallel measurement only. |
-| Objective | Attribute time in Windows 95 and Me startup, file copies, folder opening and repaint. |
-| Non-goals | No production changes, publication, guest source writes, user input capture or desktop automation. |
-| Reference Baseline | 9f4d22cd |
-| Candidate Proposal | [Profile Windows workloads](../proposals/m9-guest-profile.md) |
-| Files And ABI Surface | Documentation and disposable probes only. No ABI changes. |
+| Admission And Approval | Owner accepted S22 and approved P1 through P5 in order with parallel research. |
+| Objective | Reduce real guest time under matched conditions with preserved semantics. |
+| Non-goals | No guest edits in user media, UI automation, unrelated optimizations or speculative merges. |
+| Reference Baseline | 7eed3f51 |
+| Candidate Proposal | [Guest throughput](../proposals/m9-guest-throughput.md) |
+| Files And ABI Surface | CCPU memory, execution and floating point, digest path and owner tests. No ABI changes. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Repeat timed workloads with checked guest milestones, separate diagnostic samples and review documentation gates. |
-| Expected Markers | Per-system results, variability, coverage limits and bottleneck ranking. |
-| Asset Needs | Coordinator owns build/t106-s22, private images, guest probes, captures, logs and exit files. 8 GiB, 60 min per job, 10 min idle. |
-| Reporting Requirements | Real guest times, hot paths, confidence and proposed next experiments. |
-| Stop Conditions | Exclude incomplete operations and interrupted trials. Keep user media untouched. |
-| Exit Criteria | Evidence reviewed, documentation checks, clean residue and remote verification. |
-| Original Owner Request | 好，验收通过，收口S21，准入S22，采用多agent并行调查Windows 95和ME真实使用场景的性能瓶颈，先实测分析，给我完整汇报和优化建议，暂不实施。 |
-| Similar-Issue Sweep | Distinguish guest CPU, address translation, disk, graphics, host and fixed waits. |
+| Verification | Isolated paired trials on both profiles, focused correctness and large five. |
+| Expected Markers | Checked milestones, unchanged data and repeatable end-to-end gains for any implementation. |
+| Asset Needs | Coordinator owns build/t106-s23 including private images, probes, logs and exit records. 10 GiB, 120 min per job, 10 min idle. |
+| Reporting Requirements | Samples, correctness limits, architecture, complexity, XP delta and qualification. |
+| Stop Conditions | Reject uncertain gains, regressions and unproven equivalence. Exclude interrupted trials. |
+| Exit Criteria | Five dispositions, review, full qualification, residue check and verified push. |
+| Original Owner Request | 好，验收通过，收口S22，准入S23，按照你的建议依次执行P1至P5，从DWORD物理内存访问开始。采用多agent并行预研，主会话负责复核、验证和合入。先隔离实测，确认有真实客体性能收益且不影响正确性后再实施，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。如果没有明确收益，就不要合入，只写好证据。 |
+| Similar-Issue Sweep | Check paired reads and writes, page and device boundaries, exceptional arithmetic and both media. |

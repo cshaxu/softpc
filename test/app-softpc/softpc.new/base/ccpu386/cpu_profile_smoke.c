@@ -245,6 +245,7 @@ static void tlb_archive_slots(softpc_machine *machine)
 extern IU8 phy_r8(IU32 address);
 extern IU16 phy_r16(IU32 address);
 extern IU32 phy_r32(IU32 address);
+extern void phy_w32(IU32 address, IU32 value);
 
 static void physical_ram_tail(softpc_machine *machine)
 {
@@ -268,6 +269,10 @@ static void physical_ram_tail(softpc_machine *machine)
             width == 2 ? phy_r16(address) : phy_r32(address);
         CHECK(value == expected);
     }
+    phy_w32(length - 4, 0x44332211u);
+    CHECK(phy_r16(length - 4) == 0x2211 && phy_r16(length - 2) == 0x4433);
+    phy_w32(length - 3, 0x88776655u);
+    CHECK(phy_r32(length - 3) == 0xfefe6655u && phy_r8(length - 1) == 0x44);
     CHECK(phy_r8(length) == 0xfeu);
     CHECK(phy_r16(length) == 0xfefeu);
     CHECK(phy_r32(length) == 0xfefefefeul);
@@ -534,6 +539,7 @@ int main(void)
 {
     softpc_machine_options options = { "cpu-profile.img", NULL };
     softpc_machine *machine = NULL;
+    options.memory_bytes = 16u * 1024u * 1024u + 113u;
     softpc_test_write_idle_sector(options.floppy_path);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
