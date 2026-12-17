@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S27 measures and improves build and verification efficiency.
+M9 T106 S27 P6 reports [qualification results](../etc/evidence/softpc/m9-t106-s27-qualification.md) for owner review. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -13,7 +13,7 @@ M9 T106 S27 measures and improves build and verification efficiency.
 [S25](../history/M9-T106-S25-pit.md) accepted at 97253c2f.
 [S26](../history/M9-T106-S26-me.md) accepted and closed through 3762a972.
 
-Shared components remain frozen except the approved Types layout verification scope. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. P2 has 652 sites and 4089 lines.
+Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. P2 has 652 sites and 4089 lines.
 
 ## Recent M9 Closures
 
