@@ -101,3 +101,4 @@ endif()
 # Remove only files created by this test, never an arbitrary caller directory.
 file(REMOVE "${PROBE_ROOT}/machine/probe.c" "${PROBE_ROOT}/CMakeLists.txt"
     "${PROBE_ROOT}/MANIFEST.sha256")
+reject("#include \"lib/types/scalar.h\"" "" "Private dependency")

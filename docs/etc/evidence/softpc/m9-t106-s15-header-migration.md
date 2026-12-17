@@ -47,3 +47,15 @@ integration registrations and linked owner fixtures instead.
 All nine focused cases passed including desktop and both real PCM tests.
 Integration positive and private header and implementation negatives
 passed on recheck with the manifest. Remaining App sites 147.
+
+## P3 Emulator, x86-debug and x86-ibmpc
+
+Reviewed in that order. The P1 signature changes left zero private
+imports for each provider. No new interface, C/H line, file or complexity
+delta at this step. Each verifier now has a private Types negative.
+Tests use the provider's dependency graph across package boundaries too.
+The first 45-case run exposed a legitimate UI test dependency on Base:
+composition_smoke drives input through a real Base task. Made its test
+link direct and recorded the Base edge in the test graph only.
+44 other cases passed. All seven boundary, manifest and UI composition
+cases passed on rerun. No production graph change. App inventory 147.
