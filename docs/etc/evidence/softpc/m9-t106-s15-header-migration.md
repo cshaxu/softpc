@@ -246,3 +246,55 @@ in assets/binary and O:/assets/softpc-win95 matched the candidate
 timestamp and SHA-256.
 
 `2cd3689edab67cc1ffaa0ee05cc03f8eae81c18577d3e0787bf4529d6fac4621`
+
+## P6 literal preprocessing and implementation ownership
+
+Base 5dd160b6. Only the x86 repository gate and its existing negative
+suite changed, apart from records and the required package. The production,
+template, shared component and test trees have identical Git contents.
+No XP projection or ledger input changed. The P5 effective 630 points
+and 3994 lines therefore remain unchanged.
+
+### Controls and self-review
+
+1. Replayed the Machine debug.c GCC command before -o using -E -H -x c -
+   with normal, block-comment, LF continuation and CRLF continuation
+   spellings of compat/snapshot_stream.h. All four returned zero and
+   selected that private header. P5 rejected only the normal spelling.
+   P6 rejects all four in a relocated fixture using the same search order.
+2. GCC entered host/src/nt_sound.c from Machine and failed later on
+   dependencies. P5 accepted the include. P6 rejects it on ownership,
+   independent of the exemption for original header names. The legitimate
+   mirror nt_graph.h and the commented Compat platform interface passed.
+3. The gate splices physical lines before replacing comments. It keeps
+   quoted tokens intact. Fixtures cover escaped quotes, comment markers
+   inside strings, a block with a false directive, a continued line
+   comment and a legitimate white-box include.
+4. Source ownership and dependencies are unchanged. The existing queue
+   and sound owner tests still include quick_ev.c and nt_sound.c directly.
+   No header alias or extra exemption was needed.
+5. No executable C or test C changes, hence zero C complexity change or
+   new guest workload. Only the repository scan normalizes each cached
+   source text once. No guest performance claim.
+6. Gate +10/-1 and controls +22/-0. With P5 decision counting the JS
+   goes from 39 to 41 and CMake controls from two to three. One rejection,
+   one token selection and one table loop cover the added cases.
+7. Reused the existing resolver, fixture runner, cached build and case
+   inventory. The approved small delivery covers all units and checks.
+   Full integration remains part of numeric task closure.
+
+The first CTest run caught Windows text conversion in the new CRLF
+fixture. Its bytes were CR CR LF. Changed only the test to use explicit
+NEWLINE_STYLE, inspected LF and CRLF bytes and reran the negative suite.
+Both real queue and sound white-box tests passed unchanged.
+
+### P6 small delivery
+
+Two full cached x86 builds refreshed the timestamp. The prior EXE was
+rejected. All 186 unit tests and 18 checks passed first time. After
+the fixture-only fix the remaining check passed in CTest (29.87 s).
+The combined 205 names exactly matched the unit and checks inventory.
+No integration run in this delivery. Both publications matched the
+package timestamp and SHA-256.
+
+`30d5e065b8881cc17f91ab51cbed31c77853cf967de57a5822532332a754738c`

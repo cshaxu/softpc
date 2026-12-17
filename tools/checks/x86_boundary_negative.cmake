@@ -25,7 +25,28 @@ file(WRITE "${fixture}/test/app-softpc/compat/platform_failure_smoke.c" "#includ
 set(roots "-I${fixture}/src/app-softpc/compat -I${fixture}/src/app-softpc/softpc.new/base/inc -I${fixture}/src/app-softpc")
 file(WRITE "${fixture}/compile_commands.json"
     "[{\"directory\":\"${fixture}\",\"file\":\"src/app-softpc/machine/shadow.c\",\"command\":\"cc ${roots}\"}]")
+file(WRITE "${fixture}/src/app-softpc/softpc.new/host/src/nt_sound.c" "/* mirror */\n")
+file(WRITE "${fixture}/test/app-softpc/softpc.new/host/src/sound_state_smoke.c"
+    "#include \"softpc.new/host/src/nt_sound.c\"\n")
+file(APPEND "${fixture}/src/app-softpc/machine/legal.c" [=[
+const char *s = "\"/* // #include <compat/device.h>";
+/*
+#include "compat/device.h"
+*/
+// continued comment \
+#include "compat/device.h"
+#include /* device */ "compat/platform_interface.h"
+#include "softpc.new/host/inc/nt_graph.h"
+]=])
 check_fixture(x86_boundary "${fixture}" pass)
+set(probe "${fixture}/src/app-softpc/machine/probe.c")
+file(WRITE "${probe}" "#include /* device */ \"compat/device.h\"\n")
+check_fixture(x86_boundary "${fixture}" "compat/device[.]h")
+foreach(ending IN ITEMS LF CRLF)
+    file(CONFIGURE OUTPUT "${probe}" CONTENT "#include \\\n \"compat/device.h\"\n" NEWLINE_STYLE ${ending})
+    check_fixture(x86_boundary "${fixture}" "compat/device[.]h")
+endforeach()
+file(REMOVE "${probe}")
 foreach(header IN ITEMS device.h ../../../compat/device.h)
     file(WRITE "${fixture}/src/app-softpc/machine/shadow.c" "#include <${header}>\n")
     check_fixture(x86_boundary "${fixture}" "x86 boundary")
@@ -47,6 +68,7 @@ foreach(pair IN ITEMS
     "app-softpc/machine/probe.c|../compat/device.h"
     "app-softpc/machine/probe.c|App-SoftPC\\Compat\\device.h"
     "app-softpc/machine/probe.c|compat/backend.c"
+    "app-softpc/machine/probe.c|softpc.new/host/src/nt_sound.c"
     "app-softpc/machine/probe.c|lib/types/test_interface.h"
     "app-softpc/compat/probe.c|machine/machine_interface.h"
     "app-softpc/product/probe.c|compat/platform_interface.h"

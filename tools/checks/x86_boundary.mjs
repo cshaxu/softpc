@@ -48,6 +48,7 @@ function owner(file) {
 
 function allowed(file, token, target) {
     const from = owner(file), to = owner(target);
+    if (from !== to && target.endsWith('.c')) return false;
     const test = file.startsWith('test/');
     const dependency = target.slice(4);
     if (target.startsWith('test/lib/'))
@@ -81,11 +82,19 @@ function allowed(file, token, target) {
     }
 }
 
+// C splices physical lines before replacing comments with whitespace.
+// Preserve quoted tokens, including escaped quotes and comment-like text.
+function logicalSource(text) {
+    return text.replace(/\\\r?\n/g, '').replace(
+        /"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,
+        token => token.startsWith('/') ? ' ' : token);
+}
+
 function inspect(file, search) {
     if (search.seen.has(file) || !files.has(file)) return;
     search.seen.add(file);
     scanned.add(file);
-    const text = contents.get(file) ?? readFileSync(files.get(file), 'latin1');
+    const text = contents.get(file) ?? logicalSource(readFileSync(files.get(file), 'latin1'));
     contents.set(file, text);
     const fail = detail => { throw Error('x86 boundary: ' + file + ' -> ' + detail); };
     if (owner(file) === 'app-softpc/product' && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');

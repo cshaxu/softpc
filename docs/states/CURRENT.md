@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S15 P5 passed all 221 cases and awaits owner acceptance. Shared package contents remain frozen. See [layer results](../etc/evidence/softpc/m9-t106-s15-header-migration.md).
+M9 T106 S15 P6 passed all 186 units and 19 checks including the fixture rerun. S15 awaits owner acceptance. Shared package contents remain frozen. See [layer results](../etc/evidence/softpc/m9-t106-s15-header-migration.md).
 
 ## Current Technical Baseline
 
@@ -51,5 +51,6 @@ M9 T106 [S14](../history/M9-T106-S14-sb-resource-boundary.md) is accepted and cl
 | Stop Conditions | Lost coverage, changed ABI, unsafe publication or unowned modifications. |
 | Exit Criteria | Verified full delivery and remote revision. |
 | Original Owner Request | 好，验收通过，收口Td S30，准入T106 S15，按照队列首位的方案从Lib Types开始逐层整改，公共八组件仅限本次整改解冻。自行设定目标持续执行，每层汇报圈复杂度、代码规模、接口和耦合变化，最后跑大五件套和七项自审。如果这些点位当前没有diff，改名会新增diff点位或行数，便允许例外。否则一律要修改引用。 |
+| P6 approval | Separate small five with targeted boundary controls. Leave mirror, templates, production and shared packages untouched. |
 | P5 approval | Owner requested one separate delivery for the five follow-up findings, including full requalification. |
 | Similar-Issue Sweep | Reconcile the Td S30 inventory and all new direct includes across source, tests and integration fixtures. |
