@@ -55,7 +55,16 @@ static lib_status fake_audio_destroy(lib_audio_pcm_stream **stream)
     return LIB_STATUS_OK;
 }
 
+static lib_status fake_query(lib_audio_pcm_stream *stream, lib_u32 *queued, lib_u32 *writable)
+{
+    assert(stream == (lib_audio_pcm_stream *)1);
+    *writable = 4096u;
+    *queued = 0u;
+    return LIB_STATUS_OK;
+}
+
 #define lib_audio_pcm_stream_create fake_audio_create
+#define lib_audio_pcm_stream_query fake_query
 #define lib_audio_pcm_stream_enqueue fake_audio_enqueue
 #define lib_audio_pcm_stream_clear fake_audio_success
 #define lib_audio_pcm_stream_flush fake_audio_success
@@ -71,6 +80,7 @@ static lib_status fake_audio_destroy(lib_audio_pcm_stream **stream)
 #undef lib_audio_pcm_stream_flush
 #undef lib_audio_pcm_stream_clear
 #undef lib_audio_pcm_stream_enqueue
+#undef lib_audio_pcm_stream_query
 #undef lib_audio_pcm_stream_create
 
 void fake_host_ppi_state(IU8 value) { (void)value; }

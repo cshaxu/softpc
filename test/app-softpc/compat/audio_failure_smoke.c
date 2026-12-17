@@ -11,7 +11,7 @@ static lib_status reported;
 static lib_bool cancelled;
 static enum { NO_FAULT, FLUSH_ERROR, WAIT_ERROR, RESET_ERROR, INVALID_WRITABLE } fault;
 enum enqueue_scenario {
-    NORMAL, ENQUEUE_ERROR, PARTIAL_ERROR, STOP_ON_ENQUEUE, STOP_ON_WAIT, FINITE_ONSET
+    NORMAL, QUERY_ERROR, ENQUEUE_ERROR, PARTIAL_ERROR, STOP_ON_ENQUEUE, STOP_ON_WAIT, FINITE_ONSET
 };
 static enum enqueue_scenario scenario;
 
@@ -132,7 +132,12 @@ static lib_status fake_enqueue(lib_audio_pcm_stream *stream, const lib_i16 *samp
     lib_u32 frames, lib_u32 *accepted)
 {
     (void)stream;
-    assert(samples != NULL && frames != 0u && frames <= 512u);
+    assert(samples != NULL && frames <= 512u);
+    if (!frames) {
+        assert(scenario == STOP_ON_WAIT);
+        *accepted = 0u;
+        return LIB_STATUS_OK;
+    }
     last_frame_count = frames;
     ++enqueues;
     if (enqueues <= 2u) first_sample[enqueues - 1u] = samples[0];
@@ -142,6 +147,7 @@ static lib_status fake_enqueue(lib_audio_pcm_stream *stream, const lib_i16 *samp
         if (enqueues == 2u) test_request_stop();
     }
     if (scenario == PARTIAL_ERROR && enqueues == 1u) {
+        assert(frames == 75u);
         *accepted = 60u;
         return LIB_STATUS_OK;
     }
@@ -216,6 +222,17 @@ static lib_status fake_signal(base_sync_event *event)
     return LIB_STATUS_OK;
 }
 
+static lib_status fake_query(lib_audio_pcm_stream *stream, lib_u32 *queued, lib_u32 *writable)
+{
+    assert(stream == (lib_audio_pcm_stream *)1);
+    if (scenario == QUERY_ERROR) return LIB_STATUS_IO_ERROR;
+    *writable = scenario == PARTIAL_ERROR && !enqueues ? 75u : 4096u;
+    if (scenario == STOP_ON_WAIT && enqueues == 4u) *writable = 0u;
+    *queued = 4096u - *writable;
+    return LIB_STATUS_OK;
+}
+
+#define lib_audio_pcm_stream_query fake_query
 #define lib_audio_pcm_stream_enqueue fake_enqueue
 #define lib_audio_pcm_stream_create fake_stream_create
 #define lib_audio_pcm_stream_clear fake_clear
@@ -256,6 +273,7 @@ static lib_status fake_signal(base_sync_event *event)
 #undef lib_audio_pcm_stream_destroy
 #undef lib_audio_pcm_stream_create
 #undef lib_audio_pcm_stream_enqueue
+#undef lib_audio_pcm_stream_query
 #undef base_sync_mutex_unlock
 #undef base_sync_mutex_lock
 #undef base_sync_mutex_destroy
@@ -282,6 +300,10 @@ static void continuous_tone(enum enqueue_scenario mode)
 
 static void check_stream_failures(void)
 {
+    lib_u32 phase = 1u, accepted;
+    begin_scenario(QUERY_ERROR);
+    assert(softpc_speaker_submit(speaker.stream, 440u, 512u, &phase, &accepted) == LIB_STATUS_IO_ERROR);
+    assert(!enqueues && phase == 1u);
     continuous_tone(NORMAL);
     assert(enqueues == 5u && clears == 0u && flushes == 0u && waits == 1u);
     assert(reports == 1u && reported == LIB_STATUS_IO_ERROR);
@@ -330,7 +352,7 @@ static void check_tone_transitions(void)
        FIFO slot.  It must end the current continuous tone rather than let
        the stale request synthesize another block after that wait. */
     continuous_tone(STOP_ON_WAIT);
-    assert(enqueues == 5u && clears == 0u && flushes == 1u &&
+    assert(enqueues == 4u && clears == 0u && flushes == 1u &&
         writable_waits == 1u && waits == 2u);
 
     /* A finite onset must drain the already queued continuous request. */

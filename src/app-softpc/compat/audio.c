@@ -85,17 +85,17 @@ static lib_status softpc_speaker_submit(lib_audio_pcm_stream *stream,
     lib_u32 *out_accepted)
 {
     lib_i16 samples[SOFTPC_SPEAKER_BLOCK_FRAMES];
-    lib_u32 next_phase;
+    lib_u32 queued, writable;
     lib_u32 index;
-    lib_status status;
-
-    next_phase = *phase;
-    for (index = 0u; index < frame_count; ++index)
+    lib_status status = lib_audio_pcm_stream_query(stream, &queued, &writable);
+    if (status != LIB_STATUS_OK) return status;
+    if (writable > frame_count) writable = frame_count;
+    for (index = 0u; index < writable; ++index)
     {
-        samples[index] = next_phase < SOFTPC_SPEAKER_SAMPLE_RATE / 2u ? 12000 : -12000;
-        next_phase = (next_phase + frequency) % SOFTPC_SPEAKER_SAMPLE_RATE;
+        samples[index] = (*phase + index * frequency) % SOFTPC_SPEAKER_SAMPLE_RATE <
+            SOFTPC_SPEAKER_SAMPLE_RATE / 2u ? 12000 : -12000;
     }
-    status = lib_audio_pcm_stream_enqueue(stream, samples, frame_count, out_accepted);
+    status = lib_audio_pcm_stream_enqueue(stream, samples, writable, out_accepted);
     if (status != LIB_STATUS_OK && status != LIB_STATUS_LIMIT_EXCEEDED)
         return status;
     /* Advance only the prefix the stream owns, including partial writes. */

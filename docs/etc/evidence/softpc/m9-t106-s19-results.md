@@ -35,3 +35,25 @@ Height 16, one warmup then eight alternating 5000-call batches. Median
 µs per pair for identical selectors fell from 6.3909 to 3.4832 on SPC486
 and 6.1469 to 3.4103 on SPC386. Different selectors were 6.3615 to
 6.2925 and 6.3064 to 6.1306 respectively. Treat the latter as noise.
+
+## P4 — bounded tone synthesis
+
+Use PCM query before generation, then the actual accepted prefix for
+phase and original request for waiting. Position-based phase has no
+loop-carried dependency. Maximum numerator 47999 + 511 × 20000 fits
+the existing unsigned width. No pending sample buffer or new Lib API.
+Check frequencies 10–20000 Hz with room cycling 0–512, samples and phase.
+Cover query failure, less accepted than advertised, zero room, stop
+during wait, finite onset and reset. Audio failure, first tone and first
+delivery passed. Both VGA profiles passed after P2 and P3.
+
+Nine rotated 12000-call batches on a controlled FIFO. Median µs per
+submission for original, independent phase alone and final including
+query were 0.991/0.878/0.900 for 48 frames, 3.545/2.029/2.084 for
+512 and 3.582/1.977/0.925 with 60 free. The query has a small cost
+without pressure. The existing worker with a silent rate-limited sink
+draining at most 48, 480 or 1024 samples produced identical 48000-sample
+440 Hz output. Median synthesized counts fell from 467888, 51424 and
+70016 to 48000 each. Median producer cycles fell from 17.47/1.76/1.30
+million to 14.12/1.24/0.78 million respectively. This controls pressure
+and does not estimate its frequency on a physical audio device.
