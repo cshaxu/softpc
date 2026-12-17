@@ -38,3 +38,22 @@ after 39.11 s. The unchanged isolated retry passed in 44.61 s, and
 8/8 native tests passed in 16.79 s. The earlier 4.3.3 run also passed
 this guest case. Cause unproven. Keep the original assertions and
 compare stages individually, without counting a failed run as a win.
+
+## P2 Types layout
+
+The selftest repeatedly copied and scanned unrelated platform declarations
+in each probe tree. Make the initial fixture contain just the test inputs.
+Populate the original Types tree before testing the 16 alias-sensitive
+cases. Run valid probes in local function scope and keep one child process
+per expected fatal diagnostic. The independent real layout check still
+runs over the full library. Both DAG directions still use the same real
+include and link verifier.
+
+Kitware CMake expanded script traces for trial, reference and final
+candidate took 31.434, 50.088 and 32.364 s. The final script explicitly
+sets the CMake policy range for in-process includes. Compared as multisets,
+all 323 writes and 245 negative argument/command pairs agree, including
+diagnostic expressions. All 81 valid checks remain and one more verifies
+the restored fixture. Child invocations fell from 326 to 245. These
+focused samples overlapped other host activity. Rely on process counts
+and the final suite for confirmation.
