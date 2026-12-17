@@ -6,3 +6,9 @@ Separate host timeouts, guest waits and disk activity. Locate the
 first stalled transition and verify causality with private probes.
 Report the smallest justified correction and outstanding limitations.
 No production changes or release.
+
+Extend the [cold-start findings](../etc/evidence/softpc/m9-t106-s24-win95.md)
+to PIT0 time progression, visible count and IRQ delivery. Compare
+frozen reads, reload, outstanding interrupts, acknowledgement, elapsed
+phase and snapshot ownership before proposing a unified design.
+Leave implementation subject to approval.

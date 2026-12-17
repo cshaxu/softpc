@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S24 P1 [startup investigation](../etc/evidence/softpc/m9-t106-s24-win95.md) awaits owner review. T106 remains open.
+M9 T106 S24 P2 [PIT0 investigation](../etc/evidence/softpc/m9-t106-s24-pit.md) awaits owner review. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -39,18 +39,18 @@ M9 T106 S24 P1 [startup investigation](../etc/evidence/softpc/m9-t106-s24-win95.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S23 and admitted parallel investigation only. |
-| Objective | Reproduce and explain the intermittent pre-Shell stall and recommend a remedy. |
+| Admission And Approval | Owner accepted S23 and admitted parallel investigation, extended to PIT0 accounting and IRQ delivery. |
+| Objective | Reproduce and explain the intermittent pre-Shell stall and specify one time, counter and IRQ0 design. |
 | Non-goals | No production, test, package, configuration or original media changes. |
-| Reference Baseline | 6f71205f |
+| Reference Baseline | 6f71205f for P1, 5e4396f9 for P2 |
 | Candidate Proposal | [Windows 95 startup](../proposals/m9-win95-startup.md) |
 | Files And ABI Surface | Documentation and disposable probes only. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Compare matched cold starts, guest and device state, controls and documentation gates. No product regression run for investigation alone. |
+| Verification | Compare matched cold starts, guest and device state, controls and documentation gates. P2 exercises both CPU archives and reads current snapshot state. No product regression run for investigation alone. |
 | Expected Markers | Disk progress, guest execution and independent successful startup evidence. |
 | Asset Needs | Coordinator owns build/t106-s24 with boot and history investigators, private media, probes, job logs and exit records. 10 GiB, 120 min per job, 10 min idle. |
 | Reporting Requirements | Evidence, limitations, remedy and verification plan. |
 | Stop Conditions | Preserve original media. Never infer cause from timeout alone. |
 | Exit Criteria | Causal findings with controls or explicit unresolved limits, reviewed report, cleanup and verified push. |
-| Original Owner Request | 好，验收通过，收口S23，准入S24，采用多agent并行调查Win95偶发启动卡住的问题，先复现并找到确切原因，给我汇报和修复建议，暂不实施。 |
+| Original Owner Request | 好，验收通过，收口S23，准入S24，采用多agent并行调查Win95偶发启动卡住的问题，先复现并找到确切原因，给我汇报和修复建议，暂不实施。 Follow-up: 你帮我调查。我同意把目标提升为 **统一解决 PIT0 的时间推进、计数读取和中断交付问题** |
 | Similar-Issue Sweep | Check both baseline and current boot reports, timer, IRQ, storage and guest waits. |
