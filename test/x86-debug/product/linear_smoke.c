@@ -99,6 +99,10 @@ int main(void)
     lib_memory_copy(memory, "ABCDE", 5);
     submit("xm 1 0 4");
     lib_test_assert(lib_memory_compare(memory, "BCDEE", 5) == 0 && reads == 4 && writes == 4);
+    short_response = LIB_TRUE;
+    lib_test_assert(lib_text_compare(submit("xd 0 2"), "Debug machine access failed.") == 0);
+    lib_test_assert(reads == 1 && lib_text_compare(result.prompt, "-") == 0);
+    short_response = LIB_FALSE;
     submit("xm 0 0 4"); lib_test_assert(reads == 0 && writes == 0);
     submit("xm 0 10 0"); lib_test_assert(reads == 0 && writes == 0);
     submit("xm 0 10 4"); lib_test_assert(lib_memory_compare(memory, memory + 0x10, 4) == 0);
@@ -162,6 +166,8 @@ int main(void)
         lib_test_assert(lib_text_find_substring(submit(partial[i]), "^ Error") != LIB_NULL);
         lib_test_assert(writes == 0 && memory[0] == 0 && memory[1] == 0);
     }
+    lib_test_assert(lib_text_compare(submit("  , "), "") == 0);
+    lib_test_assert(reads == 0 && writes == 0);
     const char *bad_ranges[] = { "m 20 10 30", "c 20 10 30", "s 20 10 41",
         "f 20 10 41", "d 20 10", "u 20 10", "f ffff l2 41",
         "d 1 l0", "u 0 l", "e :10 41", "e 1: 41", "e 1:2:3 41",

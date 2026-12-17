@@ -45,8 +45,7 @@ struct x86_debug {
     lib_size argument_count;
     char *arguments[X86_DEBUG_ARGUMENT_CAPACITY];
     lib_bool exit_requested;
-    char command_buffer[0x100];
-    char command_copy[0x100];
+    char command_buffer[X86_DEBUG_LINE_CAPACITY];
     char file_name[0x100];
     lib_u16 dump_segment;
     lib_u16 dump_offset;
@@ -71,7 +70,7 @@ typedef x86_debug_register command_register;
 
 static void command_text_lower(char *text)
 {
-    while (text != LIB_NULL && *text != '\0') {
+    while (*text != '\0') {
         if (*text >= 'A' && *text <= 'Z') *text = (char)(*text + ('a' - 'A'));
         ++text;
     }
@@ -82,8 +81,7 @@ static lib_i32 command_format_append(char **cursor, lib_size *remaining,
 {
     lib_c_va_list arguments;
     lib_i32 written;
-    if (cursor == LIB_NULL || *cursor == LIB_NULL || remaining == LIB_NULL ||
-        *remaining == 0u) return -1;
+    if (*remaining == 0u) return -1;
     lib_c_va_start(arguments, format);
     written = lib_c_vsnprintf(*cursor, *remaining, format, arguments);
     lib_c_va_end(arguments);
@@ -126,7 +124,6 @@ static lib_i32 command_printf(command_context *command, const char *format, ...)
     lib_i32 count;
     lib_size needed, capacity;
     char *expanded;
-    if (command == LIB_NULL || command->result == LIB_NULL) return -1;
     /* Reentering a read continuation must not print its already displayed
      * prefix again. Reading the supplied line opens output for its result. */
     if (command->pending_line_available) return 0;
@@ -195,7 +192,6 @@ static lib_status command_end_output(command_context *command)
 static lib_bool command_read_line(command_context *debugContext,
     char *buffer, lib_size buffer_size)
 {
-    if (debugContext == LIB_NULL || buffer == LIB_NULL || buffer_size == 0u) return LIB_FALSE;
     if (!debugContext->pending_line_available) {
         lib_size start = debugContext->output_length;
         while (start != 0u && debugContext->output[start - 1u] != '\n') --start;
@@ -226,7 +222,6 @@ static lib_bool command_execute(command_context *debugContext,
     _Static_assert(sizeof(*result) <= EMULATOR_MACHINE_DEBUG_RESPONSE_CAPACITY,
         "x86 response must fit Machine transport");
 
-    if (debugContext == LIB_NULL || request == LIB_NULL || result == LIB_NULL) return LIB_TRUE;
     lib_memory_set(result, 0, sizeof(*result));
     if (debugContext->access_status != LIB_STATUS_OK) return LIB_TRUE;
     debugContext->access_status = emulator_machine_debug_acquire(debugContext->machine, &lease);
@@ -242,20 +237,18 @@ static lib_bool command_execute(command_context *debugContext,
     return debugContext->access_status != LIB_STATUS_OK;
 }
 
-static lib_bool command_read_register(command_context *debugContext,
-    command_register register_id, lib_u32 *value)
+static lib_u32 debug_register(command_context *debugContext, command_register register_id)
 {
     x86_debug_response result;
-    if (value == LIB_NULL || command_execute(debugContext,
+    if (command_execute(debugContext,
             &(x86_debug_request){
                 .operation = X86_DEBUG_READ_REGISTER,
                 .register_id = (lib_u32)register_id },
-            &result)) return LIB_TRUE;
-    *value = result.value;
-    return LIB_FALSE;
+            &result)) return 0u;
+    return result.value;
 }
 
-static lib_bool command_write_register(command_context *debugContext,
+static lib_bool debug_set_register(command_context *debugContext,
     command_register register_id, lib_u32 value)
 {
     x86_debug_response result;
@@ -271,7 +264,7 @@ static lib_bool command_access_memory(command_context *debugContext,
 {
     x86_debug_request request = {0};
     x86_debug_response result;
-    if (data == LIB_NULL || bytes > sizeof(request.data)) {
+    if (bytes > sizeof(request.data)) {
         debugContext->access_status = LIB_STATUS_INVALID_ARGUMENT;
         debugContext->error_position = 1u;
         return LIB_TRUE;
@@ -371,7 +364,7 @@ static lib_i32 command_get_watch(command_context *debugContext,
 {
     x86_debug_response result;
 
-    if (out_address == LIB_NULL || command_execute(debugContext,
+    if (command_execute(debugContext,
             &(x86_debug_request){
                 .operation = X86_DEBUG_GET_WATCH,
                 .watch_kind = kind }, &result)) return -1;
@@ -382,14 +375,12 @@ static lib_i32 command_get_watch(command_context *debugContext,
 static lib_bool command_is_paused(command_context *debugContext)
 {
     emulator_machine_debug_lease lease;
-    return debugContext != LIB_NULL &&
-        emulator_machine_debug_acquire(debugContext->machine, &lease) == LIB_STATUS_OK;
+    return emulator_machine_debug_acquire(debugContext->machine, &lease) == LIB_STATUS_OK;
 }
 
 static void command_resume(command_context *debugContext)
 {
-    if (debugContext != LIB_NULL && debugContext->result != LIB_NULL)
-        debugContext->result->lifecycle_request = X86_DEBUG_LIFECYCLE_RESUME;
+    debugContext->result->lifecycle_request = X86_DEBUG_LIFECYCLE_RESUME;
 }
 
 
@@ -399,15 +390,10 @@ static lib_bool command_set_break(command_context *debugContext,
     x86_debug_request request = {0};
     x86_debug_response result;
 
-    if (debugContext == LIB_NULL) return LIB_TRUE;
     request.operation = X86_DEBUG_SET_EXECUTION_PLAN;
     request.execution_kind = X86_DEBUG_EXECUTION_BREAK_LINEAR;
     request.address = linear;
-    if (command_execute(debugContext, &request, &result)) {
-        command_printf(debugContext,
-            "debug: fail to install breakpoint at L%08X\n", linear);
-        return LIB_TRUE;
-    }
+    if (command_execute(debugContext, &request, &result)) return LIB_TRUE;
     debugContext->breakpoint_linear = linear;
     return LIB_FALSE;
 }
@@ -419,7 +405,6 @@ static void command_clear_break(command_context *debugContext)
 {
     x86_debug_response result;
 
-    if (debugContext == LIB_NULL) return;
     (void)command_execute(debugContext, &(x86_debug_request) {
         .operation = X86_DEBUG_CLEAR_EXECUTION_PLAN }, &result);
     debugContext->breakpoint_linear = 0u;
@@ -431,15 +416,10 @@ static lib_bool command_set_trace(command_context *debugContext, lib_size count)
     x86_debug_request request = {0};
     x86_debug_response result;
 
-    if (debugContext == LIB_NULL) return LIB_TRUE;
     request.operation = X86_DEBUG_SET_EXECUTION_PLAN;
     request.execution_kind = X86_DEBUG_EXECUTION_TRACE;
     request.instruction_count = count;
-    if (command_execute(debugContext, &request, &result)) {
-        command_printf(debugContext, "debug: fail to install trace plan.\n");
-        return LIB_TRUE;
-    }
-    return LIB_FALSE;
+    return command_execute(debugContext, &request, &result);
 }
 
 static lib_bool command_get_execution_result(command_context *debugContext,
@@ -447,7 +427,7 @@ static lib_bool command_get_execution_result(command_context *debugContext,
 {
     x86_debug_response result;
 
-    if (out_executed == LIB_NULL || command_execute(debugContext,
+    if (command_execute(debugContext,
             &(x86_debug_request) {
                 .operation = X86_DEBUG_GET_EXECUTION_RESULT },
             &result) || !result.enabled) return LIB_TRUE;
@@ -459,7 +439,7 @@ static lib_bool command_get_execution_result(command_context *debugContext,
 static lib_bool command_begin_trace(command_context *debugContext,
     command_run_kind kind, lib_size count)
 {
-    if (debugContext == LIB_NULL || command_set_trace(debugContext,
+    if (command_set_trace(debugContext,
             count < 0x100u ? 1u : count)) return LIB_TRUE;
     debugContext->run_kind = kind;
     debugContext->trace_remaining = count < 0x100u ? count : 1u;
@@ -469,7 +449,6 @@ static lib_bool command_begin_trace(command_context *debugContext,
 static void command_begin_break(command_context *debugContext,
     lib_size count)
 {
-    if (debugContext == LIB_NULL) return;
     debugContext->run_kind = COMMAND_RUN_BREAK_LINEAR;
     debugContext->breakpoint_remaining = count;
 }
@@ -494,9 +473,6 @@ static lib_bool command_append_text_checked(char *destination,
     lib_size destination_bytes;
     lib_size source_bytes;
 
-    if (destination == LIB_NULL || source == LIB_NULL || destination_capacity == 0u) {
-        return LIB_FALSE;
-    }
     destination_bytes = lib_text_length(destination);
     source_bytes = lib_text_length(source);
     if (destination_bytes >= destination_capacity ||
@@ -515,18 +491,7 @@ static void command_print_watches(command_context *debugContext);
 #define arg (debugContext->arguments)
 #define flagExit (debugContext->exit_requested)
 #define strCmdBuff (debugContext->command_buffer)
-#define strCmdCopy (debugContext->command_copy)
 #define strFileName (debugContext->file_name)
-static lib_u32 debug_register(command_context *debugContext, command_register reg)
-{
-    lib_u32 value = 0;
-    command_read_register(debugContext, reg, &value);
-    return value;
-}
-static lib_bool debug_set_register(command_context *debugContext, command_register reg, lib_u32 value)
-{
-    return command_write_register(debugContext, reg, value);
-}
 static lib_bool debug_set_word(command_context *debugContext, command_register reg, lib_u16 value)
 {
     /* Original _ax/_ip assignments preserve the upper half of their alias. */
@@ -548,7 +513,7 @@ static lib_bool command_capture_cpu(command_context *debugContext,
 {
     x86_debug_response result;
 
-    if (out_snapshot == LIB_NULL || command_execute(debugContext,
+    if (command_execute(debugContext,
             &(x86_debug_request){
                 .operation = X86_DEBUG_GET_CPU_SNAPSHOT },
             &result)) return LIB_TRUE;
@@ -679,7 +644,7 @@ static void command_print_memory_accesses(command_context *debugContext)
 
 static void seterr(command_context *debugContext, lib_size pos)
 {
-    nErrPos = (lib_size)(arg[pos] - strCmdCopy + lib_text_length(arg[pos]) + 1);
+    nErrPos = (lib_size)(arg[pos] - strCmdBuff + lib_text_length(arg[pos]) + 1);
 }
 static lib_u32 command_hex(command_context *debugContext, char *s, lib_size digits)
 {
@@ -857,11 +822,7 @@ static void aconsole(command_context *debugContext)
         }
         else
         {
-            if (command_write_linear(debugContext, (asmSegRec << 4) + asmPtrRec, (void *)acode, (lib_u8)len))
-            {
-                command_printf(debugContext, "debug: fail to write to L%08X\n", (asmSegRec << 4) + asmPtrRec);
-                return;
-            }
+            if (command_write_linear(debugContext, (asmSegRec << 4) + asmPtrRec, (void *)acode, (lib_u8)len)) return;
             asmPtrRec += (lib_u16)len;
         }
         if (errAsmPos)
@@ -1072,11 +1033,7 @@ static void g(command_context *debugContext)
         start_segment = seg; start_offset = ptr;
         addrparse(debugContext, start_segment, arg[2]);
         if (nErrPos) return;
-        if (debug_set_register(debugContext, COMMAND_REGISTER_CS, start_segment))
-        {
-            command_printf(debugContext, "debug: fail to load cs from %04X\n", start_segment);
-            return;
-        }
+        if (debug_set_register(debugContext, COMMAND_REGISTER_CS, start_segment)) return;
         if (debug_set_word(debugContext, COMMAND_REGISTER_EIP, start_offset)) return;
         if (command_set_break_real(debugContext, seg, ptr)) return;
         break;
@@ -1457,8 +1414,8 @@ static void command_edit_register(command_context *debugContext, lib_bool extend
     if (!text[0] || text[0] == '\n' || nErrPos) return;
     if (reg->kind == REGISTER_WORD)
         debug_set_word(debugContext, reg->id, (lib_u16)value);
-    else if (debug_set_register(debugContext, reg->id, value) && reg->kind == REGISTER_SEGMENT)
-        command_printf(debugContext, "debug: fail to load %s from %04X\n", reg->name, value);
+    else
+        debug_set_register(debugContext, reg->id, value);
 }
 
 static void r(command_context *debugContext)
@@ -1515,11 +1472,7 @@ static void t(command_context *debugContext)
         addrparse(debugContext, _cs, arg[1]);
         count = scannubit16(debugContext, arg[2]);
         if (nErrPos) return;
-        if (debug_set_register(debugContext, COMMAND_REGISTER_CS, seg))
-        {
-            command_printf(debugContext, "debug: fail to load cs from %04X\n", seg);
-            return;
-        }
+        if (debug_set_register(debugContext, COMMAND_REGISTER_CS, seg)) return;
         debug_set_word(debugContext, COMMAND_REGISTER_EIP, ptr);
         break;
     default:
@@ -1807,11 +1760,7 @@ static void xaconsole(command_context *debugContext)
         else
         {
             if (!xcheckrange(debugContext, xalin, (lib_u32)len)) return;
-            if (command_write_linear(debugContext, xalin, (void *)acode, (lib_u8)len))
-            {
-                command_printf(debugContext, "debug: fail to write to L%08X\n", xalin);
-                return;
-            }
+            if (command_write_linear(debugContext, xalin, (void *)acode, (lib_u8)len)) return;
             if (len > LIB_UINT32_MAX - xalin) return;
             xalin += (lib_u32)len;
         }
@@ -1880,16 +1829,8 @@ static void xc(command_context *debugContext)
             !xcheckrange(debugContext, lin2, (lib_u32)count)) return;
         for (i = 0; i < count; ++i)
         {
-            if (command_read_linear(debugContext, (lib_u32)(lin1 + i), (void *)(&val1), 1))
-            {
-                command_printf(debugContext, "debug: fail to read from L%08X.\n", (lib_u32)(lin1 + i));
-                return;
-            }
-            if (command_read_linear(debugContext, (lib_u32)(lin2 + i), (void *)(&val2), 1))
-            {
-                command_printf(debugContext, "debug: fail to read from L%08X.\n", (lib_u32)(lin2 + i));
-                return;
-            }
+            if (command_read_linear(debugContext, (lib_u32)(lin1 + i), (void *)(&val1), 1)) return;
+            if (command_read_linear(debugContext, (lib_u32)(lin2 + i), (void *)(&val2), 1)) return;
             if (val1 != val2)
                 command_printf(debugContext, "L%08X  %02X  %02X  L%08X\n",
                            (lib_u32)(lin1 + i), val1, val2, (lib_u32)(lin2 + i));
@@ -1921,23 +1862,16 @@ static void xdprint(command_context *debugContext, lib_u32 linear, lib_u32 count
         }
         else
         {
-            if (command_read_linear(debugContext, ilinear, (void *)(&c[ilinear % 0x10]), 1))
-            {
-                command_printf(debugContext, "debug: fail to read from L%08X\n", ilinear);
-                return;
-            }
+            if (command_read_linear(debugContext, ilinear, (void *)(&c[ilinear % 0x10]), 1)) return;
+            command_printf(debugContext, "%02X", c[ilinear % 0x10] & 0xff);
+            t = c[ilinear % 0x10];
+            if ((t >= 1 && t <= 7) || t == ' ' ||
+                (t >= 11 && t <= 12) ||
+                (t >= 14 && t <= 31) ||
+                (t >= 33))
+                ;
             else
-            {
-                command_printf(debugContext, "%02X", c[ilinear % 0x10] & 0xff);
-                t = c[ilinear % 0x10];
-                if ((t >= 1 && t <= 7) || t == ' ' ||
-                    (t >= 11 && t <= 12) ||
-                    (t >= 14 && t <= 31) ||
-                    (t >= 33))
-                    ;
-                else
-                    c[ilinear % 0x10] = '.';
-            }
+                c[ilinear % 0x10] = '.';
         }
         command_printf(debugContext, " ");
         if (ilinear % 0x10 == 7 && ilinear >= start && ilinear < end)
@@ -2002,26 +1936,13 @@ static void xe(command_context *debugContext)
         {
             return;
         }
-        if (command_read_linear(debugContext, linear, (void *)(&val), 1))
-        {
-            command_printf(debugContext, "debug: fail to read from L%08X.\n", linear);
-            return;
-        }
+        if (command_read_linear(debugContext, linear, (void *)(&val), 1)) return;
         command_printf(debugContext, "L%08X  %02X.", linear, val);
         if (!command_read_line(debugContext, s, sizeof(s))) return;
         command_text_lower(s);
         val = scannubit8(debugContext, s);
-        if (nErrPos)
-        {
-            return;
-        }
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (command_write_linear(debugContext, linear, (void *)(&val), 1))
-            {
-                command_printf(debugContext, "debug: fail to write to L%08X.\n", linear);
-            }
-        }
+        if (!nErrPos && s[0] != '\0' && s[0] != '\n')
+            command_write_linear(debugContext, linear, &val, 1);
     }
     else
     {
@@ -2119,16 +2040,8 @@ static void xm(command_context *debugContext)
         for (i = 0; i < count; ++i)
         {
             offset = lin2 > lin1 ? count - 1u - (lib_u32)i : (lib_u32)i;
-            if (command_read_linear(debugContext, lin1 + offset, (void *)(&val), 1))
-            {
-                command_printf(debugContext, "debug: fail to read from L%08X.\n", lin1 + offset);
-                return;
-            }
-            if (command_write_linear(debugContext, lin2 + offset, (void *)(&val), 1))
-            {
-                command_printf(debugContext, "debug: fail to write to L%08X.\n", lin2 + offset);
-                return;
-            }
+            if (command_read_linear(debugContext, lin1 + offset, (void *)(&val), 1)) return;
+            if (command_write_linear(debugContext, lin2 + offset, (void *)(&val), 1)) return;
         }
     }
 }
@@ -2461,11 +2374,9 @@ static void help(command_context *debugContext)
 
 static void parse(command_context *debugContext)
 {
-    char *p;
-    if (!command_copy_text_checked(strCmdCopy, sizeof(strCmdCopy), strCmdBuff)) return;
+    char *p = strCmdBuff;
     narg = 0u;
     nErrPos = 0u;
-    p = strCmdCopy;
     while (*p)
     {
         char *start, quote = 0;
@@ -2500,11 +2411,6 @@ static void parse(command_context *debugContext)
 
 static void exec(command_context *debugContext)
 {
-    if (nErrPos) return;
-    if (!arg[0])
-    {
-        return;
-    }
     switch (arg[0][0])
     {
     case '\?':
@@ -2625,17 +2531,13 @@ static void command_prompt(x86_debug *command)
 {
     const char *prompt = command->continuation == COMMAND_CONTINUATION_NONE ?
         "-" : command->input_prompt;
-    if (command->result != LIB_NULL) {
-        (void)command_copy_text_checked(command->result->prompt,
-            sizeof(command->result->prompt), prompt);
-        command->result->prompt_ready = LIB_TRUE;
-    }
+    (void)command_copy_text_checked(command->result->prompt,
+        sizeof(command->result->prompt), prompt);
+    command->result->prompt_ready = LIB_TRUE;
 }
 
 static void command_prepare_continuation(x86_debug *command)
 {
-    if (command->argument_count == 0u || command->arguments[0] == LIB_NULL)
-        return;
     if (command->arguments[0][0] == 'a')
         command->continuation = COMMAND_CONTINUATION_ASSEMBLE;
     else if (command->arguments[0][0] == 'e' &&
@@ -2666,13 +2568,10 @@ static lib_bool command_needs_machine(x86_debug *command)
     const char *name;
     if (command->continuation != COMMAND_CONTINUATION_NONE)
         return command->continuation != COMMAND_CONTINUATION_VERBAL;
-    if (command->argument_count == 0u) return LIB_FALSE;
     name = command->arguments[0];
     if (lib_text_find_character("acdefgilmorstuwx", name[0]) == LIB_NULL) return LIB_FALSE;
-    return lib_text_compare(name, "?") != 0 && lib_text_compare(name, "h") != 0 &&
-        lib_text_compare(name, "n") != 0 && lib_text_compare(name, "q") != 0 &&
-        !(name[0] == 'x' && command->argument_count == 2u &&
-            lib_text_compare(command->arguments[1], "?") == 0);
+    return !(name[0] == 'x' && command->argument_count == 2u &&
+        lib_text_compare(command->arguments[1], "?") == 0);
 }
 
 static lib_bool command_prepare_machine(x86_debug *debugContext)
@@ -2682,10 +2581,11 @@ static lib_bool command_prepare_machine(x86_debug *debugContext)
     if (debugContext->access_status != LIB_STATUS_OK) return LIB_FALSE;
     if (!debugContext->defaults_ready) {
         asmSegRec = uasmSegRec = _cs;
-        asmPtrRec = uasmPtrRec = _ip;
+        lib_u32 eip = _eip;
+        asmPtrRec = uasmPtrRec = (lib_u16)eip;
         dumpSegRec = _ds;
-        dumpPtrRec = (lib_u16)(_ip) / 0x10 * 0x10;
-        xulin = command_code_property(debugContext, X86_DEBUG_GET_CODE_BASE) + _eip;
+        dumpPtrRec = (lib_u16)eip / 0x10 * 0x10;
+        xulin = command_code_property(debugContext, X86_DEBUG_GET_CODE_BASE) + eip;
         debugContext->defaults_ready = debugContext->access_status == LIB_STATUS_OK;
     }
     return debugContext->access_status == LIB_STATUS_OK;
@@ -2718,22 +2618,23 @@ lib_status x86_debug_submit_line(x86_debug *command,
         return LIB_STATUS_INVALID_ARGUMENT;
     command_begin_output(command, out_result);
     command->access_status = LIB_STATUS_OK;
-    if (lib_text_length(line) >= sizeof(command->command_buffer)) {
+    lib_size length = lib_text_length(line);
+    if (length >= sizeof(command->command_buffer)) {
         command_printf(command, "Debug command is too long.");
         goto finished;
     }
     if (command->continuation == COMMAND_CONTINUATION_NONE) {
-        lib_memory_copy(strCmdBuff, line, lib_text_length(line) + 1u);
+        lib_memory_copy(strCmdBuff, line, length + 1u);
         parse(debugContext);
-        if (!nErrPos && command_needs_machine(command) && !command_prepare_machine(command))
-            goto finished;
-        if (!nErrPos) command_prepare_continuation(command);
-        exec(debugContext);
+        if (!nErrPos && narg) {
+            if (command_needs_machine(command) && !command_prepare_machine(command))
+                goto finished;
+            command_prepare_continuation(command);
+            exec(debugContext);
+        }
     } else {
         if (command_needs_machine(command) && !command_prepare_machine(command)) goto finished;
-        _Static_assert(sizeof(command->pending_line) == sizeof(command->command_buffer),
-            "Continuation input shares the validated line capacity");
-        lib_memory_copy(command->pending_line, line, lib_text_length(line) + 1u);
+        lib_memory_copy(command->pending_line, line, length + 1u);
         command->pending_line_available = LIB_TRUE;
         switch (command->continuation) {
         case COMMAND_CONTINUATION_ASSEMBLE:
@@ -2753,7 +2654,7 @@ lib_status x86_debug_submit_line(x86_debug *command,
         }
     }
     if (!out_result->prompt_ready) command->continuation = COMMAND_CONTINUATION_NONE;
-    if (nErrPos) {
+    if (nErrPos && command->access_status == LIB_STATUS_OK) {
         command->continuation = COMMAND_CONTINUATION_NONE;
         for (i = 0u; i < nErrPos; ++i) command_printf(debugContext, " ");
         command_printf(debugContext, "^ Error\n");
@@ -2825,22 +2726,12 @@ lib_status x86_debug_observe_machine(x86_debug *command,
             command->run_kind == COMMAND_RUN_TRACE_LINEAR) &&
         command->trace_remaining != 0u) {
         command_printf(command, "\n");
-        if (command_set_trace(command, 1u)) {
-            command->run_kind = COMMAND_RUN_NONE;
-            command_report_access(command);
-            command_prompt(command);
-            return command_end_output(command);
-        }
-        out_result->lifecycle_request = X86_DEBUG_LIFECYCLE_RESUME;
+        if (!command_set_trace(command, 1u))
+            out_result->lifecycle_request = X86_DEBUG_LIFECYCLE_RESUME;
     } else if (command->run_kind == COMMAND_RUN_BREAK_LINEAR &&
         command->breakpoint_remaining != 0u) {
-        if (command_set_break(command, command->breakpoint_linear)) {
-            command->run_kind = COMMAND_RUN_NONE;
-            command_report_access(command);
-            command_prompt(command);
-            return command_end_output(command);
-        }
-        out_result->lifecycle_request = X86_DEBUG_LIFECYCLE_RESUME;
+        if (!command_set_break(command, command->breakpoint_linear))
+            out_result->lifecycle_request = X86_DEBUG_LIFECYCLE_RESUME;
     } else {
         command->run_kind = COMMAND_RUN_NONE;
         command_clear_break(command);

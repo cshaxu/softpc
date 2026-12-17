@@ -332,17 +332,7 @@ softpc_machine_result softpc_machine_instruction_address(
 
 int softpc_machine_presentation_is_graphics(const softpc_machine *machine)
 {
-    return machine != NULL && machine->reset &&
-        softpc_platform_presentation_is_graphics();
-}
-
-int softpc_machine_presentation_state(const softpc_machine *machine,
-    lib_u32 *mode_type_out, lib_u32 *screen_state_out)
-{
-    if (machine == NULL || !machine->reset || mode_type_out == NULL ||
-        screen_state_out == NULL) return 0;
-    softpc_platform_presentation_state(mode_type_out, screen_state_out);
-    return 1;
+    return machine->reset && softpc_platform_presentation_is_graphics();
 }
 
 int softpc_machine_presentation_take_dirty(const softpc_machine *machine,
@@ -352,8 +342,7 @@ int softpc_machine_presentation_take_dirty(const softpc_machine *machine,
     long native_top;
     long native_right;
     long native_bottom;
-    if (machine == NULL || !machine->reset || left == NULL || top == NULL ||
-        right == NULL || bottom == NULL || !softpc_standalone_dib_take_dirty(
+    if (!machine->reset || !softpc_standalone_dib_take_dirty(
             &native_left, &native_top, &native_right, &native_bottom)) return 0;
     *left = (lib_i32)native_left;
     *top = (lib_i32)native_top;
@@ -368,8 +357,7 @@ int softpc_machine_presentation_dib(const softpc_machine *machine,
 {
     unsigned long width;
     unsigned long height;
-    if (machine == NULL || bits_out == NULL || info_out == NULL ||
-        width_out == NULL || height_out == NULL ||
+    if (machine == NULL ||
         !softpc_standalone_dib_surface(bits_out, info_out, &width, &height))
         return 0;
     *width_out = (lib_u32)width;
@@ -379,7 +367,7 @@ int softpc_machine_presentation_dib(const softpc_machine *machine,
 
 int softpc_machine_presentation_take_text_dirty(const softpc_machine *machine)
 {
-    return machine != NULL && machine->reset && softpc_standalone_text_take_dirty();
+    return machine->reset && softpc_standalone_text_take_dirty();
 }
 
 lib_status softpc_machine_presentation_text(const softpc_machine *machine,
@@ -391,11 +379,7 @@ lib_status softpc_machine_presentation_text(const softpc_machine *machine,
     unsigned long stride;
     unsigned long cell_bytes;
     unsigned long visible_columns, visible_rows;
-    if (available == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *available = LIB_FALSE;
-    if (machine == NULL || cells_out == NULL ||
-        columns_out == NULL || rows_out == NULL || stride_out == NULL ||
-        cell_bytes_out == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (!machine->reset || !softpc_platform_presentation_text_extent(
             &visible_columns, &visible_rows)) return LIB_STATUS_OK;
     if (!softpc_standalone_text_surface(cells_out,
@@ -414,14 +398,14 @@ int softpc_machine_presentation_fonts(const softpc_machine *machine,
     lib_u8 primary[256u * 32u], lib_u8 secondary[256u * 32u],
     lib_u32 *height_out, lib_u32 *attribute_select_out)
 {
-    return machine != NULL && machine->reset && primary != NULL &&
-        secondary != NULL && height_out != NULL && attribute_select_out != NULL &&
+    return machine->reset &&
         softpc_platform_presentation_fonts(primary, secondary, height_out, attribute_select_out);
 }
 
 softpc_machine_result softpc_machine_destroy(softpc_machine *machine)
 {
-    if (machine != NULL && machine->hardware_initialized) {
+    if (machine == NULL) return SOFTPC_MACHINE_OK;
+    if (machine->hardware_initialized) {
         softpc_platform_set_runtime_heartbeat(0);
         if (!SbTerminate()) return SOFTPC_MACHINE_IO_ERROR;
         softpc_platform_set_executor_callback(NULL, NULL);
@@ -436,19 +420,8 @@ softpc_machine_result softpc_machine_destroy(softpc_machine *machine)
         sas_term();
         softpc_standalone_text_release();
     }
-    if (machine != NULL && softpc_sb_midi_dispose() != LIB_STATUS_OK)
+    if (softpc_sb_midi_dispose() != LIB_STATUS_OK)
         return SOFTPC_MACHINE_IO_ERROR;
     lib_release(machine);
     return SOFTPC_MACHINE_OK;
-}
-
-const char *softpc_machine_result_name(softpc_machine_result result)
-{
-    switch (result) {
-    case SOFTPC_MACHINE_OK: return "ok";
-    case SOFTPC_MACHINE_INVALID_ARGUMENT: return "invalid argument or media";
-    case SOFTPC_MACHINE_IO_ERROR: return "host I/O error";
-    case SOFTPC_MACHINE_BACKEND_UNAVAILABLE: return "SoftPC executor not wired";
-    }
-    return "unknown result";
 }

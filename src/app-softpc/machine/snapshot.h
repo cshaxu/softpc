@@ -22,7 +22,7 @@ lib_status softpc_snapshot_begin(softpc_snapshot *snapshot);
 lib_bool softpc_snapshot_checkpoint(softpc_snapshot *snapshot,
     unsigned long depth);
 /* Finish capture bookkeeping; the runtime resume path restarts the clock. */
-lib_status softpc_snapshot_finish(softpc_snapshot *snapshot);
+void softpc_snapshot_finish(softpc_snapshot *snapshot);
 lib_status softpc_snapshot_image_capture(softpc_snapshot_image *image,
     const softpc_ccpu_entry *entry);
 /* Apply CPU and devices after machine reset installed the image media. */

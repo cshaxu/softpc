@@ -24,9 +24,6 @@ softpc_machine_result softpc_machine_mouse_input(softpc_machine *machine,
     lib_i32 delta_x, lib_i32 delta_y, lib_u8 left_down, lib_u8 right_down);
 
 int softpc_machine_presentation_is_graphics(const softpc_machine *machine);
-/* Read-only original renderer state for opt-in standalone diagnostics. */
-int softpc_machine_presentation_state(const softpc_machine *machine,
-    lib_u32 *mode_type_out, lib_u32 *screen_state_out);
 
 /* Consume the original host renderer's pending dirty rectangle. */
 int softpc_machine_presentation_take_dirty(const softpc_machine *machine,
@@ -56,8 +53,6 @@ lib_status softpc_machine_presentation_text(const softpc_machine *machine,
 int softpc_machine_presentation_fonts(const softpc_machine *machine,
     lib_u8 primary[256u * 32u], lib_u8 secondary[256u * 32u],
     lib_u32 *height_out, lib_u32 *attribute_select_out);
-
-const char *softpc_machine_result_name(softpc_machine_result result);
 
 /* Paused-executor debugger preflight; no partial write on invalid ranges. */
 int softpc_machine_debug_memory(unsigned long address,

@@ -39,7 +39,6 @@ void softpc_platform_bind_reset_host_functions(void);
 void softpc_platform_executor_event(void);
 char *softpc_platform_floppy_config_value(void);
 int softpc_platform_presentation_is_graphics(void);
-void softpc_platform_presentation_state(lib_u32 *, lib_u32 *);
 int softpc_platform_presentation_text_extent(unsigned long *, unsigned long *);
 void softpc_platform_presentation_text_style(struct kvm_text_frame *);
 lib_u8 softpc_platform_text_underline(lib_u8 attribute);

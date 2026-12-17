@@ -132,10 +132,7 @@ static lib_bool softpc_extension_submit_snapshot(void *context,
 {
     const char *path;
     (void)context;
-    if (machine == LIB_NULL || arguments == LIB_NULL || out == LIB_NULL)
-        return LIB_FALSE;
     path = arguments->count == 1u ? arguments->values[0] : "";
-    *out = (emulator_session_command_result){0};
     if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE)
         softpc_extension_message(out, softpc_extension_save(machine, state, path));
     else if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_LOAD)
@@ -150,9 +147,6 @@ static lib_bool softpc_extension_submit(void *context, emulator_machine *machine
     emulator_session_command_result *out)
 {
     (void)context;
-    if (machine == LIB_NULL || name == LIB_NULL || arguments == LIB_NULL || out == LIB_NULL)
-        return LIB_FALSE;
-    *out = (emulator_session_command_result){0};
     if (!softpc_extension_keyword(name, "floppy")) return LIB_FALSE;
     softpc_extension_message(out, softpc_extension_floppy(machine, state, arguments));
     return LIB_TRUE;

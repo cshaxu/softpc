@@ -87,8 +87,6 @@ static lib_status capture_page(void *context, lib_size offset, const lib_u8 *byt
 static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
 {
     if (view->medium == NULL) return LIB_STATUS_OK;
-    if (view->path == NULL || lib_text_length(view->path) >= sizeof(slot->path))
-        return LIB_STATUS_INVALID_ARGUMENT;
     slot->present = 1;
     slot->mode = view->mode;
     slot->size = lib_storage_medium_byte_count(view->medium);
@@ -230,7 +228,7 @@ lib_status softpc_media_archive_read(softpc_media_archive **archive,
 static lib_bool media_same_path(const media_slot *slot,
     const softpc_media_view *view)
 {
-    return view->medium != NULL && view->path != NULL &&
+    return view->medium != NULL &&
         lib_text_compare(slot->path, view->path) == 0;
 }
 

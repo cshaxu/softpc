@@ -378,7 +378,6 @@ static lib_status audio_pcm_stream_control_request(lib_audio_pcm_stream *stream,
     base_sync_wait_result result;
     lib_status status;
 
-    if (stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(stream->lock);
     if (stream->failure != LIB_STATUS_OK) {
         status = stream->failure;
@@ -426,6 +425,7 @@ static lib_status audio_pcm_stream_control_request(lib_audio_pcm_stream *stream,
 
 lib_status lib_audio_pcm_stream_clear(lib_audio_pcm_stream *stream)
 {
+    if (stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return audio_pcm_stream_control_request(stream,
         AUDIO_PCM_STREAM_CONTROL_CLEAR, LIB_NULL);
 }
@@ -446,10 +446,11 @@ lib_status lib_audio_pcm_stream_flush(lib_audio_pcm_stream *stream)
     if (stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(stream->lock);
     status = stream->failure;
-    if (status != LIB_STATUS_OK || stream->active == LIB_FALSE || stream->count == 0u) {
+    if (status == LIB_STATUS_OK && stream->active == LIB_FALSE)
+        status = LIB_STATUS_INVALID_STATE;
+    if (status != LIB_STATUS_OK || stream->count == 0u) {
         base_sync_mutex_unlock(stream->lock);
-        return status == LIB_STATUS_OK && stream->active == LIB_FALSE ?
-            LIB_STATUS_INVALID_STATE : status;
+        return status;
     }
     if (base_sync_event_reset(stream->control_done) != LIB_STATUS_OK) {
         base_sync_mutex_unlock(stream->lock);

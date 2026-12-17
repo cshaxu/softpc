@@ -26,13 +26,6 @@ int softpc_platform_presentation_is_graphics(void)
     return sc.ModeType == GRAPHICS;
 }
 
-void softpc_platform_presentation_state(lib_u32 *mode_type_out,
-    lib_u32 *screen_state_out)
-{
-    *mode_type_out = (lib_u32)sc.ModeType;
-    *screen_state_out = (lib_u32)sc.ScreenState;
-}
-
 void softpc_platform_presentation_request_refresh(void)
 {
     if (softpc_platform_presentation_is_graphics())

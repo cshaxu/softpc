@@ -816,6 +816,8 @@ static void check_vm_owner(const char *path)
         assert(second == NULL);
         assert(vm_destroy(second) == LIB_STATUS_OK); /* Null cleanup must not release the live owner. */
         assert(vm_create(&invalid, &second) == LIB_STATUS_INVALID_STATE);
+        vm_driver_describe(NULL, &driver);
+        assert(!driver.context && !driver.run && !driver.reset);
         vm_driver_describe(first, &driver);
         assert(driver.reset(driver.context));
         assert(vm_destroy(first) == LIB_STATUS_OK);

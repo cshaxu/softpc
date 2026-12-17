@@ -6,7 +6,6 @@ lib_status softpc_snapshot_begin(softpc_snapshot *snapshot)
 {
     lib_status status;
     lib_u64 now, frequency;
-    if (snapshot == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (snapshot->phase != SOFTPC_SNAPSHOT_IDLE) return LIB_STATUS_INVALID_STATE;
     status = base_clock_monotonic_counter(&now, &frequency);
     if (status != LIB_STATUS_OK) return status;
@@ -38,9 +37,7 @@ lib_bool softpc_snapshot_checkpoint(softpc_snapshot *snapshot,
     return LIB_TRUE;
 }
 
-lib_status softpc_snapshot_finish(softpc_snapshot *snapshot)
+void softpc_snapshot_finish(softpc_snapshot *snapshot)
 {
-    if (snapshot == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *snapshot = (softpc_snapshot){0};
-    return LIB_STATUS_OK;
 }

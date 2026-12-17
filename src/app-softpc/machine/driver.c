@@ -126,15 +126,14 @@ lib_status vm_destroy(vm_driver *driver)
 static lib_bool vm_driver_reset(void *opaque)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (driver != NULL) driver->debug = (softpc_debug_state) { 0 };
-    return driver != NULL && softpc_machine_reset(driver->machine) ==
-        SOFTPC_MACHINE_OK;
+    driver->debug = (softpc_debug_state) { 0 };
+    return softpc_machine_reset(driver->machine) == SOFTPC_MACHINE_OK;
 }
 
 static void vm_driver_executor_event(void *opaque)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (driver != NULL && !driver->restore_active &&
+    if (!driver->restore_active &&
         driver->executor_callback != NULL) {
         driver->executor_callback(driver->executor_context);
         /* Paused commands can change the plan or watches before we resume. */
@@ -147,7 +146,6 @@ static void vm_driver_snapshot_observe(void *opaque, unsigned long depth,
 {
     vm_driver *driver = (vm_driver *)opaque;
     lib_status status;
-    if (driver == NULL || entry == NULL) return;
     if (driver->restore_rendezvous_pending) {
         driver->restore_rendezvous_pending = LIB_FALSE;
         softpc_ccpu_lifecycle_observe(NULL, NULL);
@@ -164,7 +162,7 @@ static void vm_driver_snapshot_observe(void *opaque, unsigned long depth,
                 (softpc_snapshot_bytes_write)driver->state_writer.write,
                 driver->state_writer.context);
     }
-    (void)softpc_snapshot_finish(&driver->capture);
+    softpc_snapshot_finish(&driver->capture);
     driver->state_read_status = status;
     driver->state_read_ready = LIB_TRUE;
     /* The parked executor may bind the next capture before returning. */
@@ -178,7 +176,6 @@ static lib_bool vm_driver_run(void *opaque)
 {
     vm_driver *driver = (vm_driver *)opaque;
     lib_bool result;
-    if (driver == NULL) return LIB_FALSE;
     softpc_debug_bind(&driver->debug);
     if (driver->restore_pending) {
         driver->restore_active = LIB_TRUE;
@@ -216,26 +213,25 @@ static lib_bool vm_driver_run(void *opaque)
 static void vm_driver_request_stop(void *opaque)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (driver != NULL) softpc_machine_request_stop(driver->machine);
+    softpc_machine_request_stop(driver->machine);
 }
 
 static void vm_driver_request_wake(void *opaque)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (driver != NULL) softpc_machine_request_wake(driver->machine);
+    softpc_machine_request_wake(driver->machine);
 }
 
 static void vm_driver_set_heartbeat(void *opaque, lib_bool enabled)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (driver != NULL) softpc_machine_set_heartbeat(driver->machine, enabled != 0);
+    softpc_machine_set_heartbeat(driver->machine, enabled != 0);
 }
 
 static void vm_driver_set_executor_callback(void *opaque,
     emulator_machine_executor_callback callback, void *callback_context)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (driver == NULL) return;
     driver->executor_callback = callback;
     driver->executor_context = callback_context;
     softpc_machine_set_executor_callback(driver->machine,
@@ -247,7 +243,6 @@ static void vm_driver_deliver_input(void *opaque,
     const kvm_input_event *event)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (driver == NULL || event == NULL) return;
     if (event->type == KVM_EVENT_KEY)
         (void)vm_keyboard_inject_machine_event(driver->machine, event);
     else if (event->type == KVM_EVENT_MOUSE)
@@ -286,8 +281,6 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
 
     if (!softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
             &height)) return LIB_STATUS_OK;
-    if (bits == NULL || info == NULL || width == 0u || height == 0u)
-        return LIB_STATUS_INVALID_ARGUMENT;
     dib = (const BITMAPINFO *)info;
     if (dib->bmiHeader.biSize != sizeof(BITMAPINFOHEADER) ||
         dib->bmiHeader.biWidth != (LONG)width ||
@@ -365,7 +358,7 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
         }
     }
     if (softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
-            &height) && info != NULL)
+            &height))
         copy_palette(target->text_palette, info, 16u);
     else
         lib_memory_set(target->text_palette, 0, sizeof(target->text_palette));
@@ -388,8 +381,6 @@ static lib_status vm_driver_copy_frame(void *opaque, kvm_window_frame_storage *f
     kvm_console_text_frame *console, lib_bool *produced)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (driver == NULL || frame == NULL || console == NULL || produced == NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     *produced = LIB_FALSE;
     /* A graphics route has one valid representation: a complete graphics
        frame.  In particular, restoration must wait for the rebuilt painter
@@ -404,7 +395,7 @@ static lib_bool vm_driver_set_removable_media(void *opaque,
     const char *path, lib_storage_medium_mode mode)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    return driver != NULL && softpc_machine_set_floppy(driver->machine, path,
+    return softpc_machine_set_floppy(driver->machine, path,
         mode) == SOFTPC_MACHINE_OK;
 }
 
@@ -417,7 +408,7 @@ static lib_status vm_driver_debug(void *opaque,
     x86_debug_response result;
     lib_status status;
     *response_size = 0u;
-    if (driver->machine == NULL || request_size != sizeof(operation) ||
+    if (request_size != sizeof(operation) ||
         response_capacity < sizeof(result))
         return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_copy(&operation, request, sizeof(operation));
@@ -447,25 +438,19 @@ static lib_status vm_driver_begin_state_read(void *opaque,
     const emulator_machine_state_writer *writer)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    lib_status status;
-    if (driver == NULL || writer == NULL || writer->write == NULL)
-        return LIB_STATUS_INVALID_STATE;
-    if (driver->capture.phase != SOFTPC_SNAPSHOT_IDLE)
-        return LIB_STATUS_INVALID_STATE;
+    lib_status status = softpc_snapshot_begin(&driver->capture);
+    if (status != LIB_STATUS_OK) return status;
     driver->state_writer = *writer;
-    driver->state_read_status = LIB_STATUS_INVALID_STATE;
     driver->state_read_ready = LIB_FALSE;
-    status = softpc_snapshot_begin(&driver->capture);
-    if (status == LIB_STATUS_OK)
-        softpc_ccpu_lifecycle_observe(vm_driver_snapshot_observe, driver);
-    return status;
+    softpc_ccpu_lifecycle_observe(vm_driver_snapshot_observe, driver);
+    return LIB_STATUS_OK;
 }
 
 static lib_bool vm_driver_take_state_read_result(void *opaque,
     lib_status *out_status)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (driver == NULL || out_status == NULL || !driver->state_read_ready)
+    if (!driver->state_read_ready)
         return LIB_FALSE;
     *out_status = driver->state_read_status;
     return LIB_TRUE;
@@ -477,8 +462,7 @@ static lib_status vm_driver_write_state(void *opaque,
     vm_driver *driver = opaque;
     softpc_snapshot_image staged = {0};
     lib_status status;
-    if (driver == NULL || reader == NULL || reader->read == NULL ||
-        driver->restore_pending) return LIB_STATUS_INVALID_STATE;
+    if (driver->restore_pending) return LIB_STATUS_INVALID_STATE;
     status = softpc_snapshot_image_read(&staged,
         (softpc_snapshot_bytes_read)reader->read, reader->context);
     if (status == LIB_STATUS_OK)
@@ -487,7 +471,6 @@ static lib_status vm_driver_write_state(void *opaque,
         softpc_snapshot_image_dispose(&staged);
         return status;
     }
-    softpc_snapshot_image_dispose(&driver->staged_image);
     driver->staged_image = staged;
     driver->restore_pending = LIB_TRUE;
     return LIB_STATUS_OK;
@@ -519,6 +502,7 @@ void vm_driver_describe(vm_driver *driver,
 {
     if (out_driver == NULL) return;
     *out_driver = (emulator_machine_driver) { 0 };
+    if (driver == NULL) return;
     out_driver->context = driver;
     out_driver->reset = vm_driver_reset;
     out_driver->run = vm_driver_run;

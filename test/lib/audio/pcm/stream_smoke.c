@@ -538,11 +538,13 @@ int main(int argc, char **argv)
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
     {
         const lib_u16 gains[2] = { 0u, 65535u };
+        lib_test_assert(lib_audio_pcm_stream_clear(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, LIB_NULL, 2u) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 1u) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_OK);
         lib_test_assert(observed_gain_channels == 2u && observed_gains[0] == 0u && observed_gains[1] == 65535u);
         lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_FALSE) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_OK);
         gain_status = LIB_STATUS_IO_ERROR;
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_IO_ERROR);

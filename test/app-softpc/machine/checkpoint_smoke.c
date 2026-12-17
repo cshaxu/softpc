@@ -150,7 +150,7 @@ static void observe(void *context, unsigned long depth,
         assert(depth == 1u && state->nested_returned);
         assert(state->snapshot.phase == SOFTPC_SNAPSHOT_READY);
         ++state->captures;
-        assert(softpc_snapshot_finish(&state->snapshot) == LIB_STATUS_OK);
+        softpc_snapshot_finish(&state->snapshot);
     }
     if (depth == 2u) {
         assert(!state->nested_returned && !entry->halted);
@@ -342,7 +342,7 @@ static void verify_timeout(void)
     BIOS[0xf0] = prior_bop;
     assert(probe.timeouts == 1u && !probe.nested_returned);
     assert(softpc_ccpu_lifecycle_depth() == 0);
-    assert(softpc_snapshot_finish(&probe.snapshot) == LIB_STATUS_OK);
+    softpc_snapshot_finish(&probe.snapshot);
 }
 
 static void verify_translation(void)

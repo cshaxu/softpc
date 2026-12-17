@@ -28,8 +28,6 @@ static lib_status lib_storage_medium_set_size(lib_storage_medium *medium,
     lib_size count = lib_storage_medium_page_count(byte_count);
 
     if (medium->mode == LIB_STORAGE_MEDIUM_OVERLAY && count != 0u) {
-        if (count > (lib_size)-1 / sizeof(*medium->pages))
-            return LIB_STATUS_LIMIT_EXCEEDED;
         medium->pages = lib_allocate_zero(count, sizeof(*medium->pages));
         if (medium->pages == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     }
