@@ -9,14 +9,13 @@ virtual PC and a [debugger](UI.md#debugger) for inspecting its paused state.
 SoftPC does not host NTVDM or expose its DOS, WOW, BaseSrv, VDD, CSR,
 session, or product-service behavior.
 
-The executable has no command-line configuration surface. It loads the fixed
-`softpc.ini` next to itself, provides one fixed machine configuration, and
-offers an NXVM-style monitor console plus an optional Win32 display window.
-The configuration selects memory, floppy image, fixed-disk image, their access
-mode, and console/window presentation; it does not select machine profiles or
-create multiple sessions.
+Each process owns one machine and reads the adjacent `softpc.ini` at
+launch. There are no command-line configuration options. The operator
+can start the configured hardware or load the [hardware saved with a
+snapshot](UI.md#snapshot-hardware) in that same process. Display and
+host file endpoints remain local.
 
-The product succeeds when a user can start, pause, reset, stop, and swap the
+The product succeeds when a user can start, pause, save, load, reset, stop and swap the
 configured floppy through the monitor; boot A:, C:, or both safely; use guest
 keyboard and mouse input responsively through console, window, or RDP; and
 run the selected original BIOS, VGA ROM, controllers, CPU, C-VID, and BOP

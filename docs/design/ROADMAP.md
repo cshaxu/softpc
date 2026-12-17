@@ -48,10 +48,20 @@ services.
 
 ## M8: Auditable Source-Mirror Migration
 
-Rebuild the source layout around a byte-accounted OpenNT `softpc.new` mirror,
-source-visible, reviewable portability diffs, a standalone host, and an
-application shell. This
-milestone starts with T13, separating self-contained unit tests from fixed-package
-integration tests. Every subsequent structural step preserves the selected
-machine and proves the existing x86/x64 behavior before removing a
+M8 established the historical OpenNT mirror, visible portability
+changes, independent host and application shell. Its dual-width proofs
+covered the supported configurations at that milestone. M8 retired the
 transitional path.
+
+## M9: Standalone XP-based PC
+
+Deliver a single x86 Windows package with an independently bootable PC,
+a reproducible XP SP1 mirror and explicit C-VID templates. Keep the
+smallest changes supported by production behavior or measurements.
+Separate machine ownership from portable presentation and control.
+Support repeatable guest startup, media changes and snapshot recovery
+across configurations. Keep the shared components independently
+verifiable and the package reproducible from this repository.
+
+See the [product goal](GOAL.md), [current architecture](ARCHITECTURE.md)
+and [task status](../states/CURRENT.md).

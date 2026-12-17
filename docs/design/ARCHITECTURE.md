@@ -1,5 +1,7 @@
 # System Architecture
 
+See [Architecture Rules](../rules/ARCHITECTURE.md) for dependency constraints.
+
 ## Target Ownership
 
 The former single X86 tier is split into x86-debug and x86-ibmpc,
@@ -30,7 +32,7 @@ src/app-softpc/compat                original host callbacks and ABI support
 src/app-softpc/softpc.new            original CPU, controllers, renderer and firmware
 
 Lib supplies shared platform mechanics to the owning consumers.
-No app -> Compat/MVDM edge; only composition -> VM; no VM/Compat -> app edge.
+Target dependencies: only composition -> VM, no App -> Compat or mirror, no reverse edge.
 ```
 
 `app-softpc/softpc.new` is the repository-owned selected recovered-machine layout.
@@ -105,8 +107,11 @@ or guest-version-specific identity correction is involved.
 
 Core is only a source grouping of Machine, Compat and softpc.new, not a new
 runtime layer. The relocation preserves the original mirror byte-for-byte.
-Only the original device target privately searches src/app-softpc for its existing
-compat/... includes. App and shared components acquire no additional include root.
+The machine target currently exports `src/app-softpc` as an include
+root. Product configuration uses this visibility to read the resource
+flags in `compat/sb_resources.h`. That dependency violates the target
+boundary above. The [boundary review](../etc/evidence/softpc/m9-td-s29-documentation.md#high-priority)
+records the production edge and the check that misses it.
 The preserved-corpus spelling in Coding Rules and historical evidence refers
 to this same corpus at its current app-softpc/softpc.new location.
 
@@ -409,7 +414,7 @@ input has no Session ledger and remains running-only.
 
 SoftPC passes copied `{chord, identifier}` registrations to each KVM component.
 The components may generically recognize and suppress a registered chord, but
-only enqueue `KVM_HOTKEY(identifier)`; they never execute a x86 callback or
+only enqueue `KVM_EVENT_HOTKEY` with its identifier. They never execute an x86 callback or
 interpret pause, reset, guest CAD, or another identifier. Their ordinary input
 and matched-hotkey events are `kvm_input_event` variants, constructed through the
 one `kvm-base` utility path and carrying their source component handle for

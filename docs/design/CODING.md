@@ -1,6 +1,7 @@
 # Source Layout
 
-The current source tree is:
+See [Coding Rules](../rules/CODING.md) for source change requirements.
+The current source tree is organized by owner.
 
 ```text
 src/
@@ -10,9 +11,12 @@ src/
     softpc.new/
     compat/
       original host callback C/H files and port ABI support
-      {ccpu,bios,cmos,system,keymouse}/
+      {bios,ccpu,cmos,devices,system}/
     machine/
-      concrete machine backend, driver, input, debug, trace; public vm_interface.h
+      machine backend, driver, input, debug, snapshots and vm_interface.h
+  mvdm-templates/
+    original/cvidc/   XP reconstruction witness
+    new/cvidc/        build inputs for both guest CPU profiles
   emulator/
     product/     neutral monitor, composition and session lifetime
     ui/          broker, monitor Console and KVM composition
@@ -91,7 +95,7 @@ routing, geometry, capture, clock, synchronization, and storage. It never
 owns a project runtime, machine, renderer, product input queue, guest-input
 mapping, lifecycle, or hotkey meaning.
 
-## Build Output Layout
+## Test Ownership
 
 X86 tests are classified by ownership: test/app-softpc/product covers configuration
 and App-specific extensions; test/x86-ibmpc/product covers shared commands, keys and
@@ -110,9 +114,8 @@ All unit directories mirror their source subcomponent owners; App has no extra
 unit/ layer. Mirror tests retain their base/ and host/ owner paths. App-wide
 fixtures remain at test/app-softpc scope. Shared integrations live in
 test/<component>/integration/ so the public package remains self-contained.
-App integrations live in test/integration/app-softpc/.
-Shared unit directories mirror their source subcomponent owners. A unit may
-consume its owner's inward production dependencies, but its assertions test
+App integrations live in `test/integration/app-softpc/`.
+A unit may consume its owner's inward production dependencies, but its assertions test
 that owner's responsibility, not independent contracts belonging to those
 dependencies. Unrelated assertion groups belong in their own owners' tests.
 Cross-component calls alone do not make an integration test. Only cases that
@@ -130,6 +133,8 @@ dependencies across the seven owners (including the three Core children),
 including relative paths. Tests may use
 private implementation contracts for focused proof; production consumers may
 not bypass the VM public boundary.
+
+## Build Output Layout
 
 The complete `build/` tree is ignored. Only `build/.ccache/` and
 `build/.ninja/` persist across completed work. Shipped Ninja presets use
@@ -158,7 +163,9 @@ NDEBUG so their operations and assertions remain live in optimized builds.
 
 ## Qualification
 
-Build the test targets, then run the background suite:
+Run from a Git checkout with the [package tools](../../README.md#build)
+and Node.js. The local link check reads Git's tracked names, including
+newly staged documents. Build the test targets and run the background suite.
 
 ```bat
 cmake --preset ninja-ccache-gcc-x86-release
@@ -166,8 +173,8 @@ cmake --build --preset ninja-ccache-tests-x86
 ctest --preset ninja-ccache-test-x86
 ```
 
-These presets include unit tests, repository gates and background integration tests, but **exclude
-native desktop and audio tests**. To include the latter, keep an interactive
+The background preset includes unit tests, repository gates and background
+integration tests. It excludes native desktop and audio tests. To include the latter, keep an interactive
 Windows desktop or RDP session connected with the required audio/MIDI devices
 available. The two native package tests run the build-tree candidate with an
 overlay disk fixture. They use the pinned headless-run v2.0.0 x64 supervisor:

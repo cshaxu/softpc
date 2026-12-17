@@ -2,13 +2,13 @@
 
 ## Current Work
 
-M9 Td S29 [audit](../etc/evidence/softpc/m9-td-s29-documentation.md) is accepted. P2–P7 remediation is active.
+M9 Td S29 [audit](../etc/evidence/softpc/m9-td-s29-documentation.md) is accepted. P2–P7 [remediation](../etc/evidence/softpc/m9-td-s29-documentation.md#remediation-review) is verified and awaits owner acceptance.
 
 Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
-M9 T106 [S13](../history/M9-T106-S13-snapshot-hardware.md) is accepted and closed at ddb4dba9. The x86 package passed 220 checks. The effective XP inventory is 630 sites and 3994 lines.
+M9 T106 [S13](../history/M9-T106-S13-snapshot-hardware.md) is accepted and closed at ddb4dba9. The x86 package passed all 220 then-registered cases. The current inventory adds one documentation check. The effective XP inventory is 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -24,7 +24,7 @@ M9 T106 [S13](../history/M9-T106-S13-snapshot-hardware.md) is accepted and close
 ## Recent Governance
 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
-
+- [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S26 records review](../history/M9-Td-S26-record-reconciliation.md) is closed.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.

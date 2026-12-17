@@ -122,3 +122,27 @@ directories and preserve the old milestone context.
 
 These are recommendations. No corrections to the audited subjects or
 changes to executable behavior were admitted by this review.
+
+## Remediation review
+
+The owner approved P2 through P7 after the P1 report. This section
+records the dispositions of the findings above.
+
+| Part | Verified result |
+| --- | --- |
+| P2 a494a061 | [Numeric T closure](../../../rules/EXECUTION.md#numeric-task-closure) requires all seven reviews, repairs, rechecks and the large five on the final candidate. Verified x86 presets, test labels and the package fixture against CMake. |
+| P3 3d422f88 | UI, README and both driver guides agree with the monitor implementation, INF defaults and tracked files. The five driver binaries match the supplied digests. No guest installation claimed. |
+| P4 bd43d2b2 | Archived 11 briefs, including three completed steps of open T106. Verified 87 staged paths against the intended transformations, including five T104 reference fixes. Only the current brief remains in proposals. |
+| P5 749c1e83 | Repaired remaining references and three fragments, normalized another fragment's case and checked nine historical links against Git objects. The corrected TSV parses as 19 rows of eight fields. |
+| P6 782e27a9 | Documentation structure, 23 governance fixtures and link detection passed. The complete checks label passed 19/19. CTest now registers 213 background and eight native cases. |
+| P7 | Reconciled M9, hardware ownership, directory and dependency descriptions, documentation roles and outstanding items. Rechecked references, CTest inventory and build hygiene. |
+
+The [remaining debt](../../../states/TODO.md) separates the VM boundary
+repair from upstream shared package documentation. Neither belongs to the
+approved documentation changes. The current architecture records the actual
+edge without relaxing the constraint. No changes to product sources, shared
+packages, guest data, user configuration, package binaries or XP inventory.
+
+Qualification used the existing Ninja tree. The review checked the changed
+CTest gates and their negative controls. No guest runtime suite, publication
+or external URL availability claim is made for this Td.
