@@ -80,6 +80,14 @@ int main(void)
     assert(!app_load_startup_config("unused", &config));
     input = "media_mode=overlay\n";
     assert(!app_load_startup_config("unused", &config));
+    input = "memory_mb=1";
+    assert(app_load_startup_config(path, &config) && config.memory_bytes == 0x100000u);
+    input = "memory_mb=4095";
+    assert(app_load_startup_config(path, &config) && config.memory_bytes == 0xfff00000u);
+    input = "memory_mb=4096";
+    assert(!app_load_startup_config(path, &config));
+    input = "memory_mb=-4294967280";
+    assert(!app_load_startup_config(path, &config));
     input = "memory_mb=0";
     assert(!app_load_startup_config("unused", &config));
     input = "display=invalid";

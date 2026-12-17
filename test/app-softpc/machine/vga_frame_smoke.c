@@ -1156,7 +1156,7 @@ static void verify_attribute_fonts(softpc_machine *machine, emulator_machine_dri
     unsigned saved_select = get_attrib_font_select();
     assert(softpc_machine_presentation_text(machine, &surface,
         &columns, &rows, &stride, &cell_bytes, &available) == LIB_STATUS_OK && available);
-    assert(surface && cell_bytes >= 2);
+    assert(surface && columns && rows && stride == columns && cell_bytes == 4u);
     unsigned char *cells = (unsigned char *)surface;
     unsigned char saved_attribute = cells[1];
     for (unsigned enabled = 0; enabled < 2; ++enabled) {

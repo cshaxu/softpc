@@ -128,9 +128,9 @@ static int app_apply_setting(app_startup_config *config, char *line)
         return app_sb_setting(&config->sb_resources, value, "1", "3", SOFTPC_SB_DMA3);
     if (lib_text_compare(key, "memory_mb") == 0) {
         char *end;
-        unsigned long mib = strtoul(value, &end, 10);
-        if (*end || mib == 0u || mib > 4095u) return 0;
-        config->memory_bytes = (lib_u32)(mib * 1024u * 1024u);
+        long mib = strtol(value, &end, 10);
+        if (*end || mib < 1 || mib > 4095) return 0;
+        config->memory_bytes = (lib_u32)mib * 1024u * 1024u;
     } else if (lib_text_compare(key, "display") == 0) {
         if (lib_text_compare(value, "console") == 0)
             config->presentation = EMULATOR_SESSION_DISPLAY_CONSOLE;

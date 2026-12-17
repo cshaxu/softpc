@@ -334,9 +334,6 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
     status = softpc_machine_presentation_text(driver->machine, &surface, &columns,
         &rows, &stride, &cell_bytes, &available);
     if (status != LIB_STATUS_OK || !available) return status;
-    if (surface == NULL || cell_bytes == 0u || columns == 0u || rows == 0u)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    if (stride < columns) return LIB_STATUS_INVALID_ARGUMENT;
     if (!softpc_machine_presentation_take_text_dirty(driver->machine))
         return LIB_STATUS_OK;
     status = kvm_window_frame_prepare_text(frame, columns, rows, columns);
@@ -360,8 +357,7 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
         for (text_column = 0u; text_column < columns; ++text_column) {
             lib_size source = ((lib_size)text_row * stride + text_column) * cell_bytes;
             lib_size destination = (lib_size)text_row * columns + text_column;
-            lib_u8 attribute = cell_bytes >= 2u ? cells[source + 1u] : 7u;
-            kvm_text_cell cell = attributes[attribute];
+            kvm_text_cell cell = attributes[cells[source + 1u]];
             cell.glyph_index = cells[source];
             target->cells[destination] = cell;
         }
