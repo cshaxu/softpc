@@ -631,17 +631,18 @@ static void verify_snapshot_archive(void)
     assert(image_stream.bytes[3] == 'W');
     image_stream.bytes[3] = 'V';
     assert(softpc_snapshot_image_read(&decoded_image,
-        image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
+        checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
     image_stream.bytes[3] = 'W';
     image_stream.offset = 0u;
-    assert(softpc_snapshot_image_read(&decoded_image,
-        image.ccpu.sas.memory_bytes + 4096u, checkpoint_read_bytes,
+    image_stream.bytes[5] ^= 0x10u; /* Header and SAS sizes must agree. */
+    assert(softpc_snapshot_image_read(&decoded_image, checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
+    image_stream.bytes[5] ^= 0x10u;
     image_stream.offset = 0u;
     assert(softpc_snapshot_image_read(&decoded_image,
-        image.ccpu.sas.memory_bytes, checkpoint_read_bytes,
+        checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.offset == image_stream.byte_count);
     assert(decoded_image.ccpu.memory && decoded_image.devices && decoded_image.media);
@@ -670,7 +671,8 @@ static void verify_snapshot_archive(void)
     assert(softpc_machine_write_physical(probe.machine, 0x5000u, altered,
         sizeof(altered)) == SOFTPC_MACHINE_OK);
     flush_tlb();
-    assert(softpc_machine_prepare_media(probe.machine, image.media) == LIB_STATUS_OK);
+    assert(softpc_media_archive_prepare(image.media) == LIB_STATUS_OK);
+    assert(softpc_media_archive_restore(image.media) == LIB_STATUS_OK);
     assert(softpc_device_snapshot_restore_floppy_host(
         &(softpc_device_floppy_host_state){.drive_type = {4u, 0u}}));
     assert(softpc_snapshot_image_restore(&image) == LIB_STATUS_OK);
@@ -1013,10 +1015,10 @@ static void verify_controller_archives(void)
         sizeof(parallel_host_saved)) == 0);
 
     assert(softpc_host_com_set_output_path(0, "snapshot-external-com.log"));
-    assert(!softpc_device_snapshot_capture_serial_host(&serial_host_saved));
+    assert(softpc_device_snapshot_capture_serial_host(&serial_host_saved));
     assert(softpc_host_com_set_output_path(0, NULL));
     assert(softpc_host_lpt_set_output_path(0, "snapshot-external-lpt.log"));
-    assert(!softpc_device_snapshot_capture_parallel_host(&parallel_host_saved));
+    assert(softpc_device_snapshot_capture_parallel_host(&parallel_host_saved));
     assert(softpc_host_lpt_set_output_path(0, NULL));
 
     /* The delayed printer ACK is scheduler state, not a host artifact.  A

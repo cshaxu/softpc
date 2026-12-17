@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T106 S12 is verified and awaits owner acceptance. See [evidence](../etc/evidence/softpc/m9-t106-s12-quality.md).
+M9 T106 S13 is verified and awaits owner acceptance. See [evidence](../etc/evidence/softpc/m9-t106-s13-snapshot-hardware.md).
 
 ## Current Technical Baseline
 
-M9 T106 [S11](../history/M9-T106-S11-quality.md) is accepted through de0de3ef. The effective XP inventory is 630 sites and 3994 lines.
+M9 T106 [S12](../history/M9-T106-S12-quality.md) is closed through cbd0c054. The effective XP inventory is 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -28,23 +28,23 @@ M9 T106 [S11](../history/M9-T106-S11-quality.md) is accepted through de0de3ef. T
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S12 Packet
+## M9 T106 S13 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved four ordered stages and delegated review and integration to the coordinator. |
-| Objective | Report retained condition changes independently and verify the XP inventory. |
-| Non-goals | Frozen shared trees, guest content and XP runtime changes. |
-| Reference Baseline | de0de3ef on main. S8 established the prior product baseline. |
-| Candidate Proposal | [Quality review](../proposals/m9-quality-followup.md) |
-| Files And ABI Surface | Mirror audit tools and their tests. No public ABI change. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Projection controls and fixed XP audit. Cached x86 build, unchanged rebuild, publication and full CTest by environment. |
-| Expected Markers | Fresh PE timestamp, matching hashes and passing unit, integration and check inventories. |
-| Asset Needs | Preserve INI and media. Coordinator owns build/quality-next for staged proposals and qualification, 2 GiB, 30 min/job and 5 min idle limit. |
-| Reporting Requirements | Evidence, complexity, coupling, numstat, exceptions and remote commit. |
-| Stop Conditions | Unrelated edits in scope, changed public contract or unexplained regression. |
-| Exit Criteria | Focused probes and regression pass, self-review and pushed delivery, followed by coordinator review. |
-| Original Owner Request | 批准。请你按照多agent执行；主会话负责推进、验证、合入和审计每subagent预研成果 |
-| Similar-Issue Sweep | Check sibling inputs and consumers for Mirror audit tools and their tests and record disposition. |
+| Admission And Approval | Owner closed S12 and admitted S13 on the existing T106. |
+| Objective | Cold start uses configured hardware. Load uses archived RAM, sound resources and media. Keep output paths and UI local. |
+| Non-goals | Frozen components, guest data, INI rewrites, format changes and XP edits. |
+| Reference Baseline | cbd0c054. Existing 16 and 48 MiB SCPW images. |
+| Candidate Proposal | [Snapshot hardware](../proposals/m9-snapshot-hardware.md) |
+| Files And ABI Surface | App Machine, Compat and private archive contract, tests and design. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Negative controls, alternating loads and restart, cached x86 twice, all CTest classes and two publications. |
+| Expected Markers | Restored RAM and ports, pause and resume, original hashes, fresh PE and matching test names. |
+| Asset Needs | Existing Win95 and ME overlays. Coordinator owns build/load95 and build/quality-next, 2 GiB, 30 min/job and 5 min idle. |
+| Reporting Requirements | Complexity, path ownership, numstat, runtime probes and published hash. |
+| Stop Conditions | Guest mutation, changed wire layout or unexplained regression. |
+| Exit Criteria | Verified alternating loads, full regression, delivery, push and actual-change review. |
+| Original Owner Request | 好，收口S12，准入T106 S13。按照你的建议统一修复，start使用INI的虚拟硬件配置，load完全使用snapshot自己的虚拟硬件配置，宿主配置仍然使用INI。保持架构统一、代码极简、圈复杂度最低，用snapshot.95和snapshot.me交替加载验证，老规矩大五件套。 |
+| Similar-Issue Sweep | Trace all startup options through creation, reset, save, restore and teardown. |

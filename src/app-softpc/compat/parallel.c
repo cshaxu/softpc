@@ -22,7 +22,7 @@
 #define SOFTPC_LPT_OUTPUT_PATH_MAX 1024
 
 /* The port owns its fixed buffer. Only the host sink is outside the
- * checkpoint, and an attached output file prevents capture or replay. */
+ * checkpoint. File output stays with the current host. */
 static softpc_device_parallel_host_state ports;
 static struct {
     lib_storage_file_writer *output;
@@ -35,12 +35,18 @@ int softpc_device_snapshot_capture_parallel_host(
     int adapter;
     for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
         softpc_device_parallel_host_port_state *port = &state->port[adapter];
-        if (sinks[adapter].path[0] || sinks[adapter].output) return FALSE;
         *port = ports.port[adapter];
         lib_memory_set(port->buffer + port->bytes_in_buffer, 0,
             sizeof(port->buffer) - port->bytes_in_buffer);
     }
     return TRUE;
+}
+
+static int open_sink(int adapter)
+{
+    return !sinks[adapter].path[0] || sinks[adapter].output ||
+        lib_storage_file_writer_open(sinks[adapter].path, LIB_STORAGE_FILE_WRITER_APPEND,
+            &sinks[adapter].output) == LIB_STATUS_OK;
 }
 
 int softpc_device_snapshot_restore_parallel_host(
@@ -49,8 +55,7 @@ int softpc_device_snapshot_restore_parallel_host(
     int adapter;
     for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
         const softpc_device_parallel_host_port_state *port = &state->port[adapter];
-        if (sinks[adapter].path[0] || sinks[adapter].output ||
-            (unsigned)port->active > 1u || (unsigned)port->direct_access > 1u ||
+        if ((unsigned)port->active > 1u || (unsigned)port->direct_access > 1u ||
             (unsigned)port->no_device_attached > 1u ||
             (unsigned)port->bytes_in_buffer > sizeof(port->buffer)) return FALSE;
         if (port->active) {
@@ -58,6 +63,8 @@ int softpc_device_snapshot_restore_parallel_host(
                 (unsigned)port->flush_threshold > sizeof(port->buffer)) return FALSE;
         } else if (port->bytes_in_buffer != 0) return FALSE;
     }
+    for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter)
+        if (state->port[adapter].active && !open_sink(adapter)) return FALSE;
     ports = *state;
     return TRUE;
 }
@@ -111,9 +118,7 @@ static SHORT host_lpt_open(int adapter, boolean direct_access)
     lpt = &ports.port[adapter];
     if (direct_access && lpt->no_device_attached) goto busy;
     if (lpt->active) return TRUE;
-    if (sinks[adapter].path[0] && lib_storage_file_writer_open(sinks[adapter].path,
-        LIB_STORAGE_FILE_WRITER_APPEND, &sinks[adapter].output) != LIB_STATUS_OK)
-        goto busy;
+    if (!open_sink(adapter)) goto busy;
     lpt->bytes_in_buffer = 0;
     lpt->flush_threshold = HIGH_WATER;
     lpt->port_status = 0;

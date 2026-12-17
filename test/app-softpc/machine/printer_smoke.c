@@ -55,12 +55,19 @@ int main(void)
     assert((status & 0x80u) == 0u);
     inb(LPT1_PORT_START + 1u, &status);
     assert((status & 0x80u) != 0u);
+    softpc_device_parallel_host_state saved;
+    assert(softpc_device_snapshot_capture_parallel_host(&saved));
+    host_lpt_close_all();
+    saved.port[0].bytes_in_buffer = 1;
+    saved.port[0].buffer[0] = 'B';
+    assert(softpc_device_snapshot_restore_parallel_host(&saved));
     assert(host_print_doc(0));
     {
         FILE *file = _wfopen(native_path, L"rb");
         assert(file != NULL);
         assert(fgetc(file) == 'P');
         assert(fgetc(file) == 0x41);
+        assert(fgetc(file) == 'B');
         assert(fgetc(file) == EOF);
         assert(fclose(file) == 0);
     }

@@ -81,6 +81,15 @@ Compat never calls app or Emulator. `emulator/machine` owns the
 single generic executor, request/input queues, run generation and bounded-frame
 publication; its injected VM driver calls the SoftPC machine boundary.
 
+Machine retains the startup profile separately from mounted hardware.
+Load checks SCPW RAM dimensions and media fingerprints before applying
+the saved profile. Cold initialization clears CPU paging before SAS loads
+ROM into resized RAM. Load installs the archived media once before POST,
+then restores CPU and devices. A subsequent start remounts configured
+media. Repeated starts retain their live overlays. COM/LPT paths and
+handles stay local, while controller state and buffered bytes travel with
+the guest.
+
 The GFI host adapter distinguishes the physical drive from its inserted image.
 First hardware initialization installs A: (default 1.44 MB when empty, or the
 existing initial-image profile); B: remains absent. Insert/eject changes media,
@@ -150,7 +159,8 @@ position eligibility from the captured block length. It stores command
 bytes and words at guest width. The quick queue supplies delayed IRQ
 handles and the DSP completion handle. A successful machine reset
 attaches the sound card. Product passes the [selected resources](UI.md#sound-blaster-resources)
-through the VM and machine options once. The original SB initialization
+through the VM and machine options for cold start. Loading a snapshot
+selects the archived resources before reset. The original SB initialization
 decodes that configuration on every reset. DSP, mixer and FM aliases
 use the selected base. The controller samples the DSP on the low byte
 of the selected channel's address or count. Restore checks the saved

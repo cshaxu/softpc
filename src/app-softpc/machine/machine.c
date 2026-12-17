@@ -6,7 +6,7 @@
 #include "compat/sb_midi.h"
 #include "compat/sb_resources.h"
 #include "compat/dib_surface.h"
-#include "compat/media_snapshot.h"
+#include "snapshot.h"
 #include "lib/storage/medium_interface.h"
 
 #include <stdio.h>
@@ -15,6 +15,7 @@
  * the core directly instead of the historical host shim. */
 extern void sas_init(unsigned long size);
 extern void sas_term(void);
+extern unsigned long c_sas_memory_size(void);
 extern void gfi_init(void);
 extern void *Gdp;
 extern void *setup_global_data_ptr(void);
@@ -34,7 +35,6 @@ extern int SbTerminate(void);
 extern FILE *trace_file;
 
 #define SOFTPC_FIXED_RAM_BYTES (16ul * 1024ul * 1024ul)
-#define SOFTPC_MINIMUM_RAM_BYTES (1024ul * 1024ul)
 #define SOFTPC_MEDIA_PATH_MAX 1024u
 
 typedef struct machine_medium {
@@ -45,10 +45,11 @@ typedef struct machine_medium {
 struct softpc_machine {
     machine_medium floppy;
     machine_medium hard_disk;
-    lib_u32 memory_bytes;
+    lib_u32 startup_bytes;
+    lib_u8 startup_sb;
+    int startup_media;
     int reset;
     int hardware_initialized;
-    int cpu_initialized;
 };
 
 static int configure_medium(machine_medium *medium, const char *path,
@@ -84,16 +85,14 @@ softpc_machine_result softpc_machine_create(const softpc_machine_options *option
     softpc_machine *machine;
     if (machine_out != NULL) *machine_out = NULL;
     if (options == NULL || machine_out == NULL ||
-        (options->floppy_path == NULL && options->hard_disk_path == NULL) ||
         options->floppy_mode > LIB_STORAGE_MEDIUM_OVERLAY ||
-        options->hard_disk_mode > LIB_STORAGE_MEDIUM_OVERLAY ||
-        !softpc_machine_media_exists(options->floppy_path) ||
-        !softpc_machine_media_exists(options->hard_disk_path))
+        options->hard_disk_mode > LIB_STORAGE_MEDIUM_OVERLAY)
         return SOFTPC_MACHINE_INVALID_ARGUMENT;
     machine = lib_allocate_zero(1u, sizeof(*machine));
     if (machine == NULL) return SOFTPC_MACHINE_IO_ERROR;
-    machine->memory_bytes = options->memory_bytes ? options->memory_bytes : SOFTPC_FIXED_RAM_BYTES;
-    if (machine->memory_bytes < SOFTPC_MINIMUM_RAM_BYTES ||
+    machine->startup_sb = options->sb_resources;
+    machine->startup_bytes = options->memory_bytes ? options->memory_bytes : SOFTPC_FIXED_RAM_BYTES;
+    if (machine->startup_bytes < SOFTPC_MINIMUM_RAM_BYTES ||
         !softpc_host_configure_sb(options->sb_resources) ||
         !configure_medium(&machine->floppy, options->floppy_path, options->floppy_mode) ||
         !configure_medium(&machine->hard_disk, options->hard_disk_path, options->hard_disk_mode) ||
@@ -112,17 +111,49 @@ softpc_machine_result softpc_machine_create(const softpc_machine_options *option
 
 softpc_machine_result softpc_machine_reset(softpc_machine *machine)
 {
+    return softpc_machine_reset_for_image(machine, NULL);
+}
+
+static int mount_media(softpc_machine *machine, const softpc_snapshot_image *image)
+{
+    if (image) {
+        machine->startup_media = 0;
+        return softpc_media_archive_restore(image->media) == LIB_STATUS_OK;
+    }
+    if (machine->startup_media) return 1;
+    softpc_platform_floppy_detach();
+    if (!softpc_platform_hdd_attach(medium_path(&machine->hard_disk), machine->hard_disk.mode) ||
+        !softpc_platform_floppy_attach(medium_path(&machine->floppy), machine->floppy.mode))
+        return 0;
+    machine->startup_media = 1;
+    return 1;
+}
+
+softpc_machine_result softpc_machine_reset_for_image(softpc_machine *machine,
+    const softpc_snapshot_image *image)
+{
     if (machine == NULL) return SOFTPC_MACHINE_INVALID_ARGUMENT;
+    lib_u32 bytes = image ? image->ccpu.sas.memory_bytes : machine->startup_bytes;
+    lib_u8 resources = image ? softpc_device_archive_sb_resources(image->devices) :
+        machine->startup_sb;
     /* Cancel old DMA/IRQ events before reset recreates their queues/tables. */
     if (machine->hardware_initialized && !SbTerminate())
         return SOFTPC_MACHINE_IO_ERROR;
+    if (!softpc_host_configure_sb(resources)) return SOFTPC_MACHINE_INVALID_ARGUMENT;
     softpc_ccpu_lifecycle_clear_exit();
     /* A public cold run starts only after the executor completed the prior
        run. CCPU's private asynchronous-event map is not reset by
        c_cpu_reset(), so old-run bits must not redirect the new reset vector. */
     softpc_ccpu_lifecycle_clear_pending_interrupts();
+    /* SAS loads ROM through linear addresses. Leave the previous guest's
+       paging context before rebuilding RAM and entering BIOS POST. */
+    trace_file = stderr;
+    c_cpu_init();
+    if (!machine->hardware_initialized || bytes != c_sas_memory_size()) {
+        if (machine->hardware_initialized) sas_term();
+        sas_init(bytes);
+    }
     if (!machine->hardware_initialized) {
-        sas_init(machine->memory_bytes);
         softpc_device_bop_register_machine_services();
         gfi_init();
         if (setup_global_data_ptr() == NULL)
@@ -136,28 +167,10 @@ softpc_machine_result softpc_machine_reset(softpc_machine *machine)
            have to exist before the renderer host is initialized. */
         if (!softpc_platform_video_buffers_init())
             return SOFTPC_MACHINE_IO_ERROR;
-        /* Startup media is mounted once with the hardware.  A cold reset
-           resets guest devices only; it retains the live media objects and
-           their overlays, including a later monitor-driven floppy swap. */
-        if (!softpc_platform_hdd_attach(medium_path(&machine->hard_disk),
-                machine->hard_disk.mode))
-            return SOFTPC_MACHINE_IO_ERROR;
-        if (!softpc_platform_floppy_attach(medium_path(&machine->floppy),
-                machine->floppy.mode)) {
-            softpc_platform_hdd_detach();
-            return SOFTPC_MACHINE_IO_ERROR;
-        }
         machine->hardware_initialized = 1;
     }
-    /* Initialize original CPU fault state once; later cold runs use reset. */
-    if (!machine->cpu_initialized) {
-        /* CCPU owns the optional fault trace; the standalone machine owns its
-           concrete stream rather than relying on a historical host logger. */
-        trace_file = stderr;
-        c_cpu_init();
-        machine->cpu_initialized = 1;
-    }
-    c_cpu_reset();
+    host_lpt_close_all();
+    if (!mount_media(machine, image)) return SOFTPC_MACHINE_IO_ERROR;
     /* The original non-NT reset path creates queues only on a soft reset.
        A standalone first boot needs them before its original FDC POST. */
     q_event_init();
@@ -189,31 +202,8 @@ softpc_machine_result softpc_machine_reset(softpc_machine *machine)
 
 lib_u32 softpc_machine_memory_bytes(const softpc_machine *machine)
 {
-    return machine ? machine->memory_bytes : 0u;
-}
-
-static lib_status prepare_medium(softpc_media_archive *archive, lib_u32 slot,
-    machine_medium *medium)
-{
-    const char *path;
-    lib_storage_medium_mode mode;
-    lib_status status = softpc_media_archive_attachment(archive, slot, &path, &mode);
-    if (status != LIB_STATUS_OK) return status;
-    return configure_medium(medium, path, mode) ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
-}
-
-lib_status softpc_machine_prepare_media(softpc_machine *machine,
-    softpc_media_archive *archive)
-{
-    machine_medium floppy = {0};
-    lib_status status;
-    if (machine == NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = softpc_media_archive_prepare(archive);
-    if (status == LIB_STATUS_OK) status = prepare_medium(archive, 0u, &floppy);
-    if (status == LIB_STATUS_OK) status = prepare_medium(archive, 2u, &machine->hard_disk);
-    if (status != LIB_STATUS_OK) return status;
-    machine->floppy = floppy;
-    return LIB_STATUS_OK;
+    if (!machine) return 0;
+    return machine->hardware_initialized ? c_sas_memory_size() : machine->startup_bytes;
 }
 
 softpc_machine_result softpc_machine_key_scancode(softpc_machine *machine,
@@ -440,8 +430,7 @@ softpc_machine_result softpc_machine_destroy(softpc_machine *machine)
         host_com_close_all();
         softpc_platform_hdd_detach();
         softpc_platform_floppy_detach();
-        if (machine->cpu_initialized)
-            c_cpu_terminate();
+        c_cpu_terminate();
         lib_release(Gdp);
         Gdp = NULL;
         sas_term();

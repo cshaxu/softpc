@@ -129,7 +129,7 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     FPSTACKENTRY fpu_stack[SOFTPC_CCPU_FPU_STACK_COUNT];
     lib_u32 index;
 
-    if (archive->memory == NULL) return 0;
+    if (archive->memory == NULL || archive->sas.memory_bytes != Length_of_M_area) return 0;
     lib_memory_copy(Start_of_M_area, archive->memory, archive->sas.memory_bytes);
     lib_memory_copy(memory_type, archive->page_types, archive->sas.page_type_bytes);
     SasWrapMask = archive->sas.wrap_mask;

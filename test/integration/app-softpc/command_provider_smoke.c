@@ -786,7 +786,7 @@ static void check_vm_owner(const char *path)
     vm_options options = { .floppy_path = path,
         .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY };
-    vm_options invalid = { .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
+    vm_options invalid = { .memory_bytes = 1u, .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY };
     vm_driver *first = NULL, *second = NULL;
     emulator_machine_driver driver;

@@ -23,8 +23,10 @@ For example, with 240, 7 and 3 use `SET BLASTER=A240 I7 D3 T3` in DOS.
 The DOS variable tells applications where to find the card. Changing
 it cannot move the virtual hardware. AdLib stays at 388h and the optional
 MPU at 330h. Avoid IRQ7 when the guest enables LPT interrupt delivery
-or assigns that line to a MIDI driver. Use the original resource
-settings when loading a snapshot.
+or assigns that line to a MIDI driver. `start` uses the INI hardware settings.
+`load` restores the saved RAM size, Sound Blaster resources and media
+(including their access modes). Keep the referenced base images available.
+The local display, audio and COM/LPT output settings still apply.
 
 ## Monitor
 

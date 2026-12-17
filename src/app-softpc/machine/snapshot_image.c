@@ -1,5 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "snapshot.h"
+#include "machine.h"
 
 #define SOFTPC_SNAPSHOT_FORMAT 0x57504353u
 
@@ -68,10 +69,7 @@ static lib_bool image_complete(const softpc_snapshot_image *image)
 
 lib_status softpc_snapshot_image_restore(softpc_snapshot_image *image)
 {
-    lib_status status;
     if (!image_complete(image)) return LIB_STATUS_INVALID_ARGUMENT;
-    status = softpc_media_archive_restore(image->media);
-    if (status != LIB_STATUS_OK) return status;
     if (!softpc_ccpu_archive_restore(&image->ccpu) ||
         !softpc_device_archive_restore(image->devices)) return LIB_STATUS_IO_ERROR;
     return LIB_STATUS_OK;
@@ -121,24 +119,25 @@ static lib_status begin_section(softpc_snapshot_section_reader *section)
 }
 
 lib_status softpc_snapshot_image_read(softpc_snapshot_image *image,
-    lib_u32 expected_memory_bytes, softpc_snapshot_bytes_read read,
-    void *context)
+    softpc_snapshot_bytes_read read, void *context)
 {
     softpc_snapshot_section_reader section = { read, context, 0 };
     softpc_snapshot_image decoded = {0};
     lib_u32 format, memory_bytes, halted, trap;
     lib_status status;
-    if (image == NULL || expected_memory_bytes == 0u || read == NULL)
+    if (image == NULL || read == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     status = softpc_snapshot_stream_read_u32(read, context, &format);
     if (status != LIB_STATUS_OK) return status;
     if (format != SOFTPC_SNAPSHOT_FORMAT) return LIB_STATUS_INVALID_ARGUMENT;
     status = softpc_snapshot_stream_read_u32(read, context, &memory_bytes);
     if (status != LIB_STATUS_OK) return status;
-    if (memory_bytes != expected_memory_bytes) return LIB_STATUS_INVALID_ARGUMENT;
+    if (memory_bytes < SOFTPC_MINIMUM_RAM_BYTES) return LIB_STATUS_INVALID_ARGUMENT;
 
     /* Each decoder requires a header. A zero length fails on its first read. */
     status = begin_section(&section);
+    if (status == LIB_STATUS_OK && section.remaining < memory_bytes)
+        return LIB_STATUS_INVALID_ARGUMENT;
     if (status == LIB_STATUS_OK) status = softpc_ccpu_archive_read_core(
         &decoded.ccpu, memory_bytes, softpc_snapshot_section_read, &section);
     if (status == LIB_STATUS_OK) status = begin_section(&section);

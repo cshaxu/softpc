@@ -182,7 +182,8 @@ static lib_bool vm_driver_run(void *opaque)
     softpc_debug_bind(&driver->debug);
     if (driver->restore_pending) {
         driver->restore_active = LIB_TRUE;
-        result = softpc_machine_reset(driver->machine) == SOFTPC_MACHINE_OK &&
+        result = softpc_machine_reset_for_image(driver->machine,
+            &driver->staged_image) == SOFTPC_MACHINE_OK &&
             softpc_platform_set_clock_running(0);
         if (result) {
             /* Bootstrap notifications are not part of the saved execution.
@@ -480,10 +481,9 @@ static lib_status vm_driver_write_state(void *opaque,
     if (driver == NULL || reader == NULL || reader->read == NULL ||
         driver->restore_pending) return LIB_STATUS_INVALID_STATE;
     status = softpc_snapshot_image_read(&staged,
-        softpc_machine_memory_bytes(driver->machine),
         (softpc_snapshot_bytes_read)reader->read, reader->context);
     if (status == LIB_STATUS_OK)
-        status = softpc_machine_prepare_media(driver->machine, staged.media);
+        status = softpc_media_archive_prepare(staged.media);
     if (status != LIB_STATUS_OK) {
         softpc_snapshot_image_dispose(&staged);
         return status;

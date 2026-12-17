@@ -14,7 +14,7 @@ endfunction()
 clean_snapshot_files()
 
 foreach(suffix IN ITEMS "" "-empty")
-    foreach(operation IN ITEMS "save${suffix}" "load-mismatch" "load${suffix}")
+    foreach(operation IN ITEMS "save${suffix}" "load${suffix}")
         if(operation STREQUAL "save${suffix}")
             set(executable "${SNAPSHOT_EXECUTABLE}")
             set(media "${snapshot_media}")

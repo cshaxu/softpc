@@ -17,9 +17,8 @@ UTINY *host_sas_init(sys_addr size)
 
 UTINY *host_sas_term(void)
 {
-    /* sas_term clears Start_of_M_area after this callback. */
-    lib_release(Start_of_M_area);
-    return NULL;
+    /* Let SAS release both the RAM and its size-dependent page-type map. */
+    return Start_of_M_area;
 }
 
 static int physical_range(IU32 address, IU32 length)

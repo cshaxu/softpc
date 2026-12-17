@@ -49,11 +49,7 @@ enum {
     SOFTPC_DEVICE_QUEUE_DELAYED_IRQ
 };
 
-/*
- * The selected standalone COM/LPT host endpoints are finite virtual devices
- * when no output file is configured.  File-backed endpoints are deliberately
- * rejected by their capture functions: external output is not snapshot data.
- */
+/* COM/LPT queues belong to the guest. Output paths and files stay on the host. */
 typedef struct softpc_device_serial_port_state {
     uint16_t rx_buffer, divisor_latch;
     uint16_t int_enable, int_id, line_control, modem_control;

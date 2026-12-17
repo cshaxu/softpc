@@ -34,7 +34,6 @@ int softpc_device_snapshot_capture_serial_host(
     int adapter;
     for (adapter = 0; adapter < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++adapter) {
         softpc_device_serial_host_port_state *port = &state->port[adapter];
-        if (endpoints[adapter].path[0] || endpoints[adapter].output) return FALSE;
         *port = serial.port[adapter];
         /* Receive data is installed in order on restore and only consumed. */
         lib_memory_move(port->rx, port->rx + endpoints[adapter].consumed, port->rx_count);
@@ -48,8 +47,7 @@ int softpc_device_snapshot_restore_serial_host(
 {
     int adapter;
     for (adapter = 0; adapter < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++adapter)
-        if (endpoints[adapter].path[0] || endpoints[adapter].output ||
-            state->port[adapter].rx_count > SOFTPC_DEVICE_SERIAL_RX_COUNT) return FALSE;
+        if (state->port[adapter].rx_count > SOFTPC_DEVICE_SERIAL_RX_COUNT) return FALSE;
     serial = *state;
     for (adapter = 0; adapter < SOFTPC_DEVICE_SERIAL_PORT_COUNT; ++adapter)
         endpoints[adapter].consumed = 0;

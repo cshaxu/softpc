@@ -4,11 +4,11 @@
 
 #include "lib/storage/medium_interface.h"
 
-typedef struct softpc_machine softpc_machine;
-typedef struct softpc_media_archive softpc_media_archive;
+#define SOFTPC_MINIMUM_RAM_BYTES (1024ul * 1024ul)
 
-lib_status softpc_machine_prepare_media(softpc_machine *machine,
-    softpc_media_archive *archive);
+typedef struct softpc_machine softpc_machine;
+struct softpc_snapshot_image;
+
 typedef void (*softpc_machine_executor_callback)(void *context);
 
 typedef enum softpc_machine_result {
@@ -34,6 +34,8 @@ typedef struct softpc_machine_options {
 softpc_machine_result softpc_machine_create(const softpc_machine_options *options,
     softpc_machine **machine_out);
 softpc_machine_result softpc_machine_reset(softpc_machine *machine);
+softpc_machine_result softpc_machine_reset_for_image(softpc_machine *machine,
+    const struct softpc_snapshot_image *image);
 lib_u32 softpc_machine_memory_bytes(const softpc_machine *machine);
 /* Run continuously until the existing lifecycle requests an outer exit. */
 softpc_machine_result softpc_machine_run(softpc_machine *machine);

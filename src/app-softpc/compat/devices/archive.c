@@ -243,6 +243,12 @@ static int device_sound_events(const softpc_device_archive *archive,
     return TRUE;
 }
 
+lib_u8 softpc_device_archive_sb_resources(const softpc_device_archive *archive)
+{
+    /* Bit zero describes the MPU, not a selectable SB resource. */
+    return archive->sb.resources & ~1u;
+}
+
 int
 softpc_device_archive_restore(archive)
 softpc_device_archive *archive;

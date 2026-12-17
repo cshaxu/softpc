@@ -11,6 +11,7 @@
 #include "insignia.h"
 #include "host_def.h"
 #include "host_com.h"
+#include "compat/devices/snapshot.h"
 #include "ios.h"
 
 enum {
@@ -58,6 +59,9 @@ int main(void)
     host_com_read(0, &received, &error_mask);
     assert(error_mask == HOST_COM_NO_DATA);
     host_com_write(0, 'S');
+    softpc_device_serial_host_state saved;
+    assert(softpc_device_snapshot_capture_serial_host(&saved));
+    assert(softpc_device_snapshot_restore_serial_host(&saved));
     {
         FILE *file = _wfopen(native_path, L"rb");
         assert(file != NULL && fgetc(file) == 'P' && fgetc(file) == 'S');

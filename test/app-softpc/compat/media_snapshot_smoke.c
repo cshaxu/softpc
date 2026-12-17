@@ -326,12 +326,6 @@ int main(void)
         assert(detach_count[2]==detached);
     }
     assert(softpc_media_archive_prepare(saved)==LIB_STATUS_OK);
-    {
-        const char *attachment;
-        lib_storage_medium_mode mode;
-        assert(softpc_media_archive_attachment(saved,0u,&attachment,&mode)==LIB_STATUS_OK);
-        assert(lib_text_compare(attachment,path)==0 && mode==LIB_STORAGE_MEDIUM_DIRECT);
-    }
     assert(softpc_media_archive_restore(saved)==LIB_STATUS_OK);
     assert(views[0].mode==LIB_STORAGE_MEDIUM_DIRECT);
     softpc_media_archive_dispose(&saved);

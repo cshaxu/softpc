@@ -394,19 +394,6 @@ lib_status softpc_media_archive_prepare(softpc_media_archive *archive)
     return LIB_STATUS_OK;
 }
 
-lib_status softpc_media_archive_attachment(const softpc_media_archive *archive,
-    unsigned slot, const char **path, lib_storage_medium_mode *mode)
-{
-    const media_slot *source;
-    if (archive == NULL || path == NULL || mode == NULL || !archive->prepared ||
-        slot >= MEDIA_SLOTS)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    source = &archive->slots[slot];
-    *path = source->present ? source->path : NULL;
-    *mode = (lib_storage_medium_mode)source->mode;
-    return LIB_STATUS_OK;
-}
-
 static lib_status install_slot(unsigned index, const media_slot *slot,
     lib_storage_medium **medium)
 {

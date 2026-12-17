@@ -10,7 +10,7 @@ enum {
     SOFTPC_SB_DMA3 = 8
 };
 
-/* Machine creation selects a profile before the first hardware reset. */
+/* The machine selects the cold-start or saved profile before hardware reset. */
 int softpc_host_configure_sb(lib_u8 resources);
 
 #endif
