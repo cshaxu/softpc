@@ -821,6 +821,7 @@ static void verify_painter_bounds(void)
             set_offset_per_line(0);
             check_paint(p, guard, 0, 0, 0, 1, 1, 0, 0);
             set_offset_per_line(1024);
+            check_paint(p, guard, 0, x + 1, 0, 1, 1, 0, 0);
             check_paint(p, guard, capacity - 1, 0, 0, 1, 1, 1, 1);
             check_paint(p, guard, capacity - 1025, 3, 4, 2, 2, 2, 1);
             check_paint(p, guard, capacity - 1, 0, 0, 2, 2, 1, 1);
