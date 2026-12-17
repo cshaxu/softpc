@@ -14,4 +14,4 @@ requested range. Transfer the verified medium itself when possible.
 Respect exclusive direct attachments, changes of mode, repeated preparation,
 partial failure, disposal and the existing archive format. Measure the
 real overlay archives and verify the full suite on the final candidate.
-The [next audit](m9-resource-reuse.md) covers the wider component tree.
+The [next audit](../proposals/m9-resource-reuse.md) covers the wider component tree.

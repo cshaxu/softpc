@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T106 S16 P4 delivered [snapshot load optimization](../etc/evidence/softpc/m9-t106-s16-snapshot-load.md). Awaiting owner acceptance. T106 remains open.
+M9 T106 S17 is active. Audit repeated work across all components in one subtask. Report findings before implementation.
 
 ## Current Technical Baseline
 
-M9 T106 [S15](../history/M9-T106-S15-header-migration.md) is accepted and closed at 0ff23afa. S16 P2–P3 updated Lib and its tests for contiguous reads and SHA-256. Shared packages are frozen again. Full cached x86 build, 223 checks and both publications passed. XP inventory 630 sites and 3994 lines.
+M9 T106 [S16](../history/M9-T106-S16-snapshot-load.md) accepted and closed at ff68642e. Shared packages are frozen. Full cached x86 build, 223 checks and both publications passed. XP inventory 630 sites and 3994 lines.
 
 ## Recent M9 Closures
 
@@ -32,25 +32,23 @@ M9 T106 [S15](../history/M9-T106-S15-header-migration.md) is accepted and closed
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S16 Packet
+## M9 T106 S17 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S15 and requested S16 investigation, then approved contiguous reads and verified lease transfer. Shared edits limited to approved work. |
-| Objective | Measure and reduce snapshot.me latency while preserving media integrity and ownership. |
-| Non-goals | No external project writes, mirror, wire format, user configuration or media changes. |
-| Reference Baseline | 0ff23afa |
-| Candidate Proposal | [Load latency](../proposals/m9-snapshot-load-time.md) |
-| Files And ABI Surface | Lib Types, Base, Storage and matching tests plus Compat media snapshot ownership. Keep the archive ABI. |
+| Admission And Approval | Owner accepted S16 and admitted a single all-component audit including all eight shared packages. |
+| Objective | Trace repeated work across component boundaries and rank avoidable costs with production evidence. |
+| Non-goals | No implementation, unfreezing, ABI changes, publication, external repository or user media writes. |
+| Reference Baseline | ff68642e |
+| Candidate Proposal | [Repeated work across all components](../proposals/m9-resource-reuse.md) |
+| Files And ABI Surface | All 978 tracked src and test files including mirror, templates, shared packages, fixtures and integration tests. Read-only code review. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Repeated real archive loads to paused state, stage timings and media preservation. Focused controls for each layer, full cached qualification and publication on the final candidate. |
-| Expected Markers | Successful loads and reproducible attribution. |
-| Asset Needs | Coordinator owns build/t106-s16 and job logs, 512 MiB, 15 min per job, 3 min idle. Read O:/assets/softpc-win95 overlay inputs only. |
-| Reporting Requirements | Timing samples, limits, cause and recommended next step. |
-| Stop Conditions | Unexpected media writes, unstable input or wrong state. |
-| Exit Criteria | Measured improvements, integrity and ownership tests, clean publication and remote verification. |
-| Original Owner Request | 批准收口准入s16 调查为什么加载smapshot.me太慢 执行效率有严重问题 |
-| Follow-up | 赞成优先审计usecase再决定最小api设计 包括nxvm项目下的各app。统一 Lib Storage 连续读取路径批准。批准照此原则修复。还有 代码中十分存在类似的浪费已经读取和计算的资源导致的性能问题 我要你加入proposal作为下一个s任务统一审计 全体组件包括公共八组件都要审计。Direct 不是问题。 |
-| Digest scope | nxvm当然是只读。lib base增加sha 256接口，lib storage增加介质摘要api调用lib base的sha 256 api，要求达到后续nxum可以原样导入的标准。 |
-| Similar-Issue Sweep | Compare snapshot.95 and review capture and restore media scans. |
+| Verification | Reconcile the frozen inventory and trace callers, invalidation and resource lifetime. Measure suspected waste with controls. Run documentation gates and residue check. Specify regression tests for each proposed change. |
+| Expected Markers | Exact inventory coverage, measured costs and justified dispositions with named consumers. |
+| Asset Needs | Coordinator owns build/t106-s17 for disposable probes and logs, 1 GiB total, 15 minutes per job, 3 minutes idle. Read-only inputs. |
+| Reporting Requirements | Report component coverage, evidence, costs, risks, unresolved cases and proposed validation in priority order. |
+| Stop Conditions | Stop affected probes on unsafe writes, changed inputs or budget exhaustion. Record limits and continue independent reviews. |
+| Exit Criteria | Reconcile every file to a disposition, document remaining uncertainty and submit ranked findings for owner review. |
+| Original Owner Request | 好，整入下一个 S任务。全组件重复工作的审计呢，这个是一个 S任务啊，放在 S17里面。你先把 S16收口了吧。 |
+| Similar-Issue Sweep | Follow reads, hashes, decoding, allocation, copies, conversions and discarded work across all owners and their consumers. |
