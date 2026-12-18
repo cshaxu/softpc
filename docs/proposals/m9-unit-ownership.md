@@ -10,7 +10,7 @@ The coordinator reconciles evidence from providers outward. Keep each
 behavior by default. Merge only shared setup, move only with a named
 receiver, delete only after equivalent proof, and add only for an identified
 missing observation. Complete when every name maps to its owner and
-evidence and every action has a scope and disposition. No implementation.
+evidence and every action has a scope and disposition. P1 was read only. P2–P10 implement the approved test changes.
 
 ## Scope and findings
 
@@ -59,7 +59,7 @@ integration directories. Counts guide review, never deletion quotas.
 Keep every registration. A merge means one test facility or one set of
 observations with every distinct stimulus retained. A move leaves an
 observable consumer check wherever a real boundary is crossed. The
-following actions are proposals only. Each needs a focused failing
+following actions use P1 source coordinates. Each needs a focused failing
 control and positive replay before replacing any active observation.
 
 ### Lib
@@ -461,3 +461,19 @@ The index is a review snapshot only. CMake still owns registration.
 | --- | --- | --- |
 | `app-softpc/product/config_smoke` | `test/app-softpc/product/config_smoke.c` | B5 |
 | `app-softpc/product/extensions_smoke` | `test/app-softpc/product/extensions_smoke.c` | Keep |
+
+## Delivery ledger
+
+P2 B1/B2, P3 M1/M2, P4 B3/D1, P5 T1/T2/L1, P6 T3, P7 T4/T5,
+P8 M3/D2/B4, P9 B5 and P10 reconciliation proceed in order. Preserve
+all P1 behaviors. Only test packages are unfrozen. Independent scratch
+owners prepare Lib, Compat and mirror patches. The coordinator reviews
+and verifies each change before the final full qualification.
+
+### P2
+
+B1 and B2 extend existing Base and Storage tests. Six focused cases
+passed including both sync adapters, storage_read and three gates.
+Isolated wrong-event, wrong-tail-length and continuing-callback controls
+failed as intended. The changed-data control also hit the earlier read
+comparison. No production or registration change.
