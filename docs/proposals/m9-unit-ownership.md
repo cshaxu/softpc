@@ -477,3 +477,11 @@ passed including both sync adapters, storage_read and three gates.
 Isolated wrong-event, wrong-tail-length and continuing-callback controls
 failed as intended. The changed-data control also hit the earlier read
 comparison. No production or registration change.
+
+### P3
+
+M1 and M2 share Base mutex instrumentation and KVM Base capture in
+two test-only fixtures. Each admits exactly two adapter sources. The
+existing verifier self-test accepts the intended consumers and rejects
+other files in the same directories. Ten focused cases passed. The
+adapters retain their own inputs and failure assertions.
