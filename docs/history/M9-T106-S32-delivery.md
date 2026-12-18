@@ -50,3 +50,10 @@ isolation. Complete after seven reviews and remote verification.
   The temporary cause was not identified. The next complete run rejected
   stale timestamps, verified both fresh copies and preserved both INIs.
   SHA-256 `1667072388ddadbab1de479fc2a2fd5eba41fce7b6cb1a19bfbba78fa34c0bc1`.
+
+## Closure
+
+Owner accepted T106 S32 P1 at 97f45030 after the separate
+[Td S32 rules update](M9-Td-S32-delivery-rules.md). Review confirmed the
+published candidate and remote commit, no product source changes and
+no disposable build residue. T106 remains open.

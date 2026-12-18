@@ -2,7 +2,9 @@
 
 ## Current Work
 
-M9 T106 S32 P1 resumed after Td S32 and awaits owner acceptance at 97f45030. T106 remains open.
+No implementation subtask is active.
+
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
@@ -21,6 +23,8 @@ M9 T106 S32 P1 resumed after Td S32 and awaits owner acceptance at 97f45030. T10
 Shared components are frozen again after the authorized S31 test work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 has 650 sites and 4086 lines.
 
 [S31](../history/M9-T106-S31-unit-ownership.md) accepted and closed at 019bbd31.
+
+[S32](../history/M9-T106-S32-delivery.md) accepted and closed at 97f45030.
 
 ## Recent M9 Closures
 
@@ -46,24 +50,3 @@ Shared components are frozen again after the authorized S31 test work. XP invent
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
-
-## M9 T106 S32 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S31 and admitted S32. T106 remains open. |
-| Objective | Separate product, test and delivery commands with a shared cached build and measured release checks. |
-| Non-goals | No component, media, INI or guest edits. No implicit Git writes. |
-| Reference Baseline | 019bbd31, Kitware 4.4.1, x86 Release. |
-| Candidate Proposal | [Entry points](../proposals/m9-delivery.md) |
-| Files And ABI Surface | Repository scripts, root CMake, documentation and packaged executable. No ABI changes. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Exercise entry isolation, wrong versions, incomplete results and failed publication. Run full delivery, review diff, commit and push. |
-| Expected Markers | Same fresh binary twice published, both INIs unchanged, exact passing CTest inventory. |
-| Asset Needs | Coordinator owns build/t106-s32 and build/run-* logs, results and exits, 4 GiB, 20 minutes per job and five minutes idle. |
-| Reporting Requirements | Report times, coverage, scope, independent review and remote hash. |
-| Stop Conditions | Stop on stale inputs, missing cases, failed release or unrelated edits. |
-| Exit Criteria | Complete the ledger, large five and seven reviews. Await acceptance. |
-| Original Owner Request | tools/build.cmd负责构建所有发布产物(src)，tools/test.cmd负责构建和执行测试产物(test)，tools/delivery.cmd负责调用构建和发布，跑小/大五件套；中五件套的集成测试部分取决于对应任务，codex 负责选取执行。 |
-| Similar-Issue Sweep | Inspect preset filters, cached tools, stale products, failed transactions and skipped tests. |
