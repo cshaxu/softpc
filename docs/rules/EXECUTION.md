@@ -107,6 +107,26 @@ background-safe tests are not automatically unit tests. Name targeted
 integration cases and report passed, failed and unrun coverage accurately.
 Every tier retains required gates, actual-diff self-review and artifact checks.
 
+Use `tools/delivery.cmd` for qualification. The default is full. Small
+and full select the corresponding tiers above. For medium, the
+executor selects and records exact integration names from the task's
+affected paths. Standalone tests do not establish publication. Before
+delivery tests, prove consecutive cached builds refreshed the timestamp
+object, reject stale publication and verify the same fresh candidate at
+both destinations by digest and embedded timestamp. Preserve both INIs.
+A failed transaction blocks qualification until resolved.
+
+Reconcile the selected names with the complete configured inventory and
+actual passing results. Report units, integrations and gates separately.
+Full includes desktop and native audio. Missing, skipped, disabled or
+failed cases cannot count as passed. Keep evidence of retries and do not
+substitute a background preset for full coverage.
+
+Technical success grants no Git authority. Review the actual diff against
+the authorized path list and message, exclude unrelated or mixed changes,
+and verify the reviewed tree, commit and remote ref. Report a five-step
+delivery only after all five steps succeed.
+
 ## Numeric task closure
 
 For **every numeric T**, review the cumulative diff from admission to the

@@ -35,3 +35,14 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
   [Source And Research Policy](../etc/operations/policy/source-research-policy.md).
   No external source, binary, firmware, or license conclusion crosses into
   product scope without its separately admitted review boundary.
+
+## Qualification ownership
+
+Repository tooling owns the [entry points](../design/CODING.md#qualification).
+`tools/build.cmd` produces release targets only. `tools/test.cmd` builds
+all unit and integration programs, their dependencies and the candidate.
+It exercises the selected suite against the build tree without touching
+installed products. Only `tools/delivery.cmd` coordinates the shared build,
+publication transactions, verification and explicit Git handoff. Keep test supervision and Git out of the product build. Use the
+same presets, target locations, test registrations and publisher across
+entry points. No component depends on delivery tooling.

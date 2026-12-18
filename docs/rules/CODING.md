@@ -159,3 +159,22 @@ reviving inaccurate contracts. Avoid guest-specific workarounds, duplicate
 paths and moving code merely to improve counts. Minimize effective XP sites
 first, then added plus deleted lines. These grounds do not expand the
 authorized mirror boundary or replace task admission.
+
+## Test registration and qualification checks
+
+The test entry defaults to full. Small selects every unit and all checks.
+Full adds every integration. A targeted integration selection must name
+registered integration cases explicitly when qualifying a medium delivery.
+
+Register each case with a unique owner-qualified name, one execution
+class (`unit`, `integration` or `checks`) and its real resource needs.
+Preserve the eight-slot limit, resource locks, both CPU profiles and
+native labels. Derive selection from CTest registration and compare actual
+passing identities, never a fixed total. Test scope changes with positive
+and negative controls for omitted, skipped and misclassified cases.
+
+Select matching Kitware CMake and CTest 4.4.1 before configuration, including
+child invocations. Resolve tools for the selected stage, bind helpers to
+the candidate and verify the pinned supervisor digest. Exercise publication
+failures only in isolated fixtures. Propagate nonzero status and retain
+failure context under the run directory until evidence is recorded.
