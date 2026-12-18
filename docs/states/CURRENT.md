@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S31 implements the [unit audit](../proposals/m9-unit-ownership.md) in provider order. T106 remains open.
+M9 T106 S31 P10 awaits owner acceptance. [Unit test review and delivery](../proposals/m9-unit-ownership.md#p10) passed all 224 cases. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -18,7 +18,7 @@ M9 T106 S31 implements the [unit audit](../proposals/m9-unit-ownership.md) in pr
 
 [S30](../history/M9-T106-S30-daily-qualification.md) accepted and closed at d697b936.
 
-The eight shared components are unfrozen only for S31 remediation. Shared production changes need separate owner approval. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 has 650 sites and 4086 lines.
+Shared components are frozen again after the authorized S31 test work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 has 650 sites and 4086 lines.
 
 ## Recent M9 Closures
 

@@ -546,3 +546,41 @@ media modes and absent or populated paths. It returns distinct errors
 before opening devices. The existing presentation integration retains
 the successful handoff. Five cases passed. Removing only the sound
 assignment in a disposable composition copy failed the new assertion.
+
+### P10
+
+The P1 registration index is historical. Reconcile its 189 unit names
+by applying exactly the three P5 and ten P6 owner changes. Compat now
+has 12, mirror 11 and Machine 43. Other counts are unchanged. No test
+was removed. The configured 224 commands and all properties matched
+after renaming those working directories. The 154 program runs still
+use 144 binaries. Rechecked all 159 valid test object dependency
+records and shared link closures. No outward shared edges or Machine
+headers in Compat or mirror test objects. A scan of non-integration C
+tests found no remaining definition-only static functions by the P1
+single-token heuristic. No claim of native Linux or branch coverage.
+
+Against be3a946a, git diff -M --numstat for test gives +1219/-1382,
+including manifests and gates. Test C and headers alone give +1199/-1373
+across 37 changed paths with renames. Root CMake and tools give +41/-48.
+No src changes, product performance or ABI changes. Shared changes are
+test-only. Measured C complexity on the union of changed C and header
+paths before and after, counting one per function body plus if, for,
+while, case, conditional operator and logical conjunction/disjunction
+outside comments and strings. This source estimate includes test checks
+and excludes macro expansion. Total 1696 to 1682, peak unchanged at 38.
+The bounds main fell from 18 to 9. Individual sync and storage tests
+grew for new observations. Keep real reset paths and independent
+negative controls. Test-only providers own instrumentation while
+Machine owns orchestration and Product supplies configuration.
+
+Parallel isolation let the coordinator replay focused controls in order
+before one final large five. Configuration and the changed cached build
+took 54.610 s (62 steps), unchanged rebuild 5.451 s, parallel publication
+3.444 s. Both stale timestamps were rejected. The fresh compiler stamp
+and SHA-256 matched the candidate and both published copies. INIs were
+unchanged. CTest took 78.85 s, 189 units, 16 integrations and 19 checks
+all passed with no skips or retries. Through inventory and testing the
+run took 142.859 s before Git operations. This included changed links,
+not an unchanged warm run. Candidate SHA-256
+`ff9b1934ec43942a36569b795082a207af18d6be3164b525895a21e2b6677c0a`.
