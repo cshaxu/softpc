@@ -485,3 +485,12 @@ two test-only fixtures. Each admits exactly two adapter sources. The
 existing verifier self-test accepts the intended consumers and rejects
 other files in the same directories. Ten focused cases passed. The
 adapters retain their own inputs and failure assertions.
+
+### P4
+
+B3 now checks both default sizes and DS:[BX+SI]. The initial bare
+[BX+SI] spelling failed the assembler case (44/45). Isolated assembly
+confirmed the required segment syntax and 8B00 versus 67668B00.
+Forcing the old 32-bit default then failed with code 14. D1 uses one
+map sweep and checks the final truncated escape once per mode, saving
+510 calls. All 45 Emulator and x86 cases passed on replay.
