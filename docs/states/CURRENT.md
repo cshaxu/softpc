@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S29 P3 verifies two XP restorations following the host stall study.
+M9 T106 S30 measures and improves daily qualification efficiency.
 
 ## Current Technical Baseline
 
@@ -14,6 +14,7 @@ M9 T106 S29 P3 verifies two XP restorations following the host stall study.
 [S26](../history/M9-T106-S26-me.md) accepted and closed through 3762a972.
 [S27](../history/M9-T106-S27-qualification.md) accepted and closed through 2a6668a6.
 [S28](../history/M9-T106-S28-win95-navigation.md) accepted and closed through 5ff765d6.
+[S29](../history/M9-T106-S29-host-stalls.md) accepted at cf93b6db.
 
 Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 has 650 sites and 4086 lines.
 
@@ -41,27 +42,23 @@ Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 line
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S29 Packet
+## M9 T106 S30 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner authorized P3 after Td S31. |
-| Objective | Investigate stalls and apply mirror evidence rules to the option ROM CS and VGA rotation candidates. |
-| Non-goals | No new timing policy, firmware, ABI, shared components or user media changes. |
-| Reference Baseline | 6c21b2c3 including S28 delivery 5ff765d6. |
-| Candidate Proposal | [Host stalls](../proposals/m9-host-stalls.md) |
-| Files And ABI Surface | P3 covers rom.c, ega_writ.c, their tests and ledger. No ABI change. |
+| Admission And Approval | Owner accepted S29 and approved parallel research, isolated measurement then implementation. |
+| Objective | Target repeatable two-minute daily large-five delivery. |
+| Non-goals | No reduction in coverage, freshness, compiler optimization, resource safety or timeouts. No guest changes. |
+| Reference Baseline | cf93b6db and S27 qualification evidence. |
+| Candidate Proposal | [Daily qualification](../proposals/m9-daily-qualification.md) |
+| Files And ABI Surface | Build tools, validation and qualification guidance only. No runtime ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | P3 trace firmware sources and guest rotation use, verify both CPUs, full cached build, publication, all units, integrations and checks, commit and push. |
-| Expected Markers | Latencies, heartbeat counts, estimator inputs and outputs, pause boundaries. P3 requires absent ROM signatures, active positive controls, correct planes and XP counts. |
-| Asset Needs | Coordinator owns build/t106-s29-p3 for private probes, logs and exit files. 4 GiB, 20 minutes per job, 5 minutes without progress. |
-| P2 Owner Request | 好，批准S29追加P2，采用多agent并行预研，重新验证S25和S28的历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。 |
-| P2 Verification | Isolated alternatives only. Compare timing, PIT and navigation controls, CPU profiles and mirror size. Keep originals read-only and use disposable private overlays. |
-| Reporting Requirements | Distinguish measurements, production reachability, synthetic controls and open risks. |
-| Stop Conditions | Stop probes if user data or the running desktop could be affected. |
-| Exit Criteria | Document both decisions, production coverage and verified delivery for owner review. |
-| Original Owner Request | 好，准入T106 S29，采用多agent并行调查宿主阻塞与虚拟时间推进的问题，先只读审计和实测验证，给我完整汇报和修复建议，暂不实施。 |
-| Similar-Issue Sweep | Examine disk, floppy, PCM, MIDI, window, console, snapshot and repeated stalls. |
-| P3 Owner Request | 好，批准将这套标准写入镜像治理规范。S29追加P3，按照这个标准验证这两个撤回候选，确认没有实际生产消费者或真实客体性能收益就恢复XP原版，老规矩大五件套。 |
-| P3 Similar-Issue Sweep | Review ROM installation, reset and snapshot mappings, rotate consumers and writer selection tests. |
+| Verification | Isolated paired controls, stable warm samples, full cached build, unchanged rebuild, publish, all units, integrations, checks, commit and push. |
+| Expected Markers | Same 224 names and labels, failure controls, both CPU profiles and verified fresh PE hashes. |
+| Asset Needs | Coordinator owns build/t106-s30, 4 GiB, 20 min per job with log and exit file, five minutes without progress. |
+| Reporting Requirements | Separate transition, warm and end-to-end times and review seven quality areas. |
+| Stop Conditions | Reject loss of coverage, user input changes or inconclusive speedups. |
+| Exit Criteria | Verified measured improvements, delivery and explicit target comparison for owner review. |
+| Original Owner Request | 好，验收通过，收口S29，准入T106 S30，按照你的建议采用多agent并行预研，先隔离实测，确认有收益后实施。目标是日常大五件套稳定在2分钟，不降低任何验证要求，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。其他优化手段 如某些中间产物放内存而不要写磁盘 也可以考虑 |
+| Similar-Issue Sweep | Review process launches, cache routing, repeated disk work, exclusive tests and release checks. |
