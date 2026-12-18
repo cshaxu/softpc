@@ -533,6 +533,119 @@ static void video_reentry_capacity(softpc_machine *machine)
     sas_storew(0x40, offset); sas_storew(0x42, segment);
 }
 
+static unsigned encode_branch(unsigned char *code, unsigned cs32, unsigned op32,
+    unsigned addr32, unsigned kind, unsigned long displacement)
+{
+    unsigned length = 0, i;
+    if (op32 != cs32) code[length++] = 0x66;
+    if (addr32 != cs32) code[length++] = 0x67;
+    if (kind == 1) {
+        code[length++] = 0x0f; code[length++] = 0x85;
+        for (i = 0; i < (op32 ? 4u : 2u); ++i)
+            code[length++] = (unsigned char)(displacement >> (8u * i));
+    } else {
+        static const unsigned char opcode[] = {0x75, 0, 0xe3, 0xe2, 0xe1, 0xe0};
+        code[length++] = opcode[kind];
+        code[length++] = (unsigned char)displacement;
+    }
+    return length;
+}
+
+static void verify_branch_ip_width(softpc_machine *machine)
+{
+    /* Independent target/fall-through oracles, including the Win95 trigger:
+       a 32-bit CS, 66 JECXZ and nonzero ECX must retain the high EIP bits. */
+    static const unsigned long starts[][4] = {
+        {0x2340, 0xfffc, 0xfffe, 0x12340},
+        {0x2340, 0xfffc, 0x12340, 0x12340}
+    };
+    unsigned cs32, op32, addr32, kind, taken, location, backwards;
+    for (cs32 = 0; cs32 < 2; ++cs32)
+    for (op32 = 0; op32 < 2; ++op32)
+    for (addr32 = 0; addr32 < 2; ++addr32)
+    for (kind = 0; kind < 6; ++kind)
+    for (taken = 0; taken < 2; ++taken)
+    for (location = 0; location < 4; ++location)
+    for (backwards = 0; backwards < 2; ++backwards) {
+        unsigned char code[8] = {0};
+        unsigned length;
+        unsigned long start = starts[cs32][location];
+        unsigned long displacement = backwards ? (unsigned long)-7 : 7u;
+        unsigned long count, expected, flags = 2u;
+        length = encode_branch(code, cs32, op32, addr32, kind, displacement);
+        if (kind < 2) flags |= taken ? 0u : 0x40u;
+        if (kind == 4) flags |= 0x40u;
+        count = kind == 2 ? (taken ? 0u : 7u) : (taken ? 2u : 1u);
+        if (!addr32) count |= 0x12340000u;
+        expected = start + length;
+        if (taken) {
+            expected += displacement;
+            if (!op32) expected &= 0xffffu;
+        } else if (!cs32 && start < 0x10000u) expected &= 0xffffu;
+        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        assert(softpc_machine_write_physical(machine,
+            start, code, length) == SOFTPC_MACHINE_OK);
+        c_setCS_SELECTOR(8);
+        c_setCS_BASE_LIMIT_AR(0, 0xffffffffu, cs32 ? 0x409b : 0x009b);
+        c_setCPL(0); c_setCR0(1);
+        c_setEIP(start); c_setECX(count); c_setEFLAGS(flags);
+        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1u) == SOFTPC_MACHINE_OK);
+        if (c_getEIP() != expected)
+            fprintf(stderr, "branch CS%u OP%u ADDR%u kind%u taken%u start%lx back%u: %lx != %lx\n",
+                cs32, op32, addr32, kind, taken, start, backwards, c_getEIP(), expected);
+        assert(c_getEIP() == expected);
+        if (kind >= 3) assert(c_getECX() == (addr32 ? count - 1u :
+            (count & 0xffff0000u) | ((count - 1u) & 0xffffu)));
+    }
+}
+
+static void verify_return_stack_width(softpc_machine *machine)
+{
+    /* Real CCPU execution: ring 0 -> ring 3, with independent operand/SS sizes.
+       The existing stack is 16-bit, so its high ESP bits are distinguishable. */
+    unsigned kind, wide, big;
+    for (kind = 0; kind < 3; ++kind)
+    for (wide = 0; wide < 2; ++wide) for (big = 0; big < 2; ++big) {
+        unsigned char gdt[24] = {0};
+        unsigned char stack[24] = {0};
+        /* IRET, RETF, RETF 4: exercise the original decoder and stack frame. */
+        static const unsigned char opcode[] = {0xcf, 0xcb, 0xca};
+        const unsigned char code[] = {0x66, opcode[kind], 4, 0};
+        const unsigned long values[] = {0x600, 0x0b,
+            kind ? 0x12345678 : 2, kind ? 0x13 : 0x12345678, 0x13};
+        unsigned i, j, width = wide ? 4 : 2;
+        unsigned adjustment = kind == 2 ? 4u : 0u;
+        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        gdt[8] = gdt[9] = 0xff;
+        gdt[13] = 0xfb; /* Present ring-3 code. */
+        gdt[16] = gdt[17] = 0xff;
+        gdt[21] = 0xf3; /* Present ring-3 writable data. */
+        gdt[22] = big ? 0x40 : 0;
+        for (i = 0; i < (kind ? 4u : 5u); ++i) for (j = 0; j < width; ++j)
+            stack[i * width + j + (i >= 2 ? adjustment : 0)] =
+                (unsigned char)(values[i] >> (8 * j));
+        assert(softpc_machine_write_physical(machine, 0x700, gdt, sizeof(gdt)) == SOFTPC_MACHINE_OK);
+        assert(softpc_machine_write_physical(machine, 0x900, stack, sizeof(stack)) == SOFTPC_MACHINE_OK);
+        assert(softpc_machine_write_physical(machine, 0x500, code + !wide, (wide ? 2 : 1) + (kind == 2 ? 2 : 0)) == SOFTPC_MACHINE_OK);
+        c_setGDT_BASE_LIMIT(0x700, sizeof(gdt) - 1);
+        c_setCS_SELECTOR(8);
+        c_setCS_BASE_LIMIT_AR(0, 0xffff, 0x9b);
+        c_setSS_SELECTOR(16);
+        c_setSS_BASE_LIMIT_AR(0, 0xffff, 0x93);
+        c_setEFLAGS(2);
+        c_setESP(0xabcd0900);
+        c_setEIP(0x500);
+        c_setCPL(0);
+        c_setCR0(1);
+        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1u) == SOFTPC_MACHINE_OK);
+        assert(c_getCPL() == 3 && c_getEIP() == 0x600u);
+        assert(c_getCS() == 0x0bu && c_getSS() == 0x13u);
+        /* A 32-bit return restores ESP even when the returned SS has B=0. */
+        if (wide) assert(c_getESP() == 0x12345678u + adjustment);
+        else assert((c_getESP() & 0xffffu) == 0x5678u + adjustment);
+    }
+}
+
 static int verify_processor(softpc_machine *machine)
 {
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
@@ -549,6 +662,8 @@ static int verify_processor(softpc_machine *machine)
     masked_irq(machine);
     hardware_acknowledgement(machine);
     video_reentry_capacity(machine);
+    verify_branch_ip_width(machine);
+    verify_return_stack_width(machine);
     printf("SPC%u actual CPU dispatch/paging/NPX, 16 privilege gates: %d failures\n", profile486 ? 486 : 386, failures);
     return failures != 0;
 }

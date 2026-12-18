@@ -515,3 +515,13 @@ profiles of each now register under machine rather than the mirror.
 Keep one execution path per case. Thirteen cases and the source gate
 passed. The updated gate and its negative controls also passed, rejecting
 outer Machine includes and calls from mirror tests.
+
+### P7
+
+T4 relocates seven direct video probes to the mirror test owner.
+All seven bodies compared equal. T5 corrects the P1 assumption that
+the width matrices were isolated CPU probes. Both use Machine reset,
+physical writes and trace, so the Machine CPU profile now runs them
+on both CPUs instead of checkpoint alone. Both bodies matched after
+substituting the machine parameter. Seven cases passed, including
+SPC386 and SPC486 CPU profiles (4.41 and 4.38 seconds).

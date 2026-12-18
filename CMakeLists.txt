@@ -514,6 +514,7 @@ foreach(target IN ITEMS softpc-vga-frame-smoke softpc-vga-frame-spc386-smoke sof
         CPU_40_STYLE CCPU C_VID CPU_486 V7VGA PROD SOFTPC_STANDALONE=1)
 endforeach()
 foreach(target IN ITEMS softpc-vga-frame-smoke softpc-vga-frame-spc386-smoke)
+    target_sources(${target} PRIVATE test/app-softpc/softpc.new/video_probe.c)
     target_link_options(${target} PRIVATE -Wl,--wrap=host_simulate)
 endforeach()
 foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke)
