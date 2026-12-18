@@ -40,7 +40,10 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
 
 Repository tooling owns the [entry points](../design/CODING.md#qualification).
 `tools/build.cmd` produces release targets only. `tools/test.cmd` builds
-all unit and integration programs, their dependencies and the candidate.
+unit and integration programs within the selected scope and the candidate.
+Reuse inner products through the normal dependency graph. The App supplies
+the build timestamp as data. Shared layers must never recompile to refresh
+an outer product banner.
 It exercises the selected suite against the build tree without touching
 installed products. Only `tools/delivery.cmd` coordinates the shared build,
 publication transactions, verification and explicit Git handoff. Keep test supervision and Git out of the product build. Use the

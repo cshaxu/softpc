@@ -2,8 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-
+M9 Td S33 P1 active.
 Open task awaiting owner: T106.
 
 ## Current Technical Baseline
@@ -50,3 +49,24 @@ Shared components are frozen again after the authorized S31 test work. XP invent
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
+
+## M9 Td S33 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance |
+| Admission And Approval | Owner requested layered qualification and App-supplied build time. |
+| Objective | Layered qualification rules |
+| Non-goals | No guest, INI, media or mirror changes. Rules only. |
+| Reference Baseline | 53b0781e |
+| Candidate Proposal | [Layered qualification rules](../proposals/layer-rules.md) |
+| Files And ABI Surface | Rules and packet. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
+| Verification | Governance, links and diff. |
+| Expected Markers | Explicit coverage boundary and no implicit inner rebuild. |
+| Asset Needs | Coordinator owns build/t106-s33 and build/run-* under a 4 GiB budget, 20 minutes per job, five minutes idle. |
+| Reporting Requirements | Report scope, omissions, checks and remote identity. |
+| Stop Conditions | Stop on missing dependencies, coverage mismatch or stale publication. |
+| Exit Criteria | Verify and push, then proceed to approved implementation. |
+| Original Owner Request | 等等。追加一个新的部署治理规范：如果修改了某一层组件，但是它的内层没有修改，那么内层组件对应的编译、测试统统不要再跑。按照这个规范，治理一下我们当前所有脚本，提供分层的构建和测试选项，供codex agent任务合理调用。对，时间戳要改成参数，放在app层作为参数传入。 |
+| Similar-Issue Sweep | Inspect all repository entries, presets, product stamps and CTest owner labels. |

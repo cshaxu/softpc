@@ -93,7 +93,17 @@ repair into a whole-domain claim.
 
 ## Delivery Tiers
 
-Owner-defined delivery terms have these exact scopes:
+For component work, agents must select the innermost changed owner and
+qualify that layer and all outward consumers. Do not rebuild or retest
+unchanged inner owners. Include changes to their tests, manifests and
+build inputs when determining scope. Name the baseline, selected owners
+and exclusions. Stop before compilation on a missing or stale required
+inner product. Explicitly prepare the prerequisite baseline separately.
+Use global qualification for repository-wide build or gate changes, unknown
+impact, explicit whole-repository requests and numeric T closure.
+
+Apply these tiers within that declared scope. Always retain repository gates.
+Report layered results separately from global qualification.
 
 - Small five (小五件套): full cached build, publication, all unit tests, commit and push.
 - Medium five (中五件套): small five plus targeted integration tests.
