@@ -271,3 +271,10 @@ less burst traffic than the factor of four. A matched next experiment
 should measure repeated native waits versus sustained CPU slowdown
 and Win95 and Me clock drift before release. No change to PIT, PIC,
 snapshot format, audio lifecycle or BIOS initialization in this study.
+
+## P3 pinned XP restorations
+
+Apply the [mirror evidence rules](../rules/CODING.md#xp-production-reachability)
+to exactly two candidates from the 6c21b2c3 audit. Decide each by its
+production consumer, independent controls and actual guest evidence.
+No changes to the P2 policies. See the [decision ledger](../etc/evidence/softpc/m9-t106-s29-mirror.md).

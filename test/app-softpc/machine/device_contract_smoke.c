@@ -1970,27 +1970,18 @@ static void verify_reset_return(void)
 
 static void verify_rom(softpc_machine *machine)
 {
-    /* Minimal option ROM: mov ax,cs; mov [0500],ax; retf. The original
-       scanner calls it and returns via the existing BIOS BOP FE trampoline. */
-    unsigned char rom[512] = { 0x55, 0xaa, 1, 0x8c, 0xc8,
-        0xa3, 0x00, 0x05, 0xcb };
+    /* The fixed machine has no option ROM. Guest writes must not install one. */
+    const unsigned char signature[] = { 0x55, 0xaa };
     unsigned char observed[2];
-    unsigned sum = 0, index;
-    for (index = 0; index != sizeof(rom) - 1; ++index)
-        sum += rom[index];
-    rom[511] = (unsigned char)(0u - sum);
-    /* Firmware installation is a host write, not a guest bus write to ROM. */
-    assert(c_GetPhyAdd(0xc8000) != NULL);
-    lib_memory_copy(c_GetPhyAdd(0xc8000), rom, sizeof(rom));
-    /* A truncated CS enters 0000:8003. Return with its actual segment too. */
-    lib_memory_copy(c_GetPhyAdd(0x8003), rom + 3, 6);
-    c_setSS(0);
-    c_setSP(0x7000);
-    c_setDS(0);
+    for (unsigned address = 0xc8000; address < 0xf0000; address += 0x800) {
+        assert(sas_memory_type(address) == SAS_ROM);
+        assert(softpc_machine_write_physical(machine, address, signature, 2) ==
+            SOFTPC_MACHINE_OK);
+        assert(softpc_machine_read_physical(machine, address, observed, 2) ==
+            SOFTPC_MACHINE_OK);
+        assert(lib_memory_compare(observed, signature, 2) != 0);
+    }
     search_for_roms();
-    assert(softpc_machine_read_physical(machine, 0x500, observed, 2) ==
-        SOFTPC_MACHINE_OK);
-    assert(observed[0] == 0 && observed[1] == 0xc0);
     verify_reset_return();
 }
 

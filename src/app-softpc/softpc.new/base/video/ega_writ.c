@@ -399,7 +399,7 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
  * as of 22 Jan 1993.
  */
 		case ROTATION:
-#line 685
+			if (getVideorotate() > 0)
 			{
 #ifdef CPU_40_STYLE
 				/* Write pointer change required but probably

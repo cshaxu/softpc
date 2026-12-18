@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S29 investigates host stalls and guest time progression.
+M9 T106 S29 P3 verifies two XP restorations following the host stall study.
 
 ## Current Technical Baseline
 
@@ -15,7 +15,7 @@ M9 T106 S29 investigates host stalls and guest time progression.
 [S27](../history/M9-T106-S27-qualification.md) accepted and closed through 2a6668a6.
 [S28](../history/M9-T106-S28-win95-navigation.md) accepted and closed through 5ff765d6.
 
-Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. P2 has 652 sites and 4089 lines.
+Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 has 650 sites and 4086 lines.
 
 ## Recent M9 Closures
 
@@ -54,7 +54,7 @@ Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 line
 | Files And ABI Surface | P3 covers rom.c, ega_writ.c, their tests and ledger. No ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
 | Verification | P3 trace firmware sources and guest rotation use, verify both CPUs, full cached build, publication, all units, integrations and checks, commit and push. |
-| Expected Markers | Latencies, heartbeat counts, estimator inputs and outputs, pause boundaries. |
+| Expected Markers | Latencies, heartbeat counts, estimator inputs and outputs, pause boundaries. P3 requires absent ROM signatures, active positive controls, correct planes and XP counts. |
 | Asset Needs | Coordinator owns build/t106-s29-p3 for private probes, logs and exit files. 4 GiB, 20 minutes per job, 5 minutes without progress. |
 | P2 Owner Request | 好，批准S29追加P2，采用多agent并行预研，重新验证S25和S28的历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。 |
 | P2 Verification | Isolated alternatives only. Compare timing, PIT and navigation controls, CPU profiles and mirror size. Keep originals read-only and use disposable private overlays. |

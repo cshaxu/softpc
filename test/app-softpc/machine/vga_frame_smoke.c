@@ -1897,8 +1897,9 @@ static unsigned verify_video_masks(void)
     }
     video_gc(8, 0xff); video_gc(3, 0);
     video_gc(1, 0);
-    EVID_WRT_POINTERS unrotated = c_ev_write_ptr;
-    for (unsigned shift = 1; shift <= 7; ++shift) {
+    /* Exercise all rotations, including the transition back to zero. */
+    for (unsigned pass = 1; pass <= 8; ++pass) {
+        unsigned shift = pass % 8;
         video_gc(3, shift);
         c_sas_store(0xa0100, 0x93);
         c_sas_storew(0xa0101, 0x6da7);
@@ -1909,8 +1910,6 @@ static unsigned verify_video_masks(void)
                 assert(EGA_planes[0x400 + 4 * cell + lane] == rotated);
         }
     }
-    video_gc(3, 0);
-    ++checks[0]; failures[0] += c_ev_write_ptr.b_write != unrotated.b_write;
     c_setAH(0); c_setAL(0x12); BIOS[0x42]();
     video_gc(5, 8);
     assert(EGA_CPU.chain == UNCHAINED);
