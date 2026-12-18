@@ -537,3 +537,12 @@ primary sector through AH=03, then checked a three-sector readback and
 the unchanged base. A one-sector substitution and an omitted write
 independently failed the byte comparison in isolation. All seven focused
 tests passed. Test diff +44/-337.
+
+### P9
+
+B5 extends config_smoke with real Product composition. Only the App
+test fixture observes vm_create, including A240 I7 D3, two RAM sizes,
+media modes and absent or populated paths. It returns distinct errors
+before opening devices. The existing presentation integration retains
+the successful handoff. Five cases passed. Removing only the sound
+assignment in a disposable composition copy failed the new assertion.

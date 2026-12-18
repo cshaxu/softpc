@@ -323,7 +323,9 @@ add_custom_command(TARGET softpcvm POST_BUILD
 
 enable_testing()
 add_executable(softpc-machine-smoke test/app-softpc/machine/machine_smoke.c)
-add_executable(softpc-config-smoke test/app-softpc/product/config_smoke.c src/app-softpc/product/config.c)
+add_executable(softpc-config-smoke test/app-softpc/product/config_smoke.c
+    test/app-softpc/fixture_vm.c
+    src/app-softpc/product/config.c src/app-softpc/product/composed_machine.c)
 add_executable(softpc-extensions-smoke test/app-softpc/product/extensions_smoke.c)
 target_include_directories(softpc-extensions-smoke PRIVATE src)
 target_link_libraries(softpc-extensions-smoke PRIVATE emulator-product)

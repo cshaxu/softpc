@@ -1,5 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "app-softpc/product/config.h"
+#include "app-softpc/product/composed_machine_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/base/process_interface.h"
 #include <assert.h>
@@ -48,6 +49,8 @@ int main(void)
         input = profiles[i];
         assert(app_load_startup_config(path, &config) && config.sb_resources == 2 * i);
     }
+    emulator_product_machine machine;
+    assert(softpc_product_compose_machine(&config, &machine) == LIB_STATUS_IO_ERROR);
     input = "sb_port=220\n";
     assert(app_load_startup_config(path, &config) && config.sb_resources == 12);
     input = "sb_irq=5\nsb_dma=1\n";
@@ -132,5 +135,8 @@ int main(void)
     assert(lib_text_compare(config.hard_disk_path, "C:/test\\disk/b.img") == 0);
     assert(lib_text_compare(config.serial_output_path, "C:/test\\disk/c.log") == 0);
     assert(lib_text_compare(config.printer_output_path, "C:/test\\disk/d.log") == 0);
+    input = "memory_mb=64\nhard_disk_mode=readonly\n";
+    assert(app_load_startup_config(path, &config));
+    assert(softpc_product_compose_machine(&config, &machine) == LIB_STATUS_NO_MEMORY);
     return 0;
 }
