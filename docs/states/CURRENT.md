@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S30 measures and improves daily qualification efficiency.
+M9 T106 S30 P1 awaits owner review. [Daily qualification](../proposals/m9-daily-qualification.md#qualification) passed all 224 cases. The two-minute target remains load-sensitive.
 
 ## Current Technical Baseline
 

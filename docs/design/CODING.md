@@ -141,9 +141,14 @@ The complete `build/` tree is ignored. Only `build/.ccache/` and
 `build/.ninja/` persist across completed work. Shipped Ninja presets use
 `.ninja/gcc-x86-release/`, including OBJ/archive,
 CMake metadata and Ninja dependency/log state. Optional ccache uses the same
-build tree; generated launch commands fix its data and temporary
-directories beneath `.ccache/`, bounded to 5 GB. Configure requires Ninja trees
-below `.ninja/` but does not prescribe custom compiler/configuration names.
+build tree. Native ccache arguments pin its data and temporary directories
+beneath `.ccache/`, bounded to 5 GB, without starting CMake per object.
+With Ninja and GCC 16 or newer, each timestamp-dependent machine link
+keeps its own incremental LTO cache under the build tree by compiler
+version and target. MinGW lacks cache file locking. Run one build at
+a time per tree. Parallel targets never use the same cache.
+Configure requires Ninja trees below `.ninja/` but does not prescribe
+custom compiler/configuration names.
 No user-wide cache is a build
 dependency. Makefiles builds and all other children are task-owned disposable
 work, not alternative retained caches. No M/T/S/P trees or raw evidence may be
@@ -166,16 +171,24 @@ NDEBUG so their operations and assertions remain live in optimized builds.
 
 Run from a Git checkout with the [package tools](../../README.md#build)
 and Node.js. The local link check reads Git's tracked names, including
-newly staged documents. Build the test targets and run the background suite.
+newly staged documents. Use Kitware 4.4.1 for both CMake and CTest throughout
+qualification. On Windows with both WinLibs and Kitware installed, put the
+Kitware bin directory first on the job PATH before configuring. Check
+`where.exe cmake` and `where.exe ctest`. Generated test commands use the
+configuring executable, so switching only CTest leaves the child processes
+unchanged. Keep the compiler and Ninja selections stable between runs.
+Build the test targets twice to check timestamp freshness.
 
 ```bat
 cmake --preset ninja-ccache-gcc-x86-release
 cmake --build --preset ninja-ccache-tests-x86
-ctest --preset ninja-ccache-test-x86
+cmake --build --preset ninja-ccache-tests-x86
 ```
 
-The background preset includes unit tests, repository gates and background
-integration tests. It excludes native desktop and audio tests. To include the latter, keep an interactive
+The background preset `ctest --preset ninja-ccache-test-x86` includes unit tests, repository gates and background
+integration tests. Two independent fixture verifiers each reserve two
+background slots. The live restart test retains all eight. The preset
+excludes native desktop and audio tests. To include the latter, keep an interactive
 Windows desktop or RDP session connected with the required audio/MIDI devices
 available. The two native package tests run the build-tree candidate with an
 overlay disk fixture. They use the pinned headless-run v2.0.0 x64 supervisor:
@@ -186,13 +199,19 @@ cmake -P tools/Headless-Run.cmake
 
 For offline use, pass `-DOFFLINE=absolute/path/to/headless-run.exe` before `-P`,
 or set `SOFTPC_HEADLESS_RUN` to a local copy. Both paths verify the same digest.
-Run the native suites separately:
+Before full qualification publish the same fresh candidate to both
+destinations. Distinct targets with independent transaction directories
+may run in parallel. Join both and verify each timestamp, hash and INI.
+Run the entire inventory once with Kitware 4.4.1.
+CTest serializes native suites with one shared lock while independent
+background cases run. Keep the eight-slot limit.
 
 ```bat
-ctest --test-dir build/.ninja/gcc-x86-release -L "desktop|native_audio" -j 1 --output-on-failure
+ctest --test-dir build/.ninja/gcc-x86-release -j 8 --output-on-failure
 ```
 
-Compare the combined test names with the inventory from
+For a native-only rerun select `-L "desktop|native_audio" -j 1`.
+Compare the completed test names with the inventory from
 `ctest --preset ninja-ccache-test-x86 -N` for the background set and
 `ctest --test-dir build/.ninja/gcc-x86-release -N` for all cases.
 Report unit, integration and checks separately, including retries.

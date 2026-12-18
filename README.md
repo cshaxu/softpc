@@ -101,7 +101,8 @@ presets, without PowerShell. Its window stays open to show the result.
 
 The following tools must be available on the Windows PATH:
 
-- CMake, Ninja and ccache;
+- Kitware CMake and CTest 4.4.1 for daily qualification, Ninja and ccache
+  with command-line `KEY=VALUE` configuration;
 - x86 MinGW GCC as `i686-w64-mingw32-gcc`;
 - the matching resource compiler and binutils.
 

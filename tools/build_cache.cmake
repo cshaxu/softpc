@@ -15,15 +15,14 @@ if(CMAKE_GENERATOR MATCHES "^Ninja")
     endif()
 endif()
 
-# Embed the environment in generated commands: cmake --build <dir> must obey
-# the same cache location as a preset, independently of its caller's shell.
+# Pin the cache in ccache itself so changing CMake does not invalidate objects.
 if(CMAKE_C_COMPILER_LAUNCHER)
     list(GET CMAKE_C_COMPILER_LAUNCHER 0 softpc_launcher)
     get_filename_component(softpc_launcher "${softpc_launcher}" NAME)
     if(softpc_launcher MATCHES "^ccache([.]exe)?$")
-        set(CMAKE_C_COMPILER_LAUNCHER "${CMAKE_COMMAND}" -E env
-            "CCACHE_DIR=${CMAKE_SOURCE_DIR}/build/.ccache"
-            "CCACHE_TEMPDIR=${CMAKE_SOURCE_DIR}/build/.ccache/tmp"
-            "CCACHE_MAXSIZE=5G" ${CMAKE_C_COMPILER_LAUNCHER})
+        list(APPEND CMAKE_C_COMPILER_LAUNCHER
+            "cache_dir=${CMAKE_SOURCE_DIR}/build/.ccache"
+            "temporary_dir=${CMAKE_SOURCE_DIR}/build/.ccache/tmp"
+            "max_size=5G")
     endif()
 endif()

@@ -909,6 +909,16 @@ set_tests_properties("integration/app-softpc/presentation_shutdown_smoke" PROPER
 list(APPEND SOFTPC_TEST_TARGETS softpc-presentation-shutdown-smoke)
 list(APPEND SOFTPC_TEST_TARGETS softpc-command-provider-smoke)
 list(APPEND SOFTPC_TEST_TARGETS softpc-x87-layout-smoke)
+# Only these machine links repeat on every build timestamp refresh.
+# MinGW has no LTRANS file locking. Never share a cache between link jobs.
+if(CMAKE_GENERATOR STREQUAL "Ninja" AND CMAKE_C_COMPILER_ID STREQUAL "GNU"
+        AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 16)
+    foreach(program IN ITEMS softpcvm softpc-command-provider-smoke softpc-presentation-shutdown-smoke)
+        set(cache_dir "${CMAKE_CURRENT_BINARY_DIR}/lto/${CMAKE_C_COMPILER_VERSION}/${program}")
+        file(MAKE_DIRECTORY "${cache_dir}")
+        target_link_options(${program} PRIVATE "-flto-incremental=${cache_dir}" -flto-incremental-cache-size=8)
+    endforeach()
+endif()
 # Non-audio tests retain real machine/Compat code but never acquire host audio.
 # Audio tests keep their purpose-built sinks; only their unrelated MIDI
 # dependency is replaced. No mock is linked into the launcher or native test.
@@ -1020,3 +1030,22 @@ foreach(softpc_registered_test IN LISTS softpc_registered_tests)
             WORKING_DIRECTORY "${softpc_test_work_directory}")
     endif()
 endforeach()
+
+# Start long independent fixtures early. The live restart still owns all eight slots.
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
+    set_tests_properties(lib.types-layout-selftest DIRECTORY test/lib
+        PROPERTIES RUN_SERIAL FALSE PROCESSORS 2 COST 30)
+    set_tests_properties(emulator.verifier-negative DIRECTORY test/emulator
+        PROPERTIES RUN_SERIAL FALSE PROCESSORS 2 COST 15)
+    # Serialize desktop and audio together without blocking background work.
+    foreach(owner IN ITEMS . test/lib test/emulator test/x86-debug test/x86-ibmpc)
+        get_property(cases DIRECTORY "${owner}" PROPERTY TESTS)
+        foreach(case IN LISTS cases)
+            get_test_property("${case}" LABELS DIRECTORY "${owner}" labels)
+            if("desktop" IN_LIST labels OR "native_audio" IN_LIST labels)
+                set_property(TEST "${case}" DIRECTORY "${owner}" APPEND PROPERTY RESOURCE_LOCK interactive)
+                set_tests_properties("${case}" DIRECTORY "${owner}" PROPERTIES COST 20)
+            endif()
+        endforeach()
+    endforeach()
+endif()
