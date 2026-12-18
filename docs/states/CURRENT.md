@@ -2,7 +2,8 @@
 
 ## Current Work
 
-M9 T106 S29 investigates host stalls and guest time progression.
+M9 Td S31 governs mirror evidence. T106 S29 is suspended.
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
@@ -41,25 +42,23 @@ Shared components remain frozen. XP inventory at S24 was 640 sites and 4025 line
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S29 Packet
+## M9 Td S31 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner approved parallel read-only investigation and measurements. |
-| Objective | Separate executor stalls from paused work and quantify their effect on guest time. |
-| Non-goals | No implementation, publication, source, fixture, configuration or guest changes. |
-| Reference Baseline | 6c21b2c3 including S28 delivery 5ff765d6. |
-| Candidate Proposal | [Host stalls](../proposals/m9-host-stalls.md) |
-| Files And ABI Surface | Inspect Compat, Machine, device timing, storage, audio and presentation. No ABI edits. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Isolated component probes, controlled clock replay, unchanged regression fixtures and documentation checks. No release run. |
-| Expected Markers | Latencies, heartbeat counts, estimator inputs and outputs, pause boundaries. |
-| Asset Needs | Coordinator owns disposable build/t106-s29 and build/t106-s29-p2 with separate probe workspaces. 2 GiB, 10 minutes per probe. |
-| P2 Owner Request | 好，批准S29追加P2，采用多agent并行预研，重新验证S25和S28的历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。 |
-| P2 Verification | Isolated alternatives only. Compare timing, PIT and navigation controls, CPU profiles and mirror size. Keep originals read-only and use disposable private overlays. |
-| Reporting Requirements | Distinguish measurements, production reachability, synthetic controls and open risks. |
-| Stop Conditions | Stop probes if user data or the running desktop could be affected. |
-| Exit Criteria | Report findings, limitations and ranked recommendations for owner review. |
-| Original Owner Request | 好，准入T106 S29，采用多agent并行调查宿主阻塞与虚拟时间推进的问题，先只读审计和实测验证，给我完整汇报和修复建议，暂不实施。 |
-| Similar-Issue Sweep | Examine disk, floppy, PCM, MIDI, window, console, snapshot and repeated stalls. |
+| Identifier Mode | Governance |
+| Admission And Approval | Owner authorized interruption and resumption of S29. |
+| Objective | Define five grounds and separate necessity from minimality. |
+| Non-goals | No implementation or version change. |
+| Reference Baseline | be6d1cc1 |
+| Candidate Proposal | [Mirror evidence](../proposals/mirror-evidence.md) |
+| Files And ABI Surface | CODING.md and governance records only. |
+| Applicable Rules | Execution, Documentation, Coding. |
+| Verification | Documentation governance, links, clean build. |
+| Expected Markers | All checks pass. |
+| Asset Needs | None. |
+| Reporting Requirements | Rule and handoff. |
+| Stop Conditions | Conflict with active architecture. |
+| Exit Criteria | Verified rule and authorized resumption. |
+| Original Owner Request | 好，批准将这套标准写入镜像治理规范。准入并授权完成后恢复 S29 P3。 |
+| Similar-Issue Sweep | Physical and template mirror admission. |

@@ -126,11 +126,36 @@ integration input boundary.
 ## XP production reachability
 
 Apply the same standard to physical mirror bodies and adaptation templates.
-Retain a difference only for a supported build or ABI requirement, a
-demonstrated production behavior or a measured benefit on a production path.
+Use pinned XP as the default implementation. Judge results against the
+emulated hardware and supported product contracts. Record the applicable
+grounds and evidence for each site or linked group in the ledger.
+
+- L1 — Build and ABI. Show the active compiler, type, calling convention
+  or host binding requirement on the affected targets.
+- L2 — Product contract. Identify the supported capability, its production
+  consumer and the internal state or execution point it genuinely needs.
+- L3 — Hardware correctness. Demonstrate a reachable input, an independent
+  expected result and an XP counterexample. A guest crash is unnecessary.
+- L4 — Guest defect. Trace the reproduced failure to its cause and compare
+  the original and corrected behavior under matching conditions.
+- L5 — Performance or stability. Require a meaningful, repeatable benefit
+  on real guest workloads. Record samples, variation and correctness
+  controls. A microbenchmark or a lower theoretical risk alone cannot qualify.
+
 Trace callers through dispatch tables and nested calls on each supported
 profile. Registration, linkage of a body and a direct test alone do not
 establish use. Restore unused code to pinned XP even when direct invocation
 has a known defect. Record the defect and revalidate before admitting a
 new caller. Keep independent expected results at the production boundary.
 Never discard reachable coverage to justify restoration.
+
+Review necessity and minimality separately. Historical approval, passing
+tests, implementation-specific assertions and speculative defenses do not
+justify a change by themselves. Check upstream producers and downstream
+consumers before interpreting a failed reversion. Prefer existing host
+bindings, Compat or caller fixes where they own the behavior. Preserve XP
+structure and restore redundant edits, including incidental text, without
+reviving inaccurate contracts. Avoid guest-specific workarounds, duplicate
+paths and moving code merely to improve counts. Minimize effective XP sites
+first, then added plus deleted lines. These grounds do not expand the
+authorized mirror boundary or replace task admission.
