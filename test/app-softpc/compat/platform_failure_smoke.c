@@ -1,11 +1,10 @@
 #include <windows.h>
-#include "machine/machine_interface.h"
+#include "platform_probe_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/base/clock_interface.h"
 #include <assert.h>
 #include <stdio.h>
 #include <time.h>
-#include "../fixture_cleanup_interface.h"
 
 static int controlled_clock, fail_counter;
 static lib_u64 clock_microseconds;
@@ -161,7 +160,7 @@ static void fail_clock_in_executor(void *context, unsigned long depth,
     assert(0); /* Failure must unwind before the runtime can park. */
 }
 
-static void verify_runtime_clock(softpc_machine *machine)
+static void verify_runtime_clock(platform_action reject_run, void *context)
 {
     assert(softpc_platform_set_clock_running(0));
     fake_timer = 1;
@@ -178,7 +177,7 @@ static void verify_runtime_clock(softpc_machine *machine)
     fail_delete = 1;
     softpc_platform_set_runtime_heartbeat(0);
     assert(!softpc_platform_executor_ready());
-    assert(softpc_machine_run(machine) == SOFTPC_MACHINE_IO_ERROR);
+    reject_run(context);
     assert(saved_tick != NULL); /* Failed join retains the live producer. */
     fail_delete = 0;
     host_timer_shutdown();
@@ -188,7 +187,7 @@ static void verify_runtime_clock(softpc_machine *machine)
     fail_timer = 1;
     softpc_platform_set_runtime_heartbeat(1);
     assert(!softpc_platform_executor_ready());
-    assert(softpc_machine_run(machine) == SOFTPC_MACHINE_IO_ERROR);
+    reject_run(context);
     assert(saved_tick == NULL);
     fail_timer = 0;
     host_timer_shutdown();
@@ -199,7 +198,7 @@ static void verify_runtime_clock(softpc_machine *machine)
     host_timer_init();
     assert(softpc_platform_executor_ready());
     softpc_ccpu_lifecycle_observe(fail_clock_in_executor, NULL);
-    assert(softpc_machine_run(machine) == SOFTPC_MACHINE_IO_ERROR);
+    reject_run(context);
     softpc_ccpu_lifecycle_observe(NULL, NULL);
     fail_delete = 0;
     host_timer_shutdown();
@@ -228,7 +227,7 @@ static void observe_dispatch(void *context)
     if (stop_on_dispatch) softpc_ccpu_lifecycle_request_exit();
 }
 
-static void verify_pending_dispatch(softpc_machine *machine)
+static void verify_pending_dispatch(platform_action run, void *context)
 {
     assert(softpc_platform_set_clock_running(0));
     controlled_clock = 1;
@@ -255,7 +254,7 @@ static void verify_pending_dispatch(softpc_machine *machine)
     dispatch_calls = 0;
     stop_on_dispatch = 1;
     clock_microseconds += HOST_IDEAL_ALARM;
-    assert(softpc_machine_run(machine) == SOFTPC_MACHINE_OK);
+    run(context);
     assert(dispatch_calls == 1 && softpc_executor_wake_pending == 1);
     stop_on_dispatch = 0;
     softpc_platform_set_executor_callback(NULL, NULL);
@@ -270,7 +269,7 @@ static void verify_pending_dispatch(softpc_machine *machine)
     assert(softpc_platform_set_clock_running(1));
 }
 
-static void verify_elapsed_heartbeats(softpc_machine *machine)
+static void verify_elapsed_heartbeats(platform_action reject_run, void *context)
 {
     unsigned index, before;
     assert(softpc_platform_set_clock_running(0));
@@ -345,7 +344,7 @@ static void verify_elapsed_heartbeats(softpc_machine *machine)
     softpc_platform_dispatch_pending_events();
     assert(heartbeat_calls == before + 6);
     assert(!softpc_platform_executor_ready());
-    assert(softpc_machine_run(machine) == SOFTPC_MACHINE_IO_ERROR);
+    reject_run(context);
     fail_counter = 0;
     host_timer_shutdown();
     softpc_ccpu_lifecycle_clear_exit();
@@ -470,20 +469,23 @@ static void verify_executor_idle(void)
     softpc_platform_set_runtime_heartbeat(0);
 }
 
-static void verify_reset_failures(softpc_machine *machine)
+void probe_reset_failures(platform_action reject_reset, void *context)
 {
-    unsigned restart;
     fail_event = 1;
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_IO_ERROR);
+    reject_reset(context);
     assert(softpc_executor_event == NULL && timer_calls == 0u);
     fail_event = 0; fail_timer = 1;
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_IO_ERROR);
+    reject_reset(context);
     assert(softpc_executor_event != NULL && softpc_clock_timer == NULL);
     host_timer_shutdown(); /* Partial initialization is disposable. */
     assert(softpc_executor_event == NULL);
 
     fail_timer = 0;
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+}
+
+void probe_clocks(platform_action run, platform_action reject_run, void *context)
+{
+    unsigned restart;
     assert(softpc_platform_executor_ready());
     assert_sound_ports();
     for (restart = 0; restart < 2u; ++restart) {
@@ -498,46 +500,46 @@ static void verify_reset_failures(softpc_machine *machine)
     assert(SetEvent(softpc_executor_event));
     softpc_platform_wait_for_executor_event();
     assert(wait_calls == 1u && softpc_platform_executor_ready());
+    verify_executor_idle();
+    verify_clock_freeze();
+    verify_runtime_clock(reject_run, context);
+    verify_pending_dispatch(run, context);
+    verify_elapsed_heartbeats(reject_run, context);
 }
 
-static void verify_sound_failures(const softpc_machine_options *options)
+void probe_sound_start(platform_action reject_reset, void *context)
 {
-    softpc_machine *machine;
     /* Callback failures are terminal for this host binding, and must not be
        erased by timer teardown or the following initialization callback. */
-    fail_wait = 0;
-    assert(softpc_machine_create(options, &machine) == SOFTPC_MACHINE_OK);
     fail_sound_init = 1;
     {
         unsigned calls = sound_init_calls;
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_IO_ERROR);
+        reject_reset(context);
         assert(sound_init_calls == calls + 1u);
         assert(!softpc_platform_executor_ready());
         /* Outside a CPU frame, readiness is the observable failure contract. */
     }
     fail_sound_init = 0;
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_create(options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    {
-        unsigned calls = sound_init_calls;
-        unsigned terms = sound_term_calls;
-        fail_sound_term = 1;
-        softpc_ccpu_lifecycle_observe(reboot_failure, NULL);
-        assert(softpc_machine_run(machine) == SOFTPC_MACHINE_IO_ERROR);
-        softpc_ccpu_lifecycle_observe(NULL, NULL);
-        assert(sound_term_calls == terms + 1u);
-        assert(!softpc_ccpu_lifecycle_exit_requested());
-        host_timer_shutdown();
-        host_reset();
-        assert(sound_init_calls == calls); /* No restart after failed teardown. */
-        assert(!softpc_platform_executor_ready());
-        fail_sound_term = 0;
-    }
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
-int main(void)
+void probe_sound_stop(platform_action reject_run, void *context)
+{
+    unsigned calls = sound_init_calls;
+    unsigned terms = sound_term_calls;
+    fail_sound_term = 1;
+    softpc_ccpu_lifecycle_observe(reboot_failure, NULL);
+    reject_run(context);
+    softpc_ccpu_lifecycle_observe(NULL, NULL);
+    assert(sound_term_calls == terms + 1u);
+    assert(!softpc_ccpu_lifecycle_exit_requested());
+    host_timer_shutdown();
+    host_reset();
+    assert(sound_init_calls == calls); /* No restart after failed teardown. */
+    assert(!softpc_platform_executor_ready());
+    fail_sound_term = 0;
+}
+
+void probe_host(void)
 {
     time_t written = 0;
     /* No native mutex is owned by the single-executor renderer. */
@@ -550,43 +552,22 @@ int main(void)
     supplied_time = (time_t)-1;
     assert(host_time(&written) == supplied_time && written == supplied_time);
     supplied_time = 0;
-    const char *path = "softpc-platform-failure.img";
-    unsigned char sector[512] = {0};
-    const unsigned char halt[] = {0xfa, 0xf4, 0xeb, 0xfd}; /* cli; hlt; loop */
-    softpc_machine_options options = {0};
-    softpc_machine *machine = NULL;
-    FILE *file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
-    options.floppy_path = path;
-    options.floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    options.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+}
 
-    verify_reset_failures(machine);
-    verify_executor_idle();
-    verify_clock_freeze();
-    verify_runtime_clock(machine);
-    verify_pending_dispatch(machine);
-    verify_elapsed_heartbeats(machine);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-
-    /* Execute the real CCPU HLT and its existing outer unwind, not a mock jump. */
-    assert(softpc_machine_write_physical(machine, 0x500u, halt, sizeof(halt)) ==
-        SOFTPC_MACHINE_OK);
+void probe_halt(platform_action reject_run, void *context)
+{
     assert(c_setCS(0u) == 0);
     c_setEIP(0x500u);
     fail_wait = 1; wait_calls = 0u;
-    assert(softpc_machine_run(machine) == SOFTPC_MACHINE_IO_ERROR);
+    reject_run(context);
     assert(wait_calls == 1u && !softpc_platform_executor_ready());
-    assert(softpc_machine_run(machine) == SOFTPC_MACHINE_IO_ERROR);
+    reject_run(context);
     assert(wait_calls == 1u); /* Reject execution before entering the CPU again. */
-    softpc_machine_destroy(machine);
+}
+
+void probe_shutdown(void)
+{
     assert(softpc_executor_event == NULL && softpc_clock_timer == NULL);
     assert(!softpc_executor_wait_failed);
-
-    verify_sound_failures(&options);
-    assert(softpc_test_remove_image(path));
-    return 0;
+    fail_wait = 0;
 }

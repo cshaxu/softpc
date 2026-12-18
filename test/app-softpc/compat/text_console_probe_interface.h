@@ -1,0 +1,6 @@
+#ifndef SOFTPC_TEST_TEXT_CONSOLE_PROBE_INTERFACE_H
+#define SOFTPC_TEST_TEXT_CONSOLE_PROBE_INTERFACE_H
+
+void probe_text_console(void);
+
+#endif

@@ -1,8 +1,6 @@
 #include <assert.h>
 #include <windows.h>
-#include "../fixture_floppy_interface.h"
-
-#include "machine/machine_interface.h"
+#include "text_console_probe_interface.h"
 #include "compat/console_interface.h"
 #include "compat/dib_surface_interface.h"
 
@@ -152,11 +150,8 @@ static const unsigned char *expect_surface(unsigned long width, unsigned long he
     return surface;
 }
 
-int main(void)
+void probe_text_console(void)
 {
-    const char *path = "softpc-text-console-compat.img";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
     const unsigned char *cells;
     unsigned long stride;
     unsigned long cell_bytes;
@@ -167,11 +162,6 @@ int main(void)
     DWORD written;
     unsigned long index;
 
-    /* Binding requests the original full repaint, so use the actual Machine
-       initialization owner rather than duplicating its C-VID setup here. */
-    softpc_test_blank_image(path, 1474560L);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_standalone_dib_init());
     verify_mono_dib_translation();
     verify_dib_update_transaction();
@@ -249,8 +239,4 @@ int main(void)
         &written));
     assert(written == 0u);
     assert(character_at(cells, 0u, 0u, stride, cell_bytes) == 0u);
-
-    softpc_machine_destroy(machine);
-    assert(remove(path) == 0);
-    return 0;
 }

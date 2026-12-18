@@ -377,7 +377,7 @@ target_include_directories(softpc-printer-smoke PRIVATE
 add_test(NAME "app-softpc/machine/printer_smoke" COMMAND softpc-printer-smoke)
 add_executable(softpc-parallel-failure-smoke
     test/app-softpc/compat/parallel_failure_smoke.c)
-target_link_libraries(softpc-parallel-failure-smoke PRIVATE softpc-vm)
+target_link_libraries(softpc-parallel-failure-smoke PRIVATE storage)
 target_include_directories(softpc-parallel-failure-smoke PRIVATE src src/app-softpc
     $<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>)
 target_compile_definitions(softpc-parallel-failure-smoke PRIVATE
@@ -428,10 +428,11 @@ add_executable(softpc-chain2-rule-smoke test/app-softpc/softpc.new/base/cvidc/ch
 target_link_libraries(softpc-chain2-rule-smoke PRIVATE softpc-vm)
 add_test(NAME "app-softpc/softpc.new/base/cvidc/chain2_rule_smoke" COMMAND softpc-chain2-rule-smoke)
 add_executable(softpc-text-console-compat-smoke
+    test/app-softpc/machine/text_console_compat_smoke.c
     test/app-softpc/compat/text_console_compat_smoke.c)
 target_link_libraries(softpc-text-console-compat-smoke PRIVATE softpc-vm)
 target_include_directories(softpc-text-console-compat-smoke PRIVATE src src/app-softpc)
-add_test(NAME "app-softpc/compat/text_console_compat_smoke"
+add_test(NAME "app-softpc/machine/text_console_compat_smoke"
     COMMAND softpc-text-console-compat-smoke)
 add_executable(softpc-bop-smoke test/app-softpc/machine/bop_smoke.c)
 target_link_libraries(softpc-bop-smoke PRIVATE softpc-vm)
@@ -863,10 +864,11 @@ add_test(NAME "integration/app-softpc/sb_midi_native_smoke" COMMAND softpc-sb-mi
 set_tests_properties("integration/app-softpc/sb_midi_native_smoke" PROPERTIES
     LABELS "integration;native_audio" TIMEOUT 60 SKIP_RETURN_CODE 77 RESOURCE_LOCK native_midi)
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-midi-native-smoke)
-foreach(probe IN ITEMS platform audio hdd_media gfi_image)
-    string(REPLACE "_" "-" probe_name "${probe}")
+foreach(probe IN ITEMS machine/platform compat/audio compat/hdd_media compat/gfi_image)
+    get_filename_component(probe_name "${probe}" NAME)
+    string(REPLACE "_" "-" probe_name "${probe_name}")
     set(probe_target softpc-${probe_name}-failure-smoke)
-    add_executable(${probe_target} test/app-softpc/compat/${probe}_failure_smoke.c)
+    add_executable(${probe_target} test/app-softpc/${probe}_failure_smoke.c)
     target_link_libraries(${probe_target} PRIVATE softpc-vm)
     target_include_directories(${probe_target} PRIVATE src src/app-softpc
         $<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>)
@@ -874,12 +876,14 @@ foreach(probe IN ITEMS platform audio hdd_media gfi_image)
         $<TARGET_PROPERTY:softpc-machine-compat,COMPILE_DEFINITIONS>)
     # The probes include the actual legacy-facing implementation.
     set_target_properties(${probe_target} PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
-    add_test(NAME "app-softpc/compat/${probe}_failure_smoke" COMMAND ${probe_target})
-    set_tests_properties("app-softpc/compat/${probe}_failure_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
+    add_test(NAME "app-softpc/${probe}_failure_smoke" COMMAND ${probe_target})
+    set_tests_properties("app-softpc/${probe}_failure_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
     list(APPEND SOFTPC_TEST_TARGETS ${probe_target})
 endforeach()
+target_sources(softpc-platform-failure-smoke PRIVATE test/app-softpc/compat/platform_failure_smoke.c)
 get_target_property(shutdown_test_links softpcvm LINK_LIBRARIES)
 add_executable(softpc-platform-failure-spc386-smoke
+    test/app-softpc/machine/platform_failure_smoke.c
     test/app-softpc/compat/platform_failure_smoke.c $<TARGET_OBJECTS:softpc-vm>)
 target_include_directories(softpc-platform-failure-spc386-smoke PRIVATE src src/app-softpc
     $<TARGET_PROPERTY:softpc-machine-compat-spc386,INCLUDE_DIRECTORIES>)
@@ -888,9 +892,9 @@ target_compile_definitions(softpc-platform-failure-spc386-smoke PRIVATE
 target_link_libraries(softpc-platform-failure-spc386-smoke PRIVATE
     softpc-machine-spc386 ${cpu_test_links})
 set_target_properties(softpc-platform-failure-spc386-smoke PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
-add_test(NAME "app-softpc/compat/platform_failure_smoke_spc386"
+add_test(NAME "app-softpc/machine/platform_failure_smoke_spc386"
     COMMAND softpc-platform-failure-spc386-smoke)
-set_tests_properties("app-softpc/compat/platform_failure_smoke_spc386"
+set_tests_properties("app-softpc/machine/platform_failure_smoke_spc386"
     PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-platform-failure-spc386-smoke)
 add_executable(softpc-presentation-shutdown-smoke
@@ -939,7 +943,7 @@ foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
         softpc-cpu-profile-spc386-smoke softpc-bios-access-spc386-smoke softpc-machine-spc386-smoke
         softpc-machine-smoke softpc-dual-media-smoke softpc-sb-fm-smoke
         softpc-partition-image-smoke softpc-pit-smoke softpc-irq-smoke softpc-irq-spc386-smoke softpc-pit-spc386-smoke
-        softpc-fdc-smoke softpc-printer-smoke softpc-parallel-failure-smoke
+        softpc-fdc-smoke softpc-printer-smoke
         softpc-serial-smoke softpc-mouse-smoke softpc-keycode-smoke
         softpc-vga-frame-smoke softpc-vga-frame-spc386-smoke softpc-chain2-rule-smoke softpc-text-console-compat-smoke softpc-bop-smoke
         softpc-quick-time-smoke softpc-lifecycle-smoke softpc-checkpoint-smoke

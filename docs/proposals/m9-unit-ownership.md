@@ -494,3 +494,14 @@ confirmed the required segment syntax and 8B00 versus 67668B00.
 Forcing the old 32-bit default then failed with code 14. D1 uses one
 map sweep and checks the final truncated escape once per mode, saving
 510 calls. All 45 Emulator and x86 cases passed on replay.
+
+### P5
+
+T1/T2 split platform fault injection and DIB observations from the
+Machine drivers. The two platform_failure registrations and one
+text_console_compat registration move from compat to machine. Former
+exceptions are rejected for includes and raw calls. L1 removed VM and
+audio sink inputs from parallel_failure. Isolated link trials for the
+other four required clock, PPI, disk or DMA services and Machine debug
+callbacks. Keep those real services. Both CPU drivers and all fifteen
+affected units plus two boundary checks passed.

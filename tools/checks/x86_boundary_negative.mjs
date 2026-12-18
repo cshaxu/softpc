@@ -35,7 +35,8 @@ try {
     write('src/app-softpc/machine/shadow.c', '#include "device.h"\n');
     write('src/app-softpc/softpc.new/base/ccpu386/fpu.c', '#include "cfpu_def.h"\n');
     write('src/app-softpc/compat/ccpu/cfpu_def.h', '/* XP */\n');
-    write('test/app-softpc/compat/platform_failure_smoke.c', '#include <machine/machine_interface.h>\n');
+    write('test/app-softpc/machine/legal.c', '#include "machine/machine_interface.h"\n#include "../compat/platform_probe_interface.h"\n');
+    write('test/app-softpc/compat/platform_probe_interface.h', 'void probe_host(void);');
     write('src/app-softpc/softpc.new/host/src/nt_sound.c', '/* mirror */\n');
     write('test/app-softpc/softpc.new/host/src/sound_state_smoke.c', '#include "softpc.new/host/src/nt_sound.c"\n');
     write('compile_commands.json', JSON.stringify([{
@@ -55,6 +56,11 @@ const char *s = "\"/* // #include <compat/device.h>";
 `);
     check();
 
+    for (const name of ['platform_failure', 'text_console_compat']) {
+        const path = 'test/app-softpc/compat/' + name + '_smoke.c';
+        reject(path, '#include <machine/machine_interface.h>\n');
+        reject(path, 'void bad(void) { softpc_machine_reset(NULL); }', /raw machine call/);
+    }
     const probe = 'src/app-softpc/machine/probe.c';
     reject(probe, '#include /* device */ "compat/device.h"', /compat\/device[.]h/);
     for (const ending of ['\n', '\r\n'])
