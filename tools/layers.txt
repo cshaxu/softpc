@@ -1,0 +1,5 @@
+lib
+emulator
+x86-debug
+x86-ibmpc
+app-softpc

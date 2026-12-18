@@ -2,8 +2,7 @@
 
 ## Current Work
 
-M9 Td S33 P1 active.
-Open task awaiting owner: T106.
+M9 T106 S33 P1 delivered, awaiting owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -38,6 +37,8 @@ Shared components are frozen again after the authorized S31 test work. XP invent
 
 ## Recent Governance
 
+- [Td S33](../history/M9-Td-S33-layer-rules.md) completed at 664ff3d1.
+
 - [Td S32](../history/M9-Td-S32-delivery-rules.md) completed at cca49e63.
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
@@ -48,25 +49,24 @@ Shared components are frozen again after the authorized S31 test work. XP invent
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
-- [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 
-## M9 Td S33 Packet
+## M9 T106 S33 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance |
+| Identifier Mode | Continuation |
 | Admission And Approval | Owner requested layered qualification and App-supplied build time. |
-| Objective | Layered qualification rules |
-| Non-goals | No guest, INI, media or mirror changes. Rules only. |
-| Reference Baseline | 53b0781e |
-| Candidate Proposal | [Layered qualification rules](../proposals/layer-rules.md) |
-| Files And ABI Surface | Rules and packet. |
+| Objective | Layered build and test commands |
+| Non-goals | No guest, INI, media or mirror changes. Shared edits limited to timestamp propagation, tests and manifests. |
+| Reference Baseline | 664ff3d1 |
+| Candidate Proposal | [Layered build and test commands](../proposals/m9-layer-selection.md) |
+| Files And ABI Surface | Root build, tools, App product and shared product definitions. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Governance, links and diff. |
+| Verification | Exercise each layer, refused inner rebuilds, test filtering, then full two-build delivery including both CPUs and native integrations. |
 | Expected Markers | Explicit coverage boundary and no implicit inner rebuild. |
 | Asset Needs | Coordinator owns build/t106-s33 and build/run-* under a 4 GiB budget, 20 minutes per job, five minutes idle. |
 | Reporting Requirements | Report scope, omissions, checks and remote identity. |
 | Stop Conditions | Stop on missing dependencies, coverage mismatch or stale publication. |
-| Exit Criteria | Verify and push, then proceed to approved implementation. |
+| Exit Criteria | Verify ledger, submit and push, then await acceptance. |
 | Original Owner Request | 等等。追加一个新的部署治理规范：如果修改了某一层组件，但是它的内层没有修改，那么内层组件对应的编译、测试统统不要再跑。按照这个规范，治理一下我们当前所有脚本，提供分层的构建和测试选项，供codex agent任务合理调用。对，时间戳要改成参数，放在app层作为参数传入。 |
 | Similar-Issue Sweep | Inspect all repository entries, presets, product stamps and CTest owner labels. |

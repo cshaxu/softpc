@@ -4,13 +4,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff } from './handoff.mjs';
-import { plan, reconcile, request } from './coverage.mjs';
+import { plan, reconcile, request, selection, layers } from './coverage.mjs';
 
 const { RUN_DIR: run, CONFIGURE: preset } = process.env;
-const [entry, operation = 'full', ...args] = process.argv.slice(2);
+const [entry, ...argv] = process.argv.slice(2);
+const { args: [operation = 'full', ...args], owners } = selection(argv);
 const delivery = entry === 'delivery';
 const destinations = [resolve('assets/binary'), 'O:/assets/softpc-win95'];
-const report = { entry, operation, args, node: process.version, seconds: {} };
+const report = { entry, operation, args, owners, node: process.version, seconds: {} };
 const read = file => readFileSync(file, 'utf8');
 const write = (file, data) => writeFileSync(join(run, file), JSON.stringify(data, null, 2));
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -59,8 +60,14 @@ function product() {
 function build() {
     stage('configure', () => cmake('configure', '--preset', preset,
         '-DSOFTPC_NODE_EXECUTABLE:FILEPATH=' + process.execPath));
+    const targets = [];
+    if (owners.length !== layers.length) {
+        process.env.SOFTPC_FROM = owners[0];
+        cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'softpc-check-inner');
+        targets.push('--target', 'softpc-app-tests', ...owners.slice(0, -1).map(k => 'test/' + k + '/all'));
+    }
     const compile = name => stage(name, () => {
-        cmake(name, '--build', '--preset', buildPreset.name);
+        cmake(name, '--build', '--preset', buildPreset.name, ...targets);
         return product();
     });
     const first = compile('build');
@@ -127,6 +134,8 @@ function resume(id, expected) {
     const prior = previousRun(id);
     assert.equal(prior.operation, expected);
     assert.equal(report.git, prior.git);
+    assert(!argv.includes('--from') || owners[0] === prior.owners[0], 'Phase scope changed');
+    report.owners = prior.owners;
     report.product = prior.product;
     report.releases = prior.releases;
 }
@@ -149,7 +158,8 @@ function main() {
     if (scope === 'build') return;
     const { tests: inventory } = JSON.parse(command('ctest.exe', ['--test-dir', tree, '--show-only=json-v1']));
     write('inventory.json', inventory);
-    const groups = plan(inventory, scope, names);
+    const groups = plan(inventory, scope, names, report.owners);
+    console.log('Coverage:', report.owners.join(' -> '));
     if (delivery && operation !== 'test') stage('publish', publish);
     if (scope === 'publish') return;
     if (operation === 'test') destinations.forEach((dir, i) => verify(dir, report.releases[i].ini));

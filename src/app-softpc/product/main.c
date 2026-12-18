@@ -46,6 +46,7 @@ int main(int argc, char **argv)
     definition = (x86_ibmpc_product_definition){
         .name = product_name,
         .banner = product_name,
+        .build_timestamp = __DATE__ " " __TIME__,
         .machine = machine,
         .ui = ui,
         .configure_extensions = softpc_product_configure_extensions

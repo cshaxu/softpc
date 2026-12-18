@@ -1,4 +1,15 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+export const layers = readFileSync(new URL('./layers.txt', import.meta.url), 'utf8').trim().split(/\s+/);
+
+export function selection(args) {
+    const index = args.indexOf('--from');
+    if (index < 0) return { args, owners: layers };
+    const first = layers.indexOf(args[index + 1]);
+    assert(first >= 0, 'Expected --from ' + layers.join(', '));
+    return { args: args.slice(0, index).concat(args.slice(index + 2)), owners: layers.slice(first) };
+}
 
 export function request(entry, operation, args) {
     const delivery = entry === 'delivery';
@@ -17,13 +28,19 @@ export function request(entry, operation, args) {
     return { scope, names, previous };
 }
 
-function classify(tests) {
+function classify(tests, owners) {
     const groups = { checks: [], unit: [], integration: [] };
     const labels = new Set();
     for (const { name, properties, command } of tests) {
         const { LABELS, DISABLED } = Object.fromEntries(properties.map(p => [p.name, p.value]));
         const kinds = Object.keys(groups).filter(k => LABELS.includes(k));
-        assert(command?.length && !DISABLED && kinds.length === 1, 'Invalid registration: ' + name);
+        assert.equal(kinds.length, 1, 'Invalid registration: ' + name);
+        if (kinds[0] !== 'checks') {
+            const matches = layers.filter(k => LABELS.includes(k));
+            assert.equal(matches.length, 1, 'Invalid owner: ' + name);
+            if (!owners.includes(matches[0])) continue;
+        }
+        assert(command?.length && !DISABLED, 'Unavailable test: ' + name);
         groups[kinds[0]].push(name);
         if (kinds[0] === 'integration') LABELS.forEach(label => labels.add(label));
     }
@@ -35,8 +52,8 @@ function classify(tests) {
     return groups;
 }
 
-export function plan(tests, scope, names) {
-    const groups = classify(tests);
+export function plan(tests, scope, names, owners = layers) {
+    const groups = classify(tests, owners);
     if (scope === 'medium') {
         assert(names.length && new Set(names).size === names.length, 'Specify unique integration cases');
         for (const name of names) assert(groups.integration.includes(name), 'Unknown integration: ' + name);

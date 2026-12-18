@@ -110,7 +110,12 @@ tools\test.cmd
 tools\delivery.cmd
 ```
 
-Tests build all test programs and run the selected suite against the
+To reuse unchanged inner layers, append `--from OWNER`, for example
+`tools\test.cmd small --from app-softpc`. Select the innermost changed
+[owner](tools/layers.txt). Outer layers and repository checks stay included.
+Use `tools\Build.cmd --from app-softpc --no-pause` for the product alone.
+
+By default tests build all test programs and run the selected suite against the
 candidate. Only delivery publishes. Close both installed copies before
 delivery. See [qualification](docs/design/CODING.md#qualification) for
 native prerequisites, scope, recovery and the separate Git review.

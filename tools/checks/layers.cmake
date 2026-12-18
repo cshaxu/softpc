@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.23)
+file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../layers.txt" owners)
+set(first "$ENV{SOFTPC_FROM}")
+if(NOT first IN_LIST owners)
+    message(FATAL_ERROR "Unknown starting layer: ${first}")
+endif()
+# Inspect the configured graph without Ninja's always-dirty glob regeneration.
+# Configuration has just run. No build edge is executed by this dry run.
+set(probe "$ENV{RUN_DIR}/plan.ninja")
+file(WRITE "${probe}" "include build.ninja\n")
+foreach(owner IN LISTS owners)
+    if(owner STREQUAL first)
+        break()
+    endif()
+    execute_process(COMMAND git -C "${ROOT}" status --porcelain --untracked-files=all
+        -- "src/${owner}" "test/${owner}" OUTPUT_VARIABLE changes COMMAND_ERROR_IS_FATAL ANY)
+    if(changes)
+        message(FATAL_ERROR "Changed inner layer. Start from ${owner}:\n${changes}")
+    endif()
+    execute_process(COMMAND "${NINJA}" -f "${probe}" -n "src/${owner}/all"
+        OUTPUT_VARIABLE plan COMMAND_ERROR_IS_FATAL ANY)
+    if(NOT plan MATCHES "ninja: no work to do")
+        message(FATAL_ERROR "Prepare ${owner} before starting from ${first}:\n${plan}")
+    endif()
+    message(STATUS "Reuse ${owner}")
+endforeach()

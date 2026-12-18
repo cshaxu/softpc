@@ -143,8 +143,8 @@ The complete `build/` tree is ignored. Only `build/.ccache/` and
 CMake metadata and Ninja dependency/log state. Optional ccache uses the same
 build tree. Native ccache arguments pin its data and temporary directories
 beneath `.ccache/`, bounded to 5 GB, without starting CMake per object.
-With Ninja and GCC 16 or newer, each timestamp-dependent machine link
-keeps its own incremental LTO cache under the build tree by compiler
+With Ninja and GCC 16 or newer, only the App link refreshed by the
+build timestamp needs an incremental LTO cache under the build tree by compiler
 version and target. MinGW lacks cache file locking. Run one build at
 a time per tree. Parallel targets never use the same cache.
 Configure requires Ninja trees below `.ninja/` but does not prescribe
@@ -185,9 +185,21 @@ for tool versions, build logs, exit status and applicable test plans and results
 | `delivery.cmd medium NAME ...` | Small plus explicit task-selected integration names. |
 | `delivery.cmd` or `delivery.cmd full` | Two cached builds, two releases and entire inventory. |
 
+For bounded changes Codex passes `--from OWNER` with the innermost
+changed owner in [build order](../../tools/layers.txt). Use, for example,
+`Build.cmd --from app-softpc --no-pause`, `test.cmd small --from emulator`
+or `delivery.cmd full --from x86-ibmpc`. This selects that layer and all
+outer layers within the requested tier. Checks remain global. Excluded
+tests do not count as passes. A changed inner tree or pending provider
+build stops the command. Prepare missing providers explicitly before retry.
+Global qualification still applies to changes to the qualification system
+itself and to final T closure. App main supplies the compilation timestamp
+to the product entry. Refreshing it cannot invalidate Emulator objects.
+
 For separate phases call `delivery.cmd build`, then
 `delivery.cmd publish run-N-N` with the build run name, then
 `delivery.cmd test run-N-N [small or full]` with the **publish** run name.
+Set `--from` at build time. Later phases inherit that scope.
 Use `medium NAME ...` for targeted coverage. Omitted scope means full.
 Reusing a phase requires the same Git base, inputs and compiled product.
 Close both installed executables before publication. A failure in either

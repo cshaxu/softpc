@@ -296,8 +296,18 @@ target_include_directories(softpc-machine PRIVATE
     src/app-softpc/softpc.new/base/cvidc)
 target_compile_definitions(softpc-machine PUBLIC SOFTPC_STANDALONE=1)
 
+set(product_stamp "${CMAKE_CURRENT_BINARY_DIR}/build.stamp")
+add_custom_target(softpc-build-stamp
+    COMMAND "${CMAKE_COMMAND}" -E touch "${product_stamp}"
+    BYPRODUCTS "${product_stamp}" VERBATIM)
+add_library(softpc-entry OBJECT src/app-softpc/product/main.c)
+set_target_properties(softpc-entry PROPERTIES C_COMPILER_LAUNCHER "")
+set_source_files_properties(src/app-softpc/product/main.c PROPERTIES OBJECT_DEPENDS "${product_stamp}")
+add_dependencies(softpc-entry softpc-build-stamp)
+target_link_libraries(softpc-entry PRIVATE softpc-vm x86-ibmpc-product types storage)
+
 add_executable(softpcvm
-    src/app-softpc/product/main.c
+    $<TARGET_OBJECTS:softpc-entry>
     src/app-softpc/product/config.c
     src/app-softpc/product/composed_machine.c
     src/app-softpc/product/extensions.c
@@ -313,15 +323,14 @@ set_target_properties(softpcvm PROPERTIES
     OUTPUT_NAME "${SOFTPC_LAUNCHER_NAME}"
     RUNTIME_OUTPUT_DIRECTORY "${SOFTPC_OUTPUT_DIRECTORY}")
 
-set(product_stamp "${CMAKE_BINARY_DIR}/src/emulator/product/build.stamp")
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/product-$<CONFIG>.txt" CONTENT
 "$<TARGET_FILE:softpcvm>
-$<TARGET_OBJECTS:emulator-product-build>
+$<TARGET_OBJECTS:softpc-entry>
 ${product_stamp}
 ")
 add_custom_command(TARGET softpcvm POST_BUILD
     COMMAND "${CMAKE_COMMAND}"
-        "-DOBJECT=$<TARGET_OBJECTS:emulator-product-build>"
+        "-DOBJECT=$<TARGET_OBJECTS:softpc-entry>"
         "-DSTAMP=${product_stamp}"
         "-DEXE=$<TARGET_FILE:softpcvm>"
         -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake"
@@ -893,7 +902,7 @@ add_executable(softpc-presentation-shutdown-smoke
 target_include_directories(softpc-presentation-shutdown-smoke PRIVATE src src/app-softpc
     src/app-softpc/compat src/app-softpc/product)
 get_target_property(shutdown_test_sources softpcvm SOURCES)
-list(REMOVE_ITEM shutdown_test_sources src/app-softpc/product/main.c
+list(REMOVE_ITEM shutdown_test_sources $<TARGET_OBJECTS:softpc-entry>
     src/app-softpc/product/firmware.rc)
 target_sources(softpc-presentation-shutdown-smoke PRIVATE ${shutdown_test_sources})
 target_link_libraries(softpc-presentation-shutdown-smoke PRIVATE softpc-machine
@@ -904,15 +913,12 @@ set_tests_properties("integration/app-softpc/presentation_shutdown_smoke" PROPER
 list(APPEND SOFTPC_TEST_TARGETS softpc-presentation-shutdown-smoke)
 list(APPEND SOFTPC_TEST_TARGETS softpc-command-provider-smoke)
 list(APPEND SOFTPC_TEST_TARGETS softpc-x87-layout-smoke)
-# Only these machine links repeat on every build timestamp refresh.
-# MinGW has no LTRANS file locking. Never share a cache between link jobs.
+# Only the application link repeats for the fresh timestamp.
 if(CMAKE_GENERATOR STREQUAL "Ninja" AND CMAKE_C_COMPILER_ID STREQUAL "GNU"
         AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 16)
-    foreach(program IN ITEMS softpcvm softpc-command-provider-smoke softpc-presentation-shutdown-smoke)
-        set(cache_dir "${CMAKE_CURRENT_BINARY_DIR}/lto/${CMAKE_C_COMPILER_VERSION}/${program}")
-        file(MAKE_DIRECTORY "${cache_dir}")
-        target_link_options(${program} PRIVATE "-flto-incremental=${cache_dir}" -flto-incremental-cache-size=8)
-    endforeach()
+    set(cache_dir "${CMAKE_CURRENT_BINARY_DIR}/lto/${CMAKE_C_COMPILER_VERSION}/softpcvm")
+    file(MAKE_DIRECTORY "${cache_dir}")
+    target_link_options(softpcvm PRIVATE "-flto-incremental=${cache_dir}" -flto-incremental-cache-size=8)
 endif()
 # Non-audio tests retain real machine/Compat code but never acquire host audio.
 # Audio tests keep their purpose-built sinks; only their unrelated MIDI
@@ -985,6 +991,13 @@ set_tests_properties("integration/app-softpc/package_smoke" "integration/app-sof
 
 set(SOFTPC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 include(tools/checks/build_ownership.cmake)
+add_custom_target(softpc-app-tests DEPENDS softpcvm ${product_tests})
+if(CMAKE_GENERATOR STREQUAL "Ninja")
+    add_custom_target(softpc-check-inner
+        COMMAND "${CMAKE_COMMAND}" "-DROOT=${CMAKE_SOURCE_DIR}" "-DNINJA=${CMAKE_MAKE_PROGRAM}"
+            -P "${CMAKE_SOURCE_DIR}/tools/checks/layers.cmake"
+        VERBATIM)
+endif()
 add_test(NAME "checks/x86_boundary_negative" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/x86_boundary_negative.mjs")
 set_tests_properties("checks/x86_boundary_negative" PROPERTIES LABELS "checks")
