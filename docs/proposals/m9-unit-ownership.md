@@ -525,3 +525,15 @@ physical writes and trace, so the Machine CPU profile now runs them
 on both CPUs instead of checkpoint alone. Both bodies matched after
 substituting the machine parameter. Seven cases passed, including
 SPC386 and SPC486 CPU profiles (4.41 and 4.38 seconds).
+
+### P8
+
+M3 keeps the boot marker and fixed disk count on both machine profiles.
+The replacement test still executes the initial boot, checks CMOS and
+the replacement after a rejected mount. Both use one sector writer.
+D2 removes only the uncalled helpers and unused paths identified above.
+B4 used current BIOS reads of two sectors, copied logical data to a
+primary sector through AH=03, then checked a three-sector readback and
+the unchanged base. A one-sector substitution and an omitted write
+independently failed the byte comparison in isolation. All seven focused
+tests passed. Test diff +44/-337.

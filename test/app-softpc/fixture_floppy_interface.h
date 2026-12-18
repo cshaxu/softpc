@@ -32,6 +32,13 @@ static inline void softpc_test_write_floppy(const char *path, unsigned char sect
     softpc_test_write_image(path, sector, 1474560L);
 }
 
+static inline void softpc_test_write_marker_sector(const char *path, unsigned char marker)
+{
+    /* mov byte ptr [0500], marker; jmp $ */
+    unsigned char sector[512] = {0xc6, 0x06, 0, 5, marker, 0xeb, 0xfe};
+    softpc_test_write_image(path, sector, sizeof(sector));
+}
+
 static inline void softpc_test_write_idle_sector(const char *path)
 {
     unsigned char sector[512] = {0xeb, 0xfe};

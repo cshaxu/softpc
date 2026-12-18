@@ -3,6 +3,7 @@
 #include "machine/machine.h"
 #include "machine/input.h"
 #include "../fixture_cleanup_interface.h"
+#include "../fixture_floppy_interface.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -14,20 +15,6 @@ static void softpc_machine_smoke_note(const char *name)
         fflush(stderr);
     }
 }
-static void write_boot_image(const char *path, unsigned char marker)
-{
-    unsigned char sector[512] = { 0 };
-    FILE *file;
-    /* mov byte ptr [0500],42; jmp $ */
-    sector[0] = 0xc6u; sector[1] = 0x06u; sector[2] = 0x00u;
-    sector[3] = 0x05u; sector[4] = marker; sector[5] = 0xebu; sector[6] = 0xfeu;
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
-}
-
 static void write_keyboard_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
@@ -405,34 +392,6 @@ static void write_hdd_pio_boot_image(const char *path)
     assert(fclose(file) == 0);
 }
 
-static void write_int13_boot_image(const char *path, unsigned char drive,
-    unsigned char head, unsigned char sector, unsigned char marker)
-{
-    unsigned char image[64u * 512u] = { 0 };
-    FILE *file;
-    unsigned int lba;
-    unsigned int bytes;
-    unsigned char program[] = {
-        0xb4u, 0x02u, 0xb0u, 0x01u, 0xb5u, 0x00u, 0xb1u, 0x02u,
-        0xb6u, 0x00u, 0xb2u, 0x00u, 0xbbu, 0x00u, 0x06u, 0xcdu,
-        0x13u, 0xa0u, 0x00u, 0x06u, 0xa2u, 0x00u, 0x05u, 0xebu, 0xfeu
-    };
-    program[7] = sector;
-    program[9] = head;
-    program[11] = drive;
-    lba = (unsigned int)head * (drive < 0x80u ? 18u : 63u) +
-        (unsigned int)sector - 1u;
-    lib_memory_copy(image, program, sizeof(program));
-    image[510] = 0x55u; image[511] = 0xaau;
-    image[lba * 512u] = marker;
-    bytes = (lba + 1u) * 512u;
-    if (bytes < 1024u) bytes = 1024u;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(image, 1u, bytes, file) == bytes);
-    assert(fclose(file) == 0);
-}
-
 static void write_hdd_pio_write_boot_image(const char *path)
 {
     unsigned char image[1024] = { 0 };
@@ -454,172 +413,6 @@ static void write_hdd_pio_write_boot_image(const char *path)
     file = fopen(path, "wb");
     assert(file != NULL);
     assert(fwrite(image, 1u, sizeof(image), file) == sizeof(image));
-    assert(fclose(file) == 0);
-}
-
-static void write_hdd_identify_boot_image(const char *path)
-{
-    unsigned char image[1024] = { 0 };
-    FILE *file;
-    /* IDENTIFY DEVICE; copy word 0 and LBA sector-count word 60 to RAM. */
-    unsigned char program[] = {
-        0xbau, 0xf7u, 0x01u, 0xb0u, 0xecu, 0xeeu, 0xbau, 0xf0u,
-        0x01u, 0xedu, 0xa3u, 0x00u, 0x05u, 0xb9u, 0x3bu, 0x00u,
-        0xedu, 0xe2u, 0xfdu, 0xedu, 0xa3u, 0x02u, 0x05u, 0xebu,
-        0xfeu
-    };
-    lib_memory_copy(image, program, sizeof(program));
-    image[510] = 0x55u; image[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(image, 1u, sizeof(image), file) == sizeof(image));
-    assert(fclose(file) == 0);
-}
-
-static void write_int13_multi_boot_image(const char *path, unsigned char drive,
-    unsigned char first_marker, unsigned char second_marker)
-{
-    unsigned char image[64u * 512u] = { 0 };
-    FILE *file;
-    /* Read CHS 0/0/sectors 2-3 into 0000:0600, then expose both bytes. */
-    unsigned char program[] = {
-        0xb4u, 0x02u, 0xb0u, 0x02u, 0xb5u, 0x00u, 0xb1u, 0x02u,
-        0xb6u, 0x00u, 0xb2u, 0x00u, 0xbbu, 0x00u, 0x06u, 0xcdu,
-        0x13u, 0xa0u, 0x00u, 0x06u, 0xa2u, 0x00u, 0x05u, 0xa0u,
-        0x00u, 0x08u, 0xa2u, 0x01u, 0x05u, 0xebu, 0xfeu
-    };
-    program[11] = drive;
-    lib_memory_copy(image, program, sizeof(program));
-    image[510] = 0x55u; image[511] = 0xaau;
-    image[1u * 512u] = first_marker;
-    image[2u * 512u] = second_marker;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(image, 1u, sizeof(image), file) == sizeof(image));
-    assert(fclose(file) == 0);
-}
-
-static void write_int13_360k_boot_image(const char *path)
-{
-    unsigned char *image = lib_allocate_zero(1u, 368640u);
-    FILE *file;
-    /* Read CHS 0/1/1.  On 360 KiB media this is LBA 9, not LBA 18. */
-    unsigned char program[] = {
-        0xb4u, 0x02u, 0xb0u, 0x01u, 0xb5u, 0x00u, 0xb1u, 0x01u,
-        0xb6u, 0x01u, 0xb2u, 0x00u, 0xbbu, 0x00u, 0x06u, 0xcdu,
-        0x13u, 0xa0u, 0x00u, 0x06u, 0xa2u, 0x00u, 0x05u, 0xebu, 0xfeu
-    };
-    assert(image != NULL);
-    lib_memory_copy(image, program, sizeof(program));
-    image[510] = 0x55u; image[511] = 0xaau;
-    image[9u * 512u] = 0x74u;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(image, 1u, 368640u, file) == 368640u);
-    assert(fclose(file) == 0);
-    lib_release(image);
-}
-
-static void write_int13_bpb_hdd_boot_image(const char *path)
-{
-    unsigned char image[64u * 512u] = { 0 };
-    FILE *file;
-    /* Read CHS 0/1/1.  The partition BPB declares 17 sectors/track. */
-    unsigned char program[] = {
-        0xb4u, 0x02u, 0xb0u, 0x01u, 0xb5u, 0x00u, 0xb1u, 0x01u,
-        0xb6u, 0x01u, 0xb2u, 0x80u, 0xbbu, 0x00u, 0x06u, 0xcdu,
-        0x13u, 0xa0u, 0x00u, 0x06u, 0xa2u, 0x00u, 0x05u, 0xebu, 0xfeu
-    };
-    lib_memory_copy(image, program, sizeof(program));
-    image[446u + 4u] = 0x06u;
-    image[446u + 8u] = 1u;
-    image[446u + 12u] = 63u;
-    image[510] = 0x55u; image[511] = 0xaau;
-    image[512u + 24u] = 17u;
-    image[512u + 26u] = 4u;
-    image[17u * 512u] = 0x75u;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(image, 1u, sizeof(image), file) == sizeof(image));
-    assert(fclose(file) == 0);
-}
-
-static void write_int13_high_segment_hdd_boot_image(const char *path)
-{
-    enum { target_lba = 308, target_offset = 0x1f9 };
-    unsigned char *image = lib_allocate_zero(1u, (target_lba + 1u) * 512u);
-    FILE *file;
-    /* Read a high LBA to 0070:125a and expose the byte at +01f9h. */
-    unsigned char program[] = {
-        0xfau, 0x31u, 0xc0u, 0x8eu, 0xd8u, 0xb8u, 0x70u, 0x00u,
-        0x8eu, 0xc0u, 0xb4u, 0x02u, 0xb0u, 0x01u, 0xb5u, 0x00u,
-        0xb1u, 0x39u, 0xb6u, 0x04u, 0xb2u, 0x80u, 0xbbu, 0x5au,
-        0x12u, 0xcdu, 0x13u, 0x26u, 0xa0u, 0x53u, 0x14u, 0xa2u,
-        0x00u, 0x05u, 0xebu, 0xfeu
-    };
-    assert(image != NULL);
-    lib_memory_copy(image, program, sizeof(program));
-    image[510u] = 0x55u; image[511u] = 0xaau;
-    image[target_lba * 512u + target_offset] = 0x5au;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(image, 1u, (target_lba + 1u) * 512u, file) ==
-        (target_lba + 1u) * 512u);
-    assert(fclose(file) == 0);
-    lib_release(image);
-}
-
-static void write_int13_reset_boot_image(const char *path)
-{
-    unsigned char sector[512] = { 0 };
-    FILE *file;
-    /* xor ah,ah; int 13h; mov byte ptr [0500],76h; jmp $ */
-    unsigned char program[] = {
-        0x30u, 0xe4u, 0xcdu, 0x13u, 0xc6u, 0x06u, 0x00u,
-        0x05u, 0x76u, 0xebu, 0xfeu
-    };
-    lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
-}
-
-static void write_int13_write_boot_image(const char *path)
-{
-    unsigned char image[1024] = { 0 };
-    FILE *file;
-    /* Write byte 5Ah at 0000:0600 through INT 13h CHS 0/0/2. */
-    unsigned char program[] = {
-        0xfau, 0x31u, 0xc0u, 0x8eu, 0xd8u, 0x8eu, 0xc0u,
-        0xc6u, 0x06u, 0x00u, 0x06u, 0x5au, 0xb4u, 0x03u,
-        0xb0u, 0x01u, 0xb5u, 0x00u, 0xb1u, 0x02u, 0xb6u,
-        0x00u, 0xb2u, 0x00u, 0xbbu, 0x00u, 0x06u, 0xcdu,
-        0x13u, 0xebu, 0xfeu
-    };
-    lib_memory_copy(image, program, sizeof(program));
-    image[510] = 0x55u; image[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(image, 1u, sizeof(image), file) == sizeof(image));
-    assert(fclose(file) == 0);
-}
-
-static void write_int13_parameters_boot_image(const char *path)
-{
-    unsigned char sector[512] = { 0 };
-    FILE *file;
-    /* AH=08h; store CL(sectors/track) and DH(max head). */
-    unsigned char program[] = {
-        0xb4u, 0x08u, 0xcdu, 0x13u, 0x88u, 0xc8u, 0xa2u, 0x00u,
-        0x05u, 0x88u, 0xf0u, 0xa2u, 0x01u, 0x05u, 0xebu, 0xfeu
-    };
-    lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
     assert(fclose(file) == 0);
 }
 
@@ -866,17 +659,6 @@ static void run_int16_check_boot_image(const char *path)
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
-static void run_int13_parameters_boot_image(const char *path)
-{
-    softpc_machine_smoke_note(__func__);
-    unsigned char values[2] = { 0, 0 };
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, values, sizeof(values)) == SOFTPC_MACHINE_OK);
-    assert(values[0] == 18u && values[1] == 1u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-}
-
 static void run_timer_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
@@ -1026,17 +808,6 @@ static void run_hdd_pio_boot_image(const char *path)
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
-static void run_int13_boot_image(const char *path, int floppy, unsigned char expected)
-{
-    softpc_machine_smoke_note(__func__);
-    unsigned char marker = 0;
-    softpc_machine *machine = reset_boot_machine(path, floppy);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
-    assert(marker == expected);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-}
-
 static void run_hdd_pio_write_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
@@ -1051,49 +822,6 @@ static void run_hdd_pio_write_boot_image(const char *path)
     assert(fread(written, 1u, sizeof(written), file) == sizeof(written));
     assert(fclose(file) == 0);
     assert(written[0] == 0x5au && written[1] == 0xa5u);
-}
-
-static void run_hdd_identify_boot_image(const char *path)
-{
-    softpc_machine_smoke_note(__func__);
-    unsigned char identify[4] = { 0, 0, 0, 0 };
-    softpc_machine *machine = reset_boot_machine(path, 0);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, identify,
-        sizeof(identify)) == SOFTPC_MACHINE_OK);
-    assert(identify[0] == 0x40u && identify[1] == 0u);
-    assert(identify[2] == 2u && identify[3] == 0u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-}
-
-static void run_int13_multi_boot_image(const char *path, int floppy,
-    unsigned char first_expected, unsigned char second_expected)
-{
-    softpc_machine_smoke_note(__func__);
-    unsigned char markers[2] = { 0, 0 };
-    softpc_machine *machine = reset_boot_machine(path, floppy);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, markers,
-        sizeof(markers)) == SOFTPC_MACHINE_OK);
-    assert(markers[0] == first_expected);
-    assert(markers[1] == second_expected);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-}
-
-static void run_int13_write_boot_image(const char *path)
-{
-    softpc_machine_smoke_note(__func__);
-    unsigned char marker = 0u;
-    FILE *file;
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    file = fopen(path, "rb");
-    assert(file != NULL);
-    assert(fseek(file, 512L, SEEK_SET) == 0);
-    assert(fread(&marker, 1u, 1u, file) == 1u);
-    assert(fclose(file) == 0);
-    assert(marker == 0x5au);
 }
 
 int main(void)
@@ -1119,21 +847,10 @@ int main(void)
     const char *int1a = "softpc-machine-int1a-smoke.img";
     const char *hdd_pio = "softpc-machine-hdd-pio-smoke.img";
     const char *hdd_pio_write = "softpc-machine-hdd-pio-write-smoke.img";
-    const char *hdd_int13 = "softpc-machine-hdd-int13-smoke.img";
-    const char *floppy_int13 = "softpc-machine-floppy-int13-smoke.img";
-    const char *hdd_int13_head = "softpc-machine-hdd-int13-head-smoke.img";
-    const char *floppy_int13_multi = "softpc-machine-floppy-int13-multi-smoke.img";
-    const char *hdd_int13_multi = "softpc-machine-hdd-int13-multi-smoke.img";
-    const char *floppy_int13_360k = "softpc-machine-floppy-int13-360k-smoke.img";
-    const char *hdd_int13_bpb = "softpc-machine-hdd-int13-bpb-smoke.img";
-    const char *hdd_int13_high = "softpc-machine-hdd-int13-high-smoke.img";
-    const char *int13_reset = "softpc-machine-int13-reset-smoke.img";
-    const char *int13_write = "softpc-machine-int13-write-smoke.img";
-    const char *int13_parameters = "softpc-machine-int13-parameters-smoke.img";
     softpc_machine_options dual_media = { floppy, hdd };
     softpc_machine *dual_machine = NULL;
-    write_boot_image(floppy, 0x42u);
-    write_boot_image(hdd, 0x77u);
+    softpc_test_write_marker_sector(floppy, 0x42u);
+    softpc_test_write_marker_sector(hdd, 0x77u);
     write_keyboard_boot_image(keyboard);
     write_int16_boot_image(int16);
     write_int1d_boot_image(int1d);

@@ -34,23 +34,24 @@ static void softpc_partition_entry(unsigned char *entry,
     softpc_partition_put_le32(entry + 12u, sectors);
 }
 
-static void softpc_partition_write_image(const char *path)
+static unsigned softpc_partition_write_image(const char *path)
 {
     unsigned char image[SOFTPC_PARTITION_SECTOR_BYTES * SOFTPC_PARTITION_SECTORS];
     unsigned char *mbr = image;
     unsigned char *ebr = image + 17u * SOFTPC_PARTITION_SECTOR_BYTES;
     FILE *file;
-    /* Read LBA 1, then LBA 18 (CHS sectors 2 and 19 under fixed 16/63). */
+    /* INT 13h on drive 80h, cylinder/head zero. Each transfer uses
+       a distinct destination so the readback cannot reuse the write buffer. */
     static const unsigned char boot_program[] = {
-        0xfau, 0x31u, 0xc0u, 0x8eu, 0xd8u, 0x8eu, 0xc0u,
-        0xbbu, 0x00u, 0x06u,
-        0xb4u, 0x02u, 0xb0u, 0x01u, 0xb5u, 0x00u, 0xb1u, 0x02u,
-        0xb6u, 0x00u, 0xb2u, 0x80u, 0xcdu, 0x13u,
-        0xa0u, 0x00u, 0x06u, 0xa2u, 0x00u, 0x05u,
-        0xbbu, 0x02u, 0x06u,
-        0xb4u, 0x02u, 0xb0u, 0x01u, 0xb5u, 0x00u, 0xb1u, 0x13u,
-        0xb6u, 0x00u, 0xb2u, 0x80u, 0xcdu, 0x13u,
-        0xa0u, 0x02u, 0x06u, 0xa2u, 0x01u, 0x05u, 0xebu, 0xfeu
+        0xfa, 0x31, 0xc0, 0x8e, 0xc0, /* cli; xor ax,ax; mov es,ax */
+        /* Read LBA 1 and 2 to 0600h in one request. */
+        0xbb, 0, 6, 0xb8, 2, 2, 0xb9, 2, 0, 0xba, 0x80, 0, 0xcd, 0x13,
+        /* Read logical LBA 18 to 0a00h, then write it to LBA 2. */
+        0xbb, 0, 10, 0xb8, 1, 2, 0xb9, 19, 0, 0xba, 0x80, 0, 0xcd, 0x13,
+        0xbb, 0, 10, 0xb8, 1, 3, 0xb9, 3, 0, 0xba, 0x80, 0, 0xcd, 0x13,
+        /* Read the changed sector and both neighbors to 0c00h. */
+        0xbb, 0, 12, 0xb8, 3, 2, 0xb9, 2, 0, 0xba, 0x80, 0, 0xcd, 0x13,
+        0xeb, 0xfe
     };
 
     lib_memory_set(image, 0, sizeof(image));
@@ -64,11 +65,14 @@ static void softpc_partition_write_image(const char *path)
     ebr[510] = 0x55u;
     ebr[511] = 0xaau;
     image[1u * SOFTPC_PARTITION_SECTOR_BYTES] = SOFTPC_PRIMARY_MARKER;
+    image[2u * SOFTPC_PARTITION_SECTOR_BYTES] = 0x39u;
+    image[3u * SOFTPC_PARTITION_SECTOR_BYTES] = 0xe4u;
     image[18u * SOFTPC_PARTITION_SECTOR_BYTES] = SOFTPC_LOGICAL_MARKER;
     file = fopen(path, "wb");
     assert(file != NULL);
     assert(fwrite(image, 1u, sizeof(image), file) == sizeof(image));
     assert(fclose(file) == 0);
+    return 0x7c00u + sizeof(boot_program) - 2u;
 }
 
 int main(void)
@@ -76,22 +80,23 @@ int main(void)
     const char *path = "softpc-partition-image-smoke.img";
     softpc_machine_options options = { NULL, path };
     softpc_machine *machine = NULL;
-    unsigned char markers[2] = { 0u, 0u };
+    static const unsigned char expected[6][SOFTPC_PARTITION_SECTOR_BYTES] = {
+        { SOFTPC_PRIMARY_MARKER }, { 0x39u }, { SOFTPC_LOGICAL_MARKER },
+        { SOFTPC_PRIMARY_MARKER }, { SOFTPC_LOGICAL_MARKER }, { 0xe4u }
+    };
+    unsigned char actual[sizeof(expected)];
     unsigned char mbr_table[32];
     unsigned char ebr_table[16];
     FILE *file;
-    /* The fixture boot program ends with JMP $ at byte 53. */
-
-    softpc_partition_write_image(path);
+    unsigned stop = softpc_partition_write_image(path);
     options.floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY;
     options.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c35u) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_read_physical(machine, 0x500u, markers,
-        sizeof(markers)) == SOFTPC_MACHINE_OK);
-    assert(markers[0] == SOFTPC_PRIMARY_MARKER);
-    assert(markers[1] == SOFTPC_LOGICAL_MARKER);
+    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, stop) == SOFTPC_MACHINE_OK);
+    assert(softpc_machine_read_physical(machine, 0x600u, actual,
+        sizeof(actual)) == SOFTPC_MACHINE_OK);
+    assert(!lib_memory_compare(actual, expected, sizeof(actual)));
     softpc_machine_destroy(machine);
 
     /* Overlay writes are not committed, and the host has not modified or
@@ -100,6 +105,11 @@ int main(void)
     assert(file != NULL);
     assert(fseek(file, 0x1beL, SEEK_SET) == 0);
     assert(fread(mbr_table, 1u, sizeof(mbr_table), file) == sizeof(mbr_table));
+    assert(fseek(file, SOFTPC_PARTITION_SECTOR_BYTES, SEEK_SET) == 0);
+    assert(fread(actual, SOFTPC_PARTITION_SECTOR_BYTES, 3, file) == 3);
+    assert(!lib_memory_compare(actual, expected, 2 * SOFTPC_PARTITION_SECTOR_BYTES));
+    assert(!lib_memory_compare(actual + 2 * SOFTPC_PARTITION_SECTOR_BYTES,
+        expected[5], SOFTPC_PARTITION_SECTOR_BYTES));
     assert(fseek(file, 17L * SOFTPC_PARTITION_SECTOR_BYTES + 0x1beL,
         SEEK_SET) == 0);
     assert(fread(ebr_table, 1u, sizeof(ebr_table), file) == sizeof(ebr_table));
