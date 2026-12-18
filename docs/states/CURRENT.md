@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S31 P10 awaits owner acceptance. [Unit test review and delivery](../proposals/m9-unit-ownership.md#p10) passed all 224 cases. T106 remains open.
+M9 T106 S32 P1 awaits owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -19,6 +19,8 @@ M9 T106 S31 P10 awaits owner acceptance. [Unit test review and delivery](../prop
 [S30](../history/M9-T106-S30-daily-qualification.md) accepted and closed at d697b936.
 
 Shared components are frozen again after the authorized S31 test work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 has 650 sites and 4086 lines.
+
+[S31](../history/M9-T106-S31-unit-ownership.md) accepted and closed at 019bbd31.
 
 ## Recent M9 Closures
 
@@ -44,23 +46,23 @@ Shared components are frozen again after the authorized S31 test work. XP invent
 - [Td S24 README refresh](../history/M9-Td-S24-readme-refresh.md) is closed.
 - [Td S23 timestamp governance](../history/M9-Td-S23-build-timestamp.md) is closed.
 
-## M9 T106 S31 Packet
+## M9 T106 S32 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S30 and approved S31 audit then P2 through P10 in provider order. |
-| Objective | Account for unit behavior, ownership, density and dependencies from inner providers to outer consumers. |
-| Non-goals | No production edits, no coverage reduction or changes to user configuration or media. |
-| Reference Baseline | d697b936, configured Windows x86 Ninja Release with both CPU profiles. |
-| Candidate Proposal | [Unit ownership review](../proposals/m9-unit-ownership.md) |
-| Files And ABI Surface | Unit tests, fixtures, manifests, assembly, gates and records. No ABI change. |
+| Admission And Approval | Owner accepted S31 and admitted S32. T106 remains open. |
+| Objective | Separate product, test and delivery commands with a shared cached build and measured release checks. |
+| Non-goals | No component, media, INI or guest edits. No implicit Git writes. |
+| Reference Baseline | 019bbd31, Kitware 4.4.1, x86 Release. |
+| Candidate Proposal | [Entry points](../proposals/m9-delivery.md) |
+| Files And ABI Surface | Repository scripts, root CMake, documentation and packaged executable. No ABI changes. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Reconcile CTest identities with Ninja, fixture commands, sources and checks. Verify documentation, links and diff. Focused controls per change, then full cached build and rebuild, both releases, all units, integrations and checks, commit and push. |
-| Expected Markers | 189 unique unit entries reconciled. Identify any gaps outside this configured inventory. |
-| Asset Needs | Coordinator owns build/t106-s31 including parallel lib, compat and mirror scratch. 4 GiB, 20 minutes per job, five minutes without progress, log and exit files. |
-| Reporting Requirements | Keep, merge, move, delete and add proposals with reasons, receivers and proof limits. |
-| Stop Conditions | Stop any affected change on lost coverage, production changes or mismatched evidence. |
-| Exit Criteria | All ledger decisions resolved, final large five and owner review. |
-| Original Owner Request | 好，验收通过，收口S30，准入T106 S31，按照你的建议采用多agent并行审计全组件单元测试的覆盖密度、职责归属和依赖关系，公共八组件仅限本次整改解冻。先给我完整的保留、合并、迁移、删除、补充清单，暂不实施。按照组件内层到外层的顺序来执行治理。 好，批准S31追加P2至P10，按照你的建议从内层到外层依次实施。采用多agent并行执行，主会话负责复核、验证和合入，公共八组件仅限本次整改解冻。保持架构统一、代码极简、圈复杂度最低，不降低有效测试覆盖，老规矩大五件套。自行设定目标持续执行到全部完成。如果要修改生产代码公共四组件，需要严格审批，由我批准。 |
-| Similar-Issue Sweep | Compare direct includes, linked objects, assertion ownership, wrappers, profiles, fixtures, platform variants and integration witnesses. |
+| Verification | Exercise entry isolation, wrong versions, incomplete results and failed publication. Run full delivery, review diff, commit and push. |
+| Expected Markers | Same fresh binary twice published, both INIs unchanged, exact passing CTest inventory. |
+| Asset Needs | Coordinator owns build/t106-s32 and build/run-* logs, results and exits, 4 GiB, 20 minutes per job and five minutes idle. |
+| Reporting Requirements | Report times, coverage, scope, independent review and remote hash. |
+| Stop Conditions | Stop on stale inputs, missing cases, failed release or unrelated edits. |
+| Exit Criteria | Complete the ledger, large five and seven reviews. Await acceptance. |
+| Original Owner Request | tools/build.cmd负责构建所有发布产物(src)，tools/test.cmd负责构建和执行测试产物(test)，tools/delivery.cmd负责调用构建和发布，跑小/大五件套；中五件套的集成测试部分取决于对应任务，codex 负责选取执行。 |
+| Similar-Issue Sweep | Inspect preset filters, cached tools, stale products, failed transactions and skipped tests. |

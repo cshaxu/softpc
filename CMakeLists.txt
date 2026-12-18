@@ -313,12 +313,19 @@ set_target_properties(softpcvm PROPERTIES
     OUTPUT_NAME "${SOFTPC_LAUNCHER_NAME}"
     RUNTIME_OUTPUT_DIRECTORY "${SOFTPC_OUTPUT_DIRECTORY}")
 
+set(product_stamp "${CMAKE_BINARY_DIR}/src/emulator/product/build.stamp")
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/product-$<CONFIG>.txt" CONTENT
+"$<TARGET_FILE:softpcvm>
+$<TARGET_OBJECTS:emulator-product-build>
+${product_stamp}
+")
 add_custom_command(TARGET softpcvm POST_BUILD
     COMMAND "${CMAKE_COMMAND}"
         "-DOBJECT=$<TARGET_OBJECTS:emulator-product-build>"
-        "-DSTAMP=${CMAKE_BINARY_DIR}/src/emulator/product/build.stamp"
+        "-DSTAMP=${product_stamp}"
         "-DEXE=$<TARGET_FILE:softpcvm>"
         -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake"
+    COMMAND "${CMAKE_COMMAND}" -E sha256sum "$<TARGET_FILE:softpcvm>"
     VERBATIM)
 
 enable_testing()
@@ -981,6 +988,9 @@ include(tools/checks/build_ownership.cmake)
 add_test(NAME "checks/x86_boundary_negative" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/x86_boundary_negative.mjs")
 set_tests_properties("checks/x86_boundary_negative" PROPERTIES LABELS "checks")
+add_test(NAME "checks/qualification" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
+    "${CMAKE_SOURCE_DIR}/tools/checks/qualification.mjs" "${CMAKE_COMMAND}" "$<TARGET_FILE:softpcvm>")
+set_tests_properties("checks/qualification" PROPERTIES LABELS "checks" TIMEOUT 30)
 add_test(NAME "checks/test_registration" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/test_registration.mjs"
     "${CMAKE_CTEST_COMMAND}" "${CMAKE_BINARY_DIR}" ${product_tests})

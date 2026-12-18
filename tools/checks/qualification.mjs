@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { plan, reconcile, request } from '../coverage.mjs';
+
+assert.throws(() => request('test', 'publish', []));
+assert.throws(() => request('delivery', 'medium', []));
+assert.throws(() => request('delivery', 'test', ['run-1-2', 'build']));
+assert.deepEqual(request('delivery', 'test', ['run-1-2', 'medium', 'audio']),
+    { previous: 'run-1-2', scope: 'medium', names: ['audio'] });
+assert.throws(() => request('test', 'commit', []));
+assert.throws(() => request('delivery', 'publish', []));
+const tests = ['unit', 'unit', 'checks', 'integration', 'integration'].map((kind, i) => ({
+    name: ['a_spc386', 'a_spc486', 'gate', 'desktop', 'native_audio'][i],
+    command: ['test'],
+    properties: [{ name: 'LABELS', value: [kind, i === 3 ? 'desktop' : i === 4 ? 'native_audio' : 'x86'] }]
+}));
+const select = (scope, ...names) => Object.values(plan(tests, scope, names)).flat();
+const small = ['gate', 'a_spc386', 'a_spc486'];
+assert.deepEqual(select('small'), small);
+assert.deepEqual(select('unit'), small);
+assert.deepEqual(select('medium', 'desktop'), [...small, 'desktop']);
+assert.deepEqual(select('full'), [...small, 'desktop', 'native_audio']);
+assert.deepEqual(select('integration'), ['gate', 'desktop', 'native_audio']);
+assert.throws(() => select('medium', 'gate'));
+assert.throws(() => plan(tests.slice(0, -1), 'full', []));
+const result = '<testsuite><testcase name="gate" status="run"/></testsuite>';
+reconcile(['gate'], result);
+assert.throws(() => reconcile(small, result));
+assert.throws(() => reconcile(['gate'], result.replace('run', 'notrun')));
+assert.throws(() => reconcile(['gate'], result.replace('/>', '><failure/></testcase>')));
+
+const [cmake, candidate] = process.argv.slice(2);
+const publish = fileURLToPath(new URL('../Publish.cmake', import.meta.url));
+const dest = resolve('fixture');
+mkdirSync(dest, { recursive: true });
+const old = resolve(dest, 'softpc32.exe');
+const deploy = path => execFileSync(cmake, ['-DDEST=' + dest, '-DWORK=' + resolve('work'),
+    '-DCANDIDATE32=' + path, '-P', publish], { stdio: 'pipe' });
+writeFileSync(old, 'previous');
+assert.throws(() => deploy(old), /Expected a PE i386 candidate/);
+assert.equal(readFileSync(old, 'utf8'), 'previous');
+deploy(candidate);
+assert.deepEqual(readFileSync(old), readFileSync(candidate));

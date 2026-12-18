@@ -170,20 +170,54 @@ NDEBUG so their operations and assertions remain live in optimized builds.
 ## Qualification
 
 Run from a Git checkout with the [package tools](../../README.md#build)
-and Node.js. The local link check reads Git's tracked names, including
-newly staged documents. Use Kitware 4.4.1 for both CMake and CTest throughout
-qualification. On Windows with both WinLibs and Kitware installed, put the
-Kitware bin directory first on the job PATH before configuring. Check
-`where.exe cmake` and `where.exe ctest`. Generated test commands use the
-configuring executable, so switching only CTest leaves the child processes
-unchanged. Keep the compiler and Ninja selections stable between runs.
-Build the test targets twice to check timestamp freshness.
+and Node.js. Stage newly added documentation by exact path for link checks.
+The Windows entries select the CMake and CTest 4.4.1 pair before configuration.
+Use a single writer for the shared Ninja tree. Read the printed run directory
+for tool versions, build logs, exit status and applicable test plans and results.
+
+| Command in tools | Result |
+| --- | --- |
+| `build.cmd --no-pause` | Product target only, no tests or installation. |
+| `test.cmd small` or `test.cmd unit` | Build all tests and candidate, run unit and checks. |
+| `test.cmd integration` | Same build, integration and checks. |
+| `test.cmd` or `test.cmd full` | Same build, entire inventory without release. |
+| `delivery.cmd small` | Two cached builds, two releases, unit and checks. |
+| `delivery.cmd medium NAME ...` | Small plus explicit task-selected integration names. |
+| `delivery.cmd` or `delivery.cmd full` | Two cached builds, two releases and entire inventory. |
+
+For separate phases call `delivery.cmd build`, then
+`delivery.cmd publish run-N-N` with the build run name, then
+`delivery.cmd test run-N-N [small or full]` with the **publish** run name.
+Use `medium NAME ...` for targeted coverage. Omitted scope means full.
+Reusing a phase requires the same Git base, inputs and compiled product.
+Close both installed executables before publication. A failure in either
+independent transaction stops qualification. Preserve interrupted journals.
+With the corresponding destination and transaction directories as absolute
+paths, run `cmake -DDEST=... -DWORK=... -DRECOVER=ON -P tools/Publish.cmake`.
+
+### Git handoff
+
+A successful delivery leaves a pending file list and test report. It never
+stages, commits or pushes implicitly. Review the full diff and untracked
+content. Require an authorized explicit task path list (both sides of any
+rename) and a task message. Stop on unrelated staged changes or mixed
+ownership in any selected file. Complete the evidence and stage only those
+paths with `git add -- PATH ...`. Use the technical delivery run name for
+review, the reviewed Git tree ID for commit and the resulting full commit
+ID for push. Inspect every hunk before authorizing that tree.
 
 ```bat
-cmake --preset ninja-ccache-gcc-x86-release
-cmake --build --preset ninja-ccache-tests-x86
-cmake --build --preset ninja-ccache-tests-x86
+tools\delivery.cmd review run-N-N PATH ...
+tools\delivery.cmd commit run-N-N TREE "MESSAGE"
+tools\delivery.cmd push run-N-N COMMIT
 ```
+
+Use the same technical run name throughout. Push checks the remote branch
+before and after updating it. A local verification alone is not a five-step
+delivery. After recording the evidence use the
+[cleanup procedure](../rules/EXECUTION.md#changed-path-accounting-and-build-hygiene).
+
+### Native prerequisites and manual diagnostics
 
 The background preset `ctest --preset ninja-ccache-test-x86` includes unit tests, repository gates and background
 integration tests. Two independent fixture verifiers each reserve two

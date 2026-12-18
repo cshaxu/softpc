@@ -95,46 +95,25 @@ The original serial and printer controllers can write to files configured with
 
 ## Build
 
-Double-click [tools/Build.cmd](tools/Build.cmd) to build and publish
-`assets/binary/softpc32.exe`. The entry uses cmd.exe and CMake
-presets, without PowerShell. Its window stays open to show the result.
+Double-click [tools/Build.cmd](tools/Build.cmd) for a cached x86 product
+build. Use `tools\build.cmd --no-pause` for automation. It refreshes the
+embedded timestamp and leaves the EXE in the build tree's `package/`
+directory. It runs no tests and changes neither installed copy.
 
-The following tools must be available on the Windows PATH:
-
-- Kitware CMake and CTest 4.4.1 for daily qualification, Ninja and ccache
-  with command-line `KEY=VALUE` configuration;
-- x86 MinGW GCC as `i686-w64-mingw32-gcc`;
-- the matching resource compiler and binutils.
-
-Close the packaged application before building. The script preserves the
-adjacent INI, media and snapshots, and refreshes the embedded build timestamp.
-CMake checks the staged i386 PE header, verifies the deployed SHA-256
-digest and restores the previous executable on failure.
-If interrupted, preserve `build/publish-transaction` and recover from the repo root:
+Put Kitware CMake and CTest 4.4.1, Ninja, ccache with command-line
+`KEY=VALUE` support, `i686-w64-mingw32-gcc`, matching resource compiler
+and binutils on PATH. Tests and delivery also need Node.js and Git.
 
 ```bat
-cmake "-DDEST=%CD%/assets/binary" "-DWORK=%CD%/build/publish-transaction" -DRECOVER=ON -P tools/Publish.cmake
+tools\test.cmd small
+tools\test.cmd
+tools\delivery.cmd
 ```
 
-If a conflicting file blocks recovery, the tool reports where it kept the original.
-For automation:
-
-```bat
-tools\Build.cmd --no-pause
-```
-
-Exit code zero means the package was deployed and verified. **This does not run tests.**
-
-For a direct cached candidate build:
-
-```bat
-cmake --preset ninja-ccache-gcc-x86-release
-cmake --build --preset ninja-ccache-package-x86
-```
-
-The result is under the selected build tree's `package/` directory. Use
-`Build.cmd` to publish. The corresponding plain
-`ninja-gcc-*` / `ninja-package-*` presets are available without ccache.
+Tests build all test programs and run the selected suite against the
+candidate. Only delivery publishes. Close both installed copies before
+delivery. See [qualification](docs/design/CODING.md#qualification) for
+native prerequisites, scope, recovery and the separate Git review.
 [CMakePresets.json](CMakePresets.json) is the exact command/configuration source.
 
 The build tree is `build/.ninja/gcc-x86-release/`. The compiler cache is

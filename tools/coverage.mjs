@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+
+export function request(entry, operation, args) {
+    const delivery = entry === 'delivery';
+    let previous = null;
+    let scope = operation;
+    let names = args;
+    if (delivery && ['publish', 'test'].includes(operation)) {
+        [previous, ...names] = args;
+        assert(previous, 'Specify the preceding run directory name');
+        if (operation === 'test') [scope = 'full', ...names] = names;
+    }
+    const allowed = delivery ? ['small', 'medium', 'full'] : ['unit', 'small', 'integration', 'full'];
+    if (delivery && ['build', 'publish'].includes(operation)) assert.equal(names.length, 0);
+    else assert(allowed.includes(scope), 'Invalid scope: ' + scope);
+    assert.equal(scope === 'medium', names.length > 0, 'Only medium takes integration names');
+    return { scope, names, previous };
+}
+
+function classify(tests) {
+    const groups = { checks: [], unit: [], integration: [] };
+    const labels = new Set();
+    for (const { name, properties, command } of tests) {
+        const { LABELS, DISABLED } = Object.fromEntries(properties.map(p => [p.name, p.value]));
+        const kinds = Object.keys(groups).filter(k => LABELS.includes(k));
+        assert(command?.length && !DISABLED && kinds.length === 1, 'Invalid registration: ' + name);
+        groups[kinds[0]].push(name);
+        if (kinds[0] === 'integration') LABELS.forEach(label => labels.add(label));
+    }
+    assert.equal(new Set(tests.map(t => t.name)).size, tests.length);
+    for (const group of Object.values(groups)) assert(group.length, 'Missing execution class');
+    for (const label of ['desktop', 'native_audio']) assert(labels.has(label), 'Missing ' + label);
+    for (const cpu of ['spc386', 'spc486'])
+        assert(groups.unit.some(n => n.endsWith('_' + cpu)), 'Missing ' + cpu);
+    return groups;
+}
+
+export function plan(tests, scope, names) {
+    const groups = classify(tests);
+    if (scope === 'medium') {
+        assert(names.length && new Set(names).size === names.length, 'Specify unique integration cases');
+        for (const name of names) assert(groups.integration.includes(name), 'Unknown integration: ' + name);
+        groups.integration = names;
+    }
+    if (scope === 'small' || scope === 'unit') groups.integration = [];
+    if (scope === 'integration') groups.unit = [];
+    return groups;
+}
+
+export function reconcile(expected, xml) {
+    const actual = [];
+    for (const [tag] of xml.matchAll(/<testcase\b[^>]*>/g)) {
+        assert(/\sstatus="run"/.test(tag), tag);
+        actual.push(tag.match(/\sname="([^"]+)"/)[1]);
+    }
+    assert(!/<(?:skipped|failure|error)\b/.test(xml) && xml.includes('</testsuite>'), 'Invalid test report');
+    assert.deepEqual(actual.sort(), [...expected].sort(), 'CTest execution differs from plan');
+}
