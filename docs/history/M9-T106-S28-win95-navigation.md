@@ -1,4 +1,13 @@
-# Windows 95 Recycle Bin navigation
+# M9 T106 S28 Windows 95 Recycle Bin navigation
+
+Owner accepted P3 at 5ff765d6. S28 closed with T106 open.
+The [navigation investigation](../etc/evidence/softpc/m9-t106-s28-navigation.md)
+and [comparison and delivery record](../etc/evidence/softpc/m9-t106-s28-options.md)
+cover the fault, options, permanent regression tests and remaining limits.
+All 224 checks passed and all four Win95 navigation runs reached the expected
+dialog. No XP mirror or user configuration changes.
+
+## Admitted brief
 
 Replay the reported navigation from an isolated snapshot. Distinguish
 the input, shell action, guest exception and machine state. Retain
