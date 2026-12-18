@@ -451,10 +451,11 @@ void host_timer_event(void)
        is deliberately absent; these calls advance only restored devices and
        the standalone DIB renderer. */
     host_graphics_tick();
-    /* quick_ev.c calibrates the original CCPU time-to-jump conversion from
-       this host heartbeat.  It is machine timing support, not a frontend
-       cadence or an invented guest tick. */
-    quick_tick_recalibrate();
+    /* Catch-up advances devices, but the stalled interval cannot measure CPU speed. */
+    if (softpc_platform_clock_remainder() >= HOST_IDEAL_ALARM)
+        quick_tick_rebaseline();
+    else
+        quick_tick_recalibrate();
     host_com_heart_beat();
     host_lpt_heart_beat();
     time_strobe();

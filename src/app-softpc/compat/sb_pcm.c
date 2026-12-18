@@ -1,7 +1,10 @@
 #include "sb_pcm_interface.h"
 #include "platform_interface.h"
 
+/* Exactly one of the active DSP and the idle host endpoint owns the stream. */
 static lib_audio_pcm_stream *softpc_sb_pcm_stream;
+static lib_audio_pcm_stream *idle;
+static lib_u32 stream_rate;
 
 static lib_status softpc_sb_pcm_wake(void *context)
 {
@@ -10,33 +13,57 @@ static lib_status softpc_sb_pcm_wake(void *context)
     return LIB_STATUS_OK;
 }
 
-lib_status softpc_sb_pcm_open(lib_u32 rate, lib_u16 gain)
+lib_status softpc_sb_pcm_dispose(void)
 {
-    lib_audio_pcm_stream_options options = { rate, 1u };
-    lib_status status;
-    if (softpc_sb_pcm_stream != LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    status = lib_audio_pcm_stream_create(&options, &softpc_sb_pcm_stream);
-    if (status != LIB_STATUS_OK) return status;
-    status = lib_audio_pcm_stream_set_gain(softpc_sb_pcm_stream, &gain, 1u);
-    if (status == LIB_STATUS_OK)
-        status = lib_audio_pcm_stream_set_notify(softpc_sb_pcm_stream,
-            softpc_sb_pcm_wake, LIB_NULL);
-    if (status != LIB_STATUS_OK) {
-        lib_status cleanup = softpc_sb_pcm_close();
-        if (cleanup != LIB_STATUS_OK) return cleanup;
+    stream_rate = 0;
+    return lib_audio_pcm_stream_destroy(&idle);
+}
+
+static lib_status finish_output(lib_status status)
+{
+    if (!softpc_sb_pcm_stream) return LIB_STATUS_OK;
+    /* A failed destroy retains ownership for retry only. */
+    if (!stream_rate) return lib_audio_pcm_stream_destroy(&softpc_sb_pcm_stream);
+    lib_audio_pcm_stream_set_notify(softpc_sb_pcm_stream, LIB_NULL, LIB_NULL);
+    lib_status clear = lib_audio_pcm_stream_clear(softpc_sb_pcm_stream);
+    if (status == LIB_STATUS_OK) status = clear;
+    if (status == LIB_STATUS_OK) {
+        idle = softpc_sb_pcm_stream;
+        softpc_sb_pcm_stream = LIB_NULL;
+        return LIB_STATUS_OK;
     }
-    return status;
+    stream_rate = 0;
+    lib_status cleanup = lib_audio_pcm_stream_destroy(&softpc_sb_pcm_stream);
+    return cleanup == LIB_STATUS_OK ? status : cleanup;
 }
 
 lib_status softpc_sb_pcm_close(void)
 {
-    lib_status status, clear_status, destroy_status;
-    if (softpc_sb_pcm_stream == LIB_NULL) return LIB_STATUS_OK;
-    status = lib_audio_pcm_stream_set_notify(softpc_sb_pcm_stream, LIB_NULL, LIB_NULL);
-    clear_status = lib_audio_pcm_stream_clear(softpc_sb_pcm_stream);
-    destroy_status = lib_audio_pcm_stream_destroy(&softpc_sb_pcm_stream);
-    if (destroy_status != LIB_STATUS_OK) return destroy_status;
-    return status != LIB_STATUS_OK ? status : clear_status;
+    return finish_output(LIB_STATUS_OK);
+}
+
+lib_status softpc_sb_pcm_open(lib_u32 rate, lib_u16 gain)
+{
+    lib_audio_pcm_stream_options options = { rate, 1u };
+    lib_status status;
+    if (softpc_sb_pcm_stream) return LIB_STATUS_INVALID_STATE;
+    if (idle && (stream_rate != rate ||
+            lib_audio_pcm_stream_set_active(idle, LIB_TRUE) != LIB_STATUS_OK)) {
+        status = softpc_sb_pcm_dispose();
+        if (status != LIB_STATUS_OK) return status;
+    }
+    softpc_sb_pcm_stream = idle;
+    idle = LIB_NULL;
+    if (!softpc_sb_pcm_stream) {
+        status = lib_audio_pcm_stream_create(&options, &softpc_sb_pcm_stream);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    stream_rate = rate;
+    status = lib_audio_pcm_stream_set_gain(softpc_sb_pcm_stream, &gain, 1u);
+    if (status == LIB_STATUS_OK)
+        status = lib_audio_pcm_stream_set_notify(softpc_sb_pcm_stream,
+            softpc_sb_pcm_wake, LIB_NULL);
+    return status == LIB_STATUS_OK ? status : finish_output(status);
 }
 
 lib_status softpc_sb_pcm_write(const lib_u8 *samples, lib_u32 count,

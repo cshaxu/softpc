@@ -19,15 +19,16 @@ void softpc_platform_request_executor_wake(void) { ++wakes; }
 lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *options,
     lib_audio_pcm_stream **out)
 {
-    lib_test_assert(options->sample_rate == 11025u && options->channel_count == 1u);
+    lib_test_assert((options->sample_rate == 11025u || options->sample_rate == 22050u) && options->channel_count == 1u);
     ++creates;
     *out = create_status == LIB_STATUS_OK ? &stream : LIB_NULL;
     return create_status;
 }
 lib_status lib_audio_pcm_stream_destroy(lib_audio_pcm_stream **value)
 {
+    if (!*value) return LIB_STATUS_OK;
     lib_test_assert(*value == &stream && notify == LIB_NULL);
-    lib_test_assert(cleanup_order == CLEARED);
+    lib_test_assert(cleanup_order == CLEARED || cleanup_order == DESTROYED);
     cleanup_order = DESTROYED;
     ++destroys;
     if (destroy_status == LIB_STATUS_OK) *value = LIB_NULL;
@@ -154,6 +155,7 @@ static void verify_startup_recovery(void)
     notify_status = LIB_STATUS_OK;
     lib_test_assert(softpc_sb_pcm_open(11025u, 42u) == LIB_STATUS_OK);
     lib_test_assert(softpc_sb_pcm_close() == LIB_STATUS_OK);
+    lib_test_assert(softpc_sb_pcm_dispose() == LIB_STATUS_OK);
     lib_test_assert(destroys == prior + 6u);
 }
 
@@ -194,14 +196,28 @@ int main(void)
     lib_test_assert(writes == 4u);
     lib_test_assert(softpc_sb_pcm_write(LIB_NULL, 0u, &accepted) == LIB_STATUS_OK);
     lib_test_assert(accepted == 0u);
-    verify_playback_controls();
-    destroy_status = LIB_STATUS_IO_ERROR;
-    lib_test_assert(softpc_sb_pcm_close() == LIB_STATUS_IO_ERROR);
-    lib_test_assert(notify == LIB_NULL);
-    lib_test_assert(softpc_sb_pcm_open(11025u, 42u) == LIB_STATUS_INVALID_STATE);
-    destroy_status = LIB_STATUS_OK;
+    verify_playback_controls(); /* Leaves playback suspended. */
     lib_test_assert(softpc_sb_pcm_close() == LIB_STATUS_OK);
-    lib_test_assert(destroys == 2u);
+    lib_test_assert(!notify && !destroys && clears == 2u);
+    lib_test_assert(softpc_sb_pcm_progress(&progress) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(softpc_sb_pcm_open(11025u, 99u) == LIB_STATUS_OK);
+    lib_test_assert(creates == 2u && gain_value == 99u && active_value && notify);
+    lib_test_assert(softpc_sb_pcm_close() == LIB_STATUS_OK);
+    lib_test_assert(softpc_sb_pcm_open(22050u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(creates == 3u && destroys == 1u);
+    lib_test_assert(softpc_sb_pcm_close() == LIB_STATUS_OK);
+    active_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(softpc_sb_pcm_open(22050u, 0u) == LIB_STATUS_OK);
+    lib_test_assert(creates == 4u && destroys == 2u && !gain_value);
+    active_status = LIB_STATUS_OK;
+    lib_test_assert(softpc_sb_pcm_close() == LIB_STATUS_OK);
+    destroy_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(softpc_sb_pcm_dispose() == LIB_STATUS_IO_ERROR);
+    lib_test_assert(softpc_sb_pcm_open(22050u, 1u) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(creates == 4u);
+    destroy_status = LIB_STATUS_OK;
+    lib_test_assert(softpc_sb_pcm_dispose() == LIB_STATUS_OK);
+    lib_test_assert(destroys == 5u);
     verify_startup_recovery();
     lib_test_assert(softpc_sb_pcm_progress(&progress) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(softpc_sb_pcm_set_gain(0u) == LIB_STATUS_INVALID_STATE);

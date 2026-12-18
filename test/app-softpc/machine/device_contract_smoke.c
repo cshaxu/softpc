@@ -412,6 +412,11 @@ lib_status softpc_sb_pcm_close(void)
     sb_output_rate = 0;
     return LIB_STATUS_OK;
 }
+lib_status softpc_sb_pcm_dispose(void)
+{
+    assert(!sb_output_rate);
+    return LIB_STATUS_OK;
+}
 lib_status softpc_sb_pcm_clear(void)
 {
     if (sb_output_rate == 0) return LIB_STATUS_INVALID_STATE;

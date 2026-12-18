@@ -4,6 +4,7 @@
 #include "compat/ccpu/abi_interface.h"
 #include "compat/platform_interface.h"
 #include "compat/sb_midi_interface.h"
+#include "compat/sb_pcm_interface.h"
 #include "compat/sb_resources_interface.h"
 #include "compat/dib_surface_interface.h"
 #include "snapshot.h"
@@ -407,7 +408,8 @@ softpc_machine_result softpc_machine_destroy(softpc_machine *machine)
     if (machine == NULL) return SOFTPC_MACHINE_OK;
     if (machine->hardware_initialized) {
         softpc_platform_set_runtime_heartbeat(0);
-        if (!SbTerminate()) return SOFTPC_MACHINE_IO_ERROR;
+        if (!SbTerminate() || softpc_sb_pcm_dispose() != LIB_STATUS_OK)
+            return SOFTPC_MACHINE_IO_ERROR;
         softpc_platform_set_executor_callback(NULL, NULL);
         host_timer_shutdown();
         host_lpt_close_all();

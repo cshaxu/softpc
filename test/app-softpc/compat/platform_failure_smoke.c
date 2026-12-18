@@ -100,6 +100,13 @@ static DWORD WINAPI wait_event(HANDLE event, DWORD timeout)
     }
     return WaitForSingleObject(event, timeout);
 }
+static unsigned baselines, calibrations;
+extern void quick_tick_rebaseline(void);
+extern void quick_tick_recalibrate(void);
+static void counted_rebaseline(void) { ++baselines; quick_tick_rebaseline(); }
+static void counted_calibration(void) { ++calibrations; quick_tick_recalibrate(); }
+#define quick_tick_rebaseline counted_rebaseline
+#define quick_tick_recalibrate counted_calibration
 #define base_clock_monotonic_counter read_counter
 #define time_strobe counted_time_strobe
 #define CreateEventA create_event
@@ -112,6 +119,8 @@ static DWORD WINAPI wait_event(HANDLE event, DWORD timeout)
 #define SbSetRunning set_sound_running
 #define time read_time
 #include "compat/platform.c"
+#undef quick_tick_rebaseline
+#undef quick_tick_recalibrate
 #undef base_clock_monotonic_counter
 #undef time_strobe
 #undef SbSetRunning
@@ -271,6 +280,7 @@ static void verify_elapsed_heartbeats(softpc_machine *machine)
     fake_timer = 1;
     assert(softpc_platform_set_clock_running(1));
     before = heartbeat_calls;
+    baselines = calibrations = 0;
 
     outb(0x43, 0x34);
     outb(0x40, 0);
@@ -289,16 +299,20 @@ static void verify_elapsed_heartbeats(softpc_machine *machine)
     softpc_platform_dispatch_pending_events();
     assert(heartbeat_calls == before + 1 && !softpc_clock_pending);
 
+    assert(!baselines && calibrations == 1);
     /* Delayed delivery is drained one heartbeat per CPU boundary. */
-    clock_microseconds += 3u * HOST_IDEAL_ALARM + 17u;
+    clock_microseconds += 3u * HOST_IDEAL_ALARM;
     saved_tick(NULL, FALSE);
     for (index = 2; index <= 4; ++index) {
         softpc_platform_dispatch_pending_events();
         assert(heartbeat_calls == before + index && softpc_clock_pending);
+        assert(baselines + calibrations == index);
+        assert(calibrations == (index < 4 ? 1u : 2u));
     }
     softpc_platform_dispatch_pending_events();
     assert(!softpc_clock_pending);
 
+    clock_microseconds += 17u;
     /* Preserve the fractional interval, excluding a pause longer than an
        x86 microsecond timestamp wrap. */
     assert(softpc_platform_set_clock_running(0));
