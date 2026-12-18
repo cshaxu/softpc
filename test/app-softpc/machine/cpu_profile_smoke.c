@@ -1,4 +1,4 @@
-#include "../../../fixture_execution_interface.h"
+#include "processor_fixture.h"
 #include "compat/ccpu/abi_interface.h"
 #include "compat/platform_interface.h"
 #include "compat/ccpu/lifecycle_interface.h"
@@ -9,8 +9,6 @@
 #include "ios.h"
 #include "ica.h"
 #undef const
-#include "../../../fixture_cleanup_interface.h"
-#include "../../../fixture_floppy_interface.h"
 #include <setjmp.h>
 #include <stdio.h>
 
@@ -535,13 +533,8 @@ static void video_reentry_capacity(softpc_machine *machine)
     sas_storew(0x40, offset); sas_storew(0x42, segment);
 }
 
-int main(void)
+static int verify_processor(softpc_machine *machine)
 {
-    softpc_machine_options options = { "cpu-profile.img", NULL };
-    softpc_machine *machine = NULL;
-    options.memory_bytes = 16u * 1024u * 1024u + 113u;
-    softpc_test_write_idle_sector(options.floppy_path);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     CHECK(c_getEDX() == (profile486 ? 0xe401u : 0x303u));
     instructions(machine);
@@ -556,8 +549,11 @@ int main(void)
     masked_irq(machine);
     hardware_acknowledgement(machine);
     video_reentry_capacity(machine);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_remove_image(options.floppy_path));
     printf("SPC%u actual CPU dispatch/paging/NPX, 16 privilege gates: %d failures\n", profile486 ? 486 : 386, failures);
     return failures != 0;
+}
+
+int main(void)
+{
+    return run_processor_probe("cpu-profile.img", 16u * 1024u * 1024u + 113u, verify_processor);
 }

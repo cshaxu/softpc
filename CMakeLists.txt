@@ -445,39 +445,18 @@ target_link_libraries(softpc-bios-access-smoke PRIVATE softpc-vm)
 target_include_directories(softpc-bios-access-smoke PRIVATE
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
 add_test(NAME "app-softpc/softpc.new/base/ccpu386/bios_access_smoke" COMMAND softpc-bios-access-smoke)
-add_executable(softpc-cpu-profile-smoke test/app-softpc/softpc.new/base/ccpu386/cpu_profile_smoke.c)
-target_link_libraries(softpc-cpu-profile-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-cpu-profile-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+foreach(probe IN ITEMS cpu-profile x87-span x87-page bit-index tss-debug)
+    string(REPLACE "-" "_" test_name "${probe}")
+    set(target softpc-${probe}-smoke)
+    add_executable(${target} test/app-softpc/machine/${test_name}_smoke.c)
+    target_link_libraries(${target} PRIVATE softpc-vm)
+    target_include_directories(${target} PRIVATE
+        src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+    add_test(NAME "app-softpc/machine/${test_name}_spc486" COMMAND ${target})
+endforeach()
+set_tests_properties("app-softpc/machine/cpu_profile_spc486" "app-softpc/machine/x87_span_spc486"
+    "app-softpc/machine/x87_page_spc486" "app-softpc/machine/bit_index_spc486" PROPERTIES TIMEOUT 120)
 target_compile_definitions(softpc-cpu-profile-smoke PRIVATE SPC486)
-add_test(NAME "app-softpc/softpc.new/base/ccpu386/cpu_profile_spc486" COMMAND softpc-cpu-profile-smoke)
-
-add_executable(softpc-x87-span-smoke test/app-softpc/softpc.new/base/ccpu386/x87_span_smoke.c)
-target_link_libraries(softpc-x87-span-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-x87-span-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/softpc.new/base/ccpu386/x87_span_spc486" COMMAND softpc-x87-span-smoke)
-set_tests_properties("app-softpc/softpc.new/base/ccpu386/x87_span_spc486" PROPERTIES TIMEOUT 120)
-
-add_executable(softpc-x87-page-smoke test/app-softpc/softpc.new/base/ccpu386/x87_page_smoke.c)
-target_link_libraries(softpc-x87-page-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-x87-page-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/softpc.new/base/ccpu386/x87_page_spc486" COMMAND softpc-x87-page-smoke)
-set_tests_properties("app-softpc/softpc.new/base/ccpu386/x87_page_spc486" PROPERTIES TIMEOUT 120)
-
-add_executable(softpc-bit-index-smoke test/app-softpc/softpc.new/base/ccpu386/bit_index_smoke.c)
-target_link_libraries(softpc-bit-index-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-bit-index-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/softpc.new/base/ccpu386/bit_index_spc486" COMMAND softpc-bit-index-smoke)
-set_tests_properties("app-softpc/softpc.new/base/ccpu386/bit_index_spc486" PROPERTIES TIMEOUT 120)
-
-add_executable(softpc-tss-debug-smoke test/app-softpc/softpc.new/base/ccpu386/tss_debug_smoke.c)
-target_link_libraries(softpc-tss-debug-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-tss-debug-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/softpc.new/base/ccpu386/tss_debug_spc486" COMMAND softpc-tss-debug-smoke)
 
 # A test-only archive compiles the same source lists without the 486 extension.
 # Product and integration targets always retain the production archive above.
@@ -540,7 +519,9 @@ endforeach()
 foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke)
     target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=OUT8)
 endforeach()
-set_tests_properties("app-softpc/softpc.new/base/ccpu386/cpu_profile_spc486" PROPERTIES TIMEOUT 120)
+foreach(target IN ITEMS softpc-bios-access-smoke softpc-bios-access-spc386-smoke softpc-chain2-rule-smoke)
+    target_sources(${target} PRIVATE test/app-softpc/machine/mirror_driver.c)
+endforeach()
 add_executable(softpc-device-contract-smoke
     test/app-softpc/machine/device_contract_smoke.c)
 target_link_libraries(softpc-device-contract-smoke PRIVATE softpc-vm)

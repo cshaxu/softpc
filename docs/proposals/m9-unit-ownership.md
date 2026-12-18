@@ -505,3 +505,13 @@ audio sink inputs from parallel_failure. Isolated link trials for the
 other four required clock, PPI, disk or DMA services and Machine debug
 callbacks. Keep those real services. Both CPU drivers and all fifteen
 affected units plus two boundary checks passed.
+
+### P6
+
+T3 uses one Machine-owned processor fixture. BIOS and CHAIN2 keep
+direct mirror probes and a common outer driver. CPU profile, TSS debug,
+bit index, x87 span and page actually reset and run a machine, so both
+profiles of each now register under machine rather than the mirror.
+Keep one execution path per case. Thirteen cases and the source gate
+passed. The updated gate and its negative controls also passed, rejecting
+outer Machine includes and calls from mirror tests.

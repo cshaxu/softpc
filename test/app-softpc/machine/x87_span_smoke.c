@@ -1,11 +1,9 @@
-#include "../../../fixture_execution_interface.h"
+#include "processor_fixture.h"
 #include "compat/ccpu/abi_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
 #undef const
-#include "../../../fixture_cleanup_interface.h"
-#include "../../../fixture_floppy_interface.h"
 #include <stdio.h>
 
 extern IU8 *c_GetPhyAdd(IU32 address);
@@ -76,15 +74,14 @@ static lib_i32 span_case(softpc_machine *machine, lib_u32 which)
     return !ok;
 }
 
+static int verify_processor(softpc_machine *machine)
+{
+    lib_i32 failures = 0;
+    for (lib_u32 which = 0; which < 8; ++which) failures += span_case(machine, which);
+    return failures != 0;
+}
+
 int main(void)
 {
-    softpc_machine_options options = { "x87-span.img", NULL };
-    softpc_machine *machine = NULL;
-    lib_i32 failures = 0;
-    softpc_test_write_idle_sector(options.floppy_path);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    for (lib_u32 which = 0; which < 8; ++which) failures += span_case(machine, which);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_remove_image(options.floppy_path));
-    return failures != 0;
+    return run_processor_probe("x87-span.img", 0, verify_processor);
 }

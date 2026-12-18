@@ -1,12 +1,10 @@
 #include "lib/types/types_interface.h"
-#include "machine/machine_interface.h"
+#include "../../processor_interface.h"
 #include "compat/ccpu/abi_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
 #undef const
-#include "../../../fixture_cleanup_interface.h"
-#include "../../../fixture_floppy_interface.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -125,16 +123,11 @@ static void verify_linear_aliases(void)
     sas_disable_20_bit_wrapping();
 }
 
-int main(void)
+int softpc_test_mirror(void)
 {
-    softpc_machine_options options = { "bios-access.img", NULL };
-    softpc_machine *machine = NULL;
     IU32 *directory, *pages, *target;
     unsigned state, page, write, width, i, failures = 0, cases = 0;
     unsigned long original_cr0, original_flags;
-    softpc_test_write_idle_sector(options.floppy_path);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     original_cr0 = c_getCR0(); original_flags = c_getEFLAGS();
     verify_linear_aliases();
     directory = (IU32 *)c_GetPhyAdd(0x300000);
@@ -193,8 +186,6 @@ int main(void)
     c_setCR0(original_cr0 | 0x80000001ul);
     failures += verify_fallback_width();
     c_setCR0(original_cr0);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_remove_image(options.floppy_path));
     printf("BIOS page access: %u cases, combined failures=%u\n", cases, failures);
     return failures != 0;
 }

@@ -56,8 +56,8 @@ const char *s = "\"/* // #include <compat/device.h>";
 `);
     check();
 
-    for (const name of ['platform_failure', 'text_console_compat']) {
-        const path = 'test/app-softpc/compat/' + name + '_smoke.c';
+    for (const name of ['compat/platform_failure', 'compat/text_console_compat', 'softpc.new/base/ccpu386/probe']) {
+        const path = 'test/app-softpc/' + name + '_smoke.c';
         reject(path, '#include <machine/machine_interface.h>\n');
         reject(path, 'void bad(void) { softpc_machine_reset(NULL); }', /raw machine call/);
     }

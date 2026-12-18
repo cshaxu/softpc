@@ -1,11 +1,9 @@
-#include "../../../fixture_execution_interface.h"
+#include "processor_fixture.h"
 #include "compat/ccpu/abi_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "sas.h"
 #undef const
-#include "../../../fixture_cleanup_interface.h"
-#include "../../../fixture_floppy_interface.h"
 #include <stdio.h>
 
 extern IU8 *c_GetPhyAdd(IU32 address);
@@ -73,21 +71,20 @@ static lib_i32 bit_case(softpc_machine *machine, lib_u32 operation,
     return !ok;
 }
 
-int main(void)
+static int verify_processor(softpc_machine *machine)
 {
-    softpc_machine_options options = { "bit-index.img", NULL };
-    softpc_machine *machine = NULL;
     lib_i32 failures = 0;
-    softpc_test_write_idle_sector(options.floppy_path);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     for (lib_u32 op = 0; op < 4; ++op)
     for (lib_u32 wide = 0; wide < 2; ++wide)
     for (lib_u32 address = 0; address < 2; ++address)
     for (lib_u32 sample = 0; sample < 9; ++sample)
     for (lib_u32 initial = 0; initial < 2; ++initial)
         failures += bit_case(machine, op, (lib_bool)wide, (lib_bool)address, sample, (lib_bool)initial);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_remove_image(options.floppy_path));
     printf("bit-index cases=288 failures=%d\n", failures);
     return failures != 0;
+}
+
+int main(void)
+{
+    return run_processor_probe("bit-index.img", 0, verify_processor);
 }

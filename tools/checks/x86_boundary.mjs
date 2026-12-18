@@ -47,6 +47,7 @@ function allowed(file, token, target) {
              (file === app + 'product/composed_machine.c' && target === app + 'machine/vm_interface.h'));
     case 'app-softpc/machine':
         return to !== 'app-softpc/product' && !(file === app + 'machine/vm_interface.h' && target.startsWith(app));
+    case 'app-softpc/softpc.new':
     case 'app-softpc/compat':
         return !/^(app-softpc\/(machine|product)|emulator|x86-debug|x86-ibmpc)$/.test(to);
     case 'lib':
@@ -96,7 +97,7 @@ export function checkBoundary(root, database) {
         const text = contents.get(file) ?? logicalSource(readFileSync(files.get(file), 'latin1'));
         contents.set(file, text);
         const fail = detail => { throw Error('x86 boundary: ' + file + ' -> ' + detail); };
-        if (['app-softpc/product', 'app-softpc/compat'].includes(owner(file)) && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');
+        if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');
         if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\bvm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
         for (const [, token] of text.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*("[^"\n]+"|<[^>\n]+>|\w+)/gm)) {
             if (file.startsWith(app) && owner(file) === 'app-softpc') fail('nonempty value dependencies');

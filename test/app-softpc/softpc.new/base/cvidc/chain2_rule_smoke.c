@@ -8,8 +8,7 @@
 #undef const
 #include <assert.h>
 #include <stdio.h>
-#include "machine/machine_interface.h"
-#include "../../../fixture_cleanup_interface.h"
+#include "../../processor_interface.h"
 
 extern void c_setAH(IU8 value);
 extern void c_setAL(IU8 value);
@@ -211,18 +210,8 @@ static void check_chain2_continuations(void)
     c_ev_write_ptr = saved;
 }
 
-int main(void)
+int softpc_test_mirror(void)
 {
-    softpc_machine_options options = { "chain2.img", NULL };
-    softpc_machine *machine = NULL;
-    IU8 boot[512] = {0};
-    FILE *file = fopen(options.floppy_path, "wb");
-    assert(file);
-    boot[510] = 0x55; boot[511] = 0xaa;
-    assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot));
-    assert(fclose(file) == 0);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     c_setAH(0x6f); c_setAL(5); c_setBX(0x63);
     BIOS[0x42]();
     host_timer_event(); host_timer_event();
@@ -230,7 +219,5 @@ int main(void)
     setMarkPointers(2);
     setVideov7_bank_vid_copy_off(0);
     check_chain2_continuations();
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_remove_image(options.floppy_path));
     return 0;
 }

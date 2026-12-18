@@ -1,4 +1,4 @@
-#include "../../../fixture_execution_interface.h"
+#include "processor_fixture.h"
 #include "compat/ccpu/abi_interface.h"
 #include "compat/ccpu/archive_interface.h"
 #include "compat/ccpu/lifecycle_interface.h"
@@ -6,8 +6,6 @@
 #include "host_def.h"
 #include "sas.h"
 #undef const
-#include "../../../fixture_cleanup_interface.h"
-#include "../../../fixture_floppy_interface.h"
 #include <stdio.h>
 
 extern IU8 *c_GetPhyAdd(IU32 address);
@@ -245,13 +243,9 @@ static int debug_refetch(softpc_machine *machine)
     return c_getEAX() != 1 || deliveries != 1 || first_ip != 0x7101 || c_getEIP() != 0x7400;
 }
 
-int main(void)
+static int verify_processor(softpc_machine *machine)
 {
-    softpc_machine_options options = { "tss-debug.img", NULL };
-    softpc_machine *machine = NULL;
     lib_i32 failures = 0;
-    softpc_test_write_idle_sector(options.floppy_path);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     failures += breakpoint_case(machine, 3, LIB_FALSE);
     failures += deferred_hit(machine);
     failures += reset_at_hit(machine);
@@ -268,8 +262,11 @@ int main(void)
     for (lib_u32 kind = 0; kind < 3; ++kind)
     for (lib_u32 sticky = 0; sticky < 2; ++sticky)
         failures += breakpoint_case(machine, kind, (lib_bool)sticky);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_remove_image(options.floppy_path));
     printf("tss-debug cases=50 failures=%d\n", failures);
     return failures != 0;
+}
+
+int main(void)
+{
+    return run_processor_probe("tss-debug.img", 0, verify_processor);
 }
