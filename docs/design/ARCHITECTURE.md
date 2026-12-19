@@ -162,7 +162,9 @@ observers; no pair of mutually extracting static archives is introduced.
 The production CCPU selects the original XP SPC486 extensions. SPC386 remains
 defined for shared 32-bit I/O and virtualization wiring; it is not a mutually
 exclusive CPU switch. CPU, BIOS-access and machine units additionally link a
-test-only archive of the same sources without SPC486. Both profiles are tested
+test-only archive of the same sources without SPC486. Both archives share
+profile-independent objects. GCC rejects SPC486 references in those sources
+and their includes. Only profile-dependent sources compile twice. Both profiles are tested
 in x86 builds. Integration tests and the published EXE use SPC486 only.
 There is no runtime CPU-profile selector or second implementation.
 

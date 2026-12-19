@@ -74,3 +74,38 @@ Global full delivery used consecutive builds (81.635 and 4.037 s),
 both publications with preserved INIs and 189 units, 16 integrations and
 20 checks passed in 54.12 s. Concurrent trials affect elapsed timings.
 Root CMake +5/-5, no new decisions, no runtime, test or layering changes.
+
+## P3 profile split
+
+The shared list now feeds both archives once. Only the 15 distinct
+sources identified by the census feed both profile-specific targets.
+Keep all six unused SPC386 objects in the source contract so they still
+receive compilation coverage. No CPU selector, C-VID change or new runtime
+dependency. The forced two-line GCC header makes direct and transitive
+SPC486 uses fail on shared inputs. This avoids a daily preprocessing pass.
+Thirty checks on the real shared and variant compiler options covered
+direct and nested ifdef, defined, numeric if, SPC386 and comments/strings.
+All 529 C commands matched the isolated candidate after root normalization.
+
+Four-way uncached replay took 194.898 s for 268 objects against 293.482 s
+for 506 (one run each, concurrent load). This first probe poisoned the
+defined token directly. The final header undefines it first to avoid a
+warning. A separate BA AB trial on 13 sources using that header produced
+identical objects in 13.501 and 8.869 s against 14.357 and 14.761 s for
+26 compilations. These are isolated rebuild costs only. The initial
+absolute-path replay changed separators in c_reg.c's __FILE__ string.
+Comparing with the original spelling removed that discrepancy.
+
+Each archive retains 253 members. Of 506 old object references 504
+matched directly. Both c_page.c matches required a fixed LTO random seed
+(the first probe accidentally included the guard twice, corrected for all
+three configurations). IRQ smoke linked the same 261/255 project members
+on SPC486/SPC386. The new grouping changes PE layout. Repacking the new
+objects in the original Ninja archive order reproduced both original EXEs
+byte for byte with PE timestamps disabled. Compile database order was
+insufficient for that control because it lists Compat before devices.
+
+Global full delivery passed 189 units, 16 integrations and 20 checks in
+55.71 s. The first build invalidated the common objects and took 247.205 s,
+the second 5.471 s. Both releases verified. CMake +28/-29 and a two-line
+compile guard, one fewer explicit CMake if, no runtime or test-source change.

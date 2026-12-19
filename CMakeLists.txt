@@ -91,7 +91,7 @@ endif()
 # registers restored hardware services.
 include(tools/ccpu_sources.cmake)
 
-# Keep the historical object/archive ordering while compiling the checked-in
+# Keep historical order within each profile group while compiling checked-in
 # sources directly.  The old generated-source path happened to append these
 # translation units after c-files; static archive resolution depends on that
 # order.  This is source selection only, not a source transformation.
@@ -232,15 +232,6 @@ add_library(softpc-machine-devices OBJECT
     src/app-softpc/compat/sb_pcm.c
     src/app-softpc/compat/sb_midi.c
     src/app-softpc/compat/platform.c)
-set_target_properties(softpc-ccpu-core PROPERTIES
-    C_STANDARD 90
-    C_EXTENSIONS ON)
-set_target_properties(softpc-machine-devices PROPERTIES
-    C_STANDARD 90
-    C_EXTENSIONS ON)
-set_target_properties(softpc-machine-compat PROPERTIES
-    C_STANDARD 90
-    C_EXTENSIONS ON)
 target_compile_definitions(softpc-ccpu-core PRIVATE
     CPU_40_STYLE CCPU C_VID CPU_486 SPC386 V7VGA WDCTRL_BOP PROD SOFTPC_STANDALONE=1)
 target_compile_definitions(softpc-machine-devices PRIVATE
@@ -281,12 +272,6 @@ set_source_files_properties(src/app-softpc/machine/debug_memory.c PROPERTIES
     INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>"
     COMPILE_DEFINITIONS "$<TARGET_PROPERTY:softpc-machine-compat,COMPILE_DEFINITIONS>")
 
-# Keep the executor in the machine library so that every unresolved host edge
-# is visible to the standalone build, rather than being hidden in an unused
-# object target.
-target_sources(softpc-machine PRIVATE $<TARGET_OBJECTS:softpc-ccpu-core>)
-target_sources(softpc-machine PRIVATE $<TARGET_OBJECTS:softpc-machine-devices>)
-target_sources(softpc-machine PRIVATE $<TARGET_OBJECTS:softpc-machine-compat>)
 target_include_directories(softpc-machine PRIVATE
     src/app-softpc/compat/ccpu
     src/app-softpc/compat
@@ -476,27 +461,41 @@ set_tests_properties("app-softpc/machine/cpu_profile_spc486" "app-softpc/machine
     "app-softpc/machine/x87_page_spc486" "app-softpc/machine/bit_index_spc486" PROPERTIES TIMEOUT 120)
 target_compile_definitions(softpc-cpu-profile-smoke PRIVATE SPC486)
 
-# A test-only archive compiles the same source lists without the 486 extension.
-# Product and integration targets always retain the production archive above.
+# Share profile-independent objects. The forced header rejects SPC486 use
+# in any shared source or transitive include, including generated C-VID.
 add_library(softpc-machine-spc386 STATIC)
 foreach(machine IN ITEMS softpc-machine softpc-machine-spc386)
     set_property(TARGET ${machine} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
     target_link_options(${machine} INTERFACE -flto-partition=one)
 endforeach()
 foreach(owner IN ITEMS softpc-ccpu-core softpc-machine-devices softpc-machine-compat)
-    get_target_property(sources ${owner} SOURCES)
-    add_library(${owner}-spc386 OBJECT ${sources})
-    foreach(property IN ITEMS INCLUDE_DIRECTORIES COMPILE_DEFINITIONS C_STANDARD C_EXTENSIONS)
-        get_target_property(value ${owner} ${property})
-        if(property STREQUAL "COMPILE_DEFINITIONS")
-            list(REMOVE_ITEM value SPC486)
-        endif()
-        set_property(TARGET ${owner}-spc386 PROPERTY ${property} "${value}")
+    target_compile_options(${owner} PRIVATE -include "${CMAKE_CURRENT_SOURCE_DIR}/tools/checks/shared_profile.h")
+    target_sources(softpc-machine PRIVATE $<TARGET_OBJECTS:${owner}>)
+    target_sources(softpc-machine-spc386 PRIVATE $<TARGET_OBJECTS:${owner}>)
+endforeach()
+foreach(owner IN ITEMS softpc-ccpu-core softpc-machine-devices)
+    get_target_property(common ${owner} SOURCES)
+    set(variants ${common})
+    list(FILTER variants INCLUDE REGEX "/(bswap|cmpxchg|c_bsic|c_main|c_reg|c_seg|c_stack|c_tlb|invd|invlpg|mov|wbinvd|xadd|zfrsrvd|tape_io)[.]c$")
+    list(REMOVE_ITEM common ${variants})
+    set_property(TARGET ${owner} PROPERTY SOURCES "${common}")
+    get_target_property(definitions ${owner} COMPILE_DEFINITIONS)
+    list(REMOVE_ITEM definitions SPC486)
+    foreach(cpu IN ITEMS spc386 spc486)
+        add_library(${owner}-${cpu} OBJECT ${variants})
+        set_target_properties(${owner}-${cpu} PROPERTIES
+            INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:${owner},INCLUDE_DIRECTORIES>"
+            COMPILE_DEFINITIONS "${definitions}")
     endforeach()
+    target_compile_definitions(${owner}-spc486 PRIVATE SPC486)
+    target_sources(softpc-machine PRIVATE $<TARGET_OBJECTS:${owner}-spc486>)
     target_sources(softpc-machine-spc386 PRIVATE $<TARGET_OBJECTS:${owner}-spc386>)
 endforeach()
+set_target_properties(softpc-ccpu-core softpc-machine-devices softpc-machine-compat
+    softpc-ccpu-core-spc386 softpc-ccpu-core-spc486
+    softpc-machine-devices-spc386 softpc-machine-devices-spc486
+    PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
 add_dependencies(softpc-ccpu-core cvid-sources)
-add_dependencies(softpc-ccpu-core-spc386 cvid-sources)
 target_link_libraries(softpc-machine-spc386 PRIVATE storage base audio-pcm audio-midi)
 get_target_property(cpu_test_links softpc-vm LINK_LIBRARIES)
 list(REMOVE_ITEM cpu_test_links softpc-machine)
@@ -886,9 +885,9 @@ add_executable(softpc-platform-failure-spc386-smoke
     test/app-softpc/machine/platform_failure_smoke.c
     test/app-softpc/compat/platform_failure_smoke.c $<TARGET_OBJECTS:softpc-vm>)
 target_include_directories(softpc-platform-failure-spc386-smoke PRIVATE src src/app-softpc
-    $<TARGET_PROPERTY:softpc-machine-compat-spc386,INCLUDE_DIRECTORIES>)
+    $<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>)
 target_compile_definitions(softpc-platform-failure-spc386-smoke PRIVATE
-    $<TARGET_PROPERTY:softpc-machine-compat-spc386,COMPILE_DEFINITIONS>)
+    "$<FILTER:$<TARGET_PROPERTY:softpc-machine-compat,COMPILE_DEFINITIONS>,EXCLUDE,^SPC486$>")
 target_link_libraries(softpc-platform-failure-spc386-smoke PRIVATE
     softpc-machine-spc386 ${cpu_test_links})
 set_target_properties(softpc-platform-failure-spc386-smoke PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)

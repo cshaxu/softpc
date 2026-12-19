@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S36 P2 delivered, P3 in progress. T106 remains open.
+M9 T106 S36 P3 delivered, P4 in progress. T106 remains open.
 
 ## Current Technical Baseline
 
