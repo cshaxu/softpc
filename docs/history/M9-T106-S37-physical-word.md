@@ -159,3 +159,10 @@ were 3.152, 5.357, 5.08, 6.851, 49.959. Both published executables match
 - Archive reuse isolated the sole changed object. It matched the formal
   object byte for byte. Use direct markers for short workloads, and verify
   tracked links and local hashes before launching future full runs.
+
+## Closure
+
+Closed as requested after verification of 6ef59f75 on origin/main.
+Review against 6a9486b4 confirms only phy_r16 changed in production.
+The committed tree matches the reviewed tree. Temporary work was
+removed and the build residue check passed. T106 remains open.
