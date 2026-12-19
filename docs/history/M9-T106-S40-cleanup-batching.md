@@ -26,3 +26,28 @@ A separate 2,549-directory target (49 buckets of 51 leaves plus their parents an
 ## P1 global delivery
 
 From 4344b877, full cached configuration 3.287 s, build 5.416 s, rebuild 3.901 s, publication 6.450 s and testing 55.908 s. Total measured stages 74.962 s, excluding Git and subsequent cleanup. Both destinations verified SHA-256 7c7e723160c2699e631d0b1e281e907d2bd0b844ba2b1bb52c790dc5f30e86b0 with INIs preserved. All 225 passed including 189 units, 16 integrations and 20 gates. Desktop and native audio ran. Cleanup safety took 4.6624 s.
+
+## Closure
+
+Owner accepted S40 P1 d299a1a7. Review of the six changed paths confirmed the tool and fixture changes, published binary, S39 archive and status records. Local and remote revisions matched. Cleanup and the residue check passed. T106 remains open.
+
+## Admission
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner approved parallel investigation and conditional implementation with full delivery. |
+| Objective | Reduce per-directory Windows process launches in cleanup without losing safety checks. |
+| Non-goals | No product, cache lifecycle, dependency or CLI changes. |
+| Reference Baseline | 4344b877, S39 accepted. |
+| Candidate Proposal | [Cleanup batching](#m9-t106-s40-cleanup-batching) |
+| Files And ABI Surface | Clean-Build.mjs and its existing selftest, records and release. No ABI change. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Isolated timing and safety controls before implementation, global full delivery. |
+| Expected Markers | Fewer process launches, lower time, unchanged rejections and full pass. |
+| Asset Needs | Coordinator owns build/t106-s40 and delivery runs. 1 GiB, 20 minutes per job, five minutes idle. Preserve user files and stable caches. |
+| Reporting Requirements | Timings, coverage, process counts, seven quality checks and delivery evidence. |
+| Stop Conditions | Safety regression, no benefit or failed qualification. |
+| Exit Criteria | Verified full delivery and owner acceptance. |
+| Original Owner Request | 好，验收通过，收口S39，准入T106 S40，采用多agent并行预研并优化清理工具逐目录启动进程的问题。先隔离实测，确认有收益且不降低任何安全检查要求后实施，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。 |
+| Similar-Issue Sweep | Review preview, apply, listing, residue, root, cache, INI, Git, reparse and multi-target paths. |

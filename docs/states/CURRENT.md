@@ -2,7 +2,9 @@
 
 ## Current Work
 
-M9 T106 S40 P1 delivered, awaiting owner acceptance. T106 remains open.
+No implementation subtask is active.
+
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
@@ -38,6 +40,8 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 
 [S39](../history/M9-T106-S39-test-link-reuse.md) accepted and closed at 4344b877.
 
+[S40](../history/M9-T106-S40-cleanup-batching.md) accepted and closed at d299a1a7.
+
 ## Recent M9 Closures
 
 | Task | Closure |
@@ -63,24 +67,3 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
-
-## M9 T106 S40 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner approved parallel investigation and conditional implementation with full delivery. |
-| Objective | Reduce per-directory Windows process launches in cleanup without losing safety checks. |
-| Non-goals | No product, cache lifecycle, dependency or CLI changes. |
-| Reference Baseline | 4344b877, S39 accepted. |
-| Candidate Proposal | [Cleanup batching](../proposals/m9-cleanup-batching.md) |
-| Files And ABI Surface | Clean-Build.mjs and its existing selftest, records and release. No ABI change. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Isolated timing and safety controls before implementation, global full delivery. |
-| Expected Markers | Fewer process launches, lower time, unchanged rejections and full pass. |
-| Asset Needs | Coordinator owns build/t106-s40 and delivery runs. 1 GiB, 20 minutes per job, five minutes idle. Preserve user files and stable caches. |
-| Reporting Requirements | Timings, coverage, process counts, seven quality checks and delivery evidence. |
-| Stop Conditions | Safety regression, no benefit or failed qualification. |
-| Exit Criteria | Verified full delivery and owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S39，准入T106 S40，采用多agent并行预研并优化清理工具逐目录启动进程的问题。先隔离实测，确认有收益且不降低任何安全检查要求后实施，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。 |
-| Similar-Issue Sweep | Review preview, apply, listing, residue, root, cache, INI, Git, reparse and multi-target paths. |
