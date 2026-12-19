@@ -106,3 +106,8 @@ measured 12.368 to 14.097 s over four traced runs.
   0250d2f7ebf116d8bdf093e2d5f3830cd9b8b8432e9e2d36c053267bacb9c362
   with unchanged INIs. The remaining long C-VID and restart cases test real
   rebuild or restart behavior. No timing thresholds were weakened.
+
+## Closure
+
+Owner accepted S34 P1 at ac7526e3. Remote identity and cleanup verified.
+The limited shared component authorization ended. T106 remains open.

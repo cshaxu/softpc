@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S34 P1 delivered, awaiting owner acceptance. T106 remains open.
+M9 T106 S35 P1 delivered, awaiting owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -25,6 +25,8 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 [S32](../history/M9-T106-S32-delivery.md) accepted and closed at 97f45030.
 
 [S33](../history/M9-T106-S33-layer-selection.md) accepted and closed at 67295361.
+
+[S34](../history/M9-T106-S34-verifier-efficiency.md) accepted and closed at ac7526e3.
 
 ## Recent M9 Closures
 
@@ -52,23 +54,23 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 
-## M9 T106 S34 Packet
+## M9 T106 S35 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner authorized parallel verifier optimization across all eight shared components for S34 only. |
-| Objective | Verifier efficiency |
-| Non-goals | No product, guest, media, mirror or verification coverage changes. |
-| Reference Baseline | 48618762 |
-| Candidate Proposal | [Verifier efficiency](../proposals/m9-verifier-efficiency.md) |
-| Files And ABI Surface | Component and repository checks, fixtures and manifests. No runtime ABI. |
+| Admission And Approval | Owner accepted S34 and authorized S35 parallel isolated trials and measured optimizations. |
+| Objective | Restart and template test timing |
+| Non-goals | No changes to runtime behavior, shared components, mirror, template inputs, renderer, timeouts or media. |
+| Reference Baseline | ac7526e3 |
+| Candidate Proposal | [Restart and template test timing](../proposals/m9-restart-template-timing.md) |
+| Files And ABI Surface | App restart integration test and repository C-VID fixture. No ABI changes. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Compare original and new timing, diagnostic and process controls, then global full delivery. |
-| Expected Markers | Matching CTest inventory, retained negative controls and fewer launches. |
-| Asset Needs | Coordinator owns build/t106-s34 and build/run-* with isolated worker folders. Budget 4 GiB, 20 minutes per job, five minutes idle. |
-| Reporting Requirements | Timing, coverage, scope, seven review areas and remote identity. |
-| Stop Conditions | Stop on lost rejection, changed coverage, stale artifact or dependency failure. |
-| Exit Criteria | Deliver, audit and await owner acceptance. |
-| Original Owner Request | 好，准入T106 S34，按照你的建议采用多agent并行审计和优化全仓验证器架构及执行效率，公共八组件仅限本次整改解冻。不降低任何有效测试覆盖，保持架构统一、代码极简、圈复杂度最低，实测优化前后的性能变化，老规矩大五件套。 |
-| Similar-Issue Sweep | Inventory process launch sites, repeated scans, isolation needs and KVM waits across all registered checks. |
+| Verification | Isolated paired times and coverage review before editing, then full global delivery. |
+| Expected Markers | Preserved restart proof and template round-trip controls, or no implementation change. |
+| Asset Needs | Coordinator owns build/t106-s35 with boot and cvid worker folders and build/run-* under 4 GiB, 20 minutes per job, five minutes idle. |
+| Reporting Requirements | Samples, coverage, seven review areas, publication and remote identity. |
+| Stop Conditions | Reject ineffective candidates or any lost proof. Stop delivery for a missing gate or stale artifact. |
+| Exit Criteria | Publish verified results, commit, push, then await owner acceptance. |
+| Original Owner Request | 好，验收通过，收口S34，准入T106 S35，采用多agent并行调查并优化 runtime_restart_boot_smoke 和 cvid_templates，先隔离实测，确认有收益且不降低任何有效测试覆盖后再实施。保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。 |
+| Similar-Issue Sweep | Check duplicate rendering, launches, waits, resets and resource coupling in both paths. |

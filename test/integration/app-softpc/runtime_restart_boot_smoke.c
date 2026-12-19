@@ -209,32 +209,45 @@ static int tap_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
     return 1;
 }
 
+/* The installed PIF starts on row 13. CLS moves its prompt to row 1.
+   A mode change alone can precede both the prompt and the DOS palette. */
+static int pif_ready(const kvm_window_frame *frame, int graphics, lib_u32 row)
+{
+    if (graphics) {
+        static const runtime_caption title = {252u, 4u, 116u, 16u, 0x40af62c5u};
+        const runtime_caption prompt = {7u, 24u + row * 12u, 88u, 10u, 0xddf72305u};
+        return frame_has_caption(frame, &title) && frame_has_caption(frame, &prompt);
+    }
+
+    static const char prompt[] = "C:\\WINDOWS>";
+    if (!frame->text || frame->graphics) return 0;
+    const kvm_text_frame *text = &frame->text->base;
+    if (row >= text->text_rows || text->text_columns < sizeof(prompt) - 1u ||
+        text->text_palette[7] != 0xa8a8a8u || text->text_palette[15] != 0xfcfcfcu) return 0;
+    const kvm_text_cell *line = text->cells + (lib_size)row * text->stride;
+    for (lib_u32 x = 0; x < sizeof(prompt) - 1u; ++x)
+        if (line[x].glyph_index != (lib_u32)prompt[x]) return 0;
+    return 1;
+}
+
 static int wait_for_mode(emulator_machine *runtime, kvm_window_frame_storage *frame,
-    int graphics)
+    int graphics, lib_u32 prompt_row)
 {
     lib_u32 after = frame->frame.sequence;
     lib_u64 deadline = softpc_test_clock_milliseconds() + 10000u;
-    int matched = 0;
     do {
         if (emulator_machine_state_get(runtime) != EMULATOR_MACHINE_RUNNING) break;
         if (emulator_machine_copy_published_frame(runtime, frame,
                 emulator_machine_run_generation(runtime)) && frame->frame.sequence > after &&
-            (frame->frame.text != LIB_NULL || frame->frame.graphics != LIB_NULL) && (frame->frame.graphics != LIB_NULL) == graphics) {
-            /* Mode notification can precede the guest's palette restore.
-               Require this image's standard DOS colours within the same deadline. */
-            if (graphics || (frame->frame.text->base.text_palette[7] == 0xa8a8a8u &&
-                    frame->frame.text->base.text_palette[15] == 0xfcfcfcu)) {
-                matched = 1;
-                break;
-            }
-        }
+            (prompt_row ? pif_ready(&frame->frame, graphics, prompt_row) : frame->frame.graphics != NULL))
+            return 1;
         softpc_test_sleep_milliseconds(10u);
     } while (softpc_test_clock_milliseconds() < deadline);
-    if (!matched && !graphics && frame->frame.text != LIB_NULL)
+    if (!graphics && frame->frame.text != LIB_NULL)
         fprintf(stderr, "fullscreen palette: gray=%06x white=%06x\n",
             frame->frame.text->base.text_palette[7],
             frame->frame.text->base.text_palette[15]);
-    return matched;
+    return 0;
 }
 
 static int type_command(emulator_machine *runtime, const char *text)
@@ -282,26 +295,21 @@ static int prompt_roundtrip(emulator_machine *runtime, int windowed)
     if (!emulator_machine_copy_published_frame(runtime, frame,
             emulator_machine_run_generation(runtime)) ||
         !type_command(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF")) goto done;
-    softpc_test_sleep_milliseconds(2000u);
     stage = 1u;
-    if (!wait_for_mode(runtime, frame, windowed)) goto done;
+    if (!wait_for_mode(runtime, frame, windowed, 13u)) goto done;
     for (unsigned i = 0; i < 6u; ++i) {
         stage = 2u + i;
         if (!emulator_machine_copy_published_frame(runtime, frame,
                 emulator_machine_run_generation(runtime))) goto done;
         if (!alt_key(runtime, BASE_KEY_ENTER, 0x1c) ||
-            !wait_for_mode(runtime, frame, windowed ^ ((i & 1u) == 0u))) goto done;
-        /* Let rendering/input continue after the first mode notification. */
-        softpc_test_sleep_milliseconds(1000u);
-        if (emulator_machine_state_get(runtime) != EMULATOR_MACHINE_RUNNING) goto done;
+            !wait_for_mode(runtime, frame, windowed ^ ((i & 1u) == 0u), i ? 1u : 13u)) goto done;
         if (!type_command(runtime, "CLS")) goto done;
     }
     if (!emulator_machine_copy_published_frame(runtime, frame,
             emulator_machine_run_generation(runtime)) ||
         !type_command(runtime, "EXIT")) goto done;
-    softpc_test_sleep_milliseconds(2000u);
     stage = 8u;
-    if (!wait_for_mode(runtime, frame, 1)) goto done;
+    if (!wait_for_mode(runtime, frame, 1, 0u)) goto done;
     if (!wait_for_caption(runtime, &program_manager)) goto done;
     succeeded = 1;
 done:

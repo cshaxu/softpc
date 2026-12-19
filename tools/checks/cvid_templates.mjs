@@ -50,13 +50,11 @@ function verify(dir, column) {
 const fixture = fs.mkdtempSync(join(dirname(built), 'cvid-test-'));
 try {
     verify(built, 2);
-    for (const variant of ['original', 'new']) {
-        const out = join(fixture, variant);
-        cmake(['-DINPUT=' + join(templates, variant, 'cvidc'), '-DOUTPUT=' + out, '-P', renderer]);
-        verify(out, variant === 'original' ? 1 : 2);
-    }
+    const xp = join(fixture, 'original');
+    cmake(['-DINPUT=' + join(templates, 'original', 'cvidc'), '-DOUTPUT=' + xp, '-P', renderer]);
+    verify(xp, 1);
 
-    // Exercise the real dependency graph without changing the production tree.
+    // The clean build below also proves all 34 new template round trips.
     for (const path of [templates + '/new', renderer, 'tools/CvidSources.cmake'])
         fs.cpSync(join(root, path), join(fixture, path), { recursive: true });
     fs.writeFileSync(join(fixture, 'CMakeLists.txt'),
@@ -64,9 +62,10 @@ try {
     const build = join(fixture, 'build');
     const output = join(build, 'generated/cvidc');
     const input = join(fixture, templates, 'new/cvidc');
-    const unit = join(input, 'sevid016.c.in');
-    const file = join(output, 'sevid016.c');
-    const source = read(unit);
+    const sample = 'sevid016.c';
+    const unit = join(input, sample + '.in');
+    const file = join(output, sample);
+    const restore = name => fs.writeFileSync(join(input, name), read(join(root, templates, 'new/cvidc', name)));
     const compile = failure => cmake(['--build', build, '--target', 'cvid-sources'], failure);
     cmake(['-S', fixture, '-B', build, '-G', generator]);
     compile();
@@ -81,18 +80,20 @@ try {
     fs.appendFileSync(unit, '/* probe */\n');
     compile();
     assert.match(read(file, 'utf8'), /\/\* probe \*\/\s*$/);
-    fs.writeFileSync(unit, source);
+    restore(sample + '.in');
     compile();
     verify(output, 2);
     const tool = join(fixture, renderer);
-    fs.appendFileSync(tool, '\nmessage(FATAL_ERROR "renderer probe")\n');
+    fs.writeFileSync(tool, '\nmessage(FATAL_ERROR "renderer probe")\n');
     compile(/renderer probe/);
     fs.copyFileSync(join(root, renderer), tool);
-    fs.appendFileSync(unit, '@unknown()@\n');
+    const broken = names[0] + '.in';
+    fs.appendFileSync(join(input, broken), '@unknown()@\n');
     compile(/Unresolved template/);
-    fs.writeFileSync(unit, source);
+    restore(broken);
     fs.unlinkSync(join(input, 'frame.tpl'));
     compile(/Unresolved template/);
+    restore('frame.tpl');
     fs.unlinkSync(unit);
     compile(/Expected 34 C-VID/);
     console.log('C-VID XP, LF compiler inputs, regeneration, cache and negative controls passed');
