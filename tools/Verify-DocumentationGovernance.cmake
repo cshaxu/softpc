@@ -1,7 +1,8 @@
 # Repository-local documentation and active-task governance gate.
 
+include("${CMAKE_CURRENT_LIST_DIR}/../src/lib/verify_diagnostic.cmake")
 function(softpc_fail message_text)
-    message(FATAL_ERROR "Documentation governance: ${message_text}")
+    shared_reject("Documentation governance: ${message_text}")
 endfunction()
 
 function(softpc_require_file root relative_path)
@@ -341,18 +342,16 @@ function(softpc_write_fixture root state_body queue_body todo_body)
     file(WRITE "${root}/docs/history/M9-T1-S1-record.md" "record\n")
 endfunction()
 
-function(softpc_expect_fixture fixture expected_success)
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${fixture}"
-        -P "${CMAKE_CURRENT_LIST_FILE}" RESULT_VARIABLE result)
-    if(expected_success AND NOT result EQUAL 0)
-        softpc_fail("self-test expected accepted fixture to pass")
+function(softpc_expect_fixture SOFTPC_SOURCE_DIR expected_success)
+    set(expected "Documentation governance:")
+    if(expected_success)
+        set(expected "")
     endif()
-    if(NOT expected_success AND result EQUAL 0)
-        softpc_fail("self-test expected rejected fixture to fail")
-    endif()
+    shared_verify("${expected}" softpc_validate_repository "${SOFTPC_SOURCE_DIR}")
 endfunction()
 
 if(SELF_TEST)
+    include("${CMAKE_CURRENT_LIST_DIR}/../test/verify_diagnostic.cmake")
     if(NOT DEFINED SELF_TEST_ROOT)
         softpc_fail("SELF_TEST_ROOT is required for verifier self-tests")
     endif()
@@ -394,7 +393,12 @@ if(SELF_TEST)
     softpc_expect_fixture("${SELF_TEST_ROOT}/td-closed-task" FALSE)
     softpc_write_fixture("${SELF_TEST_ROOT}/missing-source-policy" "${packet}" "${queue}" "${todo}")
     file(REMOVE "${SELF_TEST_ROOT}/missing-source-policy/docs/etc/operations/policy/source-research-policy.md")
-    softpc_expect_fixture("${SELF_TEST_ROOT}/missing-source-policy" FALSE)
+    # A missing file must terminate validation before any content checks.
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${SELF_TEST_ROOT}/missing-source-policy"
+        -P "${CMAKE_CURRENT_LIST_FILE}" RESULT_VARIABLE result ERROR_VARIABLE error)
+    if(result EQUAL 0 OR NOT error MATCHES "Documentation governance: missing")
+        message(FATAL_ERROR "Missing policy did not stop validation: ${error}")
+    endif()
     string(REPLACE "| Objective | objective |" "| Objective | |" missing_field "${packet}")
     softpc_write_fixture("${SELF_TEST_ROOT}/missing-field" "${missing_field}" "${queue}" "${todo}")
     softpc_expect_fixture("${SELF_TEST_ROOT}/missing-field" FALSE)

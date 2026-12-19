@@ -1,3 +1,4 @@
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/lib/verify_diagnostic.cmake")
 # One compiled VM source owner, independent of static archive extraction order.
 function(softpc_check_build_source target source)
     if(source MATCHES "^\\$<")
@@ -8,20 +9,21 @@ function(softpc_check_build_source target source)
     file(RELATIVE_PATH path "${SOFTPC_SOURCE_DIR}" "${path}")
     if(path MATCHES "^test/app-softpc/(.+)/[^/]+[.][ch]$")
         if(NOT IS_DIRECTORY "${SOFTPC_SOURCE_DIR}/src/app-softpc/${CMAKE_MATCH_1}")
-            message(FATAL_ERROR "Build ownership: test directory has no source owner: ${path}")
+            shared_reject("Build ownership: test directory has no source owner: ${path}")
         endif()
     endif()
     if((path MATCHES "^src/emulator/" AND target MATCHES "^softpc-") OR
        (path MATCHES "^src/app-softpc/machine/" AND NOT target STREQUAL "softpc-vm") OR
        (target STREQUAL "softpc-vm" AND NOT path MATCHES "^src/app-softpc/machine/") OR
        (target STREQUAL "softpcvm" AND NOT path MATCHES "^src/app-softpc/product/"))
-        message(FATAL_ERROR "Build ownership: ${target} compiles ${path}")
+        shared_reject("Build ownership: ${target} compiles ${path}")
     endif()
 endfunction()
 
-if(DEFINED CASE_TARGET)
+if(CMAKE_SCRIPT_MODE_FILE AND DEFINED CASE_TARGET)
     softpc_check_build_source("${CASE_TARGET}" "${CASE_SOURCE}")
 elseif(CMAKE_SCRIPT_MODE_FILE)
+    include("${CMAKE_CURRENT_LIST_DIR}/../../test/verify_diagnostic.cmake")
     foreach(sample IN ITEMS "softpc-vm|src/app-softpc/machine/driver.c|0"
         "softpcvm|src/app-softpc/product/composed_machine.c|0" "probe|test/app-softpc/machine/machine_smoke.c|0"
         "softpcvm|src/app-softpc/machine/driver.c|1" "probe|src/app-softpc/machine/debug.c|1"
@@ -35,13 +37,11 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         list(GET parts 0 target)
         list(GET parts 1 source)
         list(GET parts 2 failure)
-        execute_process(COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${SOFTPC_SOURCE_DIR}"
-            "-DCASE_TARGET=${target}" "-DCASE_SOURCE=${source}" -P "${CMAKE_CURRENT_LIST_FILE}"
-            RESULT_VARIABLE result OUTPUT_QUIET ERROR_VARIABLE error)
-        if((failure AND (result EQUAL 0 OR NOT error MATCHES "Build ownership:")) OR
-           (NOT failure AND NOT result EQUAL 0))
-            message(FATAL_ERROR "Build ownership fixture failed: ${sample}: ${error}")
+        set(expected "")
+        if(failure)
+            set(expected "Build ownership:")
         endif()
+        shared_verify("${expected}" softpc_check_build_source "${target}" "${source}")
     endforeach()
 else()
     get_target_property(machine_profile softpc-machine INTERFACE_COMPILE_DEFINITIONS)

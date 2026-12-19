@@ -1,14 +1,8 @@
-# A failing probe must report the expected contract, not just a nonzero exit.
-function(check_fixture script root expected)
-    set(verifier "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/${script}.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../test/verify_diagnostic.cmake")
+
+function(check_fixture script SOFTPC_SOURCE_DIR expected)
     if(expected STREQUAL "pass")
-        set(SOFTPC_SOURCE_DIR "${root}")
-        include("${verifier}")
-        return()
+        set(expected "")
     endif()
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${root}" -P "${verifier}"
-        RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
-    if(result STREQUAL "0" OR NOT "${output}${error}" MATCHES "${expected}")
-        message(FATAL_ERROR "${script} expected ${expected}: ${output}${error}")
-    endif()
+    shared_verify("${expected}" include "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/${script}.cmake")
 endfunction()

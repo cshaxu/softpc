@@ -2,9 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-
-Open task awaiting owner: T106. T106 remains open.
+M9 T106 S34 P1 delivered, awaiting owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -20,7 +18,7 @@ Open task awaiting owner: T106. T106 remains open.
 
 [S30](../history/M9-T106-S30-daily-qualification.md) accepted and closed at d697b936.
 
-Shared components are frozen again after the S33 timestamp change. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 has 650 sites and 4086 lines.
+Shared components are frozen again after S34 verifier work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 has 650 sites and 4086 lines.
 
 [S31](../history/M9-T106-S31-unit-ownership.md) accepted and closed at 019bbd31.
 
@@ -53,3 +51,24 @@ Shared components are frozen again after the S33 timestamp change. XP inventory 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
+
+## M9 T106 S34 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner authorized parallel verifier optimization across all eight shared components for S34 only. |
+| Objective | Verifier efficiency |
+| Non-goals | No product, guest, media, mirror or verification coverage changes. |
+| Reference Baseline | 48618762 |
+| Candidate Proposal | [Verifier efficiency](../proposals/m9-verifier-efficiency.md) |
+| Files And ABI Surface | Component and repository checks, fixtures and manifests. No runtime ABI. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
+| Verification | Compare original and new timing, diagnostic and process controls, then global full delivery. |
+| Expected Markers | Matching CTest inventory, retained negative controls and fewer launches. |
+| Asset Needs | Coordinator owns build/t106-s34 and build/run-* with isolated worker folders. Budget 4 GiB, 20 minutes per job, five minutes idle. |
+| Reporting Requirements | Timing, coverage, scope, seven review areas and remote identity. |
+| Stop Conditions | Stop on lost rejection, changed coverage, stale artifact or dependency failure. |
+| Exit Criteria | Deliver, audit and await owner acceptance. |
+| Original Owner Request | 好，准入T106 S34，按照你的建议采用多agent并行审计和优化全仓验证器架构及执行效率，公共八组件仅限本次整改解冻。不降低任何有效测试覆盖，保持架构统一、代码极简、圈复杂度最低，实测优化前后的性能变化，老规矩大五件套。 |
+| Similar-Issue Sweep | Inventory process launch sites, repeated scans, isolation needs and KVM waits across all registered checks. |

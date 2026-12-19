@@ -3,11 +3,12 @@ cmake_minimum_required(VERSION 3.23)
 if(NOT DEFINED SOFTPC_SOURCE_DIR)
     message(FATAL_ERROR "SOFTPC_SOURCE_DIR is required")
 endif()
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/lib/verify_diagnostic.cmake")
 
 function(check_component_root relative_root owner)
     set(root "${SOFTPC_SOURCE_DIR}/${relative_root}")
     if(NOT IS_DIRECTORY "${root}")
-        message(FATAL_ERROR "Missing component root: ${relative_root}")
+        shared_reject("Missing component root: ${relative_root}")
     endif()
     if(NOT outward)
         return()
@@ -24,12 +25,12 @@ function(check_component_root relative_root owner)
         file(READ "${root}/${path}" text)
         foreach(component IN LISTS outward)
             if(text MATCHES "${component}/|(src|test)/${component}")
-                message(FATAL_ERROR
+                shared_reject(
                     "Outward component path reference: ${relative_root}/${path}: ${owner} -> ${component}")
             endif()
             if((name STREQUAL "CMakeLists.txt" OR extension STREQUAL ".cmake")
                     AND text MATCHES "${prefix_${component}}-")
-                message(FATAL_ERROR
+                shared_reject(
                     "Outward component CMake target: ${relative_root}/${path}: ${owner} -> ${component}")
             endif()
         endforeach()
