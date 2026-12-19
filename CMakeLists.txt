@@ -323,7 +323,6 @@ add_custom_command(TARGET softpcvm POST_BUILD
     VERBATIM)
 
 enable_testing()
-add_executable(softpc-machine-smoke test/app-softpc/machine/machine_smoke.c)
 add_executable(softpc-config-smoke test/app-softpc/product/config_smoke.c
     test/app-softpc/fixture_vm.c
     src/app-softpc/product/config.c src/app-softpc/product/composed_machine.c)
@@ -336,41 +335,40 @@ target_include_directories(softpc-config-smoke PRIVATE src)
 target_link_libraries(softpc-config-smoke PRIVATE types base)
 add_test(NAME "app-softpc/product/config_smoke" COMMAND softpc-config-smoke)
 set_tests_properties("app-softpc/product/config_smoke" PROPERTIES LABELS "unit")
-target_link_libraries(softpc-machine-smoke PRIVATE softpc-vm)
-add_test(NAME "app-softpc/machine/machine_smoke" COMMAND softpc-machine-smoke)
-add_executable(softpc-dual-media-smoke test/app-softpc/machine/dual_media_smoke.c)
-target_link_libraries(softpc-dual-media-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-dual-media-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/dual_media_smoke" COMMAND softpc-dual-media-smoke)
-add_executable(softpc-partition-image-smoke test/app-softpc/machine/partition_image_smoke.c)
-target_link_libraries(softpc-partition-image-smoke PRIVATE softpc-vm)
-add_test(NAME "app-softpc/machine/partition_image_smoke" COMMAND softpc-partition-image-smoke)
-add_executable(softpc-irq-smoke test/app-softpc/machine/irq_smoke.c)
-add_executable(softpc-pit-smoke test/app-softpc/machine/pit_smoke.c)
-target_link_libraries(softpc-pit-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-pit-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/pit_smoke" COMMAND softpc-pit-smoke)
-target_link_libraries(softpc-irq-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-irq-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/irq_smoke" COMMAND softpc-irq-smoke)
-add_executable(softpc-fdc-smoke test/app-softpc/machine/fdc_smoke.c)
-target_link_libraries(softpc-fdc-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-fdc-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/fdc_smoke" COMMAND softpc-fdc-smoke)
-add_executable(softpc-printer-smoke test/app-softpc/machine/printer_smoke.c)
-target_link_libraries(softpc-printer-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-printer-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/printer_smoke" COMMAND softpc-printer-smoke)
+# A case keeps its own translation unit and CTest process. Share only the link.
+function(softpc_test_suite target owner)
+    add_executable(${target} "${CMAKE_CURRENT_BINARY_DIR}/${target}.c")
+    set(declarations "")
+    set(entries "")
+    foreach(case IN LISTS ARGN)
+        string(REGEX REPLACE "_(spc386|spc486)$" "_smoke" entry "${case}")
+        set(source "test/${owner}/${entry}.c")
+        set(name "${owner}/${case}")
+        target_sources(${target} PRIVATE "${source}")
+        set_property(SOURCE "${source}" PROPERTY COMPILE_DEFINITIONS "main=${entry}")
+        string(APPEND declarations "int ${entry}(void);\n")
+        string(APPEND entries "    {\"${name}\", ${entry}},\n")
+        add_test(NAME "${name}" COMMAND ${target} "${name}")
+        if(case MATCHES "_spc[34]86$")
+            set_tests_properties("${name}" PROPERTIES TIMEOUT 120)
+        endif()
+    endforeach()
+    configure_file(test/suite.c.in "${target}.c" @ONLY)
+endfunction()
+
+softpc_test_suite(softpc-machine-tests app-softpc/machine
+    machine_smoke partition_image_smoke lifecycle_smoke checkpoint_smoke
+    dual_media_smoke irq_smoke pit_smoke fdc_smoke printer_smoke serial_smoke
+    mouse_smoke bop_smoke x87_span_spc486 x87_page_spc486 bit_index_spc486)
+target_link_libraries(softpc-machine-tests PRIVATE softpc-vm)
+set(test_mirror "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new")
+foreach(probe IN ITEMS dual_media irq pit fdc printer serial mouse bop x87_span x87_page bit_index)
+    set_property(SOURCE test/app-softpc/machine/${probe}_smoke.c PROPERTY INCLUDE_DIRECTORIES
+        "$<$<STREQUAL:$<TARGET_PROPERTY:NAME>,softpc-machine-tests>:${test_mirror}/host/inc;${test_mirror}/base/inc>")
+endforeach()
+set_property(SOURCE test/app-softpc/machine/checkpoint_smoke.c PROPERTY INCLUDE_DIRECTORIES
+    "${test_mirror}/host/inc" "${test_mirror}/base/ccpu386" "${test_mirror}/base/inc")
+
 add_executable(softpc-parallel-failure-smoke
     test/app-softpc/compat/parallel_failure_smoke.c)
 target_link_libraries(softpc-parallel-failure-smoke PRIVATE storage)
@@ -394,18 +392,6 @@ target_include_directories(softpc-audio-lifecycle-smoke PRIVATE src src/app-soft
 add_test(NAME "integration/app-softpc/audio_lifecycle_smoke" COMMAND softpc-audio-lifecycle-smoke)
 set_tests_properties("integration/app-softpc/audio_lifecycle_smoke" PROPERTIES
     LABELS "integration;native_audio")
-add_executable(softpc-serial-smoke test/app-softpc/machine/serial_smoke.c)
-target_link_libraries(softpc-serial-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-serial-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/serial_smoke" COMMAND softpc-serial-smoke)
-add_executable(softpc-mouse-smoke test/app-softpc/machine/mouse_smoke.c)
-target_link_libraries(softpc-mouse-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-mouse-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/mouse_smoke" COMMAND softpc-mouse-smoke)
 add_executable(softpc-keycode-smoke test/app-softpc/softpc.new/host/src/keycode_smoke.c)
 target_link_libraries(softpc-keycode-smoke PRIVATE softpc-vm)
 target_include_directories(softpc-keycode-smoke PRIVATE src/app-softpc
@@ -430,18 +416,12 @@ target_link_libraries(softpc-text-console-compat-smoke PRIVATE softpc-vm)
 target_include_directories(softpc-text-console-compat-smoke PRIVATE src src/app-softpc)
 add_test(NAME "app-softpc/machine/text_console_compat_smoke"
     COMMAND softpc-text-console-compat-smoke)
-add_executable(softpc-bop-smoke test/app-softpc/machine/bop_smoke.c)
-target_link_libraries(softpc-bop-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-bop-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/bop_smoke" COMMAND softpc-bop-smoke)
 add_executable(softpc-bios-access-smoke test/app-softpc/softpc.new/base/ccpu386/bios_access_smoke.c)
 target_link_libraries(softpc-bios-access-smoke PRIVATE softpc-vm)
 target_include_directories(softpc-bios-access-smoke PRIVATE
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
 add_test(NAME "app-softpc/softpc.new/base/ccpu386/bios_access_smoke" COMMAND softpc-bios-access-smoke)
-foreach(probe IN ITEMS cpu-profile x87-span x87-page bit-index tss-debug)
+foreach(probe IN ITEMS cpu-profile tss-debug)
     string(REPLACE "-" "_" test_name "${probe}")
     set(target softpc-${probe}-smoke)
     add_executable(${target} test/app-softpc/machine/${test_name}_smoke.c)
@@ -450,8 +430,7 @@ foreach(probe IN ITEMS cpu-profile x87-span x87-page bit-index tss-debug)
         src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
     add_test(NAME "app-softpc/machine/${test_name}_spc486" COMMAND ${target})
 endforeach()
-set_tests_properties("app-softpc/machine/cpu_profile_spc486" "app-softpc/machine/x87_span_spc486"
-    "app-softpc/machine/x87_page_spc486" "app-softpc/machine/bit_index_spc486" PROPERTIES TIMEOUT 120)
+set_tests_properties("app-softpc/machine/cpu_profile_spc486" PROPERTIES TIMEOUT 120)
 target_compile_definitions(softpc-cpu-profile-smoke PRIVATE SPC486)
 
 # Share profile-independent objects. The forced header rejects SPC486 use
@@ -492,19 +471,26 @@ add_dependencies(softpc-ccpu-core cvid-sources)
 target_link_libraries(softpc-machine-spc386 PRIVATE storage base audio-pcm audio-midi)
 get_target_property(cpu_test_links softpc-vm LINK_LIBRARIES)
 list(REMOVE_ITEM cpu_test_links softpc-machine)
-foreach(probe IN ITEMS cpu-profile bios-access machine x87-span x87-page bit-index tss-debug irq pit vga-frame)
+softpc_test_suite(softpc-machine-spc386-tests app-softpc/machine
+    machine_spc386 x87_span_spc386 x87_page_spc386 bit_index_spc386 irq_spc386 pit_spc386)
+set(cpu_tests softpc-machine-spc386-tests)
+foreach(probe IN ITEMS cpu-profile bios-access tss-debug vga-frame)
     string(REPLACE "-" "_" test_name "${probe}")
     get_target_property(sources softpc-${probe}-smoke SOURCES)
-    add_executable(softpc-${probe}-spc386-smoke ${sources} $<TARGET_OBJECTS:softpc-vm>)
-    target_include_directories(softpc-${probe}-spc386-smoke PRIVATE src src/app-softpc
-        src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-    target_compile_definitions(softpc-${probe}-spc386-smoke PRIVATE SOFTPC_STANDALONE=1)
-    target_link_libraries(softpc-${probe}-spc386-smoke PRIVATE softpc-machine-spc386 ${cpu_test_links})
+    add_executable(softpc-${probe}-spc386-smoke ${sources})
+    list(APPEND cpu_tests softpc-${probe}-spc386-smoke)
     get_filename_component(test_owner "${sources}" DIRECTORY)
     string(REGEX REPLACE "^test/" "" test_owner "${test_owner}")
     add_test(NAME "${test_owner}/${test_name}_spc386" COMMAND softpc-${probe}-spc386-smoke)
     set_tests_properties("${test_owner}/${test_name}_spc386" PROPERTIES
         TIMEOUT 120)
+endforeach()
+foreach(target IN LISTS cpu_tests)
+    target_sources(${target} PRIVATE $<TARGET_OBJECTS:softpc-vm>)
+    target_include_directories(${target} PRIVATE src src/app-softpc
+        src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+    target_compile_definitions(${target} PRIVATE SOFTPC_STANDALONE=1)
+    target_link_libraries(${target} PRIVATE softpc-machine-spc386 ${cpu_test_links})
 endforeach()
 foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke)
     target_link_options(${target} PRIVATE -Wl,--wrap=Int1_t -Wl,--wrap=Int1_f)
@@ -567,16 +553,6 @@ target_include_directories(softpc-quick-time-smoke PRIVATE
     src/app-softpc/softpc.new/host/inc
     src/app-softpc/softpc.new/base/inc)
 add_test(NAME "app-softpc/compat/quick_time_smoke" COMMAND softpc-quick-time-smoke)
-add_executable(softpc-lifecycle-smoke test/app-softpc/machine/lifecycle_smoke.c)
-target_link_libraries(softpc-lifecycle-smoke PRIVATE softpc-vm)
-add_test(NAME "app-softpc/machine/lifecycle_smoke" COMMAND softpc-lifecycle-smoke)
-add_executable(softpc-checkpoint-smoke test/app-softpc/machine/checkpoint_smoke.c)
-target_link_libraries(softpc-checkpoint-smoke PRIVATE softpc-vm)
-target_include_directories(softpc-checkpoint-smoke PRIVATE
-    src/app-softpc/softpc.new/host/inc
-    src/app-softpc/softpc.new/base/ccpu386
-    src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/checkpoint_smoke" COMMAND softpc-checkpoint-smoke)
 set_tests_properties("app-softpc/machine/checkpoint_smoke" PROPERTIES TIMEOUT 15)
 add_executable(softpc-snapshot-transaction-smoke
     $<TARGET_OBJECTS:softpc-test-machine>
@@ -609,36 +585,20 @@ add_executable(softpc-snapshot-boundary-smoke test/app-softpc/machine/snapshot_b
 target_include_directories(softpc-snapshot-boundary-smoke PRIVATE src src/app-softpc)
 add_test(NAME "app-softpc/machine/snapshot_boundary_smoke" COMMAND softpc-snapshot-boundary-smoke)
 set_tests_properties("app-softpc/machine/snapshot_boundary_smoke" PROPERTIES TIMEOUT 15)
-add_executable(softpc-runtime-smoke
-    test/integration/app-softpc/runtime_smoke.c
-    $<TARGET_OBJECTS:softpc-test-machine>)
-target_link_libraries(softpc-runtime-smoke PRIVATE softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console x86-ibmpc-product-keyboard)
-target_include_directories(softpc-runtime-smoke PRIVATE src/app-softpc/product)
-add_test(NAME "integration/app-softpc/runtime_smoke" COMMAND softpc-runtime-smoke)
-add_executable(softpc-runtime-restart-boot-smoke
-    test/integration/app-softpc/runtime_restart_boot_smoke.c
-    $<TARGET_OBJECTS:softpc-test-machine>)
-target_link_libraries(softpc-runtime-restart-boot-smoke PRIVATE
+softpc_test_suite(softpc-runtime-tests integration/app-softpc
+    runtime_smoke runtime_restart_boot_smoke runtime_input_continuation_smoke)
+target_sources(softpc-runtime-tests PRIVATE $<TARGET_OBJECTS:softpc-test-machine>)
+target_link_libraries(softpc-runtime-tests PRIVATE
     softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console x86-ibmpc-product-keyboard)
-target_include_directories(softpc-runtime-restart-boot-smoke PRIVATE src/app-softpc/product)
-target_compile_definitions(softpc-runtime-restart-boot-smoke PRIVATE
+target_include_directories(softpc-runtime-tests PRIVATE src/app-softpc/product)
+set_property(SOURCE test/integration/app-softpc/runtime_restart_boot_smoke.c APPEND PROPERTY COMPILE_DEFINITIONS
     SOFTPC_TEST_RESTART_BOOT_IMAGE="${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img")
-add_test(NAME "integration/app-softpc/runtime_restart_boot_smoke"
-    COMMAND softpc-runtime-restart-boot-smoke)
 set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERTIES
     LABELS "integration")
 # This test drives a live guest through Windows UI transitions with bounded
 # real-time waits. Reserve the requested parallel capacity instead of making
 # those waits depend on unrelated CPU-heavy test processes.
 set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERTIES PROCESSORS 8)
-add_executable(softpc-runtime-input-continuation-smoke
-    test/integration/app-softpc/runtime_input_continuation_smoke.c
-    $<TARGET_OBJECTS:softpc-test-machine>)
-target_link_libraries(softpc-runtime-input-continuation-smoke PRIVATE
-    softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console x86-ibmpc-product-keyboard)
-target_include_directories(softpc-runtime-input-continuation-smoke PRIVATE src/app-softpc/product)
-add_test(NAME "integration/app-softpc/runtime_input_continuation_smoke"
-    COMMAND softpc-runtime-input-continuation-smoke)
 add_executable(softpc-command-provider-smoke test/integration/app-softpc/command_provider_smoke.c
     src/app-softpc/product/extensions.c src/app-softpc/product/config.c)
 target_link_libraries(softpc-command-provider-smoke PRIVATE softpc-vm x86-debug-product emulator-session emulator-machine x86-ibmpc-product-command x86-ibmpc-product-keyboard)
@@ -732,38 +692,21 @@ set_tests_properties("checks/inward_component_boundaries/selftest" PROPERTIES LA
 # Smoke tests intentionally use assert() for both the operation and its
 # postcondition.  Keep those checks live even when validating an optimized
 # machine library; production targets retain their normal Release NDEBUG.
-set(SOFTPC_TEST_TARGETS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
-    softpc-bit-index-smoke softpc-bit-index-spc386-smoke
-    softpc-x87-page-smoke softpc-x87-page-spc386-smoke
-    softpc-x87-span-smoke softpc-x87-span-spc386-smoke softpc-chain2-rule-smoke softpc-host-environment-smoke softpc-gdp-state-smoke
+set(SOFTPC_TEST_TARGETS softpc-machine-tests softpc-runtime-tests ${cpu_tests}
+    softpc-tss-debug-smoke
+    softpc-chain2-rule-smoke softpc-host-environment-smoke softpc-gdp-state-smoke
     softpc-bios-access-smoke softpc-cpu-profile-smoke
-    softpc-cpu-profile-spc386-smoke softpc-bios-access-spc386-smoke softpc-machine-spc386-smoke
-    softpc-pit-smoke
     softpc-media-snapshot-smoke
-    softpc-machine-smoke
-    softpc-dual-media-smoke
-    softpc-partition-image-smoke
-    softpc-irq-smoke softpc-irq-spc386-smoke softpc-pit-spc386-smoke
-    softpc-fdc-smoke
-    softpc-printer-smoke
     softpc-parallel-failure-smoke
     softpc-sound-smoke
     softpc-audio-lifecycle-smoke
-    softpc-serial-smoke
-    softpc-mouse-smoke
     softpc-keycode-smoke
-    softpc-vga-frame-smoke softpc-vga-frame-spc386-smoke
+    softpc-vga-frame-smoke
     softpc-text-console-compat-smoke
-    softpc-bop-smoke
     softpc-device-contract-smoke
     softpc-quick-time-smoke
-    softpc-lifecycle-smoke
-    softpc-checkpoint-smoke
     softpc-snapshot-transaction-smoke
     softpc-snapshot-boundary-smoke
-    softpc-runtime-smoke
-    softpc-runtime-restart-boot-smoke
-    softpc-runtime-input-continuation-smoke
 )
 add_executable(softpc-queue-archive-smoke test/app-softpc/softpc.new/base/system/queue_archive_smoke.c)
 target_include_directories(softpc-queue-archive-smoke PRIVATE src src/app-softpc
@@ -937,22 +880,16 @@ target_include_directories(softpc-test-compat-midi PRIVATE src src/app-softpc)
 foreach(kind IN ITEMS pcm midi dsp-midi compat-midi)
     target_link_libraries(softpc-test-${kind} PRIVATE types)
 endforeach()
-foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
-    softpc-bit-index-smoke softpc-bit-index-spc386-smoke
-        softpc-x87-page-smoke softpc-x87-page-spc386-smoke
-        softpc-x87-span-smoke softpc-x87-span-spc386-smoke
-        softpc-bios-access-smoke softpc-cpu-profile-smoke
-        softpc-cpu-profile-spc386-smoke softpc-bios-access-spc386-smoke softpc-machine-spc386-smoke
-        softpc-machine-smoke softpc-dual-media-smoke softpc-sb-fm-smoke
-        softpc-partition-image-smoke softpc-pit-smoke softpc-irq-smoke softpc-irq-spc386-smoke softpc-pit-spc386-smoke
-        softpc-fdc-smoke softpc-printer-smoke
-        softpc-serial-smoke softpc-mouse-smoke softpc-keycode-smoke
-        softpc-vga-frame-smoke softpc-vga-frame-spc386-smoke softpc-chain2-rule-smoke softpc-text-console-compat-smoke softpc-bop-smoke
-        softpc-quick-time-smoke softpc-lifecycle-smoke softpc-checkpoint-smoke
-        softpc-platform-failure-smoke softpc-platform-failure-spc386-smoke softpc-snapshot-transaction-smoke
-        softpc-runtime-smoke softpc-runtime-restart-boot-smoke
-        softpc-runtime-input-continuation-smoke softpc-command-provider-smoke
-        softpc-presentation-shutdown-smoke)
+foreach(target IN ITEMS softpc-machine-tests softpc-runtime-tests ${cpu_tests}
+    softpc-tss-debug-smoke
+    softpc-bios-access-smoke softpc-cpu-profile-smoke
+    softpc-sb-fm-smoke
+    softpc-keycode-smoke
+    softpc-vga-frame-smoke softpc-chain2-rule-smoke softpc-text-console-compat-smoke
+    softpc-quick-time-smoke
+    softpc-platform-failure-smoke softpc-platform-failure-spc386-smoke softpc-snapshot-transaction-smoke
+    softpc-command-provider-smoke
+    softpc-presentation-shutdown-smoke)
     target_sources(${target} PRIVATE $<TARGET_OBJECTS:softpc-test-pcm>
         $<TARGET_OBJECTS:softpc-test-midi>)
 endforeach()

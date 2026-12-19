@@ -7,6 +7,8 @@ const { tests } = JSON.parse(execFileSync(ctest,
 const registered = new Set();
 for (const { name, command } of tests) {
     if (!command || !/^(integration\/)?app-softpc\//.test(name)) continue;
+    if (command[0].endsWith('-tests.exe') && (command.length !== 2 || command[1] !== name))
+        throw new Error('Expected a single exact test selector: ' + name);
     const program = command.find(arg => arg.startsWith('-DPROGRAM='));
     registered.add(normalize(program ? program.slice(10) : command[0]));
 }

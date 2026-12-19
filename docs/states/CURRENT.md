@@ -2,9 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-
-Open task awaiting owner: T106.
+M9 T106 S39 P1 delivered, awaiting owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -63,3 +61,24 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
+
+## M9 T106 S39 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admitted isolated parallel link research and conditional implementation with full delivery. |
+| Objective | Reduce link work after core changes without batching tests. |
+| Non-goals | Product changes, public component changes, fewer checks or shared test processes. |
+| Reference Baseline | fd53f2b9, S38 accepted. |
+| Candidate Proposal | [Test link reuse](../proposals/m9-test-link-reuse.md) |
+| Files And ABI Surface | Root CMake, test runner and registration checks, delivery records and binary. No product ABI change. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Isolated before/after core rebuild and registration comparison, separate processes, product equivalence, global full delivery. |
+| Expected Markers | Fewer links and elapsed seconds, unchanged CTest inventory and isolation, full pass, matching releases and remote. |
+| Asset Needs | Coordinator owns build/t106-s39 including graph, audit, design and lab plus delivery runs. 10 GiB, 30 minutes per job, five minutes idle. Preserve user media and configuration. |
+| Reporting Requirements | Timings, coverage, links, seven quality checks and delivery evidence. |
+| Stop Conditions | Coverage loss, product change, shared case process, no measured benefit or failed verification. |
+| Exit Criteria | Verified full delivery and owner acceptance. |
+| Original Owner Request | 好，准入T106 S39，采用多agent并行预研测试程序链接架构及核心变更增量构建优化，优先研究合并同构测试EXE。先隔离实测，确认有收益且不影响测试覆盖、进程隔离及正式产品性能后实施，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。 |
+| Similar-Issue Sweep | Audit all core-dependent links by CPU, owner, doubles, options, arguments and integration fixtures. |

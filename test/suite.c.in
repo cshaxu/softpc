@@ -1,0 +1,18 @@
+#include <string.h>
+
+@declarations@
+static const struct {
+    const char *name;
+    int (*run)(void);
+} cases[] = {
+@entries@};
+
+int main(int argc, char **argv)
+{
+    if (argc != 2)
+        return 1;
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; ++i)
+        if (strcmp(argv[1], cases[i].name) == 0)
+            return cases[i].run();
+    return 1;
+}
