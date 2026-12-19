@@ -2,9 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-
-Open task awaiting owner: T106.
+M9 T106 S41 P1 research complete, awaiting owner decision. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -67,3 +65,24 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
+
+## M9 T106 S41 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admitted parallel research and isolated measurement only. |
+| Objective | Assess a repeatable sub-minute global full delivery without reducing validation. |
+| Non-goals | No production, test, build, policy, release destination or shared component edits. No implementation or release. |
+| Reference Baseline | ee9f5c6f, accepted S40. |
+| Candidate Proposal | [Qualification budget](../proposals/m9-qualification-budget.md) |
+| Files And ABI Surface | Current packet and research brief only. No ABI impact. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Disposable destination copies, paired global CTest trials, complete identity reconciliation, timing breakdown, risks and controls. |
+| Expected Markers | All classes accounted for. Separate reported stages, process wall time and Git. |
+| Asset Needs | Coordinator owns build/t106-s41 including copies, schedules and logs. 2 GiB, 15 minutes per run and five minutes idle. Keep user assets unchanged. |
+| Reporting Requirements | Timings, constraints, expected savings, limits and recommended experiments. |
+| Stop Conditions | Never change shipped paths, omit cases or claim a diagnostic schedule qualifies for release. |
+| Exit Criteria | Report for owner decision only. |
+| Original Owner Request | 好，收口s40。准入T106 S41，采用多agent并行预研如何让全仓大五件套稳定在60秒以内，先隔离实测，不降低任何有效验证要求，给我完整的优化方案和预期收益，暂不实施。 |
+| Similar-Issue Sweep | Include preflight, two builds, both publications, all test categories, postchecks and handoff overhead. |
