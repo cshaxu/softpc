@@ -579,14 +579,20 @@ phy_r8 IFN1(PHY_ADDR, addr)
 }
 
 
+LOCAL IBOOL
+ram_access IFN2(PHY_ADDR, addr, IU32, size)
+{
+	return (addr & 4095) <= 4096 - size &&
+		addr + (size - 1) < Length_of_M_area && READ_SELF_MOD(addr) == SAS_RAM;
+}
+#line 610
 GLOBAL IU16 
 phy_r16 IFN1(PHY_ADDR, addr)
 {
 	IU16 retVal;
 
 	PHY_ADDR phys = addr & SasWrapMask;
-	if ((phys & 4095) != 4095 && phys + 1 < Length_of_M_area &&
-	    READ_SELF_MOD(phys) == SAS_RAM)
+	if (ram_access(phys, sizeof(IU16)))
 		memcpy(&retVal, c_GetPhyAdd(phys), sizeof(retVal));
 	else
 		retVal = (IU16)phyR(addr, sizeof(IU16), read_pointers.w_read, "word");
@@ -596,13 +602,6 @@ phy_r16 IFN1(PHY_ADDR, addr)
 }
 
 
-LOCAL IBOOL
-ram_dword IFN1(PHY_ADDR, addr)
-{
-	return addr <= Length_of_M_area - sizeof(IU32) &&
-		(addr & 4095) <= 4092 && READ_SELF_MOD(addr) == SAS_RAM;
-}
-#line 621
 GLOBAL IU32 
 phy_r32 IFN1(PHY_ADDR, addr)
 {
@@ -613,7 +612,7 @@ phy_r32 IFN1(PHY_ADDR, addr)
 
 	IU16 low, high;
 	PHY_ADDR phys = addr & SasWrapMask;
-	if (ram_dword(phys)) {
+	if (ram_access(phys, sizeof(IU32))) {
 		IU32 value;
 		memcpy(&value, c_GetPhyAdd(phys), sizeof(value));
 		return value;
@@ -844,6 +843,11 @@ phy_w16 IFN2(PHY_ADDR, addr, IU16, val)
 	addr &= SasWrapMask;
 	checkAccess(addr);
 
+	if (ram_access(addr, sizeof(IU16))) {
+		memcpy(c_GetPhyAdd(addr), &val, sizeof(val));
+		return;
+	}
+#line 855
 	if ((addr + 1) < Length_of_M_area) {
 		temp_val = readSelfMod(addr, sizeof(IU16));
 
@@ -888,7 +892,7 @@ GLOBAL void
 phy_w32 IFN2(PHY_ADDR, addr, IU32, val)
 {
 	PHY_ADDR phys = addr & SasWrapMask;
-	if (ram_dword(phys)) {
+	if (ram_access(phys, sizeof(IU32))) {
 		memcpy(c_GetPhyAdd(phys), &val, sizeof(val));
 		return;
 	}

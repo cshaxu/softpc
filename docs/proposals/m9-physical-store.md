@@ -168,3 +168,256 @@ isolation reduced preparation costs. Affinity did not remove host
 variation. Repeat orders and thread-cycle measurements exposed unstable
 wins. Prefer them from the first run. The Me menu region requires a
 more reliable marker before using it for future timing decisions.
+
+## P2 shared eligibility
+
+Compare fc048d8a (O) with a single width-aware RAM predicate (C) across
+all four physical operations. The owner authorized this architecture
+change on verified store improvement, unchanged correctness and no
+repeatable macro regression. Keep the existing XP fallback owners.
+
+### Design and proof
+
+S38 P1's conclusion still applies to a standalone WORD patch. P2 instead
+tests a common rule for the four live CCPU operations. Compare builds by
+the same Release object replacement method. The baseline object matches
+the cached one byte for byte. No changes to paging, byte operations,
+devices, ABI, template generation or other repositories.
+
+- C1 checks addr <= length - size first. It speeds up w16, but r32
+  medians rose 8.9 to 17.2 percent across 18 pairs per configuration.
+  The r32 instruction sequence was unchanged apart from call displacements.
+  The function moved by 32 bytes. Do not infer exact causality or force
+  a particular code alignment.
+- C2 first checks that the page offset is at most 4096 minus the width.
+  Then addr + (size - 1) cannot wrap even on the last physical page.
+  Compare that last byte against the exclusive length before querying
+  the type. This works even with length zero. Startup and image parsing
+  require at least 1 MiB and SAS sets its length before ROM setup. C3
+  (page first, then length subtraction) compiled to the same r32 layout
+  as C1 and retained the minimum-length assumption. No C3 performance
+  claim.
+- Callers keep their masks and original fallback addresses. A single
+  page type applies to all bytes. The existing trace and checkAccess
+  stay at their XP sites. The only possible sizes are 2 and 4. GCC folds
+  both constants, inlines eligibility and emits a single word or dword
+  memory operation on the ordinary path. The original fallback still
+  owns cross-page, ROM, video, inaccessible and partial words. No attempt
+  to redefine direct out-of-contract physical writes at UINT32_MAX.
+- Reuse the existing profile fixture. Exercise masks, untouched high
+  memory, offsets 4089 through 4096 with adjacent canaries, byte order,
+  RAM/ROM and inaccessible seams, split linear and physical operations,
+  partial final page and existing nonadjacent linear frames. O, C1 and
+  C2 pass both CPUs. A combined C1 isolated mutant omitting A20 in w16 and
+  bypassing type and page selection failed seven assertions per CPU.
+  Do not attribute each failure to an individual missing condition.
+
+### Isolated operation timing
+
+Two series of 12 alternating O/C2 pairs per CPU in reverse starting
+orders on mask 80h. Warm up 524288 iterations, time 6291456 per operation
+and region. Write and read 4096 positions spaced eight bytes apart from
+30000h and 120001h. Check final values byte by byte and independent
+read sums. Cycles via QueryThreadCycleTime, time via QPC. Positive
+savings use independent medians, win counts are out of 24.
+
+| CPU and case | O ns | C2 ns | % saved | O cycles | C2 cycles | % saved | faster time / cycles |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 386 low w16 | 5.642 | 4.069 | 27.9 | 10.829 | 7.569 | 30.1 | 21 / 23 |
+| 386 low r16 | 4.166 | 3.873 | 7.0 | 7.581 | 7.458 | 1.6 | 18 / 14 |
+| 386 low w32 | 5.058 | 4.603 | 9.0 | 9.565 | 8.994 | 6.0 | 19 / 18 |
+| 386 low r32 | 3.904 | 3.746 | 4.0 | 7.468 | 7.379 | 1.2 | 17 / 16 |
+| 386 high w16 | 6.031 | 4.360 | 27.7 | 11.496 | 8.125 | 29.3 | 21 / 22 |
+| 386 high r16 | 4.004 | 4.222 | -5.4 | 7.594 | 7.766 | -2.3 | 7 / 9 |
+| 386 high w32 | 4.907 | 4.899 | 0.2 | 9.475 | 9.045 | 4.5 | 12 / 15 |
+| 386 high r32 | 3.983 | 3.866 | 2.9 | 7.722 | 7.382 | 4.4 | 15 / 18 |
+| 486 low w16 | 5.844 | 4.242 | 27.4 | 10.988 | 7.856 | 28.5 | 22 / 24 |
+| 486 low r16 | 4.019 | 4.175 | -3.9 | 7.659 | 7.610 | 0.6 | 11 / 13 |
+| 486 low w32 | 4.962 | 4.475 | 9.8 | 9.052 | 8.572 | 5.3 | 17 / 17 |
+| 486 low r32 | 4.097 | 3.770 | 8.0 | 7.614 | 7.162 | 5.9 | 16 / 16 |
+| 486 high w16 | 6.109 | 4.407 | 27.9 | 11.185 | 7.702 | 31.1 | 22 / 23 |
+| 486 high r16 | 4.034 | 3.930 | 2.6 | 7.449 | 6.970 | 6.4 | 13 / 14 |
+| 486 high w32 | 4.905 | 4.337 | 11.6 | 9.281 | 8.343 | 10.1 | 20 / 19 |
+| 486 high r32 | 4.026 | 3.793 | 5.8 | 7.842 | 7.206 | 8.1 | 15 / 15 |
+
+Additional diagnostics on mask 1000h. Compare a separate WORD read
+loop (16,777,216 reads after initializing 4096 locations independently,
+two opposite orders of 12 pairs) with a repeat of the four-operation
+sequence (12 pairs). A positive percentage below means longer duration,
+using median paired changes. These results are layout and workload
+sensitive. In particular the r16 fast instructions in O and C2 match
+except for the displacement to the type miss. Movement of the code
+alone is not proof of a cause.
+
+| CPU and probe | O ns | C2 ns | Paired time % | Paired cycles % | Faster / pairs |
+|---|---:|---:|---:|---:|---:|
+| 386 solo low r16 | 3.1 | 3.567 | 11.3 | 12.72 | 5/24 |
+| 386 solo high r16 | 3.058 | 3.603 | 15.2 | 14.47 | 5/24 |
+| 486 solo low r16 | 2.882 | 3.299 | 10.78 | 10.3 | 8/24 |
+| 486 solo high r16 | 3.039 | 3.111 | 7.82 | 7.94 | 10/24 |
+| 386 mix low w16 | 5.356 | 3.636 | -43.44 | -30.51 | 9/12 |
+| 386 mix low r16 | 3.972 | 3.409 | -19.97 | -15.4 | 9/12 |
+| 386 mix low w32 | 4.955 | 3.418 | -26.7 | -27.46 | 9/12 |
+| 386 mix low r32 | 3.255 | 3.066 | -4.44 | 0.38 | 7/12 |
+| 386 mix high w16 | 4.566 | 3.62 | -28.36 | -27.85 | 11/12 |
+| 386 mix high r16 | 3.499 | 3.402 | 0.28 | -0.94 | 6/12 |
+| 386 mix high w32 | 4.374 | 3.991 | -9.36 | -8.29 | 9/12 |
+| 386 mix high r32 | 3.267 | 3.475 | 16.06 | 10.27 | 5/12 |
+| 486 mix low w16 | 4.975 | 4.032 | -23.6 | -21.61 | 9/12 |
+| 486 mix low r16 | 3.416 | 3.337 | 7.61 | 10.84 | 5/12 |
+| 486 mix low w32 | 4.395 | 3.342 | -16.07 | -8.45 | 10/12 |
+| 486 mix low r32 | 3.398 | 3.208 | -10.32 | -4.78 | 8/12 |
+| 486 mix high w16 | 5.452 | 3.894 | -27.39 | -26.48 | 10/12 |
+| 486 mix high r16 | 3.887 | 3.519 | -5.49 | -5.66 | 8/12 |
+| 486 mix high w32 | 4.555 | 4.49 | -1.06 | 4.14 | 7/12 |
+| 486 mix high r32 | 3.318 | 3.767 | 10.49 | 8.62 | 4/12 |
+
+### Guest comparisons for C2
+
+Times below in ms, except Mcy rows in millions of executor cycles.
+Medians of each arm are shown separately. Paired change is the median
+of 100 times (C2 / O - 1). Positive means slower. Faster counts include
+strict improvements only. O and C2 use the same firmware, new processes
+and fresh overlays. Data are paired by round. These samples test for
+repeatable regressions and do not establish statistical equivalence.
+
+- Work runs the DOS copy, transfer with verification, fill and SETUP.TXT
+  scroll described above in sequence, then WIN. Two rounds of six pairs
+  with reversed starting order (mask 100h). Stage checks use E9h in an
+  isolated harness. Windows startup uses GetTickCount64 to Program Manager.
+- Cold starts use the unmodified installed image without the E9h hook,
+  mask 80h, eight alternating pairs, 300 ms prompt settling time excluded.
+- Copy10 amplifies the short COPY interval with ten distinct destinations
+  and verifies the final copy with a single transfer pass. Six pairs and
+  a separate eight-pair run without other experiment jobs, mask 1000h.
+- Win95 and Me on SPC486 use six alternating pairs each on mask 400h.
+  Restore covers loading snapshot state before resume. Win95 menu is
+  the sum of three Ctrl+Esc and Esc pairs to matching region hashes,
+  4 ms polls, excluding a 650 ms warm-up and 135 ms gaps. Me compares
+  only the initial desktop region, potentially already available.
+  No Me menu or broader desktop responsiveness claim.
+
+| CPU or guest | Work | O | C2 | Paired % | Faster / pairs |
+|---|---|---:|---:|---:|---:|
+| 486 | Work COPY | 86.268 | 87.916 | 4.64 | 5/12 |
+| 486 | Work transfer | 1084.708 | 1077.633 | 0.5 | 5/12 |
+| 486 | Work fill | 206.873 | 197.73 | -0.34 | 7/12 |
+| 486 | Work scroll | 484.236 | 470.823 | 0.14 | 6/12 |
+| 486 | Work COPY-cyc | 166.95 | 167.154 | 2.63 | 5/12 |
+| 486 | Work transfer-cyc | 2050.182 | 2037.932 | -0.45 | 6/12 |
+| 486 | Work fill-cyc | 397.663 | 371.995 | -1.78 | 7/12 |
+| 486 | Work scroll-cyc | 909.1 | 872.284 | 1.56 | 5/12 |
+| 486 | Work WIN | 1133.0 | 1211.0 | 1.99 | 4/12 |
+| 386 | Work COPY | 78.059 | 86.369 | 8.21 | 4/12 |
+| 386 | Work transfer | 1104.786 | 1072.233 | -3.73 | 7/12 |
+| 386 | Work fill | 202.399 | 195.268 | -1.71 | 6/12 |
+| 386 | Work scroll | 482.005 | 459.571 | -6.87 | 8/12 |
+| 386 | Work COPY-cyc | 151.925 | 166.38 | 7.45 | 3/12 |
+| 386 | Work transfer-cyc | 2055.09 | 2010.137 | -2.02 | 8/12 |
+| 386 | Work fill-cyc | 389.354 | 381.448 | -3.89 | 7/12 |
+| 386 | Work scroll-cyc | 909.245 | 868.097 | -6.28 | 8/12 |
+| 386 | Work WIN | 1171.5 | 1218.5 | 4.16 | 4/12 |
+| 386 | Cold DOS | 2250.0 | 2235.0 | -0.02 | 4/8 |
+| 386 | Cold WIN | 1296.5 | 1250.0 | -1.28 | 5/8 |
+| 486 | Cold DOS | 2242.5 | 2258.0 | 0.36 | 3/8 |
+| 486 | Cold WIN | 1297.0 | 1234.5 | 0.6 | 3/8 |
+| 386 | Copy10 1 ms | 176.639 | 182.522 | 0.8 | 3/6 |
+| 386 | Copy10 1 Mcy | 329.384 | 334.409 | 2.28 | 3/6 |
+| 486 | Copy10 1 ms | 172.229 | 176.133 | 5.25 | 2/6 |
+| 486 | Copy10 1 Mcy | 320.698 | 327.019 | 0.55 | 3/6 |
+| 386 | Copy10 2 ms | 182.05 | 175.007 | -1.27 | 5/8 |
+| 386 | Copy10 2 Mcy | 348.811 | 334.972 | -0.99 | 6/8 |
+| 486 | Copy10 2 ms | 192.587 | 185.719 | -9.71 | 6/8 |
+| 486 | Copy10 2 Mcy | 364.065 | 351.767 | -3.38 | 6/8 |
+| 95 | Win restore | 934.771 | 938.888 | 0.65 | 2/6 |
+| 95 | Win menu (95) or frame (Me) | 1073.307 | 1110.757 | -0.22 | 3/6 |
+| me | Win restore | 1907.504 | 1938.863 | 1.53 | 2/6 |
+| me | Win menu (95) or frame (Me) | 1.862 | 0.643 | -51.14 | 5/6 |
+
+| Paired timings | O | C2 |
+|---|---|---|
+| 486 Work COPY | 92.88 73.11 86.26 70.36 69.08 58.81 100.92 92.36 86.27 76.83 95.52 91.0 | 84.21 63.48 91.11 79.4 90.55 56.87 104.61 61.42 93.9 107.16 85.28 106.34 |
+| 486 Work transfer | 967.26 908.89 1206.66 1035.73 969.47 1091.28 1118.02 1070.05 1078.13 1139.57 1127.05 1237.86 | 900.33 963.92 1237.12 1056.41 1176.98 1099.14 1144.96 814.15 979.38 1098.85 1052.02 1241.21 |
+| 486 Work fill | 192.73 155.24 226.02 217.65 198.92 202.54 238.48 208.59 154.37 244.91 229.86 205.15 | 170.18 187.33 244.18 186.53 212.76 202.33 221.27 162.12 162.13 193.13 228.52 221.79 |
+| 486 Work scroll | 355.53 399.32 503.03 519.41 485.68 508.72 528.07 404.55 424.64 418.76 489.35 482.79 | 422.28 400.84 502.52 419.19 519.84 473.58 471.58 362.43 478.41 470.06 467.62 589.66 |
+| 486 Work WIN | 985.0 1219.0 1360.0 1094.0 1125.0 1078.0 1219.0 984.0 1141.0 1235.0 1125.0 1203.0 | 1109.0 1203.0 1219.0 1125.0 1219.0 1110.0 1235.0 985.0 1125.0 1234.0 1219.0 1235.0 |
+| 386 Work COPY | 59.04 87.75 76.05 65.76 77.23 86.64 86.02 63.48 78.89 60.35 104.88 91.95 | 66.42 109.77 77.08 78.58 81.12 78.4 95.81 59.04 105.03 93.95 94.04 91.62 |
+| 386 Work transfer | 929.87 1141.22 1164.59 1047.98 1095.46 1177.3 1038.83 890.65 1058.01 1114.11 1249.79 1159.48 | 860.52 1054.5 1024.42 1067.9 1118.08 1129.04 1156.24 1043.25 1167.05 1076.56 1189.12 992.86 |
+| 386 Work fill | 170.73 191.36 201.66 143.46 213.77 220.37 203.14 156.38 201.5 204.91 243.83 232.62 | 139.1 218.26 188.09 195.66 219.45 194.87 152.3 169.32 226.61 192.47 278.16 203.04 |
+| 386 Work scroll | 418.61 419.63 472.98 538.97 433.95 515.24 491.03 369.8 442.7 502.59 564.44 527.89 | 369.63 365.93 454.32 473.26 512.2 464.82 473.54 403.4 515.53 428.16 573.4 434.12 |
+| 386 Work WIN | 1015.0 1109.0 1000.0 984.0 1125.0 1218.0 1234.0 969.0 1234.0 1250.0 1328.0 1235.0 | 1234.0 1188.0 1094.0 1235.0 1235.0 1218.0 1219.0 1109.0 1110.0 1235.0 1344.0 1110.0 |
+| 386 Cold DOS | 2281.0 2250.0 2235.0 2266.0 2250.0 2235.0 2219.0 2250.0 | 2234.0 2235.0 2234.0 2281.0 2234.0 2297.0 2235.0 2250.0 |
+| 386 Cold WIN | 1219.0 1312.0 1438.0 1281.0 1234.0 1203.0 1469.0 1313.0 | 1203.0 1250.0 1328.0 1312.0 1250.0 1188.0 1016.0 1657.0 |
+| 486 Cold DOS | 2250.0 2250.0 2234.0 2235.0 2234.0 2235.0 2266.0 2297.0 | 2297.0 2250.0 2266.0 2281.0 2250.0 2219.0 2235.0 2281.0 |
+| 486 Cold WIN | 1328.0 1344.0 1344.0 1203.0 1093.0 1141.0 1453.0 1266.0 | 1390.0 1360.0 1125.0 1297.0 1110.0 1141.0 1219.0 1250.0 |
+| 386 Copy10 1 ms | 169.74 194.91 183.54 167.92 206.26 155.69 | 189.75 178.46 176.51 177.03 186.59 188.86 |
+| 386 Copy10 1 Mcy | 335.16 376.02 344.2 323.61 309.64 305.79 | 333.14 335.53 333.29 341.95 325.64 369.11 |
+| 486 Copy10 1 ms | 174.75 136.01 212.85 169.71 142.7 182.79 | 183.51 190.35 168.75 147.76 158.01 192.81 |
+| 486 Copy10 1 Mcy | 336.57 267.66 385.86 304.83 271.49 355.15 | 362.33 351.33 328.19 284.82 312.35 325.84 |
+| 386 Copy10 2 ms | 176.59 189.91 193.33 179.74 166.62 184.36 178.47 210.97 | 185.24 167.69 198.45 187.32 165.36 181.06 165.87 168.95 |
+| 386 Copy10 2 Mcy | 342.01 358.87 360.8 351.7 329.34 343.31 345.92 371.86 | 345.05 329.28 356.46 361.32 327.09 340.67 328.52 327.11 |
+| 486 Copy10 2 ms | 194.24 224.74 187.67 210.31 186.26 168.62 198.63 190.93 | 183.67 189.25 163.85 196.16 145.88 187.77 172.09 199.43 |
+| 486 Copy10 2 Mcy | 365.4 367.98 366.99 362.73 358.83 327.77 380.59 354.7 | 354.02 360.74 323.19 349.51 289.62 371.11 335.43 356.68 |
+| 95 Win restore | 987.03 971.22 919.21 929.89 917.49 939.65 | 939.25 975.71 907.72 937.61 938.53 974.55 |
+| 95 Win menu (95) or frame (Me) | 1060.07 1076.0 1056.32 1168.15 1070.62 1266.82 | 1086.3 1130.01 1025.57 1091.5 1186.76 1147.59 |
+| me Win restore | 1955.77 1893.98 1850.02 1921.03 1892.12 1961.39 | 1955.68 1906.05 1939.87 1896.25 1937.85 2043.32 |
+| me Win menu (95) or frame (Me) | 0.79 2.9 9.21 7.25 0.83 0.69 | 1.35 0.59 0.66 0.65 0.64 0.62 |
+
+### Decision and change accounting
+
+Adopt C2 under the P2 criteria. The 24-pair sequence reduced w16 time
+by 27.4 to 27.9 percent. Each combination also improves on the second
+affinity in mixed tests. No uniform improvement for other widths.
+Specifically, solo r16 was slower on mask 1000h. Repeating it on 80h
+for 12 pairs gave changes in independent medians ranging from 2.9
+percent faster to 2.4 percent slower. Keep the adverse samples visible.
+No instruction padding, alternate implementation or forced inline.
+
+Single COPY was slower by paired medians of 8.21 and 4.64 percent
+(386 and 486). Amplifying the work to ten copies yielded 8/14 faster
+pairs on each profile with paired changes of -1.27 and -6.08 percent.
+The first six SPC386 WIN starts following DOS work were slower in
+all six pairs. Reversal gave four faster starts in six. Fresh cold
+starts without timing hooks were 1.28 percent faster on SPC386 and
+0.60 percent slower on SPC486 by paired median. Win95 menu split 3/6,
+paired change -0.22 percent. No repeatable macro regression was
+confirmed. This is not a guarantee of equal performance for all guests.
+
+XP a2f6d7c93, blob 57aa76d5ef8fcdecee960896caac3cea4420c9c2.
+Move the existing six-line predicate from before XP 621 to before
+610. Replace the two-line inline condition at XP 615 with one call,
+update both DWORD calls, insert four effective WORD store lines
+before 855. Check diagnostic resets to 610, 616, 630, 855 and 898.
+Audit-MirrorDiff shows only ccpusas4.c changed in 479 selected paths.
+File U0 19 to 20, U3 17 to 18, +85/-36 to +88/-36. Selected totals
+657 to 658 U0, 467 to 468 U3, +2562/-2498 to +2565/-2498.
+Excluding the same six disconnected deletions (967 lines) gives
+651 to 652 effective sites, +2562/-1531 to +2565/-1531, 4093 to
+4096 lines. Relative to the S37 peer comparison the WORD read now
+uses the shared predicate rather than the prior literal test.
+
+Git numstat against fc048d8a counts ccpusas4.c +15/-11 and
+cpu_profile_smoke.c +31/-4. One local helper remains. Counting
+short-circuit conditions, the predicate stays at 4, r16 drops from
+4 to 2 and w16 gains 1. Both DWORD functions stay unchanged in
+complexity. Total production complexity falls by 1. No test branches,
+new targets or dependencies added. The CPU profile fixture reuses
+the existing offset loop. Retain XP dispatch for every miss. All
+eligibility decisions have one source.
+
+### P2 qualification
+
+On fc048d8a use delivery full from app-softpc. Unchanged inner owners
+and 125 tests are excluded. All 68 units, 12 integrations (including
+desktop and native audio) and 20 global checks passed. CMake 4.4.1
+configure, cached build, timestamp rebuild, dual publication and test
+seconds were 4.064, 44.87, 4.37, 7.298, 46.607. GCC reported the LTRANS cache locking
+warning during linking. Completed binaries and tests verified. The
+formal SAS object matches isolated C2 byte for byte. Both releases
+have SHA-256 01301c263ae39bcb30799739c336ccaff0a1c30baf987078ceffbe3b95391c49.
+
+Reusing the two CPU archives kept most experiments local. Parallel
+workers split boundary, guest and micro checks. Opposite orders, a
+hook-free cold start and a separate copy-only timing run were necessary
+to check apparent regressions on a shared host. Keep paired timing
+and thread cycles together in future work.

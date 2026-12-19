@@ -243,16 +243,24 @@ static void tlb_archive_slots(softpc_machine *machine)
 extern IU8 phy_r8(IU32 address);
 extern IU16 phy_r16(IU32 address);
 extern IU32 phy_r32(IU32 address);
+extern void phy_w16(IU32 address, IU16 value);
 extern void phy_w32(IU32 address, IU32 value);
+extern void c_sas_storew(IU32 address, IU16 value);
 
-static void physical_word_reads(void)
+static void physical_ram_access(void)
 {
     IU8 *ram = c_GetPhyAdd(0x17000);
-    *c_GetPhyAdd(0x117081) = 0;
+    IU8 *high = c_GetPhyAdd(0x117081);
+    lib_memory_set(high, 0, 4);
     sas_enable_20_bit_wrapping();
     ram[0x81] = 0xe1;
     ram[0x82] = 0x7b;
     CHECK(phy_r16(0x117081) == 0x7be1);
+    phy_w16(0x117081, 0xa2d5);
+    CHECK(ram[0x81] == 0xd5 && ram[0x82] == 0xa2 && high[0] == 0);
+    phy_w32(0x117081, 0x3412beefu);
+    CHECK(ram[0x81] == 0xef && ram[0x84] == 0x34 && high[0] == 0);
+    CHECK(phy_r32(0x117081) == 0x3412beefu);
     sas_disable_20_bit_wrapping();
 
     for (unsigned i = 4089; i <= 4096; ++i) {
@@ -262,6 +270,13 @@ static void physical_word_reads(void)
         CHECK(phy_r16(0x17000 + i) == value);
         ram[i + 1] ^= 1;
         CHECK(phy_r16(0x17000 + i) == (value ^ 0x100));
+        ram[i - 1] = ram[i + 2] = ram[i + 4] = 0x42;
+        phy_w16(0x17000 + i, 0x72a1);
+        CHECK(ram[i - 1] == 0x42 && ram[i] == 0xa1 && ram[i + 1] == 0x72 && ram[i + 2] == 0x42);
+        phy_w32(0x17000 + i, 0x159e03c4u);
+        CHECK(ram[i - 1] == 0x42 && ram[i] == 0xc4 && ram[i + 1] == 3 &&
+            ram[i + 2] == 0x9e && ram[i + 3] == 0x15 && ram[i + 4] == 0x42);
+        CHECK(phy_r32(0x17000 + i) == 0x159e03c4u);
     }
     ram[4095] = 0xab;
     ram[4096] = 0x77;
@@ -270,8 +285,17 @@ static void physical_word_reads(void)
     sas_connect_memory(0x18000, 0x18fff, SAS_ROM);
     CHECK(phy_r16(0x17fff) == 0x77ab);
     CHECK(phy_r16(0x18001) == 0x6655);
+    phy_w16(0x18001, 0xaabb);
+    c_sas_storew(0x17fff, 0xccde);
+    CHECK(ram[4095] == 0xde && ram[4096] == 0x77 && ram[4097] == 0x55 && ram[4098] == 0x66);
+    phy_w32(0x17ffe, 0xaabb1234u);
+    CHECK(phy_r32(0x17ffe) == 0x55771234u);
     sas_connect_memory(0x18000, 0x18fff, SAS_INACCESSIBLE);
-    CHECK(phy_r16(0x17fff) == 0xffab);
+    phy_w16(0x18000, 0x1122);
+    phy_w32(0x18000, 0xccddeeffu);
+    CHECK(ram[4096] == 0x77 && ram[4097] == 0x55);
+    CHECK(phy_r32(0x17ffe) == 0xffff1234u);
+    CHECK(phy_r16(0x17fff) == 0xff12);
     CHECK(phy_r16(0x18000) == 0xffff);
     sas_connect_memory(0x18000, 0x18fff, SAS_RAM);
 }
@@ -281,7 +305,7 @@ static void physical_ram_tail(softpc_machine *machine)
     lib_u8 data[16], actual[16];
     lib_u32 length = softpc_machine_memory_bytes(machine);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    physical_word_reads();
+    physical_ram_access();
     for (unsigned i = 0; i < sizeof(data); ++i) data[i] = 0x31u + i * 7u;
     assert(softpc_machine_write_physical(machine, length - sizeof(data),
         data, sizeof(data)) == SOFTPC_MACHINE_OK);
@@ -298,6 +322,9 @@ static void physical_ram_tail(softpc_machine *machine)
             width == 2 ? phy_r16(address) : phy_r32(address);
         CHECK(value == expected);
     }
+    phy_w16(length - 2, 0xee12);
+    phy_w16(length - 1, 0x2345);
+    CHECK(phy_r16(length - 2) == 0xee12);
     phy_w32(length - 4, 0x44332211u);
     CHECK(phy_r16(length - 4) == 0x2211 && phy_r16(length - 2) == 0x4433);
     phy_w32(length - 3, 0x88776655u);

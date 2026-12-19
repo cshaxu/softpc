@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S38 P1 delivered, awaiting owner acceptance. T106 remains open.
+M9 T106 S38 P2 delivered, awaiting owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -18,7 +18,7 @@ M9 T106 S38 P1 delivered, awaiting owner acceptance. T106 remains open.
 
 [S30](../history/M9-T106-S30-daily-qualification.md) accepted and closed at d697b936.
 
-Shared components are frozen again after S34 verifier work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 had 650 sites and 4086 lines. S37 P1 has 651 sites and 4093 lines.
+Shared components are frozen again after S34 verifier work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 had 650 sites and 4086 lines. S37 P1 had 651 sites and 4093 lines. S38 P2 has 652 sites and 4096 lines.
 
 [S31](../history/M9-T106-S31-unit-ownership.md) accepted and closed at 019bbd31.
 
@@ -65,18 +65,18 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved isolated parallel comparisons and conditional implementation. |
-| Objective | Reduce ordinary physical WORD store cost where guest work benefits. |
-| Non-goals | No other width, read, device, shared component or host changes. |
-| Reference Baseline | b78cdb37, XP a2f6d7c93. |
+| Admission And Approval | P1 delivered. Owner approved parallel isolated P2 and conditional adoption. |
+| Objective | Unify physical WORD and DWORD load/store eligibility in the existing RAM helper. |
+| Non-goals | No byte, device, shared component, host or ABI changes. |
+| Reference Baseline | P2 fc048d8a, XP a2f6d7c93. |
 | Candidate Proposal | [Physical WORD stores](../proposals/m9-physical-store.md) |
 | Files And ABI Surface | App SAS ccpusas4.c and CPU profile fixture, unchanged ABI. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Compare O/A/B in isolation, both CPU profiles, micro and guest, app-softpc full and all gates. |
+| Verification | Compare O/C in isolation, both CPU profiles, micro and guest, app-softpc full and all gates. |
 | Expected Markers | Verified output, paired timings, XP delta and two matching releases. |
-| Asset Needs | Coordinator owns build/t106-s38 subjobs, disposable copies and delivery runs, 8 GiB total, 30 minutes per job, 5 minutes idle. |
+| Asset Needs | Coordinator owns build/t106-s38p2 subjobs, disposable copies and delivery runs, 8 GiB total, 30 minutes per job, 5 minutes idle. |
 | Reporting Requirements | Results, samples, tradeoffs, changed paths, release identity and review. |
-| Stop Conditions | Retain XP on inconclusive guest benefit or incorrect semantics. |
+| Stop Conditions | Require micro improvement, no reproducible guest regression and unchanged correctness. |
 | Exit Criteria | Evidence, large delivery, reviewed push and owner acceptance. |
-| Original Owner Request | 好，准入T106 S38，采用多agent并行预研方案A和B，先隔离实测，确认有真实客体性能收益且不影响正确性后再实施。保持架构统一、代码极简、圈复杂度最低，尽量减少XP镜像diff，老规矩大五件套。 |
+| Original Owner Request | 好，准入T106 S38，采用多agent并行预研方案A和B，先隔离实测，确认有真实客体性能收益且不影响正确性后再实施。保持架构统一、代码极简、圈复杂度最低，尽量减少XP镜像diff，老规矩大五件套。P2 好，批准S38追加P2，采用多agent并行预研方案C，统一WORD和DWORD读写四条路径。先隔离实测，确认微观性能收益、宏观性能无退化且不影响正确性后实施，保持架构统一、代码极简、圈复杂度最低，尽量减少XP镜像diff，老规矩大五件套。 |
 | Similar-Issue Sweep | Check neighboring DWORD fallback, physical, linear and special memory paths. |
