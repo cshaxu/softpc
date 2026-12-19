@@ -92,3 +92,9 @@ profiles, desktop and native audio. Configure 3.582 s, cached builds
 11.220 and 4.076 s, publish 5.010 s, test stage 52.653 s. Both destinations
 verified SHA-256 8fb5c33133f855ea975d1211c639cdfcc19ecb5fcff54e1f4f0a6f61e0f19aff
 and retained their INIs.
+
+## Closure
+
+The owner accepted T106 S35 P1 at b12d539e. Both test optimizations
+passed full qualification. Remote identity and cleanup were verified.
+T106 remains open.
