@@ -195,3 +195,10 @@ The reductions concern invalidated work, not an unchanged daily run.
 Parallel experiments and a single integration owner avoided concurrent
 builds on the same tree. The isolated full replay revealed the cost of
 forced cache invalidation, so prefer focused probes before full delivery.
+
+## Closure
+
+The owner accepted T106 S36 through P5 at b1bf79e7. P2 through P5 each
+passed all 225 checks and tests. The final graph has 523 compile edges
+for 478 paths. Both releases and the remote branch were verified.
+T106 remains open.

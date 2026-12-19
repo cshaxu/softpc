@@ -2,7 +2,9 @@
 
 ## Current Work
 
-M9 T106 S36 P5 delivered, awaiting owner acceptance. T106 remains open.
+No implementation subtask is active.
+
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
@@ -30,6 +32,8 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 
 [S35](../history/M9-T106-S35-restart-template-timing.md) accepted and closed at b12d539e.
 
+[S36](../history/M9-T106-S36-build-reuse.md) accepted and closed through b1bf79e7.
+
 ## Recent M9 Closures
 
 | Task | Closure |
@@ -55,24 +59,3 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
-
-## M9 T106 S36 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted P1 and authorized P2 through P5 in sequence with parallel isolated trials and full delivery. |
-| Objective | Build reuse investigation |
-| Non-goals | No runtime, mirror or public source changes. No coverage cuts. |
-| Reference Baseline | 5afc8de0 |
-| Candidate Proposal | [Build reuse investigation](../proposals/m9-build-reuse.md) |
-| Files And ABI Surface | Root CMake graph and supporting checks, no ABI changes. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Measure in isolation before adoption, compare actual consumer sets and run global full delivery on adopted changes. |
-| Expected Markers | Exact source groups and link consumers with measured reuse evidence. |
-| Asset Needs | Coordinator owns build/t106-s36, 4 GiB budget, 20 minutes per job and five minutes idle. |
-| Reporting Requirements | File counts, causes, timing limits and optimization priorities. |
-| Stop Conditions | Stop on stale graph or user asset mutation. |
-| Exit Criteria | Resolve P2 firmware, P3 profiles, P4 fixtures and P5 linking with measurements, push and await acceptance. |
-| Original Owner Request | 准入一个新S任务，调研 全量构建过程中，哪些代码文件被重复编译和链接，如何优化？ |
-| Similar-Issue Sweep | Include resource objects, generated C, CPU profiles, test fixtures and final links. |
