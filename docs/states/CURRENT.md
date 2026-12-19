@@ -2,9 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-
-Open task awaiting owner: T106.
+M9 T106 S36 P1 delivered, awaiting owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -57,3 +55,24 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
+
+## M9 T106 S36 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner requested investigation of repeated compile and link work in a full build. |
+| Objective | Build reuse investigation |
+| Non-goals | No production, test, build rule, release, public component or mirror edits. |
+| Reference Baseline | 5afc8de0 |
+| Candidate Proposal | [Build reuse investigation](../proposals/m9-build-reuse.md) |
+| Files And ABI Surface | Read the full cached Ninja graph and command lines. Documentation only. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
+| Verification | Cross-check compile database, reachable Ninja edges, cached logs and isolated comparisons. |
+| Expected Markers | Exact source groups and link consumers with measured reuse evidence. |
+| Asset Needs | Coordinator owns build/t106-s36, 4 GiB budget, 20 minutes per job and five minutes idle. |
+| Reporting Requirements | File counts, causes, timing limits and optimization priorities. |
+| Stop Conditions | Stop on stale graph or user asset mutation. |
+| Exit Criteria | Deliver investigation and await owner decision. |
+| Original Owner Request | 准入一个新S任务，调研 全量构建过程中，哪些代码文件被重复编译和链接，如何优化？ |
+| Similar-Issue Sweep | Include resource objects, generated C, CPU profiles, test fixtures and final links. |
