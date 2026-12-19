@@ -6,31 +6,47 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const caches = new Set(['.ccache', '.ninja']);
 const windows = process.platform === 'win32';
 
-function directoryEntries(directory) {
-    const names = readdirSync(directory);
-    if (!windows || names.length === 0) {
-        return names.map(name => ({ name, reparse: lstatSync(join(directory, name)).isSymbolicLink() }));
-    }
-    // Select entries without the Windows reparse attribute. An omitted entry
-    // is unsafe even if Node's lstat would classify it as an ordinary file.
-    const result = spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/u', '/c', 'dir /a:-l /b'],
-        { cwd: directory, encoding: 'utf16le', windowsHide: true });
+// Expand paths as data after cmd parsing. Only numeric indices enter the command.
+// A colon cannot be a Windows file name. Require one completed listing per directory.
+function windowsListings(directories) {
+    const env = { ...process.env, DIRCMD: '' };
+    directories.forEach((path, i) => { env['SOFTPC_DIR_' + i] = path; });
+    const command = 'for /l %i in (0,1,' + (directories.length - 1) +
+        ') do @if defined SOFTPC_DIR_%i (dir /a:-l /b "!SOFTPC_DIR_%i!\\*" && echo :)';
+    const result = spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/u', '/e:on', '/v:on', '/c', command],
+        { env, encoding: 'utf16le', windowsHide: true, windowsVerbatimArguments: true,
+            maxBuffer: directories.length * 1024 * 1024 });
     if (result.error) throw result.error;
-    if (result.status !== 0 && result.status !== 1)
-        throw new Error('Cannot check Windows reparse attributes: ' + directory);
-    const plain = new Set(result.status === 0 ? result.stdout.split(/\r?\n/) : []);
-    return names.map(name => ({ name, reparse: !plain.has(name) }));
+    const listings = result.stdout.split(/^:\r?\n/m);
+    if (result.status !== 0 || listings.pop() !== '' || listings.length !== directories.length)
+        throw new Error('Reparse point or unverifiable listing: ' + directories.join(', '));
+    return listings.map(list => new Set(list.split(/\r?\n/)));
 }
 
-function requirePlain(entry, location) {
-    if (entry.reparse) throw new Error('Reparse point or unverifiable entry: ' + location);
+function directoryEntries(...directories) {
+    const groups = directories.map(path => ({ path, names: readdirSync(path) }))
+        .filter(group => group.names.length);
+    const plain = windows && groups.length ? windowsListings(groups.map(group => group.path)) : [];
+    return groups.flatMap(({ path, names }, i) => names.map(name => ({
+        path: join(path, name), name,
+        reparse: windows ? !plain[i].has(name) : lstatSync(join(path, name)).isSymbolicLink()
+    })));
 }
 
-function preflight(location, entry) {
-    requirePlain(entry, location);
-    if (entry.name.toLowerCase() === '.git') throw new Error('Embedded Git data: ' + location);
-    if (!lstatSync(location).isDirectory()) return;
-    for (const child of directoryEntries(location)) preflight(join(location, child.name), child);
+function requirePlain(entry) {
+    if (entry.reparse) throw new Error('Reparse point or unverifiable entry: ' + entry.path);
+}
+
+function preflight(entries) {
+    const children = [];
+    for (const entry of entries) {
+        requirePlain(entry);
+        if (entry.name.toLowerCase() === '.git') throw new Error('Embedded Git data: ' + entry.path);
+        if (lstatSync(entry.path).isDirectory()) children.push(entry.path);
+    }
+    const batch = 64;
+    for (let i = 0; i < children.length; i += batch)
+        preflight(directoryEntries(...children.slice(i, i + batch)));
 }
 
 function parseOptions(args) {
@@ -69,14 +85,14 @@ export function cleanBuild(repository, args, report = console.log) {
     const buildEntry = rootEntries.find(entry => entry.name === 'build') ??
         (windows ? rootEntries.find(entry => entry.name.toLowerCase() === 'build') : undefined);
     if (!buildEntry) return;
-    const build = join(repository, buildEntry.name);
-    requirePlain(buildEntry, build);
+    const build = buildEntry.path;
+    requirePlain(buildEntry);
     const entries = directoryEntries(build);
     const disposable = entries.filter(entry => !caches.has(entry.name.toLowerCase()));
     if (check) {
         if (disposable.length) throw new Error('Disposable build entries remain: ' +
             disposable.map(entry => entry.name).join(', '));
-        for (const entry of entries) requirePlain(entry, join(build, entry.name));
+        for (const entry of entries) requirePlain(entry);
         report('Build closure residue: OK');
         return;
     }
@@ -85,15 +101,13 @@ export function cleanBuild(repository, args, report = console.log) {
         return;
     }
     const targets = selectTargets(disposable, names);
-    const locations = targets.map(entry => {
-        const location = join(build, entry.name);
-        preflight(location, entry);
-        if (entry.name.toLowerCase() === 'output' && lstatSync(location).isDirectory() &&
+    preflight(targets);
+    for (const { name, path: location } of targets) {
+        if (name.toLowerCase() === 'output' && lstatSync(location).isDirectory() &&
             readdirSync(location).some(name => name.toLowerCase() === 'softpc.ini'))
             throw new Error('User configuration must be relocated by its owner: ' + location);
-        return location;
-    });
-    for (const location of locations) {
+    }
+    for (const { path: location } of targets) {
         if (apply) rmSync(location, { recursive: true });
         report((apply ? 'Removed disposable generated work: ' : 'Would remove: ') + location);
     }

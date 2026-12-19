@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S39 P1 delivered, awaiting owner acceptance. T106 remains open.
+M9 T106 S40 P1 delivered, awaiting owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -36,6 +36,8 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 
 [S38](../history/M9-T106-S38-physical-store.md) accepted and closed through 227cf232.
 
+[S39](../history/M9-T106-S39-test-link-reuse.md) accepted and closed at 4344b877.
+
 ## Recent M9 Closures
 
 | Task | Closure |
@@ -62,23 +64,23 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
 
-## M9 T106 S39 Packet
+## M9 T106 S40 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted isolated parallel link research and conditional implementation with full delivery. |
-| Objective | Reduce link work after core changes without batching tests. |
-| Non-goals | Product changes, public component changes, fewer checks or shared test processes. |
-| Reference Baseline | fd53f2b9, S38 accepted. |
-| Candidate Proposal | [Test link reuse](../proposals/m9-test-link-reuse.md) |
-| Files And ABI Surface | Root CMake, test runner and registration checks, delivery records and binary. No product ABI change. |
+| Admission And Approval | Owner approved parallel investigation and conditional implementation with full delivery. |
+| Objective | Reduce per-directory Windows process launches in cleanup without losing safety checks. |
+| Non-goals | No product, cache lifecycle, dependency or CLI changes. |
+| Reference Baseline | 4344b877, S39 accepted. |
+| Candidate Proposal | [Cleanup batching](../proposals/m9-cleanup-batching.md) |
+| Files And ABI Surface | Clean-Build.mjs and its existing selftest, records and release. No ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Isolated before/after core rebuild and registration comparison, separate processes, product equivalence, global full delivery. |
-| Expected Markers | Fewer links and elapsed seconds, unchanged CTest inventory and isolation, full pass, matching releases and remote. |
-| Asset Needs | Coordinator owns build/t106-s39 including graph, audit, design and lab plus delivery runs. 10 GiB, 30 minutes per job, five minutes idle. Preserve user media and configuration. |
-| Reporting Requirements | Timings, coverage, links, seven quality checks and delivery evidence. |
-| Stop Conditions | Coverage loss, product change, shared case process, no measured benefit or failed verification. |
+| Verification | Isolated timing and safety controls before implementation, global full delivery. |
+| Expected Markers | Fewer process launches, lower time, unchanged rejections and full pass. |
+| Asset Needs | Coordinator owns build/t106-s40 and delivery runs. 1 GiB, 20 minutes per job, five minutes idle. Preserve user files and stable caches. |
+| Reporting Requirements | Timings, coverage, process counts, seven quality checks and delivery evidence. |
+| Stop Conditions | Safety regression, no benefit or failed qualification. |
 | Exit Criteria | Verified full delivery and owner acceptance. |
-| Original Owner Request | 好，准入T106 S39，采用多agent并行预研测试程序链接架构及核心变更增量构建优化，优先研究合并同构测试EXE。先隔离实测，确认有收益且不影响测试覆盖、进程隔离及正式产品性能后实施，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。 |
-| Similar-Issue Sweep | Audit all core-dependent links by CPU, owner, doubles, options, arguments and integration fixtures. |
+| Original Owner Request | 好，验收通过，收口S39，准入T106 S40，采用多agent并行预研并优化清理工具逐目录启动进程的问题。先隔离实测，确认有收益且不降低任何安全检查要求后实施，保持架构统一、代码极简、圈复杂度最低，老规矩大五件套。 |
+| Similar-Issue Sweep | Review preview, apply, listing, residue, root, cache, INI, Git, reparse and multi-target paths. |

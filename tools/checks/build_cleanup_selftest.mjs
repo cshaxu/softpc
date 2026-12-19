@@ -11,13 +11,14 @@ const build = join(root, 'build');
 const scratch = join(build, 'scratch with spaces');
 const sentinel = join(build, 'first', 'sentinel');
 const outside = join(root, 'outside');
-const link = join(build, 'second', 'nested', 'link');
+const nested = join(build, 'second', "嵌套 [x] &' %TEMP% !^(a)");
+const link = join(nested, 'link');
 const protectedIni = join(build, 'output', 'softpc.ini');
 const run = (...args) => cleanBuild(root, args, () => {});
 const apply = ['--apply', '--quiescent'];
 
 try {
-    for (const directory of [scratch, outside, join(build, 'first'), join(build, 'second', 'nested'),
+    for (const directory of [scratch, outside, join(build, 'first'), nested,
         join(build, 'output'), join(build, '.ccache'), join(build, '.ninja')]) {
         mkdirSync(directory, { recursive: true });
     }
@@ -32,23 +33,38 @@ try {
     assert.throws(() => run('--check'), /residue|remain/);
     run('first');
     assert.ok(existsSync(sentinel));
-    assert.throws(() => run(...apply, 'output'), /User configuration/);
+    assert.throws(() => run(...apply, 'first', 'output'), /User configuration/);
     assert.ok(existsSync(protectedIni));
 
-    const embeddedGit = join(build, 'second', '.git');
+    assert.ok(existsSync(sentinel));
+    const embeddedGit = join(nested, '.GiT');
     writeFileSync(embeddedGit, 'gitdir: elsewhere');
     assert.throws(() => run(...apply, 'first', 'second'), /Embedded Git/);
     assert.ok(existsSync(sentinel));
     unlinkSync(embeddedGit);
 
     const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+    for (let i = 0; i < 65; ++i) {
+        const sibling = join(build, 'second', 'dir' + i);
+        mkdirSync(sibling);
+        writeFileSync(join(sibling, 'link'), 'ordinary');
+    }
+    writeFileSync(join(nested, 'ordinary'), 'keep');
     symlinkSync(outside, link, linkType);
+    assert.throws(() => run('second'), /Reparse point/);
     assert.throws(() => run(...apply, 'first', 'second'), /Reparse point/);
     assert.ok(existsSync(sentinel));
     assert.ok(existsSync(join(outside, 'keep')));
+    const top = join(build, 'third');
+    symlinkSync(outside, top, linkType);
+    assert.throws(() => run(...apply, 'first', 'third'), /Reparse point/);
+    assert.ok(existsSync(sentinel));
     unlinkSync(link);
     run(...apply, 'first', 'second');
     assert.ok(!existsSync(join(build, 'first')) && !existsSync(join(build, 'second')));
+
+    assert.ok(existsSync(join(outside, 'keep')));
+    unlinkSync(top);
 
     rmSync(protectedIni);
     rmSync(scratch, { recursive: true });
