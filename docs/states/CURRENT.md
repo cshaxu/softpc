@@ -2,7 +2,9 @@
 
 ## Current Work
 
-M9 T106 S38 P2 delivered, awaiting owner acceptance. T106 remains open.
+No implementation subtask is active.
+
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
@@ -34,6 +36,8 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 
 [S37](../history/M9-T106-S37-physical-word.md) closed at 6ef59f75.
 
+[S38](../history/M9-T106-S38-physical-store.md) accepted and closed through 227cf232.
+
 ## Recent M9 Closures
 
 | Task | Closure |
@@ -59,24 +63,3 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
-
-## M9 T106 S38 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | P1 delivered. Owner approved parallel isolated P2 and conditional adoption. |
-| Objective | Unify physical WORD and DWORD load/store eligibility in the existing RAM helper. |
-| Non-goals | No byte, device, shared component, host or ABI changes. |
-| Reference Baseline | P2 fc048d8a, XP a2f6d7c93. |
-| Candidate Proposal | [Physical WORD stores](../proposals/m9-physical-store.md) |
-| Files And ABI Surface | App SAS ccpusas4.c and CPU profile fixture, unchanged ABI. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Compare O/C in isolation, both CPU profiles, micro and guest, app-softpc full and all gates. |
-| Expected Markers | Verified output, paired timings, XP delta and two matching releases. |
-| Asset Needs | Coordinator owns build/t106-s38p2 subjobs, disposable copies and delivery runs, 8 GiB total, 30 minutes per job, 5 minutes idle. |
-| Reporting Requirements | Results, samples, tradeoffs, changed paths, release identity and review. |
-| Stop Conditions | Require micro improvement, no reproducible guest regression and unchanged correctness. |
-| Exit Criteria | Evidence, large delivery, reviewed push and owner acceptance. |
-| Original Owner Request | 好，准入T106 S38，采用多agent并行预研方案A和B，先隔离实测，确认有真实客体性能收益且不影响正确性后再实施。保持架构统一、代码极简、圈复杂度最低，尽量减少XP镜像diff，老规矩大五件套。P2 好，批准S38追加P2，采用多agent并行预研方案C，统一WORD和DWORD读写四条路径。先隔离实测，确认微观性能收益、宏观性能无退化且不影响正确性后实施，保持架构统一、代码极简、圈复杂度最低，尽量减少XP镜像diff，老规矩大五件套。 |
-| Similar-Issue Sweep | Check neighboring DWORD fallback, physical, linear and special memory paths. |

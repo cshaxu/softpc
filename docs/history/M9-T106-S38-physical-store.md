@@ -421,3 +421,11 @@ workers split boundary, guest and micro checks. Opposite orders, a
 hook-free cold start and a separate copy-only timing run were necessary
 to check apparent regressions on a shared host. Keep paired timing
 and thread cycles together in future work.
+
+## Closure
+
+Owner accepted S38 after P1 fc048d8a and P2 227cf232. Review against
+b78cdb37 confirmed the sole production change in ccpusas4.c, the
+expanded CPU profile fixture, reviewed local digest, release and task
+records. P2 supersedes the P1 decision for the unified predicate.
+Verified origin/main at 227cf232 and clean build residue. T106 stays open.
