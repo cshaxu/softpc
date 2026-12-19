@@ -905,12 +905,17 @@ set_tests_properties("integration/app-softpc/presentation_shutdown_smoke" PROPER
 list(APPEND SOFTPC_TEST_TARGETS softpc-presentation-shutdown-smoke)
 list(APPEND SOFTPC_TEST_TARGETS softpc-command-provider-smoke)
 list(APPEND SOFTPC_TEST_TARGETS softpc-x87-layout-smoke)
-# Only the application link repeats for the fresh timestamp.
+# MinGW cannot lock a shared incremental cache across parallel links.
 if(CMAKE_GENERATOR STREQUAL "Ninja" AND CMAKE_C_COMPILER_ID STREQUAL "GNU"
         AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 16)
-    set(cache_dir "${CMAKE_CURRENT_BINARY_DIR}/lto/${CMAKE_C_COMPILER_VERSION}/softpcvm")
-    file(MAKE_DIRECTORY "${cache_dir}")
-    target_link_options(softpcvm PRIVATE "-flto-incremental=${cache_dir}" -flto-incremental-cache-size=8)
+    set(cache_dir "${CMAKE_CURRENT_BINARY_DIR}/lto/${CMAKE_C_COMPILER_VERSION}")
+    foreach(target IN ITEMS softpcvm ${SOFTPC_TEST_TARGETS})
+        file(MAKE_DIRECTORY "${cache_dir}/${target}")
+    endforeach()
+    foreach(machine IN ITEMS softpc-machine softpc-machine-spc386)
+        target_link_options(${machine} INTERFACE
+            "-flto-incremental=${cache_dir}/$<TARGET_PROPERTY:NAME>" -flto-incremental-cache-size=8)
+    endforeach()
 endif()
 # Share only test objects with the same compile contract. The native MIDI
 # test keeps its real sink and never receives a mock.

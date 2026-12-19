@@ -143,9 +143,9 @@ The complete `build/` tree is ignored. Only `build/.ccache/` and
 CMake metadata and Ninja dependency/log state. Optional ccache uses the same
 build tree. Native ccache arguments pin its data and temporary directories
 beneath `.ccache/`, bounded to 5 GB, without starting CMake per object.
-With Ninja and GCC 16 or newer, only the App link refreshed by the
-build timestamp needs an incremental LTO cache under the build tree by compiler
-version and target. MinGW lacks cache file locking. Run one build at
+With Ninja and GCC 16 or newer, each executable linking a machine archive
+uses a separate incremental LTO cache under the build tree by compiler
+version and final target. MinGW lacks cache file locking. Run one build at
 a time per tree. Parallel targets never use the same cache.
 Configure requires Ninja trees below `.ninja/` but does not prescribe
 custom compiler/configuration names.

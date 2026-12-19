@@ -136,3 +136,62 @@ were 1.095 and 6.630 s respectively.
 Global builds took 14.601 and 4.875 s. Both publications verified and
 189 units, 16 integrations and 20 checks passed in 51.546 s. CMake
 +30/-25 with two fewer assertion-selection branches.
+
+## P5 incremental machine links
+
+Keep the existing Ninja/GNU 16 condition. Propagate cache options from
+the two machine archives to each final executable. The launcher keeps
+its own cache. MinGW warns about missing file locking. Directory creation
+precedes linking and each concurrent target has a distinct directory.
+One active build per tree remains mandatory. All 49 machine links and no
+other links received the option out of 158 executables.
+
+Isolated IRQ smoke link times in seconds. Each pair compares the same
+command with PE timestamps disabled and an independent cache of size 8.
+
+| Profile | Cold off/on | Three warm off | Three warm on | Non-LTO fixture edit off/on |
+| --- | --- | --- | --- | --- |
+| SPC486 | 8.660/9.415 | 7.912, 7.802, 7.397 | 2.717, 2.292, 1.720 | 6.110/1.191 |
+| SPC386 | 8.378/9.516 | 7.704, 7.682, 7.281 | 2.857, 2.453, 1.813 | 8.447/4.999 |
+
+All 16 pairs including LTO changes, relink and restore matched in executable
+content. The initial SPC386 edit selected the wrong fixture and was rerun
+with the correct profile. LTO changes caused new entries. No speedup assumed
+for a miss. Removing repeated library arguments changed both comparison
+binaries and gave inconsistent timings, so archive lists remain unchanged.
+
+The first full build with new cache flags took 76.464 s, then 6.386 s.
+Both releases verified against the same timestamp and SHA-256 with unchanged
+INIs. Global full passed 189 units, 16 integrations and 20 checks in
+52.743 s. Rechecked 192 ROM payloads in the final 64 resource consumers.
+
+A separate eight-worker replay of all 48 machine test EXEs used the final
+link commands with PE timestamps disabled and import outputs suppressed.
+With the two incremental options removed it took 72.810 s. With isolated
+copies of the populated target caches it took 27.561 s. All 48 pairs had
+identical SHA-256. This is one off/on sample excluding the launcher and
+cache copy time. The populated caches for 49 targets occupied 24,634,641
+bytes at measurement. Fresh links still pay the cold cost.
+
+## Delivery review
+
+Each technical run included desktop and native audio. Published SHA-256:
+
+| Part | Digest |
+| --- | --- |
+| P2 | dfaed0e09b2fb0431813982652af876133a4520796ff2b2b30dd6fdeae63f16f |
+| P3 | 016b542114f2451c9ce88347259f8e0b03827deac4b031efab82e9cff1b91bd3 |
+| P4 | 383b9169bfd856473ea5a9ab7fcc6ea16ff3b27022b5924d386b6b2923824847 |
+| P5 | b9806966e496b4a9ce6166a413d48cbde733b13b362081adbf1dfbe84fae7983 |
+
+Relative to P1, root CMake +72/-63 and one two-line build-only guard.
+The root script has 19 to 16 if/elseif sites and 20 to 23 foreach sites,
+a flat combined count. Runtime and test cyclomatic complexity, files and
+line counts are unchanged. Source ownership and dependencies remain in
+their original layers. Only root composition and compile policy changed.
+523 commands cover the original 478 paths, with no identical normalized
+commands left. All 45 additional compilations retain distinct flags.
+The reductions concern invalidated work, not an unchanged daily run.
+Parallel experiments and a single integration owner avoided concurrent
+builds on the same tree. The isolated full replay revealed the cost of
+forced cache invalidation, so prefer focused probes before full delivery.
