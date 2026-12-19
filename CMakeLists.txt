@@ -334,13 +334,6 @@ add_test(NAME "app-softpc/product/extensions_smoke" COMMAND softpc-extensions-sm
 set_tests_properties("app-softpc/product/extensions_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 target_include_directories(softpc-config-smoke PRIVATE src)
 target_link_libraries(softpc-config-smoke PRIVATE types base)
-foreach(config_test IN ITEMS softpc-config-smoke softpc-extensions-smoke)
-    if(MSVC)
-        target_compile_options(${config_test} PRIVATE /UNDEBUG)
-    else()
-        target_compile_options(${config_test} PRIVATE -UNDEBUG)
-    endif()
-endforeach()
 add_test(NAME "app-softpc/product/config_smoke" COMMAND softpc-config-smoke)
 set_tests_properties("app-softpc/product/config_smoke" PROPERTIES LABELS "unit")
 target_link_libraries(softpc-machine-smoke PRIVATE softpc-vm)
@@ -538,7 +531,7 @@ foreach(target IN ITEMS softpc-cpu-profile-smoke softpc-cpu-profile-spc386-smoke
     target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=OUT8)
 endforeach()
 foreach(target IN ITEMS softpc-bios-access-smoke softpc-bios-access-spc386-smoke softpc-chain2-rule-smoke)
-    target_sources(${target} PRIVATE test/app-softpc/machine/mirror_driver.c)
+    target_sources(${target} PRIVATE $<TARGET_OBJECTS:softpc-test-mirror-driver>)
 endforeach()
 add_executable(softpc-device-contract-smoke
     test/app-softpc/machine/device_contract_smoke.c)
@@ -586,7 +579,7 @@ target_include_directories(softpc-checkpoint-smoke PRIVATE
 add_test(NAME "app-softpc/machine/checkpoint_smoke" COMMAND softpc-checkpoint-smoke)
 set_tests_properties("app-softpc/machine/checkpoint_smoke" PROPERTIES TIMEOUT 15)
 add_executable(softpc-snapshot-transaction-smoke
-    test/integration/app-softpc/machine_fixture.c
+    $<TARGET_OBJECTS:softpc-test-machine>
     test/integration/app-softpc/snapshot_transaction_smoke.c)
 add_executable(softpc-media-snapshot-smoke test/app-softpc/compat/media_snapshot_smoke.c
     src/app-softpc/compat/snapshot_stream.c)
@@ -618,13 +611,13 @@ add_test(NAME "app-softpc/machine/snapshot_boundary_smoke" COMMAND softpc-snapsh
 set_tests_properties("app-softpc/machine/snapshot_boundary_smoke" PROPERTIES TIMEOUT 15)
 add_executable(softpc-runtime-smoke
     test/integration/app-softpc/runtime_smoke.c
-    test/integration/app-softpc/machine_fixture.c)
+    $<TARGET_OBJECTS:softpc-test-machine>)
 target_link_libraries(softpc-runtime-smoke PRIVATE softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console x86-ibmpc-product-keyboard)
 target_include_directories(softpc-runtime-smoke PRIVATE src/app-softpc/product)
 add_test(NAME "integration/app-softpc/runtime_smoke" COMMAND softpc-runtime-smoke)
 add_executable(softpc-runtime-restart-boot-smoke
     test/integration/app-softpc/runtime_restart_boot_smoke.c
-    test/integration/app-softpc/machine_fixture.c)
+    $<TARGET_OBJECTS:softpc-test-machine>)
 target_link_libraries(softpc-runtime-restart-boot-smoke PRIVATE
     softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console x86-ibmpc-product-keyboard)
 target_include_directories(softpc-runtime-restart-boot-smoke PRIVATE src/app-softpc/product)
@@ -640,7 +633,7 @@ set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERT
 set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERTIES PROCESSORS 8)
 add_executable(softpc-runtime-input-continuation-smoke
     test/integration/app-softpc/runtime_input_continuation_smoke.c
-    test/integration/app-softpc/machine_fixture.c)
+    $<TARGET_OBJECTS:softpc-test-machine>)
 target_link_libraries(softpc-runtime-input-continuation-smoke PRIVATE
     softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console x86-ibmpc-product-keyboard)
 target_include_directories(softpc-runtime-input-continuation-smoke PRIVATE src/app-softpc/product)
@@ -839,7 +832,7 @@ set_tests_properties("app-softpc/softpc.new/host/src/sb_fm_smoke" PROPERTIES LAB
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-fm-smoke)
 add_executable(softpc-sb-midi-smoke
     test/app-softpc/softpc.new/host/src/sb_midi_smoke.c
-    src/app-softpc/softpc.new/host/src/nt_sbmid.c)
+    $<TARGET_OBJECTS:softpc-test-dsp-midi>)
 target_include_directories(softpc-sb-midi-smoke PRIVATE src src/app-softpc
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
 target_link_libraries(softpc-sb-midi-smoke PRIVATE types)
@@ -847,7 +840,7 @@ add_test(NAME "app-softpc/softpc.new/host/src/sb_midi_smoke" COMMAND softpc-sb-m
 set_tests_properties("app-softpc/softpc.new/host/src/sb_midi_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-midi-smoke)
 add_executable(softpc-sb-midi-output-smoke
-    test/app-softpc/compat/sb_midi_smoke.c src/app-softpc/compat/sb_midi.c)
+    test/app-softpc/compat/sb_midi_smoke.c $<TARGET_OBJECTS:softpc-test-compat-midi>)
 target_include_directories(softpc-sb-midi-output-smoke PRIVATE src src/app-softpc)
 target_link_libraries(softpc-sb-midi-output-smoke PRIVATE types)
 add_test(NAME "app-softpc/compat/sb_midi_smoke" COMMAND softpc-sb-midi-output-smoke)
@@ -855,7 +848,7 @@ set_tests_properties("app-softpc/compat/sb_midi_smoke" PROPERTIES LABELS "unit" 
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-midi-output-smoke)
 add_executable(softpc-sb-midi-native-smoke
     test/integration/app-softpc/sb_midi_native_smoke.c
-    src/app-softpc/softpc.new/host/src/nt_sbmid.c src/app-softpc/compat/sb_midi.c)
+    $<TARGET_OBJECTS:softpc-test-dsp-midi> $<TARGET_OBJECTS:softpc-test-compat-midi>)
 target_include_directories(softpc-sb-midi-native-smoke PRIVATE src src/app-softpc
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
 target_link_libraries(softpc-sb-midi-native-smoke PRIVATE base audio-midi)
@@ -919,17 +912,25 @@ if(CMAKE_GENERATOR STREQUAL "Ninja" AND CMAKE_C_COMPILER_ID STREQUAL "GNU"
     file(MAKE_DIRECTORY "${cache_dir}")
     target_link_options(softpcvm PRIVATE "-flto-incremental=${cache_dir}" -flto-incremental-cache-size=8)
 endif()
-# Non-audio tests retain real machine/Compat code but never acquire host audio.
-# Audio tests keep their purpose-built sinks; only their unrelated MIDI
-# dependency is replaced. No mock is linked into the launcher or native test.
-foreach(kind IN ITEMS pcm midi)
-    add_library(softpc-test-${kind} OBJECT test/app-softpc/fixture_${kind}.c)
+# Share only test objects with the same compile contract. The native MIDI
+# test keeps its real sink and never receives a mock.
+add_library(softpc-test-pcm OBJECT test/app-softpc/fixture_pcm.c)
+add_library(softpc-test-midi OBJECT test/app-softpc/fixture_midi.c)
+add_library(softpc-test-mirror-driver OBJECT test/app-softpc/machine/mirror_driver.c)
+add_library(softpc-test-machine OBJECT test/integration/app-softpc/machine_fixture.c)
+add_library(softpc-test-dsp-midi OBJECT src/app-softpc/softpc.new/host/src/nt_sbmid.c)
+add_library(softpc-test-compat-midi OBJECT src/app-softpc/compat/sb_midi.c)
+target_compile_options(softpc-test-mirror-driver PRIVATE
+    -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast)
+target_include_directories(softpc-test-mirror-driver PRIVATE src/app-softpc)
+target_link_libraries(softpc-test-mirror-driver PRIVATE softpc-vm)
+target_include_directories(softpc-test-machine PRIVATE src/app-softpc)
+target_link_libraries(softpc-test-machine PRIVATE softpc-vm emulator-machine)
+target_include_directories(softpc-test-dsp-midi PRIVATE src src/app-softpc
+    src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+target_include_directories(softpc-test-compat-midi PRIVATE src src/app-softpc)
+foreach(kind IN ITEMS pcm midi dsp-midi compat-midi)
     target_link_libraries(softpc-test-${kind} PRIVATE types)
-    if(MSVC)
-        target_compile_options(softpc-test-${kind} PRIVATE /UNDEBUG)
-    else()
-        target_compile_options(softpc-test-${kind} PRIVATE -UNDEBUG)
-    endif()
 endforeach()
 foreach(target IN ITEMS softpc-tss-debug-smoke softpc-tss-debug-spc386-smoke
     softpc-bit-index-smoke softpc-bit-index-spc386-smoke
@@ -956,6 +957,10 @@ foreach(softpc_test_target IN LISTS SOFTPC_TEST_TARGETS)
     # The machine resource port reads fixed firmware from the hosting module.
     # Keep every executable test self-contained, just like the launcher.
     target_sources(${softpc_test_target} PRIVATE $<TARGET_OBJECTS:softpc-firmware>)
+endforeach()
+foreach(softpc_test_target IN ITEMS ${SOFTPC_TEST_TARGETS} softpc-config-smoke softpc-extensions-smoke
+        softpc-test-pcm softpc-test-midi softpc-test-mirror-driver softpc-test-machine
+        softpc-test-dsp-midi softpc-test-compat-midi)
     if(MSVC)
         target_compile_options(${softpc_test_target} PRIVATE /UNDEBUG)
     else()

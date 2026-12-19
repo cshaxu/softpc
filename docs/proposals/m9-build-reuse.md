@@ -109,3 +109,30 @@ Global full delivery passed 189 units, 16 integrations and 20 checks in
 55.71 s. The first build invalidated the common objects and took 247.205 s,
 the second 5.471 s. Both releases verified. CMake +28/-29 and a two-line
 compile guard, one fewer explicit CMake if, no runtime or test-source change.
+
+## P4 test object reuse
+
+Share four test-only OBJECT targets across ten executables. Integration
+machine_fixture.c had four owners, mirror_driver.c three, nt_sbmid.c and
+sb_midi.c two test owners each. The product keeps its separate audio
+objects. Only the test targets receive the unified assertion policy.
+No shared executable, new mock, or test source change. Other candidates
+retain distinct production, assertion or device contracts. Compile count
+is now 523. All eleven former test objects matched their four replacements
+by SHA-256. The isolated graph retained each of ten direct object name
+multisets. Actual CTest names, commands and properties matched P3.
+
+Two-worker forced rebuilds in AB BA AB order, seconds for these inputs:
+
+| Cache | Before | After |
+| --- | --- | --- |
+| Warm | 1.949, 1.916, 2.062 | 0.841, 0.854, 0.923 |
+| Disabled | 10.523, 10.083, 10.770 | 4.756, 3.893, 3.736 |
+
+The initial invalid CCACHE_DISABLE=false trial was discarded. Warm runs
+unset that variable and disabled runs set it to 1. The median savings
+were 1.095 and 6.630 s respectively.
+
+Global builds took 14.601 and 4.875 s. Both publications verified and
+189 units, 16 integrations and 20 checks passed in 51.546 s. CMake
++30/-25 with two fewer assertion-selection branches.
