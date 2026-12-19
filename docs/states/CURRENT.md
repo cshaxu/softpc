@@ -2,9 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-
-Open task awaiting owner: T106.
+M9 T106 S38 P1 delivered, awaiting owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -61,3 +59,24 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
+
+## M9 T106 S38 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner approved isolated parallel comparisons and conditional implementation. |
+| Objective | Reduce ordinary physical WORD store cost where guest work benefits. |
+| Non-goals | No other width, read, device, shared component or host changes. |
+| Reference Baseline | b78cdb37, XP a2f6d7c93. |
+| Candidate Proposal | [Physical WORD stores](../proposals/m9-physical-store.md) |
+| Files And ABI Surface | App SAS ccpusas4.c and CPU profile fixture, unchanged ABI. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Compare O/A/B in isolation, both CPU profiles, micro and guest, app-softpc full and all gates. |
+| Expected Markers | Verified output, paired timings, XP delta and two matching releases. |
+| Asset Needs | Coordinator owns build/t106-s38 subjobs, disposable copies and delivery runs, 8 GiB total, 30 minutes per job, 5 minutes idle. |
+| Reporting Requirements | Results, samples, tradeoffs, changed paths, release identity and review. |
+| Stop Conditions | Retain XP on inconclusive guest benefit or incorrect semantics. |
+| Exit Criteria | Evidence, large delivery, reviewed push and owner acceptance. |
+| Original Owner Request | 好，准入T106 S38，采用多agent并行预研方案A和B，先隔离实测，确认有真实客体性能收益且不影响正确性后再实施。保持架构统一、代码极简、圈复杂度最低，尽量减少XP镜像diff，老规矩大五件套。 |
+| Similar-Issue Sweep | Check neighboring DWORD fallback, physical, linear and special memory paths. |
