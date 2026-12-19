@@ -245,12 +245,43 @@ extern IU16 phy_r16(IU32 address);
 extern IU32 phy_r32(IU32 address);
 extern void phy_w32(IU32 address, IU32 value);
 
+static void physical_word_reads(void)
+{
+    IU8 *ram = c_GetPhyAdd(0x17000);
+    *c_GetPhyAdd(0x117081) = 0;
+    sas_enable_20_bit_wrapping();
+    ram[0x81] = 0xe1;
+    ram[0x82] = 0x7b;
+    CHECK(phy_r16(0x117081) == 0x7be1);
+    sas_disable_20_bit_wrapping();
+
+    for (unsigned i = 4089; i <= 4096; ++i) {
+        IU16 value = (IU16)(0xabfe + i);
+        ram[i] = (IU8)value;
+        ram[i + 1] = (IU8)(value >> 8);
+        CHECK(phy_r16(0x17000 + i) == value);
+        ram[i + 1] ^= 1;
+        CHECK(phy_r16(0x17000 + i) == (value ^ 0x100));
+    }
+    ram[4095] = 0xab;
+    ram[4096] = 0x77;
+    ram[4097] = 0x55;
+    ram[4098] = 0x66;
+    sas_connect_memory(0x18000, 0x18fff, SAS_ROM);
+    CHECK(phy_r16(0x17fff) == 0x77ab);
+    CHECK(phy_r16(0x18001) == 0x6655);
+    sas_connect_memory(0x18000, 0x18fff, SAS_INACCESSIBLE);
+    CHECK(phy_r16(0x17fff) == 0xffab);
+    CHECK(phy_r16(0x18000) == 0xffff);
+    sas_connect_memory(0x18000, 0x18fff, SAS_RAM);
+}
+
 static void physical_ram_tail(softpc_machine *machine)
 {
     lib_u8 data[16], actual[16];
     lib_u32 length = softpc_machine_memory_bytes(machine);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    sas_disable_20_bit_wrapping();
+    physical_word_reads();
     for (unsigned i = 0; i < sizeof(data); ++i) data[i] = 0x31u + i * 7u;
     assert(softpc_machine_write_physical(machine, length - sizeof(data),
         data, sizeof(data)) == SOFTPC_MACHINE_OK);
@@ -272,6 +303,8 @@ static void physical_ram_tail(softpc_machine *machine)
     phy_w32(length - 3, 0x88776655u);
     CHECK(phy_r32(length - 3) == 0xfefe6655u && phy_r8(length - 1) == 0x44);
     CHECK(phy_r8(length) == 0xfeu);
+    CHECK(phy_r16(length - 1) == 0xfefeu);
+    CHECK(phy_r16(0xfffffffful) == 0xfefeu);
     CHECK(phy_r16(length) == 0xfefeu);
     CHECK(phy_r32(length) == 0xfefefefeul);
     CHECK(phy_r8(0xfffffffcul) == 0xfeu);
