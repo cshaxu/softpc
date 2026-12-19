@@ -4,7 +4,7 @@ Freeze the default cached Release x86 graph at 5afc8de0. Classify every
 reachable compilation by source and effective command, then every archive
 and executable by input object set. Distinguish cold graph multiplicity,
 incremental work and actual archive extraction. Report evidence, reuse
-candidates, configuration boundaries and limits. No implementation.
+candidates, configuration boundaries and limits. P1 was investigation only. P2 through P5 qualify the four groups below in order.
 
 ## Findings and optimization order
 
@@ -59,3 +59,18 @@ link. Do not remove freshness verification or count cold work as daily cost.
 No executable, architectural dependency, complexity, source/test pairing
 or deployment change. Reused the stable graph, isolated all replay output
 and checked documentation. No product regression run or publication.
+
+## P2 qualification
+
+Replaced the 64 per-target RC compilations with a single direct object
+while preserving all 64 consumers. In the isolated CMake trial the first
+host-default windres output was x64. Applying the repository pe-i386 flag
+matched all 64 original hashes. Touching each of the three copied ROMs
+rebuilt the object once, followed by a no-op. The real graph now has
+768 compile edges. Reading RCDATA 101 through 103 from every linked EXE
+as data verified all 192 payloads against the pinned ROMs.
+
+Global full delivery used consecutive builds (81.635 and 4.037 s),
+both publications with preserved INIs and 189 units, 16 integrations and
+20 checks passed in 54.12 s. Concurrent trials affect elapsed timings.
+Root CMake +5/-5, no new decisions, no runtime, test or layering changes.

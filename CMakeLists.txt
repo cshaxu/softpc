@@ -43,8 +43,8 @@ set(SOFTPC_FIRMWARE_ROMS
 include("${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_firmware_roms.cmake")
 softpc_verify_firmware_roms("${CMAKE_CURRENT_SOURCE_DIR}"
     ${SOFTPC_FIRMWARE_ROMS})
-# windres does not discover RCDATA inputs itself.  Make every object compiled
-# from firmware.rc depend on the exact ROM inputs it embeds.
+# windres does not discover RCDATA inputs itself.
+add_library(softpc-firmware OBJECT ${SOFTPC_FIRMWARE_RESOURCE})
 set_source_files_properties("${SOFTPC_FIRMWARE_RESOURCE}" PROPERTIES
     OBJECT_DEPENDS "${SOFTPC_FIRMWARE_ROMS}")
 
@@ -311,7 +311,7 @@ add_executable(softpcvm
     src/app-softpc/product/config.c
     src/app-softpc/product/composed_machine.c
     src/app-softpc/product/extensions.c
-    ${SOFTPC_FIRMWARE_RESOURCE})
+    $<TARGET_OBJECTS:softpc-firmware>)
 target_link_libraries(softpcvm PRIVATE softpc-vm)
 target_link_libraries(softpcvm PRIVATE x86-ibmpc-product types storage)
 
@@ -903,7 +903,7 @@ target_include_directories(softpc-presentation-shutdown-smoke PRIVATE src src/ap
     src/app-softpc/compat src/app-softpc/product)
 get_target_property(shutdown_test_sources softpcvm SOURCES)
 list(REMOVE_ITEM shutdown_test_sources $<TARGET_OBJECTS:softpc-entry>
-    src/app-softpc/product/firmware.rc)
+    $<TARGET_OBJECTS:softpc-firmware>)
 target_sources(softpc-presentation-shutdown-smoke PRIVATE ${shutdown_test_sources})
 target_link_libraries(softpc-presentation-shutdown-smoke PRIVATE softpc-machine
     ${shutdown_test_links})
@@ -956,7 +956,7 @@ foreach(softpc_test_target IN LISTS SOFTPC_TEST_TARGETS)
     target_include_directories(${softpc_test_target} PRIVATE src/app-softpc)
     # The machine resource port reads fixed firmware from the hosting module.
     # Keep every executable test self-contained, just like the launcher.
-    target_sources(${softpc_test_target} PRIVATE ${SOFTPC_FIRMWARE_RESOURCE})
+    target_sources(${softpc_test_target} PRIVATE $<TARGET_OBJECTS:softpc-firmware>)
     if(MSVC)
         target_compile_options(${softpc_test_target} PRIVATE /UNDEBUG)
     else()
