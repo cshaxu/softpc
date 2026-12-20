@@ -1,4 +1,34 @@
-# T106 S43 delivery comparison and display refresh
+# M9 T106 S43 delivery comparison and display refresh
+
+## Closure
+
+Owner accepted P1 at 799d3a35 and closed S43. T106 remains open.
+The full run took 83.647 s through technical verification plus 14.788 s
+for staging, review, commit, push and remote verification. Both P7
+optimizations remain in use. All 225 tests passed.
+
+## Admitted packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner requested the four-way comparison and full delivery of the pending display change. |
+| Objective | Separate publication and Git costs from build and test variation. Qualify one tick per stable display flush. |
+| Non-goals | No PIT, heartbeat, guest, public package, input, or renderer changes. No change to verification scope. |
+| Reference Baseline | ed6c36a5, P6 ef4155be and P7 a848ef93. Drag trial evidence 8fab3a14. |
+| Candidate Proposal | [Delivery recheck and display timing](#comparison) |
+| Files And ABI Surface | Isolated tooling trials. Existing nt_graph.c divisor, mirror manifest, VGA fixture, release and documentation. No ABI change. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
+| Verification | Crossed warm full runs with private publication and Git. Dual-profile VGA controls and full delivery on main. |
+| Expected Markers | Matched inventory and input hashes, two destinations and remote agreement. First stable tick presents changes. |
+| Asset Needs | build/p67, build/q, build/t106-s43 and owned delivery runs. 8 GiB, 45 minutes, review after three minutes idle. Keep user media and configuration. |
+| Reporting Requirements | Report paired timing dispersion, test costs, control failures and actual delivery separately. |
+| Stop Conditions | Reject input drift, missed cases, unsafe releases or unrelated edits. Discard incomplete measurement blocks. |
+| Exit Criteria | Retain only supported changes. Verify test identities, published digests and remote HEAD. |
+| Original Owner Request | 好 你来。这个修改要求你一起跑大五件套和提交。 |
+| Similar-Issue Sweep | Check both flush consumers, mode delay, palette and cursor. Compare separate and combined Git operations and both transaction owners. |
+
+## Comparison
 
 The comparison holds the source revision, test inventory and validation
 requirements fixed. Cross serial and parallel publication with split and
