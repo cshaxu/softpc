@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S45 investigates Windows Me startup music stutter.
+M9 T106 S45 P3 passed full qualification for progress-based auto-init DMA completion and awaits owner acceptance.
 
 ## Current Technical Baseline
 
@@ -18,7 +18,7 @@ M9 T106 S45 investigates Windows Me startup music stutter.
 
 [S30](../history/M9-T106-S30-daily-qualification.md) accepted and closed at d697b936.
 
-Shared components are frozen again after S34 verifier work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 had 650 sites and 4086 lines. S37 P1 had 651 sites and 4093 lines. S38 P2 has 652 sites and 4096 lines. S43 P1 has 653 sites and 4098 lines.
+Shared components are frozen again after S34 verifier work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 had 650 sites and 4086 lines. S37 P1 had 651 sites and 4093 lines. S38 P2 has 652 sites and 4096 lines. S43 P1 had 653 sites and 4098 lines. S45 P3 has 654 sites and 4103 lines.
 
 [S31](../history/M9-T106-S31-unit-ownership.md) accepted and closed at 019bbd31.
 
@@ -79,18 +79,18 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted investigation only and approved P2 parallel isolated scheduling comparisons. |
-| Objective | Locate audible discontinuities during Windows Me startup. |
-| Non-goals | No product changes, guest edits or retuning. |
-| Reference Baseline | 97f011ae, S44 release. P1 evidence at 8f4c8b89. |
+| Admission And Approval | Owner approved P1 investigation, P2 comparison and P3 implementation of F with full delivery. |
+| Objective | Keep Win95 and Me startup PCM continuous and preserve DMA and IRQ semantics. |
+| Non-goals | No guest edits, global timer changes, public API or snapshot format changes. |
+| Reference Baseline | 97f011ae, S44 release. P1 evidence at 8f4c8b89, P2 at c82a118b. |
 | Candidate Proposal | [Startup audio](../proposals/m9-me-startup-audio.md) |
-| Files And ABI Surface | Documentation only. Main owns build/t106-s45, delegates own build/t106-s45-reg and build/t106-s45-win95. Budget 30 minutes, 2 GiB, stop stalled trials after 120 s. No ABI changes. |
+| Files And ABI Surface | P3 changes nt_sbdsp.c, its device contract fixture, the mirror manifest, release and task record. Main owns build/t106-s45, delegates own build/t106-s45-reg and build/t106-s45-win95. Budget 30 minutes, 2 GiB, stop stalled trials after 120 s. No ABI changes. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Repeat overlay cold boots with PCM and native timing probes, replay Win95 boot and navigation, check device contracts. Check documentation and residue. Reserve full regression for implementation. |
+| Verification | Repeat overlay cold boots with PCM and native timing probes, replay Win95 boot and navigation, check device contracts. Check documentation and residue. P3 runs global full delivery with both CPU profiles. |
 | Expected Markers | Playback cadence, discontinuities and ownership evidence. |
 | Asset Needs | Existing Windows Me and Win95 disks via overlay, read-only Win95 snapshot. |
 | Reporting Requirements | Reproduction, measurements, limitations and recommendations, including projected XP changes. |
-| Stop Conditions | No writes to source media, no product edits. |
-| Exit Criteria | Report evidence and follow-up options for owner review. |
-| Original Owner Request | 准入S45，调研：winme启动开机音乐有明显卡顿。好，批准S45追加P2，采用多agent并行预研基于真实PCM消费进度的DMA完成调度方案，先隔离实测，重新验证Win95/winMe历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。 |
+| Stop Conditions | Stop on altered media, incorrect PCM or IRQ counts, failed gates or unexpected mirror growth. |
+| Exit Criteria | Verify full delivery and remote identity, await owner review. |
+| Original Owner Request | 准入S45，调研：winme启动开机音乐有明显卡顿。好，批准S45追加P2，采用多agent并行预研基于真实PCM消费进度的DMA完成调度方案，先隔离实测，重新验证Win95/winMe历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。非常好！那就采用方案F好了，老规矩，做完跑一次大五件套。 |
 | Similar-Issue Sweep | Compare first and subsequent buffers, guest and endpoint delays. |

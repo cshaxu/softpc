@@ -177,3 +177,64 @@ before attributing an audible repeat or claiming snapshot continuity.
 
 No production file, user configuration, original medium or existing snapshot
 was edited. Keep S45 open for review.
+
+## P3 implementation and qualification
+
+The owner approved F and full delivery. The S45 P2 candidate was also checked
+on the Win95 startup sound before adoption. Four baseline / F cold boots each
+had 20 SB interrupts. Baseline empty refills were 9, 18, 8 and 6 against
+zero throughout F. One baseline process exited with code 1 after the audio
+and before the scripted pause. Its cause was not established. The remaining
+runs exited normally.
+
+### Production and mirror ledger
+
+The owner of auto-init completion remains the existing DSP executor service.
+At host/src/nt_sbdsp.c DspArmCompletion samples the preexisting burst flag
+before setting it once. A block already playing can finish after PAUSE or
+STOP_AUTO. A paused partial submission still waits. Only the newly submitted
+exit block takes the original timed path before releasing the hook.
+DspServiceTransfer keeps single DMA timed and does not run a second timer
+for streaming auto-init. Both guest traces below exercise the shared path.
+The old calibrated deadline could outlast the whole playable block or issue
+an IRQ while it was still queued. Preserve the existing executor wake,
+progress counters, interrupt, DMA copy and snapshot owners.
+
+Relative to c82a118b the DSP file changes +11/-4. Against the pinned XP
+blob raw U0 changes from 81 +336/-801 to 82 +342/-800 and selected U0
+from 74 +329/-743 to 75 +335/-742. This adds one site and five lines to the
+effective repository count. No other mirror file or template changes.
+
+### Verification and seven checks
+
+- Performance and correctness. Fresh 48 MiB overlay boots with the final
+  DSP source and disposable observation probes gave zero empty refills.
+  Win95 produced 27520 frames in an estimated 1247.6 ms and 20 IRQ calls,
+  matching the 27459 samples of TADA.WAV plus 61 silent frames.
+  Me produced 122464 frames in 5550.0 ms and 89 IRQ calls, matching P2.
+  Remaining frames at completion ranged from 240 to 433 and 223 to 441.
+  Win95 pre-gain SHA-256 was
+  `72714d0b2f7440dd5770df2303fc663272477685975ea5a1a13b3363855cb132`.
+  Excluded an initial harness attempt that inherited a Win98 disk selection.
+  The retest pinned both disk paths in disposable configurations.
+- Complexity. Entry plus decisions and short circuits changes from 6 to 10
+  in arming and 13 to 14 in servicing. No extra timer or polling loop.
+- Boundaries. One existing device file and its existing contract fixture.
+- Size. One local streaming predicate consolidates the burst assignment.
+  No new production function, persistent field or public interface.
+- Dependencies. Reuses the existing Compat PCM owner. No Lib, clock,
+  PIC, operating system detection or snapshot format changes.
+- Tests. The permanent fixture advances consumption, checks half of a small
+  block, the 442/441 transition, pause after enqueue and lack of extra IRQ.
+  The old object failed the no-deadline assertion. Private SPC386 and SPC486
+  links each passed SB commands, DMA, archive, executor, IRQ and EOI.
+- Execution. Reused the release object graph for focused checks. Explicit
+  overlay paths keep future comparisons independent of the active user INI.
+  The P2 pause/save tail observation remains outside the startup repair.
+
+Full delivery verified the timestamp refresh and stale-release rejection,
+both EXE digests and unchanged INIs. All 193 units, 19 integrations and
+20 checks passed, zero skips. Technical wall time was 92.18 s including
+31.51 s build, 5.22 s rebuild, 3.52 s publication and 39.86 s test phase.
+Release SHA-256
+`2c7687bec6786d0d418d9345f436965e24f5df7d393c661e7ee05dbb2e95f0f8`.

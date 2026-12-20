@@ -636,6 +636,12 @@ static void verify_sb_interrupt(unsigned delayed)
     assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
 }
 
+static void sb_progress_to(lib_u32 remaining)
+{
+    sb_pcm_consumed = sb_pcm_prior + sb_pcm_count - remaining;
+    assert(SbService() == LIB_STATUS_OK);
+}
+
 static void verify_sb_transfer(void)
 {
     unsigned direction, i;
@@ -678,7 +684,9 @@ static void verify_sb_transfer(void)
         assert(!bDspPaused && sb_pcm_count == 7);
         assert(DspServiceTransfer() == LIB_STATUS_OK && sb_pcm_count == 32);
         for (i = 0; i != 32; ++i) assert(sb_pcm_bytes[i] == i);
-        dispatch_q_event();
+        sb_progress_to(17);
+        assert(bWriteBurstStarted);
+        sb_progress_to(16); /* A small block must be at least half consumed. */
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == (direction ? 0x0fe0 : 0x1020) && actual_count == 31);
         assert(sb_pcm_count == 32); /* IRQ alone does not capture another block. */
@@ -691,7 +699,7 @@ static void verify_sb_transfer(void)
         assert(sb_pcm_count == 64 && bWriteBurstStarted);
         for (i = 32; i != 64; ++i) assert(sb_pcm_bytes[i] == i);
         DspWrite(DSP_PAUSE_DMA);
-        dispatch_q_event(); verify_sb_interrupt(0);
+        sb_progress_to(0); verify_sb_interrupt(0);
         assert(sb_pcm_count == 64 && !bWriteBurstStarted);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == 0x1000 && actual_count == 63);
@@ -700,12 +708,12 @@ static void verify_sb_transfer(void)
         DspWrite(DSP_WRITE_AUTO);
         assert(sb_pcm_count == 96);
         DspWrite(DSP_STOP_AUTO);
-        dispatch_q_event(); verify_sb_interrupt(0);
+        sb_progress_to(0); verify_sb_interrupt(0);
         assert(sb_pcm_count == 128);
         dispatch_q_event(); verify_sb_interrupt(0);
         assert(sb_pcm_count == 128); /* Last submitted block retains its IRQ. */
         DspWrite(DSP_WRITE_AUTO);
-        dispatch_q_event();
+        sb_progress_to(0);
         i = sb_pcm_count;
         ica0_post(); ica_outb(0x21, 0xdf); /* Guest discarded the pending IRQ. */
         host_EOI_hook(SbInterrupt, -1); /* Negative notification does not restart DMA. */
@@ -747,7 +755,7 @@ static void verify_sb_transfer_failures(void)
     assert(RemoveEOIHook(5, record_eoi));
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
     sb_start(31, 1);
-    dispatch_q_event();
+    sb_progress_to(0);
     sb_gain_status = LIB_STATUS_IO_ERROR;
     SetSpeaker(FALSE);
     sb_gain_status = LIB_STATUS_OK;
@@ -1506,6 +1514,23 @@ static void verify_sb_completion(void)
         sb_progress_status = LIB_STATUS_OK;
         StopDspTransfer(TRUE);
     }
+    /* Win95 and Me use 1376-frame auto-init blocks at 22050 Hz. */
+    ica0_post(); ica_outb(0x21, 0xdf);
+    outb(0x0c, 0); dma_word(2, 0x1000); dma_word(3, 1375);
+    outb(0x0b, 0x59); outb(0x0a, 1);
+    TimeConstant = 0xd3; sb_pcm_budget = 1376;
+    sb_start(1375, 1);
+    assert(sb_output_rate == 22050 && sb_pcm_count == 1376);
+    verify_sb_deadline(0, 0);
+    sb_progress_to(442);
+    assert(bWriteBurstStarted && !(ica_scan_irr(ICA_MASTER) & 0x80));
+    DspWrite(DSP_PAUSE_DMA);
+    sb_progress_to(441);
+    assert(!bWriteBurstStarted);
+    verify_sb_interrupt(0);
+    sb_progress_to(0);
+    assert(sb_pcm_count == 1376 && !(ica_scan_irr(ICA_MASTER) & 0x80));
+    StopDspTransfer(TRUE);
     {
         softpc_device_sb_dsp_state state;
         ica0_post(); ica_outb(0x21, 0xdf);
@@ -1514,7 +1539,7 @@ static void verify_sb_completion(void)
         TimeConstant = 0xa6; sb_pcm_budget = 2048;
         sb_start(511, 1);
         DspWrite(DSP_STOP_AUTO);
-        dispatch_q_event(); verify_sb_interrupt(0);
+        sb_progress_to(0); verify_sb_interrupt(0);
         /* Final auto block stays on the auto deadline after hook removal. */
         verify_sb_deadline(1, 53000);
         assert(softpc_device_snapshot_capture_sb_dsp(&state));
@@ -2172,6 +2197,7 @@ static void verify_sb_archive_case(softpc_machine *machine, FILE *file,
     outb(0x330, 100);
     assert(sb_midi_length == 3 && sb_midi_message[0] == 0x90 &&
         sb_midi_message[1] == 60 && sb_midi_message[2] == 100);
+    if (automatic == 1) sb_progress_to(0);
     for (i = 0; i < 100 && bWriteBurstStarted; ++i) dispatch_q_event();
     assert(!bWriteBurstStarted);
     dma_enquire((half_word)SbDmaChannel, &dma_address, &dma_count);

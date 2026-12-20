@@ -356,9 +356,17 @@ static lib_status DspArmCompletion(void)
 {
     lib_audio_pcm_progress progress;
     IU32 size = DspTransferSize - DspTransferConsumed;
+    BOOL streaming = DspMode == Auto && (bWriteBurstStarted || !bExitAuto);
     lib_status status = softpc_sb_pcm_progress(&progress);
     if (status != LIB_STATUS_OK) return status;
     DspCompletionChecks = PreviousWaveOutPos = 0;
+    bWriteBurstStarted = TRUE;
+    if (streaming) {
+        if (progress.accepted_frames - progress.consumed_frames <=
+            min(size / 2, WaveFormat.wf.nSamplesPerSec / 50))
+            DspCompleteBlock(0);
+        return DspTransferStatus;
+    }
     size = size != 0 ? size - 1 : 0;
     if (DspMode != Single) {
         if (size < 0x400) size += size / 8;
@@ -371,8 +379,8 @@ static lib_status DspArmCompletion(void)
 
 lib_status DspServiceTransfer(void)
 {
-    if (DspTransferStatus != LIB_STATUS_OK || DspOutputSuspended || bDspPaused ||
-        DspTransferSize == 0 || DspCompletionEvent != 0) return DspTransferStatus;
+    if (DspTransferStatus != LIB_STATUS_OK || DspOutputSuspended || DspTransferSize == 0 ||
+        DspCompletionEvent || (bDspPaused && !bWriteBurstStarted)) return DspTransferStatus;
     while (DspTransferQueued < DspTransferSize) {
         IU32 count = DspTransferSize - DspTransferQueued;
         lib_u32 accepted;
@@ -387,9 +395,8 @@ lib_status DspServiceTransfer(void)
             return status;
         }
     }
-    bWriteBurstStarted = TRUE;
     DspTransferStatus = DspArmCompletion();
-    if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
+    if (DspCompletionEvent && DspMode == Auto && bExitAuto)
         ExitAutoMode();
     return DspTransferStatus;
 }
