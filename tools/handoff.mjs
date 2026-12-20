@@ -16,9 +16,8 @@ function staged(paths) {
 }
 
 function push(commit, base, tree) {
-    assert.equal(git('rev-parse', 'HEAD'), commit);
-    assert.equal(git('rev-list', '--parents', '-1', 'HEAD'), commit + ' ' + base);
-    assert.equal(git('rev-parse', 'HEAD^{tree}'), tree);
+    assert.equal(git('log', '-1', '--no-show-signature', '--format=%H %P %T', 'HEAD'),
+        [commit, base, tree].join(' '), 'Unexpected commit, parent or tree');
     const ref = git('symbolic-ref', 'HEAD');
     const remote = () => git('ls-remote', '--exit-code', 'origin', ref).split('\t')[0];
     assert.equal(remote(), base, 'Remote moved');
@@ -47,5 +46,7 @@ export function handoff(operation, directory, base, args) {
     assert.equal(staged(paths), tree, 'Index changed since review');
     console.log(git('commit', '-m', args[1]));
     assert.equal(git('rev-parse', 'HEAD^{tree}'), tree);
-    console.log('Local commit', git('rev-parse', 'HEAD'));
+    const commit = git('rev-parse', 'HEAD');
+    console.log('Local commit', commit);
+    return commit;
 }

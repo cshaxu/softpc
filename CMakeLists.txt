@@ -945,7 +945,8 @@ add_test(NAME "checks/x86_boundary_negative" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/x86_boundary_negative.mjs")
 set_tests_properties("checks/x86_boundary_negative" PROPERTIES LABELS "checks")
 add_test(NAME "checks/qualification" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
-    "${CMAKE_SOURCE_DIR}/tools/checks/qualification.mjs" "${CMAKE_COMMAND}" "$<TARGET_FILE:softpcvm>")
+    "${CMAKE_SOURCE_DIR}/tools/checks/qualification.mjs" "${CMAKE_COMMAND}" "$<TARGET_FILE:softpcvm>"
+    "$<TARGET_OBJECTS:softpc-entry>" "${product_stamp}")
 set_tests_properties("checks/qualification" PROPERTIES LABELS "checks" TIMEOUT 30)
 add_test(NAME "checks/test_registration" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/test_registration.mjs"

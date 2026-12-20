@@ -224,6 +224,12 @@ tools\delivery.cmd commit run-N-N TREE "MESSAGE"
 tools\delivery.cmd push run-N-N COMMIT
 ```
 
+When both actions have explicit approval, use
+`tools\delivery.cmd commit-push run-N-N TREE "MESSAGE"` after review.
+It reads the new commit ID, rechecks inputs, the built product and both
+published files after commit, then runs the same push checks. If push
+fails, inspect the local commit before using the separate push command.
+
 Use the same technical run name throughout. Push checks the remote branch
 before and after updating it. A local verification alone is not a five-step
 delivery. After recording the evidence use the
@@ -249,7 +255,9 @@ For offline use, pass `-DOFFLINE=absolute/path/to/headless-run.exe` before `-P`,
 or set `SOFTPC_HEADLESS_RUN` to a local copy. Both paths verify the same digest.
 Before full qualification publish the same fresh candidate to both
 destinations. Distinct targets with independent transaction directories
-may run in parallel. Join both and verify each timestamp, hash and INI.
+run in parallel under separate destination and transaction locks. Join both
+before testing. Check each hash, INI and NUL-terminated timestamp against
+the fresh object proof before and after tests.
 Run the entire inventory once with Kitware 4.4.1.
 CTest serializes native suites with one shared lock while independent
 background cases run. Keep the eight-slot limit.

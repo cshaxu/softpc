@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff } from './handoff.mjs';
 import { plan, reconcile, request, selection, layers } from './coverage.mjs';
 
+const execute = promisify(execFile);
 const { RUN_DIR: run, CONFIGURE: preset } = process.env;
 const [entry, ...argv] = process.argv.slice(2);
 const { args: [operation = 'full', ...args], owners } = selection(argv);
@@ -14,7 +16,8 @@ const destinations = [resolve('assets/binary'), 'O:/assets/softpc-win95'];
 const report = { entry, operation, args, owners, node: process.version, seconds: {} };
 const read = file => readFileSync(file, 'utf8');
 const write = (file, data) => writeFileSync(join(run, file), JSON.stringify(data, null, 2));
-const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const hash = file => digest(readFileSync(file));
 const ini = dir => existsSync(join(dir, 'softpc.ini')) ? hash(join(dir, 'softpc.ini')) : null;
 const presets = JSON.parse(read('CMakePresets.json'));
 const configure = name => presets.configurePresets.find(p => p.name === name);
@@ -27,19 +30,19 @@ function command(tool, params) {
     return execFileSync(tool, params, { encoding: 'utf8', maxBuffer: 32 << 20, windowsHide: true });
 }
 
-function stage(name, fn) {
+async function stage(name, fn) {
     const start = Date.now();
     console.log('Starting', name);
     try {
-        return fn();
+        return await fn();
     } finally {
         report.seconds[name] = (Date.now() - start) / 1000;
         console.log(name, report.seconds[name], 's');
     }
 }
 
-function cmake(name, ...params) {
-    const output = command('cmake.exe', params);
+async function cmake(name, ...params) {
+    const { stdout: output } = await execute('cmake.exe', params, { windowsHide: true, maxBuffer: 32 << 20 });
     writeFileSync(join(run, name + '.log'), output);
     console.log(output.trim().split('\n').at(-1));
 }
@@ -47,9 +50,9 @@ function cmake(name, ...params) {
 function inputs() {
     const paths = command('git', ['ls-files', '-co', '--exclude-standard', '-z', '--',
         'src', 'test', 'tools', 'CMakeLists.txt', 'CMakePresets.json']).split('\0').filter(Boolean);
-    const digest = createHash('sha256');
-    for (const file of paths.sort()) digest.update(file).update(existsSync(file) ? hash(file) : '-');
-    return digest.digest('hex');
+    const inputHash = createHash('sha256');
+    for (const file of paths.sort()) inputHash.update(file).update(existsSync(file) ? hash(file) : '-');
+    return inputHash.digest('hex');
 }
 
 function product() {
@@ -57,54 +60,66 @@ function product() {
     return { exe, object, stamp, digest: hash(exe), compiled: hash(object) };
 }
 
-function build() {
-    stage('configure', () => cmake('configure', '--preset', preset,
+async function build() {
+    await stage('configure', () => cmake('configure', '--preset', preset,
         '-DSOFTPC_NODE_EXECUTABLE:FILEPATH=' + process.execPath));
     const targets = [];
     if (owners.length !== layers.length) {
         process.env.SOFTPC_FROM = owners[0];
-        cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'softpc-check-inner');
+        await cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'softpc-check-inner');
         targets.push('--target', 'softpc-app-tests', ...owners.slice(0, -1).map(k => 'test/' + k + '/all'));
     }
-    const compile = name => stage(name, () => {
-        cmake(name, '--build', '--preset', buildPreset.name, ...targets);
+    const compile = name => stage(name, async () => {
+        await cmake(name, '--build', '--preset', buildPreset.name, ...targets);
         return product();
     });
-    const first = compile('build');
+    const first = await compile('build');
     if (!delivery) return first;
-    const second = compile('rebuild');
+    const second = await compile('rebuild');
     assert.notEqual(first.compiled, second.compiled, 'Unchanged timestamp object');
     return second;
 }
 
-function timestamp(file, stale = false) {
-    const { object, stamp } = report.product;
-    const params = ['-DOBJECT=' + object, '-DSTAMP=' + stamp, '-DEXE=' + file,
-        '-P', 'tools/checks/build_timestamp.cmake'];
-    if (!stale) return command('cmake.exe', params).trim();
-    assert.throws(() => execFileSync('cmake.exe', params, { stdio: 'pipe' }),
-        /Published EXE does not contain this build timestamp/);
+function timestamp() {
+    const { object, stamp, exe } = report.product;
+    const proof = join(run, 'timestamp');
+    command('cmake.exe', ['-DOBJECT=' + object, '-DSTAMP=' + stamp, '-DEXE=' + exe,
+        '-DPROOF=' + proof, '-P', 'tools/checks/build_timestamp.cmake']);
+    return read(proof);
 }
 
-function verify(dir, before) {
+function verify(dir, before, value) {
     const file = join(dir, 'softpc32.exe');
-    const digest = hash(file);
-    assert.equal(digest, report.product.digest, file);
+    const bytes = readFileSync(file);
+    const actual = digest(bytes);
+    assert.equal(actual, report.product.digest, file);
+    assert(bytes.includes(value + '\0'), 'Missing build timestamp in ' + file);
     assert.equal(ini(dir), before, 'Configuration changed in ' + dir);
-    return { dir, digest, ini: before, timestamp: timestamp(file) };
+    return { dir, digest: actual, ini: before, timestamp: value };
 }
 
-function publish() {
-    report.releases = [];
-    for (const [i, dir] of destinations.entries()) {
-        const before = ini(dir);
-        const old = join(dir, 'softpc32.exe');
-        const stale = existsSync(old) && hash(old) !== report.product.digest;
-        if (stale) timestamp(old, true);
-        cmake('release' + i, '-DDEST=' + dir, '-DWORK=' + join(run, 'transaction' + i),
+function verifyReleases() {
+    const value = timestamp();
+    destinations.forEach((dir, i) => verify(dir, report.releases[i].ini, value));
+}
+
+async function publish() {
+    const value = timestamp();
+    const before = destinations.map(ini);
+    const pending = destinations.map(async (dir, i) => {
+        const file = join(dir, 'softpc32.exe');
+        const old = existsSync(file) && readFileSync(file);
+        const stale = !!old && digest(old) !== report.product.digest;
+        if (stale) assert(!old.includes(value + '\0'), 'Old EXE contains current timestamp: ' + file);
+        await cmake('release' + i, '-DDEST=' + dir, '-DWORK=' + join(run, 'transaction' + i),
             '-DCANDIDATE32=' + report.product.exe, '-P', 'tools/Publish.cmake');
-        report.releases.push({ ...verify(dir, before), staleRejected: stale });
-    }
+        return stale;
+    });
+    const results = await Promise.allSettled(pending);
+    report.releases = results.map((result, i) => {
+        if (result.status === 'rejected') throw result.reason;
+        return { ...verify(destinations[i], before[i], value), staleRejected: result.value };
+    });
 }
 
 function tests(groups) {
@@ -140,34 +155,33 @@ function resume(id, expected) {
     report.releases = prior.releases;
 }
 
-function transfer() {
-    const [id, ...params] = args;
+function transfer(action, [id, ...params]) {
     const prior = previousRun(id);
     assert(prior.passed?.unit && prior.passed.checks, 'Incomplete qualification');
     destinations.forEach((dir, i) => assert.equal(hash(join(dir, 'softpc32.exe')), prior.releases[i].digest));
-    handoff(operation, join('build', id), prior.git, params);
+    return handoff(action, join('build', id), prior.git, params);
 }
 
-function main() {
+async function main() {
     const { scope, names, previous } = request(entry, operation, args);
     report.git = command('git', ['rev-parse', 'HEAD']).trim();
     if (!['unit', 'small', 'build', 'publish'].includes(scope))
-        cmake('supervisor', '-P', 'tools/Headless-Run.cmake');
+        await cmake('supervisor', '-P', 'tools/Headless-Run.cmake');
     if (previous) resume(previous, operation === 'test' ? 'publish' : 'build');
-    else report.product = build();
+    else report.product = await build();
     if (scope === 'build') return;
     const { tests: inventory } = JSON.parse(command('ctest.exe', ['--test-dir', tree, '--show-only=json-v1']));
     write('inventory.json', inventory);
     const groups = plan(inventory, scope, names, report.owners);
     console.log('Coverage:', report.owners.join(' -> '));
-    if (delivery && operation !== 'test') stage('publish', publish);
+    if (delivery && operation !== 'test') await stage('publish', publish);
     if (scope === 'publish') return;
-    if (operation === 'test') destinations.forEach((dir, i) => verify(dir, report.releases[i].ini));
-    stage('tests', () => tests(groups));
+    if (operation === 'test') verifyReleases();
+    await stage('tests', () => tests(groups));
     assert.deepEqual(product(), report.product);
     assert.equal(inputs(), report.inputs, 'Build inputs changed');
     if (delivery) {
-        destinations.forEach((dir, i) => verify(dir, report.releases[i].ini));
+        verifyReleases();
         command('git', ['diff', '--check', 'HEAD']);
         report.pending = command('git', ['status', '--short']);
         console.log('Technical checks only. Review before commit and push.\n' + report.pending);
@@ -176,13 +190,18 @@ function main() {
 
 try {
     report.inputs = inputs();
-    if (delivery && ['review', 'commit', 'push'].includes(operation)) stage(operation, transfer);
-    else main();
+    if (delivery && operation === 'commit-push') {
+        const commit = await stage('commit', () => transfer('commit', args));
+        report.inputs = inputs();
+        await stage('push', () => transfer('push', [args[0], commit]));
+    } else if (delivery && ['review', 'commit', 'push'].includes(operation))
+        await stage(operation, () => transfer(operation, args));
+    else await main();
     report.ok = true;
 } catch (error) {
     report.failure = error.message;
     console.error(error.message, error.stdout?.toString().slice(-2000) ?? '');
-    process.exitCode = error.status || 1;
+    process.exitCode = error.status || Number(error.code) || 1;
 } finally {
     write('report.json', report);
 }

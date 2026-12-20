@@ -45,7 +45,7 @@ assert.throws(() => reconcile(small, result));
 assert.throws(() => reconcile(['gate'], result.replace('run', 'notrun')));
 assert.throws(() => reconcile(['gate'], result.replace('/>', '><failure/></testcase>')));
 
-const [cmake, candidate] = process.argv.slice(2);
+const [cmake, candidate, object, stamp] = process.argv.slice(2);
 const publish = fileURLToPath(new URL('../Publish.cmake', import.meta.url));
 const dest = resolve('fixture');
 mkdirSync(dest, { recursive: true });
@@ -57,3 +57,15 @@ assert.throws(() => deploy(old), /Expected a PE i386 candidate/);
 assert.equal(readFileSync(old, 'utf8'), 'previous');
 deploy(candidate);
 assert.deepEqual(readFileSync(old), readFileSync(candidate));
+
+// Bind the delivery proof to the actual object and its terminated PE string.
+const checker = fileURLToPath(new URL('build_timestamp.cmake', import.meta.url));
+const proof = resolve('timestamp');
+const check = () => execFileSync(cmake, ['-DOBJECT=' + object, '-DSTAMP=' + stamp,
+    '-DEXE=' + old, '-DPROOF=' + proof, '-P', checker], { stdio: 'pipe' });
+check();
+const literal = readFileSync(proof, 'utf8') + '\0';
+const copy = readFileSync(old, 'latin1');
+assert(copy.includes(literal));
+writeFileSync(old, copy.replaceAll(literal, literal.slice(0, -1) + 'X'), 'latin1');
+assert.throws(check, /Published EXE does not contain this build timestamp/);
