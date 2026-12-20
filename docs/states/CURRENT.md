@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S44 implements the accepted P1 review in P2 through P5. T106 remains open.
+M9 T106 S44 P2 through P5 passed full qualification and await owner acceptance. T106 remains open.
 
 ## Current Technical Baseline
 

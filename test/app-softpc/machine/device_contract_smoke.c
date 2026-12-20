@@ -2390,7 +2390,15 @@ int main(int argc, char **argv)
     assert(fclose(file) == 0);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    if (lib_text_compare(argv[1], "memory") == 0)
+    if (argc == 3) {
+        if (lib_text_compare(argv[1], "sb-save") == 0)
+            verify_sb_archive(machine, argv[2], NULL);
+        else {
+            assert(lib_text_compare(argv[1], "sb-load") == 0);
+            verify_sb_archive(machine, NULL, argv[2]);
+        }
+    }
+    else if (lib_text_compare(argv[1], "memory") == 0)
         verify_physical_memory(machine);
     else if (lib_text_compare(argv[1], "dma") == 0)
         verify_dma(machine);
@@ -2408,11 +2416,7 @@ int main(int argc, char **argv)
         verify_sb_dma();
     else if (lib_text_compare(argv[1], "sb-archive") == 0)
         verify_sb_archive(machine, NULL, NULL);
-    else if (lib_text_compare(argv[1], "sb-save") == 0 && argc == 3)
-        verify_sb_archive(machine, argv[2], NULL);
-    else if (lib_text_compare(argv[1], "sb-load") == 0 && argc == 3)
-        verify_sb_archive(machine, NULL, argv[2]);
-    else if (argc == 2 && lib_text_compare(argv[1], "sb-commands") == 0)
+    else if (lib_text_compare(argv[1], "sb-commands") == 0)
     {
         verify_sb_commands();
         verify_sb_block();
@@ -2423,7 +2427,7 @@ int main(int argc, char **argv)
         verify_sb_ports(machine);
         verify_sb_paged_dma(machine);
     }
-    else if (argc == 2 && lib_text_compare(argv[1], "sb-executor") == 0)
+    else if (lib_text_compare(argv[1], "sb-executor") == 0)
     {
         verify_sb_executor(machine);
         verify_sb_machine_pause(machine);

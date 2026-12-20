@@ -242,3 +242,88 @@ extra arguments for the new selectors. All 11 focused checks passed,
 including independent launches and cross-process SB archive. Global
 delivery passed 193 unit, 19 integration and 20 checks in 45.781 s
 before Git. Both releases verified with unchanged INIs.
+
+## P5 final verification
+
+The approved 38 keeps, three leaf links, nine split registrations
+and one migration are accounted for. The root CTest file and the full
+inventory agree. From 225 to 232, partition moved, five suite launches
+were added and two new integrations received sound and executor work.
+Of the 224 names retained, only sound_smoke changed its command, gaining
+the ppi argument. Common labels, locks, timeouts, costs and slots held.
+The two indirect cross-process consumers passed. The final registration
+check rejects duplicate App invocations under distinct names. Both
+isolated selector pairs passed and both deliberate duplicate pairs failed.
+Nine invalid launches (missing, unknown or extra arguments across sound,
+executor and DMA probes) failed as required. Only SB save/load accepts
+a file argument. Assertions remain enabled on test programs.
+
+### Incremental timings in seconds
+
+Eight-job Ninja, warm x86 Release. Update only the timestamp of the
+build-tree nt_graph object before each graphics run. Ninja actually
+recompiled nt_graph and the timestamp entry, rebuilt both archives and
+linked 28 or 25 programs. This models a warm invalidation, not an edit
+to display logic or a cold build. No VGA fixture edit was included.
+
+- Complete preset before P2: 24.455, 18.757, 20.241. After P4:
+  18.807, 19.341, 18.482. Median 20.241 to 18.807 (7.1%).
+  All three isolated programs kept their hashes and modification times.
+- To control for order, keep the P4 graph common. Use a temporary Ninja
+  entry including the same graph. A also executes the three displaced
+  links from the saved P1 graph with the original fixture objects rebuilt
+  from 5c1a93fb and private outputs. Each legacy fixture ran successfully.
+  B leaves them out. Both use the same eight slots and warm caches. This
+  measures the marginal cost of those three links, not two full deliveries.
+
+| Order | A 28 links | B 25 links |
+| --- | ---: | ---: |
+| AB | 19.703 | 19.518 |
+| BA | 21.437 | 18.713 |
+| BA | 20.480 | 18.020 |
+| AB | 19.057 | 16.419 |
+
+Medians 20.092 and 18.367, four positive pairs. The range of paired
+savings was 0.185 to 2.724. Forced individual link-only runs (ABBA,
+no source compile) used the original or final object sets:
+
+| Link | A samples | B samples |
+| --- | --- | --- |
+| Keyboard | 1.988, 1.495 | 0.951, 0.737 |
+| HDD | 1.480, 1.540 | 0.721, 0.755 |
+| Audio | 1.835, 1.485 | 0.769, 0.802 |
+
+An initial unchanged-input control still had three stale private links
+after the last graphics B run. Exclude that warmup. Subsequent ABBA
+runs took 3.832, 3.234, 3.096, 3.161 with only the timestamped product
+linked each time. No dependable no-op improvement claimed.
+
+### Review
+
+- Performance: smaller invalidation set. No VM speed or fixed delivery
+  deadline claim. All 313 src compile records matched including commands,
+  as did PE .text SHA-256
+  0c930b3271e3cd23a4764c8705ae1bce061764ed3e08068147d0123e9d43683c.
+- Complexity: source estimate for touched C and header bodies counts
+  one per function and each if, for, while, case, logical and/or and
+  conditional operator, excluding comments, literals and directive lines.
+  Functions 211 to 218, aggregate 1104 to 1114, peak 39 unchanged.
+  Device main 20 to 19 and sound main 6 to 4. The registration check
+  adds one duplicate-command decision.
+- Ownership: no new full VM binary. Existing suites and test-only Compat
+  interface hold the split cases. No new public ABI or production edits.
+- Size: CMake, tests and verifier combined +617/-496 across 20 paths
+  counting the partition move once. New launches add setup code.
+- Dependencies: no inner component changes. The three programs no
+  longer contain VM objects or Machine archives. Keep actual controller,
+  speaker and CPU consumers where behavior requires them.
+- Correspondence: every retained assertion has a receiver. Sound and
+  executor workflows must be selected as integrations for targeted
+  coverage. No broadening of private header access.
+- Execution: parallel preparation with serial qualification. Reuse the
+  existing graph and vary link jobs separately from host load. Full
+  run-14025-22501 took 53.149 s through checks with 193 unit, 19
+  integration and 20 checks, including desktop and native audio.
+  Both fresh releases matched SHA-256
+  51be0126b7637d720ebdd88ad50586918ad9a23f4ba7f2b0ea01b11401a6a3cd
+  with unchanged INIs. The technical timing excludes Git.

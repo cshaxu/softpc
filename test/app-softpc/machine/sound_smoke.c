@@ -280,9 +280,9 @@ int main(int argc, char **argv)
     softpc_device_ppi_state ppi;
     int delivery;
 
-    if (argc != 2) return 1;
+    assert(argc == 2);
     delivery = lib_text_compare(argv[1], "delivery") == 0;
-    if (!delivery && lib_text_compare(argv[1], "ppi") != 0) return 1;
+    assert(delivery || lib_text_compare(argv[1], "ppi") == 0);
     make_boot_disk(path);
     /* The production VM starts Compat's host-audio sink around the recovered
        machine.  This direct machine smoke must do the same before it can

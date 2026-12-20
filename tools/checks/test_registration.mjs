@@ -5,10 +5,14 @@ const [ctest, directory, ...expected] = process.argv.slice(2);
 const { tests } = JSON.parse(execFileSync(ctest,
     ['--test-dir', directory, '--show-only=json-v1'], { encoding: 'utf8' }));
 const registered = new Set();
+const invocations = new Set();
 for (const { name, command } of tests) {
     if (!command || !/^(integration\/)?app-softpc\//.test(name)) continue;
     if (command[0].endsWith('-tests.exe') && (command.length !== 2 || command[1] !== name))
         throw new Error('Expected a single exact test selector: ' + name);
+    const invocation = JSON.stringify(command);
+    if (invocations.has(invocation)) throw new Error('Duplicate test invocation: ' + name);
+    invocations.add(invocation);
     const program = command.find(arg => arg.startsWith('-DPROGRAM='));
     registered.add(normalize(program ? program.slice(10) : command[0]));
 }
