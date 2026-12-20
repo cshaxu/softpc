@@ -2,9 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-
-Open task awaiting owner: T106.
+M9 T106 S44 P1 audited 51 Machine-linked unit tests and awaits owner review. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -73,3 +71,24 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
+
+## M9 T106 S44 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admitted parallel investigation only. |
+| Objective | Classify the 51 unit registrations by assertion, production dependency and minimum plausible link. Estimate incremental cost. |
+| Non-goals | No implementation, build, relabelling, publication, new fixtures or changes to frozen packages. |
+| Reference Baseline | 11e69d17 with S43 P1 build from 799d3a35, identical source and build graph. |
+| Candidate Proposal | [Unit link scope](../proposals/m9-unit-link-scope.md) |
+| Files And ABI Surface | Current packet and audit only. No ABI changes. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
+| Verification | Inspect CTest registrations, actual Ninja edges, symbols and sources. Check documentation and links. Full regression reserved for implementation. |
+| Expected Markers | Unique names, matching executables and owners, explicit receiver for every proposed change. |
+| Asset Needs | Read existing build metadata only. No new assets or scratch files. |
+| Reporting Requirements | Separate observed costs from hypothetical gains and state verification limits. |
+| Stop Conditions | Reject ambiguous ownership, input drift or missing registrations. |
+| Exit Criteria | All 51 cases reconciled once with scope and recommendation. Submit findings for review. |
+| Original Owner Request | 好，准入T106 S44，采用多agent并行审计这51项单元测试，逐项核实测试职责、实际生产依赖和最小链接范围，给我完整的保留、解耦、拆分、迁移清单，评估对增量构建效率的改善，先不实施。 |
+| Similar-Issue Sweep | Compare the other five integration executables and the product on the same archive edges. |
