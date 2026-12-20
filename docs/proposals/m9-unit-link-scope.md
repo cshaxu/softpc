@@ -327,3 +327,107 @@ linked each time. No dependable no-op improvement claimed.
   Both fresh releases matched SHA-256
   51be0126b7637d720ebdd88ad50586918ad9a23f4ba7f2b0ea01b11401a6a3cd
   with unchanged INIs. The technical timing excludes Git.
+
+## P6 repeat qualification
+
+Repeated full delivery on 48dab66e without source changes. The first publication
+left a retired binary in use and stopped before tests. After owner approval to
+close the instance, publication recovery completed and the full run restarted.
+The successful run took 46.32 s before Git. Both releases matched the candidate,
+both INIs stayed unchanged and the product code section still matched P1.
+All 193 units, 19 integrations and 20 checks passed with no skips.
+
+CTest elapsed time fell from 33.02 to 29.42 s on the same 232 names. Summed
+case time fell from 215.85 to 190.46 s, with 155 cases faster. The largest
+change was cvid_templates at 3.46 s less. Cases overlap, so individual savings
+cannot be added to explain wall time. One repeat does not establish a speedup.
+
+### Case comparison
+
+Elapsed seconds per case, P5 / P6. Combine the prefix and case name to identify each test.
+
+| Prefix | Cases |
+| --- | --- |
+| `app-softpc/compat/` | `audio_failure_smoke` 0.07/0.07, `audio_first_delivery_smoke` 0.15/0.10, `audio_first_tone_smoke` 0.37/0.18, `gfi_image_failure_smoke` 0.21/0.08 |
+| `app-softpc/compat/` | `hdd_media_failure_smoke` 0.07/0.08, `media_snapshot_smoke` 0.27/0.64, `mirror_types_smoke` 0.06/0.26, `parallel_failure_smoke` 0.26/0.12 |
+| `app-softpc/compat/` | `quick_time_smoke` 0.28/0.37, `sb_midi_smoke` 0.09/0.07, `sb_pcm_smoke` 0.09/0.10 |
+| `app-softpc/compat/ccpu/` | `host_environment_smoke` 0.10/0.07 |
+| `app-softpc/machine/` | `bit_index_spc386` 1.94/1.52, `bit_index_spc486` 1.97/1.50, `bop_smoke` 0.17/0.13, `checkpoint_smoke` 1.34/1.31 |
+| `app-softpc/machine/` | `cpu_profile_spc386` 5.07/4.18, `cpu_profile_spc486` 4.69/4.50, `debug_watch_smoke` 0.06/0.05, `debug_watch_spc386` 0.45/0.06 |
+| `app-softpc/machine/` | `device_contract_cmos` 0.24/0.24, `device_contract_descriptor` 0.27/0.21, `device_contract_disk` 0.25/0.25, `device_contract_dma` 0.15/0.13 |
+| `app-softpc/machine/` | `device_contract_eoi` 0.18/0.17, `device_contract_irq` 0.14/0.11, `device_contract_memory` 0.10/0.12, `device_contract_rom` 0.12/0.11 |
+| `app-softpc/machine/` | `device_contract_sb_archive` 0.21/0.16, `device_contract_sb_commands` 0.20/0.21, `device_contract_sb_dma` 0.10/0.11, `dual_media_smoke` 0.25/0.09 |
+| `app-softpc/machine/` | `event_queue_smoke` 0.07/0.07, `fdc_smoke` 0.52/0.68, `irq_smoke` 0.13/0.12, `irq_spc386` 0.08/0.09 |
+| `app-softpc/machine/` | `keyboard_smoke` 0.19/0.08, `keyboard_spc386` 0.10/0.09, `lifecycle_smoke` 0.18/0.06, `machine_smoke` 0.68/0.59 |
+| `app-softpc/machine/` | `machine_spc386` 0.69/0.53, `mouse_smoke` 0.17/0.10, `pit_smoke` 0.18/0.16, `pit_spc386` 0.21/0.16 |
+| `app-softpc/machine/` | `platform_failure_smoke` 0.31/0.23, `platform_failure_smoke_spc386` 0.38/0.32, `printer_smoke` 0.16/0.14, `serial_smoke` 0.13/0.17 |
+| `app-softpc/machine/` | `snapshot_boundary_smoke` 0.11/0.09, `sound_smoke` 0.15/0.14, `text_console_compat_smoke` 0.34/0.14, `tss_debug_spc386` 0.83/0.38 |
+| `app-softpc/machine/` | `tss_debug_spc486` 0.55/0.37, `vga_frame_smoke` 9.29/8.19, `vga_frame_spc386` 8.80/8.33, `x87_page_spc386` 0.58/0.48 |
+| `app-softpc/machine/` | `x87_page_spc486` 0.58/0.52, `x87_span_spc386` 0.39/0.10, `x87_span_spc486` 0.37/0.11 |
+| `app-softpc/product/` | `config_smoke` 0.06/0.11, `extensions_smoke` 0.07/0.06 |
+| `app-softpc/softpc.new/base/ccpu386/` | `bios_access_smoke` 0.64/0.27, `bios_access_spc386` 0.51/0.49 |
+| `app-softpc/softpc.new/base/cvidc/` | `chain2_rule_smoke` 0.36/0.24, `gdp_state_smoke` 0.08/0.09 |
+| `app-softpc/softpc.new/base/system/` | `queue_archive_smoke` 0.20/0.09 |
+| `app-softpc/softpc.new/host/inc/` | `x87_layout_smoke` 0.06/0.12 |
+| `app-softpc/softpc.new/host/src/` | `keycode_smoke` 0.16/0.13, `sb_fm_smoke` 2.59/2.14, `sb_midi_smoke` 0.07/0.07, `sb_mixer_smoke` 0.12/0.06 |
+| `app-softpc/softpc.new/host/src/` | `sound_state_smoke` 0.09/0.25 |
+| `checks/build_cleanup/` | `selftest` 4.88/4.00 |
+| `checks/` | `build_ownership_negative` 0.30/0.30, `cvid_local_storage` 0.71/0.74, `cvid_templates` 22.35/18.89, `documentation_governance` 0.34/0.72 |
+| `checks/` | `documentation_links` 2.77/2.24, `inward_component_boundaries` 1.07/0.94, `kvm_naming` 0.95/0.91, `lib_types_base_convergence` 0.79/0.54 |
+| `checks/` | `lib_types_base_convergence_negative` 0.27/0.19, `mirror_projection` 0.35/0.26, `qualification` 6.05/4.83, `standalone_source_boundary` 3.65/2.99 |
+| `checks/` | `test_registration` 1.08/0.65, `win32_presentation_manifest` 0.70/0.57, `x86_boundary_negative` 1.98/1.92, `xp_mirror` 0.71/0.61 |
+| `checks/documentation_governance/` | `selftest` 3.77/2.43 |
+| `checks/inward_component_boundaries/` | `selftest` 0.33/0.31 |
+| `checks/xp_mirror/` | `selftest` 0.59/0.69 |
+| Root | `emulator.corpus` 1.22/0.54, `emulator.manifest` 0.74/0.74, `emulator.test-boundaries` 0.87/0.40, `emulator.test-manifest` 0.67/0.90 |
+| Root | `emulator.test-types-boundary` 1.22/0.68, `emulator.verifier-negative` 2.10/2.64, `lib.component-control-ownership` 0.97/0.68, `lib.component-dag` 0.62/0.61 |
+| Root | `lib.component-dag-forbidden-include` 1.08/0.75, `lib.component-dag-relative-include` 1.22/0.70, `lib.component-dag-unknown-include` 0.78/0.32, `lib.kvm-naming` 0.71/0.40 |
+| Root | `lib.kvm-naming-forbidden` 1.07/0.64, `lib.linux-build-contract` 0.22/0.19, `lib.manifest` 0.79/0.80, `lib.test-boundaries` 0.89/0.63 |
+| Root | `lib.test-boundaries-selftest` 1.43/1.30, `lib.test-manifest` 0.76/0.60, `lib.test-registration` 1.89/2.14, `lib.test-types-boundary` 1.05/0.74 |
+| Root | `lib.test-types-boundary-selftest` 1.72/1.32, `lib.types-layout` 1.70/1.46, `lib.types-layout-selftest` 7.44/7.71, `x86-debug.corpus` 1.05/0.94 |
+| Root | `x86-debug.corpus-negative` 3.04/2.36, `x86-debug.manifest` 0.97/0.57, `x86-debug.test-boundaries` 1.00/0.73, `x86-debug.test-manifest` 0.48/0.39 |
+| Root | `x86-debug.test-types-boundary` 0.90/0.91, `x86-ibmpc.corpus` 0.56/0.79, `x86-ibmpc.corpus-negative` 1.27/0.97, `x86-ibmpc.manifest` 0.51/0.51 |
+| Root | `x86-ibmpc.test-boundaries` 0.45/0.68, `x86-ibmpc.test-manifest` 0.54/0.50, `x86-ibmpc.test-types-boundary` 0.63/0.63 |
+| `emulator.machine/` | `input_queue_capacity` 0.11/0.08, `input_queue_mouse_fifo` 0.11/0.10, `input_queue_ownership` 0.06/0.05, `machine` 0.15/0.14 |
+| `emulator.machine/` | `machine_wait` 0.18/0.14 |
+| `emulator.product/` | `composition` 0.11/0.06, `monitor` 0.11/0.15 |
+| `emulator.session/` | `control_reconciler` 0.10/0.10, `control_state_matrix` 0.13/0.12, `physical_key_identity` 0.13/0.06, `presentation_plan` 0.13/0.18 |
+| `emulator.session/` | `reconciler` 0.09/0.08, `session_frame` 0.12/0.06, `session_monitor` 0.09/0.11, `session_queue_failure` 0.06/0.10 |
+| `emulator.session/` | `sync` 0.15/0.19 |
+| `emulator.ui/` | `composition` 0.16/0.12 |
+| `integration/app-softpc/` | `audio_lifecycle_smoke` 1.30/0.48, `command_provider_smoke` 1.44/0.75, `package_smoke` 4.10/4.08, `partition_image_smoke` 0.11/0.09 |
+| `integration/app-softpc/` | `presentation_shutdown_smoke` 0.42/0.31, `runtime_input_continuation_smoke` 0.85/0.78, `runtime_restart_boot_smoke` 25.23/24.54, `runtime_smoke` 1.03/1.05 |
+| `integration/app-softpc/` | `sb_archive_cross_process` 0.72/0.68, `sb_executor_smoke` 0.17/0.14, `sb_midi_native_smoke` 1.26/0.88, `snapshot_cross_process` 2.35/2.26 |
+| `integration/app-softpc/` | `snapshot_transaction_smoke` 0.81/0.83, `sound_delivery_smoke` 0.75/0.76 |
+| `integration/app-softpc/package_smoke/` | `compact_console` 4.09/3.99 |
+| `lib.audio/midi/linux/` | `output` 0.12/0.11 |
+| `lib.audio/midi/` | `midi_output` 0.13/0.13 |
+| `lib.audio/midi/win32/` | `output` 0.15/0.15 |
+| `lib.audio/pcm/linux/` | `stream` 0.07/0.62 |
+| `lib.audio/pcm/` | `stream` 0.44/0.46 |
+| `lib.audio/pcm/win32/` | `stream` 0.51/0.07 |
+| `lib.base/` | `base_text` 0.11/0.12, `clock` 0.06/0.07, `process_directory` 0.15/0.10, `sha256` 0.06/0.07 |
+| `lib.base/linux/` | `clock_failure` 0.12/0.10, `keyboard_decode` 0.11/0.12, `sync` 0.47/0.05 |
+| `lib.base/win32/` | `clock_failure` 0.10/0.14, `keyboard_decode` 0.08/0.05, `keyboard_layout` 0.15/0.10, `sync` 0.12/0.05 |
+| `lib.console-broker/` | `broker_failure_output` 0.16/0.13, `console_broker` 0.13/0.18 |
+| `lib.console-broker/linux/` | `console` 0.07/0.06 |
+| `lib.console-broker/win32/` | `broker_blocking_gate` 0.14/0.10, `console` 0.15/0.24, `console_broker_cancel` 0.66/0.33, `console_broker_reader_failure` 0.11/0.08 |
+| `lib.console/` | `console_blocking_gate` 0.11/0.11, `lib_console` 0.10/0.09, `lib_console_event_gate` 0.17/0.14 |
+| `lib.integration/` | `console_broker_display` 1.33/1.40, `kvm_window_modal` 0.65/0.73, `kvm_window_retirement` 5.63/5.47, `native_midi_output` 0.99/0.89 |
+| `lib.kvm-base/` | `frame_exchange` 0.25/0.13, `hotkey_policy` 0.09/0.63, `input_delivery` 0.09/0.08, `kvm_component_contract` 0.09/0.15 |
+| `lib.kvm-base/` | `kvm_frame_lock` 0.17/0.08, `kvm_keyboard_lifetime` 0.09/0.06, `kvm_mailbox_selection` 0.59/0.06, `text_cursor` 0.13/0.16 |
+| `lib.kvm-console/` | `console_failure_output` 0.08/0.06, `text_frame_contract` 0.17/0.14 |
+| `lib.kvm-console/linux/` | `component` 0.14/0.14 |
+| `lib.kvm-console/win32/` | `console_keyboard_lifetime` 0.10/0.22, `kvm_console_retirement_barrier` 0.09/0.10, `kvm_shutdown_failure` 0.74/0.99 |
+| `lib.kvm-window/` | `geometry` 0.08/0.58, `kvm_frame_copy` 0.08/0.13, `kvm_frame_damage_mouse` 1.74/1.42, `kvm_leaf_control_capacity` 0.10/0.08 |
+| `lib.kvm-window/` | `window_failure_output` 0.10/0.08 |
+| `lib.kvm-window/linux/` | `component` 0.15/0.11 |
+| `lib.kvm-window/win32/` | `kvm_input_admission` 0.09/0.13, `kvm_window_capture_contract` 0.54/0.67, `modifier_state` 0.10/0.60, `window_keyboard_lifetime` 0.08/0.10 |
+| `lib.storage/linux/` | `file` 0.10/0.11 |
+| `lib.storage/` | `storage_failure_output` 0.08/0.20, `storage_file_writer_binary` 0.23/0.11, `storage_position` 0.13/0.16, `storage_read` 0.08/0.26 |
+| `lib.storage/` | `storage_utf8` 0.11/0.12 |
+| `lib.storage/win32/` | `file` 0.49/0.12 |
+| `lib.types/` | `types_contract` 0.09/0.08 |
+| `x86-debug.product/` | `linear` 0.19/0.17, `machine` 0.14/0.17, `output` 0.08/0.06 |
+| `x86-debug.xasm32/` | `xasm32` 0.17/0.13, `xasm32_bounds` 0.14/0.08, `xasm32_contract` 0.15/0.08 |
+| `x86-ibmpc.product/` | `command` 0.15/0.09, `debug_result` 0.12/0.11, `entry` 0.08/0.05, `keyboard` 0.17/0.08 |
