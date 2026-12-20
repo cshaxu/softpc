@@ -116,6 +116,102 @@ a particular driver or prove a spin loop. None of these five reached
 the ordinary run 3 peak of 755.8 M at Shell. Its precise guest path
 remains unresolved.
 
+## P1 follow-up on guest execution
+
+Use the same Release fixture with a fresh overlay per boot on a private
+copy of the original disk, without injecting the startup workload. Stop
+on a calibration sample at 36,000 sectors read, 900 M units or 90 s.
+These are observations of the boot path, not desktop timings. Bound
+the comparison by the first samples reaching 30,000 and 32,000 sectors.
+An equal sector count does not imply the exact same file or guest PC.
+
+On the executor, walk the guest page tables using CR3. Read the VMM
+device descriptor at C0004F58, name at +0C and service table pointer
+at +30 (hex). Table C0004858, slots 148 and 14A, points to C027F79C
+and C027F7B1. They call C028339B and C0283387 respectively, passing
+zero or one to C0283318. The shared routine calls C0282CF3 at C0283374.
+Another caller at C0283FBF passes zero. Guest frame returns C0283379,
+C02833AE and C0283FC4 plus readable subkey arguments identify the
+registry lookup path independently of symbol names.
+
+The loop at C0282E03 gets a candidate through C0281B3D and C02819B1.
+At C0282E1E it loads a 16-bit field at offset 0E and compares it
+with the result of C0282937. On mismatch it takes the low 24 bits
+of the link, releases the current record via C0281B72, then branches
+at C0282EC3 to the next candidate below FFFFFF. This is traversal of
+in-memory records. The loop exit depends on guest data. Neither a
+timer read nor a device-ready bit is the loop predicate.
+
+Four stack-sampling boots all reached 36,000 sectors. In the 30k–32k
+interval there were 31, 28, 26 and 37 C028 samples. Of 112 decoded
+key paths, 97 contained CLSID. Other phases also showed file classes
+and protocol subkeys. Interrupt acknowledgements of vector 50h advanced
+by 780, 881, 920 and 922 over 3.906, 4.406, 4.594 and 4.610 s.
+This only establishes continued delivery in these runs.
+
+The first two mapping probes had different outcomes. One reached
+36,011 sectors at 511.7 M. The other hit the diagnostic work cap
+at 31,825 reads and 496 writes. Of 404 consecutive samples with
+those counters, 301 fell in C000Bxxx, 14 in C0097E57–C0097E83
+and none in C028xxxx. The VKD descriptor at C00978F8 points to
+C0097894, slot 0C at C0097E57. It checks a keyboard queue and
+returns zero on the empty or nonmatching path. This sample cannot
+establish why that path ran, a lost IRQ, or a successful boot.
+Do not pool it with the successful timings or infer the same cause
+for the earlier 755.8 M run. No frame was captured at the cap.
+
+### Direct path counts
+
+In a disposable build copy only, count EIP at the CCPU instruction
+start following QUICK_EVENT_TICK. Five independent boots crossed the
+36k mark. Within the 30k–32k interval, record calibration work, starts
+in the entire C028 range, entries to C0282CF3, candidates at C0282E03,
+field matches reaching C0282E27 and calls through VMM service 148h.
+This is a diagnostic build. Compare counts within it, not speed against
+the Release build. Starts do not include extra REP ticks.
+
+| Boot | Work M | C028 starts M | Entries | Candidates | Matches | Service 148h |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 73.8 | 28.566 | 1643 | 197626 | 3669 | 1598 |
+| 1 | 79.6 | 33.755 | 1732 | 240088 | 3961 | 1690 |
+| 2 | 76.2 | 30.663 | 1697 | 214560 | 3801 | 1651 |
+| 3 | 80.8 | 34.642 | 1799 | 246858 | 4038 | 1755 |
+| 4 | 81.1 | 34.894 | 1813 | 248412 | 4097 | 1766 |
+
+Boot 4 versus 0 had 170 more lookups and 50,786 more candidate
+visits. The C028 range accounted for 6.33 M more instruction starts
+against about 7.3 M additional calibration units. The 30k and 32k
+sampling boundaries can also cut across different lookup sequences.
+
+### Query sequences
+
+Three further boots logged the subkey at each C0282CF3 entry. All
+crossed 36k. The guest queried CLSID keys then Implemented Categories
+with GUID 00021493-0000-0000-C000-000000000046, CATID_InfoBand in
+the installed MinGW shlguid.h. Count adjacent CLSID and category
+queries over the whole capture, comparing paths case-insensitively.
+For the 30k–32k slice separately, group candidate visits between
+successive entries by the preceding lookup path and sector count.
+These groups are estimates because of possible intervening work.
+
+| Boot | Adjacent pairs | Distinct CLSID paths | Slice CLSID visits / all visits | VKD slot 0C entries |
+| --- | ---: | ---: | ---: | ---: |
+| A | 823 | 822 | 238804 / 254958 | 0 |
+| B | 901 | 901 | 194776 / 208792 | 0 |
+| C | 987 | 986 | 226574 / 242664 | 0 |
+
+The first two captures shared the first 102 consecutive pairs.
+An individual CLSID path spanned a median 331, 295 and 321 record
+visits respectively in the slice. The evidence supports normal guest
+component enumeration as a substantial variable cost. It does not
+identify a specific initiating executable. The sequence can still
+be in progress at the cutoff. Do not infer that Me ultimately scans
+different totals or that all slow boots have the same cause.
+
+The initial diagnostic compilation failed on unsigned versus unsigned
+long getter declarations. Correcting the temporary declarations to
+match the ABI allowed the probes to run. No production edits.
+
 ## Decision and next measurements
 
 S26 CB12–13 saw 7.522 s of CPU cost change and 1.931 s of extra
@@ -126,10 +222,11 @@ importance varies. Avoid attributing an elapsed outlier to a patch.
    with quiet siblings, record work and CPU cost at each marker and
    retain a normal scheduling series. Match list height for redraws.
    Leave product affinity to Windows.
-2. For the high-work tail, trigger a short diagnostic trace on excess
-   work before Shell. Correlate the C028 samples with guest module
-   ranges, timer and interrupt delivery and I/O progress. Require a
-   repeat of the high-work case before proposing a timing change.
+2. Keep the guest registry implementation intact. For an extreme
+   outlier capture the published frame and VKD caller at the first
+   sustained C000B plateau and check for an input prompt. Require
+   a reproduction in a successful high-work boot before linking it
+   to timing variation. Do not generate input to bypass a wait.
 3. For throughput, reprofile the executor under matched work. Start
    with CCPU dispatch, address calculation and translation from S22.
    Test any reduction in repeated checks against equal work per stage,
