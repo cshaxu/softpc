@@ -2,9 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-
-Open task awaiting owner: T106.
+M9 T106 S45 investigates Windows Me startup music stutter.
 
 ## Current Technical Baseline
 
@@ -75,3 +73,24 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
+
+## M9 T106 S45 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admitted investigation only. |
+| Objective | Locate audible discontinuities during Windows Me startup. |
+| Non-goals | No product changes, guest edits or retuning. |
+| Reference Baseline | 97f011ae, S44 release. |
+| Candidate Proposal | [Startup audio](../proposals/m9-me-startup-audio.md) |
+| Files And ABI Surface | Documentation and disposable probes under build. No ABI changes. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
+| Verification | Repeat overlay cold boots with PCM and native timing probes. Check documentation and residue. Reserve full regression for implementation. |
+| Expected Markers | Playback cadence, discontinuities and ownership evidence. |
+| Asset Needs | Existing Windows Me image via overlay. |
+| Reporting Requirements | Reproduction, measurements, limitations and recommendations. |
+| Stop Conditions | No writes to source media, no product edits. |
+| Exit Criteria | Report evidence and follow-up options for owner review. |
+| Original Owner Request | 准入S45，调研：winme启动开机音乐有明显卡顿 |
+| Similar-Issue Sweep | Compare first and subsequent buffers, guest and endpoint delays. |
