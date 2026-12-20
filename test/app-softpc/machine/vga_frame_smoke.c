@@ -2772,7 +2772,6 @@ int main(void)
         /* Route through the original VIDEOFUNCS mark-refresh callback. */
         host_mark_screen_refresh();
         host_timer_event();
-        host_timer_event();
         assert(dib->colours[0].red == 4u);
         assert(dib->colours[0].green == 8u);
         assert(dib->colours[0].blue == 12u);
