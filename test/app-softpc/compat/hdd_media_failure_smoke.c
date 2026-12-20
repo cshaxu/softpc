@@ -27,6 +27,14 @@ static lib_status write_medium(lib_storage_medium *medium, lib_size offset,
 #undef lib_storage_medium_destroy
 #undef lib_storage_medium_open
 
+static unsigned detaches;
+
+void fdisk_iodetach(void)
+{
+    assert(softpc_hdd_media[0].medium != NULL);
+    ++detaches;
+}
+
 static void check_hdd(void)
 {
     lib_storage_medium *replacement = NULL;
@@ -102,6 +110,7 @@ static void check_hdd_bounds(void)
     assert(host_fdisk_rd(0, 0, 1, buffer));
     assert(!host_fdisk_rd(0, 512, 1, buffer));
     softpc_platform_hdd_detach();
+    assert(detaches == 1u && softpc_hdd_media[0].medium == NULL);
 }
 
 int main(void)

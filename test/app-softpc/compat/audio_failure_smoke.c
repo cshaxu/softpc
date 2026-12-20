@@ -279,6 +279,15 @@ static lib_status fake_query(lib_audio_pcm_stream *stream, lib_u32 *queued, lib_
 #undef base_sync_mutex_destroy
 #undef base_sync_mutex_create
 
+#include "xt.h"
+#include "config.h"
+
+SHORT host_runtime_inquire(int what)
+{
+    assert(what == C_SOUND_ON);
+    return TRUE;
+}
+
 static void test_request_stop(void)
 { softpc_standalone_audio_set_tone(0u, 0u); }
 

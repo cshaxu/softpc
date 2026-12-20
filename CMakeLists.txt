@@ -393,7 +393,9 @@ add_test(NAME "integration/app-softpc/audio_lifecycle_smoke" COMMAND softpc-audi
 set_tests_properties("integration/app-softpc/audio_lifecycle_smoke" PROPERTIES
     LABELS "integration;native_audio")
 add_executable(softpc-keycode-smoke test/app-softpc/softpc.new/host/src/keycode_smoke.c)
-target_link_libraries(softpc-keycode-smoke PRIVATE softpc-vm)
+target_sources(softpc-keycode-smoke PRIVATE
+    "$<FILTER:$<TARGET_OBJECTS:softpc-machine-devices>,INCLUDE,/nt_keycd[.]c[.]>")
+target_link_libraries(softpc-keycode-smoke PRIVATE types)
 target_include_directories(softpc-keycode-smoke PRIVATE src/app-softpc
     src/app-softpc/softpc.new/host/inc
     src/app-softpc/softpc.new/base/inc)
@@ -801,7 +803,6 @@ foreach(probe IN ITEMS machine/platform compat/audio compat/hdd_media compat/gfi
     string(REPLACE "_" "-" probe_name "${probe_name}")
     set(probe_target softpc-${probe_name}-failure-smoke)
     add_executable(${probe_target} test/app-softpc/${probe}_failure_smoke.c)
-    target_link_libraries(${probe_target} PRIVATE softpc-vm)
     target_include_directories(${probe_target} PRIVATE src src/app-softpc
         $<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>)
     target_compile_definitions(${probe_target} PRIVATE
@@ -812,6 +813,12 @@ foreach(probe IN ITEMS machine/platform compat/audio compat/hdd_media compat/gfi
     set_tests_properties("app-softpc/${probe}_failure_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
     list(APPEND SOFTPC_TEST_TARGETS ${probe_target})
 endforeach()
+target_link_libraries(softpc-platform-failure-smoke PRIVATE softpc-vm)
+target_link_libraries(softpc-gfi-image-failure-smoke PRIVATE softpc-vm)
+target_link_libraries(softpc-hdd-media-failure-smoke PRIVATE storage)
+target_sources(softpc-audio-failure-smoke PRIVATE
+    "$<FILTER:$<TARGET_OBJECTS:softpc-machine-devices>,INCLUDE,/nt_sound[.]c[.]>")
+target_link_libraries(softpc-audio-failure-smoke PRIVATE base user32)
 target_sources(softpc-platform-failure-smoke PRIVATE test/app-softpc/compat/platform_failure_smoke.c)
 get_target_property(shutdown_test_links softpcvm LINK_LIBRARIES)
 add_executable(softpc-platform-failure-spc386-smoke
@@ -881,7 +888,6 @@ foreach(target IN ITEMS softpc-machine-tests softpc-runtime-tests ${cpu_tests}
     softpc-tss-debug-smoke
     softpc-bios-access-smoke softpc-cpu-profile-smoke
     softpc-sb-fm-smoke
-    softpc-keycode-smoke
     softpc-vga-frame-smoke softpc-chain2-rule-smoke softpc-text-console-compat-smoke
     softpc-quick-time-smoke
     softpc-platform-failure-smoke softpc-platform-failure-spc386-smoke softpc-snapshot-transaction-smoke
@@ -893,8 +899,10 @@ endforeach()
 target_sources(softpc-sound-smoke PRIVATE $<TARGET_OBJECTS:softpc-test-midi>)
 foreach(softpc_test_target IN LISTS SOFTPC_TEST_TARGETS)
     target_include_directories(${softpc_test_target} PRIVATE src/app-softpc)
-    # The machine resource port reads fixed firmware from the hosting module.
-    # Keep every executable test self-contained, just like the launcher.
+endforeach()
+set(firmware_tests ${SOFTPC_TEST_TARGETS})
+list(REMOVE_ITEM firmware_tests softpc-keycode-smoke softpc-audio-failure-smoke softpc-hdd-media-failure-smoke)
+foreach(softpc_test_target IN LISTS firmware_tests)
     target_sources(${softpc_test_target} PRIVATE $<TARGET_OBJECTS:softpc-firmware>)
 endforeach()
 foreach(softpc_test_target IN ITEMS ${SOFTPC_TEST_TARGETS} softpc-config-smoke softpc-extensions-smoke

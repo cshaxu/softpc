@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S44 P1 audited 51 Machine-linked unit tests and awaits owner review. T106 remains open.
+M9 T106 S44 implements the accepted P1 review in P2 through P5. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -77,18 +77,18 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted parallel investigation only. |
-| Objective | Classify the 51 unit registrations by assertion, production dependency and minimum plausible link. Estimate incremental cost. |
-| Non-goals | No implementation, build, relabelling, publication, new fixtures or changes to frozen packages. |
-| Reference Baseline | 11e69d17 with S43 P1 build from 799d3a35, identical source and build graph. |
+| Admission And Approval | Owner accepted P1 and authorized parallel P2-P5 implementation in sequence. |
+| Objective | Isolate three leaf links, separate seven suite responsibilities and three workflows, measure incremental effects. |
+| Non-goals | No product changes, public component changes, lost assertions, profile changes or reduction in validation. |
+| Reference Baseline | P1 5c1a93fb, S43 binaries from 799d3a35. |
 | Candidate Proposal | [Unit link scope](../proposals/m9-unit-link-scope.md) |
-| Files And ABI Surface | Current packet and audit only. No ABI changes. |
+| Files And ABI Surface | Root assembly, private tests, matching registration and ownership checks, design, delivery evidence and release. No ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Inspect CTest registrations, actual Ninja edges, symbols and sources. Check documentation and links. Full regression reserved for implementation. |
-| Expected Markers | Unique names, matching executables and owners, explicit receiver for every proposed change. |
-| Asset Needs | Read existing build metadata only. No new assets or scratch files. |
-| Reporting Requirements | Separate observed costs from hypothetical gains and state verification limits. |
-| Stop Conditions | Reject ambiguous ownership, input drift or missing registrations. |
-| Exit Criteria | All 51 cases reconciled once with scope and recommendation. Submit findings for review. |
-| Original Owner Request | 好，准入T106 S44，采用多agent并行审计这51项单元测试，逐项核实测试职责、实际生产依赖和最小链接范围，给我完整的保留、解耦、拆分、迁移清单，评估对增量构建效率的改善，先不实施。 |
-| Similar-Issue Sweep | Compare the other five integration executables and the product on the same archive edges. |
+| Verification | Inspect actual edges, run affected cases and global full delivery including both CPU profiles. Verify releases and Git. |
+| Expected Markers | Every P1 registration mapped to observations, distinct launches and matched incremental measurements. |
+| Asset Needs | build/t106-s44, delivery runs and existing caches. Allow 4 GiB, 60 minutes, review after three minutes idle. Preserve INIs and guest media. |
+| Reporting Requirements | Report dependency, coverage, complexity, scope and measured time per change. |
+| Stop Conditions | Reject lost assertions, weakened production boundaries, input drift or an unverified release. |
+| Exit Criteria | Reconcile all 51 rows and indirect consumers. Complete global qualification and submit for acceptance. |
+| Original Owner Request | 好，批准S44追加P2至P5，按照你的建议依次实施。采用多agent并行执行，主会话负责复核、验证和合入，保持架构统一、代码极简、圈复杂度最低，不降低任何有效测试覆盖，实测增量构建效率变化，老规矩大五件套。 |
+| Similar-Issue Sweep | Recheck the Machine archive consumers, selectors, wrappers, fixture and firmware ownership. |

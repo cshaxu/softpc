@@ -10,6 +10,7 @@
 #include "host_def.h"
 #include "xt.h"
 #include "cmos.h"
+#include "ios.h"
 
 int main(void)
 {
@@ -56,7 +57,11 @@ int main(void)
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) ==
         SOFTPC_MACHINE_OK);
     assert(marker == 0x63u);
-    softpc_machine_destroy(machine);
+    assert(Ios_in_adapter_table[DISK_PORT_START] == HDA_ADAPTOR);
+    assert(Ios_out_adapter_table[DISK_PORT_START] == HDA_ADAPTOR);
+    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(Ios_in_adapter_table[DISK_PORT_START] == EMPTY_ADAPTOR);
+    assert(Ios_out_adapter_table[DISK_PORT_START] == EMPTY_ADAPTOR);
     assert(softpc_test_remove_image(floppy));
     assert(softpc_test_remove_image(replacement_floppy));
     assert(softpc_test_remove_image(invalid_floppy));

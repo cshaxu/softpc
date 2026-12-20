@@ -17,8 +17,7 @@ K keeps the case with its current owner, including conditional holds.
 D proposes a narrower binary. S separates distinct assertions at their
 owner, preferably within an existing binary. M moves a whole workflow
 to integration. Link scope is the minimum supported by inspection at the
-existing object boundaries, not a successful alternative link. No product,
-test, build, label or verification changes in this review.
+existing object boundaries, not a successful alternative link. P1 was read only. The owner subsequently approved P2 through P5.
 
 Treat the component's observable contract as the unit. A reset or
 guest instruction can be stimulus for a specific CPU or device check.
@@ -186,3 +185,24 @@ actual outcomes, including the two indirect integrations. Compare repeated
 interleaved warm runs for graphics, each isolated owner and unchanged
 inputs. Keep all observations and one process per case. No alternate
 graph was built or run in this audit.
+
+## P2 leaf links
+
+Use the original device objects directly for keyboard and speaker tests
+and Storage for the HDD fixture. Keep original compile definitions,
+production archive order and real timer-2 calls. Reject unexpected sound
+queries. Check one controller detach before media release and verify
+both real HDA adapter table entries become empty after Machine destruction.
+No new production state or change to the product. The leaf links omit
+the VM, firmware and audio fixtures. Ninja retains an order-only edge
+to the existing device target for the two reused objects, so a cold
+standalone build can still compile other devices.
+
+Four focused cases passed. A separate object-library trial passed all
+225 but changed the product code layout. Discarded that variant. The
+final full rerun passed 189 unit, 16 integration and 20 checks. Both
+destinations matched with unchanged INIs. Product .text again matches
+5c1a93fb. Baseline incremental trials used three invalidations of the
+generated nt_graph object with a warm eight-slot build. Each recompiled
+the graphics object and timestamp entry, archived twice and linked 28
+executables in 24.455, 18.757 and 20.241 seconds.
