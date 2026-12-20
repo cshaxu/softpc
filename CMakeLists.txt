@@ -593,12 +593,9 @@ target_link_libraries(softpc-runtime-tests PRIVATE
 target_include_directories(softpc-runtime-tests PRIVATE src/app-softpc/product)
 set_property(SOURCE test/integration/app-softpc/runtime_restart_boot_smoke.c APPEND PROPERTY COMPILE_DEFINITIONS
     SOFTPC_TEST_RESTART_BOOT_IMAGE="${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img")
+# Start the long guest run early and leave six slots for independent tests.
 set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERTIES
-    LABELS "integration")
-# This test drives a live guest through Windows UI transitions with bounded
-# real-time waits. Reserve the requested parallel capacity instead of making
-# those waits depend on unrelated CPU-heavy test processes.
-set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERTIES PROCESSORS 8)
+    LABELS "integration" PROCESSORS 2 COST 100)
 add_executable(softpc-command-provider-smoke test/integration/app-softpc/command_provider_smoke.c
     src/app-softpc/product/extensions.c src/app-softpc/product/config.c)
 target_link_libraries(softpc-command-provider-smoke PRIVATE softpc-vm x86-debug-product emulator-session emulator-machine x86-ibmpc-product-command x86-ibmpc-product-keyboard)
@@ -992,7 +989,7 @@ foreach(softpc_registered_test IN LISTS softpc_registered_tests)
     endif()
 endforeach()
 
-# Start long independent fixtures early. The live restart still owns all eight slots.
+# Start long independent fixtures early.
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     set_tests_properties(lib.types-layout-selftest DIRECTORY test/lib
         PROPERTIES RUN_SERIAL FALSE PROCESSORS 2 COST 30)

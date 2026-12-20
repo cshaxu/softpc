@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S42 P3 compares historical and current guest interaction latency. P4 shared test portability awaits owner acceptance. Shared trees are frozen again. T106 remains open.
+M9 T106 S42 P3 compares historical and current guest interaction latency. P4 shared test portability awaits owner acceptance. P6 two-slot restart scheduling awaits owner acceptance. Shared trees are frozen again. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -73,20 +73,20 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | P1–P3 cover investigation only. P4 owner authorizes NXVM import, eight-tree portability and full delivery. |
-| Objective | Compare Windows 95 and Me interaction latency across S22 and current code. Bisect only a confirmed regression. P4 builds and tests from eight directories alone. |
+| Admission And Approval | P1–P3 cover investigation only. P4 owner authorizes NXVM import, eight-tree portability and full delivery. Owner approved P6 conditional on four consecutive full trials and busy controls. |
+| Objective | Compare Windows 95 and Me interaction latency across S22 and current code. Bisect only a confirmed regression. P4 builds and tests from eight directories alone. P6 starts live restart early with two of eight slots. |
 | Non-goals | No production, guest installation, build policy, release or host scheduling policy changes. These exclusions apply to guest research. P4 changes shared test infrastructure only. |
-| Reference Baseline | S22 9f4d22cd, current production tree 227cf232, S26 and S41 timing evidence. P4 starts from d9a2ea5f. |
+| Reference Baseline | S22 9f4d22cd, current production tree 227cf232, S26 and S41 timing evidence. P4 starts from d9a2ea5f. P6 starts at 2df305c9. |
 | Candidate Proposal | [Me attribution](../proposals/m9-me-variance.md) |
-| Files And ABI Surface | P1–P3 research documentation only. No ABI change. P4 authorization covers shared tests and gate updates only. |
+| Files And ABI Surface | P1–P3 research documentation only. No ABI change. P4 authorization covers shared tests and gate updates only. P6 changes CTest scheduling and its documentation only. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Isolated Release replay with markers, CPU time, calibration work and controlled placement. Follow up with runtime service table, stack, interrupt and code counters on an unmodified disk copy up to 36,000 sectors read or a diagnostic budget. Documentation and residue checks. P4 isolated CTest parity and full delivery. |
+| Verification | Isolated Release replay with markers, CPU time, calibration work and controlled placement. Follow up with runtime service table, stack, interrupt and code counters on an unmodified disk copy up to 36,000 sectors read or a diagnostic budget. Documentation and residue checks. P4 isolated CTest parity and full delivery. P6 compares every registered test, runs forced busy controls and repeats global full delivery. |
 | Expected Markers | Cold trial marker 99 for P2. For P3 require matched desktop and menu pixels from the same snapshots and input sequence. |
-| Asset Needs | Own build/t106-s42 only, 3 GiB, 45 minute batch, 150 seconds per guest, inspect after three minutes without progress. Read-only original and private overlays. P4 owns build/eight42 and its delivery runs only. |
+| Asset Needs | Own build/t106-s42 only, 3 GiB, 45 minute batch, 150 seconds per guest, inspect after three minutes without progress. Read-only original and private overlays. P4 owns build/eight42 and its delivery runs only. P6 owns build/restart-timing42 and its delivery runs. |
 | Reporting Requirements | Report complete and incomplete trials, adverse results, causal limits and prioritized options. |
 | Stop Conditions | Stop on original media risk or invalid markers. Separate incomplete trials. |
-| Exit Criteria | P1–P3 report evidence without publication. P4 requires full publication, testing and remote confirmation. |
-| Original Owner Request | 准入S42，先调研第三项。结合之前S26的调查结论，把WinMe性能波动这么大的根因搞清楚，给我实测证据和优化方案，先别改生产代码。 先原样导入NXVM这四个文件，再统一治理公共八组件的自包含问题，确保空仓库仅复制这八个目录就能独立编译和跑通全部对应测试，加永久门禁。公共八组件仅限本次整改解冻，采用多agent并行执行，老规矩大五件套。抱歉，任务编号依旧是S42。未推送的提交，请你一起推送。 |
+| Exit Criteria | P1–P3 report evidence without publication. P4 requires full publication, testing and remote confirmation. P6 requires no missing or skipped cases, preserved idle detection and verified full delivery. |
+| Original Owner Request | 准入S42，先调研第三项。结合之前S26的调查结论，把WinMe性能波动这么大的根因搞清楚，给我实测证据和优化方案，先别改生产代码。 先原样导入NXVM这四个文件，再统一治理公共八组件的自包含问题，确保空仓库仅复制这八个目录就能独立编译和跑通全部对应测试，加永久门禁。公共八组件仅限本次整改解冻，采用多agent并行执行，老规矩大五件套。抱歉，任务编号依旧是S42。未推送的提交，请你一起推送。 好，批准S42追加P6，按照你的建议将runtime_restart_boot_smoke改为两槽优先并行。先隔离连续跑4 Jia Zhao. 轮全量测试，复核繁忙客体负对照，确认稳定且不降低任何有效验证要求后实施，老规矩大五件套，汇报实际耗时。 |
 | Similar-Issue Sweep | Compare variation in shell, copy, folder and redraw with host placement, wait and I/O observations. |
 
 ### S42 P4 shared test portability
@@ -123,3 +123,39 @@ The Windows workflow exports exactly those paths and builds and tests them.
   and 20 checks passed without skips. Both binaries match SHA-256
   95fbdf2b22bd505deec39a30b394400753ec09421b2df6a258a2511ae15299bb.
   Hosted Windows CI was not run locally.
+
+### S42 P6 live restart scheduling
+
+On the P5 build, a private CTest tree changed only restart PROCESSORS
+from 8 to 2 and COST to 100. The four consecutive eight-slot runs passed
+225/225 each without retries or skips. Times in seconds, CPU in ms.
+
+| Run | Suite | Restart | DOS idle CPU over 2 s |
+| --- | ---: | ---: | ---: |
+| 1 | 33.35 | 25.29 | 0 |
+| 2 | 29.37 | 25.47 | 0 |
+| 3 | 30.07 | 25.25 | 15.62 |
+| 4 | 29.65 | 25.31 | 0 |
+
+Median suite time was 29.86 s versus P5's 57.04 s. All four console
+broker display runs passed. An isolated copy of the platform object
+polled the executor event without blocking. Under concurrent Types,
+Emulator, C-VID and VGA load, both runs failed only the unchanged
+500 ms idle bound at 2000.00 and 1968.75 ms. Each companion passed.
+The four runs establish local repeatability, not immunity to overload.
+
+The formal inventory matched the isolated one in all commands, working
+directories and properties. The restart launched first and ran for
+25.59 s with 0 ms idle CPU. All 189 units, 16 integrations and 20 gates
+passed without skips. Configuration, cached build, rebuild, publication
+and tests took 3.077, 4.050, 3.574, 5.588 and 28.241 seconds. Technical
+wall time was 50.574 s including entry overhead, before Git. Both releases
+match 6dcaab57cc5d20efa0cb14238ea1aa3fabd11b21a86c913d63b823f125dc4b18.
+
+The review found no change in production performance, dependency direction,
+source/test ownership, public interfaces or test assertions. One existing
+registration now owns labels and scheduling together. Root CMake removed
+three net lines and changed no decisions (42 before and after using the
+P4 method). No new fixtures, timeouts, retries or locks. The eight-slot
+budget is unchanged. Overlap reduced test time by 28.952 s against P5.
+Other stage timing differences are not attributed to the scheduling change.

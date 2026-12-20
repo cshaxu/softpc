@@ -233,7 +233,9 @@ delivery. After recording the evidence use the
 
 The background preset `ctest --preset ninja-ccache-test-x86` includes unit tests, repository gates and background
 integration tests. Two independent fixture verifiers each reserve two
-background slots. The live restart test retains all eight. The preset
+background slots. The live restart test starts at high priority (COST 100)
+and reserves two of eight slots. Keep the guest deadlines and process CPU
+idle bound unchanged under parallel load. The preset
 excludes native desktop and audio tests. To include the latter, keep an interactive
 Windows desktop or RDP session connected with the required audio/MIDI devices
 available. The two native package tests run the build-tree candidate with an
