@@ -448,3 +448,99 @@ measurements. Preserve the mixed results. A next diagnostic for
 reported desktop stutter would timestamp real input receipt, Machine
 delivery, frame publication and native presentation for the same
 interaction, including dragging, before choosing a production fix.
+
+### Native window drag follow-up
+
+Use the same P3 guest pairs with the current x86 Release product and
+a disposable instrumented source export, no change to tracked code.
+Launch on a private Win32 desktop with a new console, 48 MiB, window
+display, console control and overlay disks. Load copies of snapshot.95
+and snapshot.me and resume. Both restores have active media players
+with different content. After the first 640 by 480 surface allow 4 s
+for 95 or 10.3 s for Me. Open Run through Ctrl+Esc and R. Home the
+pointer with seven relative (-120,-120) inputs and move by (70,100)
+then (0,56) for 95 or (0,53) for Me. Confirm the Run title and the
+outline geometry. Both guests draw dotted outlines during a drag,
+then move the filled dialog on release.
+
+Time with QueryPerformanceCounter from a test sender immediately
+before a private message to the KVM window. Queue motion through
+win32_window_queue_mouse. Set the left button on the window thread,
+flush pending motion and emit normal button events without taking
+the user's mouse. Follow the UI and Session route to Machine FIFO
+admission, mouse_send and the InPort hold transition latching the
+deltas. The latch is earlier than the data port read. Record each
+VGA tick and calc_update boundary, Machine publication, Window take
+and EndPaint return. Match sequence numbers and scan the actual DIB
+after paint at y=302. Track the right dotted edge from x=351 by
+16-pixel steps, including the original background on return. Check
+the released title at its new location separately. Changes elsewhere
+such as media player animation do not qualify. This excludes physical
+input, raw acquisition, capture, DPI conversion, DWM composition,
+monitor scanout and remote desktop transport. EndPaint is a submission
+boundary, not a hardware presentation timestamp.
+
+After pilots on processor 10, use normal scheduling for four pairs,
+95 first in pairs 1 and 3. Keep each process separate. Hold left,
+alternate +16 and -16 eight times with nominal 550 ms spacing.
+Then send three runs of twelve deltas of +8, -8 and +8 respectively
+at nominal 33 ms spacing with 720 ms between runs. Use actual dispatch
+times. Release after 800 ms. Compare isolated moves with the exact
+expected position. In each continuous run count distinct positions,
+and for each input measure time to first reach or pass its position
+in that direction. Counting only exact matches would favor recent
+inputs that happened to arrive just before a refresh. One paint can
+satisfy multiple inputs. Observations within one process are correlated.
+
+All times in milliseconds. Nearest-rank p50 / p90 / maximum.
+
+| Measure | Windows 95 | Windows Me |
+| --- | ---: | ---: |
+| Sender to Window procedure | 0.18 / 0.55 / 2.29 | 0.17 / 0.44 / 2.35 |
+| Sender to normalized event | 0.30 / 0.70 / 4.39 | 0.26 / 0.57 / 3.16 |
+| Sender to Machine queue entry | 0.33 / 0.73 / 4.42 | 0.31 / 0.61 / 3.20 |
+| Sender to mouse_send | 0.35 / 0.89 / 4.42 | 0.33 / 0.67 / 3.21 |
+| Sender to InPort latch | 0.38 / 0.90 / 4.44 | 0.36 / 0.78 / 3.23 |
+| Latch to matching update, isolated | 48.29 / 100.41 / 115.59 | 50.27 / 103.34 / 116.48 |
+| Update start to publish, isolated | 0.51 / 0.61 / 0.67 | 0.51 / 0.60 / 0.87 |
+| Publish to EndPaint, isolated | 1.19 / 1.79 / 4.33 | 1.30 / 1.60 / 2.35 |
+| Sender to EndPaint, isolated | 50.28 / 101.97 / 117.44 | 53.92 / 106.20 / 118.62 |
+| Within-run send interval | 42.13 / 48.30 / 52.06 | 43.53 / 48.26 / 49.34 |
+| Continuous reach or pass | 67.62 / 112.38 / 124.81 | 64.43 / 110.52 / 120.15 |
+| Continuous outline paint interval | 110.34 / 118.61 / 121.69 | 110.12 / 118.22 / 121.89 |
+| Update interval while held | 109.88 / 117.94 / 125.98 | 109.89 / 117.08 / 124.39 |
+
+All eight product runs completed. Per OS, all 176 movement deltas
+matched in order at every input marker, each before the next send.
+All 32 isolated movements reached the expected edge at the first
+calc_update after the latch. This interval includes guest processing
+and waiting for the refresh. No direct timestamp of the last guest
+VRAM write was recorded. All twelve continuous runs per OS reached
+the endpoint. Out of 144 deltas each, the observed position counts
+were 5/5/6, 5/5/5, 5/5/5, 5/4/5 for 95 and 6/5/6, 5/5/4, 5/5/5,
+5/5/5 for Me. From each first send through the endpoint paint,
+95 had 64 update calls and 60 publications, takes and paints. Me
+had 62 calls and 61 publications, takes and paints. No evidence of
+a mailbox bottleneck in these windows.
+
+The separate button-up to filled-dialog measurements were
+268/176/137/150 ms on 95 and 158/201/217/184 on Me. All latches
+took under 0.5 ms. Seven final positions appeared on the first update
+after release, one on the second. In the slowest 95 case the first
+update began 265 ms after release. Do not attribute this longer gap
+to the nominal cadence alone. Investigate guest repaint and executor
+heartbeat service across the release before proposing a fix for it.
+
+The active path through compat/platform.c host_timer_event reaches
+nt_graphics_tick in softpc.new/host/src/nt_graph.c. SYSTEM_TICK_INTV
+is 54925 microseconds. With stable VGA mode, TICKS_PER_FLUSH is two.
+Per-run mean update intervals of 109.72–109.93 ms agree with 109.85
+ms nominal, about 9.1 opportunities per second. This mechanism
+predates the historical comparison. It accounts for coarse outline
+motion on both guests without establishing a recent regression.
+
+For a separately approved experiment compare one tick per flush
+against two in the existing path. Keep device timing unchanged.
+Check CPU cost, guest progress, mode switching, palette and cursor
+effects, release latency and other adapters sharing the constant.
+Do not infer a measured gain or a safe default from this observation.
