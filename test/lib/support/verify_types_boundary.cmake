@@ -2,7 +2,7 @@ if(NOT DEFINED TEST_ROOTS OR TEST_ROOTS STREQUAL "")
     message(FATAL_ERROR "TEST_ROOTS is required")
 endif()
 
-include("${CMAKE_CURRENT_LIST_DIR}/../src/lib/verify_vocabulary.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_vocabulary.cmake")
 foreach(root IN LISTS TEST_ROOTS)
     get_filename_component(root "${root}" ABSOLUTE)
     if(NOT IS_DIRECTORY "${root}")

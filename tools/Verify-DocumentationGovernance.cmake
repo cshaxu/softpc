@@ -351,7 +351,7 @@ function(softpc_expect_fixture SOFTPC_SOURCE_DIR expected_success)
 endfunction()
 
 if(SELF_TEST)
-    include("${CMAKE_CURRENT_LIST_DIR}/../test/verify_diagnostic.cmake")
+    include("${CMAKE_CURRENT_LIST_DIR}/../test/lib/support/verify_diagnostic.cmake")
     if(NOT DEFINED SELF_TEST_ROOT)
         softpc_fail("SELF_TEST_ROOT is required for verifier self-tests")
     endif()

@@ -24,5 +24,10 @@ expect_outward_rejection(test/emulator/README.md
 expect_outward_rejection(src/x86-debug/CMakeLists.txt
     "target_link_libraries(x86-debug-probe PRIVATE softpc-vm)" x86-debug app-softpc)
 
+foreach(script IN ITEMS register test_boundaries_selftest)
+    expect_outward_rejection(test/lib/support/${script}.cmake
+        "target_link_libraries(probe PRIVATE emulator-machine)" lib emulator)
+endforeach()
+
 file(REMOVE_RECURSE "${SELF_TEST_ROOT}")
 message(STATUS "Component inward-boundary negative coverage: OK")

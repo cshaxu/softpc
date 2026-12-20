@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S42 P2 serial timing comparison awaits owner review. T106 remains open.
+M9 T106 S42 P3 compares historical and current guest interaction latency. P4 shared test portability awaits owner acceptance. Shared trees are frozen again. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -73,18 +73,53 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner authorized investigation and proposals only. |
-| Objective | Attribute Windows Me cold workload variation and compare serial Windows 95 and Me timings under current host load. |
-| Non-goals | No production, guest installation, build policy, release or host scheduling policy changes. |
-| Reference Baseline | 2dca5bd8, S26 and the subsequent S41 follow-up timing samples. |
+| Admission And Approval | P1–P3 cover investigation only. P4 owner authorizes NXVM import, eight-tree portability and full delivery. |
+| Objective | Compare Windows 95 and Me interaction latency across S22 and current code. Bisect only a confirmed regression. P4 builds and tests from eight directories alone. |
+| Non-goals | No production, guest installation, build policy, release or host scheduling policy changes. These exclusions apply to guest research. P4 changes shared test infrastructure only. |
+| Reference Baseline | S22 9f4d22cd, current production tree 227cf232, S26 and S41 timing evidence. P4 starts from d9a2ea5f. |
 | Candidate Proposal | [Me attribution](../proposals/m9-me-variance.md) |
-| Files And ABI Surface | Research documentation only. No ABI change. |
+| Files And ABI Surface | P1–P3 research documentation only. No ABI change. P4 authorization covers shared tests and gate updates only. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Isolated Release replay with markers, CPU time, calibration work and controlled placement. Follow up with runtime service table, stack, interrupt and code counters on an unmodified disk copy up to 36,000 sectors read or a diagnostic budget. Documentation and residue checks. |
-| Expected Markers | Taskbar, verified copy, visible 128 items, twelve redraws, final marker 99. |
-| Asset Needs | Own build/t106-s42 only, 3 GiB, 45 minute batch, 150 seconds per guest, inspect after three minutes without progress. Read-only original and private overlays. |
+| Verification | Isolated Release replay with markers, CPU time, calibration work and controlled placement. Follow up with runtime service table, stack, interrupt and code counters on an unmodified disk copy up to 36,000 sectors read or a diagnostic budget. Documentation and residue checks. P4 isolated CTest parity and full delivery. |
+| Expected Markers | Cold trial marker 99 for P2. For P3 require matched desktop and menu pixels from the same snapshots and input sequence. |
+| Asset Needs | Own build/t106-s42 only, 3 GiB, 45 minute batch, 150 seconds per guest, inspect after three minutes without progress. Read-only original and private overlays. P4 owns build/eight42 and its delivery runs only. |
 | Reporting Requirements | Report complete and incomplete trials, adverse results, causal limits and prioritized options. |
 | Stop Conditions | Stop on original media risk or invalid markers. Separate incomplete trials. |
-| Exit Criteria | Report evidence for owner review, no implementation or publication. |
-| Original Owner Request | 准入S42，先调研第三项。结合之前S26的调查结论，把WinMe性能波动这么大的根因搞清楚，给我实测证据和优化方案，先别改生产代码。 |
+| Exit Criteria | P1–P3 report evidence without publication. P4 requires full publication, testing and remote confirmation. |
+| Original Owner Request | 准入S42，先调研第三项。结合之前S26的调查结论，把WinMe性能波动这么大的根因搞清楚，给我实测证据和优化方案，先别改生产代码。 先原样导入NXVM这四个文件，再统一治理公共八组件的自包含问题，确保空仓库仅复制这八个目录就能独立编译和跑通全部对应测试，加永久门禁。公共八组件仅限本次整改解冻，采用多agent并行执行，老规矩大五件套。抱歉，任务编号依旧是S42。未推送的提交，请你一起推送。 |
 | Similar-Issue Sweep | Compare variation in shell, copy, folder and redraw with host placement, wait and I/O observations. |
+
+### S42 P4 shared test portability
+
+The four CMake and manifest files from NXVM 8413f554 in test/lib and
+test/x86-ibmpc brought all 319 files into byte agreement before relocation.
+Only shared test infrastructure changed after that import. The [standalone
+entry](../../test/lib/README.md) needs just the four src/test pairs.
+The Windows workflow exports exactly those paths and builds and tests them.
+
+- Performance and reuse. The configured compile database shrank from 526 to
+  523 entries. Base input, KVM console and IBM PC entry reuse their owning
+  archives. No runtime or product source change. Isolated suite wall times
+  were 22.84 and 23.78 seconds. The second build had no work.
+- Complexity. Count one per changed CMake file plus if, elseif, while and
+  foreach commands. Total 321 to 326, peak 71 unchanged. Root 44 to 42,
+  standalone composition adds 3, shared registration adds 1 and boundary
+  checks with negative fixtures add 3. Production complexity unchanged.
+- Ownership. Eight scripts moved under test/lib/support. One project entry
+  assembles four suites. Fixtures and registration stay with each owner.
+- Simplicity. No duplicate compiler inputs, helper copies or product stubs.
+  Registration owns interactive scheduling instead of a second tree walk.
+- Dependency direction. Initial full run passed 224/225. The inward scanner
+  mistook forbidden target examples for real links. Limit filtering to
+  policy strings and probe inputs. Both scripts reject real outward links.
+- Coverage. Isolated GCC x86 Release and embedded CTest names, labels and
+  locks agree for Lib 80, Emulator 23, x86-debug 12 and x86-ibmpc 10.
+  Both isolated runs passed 121 units plus three desktop and one native
+  audio integration. Added legal registration and illegal fixture path probes.
+- Execution. Parallel review separated migration, gate design and consumers.
+  Targeted inward checks passed 2/2 before repeating full delivery.
+  CMake and CTest 4.4.1, configure 4.190 s, builds 6.426 and 6.460 s,
+  dual publication 7.665 s, tests 56.895 s. All 189 units, 16 integrations
+  and 20 checks passed without skips. Both binaries match SHA-256
+  95fbdf2b22bd505deec39a30b394400753ec09421b2df6a258a2511ae15299bb.
+  Hosted Windows CI was not run locally.

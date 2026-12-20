@@ -23,7 +23,7 @@ endfunction()
 if(CMAKE_SCRIPT_MODE_FILE AND DEFINED CASE_TARGET)
     softpc_check_build_source("${CASE_TARGET}" "${CASE_SOURCE}")
 elseif(CMAKE_SCRIPT_MODE_FILE)
-    include("${CMAKE_CURRENT_LIST_DIR}/../../test/verify_diagnostic.cmake")
+    include("${CMAKE_CURRENT_LIST_DIR}/../../test/lib/support/verify_diagnostic.cmake")
     foreach(sample IN ITEMS "softpc-vm|src/app-softpc/machine/driver.c|0"
         "softpcvm|src/app-softpc/product/composed_machine.c|0" "probe|test/app-softpc/machine/machine_smoke.c|0"
         "softpcvm|src/app-softpc/machine/driver.c|1" "probe|src/app-softpc/machine/debug.c|1"

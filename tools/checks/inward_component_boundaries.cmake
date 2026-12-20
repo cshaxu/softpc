@@ -23,6 +23,12 @@ function(check_component_root relative_root owner)
             continue()
         endif()
         file(READ "${root}/${path}" text)
+        # Policy patterns and generated probe inputs name deliberately illegal edges.
+        if(relative_root STREQUAL "test/lib" AND path STREQUAL "support/register.cmake")
+            string(REGEX REPLACE [[string\(APPEND outer "[^"]*"\)]] "" text "${text}")
+        elseif(relative_root STREQUAL "test/lib" AND path STREQUAL "support/test_boundaries_selftest.cmake")
+            string(REGEX REPLACE "(^|\n)[ \t]*(check(_owner)?\\(|file\\(WRITE \"[$][{]probe[}]/probe[.]c\")[^\n]*" "" text "${text}")
+        endif()
         foreach(component IN LISTS outward)
             if(text MATCHES "${component}/|(src|test)/${component}")
                 shared_reject(

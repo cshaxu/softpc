@@ -345,7 +345,9 @@ under test/. These four src/test pairs form eight reusable directories.
 Each corpus/suite owns its build and manifest; none may
 require an importing application's adapters or firmware. Each test package owns its
 fixtures; it may consume inward production APIs but never another package's
-tests or an outer package. Generic test tools live directly in test/. The
+tests or an outer package. Test registration and verification travel in
+`test/lib/support`. Its standalone CMake entry assembles all four suites from
+the eight directories alone. Each layer retains its own fixtures and tests. The
 dependency rule is direct: Lib has no outer dependency; Emulator consumes Lib;
 x86-debug consumes Lib and Emulator; x86-ibmpc also consumes x86-debug.
 This rule is checked at public-header and

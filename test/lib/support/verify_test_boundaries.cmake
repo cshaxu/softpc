@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.23...3.29)
 if(NOT DEFINED TEST_ROOT OR NOT DEFINED TEST_LAYER)
     message(FATAL_ERROR "TEST_ROOT and TEST_LAYER are required")
 endif()
-include("${CMAKE_CURRENT_LIST_DIR}/../src/lib/verify_includes.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_includes.cmake")
 set(layers lib emulator x86-debug x86-ibmpc)
 list(FIND layers "${TEST_LAYER}" level)
 if(level LESS 0)
@@ -117,7 +117,10 @@ string(REGEX REPLACE "#[^\n]*" "" commands "${build}")
 string(TOLOWER "${commands}" commands)
 string(REGEX MATCHALL "(^|[ \t\r\n])((target_)?link_libraries|shared_register_test)[ \t\r\n]*\\([^)]*\\)" links "${commands}")
 shared_check_test_links("${TEST_LAYER}" "${links}")
-# Source-root discovery uses ../../src; sibling suite paths never do.
+# Allow shared CMake tools only, never another suite's sources or fixtures.
+string(REGEX REPLACE
+    [["\${CMAKE_CURRENT_(LIST|SOURCE)_DIR}/[.][.]/lib/support/(register|verify_(manifest|test_boundaries|types_boundary))[.]cmake"]]
+    "" build "${build}")
 if(build MATCHES "(CURRENT_LIST_DIR|CURRENT_SOURCE_DIR)}/[.][.]/(lib|emulator|x86-debug|x86-ibmpc)(/|\")" OR
    build MATCHES "[ \t\n\"]([.][.]/)+(lib|emulator|x86-debug|x86-ibmpc)/")
     shared_reject("Foreign test package in build: ${root}")
