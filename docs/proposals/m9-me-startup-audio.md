@@ -59,3 +59,121 @@ completion and excessive buffering before selecting a design. Keep single
 DMA, pause, reset, snapshot and IRQ ordering under regression, including
 Windows 95 and both CPU profiles. No implementation or full regression in
 this investigation.
+
+## P2 isolated scheduling comparison
+
+The owner approved parallel experiments only. The comparison covers the S44
+product at 8f4c8b89 with P1 instruments, six auto-init variants, Win95 S25
+and S28 replays and the focused test matrix below. All variants replaced only
+the DSP object in private links. For the Me trials the renderer and DSP also
+carried the same observation probes. A console sender failed before starting
+one baseline guest. Discarded that attempt and corrected the disposable sender.
+
+### Playback and costs
+
+The worker reads WASAPI padding after submissions and on progress wakes.
+Consumed frames are submitted frames less padding, clamped at zero. This
+measures endpoint consumption, not sound at the speakers. The existing
+notification wakes the executor. SbService calls DspServiceTransfer there.
+Use accepted minus consumed for the whole stream. DspPendingSamples alone
+caps the result at the current block and can hide earlier backlog.
+
+| Variant | Auto completion criterion | Empty refills | Final callback count | PCM frames | Original tests passed | DSP Git delta |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | Calibrated event | 17, 0, 10 | 89 each | 122464 | 23/23 | 0 |
+| A | All consumed | 88 | 88 | 122464 | 21/23 | +5/-0 |
+| B | Low water | 0 | 88 | 122464 | 21/23 | +5/-0 |
+| C | All submitted to native endpoint | 0 | 88 | 122464 | 20/23 | +5/-0 |
+| D | Earlier of existing event and low water | 0 | 88 | 121088 | 23/23 | +13/-1 |
+| E | Low water with pause and exit handling in service | 0 | 89 | 122464 | 20/23 | +12/-1 |
+| F | Same policy inside existing completion arming | 0, 0, 0 | 89 each | 122464 | 21/23 | +10/-3 |
+
+Low water means at most half the remaining block and at most 20 ms of
+audio. At 22050 Hz and 1376 frames that is 441 frames. In F the three
+ranges at completion were 223–441, 223–439 and 223–439 frames. Estimated
+native drain after last callback was 12.36, 14.32 and 13.11 ms compared
+with 22.95, 84.49 and 39.02 ms in the baseline. The initial screen was
+followed by two alternating baseline/F pairs. The six uninterrupted PCM
+outputs were identical, SHA-256
+`ce7928ab19cb51ac3c4ff43899dd723b79ffb102848388a9209620f3e5a540f9`.
+Parallel workloads varied. These are continuity checks, not speed benchmarks.
+Only one cold boot per rejected variant. An empty refill is not necessarily
+an audible gap. No output loopback capture was used.
+
+A waited too long. A through C lost the last completion when the guest
+paused a fully submitted block. C could also complete before any consumption
+in the synchronous fixture. D kept the old early IRQ problem, with 45 callbacks
+reporting a full block pending. Its PCM diverged at frame 99072 and lost
+1376 frames in total. E failed to reset PreviousWaveOutPos after single DMA.
+
+### Recommended prototype F
+
+- Let paused partial blocks stay paused. A previously submitted block may
+  finish. Keep output suspension and an existing completion event as guards.
+- In DspArmCompletion retain the existing progress query and reset of
+  DspCompletionChecks and PreviousWaveOutPos. For Auto when bWriteBurstStarted
+  is true or bExitAuto is false, mark the burst started. Complete once via
+  DspCompleteBlock only when total pending frames reach the bounded threshold.
+  Otherwise wait for the next executor service. No second completion timer.
+- For single DMA or the last newly submitted exit block, keep the existing
+  timed path. Remove the auto hook only once the final event is armed.
+  No extra thread, snapshot field, Lib change or guest recognition.
+- The 20 ms ceiling is a tested candidate, not a device constant. Before
+  release compare small blocks, other sample rates, delayed wakes, a stalled
+  endpoint and pause near EOI. Preserve the last block and avoid a second IRQ.
+  Investigate collapsing the two writes to the burst flag without introducing
+  additional state. Decision count including entry, ternaries and short
+  circuits rises from 6 to 10 in arming and 13 to 14 in transfer service.
+
+Compared the tracked DSP blob to XP a2f6d7c93 with the repository's
+selectedBodies and zero-context diff functions. Counts below are for
+host/src/nt_sbdsp.c, with original and selected bodies shown separately.
+
+| Variant | Raw U0 and lines | Selected U0 and lines | Change in total lines |
+| --- | --- | --- | ---: |
+| Baseline | 81 +336/-801 | 74 +329/-743 | 0 |
+| A, B, C | 82 +340/-800 | 75 +333/-742 | +3 |
+| D | 82 +347/-800 | 75 +340/-742 | +10 |
+| E | 82 +346/-800 | 75 +339/-742 | +9 |
+| F | 82 +342/-800 | 75 +335/-742 | +5 |
+
+F would take the current 653 sites and 4098 lines to 654 and 4103.
+These are projections only. No change to the mirror register.
+
+### Regression evidence and limits
+
+The 23 focused cases covered both PIT profiles, audio lifecycle, sound,
+delivery, DMA, IRQ, EOI, SB DMA, commands, executor, device archive, media
+snapshot, transaction, cross-process snapshot and SB archive, snapshot
+bounds, sound state, PCM, mixer, quick time, queue archive and audio failure.
+The baseline and independently relinked baseline passed all 23.
+
+The two F failures were sb-commands and sb-archive. The fixture advanced
+only the event queue. In a private device_contract_smoke.c at 681, 694,
+703, 708, 750 and 1517 advance simulated PCM consumption and call SbService
+instead. At 2175 also service automatic playback before dispatch. No assertion
+removed. Both failures then passed. Separate SPC386 and SPC486 links passed
+six checks each covering SB DMA, commands, archive, executor, IRQ and EOI.
+Rechecked archives twice each. Separate run directories resolved an initial
+concurrent fixture reset failure. Ordinary, paused after submission and
+STOP_AUTO trials remained active at 934 frames consumed and completed at
+935. Continued progress and stale timer dispatch did not complete twice.
+Final 53000 us deadline and recovery assertions held.
+
+For S28 use snapshot.95 with real MIDI and PCM, injected guest mouse input
+and three delays of 510, 4550 and 500 ms. All seven builds reached the same
+expected dialog in 21/21 runs. For S25, six overlay boots passed the old
+5056-sector stall point. Three continued to identical Win95 welcome desktops
+(baseline, E, F). This does not rule out rare hangs. No S26 throughput
+benchmark or full product qualification was attempted.
+
+Two additional Me boots paused during music, saved, stopped, reloaded and
+resumed. The native submission trace included 715 repeated frames in the
+baseline and 278 in F immediately before reload. Removing that exact duplicate
+restored the reference PCM in each trial. After reload the remaining PCM was
+identical to the corresponding suffix. The pause position differed. Submitted
+audio can be cleared before playback. Check clear and drain timing separately
+before attributing an audible repeat or claiming snapshot continuity.
+
+No production file, user configuration, original medium or existing snapshot
+was edited. Keep S45 open for review.
