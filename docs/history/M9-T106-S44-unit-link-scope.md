@@ -1,4 +1,30 @@
-# Machine-linked unit tests
+# M9 T106 S44 Machine-linked unit tests
+
+## Closure
+
+The owner requested closure after one more full delivery. P1 5c1a93fb, P2 ea1cd564, P3 aa75ed62, P4 d4697e1b and P5 48dab66e preceded P6 91d72164. All 232 tests passed. The successful delivery took 46.32 s for technical verification and 10.48 s for Git review, commit, push and remote verification, totaling 56.80 s. T106 remains open.
+
+## Admitted packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted P1 and authorized parallel P2-P5 implementation in sequence. |
+| Objective | Isolate three leaf links, separate seven suite responsibilities and three workflows, measure incremental effects. |
+| Non-goals | No product changes, public component changes, lost assertions, profile changes or reduction in validation. |
+| Reference Baseline | P1 5c1a93fb, S43 binaries from 799d3a35. |
+| Candidate Proposal | [Unit link scope](#coverage-ledger) |
+| Files And ABI Surface | Root assembly, private tests, matching registration and ownership checks, design, delivery evidence and release. No ABI change. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
+| Verification | Inspect actual edges, run affected cases and global full delivery including both CPU profiles. Verify releases and Git. |
+| Expected Markers | Every P1 registration mapped to observations, distinct launches and matched incremental measurements. |
+| Asset Needs | build/t106-s44, delivery runs and existing caches. Allow 4 GiB, 60 minutes, review after three minutes idle. Preserve INIs and guest media. |
+| Reporting Requirements | Report dependency, coverage, complexity, scope and measured time per change. |
+| Stop Conditions | Reject lost assertions, weakened production boundaries, input drift or an unverified release. |
+| Exit Criteria | Reconcile all 51 rows and indirect consumers. Complete global qualification and submit for acceptance. |
+| Original Owner Request | 好，批准S44追加P2至P5，按照你的建议依次实施。采用多agent并行执行，主会话负责复核、验证和合入，保持架构统一、代码极简、圈复杂度最低，不降低任何有效测试覆盖，实测增量构建效率变化，老规矩大五件套。 |
+| Similar-Issue Sweep | Recheck the Machine archive consumers, selectors, wrappers, fixture and firmware ownership. |
+
 
 ## Coverage ledger
 

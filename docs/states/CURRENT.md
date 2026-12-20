@@ -2,7 +2,9 @@
 
 ## Current Work
 
-M9 T106 S44 P2 through P5 passed full qualification and await owner acceptance. T106 remains open.
+No implementation subtask is active.
+
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
@@ -46,6 +48,8 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 
 [S43](../history/M9-T106-S43-delivery-recheck.md) accepted and closed through 799d3a35.
 
+[S44](../history/M9-T106-S44-unit-link-scope.md) accepted and closed through 91d72164.
+
 ## Recent M9 Closures
 
 | Task | Closure |
@@ -71,24 +75,3 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
-
-## M9 T106 S44 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted P1 and authorized parallel P2-P5 implementation in sequence. |
-| Objective | Isolate three leaf links, separate seven suite responsibilities and three workflows, measure incremental effects. |
-| Non-goals | No product changes, public component changes, lost assertions, profile changes or reduction in validation. |
-| Reference Baseline | P1 5c1a93fb, S43 binaries from 799d3a35. |
-| Candidate Proposal | [Unit link scope](../proposals/m9-unit-link-scope.md) |
-| Files And ABI Surface | Root assembly, private tests, matching registration and ownership checks, design, delivery evidence and release. No ABI change. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Inspect actual edges, run affected cases and global full delivery including both CPU profiles. Verify releases and Git. |
-| Expected Markers | Every P1 registration mapped to observations, distinct launches and matched incremental measurements. |
-| Asset Needs | build/t106-s44, delivery runs and existing caches. Allow 4 GiB, 60 minutes, review after three minutes idle. Preserve INIs and guest media. |
-| Reporting Requirements | Report dependency, coverage, complexity, scope and measured time per change. |
-| Stop Conditions | Reject lost assertions, weakened production boundaries, input drift or an unverified release. |
-| Exit Criteria | Reconcile all 51 rows and indirect consumers. Complete global qualification and submit for acceptance. |
-| Original Owner Request | 好，批准S44追加P2至P5，按照你的建议依次实施。采用多agent并行执行，主会话负责复核、验证和合入，保持架构统一、代码极简、圈复杂度最低，不降低任何有效测试覆盖，实测增量构建效率变化，老规矩大五件套。 |
-| Similar-Issue Sweep | Recheck the Machine archive consumers, selectors, wrappers, fixture and firmware ownership. |
