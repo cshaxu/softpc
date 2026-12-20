@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S45 P3 passed full qualification for progress-based auto-init DMA completion and awaits owner acceptance.
+M9 T106 S45 P4 isolated clock and audio comparison is complete and awaits owner review. Production remains at 869f7ab3.
 
 ## Current Technical Baseline
 
@@ -79,18 +79,18 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved P1 investigation, P2 comparison and P3 implementation of F with full delivery. |
+| Admission And Approval | Owner approved P1 investigation, P2 comparison and P3 implementation of F with full delivery, then P4 isolated research only. |
 | Objective | Keep Win95 and Me startup PCM continuous and preserve DMA and IRQ semantics. |
 | Non-goals | No guest edits, global timer changes, public API or snapshot format changes. |
 | Reference Baseline | 97f011ae, S44 release. P1 evidence at 8f4c8b89, P2 at c82a118b. |
 | Candidate Proposal | [Startup audio](../proposals/m9-me-startup-audio.md) |
-| Files And ABI Surface | P3 changes nt_sbdsp.c, its device contract fixture, the mirror manifest, release and task record. Main owns build/t106-s45, delegates own build/t106-s45-reg and build/t106-s45-win95. Budget 30 minutes, 2 GiB, stop stalled trials after 120 s. No ABI changes. |
+| Files And ABI Surface | P4 updates only this packet and the proposal. Main owns build/t106-s45 for private variants. Win95 delegate owns build/t106-s45-p4-95. No production edits. Budget 30 minutes, 2 GiB, stop stalled trials after 120 s. No ABI changes. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Repeat overlay cold boots with PCM and native timing probes, replay Win95 boot and navigation, check device contracts. Check documentation and residue. P3 runs global full delivery with both CPU profiles. |
+| Verification | Repeat overlay cold boots with PCM and native timing probes, replay Win95 boot and navigation, check device contracts. Check documentation and residue. P3 ran global full delivery with both CPU profiles. P4 uses release probes and documentation gates only. |
 | Expected Markers | Playback cadence, discontinuities and ownership evidence. |
 | Asset Needs | Existing Windows Me and Win95 disks via overlay, read-only Win95 snapshot. |
 | Reporting Requirements | Reproduction, measurements, limitations and recommendations, including projected XP changes. |
 | Stop Conditions | Stop on altered media, incorrect PCM or IRQ counts, failed gates or unexpected mirror growth. |
-| Exit Criteria | Verify full delivery and remote identity, await owner review. |
-| Original Owner Request | 准入S45，调研：winme启动开机音乐有明显卡顿。好，批准S45追加P2，采用多agent并行预研基于真实PCM消费进度的DMA完成调度方案，先隔离实测，重新验证Win95/winMe历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。非常好！那就采用方案F好了，老规矩，做完跑一次大五件套。 |
+| Exit Criteria | P4 compares clock edges, endpoint consumption, IRQs and snapshot boundaries. Record limits, clean probes and await owner review. |
+| Original Owner Request | 准入S45，调研：winme启动开机音乐有明显卡顿。好，批准S45追加P2，采用多agent并行预研基于真实PCM消费进度的DMA完成调度方案，先隔离实测，重新验证Win95/winMe历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。非常好！那就采用方案F好了，老规矩，做完跑一次大五件套。好，批准S45追加P4，采用多agent并行预研将音频推进统一绑定到虚拟时间推进的方案，先隔离实测，重新验证Win95和WinMe历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。 |
 | Similar-Issue Sweep | Compare first and subsequent buffers, guest and endpoint delays. |

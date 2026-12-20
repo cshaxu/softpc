@@ -238,3 +238,123 @@ both EXE digests and unchanged INIs. All 193 units, 19 integrations and
 31.51 s build, 5.22 s rebuild, 3.52 s publication and 39.86 s test phase.
 Release SHA-256
 `2c7687bec6786d0d418d9345f436965e24f5df7d393c661e7ee05dbb2e95f0f8`.
+
+## P4 virtual time and output boundaries
+
+Research only against 869f7ab3. Main compared disposable release links and
+owned the Me boots. Independent reviews traced clock ownership, PCM worker
+semantics and Win95 regression fixtures. No product, public header, medium,
+distribution or existing snapshot changes.
+
+### Which transition owns the sound
+
+A search for set_clock_running, set_runtime_heartbeat, SbSetRunning,
+host_timer_init and dispatch_clock found four timer transitions. Compat
+platform.c starts the bootstrap timer and handles runtime heartbeat edges.
+Machine snapshot.c stops time when capture reaches the outer checkpoint.
+Machine driver.c stops bootstrap time before applying a restored image.
+HLT, idle and timer rearming do not stop virtual time. These must not mute
+normal playback. The separate PC speaker worker is outside SbSetRunning.
+
+In a counted Me pause/save replay the CPU calibration increment probe stayed
+at 375612094 while a clock dispatch occurred. The clock remainder grew from
+22002 to 29560 us between timer edges. The 233 frames submitted in that
+interval were all still pending at Stop. An enabled heartbeat, retired
+instructions and actual PCM consumption measure different things.
+The restored guest is parked before the next decode. Old output must not
+restart when Emulator enables heartbeat before vm_driver_run resets the
+previous machine. Bootstrap execution does not advance the saved guest.
+
+### Experiments
+
+Use 48 MiB overlay cold boots on the installed Win95 504 MiB and Me 1 GB
+images, console commands in independent directories and separate QPC logs
+for the executor and native worker. Record mono renderer input before gain.
+For each epoch subtract padding sampled after WASAPI Stop before Reset
+from submitted frames, excluding priming silence. Concatenate these prefixes
+and compare every byte with uninterrupted playback. Count completion IRQ
+requests across the entire process, including discarded machine instances.
+No loopback capture. Across save/load, replay of legitimate execution after
+the capture point would be expected. Here the executor parked after save.
+
+| Me experiment | Reconstructed frames | IRQ calls | Observation |
+| --- | ---: | ---: | --- |
+| P3 boot | 122464 | 89 | Reference |
+| P3 paused save, stop, load, resume | 122684 | 90 | 220 repeated at frame 62842, cached pending 674 vs 454 at Stop |
+| P3 running save, stop, load, resume | 122697 | 90 | 233 repeated, old-device completion before reset |
+| Clock only plus accurate Stop, running save/load | 122685 | 89 | Old device wrote 359 at load, 138 discarded and 221 repeated |
+| Guarded clock and flush, boot, pause, both save/load sequences, nine pauses and eight boundary pauses | 122464 each | 89 each | All match |
+| Guarded immediate clear, nine pauses | 122464 | 89 | Matches, insufficient proof |
+| Guarded immediate clear, eight boundary pauses | 122330 | 89 | Exact 134-frame gap at 20506 |
+| Guarded immediate clear, paused save/load | 122284 | 89 | Exact 180-frame gap at 61740 |
+
+P3 fires the auto-init IRQ with up to 20 ms pending. At the first failing
+boundary 1510 frames were outstanding but only 1376 were reproducible from
+the current DSP block. In the other failure the block had already retired
+with 180 outstanding and no current data. Counting interrupts or clamping
+to the current block cannot recover either tail. The existing flush sends
+the entire FIFO to the endpoint, without waiting for audible completion.
+On this host the endpoint held 552 frames. With flush the eight boundary
+pauses took 9.48 to 50.19 ms from timer stop to final padding sample.
+Immediate clear took 0.69 to 1.06 ms there but lost data. Timing varies with
+host load and the phase of each pause.
+
+### Bounded handoff candidate
+
+The DSP supplies the number of current frames it can reconstruct. Let the
+worker consume until accepted minus consumed fits that window. Stop, sample
+the endpoint before Reset and return old accepted minus final consumed.
+This includes FIFO frames and excludes priming silence. Use that amount to
+resume from the current block. No second sample buffer or saved field.
+The private probe used progress signals, an experimental wait with a 1 s
+failure timeout, and worker-local measurements. Those are diagnostic
+mechanisms. Keep stream state private and the existing flush contract intact
+in a product design. Do not poll, wait under the stream lock or introduce a
+second executor. An explicit freeze operation can reuse existing worker
+control and wakeups. Check cancellation, failure, idle reuse and epoch reset.
+A native write already in flight can overshoot the threshold. The experiment
+does not establish instantaneous silence or a worst-case latency bound.
+
+Eight pauses targeted 2 ms after observing completion calls 15, 21, 28,
+35, 42, 49, 56 and 63 via the normal console. Me reproduced the reference.
+Three pauses waited for prior output, the others did not. Timer stop to
+endpoint samples in ms were 22.96, 0.59, 29.58, 0.69, 0.62, 0.63, 30.84,
+0.56. Running save/load waited with 1690 outstanding against 1376 recoverable
+and took 33.52 ms. Paused save/load and nine ordinary pause cycles also matched. All five Me runs had 89 completions each. Prefer this contract if
+preserving the whole stream matters. Treat pause completion as a handoff,
+not a promise of zero elapsed time after the request. A stricter freeze
+would require preserving the irreproducible tail across load or changing
+when blocks retire. Neither was evaluated.
+
+### Regression and scope
+
+P3, guarded flush and bounded handoff each booted both systems with no
+empty refill after first write and identical PCM per system. Win95 had
+27520 frames, 20 completions and the P3 hash. Me had 122464 frames, 89
+completions and SHA-256
+`ce7928ab19cb51ac3c4ff43899dd723b79ffb102848388a9209620f3e5a540f9`.
+S28 navigation via snapshot.95, MIDI and PCM and guest mouse input at
+510, 4550 and 500 ms delays reached the expected top-level dialog 9/9.
+All frame hashes started 0e23b2b7668d, with 26144 PCM frames and 19
+completions. No independent MIDI waveform verification. These are release
+profile samples, not dual CPU qualification, a rare hang exclusion or a
+published build. Discarded a baseline probe link with duplicate archive
+symbols and an early copy before the executable finished linking. Only
+completed links and clean guest exits count.
+
+Recommend using the existing Compat clock transition for SB, skipping
+pre-reset startup in the Machine driver and consuming restore_pending on
+entry so actual resume remains enabled. Preserve error propagation and
+test restart failures and repeated MIDI edges. No new timer or guest
+specific rules. Keep control and wait policy in Lib PCM, mapping in Compat
+and the reconstructible window in DspSetRunning. Reuse device contract,
+platform failure, snapshot and PCM tests. Check zero recoverable frames,
+previous block spill, FIFO, priming, duplicate calls and device removal.
+
+Clock binding alone changes no mirror code. Projecting the bounded contract
+with lib_u32 pending initialized from queued minus consumed, one set_active
+call and consumed set to queued minus pending gives Git +3/-3 in nt_sbdsp.c.
+The official selectedBodies and U0 comparison against XP a2f6d7c93 give
+raw 82 +342/-800 and selected 75 +335/-742 before and after, repository
+654 sites and 4103 lines. This is a projected contract, not a production
+patch. No shared component thaw, publication or full qualification in P4.
