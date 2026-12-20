@@ -8,6 +8,7 @@ active work, current architecture, rules, or queue order.
 | `evidence/` | The creating task; reproducible audits, verification notes, and retained migration ledgers. | Retain while linked history/current design needs it; promote a current decision into `design/` or `rules/`, or retire it through an admitted task. |
 | [BIOS large-HDD experiment](evidence/softpc/bios-large-hdd-experiment.md) | Historical CHS prototype and verification limits. | Superseded for BIOS CHS by [P138](evidence/softpc/m9-t102-s4-rounds.md#round-138-bios-chs). |
 | [T106 build census](evidence/softpc/m9-t106-s36-build-reuse.md) | Compile owners and actual link consumers. | Frozen at 5afc8de0. |
+| [T106 S41 RAM](evidence/softpc/m9-t106-s41-ram.md) | GCC paired measurements and guest checks. | Retain with the S41 decision. |
 | [T104 Lib review](evidence/softpc/m9-t104-s1.md) | Ordered file decisions and batch qualification. | Retain with T104. |
 | [T104 emulator review](evidence/softpc/m9-t104-s2.md) | Ordered file decisions and batch qualification. | Retain with T104. |
 | [T104 Lib internal layering review](evidence/softpc/m9-t104-s3.md) | Ordered file decisions and batch qualification. | Retain with T104. |

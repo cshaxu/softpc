@@ -1,5 +1,24 @@
 # M9 T106 S41 global qualification budget
 
+## P2 physical RAM comparison
+
+Owner directs this independent study to continue under S41. Compare C2
+and XOR at fixed widths 2 and 4 across both CPU profiles, two host cores,
+low/high and aligned/unaligned reads and writes. Preserve all four callers.
+Record QPC and thread cycles, repeat adverse observations, check real
+guests, correctness and selected XP cost before adoption. P1 remains
+research only.
+
+**Retain C2.** The [measurements](../etc/evidence/softpc/m9-t106-s41-ram.md)
+show reproducibly slower DWORD reads with XOR on GCC. Neither the
+SPC486 store improvement nor the small application differences establish
+that the two implementations perform equally. The candidate is correct
+and mirror-neutral but fails the performance condition. No production,
+test, manifest or build changes. Qualify the retained C2 through the
+app-softpc layer, including global gates. Inner owners are unchanged.
+
+## P1 scope
+
 Research only. Compare ee9f5c6f across all five owners and every configured CTest identity. Preserve all binaries, workloads, checks, native locks, two builds, eight total slots and both publication transactions in the experiment. Use isolated destinations. Any scheduling variation is diagnostic only. Report every failure and compare total wall time with measured stage time before recommending changes.
 
 ## Method and scope

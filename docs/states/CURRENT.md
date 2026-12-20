@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S41 P1 research complete, awaiting owner decision. T106 remains open.
+M9 T106 S41 P2 retains C2 after isolated comparison. P1 qualification research remains pending owner decision. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -71,18 +71,18 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted parallel research and isolated measurement only. |
-| Objective | Assess a repeatable sub-minute global full delivery without reducing validation. |
-| Non-goals | No production, test, build, policy, release destination or shared component edits. No implementation or release. |
-| Reference Baseline | ee9f5c6f, accepted S40. |
-| Candidate Proposal | [Qualification budget](../proposals/m9-qualification-budget.md) |
-| Files And ABI Surface | Current packet and research brief only. No ABI impact. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Disposable destination copies, paired global CTest trials, complete identity reconciliation, timing breakdown, risks and controls. |
-| Expected Markers | All classes accounted for. Separate reported stages, process wall time and Git. |
-| Asset Needs | Coordinator owns build/t106-s41 including copies, schedules and logs. 2 GiB, 15 minutes per run and five minutes idle. Keep user assets unchanged. |
-| Reporting Requirements | Timings, constraints, expected savings, limits and recommended experiments. |
-| Stop Conditions | Never change shipped paths, omit cases or claim a diagnostic schedule qualifies for release. |
-| Exit Criteria | Report for owner decision only. |
-| Original Owner Request | 好，收口s40。准入T106 S41，采用多agent并行预研如何让全仓大五件套稳定在60秒以内，先隔离实测，不降低任何有效验证要求，给我完整的优化方案和预期收益，暂不实施。 |
-| Similar-Issue Sweep | Include preflight, two builds, both publications, all test categories, postchecks and handoff overhead. |
+| Admission And Approval | Owner authorizes independent C2 versus XOR trials and conditional adoption. |
+| Objective | Match five RAM functions without measurable material regression or XP cost growth. |
+| Non-goals | No new path, state, compiler hints, guest changes or external dependencies. |
+| Reference Baseline | 3fe8cea1, S38 227cf232, XP SP1 a2f6d7c93, read-only NTVDM64 bbf0a32a9. |
+| Candidate Proposal | [P1 research and P2 physical RAM comparison](../proposals/m9-qualification-budget.md) |
+| Files And ABI Surface | Only ccpusas4.c ram_access body, local digest and evidence. No ABI change. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documentation](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-research-policy.md). |
+| Verification | Both CPU profiles, negative control, paired GCC tests, guest trials, selected mirror inventory. Full test from app-softpc on retained C2, evidence-only Git if rejected. |
+| Expected Markers | Equal five functions, stable line 610 and 652 effective sites / 4096 lines. |
+| Asset Needs | S41 owns build/t106-s41 and delivery logs, 3 GiB, one hour per job, review after five minutes idle. Read-only media or overlays. |
+| Reporting Requirements | Raw samples, adverse results, code generation, decision and Git evidence. |
+| Stop Conditions | Repeated substantial regression, correctness failure or mirror growth prevents adoption. |
+| Exit Criteria | Review decision and evidence. For adoption verify publication, regression and remote. |
+| Original Owner Request | 独立审计、实测并有条件地引入 NTVDM64 已交付的物理 RAM WORD/DWORD 统一访问优化方案 XOR。 |
+| Similar-Issue Sweep | All ram_access users, aliases, mixed pages, tails, callbacks and paging. |
