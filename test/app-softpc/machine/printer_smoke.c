@@ -13,20 +13,6 @@
 #include "host_lpt.h"
 #include "compat/devices/snapshot_interface.h"
 
-static void check_parallel_snapshot_rejection(void)
-{
-    softpc_device_parallel_host_state state = { 0 };
-
-    state.port[0].bytes_in_buffer = 1;
-    assert(!softpc_device_snapshot_restore_parallel_host(&state));
-    state.port[0].bytes_in_buffer = 0;
-    state.port[0].active = 1;
-    assert(!softpc_device_snapshot_restore_parallel_host(&state));
-    state.port[0].flush_threshold = 1020;
-    assert(softpc_device_snapshot_restore_parallel_host(&state));
-    host_lpt_close_all();
-}
-
 int main(void)
 {
     const char *path = "softpc-printer-smoke.img";
@@ -36,7 +22,6 @@ int main(void)
     softpc_machine *machine = NULL;
     half_word status = 0u;
 
-    check_parallel_snapshot_rejection();
     softpc_test_write_floppy(path, (unsigned char[512]){0});
     assert(_wremove(native_path) == 0 || errno == ENOENT);
     options.printer_output_path = output_path;

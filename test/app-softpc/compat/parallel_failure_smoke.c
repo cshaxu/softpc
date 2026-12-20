@@ -36,10 +36,26 @@ static lib_status fake_flush(lib_storage_file_writer *output)
 #undef lib_storage_file_writer_flush
 #undef lib_storage_file_writer_write_some
 
+static void check_parallel_snapshot_rejection(void)
+{
+    softpc_device_parallel_host_state state = { 0 };
+
+    state.port[0].bytes_in_buffer = 1;
+    assert(!softpc_device_snapshot_restore_parallel_host(&state));
+    state.port[0].bytes_in_buffer = 0;
+    state.port[0].active = 1;
+    assert(!softpc_device_snapshot_restore_parallel_host(&state));
+    state.port[0].flush_threshold = 1020;
+    assert(softpc_device_snapshot_restore_parallel_host(&state));
+    host_lpt_close_all();
+}
+
 int main(void)
 {
     softpc_device_parallel_host_port_state *lpt = &ports.port[0];
     int index;
+
+    check_parallel_snapshot_rejection();
 
     for (index = 0; index < HIGH_WATER; ++index)
         lpt->buffer[index] = (byte)index;

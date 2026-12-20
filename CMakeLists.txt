@@ -357,16 +357,19 @@ function(softpc_test_suite target owner)
 endfunction()
 
 softpc_test_suite(softpc-machine-tests app-softpc/machine
-    machine_smoke partition_image_smoke lifecycle_smoke checkpoint_smoke
+    machine_smoke debug_watch_smoke partition_image_smoke lifecycle_smoke checkpoint_smoke
+    event_queue_smoke keyboard_smoke
     dual_media_smoke irq_smoke pit_smoke fdc_smoke printer_smoke serial_smoke
     mouse_smoke bop_smoke x87_span_spc486 x87_page_spc486 bit_index_spc486)
+target_sources(softpc-machine-tests PRIVATE test/app-softpc/compat/ccpu/observer_probe.c)
 target_link_libraries(softpc-machine-tests PRIVATE softpc-vm)
 set(test_mirror "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new")
-foreach(probe IN ITEMS dual_media irq pit fdc printer serial mouse bop x87_span x87_page bit_index)
+foreach(probe IN ITEMS dual_media irq keyboard pit fdc printer serial mouse bop x87_span x87_page bit_index)
     set_property(SOURCE test/app-softpc/machine/${probe}_smoke.c PROPERTY INCLUDE_DIRECTORIES
         "$<$<STREQUAL:$<TARGET_PROPERTY:NAME>,softpc-machine-tests>:${test_mirror}/host/inc;${test_mirror}/base/inc>")
 endforeach()
-set_property(SOURCE test/app-softpc/machine/checkpoint_smoke.c PROPERTY INCLUDE_DIRECTORIES
+set_property(SOURCE test/app-softpc/machine/checkpoint_smoke.c
+    test/app-softpc/machine/event_queue_smoke.c PROPERTY INCLUDE_DIRECTORIES
     "${test_mirror}/host/inc" "${test_mirror}/base/ccpu386" "${test_mirror}/base/inc")
 
 add_executable(softpc-parallel-failure-smoke
@@ -474,7 +477,7 @@ target_link_libraries(softpc-machine-spc386 PRIVATE storage base audio-pcm audio
 get_target_property(cpu_test_links softpc-vm LINK_LIBRARIES)
 list(REMOVE_ITEM cpu_test_links softpc-machine)
 softpc_test_suite(softpc-machine-spc386-tests app-softpc/machine
-    machine_spc386 x87_span_spc386 x87_page_spc386 bit_index_spc386 irq_spc386 pit_spc386)
+    machine_spc386 debug_watch_spc386 keyboard_spc386 x87_span_spc386 x87_page_spc386 bit_index_spc386 irq_spc386 pit_spc386)
 set(cpu_tests softpc-machine-spc386-tests)
 foreach(probe IN ITEMS cpu-profile bios-access tss-debug vga-frame)
     string(REPLACE "-" "_" test_name "${probe}")

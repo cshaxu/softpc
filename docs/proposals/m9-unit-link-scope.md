@@ -206,3 +206,21 @@ destinations matched with unchanged INIs. Product .text again matches
 generated nt_graph object with a warm eight-slot build. Each recompiled
 the graphics object and timestamp entry, archived twice and linked 28
 executables in 24.455, 18.757 and 20.241 seconds.
+
+## P3 suite responsibilities
+
+Separate debug watch combinations and 8042 translation under both
+profiles and queue ordering under the default Machine suite. The queue
+uses real CPU counters and clock control, so the isolated archive test
+with substitute counters cannot receive it. Reuse the processor driver
+for boot and cleanup. Keep release and EOI ordering under IRQ. Move the
+observer probe into Compat behind its test interface, preserving the
+call before the Machine thread. Exercise invalid LPT archive states
+in the existing Compat parallel test before its output failure cases.
+
+Five new independent launches, zero new executable links. The pre-split
+706 assertions remain, including both queue resets on the supplied
+machine. The keyboard test independently executes POST to 7C00h.
+The focused run passed 25 cases and final full delivery passed 194
+unit, 16 integration and 20 checks in 53.168 s through verification.
+Both releases matched with their INIs intact.
