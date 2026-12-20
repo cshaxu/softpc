@@ -311,3 +311,140 @@ List width was 340. Polls count guest list queries.
 | run1_-1 | - | 26.702 | 5.365 | 16.651 | 2.531 | 55.451 | 53.875 | 985.27 | 18.288 | 168.821 | 0 | 2 | 236 | 75 |
 | run2_-1 | - | 25.801 | 6.464 | 16.532 | 4.967 | 57.806 | 55.172 | 993.697 | 18.011 | 581.933 | 0 | 2 | 254 | 80 |
 | run3_-1 | - | 43.572 | 4.205 | 13.987 | 5.343 | 71.256 | 68.484 | 1244.063 | 18.166 | 1020.356 | 0 | 4 | 254 | 75 |
+
+## P3 historical interaction comparison
+
+Use 9f4d22cd (S22 baseline) and 227cf232 (identical src tree through
+2df305c9). Build each archived revision with its own x86 Release
+SPC486 snapshot transaction target. Relink the identical disposable
+probe with fixture audio. Load the same snapshot.95 and snapshot.me files under
+read-only base image locks and private overlays, in fresh processes.
+Do not time loading. Place each test process on logical processor 10
+for the first half and 22 for the second. Within each guest alternate
+old-first and current-first. The OS can schedule other work on either
+the selected processor or its sibling.
+
+Inject ordinary key events into the Machine FIFO. Sample the published
+640 by 480 graphics frame on sequence changes at nominal 4 ms polling.
+Hash pixels x 4–143 and y 355–444 using unsigned 32-bit FNV-style
+XOR and multiply per pixel. Measure QPC from trigger key down to the
+first changed region and the first observed target hash. A match is
+local to this region. Intermediate frames may be skipped. No claims
+about input before Machine, KVM window presentation, physical display,
+audio latency, cursor movement or a full desktop being ready.
+
+| Guest | Desktop | Start | Up | Run |
+| --- | --- | --- | --- | --- |
+| 95 | 52b421a1 | 8a6b9f49 | b6c3f9d | 8b077209 |
+| Me | a92dbcfd | 8171f3ad | 7609d0f9 | 2e8ca825 |
+
+Exclude exploratory trials with overlapping builds or incomplete key
+encoding. Use extended arrows. Win+R did not yield a reliable marker.
+Use R from the open Start menu. Repeat (Ctrl+Esc, Esc) twice,
+then Ctrl+Esc, Up, Down, Esc, then two Ctrl+Esc, R, Esc sequences.
+
+### Immediate press and release
+
+After five seconds, submit all key edges together per action, spaced
+1150 ms between actions. Six pairs per guest. Require both preceding
+and target states. All 168 Windows 95 transitions matched. Me had
+sparse matches and subsequent inputs could target the wrong surface.
+With 18 s settling and a three-second deadline per step, stopping
+at the first missing state, all twelve Me trials stopped early.
+Four old trials and no current trial reached the first menu. The old
+trials stopped at action numbers 2, 0, 0, 2, 2 and 4 (zero-based).
+Sibling busy estimates were 23–89%. Treat this asymmetric result as
+a reason for a crossover check. It cannot by itself establish a
+revision-specific failure or missing guest keyboard interrupts.
+
+### Paced input
+
+Wait 2.2 s on 95 and 9 s on Me after resume. Lead Esc with Ctrl by
+135 ms, release the trigger after 72 ms and Ctrl after 180 ms from
+Esc down. Keep sampling during the hold. Allow 3 s per transition
+and 320 ms between completed steps. Four pairs per OS. All 224
+actions matched. Below are pooled median milliseconds, old/current,
+with maximum observed endpoint latency. Subsequent opens include
+all four post-first menu triggers per trial.
+
+| OS | Action | n per build | First change | Target region | Max target |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 95 | First Start | 4 | 220/174 | 220/174 | 251/208 |
+| 95 | Further Start | 16 | 206/205 | 206/205 | 258/276 |
+| 95 | Close Start | 12 | 219/206 | 219/206 | 306/292 |
+| 95 | Up or Down | 8 | 109/107 | 109/107 | 148/170 |
+| 95 | Open Run | 8 | 299/293 | 299/293 | 353/333 |
+| 95 | Close Run | 8 | 206/216 | 206/216 | 299/334 |
+| Me | First Start | 4 | 596/534 | 722/656 | 782/754 |
+| Me | Further Start | 16 | 284/288 | 405/383 | 631/537 |
+| Me | Close Start | 12 | 203/212 | 203/212 | 239/246 |
+| Me | Up or Down | 8 | 114/116 | 114/116 | 203/204 |
+| Me | Open Run | 8 | 341/215 | 428/437 | 667/531 |
+| Me | Close Run | 8 | 115/206 | 124/206 | 210/244 |
+
+Me close-Run trial medians were 101/170, 121/145, 157/174 and
+162/221 ms. Sibling utilization was 28/26, 19/24, 29/72 and
+72/70 percent respectively. Repeat in reverse version and processor
+order before drawing a conclusion.
+
+### Windows Me repeat and controls
+
+Reversing both run order and processor order gave another 112/112
+matches. Close-Run medians for the four pairs were 191/204, 75/123,
+115/213 and 206/170 ms. Sibling busy percentages were 24/29, 29/32,
+41/24 and 34/47. Across both batches the current build was slower
+in seven of eight pairs, with pooled medians of 134/203 ms for 16
+closes per build. Each trial had only two closes, so repeat with
+more closes per process and controlled delays.
+
+Independently vary key spacing within the same Me process. After
+9 s, alternate immediate and paced Ctrl+Esc in ABBA order twice,
+inverting on alternate pairs. Check the desktop before each
+attempt, allow 2 s for the menu and close a visible menu with a
+paced Esc. Exclude one entire pair from seven because the old trial
+lacked a valid initial frame. Across the six complete pairs, each
+with four attempts of each kind per build, the immediate menu hits
+were 2/2, 4/0, 2/2, 1/1, 2/4 and 1/2. This gives 12/24 and 11/24,
+with medians of 349/326 ms for successful attempts only. All misses
+had no observed region change. The paced sequence gave 24/24 on
+both builds, with medians of 368/393 ms. This isolates a sensitivity
+to synthetic input spacing on both revisions. It does not identify
+where a key edge was consumed. For automation, separate key edges
+and verify the actual target before proceeding. Keep this in the
+fixture, without guest-specific delays or retries in the product.
+
+The final Me check repeated the original sequence plus eight more
+Start, R, Esc cycles per process. Vary only the pause after the
+Run marker before Esc. The ten delays in milliseconds were 320,
+320, 220, 320, 420, 320, 320, 420, 320 and 220. Pair processes as
+above. Treat repeated observations within a process as correlated.
+
+All 304 transitions matched. Sibling busy percentages were 25/15,
+19/16, 15/15 and 45/31. Pooled and paired trial medians in ms follow.
+
+| Run close subset | n per build | Pooled | Pair 1 | Pair 2 | Pair 3 | Pair 4 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First two at 320 | 8 | 210/201 | 155/206 | 163/83 | 243/202 | 228/163 |
+| Later at 320 | 16 | 189/196 | 162/234 | 220/189 | 164/167 | 153/127 |
+| All at 320 | 24 | 204/199 | 162/221 | 215/141 | 227/199 | 153/131 |
+| At 220 | 8 | 220/206 | 242/218 | 226/252 | 218/201 | 286/219 |
+| At 420 | 8 | 164/103 | 134/102 | 150/135 | 197/111 | 98/164 |
+| All ten | 40 | 201/199 | 178/208 | 205/172 | 213/197 | 168/169 |
+
+Across all twelve paced Me pairs the first two closes still favor
+the old revision at 137/203 ms pooled, but the independent repeat
+reversed the direction in three of four pairs for those same steps.
+Pooling all 56 closes per build gives 180/201 ms with nearest-rank
+p90 of 249/233. Opening Run gave 376/407 ms and p90 of 515/531,
+with the current build slower in seven of twelve trial medians.
+Repeated menu opens gave 395/379 ms and p90 of 517/509 (80 per
+build). These summaries weight longer trials more heavily.
+
+There is no reproducible good/bad classification for bisection.
+The measured Me delays can be substantial on both builds, including
+multiple visible intermediate states while opening Start. Neither
+a specific commit nor a timer or device fault follows from these
+measurements. Preserve the mixed results. A next diagnostic for
+reported desktop stutter would timestamp real input receipt, Machine
+delivery, frame publication and native presentation for the same
+interaction, including dragging, before choosing a production fix.
