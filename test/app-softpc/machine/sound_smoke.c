@@ -191,25 +191,10 @@ static void ppi_snapshot_matrix(void)
     outb(PPI_GENERAL, 0);
 }
 
-int main(void)
+static void verify_delivery(softpc_machine *machine)
 {
-    const char *path = "softpc-sound-smoke.img";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
     softpc_device_pit_state pit;
-    softpc_device_ppi_state ppi;
-
-    make_boot_disk(path);
-    /* The production VM starts Compat's host-audio sink around the recovered
-       machine.  This direct machine smoke must do the same before it can
-       observe the real PPI -> Compat -> Lib handoff. */
-    assert(softpc_platform_audio_start() == LIB_STATUS_OK);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     softpc_device_snapshot_capture_pit(&pit);
-    softpc_device_snapshot_capture_ppi(&ppi);
-    assert(ppi.register_value == 0u);
-
 #ifdef _WIN32
     /* Both executions are the actual DOS fixture program, not direct calls
        to the presentation boundary. */
@@ -285,8 +270,33 @@ int main(void)
     assert(tones[0].positive != LIB_FALSE && tones[0].negative != LIB_FALSE);
     assert(tones[1].positive != LIB_FALSE && tones[1].negative != LIB_FALSE);
 #endif
+}
 
-    ppi_snapshot_matrix();
+int main(int argc, char **argv)
+{
+    const char *path = "softpc-sound-smoke.img";
+    softpc_machine_options options = { path, NULL };
+    softpc_machine *machine = NULL;
+    softpc_device_ppi_state ppi;
+    int delivery;
+
+    if (argc != 2) return 1;
+    delivery = lib_text_compare(argv[1], "delivery") == 0;
+    if (!delivery && lib_text_compare(argv[1], "ppi") != 0) return 1;
+    make_boot_disk(path);
+    /* The production VM starts Compat's host-audio sink around the recovered
+       machine.  This direct machine smoke must do the same before it can
+       observe the real PPI -> Compat -> Lib handoff. */
+    assert(softpc_platform_audio_start() == LIB_STATUS_OK);
+    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    softpc_device_snapshot_capture_ppi(&ppi);
+    assert(ppi.register_value == 0u);
+
+    if (delivery)
+        verify_delivery(machine);
+    else
+        ppi_snapshot_matrix();
 
     /* Original reset.c clears the same Timer-2/PPI path. A standalone audio
        worker must therefore have no tone or guest state to retain across a
@@ -297,7 +307,7 @@ int main(void)
 
     assert(softpc_platform_audio_shutdown() == LIB_STATUS_OK);
 #ifdef _WIN32
-    audio_probe_sb_blocks(machine);
+    if (delivery) audio_probe_sb_blocks(machine);
 #endif
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(path));

@@ -357,7 +357,7 @@ function(softpc_test_suite target owner)
 endfunction()
 
 softpc_test_suite(softpc-machine-tests app-softpc/machine
-    machine_smoke debug_watch_smoke partition_image_smoke lifecycle_smoke checkpoint_smoke
+    machine_smoke debug_watch_smoke lifecycle_smoke checkpoint_smoke
     event_queue_smoke keyboard_smoke
     dual_media_smoke irq_smoke pit_smoke fdc_smoke printer_smoke serial_smoke
     mouse_smoke bop_smoke x87_span_spc486 x87_page_spc486 bit_index_spc486)
@@ -388,7 +388,8 @@ target_link_libraries(softpc-sound-smoke PRIVATE softpc-vm)
 target_include_directories(softpc-sound-smoke PRIVATE
     src/app-softpc/softpc.new/host/inc
     src/app-softpc/softpc.new/base/inc)
-add_test(NAME "app-softpc/machine/sound_smoke" COMMAND softpc-sound-smoke)
+add_test(NAME "app-softpc/machine/sound_smoke" COMMAND softpc-sound-smoke ppi)
+add_test(NAME "integration/app-softpc/sound_delivery_smoke" COMMAND softpc-sound-smoke delivery)
 add_executable(softpc-audio-lifecycle-smoke test/integration/app-softpc/audio_lifecycle_smoke.c)
 target_link_libraries(softpc-audio-lifecycle-smoke PRIVATE softpc-vm)
 target_include_directories(softpc-audio-lifecycle-smoke PRIVATE src src/app-softpc)
@@ -550,6 +551,8 @@ add_test(NAME "app-softpc/machine/device_contract_sb_dma"
     COMMAND softpc-device-contract-smoke sb-dma)
 add_test(NAME "app-softpc/machine/device_contract_sb_commands"
     COMMAND softpc-device-contract-smoke sb-commands)
+add_test(NAME "integration/app-softpc/sb_executor_smoke"
+    COMMAND softpc-device-contract-smoke sb-executor)
 add_test(NAME "app-softpc/machine/device_contract_sb_archive"
     COMMAND softpc-device-contract-smoke sb-archive)
 add_executable(softpc-quick-time-smoke test/app-softpc/compat/quick_time_smoke.c)
@@ -591,7 +594,7 @@ target_include_directories(softpc-snapshot-boundary-smoke PRIVATE src src/app-so
 add_test(NAME "app-softpc/machine/snapshot_boundary_smoke" COMMAND softpc-snapshot-boundary-smoke)
 set_tests_properties("app-softpc/machine/snapshot_boundary_smoke" PROPERTIES TIMEOUT 15)
 softpc_test_suite(softpc-runtime-tests integration/app-softpc
-    runtime_smoke runtime_restart_boot_smoke runtime_input_continuation_smoke)
+    partition_image_smoke runtime_smoke runtime_restart_boot_smoke runtime_input_continuation_smoke)
 target_sources(softpc-runtime-tests PRIVATE $<TARGET_OBJECTS:softpc-test-machine>)
 target_link_libraries(softpc-runtime-tests PRIVATE
     softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console x86-ibmpc-product-keyboard)

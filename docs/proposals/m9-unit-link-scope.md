@@ -224,3 +224,21 @@ machine. The keyboard test independently executes POST to 7C00h.
 The focused run passed 25 cases and final full delivery passed 194
 unit, 16 integration and 20 checks in 53.168 s through verification.
 Both releases matched with their INIs intact.
+
+## P4 integration receivers
+
+Move partition_image_smoke to the existing runtime suite through the
+public Machine interface. The sound executable now runs the PPI matrix
+as a unit and the DOS playback and PCM/SB worker assertions as
+integration/app-softpc/sound_delivery_smoke. Device contract keeps
+commands, backpressure and paged DMA under sb-commands. The new
+integration/app-softpc/sb_executor_smoke selects sb-executor with
+its reset, execution and pause checks. The commands have distinct work
+directories. Preserve the existing save/load drivers.
+
+Across the three source bodies the same 787 assert expressions remain
+including multiplicity. Both executables rejected missing, unknown and
+extra arguments for the new selectors. All 11 focused checks passed,
+including independent launches and cross-process SB archive. Global
+delivery passed 193 unit, 19 integration and 20 checks in 45.781 s
+before Git. Both releases verified with unchanged INIs.
