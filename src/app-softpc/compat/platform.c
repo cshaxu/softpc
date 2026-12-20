@@ -130,22 +130,19 @@ void softpc_platform_reset_boot_clock(void)
 
 void softpc_platform_set_runtime_heartbeat(int enabled)
 {
-    /* Join before suspending output. Retain elapsed time and control wakes. */
     if (!enabled && !softpc_platform_set_clock_running(0))
         goto clock_failed;
-    SbSetRunning(enabled != 0);
     /* Preserve the original keyboard idle policy at executor entry. */
     IDLE_ctl(enabled);
     if (enabled) IDLE_init();
-    /* Initial entry precedes host_timer_init. Later resumes restart the
-       producer only after output restoration has finished. */
+    /* Initial entry precedes host_timer_init. */
     if (enabled && softpc_executor_event != NULL &&
         SbGetStatus() == LIB_STATUS_OK &&
         !softpc_platform_set_clock_running(1))
         goto clock_failed;
     return;
 clock_failed:
-    softpc_clock_failed = TRUE;
+    if (SbGetStatus() == LIB_STATUS_OK) softpc_clock_failed = TRUE;
     softpc_ccpu_lifecycle_request_exit();
     if (softpc_ccpu_lifecycle_exit_requested())
         softpc_ccpu_lifecycle_return_outer();
@@ -398,16 +395,9 @@ IU32 host_speed(IU32 nominal_instructions)
     return nominal_instructions == 0u ? 1u : nominal_instructions;
 }
 
-int softpc_platform_set_clock_running(int running)
+/* BIOS timer setup precedes sound device initialization. */
+static int start_clock(void)
 {
-    if (!running) {
-        if (softpc_clock_timer == NULL) return 1;
-        if (!DeleteTimerQueueTimer(NULL, softpc_clock_timer,
-                INVALID_HANDLE_VALUE)) return 0;
-        softpc_clock_timer = NULL;
-        softpc_clock_paused_elapsed = softpc_clock_ticks() - softpc_clock_sample;
-        return 1;
-    }
     if (softpc_executor_event == NULL) return 0;
     if (softpc_clock_timer != NULL) return 1;
     quick_tick_rebaseline();
@@ -420,13 +410,29 @@ int softpc_platform_set_clock_running(int running)
     return 1;
 }
 
+int softpc_platform_set_clock_running(int running)
+{
+    if (!running && softpc_clock_timer != NULL) {
+        if (!DeleteTimerQueueTimer(NULL, softpc_clock_timer,
+                INVALID_HANDLE_VALUE)) return 0;
+        softpc_clock_timer = NULL;
+        softpc_clock_paused_elapsed = softpc_clock_ticks() - softpc_clock_sample;
+    }
+    if (running && softpc_clock_timer != NULL) return 1;
+    SbSetRunning(running != 0);
+    if (SbGetStatus() != LIB_STATUS_OK) return 0;
+    if (!running || start_clock()) return 1;
+    SbSetRunning(FALSE);
+    return 0;
+}
+
 void host_timer_init(void)
 {
     softpc_clock_sample = softpc_clock_ticks();
     softpc_clock_paused_elapsed = 0;
     if (softpc_executor_event == NULL)
         softpc_executor_event = CreateEventA(NULL, FALSE, FALSE, NULL);
-    if (!softpc_platform_set_clock_running(1))
+    if (!start_clock())
         softpc_clock_failed = TRUE;
 }
 

@@ -95,10 +95,11 @@ lib_status softpc_sb_pcm_set_gain(lib_u16 gain)
     return lib_audio_pcm_stream_set_gain(softpc_sb_pcm_stream, &gain, 1u);
 }
 
-lib_status softpc_sb_pcm_set_active(lib_bool active)
+lib_status softpc_sb_pcm_set_active(lib_bool active, lib_u32 *pending)
 {
     if (softpc_sb_pcm_stream == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    return lib_audio_pcm_stream_set_active(softpc_sb_pcm_stream, active);
+    return active ? lib_audio_pcm_stream_set_active(softpc_sb_pcm_stream, LIB_TRUE) :
+        lib_audio_pcm_stream_pause(softpc_sb_pcm_stream, pending);
 }
 
 lib_status softpc_sb_pcm_clear(void)

@@ -69,6 +69,11 @@ lib_status lib_audio_pcm_stream_set_active(lib_audio_pcm_stream *out, lib_bool a
     out->active = active;
     return active ? LIB_STATUS_OK : lib_audio_pcm_stream_clear(out);
 }
+lib_status lib_audio_pcm_stream_pause(lib_audio_pcm_stream *out, lib_u32 *pending)
+{
+    *pending = 0;
+    return lib_audio_pcm_stream_set_active(out, LIB_FALSE);
+}
 lib_status lib_audio_pcm_stream_set_gain(lib_audio_pcm_stream *out,
     const lib_u16 *gains, lib_u32 count)
 { lib_test_assert(out && gains && count == out->channels); return LIB_STATUS_OK; }

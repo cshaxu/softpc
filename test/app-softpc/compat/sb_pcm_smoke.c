@@ -70,6 +70,12 @@ lib_status lib_audio_pcm_stream_set_active(lib_audio_pcm_stream *value, lib_bool
     if (active_status == LIB_STATUS_OK) active_value = active;
     return active_status;
 }
+lib_status lib_audio_pcm_stream_pause(lib_audio_pcm_stream *value, lib_u32 *pending)
+{
+    lib_test_assert(*pending == 18u);
+    if (active_status == LIB_STATUS_OK) *pending = 7u;
+    return lib_audio_pcm_stream_set_active(value, LIB_FALSE);
+}
 lib_status lib_audio_pcm_stream_progress(lib_audio_pcm_stream *value,
     lib_audio_pcm_progress *progress)
 {
@@ -90,6 +96,7 @@ lib_status lib_audio_pcm_stream_enqueue(lib_audio_pcm_stream *value,
 
 static void verify_playback_controls(void)
 {
+    lib_u32 pending = 18u;
     lib_audio_pcm_progress progress;
     counters.epoch = 7u; counters.accepted_frames = 20u;
     counters.submitted_frames = 10u; counters.consumed_frames = 2u;
@@ -99,18 +106,19 @@ static void verify_playback_controls(void)
     lib_test_assert(notify(notify_context) == LIB_STATUS_OK && wakes == 2u);
     lib_test_assert(softpc_sb_pcm_set_gain(0u) == LIB_STATUS_OK);
     lib_test_assert(gain_value == 0u);
-    lib_test_assert(softpc_sb_pcm_set_active(LIB_FALSE) == LIB_STATUS_OK);
-    lib_test_assert(!active_value);
-    lib_test_assert(softpc_sb_pcm_set_active(LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(softpc_sb_pcm_set_active(LIB_FALSE, &pending) == LIB_STATUS_OK);
+    lib_test_assert(!active_value && pending == 7u);
+    pending = 18u;
+    lib_test_assert(softpc_sb_pcm_set_active(LIB_TRUE, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(active_value);
     active_status = LIB_STATUS_IO_ERROR;
-    lib_test_assert(softpc_sb_pcm_set_active(LIB_FALSE) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(softpc_sb_pcm_set_active(LIB_FALSE, &pending) == LIB_STATUS_IO_ERROR);
     lib_test_assert(active_value);
     active_status = LIB_STATUS_OK;
-    lib_test_assert(softpc_sb_pcm_set_active(LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(softpc_sb_pcm_set_active(LIB_FALSE, &pending) == LIB_STATUS_OK);
     lib_test_assert(!active_value);
     active_status = LIB_STATUS_IO_ERROR;
-    lib_test_assert(softpc_sb_pcm_set_active(LIB_TRUE) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(softpc_sb_pcm_set_active(LIB_TRUE, LIB_NULL) == LIB_STATUS_IO_ERROR);
     lib_test_assert(!active_value);
     active_status = LIB_STATUS_OK;
     progress_status = LIB_STATUS_IO_ERROR;
@@ -221,7 +229,7 @@ int main(void)
     verify_startup_recovery();
     lib_test_assert(softpc_sb_pcm_progress(&progress) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(softpc_sb_pcm_set_gain(0u) == LIB_STATUS_INVALID_STATE);
-    lib_test_assert(softpc_sb_pcm_set_active(LIB_TRUE) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(softpc_sb_pcm_set_active(LIB_TRUE, LIB_NULL) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(softpc_sb_pcm_clear() == LIB_STATUS_INVALID_STATE);
     return 0;
 }

@@ -423,10 +423,14 @@ lib_status softpc_sb_pcm_clear(void)
     sb_pcm_count = 0; sb_pcm_prior = sb_pcm_consumed = 0; ++sb_pcm_epoch;
     return LIB_STATUS_OK;
 }
-lib_status softpc_sb_pcm_set_active(lib_bool active)
+lib_status softpc_sb_pcm_set_active(lib_bool active, lib_u32 *pending)
 {
     if (sb_active_status != LIB_STATUS_OK) return sb_active_status;
-    if (!active && sb_output_active) softpc_sb_pcm_clear();
+    if (!active && sb_output_active) {
+        lib_u64 left = sb_pcm_prior + sb_pcm_count - sb_pcm_consumed;
+        if (left < *pending) *pending = (lib_u32)left;
+        softpc_sb_pcm_clear();
+    }
     sb_output_active = active;
     return LIB_STATUS_OK;
 }
@@ -1471,8 +1475,14 @@ static void verify_sb_completion(void)
             if (scenario == 1) sb_pcm_consumed = sb_pcm_prior + (direction ? 1021 : 1025);
         }
         if (scenario == 3) {
+            softpc_device_sb_dsp_state paused;
             lib_u64 epoch = sb_pcm_epoch;
+            sb_pcm_consumed = sb_pcm_prior + 221;
+            sb_progress_status = LIB_STATUS_IO_ERROR; /* No pre-stop progress query. */
             DspSetRunning(FALSE);
+            sb_progress_status = LIB_STATUS_OK;
+            assert(softpc_device_snapshot_capture_sb_dsp(&paused));
+            assert(paused.DspTransferConsumed == 221);
             assert(sb_pcm_epoch == epoch + 1 && !sb_output_active && !sb_pcm_count);
             verify_sb_deadline(0, 93000);
         }
@@ -2162,10 +2172,13 @@ static void verify_sb_archive_case(softpc_machine *machine, FILE *file,
     IU8 value;
     unsigned i;
     assert(file);
-    assert(softpc_platform_set_clock_running(0));
-    if (writing) write_sb_archive_case(machine, file, automatic, prefix);
+    if (writing) {
+        assert(softpc_platform_set_clock_running(1));
+        write_sb_archive_case(machine, file, automatic, prefix);
+    }
     assert(softpc_device_archive_read(&decoded, sb_archive_read, file) == LIB_STATUS_OK);
     if (writing) verify_invalid_delayed_irq(file);
+    assert(softpc_platform_set_clock_running(0));
     ResetAll();
     sb_pcm_budget = 65536;
     assert(softpc_device_archive_restore(decoded));
@@ -2190,7 +2203,7 @@ static void verify_sb_archive_case(softpc_machine *machine, FILE *file,
     inb(0x388, &value); assert(value == 0xc6);
     inb(0x330, &value); assert(value == 0xfe);
     assert(DelayIrqLine & (1u << SbInterrupt));
-    SbSetRunning(TRUE);
+    assert(softpc_platform_set_clock_running(1));
     assert(SbGetStatus() == LIB_STATUS_OK);
     assert(sb_pcm_count == (prefix == 2 ? 0u : 61u));
     for (i = 0; i < sb_pcm_count; ++i) assert(sb_pcm_bytes[i] == i + 20);

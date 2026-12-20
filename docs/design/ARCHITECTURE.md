@@ -394,6 +394,11 @@ input support interfaces. Cross-component support contracts use the same
 `audio/pcm` owns a bounded copied-PCM FIFO and one stream worker that drains it
 through the native output adapter. The Windows adapter owns one shared WASAPI
 endpoint and waits on its event or cancellation; it adds no second worker.
+Bounded pause waits until the unconsumed suffix fits the caller's recovery
+window and returns its length after native stop, including unsubmitted frames.
+Flush still guarantees submission only. The SB DSP owns the current DMA block
+and Compat binds playback to virtual clock transitions. Machine excludes the
+old device from restore startup. BIOS timer setup precedes SB initialization.
 Lib owns neither synthesis, emulator clock nor guest-device protocol. Compat's
 speaker worker supplies synthesized PCM and owns tone timing; an output failure
 ends that worker with one diagnostic, while shutdown cancellation stays silent.

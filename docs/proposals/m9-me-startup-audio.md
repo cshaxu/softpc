@@ -358,3 +358,77 @@ The official selectedBodies and U0 comparison against XP a2f6d7c93 give
 raw 82 +342/-800 and selected 75 +335/-742 before and after, repository
 654 sites and 4103 lines. This is a projected contract, not a production
 patch. No shared component thaw, publication or full qualification in P4.
+
+## P5 bounded pause and qualification
+
+Implemented E against P4 at 8dd63a17. Scope was Lib PCM only in shared
+code, plus SoftPC Machine, Compat and DspSetRunning. Shared code freezes
+again after delivery. No change to saved data, guest media or timer policy.
+
+### Ownership and similar cases
+
+- Machine consumes restore_pending on entry and suppresses the preceding
+  start of the old machine. The first real resume can start the new device.
+  Compat joins the clock before suspension and restores sound before timer
+  creation. A failed create rolls playback back. BIOS timer setup runs before
+  SB initialization and only starts the producer.
+- The DSP supplies its recoverable suffix length. The existing PCM worker
+  defers clear until the consumed position covers the older prefix. Native
+  Stop, progress and Reset occur on the same worker. Accepted minus final
+  consumed includes the FIFO and excludes priming silence. The two private
+  counters record the threshold and result, never PCM data or guest state.
+  Ordinary clear, flush and set_active retain their distinct contracts.
+- Searched for set_clock_running, set_runtime_heartbeat, SbSetRunning,
+  DspPlayedSamples, stream_set_active and platform_clear in src and test.
+  Capture uses the clock edge, live reads still use progress, idle reuse
+  uses activation, teardown discards and HLT keeps time. PC speaker synthesis
+  remains independent. No other shared layer or mirror file changed.
+
+### Verification and seven checks
+
+- Performance and behavior. Repeated P4 release probes in disposable overlay
+  boots, logging pre-gain PCM and old submitted minus final consumed per
+  reset. Me cold boot, eight completion-edge pause cycles, paused save/load
+  and running save/load submitted 122464, 126738, 123568 and 122937 frames.
+  All reconstructed the P4 122464 frames byte for byte, 89 IRQ requests and
+  no empty refill within an epoch. Win95 boot gave the P3 27520 frames and
+  20 completions without empty refills. Excluded a first Win95 attempt
+  which used the Me executable directory configuration. Pinned the Win95
+  image beside its own probe and verified the expected hash. S28 snapshot.95
+  replay with three P4 delays matched the P4 dialog and PCM hashes 3/3,
+  26144 frames and 19 calls each. No analog or MIDI waveform measurement,
+  instantaneous mute guarantee or exhaustive timing claim.
+- Complexity. Entry plus if, loop, case, conditional and short-circuit
+  operators gives DspSetRunning 9 to 7, stream worker 39 to 40, control
+  request 12 to 15, clock transition 7 to 9 and bootstrap start 4.
+  The extra decisions handle prefix ownership, failure and restore ordering.
+  Reuse existing control completion and native readiness. No polling loop.
+- Boundaries and size. Git numstat against P4 gives 10 production paths
+  +71/-42 and eight test paths +81/-20. Existing files only. Manifest hashes add +5/-5 and +4/-4 respectively. Mirror Git
+  +3/-3. Fixed XP raw 82 +342/-800 and selected 75 +335/-742 in nt_sbdsp.c
+  unchanged. Total selected 654 sites, 4103 lines.
+- Dependencies. Lib exposes one bounded pause operation without device
+  knowledge. Compat maps SB activation and the Linux stub retains its
+  unsupported contract. No reverse dependency or second worker.
+- Test ownership. Existing host, worker, adapter, platform and DSP tests
+  cover native consumption at stop, zero and partial recovery, prior output,
+  stale pre-stop progress, epoch transitions, timer failure, retry and rollback.
+  First runs caught MIDI cleanup with the timer already off and stale device
+  failure at BIOS reset. Preserved both assertions. Archive tests now run
+  active playback before checking rejected restore, then stop and resume via
+  the real clock. All ten focused checks and SB executor passed. PCM worker
+  repeated 15/15. Both CPU archives passed commands, DMA, archive, executor,
+  IRQ and EOI in standalone links.
+- Efficiency. Reused cached product objects and the existing snapshot
+  transaction fixture with actual host output. No new test executable,
+  persistent trace or second qualification entry.
+
+The first full run passed all integrations but failed three Lib manifest
+checks. Updated the nine changed source/test digests only. The focused
+manifest checks and a complete second global run passed with 193 unit,
+19 integration and 20 checks, no skips. CMake 4.4.1 configure, cached
+build, timestamp rebuild, dual publication and tests took 2.034, 3.784,
+3.499, 2.890 and 30.577 seconds respectively (42.784 s summed stages,
+excluding orchestration, prior work and Git). Both INIs preserved.
+Published SHA-256
+`d0c7ac9a9c5c341b015be51fdd037eb82c38846b3e3b1f987cd683e7d2848475`.

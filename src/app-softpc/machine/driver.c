@@ -178,6 +178,7 @@ static lib_bool vm_driver_run(void *opaque)
     lib_bool result;
     softpc_debug_bind(&driver->debug);
     if (driver->restore_pending) {
+        driver->restore_pending = LIB_FALSE;
         driver->restore_active = LIB_TRUE;
         result = softpc_machine_reset_for_image(driver->machine,
             &driver->staged_image) == SOFTPC_MACHINE_OK &&
@@ -200,7 +201,6 @@ static lib_bool vm_driver_run(void *opaque)
         driver->restore_active = LIB_FALSE;
         driver->restore_rendezvous_pending = LIB_FALSE;
         softpc_snapshot_image_dispose(&driver->staged_image);
-        driver->restore_pending = LIB_FALSE;
         if (result) vm_driver_executor_event(driver);
     } else
         result = softpc_machine_run(driver->machine) == SOFTPC_MACHINE_OK;
@@ -225,7 +225,8 @@ static void vm_driver_request_wake(void *opaque)
 static void vm_driver_set_heartbeat(void *opaque, lib_bool enabled)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    softpc_machine_set_heartbeat(driver->machine, enabled != 0);
+    if (!enabled || !driver->restore_pending)
+        softpc_machine_set_heartbeat(driver->machine, enabled != 0);
 }
 
 static void vm_driver_set_executor_callback(void *opaque,

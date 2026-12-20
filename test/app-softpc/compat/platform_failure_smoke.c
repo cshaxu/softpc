@@ -140,8 +140,11 @@ static void counted_time_strobe(void)
 }
 
 extern void SbSetRunning(int running);
+static unsigned sound_starts, sound_stops;
 static void set_sound_running(int running)
 {
+    if (running) ++sound_starts;
+    else ++sound_stops;
     if (check_sound_order) {
         /* A slow suspend/restore must not produce ticks during either call. */
         assert(softpc_clock_timer == NULL && saved_tick == NULL);
@@ -412,20 +415,24 @@ static void verify_concurrent_pending(void)
 
 static void verify_clock_freeze(void)
 {
-    /* Capture freezes only the producer. Do not clear accepted ticks or the
+    /* Capture freezes the timer and sound. Do not clear accepted ticks or the
        wake endpoint. Fake native callbacks make the join ordering deterministic. */
     assert(softpc_platform_set_clock_running(0));
     {
         HANDLE event = softpc_executor_event;
         unsigned deletes = delete_calls;
+        unsigned starts = sound_starts, stops = sound_stops;
         lib_atomic_i32_store_explicit(&softpc_clock_pending, 1, LIB_MEMORY_ORDER_RELEASE);
         assert(softpc_platform_set_clock_running(0));
-        assert(delete_calls == deletes);
+        assert(delete_calls == deletes && sound_stops == stops + 1);
         fake_timer = 1;
         assert(softpc_platform_set_clock_running(1));
+        assert(softpc_platform_set_clock_running(1));
+        assert(sound_starts == starts + 1);
         saved_tick(NULL, FALSE);
         fail_delete = 1;
         assert(!softpc_platform_set_clock_running(0));
+        assert(sound_stops == stops + 1);
         assert(softpc_clock_timer != NULL && saved_tick != NULL);
         assert(softpc_clock_pending == 1);
         fail_delete = 0;
@@ -434,6 +441,7 @@ static void verify_clock_freeze(void)
         assert(softpc_executor_event == event && softpc_clock_pending == 1);
         fail_timer = 1;
         assert(!softpc_platform_set_clock_running(1));
+        assert(sound_starts == starts + 2 && sound_stops == stops + 3);
         assert(softpc_executor_event == event && softpc_clock_pending == 1);
         fail_timer = 0;
         assert(softpc_platform_set_clock_running(1));

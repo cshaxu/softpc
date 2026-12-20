@@ -475,11 +475,10 @@ static lib_status DspPlayedSamples(lib_u32 *consumed)
 
 void DspSetRunning(IBOOL running)
 {
+    lib_u32 pending = DspTransferQueued - DspTransferConsumed;
     if (WaveFormat.wf.nSamplesPerSec == 0 || DspTransferStatus != LIB_STATUS_OK ||
         DspOutputSuspended == !running) return;
-    if (!running) DspTransferStatus = DspPlayedSamples(&DspTransferConsumed);
-    if (DspTransferStatus == LIB_STATUS_OK)
-        DspTransferStatus = softpc_sb_pcm_set_active(running != 0);
+    DspTransferStatus = softpc_sb_pcm_set_active(running != 0, &pending);
     if (DspTransferStatus != LIB_STATUS_OK) return;
     DspOutputSuspended = !running;
     if (running) {
@@ -487,6 +486,7 @@ void DspSetRunning(IBOOL running)
     } else {
         if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
         DspCompletionEvent = 0;
+        DspTransferConsumed = DspTransferQueued - pending;
         DspTransferQueued = DspTransferConsumed;
         bWriteBurstStarted = FALSE;
     }

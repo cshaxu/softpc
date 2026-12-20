@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S45 P4 isolated clock and audio comparison is complete and awaits owner review. Production remains at 869f7ab3.
+M9 T106 S45 P5 bounded PCM pause passed global full qualification and awaits owner acceptance. Shared components are frozen again.
 
 ## Current Technical Baseline
 
@@ -18,7 +18,7 @@ M9 T106 S45 P4 isolated clock and audio comparison is complete and awaits owner 
 
 [S30](../history/M9-T106-S30-daily-qualification.md) accepted and closed at d697b936.
 
-Shared components are frozen again after S34 verifier work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 had 650 sites and 4086 lines. S37 P1 had 651 sites and 4093 lines. S38 P2 has 652 sites and 4096 lines. S43 P1 had 653 sites and 4098 lines. S45 P3 has 654 sites and 4103 lines.
+Shared components are frozen again after S34 verifier work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 had 650 sites and 4086 lines. S37 P1 had 651 sites and 4093 lines. S38 P2 has 652 sites and 4096 lines. S43 P1 had 653 sites and 4098 lines. S45 P3 and P5 have 654 sites and 4103 lines.
 
 [S31](../history/M9-T106-S31-unit-ownership.md) accepted and closed at 019bbd31.
 
@@ -79,18 +79,18 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved P1 investigation, P2 comparison and P3 implementation of F with full delivery, then P4 isolated research only. |
+| Admission And Approval | Owner approved P1 investigation, P2 comparison and P3 implementation of F with full delivery, P4 research and P5 implementation of E with full delivery. |
 | Objective | Keep Win95 and Me startup PCM continuous and preserve DMA and IRQ semantics. |
-| Non-goals | No guest edits, global timer changes, public API or snapshot format changes. |
+| Non-goals | No guest edits, global timer policy changes, changes outside Lib PCM in shared code or snapshot format changes. |
 | Reference Baseline | 97f011ae, S44 release. P1 evidence at 8f4c8b89, P2 at c82a118b. |
 | Candidate Proposal | [Startup audio](../proposals/m9-me-startup-audio.md) |
-| Files And ABI Surface | P4 updates only this packet and the proposal. Main owns build/t106-s45 for private variants. Win95 delegate owns build/t106-s45-p4-95. No production edits. Budget 30 minutes, 2 GiB, stop stalled trials after 120 s. No ABI changes. |
+| Files And ABI Surface | P5 thaws only Lib PCM and its tests. Machine, Compat and DspSetRunning adapt. Main owns build/t106-s45 for disposable probes, 2 GiB, stop stalled trials after 120 s. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [documentation](../rules/DOCUMENT.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md). |
-| Verification | Repeat overlay cold boots with PCM and native timing probes, replay Win95 boot and navigation, check device contracts. Check documentation and residue. P3 ran global full delivery with both CPU profiles. P4 uses release probes and documentation gates only. |
+| Verification | Repeat overlay cold boots with PCM and native timing probes, replay Win95 boot and navigation, check device contracts. Check documentation and residue. P3 ran global full delivery with both CPU profiles. P5 adds permanent regressions and repeats global full delivery. |
 | Expected Markers | Playback cadence, discontinuities and ownership evidence. |
 | Asset Needs | Existing Windows Me and Win95 disks via overlay, read-only Win95 snapshot. |
 | Reporting Requirements | Reproduction, measurements, limitations and recommendations, including projected XP changes. |
 | Stop Conditions | Stop on altered media, incorrect PCM or IRQ counts, failed gates or unexpected mirror growth. |
-| Exit Criteria | P4 compares clock edges, endpoint consumption, IRQs and snapshot boundaries. Record limits, clean probes and await owner review. |
-| Original Owner Request | 准入S45，调研：winme启动开机音乐有明显卡顿。好，批准S45追加P2，采用多agent并行预研基于真实PCM消费进度的DMA完成调度方案，先隔离实测，重新验证Win95/winMe历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。非常好！那就采用方案F好了，老规矩，做完跑一次大五件套。好，批准S45追加P4，采用多agent并行预研将音频推进统一绑定到虚拟时间推进的方案，先隔离实测，重新验证Win95和WinMe历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。 |
+| Exit Criteria | Verify no XP growth, historical playback, full qualification and remote identity. Await owner review. |
+| Original Owner Request | 准入S45，调研：winme启动开机音乐有明显卡顿。好，批准S45追加P2，采用多agent并行预研基于真实PCM消费进度的DMA完成调度方案，先隔离实测，重新验证Win95/winMe历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。非常好！那就采用方案F好了，老规矩，做完跑一次大五件套。好，批准S45追加P4，采用多agent并行预研将音频推进统一绑定到虚拟时间推进的方案，先隔离实测，重新验证Win95和WinMe历史问题，给我完整的方案对比、镜像diff规模和修复建议，暂不修改生产代码。好，批准S45追加P5，正式实施方案E，公共Lib PCM仅限本次整改解冻。保持架构统一、代码极简、圈复杂度最低，XP镜像diff零增长，补齐永久回归测试，重新验证Win95和WinMe历史问题，老规矩大五件套。 |
 | Similar-Issue Sweep | Compare first and subsequent buffers, guest and endpoint delays. |
