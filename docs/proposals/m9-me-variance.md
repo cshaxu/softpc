@@ -1,5 +1,55 @@
 # T106 S42 Windows Me timing variance
 
+## P2 serial Windows 95 and Me repeat
+
+The [VMM and VKD plateau](me-vkd-plateau.md) is queued separately.
+Use the same x86 SPC486 Release fixture, 48 MiB and a separate fresh
+overlay per process. Recreate the S22 workload on private disk copies
+with a common i386 guest program. Only timestamp disk markers, without
+the P1 path probes. Alternate guests, starting with Windows 95.
+Require at most 14% aggregate host busy time in the preceding five
+seconds. During-run utilization includes the VM. Neither the brief
+gate nor the aggregate measures sibling occupancy. Keep all ten
+attempts. All completed through marker 99. Times in seconds, verify
+includes copy, total includes guest sleeps. Last column gives polls,
+width and height. No external KVM window or native audio.
+
+| Guest and order | Before % | Shell | Copy API | Verify | Folder | Redraw ×12 | Total | During % | List |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 95 0 | 13.28 | 14.093 | 0.804 | 2.434 | 0.998 | 0.158 | 21.688 | 17.196 | 6/468/207 |
+| me 1 | 13.66 | 29.560 | 1.215 | 3.884 | 11.577 | 4.342 | 53.498 | 22.676 | 75/340/254 |
+| 95 2 | 10.23 | 11.843 | 0.738 | 2.282 | 0.969 | 0.152 | 19.272 | 21.395 | 6/468/207 |
+| me 3 | 4.86 | 25.657 | 1.293 | 4.225 | 11.236 | 5.198 | 50.458 | 11.940 | 67/340/254 |
+| 95 4 | 5.81 | 10.094 | 0.629 | 1.824 | 0.823 | 0.101 | 16.867 | 8.648 | 5/468/207 |
+| me 5 | 10.29 | 24.816 | 1.396 | 4.489 | 11.525 | 4.578 | 49.536 | 20.450 | 66/340/254 |
+| 95 6 | 13.01 | 10.468 | 0.744 | 2.016 | 1.301 | 0.131 | 17.929 | 17.417 | 5/468/207 |
+| me 7 | 11.38 | 26.916 | 1.214 | 4.201 | 11.767 | 5.200 | 52.271 | 15.476 | 59/340/254 |
+| 95 8 | 13.75 | 10.857 | 0.591 | 1.822 | 1.291 | 0.122 | 18.152 | 16.985 | 6/468/207 |
+| me 9 | 10.77 | 25.882 | 1.360 | 4.306 | 11.364 | 2.528 | 48.274 | 18.179 | 60/340/254 |
+
+| Median | Shell | Verify | Folder | Redraw ×12 | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 95 | 10.857 | 2.016 | 0.998 | 0.131 | 18.152 |
+| Me | 25.882 | 4.225 | 11.525 | 4.578 | 50.458 |
+
+Against [S25 P2](../etc/evidence/softpc/m9-t106-s25-pit.md), 95 took
+3.6% less total time but 25.2% longer through verification. Me took
+12.1% less total time but 29.9% longer to redraw. Against S22, Me
+shell time was within 0.004 s and redraw took 89.6% longer. Relative
+to P1 ordinary scheduling, Me total median fell from 56.629 to 50.458 s
+and range narrowed from 17.526 to 5.224 s. These are descriptive
+comparisons across runs. Recreated guest code, host load, probe
+overhead and concurrent guest activity preclude a version attribution.
+
+Exclude preliminary series. The first pilot called a check function
+per successful byte. It completed 95 and was stopped during Me.
+Keep the byte comparison inline. In the next pilot one Me trial
+reported marker 105 when the list had 128 items but zero dimensions.
+Two 95 and one Me completed, with host utilization reaching 61.8%
+during Me. Stop that pilot during the next 95. Require nonzero
+dimensions during readiness polling for both systems in the final
+series. No installed guest binaries, product or configuration changed.
+
 Revisit [S26](../etc/evidence/softpc/m9-t106-s26-me.md) with the
 current SPC486 build. Reproduce the four stages under normal scheduling,
 then compare controlled placement with and without a busy sibling.

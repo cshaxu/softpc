@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T106 S42 P1 guest path investigation awaits owner review. T106 remains open.
+M9 T106 S42 P2 serial timing comparison awaits owner review. T106 remains open.
 
 ## Current Technical Baseline
 
@@ -74,7 +74,7 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner authorized investigation and proposals only. |
-| Objective | Attribute Windows Me cold workload variation, identify the C028 guest code and separate registry work from device waits. |
+| Objective | Attribute Windows Me cold workload variation and compare serial Windows 95 and Me timings under current host load. |
 | Non-goals | No production, guest installation, build policy, release or host scheduling policy changes. |
 | Reference Baseline | 2dca5bd8, S26 and the subsequent S41 follow-up timing samples. |
 | Candidate Proposal | [Me attribution](../proposals/m9-me-variance.md) |
