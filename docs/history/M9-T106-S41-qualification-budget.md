@@ -1,4 +1,12 @@
-# M9 T106 S41 global qualification budget
+# M9 T106 S41 qualification budget and physical RAM comparison
+
+## Closure
+
+Owner accepted S41 and retained C2. T106 remains open. P1 at 3fe8cea1
+records qualification research only. No scheduling or publication change
+was adopted. P2 at cdfa7f91 records the GCC comparison and the retained
+build's 68 unit, 12 integration and 20 gate passes. Review from ee9f5c6f
+through P2 confirms documentation-only changes and no release replacement.
 
 ## P2 physical RAM comparison
 
