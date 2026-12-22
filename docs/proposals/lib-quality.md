@@ -21,3 +21,7 @@ Parallel readers prepare isolated candidates for P2–3, P4–5 and P6–7.
 ## P1 Unify Lib fault registration and scheduling
 
 Windows x64 Release standalone, eight slots. Interleaved new/old, old/new, new/old for 12 checks gave old 5.22/5.23/5.26 s and new 4.47/4.06/4.44 s. Lib now owns the existing product two-slot layout policy. All 80 names, labels, locks, timeouts and fault counts match. Four normal and 13 fatal child runs passed. No product speed claim.
+
+## P2 Centralize sync contracts at the public boundary
+
+Task construction publishes a valid cancellation event. The common wait supplies both outputs and 1–64 native handles. Poll through the same zero-time wait. Windows exercises 63 plus cancellation, rejects 64 public events, checks lowest ready index, cancellation priority and null inputs. Linux fixture checks failed initialization via the same public contract. Linux reviewed only.
