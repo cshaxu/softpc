@@ -2,14 +2,14 @@
 
 ## Current Work
 
-T106 remains open. S62 P1–P4 delivered. P5–P7 active for independent Lib owners. P8 design only.
+T106 remains open. S62 P1–P7 delivered for owner review. Shared components frozen again. P8 proposed only.
 
 ## M9 T106 S62 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner extended S62 after P4. Unfreeze Lib only for P5–P7 and adapt affected clients. P8 is read-only design. |
+| Admission And Approval | Owner extended S62 after P4. The Lib exception applied only to P5–P7 and affected clients. P8 is design only. |
 | Objective | Simplify from Types outward and verify eight quality areas. Track the 50% challenge without hiding costs. |
 | Non-goals | No edits to reference repositories, mirror, guest media or INI. Preserve semantics, test coverage and platform support. |
 | Reference Baseline | Extension from SoftPC 4e127a1f. NXVM 6ead06755 and NTVDM64 7156d6f43b are read-only working-tree references. |

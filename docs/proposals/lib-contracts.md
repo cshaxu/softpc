@@ -275,3 +275,98 @@ Four private overlay cold boots from P5 objects, baseline and C once each per gu
 Audio 1484 to 1486 C/H lines, CC 435 to 433. Worker 15 to 16 for necessary wrap distinction, submit 18 to 16, observation 11 to 10. Tests 1482 to 1488, CC 286 to 287 for both offsets. Existing ownership, symmetric platform signatures and test doubles retained. Initial full run passed 231/232. Package desktop restart stage 16 failed after the second start, cause unconfirmed. Unchanged isolated case passed three times (11.34, 10.49, 10.42 s), followed by the full retry below. No timeout or oracle change.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.685, 'build': 1.952, 'rebuild': 1.988, 'publish': 1.254, 'tests': 26.881}. SHA-256 ad05023b5af5d93ccd8e05517210d46eb3983fed5d449c4da4a41c8fa938f0ba.
+
+## P8 candidate design only
+
+No implementation approval or runtime change. Compare against the P7 tree.
+Lib presentation scope is Console, Broker, KVM Base, Console and Window leaves
+(5898 lines, CC 1557). Emulator UI adds 533 / 124. Count Machine and Session
+edits and tests separately. The 50% Lib target remains unproven.
+
+### Responsibilities and competing approaches
+
+- Keep the boundaries with local cleanup only as the control. Expect about
+  25–57 fewer Lib lines and 11–24 fewer decisions. Do not charge identical
+  removal twice or count moving code to UI as a saving.
+- Reject merging the Broker reader and Console drawing under current locking.
+  Replacement holds the native output lock across deactivation and waits for
+  reader retirement. A reader doing a frame write could wait for that lock.
+  A single blocking presenter also conflicts with presentation_plan.c.
+  Running in Console selection with a graphics frame and console_control off
+  activates both raw Console and Window. Blocking console output must not
+  starve window messages, retirement or acknowledgement.
+- Prefer shared component protocols with independent execution. Base owns
+  ordinary synchronization. KVM Base owns frame exchange, admission, wake,
+  control order, input identity and retirement. Keep Window's native message
+  pump, startup-ready versus early-exit wait and exit code. Console uses a
+  separately signalled terminal wake. Do not introduce an OS-thread facade
+  or lose join failure semantics. Broker owns the native input session.
+  Console owns logical callbacks and lifetime. UI owns selection, fullscreen
+  preference and restoration. Session routes actions and reconciles the plan.
+  Machine publishes the guest's frames independently of that plan.
+
+### Contract order for a future implementation
+
+1. Pin the baseline with blocked reader, stalled frame and failed-switch
+   tests. Validate both typed commits and Machine's paired publish before
+   restricting the text writer. Keep stream writes UTF-8 checked. Require a
+   source boundary check for every direct and indirect writer in the shared
+   source and test packages. Only KVM Console maps production cells. Broker
+   consumes a borrowed frame and cannot publish one. Preserve the original
+   invalid-value tests at the producer before removing Console's second
+   value walk. Keep layout, stride, capacity, arithmetic and native limits.
+2. Console owns one four-byte logical cell with a BMP code unit, foreground
+   in the low nibble, background in the high nibble and one underline byte.
+   Prove size and offsets at build time. Replace four views of one allocation
+   with one typed array. Keep palette and cursor separate. No CHAR_INFO or
+   host aliases outside the provider. Validate the active cells and both
+   character banks before publication. Map and compare with the last successful
+   mapped image in one pass, before overwrite. A new buffer, changed dimensions,
+   failed delivery or missing previous frame forces dirty. Broker can always
+   force output after rebinding, native resize, text writes or partial failure.
+   Preserve old coverage until a successful retry. Test changed glyph maps,
+   differing strides, split cursor, underline and palette-only changes.
+3. Represent the Broker's logical lease by Console, mode and generation.
+   Prepare the proposed value before switching, commit only after activation.
+   Keep the native in-flight identity independent. If activation fails restore
+   the previous cooked request. Failed rollback leaves a terminal failure.
+   Release the native lock before detaching the retired output and draining
+   callbacks. Test A to B to A delayed writers, raw reset, cancellation and
+   partial lines, failed join, failed activation, handle and reference balance.
+4. Exchange owns the four reusable payload slots. Mailbox borrows the
+   exchange and queues copied controls, with separate locks and reserved STOP.
+   Keep only the latest pending frame and never coalesce controls or ACKs.
+   One SET_FROZEN request takes a boolean. Keep async ACK in FIFO order with
+   caller-owned waiting. NTVDM64 window_controller.c directly uses typed
+   commit and the freeze barrier. It needs a separate consumer update on
+   import. Do not introduce Session in that path. Keep independent terminal
+   wake if ordinary notification fails. Exercise saturation, held frame lock,
+   pending input reset, failed notification and exactly one retirement.
+5. In Window compute source dimensions once per acquired frame. Keep client
+   geometry, valid surface extent and frame identity distinct. Resize can
+   synchronously deliver WM_SIZE. Revalidate the actual surface after it.
+   Unite snap, DPI, scaling and fullscreen size decisions without another
+   persistent cache. Keep normal placement, adaptive fullscreen and forced
+   capture on entry. UI alone restores fullscreen across CAI. Only CAF from the active Window
+   source toggles fullscreen. Ignore Console and stale sources. Test program start, guest
+   start/stop/reset, pause, graphics/text transitions, CAI/CAF/CAM and focus
+   loss. Preserve I-F-M-P-D-T routing and guest Alt+Enter.
+6. Change consumers and doubles atomically with each interface. Verify the
+   eight-directory standalone suite, both CPU profiles, native display and
+   full delivery. No new Linux implementation. Measure unchanged frames,
+   forced redraw, resize, switching and paused shutdown in alternating builds.
+   Reject regressions, missed controls, weaker failures, new reverse edges or
+   extra copies. Compare peers, CC, source, tests, elapsed time and ownership.
+
+Estimated reduction with this approach is 35–70 lines / 10–23 CC for
+Console, Broker and KVM Console, 85–175 / 34–70 for KVM Base and Window,
+and 8–20 / 3–8 separately for UI. Treat as experiment budgets, not observed
+savings. No assumption that each boundary must change.
+
+## P7 — Share file sizing and exact write accounting
+
+Storage keeps the public reader and writer types distinct. SoftPC extensions stream snapshots, serial flushes and parallel output consumes a partial prefix. NXVM MyNES uses typed streams while FDD and HDD use fill and memory overlays. NTVDM64 has no corresponding public API consumer. Keep existing sharing, exclusive Direct access, truncation, append and platform failure behavior. No performance change claimed. The file owner now checks length and limits once for whole-file reads and media. Callers retain close responsibility even on a size error. One private exact-write operation optionally reports progress. No mode tag, alias or new dependency.
+
+Storage 775 to 770 lines, 44 to 43 functions, CC 202 to 198. Owned read CC 12 to 9, maximum stays 12 in digest traversal. Tests 921 to 926 lines, CC 195 to 196 for invalid buffer progress and exactly one close after a limit error. Production +36/-41 and tests +8/-3 across three files each. Existing Win32 and Linux doubles use the same signature. Seven isolated cases on the sizing candidate preceded the full run. Rechecked the final eight-directory copy independently, Release 125/125 in 9.99 s including desktop and native audio. No native Linux build. P5–P7 together reduce Lib from 10540 to 10537 lines and CC 2484 to 2478. Corresponding tests add 11 lines and 2 CC. No changes to clients or the XP mirror. The half-size challenge remains unmet.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.528, 'build': 7.288, 'rebuild': 1.987, 'publish': 1.309, 'tests': 31.697}. SHA-256 a63d37ed6be151ab555d78ba1ec710daba591b729870f4dfd1112910b3d4c3b4.
