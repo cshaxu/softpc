@@ -276,3 +276,17 @@ At 5fd0122b the SoftPC tree had 48 production and 81 test direct references acro
 ## P20 Base A/B binding
 
 Three-tree review found no external production callers of private platform primitives. All five paired providers use 12 direct public operations and nine private primitives per host. Shared code retains argument validation, event cancellation priority, nullable cleanup, result translation and input normalization. No pure platform forwarding function remained. Match signatures to the declarations, reject trivial direct forwarding and test both failures. Exercise both event modes and nullable destruction through the public boundary on Windows and the hosted Linux fixture. Linux production changes here only align parameter spelling.
+
+## P21 Platform ownership and cumulative qualification
+
+Production and tests use the selected os_<group>_interface.h declarations through the Types target. Reject foreign direct includes into Types and Base platform directories, including same-host, relative and mixed-case paths, interface headers and fixtures. Retain owner white-box tests. Shared CMake checks canonical paths and the repository scanner resolves search paths for product and integration sources. Reject source headers shadowing the selected Types groups.
+
+Seven-area review from 5fd0122b:
+
+- Performance: no new runtime path. The initial full build had a broad include-root change. No steady-state speedup claimed.
+- Complexity: P10 lexical method, Base production 269 (peak 17), tests 200 (peak 24), unchanged. The signature check covers the project's conventional C signatures and direct simple wrappers, not arbitrary C semantics.
+- Ownership: 25 Base production and 13 test C/H files. Both platforms provide the same five implementation groups. Keep aliases and private implementation ownership within Types. No original SDK spelling exposed through a new alias.
+- Size: Base production 1,302 lines unchanged, tests 970 to 972. All production C/H +64/-64, test C/H +86/-89. Build and verification scripts +119/-45 including negative controls.
+- Dependencies: 48 production and 81 test cross-owner direct Types platform includes to zero. No external Base platform references. Consumers outside this tree must adopt the Types target and updated paths together.
+- Coverage: 12 selected Windows headers matched their sources byte for byte. The 16 focused checks passed. Fresh standalone test/lib configured and built clock, directory and synchronization tests, 3/3. Windows-hosted Linux fixtures only, no new Linux behavior or Linux build.
+- Efficiency: parallel consumer and gate review. Initial native_ naming failed the operation-name check. Switched to os_ and repeated qualification without relaxing that check. Full Windows delivery from Lib run 10298-2607, consecutive timestamp verification, matching publications and unchanged INIs. SHA-256 a5628a08cb528beb52af0943d1abf36582a552678ae4ce95589ba5c711274814. Passed {'checks': 20, 'unit': 193, 'integration': 19}. Stage seconds {'configure': 2.441, 'build': 51.74, 'rebuild': 2.718, 'publish': 1.518, 'tests': 29.777}.

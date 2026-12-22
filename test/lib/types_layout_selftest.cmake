@@ -21,6 +21,9 @@ endfunction()
 file(WRITE "${fixture}/types/types_interface.h" "/* retired */\n")
 check_layout("Obsolete types umbrella")
 file(REMOVE "${fixture}/types/types_interface.h")
+file(WRITE "${fixture}/types/os_clock_interface.h" "")
+check_layout("Source shadows a selected Types header")
+file(REMOVE "${fixture}/types/os_clock_interface.h")
 file(WRITE "${probe}" "size_t count;\n")
 # Exercise the standalone failure exit as well as the in-process cases.
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DLIBRARY_ROOT=${fixture}" -P "${verifier}"
@@ -211,7 +214,7 @@ file(REMOVE "${platform_probe}")
 # A root forwarding header must not smuggle the private platform header out.
 file(WRITE "${fixture}/kvm-base/probe_interface.h"
     "#include \"lib/base/win32/input.h\"\n")
-check_layout("Cross-component implementation include")
+check_layout("Platform implementation is component-local")
 file(REMOVE "${fixture}/kvm-base/probe_interface.h")
 file(MAKE_DIRECTORY "${fixture}/kvm-base/win32")
 file(WRITE "${fixture}/kvm-base/win32/probe_interface.h" "/* forbidden public location */\n")

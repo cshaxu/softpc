@@ -25,6 +25,8 @@ function owner(file) {
 }
 
 function allowed(file, token, target) {
+    const platform = target.match(/^src\/lib\/(types|base)\/(win32|linux)\//);
+    if (platform && !file.replace(/^(src|test)\//, '').startsWith('lib/' + platform[1] + '/')) return false;
     const from = owner(file), to = owner(target);
     if (from !== to && target.endsWith('.c')) return false;
     const test = file.startsWith('test/');

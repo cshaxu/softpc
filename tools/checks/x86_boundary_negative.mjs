@@ -70,7 +70,15 @@ const char *s = "\"/* // #include <compat/device.h>";
     reject('src/app-softpc/softpc.new/base/ccpu386/fpu.c', '#include <cfpu_def.h>');
     write('src/app-softpc/compat/sb_resources.h', '#include <app-softpc/sb_config_interface.h>');
     reject('test/app-softpc/product/config_smoke.c', '#include <compat/sb_resources.h>');
+    write('src/lib/types/win32/clock_interface.h', '');
+    write('src/lib/base/linux/probe_interface.h', '');
+    write('src/lib/base/win32/legal.c', '#include "lib/types/os_clock_interface.h"\n');
     for (const [file, header] of [
+        ['lib/base/win32/probe.c', 'lib/types/win32/clock_interface.h'],
+        ['lib/storage/linux/probe_interface.h', 'lib/base/linux/probe_interface.h'],
+        ['app-softpc/machine/probe.c', '../../lib/types/win32/clock_interface.h'],
+        ['../test/integration/app-softpc/probe.c', 'Lib\\Base\\Linux\\probe_interface.h'],
+        ['../test/app-softpc/machine/probe.c', 'lib/types/win32/clock_interface.h'],
         ['../test/app-softpc/compat/probe.c', 'machine/machine_interface.h'],
         ['app-softpc/softpc.new/base/ccpu386/other.c', 'cfpu_def.h'],
         ['app-softpc/softpc.new/base/system/example.c', 'compat/device.h'],
