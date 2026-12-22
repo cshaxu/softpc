@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S62 implementation resumes after Td S34. Only affected shared components are unfrozen.
+T106 remains open. S62 P1–P4 delivered through stage 9, awaiting owner acceptance. Shared components frozen again.
 
 ## M9 T106 S62 Packet
 

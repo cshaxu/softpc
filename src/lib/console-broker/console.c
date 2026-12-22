@@ -52,8 +52,8 @@ static lib_status console_broker_activate_bound(console_broker *broker,
     return status;
 }
 
-lib_status console_broker_create(console_broker **out_broker,
-    lib_console *initial_console, console_broker_mode initial_mode)
+lib_status console_broker_create(lib_console *initial_console, console_broker_mode initial_mode,
+    console_broker **out_broker)
 {
     console_broker *broker;
     lib_status status;

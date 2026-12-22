@@ -330,6 +330,16 @@ endforeach()
 file(REMOVE "${fixture}/base/consumer.c")
 check_layout("")
 
+set(contract "${fixture}/base/order_interface.h")
+file(WRITE "${contract}" "void item_create(lib_size count, item **out_item);\nvoid put(input_sink sink, void *context);\nvoid read_data(void *out_data, lib_size byte_count);\n")
+check_layout("")
+foreach(signature IN ITEMS "item_create(item **out_item, lib_size count)"
+        "put(void *context, input_sink sink)" "encode(lib_size *out_count, lib_bool wide)")
+    file(WRITE "${contract}" "void ${signature};\n")
+    check_layout("Noncanonical interface parameter order")
+endforeach()
+file(REMOVE "${contract}")
+
 include("${LIBRARY_ROOT}/base_sources.cmake")
 file(COPY "${LIBRARY_ROOT}/base" DESTINATION "${fixture}")
 foreach(host IN ITEMS linux win32)

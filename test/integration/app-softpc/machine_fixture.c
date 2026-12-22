@@ -9,7 +9,7 @@ lib_bool softpc_machine_fixture_create(softpc_machine *machine,
     if (vm_driver_create(&out_test->driver, machine) != LIB_STATUS_OK)
         return LIB_FALSE;
     vm_driver_describe(out_test->driver, &driver);
-    if (emulator_machine_create(&out_test->machine, &driver) != LIB_STATUS_OK) {
+    if (emulator_machine_create(&driver, &out_test->machine) != LIB_STATUS_OK) {
         vm_driver_destroy(out_test->driver);
         *out_test = (softpc_machine_fixture) { 0 };
         return LIB_FALSE;

@@ -18,7 +18,7 @@ static lib_u32 reported;
 static lib_u32 generations;
 static lib_u32 states;
 
-lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *options)
+lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **out_ui)
 {
     surface.options = *options;
     *out_ui = &surface;

@@ -260,7 +260,7 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         viewport.Top = 2; viewport.Bottom += 2;
     }
     prepare_output_surface(extent, &viewport);
-    lib_test_assert(console_broker_create(&broker, cooked, CONSOLE_BROKER_COOKED_LINES) == 0);
+    lib_test_assert(console_broker_create(cooked, CONSOLE_BROKER_COOKED_LINES, &broker) == 0);
     lib_test_assert(lib_win32_set_console_cursor_position(broker->backend->output, origin));
     lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &before));
     lib_test_assert(lib_console_write_text(cooked, "cooked", 6u) == LIB_STATUS_OK);
@@ -333,7 +333,8 @@ console_broker *test_display_monitor(lib_console *cooked)
     lib_win32_coord extent = {30,30}, origin = {0,0};
     lib_win32_small_rect viewport = {0,0,29,29};
     prepare_output_surface(extent, &viewport);
-    lib_test_assert(console_broker_create(&broker, cooked, CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(cooked, CONSOLE_BROKER_COOKED_LINES,
+        &broker) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_set_console_cursor_position(broker->backend->output, origin));
     lib_test_assert(lib_console_write_text(cooked, "monitor", 7u) == LIB_STATUS_OK);
     snapshot(&cooked_display);
@@ -398,7 +399,8 @@ void test_display_setup(void)
         lib_win32_dword handles_before, handles_after;
         mutex_creates = 0;
         lib_test_assert(lib_win32_get_process_handle_count(lib_win32_get_current_process(), &handles_before));
-        lib_test_assert(console_broker_create(&failed, cooked, CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_NO_MEMORY);
+        lib_test_assert(console_broker_create(cooked, CONSOLE_BROKER_COOKED_LINES,
+            &failed) == LIB_STATUS_NO_MEMORY);
         lib_test_assert(failed == LIB_NULL && live_mutexes == 0);
         lib_test_assert(lib_win32_get_process_handle_count(lib_win32_get_current_process(), &handles_after));
         lib_test_assert(handles_before == handles_after);
@@ -412,7 +414,7 @@ void test_display_setup(void)
         /* AllocConsole inherits host defaults, including very narrow windows. */
         prepare_output_surface(size, &viewport);
     }
-    lib_test_assert(console_broker_create(&broker, cooked, CONSOLE_BROKER_COOKED_LINES) == 0);
+    lib_test_assert(console_broker_create(cooked, CONSOLE_BROKER_COOKED_LINES, &broker) == 0);
     lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &surface));
     lib_win32_dword count = (lib_win32_dword)surface.dwSize.X * surface.dwSize.Y;
     lib_test_assert(lib_win32_fill_console_output_character_w(broker->backend->output, L' ', count, origin, &written));
@@ -510,10 +512,11 @@ void test_display_setup(void)
      * reader startup must restore the original screen and release ownership. */
     fail_reader = 1;
     broker = LIB_NULL;
-    lib_test_assert(console_broker_create(&broker, raw, CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(console_broker_create(raw, CONSOLE_BROKER_RAW_EVENTS,
+        &broker) == LIB_STATUS_NO_MEMORY);
     lib_test_assert(broker == LIB_NULL);
     expect_display(&after);
-    lib_test_assert(console_broker_create(&broker, raw, CONSOLE_BROKER_RAW_EVENTS) == 0);
+    lib_test_assert(console_broker_create(raw, CONSOLE_BROKER_RAW_EVENTS, &broker) == 0);
     lib_test_assert(console_broker_destroy(broker) == 0);
     expect_display(&after);
     lib_console_release(other); lib_console_release(raw); lib_console_release(cooked);

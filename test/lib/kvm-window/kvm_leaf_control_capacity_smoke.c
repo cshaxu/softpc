@@ -76,7 +76,8 @@ int main(void)
         invalid_options.component=options;
         invalid_options.initial_title="\xc0\xaf";
         kvm_window *invalid_window=&window;
-        lib_test_assert(kvm_window_create(&invalid_window,&invalid_options)==LIB_STATUS_INVALID_ARGUMENT);
+        lib_test_assert(kvm_window_create(&invalid_options,
+            &invalid_window)==LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(invalid_window==LIB_NULL && window_probe.failures==0u);
     }
     for (index = 0u; index < KVM_COMPONENT_CONTROL_CAPACITY; ++index)

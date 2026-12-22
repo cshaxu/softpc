@@ -79,11 +79,12 @@ static void check_viewport(void)
     kvm_window_frame_storage frame = {0};
     lib_win32_rect outer, client, restored;
     kvm_window_viewport view;
-    lib_test_assert(kvm_window_create(&window, &options) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, &window) == LIB_STATUS_OK);
     target = LIB_NULL;
     lib_win32_enum_windows(find_window, 0);
     lib_test_assert(target);
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(frame), kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(frame), kvm_window_frame_retire,
+        &frames) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_get_window_rect(target, &outer));
     lib_test_assert(lib_win32_get_client_rect(target, &client));
     lib_test_assert(lib_win32_set_window_pos(target, LIB_NULL, 0, 0,
@@ -157,11 +158,12 @@ static void check_frame_scale(void)
     lib_win32_rect client;
     lib_u32 width=(lib_u32)lib_win32_get_system_metrics(LIB_WIN32_SM_CXSCREEN)+200u;
     lib_u32 height=(lib_u32)lib_win32_get_system_metrics(LIB_WIN32_SM_CYSCREEN)+200u;
-    lib_test_assert(kvm_window_create(&window,&options)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, &window)==LIB_STATUS_OK);
     target=LIB_NULL;
     lib_win32_enum_windows(find_window,0); lib_test_assert(target);
     original=(lib_win32_wndproc)lib_win32_set_window_long_ptr_w(target,LIB_WIN32_GWLP_WNDPROC,(lib_win32_long_ptr)observe);
-    lib_test_assert(kvm_frame_exchange_create(&frames,sizeof(frame),kvm_window_frame_retire)==LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(frame), kvm_window_frame_retire,
+        &frames)==LIB_STATUS_OK);
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame,width,height,width)==LIB_STATUS_OK);
     lib_test_assert(test_window_frame(window,frames,&frame.frame)==LIB_STATUS_OK);
     send_checked(LIB_WIN32_WM_APP+1u,0);
@@ -244,7 +246,7 @@ int main(void)
         retire_count = 0; target = LIB_NULL;
         o.component.input_sink = input; o.component.failure_sink = failed;
         o.initial_title = "modal-before";
-        lib_test_assert(kvm_window_create(&w, &o) == LIB_STATUS_OK);
+        lib_test_assert(kvm_window_create(&o, &w) == LIB_STATUS_OK);
         lib_win32_enum_windows(find_window, 0); lib_test_assert(target);
         lib_win32_minmaxinfo limits = {0};
         lib_test_assert(lib_win32_send_message_timeout_w(target, LIB_WIN32_WM_GETMINMAXINFO,

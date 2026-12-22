@@ -1509,18 +1509,19 @@ int main(int argc, char **argv)
     if (argc == 2) {
         lifetime_fault = (lib_u32)(argv[1][0] - '0');
         lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
-        (void)kvm_window_create(&instance, &lifetime_options);
+        (void)kvm_window_create(&lifetime_options, &instance);
         (void)kvm_window_destroy(instance);
         return 90;
     }
-    lib_test_assert(kvm_window_create(&instance, &lifetime_options) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(kvm_window_create(&lifetime_options, &instance) == LIB_STATUS_IO_ERROR);
     lib_test_assert(instance == LIB_NULL && closed_handles == 3u);
     lifetime_fault = 5u;
-    lib_test_assert(kvm_window_create(&instance, &lifetime_options) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&lifetime_options, &instance) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_destroy(instance) == LIB_STATUS_IO_ERROR && closed_handles == 6u);
     lifetime_fault = 0u;
     check_sizing_policy();
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage), kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_apply_title((lib_win32_hwnd)1,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5"));
     lib_test_assert(title_calls==1u && title_text[0]==0x6d4bu && title_text[1]==0xd83cu &&
         title_text[2]==0xdfb5u && title_text[3]==0u);

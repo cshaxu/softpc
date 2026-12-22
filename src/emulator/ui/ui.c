@@ -126,7 +126,7 @@ static lib_status emulator_ui_create_window(emulator_ui *ui, emulator_ui_state s
     options.initial_frozen = state != EMULATOR_UI_STATE_RUNNING;
     options.keep_mouse_capture_on_unfocus = ui->options.keep_mouse_capture_on_unfocus;
     options.content_policy = ui->options.content_policy;
-    status = kvm_window_create(&ui->window, &options);
+    status = kvm_window_create(&options, &ui->window);
     if (status != LIB_STATUS_OK) return status;
     lib_atomic_i32_store_explicit(&ui->window_live, 1,
         LIB_MEMORY_ORDER_SEQ_CST);
@@ -144,7 +144,7 @@ static lib_status emulator_ui_create_console(emulator_ui *ui)
     options.failure_context = ui;
     options.failure_sink = emulator_ui_delivery_failed;
     options.hotkeys = ui->options.hotkeys;
-    status = kvm_console_create(&ui->console, &options);
+    status = kvm_console_create(&options, &ui->console);
     if (status == LIB_STATUS_OK) {
         ui->console_delivered_frame_sequence = 0u;
         ui->console_status_delivered = LIB_FALSE;
@@ -158,10 +158,10 @@ const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
 }
 
 lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
-    const kvm_input_event *event, lib_bool *handled)
+    const kvm_input_event *event, lib_bool *out_handled)
 {
     const char *id = (const char *)event->data.hotkey.identifier;
-    *handled = LIB_TRUE;
+    *out_handled = LIB_TRUE;
     if (lib_text_compare(id, EMULATOR_UI_TOGGLE_INTERFACE) == 0) {
         ui->selection = ui->selection == EMULATOR_UI_CONSOLE ? EMULATOR_UI_WINDOW : EMULATOR_UI_CONSOLE;
     } else if (lib_text_compare(id, EMULATOR_UI_TOGGLE_FULLSCREEN) == 0) {
@@ -171,12 +171,12 @@ lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
             return status;
         }
     } else {
-        *handled = LIB_FALSE;
+        *out_handled = LIB_FALSE;
     }
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *options)
+lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **out_ui)
 {
     emulator_ui *ui;
     lib_status status;
@@ -197,8 +197,7 @@ lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *o
     status = lib_console_create(&ui->monitor);
     if (status == LIB_STATUS_OK) {
         lib_console_set_event_sink(ui->monitor, emulator_ui_monitor_receive, ui);
-        status = console_broker_create(&ui->broker, ui->monitor,
-            CONSOLE_BROKER_COOKED_LINES);
+        status = console_broker_create(ui->monitor, CONSOLE_BROKER_COOKED_LINES, &ui->broker);
     }
     if (status != LIB_STATUS_OK) {
         if (ui->monitor != LIB_NULL) {

@@ -75,7 +75,7 @@ static struct kvm_window window_fake;
 static struct kvm_console console_fake;
 static struct console_broker broker_fake;
 
-lib_status kvm_window_create(kvm_window **out, const kvm_window_options *options)
+lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out)
 { window_fake.options = *options; *out = &window_fake; return LIB_STATUS_OK; }
 lib_status kvm_window_destroy(kvm_window *window)
 { lib_test_assert(window == &window_fake); ++window_destroys;
@@ -152,7 +152,7 @@ lib_status kvm_window_publish_frame(kvm_window *window, kvm_frame_exchange *exch
     ++window_frames;
     return publish_status;
 }
-lib_status kvm_console_create(kvm_console **out, const kvm_console_options *options)
+lib_status kvm_console_create(const kvm_console_options *options, kvm_console **out)
 {
     console_fake.options = *options;
     lib_test_assert(lib_console_create(&console_fake.object) == LIB_STATUS_OK);
@@ -190,8 +190,8 @@ lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *e
     ++console_frames;
     return publish_status;
 }
-lib_status console_broker_create(console_broker **out,
-    lib_console *initial, console_broker_mode mode)
+lib_status console_broker_create(lib_console *initial, console_broker_mode mode,
+    console_broker **out)
 { if (creation_failure == 3u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
   lib_test_assert(mode == CONSOLE_BROKER_COOKED_LINES); broker_fake.current = initial;
   *out = &broker_fake; return LIB_STATUS_OK; }
@@ -236,7 +236,7 @@ static void input_worker(void *context, const base_sync_task *task)
 static void check_destroy(const emulator_ui_options *options, lib_u32 failure, lib_bool raw)
 {
     emulator_ui *ui;
-    lib_test_assert(emulator_ui_create(&ui, options) == LIB_STATUS_OK);
+    lib_test_assert(emulator_ui_create(options, &ui) == LIB_STATUS_OK);
     emulator_ui_set_run_generation(ui, 11u);
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_CREATE_WINDOW,
         EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
@@ -282,13 +282,17 @@ int main(void)
     static kvm_window_frame_storage frame;
     kvm_console_character_map characters = { 0 };
     lib_u32 sequence;
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(frame), kvm_window_frame_retire) == LIB_STATUS_OK);
-    lib_test_assert(kvm_frame_exchange_create(&console_exchange, sizeof(kvm_console_text_frame), kvm_console_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(frame), kvm_window_frame_retire,
+        &frames) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
+        kvm_console_frame_retire, &console_exchange) == LIB_STATUS_OK);
     lib_test_assert(emulator_ui_create(LIB_NULL, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     ui = (emulator_ui *)&options;
-    lib_test_assert(emulator_ui_create(&ui, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT && ui == LIB_NULL);
+    lib_test_assert(emulator_ui_create(LIB_NULL, &ui)
+        == LIB_STATUS_INVALID_ARGUMENT && ui == LIB_NULL);
     ui = (emulator_ui *)&options;
-    lib_test_assert(emulator_ui_create(&ui, &options) == LIB_STATUS_INVALID_ARGUMENT && ui == LIB_NULL);
+    lib_test_assert(emulator_ui_create(&options, &ui)
+        == LIB_STATUS_INVALID_ARGUMENT && ui == LIB_NULL);
     options.event_sink = receive;
     options.running_window_title = "running";
     options.paused_window_title = "paused";
@@ -299,7 +303,7 @@ int main(void)
         lib_u32 allocations_before = allocated_objects, releases_before = released_objects;
         lib_u32 monitors_before = released_monitors;
         ui = (emulator_ui *)&options;
-        lib_test_assert(emulator_ui_create(&ui, &options) ==
+        lib_test_assert(emulator_ui_create(&options, &ui) ==
             (creation_failure == 1u ? LIB_STATUS_NO_MEMORY : LIB_STATUS_IO_ERROR));
         lib_test_assert(ui == LIB_NULL);
         lib_test_assert(allocated_objects - allocations_before == (creation_failure == 1u ? 0u : 1u));
@@ -307,7 +311,7 @@ int main(void)
         lib_test_assert(released_monitors - monitors_before == (creation_failure >= 3u ? 1u : 0u));
     }
     creation_failure = 0u;
-    lib_test_assert(emulator_ui_create(&ui, &options) == LIB_STATUS_OK);
+    lib_test_assert(emulator_ui_create(&options, &ui) == LIB_STATUS_OK);
     lib_test_assert(monitor_sink != LIB_NULL && monitor_context == ui);
     capture_event = LIB_TRUE;
     lib_console_event incoming = { .kind = LIB_CONSOLE_EVENT_COOKED_LINE };

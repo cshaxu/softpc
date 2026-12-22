@@ -39,8 +39,7 @@ typedef struct kvm_window_options {
  * input registration. Capture/release I/O failures use the component failure sink.
  * On failure *out_window remains NULL. A live worker that cannot be joined is
  * an internal fatal failure: the process exits without returning a half object. */
-lib_status kvm_window_create(kvm_window **out_window,
-    const kvm_window_options *options);
+lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out_window);
 /* Notify after committing a validated Window frame. Use a four-slot exchange
  * of kvm_window_frame_storage slots. Its payload pointers remain slot-owned and
  * immutable until retirement. The exchange is fixed for this Window lifetime

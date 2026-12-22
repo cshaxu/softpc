@@ -407,7 +407,8 @@ static void text_coverage(void)
 }
 int main(void)
 {
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage), kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     damage(); rgb_coverage(); sparse_damage(); motion(); rendering(); text_coverage();
     kvm_frame_exchange_destroy(frames);
     kvm_window_frame_release(&frame);

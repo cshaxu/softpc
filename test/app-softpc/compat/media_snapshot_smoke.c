@@ -4,10 +4,10 @@
 
 static unsigned digest_count;
 static lib_status counted_digest(const lib_storage_medium *medium,
-    lib_u8 digest[BASE_SHA256_BYTES], lib_storage_changed_page visit, void *context)
+    lib_storage_changed_page visit, void *context, lib_u8 out_digest[BASE_SHA256_BYTES])
 {
     ++digest_count;
-    return lib_storage_medium_base_sha256(medium, digest, visit, context);
+    return lib_storage_medium_base_sha256(medium, visit, context, out_digest);
 }
 
 static int allocations_before_failure = -1;

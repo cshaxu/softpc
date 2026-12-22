@@ -217,3 +217,26 @@ Lib outward, two cached passes and both publications verified. 20 gates, 193 uni
 Stages 4 and 5 pass the source and bound generation directly through the existing output gate. Broker owns native I/O and rollback. Valid object setters cannot fail. Replace synthetic setter failures with reader and worker failures. Isolated 12 entries passed, eight cancellation/shutdown fault processes returned the specified 6. Replacement output 3 with input 1 proves independent binding identity. Retain text conversion because bank, underline, native attributes and previous-frame comparison have distinct semantics. No ownership edge back from Console to Broker. Production -128 lines and tests +2.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.45, 'build': 12.373, 'rebuild': 2.123, 'publish': 1.339, 'tests': 28.329}. SHA-256 26c0d107e27b753f305ab682096f47a3a5da538545a6a78ef83976f8c6a7bcf7.
+
+## P4 — Align shared interfaces and eliminate repeated setup
+
+Stages 6–9. Eight-area review against 7c0043fc. Final standalone Win32 x86 Release copy of only the eight directories passed 125/125 in 9.70 s including desktop and native audio. No Linux build or new implementation.
+
+| Package | Production lines / CC before → after | Test lines / CC before → after |
+| --- | --- | --- |
+| Lib | 10727 / 2551 → 10540 / 2484 | 12026 / 2467 → 12030 / 2469 |
+| Emulator | 3832 / 919 → 3824 / 915 | 4482 / 956 → 4496 / 955 |
+| x86-debug | 19071 / 3706 → 19068 / 3706 | 1211 / 321 → 1210 / 321 |
+| x86-ibmpc | 568 / 95 → 572 / 95 | 550 / 165 → 550 / 165 |
+| Total | 34198 / 7271 → 34004 / 7200 | 18269 / 3909 → 18286 / 3910 |
+
+1. Performance. Isolated x86 Monitor, eight ABBA samples per binary, one million submit_line calls each. Reject lookup-only due to slower short requests. Reuse parsed command and clear result once per public operation. Mixed median 440.27 → 335.28 ms and short lifecycle 349.505 → 225.595 ms, sums 84000000 and 3000000 unchanged. Coordinator repeated short commands, baseline ms 341.73, 332.35, 334.37, 287.80, 282.49, 304.96, 285.12, 308.67 versus 221.24, 221.62, 226.73, 210.88, 177.16, 177.79, 177.41, 186.63. No claim of guest speedup. Actual Broker display switches passed in 1.00, 0.57 and 0.53 s across P2–4, single runs only.
+2. Complexity. P1 lexical metric. Four lower owners 706 → 646 with peak 17, tests 657 → 654 with peak 24 → 23. All-package peaks unchanged at gettoken 263 and test main 61. Grammar decisions merit independent differential testing before decomposition. Additional test branches exercise distinct outcomes.
+3. Boundaries. Shared C/H production files 157 → 156, functions 1490 → 1481. Tests retain 108 files and 851 functions. Keep Audio pending as an in/out limit and count. Frame storage is caller-owned and reusable. Storage opens file and queries size once, all creation variants share allocation and cleanup. Window removes only checks after live context acquisition.
+4. Size. Four lower owners 4050 → 3889 lines and tests 3449 → 3433. Half target unmet. Removing real rollback, platform mapping or error ownership for a numerical target would change behavior. Shared source +389/-583, tests +347/-330, eight application and fixture files +29/-29, checks +39/-1, manifests +112/-113, package README +3/-3.
+5. Dependencies. No new target, reverse include or reference-repository edge. At NXVM 5fb2ea5e5 update RunOS session creation and firmware paragraph assembly on import. At NTVDM64 472f81f93f account for older lib-nxvm keyboard and Console contracts. Rebuild consumers together. Neither external project was changed or qualified.
+6. Test ownership. Preserve PCM, capture and storage failure controls. Monitor regression feeds an old prompt into the independent lifecycle entry. Frame diagnostics, xasm bounds, input release and snapshot digest call counts follow the updated contracts. No case removed from the CTest roster.
+7. Efficiency. Parallel provider, Broker and outer experiments reused cached builds. Initial compile caught a macro-bound digest double. Include substituted functions when auditing call sites. Reran both suites after the final naming pass.
+8. Regularity. Receivers precede inputs and output groups. Registration pairs sink then context, invocation retains context first. Match x86 declarations and definitions, keep platform renaming and native lifetime checks. Shared header scans cover named out parameters, capacities and typed sink ordering with positive and negative fixtures. They cannot infer ownership of arbitrary unmarked pointers or prove callback semantics. Retain explicit review for those.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.14, 'build': 46.427, 'rebuild': 1.829, 'publish': 1.229, 'tests': 27.86}. SHA-256 05837b79391dd805dfa4cc5624e8b9303f6e4559b21ac27984d80588178835f6.

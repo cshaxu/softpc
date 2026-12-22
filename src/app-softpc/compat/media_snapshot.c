@@ -36,7 +36,7 @@ static lib_status verify_base(const media_slot *slot, lib_storage_medium *base)
 {
     lib_u8 digest[BASE_SHA256_BYTES];
     if (lib_storage_medium_byte_count(base) != slot->size) return LIB_STATUS_INVALID_ARGUMENT;
-    lib_status status = lib_storage_medium_base_sha256(base, digest, NULL, NULL);
+    lib_status status = lib_storage_medium_base_sha256(base, NULL, NULL, digest);
     if (status != LIB_STATUS_OK) return status;
     return lib_memory_compare(digest, slot->digest, sizeof(digest)) == 0 ?
         LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
@@ -93,8 +93,8 @@ static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
     slot->size = lib_storage_medium_byte_count(view->medium);
     lib_memory_copy(slot->path, view->path, lib_text_length(view->path) + 1u);
     media_capture capture = { &slot->pages, 0 };
-    lib_status status = lib_storage_medium_base_sha256(view->medium, slot->digest,
-        capture_page, &capture);
+    lib_status status = lib_storage_medium_base_sha256(view->medium, capture_page, &capture,
+        slot->digest);
     slot->page_count = capture.count;
     return status;
 }

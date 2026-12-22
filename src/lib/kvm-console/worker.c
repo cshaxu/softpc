@@ -34,8 +34,8 @@ void kvm_console_receive_event(void *context,
     } else if (event->kind == LIB_CONSOLE_EVENT_IO_FAILURE) {
         kvm_component_fail(&console->base, LIB_STATUS_IO_ERROR);
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_KEY) {
-        (void)kvm_keyboard_submit_input(&console->base.hotkey_matcher, console,
-            kvm_console_emit_normalized, &event->value.raw_key);
+        (void)kvm_keyboard_submit_input(&console->base.hotkey_matcher, &event->value.raw_key,
+            kvm_console_emit_normalized, console);
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_MOUSE) {
         const lib_console_raw_mouse *mouse = &event->value.raw_mouse;
 

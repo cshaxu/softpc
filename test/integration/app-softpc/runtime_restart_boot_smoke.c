@@ -48,8 +48,8 @@ static int wait_for_caption(emulator_machine *runtime, const runtime_caption *ca
     int matched = 0;
     do {
         if (emulator_machine_state_get(runtime) != EMULATOR_MACHINE_RUNNING) break;
-        if (emulator_machine_copy_published_frame(runtime, &frame,
-                emulator_machine_run_generation(runtime)) && frame_has_caption(&frame.frame, caption)) {
+        if (emulator_machine_copy_published_frame(runtime,
+            emulator_machine_run_generation(runtime), &frame) && frame_has_caption(&frame.frame, caption)) {
             matched = 1;
             break;
         }
@@ -122,8 +122,8 @@ static void report_last_frame(emulator_machine *runtime)
     static kvm_window_frame_storage frame;
     lib_u32 row;
 
-    if (!emulator_machine_copy_published_frame(runtime, &frame,
-            emulator_machine_run_generation(runtime))) return;
+    if (!emulator_machine_copy_published_frame(runtime, emulator_machine_run_generation(runtime),
+        &frame)) return;
     if (frame.frame.graphics != LIB_NULL) {
         const kvm_window_graphics_frame *image = frame.frame.graphics;
         fprintf(stderr, "last frame: graphics=%ux%u sequence=%lu\n",
@@ -161,8 +161,8 @@ static int wait_for_dos_prompt(emulator_machine *runtime, DWORD timeout_ms)
     lib_u64 deadline = softpc_test_clock_milliseconds() + timeout_ms;
 
     do {
-        if (emulator_machine_copy_published_frame(runtime, &frame,
-                emulator_machine_run_generation(runtime)) && frame_has_dos_prompt(&frame.frame))
+        if (emulator_machine_copy_published_frame(runtime,
+            emulator_machine_run_generation(runtime), &frame) && frame_has_dos_prompt(&frame.frame))
             return 1;
         softpc_test_sleep_milliseconds(10u);
     } while (softpc_test_clock_milliseconds() < deadline);
@@ -237,8 +237,8 @@ static int wait_for_mode(emulator_machine *runtime, kvm_window_frame_storage *fr
     lib_u64 deadline = softpc_test_clock_milliseconds() + 10000u;
     do {
         if (emulator_machine_state_get(runtime) != EMULATOR_MACHINE_RUNNING) break;
-        if (emulator_machine_copy_published_frame(runtime, frame,
-                emulator_machine_run_generation(runtime)) && frame->frame.sequence > after &&
+        if (emulator_machine_copy_published_frame(runtime,
+            emulator_machine_run_generation(runtime), frame) && frame->frame.sequence > after &&
             (prompt_row ? pif_ready(&frame->frame, graphics, prompt_row) : frame->frame.graphics != NULL))
             return 1;
         softpc_test_sleep_milliseconds(10u);
@@ -292,21 +292,21 @@ static int prompt_roundtrip(emulator_machine *runtime, int windowed)
     /* Program Manager File/Run, through the ordinary machine input queue. */
     if (!alt_key(runtime, 'F', 0x21) || !tap_key(runtime, 'R', 0x13)) goto done;
     if (!wait_for_caption(runtime, &run_dialog)) goto done;
-    if (!emulator_machine_copy_published_frame(runtime, frame,
-            emulator_machine_run_generation(runtime)) ||
+    if (!emulator_machine_copy_published_frame(runtime, emulator_machine_run_generation(runtime),
+        frame) ||
         !type_command(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF")) goto done;
     stage = 1u;
     if (!wait_for_mode(runtime, frame, windowed, 13u)) goto done;
     for (unsigned i = 0; i < 6u; ++i) {
         stage = 2u + i;
-        if (!emulator_machine_copy_published_frame(runtime, frame,
-                emulator_machine_run_generation(runtime))) goto done;
+        if (!emulator_machine_copy_published_frame(runtime,
+            emulator_machine_run_generation(runtime), frame)) goto done;
         if (!alt_key(runtime, BASE_KEY_ENTER, 0x1c) ||
             !wait_for_mode(runtime, frame, windowed ^ ((i & 1u) == 0u), i ? 1u : 13u)) goto done;
         if (!type_command(runtime, "CLS")) goto done;
     }
-    if (!emulator_machine_copy_published_frame(runtime, frame,
-            emulator_machine_run_generation(runtime)) ||
+    if (!emulator_machine_copy_published_frame(runtime, emulator_machine_run_generation(runtime),
+        frame) ||
         !type_command(runtime, "EXIT")) goto done;
     stage = 8u;
     if (!wait_for_mode(runtime, frame, 1, 0u)) goto done;

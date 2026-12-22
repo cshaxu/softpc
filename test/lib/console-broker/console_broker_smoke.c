@@ -260,7 +260,7 @@ static void check_serial_cleanup(void)
     lib_console *a, *b;
     lib_test_assert(lib_console_create(&a) == LIB_STATUS_OK);
     lib_test_assert(lib_console_create(&b) == LIB_STATUS_OK);
-    lib_test_assert(console_broker_create(&broker, a, CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(a, CONSOLE_BROKER_RAW_EVENTS, &broker) == LIB_STATUS_OK);
     cleanup_entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     cleanup_release = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     replacement_attempted = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
@@ -298,15 +298,17 @@ int main(void)
     lib_test_assert(lib_console_create(&first) == LIB_STATUS_OK);
     lib_test_assert(lib_console_create(&second) == LIB_STATUS_OK);
     console_broker_fail_next_activation=1;
-    lib_test_assert(console_broker_create(&broker,first,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(console_broker_create(first, CONSOLE_BROKER_RAW_EVENTS,
+        &broker)==LIB_STATUS_IO_ERROR);
     lib_test_assert(!broker && deactivations==1 && disposals==1);
     console_broker_fail_next_activation = console_broker_fail_next_retirement = 1;
-    lib_test_assert(console_broker_create(&broker, first, CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(console_broker_create(first, CONSOLE_BROKER_RAW_EVENTS,
+        &broker) == LIB_STATUS_IO_ERROR);
     lib_test_assert(!broker && deactivations == 2 && disposals == 2);
     lib_test_assert(lib_console_write_text(first,"x",1)==LIB_STATUS_OK);
     lib_console_set_event_sink(first, activated_sink, LIB_NULL);
-    lib_test_assert(console_broker_create(&broker, first,
-        CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(first, CONSOLE_BROKER_COOKED_LINES,
+        &broker) == LIB_STATUS_OK);
     lib_test_assert(activations == 1);
     lib_test_assert(console_broker_request_cooked_line(broker, second) ==
         LIB_STATUS_INVALID_STATE);
@@ -329,8 +331,8 @@ int main(void)
     lib_test_assert(broker->backend->active == first && !broker->backend->cooked_request);
     lib_test_assert(activations == 3);
     lib_console_set_event_sink(first, LIB_NULL, LIB_NULL);
-    lib_test_assert(console_broker_create(&second_broker, second,
-        CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(console_broker_create(second, CONSOLE_BROKER_RAW_EVENTS,
+        &second_broker) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(second_broker == LIB_NULL);
     lib_test_assert(lib_console_write_text(first, "a", 1u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(first, &output_frame) == LIB_STATUS_OK);
@@ -362,8 +364,8 @@ int main(void)
 
     /* The one native path is mode-agnostic: all four replacement pairs use
        the same retirement-before-activation contract. */
-    lib_test_assert(console_broker_create(&broker, second,
-        CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(second, CONSOLE_BROKER_RAW_EVENTS,
+        &broker) == LIB_STATUS_OK);
     lib_test_assert(console_broker_replace(broker, second, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_OK);
     lib_test_assert(console_broker_replace(broker, first, second,
@@ -401,8 +403,8 @@ int main(void)
     console_broker_destroy(broker);
     lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
-    lib_test_assert(console_broker_create(&second_broker, first,
-        CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(first, CONSOLE_BROKER_COOKED_LINES,
+        &second_broker) == LIB_STATUS_OK);
     lib_test_assert(console_broker_request_cooked_line(second_broker, first) == LIB_STATUS_OK);
     fail_cancel = LIB_TRUE;
     lib_test_assert(console_broker_cancel_cooked_line(second_broker, first, &completed) == LIB_STATUS_IO_ERROR);
@@ -416,8 +418,8 @@ int main(void)
 #ifdef _WIN32
     /* A replacement models a reader join: the new Current Console cannot be
        committed while the old reader's callback remains in flight. */
-    lib_test_assert(console_broker_create(&broker, first,
-        CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(first, CONSOLE_BROKER_RAW_EVENTS,
+        &broker) == LIB_STATUS_OK);
     lib_console_set_event_sink(first, console_broker_blocking_sink, LIB_NULL);
     console_broker_callback_entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     console_broker_callback_release = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);

@@ -130,7 +130,7 @@ static void check_retirement(lib_i32 fault)
     options.input_sink = retirement_input;
     options.failure_context = &probe;
     options.failure_sink = retirement_failure;
-    lib_test_assert(kvm_console_create(&console, &options) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
     delivery.console = lib_console_retain(kvm_console_get_console(console));
     lib_console_set_generation(delivery.console, 1u);
     delivery.done = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
@@ -199,7 +199,7 @@ static void check_io_failure(lib_i32 reader, lib_status output_status)
     write_called = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     options.input_sink = retirement_input; options.input_context = &probe;
     options.failure_sink = retirement_failure; options.failure_context = &probe;
-    lib_test_assert(kvm_console_create(&console, &options) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
     lib_console *logical = kvm_console_get_console(console);
     lib_console_set_generation(logical, 1u);
     if (reader) {
@@ -262,7 +262,7 @@ static void check_activation_frame(void)
     probe.retired=lib_win32_create_event_a(LIB_NULL,LIB_WIN32_TRUE,LIB_WIN32_FALSE,LIB_NULL);
     options.input_sink=retirement_input; options.input_context=&probe;
     options.failure_sink=retirement_failure; options.failure_context=&probe;
-    lib_test_assert(kvm_console_create(&c,&options)==0); idle_frame();
+    lib_test_assert(kvm_console_create(&options, &c)==0); idle_frame();
     lib_console *logical=kvm_console_get_console(c);
     lib_console_set_generation(logical,1);
     const lib_console_output_binding output = { LIB_NULL, activation_frame, LIB_NULL, 1u };
@@ -344,7 +344,7 @@ static void check_input_reset(void)
     static kvm_console_text_frame frame;
     lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u) == LIB_STATUS_OK);
     lib_test_assert(kvm_hotkey_registry_register(&options.hotkeys,'P',3,"CAP")==0);
-    lib_test_assert(kvm_console_create(&c,&options)==0);
+    lib_test_assert(kvm_console_create(&options, &c)==0);
     lib_console *logical=kvm_console_get_console(c);
     lib_console_set_generation(logical,1);
     e.value.raw_key=(base_key_input){ .key=BASE_KEY_CONTROL, .scan_code=0x1d, .pressed=LIB_TRUE, .modifiers=1 };
@@ -415,7 +415,7 @@ static void check_invalid_control(void)
     kvm_component_control control = { .kind=LIB_UINT32_MAX };
     kvm_console *console;
     probe.retired = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-    lib_test_assert(probe.retired && kvm_console_create(&console, &options) == LIB_STATUS_OK);
+    lib_test_assert(probe.retired && kvm_console_create(&options, &console) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_enqueue_control(&console->base, &control) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_wait_for_single_object(probe.retired, 5000u) == LIB_WIN32_WAIT_OBJECT_0);
     lib_test_assert(kvm_component_enqueue_control(&console->base, &control) == LIB_STATUS_INVALID_STATE);
@@ -617,7 +617,8 @@ static void check_character_banks(void)
 
 int main(void)
 {
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_console_text_frame), kvm_console_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
+        kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
     check_retirement(0);
     check_retirement(1);
     check_io_failure(1, LIB_STATUS_OK);

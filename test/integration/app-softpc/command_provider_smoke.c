@@ -963,7 +963,7 @@ int main(void)
     assert(program_completed != NULL);
     copy_product_frame = driver.copy_frame;
     driver.copy_frame = observe_program;
-    assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
+    assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, note_state, &events);
     assert(softpc_product_configure_extensions(LIB_NULL,
         &extensions) == LIB_STATUS_OK);

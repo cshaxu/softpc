@@ -119,10 +119,10 @@ lib_status lib_storage_file_reader_open(const char *path,
 }
 
 lib_status lib_storage_file_reader_read(lib_storage_file_reader *reader,
-    void *bytes, lib_size byte_count)
+    void *out_bytes, lib_size byte_count)
 {
     if (reader == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return lib_storage_file_read_exact(&reader->file, bytes, byte_count);
+    return lib_storage_file_read_exact(&reader->file, out_bytes, byte_count);
 }
 
 lib_status lib_storage_file_reader_close(lib_storage_file_reader *reader)

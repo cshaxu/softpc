@@ -153,8 +153,8 @@ static lib_bool snapshot_has_pixels(emulator_machine *machine, lib_u32 colour)
     kvm_window_frame_storage *frame = lib_allocate_zero(1, sizeof(*frame));
     lib_bool found = LIB_FALSE;
     if (frame == NULL) return LIB_FALSE;
-    if (emulator_machine_copy_published_frame(machine, frame,
-            emulator_machine_run_generation(machine)) && frame->frame.graphics) {
+    if (emulator_machine_copy_published_frame(machine, emulator_machine_run_generation(machine),
+        frame) && frame->frame.graphics) {
         lib_size i;
         found = LIB_TRUE;
         for (i = 0; i < frame->data.graphics->height * frame->data.graphics->stride; ++i)
@@ -291,8 +291,8 @@ static int snapshot_run_transaction(void)
     assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     {
         kvm_window_frame_storage frame = {0};
-        assert(emulator_machine_copy_published_frame(machine, &frame,
-            emulator_machine_run_generation(machine)));
+        assert(emulator_machine_copy_published_frame(machine,
+            emulator_machine_run_generation(machine), &frame));
         assert(frame.frame.text != LIB_NULL || frame.frame.graphics != LIB_NULL);
         kvm_window_frame_release(&frame);
     }

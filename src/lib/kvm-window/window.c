@@ -29,8 +29,7 @@ static lib_status kvm_window_command(kvm_window *window, lib_u32 kind, lib_u8 va
     return kvm_component_enqueue_control(&window->base, &control);
 }
 
-lib_status kvm_window_create(kvm_window **out_window,
-    const kvm_window_options *options)
+lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out_window)
 {
     kvm_window *window;
     lib_status status;
