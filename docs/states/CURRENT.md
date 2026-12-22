@@ -2,28 +2,28 @@
 
 ## Current Work
 
-T106 remains open. S57 is active for the Lib inventory. Shared components remain frozen.
+T106 remains open. S57 P2–P8 are active for Types. Only Lib is open for this work.
 
 ## M9 T106 S57 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S56 and admitted S57 for an initial inventory. |
-| Objective | List the second-level Lib components and their roles. |
-| Non-goals | No implementation, build, publication, interface or freeze changes. |
-| Reference Baseline | a493281b. S46 research remains pending. |
+| Admission And Approval | Owner extended the S57 inventory to P2–P8 for Types only. |
+| Objective | Review actual shared consumers, remove redundant declarations and align native header ownership. |
+| Non-goals | No Linux target, new Linux implementation, external repository edits or changes outside Lib and its records. |
+| Reference Baseline | eb26c0f3. S46 research remains pending. |
 | Candidate Proposal | [Lib inventory](../proposals/lib-inventory.md) |
-| Files And ABI Surface | Inspect src/lib, test/lib and Lib CMake registration. Documentation only. |
+| Files And ABI Surface | src/lib and test/lib. Preserve consumed interfaces and public behavior. |
 | Applicable Rules | Execution and documentation rules, current source layout. |
-| Verification | Match directory names to registered targets and peer tests. Run documentation governance and link checks. |
-| Expected Markers | Separate component directories, native specializations, test support and build aggregates. |
-| Asset Needs | None. |
-| Reporting Requirements | List names, responsibilities and direct internal dependencies. |
-| Stop Conditions | Return to the owner before extending scope or changing code. |
-| Exit Criteria | Inventory delivered for owner review. |
-| Original Owner Request | 好，验收通过，收口S56，保持T106开放。接下来，准入S57.你先把lib里的二级组件列一下给我看看。 |
-| Similar-Issue Sweep | Check nested audio targets and fixture-only directories. |
+| Verification | Read three working trees, isolate performance trials and run Windows Lib checks then full delivery from Lib. |
+| Expected Markers | Preserve coverage, compare platform ownership, verify timestamp, releases, inventory and remote. |
+| Asset Needs | Coordinator owns build/s57 and generated delivery runs. Two hours, six GiB, five minutes without progress. No guest changes. |
+| Reporting Requirements | Record P2–P8 evidence, seven quality dimensions, performance limits and verification. |
+| Stop Conditions | Reject changes requiring other frozen components, unverified gains or weaker validation. |
+| Exit Criteria | Complete the seven groups and full delivery. Await owner acceptance with T106 open. |
+| Original Owner Request | 好，验收通过，收口S56，保持T106开放。接下来，准入S57.你先把lib里的二级组件列一下给我看看。 好，批准S57追加P2至P8，按照你的建议依次实施。公共Lib仅限本次整改解冻，采用多agent并行执行，先核实NXVM和NTVDM64的实际消费者，性能优化先隔离实测。保持架构统一、代码极简、圈复杂度最低，Linux和Win32保持结构和职责对称，Linux暂不新增实现或编译。老规矩大五件套。 |
+| Similar-Issue Sweep | Check aliases, platform groups, implicit imports, test-only surfaces, compiler parity and layout rules. |
 
 ## Current Technical Baseline
 

@@ -20,3 +20,9 @@ libraries, test infrastructure and the build-only lib-neutral-corpus.
 All nine have matching test directories. Audio contributes audio-pcm
 and audio-midi, yielding ten targets. The extra fixtures, integration
 and support directories belong to tests. No implementation changes.
+
+## P2 Native aliases
+
+Scope after P1 covers 23 Types headers and their consumers. Review native aliases, paired scalars, atomic fan-out, CRT/math, test ownership, compiler contracts and layout enforcement in order. Resolve each with a tested edit or record why it stays.
+
+At eb26c0f3, NXVM 5a415e0f1 and NTVDM64 41e7463cf2, working-tree searches found only declarations for 22 Win32 names. Removed 8 audio, 4 console, 1 file, 3 scalar and 6 window aliases. Keep WAIT_FAILED once in Sync. Extend native vocabulary rejection and negative cases independently of alias extraction.

@@ -257,7 +257,10 @@ endforeach()
 
 # Only external vocabulary probes need the complete set of native aliases.
 file(COPY "${LIBRARY_ROOT}/types" DESTINATION "${fixture}")
-foreach(token IN ITEMS HANDLE CreateEventA FILE fread pthread_mutex_t pthread_create VK_CONTROL KVM_WIN32_KEY_CONTROL UINT64_MAX UINT_FAST16_MAX pthread_condattr_t VK_UNKNOWN_UNWRAPPED)
+foreach(token IN ITEMS GetStdHandle CancelIoEx CancelSynchronousIo CoTaskMemFree
+        IAudioCaptureClient IAudioCaptureClient_GetNextPacketSize IAudioCaptureClient_GetBuffer
+        IAudioCaptureClient_ReleaseBuffer IAudioCaptureClient_Release IAudioClient_GetMixFormat
+        AUDCLNT_STREAMFLAGS_LOOPBACK WM_NULL LPOVERLAPPED HANDLE CreateEventA FILE fread pthread_mutex_t pthread_create VK_CONTROL KVM_WIN32_KEY_CONTROL UINT64_MAX UINT_FAST16_MAX pthread_condattr_t VK_UNKNOWN_UNWRAPPED)
     file(WRITE "${fixture}/base/consumer.c" "void probe(void) { ${token}; }\n")
     check_layout("External vocabulary bypasses types|Unwrapped external vocabulary")
 endforeach()
