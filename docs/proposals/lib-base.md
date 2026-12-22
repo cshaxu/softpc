@@ -84,3 +84,7 @@ Move sleep and yield directly to their native definitions as for mutexes. NXVM w
 ## P7 Wait ownership and cancellation
 
 Kept one wait path. Windows x86 QPC zero-timeout probe, warm-up then twelve rotating rounds. Collapsing the two arrays changed cancellation-only and one-event medians from 780.5/787.2 ns to 788.9/809.7 ns. Specializing a single handle lowered those medians to 705.8/746.1 ns but added a dispatch branch, complicated join fault injection and did not establish an application benefit. No alternate wait path. Both fixtures now prove cancellation wins without consuming a simultaneous auto-reset event and the subsequent signal is consumed exactly once. Preserve live task and retry checks on failed joins.
+
+## P8 Executable directory
+
+SoftPC Product and NXVM startup, MyNES and MyRaidenII consume the public API. No external NTVDM64 production consumer found. Keep staging so failed calls never modify output. Convert once into the existing staging buffer on success, use the returned byte length to locate the directory and query required size only to classify failure. Preserve full path capacity and extended UNC roots. Win32 x86 GCC O3, one warm pair then nine alternating pairs of 100,000 public calls at 1024 bytes, median 478.4 to 363.0 ns, ranges 461.9–504.4 and 352.1–401.8 ns. This is a startup microbenchmark. Directory parser peak CC 23 to 11. Single root, extended drive subdirectory and missing separator regressions added.
