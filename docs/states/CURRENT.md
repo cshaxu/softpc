@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 S56 is active. Shared Lib is open only for this review.
+T106 S56 P8 awaits owner acceptance. T106 remains open. Shared Lib is frozen again.
 
 ## M9 T106 S56 Packet
 

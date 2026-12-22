@@ -45,3 +45,38 @@ Keep one native fixture and its ordered state. Split resize and snap responsibil
 ## P7 Use established Window worker and surface invariants
 
 Thread creation follows state publication and join precedes release. Destruction uses the embedded surface. The frame size owner validates dimensions. Use the committed surface for display geometry. Retain native failures, rollback, resize reentry and frozen input checks. Windows fixture retained 1837 assertions and four fatal checks.
+
+## P8 Windows qualification and seven-area review
+
+Compared cc2129c6 to ab89d1cd. The seven rows above cover the admitted
+change groups. No public header, new platform file or dependency edge.
+Independent Windows Release from src/lib and test/lib passed all 80
+registrations in 7.58 s (76 unit and 4 integration labels). Existing
+Windows-hosted Linux fixture tests retained. No Linux target or runtime
+validation. The Lib and outward scope covers the entire product.
+
+1. Performance. The isolated layout scheduling comparison reduced median
+   wall time by 0.79 s. No product throughput claim. Cancellation polling
+   uses the common wait scratch array, still one native wait.
+2. Complexity. Same C/header lexical estimate for both revisions, one per
+   matched function plus if, case, while, for, ternary and short circuits
+   after stripping comments and literals. Production 2594 to 2548 across
+   493 functions, peak 30 unchanged. Tests 2399 to 2395 across 537 to 547,
+   peak 60 to 49. Counts above 15 fell from 25 to 24 and 32 to 31.
+3. Boundaries. Keep lifecycle-sensitive scenarios in one fixture per owner.
+   Separate sizing operations inside the fixture. No file split needed.
+4. Simplicity. C and header lines 10717 to 10684 and 11639 to 11630.
+   Registration and scheduling net minus 16 lines including the root.
+   Preserve caller argument errors, OS errors and capacity constraints.
+5. Dependencies. Public Base owns validation. Native leaves keep resource
+   acquisition and release. No reverse edges or interface growth.
+6. Correspondence. All 80 Lib registrations compared by name, labels,
+   timeout, resource locks and fault counts. Real windows supplement
+   worker substitutes. Full Windows run includes desktop and native audio.
+7. Execution. Three parallel candidate areas, ordered review and targeted
+   checks, then one cumulative large delivery. Reuse the configured
+   standalone tree between groups. The first build ran 291 steps.
+
+Run 31935-18660, tools/delivery.cmd full --from lib. Passed {'checks': 20, 'unit': 193, 'integration': 19}.
+Seconds {'configure': 2.748, 'build': 54.79, 'rebuild': 2.618, 'publish': 1.939, 'tests': 31.057}. Both publications matched the refreshed package
+ba66dae61a617db8c4b4f94a236034d1cd3525f0a3ed0b401aa9ef3e66edcffe and preserved INIs.
