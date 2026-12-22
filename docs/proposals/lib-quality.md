@@ -1,0 +1,73 @@
+# Shared library quality
+
+SoftPC and NXVM are peers. Compare the exact eight src/test trees for
+lib, emulator, x86-debug and x86-ibmpc, then adopt the more complete
+verified contract in either direction. No change to either main checkout.
+
+## Scope and completion ledger
+
+Start at SoftPC 312e4595 plus the viewport candidate exported as NXVM
+0aee6a4f5. Verify the entire snapshot before taking NXVM 6af0d47b4.
+The first branch packet number was provisional. S46 belongs to the
+native host investigation on main. The viewport work is delivered here.
+
+- S47 owns the peer import, Window FIFO, settled viewport, UI/Session
+  handoff and construction checks. Preserve the frame ABI and input FIFO.
+- S48 owns Window message and display cost. Isolate the Win32 policy
+  and presentation logic, preserve full RGB validation before publication,
+  and skip equal pixel runs without trusting a dropped predecessor.
+- S49 owns console text mapping, broker display and PCM worker decisions.
+  Preserve independent public validation, host ordering and partial writes.
+- S50 owns white-box fixture cost, repeated test setup and final review.
+  Keep distinct fault seams and every existing registered identity.
+
+Inventory at admission covers 113 production and 78 test C/header files.
+Review units are the ten owners in src/lib/component_dependencies.cmake,
+including both audio leaves separately. Types retains host definitions.
+Base retains the OS adapters, storage retains its overlay and direct
+contracts and MIDI retains message-specific parsing. No new abstractions
+for those four absent a concrete finding. KVM base, Window, Console,
+logical console, broker and PCM are covered by the steps above. Shared
+fixtures belong to their actual test consumers. Recount after structural
+moves. Keep a disposition for all 27 functions above 15 estimated paths
+(one plus branches, cases, ternaries and short circuits), not a hard cap.
+For each step check the actual diff, manifests, dependency graph, registered
+tests, package freshness and disposable outputs. Record test timing
+separately from measured workload costs. No product speed claim from
+test time. Keep T106 open for the owner.
+
+## Window viewport policy
+
+The App selects adaptive sizing only when its content owner can process
+requests. An App command result sets `set_content_policy` and names
+`content_policy`. Zero-initialized results preserve the current choice.
+The optional `note_viewport` provider receives a borrowed snapshot on the
+Session thread. Copy any needed values before returning. The product owns
+rounding, guest negotiation, executor handoff and stale completion checks.
+Guest readiness detection and drivers are outside this branch.
+
+Session forwards the policy to UI. UI remembers it across Window recreation
+and posts a FIFO command to a live Window. Stop, reset and error withdraw
+the choice. Pause freezes the Window and resume requests fresh bounds.
+Window close keeps its existing lifecycle action. No input event enters a
+guest queue on behalf of a resize.
+
+The Window thread alone owns native geometry. It writes one latest snapshot
+and marks it pending under a private lock. Only the transition to pending
+emits a change hint, after releasing the lock. The Session thread passes
+the hint's source identity through UI. Reading a matching pending snapshot
+clears pending under the same lock. Old source identities cannot consume
+a replacement Window's snapshot. Duplicate wakeups have no effect. The
+revision is local to the Window lifetime. Neither the frame exchange nor
+the size of the input event carries viewport state.
+
+See [Window behavior](../design/UI.md#adaptive-content) for the visible
+contract. Rebuild Session providers and consumers together after the command
+result and provider additions. No change to the frame layout is required.
+
+
+## S47 local verification
+
+All 328 files matched 0aee6a4f5 before and 6af0d47b4 after import. Sinks are checked before allocation in both public constructors. Only those two production paths call the internal initializer. Preserve native callback cancellation checks. First cold link failed after 152.132 s because the presentation shutdown fixture lacked both UI operations. Updated the only App UI double and resumed with 96 build steps. Fixed and adaptive modal, reset, stale source, capture, retirement and shutdown tests passed. Frame layout and keyboard dispatch stay unchanged.
+
+Windows test.cmd full from lib through App at 312e4595 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.972,"build":4.852,"tests":26.699}. Built executable SHA-256 54305a1a5defee58996dc2cea2765f19f11c3e588bff35a8edac94385b9de281. Tracked source and test additions/deletions including manifests {"src":[296,74],"test":[184,7]}. Local only per owner. No release or push.

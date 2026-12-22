@@ -215,7 +215,8 @@ exceed the work area, it proportionally scales both dimensions down and centers
 the resulting Window in that work area. The same work-area limit applies when
 the first complete frame requests its natural client size. This is host-window
 geometry only: it does not alter published frame dimensions or guest rendering.
-The Window client area always remains at the current published-frame aspect ratio:
+SoftPC uses fixed content (the default). In this policy the Window client
+area remains at the current published-frame aspect ratio:
 manual left/right resizing uses width, top/bottom uses height, and corners use
 the dominant proposed scale. Native top/side snap fits both dimensions of its
 assigned region. Top drag-off uses restored width; side drag-off uses restored
@@ -233,6 +234,20 @@ to the desktop. The last user-selected scale (manual resize, maximize or
 natural-size restore) applies to subsequent frames, without cumulative
 rounding drift. Capture uses the host's actual clipped rectangle when the
 client extends beyond the desktop.
+
+### Adaptive content
+
+Fixed remains the default. An explicit control command enables adaptive
+sizing. Native maximize, restore and title-bar double-click apply. The
+client stretches the last complete image while the content owner decides
+whether to accept a new size. A replacement frame never resizes an
+adaptive Window. Return to fixed sizing restores the saved fixed scale.
+
+On entry, unfreeze, settled resize or DPI change, the Window reports the
+latest client bounds and coordinate DPI. Defer during interactive sizing,
+minimize and freeze. An unchanged size and DPI produce no further report.
+Virtualized coordinates already account for scaling. DPI zero means the
+host query is unavailable. No content, mode or login heuristics apply.
 
 ## KVM Component And Console Product Policy
 
