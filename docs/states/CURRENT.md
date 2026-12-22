@@ -2,30 +2,32 @@
 
 ## Current Work
 
-T106 remains open. S61 P2–P9 delivered for owner acceptance. Shared components are frozen again.
+T106 remains open. S62 P1 is a joint design audit. Shared components remain frozen.
 
-## M9 T106 S61 Packet
+## M9 T106 S62 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved the P1 sequence. 好，按照你的规划执行。 |
-| Objective | Reconstruct the minimum Console Broker from actual consumer and host contracts. |
-| Non-goals | No unrelated shared work, guest policy, Linux implementation, configuration, media or external edits. |
-| Reference Baseline | SoftPC c5a671e5 (product 47c5558b), NXVM 06e36772c9 and NTVDM64 1151f1bf0f. |
-| Candidate Proposal | [Console Broker audit](../proposals/lib-console-broker.md) |
-| Files And ABI Surface | Lib Console Broker common and platform code, tests and manifests. Preserve five public operations. |
-| Applicable Rules | Execution, documentation, architecture, coding and source layout. |
-| Verification | Focused negative controls, isolated measurements, large five from Lib through all consumers with desktop and audio. No inner layer omitted. |
-| Expected Markers | File ledger, API consumers, ownership, platform comparison, metrics and bounded experiments. |
-| Asset Needs | Coordinator owns build/s61 and delivery run-* logs and exit records. Budget 2 GiB, 10 minutes per job, investigate 120 s without progress. Preserve caches and INI. |
-| Reporting Requirements | Seven quality areas, priorities, evidence limits and recommended validation. |
-| Stop Conditions | Reject unsafe candidates or gains without evidence. Stop on scope expansion or lost verification. |
-| Exit Criteria | Deliver P2–P9, seven-area review, remote verification and owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S60，准入T106 S61，按照同样的标准采用多agent并行审计Lib Console Broker，从第一性原理重建的角度，核实三仓实际消费者，给我完整的七项质量审计报告和整改建议，先不实施。 |
-| Similar-Issue Sweep | Inspect both logical modes, switch and rollback, cancellation, stream and frame output, native and stub contracts and test substitutes. |
+| Admission And Approval | Owner accepted S61 and admitted S62 for analysis only. |
+| Objective | Evaluate a 50% reduction across four Lib owners by reconsidering responsibility, duplication and preconditions. |
+| Non-goals | No implementation, build, test, package, configuration, media or external changes. |
+| Reference Baseline | SoftPC c3a5f8ae, NXVM 58a438d73, NTVDM64 7439d55249. |
+| Candidate Proposal | [Four Lib owners](../proposals/lib-contracts.md) |
+| Files And ABI Surface | Inspect Types, Base, Console, Broker, their callers, tests, providers and gates. Propose interface changes only. |
+| Applicable Rules | Execution, documentation, architecture, coding, shared ownership and UI. |
+| Verification | Parallel source review and independent counts, three-tree caller searches, documentation checks, local links and residue check. |
+| Expected Markers | Coverage ledger, boundaries, projected deltas, constraints and validation matrix. |
+| Asset Needs | Source inspection only. No guest runs or disposable files. |
+| Reporting Requirements | Separate measured baselines and projected production, caller, test and governance costs. |
+| Stop Conditions | No changes outside the task records. Do not cut coverage or claim unmeasured performance. |
+| Exit Criteria | Deliver the proposal and await owner review before implementation. |
+| Original Owner Request | 好，收口S61，准入T106 S62，按照你的建议采用多agent并行联合审计Types、Base、Console和Console Broker，允许重新设计接口契约和调整组件职责，核实三仓实际消费者，从第一性原理出发，重点消除防御性编程和上下游重复逻辑。先给我完整的精简方案、预计代码规模和圈复杂度变化，暂不实施。我的目标是代码量砍半。 |
+| Similar-Issue Sweep | Trace state and failure ownership across native, common and outer layers, including tests that invent failures. |
 
 ## Current Technical Baseline
+
+[S61](../history/M9-T106-S61-lib-console-broker.md) accepted and closed through P9 (c3a5f8ae). Shared components remain frozen.
 
 [S60](../history/M9-T106-S60-lib-console.md) accepted and closed through P7 (47c5558b). Shared components remain frozen.
 

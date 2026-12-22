@@ -1,0 +1,177 @@
+# Four Lib owners and the cost of their contracts
+
+## Scope and method
+
+P1 is a read-only design review against SoftPC c3a5f8ae. Recheck moving
+references before any implementation. NXVM 58a438d73 and NTVDM64
+7439d55249 were working-tree comparisons including local edits. No build,
+benchmark or cross-repository dependency. P2 onward needs owner approval.
+
+Count each tracked C or H file in src/lib and test/lib under types, base,
+console and console-broker once, including both platform branches and
+header declarations. Reproduce with git ls-tree -r, git cat-file --batch
+and splitlines. CC is the P1/S61 source measure per named function,
+one plus if, for, while, case, logical AND/OR and ternary after stripping
+comments and literals. It includes conditional source variants, including
+the word if in preprocessor conditions inside functions. No macro expansion.
+Do not compare that figure to a compiled CFG. File counts and group sums
+are the coverage ledger. Every family below has a keep, redesign or
+experiment decision. Acceptance requires measuring the final combined
+diff and checking callers, tests and gates separately.
+
+| Family | Production files / lines / CC / peak | Test files / lines / CC / peak |
+| --- | --- | --- |
+| Types | 26 / 1121 / 36 / 3 | 1 / 133 / 4 / 4 |
+| Base | 25 / 1302 / 269 / 17 | 13 / 972 / 200 / 24 |
+| Console | 3 / 315 / 59 / 10 | 3 / 377 / 50 / 13 |
+| Broker | 8 / 1312 / 342 / 17 | 9 / 1967 / 403 / 23 |
+| Total | 62 / 4050 / 706 / 17 | 26 / 3449 / 657 / 24 |
+
+The production half target is 2025. Combined 7499 would have to fall to
+3749 or less. Removing all comments and blank lines would still leave
+about 3425 production lines. No credit for that, code generation, moving
+files, packing statements or moving validation out to another layer.
+Count caller, fixture, build, gate and manifest costs separately. Charge
+new implementation outside the measured roots against savings.
+
+## Consumers and minimum ownership
+
+- Types owns portable vocabulary and platform renaming. SoftPC and NXVM
+  share the current shape. NTVDM64 uses the earlier lib-nxvm/lib layout.
+  Searching C-family production and test trees outside Types for a sample
+  of 652 distinct macro, typedef and inline names found all 544 sampled
+  platform names (469 production, 75 test only). Text matches are not
+  build reachability. Keep the platform names, MSVC and C11 operations,
+  including pointer atomics used by NXVM board DMA. Keep private platform
+  headers, platform parity and explicit Atomic opt-in.
+- Base owns values, host operations and portable cancellation priority.
+  Each of SoftPC and NXVM has nine external wait_any call sites (PCM four,
+  Machine three, KVM Console one, speaker or RunOS one). NTVDM64 has no
+  equivalent external call. NXVM waiting.c uses the raw counter twice.
+  KVM Window feeds KVM Base in all three. Native Broker also decodes
+  records in the first two. Treat the older NTVDM64 signatures separately.
+- Console owns logical lifetime, callbacks and two independent gates.
+  Broker alone assigns generations and attaches native output. KVM Console
+  worker writes mapped frames. UI writes monitor text and owns policy.
+  Only UI calls the five Broker operations in SoftPC and NXVM. NTVDM64
+  has neither component. Keep join, stale drops, current-owner comparison,
+  partial cooked read cancellation and old-reader restoration. Session
+  still owns prompts and commands. No guest or display selection changes.
+
+## Proposed order and budgets
+
+All reductions are net design estimates within the indicated family,
+not measured patches. Groups exclude each other's deletions.
+
+| Step | Change | Production lines saved | CC saved |
+| --- | --- | ---: | ---: |
+| P2 | Types contract and allocation controls | 0 | 0 |
+| P3 | Base clock | 18–20 | 4 |
+| P4 | Base synchronization | 16–22 | 7–10 |
+| P5 | Base input and wait experiment | 2–4 | 3–4 |
+| P6 | Console sink and generation setters | 12–18 | 4–7 |
+| P7 | Broker control event results | 16–24 | 5–9 |
+| P8 | Native preconditions | 18–27 | 23–31 |
+| P9 | Bind output identity by value | 35–52 | 4–8 |
+| P10 | Cross-layer review and final measurement | 0 | 0 |
+| Total | Conditional on all proofs | 117–167 | 50–73 |
+
+Expected production 3883–3933 lines and CC 633–656. No promised drop in
+the peak of 17. UI and KVM Console may save another 5–9 lines and 1–3
+CC outside the roots. If contracts must stay unchanged, reject the
+affected candidate and report the smaller result.
+
+### P2 — Types
+
+Keep eight common headers (415 lines), twelve Win32 (602) and six Linux
+(104). scalar_interface.h already verifies pointer width. Remove only
+the duplicate two-line test assertion, retaining all other checks. Four
+CRT aliases would save about seven lines locally but would collide with
+fault substitutions in 12/18/5 test files across the three projects.
+Keep wrappers unless a trial shows net savings including injection sites.
+Do not retire MSVC support, weaken atomic order or fold unrelated headers.
+
+### P3–P5 — Base
+
+- Clock (5 files, 81 lines). Require live output pointers from internal
+  clients. Name both provider functions base_clock_monotonic_counter,
+  use the public declaration directly in milliseconds and retire the
+  forwarding body and clock.h. Preserve native failure, positive frequency
+  and overflow handling. Recheck both platform doubles, source ownership
+  inventory and the private-call negative test in types_layout_selftest.
+- Sync (5, 496). Remove task_wait_cancel as a separate public convenience
+  operation. Use wait_any with zero events and a cancel task for polling
+  and timed tests. Keep task_cancelled. Let both providers own null-safe
+  event destruction. For create, prove all output slots, entry pointers
+  and mode arguments before tightening their preconditions. Preserve
+  clearing outputs on failed acquisition. Keep independent join and cancel,
+  wake and destroy in Machine and audio. Never drop native error handling.
+- Input (7, 417). Require valid decoder state, record and output only
+  after checking both KVM Window submission paths and Broker. Keep the
+  consumed/unmapped/rejected distinction, split surrogates, repeat and
+  layout handling. No extra checks in callers to make the numbers work.
+- Retain process (3, 103), text (2, 49) and SHA (3, 156). The second
+  conversion on path failure differentiates capacity from malformed text
+  and I/O. Importing Window-domain aliases to avoid it adds coupling.
+  Keep strict UTF-8 and digest lifetime tests.
+- Experiment only. Common wait_any builds event pointers then Win32
+  builds handles. Try direct native handle construction from the original
+  array plus optional cancellation. Reject duplication of cancellation
+  semantics or a slower path. Check 0, 1, 2, 63 events, cancellation
+  priority, pending auto-reset signals, index, timeout and failure. Keep
+  63-event capacity. No savings booked. No new Linux implementation or build.
+
+### P6–P9 — Console and Broker
+
+- Require a live Console in setters. One generation setter uses zero to
+  invalidate, while Broker still rejects wrap before activation. A valid
+  output or event sink assignment cannot fail. Keep detach barriers.
+  Remove unreachable attach-failure cleanup in KVM Console and equivalent
+  status handling in UI. Cover real thread and allocation failure instead.
+- INPUT_RESET and ACTIVATED are valid synchronous notifications. The sink
+  returns void and absence is permitted. Use existing dispatch and remove
+  synthetic control failure propagation, including the S61 P4 injected
+  failure once the contract changes. Retain the result for ordinary
+  reader delivery and real I/O, retirement, activation and rollback errors.
+  Keep a missing-sink, stale-event and failure/recreation matrix.
+- Trace create, replace, request, cancel and destroy before removing
+  second checks in native lock, prepare, activate, retire and bound writes.
+  Failed creation and partial retirement are distinct. Never assume a
+  reader exists just because the backend exists. Keep signed COORD limits,
+  actual handle validity, raw mode repair, display clipping, retry extent,
+  genuine cancellation races and terminal failure if join is unproven.
+  Linux remains unsupported with the same private signatures.
+- Console already copies the output binding. Store backend context and
+  output generation there alongside text and frame callbacks. Pass the
+  logical Console itself as source and the copied generation to each
+  typed callback. Remove Broker's heap object, current_output pointer,
+  creator, forwarding callbacks and free paths. Use matching callback
+  prototypes without casting function pointers. Do not fetch generation
+  from mutable input state. Output lock protects each borrowed tuple,
+  native gate checks source and generation after entry. Detach outside
+  the native gate while transaction exclusion remains held. Recheck
+  creation cleanup that currently uses current_output as an activation
+  marker. Preserve reference lifetime across UI destruction. Test delayed
+  old writers, A-B-A, raw and cooked rollback, stale output, no sink,
+  failed creation, final disposal and handle balance. Compare performance
+  with real native switching. This is independent of S61's rejected
+  two-slot cache.
+
+### P10 — Evidence and limits
+
+Keep all equivalent cases, gate negatives and the real display integration.
+Types test minus two lines. Estimate another 25–55 lines and 4–10 CC saved
+across Console-related test adaptations including external doubles, before
+new concurrency coverage. Base fixture and gate costs are unpriced. Do
+not claim these as a net test reduction. Account separately for CMake,
+manifests, platform selection, public name and private adapter checks.
+No registration cuts. Re-run the standalone package and full Lib-outward
+qualification with desktop and native audio on the final candidate.
+
+Review user timings, CC totals and peaks, ownership, source and test
+deltas, dependency direction, source-test correspondence and execution
+efficiency. Recheck the three working trees and verify actual diff and
+remote identity before acceptance. The best estimate still leaves 1858
+lines beyond the production target. Even eliminating the entire Broker
+and Console would leave 2423 lines in Types and Base alone. A new proposal
+to remove supported behavior would need explicit tradeoffs and approval.

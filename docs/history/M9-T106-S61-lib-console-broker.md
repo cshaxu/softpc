@@ -1,4 +1,29 @@
-# Lib Console Broker review
+# M9 T106 S61 Lib Console Broker
+
+Accepted and closed through P9 (c3a5f8ae).
+
+## M9 T106 S61 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner approved the P1 sequence. 好，按照你的规划执行。 |
+| Objective | Reconstruct the minimum Console Broker from actual consumer and host contracts. |
+| Non-goals | No unrelated shared work, guest policy, Linux implementation, configuration, media or external edits. |
+| Reference Baseline | SoftPC c5a671e5 (product 47c5558b), NXVM 06e36772c9 and NTVDM64 1151f1bf0f. |
+| Candidate Proposal | [Console Broker audit](#lib-console-broker-review) |
+| Files And ABI Surface | Lib Console Broker common and platform code, tests and manifests. Preserve five public operations. |
+| Applicable Rules | Execution, documentation, architecture, coding and source layout. |
+| Verification | Focused negative controls, isolated measurements, large five from Lib through all consumers with desktop and audio. No inner layer omitted. |
+| Expected Markers | File ledger, API consumers, ownership, platform comparison, metrics and bounded experiments. |
+| Asset Needs | Coordinator owns build/s61 and delivery run-* logs and exit records. Budget 2 GiB, 10 minutes per job, investigate 120 s without progress. Preserve caches and INI. |
+| Reporting Requirements | Seven quality areas, priorities, evidence limits and recommended validation. |
+| Stop Conditions | Reject unsafe candidates or gains without evidence. Stop on scope expansion or lost verification. |
+| Exit Criteria | Deliver P2–P9, seven-area review, remote verification and owner acceptance. |
+| Original Owner Request | 好，验收通过，收口S60，准入T106 S61，按照同样的标准采用多agent并行审计Lib Console Broker，从第一性原理重建的角度，核实三仓实际消费者，给我完整的七项质量审计报告和整改建议，先不实施。 |
+| Similar-Issue Sweep | Inspect both logical modes, switch and rollback, cancellation, stream and frame output, native and stub contracts and test substitutes. |
+
+## Lib Console Broker review
 
 ## Ledger and evidence limits
 
