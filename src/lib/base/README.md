@@ -10,7 +10,7 @@ Use `sync_interface.h`, `clock_interface.h` and `process_interface.h`.
 `base_process_executable_directory` copies the actual host executable directory
 into a caller buffer; callers append their own product configuration name.
 The output is UTF-8; capacity includes NUL and must fit the full executable
-path. Native root/separator rules belong to the selected platform leaf.
+path. On failure the buffer contents are unspecified. Native root/separator rules belong to the selected platform leaf.
 `text_interface.h` provides stateless UTF-8 scalar validation, shared by native
 directory and file boundaries. It does not normalize paths or own allocations.
 Mutexes require a live object,
