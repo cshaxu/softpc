@@ -347,7 +347,7 @@ static void check_cooked_input(console_broker_backend *b)
     input = LIB_NULL;
 }
 
-static void check_palette_cursor_and_stream(console_broker_backend *b, lib_console_text_frame *f)
+static void check_palette(console_broker_backend *b, lib_console_text_frame *f)
 {
     f->columns=80;f->rows=25;f->text[0]=0x2588;f->palette[0]=1;
     f->cells_unchanged=LIB_TRUE; /* No prior native output still forces a write. */
@@ -381,6 +381,10 @@ static void check_palette_cursor_and_stream(console_broker_backend *b, lib_conso
     lib_test_assert(writes==before_palette_resize+1u);
     lib_test_assert(captured_region.Bottom==24);
     palette_resize_after_set=LIB_FALSE;
+}
+
+static void check_cursor(console_broker_backend *b, lib_console_text_frame *f)
+{
     /* Successful cell output followed by cursor failure is not a committed
      * frame. Reusing the preceding input must repaint, not retain failed B. */
     f->cells_unchanged=LIB_FALSE; f->text[0]='B'; cursor_ok=0;
@@ -416,6 +420,10 @@ static void check_palette_cursor_and_stream(console_broker_backend *b, lib_conso
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
     cursor_ok=1;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
+}
+
+static void check_stream(console_broker_backend *b, lib_console_text_frame *f)
+{
     lib_u32 previous_writes=writes;
     lib_test_assert(console_broker_backend_write_bound(b,b->console,2,"x",1)==LIB_STATUS_OK);
     lib_test_assert(console_broker_backend_write_bound(b,b->console,1,"",0)==LIB_STATUS_OK);
@@ -591,7 +599,9 @@ int main(void)
     lib_test_assert(base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
     b.output=(lib_win32_handle)1;
     check_display_restore(b.output);
-    check_palette_cursor_and_stream(&b, &f);
+    check_palette(&b, &f);
+    check_cursor(&b, &f);
+    check_stream(&b, &f);
     check_retry_and_attributes(&b, &f);
     check_output_extents(&b, &f);
     base_sync_mutex_destroy(b.output_lock);lib_win32_close_handle(stop);lib_console_release(b.console);

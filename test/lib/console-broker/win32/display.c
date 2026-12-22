@@ -225,6 +225,20 @@ static void expect_display(const display_snapshot *expected)
         cells * sizeof(actual.cells[0])) == 0);
 }
 
+static void expect_raw_frame(lib_win32_handle output, const lib_console_text_frame *frame)
+{
+    lib_win32_coord origin = {0, 0}, size = {80, 25};
+    lib_win32_small_rect region = {0, 0, 79, 24};
+    lib_win32_char_info cells[80 * 25];
+    lib_test_assert(lib_win32_read_console_output_w(output, cells, size, origin, &region));
+    lib_test_assert(region.Left == 0 && region.Top == 0 && region.Right == 79 && region.Bottom == 24);
+    for (lib_u32 i = 0; i < 80 * 25; ++i) {
+        lib_test_assert(cells[i].Char.UnicodeChar == frame->text[i]);
+        lib_test_assert(cells[i].Attributes == (0x1eu |
+            (frame->underline[i] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u)));
+    }
+}
+
 static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
 {
     console_broker *broker = LIB_NULL;
@@ -236,9 +250,8 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         .text=text, .foreground=foreground, .background=background, .underline=underline};
     lib_win32_console_screen_buffer_info before, actual;
     display_snapshot cooked_display;
-    lib_win32_coord extent = {columns, rows}, origin = {0, 0}, cells_size = {80, 25};
-    lib_win32_small_rect viewport = {0, 0, 19, 9}, region;
-    lib_win32_char_info cells[80 * 25];
+    lib_win32_coord extent = {columns, rows}, origin = {0, 0};
+    lib_win32_small_rect viewport = {0, 0, 19, 9};
     lib_test_assert(lib_console_create(&cooked) == 0);
     lib_test_assert(lib_console_create(&raw) == 0);
     viewport.Right = scrolled == 2 ? 19 : columns - 1;
@@ -266,14 +279,7 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         if (round != 0 && before.srWindow.Right - before.srWindow.Left + 1 >= 80 &&
                 before.srWindow.Bottom - before.srWindow.Top + 1 >= 25) {
             /* No ensure, viewport adjustment or rewrite may precede this read. */
-            region = (lib_win32_small_rect){0,0,79,24};
-            lib_test_assert(lib_win32_read_console_output_w(broker->backend->output, cells, cells_size, origin, &region));
-            lib_test_assert(region.Right==79 && region.Bottom==24);
-            for (lib_u32 i=0; i<80u*25u; ++i) {
-                lib_test_assert(cells[i].Char.UnicodeChar==frame.text[i]);
-                lib_test_assert(cells[i].Attributes==(0x1eu |
-                    (frame.underline[i] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u)));
-            }
+            expect_raw_frame(broker->backend->output, &frame);
             lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &actual));
             lib_test_assert(actual.dwCursorPosition.X==7 && actual.dwCursorPosition.Y==8);
         }
@@ -300,14 +306,7 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         }
         lib_test_assert(lib_console_write_text_frame(raw, &frame) == 0);
         lib_test_assert(lib_console_write_text_frame(raw, &frame) == 0);
-        region = (lib_win32_small_rect){0, 0, 79, 24};
-        lib_test_assert(lib_win32_read_console_output_w(broker->backend->output, cells, cells_size, origin, &region));
-        lib_test_assert(region.Left == 0 && region.Top == 0 && region.Right == 79 && region.Bottom == 24);
-        for (lib_u32 i = 0; i < 80 * 25; ++i) {
-            lib_test_assert(cells[i].Char.UnicodeChar == frame.text[i]);
-            lib_test_assert(cells[i].Attributes == (0x1eu |
-                (frame.underline[i] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u)));
-        }
+        expect_raw_frame(broker->backend->output, &frame);
         lib_test_assert(console_broker_replace(broker, raw, cooked, CONSOLE_BROKER_COOKED_LINES) == 0);
         expect_display(&cooked_display);
         lib_test_assert(lib_win32_get_console_screen_buffer_info(broker->backend->output, &actual));

@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S61 P2–P9 implement the approved Console Broker review. Unfreeze only the affected Lib scope for this task.
+T106 remains open. S61 P2–P9 delivered for owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S61 Packet
 

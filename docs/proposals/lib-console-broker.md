@@ -271,3 +271,17 @@ to 158.46 microseconds, native first cell 399. Short writes (1000 per
 sample) measured 46.59 to 47.57 microseconds. Keep exact storage and
 one allocation path. No permanent peak retention or slot reuse protocol.
 No technical inputs changed since P7. P9 repeats complete qualification.
+
+## P9 — Consolidate native frame checks and review Broker delivery
+
+Against f64541ef, git diff --numstat within the two Broker roots, excluding manifests.
+
+1. Performance. P7 reduced producer work, P6 kept native revalidation and P8 rejected three speculative changes. No guest throughput extrapolation.
+2. Complexity. Same P1 lexical count over all C bodies including the stub, 351 to 342, peak 17 in display metadata handling. Create now reaches 15 for ordered acquisition and failed publication. Tests 391 to 403 with negative controls and rectangle checks. Peak 27 to 23 after sharing full readback and separating palette, cursor and stream cases.
+3. Structure. Same eight source and nine test files. Common transaction, native output. No additional component or guest policy.
+4. Size. Seven changed production files +53/-92 (1351 to 1312), four changed tests +121/-96 (1942 to 1967). Real failure checks replace unused synchronization and duplicate frame loops.
+5. Dependencies. Five public operations unchanged, eleven internal operations on both providers. Base already supplies mutual exclusion. No Linux build or implementation. Rechecked NXVM 58a438d73 (only UI calls, one of eight source and five of nine test files identical). Import both Broker roots together with the S60 Console and gate fixture, refresh destination manifests. NTVDM64 7439d55249 has no direct consumer.
+6. Correspondence. Common tests cover cancellation, activation and cleanup exclusion. Native tests own reader, output and both mutex failures. Desktop tests retain before-repair and after-repair checks, now both verify all rectangle edges. All seven Broker registrations and display integration retained.
+7. Efficiency. Parallel isolated controls, cached tree reused. Seven full successful qualifications, one rejected compile during fixture migration fixed in P5. P8 evidence alone required no binary changes. No pending implementation.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.036, 'build': 4.74, 'rebuild': 2.245, 'publish': 1.402, 'tests': 30.46}. SHA-256 bdfbc5511009b72889f46cf0d224f116bace131fcff6691f4a7d6f6bd279bd7e.
