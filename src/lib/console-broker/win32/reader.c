@@ -1,5 +1,6 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/process_interface.h"
+#include "lib/console/binding_interface.h"
 #include "lib/console-broker/win32/backend.h"
 #include "lib/types/os_text_interface.h"
 

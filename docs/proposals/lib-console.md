@@ -172,3 +172,15 @@ a committed journal while PID 7548 held the old image. With permission
 closed that instance, recovered the transaction and repeated qualification.
 Full from Lib, run-31540-26847, passed 20 gates, 193 units and
 19 integrations in 35.435 s including both publications.
+
+## P3 Restrict logical Console binding to its actual adapters
+
+Move the private Win32 backend header's binding include to reader.c.
+Only Console and Broker C sources and two named KVM injection tests
+may consume this adapter. The shared checker rejects header forwarding.
+Four positive and five negative cases cover ownership and test scope.
+Both standalone self-tests and all eight source/test boundary checks
+also passed in a copy of the shared roots. Runtime code, native ABI
+and complexity are unchanged.
+Full from Lib, run-31880-30569, passed 20 gates, 193 units and
+19 integrations in 40.198 s including both publications.

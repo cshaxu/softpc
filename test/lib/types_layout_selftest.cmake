@@ -280,6 +280,12 @@ file(WRITE "${fixture}/kvm-base/probe.c" "#include \"lib/base/input_adapter_inte
 check_layout("Unauthorized Base input adapter")
 file(REMOVE "${fixture}/kvm-base/probe.c")
 
+foreach(path IN ITEMS kvm-console/probe.c console/probe_interface.h console-broker/probe_interface.h)
+    file(WRITE "${fixture}/${path}" [[#include "lib/console/binding_interface.h"]])
+    check_layout("Unauthorized Console binding")
+    file(REMOVE "${fixture}/${path}")
+endforeach()
+
 # Only external vocabulary probes need the complete set of native aliases.
 file(COPY "${LIBRARY_ROOT}/types" DESTINATION "${fixture}")
 include("${LIBRARY_ROOT}/verify_types_pairs.cmake")

@@ -5,7 +5,6 @@
 #include "lib/types/os_input_interface.h"
 #include "lib/types/os_scalar_interface.h"
 #include "lib/types/os_sync_interface.h"
-#include "lib/console/binding_interface.h"
 #include "lib/console-broker/console_backend.h"
 #include "lib/base/sync_interface.h"
 #include "lib/base/input_adapter_interface.h"

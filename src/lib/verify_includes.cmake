@@ -24,6 +24,11 @@ function(shared_includes file output)
             shared_reject("Platform implementation is component-local: ${file} -> ${owner}")
         endif()
     endforeach()
+    if(normalized MATCHES "/console/+binding_interface[.]h" AND
+       NOT file MATCHES "^(src|test)/lib/(console|console-broker)/.+[.]c$" AND
+       NOT file MATCHES "^test/lib/kvm-console/win32/kvm_(shutdown_failure|console_retirement_barrier)_smoke[.]c$")
+        shared_reject("Unauthorized Console binding consumer: ${file}")
+    endif()
     if(normalized MATCHES "input_adapter_interface[.]h" AND
        NOT file MATCHES "^src/lib/(base/input[.]h|console-broker/win32/backend[.]h|kvm-base/input_interface[.]h|kvm-window/win32/context[.]h)$" AND
        NOT file MATCHES "^test/lib/(base/keyboard_character_interface[.]h|kvm-base/keyboard_layout[.]c)$")
