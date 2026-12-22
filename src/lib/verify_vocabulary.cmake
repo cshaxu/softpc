@@ -16,8 +16,8 @@ endfunction()
 # Native tests select their platform. Portable product layers cannot.
 function(check_shared_vocabulary path source layer)
     check_atomic_dependency("${path}" "${source}")
-    check_fixed_scalars("${path}" "${source}")
     shared_c_tokens(tokens "${source}")
+    check_fixed_scalars("${path}" "${tokens}")
     set(raw_crt "NULL|memset|memcpy|memmove|memcmp|memchr|strlen|strcmp|strchr|strtok|calloc|malloc|realloc|free|snprintf")
     set(raw_types
         "BYTE|DWORD|BOOL|LONG|LONGLONG|UINT|WORD|SHORT|WCHAR|SIZE_T|LP[A-Z][A-Z0-9_]*|P(C?RAWINPUTDEVICE|CONSOLE_SCREEN_BUFFER_INFO(EX)?|INPUT_RECORD|UINT|SMALL_RECT)|H(WND|ANDLE|DC|BITMAP|CURSOR|MENU|ICON|BRUSH|FONT|INSTANCE)|WPARAM|LPARAM|LRESULT|FILE")

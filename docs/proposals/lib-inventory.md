@@ -136,3 +136,11 @@ Keep the six common native groups on both platforms. Place WINAPI, BOOL constant
 5. No new outward component dependencies, mirror or template edits. Removed four direct Sync includes. Kept inline allocation substitution and both compiler paths for real consumers.
 6. Existing Types test now also verifies copy destinations and high-bit subtraction. GCC x86/x64 syntax checks for all four native consumer files, GCC and MSVC x86/x64 Types contract executions on Windows. Production delivery remains x86.
 7. One isolated rebuild comparison. Initial qualification 13532-16676 took 90.824 s for the first build and failed two corpus negatives. Storage had triggered the forbidden-edge diagnostic before the private-header check. Keep the original diagnostic assertions using a synthetic private Types header for x86-debug and x86-ibmpc. All three focused validators then passed. Repeated full Windows qualification from Lib for P10–P13. Run 14035-762 verified timestamps, both publications and unchanged INIs. Passed {'checks': 20, 'unit': 193, 'integration': 19}. Seconds {'configure': 2.292, 'build': 2.712, 'rebuild': 2.61, 'publish': 1.88, 'tests': 27.359}. SHA-256 89bc478ccbc0c6bd6e35e62ffd6e043ac6bf9d8d95a19ed748a0895afa0a4dce.
+
+## P14 Verifier input reuse
+
+P14 measures isolated scanning and contract checks. P15 derives alias checks from Types. P16 checks the native pairs and reviews Memory consumers across the three repositories. Preserve production names and existing test cases. Qualify the cumulative result from Lib.
+
+Use one body per library file from the dependency scan. Gather aliases in the header pass. Reuse cleaned tokens for fixed scalars and vocabulary, keeping the exact Atomic include for its separate direct-dependency check. Test include checks use the loaded source. Preserve the mutex diagnostic ahead of the Atomic diagnostic.
+
+Isolated Kitware 4.4.1 scripts in order layout, test vocabulary, layout negatives and test negatives. Two pairs in BA AB order, seconds including process startup. Old 1.659/0.874/9.704/0.944 and 1.781/0.827/9.372/0.816. New 1.629/0.839/9.612/0.942 and 1.281/0.704/8.231/0.754. Totals averaged 12.989 to 11.996. Small sample, no delivery time guarantee.
