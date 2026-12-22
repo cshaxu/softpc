@@ -144,3 +144,9 @@ P14 measures isolated scanning and contract checks. P15 derives alias checks fro
 Use one body per library file from the dependency scan. Gather aliases in the header pass. Reuse cleaned tokens for fixed scalars and vocabulary, keeping the exact Atomic include for its separate direct-dependency check. Test include checks use the loaded source. Preserve the mutex diagnostic ahead of the Atomic diagnostic.
 
 Isolated Kitware 4.4.1 scripts in order layout, test vocabulary, layout negatives and test negatives. Two pairs in BA AB order, seconds including process startup. Old 1.659/0.874/9.704/0.944 and 1.781/0.827/9.372/0.816. New 1.629/0.839/9.612/0.942 and 1.281/0.704/8.231/0.754. Totals averaged 12.989 to 11.996. Small sample, no delivery time guarantee.
+
+## P15 Derive external vocabulary from declarations
+
+Share the alias collector and exact identifier check between Lib layout and shared product/test consumers. Read the real public declarations once per verifier process. Layout fixtures derive names from their own in-memory inputs so fixture mutations stay observable. Retain independent family and call checks for operations with no alias, direct Atomic ownership, and the assembler MEM_ distinction. App mirror policies remain separate. No generated allowlist or checked-in copy of the API.
+
+Exercise an invented future SDK alias, readlink, QueryPerformanceFrequency and LARGE_INTEGER, plus comments, literals and a legitimate prefixed reference. The full-string alias search took 1.744 s on the isolated test corpus. Filtering distinct identifier words took 1.002 and 1.084 s. All four isolated scripts with expanded coverage passed in 12.733 s. This adds checks and does not establish a net speedup over P14.
