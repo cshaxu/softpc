@@ -44,3 +44,7 @@ Keep stream and text operations with real consumers and retain all four optional
 ## P6 Test vocabulary ownership
 
 Keep assert and atexit at the C declaration boundary. Their shared test consumers include frozen layers. Mirror the product prohibition in the standalone Lib layout verifier with direct and case-variant negative cases and a public-header control. No production reference found.
+
+## P7 Atomic compiler contracts
+
+Keep native MSVC intrinsics and C atomic bindings. The i32 compare/exchange operation is used by KVM and Machine. Exercise mismatched expected value, write-back and retry, then check fetch, exchange and load on the same state. Use the existing CHECK path. Retain pointer-width coverage for NXVM. Windows GCC x86 and x64 verified. MSVC reviewed statically only.
