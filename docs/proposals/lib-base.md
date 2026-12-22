@@ -164,3 +164,36 @@ No public ABI, Linux implementation, App policy or external project changes.
    transaction. Full retry run-27900-25440 from Lib through App, stamped
    builds, dual publication, unchanged INIs, passed {'checks': 20, 'unit': 193, 'integration': 19}.
    Seconds {'configure': 1.446, 'build': 2.335, 'rebuild': 2.229, 'publish': 1.574, 'tests': 28.108}. SHA-256 edce51318e1f698bb1879498b21e0df26d3693e115368fe31ea57d893eaa7c1d.
+
+## P12 Mouse capture on focus loss
+
+At 0e2e8148 cover creation from KVM Window, Emulator UI and IBM PC
+product options. Preserve the old zero default. Check both focus notifications,
+held buttons, input reset, native capture loss and existing explicit release,
+freeze and shutdown paths. No new runtime control or configuration grammar.
+Qualify from Lib, including the affected outer consumers.
+
+### P12 results and seven checks
+
+1. No frame or raw packet path changed. One choice applies at focus loss.
+   No throughput improvement claimed.
+2. Lexical complexity of Win32 component.c 231 to 233, peak 30.
+   The four affected test files total 629 to 636, peak 46 to 50
+   including compound assertions in the existing raw input scenario.
+3. KVM Window owns native capture. The existing immutable creation
+   options carry keep_mouse_capture_on_unfocus through IBM PC and UI.
+   Rebuild consumers for the appended fields. Zero initialization keeps
+   automatic release. SoftPC requires no new INI or snapshot field.
+4. Production +20/-4, tests +23/-2. Reuse button cleanup in both modes.
+   No second capture owner, background input registration or recapture.
+5. Existing inward edges only. No change to guest, mirror or Linux backend.
+6. The new capture check failed with the old unconditional release, then
+   passed on both loss notifications with the opt-in, button and motion
+   reset, and mandatory release when another window owns capture. Existing
+   fixtures cover default release, native failure, creation, recreation
+   and Product forwarding. Host ownership transitions were simulated in
+   the Win32 fixture. Retention cannot guarantee continued OS ownership.
+7. Reused registered tests. Full run-29742-25461 from Lib through App
+   verified stamped builds, both publications and unchanged INIs.
+   Passed {'checks': 20, 'unit': 193, 'integration': 19}. Seconds {'configure': 1.657, 'build': 11.658, 'rebuild': 1.965, 'publish': 1.37, 'tests': 26.352}.
+   SHA-256 f350140087295b8df1f150d057d5e4578107887a354a48997728c5e83b68736f.

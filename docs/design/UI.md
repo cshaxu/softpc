@@ -344,6 +344,11 @@ only its own binding. Native relative input bypasses pointer acceleration;
 absolute input retains the device's coordinate-range limitation. Public copied
 integer delta events and product hotkey policy do not change.
 
+SoftPC keeps the default automatic release on focus loss. An App can set
+`keep_mouse_capture_on_unfocus` in its IBM PC product, Emulator UI or Window
+creation options. That choice persists across UI Window recreation. It
+does not request background input or reacquire a capture taken by the host.
+
 Freezing a Window is a guest-input boundary, not a registered-hotkey boundary.
 On the actual unfrozen-to-frozen transition it first releases content mouse
 state and emits a source input reset, then begins filtering ordinary

@@ -200,9 +200,8 @@ static void win32_window_mouse(lib_win32_hwnd window, kvm_win32_window_context *
         win32_window_queue_mouse(window, context, dx, dy);
 }
 
-static void win32_window_release_mouse(kvm_win32_window_context *context)
+static void win32_window_release_buttons(kvm_win32_window_context *context)
 {
-    if (context == LIB_NULL) return;
     win32_window_flush_mouse(context);
     /* left/right_button is content state only. A real content press must never
      * survive a host capture release, whereas the host-only capture gesture
@@ -212,6 +211,12 @@ static void win32_window_release_mouse(kvm_win32_window_context *context)
     context->input_state.left_button = LIB_FALSE;
     context->input_state.right_button = LIB_FALSE;
     if (notify_release) win32_window_emit_mouse(context, 0, 0, 0u);
+}
+
+static void win32_window_release_mouse(kvm_win32_window_context *context)
+{
+    if (context == LIB_NULL) return;
+    win32_window_release_buttons(context);
     if (kvm_win32_mouse_release(&context->input_state.mouse) != LIB_STATUS_OK)
         kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
 }
@@ -412,7 +417,10 @@ static void win32_window_drain_mailboxes(lib_win32_hwnd window, kvm_win32_window
 
 static void win32_window_lose_focus(kvm_win32_window_context *context)
 {
-    win32_window_release_mouse(context);
+    if (context->component->keep_mouse_capture_on_unfocus) {
+        win32_window_release_buttons(context);
+        context->input_state.mouse.motion = (kvm_window_motion){0};
+    } else win32_window_release_mouse(context);
     (void)win32_window_reset_input(context);
 }
 
