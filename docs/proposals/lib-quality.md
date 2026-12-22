@@ -85,3 +85,10 @@ Windows test.cmd full from lib through App at c3edcab6 plus this change. {"check
 Keep control selection and FIFO copy under the lock, native calls outside, partial acceptance and epoch gating under lock. Cancellation returns to worker exit. Separate palette and geometry, cells, cursor and successful cache commit under the existing broker lock. Resolve each font underline bound once per frame and share glyph mapping. No new mutable cache, public contract or timing change. Registered failure, cancellation, palette, clipped write and cursor paths retained. Timings below are qualification costs only.
 
 Windows test.cmd full from lib through App at 49b749e8 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.51,"build":7.811,"tests":24.734}. Built executable SHA-256 6ba6f90d41f6b67f60a9d84d6893aabf3052f9c0b367d5efa1762904e378d60c. Tracked source and test additions/deletions including manifests {"src":[193,147]}. Local only per owner. No release or push.
+
+
+## S50 local verification
+
+Initial fixture builds caught mailbox pointer arguments and the final cooked read crossing the line buffer lifetime. Fixed both before testing. The early Fixed title double-click keeps the pre-frame dimensions via the existing zero-size check in resize_client. The three MIDI cases use the private declaration and library. No product changes in this step.
+
+Windows test.cmd full from lib through App at 14eb38db plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.413,"build":3.567,"tests":24.896}. Built executable SHA-256 4326ac1bb70ac8d930d86d8b73be9ab945dea143f7400553b7bafcaf031d195a. Tracked source and test additions/deletions including manifests {"test":[229,195]}. Local only per owner. No release or push.

@@ -2,19 +2,19 @@
 
 ## Current Work
 
-Shared library quality on feature/window-viewport. S49 is active.
+Shared library quality on feature/window-viewport. S50 is active.
 [Scope and coverage](../proposals/lib-quality.md). Main's S46 research
 remains with its owner.
 
-## M9 T106 S49 Packet
+## M9 T106 S50 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner authorized peer shared component maintenance and independent execution in this worktree. |
-| Objective | Simplify PCM worker ownership and text console output without changing lifecycle. |
+| Objective | Review fixture ownership, split window scenarios and audit Lib against seven quality requirements. |
 | Non-goals | No main checkout edits, guest drivers, platform expansion, XP mirror changes or T closure. |
-| Reference Baseline | 49b749e8 separated presentation and passed all 232 checks |
+| Reference Baseline | 14eb38db separated PCM and console operations and passed all 232 checks |
 | Candidate Proposal | [Library quality](../proposals/lib-quality.md). |
 | Files And ABI Surface | Lib and its tests, adopted Emulator consumer contract, manifests, branch documentation and local Windows package. Rebuild Session consumers together. |
 | Applicable Rules | Execution, documentation, architecture, coding, UI and qualification rules. |
