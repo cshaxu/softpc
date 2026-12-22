@@ -30,7 +30,7 @@ static lib_i32 console_broker_fail_next_prepare;
 static lib_i32 console_broker_fail_next_retirement;
 static lib_i32 console_broker_fail_next_reset;
 static lib_i32 console_broker_prepare_saw_active;
-static lib_i32 console_broker_wait_for_callback;
+static lib_bool fail_cancel;
 static lib_u32 activations;
 static lib_u32 deactivations, disposals;
 static lib_u32 input_resets, retirement_resets, activation_attempts;
@@ -47,7 +47,7 @@ static void activated_sink(void *context, const lib_console_event *event)
 #ifdef _WIN32
 static lib_win32_handle console_broker_callback_entered;
 static lib_win32_handle console_broker_callback_release;
-static lib_win32_handle console_broker_callback_finished;
+static lib_win32_handle delivery, retiring;
 #endif
 
 lib_status console_broker_backend_create(console_broker_backend **out_native)
@@ -116,9 +116,10 @@ lib_status console_broker_backend_deactivate(console_broker_backend *native_cons
         return LIB_STATUS_IO_ERROR;
     }
 #ifdef _WIN32
-    if (console_broker_wait_for_callback)
-        lib_test_assert(lib_win32_wait_for_single_object(console_broker_callback_finished, LIB_WIN32_INFINITE) ==
-            LIB_WIN32_WAIT_OBJECT_0);
+    if (delivery) {
+        lib_win32_set_event(retiring);
+        lib_test_assert(lib_win32_wait_for_single_object(delivery, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+    }
 #endif
     native_console->active = LIB_NULL;
     if (out_cooked_request) *out_cooked_request = native_console->cooked_request;
@@ -139,6 +140,7 @@ void console_broker_backend_lock_output(console_broker_backend *native_console)
 lib_status console_broker_backend_cancel_cooked_line(console_broker_backend *native_console,
     lib_bool *out_completed)
 {
+    if (fail_cancel) return LIB_STATUS_IO_ERROR;
     *out_completed = !native_console->cooked_request;
     native_console->cooked_request = LIB_FALSE;
     return LIB_STATUS_OK;
@@ -169,7 +171,6 @@ typedef struct console_broker_replace_probe {
     console_broker *broker;
     lib_console *old_console;
     lib_console *next_console;
-    lib_win32_handle completed;
     lib_status status;
 } console_broker_replace_probe;
 
@@ -179,7 +180,7 @@ static void console_broker_blocking_sink(void *opaque,
     (void)opaque;
     lib_test_assert(event != LIB_NULL);
     lib_win32_set_event(console_broker_callback_entered);
-    lib_test_assert(lib_win32_wait_for_single_object(console_broker_callback_release, LIB_WIN32_INFINITE) ==
+    lib_test_assert(lib_win32_wait_for_single_object(console_broker_callback_release, 5000) ==
         LIB_WIN32_WAIT_OBJECT_0);
 }
 
@@ -192,7 +193,6 @@ static lib_win32_dword LIB_WIN32_WINAPI console_broker_deliver_old(void *opaque)
     event.value.raw_key.key = 'X';
     event.value.raw_key.pressed = LIB_TRUE;
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);
-    lib_win32_set_event(console_broker_callback_finished);
     return 0u;
 }
 
@@ -201,7 +201,6 @@ static lib_win32_dword LIB_WIN32_WINAPI console_broker_replace_thread(void *opaq
     console_broker_replace_probe *probe = (console_broker_replace_probe *)opaque;
     probe->status = console_broker_replace(probe->broker, probe->old_console,
         probe->next_console, CONSOLE_BROKER_RAW_EVENTS);
-    lib_win32_set_event(probe->completed);
     return 0u;
 }
 #endif
@@ -217,7 +216,7 @@ static lib_status tracked_output_binding(lib_console *console,
 {
     if (console == cleanup_console && binding == LIB_NULL) {
         lib_win32_set_event(cleanup_entered);
-        lib_test_assert(lib_win32_wait_for_single_object(cleanup_release, LIB_WIN32_INFINITE) == LIB_WIN32_WAIT_OBJECT_0);
+        lib_test_assert(lib_win32_wait_for_single_object(cleanup_release, 5000) == LIB_WIN32_WAIT_OBJECT_0);
     }
     return lib_console_set_output_binding(console, binding);
 }
@@ -274,10 +273,8 @@ static void check_serial_cleanup(void)
     replacement_attempted = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     lib_test_assert(cleanup_entered && cleanup_release && replacement_attempted);
     cleanup_console = a;
-    console_broker_replace_probe forward = { broker, a, b,
-        lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL), LIB_STATUS_INVALID_STATE };
-    console_broker_replace_probe reverse = { broker, b, a,
-        lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL), LIB_STATUS_INVALID_STATE };
+    console_broker_replace_probe forward = { broker, a, b, LIB_STATUS_INVALID_STATE };
+    console_broker_replace_probe reverse = { broker, b, a, LIB_STATUS_INVALID_STATE };
     lib_win32_handle first = lib_win32_create_thread(LIB_NULL, 0, console_broker_replace_thread, &forward, 0, LIB_NULL);
     lib_test_assert(first && lib_win32_wait_for_single_object(cleanup_entered, 5000) == LIB_WIN32_WAIT_OBJECT_0);
     lib_win32_handle second = lib_win32_create_thread(LIB_NULL, 0, reverse_replace, &reverse, 0, LIB_NULL);
@@ -294,7 +291,6 @@ static void check_serial_cleanup(void)
     console_broker_destroy(broker);
     lib_console_release(a); lib_console_release(b);
     lib_win32_close_handle(first); lib_win32_close_handle(second);
-    lib_win32_close_handle(forward.completed); lib_win32_close_handle(reverse.completed);
     lib_win32_close_handle(cleanup_entered); lib_win32_close_handle(cleanup_release); lib_win32_close_handle(replacement_attempted);
 }
 #endif
@@ -419,7 +415,15 @@ int main(void)
     lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
     lib_test_assert(console_broker_create(&second_broker, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_OK);
-    console_broker_destroy(second_broker);
+    lib_test_assert(console_broker_request_cooked_line(second_broker, first) == LIB_STATUS_OK);
+    fail_cancel = LIB_TRUE;
+    lib_test_assert(console_broker_cancel_cooked_line(second_broker, first, &completed) == LIB_STATUS_IO_ERROR);
+    fail_cancel = LIB_FALSE;
+    lib_test_assert(console_broker_request_cooked_line(second_broker, first) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(console_broker_cancel_cooked_line(second_broker, first, &completed) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(console_broker_replace(second_broker, first, second,
+        CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(console_broker_destroy(second_broker) == LIB_STATUS_OK);
     lib_test_assert(retirement_resets != 0u);
 #ifdef _WIN32
     /* A replacement models a reader join: the new Current Console cannot be
@@ -430,32 +434,27 @@ int main(void)
         LIB_STATUS_OK);
     console_broker_callback_entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     console_broker_callback_release = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-    console_broker_callback_finished = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-    { console_broker_replace_probe probe = { broker, first, second, LIB_NULL,
-            LIB_STATUS_INVALID_STATE };
-      lib_win32_handle delivery;
-      lib_win32_handle replacement;
-      probe.completed = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-      lib_test_assert(probe.completed != LIB_NULL);
-      delivery = lib_win32_create_thread(LIB_NULL, 0u, console_broker_deliver_old, first, 0u, LIB_NULL);
-      lib_test_assert(delivery != LIB_NULL);
-      lib_test_assert(lib_win32_wait_for_single_object(console_broker_callback_entered, LIB_WIN32_INFINITE) ==
-          LIB_WIN32_WAIT_OBJECT_0);
-      console_broker_wait_for_callback = 1;
-      replacement = lib_win32_create_thread(LIB_NULL, 0u, console_broker_replace_thread, &probe,
-          0u, LIB_NULL);
-      lib_test_assert(replacement != LIB_NULL);
-      lib_test_assert(lib_win32_wait_for_single_object(probe.completed, 0u) == LIB_WIN32_WAIT_TIMEOUT);
-      lib_win32_set_event(console_broker_callback_release);
-      lib_test_assert(lib_win32_wait_for_single_object(probe.completed, LIB_WIN32_INFINITE) == LIB_WIN32_WAIT_OBJECT_0);
-      lib_test_assert(probe.status == LIB_STATUS_OK);
-      console_broker_wait_for_callback = 0;
-      lib_win32_close_handle(delivery);
-      lib_win32_close_handle(replacement);
-      lib_win32_close_handle(probe.completed); }
+    retiring = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
+    lib_test_assert(console_broker_callback_entered && console_broker_callback_release && retiring);
+    console_broker_replace_probe probe = { broker, first, second, LIB_STATUS_INVALID_STATE };
+    delivery = lib_win32_create_thread(LIB_NULL, 0u, console_broker_deliver_old, first, 0u, LIB_NULL);
+    lib_test_assert(delivery != LIB_NULL);
+    lib_test_assert(lib_win32_wait_for_single_object(console_broker_callback_entered, 5000) ==
+        LIB_WIN32_WAIT_OBJECT_0);
+    lib_win32_handle replacement = lib_win32_create_thread(LIB_NULL, 0u, console_broker_replace_thread,
+        &probe, 0u, LIB_NULL);
+    lib_test_assert(replacement != LIB_NULL);
+    lib_test_assert(lib_win32_wait_for_single_object(retiring, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+    lib_test_assert(lib_win32_wait_for_single_object(replacement, 0u) == LIB_WIN32_WAIT_TIMEOUT);
+    lib_win32_set_event(console_broker_callback_release);
+    lib_test_assert(lib_win32_wait_for_single_object(replacement, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+    lib_test_assert(probe.status == LIB_STATUS_OK);
+    lib_win32_close_handle(delivery);
+    delivery = LIB_NULL;
+    lib_win32_close_handle(replacement);
     lib_win32_close_handle(console_broker_callback_entered);
     lib_win32_close_handle(console_broker_callback_release);
-    lib_win32_close_handle(console_broker_callback_finished);
+    lib_win32_close_handle(retiring);
     console_broker_destroy(broker);
 #endif
     lib_console_release(first);

@@ -9,7 +9,7 @@ desktop combination. For each group record retain, simplify, verify or
 measure with an owner and proof below. Require an explanation for every
 file and every cross-tree difference. Review existing sources, x86
 disassembly and the last test log only. No new build, timing, fault
-injection or interactive run was performed. Proposals below are unapproved.
+injection or interactive run was performed. P1 preceded approval of P2–P9. NXVM 728bb97ef and NTVDM64 1151f1bf0f retain the same replace consumers.
 
 ## Consumer and dependency findings
 
@@ -170,7 +170,7 @@ macros, so its live count alone proves little. The display fixture
 already injects both creation failures at lines 396–406. Reuse the
 tracking fixture without losing native handle accounting.
 
-## Proposed sequence subject to approval
+## Approved sequence
 
 - P2. Establish deterministic regression tests first. Replace five
   infinite waits in console_broker_smoke.c and prove the competing
@@ -214,3 +214,9 @@ tracking fixture without losing native handle accounting.
 
 The sequence is a decision aid. No source change or performance gain
 is claimed in this audit.
+
+## P2 — Bound Broker handover waits and verify terminal cancellation
+
+The competing thread now reaches retirement before the nonblocking check. Actual thread handles replace completion events. All waits bounded. Isolated x86 passed 20/20. Removing terminal cancellation or releasing the transaction before cleanup failed the corresponding assertions. Stale requests and successful recreation remain covered.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.162, 'build': 3.788, 'rebuild': 2.051, 'publish': 1.384, 'tests': 32.066}. SHA-256 0b68b4c179197645732ae601bb35a621f959b8e3bfcef3c3c3422f746f879e06.
