@@ -105,6 +105,10 @@ int main(void)
         LIB_MEMORY_ORDER_RELEASE);
     CHECK(lib_atomic_u32_fetch_add_explicit(&references, 2u, LIB_MEMORY_ORDER_RELAXED) == LIB_UINT32_MAX);
     CHECK(lib_atomic_u32_fetch_sub_explicit(&references, 1u, LIB_MEMORY_ORDER_ACQ_REL) == 1u);
+    CHECK(lib_atomic_u32_fetch_sub_explicit(&references, 0x80000000u,
+        LIB_MEMORY_ORDER_ACQ_REL) == 0u);
+    CHECK(lib_atomic_u32_load_explicit(&references, LIB_MEMORY_ORDER_ACQUIRE) ==
+        0x80000000u);
     identity = 0x100000001ULL;
     expected = 0u;
     CHECK(!lib_atomic_u64_compare_exchange_weak_explicit(&identity, &expected,

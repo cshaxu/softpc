@@ -118,3 +118,7 @@ Means fell 26.9% and 45.7% respectively. Shared archives still propagate relinks
 ## P11 Exact CRT mappings
 
 Use direct CRT names for set, copy, move, length, token and string copy. Preserve inline allocation and release functions. Fault tests in SoftPC, NXVM and NTVDM64 replace and undefine allocation names. Keep sign normalization, const handling and pointer conversions. Windows GCC x86/x64 signature probes and the existing contract test cover the mappings. Check destination results for set and copy. Six single-path functions removed, no runtime speed claim.
+
+## P12 Compiler and atomic contract
+
+Retain C11 atomics and MSVC intrinsics. NTVDM64 uses MSVC without experimental atomics. VS 14.43 x86/x64 rejected forced stdatomic.h with C1189 unless experimental mode was enabled. Avoid signed negation of LONG_MIN by subtracting in unsigned arithmetic before passing the delta to InterlockedExchangeAdd. GCC Windows overflow diagnostics distinguish the two constant expressions. The old MSVC binary already returned the expected bits and the production decrement uses one. No observed guest failure or performance claim. Test both the prior value and the high bit result on Windows GCC and MSVC, x86 and x64.
