@@ -80,3 +80,7 @@ Separate Unicode prefix handling from transitions. Keep public pointer checks an
 ## P6 Synchronization ownership
 
 Move sleep and yield directly to their native definitions as for mutexes. NXVM waiting and runner need these operations. SoftPC and NTVDM64 use events in frame exchange and mailbox paths. Only successfully created tasks reach disposal and their cancellation events are live. Use the same native signal, join and event disposal operations without rechecking non-null owned resources. Preserve public null contracts and retain the task if cancellation or join fails. Win32 sync fault and lifecycle fixture passed.
+
+## P7 Wait ownership and cancellation
+
+Kept one wait path. Windows x86 QPC zero-timeout probe, warm-up then twelve rotating rounds. Collapsing the two arrays changed cancellation-only and one-event medians from 780.5/787.2 ns to 788.9/809.7 ns. Specializing a single handle lowered those medians to 705.8/746.1 ns but added a dispatch branch, complicated join fault injection and did not establish an application benefit. No alternate wait path. Both fixtures now prove cancellation wins without consuming a simultaneous auto-reset event and the subsequent signal is consumed exactly once. Preserve live task and retry checks on failed joins.
