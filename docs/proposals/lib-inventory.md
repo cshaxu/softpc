@@ -150,3 +150,19 @@ Isolated Kitware 4.4.1 scripts in order layout, test vocabulary, layout negative
 Share the alias collector and exact identifier check between Lib layout and shared product/test consumers. Read the real public declarations once per verifier process. Layout fixtures derive names from their own in-memory inputs so fixture mutations stay observable. Retain independent family and call checks for operations with no alias, direct Atomic ownership, and the assembler MEM_ distinction. App mirror policies remain separate. No generated allowlist or checked-in copy of the API.
 
 Exercise an invented future SDK alias, readlink, QueryPerformanceFrequency and LARGE_INTEGER, plus comments, literals and a legitimate prefixed reference. The full-string alias search took 1.744 s on the isolated test corpus. Filtering distinct identifier words took 1.002 and 1.084 s. All four isolated scripts with expanded coverage passed in 12.733 s. This adds checks and does not establish a net speedup over P14.
+
+## P16 Paired platform contracts
+
+Read-only consumers reviewed at SoftPC 6d2a072a, NXVM c1d9eaf3e and NTVDM64 0ec2649f61. SoftPC and NXVM xasm32 bounds tests consume protected pages through both native mappings. The NXVM WHP executor fixture includes the Windows memory header without direct virtual-memory aliases. NTVDM64 has an older Types layout including native test aggregates. Keep the OS vocabulary in Types, not a test-only or application header.
+
+Configuration requires matching scalar, clock, file, memory, process and sync header names on both hosts. The fixture removes and restores each Memory counterpart independently. No new Linux implementation, Linux build, foreign repository input or production change. Four isolated checks passed in 12.854 s.
+
+### Seven-area review from 6d2a072a
+
+1. P14 measured fewer repeated scans. P15 and P16 extend coverage. No runtime or overall delivery speed claim.
+2. Production C complexity unchanged. Changed CMake files contain 145 decision/loop statements versus 141 before (if, elseif, foreach, while). Functions/macros 9 to 13. This is a script count, not a C complexity score.
+3. One new pair verifier shared by configuration and negative fixtures. No new target or SDK binding.
+4. Changed CMake files including test probes went from 921 to 989 lines. No extra C source, duplicate interface or stored symbol list.
+5. Lib owns the checks. No reverse edge, external dependency, mirror change or runtime edit.
+6. Existing failure classes retained. Initial run 16977-18517 caught an invalid verifier filename and an alias diagnostic for the header assert.h. Corrected both, preserving the original include diagnostic. All four targeted checks passed before repeating full qualification.
+7. Reused existing targets and fixtures. Windows full from Lib run 17170-30081, passed {'checks': 20, 'unit': 193, 'integration': 19}. Seconds {'configure': 1.978, 'build': 2.778, 'rebuild': 2.395, 'publish': 1.612, 'tests': 25.385}. Two timestamp builds and releases, INIs unchanged. SHA-256 03f63bb07c373487b2e2c2f5b8f037dd86e758d4b76ee35f01036643b5855210. The identifier rules cover direct alias and typedef forms plus reserved families, not arbitrary preprocessor expansion.

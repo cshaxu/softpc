@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S57 P14–P16 active. Only shared Lib verification and test governance are reopened.
+T106 remains open. S57 through P16 awaits owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S57 Packet
 

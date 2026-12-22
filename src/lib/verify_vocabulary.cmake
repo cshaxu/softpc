@@ -90,6 +90,8 @@ function(check_shared_vocabulary path source layer)
 endfunction()
 
 function(check_types_aliases path tokens pattern)
+    # Header names such as <assert.h> belong to the include checker.
+    string(REGEX REPLACE "#[ \t]*include[ \t]*<[^>\r\n]+>" " " tokens "${tokens}")
     string(REGEX MATCHALL "[A-Za-z0-9_]+" words "${tokens}")
     list(REMOVE_DUPLICATES words)
     list(FILTER words INCLUDE REGEX "^(${pattern})$")
