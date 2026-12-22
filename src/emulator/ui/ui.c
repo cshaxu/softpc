@@ -195,14 +195,14 @@ lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *o
     ui->selection = EMULATOR_UI_CONSOLE;
     ui->options = *options;
     status = lib_console_create(&ui->monitor);
-    if (status == LIB_STATUS_OK)
-        status = lib_console_set_event_sink(ui->monitor, emulator_ui_monitor_receive, ui);
-    if (status == LIB_STATUS_OK)
+    if (status == LIB_STATUS_OK) {
+        lib_console_set_event_sink(ui->monitor, emulator_ui_monitor_receive, ui);
         status = console_broker_create(&ui->broker, ui->monitor,
             CONSOLE_BROKER_COOKED_LINES);
+    }
     if (status != LIB_STATUS_OK) {
         if (ui->monitor != LIB_NULL) {
-            (void)lib_console_set_event_sink(ui->monitor, LIB_NULL, LIB_NULL);
+            lib_console_set_event_sink(ui->monitor, LIB_NULL, LIB_NULL);
             lib_console_release(ui->monitor);
         }
         lib_release(ui);
@@ -235,7 +235,7 @@ lib_status emulator_ui_destroy(emulator_ui *ui)
         ui->console = LIB_NULL;
     }
     if (ui->monitor != LIB_NULL) {
-        (void)lib_console_set_event_sink(ui->monitor, LIB_NULL, LIB_NULL);
+        lib_console_set_event_sink(ui->monitor, LIB_NULL, LIB_NULL);
         lib_console_release(ui->monitor);
     }
     lib_release(ui);

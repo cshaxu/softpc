@@ -11,74 +11,32 @@ struct console_broker {
     lib_console *current;
     console_broker_mode current_mode;
     lib_u32 generation;
-    struct console_broker_output_binding *current_output;
     /* A next-reader failure followed by a failed old-reader restore leaves
        native Console I/O unusable.  Do not masquerade that as a current
        logical Console; all later replacements fail and the app terminates. */
     lib_bool broken;
 };
 
-typedef struct console_broker_output_binding {
-    console_broker_backend *backend;
-    lib_console *console;
-    lib_u32 generation;
-} console_broker_output_binding;
-
 static lib_atomic_flag console_broker_process_claimed = LIB_ATOMIC_FLAG_INITIALIZER;
 
-static lib_status console_broker_write_bound(void *context, const char *text,
-    lib_size length)
-{
-    console_broker_output_binding *binding = (console_broker_output_binding *)context;
-    return console_broker_backend_write_bound(binding->backend,
-        binding->console, binding->generation, text, length);
-}
-
-static lib_status console_broker_write_text_frame_bound(void *context,
-    const lib_console_text_frame *frame)
-{
-    console_broker_output_binding *binding = (console_broker_output_binding *)context;
-    return console_broker_backend_write_text_frame_bound(binding->backend,
-        binding->console, binding->generation, frame);
-}
-
-static console_broker_output_binding *console_broker_output_binding_create(
-    console_broker *broker, lib_console *console, lib_u32 generation)
-{
-    console_broker_output_binding *binding;
-    binding = lib_allocate(sizeof(*binding));
-    if (binding != LIB_NULL) {
-        binding->backend = broker->backend;
-        binding->console = console;
-        binding->generation = generation;
-    }
-    return binding;
-}
-
-static void console_broker_install_output_binding(lib_console *console,
-    console_broker_output_binding *binding)
+static void console_broker_install_output(console_broker *broker,
+    lib_console *console, lib_u32 generation)
 {
     const lib_console_output_binding output = {
-        console_broker_write_bound, console_broker_write_text_frame_bound, binding
+        console_broker_backend_write_bound, console_broker_backend_write_text_frame_bound,
+        broker->backend, generation
     };
-    (void)lib_console_set_output_binding(console, &output);
+    lib_console_set_output_binding(console, &output);
 }
 
-static void console_broker_remove_output_binding(lib_console *console,
-    console_broker_output_binding *binding)
-{
-    if (console != LIB_NULL)
-        (void)lib_console_set_output_binding(console, LIB_NULL);
-    lib_release(binding);
-}
-
-static lib_status console_broker_notify(lib_console *console, lib_u32 generation,
+static void console_broker_notify(lib_console *console, lib_u32 generation,
     lib_console_event_kind kind)
 {
-    lib_console_event event = { .kind = kind, .binding_generation = generation };
-    lib_status status = lib_console_deliver_event(console, &event);
-    /* A logical Console may deliberately have no input sink. */
-    return status == LIB_STATUS_INVALID_STATE ? LIB_STATUS_OK : status;
+    lib_console_event event;
+    event.kind = kind;
+    event.binding_generation = generation;
+    /* Control events need no acknowledgement. A sink is optional. */
+    (void)lib_console_deliver_event(console, &event);
 }
 
 static lib_status console_broker_activate_bound(console_broker *broker,
@@ -86,23 +44,11 @@ static lib_status console_broker_activate_bound(console_broker *broker,
     lib_bool restore_cooked_request)
 {
     lib_status status;
-    status = lib_console_bind_generation(console, generation);
-    if (status != LIB_STATUS_OK) return status;
-    /* Old reader is quiescent. Reset local input before any next reader can
-     * deliver; a logical Console without an input sink needs no reset work. */
-    status = console_broker_notify(console, generation, LIB_CONSOLE_EVENT_INPUT_RESET);
-    if (status == LIB_STATUS_OK)
-        status = console_broker_backend_activate(broker->backend, console, mode,
-            generation, restore_cooked_request);
-    if (status != LIB_STATUS_OK) lib_console_invalidate_binding(console);
-    return status;
-}
-
-static lib_status console_broker_notify_activation(console_broker *broker)
-{
-    lib_status status = console_broker_notify(broker->current, broker->generation,
-        LIB_CONSOLE_EVENT_ACTIVATED);
-    if (status != LIB_STATUS_OK) broker->broken = LIB_TRUE;
+    lib_console_set_generation(console, generation);
+    console_broker_notify(console, generation, LIB_CONSOLE_EVENT_INPUT_RESET);
+    status = console_broker_backend_activate(broker->backend, console, mode,
+        generation, restore_cooked_request);
+    if (status != LIB_STATUS_OK) lib_console_set_generation(console, 0u);
     return status;
 }
 
@@ -130,26 +76,18 @@ lib_status console_broker_create(console_broker **out_broker,
         broker->current = lib_console_retain(initial_console);
         broker->current_mode = initial_mode;
         broker->generation = 1u;
-        broker->current_output = console_broker_output_binding_create(broker,
-            broker->current, broker->generation);
-        if (broker->current_output == LIB_NULL) status = LIB_STATUS_NO_MEMORY;
-        if (status == LIB_STATUS_OK) {
-            console_broker_install_output_binding(broker->current, broker->current_output);
-            console_broker_backend_lock_output(broker->backend);
-            status = console_broker_activate_bound(broker, broker->current,
-                initial_mode, broker->generation, LIB_FALSE);
-            console_broker_backend_unlock_output(broker->backend);
-        }
+        console_broker_install_output(broker, initial_console, broker->generation);
+        console_broker_backend_lock_output(broker->backend);
+        status = console_broker_activate_bound(broker, initial_console,
+            initial_mode, broker->generation, LIB_FALSE);
+        console_broker_backend_unlock_output(broker->backend);
     }
-    if (status == LIB_STATUS_OK) status = console_broker_notify_activation(broker);
     if (status != LIB_STATUS_OK) {
-        /* Activation can change native mode before failing. Broker owns the
-         * same quiesce-before-dispose sequence here as in normal destruction. */
-        if (broker->current_output != LIB_NULL)
+        if (broker->current != LIB_NULL) {
             (void)console_broker_backend_deactivate(broker->backend, LIB_NULL);
-        console_broker_remove_output_binding(broker->current, broker->current_output);
-        if (broker->current != LIB_NULL) lib_console_invalidate_binding(broker->current);
-        lib_console_release(broker->current);
+            lib_console_set_output_binding(broker->current, LIB_NULL);
+            lib_console_release(broker->current);
+        }
         base_sync_mutex_destroy(broker->transaction_lock);
         (void)console_broker_backend_destroy(broker->backend);
         lib_release(broker);
@@ -157,6 +95,7 @@ lib_status console_broker_create(console_broker **out_broker,
             LIB_MEMORY_ORDER_RELEASE);
         return status;
     }
+    console_broker_notify(initial_console, broker->generation, LIB_CONSOLE_EVENT_ACTIVATED);
     *out_broker = broker;
     return LIB_STATUS_OK;
 }
@@ -166,84 +105,51 @@ static lib_status console_broker_replace_locked(console_broker *broker,
     console_broker_mode next_mode)
 {
     lib_status status;
-    lib_console *old;
-    lib_console *next;
-    console_broker_output_binding *next_output;
-    console_broker_output_binding *old_output;
+    lib_console *old = broker->current;
     lib_u32 next_generation;
     lib_bool old_cooked_request = LIB_FALSE;
     if (broker->broken || broker->current != expected_current) return LIB_STATUS_INVALID_STATE;
-    old = broker->current;
     next_generation = broker->generation + 1u;
     if (next_generation == 0u) return LIB_STATUS_LIMIT_EXCEEDED;
-    next = lib_console_retain(next_console);
-    /* A failed next binding must leave the old native reader wholly active.
-     * This is the non-disruptive phase of the replacement transaction. */
-    status = console_broker_backend_prepare(broker->backend, next, next_mode);
-    if (status != LIB_STATUS_OK) {
-        lib_console_release(next);
-        return status;
-    }
-    next_output = console_broker_output_binding_create(broker, next, next_generation);
-    if (next_output == LIB_NULL) {
-        lib_console_release(next);
-        return LIB_STATUS_NO_MEMORY;
-    }
-    console_broker_install_output_binding(next, next_output);
-    /* Every bound writer blocks behind this native gate. Once it opens,
-       validation drops stale output and permits the current binding's output. */
+    status = console_broker_backend_prepare(broker->backend, next_mode);
+    if (status != LIB_STATUS_OK) return status;
+
+    lib_console_retain(next_console);
+    console_broker_install_output(broker, next_console, next_generation);
     console_broker_backend_lock_output(broker->backend);
     status = console_broker_backend_deactivate(broker->backend, &old_cooked_request);
     if (status == LIB_STATUS_OK)
-        status = console_broker_notify(old, broker->generation, LIB_CONSOLE_EVENT_INPUT_RESET);
+        console_broker_notify(old, broker->generation, LIB_CONSOLE_EVENT_INPUT_RESET);
+    lib_console_set_generation(old, 0u);
     if (status != LIB_STATUS_OK) {
-        /* Failed retirement or input reset leaves no trustworthy binding.
-           Fail closed without starting next or advertising old as usable. */
         broker->broken = LIB_TRUE;
-        lib_console_invalidate_binding(old);
-        old_output = broker->current_output;
-        broker->current_output = LIB_NULL;
-        console_broker_backend_unlock_output(broker->backend);
-        console_broker_remove_output_binding(next, next_output);
-        lib_console_release(next); /* Caller still owns next. */
-        console_broker_remove_output_binding(old, old_output);
-        return status;
-    }
-    lib_console_invalidate_binding(old);
-    status = console_broker_activate_bound(broker, next, next_mode, next_generation,
-        LIB_FALSE);
-    if (status != LIB_STATUS_OK) {
-        lib_status restore_status;
-        /* A failed next object never becomes visible.  Restore the old reader
-         * before returning. If restoration itself fails, native Console I/O is
-         * terminally broken and callers must not keep operating on a fiction
-         * that old remains active. */
-        restore_status = console_broker_activate_bound(broker, old, broker->current_mode,
-            broker->generation, old_cooked_request);
-        console_broker_backend_unlock_output(broker->backend);
-        console_broker_remove_output_binding(next, next_output);
-        lib_console_release(next); /* Caller still owns next. */
-        if (restore_status != LIB_STATUS_OK) {
-            broker->broken = LIB_TRUE;
-            old_output = broker->current_output;
-            broker->current_output = LIB_NULL;
-            console_broker_remove_output_binding(old, old_output);
-            return restore_status;
+    } else {
+        status = console_broker_activate_bound(broker, next_console, next_mode,
+            next_generation, LIB_FALSE);
+        if (status == LIB_STATUS_OK) {
+            broker->current = next_console;
+            broker->current_mode = next_mode;
+            broker->generation = next_generation;
+        } else {
+            lib_status restore = console_broker_activate_bound(broker, old,
+                broker->current_mode, broker->generation, old_cooked_request);
+            if (restore != LIB_STATUS_OK) {
+                broker->broken = LIB_TRUE;
+                status = restore;
+            }
         }
-        restore_status = console_broker_notify_activation(broker);
-        return restore_status == LIB_STATUS_OK ? status : restore_status;
     }
-    broker->current = next;
-    broker->current_mode = next_mode;
-    broker->generation = next_generation;
-    old_output = broker->current_output;
-    broker->current_output = next_output;
     console_broker_backend_unlock_output(broker->backend);
-    /* The old binding is still safe until this setter has waited out any
-       already-entered base write. Its native validation now rejects it. */
-    console_broker_remove_output_binding(old, old_output);
-    lib_console_release(old);
-    return console_broker_notify_activation(broker);
+    /* Detach only after releasing the native gate. An in-flight writer
+     * still owns the logical output lock and must finish before release. */
+    lib_console *retired = status == LIB_STATUS_OK ? old : next_console;
+    lib_console_set_output_binding(retired, LIB_NULL);
+    lib_console_release(retired);
+    if (broker->broken)
+        lib_console_set_output_binding(old, LIB_NULL);
+    else
+        console_broker_notify(broker->current, broker->generation, LIB_CONSOLE_EVENT_ACTIVATED);
+    return status;
 }
 
 lib_status console_broker_replace(console_broker *broker,
@@ -302,22 +208,19 @@ lib_status console_broker_cancel_cooked_line(console_broker *broker,
 lib_status console_broker_destroy(console_broker *broker)
 {
     lib_console *current;
-    console_broker_output_binding *output;
     lib_status status;
     lib_status cleanup;
     if (broker == LIB_NULL) return LIB_STATUS_OK;
     base_sync_mutex_lock(broker->transaction_lock);
     current = broker->current;
-    output = broker->current_output;
     console_broker_backend_lock_output(broker->backend);
     status = console_broker_backend_deactivate(broker->backend, LIB_NULL);
     /* Every returning deactivate has quiesced its reader, even on I/O error. */
-    cleanup = console_broker_notify(current, broker->generation, LIB_CONSOLE_EVENT_INPUT_RESET);
-    if (status == LIB_STATUS_OK) status = cleanup;
-    lib_console_invalidate_binding(current);
+    console_broker_notify(current, broker->generation, LIB_CONSOLE_EVENT_INPUT_RESET);
+    lib_console_set_generation(current, 0u);
     console_broker_backend_unlock_output(broker->backend);
     base_sync_mutex_unlock(broker->transaction_lock);
-    console_broker_remove_output_binding(current, output);
+    lib_console_set_output_binding(current, LIB_NULL);
     lib_console_release(current);
     base_sync_mutex_destroy(broker->transaction_lock);
     cleanup = console_broker_backend_destroy(broker->backend);

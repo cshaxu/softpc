@@ -179,10 +179,6 @@ lib_status console_broker_backend_request_cooked_line(
 {
     lib_win32_dword completed;
 
-    if (backend == LIB_NULL ||
-        backend->mode != CONSOLE_BROKER_COOKED_LINES ||
-        backend->console == LIB_NULL || backend->stop_event == LIB_NULL)
-        return LIB_STATUS_INVALID_STATE;
     if (backend->reader != LIB_NULL) {
         if (lib_win32_interlocked_compare_exchange(&backend->cooked_line_pending,
                 0, 0) != 0)
@@ -201,7 +197,6 @@ lib_status console_broker_retire_reader(console_broker_backend *backend)
     lib_win32_dword completed;
     lib_status status;
 
-    if (backend == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (backend->reader == LIB_NULL) return LIB_STATUS_OK;
     status = backend->stop_event != LIB_NULL && lib_win32_set_event(backend->stop_event) ?
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
@@ -237,9 +232,6 @@ lib_status console_broker_backend_cancel_cooked_line(console_broker_backend *bac
     lib_bool *out_completed)
 {
     lib_status status;
-    if (backend == LIB_NULL || out_completed == LIB_NULL ||
-        backend->mode != CONSOLE_BROKER_COOKED_LINES || backend->stop_event == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     if (backend->reader == LIB_NULL) {
         *out_completed = LIB_TRUE;
         return LIB_STATUS_OK;

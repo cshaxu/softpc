@@ -177,8 +177,8 @@ static void cooked_restore(void)
     lib_console *c;
     lib_bool pending = LIB_FALSE;
     lib_test_assert(lib_console_create(&c)==LIB_STATUS_OK);
-    lib_test_assert(lib_console_bind_generation(c,1)==LIB_STATUS_OK);
-    lib_test_assert(lib_console_set_event_sink(c,receive,LIB_NULL)==LIB_STATUS_OK);
+    lib_console_set_generation(c,1);
+    lib_console_set_event_sink(c,receive,LIB_NULL);
     b.keyboard.pending_high_surrogate=0xd83d;
     b.keyboard.pending_repeat_count=2;
     lib_test_assert(console_broker_backend_activate(&b,c,CONSOLE_BROKER_COOKED_LINES,1,0)==0);
@@ -295,8 +295,8 @@ static void check_cooked_input(console_broker_backend *b)
     lib_test_assert(console_broker_backend_activate(b,b->console,CONSOLE_BROKER_RAW_EVENTS,1,0)==LIB_STATUS_IO_ERROR);
     underline_mode_ok=LIB_TRUE;
     b->raw_output=LIB_NULL;
-    lib_test_assert(lib_console_set_event_sink(b->console,receive,LIB_NULL)==LIB_STATUS_OK);
-    lib_test_assert(lib_console_bind_generation(b->console,1)==LIB_STATUS_OK);
+    lib_console_set_event_sink(b->console,receive,LIB_NULL);
+    lib_console_set_generation(b->console,1);
     b->generation=1; b->mode=CONSOLE_BROKER_COOKED_LINES;
     stop=b->stop_event=lib_win32_create_event_a(LIB_NULL,LIB_WIN32_TRUE,LIB_WIN32_FALSE,LIB_NULL); lib_test_assert(stop);
     for (lib_u32 n=1022;n<=1024;++n) {

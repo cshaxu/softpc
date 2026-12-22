@@ -33,13 +33,12 @@ static lib_status create_monitor(lib_console **out)
     if (creation_failure == 2u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
     return lib_console_create(out);
 }
-static lib_status bind_monitor_sink(lib_console *console, lib_console_event_sink sink,
+static void bind_monitor_sink(lib_console *console, lib_console_event_sink sink,
     void *context)
 {
-    if (creation_failure == 3u && sink != LIB_NULL) return LIB_STATUS_IO_ERROR;
-    lib_status status = lib_console_set_event_sink(console, sink, context);
-    if (status == LIB_STATUS_OK) { monitor_sink = sink; monitor_context = context; }
-    return status;
+    lib_console_set_event_sink(console, sink, context);
+    monitor_sink = sink;
+    monitor_context = context;
 }
 static void release_monitor(lib_console *console)
 { if (console != LIB_NULL) ++released_monitors; lib_console_release(console); }
@@ -193,7 +192,7 @@ lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *e
 }
 lib_status console_broker_create(console_broker **out,
     lib_console *initial, console_broker_mode mode)
-{ if (creation_failure == 4u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
+{ if (creation_failure == 3u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
   lib_test_assert(mode == CONSOLE_BROKER_COOKED_LINES); broker_fake.current = initial;
   *out = &broker_fake; return LIB_STATUS_OK; }
 lib_status console_broker_replace(console_broker *broker,
@@ -296,7 +295,7 @@ int main(void)
     options.keep_mouse_capture_on_unfocus = LIB_TRUE;
     options.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     options.graphics_console_status_text = "Window active\n\nHotkeys\n\n";
-    for (creation_failure = 1u; creation_failure <= 4u; ++creation_failure) {
+    for (creation_failure = 1u; creation_failure <= 3u; ++creation_failure) {
         lib_u32 allocations_before = allocated_objects, releases_before = released_objects;
         lib_u32 monitors_before = released_monitors;
         ui = (emulator_ui *)&options;

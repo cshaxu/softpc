@@ -132,7 +132,7 @@ static void check_retirement(lib_i32 fault)
     options.failure_sink = retirement_failure;
     lib_test_assert(kvm_console_create(&console, &options) == LIB_STATUS_OK);
     delivery.console = lib_console_retain(kvm_console_get_console(console));
-    lib_test_assert(lib_console_bind_generation(delivery.console, 1u) == LIB_STATUS_OK);
+    lib_console_set_generation(delivery.console, 1u);
     delivery.done = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     destroy.console = console;
     destroy.done = probe.destroyed;
@@ -180,8 +180,10 @@ static void check_retirement(lib_i32 fault)
 
 static lib_win32_handle write_called;
 static lib_status write_result;
-static lib_status failing_frame(void *context, const lib_console_text_frame *frame)
+static lib_status failing_frame(void *context,
+    lib_console *source, lib_u32 generation, const lib_console_text_frame *frame)
 {
+    lib_test_assert(source && generation);
     (void)context; (void)frame;
     lib_win32_set_event(write_called);
     return write_result;
@@ -199,15 +201,15 @@ static void check_io_failure(lib_i32 reader, lib_status output_status)
     options.failure_sink = retirement_failure; options.failure_context = &probe;
     lib_test_assert(kvm_console_create(&console, &options) == LIB_STATUS_OK);
     lib_console *logical = kvm_console_get_console(console);
-    lib_test_assert(lib_console_bind_generation(logical, 1u) == LIB_STATUS_OK);
+    lib_console_set_generation(logical, 1u);
     if (reader) {
         lib_console_event event = { 0 };
         event.kind = LIB_CONSOLE_EVENT_IO_FAILURE; event.binding_generation = 1u;
         lib_test_assert(lib_console_deliver_event(logical, &event) == LIB_STATUS_OK);
     } else {
         write_result = output_status;
-        const lib_console_output_binding output = { LIB_NULL, failing_frame, LIB_NULL };
-        lib_test_assert(lib_console_set_output_binding(logical, &output) == LIB_STATUS_OK);
+        const lib_console_output_binding output = { LIB_NULL, failing_frame, LIB_NULL, 1u };
+        lib_console_set_output_binding(logical, &output);
         lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u) == LIB_STATUS_OK);
         lib_test_assert(test_console_frame(console, frames, &frame) == LIB_STATUS_OK);
         lib_test_assert(lib_win32_wait_for_single_object(write_called, 5000u) == LIB_WIN32_WAIT_OBJECT_0);
@@ -226,8 +228,10 @@ static char last_frame_text;
 static lib_i32 stop_after_publication;
 static kvm_console *publishing_console;
 static kvm_console_text_frame next_frame;
-static lib_status activation_frame(void *opaque, const lib_console_text_frame *frame)
+static lib_status activation_frame(void *opaque,
+    lib_console *source, lib_u32 generation, const lib_console_text_frame *frame)
 {
+    lib_test_assert(source && generation);
     (void)opaque;
     ++frame_writes;
     last_frame_text=(char)frame->text[0];
@@ -260,9 +264,9 @@ static void check_activation_frame(void)
     options.failure_sink=retirement_failure; options.failure_context=&probe;
     lib_test_assert(kvm_console_create(&c,&options)==0); idle_frame();
     lib_console *logical=kvm_console_get_console(c);
-    lib_test_assert(lib_console_bind_generation(logical,1)==0);
-    const lib_console_output_binding output = { LIB_NULL, activation_frame, LIB_NULL };
-    lib_test_assert(lib_console_set_output_binding(logical, &output) == LIB_STATUS_OK);
+    lib_console_set_generation(logical,1);
+    const lib_console_output_binding output = { LIB_NULL, activation_frame, LIB_NULL, 1u };
+    lib_console_set_output_binding(logical, &output);
     activated.kind=LIB_CONSOLE_EVENT_ACTIVATED; activated.binding_generation=1;
     lib_test_assert(lib_console_deliver_event(logical,&activated)==0); idle_frame();
     lib_test_assert(frame_writes==0); /* Empty activation never invents output. */
@@ -342,7 +346,7 @@ static void check_input_reset(void)
     lib_test_assert(kvm_hotkey_registry_register(&options.hotkeys,'P',3,"CAP")==0);
     lib_test_assert(kvm_console_create(&c,&options)==0);
     lib_console *logical=kvm_console_get_console(c);
-    lib_test_assert(lib_console_bind_generation(logical,1)==0);
+    lib_console_set_generation(logical,1);
     e.value.raw_key=(base_key_input){ .key=BASE_KEY_CONTROL, .scan_code=0x1d, .pressed=LIB_TRUE, .modifiers=1 };
     lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==0);
     /* Invalid scalar input is rejected here; UTF-16 buffering/reset is tested
@@ -353,7 +357,7 @@ static void check_input_reset(void)
     e.value.raw_mouse=(lib_console_raw_mouse){ .column=1, .row=1 };
     lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==1);
     lib_test_assert(test_console_frame(c, frames,&frame)==0); /* No output sink: pending. */
-    lib_test_assert(lib_console_bind_generation(logical,2)==0);
+    lib_console_set_generation(logical,2);
     e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
     lib_test_assert(lib_console_deliver_event(logical,&e)==LIB_STATUS_OK);
     lib_test_assert(c->base.hotkey_matcher.held_count==1);
@@ -420,8 +424,10 @@ static void check_invalid_control(void)
     lib_win32_close_handle(probe.retired);
 }
 
-static lib_status capture_characters(void *opaque, const lib_console_text_frame *frame)
+static lib_status capture_characters(void *opaque,
+    lib_console *source, lib_u32 generation, const lib_console_text_frame *frame)
 {
+    lib_test_assert(source && generation);
     lib_console_text_frame *captured = opaque;
     lib_u16 *text = captured->text;
     lib_u8 *foreground = captured->foreground, *background = captured->background,
@@ -456,9 +462,9 @@ static void check_character_banks(void)
         .background=background, .underline=underline};
     lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
     frame.base.text_columns=2u; frame.base.text_rows=1u;
-    lib_console_output_binding binding = { LIB_NULL, capture_characters, &captured };
+    lib_console_output_binding binding = { LIB_NULL, capture_characters, &captured, 1u };
     lib_test_assert(lib_console_create(&console.logical_console) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_set_output_binding(console.logical_console, &binding) == LIB_STATUS_OK);
+    lib_console_set_output_binding(console.logical_console, &binding);
     frame.base.cells[0].glyph_index = frame.base.cells[1].glyph_index = 65;
     frame.base.cells[1].foreground = 8;
     frame.characters->primary[65] = 0x263a;

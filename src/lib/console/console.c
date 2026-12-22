@@ -70,26 +70,22 @@ void lib_console_release(lib_console *console)
     }
 }
 
-lib_status lib_console_set_event_sink(lib_console *console,
+void lib_console_set_event_sink(lib_console *console,
     lib_console_event_sink sink, void *context)
 {
-    if (console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(console->event_gate);
     console->event_sink = sink;
     console->event_context = context;
     base_sync_mutex_unlock(console->event_gate);
-    return LIB_STATUS_OK;
 }
 
-lib_status lib_console_set_output_binding(lib_console *console,
+void lib_console_set_output_binding(lib_console *console,
     const lib_console_output_binding *binding)
 {
     const lib_console_output_binding empty = { 0 };
-    if (console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(console->output_lock);
     console->output = binding != LIB_NULL ? *binding : empty;
     base_sync_mutex_unlock(console->output_lock);
-    return LIB_STATUS_OK;
 }
 
 lib_status lib_console_deliver_event(lib_console *console,
@@ -110,18 +106,10 @@ lib_status lib_console_deliver_event(lib_console *console,
     return status;
 }
 
-lib_status lib_console_bind_generation(lib_console *console,
-    lib_u32 generation)
+void lib_console_set_generation(lib_console *console, lib_u32 generation)
 {
-    if (console == LIB_NULL || generation == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    lib_atomic_u32_store_explicit(&console->binding_generation, generation, LIB_MEMORY_ORDER_RELEASE);
-    return LIB_STATUS_OK;
-}
-
-void lib_console_invalidate_binding(lib_console *console)
-{
-    if (console == LIB_NULL) return;
-    lib_atomic_u32_store_explicit(&console->binding_generation, 0u, LIB_MEMORY_ORDER_RELEASE);
+    lib_atomic_u32_store_explicit(&console->binding_generation, generation,
+        LIB_MEMORY_ORDER_RELEASE);
 }
 
 lib_status lib_console_write_text(lib_console *console,
@@ -134,7 +122,8 @@ lib_status lib_console_write_text(lib_console *console,
 
     base_sync_mutex_lock(console->output_lock);
     status = console->output.text == LIB_NULL ? LIB_STATUS_OK :
-        console->output.text(console->output.context, text, length);
+        console->output.text(console->output.context, console, console->output.generation,
+            text, length);
     base_sync_mutex_unlock(console->output_lock);
     return status;
 }
@@ -167,7 +156,8 @@ lib_status lib_console_write_text_frame(lib_console *console,
     }
     base_sync_mutex_lock(console->output_lock);
     status = console->output.frame == LIB_NULL ? LIB_STATUS_OK :
-        console->output.frame(console->output.context, frame);
+        console->output.frame(console->output.context, console, console->output.generation,
+            frame);
     base_sync_mutex_unlock(console->output_lock);
     return status;
 }

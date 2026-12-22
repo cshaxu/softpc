@@ -95,12 +95,9 @@ static lib_status console_broker_prepare_output(console_broker_backend *backend,
 }
 
 lib_status console_broker_backend_prepare(console_broker_backend *backend,
-    lib_console *console, console_broker_mode mode)
+    console_broker_mode mode)
 {
     lib_win32_dword ignored;
-    if (backend == LIB_NULL || console == LIB_NULL ||
-        (mode != CONSOLE_BROKER_RAW_EVENTS && mode != CONSOLE_BROKER_COOKED_LINES))
-        return LIB_STATUS_INVALID_ARGUMENT;
     if (backend->input == LIB_WIN32_INVALID_HANDLE_VALUE ||
         backend->output == LIB_WIN32_INVALID_HANDLE_VALUE ||
         !lib_win32_get_console_mode(backend->input, &ignored)) return LIB_STATUS_IO_ERROR;
@@ -115,7 +112,6 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
     lib_win32_dword configured;
     lib_win32_handle output;
     lib_status status;
-    if (backend == LIB_NULL || console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = console_broker_prepare_output(backend, mode);
     if (status != LIB_STATUS_OK) return status;
     output = mode == CONSOLE_BROKER_RAW_EVENTS ? backend->raw_output : backend->cooked_output;
@@ -172,7 +168,6 @@ lib_status console_broker_backend_deactivate(console_broker_backend *backend,
 {
     lib_status status;
 
-    if (backend == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = console_broker_retire_reader(backend);
     /* The retired reader was the sole owner of input.  Discard its cancelled
        read fragment and any synthetic wake before a replacement reader can

@@ -177,6 +177,6 @@ void kvm_console_run(kvm_console *console, base_sync_event *stop)
     /* Detach waits for any in-flight callback on every exit, including a
      * failed wake. Retirement is the final input fact from this source. */
     lib_atomic_i32_store_explicit(&console->base.stopping, 1, LIB_MEMORY_ORDER_RELEASE);
-    (void)lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
+    lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
     kvm_component_retire(&console->base, LIB_STATUS_OK);
 }

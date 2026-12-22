@@ -41,18 +41,17 @@ int main(void)
     lib_console_event event = { 0 };
 
     lib_test_assert(lib_console_create(&probe.console) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_bind_generation(probe.console, 1u) == LIB_STATUS_OK);
+    lib_console_set_generation(probe.console, 1u);
     probe.entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     probe.detaching = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     probe.detached = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     lib_test_assert(probe.entered && probe.detaching && probe.detached);
-    lib_test_assert(lib_console_set_event_sink(probe.console, gate_sink, &probe) ==
-        LIB_STATUS_OK);
+    lib_console_set_event_sink(probe.console, gate_sink, &probe);
     delivery_thread = lib_win32_create_thread(LIB_NULL, 0u, gate_deliver, &probe, 0u, LIB_NULL);
     lib_test_assert(delivery_thread != LIB_NULL);
     lib_test_assert(lib_win32_wait_for_single_object(probe.entered, 5000) == LIB_WIN32_WAIT_OBJECT_0);
     lib_win32_set_event(probe.detaching);
-    lib_test_assert(lib_console_set_event_sink(probe.console, LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
+    lib_console_set_event_sink(probe.console, LIB_NULL, LIB_NULL);
     lib_win32_set_event(probe.detached);
     lib_test_assert(lib_win32_wait_for_single_object(delivery_thread, 5000) == LIB_WIN32_WAIT_OBJECT_0);
     event.kind = LIB_CONSOLE_EVENT_RAW_KEY;

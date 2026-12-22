@@ -93,9 +93,9 @@ typedef void (*lib_console_event_sink)(void *context,
 lib_status lib_console_create(lib_console **out_console);
 lib_console *lib_console_retain(lib_console *console);
 /* Reference release is private ownership bookkeeping.  It never creates a
- * caller-visible half-Console; binding and I/O operations carry statuses. */
+ * caller-visible half-Console. Sink setters require a live Console. */
 void lib_console_release(lib_console *console);
-lib_status lib_console_set_event_sink(lib_console *console,
+void lib_console_set_event_sink(lib_console *console,
     lib_console_event_sink sink, void *context);
 /* Each write is a complete UTF-8 sequence, length in bytes; malformed input
  * returns INVALID_ARGUMENT before output. Native I/O failure may have emitted

@@ -25,9 +25,8 @@ static const lib_console_text_frame output_frame = { .columns = 80u, .rows = 25u
     .foreground = foreground, .background = background, .underline = underline };
 static lib_i32 console_broker_fail_next_prepare;
 static lib_i32 console_broker_fail_next_retirement;
-static lib_i32 console_broker_fail_next_reset;
 static lib_i32 console_broker_prepare_saw_active;
-static lib_bool fail_cancel, fail_notification;
+static lib_bool fail_cancel;
 static lib_u32 activations;
 static lib_u32 deactivations, disposals;
 static lib_u32 input_resets, retirement_resets, activation_attempts;
@@ -64,7 +63,7 @@ lib_status console_broker_backend_destroy(console_broker_backend *native_console
 }
 
 lib_status console_broker_backend_prepare(console_broker_backend *native_console,
-    lib_console *console, console_broker_mode mode)
+    console_broker_mode mode)
 {
     if (native_console != LIB_NULL && native_console->active != LIB_NULL)
         console_broker_prepare_saw_active = 1;
@@ -72,7 +71,7 @@ lib_status console_broker_backend_prepare(console_broker_backend *native_console
         console_broker_fail_next_prepare = 0;
         return LIB_STATUS_IO_ERROR;
     }
-    return native_console == LIB_NULL || console == LIB_NULL ||
+    return native_console == LIB_NULL ||
         (mode != CONSOLE_BROKER_RAW_EVENTS && mode != CONSOLE_BROKER_COOKED_LINES) ?
         LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK;
 }
@@ -136,20 +135,22 @@ lib_status console_broker_backend_cancel_cooked_line(console_broker_backend *nat
 }
 void console_broker_backend_unlock_output(console_broker_backend *native_console)
 { (void)native_console; }
-lib_status console_broker_backend_write_bound(console_broker_backend *native_console,
+lib_status console_broker_backend_write_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation, const char *text,
     lib_size length)
 {
+    console_broker_backend *native_console = context;
     (void)text;
     return native_console->active != expected_console ||
         native_console->generation != expected_generation || length == 0u ?
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-lib_status console_broker_backend_write_text_frame_bound(console_broker_backend *native_console,
+lib_status console_broker_backend_write_text_frame_bound(void *context,
     lib_console *expected_console, lib_u32 expected_generation,
     const lib_console_text_frame *frame)
 {
+    console_broker_backend *native_console = context;
     return native_console->active != expected_console ||
         native_console->generation != expected_generation || frame == LIB_NULL ?
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
@@ -200,14 +201,14 @@ static lib_win32_handle cleanup_entered, cleanup_release, replacement_attempted;
 static lib_console *cleanup_console;
 static lib_win32_long challenger;
 static lib_win32_long transaction_held;
-static lib_status tracked_output_binding(lib_console *console,
+static void tracked_output_binding(lib_console *console,
     const lib_console_output_binding *binding)
 {
     if (console == cleanup_console && binding == LIB_NULL) {
         lib_win32_set_event(cleanup_entered);
         lib_test_assert(lib_win32_wait_for_single_object(cleanup_release, 5000) == LIB_WIN32_WAIT_OBJECT_0);
     }
-    return lib_console_set_output_binding(console, binding);
+    lib_console_set_output_binding(console, binding);
 }
 #include "lib/base/sync_interface.h"
 static void tracked_lock(base_sync_mutex *mutex)
@@ -232,10 +233,6 @@ static lib_status tracked_delivery(lib_console *console, const lib_console_event
 {
     if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) {
         lib_test_assert(test_backend->active == LIB_NULL); /* Old reader already quiesced. */
-        if (console_broker_fail_next_reset) {
-            console_broker_fail_next_reset = 0;
-            return LIB_STATUS_IO_ERROR;
-        }
         reset_console = console;
         reset_generation = event->binding_generation;
         if (test_backend->generation != 0u &&
@@ -243,7 +240,6 @@ static lib_status tracked_delivery(lib_console *console, const lib_console_event
             ++retirement_resets;
         else ++input_resets;
     }
-    if (fail_notification && event->kind == LIB_CONSOLE_EVENT_ACTIVATED) return LIB_STATUS_IO_ERROR;
     return lib_console_deliver_event(console, event);
 }
 #define lib_console_deliver_event tracked_delivery
@@ -308,11 +304,7 @@ int main(void)
     lib_test_assert(console_broker_create(&broker, first, CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_IO_ERROR);
     lib_test_assert(!broker && deactivations == 2 && disposals == 2);
     lib_test_assert(lib_console_write_text(first,"x",1)==LIB_STATUS_OK);
-    lib_test_assert(lib_console_set_event_sink(first, activated_sink, LIB_NULL) == LIB_STATUS_OK);
-    fail_notification = LIB_TRUE;
-    lib_test_assert(console_broker_create(&broker, first, CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(!broker && deactivations == 3 && disposals == 3);
-    fail_notification = LIB_FALSE;
+    lib_console_set_event_sink(first, activated_sink, LIB_NULL);
     lib_test_assert(console_broker_create(&broker, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_OK);
     lib_test_assert(activations == 1);
@@ -336,7 +328,7 @@ int main(void)
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_IO_ERROR);
     lib_test_assert(broker->backend->active == first && !broker->backend->cooked_request);
     lib_test_assert(activations == 3);
-    lib_test_assert(lib_console_set_event_sink(first, LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
+    lib_console_set_event_sink(first, LIB_NULL, LIB_NULL);
     lib_test_assert(console_broker_create(&second_broker, second,
         CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(second_broker == LIB_NULL);
@@ -349,19 +341,15 @@ int main(void)
     lib_test_assert(lib_console_write_text_frame(first, &output_frame) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
-    /* Retirement and old-input reset failures share the fail-closed path. */
+    /* Failed retirement must not start the next reader. */
     lib_u32 resets_before_failure;
-    for (lib_u32 failure = 0u; failure < 2u; ++failure) {
-        if (failure != 0u)
-            lib_test_assert(console_broker_create(&broker, second,
-                CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_OK);
-        console_broker_fail_next_retirement = failure == 0u;
-        console_broker_fail_next_reset = failure != 0u;
+    {
+        console_broker_fail_next_retirement = 1;
         resets_before_failure = input_resets;
         lib_u32 attempts_before_failure = activation_attempts;
         lib_test_assert(console_broker_replace(broker, second, first,
             CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_IO_ERROR);
-        lib_test_assert(!console_broker_fail_next_retirement && !console_broker_fail_next_reset);
+        lib_test_assert(!console_broker_fail_next_retirement);
         lib_test_assert(activation_attempts == attempts_before_failure);
         lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
         lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
@@ -430,8 +418,7 @@ int main(void)
        committed while the old reader's callback remains in flight. */
     lib_test_assert(console_broker_create(&broker, first,
         CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_set_event_sink(first, console_broker_blocking_sink, LIB_NULL) ==
-        LIB_STATUS_OK);
+    lib_console_set_event_sink(first, console_broker_blocking_sink, LIB_NULL);
     console_broker_callback_entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     console_broker_callback_release = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     retiring = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);

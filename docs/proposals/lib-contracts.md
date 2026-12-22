@@ -211,3 +211,9 @@ callers and fixtures to build in the same revision. Keep builds standalone.
 Stage 3 removes the clock forwarding header and uses direct platform exports for pure operations. Retain the common wait contract including cancellation priority, 63 events and failure propagation. The cancellation-only wrapper had no product consumers. Both provider doubles and Machine exercise the common operation. Writable output and decoder lifetime belong to callers. Preserve Types renaming and CRT injection. Direct event indexing versus existing arrays at 180000 waits per case, eight alternating runs, median ns 836.71 to 850.69, 931.66 to 938.63, 952.36 to 934.87 and 901.55 to 968.47 with equal sums. Reject this alternative.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.166, 'build': 62.963, 'rebuild': 1.941, 'publish': 1.226, 'tests': 30.733}. SHA-256 99a9b00a6c36bd12cdbe8418b22624cccaf8d4346fd8ed95e380257dde64e4c7.
+
+## P3 — Give Console bindings independent output identity
+
+Stages 4 and 5 pass the source and bound generation directly through the existing output gate. Broker owns native I/O and rollback. Valid object setters cannot fail. Replace synthetic setter failures with reader and worker failures. Isolated 12 entries passed, eight cancellation/shutdown fault processes returned the specified 6. Replacement output 3 with input 1 proves independent binding identity. Retain text conversion because bank, underline, native attributes and previous-frame comparison have distinct semantics. No ownership edge back from Console to Broker. Production -128 lines and tests +2.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.45, 'build': 12.373, 'rebuild': 2.123, 'publish': 1.339, 'tests': 28.329}. SHA-256 26c0d107e27b753f305ab682096f47a3a5da538545a6a78ef83976f8c6a7bcf7.
