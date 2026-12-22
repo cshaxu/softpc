@@ -159,4 +159,16 @@ candidate if semantics or measured performance regress.
   complexity and line counts. Preserve all behavior and document the
   selected semantics. Recheck both shared consumers before handoff.
 
-These are proposals only. No implementation has been admitted.
+The owner approved this sequence after P1, subject to the measurement and correctness gates.
+
+## P2 Cover Console line, frame and sink boundaries
+
+Extend the existing public test only. Both line kinds cover 1023/1024
+bytes and an unknown kind is rejected. Check padded stride, visible
+underline despite reuse, callback failure and recovery, and partial
+binding counts. No new executable or production path. Preserve the
+owner's removal of display=window verbatim. The first publication left
+a committed journal while PID 7548 held the old image. With permission
+closed that instance, recovered the transaction and repeated qualification.
+Full from Lib, run-31540-26847, passed 20 gates, 193 units and
+19 integrations in 35.435 s including both publications.

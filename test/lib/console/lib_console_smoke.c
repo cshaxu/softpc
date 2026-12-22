@@ -14,6 +14,8 @@ typedef struct console_probe {
     char output[32];
     lib_size output_length;
     lib_u32 frames;
+    lib_status frame_status;
+    lib_u32 columns;
 } console_probe;
 
 static void console_probe_event(void *context, const lib_console_event *event)
@@ -38,17 +40,17 @@ static lib_status console_probe_frame(void *context,
     const lib_console_text_frame *frame)
 {
     console_probe *probe = (console_probe *)context;
-    lib_test_assert(frame->columns == 80u && frame->rows == 25u);
+    lib_test_assert(frame->columns == probe->columns && frame->stride == 80u && frame->rows == 25u);
     ++probe->frames;
-    return LIB_STATUS_OK;
+    return probe->frame_status;
 }
 
 int main(void)
 {
     lib_console *console = LIB_NULL;
-    console_probe probe = { 0 };
+    console_probe probe = { .columns = 80u };
     lib_console_event event = { 0 };
-    console_probe next = { 0 };
+    console_probe next = { .columns = 80u };
     lib_u16 text[2000] = {0};
     lib_u8 foreground[2000] = {0}, background[2000] = {0}, underline[2000] = {0};
     lib_console_text_frame frame = { .columns = 80u, .rows = 25u, .stride = 80u,
@@ -87,12 +89,24 @@ int main(void)
     event.binding_generation = 8u;
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);
     lib_test_assert(probe.events == 2u);
-    event.kind = LIB_CONSOLE_EVENT_COOKED_LINE;
     lib_test_assert(LIB_CONSOLE_LINE_CAPACITY == 1024u);
-    event.value.line.length = LIB_CONSOLE_LINE_CAPACITY;
+    event.kind = (lib_console_event_kind)-1;
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_INVALID_ARGUMENT);
+    for (lib_u32 i = 0; i < 2; ++i) {
+        event.kind = i ? LIB_CONSOLE_EVENT_REJECTED_LINE : LIB_CONSOLE_EVENT_COOKED_LINE;
+        event.value.line.length = 1023u;
+        lib_memory_set(event.value.line.text, 'a', 1023u);
+        event.value.line.text[1023] = '\0';
+        lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);
+        lib_test_assert(probe.event.kind == event.kind && probe.event.value.line.length == 1023u);
+        event.value.line.length = 1024u;
+        lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_INVALID_ARGUMENT);
+    }
+    lib_test_assert(probe.events == 4u);
     lib_test_assert(lib_console_set_output_binding(LIB_NULL, &binding) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_console_set_output_binding(console, &binding) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text(console, event.value.line.text, 1023u) ==
+        LIB_STATUS_LIMIT_EXCEEDED);
     binding.context = &next; /* Console owns a copy, not this descriptor. */
     lib_test_assert(lib_console_write_text(console, "hello", 5u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text(console, "\xf0\x9f\x8e\xb5", 4u) == LIB_STATUS_OK);
@@ -115,6 +129,11 @@ int main(void)
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(probe.frames == 1u);
     frame.text[1999] = 0u;
+    frame.cells_unchanged = LIB_TRUE;
+    underline[1999] = 2u;
+    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
+    underline[1999] = 0u;
+    frame.cells_unchanged = LIB_FALSE;
     for (lib_u32 field = 0; field < 2; ++field) {
         lib_u8 *value = field == 0 ? &frame.foreground[1999] : &frame.background[1999];
         *value = 16;
@@ -132,15 +151,24 @@ int main(void)
     lib_test_assert(lib_console_set_output_binding(console, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
+    lib_test_assert(next.frames == 1u && next.output_length == 4u);
     binding.text = LIB_NULL;
     lib_test_assert(lib_console_set_output_binding(console, &binding) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
+    lib_test_assert(next.frames == 2u && next.output_length == 4u);
+    next.columns = frame.columns = 79u;
+    text[79] = 0xd800u; /* Padding, outside the visible columns. */
+    next.frame_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_IO_ERROR);
+    next.frame_status = LIB_STATUS_OK;
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
     binding.text = console_probe_output;
     binding.frame = LIB_NULL;
     lib_test_assert(lib_console_set_output_binding(console, &binding) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
+    lib_test_assert(next.frames == 4u && next.output_length == 1u);
     lib_test_assert(lib_console_set_event_sink(console, LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(lib_console_deliver_event(console, &probe.event) == LIB_STATUS_INVALID_STATE);
     lib_console_release(console);
