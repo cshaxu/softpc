@@ -88,3 +88,7 @@ Kept one wait path. Windows x86 QPC zero-timeout probe, warm-up then twelve rota
 ## P8 Executable directory
 
 SoftPC Product and NXVM startup, MyNES and MyRaidenII consume the public API. No external NTVDM64 production consumer found. Keep staging so failed calls never modify output. Convert once into the existing staging buffer on success, use the returned byte length to locate the directory and query required size only to classify failure. Preserve full path capacity and extended UNC roots. Win32 x86 GCC O3, one warm pair then nine alternating pairs of 100,000 public calls at 1024 bytes, median 478.4 to 363.0 ns, ranges 461.9–504.4 and 352.1–401.8 ns. This is a startup microbenchmark. Directory parser peak CC 23 to 11. Single root, extended drive subdirectory and missing separator regressions added.
+
+## P9 Shared character oracles
+
+Run the existing Win32 character and repeat sequence as a single Base fixture from both decoder tests after their own native transitions. Retain Linux ASCII and pair semantics in the shared cases. Keep Windows physical scan, layout and unmapped combined records in their native fixtures. Restrict fixture ownership to the two decoder tests and keep the original executable inventory. Keep platform-specific mutex, clock, process and digest tests where native failure behavior or real execution differs. The additional AB/BA 72-round P7 comparison measured 802.4 to 735.1 ns cancellation and 814.6 to 731.1 ns one-event polling, with no consistent multi-event win. This does not justify a second production wait path.
