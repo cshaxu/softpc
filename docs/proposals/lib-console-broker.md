@@ -220,3 +220,9 @@ is claimed in this audit.
 The competing thread now reaches retirement before the nonblocking check. Actual thread handles replace completion events. All waits bounded. Isolated x86 passed 20/20. Removing terminal cancellation or releasing the transaction before cleanup failed the corresponding assertions. Stale requests and successful recreation remain covered.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.162, 'build': 3.788, 'rebuild': 2.051, 'publish': 1.384, 'tests': 32.066}. SHA-256 0b68b4c179197645732ae601bb35a621f959b8e3bfcef3c3c3422f746f879e06.
+
+## P3 — Preserve raw clearing coverage across console handover
+
+A retained raw buffer outlives frame validity. Old x86 display test with the new raw-to-raw shrink assertion aborted (3221226505), fixed passed. Native 80x50 via cooked to 40x25 left (79,24) dirty before the fix. Search coverage_ and previous_ in Win32 output and activation found only the activation reset discarding the tail. Keep existing host shrink clamping, retry coverage and full invalidation. Only KVM Console submits production frames.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.892, 'build': 5.324, 'rebuild': 2.107, 'publish': 1.374, 'tests': 30.432}. SHA-256 0184b0efa6a98f674729eb7de2e8eb0d288081643513b1deb2bf601b305c729d.

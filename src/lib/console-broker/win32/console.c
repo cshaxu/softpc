@@ -172,8 +172,6 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
         sizeof(backend->previous_palette));
     backend->previous_columns = 0u;
     backend->previous_rows = 0u;
-    backend->coverage_rows = 0u;
-    backend->coverage_columns = 0u;
     /* Normal cooked activation is not a line request. Rollback alone may
      * restore the unfinished request captured after the old reader joined. */
     if (mode == CONSOLE_BROKER_RAW_EVENTS || restore_cooked_request) {

@@ -492,6 +492,18 @@ void test_display_setup(void)
     lib_test_assert(console_broker_replace(broker, raw, other, CONSOLE_BROKER_RAW_EVENTS) == 0);
     snapshot(&raw_display);
     lib_test_assert(raw_display.cells[0].Char.UnicodeChar == '#');
+    /* The last frame is invalid after handoff, but the raw buffer still
+     * owns its previous rectangle. Clear any retained rows and columns. */
+    lib_i16 old_columns = (lib_i16)frame.columns, old_rows = (lib_i16)frame.rows;
+    frame.columns = frame.rows = 1;
+    frame.cursor_column = 0;
+    frame.cursor_row = 0;
+    lib_test_assert(lib_console_write_text_frame(other, &frame) == 0);
+    snapshot(&raw_display);
+    for (lib_i16 y = 0; y < raw_display.rows && y < old_rows; ++y)
+        for (lib_i16 x = 0; x < raw_display.columns && x < old_columns; ++x)
+            lib_test_assert(raw_display.cells[y * raw_display.columns + x].Char.UnicodeChar ==
+                (x == 0 && y == 0 ? '#' : ' '));
     /* Closing while raw is active must restore the stream buffer as well. */
     lib_test_assert(console_broker_destroy(broker) == 0);
     expect_display(&after);
