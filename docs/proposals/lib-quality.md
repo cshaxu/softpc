@@ -1,6 +1,6 @@
 # Lib control transaction simplification
 
-Branch-local S55 P1 and P2 after [S54](../history/M9-T106-S54-library.md).
+Branch-local S55 P1 through P3 after [S54](../history/M9-T106-S54-library.md).
 Read both peers' src call sites with rg for lib_audio_pcm_stream_,
 console_broker_ and kvm_window_. Recheck Windows test.cmd full --from lib
 including the complete consumer chain. No external publication or push.
@@ -42,3 +42,9 @@ Win32 function comparison ignoring private linkage found 33 unchanged Broker bod
 Three compile stops before tests identified missing Win32 text, color and invalid handle declarations. Added direct includes to their users. Final Windows run passed without any assertion or timeout changes.
 
 Windows test.cmd full from lib through App at 43bd8758 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.801,"build":5.655,"tests":25.021}. Built executable SHA-256 6843ca1985c5db2c8636ea5b858ed9ed602f11ee53ab9df89218e3b01ffad17b. Tracked source and test additions/deletions including manifests {"src":[933,903],"test":[14,10]}. Local only per owner. No release or push.
+
+## S55 P3 message ownership
+
+All 32 case labels preserved. Input, timers, paint and mailbox dispatch remain direct. Native management handles sizing, zoom and lifecycle. Focus loss shares release then reset. WM_INPUT still reaches native cleanup. Fixed tests unchanged. Added three Adaptive default processing checks to the sizing probe. No new test process or API. Estimated branch complexity 55 to 30 for the callback, 26 for management and 1 for focus loss. Total decision count unchanged. Production adds 12 lines. No runtime gain inferred.
+
+Local Windows test.cmd full from lib at 87769ef7 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":2.756,"build":10.883,"tests":28.179}. Built executable SHA-256 e24a4f186c282794c726be198880ae05139de291827d129c5a8829bad8fbfb39. No release or push.

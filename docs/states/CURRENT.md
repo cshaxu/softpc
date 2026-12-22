@@ -12,7 +12,7 @@ remains with its owner.
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner authorized peer shared component maintenance and independent execution in this worktree. |
-| Objective | Reduce repeated Lib control transactions across PCM, Console Broker and Window. P2 separates native reader, output, geometry and presentation responsibilities. Keep caller and transport contracts unchanged. |
+| Objective | Reduce repeated Lib control transactions across PCM, Console Broker and Window. P2 separates native reader, output, geometry and presentation responsibilities. P3 isolates native window management from input and frame delivery. Keep caller and transport contracts unchanged. |
 | Non-goals | No main checkout edits, guest drivers, platform expansion, XP mirror changes or T closure. |
 | Reference Baseline | 56550fe4, S54 local Windows qualification |
 | Candidate Proposal | [Library quality](../proposals/lib-quality.md). |

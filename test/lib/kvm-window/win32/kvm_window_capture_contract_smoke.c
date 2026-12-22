@@ -454,6 +454,16 @@ static void check_sizing_policy(void)
     outer=(lib_win32_rect){-8,-8,648,431};
     lib_win32_rect preserved=outer;
     lib_u32 defaults=default_messages;
+    c.policy=KVM_WINDOW_CONTENT_ADAPTIVE;
+    win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
+    lib_test_assert(default_messages==defaults+1u);
+    win32_window_proc(w,LIB_WIN32_WM_SYSCOMMAND,LIB_WIN32_SC_MAXIMIZE,0);
+    lib_test_assert(default_messages==defaults+2u);
+    win32_window_proc(w,LIB_WIN32_WM_SIZING,LIB_WIN32_WMSZ_BOTTOMRIGHT,(lib_win32_lparam)&outer);
+    lib_test_assert(default_messages==defaults+3u && !c.geometry.sizing &&
+        lib_memory_compare(&outer,&preserved,sizeof(outer))==0);
+    defaults=default_messages;
+    c.policy=KVM_WINDOW_CONTENT_FIXED;
     win32_window_proc(w,LIB_WIN32_WM_SIZING,9,(lib_win32_lparam)&outer);
     lib_test_assert(default_messages==defaults+1u &&
         outer.left==preserved.left && outer.top==preserved.top &&

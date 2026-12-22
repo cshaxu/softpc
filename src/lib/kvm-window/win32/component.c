@@ -406,44 +406,27 @@ static void win32_window_drain_mailboxes(lib_win32_hwnd window, kvm_win32_window
     context->consuming = LIB_FALSE;
 }
 
-static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd window, lib_win32_uint message,
+static void win32_window_lose_focus(kvm_win32_window_context *context)
+{
+    win32_window_release_mouse(context);
+    (void)win32_window_reset_input(context);
+}
+
+static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
+    kvm_win32_window_context *context, lib_win32_uint message,
     lib_win32_wparam wparam, lib_win32_lparam lparam)
 {
-    kvm_win32_window_context *context;
-
-    if (message == LIB_WIN32_WM_NCCREATE) {
-        lib_win32_createstructw *create = (lib_win32_createstructw *)lparam;
-        lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, (lib_win32_long_ptr)create->lpCreateParams);
-        if (win32_window_context(window) != create->lpCreateParams) return LIB_WIN32_FALSE;
-    }
-    context = win32_window_context(window);
-    if (context == LIB_NULL) return lib_win32_def_window_proc_w(window, message, wparam, lparam);
     switch (message) {
     case LIB_WIN32_WM_GETMINMAXINFO:
         /* Manual sizing is not limited by the virtual desktop. */
         ((lib_win32_minmaxinfo *)lparam)->ptMaxTrackSize.x = LIB_INT32_MAX;
         ((lib_win32_minmaxinfo *)lparam)->ptMaxTrackSize.y = LIB_INT32_MAX;
         return 0;
-    case LIB_WIN32_WM_TIMER:
-        if (wparam == WIN32_WINDOW_CURSOR_TIMER) {
-            win32_window_advance_cursor_blink(window, context);
-            return 0;
-        }
-        break;
-    case WIN32_WINDOW_MAILBOX_READY:
-        win32_window_drain_mailboxes(window, context);
-        return 0;
-    case WIN32_WINDOW_MOUSE_READY:
-        win32_window_flush_mouse(context);
-        return 0;
-    case LIB_WIN32_WM_PAINT:
-        win32_window_present(window, context);
-        return 0;
     case LIB_WIN32_WM_DPICHANGED:
         if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE)
             win32_window_report_viewport(window, context);
         break;
-    case LIB_WIN32_WM_SIZE: {
+    case LIB_WIN32_WM_SIZE:
         win32_window_capture_client_size(window, context);
         if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE)
             win32_window_report_viewport(window, context);
@@ -451,7 +434,6 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         win32_window_update_clip(context);
         (void)win32_window_invalidate(window, context, LIB_NULL);
         return 0;
-    }
     case LIB_WIN32_WM_ENTERSIZEMOVE:
         context->geometry.moving = LIB_TRUE;
         context->geometry.sizing = LIB_FALSE;
@@ -462,11 +444,6 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
     case LIB_WIN32_WM_MOVE:
         win32_window_update_clip(context);
         return 0;
-    case LIB_WIN32_WM_CAPTURECHANGED:
-        win32_window_release_mouse(context);
-        return 0;
-    case LIB_WIN32_WM_ERASEBKGND:
-        return 1;
     case LIB_WIN32_WM_NCLBUTTONDBLCLK:
         if (context->policy == KVM_WINDOW_CONTENT_ADAPTIVE) break;
         if (wparam == LIB_WIN32_HTCAPTION) {
@@ -492,6 +469,59 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
             else context->geometry.sizing = LIB_TRUE;
             return LIB_WIN32_TRUE;
         }
+    case LIB_WIN32_WM_KILLFOCUS:
+        win32_window_lose_focus(context);
+        return 0;
+    case LIB_WIN32_WM_ACTIVATEAPP:
+        if (!wparam) win32_window_lose_focus(context);
+        break;
+    case LIB_WIN32_WM_CLOSE: {
+        const kvm_input_event close_event = { .type = KVM_EVENT_WINDOW_CLOSE };
+        win32_window_release_mouse(context);
+        (void)win32_window_emit_normalized(context, &close_event);
+        return 0;
+    }
+    case LIB_WIN32_WM_DESTROY:
+        win32_window_release_mouse(context);
+        lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, 0);
+        return 0;
+    }
+    return lib_win32_def_window_proc_w(window, message, wparam, lparam);
+}
+
+static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd window, lib_win32_uint message,
+    lib_win32_wparam wparam, lib_win32_lparam lparam)
+{
+    kvm_win32_window_context *context;
+
+    if (message == LIB_WIN32_WM_NCCREATE) {
+        lib_win32_createstructw *create = (lib_win32_createstructw *)lparam;
+        lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, (lib_win32_long_ptr)create->lpCreateParams);
+        if (win32_window_context(window) != create->lpCreateParams) return LIB_WIN32_FALSE;
+    }
+    context = win32_window_context(window);
+    if (context == LIB_NULL) return lib_win32_def_window_proc_w(window, message, wparam, lparam);
+    switch (message) {
+    case LIB_WIN32_WM_TIMER:
+        if (wparam == WIN32_WINDOW_CURSOR_TIMER) {
+            win32_window_advance_cursor_blink(window, context);
+            return 0;
+        }
+        break;
+    case WIN32_WINDOW_MAILBOX_READY:
+        win32_window_drain_mailboxes(window, context);
+        return 0;
+    case WIN32_WINDOW_MOUSE_READY:
+        win32_window_flush_mouse(context);
+        return 0;
+    case LIB_WIN32_WM_PAINT:
+        win32_window_present(window, context);
+        return 0;
+    case LIB_WIN32_WM_CAPTURECHANGED:
+        win32_window_release_mouse(context);
+        return 0;
+    case LIB_WIN32_WM_ERASEBKGND:
+        return 1;
     case LIB_WIN32_WM_KEYDOWN:
     case LIB_WIN32_WM_SYSKEYDOWN:
         if (win32_window_accepting_input(context) &&
@@ -543,26 +573,8 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
     case LIB_WIN32_WM_RBUTTONUP:
         win32_window_button(window, context, &context->input_state.right_button, message == LIB_WIN32_WM_RBUTTONDOWN);
         return 0;
-    case LIB_WIN32_WM_KILLFOCUS:
-        win32_window_release_mouse(context);
-        (void)win32_window_reset_input(context);
-        return 0;
-    case LIB_WIN32_WM_ACTIVATEAPP:
-        if (!wparam) {
-            win32_window_release_mouse(context);
-            (void)win32_window_reset_input(context);
-        }
-        break;
-    case LIB_WIN32_WM_CLOSE:
-        { kvm_input_event close_event = { 0 };
-        win32_window_release_mouse(context);
-        close_event.type = KVM_EVENT_WINDOW_CLOSE;
-        (void)win32_window_emit_normalized(context, &close_event); }
-        return 0;
-    case LIB_WIN32_WM_DESTROY:
-        win32_window_release_mouse(context);
-        lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, 0);
-        return 0;
+    default:
+        return win32_window_management(window, context, message, wparam, lparam);
     }
     return lib_win32_def_window_proc_w(window, message, wparam, lparam);
 }
