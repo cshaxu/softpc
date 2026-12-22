@@ -64,3 +64,28 @@ Compared with eb26c0f3. The layout self-test rejects native headers without the 
 First Windows full run 6158-27862 passed all 232, including the layout self-test in 13.56 s under load. Isolated ABBA trials on Windows reduced the standalone layout self-test from 9.310/8.072 s to 5.680/5.494 s. Check retired raw tokens before importing real headers and compare the unique alias count once. Repeat full delivery on the final revision.
 
 Windows full from Lib run 6671-11426 passed {'checks': 20, 'unit': 193, 'integration': 19}. Stage seconds {'configure': 2.043, 'build': 2.489, 'rebuild': 2.32, 'publish': 1.577, 'tests': 24.464}. Both release digests match 4faa86b1b01e5ed30db3a82bee516a9941bece7f06f68965483fb8cb665dd4af. INIs verified unchanged.
+
+## P9 Explicit Atomic dependencies
+
+The owner authorized migration of affected consumers at 982e1684. This supersedes the P4 retention. No outside tree is a build dependency. Importers should add the direct include at consumers before updating the umbrella.
+
+### Rebuild experiment
+
+Used one isolated Windows source tree and the x86 Release Ninja/ccache test preset with eight jobs. Warm each revision, touch only atomic_interface.h without changing bytes, then time two complete incremental builds. Map Ninja object outputs to compile_commands.json. Counts cover scheduled jobs including cache hits. Both trials had the same target sets for each revision. Every post-change output was in the original set.
+
+| Revision | Seconds | Object jobs | Distinct C files | Archives | EXE links |
+| --- | --- | ---: | ---: | ---: | ---: |
+| P8 | 22.660 / 24.838 | 283 | 254 | 20 | 135 |
+| P9 | 10.748 / 9.693 | 45 | 43 | 10 | 89 |
+
+A no-touch control took 2.599 s for the timestamp object and product link. Excluding those always-run targets leaves 282 to 44 object jobs and 134 to 88 EXE links. Excluded warm-ups took 166.987 s for initial setup and 104.377 s for the one-time migration. Two warm samples describe this machine only. No cold-cache or guest speed claim.
+
+### Seven-area review
+
+1. Mean elapsed time fell from 23.749 to 10.221 s. Real Atomic dependencies still propagate to both machine archives.
+2. Runtime decisions, functions and state unchanged. One shared dependency check serves Lib, other shared consumers, tests and App.
+3. Keep both headers independent above scalar.h. No new files, forwarding or configuration variants.
+4. Six production consumers and three tests now explicitly name the header. Production C and header lines net +4 including deletion of the implicit include and separator.
+5. Reviewed direct Atomic symbols across src and test. No reverse dependency, XP edit or new platform binding.
+6. Contract probe rejected P8 and passed P9. Permanent checks cover missing imports, commented imports, memory orders, explicit imports and ignored literals. Retain existing functional coverage.
+7. Reused one isolated build tree. Full delivery from Lib verified both timestamp builds, both publications and unchanged INIs. Run 8986-29870 passed {'checks': 20, 'unit': 193, 'integration': 19}. Seconds {'configure': 2.212, 'build': 79.603, 'rebuild': 2.811, 'publish': 1.573, 'tests': 31.524}. Package SHA-256 aa998c096a75af70426906bd02bc9b9fb7576c847b9c69647827d6280560b13f.

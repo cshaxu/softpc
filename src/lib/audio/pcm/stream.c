@@ -1,4 +1,5 @@
 #include "lib/audio/pcm/stream.h"
+#include "lib/types/atomic_interface.h"
 
 static lib_bool audio_pcm_stream_options_supported(const lib_audio_pcm_stream_options *options)
 {

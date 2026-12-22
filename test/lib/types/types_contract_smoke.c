@@ -1,6 +1,9 @@
+#include "lib/types/types_interface.h"
+#ifdef LIB_ATOMIC_FLAG_INITIALIZER
+#error "Types must not implicitly expose Atomic"
+#endif
 #include "lib/types/atomic_interface.h"
 #include "lib/types/math_interface.h"
-#include "lib/types/types_interface.h"
 
 _Static_assert(sizeof(lib_i8) == 1u, "lib_i8 must remain one byte");
 _Static_assert(sizeof(lib_u8) == 1u, "lib_u8 must remain one byte");

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "platform_probe_interface.h"
+#include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/base/clock_interface.h"
 #include <assert.h>

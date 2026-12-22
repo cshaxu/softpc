@@ -77,8 +77,9 @@ these outcomes; a stale asynchronous delivery is a successful no-op, not a
 public product-specific status.
 
 `types_interface.h` owns pointer conversion, immediate exit, memory, text
-and allocation. It also supplies atomics to existing consumers. Include
-`atomic_interface.h` directly when declaring atomic fields.
+and allocation. Include `atomic_interface.h` directly wherever atomic
+types, operations or memory orders are used. Both headers depend on
+`scalar.h` independently.
 `file_interface.h` owns ISO C streams and formatted output. Wrappers
 preserve C runtime preconditions without adding ownership rules.
 
