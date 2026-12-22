@@ -48,3 +48,19 @@ Keep assert and atexit at the C declaration boundary. Their shared test consumer
 ## P7 Atomic compiler contracts
 
 Keep native MSVC intrinsics and C atomic bindings. The i32 compare/exchange operation is used by KVM and Machine. Exercise mismatched expected value, write-back and retry, then check fetch, exchange and load on the same state. Use the existing CHECK path. Retain pointer-width coverage for NXVM. Windows GCC x86 and x64 verified. MSVC reviewed statically only.
+
+## P8 Native layout gates and qualification
+
+Compared with eb26c0f3. The layout self-test rejects native headers without the interface suffix on either platform, repeated macro and typedef owners, raw SDK bypasses and test imports. Keep the existing positive cases and the original cycle, platform and scalar diagnostics.
+
+1. Performance. P4 measured a subset only. No product speedup or change to global Atomic fan-out claimed.
+2. Complexity. Same lexical estimate on C and headers excluding comments, literals and preprocessing directives. One per matched function plus decisions, logical short circuits and ternaries. Types remains 40 across 37 functions with peak 2. Lib production remains 2548 and tests 2395. CMake branches outside this metric.
+3. Files. Native groups now share scalar, clock, file, memory, process and sync ownership. Six Windows-only domains have no matching Linux SDK consumer. No empty headers. No Linux target built.
+4. Size. Types 1137 to 1121 lines, 23 to 24 headers. Lib C and headers 10684 to 10670. Tests 11630 to 11635. Native aliases have a single definition each, 491 Win32 and 52 Linux.
+5. Dependencies. No new component edge. Existing platform consumers retain the scalar names. No external repository in build or acceptance.
+6. Tests. Keep the Types contract paired with its source and extend i32 coverage. Check standalone layout and failure cases plus full Windows inventory including desktop and native audio.
+7. Execution. Parallel read-only consumer audits, isolated GCC probes, ordered integration and one final cached delivery. No repeated product builds beyond the two required for freshness.
+
+First Windows full run 6158-27862 passed all 232, including the layout self-test in 13.56 s under load. Isolated ABBA trials on Windows reduced the standalone layout self-test from 9.310/8.072 s to 5.680/5.494 s. Check retired raw tokens before importing real headers and compare the unique alias count once. Repeat full delivery on the final revision.
+
+Windows full from Lib run 6671-11426 passed {'checks': 20, 'unit': 193, 'integration': 19}. Stage seconds {'configure': 2.043, 'build': 2.489, 'rebuild': 2.32, 'publish': 1.577, 'tests': 24.464}. Both release digests match 4faa86b1b01e5ed30db3a82bee516a9941bece7f06f68965483fb8cb665dd4af. INIs verified unchanged.

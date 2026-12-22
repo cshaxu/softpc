@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S57 P2–P8 are active for Types. Only Lib is open for this work.
+T106 remains open. S57 P8 awaits owner acceptance. Shared Lib is frozen again.
 
 ## M9 T106 S57 Packet
 
