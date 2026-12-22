@@ -68,3 +68,7 @@ SoftPC 6e0fd250, NXVM cf213559e and NTVDM64 348b30da79 route production requests
 ## P3 UTF-8 lead ranges
 
 The ASCII and low invalid ranges already bound each successive lead category. Use ordered upper limits and keep continuation, shortest-form and scalar checks. Console, Window, Linux Storage and Process consume the contract, with matching uses in NXVM and NTVDM64 Window. Windows x86 GCC O3 isolated comparison agreed for all 2^24 three-byte prefixes with a generated fourth byte. Alternating four pairs of 40,000 checks on a 4 KiB mixed ASCII, two-byte and three-byte buffer in ms: before 419.07/409.78/407.55/432.31, after 307.86/306.60/294.81/309.10. Local throughput only. Added malformed boundary and continuation probes.
+
+## P4 Digest ownership
+
+SoftPC and NXVM Storage finish every opened stream, abandoning partial work with a null digest on read failure. No matching NTVDM64 production call found in its source tree. Keep the direct host implementations and existing disposal semantics. Exercise independence by opening the empty stream during the split abc update and finishing it after a million-byte stream. Reuse all known answers and the discard test without another test executable. Verified Windows CNG only.
