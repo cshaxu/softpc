@@ -4,6 +4,7 @@
 /* Win32 window, pointer and drawing declarations; no KVM policy. */
 #include <windows.h>
 
+typedef TIMERPROC lib_win32_timer_proc;
 typedef RAWINPUT lib_win32_raw_input;
 typedef RAWINPUTHEADER lib_win32_raw_input_header;
 typedef RAWINPUTDEVICE lib_win32_raw_input_device;

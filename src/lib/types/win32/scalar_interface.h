@@ -23,9 +23,6 @@ typedef SHORT lib_win32_short;
 typedef WCHAR lib_win32_wchar;
 typedef SECURITY_ATTRIBUTES lib_win32_security_attributes;
 typedef LPSECURITY_ATTRIBUTES lib_win32_lpsecurity_attributes;
-typedef LPTHREAD_START_ROUTINE lib_win32_thread_start_routine;
-typedef SYSTEM_INFO lib_win32_system_info;
 typedef HINSTANCE lib_win32_hinstance;
-typedef TIMERPROC lib_win32_timer_proc;
 
 #endif
