@@ -22,3 +22,10 @@ Retain concise results here. Compare with S50, never infer product speed from a 
 Compared Win32 window source and fixtures with S50. All 32 component case labels retained, counts in four changed fixtures unchanged (30, 39, 119, 362 assertion or case lines). One native dispatch, same order for frame consumption, clip refresh, Fixed sizing and default raw input. Surface lifecycle takes only surface state. Geometry, normalized input and latest viewport have separate storage. Paint transaction and reentrant mailbox drain remain on the same thread. No ABI changes.
 
 Windows test.cmd full from lib through App at c2ebfb5d plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":2.05,"build":8.28,"tests":27.4}. Built executable SHA-256 5b61a2182acba41428d7fc5cd60d936e1b6b5003bd16c0935da37cd79c5d7089. Tracked source and test additions/deletions including manifests {"src":[236,207],"test":[141,141]}. Local only per owner. No release or push.
+
+
+## S52 local verification
+
+Windows x86 QPC over 96 frames each. RGB 1920x1080 static, one pixel, full rewrite including generation and 640x400 text static, palette change in ms/frame. S51 object 1.602 / 1.433 / 1.074 / 0.441 / 0.604. Concurrent with qualification 1.107 / 1.111 / 1.525 / 0.333 / 0.630. After process exit 0.981 / 0.857 / 0.944 / 0.286 / 0.480. Host load affects results. No guest speed guarantee. Test all seven positions of padded scanline. Keep private surface bounds check in render_frame because independent callers test mismatches and rejection must preserve pixels. No producer hint or additional cache. Damage still resolves dropped frames, palette and fonts.
+
+Windows test.cmd full from lib through App at 1045efce plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.769,"build":6.368,"tests":24.74}. Built executable SHA-256 c2170552d109606252508b1d94ce6f67dff92346b2b78cf23624fd1f38c42768. Tracked source and test additions/deletions including manifests {"src":[17,7],"test":[19,2]}. Local only per owner. No release or push.

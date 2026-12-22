@@ -2,19 +2,19 @@
 
 ## Current Work
 
-Shared library quality on feature/window-viewport. S51 is active.
+Shared library quality on feature/window-viewport. S52 is active.
 [Scope and coverage](../proposals/lib-quality.md). Main's S46 research
 remains with its owner.
 
-## M9 T106 S51 Packet
+## M9 T106 S52 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner authorized peer shared component maintenance and independent execution in this worktree. |
-| Objective | Isolate Win32 surface, viewport, input and geometry state and extract message transactions. |
+| Objective | Optimize RGB comparisons and glyph expansion. Check damage and measure render costs. |
 | Non-goals | No main checkout edits, guest drivers, platform expansion, XP mirror changes or T closure. |
-| Reference Baseline | c2ebfb5d, S50 Windows qualification |
+| Reference Baseline | 1045efce passed 232 checks with isolated window state |
 | Candidate Proposal | [Library quality](../proposals/lib-quality.md). |
 | Files And ABI Surface | Lib private implementation, matching tests, manifests and branch records. Preserve all public contracts. |
 | Applicable Rules | Execution, documentation, architecture, coding, UI and qualification rules. |
