@@ -2,26 +2,26 @@
 
 ## Current Work
 
-T106 remains open. S62 P1–P4 delivered through stage 9, awaiting owner acceptance. Shared components frozen again.
+T106 remains open. S62 P1–P4 delivered. P5–P7 active for independent Lib owners. P8 design only.
 
 ## M9 T106 S62 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved all nine stages and automatic return after Td S34. Unfreeze shared components for this task. |
+| Admission And Approval | Owner extended S62 after P4. Unfreeze Lib only for P5–P7 and adapt affected clients. P8 is read-only design. |
 | Objective | Simplify from Types outward and verify eight quality areas. Track the 50% challenge without hiding costs. |
 | Non-goals | No edits to reference repositories, mirror, guest media or INI. Preserve semantics, test coverage and platform support. |
-| Reference Baseline | SoftPC c3a5f8ae, NXVM 58a438d73, NTVDM64 7439d55249. |
+| Reference Baseline | Extension from SoftPC 4e127a1f. NXVM 6ead06755 and NTVDM64 7156d6f43b are read-only working-tree references. |
 | Candidate Proposal | [Four Lib owners](../proposals/lib-contracts.md) |
-| Files And ABI Surface | Shared src/test for Lib, Emulator, x86-debug, x86-ibmpc and affected SoftPC clients, build, tests and checks. |
+| Files And ABI Surface | Types and Base retain A. Audio and Storage own production, tests and manifests. No interface transition for UI in this extension. |
 | Applicable Rules | Execution, documentation, architecture, coding, shared ownership and UI. |
 | Verification | Parallel design review, focused checks, standalone package, full cached dual publication and complete tests. Use controlled Git handoff. |
 | Expected Markers | Coverage ledger, boundaries, projected deltas, constraints and validation matrix. |
 | Asset Needs | Coordinator owns build/s62 and associated delivery run-* logs and exit files. 3 GiB, ten minutes per job, investigate two minutes without progress. |
 | Reporting Requirements | Eight review dimensions, net code and test costs, external handoff and coverage limits. |
 | Stop Conditions | Reject semantic regressions, unsupported performance claims and out-of-scope edits. |
-| Exit Criteria | Verify all nine stages, measure actual changes, publish and verify remote, return for owner acceptance. |
+| Exit Criteria | Record P5 A decision, qualify P6 Audio and P7 Storage, verify publications and remote, present joint P8 design without implementation. |
 | Original Owner Request | 好，收口S61，准入T106 S62，按照你的建议采用多agent并行联合审计Types、Base、Console和Console Broker，允许重新设计接口契约和调整组件职责，核实三仓实际消费者，从第一性原理出发，重点消除防御性编程和上下游重复逻辑。先给我完整的精简方案、预计代码规模和圈复杂度变化，暂不实施。我的目标是代码量砍半。 |
 | Similar-Issue Sweep | Trace state and failure ownership across native, common and outer layers, including tests that invent failures. |
 

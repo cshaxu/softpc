@@ -240,3 +240,26 @@ Stages 6–9. Eight-area review against 7c0043fc. Final standalone Win32 x86 Rel
 8. Regularity. Receivers precede inputs and output groups. Registration pairs sink then context, invocation retains context first. Match x86 declarations and definitions, keep platform renaming and native lifetime checks. Shared header scans cover named out parameters, capacities and typed sink ordering with positive and negative fixtures. They cannot infer ownership of arbitrary unmarked pointers or prove callback semantics. Retain explicit review for those.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.14, 'build': 46.427, 'rebuild': 1.829, 'publish': 1.229, 'tests': 27.86}. SHA-256 05837b79391dd805dfa4cc5624e8b9303f6e4559b21ac27984d80588178835f6.
+
+## Independent Lib extension after P4
+
+好，批准S62追加P5至P7，按照你的规划采用多agent并行预研、主会话审计合入，先把独立Lib组件治理完。公共Lib仅限本次整改解冻，允许同步整改受影响的外层消费者，严格落实八项质量规范，性能优化先隔离实测，老规矩大五件套。P8先给我完整的联合架构重设计方案，暂不实施。
+
+This sequence supersedes the original P1 estimates. Count tracked C/H as above.
+At 4e127a1f the nine Lib directories total 10540 lines and CC 2484.
+Review each family against both references, retain with consumer evidence or
+change with an isolated comparison and regression. Include outward costs.
+No changes to the mirror, installed user settings or reference repositories.
+
+| Stage | Production lines / CC | Tests lines / CC | Decision required |
+| --- | --- | --- | --- |
+| P5 Types and Base | 2383 / 290 | 1086 / 206 | Keep cancellation and join ownership, both platform contracts and renaming |
+| P6 PCM and MIDI | 1484 / 435 | 1482 / 286 | Compare queue, endpoint and progress ownership. Preserve pause, controls and MIDI completion |
+| P7 Storage | 775 / 202 | 921 / 195 | Compare typed streams and shared resources. Preserve direct, overlay, errors and partial transfers |
+| P8 joint presentation | 5898 / 1557 plus UI 533 / 124 | Review interaction boundaries | Design only, including worker, exchange, console and host ownership |
+
+## P5 — Retain task lifetime contracts after three-tree review
+
+Decision A. No Types or Base source, ABI, test or platform changes. In src and test search for base_sync_task_request_cancel, join and destroy, and event_wait. Machine joins independently after failed requests to protect borrowed state. Normal destruction also handles partial construction. PCM and the SoftPC speaker request cancellation before unblocking native or FIFO waits. The final destroy still needs to cancel a task during initialization failure. Win32 permits waiting again and Linux tracks joined to avoid a second pthread_join. RunOS uses single-event waits and NXVM DMA needs pointer atomics. NTVDM64 uses its own task layer. Failed keyboard transitions can leave a scan or key, so retain output cleanup. Preserve previous wait benchmark decision and provider symmetry. No runtime optimization claimed, no added dependency, test migration or CC change. Reused the existing negative tests and cached run while isolating P6 and P7 outside tracked inputs.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.533, 'build': 1.955, 'rebuild': 1.864, 'publish': 1.152, 'tests': 28.048}. SHA-256 0dbe8b4404d637e8d2599497ffec285515ad7502a49210362b464fb0fa67896d.
