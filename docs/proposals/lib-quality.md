@@ -29,3 +29,7 @@ Task construction publishes a valid cancellation event. The common wait supplies
 ## P3 Keep process directory validation at its owner
 
 The common entry checks output and capacity before allocating. Native size ceilings remain. Temporary output protects caller bytes on failure. Retain root and path handling and verify null output alongside the existing Windows cases.
+
+## P4 Share PCM wait fixture lifetime
+
+Use the event pair itself to represent a blocked native wait. Remove inert status and unused fields. Exercise ring wrap in the normal process and keep fatal shutdown isolated. Normal Windows x86 and x64 probes passed three times each. CTest also checks the fatal exit and output.
