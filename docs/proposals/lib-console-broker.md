@@ -1,0 +1,216 @@
+# Lib Console Broker review
+
+## Ledger and evidence limits
+
+At SoftPC c5a671e5 (product 47c5558b), cover every file in the two
+console-broker roots, five public operations, thirteen backend operations,
+the native and unsupported providers, all direct consumers, and the
+desktop combination. For each group record retain, simplify, verify or
+measure with an owner and proof below. Require an explanation for every
+file and every cross-tree difference. Review existing sources, x86
+disassembly and the last test log only. No new build, timing, fault
+injection or interactive run was performed. Proposals below are unapproved.
+
+## Consumer and dependency findings
+
+The external production caller in SoftPC and NXVM is emulator/ui/ui.c.
+Count identifier calls in C/C++ files, excluding the Broker's own two
+roots and separating test definitions from real calls.
+
+| Public operation | UI line | Contract to retain |
+| --- | --- | --- |
+| create | 201 | Claim one process console and bind the cooked monitor. |
+| destroy | 222 | Join and restore before disposal. A normal return consumes the object. |
+| replace | 269, 274 | Compare the expected owner and commit either direction. |
+| request_cooked_line | 393 | Arm exactly one line. Repeated requests are idempotent. |
+| cancel_cooked_line | 399 | Distinguish an abandoned fragment from a completed queued command. |
+
+All five remain necessary. Product composition enters UI and Session.
+Session/session.c:122–137,150–156 owns pending_line and the prompt.
+Consolidate repeated cancellation and newline policy there only in a
+separate Session change. No application or KVM leaf directly binds
+native I/O. SoftPC uses the IBM PC product entry. NXVM's app-nxvm,
+my5160, my5170, mypc110 and myob300 enter via x86-nxvm startup and
+the IBM PC entry. MyNES, MyRaidenII and RunOS use emulator_product_run.
+This is static reachability, not a launch of all eight products.
+The UI composition test supplies five doubles. The external display
+integration has three replace sites and one destroy site with creation
+in the display fixture.
+
+Rechecked NXVM 06e36772c9 after e26e6b037. Six of eight source files
+and eight of nine test files match byte-for-byte. SoftPC moved the
+Console binding include from win32/backend.h to win32/reader.c and
+added expected_gate assignment in broker_blocking_gate_smoke.c. Bring
+the shared fixture, S60 Console contract and checks along when importing.
+NTVDM64 1151f1bf0f has no Broker root or public call. Its native
+console is independent. No external build or verification prerequisite.
+
+## File and complexity inventory
+
+Count physical lines including blanks and comments. Lexical complexity
+counts one per named C function plus if, for, while, case, logical AND/OR
+and ternary outside comments and literals. This is a source measure,
+including source-level conditional variants, not a compiler CFG.
+
+| Source | Lines | Functions | Total | Peak | Disposition |
+| --- | ---: | ---: | ---: | ---: | --- |
+| console_interface.h | 39 | 0 | 0 | 0 | Keep opaque handle and five operations. Clarify exclusive final disposal. |
+| console_backend.h | 46 | 0 | 0 | 0 | Revisit transaction lock pair. |
+| console.c | 331 | 15 | 65 | 12 | Keep ownership, simplify transaction cleanup. |
+| win32/backend.h | 53 | 0 | 0 | 0 | Preserve native-only state. |
+| win32/console.c | 221 | 9 | 69 | 13 | Separate preparation from activation. |
+| win32/reader.c | 260 | 13 | 82 | 15 | Review rearm, event initialization and reader lifetime. |
+| win32/output.c | 354 | 13 | 119 | 17 | Retain metadata checks, test coverage continuity and measure buffers. |
+| linux/console.c | 47 | 13 | 16 | 2 | Retain unsupported contract only. |
+
+Common and Win32 total 1304 lines, 50 functions, 335 decisions including
+function bases. All source files total 1351 lines. CMake selects one
+platform at build time. The Linux placeholder has the same thirteen
+backend operations. It has no native state or real worker and does not
+need empty reader/output files. There is no Linux execution evidence.
+
+## Minimum design
+
+One transaction owner serializes replace, arm, cancel and destruction.
+Keep process exclusivity, expected-current checks, generation validation
+and the broken state after terminal failure. A candidate and an old
+binding can both be reachable by writers. They need distinct immutable
+identities until their respective callbacks drain. A single overwritten
+context cannot safely implement this.
+
+The backend contract comprises create/destroy, prepare/activate/deactivate,
+request/cancel, lock/unlock transaction, lock/unlock output and two
+bound writes. Keep the native output gate shared by handover and both
+write forms. Consider owning the transaction mutex directly in the common
+object. Both native implementations could then lose two private lock
+entry points. Verify creation failures, destruction order and Linux
+unsupported precedence. Never hold the native output lock while waiting
+for logical output replacement. A writer holds the logical lock before
+entering the native gate. Keep old cleanup inside transaction exclusion
+after releasing native output. Destroy requires caller quiescence.
+
+Prepare without disrupting the current reader, then retire and join,
+reset input, invalidate the old generation, activate and publish. On
+failure restore the old generation and only its unfinished cooked read.
+If restoration fails, retain the failure status and reject further
+transactions. Distinguish recoverable preparation, failed retirement,
+rollback success and rollback failure. The normal raw path starts a
+reader immediately. Normal cooked activation only waits for a request.
+
+## Seven quality areas
+
+1. Performance. In the existing x86 release reader.c.obj, objdump -dr
+   shows 0x40c (1036) passed to memset in emit_key, emit_mouse,
+   emit_input_reset and reader_failed. S60 removed a downstream copy.
+   The producer still clears the whole union. Base input.c:43 clears
+   the key value independently. Before narrowing initialization, prove
+   every active field is written and no consumer observes the inactive
+   data. Do not remove initialization of the fixed line payload copied
+   in ui.c:83. Measure from native record decoding through the actual
+   sink with held keys, focus loss, surrogate fragments and mouse buttons.
+   The old S60 event harness began too late for this question.
+2. Complexity. Hotspots include apply_display 17, retire_reader and
+   write_cells_locked 15 each, write_bound 14 and backend_activate 13.
+   Keep viewport verification before and after destructive host operations.
+   Prefer removing redundant decisions to moving them to helpers.
+   In reader.c:189–193 a zero-time poll immediately followed by a wait
+   on timeout has no intervening action. Compare one wait after pending
+   clears. Do not remove the distinct retirement probe at 210–211 that
+   decides whether a synthetic Enter is needed.
+3. Components and files. Keep one common owner, the three native units
+   and one native private state header. Move only transaction ownership
+   inward. No additional routing layer. The production graph is Types,
+   Base and Console into Broker, then UI. KVM Console is a peer through
+   the logical Console, never a Broker dependency.
+4. Simplicity. Combine reset and activation notification construction
+   at console.c:74–109 while preserving order and missing-sink behavior.
+   The S60 dispatcher returns success or missing sink for a valid
+   control event. Only the test double injects reset I/O error. Do not
+   present that as a production failure. If keeping fallible notifications,
+   ensure a failed reset invalidates its generation and creation publishes
+   the output only on success. Keep ordinary reader failures distinct.
+   Audit dead stores in failed creation at console.c:151–153 and native
+   disposal at win32/console.c:55,60, and the never-allocated cells at
+   line 38. The sole raw focus helper caller has just started a reader.
+   Retain the mode check for cooked rollback and the native window check.
+5. Dependencies. CMake links Types, Base and Console publicly and user32
+   privately on Windows. S60 restricts the adapter header to the direct
+   source users. Retain the shared forbidden-edge and relative-include
+   tests. Audit actual resolved include paths after changing ownership.
+   Keep the platform API private and the five public signatures stable.
+6. Test correspondence. The table below maps all nine files. Preserve
+   the seven registered Broker tests and the separate desktop integration,
+   including its resource lock. Strengthen behavior with existing fixtures.
+7. Execution efficiency. Parallel reviews separated ownership, consumers
+   and tests. Existing S60 LastTest.log reports 0.05–0.31 s per Broker
+   self-test and 0.58 s for the display combination. These single-run
+   observations are not a benchmark. CTestCostData is scheduling data.
+   Prioritize test determinism over merging executables. Use isolated
+   multi-variant experiments before approved product changes, then
+   qualify from Lib including desktop and audio.
+
+### Tests
+
+| Test file | Lines | Total / peak | Action |
+| --- | ---: | ---: | --- |
+| broker_failure_output_smoke.c | 10 | 2 / 2 | Retain real-linked null-output creation check. |
+| console_broker_smoke.c | 467 | 68 / 13 | Cover cancellation errors and synchronization. |
+| linux/console_smoke.c | 19 | 2 / 2 | Preserve unsupported contract. Host fixture only. |
+| win32/broker_blocking_gate_smoke.c | 49 | 6 / 4 | Exercise allocation tracking through the real creation path. |
+| win32/console_broker_cancel_smoke.c | 119 | 33 / 19 | Retain four native failure cases. |
+| win32/console_broker_reader_failure_smoke.c | 133 | 32 / 23 | Preserve failure, stopping and retry distinction. |
+| win32/console_smoke.c | 618 | 156 / 27 | Separate scenarios in the same fixture. Test stale tail across handover. |
+| win32/display.c | 515 | 92 / 27 | Keep real display, cursor, capacity and handle deltas. |
+| win32/display_interface.h | 12 | 0 / 0 | Retain narrow integration bridge. |
+
+Total 1942 lines, lexical 391, peak 27. No density target justifies
+dropping native behavior. The extra integration driver is outside this
+directory. The blocking fixture creates locks after undoing its tracking
+macros, so its live count alone proves little. The display fixture
+already injects both creation failures at lines 396–406. Reuse the
+tracking fixture without losing native handle accounting.
+
+## Proposed sequence subject to approval
+
+- P2. Establish deterministic regression tests first. Replace five
+  infinite waits in console_broker_smoke.c and prove the competing
+  replacement reached retirement before interpreting the immediate
+  timeout at 448. Keep the separate cleanup contention check. Inject
+  backend cancel failure through the public API, verify error, terminal
+  rejection, safe disposal and recreation. Contrast stale cancellation
+  that leaves a usable broker. Check completed is consumed only on success.
+- P3. Investigate raw surface continuity. The raw buffer survives a
+  switch, but win32/console.c:173–176 resets both valid-frame dimensions
+  and clearing coverage on activation. output.c:239–251 uses the latter
+  to clear the old tail. Try a marked 80x50 frame, cooked handover, then
+  80x25, plus 100 to 40 columns, raw-to-raw, rollback and external
+  shrink. Check native cells outside the new frame and cooked scrollback.
+  Preserve per-raw coverage across handover only if confirmed. Do not
+  confuse this hypothesis with the already tested same-binding shrink.
+- P4. Consolidate common notification and failure ownership. Retain the
+  complete transaction matrix, avoid dead cleanup assignments and
+  document exclusive destroy. Keep the error that matters on double failure.
+- P5. Evaluate the common transaction lock and removing two backend
+  forwarding entries. Keep output gating independent. Prove contention,
+  cleanup and failed creation for each remaining allocation.
+- P6. Compare raw preparation once per transaction with today's repeated
+  Get/SetConsoleMode from prepare and activate. Keep initial creation,
+  retry on retained-handle failure and rollback correct. Do not assume
+  external native mode never changes. Simplify focus and rearm only
+  after testing all reader failure paths.
+- P7. Isolate active-member input initialization and compare event and
+  output checksums plus matched timings. Preserve copied asynchronous
+  boundaries. Keep the original if valid semantics or gains are unclear.
+- P8. Measure binding and native allocation policy separately.
+  Compare heap binding per switch against two stable embedded slots.
+  Do not recycle the old slot until unbinding drains. Exercise A-B-A
+  with a delayed old writer, failure and rollback. Compare exact-size
+  cells against grow-only reuse on alternating grids. Bound retention.
+  Measure stream conversion separately before adding any scratch state.
+  Keep current storage if benefits do not justify lifetime complexity.
+- P9. Consolidate test ownership, verify all seven areas and three-tree
+  handoff. Keep product-specific Session policy outside Broker. Run the
+  complete approved qualification with no verification reduction.
+
+The sequence is a decision aid. No source change or performance gain
+is claimed in this audit.

@@ -2,8 +2,28 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T106.
+T106 remains open. S61 P1 is a read-only Console Broker review. Shared components remain frozen.
+
+## M9 T106 S61 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S60 and admitted only the S61 review. |
+| Objective | Reconstruct the minimum Console Broker from actual consumer and host contracts. |
+| Non-goals | No implementation, test, build, configuration, media or external repository changes. |
+| Reference Baseline | SoftPC c5a671e5 (product 47c5558b), NXVM 06e36772c9 and NTVDM64 1151f1bf0f. |
+| Candidate Proposal | [Console Broker audit](../proposals/lib-console-broker.md) |
+| Files And ABI Surface | Inspect both Broker roots, callers, shared gates and adjacent Console, Base, UI and Session contracts. No ABI edits. |
+| Applicable Rules | Execution, documentation, architecture, coding and source layout. |
+| Verification | Parallel source and consumer review. Compare current trees, inspect existing x86 objects and logs, run documentation, link and residue checks. No new product regression in P1. |
+| Expected Markers | File ledger, API consumers, ownership, platform comparison, metrics and bounded experiments. |
+| Asset Needs | Read existing sources and caches only. No scratch or guest assets. |
+| Reporting Requirements | Seven quality areas, priorities, evidence limits and recommended validation. |
+| Stop Conditions | No edits beyond task documentation. Recheck moving references. |
+| Exit Criteria | Publish the report for owner review. Implementation requires separate approval. |
+| Original Owner Request | 好，验收通过，收口S60，准入T106 S61，按照同样的标准采用多agent并行审计Lib Console Broker，从第一性原理重建的角度，核实三仓实际消费者，给我完整的七项质量审计报告和整改建议，先不实施。 |
+| Similar-Issue Sweep | Inspect both logical modes, switch and rollback, cancellation, stream and frame output, native and stub contracts and test substitutes. |
 
 ## Current Technical Baseline
 
