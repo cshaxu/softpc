@@ -52,7 +52,7 @@ target_link_libraries(kvm-base PUBLIC types base)
 add_library(kvm-window STATIC kvm-window/window.c kvm-window/geometry.c kvm-window/render.c kvm-window/motion.c)
 if(WIN32)
     target_sources(kvm-window PRIVATE kvm-window/win32/geometry.c kvm-window/win32/input.c
-        kvm-window/win32/mouse.c kvm-window/win32/component.c)
+        kvm-window/win32/mouse.c kvm-window/win32/presentation.c kvm-window/win32/component.c)
 else()
     target_sources(kvm-window PRIVATE kvm-window/linux/component.c)
 endif()
@@ -70,7 +70,8 @@ target_link_libraries(kvm-console PUBLIC types base console kvm-base)
 
 add_library(console-broker STATIC console-broker/console.c)
 if(WIN32)
-    target_sources(console-broker PRIVATE console-broker/win32/console.c)
+    target_sources(console-broker PRIVATE console-broker/win32/console.c
+        console-broker/win32/reader.c console-broker/win32/output.c)
 else()
     target_sources(console-broker PRIVATE console-broker/linux/console.c)
 endif()

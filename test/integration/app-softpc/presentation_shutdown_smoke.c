@@ -97,6 +97,20 @@ lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *frame,
     return LIB_STATUS_IO_ERROR;
 }
 
+lib_status emulator_ui_set_content_policy(emulator_ui *ui, kvm_window_content_policy policy)
+{
+    assert(ui == &surface && policy == KVM_WINDOW_CONTENT_FIXED);
+    return LIB_STATUS_OK;
+}
+
+lib_bool emulator_ui_take_viewport(emulator_ui *ui, lib_u64 source_identity,
+    kvm_window_viewport *viewport)
+{
+    (void)ui; (void)source_identity; (void)viewport;
+    assert(0);
+    return LIB_FALSE;
+}
+
 lib_status emulator_ui_release_window_mouse(emulator_ui *ui)
 { (void)ui; assert(0); return LIB_STATUS_IO_ERROR; }
 

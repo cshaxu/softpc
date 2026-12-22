@@ -127,6 +127,7 @@ static void checked_fail(kvm_component *component, lib_status status)
         LIB_STATUS_INVALID_STATE);
 }
 #define kvm_component_fail checked_fail
+#include "lib/kvm-window/win32/presentation.c"
 #include "lib/kvm-window/win32/component.c"
 #undef kvm_component_fail
 
@@ -171,7 +172,7 @@ static void input_scenario(void)
 static void paint_scenario(void)
 {
     kvm_win32_window_context *ctx=win32_window_context(created);
-    if (!ctx->surface_dc) return; /* First wake consumes the copied frame. */
+    if (!ctx->surface.dc) return; /* First wake consumes the copied frame. */
     lib_win32_send_message_w(created,LIB_WIN32_WM_PAINT,0,0);
 }
 

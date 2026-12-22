@@ -1,6 +1,6 @@
 # Native host study
 
-The [active packet](../states/CURRENT.md) owns scope. The coordinator owns
+The [archived packet](M9-T106-S46-research-handoff.md) records scope. The coordinator owns
 isolated compilation, link, guest execution and the final recommendation.
 Independent readers cover literal GDP sites, indirect pointer carriers and
 historical non-video adaptations. Inventory all 16 literal offsets and group
