@@ -297,7 +297,7 @@ static void completed_task(void *context, const base_sync_task *task)
 
 static void cancellation_task(void *context, const base_sync_task *task)
 {
-    lib_test_assert(base_sync_task_wait_cancel(task, LIB_UINT32_MAX) == BASE_SYNC_WAIT_CANCELLED);
+    lib_test_assert(base_sync_wait_any(LIB_NULL, 0u, task, LIB_UINT32_MAX, LIB_NULL) == BASE_SYNC_WAIT_CANCELLED);
     *(lib_bool *)context = LIB_TRUE;
 }
 

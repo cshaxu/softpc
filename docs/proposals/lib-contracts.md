@@ -205,3 +205,9 @@ untested alternatives is historical. No change to external repositories.
 
 Deliver related changes together when changing a contract requires its
 callers and fixtures to build in the same revision. Keep builds standalone.
+
+## P2 — Simplify Base provider and wait contracts
+
+Stage 3 removes the clock forwarding header and uses direct platform exports for pure operations. Retain the common wait contract including cancellation priority, 63 events and failure propagation. The cancellation-only wrapper had no product consumers. Both provider doubles and Machine exercise the common operation. Writable output and decoder lifetime belong to callers. Preserve Types renaming and CRT injection. Direct event indexing versus existing arrays at 180000 waits per case, eight alternating runs, median ns 836.71 to 850.69, 931.66 to 938.63, 952.36 to 934.87 and 901.55 to 968.47 with equal sums. Reject this alternative.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.166, 'build': 62.963, 'rebuild': 1.941, 'publish': 1.226, 'tests': 30.733}. SHA-256 99a9b00a6c36bd12cdbe8418b22624cccaf8d4346fd8ed95e380257dde64e4c7.
