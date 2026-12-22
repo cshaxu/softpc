@@ -25,3 +25,7 @@ Windows x64 Release standalone, eight slots. Interleaved new/old, old/new, new/o
 ## P2 Centralize sync contracts at the public boundary
 
 Task construction publishes a valid cancellation event. The common wait supplies both outputs and 1–64 native handles. Poll through the same zero-time wait. Windows exercises 63 plus cancellation, rejects 64 public events, checks lowest ready index, cancellation priority and null inputs. Linux fixture checks failed initialization via the same public contract. Linux reviewed only.
+
+## P3 Keep process directory validation at its owner
+
+The common entry checks output and capacity before allocating. Native size ceilings remain. Temporary output protects caller bytes on failure. Retain root and path handling and verify null output alongside the existing Windows cases.
