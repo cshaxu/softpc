@@ -42,8 +42,8 @@ Press **Ctrl+Alt+F** in the guest window to toggle borderless fullscreen on
 its monitor. The window uses Adaptive while fullscreen and restores the
 previous window placement and scaling policy on return. The Console consumes
 this shortcut without switching modes. Switching to Console and back
-with Ctrl+Alt+I preserves the fullscreen choice. Fullscreen retains existing
-mouse capture on focus loss. Use Ctrl+Alt+M to release it.
+with Ctrl+Alt+I preserves the fullscreen choice. Entering fullscreen captures the mouse when
+input is active. Fullscreen retains capture on focus loss. Use Ctrl+Alt+M to release it.
 
 ### Monitor and input
 

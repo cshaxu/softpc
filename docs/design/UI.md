@@ -249,7 +249,10 @@ the saved preference. Each instance owns only its own placement.
 KVM Window applies explicit fullscreen requests through its FIFO. The Win32 owner saves the native
 placement and replaces the decorated frame with a borderless popup covering
 the nearest monitor, including its taskbar area. It uses no permanent
-topmost style and changes no desktop display mode. Fullscreen overrides
+topmost style and changes no desktop display mode. On successful entry,
+including a recreated fullscreen Window, request capture once through the
+click path when input is active. Ctrl+Alt+M releases it until another
+click or fullscreen entry. Exit alone leaves capture unchanged. Fullscreen overrides
 the effective policy to Adaptive. Exit restores placement and reuses the
 original policy. If frame dimensions changed, Scale reapplies its existing
 ratio. Destroying the Window also ends that instance's fullscreen state.

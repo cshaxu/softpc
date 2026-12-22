@@ -9,6 +9,7 @@ At rest each axis centers spare space or clips at the right or bottom.
 The asynchronous `kvm_window_set_fullscreen` control executes in FIFO
 order on the native worker. Borderless fullscreen uses the entire current
 monitor and forces Adaptive without overwriting the creation policy.
+Entering fullscreen requests mouse capture just like a click when input is active.
 While fullscreen, focus loss alone always retains mouse capture. Native
 capture loss, freeze and explicit release still take precedence.
 Placement and the windowed policy return together on exit. A repeated

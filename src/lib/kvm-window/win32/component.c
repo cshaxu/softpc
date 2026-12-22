@@ -310,8 +310,11 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
         case KVM_WINDOW_CONTROL_SET_FULLSCREEN:
             if (context->fullscreen == control.payload[0]) break;
             if (!win32_window_toggle_fullscreen(window, context)) status = LIB_STATUS_IO_ERROR;
-            else if (win32_window_adaptive(context)) win32_window_report_viewport(window, context);
-            else win32_window_withdraw_viewport(context);
+            else {
+                if (context->fullscreen) win32_window_capture_mouse(window, context);
+                if (win32_window_adaptive(context)) win32_window_report_viewport(window, context);
+                else win32_window_withdraw_viewport(context);
+            }
             break;
         case KVM_WINDOW_CONTROL_REQUEST_ACK: {
             const kvm_input_event ack = { .type = KVM_EVENT_WINDOW_ACK };

@@ -126,3 +126,20 @@ checks. One layered full run from x86-ibmpc included App and reused
 unchanged inner owners. Run 25401-4931 passed 20 gates,
 82 units and 15 integrations in 30.957 s including
 cached builds and dual publication. No guest or mirror changes.
+
+## P4 Delivery
+
+From e524ac99, successful fullscreen entry calls the existing mouse capture
+path once, including when UI recreates a fullscreen Window. No per-frame
+work, new API, state, file or dependency. The Win32 worker gains one
+decision and three net lines. Frozen input and desktop capture refusal
+follow click policy. No synthetic guest click or forced retry.
+
+The matching capture fixture exercises active and frozen Scale and Adaptive
+windows, capture ownership, transparent cursor selection, clipping,
+release followed by duplicate fullscreen, and failed resize. Run 26358-8486
+failed this fixture because active Adaptive reports a viewport event.
+The fixture now verifies source and viewport state separately from mouse
+events. Full Lib-outward run 26573-29753 passed 20 checks, 193 units and
+19 integrations including desktop in 37.680 s including dual publication.
+Capture assertions use Win32 fixtures, not visual inspection.

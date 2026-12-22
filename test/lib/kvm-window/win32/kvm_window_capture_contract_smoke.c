@@ -228,7 +228,8 @@ static lib_win32_bool LIB_WIN32_WINAPI get_client(lib_win32_hwnd w, lib_win32_re
 { (void)w; if (!client_ok) return LIB_WIN32_FALSE; *r=client; return LIB_WIN32_TRUE; }
 static lib_win32_bool LIB_WIN32_WINAPI to_screen(lib_win32_hwnd w, lib_win32_point *p)
 { (void)w; p->x+=origin.x; p->y+=origin.y; return LIB_WIN32_TRUE; }
-static lib_win32_hcursor LIB_WIN32_WINAPI cursor(lib_win32_hcursor c) { return c; }
+static lib_win32_hcursor selected_cursor;
+static lib_win32_hcursor LIB_WIN32_WINAPI cursor(lib_win32_hcursor c) { selected_cursor = c; return c; }
 static lib_win32_long_ptr LIB_WIN32_WINAPI get_context(lib_win32_hwnd w, lib_i32 index)
 { (void)w; return index==LIB_WIN32_GWLP_USERDATA ? (lib_win32_long_ptr)context : 0; }
 static lib_win32_long_ptr fullscreen_style;
@@ -743,6 +744,12 @@ static void title_notification(void)
 static lib_i32 mouse_dx, mouse_dy;
 static lib_bool input(void *p,const kvm_input_event *e)
 {
+    if (e->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) {
+        const kvm_win32_window_context *c = ((ack_probe *)p)->window;
+        lib_test_assert(e->source_identity == c->component->base.source_identity);
+        lib_test_assert(!c->frozen && win32_window_adaptive(c) && c->viewport_slot.pending);
+        return !reject_input;
+    }
     if (e->type == KVM_EVENT_WINDOW_ACK) {
         ack_probe *ack = p;
         const kvm_win32_window_context *c = ack->window;
@@ -837,11 +844,11 @@ static void init_window_probe(kvm_window *window, kvm_win32_window_context *c,
         notify,c)==LIB_STATUS_OK);
 }
 
-static void check_fullscreen(kvm_window_content_policy policy)
+static void check_fullscreen(kvm_window_content_policy policy, lib_bool frozen)
 {
     static kvm_window window;
-    kvm_win32_window_context c = { .window = (lib_win32_hwnd)1, .frozen = LIB_TRUE,
-        .surface.width = 320, .surface.height = 200,
+    kvm_win32_window_context c = { .window = (lib_win32_hwnd)1, .frozen = frozen,
+        .transparent_cursor = (lib_win32_hcursor)5, .surface.width = 320, .surface.height = 200,
         .geometry = { .client_surface_width = 320, .client_surface_height = 200,
             .scale_pixels = 640, .scale_source = 320 } };
     ack_probe ack;
@@ -853,8 +860,16 @@ static void check_fullscreen(kvm_window_content_policy policy)
     client = (lib_win32_rect){ 0, 0, 640, 400 };
     lib_test_assert(kvm_window_set_fullscreen(&window, LIB_TRUE) == LIB_STATUS_OK && !c.fullscreen);
     lib_test_assert(win32_window_consume_mailboxes(c.window, &c));
+    lib_test_assert(c.input_state.mouse.captured == !frozen);
+    if (!frozen) {
+        lib_test_assert(owner == c.window && selected_cursor == c.transparent_cursor);
+        lib_test_assert(clipped.right - clipped.left == client.right - client.left &&
+            clipped.bottom - clipped.top == client.bottom - client.top);
+        lib_test_assert(kvm_window_release_mouse(&window) == LIB_STATUS_OK);
+    }
     lib_test_assert(kvm_window_set_fullscreen(&window, LIB_TRUE) == LIB_STATUS_OK);
     lib_test_assert(win32_window_consume_mailboxes(c.window, &c));
+    lib_test_assert(!c.input_state.mouse.captured && owner == LIB_NULL);
     lib_test_assert(c.fullscreen && window.content_policy == policy);
     lib_test_assert((fullscreen_style & LIB_WIN32_WS_OVERLAPPEDWINDOW) == 0);
     lib_test_assert(win32_window_display_rect(&c, &display));
@@ -869,7 +884,7 @@ static void check_fullscreen(kvm_window_content_policy policy)
     resize_ok = 0;
     lib_test_assert(kvm_window_set_fullscreen(&window, LIB_TRUE) == LIB_STATUS_OK);
     lib_test_assert(!win32_window_consume_mailboxes(c.window, &c));
-    lib_test_assert(window.base.failure == LIB_STATUS_IO_ERROR);
+    lib_test_assert(window.base.failure == LIB_STATUS_IO_ERROR && !c.input_state.mouse.captured);
     resize_ok = 1;
     lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
     context = LIB_NULL;
@@ -1521,8 +1536,10 @@ int main(int argc, char **argv)
     check_resize_edges();
     check_raw_motion(&window, &c, &ack);
     check_registration_and_clipping(&window, &c);
-    check_fullscreen(KVM_WINDOW_CONTENT_SCALE);
-    check_fullscreen(KVM_WINDOW_CONTENT_ADAPTIVE);
+    check_fullscreen(KVM_WINDOW_CONTENT_SCALE, LIB_TRUE);
+    check_fullscreen(KVM_WINDOW_CONTENT_ADAPTIVE, LIB_TRUE);
+    check_fullscreen(KVM_WINDOW_CONTENT_SCALE, LIB_FALSE);
+    check_fullscreen(KVM_WINDOW_CONTENT_ADAPTIVE, LIB_FALSE);
     check_ack_dispatch();
     check_surface_damage();
     check_adaptive_drag();
