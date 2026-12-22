@@ -36,6 +36,17 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
   No external source, binary, firmware, or license conclusion crosses into
   product scope without its separately admitted review boundary.
 
+## Peer ownership
+
+Place equivalent responsibilities at the same layer in each provider.
+Use the same private contract and select the implementation at build time.
+Implement direct platform operations at their provider. Share validation,
+conversion and result policy once when common semantics require it.
+Keep logical state separate from native resources and application policy.
+Check that opposing lifecycle operations have an owner on every exit,
+including failed construction. Explain real differences in capabilities.
+Avoid empty files, forwarding layers and copied implementations for symmetry.
+
 ## Qualification ownership
 
 Repository tooling owns the [entry points](../design/CODING.md#qualification).

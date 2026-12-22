@@ -142,7 +142,7 @@ delivery only after all five steps succeed.
 For **every numeric T**, review the cumulative diff from admission to the
 final candidate. Map the original requests, every admitted S, changed
 production paths, test evidence and TODO or Queue transfers to the exit
-criteria in the T completion audit. Review all seven areas below. Record
+criteria in the T completion audit. Review all eight areas below. Record
 evidence, findings, corrections and rechecks for each. Explain any area
 with no affected path. A checklist of pass labels is insufficient.
 
@@ -155,6 +155,7 @@ with no affected path. A checklist of pass labels is insufficient.
 | Dependencies | Trace internal layers and cross-component dependencies, including headers and build visibility. Correct outward edges, cycles and private API bypasses. |
 | Source and test correspondence | Map each changed behavior to its owning source and tests. Check missing, obsolete and misplaced cases, negative controls and registration. |
 | Execution efficiency | Review elapsed time, repeated work, cache use, parallel ownership and failed attempts. Correct avoidable waste and record how recurrence is prevented. |
+| Architecture and code consistency and symmetry | Compare peer implementations, callers and tests against the [architecture](ARCHITECTURE.md#peer-ownership) and [coding](CODING.md#contract-regularity) conventions. Record discrepancies, corrections, mechanical checks and justified differences. |
 
 Fix in-scope findings and verify the corrections before acceptance.
 If a correction needs expanded authority, record the blocker and obtain

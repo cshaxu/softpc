@@ -3,6 +3,24 @@
 Apply the shared [coding-governance skill](https://github.com/cshaxu/skills/blob/main/coding-governance/SKILL.md).
 The concrete SoftPC source layout is [Source Layout](../design/CODING.md).
 
+## Contract regularity
+
+Use a stable owner prefix and the same vocabulary for equivalent operations
+across declarations, definitions, providers, callers and fixtures. Keep
+matching duties at corresponding paths. For project APIs put the receiver
+first, inputs next and output parameters last. Name outputs `out_<role>`.
+Keep registered callbacks next to their context, callback first. Invocation
+passes context first. Distinguish owned creation/destruction, shared
+retain/release and borrowed access. State whether failure consumes ownership.
+Use void for infallible updates, predicates for truth, a result enum for
+multiple normal outcomes and status for reportable failures. Preserve
+external ABI and mirror constraints. Document any other exception by
+semantic need. Avoid alternative spellings and compatibility wrappers.
+
+Enforce mechanically decidable conventions with positive and negative
+cases at the owning boundary. Review semantic equivalence and necessary
+asymmetry against real callers and failure behavior.
+
 ## Direct project includes
 
 Use the [ownership map](../design/ARCHITECTURE.md#include-ownership).
