@@ -7,8 +7,8 @@ At bb993c0f inventory each C/header in [Base](../../src/lib/base/) and
 [test registration](../../test/lib/CMakeLists.txt), the Base README and actual
 call sites. Each row records what to retain or examine. Completion requires
 all 27 production and 12 test files assigned, both host mappings explained
-and follow-up candidates separated from measured results. Only task documents
-change. No target build or performance assertion.
+and follow-up candidates separated from measured results. P1 changed only task documents
+and made no performance claim.
 
 ## Source and test ledger
 
@@ -92,3 +92,19 @@ SoftPC Product and NXVM startup, MyNES and MyRaidenII consume the public API. No
 ## P9 Shared character oracles
 
 Run the existing Win32 character and repeat sequence as a single Base fixture from both decoder tests after their own native transitions. Retain Linux ASCII and pair semantics in the shared cases. Keep Windows physical scan, layout and unmapped combined records in their native fixtures. Restrict fixture ownership to the two decoder tests and keep the original executable inventory. Keep platform-specific mutex, clock, process and digest tests where native failure behavior or real execution differs. The additional AB/BA 72-round P7 comparison measured 802.4 to 735.1 ns cancellation and 814.6 to 731.1 ns one-event polling, with no consistent multi-event win. This does not justify a second production wait path.
+
+## P10 Build and boundary enforcement
+
+Use the same five-provider list for source selection and standalone verification. Check both host inventories, neutral Base files and input adapter consumers. Negative cases remove each provider in turn and exercise unauthorized includes. All 20 focused checks passed.
+
+Seven-area review against 6e0fd250:
+
+- Performance evidence is local to text and process calls. Do not specialize waits or infer guest speedups.
+- Lexical cyclomatic totals for Base C and headers count one per function plus if, case, while, for, conditional expressions and short-circuit operators outside comments and literals. Production 292 to 275, peak 23 to 17. Tests 199 to 204, peak 25 unchanged.
+- Keep 27 production files. One shared character fixture brings Base tests to 13 files.
+- Production 1,343 to 1,345 lines, 73 to 74 functions. Remove redundant forwarding and validation while separating path parsing and character transitions.
+- Only the public clock validates caller outputs. Base stays below input consumers. Each host provides clock, input, process, digest and sync. No native Linux build or new Linux functionality.
+- Tests 945 to 973 lines, 55 to 56 functions. Reuse character cases, exercise native failures independently and retain Windows-hosted Linux fixtures.
+- Parallel consumer reviews, isolated measurements and targeted checks preceded a single cumulative full qualification from Lib.
+
+Windows run-22258-31650, two stamped builds, both published copies verified with unchanged INIs. SHA-256 8256cd7ef3f275769e4cab517b3a3f0a43ac4a9a49b244ff0463ca16023d00f8. Passed {'checks': 20, 'unit': 193, 'integration': 19}. Stage seconds {'configure': 1.756, 'build': 11.387, 'rebuild': 2.338, 'publish': 1.778, 'tests': 29.605}.

@@ -76,8 +76,6 @@ if(NOT lib_cmake_types_source MATCHES "add_library\\(types INTERFACE\\)" OR
     message(FATAL_ERROR "types must remain an INTERFACE-only vocabulary target")
 endif()
 foreach(platform_neutral_base IN ITEMS
-    "src/lib/base/clock.c"
-    "src/lib/base/sync.c"
     "src/lib/storage/file.c"
     "src/lib/kvm-base/mailbox.c")
     file(READ "${SOFTPC_SOURCE_DIR}/${platform_neutral_base}" base_source)
@@ -86,11 +84,9 @@ foreach(platform_neutral_base IN ITEMS
             "Neutral component base contains platform selection: ${platform_neutral_base}")
     endif()
 endforeach()
+include("${LIBRARY_ROOT}/base_sources.cmake")
+base_sources("${LIBRARY_ROOT}/base" win32 checked_base_sources)
 foreach(component_platform_source IN ITEMS
-    "src/lib/base/win32/clock.c"
-    "src/lib/base/linux/clock.c"
-    "src/lib/base/win32/sync.c"
-    "src/lib/base/linux/sync.c"
     "src/lib/storage/win32/file.c"
     "src/lib/storage/linux/file.c")
     if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/${component_platform_source}")

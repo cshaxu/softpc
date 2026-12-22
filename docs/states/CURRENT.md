@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S58 P2–P10 active. Lib reopened for this work and affected callers only.
+T106 remains open. S58 through P10 awaits owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S58 Packet
 
@@ -10,11 +10,11 @@ T106 remains open. S58 P2–P10 active. Lib reopened for this work and affected 
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner accepted S57 through bb993c0f, admitted S58 and then approved P2–P10 with affected callers. |
-| Objective | Map Lib Base files, contracts, platform symmetry and dependencies before deciding changes. |
+| Objective | Audit and simplify Base contracts, paired providers, tests and build checks. |
 | Non-goals | No Linux target, new Linux implementation, external repository edits or unrelated changes. |
 | Reference Baseline | bb993c0f. Prior S46 research remains pending. |
 | Candidate Proposal | [Lib Base review](../proposals/lib-base.md) |
-| Files And ABI Surface | Read src/lib/base, test/lib/base, build registration, gates and callers. No ABI changes. |
+| Files And ABI Surface | Lib Base, tests, source selection and gates. Public ABI unchanged. |
 | Applicable Rules | Execution, documentation, architecture, source layout and coding rules. |
 | Verification | Compare declarations, definitions, actual callers, selected sources and test bindings. Isolate performance trials and run Windows full delivery from Lib. |
 | Expected Markers | Account for each owner and both platform leaves. Separate evidence from candidates. |
