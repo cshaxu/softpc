@@ -2,23 +2,23 @@
 
 ## Current Work
 
-Shared library quality on feature/window-viewport. S47 is active.
+Shared library quality on feature/window-viewport. S48 is active.
 [Scope and coverage](../proposals/lib-quality.md). Main's S46 research
 remains with its owner.
 
-## M9 T106 S47 Packet
+## M9 T106 S48 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner authorized peer shared component maintenance and independent execution in this worktree. |
-| Objective | Take the newer peer viewport contract, qualify Fixed and Adaptive and consolidate redundant construction checks. |
+| Objective | Separate presentation from native messages and measure exact graphics damage. |
 | Non-goals | No main checkout edits, guest drivers, platform expansion, XP mirror changes or T closure. |
-| Reference Baseline | 312e4595 and peer 6af0d47b4. |
+| Reference Baseline | c3edcab6 adopted the peer contract and passed all 232 checks |
 | Candidate Proposal | [Library quality](../proposals/lib-quality.md). |
-| Files And ABI Surface | Lib and its tests, adopted Emulator consumer contract and matching SoftPC shutdown test double, manifests, branch documentation and local Windows package. Rebuild Session consumers together. |
+| Files And ABI Surface | Lib and its tests, adopted Emulator consumer contract, manifests, branch documentation and local Windows package. Rebuild Session consumers together. |
 | Applicable Rules | Execution, documentation, architecture, coding, UI and qualification rules. |
-| Verification | Owner requests local commits only. Windows test.cmd from lib through all consumers, both profiles, unit, checks and integration. Check exact diff and links. |
+| Verification | Local only per owner. Windows test.cmd from lib through all consumers, both profiles, unit, checks and integration. Check exact diff and links. |
 | Expected Markers | Stable Fixed behavior, settled viewport only, no lost frame, capture, audio or console lifecycle evidence. |
 | Asset Needs | Existing media read-only. Executor owns build/current and generated run directories. 45 minutes, 2 GiB, five minutes without progress per job. Keep Ninja and ccache. |
 | Reporting Requirements | Report changes, tests, failures, costs, remaining risk and Git state. |

@@ -71,3 +71,10 @@ result and provider additions. No change to the frame layout is required.
 All 328 files matched 0aee6a4f5 before and 6af0d47b4 after import. Sinks are checked before allocation in both public constructors. Only those two production paths call the internal initializer. Preserve native callback cancellation checks. First cold link failed after 152.132 s because the presentation shutdown fixture lacked both UI operations. Updated the only App UI double and resumed with 96 build steps. Fixed and adaptive modal, reset, stale source, capture, retirement and shutdown tests passed. Frame layout and keyboard dispatch stay unchanged.
 
 Windows test.cmd full from lib through App at 312e4595 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.972,"build":4.852,"tests":26.699}. Built executable SHA-256 54305a1a5defee58996dc2cea2765f19f11c3e588bff35a8edac94385b9de281. Tracked source and test additions/deletions including manifests {"src":[296,74],"test":[184,7]}. Local only per owner. No release or push.
+
+
+## S48 local verification
+
+First build exposed an implicit keyboard type dependency. Added the direct header. Whole-row precomparison passed 232 but cost 3.854 ms/static frame. Removed the redundant scan. QPC, x86 release render object, 96 frames per case at 1920x1080, final pixels checked. Static / one changed pixel / full rewrite including generation, ms per frame: S47 3.220 / 3.045 / 6.819, final 1.887 / 1.335 / 1.208. Host load uncontrolled. No whole-product inference. Preserve invalid baseline redraw, palette resolution, padding and Fixed sizing.
+
+Windows test.cmd full from lib through App at c3edcab6 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.442,"build":5.548,"tests":24.767}. Built executable SHA-256 1e9fa44e75a8b9e17f65307bab96da24ba6cd25b4bd0292f6a14705a0c6528ac. Tracked source and test additions/deletions including manifests {"src":[392,328],"test":[4,2]}. Local only per owner. No release or push.
