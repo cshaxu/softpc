@@ -91,6 +91,7 @@ int main(void)
         lib_test_assert(entered && release_gate && blocked);
         a = lib_win32_create_thread(LIB_NULL, 0, writer, LIB_NULL, 0, LIB_NULL);
         lib_test_assert(a && lib_win32_wait_for_single_object(entered, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+        expected_gate = mode == 2 ? object->event_gate : object->output_lock;
         b = lib_win32_create_thread(LIB_NULL, 0, detach, LIB_NULL, 0, LIB_NULL);
         lib_test_assert(b && lib_win32_wait_for_single_object(blocked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(lib_win32_wait_for_single_object(b, 0) == LIB_WIN32_WAIT_TIMEOUT);
@@ -117,6 +118,7 @@ int main(void)
         base_sync_mutex *held = object->lock;
         blocked = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
         lib_test_assert(blocked);
+        expected_gate = held;
         base_sync_mutex_lock(held);
         lib_win32_handle thread = lib_win32_create_thread(LIB_NULL, 0, lock_consumer, LIB_NULL, 0, LIB_NULL);
         lib_test_assert(thread && lib_win32_wait_for_single_object(blocked, 5000) == LIB_WIN32_WAIT_OBJECT_0);

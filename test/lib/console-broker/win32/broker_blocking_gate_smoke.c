@@ -32,6 +32,7 @@ int main(void)
         base_sync_mutex *held = mode == 1 ? backend.output_lock : backend.transaction_lock;
         blocked = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
         lib_test_assert(blocked);
+        expected_gate = held;
         base_sync_mutex_lock(held);
         lib_win32_handle thread = lib_win32_create_thread(LIB_NULL, 0, lock_consumer, LIB_NULL, 0, LIB_NULL);
         lib_test_assert(thread && lib_win32_wait_for_single_object(blocked, 5000) == LIB_WIN32_WAIT_OBJECT_0);

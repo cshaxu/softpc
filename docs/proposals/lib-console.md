@@ -184,3 +184,16 @@ also passed in a copy of the shared roots. Runtime code, native ABI
 and complexity are unchanged.
 Full from Lib, run-31880-30569, passed 20 gates, 193 units and
 19 integrations in 40.198 s including both publications.
+
+## P4 Check actual detach contention and bound Console waits
+
+Keep a linked public test and five white-box contention cases. The
+public test announces detach while the sink is live, observes a bounded
+20 ms interval and verifies subsequent rejection. Timing alone cannot
+prove contention. The existing shared fixture checks the first actual
+mutex identity, including both Broker locks. Removing the detach gate
+in isolation was rejected at the final fixture's mutex assertion.
+The test-only change removes one thread, one event and infinite waits.
+C and header test lines drop by 14 overall.
+Full from Lib, run-32200-2569, passed 20 gates, 193 units and
+19 integrations in 35.458 s including both publications.
