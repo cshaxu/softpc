@@ -43,3 +43,41 @@ Windows test.cmd full from lib through App at 08e58481 plus this change. {"check
 Five Windows test targets now link the real platform-neutral library objects with their test platform definitions. Checked all five CTest identities and unchanged unsupported statuses, native file failures and keyboard layout flags. The initial run passed 231/232. Restart test 64 failed at prompt_roundtrip(runtime, 0), stage 3 after 24.74 s. Text frame 28 showed ls instead of CLS and Bad command or file name. The fixture enqueues scan codes directly into Machine, bypassing host chord mapping. No test edit, timeout adjustment or synthesized input. Same executable isolated passed 24.82 s. Final full run passed including restart 25.06 s. Cause unresolved. Retain as a separate App timing investigation.
 
 Windows test.cmd full from lib through App at 322420a9 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.639,"build":2.053,"tests":25.177}. Built executable SHA-256 b9759fdbdc4d631cb37a2d7b3d498e6061f3607aa6b1288cdd00610eeb2de16d. Tracked source and test additions/deletions including manifests {"test":[146,136]}. Local only per owner. No release or push.
+
+## Seven-point review against c2ebfb5d
+
+Review scope is Lib C and headers plus registered consumers. Names and contracts
+in public interface headers stayed unchanged. Only the isolated branch changed.
+
+1. Keep producer RGB and shape validation. Render has independent callers
+   requiring rejection of mismatched destination dimensions. Do not accept an
+   unchecked surface or infer damage from dropped producer frames.
+2. rg over src/lib include edges found no new cross-owner private header.
+   Window only consumes types, base and kvm-base. GDI allocation and retirement
+   operate on surface storage. Geometry and input remain local to the window
+   thread. The viewport slot alone carries the shared latest viewport under
+   its original lock. No new dispatch, runtime switch or public state.
+3. Share clip refresh and modifier mapping. Direct production C includes in
+   test/lib decreased from 59 to 54. Preserve private allocation, platform
+   substitutions, static helper and identity exhaustion probes. Linux file
+   close is intercepted inside the common source. The Win32 storage probe
+   intercepts platform calls only. Source includes are not build counts.
+4. Same branch-count heuristic as S54. Production peak 66 to 55, functions
+   above 15 from 25 to 24. Sum 2591 to 2595 across 481 to 488 functions.
+   Test peak 62 to 58. The 32 native message cases, 28-point frame consumer
+   and 26-point mouse movement retain ordering and ownership. Do not split
+   solely to reduce the score. These counts are estimates.
+5. Production C/header files 115 to 116 and lines 10644 to 10709. Test files
+   78 unchanged, lines 11591 to 11618. Compare S54 geometry.c after undoing
+   member qualification and it matches exactly. Reviewed native paint,
+   reentrant notification, capture, raw default handling and zoom paths.
+   No changed Fixed policy. This does not prove all desktop configurations.
+6. See S52 rendering measurements and per-step Windows timings. No PGO,
+   guest or end-to-end speed claim. Full-frame cost varied under contention.
+7. Retain 232 identities. Test assertion lines 3138 to 3142. Same broker
+   backend and frame across palette/cursor/stream, attribute retries and
+   output extent tests. Keep all five platform fixtures linked against their
+   own test substitutions. Windows-only qualification, no Linux product build.
+   The restart anomaly remains in the review ledger.
+
+S54 local code review at d1c82099. All four branch steps are local only. No push, external delivery or T closure. Main owns the independent research.
