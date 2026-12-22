@@ -40,3 +40,7 @@ With the configured x86 command lines, removing the transitive include broke emu
 ## P5 C runtime ownership
 
 Keep stream and text operations with real consumers and retain all four optional math checks. Only Types contracts reference the project math header across the three trees. Use the interface suffix for the documented optional surface without adding a transitive include or math library. Downstream imports must synchronize source and test manifests, including the NTVDM64 import inventory.
+
+## P6 Test vocabulary ownership
+
+Keep assert and atexit at the C declaration boundary. Their shared test consumers include frozen layers. Mirror the product prohibition in the standalone Lib layout verifier with direct and case-variant negative cases and a public-header control. No production reference found.

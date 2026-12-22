@@ -257,6 +257,12 @@ endforeach()
 
 # Only external vocabulary probes need the complete set of native aliases.
 file(COPY "${LIBRARY_ROOT}/types" DESTINATION "${fixture}")
+foreach(header IN ITEMS test_interface.h TEST_INTERFACE.H)
+    file(WRITE "${fixture}/base/consumer.c" "#include \"lib/types/${header}\"\n")
+    check_layout("Test declarations in production")
+endforeach()
+file(WRITE "${fixture}/base/consumer.c" "#include \"lib/types/types_interface.h\"\n")
+check_layout("")
 foreach(token IN ITEMS GetStdHandle CancelIoEx CancelSynchronousIo CoTaskMemFree
         IAudioCaptureClient IAudioCaptureClient_GetNextPacketSize IAudioCaptureClient_GetBuffer
         IAudioCaptureClient_ReleaseBuffer IAudioCaptureClient_Release IAudioClient_GetMixFormat
