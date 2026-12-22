@@ -2,31 +2,12 @@
 
 ## Current Work
 
-T106 remains open. S60 P2–P7 await owner acceptance. Shared components frozen again.
-
-## M9 T106 S60 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner approved P2 through P7 after P1. Unfreeze Lib only for this work and adapt affected consumers. |
-| Objective | Strengthen Console coverage and ownership, simplify synchronization and output, and isolate event-copy experiments. |
-| Non-goals | No external repository edits, new Linux implementation, guest changes or manual INI edits. |
-| Reference Baseline | SoftPC 916287b8. NXVM 77dfb902 and NTVDM64 2a1ec8ba are read-only references. |
-| Candidate Proposal | [Lib Console audit](../proposals/lib-console.md) |
-| Files And ABI Surface | Logical Console and tests, shared include checks, affected consumers and contract documentation. |
-| Applicable Rules | Execution, documentation, architecture, coding and source layout. |
-| Verification | Parallel research, focused cases, isolated before/after performance and behavior for optimizations, full delivery from Lib including desktop and audio. |
-| Expected Markers | Disposition for every Console file and operation, with direct and indirect consumers separated. |
-| Asset Needs | Own build/s60 and delivery runs. Four hours, six GiB and five minutes without progress. Preserve both INIs and media. |
-| Reporting Requirements | First-principles design, dependencies, seven areas, evidence limits and staged recommendations. |
-| Stop Conditions | Reject unmeasured optimization, semantic regression, lost coverage or unrelated changes. |
-| Exit Criteria | Complete P2–P7 with evidence, seven-area review, publication and remote verification. Await acceptance. |
-| Original Owner Request | 好，准入T106 S60，采用多agent并行审计Lib Console，按照S57、S58的标准，从第一性原理重建的角度，根据架构、接口、职责、依赖关系及七项代码质量，核实三仓实际消费者，给我完整的审计报告和整改建议，先不实施。 |
-| Implementation Request | 好，批准S60追加P2至P7，按照你的建议依次实施。公共Lib仅限本次整改解冻，允许同步整改受影响的外层消费者。采用多agent并行预研，性能优化先隔离实测，确认有收益且不影响正确性后再实施。保持架构统一、代码极简、圈复杂度最低，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。 |
-| Similar-Issue Sweep | Compare all event kinds, adapters, output paths, test substitutes, negative checks and ownership gates. |
+No implementation subtask is active.
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
+
+[S60](../history/M9-T106-S60-lib-console.md) accepted and closed through P7 (47c5558b). Shared components remain frozen.
 
 [S59](../history/M9-T106-S59-ui-selection.md) accepted and closed through P4 (4b40e390). Shared components remain frozen.
 
