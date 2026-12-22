@@ -127,45 +127,47 @@ void lib_console_invalidate_binding(lib_console *console)
 lib_status lib_console_write_text(lib_console *console,
     const char *text, lib_size length)
 {
-    lib_console_output_sink sink;
-    void *context;
     lib_status status;
     if (console == LIB_NULL || !base_text_utf8_valid_bytes(text, length))
         return LIB_STATUS_INVALID_ARGUMENT;
     if (length == 0u) return LIB_STATUS_OK;
+
     base_sync_mutex_lock(console->output_lock);
-    sink = console->output.text;
-    context = console->output.context;
-    status = sink == LIB_NULL ? LIB_STATUS_OK : sink(context, text, length);
+    status = console->output.text == LIB_NULL ? LIB_STATUS_OK :
+        console->output.text(console->output.context, text, length);
     base_sync_mutex_unlock(console->output_lock);
     return status;
+}
+
+static lib_bool lib_console_frame_layout_valid(const lib_console_text_frame *frame)
+{
+    return frame != LIB_NULL && frame->columns != 0u && frame->rows != 0u &&
+        frame->stride >= frame->columns &&
+        (lib_size)frame->stride <= LIB_SIZE_MAX / frame->rows / sizeof(lib_u16) &&
+        frame->capacity >= (lib_size)frame->stride * frame->rows &&
+        frame->text != LIB_NULL && frame->foreground != LIB_NULL &&
+        frame->background != LIB_NULL && frame->underline != LIB_NULL;
 }
 
 lib_status lib_console_write_text_frame(lib_console *console,
     const lib_console_text_frame *frame)
 {
-    lib_console_text_frame_sink sink;
-    void *context;
     lib_status status;
-
-    if (console == LIB_NULL || frame == LIB_NULL || frame->columns == 0u || frame->rows == 0u ||
-        frame->stride < frame->columns || (lib_size)frame->stride > LIB_SIZE_MAX / frame->rows / sizeof(lib_u16) ||
-        frame->capacity < (lib_size)frame->stride * frame->rows || frame->text == LIB_NULL ||
-        frame->foreground == LIB_NULL || frame->background == LIB_NULL || frame->underline == LIB_NULL)
+    if (console == LIB_NULL || !lib_console_frame_layout_valid(frame))
         return LIB_STATUS_INVALID_ARGUMENT;
     for (lib_size row = 0u; row < frame->rows; ++row) {
         for (lib_size column = 0u; column < frame->columns; ++column) {
             lib_size index = row * frame->stride + column;
             lib_u16 character = frame->text[index];
             if ((character >= 0xd800u && character <= 0xdfffu) ||
-                frame->foreground[index] > 15u || frame->background[index] > 15u || frame->underline[index] > 1u)
+                (frame->foreground[index] | frame->background[index]) > 15u ||
+                frame->underline[index] > 1u)
                 return LIB_STATUS_INVALID_ARGUMENT;
         }
     }
     base_sync_mutex_lock(console->output_lock);
-    sink = console->output.frame;
-    context = console->output.context;
-    status = sink == LIB_NULL ? LIB_STATUS_OK : sink(context, frame);
+    status = console->output.frame == LIB_NULL ? LIB_STATUS_OK :
+        console->output.frame(console->output.context, frame);
     base_sync_mutex_unlock(console->output_lock);
     return status;
 }

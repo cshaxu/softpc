@@ -122,6 +122,9 @@ int main(void)
     lib_test_assert(lib_console_write_text(console, "hello", 5u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
     lib_test_assert(probe.frames == 1u && next.frames == 0u);
+    foreground[1999] = background[1999] = 16u;
+    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
+    foreground[1999] = background[1999] = 15u;
     frame.columns = 81u;
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
     frame.columns = 80u; frame.rows = 51u;
@@ -142,7 +145,7 @@ int main(void)
         *value = 16;
         lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(probe.frames == 1u);
-        *value = 0;
+        *value = 15u;
     }
     lib_test_assert(probe.output_length == 5u);
     lib_test_assert(lib_text_compare(probe.output, "hello") == 0);

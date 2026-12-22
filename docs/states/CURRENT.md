@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S60 P2–P7 approved. Work proceeds from tests to ownership and implementation.
+T106 remains open. S60 P2–P7 await owner acceptance. Shared components frozen again.
 
 ## M9 T106 S60 Packet
 

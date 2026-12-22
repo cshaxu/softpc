@@ -253,3 +253,66 @@ NXVM 77dfb902 uses the same sites and must import the lifetime contract
 with the implementation. NTVDM64 2a1ec8ba has no logical Console.
 Full from Lib, run-118-31510, passed 20 gates, 193 units and
 19 integrations in 51.117 s including both publications.
+
+## P7 Separate frame layout validation and simplify Console output
+
+### Implementation review
+
+1. Performance. Reject the initial layout-only extraction. In ten
+   alternating 22000-write samples the padded median rose from 4562
+   to 6105 ns. Retest P6, isolated cell extraction, layout with combined
+   palette check and output-local cleanup alone in rotation. GCC x86 O3
+   emitted identical disassembly for cleanup alone and P6. Adopt combined
+   validation. The bitwise OR fits four bits exactly when both unsigned
+   indices fit. Both original and candidate accepted exactly 256 of 65536
+   index pairs with independent comparison and callback counts.
+   For the measured candidate see the samples below. The input results
+   above and output results here are component timings, not VM speedups.
+2. Complexity. Using P1's lexical measure, console.c total 60 to 59,
+   peak 20 to 10. One new private layout predicate separates bounds
+   and overflow from visible-cell traversal. Both now score 10.
+3. Boundaries. Keep one implementation, the two distinct interface
+   headers and three Console tests. No additional runtime or platform
+   provider. No native details entered Console.
+4. Simplicity. Against fc1b2954, console.c 195 to 173 lines, all
+   production C/headers net minus 19. Use bound outputs directly
+   while holding their gate. No cached validity, duplicate conversion
+   or unbound special path. Keep null, generation and output contracts.
+5. Dependencies. Only Types and Base below Console. Broker reader
+   consumes its own binding header directly. Rechecked NXVM 77dfb902
+   and NTVDM64 1151f1bf. No native Console adoption needed in the latter.
+6. Tests. Console tests 369 to 377 lines, Windows lexical total 45 to
+   50 due to extra boundary cases and assertions. Other fixture and
+   Broker C/header changes add six lines. Keep visible index pairs
+   15/15, 16/16, 16/15 and 15/16 and recheck frame delivery after
+   failure. No test removed or disabled.
+7. Execution. Four isolated variants shared a harness. Use the same
+   registration and full delivery from Lib for each P. The P6 public
+   header change took 15.263 s in its first cached build. Reused
+   existing tests without another target. All product runs retained
+   desktop and native audio. P2 journal recovery is recorded above.
+
+### Output evidence
+
+12 measured rounds after warm-up. Time in ns per synchronous write
+including validation, locking and counting sink. 80x25 normal and
+unchanged, then 79x50 with stride 80. Paired improvements in 11, 11
+and 12 rounds respectively, median reductions 14.2%, 20.8% and 20.1%.
+
+| Variant | Cells | Raw samples (ns) |
+| --- | --- | --- |
+| P6 | Normal | 2185.777, 2954.314, 2211.568, 2123.482, 2486.977, 2297.727, 2269.768, 2369.959, 2687.536, 2746.395, 2242.6, 2391.445 |
+| P6 | Unchanged | 2180.091, 2545.332, 2655.791, 2365.536, 2113.673, 2222.432, 2255.232, 2412.127, 2470.377, 2430.623, 2201.014, 2528.786 |
+| P6 | Padded | 4164.45, 4559.459, 4660.809, 4228.35, 4675.614, 4350.809, 4223.291, 4525.014, 4847.35, 4603.4, 4662.723, 4493.564 |
+| Cells | Normal | 2424.645, 2720.732, 2422.123, 2879.218, 2640.014, 2400.986, 2375.259, 2203.573, 2680.332, 2338.305, 2900.8, 2492.609 |
+| Cells | Unchanged | 2936.341, 2369.005, 2324.155, 2657.541, 2549.982, 2311.205, 2345.55, 2397.473, 2305.55, 2320.932, 2647.455, 2282.891 |
+| Cells | Padded | 4746.336, 4674.318, 5169.095, 4601.782, 4713.859, 4493.814, 4960.677, 4812.723, 5145.241, 4856.945, 5282.891, 4639.177 |
+| Adopted | Normal | 1945.4, 1977.968, 2011.5, 1904.273, 1820.009, 2427.923, 2118.214, 2006.973, 1999.414, 2092.65, 1853.314, 2159.973 |
+| Adopted | Unchanged | 1966.8, 1917.868, 1999.359, 1828.295, 1860.073, 2277.036, 1789.436, 1767.559, 1836.609, 1900.345, 1890.036, 1893.864 |
+| Adopted | Padded | 3424.691, 3623.132, 3448.714, 3756.805, 3443.295, 3363.055, 3639.018, 3453.455, 3843.755, 4149.7, 3852.141, 4012.305 |
+| Locals | Normal | 2403.255, 2390.723, 2361.364, 2547.468, 2563.609, 2566.905, 2249.627, 2242.914, 2209.927, 2231.586, 2835.732, 2400.636 |
+| Locals | Unchanged | 2185.564, 2458.232, 2278.564, 2460.105, 2259.773, 2390.786, 2193.223, 2212.291, 2292.545, 2224.264, 2566.5, 2791.123 |
+| Locals | Padded | 4388.85, 4974.518, 4385.282, 4792.15, 4611.468, 4387.2, 4205.441, 4916.786, 4777.336, 4860.573, 4397.032, 4244.155 |
+
+Full from Lib, run-761-19026, passed 20 gates, 193 units and
+19 integrations in 40.923 s including both publications.
