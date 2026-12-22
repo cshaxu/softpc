@@ -225,7 +225,9 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
         return emulator_session_apply_result(session, &result);
     }
     if (event->type == KVM_EVENT_HOTKEY) {
-        if (emulator_ui_handle_hotkey(session->state.selection, event)) return LIB_TRUE;
+        lib_bool handled;
+        if (emulator_ui_handle_hotkey(session->ui, event, &handled) != LIB_STATUS_OK) return LIB_FALSE;
+        if (handled) return LIB_TRUE;
         if (session->command.handle_hotkey == LIB_NULL) return LIB_FALSE;
         emulator_session_clear_result(&result);
         if (!session->command.handle_hotkey(session->command.context, state,

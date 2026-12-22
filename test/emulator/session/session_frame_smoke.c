@@ -33,11 +33,22 @@ static kvm_frame_exchange *fake_exchange(emulator_machine *machine)
 #undef emulator_machine_frame_exchange
 #undef emulator_machine_console_exchange
 
-emulator_ui_selection *emulator_ui_get_selection(emulator_ui *ui)
+const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
 {
     static emulator_ui_selection selection;
     (void)ui;
     return &selection;
+}
+
+static lib_status hotkey_status;
+
+lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
+    const kvm_input_event *event, lib_bool *handled)
+{
+    (void)ui;
+    (void)event;
+    *handled = LIB_TRUE;
+    return hotkey_status;
 }
 
 void emulator_ui_set_run_generation(emulator_ui *ui, lib_u32 run)
@@ -115,6 +126,10 @@ static void check_window_control(void)
     lib_test_assert(emulator_session_complete_runtime(&session,
         EMULATOR_SESSION_MACHINE_RESET_COMPLETED));
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event) && calls == 2u);
+    event.type = KVM_EVENT_HOTKEY;
+    lib_test_assert(emulator_session_handle_kvm_input(&session, &event));
+    hotkey_status = LIB_STATUS_LIMIT_EXCEEDED;
+    lib_test_assert(!emulator_session_handle_kvm_input(&session, &event));
 }
 
 int main(void)

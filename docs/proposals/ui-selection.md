@@ -68,3 +68,47 @@ Invalid values are still rejected. Both user INIs retain console_control=1.
    (32.932 s excluding Git). Checks 20, unit 193,
    integration 19 including desktop and native audio. Both releases have SHA-256
    28113ca3e9a6c230a018bfb5be8d72285f187deeaa676a04dd5bafb59c2971a6.
+
+## P2 delivery
+
+Owner accepted P1 and assigned Ctrl+Alt+F to host fullscreen. The P1 test
+that forwarded ordinary CAF is superseded. Physical Alt+Enter is unchanged.
+
+1. Timing. Three independent package runs observed initial fullscreen
+   after 25/29/24 ms and return after Window recreation after 28/29/28 ms.
+   Bounds already matched at the first poll following recreation in all
+   three. An additional same-instance round trip at a non-default rectangle
+   took 31/23/26 ms entering and 33/28/28 ms leaving. These are bounds
+   polling intervals, not rendering throughput or shell animation timings.
+2. Complexity. P1 counting method across affected C/H. Production 888 to
+   912, peak 30 unchanged. Control validation and execution share a single
+   dispatch. Tests 1006 to 1072, peak 50 to 51 in the motion fixture.
+3. Ownership. UI remembers two independent user choices. Only a successful
+   enqueue changes fullscreen intent. The live Window worker owns native
+   placement, actual state and its unmodified creation policy. A recreated
+   Window has its own placement. Session stores neither choice.
+4. Size. Production 15 C/H files, 3257 to 3352 lines. Tests eight C/H files,
+   3704 to 3903 lines. Existing fixtures and FIFO only. XP delta zero.
+5. Dependencies. PC registers a release action, Session dispatches to UI,
+   UI checks live identity and uses the public idempotent Window control.
+   Win32 SDK names stay in Types. No new Linux or external implementation.
+   NXVM adoption must retire the RunOS private CAF mapping and help.
+6. Coverage. The package switches from Console to a text Window, enters
+   fullscreen, switches back to Console, inserts CAF inside DOS ver,
+   returns to fullscreen and exits to a decorated Window. It checks native
+   monitor bounds, client extent, style and same-instance position restoration.
+   The fixture covers both policies, negative monitor coordinates, repeated
+   requests and failed resize. Focus loss retains capture in fullscreen,
+   while native loss, freeze and explicit release still take precedence.
+   UI tests include stale events and enqueue failure. No physical second
+   monitor or independent taskbar z-order capture was required or measured.
+7. Execution. Parallel product, UI and package candidates were reviewed
+   together. Isolated an accumulated mock count from destruction cases.
+   An earlier desktop repeat stopped at the pre-CAF stage 9 prompt check
+   with wrapped Console output. Its cause is unresolved. Assertions stayed
+   intact. The revised sequence passed 19 targeted tests and three repeated
+   runs of the package, UI and capture tests. Full run-23817-2066 from Lib
+   passed 20 checks, 193 unit and 19 integration tests. Configure 2.174 s,
+   cached build 2.286 s, timestamp rebuild 2.204 s, dual publish 1.467 s and tests
+   29.828 s (37.959 s before Git). Both executables
+   have SHA-256 01c0ff1f389f9f90da04e823f5fc3c78f4d3afe747d247bbcef848bffeb0d06c.

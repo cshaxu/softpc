@@ -384,6 +384,13 @@ static BOOL CALLBACK package_find_window(HWND window, LPARAM opaque)
     return TRUE;
 }
 
+static HWND package_window(DWORD process)
+{
+    package_window_probe probe = { process, NULL };
+    EnumWindows(package_find_window, (LPARAM)&probe);
+    return probe.window;
+}
+
 static int package_wait_window(DWORD process, const char *state)
 {
     lib_u64 deadline = softpc_test_clock_milliseconds() + 10000u;
@@ -391,15 +398,13 @@ static int package_wait_window(DWORD process, const char *state)
     int visible = 0;
     char title[128] = { 0 };
     do {
-        package_window_probe probe = { process, NULL };
-        EnumWindows(package_find_window, (LPARAM)&probe);
-        observed = probe.window;
+        observed = package_window(process);
         visible = observed != NULL && IsWindowVisible(observed);
         title[0] = '\0';
         if (observed != NULL) GetWindowTextA(observed, title, sizeof(title));
-        if (state == NULL && probe.window == NULL) return 1;
+        if (state == NULL && observed == NULL) return 1;
         if (state != NULL && visible && lib_text_find_substring(title, state))
-            return SendMessageTimeoutA(probe.window, WM_NULL, 0, 0,
+            return SendMessageTimeoutA(observed, WM_NULL, 0, 0,
                 SMTO_ABORTIFHUNG, 1000u, NULL) != 0;
         softpc_test_sleep_milliseconds(20u);
     } while (softpc_test_clock_milliseconds() < deadline);
@@ -411,24 +416,57 @@ static int package_wait_window(DWORD process, const char *state)
 /* The Window reads GetKeyState, not the Console record mask. Share only
  * the test child's queue for the chord, without desktop-wide SendInput.
  * Deliver the release before detaching the input queues. */
-static int package_return_to_console(DWORD process)
+static int package_window_chord(HWND window, WORD key, WORD scan)
 {
-    package_window_probe probe = { process, NULL };
-    DWORD thread;
+    DWORD thread = GetWindowThreadProcessId(window, NULL);
+    LPARAM make = ((LPARAM)scan << 16) | 1;
     BYTE keys[256] = { 0 };
     int sent;
 
-    EnumWindows(package_find_window, (LPARAM)&probe);
-    thread = GetWindowThreadProcessId(probe.window, NULL);
     if (!AttachThreadInput(GetCurrentThreadId(), thread, TRUE)) return 0;
     keys[VK_CONTROL] = keys[VK_MENU] = 0x80u;
     sent = SetKeyboardState(keys) &&
-        SendMessageTimeoutA(probe.window, WM_KEYDOWN, 'I', 0x00170001,
+        SendMessageTimeoutA(window, WM_KEYDOWN, key, make,
             SMTO_ABORTIFHUNG, 1000u, NULL) &&
-        SendMessageTimeoutA(probe.window, WM_KEYUP, 'I', (LPARAM)0xc0170001u,
+        SendMessageTimeoutA(window, WM_KEYUP, key, make | (LPARAM)0xc0000000u,
             SMTO_ABORTIFHUNG, 1000u, NULL);
     AttachThreadInput(GetCurrentThreadId(), thread, FALSE);
-    return sent && package_wait_window(process, NULL);
+    return sent;
+}
+
+static int package_wait_bounds(HWND window, const RECT *bounds, LONG frame)
+{
+    lib_u64 begin = softpc_test_clock_milliseconds();
+    RECT actual, client;
+    do {
+        if (GetWindowRect(window, &actual) && (!bounds || EqualRect(&actual, bounds)) &&
+            (GetWindowLongA(window, GWL_STYLE) & (WS_CAPTION | WS_THICKFRAME)) == frame &&
+            (frame || (GetClientRect(window, &client) && client.right == bounds->right - bounds->left &&
+                client.bottom == bounds->bottom - bounds->top))) {
+            fprintf(stderr, "CAF %s %lu ms\n", frame ? "restore" : "fullscreen",
+                (unsigned long)(softpc_test_clock_milliseconds() - begin));
+            return 1;
+        }
+        softpc_test_sleep_milliseconds(20u);
+    } while (softpc_test_clock_milliseconds() - begin < 5000u);
+    return 0;
+}
+
+static int package_fullscreen(HWND window)
+{
+    MONITORINFO monitor = { sizeof(monitor) };
+    RECT saved;
+    /* A non-default rectangle distinguishes restore from a fresh layout. */
+    return GetWindowRect(window, &saved) &&
+        SetWindowPos(window, NULL, saved.left + 7, saved.top + 5,
+            saved.right - saved.left - 16, saved.bottom - saved.top - 12,
+            SWP_NOZORDER | SWP_NOACTIVATE) &&
+        GetWindowRect(window, &saved) &&
+        GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor) &&
+        package_window_chord(window, 'F', 0x21u) &&
+        package_wait_bounds(window, &monitor.rcMonitor, 0) &&
+        package_window_chord(window, 'F', 0x21u) &&
+        package_wait_bounds(window, &saved, WS_CAPTION | WS_THICKFRAME);
 }
 
 static int package_select_window(DWORD process, HANDLE input)
@@ -479,19 +517,26 @@ static int package_window_reload(DWORD pid, HANDLE input, HANDLE output)
 
 static int package_switch_views(DWORD pid, HANDLE input, HANDLE output)
 {
-    lib_u64 begin = softpc_test_clock_milliseconds();
-    lib_u64 opened;
-
+    MONITORINFO monitor = { sizeof(monitor) };
     if (!package_select_window(pid, input)) return 0;
-    opened = softpc_test_clock_milliseconds();
-    if (!package_return_to_console(pid) ||
+    HWND window = package_window(pid);
+    if (!GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor) ||
+        !package_window_chord(window, 'F', 0x21u) ||
+        !package_wait_bounds(window, &monitor.rcMonitor, 0) ||
+        !package_window_chord(window, 'I', 0x17u) ||
+        !package_wait_window(pid, NULL) ||
         !package_wait_for_dos_prompt(output, 5000u)) return 0;
-    fprintf(stderr, "CAI console->window %lu ms, window->console %lu ms\n",
-        (unsigned long)(opened - begin),
-        (unsigned long)(softpc_test_clock_milliseconds() - opened));
-    return package_send_text(input, "ver\r") &&
-        package_wait_for_buffer_text(output, "Version", 5000u) &&
-        package_select_window(pid, input);
+    /* Console consumes CAF without injecting an F or splitting the DOS line. */
+    if (!package_send_text(input, "v") ||
+        !package_send_key(input, 'F', 0x21u, 'f', LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED) ||
+        !package_send_text(input, "er\r") ||
+        !package_wait_for_buffer_text(output, "Version", 5000u) ||
+        package_window(pid) || !package_select_window(pid, input)) return 0;
+    window = package_window(pid);
+    return package_wait_bounds(window, &monitor.rcMonitor, 0) &&
+        package_window_chord(window, 'F', 0x21u) &&
+        package_wait_bounds(window, NULL, WS_CAPTION | WS_THICKFRAME) &&
+        package_fullscreen(window);
 }
 
 static int package_window_restart(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)

@@ -11,7 +11,7 @@ emulator_ui_state emulator_session_ui_state(emulator_session_machine_state state
 }
 
 void emulator_session_state_initialize(emulator_session_state *state,
-    emulator_ui_selection *selection, lib_bool console_control)
+    const emulator_ui_selection *selection, lib_bool console_control)
 {
     *state = (emulator_session_state) { 0 };
     state->monitor_actual = EMULATOR_SESSION_MACHINE_INIT;

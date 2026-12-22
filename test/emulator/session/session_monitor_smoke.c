@@ -98,11 +98,20 @@ lib_status emulator_ui_request_monitor_line(emulator_ui *ui)
     }
     return fail_request ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
-emulator_ui_selection *emulator_ui_get_selection(emulator_ui *ui)
+const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
 {
     static emulator_ui_selection selection;
     (void)ui;
     return &selection;
+}
+
+lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
+    const kvm_input_event *event, lib_bool *handled)
+{
+    (void)ui;
+    (void)event;
+    *handled = LIB_FALSE;
+    return LIB_STATUS_OK;
 }
 
 void emulator_ui_set_run_generation(emulator_ui *ui, lib_u32 generation)

@@ -136,6 +136,8 @@ static const x86_ibmpc_product_hotkey x86_ibmpc_product_keyboard_builtin[] = {
         {'D', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-ctrl-alt-del", LIB_FALSE}},
     {{"Ctrl+Alt+I", "switch Console / Window"},
         {'I', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, EMULATOR_UI_TOGGLE_INTERFACE, LIB_TRUE}},
+    {{"Ctrl+Alt+F", "toggle fullscreen (Window only)"},
+        {'F', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, EMULATOR_UI_TOGGLE_FULLSCREEN, LIB_TRUE}},
     {{"Ctrl+Alt+T", "send Alt+Tab to the guest"},
         {'T', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-alt-tab", LIB_FALSE}},
     {{"Ctrl+Alt+M", "release captured mouse"},

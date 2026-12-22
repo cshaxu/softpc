@@ -8,7 +8,7 @@
  * queue dependency: callers feed copied completion facts and consume derived
  * presentation actions. */
 typedef struct emulator_session_state {
-    emulator_ui_selection *selection;
+    const emulator_ui_selection *selection;
     lib_bool console_control;
     emulator_session_machine_state runtime_actual;
     lib_bool frame_actual;
@@ -38,7 +38,7 @@ static inline lib_bool emulator_session_frame_is_newer(lib_u32 sequence, lib_u32
 
 emulator_ui_state emulator_session_ui_state(emulator_session_machine_state state);
 void emulator_session_state_initialize(emulator_session_state *state,
-    emulator_ui_selection *selection, lib_bool console_control);
+    const emulator_ui_selection *selection, lib_bool console_control);
 void emulator_session_state_note_window_close(emulator_session_state *state);
 /* Records one public runtime completion.  RESET_COMPLETED is normalized to
  * PAUSED only for presentation; its distinct completion identity is passed to

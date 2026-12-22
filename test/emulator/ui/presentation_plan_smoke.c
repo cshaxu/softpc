@@ -31,15 +31,5 @@ int main(void)
         lib_test_assert(plan.vm_console_enabled == cases[i].vm_console);
         lib_test_assert(plan.monitor_console_enabled == cases[i].monitor);
     }
-    emulator_ui_selection selection = EMULATOR_UI_CONSOLE;
-    kvm_input_event toggle = { .type = KVM_EVENT_HOTKEY,
-        .data.hotkey.identifier = EMULATOR_UI_TOGGLE_INTERFACE };
-    lib_test_assert(emulator_ui_handle_hotkey(&selection, &toggle));
-    lib_test_assert(selection == EMULATOR_UI_WINDOW);
-    lib_test_assert(emulator_ui_handle_hotkey(&selection, &toggle));
-    lib_test_assert(selection == EMULATOR_UI_CONSOLE);
-    toggle.data.hotkey.identifier[0] = 0;
-    lib_test_assert(!emulator_ui_handle_hotkey(&selection, &toggle));
-    lib_test_assert(selection == EMULATOR_UI_CONSOLE);
     return 0;
 }

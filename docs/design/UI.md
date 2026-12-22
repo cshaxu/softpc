@@ -235,6 +235,25 @@ natural-size restore) applies to subsequent frames, without cumulative
 rounding drift. Capture uses the host's actual clipped rectangle when the
 client extends beyond the desktop.
 
+### Borderless fullscreen
+
+Ctrl+Alt+F is a host action on F release. Session dispatches the copied
+identifier to UI, which accepts only the current Window instance identity.
+Console and retired sources cannot change the Window. Direct Alt+Enter
+remains ordinary guest input. The selection controlled by Ctrl+Alt+I is
+independent of fullscreen. UI remembers the requested fullscreen state
+after successful enqueue. Returning to Console, pressing Ctrl+Alt+F there
+and switching back leaves that preference intact. A new Window receives
+the saved preference. Each instance owns only its own placement.
+
+KVM Window applies explicit fullscreen requests through its FIFO. The Win32 owner saves the native
+placement and replaces the decorated frame with a borderless popup covering
+the nearest monitor, including its taskbar area. It uses no permanent
+topmost style and changes no desktop display mode. Fullscreen overrides
+the effective policy to Adaptive. Exit restores placement and reuses the
+original policy. If frame dimensions changed, Scale reapplies its existing
+ratio. Destroying the Window also ends that instance's fullscreen state.
+
 ### Adaptive content
 
 The App chooses Scale (zero) or Adaptive once in the Window creation
@@ -358,7 +377,9 @@ only its own binding. Native relative input bypasses pointer acceleration;
 absolute input retains the device's coordinate-range limitation. Public copied
 integer delta events and product hotkey policy do not change.
 
-SoftPC keeps the default automatic release on focus loss. An App can set
+Fullscreen keeps an existing mouse capture on focus loss, regardless of
+the windowed setting. It still honors native capture loss and explicit release.
+In windowed mode SoftPC defaults to automatic release on focus loss. An App can set
 `keep_mouse_capture_on_unfocus` in its IBM PC product, Emulator UI or Window
 creation options. That choice persists across UI Window recreation. It
 does not request background input or reacquire a capture taken by the host.

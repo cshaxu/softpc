@@ -38,6 +38,12 @@ Every launch starts in Console. Press **Ctrl+Alt+I** in the guest view to switch
 between Console and Window. The choice lasts until SoftPC exits, including
 across guest resets and snapshot loads. Graphics always use a window.
 In Console mode, text returns to the Console when graphics end.
+Press **Ctrl+Alt+F** in the guest window to toggle borderless fullscreen on
+its monitor. The window uses Adaptive while fullscreen and restores the
+previous window placement and scaling policy on return. The Console consumes
+this shortcut without switching modes. Switching to Console and back
+with Ctrl+Alt+I preserves the fullscreen choice. Fullscreen retains existing
+mouse capture on focus loss. Use Ctrl+Alt+M to release it.
 
 ### Monitor and input
 

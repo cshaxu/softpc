@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S59 P1 awaits owner acceptance. Shared components frozen again. [Delivery and seven-area review](../proposals/ui-selection.md#p1-delivery).
+T106 remains open. S59 P1 accepted. [P2](../proposals/ui-selection.md#p2-delivery) awaits owner acceptance. Shared components frozen again. [Delivery and seven-area review](../proposals/ui-selection.md#p1-delivery).
 
 ## M9 T106 S59 Packet
 
@@ -23,6 +23,10 @@ T106 remains open. S59 P1 awaits owner acceptance. Shared components frozen agai
 | Stop Conditions | No regression in guest isolation or input ownership. |
 | Exit Criteria | Full qualification, review and push. Await acceptance. |
 | Original Owner Request | 好，准入T106 S59，按照方案正式实施，相关公共组件仅限本次整改解冻。采用多agent并行预研，严格落实七项代码质量要求，由emulator/ui独立管理界面选择及初始化，彻底与guest生命周期解耦。仅修改SoftPC，注意NXVM兼容性，老规矩大五件套。 |
+| Additional Owner Request | 非常好，接下来准入S59 P2，目标是实现 kvm-window的全屏往返。这里的全屏要求是符合win11的语义，即窗口铺满屏幕、无边框，遮挡任务栏。kvm-window本身需要由合适的接口告诉它要从普通窗口变为全屏，或者从全屏变为普通窗口；而且，变为全屏之后，kvm-window的模式要自动切换为 adaptive; 从全屏返回的话，如果之前窗口化的时候是scale，就要恢复为scale。也就是，全屏状态下要自动忽略kvm-window的scaling mode。建议是kvm-window里面由两个状态flag来定义： full-screen = true/false, scaling-mode = scale/adaptive。对，用Ctrl+Alt+F，仅kvm-window的时候有效（当然了，无论是kvm-console还是kvm-window下，用户按下快捷键，会交给session统一处理，session再交给ui，emulator/ui判定和调用kvm-window设定 full-screen |
+| P2 Follow-up | full-screen下，除了无视 scaling-mode的设定、总是adaptive以外，也无视 keep-mouse-captured-on-unfocus的设定、总是true. kvm-window x text mode -> CAF -> console -> CAF -> still full screen in kvm-window。这个产品行为要记得测试。 |
+| P2 Clarification | sorry, 我说错了。我意思是：kvm-console->CAI->kvm-window窗口->CAF->kvm-window全屏->CAI->console->CAF->无效->CAI->kvm-window全屏->CAF->kvm-window窗口。合理吗？ 对啊，emulator/ui是面向用户的kvm状态维护者啊。kvm-console, kvm-window里面只记录当前存活的自己实例的状态。 |
+| P2 Scope | 8284cfc8. KVM Window owns borderless monitor placement and effective policy. Types provides SDK names. UI accepts CAF from the current Window via Session. Exercise both policies, release, stale sources, monitor bounds and placement restoration. Use build/s59p2 and full delivery from Lib. No OS display mode changes. |
 | Similar-Issue Sweep | Inspect obsolete selection, CAF, help, hotkey repeats, graphics fallback and NXVM adopters. |
 
 ## Current Technical Baseline
