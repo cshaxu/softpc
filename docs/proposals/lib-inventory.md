@@ -30,3 +30,9 @@ At eb26c0f3, NXVM 5a415e0f1 and NTVDM64 41e7463cf2, working-tree searches found 
 ## P3 Native scalar ownership
 
 Move existing POSIX time, offset and size aliases into linux/scalar_interface.h, imported by their original headers. Windows thread callback, system record and timer callback belong to Sync, Memory and Window respectively. Three-tree consumers include the destination groups. All twelve Windows headers compile alone with x86 GCC. Linux declarations reviewed only. No new OS implementation.
+
+## P4 Atomic dependency experiment
+
+Windows x86 GCC Release, uncached sequential compilations of the same 21 platform-neutral Lib translation units that passed both versions. Three interleaved pairs AB BA AB gave 7.485/7.487/7.291 s with and 6.906/7.233/7.019 s without implicit atomics. Excluded PCM, the 22nd unit, which failed until stream.h included Atomic. The isolated standalone Windows Lib builds detached with explicit declarations at PCM, Window context and the Types contract.
+
+With the configured x86 command lines, removing the transitive include broke emulator/ui/ui.c and emulator/machine/machine.c and the machine wait test. The App platform failure fixture still compiled. NXVM also uses the transitive surface. Retain the umbrella until consumers migrate, without changing frozen layers. No shipped timing gain claimed.

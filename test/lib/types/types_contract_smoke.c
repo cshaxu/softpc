@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/math.h"
 #include "lib/types/types_interface.h"

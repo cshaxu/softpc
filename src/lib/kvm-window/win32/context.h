@@ -1,6 +1,7 @@
 #ifndef KVM_WINDOW_WIN32_CONTEXT_H
 #define KVM_WINDOW_WIN32_CONTEXT_H
 
+#include "lib/types/atomic_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "lib/types/win32/sync_interface.h"
 #include "lib/base/input_adapter_interface.h"
