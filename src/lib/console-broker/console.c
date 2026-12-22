@@ -71,12 +71,12 @@ static void console_broker_remove_output_binding(lib_console *console,
     lib_release(binding);
 }
 
-static lib_status console_broker_reset_bound(lib_console *console, lib_u32 generation)
+static lib_status console_broker_notify(lib_console *console, lib_u32 generation,
+    lib_console_event_kind kind)
 {
-    lib_console_event reset = { .kind = LIB_CONSOLE_EVENT_INPUT_RESET };
-    lib_status status;
-    reset.binding_generation = generation;
-    status = lib_console_deliver_event(console, &reset);
+    lib_console_event event = { .kind = kind, .binding_generation = generation };
+    lib_status status = lib_console_deliver_event(console, &event);
+    /* A logical Console may deliberately have no input sink. */
     return status == LIB_STATUS_INVALID_STATE ? LIB_STATUS_OK : status;
 }
 
@@ -89,23 +89,20 @@ static lib_status console_broker_activate_bound(console_broker *broker,
     if (status != LIB_STATUS_OK) return status;
     /* Old reader is quiescent. Reset local input before any next reader can
      * deliver; a logical Console without an input sink needs no reset work. */
-    status = console_broker_reset_bound(console, generation);
-    if (status != LIB_STATUS_OK) return status;
-    status = console_broker_backend_activate(broker->backend, console, mode,
-        generation, restore_cooked_request);
+    status = console_broker_notify(console, generation, LIB_CONSOLE_EVENT_INPUT_RESET);
+    if (status == LIB_STATUS_OK)
+        status = console_broker_backend_activate(broker->backend, console, mode,
+            generation, restore_cooked_request);
     if (status != LIB_STATUS_OK) lib_console_invalidate_binding(console);
     return status;
 }
 
 static lib_status console_broker_notify_activation(console_broker *broker)
 {
-    lib_console_event event = { 0 };
-    lib_status status;
-    event.kind = LIB_CONSOLE_EVENT_ACTIVATED;
-    event.binding_generation = broker->generation;
-    status = lib_console_deliver_event(broker->current, &event);
-    /* A logical Console may deliberately have no input sink. */
-    return status == LIB_STATUS_INVALID_STATE ? LIB_STATUS_OK : status;
+    lib_status status = console_broker_notify(broker->current, broker->generation,
+        LIB_CONSOLE_EVENT_ACTIVATED);
+    if (status != LIB_STATUS_OK) broker->broken = LIB_TRUE;
+    return status;
 }
 
 lib_status console_broker_create(console_broker **out_broker,
@@ -142,15 +139,15 @@ lib_status console_broker_create(console_broker **out_broker,
             console_broker_backend_unlock_output(broker->backend);
         }
     }
+    if (status == LIB_STATUS_OK) status = console_broker_notify_activation(broker);
     if (status != LIB_STATUS_OK) {
         /* Activation can change native mode before failing. Broker owns the
          * same quiesce-before-dispose sequence here as in normal destruction. */
         if (broker->backend != LIB_NULL)
             (void)console_broker_backend_deactivate(broker->backend, LIB_NULL);
         console_broker_remove_output_binding(broker->current, broker->current_output);
-        broker->current_output = LIB_NULL;
+        if (broker->current != LIB_NULL) lib_console_invalidate_binding(broker->current);
         lib_console_release(broker->current);
-        broker->current = LIB_NULL;
         (void)console_broker_backend_destroy(broker->backend);
         lib_release(broker);
         lib_atomic_flag_clear_explicit(&console_broker_process_claimed,
@@ -158,7 +155,7 @@ lib_status console_broker_create(console_broker **out_broker,
         return status;
     }
     *out_broker = broker;
-    return console_broker_notify_activation(broker);
+    return LIB_STATUS_OK;
 }
 
 static lib_status console_broker_replace_locked(console_broker *broker,
@@ -195,7 +192,7 @@ static lib_status console_broker_replace_locked(console_broker *broker,
     console_broker_backend_lock_output(broker->backend);
     status = console_broker_backend_deactivate(broker->backend, &old_cooked_request);
     if (status == LIB_STATUS_OK)
-        status = console_broker_reset_bound(old, broker->generation);
+        status = console_broker_notify(old, broker->generation, LIB_CONSOLE_EVENT_INPUT_RESET);
     if (status != LIB_STATUS_OK) {
         /* Failed retirement or input reset leaves no trustworthy binding.
            Fail closed without starting next or advertising old as usable. */
@@ -243,9 +240,7 @@ static lib_status console_broker_replace_locked(console_broker *broker,
        already-entered base write. Its native validation now rejects it. */
     console_broker_remove_output_binding(old, old_output);
     lib_console_release(old);
-    status = console_broker_notify_activation(broker);
-    if (status != LIB_STATUS_OK) broker->broken = LIB_TRUE;
-    return status;
+    return console_broker_notify_activation(broker);
 }
 
 lib_status console_broker_replace(console_broker *broker,
@@ -314,11 +309,9 @@ lib_status console_broker_destroy(console_broker *broker)
     console_broker_backend_lock_output(broker->backend);
     status = console_broker_backend_deactivate(broker->backend, LIB_NULL);
     /* Every returning deactivate has quiesced its reader, even on I/O error. */
-    cleanup = console_broker_reset_bound(current, broker->generation);
+    cleanup = console_broker_notify(current, broker->generation, LIB_CONSOLE_EVENT_INPUT_RESET);
     if (status == LIB_STATUS_OK) status = cleanup;
-    broker->current = LIB_NULL;
-    broker->current_output = LIB_NULL;
-    if (current != LIB_NULL) lib_console_invalidate_binding(current);
+    lib_console_invalidate_binding(current);
     console_broker_backend_unlock_output(broker->backend);
     console_broker_backend_unlock_transaction(broker->backend);
     console_broker_remove_output_binding(current, output);

@@ -30,7 +30,7 @@ static lib_i32 console_broker_fail_next_prepare;
 static lib_i32 console_broker_fail_next_retirement;
 static lib_i32 console_broker_fail_next_reset;
 static lib_i32 console_broker_prepare_saw_active;
-static lib_bool fail_cancel;
+static lib_bool fail_cancel, fail_notification;
 static lib_u32 activations;
 static lib_u32 deactivations, disposals;
 static lib_u32 input_resets, retirement_resets, activation_attempts;
@@ -249,6 +249,7 @@ static lib_status tracked_delivery(lib_console *console, const lib_console_event
             ++retirement_resets;
         else ++input_resets;
     }
+    if (fail_notification && event->kind == LIB_CONSOLE_EVENT_ACTIVATED) return LIB_STATUS_IO_ERROR;
     return lib_console_deliver_event(console, event);
 }
 #define lib_console_deliver_event tracked_delivery
@@ -313,6 +314,10 @@ int main(void)
     lib_test_assert(!broker && deactivations == 2 && disposals == 2);
     lib_test_assert(lib_console_write_text(first,"x",1)==LIB_STATUS_OK);
     lib_test_assert(lib_console_set_event_sink(first, activated_sink, LIB_NULL) == LIB_STATUS_OK);
+    fail_notification = LIB_TRUE;
+    lib_test_assert(console_broker_create(&broker, first, CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(!broker && deactivations == 3 && disposals == 3);
+    fail_notification = LIB_FALSE;
     lib_test_assert(console_broker_create(&broker, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_OK);
     lib_test_assert(activations == 1);

@@ -35,7 +35,6 @@ lib_status console_broker_backend_create(console_broker_backend **out_backend)
 release:
     base_sync_mutex_destroy(backend->transaction_lock);
     base_sync_mutex_destroy(backend->output_lock);
-    lib_release(backend->cells);
     lib_release(backend);
     return status;
 }
@@ -52,12 +51,10 @@ lib_status console_broker_backend_destroy(console_broker_backend *backend)
         }
         if (!lib_win32_close_handle(backend->raw_output) && status == LIB_STATUS_OK)
             status = LIB_STATUS_IO_ERROR;
-        backend->raw_output = LIB_NULL;
     }
     if (backend->input != LIB_WIN32_INVALID_HANDLE_VALUE) {
         if (!lib_win32_close_handle(backend->input) && status == LIB_STATUS_OK)
             status = LIB_STATUS_IO_ERROR;
-        backend->input = LIB_WIN32_INVALID_HANDLE_VALUE;
     }
     /* Selection can fail before output changes: close the owned cooked handle,
      * never the already closed raw alias in output. */

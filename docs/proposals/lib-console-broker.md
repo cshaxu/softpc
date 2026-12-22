@@ -226,3 +226,9 @@ Lib outward, two cached passes and both publications verified. 20 gates, 193 uni
 A retained raw buffer outlives frame validity. Old x86 display test with the new raw-to-raw shrink assertion aborted (3221226505), fixed passed. Native 80x50 via cooked to 40x25 left (79,24) dirty before the fix. Search coverage_ and previous_ in Win32 output and activation found only the activation reset discarding the tail. Keep existing host shrink clamping, retry coverage and full invalidation. Only KVM Console submits production frames.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.892, 'build': 5.324, 'rebuild': 2.107, 'publish': 1.374, 'tests': 30.432}. SHA-256 0184b0efa6a98f674729eb7de2e8eb0d288081643513b1deb2bf601b305c729d.
+
+## P4 — Unify Broker notifications and cleanup
+
+Reset and activation share the no-sink rule. Injected activation failure leaves no handle or published generation and allows recreation. The real sink returns void, so this is a contract test, not an observed product failure. Destroy requires quiescence. Removed dead disposal stores. P3 supplemental native reads at (0,25) after 80x50 via cooked to 80x25 and (99,0) after failed raw reader rollback from 100 to 40 columns both changed from stale X to blank.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.461, 'build': 4.948, 'rebuild': 1.764, 'publish': 1.292, 'tests': 29.749}. SHA-256 8be72742cd6ece85283dfed7f1d575cd7394c7d88cfb5c7c26011f96fefffeb3.

@@ -32,7 +32,7 @@ lib_status console_broker_request_cooked_line(console_broker *broker,
  * No prompt/output policy is applied. Failure is terminal for this broker. */
 lib_status console_broker_cancel_cooked_line(console_broker *broker,
     lib_console *expected_current, lib_bool *out_completed);
-/* Every normal return consumes the object. Cleanup errors are reported after
+/* Stop all callers before destruction. Every normal return consumes the object. Cleanup errors are reported after
  * independent resources are released; unconfirmed reader exit cannot return. */
 lib_status console_broker_destroy(console_broker *broker);
 
