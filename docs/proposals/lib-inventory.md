@@ -122,3 +122,17 @@ Use direct CRT names for set, copy, move, length, token and string copy. Preserv
 ## P12 Compiler and atomic contract
 
 Retain C11 atomics and MSVC intrinsics. NTVDM64 uses MSVC without experimental atomics. VS 14.43 x86/x64 rejected forced stdatomic.h with C1189 unless experimental mode was enabled. Avoid signed negation of LONG_MIN by subtracting in unsigned arithmetic before passing the delta to InterlockedExchangeAdd. GCC Windows overflow diagnostics distinguish the two constant expressions. The old MSVC binary already returned the expected bits and the production decrement uses one. No observed guest failure or performance claim. Test both the prior value and the high bit result on Windows GCC and MSVC, x86 and x64.
+
+## P13 Win32 native ownership and cumulative review
+
+Keep the six common native groups on both platforms. Place WINAPI, BOOL constants and handle close beside the Win32 handle and scalar names. Sync imports those declarations. Storage no longer needs Sync. Geometry and the keyboard fixture drop redundant direct imports. Window context still needs synchronization. Keep Windows-specific groups with concrete SDK consumers. No new Linux implementation or Linux build.
+
+### Seven-area review relative to 6ebc9d8f
+
+1. P10 records isolated incremental results. P11–P13 simplify declarations and arithmetic without assuming faster guest execution.
+2. Lexical CC counts one per function plus if, case, while, for, ternary and logical operators outside directives, comments and literals. Production Types went from 37 functions / 40 CC to 31 / 34, peak 2. Lib production total 2548 to 2542. The Types test went from 3 to 4 due to a two-byte check.
+3. Four focused common headers replace two. Preserve the independent Atomic contract and native declaration groups. No extra product targets.
+4. Types C/header lines 1119 to 1117. Across src, 115 C/header paths +205/-157 including explicit imports. Across test, 105 paths +145/-46. No new runtime branch or fallback.
+5. No new outward component dependencies, mirror or template edits. Removed four direct Sync includes. Kept inline allocation substitution and both compiler paths for real consumers.
+6. Existing Types test now also verifies copy destinations and high-bit subtraction. GCC x86/x64 syntax checks for all four native consumer files, GCC and MSVC x86/x64 Types contract executions on Windows. Production delivery remains x86.
+7. One isolated rebuild comparison. Initial qualification 13532-16676 took 90.824 s for the first build and failed two corpus negatives. Storage had triggered the forbidden-edge diagnostic before the private-header check. Keep the original diagnostic assertions using a synthetic private Types header for x86-debug and x86-ibmpc. All three focused validators then passed. Repeated full Windows qualification from Lib for P10–P13. Run 14035-762 verified timestamps, both publications and unchanged INIs. Passed {'checks': 20, 'unit': 193, 'integration': 19}. Seconds {'configure': 2.292, 'build': 2.712, 'rebuild': 2.61, 'publish': 1.88, 'tests': 27.359}. SHA-256 89bc478ccbc0c6bd6e35e62ffd6e043ac6bf9d8d95a19ed748a0895afa0a4dce.

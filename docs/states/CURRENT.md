@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S57 P10–P13 are active for Types and affected consumers.
+T106 remains open. S57 through P13 awaits owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S57 Packet
 
