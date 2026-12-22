@@ -29,3 +29,10 @@ Windows test.cmd full from lib through App at c2ebfb5d plus this change. {"check
 Windows x86 QPC over 96 frames each. RGB 1920x1080 static, one pixel, full rewrite including generation and 640x400 text static, palette change in ms/frame. S51 object 1.602 / 1.433 / 1.074 / 0.441 / 0.604. Concurrent with qualification 1.107 / 1.111 / 1.525 / 0.333 / 0.630. After process exit 0.981 / 0.857 / 0.944 / 0.286 / 0.480. Host load affects results. No guest speed guarantee. Test all seven positions of padded scanline. Keep private surface bounds check in render_frame because independent callers test mismatches and rejection must preserve pixels. No producer hint or additional cache. Damage still resolves dropped frames, palette and fonts.
 
 Windows test.cmd full from lib through App at 1045efce plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.769,"build":6.368,"tests":24.74}. Built executable SHA-256 c2170552d109606252508b1d94ce6f67dff92346b2b78cf23624fd1f38c42768. Tracked source and test additions/deletions including manifests {"src":[17,7],"test":[19,2]}. Local only per owner. No release or push.
+
+
+## S53 local verification
+
+Reviewed both native read loops, pending release before delivery, cancellation during draining, overflow, UTF-16 split and empty lines. Keep one stop/failure path per mode. Shared private modifier mapping covers Control, Alt and Shift for chord press, release and hotkey classification. Keep existing key ledger, preserve order, release ownership, allocation failure and orphan release semantics. No public type or thread change. Windows input and broker cases included in the regression.
+
+Windows test.cmd full from lib through App at 08e58481 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.505,"build":7.327,"tests":24.906}. Built executable SHA-256 1fb70f23a758fdc09c67cd8b89317d3c427d957b950cbcc63c370a03cbc45c93. Tracked source and test additions/deletions including manifests {"src":[119,92]}. Local only per owner. No release or push.

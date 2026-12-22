@@ -233,72 +233,87 @@ static void console_broker_reader_failed(console_broker_backend *backend)
     (void)lib_console_deliver_event(backend->console, &event);
 }
 
+static void console_broker_deliver_line(console_broker_backend *backend,
+    const lib_win32_wchar *line, lib_u32 used, lib_bool overflow)
+{
+    lib_console_event event = { 0 };
+    /* Decode the completed native line once: fragments may divide a
+     * surrogate pair. UTF-8 capacity counts bytes, not native units. */
+    if (!overflow && used != 0u) {
+        lib_i32 bytes = lib_win32_wide_char_to_multi_byte(LIB_WIN32_CP_UTF8,
+            LIB_WIN32_WC_ERR_INVALID_CHARS, line, (lib_i32)used,
+            event.value.line.text, LIB_CONSOLE_LINE_CAPACITY - 1u,
+            LIB_NULL, LIB_NULL);
+        if (bytes == 0) overflow = LIB_TRUE;
+        else event.value.line.length = (lib_u32)bytes;
+    }
+    lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
+    event.kind = overflow ? LIB_CONSOLE_EVENT_REJECTED_LINE : LIB_CONSOLE_EVENT_COOKED_LINE;
+    event.binding_generation = backend->generation;
+    event.value.line.text[event.value.line.length] = '\0';
+    if (lib_console_deliver_event(backend->console, &event) != LIB_STATUS_OK)
+        console_broker_reader_failed(backend);
+}
+
+static void console_broker_read_line(console_broker_backend *backend)
+{
+    lib_win32_wchar text[LIB_CONSOLE_LINE_CAPACITY];
+    lib_win32_wchar line[LIB_CONSOLE_LINE_CAPACITY];
+    lib_u32 used = 0u;
+    lib_bool overflow = LIB_FALSE, complete = LIB_FALSE;
+    /* ReadConsole may return a buffer fragment rather than a whole line.
+     * Keep bounded storage, but drain an oversized line through its LF. */
+    while (!complete) {
+        lib_win32_dword read = 0u, i;
+        if (!lib_win32_read_console_w(backend->input, text,
+                LIB_CONSOLE_LINE_CAPACITY - 1u, &read, LIB_NULL) || read == 0u) {
+            if (lib_win32_wait_for_single_object(backend->stop_event, 0u) !=
+                    LIB_WIN32_WAIT_OBJECT_0)
+                lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
+            console_broker_reader_failed(backend);
+            return;
+        }
+        for (i = 0u; i < read; ++i) {
+            if (text[i] == '\n') { complete = LIB_TRUE; break; }
+            if (text[i] == '\r') continue;
+            if (used == LIB_CONSOLE_LINE_CAPACITY - 1u || text[i] == 0u)
+                overflow = LIB_TRUE;
+            else line[used++] = text[i];
+        }
+    }
+    /* Retire only after draining the native line, including its tail. */
+    if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
+        return;
+    console_broker_deliver_line(backend, line, used, overflow);
+}
+
+static void console_broker_read_raw(console_broker_backend *backend)
+{
+    lib_win32_handle waits[2] = { backend->stop_event, backend->input };
+    while (lib_win32_wait_for_multiple_objects(2u, waits, LIB_WIN32_FALSE,
+            LIB_WIN32_INFINITE) == LIB_WIN32_WAIT_OBJECT_0 + 1u) {
+        lib_win32_input_record record;
+        lib_win32_dword read = 0u;
+        if (!lib_win32_read_console_input_w(backend->input, &record, 1u, &read)) break;
+        if (read == 0u) continue;
+        if (record.EventType == LIB_WIN32_KEY_EVENT && console_broker_emit_key(backend,
+                &record.Event.KeyEvent) != LIB_STATUS_OK) break;
+        if (record.EventType == LIB_WIN32_MOUSE_EVENT && console_broker_emit_mouse(backend,
+                &record.Event.MouseEvent) != LIB_STATUS_OK) break;
+        if (record.EventType == LIB_WIN32_FOCUS_EVENT &&
+            !record.Event.FocusEvent.bSetFocus &&
+            console_broker_emit_input_reset(backend) != LIB_STATUS_OK) break;
+    }
+    console_broker_reader_failed(backend);
+}
+
 static lib_win32_dword LIB_WIN32_WINAPI console_broker_reader(void *context)
 {
     console_broker_backend *backend = (console_broker_backend *)context;
-    if (backend->mode == CONSOLE_BROKER_COOKED_LINES) {
-        lib_win32_wchar text[LIB_CONSOLE_LINE_CAPACITY];
-        lib_win32_wchar line[LIB_CONSOLE_LINE_CAPACITY];
-        lib_u32 used = 0u;
-        lib_console_event event = { 0 };
-        lib_bool overflow = LIB_FALSE, complete = LIB_FALSE;
-        /* ReadConsole may return a buffer fragment rather than a whole line.
-         * Keep bounded storage, but drain an oversized line through its LF. */
-        while (!complete) {
-            lib_win32_dword read = 0u, i;
-            if (!lib_win32_read_console_w(backend->input, text,
-                    LIB_CONSOLE_LINE_CAPACITY - 1u, &read, LIB_NULL) || read == 0u) {
-                if (lib_win32_wait_for_single_object(backend->stop_event, 0u) !=
-                        LIB_WIN32_WAIT_OBJECT_0)
-                    lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
-                console_broker_reader_failed(backend);
-                return 0u;
-            }
-            for (i = 0u; i < read; ++i) {
-                if (text[i] == '\n') { complete = LIB_TRUE; break; }
-                if (text[i] == '\r') continue;
-                if (used == LIB_CONSOLE_LINE_CAPACITY - 1u || text[i] == 0u)
-                    overflow = LIB_TRUE;
-                else line[used++] = text[i];
-            }
-        }
-        /* Retire only after draining the native line, including its tail. */
-        if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
-            return 0u;
-        /* Decode the completed native line once: fragments may divide a
-         * surrogate pair. UTF-8 capacity counts bytes, not native units. */
-        if (!overflow && used != 0u) {
-            lib_i32 bytes = lib_win32_wide_char_to_multi_byte(LIB_WIN32_CP_UTF8,
-                LIB_WIN32_WC_ERR_INVALID_CHARS, line, (lib_i32)used,
-                event.value.line.text, LIB_CONSOLE_LINE_CAPACITY - 1u,
-                LIB_NULL, LIB_NULL);
-            if (bytes == 0) overflow = LIB_TRUE;
-            else event.value.line.length = (lib_u32)bytes;
-        }
-        lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
-        event.kind = overflow ? LIB_CONSOLE_EVENT_REJECTED_LINE : LIB_CONSOLE_EVENT_COOKED_LINE;
-        event.binding_generation = backend->generation;
-        if (overflow) event.value.line.length = 0u;
-        event.value.line.text[event.value.line.length] = '\0';
-        if (lib_console_deliver_event(backend->console, &event) != LIB_STATUS_OK)
-            console_broker_reader_failed(backend);
-    } else {
-        lib_win32_handle waits[2] = { backend->stop_event, backend->input };
-        while (lib_win32_wait_for_multiple_objects(2u, waits, LIB_WIN32_FALSE, LIB_WIN32_INFINITE) == LIB_WIN32_WAIT_OBJECT_0 + 1u) {
-            lib_win32_input_record record;
-            lib_win32_dword read = 0u;
-            if (!lib_win32_read_console_input_w(backend->input, &record, 1u, &read)) break;
-            if (read == 0u) continue;
-            if (record.EventType == LIB_WIN32_KEY_EVENT && console_broker_emit_key(backend,
-                    &record.Event.KeyEvent) != LIB_STATUS_OK) break;
-            if (record.EventType == LIB_WIN32_MOUSE_EVENT && console_broker_emit_mouse(backend,
-                    &record.Event.MouseEvent) != LIB_STATUS_OK) break;
-            if (record.EventType == LIB_WIN32_FOCUS_EVENT &&
-                !record.Event.FocusEvent.bSetFocus &&
-                console_broker_emit_input_reset(backend) != LIB_STATUS_OK) break;
-        }
-        console_broker_reader_failed(backend);
-    }
+    if (backend->mode == CONSOLE_BROKER_COOKED_LINES)
+        console_broker_read_line(backend);
+    else
+        console_broker_read_raw(backend);
     return 0u;
 }
 
