@@ -4,7 +4,6 @@
 lib_status win32_window_destroy_surface(kvm_win32_surface *surface)
 {
     lib_status status = LIB_STATUS_OK;
-    if (surface == LIB_NULL) return LIB_STATUS_OK;
     /* Deleting the owned DC releases its selection, not the owned bitmap.
        If that fails, never delete a bitmap still selected into the live DC. */
     if (surface->dc != LIB_NULL) {
@@ -30,8 +29,6 @@ static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
     lib_win32_bitmapinfo info;
     lib_win32_hdc dc;
 
-    if (window == LIB_NULL || surface == LIB_NULL || width == 0u || height == 0u)
-        return LIB_FALSE;
     if (surface->dc != LIB_NULL && surface->width == width &&
         surface->height == height) return LIB_TRUE;
     if (win32_window_destroy_surface(surface) != LIB_STATUS_OK) return LIB_FALSE;
@@ -69,10 +66,10 @@ static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
 }
 
 static lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
-    lib_u32 source_width, lib_u32 source_height, kvm_window_rect *display)
+    kvm_window_rect *display)
 {
-    if (context == LIB_NULL || display == LIB_NULL || source_width == 0u ||
-        source_height == 0u || context->geometry.client_width <= 0 ||
+    if (context->surface.width == 0u || context->surface.height == 0u ||
+        context->geometry.client_width <= 0 ||
         context->geometry.client_height <= 0) return LIB_FALSE;
     display->left = 0;
     display->top = 0;
@@ -81,13 +78,12 @@ static lib_bool win32_window_display_rect(const kvm_win32_window_context *contex
     return LIB_TRUE;
 }
 
-static lib_bool win32_window_cursor_rect(lib_win32_hwnd window,
-    const kvm_win32_window_context *context, lib_win32_rect *cursor)
+static lib_bool win32_window_cursor_rect(const kvm_win32_window_context *context,
+    lib_win32_rect *cursor)
 {
     kvm_window_rect display;
     kvm_window_rect result;
-    if (!window || !context || !cursor || !win32_window_display_rect(context,
-            context->surface.width, context->surface.height, &display)) return LIB_FALSE;
+    if (!win32_window_display_rect(context, &display)) return LIB_FALSE;
     if (!kvm_window_cursor_rect(context->frame, &display, &result)) return LIB_FALSE;
     kvm_win32_rect_store(cursor, &result);
     return LIB_TRUE;
@@ -107,10 +103,9 @@ static lib_bool win32_window_paint(kvm_win32_window_context *context,
 {
     kvm_window_rect display;
 
-    if (context == LIB_NULL || context->surface.dc == LIB_NULL ||
+    if (context->surface.dc == LIB_NULL ||
         context->frame == LIB_NULL || (context->frame->text == LIB_NULL && context->frame->graphics == LIB_NULL) ||
-        !win32_window_display_rect(context, context->surface.width,
-            context->surface.height, &display)) return LIB_TRUE;
+        !win32_window_display_rect(context, &display)) return LIB_TRUE;
     if (!lib_win32_stretch_blt(dc, display.left, display.top, display.right - display.left,
         display.bottom - display.top, context->surface.dc, 0, 0,
         (lib_i32)context->surface.width, (lib_i32)context->surface.height, LIB_WIN32_SRCCOPY)) return LIB_FALSE;
@@ -153,7 +148,7 @@ void win32_window_advance_cursor_blink(lib_win32_hwnd window,
     if ((periods & 1u) != 0u)
         context->cursor_blink_visible = context->cursor_blink_visible == LIB_FALSE;
     context->cursor_blink_due += periods * WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
-    if (win32_window_cursor_rect(window, context, &cursor))
+    if (win32_window_cursor_rect(context, &cursor))
         (void)win32_window_invalidate(window, context, &cursor);
 }
 
@@ -166,7 +161,7 @@ void win32_window_consume_frame(lib_win32_hwnd window,
     const kvm_cursor_mode old_mode = context->frame == LIB_NULL || context->frame->graphics ?
         KVM_CURSOR_DISABLED : context->frame->text->base.cursor_mode;
     lib_bool old_visible = win32_window_cursor_visible(context) &&
-        win32_window_cursor_rect(window, context, &old_cursor);
+        win32_window_cursor_rect(context, &old_cursor);
     lib_bool new_visible;
 
     const kvm_window_frame *previous = context->frame;
@@ -205,14 +200,14 @@ void win32_window_consume_frame(lib_win32_hwnd window,
         if (kvm_window_render_frame(context->frame, context->surface.pixels,
                 context->surface.width, context->surface.height,
                 &context->surface.valid, &changed) &&
-            win32_window_display_rect(context, width, height, &display)) {
+            win32_window_display_rect(context, &display)) {
             kvm_window_map_dirty_rect(&changed, &display, width, height, &changed_target);
             kvm_win32_rect_store(&target, &changed_target);
             if (!win32_window_invalidate(window, context, &target)) goto failed;
         }
     }
     new_visible = win32_window_cursor_visible(context) &&
-        win32_window_cursor_rect(window, context, &new_cursor);
+        win32_window_cursor_rect(context, &new_cursor);
     /* Equal outer bounds can still contain different split spans. */
     if (old_visible != new_visible || (old_visible &&
         (lib_memory_compare(&old_cursor, &new_cursor, sizeof(old_cursor)) != 0 ||

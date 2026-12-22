@@ -585,7 +585,7 @@ static lib_status win32_window_destroy(kvm_win32_window_context *context, lib_wi
     if (window != LIB_NULL && lib_win32_is_window(window) && !lib_win32_destroy_window(window))
         status = LIB_STATUS_IO_ERROR;
     if (win32_window_destroy_surface(&context->surface) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
-    if (context != LIB_NULL && context->transparent_cursor != LIB_NULL) {
+    if (context->transparent_cursor != LIB_NULL) {
         if (lib_win32_destroy_cursor(context->transparent_cursor)) context->transparent_cursor = LIB_NULL;
         else status = LIB_STATUS_IO_ERROR;
     }
@@ -620,9 +620,8 @@ lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
 static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
 {
     kvm_window *component = (kvm_window *)opaque;
-    kvm_window_win32_state *state = component == LIB_NULL ? LIB_NULL :
-        (kvm_window_win32_state *)component->worker_state;
-    kvm_win32_window_context *context;
+    kvm_window_win32_state *state = component->worker_state;
+    kvm_win32_window_context *context = &state->context;
     lib_win32_wndclassw klass;
     lib_win32_msg message;
     lib_win32_hwnd window;
@@ -631,8 +630,6 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
     lib_i32 initial_width;
     lib_i32 initial_height;
 
-    if (state == LIB_NULL) return 0u;
-    context = &state->context;
     lib_win32_zero_memory(&klass, sizeof(klass));
     klass.lpfnWndProc = win32_window_proc;
     klass.hInstance = lib_win32_get_module_handle_a(LIB_NULL);

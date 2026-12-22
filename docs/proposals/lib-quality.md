@@ -41,3 +41,7 @@ Broker checks each cleared cell in the same three ranges. KVM uses one full back
 ## P6 Separate Window sizing scenarios and reuse frame operations
 
 Keep one native fixture and its ordered state. Split resize and snap responsibilities, share 19 publish/consume pairs and preserve queued ACK and latest-frame sequences. Instrumented x86 normal path executed 1837 assertions before and after. Verify all four fatal children too.
+
+## P7 Use established Window worker and surface invariants
+
+Thread creation follows state publication and join precedes release. Destruction uses the embedded surface. The frame size owner validates dimensions. Use the committed surface for display geometry. Retain native failures, rollback, resize reentry and frozen input checks. Windows fixture retained 1837 assertions and four fatal checks.
