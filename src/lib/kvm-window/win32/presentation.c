@@ -1,3 +1,4 @@
+#include "lib/kvm-base/mailbox_interface.h"
 #include "lib/kvm-window/win32/presentation.h"
 
 lib_status win32_window_destroy_surface(kvm_win32_surface *surface)
@@ -23,7 +24,7 @@ lib_status win32_window_destroy_surface(kvm_win32_surface *surface)
     return status;
 }
 
-lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
+static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
     kvm_win32_surface *surface, lib_u32 width, lib_u32 height)
 {
     lib_win32_bitmapinfo info;
@@ -67,7 +68,7 @@ lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
     return LIB_TRUE;
 }
 
-lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
+static lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
     lib_u32 source_width, lib_u32 source_height, kvm_window_rect *display)
 {
     if (context == LIB_NULL || display == LIB_NULL || source_width == 0u ||
@@ -80,7 +81,7 @@ lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
     return LIB_TRUE;
 }
 
-lib_bool win32_window_cursor_rect(lib_win32_hwnd window,
+static lib_bool win32_window_cursor_rect(lib_win32_hwnd window,
     const kvm_win32_window_context *context, lib_win32_rect *cursor)
 {
     kvm_window_rect display;
@@ -92,7 +93,7 @@ lib_bool win32_window_cursor_rect(lib_win32_hwnd window,
     return LIB_TRUE;
 }
 
-lib_bool win32_window_cursor_visible(const kvm_win32_window_context *context)
+static lib_bool win32_window_cursor_visible(const kvm_win32_window_context *context)
 {
     if (context->frame == LIB_NULL) return LIB_FALSE;
     if (context->frame->text == LIB_NULL) return LIB_FALSE;
@@ -101,7 +102,7 @@ lib_bool win32_window_cursor_visible(const kvm_win32_window_context *context)
             text->cursor_mode == KVM_CURSOR_HOST && context->cursor_blink_visible);
 }
 
-lib_bool win32_window_paint(kvm_win32_window_context *context,
+static lib_bool win32_window_paint(kvm_win32_window_context *context,
     lib_win32_hdc dc)
 {
     kvm_window_rect display;
@@ -123,4 +124,117 @@ lib_bool win32_window_paint(kvm_win32_window_context *context,
         }
     }
     return LIB_TRUE;
+}
+
+lib_bool win32_window_invalidate(lib_win32_hwnd window,
+    kvm_win32_window_context *context, const lib_win32_rect *rect)
+{
+    if (lib_win32_invalidate_rect(window, rect, LIB_WIN32_FALSE)) return LIB_TRUE;
+    kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
+    return LIB_FALSE;
+}
+
+void win32_window_advance_cursor_blink(lib_win32_hwnd window,
+    kvm_win32_window_context *context)
+{
+    lib_win32_rect cursor;
+    lib_win32_dword now = lib_win32_get_tick_count();
+    lib_win32_dword periods;
+
+    /* KillTimer does not remove an already queued tick. The frozen/due guards
+     * also prevent an old tick from advancing a newly unfrozen phase early. */
+    if (!win32_window_accepting_input(context) || context->frozen ||
+        context->frame == LIB_NULL || context->frame->text == LIB_NULL ||
+        context->frame->graphics != LIB_NULL ||
+        context->frame->text->base.cursor_mode != KVM_CURSOR_HOST ||
+        (lib_win32_long)(now - context->cursor_blink_due) < 0)
+        return;
+    periods = (now - context->cursor_blink_due) / WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS + 1u;
+    if ((periods & 1u) != 0u)
+        context->cursor_blink_visible = context->cursor_blink_visible == LIB_FALSE;
+    context->cursor_blink_due += periods * WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
+    if (win32_window_cursor_rect(window, context, &cursor))
+        (void)win32_window_invalidate(window, context, &cursor);
+}
+
+void win32_window_consume_frame(lib_win32_hwnd window,
+    kvm_win32_window_context *context)
+{
+    lib_u32 width;
+    lib_u32 height;
+    lib_win32_rect old_cursor = {0}, new_cursor = {0};
+    const kvm_cursor_mode old_mode = context->frame == LIB_NULL || context->frame->graphics ?
+        KVM_CURSOR_DISABLED : context->frame->text->base.cursor_mode;
+    lib_bool old_visible = win32_window_cursor_visible(context) &&
+        win32_window_cursor_rect(window, context, &old_cursor);
+    lib_bool new_visible;
+
+    const kvm_window_frame *previous = context->frame;
+    const kvm_window_frame *incoming;
+    if (!win32_window_accepting_input(context)) return;
+    incoming = kvm_component_mailboxes_take_frame(&context->component->base.mailboxes, LIB_NULL);
+    if (incoming == LIB_NULL) return;
+    context->frame = incoming;
+    if (!context->frame->graphics && context->frame->text->base.cursor_mode == KVM_CURSOR_HOST &&
+        old_mode != KVM_CURSOR_HOST) {
+        context->cursor_blink_visible = LIB_TRUE;
+        context->cursor_blink_due = lib_win32_get_tick_count() +
+            WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
+        if (!context->frozen && !lib_win32_set_timer(window, WIN32_WINDOW_CURSOR_TIMER,
+                WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS, LIB_NULL)) {
+            kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
+            goto failed;
+        }
+    }
+    if (!kvm_window_frame_size(context->frame, &width, &height)) {
+        kvm_component_fail(&context->component->base, LIB_STATUS_UNSUPPORTED);
+        goto failed;
+    }
+    if (!win32_window_ensure_surface(window, &context->surface, width, height)) {
+        kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
+        goto failed;
+    }
+    if (context->policy == KVM_WINDOW_CONTENT_FIXED)
+        win32_window_resize_client(window, context, width, height, LIB_TRUE);
+    if (!win32_window_accepting_input(context)) goto failed;
+    {
+        kvm_window_rect changed;
+        kvm_window_rect changed_target;
+        kvm_window_rect display;
+        lib_win32_rect target;
+        if (kvm_window_render_frame(context->frame, context->surface.pixels,
+                context->surface.width, context->surface.height,
+                &context->surface.valid, &changed) &&
+            win32_window_display_rect(context, width, height, &display)) {
+            kvm_window_map_dirty_rect(&changed, &display, width, height, &changed_target);
+            kvm_win32_rect_store(&target, &changed_target);
+            if (!win32_window_invalidate(window, context, &target)) goto failed;
+        }
+    }
+    new_visible = win32_window_cursor_visible(context) &&
+        win32_window_cursor_rect(window, context, &new_cursor);
+    /* Equal outer bounds can still contain different split spans. */
+    if (old_visible != new_visible || (old_visible &&
+        (lib_memory_compare(&old_cursor, &new_cursor, sizeof(old_cursor)) != 0 ||
+         previous->text->base.font_height != incoming->text->base.font_height ||
+         lib_memory_compare(previous->text->base.cursor, incoming->text->base.cursor,
+             sizeof(previous->text->base.cursor)) != 0))) {
+        if (old_visible && !win32_window_invalidate(window, context, &old_cursor)) goto failed;
+        if (new_visible && !win32_window_invalidate(window, context, &new_cursor)) goto failed;
+    }
+    kvm_component_mailboxes_finish_frame(&context->component->base.mailboxes, LIB_TRUE);
+    return;
+failed:
+    context->frame = previous;
+    kvm_component_mailboxes_finish_frame(&context->component->base.mailboxes, LIB_FALSE);
+}
+
+void win32_window_present(lib_win32_hwnd window, kvm_win32_window_context *context)
+{
+    lib_win32_paintstruct paint;
+    lib_win32_hdc dc = lib_win32_begin_paint(window, &paint);
+    lib_i32 painted = dc != LIB_NULL && win32_window_paint(context, dc);
+    /* End the paint transaction even if drawing failed. */
+    if (dc != LIB_NULL && !lib_win32_end_paint(window, &paint)) painted = 0;
+    if (!painted) kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
 }

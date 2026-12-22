@@ -161,6 +161,8 @@ static lib_win32_handle LIB_WIN32_WINAPI start_reader(lib_win32_lpsecurity_attri
 #define lib_win32_set_console_cursor_position cursor_position
 #undef lib_win32_close_handle
 #define lib_win32_close_handle close_handle
+#include "lib/console-broker/win32/reader.c"
+#include "lib/console-broker/win32/output.c"
 #include "lib/console-broker/win32/console.c"
 
 static lib_u32 delivered;

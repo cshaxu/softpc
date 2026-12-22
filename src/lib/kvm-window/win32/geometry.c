@@ -1,7 +1,7 @@
 #include "lib/types/win32/scalar_interface.h"
 #include "lib/types/win32/sync_interface.h"
 #include "lib/kvm-window/win32/geometry.h"
-#include "lib/kvm-window/win32/presentation.h"
+#include "lib/kvm-window/win32/context.h"
 
 static lib_bool kvm_win32_window_decoration(lib_win32_hwnd window, lib_i32 *width, lib_i32 *height)
 {
@@ -284,4 +284,36 @@ void win32_window_fixed_zoom(lib_win32_hwnd window,
         context->geometry.scale_source = context->surface.width;
     }
     if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
+}
+
+#define WIN32_WINDOW_DEFAULT_WIDTH 680
+#define WIN32_WINDOW_DEFAULT_HEIGHT 560
+
+void win32_window_initial_bounds(lib_i32 *left, lib_i32 *top, lib_i32 *width,
+    lib_i32 *height)
+{
+    lib_win32_point point = { 0, 0 };
+    lib_win32_monitorinfo monitor_info;
+    lib_win32_hmonitor monitor;
+    kvm_window_rect work, fitted;
+
+    if (left == LIB_NULL || top == LIB_NULL || width == LIB_NULL || height == LIB_NULL) return;
+    *left = LIB_WIN32_CW_USEDEFAULT;
+    *top = 0;
+    *width = WIN32_WINDOW_DEFAULT_WIDTH;
+    *height = WIN32_WINDOW_DEFAULT_HEIGHT;
+    (void)lib_win32_get_cursor_pos(&point);
+    monitor = lib_win32_monitor_from_point(point, LIB_WIN32_MONITOR_DEFAULTTOPRIMARY);
+    lib_win32_zero_memory(&monitor_info, sizeof(monitor_info));
+    monitor_info.cbSize = sizeof(monitor_info);
+    if (monitor == LIB_NULL || !lib_win32_get_monitor_info_a(monitor, &monitor_info))
+        return;
+    work = kvm_win32_rect_value(&monitor_info.rcWork);
+    if (!kvm_window_fit_outer_rect(&work,
+            WIN32_WINDOW_DEFAULT_WIDTH, WIN32_WINDOW_DEFAULT_HEIGHT, &fitted))
+        return;
+    *left = fitted.left;
+    *top = fitted.top;
+    *width = fitted.right - fitted.left;
+    *height = fitted.bottom - fitted.top;
 }
