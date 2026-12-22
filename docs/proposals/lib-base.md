@@ -197,3 +197,7 @@ Qualify from Lib, including the affected outer consumers.
    verified stamped builds, both publications and unchanged INIs.
    Passed {'checks': 20, 'unit': 193, 'integration': 19}. Seconds {'configure': 1.657, 'build': 11.658, 'rebuild': 1.965, 'publish': 1.37, 'tests': 26.352}.
    SHA-256 f350140087295b8df1f150d057d5e4578107887a354a48997728c5e83b68736f.
+
+## P13 Single wait outcome
+
+At a9e60bc7, NXVM 256c2bc68 and NTVDM64 c30a727a34, only Base needs the native wait primitive. Return signaled, timeout or fault directly. The common layer owns cancellation priority and restores the caller index. Auto-reset consumes a mutable event. Preserve the last timeout scan and unlock errors. Exercise seven Linux fixture outcomes via the public wait. P14–P17 cover event ownership, directory output, keyboard delivery and clock composition with cumulative full verification.
