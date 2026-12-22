@@ -97,9 +97,9 @@ static lib_win32_hwnd LIB_WIN32_WINAPI no_foreground(void) { return LIB_NULL; }
 #include "lib/console-broker/win32/reader.c"
 #include "lib/console-broker/win32/output.c"
 #include "lib/console-broker/win32/console.c"
+#include "lib/console-broker/console.c"
 #undef base_sync_mutex_create
 #undef base_sync_mutex_destroy
-#include "lib/console-broker/console.c"
 
 /* A Console buffer can be wider or taller than the native window which its
  * current font and display can show. Keep the requested viewport shape where
@@ -393,18 +393,18 @@ void test_display_setup(void)
     (void)lib_win32_free_console(); /* An attached pseudoconsole need not have an lib_win32_hwnd. */
     lib_test_assert(lib_win32_alloc_console());
     hide_owned_console();
+    lib_test_assert(lib_console_create(&cooked) == 0);
     for (fail_mutex = 1; fail_mutex <= 2; ++fail_mutex) {
-        console_broker_backend *failed = LIB_NULL;
+        console_broker *failed = LIB_NULL;
         lib_win32_dword handles_before, handles_after;
         mutex_creates = 0;
         lib_test_assert(lib_win32_get_process_handle_count(lib_win32_get_current_process(), &handles_before));
-        lib_test_assert(console_broker_backend_create(&failed) == LIB_STATUS_NO_MEMORY);
+        lib_test_assert(console_broker_create(&failed, cooked, CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_NO_MEMORY);
         lib_test_assert(failed == LIB_NULL && live_mutexes == 0);
         lib_test_assert(lib_win32_get_process_handle_count(lib_win32_get_current_process(), &handles_after));
         lib_test_assert(handles_before == handles_after);
     }
     fail_mutex = 0;
-    lib_test_assert(lib_console_create(&cooked) == 0);
     lib_test_assert(lib_console_create(&raw) == 0);
     lib_test_assert(lib_console_create(&other) == 0);
     {

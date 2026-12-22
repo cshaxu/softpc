@@ -32,8 +32,6 @@ lib_status console_broker_backend_deactivate(console_broker_backend *backend,
 /* The broker holds this gate across an indivisible native takeover.  Bound
  * writers take the same gate and validate their logical Console/generation
  * after it opens, so an old write can never land on a new Current Console. */
-void console_broker_backend_lock_transaction(console_broker_backend *backend);
-void console_broker_backend_unlock_transaction(console_broker_backend *backend);
 void console_broker_backend_lock_output(console_broker_backend *backend);
 void console_broker_backend_unlock_output(console_broker_backend *backend);
 lib_status console_broker_backend_write_bound(console_broker_backend *backend,

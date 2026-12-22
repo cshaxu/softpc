@@ -30,7 +30,6 @@ struct console_broker_backend {
      * returning from its callback. */
     volatile lib_win32_long cooked_line_pending;
     base_sync_mutex *output_lock;
-    base_sync_mutex *transaction_lock;
     lib_win32_dword original_mode;
     lib_console *console;
     console_broker_mode mode;

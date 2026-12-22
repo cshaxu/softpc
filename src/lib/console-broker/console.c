@@ -1,12 +1,13 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/memory_interface.h"
+#include "lib/base/sync_interface.h"
 #include "lib/console/binding_interface.h"
 #include "lib/console-broker/console_interface.h"
 #include "lib/console-broker/console_backend.h"
 
-#include "lib/types/atomic_interface.h"
-
 struct console_broker {
     console_broker_backend *backend;
+    base_sync_mutex *transaction_lock;
     lib_console *current;
     console_broker_mode current_mode;
     lib_u32 generation;
@@ -124,6 +125,7 @@ lib_status console_broker_create(console_broker **out_broker,
         return LIB_STATUS_NO_MEMORY;
     }
     status = console_broker_backend_create(&broker->backend);
+    if (status == LIB_STATUS_OK) status = base_sync_mutex_create(&broker->transaction_lock);
     if (status == LIB_STATUS_OK) {
         broker->current = lib_console_retain(initial_console);
         broker->current_mode = initial_mode;
@@ -143,11 +145,12 @@ lib_status console_broker_create(console_broker **out_broker,
     if (status != LIB_STATUS_OK) {
         /* Activation can change native mode before failing. Broker owns the
          * same quiesce-before-dispose sequence here as in normal destruction. */
-        if (broker->backend != LIB_NULL)
+        if (broker->current_output != LIB_NULL)
             (void)console_broker_backend_deactivate(broker->backend, LIB_NULL);
         console_broker_remove_output_binding(broker->current, broker->current_output);
         if (broker->current != LIB_NULL) lib_console_invalidate_binding(broker->current);
         lib_console_release(broker->current);
+        base_sync_mutex_destroy(broker->transaction_lock);
         (void)console_broker_backend_destroy(broker->backend);
         lib_release(broker);
         lib_atomic_flag_clear_explicit(&console_broker_process_claimed,
@@ -253,9 +256,9 @@ lib_status console_broker_replace(console_broker *broker,
         expected_current == next_console ||
         (next_mode != CONSOLE_BROKER_RAW_EVENTS &&
          next_mode != CONSOLE_BROKER_COOKED_LINES)) return LIB_STATUS_INVALID_ARGUMENT;
-    console_broker_backend_lock_transaction(broker->backend);
+    base_sync_mutex_lock(broker->transaction_lock);
     status = console_broker_replace_locked(broker, expected_current, next_console, next_mode);
-    console_broker_backend_unlock_transaction(broker->backend);
+    base_sync_mutex_unlock(broker->transaction_lock);
     return status;
 }
 
@@ -273,10 +276,10 @@ lib_status console_broker_request_cooked_line(console_broker *broker,
 
     if (broker == LIB_NULL || expected_current == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    console_broker_backend_lock_transaction(broker->backend);
+    base_sync_mutex_lock(broker->transaction_lock);
     status = console_broker_line_binding_matches_locked(broker, expected_current) ?
         console_broker_backend_request_cooked_line(broker->backend) : LIB_STATUS_INVALID_STATE;
-    console_broker_backend_unlock_transaction(broker->backend);
+    base_sync_mutex_unlock(broker->transaction_lock);
     return status;
 }
 
@@ -287,12 +290,12 @@ lib_status console_broker_cancel_cooked_line(console_broker *broker,
     if (out_completed != LIB_NULL) *out_completed = LIB_FALSE;
     if (broker == LIB_NULL || expected_current == LIB_NULL || out_completed == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    console_broker_backend_lock_transaction(broker->backend);
+    base_sync_mutex_lock(broker->transaction_lock);
     if (console_broker_line_binding_matches_locked(broker, expected_current)) {
         status = console_broker_backend_cancel_cooked_line(broker->backend, out_completed);
         if (status != LIB_STATUS_OK) broker->broken = LIB_TRUE;
     } else status = LIB_STATUS_INVALID_STATE;
-    console_broker_backend_unlock_transaction(broker->backend);
+    base_sync_mutex_unlock(broker->transaction_lock);
     return status;
 }
 
@@ -303,7 +306,7 @@ lib_status console_broker_destroy(console_broker *broker)
     lib_status status;
     lib_status cleanup;
     if (broker == LIB_NULL) return LIB_STATUS_OK;
-    console_broker_backend_lock_transaction(broker->backend);
+    base_sync_mutex_lock(broker->transaction_lock);
     current = broker->current;
     output = broker->current_output;
     console_broker_backend_lock_output(broker->backend);
@@ -313,9 +316,10 @@ lib_status console_broker_destroy(console_broker *broker)
     if (status == LIB_STATUS_OK) status = cleanup;
     lib_console_invalidate_binding(current);
     console_broker_backend_unlock_output(broker->backend);
-    console_broker_backend_unlock_transaction(broker->backend);
+    base_sync_mutex_unlock(broker->transaction_lock);
     console_broker_remove_output_binding(current, output);
     lib_console_release(current);
+    base_sync_mutex_destroy(broker->transaction_lock);
     cleanup = console_broker_backend_destroy(broker->backend);
     if (status == LIB_STATUS_OK) status = cleanup;
     lib_release(broker);

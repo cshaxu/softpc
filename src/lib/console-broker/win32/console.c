@@ -13,7 +13,6 @@ lib_status console_broker_backend_create(console_broker_backend **out_backend)
     backend = lib_allocate_zero(1u, sizeof(*backend));
     if (backend == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     status = base_sync_mutex_create(&backend->output_lock);
-    if (status == LIB_STATUS_OK) status = base_sync_mutex_create(&backend->transaction_lock);
     if (status != LIB_STATUS_OK) goto release;
     backend->input = lib_win32_create_file_a("CONIN$", LIB_WIN32_GENERIC_READ | LIB_WIN32_GENERIC_WRITE,
         LIB_WIN32_FILE_SHARE_READ | LIB_WIN32_FILE_SHARE_WRITE, LIB_NULL, LIB_WIN32_OPEN_EXISTING, 0, LIB_NULL);
@@ -33,7 +32,6 @@ lib_status console_broker_backend_create(console_broker_backend **out_backend)
     *out_backend = backend;
     return LIB_STATUS_OK;
 release:
-    base_sync_mutex_destroy(backend->transaction_lock);
     base_sync_mutex_destroy(backend->output_lock);
     lib_release(backend);
     return status;
@@ -62,7 +60,6 @@ lib_status console_broker_backend_destroy(console_broker_backend *backend)
         !lib_win32_close_handle(backend->cooked_output) && status == LIB_STATUS_OK)
         status = LIB_STATUS_IO_ERROR;
     base_sync_mutex_destroy(backend->output_lock);
-    base_sync_mutex_destroy(backend->transaction_lock);
     lib_release(backend->cells);
     lib_release(backend);
     return status;
@@ -209,8 +206,3 @@ lib_status console_broker_backend_deactivate(console_broker_backend *backend,
         status == LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
     return status;
 }
-
-void console_broker_backend_lock_transaction(console_broker_backend *backend)
-{ base_sync_mutex_lock(backend->transaction_lock); }
-void console_broker_backend_unlock_transaction(console_broker_backend *backend)
-{ base_sync_mutex_unlock(backend->transaction_lock); }

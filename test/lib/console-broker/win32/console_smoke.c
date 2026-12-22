@@ -586,18 +586,17 @@ int main(void)
         .foreground=foreground, .background=background, .underline=underline};
     check_cooked_input(&b);
     lib_test_assert(base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
-    lib_test_assert(base_sync_mutex_create(&b.transaction_lock)==LIB_STATUS_OK);b.output=(lib_win32_handle)1;
+    b.output=(lib_win32_handle)1;
     check_display_restore(b.output);
     check_palette_cursor_and_stream(&b, &f);
     check_retry_and_attributes(&b, &f);
     check_output_extents(&b, &f);
-    base_sync_mutex_destroy(b.transaction_lock);base_sync_mutex_destroy(b.output_lock);lib_win32_close_handle(stop);lib_console_release(b.console);
+    base_sync_mutex_destroy(b.output_lock);lib_win32_close_handle(stop);lib_console_release(b.console);
     cooked_restore();
     /* Disposal must not restore native mode a second time. */
     console_broker_backend *disposed=lib_allocate_zero(1,sizeof(*disposed));
     disposed->input=disposed->output=disposed->cooked_output=LIB_WIN32_INVALID_HANDLE_VALUE;
     lib_test_assert(base_sync_mutex_create(&disposed->output_lock)==LIB_STATUS_OK);
-    lib_test_assert(base_sync_mutex_create(&disposed->transaction_lock)==LIB_STATUS_OK);
     lib_test_assert(console_broker_backend_deactivate(disposed,LIB_NULL)==LIB_STATUS_OK);
     lib_u32 restored=mode_sets;
     console_broker_backend_destroy(disposed);

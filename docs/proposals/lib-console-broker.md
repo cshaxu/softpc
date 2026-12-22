@@ -232,3 +232,9 @@ Lib outward, two cached passes and both publications verified. 20 gates, 193 uni
 Reset and activation share the no-sink rule. Injected activation failure leaves no handle or published generation and allows recreation. The real sink returns void, so this is a contract test, not an observed product failure. Destroy requires quiescence. Removed dead disposal stores. P3 supplemental native reads at (0,25) after 80x50 via cooked to 80x25 and (99,0) after failed raw reader rollback from 100 to 40 columns both changed from stale X to blank.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.461, 'build': 4.948, 'rebuild': 1.764, 'publish': 1.292, 'tests': 29.749}. SHA-256 8be72742cd6ece85283dfed7f1d575cd7394c7d88cfb5c7c26011f96fefffeb3.
+
+## P5 — Own the transaction mutex in the common Broker
+
+Search lock_transaction and transaction_lock across both providers and all doubles. Common replace, request, cancel and exclusive destroy now use Base directly. Native gate still serializes bound output. 13 to 11 backend operations. Backend first preserves unsupported precedence. Display injects failures at both allocations through public create with native handle deltas. Gate test reaches request and counts real locks. The compiler caught an omitted cooked setup in a second test fixture during migration. Restored it before repeating qualification.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.457, 'build': 3.847, 'rebuild': 1.774, 'publish': 1.171, 'tests': 29.918}. SHA-256 eb0d228eb2bfcf693ee8139de63cfd291ba4fd94a47f2bdb50c47d5fc83631a9.

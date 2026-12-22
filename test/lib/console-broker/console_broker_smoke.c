@@ -15,9 +15,6 @@ struct console_broker_backend {
     console_broker_mode mode;
     lib_u32 generation;
     lib_bool cooked_request;
-#ifdef _WIN32
-    lib_win32_critical_section transaction;
-#endif
 };
 
 static lib_i32 console_broker_fail_next_activation;
@@ -55,9 +52,6 @@ lib_status console_broker_backend_create(console_broker_backend **out_native)
     static console_broker_backend native_console;
     native_console.active = LIB_NULL;
     test_backend = &native_console;
-#ifdef _WIN32
-    lib_win32_initialize_critical_section(&native_console.transaction);
-#endif
     *out_native = &native_console;
     return LIB_STATUS_OK;
 }
@@ -66,11 +60,6 @@ lib_status console_broker_backend_destroy(console_broker_backend *native_console
 {
     lib_test_assert(native_console->active==LIB_NULL);
     ++disposals;
-#ifdef _WIN32
-    lib_win32_delete_critical_section(&native_console->transaction);
-#else
-    (void)native_console;
-#endif
     return LIB_STATUS_OK;
 }
 
@@ -210,7 +199,7 @@ static lib_win32_dword LIB_WIN32_WINAPI console_broker_replace_thread(void *opaq
 static lib_win32_handle cleanup_entered, cleanup_release, replacement_attempted;
 static lib_console *cleanup_console;
 static lib_win32_long challenger;
-static lib_win32_long observed_busy;
+static lib_win32_long transaction_held;
 static lib_status tracked_output_binding(lib_console *console,
     const lib_console_output_binding *binding)
 {
@@ -220,18 +209,23 @@ static lib_status tracked_output_binding(lib_console *console,
     }
     return lib_console_set_output_binding(console, binding);
 }
-void console_broker_backend_lock_transaction(console_broker_backend *backend)
+#include "lib/base/sync_interface.h"
+static void tracked_lock(base_sync_mutex *mutex)
 {
     if (lib_win32_get_current_thread_id() == (lib_win32_dword)lib_win32_interlocked_compare_exchange(&challenger, 0, 0)) {
-        lib_i32 entered = lib_win32_try_enter_critical_section(&backend->transaction);
-        lib_win32_interlocked_exchange(&observed_busy, !entered);
+        lib_test_assert(lib_win32_interlocked_compare_exchange(&transaction_held, 0, 0));
         lib_win32_set_event(replacement_attempted);
-        if (entered) return;
     }
-    lib_win32_enter_critical_section(&backend->transaction);
+    base_sync_mutex_lock(mutex);
+    lib_win32_interlocked_exchange(&transaction_held, 1);
 }
-void console_broker_backend_unlock_transaction(console_broker_backend *backend)
-{ lib_win32_leave_critical_section(&backend->transaction); }
+static void tracked_unlock(base_sync_mutex *mutex)
+{
+    lib_win32_interlocked_exchange(&transaction_held, 0);
+    base_sync_mutex_unlock(mutex);
+}
+#define base_sync_mutex_lock tracked_lock
+#define base_sync_mutex_unlock tracked_unlock
 #define lib_console_set_output_binding tracked_output_binding
 #endif
 static lib_status tracked_delivery(lib_console *console, const lib_console_event *event)
@@ -256,6 +250,8 @@ static lib_status tracked_delivery(lib_console *console, const lib_console_event
 #include "lib/console-broker/console.c"
 #undef lib_console_deliver_event
 #ifdef _WIN32
+#undef base_sync_mutex_lock
+#undef base_sync_mutex_unlock
 #undef lib_console_set_output_binding
 static lib_win32_dword LIB_WIN32_WINAPI reverse_replace(void *opaque)
 {
@@ -280,7 +276,6 @@ static void check_serial_cleanup(void)
     lib_test_assert(first && lib_win32_wait_for_single_object(cleanup_entered, 5000) == LIB_WIN32_WAIT_OBJECT_0);
     lib_win32_handle second = lib_win32_create_thread(LIB_NULL, 0, reverse_replace, &reverse, 0, LIB_NULL);
     lib_test_assert(second && lib_win32_wait_for_single_object(replacement_attempted, 5000) == LIB_WIN32_WAIT_OBJECT_0);
-    lib_test_assert(lib_win32_interlocked_compare_exchange(&observed_busy, 0, 0) == 1);
     lib_win32_set_event(cleanup_release);
     lib_test_assert(lib_win32_wait_for_single_object(first, 5000) == LIB_WIN32_WAIT_OBJECT_0);
     lib_test_assert(lib_win32_wait_for_single_object(second, 5000) == LIB_WIN32_WAIT_OBJECT_0);

@@ -39,9 +39,3 @@ lib_status console_broker_backend_write_text_frame_bound(console_broker_backend 
     const lib_console_text_frame *frame)
 { (void)backend; (void)expected_console; (void)expected_generation;
   (void)frame; return LIB_STATUS_UNSUPPORTED; }
-
-/* No backend can be created on this platform yet. */
-void console_broker_backend_lock_transaction(console_broker_backend *backend)
-{ (void)backend; }
-void console_broker_backend_unlock_transaction(console_broker_backend *backend)
-{ (void)backend; }
