@@ -1,0 +1,58 @@
+# Lib Base review
+
+## Scope and completion
+
+At bb993c0f inventory each C/header in [Base](../../src/lib/base/) and
+[its tests](../../test/lib/base/) by capability. Compare [source selection](../../src/lib/CMakeLists.txt),
+[test registration](../../test/lib/CMakeLists.txt), the Base README and actual
+call sites. Each row records what to retain or examine. Completion requires
+all 27 production and 12 test files assigned, both host mappings explained
+and follow-up candidates separated from measured results. Only task documents
+change. No target build or performance assertion.
+
+## Source and test ledger
+
+Names below are relative to each Base tree. Paired means both linux and win32.
+
+| Owner | Common files | Native files | Test files | Disposition |
+| --- | --- | --- | --- | --- |
+| Clock | clock.c, clock.h, clock_interface.h | paired clock.c | clock_smoke.c and paired clock_failure_smoke.c | Keep host monotonic time. Review redundant pointer checks in private providers. |
+| Input | input.c, input.h, input_interface.h, input_adapter_interface.h | paired input.c and linux/input.h | paired keyboard_decode_smoke.c and win32/keyboard_layout_smoke.c | Keep neutral records separate from adapters. Review decoding branches and private output checks. |
+| Process | process.c, process.h, process_interface.h | paired process.c | process_directory_smoke.c | Preserve untouched output on failure and native root rules. Examine staging and UNC parsing together. |
+| Digest | sha256_interface.h | paired sha256.c | sha256_smoke.c | Keep a single public stream contract implemented directly by each host. |
+| Sync | sync.c, sync.h, sync_interface.h | paired sync.c | paired sync_smoke.c and linux/sync_fakes.h | Keep shared cancellation priority and lifetime control. Review wait conversion and platform-only forwarding. |
+| Text | text.c, text_interface.h | none | base_text_smoke.c | Keep shared UTF-8 validation. Review compound decisions without losing malformed-input coverage. |
+
+## Dependencies and evidence
+
+Base links only Types as a project dependency. Win32 selects user32 and
+bcrypt, Linux selects Threads. Linux process uses Base text. Linux sync
+uses Types clock vocabulary for deadlines. No outer production include
+was found. Callers include SoftPC audio, platform, snapshot and configuration,
+Lib Console, Console Broker, KVM, PCM and Storage, and Emulator machine and
+session. NXVM machine waiting and runner use scheduling calls even where
+SoftPC production has no external caller. No foreign build input is required.
+
+Win32 maps virtual keys through the active layout. Linux terminal keys have
+their own private enumeration and may lack a physical identity. The Linux
+scalar mapping returns false to let callers deliver text. The Win32 clock
+uses performance counters and Linux uses monotonic nanoseconds. The mutex
+and digest APIs bind directly to platform definitions. Both wait paths
+prioritize cancellation and use the common result contract. Windows-hosted
+Linux fixtures do not establish native pthread or Linux digest execution.
+
+## Static quality baseline
+
+Common/Linux/Win32 production C and headers contain 597/398/348 lines.
+Tests contain 193/357/395 lines. Lexical production CC estimates are
+100/90/102 across 21/27/25 function bodies, counting one per body plus
+if, case, for, while, conditional expressions and logical short circuits.
+The largest estimates are Win32 directory parsing 23, keyboard decoding 20,
+UTF-8 validation and Linux event waiting 17 each, and common wait-any 16.
+These are review priorities, not performance or correctness findings.
+
+The standalone peer check explicitly lists clock and sync for Base.
+Consider deriving all five peer source pairs from one build list and testing
+missing peers. The README and input adapter restrict intended producers.
+Review enforcement against actual Console Broker, KVM Base and KVM Window
+consumers before prescribing new gates. No implementation is admitted.
