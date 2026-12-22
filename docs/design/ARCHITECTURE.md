@@ -362,7 +362,7 @@ component policy; base owns synchronization/clock composition and neutral input
 definitions/native decoding, audio/pcm owns PCM output, and kvm-base owns
 hotkey policy, held-key state, synthesis and event delivery. Component platform implementations are selected by the build,
 not by a generic types dispatcher. `console` defines
-copied logical Console objects. `console-broker` owns native Console
+logical Console objects with synchronously borrowed input and output. `console-broker` owns native Console
 handles/modes, one I/O worker, and exactly one Current Console Object from
 broker creation to destruction; replacement is transactional. Shared KVM is
 split into `kvm-base` (copied KVM values, one event-construction path,
@@ -550,7 +550,8 @@ reconstructed by emulator/UI. Broker disposal restores that original buffer.
 Window displacement retains integer remainders
 internally without changing the copied input ABI. Post-start worker exits share
 one failure/retirement cleanup path; startup failure remains distinct. Unexpected
-Console I/O failures are copied events, not x86 decisions. Broker replacement
+Console borrows I/O failure events through callback return.
+Asynchronous consumers copy the data they enqueue. Broker replacement
 includes old-binding cleanup before the next transaction can enter. Types owns
 external declarations; actual component consumers own OS linkage requirements.
 

@@ -9,6 +9,7 @@ _Static_assert(_Generic(((lib_console_text_frame *)0)->cursor_phase, lib_bool: 1
 
 
 typedef struct console_probe {
+    const lib_console_event *source;
     lib_console_event event;
     lib_u32 events;
     char output[32];
@@ -21,6 +22,7 @@ typedef struct console_probe {
 static void console_probe_event(void *context, const lib_console_event *event)
 {
     console_probe *probe = (console_probe *)context;
+    lib_test_assert(event == probe->source);
     probe->event = *event;
     ++probe->events;
 }
@@ -48,8 +50,8 @@ static lib_status console_probe_frame(void *context,
 int main(void)
 {
     lib_console *console = LIB_NULL;
-    console_probe probe = { .columns = 80u };
     lib_console_event event = { 0 };
+    console_probe probe = { .source = &event, .columns = 80u };
     console_probe next = { .columns = 80u };
     lib_u16 text[2000] = {0};
     lib_u8 foreground[2000] = {0}, background[2000] = {0}, underline[2000] = {0};
@@ -78,6 +80,7 @@ int main(void)
     lib_test_assert(probe.event.binding_generation == 7u);
     lib_test_assert(probe.event.value.raw_key.key == 'P');
     event.binding_generation = 6u;
+    lib_test_assert(probe.event.binding_generation == 7u);
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);
     event.binding_generation = 0u;
     lib_test_assert(lib_console_deliver_event(console, &event) == LIB_STATUS_OK);

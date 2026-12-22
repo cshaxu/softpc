@@ -79,7 +79,7 @@ lifecycle controller, or public unified presenter API.
   `types/linux`. The compiler-only atomic adaptation remains common.
 - `base` owns generic sync/time, input and UTF-8 scalar validation and depends only on Types. Console and KVM
   frame gates reuse its blocking mutex instead of private implementations.
-- `console` provides the logical Console object. It is a neutral copied-value
+- `console` provides the logical Console object. It is a neutral synchronous
   endpoint: it has no native handle, platform input mode, Window, raw Console,
   monitor, or product-lifecycle meaning.
 - `console-broker` exposes an opaque `console_broker` that binds one caller-owned

@@ -6,7 +6,7 @@
 #include "lib/base/text_interface.h"
 
 struct lib_console {
-    /* Serializes sink replacement against an in-flight copied event callback.
+    /* Serializes sink replacement against an in-flight event callback.
        A retiring KVM source waits here before publishing SOURCE_RETIRED. */
     base_sync_mutex *event_gate;
     base_sync_mutex *output_lock;
@@ -96,17 +96,15 @@ lib_status lib_console_deliver_event(lib_console *console,
     const lib_console_event *event)
 {
     lib_status status = LIB_STATUS_OK;
-    lib_console_event copied;
 
     if (console == LIB_NULL || !lib_console_event_valid(event))
         return LIB_STATUS_INVALID_ARGUMENT;
-    copied = *event;
     base_sync_mutex_lock(console->event_gate);
-    if (copied.binding_generation != 0u &&
-        copied.binding_generation == lib_atomic_u32_load_explicit(
+    if (event->binding_generation != 0u &&
+        event->binding_generation == lib_atomic_u32_load_explicit(
             &console->binding_generation, LIB_MEMORY_ORDER_ACQUIRE)) {
         if (console->event_sink == LIB_NULL) status = LIB_STATUS_INVALID_STATE;
-        else console->event_sink(console->event_context, &copied);
+        else console->event_sink(console->event_context, event);
     }
     base_sync_mutex_unlock(console->event_gate);
     return status;

@@ -24,6 +24,7 @@ typedef struct lib_console_output_binding {
  * its corresponding write without native output. */
 lib_status lib_console_set_output_binding(lib_console *console,
     const lib_console_output_binding *binding);
+/* Keep event alive and unchanged through synchronous delivery. */
 lib_status lib_console_deliver_event(lib_console *console,
     const lib_console_event *event);
 lib_status lib_console_bind_generation(lib_console *console,

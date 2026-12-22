@@ -7,7 +7,7 @@
 
 #include "lib/base/input_interface.h"
 
-/* A logical Console is a copied-value endpoint.  It deliberately has no
+/* A logical Console is a synchronous endpoint.  It deliberately has no
  * native handle, process ownership, reader, or presentation policy. Console
  * Broker alone binds a logical object to native Console I/O. */
 
@@ -85,6 +85,8 @@ typedef struct lib_console_text_frame {
     lib_u32 font_height;
 } lib_console_text_frame;
 
+/* Borrow the producer's event only during the call. Copy any value
+ * needed by a later callback or queue consumer. */
 typedef void (*lib_console_event_sink)(void *context,
     const lib_console_event *event);
 

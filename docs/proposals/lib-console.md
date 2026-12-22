@@ -239,3 +239,17 @@ Production complexity falls from 60 to 59, peak still 20.
 
 Full from Lib, run-32523-18085, passed 20 gates, 193 units and
 19 integrations in 40.824 s including both publications.
+
+## P6 Borrow immutable Console events until callback return
+
+Choose variant 3 over 1. Across eight paired rounds per workload all
+32 comparisons improved. Median keyboard, mouse, line and rebind costs
+fell 13.1%, 28.1%, 30.8% and 25.5% beyond P5. Borrow alone did not help
+the baseline mouse case. Preserve the ownership boundary at asynchronous
+queues. Both production producers keep stack events alive across the
+synchronous call. A receiver asserts source identity and keeps its own
+copy after producer mutation. No new symbol, storage or decision.
+NXVM 77dfb902 uses the same sites and must import the lifetime contract
+with the implementation. NTVDM64 2a1ec8ba has no logical Console.
+Full from Lib, run-118-31510, passed 20 gates, 193 units and
+19 integrations in 51.117 s including both publications.
