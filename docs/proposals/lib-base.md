@@ -272,3 +272,7 @@ Linux implementation. Use existing Windows fixtures and full delivery.
 ## P19 Build-selected Types declarations
 
 At 5fd0122b the SoftPC tree had 48 production and 81 test direct references across the Types platform boundary. NXVM 2c38f6b82 had 63 and 85. NTVDM64 f7fb922643 used an older aggregate layout. Keep SDK and POSIX aliases unchanged. CMake copies only the selected declaration groups to the Types target include root. No forwarding header or runtime dispatch. Private platform paths no longer form the consumer API. Keep the six shared groups paired and the six Windows-only SDK groups without empty Linux counterparts. P20 covers Base bindings and P21 enforces ownership and qualifies the cumulative candidate.
+
+## P20 Base A/B binding
+
+Three-tree review found no external production callers of private platform primitives. All five paired providers use 12 direct public operations and nine private primitives per host. Shared code retains argument validation, event cancellation priority, nullable cleanup, result translation and input normalization. No pure platform forwarding function remained. Match signatures to the declarations, reject trivial direct forwarding and test both failures. Exercise both event modes and nullable destruction through the public boundary on Windows and the hosted Linux fixture. Linux production changes here only align parameter spelling.

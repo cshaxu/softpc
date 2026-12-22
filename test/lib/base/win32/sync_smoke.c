@@ -65,6 +65,7 @@ int main(void)
     base_sync_task *task;
     lib_iptr identity;
     lib_u32 completed = 0;
+    base_sync_event_destroy(LIB_NULL);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &event) == LIB_STATUS_OK);
     lib_test_assert(allocations == 1);
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_OK);

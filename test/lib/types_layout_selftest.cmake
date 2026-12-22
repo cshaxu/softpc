@@ -334,3 +334,13 @@ foreach(host IN ITEMS linux win32)
         file(COPY "${LIBRARY_ROOT}/${provider}" DESTINATION "${fixture}/base/${host}")
     endforeach()
 endforeach()
+
+set(clock "${fixture}/base/linux/clock.c")
+file(READ "${clock}" original)
+string(REPLACE "lib_u64 *out_units" "lib_u32 *out_units" wrong "${original}")
+file(WRITE "${clock}" "${wrong}")
+shared_verify("Base signature mismatch for linux" base_sources "${fixture}/base" win32 unused)
+file(WRITE "${clock}" "${original}")
+file(APPEND "${fixture}/base/clock.c"
+    "lib_status base_probe(void) { return base_clock_platform_counter(a, b); }\n")
+shared_verify("Pure Base platform forwarder" base_sources "${fixture}/base" win32 unused)
