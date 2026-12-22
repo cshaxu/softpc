@@ -209,3 +209,7 @@ Machine partial teardown already guards absent events. PCM, speaker, session, ma
 ## P15 Directory ownership
 
 SoftPC Product, NXVM MyNES, MyRaidenII and x86 startup all stop on failure. NTVDM64 has no production caller. Output is now unspecified on error. Preserve full path capacity, native errors and root semantics. Test capacity canaries on both providers. Remove the common staging allocation, length scan, copy and two files. Isolated Win32 GCC x86 O3 matched status and successful output for capacities 2–1024. After warmup, nine alternating pairs of 100,000 queries in ns per call: 241.2/152.6, 311.8/296.0, 469.4/379.9, 316.6/131.2, 214.9/176.8, 241.3/148.7, 227.1/135.7, 235.0/141.2, 232.6/138.6. Medians 241.2 and 148.7. No end-to-end claim.
+
+## P16 Decoder delivery
+
+All three trees route keyboard records through KVM. SoftPC and NXVM Console Broker also inferred delivery by inspecting two payload fields. Make Base the sole owner of CONSUMED versus EMITTED. KVM skips the sink for incomplete characters. Preserve UNMAPPED for Window fallback and the separate neutral input entry. Test ignored releases, empty records, buffered prefixes and actual delivery.

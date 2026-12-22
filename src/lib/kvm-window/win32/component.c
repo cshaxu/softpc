@@ -121,7 +121,7 @@ static void win32_window_report_viewport(lib_win32_hwnd window,
     }
 }
 
-static lib_i32 win32_window_transition(kvm_win32_window_context *context,
+static base_keyboard_result win32_window_transition(kvm_win32_window_context *context,
     lib_win32_wparam key, lib_win32_lparam lparam, lib_bool released)
 {
     base_keyboard_record record = {
