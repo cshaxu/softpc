@@ -64,3 +64,7 @@ From 6e0fd250 apply P2 clock, P3 text, P4 digest, P5 input, P6 sync ownership, P
 ## P2 Clock preconditions
 
 SoftPC 6e0fd250, NXVM cf213559e and NTVDM64 348b30da79 route production requests through the public clock. Private providers require valid outputs. Successful Windows frequency is positive and Linux reports a fixed billion. Keep native failure cases and move null and zero-query assertions to the actual public entry on both Windows-hosted fixtures. The real clock smoke also checks null millisecond output. No guest timing changes claimed.
+
+## P3 UTF-8 lead ranges
+
+The ASCII and low invalid ranges already bound each successive lead category. Use ordered upper limits and keep continuation, shortest-form and scalar checks. Console, Window, Linux Storage and Process consume the contract, with matching uses in NXVM and NTVDM64 Window. Windows x86 GCC O3 isolated comparison agreed for all 2^24 three-byte prefixes with a generated fourth byte. Alternating four pairs of 40,000 checks on a 4 KiB mixed ASCII, two-byte and three-byte buffer in ms: before 419.07/409.78/407.55/432.31, after 307.86/306.60/294.81/309.10. Local throughput only. Added malformed boundary and continuation probes.
