@@ -2,9 +2,30 @@
 
 ## Current Work
 
-No implementation subtask is active.
+Shared library quality on feature/window-viewport. S55 is active.
+[Scope and coverage](../proposals/lib-quality.md). Main's S46 research
+remains with its owner.
 
-Open task awaiting owner: T106.
+## M9 T106 S55 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner authorized peer shared component maintenance and independent execution in this worktree. |
+| Objective | Reduce repeated Lib control transactions across PCM, Console Broker and Window. Keep caller and transport contracts unchanged. |
+| Non-goals | No main checkout edits, guest drivers, platform expansion, XP mirror changes or T closure. |
+| Reference Baseline | 56550fe4, S54 local Windows qualification |
+| Candidate Proposal | [Library quality](../proposals/lib-quality.md). |
+| Files And ABI Surface | Lib private implementation, matching tests, manifests and branch records. Preserve all public contracts. |
+| Applicable Rules | Execution, documentation, architecture, coding, UI and qualification rules. |
+| Verification | Local only per owner. Windows test.cmd from lib through all consumers, both profiles, unit, checks and integration. Check exact diff and links. |
+| Expected Markers | Stable Fixed behavior, settled viewport only, no lost frame, capture, audio or console lifecycle evidence. |
+| Asset Needs | Existing media read-only. Executor owns build/current and generated run directories. 45 minutes, 2 GiB, five minutes without progress per job. Keep Ninja and ccache. |
+| Reporting Requirements | Report changes, tests, failures, costs, remaining risk and Git state. |
+| Stop Conditions | Peer mismatch, regression, unsafe writes, missing evidence or budget exhaustion. |
+| Exit Criteria | Matching inventory, local build, component boundaries, functional checks, review and cleanup. |
+| Original Owner Request | 请结合上下游判断组件结构和责任 进行一次lib代码量精简治理的P任务 |
+| Similar-Issue Sweep | Review all ten library owners, both leaves, peer exports and corresponding white-box tests using the ledger. |
 
 ## Current Technical Baseline
 
