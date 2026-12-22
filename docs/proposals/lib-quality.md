@@ -33,3 +33,7 @@ The common entry checks output and capacity before allocating. Native size ceili
 ## P4 Share PCM wait fixture lifetime
 
 Use the event pair itself to represent a blocked native wait. Remove inert status and unused fields. Exercise ring wrap in the normal process and keep fatal shutdown isolated. Normal Windows x86 and x64 probes passed three times each. CTest also checks the fatal exit and output.
+
+## P5 Consolidate console extent fixtures
+
+Broker checks each cleared cell in the same three ranges. KVM uses one full backing store across four viewports, varies inactive cells and checks stride, length and all active characters and colors. Both native probes passed three times per Windows architecture.
