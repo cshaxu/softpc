@@ -250,3 +250,24 @@ Lib outward, two cached passes and both publications verified. 20 gates, 193 uni
 Isolated x86 GCC release, ten alternating runs of one million events through Base decoding and real synchronous Console dispatch. Median ns per event key 93.11 to 57.645, mouse 74.32 to 46.805, reset 70.64 to 46.315, unchanged line control 110.105 to 111.57. Cumulative checksums matched 97500000/199997952/206997952/213997952. Only selected payload fields are read by KVM Console. UI queues a whole line, so keep line initialization. Standard reader tests retain surrogate, repeat, mouse, reset and failure coverage. No application speed claim.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.5, 'build': 5.355, 'rebuild': 1.832, 'publish': 1.173, 'tests': 30.169}. SHA-256 76e7554caa16dcc6fdaa24d808c414aa58ef31d39b2ecd9b5128c3dc58db28d2.
+
+## P8 — Retain binding and native allocation policy
+
+Evidence only. Isolated x86 variants against f64541ef. A two-slot binding
+reduced ten alternating batches of 400,000 simulated replacements from
+481.14 to 387.96 ns median, same count 1200002. A delayed writer retained
+its old identity through A-B-A contention. Rejection of stale output,
+activation failure and rollback passed in both. Native cooked switching
+at 120 replacements per sample measured 231.40 to 228.46 microseconds,
+only five wins in ten, generation 121. No demonstrated native benefit.
+
+Grow-only cells in alternating 80x25/50 stub writes (20,000) measured
+6584 to 6293 ns. Stack storage for short streams (one million) measured
+212.30 to 108.84 ns. Separate process native samples (ten) suggested
+189.25 to 177.93 and 59.49 to 52.34 microseconds respectively. In the
+same hidden 120x30 native console, twelve ABBA pairs reversed both
+results. Alternating 80x25/30 frames (400 per sample) measured 158.01
+to 158.46 microseconds, native first cell 399. Short writes (1000 per
+sample) measured 46.59 to 47.57 microseconds. Keep exact storage and
+one allocation path. No permanent peak retention or slot reuse protocol.
+No technical inputs changed since P7. P9 repeats complete qualification.
