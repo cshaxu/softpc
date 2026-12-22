@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T106 remains open. S58 through P17 awaits owner acceptance. Shared components are frozen again.
+T106 remains open. S58 through P18 awaits owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S58 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S57 through bb993c0f, admitted S58 and then approved P2–P10 with affected callers and P11 for Adaptive presentation, then added P12 for App-selected capture retention. Owner approved P13–P17 for wait results, event ownership, directory output, keyboard delivery and clock composition including contract changes. |
-| Objective | Audit and simplify Base contracts, paired providers, tests and build checks. Unify Adaptive display and input geometry. Allow per-window focus loss behavior. |
+| Admission And Approval | Owner accepted S57 through bb993c0f, admitted S58 and then approved P2–P10 with affected callers and P11 for Adaptive presentation, then added P12 for App-selected capture retention. Owner approved P13–P17 for wait results, event ownership, directory output, keyboard delivery and clock composition including contract changes. Owner added P18 for Scale and Adaptive creation options. |
+| Objective | Audit and simplify Base contracts, paired providers, tests and build checks. Unify Adaptive display and input geometry. Allow per-window focus loss behavior. Anchor Adaptive images during sizing and settle each axis independently. |
 | Non-goals | No Linux target, new Linux implementation, external repository edits or unrelated changes. |
-| Reference Baseline | bb993c0f. P11 starts at 44376248. P12 starts at 0e2e8148. P13 starts at a9e60bc7. Prior S46 research remains pending. |
+| Reference Baseline | bb993c0f. P11 starts at 44376248. P12 starts at 0e2e8148. P13 starts at a9e60bc7. Prior S46 research remains pending. P18 starts at c757a245. |
 | Candidate Proposal | [Lib Base review](../proposals/lib-base.md) |
-| Files And ABI Surface | Lib Base, KVM Window, Win32 Types, tests, source selection and gates. P12 appends a zero-default choice to Window, Emulator UI and IBM PC product creation options. P13–P17 revise event preconditions, directory failure output and the internal decoder result. |
+| Files And ABI Surface | Lib Base, KVM Window, Win32 Types, tests, source selection and gates. P12 appends a zero-default choice to Window, Emulator UI and IBM PC product creation options. P13–P17 revise event preconditions, directory failure output and the internal decoder result. Window, UI and IBM PC options replace runtime policy commands. |
 | Applicable Rules | Execution, documentation, architecture, source layout and coding rules. |
 | Verification | Compare declarations, definitions, actual callers, selected sources and test bindings. Isolate performance trials and run Windows full delivery from Lib. |
 | Expected Markers | Account for each owner and both platform leaves. Separate evidence from candidates. |
-| Asset Needs | Own build/s58 and delivery runs. Two hours, six GiB, five minutes without progress. No guest edits. |
+| Asset Needs | Own build/s58 and delivery runs. Two hours, six GiB, five minutes without progress. No guest edits. P18 owns build/s58p18. |
 | Reporting Requirements | File inventory, dependency direction, complexity, coverage limits and recommendations. |
 | Stop Conditions | Reject unproven gains and any loss of coverage. |
-| Exit Criteria | Complete P2–P17, seven-area review, full qualification and push. Await acceptance. |
-| Original Owner Request | 好，验收通过，收口S57，保持T106开放。接下来，准入T106 S58，接下来按照同样的标准审计Lib Base。先把内部的文件结构、接口、职责和依赖关系给我梳理一下，包括Linux和Win32的对称性，先只读审计。 好，批准S58追加P2至P10，按照你的建议依次实施。公共Lib仅限本次整改解冻，允许同步整改受影响的外层消费者。采用多agent并行预研，先核实三仓实际消费者，性能优化先隔离实测。保持架构统一、代码极简、圈复杂度最低，特别注意清理防御性编程带来的冗余检查。Linux和Win32保持结构和职责对称，Linux暂不新增实现或编译。自行设定目标持续执行到全部完成，老规矩大五件套。 好，在S58内，追加P，按照方案B正式实施，老规矩大五件套。 好。接下来准入一个新的P提交，要求：增加kvm-window的功能，在app接入初始化kvm-window的时候，设定鼠标自动释放模式。当前，鼠标在窗口失去焦点的时候会自动释放；我们允许配置是否自动释放. AUTO_RELEASE_ON_UNFOCUS = true / false，类似这样 好，批准S58在最新提交上追加P，按照你的建议依次实施这五组整改。采用多agent并行预研，先核实三仓实际消费者，允许调整公共接口契约并同步整改受影响的外层消费者。保持架构统一、代码极简、圈复杂度最低，不降低有效测试覆盖，Linux和Win32保持结构和职责对称，Linux暂不新增实现或编译。老规矩大五件套。 |
+| Exit Criteria | Complete P2–P18, seven-area review, full qualification and push. Await acceptance. |
+| Original Owner Request | 好，验收通过，收口S57，保持T106开放。接下来，准入T106 S58，接下来按照同样的标准审计Lib Base。先把内部的文件结构、接口、职责和依赖关系给我梳理一下，包括Linux和Win32的对称性，先只读审计。 好，批准S58追加P2至P10，按照你的建议依次实施。公共Lib仅限本次整改解冻，允许同步整改受影响的外层消费者。采用多agent并行预研，先核实三仓实际消费者，性能优化先隔离实测。保持架构统一、代码极简、圈复杂度最低，特别注意清理防御性编程带来的冗余检查。Linux和Win32保持结构和职责对称，Linux暂不新增实现或编译。自行设定目标持续执行到全部完成，老规矩大五件套。 好，在S58内，追加P，按照方案B正式实施，老规矩大五件套。 好。接下来准入一个新的P提交，要求：增加kvm-window的功能，在app接入初始化kvm-window的时候，设定鼠标自动释放模式。当前，鼠标在窗口失去焦点的时候会自动释放；我们允许配置是否自动释放. AUTO_RELEASE_ON_UNFOCUS = true / false，类似这样 好，批准S58在最新提交上追加P，按照你的建议依次实施这五组整改。采用多agent并行预研，先核实三仓实际消费者，允许调整公共接口契约并同步整改受影响的外层消费者。保持架构统一、代码极简、圈复杂度最低，不降低有效测试覆盖，Linux和Win32保持结构和职责对称，Linux暂不新增实现或编译。老规矩大五件套。 按照这个思路来给我做清楚 1. 初始化指定不可再变的scale/adaptive mode 2. 保持之前scale mode的所有拖拽中和拖拽后、窗口还原和最大化行为 3. 按照我明确的新的统一行为处理 adaptive mode：拖拽中保持画面位置固定，仅处理窗口尺寸和相应的黑边/截短；拖拽后左上角固定（长度刚好或者变小则左对齐，长度扩大则居中；高度同理）。七条质量标准。 |
 | Similar-Issue Sweep | Compare peer implementations, public and private checks, consumer ownership and test specificity across six capabilities. |
 
 ## Current Technical Baseline

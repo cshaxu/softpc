@@ -227,3 +227,44 @@ Seven-area review against a9e60bc7 using the P10 counting method:
 - Dependencies: keep Base below Console Broker, KVM Base and Window. Import all affected input consumers together. External trees read only.
 - Tests: retain 13 Base test files and adapt assertions to the revised contracts. Targeted sync, directory, keyboard, KVM delivery and clock checks passed. Linux checks use Windows fixtures.
 - Execution: parallel three-tree review, targeted build per group and cumulative Windows full delivery from Lib. Run 31754-27343, two timestamp checks and dual publication with unchanged INIs. SHA-256 68c38a95711c4774077f735472ed689a27faf532dad1bba557b9e26206416482. Passed {'checks': 20, 'unit': 193, 'integration': 19}. Stage seconds {'configure': 2.283, 'build': 37.29, 'rebuild': 2.856, 'publish': 2.225, 'tests': 37.924}.
+
+## P18 Immutable sizing policy
+
+At c757a245 audit Window, Emulator UI, Session and IBM PC creation and
+control paths. Cover Scale default and existing snap/zoom behavior,
+Adaptive edges, corners, translation, settle, frame changes, viewport,
+cursor, input and damage. No INI, guest switch, external changes or new
+Linux implementation. Use existing Windows fixtures and full delivery.
+
+### P18 verification and review
+
+1. Performance. Windows memory DC probe with the two paint bodies, same
+   policy storage and simulated screen origins. Six alternating batches
+   per build, 100 paints each, median microseconds per paint. Scale
+   800x600 into 1000x700 went from 717 to 707 with identical checksum.
+   Native exact size went from 84 to 83. Centering with four margins
+   took 121 versus 116 for two margins. Mixed 1000x442 took 83 versus
+   77. No claim about interactive latency. Eight Adaptive images checked
+   every pixel including black and untouched exterior. Six distinguished
+   the old behavior. All eight passed.
+2. Lexical cyclomatic estimate across changed production C and headers
+   (function plus branches, cases, ternaries and logical operators)
+   787 to 784, peak 30 unchanged. Display rectangle 6 to 10 and paint
+   15 to 18 pay for the anchor and two additional edges. Tests 796 to 795.
+3. Boundaries. No new files. Window owns immutable policy and native
+   presentation owns one screen anchor. Scale geometry bodies unchanged.
+4. Simplicity. Production 15 files +83/-104, 119 to 117 functions.
+   Removed the control kind, setters, result fields and reset override.
+5. Dependencies. IBM PC product passes App choice through Emulator UI
+   to Window creation. No reverse call. External consumers using runtime
+   commands must migrate to creation options before importing.
+6. Coverage. Seven test files +114/-61. Independent native windows,
+   capture contract for four sides and corners, move, release, cursor,
+   damage and relative motion, viewport, UI, Session and product tests.
+   Fixed missing owner in the white-box fixture after its context reset.
+7. Execution. Five focused checks then one cached Windows full run
+   7796-26864 from Lib. Configure 2.122 s, build 1.844 s, rebuild 1.847 s,
+   publish 1.531 s, tests 27.660 s. Both timestamp checks and both releases
+   passed with INIs preserved. SHA-256
+   e594992dad0d3f5cfa9769d8ca29c3de153f9569dc06d60e288b1ee1307089c3.
+   Passed 20 checks, 193 unit and 19 integration tests. Linux unbuilt.

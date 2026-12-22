@@ -215,7 +215,7 @@ exceed the work area, it proportionally scales both dimensions down and centers
 the resulting Window in that work area. The same work-area limit applies when
 the first complete frame requests its natural client size. This is host-window
 geometry only: it does not alter published frame dimensions or guest rendering.
-SoftPC uses fixed content (the default). In this policy the Window client
+SoftPC uses Scale (the default). In this policy the Window client
 area remains at the current published-frame aspect ratio:
 manual left/right resizing uses width, top/bottom uses height, and corners use
 the dominant proposed scale. Native top/side snap fits both dimensions of its
@@ -237,12 +237,18 @@ client extends beyond the desktop.
 
 ### Adaptive content
 
-Fixed remains the default. An explicit control command enables adaptive
-sizing. Native maximize, restore and title-bar double-click apply. The
-client holds the last complete image at native size in the upper left,
-clips overflow and clears exposed space to black while awaiting a new size.
-Cursor, damage and mouse motion use the same image coordinates. A replacement frame never resizes an
-adaptive Window. Return to fixed sizing restores the saved fixed scale.
+The App chooses Scale (zero) or Adaptive once in the Window creation
+options. No INI setting, guest frame or runtime command changes this choice.
+Adaptive uses native maximize, restore and title-bar double-click. The
+owner may respond to a viewport by publishing a frame of a different size.
+A frame never resizes the Adaptive Window.
+
+While resizing, anchor the native image at its initial screen position.
+Clip the edge being dragged inward and clear newly exposed space to black.
+Moving the whole Window moves the image with it. On release and outside
+interactive sizing, center each axis with spare room independently.
+Align other axes to the left or top and clip only the right or bottom.
+Painting, cursor, damage and mouse motion share this destination rectangle.
 
 On entry, unfreeze, settled resize or DPI change, the Window reports the
 latest client bounds and coordinate DPI. Defer during interactive sizing,
