@@ -2,8 +2,28 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T106.
+T106 remains open. S60 P1 is an audit only. Shared components remain frozen.
+
+## M9 T106 S60 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admitted only the Console audit following S59 acceptance. |
+| Objective | Derive the smallest logical Console contract from three repositories and review all seven quality areas. |
+| Non-goals | No implementation, test, gate, build, publication, external repository or media changes. |
+| Reference Baseline | SoftPC 916287b8. NXVM 77dfb902 and NTVDM64 2a1ec8ba are read-only references. |
+| Candidate Proposal | [Lib Console audit](../proposals/lib-console.md) |
+| Files And ABI Surface | Inspect both Console roots, public and binding headers, adjacent producers, consumers and ownership checks. No ABI edits. |
+| Applicable Rules | Execution, documentation, architecture, coding and source layout. |
+| Verification | Parallel reader reviews of consumers, locking and tests. Recount actual sources and direct calls. Run documentation, link and residue checks. No product regression for a documentation-only audit. |
+| Expected Markers | Disposition for every Console file and operation, with direct and indirect consumers separated. |
+| Asset Needs | No temporary files, media or builds. Bound inspection to the three current trees. |
+| Reporting Requirements | First-principles design, dependencies, seven areas, evidence limits and staged recommendations. |
+| Stop Conditions | Do not infer timing from source or change shared contracts. Recheck moving references. |
+| Exit Criteria | Push reviewed report and await owner decision before any implementation. |
+| Original Owner Request | 好，准入T106 S60，采用多agent并行审计Lib Console，按照S57、S58的标准，从第一性原理重建的角度，根据架构、接口、职责、依赖关系及七项代码质量，核实三仓实际消费者，给我完整的审计报告和整改建议，先不实施。 |
+| Similar-Issue Sweep | Compare all event kinds, adapters, output paths, test substitutes, negative checks and ownership gates. |
 
 ## Current Technical Baseline
 
