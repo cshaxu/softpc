@@ -1,6 +1,6 @@
 #include "lib/types/atomic_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/process_interface.h"
 #include "lib/kvm-window/window.h"
@@ -12,8 +12,8 @@
 #include "lib/kvm-base/mailbox_interface.h"
 #include "lib/kvm-window/win32/mouse.h"
 
-#include "lib/types/win32/window_interface.h"
-#include "lib/types/win32/text_interface.h"
+#include "lib/types/os_window_interface.h"
+#include "lib/types/os_text_interface.h"
 
 static lib_bool kvm_window_apply_title(lib_win32_hwnd window, const char *title)
 {

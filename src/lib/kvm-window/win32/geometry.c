@@ -1,4 +1,4 @@
-#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/os_scalar_interface.h"
 #include "lib/kvm-window/win32/geometry.h"
 #include "lib/kvm-window/win32/context.h"
 

@@ -268,3 +268,7 @@ Linux implementation. Use existing Windows fixtures and full delivery.
    passed with INIs preserved. SHA-256
    e594992dad0d3f5cfa9769d8ca29c3de153f9569dc06d60e288b1ee1307089c3.
    Passed 20 checks, 193 unit and 19 integration tests. Linux unbuilt.
+
+## P19 Build-selected Types declarations
+
+At 5fd0122b the SoftPC tree had 48 production and 81 test direct references across the Types platform boundary. NXVM 2c38f6b82 had 63 and 85. NTVDM64 f7fb922643 used an older aggregate layout. Keep SDK and POSIX aliases unchanged. CMake copies only the selected declaration groups to the Types target include root. No forwarding header or runtime dispatch. Private platform paths no longer form the consumer API. Keep the six shared groups paired and the six Windows-only SDK groups without empty Linux counterparts. P20 covers Base bindings and P21 enforces ownership and qualifies the cumulative candidate.

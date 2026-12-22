@@ -2,10 +2,10 @@
 #define KVM_WINDOW_WIN32_CONTEXT_H
 
 #include "lib/types/atomic_interface.h"
-#include "lib/types/win32/scalar_interface.h"
-#include "lib/types/win32/sync_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/base/input_adapter_interface.h"
-#include "lib/types/win32/window_interface.h"
+#include "lib/types/os_window_interface.h"
 #include "lib/kvm-window/window.h"
 #include "lib/kvm-window/render.h"
 #include "lib/kvm-window/win32/geometry.h"

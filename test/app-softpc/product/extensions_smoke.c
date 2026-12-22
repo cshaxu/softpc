@@ -1,7 +1,7 @@
 #include <assert.h>
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
-#include "lib/types/win32/file_interface.h"
+#include "lib/types/os_file_interface.h"
 #include "app-softpc/product/extensions.c"
 
 static int capture;
