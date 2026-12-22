@@ -239,8 +239,9 @@ client extends beyond the desktop.
 
 Fixed remains the default. An explicit control command enables adaptive
 sizing. Native maximize, restore and title-bar double-click apply. The
-client stretches the last complete image while the content owner decides
-whether to accept a new size. A replacement frame never resizes an
+client holds the last complete image at native size in the upper left,
+clips overflow and clears exposed space to black while awaiting a new size.
+Cursor, damage and mouse motion use the same image coordinates. A replacement frame never resizes an
 adaptive Window. Return to fixed sizing restores the saved fixed scale.
 
 On entry, unfreeze, settled resize or DPI change, the Window reports the

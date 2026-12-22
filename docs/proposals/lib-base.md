@@ -108,3 +108,59 @@ Seven-area review against 6e0fd250:
 - Parallel consumer reviews, isolated measurements and targeted checks preceded a single cumulative full qualification from Lib.
 
 Windows run-22258-31650, two stamped builds, both published copies verified with unchanged INIs. SHA-256 8256cd7ef3f275769e4cab517b3a3f0a43ac4a9a49b244ff0463ca16023d00f8. Passed {'checks': 20, 'unit': 193, 'integration': 19}. Stage seconds {'configure': 1.756, 'build': 11.387, 'rebuild': 2.338, 'publish': 1.778, 'tests': 29.605}.
+
+## P11 Adaptive presentation
+
+Owner extended S58 at 44376248. Review NXVM 35df4c8df as a read-only reference.
+Cover all four consumers of display coordinates in the Windows backend
+(body, cursor, dirty bounds and raw motion), both policies, margin clearing,
+surface changes and policy transitions. Compare the same GDI workloads in
+isolation. Extend the existing capture fixture and run full delivery from Lib.
+No public ABI, Linux implementation, App policy or external project changes.
+
+### P11 results and seven checks
+
+1. Performance. Windows x86 GCC -O3 LTO, actual paint function and its
+   display and cursor routines extracted from each revision, 800x600 source,
+   clipped 32-bit memory DC, 250 paints per sample with GdiFlush, QPC.
+   Six samples per build in ABBA order repeated three times. Values below
+   are microseconds per paint, median [min, max]. These isolate GDI work.
+   Fixed scaling and equal-size results overlap. SoftPC defaults to Fixed.
+   No RunOS, physical desktop drag or end-to-end guest speed claim.
+
+| Policy and client | 44376248 | P11 |
+| --- | --- | --- |
+| Fixed 1000x700 | 696.94 [660.45, 778.84] | 678.00 [639.63, 752.90] |
+| Adaptive 625x442 | 1019.02 [971.85, 1105.72] | 67.40 [56.40, 72.15] |
+| Adaptive 1000x700 | 695.84 [673.11, 722.13] | 118.04 [108.68, 152.83] |
+| Adaptive 625x700 | 1143.05 [1045.37, 1268.33] | 94.38 [84.12, 117.93] |
+| Adaptive 1000x442 | 1310.67 [1214.88, 1481.28] | 76.97 [72.81, 80.92] |
+| Adaptive 800x600 | 88.33 [78.87, 140.58] | 90.93 [79.23, 107.36] |
+
+2. Complexity. Lexical functions plus if, loops, case, logical and ternary
+   decisions in the two Windows implementation files total 317 to 325,
+   peak 30 unchanged. Peer variant totals 328. Mouse remains 5, display
+   5 to 6, paint 10 to 15 for nonoverlapping strips and errors, frame
+   consumption 28 to 30 for size change. Fixture 384 to 400, peak 44 to
+   46 including assertion decisions.
+3. Ownership. One existing private presentation routine provides bounds
+   to the component. The paint DC clips. Raw input still checks capture
+   when presentation is unavailable. No new file or production function.
+4. Simplicity. Production +28/-11, tests +58/-1 excluding manifests.
+   Same frame, backing surface and blit. No extra state or mode dispatch.
+5. Dependencies. Native GDI names in Types. No new public ABI, outer
+   dependency, mirror change or runtime project requirement.
+6. Correspondence. Existing capture test covers policy invalidation,
+   resize then one-pixel damage, cursor, both axes and mixed margins,
+   failed fill and real WM_INPUT dispatch under both policies. Initial
+   fixture needed DPI lookup support and a one-row shrink within its
+   64-pixel allocation. Focused rerun passed. Independent 24-bit pixel
+   and outside-clip sentinel comparison gave 276248, 699988, 437492,
+   441993 and 0 differences on the old adaptive path in table order,
+   zero throughout on P11.
+7. Efficiency. Reused the existing test process and eight-slot suite.
+   First run 27688-14921 stopped after placement on a locked old backup.
+   Owner approved closing PID 3528. Publish recovery cleared the committed
+   transaction. Full retry run-27900-25440 from Lib through App, stamped
+   builds, dual publication, unchanged INIs, passed {'checks': 20, 'unit': 193, 'integration': 19}.
+   Seconds {'configure': 1.446, 'build': 2.335, 'rebuild': 2.229, 'publish': 1.574, 'tests': 28.108}. SHA-256 edce51318e1f698bb1879498b21e0df26d3693e115368fe31ea57d893eaa7c1d.
