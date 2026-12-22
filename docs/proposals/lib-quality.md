@@ -37,3 +37,7 @@ Use the event pair itself to represent a blocked native wait. Remove inert statu
 ## P5 Consolidate console extent fixtures
 
 Broker checks each cleared cell in the same three ranges. KVM uses one full backing store across four viewports, varies inactive cells and checks stride, length and all active characters and colors. Both native probes passed three times per Windows architecture.
+
+## P6 Separate Window sizing scenarios and reuse frame operations
+
+Keep one native fixture and its ordered state. Split resize and snap responsibilities, share 19 publish/consume pairs and preserve queued ACK and latest-frame sequences. Instrumented x86 normal path executed 1837 assertions before and after. Verify all four fatal children too.

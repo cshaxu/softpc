@@ -368,35 +368,18 @@ static void user_size_notification(void)
     size_notification();
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_EXITSIZEMOVE,0,0);
 }
-static void check_sizing_policy(void)
+static void resize_frame(lib_win32_hwnd w, kvm_win32_window_context *c,
+    lib_u32 width, lib_u32 height)
 {
-    lib_win32_rect saved_client=client;
-    kvm_win32_window_context c = {0};
-    lib_win32_hwnd w = (lib_win32_hwnd)1;
+    c->surface.width=width; c->surface.height=height;
+    win32_window_resize_client(w,c,width,height,LIB_TRUE);
+}
+
+static void check_frame_scale(lib_win32_hwnd w, kvm_win32_window_context *c)
+{
     lib_win32_minmaxinfo limits = {0};
     lib_win32_rect outer = {0,0,1616,1239};
-    context = &c;
-    sizing_messages=LIB_TRUE;
-    win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
-    lib_test_assert(client.right == saved_client.right && client.bottom == saved_client.bottom);
-    /* A native minimum must not become a 15x scale for later frames. */
-    minimum_client_width=120;
-    c.surface.width=8; c.surface.height=1;
-    win32_window_resize_client(w,&c,8,1,LIB_TRUE);
-    lib_test_assert(client.right==120 && c.geometry.scale_pixels==8 && c.geometry.scale_source==8);
-    /* Showing the window can repeat WM_SIZE without changing its client. */
-    size_notification();
-    lib_test_assert(c.geometry.scale_pixels==8 && c.geometry.scale_source==8);
-    c.surface.width=640; c.surface.height=400;
-    win32_window_resize_client(w,&c,640,400,LIB_TRUE);
-    lib_test_assert(client.right==640 && client.bottom==400);
-    client=(lib_win32_rect){0,0,800,500};
-    size_notification();
-    lib_test_assert(c.geometry.scale_pixels==8 && c.geometry.scale_source==8);
-    minimum_client_width=0;
-    c=(kvm_win32_window_context){0};
-    c.surface.width=1280; c.surface.height=960;
-    win32_window_resize_client(w,&c,1280,960,LIB_TRUE);
+    resize_frame(w,c,1280,960);
     lib_test_assert(sized.right==600 && sized.bottom==477);
     limits.ptMinTrackSize=(lib_win32_point){100,100};
     limits.ptMaxTrackSize=(lib_win32_point){600,500};
@@ -410,29 +393,28 @@ static void check_sizing_policy(void)
     win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
     lib_test_assert(sized.right==1296 && sized.bottom==999);
     /* Frame changes preserve natural scale, including a different aspect. */
-    c.surface.width=640; c.surface.height=400;
-    win32_window_resize_client(w,&c,640,400,LIB_TRUE);
+    resize_frame(w,c,640,400);
     lib_test_assert(client.right==640 && client.bottom==400);
-    c.surface.width=1280; c.surface.height=960;
-    win32_window_resize_client(w,&c,1280,960,LIB_TRUE);
+    resize_frame(w,c,1280,960);
     lib_test_assert(client.right==1280 && client.bottom==960);
     win32_window_proc(w,LIB_WIN32_WM_SYSCOMMAND,LIB_WIN32_SC_MAXIMIZE,0);
     lib_test_assert(sized.right==600 && sized.bottom==477);
-    lib_u32 scale_pixels=c.geometry.scale_pixels, scale_source=c.geometry.scale_source;
+    lib_u32 scale_pixels=c->geometry.scale_pixels, scale_source=c->geometry.scale_source;
     for (lib_u32 i=0;i<10u;++i) {
-        c.surface.width=640; c.surface.height=400;
-        win32_window_resize_client(w,&c,640,400,LIB_TRUE);
+        resize_frame(w,c,640,400);
         lib_test_assert(client.right==292 && client.bottom==183);
-        c.surface.width=1280; c.surface.height=960;
-        win32_window_resize_client(w,&c,1280,960,LIB_TRUE);
+        resize_frame(w,c,1280,960);
         lib_test_assert(client.right==584 && client.bottom==438);
-        lib_test_assert(c.geometry.scale_pixels==scale_pixels && c.geometry.scale_source==scale_source);
+        lib_test_assert(c->geometry.scale_pixels==scale_pixels && c->geometry.scale_source==scale_source);
     }
+}
+
+static void check_user_scale(lib_win32_hwnd w, kvm_win32_window_context *c)
+{
     /* A user resize, not a frame transition, chooses the next scale. */
     client=(lib_win32_rect){0,0,1600,1200};
     user_size_notification();
-    c.surface.width=640; c.surface.height=400;
-    win32_window_resize_client(w,&c,640,400,LIB_TRUE);
+    resize_frame(w,c,640,400);
     lib_test_assert(client.right==800 && client.bottom==500);
     for (lib_win32_wparam edge=LIB_WIN32_WMSZ_LEFT; edge<=LIB_WIN32_WMSZ_BOTTOMRIGHT; ++edge) {
         lib_win32_rect drag = {0,0,816,539};
@@ -440,86 +422,126 @@ static void check_sizing_policy(void)
         lib_test_assert(win32_window_proc(w,LIB_WIN32_WM_SIZING,edge,(lib_win32_lparam)&drag)==LIB_WIN32_TRUE);
         size_notification();
         win32_window_proc(w,LIB_WIN32_WM_EXITSIZEMOVE,0,0);
-        lib_test_assert(!c.geometry.sizing && c.geometry.scale_pixels==800 && c.geometry.scale_source==640);
+        lib_test_assert(!c->geometry.sizing && c->geometry.scale_pixels==800 && c->geometry.scale_source==640);
     }
-    c.surface.width=320; c.surface.height=240;
+    c->surface.width=320; c->surface.height=240;
     win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
     lib_test_assert(sized.right==336 && sized.bottom==279);
+}
+
+static void check_resize_policy(lib_win32_hwnd w, kvm_win32_window_context *c)
+{
     /* Reproduce snap -> drag restore: native direction 9 is not an edge. */
-    c.surface.width=640; c.surface.height=400;
-    win32_window_resize_client(w,&c,640,400,LIB_FALSE);
+    c->surface.width=640; c->surface.height=400;
+    win32_window_resize_client(w,c,640,400,LIB_FALSE);
     client=(lib_win32_rect){0,0,320,536};
     user_size_notification();
-    lib_test_assert(client.right==320 && client.bottom==200 && c.geometry.scale_pixels==320);
-    outer=(lib_win32_rect){-8,-8,648,431};
+    lib_test_assert(client.right==320 && client.bottom==200 && c->geometry.scale_pixels==320);
+    lib_win32_rect outer=(lib_win32_rect){-8,-8,648,431};
     lib_win32_rect preserved=outer;
     lib_u32 defaults=default_messages;
-    c.policy=KVM_WINDOW_CONTENT_ADAPTIVE;
+    c->policy=KVM_WINDOW_CONTENT_ADAPTIVE;
     win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
     lib_test_assert(default_messages==defaults+1u);
     win32_window_proc(w,LIB_WIN32_WM_SYSCOMMAND,LIB_WIN32_SC_MAXIMIZE,0);
     lib_test_assert(default_messages==defaults+2u);
     win32_window_proc(w,LIB_WIN32_WM_SIZING,LIB_WIN32_WMSZ_BOTTOMRIGHT,(lib_win32_lparam)&outer);
-    lib_test_assert(default_messages==defaults+3u && !c.geometry.sizing &&
+    lib_test_assert(default_messages==defaults+3u && !c->geometry.sizing &&
         lib_memory_compare(&outer,&preserved,sizeof(outer))==0);
     defaults=default_messages;
-    c.policy=KVM_WINDOW_CONTENT_FIXED;
+    c->policy=KVM_WINDOW_CONTENT_FIXED;
     win32_window_proc(w,LIB_WIN32_WM_SIZING,9,(lib_win32_lparam)&outer);
     lib_test_assert(default_messages==defaults+1u &&
         outer.left==preserved.left && outer.top==preserved.top &&
         outer.right==preserved.right && outer.bottom==preserved.bottom);
     client=(lib_win32_rect){0,0,640,100};
     user_size_notification();
-    lib_test_assert(client.right==640 && client.bottom==400 && c.geometry.scale_pixels==640);
+    lib_test_assert(client.right==640 && client.bottom==400 && c->geometry.scale_pixels==640);
     /* Width wins even when the resulting height extends beyond the desktop. */
     client=(lib_win32_rect){0,0,1280,100};
     user_size_notification();
-    lib_test_assert(client.right==1280 && client.bottom==800 && c.geometry.scale_pixels==1280);
-    c.surface.width=320; c.surface.height=240;
-    win32_window_resize_client(w,&c,320,240,LIB_TRUE);
+    lib_test_assert(client.right==1280 && client.bottom==800 && c->geometry.scale_pixels==1280);
+    resize_frame(w,c,320,240);
     lib_test_assert(client.right==640 && client.bottom==480);
-    scale_pixels=c.geometry.scale_pixels; scale_source=c.geometry.scale_source;
+    lib_u32 scale_pixels=c->geometry.scale_pixels, scale_source=c->geometry.scale_source;
     client=(lib_win32_rect){0,0,0,0};
     size_notification();
-    lib_test_assert(c.geometry.scale_pixels==scale_pixels && c.geometry.scale_source==scale_source);
+    lib_test_assert(c->geometry.scale_pixels==scale_pixels && c->geometry.scale_source==scale_source);
     /* Actual native failure and unrepresentable dimensions remain failures. */
     client=(lib_win32_rect){0,0,640,100};
     resize_ok=LIB_FALSE;
     lib_test_assert(kvm_win32_enforce_client_aspect(w,640,400,KVM_WIN32_SIZE_WIDTH)==LIB_STATUS_IO_ERROR);
     resize_ok=LIB_TRUE;
     lib_test_assert(kvm_win32_enforce_client_aspect(w,1,LIB_UINT32_MAX,KVM_WIN32_SIZE_WIDTH)==LIB_STATUS_IO_ERROR);
-    /* Native assigned regions fit both axes, including a flat top rectangle.
-       Top restoration keeps width; either side keeps height, without desktop
-       limits. Use deliberately different aspects to distinguish the axes. */
-    c.surface.width=640; c.surface.height=400;
-    for (lib_u32 side=0;side<2u;++side) {
-        scale_pixels=c.geometry.scale_pixels; scale_source=c.geometry.scale_source;
-        native_zoomed=side==0u;
-        native_arranged=side!=0u;
-        client=(lib_win32_rect){0,0,side==0u ? 1200 : 240,side==0u ? 200 : 600};
+}
+
+/* Native regions fit both axes. Restoring from the top keeps width,
+   restoring from either side keeps height, without desktop limits. */
+static void check_native_snap(lib_win32_hwnd w, kvm_win32_window_context *c)
+{
+    static const struct snap_case {
+        kvm_win32_snap axis;
+        lib_win32_point region, fit, resized, restored, next;
+    } cases[] = {
+        {KVM_WIN32_SNAP_TOP,  {1200,200}, {320,200}, {160,120}, {1280,960}, {2560,1600}},
+        {KVM_WIN32_SNAP_SIDE, {240,600},  {240,150}, {120,90},  {1200,900}, {2400,1500}}
+    };
+    for (lib_size i=0; i<sizeof(cases)/sizeof(*cases); ++i) {
+        const struct snap_case *snap=&cases[i];
+        lib_u32 scale_pixels=c->geometry.scale_pixels, scale_source=c->geometry.scale_source;
+        native_zoomed=snap->axis==KVM_WIN32_SNAP_TOP;
+        native_arranged=snap->axis==KVM_WIN32_SNAP_SIDE;
+        client=(lib_win32_rect){0,0,snap->region.x,snap->region.y};
         size_notification();
-        lib_test_assert(client.right==(side==0u ? 320 : 240));
-        lib_test_assert(client.bottom==(side==0u ? 200 : 150));
-        lib_test_assert(c.geometry.snap==(side==0u ? KVM_WIN32_SNAP_TOP : KVM_WIN32_SNAP_SIDE));
+        lib_test_assert(client.right==snap->fit.x);
+        lib_test_assert(client.bottom==snap->fit.y);
+        lib_test_assert(c->geometry.snap==snap->axis);
         /* Frame-driven native reentry does not consume the saved snap axis. */
-        c.surface.width=320; c.surface.height=240;
-        c.geometry.client_surface_width=640;
-        win32_window_resize_client(w,&c,320,240,LIB_TRUE);
-        lib_test_assert(c.geometry.snap==(side==0u ? KVM_WIN32_SNAP_TOP : KVM_WIN32_SNAP_SIDE));
-        lib_test_assert(client.right==(side==0u ? 160 : 120) &&
-            client.bottom==(side==0u ? 120 : 90));
-        lib_test_assert(c.geometry.scale_pixels==scale_pixels && c.geometry.scale_source==scale_source);
+        c->geometry.client_surface_width=640;
+        resize_frame(w,c,320,240);
+        lib_test_assert(c->geometry.snap==snap->axis);
+        lib_test_assert(client.right==snap->resized.x && client.bottom==snap->resized.y);
+        lib_test_assert(c->geometry.scale_pixels==scale_pixels && c->geometry.scale_source==scale_source);
         native_zoomed=native_arranged=LIB_FALSE;
         client=(lib_win32_rect){0,0,1280,900};
         size_notification();
-        lib_test_assert(client.right==(side==0u ? 1280 : 1200));
-        lib_test_assert(client.bottom==(side==0u ? 960 : 900));
-        lib_test_assert(c.geometry.snap==KVM_WIN32_SNAP_NONE);
-        c.surface.width=640; c.surface.height=400;
-        win32_window_resize_client(w,&c,640,400,LIB_TRUE);
-        lib_test_assert(client.right==(side==0u ? 2560 : 2400));
-        lib_test_assert(client.bottom==(side==0u ? 1600 : 1500));
+        lib_test_assert(client.right==snap->restored.x);
+        lib_test_assert(client.bottom==snap->restored.y);
+        lib_test_assert(c->geometry.snap==KVM_WIN32_SNAP_NONE);
+        resize_frame(w,c,640,400);
+        lib_test_assert(client.right==snap->next.x);
+        lib_test_assert(client.bottom==snap->next.y);
     }
+}
+
+static void check_sizing_policy(void)
+{
+    lib_win32_rect saved_client=client;
+    kvm_win32_window_context c = {0};
+    lib_win32_hwnd w = (lib_win32_hwnd)1;
+    context = &c;
+    sizing_messages=LIB_TRUE;
+    win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
+    lib_test_assert(client.right == saved_client.right && client.bottom == saved_client.bottom);
+    /* A native minimum must not become a 15x scale for later frames. */
+    minimum_client_width=120;
+    resize_frame(w,&c,8,1);
+    lib_test_assert(client.right==120 && c.geometry.scale_pixels==8 && c.geometry.scale_source==8);
+    /* Showing the window can repeat WM_SIZE without changing its client. */
+    size_notification();
+    lib_test_assert(c.geometry.scale_pixels==8 && c.geometry.scale_source==8);
+    resize_frame(w,&c,640,400);
+    lib_test_assert(client.right==640 && client.bottom==400);
+    client=(lib_win32_rect){0,0,800,500};
+    size_notification();
+    lib_test_assert(c.geometry.scale_pixels==8 && c.geometry.scale_source==8);
+    minimum_client_width=0;
+    c=(kvm_win32_window_context){0};
+    check_frame_scale(w,&c);
+    check_user_scale(w,&c);
+    check_resize_policy(w,&c);
+    c.surface.width=640; c.surface.height=400;
+    check_native_snap(w,&c);
     /* Minimize must not consume a pending side restore; explicit natural and
        maximize commands do clear it, without becoming a top-snap state. */
     c.geometry.snap=KVM_WIN32_SNAP_SIDE; native_minimized=LIB_TRUE;
@@ -727,6 +749,12 @@ static void check_ack_dispatch(void)
     context=LIB_NULL;
 }
 
+static void present_frame(kvm_win32_window_context *c, const kvm_window_frame *frame)
+{
+    lib_test_assert(test_window_frame(c->component,frames,frame)==LIB_STATUS_OK);
+    win32_window_consume_frame((lib_win32_hwnd)1,c);
+}
+
 static void check_surface_damage(void)
 {
     static kvm_window window;
@@ -738,8 +766,7 @@ static void check_surface_damage(void)
     c.surface.width=c.surface.height=c.geometry.client_surface_width=c.geometry.client_surface_height=8;
     c.geometry.client_width=c.geometry.client_height=8;
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 8u, 8u, 8u) == LIB_STATUS_OK);
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(c.surface.valid && invalidated.right==8 && invalidated.bottom==8);
     lib_u32 before=invalidations;
     /* Two updates before LIB_WIN32_WM_PAINT must each invalidate, not replace the first. */
@@ -752,23 +779,19 @@ static void check_surface_damage(void)
     lib_test_assert(ack.pixel==0x123456);
     lib_test_assert(invalidated.left==0 && invalidated.top==0 && invalidated.right==1 && invalidated.bottom==1);
     frame.data.graphics->pixels[63]=0x123456;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+2 && invalidated.left==7 && invalidated.top==7);
     lib_test_assert(surface_bits[0]==0x123456 && surface_bits[63]==0x123456);
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+2);
     kvm_window_frame_release(&frame);
     lib_test_assert(kvm_window_frame_prepare_text(&frame, 1u, 1u, 1u) == LIB_STATUS_OK);
     frame.data.text->base.font_height=8; /* Same pixel dimensions as graphics. */
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(c.surface.valid && invalidations==before+3);
     kvm_window_frame_release(&frame);
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 8u, 8u, 8u) == LIB_STATUS_OK);
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(c.surface.valid && invalidations==before+3);
     lib_test_assert(invalidated.left==0 && invalidated.top==0 && invalidated.right==8 && invalidated.bottom==8);
     /* Same black bitmap, but a new cursor overlay must still invalidate. */
@@ -779,16 +802,13 @@ static void check_surface_damage(void)
     frame.data.text->base.cursor[0]=(kvm_text_cursor_span){3u,1u};
     c.cursor_blink_visible=1;
     before=invalidations;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+1 && invalidated.top==3 && invalidated.bottom==4);
     frame.data.text->base.cursor_row=1;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+3 && previous_invalidated.top==3 && previous_invalidated.bottom==4);
     lib_test_assert(invalidated.top==7 && invalidated.bottom==8);
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+3); /* Identical bitmap and cursor. */
     c.cursor_blink_due=ticks+250;
     ticks+=250;
@@ -800,8 +820,7 @@ static void check_surface_damage(void)
     /* Source phases redraw an unchanged bitmap and ignore every host tick. */
     frame.data.text->base.cursor_mode=KVM_CURSOR_SOURCE;
     frame.data.text->base.cursor_phase=LIB_TRUE;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==LIB_STATUS_OK);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(win32_window_cursor_visible(&c));
     lib_u32 source_before=invalidations;
     c.cursor_blink_visible=LIB_FALSE;
@@ -811,59 +830,49 @@ static void check_surface_damage(void)
     lib_test_assert(win32_window_cursor_visible(&c) &&
         c.cursor_blink_due==source_due && invalidations==source_before);
     frame.data.text->base.cursor_phase=LIB_FALSE;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==LIB_STATUS_OK);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(!win32_window_cursor_visible(&c) && invalidations==source_before+1);
     frame.data.text->base.cursor_mode=KVM_CURSOR_HOST;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==LIB_STATUS_OK);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(win32_window_cursor_visible(&c) && c.cursor_blink_due==ticks+250);
     /* HOST ignores the source's false phase and starts a fresh bright interval. */
     before=invalidations;
     frame.data.text->base.cursor_mode=KVM_CURSOR_DISABLED;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+1 && invalidated.top==7);
     /* Font-only and palette-only changes go through the same pixel damage. */
     frame.data.text->base.cells[0].foreground=1;
     frame.data.text->base.text_palette[1]=0x123456;
     frame.data.text->font[0]=0x80;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+2 && invalidated.left==0 && invalidated.top==0 &&
         invalidated.right==1 && invalidated.bottom==1 && surface_bits[0]==0x123456);
     frame.data.text->base.text_palette[1]=0x654321;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+3 && surface_bits[0]==0x654321);
     frame.data.text->font[0]=0;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+4 && surface_bits[0]==0);
     /* Text A is skipped by latest-wins; B's full bitmap contains both edits. */
     frame.data.text->font[0]=0x80;
     lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
     frame.data.text->base.cells[frame.data.text->base.stride].foreground=1;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+5 && invalidated.left==0 && invalidated.top==0 &&
         invalidated.right==1 && invalidated.bottom==5);
     lib_test_assert(surface_bits[0]==0x654321 && surface_bits[32]==0x654321);
     c.surface.valid=LIB_FALSE; /* Recreated surface must invalidate fully, even same lib_win32_rgb. */
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+6 && invalidated.right==8 && invalidated.bottom==8);
     /* A changed gap must redraw even when the outer cursor bounds are equal. */
     frame.data.text->base.cursor_mode=KVM_CURSOR_SOURCE;
     frame.data.text->base.cursor_phase=LIB_TRUE;
     frame.data.text->base.cursor[0]=(kvm_text_cursor_span){0u,1u};
     frame.data.text->base.cursor[1]=(kvm_text_cursor_span){3u,1u};
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==LIB_STATUS_OK);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     before=invalidations;
     frame.data.text->base.cursor[0].height=2u;
-    lib_test_assert(test_window_frame(&window, frames,&frame.frame)==LIB_STATUS_OK);
-    win32_window_consume_frame((lib_win32_hwnd)1,&c);
+    present_frame(&c,&frame.frame);
     lib_test_assert(invalidations==before+2 && previous_invalidated.top==invalidated.top &&
         previous_invalidated.bottom==invalidated.bottom);
     /* A failed HOST timer transition follows the existing terminal path. */
