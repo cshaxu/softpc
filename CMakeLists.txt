@@ -1006,8 +1006,6 @@ endforeach()
 
 # Start long independent fixtures early.
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
-    set_tests_properties(lib.types-layout-selftest DIRECTORY test/lib
-        PROPERTIES RUN_SERIAL FALSE PROCESSORS 2 COST 30)
     set_tests_properties(emulator.verifier-negative DIRECTORY test/emulator
         PROPERTIES RUN_SERIAL FALSE PROCESSORS 2 COST 15)
 endif()

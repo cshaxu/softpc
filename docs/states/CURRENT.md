@@ -2,9 +2,28 @@
 
 ## Current Work
 
-No implementation subtask is active.
+T106 S56 is active. Shared Lib is open only for this review.
 
-Open task awaiting owner: T106.
+## M9 T106 S56 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner approved P1–P8 after S55. Only Lib is unfrozen. |
+| Objective | Simplify registration, sync, paths, native fixtures and Window while preserving contracts. |
+| Non-goals | No Linux implementation or compilation, guest, XP, media, API expansion or other shared changes. |
+| Reference Baseline | cc2129c6. S46 research remains pending. |
+| Candidate Proposal | [Lib quality review](../proposals/lib-quality.md) |
+| Files And ABI Surface | src/lib, test/lib, owning root scheduling and documentation. Preserve public ABI and matching native boundaries. |
+| Applicable Rules | Execution, document, coding and architecture rules, shared ownership and release checks. |
+| Verification | Isolated scheduling measurements first. Targeted checks per owner, standalone Lib and final Windows full delivery from Lib. |
+| Expected Markers | Preserve test names and fault oracles. Confirm CTest inventory, two builds and both release digests. |
+| Asset Needs | Existing fixtures only. Coordinator owns build/s56 including agent subfolders and generated delivery runs. Two hours, 6 GiB, five minute no-progress limit. |
+| Reporting Requirements | Seven-area audit against base, timings, scope, limitations and reviewed Git identity. |
+| Stop Conditions | Stop a candidate on weakened checks, altered semantics, unexpected scope or unverified performance claims. |
+| Exit Criteria | P1–P8 dispositions and final delivery verified. Return for acceptance with T106 open. |
+| Original Owner Request | 好，准入T106 S56，按照你的建议依次执行P1至P8，公共Lib仅限本次整改解冻。采用多agent并行执行，主会话负责复核、验证和合入。保持架构统一、代码极简、圈复杂度最低，不降低任何有效测试覆盖，性能优化先隔离实测。自行设定目标持续执行到全部完成，老规矩大五件套。特别注意清理掉防御性编程带来的冗余检查。合理拆分和整合组件和文件。最内层linux和win32保持文件结构和接口对称，但是linux不需要新增实现或编译，那是后续任务。 |
+| Similar-Issue Sweep | Check duplicate registration, repeated public and native checks, fixture assertions, platform pairs and all callers of revised helpers. |
 
 ## Current Technical Baseline
 

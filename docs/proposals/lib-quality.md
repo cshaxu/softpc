@@ -1,0 +1,23 @@
+# Lib quality review
+
+Scope and approval live in [Current](../states/CURRENT.md).
+Use the cc2129c6 Lib source and test inventory, active Windows identities
+and fault invocations. Each group receives a verified change or a
+reasoned retention. Include the same callers and checks in the final
+comparison. The coordinator integrates in order and owns qualification.
+Parallel readers prepare isolated candidates for P2–3, P4–5 and P6–7.
+
+| Part | Boundary | Required evidence |
+| --- | --- | --- |
+| P1 | Registration and scheduling | Compare isolated gates, names, classes and fault invocations. |
+| P2 | Base Sync | Trace both callers, cancellation, priority and count edges. |
+| P3 | Base Process | Check root paths, capacity and unchanged output on failure. |
+| P4 | PCM | Retain queue, control, failure and lifetime checks. |
+| P5 | Broker and Console | Preserve native transaction and retirement checks. |
+| P6 | Window fixtures | Separate responsibilities, preserve native ordering and faults. |
+| P7 | Window | Review frame ownership, reentrancy, geometry and input boundaries. |
+| P8 | Shared Lib | Independent Windows build and tests, full delivery and seven-area review. |
+
+## P1 Unify Lib fault registration and scheduling
+
+Windows x64 Release standalone, eight slots. Interleaved new/old, old/new, new/old for 12 checks gave old 5.22/5.23/5.26 s and new 4.47/4.06/4.44 s. Lib now owns the existing product two-slot layout policy. All 80 names, labels, locks, timeouts and fault counts match. Four normal and 13 fatal child runs passed. No product speed claim.
