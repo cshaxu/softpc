@@ -467,15 +467,21 @@ int main(int argc, char **argv)
     destroy_native_wait();
     /* A backend cancellation after one accepted frame must retry only the
      * suffix, through the same worker and FIFO completion boundary. */
-    delivered_count = 0u;
-    interrupt_prefix = LIB_TRUE;
-    lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
-    lib_test_assert(delivered_count == 3u &&
-        lib_memory_compare(delivered_prefix, samples, sizeof(samples)) == 0);
-    lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_OK && queued == 0u);
-    lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
+    const lib_u32 starts[] = { 0u, AUDIO_PCM_STREAM_QUEUE_CAPACITY - 1u };
+    for (lib_size index = 0; index < sizeof(starts) / sizeof(starts[0]); ++index) {
+        delivered_count = 0u;
+        interrupt_prefix = LIB_TRUE;
+        lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
+        base_sync_mutex_lock(stream->lock);
+        stream->head = starts[index];
+        base_sync_mutex_unlock(stream->lock);
+        lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
+        lib_test_assert(delivered_count == 3u &&
+            lib_memory_compare(delivered_prefix, samples, sizeof(samples)) == 0);
+        lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_OK && queued == 0u);
+        lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
+    }
     /* Fail the idle wait when flush wakes it: the caller must receive failure
      * and the worker must detach once, rather than retrying the failed wait. */
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
