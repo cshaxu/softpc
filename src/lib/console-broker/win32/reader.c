@@ -25,7 +25,7 @@ static lib_u8 console_broker_modifiers(lib_win32_dword state)
 static lib_status console_broker_emit_key(console_broker_backend *backend,
     const lib_win32_key_event_record *key)
 {
-    lib_console_event event = { 0 };
+    lib_console_event event;
     event.kind = LIB_CONSOLE_EVENT_RAW_KEY;
     event.binding_generation = backend->generation;
     base_keyboard_record record = {
@@ -43,7 +43,7 @@ static lib_status console_broker_emit_key(console_broker_backend *backend,
 static lib_status console_broker_emit_mouse(console_broker_backend *backend,
     const lib_win32_mouse_event_record *mouse)
 {
-    lib_console_event event = { 0 };
+    lib_console_event event;
     event.kind = LIB_CONSOLE_EVENT_RAW_MOUSE;
     event.binding_generation = backend->generation;
     event.value.raw_mouse.column = mouse->dwMousePosition.X;
@@ -57,14 +57,15 @@ static lib_status console_broker_emit_mouse(console_broker_backend *backend,
 static lib_status console_broker_emit_input_reset(console_broker_backend *backend)
 {
     lib_memory_set(&backend->keyboard, 0, sizeof(backend->keyboard));
-    lib_console_event event = { .kind = LIB_CONSOLE_EVENT_INPUT_RESET };
+    lib_console_event event;
+    event.kind = LIB_CONSOLE_EVENT_INPUT_RESET;
     event.binding_generation = backend->generation;
     return lib_console_deliver_event(backend->console, &event);
 }
 
 static void console_broker_reader_failed(console_broker_backend *backend)
 {
-    lib_console_event event = { 0 };
+    lib_console_event event;
     if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
         return;
     backend->reader_status = LIB_STATUS_IO_ERROR;

@@ -11,7 +11,8 @@ typedef enum console_broker_mode {
 } console_broker_mode;
 
 /* The broker owns one process-native Console I/O path. The caller owns every
- * logical Console and remains the product-state owner. */
+ * logical Console and remains the product-state owner. Event sinks read
+ * only the payload selected by kind. Control events carry no payload. */
 /* Failure leaves *out_broker NULL with safe cleanup complete. Unconfirmed
  * native reader exit terminates the process rather than returning a half object. */
 lib_status console_broker_create(console_broker **out_broker,

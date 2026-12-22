@@ -244,3 +244,9 @@ Lib outward, two cached passes and both publications verified. 20 gates, 193 uni
 A hidden Win32 probe cleared ENABLE_LVB_GRID_WORLDWIDE between prepare and activation. Revalidation restored it, moving preparation solely to create, replace and rollback did not. Five batches of 300 native cycles in ms, original 223/219/231/218/232 vs isolated alternative 287/264/270/243/296, non-interleaved. Reject that candidate despite four green fixtures. Keep explicit failure regression. After successful start only raw and HWND checks matter. Rearm joins once after pending clears. Retirement still polls to decide on synthetic wake.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.579, 'build': 4.407, 'rebuild': 1.817, 'publish': 1.142, 'tests': 29.345}. SHA-256 11f2225b8fca9ed4c29b8efe933e63346443267230682f7d13508bbe0ce40f3e.
+
+## P7 — Initialize only active native input payloads
+
+Isolated x86 GCC release, ten alternating runs of one million events through Base decoding and real synchronous Console dispatch. Median ns per event key 93.11 to 57.645, mouse 74.32 to 46.805, reset 70.64 to 46.315, unchanged line control 110.105 to 111.57. Cumulative checksums matched 97500000/199997952/206997952/213997952. Only selected payload fields are read by KVM Console. UI queues a whole line, so keep line initialization. Standard reader tests retain surrogate, repeat, mouse, reset and failure coverage. No application speed claim.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.5, 'build': 5.355, 'rebuild': 1.832, 'publish': 1.173, 'tests': 30.169}. SHA-256 76e7554caa16dcc6fdaa24d808c414aa58ef31d39b2ecd9b5128c3dc58db28d2.
