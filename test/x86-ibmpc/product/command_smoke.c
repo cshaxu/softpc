@@ -26,6 +26,17 @@ static lib_bool capture_input(void *context, const kvm_input_event *event)
     return LIB_TRUE;
 }
 
+static lib_bool check_hotkey_order(const char *text)
+{
+    for (const char *key = "IFMPDT"; *key; ++key) {
+        text = lib_text_find_substring(text, "  Ctrl+Alt+");
+        if (text == LIB_NULL) return LIB_FALSE;
+        text += sizeof("  Ctrl+Alt+") - 1u;
+        if (*text++ != *key) return LIB_FALSE;
+    }
+    return LIB_TRUE;
+}
+
 static lib_bool check_chords(const kvm_hotkey_registry *registry)
 {
     kvm_hotkey_matcher matcher;
@@ -170,15 +181,14 @@ lib_i32 main(void)
             &conflicting) != LIB_STATUS_INVALID_ARGUMENT) return 32;
 
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED, "help", &result);
-    if (lib_text_find_substring(result.text, "fixture action") == LIB_NULL ||
+    if (!check_hotkey_order(result.text) ||
+        lib_text_find_substring(result.text, "fixture action") == LIB_NULL ||
         lib_text_find_substring(result.text, "fixture App input") == LIB_NULL) return 23;
     if (!check_chords(&command.hotkey_registry)) return 26;
     provider.open(provider.context, &result);
     if (lib_text_find_substring(result.text,
             "Control your virtual machine:") == LIB_NULL ||
-        lib_text_find_substring(result.text, "Ctrl+Alt+D") == LIB_NULL ||
-        lib_text_find_substring(result.text, "Ctrl+Alt+I") == LIB_NULL ||
-        lib_text_find_substring(result.text, "Ctrl+Alt+F") == LIB_NULL ||
+        !check_hotkey_order(result.text) ||
         lib_text_find_substring(result.text, "fixture information") == LIB_NULL ||
         lib_text_find_substring(result.text, "fixture media command") == LIB_NULL ||
         lib_text_find_substring(result.text, "save <file>") == LIB_NULL)

@@ -62,8 +62,8 @@ Enter `help` for the command list. Common operations are:
 | `debug` | Enter the x86 debugger; machine access requires paused state. |
 | `exit` | Exit SoftPC. |
 
-While interacting with the guest, `Ctrl+Alt+P` pauses/resumes and `Ctrl+Alt+M`
-releases the captured mouse. `Ctrl+Alt+D` and `Ctrl+Alt+T` send Ctrl+Alt+Del
+While interacting with the guest, `Ctrl+Alt+M` releases the captured mouse
+and `Ctrl+Alt+P` pauses or resumes the machine. `Ctrl+Alt+D` and `Ctrl+Alt+T` send Ctrl+Alt+Del
 and Alt+Tab respectively. Use Alt+Enter directly in the guest. These are guest
 view hotkeys, not cooked monitor commands. See [Product UI](docs/design/UI.md)
 for state rules, debugger commands and window sizing behavior.

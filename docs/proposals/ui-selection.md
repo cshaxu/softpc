@@ -112,3 +112,17 @@ that forwarded ordinary CAF is superseded. Physical Alt+Enter is unchanged.
    cached build 2.286 s, timestamp rebuild 2.204 s, dual publish 1.467 s and tests
    29.828 s (37.959 s before Git). Both executables
    have SHA-256 01c0ff1f389f9f90da04e823f5fc3c78f4d3afe747d247bbcef848bffeb0d06c.
+
+## P3 Delivery
+
+On 800a4308 the IBM PC registration table supplies both help surfaces.
+Order I/F/M, P, D/T follows emulator, machine and system controls. UI
+already handles I then F. Keyboard checks M before P and D before T.
+The provider keeps lifecycle ownership. No extra dispatch, state, files,
+production lines or decision points. The same number of comparisons in
+a full scan bounds lookup cost. The matching command smoke test verifies
+all six rows in both startup and explicit help, replacing three presence
+checks. One layered full run from x86-ibmpc included App and reused
+unchanged inner owners. Run 25401-4931 passed 20 gates,
+82 units and 15 integrations in 30.957 s including
+cached builds and dual publication. No guest or mirror changes.

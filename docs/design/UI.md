@@ -344,6 +344,10 @@ Console lifecycle. Each of Window and VM Console has its own Win32 and Linux
 implementation. Neither component owns the product monitor Console, native
 Console handles/modes, or the product decision to exist.
 
+Registration and help list Ctrl+Alt chords in three groups, in order:
+emulator controls (I interface, F fullscreen, M mouse release), machine
+control (P pause/resume), and system keys (D Ctrl+Alt+Del, T Alt+Tab).
+
 SoftPC creates either component with a copied table of registered host-hotkey
 chords and identifier strings. `kvm-base` provides only generic source-local
 matching. A matched chord is discarded as normal input and produces one copied
