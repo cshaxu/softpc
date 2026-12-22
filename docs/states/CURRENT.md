@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T106 remains open. S58 P1 is a read-only Base review. Shared components remain frozen.
+T106 remains open. S58 P2–P10 active. Lib reopened for this work and affected callers only.
 
 ## M9 T106 S58 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S57 through bb993c0f, admitted S58 and authorized documentation-only commit and push. |
+| Admission And Approval | Owner accepted S57 through bb993c0f, admitted S58 and then approved P2–P10 with affected callers. |
 | Objective | Map Lib Base files, contracts, platform symmetry and dependencies before deciding changes. |
-| Non-goals | No implementation, test, build, release, Linux port or external repository changes. |
+| Non-goals | No Linux target, new Linux implementation, external repository edits or unrelated changes. |
 | Reference Baseline | bb993c0f. Prior S46 research remains pending. |
 | Candidate Proposal | [Lib Base review](../proposals/lib-base.md) |
 | Files And ABI Surface | Read src/lib/base, test/lib/base, build registration, gates and callers. No ABI changes. |
 | Applicable Rules | Execution, documentation, architecture, source layout and coding rules. |
-| Verification | Compare declarations, definitions, actual callers, selected sources and test bindings. Run documentation checks only. |
+| Verification | Compare declarations, definitions, actual callers, selected sources and test bindings. Isolate performance trials and run Windows full delivery from Lib. |
 | Expected Markers | Account for each owner and both platform leaves. Separate evidence from candidates. |
-| Asset Needs | No guest, temporary build or release workspace. |
+| Asset Needs | Own build/s58 and delivery runs. Two hours, six GiB, five minutes without progress. No guest edits. |
 | Reporting Requirements | File inventory, dependency direction, complexity, coverage limits and recommendations. |
-| Stop Conditions | No source changes or implementation qualification without further approval. |
-| Exit Criteria | Deliver the static review and await owner direction with T106 open. |
-| Original Owner Request | 好，验收通过，收口S57，保持T106开放。接下来，准入T106 S58，接下来按照同样的标准审计Lib Base。先把内部的文件结构、接口、职责和依赖关系给我梳理一下，包括Linux和Win32的对称性，先只读审计。 |
+| Stop Conditions | Reject unproven gains and any loss of coverage. |
+| Exit Criteria | Complete P2–P10, seven-area review, full qualification and push. Await acceptance. |
+| Original Owner Request | 好，验收通过，收口S57，保持T106开放。接下来，准入T106 S58，接下来按照同样的标准审计Lib Base。先把内部的文件结构、接口、职责和依赖关系给我梳理一下，包括Linux和Win32的对称性，先只读审计。 好，批准S58追加P2至P10，按照你的建议依次实施。公共Lib仅限本次整改解冻，允许同步整改受影响的外层消费者。采用多agent并行预研，先核实三仓实际消费者，性能优化先隔离实测。保持架构统一、代码极简、圈复杂度最低，特别注意清理防御性编程带来的冗余检查。Linux和Win32保持结构和职责对称，Linux暂不新增实现或编译。自行设定目标持续执行到全部完成，老规矩大五件套。 |
 | Similar-Issue Sweep | Compare peer implementations, public and private checks, consumer ownership and test specificity across six capabilities. |
 
 ## Current Technical Baseline

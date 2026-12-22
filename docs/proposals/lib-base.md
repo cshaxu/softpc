@@ -56,3 +56,11 @@ Consider deriving all five peer source pairs from one build list and testing
 missing peers. The README and input adapter restrict intended producers.
 Review enforcement against actual Console Broker, KVM Base and KVM Window
 consumers before prescribing new gates. No implementation is admitted.
+
+## Extension after P1
+
+From 6e0fd250 apply P2 clock, P3 text, P4 digest, P5 input, P6 sync ownership, P7 waiting, P8 process, P9 tests and P10 build and gates. Compare three consumer trees. Retain a path if isolation does not establish a better alternative. Use the source/test ledger above, scoped Windows checks and one full cumulative delivery from Lib. No new Linux implementation or native Linux build.
+
+## P2 Clock preconditions
+
+SoftPC 6e0fd250, NXVM cf213559e and NTVDM64 348b30da79 route production requests through the public clock. Private providers require valid outputs. Successful Windows frequency is positive and Linux reports a fixed billion. Keep native failure cases and move null and zero-query assertions to the actual public entry on both Windows-hosted fixtures. The real clock smoke also checks null millisecond output. No guest timing changes claimed.
