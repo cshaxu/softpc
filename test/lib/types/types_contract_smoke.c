@@ -1,6 +1,6 @@
 #include "lib/types/atomic_interface.h"
 #include "lib/types/test_interface.h"
-#include "lib/types/math.h"
+#include "lib/types/math_interface.h"
 #include "lib/types/types_interface.h"
 
 _Static_assert(sizeof(lib_i8) == 1u, "lib_i8 must remain one byte");

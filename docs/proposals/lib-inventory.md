@@ -36,3 +36,7 @@ Move existing POSIX time, offset and size aliases into linux/scalar_interface.h,
 Windows x86 GCC Release, uncached sequential compilations of the same 21 platform-neutral Lib translation units that passed both versions. Three interleaved pairs AB BA AB gave 7.485/7.487/7.291 s with and 6.906/7.233/7.019 s without implicit atomics. Excluded PCM, the 22nd unit, which failed until stream.h included Atomic. The isolated standalone Windows Lib builds detached with explicit declarations at PCM, Window context and the Types contract.
 
 With the configured x86 command lines, removing the transitive include broke emulator/ui/ui.c and emulator/machine/machine.c and the machine wait test. The App platform failure fixture still compiled. NXVM also uses the transitive surface. Retain the umbrella until consumers migrate, without changing frozen layers. No shipped timing gain claimed.
+
+## P5 C runtime ownership
+
+Keep stream and text operations with real consumers and retain all four optional math checks. Only Types contracts reference the project math header across the three trees. Use the interface suffix for the documented optional surface without adding a transitive include or math library. Downstream imports must synchronize source and test manifests, including the NTVDM64 import inventory.
