@@ -88,6 +88,17 @@ int main(void)
     record.key = 0xffffu;
     record.scan = 0x1cu;
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_UNMAPPED);
+    lib_test_assert(!input.key && !input.scan_code);
+    record.kind = BASE_KEYBOARD_COMBINED;
+    record.utf16 = 0xdbffu;
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    record.pressed = LIB_FALSE;
+    record.utf16 = 0xdfffu;
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(!input.scalar && decoder.pending_high_surrogate==0xdbffu);
+    record.pressed = LIB_TRUE;
+    lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
+    lib_test_assert(input.scalar==0x10ffffu && !input.key && !input.scan_code);
     record=(base_keyboard_record){.kind=BASE_KEYBOARD_CHARACTER,.utf16=0xd83d,.repeat_count=1};
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_ACCEPTED);
     lib_test_assert(!input.scalar);

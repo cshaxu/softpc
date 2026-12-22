@@ -72,3 +72,7 @@ The ASCII and low invalid ranges already bound each successive lead category. Us
 ## P4 Digest ownership
 
 SoftPC and NXVM Storage finish every opened stream, abandoning partial work with a null digest on read failure. No matching NTVDM64 production call found in its source tree. Keep the direct host implementations and existing disposal semantics. Exercise independence by opening the empty stream during the split abc update and finishing it after a million-byte stream. Reuse all known answers and the discard test without another test executable. Verified Windows CNG only.
+
+## P5 Keyboard decoding
+
+Separate Unicode prefix handling from transitions. Keep public pointer checks and the layout range restriction. Only Base supplies both non-null native mapping outputs across the reviewed trees. Win32 GCC O3 compared every UTF-16 unit, four record kinds and sixteen state combinations. 4,194,304 matching results, output records and decoder states. Peak lexical CC falls from 20 to 13. Add unmapped release, prefix preservation and U+10FFFF coverage. Keep Linux terminal semantics. The KVM Console fixture needs only neutral input declarations.
