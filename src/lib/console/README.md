@@ -5,8 +5,9 @@ copied input/output values, and lifetime/output contracts. It depends only on
 `types` and `base`. `console-broker` binds one caller-owned logical Console to native I/O;
 `kvm-console` creates one for its raw Console lifecycle. This component contains
 no native Console handle, platform mode, monitor, or application lifecycle policy.
-Its Base mutexes block competing metadata/callback/output
-operations without busy-waiting. Sink callbacks cannot synchronously reenter
+Independent Base mutexes serialize callbacks and output respectively.
+The atomic generation admits current events. Invalidation does not
+wait for callbacks that already passed admission. Sink callbacks cannot synchronously reenter
 binding replacement or destruction; detach remains a quiescence barrier.
 The adapter-only `binding_interface.h` installs one copied output binding:
 text callback, text-frame callback and a shared borrowed context. Replacing it

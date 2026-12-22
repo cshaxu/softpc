@@ -604,7 +604,8 @@ controls and consumes the pending latest frame before emitting one ACK
 through the existing input sink. It does not wait for native paint. Frame
 coalescing still applies. Callers own request ordering and waiting policy.
 
-Logical Console metadata/event/output gates, KVM frame/control and broker
+Logical Console uses atomic binding generations and reference counts.
+Logical Console event/output gates, KVM frame/control and broker
 output/transaction locks use Base blocking mutexes. Each consumer owns its lock
 instances, scope and order; Base owns the primitive implementation, not handoff
 policy. No callback may synchronously reenter binding/destruction. Storage

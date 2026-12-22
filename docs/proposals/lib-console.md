@@ -197,3 +197,45 @@ The test-only change removes one thread, one event and infinite waits.
 C and header test lines drop by 14 overall.
 Full from Lib, run-32200-2569, passed 20 gates, 193 units and
 19 integrations in 35.458 s including both publications.
+
+## P5 Use two independent Console gates and atomic generation
+
+Isolated x86 GCC release O3, QPC, 280000 operations per sample,
+one warm-up and eight interleaved rounds per variant in orders 0132,
+1203, 2310 and 3021. 0 original, 1 atomic generation, 2 borrowed
+event alone, 3 both. Use the KVM worker and UI callbacks with a counting
+checksum sink. Alternate key transitions, move the mouse, deliver a
+1023-byte line, or invalidate, drop a stale event, rebind and deliver.
+Each sample yielded the expected count with matching output checksums.
+These timings exclude Session, native I/O and the guest.
+
+Choose 1 over 0. Median times fell 23.0%, 10.0%, 11.0% and 41.4%
+respectively. 31/32 paired observations improved. No additional state
+or header. Remove a mutex allocation and nested lock acquisition.
+Keep the gate until the callback returns. A held callback allows a new
+generation but blocks detach. Test old, missing and replacement sinks
+and inject each observed mutex creation failure. The public and
+white-box probes also passed four isolated repetitions per candidate.
+Production complexity falls from 60 to 59, peak still 20.
+
+| Variant | Event | Samples in ns | Median |
+| --- | --- | --- | ---: |
+| 0 | Key | 219.609, 199.183, 183.171, 178.482, 219.561, 212.833, 183.082, 202.43 | 200.806 |
+| 0 | Mouse | 148.181, 140.773, 133.791, 135.072, 137.993, 139.587, 151.76, 160.175 | 140.180 |
+| 0 | Line | 135.728, 144.086, 164.755, 132.791, 139.662, 147.16, 158.678, 138.562 | 141.874 |
+| 0 | Rebind | 307.519, 301.658, 330.734, 294.255, 301.935, 307.343, 300.91, 289.634 | 301.797 |
+| 1 | Key | 153.394, 148.268, 163.836, 150.781, 152.242, 155.871, 182.542, 181.969 | 154.632 |
+| 1 | Mouse | 120.308, 122.733, 133.395, 117.453, 124.46, 145.636, 127.954, 132.71 | 126.207 |
+| 1 | Line | 133.01, 115.685, 130.097, 114.891, 117.745, 140.03, 122.31, 137.484 | 126.204 |
+| 1 | Rebind | 165.177, 173.863, 202.135, 177.97, 168.99, 175.914, 201.267, 187.257 | 176.942 |
+| 2 | Key | 168.024, 177.159, 175.309, 160.534, 167.655, 179.649, 176.178, 182.401 | 175.743 |
+| 2 | Mouse | 109.335, 143.832, 137.458, 163.595, 121.086, 144.113, 122.365, 147.57 | 140.645 |
+| 2 | Line | 116.521, 111.274, 103.892, 103.608, 118.565, 131.319, 104.011, 124.576 | 113.898 |
+| 2 | Rebind | 287.362, 271.619, 287.616, 272.892, 312.776, 286.598, 314.401, 280.187 | 286.980 |
+| 3 | Key | 126.256, 127.404, 138.965, 147.611, 129.931, 145.651, 125.058, 140.106 | 134.448 |
+| 3 | Mouse | 88.408, 106.054, 86.364, 93.073, 87.209, 107.3, 87.175, 109.92 | 90.740 |
+| 3 | Line | 84.408, 89.311, 83.637, 92.419, 92.284, 91.989, 83.966, 85.438 | 87.375 |
+| 3 | Rebind | 126.321, 120.335, 127.582, 135.972, 122.756, 140.821, 155.925, 140.501 | 131.777 |
+
+Full from Lib, run-32523-18085, passed 20 gates, 193 units and
+19 integrations in 40.824 s including both publications.

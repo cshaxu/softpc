@@ -63,16 +63,12 @@ static lib_win32_dword LIB_WIN32_WINAPI detach(void *unused)
     else lib_test_assert(lib_console_set_event_sink(object, LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     return 0;
 }
-static lib_win32_dword LIB_WIN32_WINAPI lock_consumer(void *unused)
-{
-    (void)unused;
-    lib_win32_interlocked_exchange(&contender, (lib_win32_long)lib_win32_get_current_thread_id());
-    lib_test_assert(lib_console_bind_generation(object, 2) == LIB_STATUS_OK);
-    return 0;
-}
 int main(void)
 {
-    for (fail_mutex = 1; fail_mutex <= 3; ++fail_mutex) {
+    lib_test_assert(lib_console_create(&object) == LIB_STATUS_OK);
+    const lib_u32 allocations = mutex_creates;
+    lib_console_release(object);
+    for (fail_mutex = 1; fail_mutex <= allocations; ++fail_mutex) {
         mutex_creates = 0;
         lib_test_assert(lib_console_create(&object) == LIB_STATUS_NO_MEMORY);
         lib_test_assert(object == LIB_NULL && live_mutexes == 0);
@@ -91,6 +87,12 @@ int main(void)
         lib_test_assert(entered && release_gate && blocked);
         a = lib_win32_create_thread(LIB_NULL, 0, writer, LIB_NULL, 0, LIB_NULL);
         lib_test_assert(a && lib_win32_wait_for_single_object(entered, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+        /* Rebinding admits a new generation without waiting for an
+           in-flight callback. Detach must still wait for that callback. */
+        if (mode == 2) {
+            lib_console_invalidate_binding(object);
+            lib_test_assert(lib_console_bind_generation(object, 2u) == LIB_STATUS_OK);
+        }
         expected_gate = mode == 2 ? object->event_gate : object->output_lock;
         b = lib_win32_create_thread(LIB_NULL, 0, detach, LIB_NULL, 0, LIB_NULL);
         lib_test_assert(b && lib_win32_wait_for_single_object(blocked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
@@ -106,6 +108,15 @@ int main(void)
             lib_test_assert(lib_console_write_text(object, "x", 1u) == LIB_STATUS_OK);
             lib_test_assert(lib_console_write_text_frame(object, &frame) == LIB_STATUS_OK);
             lib_test_assert(replacement_calls == 2);
+        } else {
+            lib_console_event event = { .kind = LIB_CONSOLE_EVENT_RAW_KEY, .binding_generation = 1u };
+            lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
+            event.binding_generation = 2u;
+            lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_INVALID_STATE);
+            lib_win32_reset_event(entered);
+            lib_test_assert(lib_console_set_event_sink(object, input, LIB_NULL) == LIB_STATUS_OK);
+            lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
+            lib_test_assert(lib_win32_wait_for_single_object(entered, 0) == LIB_WIN32_WAIT_OBJECT_0);
         }
         lib_win32_interlocked_exchange(&contender, 0);
         lib_console_release(object);
@@ -113,22 +124,5 @@ int main(void)
         lib_win32_close_handle(a); lib_win32_close_handle(b);
         lib_win32_close_handle(entered); lib_win32_close_handle(release_gate); lib_win32_close_handle(blocked);
     }
-    lib_test_assert(lib_console_create(&object) == LIB_STATUS_OK);
-    {
-        base_sync_mutex *held = object->lock;
-        blocked = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
-        lib_test_assert(blocked);
-        expected_gate = held;
-        base_sync_mutex_lock(held);
-        lib_win32_handle thread = lib_win32_create_thread(LIB_NULL, 0, lock_consumer, LIB_NULL, 0, LIB_NULL);
-        lib_test_assert(thread && lib_win32_wait_for_single_object(blocked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
-        lib_test_assert(lib_win32_wait_for_single_object(thread, 0) == LIB_WIN32_WAIT_TIMEOUT);
-        base_sync_mutex_unlock(held);
-        lib_test_assert(lib_win32_wait_for_single_object(thread, 5000) == LIB_WIN32_WAIT_OBJECT_0);
-        lib_win32_interlocked_exchange(&contender, 0);
-        lib_win32_close_handle(thread); lib_win32_close_handle(blocked);
-    }
-    lib_console_release(object);
-    lib_test_assert(live_mutexes == 0);
     return 0;
 }
