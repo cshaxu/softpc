@@ -76,3 +76,7 @@ SoftPC and NXVM Storage finish every opened stream, abandoning partial work with
 ## P5 Keyboard decoding
 
 Separate Unicode prefix handling from transitions. Keep public pointer checks and the layout range restriction. Only Base supplies both non-null native mapping outputs across the reviewed trees. Win32 GCC O3 compared every UTF-16 unit, four record kinds and sixteen state combinations. 4,194,304 matching results, output records and decoder states. Peak lexical CC falls from 20 to 13. Add unmapped release, prefix preservation and U+10FFFF coverage. Keep Linux terminal semantics. The KVM Console fixture needs only neutral input declarations.
+
+## P6 Synchronization ownership
+
+Move sleep and yield directly to their native definitions as for mutexes. NXVM waiting and runner need these operations. SoftPC and NTVDM64 use events in frame exchange and mailbox paths. Only successfully created tasks reach disposal and their cancellation events are live. Use the same native signal, join and event disposal operations without rechecking non-null owned resources. Preserve public null contracts and retain the task if cancellation or join fails. Win32 sync fault and lifecycle fixture passed.
