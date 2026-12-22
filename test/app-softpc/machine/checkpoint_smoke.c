@@ -1,5 +1,5 @@
 #include "../fixture_execution_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "machine/machine.h"
 #include "compat/ccpu/abi_interface.h"
 #include "compat/ccpu/lifecycle_interface.h"

@@ -1,4 +1,5 @@
 #include "processor_fixture.h"
+#include "lib/types/memory_interface.h"
 #include "compat/platform_interface.h"
 #include "keyboard_fixture.h"
 #include "compat/devices/snapshot_interface.h"

@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "machine/machine.h"
 #include "machine/driver_interface.h"
 #include "compat/ccpu/abi_interface.h"

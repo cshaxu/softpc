@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #ifdef LIB_ATOMIC_FLAG_INITIALIZER
 #error "Types must not implicitly expose Atomic"
 #endif

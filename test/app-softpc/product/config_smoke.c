@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "app-softpc/product/config.h"
 #include "app-softpc/product/composed_machine_interface.h"
 #include "lib/storage/file_interface.h"

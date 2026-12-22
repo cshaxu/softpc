@@ -1,7 +1,7 @@
 #ifndef SOFTPC_SNAPSHOT_STREAM_H
 #define SOFTPC_SNAPSHOT_STREAM_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* The x86 product and the snapshot format both store fixed-width integers
  * in little-endian order. Transfer fields or arrays, never struct padding. */

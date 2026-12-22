@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "snapshot_stream.h"
 
 lib_status softpc_snapshot_stream_write_bytes(softpc_snapshot_bytes_write write,

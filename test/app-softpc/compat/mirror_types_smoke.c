@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "mirror_types_interface.h"
 #include "platform_interface.h"
 #include "devices/snapshot_interface.h"

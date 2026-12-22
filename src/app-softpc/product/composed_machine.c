@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #include "config.h"
 #include "composed_machine_interface.h"

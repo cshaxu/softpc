@@ -1,6 +1,6 @@
 #include "../fixture_time_interface.h"
 #include "../compat/ccpu/observer_probe_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "machine/machine.h"
 #include "compat/ccpu/lifecycle_interface.h"
 #include "compat/ccpu/abi_interface.h"

@@ -1,7 +1,7 @@
 #ifndef SOFTPC_AUDIO_H
 #define SOFTPC_AUDIO_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 /* The application creates and joins this product presentation worker. The
  * original device callback only updates its tone request. */

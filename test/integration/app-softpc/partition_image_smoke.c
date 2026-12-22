@@ -1,5 +1,5 @@
 #include "../../app-softpc/fixture_execution_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "machine/machine_interface.h"
 #include "../../app-softpc/fixture_cleanup_interface.h"
 

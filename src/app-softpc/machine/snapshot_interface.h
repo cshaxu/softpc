@@ -1,7 +1,7 @@
 #ifndef SOFTPC_SNAPSHOT_INTERFACE_H
 #define SOFTPC_SNAPSHOT_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "compat/ccpu/lifecycle_interface.h"
 #include "compat/ccpu/archive_interface.h"
 #include "compat/devices/archive_interface.h"

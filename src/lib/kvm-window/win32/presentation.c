@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-base/mailbox_interface.h"
 #include "lib/kvm-window/win32/presentation.h"
 

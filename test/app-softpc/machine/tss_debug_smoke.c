@@ -1,4 +1,5 @@
 #include "processor_fixture.h"
+#include "lib/types/memory_interface.h"
 #include "compat/ccpu/abi_interface.h"
 #include "compat/ccpu/archive_interface.h"
 #include "compat/ccpu/lifecycle_interface.h"

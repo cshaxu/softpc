@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 /*
  * Standalone carrier for the original nt_lpt.c host state machine.
  *

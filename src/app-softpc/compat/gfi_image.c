@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "mirror_types_interface.h"
 #include "host_def.h"
 #include "platform_interface.h"

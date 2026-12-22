@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "machine/machine.h"
 #include "../fixture_cleanup_interface.h"
 #include "../fixture_floppy_interface.h"

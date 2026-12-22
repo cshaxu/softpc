@@ -3,7 +3,7 @@ file(REMOVE_RECURSE "${fixture}")
 file(MAKE_DIRECTORY "${fixture}/src/app-softpc/product"
     "${fixture}/src/app-softpc/softpc.new")
 file(WRITE "${fixture}/src/app-softpc/product/legal.c"
-    "#include \"lib/types/types_interface.h\"\nvoid f(void) { lib_u32 n = 0u; (void)n; }\n")
+    "#include \"lib/types/scalar_interface.h\"\nvoid f(void) { lib_u32 n = 0u; (void)n; }\n")
 include("${CMAKE_CURRENT_LIST_DIR}/fixture_check.cmake")
 check_fixture(lib_types_base_convergence "${fixture}" pass)
 set(bypass "${fixture}/src/app-softpc/product/illegal.c")

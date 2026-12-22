@@ -2,6 +2,7 @@
 
 #include <assert.h>
 
+#include "lib/types/text_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
 #include "lib/types/file_interface.h"

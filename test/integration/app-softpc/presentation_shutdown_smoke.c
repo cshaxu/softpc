@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "emulator/ui/ui_interface.h"
 #include "x86-ibmpc/product/entry_interface.h"
 #include "product/config_interface.h"

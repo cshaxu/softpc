@@ -4,7 +4,7 @@
 #include "ica.h"
 #include "quick_ev.h"
 #include "eoi_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "devices/snapshot_interface.h"
 
 /* One registration per original PIC line, like XP's host EOI boundary.

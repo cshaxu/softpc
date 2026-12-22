@@ -1,4 +1,6 @@
 #include "../fixture_execution_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "../fixture_time_interface.h"
 #include "machine/machine.h"
 #include "compat/audio_interface.h"

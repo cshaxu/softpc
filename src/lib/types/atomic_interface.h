@@ -1,7 +1,7 @@
 #ifndef LIB_TYPES_ATOMIC_H
 #define LIB_TYPES_ATOMIC_H
 
-#include "lib/types/scalar.h"
+#include "lib/types/scalar_interface.h"
 
 /* This is an implementation-only atomic boundary. Public library contracts
  * expose copied values and never name compiler or platform atomic types. */

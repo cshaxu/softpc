@@ -15,7 +15,7 @@ function(check_source source expected)
     shared_verify("${expected}" include "${CMAKE_CURRENT_LIST_DIR}/verify_types_boundary.cmake")
 endfunction()
 
-check_source("#include \"lib/types/types_interface.h\"\nlib_atomic_i32 value;" "Atomic consumer")
+check_source("#include \"lib/types/scalar_interface.h\"\nlib_atomic_i32 value;" "Atomic consumer")
 check_source("/*\n#include \"lib/types/atomic_interface.h\"\n*/\nlib_atomic_flag flag;" "Atomic consumer")
 check_source("int order = LIB_MEMORY_ORDER_ACQUIRE;" "Atomic consumer")
 check_source("#include \"lib/types/atomic_interface.h\"\nlib_atomic_i32 value;" "")

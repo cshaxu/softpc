@@ -1,4 +1,4 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
 #include "archive_interface.h"
 #include "abi_interface.h"
 #include "lifecycle_interface.h"

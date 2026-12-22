@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 #include "insignia.h"
 #include "sndblst.h"
 #include "nt_sb.h"

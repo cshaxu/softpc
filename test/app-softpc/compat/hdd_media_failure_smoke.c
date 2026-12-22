@@ -1,4 +1,5 @@
 #include "media_fixture.h"
+#include "lib/types/text_interface.h"
 
 static unsigned transfers;
 static lib_size transfer_offset, transfer_bytes;

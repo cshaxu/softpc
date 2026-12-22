@@ -1,5 +1,6 @@
 #include "../../app-softpc/fixture_floppy_interface.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"
 #include "product/extensions_interface.h"
 #include "machine/driver_interface.h"

@@ -1,7 +1,7 @@
 #ifndef SOFTPC_MACHINE_INTERFACE_H
 #define SOFTPC_MACHINE_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #include "lib/storage/medium_interface.h"
 

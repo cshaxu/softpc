@@ -1,4 +1,5 @@
 #include "media_fixture.h"
+#include "lib/types/text_interface.h"
 
 #define lib_storage_medium_open open_medium
 #define lib_storage_medium_destroy close_medium

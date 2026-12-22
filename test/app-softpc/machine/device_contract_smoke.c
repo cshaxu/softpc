@@ -1,4 +1,5 @@
-#include "lib/types/types_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
 #include "compat/sb_pcm_interface.h"
 #include "compat/sb_resources_interface.h"
 #include "compat/sb_midi_interface.h"

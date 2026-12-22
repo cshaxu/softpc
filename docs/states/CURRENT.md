@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T106 remains open. S57 P9 awaits owner acceptance. Shared components are frozen again.
+T106 remains open. S57 P10–P13 are active for Types and affected consumers.
 
 ## M9 T106 S57 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner extended the S57 inventory to P2–P8 for Types and approved P9 with affected consumers. |
+| Admission And Approval | Owner extended the S57 inventory to P2–P8 for Types and approved P9–P13 with affected consumers. |
 | Objective | Review actual shared consumers, remove redundant declarations and align native header ownership. |
 | Non-goals | No Linux target, new Linux implementation, external repository edits or unrelated consumer changes. |
-| Reference Baseline | eb26c0f3, P9 from 982e1684. S46 research remains pending. |
+| Reference Baseline | eb26c0f3, P9 from 982e1684, P10 from 6ebc9d8f. S46 research remains pending. |
 | Candidate Proposal | [Lib inventory](../proposals/lib-inventory.md) |
-| Files And ABI Surface | Lib, affected Emulator and App consumers, tests and boundary checks. Preserve runtime behavior. |
+| Files And ABI Surface | Lib and affected outer consumers, tests, manifests and gates. Replace aggregate Types includes without forwarding. |
 | Applicable Rules | Execution and documentation rules, current source layout. |
 | Verification | Read three working trees, isolate performance trials and run Windows Lib checks then full delivery from Lib. |
 | Expected Markers | Preserve coverage, compare platform ownership, verify timestamp, releases, inventory and remote. |
-| Asset Needs | Coordinator owns build/s57 and generated delivery runs. Two hours, six GiB, five minutes without progress. No guest changes. |
-| Reporting Requirements | Record P2–P9 evidence, seven quality dimensions, performance limits and verification. |
+| Asset Needs | Coordinator owns build/s57x and generated delivery runs. Two hours, six GiB, five minutes without progress. No guest changes. |
+| Reporting Requirements | Record P2–P13 evidence, seven quality dimensions, performance limits and verification. |
 | Stop Conditions | Reject changes requiring other frozen components, unverified gains or weaker validation. |
-| Exit Criteria | Complete the seven groups and Atomic migration and full delivery. Await owner acceptance with T106 open. |
-| Original Owner Request | 好，验收通过，收口S56，保持T106开放。接下来，准入S57.你先把lib里的二级组件列一下给我看看。 好，批准S57追加P2至P8，按照你的建议依次实施。公共Lib仅限本次整改解冻，采用多agent并行执行，先核实NXVM和NTVDM64的实际消费者，性能优化先隔离实测。保持架构统一、代码极简、圈复杂度最低，Linux和Win32保持结构和职责对称，Linux暂不新增实现或编译。老规矩大五件套。 好，批准S57追加P9，解除Types对Atomic的隐式依赖，同步整改所有受影响的外层消费者，增加永久门禁，实测增量构建失效范围和耗时变化，保持架构统一、代码极简，老规矩大五件套。 |
+| Exit Criteria | Complete the four additional groups and full delivery. Await owner acceptance with T106 open. |
+| Original Owner Request | 好，验收通过，收口S56，保持T106开放。接下来，准入S57.你先把lib里的二级组件列一下给我看看。 好，批准S57追加P2至P8，按照你的建议依次实施。公共Lib仅限本次整改解冻，采用多agent并行执行，先核实NXVM和NTVDM64的实际消费者，性能优化先隔离实测。保持架构统一、代码极简、圈复杂度最低，Linux和Win32保持结构和职责对称，Linux暂不新增实现或编译。老规矩大五件套。 好，批准S57追加P9，解除Types对Atomic的隐式依赖，同步整改所有受影响的外层消费者，增加永久门禁，实测增量构建失效范围和耗时变化，保持架构统一、代码极简，老规矩大五件套。 好，批准S57追加P10至P13，按照你的建议依次实施这四组整改。采用多agent并行预研，先核实三仓实际消费者和编译器支持，性能优化先隔离实测，允许同步整改受影响的外层消费者。保持架构统一、代码极简、圈复杂度最低，不降低任何有效测试覆盖，老规矩大五件套。 |
 | Similar-Issue Sweep | Check aliases, platform groups, implicit imports, test-only surfaces, compiler parity and layout rules. |
 
 ## Current Technical Baseline

@@ -89,3 +89,28 @@ A no-touch control took 2.599 s for the timestamp object and product link. Exclu
 5. Reviewed direct Atomic symbols across src and test. No reverse dependency, XP edit or new platform binding.
 6. Contract probe rejected P8 and passed P9. Permanent checks cover missing imports, commented imports, memory orders, explicit imports and ignored literals. Retain existing functional coverage.
 7. Reused one isolated build tree. Full delivery from Lib verified both timestamp builds, both publications and unchanged INIs. Run 8986-29870 passed {'checks': 20, 'unit': 193, 'integration': 19}. Seconds {'configure': 2.212, 'build': 79.603, 'rebuild': 2.811, 'publish': 1.573, 'tests': 31.524}. Package SHA-256 aa998c096a75af70426906bd02bc9b9fb7576c847b9c69647827d6280560b13f.
+
+## Extension after P9
+
+Review every direct umbrella import and CRT operation in the source and test trees.
+P10 separates scalar, memory, text and termination contracts. Compare Windows
+incremental builds in isolation. P11 reviews each CRT wrapper for signature,
+semantic and test-substitution constraints. P12 compares the actual compiler
+bindings and integer edges. P13 reviews the owners of all native groups.
+Keep distinct bindings when required by a supported compiler or consumer.
+Resolve each group by verified change or recorded retention. Full Windows
+delivery follows the cumulative candidate. No Linux target or external edits.
+
+## P10 Independent common contracts
+
+Direct umbrella/private scalar includes occurred in 116 SoftPC C/header files at 6ebc9d8f. Read-only comparison found 542 in NXVM d9591f2dc including local work and 23 in NTVDM64 0ec2649f61. Importers must update includes together with Lib. No forwarding header. Keep Atomic independent. Process owns immediate exit so scalar users avoid stdlib. Include direct byte and text dependencies even in monitor.c, where isolated compilation exposed a transitive dependency. Retire both old names in the layout gate and exercise private imports with a real Storage header.
+
+Warm Windows x86 Release test preset, eight jobs, same isolated checkout and cache. Touch one header without changing bytes, time two incremental builds. Counts include cache hits, product timestamp and link. Both repeats scheduled the same counts.
+
+| Header | Seconds | C jobs | Archives | EXE links |
+| --- | --- | ---: | ---: | ---: |
+| P9 types | 27.287 / 29.587 | 282 | 20 | 135 |
+| P10 memory | 20.481 / 21.100 | 198 | 20 | 126 |
+| P10 text | 14.863 / 16.027 | 73 | 11 | 116 |
+
+Means fell 26.9% and 45.7% respectively. Shared archives still propagate relinks. No speed claim for scalar edits, guest execution or cold builds. No runtime control flow changed.

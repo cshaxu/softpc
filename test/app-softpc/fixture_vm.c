@@ -1,4 +1,5 @@
 #include "app-softpc/machine/vm_interface.h"
+#include "lib/types/text_interface.h"
 #include "app-softpc/sb_config_interface.h"
 #include <assert.h>
 
