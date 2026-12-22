@@ -36,3 +36,10 @@ Windows test.cmd full from lib through App at 1045efce plus this change. {"check
 Reviewed both native read loops, pending release before delivery, cancellation during draining, overflow, UTF-16 split and empty lines. Keep one stop/failure path per mode. Shared private modifier mapping covers Control, Alt and Shift for chord press, release and hotkey classification. Keep existing key ledger, preserve order, release ownership, allocation failure and orphan release semantics. No public type or thread change. Windows input and broker cases included in the regression.
 
 Windows test.cmd full from lib through App at 08e58481 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.505,"build":7.327,"tests":24.906}. Built executable SHA-256 1fb70f23a758fdc09c67cd8b89317d3c427d957b950cbcc63c370a03cbc45c93. Tracked source and test additions/deletions including manifests {"src":[119,92]}. Local only per owner. No release or push.
+
+
+## S54 local verification
+
+Five Windows test targets now link the real platform-neutral library objects with their test platform definitions. Checked all five CTest identities and unchanged unsupported statuses, native file failures and keyboard layout flags. The initial run passed 231/232. Restart test 64 failed at prompt_roundtrip(runtime, 0), stage 3 after 24.74 s. Text frame 28 showed ls instead of CLS and Bad command or file name. The fixture enqueues scan codes directly into Machine, bypassing host chord mapping. No test edit, timeout adjustment or synthesized input. Same executable isolated passed 24.82 s. Final full run passed including restart 25.06 s. Cause unresolved. Retain as a separate App timing investigation.
+
+Windows test.cmd full from lib through App at 322420a9 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.639,"build":2.053,"tests":25.177}. Built executable SHA-256 b9759fdbdc4d631cb37a2d7b3d498e6061f3607aa6b1288cdd00610eeb2de16d. Tracked source and test additions/deletions including manifests {"test":[146,136]}. Local only per owner. No release or push.
