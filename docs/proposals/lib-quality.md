@@ -78,3 +78,10 @@ Windows test.cmd full from lib through App at 312e4595 plus this change. {"check
 First build exposed an implicit keyboard type dependency. Added the direct header. Whole-row precomparison passed 232 but cost 3.854 ms/static frame. Removed the redundant scan. QPC, x86 release render object, 96 frames per case at 1920x1080, final pixels checked. Static / one changed pixel / full rewrite including generation, ms per frame: S47 3.220 / 3.045 / 6.819, final 1.887 / 1.335 / 1.208. Host load uncontrolled. No whole-product inference. Preserve invalid baseline redraw, palette resolution, padding and Fixed sizing.
 
 Windows test.cmd full from lib through App at c3edcab6 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.442,"build":5.548,"tests":24.767}. Built executable SHA-256 1e9fa44e75a8b9e17f65307bab96da24ba6cd25b4bd0292f6a14705a0c6528ac. Tracked source and test additions/deletions including manifests {"src":[392,328],"test":[4,2]}. Local only per owner. No release or push.
+
+
+## S49 local verification
+
+Keep control selection and FIFO copy under the lock, native calls outside, partial acceptance and epoch gating under lock. Cancellation returns to worker exit. Separate palette and geometry, cells, cursor and successful cache commit under the existing broker lock. Resolve each font underline bound once per frame and share glyph mapping. No new mutable cache, public contract or timing change. Registered failure, cancellation, palette, clipped write and cursor paths retained. Timings below are qualification costs only.
+
+Windows test.cmd full from lib through App at 49b749e8 plus this change. {"checks":20,"unit":193,"integration":19}. Seconds {"configure":1.51,"build":7.811,"tests":24.734}. Built executable SHA-256 6ba6f90d41f6b67f60a9d84d6893aabf3052f9c0b367d5efa1762904e378d60c. Tracked source and test additions/deletions including manifests {"src":[193,147]}. Local only per owner. No release or push.
