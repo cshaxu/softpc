@@ -10,16 +10,17 @@
 #include "lib/kvm-window/win32/geometry.h"
 #include "lib/kvm-window/win32/mouse.h"
 
-typedef struct kvm_win32_window_context {
-    kvm_window *component;
-    const kvm_window_frame *frame;
-    lib_win32_hdc surface_dc;
-    lib_win32_hbitmap surface_bitmap;
-    lib_win32_hgdiobj surface_previous_bitmap;
-    lib_u32 *surface_pixels;
-    lib_u32 surface_width;
-    lib_u32 surface_height;
-    lib_bool surface_valid;
+typedef struct kvm_win32_surface {
+    lib_win32_hdc dc;
+    lib_win32_hbitmap bitmap;
+    lib_win32_hgdiobj previous_bitmap;
+    lib_u32 *pixels;
+    lib_u32 width;
+    lib_u32 height;
+    lib_bool valid;
+} kvm_win32_surface;
+
+typedef struct kvm_win32_input_state {
     base_keyboard_decoder keyboard_normalizer;
     lib_bool left_button;
     lib_bool right_button;
@@ -28,6 +29,9 @@ typedef struct kvm_win32_window_context {
     lib_u32 pending_mouse_buttons;
     lib_bool mouse_delivery_posted;
     kvm_win32_mouse mouse;
+} kvm_win32_input_state;
+
+typedef struct kvm_win32_geometry {
     lib_u32 client_surface_width;
     lib_u32 client_surface_height;
     lib_i32 client_width;
@@ -37,12 +41,25 @@ typedef struct kvm_win32_window_context {
     lib_bool correcting_aspect;
     lib_bool sizing;
     lib_bool moving;
+    kvm_win32_snap snap;
+} kvm_win32_geometry;
+
+/* Only the viewport slot is shared with the consuming thread. */
+typedef struct kvm_win32_viewport_slot {
+    lib_win32_srwlock lock;
+    kvm_window_viewport latest;
+    lib_bool pending;
+} kvm_win32_viewport_slot;
+
+typedef struct kvm_win32_window_context {
+    kvm_window *component;
+    const kvm_window_frame *frame;
+    kvm_win32_surface surface;
+    kvm_win32_input_state input_state;
+    kvm_win32_geometry geometry;
+    kvm_win32_viewport_slot viewport_slot;
     kvm_window_content_policy policy;
     lib_win32_get_dpi_for_window_proc get_dpi;
-    lib_win32_srwlock viewport_lock;
-    kvm_window_viewport viewport;
-    lib_bool viewport_pending;
-    kvm_win32_snap snap;
     lib_bool frozen;
     lib_bool cursor_blink_visible;
     lib_win32_dword cursor_blink_due;
@@ -53,9 +70,9 @@ typedef struct kvm_win32_window_context {
     volatile lib_win32_long notification_pending;
 } kvm_win32_window_context;
 
-lib_status win32_window_destroy_surface(kvm_win32_window_context *context);
+lib_status win32_window_destroy_surface(kvm_win32_surface *surface);
 lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
-    kvm_win32_window_context *context, lib_u32 width, lib_u32 height);
+    kvm_win32_surface *surface, lib_u32 width, lib_u32 height);
 lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
     lib_u32 source_width, lib_u32 source_height, kvm_window_rect *display);
 lib_bool win32_window_cursor_rect(lib_win32_hwnd window,

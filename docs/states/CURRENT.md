@@ -2,9 +2,30 @@
 
 ## Current Work
 
-No implementation subtask is active.
+Shared library quality on feature/window-viewport. S51 is active.
+[Scope and coverage](../proposals/lib-quality.md). Main's S46 research
+remains with its owner.
 
-Open task awaiting owner: T106.
+## M9 T106 S51 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner authorized peer shared component maintenance and independent execution in this worktree. |
+| Objective | Isolate Win32 surface, viewport, input and geometry state and extract message transactions. |
+| Non-goals | No main checkout edits, guest drivers, platform expansion, XP mirror changes or T closure. |
+| Reference Baseline | c2ebfb5d, S50 Windows qualification |
+| Candidate Proposal | [Library quality](../proposals/lib-quality.md). |
+| Files And ABI Surface | Lib private implementation, matching tests, manifests and branch records. Preserve all public contracts. |
+| Applicable Rules | Execution, documentation, architecture, coding, UI and qualification rules. |
+| Verification | Local only per owner. Windows test.cmd from lib through all consumers, both profiles, unit, checks and integration. Check exact diff and links. |
+| Expected Markers | Stable Fixed behavior, settled viewport only, no lost frame, capture, audio or console lifecycle evidence. |
+| Asset Needs | Existing media read-only. Executor owns build/current and generated run directories. 45 minutes, 2 GiB, five minutes without progress per job. Keep Ninja and ccache. |
+| Reporting Requirements | Report changes, tests, failures, costs, remaining risk and Git state. |
+| Stop Conditions | Peer mismatch, regression, unsafe writes, missing evidence or budget exhaustion. |
+| Exit Criteria | Matching inventory, local build, component boundaries, functional checks, review and cleanup. |
+| Original Owner Request | 好，批准在SoftPC M9 T106追加S51～S54，按照你的建议自行设定目标，连续执行到全部完成。严格遵循代码质量七项要求，确保Fixed模式原有行为完全不变，完成后再从严审计一次。仅本地提交，暂不推送。 |
+| Similar-Issue Sweep | Review all ten library owners, both leaves, peer exports and corresponding white-box tests using the ledger. |
 
 ## Current Technical Baseline
 

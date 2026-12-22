@@ -171,27 +171,27 @@ void win32_window_capture_client_size(lib_win32_hwnd window,
         kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
         return;
     }
-    context->client_width = client.right - client.left;
-    context->client_height = client.bottom - client.top;
+    context->geometry.client_width = client.right - client.left;
+    context->geometry.client_height = client.bottom - client.top;
 }
 
 static void win32_window_enforce_aspect(lib_win32_hwnd window,
     kvm_win32_window_context *context)
 {
     lib_status status;
-    if (context == LIB_NULL || context->correcting_aspect != LIB_FALSE ||
-        context->surface_width == 0u || context->surface_height == 0u) return;
+    if (context == LIB_NULL || context->geometry.correcting_aspect != LIB_FALSE ||
+        context->surface.width == 0u || context->surface.height == 0u) return;
     if (lib_win32_is_iconic(window)) return;
     kvm_win32_snap snap = kvm_win32_snap_state(window);
     kvm_win32_size_basis basis = snap != KVM_WIN32_SNAP_NONE ? KVM_WIN32_SIZE_FIT :
-        context->snap == KVM_WIN32_SNAP_SIDE ? KVM_WIN32_SIZE_HEIGHT : KVM_WIN32_SIZE_WIDTH;
+        context->geometry.snap == KVM_WIN32_SNAP_SIDE ? KVM_WIN32_SIZE_HEIGHT : KVM_WIN32_SIZE_WIDTH;
     /* Observe native state before our synchronous correction. Nested size
        messages must neither consume restoration nor replace the chosen axis. */
-    context->snap = snap;
-    context->correcting_aspect = LIB_TRUE;
-    status = kvm_win32_enforce_client_aspect(window, context->surface_width,
-        context->surface_height, basis);
-    context->correcting_aspect = LIB_FALSE;
+    context->geometry.snap = snap;
+    context->geometry.correcting_aspect = LIB_TRUE;
+    status = kvm_win32_enforce_client_aspect(window, context->surface.width,
+        context->surface.height, basis);
+    context->geometry.correcting_aspect = LIB_FALSE;
     if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
 }
 
@@ -200,19 +200,19 @@ void win32_window_resize_client(lib_win32_hwnd window,
     lib_bool automatic)
 {
     if (window == LIB_NULL || context == LIB_NULL || width == 0u || height == 0u ||
-        (context->client_surface_width == width &&
-         context->client_surface_height == height)) return;
+        (context->geometry.client_surface_width == width &&
+         context->geometry.client_surface_height == height)) return;
     lib_u64 target_width = width, target_height = height;
-    lib_bool initial = context->scale_source == 0u;
+    lib_bool initial = context->geometry.scale_source == 0u;
     if (automatic && !initial) {
-        lib_u32 pixels = context->scale_pixels;
-        lib_u32 source = context->scale_source;
+        lib_u32 pixels = context->geometry.scale_pixels;
+        lib_u32 source = context->geometry.scale_source;
         /* A snapped window uses its current region without replacing the
            scale to restore when the window leaves that state. */
-        if (context->snap != KVM_WIN32_SNAP_NONE && context->client_width > 0 &&
-            context->client_surface_width != 0u) {
-            pixels = (lib_u32)context->client_width;
-            source = context->client_surface_width;
+        if (context->geometry.snap != KVM_WIN32_SNAP_NONE && context->geometry.client_width > 0 &&
+            context->geometry.client_surface_width != 0u) {
+            pixels = (lib_u32)context->geometry.client_width;
+            source = context->geometry.client_surface_width;
         }
         target_width = ((lib_u64)width * pixels + source / 2u) / source;
         target_height = ((lib_u64)height * pixels + source / 2u) / source;
@@ -225,24 +225,24 @@ void win32_window_resize_client(lib_win32_hwnd window,
     }
     /* Programmatic size changes must not replace the user's scale with a
        rounded intermediate ratio or enforce the previous frame's aspect. */
-    context->correcting_aspect = LIB_TRUE;
+    context->geometry.correcting_aspect = LIB_TRUE;
     lib_status status = kvm_win32_resize_client(window, (lib_u32)target_width,
         (lib_u32)target_height, automatic && initial);
-    context->correcting_aspect = LIB_FALSE;
+    context->geometry.correcting_aspect = LIB_FALSE;
     if (status != LIB_STATUS_OK) {
         kvm_component_fail(&context->component->base, status);
         return;
     }
-    context->client_surface_width = width;
-    context->client_surface_height = height;
+    context->geometry.client_surface_width = width;
+    context->geometry.client_surface_height = height;
     if (initial || !automatic) {
         win32_window_capture_client_size(window, context);
-        if (context->client_width > 0 && context->client_height > 0) {
-            context->scale_pixels = (lib_u32)context->client_width;
+        if (context->geometry.client_width > 0 && context->geometry.client_height > 0) {
+            context->geometry.scale_pixels = (lib_u32)context->geometry.client_width;
             /* A native minimum is not an initial user-selected enlargement. */
-            if (initial && automatic && context->scale_pixels > width)
-                context->scale_pixels = width;
-            context->scale_source = width;
+            if (initial && automatic && context->geometry.scale_pixels > width)
+                context->geometry.scale_pixels = width;
+            context->geometry.scale_source = width;
         }
     }
 }
@@ -250,38 +250,38 @@ void win32_window_resize_client(lib_win32_hwnd window,
 void win32_window_fixed_size(lib_win32_hwnd window,
     kvm_win32_window_context *context)
 {
-    kvm_win32_snap previous_snap = context->snap;
+    kvm_win32_snap previous_snap = context->geometry.snap;
     win32_window_enforce_aspect(window, context);
     /* Restoring a native snap chooses the restored window's scale. */
-    if (!context->correcting_aspect && previous_snap != KVM_WIN32_SNAP_NONE &&
-        context->snap == KVM_WIN32_SNAP_NONE && context->client_width > 0 &&
-        context->client_height > 0 && context->surface_width != 0u) {
-        context->scale_pixels = (lib_u32)context->client_width;
-        context->scale_source = context->surface_width;
+    if (!context->geometry.correcting_aspect && previous_snap != KVM_WIN32_SNAP_NONE &&
+        context->geometry.snap == KVM_WIN32_SNAP_NONE && context->geometry.client_width > 0 &&
+        context->geometry.client_height > 0 && context->surface.width != 0u) {
+        context->geometry.scale_pixels = (lib_u32)context->geometry.client_width;
+        context->geometry.scale_source = context->surface.width;
     }
 }
 
 void win32_window_fixed_zoom(lib_win32_hwnd window,
     kvm_win32_window_context *context, lib_bool natural)
 {
-    context->snap = KVM_WIN32_SNAP_NONE;
-    context->correcting_aspect = LIB_TRUE;
+    context->geometry.snap = KVM_WIN32_SNAP_NONE;
+    context->geometry.correcting_aspect = LIB_TRUE;
     if (kvm_win32_snap_state(window) != KVM_WIN32_SNAP_NONE)
         lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
     if (natural) {
-        context->correcting_aspect = LIB_FALSE;
-        context->client_surface_width = context->client_surface_height = 0u;
-        win32_window_resize_client(window, context, context->surface_width,
-            context->surface_height, LIB_FALSE);
+        context->geometry.correcting_aspect = LIB_FALSE;
+        context->geometry.client_surface_width = context->geometry.client_surface_height = 0u;
+        win32_window_resize_client(window, context, context->surface.width,
+            context->surface.height, LIB_FALSE);
         return;
     }
-    lib_status status = kvm_win32_maximize_client(window, context->surface_width,
-        context->surface_height);
-    context->correcting_aspect = LIB_FALSE;
+    lib_status status = kvm_win32_maximize_client(window, context->surface.width,
+        context->surface.height);
+    context->geometry.correcting_aspect = LIB_FALSE;
     win32_window_capture_client_size(window, context);
-    if (status == LIB_STATUS_OK && context->client_width > 0) {
-        context->scale_pixels = (lib_u32)context->client_width;
-        context->scale_source = context->surface_width;
+    if (status == LIB_STATUS_OK && context->geometry.client_width > 0) {
+        context->geometry.scale_pixels = (lib_u32)context->geometry.client_width;
+        context->geometry.scale_source = context->surface.width;
     }
     if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
 }
