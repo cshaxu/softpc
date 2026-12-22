@@ -2,30 +2,9 @@
 
 ## Current Work
 
-Shared library quality on feature/window-viewport. S50 is active.
-[Scope and coverage](../proposals/lib-quality.md). Main's S46 research
-remains with its owner.
+No implementation subtask is active.
 
-## M9 T106 S50 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner authorized peer shared component maintenance and independent execution in this worktree. |
-| Objective | Review fixture ownership, split window scenarios and audit Lib against seven quality requirements. |
-| Non-goals | No main checkout edits, guest drivers, platform expansion, XP mirror changes or T closure. |
-| Reference Baseline | 14eb38db separated PCM and console operations and passed all 232 checks |
-| Candidate Proposal | [Library quality](../proposals/lib-quality.md). |
-| Files And ABI Surface | Lib and its tests, adopted Emulator consumer contract, manifests, branch documentation and local Windows package. Rebuild Session consumers together. |
-| Applicable Rules | Execution, documentation, architecture, coding, UI and qualification rules. |
-| Verification | Local only per owner. Windows test.cmd from lib through all consumers, both profiles, unit, checks and integration. Check exact diff and links. |
-| Expected Markers | Stable Fixed behavior, settled viewport only, no lost frame, capture, audio or console lifecycle evidence. |
-| Asset Needs | Existing media read-only. Executor owns build/current and generated run directories. 45 minutes, 2 GiB, five minutes without progress per job. Keep Ninja and ccache. |
-| Reporting Requirements | Report changes, tests, failures, costs, remaining risk and Git state. |
-| Stop Conditions | Peer mismatch, regression, unsafe writes, missing evidence or budget exhaustion. |
-| Exit Criteria | Matching inventory, local build, component boundaries, functional checks, review and cleanup. |
-| Original Owner Request | 你现在全权负责公共八组件。请你在本工作树里完成你说的治理，用当前开放的T任务的新增S任务序列来规划并自主执行。没问题，请你用softpc的当前T任务来做代码质量处理。 |
-| Similar-Issue Sweep | Review all ten library owners, both leaves, peer exports and corresponding white-box tests using the ledger. |
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
@@ -98,3 +77,5 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
 - [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
+
+[S47 through S50](../history/M9-T106-S50-library.md) locally verified through 5ef7dd5f. Owner requested no push. T106 remains open.
