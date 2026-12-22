@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S58 P13–P17 active. Reopen Lib and affected callers only.
+T106 remains open. S58 through P17 awaits owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S58 Packet
 
@@ -14,7 +14,7 @@ T106 remains open. S58 P13–P17 active. Reopen Lib and affected callers only.
 | Non-goals | No Linux target, new Linux implementation, external repository edits or unrelated changes. |
 | Reference Baseline | bb993c0f. P11 starts at 44376248. P12 starts at 0e2e8148. P13 starts at a9e60bc7. Prior S46 research remains pending. |
 | Candidate Proposal | [Lib Base review](../proposals/lib-base.md) |
-| Files And ABI Surface | Lib Base, KVM Window, Win32 Types, tests, source selection and gates. P12 appends a zero-default choice to Window, Emulator UI and IBM PC product creation options. |
+| Files And ABI Surface | Lib Base, KVM Window, Win32 Types, tests, source selection and gates. P12 appends a zero-default choice to Window, Emulator UI and IBM PC product creation options. P13–P17 revise event preconditions, directory failure output and the internal decoder result. |
 | Applicable Rules | Execution, documentation, architecture, source layout and coding rules. |
 | Verification | Compare declarations, definitions, actual callers, selected sources and test bindings. Isolate performance trials and run Windows full delivery from Lib. |
 | Expected Markers | Account for each owner and both platform leaves. Separate evidence from candidates. |

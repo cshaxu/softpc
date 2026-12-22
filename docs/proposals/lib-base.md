@@ -213,3 +213,17 @@ SoftPC Product, NXVM MyNES, MyRaidenII and x86 startup all stop on failure. NTVD
 ## P16 Decoder delivery
 
 All three trees route keyboard records through KVM. SoftPC and NXVM Console Broker also inferred delivery by inspecting two payload fields. Make Base the sole owner of CONSUMED versus EMITTED. KVM skips the sink for incomplete characters. Preserve UNMAPPED for Window fallback and the separate neutral input entry. Test ignored releases, empty records, buffered prefixes and actual delivery.
+
+## P17 Clock composition and cumulative review
+
+Both public clock operations now validate their own outputs and call the same provider. Snapshot and platform consumers use raw units, audio uses milliseconds. NXVM uses both forms. No external NTVDM64 production clock call found. The prior optimized x86 build already bypassed redundant validation. No speedup claimed. Test both native failures, unchanged millisecond output on failure and exact query counts.
+
+Seven-area review against a9e60bc7 using the P10 counting method:
+
+- Performance: P15 improved the isolated query. No guest, Linux or other speed claim.
+- Complexity: Base production total 275 to 269, peak 17 unchanged. The directory preconditions now reside in both providers. Base tests 204 to 200, peak 25 to 24.
+- Boundaries: 27 to 25 production C/header files, 74 to 71 functions. Both hosts retain clock, input, process, digest and sync. No Linux target or new Linux feature.
+- Size: Base production 1,345 to 1,302 lines, Base tests 973 to 970. Removed staging and two event forwarders.
+- Dependencies: keep Base below Console Broker, KVM Base and Window. Import all affected input consumers together. External trees read only.
+- Tests: retain 13 Base test files and adapt assertions to the revised contracts. Targeted sync, directory, keyboard, KVM delivery and clock checks passed. Linux checks use Windows fixtures.
+- Execution: parallel three-tree review, targeted build per group and cumulative Windows full delivery from Lib. Run 31754-27343, two timestamp checks and dual publication with unchanged INIs. SHA-256 68c38a95711c4774077f735472ed689a27faf532dad1bba557b9e26206416482. Passed {'checks': 20, 'unit': 193, 'integration': 19}. Stage seconds {'configure': 2.283, 'build': 37.29, 'rebuild': 2.856, 'publish': 2.225, 'tests': 37.924}.
