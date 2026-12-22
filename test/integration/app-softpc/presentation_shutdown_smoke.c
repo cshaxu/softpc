@@ -60,6 +60,13 @@ lib_status emulator_ui_write_monitor(emulator_ui *ui, const char *text)
     return LIB_STATUS_OK;
 }
 
+emulator_ui_selection *emulator_ui_get_selection(emulator_ui *ui)
+{
+    static emulator_ui_selection selection;
+    (void)ui;
+    return &selection;
+}
+
 void emulator_ui_set_run_generation(emulator_ui *ui, lib_u32 generation)
 {
     assert(ui == &surface);
@@ -120,7 +127,6 @@ int main(void)
 
     softpc_test_blank_image(path, 512L);
     lib_text_copy(config.floppy_path, path);
-    config.presentation = EMULATOR_SESSION_DISPLAY_WINDOW;
     config.floppy_mode = LIB_STORAGE_MEDIUM_READONLY;
     config.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
     assert(app_startup_compose_ui(&config, &definition.ui) == LIB_STATUS_OK);

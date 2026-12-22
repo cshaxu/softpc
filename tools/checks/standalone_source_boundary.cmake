@@ -510,7 +510,7 @@ foreach(required_teardown IN ITEMS
         message(FATAL_ERROR "Shared Product is missing teardown step: ${required_teardown}")
     endif()
 endforeach()
-if(shared_product_composition MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-enter")
+if(shared_product_composition MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-tab|toggle-interface|EMULATOR_UI_TOGGLE_INTERFACE")
     message(FATAL_ERROR "Composition must not interpret commands, hotkeys or debugger policy")
 endif()
 file(GLOB shared_provider_sources "${SOFTPC_SOURCE_DIR}/src/x86-ibmpc/product/*.c")

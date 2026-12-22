@@ -33,9 +33,11 @@ SoftPC loads the adjacent `softpc.ini` and accepts no command-line arguments. Re
 paths in the INI are resolved from its directory.
 
 At the monitor prompt, enter `start`. See the [package INI](assets/binary/softpc.ini)
-for the current startup disk, access mode, memory size and display setting.
-With `display=window`, text and graphics share a window. With `display=console`,
-text appears in the Console and graphics open a separate window.
+for the current startup disk, access mode and memory size.
+Every launch starts in Console. Press **Ctrl+Alt+I** in the guest view to switch
+between Console and Window. The choice lasts until SoftPC exits, including
+across guest resets and snapshot loads. Graphics always use a window.
+In Console mode, text returns to the Console when graphics end.
 
 ### Monitor and input
 
@@ -55,8 +57,8 @@ Enter `help` for the command list. Common operations are:
 | `exit` | Exit SoftPC. |
 
 While interacting with the guest, `Ctrl+Alt+P` pauses/resumes and `Ctrl+Alt+M`
-releases the captured mouse. `Ctrl+Alt+D`, `Ctrl+Alt+F` and `Ctrl+Alt+T` send
-Ctrl+Alt+Del, Alt+Enter and Alt+Tab respectively to the guest. These are guest
+releases the captured mouse. `Ctrl+Alt+D` and `Ctrl+Alt+T` send Ctrl+Alt+Del
+and Alt+Tab respectively. Use Alt+Enter directly in the guest. These are guest
 view hotkeys, not cooked monitor commands. See [Product UI](docs/design/UI.md)
 for state rules, debugger commands and window sizing behavior.
 
@@ -68,7 +70,7 @@ base image even when the INI selects `overlay`.
 
 `softpc.ini` selects memory, floppy/hard-disk images, independent attachment
 modes, [Sound Blaster resources](docs/design/UI.md#sound-blaster-resources),
-display and optional serial/printer output files. The floppy drive exists
+Console control and optional serial/printer output files. The floppy drive exists
 even when no image is inserted. Boot order is A: then C:.
 
 | Media mode | Guest writes |

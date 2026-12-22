@@ -911,7 +911,7 @@ static void check_inactive_commands(emulator_session_command_provider provider,
     assert(provider.context == &commands->monitor &&
         provider.open == emulator_product_monitor_provider_open);
     assert(provider.submit_line == x86_ibmpc_product_command_provider_submit_line);
-    const char *keys[] = {"send-ctrl-alt-del", "send-alt-enter", "send-alt-tab"};
+    const char *keys[] = {"send-ctrl-alt-del", "send-alt-tab"};
     for (index = 0; index < sizeof(keys) / sizeof(keys[0]); ++index) {
         assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
             keys[index], &result) && result.request == EMULATOR_SESSION_REQUEST_NONE);
@@ -968,7 +968,7 @@ int main(void)
     assert(softpc_product_configure_extensions(LIB_NULL,
         &extensions) == LIB_STATUS_OK);
     assert(x86_ibmpc_product_command_provider_initialize(&commands, machine,
-        EMULATOR_SESSION_DISPLAY_WINDOW, &extensions,
+        &extensions,
         &provider) == LIB_STATUS_OK);
     check_inactive_commands(provider, &commands, machine);
     assert(emulator_machine_reset(machine));

@@ -2,8 +2,28 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T106.
+T106 remains open. S59 P1 awaits owner acceptance. Shared components frozen again. [Delivery and seven-area review](../proposals/ui-selection.md#p1-delivery).
+
+## M9 T106 S59 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S58 and admitted S59 with affected shared components unfrozen only for this change. |
+| Objective | Give Emulator UI process-wide Console and Window selection through Ctrl+Alt+I. |
+| Non-goals | No guest, mirror, user configuration or external repository edits. |
+| Reference Baseline | f978e933 |
+| Candidate Proposal | [UI selection](../proposals/ui-selection.md) |
+| Files And ABI Surface | KVM hotkey delivery, Emulator UI and Session, IBM PC and SoftPC composition, commands, tests and documentation. |
+| Applicable Rules | Execution, documentation, architecture, source layout and coding rules. |
+| Verification | Parallel consumer and input review, lifecycle and desktop tests, full Windows delivery from Lib. |
+| Expected Markers | Console on process launch, preference survives guest changes, no synthetic Alt+Enter. |
+| Asset Needs | Own build/s59 and delivery runs. Two hours, six GiB, five minutes without progress. Preserve both INIs and media. |
+| Reporting Requirements | Seven areas, NXVM migration, limits and timing. |
+| Stop Conditions | No regression in guest isolation or input ownership. |
+| Exit Criteria | Full qualification, review and push. Await acceptance. |
+| Original Owner Request | 好，准入T106 S59，按照方案正式实施，相关公共组件仅限本次整改解冻。采用多agent并行预研，严格落实七项代码质量要求，由emulator/ui独立管理界面选择及初始化，彻底与guest生命周期解耦。仅修改SoftPC，注意NXVM兼容性，老规矩大五件套。 |
+| Similar-Issue Sweep | Inspect obsolete selection, CAF, help, hotkey repeats, graphics fallback and NXVM adopters. |
 
 ## Current Technical Baseline
 

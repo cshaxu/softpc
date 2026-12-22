@@ -14,6 +14,7 @@ typedef struct emulator_ui_input_context {
 } emulator_ui_input_context;
 
 struct emulator_ui {
+    emulator_ui_selection selection;
     lib_console *monitor;
     console_broker *broker;
     kvm_window *window;
@@ -150,6 +151,11 @@ static lib_status emulator_ui_create_console(emulator_ui *ui)
     return status;
 }
 
+emulator_ui_selection *emulator_ui_get_selection(emulator_ui *ui)
+{
+    return &ui->selection;
+}
+
 lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *options)
 {
     emulator_ui *ui;
@@ -166,6 +172,7 @@ lib_status emulator_ui_create(emulator_ui **out_ui, const emulator_ui_options *o
     ui->window_input.ui = ui;
     ui->console_input.ui = ui;
     ui->console_input.vm_console = LIB_TRUE;
+    ui->selection = EMULATOR_UI_CONSOLE;
     ui->options = *options;
     status = lib_console_create(&ui->monitor);
     if (status == LIB_STATUS_OK)

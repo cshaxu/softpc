@@ -11,7 +11,6 @@ int main(int argc, char **argv)
     char config_path[SOFTPC_CONFIG_PATH_MAX];
     app_startup_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .presentation = EMULATOR_SESSION_DISPLAY_CONSOLE,
         .console_control = 1,
         .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY

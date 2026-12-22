@@ -258,7 +258,15 @@ host query is unavailable. No content, mode or login heuristics apply.
 
 ## KVM Component And Console Product Policy
 
-SoftPC distinguishes static `display=console|window`, the active component set
+Emulator UI selects Console once on creation. Ctrl+Alt+I in either KVM
+component toggles its selection on release of I. The KVM matcher consumes
+repeats before Session processes the queued identifier. Session asks UI to
+toggle, then reconciles the resulting plan through existing broker and component
+completions. Neither the guest nor its snapshot owns that selection. Start,
+stop, reset, pause, resume and load leave it intact. Legacy INI values
+`display=console` and `display=window` are accepted and ignored.
+
+The selected interface is independent of the active component set
 `{window_enabled, console_enabled}`, and the one Current Console Object bound
 by the broker. `emulator/ui` owns the cooked monitor logical Console and selects it or
 the KVM raw VM object through the broker. A monitor never implements SoftPC
@@ -267,18 +275,18 @@ commands only.
 
 | Running condition | Active component set | Current Console Object |
 | --- | --- | --- |
-| `display=console`, text frame | `{false,true}` | KVM raw VM object |
-| `display=console`, graphic frame, `console_control=0` | `{true,true}` | KVM raw VM object |
-| `display=console`, graphic frame, `console_control=1` | `{true,false}` | SoftPC cooked monitor |
-| `display=window`, text or graphic frame | `{true,false}` | SoftPC cooked monitor |
+| Console, text frame | `{false,true}` | KVM raw VM object |
+| Console, graphic frame, `console_control=0` | `{true,true}` | KVM raw VM object |
+| Console, graphic frame, `console_control=1` | `{true,false}` | SoftPC cooked monitor |
+| Window, text or graphic frame | `{true,false}` | SoftPC cooked monitor |
 
-`console_control` is read only for `display=console`; it is `0|1` and defaults
+`console_control` applies only to Console graphics; it is `0|1` and defaults
 to `1`. Window display ignores it. Paused uses the monitor object with
 `console_enabled=false`; an existing Window remains only when product intent
 retains it. Stopped has no KVM component. Resume first restores the derived
 running component set and Current Console Object, then resumes the VM.
-When a running graphical Console-display route returns Current Console from
-raw VM input to the monitor, SoftPC publishes and arms a fresh `SoftPC>`
+When a running guest returns Current Console from
+raw VM input to the monitor, SoftPC publishes and arms a fresh `> `
 prompt; retaining the prior guest text alone is not a monitor handoff.
 While that graphical route retains the raw VM Console (`console_control=0`),
 its Console status surface keeps the running-in-Window first line, then one
@@ -332,7 +340,7 @@ decide match versus mismatch. Thus Ctrl+Alt+P registered as `pause-toggle`
 emits only that identifier, never partial Ctrl/Alt/P guest input. Ctrl+Alt+X
 when not registered flushes Ctrl, Alt, and X as normal input in order. SoftPC
 alone maps identifiers to pause/resume, stop/reset/start, mouse release, or
-synthetic guest input such as Ctrl+Alt+Del and Alt+Enter. Ctrl+Alt+T sends one
+synthetic guest input such as Ctrl+Alt+Del. Physical Alt+Enter follows the ordinary key path. Ctrl+Alt+T sends one
 Alt+Tab make/break sequence to the running guest from either KVM surface;
 it is consumed without guest input while paused or inactive. The cooked monitor
 does not use a KVM component or hotkey registry and accepts only monitor lines.
@@ -366,7 +374,7 @@ output is silently discarded and never buffered for resume.
 While paused, SoftPC
 accepts current-run hotkeys and monitor lines as product control input, but it
 must consume guest-input-producing hotkeys before they can enter the VM input
-queue. Thus pause-toggle may request resume, while CAD/CAF cannot inject guest
+queue. Thus pause-toggle may request resume, while CAD/CAT cannot inject guest
 keys into a paused VM.
 
 Every user input produced by either KVM component is a copied `kvm_input_event`:

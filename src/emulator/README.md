@@ -47,7 +47,10 @@ dependencies; the application must not continue freeing them. Constructors
 clear a valid output pointer before validating other arguments.
 
 Session uses one internal control state
-for completed facts and presentation actions; pure derivation stays separate.
+for completed facts and presentation actions. UI owns the initial Console
+selection and derives the plan. A product can register `EMULATOR_UI_TOGGLE_INTERFACE`
+on trigger release. Session offers the queued hotkey to UI before product
+dispatch. Changing the guest or its frame format never resets the choice.
 Session forwards TEXT through the same running-only input sink as MOUSE,
 without a held-key entry; character support belongs to the machine adapter.
 Machine produces the fixed Console explanation on the first graphics

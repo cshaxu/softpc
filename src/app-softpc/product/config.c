@@ -133,11 +133,8 @@ static int app_apply_setting(app_startup_config *config, char *line)
         if (*end || mib < 1 || mib > 4095) return 0;
         config->memory_bytes = (lib_u32)mib * 1024u * 1024u;
     } else if (lib_text_compare(key, "display") == 0) {
-        if (lib_text_compare(value, "console") == 0)
-            config->presentation = EMULATOR_SESSION_DISPLAY_CONSOLE;
-        else if (lib_text_compare(value, "window") == 0)
-            config->presentation = EMULATOR_SESSION_DISPLAY_WINDOW;
-        else return 0;
+        return lib_text_compare(value, "console") == 0 ||
+            lib_text_compare(value, "window") == 0;
     } else if (lib_text_compare(key, "console_control") == 0) {
         if ((*value != '0' && *value != '1') || value[1]) return 0;
         config->console_control = *value - '0';
@@ -184,7 +181,6 @@ lib_status app_startup_compose_ui(const app_startup_config *config,
     if (config == NULL || out_ui == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_ui = (x86_ibmpc_product_ui_options){
-        .display = config->presentation,
         .console_control = config->console_control != 0 ? LIB_TRUE : LIB_FALSE
     };
     return LIB_STATUS_OK;

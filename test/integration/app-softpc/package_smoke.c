@@ -20,7 +20,6 @@
 static char package_last_screen[4096];
 static DWORD package_last_screen_width;
 static DWORD package_last_screen_length;
-static int package_window_display;
 static int package_compact_console;
 
 static char *trim(char *text)
@@ -108,8 +107,6 @@ static int verify_fixed_ini(void)
             lib_text_compare(value, "overlay") != 0 && lib_text_compare(value, "readonly") != 0 &&
             lib_text_compare(value, "direct") != 0) {
             valid = 0;
-        } else if (lib_text_compare(key, "display") == 0) {
-            package_window_display = lib_text_compare(value, "window") == 0;
         }
     }
     fclose(file);
@@ -122,17 +119,17 @@ static int verify_fixed_ini(void)
 }
 
 static int package_send_key_event(HANDLE input, WORD virtual_key,
-    WORD scan_code, CHAR character, DWORD modifiers, int pressed)
+    WORD scan_code, CHAR character, DWORD modifiers, WORD count)
 {
     INPUT_RECORD record = { 0 };
     DWORD written = 0u;
 
     record.EventType = KEY_EVENT;
-    record.Event.KeyEvent.bKeyDown = pressed != 0;
-    record.Event.KeyEvent.wRepeatCount = 1u;
+    record.Event.KeyEvent.bKeyDown = count != 0u;
+    record.Event.KeyEvent.wRepeatCount = count ? count : 1u;
     record.Event.KeyEvent.wVirtualKeyCode = virtual_key;
     record.Event.KeyEvent.wVirtualScanCode = scan_code;
-    record.Event.KeyEvent.uChar.AsciiChar = pressed != 0 ? character : 0;
+    record.Event.KeyEvent.uChar.AsciiChar = count ? character : 0;
     record.Event.KeyEvent.dwControlKeyState = modifiers;
     return WriteConsoleInputA(input, &record, 1u, &written) && written == 1u;
 }
@@ -155,17 +152,6 @@ static int package_send_text(HANDLE input, const char *text)
         if (!package_send_key(input, virtual_key, 0u, character, 0u)) return 0;
     }
     return 1;
-}
-
-static int package_send_pause_hotkey(HANDLE input)
-{
-    /* Console records carry their current modifier mask with the trigger
-       transition.  The raw adapter contracts on that copied fact, so this
-       is the smallest deterministic representation of host Ctrl+Alt+P. */
-    return package_send_key_event(input, 'P', 0x19u, 'p',
-            LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED, 1) &&
-        package_send_key_event(input, 'P', 0x19u, 0,
-            LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED, 0);
 }
 
 static int package_read_viewport(HANDLE output)
@@ -422,9 +408,38 @@ static int package_wait_window(DWORD process, const char *state)
     return 0;
 }
 
-/* A Window-configured package keeps this Console cooked. Assert that actual
- * route instead of looking for DOS pixels in the monitor, without editing INI.
- * DOS boot/frame correctness is independently covered by the runtime suites. */
+/* The Window reads GetKeyState, not the Console record mask. Share only
+ * the test child's queue for the chord, without desktop-wide SendInput.
+ * Deliver the release before detaching the input queues. */
+static int package_return_to_console(DWORD process)
+{
+    package_window_probe probe = { process, NULL };
+    DWORD thread;
+    BYTE keys[256] = { 0 };
+    int sent;
+
+    EnumWindows(package_find_window, (LPARAM)&probe);
+    thread = GetWindowThreadProcessId(probe.window, NULL);
+    if (!AttachThreadInput(GetCurrentThreadId(), thread, TRUE)) return 0;
+    keys[VK_CONTROL] = keys[VK_MENU] = 0x80u;
+    sent = SetKeyboardState(keys) &&
+        SendMessageTimeoutA(probe.window, WM_KEYDOWN, 'I', 0x00170001,
+            SMTO_ABORTIFHUNG, 1000u, NULL) &&
+        SendMessageTimeoutA(probe.window, WM_KEYUP, 'I', (LPARAM)0xc0170001u,
+            SMTO_ABORTIFHUNG, 1000u, NULL);
+    AttachThreadInput(GetCurrentThreadId(), thread, FALSE);
+    return sent && package_wait_window(process, NULL);
+}
+
+static int package_select_window(DWORD process, HANDLE input)
+{
+    DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
+    /* Repeated make, then release. The selection must change only once. */
+    return package_send_key_event(input, 'I', 0x17u, 'i', chord, 2u) &&
+        package_send_key_event(input, 'I', 0x17u, 0, chord, 0u) &&
+        package_wait_window(process, "Running");
+}
+
 static int package_debug_execution(HANDLE input, HANDLE output)
 {
     /* Disposable RAM only; the surrounding test stops and cold-starts next.
@@ -445,22 +460,60 @@ static int package_debug_execution(HANDLE input, HANDLE output)
         package_send_text(input, "q\r");
 }
 
+static int package_window_reload(DWORD pid, HANDLE input, HANDLE output)
+{
+    return package_send_text(input, "save ui-test.spcs\r") &&
+        package_wait_for_text(output, "Machine saved and paused.", 15000u) &&
+        package_send_text(input, "reset\r") &&
+        package_wait_for_text(output, "Machine reset and paused.", 5000u) &&
+        package_wait_window(pid, "Paused") &&
+        package_send_text(input, "stop\r") &&
+        package_wait_window(pid, NULL) &&
+        package_send_text(input, "load ui-test.spcs\r") &&
+        package_wait_for_text(output, "Machine loaded and paused.", 15000u) &&
+        package_send_text(input, "resume\r") &&
+        package_wait_window(pid, "Running") &&
+        package_send_text(input, "pause\r") &&
+        package_wait_window(pid, "Paused");
+}
+
+static int package_switch_views(DWORD pid, HANDLE input, HANDLE output)
+{
+    lib_u64 begin = softpc_test_clock_milliseconds();
+    lib_u64 opened;
+
+    if (!package_select_window(pid, input)) return 0;
+    opened = softpc_test_clock_milliseconds();
+    if (!package_return_to_console(pid) ||
+        !package_wait_for_dos_prompt(output, 5000u)) return 0;
+    fprintf(stderr, "CAI console->window %lu ms, window->console %lu ms\n",
+        (unsigned long)(opened - begin),
+        (unsigned long)(softpc_test_clock_milliseconds() - opened));
+    return package_send_text(input, "ver\r") &&
+        package_wait_for_buffer_text(output, "Version", 5000u) &&
+        package_select_window(pid, input);
+}
+
 static int package_window_restart(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
 {
-    if (!package_wait_for_text(output, "Machine started.", 10000u) ||
-        !package_wait_window(process->dwProcessId, "Running")) return 0;
+    DWORD pid = process->dwProcessId;
+    if (!package_switch_views(pid, input, output)) return 0;
     if (!package_send_text(input, "pause\r") ||
         !package_wait_for_text(output, "Machine paused.", 5000u) ||
-        !package_wait_window(process->dwProcessId, "Paused")) return 0;
+        !package_wait_window(pid, "Paused")) return 0;
+    if (!package_window_reload(pid, input, output)) return 0;
     if (!package_debug_execution(input, output)) return 0;
     if (!package_send_text(input, "stop\r") ||
         !package_wait_for_text(output, "Machine stopped.", 5000u) ||
-        !package_wait_window(process->dwProcessId, NULL)) return 0;
+        !package_wait_window(pid, NULL)) return 0;
     if (!package_send_text(input, "start\r") ||
-        !package_wait_window(process->dwProcessId, "Running")) return 0;
+        !package_wait_for_text(output, "Machine started.", 10000u) ||
+        !package_wait_window(pid, "Running")) return 0;
     /* A fresh monitor command proves input has been rearmed after restart. */
     return package_send_text(input, "pause\r") &&
-        package_wait_window(process->dwProcessId, "Paused");
+        package_wait_window(pid, "Paused") &&
+        package_send_text(input, "resume\r") &&
+        package_wait_window(pid, "Running");
 }
 
 /* This drives the shipping executable through the same native Console route
@@ -472,19 +525,17 @@ static int prepare_console(HANDLE output)
     /* This hidden test-owned Console needs room for an 80x25 raw surface.
      * Narrow desktops can make the inherited font too large. Change only
      * this child's fixture font, never the user's Console or product policy. */
-    if (!package_window_display) {
-        COORD maximum = GetLargestConsoleWindowSize(output);
-        if (maximum.X < 80 || maximum.Y < 25) {
-            CONSOLE_FONT_INFOEX font = {0};
-            font.cbSize = sizeof(font);
-            font.dwFontSize.Y = 8;
-            font.FontFamily = FF_MODERN;
-            font.FontWeight = FW_NORMAL;
-            lib_memory_copy(font.FaceName, L"Consolas", sizeof(L"Consolas"));
-            if (!SetCurrentConsoleFontEx(output, FALSE, &font)) return 21;
-            maximum = GetLargestConsoleWindowSize(output);
-            if (maximum.X < 80 || maximum.Y < 25) return 21;
-        }
+    COORD maximum = GetLargestConsoleWindowSize(output);
+    if (maximum.X < 80 || maximum.Y < 25) {
+        CONSOLE_FONT_INFOEX font = {0};
+        font.cbSize = sizeof(font);
+        font.dwFontSize.Y = 8;
+        font.FontFamily = FF_MODERN;
+        font.FontWeight = FW_NORMAL;
+        lib_memory_copy(font.FaceName, L"Consolas", sizeof(L"Consolas"));
+        if (!SetCurrentConsoleFontEx(output, FALSE, &font)) return 21;
+        maximum = GetLargestConsoleWindowSize(output);
+        if (maximum.X < 80 || maximum.Y < 25) return 21;
     }
     if (package_compact_console) {
         SMALL_RECT viewport = {0, 0, 29, 11};
@@ -528,13 +579,13 @@ static int restart_console(PROCESS_INFORMATION *process, HANDLE input, HANDLE ou
         !package_wait_for_buffer_text(output, "Version", 5000u)) return 14;
     if (!package_send_text(input, "cls\r") ||
         !package_wait_for_absent_buffer_text(output, "Version", 5000u)) return 15;
-    if (!package_send_pause_hotkey(input)) return 6;
+    if (!package_send_key(input, 'P', 0x19u, 'p',
+            LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED)) return 6;
     /* The product attaches the monitor Console only after PAUSED completion;
        the visible proof is its rearmed cooked prompt, not text written while
        the former VM Console was still Current. */
     if (!package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 7;
     /* Debugger column-layout assertions belong to the normal-size route. */
-    if (!package_compact_console && !package_debug_execution(input, output)) return 18;
     if (!package_send_text(input, "stop\r")) return 8;
     if (!package_wait_for_text(output, "Machine stopped.", 5000u)) return 9;
     if (!package_send_text(input, "start\r")) return 10;
@@ -576,11 +627,10 @@ static int verify_package_monitor_restart(PROCESS_INFORMATION *process,
     }
     stage = prepare_console(output);
     if (!stage) stage = start_monitor(process, input, output);
-    if (!stage) {
-        if (package_window_display)
-            stage = package_window_restart(process, input, output) ? 0 : 16;
-        else
-            stage = restart_console(process, input, output);
+    if (!stage) stage = restart_console(process, input, output);
+    if (!stage && !package_compact_console) {
+        if (!package_window_restart(process, input, output)) stage = 16;
+        remove(SOFTPC_PACKAGE_DIRECTORY "/ui-test.spcs");
     }
 done:
     *out_stage = stage;
