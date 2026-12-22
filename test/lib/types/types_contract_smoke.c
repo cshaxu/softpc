@@ -39,7 +39,11 @@ int main(void)
 
     CHECK(copy != LIB_NULL);
     lib_memory_copy(bytes, "abc", 4u);
-    lib_memory_copy(copy, bytes, 4u);
+    CHECK(lib_memory_set(copy, 0, 4u) == copy);
+    CHECK(copy[0] == 0 && copy[3] == 0);
+    CHECK(lib_text_copy(copy, bytes) == copy);
+    CHECK(lib_text_compare(copy, bytes) == 0);
+    CHECK(lib_memory_copy(copy, bytes, 4u) == copy);
     CHECK(lib_memory_compare(copy, bytes, 4u) == 0);
     CHECK(lib_text_length(copy) == 3u);
     CHECK(lib_memory_find(copy, 'b', 4u) == copy + 1);

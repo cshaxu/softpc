@@ -114,3 +114,7 @@ Warm Windows x86 Release test preset, eight jobs, same isolated checkout and cac
 | P10 text | 14.863 / 16.027 | 73 | 11 | 116 |
 
 Means fell 26.9% and 45.7% respectively. Shared archives still propagate relinks. No speed claim for scalar edits, guest execution or cold builds. No runtime control flow changed.
+
+## P11 Exact CRT mappings
+
+Use direct CRT names for set, copy, move, length, token and string copy. Preserve inline allocation and release functions. Fault tests in SoftPC, NXVM and NTVDM64 replace and undefine allocation names. Keep sign normalization, const handling and pointer conversions. Windows GCC x86/x64 signature probes and the existing contract test cover the mappings. Check destination results for set and copy. Six single-path functions removed, no runtime speed claim.

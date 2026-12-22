@@ -4,8 +4,9 @@
 #include "lib/types/scalar_interface.h"
 #include <string.h>
 
-static inline lib_size lib_text_length(const char *text)
-{ return strlen(text); }
+#define lib_text_length strlen
+#define lib_text_token strtok
+#define lib_text_copy strcpy
 
 static inline lib_i32 lib_text_compare(const char *left, const char *right)
 { return lib_compare_sign(strcmp(left, right)); }
@@ -17,14 +18,8 @@ static inline lib_i32 lib_text_compare_n(const char *left, const char *right,
 static inline char *lib_text_find_character(const char *text, lib_i32 value)
 { return (char *)strchr(text, (int)value); }
 
-static inline char *lib_text_token(char *text, const char *delimiters)
-{ return strtok(text, delimiters); }
-
 static inline char *lib_text_find_substring(const char *text,
     const char *needle)
 { return (char *)strstr(text, needle); }
-
-static inline char *lib_text_copy(char *destination, const char *source)
-{ return strcpy(destination, source); }
 
 #endif

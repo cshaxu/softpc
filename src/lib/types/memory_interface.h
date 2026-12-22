@@ -5,17 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-static inline void *lib_memory_set(void *destination, lib_i32 value,
-    lib_size byte_count)
-{ return memset(destination, (int)value, byte_count); }
-
-static inline void *lib_memory_copy(void *destination, const void *source,
-    lib_size byte_count)
-{ return memcpy(destination, source, byte_count); }
-
-static inline void *lib_memory_move(void *destination, const void *source,
-    lib_size byte_count)
-{ return memmove(destination, source, byte_count); }
+#define lib_memory_set memset
+#define lib_memory_copy memcpy
+#define lib_memory_move memmove
 
 static inline lib_i32 lib_memory_compare(const void *left, const void *right,
     lib_size byte_count)
