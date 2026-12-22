@@ -5,5 +5,4 @@ allocates a numeric task identifier.
 
 ## Ordered candidates
 
-1. [Resume joint Lib contracts](../proposals/lib-contracts.md)
-2. [T106 follow-up on the Windows Me VMM and VKD plateau](../proposals/me-vkd-plateau.md)
+1. [T106 follow-up on the Windows Me VMM and VKD plateau](../proposals/me-vkd-plateau.md)

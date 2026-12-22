@@ -5,7 +5,7 @@
 P1 is a read-only design review against SoftPC c3a5f8ae. Recheck moving
 references before any implementation. NXVM 58a438d73 and NTVDM64
 7439d55249 were working-tree comparisons including local edits. No build,
-benchmark or cross-repository dependency. P2 onward needs owner approval.
+benchmark or cross-repository dependency. The approved expansion below supersedes the P1 estimates and numbering for execution.
 
 Count each tracked C or H file in src/lib and test/lib under types, base,
 console and console-broker once, including both platform branches and
@@ -175,3 +175,33 @@ remote identity before acceptance. The best estimate still leaves 1858
 lines beyond the production target. Even eliminating the entire Broker
 and Console would leave 2423 lines in Types and Base alone. A new proposal
 to remove supported behavior would need explicit tradeoffs and approval.
+
+## Approved expansion
+
+好，批准扩充S62，按照这九个阶段重新规划。采用多agent并行预研，从零设计的角度重新审视分层和接口契约，保持架构统一、代码极简、风格正规对称。
+
+要求架构/代码的一致性和对称性纳入质量规范，成为八条质量规范。已有审计文档批准提交推送。
+
+自行设定目标执行S62。从底层向上逐层解决，最终公共八组件完全符合质量规范。
+
+The execution ledger covers all tracked files beneath src and test for
+Lib, Emulator, x86-debug and x86-ibmpc. For each stage retain demonstrated
+semantics, simplify a proven redundancy or reject with evidence. Count
+caller, test, manifest and gate changes separately. The P1 reference to
+untested alternatives is historical. No change to external repositories.
+
+1. Recheck the real dependency graph, independent package and both consumers.
+2. Apply Td S34. Keep established owner prefixes and platform renaming.
+   Order constructor outputs last, callback before context. A buffer and
+   capacity form one argument group. Preserve mandated calling conventions.
+3. Types and Base contracts, provider parity and affected tests.
+4. Logical Console and native Broker ownership and fault boundaries.
+5. Inspect the KVM text frame mapping, validation and output lifetime.
+6. Adapt UI and outward callers in dependency order, including both x86 owners.
+7. Keep coverage through test migration at each owner, check fixture symmetry.
+8. Extend mechanical checks with positive and negative controls.
+9. Compare three trees, report the eight areas, run full qualification
+   and verify the published files, reviewed tree and remote ref.
+
+Deliver related changes together when changing a contract requires its
+callers and fixtures to build in the same revision. Keep builds standalone.

@@ -2,29 +2,28 @@
 
 ## Current Work
 
-M9 Td S34 P1 active. S62 paused by owner authorization.
-Open task awaiting owner: T106.
+T106 remains open. S62 implementation resumes after Td S34. Only affected shared components are unfrozen.
 
-## M9 Td S34 Packet
+## M9 T106 S62 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance |
-| Admission And Approval | Owner authorized a separate rule delivery and automatic S62 resumption. |
-| Objective | Add consistency and symmetry as the eighth quality dimension. |
-| Non-goals | No product changes or retroactive history edits. |
-| Reference Baseline | 7c0043fc |
-| Candidate Proposal | [Symmetry](../proposals/quality-symmetry.md) |
-| Files And ABI Surface | Execution, architecture and coding rules, task records only. |
-| Applicable Rules | Execution and documentation governance. |
-| Verification | Check rule references, documentation and links. |
-| Expected Markers | Eight distinct review rows and actionable contract conventions. |
-| Asset Needs | None. |
-| Reporting Requirements | Scope and verified remote identity. |
-| Stop Conditions | No changes to product or external repositories. |
-| Exit Criteria | Publish rules and restore S62 by owner direction. |
-| Original Owner Request | 要求架构/代码的一致性和对称性纳入质量规范，成为八条质量规范。授权 Td S34，交付后自动恢复 S62 |
-| Similar-Issue Sweep | Review current authorities for obsolete quality counts. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner approved all nine stages and automatic return after Td S34. Unfreeze shared components for this task. |
+| Objective | Simplify from Types outward and verify eight quality areas. Track the 50% challenge without hiding costs. |
+| Non-goals | No edits to reference repositories, mirror, guest media or INI. Preserve semantics, test coverage and platform support. |
+| Reference Baseline | SoftPC c3a5f8ae, NXVM 58a438d73, NTVDM64 7439d55249. |
+| Candidate Proposal | [Four Lib owners](../proposals/lib-contracts.md) |
+| Files And ABI Surface | Shared src/test for Lib, Emulator, x86-debug, x86-ibmpc and affected SoftPC clients, build, tests and checks. |
+| Applicable Rules | Execution, documentation, architecture, coding, shared ownership and UI. |
+| Verification | Parallel design review, focused checks, standalone package, full cached dual publication and complete tests. Use controlled Git handoff. |
+| Expected Markers | Coverage ledger, boundaries, projected deltas, constraints and validation matrix. |
+| Asset Needs | Coordinator owns build/s62 and associated delivery run-* logs and exit files. 3 GiB, ten minutes per job, investigate two minutes without progress. |
+| Reporting Requirements | Eight review dimensions, net code and test costs, external handoff and coverage limits. |
+| Stop Conditions | Reject semantic regressions, unsupported performance claims and out-of-scope edits. |
+| Exit Criteria | Verify all nine stages, measure actual changes, publish and verify remote, return for owner acceptance. |
+| Original Owner Request | 好，收口S61，准入T106 S62，按照你的建议采用多agent并行联合审计Types、Base、Console和Console Broker，允许重新设计接口契约和调整组件职责，核实三仓实际消费者，从第一性原理出发，重点消除防御性编程和上下游重复逻辑。先给我完整的精简方案、预计代码规模和圈复杂度变化，暂不实施。我的目标是代码量砍半。 |
+| Similar-Issue Sweep | Trace state and failure ownership across native, common and outer layers, including tests that invent failures. |
 
 ## Current Technical Baseline
 
@@ -97,6 +96,8 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 
 ## Recent Governance
 
+- [Td S34](../history/M9-Td-S34-quality-symmetry.md) completed at 43c25b92.
+
 - [Td S33](../history/M9-Td-S33-layer-rules.md) completed at 664ff3d1.
 
 - [Td S32](../history/M9-Td-S32-delivery-rules.md) completed at cca49e63.
@@ -108,6 +109,3 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
 - [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
-- [Td S25 maintenance script migration](../history/M9-Td-S25-maintenance-script-migration.md) is accepted and closed.
-
-[Library S47–S50](../history/M9-T106-S50-library.md), [S51–S54](../history/M9-T106-S54-library.md) and [S55](../history/M9-T106-S55-library.md) integrated through cf476ae1. T106 remains open. [S46 research](../history/M9-T106-S46-research-handoff.md) awaits owner review.
