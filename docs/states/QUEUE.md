@@ -5,4 +5,5 @@ allocates a numeric task identifier.
 
 ## Ordered candidates
 
-1. [T106 follow-up on the Windows Me VMM and VKD plateau](../proposals/me-vkd-plateau.md)
+1. [Process-wide Console and Window selection](../proposals/ui-selection.md)
+2. [T106 follow-up on the Windows Me VMM and VKD plateau](../proposals/me-vkd-plateau.md)
