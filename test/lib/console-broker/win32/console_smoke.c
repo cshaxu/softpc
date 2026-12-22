@@ -290,8 +290,11 @@ static void check_cooked_input(console_broker_backend *b)
     underline_mode_ok=LIB_TRUE;
     lib_test_assert(console_broker_prepare_output(b,CONSOLE_BROKER_RAW_EVENTS)==LIB_STATUS_OK);
     lib_test_assert(output_flags & LIB_WIN32_ENABLE_LVB_GRID_WORLDWIDE);
-    b->raw_output=LIB_NULL;
     lib_test_assert(lib_console_create(&b->console)==LIB_STATUS_OK);
+    underline_mode_ok=LIB_FALSE;
+    lib_test_assert(console_broker_backend_activate(b,b->console,CONSOLE_BROKER_RAW_EVENTS,1,0)==LIB_STATUS_IO_ERROR);
+    underline_mode_ok=LIB_TRUE;
+    b->raw_output=LIB_NULL;
     lib_test_assert(lib_console_set_event_sink(b->console,receive,LIB_NULL)==LIB_STATUS_OK);
     lib_test_assert(lib_console_bind_generation(b->console,1)==LIB_STATUS_OK);
     b->generation=1; b->mode=CONSOLE_BROKER_COOKED_LINES;

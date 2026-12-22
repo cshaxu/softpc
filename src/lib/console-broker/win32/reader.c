@@ -186,10 +186,7 @@ lib_status console_broker_backend_request_cooked_line(
         if (lib_win32_interlocked_compare_exchange(&backend->cooked_line_pending,
                 0, 0) != 0)
             return LIB_STATUS_OK;
-        completed = lib_win32_wait_for_single_object(backend->reader, 0u);
-        if (completed == LIB_WIN32_WAIT_TIMEOUT) {
-            completed = lib_win32_wait_for_single_object(backend->reader, LIB_WIN32_INFINITE);
-        }
+        completed = lib_win32_wait_for_single_object(backend->reader, LIB_WIN32_INFINITE);
         if (completed != LIB_WIN32_WAIT_OBJECT_0) return LIB_STATUS_IO_ERROR;
         if (backend->reader_status != LIB_STATUS_OK) return backend->reader_status;
         if (!lib_win32_close_handle(backend->reader)) return LIB_STATUS_IO_ERROR;

@@ -238,3 +238,9 @@ Lib outward, two cached passes and both publications verified. 20 gates, 193 uni
 Search lock_transaction and transaction_lock across both providers and all doubles. Common replace, request, cancel and exclusive destroy now use Base directly. Native gate still serializes bound output. 13 to 11 backend operations. Backend first preserves unsupported precedence. Display injects failures at both allocations through public create with native handle deltas. Gate test reaches request and counts real locks. The compiler caught an omitted cooked setup in a second test fixture during migration. Restored it before repeating qualification.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.457, 'build': 3.847, 'rebuild': 1.774, 'publish': 1.171, 'tests': 29.918}. SHA-256 eb0d228eb2bfcf693ee8139de63cfd291ba4fd94a47f2bdb50c47d5fc83631a9.
+
+## P6 — Simplify reader rearm and raw focus while retaining mode repair
+
+A hidden Win32 probe cleared ENABLE_LVB_GRID_WORLDWIDE between prepare and activation. Revalidation restored it, moving preparation solely to create, replace and rollback did not. Five batches of 300 native cycles in ms, original 223/219/231/218/232 vs isolated alternative 287/264/270/243/296, non-interleaved. Reject that candidate despite four green fixtures. Keep explicit failure regression. After successful start only raw and HWND checks matter. Rearm joins once after pending clears. Retirement still polls to decide on synthetic wake.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.579, 'build': 4.407, 'rebuild': 1.817, 'publish': 1.142, 'tests': 29.345}. SHA-256 11f2225b8fca9ed4c29b8efe933e63346443267230682f7d13508bbe0ce40f3e.

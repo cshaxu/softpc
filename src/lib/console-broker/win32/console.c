@@ -65,21 +65,9 @@ lib_status console_broker_backend_destroy(console_broker_backend *backend)
     return status;
 }
 
-/* The native raw Console is the input surface. This behavior
- * is coupled to successful raw activation rather than exposed as a product
- * API: the broker owns the one process Console handle and knows whether a
- * live raw reader exists.  Cooked activation intentionally does not make a
- * native foreground request. */
-static void console_broker_activate_raw_input_surface(
-    console_broker_backend *backend)
+static void console_broker_activate_raw_input_surface(void)
 {
-    lib_win32_hwnd window;
-
-    if (backend == LIB_NULL ||
-        backend->mode != CONSOLE_BROKER_RAW_EVENTS ||
-        backend->console == LIB_NULL || backend->reader == LIB_NULL)
-        return;
-    window = lib_win32_get_console_window();
+    lib_win32_hwnd window = lib_win32_get_console_window();
     if (window == LIB_NULL) return;
     if (lib_win32_is_iconic(window)) (void)lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
     (void)lib_win32_set_foreground_window(window);
@@ -90,7 +78,9 @@ static void console_broker_activate_raw_input_surface(
 static lib_status console_broker_prepare_output(console_broker_backend *backend,
     console_broker_mode mode)
 {
-    if (mode == CONSOLE_BROKER_RAW_EVENTS && backend->raw_output == LIB_NULL) {
+    lib_win32_dword flags;
+    if (mode != CONSOLE_BROKER_RAW_EVENTS) return LIB_STATUS_OK;
+    if (backend->raw_output == LIB_NULL) {
         lib_win32_handle output = lib_win32_create_console_screen_buffer(
             LIB_WIN32_GENERIC_READ | LIB_WIN32_GENERIC_WRITE,
             LIB_WIN32_FILE_SHARE_READ | LIB_WIN32_FILE_SHARE_WRITE, LIB_NULL,
@@ -98,12 +88,9 @@ static lib_status console_broker_prepare_output(console_broker_backend *backend,
         if (output == LIB_WIN32_INVALID_HANDLE_VALUE) return LIB_STATUS_IO_ERROR;
         backend->raw_output = output;
     }
-    if (mode == CONSOLE_BROKER_RAW_EVENTS) {
-        lib_win32_dword flags;
-        if (!lib_win32_get_console_mode(backend->raw_output, &flags) ||
-            !lib_win32_set_console_mode(backend->raw_output, flags | LIB_WIN32_ENABLE_LVB_GRID_WORLDWIDE))
-            return LIB_STATUS_IO_ERROR;
-    }
+    if (!lib_win32_get_console_mode(backend->raw_output, &flags) ||
+        !lib_win32_set_console_mode(backend->raw_output, flags | LIB_WIN32_ENABLE_LVB_GRID_WORLDWIDE))
+        return LIB_STATUS_IO_ERROR;
     return LIB_STATUS_OK;
 }
 
@@ -175,7 +162,7 @@ lib_status console_broker_backend_activate(console_broker_backend *backend,
             backend->console = LIB_NULL;
             return LIB_STATUS_NO_MEMORY;
         }
-        console_broker_activate_raw_input_surface(backend);
+        if (mode == CONSOLE_BROKER_RAW_EVENTS) console_broker_activate_raw_input_surface();
     }
     return LIB_STATUS_OK;
 }
