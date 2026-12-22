@@ -17,18 +17,6 @@ void base_sync_event_destroy(base_sync_event *event)
     base_sync_platform_event_destroy(event);
 }
 
-lib_status base_sync_event_signal(base_sync_event *event)
-{
-    return event == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        base_sync_platform_event_signal(event);
-}
-
-lib_status base_sync_event_reset(base_sync_event *event)
-{
-    return event == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        base_sync_platform_event_reset(event);
-}
-
 base_sync_wait_result base_sync_wait_any(base_sync_event *const *events,
     lib_u32 event_count, const base_sync_task *cancel_task,
     lib_u32 timeout_milliseconds, lib_u32 *out_event_index)
@@ -86,7 +74,7 @@ lib_status base_sync_task_create(base_sync_task_entry entry, void *context,
 lib_status base_sync_task_request_cancel(base_sync_task *task)
 {
     return task == LIB_NULL ? LIB_STATUS_OK :
-        base_sync_platform_event_signal(task->cancellation);
+        base_sync_event_signal(task->cancellation);
 }
 
 lib_bool base_sync_task_cancelled(const base_sync_task *task)
@@ -110,7 +98,7 @@ lib_status base_sync_task_destroy(base_sync_task *task)
 {
     lib_status status;
     if (task == LIB_NULL) return LIB_STATUS_OK;
-    status = base_sync_platform_event_signal(task->cancellation);
+    status = base_sync_event_signal(task->cancellation);
     if (status != LIB_STATUS_OK) return status;
     status = base_sync_platform_task_join(task);
     if (status != LIB_STATUS_OK) return status;

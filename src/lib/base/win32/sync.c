@@ -67,9 +67,9 @@ void base_sync_platform_event_destroy(base_sync_event *event)
     (void)lib_win32_close_handle(event->handle);
     lib_release(event);
 }
-lib_status base_sync_platform_event_signal(base_sync_event *event)
+lib_status base_sync_event_signal(base_sync_event *event)
 { return lib_win32_set_event(event->handle) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
-lib_status base_sync_platform_event_reset(base_sync_event *event)
+lib_status base_sync_event_reset(base_sync_event *event)
 { return lib_win32_reset_event(event->handle) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
 
 base_sync_wait_result base_sync_platform_event_wait_many(

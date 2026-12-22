@@ -201,3 +201,7 @@ Qualify from Lib, including the affected outer consumers.
 ## P13 Single wait outcome
 
 At a9e60bc7, NXVM 256c2bc68 and NTVDM64 c30a727a34, only Base needs the native wait primitive. Return signaled, timeout or fault directly. The common layer owns cancellation priority and restores the caller index. Auto-reset consumes a mutable event. Preserve the last timeout scan and unlock errors. Exercise seven Linux fixture outcomes via the public wait. P14–P17 cover event ownership, directory output, keyboard delivery and clock composition with cumulative full verification.
+
+## P14 Event ownership
+
+Machine partial teardown already guards absent events. PCM, speaker, session, mailbox, console and NXVM runners publish only live events. No production null signal/reset consumer in the three trees. Bind both functions directly on each platform. Retire four null signal/reset assertions with that precondition. Retain nullable destruction, invalid waits, native failures and failed cancellation recovery. Check no event index is returned on timeout or fault.

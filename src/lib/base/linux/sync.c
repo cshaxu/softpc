@@ -104,7 +104,7 @@ void base_sync_platform_event_destroy(base_sync_event *event)
 {
     lib_release(event);
 }
-lib_status base_sync_platform_event_signal(base_sync_event *event)
+lib_status base_sync_event_signal(base_sync_event *event)
 {
     lib_i32 result;
     if (lib_linux_pthread_mutex_lock(&base_sync_lock) != 0) return LIB_STATUS_IO_ERROR;
@@ -113,7 +113,7 @@ lib_status base_sync_platform_event_signal(base_sync_event *event)
     if (lib_linux_pthread_mutex_unlock(&base_sync_lock) != 0) return LIB_STATUS_IO_ERROR;
     return result == 0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
-lib_status base_sync_platform_event_reset(base_sync_event *event)
+lib_status base_sync_event_reset(base_sync_event *event)
 {
     if (lib_linux_pthread_mutex_lock(&base_sync_lock) != 0) return LIB_STATUS_IO_ERROR;
     event->signaled = LIB_FALSE;

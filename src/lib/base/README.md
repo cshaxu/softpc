@@ -15,7 +15,7 @@ path. Native root/separator rules belong to the selected platform leaf.
 directory and file boundaries. It does not normalize paths or own allocations.
 Mutexes require a live object,
 same-thread unlock and no recursion; destroy requires no owner or waiters.
-Events select manual or automatic reset at creation. Signal/reset report native
+Events select manual or automatic reset at creation. Signal/reset require a live event and report native
 failure; auto-reset coalesces signals and wakes one waiter. Manual-reset stays
 signaled until reset. Task cancellation retains manual reset and wins wait-any ties.
 Task fields are embedded in one platform allocation, with one native entry
