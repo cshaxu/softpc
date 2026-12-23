@@ -102,7 +102,7 @@ function(check_types_aliases path tokens pattern)
     endif()
 endfunction()
 
-# Check named public parameters only. Callback prototypes retain their ABI.
+# Check public and audio provider parameters. Callback prototypes retain their ABI.
 function(check_interface_order path tokens)
     if(NOT path MATCHES "(_interface|^audio/(pcm/stream|midi/output))[.]h$")
         return()

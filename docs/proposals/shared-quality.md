@@ -98,3 +98,19 @@ CC -3 (pack 20 to 19, create 16 to 14). No changed test expectations.
 
 Full run-23073-23144, 20 checks + 203 unit + 20 integration, 243/243.
 configure 2.857 s, build 7.361 s, rebuild 2.454 s, publish 1.813 s, tests 40.905 s.
+
+## P5 Test ownership
+
+Retain Linux unsupported creation with sentinel clearing. Exercise all ten
+public empty-output checks in the shared MIDI suite. RAW reader receives
+focus gain then loss after keys and redraws. Require exactly one reset on
+loss, keeping stale-generation and IO failure assertions. Removed the reset
+forwarder. Split RAW and mouse assertions within the same executable.
+Production C/H -5 lines, CC -1. Tests +23, CC +4, reader main 31 to 4,
+suite peak 31 to 27. Support owns test composition only. Independent export
+uses test/lib/support. The KVM guide covers FIFO ACK. Carry the outdated
+Windows-only fixture wording to S68, since the fixture now uses Base and
+C11 thread-local identity. Keep the documentation reminder open until then.
+
+Full run-23396-5892, 20 checks + 203 unit + 20 integration, 243/243.
+configure 1.831 s, build 5.694 s, rebuild 2.295 s, publish 1.532 s, tests 42.75 s.
