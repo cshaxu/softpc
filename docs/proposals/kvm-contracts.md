@@ -216,3 +216,11 @@ Lib outward, cached pair, both publications and INI checks passed. { checks: 20,
 Single registration now copies release policy and uses the existing chord matcher. Identifier uniqueness stays with the product. Window and Console validate both callbacks on admission. Internal dispatch requires those live sinks, with closing, exhaustion, replay and failed-wake rules unchanged. Removed the component pointer and its setter. Contract tests verify the copied event is attributed without mutating its source and check positional sink/context pairs, duplicates and malformed identifiers.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.784, 'build': 10.038, 'rebuild': 2.134, 'publish': 1.412, 'tests': 28.449}. SHA-256 4b0c0f57fbc11f7211b230c16552b109aa6332664cdd31fe7b253a0f2a0d922d.
+
+## P6 — Align worker lifetime and isolate capture scenarios
+
+Private starts follow validated creation. Join follows successful thread creation including Window failed readiness. Preserve STOP, exit and terminal wake, capture, resize and reentrancy checks. Both leaf files lose eight lines combined. Motion and damage tests retain 13 motion samples and five rectangles with independent checks. Native message switches retain real cases.
+
+Isolated i686 Release Console worker with a recording sink, 10000 frames each, compared exact count allocation to capacity reuse. Nine rounds at 80x25 gave median 70.851 vs 73.876 ms and alternating 25/50 rows 108.605 vs 104.425 ms. Pinned 22 rounds gave 68.369 vs 63.666 and 93.814 vs 93.765 ms respectively. Alternating won 11/22 despite 10000 to two allocations. No stable timing case for holding peak memory. Retain count allocation. Checked padded 132x60, unchanged geometry, allocation failure and retry, shrink and release.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.497, 'build': 7.082, 'rebuild': 2.002, 'publish': 1.271, 'tests': 27.962}. SHA-256 f1e1e76164c046f2e6d70d173883a395ecbad0ac8a7d7be6747f9e693c768044.

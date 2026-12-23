@@ -23,18 +23,14 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_console_worker(void *opaque)
 
 lib_status kvm_console_worker_start(kvm_console *console)
 {
-    kvm_console_win32_state *state;
+    kvm_console_win32_state *state = lib_allocate_zero(1u, sizeof(*state));
 
-    if (console == LIB_NULL || console->logical_console == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    state = lib_allocate_zero(1u, sizeof(*state));
     if (state == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    console->worker_state = state;
     if (base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &state->stop) != LIB_STATUS_OK) {
-        console->worker_state = LIB_NULL;
         lib_release(state);
         return LIB_STATUS_NO_MEMORY;
     }
+    console->worker_state = state;
     state->worker = lib_win32_create_thread(LIB_NULL, 0u, kvm_console_worker, console, 0u, LIB_NULL);
     if (state->worker == LIB_NULL) {
         console->worker_state = LIB_NULL;
@@ -48,11 +44,9 @@ lib_status kvm_console_worker_start(kvm_console *console)
 
 lib_status kvm_console_worker_join(kvm_console *console)
 {
-    kvm_console_win32_state *state;
+    kvm_console_win32_state *state = console->worker_state;
     lib_status status;
 
-    if (console == LIB_NULL || (state = (kvm_console_win32_state *)
-            console->worker_state) == LIB_NULL) return LIB_STATUS_OK;
     /* STOP closes normal admission. This separate terminal wake guarantees the
      * worker can observe it even when ordinary mailbox notification failed. */
     status = base_sync_event_signal(state->stop);

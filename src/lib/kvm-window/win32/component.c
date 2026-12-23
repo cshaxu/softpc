@@ -28,7 +28,7 @@ static lib_bool kvm_window_apply_title(lib_win32_hwnd window, const char *title)
 
 static kvm_win32_window_context *win32_window_context(lib_win32_hwnd window)
 {
-    return window == LIB_NULL ? LIB_NULL : (kvm_win32_window_context *)
+    return (kvm_win32_window_context *)
         lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA);
 }
 
@@ -281,7 +281,6 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
 {
     kvm_component_control control;
 
-    if (context == LIB_NULL || context->component == LIB_NULL) return LIB_FALSE;
     while (win32_window_accepting_input(context) &&
         kvm_component_mailboxes_take_control(&context->component->base.mailboxes,
             &control)) {
@@ -498,9 +497,11 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
     if (message == LIB_WIN32_WM_NCCREATE) {
         lib_win32_createstructw *create = (lib_win32_createstructw *)lparam;
         lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, (lib_win32_long_ptr)create->lpCreateParams);
-        if (win32_window_context(window) != create->lpCreateParams) return LIB_WIN32_FALSE;
+        context = create->lpCreateParams;
+        if (win32_window_context(window) != context) return LIB_WIN32_FALSE;
+    } else {
+        context = win32_window_context(window);
     }
-    context = win32_window_context(window);
     if (context == LIB_NULL) return lib_win32_def_window_proc_w(window, message, wparam, lparam);
     switch (message) {
     case LIB_WIN32_WM_TIMER:
@@ -722,7 +723,6 @@ lib_status kvm_window_worker_start(kvm_window *component)
     lib_win32_handle completion[2];
     lib_win32_dword wait;
 
-    if (component == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     state = lib_allocate_zero(1u, sizeof(*state));
     if (state == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     state->context.viewport_slot.lock = (lib_win32_srwlock)LIB_WIN32_SRWLOCK_INIT;
@@ -766,10 +766,8 @@ lib_status kvm_window_worker_start(kvm_window *component)
 
 lib_status kvm_window_worker_join(kvm_window *component)
 {
-    kvm_window_win32_state *state;
+    kvm_window_win32_state *state = component->worker_state;
     lib_win32_dword result = LIB_STATUS_OK;
-    if (component == LIB_NULL || (state = (kvm_window_win32_state *)
-            component->worker_state) == LIB_NULL) return LIB_STATUS_OK;
     /* STOP closes normal admission. This terminal wake exits the native
      * message wait even if the ordinary mailbox notification failed. */
     lib_win32_dword timeout = lib_win32_set_event(state->stop) ? LIB_WIN32_INFINITE : 0u;
