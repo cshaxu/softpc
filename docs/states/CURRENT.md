@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered. P10–P15 delivered for shared package migration. P16–P21 delivered. P22–P28 delivered. P29–P35 delivered. P36–P42 delivered. P43–P47 delivered. P48 delivered. P49–P50 active. Only affected Emulator and x86-ibmpc contracts and tests are open.
+T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered. P10–P15 delivered for shared package migration. P16–P21 delivered. P22–P28 delivered. P29–P35 delivered. P36–P42 delivered. P43–P47 delivered. P48 delivered. P49–P50 delivered. Shared components frozen. S65 awaits owner acceptance.
 
 ## M9 T106 S65 Packet
 
@@ -14,7 +14,7 @@ T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered. 
 | Non-goals | No Linux enablement, guest changes or peer edits. |
 | Reference Baseline | SoftPC e6645bad, NXVM 874baad07 plus working changes, NTVDM64 91d31121be. |
 | Candidate Proposal | [KVM front end and owner brief](../proposals/kvm-frontend.md) |
-| Files And ABI Surface | Ten shared source/test roots, affected consumers, build, qualification, dependency gates and documentation. Keep existing product behavior. |
+| Files And ABI Surface | Ten shared source/test roots, affected consumers, build, qualification, dependency gates and documentation. Keep default behavior and allow opt-in startup fullscreen. |
 | Applicable Rules | Execution, documentation, architecture, coding, UI and shared ownership. |
 | Verification | Focused contracts, standalone closure, full delivery including both publications, all checks, units and integrations. |
 | Expected Markers | Input semantics, cursor evidence, STOP decision, ACK protocol, ownership graph, cost, regression matrix and peer impact. |

@@ -73,6 +73,8 @@ typedef struct emulator_presentation_options {
     lib_bool keep_mouse_capture_on_unfocus;
     kvm_window_content_policy content_policy;
     struct kvm_publisher *publisher;
+    kvm_session_selection display;
+    lib_bool full_screen;
 } emulator_presentation_options;
 
 lib_status emulator_presentation_create(const emulator_presentation_options *options, emulator_presentation **out_ui);

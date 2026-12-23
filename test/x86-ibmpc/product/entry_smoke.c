@@ -84,6 +84,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     fixture.live = LIB_FALSE;
     return failure == 6u || !ui_options.keep_mouse_capture_on_unfocus ||
         ui_options.content_policy != KVM_WINDOW_CONTENT_ADAPTIVE ||
+        ui_options.display != KVM_SESSION_WINDOW || !ui_options.full_screen ||
         ui_options.hotkeys.count != 1u ||
         ui_options.hotkeys.entries[0].key != 'W' ? 1 : 0;
 }
@@ -100,7 +101,8 @@ lib_i32 main(void)
         .machine = {.machine = &fixture, .bind = fixture_bind,
             .destroy = fixture_destroy},
         .ui = {.keep_mouse_capture_on_unfocus = LIB_TRUE,
-            .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE}
+            .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE,
+            .display = KVM_SESSION_WINDOW, .full_screen = LIB_TRUE}
     };
     x86_ibmpc_product_definition invalid = definition;
     lib_u32 index;

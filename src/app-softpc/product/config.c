@@ -98,6 +98,13 @@ static int app_sb_setting(lib_u8 *resources, const char *value, const char *stan
     return 1;
 }
 
+static int app_parse_flag(const char *value, lib_bool *out)
+{
+    if ((*value != '0' && *value != '1') || value[1]) return 0;
+    *out = *value == '1';
+    return 1;
+}
+
 static int app_apply_setting(app_startup_config *config, char *line)
 {
     char *comment = app_find_comment(line);
@@ -136,8 +143,9 @@ static int app_apply_setting(app_startup_config *config, char *line)
         return lib_text_compare(value, "console") == 0 ||
             lib_text_compare(value, "window") == 0;
     } else if (lib_text_compare(key, "console_control") == 0) {
-        if ((*value != '0' && *value != '1') || value[1]) return 0;
-        config->console_control = *value - '0';
+        return app_parse_flag(value, &config->console_control);
+    } else if (lib_text_compare(key, "initial_full_screen") == 0) {
+        return app_parse_flag(value, &config->initial_full_screen);
     } else return 0;
     return 1;
 }
@@ -181,7 +189,9 @@ lib_status app_startup_compose_ui(const app_startup_config *config,
     if (config == NULL || out_ui == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_ui = (x86_ibmpc_product_ui_options){
-        .console_control = config->console_control != 0 ? LIB_TRUE : LIB_FALSE
+        .console_control = config->console_control,
+        .display = config->initial_full_screen ? KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE,
+        .full_screen = config->initial_full_screen
     };
     return LIB_STATUS_OK;
 }

@@ -34,7 +34,9 @@ paths in the INI are resolved from its directory.
 
 At the monitor prompt, enter `start`. See the [package INI](assets/binary/softpc.ini)
 for the current startup disk, access mode and memory size.
-Every launch starts in Console. Press **Ctrl+Alt+I** in the guest view to switch
+Console is the default. Set `initial_full_screen=1` in `softpc.ini` to start the
+first running guest in a fullscreen window. The Monitor stays available for
+`start` or `load` and `resume`. Press **Ctrl+Alt+I** in the guest view to switch
 between Console and Window. The choice lasts until SoftPC exits, including
 across guest resets and snapshot loads. Graphics always use a window.
 In Console mode, text returns to the Console when graphics end.

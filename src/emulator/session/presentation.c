@@ -15,7 +15,12 @@ typedef struct emulator_presentation_input_context {
 struct emulator_presentation {
     emulator_control control;
     kvm_session *kvm;
-    emulator_presentation_options options;
+    void *event_context;
+    emulator_presentation_event_sink event_sink;
+    const char *running_window_title;
+    const char *paused_window_title;
+    const char *graphics_console_status_text;
+    kvm_publisher *publisher;
     lib_atomic_u32 run_generation;
     lib_bool console_status_delivered;
     emulator_presentation_input_context window_input;
@@ -24,7 +29,7 @@ struct emulator_presentation {
 
 static lib_bool emulator_presentation_emit(emulator_presentation *ui, const emulator_presentation_event *event)
 {
-    return ui->options.event_sink(ui->options.event_context, event);
+    return ui->event_sink(ui->event_context, event);
 }
 
 static void emulator_presentation_delivery_failed(void *opaque, lib_u64 source_identity,
@@ -96,17 +101,17 @@ static lib_status emulator_presentation_emit_broker(emulator_presentation *ui, l
 
 static const char *emulator_presentation_title(const emulator_presentation *ui, emulator_session_machine_state state)
 {
-    return state == EMULATOR_SESSION_MACHINE_PAUSED ? ui->options.paused_window_title :
-        ui->options.running_window_title;
+    return state == EMULATOR_SESSION_MACHINE_PAUSED ? ui->paused_window_title :
+        ui->running_window_title;
 }
 
-static kvm_component_options emulator_presentation_component_options(emulator_presentation_input_context *input)
+static kvm_component_options emulator_presentation_component_options(
+    emulator_presentation_input_context *input, const kvm_hotkey_registry *hotkeys)
 {
-    emulator_presentation *ui = input->ui;
     return (kvm_component_options){
         .input_sink = emulator_presentation_input, .input_context = input,
-        .failure_sink = emulator_presentation_delivery_failed, .failure_context = ui,
-        .hotkeys = ui->options.hotkeys
+        .failure_sink = emulator_presentation_delivery_failed, .failure_context = input->ui,
+        .hotkeys = *hotkeys
     };
 }
 
@@ -130,12 +135,19 @@ lib_status emulator_presentation_create(const emulator_presentation_options *opt
     ui->window_input.ui = ui;
     ui->console_input.ui = ui;
     ui->console_input.vm_console = LIB_TRUE;
-    ui->options = *options;
+    ui->event_context = options->event_context;
+    ui->event_sink = options->event_sink;
+    ui->running_window_title = options->running_window_title;
+    ui->paused_window_title = options->paused_window_title;
+    ui->graphics_console_status_text = options->graphics_console_status_text;
+    ui->publisher = options->publisher;
     const kvm_session_options settings = {
-        .window_input = emulator_presentation_component_options(&ui->window_input),
-        .console_input = emulator_presentation_component_options(&ui->console_input),
+        .window_input = emulator_presentation_component_options(&ui->window_input, &options->hotkeys),
+        .console_input = emulator_presentation_component_options(&ui->console_input, &options->hotkeys),
         .keep_mouse_capture_on_unfocus = options->keep_mouse_capture_on_unfocus,
-        .content_policy = options->content_policy
+        .content_policy = options->content_policy,
+        .display = options->display,
+        .full_screen = options->full_screen
     };
     status = kvm_session_create(&settings, &ui->kvm);
     if (status == LIB_STATUS_OK) {
@@ -228,7 +240,7 @@ lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_s
 lib_status emulator_presentation_produce_console_status(void *context, kvm_console_text_frame *frame)
 {
     const emulator_presentation *ui = context;
-    const char *text = ui->options.graphics_console_status_text;
+    const char *text = ui->graphics_console_status_text;
     lib_size index;
     lib_size row = 0u, column = 0u;
     lib_status status = kvm_console_frame_prepare(frame, 80u, 25u, 80u);
@@ -259,7 +271,7 @@ lib_status emulator_presentation_produce_console_status(void *context, kvm_conso
 lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run_generation,
     lib_u32 *out_sequence, lib_bool *out_graphics)
 {
-    return kvm_publisher_read_presentation(ui->options.publisher, run_generation,
+    return kvm_publisher_read_presentation(ui->publisher, run_generation,
         out_sequence, out_graphics);
 }
 
@@ -269,7 +281,7 @@ lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bo
 {
     lib_status status;
     lib_bool show_status;
-    if (ui == LIB_NULL || ui->options.publisher == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (ui == LIB_NULL || ui->publisher == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (graphics && vm_console_current && !console_status_surface) return LIB_STATUS_UNSUPPORTED;
     show_status = graphics && console_status_surface;
     status = kvm_session_publish_frame(ui->kvm, sequence, window_actual,

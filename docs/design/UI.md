@@ -283,7 +283,11 @@ host query is unavailable. No content, mode or login heuristics apply.
 ## KVM Component And Console Product Policy
 
 KVM Session copies display and fullscreen preferences independently.
-Zero-initialized options select Console and windowed mode. Ctrl+Alt+I in either KVM
+Zero-initialized options select Console and windowed mode.
+SoftPC maps `initial_full_screen=1` to Window plus fullscreen at creation.
+Zero or omission keeps the defaults. Only single digits 0 and 1 are valid.
+The Monitor stays available before the first run. Presentation creation
+receives startup values once and retains no separate display preference. Ctrl+Alt+I in either KVM
 component toggles its selection on release of I. The KVM matcher consumes
 repeats before Session processes the queued identifier. Session asks KVM to
 toggle, then reconciles the resulting plan through existing broker and component

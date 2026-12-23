@@ -92,7 +92,13 @@ static struct kvm_console console_fake;
 static struct console_broker broker_fake;
 
 lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out)
-{ window_fake.options = *options; *out = &window_fake; return LIB_STATUS_OK; }
+{
+    kvm_input_event event = { .type = KVM_EVENT_KEY, .source_identity = 17u };
+    window_fake.options = *options;
+    lib_test_assert(options->component.input_sink(options->component.input_context, &event));
+    *out = &window_fake;
+    return LIB_STATUS_OK;
+}
 lib_status kvm_window_destroy(kvm_window *window)
 {
     if (!window) return LIB_STATUS_OK;
@@ -562,6 +568,22 @@ int main(void)
     lib_test_assert(emulator_presentation_destroy(ui) == LIB_STATUS_OK);
     for (lib_u32 failure = 1u; failure <= 3u; ++failure)
         for (lib_i32 raw = 0; raw <= 1; ++raw) check_destroy(&options, failure, raw);
+    options.display = KVM_SESSION_WINDOW;
+    options.full_screen = LIB_TRUE;
+    lib_test_assert(emulator_presentation_create(&options, &ui) == LIB_STATUS_OK);
+    lib_test_assert(*kvm_session_get_selection(ui->kvm) == KVM_SESSION_WINDOW);
+    emulator_presentation_set_run_generation(ui, 11u);
+    lib_u32 prior = received, destroyed = window_destroys;
+    capture_event = LIB_TRUE;
+    control_status = LIB_STATUS_IO_ERROR;
+    last_fullscreen = LIB_FALSE;
+    lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW,
+        EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(last_fullscreen && received == prior + 1u &&
+        captured_event.kind == EMULATOR_PRESENTATION_EVENT_KVM_INPUT &&
+        captured_event.run_generation == 11u && captured_event.value.kvm.source_identity == 17u);
+    control_status = LIB_STATUS_OK;
+    lib_test_assert(emulator_presentation_destroy(ui) == LIB_STATUS_OK && window_destroys == destroyed + 1u);
     lib_test_assert(emulator_presentation_destroy(LIB_NULL) == LIB_STATUS_OK);
     kvm_publisher_dispose(&publisher);
     kvm_window_frame_release(&frame);

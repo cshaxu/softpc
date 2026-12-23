@@ -12,10 +12,11 @@ typedef struct app_startup_config {
     char serial_output_path[SOFTPC_CONFIG_PATH_MAX];
     char printer_output_path[SOFTPC_CONFIG_PATH_MAX];
     lib_u32 memory_bytes;
-    int console_control;
+    lib_bool console_control;
     lib_storage_medium_mode floppy_mode;
     lib_storage_medium_mode hard_disk_mode;
     lib_u8 sb_resources;
+    lib_bool initial_full_screen;
 } app_startup_config;
 
 lib_status app_startup_compose_ui(const app_startup_config *config,
