@@ -253,3 +253,20 @@ The Window root owns the transition predicate and the fullscreen overrides for a
 The original capture fixture failed on ack.captured after thaw. The extended fixture passes for both scaling policies and both initial freeze states, including freeze release, thaw capture, cursor and clip, manual release with repeated controls, windowed thaw and failed fullscreen entry. Native refusal does not cause retries. Review against 67ea3422 found unchanged file boundaries, 20 Window C/header files (+17 lines, estimated aggregate complexity 736 to 741, peak 30), 12 test files (+10 lines, 772 to 774, peak 38). Private root policies keep the same division of labor for either platform. No Linux implementation added. Reused the existing contract fixture and one full Lib-outward run after the targeted negative and positive checks.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.702, 'build': 7.266, 'rebuild': 2.03, 'publish': 1.373, 'tests': 28.159}. SHA-256 b1ef192849d3c78eda036b8a047b25658192377cff5192dcdab9d5298ce2b15d.
+
+## Platform ownership extension
+
+P10 establishes a two-way gate. P11 reviews Types, Base and Storage.
+P12 and P13 cover MIDI and PCM, P14 and P15 Broker and VM Console,
+P16 and P17 Window control and presentation, P18 independent qualification.
+Keep native resources, ABI conversion and required native ordering local.
+Own decisions, portable state and protocols once per service. Test both
+directions in the standalone Lib layout verifier as each provider moves.
+Baseline 09eefa45 has 35 Win32 and 18 Linux C/H files (4320 and 753 lines).
+Linux is scanned as source only. No new Linux capability is requested.
+
+## P10 — Enforce platform ownership in the shared Lib verifier
+
+The standalone layout scan reuses existing owner resolution and C tokens. It rejects native vocabulary in portable code, mixed OS aliases and native references to service-only protocol families. A previous positive fixture using a Win32 handle in Base common code is now negative. Both hosts have policy probes, with comment and string controls. No runtime code, new execution path, platform implementation or binary dependency. Reused the existing test to avoid extra verifier launches. The marker list is tightened with each provider. It cannot infer arbitrary semantic equivalence.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 2.059, 'build': 2.56, 'rebuild': 2.276, 'publish': 1.447, 'tests': 29.489}. SHA-256 4a3d8a3f560638e20bbab54fa117f0c52ea797723ba40d30977ecf0728502c52.

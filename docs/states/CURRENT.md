@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S64 P1–P8 accepted. P9 awaits owner acceptance. Shared components are frozen again.
+T106 remains open. S64 P1–P8 accepted. P9 delivered. P10–P18 admitted for Lib platform ownership. Only the affected Lib providers and their consumers are open for this work.
 
 ## M9 T106 S64 Packet
 
@@ -14,15 +14,15 @@ T106 remains open. S64 P1–P8 accepted. P9 awaits owner acceptance. Shared comp
 | Non-goals | No XP edits, external repository changes, guest media changes or unrelated redesign. |
 | Reference Baseline | SoftPC 61ff3c96, NXVM f1e2666f5, NTVDM64 286cff4621. Compare working source only. |
 | Candidate Proposal | [KVM contracts and ownership](../proposals/kvm-contracts.md) |
-| Files And ABI Surface | Lib KVM contracts and workers, Emulator publication and consumers, impacted outer callers, verification and documentation. |
+| Files And ABI Surface | Lib platform providers, KVM contracts and workers, Emulator publication and consumers, impacted outer callers, verification and documentation. |
 | Applicable Rules | Execution, documentation, architecture, coding, UI and shared ownership. |
 | Verification | Full cached Lib outward delivery, dual publication, unit and integration, standalone shared check, isolated performance experiments. |
 | Expected Markers | Source and test counts, real peers, responsibility split, migration order, risks and controls. |
 | Asset Needs | build/s64 and delivery run directories, 3 GiB, ten minutes per job, investigate after two minutes without progress. Preserve INIs and media. |
 | Reporting Requirements | Eight review areas, alternatives, limitations and recommended next decisions. |
 | Stop Conditions | No assumption of one active reader, no producer-dependent KVM, no unapproved implementation. |
-| Exit Criteria | Complete P2–P7 with evidence and eight-area review for owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S63，准入T106 S64，采用多agent并行联合深度审计KVM Base、KVM Console、KVM Window，从第一性原理重新审视架构、职责划分及上下游接口契约，核实三仓实际消费者，严格按照八项质量规范，特别注意统一性、对称性及防御性编程。先给我完整的审计报告和整改建议，暂不实施。注意了：“真正值得优先解决的是 Machine 对 kvm-window 和 kvm-console 的直接依赖，这可能是进一步消除重复代码、内存和计算的架构突破口”。目前machine对 kvm-base, kvm-window, kvm-console的依赖，我认为，我们应该拆分，这样emulator/machine只需要依赖 kvm-types。我们可以有 kvm-types, kvm-base, kvm-window, kvm-console四个子组件，然后让emulator不要依赖于kvm的实现部分，wdyt 好 按你说的来 自行设定目标 多agent并行实施。P9 从任何其他状态，切换到 全屏且解冻，那么就自动捕获鼠标。冻结或非全屏不自动捕获。这个捕获逻辑应该在 kvm-window，不可以在kvm-window/win32里！ |
+| Exit Criteria | Complete P2–P18 with evidence and eight-area review for owner acceptance. |
+| Original Owner Request | 好，验收通过，收口S63，准入T106 S64，采用多agent并行联合深度审计KVM Base、KVM Console、KVM Window，从第一性原理重新审视架构、职责划分及上下游接口契约，核实三仓实际消费者，严格按照八项质量规范，特别注意统一性、对称性及防御性编程。先给我完整的审计报告和整改建议，暂不实施。注意了：“真正值得优先解决的是 Machine 对 kvm-window 和 kvm-console 的直接依赖，这可能是进一步消除重复代码、内存和计算的架构突破口”。目前machine对 kvm-base, kvm-window, kvm-console的依赖，我认为，我们应该拆分，这样emulator/machine只需要依赖 kvm-types。我们可以有 kvm-types, kvm-base, kvm-window, kvm-console四个子组件，然后让emulator不要依赖于kvm的实现部分，wdyt 好 按你说的来 自行设定目标 多agent并行实施。P9 从任何其他状态，切换到 全屏且解冻，那么就自动捕获鼠标。冻结或非全屏不自动捕获。这个捕获逻辑应该在 kvm-window，不可以在kvm-window/win32里！好，批准S64追加P10至P18，依次实施。公共Lib仅限本次整改解冻，允许同步整改受影响的外层消费者。采用多agent并行预研，严格落实八项质量规范，平台层只提供操作系统基础能力，业务逻辑统一归属子组件root。Linux暂不新增实现或编译，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。关键是还要有programmatic门禁 防止此类现象再次发生 |
 | Similar-Issue Sweep | Include non-Emulator publishers, observers, raw commits, callback order, private helpers, lifecycle, redraw and frame release. |
 
 ## Current Technical Baseline

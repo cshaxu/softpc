@@ -5,6 +5,7 @@ cmake_policy(SET CMP0057 NEW)
 include("${CMAKE_CURRENT_LIST_DIR}/verify_component_dependencies.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/verify_vocabulary.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/verify_includes.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/verify_platform.cmake")
 
 file(GLOB_RECURSE types_files RELATIVE "${LIBRARY_ROOT}/types"
     "${LIBRARY_ROOT}/types/*")
@@ -144,6 +145,7 @@ foreach(path IN LISTS library_sources)
             body MATCHES "(lib_c_fopen|lib_win32_create_file_a)[ \t\r\n]*\\("))
             shared_reject("Narrow native path bypasses UTF-8 contract: ${path}")
         endif()
+        check_platform_owner("${path}" "${local_source}" "${tokens}")
         check_types_aliases("${path}" "${body}" "${external_pattern}|KVM_WIN32_KEY_[A-Za-z0-9_]+")
         if(body MATCHES "(^|[^A-Za-z0-9_])(${external_families})([^A-Za-z0-9_]|$)" OR
            body MATCHES "(^|[^A-Za-z0-9_])(${external_calls})[ \t\r\n]*\\(")
