@@ -136,3 +136,9 @@ Lib outward, cached pair, both publications and INI checks passed. { checks: 20,
 Reader, writer and medium release through owner slots. Retain the null address error, accept empty owners and clear on failed close. Remove four outward guards and two manual clears. Read outputs follow extents. External callback ABI unchanged. Update x86-debug, SoftPC callers, injected signatures, tests and manifests. Production net -1 line, two new empty-slot branches replace four consumer conditions. Tests net +2, including failure followed by empty close and checking no duplicate release. No throughput claim. NXVM import must pass owner addresses to both closes and swap the last two read arguments in production and tests.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 193, integration: 19 } passed. Stage seconds {'configure': 2.328, 'build': 46.82, 'rebuild': 2.52, 'publish': 1.502, 'tests': 33.017}. SHA-256 08f7c2fe239c0f229cb30aa4782cb4b5c439af64398ba62b96c004608a230678.
+
+## P4 — Size a freshly opened file without saving its initial position
+
+Inline the only private sizing operation into open_sized. Remove one tell, one private function and its declaration. File production -11 lines. Three seek/tell failure positions retain output sentinel checks. A 4 GiB + 7 size must exceed 23 before narrowing. Both platform tests verify absolute offset and end directly. Caller retains closing duty even on a failed limit. The two typed shells each release their own allocation, sharing CRT close. Avoid a generic allocator callback, casting owner slots or assuming an embedded file owns heap storage. No guest speed claim.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 193, integration: 19 } passed. Stage seconds {'configure': 1.557, 'build': 6.682, 'rebuild': 1.93, 'publish': 1.273, 'tests': 28.788}. SHA-256 3b501caa6f9e96cfa7486bef4c796164dad31678661176a7589732a489904fda.

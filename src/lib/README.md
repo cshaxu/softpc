@@ -92,9 +92,10 @@ lifecycle controller, or public unified presenter API.
   Errors after confirmed exit still stop replacement, but cannot block safe
   cleanup. Every normal broker destroy return consumes its object and reports
   the first cleanup error after releasing independent resources.
-- `storage` provides file and byte-medium primitives. Medium and writer own
-  embedded file storage; owned-byte reads use a stack file. Closing consumes
-  the stream, not its enclosing allocation; failed opens leave it empty.
+- `storage` provides file and byte-medium primitives. Medium, reader and writer
+  embed a private file. Owned-byte reads use a stack file. Private close
+  consumes only the stream. Public close and destroy consume the whole
+  object and clear its owner even on failure. Failed opens leave no object.
   File paths and Base executable directories use UTF-8, not a host code page.
   Windows converts paths at its native boundary; POSIX names with non-UTF-8
   bytes are outside the contract. File contents remain arbitrary bytes.

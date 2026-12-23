@@ -46,27 +46,16 @@ lib_status lib_storage_file_seek_absolute(const lib_storage_file *file,
 { return offset < 0 ? LIB_STATUS_INVALID_ARGUMENT :
     storage_file_platform_seek(file, offset, LIB_SEEK_SET); }
 
-lib_status lib_storage_file_byte_count(lib_storage_file *file,
-    lib_i64 *out_byte_count)
-{
-    lib_i64 offset, length;
-    offset = storage_file_platform_tell(file);
-    if (offset < 0 || storage_file_platform_seek(file, 0, LIB_SEEK_END) != LIB_STATUS_OK)
-        return LIB_STATUS_IO_ERROR;
-    length = storage_file_platform_tell(file);
-    if (length < 0 || storage_file_platform_seek(file, offset, LIB_SEEK_SET) != LIB_STATUS_OK)
-        return LIB_STATUS_IO_ERROR;
-    *out_byte_count = length;
-    return LIB_STATUS_OK;
-}
-
 lib_status lib_storage_file_open_sized(const char *path, lib_bool readwrite,
     lib_size maximum, lib_storage_file *out_file, lib_size *out_byte_count)
 {
-    lib_i64 length;
     lib_status status = storage_file_platform_open(path, readwrite, out_file);
-    if (status == LIB_STATUS_OK) status = lib_storage_file_byte_count(out_file, &length);
     if (status != LIB_STATUS_OK) return status;
+    if (storage_file_platform_seek(out_file, 0, LIB_SEEK_END) != LIB_STATUS_OK)
+        return LIB_STATUS_IO_ERROR;
+    lib_i64 length = storage_file_platform_tell(out_file);
+    if (length < 0 || storage_file_platform_seek(out_file, 0, LIB_SEEK_SET) != LIB_STATUS_OK)
+        return LIB_STATUS_IO_ERROR;
     if ((lib_u64)length > maximum) return LIB_STATUS_LIMIT_EXCEEDED;
     *out_byte_count = (lib_size)length;
     return LIB_STATUS_OK;

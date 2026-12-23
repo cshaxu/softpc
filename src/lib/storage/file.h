@@ -32,8 +32,6 @@ lib_status lib_storage_file_seek_absolute(const lib_storage_file *file,
 /* The owner closes the file even if sizing or the limit check fails. */
 lib_status lib_storage_file_open_sized(const char *path, lib_bool readwrite,
     lib_size maximum, lib_storage_file *out_file, lib_size *out_byte_count);
-lib_status lib_storage_file_byte_count(lib_storage_file *file,
-    lib_i64 *out_byte_count);
 lib_status lib_storage_file_close(lib_storage_file *file);
 
 #endif
