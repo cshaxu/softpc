@@ -28,7 +28,9 @@ typedef enum lib_console_event_kind {
     /* New binding input begins after this synchronous callback returns.
      * Clear local input state only: no output, broker reentry or destruction.
      * This is not activation success or permanent source retirement. */
-    LIB_CONSOLE_EVENT_INPUT_RESET
+    LIB_CONSOLE_EVENT_INPUT_RESET,
+    /* Host output changed. Schedule a repaint without resetting input. */
+    LIB_CONSOLE_EVENT_REDRAW
 } lib_console_event_kind;
 
 typedef struct lib_console_raw_mouse {

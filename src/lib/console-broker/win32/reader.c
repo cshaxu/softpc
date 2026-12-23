@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/process_interface.h"
 #include "lib/console-broker/win32/backend.h"
@@ -125,6 +126,9 @@ static void console_broker_read_raw(console_broker_backend *backend)
                 &record.Event.KeyEvent) != LIB_STATUS_OK) break;
         if (record.EventType == LIB_WIN32_MOUSE_EVENT && console_broker_emit_mouse(backend,
                 &record.Event.MouseEvent) != LIB_STATUS_OK) break;
+        if (record.EventType == LIB_WIN32_WINDOW_BUFFER_SIZE_EVENT &&
+            !lib_atomic_i32_exchange_explicit(&backend->redraw_pending, 1, LIB_MEMORY_ORDER_RELAXED))
+            console_broker_redraw(backend->console, backend->generation);
         if (record.EventType == LIB_WIN32_FOCUS_EVENT &&
             !record.Event.FocusEvent.bSetFocus &&
             console_broker_emit_input_reset(backend) != LIB_STATUS_OK) break;

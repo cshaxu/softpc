@@ -224,6 +224,7 @@ static void check_io_failure(lib_i32 reader, lib_status output_status)
 }
 
 static lib_u32 frame_writes;
+static const lib_console_event redraw = { .kind=LIB_CONSOLE_EVENT_REDRAW, .binding_generation=1 };
 static char last_frame_text;
 static lib_i32 stop_after_publication;
 static kvm_console *publishing_console;
@@ -238,6 +239,8 @@ static lib_status activation_frame(void *opaque,
     if (frame->cells[0].character=='A') {
         next_frame.base.cells[0].glyph_index='B';
         lib_test_assert(test_console_frame(publishing_console, frames,&next_frame)==0);
+        /* A redraw while A is processing must never replace the pending B. */
+        lib_test_assert(lib_console_deliver_event(source,&redraw)==0);
         if (stop_after_publication) {
             lib_console_event activation={0};
             activation.kind=LIB_CONSOLE_EVENT_ACTIVATED;
@@ -245,6 +248,7 @@ static lib_status activation_frame(void *opaque,
             lib_test_assert(kvm_component_request_stop(&publishing_console->base)==0);
             lib_test_assert(lib_console_deliver_event(kvm_console_get_console(publishing_console),
                 &activation)==0);
+            lib_test_assert(lib_console_deliver_event(source,&redraw)==0);
         }
     }
     return write_result;
@@ -269,7 +273,8 @@ static void check_activation_frame(void)
     lib_console_set_output_binding(logical, &output);
     activated.kind=LIB_CONSOLE_EVENT_ACTIVATED; activated.binding_generation=1;
     lib_test_assert(lib_console_deliver_event(logical,&activated)==0); idle_frame();
-    lib_test_assert(frame_writes==0); /* Empty activation never invents output. */
+    lib_test_assert(lib_console_deliver_event(logical,&redraw)==0); idle_frame();
+    lib_test_assert(frame_writes==0); /* Neither event invents an empty frame. */
     lib_test_assert(kvm_console_frame_prepare(&next_frame, 80u, 25u, 80u) == LIB_STATUS_OK);
     for (lib_u32 i=0;i<256;++i) {
         next_frame.characters->primary[i]=(lib_u16)i;
@@ -316,16 +321,22 @@ static void check_activation_frame(void)
     lib_test_assert(frame_writes==2 && last_frame_text=='X' && kvm_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
     lib_test_assert(lib_console_deliver_event(logical,&activated)==0); idle_frame();
     lib_test_assert(frame_writes==3 && last_frame_text=='X');
+    lib_console_set_generation(logical,2);
+    lib_test_assert(lib_console_deliver_event(logical,&redraw)==0);
+    lib_test_assert(base_sync_event_wait(c->base.mailboxes.wake,0)==BASE_SYNC_WAIT_TIMED_OUT);
+    lib_console_set_generation(logical,1);
+    lib_test_assert(lib_console_deliver_event(logical,&redraw)==0); idle_frame();
+    lib_test_assert(frame_writes==4 && last_frame_text=='X');
     publishing_console=c; next_frame.base.cells[0].glyph_index='A';
     lib_test_assert(test_console_frame(c, frames,&next_frame)==0);
     idle_frame(); idle_frame();
-    lib_test_assert(frame_writes==5 && last_frame_text=='B' && kvm_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
+    lib_test_assert(frame_writes==6 && last_frame_text=='B' && kvm_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
     next_frame.base.cells[0].glyph_index='A'; stop_after_publication=1;
     lib_test_assert(test_console_frame(c, frames,&next_frame)==0);
     lib_test_assert(lib_win32_wait_for_single_object(probe.retired,5000)==LIB_WIN32_WAIT_OBJECT_0);
     lib_test_assert(test_console_frame(c, frames,&next_frame)==LIB_STATUS_INVALID_STATE);
     lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_OK);
-    lib_test_assert(probe.event_count==1 && probe.failures==0 && frame_writes==6);
+    lib_test_assert(probe.event_count==1 && probe.failures==0 && frame_writes==7);
     lib_win32_close_handle(probe.retired); lib_win32_close_handle(frame_idle); frame_idle=LIB_NULL;
     kvm_console_frame_release(&next_frame);
 }

@@ -62,7 +62,7 @@ application callbacks. Every normal destroy return consumes the component;
 post-join cleanup errors are reported without retaining a recovery object.
 The worker draws a pending exchange frame, or does nothing if empty. An unbound
 logical Console accepts output without native drawing; successful consumption
-retains that frame. Activation redraws through the same output path even when
+retains that frame. Activation and host resize redraw through the same output path even when
 the producer has not published another frame. Invalidation prevents stale redraw.
 Accepted barriers consume pending frames before normal retirement. There is no separate activation
 renderer or polling retry.

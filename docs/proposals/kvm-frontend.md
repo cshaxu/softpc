@@ -1083,3 +1083,36 @@ Independent four-directory Windows run 90/90 in 38.57 s. Global 243/243
 2.527/57.371/3.668/2.181/61.946 s. Concurrent experiments make this a
 qualification timing only. No input throughput claim. Both releases
 eb7a8df4cec45f7fd84e9e19a093e399f891c7ab624c33c07852c9dbdcca585b.
+
+### P67
+
+On 383a0bf4 the RAW reader ignored buffer resize. Native backing reuse can
+survive a host content loss with identical logical geometry. The reader
+cannot take the output lock because binding replacement joins it under
+that lock. A per-binding atomic i32 coalesces resize until a valid write
+consumes it before geometry query. The root constructs generation-tagged
+control events at one site. Console redraw follows activation's latest
+frame and notify path. No input reset, guest work, extra queue, new lock,
+timer, buffer or focus call. Both desktop peers can consume this as-is.
+Keep origin-based full backing, scrolled viewport, palette and cursor
+rules. Rejected or ineffective required growth still returns IO_ERROR.
+
+Searched activation, redraw, previous_columns/rows, cells_unchanged and
+all reader controls. Negative probes removing resize detection, cache
+invalidation and redraw reception each failed the matching owner test.
+An attempted direct platform event selection failed the platform gate.
+The final mapping stays at root. The Broker white-box fixture includes
+real input delivery alongside lease logic. Final tests cover generation,
+empty/retired, pending newer, coalesced and unchanged-cursor paths.
+Isolated Windows Console used a single 80x25 publication, overwrote
+cell zero before five actual backing resizes (120x31/32), read back A
+each time and retained a manually overwritten sentinel for 500 ms when
+idle. No live Windows Terminal claim.
+
+Production +38/-12 across 11 C/H files, tests +42/-6 across four.
+Lib/KVM net +25/+1 lines and function CC +6/+1 (peaks 20/26).
+Tests +25/+11 lines, CC +5/+1 (peaks 33/35). No new package edges.
+Reused four-directory fixture cache. Independent 90/90 in 24.76 s,
+global 243/243 (20 checks, 203 units, 20 integrations), stages
+1.648/15.557/2.053/1.474/43.197 s. Both x86 publications
+f93c40a1a76e2b213e92085a4d4ff336c8980b3579e127364228046753541d66.
