@@ -58,3 +58,15 @@ before qualification. Rebuild affected peers together.
 
 Full run-21414-2441, 20 checks + 203 unit + 20 integration, 243/243.
 configure 2.031 s, build 2.5 s, rebuild 2.245 s, publish 1.623 s, tests 36.294 s.
+
+## P2 Data ownership
+
+The stream alone owns PCM worker, queue and control state. Neither platform
+consumes these fields. The private platform contract now sees an incomplete
+type. The layout gate rejects a leaked definition. White-box tests explicitly
+own their synchronization includes and define task setup after the actual
+stream definition. Lib documentation and comments describe local concepts.
+Production C/H -2 lines, tests +5, CC unchanged. No runtime change.
+
+Full run-21914-8547, 20 checks + 203 unit + 20 integration, 243/243.
+configure 1.983 s, build 13.164 s, rebuild 2.714 s, publish 1.806 s, tests 68.415 s.

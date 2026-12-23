@@ -1,5 +1,9 @@
 # Reuse the layout verifier's C tokens and component-relative paths.
 function(check_platform_owner path local_source code)
+    if(path MATCHES "^audio/pcm/" AND NOT path STREQUAL "audio/pcm/stream.c" AND
+       code MATCHES "struct[ \t\r\n]+lib_audio_pcm_stream[ \t\r\n]*[{]")
+        shared_reject("PCM stream state belongs to stream.c: ${path}")
+    endif()
     if(NOT local_source MATCHES "^(win32|linux)/")
         if(code MATCHES "(^|[^a-zA-Z0-9_])(lib_(win32|linux)_|LIB_(WIN32|LINUX)_|_WIN32|__linux__)")
             shared_reject("Native vocabulary in portable Lib code: ${path}")

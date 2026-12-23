@@ -1,6 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/audio/pcm/stream.h"
+#include "lib/base/sync_interface.h"
 #include "../../fixtures/lifetime_interface.h"
 
 struct audio_pcm_stream_platform {
@@ -199,11 +200,7 @@ lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platfor
 }
 
 static lib_status audio_test_task_create(base_sync_task_entry entry,
-    void *context, base_sync_task **out_task)
-{
-    worker_wake = ((lib_audio_pcm_stream *)context)->wake;
-    return base_sync_task_create(entry, context, out_task);
-}
+    void *context, base_sync_task **out_task);
 
 static lib_status audio_test_task_destroy(base_sync_task *task)
 {
@@ -217,6 +214,13 @@ static lib_status audio_test_task_destroy(base_sync_task *task)
 #undef base_sync_event_signal
 #undef base_sync_wait_any
 #undef base_sync_task_create
+
+static lib_status audio_test_task_create(base_sync_task_entry entry,
+    void *context, base_sync_task **out_task)
+{
+    worker_wake = ((lib_audio_pcm_stream *)context)->wake;
+    return base_sync_task_create(entry, context, out_task);
+}
 
 static void check_ring_wrap(void)
 {

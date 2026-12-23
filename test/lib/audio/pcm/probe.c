@@ -1,4 +1,5 @@
 #include "lib/audio/pcm/stream.h"
+#include "lib/base/sync_interface.h"
 #include "lib/types/test_interface.h"
 #include "probe_interface.h"
 

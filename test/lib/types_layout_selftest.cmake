@@ -139,6 +139,12 @@ foreach(owner IN LISTS components)
 endforeach()
 
 set(verifier "${LIBRARY_ROOT}/verify_types_layout.cmake")
+set(state_header "${fixture}/audio/pcm/state.h")
+file(WRITE "${state_header}" "typedef struct lib_audio_pcm_stream lib_audio_pcm_stream;\n")
+check_layout("")
+file(WRITE "${state_header}" "struct lib_audio_pcm_stream\n{ lib_bool active; };\n")
+check_layout("PCM stream state belongs to stream.c")
+file(REMOVE "${state_header}")
 # A nested PCM owner has the same private/platform boundary as flat owners.
 set(pcm_probe "${fixture}/audio/pcm/win32/probe.c")
 file(MAKE_DIRECTORY "${fixture}/audio/pcm/win32")

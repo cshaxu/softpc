@@ -2,6 +2,37 @@
 #include "lib/types/process_interface.h"
 #include "lib/audio/pcm/stream.h"
 #include "lib/types/atomic_interface.h"
+#include "lib/base/sync_interface.h"
+
+enum { AUDIO_PCM_STREAM_QUEUE_CAPACITY = 4096u };
+
+typedef enum audio_pcm_stream_control {
+    AUDIO_PCM_STREAM_CONTROL_NONE,
+    AUDIO_PCM_STREAM_CONTROL_CLEAR,
+    AUDIO_PCM_STREAM_CONTROL_GAIN,
+    AUDIO_PCM_STREAM_CONTROL_FLUSH
+} audio_pcm_stream_control;
+
+struct lib_audio_pcm_stream {
+    audio_pcm_stream_platform *platform;
+    base_sync_mutex *lock;
+    base_sync_event *wake;
+    base_sync_event *space;
+    base_sync_event *control_done;
+    base_sync_task *worker;
+    lib_i16 samples[AUDIO_PCM_STREAM_QUEUE_CAPACITY * 2u];
+    lib_audio_pcm_progress progress;
+    lib_audio_pcm_notify notify;
+    void *notify_context;
+    lib_u32 channel_count;
+    audio_pcm_gain gain;
+    audio_pcm_stream_control control;
+    lib_u64 clear_after;
+    lib_u64 discarded;
+    lib_atomic_i32 wait_cancelled;
+    lib_bool active;
+    lib_status failure;
+};
 
 static lib_bool audio_pcm_stream_options_supported(const lib_audio_pcm_stream_options *options)
 {

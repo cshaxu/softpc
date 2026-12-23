@@ -93,7 +93,7 @@ static inline lib_console_cell lib_console_project_cell(lib_u32 scalar,
     return lead;
 }
 
-/* Borrowed until write returns. The KVM producer validates cell values
+/* Borrowed until write returns. The producer validates cell values
  * before publication. Palette entries use 0x00RRGGBB. */
 typedef struct lib_console_text_frame {
     lib_u32 columns;
