@@ -87,7 +87,7 @@ target_sources(kvm-console PRIVATE kvm-console/${lib_platform}/component.c)
 library_root(kvm-console)
 target_link_libraries(kvm-console PUBLIC types base console kvm-base)
 
-add_library(console-broker STATIC console-broker/console.c)
+add_library(console-broker STATIC console-broker/console.c console-broker/input.c)
 if(WIN32)
     target_sources(console-broker PRIVATE console-broker/win32/console.c
         console-broker/win32/reader.c console-broker/win32/output.c)
