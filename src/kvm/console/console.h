@@ -8,7 +8,6 @@
 struct kvm_console {
     kvm_component base;
     lib_console *logical_console;
-    kvm_console_keyboard_delivery keyboard_delivery;
     base_keyboard_decoder keyboard;
     void *worker_state;
     base_sync_event *stop;

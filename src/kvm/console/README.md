@@ -36,10 +36,9 @@ supported Win32 implementation only; the Linux leaf is an intentional
 
 The component root owns event dispatch and the mouse-position baseline.
 The selected platform owns worker startup/join. Broker delivers copied records.
-Console owns the source-local Base decoder. The default normalized mode
-uses KVM Base for text fallback and repeat expansion. RECORD uses the same
-hotkey matcher but delivers the unconsumed source record once, without
-synthesizing keys or text. Its sink must accept KVM_EVENT_KEY_RECORD.
+Console owns the source-local Base decoder. Each unconsumed record produces
+one KEY, including its original fields and any decoded key or scalar.
+The receiver chooses how to use the record. No separate text event follows.
 
 Before a new native input stream starts, the broker synchronously delivers INPUT_RESET.
 The callback clears unfinished UTF-16 before the new reader starts, plus the

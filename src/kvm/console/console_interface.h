@@ -8,17 +8,7 @@
 
 typedef struct kvm_console kvm_console;
 
-typedef enum kvm_console_keyboard_delivery {
-    KVM_CONSOLE_KEYBOARD_NORMALIZED,
-    KVM_CONSOLE_KEYBOARD_RECORD
-} kvm_console_keyboard_delivery;
-
-typedef struct kvm_console_options {
-    kvm_component_options component;
-    /* Default expands repeats and decodes text. RECORD delivers unconsumed
-     * Console edges once, including unmapped UTF-16 units and releases. */
-    kvm_console_keyboard_delivery keyboard_delivery;
-} kvm_console_options;
+typedef kvm_component_options kvm_console_options;
 
 /* On failure *out_console remains NULL. A live worker that cannot be joined is
  * an internal fatal failure: the process exits without returning a half object. */

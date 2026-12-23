@@ -124,14 +124,15 @@ typedef struct lib_key_event {
     lib_u8 flags;
     lib_u8 modifiers;
     lib_bool pressed;
-} lib_key_event;
-
-/* A physical key and a Unicode scalar are alternatives. Zero for both means
- * no delivery. Repeat zero means one and releases occur once. */
-typedef struct lib_key_input {
-    lib_key_event physical;
-    lib_u32 scalar;
+    /* One event per record. Consumers interpret zero repeats as one.
+     * A zero key has no physical identity. A nonzero scalar completes
+     * a character, never an additional event for a physical key. */
     lib_u16 repeat_count;
-} lib_key_input;
+    lib_u16 virtual_key;
+    lib_u16 source_scan_code;
+    lib_u16 utf16;
+    lib_u32 control_state;
+    lib_u32 scalar;
+} lib_key_event;
 
 #endif

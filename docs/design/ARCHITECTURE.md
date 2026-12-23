@@ -415,8 +415,8 @@ Native implementations stay with their service. Types owns the external
 vocabulary needed by matching platforms. Its platform contracts have
 that narrower audience under the same direct include rule. Native input decoding is
 declared by Base's adapter support interface and implemented only by Base;
-callers never reach its platform headers. KVM owns neutral event delivery and
-text synthesis; Window-only message decoding and key-state queries remain in
+callers never reach its platform headers. KVM owns neutral event delivery. Emulator Session owns
+guest character synthesis. Window-only message decoding and key-state queries remain in
 kvm-window. Emulator consumes neutral KVM events, not native records. The
 Base adapter support interface is not an application input API.
 
@@ -576,7 +576,7 @@ SCPW keeps its active flag and the queue supplies the handle on restore.
 ## KVM Input And Shutdown Admission
 
 Window has one final event filter after shared matching. Frozen ordinary
-key/text/mouse is consumed there; local capture/blink guards remain independent.
+key/mouse is consumed there; local capture/blink guards remain independent.
 The existing pending make stores a leaf-supplied ordinary replay permission.
 Window denies it for makes received while frozen; later unfreeze/repeats do
 not upgrade that cached make. This does not alter chord matching or releases,
@@ -634,20 +634,18 @@ PCM failed creation cannot strand an inaccessible worker. Accepted KVM requests 
 asynchronous failure through the existing control-queue sink. No alternate
 event path exists.
 
-Broker preserves each original Console key record without expansion. Both
-KVM leaves own their Base decoder state and use the same normalized delivery
-entry by default. A Console sink opting into record delivery gets one original
-record for each unconsumed key after shared hotkey matching. SoftPC uses
-normalized delivery. Console replacement still isolates native input. Native Window
-translation is requested only for unmapped transitions, so physical input has
-no duplicate character stream. Text synthesis borrows the existing matcher
-ledger and releases only keys it introduces, never separately tracking held
-keys. One source-local held-key ledger owns pending/delivered/consumed
-lifetimes for ordinary keys and modifiers alike. Repeats reuse their state;
-a delivered make cannot retrospectively become a consumed chord.
+Broker keeps the original Console fields intact and isolates replacement
+readers. Both KVM leaves own source-local Base decoder state. One unmatched
+Console record yields one KEY carrying its control state, virtual key,
+native scan, UTF-16 unit, repeat count and edge alongside decoded identity.
+Window requests character translation only for unmapped transitions.
+A source-local matcher replays pending records in order and consumes hotkeys
+before delivery. A delivered make cannot become a consumed chord later.
 
-Native adapters copy repetition metadata without expanding UTF-16 units.
-Base owns complete-character decoding and malformed-prefix recovery. KVM owns
-repetition and TEXT fallback when physical mapping is unavailable. Physical
+Base decodes complete scalars and recovers from malformed prefixes.
+Emulator Session expands guest repeats. For a character-only make it queries
+the Base layout and uses the existing guest held-key ledger to avoid
+releasing real keys. An unmapped scalar stays on KEY with key zero.
+Direct KVM consumers can use the original fields without synthesis. Physical
 identity is PC set-1, with zero indicating unavailable, not a native OS scan
 contract. Console raw events and KVM events share the Lib Types key vocabulary.

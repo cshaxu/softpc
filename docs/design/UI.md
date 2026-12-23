@@ -344,7 +344,7 @@ A handoff releases the previous source’s held buttons once.
 Both mouse sources preserve a host double click on the second press.
 The event retains the complete button mask. Motion, wheel and synthetic
 release never inherit the flag. SoftPC consumes ordinary button states.
-Window is the sole guest-mouse surface. Raw Console keyboard, text and hotkey
+Window is the sole guest-mouse surface. Raw Console keyboard and hotkey
 events continue normally, and raw Console mouse resumes when Window is gone.
 
 ## KVM Components And Registered Hotkeys
@@ -365,7 +365,7 @@ SoftPC creates either component with a copied table of registered host-hotkey
 chords and identifier strings. `kvm-base` provides only generic source-local
 matching. A matched chord is discarded as normal input and produces one copied
 `KVM_EVENT_HOTKEY(identifier)` event at SoftPC's queue entry; KVM Base does not interpret
-the identifier. Unmatched input is emitted as ordinary copied key/text/mouse
+the identifier. Unmatched input is emitted as ordinary copied key/mouse
 events in keyboard order; mouse/close events do not wait behind keyboard prefixes. Matcher state is per component instance: keys
 are not merged across Window and VM Console. A record's modifier snapshot may
 still satisfy a chord without preceding modifier makes in that same instance;
@@ -405,7 +405,7 @@ does not request background input or reacquire a capture taken by the host.
 Freezing a Window is a guest-input boundary, not a registered-hotkey boundary.
 On the actual unfrozen-to-frozen transition it first releases content mouse
 state and emits a source input reset, then begins filtering ordinary
-key/text/mouse output. The Session releases only guest keys it previously
+key/mouse output. The Session releases only guest keys it previously
 recorded from that source; withheld or consumed hotkey prefixes never become
 synthetic guest breaks. New frozen key transitions still pass through the
 source-local matcher, so a matched `KVM_EVENT_HOTKEY` reaches SoftPC, while ordinary
@@ -417,7 +417,7 @@ queue. Thus pause-toggle may request resume, while CAD/CAT cannot inject guest
 keys into a paused VM.
 
 Every user input produced by either KVM component is a copied `kvm_input_event`:
-ordinary key/text/mouse input and registered-hotkey input are variants of that
+ordinary key/mouse input and registered-hotkey input are variants of that
 one KVM event family. `kvm-base` provides its single construction path and each
 such value carries its originating Window or VM-Console component handle for
 lifetime tracing; SoftPC does not assign product semantics by source. A cooked

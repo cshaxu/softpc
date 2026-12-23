@@ -5,12 +5,12 @@
 static lib_bool restore_input(void *context, const kvm_input_event *event)
 {
     lib_u32 *count = context;
-    if (event->type == KVM_EVENT_KEY_RECORD) {
-        lib_test_assert(*count < 2 && event->data.record.repeat_count == 3 &&
-            event->data.record.utf16 == (*count ? 0x3000 : 0x20));
+    if (event->type == KVM_EVENT_KEY) {
+        lib_test_assert(*count < 2 && event->data.key.repeat_count == 3 &&
+            event->data.key.key == ' ' && !event->data.key.scalar &&
+            event->data.key.utf16 == (*count ? 0x3000 : 0x20));
         ++*count;
     }
-    lib_test_assert(event->type != KVM_EVENT_KEY && event->type != KVM_EVENT_TEXT);
     return LIB_TRUE;
 }
 
@@ -24,8 +24,7 @@ int main(void)
     kvm_frame_exchange *frames;
     lib_u32 records = 0;
     kvm_console_options options = {
-        .component = { .input_sink = restore_input, .input_context = &records, .failure_sink = restore_failure },
-        .keyboard_delivery = KVM_CONSOLE_KEYBOARD_RECORD
+        .input_sink = restore_input, .input_context = &records, .failure_sink = restore_failure
     };
     test_display_setup();
     lib_test_assert(lib_console_create(&cooked) == LIB_STATUS_OK);

@@ -9,10 +9,9 @@
 
 /* Product-neutral input emitted by the presentation library. Keys and PC
  * set-1 scan identities follow types/input_interface.h, not native OS encodings.
- * Text is a Unicode scalar not represented by a physical transition. */
+ * A character without a physical key has key == 0. See lib_key_event. */
 typedef enum kvm_event_type {
     KVM_EVENT_KEY,
-    KVM_EVENT_TEXT,
     KVM_EVENT_MOUSE,
     KVM_EVENT_HOTKEY,
     KVM_EVENT_WINDOW_CLOSE,
@@ -24,9 +23,7 @@ typedef enum kvm_event_type {
      * lifetime fact; the application clears pressed state by source_identity. */
     KVM_EVENT_SOURCE_RETIRED,
     KVM_EVENT_ACK,
-    KVM_EVENT_WINDOW_VIEWPORT_CHANGED,
-    /* Console record delivery only. Match on key, forward record unchanged. */
-    KVM_EVENT_KEY_RECORD
+    KVM_EVENT_WINDOW_VIEWPORT_CHANGED
 } kvm_event_type;
 
 typedef enum kvm_session_selection {
@@ -57,13 +54,7 @@ typedef struct kvm_input_event {
         struct {
             lib_status status;
         } ack;
-        struct {
-            lib_key_event key;
-            lib_key_record record;
-        };
-        struct {
-            lib_u32 scalar;
-        } text;
+        lib_key_event key;
         struct {
             lib_i32 delta_x;
             lib_i32 delta_y;

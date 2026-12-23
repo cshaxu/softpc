@@ -1382,3 +1382,94 @@ and native audio). Configure 1.893 s, cached build 2.647 s, timestamp
 rebuild 2.398 s, dual publish 1.674 s, tests 36.265 s. Both EXEs SHA-256
 2934e907486e8438a1c45137ec395c75d37693d6fd987ac702cf3cd55793d974.
 INI and guest media unchanged. Shared owners refrozen pending acceptance.
+
+### P83–P89 unified key delivery
+
+Owner approved one migration from feb62a2c. P83 peer consumer audit,
+P84 Lib contract, P85 KVM leaves, P86 matching, P87 consumers, P88
+isolated validation before import, P89 full delivery. Shared edits limited
+to this migration, peers read-only. Ledger: Console and Window, physical
+and character input, six Console fields, match and replay, repeats, reset,
+source retirement, freeze and product projection. Require a test witness
+or preserved owner for each, no obsolete event or delivery selection and
+successful standalone and repository qualification.
+
+### P89 quality audit
+
+P83 checked SoftPC feb62a2c, NXVM (final read ca966cea5b) and NTVDM64
+0d7b5ccd0b. Peers were read-only. P84 retains intact Broker records and
+projects both source and decoded fields in Lib. P85 removes the delivery
+selector and TEXT and KEY_RECORD events. P86 keeps physical hotkey matching
+and prefix replay in KVM. P87 projects guest repeats and character chords
+in Emulator Session. Only the receiver chooses an interpretation. No
+clipboard reader, product selection or cross-Console forwarding was added.
+
+Consumer notes for an atomic shared import and rebuild:
+
+- SoftPC machine/input.c requires a physical mapping. The two package
+  tests inject ver and cls with no VK or scan for letters. This proves
+  an existing input contract, not that any particular clipboard or IME
+  generates those records. Window translates unmapped transitions only.
+- NXVM app-mynes/machine/driver.c and affected controller and linear input
+  tests should use a pressed KEY with zero key and nonzero scalar for the
+  character tap. Preserve ordinary make/break for physical bindings.
+- NTVDM64 ntcon-exe/window_keyboard.c and frontend_window_keyboard_test.c
+  should consume scalar-only Window keys once, and use virtual_key,
+  source_scan_code, utf16, control_state, repeat_count and pressed for
+  Console records before guest projection. Keep its own delivery and buffer
+  ownership. Neither peer was built or run here.
+
+P88 qualified the ten standalone directories before import. First builds
+caught a missing layout declaration and a test-only space constant. The
+Window admission assertion missed the reset on entry to freeze. A make
+before freezing is discarded, a frozen prefix keeps denied replay across
+unfreeze even on repeat. Both directions and all three flush causes pass.
+The first full run passed 242/243. The naming gate rejected the scan
+field prefix. Renamed to source_scan_code with the rule unchanged and
+repeated isolated verification (136/136, 36.59 s) before final import.
+
+1. Performance. x86 GCC -O2 QPC, three ABBA rounds, 500000 Space down/up
+   pairs through Console decode, delivery and matching to a counting sink.
+   Single repeat ms before 51.03/58.04/59.07/53.87/51.16/61.29, after
+   43.89/52.56/51.72/45.37/49.71/46.50. Repeat 32 before
+   414.69/388.65/430.65/353.83/374.71/395.36, after
+   42.77/46.28/45.74/47.12/49.95/45.82. Both represent 16.5M guest
+   edges at 32, with 1M KVM callbacks after. Excludes Session expansion,
+   guest execution and actual paste. Key payload 12 to 28 B, KVM event
+   unchanged at 80 B. Separate executable for each implementation.
+2. Complexity. Same lexical branch estimate over affected four source
+   roots 3317 to 3294, peak 33 unchanged. KVM -41, Base -1, Emulator
+   +19, x86-ibmpc unchanged. Test CC 3656 to 3717, peak 47 unchanged
+   overall, KVM test peak 35 to 40. More test branches cover record fields,
+   repeat and character matrices. No new production state machine.
+3. Boundaries. Base exposes the existing layout operation separately from
+   the restricted decoder. KVM has no guest synthesis or delivery policy.
+4. Scale. Production C/H 19 files +179/-224. Tests 22 files +351/-278.
+   One public header added and the obsolete KVM layout fixture retired.
+5. Dependencies. Session uses Base through its interface, no leaf or
+   external dependency. Removed obsolete adapter grants.
+6. Coverage. Decoder and lifetime tests preserve Unicode, U+0020/U+3000,
+   modifiers, releases, repeat grouping, resets and source isolation.
+   Guest layout tests moved to session_queue_failure with held keys,
+   sided modifiers, repeat and rejection matrices. Corpus negative cases
+   reject both old event types and delivery selection.
+7. Execution. Parallel peer, matcher and option work, then coordinator
+   verification of one candidate. No desktop input or clipboard automation
+   beyond project tests. Full retry includes both publication checks.
+8. Symmetry. Both leaves use KEY. Source metadata is retained when supplied.
+   No Linux presenter change. Rebuild consumers together due to ABI changes.
+
+Pre-stage run-14922-32113 passed 243/243 (20 checks, 203 unit, 20 integration,
+including six desktop and three native audio). Configure 1.735 s, build
+40.093 s, rebuild 2.787 s, publish 1.865 s, tests 37.235 s. Both published
+executables matched, configuration and guest media unchanged. All 60
+shared paths matched the standalone candidate including the fixture removal.
+Shared components refrozen pending owner acceptance.
+
+Staging removed the deleted fixture from the input inventory. Recomputed
+both hashes with and without that missing path and qualified again.
+An open executable blocked cleanup in run-15396-17768. Owner approved
+closing that instance and Publish recovered its committed transaction.
+Final run-15631-5222 passed all 243 again. Configure 1.914 s, cached
+build 2.449 s, rebuild 2.371 s, double publish 1.687 s and tests
+36.191 s (stage sum 44.612 s excluding Git). Both publications matched.

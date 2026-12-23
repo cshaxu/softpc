@@ -35,16 +35,13 @@ typedef struct base_keyboard_record {
 
 /* Adapter calls require live arguments. Use one zero-initialized decoder per
  * native source and reset on source handoff.
- * Only EMITTED delivers input. CONSUMED buffers a prefix or ignores a
+ * Window delivers EMITTED only. CONSUMED buffers a prefix or ignores a
  * non-text record. Native repetitions are expanded only after decoding. */
 base_keyboard_result base_keyboard_decode(base_keyboard_decoder *state,
-    const base_keyboard_record *record, lib_key_input *out_input);
+    const base_keyboard_record *record, lib_key_event *out_input);
 
-/* Project a Console record onto the same physical and character decoder as Window. */
-base_keyboard_result base_keyboard_decode_console(base_keyboard_decoder *state,
-    const lib_key_record *record, lib_key_input *out_input);
-
-/* Host layout query with neutral results; false permits Unicode TEXT fallback. */
-lib_bool base_keyboard_map_scalar(lib_u32 scalar, lib_key_event *out_input);
+/* Console retains each source unit, including incomplete characters. */
+void base_keyboard_decode_console(base_keyboard_decoder *state,
+    const lib_key_record *record, lib_key_event *out_input);
 
 #endif
