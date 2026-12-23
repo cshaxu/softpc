@@ -27,6 +27,11 @@ typedef enum kvm_event_type {
     KVM_EVENT_WINDOW_VIEWPORT_CHANGED
 } kvm_event_type;
 
+typedef enum kvm_session_selection {
+    KVM_SESSION_CONSOLE,
+    KVM_SESSION_WINDOW
+} kvm_session_selection;
+
 /* Shared values for the Window control and change notification contract.
  * No native handles or snapshot payloads travel in the event queue. */
 typedef enum kvm_window_content_policy {

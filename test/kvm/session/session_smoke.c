@@ -114,5 +114,14 @@ int main(void)
     lib_test_assert(window_calls == 3 && console_calls == 1);
     lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && destroyed == 3u);
     kvm_publisher_dispose(&publisher);
+
+    /* Console can remember fullscreen without selecting Window at startup. */
+    options.full_screen = LIB_TRUE;
+    lib_test_assert(kvm_session_create(&options, &session) == LIB_STATUS_OK);
+    lib_test_assert(*kvm_session_get_selection(session) == KVM_SESSION_CONSOLE);
+    lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(kvm_session_create_window(session, "test", LIB_FALSE) == LIB_STATUS_OK && fullscreen);
+    lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && destroyed == 4u);
     return 0;
 }

@@ -6,8 +6,6 @@
 #include "lib/types/text_interface.h"
 
 struct kvm_session {
-    kvm_session_selection selection;
-    lib_bool fullscreen;
     kvm_window *window;
     kvm_console *console;
     kvm_session_options options;
@@ -22,7 +20,6 @@ lib_status kvm_session_create(const kvm_session_options *options, kvm_session **
     *out_kvm = kvm;
     if (!kvm) return LIB_STATUS_NO_MEMORY;
     kvm->options = *options;
-    kvm->selection = KVM_SESSION_CONSOLE;
     return LIB_STATUS_OK;
 }
 
@@ -39,7 +36,7 @@ lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bo
     status = kvm_window_create(&options, &kvm->window);
     if (status != LIB_STATUS_OK) return status;
     kvm->window_delivered_frame_sequence = 0u;
-    return kvm->fullscreen ? kvm_window_set_fullscreen(kvm->window, LIB_TRUE) : LIB_STATUS_OK;
+    return kvm->options.full_screen ? kvm_window_set_fullscreen(kvm->window, LIB_TRUE) : LIB_STATUS_OK;
 }
 
 lib_status kvm_session_create_console(kvm_session *kvm)
@@ -52,7 +49,7 @@ lib_status kvm_session_create_console(kvm_session *kvm)
 
 const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm)
 {
-    return &kvm->selection;
+    return &kvm->options.display;
 }
 
 lib_status kvm_session_handle_hotkey(kvm_session *kvm,
@@ -61,11 +58,13 @@ lib_status kvm_session_handle_hotkey(kvm_session *kvm,
     const char *id = (const char *)event->data.hotkey.identifier;
     *out_handled = LIB_TRUE;
     if (lib_text_compare(id, KVM_TOGGLE_INTERFACE) == 0) {
-        kvm->selection = kvm->selection == KVM_SESSION_CONSOLE ? KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE;
+        kvm->options.display = kvm->options.display == KVM_SESSION_CONSOLE ?
+            KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE;
     } else if (lib_text_compare(id, KVM_TOGGLE_FULLSCREEN) == 0) {
         if (kvm->window && event->source_identity == kvm_window_source_identity(kvm->window)) {
-            lib_status status = kvm_window_set_fullscreen(kvm->window, !kvm->fullscreen);
-            if (status == LIB_STATUS_OK) kvm->fullscreen = !kvm->fullscreen;
+            lib_bool requested = !kvm->options.full_screen;
+            lib_status status = kvm_window_set_fullscreen(kvm->window, requested);
+            if (status == LIB_STATUS_OK) kvm->options.full_screen = requested;
             return status;
         }
     } else if (lib_text_compare(id, KVM_RELEASE_MOUSE) == 0) {

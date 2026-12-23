@@ -9,16 +9,14 @@
 typedef struct kvm_session kvm_session;
 struct kvm_publisher;
 
-typedef enum kvm_session_selection {
-    KVM_SESSION_CONSOLE,
-    KVM_SESSION_WINDOW
-} kvm_session_selection;
-
 typedef struct kvm_session_options {
     kvm_component_options window_input;
     kvm_component_options console_input;
     lib_bool keep_mouse_capture_on_unfocus;
     kvm_window_content_policy content_policy;
+    /* Independent startup preferences. A zero initializer selects Console and windowed mode. */
+    kvm_session_selection display;
+    lib_bool full_screen;
 } kvm_session_options;
 
 /* Serialize on the host control thread. Sinks only enqueue, including during teardown. */

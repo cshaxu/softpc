@@ -282,7 +282,8 @@ host query is unavailable. No content, mode or login heuristics apply.
 
 ## KVM Component And Console Product Policy
 
-KVM Session selects Console once on creation. Ctrl+Alt+I in either KVM
+KVM Session copies display and fullscreen preferences independently.
+Zero-initialized options select Console and windowed mode. Ctrl+Alt+I in either KVM
 component toggles its selection on release of I. The KVM matcher consumes
 repeats before Session processes the queued identifier. Session asks KVM to
 toggle, then reconciles the resulting plan through existing broker and component

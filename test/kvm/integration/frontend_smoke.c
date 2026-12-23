@@ -149,6 +149,23 @@ int main(void)
     send_checked(LIB_WIN32_WM_CLOSE);
     lib_test_assert(kvm_session_destroy(kvm) == LIB_STATUS_OK);
     lib_test_assert(!lib_win32_is_window(window) && closed == 1 && retired == 2);
+
+    options.display = KVM_SESSION_WINDOW;
+    options.full_screen = LIB_TRUE;
+    window = LIB_NULL;
+    lib_test_assert(kvm_session_create(&options, &kvm) == LIB_STATUS_OK);
+    lib_test_assert(*kvm_session_get_selection(kvm) == KVM_SESSION_WINDOW);
+    lib_test_assert(kvm_session_bind_publisher(kvm, &graphics) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_create_window(kvm, "Fullscreen KVM", LIB_FALSE) == LIB_STATUS_OK);
+    publish(kvm, &graphics, LIB_TRUE);
+    lib_win32_enum_windows(locate, 0);
+    lib_test_assert(window && captured == window && source != fullscreen.source_identity);
+    lib_test_assert(lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE) & LIB_WIN32_WS_POPUP);
+    fullscreen.source_identity = source;
+    lib_test_assert(kvm_session_handle_hotkey(kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
+    barrier(kvm, KVM_SESSION_WINDOW);
+    lib_test_assert(!(lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE) & LIB_WIN32_WS_POPUP));
+    lib_test_assert(kvm_session_destroy(kvm) == LIB_STATUS_OK && retired == 3);
     kvm_publisher_dispose(&graphics);
     base_sync_event_destroy(ack);
     lib_test_assert(lib_win32_free_console());
