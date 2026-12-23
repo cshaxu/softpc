@@ -154,3 +154,18 @@ Lib outward, cached pair, both publications and INI checks passed. { checks: 20,
 Name both open destinations out_file in the shared private contract and both providers. Open modes retain Win32 share flags and Linux per-description advisory locks. UTF-8 conversion returns a positive signed 32-bit WCHAR count including NUL or zero on failure. Even INT32_MAX times two fits 32-bit size_t. Drop the unreachable overflow check and a private output store never observed on failure. Both callers return before reading wide on error. Keep conversion, allocation, descriptor and stream failure controls. Seven production lines and one decision removed. Linux source review and existing simulated checks only, no new Linux implementation or native build.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 193, integration: 19 } passed. Stage seconds {'configure': 2.197, 'build': 6.973, 'rebuild': 2.06, 'publish': 1.302, 'tests': 29.129}. SHA-256 e4ff84caab0c2f449b22fccf0d9c5c468bc4eea86aec8bdf817439a91acda0cf.
+
+## P7 — Seek once per direct fill and guard transfer counts
+
+Isolated i686 Release real Win32 files, warmup, QPC, four AB/BA pairs per size. Offset 3, reopen, verify size, contents and untouched three and four byte sentinels. First study against 50c38280 showed 43.252 to 7.116 ms for 500 fills of 9216 bytes. Repeated on P6 with the exact adopted medium.c. Median [range] milliseconds by bytes and repetitions.
+
+| Bytes x repetitions | Before | After |
+| --- | --- | --- |
+| 512 x 4000 | 26.734 [25.270,28.437] | 26.602 [24.319,29.407] |
+| 9216 x 500 | 60.820 [54.582,64.197] | 9.880 [9.307,12.028] |
+| 1048576 x 10 | 134.597 [122.777,160.103] | 16.880 [15.148,17.631] |
+| 1048577 x 10 | 125.386 [109.695,135.947] | 16.645 [14.971,18.461] |
+
+One seek followed by sequential writes, flush once including seek failure. Preserve the first error. New counted tests cover a 2049-chunk fill and failed seek with no write. Net -4 production lines, +16 test lines. No single-sector benefit established. Only NXVM format consumers were found, so no SoftPC guest improvement inferred.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 193, integration: 19 } passed. Stage seconds {'configure': 1.718, 'build': 6.939, 'rebuild': 2.258, 'publish': 1.498, 'tests': 30.262}. SHA-256 42ed604763300231522bbb802014f59c49565d4804a7026a0a72795ab5182116.

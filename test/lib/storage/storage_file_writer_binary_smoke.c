@@ -67,6 +67,15 @@ static lib_i32 flush_stream(lib_c_file *stream)
 #undef lib_c_fflush
 #define lib_c_fwrite write_stream
 #define lib_c_fflush flush_stream
+#include "lib/storage/file.h"
+static lib_u32 seek_calls;
+static lib_bool reject_seek;
+static lib_status seek_stream(const lib_storage_file *file, lib_i64 offset, lib_i32 origin)
+{
+    ++seek_calls;
+    return reject_seek ? LIB_STATUS_IO_ERROR : storage_file_platform_seek(file, offset, origin);
+}
+#define storage_file_platform_seek seek_stream
 #include "lib/storage/file.c"
 #include "lib/storage/medium.c"
 
@@ -242,9 +251,9 @@ static void medium_fill(void)
         .byte_count = 1024u * 1024u + 7u, .mode = LIB_STORAGE_MEDIUM_DIRECT };
     lib_u8 actual[513];
     lib_test_assert(medium.file.stream != LIB_NULL);
-    write_calls = flush_calls = 0;
+    seek_calls = write_calls = flush_calls = 0;
     lib_test_assert(lib_storage_medium_fill_at(&medium, 0, medium.byte_count, 0x5a) == LIB_STATUS_OK);
-    lib_test_assert(write_calls == 2049u && flush_calls == 1u);
+    lib_test_assert(seek_calls == 1u && write_calls == 2049u && flush_calls == 1u);
     lib_c_rewind(medium.file.stream);
     for (lib_size left = medium.byte_count; left != 0u;) {
         lib_size count = left > sizeof(actual) ? sizeof(actual) : left;
@@ -278,6 +287,11 @@ static void medium_fill(void)
         }
     }
     fail_write_at = 0;
+    reject_seek = LIB_TRUE;
+    seek_calls = write_calls = flush_calls = 0;
+    lib_test_assert(lib_storage_medium_fill_at(&medium, 3u, 1025u, 0x72) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(seek_calls == 1u && write_calls == 0u && flush_calls == 1u);
+    reject_seek = LIB_FALSE;
     reject_flush = LIB_TRUE;
     write_calls = flush_calls = 0;
     lib_test_assert(lib_storage_medium_fill_at(&medium, 0, 1025u, 0x8d) == LIB_STATUS_IO_ERROR);

@@ -266,15 +266,11 @@ static lib_status medium_fill_direct(lib_storage_medium *medium, lib_size offset
     lib_size byte_count, lib_u8 value)
 {
     lib_u8 buffer[512];
-    lib_size count;
-    lib_status status = LIB_STATUS_OK;
-
+    lib_status status = lib_storage_file_seek_absolute(&medium->file, (lib_i64)offset);
     lib_memory_set(buffer, value, sizeof(buffer));
-    while (byte_count != 0u) {
-        count = byte_count > sizeof(buffer) ? sizeof(buffer) : byte_count;
-        status = medium_write_direct(medium, offset, buffer, count);
-        if (status != LIB_STATUS_OK) break;
-        offset += count;
+    while (status == LIB_STATUS_OK && byte_count != 0u) {
+        lib_size count = byte_count > sizeof(buffer) ? sizeof(buffer) : byte_count;
+        status = lib_storage_file_write_exact(&medium->file, buffer, count, LIB_NULL);
         byte_count -= count;
     }
     /* Flush partial writes too; preserve the first write error. */
