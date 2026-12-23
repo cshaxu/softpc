@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "emulator/ui/ui_interface.h"
 
 #include "lib/types/memory_interface.h"

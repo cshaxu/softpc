@@ -339,10 +339,9 @@ events continue normally, and raw Console mouse resumes when Window is gone.
 
 ## KVM Components And Registered Hotkeys
 
-Shared KVM is three independent components, not one controller that combines
-their lifecycles: `lib/kvm-base/` contains copied values, generic event construction,
-and reusable private-mailbox helpers;
-`lib/kvm-window/` owns one Window lifecycle; and `lib/kvm-console/` owns one VM
+Shared KVM has four owners. `lib/kvm-types/` holds value and callback contracts.
+`lib/kvm-base/` owns frame publication, input processing and worker mailboxes.
+`lib/kvm-window/` owns one Window lifecycle and `lib/kvm-console/` owns one VM
 Console lifecycle. Each of Window and VM Console has its own Win32 and Linux
 implementation. Neither component owns the product monitor Console, native
 Console handles/modes, or the product decision to exist.

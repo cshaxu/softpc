@@ -365,7 +365,8 @@ not by a generic types dispatcher. `console` defines
 logical Console objects with synchronously borrowed input and output. `console-broker` owns native Console
 handles/modes, one I/O worker, and exactly one Current Console Object from
 broker creation to destruction; replacement is transactional. Shared KVM is
-split into `kvm-base` (copied KVM values, one event-construction path,
+split into `kvm-types` (frame and event values and the output contract),
+`kvm-base` (frame publication, one event-construction path,
 private-mailbox helpers, and source-local generic hotkey matcher),
 `kvm-window` (one Window lifecycle), and `kvm-console` (one VM Console lifecycle).
 The latter creates an optional logical VM Console object but neither KVM
@@ -377,10 +378,11 @@ actions; emulator/ui does not interpret their x86 meaning.
 The library's only direct component edges are:
 
 ```text
-types    -> base + console + console-broker + storage + audio/pcm + audio/midi + kvm-base + kvm-window + kvm-console
-base     -> console + console-broker + storage + audio/pcm + kvm-base + kvm-window + kvm-console
+types    -> base + console + console-broker + storage + audio/pcm + audio/midi + kvm-types + kvm-base + kvm-window + kvm-console
+base     -> console + console-broker + storage + audio/pcm + kvm-types + kvm-base + kvm-window + kvm-console
 console  -> console-broker + kvm-console
-kvm-base  -> kvm-window + kvm-console
+kvm-types -> kvm-base + kvm-window + kvm-console
+kvm-base -> kvm-window + kvm-console
 ```
 
 There is no other library edge and no aggregate KVM target. In particular,
@@ -480,7 +482,7 @@ its title/freeze/release encoding and worker validation. Console has no ordinary
 control commands and rejects unknown records. Native leaf APIs remain typed;
 there is no application-facing raw control mailbox.
 
-Machine owns a four-slot Window exchange and a four-slot Console exchange.
+Product owns one KVM Base publisher with independent four-slot Window and Console exchanges.
 Window slots contain a Lib-defined reference (sequence and exactly one text/
 graphics pointer) and reusable payload backing. Console slots contain text and
 character maps, without bitmap fonts. No Machine frame wrapper exists.
@@ -490,10 +492,11 @@ graphics pixels. Equal specifications reuse allocations. The exchange invokes
 the leaf retirement callback only on unheld slots; incompatible old payloads
 are freed when their reader releases them. No collector, polling or second
 ownership mechanism is used. Allocation errors do not publish a partial frame.
-Its sole executor passes both writable leaf storage areas directly to the driver;
-Session/UI hold no payload and forward exchange references. Product composition
-injects UI's pure status-page builder for graphics-mode Console production into
-the same executor path. Stop Machine before destroying that immutable context.
+The executor requests capture through the KVM Types output contract.
+The publisher supplies both writers to the driver and validates before either commit.
+Session reads metadata through UI. UI borrows both readers across view changes.
+Product binds the pure UI status builder before starting the executor and
+joins the executor before destroying UI. Readers retire before the publisher.
 Base moves pointers,
 with no frame update callback or per-publication allocation/copy. Window derives
 damage on consumption by comparing resolved colours with its existing RGB

@@ -1,8 +1,8 @@
 # kvm-base
 
-`kvm-base` is the shared KVM foundation. It depends on `types` and `base`, providing
-typed frame values, copied input events, source-local hotkey matching, and private mailbox
-mechanics to `kvm-window` and `kvm-console`.
+`kvm-base` consumes `types`, `base` and `kvm-types`. It provides paired
+publication, independent frame preparation, input and worker mechanics.
+A single leaf can still consume an independent typed exchange.
 
 By default a registered trigger emits on make, including repeats. A binding
 with `on_release` consumes the chord on make and emits once on its trigger
@@ -22,7 +22,7 @@ is invisible. The cursor is one position and phase with two start/height spans.
 Zero height is empty. Normalization clips, sorts and merges adjacent/overlapping
 spans; it never interprets device registers. Leaves own rendering approximation.
 The public frame exchange circulates opaque storage through four slots
-(produce/pending/processing/displayed) for both consumers. The producer
+(produce/pending/processing/displayed) per consumer. The producer
 writes outside its lock, then commits a validated complete frame. A superseded
 pending pointer becomes reusable; take pins processing until finish. No steady
 allocation, payload copy, content callback or damage interpretation occurs.

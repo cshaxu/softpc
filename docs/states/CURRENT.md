@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S64 P2–P7 implement KVM contracts. Only affected shared owners and consumers are unfrozen for this task.
+T106 remains open. S64 P1–P7 delivered for owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S64 Packet
 

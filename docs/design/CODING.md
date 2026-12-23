@@ -22,12 +22,12 @@ src/
     product/     neutral monitor, composition and session lifetime
     ui/          broker, monitor Console and KVM composition
     session/     neutral control FIFO, reduction and UI dispatch
-    machine/     generic executor, lifecycle/input queues and frame publication
+    machine/     generic executor, lifecycle/input queues and capture requests
   x86-debug/{xasm32,product}/
     shared x86 assembly and debugger
   x86-ibmpc/product/
     shared PC command/hotkey policy and session/UI composition
-  lib/{types,base,console,console-broker,storage,audio,kvm-base,kvm-window,kvm-console}/
+  lib/{types,base,console,console-broker,storage,audio,kvm-types,kvm-base,kvm-window,kvm-console}/
     canonical shared platform implementation, delivered for exact NXVM adoption
     audio/pcm/  copied PCM stream and selected native backend
     audio/midi/ complete MIDI messages and selected native output
@@ -86,7 +86,8 @@ or MVDM, and no other X86 file may include VM. VM's public header exposes only
 copied options, opaque identity and existing Emulator/Lib contracts. Compat
 does not depend on app, VM or Emulator. Historical same-name replacement headers
 remain isolated; no generic compat wrapper layer is retained. `emulator/machine` owns the one generic
-executor, lifecycle/input queues, run generation and bounded immutable-frame publication.
+executor, lifecycle/input queues, run generation and capture requests. Within KVM it depends only on kvm-types.
+Product composes the KVM Base publisher and binds its readers to UI.
 `emulator/session` owns the control FIFO,
 completed-fact reduction, prompt scheduling and dispatch to injected machine/
 UI adapters. `emulator/ui` owns monitor/KVM composition and Console handoff.

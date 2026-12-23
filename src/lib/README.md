@@ -58,9 +58,10 @@ An arrow means the component on the right may use the generic contract of the
 component on the left:
 
 ```text
-types -> base + console + console-broker + storage + audio/pcm + audio/midi + kvm-base + kvm-window + kvm-console
-base -> console + console-broker + storage + audio/pcm + kvm-base + kvm-window + kvm-console
+types -> base + console + console-broker + storage + audio/pcm + audio/midi + kvm-types + kvm-base + kvm-window + kvm-console
+base -> console + console-broker + storage + audio/pcm + kvm-types + kvm-base + kvm-window + kvm-console
 console -> console-broker + kvm-console
+kvm-types -> kvm-base + kvm-window + kvm-console
 kvm-base -> kvm-window + kvm-console
 ```
 
@@ -116,7 +117,8 @@ lifecycle controller, or public unified presenter API.
   submission. Ordinary short messages preserve long-message ordering; realtime
   messages may interleave. Reset stops notes and terminates interrupted SysEx.
   Optional device volume can affect other clients. Linux reports unsupported.
-- `kvm-base` provides copied frame/input values, source-local registered-hotkey
+- `kvm-types` defines the frame, output and event contracts without implementation dependencies inside KVM.
+- `kvm-base` provides paired publication, source-local registered-hotkey
   matching, source identities, and private mailbox mechanics.
 - `kvm-window` owns one Window lifecycle; `kvm-console` owns one raw-Console
   lifecycle and its logical Console object. Both report copied KVM input only;
@@ -145,8 +147,8 @@ changes retain the user-selected scale; natural-size restore and manual sizing
 may exceed the desktop, while maximize fits it. Captured motion uses the
 actual host clipping bounds, not an assumed full client rectangle.
 
-- The frame mailbox holds one copied frame. Publishing replaces that value:
-  frames are **latest-wins** opaque payloads in leaf-owned fixed storage.
+- The frame mailbox borrows a producer exchange. Publication replaces
+  pending references while the reader retains its own immutable view.
   Window derives changed regions by comparing complete frames with its RGB
   surface on consumption; no producer damage or merge callback crosses Base.
   Console stores text fields and character maps only, never graphics or fonts.

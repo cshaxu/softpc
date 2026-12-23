@@ -112,6 +112,10 @@ foreach(path IN LISTS library_sources)
            body MATCHES "lib_win32_(critical_section|initialize_critical_section|enter_critical_section|leave_critical_section|delete_critical_section)")
             shared_reject("Mutex implementation belongs to Base: ${path}")
         endif()
+        if(owner STREQUAL "kvm-types" AND (path MATCHES "[.]c$" OR
+           tokens MATCHES "[)][ \t\r\n]*[{]"))
+            shared_reject("KVM Types admits only value and callback declarations")
+        endif()
         if(path MATCHES "^(console/|kvm-base/mailbox)" AND
            body MATCHES "lib_atomic_flag")
             shared_reject("Console/mailbox locks must use Base mutexes: ${path}")

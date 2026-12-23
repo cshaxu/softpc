@@ -146,6 +146,12 @@ foreach(owner IN LISTS components)
 endforeach()
 
 set(verifier "${LIBRARY_ROOT}/verify_types_layout.cmake")
+foreach(probe_file IN ITEMS probe.c probe_interface.h)
+    set(value_probe "${fixture}/kvm-types/${probe_file}")
+    file(WRITE "${value_probe}" "static inline int invoke(void) { return 1; }\n")
+    check_layout("KVM Types admits only value and callback declarations")
+    file(REMOVE "${value_probe}")
+endforeach()
 
 # A nested PCM owner has the same private/platform boundary as flat owners.
 set(pcm_probe "${fixture}/audio/pcm/win32/probe.c")

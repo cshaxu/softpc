@@ -3,7 +3,7 @@
 
 #include "lib/console/console_interface.h"
 #include "lib/kvm-types/event_interface.h"
-#include "lib/kvm-base/publisher_interface.h"
+#include "lib/kvm-types/frame_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
 #include "lib/types/scalar_interface.h"
 
@@ -88,7 +88,7 @@ typedef struct emulator_ui_options {
     const char *graphics_console_status_text;
     lib_bool keep_mouse_capture_on_unfocus;
     kvm_window_content_policy content_policy;
-    kvm_publisher *publisher;
+    struct kvm_publisher *publisher;
 } emulator_ui_options;
 
 lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **out_ui);

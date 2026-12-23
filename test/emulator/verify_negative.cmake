@@ -20,6 +20,8 @@ if(result EQUAL 0 OR NOT error MATCHES "Computed include")
     message(FATAL_ERROR "Expected computed include rejection: ${error}")
 endif()
 string(CONCAT raw "uint" "32_t")
+reject("#include \"lib/kvm-types/frame_interface.h\"\n#include \"lib/kvm-types/event_interface.h\"\n"
+    "target_link_libraries(emulator-machine PUBLIC kvm-types)\n" "")
 reject("kvm_frame_exchange_publish(e);" "" "Untyped frame publication")
 reject("size_t count;" "" "Raw scalar size_t")
 reject("unsigned flag = MEM_COMMIT;" "" "Platform implementation")
