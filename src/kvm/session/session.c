@@ -154,6 +154,5 @@ lib_bool kvm_session_take_viewport(kvm_session *kvm, lib_u64 source_identity,
 
 lib_status kvm_session_release_window_mouse(kvm_session *kvm)
 {
-    return kvm == LIB_NULL || kvm->window == LIB_NULL ? LIB_STATUS_OK :
-        kvm_window_release_mouse(kvm->window);
+    return kvm->window ? kvm_window_release_mouse(kvm->window) : LIB_STATUS_OK;
 }

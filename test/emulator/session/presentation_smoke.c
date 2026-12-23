@@ -362,7 +362,6 @@ int main(void)
     lib_bool handled;
     const kvm_input_event release = { .type = KVM_EVENT_HOTKEY,
         .data.hotkey.identifier = KVM_RELEASE_MOUSE };
-    lib_test_assert(kvm_session_release_window_mouse(LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_handle_hotkey(ui->kvm, &release, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(emulator_presentation_write_monitor(LIB_NULL, "hello") == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(emulator_presentation_write_monitor(ui, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);

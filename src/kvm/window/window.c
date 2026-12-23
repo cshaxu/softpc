@@ -24,9 +24,8 @@ static lib_size kvm_window_title_bytes(const char *title)
 
 static lib_status kvm_window_command(kvm_window *window, lib_u32 kind, lib_u8 value)
 {
-    if (!window) return LIB_STATUS_INVALID_ARGUMENT;
     const kvm_component_control control = { .kind = kind, .payload = { value } };
-    return kvm_component_enqueue_control(&window->base, &control);
+    return kvm_component_enqueue_control((kvm_component *)window, &control);
 }
 
 lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out_window)
@@ -72,10 +71,10 @@ lib_status kvm_window_destroy(kvm_window *window)
 lib_status kvm_window_set_title(kvm_window *window, const char *title)
 {
     lib_size bytes = kvm_window_title_bytes(title);
-    if (!window || !bytes) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!bytes) return LIB_STATUS_INVALID_ARGUMENT;
     kvm_component_control control = { .kind = KVM_WINDOW_CONTROL_SET_TITLE };
     lib_memory_copy(control.payload, title, bytes);
-    return kvm_component_enqueue_control(&window->base, &control);
+    return kvm_component_enqueue_control((kvm_component *)window, &control);
 }
 
 lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen)

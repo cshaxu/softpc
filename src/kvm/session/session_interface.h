@@ -28,6 +28,7 @@ const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm);
 lib_status kvm_session_handle_hotkey(kvm_session *kvm,
     const kvm_input_event *event, lib_bool *out_handled);
 
+/* Restoring fullscreen may fail after creation. Destroy the window before retrying. */
 lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bool frozen);
 lib_status kvm_session_create_console(kvm_session *kvm);
 lib_status kvm_session_destroy_window(kvm_session *kvm);

@@ -62,7 +62,7 @@ lib_status kvm_window_set_title(kvm_window *window, const char *title)
 lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen)
 { (void)window; (void)frozen; return LIB_STATUS_OK; }
 lib_status kvm_window_release_mouse(kvm_window *window)
-{ (void)window; return LIB_STATUS_OK; }
+{ lib_test_assert(window != LIB_NULL); return LIB_STATUS_OK; }
 lib_status kvm_window_request_ack(kvm_window *window)
 { (void)window; return LIB_STATUS_OK; }
 lib_status kvm_console_request_ack(kvm_console *console)
@@ -80,6 +80,7 @@ int main(void)
     lib_bool handled;
     lib_test_assert(kvm_session_create(&options, &session) == LIB_STATUS_OK);
     lib_test_assert(*kvm_session_get_selection(session) == KVM_SESSION_CONSOLE);
+    lib_test_assert(kvm_session_release_window_mouse(session) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_publish_frame(session, 1, 1, 1) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_bind_publisher(session, &publisher) == LIB_STATUS_OK);

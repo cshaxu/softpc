@@ -64,6 +64,10 @@ int main(void)
     options.input_sink = leaf_input;
     options.failure_sink = leaf_failure;
     check_capture_transitions();
+    lib_test_assert(kvm_window_set_title(LIB_NULL, "title") == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(kvm_window_set_frozen(LIB_NULL, LIB_TRUE) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(kvm_window_set_fullscreen(LIB_NULL, LIB_TRUE) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(kvm_window_release_mouse(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     options.failure_context = &window_probe;
     lib_test_assert(kvm_component_initialize(&window.base, &options, leaf_stop, leaf_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,

@@ -7,19 +7,15 @@ static lib_atomic_u64 kvm_component_next_source_identity = 1u;
 static lib_status kvm_component_allocate_source_identity(lib_atomic_u64 *next,
     lib_u64 *out_identity)
 {
-    lib_u64 identity;
-    lib_u64 following;
-
-    identity = lib_atomic_u64_load_explicit(next, LIB_MEMORY_ORDER_RELAXED);
+    lib_u64 identity = lib_atomic_u64_load_explicit(next, LIB_MEMORY_ORDER_RELAXED);
     for (;;) {
         /* Zero is written only after UINT64_MAX has been issued.  Do not use
          * fetch-add here: its next failed call would wrap zero to one and
          * eventually reuse a source identity. */
         if (identity == 0u) return LIB_STATUS_LIMIT_EXCEEDED;
-        following = identity == LIB_UINT64_MAX ? 0u : identity + 1u;
-        if (lib_atomic_u64_compare_exchange_weak_explicit(next, &identity, following,
+        if (lib_atomic_u64_compare_exchange_weak_explicit(next, &identity, identity + 1u,
                 LIB_MEMORY_ORDER_RELAXED, LIB_MEMORY_ORDER_RELAXED)) {
-            *out_identity = (lib_u64)identity;
+            *out_identity = identity;
             return LIB_STATUS_OK;
         }
     }
@@ -28,8 +24,7 @@ static lib_status kvm_component_allocate_source_identity(lib_atomic_u64 *next,
 static void kvm_component_report_failure(kvm_component *component, lib_status status)
 {
     lib_i32 expected = LIB_STATUS_OK;
-    if (component->failure_sink != LIB_NULL &&
-        status != LIB_STATUS_OK &&
+    if (status != LIB_STATUS_OK &&
         lib_atomic_i32_compare_exchange_strong_explicit(&component->failure,
             &expected, status, LIB_MEMORY_ORDER_ACQ_REL, LIB_MEMORY_ORDER_ACQUIRE))
         component->failure_sink(component->failure_context,
