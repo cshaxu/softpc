@@ -27,8 +27,6 @@ struct lib_audio_pcm_stream {
     base_sync_event *control_done;
     base_sync_task *worker;
     lib_i16 samples[AUDIO_PCM_STREAM_QUEUE_CAPACITY * 2u];
-    lib_u32 head;
-    lib_u32 count;
     lib_audio_pcm_progress progress;
     lib_audio_pcm_notify notify;
     void *notify_context;

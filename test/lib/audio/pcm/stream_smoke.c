@@ -21,7 +21,7 @@ static lib_status gain_status = LIB_STATUS_OK;
 static lib_u16 observed_gains[2];
 static lib_u32 observed_gain_channels;
 static lib_status destroy_status = LIB_STATUS_OK;
-static lib_u32 accepted_limit = AUDIO_PCM_STREAM_PLAY_BATCH;
+static lib_bool underreport;
 static unsigned create_calls, enqueue_calls, clear_calls;
 static unsigned wait_calls, cancel_calls;
 static lib_u32 last_enqueued_frames;
@@ -102,7 +102,7 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
     const lib_i16 *samples, lib_u32 frame_count, lib_u32 *out_accepted_frames)
 {
-    lib_u32 accepted = frame_count < accepted_limit ? frame_count : accepted_limit;
+    lib_u32 accepted = frame_count;
     lib_status status = enqueue_status;
     if (interrupt_prefix) {
         accepted = 1u;
@@ -123,6 +123,10 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
     lib_memory_copy(platform->copied, samples,
         (lib_size)accepted * 2u * sizeof(*samples));
     *out_accepted_frames = accepted;
+    if (underreport) {
+        --*out_accepted_frames;
+        return LIB_STATUS_LIMIT_EXCEEDED;
+    }
     if (tail_delivered != LIB_NULL)
         lib_test_assert(base_sync_event_signal(tail_delivered) == LIB_STATUS_OK);
     return accepted == 0u && frame_count != 0u ? LIB_STATUS_LIMIT_EXCEEDED : status;
@@ -418,6 +422,15 @@ static void check_failure(void)
         LIB_STATUS_IO_ERROR && accepted == 0u);
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && stream == LIB_NULL);
 
+    /* A short report after a full release must not replay the last frame. */
+    underreport = LIB_TRUE;
+    lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
+    lib_test_assert(fake_platform.submitted == 3u);
+    underreport = LIB_FALSE;
+
     /* Fill the producer FIFO while the native wait is held, then make the
      * write fail. A waiter must receive the terminal failure, never false
      * writable space or a silently discarded batch. */
@@ -478,6 +491,11 @@ static void check_retirement(void)
         interrupt_prefix = LIB_TRUE;
         lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
         lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_OK);
+        lib_audio_pcm_progress progress;
+        lib_test_assert(lib_audio_pcm_stream_progress(stream, &progress) == LIB_STATUS_OK);
+        lib_test_assert(progress.accepted_frames == starts[index] + 3u &&
+            progress.submitted_frames == progress.accepted_frames &&
+            progress.consumed_frames == progress.submitted_frames);
         lib_test_assert(delivered_count == 3u &&
             lib_memory_compare(delivered_prefix, samples, sizeof(samples)) == 0);
         lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_OK && queued == 0u);
@@ -628,7 +646,6 @@ static void check_progress(void)
     stream->progress.accepted_frames = stream->progress.submitted_frames =
         stream->progress.consumed_frames = LIB_UINT64_MAX;
     fake_platform.submitted = fake_platform.consumed = LIB_UINT64_MAX;
-    stream->head = AUDIO_PCM_STREAM_QUEUE_CAPACITY - 1u;
     base_sync_mutex_unlock(stream->lock);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 1u, &accepted) == LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(accepted == 0u);

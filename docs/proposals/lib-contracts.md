@@ -551,3 +551,11 @@ in build/s62. Preserve original disks and test on disposable overlays.
 Baseline 962dd732. Isolated tests only. Reuse one fill operation with exact accepted-prefix checks to reach slot 4095 and full capacity, including append while the backend is blocked. Keep both interrupted prefixes, real finite tail and failed cleanup. Seed the 64-bit boundary with an empty FIFO and matching backend counters. Six local test routines added in the existing file. C/H 636 to 673, CC 107 to 114, maximum 50 to 15. Repeated calls became loops. No production, performance, dependency or platform change. Focused stream smoke passed before the full run. Parallel experiments outside the release tree.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.891, 'build': 2.295, 'rebuild': 2.175, 'publish': 1.504, 'tests': 27.363}. SHA-256 4b286029da8d88ee9cb76ae0cb4705dce352b08187edd916208f13126fe8d57c.
+
+## P11 — Commit PCM progress and reclaim the submitted prefix together
+
+Derive FIFO positions and occupancy from accepted and submitted totals. Preserve independent device submission accounting. A fake releasing three frames and reporting two must fail flush, since trusting padding alone duplicated data in isolation. No new lifecycle state or public ABI. Stream source and header -7 lines, lexical CC 175 to 173, maximum 16. Test +17 lines and +2 CC.
+
+Isolated 100k stereo writes, 12 alternating trials per case. Median ms aligned 512 frames 216 to 213.5, wrap 509 frames 218 to 213, partial 351.5 to 342.5. Worker lock entries per backend submit 3.008 to 2.011 and partial 3.001 to 2.001. Scheduling noise limits elapsed-time inference. Verified sample order and prefix. SPC486 cold boot startup PCM and interrupt counts unchanged on Win95 and Me.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.078, 'build': 6.807, 'rebuild': 2.373, 'publish': 1.469, 'tests': 30.08}. SHA-256 0580b8de254224b69792168329bd2634abb984daeec32f3c31856c2c0ec82e3f.
