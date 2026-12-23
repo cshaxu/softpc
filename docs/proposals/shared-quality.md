@@ -20,6 +20,15 @@ S70 Machine, S71 Session, S72 x86-ibmpc, S73 x86-debug, S74 App SoftPC.
 Reassess overlap after S68 before admission. The first three scheduled
 reviews concern behavior and design beyond the horizontal audits.
 
+## S66 extension at 335fd83b
+
+P7 reviews every owned constructor and release contract. P8 checks every
+platform fixture against the public tests and preserves native assertions.
+P9 checks direct header ownership and use of service interfaces from both
+platforms. Repeat the original inventory, plus any new test fixtures.
+Peers d7a6b5d747 and d062a80445 remain read-only. Use full delivery for
+each pass and repeat the independent export after P9.
+
 ## S66 coverage ledger
 
 At b1e72c7b enumerate git ls-files src/lib test/lib (100 + 66 paths,
@@ -163,3 +172,21 @@ Permanent tests check every system length and both bytes of song position.
 
 Full run-23968-19087, 20 checks + 203 unit + 20 integration, 243/243.
 configure 1.999 s, build 6.259 s, rebuild 2.572 s, publish 1.744 s, tests 38.541 s.
+
+## P7 Owner slots
+
+All five double-pointer close/destroy calls reject a missing slot and
+succeed for an empty one. Only MIDI changed its result. SoftPC sb_midi.c
+passes a real slot, neither peer had an external production MIDI destroy
+call. Storage consumes on IO failure, while live audio handles require
+retry. Single-pointer release stays null-safe. Both Base hash providers
+now clear a writable slot on failure as Base sync does. All three Storage
+callers pass a valid address and check status before use. No wrapper.
+The MIDI null regression failed before and passed after. Injected allocation
+failure into the portable and Windows hash providers in isolation. Both
+left the sentinel before and cleared it after. Production C/H +6 including
+contract comments, tests +1, unchanged CC. No changes to playback, hashing
+work or synchronization. Public header changes required outward rebuilds.
+
+Full run-25885-4178, 20 checks + 203 unit + 20 integration, 243/243.
+configure 1.889 s, build 49.202 s, rebuild 1.865 s, publish 1.891 s, tests 40.542 s.

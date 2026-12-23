@@ -125,7 +125,8 @@ lib_status lib_audio_midi_output_set_volume(lib_audio_midi_output *output,
 
 lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **output)
 {
-    if (!output || !*output) return LIB_STATUS_OK;
+    if (!output) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!*output) return LIB_STATUS_OK;
     lib_status status = audio_midi_platform_reset(*output);
     if (status == LIB_STATUS_OK) status = audio_midi_platform_close(*output);
     if (status != LIB_STATUS_OK) return audio_midi_failure(*output, status);

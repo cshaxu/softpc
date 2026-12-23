@@ -2,14 +2,14 @@
 
 ## Current Work
 
-T106 remains open. S65 accepted and closed through P89. S66 P1–P6 delivered. Shared components refrozen pending owner acceptance.
+T106 remains open. S65 accepted and closed through P89. S66 through P7 delivered. Lib thaw limited to this work.
 
 ## M9 T106 S66 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S65 and admitted the six Lib passes in order. Parallel research, coordinator verification and integration. |
+| Admission And Approval | Owner accepted S65 and admitted the six Lib passes in order. Owner approved P7–P9 for lifecycle, test ownership and provider gates at 335fd83b. Parallel research, coordinator verification and integration. |
 | Objective | Restore platform and data ownership, uniform interfaces, minimal validation, test correspondence and lower complexity. |
 | Non-goals | No Linux enablement, peer changes, viewport policy, guest or XP changes. |
 | Reference Baseline | SoftPC b1e72c7b, NXVM 1114b48f67 and NTVDM64 0d7b5ccd0b read-only. |
@@ -21,8 +21,9 @@ T106 remains open. S65 accepted and closed through P89. S66 P1–P6 delivered. S
 | Asset Needs | Coordinator owns build/s66 and delivery runs. Preserve media, INIs and stable caches. Investigate after two minutes idle. |
 | Reporting Requirements | Eight areas, CC, production/test scale, digest, timings, failures, scope and exclusions. |
 | Stop Conditions | Invalid owner boundary, failed verification, lost behavior or unapproved dependency. |
-| Exit Criteria | P1 through P6 verified and pushed, refreeze and await owner acceptance. |
+| Exit Criteria | P1 through P9 verified and pushed, refreeze and await owner acceptance. |
 | Original Owner Request | 好了，先别管它了，继续我们之前规划的路线：收口S65，准入T106 S66，把这三个S任务的规划写入proposal，原有任务顺延。依次执行S66 P1至P6，采用多agent并行预研，主会话负责复核、验证和合入。公共Lib仅限本次整改解冻，允许同步整改受影响的外层消费者，严格落实八项质量规范，不降低有效测试覆盖，自行设定目标持续执行到S66完成，老规矩大五件套。 |
+| Extension | 好，批准S66追加P7至P9，按照你的建议依次实施。采用多agent并行预研，核实三仓实际消费者，公共Lib仅限本次整改解冻。严格落实八项质量规范，彻底解决所有同类问题，补齐programmatic门禁，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。 |
 | Similar-Issue Sweep | All Lib provider pairs, interfaces, declarations, callers, tests, manifests and build rules per ledger. |
 
 ## Current Technical Baseline
