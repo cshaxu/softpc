@@ -355,7 +355,8 @@ foreach(host IN ITEMS win32 linux)
     check_layout("")
     file(APPEND "${native}" "lib_audio_pcm_stream_options options;\n")
     check_layout("")
-    foreach(policy IN ITEMS LIB_CONSOLE_EVENT_REJECTED_LINE lib_console_deliver_event restore_cooked_request
+    foreach(policy IN ITEMS lib_console_set_event_sink kvm_console_worker_start
+            LIB_CONSOLE_EVENT_REJECTED_LINE lib_console_deliver_event restore_cooked_request
             "lib_audio_pcm_stream_set_gain()" audio_pcm_stream_platform_set_gain
             lib_audio_midi_output_send_short audio_midi_short_pack
             KVM_WINDOW_CONTENT_SCALE KVM_HOTKEY_PAUSE KVM_EVENT_HOTKEY

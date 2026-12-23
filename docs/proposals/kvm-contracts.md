@@ -294,3 +294,9 @@ Lib outward, cached pair, both publications and INI checks passed. { checks: 20,
 Broker owns line assembly and rejection, event selection, generation checks for both outputs and raw versus cooked rollback decisions. Native console code retains bounded UTF-16 decoding, input cancellation, handle lifetime and physical screen caches. The shared input translation unit avoids recompiling backend code into portable tests. No second reader or heap buffer. Both OS trees reject logical event production and rollback policy. Checked isolated reader failures and terminal shutdown as well as the complete suite. The added private event declarations trade source volume for one portable owner.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.999, 'build': 6.067, 'rebuild': 2.299, 'publish': 1.422, 'tests': 28.215}. SHA-256 298db2bedba0f7697319267933623ee2904a0b27a14cdf942e00645a344a49d6.
+
+## P15 — Keep Console subscription and shutdown policy in the worker
+
+Install the event sink before launching the worker so early retirement cannot be overwritten. Undo on creation failure. The callback no longer races the native handle assignment or depends on a fake test handle. Root owns stop signaling, failure disposition and disposal. Native join retains the required zero-time check after a failed wake. Base Task offers no equivalent bounded join. Removed a native state allocation and avoided a new abstraction. Kept keyboard lifetime and shutdown fault cases. Linux retains unsupported startup.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.812, 'build': 4.707, 'rebuild': 2.148, 'publish': 1.424, 'tests': 28.999}. SHA-256 5d0110dbcaf78bd90df7695ac0cd2cf53aa4b19050350c2e170ab94951b6f276.
