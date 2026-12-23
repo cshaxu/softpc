@@ -4,7 +4,6 @@
 #include "lib/kvm-window/worker.h"
 #include "lib/types/os_scalar_interface.h"
 #include "lib/types/os_sync_interface.h"
-#include "lib/base/input_adapter_interface.h"
 #include "lib/types/os_window_interface.h"
 #include "lib/kvm-window/window.h"
 #include "lib/kvm-window/render.h"
@@ -21,44 +20,23 @@ typedef struct kvm_win32_surface {
     lib_bool valid;
 } kvm_win32_surface;
 
-typedef struct kvm_win32_input_state {
-    base_keyboard_decoder keyboard_normalizer;
-    lib_bool left_button;
-    lib_bool right_button;
-    lib_i64 pending_mouse_dx;
-    lib_i64 pending_mouse_dy;
-    lib_u32 pending_mouse_buttons;
-    lib_bool mouse_delivery_posted;
-    kvm_win32_mouse mouse;
-} kvm_win32_input_state;
-
 typedef struct kvm_win32_geometry {
     lib_u32 client_surface_width;
     lib_u32 client_surface_height;
     lib_i32 client_width;
     lib_i32 client_height;
-    lib_u32 scale_pixels;
-    lib_u32 scale_source;
     lib_bool correcting_aspect;
     lib_bool sizing;
     lib_bool moving;
     kvm_win32_snap snap;
 } kvm_win32_geometry;
 
-/* Only the viewport slot is shared with the consuming thread. */
-typedef struct kvm_win32_viewport_slot {
-    lib_win32_srwlock lock;
-    kvm_window_viewport latest;
-    lib_bool pending;
-} kvm_win32_viewport_slot;
-
 typedef struct kvm_win32_window_context {
     kvm_window_state logic;
-    const kvm_window_frame *frame;
     kvm_win32_surface surface;
-    kvm_win32_input_state input_state;
+    kvm_win32_mouse mouse;
     kvm_win32_geometry geometry;
-    kvm_win32_viewport_slot viewport_slot;
+    lib_win32_srwlock viewport_lock;
     lib_win32_point sizing_origin;
     lib_win32_get_dpi_for_window_proc get_dpi;
     lib_win32_window_placement windowed;

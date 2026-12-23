@@ -160,13 +160,13 @@ static void input_scenario(void)
     key.data.key.key = scenario == 7 ? 'A' : BASE_KEY_CONTROL;
     key.data.key.modifiers = BASE_KEY_MODIFIER_CONTROL;
     if (scenario == 7) {
-        lib_test_assert(!kvm_window_emit_normalized(ctx, &key));
-        lib_test_assert(!kvm_window_emit_normalized(ctx, &key));
+        lib_test_assert(!kvm_window_emit_normalized(&ctx->logic, &key));
+        lib_test_assert(!kvm_window_emit_normalized(&ctx->logic, &key));
     } else {
-        lib_test_assert(kvm_window_emit_normalized(ctx, &key));
+        lib_test_assert(kvm_window_emit_normalized(&ctx->logic, &key));
         lib_win32_send_message_a(created, LIB_WIN32_WM_CLOSE, 0, 0);
         key.data.key.pressed = LIB_FALSE;
-        lib_test_assert(kvm_window_emit_normalized(ctx, &key));
+        lib_test_assert(kvm_window_emit_normalized(&ctx->logic, &key));
         lib_test_assert(kvm_component_request_stop(&ctx->logic.component->base) == LIB_STATUS_OK);
     }
 }

@@ -78,7 +78,7 @@ static lib_bool key(base_key key, lib_u16 scan, lib_bool down, lib_u8 modifiers)
     event.type = KVM_EVENT_KEY;
     event.data.key.key = key; event.data.key.scan_code = scan;
     event.data.key.pressed = down; event.data.key.modifiers = modifiers;
-    return kvm_window_emit_normalized(&context, &event);
+    return kvm_window_emit_normalized(&context.logic, &event);
 }
 static void set_frozen(lib_bool frozen)
 {
@@ -105,7 +105,7 @@ static void frozen_prefix_replay(void)
         lib_test_assert(window.base.hotkey_matcher.held_count == 1 && count == 0);
         if (cause == 0) lib_test_assert(key('A', 0x1e, 1, 1));
         else if (cause == 1) lib_test_assert(key(BASE_KEY_CONTROL, 0x1d, 0, 0));
-        else lib_test_assert(kvm_window_emit_normalized(&context, &text));
+        else lib_test_assert(kvm_window_emit_normalized(&context.logic, &text));
         lib_test_assert(count == (frozen ? 1u : 2u));
         if (!frozen)
             lib_test_assert(delivered[0].type == KVM_EVENT_KEY &&
@@ -161,12 +161,12 @@ static void frozen_reset(void)
     set_frozen(LIB_TRUE);
     lib_test_assert(resets == 1u && count == 0u &&
         window.base.hotkey_matcher.held_count == 0u);
-    lib_test_assert(!context.input_state.keyboard_normalizer.pending_high_surrogate &&
-        !context.input_state.keyboard_normalizer.pending_repeat_count);
+    lib_test_assert(!context.logic.keyboard_normalizer.pending_high_surrogate &&
+        !context.logic.keyboard_normalizer.pending_repeat_count);
     set_frozen(LIB_FALSE);
     lib_test_assert(key('A', 0x1e, 1, 0));
     lib_test_assert(count == 1u && delivered[0].data.key.key == 'A');
-    lib_test_assert(kvm_window_platform_reset_input(&context.logic));
+    lib_test_assert(kvm_window_reset_input(&context.logic));
     lib_test_assert(resets == 2u && window.base.hotkey_matcher.held_count == 0u);
     lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
 }
@@ -232,11 +232,11 @@ int main(void)
     initialize();
     context.logic.mode.frozen = LIB_TRUE;
     lib_test_assert(key(BASE_KEY_CONTROL, 0x1d, 1, 1));
-    lib_test_assert(kvm_window_emit_normalized(&context, &event));
+    lib_test_assert(kvm_window_emit_normalized(&context.logic, &event));
     lib_test_assert(count == 1 && delivered[0].type == KVM_EVENT_WINDOW_CLOSE);
     lib_test_assert(key(BASE_KEY_CONTROL, 0x1d, 0, 0));
     lib_test_assert(count == 1); /* mismatch replay also uses the frozen filter */
-    win32_window_emit_mouse(&context, 1, 1, 0);
+    kvm_window_emit_mouse(&context.logic, 1, 1, 0);
     lib_test_assert(count == 1);
     lib_test_assert(key(BASE_KEY_CONTROL, 0x1d, 1, 1));
     lib_test_assert(key(BASE_KEY_ALT, 0x38, 1, 3));
@@ -246,7 +246,7 @@ int main(void)
 
     initialize();
     lib_test_assert(key(BASE_KEY_CONTROL, 0x1d, 1, 1));
-    win32_window_emit_mouse(&context, 1, 1, 0);
+    kvm_window_emit_mouse(&context.logic, 1, 1, 0);
     lib_test_assert(count == 1 && delivered[0].type == KVM_EVENT_MOUSE);
     lib_test_assert(key(BASE_KEY_ALT, 0x38, 1, 3));
     lib_test_assert(key('P', 0x19, 1, 3));
