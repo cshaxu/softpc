@@ -234,47 +234,28 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
         emulator_session_deliver_machine_input, session->machine);
 }
 
-static lib_bool emulator_session_complete_runtime(emulator_session *session,
-    emulator_session_machine_state completed)
+static void emulator_session_complete_runtime(emulator_session *session,
+    emulator_session_machine_state completed, emulator_session_command_result *result)
 {
-    emulator_session_command_result result;
     lib_bool initial_stopped = session->state.monitor_actual == EMULATOR_SESSION_MACHINE_INIT &&
         completed == EMULATOR_SESSION_MACHINE_STOPPED;
-    emulator_session_clear_result(&result);
     if (!initial_stopped)
         session->command.note_runtime(session->command.context,
-            session->state.monitor_actual, completed, &result);
+            session->state.monitor_actual, completed, result);
     emulator_session_state_note_runtime(&session->state, completed);
     if (completed != EMULATOR_SESSION_MACHINE_INIT)
         session->pending_request = EMULATOR_SESSION_REQUEST_NONE;
-    return initial_stopped || emulator_session_apply_result(session, &result);
 }
 
-static lib_bool emulator_session_process_completed(emulator_session *session,
+static lib_bool emulator_session_stale(emulator_session *session, const emulator_session_event *event)
+{
+    return event->run_generation != 0u &&
+        event->run_generation != emulator_machine_run_generation(session->machine);
+}
+
+static lib_bool emulator_session_present_completed(emulator_session *session,
     const emulator_session_event *event)
 {
-    if (event->run_generation != 0u &&
-        event->run_generation != emulator_machine_run_generation(session->machine))
-        return LIB_TRUE;
-    if (event->kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED)
-        return emulator_session_drive(session);
-    if (event->kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED) {
-        if (!emulator_session_complete_runtime(session, event->value.runtime_state))
-            return LIB_FALSE;
-    } else if (event->kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED) {
-        if (event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW) {
-            if (!emulator_session_release_mouse(&session->queue, session->state.monitor_actual,
-                    emulator_session_deliver_machine_input, session->machine)) return LIB_FALSE;
-            emulator_session_state_note_window(&session->state, event->value.component.exists);
-        }
-        else emulator_session_state_note_vm_console(&session->state,
-            event->value.component.exists);
-    } else if (event->kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED) {
-        /* The broker's completed takeover includes old-reader join. */
-        session->pending_line = LIB_FALSE;
-        emulator_session_state_note_current_console(&session->state,
-            event->value.broker_vm_console_current);
-    } else return LIB_TRUE;
     if (!emulator_session_drive(session)) return LIB_FALSE;
     if ((event->kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED ||
          event->kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED) &&
@@ -293,6 +274,29 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
         }
     }
     return emulator_session_arm_if_ready(session);
+}
+
+static lib_bool emulator_session_process_completed(emulator_session *session,
+    const emulator_session_event *event)
+{
+    if (emulator_session_stale(session, event)) return LIB_TRUE;
+    if (event->kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED)
+        return emulator_session_drive(session);
+    if (event->kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED) {
+        if (event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW) {
+            if (!emulator_session_release_mouse(&session->queue, session->state.monitor_actual,
+                    emulator_session_deliver_machine_input, session->machine)) return LIB_FALSE;
+            emulator_session_state_note_window(&session->state, event->value.component.exists);
+        }
+        else emulator_session_state_note_vm_console(&session->state,
+            event->value.component.exists);
+    } else if (event->kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED) {
+        /* The broker's completed takeover includes old-reader join. */
+        session->pending_line = LIB_FALSE;
+        emulator_session_state_note_current_console(&session->state,
+            event->value.broker_vm_console_current);
+    } else return LIB_TRUE;
+    return emulator_session_present_completed(session, event);
 }
 
 lib_status emulator_session_create(const emulator_session_options *options,
@@ -403,7 +407,21 @@ lib_bool emulator_session_run(emulator_session *session)
                 !emulator_session_drive(session) || !emulator_session_arm_if_ready(session)) return LIB_FALSE;
             continue;
         }
-        if (event.kind == EMULATOR_SESSION_EVENT_MONITOR_LINE) {
+        if (event.kind == EMULATOR_SESSION_EVENT_CONSOLE_FAILED ||
+            event.kind == EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED ||
+            event.kind == EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED) {
+            const char *text = event.kind == EMULATOR_SESSION_EVENT_CONSOLE_FAILED ?
+                "Console input failed.\r\n" :
+                event.kind == EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED ?
+                "KVM input delivery failed.\r\n" : "Control queue delivery failed.\r\n";
+            (void)emulator_presentation_write_monitor(session->ui, text);
+            return LIB_FALSE;
+        }
+        if (event.kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED) {
+            if (emulator_session_stale(session, &event)) continue;
+            emulator_session_clear_result(&result);
+            emulator_session_complete_runtime(session, event.value.runtime_state, &result);
+        } else if (event.kind == EMULATOR_SESSION_EVENT_MONITOR_LINE) {
             session->pending_line = LIB_FALSE;
             emulator_session_clear_result(&result);
             if (event.monitor_line_rejected) {
@@ -416,24 +434,12 @@ lib_bool emulator_session_run(emulator_session *session)
                 session->command.submit_line(session->command.context,
                     session->state.monitor_actual, line, &result);
             }
-            if (result.exit_requested) {
-                (void)emulator_session_dispatch_request(session, EMULATOR_SESSION_REQUEST_STOP);
-                return LIB_TRUE;
-            }
-            if (!emulator_session_apply_result(session, &result) ||
-                !emulator_session_drive(session) || !emulator_session_arm_if_ready(session)) return LIB_FALSE;
+        } else {
+            if (!emulator_session_process_completed(session, &event)) return LIB_FALSE;
             continue;
         }
-        if (event.kind == EMULATOR_SESSION_EVENT_CONSOLE_FAILED ||
-            event.kind == EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED ||
-            event.kind == EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED) {
-            const char *text = event.kind == EMULATOR_SESSION_EVENT_CONSOLE_FAILED ?
-                "Console input failed.\r\n" :
-                event.kind == EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED ?
-                "KVM input delivery failed.\r\n" : "Control queue delivery failed.\r\n";
-            (void)emulator_presentation_write_monitor(session->ui, text);
-            return LIB_FALSE;
-        }
-        if (!emulator_session_process_completed(session, &event)) return LIB_FALSE;
+        if (result.exit_requested) return LIB_TRUE;
+        if (!emulator_session_apply_result(session, &result) ||
+            !emulator_session_present_completed(session, &event)) return LIB_FALSE;
     }
 }

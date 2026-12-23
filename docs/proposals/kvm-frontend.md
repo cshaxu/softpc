@@ -1239,3 +1239,56 @@ The final x86 cached configure/build/rebuild/publish/test stages took
 passed with SHA-256 97d367a53379a9fc4aa68af8339c80fcddddaff83ecd83888ee939fc4dadd474.
 All 20 checks, 203 units and 20 integrations passed including desktop,
 native audio, both CPU VGA fixtures and restart boot. No cases skipped.
+
+### P77 shared exit contract
+
+Owner reopened S65 instead of allocating S66. Audit NXVM T27 S5 at
+9fa4d69e0a plus the reviewed working changes. Monitor submission and current
+runtime completion must honor exit_requested without requiring STOPPED,
+storing an exit latch or dispatching STOP on exit. Keep explicit stop,
+stale filtering, initial STOPPED suppression, pause/resume/reset, error and
+presentation behavior. No new API, ABI, configuration, polling, threads or
+App power policy. Audit Product and Machine teardown before importing.
+Verify both sources, no-exit behavior, cleanup failures and thread retirement.
+One cached full qualification from Emulator after code completion. Keep
+unchanged inner Lib and KVM frozen. No external build or test dependency.
+
+#### Review and proof
+
+- Scope and ownership. Searched src and test for exit_requested,
+  emulator_session_run, note_runtime, dispatch_request and shutdown.
+  Product Monitor sets exit on exit. The x86 provider reports lifecycle
+  and debug outcomes without requesting automatic exit. CCPU exit flags
+  control the guest executor only. Open and KVM control handlers have no
+  product exit producer. No SoftPC shutdown policy changed.
+- Session drops stale runtime events before callback, records completion
+  and clears terminal requests. The initial stopped notice stays silent.
+  Monitor and runtime now share one exit decision before output, new
+  requests and prompt arming. Explicit stop still uses request dispatch.
+- Product calls machine shutdown before releasing Session or driver state.
+  Machine stops execution, signals terminate and wake, destroys the worker
+  via cancellation and platform join, then clears its handle. Failed shutdown
+  returns before releasing callbacks. Later destruction sees no live worker.
+  Existing composition failure and real worker tests cover these owners.
+- Cost and complexity. No new thread, timer, state, API or ABI. One redundant
+  stop dispatch removed. No speed claim. Lexical CC (functions plus branches,
+  ternaries and short circuits) in session.c stays 165. Peak 25 to 26 from
+  the event loop routing both result sources. Test CC 137 to 142, peak 44.
+  Git numstat vs ada421cf, production one C file +53/−47, tests two +25/−17.
+- Correspondence and symmetry. Session Monitor covers exit without STOP,
+  stale generation before current STOPPED and PAUSED exits, initial silence
+  and explicit dispatch. Frame covers reset without exit. Reused existing
+  tests and kept the real Product/Machine and UI paths. Compared with the
+  uncommitted T27 S5 files, session.c and session_monitor_smoke.c match
+  byte for byte. First compilation caught an older Window-specific text
+  initializer in the peer frame fixture. Preserved the single local unified
+  text initializer, then recomputed the affected manifest entries. The
+  remaining three production and five test file differences across Emulator
+  are the prior text migration. Import with matching KVM and outer adapters.
+- Efficiency and validation. The first compilation stopped before publication.
+  One successful full delivery from Emulator through x86-debug, x86-ibmpc
+  and app-softpc reused unchanged Lib/KVM. Configure, cached builds, dual
+  publication and tests took 1.726/2.289/1.986/1.512/24.812 s. Both timestamps
+  and published digests verified. Passed 20 checks, 118 units, 15 integrations
+  including desktop, native audio and packaged startup. No skipped selections.
+  NXVM was read only. Its RunOS shutdown behavior was not tested here.

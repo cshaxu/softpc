@@ -125,8 +125,9 @@ static void check_window_control(void)
     event.source_identity = 17u;
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event) && calls == 1u);
     session.command.note_runtime = note_reset;
-    lib_test_assert(emulator_session_complete_runtime(&session,
-        EMULATOR_SESSION_MACHINE_RESET_COMPLETED));
+    emulator_session_command_result result = {0};
+    emulator_session_complete_runtime(&session, EMULATOR_SESSION_MACHINE_RESET_COMPLETED, &result);
+    lib_test_assert(!result.exit_requested && emulator_session_apply_result(&session, &result));
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event) && calls == 2u);
     event.type = KVM_EVENT_HOTKEY;
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event));
