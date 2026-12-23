@@ -290,7 +290,7 @@ The Monitor stays available before the first run. Presentation creation
 receives startup values once and retains no separate display preference. Ctrl+Alt+I in either KVM
 component toggles its selection on release of I. The KVM matcher consumes
 repeats before Session processes the queued identifier. Session asks KVM to
-toggle, then reconciles the resulting plan through existing broker and component
+toggle and follows KVM Session routing through Broker and component
 completions. Neither the guest nor its snapshot owns that selection. Start,
 stop, reset, pause, resume and load leave it intact. Legacy INI values
 `display=console` and `display=window` are accepted and ignored.
@@ -333,7 +333,7 @@ to monitor, then SoftPC destroys the Window component. Until native Window
 destruction, normal Window input remains valid.
 
 Window owns its native focus. Binding a raw or cooked reader never requests
-focus. Presentation asks Broker for Console focus once on successful handoff
+focus. Presentation asks Lib Console for focus once on successful handoff
 to the interactive Monitor outside running state, or when guest text becomes
 the sole displayed surface. Text published during Window retirement waits
 for the completion before requesting focus. Status pages and subsequent

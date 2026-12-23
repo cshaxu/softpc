@@ -27,7 +27,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
     foreach(sample IN ITEMS "softpc-vm|src/app-softpc/machine/driver.c|0"
         "softpcvm|src/app-softpc/product/composed_machine.c|0" "probe|test/app-softpc/machine/machine_smoke.c|0"
         "softpcvm|src/app-softpc/machine/driver.c|1" "probe|src/app-softpc/machine/debug.c|1"
-        "softpc-runtime-smoke|src/emulator/session/control.c|1"
+        "softpc-runtime-smoke|src/emulator/session/event_queue.c|1"
         "softpc-machine|src/app-softpc/machine/input.c|1" "softpc-vm|src/app-softpc/compat/platform.c|1"
         "softpcvm|src/app-softpc/product/../core/compat/platform.c|1"
         "probe|test/app-softpc/unit/machine/probe.c|1"

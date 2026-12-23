@@ -36,7 +36,7 @@ typedef struct kvm_window_options {
  * On failure *out_window remains NULL. A live worker that cannot be joined is
  * an internal fatal failure: the process exits without returning a half object. */
 lib_status kvm_window_create(const kvm_window_options *options,
-    const char *initial_title, lib_bool initial_frozen, kvm_window **out_window);
+    const kvm_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out_window);
 /* Notify after committing a validated Window frame. Both standalone and shared
  * publishers use kvm_window_frame_storage. Payloads remain slot-owned and
  * immutable until retirement. The exchange is fixed for this Window lifetime

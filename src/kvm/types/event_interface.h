@@ -26,6 +26,11 @@ typedef enum kvm_event_type {
     KVM_EVENT_WINDOW_VIEWPORT_CHANGED
 } kvm_event_type;
 
+typedef enum kvm_input_source {
+    KVM_INPUT_CONSOLE,
+    KVM_INPUT_WINDOW
+} kvm_input_source;
+
 typedef enum kvm_session_selection {
     KVM_SESSION_CONSOLE,
     KVM_SESSION_WINDOW
@@ -50,6 +55,7 @@ typedef struct kvm_input_event {
     /* A monotonic identity survives retirement and storage reuse. */
     lib_u64 source_identity;
     kvm_event_type type;
+    kvm_input_source source;
     union {
         struct {
             lib_status status;

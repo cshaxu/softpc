@@ -82,7 +82,7 @@ foreach(header IN ITEMS publisher mailbox worker component frame_exchange window
     endif()
 endforeach()
 file(REMOVE "${PROBE_ROOT}/session/probe.c")
-reject("#include \"../session/control.h\"\n" "" "Noncanonical")
+reject("#include \"../session/event_queue.h\"\n" "" "Noncanonical")
 reject("#include \"emulator/machine/../../host/machine.h\"\n" "" "Noncanonical")
 reject("" "target_link_libraries(emulator-machine PRIVATE kvm-base)\n" "Forbidden Emulator edge")
 reject("" "target_link_libraries(emulator-machine PRIVATE user32)\n" "Forbidden Emulator edge")

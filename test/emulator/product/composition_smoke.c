@@ -23,6 +23,7 @@ typedef struct composition_fixture {
     struct fixture_machine machine;
     struct emulator_machine emulator_machine;
     kvm_publisher *publisher;
+    void *state_context;
     struct emulator_session session;
     lib_u32 machine_destroy_count;
     lib_u32 emulator_machine_destroy_count;
@@ -31,6 +32,7 @@ typedef struct composition_fixture {
     lib_u32 unbind_attempt_count;
     lib_u32 unbind_sequence;
     lib_u32 emulator_machine_destroy_sequence;
+    lib_u32 shutdown_count;
     lib_status shutdown_status;
     lib_status session_destroy_status;
     lib_status machine_destroy_status;
@@ -147,6 +149,7 @@ lib_status emulator_machine_create(const emulator_machine_driver *driver,
 lib_status emulator_machine_shutdown(emulator_machine *machine)
 {
     (void)machine;
+    ++fixture.shutdown_count;
     return fixture.shutdown_status;
 }
 
@@ -166,6 +169,7 @@ void emulator_machine_set_state_sink(emulator_machine *machine,
     emulator_machine_state_sink sink, void *context)
 {
     lib_test_assert(machine == fixture.machine.bound);
+    fixture.state_context = context;
     sink(context, EMULATOR_MACHINE_PAUSED, 17u);
 }
 
@@ -377,6 +381,27 @@ static lib_status composition_configure(void *context,
     return LIB_STATUS_OK;
 }
 
+static void check_public_teardown(const emulator_product_definition *definition,
+    lib_bool joined)
+{
+    /* A failed join retains every borrower. A failed unbind happens later,
+     * once Session is consumed. The public entry must never retry either. */
+    composition_fixture_reset(joined ? COMPOSITION_FAILURE_MACHINE_UNBIND : COMPOSITION_FAILURE_NONE);
+    if (!joined) fixture.shutdown_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(emulator_product_run(definition) != 0 && fixture.shutdown_count == 1u);
+    lib_test_assert(fixture.publisher && fixture.machine.live &&
+        fixture.machine.bound == &fixture.emulator_machine && fixture.emulator_machine.live);
+    lib_test_assert(fixture.session.live == !joined && fixture.session_destroy_count == joined &&
+        fixture.unbind_attempt_count == joined && !fixture.emulator_machine_destroy_count &&
+        !fixture.machine_destroy_count);
+
+    /* Only the white-box fixture can reclaim this retained composition. */
+    fixture.shutdown_status = LIB_STATUS_OK;
+    fixture.failure = COMPOSITION_FAILURE_NONE;
+    lib_test_assert(emulator_product_destroy(fixture.state_context) == LIB_STATUS_OK);
+    lib_test_assert(composition_fixture_clean() && fixture.session_destroy_count == 1u);
+}
+
 static lib_i32 composition_run_formats_app_opening(void)
 {
     emulator_product_definition definition = {
@@ -392,6 +417,9 @@ static lib_i32 composition_run_formats_app_opening(void)
     definition.machine.map_state = LIB_NULL;
     lib_test_assert(emulator_product_run(&definition) != 0 && !opening[0] && fixture.machine.live);
     definition.machine.map_state = map_state;
+    check_public_teardown(&definition, LIB_FALSE);
+    check_public_teardown(&definition, LIB_TRUE);
+    composition_fixture_reset(COMPOSITION_FAILURE_NONE);
     if (emulator_product_run(&definition) != 0 || fixture.mapped != 2u || !composition_fixture_clean())
         return 0;
     return lib_text_compare(opening,

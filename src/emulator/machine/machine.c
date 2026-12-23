@@ -13,9 +13,8 @@ struct emulator_machine {
     base_sync_mutex *request_lock;
     base_sync_event *command_event;
     base_sync_event *resume_event;
-    base_sync_event *media_event;
-    base_sync_event *debug_event;
-    base_sync_event *state_event;
+    /* Media, debug and state requests share the single synchronous caller. */
+    base_sync_event *completion_event;
     lib_u8 debug_request[EMULATOR_MACHINE_DEBUG_REQUEST_CAPACITY];
     lib_u8 debug_response[EMULATOR_MACHINE_DEBUG_RESPONSE_CAPACITY];
     lib_size debug_request_size, debug_response_capacity, debug_response_size;
@@ -35,8 +34,8 @@ struct emulator_machine {
     lib_atomic_i32 terminate_requested;
     lib_atomic_i32 media_requested;
     lib_atomic_i32 state_read_requested;
-    lib_atomic_i32 state_read_armed;
-    lib_atomic_i32 state_read_ready;
+    /* Only the executor advances a read after admission. */
+    enum { READ_IDLE, READ_ARMED, READ_READY } read_phase;
     lib_atomic_i32 state_write_requested;
     lib_atomic_i32 state_write_waiting;
     lib_atomic_i32 restored_start_requested;
@@ -131,11 +130,10 @@ static lib_bool emulator_machine_take_request(emulator_machine *machine,
     return taken;
 }
 
-static lib_status emulator_machine_wait_request(emulator_machine *machine,
-    base_sync_event *completed)
+static lib_status emulator_machine_wait_request(emulator_machine *machine)
 {
     lib_status status;
-    base_sync_wait_result result = base_sync_wait_any(&completed, 1u,
+    base_sync_wait_result result = base_sync_wait_any(&machine->completion_event, 1u,
         machine->worker, LIB_UINT32_MAX, LIB_NULL);
     if (result == BASE_SYNC_WAIT_SIGNALED) return LIB_STATUS_OK;
     if (result != BASE_SYNC_WAIT_CANCELLED)
@@ -154,7 +152,7 @@ static void emulator_machine_service_media(emulator_machine *machine)
     machine->media_succeeded = machine->driver.set_removable_media(machine->driver.context,
         machine->media_path[0] == '\0' ? LIB_NULL : machine->media_path,
         machine->media_mode);
-    (void)emulator_machine_signal(machine, machine->media_event);
+    (void)emulator_machine_signal(machine, machine->completion_event);
 }
 
 /* The control thread submits one synchronous operation at a time. Only the
@@ -179,39 +177,33 @@ static void emulator_machine_service_debug(emulator_machine *machine)
     if (machine->debug_response_size > machine->debug_response_capacity)
         machine->debug_status = LIB_STATUS_IO_ERROR;
     if (machine->debug_status != LIB_STATUS_OK) machine->debug_response_size = 0u;
-    (void)emulator_machine_signal(machine, machine->debug_event);
+    (void)emulator_machine_signal(machine, machine->completion_event);
 }
 
 static void emulator_machine_service_state_read(emulator_machine *machine)
 {
     lib_status status;
-    lib_bool begin;
     base_sync_mutex_lock(machine->request_lock);
     if (lib_atomic_i32_load_explicit(&machine->terminate_requested, LIB_MEMORY_ORDER_SEQ_CST) != 0 ||
         lib_atomic_i32_load_explicit(&machine->state_read_requested, LIB_MEMORY_ORDER_SEQ_CST) == 0) {
         base_sync_mutex_unlock(machine->request_lock);
         return;
     }
-    begin = lib_atomic_i32_exchange_explicit(&machine->state_read_armed, 1,
-        LIB_MEMORY_ORDER_SEQ_CST) == 0;
     base_sync_mutex_unlock(machine->request_lock);
-    if (begin) {
+    if (machine->read_phase == READ_IDLE) {
+        machine->read_phase = READ_ARMED;
         status = machine->driver.begin_state_read(machine->driver.context, &machine->state_writer);
         if (status != LIB_STATUS_OK) {
             machine->state_status = status;
-            lib_atomic_i32_exchange_explicit(&machine->state_read_ready, 1,
-                LIB_MEMORY_ORDER_SEQ_CST);
+            machine->read_phase = READ_READY;
         }
     }
-    if (lib_atomic_i32_load_explicit(&machine->state_read_ready,
-            LIB_MEMORY_ORDER_SEQ_CST) == 0 &&
+    if (machine->read_phase == READ_ARMED &&
         machine->driver.take_state_read_result(machine->driver.context, &status)) {
         machine->state_status = status;
-        lib_atomic_i32_exchange_explicit(&machine->state_read_ready, 1,
-            LIB_MEMORY_ORDER_SEQ_CST);
+        machine->read_phase = READ_READY;
     }
-    if (lib_atomic_i32_load_explicit(&machine->state_read_ready,
-            LIB_MEMORY_ORDER_SEQ_CST) != 0)
+    if (machine->read_phase == READ_READY)
         lib_atomic_i32_exchange_explicit(&machine->pause_requested, 1,
             LIB_MEMORY_ORDER_SEQ_CST);
 }
@@ -221,24 +213,21 @@ static void emulator_machine_complete_state_read(emulator_machine *machine)
     if (lib_atomic_i32_exchange_explicit(
             &machine->state_read_requested, 0, LIB_MEMORY_ORDER_SEQ_CST) == 0)
         return;
-    lib_atomic_i32_exchange_explicit(&machine->state_read_armed, 0,
-        LIB_MEMORY_ORDER_SEQ_CST);
-    lib_atomic_i32_exchange_explicit(&machine->state_read_ready, 0,
-        LIB_MEMORY_ORDER_SEQ_CST);
-    (void)emulator_machine_signal(machine, machine->state_event);
+    machine->read_phase = READ_IDLE;
+    (void)emulator_machine_signal(machine, machine->completion_event);
 }
 
 /* The sole control caller copies the payload before publishing its request.
  * Serialize registration with terminal cleanup, never driver execution. */
 static lib_status emulator_machine_submit_request(emulator_machine *machine,
-    lib_atomic_i32 *requested, base_sync_event *completed, lib_u32 allowed_states)
+    lib_atomic_i32 *requested, lib_u32 allowed_states)
 {
     lib_status status = LIB_STATUS_INVALID_STATE;
     base_sync_mutex_lock(machine->request_lock);
     if (lib_atomic_i32_load_explicit(&machine->terminate_requested,
         LIB_MEMORY_ORDER_SEQ_CST) == 0 &&
         (allowed_states & (1u << emulator_machine_state_get(machine))) != 0u) {
-        status = base_sync_event_reset(completed);
+        status = base_sync_event_reset(machine->completion_event);
         if (status == LIB_STATUS_OK) {
             lib_atomic_i32_store_explicit(requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
             status = base_sync_event_signal(machine->command_event);
@@ -271,18 +260,18 @@ static void emulator_machine_finish_requests(emulator_machine *machine,
         lib_atomic_i32_exchange_explicit(&machine->state_write_waiting, 0,
             LIB_MEMORY_ORDER_SEQ_CST)) {
         machine->state_status = LIB_STATUS_IO_ERROR;
-        (void)emulator_machine_signal(machine, machine->state_event);
+        (void)emulator_machine_signal(machine, machine->completion_event);
     }
     if (lib_atomic_i32_exchange_explicit(&machine->debug_requested, 0,
             LIB_MEMORY_ORDER_SEQ_CST) != 0) {
         machine->debug_status = LIB_STATUS_IO_ERROR;
         machine->debug_response_size = 0u;
-        (void)emulator_machine_signal(machine, machine->debug_event);
+        (void)emulator_machine_signal(machine, machine->completion_event);
     }
     if (lib_atomic_i32_exchange_explicit(&machine->media_requested, 0,
             LIB_MEMORY_ORDER_SEQ_CST) != 0) {
         machine->media_succeeded = LIB_FALSE;
-        (void)emulator_machine_signal(machine, machine->media_event);
+        (void)emulator_machine_signal(machine, machine->completion_event);
     }
     base_sync_mutex_unlock(machine->request_lock);
 }
@@ -313,8 +302,7 @@ static void emulator_machine_wait_paused(emulator_machine *machine)
         emulator_machine_service_state_read(machine);
         if (lib_atomic_i32_load_explicit(&machine->state_read_requested,
                 LIB_MEMORY_ORDER_SEQ_CST) == 0) continue;
-        if (lib_atomic_i32_load_explicit(&machine->state_read_ready,
-                LIB_MEMORY_ORDER_SEQ_CST) != 0) {
+        if (machine->read_phase == READ_READY) {
             emulator_machine_complete_state_read(machine);
             continue;
         }
@@ -353,8 +341,7 @@ static void emulator_machine_executor_event(void *opaque)
         machine->driver.request_stop(machine->driver.context);
         return;
     }
-    if (machine->state_read_continuing && lib_atomic_i32_load_explicit(
-            &machine->state_read_ready, LIB_MEMORY_ORDER_SEQ_CST) != 0) {
+    if (machine->state_read_continuing && machine->read_phase == READ_READY) {
         suppress_paused_fact = LIB_TRUE;
         machine->state_read_continuing = LIB_FALSE;
     }
@@ -372,12 +359,11 @@ static void emulator_machine_executor_event(void *opaque)
             emulator_machine_notify_state(machine, EMULATOR_MACHINE_RESET_COMPLETED);
         else if (!suppress_paused_fact)
             emulator_machine_notify_state(machine, EMULATOR_MACHINE_PAUSED);
-        if (lib_atomic_i32_load_explicit(&machine->state_read_ready,
-                LIB_MEMORY_ORDER_SEQ_CST) != 0)
+        if (machine->read_phase == READ_READY)
             emulator_machine_complete_state_read(machine);
         if (lib_atomic_i32_exchange_explicit(&machine->state_write_waiting, 0,
                 LIB_MEMORY_ORDER_SEQ_CST) != 0)
-            (void)emulator_machine_signal(machine, machine->state_event);
+            (void)emulator_machine_signal(machine, machine->completion_event);
         emulator_machine_wait_paused(machine);
         if (lib_atomic_i32_load_explicit(&machine->stop_requested,
                 LIB_MEMORY_ORDER_SEQ_CST) == 0) {
@@ -433,7 +419,7 @@ static void emulator_machine_service_state_write(emulator_machine *machine)
     if (status == LIB_STATUS_OK)
         (void)emulator_machine_begin_run(machine, EMULATOR_MACHINE_RESTORE);
     else
-        (void)emulator_machine_signal(machine, machine->state_event);
+        (void)emulator_machine_signal(machine, machine->completion_event);
 }
 
 static void emulator_machine_worker(void *opaque, const base_sync_task *task)
@@ -569,8 +555,6 @@ lib_status emulator_machine_create(const emulator_machine_driver *driver,
     lib_atomic_i32_initialize(&machine->terminate_requested, 0);
     lib_atomic_i32_initialize(&machine->media_requested, 0);
     lib_atomic_i32_initialize(&machine->state_read_requested, 0);
-    lib_atomic_i32_initialize(&machine->state_read_armed, 0);
-    lib_atomic_i32_initialize(&machine->state_read_ready, 0);
     lib_atomic_i32_initialize(&machine->state_write_requested, 0);
     lib_atomic_i32_initialize(&machine->state_write_waiting, 0);
     lib_atomic_i32_initialize(&machine->restored_start_requested, 0);
@@ -579,9 +563,7 @@ lib_status emulator_machine_create(const emulator_machine_driver *driver,
     status = base_sync_mutex_create(&machine->request_lock);
     if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->command_event);
     if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->resume_event);
-    if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->media_event);
-    if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->debug_event);
-    if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->state_event);
+    if (status == LIB_STATUS_OK) status = base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &machine->completion_event);
     if (status == LIB_STATUS_OK) status = emulator_machine_input_queue_initialize(&machine->input_queue);
     if (status == LIB_STATUS_OK)
         status = base_sync_task_create(emulator_machine_worker, machine, &machine->worker);
@@ -694,9 +676,9 @@ lib_bool emulator_machine_set_removable_media(emulator_machine *machine,
     }
     machine->media_mode = mode;
     if (emulator_machine_submit_request(machine, &machine->media_requested,
-            machine->media_event, (1u << EMULATOR_MACHINE_STOPPED) |
+            (1u << EMULATOR_MACHINE_STOPPED) |
                 (1u << EMULATOR_MACHINE_PAUSED)) != LIB_STATUS_OK) return LIB_FALSE;
-    return emulator_machine_wait_request(machine, machine->media_event) ==
+    return emulator_machine_wait_request(machine) ==
         LIB_STATUS_OK && machine->media_succeeded;
 }
 
@@ -709,11 +691,11 @@ lib_status emulator_machine_read_state(emulator_machine *machine,
     if (machine->driver.begin_state_read == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
     machine->state_writer = *writer;
     status = emulator_machine_submit_request(machine, &machine->state_read_requested,
-            machine->state_event, (1u << EMULATOR_MACHINE_RUNNING) |
+            (1u << EMULATOR_MACHINE_RUNNING) |
                 (1u << EMULATOR_MACHINE_PAUSED));
     if (status != LIB_STATUS_OK) return status;
     machine->driver.request_wake(machine->driver.context);
-    status = emulator_machine_wait_request(machine, machine->state_event);
+    status = emulator_machine_wait_request(machine);
     return status == LIB_STATUS_OK ? machine->state_status : status;
 }
 
@@ -726,9 +708,9 @@ lib_status emulator_machine_write_state(emulator_machine *machine,
     if (machine->driver.write_state == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
     machine->state_reader = *reader;
     status = emulator_machine_submit_request(machine, &machine->state_write_requested,
-        machine->state_event, 1u << EMULATOR_MACHINE_STOPPED);
+        1u << EMULATOR_MACHINE_STOPPED);
     if (status != LIB_STATUS_OK) return status;
-    status = emulator_machine_wait_request(machine, machine->state_event);
+    status = emulator_machine_wait_request(machine);
     return status == LIB_STATUS_OK ? machine->state_status : status;
 }
 
@@ -795,9 +777,9 @@ lib_status emulator_machine_debug_execute_with_lease(emulator_machine *machine,
     machine->debug_response_capacity = response_capacity;
     machine->debug_lease = *lease;
     status = emulator_machine_submit_request(machine, &machine->debug_requested,
-        machine->debug_event, 1u << EMULATOR_MACHINE_PAUSED);
+        1u << EMULATOR_MACHINE_PAUSED);
     if (status != LIB_STATUS_OK) return status;
-    status = emulator_machine_wait_request(machine, machine->debug_event);
+    status = emulator_machine_wait_request(machine);
     if (status != LIB_STATUS_OK) return status;
     if (machine->debug_status == LIB_STATUS_OK) {
         if (machine->debug_response_size != 0u)
@@ -829,9 +811,7 @@ lib_status emulator_machine_destroy(emulator_machine *machine)
     status = emulator_machine_shutdown(machine);
     if (status != LIB_STATUS_OK) return status;
     base_sync_event_destroy(machine->resume_event);
-    base_sync_event_destroy(machine->media_event);
-    base_sync_event_destroy(machine->debug_event);
-    base_sync_event_destroy(machine->state_event);
+    base_sync_event_destroy(machine->completion_event);
     emulator_machine_input_queue_dispose(&machine->input_queue);
     base_sync_mutex_destroy(machine->request_lock);
     base_sync_event_destroy(machine->command_event);

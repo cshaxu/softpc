@@ -1,7 +1,7 @@
 #include "lib/base/keyboard_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
-#include "emulator/session/control.h"
+#include "emulator/session/event_queue.h"
 
 static lib_i32 fail_allocation, fail_mutex, fail_event, fail_signal;
 static lib_u32 blocks, mutexes, events;
@@ -60,7 +60,7 @@ static lib_bool map_scalar(lib_u32 scalar, lib_key_event *out)
     return LIB_TRUE;
 }
 #define base_keyboard_map_scalar map_scalar
-#include "emulator/session/control.c"
+#include "emulator/session/event_queue.c"
 #undef base_keyboard_map_scalar
 
 static lib_key_event captured[24];
@@ -188,9 +188,9 @@ int main(void)
             EMULATOR_SESSION_MACHINE_PAUSED, 20u + round));
         lib_test_assert(!emulator_session_queue_push_console_failed(queue));
         key.source_identity = 100u + round;
-        lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 30u + round, LIB_TRUE));
+        lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 30u + round));
         key.source_identity = 999u;
-        lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 999u, LIB_TRUE));
+        lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 999u));
         for (i = 0u; i < 64u; ++i) {
             lib_test_assert(emulator_session_queue_take(queue, &event, 0u));
             lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED);

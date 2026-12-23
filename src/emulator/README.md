@@ -34,8 +34,8 @@ unchanged destination on rejection; they are not the presentation transport.
 
 Session constructs and destroys Presentation around its event queue. Product supplies
 one configuration callback. Embed the KVM Session options in presentation.kvm
-including each input registry. Leave callback binding to Presentation. Session owns presentation actions and the shared Broker. Its FIFO orders
-mouse admission with Window creation and retirement. A source handoff
+including each input registry. Leave callback binding to Presentation. KVM Session selects surfaces and orders actions. Emulator Session owns the shared Broker and grants raw Console access against cooked demand. Its FIFO orders
+mouse admission with Window creation and retirement. Host completions survive guest generation changes. Guest frames remain generation-scoped. A source handoff
 releases any held drag. Keyboard and hotkeys remain available on both leaves.
 KVM starts with the configured selection, defaulting to Console. Session offers queued hotkeys to KVM
 before product dispatch. KVM Session classifies each identifier. A product
@@ -51,7 +51,7 @@ by that character. Unmapped scalars remain KEY with zero physical key.
 The publisher requests the fixed Console explanation on the first graphics
 frame after text or run invalidation. Subsequent graphics publications
 retain that immutable Console frame for redraw and reattachment.
-Session submits the fixed graphical Console explanation only when entering that
+KVM Session submits the fixed graphical Console explanation only when entering that
 content kind or creating a fresh Console. Text still follows frame sequences;
 only successful submissions update these control-thread-local markers.
 This raw Console explanation is a fixed 80x25 status surface, independent of

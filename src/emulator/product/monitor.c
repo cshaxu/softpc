@@ -206,12 +206,9 @@ static lib_bool emulator_product_monitor_parse(char *line, const char **words,
     return LIB_TRUE;
 }
 
-void emulator_product_monitor_provider_open(void *opaque,
+static void emulator_product_monitor_help(const emulator_product_monitor_provider *provider,
     emulator_session_command_result *out_result)
 {
-    const emulator_product_monitor_provider *provider = opaque;
-
-    if (!emulator_product_monitor_clear_result(out_result)) return;
     if (provider == LIB_NULL ||
         emulator_product_monitor_format_help(provider->extension_commands,
             provider->hotkeys, out_result->text, sizeof(out_result->text)) != LIB_STATUS_OK) {
@@ -220,6 +217,13 @@ void emulator_product_monitor_provider_open(void *opaque,
     }
     out_result->arm_prompt = LIB_TRUE;
     emulator_product_monitor_set_prompt(out_result);
+}
+
+void emulator_product_monitor_provider_open(void *opaque,
+    emulator_session_command_result *out_result)
+{
+    if (emulator_product_monitor_clear_result(out_result))
+        emulator_product_monitor_help(opaque, out_result);
 }
 
 void emulator_product_monitor_provider_reject_line(void *opaque,
@@ -276,7 +280,7 @@ void emulator_product_monitor_provider_submit_line(void *opaque,
     }
     command = description->command;
     if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_HELP) {
-        emulator_product_monitor_provider_open(opaque, out_result);
+        emulator_product_monitor_help(provider, out_result);
         return;
     }
     if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_EXIT) {

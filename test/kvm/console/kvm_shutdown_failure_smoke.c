@@ -61,9 +61,10 @@ int main(int argc, char **argv)
         lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
         lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &held_worker) == LIB_STATUS_OK);
         if (lifetime_fault <= 2u) lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &asleep) == LIB_STATUS_OK);
-        kvm_console_options o = { .input_sink = input, .failure_sink = failure };
+        kvm_console_options o = {0};
+        kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
         kvm_console *c = LIB_NULL;
-        (void)kvm_console_create(&o, &c);
+        (void)kvm_console_create(&o, &callbacks, &c);
         if (lifetime_fault <= 2u) lib_test_assert(base_sync_event_wait(asleep, 3000) == BASE_SYNC_WAIT_SIGNALED);
         (void)kvm_console_destroy(c);
         return 90; /* The parent rejects an ordinary return as well as a crash. */
@@ -74,11 +75,12 @@ int main(int argc, char **argv)
     lib_test_assert(kvm_console_destroy(LIB_NULL) == LIB_STATUS_OK);
 
     for(lib_u32 mode=0;mode<4;++mode) {
-        kvm_console_options o={0}; kvm_console *c=LIB_NULL;
+        kvm_console_options o = {0};
+        kvm_component_delivery callbacks = {0}; kvm_console *c=LIB_NULL;
         lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &asleep) == LIB_STATUS_OK);
         attempts=retired=failures=joins=0;
-        o.input_sink=input; o.failure_sink=failure;
-        lib_test_assert(kvm_console_create(&o, &c)==LIB_STATUS_OK);
+        callbacks.input_sink=input; callbacks.failure_sink=failure;
+        lib_test_assert(kvm_console_create(&o, &callbacks, &c)==LIB_STATUS_OK);
         lib_test_assert(base_sync_event_wait(asleep,3000)==BASE_SYNC_WAIT_SIGNALED);
         c->base.mailboxes.notify = reject_notify;
         if(mode==0) lib_test_assert(kvm_component_request_stop(&c->base)==LIB_STATUS_OK);
@@ -105,30 +107,33 @@ int main(int argc, char **argv)
         base_sync_event_destroy(asleep);
     }
     {
-        kvm_console_options o = { .input_sink = input, .failure_sink = failure };
+        kvm_console_options o = {0};
+        kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
         kvm_console *c = LIB_NULL;
         lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &asleep) == LIB_STATUS_OK);
         lib_test_assert(asleep != LIB_NULL);
         reject_thread = LIB_TRUE;
         attempts = retired = failures = joins = 0u;
-        lib_test_assert(kvm_console_create(&o, &c) == LIB_STATUS_NO_MEMORY && c == LIB_NULL);
+        lib_test_assert(kvm_console_create(&o, &callbacks, &c) == LIB_STATUS_NO_MEMORY && c == LIB_NULL);
         lib_test_assert(joins == 0u && retired == 0u && failures == 0u);
         reject_thread = LIB_FALSE;
         base_sync_event_destroy(asleep);
     }
     {
-        kvm_console_options o = { .input_sink = input, .failure_sink = failure };
+        kvm_console_options o = {0};
+        kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
         kvm_console *c = LIB_NULL;
         lifetime_fault = 5u;
         asleep = LIB_NULL;
-        lib_test_assert(kvm_console_create(&o, &c) == LIB_STATUS_OK);
+        lib_test_assert(kvm_console_create(&o, &callbacks, &c) == LIB_STATUS_OK);
         lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_IO_ERROR);
         lifetime_fault = 0u;
     }
     {
-        kvm_console_options o = { .input_sink = input, .failure_sink = failure };
+        kvm_console_options o = {0};
+        kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
         kvm_console *c = LIB_NULL;
-        lib_test_assert(kvm_console_create(&o, &c) == LIB_STATUS_OK);
+        lib_test_assert(kvm_console_create(&o, &callbacks, &c) == LIB_STATUS_OK);
         lib_test_assert(kvm_component_request_stop(&c->base) == LIB_STATUS_OK);
         lib_test_assert(base_sync_task_join(c->worker) == LIB_STATUS_OK);
         lifetime_fault = 1u; /* Failed wake after known exit is safe, not fatal. */

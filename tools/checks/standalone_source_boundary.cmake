@@ -316,8 +316,7 @@ if(kvm_event_header MATCHES "VK_[A-Za-z0-9_]+" OR
     message(FATAL_ERROR "Public KVM input ABI leaks a Win32 key/injection value")
 endif()
 
-# Component selection is application policy.  Shared KVM must not retain the
-# removed unified runner or a target router.
+# Applications select startup preferences. KVM Session derives the display route.
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/main.c" app_main_source)
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/session/session.c" kvm_session_source)
 if(EXISTS "${SOFTPC_SOURCE_DIR}/src/lib/ux" OR
@@ -327,19 +326,91 @@ if(EXISTS "${SOFTPC_SOURCE_DIR}/src/lib/ux" OR
     message(FATAL_ERROR "Standalone retains the removed unified KVM route")
 endif()
 
-# Console Broker owns only native Console I/O. Emulator presentation owns its logical
-# Console and line sink, and binds it through the public broker API.
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/console-broker/console_interface.h" console_broker_public)
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/console-broker/console.c" console_broker_source)
-file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/session/presentation.c" presentation_source)
-file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/control/control.c" control_source)
-if(console_broker_public MATCHES "console_broker_cooked" OR
-   console_broker_source MATCHES "console_broker_cooked" OR
-   presentation_source MATCHES "console_broker_cooked" OR
-   NOT presentation_source MATCHES "console_broker_replace" OR
-   NOT control_source MATCHES "console_broker_request_cooked_line")
-    message(FATAL_ERROR "Console broker retains monitor-specific ownership")
-endif()
+# Check component vocabulary, not file layout or spellings of local variables.
+# Behavioral matrices cover the mapping between inputs, plans and actions.
+include("${LIBRARY_ROOT}/verify_fixed_scalars.cmake")
+include("${SOFTPC_SOURCE_DIR}/test/lib/support/verify_diagnostic.cmake")
+function(check_frontend_owner owner source)
+    shared_c_tokens(tokens "${source}")
+    if(owner STREQUAL "emulator/session")
+        set(required kvm_session_route_for kvm_session_next_action "KVM_INPUT_(WINDOW|CONSOLE)"
+            emulator_control_initialize console_broker_replace)
+        set(forbidden "console_broker_cooked|emulator_session_derive_presentation|emulator_presentation_(plan|input_context)|console_status_surface|monitor_console_enabled|from_console|console_broker_(request|cancel)_cooked_line")
+    elseif(owner STREQUAL "emulator/control")
+        set(required console_broker_request_cooked_line console_broker_cancel_cooked_line lib_console_write_text)
+        set(forbidden "console_broker_(create|destroy|replace)")
+    elseif(owner STREQUAL "kvm/session")
+        set(required kvm_session_route_for kvm_session_next_action)
+        set(forbidden "console_broker_[a-z_]+|console_control|emulator_[a-z_]+")
+    endif()
+    if(tokens MATCHES "(^|[^a-zA-Z0-9_])(${forbidden})([^a-zA-Z0-9_]|$)")
+        shared_reject("Foreign frontend responsibility in ${owner}: ${CMAKE_MATCH_2}")
+    endif()
+    foreach(symbol IN LISTS required)
+        if(NOT tokens MATCHES "(^|[^a-zA-Z0-9_])${symbol}([^a-zA-Z0-9_]|$)")
+            shared_reject("Missing frontend contract in ${owner}: ${symbol}")
+        endif()
+    endforeach()
+endfunction()
+
+function(check_frontend_contract name body)
+    shared_c_tokens(tokens "${body}")
+    string(REGEX MATCH "struct[ \t\r\n]+${name}[ \t\r\n]*[{]([^}]*)[}]" declaration "${tokens}")
+    set(fields "${CMAKE_MATCH_1}")
+    if(name STREQUAL "emulator_control")
+        if(NOT declaration OR fields MATCHES "console_broker")
+            shared_reject("Control must only borrow the Broker during cooked operations")
+        endif()
+    elseif(name STREQUAL "kvm_session_options")
+        string(REGEX MATCHALL "kvm_component_delivery[ \t\r\n]+" deliveries "${fields}")
+        list(LENGTH deliveries count)
+        if(NOT count EQUAL 1 OR fields MATCHES "kvm_(input_sink|component_failure_sink)" OR
+           NOT fields MATCHES "kvm_component_delivery[ \t\r\n]+[a-zA-Z0-9_]+[ \t\r\n]*;")
+            shared_reject("KVM Session needs a single delivery contract")
+        endif()
+    elseif(name STREQUAL "kvm_input_event")
+        if(NOT fields MATCHES "kvm_input_source[ \t\r\n]+")
+            shared_reject("KVM input lacks source attribution")
+        endif()
+    elseif(NOT declaration OR fields MATCHES "kvm_(component_delivery|input_sink|component_failure_sink)")
+        shared_reject("KVM leaf options must not own delivery")
+    endif()
+endfunction()
+
+foreach(owner IN ITEMS emulator/session emulator/control kvm/session)
+    file(GLOB_RECURSE units "${SOFTPC_SOURCE_DIR}/src/${owner}/*.c")
+    set(body "")
+    foreach(unit IN LISTS units)
+        file(READ "${unit}" code)
+        string(APPEND body "${code}\n")
+    endforeach()
+    check_frontend_owner("${owner}" "${body}")
+endforeach()
+file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/base/component_interface.h" component_header)
+file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/session/session_interface.h" session_header)
+file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/control/control_interface.h" control_header)
+check_frontend_contract(emulator_control "${control_header}")
+check_frontend_contract(kvm_window_options "${window_header}")
+check_frontend_contract(kvm_session_options "${session_header}")
+check_frontend_contract(kvm_component_options "${component_header}")
+check_frontend_contract(kvm_input_event "${kvm_event_header}")
+shared_verify("Foreign frontend" check_frontend_owner emulator/session "emulator_session_derive_presentation()")
+shared_verify("Foreign frontend" check_frontend_owner emulator/control "console_broker_replace()")
+shared_verify("Foreign frontend" check_frontend_owner kvm/session "console_control")
+shared_verify("Missing frontend" check_frontend_owner kvm/session "/* kvm_session_route_for */ kvm_session_next_action()")
+shared_verify("only borrow" check_frontend_contract emulator_control "struct emulator_control { console_broker *broker }")
+shared_verify("single delivery" check_frontend_contract kvm_session_options
+    "struct kvm_session_options { kvm_component_delivery a, b }")
+shared_verify("leaf options" check_frontend_contract kvm_component_options
+    "struct kvm_component_options { kvm_input_sink sink }")
+shared_verify("source attribution" check_frontend_contract kvm_input_event "struct kvm_input_event { lib_u64 id }")
+
+foreach(broker_file IN ITEMS console_interface.h console.c)
+    file(READ "${LIBRARY_ROOT}/console-broker/${broker_file}" broker_body)
+    if(broker_body MATCHES "console_broker_cooked")
+        message(FATAL_ERROR "Console broker retains monitor-specific ownership")
+    endif()
+endforeach()
 
 # The library's verify_types_layout above owns the complete source/build DAG.
 # Do not keep a second hardcoded subset here.

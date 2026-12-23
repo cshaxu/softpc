@@ -78,17 +78,21 @@ int main(void)
         &(kvm_hotkey_registration){ 'P',
             LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE }) == LIB_STATUS_OK);
     /* Verify callback-first layout for positional consumers. */
-    options = (kvm_component_options){ component_probe_input, &probe,
-        component_probe_failure, &probe, hotkeys };
-    lib_test_assert(kvm_component_initialize(&first, &options, component_probe_stop,
+    kvm_component_delivery callbacks = { component_probe_input, &probe,
+        component_probe_failure, &probe };
+    options.hotkeys = hotkeys;
+    lib_test_assert(kvm_component_initialize(&first, &options, &callbacks,
+        KVM_INPUT_WINDOW, component_probe_stop,
         component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&first.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    lib_test_assert(kvm_component_initialize(&second, &options, component_probe_stop,
+    lib_test_assert(kvm_component_initialize(&second, &options, &callbacks,
+        KVM_INPUT_WINDOW, component_probe_stop,
         component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&second.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    lib_test_assert(kvm_component_initialize(&third, &options, component_probe_stop,
+    lib_test_assert(kvm_component_initialize(&third, &options, &callbacks,
+        KVM_INPUT_WINDOW, component_probe_stop,
         component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&third.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
@@ -158,7 +162,8 @@ int main(void)
     lib_test_assert(probe.failure_count == 1u);
     lib_test_assert(probe.last_failure == LIB_STATUS_IO_ERROR);
     kvm_component_mailboxes_destroy(&first.mailboxes);
-    lib_test_assert(kvm_component_initialize(&first, &options, component_probe_stop,
+    lib_test_assert(kvm_component_initialize(&first, &options, &callbacks,
+        KVM_INPUT_WINDOW, component_probe_stop,
         component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&first.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);

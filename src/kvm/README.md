@@ -89,7 +89,8 @@ Broker replacement holds its transaction lock through old output-sink cleanup;
 the backend output lock is released first so in-flight writes can complete.
 
 Each component receives a process-wide monotonic, never-reused
-`source_identity`. Every `kvm_input_event` carries this identity, which remains
+`source_identity`. Every `kvm_input_event` carries the leaf kind in `source`
+and this identity through a shared delivery contract. The identity remains
 unambiguous when component storage is reused. `KVM_EVENT_SOURCE_RETIRED`
 ends the source lifetime and lets the application clear its pressed keys.
 

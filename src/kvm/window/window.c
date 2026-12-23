@@ -29,7 +29,7 @@ static lib_status kvm_window_command(kvm_window *window, lib_u32 kind, lib_u8 va
 }
 
 lib_status kvm_window_create(const kvm_window_options *options,
-    const char *initial_title, lib_bool initial_frozen, kvm_window **out_window)
+    const kvm_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out_window)
 {
     kvm_window *window;
     lib_status status;
@@ -39,8 +39,7 @@ lib_status kvm_window_create(const kvm_window_options *options,
     lib_size bytes = kvm_window_title_bytes(initial_title);
     if (!options || !bytes || (options->content_policy != KVM_WINDOW_CONTENT_SCALE &&
             options->content_policy != KVM_WINDOW_CONTENT_ADAPTIVE) ||
-        options->component.input_sink == LIB_NULL ||
-        options->component.failure_sink == LIB_NULL)
+        !delivery || !delivery->input_sink || !delivery->failure_sink)
         return LIB_STATUS_INVALID_ARGUMENT;
     window = lib_allocate_zero(1u, sizeof(*window));
     if (window == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -48,7 +47,7 @@ lib_status kvm_window_create(const kvm_window_options *options,
     window->initial_frozen = initial_frozen != LIB_FALSE;
     window->keep_mouse_capture_on_unfocus = options->keep_mouse_capture_on_unfocus;
     window->content_policy = options->content_policy;
-    status = kvm_component_initialize(&window->base, &options->component,
+    status = kvm_component_initialize(&window->base, &options->component, delivery, KVM_INPUT_WINDOW,
         kvm_window_component_stop, kvm_window_component_dispose);
     if (status == LIB_STATUS_OK) status = kvm_window_start(window);
     if (status != LIB_STATUS_OK) {

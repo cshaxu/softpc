@@ -1,5 +1,5 @@
-#ifndef EMULATOR_SESSION_CONTROL_H
-#define EMULATOR_SESSION_CONTROL_H
+#ifndef EMULATOR_SESSION_EVENT_QUEUE_H
+#define EMULATOR_SESSION_EVENT_QUEUE_H
 
 #include "lib/base/sync_interface.h"
 #include "lib/console/console_interface.h"
@@ -19,7 +19,8 @@ typedef enum emulator_session_event_kind {
     /* The queue could not retain a control fact.  Continuing would leave the
        reducer waiting for an event which was silently lost. */
     EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED,
-    EMULATOR_SESSION_EVENT_CONSOLE_FAILED
+    EMULATOR_SESSION_EVENT_CONSOLE_FAILED,
+    EMULATOR_SESSION_EVENT_COUNT
 } emulator_session_event_kind;
 
 typedef struct emulator_session_event {
@@ -60,7 +61,7 @@ typedef struct emulator_session_queue {
 lib_bool emulator_session_queue_initialize(emulator_session_queue *queue);
 void emulator_session_queue_dispose(emulator_session_queue *queue);
 lib_bool emulator_session_queue_push_kvm_for_run(emulator_session_queue *queue,
-    const kvm_input_event *event, lib_u32 run_generation, lib_bool from_console);
+    const kvm_input_event *event, lib_u32 run_generation);
 lib_bool emulator_session_queue_push_monitor_line(emulator_session_queue *queue,
     const lib_console_line *line, lib_bool rejected);
 lib_bool emulator_session_queue_push_console_failed(emulator_session_queue *queue);
@@ -69,9 +70,9 @@ lib_bool emulator_session_queue_push_runtime_completed(emulator_session_queue *q
 lib_bool emulator_session_queue_push_frame_completed(emulator_session_queue *queue,
     lib_u32 run_generation);
 lib_bool emulator_session_queue_push_component_completed(emulator_session_queue *queue,
-    emulator_presentation_component component, lib_bool exists, lib_u32 run_generation);
+    emulator_presentation_component component, lib_bool exists);
 lib_bool emulator_session_queue_push_broker_completed(emulator_session_queue *queue,
-    lib_bool vm_console_current, lib_u32 run_generation);
+    lib_bool vm_console_current);
 lib_bool emulator_session_queue_push_kvm_delivery_failed(emulator_session_queue *queue,
     lib_u64 source_identity, lib_status status, lib_u32 run_generation);
 lib_bool emulator_session_queue_take(emulator_session_queue *queue,

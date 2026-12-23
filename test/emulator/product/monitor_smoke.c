@@ -240,7 +240,14 @@ static void provider_contract(void)
     lib_size index;
     char invalid_line[64];
 
+    result.exit_requested = LIB_TRUE;
     emulator_product_monitor_provider_open((void *)&provider, &result);
+    lib_test_assert(!result.exit_requested && result.arm_prompt);
+    result.exit_requested = LIB_TRUE;
+    result.detail = "previous";
+    emulator_product_monitor_provider_submit_line((void *)&provider,
+        EMULATOR_SESSION_MACHINE_STOPPED, "help", &result);
+    lib_test_assert(!result.exit_requested && !result.detail);
     lib_test_assert(lib_text_find_substring(result.text, "media attach") != LIB_NULL &&
                     result.arm_prompt && lib_text_compare(result.prompt, EMULATOR_SESSION_MONITOR_PROMPT) == 0);
     for (index = 0u; index < sizeof(provider_commands) /

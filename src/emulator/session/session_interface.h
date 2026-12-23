@@ -60,6 +60,7 @@ typedef struct emulator_session_command_result {
     const char *detail;
     char prompt[EMULATOR_SESSION_PROMPT_CAPACITY];
     emulator_session_request request;
+    /* Every result producer may end the loop before output or dispatch. */
     lib_bool exit_requested;
     /* Level-triggered readiness, not proof that a reader was requested.
      * Supply prompt whenever true; session admits it only without a pending
@@ -92,7 +93,7 @@ typedef struct emulator_session_command_provider {
 } emulator_session_command_provider;
 
 typedef struct emulator_presentation_options {
-    /* Product supplies leaf hotkeys. Presentation binds both sinks and contexts. */
+    /* Product supplies leaf hotkeys. Presentation binds one delivery contract. */
     kvm_session_options kvm;
     const char *running_window_title;
     const char *paused_window_title;

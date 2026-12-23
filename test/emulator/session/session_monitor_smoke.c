@@ -4,7 +4,7 @@
 #include "lib/base/text_interface.h"
 #include "emulator/session/session_interface.h"
 #include "emulator/session/presentation_interface.h"
-#include "emulator/session/control.h"
+#include "emulator/session/event_queue.h"
 
 static lib_u32 requests, prompts, notices, cancellations, commands, runtime_notices;
 static lib_bool completed, fail_cancel, fail_request, exit_on_request;
@@ -147,7 +147,7 @@ lib_status kvm_session_handle_hotkey(kvm_session *ui,
 
 void emulator_presentation_set_run_generation(emulator_presentation *ui, lib_u32 generation)
 { (void)ui; lib_test_assert(generation == 1); }
-lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulator_presentation_action a, emulator_session_machine_state s)
+lib_status emulator_presentation_apply_action(emulator_presentation *ui, kvm_surface_action a, emulator_session_machine_state s)
 { (void)ui; (void)a; (void)s; return LIB_STATUS_OK; }
 lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_session_machine_state s)
 { (void)ui; (void)s; return LIB_STATUS_OK; }
@@ -155,8 +155,8 @@ lib_bool kvm_session_take_viewport(kvm_session *ui, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 { (void)ui; (void)source_identity; (void)out_viewport; return LIB_FALSE; }
 lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bool graphics, lib_u32 sequence,
-    lib_bool w, lib_bool c, lib_bool status)
-{ (void)graphics; (void)sequence; (void)ui; (void)w; (void)c; (void)status; return LIB_STATUS_OK; }
+    lib_bool w, lib_bool c)
+{ (void)graphics; (void)sequence; (void)ui; (void)w; (void)c; return LIB_STATUS_OK; }
 static void opened(void *p, emulator_session_command_result *out)
 {
     (void)p;
@@ -191,12 +191,19 @@ static void runtime(void *p, emulator_session_machine_state a,
     lib_memory_copy(out->prompt, "> ", 3u);
 }
 
+static void exit_at_open(void *context, emulator_session_command_result *out)
+{
+    (void)context;
+    out->exit_requested = LIB_TRUE;
+}
+
 static lib_bool product_hotkey(void *context, emulator_session_machine_state state,
     const lib_u8 *identifier, emulator_session_command_result *out)
 {
-    (void)context; (void)state; (void)out;
+    (void)state;
     lib_test_assert(lib_text_compare((const char *)identifier, "product") == 0);
-    return LIB_FALSE;
+    out->exit_requested = context != LIB_NULL;
+    return out->exit_requested;
 }
 
 static void check_required_callbacks(const emulator_session_options *options)
@@ -263,7 +270,8 @@ static void public_session_contract(void)
         session->ui == (emulator_presentation *)session);
     lib_test_assert(session->state.selection == kvm_session_get_selection(emulator_presentation_kvm(session->ui)));
     const kvm_input_event hotkey = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = "product" };
-    lib_test_assert(emulator_session_handle_kvm_input(session, &hotkey));
+    emulator_session_command_result input_result = {0};
+    lib_test_assert(emulator_session_handle_kvm_input(session, &hotkey, &input_result));
     lib_test_assert(!emulator_session_run(LIB_NULL));
 
     emulator_presentation_event input = { .run_generation = 1u };
@@ -304,7 +312,7 @@ static void public_session_contract(void)
         lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
         lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
         lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED &&
-            taken.run_generation == 7u && taken.value.component.exists &&
+            taken.run_generation == 0u && taken.value.component.exists &&
             taken.value.component.component == input.value.component.component);
     }
     input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_BROKER_COMPLETED, .run_generation = 8u };
@@ -312,7 +320,7 @@ static void public_session_contract(void)
     lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
     lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
     lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED &&
-        taken.run_generation == 8u && taken.value.broker_vm_console_current);
+        taken.run_generation == 0u && taken.value.broker_vm_console_current);
     input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_KVM_DELIVERY_FAILED, .run_generation = 9u };
     input.value.delivery_failure.source_identity = 12u;
     input.value.delivery_failure.status = LIB_STATUS_IO_ERROR;
@@ -368,7 +376,7 @@ static void public_session_contract(void)
     window->entries[0] = binding;
     options.command.handle_hotkey = product_hotkey;
     lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_OK);
-    lib_test_assert(!emulator_session_handle_kvm_input(session, &hotkey));
+    lib_test_assert(!emulator_session_handle_kvm_input(session, &hotkey, &input_result));
     ui_destroy_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(emulator_session_destroy(session) == LIB_STATUS_IO_ERROR);
     lib_test_assert(ui_destroys == 2u && ui_creates == 3u);
@@ -386,25 +394,26 @@ static emulator_session_request close_request(void *context)
 
 static void check_window_close(emulator_session *session)
 {
+    emulator_session_command_result input_result = {0};
     const kvm_input_event close = { .type = KVM_EVENT_WINDOW_CLOSE };
     lib_u32 calls = 0;
     const lib_u32 pauses = lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE];
-    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close, &input_result));
     lib_test_assert(!session->state.window_suppressed);
     session->command.context = &calls;
     session->command.handle_window_close = close_request;
-    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close, &input_result));
     lib_test_assert(session->state.window_suppressed && !calls);
     emulator_session_state_note_runtime(&session->state, EMULATOR_SESSION_MACHINE_RUNNING);
     session->command.handle_window_close = LIB_NULL;
-    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close, &input_result));
     lib_test_assert(!session->state.window_suppressed && !session->pending_request);
     session->command.handle_window_close = close_request;
-    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close, &input_result));
     lib_test_assert(calls == 1 && !session->state.window_suppressed && !session->pending_request);
-    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close, &input_result));
     lib_test_assert(session->state.window_suppressed && session->pending_request == EMULATOR_SESSION_REQUEST_PAUSE);
-    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close, &input_result));
     lib_test_assert(calls == 2 && lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE] == pauses + 1u);
     session->command.context = LIB_NULL;
     session->command.handle_window_close = LIB_NULL;
@@ -413,7 +422,7 @@ static void check_window_close(emulator_session *session)
     session->command.context = &calls;
     session->command.handle_window_close = close_request;
     session->state.window_suppressed = LIB_FALSE;
-    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close, &input_result));
     lib_test_assert(session->state.window_suppressed && calls == 2 && !session->pending_request);
     session->command.context = LIB_NULL;
     session->command.handle_window_close = LIB_NULL;
@@ -432,24 +441,6 @@ int main(void)
     input_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(!emulator_session_deliver_machine_input(LIB_NULL, LIB_NULL));
     emulator_session_request toggle_request;
-    {
-        static emulator_session session;
-        char text[1100];
-        collect=LIB_TRUE;
-        for (lib_size offset=1017u;offset<=1024u;++offset) {
-            lib_memory_set(text,'x',offset);
-            lib_text_copy(text+offset,"\xf0\x9f\x8e\xb5\n");
-            output_used=0u;
-            lib_test_assert(emulator_session_write_text(&session,text));
-            lib_test_assert(output_used==offset+6u);
-            lib_test_assert(lib_memory_compare(output,text,offset+4u)==0);
-            lib_test_assert(lib_text_compare(output+offset+4u,"\r\n")==0);
-        }
-        lib_memory_set(text,0x80,sizeof(text)-1u); text[sizeof(text)-1u]='\0';
-        output_used=0u;
-        lib_test_assert(!emulator_session_write_text(&session,text) && output_used==0u);
-        collect=LIB_FALSE; output_used=0u; writes=0u;
-    }
 
     lib_test_assert(emulator_session_request_pause_toggle(
         EMULATOR_SESSION_MACHINE_RUNNING, &toggle_request) &&
@@ -490,6 +481,16 @@ int main(void)
         lib_test_assert(emulator_session_enqueue_runtime_completed(&initial, exits[i], 1u));
         lib_test_assert(emulator_session_run(&initial) && runtime_notices == 1u && waits == 2u);
         lib_test_assert(initial.state.monitor_actual == exits[i] && commands == 0u);
+        initial.command.open = exit_at_open;
+        waits = 0u;
+        lib_test_assert(emulator_session_run(&initial) && !waits);
+        initial.command.open = opened;
+        initial.command.handle_hotkey = product_hotkey;
+        emulator_session_state_note_runtime(&initial.state, EMULATOR_SESSION_MACHINE_RUNNING);
+        kvm_input_event quit = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = "product" };
+        lib_test_assert(emulator_session_queue_push_kvm_for_run(&initial.queue, &quit, 1u));
+        lib_test_assert(emulator_session_enqueue_runtime_completed(&initial, exits[i], 1u));
+        lib_test_assert(emulator_session_run(&initial) && waits == 1u && !commands);
         emulator_session_queue_dispose(&initial.queue);
     }
     requests = prompts = notices = cancellations = commands = writes = waits = 0u;

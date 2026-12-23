@@ -27,19 +27,17 @@ static void kvm_component_report_failure(kvm_component *component, lib_status st
     if (status != LIB_STATUS_OK &&
         lib_atomic_i32_compare_exchange_strong_explicit(&component->failure,
             &expected, status, LIB_MEMORY_ORDER_ACQ_REL, LIB_MEMORY_ORDER_ACQUIRE))
-        component->failure_sink(component->failure_context,
+        component->delivery.failure_sink(component->delivery.failure_context,
             component->source_identity, status);
 }
 
 lib_status kvm_component_initialize(kvm_component *component,
-    const kvm_component_options *options, kvm_component_join_fn join_worker,
-    kvm_component_dispose_fn dispose)
+    const kvm_component_options *options, const kvm_component_delivery *delivery,
+    kvm_input_source source, kvm_component_join_fn join_worker, kvm_component_dispose_fn dispose)
 {
     lib_u64 identity;
-    component->input_sink = options->input_sink;
-    component->input_context = options->input_context;
-    component->failure_sink = options->failure_sink;
-    component->failure_context = options->failure_context;
+    component->delivery = *delivery;
+    component->source = source;
     component->join_worker = join_worker;
     component->dispose = dispose;
     if (kvm_component_allocate_source_identity(&kvm_component_next_source_identity,
@@ -59,6 +57,7 @@ lib_bool kvm_component_emit_to(kvm_component *component, const kvm_input_event *
     if (lib_atomic_i32_load_explicit(&component->stopping,
             LIB_MEMORY_ORDER_ACQUIRE) != 0) return LIB_FALSE;
     copied = *event;
+    copied.source = component->source;
     copied.source_identity = component->source_identity;
     if (!kvm_hotkey_matcher_submit(&component->hotkey_matcher, &copied,
             delivery_sink, delivery_context, allow_replay)) {
@@ -71,8 +70,8 @@ lib_bool kvm_component_emit_to(kvm_component *component, const kvm_input_event *
 
 lib_bool kvm_component_emit(kvm_component *component, const kvm_input_event *event)
 {
-    return kvm_component_emit_to(component, event, component->input_sink,
-        component->input_context, LIB_TRUE);
+    return kvm_component_emit_to(component, event, component->delivery.input_sink,
+        component->delivery.input_context, LIB_TRUE);
 }
 
 lib_bool kvm_component_reset_input(kvm_component *component)
@@ -81,8 +80,9 @@ lib_bool kvm_component_reset_input(kvm_component *component)
     if (lib_atomic_i32_load_explicit(&component->stopping,
             LIB_MEMORY_ORDER_ACQUIRE) != 0) return LIB_FALSE;
     kvm_hotkey_matcher_discard(&component->hotkey_matcher);
+    event.source = component->source;
     event.source_identity = component->source_identity;
-    if (component->input_sink(component->input_context, &event)) return LIB_TRUE;
+    if (component->delivery.input_sink(component->delivery.input_context, &event)) return LIB_TRUE;
     kvm_component_fail(component, LIB_STATUS_IO_ERROR);
     return LIB_FALSE;
 }
@@ -125,24 +125,25 @@ void kvm_component_acknowledge(kvm_component *component, lib_status status)
 {
     /* Do not touch the input reader's hotkey matcher from the worker. */
     const kvm_input_event event = {
-        .type = KVM_EVENT_ACK, .source_identity = component->source_identity,
+        .type = KVM_EVENT_ACK, .source = component->source, .source_identity = component->source_identity,
         .data.ack.status = status
     };
     if (!lib_atomic_i32_load_explicit(&component->stopping, LIB_MEMORY_ORDER_ACQUIRE) &&
-        !component->input_sink(component->input_context, &event))
+        !component->delivery.input_sink(component->delivery.input_context, &event))
         kvm_component_fail(component, LIB_STATUS_IO_ERROR);
 }
 
 void kvm_component_retire(kvm_component *component, lib_status status)
 {
     kvm_input_event event = { .type = KVM_EVENT_SOURCE_RETIRED };
+    event.source = component->source;
     event.source_identity = component->source_identity;
     lib_atomic_i32_store_explicit(&component->stopping, 1,
         LIB_MEMORY_ORDER_RELEASE);
     kvm_component_mailboxes_close(&component->mailboxes);
     kvm_hotkey_matcher_discard(&component->hotkey_matcher);
     kvm_component_report_failure(component, status);
-    if (!component->input_sink(component->input_context, &event) && status == LIB_STATUS_OK)
+    if (!component->delivery.input_sink(component->delivery.input_context, &event) && status == LIB_STATUS_OK)
         kvm_component_report_failure(component, LIB_STATUS_IO_ERROR);
 }
 

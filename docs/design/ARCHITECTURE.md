@@ -51,12 +51,12 @@ the affected point when they remain mechanical and introduce no machine policy.
 `app-softpc/compat/` owns original host callbacks, host resources and port ABI adaptations,
 but no x86 machine lifecycle/configuration or guest-visible device state.
 `emulator/session` is the sole owner of the product-neutral control queue,
-desired/actual reduction, prompt scheduling and dispatch order. It receives
+completion tracking, prompt scheduling and dispatch order. It receives
 the SoftPC CLI and machine adapter as injected callbacks; it does not parse
 configuration or interpret machine internals. Session coordinates the sole
 Broker and chooses the active logical Console. `emulator/control` owns the
-cooked Monitor. `kvm/session` owns Raw Console and Window instances and
-accepts input sinks independently of Monitor, Session and Machine.
+cooked Monitor. `kvm/session` selects surfaces, orders transitions and owns both leaves.
+Both deliver through one caller-supplied sink pair with explicit source metadata.
 `app-softpc/product/` owns SoftPC configuration parsing, private machine
 composition, resources and its snapshot/media command extension. Shared
 `x86-ibmpc/product` owns X86 CLI/debug semantics and hotkey policy; it delegates

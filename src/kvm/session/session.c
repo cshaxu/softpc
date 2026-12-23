@@ -11,6 +11,7 @@ struct kvm_session {
     kvm_publisher *publisher;
     lib_u32 window_delivered_frame_sequence;
     lib_u32 console_delivered_frame_sequence;
+    lib_bool fixed_status_delivered;
 };
 
 lib_status kvm_session_create(const kvm_session_options *options, kvm_session **out_kvm)
@@ -25,7 +26,8 @@ lib_status kvm_session_create(const kvm_session_options *options, kvm_session **
 lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bool frozen)
 {
     if (kvm->window != LIB_NULL) return LIB_STATUS_OK;
-    lib_status status = kvm_window_create(&kvm->options.window, title, frozen, &kvm->window);
+    lib_status status = kvm_window_create(&kvm->options.window, &kvm->options.delivery,
+        title, frozen, &kvm->window);
     if (status != LIB_STATUS_OK) return status;
     return kvm->options.full_screen ? kvm_window_set_fullscreen(kvm->window, LIB_TRUE) : LIB_STATUS_OK;
 }
@@ -33,7 +35,7 @@ lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bo
 lib_status kvm_session_create_console(kvm_session *kvm)
 {
     if (kvm->console != LIB_NULL) return LIB_STATUS_OK;
-    return kvm_console_create(&kvm->options.console, &kvm->console);
+    return kvm_console_create(&kvm->options.console, &kvm->options.delivery, &kvm->console);
 }
 
 const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm)
@@ -80,6 +82,7 @@ lib_status kvm_session_destroy_console(kvm_session *kvm)
     lib_status status = kvm_console_destroy(kvm->console);
     kvm->console = LIB_NULL;
     kvm->console_delivered_frame_sequence = 0u;
+    kvm->fixed_status_delivered = LIB_FALSE;
     return status;
 }
 
@@ -122,16 +125,21 @@ lib_status kvm_session_bind_publisher(kvm_session *kvm, kvm_publisher *publisher
 }
 
 lib_status kvm_session_publish_frame(kvm_session *kvm, lib_u32 sequence,
-    lib_bool window, lib_bool console)
+    lib_bool graphics, lib_bool console_current)
 {
     lib_status status;
     if (!kvm->publisher) return LIB_STATUS_INVALID_ARGUMENT;
-    if (console && kvm->console && kvm->console_delivered_frame_sequence != sequence) {
+    kvm_session_route route = kvm_session_route_for(kvm->options.display,
+        KVM_SESSION_ACTIVE, LIB_TRUE, graphics);
+    lib_bool fixed = graphics && kvm->publisher->fixed_console_status;
+    if (console_current && kvm->console && kvm->console_delivered_frame_sequence != sequence &&
+        !(fixed && kvm->fixed_status_delivered)) {
         status = kvm_console_publish_frame(kvm->console, kvm->publisher->console_frames);
         if (status != LIB_STATUS_OK) return status;
         kvm->console_delivered_frame_sequence = sequence;
+        kvm->fixed_status_delivered = fixed;
     }
-    if (window && kvm->window && kvm->window_delivered_frame_sequence != sequence) {
+    if (route.window_enabled && kvm->window && kvm->window_delivered_frame_sequence != sequence) {
         status = kvm_window_publish_frame(kvm->window, kvm->publisher->frames);
         if (status != LIB_STATUS_OK) return status;
         kvm->window_delivered_frame_sequence = sequence;

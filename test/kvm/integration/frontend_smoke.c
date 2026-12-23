@@ -18,7 +18,10 @@ static lib_bool receive(void *context, const kvm_input_event *event)
         lib_test_window_sample_capture();
         return base_sync_event_signal(ack) == LIB_STATUS_OK;
     }
-    if (event->type == KVM_EVENT_SOURCE_RETIRED) ++retired;
+    if (event->type == KVM_EVENT_SOURCE_RETIRED) {
+        lib_test_assert(event->source == (retired ? KVM_INPUT_WINDOW : KVM_INPUT_CONSOLE));
+        ++retired;
+    }
     if (event->type == KVM_EVENT_WINDOW_CLOSE) ++closed;
     if (event->type == KVM_EVENT_MOUSE && (event->data.mouse.buttons & LIB_MOUSE_BUTTON_MIDDLE))
         ++middle;
@@ -65,8 +68,7 @@ static void publish(kvm_session *kvm, kvm_publisher *publisher, lib_bool graphic
 
 int main(void)
 {
-    kvm_component_options sink = { .input_sink = receive, .failure_sink = failure };
-    kvm_session_options options = { .window.component = sink, .console = sink };
+    kvm_session_options options = { .delivery = { .input_sink = receive, .failure_sink = failure } };
     kvm_session *kvm;
     console_broker *broker;
     kvm_publisher text, graphics;

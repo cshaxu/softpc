@@ -12,8 +12,9 @@ static lib_u32 destroyed;
 static lib_u32 window_calls, console_calls;
 
 lib_status kvm_window_create(const kvm_window_options *options,
-    const char *initial_title, lib_bool initial_frozen, kvm_window **window)
+    const kvm_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **window)
 {
+    lib_test_assert(delivery->input_context == &publisher);
     lib_test_assert(initial_title && !initial_frozen);
     lib_test_assert(options->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE);
     *window = (kvm_window *)&identity;
@@ -39,8 +40,14 @@ lib_status kvm_window_publish_frame(kvm_window *window, kvm_frame_exchange *fram
     return ++window_calls == 1u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-lib_status kvm_console_create(const kvm_console_options *options, kvm_console **console)
-{ (void)options; *console = (kvm_console *)&console_calls; return LIB_STATUS_OK; }
+lib_status kvm_console_create(const kvm_console_options *options,
+    const kvm_component_delivery *delivery, kvm_console **console)
+{
+    (void)options;
+    lib_test_assert(delivery->input_context == &publisher);
+    *console = (kvm_console *)&console_calls;
+    return LIB_STATUS_OK;
+}
 
 lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *frames)
 {
@@ -72,9 +79,34 @@ lib_status kvm_console_request_ack(kvm_console *console)
 lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source, kvm_window_viewport *viewport)
 { (void)viewport; return window && source == identity; }
 
+static void check_routing(void)
+{
+    kvm_session_route route = kvm_session_route_for(KVM_SESSION_CONSOLE,
+        KVM_SESSION_ACTIVE, LIB_FALSE, LIB_FALSE);
+    lib_test_assert(!route.window_enabled && route.console == KVM_CONSOLE_UNUSED);
+    route = kvm_session_route_for(KVM_SESSION_CONSOLE, KVM_SESSION_ACTIVE, LIB_TRUE, LIB_FALSE);
+    lib_test_assert(!route.window_enabled && route.console == KVM_CONSOLE_TEXT);
+    route = kvm_session_route_for(KVM_SESSION_CONSOLE, KVM_SESSION_ACTIVE, LIB_TRUE, LIB_TRUE);
+    lib_test_assert(route.window_enabled && route.console == KVM_CONSOLE_STATUS);
+    lib_test_assert(kvm_session_next_action(route, 1, 0, 0, 0) == KVM_SURFACE_CREATE_CONSOLE);
+    lib_test_assert(kvm_session_next_action(route, 1, 0, 1, 0) == KVM_SURFACE_ATTACH_CONSOLE);
+    lib_test_assert(kvm_session_next_action(route, 1, 0, 1, 1) == KVM_SURFACE_CREATE_WINDOW);
+    route = kvm_session_route_for(KVM_SESSION_WINDOW, KVM_SESSION_FROZEN, LIB_TRUE, LIB_FALSE);
+    lib_test_assert(route.window_enabled && route.console == KVM_CONSOLE_UNUSED);
+    lib_test_assert(kvm_session_next_action(route, 0, 1, 1, 1) == KVM_SURFACE_DETACH_CONSOLE);
+    lib_test_assert(kvm_session_next_action(route, 0, 1, 1, 0) == KVM_SURFACE_DESTROY_CONSOLE);
+    lib_test_assert(kvm_session_next_action(route, 0, 0, 0, 0) == KVM_SURFACE_NONE);
+    lib_test_assert(kvm_session_next_action(route, 0, 1, 0, 0) == KVM_SURFACE_NONE);
+    route = kvm_session_route_for(KVM_SESSION_WINDOW, KVM_SESSION_INACTIVE, LIB_TRUE, LIB_TRUE);
+    lib_test_assert(!route.window_enabled && route.console == KVM_CONSOLE_UNUSED);
+    lib_test_assert(kvm_session_next_action(route, 0, 1, 0, 0) == KVM_SURFACE_DESTROY_WINDOW);
+}
+
 int main(void)
 {
-    kvm_session_options options = { .window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE };
+    check_routing();
+    kvm_session_options options = { .delivery.input_context = &publisher,
+        .window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE };
     kvm_input_event select = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TOGGLE_INTERFACE };
     kvm_input_event toggle = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TOGGLE_FULLSCREEN };
     const kvm_input_event release = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = KVM_RELEASE_MOUSE };
@@ -128,6 +160,21 @@ int main(void)
     lib_test_assert(kvm_session_request_ack(session, KVM_SESSION_CONSOLE) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_publish_frame(session, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(window_calls == 3 && console_calls == 2);
+    /* Dynamic status follows every frame. A fixed notice survives until text or retirement. */
+    lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_publish_frame(session, 2, 1, 1) == LIB_STATUS_OK);
+    lib_test_assert(window_calls == 4 && console_calls == 3);
+    publisher.fixed_console_status = LIB_TRUE;
+    lib_test_assert(kvm_session_publish_frame(session, 3, 1, 1) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_publish_frame(session, 4, 1, 1) == LIB_STATUS_OK);
+    lib_test_assert(window_calls == 6 && console_calls == 4);
+    lib_test_assert(kvm_session_publish_frame(session, 5, 0, 1) == LIB_STATUS_OK);
+    lib_test_assert(window_calls == 6 && console_calls == 5);
+    lib_test_assert(kvm_session_publish_frame(session, 6, 1, 1) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_destroy_console(session) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_create_console(session) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_publish_frame(session, 6, 1, 1) == LIB_STATUS_OK);
+    lib_test_assert(window_calls == 7 && console_calls == 7);
     lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && destroyed == 3u);
     kvm_publisher_dispose(&publisher);
 

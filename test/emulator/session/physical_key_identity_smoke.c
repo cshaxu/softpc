@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "emulator/session/control.h"
+#include "emulator/session/event_queue.h"
 
 typedef struct capture {
     lib_u32 makes, breaks, extended_breaks;

@@ -1,5 +1,5 @@
-#ifndef EMULATOR_SESSION_CONTROL_STATE_H
-#define EMULATOR_SESSION_CONTROL_STATE_H
+#ifndef EMULATOR_SESSION_PRESENTATION_STATE_H
+#define EMULATOR_SESSION_PRESENTATION_STATE_H
 
 #include "emulator/session/session_interface.h"
 #include "emulator/session/presentation_interface.h"
@@ -18,7 +18,7 @@ typedef struct emulator_session_state {
     emulator_session_console_actual current_console_actual;
     /* A requested effect is not an actual fact.  Until its completion is
      * returned on the control FIFO, no second transition may be emitted. */
-    emulator_presentation_action in_flight;
+    kvm_surface_action in_flight;
     /* Paused presentation retains only an already existing Window.  This is
        set by Window close and by stopped-to-paused state restoration, where
        no Window existed to retain.  A later RUNNING completion clears it. */
@@ -50,9 +50,9 @@ void emulator_session_state_note_window(emulator_session_state *state, lib_bool 
 void emulator_session_state_note_vm_console(emulator_session_state *state, lib_bool exists);
 void emulator_session_state_note_current_console(emulator_session_state *state,
     lib_bool vm_console_current);
-emulator_presentation_plan emulator_session_state_desired(const emulator_session_state *state);
-emulator_presentation_action emulator_session_state_next_action(const emulator_session_state *state);
-emulator_presentation_action emulator_session_state_take_action(emulator_session_state *state);
+kvm_session_route emulator_session_state_desired(const emulator_session_state *state);
+kvm_surface_action emulator_session_state_next_action(const emulator_session_state *state);
+kvm_surface_action emulator_session_state_take_action(emulator_session_state *state);
 lib_bool emulator_session_state_monitor_is_current(const emulator_session_state *state);
 lib_bool emulator_session_state_frame_targets_ready(const emulator_session_state *state);
 

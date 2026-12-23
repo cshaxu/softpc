@@ -1,11 +1,11 @@
-#include "emulator/session/control.h"
+#include "emulator/session/event_queue.h"
 #include "lib/types/memory_interface.h"
 #include "lib/base/keyboard_interface.h"
 
 #define EMULATOR_SESSION_EVENT_QUEUE_INITIAL_CAPACITY 64u
 
 static lib_status emulator_session_queue_push(emulator_session_queue *queue,
-    const emulator_session_event *event, lib_bool from_console);
+    const emulator_session_event *event);
 
 /* Fixed storage survives allocation failure. Each class keeps its first fault;
  * KVM delivery (slot 0) precedes control delivery (slot 1) after the FIFO drains. */
@@ -25,7 +25,7 @@ static lib_bool emulator_session_queue_push_required(emulator_session_queue *que
     const emulator_session_event *event)
 {
     emulator_session_event fault = { 0 };
-    lib_status status = emulator_session_queue_push(queue, event, LIB_FALSE);
+    lib_status status = emulator_session_queue_push(queue, event);
     if (status == LIB_STATUS_OK) return LIB_TRUE;
     fault.kind = EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED;
     fault.run_generation = event->run_generation;
@@ -35,7 +35,7 @@ static lib_bool emulator_session_queue_push_required(emulator_session_queue *que
 }
 
 static lib_status emulator_session_queue_push(emulator_session_queue *queue,
-    const emulator_session_event *event, lib_bool from_console)
+    const emulator_session_event *event)
 {
     emulator_session_event *expanded;
     lib_size index;
@@ -44,7 +44,8 @@ static lib_status emulator_session_queue_push(emulator_session_queue *queue,
     /* A live Window owns only mouse input. Serialize cutover with the
      * completion fact so a delayed Console release cannot follow it. */
     if (event->kind == EMULATOR_SESSION_EVENT_KVM_INPUT &&
-        event->value.kvm.type == KVM_EVENT_MOUSE && from_console == queue->window_live) {
+        event->value.kvm.type == KVM_EVENT_MOUSE &&
+        (event->value.kvm.source == KVM_INPUT_WINDOW) != queue->window_live) {
         status = LIB_STATUS_OK;
         goto done;
     }
@@ -98,14 +99,14 @@ void emulator_session_queue_dispose(emulator_session_queue *queue)
 }
 
 lib_bool emulator_session_queue_push_kvm_for_run(emulator_session_queue *queue,
-    const kvm_input_event *event, lib_u32 run_generation, lib_bool from_console)
+    const kvm_input_event *event, lib_u32 run_generation)
 {
     emulator_session_event copied = { 0 };
     lib_status status;
     copied.kind = EMULATOR_SESSION_EVENT_KVM_INPUT;
     copied.run_generation = run_generation;
     copied.value.kvm = *event;
-    status = emulator_session_queue_push(queue, &copied, from_console);
+    status = emulator_session_queue_push(queue, &copied);
     if (status == LIB_STATUS_OK) return LIB_TRUE;
     copied.kind = EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED;
     copied.value.delivery_failure.source_identity = event->source_identity;
@@ -147,18 +148,18 @@ lib_bool emulator_session_queue_push_frame_completed(emulator_session_queue *que
 }
 
 lib_bool emulator_session_queue_push_component_completed(emulator_session_queue *queue,
-    emulator_presentation_component component, lib_bool exists, lib_u32 run_generation)
+    emulator_presentation_component component, lib_bool exists)
 {
-    emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED, .run_generation = run_generation };
+    emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED };
     event.value.component.component = component;
     event.value.component.exists = exists;
     return emulator_session_queue_push_required(queue, &event);
 }
 
 lib_bool emulator_session_queue_push_broker_completed(emulator_session_queue *queue,
-    lib_bool vm_console_current, lib_u32 run_generation)
+    lib_bool vm_console_current)
 {
-    emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_BROKER_COMPLETED, .run_generation = run_generation };
+    emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_BROKER_COMPLETED };
     event.value.broker_vm_console_current = vm_console_current;
     return emulator_session_queue_push_required(queue, &event);
 }

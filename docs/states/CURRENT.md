@@ -2,10 +2,32 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T106.
+T106 open. S70 P1-P9 delivered, pending owner acceptance. Public packages refrozen.
+
+## M9 T106 S70 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner approved the S70-S79 plan and S70 P2-P9 implementation after review. |
+| Objective | Unify host, guest and cooked user endpoints under Session coordination. |
+| Non-goals | No peer changes, new platform implementations or later task admission. |
+| Reference Baseline | SoftPC 347f13be after S69 acceptance. |
+| Candidate Proposal | [Emulator review and remaining program](../proposals/emulator-review.md) |
+| Files And ABI Surface | KVM, Emulator, required callers, tests, gates, manifests and design. |
+| Applicable Rules | Execution, architecture, coding, documentation, design and UI authorities. |
+| Verification | Inventory and consumer cross-checks, documentation governance, links and residue checks. Isolated P2-P6 prerequisite and global full delivery. |
+| Expected Markers | Three-repository evidence, ownership model, options, limits and validation plan. |
+| Asset Needs | Own build/s70 and delivery runs. Preserve INIs and media. Check stalled jobs after 2 minutes. |
+| Reporting Requirements | Eight quality areas, measurements, tradeoffs and dependencies. |
+| Stop Conditions | Block merge on failed isolated qualification or coverage loss. |
+| Exit Criteria | Full delivery, remote verification, refreeze and await acceptance. |
+| Original Owner Request | 好，批准按照你的建议重新规划T106 S70至S79，写入proposal。准入S70，采用多agent并行预研，从第一性原理重新审视Emulator整体架构，核实三仓实际消费者，严格落实八项质量规范，先给我完整的审计报告和重设计方案，暂不实施。 好，批准S70追加P2至P9，按照这个方案依次实施。P2至P6先作为完整架构候选隔离验证，通过后再正式合入。相关公共组件仅限本次整改解冻，采用多agent并行执行，严格落实八项质量规范，保持架构统一、代码极简、圈复杂度最低，不降低有效测试覆盖。NXVM和NTVDM64保持只读，自行设定目标持续执行到全部完成，老规矩大五件套。 |
+| Similar-Issue Sweep | All four owners, their tests, package support and direct and indirect consumers. |
 
 ## Current Technical Baseline
+
+S70 P1-P9. KVM routes host surfaces. Session coordinates Machine and Control with one delivery contract. See the proposal for eight-area review and migration evidence. Isolated P2-P6 and final ten-directory export both passed 138/138. Full run-7050-2449 passed 245/245 before refinement. Final full run-7954-30638 passed 245/245 (20 gates, 205 unit, 20 integration). Configure 1.706 s, cached builds 8.783 and 2.140 s, publication 1.657 s, tests 38.328 s. Both releases SHA-256 404501ef1656115d302f0fe87325ca113e7458fb8151fbf87826902e9a8a85a6. Both INIs preserved. No later S admitted.
 
 [S69](../history/M9-T106-S69-platform-boundaries.md) accepted and closed at bfa5ff06. Public packages frozen. P5-P10 full run-27441-29381 passed 245/245 (20 gates, 205 unit, 20 integration).
 Configure 1.875 s, cached builds 2.461 and 2.333 s, publication 1.653 s, tests 38.254 s.

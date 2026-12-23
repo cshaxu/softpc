@@ -93,7 +93,7 @@ void emulator_presentation_set_run_generation(emulator_presentation *ui, lib_u32
     ++generations;
 }
 
-lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulator_presentation_action action,
+lib_status emulator_presentation_apply_action(emulator_presentation *ui, kvm_surface_action action,
     emulator_session_machine_state state)
 {
     assert(ui == &surface);
@@ -122,10 +122,10 @@ lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run_ge
 }
 
 lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bool graphics, lib_u32 sequence,
-    lib_bool window, lib_bool console, lib_bool status)
+    lib_bool window, lib_bool console)
 {
     (void)ui; (void)graphics; (void)sequence;
-    (void)window; (void)console; (void)status;
+    (void)window; (void)console;
     assert(0);
     return LIB_STATUS_IO_ERROR;
 }
