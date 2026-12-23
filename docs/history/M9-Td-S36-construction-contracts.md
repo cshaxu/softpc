@@ -14,7 +14,7 @@ S65 remains pending acceptance. Review findings are advisory.
 | Objective | Define construction contract ownership and composition across layers. |
 | Non-goals | No implementation, shared package changes or S65 acceptance. |
 | Reference Baseline | 9675eb67 |
-| Candidate Proposal | [S65 construction scope](../proposals/kvm-frontend.md) |
+| Candidate Proposal | [S65 construction scope](M9-T106-S65-kvm-frontend.md) |
 | Files And ABI Surface | Architecture rules and governance records only. |
 | Applicable Rules | Execution, documentation and architecture. |
 | Verification | Documentation governance, tracked links and diff checks. |

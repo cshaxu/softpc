@@ -20,7 +20,9 @@ function(check_platform_owner path local_source code)
         "kvm_console_worker_(start|join)|LIB_STORAGE_MEDIUM_|lib_storage_medium_"
         "lib_audio_midi_output_|audio_midi_short_pack|audio_midi_sysex_validate"
         "AUDIO_PCM_STREAM_CONTROL_|lib_audio_pcm_stream_[a-z_]+[ \t\r\n]*[(]|audio_pcm_stream_platform_set_gain")
-    if(path MATCHES "^audio/midi/")
+    if(path MATCHES "^console-broker/")
+        list(APPEND root_only "cursor_phase|cursor_(column|row)[ \t\r\n]*[<>]")
+    elseif(path MATCHES "^audio/midi/")
         list(APPEND root_only "0[xX][fF]8([uU]?[^a-zA-Z0-9_]|$)|failure([^a-zA-Z0-9_]|$)")
     elseif(path MATCHES "^audio/pcm/")
         list(APPEND root_only "gains([^a-zA-Z0-9_]|$)|/[ \t\r\n]*65535")

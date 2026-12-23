@@ -11,7 +11,7 @@ Completed at 7d462d8b. Documentation and link checks passed.
 | Objective | Require an independent KVM layer and inward-only contracts. |
 | Non-goals | No production or peer changes. |
 | Reference Baseline | 30ee8675 |
-| Candidate Proposal | [KVM scope](../proposals/kvm-frontend.md) |
+| Candidate Proposal | [KVM scope](M9-T106-S65-kvm-frontend.md) |
 | Files And ABI Surface | Architecture rules and task records. |
 | Applicable Rules | Execution, documentation and architecture. |
 | Verification | Documentation governance, link and diff checks. |
