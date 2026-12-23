@@ -36,6 +36,9 @@ typedef struct lib_console_raw_mouse {
      * buttons uses BASE_MOUSE_BUTTON_*; no native input-record bits escape. */
     lib_i32 column;
     lib_i32 row;
+    /* Signed sub-detent deltas, 120 per detent, positive right/up. */
+    lib_i32 wheel_x;
+    lib_i32 wheel_y;
     lib_u32 buttons;
 } lib_console_raw_mouse;
 

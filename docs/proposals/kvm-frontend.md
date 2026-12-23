@@ -63,6 +63,27 @@ Proposed delivery order after approval, with estimated net physical lines. Test 
 
 Prioritize removing duplicated dispatch, event translation and state. Measure idle CPU, burst input latency, cursor calls, frame throughput/copies and shutdown latency against the same workload. Count decisions and peak complexity alongside lines. Review ownership, simplicity, dependency closure, test mapping, execution cost and cross-platform symmetry. Keep platform policy gates, shared standalone and full delivery coverage. No savings or performance result is assumed.
 
+## Approved implementation ledger
+
+Scope is limited to the P1 contracts at 0360e1d6. Each row requires retained behavior with proof or a tested replacement. Record source review and delivery results here. Complete when every row has evidence and the final isolated and integrated inventories pass.
+
+| P | Responsibility | Proof |
+| --- | --- | --- |
+| 2 | Raw Console facts and cells | Broker and Console input |
+| 3 | Window transitions and merging | Window capture and input |
+| 4 | Cursor and binding handoff | Native calls and cutover |
+| 5 | ACK and outcome | Both leaves, ordering and failure |
+| 6 | Close and retirement | Capacity, wake and modal exit |
+| 7 | UI replacement | Session, Product and shared ownership |
+| 8 | Independent consumer | Source and link closure, full lifecycle |
+| 9 | Final review and adoption | Full delivery and peer inventory |
+
+## P2 — Preserve Console mouse cells, wheel units and five held buttons
+
+Searched raw mouse construction and reset in src and test. The reader decodes the signed high word separately from five held bits. Cell zero remains valid, reset is positionless. The retirement and reader tests cover these paths. Production +25/-4 and tests +23/-4, two decisions replaced by two. The first 234 passes were rejected after manifest refresh during build. Repeated with frozen inputs.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 1.649 s, build 2.175 s, rebuild 1.903 s, publish 1.422 s, tests 27.452 s. SHA-256 c25726531bf271dddc70c7fdb8ac0182101e4b0d96db35c0bc0cd5d5bbc2f87a.
+
 ## Original owner brief
 
 ```text

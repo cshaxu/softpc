@@ -61,10 +61,14 @@ typedef struct kvm_input_event {
             lib_i32 delta_y;
             lib_i32 absolute_x;
             lib_i32 absolute_y;
+            /* 120 units per detent, positive right/up. */
             lib_i32 wheel_x;
             lib_i32 wheel_y;
             lib_u32 buttons;
             lib_bool relative;
+            /* Relative motion may also carry zero-based buffer cells in
+             * absolute_x/y. Synthetic releases have no cell, even at (0,0). */
+            lib_bool cell_valid;
         } mouse;
         struct {
             lib_u8 identifier[KVM_HOTKEY_IDENTIFIER_CAPACITY];

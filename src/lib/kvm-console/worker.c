@@ -48,6 +48,11 @@ void kvm_console_receive_event(void *context,
         console->previous_mouse_x = mouse->column;
         console->previous_mouse_y = mouse->row;
         console->previous_mouse_valid = LIB_TRUE;
+        input.data.mouse.absolute_x = mouse->column;
+        input.data.mouse.absolute_y = mouse->row;
+        input.data.mouse.cell_valid = LIB_TRUE;
+        input.data.mouse.wheel_x = mouse->wheel_x;
+        input.data.mouse.wheel_y = mouse->wheel_y;
         input.data.mouse.buttons = mouse->buttons;
         (void)kvm_console_emit_normalized(console, &input);
     }

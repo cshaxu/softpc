@@ -360,8 +360,11 @@ static void check_input_reset(void)
     e.value.raw_key=(base_key_input){ .scalar=0xd83d, .pressed=LIB_TRUE };
     lib_test_assert(lib_console_deliver_event(logical,&e)==0);
     e.kind=LIB_CONSOLE_EVENT_RAW_MOUSE;
-    e.value.raw_mouse=(lib_console_raw_mouse){ .column=1, .row=1 };
+    e.value.raw_mouse=(lib_console_raw_mouse){ .buttons=BASE_MOUSE_BUTTON_MIDDLE };
     lib_test_assert(lib_console_deliver_event(logical,&e)==0 && reset_event_count==1);
+    lib_test_assert(reset_events[0].data.mouse.cell_valid && reset_events[0].data.mouse.relative &&
+        reset_events[0].data.mouse.absolute_x==0 && reset_events[0].data.mouse.absolute_y==0 &&
+        reset_events[0].data.mouse.buttons==BASE_MOUSE_BUTTON_MIDDLE);
     lib_test_assert(test_console_frame(c, frames,&frame)==0); /* No output sink: pending. */
     lib_console_set_generation(logical,2);
     e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
@@ -370,7 +373,7 @@ static void check_input_reset(void)
     e.binding_generation=2;
     lib_test_assert(lib_console_deliver_event(logical,&e)==0);
     lib_test_assert(reset_event_count==3 && reset_events[1].type==KVM_EVENT_MOUSE &&
-        reset_events[1].data.mouse.buttons==0u &&
+        reset_events[1].data.mouse.buttons==0u && !reset_events[1].data.mouse.cell_valid &&
         reset_events[2].type==KVM_EVENT_INPUT_RESET &&
         !c->base.hotkey_matcher.held_count && c->base.hotkey_matcher.registry.count==1);
     {
@@ -390,8 +393,13 @@ static void check_input_reset(void)
     lib_test_assert(reset_events[4].data.mouse.delta_x==0 && reset_events[4].data.mouse.delta_y==0);
     ++e.value.raw_mouse.column; ++e.value.raw_mouse.row;
     e.value.raw_mouse.buttons=BASE_MOUSE_BUTTON_LEFT|BASE_MOUSE_BUTTON_RIGHT;
+    e.value.raw_mouse.wheel_x=-30;
+    e.value.raw_mouse.wheel_y=60;
     lib_test_assert(lib_console_deliver_event(logical,&e)==0);
     lib_test_assert(reset_events[5].data.mouse.delta_x==8 && reset_events[5].data.mouse.delta_y==16);
+    lib_test_assert(reset_events[5].data.mouse.cell_valid && reset_events[5].data.mouse.absolute_x==62 &&
+        reset_events[5].data.mouse.absolute_y==22 && reset_events[5].data.mouse.wheel_x==-30 &&
+        reset_events[5].data.mouse.wheel_y==60);
     lib_test_assert(reset_events[4].data.mouse.buttons==0 && reset_events[5].data.mouse.buttons==
         (BASE_MOUSE_BUTTON_LEFT|BASE_MOUSE_BUTTON_RIGHT));
     lib_test_assert(reset_events[5].data.mouse.relative && reset_events[5].source_identity==

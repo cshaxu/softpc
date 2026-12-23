@@ -43,9 +43,12 @@ static lib_status console_broker_emit_mouse(console_broker_backend *backend,
     lib_console_raw_mouse input;
     input.column = mouse->dwMousePosition.X;
     input.row = mouse->dwMousePosition.Y;
-    input.buttons =
-        ((mouse->dwButtonState & LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED) != 0u ? BASE_MOUSE_BUTTON_LEFT : 0u) |
-        ((mouse->dwButtonState & LIB_WIN32_RIGHTMOST_BUTTON_PRESSED) != 0u ? BASE_MOUSE_BUTTON_RIGHT : 0u);
+    const lib_i16 wheel = (lib_i16)(mouse->dwButtonState >> 16);
+    input.wheel_x = mouse->dwEventFlags == LIB_WIN32_MOUSE_HWHEELED ? wheel : 0;
+    input.wheel_y = mouse->dwEventFlags == LIB_WIN32_MOUSE_WHEELED ? wheel : 0;
+    /* The five native low bits match the Base layout. Exclude wheel data. */
+    input.buttons = mouse->dwButtonState & (BASE_MOUSE_BUTTON_LEFT | BASE_MOUSE_BUTTON_RIGHT |
+        BASE_MOUSE_BUTTON_MIDDLE | BASE_MOUSE_BUTTON_X1 | BASE_MOUSE_BUTTON_X2);
     return console_broker_mouse(backend->console, backend->generation, input);
 }
 

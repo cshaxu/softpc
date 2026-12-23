@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T106 remains open. S64 accepted and closed. S65 P1 read-only design for owner review. Shared components remain frozen.
+T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 active. Limited shared unfreeze for this task.
 
 ## M9 T106 S65 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S64 and inserted S65. Parallel audit and design only. Implementation requires further approval. |
-| Objective | Design one independent KVM front end with full mouse input, reliable acknowledgement, ordered shutdown and separate Monitor ownership. |
-| Non-goals | No implementation, delivery of binaries, Linux enablement, guest changes or peer edits. |
+| Admission And Approval | Owner accepted S64 and inserted S65. Owner approved P2–P9 in order, parallel research, coordinator review and full delivery. |
+| Objective | Implement one independent KVM front end with full mouse input, reliable acknowledgement, ordered shutdown and separate Monitor ownership. |
+| Non-goals | No Linux enablement, guest changes or peer edits. |
 | Reference Baseline | SoftPC e6645bad, NXVM 874baad07 plus working changes, NTVDM64 91d31121be. |
 | Candidate Proposal | [KVM front end and owner brief](../proposals/kvm-frontend.md) |
-| Files And ABI Surface | Inspect eight Lib directories, Emulator UI, Session, Machine, Product, consumers, tests, build and dependency checks. Documentation changes only. |
+| Files And ABI Surface | Change affected owners within eight Lib directories, Emulator UI, Session, Machine, Product, consumers, tests, build and dependency checks. Keep existing product behavior. |
 | Applicable Rules | Execution, documentation, architecture, coding, UI and shared ownership. |
-| Verification | Static source and test traces, peer source comparison, link closure design, documentation governance and links. |
+| Verification | Focused contracts, standalone closure, full delivery including both publications, all checks, units and integrations. |
 | Expected Markers | Input semantics, cursor evidence, STOP decision, ACK protocol, ownership graph, cost, regression matrix and peer impact. |
-| Asset Needs | No media, builds or desktop. Read local trees in memory. Investigate stalled reads after two minutes. |
+| Asset Needs | Coordinator owns build/s65*, delivery and test children. Limit 4 GiB and 15 min per run, investigate after two minutes without progress. Preserve configuration and media. |
 | Reporting Requirements | Eight quality dimensions, separate source and test scale, evidence limits and explicit approval boundary. |
-| Stop Conditions | Stop before implementation. No change to other repositories, shared code, assets or test expectations. |
-| Exit Criteria | Submit the P1 design and obtain owner direction before changing code. |
-| Original Owner Request | 好，验收通过，收口S64，插入一个新的S65. 给我你的反馈意见，再执行。 Full attached request in the linked proposal. |
+| Stop Conditions | Stop on failed qualification, cross-repository dependency or loss of coverage. |
+| Exit Criteria | Qualify P2–P9, review eight quality dimensions and submit for acceptance. |
+| Original Owner Request | 好，验收通过，收口S64，插入一个新的S65. 给我你的反馈意见，再执行。 Full attached request in the linked proposal. 好，批准S65追加P2至P9，按照你的建议依次实施。公共组件仅限本次整改解冻，采用多agent并行预研，主会话负责复核、验证和合入，严格落实八项质量规范，保持架构统一、代码极简、圈复杂度最低，不降低有效测试覆盖。NXVM和NTVDM64保持只读。自行设定目标持续执行到全部完成，老规矩大五件套。 |
 | Similar-Issue Sweep | Both input paths, stale bindings, concurrent producers, modal shutdown, shared reader and standalone build dependencies. |
 
 ## Current Technical Baseline
