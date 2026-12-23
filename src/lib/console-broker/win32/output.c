@@ -265,10 +265,9 @@ static lib_status console_broker_write_cells_locked(console_broker_backend *back
             lib_size source = (lib_size)row * frame->stride + column;
             lib_win32_char_info *cell = &backend->cells[offset];
             if (row < frame->rows && column < frame->columns) {
-                cell->Char.UnicodeChar = frame->text[source];
-                cell->Attributes = (lib_win32_word)(frame->foreground[source] |
-                    (frame->background[source] << 4u) |
-                    (frame->underline[source] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u));
+                cell->Char.UnicodeChar = frame->cells[source].character;
+                cell->Attributes = (lib_win32_word)(frame->cells[source].attribute |
+                    (frame->cells[source].underline ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u));
             } else {
                 cell->Char.UnicodeChar = ' ';
                 cell->Attributes = 0;

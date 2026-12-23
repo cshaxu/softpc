@@ -99,6 +99,9 @@ export function checkBoundary(root, database) {
         const text = contents.get(file) ?? logicalSource(readFileSync(files.get(file), 'latin1'));
         contents.set(file, text);
         const fail = detail => { throw Error('x86 boundary: ' + file + ' -> ' + detail); };
+        if (/^(src|test)\/(app-softpc|integration)\//.test(file) &&
+            /\b(lib_console_write_text_frame|kvm_frame_exchange_publish)\b/.test(
+                text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' '))) fail('uncontrolled frame writer');
         if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');
         if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\bvm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
         for (const [, token] of text.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*("[^"\n]+"|<[^>\n]+>|\w+)/gm)) {

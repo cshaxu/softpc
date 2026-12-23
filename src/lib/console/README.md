@@ -17,8 +17,9 @@ object always accepts replacement; an absent callback accepts output without
 native drawing. Input generation and its separate event gate are unchanged.
 
 Text-frame cells contain copied BMP Unicode values, not encoded byte indices.
-Separate foreground/background arrays contain palette indices 0..15, not native
-attribute words. Invalid visible colours are rejected before calling the sink.
+Each four-byte cell packs foreground and background into the low and high
+nibbles of one byte and has a separate underline flag. The producer validates
+visible cells and both character banks. Console checks dimensions and capacity.
 The native renderer forwards them without code-page interpretation. Character
 mapping belongs to the producer; this component stores no encoding table or
 bitmap font and cannot reproduce arbitrary uploaded fonts.

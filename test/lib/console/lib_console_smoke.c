@@ -56,10 +56,9 @@ int main(void)
     lib_console_event event = { 0 };
     console_probe probe = { .source = &event, .columns = 80u };
     console_probe next = { .columns = 80u };
-    lib_u16 text[2000] = {0};
-    lib_u8 foreground[2000] = {0}, background[2000] = {0}, underline[2000] = {0};
+    lib_console_cell cells[2000] = {0};
     lib_console_text_frame frame = { .columns = 80u, .rows = 25u, .stride = 80u,
-        .capacity = 2000u, .text = text, .foreground = foreground, .background = background, .underline = underline };
+        .capacity = 2000u, .cells = cells };
     lib_console_output_binding binding = {
         console_probe_output, console_probe_frame, &probe, 1u
     };
@@ -122,31 +121,17 @@ int main(void)
     lib_test_assert(lib_console_write_text(console, "hello", 5u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
     lib_test_assert(probe.frames == 1u && next.frames == 0u);
-    foreground[1999] = background[1999] = 16u;
-    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
-    foreground[1999] = background[1999] = 15u;
     frame.columns = 81u;
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
     frame.columns = 80u; frame.rows = 51u;
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
     frame.rows = 0u;
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
-    frame.rows = 25u; frame.text[1999] = 0xd800u;
+    frame.rows = 25u;
+    frame.cells = LIB_NULL;
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
+    frame.cells = cells;
     lib_test_assert(probe.frames == 1u);
-    frame.text[1999] = 0u;
-    frame.cells_unchanged = LIB_TRUE;
-    underline[1999] = 2u;
-    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
-    underline[1999] = 0u;
-    frame.cells_unchanged = LIB_FALSE;
-    for (lib_u32 field = 0; field < 2; ++field) {
-        lib_u8 *value = field == 0 ? &frame.foreground[1999] : &frame.background[1999];
-        *value = 16;
-        lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_ARGUMENT);
-        lib_test_assert(probe.frames == 1u);
-        *value = 15u;
-    }
     lib_test_assert(probe.output_length == 5u);
     lib_test_assert(lib_text_compare(probe.output, "hello") == 0);
     lib_console_set_output_binding(console, &binding);
@@ -164,7 +149,7 @@ int main(void)
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
     lib_test_assert(next.frames == 2u && next.output_length == 4u);
     next.columns = frame.columns = 79u;
-    text[79] = 0xd800u; /* Padding, outside the visible columns. */
+    cells[79].character = 0xd800u; /* Padding, outside the visible columns. */
     next.frame_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_IO_ERROR);
     next.frame_status = LIB_STATUS_OK;

@@ -132,10 +132,9 @@ static lib_bool lib_console_frame_layout_valid(const lib_console_text_frame *fra
 {
     return frame != LIB_NULL && frame->columns != 0u && frame->rows != 0u &&
         frame->stride >= frame->columns &&
-        (lib_size)frame->stride <= LIB_SIZE_MAX / frame->rows / sizeof(lib_u16) &&
+        (lib_size)frame->stride <= LIB_SIZE_MAX / frame->rows / sizeof(*frame->cells) &&
         frame->capacity >= (lib_size)frame->stride * frame->rows &&
-        frame->text != LIB_NULL && frame->foreground != LIB_NULL &&
-        frame->background != LIB_NULL && frame->underline != LIB_NULL;
+        frame->cells != LIB_NULL;
 }
 
 lib_status lib_console_write_text_frame(lib_console *console,
@@ -144,16 +143,6 @@ lib_status lib_console_write_text_frame(lib_console *console,
     lib_status status;
     if (console == LIB_NULL || !lib_console_frame_layout_valid(frame))
         return LIB_STATUS_INVALID_ARGUMENT;
-    for (lib_size row = 0u; row < frame->rows; ++row) {
-        for (lib_size column = 0u; column < frame->columns; ++column) {
-            lib_size index = row * frame->stride + column;
-            lib_u16 character = frame->text[index];
-            if ((character >= 0xd800u && character <= 0xdfffu) ||
-                (frame->foreground[index] | frame->background[index]) > 15u ||
-                frame->underline[index] > 1u)
-                return LIB_STATUS_INVALID_ARGUMENT;
-        }
-    }
     base_sync_mutex_lock(console->output_lock);
     status = console->output.frame == LIB_NULL ? LIB_STATUS_OK :
         console->output.frame(console->output.context, console, console->output.generation,

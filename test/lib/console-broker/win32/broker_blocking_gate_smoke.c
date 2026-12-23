@@ -21,13 +21,13 @@ static lib_win32_dword LIB_WIN32_WINAPI lock_consumer(void *unused)
         console_broker_backend_lock_output(&backend);
         console_broker_backend_unlock_output(&backend);
     } else {
-        lib_test_assert(console_broker_request_cooked_line(&broker, broker.current) == LIB_STATUS_INVALID_STATE);
+        lib_test_assert(console_broker_request_cooked_line(&broker, broker.current.console) == LIB_STATUS_INVALID_STATE);
     }
     return 0;
 }
 int main(void)
 {
-    lib_test_assert(lib_console_create(&broker.current) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_create(&broker.current.console) == LIB_STATUS_OK);
     lib_test_assert(tracked_create(&backend.output_lock) == LIB_STATUS_OK);
     lib_test_assert(tracked_create(&broker.transaction_lock) == LIB_STATUS_OK);
     for (mode = 1; mode < 3; ++mode) {
@@ -44,7 +44,7 @@ int main(void)
         lib_win32_interlocked_exchange(&contender, 0);
         lib_win32_close_handle(thread); lib_win32_close_handle(blocked);
     }
-    lib_console_release(broker.current);
+    lib_console_release(broker.current.console);
     tracked_destroy(backend.output_lock);
     tracked_destroy(broker.transaction_lock);
     lib_test_assert(live_mutexes == 0);

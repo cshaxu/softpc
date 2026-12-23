@@ -55,6 +55,8 @@ const char *s = "\"/* // #include <compat/device.h>";
 #include "softpc.new/host/inc/nt_graph.h"
 `);
     check();
+    reject('src/app-softpc/product/probe.c', 'void *p = &lib_console_write_text_frame;', /uncontrolled frame writer/);
+    reject('test/integration/probe.c', 'kvm_frame_exchange_publish(e);', /uncontrolled frame writer/);
 
     for (const name of ['compat/platform_failure', 'compat/text_console_compat', 'softpc.new/base/ccpu386/probe']) {
         const path = 'test/app-softpc/' + name + '_smoke.c';

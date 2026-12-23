@@ -276,8 +276,8 @@ void test_window_retire(kvm_window *window)
 {
     if (scenario == 0 || scenario == 5 || scenario==21)
         lib_test_assert(kvm_component_request_stop(&window->base) == LIB_STATUS_OK);
-    if (scenario==16) lib_test_assert(kvm_window_unfreeze(window)==LIB_STATUS_OK);
-    if (scenario==17) lib_test_assert(kvm_window_freeze(window)==LIB_STATUS_OK);
+    if (scenario==16) lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE)==LIB_STATUS_OK);
+    if (scenario==17) lib_test_assert(kvm_window_set_frozen(window, LIB_TRUE)==LIB_STATUS_OK);
     lib_win32_set_event(proceed);
     /* Wait for the actual worker before destroy queues an additional STOP. */
     kvm_window_win32_state *state = window->worker_state;

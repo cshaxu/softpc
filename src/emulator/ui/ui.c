@@ -7,7 +7,6 @@
 #include "lib/kvm-console/console_interface.h"
 #include "lib/kvm-window/window_interface.h"
 
-
 typedef struct emulator_ui_input_context {
     emulator_ui *ui;
     lib_bool vm_console;
@@ -112,16 +111,22 @@ static const char *emulator_ui_title(const emulator_ui *ui, emulator_ui_state st
         ui->options.running_window_title;
 }
 
+static kvm_component_options emulator_ui_component_options(emulator_ui_input_context *input)
+{
+    emulator_ui *ui = input->ui;
+    return (kvm_component_options){
+        .input_context = input, .input_sink = emulator_ui_input,
+        .failure_context = ui, .failure_sink = emulator_ui_delivery_failed,
+        .hotkeys = ui->options.hotkeys
+    };
+}
+
 static lib_status emulator_ui_create_window(emulator_ui *ui, emulator_ui_state state)
 {
     kvm_window_options options = { 0 };
     lib_status status;
     if (ui->window != LIB_NULL) return LIB_STATUS_OK;
-    options.component.input_context = &ui->window_input;
-    options.component.input_sink = emulator_ui_input;
-    options.component.failure_context = ui;
-    options.component.failure_sink = emulator_ui_delivery_failed;
-    options.component.hotkeys = ui->options.hotkeys;
+    options.component = emulator_ui_component_options(&ui->window_input);
     options.initial_title = emulator_ui_title(ui, state);
     options.initial_frozen = state != EMULATOR_UI_STATE_RUNNING;
     options.keep_mouse_capture_on_unfocus = ui->options.keep_mouse_capture_on_unfocus;
@@ -136,15 +141,9 @@ static lib_status emulator_ui_create_window(emulator_ui *ui, emulator_ui_state s
 
 static lib_status emulator_ui_create_console(emulator_ui *ui)
 {
-    kvm_console_options options = { 0 };
-    lib_status status;
     if (ui->console != LIB_NULL) return LIB_STATUS_OK;
-    options.input_context = &ui->console_input;
-    options.input_sink = emulator_ui_input;
-    options.failure_context = ui;
-    options.failure_sink = emulator_ui_delivery_failed;
-    options.hotkeys = ui->options.hotkeys;
-    status = kvm_console_create(&options, &ui->console);
+    kvm_console_options options = emulator_ui_component_options(&ui->console_input);
+    lib_status status = kvm_console_create(&options, &ui->console);
     if (status == LIB_STATUS_OK) {
         ui->console_delivered_frame_sequence = 0u;
         ui->console_status_delivered = LIB_FALSE;
@@ -213,30 +212,20 @@ lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **
 
 lib_status emulator_ui_destroy(emulator_ui *ui)
 {
-    lib_status status = LIB_STATUS_OK;
-    lib_status cleanup;
     if (ui == LIB_NULL) return LIB_STATUS_OK;
-    /* Stop native input and detach output before releasing its consumers. */
-    if (ui->broker != LIB_NULL) {
-        status = console_broker_destroy(ui->broker);
-        ui->broker = LIB_NULL;
-    }
-    if (ui->window != LIB_NULL) {
-        cleanup = kvm_window_destroy(ui->window);
+    /* Every published UI owns its monitor and Broker. Stop native input first. */
+    lib_status status = console_broker_destroy(ui->broker);
+    if (ui->window) {
+        lib_status cleanup = kvm_window_destroy(ui->window);
         if (status == LIB_STATUS_OK) status = cleanup;
-        ui->window = LIB_NULL;
-        lib_atomic_i32_store_explicit(
-            &ui->window_live, 0, LIB_MEMORY_ORDER_SEQ_CST);
+        lib_atomic_i32_store_explicit(&ui->window_live, 0, LIB_MEMORY_ORDER_SEQ_CST);
     }
-    if (ui->console != LIB_NULL) {
-        cleanup = kvm_console_destroy(ui->console);
+    if (ui->console) {
+        lib_status cleanup = kvm_console_destroy(ui->console);
         if (status == LIB_STATUS_OK) status = cleanup;
-        ui->console = LIB_NULL;
     }
-    if (ui->monitor != LIB_NULL) {
-        lib_console_set_event_sink(ui->monitor, LIB_NULL, LIB_NULL);
-        lib_console_release(ui->monitor);
-    }
+    lib_console_set_event_sink(ui->monitor, LIB_NULL, LIB_NULL);
+    lib_console_release(ui->monitor);
     lib_release(ui);
     return status;
 }
@@ -301,12 +290,10 @@ lib_status emulator_ui_set_state(emulator_ui *ui, emulator_ui_state state)
     lib_status status;
     if (ui == LIB_NULL || ui->window == LIB_NULL) return LIB_STATUS_OK;
     status = kvm_window_set_title(ui->window, emulator_ui_title(ui, state));
-    if (status != LIB_STATUS_OK) return status;
-    if (state == EMULATOR_UI_STATE_RUNNING)
-        return kvm_window_unfreeze(ui->window);
-    if (state == EMULATOR_UI_STATE_PAUSED)
-        return kvm_window_freeze(ui->window);
-    return LIB_STATUS_OK;
+    if (status == LIB_STATUS_OK &&
+        (state == EMULATOR_UI_STATE_RUNNING || state == EMULATOR_UI_STATE_PAUSED))
+        status = kvm_window_set_frozen(ui->window, state == EMULATOR_UI_STATE_PAUSED);
+    return status;
 }
 
 lib_status emulator_ui_produce_console_status(void *context, kvm_console_text_frame *frame)

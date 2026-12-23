@@ -256,7 +256,7 @@ No changes to the mirror, installed user settings or reference repositories.
 | P5 Types and Base | 2383 / 290 | 1086 / 206 | Keep cancellation and join ownership, both platform contracts and renaming |
 | P6 PCM and MIDI | 1484 / 435 | 1482 / 286 | Compare queue, endpoint and progress ownership. Preserve pause, controls and MIDI completion |
 | P7 Storage | 775 / 202 | 921 / 195 | Compare typed streams and shared resources. Preserve direct, overlay, errors and partial transfers |
-| P8 joint presentation | 5898 / 1557 plus UI 533 / 124 | Review interaction boundaries | Design only, including worker, exchange, console and host ownership |
+| P8 joint presentation | 5898 / 1557 plus UI 533 / 124 | Review interaction boundaries | Approved after P7, including worker, exchange, console and host ownership |
 
 ## P5 — Retain task lifetime contracts after three-tree review
 
@@ -276,9 +276,9 @@ Audio 1484 to 1486 C/H lines, CC 435 to 433. Worker 15 to 16 for necessary wrap 
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.685, 'build': 1.952, 'rebuild': 1.988, 'publish': 1.254, 'tests': 26.881}. SHA-256 ad05023b5af5d93ccd8e05517210d46eb3983fed5d449c4da4a41c8fa938f0ba.
 
-## P8 candidate design only
+## P8 joint presentation contracts
 
-No implementation approval or runtime change. Compare against the P7 tree.
+Implementation approved against the P7 tree. UI standardizes host interaction and Machine standardizes guest execution as peers. Session coordinates both. Neither peer depends on the other.
 Lib presentation scope is Console, Broker, KVM Base, Console and Window leaves
 (5898 lines, CC 1557). Emulator UI adds 533 / 124. Count Machine and Session
 edits and tests separately. The 50% Lib target remains unproven.
@@ -305,7 +305,7 @@ edits and tests separately. The 50% Lib target remains unproven.
   preference and restoration. Session routes actions and reconciles the plan.
   Machine publishes the guest's frames independently of that plan.
 
-### Contract order for a future implementation
+### Contract and validation order
 
 1. Pin the baseline with blocked reader, stalled frame and failed-switch
    tests. Validate both typed commits and Machine's paired publish before
@@ -370,3 +370,16 @@ Storage keeps the public reader and writer types distinct. SoftPC extensions str
 Storage 775 to 770 lines, 44 to 43 functions, CC 202 to 198. Owned read CC 12 to 9, maximum stays 12 in digest traversal. Tests 921 to 926 lines, CC 195 to 196 for invalid buffer progress and exactly one close after a limit error. Production +36/-41 and tests +8/-3 across three files each. Existing Win32 and Linux doubles use the same signature. Seven isolated cases on the sizing candidate preceded the full run. Rechecked the final eight-directory copy independently, Release 125/125 in 9.99 s including desktop and native audio. No native Linux build. P5–P7 together reduce Lib from 10540 to 10537 lines and CC 2484 to 2478. Corresponding tests add 11 lines and 2 CC. No changes to clients or the XP mirror. The half-size challenge remains unmet.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.528, 'build': 7.288, 'rebuild': 1.987, 'publish': 1.309, 'tests': 31.697}. SHA-256 a63d37ed6be151ab555d78ba1ec710daba591b729870f4dfd1112910b3d4c3b4.
+
+## P8 — Unify presentation contracts and enforce frame ownership
+
+Owner approved implementation with UI and Machine as peers below Session. Parallel candidates reviewed and integrated together from db0e5ad2. NXVM still needs the new logical cell and UI consumer on import. NTVDM64 ntcon-exe/window_controller.c should use kvm_window_set_frozen(view, next) within its existing barrier. No changes to either reference.
+
+- Performance. Isolated i686 Release worker mapping plus Console validation with a checksum sink, 20000 frames of 80 by 25. Unchanged samples in ms 338/320/329/338/325 to 104/111/105/104/98. First cell changing 183/203/201/210/192 to 96/102/99/102/101. Excludes native writes and locking. Cell storage 5 to 4 bytes. Isolated 3600 graphics frames 640 by 480 median 474 to 479.5 ms unchanged, 180.5 to 175.5 forced. No stable Window speedup claimed. Six alternating whole fixture processes including startup, median ms for UI composition 22.25 to 21.00, Broker switch suite 20.90 to 18.90, resize/capture 21.70 to 22.65 and retirement 26.70 to 30.15. These include changed assertions and OS scheduling. No end-user latency or manual focus claim.
+- Complexity and size. Production C/H by owner, lines / CC delta. Console -7/-9, Broker -7/0, KVM Console -12/-5, KVM Base -12/-1, Window -16/-5 and UI -13/-1. Changed production functions 134 to 137, maximum 30 to 24. Lib 10483 / 2458. Net -67/-21 including UI. Below the estimated reductions. No 50% claim. Test C/H -3/+8 including new failure assertions. Gates and manifests counted separately.
+- Boundaries and simplicity. No new files, locks, worker or forwarding API. One mapped array replaces four views. Failure exits the worker, rebinding forces native refresh. Broker commits a single logical lease after activation and detaches after releasing native output. STOP and control share a single unlock path. Exchange already owns four slots. Retain independent terminal wake, native input and display roles for the lock and liveness reasons above. The surface owner checks the live DIB after reentrant resize. Window consumes one asynchronous frozen value with ordered ACK. UI owns selection across guest resets.
+- Dependencies and symmetry. Common input/failure options for both leaves. Session and Machine production unchanged. Lib accepts a caller-specified paired publisher, only Emulator designates Machine. The lexical checks cover direct and address references in shared source/tests and app consumers, excluding comments and strings. They do not evaluate token pasting. Existing peer boundaries retained. No new Linux behavior.
+- Test correspondence. Reject invalid final-cell attributes and both banks through actual typed commit. Reject invalid Console map before Machine advances either publication. Keep capacity, active stride, palette and cursor checks. Assert rollback lease, reentrant mismatch and retry. First standalone build found a stale white-box lease access. A subsequent failed assertion exposed a fixture restoring its old input instead of recording the last displayed output. Corrected both. Eight directories standalone 125/125 in 10.28 s.
+- Execution. First full 231/232 caught an outward path in the new Lib gate. Moved designation into Emulator's verifier, added a negative case and repeated both independent and full runs. Stable caches retained.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.059, 'build': 3.877, 'rebuild': 2.392, 'publish': 1.447, 'tests': 30.624}. SHA-256 da4d99eb2d06f65d5e92ab2e9c5f63390194e65b0617e557d53144bf3407c352.

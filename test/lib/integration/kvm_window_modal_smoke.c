@@ -93,7 +93,7 @@ static void check_viewport(void)
         LIB_WIN32_SWP_NOMOVE | LIB_WIN32_SWP_NOZORDER | LIB_WIN32_SWP_NOACTIVATE));
     sync_window(window);
     lib_test_assert(reports == 0u);
-    lib_test_assert(kvm_window_unfreeze(window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE) == LIB_STATUS_OK);
     sync_window(window);
     lib_test_assert(reports == 1u);
     lib_test_assert(!kvm_window_take_viewport(window, viewport_source + 1u, &view));
@@ -135,10 +135,10 @@ static void check_viewport(void)
 
     send_checked(LIB_WIN32_WM_SYSCOMMAND, LIB_WIN32_SC_MAXIMIZE);
     lib_test_assert(lib_win32_is_zoomed(target));
-    lib_test_assert(kvm_window_freeze(window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(window, LIB_TRUE) == LIB_STATUS_OK);
     sync_window(window);
     lib_test_assert(reports == 4u && !kvm_window_take_viewport(window, viewport_source, &view));
-    lib_test_assert(kvm_window_unfreeze(window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE) == LIB_STATUS_OK);
     sync_window(window);
     lib_test_assert(reports == 5u && kvm_window_take_viewport(window, viewport_source, &view));
     lib_test_assert(lib_win32_get_client_rect(target, &client));
@@ -261,7 +261,7 @@ int main(void)
          * no physical input follows.  Entering the loop is the contract; a
          * cursor-timer delay is not.  Control delivery remains valid through
          * either the native loop or the ordinary queue that follows it. */
-        lib_test_assert(kvm_window_freeze(w) == LIB_STATUS_OK);
+        lib_test_assert(kvm_window_set_frozen(w, LIB_TRUE) == LIB_STATUS_OK);
         lib_test_assert(kvm_window_set_title(w, "modal-after") == LIB_STATUS_OK);
         lib_test_assert(kvm_window_request_ack(w) == LIB_STATUS_OK);
         lib_test_assert(lib_win32_wait_for_single_object(acknowledged, 3000) == LIB_WIN32_WAIT_OBJECT_0);

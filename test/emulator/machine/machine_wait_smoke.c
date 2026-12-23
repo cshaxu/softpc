@@ -638,7 +638,13 @@ static void check_publication(void)
         emulator_machine_run_generation(active), &sequence, &graphics));
     lib_test_assert(sequence == 1u && console->base.text_columns == 80u);
     candidate.data.text->base.text_columns = 80u;
+    /* A valid Window frame cannot advance alone when its Console map is invalid. */
+    candidate_map.secondary[255] = 0xd800u;
+    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_INVALID_ARGUMENT);
+    candidate_map.secondary[255] = 0u;
     lib_test_assert(emulator_machine_published_frame_sequence(active) == 1u);
+    lib_test_assert(emulator_machine_copy_published_frame(active,
+        emulator_machine_run_generation(active), &captured) && captured.frame.sequence == 1u);
     /* Character-map-only changes reach the direct Console slot. A stalled
      * consumer retains its input while the producer keeps publishing. */
     candidate_map.primary[65] = 0x263au;

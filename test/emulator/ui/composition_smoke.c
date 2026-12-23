@@ -82,10 +82,13 @@ lib_status kvm_window_destroy(kvm_window *window)
   return destroy_failure == 2u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK; }
 lib_status kvm_window_set_title(kvm_window *window, const char *title)
 { lib_test_assert(window == &window_fake && title != LIB_NULL); return LIB_STATUS_OK; }
-lib_status kvm_window_freeze(kvm_window *window)
-{ lib_test_assert(window == &window_fake); ++freezes; return LIB_STATUS_OK; }
-lib_status kvm_window_unfreeze(kvm_window *window)
-{ lib_test_assert(window == &window_fake); ++unfreezes; return LIB_STATUS_OK; }
+lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen)
+{
+    lib_test_assert(window == &window_fake);
+    if (frozen) ++freezes;
+    else ++unfreezes;
+    return LIB_STATUS_OK;
+}
 lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {

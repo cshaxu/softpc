@@ -349,7 +349,7 @@ static void check_cooked_input(console_broker_backend *b)
 
 static void check_palette(console_broker_backend *b, lib_console_text_frame *f)
 {
-    f->columns=80;f->rows=25;f->text[0]=0x2588;f->palette[0]=1;
+    f->columns=80;f->rows=25;f->cells[0].character=0x2588;f->palette[0]=1;
     f->cells_unchanged=LIB_TRUE; /* No prior native output still forces a write. */
     for(lib_i32 i=0;i<2;++i) lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
     lib_test_assert(first_cell==0x2588 && writes==1 && palette_attempts==2);
@@ -387,11 +387,11 @@ static void check_cursor(console_broker_backend *b, lib_console_text_frame *f)
 {
     /* Successful cell output followed by cursor failure is not a committed
      * frame. Reusing the preceding input must repaint, not retain failed B. */
-    f->cells_unchanged=LIB_FALSE; f->text[0]='B'; cursor_ok=0;
+    f->cells_unchanged=LIB_FALSE; f->cells[0].character='B'; cursor_ok=0;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
     lib_test_assert(!b->previous_columns && !b->previous_rows);
     lib_u32 before_cursor_retry=writes;
-    f->cells_unchanged=LIB_TRUE; f->text[0]=0x2588; cursor_ok=1;
+    f->cells_unchanged=LIB_TRUE; f->cells[0].character=0x2588; cursor_ok=1;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
     lib_test_assert(writes==before_cursor_retry+1u && first_cell==0x2588);
     /* Native approximation consumes the already normalized scanline range. */
@@ -455,23 +455,23 @@ static void check_retry_and_attributes(console_broker_backend *b, lib_console_te
     /* Failed B can partly overwrite A: retrying A must not hit the old cache. */
     for (lib_i32 failure=1;failure<=5;++failure) {
         f->cells_unchanged=LIB_FALSE;
-        partial_write=failure; f->text[0]='B';
+        partial_write=failure; f->cells[0].character='B';
         lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_IO_ERROR);
         lib_test_assert(!b->previous_columns && !b->previous_rows);
         lib_u32 attempted=writes;
-        partial_write=0; f->text[0]=0x2588;
+        partial_write=0; f->cells[0].character=0x2588;
         lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
         lib_test_assert(writes==attempted+1 && b->previous_columns==80);
     }
     for (lib_u32 attribute=0;attribute<256;++attribute) {
         f->cells_unchanged=LIB_FALSE;
-        f->foreground[0]=attribute & 15u; f->background[0]=attribute >> 4;
+        f->cells[0].attribute=(lib_u8)attribute;
         lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
         lib_test_assert(first_attribute==attribute);
-        f->underline[0]=1u;
+        f->cells[0].underline=1u;
         lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
         lib_test_assert(first_attribute==(attribute | LIB_WIN32_COMMON_LVB_UNDERSCORE));
-        f->underline[0]=0u;
+        f->cells[0].underline=0u;
         lib_u32 completed=writes;
         f->cells_unchanged=LIB_TRUE;
         lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
@@ -482,8 +482,8 @@ static void check_retry_and_attributes(console_broker_backend *b, lib_console_te
 static void set_last_cell(lib_console_text_frame *frame, lib_u16 rows, lib_u16 marker)
 {
     frame->rows = rows;
-    lib_memory_set(frame->text, 0, frame->capacity * sizeof(*frame->text));
-    frame->text[(lib_size)rows * 80u - 1u] = marker;
+    lib_memory_set(frame->cells, 0, frame->capacity * sizeof(*frame->cells));
+    frame->cells[(lib_size)rows * 80u - 1u].character = marker;
 }
 
 static void check_cleared_rows(lib_u32 first, lib_u32 end)
@@ -545,7 +545,7 @@ static void check_output_extents(console_broker_backend *b, lib_console_text_fra
     /* A smaller, scrolled viewport must not limit full-frame storage. */
     viewport=(lib_win32_small_rect){7,3,46,15};
     buffer_size=(lib_win32_coord){120,60};
-    f->rows=50; f->text[80u*50u-1u]='Q';
+    f->rows=50; f->cells[80u*50u-1u].character='Q';
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
     lib_test_assert(buffer_size.X==120 && buffer_size.Y==60);
     lib_test_assert(viewport.Left==7 && viewport.Top==3 && viewport.Right==46 && viewport.Bottom==15);
@@ -566,7 +566,7 @@ static void check_output_extents(console_broker_backend *b, lib_console_text_fra
      * Row padding is not visible, and a failed clear keeps the old width. */
     f->rows=25;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
-    f->columns=100; f->stride=104; f->text[24u*104u+99u]='Z';
+    f->columns=100; f->stride=104; f->cells[24u*104u+99u].character='Z';
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
     lib_test_assert(captured_region.Right==99 && captured_cells[2499].Char.UnicodeChar=='Z');
     f->columns=40; partial_write=2;
@@ -590,11 +590,8 @@ static void check_output_extents(console_broker_backend *b, lib_console_text_fra
 int main(void)
 {
     console_broker_backend b={0};
-    lib_u16 text[80u * 50u] = {0};
-    lib_u8 foreground[80u * 50u] = {0}, background[80u * 50u] = {0},
-        underline[80u * 50u] = {0};
-    lib_console_text_frame f={.stride=80u, .capacity=80u*50u, .text=text,
-        .foreground=foreground, .background=background, .underline=underline};
+    lib_console_cell cells[80u * 50u] = {0};
+    lib_console_text_frame f={.stride=80u, .capacity=80u*50u, .cells = cells};
     check_cooked_input(&b);
     lib_test_assert(base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
     b.output=(lib_win32_handle)1;

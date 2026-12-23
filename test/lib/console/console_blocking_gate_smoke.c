@@ -12,11 +12,9 @@ static lib_win32_handle entered, release_gate;
 static lib_console *object;
 static lib_i32 mode;
 static lib_i32 replacement_calls;
-static lib_u16 text[80u * 25u];
-static lib_u8 foreground[80u * 25u], background[80u * 25u], underline[80u * 25u];
+static lib_console_cell cells[80u * 25u];
 static lib_console_text_frame frame = { .columns = 80u, .rows = 25u,
-    .stride = 80u, .capacity = 80u * 25u, .text = text,
-    .foreground = foreground, .background = background, .underline = underline };
+    .stride = 80u, .capacity = 80u * 25u, .cells = cells };
 static lib_status output(void *opaque,
     lib_console *source, lib_u32 generation, const char *text, lib_size count)
 {
