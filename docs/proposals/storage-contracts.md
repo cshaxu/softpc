@@ -169,3 +169,9 @@ Isolated i686 Release real Win32 files, warmup, QPC, four AB/BA pairs per size. 
 One seek followed by sequential writes, flush once including seek failure. Preserve the first error. New counted tests cover a 2049-chunk fill and failed seek with no write. Net -4 production lines, +16 test lines. No single-sector benefit established. Only NXVM format consumers were found, so no SoftPC guest improvement inferred.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 193, integration: 19 } passed. Stage seconds {'configure': 1.718, 'build': 6.939, 'rebuild': 2.258, 'publish': 1.498, 'tests': 30.262}. SHA-256 42ed604763300231522bbb802014f59c49565d4804a7026a0a72795ab5182116.
+
+## P8 — Separate file and medium cases with private Storage fault injection
+
+Two separately registered executables own stream and medium cases. One local fault header, distinct temporary media, no outward fixture access. The boundary selftest admits both sibling cases and rejects an include from Base. Against P7 the isolated split retained 236 assertions including an equivalent four-byte sizeof expression and added four fixture checks. Both standalone executables passed before registration. Largest test function now 18 decisions including the function base versus P1 peak 24. Each process initializes its own data. No production changes or timing claim.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 194, integration: 19 } passed. Stage seconds {'configure': 2.135, 'build': 4.348, 'rebuild': 2.381, 'publish': 1.571, 'tests': 28.04}. SHA-256 0d8f683d6e6064dbd0b1fa2908ae76479d331ce2ea53c2c0ae6fbc7d06e66bd7.
