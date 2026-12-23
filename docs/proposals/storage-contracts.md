@@ -1,0 +1,106 @@
+# Storage contract review
+
+## Owner sequence
+
+After this Storage review the owner requested the following T106 order.
+Numbers indicate planned order only. Each step needs its own admission.
+Keep the separate Me boot candidate in the queue.
+
+| Step | Scope |
+| --- | --- |
+| S64 | KVM Base, Console and Window together, including exchange, input, control, ACK, lifetime and presentation |
+| S65 | Emulator UI, host selection and handover |
+| S66 | Emulator Machine, guest contracts, executor and lifetime |
+| S67 | Emulator Session, coordination of the two peers and product wiring at their boundary |
+| S68 | x86-ibmpc |
+| S69 | x86-debug |
+| S70 | App SoftPC |
+
+## P1 inventory
+
+Working sources at SoftPC ad4ff7f0, NXVM f0d01fdac and NTVDM64 286cff4621.
+Count C and H lines with splitlines, both providers included. As in S62,
+count one per named definition plus if, for, while, case, logical AND/OR
+and ternary after stripping comments and literals. Include conditional
+source, exclude expansions. These are source counts, not branch coverage.
+
+| Owner | Lines | Functions | CC | Peak |
+| --- | ---: | ---: | ---: | ---: |
+| file.c | 193 | 16 | 61 | 9 |
+| medium.c | 318 | 18 | 103 | 12 |
+| win32/file.c | 81 | 5 | 21 | 9 |
+| linux/file.c | 44 | 4 | 13 | 6 |
+| file.h, file_interface.h, medium_interface.h | 134 | 0 | 0 | 0 |
+| Production | 770 | 43 | 198 | 12 |
+| Tests including cleanup.h | 926 | 33 | 181 | 24 |
+
+Count literal lib_storage_* calls outside the Storage tree and XP mirror
+in production C/H. This is a source inventory, not a runtime frequency
+or link claim. NTVDM64 has no corresponding calls. Reader and writer
+triples below are open, transfer and close respectively.
+
+| Operation | SoftPC | NXVM | Consumer evidence |
+| --- | --- | --- | --- |
+| read_owned | 1 | 10 | Configuration and resource loading |
+| reader | 1/1/1 | 1/1/1 | SoftPC product/extensions.c snapshot stream and NXVM streaming |
+| writer | 4/3/4 | 8/6/8 | Snapshots, debug output and device sinks |
+| writer_write_some, writer_flush | 1/2 | 0/0 | Parallel keeps the unwritten suffix. Serial and parallel flush. |
+| medium_open, destroy, byte_count | 5/9/5 | 8/18/6 | Machine, debug and removable or fixed media |
+| create_overlay, create_zero_overlay, fill_at | 0/0/0 | 1/2/2 | x86-nxvm/machine/media/fdd.c and hdd.c |
+| read_at, write_at, replace | 3/4/2 | 8/5/2 | SoftPC gfi_image.c and hdd_media.c exchange live leases |
+| base_sha256 | 2 | 0 | media_snapshot.c verifies backing bytes and captures changed pages |
+
+## Decisions and proposed work
+
+1. Performance. Direct fill currently seeks per 512 bytes. For 1 MiB
+   this is 2048 seeks. Try one seek followed by sequential writes and
+   a single flush, including partial failure. Benchmark before adoption.
+   Keep coalesced reads of absent overlay pages and the 64 KiB digest
+   traversal with ordered changed-page visits. Do not assume a guest win.
+2. Complexity. The only production caller of private file_byte_count is
+   open_sized on a fresh binary stream. Seek end, tell, rewind to zero
+   removes an initial tell. Only white-box tests impose arbitrary position
+   restoration. Retain the >4 GiB double, failure at every remaining I/O,
+   maximum size rejection, exactly one close, and first-error precedence.
+3. Boundaries. Keep file and medium distinct. File owns streams and
+   byte transfers. Medium owns bounds, locks via open mode, sparse pages
+   and exchange. Base owns digest arithmetic and Types owns CRT names.
+   Preserve typed readers and writers. A mode-tagged handle moves access
+   errors to runtime. No evidence supports a shared virtual backend.
+4. Simplicity. Both absolute seeks take validated unsigned medium offsets.
+   Check representability on 64-bit hosts before narrowing the signed
+   check. Keep overflow-safe subtraction, public invalid outputs, short
+   write progress, lease alias rejection and active sharing constraints.
+   Investigate clearing inaccessible tail bytes on partial last pages.
+   Verify every reader and visitor clips before removing initialization.
+5. Dependency direction. Keep media geometry, snapshot protocol, port
+   buffering and policy with callers. No platform dependency from callers
+   or references to peer trees in targets. No API removal based on one app.
+6. Test ownership. The 489-line storage_file_writer_binary_smoke.c mixes
+   stream modes, failure injection, locking, exchange, fill and sparse
+   pages. Separate by file and medium with one fault-fixture owner.
+   Keep storage_position, storage_read, storage_failure_output and
+   storage_utf8 contracts, platform file tests and Linux lock controls.
+   Check both standalone registration and outer tests. No duplicated mocks.
+7. Execution. First qualify a narrow sizing change, then probe direct fill
+   and sparse tails separately. Reuse existing fixtures and caches. Compare
+   test assertions and failure paths before any test reorganization.
+8. Regularity. Both providers implement open, writer_open, seek and tell.
+   Windows needs UTF-16 conversion and handle ownership transfer. POSIX
+   uses UTF-8 validation and advisory flock for medium opens. Keep explicit
+   differences. Match role and naming, avoid extra adapters. No Linux build.
+
+## Proposed P sequence and estimates
+
+- P2 narrow the private sizing contract and repair position fixtures.
+  Estimate 5–12 fewer production lines and 1–3 fewer CC.
+- P3 isolate sequential direct fill and audit partial pages. Check
+  nonzero offsets, empty and read-only requests, partial acceptance,
+  seek and flush failures, changed-page byte counts, crossing boundaries
+  and data preservation. Expect -5 to +5 lines and -2 to +2 CC.
+- P4 separate file and medium tests, check paired providers, consumers,
+  standalone package and full delivery. Expect flat production size.
+  Measure test costs separately. Splitting a function can raise total CC.
+
+These are design estimates. No timing experiment, code change or test
+execution in P1. The proposed work does not substantiate a 50% reduction.

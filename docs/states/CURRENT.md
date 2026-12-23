@@ -2,9 +2,28 @@
 
 ## Current Work
 
-No implementation subtask is active.
+T106 remains open. S63 P1 audits Storage. Shared production and tests remain frozen during design review.
 
-Open task awaiting owner: T106.
+## M9 T106 S63 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S62 and admitted S63 for Storage. Only S63 is active. |
+| Objective | Rebuild the file and medium design on paper from actual consumers, including error ownership, matching tests and eight review dimensions. |
+| Non-goals | No production or test changes in P1. No changes to peers, guest data, configuration or Linux support. |
+| Reference Baseline | SoftPC ad4ff7f0, NXVM f0d01fdac and NTVDM64 286cff4621. Peer sources are read-only comparisons. |
+| Candidate Proposal | [Storage contracts and following order](../proposals/storage-contracts.md) |
+| Files And ABI Surface | Review src/lib/storage, test/lib/storage, Types, Base, manifests and external callers. Only task documents change in P1. |
+| Applicable Rules | Execution, documentation, architecture, coding and shared component ownership. |
+| Verification | Recount tracked C/H, trace all public operations and private callers, check documentation, links and cleanup. Any implementation requires focused tests, independent shared package and full Lib-outward delivery. |
+| Expected Markers | Three-repository consumer map, per-owner complexity, retained semantics, candidate costs and negative controls. |
+| Asset Needs | No temporary files or media for static review. |
+| Reporting Requirements | Report eight quality areas, limits, migration cost, deferred decisions and recommended implementation order. |
+| Stop Conditions | No loss of sharing, failure, progress or lifetime contracts. No inferred release or undocumented ABI change. |
+| Exit Criteria | Record review and owner decisions. Verify any adopted changes and hand off outstanding items before owner closure. |
+| Original Owner Request | 没错，来，搞storage！准入新S63专门搞他，然后S64 解决kvm的所有问题，S65解决 emulator/ui，S66解决emulator/machine，S67解决emulator/session，S68解决 x86-ibmpc，S69解决 x86-debug，S70解决app-softpc |
+| Similar-Issue Sweep | Include both platform providers, file and medium lifetime, zero-length and short operations, test doubles and consumers outside Lib. |
 
 ## Current Technical Baseline
 
