@@ -216,6 +216,31 @@ Targeted KVM passed 32/32. The staged ten directories alone passed all manifest 
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 202, integration: 20 }. configure 1.894 s, build 2.205 s, rebuild 2.228 s, publish 1.461 s, tests 33.884 s. SHA-256 b8a026176aa9215df011fb575d8cc4073b35571555bd48b1f41f46ac02d47f58.
 
+## P22–P28 contract review
+
+Freeze the candidates at a70bb67c. Review each group against callers and error tests.
+P22 covers pointer and geometry inputs, P23 Window messages and freeze, P24
+embedded mailboxes and both leaves, P25 PCM attachment, P26 Broker, Console,
+Base and Storage, P27 frame content scans. Remove a check only where the
+owner establishes the invariant. Keep reachable failures and record rejected
+candidates. P27 requires isolated timing and equivalent rejection of invalid
+frames. P28 requires all groups accounted for, paired manifests, independent
+imports and full regression.
+
+## P22-P28 — Consolidate Lib and KVM validation at contract boundaries
+
+One reviewed delivery against a70bb67c. Search with rg for null checks, mailbox calls, message producers, platform attachment and validation in src/lib, src/kvm and their tests. Cross-check the consuming applications in SoftPC and the peer trees read-only. Keep an error path whenever validity may change across a callback or host operation.
+
+- P22. Window supplies its embedded mouse and stack outputs. Share client fitting for outer bounds. Keep lost capture, clipping, empty geometry, missing frames and overflow handling.
+- P23. Window copies validated terminated titles and normalizes frozen values before enqueue. Assert maximum title bytes and normalization at that boundary. Keep unknown commands and platform failures. Reset checks running immediately after capture release.
+- P24. Mailboxes are embedded and controls are caller-owned. Both leaves pass their initial component to the same publish, ACK and destroy contracts. Keep nullable frames, lifecycle checks, stop semantics and public null results.
+- P25. Only a successful PCM worker attachment enters the loop and reaches detach. A failed attachment releases its own resources. The endpoint client indicates occupancy. Keep wait cancellation, COM pairing, backend errors and destroy refusal. Test a missing acceptance output with a real stream.
+- P26. Broker supplies the address of its backend. Test the public output requirement. Keep partial teardown, Console event and encoding checks, Base waits and Storage bounds. Types and Session need no change. Linux stubs only, no new Linux implementation or Linux build.
+- P27. Isolated i686 GCC O3 Release, five interleaved rounds per variant, 750 graphics validations per round at 640x480 and 8000 paired text validations at 80x25. Median microseconds for graphics and text were 165.739 and 5.071 original, 0.006 and 0.010 for structure only, 163.142 and 5.347 for contiguous row fusion. Structure only admitted a final high byte FF, foreground 16 and secondary map surrogate D800. Fusion preserved rejection but graphics ranges overlapped (162.559–167.024 and 161.393–169.127). Independent rerun reproduced all three rejection differences. Keep the original for distinct producers including downstream NTCON and NXVM. No guest speed claim.
+- P28. Production C/H across 15 paths fell from 2403 to 2337 lines and 127 to 125 functions. Lexical complexity counting functions, decisions, short circuits and ternaries fell from 697 to 612 (KVM 537 to 487, Lib 160 to 125). Peak 28 unchanged. Eight test files grew from 3511 to 3513 lines, complexity 687 to 685, peak 27 unchanged. No new files, dependencies or public ABI. Root owns validation, providers implement matching private contracts. Parallel investigation, coordinated review and one integrated run. Staged standalone ten-directory manifests and 135/135 tests passed in 26.88 seconds including desktop and native audio.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 202, integration: 20 }. configure 1.836 s, build 15.875 s, rebuild 2.19 s, publish 1.527 s, tests 44.025 s. SHA-256 f028cf8b1b40e109f4f284f9da4ad8ebf97229cd1a80f353dda375511c58d57b.
+
 ## Original owner brief
 
 ```text

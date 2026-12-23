@@ -9,7 +9,6 @@ static lib_status kvm_component_notify_waiter(void *context)
 lib_status kvm_component_mailboxes_select_notify(kvm_component_mailboxes *mailboxes,
     kvm_mailbox_notify_fn notify, void *context)
 {
-    if (mailboxes == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (mailboxes->notify != LIB_NULL) return LIB_STATUS_INVALID_STATE;
     if (notify == LIB_NULL) {
         lib_status status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
@@ -32,7 +31,6 @@ lib_status kvm_component_mailboxes_notify(kvm_component_mailboxes *mailboxes)
 lib_status kvm_component_mailboxes_create(kvm_component_mailboxes *mailboxes)
 {
     lib_status status;
-    if (mailboxes == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(mailboxes, 0, sizeof(*mailboxes));
     status = base_sync_mutex_create(&mailboxes->frame_lock);
     if (status == LIB_STATUS_OK) status = base_sync_mutex_create(&mailboxes->control_lock);
@@ -42,7 +40,6 @@ lib_status kvm_component_mailboxes_create(kvm_component_mailboxes *mailboxes)
 
 void kvm_component_mailboxes_destroy(kvm_component_mailboxes *mailboxes)
 {
-    if (mailboxes == LIB_NULL) return;
     if (mailboxes->frames != LIB_NULL) kvm_frame_exchange_detach(mailboxes->frames);
     mailboxes->frames = LIB_NULL;
     base_sync_event_destroy(mailboxes->wake);
@@ -70,7 +67,6 @@ lib_status kvm_component_mailboxes_publish_frame(kvm_component_mailboxes *mailbo
 lib_status kvm_component_mailboxes_enqueue_control(
     kvm_component_mailboxes *mailboxes, const kvm_component_control *control)
 {
-    if (control == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_status status = LIB_STATUS_OK;
     base_sync_mutex_lock(mailboxes->control_lock);
     if (mailboxes->closed) {
@@ -118,7 +114,6 @@ const void *kvm_component_mailboxes_take_frame(kvm_component_mailboxes *mailboxe
 {
     const void *frame;
     if (previous != LIB_NULL) *previous = LIB_NULL;
-    if (mailboxes == LIB_NULL) return LIB_NULL;
     base_sync_mutex_lock(mailboxes->frame_lock);
     frame = mailboxes->frames == LIB_NULL ? LIB_NULL :
         kvm_frame_exchange_take(mailboxes->frames, previous);
@@ -129,7 +124,6 @@ const void *kvm_component_mailboxes_take_frame(kvm_component_mailboxes *mailboxe
 void kvm_component_mailboxes_finish_frame(kvm_component_mailboxes *mailboxes,
     lib_bool success)
 {
-    if (mailboxes == LIB_NULL) return;
     base_sync_mutex_lock(mailboxes->frame_lock);
     if (mailboxes->frames != LIB_NULL)
         kvm_frame_exchange_finish(mailboxes->frames, success);

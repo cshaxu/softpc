@@ -784,25 +784,21 @@ static void dispose(kvm_component *p) { kvm_component_mailboxes_destroy(&p->mail
 static lib_u32 control_failures;
 static void invalid_control_failure(void *p, lib_u64 id, lib_status status)
 { (void)p; lib_test_assert(id && status==LIB_STATUS_INVALID_ARGUMENT); ++control_failures; }
-static void check_invalid_controls(void)
+static void check_unknown_control(void)
 {
     static kvm_window window;
     static kvm_win32_window_context c;
     kvm_component_options options={.input_sink=input,.failure_sink=invalid_control_failure};
-    for(lib_u32 i=0;i<3;++i) {
-        kvm_component_control command={.kind=LIB_UINT32_MAX};
-        lib_test_assert(kvm_component_initialize(&window.base, &options, join, dispose)==0);
-        lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,LIB_NULL,LIB_NULL)==0);
-        lib_memory_set(&c,0,sizeof(c)); c.window=(lib_win32_hwnd)1; c.logic.component=&window;
-        if(i==1) { command.kind=KVM_WINDOW_CONTROL_SET_TITLE;
-            lib_memory_set(command.payload,'x',sizeof(command.payload)); }
-        if(i==2) { command.kind=KVM_WINDOW_CONTROL_SET_FROZEN; command.payload[0]=2; }
-        lib_test_assert(kvm_component_enqueue_control(&window.base,&command)==0);
-        lib_test_assert(!kvm_window_consume_mailboxes(&c.logic));
-        lib_test_assert(window.base.stopping && window.base.mailboxes.closed);
-        lib_test_assert(control_failures==i+1);
-        lib_test_assert(kvm_component_destroy(&window.base)==0);
-    }
+    kvm_component_control command={.kind=LIB_UINT32_MAX};
+    lib_test_assert(kvm_component_initialize(&window.base, &options, join, dispose)==0);
+    lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,LIB_NULL,LIB_NULL)==0);
+    c.window=(lib_win32_hwnd)1;
+    c.logic.component=&window;
+    lib_test_assert(kvm_component_enqueue_control(&window.base,&command)==0);
+    lib_test_assert(!kvm_window_consume_mailboxes(&c.logic));
+    lib_test_assert(window.base.stopping && window.base.mailboxes.closed);
+    lib_test_assert(control_failures==1);
+    lib_test_assert(kvm_component_destroy(&window.base)==0);
 }
 static void check_freeze_ack(kvm_win32_window_context *c)
 {
@@ -1601,7 +1597,7 @@ int main(int argc, char **argv)
     lib_test_assert(title_calls==1u && title_text[0]==0x6d4bu && title_text[1]==0xd83cu &&
         title_text[2]==0xdfb5u && title_text[3]==0u);
     lib_test_assert(!kvm_window_platform_title(&title_context.logic,"\xc0\xaf") && title_calls==1u);
-    check_invalid_controls();
+    check_unknown_control();
     check_surface_cleanup();
     static kvm_window window;
     static kvm_win32_window_context c;

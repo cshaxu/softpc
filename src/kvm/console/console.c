@@ -43,8 +43,7 @@ lib_status kvm_console_create(const kvm_console_options *options, kvm_console **
 
 lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *frames)
 {
-    if (console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return kvm_component_publish_frame(&console->base, frames);
+    return kvm_component_publish_frame((kvm_component *)console, frames);
 }
 
 lib_status kvm_console_request_ack(kvm_console *console)
@@ -54,7 +53,7 @@ lib_status kvm_console_request_ack(kvm_console *console)
 
 lib_status kvm_console_destroy(kvm_console *console)
 {
-    return console == LIB_NULL ? LIB_STATUS_OK : kvm_component_destroy(&console->base);
+    return kvm_component_destroy((kvm_component *)console);
 }
 
 lib_console *kvm_console_get_console(const kvm_console *console)

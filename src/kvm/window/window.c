@@ -61,13 +61,12 @@ lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out
 
 lib_status kvm_window_publish_frame(kvm_window *window, kvm_frame_exchange *frames)
 {
-    if (window == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return kvm_component_publish_frame(&window->base, frames);
+    return kvm_component_publish_frame((kvm_component *)window, frames);
 }
 
 lib_status kvm_window_destroy(kvm_window *window)
 {
-    return window == LIB_NULL ? LIB_STATUS_OK : kvm_component_destroy(&window->base);
+    return kvm_component_destroy((kvm_component *)window);
 }
 
 lib_status kvm_window_set_title(kvm_window *window, const char *title)

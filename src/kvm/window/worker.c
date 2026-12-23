@@ -11,7 +11,7 @@ static lib_bool kvm_window_deliver_normalized(void *opaque,
 {
     kvm_window_state *context = (kvm_window_state *)opaque;
 
-    if (!kvm_window_running(context) || event == LIB_NULL) return LIB_FALSE;
+    if (!kvm_window_running(context)) return LIB_FALSE;
     if (context->mode.frozen != LIB_FALSE &&
         (event->type == KVM_EVENT_KEY || event->type == KVM_EVENT_TEXT ||
          event->type == KVM_EVENT_MOUSE)) return LIB_TRUE;
@@ -104,7 +104,6 @@ static lib_bool kvm_window_set_frozen_state(kvm_window_state *context, lib_bool 
     if (context->mode.frozen == frozen) return LIB_TRUE;
     if (frozen) {
         kvm_window_drop_capture(context);
-        if (!kvm_window_running(context)) return LIB_FALSE;
         if (!kvm_window_reset_input(context)) return LIB_FALSE;
     } else {
         if (!kvm_window_platform_focus(context)) return LIB_FALSE;
@@ -146,14 +145,11 @@ lib_bool kvm_window_consume_mailboxes(kvm_window_state *context)
         const kvm_window_mode before = context->mode;
         switch (control.kind) {
         case KVM_WINDOW_CONTROL_SET_TITLE:
-            if (!lib_memory_find(control.payload, '\0', KVM_WINDOW_TITLE_CAPACITY))
-                status = LIB_STATUS_INVALID_ARGUMENT;
-            else if (!kvm_window_platform_title(context, (char *)control.payload))
+            if (!kvm_window_platform_title(context, (char *)control.payload))
                 status = LIB_STATUS_IO_ERROR;
             break;
         case KVM_WINDOW_CONTROL_SET_FROZEN:
-            if (control.payload[0] > 1u) status = LIB_STATUS_INVALID_ARGUMENT;
-            else if (!kvm_window_set_frozen_state(context, control.payload[0])) return LIB_FALSE;
+            if (!kvm_window_set_frozen_state(context, control.payload[0])) return LIB_FALSE;
             break;
         case KVM_WINDOW_CONTROL_RELEASE_MOUSE:
             kvm_window_drop_capture(context);

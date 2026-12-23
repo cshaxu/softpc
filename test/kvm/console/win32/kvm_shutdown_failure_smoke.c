@@ -85,7 +85,8 @@ int main(int argc, char **argv)
     }
     lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_console_text_frame),
         kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
-    lib_test_assert(kvm_console_destroy(LIB_NULL)==LIB_STATUS_OK);
+    lib_test_assert(kvm_console_publish_frame(LIB_NULL, frames) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(kvm_console_destroy(LIB_NULL) == LIB_STATUS_OK);
 
     for(lib_u32 mode=0;mode<4;++mode) {
         kvm_console_options o={0}; kvm_console *c=LIB_NULL;

@@ -52,17 +52,11 @@ static lib_bool same_bounds(const lib_win32_rect *a, const lib_win32_rect *b)
         a->right == b->right && a->bottom == b->bottom;
 }
 
-void kvm_win32_mouse_reset(kvm_win32_mouse *mouse)
-{
-    if (mouse == LIB_NULL) return;
-    lib_memory_set(mouse, 0, sizeof(*mouse));
-}
-
 lib_status kvm_win32_mouse_release(kvm_win32_mouse *mouse)
 {
     lib_status status = LIB_STATUS_OK;
     lib_win32_rect clipped;
-    if (mouse == LIB_NULL || !mouse->captured) return LIB_STATUS_OK;
+    if (!mouse->captured) return LIB_STATUS_OK;
     /* Clear ownership before ReleaseCapture synchronously notifies the window. */
     mouse->captured = LIB_FALSE;
     /* Do not remove another window's replacement clipping rectangle. */
@@ -84,7 +78,6 @@ lib_bool kvm_win32_mouse_refresh_bounds(kvm_win32_mouse *mouse)
 {
     lib_win32_rect client, bounds;
     lib_win32_point upper_left, lower_right;
-    if (mouse == LIB_NULL) return LIB_FALSE;
     if (!mouse->captured) return LIB_TRUE;
     if (lib_win32_get_capture() != mouse->window ||
         !lib_win32_get_client_rect(mouse->window, &client) ||
@@ -109,7 +102,7 @@ lib_status kvm_win32_mouse_capture(kvm_win32_mouse *mouse,
     lib_win32_hwnd window)
 {
     lib_status status;
-    if (mouse == LIB_NULL || window == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (window == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (mouse->captured) return LIB_STATUS_INVALID_STATE;
     status = mouse_bind(window, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
@@ -141,7 +134,6 @@ lib_bool kvm_win32_mouse_move(kvm_win32_mouse *mouse,
     lib_win32_rect clipped;
     lib_win32_word flags;
     lib_i32 width = 0, height = 0;
-    if (mouse == LIB_NULL || dx == LIB_NULL || dy == LIB_NULL) return LIB_FALSE;
     *dx = *dy = 0;
     if (!mouse->captured || lib_win32_get_capture() != mouse->window ||
         !lib_win32_get_clip_cursor(&clipped) ||
@@ -179,9 +171,4 @@ lib_bool kvm_win32_mouse_move(kvm_win32_mouse *mouse,
     return kvm_window_motion_scale(&mouse->motion,
         input.data.mouse.lLastX, input.data.mouse.lLastY,
         client_width, client_height, content_width, content_height, dx, dy);
-}
-
-lib_bool kvm_win32_mouse_captured(const kvm_win32_mouse *mouse)
-{
-    return mouse != LIB_NULL && mouse->captured;
 }

@@ -85,6 +85,7 @@ int main(void)
         oversized[KVM_WINDOW_TITLE_CAPACITY-1u]='\0';
         lib_test_assert(kvm_window_set_title(&window,oversized)==LIB_STATUS_OK);
         lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes,&taken) == KVM_CONTROL_READY);
+        lib_test_assert(lib_memory_compare(taken.payload, oversized, KVM_WINDOW_TITLE_CAPACITY) == 0);
         kvm_window_options invalid_options={0};
         invalid_options.component=options;
         invalid_options.initial_title="\xc0\xaf";
@@ -105,7 +106,7 @@ int main(void)
         kvm_component_control taken;
         for (index = 0u; index + 1u < KVM_COMPONENT_CONTROL_CAPACITY; ++index)
             lib_test_assert(kvm_window_set_title(&window, "x") == LIB_STATUS_OK);
-        lib_test_assert(kvm_window_set_frozen(&window, LIB_TRUE) == LIB_STATUS_OK);
+        lib_test_assert(kvm_window_set_frozen(&window, 2u) == LIB_STATUS_OK);
         lib_test_assert(kvm_window_set_frozen(&window, LIB_TRUE) == LIB_STATUS_LIMIT_EXCEEDED);
         for (index = 0u; index + 1u < KVM_COMPONENT_CONTROL_CAPACITY; ++index) {
             lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &taken) == KVM_CONTROL_READY);
@@ -126,6 +127,8 @@ int main(void)
             &taken) == KVM_CONTROL_EMPTY);
     }
 
+    lib_test_assert(kvm_window_destroy(LIB_NULL) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_publish_frame(LIB_NULL, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_request_ack(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_request_ack(&window) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_request_stop(&window.base) == LIB_STATUS_OK);

@@ -3,7 +3,6 @@
 lib_bool kvm_window_motion_move(kvm_window_motion *mouse, lib_i32 x, lib_i32 y, lib_i32 client_width, lib_i32 client_height,
     lib_u32 content_width, lib_u32 content_height, lib_i32 *dx, lib_i32 *dy)
 {
-    if (mouse == LIB_NULL || dx == LIB_NULL || dy == LIB_NULL) return LIB_FALSE;
     *dx = mouse->valid ? x - mouse->x : 0;
     *dy = mouse->valid ? y - mouse->y : 0;
     mouse->x = x;
@@ -29,7 +28,6 @@ lib_bool kvm_window_motion_scale(kvm_window_motion *mouse, lib_i32 x, lib_i32 y,
     lib_i32 client_width, lib_i32 client_height, lib_u32 content_width,
     lib_u32 content_height, lib_i32 *dx, lib_i32 *dy)
 {
-    if (mouse == LIB_NULL || dx == LIB_NULL || dy == LIB_NULL) return LIB_FALSE;
     *dx = x; *dy = y;
     if (mouse->client_width != client_width || mouse->content_width != content_width)
         mouse->remainder_x = 0;

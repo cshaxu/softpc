@@ -252,7 +252,7 @@ static lib_win32_lresult win32_window_pointer(lib_win32_hwnd window,
     kvm_win32_window_context *context, lib_win32_uint message,
     lib_win32_wparam wparam, lib_win32_lparam lparam)
 {
-    lib_bool captured = kvm_win32_mouse_captured(&context->mouse);
+    lib_bool captured = context->mouse.captured;
     switch (message) {
     case LIB_WIN32_WM_LBUTTONDOWN:
     case LIB_WIN32_WM_LBUTTONUP:
@@ -351,7 +351,7 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         }
         return 0;
     case LIB_WIN32_WM_INPUT:
-        if (kvm_win32_mouse_captured(&context->mouse))
+        if (context->mouse.captured)
             win32_window_mouse(window, context, lparam);
         /* Foreground raw input requires default processing for OS cleanup. */
         return lib_win32_def_window_proc_w(window, message, wparam, lparam);
@@ -361,7 +361,7 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
     case LIB_WIN32_WM_SETCURSOR:
         if (lib_win32_loword(lparam) == LIB_WIN32_HTCLIENT) {
             win32_window_set_client_cursor(context,
-                kvm_win32_mouse_captured(&context->mouse));
+                context->mouse.captured);
             return LIB_WIN32_TRUE;
         }
         break;
@@ -448,7 +448,6 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
     state->startup_status = kvm_component_mailboxes_select_notify(&component->base.mailboxes,
         win32_window_notify, context);
     if (state->startup_status != LIB_STATUS_OK) goto startup_failed;
-    kvm_win32_mouse_reset(&context->mouse);
     lib_win32_send_message_a(window, WIN32_WINDOW_MAILBOX_READY, 0, 0);
     lib_win32_show_window(window, LIB_WIN32_SW_SHOW);
     lib_win32_update_window(window);

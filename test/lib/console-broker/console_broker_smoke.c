@@ -259,6 +259,7 @@ static void check_serial_cleanup(void)
     lib_console *a, *b;
     lib_test_assert(lib_console_create(&a) == LIB_STATUS_OK);
     lib_test_assert(lib_console_create(&b) == LIB_STATUS_OK);
+    lib_test_assert(console_broker_create(a, CONSOLE_BROKER_RAW_EVENTS, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(console_broker_create(a, CONSOLE_BROKER_RAW_EVENTS, &broker) == LIB_STATUS_OK);
     cleanup_entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     cleanup_release = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);

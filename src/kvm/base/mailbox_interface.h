@@ -36,7 +36,8 @@ typedef struct kvm_component_mailboxes {
     void *notify_context;
 } kvm_component_mailboxes;
 
-/* Creates independent blocking frame/control locks, without a wake object.
+/* Mailboxes and copied controls are required caller-owned objects.
+ * Creates independent blocking frame/control locks, without a wake object.
  * Failure leaves an empty, destroyable mailbox; no operation is then valid. */
 lib_status kvm_component_mailboxes_create(kvm_component_mailboxes *mailboxes);
 /* One-time startup selection, before publishing the component to any caller.
