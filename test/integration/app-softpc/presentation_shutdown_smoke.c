@@ -1,3 +1,4 @@
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "emulator/ui/ui_interface.h"
@@ -104,11 +105,17 @@ lib_status emulator_ui_set_state(emulator_ui *ui, emulator_ui_state state)
 lib_status emulator_ui_produce_console_status(void *context, kvm_console_text_frame *frame)
 { (void)context; (void)frame; assert(0); return LIB_STATUS_IO_ERROR; }
 
-lib_status emulator_ui_publish_frame(emulator_ui *ui, kvm_frame_exchange *frame,
-    kvm_frame_exchange *console_frames, lib_bool graphics, lib_u32 sequence,
+lib_bool emulator_ui_read_presentation(emulator_ui *ui, lib_u32 run_generation,
+    lib_u32 *out_sequence, lib_bool *out_graphics)
+{
+    return kvm_publisher_read_presentation(ui->options.publisher, run_generation,
+        out_sequence, out_graphics);
+}
+
+lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32 sequence,
     lib_bool window, lib_bool console, lib_bool status)
 {
-    (void)ui; (void)frame; (void)console_frames; (void)graphics; (void)sequence;
+    (void)ui; (void)graphics; (void)sequence;
     (void)window; (void)console; (void)status;
     assert(0);
     return LIB_STATUS_IO_ERROR;

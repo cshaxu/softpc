@@ -104,4 +104,16 @@ typedef struct kvm_window_frame_storage {
     } data;
 } kvm_window_frame_storage;
 
+typedef lib_status (*kvm_frame_fill)(void *context, kvm_window_frame_storage *window,
+    kvm_console_text_frame *console, lib_bool *produced);
+
+/* Executor borrows this output. The returned view lasts until the next
+ * capture or invalidation. No new frame leaves the previous one intact. */
+typedef struct kvm_frame_output {
+    void *context;
+    lib_status (*capture)(void *context, lib_u32 generation, kvm_frame_fill fill,
+        void *source, const kvm_window_frame **published);
+    void (*invalidate)(void *context);
+} kvm_frame_output;
+
 #endif

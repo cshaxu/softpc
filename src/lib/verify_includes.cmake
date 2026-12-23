@@ -1,6 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/verify_fixed_scalars.cmake")
 
-# Optional arguments are source text and the exact paired publisher path.
+# Optional third argument supplies the source text.
 function(shared_includes file output)
     if(ARGC GREATER_EQUAL 3)
         set(source "${ARGV2}")
@@ -17,8 +17,7 @@ function(shared_includes file output)
             shared_reject("Unauthorized Console frame writer: ${file}")
         endif()
         if(tokens MATCHES "(^|[^A-Za-z0-9_])kvm_frame_exchange_publish([^A-Za-z0-9_]|$)" AND
-           NOT file MATCHES "^src/lib/(kvm-base/frame_exchange([.]c|_interface[.]h)|kvm-base/(window|console)_frame_interface[.]h)$" AND
-           NOT file STREQUAL ARGV3 AND
+           NOT file MATCHES "^src/lib/(kvm-base/publisher[.]c|kvm-base/frame_exchange([.]c|_interface[.]h)|kvm-base/(window|console)_frame_interface[.]h)$" AND
            NOT file MATCHES "^test/lib/kvm-base/.+[.]c$")
             shared_reject("Untyped frame publication: ${file}")
         endif()

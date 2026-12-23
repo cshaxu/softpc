@@ -1,9 +1,9 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_diagnostic.cmake")
 set(components machine session ui product)
-set(edges_machine base kvm-types kvm-base storage types)
-set(edges_session machine ui base console kvm-types kvm-base types)
+set(edges_machine base kvm-types storage types)
+set(edges_session machine ui base console kvm-types types)
 set(edges_ui console console-broker kvm-types kvm-base kvm-window kvm-console types)
-set(edges_product machine session ui base types)
+set(edges_product machine session ui base types kvm-base)
 set(lib_components types base console-broker storage console kvm-types kvm-base kvm-window kvm-console)
 
 function(check_edge owner dependency)

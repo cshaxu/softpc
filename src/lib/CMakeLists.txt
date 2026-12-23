@@ -62,6 +62,7 @@ library_root(kvm-types)
 target_link_libraries(kvm-types INTERFACE types base)
 
 set(LIBRARY_KVM_BASE_SOURCES
+    kvm-base/publisher.c
     kvm-base/frame_exchange.c
     kvm-base/component.c
     kvm-base/hotkey.c

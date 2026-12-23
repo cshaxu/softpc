@@ -196,3 +196,9 @@ separate reviews. No later task has been admitted.
 KVM Types is header-only. Frame storage layout and event vocabulary have no worker dependencies. The two original typed writer headers now live with their exchange in Base. Machine lost both leaf links. The first qualification exposed an obsolete verifier expectation and missing keyboard permission. Corrected both, retained leaf rejection and added a negative user32 link probe for Base.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 194, integration: 19 } passed. Stage seconds {'configure': 1.424, 'build': 1.834, 'rebuild': 1.866, 'publish': 1.203, 'tests': 29.255}. SHA-256 4ea7ebe2075e39e8feb001107ba7deeade0af6bd86b36c28abd797a170f9fa59.
+
+## P3 — Bind paired frame publication outside Machine
+
+Product owns a paired publisher. The executor borrows capture and invalidation together. Both exchanges and their lock retire after UI and executor shutdown. Session passes no exchange, and the driver sees the same writers. No frame or pixel copy was added. Publisher tests now exercise the real fill, failure, held-slot, wrap and invalidation paths. Product owns the threaded combination. Scripted Machine and debug tests use only the output contract. Ninja machine_wait links emulator-machine, storage and base only. Initial verifier failures exposed three stale dependencies, now removed. In one full run the Win3.1 prompt received lcs instead of CLS. The same restart case passed alone in 24.34 seconds and in the complete rerun. Cause unconfirmed, no timing or acceptance changes.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.368, 'build': 2.141, 'rebuild': 1.886, 'publish': 1.246, 'tests': 28.501}. SHA-256 c310997385af8613422b5166bb46662434df5f1c677049125989a30c9a7e4f29.

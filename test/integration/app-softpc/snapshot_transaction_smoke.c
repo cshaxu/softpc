@@ -148,13 +148,12 @@ static void snapshot_media_bytes(media_step step)
     }
 }
 
-static lib_bool snapshot_has_pixels(emulator_machine *machine, lib_u32 colour)
+static lib_bool snapshot_has_pixels(softpc_machine_fixture *fixture, lib_u32 colour)
 {
     kvm_window_frame_storage *frame = lib_allocate_zero(1, sizeof(*frame));
     lib_bool found = LIB_FALSE;
     if (frame == NULL) return LIB_FALSE;
-    if (emulator_machine_copy_published_frame(machine, emulator_machine_run_generation(machine),
-        frame) && frame->frame.graphics) {
+    if (softpc_test_copy_current_frame(fixture, frame) && frame->frame.graphics) {
         lib_size i;
         found = LIB_TRUE;
         for (i = 0; i < frame->data.graphics->height * frame->data.graphics->stride; ++i)
@@ -164,11 +163,11 @@ static lib_bool snapshot_has_pixels(emulator_machine *machine, lib_u32 colour)
     return found;
 }
 
-static lib_bool snapshot_wait_for_pixels(emulator_machine *machine, lib_u32 colour)
+static lib_bool snapshot_wait_for_pixels(softpc_machine_fixture *fixture, lib_u32 colour)
 {
     lib_u64 deadline = softpc_test_clock_milliseconds() + 10000u;
     do {
-        if (snapshot_has_pixels(machine, colour)) return LIB_TRUE;
+        if (snapshot_has_pixels(fixture, colour)) return LIB_TRUE;
         softpc_test_sleep_milliseconds(10u);
     } while (softpc_test_clock_milliseconds() < deadline);
     return LIB_FALSE;
@@ -192,7 +191,7 @@ static int snapshot_run_transaction(void)
 
     assert(emulator_machine_start(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
-    assert(snapshot_wait_for_pixels(machine, 0xfc5454u)); /* BIOS DAC 3Fh/15h/15h, scaled by four. */
+    assert(snapshot_wait_for_pixels(&fixture, 0xfc5454u)); /* BIOS DAC 3Fh/15h/15h, scaled by four. */
     assert(emulator_machine_pause(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
     snapshot_media_bytes(WRITE_ORIGINAL);
@@ -208,7 +207,7 @@ static int snapshot_run_transaction(void)
         LIB_STATUS_OK);
     assert(stream.count != 0u);
     assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
-    assert(snapshot_has_pixels(machine, 0xfc5454u));
+    assert(snapshot_has_pixels(&fixture, 0xfc5454u));
     /* The just-completed archive keeps its VM-owned checkpoint image alive
        until resume, so this second paused save must not run the guest again. */
     assert(emulator_machine_read_state(machine,
@@ -291,8 +290,7 @@ static int snapshot_run_transaction(void)
     assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     {
         kvm_window_frame_storage frame = {0};
-        assert(emulator_machine_copy_published_frame(machine,
-            emulator_machine_run_generation(machine), &frame));
+        assert(softpc_test_copy_current_frame(&fixture, &frame));
         assert(frame.frame.text != LIB_NULL || frame.frame.graphics != LIB_NULL);
         kvm_window_frame_release(&frame);
     }
@@ -329,7 +327,7 @@ static int snapshot_run_save(const char *media_path, const char *snapshot_path,
     assert(file != NULL);
     assert(emulator_machine_start(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
-    assert(snapshot_wait_for_pixels(machine, 0xfc5454u));
+    assert(snapshot_wait_for_pixels(&fixture, 0xfc5454u));
     assert(emulator_machine_pause(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
     snapshot_media_bytes(WRITE_ORIGINAL);
@@ -381,7 +379,7 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
     assert(softpc_machine_memory_bytes(product) == 16u * 1024u * 1024u);
     assert(status == LIB_STATUS_OK);
     assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
-    assert(snapshot_has_pixels(machine, 0xfc5454u));
+    assert(snapshot_has_pixels(&fixture, 0xfc5454u));
     assert(softpc_device_snapshot_capture_sb(&sound));
     assert((sound.resources & alternate) == (empty ? alternate : 0));
     {
@@ -407,7 +405,7 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
         assert(emulator_machine_enqueue_input(machine, &event) == LIB_STATUS_OK);
         /* The restored CPU must redraw every pixel through its actual video
            write rules, not merely retain the first reconstructed frame. */
-        assert(snapshot_wait_for_pixels(machine, 0x54fc54u)); /* BIOS DAC 15h/3Fh/15h. */
+        assert(snapshot_wait_for_pixels(&fixture, 0x54fc54u)); /* BIOS DAC 15h/3Fh/15h. */
     }
     assert(emulator_machine_stop(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_STOPPED, 5000u, 10u));

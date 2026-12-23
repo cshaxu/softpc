@@ -1,17 +1,26 @@
 #ifndef SOFTPC_MACHINE_FIXTURE_H
 #define SOFTPC_MACHINE_FIXTURE_H
 
+#include "lib/kvm-base/publisher_interface.h"
 #include "machine/driver_interface.h"
 #include "../../app-softpc/fixture_time_interface.h"
 
 typedef struct softpc_machine_fixture {
     emulator_machine *machine;
     vm_driver *driver;
+    kvm_publisher publisher;
 } softpc_machine_fixture;
 
 lib_bool softpc_machine_fixture_create(softpc_machine *machine,
     softpc_machine_fixture *out_test);
 void softpc_machine_fixture_destroy(softpc_machine_fixture *test);
+
+static inline lib_bool softpc_test_copy_current_frame(softpc_machine_fixture *fixture,
+    kvm_window_frame_storage *frame)
+{
+    return kvm_publisher_copy_published_frame(&fixture->publisher,
+        emulator_machine_run_generation(fixture->machine), frame);
+}
 
 static inline lib_bool softpc_test_wait_state(emulator_machine *machine,
     emulator_machine_state expected, lib_u32 timeout_ms, lib_u32 poll_ms)

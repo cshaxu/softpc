@@ -64,7 +64,7 @@ int main(void)
         int cursor_seen = 0;
         do {
             /* BIOS may still be publishing frames while the cursor initializes. */
-            if (emulator_machine_copy_published_frame(runtime, first_run, frame) &&
+            if (kvm_publisher_copy_published_frame(&fixture.publisher, first_run, frame) &&
                 frame->frame.graphics == LIB_NULL && frame->data.text->base.cursor_column >= 0 &&
                 frame->data.text->base.cursor_column < 80u &&
                 frame->data.text->base.cursor_row >= 0 &&
@@ -84,7 +84,7 @@ int main(void)
         lib_u32 font_height;
         assert(kvm_text_cursor_shape(&frame->data.text->base, &font_height, spans) != 0u);
     }
-    assert(emulator_machine_published_frame_run_generation(runtime) == first_run);
+    assert(kvm_publisher_published_frame_run_generation(&fixture.publisher) == first_run);
     assert(frame->frame.sequence != 0u);
     {
         lib_u32 stable_sequence;
@@ -94,11 +94,11 @@ int main(void)
         /* A valid original cursor is available before BIOS finishes painting.
            Observe quiescence before asserting that the idle guest stays idle. */
         do {
-            stable_sequence = emulator_machine_published_frame_sequence(runtime);
+            stable_sequence = kvm_publisher_published_frame_sequence(&fixture.publisher);
             softpc_test_sleep_milliseconds(150u);
-            if (emulator_machine_copy_published_frame(runtime, first_run, frame) &&
+            if (kvm_publisher_copy_published_frame(&fixture.publisher, first_run, frame) &&
                 frame->frame.sequence == stable_sequence &&
-                emulator_machine_published_frame_sequence(runtime) == stable_sequence) {
+                kvm_publisher_published_frame_sequence(&fixture.publisher) == stable_sequence) {
                 settled = LIB_TRUE;
                 break;
             }
@@ -109,7 +109,7 @@ int main(void)
            publication would flood the app control FIFO and starve Console
            raw input behind redundant frame completions. */
         softpc_test_sleep_milliseconds(150u);
-        assert(emulator_machine_copy_published_frame(runtime, first_run, frame));
+        assert(kvm_publisher_copy_published_frame(&fixture.publisher, first_run, frame));
         assert(frame->frame.sequence == stable_sequence);
         assert(stable_frame_facts > 0);
         assert(InterlockedCompareExchange(&completion_probe.frame_facts, 0, 0) ==

@@ -41,15 +41,14 @@ static int frame_has_caption(const kvm_window_frame *frame, const runtime_captio
     return hash == caption->hash;
 }
 
-static int wait_for_caption(emulator_machine *runtime, const runtime_caption *caption)
+static int wait_for_caption(softpc_machine_fixture *fixture, const runtime_caption *caption)
 {
     kvm_window_frame_storage frame = {0};
     lib_u64 deadline = softpc_test_clock_milliseconds() + 15000u;
     int matched = 0;
     do {
-        if (emulator_machine_state_get(runtime) != EMULATOR_MACHINE_RUNNING) break;
-        if (emulator_machine_copy_published_frame(runtime,
-            emulator_machine_run_generation(runtime), &frame) && frame_has_caption(&frame.frame, caption)) {
+        if (emulator_machine_state_get(fixture->machine) != EMULATOR_MACHINE_RUNNING) break;
+        if (softpc_test_copy_current_frame(fixture, &frame) && frame_has_caption(&frame.frame, caption)) {
             matched = 1;
             break;
         }
@@ -117,13 +116,12 @@ static int frame_has_dos_prompt(const kvm_window_frame *frame)
     return 0;
 }
 
-static void report_last_frame(emulator_machine *runtime)
+static void report_last_frame(softpc_machine_fixture *fixture)
 {
     static kvm_window_frame_storage frame;
     lib_u32 row;
 
-    if (!emulator_machine_copy_published_frame(runtime, emulator_machine_run_generation(runtime),
-        &frame)) return;
+    if (!softpc_test_copy_current_frame(fixture, &frame)) return;
     if (frame.frame.graphics != LIB_NULL) {
         const kvm_window_graphics_frame *image = frame.frame.graphics;
         fprintf(stderr, "last frame: graphics=%ux%u sequence=%lu\n",
@@ -155,24 +153,24 @@ static void report_last_frame(emulator_machine *runtime)
     }
 }
 
-static int wait_for_dos_prompt(emulator_machine *runtime, DWORD timeout_ms)
+static int wait_for_dos_prompt(softpc_machine_fixture *fixture, DWORD timeout_ms)
 {
     static kvm_window_frame_storage frame;
     lib_u64 deadline = softpc_test_clock_milliseconds() + timeout_ms;
 
     do {
-        if (emulator_machine_copy_published_frame(runtime,
-            emulator_machine_run_generation(runtime), &frame) && frame_has_dos_prompt(&frame.frame))
+        if (softpc_test_copy_current_frame(fixture, &frame) && frame_has_dos_prompt(&frame.frame))
             return 1;
         softpc_test_sleep_milliseconds(10u);
     } while (softpc_test_clock_milliseconds() < deadline);
     return 0;
 }
 
-static int run_reaches_post_bios(emulator_machine *runtime,
+static int run_reaches_post_bios(softpc_machine_fixture *fixture,
     runtime_frame_probe *probe, lib_u32 run_generation,
     lib_u32 prior_sequence)
 {
+    emulator_machine *runtime = fixture->machine;
     if (!softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 10000u, 10u)) goto failed;
     /* This is deliberately stronger than an executor/IP check: a new cold
      * run must commit a copied frame tagged with its own run generation.
@@ -182,12 +180,12 @@ static int run_reaches_post_bios(emulator_machine *runtime,
     /* No test-side wake-up: every boot must reach its normal DOS command
      * prompt under the ordinary executor clock within the product's ten
      * second expectation. */
-    return wait_for_dos_prompt(runtime, 10000u);
+    return wait_for_dos_prompt(fixture, 10000u);
 
 failed:
     fprintf(stderr, "runtime restart boot check failed: run=%lu state=%d\n",
         (unsigned long)run_generation, (int)emulator_machine_state_get(runtime));
-    report_last_frame(runtime);
+    report_last_frame(fixture);
     return 0;
 }
 
@@ -230,15 +228,14 @@ static int pif_ready(const kvm_window_frame *frame, int graphics, lib_u32 row)
     return 1;
 }
 
-static int wait_for_mode(emulator_machine *runtime, kvm_window_frame_storage *frame,
+static int wait_for_mode(softpc_machine_fixture *fixture, kvm_window_frame_storage *frame,
     int graphics, lib_u32 prompt_row)
 {
     lib_u32 after = frame->frame.sequence;
     lib_u64 deadline = softpc_test_clock_milliseconds() + 10000u;
     do {
-        if (emulator_machine_state_get(runtime) != EMULATOR_MACHINE_RUNNING) break;
-        if (emulator_machine_copy_published_frame(runtime,
-            emulator_machine_run_generation(runtime), frame) && frame->frame.sequence > after &&
+        if (emulator_machine_state_get(fixture->machine) != EMULATOR_MACHINE_RUNNING) break;
+        if (softpc_test_copy_current_frame(fixture, frame) && frame->frame.sequence > after &&
             (prompt_row ? pif_ready(&frame->frame, graphics, prompt_row) : frame->frame.graphics != NULL))
             return 1;
         softpc_test_sleep_milliseconds(10u);
@@ -266,15 +263,16 @@ static int type_command(emulator_machine *runtime, const char *text)
     return tap_key(runtime, BASE_KEY_ENTER, 0x1c);
 }
 
-static int enter_windows(emulator_machine *runtime)
+static int enter_windows(softpc_machine_fixture *fixture)
 {
+    emulator_machine *runtime = fixture->machine;
     const lib_u32 keys[] = { 'W', 'I', 'N', BASE_KEY_ENTER };
     const lib_u32 scans[] = { 0x11u, 0x17u, 0x31u, 0x1cu };
     for (unsigned i = 0; i < 4u; ++i) {
         if (!send_key(runtime, keys[i], scans[i], 1) ||
             !send_key(runtime, keys[i], scans[i], 0)) return 0;
     }
-    return wait_for_caption(runtime, &program_manager);
+    return wait_for_caption(fixture, &program_manager);
 }
 
 static int alt_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
@@ -283,39 +281,37 @@ static int alt_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
         tap_key(runtime, key, scan) && send_key(runtime, BASE_KEY_ALT, 0x38, 0);
 }
 
-static int prompt_roundtrip(emulator_machine *runtime, int windowed)
+static int prompt_roundtrip(softpc_machine_fixture *fixture, int windowed)
 {
+    emulator_machine *runtime = fixture->machine;
     kvm_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
     int succeeded = 0;
     unsigned stage = 0u;
     if (frame == NULL) return 0;
     /* Program Manager File/Run, through the ordinary machine input queue. */
     if (!alt_key(runtime, 'F', 0x21) || !tap_key(runtime, 'R', 0x13)) goto done;
-    if (!wait_for_caption(runtime, &run_dialog)) goto done;
-    if (!emulator_machine_copy_published_frame(runtime, emulator_machine_run_generation(runtime),
-        frame) ||
+    if (!wait_for_caption(fixture, &run_dialog)) goto done;
+    if (!softpc_test_copy_current_frame(fixture, frame) ||
         !type_command(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF")) goto done;
     stage = 1u;
-    if (!wait_for_mode(runtime, frame, windowed, 13u)) goto done;
+    if (!wait_for_mode(fixture, frame, windowed, 13u)) goto done;
     for (unsigned i = 0; i < 6u; ++i) {
         stage = 2u + i;
-        if (!emulator_machine_copy_published_frame(runtime,
-            emulator_machine_run_generation(runtime), frame)) goto done;
+        if (!softpc_test_copy_current_frame(fixture, frame)) goto done;
         if (!alt_key(runtime, BASE_KEY_ENTER, 0x1c) ||
-            !wait_for_mode(runtime, frame, windowed ^ ((i & 1u) == 0u), i ? 1u : 13u)) goto done;
+            !wait_for_mode(fixture, frame, windowed ^ ((i & 1u) == 0u), i ? 1u : 13u)) goto done;
         if (!type_command(runtime, "CLS")) goto done;
     }
-    if (!emulator_machine_copy_published_frame(runtime, emulator_machine_run_generation(runtime),
-        frame) ||
+    if (!softpc_test_copy_current_frame(fixture, frame) ||
         !type_command(runtime, "EXIT")) goto done;
     stage = 8u;
-    if (!wait_for_mode(runtime, frame, 1, 0u)) goto done;
-    if (!wait_for_caption(runtime, &program_manager)) goto done;
+    if (!wait_for_mode(fixture, frame, 1, 0u)) goto done;
+    if (!wait_for_caption(fixture, &program_manager)) goto done;
     succeeded = 1;
 done:
     if (!succeeded) {
         fprintf(stderr, "prompt roundtrip windowed=%d stage=%u\n", windowed, stage);
-        report_last_frame(runtime);
+        report_last_frame(fixture);
     }
     kvm_window_frame_release(frame); lib_release(frame);
     return succeeded;
@@ -359,7 +355,7 @@ int main(void)
     REQUIRE(emulator_machine_start(runtime));
     generation = emulator_machine_run_generation(runtime);
     REQUIRE(generation != 0u);
-    REQUIRE(run_reaches_post_bios(runtime, &frame_probe,
+    REQUIRE(run_reaches_post_bios(&fixture, &frame_probe,
         generation, 0u));
     {
         FILETIME created, exited, kernel, user;
@@ -391,19 +387,19 @@ int main(void)
         REQUIRE(emulator_machine_start(runtime));
         generation = emulator_machine_run_generation(runtime);
         REQUIRE(generation != 0u);
-        REQUIRE(run_reaches_post_bios(runtime, &frame_probe,
+        REQUIRE(run_reaches_post_bios(&fixture, &frame_probe,
             generation, sequence));
         sequence = (lib_u32)InterlockedCompareExchange(
             &frame_probe.last_sequence, 0, 0);
     }
 
-    REQUIRE(enter_windows(runtime));
-    REQUIRE(prompt_roundtrip(runtime, 0));
-    REQUIRE(prompt_roundtrip(runtime, 1));
+    REQUIRE(enter_windows(&fixture));
+    REQUIRE(prompt_roundtrip(&fixture, 0));
+    REQUIRE(prompt_roundtrip(&fixture, 1));
     REQUIRE(emulator_machine_stop(runtime));
     REQUIRE(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 10000u, 10u));
     REQUIRE(emulator_machine_start(runtime));
-    REQUIRE(run_reaches_post_bios(runtime, &frame_probe,
+    REQUIRE(run_reaches_post_bios(&fixture, &frame_probe,
         emulator_machine_run_generation(runtime), sequence));
     REQUIRE(emulator_machine_stop(runtime));
     REQUIRE(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 10000u, 10u));

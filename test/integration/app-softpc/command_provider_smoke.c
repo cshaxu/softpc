@@ -1,4 +1,5 @@
 #include "../../app-softpc/fixture_floppy_interface.h"
+#include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"
@@ -943,6 +944,7 @@ int main(void)
     softpc_machine *product = NULL;
     vm_driver *adapter = NULL;
     emulator_machine_driver driver = { 0 };
+    kvm_publisher publisher;
     emulator_machine *machine = NULL;
     x86_ibmpc_product_command_context commands = { 0 };
     x86_ibmpc_product_command_extensions extensions = { 0 };
@@ -963,7 +965,9 @@ int main(void)
     assert(program_completed != NULL);
     copy_product_frame = driver.copy_frame;
     driver.copy_frame = observe_program;
-    assert(emulator_machine_create(&driver, &machine) == LIB_STATUS_OK);
+    assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher),
+        &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, note_state, &events);
     assert(softpc_product_configure_extensions(LIB_NULL,
         &extensions) == LIB_STATUS_OK);
@@ -1149,6 +1153,7 @@ int main(void)
         EMULATOR_SESSION_MACHINE_STOPPED, &result);
     x86_ibmpc_product_command_dispose(&commands);
     emulator_machine_destroy(machine);
+    kvm_publisher_dispose(&publisher);
     vm_driver_destroy(adapter);
     softpc_machine_destroy(product);
     check_vm_owner(path);
