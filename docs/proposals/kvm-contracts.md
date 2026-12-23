@@ -210,3 +210,9 @@ A held Console frame changed from glyph 1 to 4 when independently recycled Windo
 On the original 61ff3c96 source, six alternating i686 Release synthetic runs of 20,000 80x25 publications with real exchange, fill and validation gave medians 240.466 to 197.876 ms with both readers current and 248.559 to 190.575 ms with Console held for seven frames. These scripted interleavings exclude native drawing and full font writes. No guest throughput claim. OR compares two unsigned bytes with the same allowed bits, cutting two decisions. Permanent tests enumerate all 131072 field pairs against independent bounds with invalid padding.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.649, 'build': 17.754, 'rebuild': 2.019, 'publish': 1.477, 'tests': 28.409}. SHA-256 b71ff4101186f89e0007c7f343fa6101514675e25622eae969b380fa53c954a3.
+
+## P5 — Register complete chords and copy only stable input identities
+
+Single registration now copies release policy and uses the existing chord matcher. Identifier uniqueness stays with the product. Window and Console validate both callbacks on admission. Internal dispatch requires those live sinks, with closing, exhaustion, replay and failed-wake rules unchanged. Removed the component pointer and its setter. Contract tests verify the copied event is attributed without mutating its source and check positional sink/context pairs, duplicates and malformed identifiers.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.784, 'build': 10.038, 'rebuild': 2.134, 'publish': 1.412, 'tests': 28.449}. SHA-256 4b0c0f57fbc11f7211b230c16552b109aa6332664cdd31fe7b253a0f2a0d922d.

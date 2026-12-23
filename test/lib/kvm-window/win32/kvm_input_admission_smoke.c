@@ -59,8 +59,9 @@ static void initialize(void)
 {
     kvm_component_options options = { 0 };
     options.input_sink = sink; options.failure_sink = failure;
-    lib_test_assert(kvm_hotkey_registry_register(&options.hotkeys, 'P',
-        BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "toggle") == LIB_STATUS_OK);
+    lib_test_assert(kvm_hotkey_registry_register(&options.hotkeys,
+        &(kvm_hotkey_registration){ 'P',
+            BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "toggle", LIB_FALSE }) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_initialize(&window.base, &options, join, dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);

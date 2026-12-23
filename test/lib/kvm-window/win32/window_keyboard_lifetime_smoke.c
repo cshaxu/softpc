@@ -148,8 +148,8 @@ static void repeat_delivery_failure(void)
     lib_memory_set(&window, 0, sizeof(window));
     lib_memory_set(&context, 0, sizeof(context));
     capture c = { .reject_at = 3 };
-    kvm_component_options options = { .input_context = &c,
-        .input_sink = capture_event, .failure_sink = no_failure };
+    kvm_component_options options = { .input_sink = capture_event,
+        .input_context = &c, .failure_sink = no_failure };
     lib_test_assert(kvm_component_initialize(&window.base, &options, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);

@@ -17,8 +17,7 @@ typedef enum kvm_event_type {
      * this source. */
     KVM_EVENT_INPUT_RESET,
     /* A raw component is permanently retiring. This is its final asynchronous
-     * lifetime fact; the application clears pressed state by source_identity
-     * and must not dereference the borrowed source handle. */
+     * lifetime fact; the application clears pressed state by source_identity. */
     KVM_EVENT_SOURCE_RETIRED,
     KVM_EVENT_WINDOW_ACK,
     KVM_EVENT_WINDOW_VIEWPORT_CHANGED
@@ -40,12 +39,7 @@ typedef struct kvm_window_viewport {
 #define KVM_HOTKEY_IDENTIFIER_CAPACITY 64u
 
 typedef struct kvm_input_event {
-    /* Borrowed opaque component handle. It is for lifetime tracing only;
-     * product action policy never branches on input source. */
-    const void *source;
-    /* Monotonic instance identity.  Unlike the borrowed address above this
-     * value remains unambiguous after the component has been retired and its
-     * storage can be reused.  Consumers use it only for lifetime hygiene. */
+    /* A monotonic identity survives retirement and storage reuse. */
     lib_u64 source_identity;
     kvm_event_type type;
     union {

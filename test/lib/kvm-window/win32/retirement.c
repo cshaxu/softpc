@@ -257,8 +257,9 @@ kvm_window *test_window_start(lib_i32 fault, kvm_frame_exchange *exchange)
     options.initial_title = "retirement proof";
     options.initial_frozen = scenario == 8 || scenario == 16;
     options.keep_mouse_capture_on_unfocus = scenario == 0;
-    lib_test_assert(kvm_hotkey_registry_register(&options.component.hotkeys, 'P',
-        BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "toggle") == LIB_STATUS_OK);
+    lib_test_assert(kvm_hotkey_registry_register(&options.component.hotkeys,
+        &(kvm_hotkey_registration){ 'P',
+            BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "toggle", LIB_FALSE }) == LIB_STATUS_OK);
     if (scenario==13 || scenario==15 || scenario==19 || scenario>=22) {
         lib_test_assert(kvm_window_create(&options, &window)==
             (scenario==23 ? LIB_STATUS_INVALID_STATE : LIB_STATUS_IO_ERROR) && !window);

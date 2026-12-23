@@ -9,13 +9,13 @@ with `on_release` consumes the chord on make and emits once on its trigger
 break even if the modifiers were released first. Discarding the source also
 discards pending triggers. No identifier has special meaning to the matcher.
 
-`kvm_text_frame` contains the common text fields with a fixed 80-cell row stride.
+`kvm_text_frame` contains the common text fields with explicit row stride and cell capacity.
 One `kvm_text_cell` array carries glyph index, glyph bank (0 primary, 1 secondary)
 and foreground/background palette indices (0..15), plus an underline enable,
 together in each five-byte cell.
 Cells have no padding; whole-array copying/comparison is valid. Colours and bank are independent;
 visible cells are validated before publication. No packed device attribute is
-interpreted here. Producers initialize the complete fixed-capacity value.
+interpreted here. Producers supply storage for the declared layout.
 Fonts, character maps and graphics belong to the receiving leaf, not this base.
 Underline scanline is shared by the frame; outside the effective font height it
 is invisible. The cursor is one position and phase with two start/height spans.

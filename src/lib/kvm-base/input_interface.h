@@ -2,15 +2,6 @@
 #define KVM_INPUT_INTERFACE_H
 
 #include "lib/kvm-types/event_interface.h"
-
-static inline void kvm_input_event_set_source(kvm_input_event *event,
-    const void *source, lib_u64 source_identity)
-{
-    if (event != LIB_NULL) {
-        event->source = source;
-        event->source_identity = source_identity;
-    }
-}
 #include "lib/kvm-base/hotkey_interface.h"
 #include "lib/base/input_adapter_interface.h"
 

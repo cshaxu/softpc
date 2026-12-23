@@ -115,8 +115,8 @@ static kvm_component_options emulator_ui_component_options(emulator_ui_input_con
 {
     emulator_ui *ui = input->ui;
     return (kvm_component_options){
-        .input_context = input, .input_sink = emulator_ui_input,
-        .failure_context = ui, .failure_sink = emulator_ui_delivery_failed,
+        .input_sink = emulator_ui_input, .input_context = input,
+        .failure_sink = emulator_ui_delivery_failed, .failure_context = ui,
         .hotkeys = ui->options.hotkeys
     };
 }

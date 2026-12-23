@@ -838,7 +838,7 @@ static void check_freeze_ack(kvm_win32_window_context *c)
 static void init_window_probe(kvm_window *window, kvm_win32_window_context *c,
     ack_probe *ack, kvm_mailbox_notify_fn notify)
 {
-    kvm_component_options options={.input_context=ack,.input_sink=input,.failure_sink=failure};
+    kvm_component_options options={.input_sink=input,.input_context=ack,.failure_sink=failure};
     *ack=(ack_probe){.window=c};
     c->component=window;
     lib_test_assert(kvm_component_initialize(&window->base,&options,join,dispose)==LIB_STATUS_OK);
@@ -1304,7 +1304,7 @@ static void check_raw_motion(kvm_window *window, kvm_win32_window_context *c, ac
     /* Relative packets continue even at a clipped pointer edge, without warps. */
     release_ok=1; clip_ok=1;
     client.right=640; client.bottom=480; origin.x=-900; origin.y=80;
-    kvm_component_options options={.input_context=ack,.input_sink=input,.failure_sink=failure};
+    kvm_component_options options={.input_sink=input,.input_context=ack,.failure_sink=failure};
     lib_test_assert(kvm_component_initialize(&window->base, &options, join, dispose)==0);
     c->component=window; c->frozen=0; c->input_state.left_button=c->input_state.right_button=LIB_FALSE;
     c->geometry.client_width=c->surface.width=640; c->geometry.client_height=c->surface.height=480;
