@@ -1,0 +1,594 @@
+# Independent KVM front end
+
+## Decision boundary
+
+T106 S65 P1 is a source audit at e6645bad. The three steps in the attachment are stages within S65. The next planned reviews shift to S66 (post-split UI), S67 Machine, S68 Session, S69 x86-ibmpc, S70 x86-debug and S71 App SoftPC. None of those steps is admitted. Keep the queue intact.
+
+No product code, tests, build or measurements in P1. The witnesses below follow source statements and current test assertions. Dynamic reproduction, performance and programmatic isolation remain acceptance requirements.
+
+## A. Complete input and correct cursor positioning
+
+- Broker win32/reader.c maps INPUT_RECORD to logical Console input through Broker input.c. KVM Console worker.c lines 22–52 converts cells to deltas, then Base routes input via UI into the Session FIFO and Machine. Window win32/mouse.c and component.c supply native movement and buttons to the root worker. Both share the Base input and hotkey contract. Preserve the existing keyboard normalization, key-up suppression and hotkey order. Linux has no enabled equivalent backend to validate.
+- From cell (10,5) to (12,6), current Console yields (16,16) and loses the cells. Keep relative true. Add one cell_valid bit to the existing mouse event. When set, absolute_x/y are zero-based buffer cells in [0,width) and [0,height), independent of viewport. Window relative events leave it clear. Preserve existing nonrelative coordinate semantics. Neither relative nor a zero value distinguishes a real (0,0) from a synthetic release. First native record has zero delta. Every actual record including pure button and release carries its position. Reset, retirement and synthetic release carry no cell, no wheel and zero delta. Clear the previous baseline before the next record.
+- Broker currently decodes left and right only. The reader failure fixture even expects middle to be ignored. Keep bits 1/2/4 and add X1/X2 bits 8/16. Add signed wheel_x/y to raw Console and pass through existing KVM fields, 120 units per detent, positive right/up. Preserve partial ticks, decode high word separately from held low bits. Use native raw motion and one button/wheel message source in Window, verify capture flags and avoid duplicate raw and legacy dispatch. Root owns held state. Merge consecutive motion only, flush before transitions and wheel. Test a held left button with +30 wheel and X1 followed by release. Test focus loss with and without capture retention, CAM, freeze, source retirement and switch during drag. Release a departing owner's held buttons before suppressing that owner, reject delayed releases from retired sources. Session control.c currently clears keys, UI suppresses raw mouse when a Window is live. A stuck drag remains a risk to reproduce.
+- Broker win32/output.c lines 86–119 and 307–330 can call SetConsoleCursorPosition on every visible frame even for unchanged cells. Compare the final host cursor from the existing post-resize buffer query, including externally moved cursors. Keep shape and visibility, restore, palette, cell and tail processing. Frame coordinates start at buffer origin. No proven need to add viewport offsets. Count calls for repeat, changed cells, shape, hidden/show, external displacement, nonzero viewport, constrained dimensions and resize. NTCON surface.inc lines 189–196 is a reference only. No SoftPC visual flicker claim yet.
+
+## B. Single control protocol
+
+- Replace Window-specific control and event with KVM_COMPONENT_CONTROL_REQUEST_ACK and KVM_EVENT_ACK. Expose one Base enqueue operation through existing typed leaf access and a frontend target selection. Keep the FIFO and latest-wins exchange separate. Base processes preceding controls, asks the leaf to consume the latest pending frame, and emits one result through the existing source sink. Never run a worker ACK through the reader's mutable hotkey matcher. Check sink concurrency and release locks before callbacks.
+- Window worker.c lines 144–148 currently emits after a void consume that can return early. Console console.c lines 140–151 treats unbound writes as OK. Broker win32/output.c can also skip stale bindings. Propagate performed/skipped/error through the actual locked operation. No preflight binding check. An active idle barrier with no work may succeed. Skipped, failed or detached work cannot be acknowledged as presented. Test a skip before dequeue as well as during ACK. Preserve the outcome for the current source until superseded or invalidated if the earlier consume can empty the exchange. Ordinary background skips must remain nonfatal. Reuse the status contract for failure or cancellation. ACK promises consumption only, never scan-out or a particular superseded frame.
+- Match accepted requests by source identity and FIFO order with one coordinator per source. Reject enqueue failures without creating debt. Consecutive requests each receive an outcome. A synchronous caller serializes waits. On timeout, drain the old result or terminate the generation before another wait. Retirement or delivery failure resolves outstanding waits as failure. No new polling, serial numbers or channels unless independent abandonment becomes necessary.
+- Delete STOP, the reserved slot 33 and both special dispatches. Close submission under existing frame then control locks in mailbox.c. Under control lock distinguish item, open empty and closed empty. Drain accepted controls in order before normal exit. Consume as required by ACK, release remaining frames exactly once. Preserve worker stopping separately from admission closed and final SOURCE_RETIRED. Faults may abort the drain with explicit failure. Termination events at Console worker.c:146 and Window win32/component.c:498 must converge on normal drain, even if signalled first. Preserve fallback terminal wake on failed ordinary notification, modal message wake and WM_CANCELMODE. Stop producers and detach reader before final retirement, join before freeing. No new synchronization primitive.
+- Exercise both leaves using component contract, frame lock, control capacity, Console retirement, Window capture and modal fixtures. Cover idle, 32 occupied slots, close racing frame publish, wake failure, reentrant callbacks, late ACK, backend failure, post-close rejection, one retirement and resource counts.
+
+## C. Ownership and independent adoption
+
+- Replace emulator/ui entirely. emulator/control owns cooked Monitor Console, line request/cancel, output, prompt and Monitor events. Keep command execution in its existing owner. emulator/kvm owns raw Console, leaf creation/destruction, user choice, fullscreen preference, CAI/CAF/CAM actions, title, redraw, source attach/detach, frame publication, ACK, input and fault delivery. Window root retains automatic capture on entering fullscreen and thawed. Platform providers only translate or perform OS operations.
+- Session composes those peers with Machine. Move presentation_plan, first frame, status fallback, run generation, Monitor vs Raw, title policy and live Window mouse exclusivity there. Replace UI event repacking with direct typed delivery into the existing FIFO. Decide the mouse source at ingress, using actual live presentation, preserving concurrent raw keyboard and hotkeys. Guest start/stop/reset cannot reset user preference. Machine still uses only kvm-types within KVM. Product owns outer lifetime and composition.
+- Session coordinates one Broker with borrowed logical endpoints. A standalone host can create the same Broker with Raw only. No Monitor requirement. Unbind, cancel old requests, finish reader and detach frame source before reuse. Preserve callback recipients and publishers through retirement. Keep native modes, separate screen buffer, active buffer restoration and failure rollback. Broker win32/console.c:135,173 and reader.c:223–225 flush at cutover or cleanup. Test same-binding no-op, valid raced completion, stale input and cancellation wake separately before changing flush policy.
+- Keep existing text projections and graphics representation. No native tokens in public interfaces, product protocols, Unicode redesign, extra buffers, thread, periodic tick or queue. Only generic context pointers. Preserve hotkey routing and Session decisions for machine actions.
+- Build a test-only executable from an empty tree containing the eight Lib sources and emulator/kvm plus test harness and shared build definitions. Factor the target declarations used by both builds. src/lib/CMakeLists.txt currently also registers Audio and Storage. Replace obsolete UI assumptions in component_dependencies.cmake and standalone_source_boundary.cmake with explicit allowed edges. Inspect transitive targets, real link inputs and symbols. Reject injected Machine, Session, Control, Product and unrelated Lib links. Exercise raw-only creation, both frame types, switch/fullscreen, capture/release, input, close, ACK, detach/rebind and leak-free destruction. Preserve full emulator tests, including Monitor cancellation, graphics with concurrent Console, exit races and publisher lifetime.
+
+## D. Consumer evidence and quality budget
+
+NXVM working sources at 874baad07 including local edits match all 119 files in the eight Lib directories plus UI. x86-nxvm/machine/mouse_mapper.c masks 0x07. RunOS uses relative input and updates motion lifetime, PC110 distinguishes absolute pen input, OB300 passes the button mask. Exercise wheel-only input without fabricated motion. SoftPC machine/driver.c consumes movement and left/right. Leave vintage hardware unchanged.
+
+NTVDM64 91d31121be has matching Types, differing Base and KVM Base/Window, and lacks the other five directories in its imported set. ntcon-exe/window_mouse.c:63 rejects a whole event for buttons above 3 or nonzero wheel. Project supported bits and deltas at the NTCON adapter before protocol validation. window_controller.c already serializes ACK waits and treats timeout as failure. NTCON owns protocol, logical screen and lifecycle. No peer edits or runtime dependencies. After qualification hand off one pinned version of the nine directories, build definitions and relevant tests, with peer adapter notes.
+
+Tracked C and header physical lines at P1. No change in this round.
+
+| Directory | Production | Test |
+| --- | ---: | ---: |
+| Lib Types | 1121 | 131 |
+| Base | 1262 | 955 |
+| Console | 298 | 371 |
+| Console Broker | 1257 | 1955 |
+| KVM Types | 196 | 0 |
+| KVM Base | 1540 | 1626 |
+| KVM Console | 352 | 987 |
+| KVM Window | 2577 | 3332 |
+| Emulator UI | 527 | 580 |
+| Session | 1145 | 1453 |
+| Machine | 1146 | 796 |
+| All tracked src or test C/H | 177109 | 39259 |
+
+Proposed delivery order after approval, with estimated net physical lines. Test estimates exclude build scripts.
+
+| Batch | Production | Tests |
+| --- | ---: | ---: |
+| Input and cursor | +45 to +100 | +90 to +180 |
+| ACK, write outcome and shutdown | +5 to +55 | +110 to +210 |
+| Split and standalone consumer | -20 to +90 | +130 to +260 |
+| Total | +30 to +245 | +330 to +650 |
+
+Prioritize removing duplicated dispatch, event translation and state. Measure idle CPU, burst input latency, cursor calls, frame throughput/copies and shutdown latency against the same workload. Count decisions and peak complexity alongside lines. Review ownership, simplicity, dependency closure, test mapping, execution cost and cross-platform symmetry. Keep platform policy gates, shared standalone and full delivery coverage. No savings or performance result is assumed.
+
+## Original owner brief
+
+```text
+新任务：公共 KVM 架构统一、输入契约补全与 Emulator UI 职责拆分
+请在 SoftPC 当前任务治理体系中准入一个新的独立任务，完成公共 KVM 组件的架构改造。
+
+本次改造由 SoftPC 首先设计、实现、验证和发布。完成后，NXVM 和 NTVDM64 将同步采用相同的公共组件。
+一、任务背景
+目前 SoftPC 与 NXVM 已经共享以下组件的相同实现。
+src/lib/types
+src/lib/base
+src/lib/console
+src/lib/console-broker
+src/lib/kvm-types
+src/lib/kvm-base
+src/lib/kvm-console
+src/lib/kvm-window
+src/emulator/ui
+NTVDM64 当前已经采用其中的部分组件，后续计划完整采用公共 Console、KVM 和界面切换机制，删除 NTCON 自行维护的重复前端实现。
+
+三个项目具有不同的产品需求。
+- SoftPC 使用模拟 CPU、VGA、键盘和鼠标设备。
+- NXVM 支持多种模拟机器、设备模型及宿主交互方式。
+- NTVDM64 的 NTCON 是独立前端，接收其他进程提供的文本帧、图形帧及 Console 操作。
+三者应当尽可能共享相同的底层界面实现。
+
+本次任务的基本原则：
+1. 从第一性原理重新审视公共组件职责。
+2. 优先消除重复状态、重复逻辑和重复抽象。
+3. 不为某个下游产品增加专用接口。
+4. 不允许 Windows 原生类型污染跨平台公共接口。
+5. 不允许公共组件依赖上层模拟器、虚拟机或产品实现。
+6. 优先使用已有事件、字段、线程和消息机制。
+7. 不新增无必要的线程、轮询、队列、锁、回调、状态或生命周期机制。
+8. 保持现有产品能力、运行语义及性能，争取降低总代码量和运行开销。
+9. 严格遵循现有架构规范、代码质量规范、组件依赖规范和测试治理规范。
+10. 本次仅修改 SoftPC，NXVM 和 NTVDM64 作为只读上下游研究材料，由各自项目后续同步采用。
+先阅读仓库 AGENTS.md 及其要求的全部治理文档。
+S1：公共鼠标事件契约补全及 Console Broker 缺陷修复
+1.1 审计现有输入调用链
+完整审计以下路径：
+Windows / Linux 原生输入
+    ↓
+console-broker
+    ↓
+console
+    ↓
+kvm-console
+    ↓
+kvm-base
+    ↓
+emulator/ui
+    ↓
+emulator/session
+    ↓
+machine / guest device
+以及：
+Windows / Linux 原生窗口输入
+    ↓
+kvm-window
+    ↓
+kvm-base
+    ↓
+emulator/ui
+    ↓
+emulator/session
+    ↓
+machine / guest device
+结合 NXVM 中其他实际消费者，尤其是 RunOS、PC110、OB300 等实现，确认公共事件的原始设计、当前语义和实际使用情况。
+1.2 修复 Console 鼠标原始位置丢失
+当前：
+typedef struct {
+    lib_i32 delta_x;
+    lib_i32 delta_y;
+    lib_i32 absolute_x;
+    lib_i32 absolute_y;
+    lib_i32 wheel_x;
+    lib_i32 wheel_y;
+    lib_u32 buttons;
+    lib_bool relative;
+} mouse;
+公共 KVM 鼠标事件已经同时具备相对坐标和绝对坐标字段。
+
+当前 kvm-console 从 Console 获取字符格绝对坐标后，只计算相对移动：
+delta_x = (column - previous_column) * 8;
+delta_y = (row - previous_row) * 16;
+然后丢失原始字符格坐标。
+
+重点检查：
+src/lib/kvm-types/event_interface.h
+src/lib/console/console_interface.h
+src/lib/console-broker/win32/reader.c
+src/lib/kvm-console/worker.c
+src/lib/kvm-window/worker.c
+要求：
+- 保留已有相对移动计算和产品行为。
+- Console 正常鼠标输入同时提供原始字符格绝对坐标。
+- 优先复用现有 absolute_x、absolute_y。
+- 不新增第二种鼠标事件结构。
+- 不得将字符格坐标误当成像素坐标。
+- 明确坐标原点、单位、有效范围及字段有效性。
+- Console 坐标优先保留原始屏幕缓冲区的零基字符格坐标，逻辑视口转换由相应消费者负责。
+- 保持现有 relative 消费者的兼容性。
+- 明确首次移动、纯按键、释放、输入重置、来源退役等事件的位置语义。
+- 不得将缺失位置的合成事件误解释为移动到 (0,0)。
+- 如果已有事件结构确实无法表达有效性，先说明原因，再采用最小的平台无关扩展。
+例如，在现有换算规则下，从 (10,5) 移动至 (12,6)，期望事件可以表达：
+.mouse = {
+    .delta_x = 16,
+    .delta_y = 16,
+    .absolute_x = 12,
+    .absolute_y = 6,
+    .relative = LIB_TRUE
+}
+最终以审计后的明确事件契约为准。
+1.3 修复滚轮、中键及额外按键丢失
+已发现 Windows Console Broker 当前主要提取鼠标左右键，其他信息可能在进入公共事件之前丢失。
+
+同时审计 Console 和 Window 两套输入实现。
+
+要求：
+- 支持纵向滚轮。
+- 支持横向滚轮，在宿主确实提供时传递。
+- 支持鼠标中键。
+- 审计额外鼠标按键，优先复用现有通用按钮位。
+- 保留按下、维持、释放状态。
+- 保留滚轮方向、增量及高分辨率滚轮的有效信息。
+- 明确公共滚轮单位。
+- 不得将滚轮信息编码为鼠标移动或普通按钮。
+- 检查事件合并是否错误吞掉滚轮、按键变化或释放事件。
+- 检查失焦、捕获释放、输入源切换后是否遗留按键状态。
+底层公共 KVM 应能表达完整输入事实。具体模拟机器是否消费中键、滚轮和其他按钮，仍由机器设备实现自行决定。
+
+不要求为不支持这些能力的历史鼠标设备增加新功能。
+1.4 修复 Console 重复设置光标位置
+重点审计：
+src/lib/console-broker/win32/output.c
+当前已知问题为可见光标在每次画面提交时可能重复执行：
+SetConsoleCursorPosition(...)
+Windows ConHost 重复定位相同位置会重置打字光标闪烁周期，导致持续画面更新期间光标看起来僵硬、不正常闪烁。
+
+NTVDM64 中已有对应的真实复现及修复经验，可只读参考：
+O:\repos.hobby\ntvdm64\src\ntcon-exe\surface.inc
+frontend_session_project_text()
+要求：
+- 仅在实际宿主坐标发生变化时重新定位光标。
+- 正确保留光标形状、显隐及位置变化。
+- 不得通过缓存整屏、过滤画面发布或简单跳过全部光标更新来掩盖问题。
+- 优先复用当前帧已有的宿主 Console 信息，避免额外系统调用。
+- 验证非零视口偏移、画面尺寸变化和视口受限场景。
+- 核实当前从原点写入的假设是否始终成立，有真实缺陷再修复。
+- 保持已有调色板、字符格及尾部清理行为。
+1.5 永久回归测试
+至少覆盖：
+- Console 首次鼠标位置。
+- Console 相对和绝对坐标同时有效。
+- Console 与 Window 原有相对移动行为。
+- 左右中键按下与释放。
+- 横向及纵向滚轮。
+- 合并移动不丢失按钮和滚轮。
+- 输入重置与来源退役。
+- 相同光标位置重复提交不重复定位。
+- 字符格发生变化但光标位置不变。
+- 光标实际位置、形状和显隐变化。
+- 非零视口偏移。
+优先使用已有单元测试框架及后端 API 调用计数，避免依赖真实前台焦点、人工操作或脆弱的像素采样。
+S2：统一 ACK 和 STOP 控制机制，精简 kvm-base 生命周期
+2.1 当前问题
+现有公共 KVM 已经具有独立的控制队列和画面交换机制：
+Control Mailbox     FIFO
+Frame Exchange      Latest Wins
+Wake                共享唤醒
+保持这一设计。
+
+当前还存在以下实现：
+KVM_COMPONENT_CONTROL_STOP
+KVM_WINDOW_CONTROL_REQUEST_ACK
+KVM_EVENT_WINDOW_ACK
+KVM_EVENT_SOURCE_RETIRED
+component->stopping
+mailboxes->closed
+Console 独立停止事件
+Window 独立停止唤醒
+以及普通控制容量为 32、额外为 STOP 预留第 33 个槽位的实现。
+
+重点审计：
+src/lib/kvm-base/component.c
+src/lib/kvm-base/mailbox.c
+src/lib/kvm-base/mailbox_interface.h
+src/lib/kvm-base/worker_interface.h
+src/lib/kvm-console/worker.c
+src/lib/kvm-window/window.c
+src/lib/kvm-window/worker.c
+src/lib/kvm-window/window_interface.h
+src/lib/kvm-types/event_interface.h
+要求从零思考整个控制和终止契约，避免简单将已有代码搬到另一份文件中。
+2.2 ACK 统一为 kvm-base 公共能力
+当前 Window 已经支持 ACK，Console 尚未支持。
+
+建议将：
+KVM_WINDOW_CONTROL_REQUEST_ACK
+KVM_EVENT_WINDOW_ACK
+统一为类似：
+KVM_COMPONENT_CONTROL_REQUEST_ACK
+KVM_EVENT_ACK
+具体命名遵循项目规范。
+
+统一以下职责：
+- ACK 请求提交。
+- 公共控制队列入队。
+- 已提交控制请求的执行顺序。
+- 待处理画面消费。
+- ACK 事件回送。
+- 失败和来源退役时的等待解除。
+- 请求生命周期与确认匹配。
+Console 和 Window 只负责各自确有差异的画面消费与平台操作。
+
+必须明确现有 ACK 的语义：
+- 前序控制操作已处理。
+- 按当前契约处理最新待消费画面。
+- 普通画面允许合并。
+- 不默认承诺物理屏幕已经完成绘制。
+- 不得把失败、已解绑或未执行的画面误报为成功。
+- 不得把过期 ACK 用于满足下一次请求。
+不为 ACK 新增独立消息通道、等待线程、定时轮询或无必要的编号机制。
+2.3 深入研究删除 STOP 专用消息
+目标是尽可能将 ACK、停止、关闭、退役的公共机制统一到 kvm-base。
+
+重点研究以下模型：
+普通 ACK
+    ↓
+按 FIFO 处理已有控制
+    ↓
+消费待处理画面
+    ↓
+发送 ACK
+请求销毁
+    ↓
+关闭新的控制和画面提交
+    ↓
+唤醒消费者
+    ↓
+按照既定契约处理剩余工作
+    ↓
+来源退役
+    ↓
+join
+    ↓
+释放资源
+尝试消除：
+- STOP 专用消息。
+- STOP 专用预留槽位。
+- STOP 特殊入队代码。
+- Console 和 Window 各自重复的 STOP 分派。
+- 可以由已有关闭状态直接表达的重复状态。
+- 不必要的重复终止唤醒机制。
+允许设计更简洁的统一控制模型，例如将正常确认和最终确认纳入相同的控制处理流程。
+
+但不得为了删除 STOP 名称而丢失停止语义。
+
+必须保持：
+1. 停止请求不会因普通控制队列满而无法执行。
+2. 停止后不允许新控制和画面提交。
+3. 正常关闭不会破坏已承诺的控制顺序。
+4. 普通唤醒失败时仍然能够可靠退场。
+5. 后端异常退出能够解除相关等待。
+6. 来源退役事件仍是最终输入生命周期事实。
+7. join 完成前不会释放消费者仍在使用的对象。
+8. 不产生死锁、忙轮询、重复释放及失效回调。
+如果 STOP 消息经过完整审计仍证明有独立必要性，可以保留最小实现，但必须明确说明无法合并的原因、对应调用链及替代设计的实际成本。
+2.4 永久回归测试
+至少覆盖：
+- Console 和 Window 正常 ACK。
+- 前序控制完成后 ACK。
+- 待处理画面与 ACK 的顺序。
+- 连续 ACK。
+- 控制队列满时关闭。
+- 空闲等待期间关闭。
+- 正在发布画面时关闭。
+- 后端异常退役。
+- 唤醒失败后的可靠清理。
+- 不再接受关闭后的新请求。
+- 不发生过期 ACK、重复退役和资源泄漏。
+尽可能复用现有测试，不增加庞大的测试辅助架构。
+S3：拆分 emulator/ui，建立可独立复用的 KVM 组件
+3.1 目标架构
+当前 emulator/ui 混合承担：
+- 模拟器 Monitor。
+- Cooked Console。
+- 用户界面模式选择。
+- Console / Window 切换。
+- 热键。
+- 全屏。
+- 鼠标捕获。
+- 画面发布。
+- 输入分派。
+- 部分模拟器运行策略。
+要求按照职责重新设计并拆分为：
+src/emulator/control
+src/emulator/kvm
+src/emulator/session
+原 emulator/ui 在完成迁移后删除，不保留旧实现、兼容包装或双路径。
+3.2 emulator/control
+负责模拟器自有的交互控制能力：
+- Monitor 逻辑 Console。
+- Cooked 行输入。
+- Monitor 输入请求及取消。
+- 命令行文本输出。
+- 控制台提示及交互事件。
+- 与现有命令执行机制衔接。
+不负责：
+- Window。
+- 客户机画面渲染。
+- 全屏。
+- 鼠标捕获。
+- 虚拟机设备实现。
+- 决定当前应该显示哪一套界面。
+如果已有其他组件已经承担命令解释和执行职责，继续复用，禁止重新实现。
+3.3 emulator/kvm
+这是本次重构最重要的公共成果。
+
+该组件必须能够被 SoftPC、NXVM、NTVDM64 独立采用。
+
+负责：
+- KVM Console 和 KVM Window 的创建、使用与销毁。
+- 用户选择的 Console / Window 界面状态。
+- 用户选择的全屏及窗口状态。
+- CAI 界面切换。
+- CAF 全屏切换。
+- 鼠标捕获与释放。
+- 已有热键及其通用交互机制。
+- 文本帧和图形帧发布。
+- 键盘及鼠标事件传递。
+- 画面来源变化及必要重绘。
+- 通用 KVM 控制及 ACK。
+- 窗口关闭、恢复、标题和尺寸等通用交互。
+不得依赖：
+emulator/session
+emulator/control
+emulator/machine
+emulator/product
+具体 CPU
+具体 VGA
+具体虚拟机
+具体客户机操作系统
+NTVDM64 产品协议
+不得要求使用者必须创建 Monitor、模拟器 Session 或虚拟机实例。
+
+外部程序应当能够仅采用：
+lib/types
+lib/base
+lib/console
+lib/console-broker
+lib/kvm-types
+lib/kvm-base
+lib/kvm-console
+lib/kvm-window
+emulator/kvm
+即可完成 KVM 前端运行。
+
+保持公共接口的平台无关性，禁止出现：
+HANDLE
+HWND
+INPUT_RECORD
+CHAR_INFO
+CONSOLE_SCREEN_BUFFER_INFO
+其他 Windows 专有类型
+不得通过 void *native_event、void *native_handle 等不透明参数变相泄漏平台协议。
+
+已有符合规范的通用上下文指针和对象封装不受影响。
+3.4 emulator/session
+Session 继续作为模拟器产品运行策略的权威，负责：
+- 虚拟机运行、暂停、恢复和退出。
+- Monitor 与客户机 Console 的选择。
+- Console Broker 绑定和解绑协调。
+- Control Console 与 KVM Console 的切换。
+- 客户机尚未提供首帧时的行为。
+- 图形模式下的界面选择策略。
+- Console 和 Window 同时存在时的输入来源策略。
+- 模拟器状态与前端交互之间的协调。
+特别注意当前 SoftPC 已经存在的行为：
+- 图形 Window 可以与 Raw Console 同时存在。
+- Console 仍可以处理键盘和热键。
+- 图形 Window 独占客户机鼠标。
+这些属于 Session 的产品策略。
+
+公共 KVM 必须支持上层作出相应选择，但不得自行假定所有使用者具有相同的模拟器交互需求。
+
+NTVDM64 后续不会导入 emulator/session 和 emulator/control，由 NTCON 自行承担其产品会话协调。
+3.5 Console Broker 所有权
+审计并统一 Console Broker 的创建、绑定和销毁职责。
+
+目标：
+                 emulator/session
+                    │       │
+                    ▼       ▼
+                control    kvm
+                    │       │
+                    ▼       ▼
+                  console console
+                     ╲     ╱
+                  console-broker
+要求：
+- 同一个宿主 Console 只有一个实际输入读取权威。
+- 不允许 Control 和 KVM 各自独立争抢同一个宿主 Console。
+- 保持已存在 Console 的正常接管与恢复。
+- 保持独立 Raw 屏幕缓冲区的能力。
+- 保持输入模式、活动缓冲区及必要宿主状态恢复。
+- 审计切换时的输入清空行为，区分必要的输入取消与无条件丢弃有效输入。
+- 不增加 NTVDM64 专用的 Console 所有权模式。
+- 不要求公共组件了解宿主 Console 是由哪个产品进程创建的。
+3.6 保持现有文本帧契约
+现有 SoftPC 已采用：
+kvm_text_frame
+    ├─ kvm_console_text_frame
+    └─ kvm_window_text_frame
+继续沿用。
+
+当前阶段：
+- 不主动新增 Unicode 文本帧类型。
+- 不新增 Windows 原生屏幕缓冲区接口。
+- 不主动重新设计已有 VGA 字形、字体库、调色板和光标表达。
+- 保持图形帧表示。
+- 保持事件驱动和最新帧合并机制。
+- 不新增固定刷新周期。
+- 不为 NTVDM64 增加 Console API 解释器。
+NTVDM64 的 Write、Fill、Scroll、Read 等操作由 NTCON 自行处理，并在产品层转换成公共 KVM 文本帧。
+
+只有发现确切的公共表达缺陷，才提出必要的平台无关扩展。
+3.7 独立复用验证
+必须通过程序化测试证明 emulator/kvm 可以脱离完整模拟器运行。
+
+至少建立一个最小测试消费者，验证：
+- 无 Monitor。
+- 无完整 Session。
+- 无 CPU 和设备模拟器。
+- 创建 KVM 前端。
+- 发布文本帧。
+- 发布图形帧。
+- Console / Window 切换。
+- 全屏切换。
+- 鼠标捕获与释放。
+- 接收输入事件。
+- 用户关闭窗口。
+- ACK 和组件销毁。
+- 解除画面来源后重新绑定。
+- 无资源残留。
+必须验证构建和链接依赖闭包，避免仅在头文件层面解耦，实际链接时仍依赖完整 emulator。
+
+该消费者属于正式测试，不得进入生产代码。
+四、目标架构汇总
+SoftPC / NXVM                         NTVDM64
+──────────────────────────            ──────────────────
+
+emulator/session                      NTCON
+    │                                     │
+    ├── emulator/control                  ├── NTSRV 控制
+    │        │                            ├── Worker I/O
+    │        │                            ├── 逻辑屏幕
+    │        │                            └── 帧生成
+    │        │                                 │
+    └─────┐  │                       ┌─────────┘
+          ▼  │                       ▼
+       emulator/kvm（公共组件）
+          │  │
+    ┌─────┴──┴──────────┐
+    ▼                   ▼
+kvm-window         kvm-console
+    │                   │
+    ├──── kvm-base ─────┤
+    ├──── kvm-types ────┤
+    │                   ▼
+    │                console
+    │                   │
+    │             console-broker
+    │                   │
+    └─────────┬─────────┘
+              ▼
+          OS Backend
+最终保证三个项目能够共享相同的公共 KVM 交互机制，同时各自掌握自己的产品生命周期和用户交互策略。
+五、规模与性能要求
+当前预研规模仅作为挑战参考。
+工作项	预计生产代码净变化
+鼠标输入补齐	+15～40
+光标缺陷修复	+3～10
+ACK 公共化	+10～25
+消除 STOP 特殊实现	−15～35
+UI 拆分及 Session 重组	−50～+50
+目标如下：
+- 尽最大努力使生产代码总量下降。
+- 不得为了数字而压缩可读性、删除必要功能或转移复杂度。
+- 新增代码必须对应真实功能缺口或明确的架构收益。
+- 保持既有输入响应速度和画面更新性能。
+- 不增加空闲 CPU 开销。
+- 不增加不必要的画面复制。
+- 不新增常驻线程或轮询机制。
+- 不因公共化而引入额外固定帧延迟。
+- 测试代码规模与生产代码分别统计。
+每轮汇报：
+1. 各组件原始规模、当前规模和净变化。
+2. 整个项目生产代码净变化。
+3. 已删除的重复职责和状态。
+4. 公共接口变化及上下游影响。
+5. 实际测试和性能结果。
+6. 尚未验证的兼容性边界。
+六、执行流程
+第一阶段采用多 agent 并行只读审计，建议分为以下方向：
+- Agent A：鼠标事件、键盘输入及平台后端。
+- Agent B：ACK、STOP、Mailbox、线程退出和失败处理。
+- Agent C：emulator/ui、control、session 和 kvm 职责拆分。
+- Agent D：SoftPC、NXVM、NTVDM64 实际生产消费者及公共依赖闭包。
+主会话负责统一架构设计、消除方案冲突和最终审计。
+
+先向我提交：
+1. 当前真实调用链和职责边界。
+2. 每项已确认的缺陷及其复现依据。
+3. 公共 API 修改清单。
+4. STOP 专用消息是否可以删除的明确结论。
+5. ACK 最小统一方案。
+6. emulator/ui 拆分后的目录、接口和依赖关系。
+7. 预计代码规模变化。
+8. 永久回归测试计划。
+9. 对 NXVM 和 NTVDM64 同步采用的影响。
+先完成审计和设计，等待批准后再实施。
+
+批准后按照上述顺序连续执行，完整验证现有 SoftPC 产品能力，并按照仓库治理要求完成正式构建、测试、发布、提交和推送。
+
+最终交付时，提供一份明确的公共组件同步清单以及固定提交号，供 NXVM 和 NTVDM64 原样同步采用。
+```
