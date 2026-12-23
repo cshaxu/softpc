@@ -680,3 +680,11 @@ per-byte or Lib workaround. Source, tests, public ABI, layout, complexity,
 platform contracts and publication unchanged. P13 original incidents lack
 instruction traces. This establishes the reproduced mechanism, not a
 retrospective timestamp for every historical observation.
+
+## P15 — Retire HLT once on live interrupt return
+
+Owner approved P15 and P16 after P14. The isolated DOS IRQ5 auto-init program stopped after one completion on HLT, NOP plus HLT and one count read plus HLT. In the NOP run IP advanced from 017C to 017D at halt and 017E at interrupt instead of 017D. With the instruction start synchronized the same three controls reached 54 completions, with the central 48 intervals in 2990 ms each. No busy loop added.
+
+Ledger, XP c_main.c 3979–3982 and 4312. The common IP update tests p against p_start. Mark the advance before the existing resume label. Restored halts enter with both pointers null. One line in the existing HLT hunk, no new decisions, state, files or dependencies. The checkpoint fixture retains STI shadow and withdrawn interrupt cases and now injects a real IRQ at live HLT and verifies INC after IRET. Old code failed AX/IP. Fixed checkpoint passed on the main CPU and separately linked SPC386 core. Test +6 lines and one decision. No Lib or platform ABI change. Selected audit U0 660 unchanged, +2572/-2498 to +2573/-2498 before ledger exclusions. Effective 654 sites, 4103 to 4104 lines. Used the existing interrupt fixture and cached inner products.
+
+App outward, two cached passes and both publications verified. 20 gates, 72 unit and 15 integration passed. Stage seconds {'configure': 1.514, 'build': 19.368, 'rebuild': 1.812, 'publish': 1.317, 'tests': 25.689}. SHA-256 3fb4b8936a92295c46e936303c944627ae8b9a69c5de447e82e500e24770850b.

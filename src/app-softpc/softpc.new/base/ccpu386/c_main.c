@@ -3822,6 +3822,7 @@ TYPEE8:
       UPDATE_INTEL_IP(p);
       PIG_SYNCH(CHECK_ALL);
 
+      p_start = p;
 RESUME_HALT:
 #ifndef PIG
 

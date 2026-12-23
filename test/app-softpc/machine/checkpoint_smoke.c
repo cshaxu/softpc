@@ -207,12 +207,18 @@ static void finish_shadow(void *context, unsigned long depth,
     }
     if (entry->halted) {
         unsigned char marker[2];
-        assert(c_getEIP() == 0x705u && c_getEAX() == 0x11u);
         assert(softpc_machine_read_physical(state->machine, 0xa00u,
             marker, sizeof(marker)) == SOFTPC_MACHINE_OK);
         /* IRQ handler must observe the INC after STI, never the prior AX. */
         assert(marker[0] == 0x11u && marker[1] == 0u);
-        ++state->halted;
+        if (++state->halted == 1u) {
+            assert(c_getEIP() == 0x704u && c_getEAX() == 0x11u);
+            outb(0x20u, 0x20u);
+            ica_hw_interrupt(ICA_MASTER, 0u, 1);
+            return;
+        }
+        /* IRET must land on the INC immediately following HLT. */
+        assert(c_getEIP() == 0x707u && c_getEAX() == 0x12u);
         softpc_machine_request_stop(state->machine);
     }
 }
@@ -232,7 +238,7 @@ static void cancelled_halt(void *context, unsigned long depth,
 
 static void verify_reentry(void)
 {
-    const unsigned char program[] = { 0xfa, 0xfb, 0x40, 0xfa, 0xf4 };
+    const unsigned char program[] = { 0xfa, 0xfb, 0x40, 0xf4, 0x40, 0xfa, 0xf4 };
     const unsigned char handler[] = { 0xa3, 0x00, 0x0a, 0xcf };
     const unsigned char vector[] = { 0x00, 0x09, 0x00, 0x00 };
     softpc_ccpu_entry invalid = { 2, 0u };
@@ -295,7 +301,7 @@ static void verify_reentry(void)
     assert(softpc_ccpu_lifecycle_resume(&probe.entry));
     softpc_ccpu_lifecycle_clear_exit();
     softpc_machine_set_executor_callback(probe.machine, NULL, NULL);
-    assert(probe.halted == 1u && probe.wakes != 0u);
+    assert(probe.halted == 2u && probe.wakes != 0u);
     softpc_ccpu_lifecycle_observe(NULL, NULL);
 }
 
