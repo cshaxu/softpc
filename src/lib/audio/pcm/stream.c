@@ -265,7 +265,6 @@ lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *optio
         stream->channel_count = options->channel_count;
         stream->gain = (audio_pcm_gain){{65535u, 65535u}};
         stream->active = LIB_TRUE;
-        stream->failure = LIB_STATUS_OK;
         lib_atomic_i32_initialize(&stream->wait_cancelled, 0);
         /* Publish the task handle before its startup result can cancel it. */
         base_sync_mutex_lock(stream->lock);
@@ -281,15 +280,13 @@ lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *optio
     }
     if (status != LIB_STATUS_OK) {
         /* No public owner exists on failure; never strand a live worker. */
-        if (stream->worker != LIB_NULL &&
-            base_sync_task_destroy(stream->worker) != LIB_STATUS_OK)
+        if (base_sync_task_destroy(stream->worker) != LIB_STATUS_OK)
             lib_process_exit_immediate(LIB_STATUS_INTERNAL_ERROR);
         base_sync_event_destroy(stream->control_done);
         base_sync_event_destroy(stream->space);
         base_sync_event_destroy(stream->wake);
         base_sync_mutex_destroy(stream->lock);
-        if (stream->platform != LIB_NULL)
-            (void)audio_pcm_stream_platform_destroy(&stream->platform);
+        (void)audio_pcm_stream_platform_destroy(&stream->platform);
         lib_release(stream);
         return status;
     }

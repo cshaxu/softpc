@@ -83,3 +83,18 @@ No ABI change, production C/H -1, tests unchanged in size, CC unchanged.
 
 Full run-22632-13901, 20 checks + 203 unit + 20 integration, 243/243.
 configure 1.774 s, build 23.752 s, rebuild 2.352 s, publish 1.624 s, tests 50.771 s.
+
+## P4 Defenses
+
+The sole MIDI short-message sender supplies local packed storage in all three
+trees. Keep data, length and public boundary validation. PCM creation
+allocates zeroed state and the worker publishes attach status before use.
+Base task destroy accepts null and both PCM providers consume empty slots.
+Existing create, attach, fatal join and retry tests cover these paths.
+Keep normal teardown guards where work precedes destruction. Preserve
+Storage lease conflicts, external length checks, atomic lifetime, Broker
+generation checks and Console detach barriers. Production C/H -3 lines,
+CC -3 (pack 20 to 19, create 16 to 14). No changed test expectations.
+
+Full run-23073-23144, 20 checks + 203 unit + 20 integration, 243/243.
+configure 2.857 s, build 7.361 s, rebuild 2.454 s, publish 1.813 s, tests 40.905 s.

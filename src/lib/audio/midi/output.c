@@ -4,7 +4,7 @@ lib_status audio_midi_short_pack(const lib_u8 *bytes, lib_u32 count,
     lib_u32 *out_packed)
 {
     lib_u32 expected, packed;
-    if (!bytes || !count || !out_packed) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!bytes || !count) return LIB_STATUS_INVALID_ARGUMENT;
     if (bytes[0] >= 0x80 && bytes[0] < 0xf0)
         expected = (bytes[0] & 0xe0) == 0xc0 ? 2 : 3;
     else {
