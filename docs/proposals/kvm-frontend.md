@@ -146,6 +146,17 @@ Full repository scope on the final source tree. Reviewed the native mouse messag
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 196, integration: 20 }. configure 1.583 s, build 6.455 s, rebuild 1.944 s, publish 1.263 s, tests 35.59 s. SHA-256 8d0bfde5ebed3ba2992df2198a1ebfb212461183fbee70f0df3b282df3d98f21.
 
+## Ten package migration
+
+After P9, replace the original nine-directory handoff with the five shared
+source and test pairs. The original import inventory above describes P9 only.
+P10 moves generic values to Types after peer review. P11 moves four KVM roots
+and their tests. P12 transfers Session, actions and ownership. P13 checks
+production, test and tool boundaries. P14 proves layered and standalone
+builds. P15 records final qualification. Combine coupled changes where an
+intermediate state would introduce a reverse edge. Keep all previous scenarios,
+including desktop, fault injection and the minimum frontend.
+
 ## Original owner brief
 
 ```text

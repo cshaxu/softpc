@@ -2,30 +2,28 @@
 
 ## Current Work
 
-Open task awaiting owner: T106.
+T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered. P10–P15 active for shared package migration only.
 
-S65 paused after P9. Restore it after this governance delivery.
-
-## M9 Td S35 Packet
+## M9 T106 S65 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance |
-| Admission And Approval | Owner approved the governance step before S65 P10–P15. |
-| Objective | Require an independent KVM layer and inward-only contracts. |
-| Non-goals | No production or peer changes. |
-| Reference Baseline | 30ee8675 |
-| Candidate Proposal | [KVM scope](../proposals/kvm-frontend.md) |
-| Files And ABI Surface | Architecture rules and task records. |
-| Applicable Rules | Execution, documentation and architecture. |
-| Verification | Documentation governance, link and diff checks. |
-| Expected Markers | Five paired shared owners with a separate KVM tier. |
-| Asset Needs | None. |
-| Reporting Requirements | Rule delta and push confirmation. |
-| Stop Conditions | No product changes in Td. |
-| Exit Criteria | Push the rules and restore S65. |
-| Original Owner Request | 好，接下来，组建新的kvm组件，和lib、emulator平行，构建新的src/kvm, test/kvm两个公共组件，从公共八组件变为公共十组件。lib/kvm-types => kvm/types, lib/kvm-base => kvm/base, lib/kvm-window => kvm/window, lib/kvm-console => kvm/console, emulator/kvm => kvm/session。原 lib/console, lib/console-broker, emulator/control 保持位置不动。通用按键和输入类型应该交回 lib/types。好，按照你的规划来，开始执行，做好组件内外分层严格单向引用，src/test/脚本/门禁对称齐全，按照代码质量8项标准严格执行。准许多agent同时执行加快速度 |
-| Similar-Issue Sweep | Search active rules for component order, frame ownership and layer scope. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S64 and inserted S65. Owner approved P2–P9 in order, parallel research, coordinator review and full delivery. P10–P15 approved on 30ee8675 with limited shared unfreeze. |
+| Objective | Implement one independent KVM front end with full mouse input, reliable acknowledgement, ordered shutdown and separate Monitor ownership. |
+| Non-goals | No Linux enablement, guest changes or peer edits. |
+| Reference Baseline | SoftPC e6645bad, NXVM 874baad07 plus working changes, NTVDM64 91d31121be. |
+| Candidate Proposal | [KVM front end and owner brief](../proposals/kvm-frontend.md) |
+| Files And ABI Surface | Ten shared source/test roots, affected consumers, build, qualification, dependency gates and documentation. Keep existing product behavior. |
+| Applicable Rules | Execution, documentation, architecture, coding, UI and shared ownership. |
+| Verification | Focused contracts, standalone closure, full delivery including both publications, all checks, units and integrations. |
+| Expected Markers | Input semantics, cursor evidence, STOP decision, ACK protocol, ownership graph, cost, regression matrix and peer impact. |
+| Asset Needs | Coordinator owns build/s65*, delivery and test children. Limit 4 GiB and 15 min per run, investigate after two minutes without progress. Preserve configuration and media. |
+| Reporting Requirements | Eight quality dimensions, separate source and test scale, evidence limits and explicit approval boundary. |
+| Stop Conditions | Stop on failed qualification, cross-repository dependency or loss of coverage. |
+| Exit Criteria | Qualify P2–P15, review eight quality dimensions and submit for acceptance. |
+| Original Owner Request | 好，验收通过，收口S64，插入一个新的S65. 给我你的反馈意见，再执行。 Full attached request in the linked proposal. 好，批准S65追加P2至P9，按照你的建议依次实施。公共组件仅限本次整改解冻，采用多agent并行预研，主会话负责复核、验证和合入，严格落实八项质量规范，保持架构统一、代码极简、圈复杂度最低，不降低有效测试覆盖。NXVM和NTVDM64保持只读。自行设定目标持续执行到全部完成，老规矩大五件套。好，接下来，组建新的kvm组件，和lib、emulator平行，构建新的src/kvm, test/kvm两个公共组件，从公共八组件变为公共十组件。lib/kvm-types => kvm/types, lib/kvm-base => kvm/base, lib/kvm-window => kvm/window, lib/kvm-console => kvm/console, emulator/kvm => kvm/session。原 lib/console, lib/console-broker, emulator/control 保持位置不动。通用按键和输入类型应该交回 lib/types。好，按照你的规划来，开始执行，做好组件内外分层严格单向引用，src/test/脚本/门禁对称齐全，按照代码质量8项标准严格执行。准许多agent同时执行加快速度 |
+| Similar-Issue Sweep | Both input paths, stale bindings, concurrent producers, modal shutdown, shared reader and standalone build dependencies. |
 
 ## Current Technical Baseline
 
@@ -104,6 +102,8 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 
 ## Recent Governance
 
+- [Td S35](../history/M9-Td-S35-kvm-tier.md) completed at 7d462d8b.
+
 - [Td S34](../history/M9-Td-S34-quality-symmetry.md) completed at 43c25b92.
 
 - [Td S33](../history/M9-Td-S33-layer-rules.md) completed at 664ff3d1.
@@ -116,4 +116,3 @@ Shared components are frozen again after S34 verifier work. XP inventory at S24 
 - [Td S29](../history/M9-Td-S29-documentation.md) accepted and closed.
 
 - [Td S28](../history/M9-Td-S28-production.md) accepted and closed.
-- [Td S27 BIOS record](../history/M9-Td-S27-bios.md) archived.
