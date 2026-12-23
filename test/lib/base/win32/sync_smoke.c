@@ -148,6 +148,9 @@ int main(void)
     /* Cancellation failure permits only a nonblocking exit check. Once
      * joined, even a reported close failure consumes the owned task. */
     lib_test_assert(base_sync_task_create(task_entry, &completed, &task) == LIB_STATUS_OK);
+    fail_signal = 1;
+    lib_test_assert(base_sync_task_request_cancel(task) == LIB_STATUS_IO_ERROR);
+    fail_signal = 0;
     lib_test_assert(base_sync_task_reap(task, LIB_FALSE) == LIB_STATUS_INTERNAL_ERROR);
     lib_test_assert(join_timeout == 0u && releases + 2u == allocations);
     lib_test_assert(base_sync_task_request_cancel(task) == LIB_STATUS_OK);
@@ -155,6 +158,12 @@ int main(void)
     fail_close = ((struct base_sync_win32_task *)task)->thread;
     lib_test_assert(base_sync_task_reap(task, LIB_FALSE) == LIB_STATUS_IO_ERROR);
     lib_test_assert(join_timeout == 0u && allocations == releases);
+    /* Destroy callers retain the task on every failure. A consumed
+     * task must never be offered for retry after a close error. */
+    lib_test_assert(base_sync_task_create(task_entry, &completed, &task) == LIB_STATUS_OK);
+    fail_close = ((struct base_sync_win32_task *)task)->thread;
+    lib_test_assert(base_sync_task_destroy(task) == LIB_STATUS_OK);
+    lib_test_assert(join_timeout == LIB_WIN32_INFINITE && allocations == releases);
     fail_close = LIB_NULL;
     event = (void *)1;
     fail_create = 1;

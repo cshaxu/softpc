@@ -84,7 +84,7 @@ if(WIN32)
     shared_register_test(lib console/lib_console_event_gate console)
     shared_register_test(lib console-broker/console_broker console)
     shared_register_test(lib base/win32/clock_failure types)
-    shared_register_test(lib base/win32/keyboard_layout base user32)
+    shared_register_test(lib base/win32/keyboard_layout base)
     # Supply the Linux adapter before the Windows base archive resolves its platform hooks.
     target_sources(lib-test-base-linux-keyboard_decode PRIVATE "${LIB_ROOT}/base/linux/input.c")
     shared_register_test(lib base/win32/keyboard_decode base)

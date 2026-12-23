@@ -35,7 +35,8 @@ typedef enum lib_window_signal {
  * must outlive join. A wake may arrive inside a native move or menu loop. */
 typedef struct lib_window_callbacks {
     lib_bool (*running)(void *context);
-    lib_status (*prepare)(void *context);
+    /* On success, specify whether to request focus after showing the window. */
+    lib_status (*prepare)(void *context, lib_bool *out_activate);
     void (*failure)(void *context, lib_status status);
     void (*retire)(void *context, lib_status status);
     void (*signal)(void *context, lib_window_signal signal);

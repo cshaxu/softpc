@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 open. S68 accepted and closed at 6035d409. S69 P1-P4 delivered pending owner acceptance. Public packages refrozen.
+T106 open. S68 accepted and closed at 6035d409. S69 P1-P4 delivered at bac681fc. P5-P10 delivered for owner acceptance. Public packages frozen again.
 
 ## M9 T106 S69 Packet
 
@@ -26,6 +26,10 @@ T106 open. S68 accepted and closed at 6035d409. S69 P1-P4 delivered pending owne
 | Similar-Issue Sweep | Native headers, symbols, directories, build selection, links and fixtures across all five packages. |
 
 ## Current Technical Baseline
+
+S69 P5-P10 full run-27441-29381 passed 245/245 (20 gates, 205 unit, 20 integration).
+Configure 1.875 s, cached builds 2.461 and 2.333 s, publication 1.653 s, tests 38.254 s.
+Both releases SHA-256 9edb2ddf7bc1047440bfe7d987e9867a49f62bd0fe7f419da54b5799b113645e. Both INIs preserved.
 
 S69 full run-22533-29150 passed 245/245 including 20 gates, 205 unit and 20 integration tests.
 Configure 1.943 s, cached builds 2.949 and 2.455 s, publication 1.725 s, tests 37.649 s.

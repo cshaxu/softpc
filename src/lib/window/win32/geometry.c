@@ -138,7 +138,8 @@ static lib_bool win32_window_enter_fullscreen(lib_win32_hwnd window, lib_window 
             (style & ~LIB_WIN32_WS_OVERLAPPEDWINDOW) | LIB_WIN32_WS_POPUP)) return LIB_FALSE;
     lib_win32_rect bounds = info.rcMonitor;
     return lib_win32_set_window_pos(window, LIB_NULL, bounds.left, bounds.top,
-        bounds.right - bounds.left, bounds.bottom - bounds.top, LIB_WIN32_SWP_FRAMECHANGED);
+        bounds.right - bounds.left, bounds.bottom - bounds.top,
+        LIB_WIN32_SWP_FRAMECHANGED | LIB_WIN32_SWP_NOACTIVATE);
 }
 
 static lib_bool win32_window_leave_fullscreen(lib_win32_hwnd window, lib_window *context)

@@ -51,7 +51,7 @@ static lib_win32_hwnd LIB_WIN32_WINAPI create_window(lib_win32_dword ex, lib_win
     return created;
 }
 static lib_win32_bool LIB_WIN32_WINAPI hide_window(lib_win32_hwnd window, lib_i32 command)
-{ (void)command; return lib_win32_show_window(window, LIB_WIN32_SW_HIDE); }
+{ lib_test_assert(command == LIB_WIN32_SW_SHOWNA); return lib_win32_show_window(window, LIB_WIN32_SW_HIDE); }
 static lib_win32_bool LIB_WIN32_WINAPI no_foreground(lib_win32_hwnd window)
 { lib_test_assert(window == created); ++foreground_requests; return LIB_WIN32_TRUE; }
 static lib_win32_hwnd LIB_WIN32_WINAPI no_focus(lib_win32_hwnd window)
@@ -152,10 +152,11 @@ void lib_test_retirement_setup(lib_i32 fault, void (*input)(void *))
     proceed = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     lib_test_assert(waiting && proceed);
 }
-void lib_test_retirement_ready(void)
+lib_u32 lib_test_retirement_ready(void)
 {
     lib_test_assert(lib_win32_wait_for_single_object(waiting, LIB_WIN32_INFINITE) == LIB_WIN32_WAIT_OBJECT_0);
-    lib_test_assert(foreground_requests == 1u && focus_requests == 1u);
+    lib_test_assert(foreground_requests == focus_requests);
+    return focus_requests;
 }
 void lib_test_retirement_proceed(void) { lib_win32_set_event(proceed); }
 void lib_test_retirement_wait(lib_window *window)

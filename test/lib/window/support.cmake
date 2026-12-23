@@ -1,5 +1,3 @@
-set(lib_test_system_links user32 gdi32 bcrypt)
-
 function(lib_test_window target fixture)
     if(fixture STREQUAL "unavailable")
         target_compile_definitions(${target} PRIVATE lib_window_start=unavailable_start lib_window_join=unavailable_join)

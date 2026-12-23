@@ -46,9 +46,10 @@ static lib_bool kvm_window_start_cursor(kvm_window_state *state)
     return state->mode.frozen || lib_window_timer(state->window, KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS);
 }
 
-lib_status kvm_window_worker_prepare(void *opaque)
+lib_status kvm_window_worker_prepare(void *opaque, lib_bool *out_activate)
 {
     kvm_window_state *state = opaque;
+    *out_activate = !state->mode.frozen;
     if (!lib_window_title(state->window, state->component->initial_title) ||
         !kvm_window_start_cursor(state)) return LIB_STATUS_IO_ERROR;
     return kvm_component_mailboxes_select_notify(&state->component->base.mailboxes,

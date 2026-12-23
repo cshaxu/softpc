@@ -6,7 +6,8 @@
 typedef struct lib_test_point { lib_i32 x, y; } lib_test_point;
 typedef struct lib_test_window_host {
     lib_window_rect client, clipped, sized, invalidated, previous_invalidated;
-    lib_test_point origin;
+    lib_test_point origin, desktop;
+    lib_bool clip_to_desktop;
     lib_bool sizing_messages, native_zoomed, native_arranged, arranged_available,
         native_minimized, notify_during_size, fail_margin;
     lib_i32 minimum_client_width, release_ok, clip_ok, resize_ok, title_ok, client_ok,
@@ -19,8 +20,7 @@ typedef struct lib_test_window_host {
 } lib_test_window_host;
 
 extern lib_test_window_host host;
-typedef void (*lib_test_motion_fn)(void *, lib_bool, lib_i32, lib_i32,
-    lib_i32, lib_i32, lib_u32, lib_u32, lib_i32 *, lib_i32 *);
+typedef enum lib_test_coordinates { LIB_TEST_RELATIVE, LIB_TEST_ABSOLUTE, LIB_TEST_DESKTOP } lib_test_coordinates;
 
 void lib_test_probe_resize(void);
 void lib_test_probe_user_resize(void);
@@ -47,7 +47,7 @@ lib_bool lib_test_probe_bound(void);
 lib_bool lib_test_probe_refresh(void);
 void lib_test_probe_limits(void);
 lib_bool lib_test_probe_size(lib_u32 edge, lib_window_rect *bounds);
-void lib_test_probe_packet(void);
+void lib_test_probe_packet(lib_u32 device, lib_test_coordinates kind, lib_i32 x, lib_i32 y);
 void lib_test_probe_legacy(void);
 void lib_test_probe_timer(void);
 void lib_test_probe_wake(void);
@@ -60,8 +60,6 @@ void lib_test_probe_unfocus(lib_bool app);
 void lib_test_probe_wheel(lib_bool horizontal, lib_i32 delta);
 void lib_test_probe_button(lib_size i, lib_u32 action);
 void lib_test_probe_short_record(void);
-void lib_test_probe_motion(lib_test_motion_fn convert);
-void lib_test_probe_reanchor(void);
 void lib_test_probe_registration(void);
 
 #endif

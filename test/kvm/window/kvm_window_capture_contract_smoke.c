@@ -12,14 +12,6 @@ static lib_bool reject_input;
 static void attach(kvm_window_state *state)
 { state->window = lib_test_probe_attach(&kvm_window_events, state); }
 
-static void normalize_motion(void *state, lib_bool absolute, lib_i32 x, lib_i32 y,
-    lib_i32 width, lib_i32 height, lib_u32 content_width, lib_u32 content_height,
-    lib_i32 *dx, lib_i32 *dy)
-{
-    lib_test_assert(kvm_window_motion_move(state, absolute, x, y,
-        width, height, content_width, content_height, dx, dy));
-}
-
 static void resize_frame(kvm_window_state *c,
     lib_u32 width, lib_u32 height)
 {
@@ -32,6 +24,9 @@ static void check_frame_scale(kvm_window_state *c)
     resize_frame(c,1280,960);
     lib_test_assert(host.sized.right==600 && host.sized.bottom==477);
     lib_test_probe_limits();
+    lib_window_rect outer = {0,0,1616,1239};
+    (void)lib_test_probe_size(LIB_WINDOW_EDGE_BOTTOMRIGHT, &outer);
+    lib_test_assert(outer.right==1616 && outer.bottom==1239);
     lib_test_probe_zoom();
     lib_test_assert(host.sized.right==1296 && host.sized.bottom==999);
     /* Frame changes preserve natural scale, including a different aspect. */
@@ -844,7 +839,7 @@ static void check_button_and_wheel_order(kvm_window_state *c)
 
 static void flush_raw_packet(kvm_window_state *c)
 {
-    lib_test_probe_packet();
+    lib_test_probe_packet(2, LIB_TEST_RELATIVE, 4, -2);
     kvm_window_flush_mouse(c);
 }
 
@@ -867,10 +862,10 @@ static void check_raw_delivery(kvm_window *window, kvm_window_state *c)
     check_button_and_wheel_order(c);
     /* Clipping loss is detected on the next raw packet; no later content. */
     host.clipped.right+=100;
-    lib_test_probe_packet();
+    lib_test_probe_packet(2, LIB_TEST_RELATIVE, 4, -2);
     lib_test_assert(!lib_test_probe_captured() && lib_test_probe_bound()==0 && !last_mouse.data.mouse.buttons);
     before=events;
-    lib_test_probe_packet();
+    lib_test_probe_packet(2, LIB_TEST_RELATIVE, 4, -2);
     lib_test_assert(events==before);
     lib_test_assert(lib_window_capture(c->window)==0);
     lib_test_probe_unfocus(LIB_TRUE);
@@ -902,7 +897,7 @@ static void check_raw_delivery(kvm_window *window, kvm_window_state *c)
     before = events;
     lib_test_assert(lib_window_capture(c->window)==0);
     host.raw_read_ok=0;
-    lib_test_probe_packet();
+    lib_test_probe_packet(2, LIB_TEST_RELATIVE, 4, -2);
     lib_test_assert(!lib_test_probe_captured() && events==before);
     host.raw_read_ok=1;
     lib_test_assert(lib_window_capture(c->window)==0);
@@ -910,21 +905,91 @@ static void check_raw_delivery(kvm_window *window, kvm_window_state *c)
     lib_test_assert(lib_window_release(c->window)==0);
 }
 
-static void check_raw_motion(kvm_window *window, kvm_window_state *c, ack_probe *ack)
+static void expect_motion(kvm_window_state *c, lib_u32 device, lib_test_coordinates kind,
+    lib_i32 x, lib_i32 y, lib_i32 dx, lib_i32 dy)
 {
-    /* Relative packets continue even at a clipped pointer edge, without warps. */
-    host.release_ok=1; host.clip_ok=1;
-    host.client.right=640; host.client.bottom=480; host.origin.x=-900; host.origin.y=80;
-    kvm_component_options options={.input_sink=input,.input_context=ack,.failure_sink=failure};
-    lib_test_assert(kvm_component_initialize(&window->base, &options, join, dispose)==0);
-    c->component=window; c->mode.frozen=0; c->mouse_buttons=0;
+    lib_u32 before = events;
+    lib_test_probe_packet(device, kind, x, y);
+    kvm_window_flush_mouse(c);
+    lib_test_assert(lib_test_probe_captured() && events == before + (dx || dy));
+    if (dx || dy) lib_test_assert(mouse_dx == dx && mouse_dy == dy);
+}
+
+static void check_absolute_motion(kvm_window_state *c)
+{
+    host.desktop = (lib_test_point){65535,65535};
     lib_test_probe_measure(640, 480);
-    lib_test_probe_frame(640, 480);
-    lib_test_probe_motion(normalize_motion);
+    expect_motion(c, 1, LIB_TEST_DESKTOP, 40209, 30969, 0, 0);
+    expect_motion(c, 1, LIB_TEST_DESKTOP, 40209, 30969, 0, 0);
+    expect_motion(c, 1, LIB_TEST_DESKTOP, 40072, 30969, -137, 0);
+    expect_motion(c, 1, LIB_TEST_DESKTOP, 39936, 30969, -136, 0);
+    expect_motion(c, 1, LIB_TEST_DESKTOP, 39936, 30969, 0, 0);
+    lib_test_probe_measure(320, 240);
+    expect_motion(c, 1, LIB_TEST_DESKTOP, 39946, 30959, 20, -20);
+    /* Device, absolute coordinate space and desktop size changes cannot jump. */
+    lib_test_probe_measure(640, 480);
+    expect_motion(c, 2, LIB_TEST_DESKTOP, 100, 30959, 0, 0);
+    expect_motion(c, 2, LIB_TEST_ABSOLUTE, 500, 30959, 0, 0);
+    host.desktop = (lib_test_point){1920,1080};
+    expect_motion(c, 2, LIB_TEST_ABSOLUTE, 32768, 32768, 0, 0);
+    expect_motion(c, 2, LIB_TEST_ABSOLUTE, 65535, 65535, 960, 540);
+    lib_u32 before = events;
+    lib_test_probe_packet(2, LIB_TEST_ABSOLUTE, 65536, 65535);
+    lib_test_assert(!lib_test_probe_captured() && events == before);
+    lib_test_assert(lib_window_capture(c->window) == LIB_STATUS_OK);
+    expect_motion(c, 2, LIB_TEST_ABSOLUTE, 65535, 65535, 0, 0);
+    host.client.right = 320;
+    host.origin.x = 100;
+    lib_test_probe_move();
+    lib_test_probe_measure(320, 480);
+    expect_motion(c, 2, LIB_TEST_ABSOLUTE, 100, 65535, 0, 0);
     kvm_window_drop_capture(c);
     lib_test_assert(!lib_test_probe_captured() && !lib_test_probe_bound());
-    lib_test_probe_reanchor();
+    lib_test_assert(lib_window_capture(c->window) == LIB_STATUS_OK);
+    expect_motion(c, 2, LIB_TEST_ABSOLUTE, 30000, 65535, 0, 0);
+    lib_test_probe_measure(640, 480);
+    expect_motion(c, 2, LIB_TEST_RELATIVE, 4, -2, 4, -2);
+}
+
+static void check_raw_motion(kvm_window *window, kvm_window_state *c, ack_probe *ack)
+{
+    host.release_ok = host.clip_ok = 1;
+    host.client = (lib_window_rect){0,0,640,480};
+    host.origin = (lib_test_point){-900,80};
+    kvm_component_options options = {.input_sink=input,.input_context=ack,.failure_sink=failure};
+    lib_test_assert(kvm_component_initialize(&window->base, &options, join, dispose)==0);
+    window->content_policy = KVM_WINDOW_CONTENT_SCALE;
+    *c = (kvm_window_state){.component = window};
+    attach(c);
+    lib_test_probe_measure(640, 480);
+    lib_test_probe_frame(640, 480);
+    lib_test_assert(lib_window_capture(c->window) == LIB_STATUS_OK && lib_test_probe_bound());
+    /* Relative packets continue even at a clipped pointer edge, without warps. */
+    lib_i32 total = 0;
+    for (lib_u32 i = 0; i < 100; ++i) {
+        expect_motion(c, 1, LIB_TEST_RELATIVE, 20, -10, 20, -10);
+        total += mouse_dx;
+    }
+    lib_test_assert(total == 2000);
+    lib_test_probe_measure(1280, 960);
+    expect_motion(c, 1, LIB_TEST_RELATIVE, 1, 0, 0, 0);
+    expect_motion(c, 1, LIB_TEST_RELATIVE, 1, 0, 1, 0);
+    expect_motion(c, 1, LIB_TEST_RELATIVE, -1, 0, 0, 0);
+    expect_motion(c, 1, LIB_TEST_RELATIVE, -1, 0, -1, 0);
+    check_absolute_motion(c);
     check_raw_delivery(window, c);
+
+    /* Clipping to a smaller RDP desktop must not scale the data. */
+    host.clip_to_desktop = LIB_TRUE;
+    host.client = (lib_window_rect){0,0,1280,960};
+    host.origin = (lib_test_point){100,100};
+    lib_test_probe_frame(1280, 960);
+    lib_test_probe_measure(1280, 960);
+    lib_test_assert(lib_window_capture(c->window) == LIB_STATUS_OK);
+    lib_test_assert(host.clipped.right == 600 && host.clipped.bottom == 500);
+    expect_motion(c, 1, LIB_TEST_RELATIVE, 2, 0, 2, 0);
+    lib_test_assert(lib_window_release(c->window) == LIB_STATUS_OK);
+    host.clip_to_desktop = LIB_FALSE;
 }
 
 int main(int argc, char **argv)

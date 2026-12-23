@@ -617,7 +617,9 @@ timeout scheduling.
 Task owns cancellation and entry/context, embedded in one platform allocation.
 The native thread directly invokes that entry; root task destroy joins before
 releasing cancellation and disposing the allocation. Cancellation/join/destroy
-return status; failure retains ownership. Emulator machine propagates shutdown
+return status. Destroy fails only while ownership remains. Explicit reap distinguishes
+retained ownership (INTERNAL_ERROR) from a consumed task with native close
+failure (IO_ERROR). Linux nonblocking reap requires a prior successful join. Emulator machine propagates shutdown
 failure so its owner cannot release live callback targets or the driver.
 
 Synchronous request rejection returns `lib_status`, with normal wait outcomes

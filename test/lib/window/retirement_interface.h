@@ -7,7 +7,7 @@ void lib_test_retirement_close(void);
 lib_window *lib_test_retirement_raster(lib_bool fail);
 void lib_test_retirement_dispose_raster(lib_window *window);
 void lib_test_retirement_setup(lib_i32 fault, void (*input)(void *));
-void lib_test_retirement_ready(void);
+lib_u32 lib_test_retirement_ready(void);
 void lib_test_retirement_proceed(void);
 void lib_test_retirement_wait(lib_window *window);
 void lib_test_retirement_dispose(void);

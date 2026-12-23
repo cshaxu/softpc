@@ -8,7 +8,7 @@ set(lib_dirs types base window console console-broker)
 foreach(dir IN LISTS lib_dirs)
     file(COPY "${src}/lib/${dir}" DESTINATION "${root}/lib")
 endforeach()
-foreach(script IN ITEMS CMakeLists.txt base_sources.cmake verify_diagnostic.cmake
+foreach(script IN ITEMS CMakeLists.txt base_sources.cmake verify_diagnostic.cmake verify_system_links.cmake
         verify_types_pairs.cmake verify_fixed_scalars.cmake)
     file(COPY "${src}/lib/${script}" DESTINATION "${root}/lib")
 endforeach()
@@ -31,14 +31,16 @@ target_compile_options(frontend PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBU
 target_link_options(frontend PRIVATE -Wl,-Map=frontend.map)
 
 # Validate both direct and exported edges, including private static dependencies.
+include(lib/verify_system_links.cmake)
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/program.txt" CONTENT "$<TARGET_FILE:frontend>")
 set(owners ${LIB_DIRS} kvm-types kvm-base kvm-console kvm-window kvm-session frontend)
 foreach(owner IN LISTS owners)
     foreach(property IN ITEMS LINK_LIBRARIES INTERFACE_LINK_LIBRARIES)
         get_property(edges TARGET ${owner} PROPERTY ${property})
         foreach(edge IN LISTS edges)
             string(REGEX REPLACE "^[$]<LINK_ONLY:([^>]+)>$" "\\1" dep "${edge}")
-            if(NOT dep IN_LIST owners AND NOT dep IN_LIST lib_test_system_links)
-                message(FATAL_ERROR "Unexpected KVM link: ${owner} -> ${edge}")
+            if(NOT dep IN_LIST owners)
+                check_native_link("${owner}" "${dep}")
             endif()
         endforeach()
     endforeach()
@@ -62,6 +64,7 @@ foreach(archive IN ITEMS base window console console-broker kvm-base kvm-console
         message(FATAL_ERROR "Standalone consumer did not link ${archive}")
     endif()
 endforeach()
-execute_process(COMMAND "${bin}/frontend.exe" WORKING_DIRECTORY "${bin}"
+file(READ "${bin}/program.txt" program)
+execute_process(COMMAND "${program}" WORKING_DIRECTORY "${bin}"
     COMMAND_ERROR_IS_FATAL ANY)
 file(REMOVE_RECURSE "${root}")

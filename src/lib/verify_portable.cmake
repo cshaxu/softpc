@@ -1,4 +1,5 @@
 include_guard(GLOBAL)
+include("${CMAKE_CURRENT_LIST_DIR}/verify_system_links.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/verify_fixed_scalars.cmake")
 
 # Only Lib owns host bindings. The existing scanners already extract literal
@@ -42,8 +43,6 @@ function(check_portable_tree root)
         if(build MATCHES "(^|[^a-z0-9])(win32|win64|linux|unix|apple|mingw|cygwin|windows|posix|cmake_(host_)?system_name|platform_id)([^a-z0-9]|$)")
             shared_reject("Portable build must not select platform implementations: ${entry}")
         endif()
-        if(build MATCHES "(^|[^a-z0-9_])(-l|lib)?(user32|gdi32|kernel32|winmm|ole32|oleaut32|advapi32|shell32|comdlg32|comctl32|ws2_32|ntdll|msimg32|opengl32|dwmapi|uxtheme|pthread|x11|asound|wayland-client)([^a-z0-9_]|$)")
-            shared_reject("Direct platform library in portable build: ${entry}")
-        endif()
+        reject_native_links("${entry}" "${build}")
     endforeach()
 endfunction()

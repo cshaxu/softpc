@@ -369,6 +369,7 @@ static lib_win32_dword LIB_WIN32_WINAPI win32_window_worker(void *opaque)
     lib_win32_wndclassw klass;
     lib_win32_msg message;
     lib_win32_hwnd window;
+    lib_bool activate;
     lib_i32 initial_left;
     lib_i32 initial_top;
     lib_i32 initial_width;
@@ -383,6 +384,7 @@ static lib_win32_dword LIB_WIN32_WINAPI win32_window_worker(void *opaque)
        pointer moves, defeating content capture. */
     klass.hCursor = LIB_NULL;
     klass.hbrBackground = (lib_win32_hbrush)lib_win32_get_stock_object(LIB_WIN32_BLACK_BRUSH);
+    /* Existing desktop automation locates this native class by name. */
     klass.lpszClassName = L"LibKvmWindow";
     state->startup_status = LIB_STATUS_INVALID_STATE;
     if (lib_win32_register_class_w(&klass) == 0 && lib_win32_get_last_error() != LIB_WIN32_ERROR_CLASS_ALREADY_EXISTS)
@@ -405,15 +407,15 @@ static lib_win32_dword LIB_WIN32_WINAPI win32_window_worker(void *opaque)
     if (window == LIB_NULL) goto startup_failed;
     context->transparent_cursor = win32_window_create_transparent_cursor();
     state->startup_status = context->transparent_cursor ?
-        context->callbacks->prepare(context->context) : LIB_STATUS_IO_ERROR;
+        context->callbacks->prepare(context->context, &activate) : LIB_STATUS_IO_ERROR;
     if (state->startup_status != LIB_STATUS_OK) {
         (void)win32_window_destroy(context);
         goto startup_failed;
     }
     lib_win32_send_message_a(window, WIN32_WINDOW_WAKE, 0, 0);
-    lib_win32_show_window(window, LIB_WIN32_SW_SHOW);
+    lib_win32_show_window(window, LIB_WIN32_SW_SHOWNA);
     lib_win32_update_window(window);
-    (void)lib_window_focus(context);
+    if (activate) (void)lib_window_focus(context);
     if (!lib_win32_set_event(state->ready)) {
         state->startup_status = LIB_STATUS_IO_ERROR;
         context->callbacks->failure(context->context, LIB_STATUS_IO_ERROR);

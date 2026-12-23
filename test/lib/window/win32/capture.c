@@ -59,14 +59,12 @@ static lib_win32_bool LIB_WIN32_WINAPI close_worker_handle(lib_win32_handle hand
 
 static lib_win32_hwnd owner, focused;
 
-static lib_bool clip_to_desktop, clip_query_fails;
+static lib_bool clip_query_fails;
 
-static lib_win32_raw_input raw_record;
 static lib_win32_raw_input_device raw_binding;
 static lib_u32 raw_registrations, raw_removals;
 static lib_i32 raw_register_ok=1, raw_query_ok=1, raw_remove_ok=1;
 static lib_win32_uint raw_size=sizeof(lib_win32_raw_input);
-static lib_i32 desktop_width=65535, desktop_height=65535;
 static lib_bool registration_locked;
 static base_sync_event *registration_entered, *registration_continue, *registration_attempt;
 static void registration_lock(lib_win32_srwlock *lock)
@@ -113,16 +111,16 @@ static lib_win32_bool LIB_WIN32_WINAPI register_raw(const lib_win32_raw_input_de
 }
 static lib_win32_uint LIB_WIN32_WINAPI read_raw(lib_win32_hraw_input h,lib_win32_uint command,lib_win32_lpvoid data,lib_win32_uint *size,lib_win32_uint header)
 {
-    lib_test_assert(h==(lib_win32_hraw_input)1 && command==LIB_WIN32_RID_INPUT && *size==sizeof(lib_win32_raw_input));
+    lib_test_assert(h != LIB_NULL && command==LIB_WIN32_RID_INPUT && *size==sizeof(lib_win32_raw_input));
     lib_test_assert(header==sizeof(lib_win32_raw_input_header)); ++host.raw_reads;
     if (!host.raw_read_ok) return (lib_win32_uint)-1;
-    *(lib_win32_raw_input *)data=raw_record; return raw_size;
+    *(lib_win32_raw_input *)data=*(lib_win32_raw_input *)h; return raw_size;
 }
 static lib_i32 LIB_WIN32_WINAPI metrics(lib_i32 index)
 {
     lib_test_assert(index==LIB_WIN32_SM_CXSCREEN || index==LIB_WIN32_SM_CYSCREEN ||
         index==LIB_WIN32_SM_CXVIRTUALSCREEN || index==LIB_WIN32_SM_CYVIRTUALSCREEN);
-    return index==LIB_WIN32_SM_CXSCREEN || index==LIB_WIN32_SM_CXVIRTUALSCREEN ? desktop_width : desktop_height;
+    return index==LIB_WIN32_SM_CXSCREEN || index==LIB_WIN32_SM_CXVIRTUALSCREEN ? host.desktop.x : host.desktop.y;
 }
 static lib_win32_bool LIB_WIN32_WINAPI get_clip(lib_win32_rect *r) { if(clip_query_fails) return LIB_WIN32_FALSE; lib_win32_rect_store(r, &host.clipped); return LIB_WIN32_TRUE; }
 
@@ -205,7 +203,7 @@ static lib_win32_bool LIB_WIN32_WINAPI clip(const lib_win32_rect *r)
     ++host.clips;
     if (r) {
         host.clipped = lib_win32_rect_value(r);
-        if (clip_to_desktop) {
+        if (host.clip_to_desktop) {
             if (host.clipped.left < 0) host.clipped.left=0;
             if (host.clipped.top < 0) host.clipped.top=0;
             if (host.clipped.right > 600) host.clipped.right=600;
@@ -273,6 +271,7 @@ static lib_win32_bool LIB_WIN32_WINAPI resize(lib_win32_hwnd w, lib_win32_hwnd a
 {
     (void)w;(void)after;(void)x;(void)y;(void)f;
     if (f & LIB_WIN32_SWP_FRAMECHANGED) {
+        lib_test_assert(f & LIB_WIN32_SWP_NOACTIVATE);
         if (!(f & LIB_WIN32_SWP_NOSIZE)) {
             lib_test_assert(x == -1024 && y == 0);
             host.client=(lib_window_rect){ 0, 0, cx, cy };
@@ -569,13 +568,17 @@ lib_u32 lib_test_probe_owner(void)
 void lib_test_probe_set_owner(lib_u32 id) { owner = (lib_win32_hwnd)(lib_size)id; }
 void lib_test_probe_force_capture(void)
 { native.mouse.captured = LIB_TRUE; native.mouse.window = owner = native.window; }
-lib_bool lib_test_probe_bound(void) { return raw_binding.usUsage != 0u; }
+lib_bool lib_test_probe_bound(void)
+{
+    if (!raw_binding.usUsage) return LIB_FALSE;
+    lib_test_assert(raw_registrations && raw_binding.hwndTarget == native.window);
+    return LIB_TRUE;
+}
 lib_bool lib_test_probe_refresh(void) { return lib_win32_mouse_refresh_bounds(&native.mouse); }
 void lib_test_probe_limits(void)
 {
     lib_win32_hwnd w = native.window;
     lib_win32_minmaxinfo limits = {0};
-    lib_win32_rect outer = {0,0,1616,1239};
     limits.ptMinTrackSize=(lib_win32_point){100,100};
     limits.ptMaxTrackSize=(lib_win32_point){600,500};
     limits.ptMaxSize=(lib_win32_point){600,500};
@@ -583,8 +586,6 @@ void lib_test_probe_limits(void)
     lib_test_assert(limits.ptMaxTrackSize.x==LIB_INT32_MAX &&
         limits.ptMaxTrackSize.y==LIB_INT32_MAX);
     lib_test_assert(limits.ptMinTrackSize.x==100 && limits.ptMaxSize.x==600);
-    win32_window_proc(w,LIB_WIN32_WM_SIZING,LIB_WIN32_WMSZ_BOTTOMRIGHT,(lib_win32_lparam)&outer);
-    lib_test_assert(outer.right==1616 && outer.bottom==1239);
 }
 lib_bool lib_test_probe_size(lib_u32 edge, lib_window_rect *bounds)
 {
@@ -599,7 +600,17 @@ lib_bool lib_test_probe_size(lib_u32 edge, lib_window_rect *bounds)
     *bounds = lib_win32_rect_value(&r);
     return !!result;
 }
-void lib_test_probe_packet(void) { win32_window_proc(native.window, LIB_WIN32_WM_INPUT, 0, 1); }
+void lib_test_probe_packet(lib_u32 device, lib_test_coordinates kind, lib_i32 x, lib_i32 y)
+{
+    lib_win32_raw_input record = {0};
+    record.header.dwType = LIB_WIN32_RIM_TYPEMOUSE;
+    record.header.hDevice = (lib_win32_handle)(lib_uptr)device;
+    if (kind != LIB_TEST_RELATIVE) record.data.mouse.usFlags = LIB_WIN32_MOUSE_MOVE_ABSOLUTE;
+    if (kind == LIB_TEST_DESKTOP) record.data.mouse.usFlags |= LIB_WIN32_MOUSE_VIRTUAL_DESKTOP;
+    record.data.mouse.lLastX = x;
+    record.data.mouse.lLastY = y;
+    win32_window_proc(native.window, LIB_WIN32_WM_INPUT, 0, (lib_win32_lparam)&record);
+}
 void lib_test_probe_legacy(void) { win32_window_proc(native.window, LIB_WIN32_WM_MOUSEMOVE, 0, lib_win32_make_lparam(32767,32767)); }
 void lib_test_probe_timer(void) { win32_window_proc(native.window, LIB_WIN32_WM_TIMER, WIN32_WINDOW_CURSOR_TIMER, 0); }
 void lib_test_probe_wake(void) { win32_window_proc(native.window, WIN32_WINDOW_WAKE, 0, 0); }
@@ -624,106 +635,10 @@ void lib_test_probe_button(lib_size i, lib_u32 action)
 }
 void lib_test_probe_short_record(void)
 {
+    lib_win32_raw_input record = {0};
     raw_size = sizeof(lib_win32_raw_input_header);
-    lib_test_assert(!lib_win32_mouse_move(&native.mouse, &native, 1));
+    lib_test_assert(!lib_win32_mouse_move(&native.mouse, &native, (lib_win32_lparam)&record));
     raw_size = sizeof(lib_win32_raw_input);
-}
-static lib_test_motion_fn normalize;
-static lib_bool absolute_sample;
-static lib_i32 sample_x, sample_y;
-static void sample(void *state, lib_bool absolute, lib_i32 x, lib_i32 y)
-{
-    (void)state;
-    absolute_sample = absolute;
-    sample_x = x;
-    sample_y = y;
-}
-
-static lib_bool move(lib_win32_mouse *mouse, lib_window *c, lib_win32_lparam record,
-    lib_i32 width, lib_i32 height, lib_u32 content_width, lib_u32 content_height,
-    lib_i32 *dx, lib_i32 *dy)
-{
-    const lib_window_callbacks *events = c->callbacks;
-    lib_window_callbacks probe = *events;
-    probe.pointer_motion = sample;
-    c->callbacks = &probe;
-    lib_bool read = lib_win32_mouse_move(mouse, c, record);
-    c->callbacks = events;
-    if (read) normalize(c->context, absolute_sample, sample_x, sample_y, width, height,
-        content_width, content_height, dx, dy);
-    return read;
-}
-static void expect_motion(lib_window *c, lib_i32 width, lib_i32 height,
-    lib_i32 expected_x, lib_i32 expected_y)
-{
-    lib_i32 dx, dy;
-    lib_test_assert(move(&c->mouse,c, 1, width, height,
-        640, 480, &dx, &dy));
-    lib_test_assert(dx == expected_x && dy == expected_y);
-}
-
-void lib_test_probe_motion(lib_test_motion_fn convert)
-{
-    lib_window *c = &native;
-    normalize = convert;
-    raw_record.header.dwType=LIB_WIN32_RIM_TYPEMOUSE;
-    raw_record.header.hDevice=(lib_win32_handle)1;
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==0);
-    lib_test_assert(raw_registrations>0 && raw_binding.hwndTarget==(lib_win32_hwnd)1);
-    lib_i32 dx,dy, total=0;
-    for(lib_u32 i=0;i<100;++i) {
-        raw_record.data.mouse.lLastX=20; raw_record.data.mouse.lLastY=-10;
-        lib_test_assert(move(&c->mouse,c,1,640,480,640,480,&dx,&dy));
-        lib_test_assert(dx==20 && dy==-10); total+=dx;
-    }
-    lib_test_assert(total==2000);
-    raw_record.data.mouse.lLastX=1; raw_record.data.mouse.lLastY=0;
-    for(lib_u32 i=0;i<2;++i) {
-        lib_test_assert(move(&c->mouse,c,1,1280,960,640,480,&dx,&dy));
-        lib_test_assert(dx==(lib_i32)i && dy==0);
-    }
-    raw_record.data.mouse.lLastX=-1;
-    lib_test_assert(move(&c->mouse,c,1,1280,960,640,480,&dx,&dy) && dx==0);
-    lib_test_assert(move(&c->mouse,c,1,1280,960,640,480,&dx,&dy) && dx==-1);
-    /* Absolute samples: first anchors, repeated positions are zero, left stays left. */
-    raw_record.data.mouse.usFlags=LIB_WIN32_MOUSE_MOVE_ABSOLUTE | LIB_WIN32_MOUSE_VIRTUAL_DESKTOP;
-    raw_record.data.mouse.lLastX=40209; raw_record.data.mouse.lLastY=30969;
-    expect_motion(c, 640, 480, 0, 0);
-    expect_motion(c, 640, 480, 0, 0);
-    raw_record.data.mouse.lLastX=40072;
-    expect_motion(c, 640, 480, -137, 0);
-    raw_record.data.mouse.lLastX=39936;
-    expect_motion(c, 640, 480, -136, 0);
-    expect_motion(c, 640, 480, 0, 0);
-    raw_record.data.mouse.lLastX+=10; raw_record.data.mouse.lLastY-=10;
-    expect_motion(c, 320, 240, 20, -20);
-    /* Device, absolute coordinate space and desktop size changes cannot jump. */
-    raw_record.header.hDevice=(lib_win32_handle)2; raw_record.data.mouse.lLastX=100;
-    expect_motion(c, 640, 480, 0, 0);
-    raw_record.data.mouse.usFlags=LIB_WIN32_MOUSE_MOVE_ABSOLUTE;
-    raw_record.data.mouse.lLastX=500;
-    expect_motion(c, 640, 480, 0, 0);
-    desktop_width=1920; desktop_height=1080;
-    raw_record.data.mouse.lLastX=32768; raw_record.data.mouse.lLastY=32768;
-    expect_motion(c, 640, 480, 0, 0);
-    raw_record.data.mouse.lLastX=65535; raw_record.data.mouse.lLastY=65535;
-    expect_motion(c, 640, 480, 960, 540);
-    raw_record.data.mouse.lLastX=65536;
-    lib_test_assert(!move(&c->mouse,c,1,640,480,640,480,&dx,&dy));
-    raw_record.data.mouse.lLastX=100;
-    host.client.right=320; host.origin.x=100;
-    win32_window_update_clip(c);
-    lib_test_assert(c->mouse.captured);
-    expect_motion(c, 320, 480, 0, 0);
-}
-void lib_test_probe_reanchor(void)
-{
-    lib_window *c = &native;
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==0);
-    raw_record.data.mouse.lLastX=30000;
-    expect_motion(c, 320, 480, 0, 0);
-    raw_record.data.mouse.usFlags=0; raw_record.data.mouse.lLastX=4; raw_record.data.mouse.lLastY=-2;
-    expect_motion(c, 640, 480, 4, -2);
 }
 void lib_test_probe_registration(void)
 {
@@ -776,19 +691,6 @@ void lib_test_probe_registration(void)
     }
     lose_focus_on_capture = replace_capture = LIB_FALSE;
     host.release_ok = raw_remove_ok = 1;
-    /* Native clipping truncates a client larger than a small RDP desktop. */
-    clip_to_desktop=LIB_TRUE;
-    host.client=(lib_window_rect){0,0,1280,960}; host.origin=(lib_test_point){100,100};
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_OK);
-    lib_test_assert(c->mouse.bounds.right==600 && c->mouse.bounds.bottom==500);
-    raw_record=(lib_win32_raw_input){0};
-    raw_record.header.dwType=LIB_WIN32_RIM_TYPEMOUSE;
-    raw_record.data.mouse.lLastX=2;
-    lib_i32 clipped_dx, clipped_dy;
-    lib_test_assert(move(&c->mouse,c,1,1280,960,1280,960,&clipped_dx,&clipped_dy));
-    lib_test_assert(clipped_dx==2 && clipped_dy==0 && c->mouse.captured);
-    lib_test_assert(lib_win32_mouse_release(&c->mouse)==LIB_STATUS_OK);
-    clip_to_desktop=LIB_FALSE;
     clip_query_fails=LIB_TRUE;
     lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_IO_ERROR);
     lib_test_assert(!c->mouse.captured && owner==LIB_NULL && raw_binding.usUsage==0u);

@@ -78,7 +78,7 @@ if(DEFINED owner_root)
     file(WRITE "${probe}/CMakeLists.txt"
         [[target_sources(other PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../lib/console-broker/display.c")]])
     verify(kvm "Foreign test package")
-    foreach(build IN ITEMS "target_link_libraries(unit PRIVATE GDI32)" "target_link_options(unit PRIVATE -luser32)")
+    foreach(build IN ITEMS "target_link_libraries(unit PRIVATE bcrypt)" "target_link_libraries(unit PRIVATE GDI32)" "target_link_options(unit PRIVATE -luser32)")
         file(WRITE "${probe}/CMakeLists.txt" "${build}")
         verify(kvm "Direct platform library")
     endforeach()

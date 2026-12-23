@@ -141,7 +141,7 @@ void test_delayed_destroy(void)
     options.component.input_sink = input;
     options.component.failure_sink = failed;
     lib_test_assert(kvm_window_create(&options, "delayed retirement proof", LIB_FALSE, &context.window) == LIB_STATUS_OK);
-    lib_test_retirement_ready();
+    lib_test_assert(lib_test_retirement_ready() == 1u);
     lib_test_assert(base_sync_task_create(delayed_destroy, &context, &thread) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_wait(context.entered, LIB_UINT32_MAX) == BASE_SYNC_WAIT_SIGNALED);
     /* Destroy must wait beyond the former five-second deadline. */
@@ -179,7 +179,7 @@ kvm_window *test_window_start(lib_i32 fault, kvm_frame_exchange *exchange)
         return LIB_NULL;
     }
     lib_test_assert(kvm_window_create(&options, "retirement proof", frozen, &window) == LIB_STATUS_OK);
-    lib_test_retirement_ready();
+    lib_test_assert(lib_test_retirement_ready() == (frozen ? 0u : 1u));
     lib_test_assert(window->keep_mouse_capture_on_unfocus == options.keep_mouse_capture_on_unfocus);
     return window;
 }
