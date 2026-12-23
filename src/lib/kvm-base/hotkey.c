@@ -3,7 +3,7 @@
 #include "lib/kvm-base/modifier.h"
 
 static const kvm_hotkey_registration *kvm_hotkey_registry_match(
-    const kvm_hotkey_registry *registry, base_key key, lib_u8 modifiers)
+    const kvm_hotkey_registry *registry, lib_key key, lib_u8 modifiers)
 {
     lib_u32 index;
     for (index = 0u; index < registry->count; ++index) {
@@ -27,8 +27,8 @@ static lib_bool kvm_hotkey_registry_has_modifier(const kvm_hotkey_registry *regi
 static lib_bool kvm_hotkey_same_key(const kvm_input_event *a,
     const kvm_input_event *b)
 {
-    if ((a->data.key.flags & BASE_KEY_FLAG_EXTENDED) !=
-        (b->data.key.flags & BASE_KEY_FLAG_EXTENDED)) return LIB_FALSE;
+    if ((a->data.key.flags & LIB_KEY_FLAG_EXTENDED) !=
+        (b->data.key.flags & LIB_KEY_FLAG_EXTENDED)) return LIB_FALSE;
     if (a->data.key.scan_code != 0u || b->data.key.scan_code != 0u)
         return a->data.key.scan_code == b->data.key.scan_code;
     return a->data.key.key == b->data.key.key;
@@ -188,7 +188,7 @@ void kvm_hotkey_matcher_discard(kvm_hotkey_matcher *matcher)
 }
 
 const kvm_input_event *kvm_hotkey_matcher_held_key(
-    const kvm_hotkey_matcher *matcher, base_key key)
+    const kvm_hotkey_matcher *matcher, lib_key key)
 {
     lib_size i;
     if (matcher != LIB_NULL)

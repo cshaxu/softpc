@@ -6,7 +6,7 @@
 #define KVM_HOTKEY_CAPACITY 16u
 
 typedef struct kvm_hotkey_registration {
-    base_key key;
+    lib_key key;
     lib_u8 modifiers;
     lib_u8 identifier[KVM_HOTKEY_IDENTIFIER_CAPACITY];
     lib_bool on_release; /* Consume repeats and emit once on the trigger break. */
@@ -57,6 +57,6 @@ void kvm_hotkey_matcher_discard(kvm_hotkey_matcher *matcher);
 /* Borrowed until the next submit/discard. Includes either physical side of a
  * modifier; synthesis must not release a key already owned by this ledger. */
 const kvm_input_event *kvm_hotkey_matcher_held_key(
-    const kvm_hotkey_matcher *matcher, base_key key);
+    const kvm_hotkey_matcher *matcher, lib_key key);
 
 #endif

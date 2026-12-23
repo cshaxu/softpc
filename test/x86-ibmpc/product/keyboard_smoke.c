@@ -15,7 +15,7 @@ lib_status emulator_machine_enqueue_input(emulator_machine *machine,
 }
 
 typedef struct {
-    base_key key;
+    lib_key key;
     lib_u32 scan;
     lib_bool pressed;
     lib_u32 flags;
@@ -61,15 +61,15 @@ static lib_bool chord_rejects_each_prefix(const char *identifier,
 lib_i32 main(void)
 {
     static const expected_key cad[] = {
-        { BASE_KEY_CONTROL, 0x1d, 1, 0 }, { BASE_KEY_ALT, 0x38, 1, 0 },
-        { BASE_KEY_DELETE, 0x53, 1, BASE_KEY_FLAG_EXTENDED },
-        { BASE_KEY_DELETE, 0x53, 0, BASE_KEY_FLAG_EXTENDED },
-        { BASE_KEY_ALT, 0x38, 0, 0 }, { BASE_KEY_CONTROL, 0x1d, 0, 0 }
+        { LIB_KEY_CONTROL, 0x1d, 1, 0 }, { LIB_KEY_ALT, 0x38, 1, 0 },
+        { LIB_KEY_DELETE, 0x53, 1, LIB_KEY_FLAG_EXTENDED },
+        { LIB_KEY_DELETE, 0x53, 0, LIB_KEY_FLAG_EXTENDED },
+        { LIB_KEY_ALT, 0x38, 0, 0 }, { LIB_KEY_CONTROL, 0x1d, 0, 0 }
     };
     static const expected_key tab[] = {
-        { BASE_KEY_CONTROL, 0x1d, 0, 0 }, { BASE_KEY_ALT, 0x38, 0, 0 },
-        { BASE_KEY_ALT, 0x38, 1, 0 }, { BASE_KEY_TAB, 0x0f, 1, 0 },
-        { BASE_KEY_TAB, 0x0f, 0, 0 }, { BASE_KEY_ALT, 0x38, 0, 0 }
+        { LIB_KEY_CONTROL, 0x1d, 0, 0 }, { LIB_KEY_ALT, 0x38, 0, 0 },
+        { LIB_KEY_ALT, 0x38, 1, 0 }, { LIB_KEY_TAB, 0x0f, 1, 0 },
+        { LIB_KEY_TAB, 0x0f, 0, 0 }, { LIB_KEY_ALT, 0x38, 0, 0 }
     };
     static const struct {
         const char *identifier;

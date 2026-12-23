@@ -5,7 +5,7 @@
  * on the same Console. Detach waits for callbacks; output replacement waits
  * for writes. These gates block instead of busy-waiting. */
 
-#include "lib/base/input_interface.h"
+#include "lib/types/input_interface.h"
 
 /* A logical Console is a synchronous endpoint.  It deliberately has no
  * native handle, process ownership, reader, or presentation policy. Console
@@ -33,7 +33,7 @@ typedef enum lib_console_event_kind {
 
 typedef struct lib_console_raw_mouse {
     /* Absolute zero-based screen-buffer cells, not relative pixel motion.
-     * buttons uses BASE_MOUSE_BUTTON_*; no native input-record bits escape. */
+     * buttons uses LIB_MOUSE_BUTTON_*; no native input-record bits escape. */
     lib_i32 column;
     lib_i32 row;
     /* Signed sub-detent deltas, 120 per detent, positive right/up. */
@@ -53,7 +53,7 @@ typedef struct lib_console_event {
     lib_console_event_kind kind;
     lib_u32 binding_generation;
     union {
-        base_key_input raw_key;
+        lib_key_input raw_key;
         lib_console_raw_mouse raw_mouse;
         lib_console_line line;
     } value;

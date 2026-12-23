@@ -260,13 +260,13 @@ static int type_command(emulator_machine *runtime, const char *text)
         lib_u32 scan = *text == '.' ? 0x34u : scans[*text - 'A'];
         if (!tap_key(runtime, key, scan)) return 0;
     }
-    return tap_key(runtime, BASE_KEY_ENTER, 0x1c);
+    return tap_key(runtime, LIB_KEY_ENTER, 0x1c);
 }
 
 static int enter_windows(softpc_machine_fixture *fixture)
 {
     emulator_machine *runtime = fixture->machine;
-    const lib_u32 keys[] = { 'W', 'I', 'N', BASE_KEY_ENTER };
+    const lib_u32 keys[] = { 'W', 'I', 'N', LIB_KEY_ENTER };
     const lib_u32 scans[] = { 0x11u, 0x17u, 0x31u, 0x1cu };
     for (unsigned i = 0; i < 4u; ++i) {
         if (!send_key(runtime, keys[i], scans[i], 1) ||
@@ -277,8 +277,8 @@ static int enter_windows(softpc_machine_fixture *fixture)
 
 static int alt_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
 {
-    return send_key(runtime, BASE_KEY_ALT, 0x38, 1) &&
-        tap_key(runtime, key, scan) && send_key(runtime, BASE_KEY_ALT, 0x38, 0);
+    return send_key(runtime, LIB_KEY_ALT, 0x38, 1) &&
+        tap_key(runtime, key, scan) && send_key(runtime, LIB_KEY_ALT, 0x38, 0);
 }
 
 static int prompt_roundtrip(softpc_machine_fixture *fixture, int windowed)
@@ -298,7 +298,7 @@ static int prompt_roundtrip(softpc_machine_fixture *fixture, int windowed)
     for (unsigned i = 0; i < 6u; ++i) {
         stage = 2u + i;
         if (!softpc_test_copy_current_frame(fixture, frame)) goto done;
-        if (!alt_key(runtime, BASE_KEY_ENTER, 0x1c) ||
+        if (!alt_key(runtime, LIB_KEY_ENTER, 0x1c) ||
             !wait_for_mode(fixture, frame, windowed ^ ((i & 1u) == 0u), i ? 1u : 13u)) goto done;
         if (!type_command(runtime, "CLS")) goto done;
     }

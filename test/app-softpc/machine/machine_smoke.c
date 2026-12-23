@@ -473,11 +473,11 @@ static void run_keyboard_boot_image(const char *path)
     /* Exercise the public-key -> private adapter -> original keycode path. */
     kvm_input_event event = { 0 };
     event.type = KVM_EVENT_KEY;
-    event.data.key.key = BASE_KEY_BREAK;
+    event.data.key.key = LIB_KEY_BREAK;
     event.data.key.pressed = LIB_TRUE;
     event.data.key.scan_code = 133u;
     assert(!vm_keyboard_inject_machine_event(machine, &event));
-    event.data.key.flags = BASE_KEY_FLAG_EXTENDED;
+    event.data.key.flags = LIB_KEY_FLAG_EXTENDED;
     event.data.key.scan_code = 84u;
     assert(!vm_keyboard_inject_machine_event(machine, &event));
     event.data.key.scan_code = 0x46u;

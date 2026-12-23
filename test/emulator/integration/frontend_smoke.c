@@ -23,7 +23,7 @@ static lib_bool receive(void *context, const kvm_input_event *event)
     }
     if (event->type == KVM_EVENT_SOURCE_RETIRED) ++retired;
     if (event->type == KVM_EVENT_WINDOW_CLOSE) ++closed;
-    if (event->type == KVM_EVENT_MOUSE && (event->data.mouse.buttons & BASE_MOUSE_BUTTON_MIDDLE))
+    if (event->type == KVM_EVENT_MOUSE && (event->data.mouse.buttons & LIB_MOUSE_BUTTON_MIDDLE))
         ++middle;
     return LIB_TRUE;
 }

@@ -52,7 +52,7 @@ only application-facing `*_interface.h`, not the leaf-support contracts.
 Types declaration headers are the explicit naming exception. Consumers include the Atomic
 contract explicitly. Common scalar declarations import no platform SDK headers.
 
-Base owns neutral input definitions and decodes native keys and UTF-16 into neutral
+Types owns neutral input definitions. Base decodes native keys and UTF-16 into neutral
 values. Console-broker publishes those values; KVM owns repetition, physical
 text synthesis and copied-event delivery. Its layout query uses the same Base
 adapter. Window message flags and key-state queries are Window-local. External
@@ -65,7 +65,7 @@ component on the left:
 
 ```text
 types -> base + console + console-broker + storage + audio/pcm + audio/midi + kvm-types + kvm-base + kvm-window + kvm-console
-base -> console + console-broker + storage + audio/pcm + kvm-types + kvm-base + kvm-window + kvm-console
+base -> console + console-broker + storage + audio/pcm + kvm-base + kvm-window + kvm-console
 console -> console-broker + kvm-console
 kvm-types -> kvm-base + kvm-window + kvm-console
 kvm-base -> kvm-window + kvm-console
@@ -84,7 +84,7 @@ lifecycle controller, or public unified presenter API.
   to its platform-neutral base source. Common types headers contain no OS
   selection; platform declaration groups live in `types/win32` and
   `types/linux`. The compiler-only atomic adaptation remains common.
-- `base` owns generic sync/time, input and UTF-8 scalar validation and depends only on Types. Console and KVM
+- `base` owns generic sync/time, input decoding and UTF-8 scalar validation and depends only on Types. Console and KVM
   frame gates reuse its blocking mutex instead of private implementations.
 - `console` provides the logical Console object. It is a neutral synchronous
   endpoint: it has no native handle, platform input mode, Window, raw Console,

@@ -1208,13 +1208,13 @@ static void check_capture_bounds(kvm_window *window, kvm_win32_window_context *c
     client.right=320; client.bottom=240;
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_SIZE,0,0);
     lib_test_assert(clipped.right==20 && clipped.bottom==290);
-    c->logic.mouse_buttons=BASE_MOUSE_BUTTON_LEFT; c->mouse.motion.remainder_x=7;
+    c->logic.mouse_buttons=LIB_MOUSE_BUTTON_LEFT; c->mouse.motion.remainder_x=7;
     owner=(lib_win32_hwnd)2; notify_loss();
     lib_test_assert(!c->mouse.captured && !c->logic.mouse_buttons && !c->mouse.motion.valid);
     lib_test_assert(!c->mouse.motion.remainder_x && releases==0 && events==1 && owner==(lib_win32_hwnd)2);
     notify_loss(); lib_test_assert(events==1 && releases==0);
     lib_test_assert(kvm_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1) == LIB_STATUS_OK);
-    c->logic.mouse_buttons=BASE_MOUSE_BUTTON_RIGHT; kvm_window_drop_capture(&c->logic);
+    c->logic.mouse_buttons=LIB_MOUSE_BUTTON_RIGHT; kvm_window_drop_capture(&c->logic);
     lib_test_assert(releases==1 && events==2 && !c->mouse.captured && !c->logic.mouse_buttons);
     lib_test_assert(kvm_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1) == LIB_STATUS_OK);
     clip_ok=0; win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_MOVE,0,0);
@@ -1280,7 +1280,7 @@ static void check_blink_and_controls(kvm_window *window, kvm_win32_window_contex
     lib_test_assert(kvm_component_destroy(&window->base) == LIB_STATUS_OK);
     /* A release callback faults mid-FIFO: later controls and frame stay untouched. */
     init_window_probe(window,c,ack,LIB_NULL);
-    c->logic.mode.frozen=0; c->logic.mouse_buttons=BASE_MOUSE_BUTTON_LEFT;
+    c->logic.mode.frozen=0; c->logic.mouse_buttons=LIB_MOUSE_BUTTON_LEFT;
     reject_input=1; foreground_requests=0;
     lib_test_assert(kvm_window_release_mouse(window)==0);
     lib_test_assert(kvm_window_set_frozen(window, LIB_TRUE)==0);
@@ -1376,13 +1376,13 @@ static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
     lib_test_assert(!kvm_window_queue_mouse(&c->logic, 4, -2));
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_MOUSEWHEEL, 30u << 16, 0);
     lib_test_assert(events == before + 2 && previous_mouse.data.mouse.delta_x == 7 &&
-        previous_mouse.data.mouse.delta_y == -3 && previous_mouse.data.mouse.buttons == BASE_MOUSE_BUTTON_MIDDLE);
+        previous_mouse.data.mouse.delta_y == -3 && previous_mouse.data.mouse.buttons == LIB_MOUSE_BUTTON_MIDDLE);
     lib_test_assert(last_mouse.data.mouse.wheel_y == 30 && !last_mouse.data.mouse.wheel_x &&
-        !mouse_dx && !mouse_dy && last_mouse.data.mouse.buttons == BASE_MOUSE_BUTTON_MIDDLE);
+        !mouse_dx && !mouse_dy && last_mouse.data.mouse.buttons == LIB_MOUSE_BUTTON_MIDDLE);
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_MOUSEHWHEEL, (lib_u32)-60 << 16, 0);
     lib_test_assert(last_mouse.data.mouse.wheel_x == -60 && !last_mouse.data.mouse.wheel_y);
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_XBUTTONDOWN, 1u << 16, 0);
-    lib_test_assert(last_mouse.data.mouse.buttons == (BASE_MOUSE_BUTTON_MIDDLE | BASE_MOUSE_BUTTON_X1));
+    lib_test_assert(last_mouse.data.mouse.buttons == (LIB_MOUSE_BUTTON_MIDDLE | LIB_MOUSE_BUTTON_X1));
     /* Clipping loss is detected on the next raw packet; no later content. */
     clipped.right+=100;
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_INPUT,0,1);
@@ -1403,7 +1403,7 @@ static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
     lib_test_assert(!c->mouse.captured);
     lib_test_assert(kvm_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==0);
     window->keep_mouse_capture_on_unfocus = LIB_TRUE;
-    c->logic.mouse_buttons = BASE_MOUSE_BUTTON_LEFT;
+    c->logic.mouse_buttons = LIB_MOUSE_BUTTON_LEFT;
     c->mouse.motion.valid = LIB_TRUE;
     lib_u32 resets = input_resets;
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KILLFOCUS, 0, 0);

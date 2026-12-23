@@ -157,6 +157,12 @@ builds. P15 records final qualification. Combine coupled changes where an
 intermediate state would introduce a reverse edge. Keep all previous scenarios,
 including desktop, fault injection and the minimum frontend.
 
+## P10 — Own portable key input in Lib Types
+
+Physical key events share one value including extended identity. Base decodes, KVM Types depends only on Types. Reviewed physical consumers in SoftPC machine/input, NXVM 07cbe3de7 keyboard_mapper and MyNES driver, and NTVDM64 e4ca020863 window_keyboard and window_input_queue. Peer code unchanged. No additional pass or allocation. Changed production C/H 3190 to 3179 lines and lexical CC 682 to 681, tests 7549 to 7557 and CC 1390 to 1391. Same function counts. Keyboard ownership and forbidden duplicates checked at their definitions, layout and delivery checked by consumers. Single input header move, no Linux enablement.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 196, integration: 20 }. configure 1.469 s, build 29.231 s, rebuild 1.878 s, publish 1.319 s, tests 49.958 s. SHA-256 afdcc7ea54e30909e23c06351df0c239adb618dbfa67bfbe33c226a64b694b87.
+
 ## Original owner brief
 
 ```text

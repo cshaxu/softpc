@@ -7,7 +7,7 @@
 
 /* Neutral input delivery. held_keys is the same matcher used by sink; text
  * synthesis borrows that ledger rather than creating another held-key owner. */
-lib_bool kvm_keyboard_submit_input(const kvm_hotkey_matcher *held_keys, const base_key_input *input,
+lib_bool kvm_keyboard_submit_input(const kvm_hotkey_matcher *held_keys, const lib_key_input *input,
     kvm_input_sink sink, void *context);
 
 /* Internal native-leaf support: decode once in Base, then use the same neutral

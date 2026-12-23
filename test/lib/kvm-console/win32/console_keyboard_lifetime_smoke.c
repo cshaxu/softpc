@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/kvm-console/console.h"
-#include "lib/base/input_interface.h"
+#include "lib/types/input_interface.h"
 
 #include "../../fixtures/keyboard_capture_interface.h"
 
@@ -9,8 +9,9 @@ static void console_record(kvm_console *console, lib_u32 key, lib_u32 scan,
     lib_u32 scalar, lib_bool down, lib_u32 repeat)
 {
     lib_console_event e = { .kind = LIB_CONSOLE_EVENT_RAW_KEY };
-    e.value.raw_key=(base_key_input){.key=key,.scan_code=(lib_u16)scan,
-        .scalar=key?0:scalar,.pressed=down,.repeat_count=(lib_u16)repeat};
+    e.value.raw_key = (lib_key_input){
+        .physical = { .key=key, .scan_code=(lib_u16)scan, .pressed=down },
+        .scalar=key?0:scalar, .repeat_count=(lib_u16)repeat };
     kvm_console_receive_event(console,&e);
 }
 static void adapter_lifetime(lib_u32 scan)

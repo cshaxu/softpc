@@ -5,11 +5,11 @@
 static lib_bool kvm_keyboard_submit_character(const kvm_hotkey_matcher *held_keys, lib_u32 scalar,
     kvm_input_sink sink, void *context)
 {
-    static const base_key modifier_keys[] = { BASE_KEY_CONTROL, BASE_KEY_ALT, BASE_KEY_SHIFT };
+    static const lib_key modifier_keys[] = { LIB_KEY_CONTROL, LIB_KEY_ALT, LIB_KEY_SHIFT };
     static const lib_u16 modifier_scans[] = { 0x1du, 0x38u, 0x2au };
     kvm_input_event keys[4] = { 0 };
     lib_bool owned[4] = { 0 };
-    base_key_input mapped;
+    lib_key_event mapped;
     lib_u32 i, count = 0u;
     lib_u8 active = 0u;
 
@@ -23,7 +23,7 @@ static lib_bool kvm_keyboard_submit_character(const kvm_hotkey_matcher *held_key
     /* Snapshot before any delivery can grow the shared ledger. This local
      * chord owns only the keys it adds; it is not a second held-key table. */
     for (i = 0u; i < 4u; ++i) {
-        base_key identity = i < 3u ? modifier_keys[i] : mapped.key;
+        lib_key identity = i < 3u ? modifier_keys[i] : mapped.key;
         const kvm_input_event *held = kvm_hotkey_matcher_held_key(held_keys, identity);
         if (i < 3u) {
             if (held != LIB_NULL) active |= (lib_u8)(1u << i);
@@ -59,20 +59,15 @@ static lib_bool kvm_keyboard_submit_character(const kvm_hotkey_matcher *held_key
 }
 
 
-lib_bool kvm_keyboard_submit_input(const kvm_hotkey_matcher *held_keys, const base_key_input *input,
+lib_bool kvm_keyboard_submit_input(const kvm_hotkey_matcher *held_keys, const lib_key_input *input,
     kvm_input_sink sink, void *context)
 {
     lib_u32 count;
     if (input == LIB_NULL || sink == LIB_NULL) return LIB_FALSE;
     count = input->repeat_count != 0u ? input->repeat_count : 1u;
-    if (input->key != 0u) {
-        kvm_input_event event = { .type = KVM_EVENT_KEY };
-        event.data.key.pressed = input->pressed;
-        event.data.key.key = input->key;
-        event.data.key.scan_code = input->scan_code;
-        event.data.key.flags = input->extended ? BASE_KEY_FLAG_EXTENDED : 0u;
-        event.data.key.modifiers = input->modifiers;
-        if (!input->pressed) count = 1u;
+    if (input->physical.key != 0u) {
+        kvm_input_event event = { .type = KVM_EVENT_KEY, .data.key = input->physical };
+        if (!input->physical.pressed) count = 1u;
         while (count-- != 0u)
             if (!sink(context, &event)) return LIB_FALSE;
     } else if (input->scalar != 0u) {
@@ -87,7 +82,7 @@ base_keyboard_result kvm_keyboard_submit_record(base_keyboard_decoder *state,
     const kvm_hotkey_matcher *held_keys, const base_keyboard_record *record, kvm_input_sink sink,
     void *context)
 {
-    base_key_input input;
+    lib_key_input input;
     base_keyboard_result result;
     if (sink == LIB_NULL) return BASE_KEYBOARD_REJECTED;
     result = base_keyboard_decode(state, record, &input);

@@ -59,7 +59,7 @@ target_link_libraries(console PUBLIC types base)
 
 add_library(kvm-types INTERFACE)
 library_root(kvm-types)
-target_link_libraries(kvm-types INTERFACE types base)
+target_link_libraries(kvm-types INTERFACE types)
 
 set(LIBRARY_KVM_BASE_SOURCES
     kvm-base/publisher.c

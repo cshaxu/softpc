@@ -87,8 +87,8 @@ int main(void)
         sizeof(stale_input)) == SOFTPC_MACHINE_OK);
     assert(stale_input == 0u);
 
-    assert(runtime_input_enqueue_key(runtime, 0x1du, BASE_KEY_CONTROL, 1u));
-    assert(runtime_input_enqueue_key(runtime, 0x1du, BASE_KEY_CONTROL, 0u));
+    assert(runtime_input_enqueue_key(runtime, 0x1du, LIB_KEY_CONTROL, 1u));
+    assert(runtime_input_enqueue_key(runtime, 0x1du, LIB_KEY_CONTROL, 0u));
     deadline = softpc_test_clock_milliseconds() + 1000u;
     assert(runtime_input_wait_for_byte(machine, 0x502u, 0x01u, deadline));
     assert(emulator_machine_state_get(runtime) == EMULATOR_MACHINE_RUNNING);
@@ -100,7 +100,7 @@ int main(void)
        records cannot make this assertion flaky. */
     assert(emulator_machine_pause(runtime));
     assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 1u));
-    assert(!runtime_input_enqueue_key(runtime, 0x1du, BASE_KEY_CONTROL, 0u));
+    assert(!runtime_input_enqueue_key(runtime, 0x1du, LIB_KEY_CONTROL, 0u));
     assert(emulator_machine_stop(runtime));
     assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 1u));
     /* Guest RAM survives a reset. Clear the boot marker while stopped, so

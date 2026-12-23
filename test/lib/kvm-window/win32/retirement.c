@@ -157,8 +157,8 @@ static void input_scenario(void)
     kvm_win32_window_context *ctx = win32_window_context(created);
     kvm_input_event key = { .type = KVM_EVENT_KEY };
     key.data.key.pressed = LIB_TRUE; key.data.key.scan_code = 0x1d;
-    key.data.key.key = scenario == 7 ? 'A' : BASE_KEY_CONTROL;
-    key.data.key.modifiers = BASE_KEY_MODIFIER_CONTROL;
+    key.data.key.key = scenario == 7 ? 'A' : LIB_KEY_CONTROL;
+    key.data.key.modifiers = LIB_KEY_MODIFIER_CONTROL;
     if (scenario == 7) {
         lib_test_assert(!kvm_window_emit_normalized(&ctx->logic, &key));
         lib_test_assert(!kvm_window_emit_normalized(&ctx->logic, &key));
@@ -260,7 +260,7 @@ kvm_window *test_window_start(lib_i32 fault, kvm_frame_exchange *exchange)
     options.keep_mouse_capture_on_unfocus = scenario == 0;
     lib_test_assert(kvm_hotkey_registry_register(&options.component.hotkeys,
         &(kvm_hotkey_registration){ 'P',
-            BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "toggle", LIB_FALSE }) == LIB_STATUS_OK);
+            LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "toggle", LIB_FALSE }) == LIB_STATUS_OK);
     if (scenario==13 || scenario==15 || scenario==19 || scenario>=22) {
         lib_test_assert(kvm_window_create(&options, &window)==
             (scenario==23 ? LIB_STATUS_INVALID_STATE : LIB_STATUS_IO_ERROR) && !window);
