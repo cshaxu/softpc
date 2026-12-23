@@ -300,3 +300,9 @@ Lib outward, cached pair, both publications and INI checks passed. { checks: 20,
 Install the event sink before launching the worker so early retirement cannot be overwritten. Undo on creation failure. The callback no longer races the native handle assignment or depends on a fake test handle. Root owns stop signaling, failure disposition and disposal. Native join retains the required zero-time check after a failed wake. Base Task offers no equivalent bounded join. Removed a native state allocation and avoided a new abstraction. Kept keyboard lifetime and shutdown fault cases. Linux retains unsupported startup.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.812, 'build': 4.707, 'rebuild': 2.148, 'publish': 1.424, 'tests': 28.999}. SHA-256 5d0110dbcaf78bd90df7695ac0cd2cf53aa4b19050350c2e170ab94951b6f276.
+
+## P16 — Move Window control and ACK ordering to the root worker
+
+The selected backend embeds the owner-thread state. The shared worker consumes the FIFO, gates frozen input and requests capture after successful changes before the next ACK. No new dispatch table, wake, thread or public interface. Kept synchronous native placement and fault injection. Expanded the notifier guard to the root unit and added negative control and ACK probes. The atomic dependency gate caught the missing direct include, corrected before rerunning full. Isolated capture, input, keyboard lifetime and four terminal negatives passed.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.96, 'build': 4.949, 'rebuild': 2.253, 'publish': 1.517, 'tests': 28.957}. SHA-256 e13141a04e13baedc64428f6977dac3290db7962012ee876b754a5fbd9ea5c80.

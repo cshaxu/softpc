@@ -167,7 +167,7 @@ void win32_window_capture_client_size(lib_win32_hwnd window,
 
     if (window == LIB_NULL || context == LIB_NULL) return;
     if (!lib_win32_get_client_rect(window, &client)) {
-        kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
+        kvm_component_fail(&context->logic.component->base, LIB_STATUS_IO_ERROR);
         return;
     }
     context->geometry.client_width = client.right - client.left;
@@ -191,14 +191,14 @@ static void win32_window_enforce_aspect(lib_win32_hwnd window,
     status = kvm_win32_enforce_client_aspect(window, context->surface.width,
         context->surface.height, basis);
     context->geometry.correcting_aspect = LIB_FALSE;
-    if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
+    if (status != LIB_STATUS_OK) kvm_component_fail(&context->logic.component->base, status);
 }
 
 void win32_window_resize_client(lib_win32_hwnd window,
     kvm_win32_window_context *context, lib_bool automatic)
 {
     const lib_u32 width = context->surface.width, height = context->surface.height;
-    if (kvm_window_adaptive(context->component, context->mode) || !width || !height ||
+    if (kvm_window_adaptive(context->logic.component, context->logic.mode) || !width || !height ||
         (context->geometry.client_surface_width == width &&
          context->geometry.client_surface_height == height)) return;
     lib_u64 target_width = width, target_height = height;
@@ -219,7 +219,7 @@ void win32_window_resize_client(lib_win32_hwnd window,
     if (target_width == 0u) target_width = 1u;
     if (target_height == 0u) target_height = 1u;
     if (target_width > LIB_INT32_MAX || target_height > LIB_INT32_MAX) {
-        kvm_component_fail(&context->component->base, LIB_STATUS_UNSUPPORTED);
+        kvm_component_fail(&context->logic.component->base, LIB_STATUS_UNSUPPORTED);
         return;
     }
     /* Programmatic size changes must not replace the user's scale with a
@@ -229,7 +229,7 @@ void win32_window_resize_client(lib_win32_hwnd window,
         (lib_u32)target_height, automatic && initial);
     context->geometry.correcting_aspect = LIB_FALSE;
     if (status != LIB_STATUS_OK) {
-        kvm_component_fail(&context->component->base, status);
+        kvm_component_fail(&context->logic.component->base, status);
         return;
     }
     context->geometry.client_surface_width = width;
@@ -281,7 +281,7 @@ void win32_window_scale_zoom(lib_win32_hwnd window,
         context->geometry.scale_pixels = (lib_u32)context->geometry.client_width;
         context->geometry.scale_source = context->surface.width;
     }
-    if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
+    if (status != LIB_STATUS_OK) kvm_component_fail(&context->logic.component->base, status);
 }
 
 static lib_bool win32_window_enter_fullscreen(lib_win32_hwnd window, kvm_win32_window_context *context)
@@ -291,7 +291,7 @@ static lib_bool win32_window_enter_fullscreen(lib_win32_hwnd window, kvm_win32_w
     context->windowed.length = sizeof(context->windowed);
     if (!lib_win32_get_monitor_info_a(monitor, &info) ||
         !lib_win32_get_window_placement(window, &context->windowed)) return LIB_FALSE;
-    context->mode.fullscreen = LIB_TRUE;
+    context->logic.mode.fullscreen = LIB_TRUE;
     if (lib_win32_is_zoomed(window)) lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
     lib_win32_long_ptr style = lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE);
     if (!lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE,
@@ -310,17 +310,19 @@ static lib_bool win32_window_leave_fullscreen(lib_win32_hwnd window, kvm_win32_w
         !lib_win32_set_window_pos(window, LIB_NULL, 0, 0, 0, 0, LIB_WIN32_SWP_FRAMECHANGED |
             LIB_WIN32_SWP_NOACTIVATE | LIB_WIN32_SWP_NOMOVE | LIB_WIN32_SWP_NOSIZE |
             LIB_WIN32_SWP_NOZORDER)) return LIB_FALSE;
-    context->mode.fullscreen = LIB_FALSE;
+    context->logic.mode.fullscreen = LIB_FALSE;
     win32_window_resize_client(window, context, LIB_TRUE);
     return LIB_TRUE;
 }
 
-lib_bool win32_window_toggle_fullscreen(lib_win32_hwnd window, kvm_win32_window_context *context)
+lib_bool kvm_window_platform_fullscreen(kvm_window_state *state)
 {
+    kvm_win32_window_context *context = (kvm_win32_window_context *)state;
+    lib_win32_hwnd window = context->window;
     /* Native placement sends synchronous size messages. Report only settled bounds. */
     lib_bool moving = context->geometry.moving;
     context->geometry.moving = LIB_TRUE;
-    lib_bool ok = context->mode.fullscreen ? win32_window_leave_fullscreen(window, context) :
+    lib_bool ok = context->logic.mode.fullscreen ? win32_window_leave_fullscreen(window, context) :
         win32_window_enter_fullscreen(window, context);
     context->geometry.moving = moving;
     return ok;

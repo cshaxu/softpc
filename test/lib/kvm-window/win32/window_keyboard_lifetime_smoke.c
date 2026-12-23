@@ -37,7 +37,7 @@ static void adapter_lifetime(lib_u32 scan)
     lib_test_assert(kvm_component_initialize(&window.base, &options, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    context.component = &window; window_context = &context;
+    context.logic.component = &window; window_context = &context;
     lib_win32_hwnd handle = (lib_win32_hwnd)1;
     lib_win32_lparam lp = (lib_win32_lparam)scan << 16;
     /* New source: the previous cooked reader consumed the make. */
@@ -153,7 +153,7 @@ static void repeat_delivery_failure(void)
     lib_test_assert(kvm_component_initialize(&window.base, &options, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    context.component = &window; window_context = &context;
+    context.logic.component = &window; window_context = &context;
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, 'A', 0x1e0005);
     lib_test_assert(c.count == 2 && c.attempts == 3 && window.base.stopping);
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, 'B', 0x300001);
