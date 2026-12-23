@@ -40,9 +40,16 @@ int main(void)
     for (lib_u32 i = 0; i < 16; ++i) {
         bytes[0] = (lib_u8)(0xf0 + i);
         bytes[1] = bytes[2] = 0;
-        lib_test_assert(audio_midi_short_pack(bytes, lengths[i] ? lengths[i] : 1,
-            &packed) == (lengths[i] ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT));
+        for (lib_u32 count = 0; count <= 4; ++count) {
+            lib_status expected = count && count == lengths[i] ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
+            lib_test_assert(audio_midi_short_pack(bytes, count, &packed) == expected);
+        }
     }
+    bytes[0] = 0xf2;
+    bytes[1] = bytes[2] = 0x7f;
+    lib_test_assert(audio_midi_short_pack(bytes, 3, &packed) == LIB_STATUS_OK && packed == 0x7f7ff2u);
+    bytes[2] = 0x80;
+    lib_test_assert(audio_midi_short_pack(bytes, 3, &packed) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(audio_midi_short_pack(LIB_NULL, 1, &packed) == LIB_STATUS_INVALID_ARGUMENT);
     bytes[0] = 0x40;
     lib_test_assert(audio_midi_short_pack(bytes, 1, &packed) == LIB_STATUS_INVALID_ARGUMENT);

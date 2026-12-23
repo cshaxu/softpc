@@ -114,3 +114,52 @@ C11 thread-local identity. Keep the documentation reminder open until then.
 
 Full run-23396-5892, 20 checks + 203 unit + 20 integration, 243/243.
 configure 1.831 s, build 5.694 s, rebuild 2.295 s, publish 1.532 s, tests 42.75 s.
+
+## P6 Complexity and final review
+
+Use one 16-byte status-length table for system short messages. Zero
+denotes unsupported status because count zero is rejected first.
+The channel rule, byte validation, packing and platform wait are unchanged.
+An isolated i686 GCC -O2 comparison with P5 covered 256 statuses times
+256 values of each data byte times counts 0 through 4. All 83,886,080
+status and output pairs matched, including untouched output on failures.
+Permanent tests check every system length and both bytes of song position.
+
+### Eight quality areas
+
+- Performance. Mixed channel and system messages in alternating ABBA order,
+  six samples per version. At 8M calls, wall ms before 48.61/38.92/57.17/
+  44.77/43.18/38.26 and after 37.98/43.82/59.86/56.70/59.52/37.24.
+  Rechecked 40M with thread cycles per call before 9.75/12.04/11.04/
+  13.63/11.89/11.64 and after 10.50/10.47/14.95/15.98/11.31/11.35.
+  Medians 11.765 and 11.33, identical checksums. High variability.
+  Native audio and desktop regressions passed. No guest speedup claim.
+- Complexity. Lib production CC 1156 to 1137, peak 20 to 17. Pack 20 to 9
+  across P4 and P6. Wait-many and audio attach retain OS failure handling.
+  Lib tests 1154 to 1160, peak 31 to 27.
+- Boundaries. Recounted the same 100 source and 66 test package paths.
+  Changed members map to P1–P6 above. Retain unchanged contracts, OS
+  providers and verification files under their existing owners. No new
+  component, function shim, guest or XP change.
+- Scale. Lib production 6284 to 6267 lines, tests 6227 to 6261.
+  Including the one KVM consumer and its test, production C/H +74/-92,
+  tests +157/-117. The extra tests are focused on boundary behavior.
+- Direction. Private worker state stays local. Consumer rebuild required
+  for the changed Lib frame. KVM CC unchanged in production, +1 in tests.
+  Component DAG and negative checks passed.
+- Test ownership. Exported just ten directories into a fresh root and
+  configured test/lib/support. CTest 136/136 in 21.66 s, 131 unit and
+  five integration including desktop and native audio. Linux support
+  remains contract-only. No exclusions from full x86 qualification.
+- Execution. Parallel research, serial reviewed candidates, cached builds,
+  timestamp rechecks and two digest-verified publications per pass. P2
+  exposed an incomplete type in the white-box factory. Define its body
+  after the implementation and requalify. For isolated GCC arguments
+  quote the dotted Ninja include path in PowerShell.
+- Symmetry. Final declaration/definition comparison found no remaining
+  named parameter mismatches in Lib C implementations or doubles matched
+  to Lib headers. Platform vocabulary and provider checks passed.
+  No outstanding Lib path. KVM and Emulator audits require admission.
+
+Full run-23968-19087, 20 checks + 203 unit + 20 integration, 243/243.
+configure 1.999 s, build 6.259 s, rebuild 2.572 s, publish 1.744 s, tests 38.541 s.
