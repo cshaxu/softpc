@@ -1,4 +1,29 @@
-# Four Lib owners and the cost of their contracts
+# M9 T106 S62 Lib contracts and audio scheduling
+
+Accepted and closed through P16 (f93d6410).
+
+## M9 T106 S62 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner extended S62 after P4. The Lib exception applied only to P5–P7 and affected clients. Owner approved P8 joint implementation, limited to Lib presentation and Emulator with affected consumers. UI and Machine are peers below Session. Owner approved P10–P13 after design P9. Lib exception only for Audio and affected consumers. Owner approved P14 isolated diagnosis and then P15–P16 for HLT and polling. |
+| Objective | Simplify from Types outward and verify eight quality areas. Track the 50% challenge without hiding costs. |
+| Non-goals | No edits to reference repositories, guest media or INI. Preserve semantics, test coverage and platform support. |
+| Reference Baseline | Extension from SoftPC 4e127a1f. NXVM 6ead06755 and NTVDM64 7156d6f43b are read-only working-tree references. |
+| Candidate Proposal | Four Lib owners, retained below |
+| Files And ABI Surface | Types and Base retain A. Audio and Storage own production, tests and manifests. P8 starts from db0e5ad2. Console, Broker, KVM Base, Console and Window, Emulator UI and affected consumers, tests, checks and manifests only. P10–P13 start at 962dd732. Audio source, tests, manifests and affected callers only. Preserve both platform contracts. P15–P16 from 580759e9 cover only c_main.c, nt_sbdsp.c, matching tests, ledger, manifests and delivery. |
+| Applicable Rules | Execution, documentation, architecture, coding, shared ownership and UI. |
+| Verification | Parallel design review, focused checks, standalone package, full cached dual publication and complete tests. Use controlled Git handoff. |
+| Expected Markers | Coverage ledger, boundaries, projected deltas, constraints and validation matrix. |
+| Asset Needs | Coordinator owns build/s62 and associated delivery run-* logs and exit files. 3 GiB, ten minutes per job, investigate two minutes without progress. |
+| Reporting Requirements | Eight review dimensions, net code and test costs, external handoff and coverage limits. |
+| Stop Conditions | Reject semantic regressions, unsupported performance claims and out-of-scope edits. |
+| Exit Criteria | Record P5 A decision, qualify P6 Audio and P7 Storage, verify publications and remote, qualify P8 with peer boundaries and full delivery. P9 compares Audio contracts, accounting models, migration costs and qualification requirements. P10–P13 require isolated benefit before adoption, Win95/Me rechecks and full delivery. P14 compares 962dd732 and 19b059a6 for WinMe DMA bytes and empty refills, with recommendations and limits. Verify IRQ return after HLT, DOS polling cost and Me playback with isolated probes and separate App-outward full deliveries. |
+| Original Owner Request | 好，收口S61，准入T106 S62，按照你的建议采用多agent并行联合审计Types、Base、Console和Console Broker，允许重新设计接口契约和调整组件职责，核实三仓实际消费者，从第一性原理出发，重点消除防御性编程和上下游重复逻辑。先给我完整的精简方案、预计代码规模和圈复杂度变化，暂不实施。我的目标是代码量砍半。 |
+| Similar-Issue Sweep | Trace state and failure ownership across native, common and outer layers, including tests that invent failures. |
+
+## Four Lib owners and the cost of their contracts
 
 ## Scope and method
 
