@@ -536,3 +536,18 @@ is justified only by exhaustive equivalence for all status and data classes.
 
 No benchmark or functional fix claimed. Keep current A until each alternative
 passes isolated tests. No product publication for this design record.
+
+## Audio qualification extension
+
+好，批准S62追加P10至P13，按照你的建议采用多agent并行预研，先隔离实测方案B，确认有收益且不影响正确性后再实施。公共Lib仅限本次整改解冻，允许同步整改受影响的外层消费者，严格落实八项质量规范，重新验证Win95和WinMe历史音频问题，老规矩大五件套。
+
+P10 pins the unchanged FIFO behavior. P11, P12 and P13 respectively assess
+accounting, native grants and MIDI against the P9 ledger. Reject any candidate
+without measured benefit and equivalent behavior. Keep temporary probes only
+in build/s62. Preserve original disks and test on disposable overlays.
+
+## P10 — Exercise real PCM wrap and separate worker scenarios
+
+Baseline 962dd732. Isolated tests only. Reuse one fill operation with exact accepted-prefix checks to reach slot 4095 and full capacity, including append while the backend is blocked. Keep both interrupted prefixes, real finite tail and failed cleanup. Seed the 64-bit boundary with an empty FIFO and matching backend counters. Six local test routines added in the existing file. C/H 636 to 673, CC 107 to 114, maximum 50 to 15. Repeated calls became loops. No production, performance, dependency or platform change. Focused stream smoke passed before the full run. Parallel experiments outside the release tree.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.891, 'build': 2.295, 'rebuild': 2.175, 'publish': 1.504, 'tests': 27.363}. SHA-256 4b286029da8d88ee9cb76ae0cb4705dce352b08187edd916208f13126fe8d57c.
