@@ -62,7 +62,7 @@ lib_u64 kvm_window_source_identity(const kvm_window *window);
  * Leaving restores window placement and the original content policy. */
 lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool fullscreen);
 /* Enqueue a FIFO acknowledgement. After prior controls and consumption of
- * the latest pending frame, the input sink receives KVM_EVENT_WINDOW_ACK.
+ * the latest pending frame, the input sink receives KVM_EVENT_ACK.
  * This does not wait for paint. Frames may coalesce. Match requests in
  * order and stop waiting on failure or retirement. */
 lib_status kvm_window_request_ack(kvm_window *window);

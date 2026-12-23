@@ -141,12 +141,10 @@ lib_bool kvm_window_consume_mailboxes(kvm_window_state *context)
                 else kvm_window_withdraw_viewport(context);
             }
             break;
-        case KVM_WINDOW_CONTROL_REQUEST_ACK: {
-            const kvm_input_event ack = { .type = KVM_EVENT_WINDOW_ACK };
+        case KVM_COMPONENT_CONTROL_REQUEST_ACK:
             kvm_window_consume_frame(context);
-            (void)kvm_window_emit_normalized(context, &ack);
+            kvm_component_acknowledge(&context->component->base, LIB_STATUS_OK);
             break;
-        }
         default:
             status = LIB_STATUS_INVALID_ARGUMENT;
         }

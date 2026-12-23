@@ -356,7 +356,7 @@ foreach(host IN ITEMS win32 linux)
     file(APPEND "${native}" "lib_audio_pcm_stream_options options;\n")
     check_layout("")
     foreach(policy IN ITEMS kvm_window_keep_capture_on_unfocus KVM_CURSOR_HOST KVM_EVENT_WINDOW_CLOSE kvm_component_mailboxes_finish_frame pending_mouse_dx cursor_blink_due viewport_pending
-            KVM_WINDOW_CONTROL_SET_FROZEN KVM_EVENT_WINDOW_ACK kvm_component_mailboxes_take_control kvm_window_should_capture
+            KVM_WINDOW_CONTROL_SET_FROZEN KVM_EVENT_ACK kvm_component_mailboxes_take_control kvm_window_should_capture
             lib_console_set_event_sink kvm_console_worker_start
             LIB_CONSOLE_EVENT_REJECTED_LINE lib_console_deliver_event restore_cooked_request
             "lib_audio_pcm_stream_set_gain()" audio_pcm_stream_platform_set_gain

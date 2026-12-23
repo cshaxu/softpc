@@ -19,7 +19,7 @@ typedef enum kvm_event_type {
     /* A raw component is permanently retiring. This is its final asynchronous
      * lifetime fact; the application clears pressed state by source_identity. */
     KVM_EVENT_SOURCE_RETIRED,
-    KVM_EVENT_WINDOW_ACK,
+    KVM_EVENT_ACK,
     KVM_EVENT_WINDOW_VIEWPORT_CHANGED
 } kvm_event_type;
 
@@ -43,6 +43,9 @@ typedef struct kvm_input_event {
     lib_u64 source_identity;
     kvm_event_type type;
     union {
+        struct {
+            lib_status status;
+        } ack;
         struct {
             lib_u16 scan_code;
             /* A Base-defined key identity. Zero means absent. */

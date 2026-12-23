@@ -101,5 +101,5 @@ lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool fullscreen)
 
 lib_status kvm_window_request_ack(kvm_window *window)
 {
-    return kvm_window_command(window, KVM_WINDOW_CONTROL_REQUEST_ACK, 0u);
+    return kvm_component_request_ack((kvm_component *)window);
 }

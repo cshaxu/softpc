@@ -37,7 +37,7 @@ static lib_bool input(void *p, const kvm_input_event *e)
 {
     (void)p;
     if (e->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) ++viewport_count;
-    if (e->type == KVM_EVENT_WINDOW_ACK) {
+    if (e->type == KVM_EVENT_ACK) {
         reports = viewport_count;
         viewport_source = e->source_identity;
         return lib_win32_set_event(acknowledged) != 0;

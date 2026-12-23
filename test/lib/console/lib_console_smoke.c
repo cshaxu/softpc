@@ -141,7 +141,7 @@ int main(void)
     lib_test_assert(probe.frames == 1u && lib_text_compare(probe.output, "hello") == 0);
     lib_console_set_output_binding(console, LIB_NULL);
     lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(next.frames == 1u && next.output_length == 4u);
     binding.text = LIB_NULL;
     lib_console_set_output_binding(console, &binding);
@@ -158,7 +158,7 @@ int main(void)
     binding.frame = LIB_NULL;
     lib_console_set_output_binding(console, &binding);
     lib_test_assert(lib_console_write_text(console, "x", 1u) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text_frame(console, &frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(next.frames == 4u && next.output_length == 1u);
     lib_console_set_event_sink(console, LIB_NULL, LIB_NULL);
     lib_test_assert(lib_console_deliver_event(console, &probe.event) == LIB_STATUS_INVALID_STATE);

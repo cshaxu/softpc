@@ -158,6 +158,13 @@ actual host clipping bounds, not an assumed full client rectangle.
   Window derives changed regions by comparing complete frames with its RGB
   surface on consumption; no producer damage or merge callback crosses Base.
   Console stores text fields and character maps only, never graphics or fonts.
+- Both leaves accept FIFO acknowledgement requests. Match `KVM_EVENT_ACK`
+  by source and request order. The barrier covers earlier controls and the
+  latest pending frame, without waiting for physical paint. An idle barrier
+  can succeed. A skipped Console frame reports `LIB_STATUS_INVALID_STATE`
+  until a current binding consumes it. Failures and retirement cancel waits.
+  The sink may receive reader and worker events concurrently. After timeout
+  consume the outstanding result or retire the source before waiting again.
 - The control mailbox is FIFO. It accepts up to 32 ordinary control records;
   enqueue beyond that limit returns `LIB_STATUS_LIMIT_EXCEEDED` without
   overwriting an existing record. A STOP record has one reserved FIFO slot and

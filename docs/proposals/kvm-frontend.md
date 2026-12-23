@@ -96,6 +96,12 @@ Before changing output.c the real output fixture failed cursor_positions==0 at l
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 2.001 s, build 4.261 s, rebuild 2.039 s, publish 1.408 s, tests 28.665 s. SHA-256 0d9fc3a73a9e7e0002b87597abcdac28cf6bee9946bad587deb0da22a82fea0b.
 
+## P5 — Unify asynchronous frame barriers across KVM leaves
+
+Swept window ACK tokens and all text frame writers. Both leaves use Base request and delivery, avoiding concurrent hotkey matcher access. The first run exposed stale success assertions for absent frame output in lib_console. Corrected both unbound cases while preserving success when only the text sink is absent. Retained stale-binding, failure and ordered consecutive acknowledgement checks.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 1.501 s, build 1.845 s, rebuild 1.989 s, publish 1.365 s, tests 28.437 s. SHA-256 ee21e2028f4221010ac39b6c8a9593537111cbe4c37d2f24e0df5545993d83bc.
+
 ## Original owner brief
 
 ```text

@@ -24,6 +24,11 @@ typedef struct kvm_component_options {
     kvm_hotkey_registry hotkeys;
 } kvm_component_options;
 
+/* FIFO barrier through consumption of the latest pending frame, not paint.
+ * Match KVM_EVENT_ACK by source and acceptance order. Do not reuse outstanding
+ * replies after a timeout. Failure or retirement cancels outstanding waits.
+ * The sink must accept worker ACKs concurrently with reader input. */
+lib_status kvm_component_request_ack(kvm_component *component);
 /* Appends one FIFO STOP record. A repeated request is idempotent; a full
  * ordinary control queue still has its reserved STOP slot. Other control
  * enqueue failures are returned. A rejected request is not a worker fault. */

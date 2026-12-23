@@ -753,7 +753,7 @@ static lib_bool input(void *p,const kvm_input_event *e)
         lib_test_assert(!c->logic.mode.frozen && kvm_window_adaptive(c->logic.component, c->logic.mode) && c->logic.viewport_pending);
         return !reject_input;
     }
-    if (e->type == KVM_EVENT_WINDOW_ACK) {
+    if (e->type == KVM_EVENT_ACK) {
         ack_probe *ack = p;
         const kvm_win32_window_context *c = ack->window;
         lib_test_assert(e->source_identity == c->logic.component->base.source_identity);

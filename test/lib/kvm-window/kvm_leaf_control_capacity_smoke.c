@@ -132,7 +132,7 @@ int main(void)
     lib_test_assert(kvm_window_request_ack(&window) == LIB_STATUS_INVALID_STATE);
     kvm_component_control next;
     lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &next));
-    lib_test_assert(next.kind == KVM_WINDOW_CONTROL_REQUEST_ACK);
+    lib_test_assert(next.kind == KVM_COMPONENT_CONTROL_REQUEST_ACK);
     for (index = 0u; index < sizeof(next.payload); ++index)
         lib_test_assert(next.payload[index] == 0u);
     lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &next));

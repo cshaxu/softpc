@@ -131,14 +131,27 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
     return lib_console_write_text_frame(console->logical_console, &text_frame);
 }
 
+static void kvm_console_consume_frame(kvm_console *console, lib_status *latest)
+{
+    const void *previous;
+    const kvm_console_text_frame *frame =
+        kvm_component_mailboxes_take_frame(&console->base.mailboxes, &previous);
+    if (frame == LIB_NULL) return;
+
+    *latest = kvm_console_publish_text_frame(console, frame, previous);
+    /* Retain a skipped frame for redraw when this Console becomes current. */
+    lib_bool retained = *latest == LIB_STATUS_OK || *latest == LIB_STATUS_INVALID_STATE;
+    kvm_component_mailboxes_finish_frame(&console->base.mailboxes, retained);
+    if (!retained) kvm_component_fail(&console->base, *latest);
+}
+
 void kvm_console_run(kvm_console *console)
 {
+    lib_status latest = LIB_STATUS_OK;
     base_sync_event *events[] = { console->base.mailboxes.wake, console->stop };
     while (lib_atomic_i32_load_explicit(&console->base.stopping,
         LIB_MEMORY_ORDER_ACQUIRE) == 0) {
         kvm_component_control control;
-        const kvm_console_text_frame *frame;
-        const void *previous;
         lib_u32 event_index;
         base_sync_wait_result wake;
 
@@ -151,22 +164,20 @@ void kvm_console_run(kvm_console *console)
         if (event_index == 1u) break;
         if (lib_atomic_i32_load_explicit(&console->base.stopping,
                 LIB_MEMORY_ORDER_ACQUIRE) != 0) break;
-        if (kvm_component_mailboxes_take_control(&console->base.mailboxes, &control)) {
-            if (control.kind != KVM_COMPONENT_CONTROL_STOP)
+        while (kvm_component_mailboxes_take_control(&console->base.mailboxes, &control)) {
+            if (control.kind == KVM_COMPONENT_CONTROL_STOP) goto done;
+            if (control.kind != KVM_COMPONENT_CONTROL_REQUEST_ACK) {
                 kvm_component_fail(&console->base, LIB_STATUS_INVALID_ARGUMENT);
-            break;
-        }
-        frame = kvm_component_mailboxes_take_frame(&console->base.mailboxes, &previous);
-        if (frame != LIB_NULL) {
-            lib_status status = kvm_console_publish_text_frame(console, frame, previous);
-            kvm_component_mailboxes_finish_frame(&console->base.mailboxes,
-                status == LIB_STATUS_OK);
-            if (status != LIB_STATUS_OK) {
-                kvm_component_fail(&console->base, status);
-                break;
+                goto done;
             }
+            kvm_console_consume_frame(console, &latest);
+            kvm_component_acknowledge(&console->base, latest);
+            if (lib_atomic_i32_load_explicit(&console->base.stopping,
+                    LIB_MEMORY_ORDER_ACQUIRE)) goto done;
         }
+        kvm_console_consume_frame(console, &latest);
     }
+done:
     /* Detach waits for any in-flight callback on every exit, including a
      * failed wake. Retirement is the final input fact from this source. */
     lib_atomic_i32_store_explicit(&console->base.stopping, 1, LIB_MEMORY_ORDER_RELEASE);

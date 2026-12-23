@@ -20,6 +20,9 @@ lib_status kvm_console_create(const kvm_console_options *options, kvm_console **
  * The exchange stays fixed through destroy, including a cleanup-error return.
  * Notifications after STOP return INVALID_STATE. */
 lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *frames);
+/* Same FIFO barrier as kvm_component_request_ack. ACK reports INVALID_STATE
+ * when the latest frame was skipped for lack of a current output binding. */
+lib_status kvm_console_request_ack(kvm_console *console);
 /* Same checked destruction contract as kvm_component_destroy. */
 lib_status kvm_console_destroy(kvm_console *console);
 /* Borrowed logical Console object. The application passes it to the broker for

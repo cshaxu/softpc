@@ -8,8 +8,9 @@
 #define KVM_COMPONENT_CONTROL_STORAGE_CAPACITY (KVM_COMPONENT_CONTROL_CAPACITY + 1u)
 #define KVM_COMPONENT_CONTROL_PAYLOAD_CAPACITY 128u
 #define KVM_COMPONENT_CONTROL_STOP 0u
+#define KVM_COMPONENT_CONTROL_REQUEST_ACK 0x80000000u
 
-/* Zero is the terminal transport marker. All other kinds and payload bytes
+/* STOP and ACK are shared. All other kinds and payload bytes
  * belong to the consumer; initialize unused bytes before enqueueing. */
 typedef struct kvm_component_control {
     lib_u32 kind;

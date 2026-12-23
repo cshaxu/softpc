@@ -47,6 +47,11 @@ lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *f
     return kvm_component_publish_frame(&console->base, frames);
 }
 
+lib_status kvm_console_request_ack(kvm_console *console)
+{
+    return kvm_component_request_ack((kvm_component *)console);
+}
+
 lib_status kvm_console_destroy(kvm_console *console)
 {
     return console == LIB_NULL ? LIB_STATUS_OK : kvm_component_destroy(&console->base);

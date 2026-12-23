@@ -46,6 +46,7 @@ lib_bool kvm_component_emit_to(kvm_component *component, const kvm_input_event *
 lib_bool kvm_component_reset_input(kvm_component *component);
 lib_status kvm_component_enqueue_control(kvm_component *component,
     const kvm_component_control *control);
+void kvm_component_acknowledge(kvm_component *component, lib_status status);
 void kvm_component_retire(kvm_component *component, lib_status status);
 /* Terminal failure: closes admission and reports once on the detecting thread,
  * then wakes the worker. Retirement follows input quiescence, not reporting. */

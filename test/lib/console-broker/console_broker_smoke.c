@@ -339,7 +339,7 @@ int main(void)
         CONSOLE_BROKER_RAW_EVENTS) == LIB_STATUS_OK);
     lib_test_assert(console_broker_prepare_saw_active);
     lib_test_assert(lib_console_write_text(first, "a", 1u) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_write_text_frame(first, &output_frame) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text_frame(first, &output_frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
     lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
     /* Failed retirement must not start the next reader. */
@@ -353,7 +353,7 @@ int main(void)
         lib_test_assert(!console_broker_fail_next_retirement);
         lib_test_assert(activation_attempts == attempts_before_failure);
         lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
-        lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
+        lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(input_resets == resets_before_failure);
         lib_test_assert(console_broker_replace(broker, second, first,
             CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_INVALID_STATE);
@@ -396,12 +396,12 @@ int main(void)
     lib_test_assert(console_broker_replace(broker, second, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_IO_ERROR);
     lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(console_broker_replace(broker, second, first,
         CONSOLE_BROKER_COOKED_LINES) == LIB_STATUS_INVALID_STATE);
     console_broker_destroy(broker);
     lib_test_assert(lib_console_write_text(second, "b", 1u) == LIB_STATUS_OK);
-    lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_write_text_frame(second, &output_frame) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(console_broker_create(first, CONSOLE_BROKER_COOKED_LINES,
         &second_broker) == LIB_STATUS_OK);
     lib_test_assert(console_broker_request_cooked_line(second_broker, first) == LIB_STATUS_OK);

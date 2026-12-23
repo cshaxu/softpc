@@ -351,6 +351,7 @@ static void check_palette(console_broker_backend *b, lib_console_text_frame *f)
 {
     f->columns=80;f->rows=25;f->cells[0].character=0x2588;f->palette[0]=1;
     f->cells_unchanged=LIB_TRUE; /* No prior native output still forces a write. */
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,2,f)==LIB_STATUS_INVALID_STATE);
     for(lib_i32 i=0;i<2;++i) lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==LIB_STATUS_OK);
     lib_test_assert(first_cell==0x2588 && writes==1 && palette_attempts==2);
     lib_test_assert(captured_region.Bottom==24);

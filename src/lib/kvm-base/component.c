@@ -110,6 +110,24 @@ lib_status kvm_component_enqueue_control(kvm_component *component,
         kvm_component_mailboxes_enqueue_control(&component->mailboxes, control));
 }
 
+lib_status kvm_component_request_ack(kvm_component *component)
+{
+    const kvm_component_control control = { .kind = KVM_COMPONENT_CONTROL_REQUEST_ACK };
+    return kvm_component_enqueue_control(component, &control);
+}
+
+void kvm_component_acknowledge(kvm_component *component, lib_status status)
+{
+    /* Do not touch the input reader's hotkey matcher from the worker. */
+    const kvm_input_event event = {
+        .type = KVM_EVENT_ACK, .source_identity = component->source_identity,
+        .data.ack.status = status
+    };
+    if (!lib_atomic_i32_load_explicit(&component->stopping, LIB_MEMORY_ORDER_ACQUIRE) &&
+        !component->input_sink(component->input_context, &event))
+        kvm_component_fail(component, LIB_STATUS_IO_ERROR);
+}
+
 void kvm_component_retire(kvm_component *component, lib_status status)
 {
     kvm_input_event event = { .type = KVM_EVENT_SOURCE_RETIRED };

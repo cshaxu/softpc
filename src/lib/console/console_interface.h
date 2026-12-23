@@ -109,6 +109,7 @@ void lib_console_set_event_sink(lib_console *console,
  * a prefix; no rollback/replay is performed. Empty writes emit nothing. */
 lib_status lib_console_write_text(lib_console *console,
     const char *text, lib_size length);
+/* INVALID_STATE indicates a skipped frame (unbound or superseded binding). */
 lib_status lib_console_write_text_frame(lib_console *console,
     const lib_console_text_frame *frame);
 

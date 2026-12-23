@@ -340,7 +340,7 @@ lib_status console_broker_backend_write_text_frame_bound(void *context,
     const lib_console_text_frame *frame)
 {
     console_broker_backend *backend = context;
-    lib_status status = LIB_STATUS_OK;
+    lib_status status = LIB_STATUS_INVALID_STATE;
 
     /* COORD/SMALL_RECT use signed 16-bit coordinates. This is a backend
      * capability boundary, not a public text-frame storage limit. */

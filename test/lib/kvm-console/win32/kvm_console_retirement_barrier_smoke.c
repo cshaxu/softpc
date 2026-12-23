@@ -341,6 +341,47 @@ static lib_bool reset_input(void *opaque, const kvm_input_event *event)
 }
 static void reset_failure(void *opaque, lib_u64 id, lib_status status)
 { (void)opaque; (void)id; (void)status; lib_test_assert(0); }
+static lib_win32_handle acked;
+static lib_bool ack_input(void *opaque, const kvm_input_event *event)
+{
+    reset_input(opaque, event);
+    if (event->type == KVM_EVENT_ACK)
+        lib_test_assert(lib_win32_release_semaphore(acked, 1, LIB_NULL));
+    return LIB_TRUE;
+}
+
+static void check_ack(void)
+{
+    kvm_console *console;
+    kvm_console_options options = { .input_sink = ack_input, .failure_sink = reset_failure };
+    kvm_frame_exchange *exchange;
+    kvm_console_text_frame frame = { 0 };
+    lib_test_assert(kvm_frame_exchange_create(sizeof(frame), kvm_console_frame_retire,
+        &exchange) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u) == LIB_STATUS_OK);
+    acked = lib_win32_create_semaphore_a(LIB_NULL, 0, 3, LIB_NULL);
+    lib_test_assert(acked && kvm_console_request_ack(console) == LIB_STATUS_OK);
+    lib_test_assert(lib_win32_wait_for_single_object(acked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+    lib_test_assert(reset_events[0].data.ack.status == LIB_STATUS_OK);
+    lib_test_assert(test_console_frame(console, exchange, &frame) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_request_ack(console) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_request_ack(console) == LIB_STATUS_OK);
+    for (lib_u32 i = 0; i < 2; ++i)
+        lib_test_assert(lib_win32_wait_for_single_object(acked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+    lib_test_assert(kvm_console_destroy(console) == LIB_STATUS_OK);
+    lib_test_assert(reset_event_count == 4 && reset_events[3].type == KVM_EVENT_SOURCE_RETIRED);
+    for (lib_u32 i = 0; i < 3; ++i) {
+        lib_test_assert(reset_events[i].type == KVM_EVENT_ACK);
+        lib_test_assert(reset_events[i].source_identity == reset_events[3].source_identity);
+        if (i) lib_test_assert(reset_events[i].data.ack.status == LIB_STATUS_INVALID_STATE);
+    }
+    lib_win32_close_handle(acked);
+    reset_event_count = 0;
+    kvm_console_frame_release(&frame);
+    kvm_frame_exchange_destroy(exchange);
+}
+
 static void check_input_reset(void)
 {
     kvm_console *c;
@@ -631,6 +672,7 @@ int main(void)
     check_io_failure(0, LIB_STATUS_IO_ERROR);
     check_io_failure(0, LIB_STATUS_OK);
     check_activation_frame();
+    check_ack();
     check_input_reset();
     check_invalid_control();
     check_character_banks();
