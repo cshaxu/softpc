@@ -6,6 +6,7 @@ active work, current architecture, rules, or queue order.
 | Indexed subtree | Owner and purpose | Promotion or retirement condition |
 | --- | --- | --- |
 | `evidence/` | The creating task; reproducible audits, verification notes, and retained migration ledgers. | Retain while linked history/current design needs it; promote a current decision into `design/` or `rules/`, or retire it through an admitted task. |
+| [KVM text publication study](evidence/softpc/t106-s65-text-study.md) | T106 S65 isolated A–D comparison. | Retain until the text design decision is superseded. |
 | [BIOS large-HDD experiment](evidence/softpc/bios-large-hdd-experiment.md) | Historical CHS prototype and verification limits. | Superseded for BIOS CHS by [P138](evidence/softpc/m9-t102-s4-rounds.md#round-138-bios-chs). |
 | [T106 build census](evidence/softpc/m9-t106-s36-build-reuse.md) | Compile owners and actual link consumers. | Frozen at 5afc8de0. |
 | [T106 S41 RAM](evidence/softpc/m9-t106-s41-ram.md) | GCC paired measurements and guest checks. | Retain with the S41 decision. |

@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered. P10–P15 delivered for shared package migration. P16–P21 delivered. P22–P28 delivered. P29–P35 delivered. P36–P42 delivered. P43–P47 delivered. P48 delivered. P49–P50 delivered. P51–P58 delivered. P59 delivered. P60–P65 delivered. P66–P67 delivered. Shared components frozen. P68 active for isolated text research only.
+T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered. P10–P15 delivered for shared package migration. P16–P21 delivered. P22–P28 delivered. P29–P35 delivered. P36–P42 delivered. P43–P47 delivered. P48 delivered. P49–P50 delivered. P51–P58 delivered. P59 delivered. P60–P65 delivered. P66–P67 delivered. Shared components frozen. P68 research delivered. Text implementation awaits separate approval. S65 awaits owner acceptance.
 
 ## M9 T106 S65 Packet
 

@@ -1116,3 +1116,10 @@ Reused four-directory fixture cache. Independent 90/90 in 24.76 s,
 global 243/243 (20 checks, 203 units, 20 integrations), stages
 1.648/15.557/2.053/1.474/43.197 s. Both x86 publications
 f93c40a1a76e2b213e92085a4d4ff336c8980b3579e127364228046753541d66.
+
+### P68
+
+[Text publication study](../etc/evidence/softpc/t106-s65-text-study.md)
+records four isolated designs, consumer and lifecycle evidence, native
+probes, cost estimates and rollout conditions. Keep production text at
+04b3ab52. Prefer a compact font-backed prototype for subsequent validation.
