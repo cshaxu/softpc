@@ -6,4 +6,8 @@ function(check_edge owner dependency)
     if(NOT dependency STREQUAL "x86-ibmpc/${owner}" AND NOT dependency IN_LIST edges_${owner})
         shared_reject("Forbidden x86-ibmpc edge: ${owner} -> ${dependency}")
     endif()
+    if(dependency STREQUAL "kvm/base" AND ARGC GREATER 2 AND
+       NOT ARGV2 STREQUAL "kvm/base/hotkey_interface.h")
+        shared_reject("Private KVM support in PC product: ${ARGV2}")
+    endif()
 endfunction()

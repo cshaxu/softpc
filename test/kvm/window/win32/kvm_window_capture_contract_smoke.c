@@ -432,8 +432,9 @@ static void user_size_notification(void)
 static void resize_frame(lib_win32_hwnd w, kvm_win32_window_context *c,
     lib_u32 width, lib_u32 height)
 {
+    c->window=w;
     c->surface.width=width; c->surface.height=height;
-    win32_window_resize_client(w,c,LIB_TRUE);
+    kvm_window_resize_client(&c->logic,LIB_TRUE);
 }
 
 static void check_frame_scale(lib_win32_hwnd w, kvm_win32_window_context *c)
@@ -494,7 +495,7 @@ static void check_resize_policy(lib_win32_hwnd w, kvm_win32_window_context *c)
 {
     /* Reproduce snap -> drag restore: native direction 9 is not an edge. */
     c->surface.width=640; c->surface.height=400;
-    win32_window_resize_client(w,c,LIB_FALSE);
+    kvm_window_resize_client(&c->logic,LIB_FALSE);
     client=(lib_win32_rect){0,0,320,536};
     user_size_notification();
     lib_test_assert(client.right==320 && client.bottom==200 && c->logic.scale_pixels==320);
@@ -531,9 +532,9 @@ static void check_resize_policy(lib_win32_hwnd w, kvm_win32_window_context *c)
     /* Actual native failure and unrepresentable dimensions remain failures. */
     client=(lib_win32_rect){0,0,640,100};
     resize_ok=LIB_FALSE;
-    lib_test_assert(kvm_win32_enforce_client_aspect(w,640,400,KVM_WIN32_SIZE_WIDTH)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(kvm_window_enforce_aspect(&c->logic,640,400,KVM_WINDOW_SNAP_NONE)==LIB_STATUS_IO_ERROR);
     resize_ok=LIB_TRUE;
-    lib_test_assert(kvm_win32_enforce_client_aspect(w,1,LIB_UINT32_MAX,KVM_WIN32_SIZE_WIDTH)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(kvm_window_enforce_aspect(&c->logic,1,LIB_UINT32_MAX,KVM_WINDOW_SNAP_NONE)==LIB_STATUS_IO_ERROR);
 }
 
 /* Native regions fit both axes. Restoring from the top keeps width,
@@ -541,26 +542,26 @@ static void check_resize_policy(lib_win32_hwnd w, kvm_win32_window_context *c)
 static void check_native_snap(lib_win32_hwnd w, kvm_win32_window_context *c)
 {
     static const struct snap_case {
-        kvm_win32_snap axis;
+        kvm_window_snap axis;
         lib_win32_point region, fit, resized, restored, next;
     } cases[] = {
-        {KVM_WIN32_SNAP_TOP,  {1200,200}, {320,200}, {160,120}, {1280,960}, {2560,1600}},
-        {KVM_WIN32_SNAP_SIDE, {240,600},  {240,150}, {120,90},  {1200,900}, {2400,1500}}
+        {KVM_WINDOW_SNAP_TOP,  {1200,200}, {320,200}, {160,120}, {1280,960}, {2560,1600}},
+        {KVM_WINDOW_SNAP_SIDE, {240,600},  {240,150}, {120,90},  {1200,900}, {2400,1500}}
     };
     for (lib_size i=0; i<sizeof(cases)/sizeof(*cases); ++i) {
         const struct snap_case *snap=&cases[i];
         lib_u32 scale_pixels=c->logic.scale_pixels, scale_source=c->logic.scale_source;
-        native_zoomed=snap->axis==KVM_WIN32_SNAP_TOP;
-        native_arranged=snap->axis==KVM_WIN32_SNAP_SIDE;
+        native_zoomed=snap->axis==KVM_WINDOW_SNAP_TOP;
+        native_arranged=snap->axis==KVM_WINDOW_SNAP_SIDE;
         client=(lib_win32_rect){0,0,snap->region.x,snap->region.y};
         size_notification();
         lib_test_assert(client.right==snap->fit.x);
         lib_test_assert(client.bottom==snap->fit.y);
-        lib_test_assert(c->geometry.snap==snap->axis);
+        lib_test_assert(c->logic.layout.snap==snap->axis);
         /* Frame-driven native reentry does not consume the saved snap axis. */
-        c->geometry.client_surface_width=640;
+        c->logic.layout.client_surface_width=640;
         resize_frame(w,c,320,240);
-        lib_test_assert(c->geometry.snap==snap->axis);
+        lib_test_assert(c->logic.layout.snap==snap->axis);
         lib_test_assert(client.right==snap->resized.x && client.bottom==snap->resized.y);
         lib_test_assert(c->logic.scale_pixels==scale_pixels && c->logic.scale_source==scale_source);
         native_zoomed=native_arranged=LIB_FALSE;
@@ -568,7 +569,7 @@ static void check_native_snap(lib_win32_hwnd w, kvm_win32_window_context *c)
         size_notification();
         lib_test_assert(client.right==snap->restored.x);
         lib_test_assert(client.bottom==snap->restored.y);
-        lib_test_assert(c->geometry.snap==KVM_WIN32_SNAP_NONE);
+        lib_test_assert(c->logic.layout.snap==KVM_WINDOW_SNAP_NONE);
         resize_frame(w,c,640,400);
         lib_test_assert(client.right==snap->next.x);
         lib_test_assert(client.bottom==snap->next.y);
@@ -581,6 +582,7 @@ static void check_sizing_policy(void)
     static kvm_window owner_window;
     kvm_win32_window_context c = { .logic.component = &owner_window };
     lib_win32_hwnd w = (lib_win32_hwnd)1;
+    c.window = w;
     context = &c;
     sizing_messages=LIB_TRUE;
     win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
@@ -606,20 +608,20 @@ static void check_sizing_policy(void)
     check_native_snap(w,&c);
     /* Minimize must not consume a pending side restore; explicit natural and
        maximize commands do clear it, without becoming a top-snap state. */
-    c.geometry.snap=KVM_WIN32_SNAP_SIDE; native_minimized=LIB_TRUE;
+    c.logic.layout.snap=KVM_WINDOW_SNAP_SIDE; native_minimized=LIB_TRUE;
     client=(lib_win32_rect){0,0,0,0}; size_notification();
-    lib_test_assert(c.geometry.snap==KVM_WIN32_SNAP_SIDE);
+    lib_test_assert(c.logic.layout.snap==KVM_WINDOW_SNAP_SIDE);
     native_minimized=LIB_FALSE; native_zoomed=LIB_TRUE;
     win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
-    lib_test_assert(c.geometry.snap==KVM_WIN32_SNAP_NONE && client.right==640 && client.bottom==400);
-    native_zoomed=LIB_TRUE; c.geometry.snap=KVM_WIN32_SNAP_TOP;
+    lib_test_assert(c.logic.layout.snap==KVM_WINDOW_SNAP_NONE && client.right==640 && client.bottom==400);
+    native_zoomed=LIB_TRUE; c.logic.layout.snap=KVM_WINDOW_SNAP_TOP;
     win32_window_proc(w,LIB_WIN32_WM_SYSCOMMAND,LIB_WIN32_SC_MAXIMIZE,0);
-    lib_test_assert(c.geometry.snap==KVM_WIN32_SNAP_NONE && client.right==584 && client.bottom==365);
-    native_arranged=LIB_TRUE; c.geometry.snap=KVM_WIN32_SNAP_SIDE;
+    lib_test_assert(c.logic.layout.snap==KVM_WINDOW_SNAP_NONE && client.right==584 && client.bottom==365);
+    native_arranged=LIB_TRUE; c.logic.layout.snap=KVM_WINDOW_SNAP_SIDE;
     win32_window_proc(w,LIB_WIN32_WM_NCLBUTTONDBLCLK,LIB_WIN32_HTCAPTION,0);
-    lib_test_assert(!native_arranged && c.geometry.snap==KVM_WIN32_SNAP_NONE && client.right==640 && client.bottom==400);
+    lib_test_assert(!native_arranged && c.logic.layout.snap==KVM_WINDOW_SNAP_NONE && client.right==640 && client.bottom==400);
     arranged_available=LIB_FALSE; native_arranged=LIB_TRUE;
-    lib_test_assert(kvm_win32_snap_state(w)==KVM_WIN32_SNAP_NONE);
+    lib_test_assert(kvm_win32_snap_state(w)==KVM_WINDOW_SNAP_NONE);
     arranged_available=LIB_TRUE; native_arranged=LIB_FALSE;
     context=LIB_NULL;
     sizing_messages=LIB_FALSE;
@@ -653,14 +655,14 @@ static void check_adaptive_drag(void)
         size_notification();
         win32_window_proc(w, LIB_WIN32_WM_SIZING, cases[i].edge, (lib_win32_lparam)&client);
         kvm_window_rect display;
-        lib_test_assert(win32_window_display_rect(&c, &display));
+        lib_test_assert(kvm_window_display_rect(&c.logic, &display));
         lib_test_assert(display.left + origin.x == start.x + 2);
         lib_test_assert(display.top + origin.y == start.y + 2);
         lib_test_assert(display.right - display.left == 8 && display.bottom - display.top == 16);
         lib_u32 before = full_invalidations;
         win32_window_proc(w, LIB_WIN32_WM_EXITSIZEMOVE, 0, 0);
         lib_test_assert(full_invalidations == before + 1u);
-        lib_test_assert(win32_window_display_rect(&c, &display));
+        lib_test_assert(kvm_window_display_rect(&c.logic, &display));
         lib_test_assert(display.left == (cases[i].dw < 0 ? 0 : 2 + cases[i].dw / 2));
         lib_test_assert(display.top == (cases[i].dh < 0 ? 0 : 2 + cases[i].dh / 2));
     }
@@ -668,7 +670,7 @@ static void check_adaptive_drag(void)
     origin.x += 50;
     win32_window_proc(w, LIB_WIN32_WM_MOVE, 0, 0);
     kvm_window_rect display;
-    lib_test_assert(win32_window_display_rect(&c, &display) && display.left == 5);
+    lib_test_assert(kvm_window_display_rect(&c.logic, &display) && display.left == 5);
     win32_window_proc(w, LIB_WIN32_WM_EXITSIZEMOVE, 0, 0);
     origin = start;
     client = saved;
@@ -691,6 +693,8 @@ static void check_split_paint(void)
     for (lib_u32 step = 0; step < 3u; ++step) {
         if (step == 1u) text->base.cursor[1].height = 0u;
         if (step == 2u) text->base.cursor_phase = LIB_FALSE;
+        kvm_window_paint plan;
+        lib_test_assert(kvm_window_prepare_paint(&c.logic, &plan) && plan.count == 2u - step);
         lib_test_assert(win32_window_paint(&c, (lib_win32_hdc)1));
         for (lib_u32 pixel = 0; pixel < 128u; ++pixel)
             lib_test_assert(painted[pixel] == (step < 2u && (pixel < 16u || (step == 0u && pixel >= 96u))));
@@ -750,7 +754,7 @@ static lib_bool input(void *p,const kvm_input_event *e)
     if (e->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) {
         const kvm_win32_window_context *c = ((ack_probe *)p)->window;
         lib_test_assert(e->source_identity == c->logic.component->base.source_identity);
-        lib_test_assert(!c->logic.mode.frozen && kvm_window_adaptive(c->logic.component, c->logic.mode) && c->logic.viewport_pending);
+        lib_test_assert(!c->logic.mode.frozen && kvm_window_adaptive(c->logic.component, c->logic.mode) && c->logic.component->viewport_pending);
         return !reject_input;
     }
     if (e->type == KVM_EVENT_ACK) {
@@ -854,7 +858,7 @@ static void check_fullscreen(kvm_window_content_policy policy, lib_bool frozen)
     static kvm_window window;
     kvm_win32_window_context c = { .window = (lib_win32_hwnd)1, .logic.mode.frozen = frozen,
         .transparent_cursor = (lib_win32_hcursor)5, .surface.width = 320, .surface.height = 200,
-        .geometry = { .client_surface_width = 320, .client_surface_height = 200 },
+        .logic.layout = { .client_surface_width = 320, .client_surface_height = 200 },
         .logic.scale_pixels = 640, .logic.scale_source = 320 };
     ack_probe ack;
     kvm_window_rect display;
@@ -883,7 +887,7 @@ static void check_fullscreen(kvm_window_content_policy policy, lib_bool frozen)
     lib_test_assert(!c.mouse.captured && owner == LIB_NULL);
     lib_test_assert(c.logic.mode.fullscreen && window.content_policy == policy);
     lib_test_assert((fullscreen_style & LIB_WIN32_WS_OVERLAPPEDWINDOW) == 0);
-    lib_test_assert(win32_window_display_rect(&c, &display));
+    lib_test_assert(kvm_window_display_rect(&c.logic, &display));
     lib_test_assert(display.left == 352 && display.top == 284 && display.right == 672);
     lib_test_assert(kvm_window_set_fullscreen(&window, LIB_FALSE) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_consume_mailboxes(&c.logic));
@@ -893,13 +897,14 @@ static void check_fullscreen(kvm_window_content_policy policy, lib_bool frozen)
     lib_test_assert(kvm_window_consume_mailboxes(&c.logic));
     lib_test_assert(!c.mouse.captured && owner == LIB_NULL);
     lib_test_assert((fullscreen_style & LIB_WIN32_WS_OVERLAPPEDWINDOW) == LIB_WIN32_WS_OVERLAPPEDWINDOW);
-    lib_test_assert(win32_window_display_rect(&c, &display));
+    lib_test_assert(kvm_window_display_rect(&c.logic, &display));
     lib_test_assert(display.left == (policy == KVM_WINDOW_CONTENT_SCALE ? 0 : 160));
     lib_test_assert(c.logic.scale_pixels == 640 && c.logic.scale_source == 320);
     resize_ok = 0;
     lib_test_assert(kvm_window_set_fullscreen(&window, LIB_TRUE) == LIB_STATUS_OK);
     lib_test_assert(!kvm_window_consume_mailboxes(&c.logic));
     lib_test_assert(window.base.failure == LIB_STATUS_IO_ERROR && !c.mouse.captured);
+    lib_test_assert(!c.logic.mode.fullscreen && window.content_policy == policy);
     resize_ok = 1;
     lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
     context = LIB_NULL;
@@ -981,10 +986,10 @@ static void check_cursor_damage(kvm_win32_window_context *c,
     lib_test_assert(invalidations==before+3); /* Identical bitmap and cursor. */
     c->logic.cursor_blink_due=ticks+250;
     ticks+=250;
-    win32_window_advance_cursor_blink(c);
+    kvm_window_advance_cursor_blink(&c->logic);
     lib_test_assert(!c->logic.cursor_blink_visible && invalidations==before+4 && invalidated.top==7);
     ticks+=250;
-    win32_window_advance_cursor_blink(c);
+    kvm_window_advance_cursor_blink(&c->logic);
     lib_test_assert(c->logic.cursor_blink_visible && invalidations==before+5);
     /* Source phases redraw an unchanged bitmap and ignore every host tick. */
     frame->data.text->base.cursor_mode=KVM_CURSOR_SOURCE;
@@ -995,7 +1000,7 @@ static void check_cursor_damage(kvm_win32_window_context *c,
     c->logic.cursor_blink_visible=LIB_FALSE;
     lib_win32_dword source_due=c->logic.cursor_blink_due;
     ticks+=1000;
-    win32_window_advance_cursor_blink(c);
+    kvm_window_advance_cursor_blink(&c->logic);
     lib_test_assert(kvm_window_cursor_visible(&c->logic) &&
         c->logic.cursor_blink_due==source_due && invalidations==source_before);
     frame->data.text->base.cursor_phase=LIB_FALSE;
@@ -1019,12 +1024,12 @@ static void check_surface_damage(void)
     ack_probe ack;
     init_window_probe(&window,&c,&ack,LIB_NULL);
     c.surface.dc=(lib_win32_hdc)2; c.surface.pixels=surface_bits;
-    c.surface.width=c.surface.height=c.geometry.client_surface_width=c.geometry.client_surface_height=8;
+    c.surface.width=c.surface.height=c.logic.layout.client_surface_width=c.logic.layout.client_surface_height=8;
     c.geometry.client_width=c.geometry.client_height=8;
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 8u, 8u, 8u) == LIB_STATUS_OK);
     /* A reentrant resize invalidating surface geometry must not touch pixels. */
     lib_win32_rect saved_client=client;
-    c.geometry.client_surface_width=0;
+    c.logic.layout.client_surface_width=0;
     surface_bits[0]=0x123456;
     context=&c;
     shrink_on_resize=&c.surface.width;
@@ -1223,15 +1228,15 @@ static void check_capture_bounds(kvm_window *window, kvm_win32_window_context *c
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_MOVE,0,0); lib_test_assert(clips==previous);
     resize_ok=0;
     resize_frame((lib_win32_hwnd)1,c,640,480);
-    lib_test_assert(c->geometry.client_surface_width==0 && window->base.stopping);
+    lib_test_assert(c->logic.layout.client_surface_width==0 && window->base.stopping);
     lib_test_assert(kvm_component_destroy(&window->base)==LIB_STATUS_OK);
     init_window_probe(window,c,ack,LIB_NULL);
     resize_ok=1;
     resize_frame((lib_win32_hwnd)1,c,640,480);
-    lib_test_assert(c->geometry.client_surface_width==640 && c->geometry.client_surface_height==480);
+    lib_test_assert(c->logic.layout.client_surface_width==640 && c->logic.layout.client_surface_height==480);
     check_freeze_ack(c);
     c->geometry.client_width=320; c->geometry.client_height=240; client_ok=0;
-    win32_window_capture_client_size((lib_win32_hwnd)1,c);
+    kvm_window_platform_measure(&c->logic);
     lib_test_assert(c->geometry.client_width==320 && c->geometry.client_height==240 && window->base.stopping);
     lib_test_assert(kvm_component_destroy(&window->base)==LIB_STATUS_OK);
 }

@@ -2,18 +2,16 @@
 #define KVM_WINDOW_WORKER_H
 
 #include "kvm/window/window.h"
-#include "kvm/window/geometry.h"
+#include "kvm/window/layout.h"
 #include "kvm/base/input_interface.h"
 #include "lib/types/atomic_interface.h"
 
 #define KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS 250u
 
-/* First member of the platform context. Only viewport delivery crosses threads,
- * under the platform lock. */
+/* First member of the native context, confined to its worker. */
 typedef struct kvm_window_state {
     kvm_window *component;
-    kvm_window_viewport viewport;
-    lib_bool viewport_pending;
+    kvm_window_layout layout;
     lib_u32 scale_pixels;
     lib_u32 scale_source;
     base_keyboard_decoder keyboard_normalizer;
@@ -39,10 +37,9 @@ static inline lib_bool kvm_window_accepts_content(const kvm_window_state *state)
     return kvm_window_running(state) && !state->mode.frozen;
 }
 
-lib_bool kvm_window_scaled_size(lib_u32 *width, lib_u32 *height, lib_u32 pixels, lib_u32 source);
-void kvm_window_remember_scale(kvm_window_state *state, lib_i32 pixels,
-    lib_u32 source, lib_bool initial);
-void kvm_window_center_display(kvm_window_rect *display, lib_i32 width, lib_i32 height);
+void kvm_window_initialize(kvm_window_state *state, kvm_window *component);
+lib_bool kvm_window_start_cursor(kvm_window_state *state);
+base_keyboard_result kvm_window_key(kvm_window_state *state, const base_keyboard_record *record);
 lib_bool kvm_window_consume_mailboxes(kvm_window_state *state);
 lib_bool kvm_window_emit_normalized(void *opaque, const kvm_input_event *event);
 void kvm_window_request_close(kvm_window_state *state);
@@ -62,18 +59,13 @@ lib_bool kvm_window_tick_cursor(kvm_window_state *state, lib_u32 now);
 
 /* Selected native provider. */
 lib_bool kvm_window_platform_title(kvm_window_state *state, const char *title);
-lib_bool kvm_window_platform_fullscreen(kvm_window_state *state);
-void kvm_window_platform_capture(kvm_window_state *state);
+lib_bool kvm_window_platform_set_fullscreen(kvm_window_state *state, lib_bool fullscreen);
+lib_status kvm_window_platform_capture(kvm_window_state *state);
 void kvm_window_platform_release(kvm_window_state *state);
 lib_u32 kvm_window_platform_ticks(void);
 lib_bool kvm_window_platform_focus(kvm_window_state *state);
-lib_bool kvm_window_platform_refresh(kvm_window_state *state);
 lib_bool kvm_window_platform_viewport(kvm_window_state *state, kvm_window_viewport *out);
-void kvm_window_platform_lock_viewport(kvm_window_state *state);
-void kvm_window_platform_unlock_viewport(kvm_window_state *state);
-lib_bool kvm_window_platform_cursor(kvm_window_state *state, kvm_window_rect *cursor);
 lib_bool kvm_window_platform_damage(kvm_window_state *state, const kvm_window_rect *cursor);
-lib_bool kvm_window_platform_present(kvm_window_state *state, const kvm_window_frame *incoming);
-lib_bool kvm_window_platform_timer(kvm_window_state *state);
+lib_bool kvm_window_platform_timer(kvm_window_state *state, lib_u32 interval);
 
 #endif

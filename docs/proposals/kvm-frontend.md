@@ -204,6 +204,18 @@ candidate against P10 df90b102.
   unbuilt. Independent consumers must migrate headers, input records, targets
   and session names together. No peer repository was built or edited.
 
+## P16-P21 — Isolate KVM window policy and guard direct consumers
+
+P16 restricts KVM Base consumers by header in production and tests. Emulator uses the publisher, its Product tests also inspect frames, and PC Product uses hotkeys. SoftPC grants Compat the frame type, Machine the event and frame contracts, and integration the publisher. No change to the public ABI, guest or peer trees.
+
+P17 makes the root own capture transitions, freeze, focus and restoration on failed fullscreen placement. P18 puts sizing, snap interpretation, scale retention and viewport publication in layout and Window. P19 moves cursor spans, blink and damage planning above GDI. P20 places keyboard normalization and frame consumption in the portable worker. The native providers own host operations. Linux remains unsupported, with no new implementation or Linux build. P21 checks both provider directories for policy leakage and both leaves for missing unconditional sources. Negative fixtures also exercise forbidden consumers. These checks cover named patterns and declared build forms, not arbitrary semantic equivalents.
+
+One transaction keeps private declarations, definitions, tests and manifests synchronized. The parallel review split geometry, presentation and authorization. Window C and header lines fell from 2598 to 2590 across 22 to 26 files. Two private source/header pairs separate layout from painting. Functions rose from 128 to 136. Lexical complexity fell from 768 to 761, native Win32 from 457 to 345, peak unchanged at 28. The existing mailbox lock replaces a second viewport lock. No new worker or queue. Window tests grew from 3349 to 3354 lines and complexity from 734 to 736, retaining the fixture and checking failed transitions and cursor plans. No guest speed improvement claimed.
+
+Targeted KVM passed 32/32. The staged ten directories alone passed all manifest hashes and an independent Release run of 130 units and five integrations in 16.82 seconds including desktop and native audio. The first full run rejected a KVM path in generic Lib test support. The test driver now passes the relative caller and Emulator owns the exact presentation fixture grant. Rechecked the inward boundary and repeated the isolated and full suites.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 202, integration: 20 }. configure 1.894 s, build 2.205 s, rebuild 2.228 s, publish 1.461 s, tests 33.884 s. SHA-256 b8a026176aa9215df011fb575d8cc4073b35571555bd48b1f41f46ac02d47f58.
+
 ## Original owner brief
 
 ```text

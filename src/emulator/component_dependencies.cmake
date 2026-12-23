@@ -6,7 +6,17 @@ set(edges_control lib/console lib/console-broker lib/types)
 set(edges_product emulator/machine emulator/session lib/base lib/types kvm/base)
 
 function(check_edge owner dependency)
+    if(ARGV3 STREQUAL "test" AND ARGV4 STREQUAL "session/presentation_smoke.c" AND
+       ARGV2 MATCHES "^kvm/(window/window|console/console)_interface[.]h$")
+        return()
+    endif()
     if(NOT dependency STREQUAL "emulator/${owner}" AND NOT dependency IN_LIST edges_${owner})
         shared_reject("Forbidden Emulator edge: ${owner} -> ${dependency}")
+    endif()
+    if(dependency STREQUAL "kvm/base" AND ARGC GREATER 2 AND
+       NOT ARGV2 STREQUAL "kvm/base/publisher_interface.h" AND
+       NOT (ARGV3 STREQUAL "test" AND owner STREQUAL "product" AND
+            ARGV2 MATCHES "^kvm/base/(window|console)_frame_interface[.]h$"))
+        shared_reject("Private KVM support in Emulator: ${ARGV2}")
     endif()
 endfunction()

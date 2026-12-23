@@ -3,7 +3,7 @@
 #include "lib/base/text_interface.h"
 
 static lib_status kvm_window_component_stop(kvm_component *base)
-{ return kvm_window_worker_join((kvm_window *)base); }
+{ return kvm_window_platform_join((kvm_window *)base); }
 
 static void kvm_window_component_dispose(kvm_component *base)
 {
@@ -50,7 +50,7 @@ lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out
     window->content_policy = options->content_policy;
     status = kvm_component_initialize(&window->base, &options->component,
         kvm_window_component_stop, kvm_window_component_dispose);
-    if (status == LIB_STATUS_OK) status = kvm_window_worker_start(window);
+    if (status == LIB_STATUS_OK) status = kvm_window_platform_start(window);
     if (status != LIB_STATUS_OK) {
         kvm_window_component_dispose(&window->base);
         return status;
@@ -87,6 +87,21 @@ lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen)
 lib_status kvm_window_release_mouse(kvm_window *window)
 {
     return kvm_window_command(window, KVM_WINDOW_CONTROL_RELEASE_MOUSE, 0u);
+}
+
+lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
+    kvm_window_viewport *out_viewport)
+{
+    if (!window || !out_viewport || window->base.source_identity != source_identity)
+        return LIB_FALSE;
+    base_sync_mutex_lock(window->base.mailboxes.control_lock);
+    lib_bool pending = window->viewport_pending;
+    if (pending) {
+        *out_viewport = window->viewport;
+        window->viewport_pending = LIB_FALSE;
+    }
+    base_sync_mutex_unlock(window->base.mailboxes.control_lock);
+    return pending;
 }
 
 lib_u64 kvm_window_source_identity(const kvm_window *window)

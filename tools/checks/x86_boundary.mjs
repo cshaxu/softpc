@@ -40,7 +40,13 @@ function allowed(file, token, target) {
             (target.endsWith('_interface.h') || overlays.get(file.slice(mirror.length) + ' ' + token) === target.slice(compat.length)));
     if (test || file.startsWith(app)) {
         if (from !== to && !target.startsWith(mirror) && !target.endsWith('_interface.h')) return false;
-        if (/^(kvm\/base\/(worker|mailbox|input|actions)|lib\/(base\/input_adapter|console\/binding))_interface\.h$/.test(dependency)) return false;
+        if (to === 'kvm') {
+            if (from === 'app-softpc/compat') return dependency === 'kvm/types/frame_interface.h';
+            if (from === 'app-softpc/machine')
+                return /^kvm\/(types\/event|base\/(window|console)_frame)_interface\.h$/.test(dependency);
+            return from === 'integration/app-softpc' && dependency === 'kvm/base/publisher_interface.h';
+        }
+        if (/^lib\/(base\/input_adapter|console\/binding)_interface\.h$/.test(dependency)) return false;
     }
     switch (from) {
     case 'app-softpc/product':
@@ -51,7 +57,6 @@ function allowed(file, token, target) {
         return to !== 'app-softpc/product' && !(file === app + 'machine/vm_interface.h' && target.startsWith(app));
     case 'app-softpc/softpc.new':
     case 'app-softpc/compat':
-        if (to === 'kvm') return dependency === 'kvm/types/frame_interface.h';
         return !/^(app-softpc\/(machine|product)|emulator|x86-debug|x86-ibmpc)$/.test(to);
     case 'lib':
         return to === 'lib';

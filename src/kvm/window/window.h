@@ -32,6 +32,9 @@ struct kvm_window {
     lib_bool initial_frozen;
     lib_bool keep_mouse_capture_on_unfocus;
     kvm_window_content_policy content_policy;
+    /* Protected by control_lock. Never notify while holding it. */
+    kvm_window_viewport viewport;
+    lib_bool viewport_pending;
     void *worker_state;
 };
 
@@ -45,7 +48,7 @@ static inline lib_bool kvm_window_keep_capture_on_unfocus(const kvm_window *wind
     return mode.fullscreen || window->keep_mouse_capture_on_unfocus;
 }
 
-lib_status kvm_window_worker_start(kvm_window *window);
-lib_status kvm_window_worker_join(kvm_window *window);
+lib_status kvm_window_platform_start(kvm_window *window);
+lib_status kvm_window_platform_join(kvm_window *window);
 
 #endif

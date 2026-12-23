@@ -23,6 +23,10 @@ try {
     write('src/app-softpc/product/composed_machine.c', '#include <app-softpc/machine/vm_interface.h>\n');
     write('src/app-softpc/product/legal.c', '#include <lib/storage/file_interface.h>\n');
     write('src/emulator/legal.c', '#include <lib/base/sync_interface.h>\n');
+    write('src/app-softpc/compat/frame.c', '#include <kvm/types/frame_interface.h>');
+    write('src/app-softpc/machine/input.c', '#include <kvm/types/event_interface.h>');
+    write('test/app-softpc/machine/frame.c', '#include <kvm/base/window_frame_interface.h>');
+    write('test/integration/app-softpc/display.c', '#include <kvm/base/publisher_interface.h>');
     write('src/app-softpc/compat/device.h', '/* private */\n');
     write('test/app-softpc/compat/legal.c', '#include "compat/device.h"\n');
     write('test/integration/app-softpc/legal.c', '#include "compat/platform_interface.h"\n');
@@ -97,6 +101,12 @@ const char *s = "\"/* // #include <compat/device.h>";
         ['../test/integration/app-softpc/probe.c', 'machine/machine.h'],
         ['../test/integration/app-softpc/probe.c', 'lib/audio/pcm/stream.c'],
         ['../test/app-softpc/machine/probe.c', 'kvm/base/worker_interface.h'],
+        ['app-softpc/machine/probe.c', 'KVM\\Base\\Frame_Exchange_interface.h'],
+        ['app-softpc/machine/probe.c', '../../kvm/base/component_interface.h'],
+        ['app-softpc/machine/probe.c', 'kvm/window/window_interface.h'],
+        ['app-softpc/compat/probe.c', 'kvm/types/event_interface.h'],
+        ['app-softpc/product/probe.c', 'kvm/session/session_interface.h'],
+        ['../test/integration/app-softpc/probe.c', 'kvm/base/mailbox_interface.h'],
         ['app-softpc/product/config.c', 'compat/sb_resources.h'],
         ['app-softpc/product/config.c', 'sb_resources.h'],
         ['app-softpc/product/config.c', './App-SoftPC/Compat/sb_resources.h'],

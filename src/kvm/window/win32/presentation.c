@@ -1,5 +1,4 @@
 #include "lib/types/memory_interface.h"
-#include "kvm/base/mailbox_interface.h"
 #include "kvm/window/win32/presentation.h"
 
 lib_status win32_window_destroy_surface(kvm_win32_surface *surface)
@@ -66,60 +65,58 @@ static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
     return LIB_TRUE;
 }
 
-lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
-    kvm_window_rect *display)
+lib_bool kvm_window_platform_surface(kvm_window_state *state, lib_u32 width, lib_u32 height,
+    lib_bool *resized)
 {
-    *display = (kvm_window_rect){ 0, 0, context->geometry.client_width,
-        context->geometry.client_height };
-    if (context->surface.width == 0u || context->surface.height == 0u ||
-        display->right <= 0 || display->bottom <= 0) return LIB_FALSE;
-    if (kvm_window_adaptive(context->logic.component, context->logic.mode)) {
-        lib_i32 width = (lib_i32)context->surface.width;
-        lib_i32 height = (lib_i32)context->surface.height;
-        if (context->geometry.sizing) {
-            lib_win32_point client = {0};
-            if (!lib_win32_client_to_screen(context->window, &client)) return LIB_FALSE;
-            display->left = context->sizing_origin.x - client.x;
-            display->top = context->sizing_origin.y - client.y;
-        } else kvm_window_center_display(display, width, height);
-        display->right = display->left + width;
-        display->bottom = display->top + height;
-    }
+    kvm_win32_window_context *context = (kvm_win32_window_context *)state;
+    *resized = width != context->surface.width || height != context->surface.height;
+    return win32_window_ensure_surface(context->window, &context->surface, width, height);
+}
+
+lib_u32 *kvm_window_platform_pixels(kvm_window_state *state, lib_u32 width, lib_u32 height,
+    lib_bool **valid)
+{
+    kvm_win32_surface *surface = &((kvm_win32_window_context *)state)->surface;
+    *valid = &surface->valid;
+    return surface->width == width && surface->height == height ? surface->pixels : LIB_NULL;
+}
+
+lib_bool kvm_window_platform_origin(const kvm_window_state *state, kvm_window_rect *display)
+{
+    const kvm_win32_window_context *context = (const kvm_win32_window_context *)state;
+    lib_win32_point client = {0};
+    if (!lib_win32_client_to_screen(context->window, &client)) return LIB_FALSE;
+    display->left = context->sizing_origin.x - client.x;
+    display->top = context->sizing_origin.y - client.y;
     return LIB_TRUE;
 }
 
 void win32_window_begin_sizing(lib_win32_hwnd window, kvm_win32_window_context *context)
 {
     kvm_window_rect display;
-    if (!win32_window_display_rect(context, &display)) return;
+    if (!kvm_window_display_rect(&context->logic, &display)) return;
     context->sizing_origin = (lib_win32_point){ display.left, display.top };
     context->geometry.sizing = lib_win32_client_to_screen(window, &context->sizing_origin);
 }
 
-lib_bool kvm_window_platform_cursor(kvm_window_state *state, kvm_window_rect *cursor)
-{
-    kvm_win32_window_context *context = (kvm_win32_window_context *)state;
-    kvm_window_rect display;
-    return win32_window_display_rect(context, &display) &&
-        kvm_window_cursor_rect(state->frame, &display, cursor);
-}
-
-lib_bool kvm_window_platform_damage(kvm_window_state *state, const kvm_window_rect *cursor)
+lib_bool kvm_window_platform_damage(kvm_window_state *state, const kvm_window_rect *rect)
 {
     kvm_win32_window_context *context = (kvm_win32_window_context *)state;
     lib_win32_rect target;
-    kvm_win32_rect_store(&target, cursor);
-    return win32_window_invalidate(context->window, context, &target);
+    if (rect) kvm_win32_rect_store(&target, rect);
+    if (lib_win32_invalidate_rect(context->window, rect ? &target : LIB_NULL, LIB_WIN32_FALSE))
+        return LIB_TRUE;
+    kvm_component_fail(&state->component->base, LIB_STATUS_IO_ERROR);
+    return LIB_FALSE;
 }
 
 static lib_bool win32_window_paint(kvm_win32_window_context *context,
     lib_win32_hdc dc)
 {
-    kvm_window_rect display;
-
-    if (context->surface.dc == LIB_NULL ||
-        context->logic.frame == LIB_NULL || (context->logic.frame->text == LIB_NULL && context->logic.frame->graphics == LIB_NULL) ||
-        !win32_window_display_rect(context, &display)) return LIB_TRUE;
+    kvm_window_paint paint;
+    if (!context->surface.dc || !kvm_window_prepare_paint(&context->logic, &paint))
+        return LIB_TRUE;
+    const kvm_window_rect display = paint.display;
     /* The paint DC clips overflow. Side strips own the corners. */
     const lib_i32 width = context->geometry.client_width;
     const lib_i32 height = context->geometry.client_height;
@@ -135,61 +132,12 @@ static lib_bool win32_window_paint(kvm_win32_window_context *context,
     if (!lib_win32_stretch_blt(dc, display.left, display.top, span,
         display.bottom - display.top, context->surface.dc, 0, 0,
         (lib_i32)context->surface.width, (lib_i32)context->surface.height, LIB_WIN32_SRCCOPY)) return LIB_FALSE;
-    if (kvm_window_cursor_visible(&context->logic)) {
-        kvm_window_rect spans[2];
-        lib_u32 count = kvm_window_cursor_rects(context->logic.frame, &display, spans);
-        for (lib_u32 i = 0u; i < count; ++i) {
-            lib_win32_rect cursor;
-            kvm_win32_rect_store(&cursor, &spans[i]);
-            if (!lib_win32_invert_rect(dc, &cursor)) return LIB_FALSE;
-        }
+    for (lib_u32 i = 0u; i < paint.count; ++i) {
+        lib_win32_rect cursor;
+        kvm_win32_rect_store(&cursor, &paint.cursor[i]);
+        if (!lib_win32_invert_rect(dc, &cursor)) return LIB_FALSE;
     }
     return LIB_TRUE;
-}
-
-lib_bool win32_window_invalidate(lib_win32_hwnd window,
-    kvm_win32_window_context *context, const lib_win32_rect *rect)
-{
-    if (lib_win32_invalidate_rect(window, rect, LIB_WIN32_FALSE)) return LIB_TRUE;
-    kvm_component_fail(&context->logic.component->base, LIB_STATUS_IO_ERROR);
-    return LIB_FALSE;
-}
-
-void win32_window_advance_cursor_blink(kvm_win32_window_context *context)
-{
-    kvm_window_rect cursor;
-    if (kvm_window_tick_cursor(&context->logic, kvm_window_platform_ticks()) &&
-        kvm_window_platform_cursor(&context->logic, &cursor))
-        (void)kvm_window_platform_damage(&context->logic, &cursor);
-}
-
-lib_bool kvm_window_platform_present(kvm_window_state *state, const kvm_window_frame *incoming)
-{
-    kvm_win32_window_context *context = (kvm_win32_window_context *)state;
-    lib_win32_hwnd window = context->window;
-    lib_u32 width, height;
-    if (!kvm_window_frame_size(incoming, &width, &height)) {
-        kvm_component_fail(&context->logic.component->base, LIB_STATUS_UNSUPPORTED);
-        return LIB_FALSE;
-    }
-    const lib_bool resized = width != context->surface.width || height != context->surface.height;
-    if (!win32_window_ensure_surface(window, &context->surface, width, height)) {
-        kvm_component_fail(&context->logic.component->base, LIB_STATUS_IO_ERROR);
-        return LIB_FALSE;
-    }
-    win32_window_resize_client(window, context, LIB_TRUE);
-    /* Native resizing can dispatch messages before returning. */
-    if (!win32_window_accepting_input(context) || context->logic.frame != incoming ||
-        !context->surface.pixels || width != context->surface.width ||
-        height != context->surface.height) return LIB_FALSE;
-    kvm_window_rect changed, display, changed_target;
-    lib_win32_rect target;
-    if (!kvm_window_render_frame(incoming, context->surface.pixels, width, height,
-            &context->surface.valid, &changed) ||
-        !win32_window_display_rect(context, &display)) return LIB_TRUE;
-    kvm_window_map_dirty_rect(&changed, &display, width, height, &changed_target);
-    kvm_win32_rect_store(&target, &changed_target);
-    return win32_window_invalidate(window, context, resized ? LIB_NULL : &target);
 }
 
 void win32_window_present(lib_win32_hwnd window, kvm_win32_window_context *context)

@@ -19,6 +19,11 @@ request for the same state is a no-op. Only the caller can retain a preference
 across Window destruction. Use `kvm_window_source_identity`
 to compare copied input with a live Window before routing a control.
 
+Window owns capture transitions, keyboard normalization and cursor timing in
+worker.c. layout.c chooses placement and reports the viewport. presentation.c
+plans damage and cursor spans. Native code translates messages, measures
+rectangles and applies the resulting window and drawing operations.
+
 The following geometry rules apply to windowed Scale.
 
 Win32 initial placement and the first content size fit the monitor work area.
