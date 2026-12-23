@@ -18,6 +18,16 @@ if(NOT TARGET emulator-session)
     add_subdirectory("${EMULATOR_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/emulator")
 endif()
 
+if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR STREQUAL "Ninja")
+    add_test(NAME emulator.integration/kvm_frontend COMMAND "${CMAKE_COMMAND}"
+        "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+        "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+        "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/standalone.cmake")
+    set_tests_properties(emulator.integration/kvm_frontend PROPERTIES
+        LABELS "integration;emulator;desktop" TIMEOUT 90 PROCESSORS 2 RESOURCE_LOCK native_desktop)
+endif()
+
 set(SHARED_EMULATOR_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
 

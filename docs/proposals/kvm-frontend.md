@@ -114,6 +114,12 @@ Replaced UI in source, tests, targets and gates. Session serializes mouse owners
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 196, integration: 19 }. configure 1.472 s, build 1.994 s, rebuild 1.86 s, publish 1.278 s, tests 29.296 s. SHA-256 7d8551ec6f0e433b067a8cd6350841b2e151c272e494fa886533c04bdc1cf909.
 
+## P8 — Qualify an independent nine-directory KVM desktop consumer
+
+In a fresh Win32 GCC Ninja tree the test checks target edges, link-map members from seven archives and the runtime lifecycle. Disabling assertions during isolated research left Broker unreferenced and the archive gate rejected it. Kept assertions on. First isolated run 25.18 s. With compiler paths normalized, independent repeats took 24.02 and 5.47 s. Both use fresh trees. The new integration shares desktop locks. No product sources added.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 196, integration: 20 }. configure 1.764 s, build 1.926 s, rebuild 1.726 s, publish 1.262 s, tests 36.604 s. SHA-256 38fdfb1128fa0b52031698dc6420e350e805988fdfe3dafd8fc7008bc8f3919b.
+
 ## Original owner brief
 
 ```text

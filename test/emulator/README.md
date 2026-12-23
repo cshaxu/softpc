@@ -37,3 +37,12 @@ separately covers failure interleavings without scheduling or desktop input.
 CLI bindings, original machine execution, cooked/raw presentation, firmware
 and media integration remain in the importing application's test suite. They
 are not copied or weakened to turn them into Emulator unit tests.
+
+## Independent front end
+
+The Win32 GNU Ninja desktop test `emulator.integration/kvm_frontend`
+builds the eight KVM-related Lib directories and Emulator KVM in a fresh
+tree. Only build definitions and a test consumer accompany those sources.
+The link map must show actual archive members. The executable exercises Raw
+Console, Window, publisher replacement, input, acknowledgements and retirement
+without a Monitor or a machine. It requires an interactive desktop.
