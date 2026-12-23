@@ -105,7 +105,7 @@ USHORT          StartingDmaAddr, StartingDmaCount;
 //
 
 ULONG           DspNumberDmaQueries;
-ULONG           DspVirtualInc, DspVirtualIncx;
+ULONG           DspVirtualInc;
 
 //
 // Determine how much samples can be ignored per SBBlockSize samples.
@@ -2214,17 +2214,10 @@ Return Value:
             offset = SBBlockSize - 0x8;
         }
 
-        if (DspVirtualIncx > 0xc0) {
-            Sleep(0);
-        }
-        if (DspVirtualIncx > 0x80) {
-            Sleep(0);
+#line 2218
 #if DESCENT
 #error "Unsupported SoftPC mirror configuration: DESCENT"
 #endif
-#line 2230
-        }
-        Sleep(0);
 #endif
 #if 0
 #error "Unsupported SoftPC mirror configuration: constant false"
@@ -2375,9 +2368,7 @@ Return Value:
         }
     }
 
-    DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
-                                        // need to fall back to original value.
-
+#line 2449
     dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
     DspNumberDmaQueries = 0;            // Reset number queries for current block.
 

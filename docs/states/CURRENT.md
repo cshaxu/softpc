@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S62 P15–P16 implement HLT retirement and large DMA polling after P14. Shared components frozen again.
+T106 remains open. S62 P1–P16 delivered for owner review. Shared components frozen again.
 
 ## M9 T106 S62 Packet
 
@@ -51,7 +51,7 @@ T106 remains open. S62 P15–P16 implement HLT retirement and large DMA polling 
 
 [S30](../history/M9-T106-S30-daily-qualification.md) accepted and closed at d697b936.
 
-Shared components are frozen again after S34 verifier work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 had 650 sites and 4086 lines. S37 P1 had 651 sites and 4093 lines. S38 P2 has 652 sites and 4096 lines. S43 P1 had 653 sites and 4098 lines. S45 P3 and P5 have 654 sites and 4103 lines.
+Shared components are frozen again after S34 verifier work. XP inventory at S24 was 640 sites and 4025 lines. S25 P1 had 653 sites and 4095 lines. S25 P2 had 652 sites and 4089 lines. S29 P3 had 650 sites and 4086 lines. S37 P1 had 651 sites and 4093 lines. S38 P2 has 652 sites and 4096 lines. S43 P1 had 653 sites and 4098 lines. S45 P3 and P5 had 654 sites and 4103 lines. S62 P15 has 654 sites and 4104 lines. S62 P16 has 657 sites and 4116 lines.
 
 [S31](../history/M9-T106-S31-unit-ownership.md) accepted and closed at 019bbd31.
 

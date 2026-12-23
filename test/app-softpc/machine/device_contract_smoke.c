@@ -1635,6 +1635,22 @@ static void verify_sb_position(void)
     assert(actual_address == 0x21234 && actual_count == 0x1000);
     assert(DspNumberDmaQueries == 0 && bWriteBurstStarted);
     StopDspTransfer(TRUE);
+    /* A 1376-byte auto-init block after two queries uses the maximum step.
+       Repeated low/high count reads must stop eight bytes short of SBBlockSize. */
+    TimeConstant = 0xa6;
+    DspNumberDmaQueries = 2;
+    sb_pcm_budget = 1376;
+    sb_start(1375, 1);
+    assert(DspVirtualInc == 512);
+    outb(0x0c, 0);
+    for (i = 0; i < 64; ++i) {
+        half_word low, high;
+        inb(3, &low);
+        inb(3, &high);
+        assert((high * 256u + low) == 0x1000u - (i < 2 ? (i + 1) * 512u : 1367u));
+    }
+    assert(DspNumberDmaQueries == 64 && DspVirtualInc == 2);
+    StopDspTransfer(TRUE);
     for (decrement = 0; decrement != 2; ++decrement)
     for (small = 0; small != 2; ++small)
     for (automatic = 0; automatic != 2; ++automatic) {
