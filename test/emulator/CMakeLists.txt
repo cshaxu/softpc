@@ -14,18 +14,11 @@ get_filename_component(LIB_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../src/lib" ABSOLU
 if(NOT TARGET types)
     add_subdirectory("${LIB_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/lib")
 endif()
+if(NOT TARGET kvm-session)
+    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/kvm" "${CMAKE_CURRENT_BINARY_DIR}/kvm")
+endif()
 if(NOT TARGET emulator-session)
     add_subdirectory("${EMULATOR_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/emulator")
-endif()
-
-if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR STREQUAL "Ninja")
-    add_test(NAME emulator.integration/kvm_frontend COMMAND "${CMAKE_COMMAND}"
-        "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
-        "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-        "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/standalone.cmake")
-    set_tests_properties(emulator.integration/kvm_frontend PROPERTIES
-        LABELS "integration;emulator;desktop" TIMEOUT 90 PROCESSORS 2 RESOURCE_LOCK native_desktop)
 endif()
 
 set(SHARED_EMULATOR_TEST_TARGETS)
@@ -49,7 +42,7 @@ shared_register_test(emulator machine/machine_wait emulator-machine)
 shared_register_test(emulator session/physical_key_identity emulator-session)
 shared_register_test(emulator session/session_frame emulator-session)
 shared_register_test(emulator session/session_monitor emulator-session)
-shared_register_test(emulator session/presentation emulator-kvm base console-broker)
+shared_register_test(emulator session/presentation kvm-session base console-broker)
 shared_register_test(emulator control/control emulator-control)
 add_executable(emulator-product-composition-smoke product/composition_smoke.c)
 target_link_libraries(emulator-product-composition-smoke PRIVATE types)

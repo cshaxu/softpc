@@ -77,7 +77,7 @@ if(NOT lib_cmake_types_source MATCHES "add_library\\(types INTERFACE\\)" OR
 endif()
 foreach(platform_neutral_base IN ITEMS
     "src/lib/storage/file.c"
-    "src/lib/kvm-base/mailbox.c")
+    "src/kvm/base/mailbox.c")
     file(READ "${SOFTPC_SOURCE_DIR}/${platform_neutral_base}" base_source)
     if(base_source MATCHES "#[ \\t]*(if|ifdef|ifndef)[^\\n]*(WIN32|__linux__|__APPLE__)")
         message(FATAL_ERROR
@@ -158,7 +158,7 @@ endforeach()
 if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/machine/machine.c")
     message(FATAL_ERROR "Emulator machine source is missing")
 endif()
-if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/kvm/kvm.c")
+if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/kvm/session/session.c")
     message(FATAL_ERROR "Emulator presentation source is missing")
 endif()
 if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/session/session.c")
@@ -221,9 +221,9 @@ include("${SOFTPC_SOURCE_DIR}/tools/checks/x86_boundary.cmake")
 # It cannot acquire SoftPC's runtime, machine, renderer, or original key-map
 # ownership; those remain in the project binding under src/app-softpc/product.
 file(GLOB_RECURSE shared_win32_sources
-    "${SOFTPC_SOURCE_DIR}/src/lib/kvm-base/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/lib/kvm-window/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/lib/kvm-console/*.[ch]")
+    "${SOFTPC_SOURCE_DIR}/src/kvm/base/*.[ch]"
+    "${SOFTPC_SOURCE_DIR}/src/kvm/window/*.[ch]"
+    "${SOFTPC_SOURCE_DIR}/src/kvm/console/*.[ch]")
 foreach(source IN LISTS shared_win32_sources)
     file(READ "${source}" shared_win32_contents)
     if(shared_win32_contents MATCHES
@@ -238,7 +238,9 @@ endforeach()
 # exemption and is deliberately not included here.
 file(GLOB_RECURSE shared_identity_sources
     "${SOFTPC_SOURCE_DIR}/src/lib/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/lib/README.md")
+    "${SOFTPC_SOURCE_DIR}/src/lib/README.md"
+    "${SOFTPC_SOURCE_DIR}/src/kvm/*.[ch]"
+    "${SOFTPC_SOURCE_DIR}/src/kvm/README.md")
 foreach(source IN LISTS shared_identity_sources)
     file(READ "${source}" shared_identity_contents)
     string(TOLOWER "${shared_identity_contents}" normalized_shared_identity)
@@ -251,7 +253,9 @@ endforeach()
 # application mechanics. Product execution vocabulary belongs in the importer.
 file(GLOB_RECURSE shared_neutral_corpus
     "${SOFTPC_SOURCE_DIR}/src/lib/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/lib/*.md")
+    "${SOFTPC_SOURCE_DIR}/src/lib/*.md"
+    "${SOFTPC_SOURCE_DIR}/src/kvm/*.[ch]"
+    "${SOFTPC_SOURCE_DIR}/src/kvm/*.md")
 foreach(source IN LISTS shared_neutral_corpus)
     file(READ "${source}" shared_neutral_contents)
     string(TOLOWER "${shared_neutral_contents}" normalized_shared_neutral)
@@ -272,14 +276,14 @@ file(GLOB_RECURSE product_lib_consumers
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.[ch]")
 foreach(source IN LISTS product_lib_consumers)
     file(STRINGS "${source}" include_lines REGEX
-        "#[ \t]*include[ \t]+\"lib/[^\"]+\.h\"")
+        "#[ \t]*include[ \t]+\"(lib|kvm)/[^\"]+\.h\"")
     foreach(include_line IN LISTS include_lines)
         string(FIND "${include_line}" "_interface.h\"" interface_suffix)
         if(interface_suffix EQUAL -1)
             message(FATAL_ERROR "Non-interface library header crosses a public boundary: ${source}")
         endif()
-        if(include_line MATCHES "lib/kvm-base/(worker|mailbox|mailbox_wake|input|actions)_interface.h" OR
-           include_line MATCHES "lib/[^/]+/(win32|linux)/" OR
+        if(include_line MATCHES "kvm/base/(worker|mailbox|mailbox_wake|input|actions)_interface.h" OR
+           include_line MATCHES "(lib|kvm)/[^/]+/(win32|linux)/" OR
            include_line MATCHES "lib/console/binding_interface.h")
             message(FATAL_ERROR "Leaf-support contract crosses an application boundary: ${source}")
         endif()
@@ -289,9 +293,9 @@ endforeach()
 # kvm-window owns no product default.  The application supplies one creation
 # title, kvm-window copies it before native startup, and the native Window uses
 # that copy rather than a hidden literal.
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/kvm-window/window_interface.h" window_header)
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/kvm-window/window.c" window_source)
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/kvm-window/win32/component.c"
+file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/window_interface.h" window_header)
+file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/window.c" window_source)
+file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/win32/component.c"
     native_window_source)
 string(FIND "${window_header}" "const char *initial_title" title_option_index)
 string(FIND "${window_source}" "lib_memory_copy(window->initial_title" title_copy_index)
@@ -304,7 +308,7 @@ endif()
 # The public KVM input ABI uses only lib-defined key identities and flags. Win32
 # values are permitted inside the private win32 adapter and SoftPC binding, not
 # in the shared public event contract.
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/kvm-types/event_interface.h" kvm_event_header)
+file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/types/event_interface.h" kvm_event_header)
 if(kvm_event_header MATCHES "VK_[A-Za-z0-9_]+" OR
     kvm_event_header MATCHES "ENHANCED_KEY" OR
     kvm_event_header MATCHES "KEY_EVENT_RECORD")
@@ -314,11 +318,11 @@ endif()
 # Component selection is application policy.  Shared KVM must not retain the
 # removed unified runner or a target router.
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/main.c" app_main_source)
-file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/kvm/kvm.c" emulator_kvm_source)
+file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/session/session.c" kvm_session_source)
 if(EXISTS "${SOFTPC_SOURCE_DIR}/src/lib/ux" OR
    app_main_source MATCHES "kvm_presenter|kvm_run" OR
    shared_product_composition MATCHES "kvm_presenter|kvm_run" OR
-   emulator_kvm_source MATCHES "kvm_presenter|kvm_run")
+   kvm_session_source MATCHES "kvm_presenter|kvm_run")
     message(FATAL_ERROR "Standalone retains the removed unified KVM route")
 endif()
 
@@ -476,7 +480,7 @@ if(normalized_window_frontend MATCHES "ega_planes|\\bdac\\b")
     message(FATAL_ERROR "Standalone window bypasses the original SoftPC renderer")
 endif()
 
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/kvm-console/win32/component.c" console_frontend)
+file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/console/win32/component.c" console_frontend)
 string(TOLOWER "${native_window_source}${console_frontend}" normalized_frontends)
 if(normalized_frontends MATCHES "host_key_(down|up)|mouse_send")
     message(FATAL_ERROR "Standalone frontend bypasses original SoftPC input controllers")
@@ -511,7 +515,7 @@ foreach(required_teardown IN ITEMS
         message(FATAL_ERROR "Shared Product is missing teardown step: ${required_teardown}")
     endif()
 endforeach()
-if(shared_product_composition MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-tab|toggle-interface|EMULATOR_KVM_TOGGLE_INTERFACE")
+if(shared_product_composition MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-tab|toggle-interface|KVM_TOGGLE_INTERFACE")
     message(FATAL_ERROR "Composition must not interpret commands, hotkeys or debugger policy")
 endif()
 file(GLOB shared_provider_sources "${SOFTPC_SOURCE_DIR}/src/x86-ibmpc/product/*.c")
@@ -552,7 +556,7 @@ if(duplicate_original_headers OR build_definition MATCHES "compat/ccpu/legacy")
 endif()
 
 set(KVM_NAMING_ROOT "${SOFTPC_SOURCE_DIR}/test/app-softpc")
-include("${SOFTPC_SOURCE_DIR}/src/lib/verify_kvm_naming.cmake")
+include("${SOFTPC_SOURCE_DIR}/src/kvm/verify_kvm_naming.cmake")
 
 # M8 T1: test tiers are an input boundary, not merely a CTest convention.
 # Unit fixtures may write their tiny disk bytes under build/, but neither their

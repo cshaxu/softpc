@@ -163,6 +163,47 @@ Physical key events share one value including extended identity. Base decodes, K
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 196, integration: 20 }. configure 1.469 s, build 29.231 s, rebuild 1.878 s, publish 1.319 s, tests 49.958 s. SHA-256 afdcc7ea54e30909e23c06351df0c239adb618dbfa67bfbe33c226a64b694b87.
 
+## P11–P15 — Qualify the ten-directory boundary
+
+P11 relocated the four front-end owners and their tests. P12 moved the host
+session and its action names in the same changeset. P13 and P14 updated the
+dependency checks, layer registry and build consumers with the move. Splitting
+the graph here would require old paths or a reverse edge. P15 qualifies that
+candidate against P10 df90b102.
+
+- Performance. The move adds no calls, buffering, dispatch or synchronization.
+  No guest speed claim. Cached technical stages took 1.572 + 33.100 + 2.125
+  + 1.580 + 46.536 = 84.913 seconds including two checked releases.
+- Complexity. Across touched C and header files the same lexical count
+  (functions plus decisions, short circuits and ternaries) stayed at 1849
+  for production and 2591 for tests. The respective maxima stayed 28 and 44.
+- Boundaries. Five matching source and test packages. Types holds portable
+  definitions, Base decodes. Console, Audio and Storage are siblings.
+  Console Broker remains in Lib. KVM Session owns the two leaves and
+  Emulator Control owns the Monitor. Machine uses KVM Types only.
+- Simplicity. 66 production files, 7645 to 7646 lines, 358 functions.
+  50 test files, 13878 lines, 438 functions. No forwarding headers.
+  New text is mainly ownership, build registration, manifests and checks.
+- Dependencies. Qualified edges distinguish same-named Session and Base
+  providers. Checked header cycles, platform locality, leaf-private grants,
+  reverse links and test-only fixture consumers. Compat video needs only
+  the frame value. The PC hotkey table needs no frontend instance.
+- Source and test. The previous 107 Lib and Emulator registrations have 106
+  direct counterparts. The remaining control ownership rejection runs
+  inside the KVM corpus self-test. Seven new gate registrations bring the
+  shared subtotal for those three layers to 113. Desktop locks retained.
+- Execution. Independent Win32 GCC builds with two, four and six directories
+  passed their respective outer suites 51/51, 38/38 and 24/24. A clean
+  ten-directory import passed 135/135 including five interactive or native
+  audio tests. Its 159 compile commands stayed inside the copied tree for
+  project sources and include directories. Full product qualification passed
+  20 checks, 202 unit and 20 integration tests. Both products had SHA-256
+  a1215216a1eb6d18d2c7fb5b0c6aae31fb333975761c1662d417d6e600aaaacf.
+- Symmetry. Component names match between source, test labels, CMake targets
+  and layer selection. Leaves alone own platform files. Linux remains
+  unbuilt. Independent consumers must migrate headers, input records, targets
+  and session names together. No peer repository was built or edited.
+
 ## Original owner brief
 
 ```text

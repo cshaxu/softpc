@@ -2,7 +2,7 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "emulator/product/composition_interface.h"
 
 struct fixture_machine { emulator_machine *bound; lib_bool live; };

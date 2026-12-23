@@ -12,7 +12,7 @@ function(softpc_check_build_source target source)
             shared_reject("Build ownership: test directory has no source owner: ${path}")
         endif()
     endif()
-    if((path MATCHES "^src/emulator/" AND target MATCHES "^softpc-") OR
+    if((path MATCHES "^src/(kvm|emulator)/" AND target MATCHES "^softpc-") OR
        (path MATCHES "^src/app-softpc/machine/" AND NOT target STREQUAL "softpc-vm") OR
        (target STREQUAL "softpc-vm" AND NOT path MATCHES "^src/app-softpc/machine/") OR
        (target STREQUAL "softpcvm" AND NOT path MATCHES "^src/app-softpc/product/"))

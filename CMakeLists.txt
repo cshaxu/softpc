@@ -56,12 +56,14 @@ target_compile_definitions(softpc-machine PRIVATE _CRT_SECURE_NO_WARNINGS)
 # dependency. Project bindings retain all machine and lifecycle decisions;
 # the imported library owns generic host, storage, and KVM mechanics.
 add_subdirectory(src/lib)
+add_subdirectory(src/kvm)
 enable_testing()
 
 add_subdirectory(src/emulator)
 add_subdirectory(src/x86-debug)
 add_subdirectory(src/x86-ibmpc)
 add_subdirectory(test/lib)
+add_subdirectory(test/kvm)
 add_subdirectory(test/emulator)
 add_subdirectory(test/x86-debug)
 add_subdirectory(test/x86-ibmpc)
@@ -666,7 +668,7 @@ add_test(NAME "checks/lib_types_base_convergence_negative"
         "${CMAKE_SOURCE_DIR}/tools/checks/lib_types_base_convergence_negative.cmake")
 add_test(NAME "checks/kvm_naming"
     COMMAND "${CMAKE_COMMAND}" "-DKVM_NAMING_ROOT=${CMAKE_SOURCE_DIR}" -P
-        "${CMAKE_SOURCE_DIR}/src/lib/verify_kvm_naming.cmake")
+        "${CMAKE_SOURCE_DIR}/src/kvm/verify_kvm_naming.cmake")
 add_test(NAME "checks/documentation_governance"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
         "${CMAKE_SOURCE_DIR}/tools/Verify-DocumentationGovernance.cmake")

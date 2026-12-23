@@ -24,7 +24,7 @@ static void complete_vm_console(emulator_session_state *state)
 static void test_console_text_to_graphics_monitor(void)
 {
     emulator_session_state state;
-    emulator_session_state_initialize(&state, &(emulator_kvm_selection){ EMULATOR_KVM_CONSOLE }, 1);
+    emulator_session_state_initialize(&state, &(kvm_session_selection){ KVM_SESSION_CONSOLE }, 1);
     lib_test_assert(state.monitor_actual == EMULATOR_SESSION_MACHINE_INIT);
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_RUNNING);
     lib_test_assert(state.monitor_actual == EMULATOR_SESSION_MACHINE_RUNNING);
@@ -56,7 +56,7 @@ static void test_console_text_to_graphics_monitor(void)
 static void test_console_graphics_vm_console(void)
 {
     emulator_session_state state;
-    emulator_session_state_initialize(&state, &(emulator_kvm_selection){ EMULATOR_KVM_CONSOLE }, 0);
+    emulator_session_state_initialize(&state, &(kvm_session_selection){ KVM_SESSION_CONSOLE }, 0);
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_RUNNING);
     lib_test_assert(emulator_session_state_note_frame(&state, 1u, 1));
     complete_vm_console(&state);
@@ -68,7 +68,7 @@ static void test_console_graphics_vm_console(void)
 static void test_window_pause_stop_and_close(void)
 {
     emulator_session_state state;
-    emulator_session_state_initialize(&state, &(emulator_kvm_selection){ EMULATOR_KVM_WINDOW }, 0);
+    emulator_session_state_initialize(&state, &(kvm_session_selection){ KVM_SESSION_WINDOW }, 0);
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_RUNNING);
     complete_window(&state);
     lib_test_assert(emulator_session_state_monitor_is_current(&state));
@@ -90,7 +90,7 @@ static void test_window_pause_stop_and_close(void)
 static void test_reset_completion_restores_paused_view(void)
 {
     emulator_session_state state;
-    emulator_session_state_initialize(&state, &(emulator_kvm_selection){ EMULATOR_KVM_CONSOLE }, 0);
+    emulator_session_state_initialize(&state, &(kvm_session_selection){ KVM_SESSION_CONSOLE }, 0);
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_RUNNING);
     lib_test_assert(emulator_session_state_note_frame(&state, 1u, 1));
     complete_vm_console(&state);
@@ -126,7 +126,7 @@ static void test_stopped_restore_paused_does_not_create_window(void)
 {
     emulator_session_state state;
 
-    emulator_session_state_initialize(&state, &(emulator_kvm_selection){ EMULATOR_KVM_WINDOW }, 1);
+    emulator_session_state_initialize(&state, &(kvm_session_selection){ KVM_SESSION_WINDOW }, 1);
     /* A restored graphics frame is machine state, not evidence that this
        newly stopped product had a Window to retain. */
     lib_test_assert(emulator_session_state_note_frame(&state, 1u, 1));
@@ -154,9 +154,9 @@ static void test_nonrunning_missing_window_never_creates(void)
         EMULATOR_SESSION_MACHINE_PAUSED,
         EMULATOR_SESSION_MACHINE_ERROR
     };
-    emulator_kvm_selection displays[] = {
-        EMULATOR_KVM_CONSOLE,
-        EMULATOR_KVM_WINDOW
+    kvm_session_selection displays[] = {
+        KVM_SESSION_CONSOLE,
+        KVM_SESSION_WINDOW
     };
     lib_size display_index;
     lib_size state_index;

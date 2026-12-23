@@ -1,7 +1,7 @@
 #ifndef SOFTPC_MACHINE_FIXTURE_H
 #define SOFTPC_MACHINE_FIXTURE_H
 
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "machine/driver_interface.h"
 #include "../../app-softpc/fixture_time_interface.h"
 

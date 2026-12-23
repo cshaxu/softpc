@@ -1,7 +1,7 @@
 #include "emulator/session/control_state.h"
 
 void emulator_session_state_initialize(emulator_session_state *state,
-    const emulator_kvm_selection *selection, lib_bool console_control)
+    const kvm_session_selection *selection, lib_bool console_control)
 {
     *state = (emulator_session_state) { 0 };
     state->monitor_actual = EMULATOR_SESSION_MACHINE_INIT;

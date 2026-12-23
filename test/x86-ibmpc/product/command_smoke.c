@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
-#include "emulator/kvm/kvm_interface.h"
+#include "kvm/types/event_interface.h"
 #include "x86-ibmpc/product/command_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"
 
@@ -55,7 +55,7 @@ static lib_bool check_chords(const kvm_hotkey_registry *registry)
     key.data.key.pressed = LIB_FALSE;
     ok = ok && kvm_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
         received.type == KVM_EVENT_HOTKEY &&
-        lib_text_compare((const char *)received.data.hotkey.identifier, EMULATOR_KVM_TOGGLE_FULLSCREEN) == 0;
+        lib_text_compare((const char *)received.data.hotkey.identifier, KVM_TOGGLE_FULLSCREEN) == 0;
     kvm_hotkey_matcher_discard(&matcher);
     return ok;
 }

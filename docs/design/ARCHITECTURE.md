@@ -20,7 +20,7 @@ x86-ibmpc/product                        debugger and X86 CLI/hotkey policy
 emulator/product                   neutral monitor, assembly and session lifetime
 
 emulator/session -> emulator/control  cooked Monitor interaction
-emulator/session -> emulator/kvm      host surfaces and input
+emulator/session -> kvm/session      host surfaces and input
 emulator/session -> emulator/machine  sole generic executor and copied facts
 x86-debug/product + x86-debug/xasm32      shared debugger/assembly contracts
                          |
@@ -55,7 +55,7 @@ desired/actual reduction, prompt scheduling and dispatch order. It receives
 the SoftPC CLI and machine adapter as injected callbacks; it does not parse
 configuration or interpret machine internals. Session coordinates the sole
 Broker and chooses the active logical Console. `emulator/control` owns the
-cooked Monitor. `emulator/kvm` owns Raw Console and Window instances and
+cooked Monitor. `kvm/session` owns Raw Console and Window instances and
 accepts input sinks independently of Monitor, Session and Machine.
 `app-softpc/product/` owns SoftPC configuration parsing, private machine
 composition, resources and its snapshot/media command extension. Shared
@@ -117,7 +117,8 @@ directory does not grant access to every internal component.
 | Area | Owner |
 | --- | --- |
 | Lib | Each service below Lib, with separate audio/pcm, audio/midi and audio/fm owners. Types owns scalar and native vocabulary. |
-| Emulator | Machine, Control, KVM, Session and Product separately. |
+| KVM | Types, Base, Console, Window and Session separately. |
+| Emulator | Machine, Control, Session and Product separately. |
 | x86-debug and x86-ibmpc | Each product and the xasm32 engine separately. |
 | SoftPC | Compat including its device adapters, Machine and Product separately. The root Sound Blaster values are a shared input contract with no implementation. |
 | Platforms | A native backend belongs to its service. Types platform declarations serve matching platform consumers only. |
@@ -310,7 +311,7 @@ bounded copied observations use the existing result query, not a second event
 queue or instruction sink. Fault candidates are discarded before the next
 instruction; internal translation/device/debugger reads are outside this boundary.
 
-Shared KVM key events are copied `base_key`, physical scan, neutral injection
+Shared KVM key events are copied `lib_key`, physical scan, neutral injection
 flags, generic Ctrl/Alt/Shift state, and make/break values. Platform adapters
 translate native records before the event reaches the shared contract; only
 the VM guest binding may translate that neutral value to an architecture's
@@ -341,57 +342,38 @@ native API/types or OS-selected implementation branches. It owns its queues
 and state machines through public Lib Base mutex/event/task/wait contracts and
 Types atomics. Its complete manifest and source/build dependency gate travel
 with the corpus and run independently of the importing x86.
-Shared unit suites mirror lib, emulator, x86-debug and x86-ibmpc
-under test/. These four src/test pairs form eight reusable directories.
-Each corpus/suite owns its build and manifest; none may
-require an importing application's adapters or firmware. Each test package owns its
-fixtures; it may consume inward production APIs but never another package's
-tests or an outer package. Test registration and verification travel in
-`test/lib/support`. Its standalone CMake entry assembles all four suites from
-the eight directories alone. Each layer retains its own fixtures and tests. The
-dependency rule is direct: Lib has no outer dependency; Emulator consumes Lib;
-x86-debug consumes Lib and Emulator; x86-ibmpc also consumes x86-debug.
-This rule is checked at public-header and
-CMake target-link boundaries.
+Five source/test pairs form ten portable directories. The import order is
+Lib, KVM, Emulator, x86-debug, x86-ibmpc. Each package owns its build and
+manifest. Each suite owns its tests and fixtures. A shared fixture exposes
+only its test interface to authorized outer consumers. KVM uses Lib lifetime
+fault injection and the Broker display fixture. The registration and
+verification tools in `test/lib/support` assemble all five suites without
+application sources, firmware or media.
 
 SoftPC's checked-in `lib/` corpus is the shared-library source of truth. NXVM
 adopts it exactly; no runtime or build dependency crosses repositories.
 
-`types` defines universal copied scalar/status values and header-only external
-C/compiler/platform vocabulary. Platform declaration headers contain no
-component policy; base owns synchronization/clock composition and neutral input
-definitions/native decoding, audio/pcm owns PCM output, and kvm-base owns
-hotkey policy, held-key state, synthesis and event delivery. Component platform implementations are selected by the build,
-not by a generic types dispatcher. `console` defines
-logical Console objects with synchronously borrowed input and output. `console-broker` owns native Console
-handles/modes, one I/O worker, and exactly one Current Console Object from
-broker creation to destruction; replacement is transactional. Shared KVM is
-split into `kvm-types` (frame and event values and the output contract),
-`kvm-base` (frame publication, one event-construction path,
-private-mailbox helpers, and source-local generic hotkey matcher),
-`kvm-window` (one Window lifecycle), and `kvm-console` (one VM Console lifecycle).
-The latter creates an optional logical VM Console object but neither KVM
-component opens or registers the process Console. Control owns the cooked
-Console. Session requests Broker handoff between this object and the raw
-Console borrowed from KVM.
+`lib/types` defines copied scalar, status and input values and external
+declarations. `lib/base` provides synchronization, clocks and native input
+decoding. Console, storage and audio are peer services. Console owns the
+logical input/output object. Console Broker binds a single current Console
+to native handles, modes and its I/O worker. Binding replacement is transactional.
 
-The library's only direct component edges are:
+KVM Types defines frame, event and output contracts on Lib Types. KVM Base
+owns frame publication, event construction, mailbox mechanics and generic
+hotkey matching. Window and Console consume Base and Types independently.
+Only the latter creates a logical VM Console. KVM Session owns frontend
+selection, fullscreen intent and leaf lifetime. Neither leaf owns native
+Console registration. Emulator Control supplies the cooked Console.
+Emulator Session coordinates Machine, Control and KVM Session and requests
+Broker handoff between cooked and raw Console objects. Machine consumes
+only KVM Types within KVM.
 
-```text
-types    -> base + console + console-broker + storage + audio/pcm + audio/midi + kvm-types + kvm-base + kvm-window + kvm-console
-base     -> console + console-broker + storage + audio/pcm + kvm-types + kvm-base + kvm-window + kvm-console
-console  -> console-broker + kvm-console
-kvm-types -> kvm-base + kvm-window + kvm-console
-kvm-base -> kvm-window + kvm-console
-```
-
-There is no other library edge and no aggregate KVM target. In particular,
-`kvm-window` does not depend on `console` or `console-broker`, while `console-broker` does not
-depend on KVM. `kvm-base` is only a library dependency of the two KVM leaves;
-the application may consume its public copied-value interfaces where the
-control/input ABI requires them, never its leaf-support worker/mailbox or
-input support interfaces. Cross-component support contracts use the same
-`_interface.h` naming rule but have an explicitly narrower consumer set.
+The direct dependency maps for [Lib](../../src/lib/component_dependencies.cmake),
+[KVM](../../src/kvm/component_dependencies.cmake) and
+[Emulator](../../src/emulator/component_dependencies.cmake) govern source and
+target dependencies. An interface suffix does not authorize additional
+consumers. Worker, mailbox and input support contracts remain leaf-only.
 
 `audio/pcm` owns a bounded copied-PCM FIFO and one stream worker that drains it
 through the native output adapter. The Windows adapter owns one shared WASAPI
@@ -663,4 +645,4 @@ Native adapters copy repetition metadata without expanding UTF-16 units.
 Base owns complete-character decoding and malformed-prefix recovery. KVM owns
 repetition and TEXT fallback when physical mapping is unavailable. Physical
 identity is PC set-1, with zero indicating unavailable, not a native OS scan
-contract. Console raw events and KVM events share the Base-owned key vocabulary.
+contract. Console raw events and KVM events share the Lib Types key vocabulary.

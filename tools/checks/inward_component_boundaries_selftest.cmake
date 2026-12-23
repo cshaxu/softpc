@@ -5,7 +5,7 @@ if(NOT DEFINED SOFTPC_SOURCE_DIR OR NOT DEFINED SELF_TEST_ROOT)
 endif()
 
 file(REMOVE_RECURSE "${SELF_TEST_ROOT}")
-foreach(component IN ITEMS lib emulator x86-debug x86-ibmpc app-softpc)
+foreach(component IN ITEMS lib kvm emulator x86-debug x86-ibmpc app-softpc)
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/src/${component}")
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/test/${component}")
 endforeach()
@@ -23,6 +23,11 @@ expect_outward_rejection(test/emulator/README.md
     "See src/x86-debug for details." emulator x86-debug)
 expect_outward_rejection(src/x86-debug/CMakeLists.txt
     "target_link_libraries(x86-debug-probe PRIVATE softpc-vm)" x86-debug app-softpc)
+
+expect_outward_rejection(src/lib/probe.h
+    "#include \"kvm/types/event_interface.h\"" lib kvm)
+expect_outward_rejection(test/kvm/CMakeLists.txt
+    "target_link_libraries(probe PRIVATE emulator-session)" kvm emulator)
 
 foreach(script IN ITEMS register test_boundaries_selftest)
     expect_outward_rejection(test/lib/support/${script}.cmake

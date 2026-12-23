@@ -3,11 +3,11 @@
 This package selects C11 without extensions in standalone and embedded builds.
 GNU/Clang builds enable -Wall -Wextra -Wpedantic -Werror in this package only.
 
-Copy `src/lib`, `src/emulator`, `test/lib` and `test/emulator` together.
+Copy `src/lib`, `src/kvm`, `src/emulator`, `test/lib` and `test/emulator` together.
 The suite uses only the registration and verification scripts under
 `test/lib/support` from the Lib test package. Each layer selects its own tests.
 
-Unit directories mirror machine, control, kvm, session and product. Each unit tests its
+Unit directories mirror machine, control, session and product. Each unit tests its
 owner's responsibility using legal inward production dependencies; unrelated
 inner-contract assertions belong to that inner owner. Cross-component calls
 alone do not justify integration/. No current test here requires real desktop,
@@ -37,12 +37,3 @@ separately covers failure interleavings without scheduling or desktop input.
 CLI bindings, original machine execution, cooked/raw presentation, firmware
 and media integration remain in the importing application's test suite. They
 are not copied or weakened to turn them into Emulator unit tests.
-
-## Independent front end
-
-The Win32 GNU Ninja desktop test `emulator.integration/kvm_frontend`
-builds the eight KVM-related Lib directories and Emulator KVM in a fresh
-tree. Only build definitions and a test consumer accompany those sources.
-The link map must show actual archive members. The executable exercises Raw
-Console, Window, publisher replacement, input, acknowledgements and retirement
-without a Monitor or a machine. It requires an interactive desktop.

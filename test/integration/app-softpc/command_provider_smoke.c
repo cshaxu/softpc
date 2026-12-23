@@ -1,5 +1,5 @@
 #include "../../app-softpc/fixture_floppy_interface.h"
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"

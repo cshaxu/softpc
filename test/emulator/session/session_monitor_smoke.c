@@ -98,17 +98,17 @@ lib_status emulator_presentation_request_monitor_line(emulator_presentation *ui)
     }
     return fail_request ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
-emulator_kvm *emulator_presentation_kvm(const emulator_presentation *ui)
-{ return (emulator_kvm *)ui; }
+kvm_session *emulator_presentation_kvm(const emulator_presentation *ui)
+{ return (kvm_session *)ui; }
 
-const emulator_kvm_selection *emulator_kvm_get_selection(const emulator_kvm *ui)
+const kvm_session_selection *kvm_session_get_selection(const kvm_session *ui)
 {
-    static emulator_kvm_selection selection;
+    static kvm_session_selection selection;
     (void)ui;
     return &selection;
 }
 
-lib_status emulator_kvm_handle_hotkey(emulator_kvm *ui,
+lib_status kvm_session_handle_hotkey(kvm_session *ui,
     const kvm_input_event *event, lib_bool *handled)
 {
     (void)ui;
@@ -123,7 +123,7 @@ lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulato
 { (void)ui; (void)a; (void)s; return LIB_STATUS_OK; }
 lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_session_machine_state s)
 { (void)ui; (void)s; return LIB_STATUS_OK; }
-lib_bool emulator_kvm_take_viewport(emulator_kvm *ui, lib_u64 source_identity,
+lib_bool kvm_session_take_viewport(kvm_session *ui, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 { (void)ui; (void)source_identity; (void)out_viewport; return LIB_FALSE; }
 lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bool graphics, lib_u32 sequence,
@@ -349,7 +349,7 @@ int main(void)
         initial.command.reject_line = rejected;
         initial.command.submit_line = submitted;
         lib_test_assert(emulator_session_queue_initialize(&initial.queue));
-        emulator_session_state_initialize(&initial.state, &(emulator_kvm_selection){ EMULATOR_KVM_CONSOLE }, 1);
+        emulator_session_state_initialize(&initial.state, &(kvm_session_selection){ KVM_SESSION_CONSOLE }, 1);
         runtime_notices = 0u;
         lib_test_assert(emulator_session_process_completed(&initial, &initial_event));
         lib_test_assert(initial.state.monitor_actual == EMULATOR_SESSION_MACHINE_STOPPED &&
@@ -371,7 +371,7 @@ int main(void)
     s.command.open = opened; s.command.reject_line = rejected;
     s.command.submit_line = submitted;
     lib_test_assert(emulator_session_queue_initialize(&s.queue));
-    emulator_session_state_initialize(&s.state, &(emulator_kvm_selection){ EMULATOR_KVM_WINDOW }, 1);
+    emulator_session_state_initialize(&s.state, &(kvm_session_selection){ KVM_SESSION_WINDOW }, 1);
     emulator_session_state_note_runtime(&s.state, EMULATOR_SESSION_MACHINE_RUNNING);
     emulator_session_state_note_window(&s.state, 1);
     s.prompt_due = LIB_TRUE;

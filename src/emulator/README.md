@@ -6,11 +6,11 @@ This package selects C11 without extensions in standalone and embedded builds.
 GNU/Clang builds enable -Wall -Wextra -Wpedantic -Werror in this package only.
 
 `src/emulator` contains shared, ISA-neutral virtual-machine coordination. It
-uses public `lib` contracts and accepts product behavior only through copied
+uses public Lib and KVM contracts and accepts product behavior only through copied
 options and injected callbacks.  It never includes app, host, or MVDM source.
 Emulator has no platform directories, platform types, native calls or OS-selected
 implementations. Base owns blocking mutex/event/task/wait; Types owns the atomic
-vocabulary. Machine depends only on `kvm-types` within KVM.
+vocabulary. Machine depends only on `kvm/types` within KVM.
 
 Product owns the paired KVM Base publisher across view changes. On the
 executor, Machine requests capture and invalidates on generation changes.
@@ -26,7 +26,7 @@ Session treats events as hints: one bounded observation checks run, sequence
 and graphics/text routing without copying payloads. It may observe a newer
 publication than the notification. Session owns immutable status text and its pure
 frame builder; composition injects that builder into the executor's existing
-Console production flow for graphics mode. KVM owns no frame exchange.
+Console production flow for graphics mode. KVM Session borrows the publisher.
 The publisher commits every produced frame without content comparison. Readiness
 and optional dirty tracking belong to the driver; consumers optimize drawing.
 Explicit diagnostic snapshot copies remain available, with the expected run and
@@ -36,8 +36,8 @@ Session owns presentation actions and the shared Broker. Its FIFO orders
 mouse admission with Window creation and retirement. A source handoff
 releases any held drag. Keyboard and hotkeys remain available on both leaves.
 KVM starts with Console selected. Session offers queued hotkeys to KVM
-before product dispatch. KVM handles `EMULATOR_KVM_TOGGLE_INTERFACE`,
-`EMULATOR_KVM_TOGGLE_FULLSCREEN` and `EMULATOR_KVM_RELEASE_MOUSE`.
+before product dispatch. KVM handles `KVM_TOGGLE_INTERFACE`,
+`KVM_TOGGLE_FULLSCREEN` and `KVM_RELEASE_MOUSE`.
 Only the current Window can request fullscreen. A new Window receives the
 saved preference before creation is reported to Session. The control thread
 owns the selection, lifecycle and frame deduplication. Native producers
@@ -78,10 +78,9 @@ allocation/formatting and native write failures remain explicit.
 | `machine` | executor, lifecycle/input queues, capture requests, optional paused debug adapter | `machine_interface.h` |
 | `session` | one control queue, completed-fact reduction and dispatch | `session_interface.h` |
 | `control` | cooked Console and line operations | `control_interface.h` |
-| `kvm` | independent raw Console and Window frontend | `kvm_interface.h` |
 | `product` | publisher, composition and teardown | `composition_interface.h` |
 
-Session coordinates Machine, Control and KVM. Product assembles the runtime
+Emulator Session coordinates Machine, Control and KVM Session. Product assembles the runtime
 owners. No other emulator component edge is permitted. Application and host code may
 compose only the root `*_interface.h` contracts; implementation headers and
 source files remain component-local. Importing products decide whether to inject
@@ -130,8 +129,8 @@ still preserve their dependencies.
 
 ## Independent verification
 
-Source-only Emulator needs just src/emulator and src/lib. The neutral test suites
-need only src/emulator, src/lib, test/emulator and test/lib. Outer CLI/protocol
+Source-only Emulator needs src/emulator, src/kvm and src/lib. The neutral test suites
+also need test/emulator and test/lib. Outer CLI/protocol
 and assembly tests are not part of the neutral Emulator suite. No importing
 application sources, configuration or resources are needed:
 

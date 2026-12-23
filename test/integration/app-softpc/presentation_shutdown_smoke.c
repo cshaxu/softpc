@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "emulator/session/presentation_interface.h"
@@ -61,17 +61,17 @@ lib_status emulator_presentation_write_monitor(emulator_presentation *ui, const 
     return LIB_STATUS_OK;
 }
 
-emulator_kvm *emulator_presentation_kvm(const emulator_presentation *ui)
-{ return (emulator_kvm *)ui; }
+kvm_session *emulator_presentation_kvm(const emulator_presentation *ui)
+{ return (kvm_session *)ui; }
 
-const emulator_kvm_selection *emulator_kvm_get_selection(const emulator_kvm *ui)
+const kvm_session_selection *kvm_session_get_selection(const kvm_session *ui)
 {
-    static emulator_kvm_selection selection;
+    static kvm_session_selection selection;
     (void)ui;
     return &selection;
 }
 
-lib_status emulator_kvm_handle_hotkey(emulator_kvm *ui,
+lib_status kvm_session_handle_hotkey(kvm_session *ui,
     const kvm_input_event *event, lib_bool *handled)
 {
     (void)ui;
@@ -124,7 +124,7 @@ lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bo
     return LIB_STATUS_IO_ERROR;
 }
 
-lib_bool emulator_kvm_take_viewport(emulator_kvm *ui, lib_u64 source_identity,
+lib_bool kvm_session_take_viewport(kvm_session *ui, lib_u64 source_identity,
     kvm_window_viewport *viewport)
 {
     (void)ui; (void)source_identity; (void)viewport;

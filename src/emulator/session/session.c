@@ -207,7 +207,7 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
     emulator_session_machine_state state = session->state.monitor_actual;
     if (event->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) {
         kvm_window_viewport viewport;
-        if (emulator_kvm_take_viewport(emulator_presentation_kvm(session->ui), event->source_identity, &viewport) &&
+        if (kvm_session_take_viewport(emulator_presentation_kvm(session->ui), event->source_identity, &viewport) &&
             session->command.note_viewport)
             session->command.note_viewport(session->command.context, &viewport);
         return LIB_TRUE;
@@ -222,7 +222,7 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
     }
     if (event->type == KVM_EVENT_HOTKEY) {
         lib_bool handled;
-        if (emulator_kvm_handle_hotkey(emulator_presentation_kvm(session->ui), event, &handled) != LIB_STATUS_OK) return LIB_FALSE;
+        if (kvm_session_handle_hotkey(emulator_presentation_kvm(session->ui), event, &handled) != LIB_STATUS_OK) return LIB_FALSE;
         if (handled) return LIB_TRUE;
         if (session->command.handle_hotkey == LIB_NULL) return LIB_FALSE;
         emulator_session_clear_result(&result);
@@ -322,7 +322,7 @@ lib_status emulator_session_bind_presentation(emulator_session *session, emulato
 {
     if (session == LIB_NULL || ui == LIB_NULL || session->ui != LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     session->ui = ui;
-    session->state.selection = emulator_kvm_get_selection(emulator_presentation_kvm(ui));
+    session->state.selection = kvm_session_get_selection(emulator_presentation_kvm(ui));
     return LIB_STATUS_OK;
 }
 

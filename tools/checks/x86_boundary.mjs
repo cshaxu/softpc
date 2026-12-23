@@ -40,7 +40,7 @@ function allowed(file, token, target) {
             (target.endsWith('_interface.h') || overlays.get(file.slice(mirror.length) + ' ' + token) === target.slice(compat.length)));
     if (test || file.startsWith(app)) {
         if (from !== to && !target.startsWith(mirror) && !target.endsWith('_interface.h')) return false;
-        if (/^lib\/(kvm-base\/(worker|mailbox|input|actions)|base\/input_adapter|console\/binding)_interface\.h$/.test(dependency)) return false;
+        if (/^(kvm\/base\/(worker|mailbox|input|actions)|lib\/(base\/input_adapter|console\/binding))_interface\.h$/.test(dependency)) return false;
     }
     switch (from) {
     case 'app-softpc/product':
@@ -51,8 +51,11 @@ function allowed(file, token, target) {
         return to !== 'app-softpc/product' && !(file === app + 'machine/vm_interface.h' && target.startsWith(app));
     case 'app-softpc/softpc.new':
     case 'app-softpc/compat':
+        if (to === 'kvm') return dependency === 'kvm/types/frame_interface.h';
         return !/^(app-softpc\/(machine|product)|emulator|x86-debug|x86-ibmpc)$/.test(to);
     case 'lib':
+        return to === 'lib';
+    case 'kvm':
         return !/^(emulator|x86-debug|x86-ibmpc)$/.test(to) && !target.startsWith(app);
     case 'emulator':
         return !/^x86-(debug|ibmpc)$/.test(to) && !target.startsWith(app);
@@ -112,7 +115,7 @@ export function checkBoundary(root, database) {
             }
             const header = token.slice(1, -1).replaceAll('\\', '/').toLowerCase().replace(/^(\.\/)+/, '');
             const target = locate(file, header, token.startsWith('"'), search);
-            if (!/^(src\/(app-softpc|lib|emulator|x86-debug|x86-ibmpc|host)\/|test\/)/.test(target)) continue;
+            if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|x86-ibmpc|host)\/|test\/)/.test(target)) continue;
             if (!allowed(file, token, target)) fail(token + ' -> ' + target);
             if (target.startsWith(app) || target.startsWith('test/app-softpc/')) inspect(target, search);
         }

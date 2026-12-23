@@ -238,10 +238,10 @@ client extends beyond the desktop.
 ### Borderless fullscreen
 
 Ctrl+Alt+F is a host action on F release. Session dispatches the copied
-identifier to Emulator KVM, which accepts only the current Window instance identity.
+identifier to KVM Session, which accepts only the current Window instance identity.
 Console and retired sources cannot change the Window. Direct Alt+Enter
 remains ordinary guest input. The selection controlled by Ctrl+Alt+I is
-independent of fullscreen. Emulator KVM remembers the requested fullscreen state
+independent of fullscreen. KVM Session remembers the requested fullscreen state
 after successful enqueue. Returning to Console, pressing Ctrl+Alt+F there
 and switching back leaves that preference intact. A new Window receives
 the saved preference. Each instance owns only its own placement.
@@ -282,7 +282,7 @@ host query is unavailable. No content, mode or login heuristics apply.
 
 ## KVM Component And Console Product Policy
 
-Emulator KVM selects Console once on creation. Ctrl+Alt+I in either KVM
+KVM Session selects Console once on creation. Ctrl+Alt+I in either KVM
 component toggles its selection on release of I. The KVM matcher consumes
 repeats before Session processes the queued identifier. Session asks KVM to
 toggle, then reconciles the resulting plan through existing broker and component
@@ -342,9 +342,10 @@ events continue normally, and raw Console mouse resumes when Window is gone.
 
 ## KVM Components And Registered Hotkeys
 
-Shared KVM has four owners. `lib/kvm-types/` holds value and callback contracts.
-`lib/kvm-base/` owns frame publication, input processing and worker mailboxes.
-`lib/kvm-window/` owns one Window lifecycle and `lib/kvm-console/` owns one VM
+Shared KVM has five owners. `kvm/session/` owns interface selection and leaf lifetime.
+`kvm/types/` holds value and callback contracts.
+`kvm/base/` owns frame publication, input processing and worker mailboxes.
+`kvm/window/` owns one Window lifecycle and `kvm/console/` owns one VM
 Console lifecycle. Each of Window and VM Console has its own Win32 and Linux
 implementation. Neither component owns the product monitor Console, native
 Console handles/modes, or the product decision to exist.
@@ -356,7 +357,7 @@ control (P pause/resume), and system keys (D Ctrl+Alt+Del, T Alt+Tab).
 SoftPC creates either component with a copied table of registered host-hotkey
 chords and identifier strings. `kvm-base` provides only generic source-local
 matching. A matched chord is discarded as normal input and produces one copied
-`KVM_EVENT_HOTKEY(identifier)` event at SoftPC's queue entry; lib does not interpret
+`KVM_EVENT_HOTKEY(identifier)` event at SoftPC's queue entry; KVM Base does not interpret
 the identifier. Unmatched input is emitted as ordinary copied key/text/mouse
 events in keyboard order; mouse/close events do not wait behind keyboard prefixes. Matcher state is per component instance: keys
 are not merged across Window and VM Console. A record's modifier snapshot may
@@ -366,7 +367,7 @@ this accepted behavior preserves the existing input path.
 The matcher withholds only a possible registered-chord prefix until it can
 decide match versus mismatch. Thus Ctrl+Alt+P registered as `pause-toggle`
 emits only that identifier, never partial Ctrl/Alt/P guest input. Ctrl+Alt+X
-when not registered flushes Ctrl, Alt, and X as normal input in order. Emulator KVM
+when not registered flushes Ctrl, Alt, and X as normal input in order. KVM Session
 handles interface selection, fullscreen and mouse release. The product maps other
 identifiers to machine control or
 synthetic guest input such as Ctrl+Alt+Del. Physical Alt+Enter follows the ordinary key path. Ctrl+Alt+T sends one
@@ -390,7 +391,7 @@ integer delta events and product hotkey policy do not change.
 Fullscreen keeps an existing mouse capture on focus loss, regardless of
 the windowed setting. It still honors native capture loss and explicit release.
 In windowed mode SoftPC defaults to automatic release on focus loss. An App can set
-`keep_mouse_capture_on_unfocus` in its IBM PC product, Emulator KVM or Window
+`keep_mouse_capture_on_unfocus` in its IBM PC product, KVM Session or Window
 creation options. That choice persists across Window recreation. It
 does not request background input or reacquire a capture taken by the host.
 
@@ -418,7 +419,7 @@ SoftPC's one input queue accepts both event families as distinct payloads in
 arrival order; its control thread is their sole consumer. No monitor line is
 mislabeled as a KVM event, and no KVM component parses monitor commands.
 
-For key events, the shared ABI carries a lib-defined `base_key`, optional
+For key events, the shared ABI carries a lib-defined `lib_key`, optional
 physical scan code, neutral key flags (currently `BASE_KEY_FLAG_EXTENDED`),
 generic Ctrl/Alt/Shift state, and make/break. It never carries a native
 virtual-key code or native control-state word. A platform adapter translates

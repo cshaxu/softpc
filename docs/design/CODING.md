@@ -21,14 +21,15 @@ src/
   emulator/
     product/     neutral monitor, composition and session lifetime
     control/     cooked logical Console, line requests and output
-    kvm/         reusable Console and Window frontend
     session/     neutral control FIFO, reduction and presentation policy
     machine/     generic executor, lifecycle/input queues and capture requests
   x86-debug/{xasm32,product}/
     shared x86 assembly and debugger
   x86-ibmpc/product/
     shared PC command/hotkey policy and session composition
-  lib/{types,base,console,console-broker,storage,audio,kvm-types,kvm-base,kvm-window,kvm-console}/
+  kvm/{types,base,console,window,session}/
+    frontend values, shared mechanics, two leaves and presentation lifetime
+  lib/{types,base,console,console-broker,storage,audio}/
     canonical shared platform implementation, delivered for exact NXVM adoption
     audio/pcm/  copied PCM stream and selected native backend
     audio/midi/ complete MIDI messages and selected native output
@@ -38,12 +39,12 @@ Directories appear only in their admitted migration task.
 Emulator never contains win32/linux directories or platform-selected source.
 Its independent source verification lives with the Emulator corpus; unit tests
 live in test/emulator, never src/emulator/test. Lib tests and their fixtures live
-in test/lib. Both x86-debug and x86-ibmpc have matching src/test
+in test/lib. KVM, x86-debug and x86-ibmpc have matching src/test
 directories, an independent CMake entry, boundary checks and manifest.
-All eight source/test packages select C11 with extensions disabled, in
+All ten source/test packages select C11 with extensions disabled, in
 both standalone and embedded builds. GNU/Clang shared builds use
 -Wall -Wextra -Wpedantic -Werror. This owner-approved shared-corpus baseline
-supersedes the general standalone C17 rule only for these eight directories;
+supersedes the general standalone C17 rule only for these ten directories;
 App/Core retain their existing language settings. Package-local build settings
 do not propagate warning policy or a new language requirement into the x86.
 Only Lib provides the underlying platform implementation.
@@ -87,7 +88,7 @@ or MVDM, and no other X86 file may include VM. VM's public header exposes only
 copied options, opaque identity and existing Emulator/Lib contracts. Compat
 does not depend on app, VM or Emulator. Historical same-name replacement headers
 remain isolated; no generic compat wrapper layer is retained. `emulator/machine` owns the one generic
-executor, lifecycle/input queues, run generation and capture requests. Within KVM it depends only on kvm-types.
+executor, lifecycle/input queues, run generation and capture requests. Within KVM it depends only on `kvm/types`.
 Product composes the KVM Base publisher and binds its readers to KVM.
 `emulator/session` owns the control FIFO,
 completed-fact reduction, prompt scheduling and Broker handoff and dispatch to Machine, Control and KVM.
@@ -109,7 +110,7 @@ isolated. X86 fixtures and
 checks live beside their owner: test/integration/app-softpc/machine_fixture.c/h is the
 single product driver/Emulator assembly fixture, snapshot orchestration is in
 test/integration/app-softpc, and x86 static gates are in tools/checks. Test execution is summarized in test/README.md.
-The reusable test/lib, test/emulator, test/x86-debug and test/x86-ibmpc
+The reusable test/lib, test/kvm, test/emulator, test/x86-debug and test/x86-ibmpc
 packages are not destinations for App-owned fixtures.
 
 All unit directories mirror their source subcomponent owners; App has no extra

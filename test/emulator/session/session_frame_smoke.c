@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "lib/kvm-types/frame_interface.h"
+#include "kvm/types/frame_interface.h"
 #include "emulator/session/session_interface.h"
 #include "emulator/session/presentation_interface.h"
 
@@ -27,19 +27,19 @@ lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run,
 #include "emulator/session/session.c"
 #undef emulator_machine_run_generation
 
-emulator_kvm *emulator_presentation_kvm(const emulator_presentation *ui)
-{ return (emulator_kvm *)ui; }
+kvm_session *emulator_presentation_kvm(const emulator_presentation *ui)
+{ return (kvm_session *)ui; }
 
-const emulator_kvm_selection *emulator_kvm_get_selection(const emulator_kvm *ui)
+const kvm_session_selection *kvm_session_get_selection(const kvm_session *ui)
 {
-    static emulator_kvm_selection selection;
+    static kvm_session_selection selection;
     (void)ui;
     return &selection;
 }
 
 static lib_status hotkey_status;
 
-lib_status emulator_kvm_handle_hotkey(emulator_kvm *ui,
+lib_status kvm_session_handle_hotkey(kvm_session *ui,
     const kvm_input_event *event, lib_bool *handled)
 {
     (void)ui;
@@ -80,7 +80,7 @@ lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bo
     delivered_status = status;
     return LIB_STATUS_OK;
 }
-lib_bool emulator_kvm_take_viewport(emulator_kvm *ui, lib_u64 source_identity,
+lib_bool kvm_session_take_viewport(kvm_session *ui, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
     (void)ui;
@@ -140,7 +140,7 @@ int main(void)
     /* Opaque handles are never dereferenced by the fakes. */
     session.machine = (emulator_machine *)&current_run;
     session.ui = (emulator_presentation *)&published;
-    emulator_session_state_initialize(&session.state, &(emulator_kvm_selection){ EMULATOR_KVM_CONSOLE }, 0);
+    emulator_session_state_initialize(&session.state, &(kvm_session_selection){ KVM_SESSION_CONSOLE }, 0);
     emulator_session_state_note_runtime(&session.state, EMULATOR_SESSION_MACHINE_RUNNING);
     emulator_session_state_note_vm_console(&session.state, 1);
     emulator_session_state_note_current_console(&session.state, 1);
@@ -197,7 +197,7 @@ int main(void)
     /* First consumption may already be near wrap; zero is never a frame. */
     {
         emulator_session_state state;
-        emulator_session_state_initialize(&state, &(emulator_kvm_selection){ EMULATOR_KVM_WINDOW }, 1);
+        emulator_session_state_initialize(&state, &(kvm_session_selection){ KVM_SESSION_WINDOW }, 1);
         lib_test_assert(!emulator_session_state_note_frame(&state, 0u, 1));
         lib_test_assert(emulator_session_state_note_frame(&state, LIB_UINT32_MAX, 0));
         lib_test_assert(emulator_session_state_note_frame(&state, 1u, 1));

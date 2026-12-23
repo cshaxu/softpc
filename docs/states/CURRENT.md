@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered. P10–P15 active for shared package migration only.
+T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered. P10–P15 delivered for shared package migration. S65 awaits owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S65 Packet
 

@@ -1,5 +1,5 @@
-#include "lib/kvm-base/window_frame_interface.h"
-#include "lib/kvm-base/console_frame_interface.h"
+#include "kvm/base/window_frame_interface.h"
+#include "kvm/base/console_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "machine/driver_interface.h"
 #include "input.h"

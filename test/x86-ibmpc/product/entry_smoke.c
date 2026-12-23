@@ -1,6 +1,6 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/kvm-base/hotkey_interface.h"
+#include "kvm/base/hotkey_interface.h"
 #include "emulator/product/composition_interface.h"
 #include "x86-ibmpc/product/entry_interface.h"
 

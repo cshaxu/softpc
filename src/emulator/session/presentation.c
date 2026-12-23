@@ -1,4 +1,4 @@
-#include "lib/kvm-base/publisher_interface.h"
+#include "kvm/base/publisher_interface.h"
 #include "emulator/session/presentation_interface.h"
 
 #include "lib/types/memory_interface.h"
@@ -14,7 +14,7 @@ typedef struct emulator_presentation_input_context {
 
 struct emulator_presentation {
     emulator_control control;
-    emulator_kvm *kvm;
+    kvm_session *kvm;
     emulator_presentation_options options;
     lib_atomic_u32 run_generation;
     lib_bool console_status_delivered;
@@ -110,7 +110,7 @@ static kvm_component_options emulator_presentation_component_options(emulator_pr
     };
 }
 
-emulator_kvm *emulator_presentation_kvm(const emulator_presentation *ui)
+kvm_session *emulator_presentation_kvm(const emulator_presentation *ui)
 {
     return ui->kvm;
 }
@@ -131,15 +131,15 @@ lib_status emulator_presentation_create(const emulator_presentation_options *opt
     ui->console_input.ui = ui;
     ui->console_input.vm_console = LIB_TRUE;
     ui->options = *options;
-    const emulator_kvm_options settings = {
+    const kvm_session_options settings = {
         .window_input = emulator_presentation_component_options(&ui->window_input),
         .console_input = emulator_presentation_component_options(&ui->console_input),
         .keep_mouse_capture_on_unfocus = options->keep_mouse_capture_on_unfocus,
         .content_policy = options->content_policy
     };
-    status = emulator_kvm_create(&settings, &ui->kvm);
+    status = kvm_session_create(&settings, &ui->kvm);
     if (status == LIB_STATUS_OK) {
-        emulator_kvm_bind_publisher(ui->kvm, options->publisher);
+        kvm_session_bind_publisher(ui->kvm, options->publisher);
         status = emulator_control_initialize(&ui->control, emulator_presentation_monitor_receive, ui);
     }
     if (status == LIB_STATUS_OK)
@@ -147,7 +147,7 @@ lib_status emulator_presentation_create(const emulator_presentation_options *opt
             &ui->control.broker);
     if (status != LIB_STATUS_OK) {
         if (ui->control.monitor) emulator_control_dispose(&ui->control);
-        emulator_kvm_destroy(ui->kvm);
+        kvm_session_destroy(ui->kvm);
         lib_release(ui);
         return status;
     }
@@ -159,7 +159,7 @@ lib_status emulator_presentation_destroy(emulator_presentation *ui)
 {
     if (ui == LIB_NULL) return LIB_STATUS_OK;
     lib_status status = console_broker_destroy(ui->control.broker);
-    lib_status cleanup = emulator_kvm_destroy(ui->kvm);
+    lib_status cleanup = kvm_session_destroy(ui->kvm);
     emulator_control_dispose(&ui->control);
     lib_release(ui);
     return status == LIB_STATUS_OK ? cleanup : status;
@@ -180,18 +180,18 @@ lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulato
     switch (action) {
     case EMULATOR_PRESENTATION_ACTION_NONE: return LIB_STATUS_OK;
     case EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW:
-        status = emulator_kvm_create_window(ui->kvm, emulator_presentation_title(ui, state),
+        status = kvm_session_create_window(ui->kvm, emulator_presentation_title(ui, state),
             state != EMULATOR_SESSION_MACHINE_RUNNING);
         component = EMULATOR_PRESENTATION_COMPONENT_WINDOW;
         break;
     case EMULATOR_PRESENTATION_ACTION_CREATE_VM_CONSOLE:
-        status = emulator_kvm_create_console(ui->kvm);
+        status = kvm_session_create_console(ui->kvm);
         component = EMULATOR_PRESENTATION_COMPONENT_VM_CONSOLE;
         break;
     case EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE:
     case EMULATOR_PRESENTATION_ACTION_BIND_MONITOR: {
         lib_bool raw = action == EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE;
-        lib_console *vm = emulator_kvm_console(ui->kvm);
+        lib_console *vm = kvm_session_console(ui->kvm);
         if (!vm) return LIB_STATUS_INVALID_STATE;
         status = console_broker_replace(ui->control.broker,
             raw ? ui->control.monitor : vm, raw ? vm : ui->control.monitor,
@@ -199,12 +199,12 @@ lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulato
         return status == LIB_STATUS_OK ? emulator_presentation_emit_broker(ui, raw) : status;
     }
     case EMULATOR_PRESENTATION_ACTION_DESTROY_VM_CONSOLE:
-        status = emulator_kvm_destroy_console(ui->kvm);
+        status = kvm_session_destroy_console(ui->kvm);
         ui->console_status_delivered = LIB_FALSE;
         component = EMULATOR_PRESENTATION_COMPONENT_VM_CONSOLE;
         break;
     case EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW:
-        status = emulator_kvm_destroy_window(ui->kvm);
+        status = kvm_session_destroy_window(ui->kvm);
         component = EMULATOR_PRESENTATION_COMPONENT_WINDOW;
         break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
@@ -218,10 +218,10 @@ lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_s
 {
     lib_status status;
     if (ui == LIB_NULL) return LIB_STATUS_OK;
-    status = emulator_kvm_set_title(ui->kvm, emulator_presentation_title(ui, state));
+    status = kvm_session_set_title(ui->kvm, emulator_presentation_title(ui, state));
     if (status == LIB_STATUS_OK &&
         (state == EMULATOR_SESSION_MACHINE_RUNNING || state == EMULATOR_SESSION_MACHINE_PAUSED))
-        status = emulator_kvm_set_frozen(ui->kvm, state == EMULATOR_SESSION_MACHINE_PAUSED);
+        status = kvm_session_set_frozen(ui->kvm, state == EMULATOR_SESSION_MACHINE_PAUSED);
     return status;
 }
 
@@ -272,7 +272,7 @@ lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bo
     if (ui == LIB_NULL || ui->options.publisher == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (graphics && vm_console_current && !console_status_surface) return LIB_STATUS_UNSUPPORTED;
     show_status = graphics && console_status_surface;
-    status = emulator_kvm_publish_frame(ui->kvm, sequence, window_actual,
+    status = kvm_session_publish_frame(ui->kvm, sequence, window_actual,
         vm_console_current && !(show_status && ui->console_status_delivered));
     if (status == LIB_STATUS_OK && vm_console_current) ui->console_status_delivered = show_status;
     return status;

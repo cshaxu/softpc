@@ -150,7 +150,8 @@ audio and MIDI devices.
 | `src/app-softpc/compat/` | Host callbacks, media/audio/video adaptation and original ABI support. |
 | `src/app-softpc/machine/` | SoftPC driver, frame/input conversion, debugger and snapshot integration. |
 | `src/app-softpc/product/` | Configuration, composition and product commands. |
-| `src/lib/` | Shared platform mechanics, storage, input, PCM/MIDI and KVM presentation. |
+| `src/lib/` | Platform services, neutral input values, logical Console, Broker, storage and audio. |
+| `src/kvm/` | Reusable display, input and frontend session. |
 | `src/emulator/` | Shared executor, session and product/UI composition. |
 | `src/x86-debug/` | Shared x86 DEBUG and assembly/disassembly. |
 | `src/x86-ibmpc/` | Shared PC commands, hotkeys and entry. |

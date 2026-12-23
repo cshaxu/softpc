@@ -3,9 +3,9 @@
 
 #include "emulator/session/session_interface.h"
 #include "lib/console/console_interface.h"
-#include "lib/kvm-types/event_interface.h"
-#include "lib/kvm-types/frame_interface.h"
-#include "emulator/kvm/kvm_interface.h"
+#include "kvm/types/event_interface.h"
+#include "kvm/types/frame_interface.h"
+#include "kvm/session/session_interface.h"
 #include "lib/types/scalar_interface.h"
 
 typedef struct emulator_presentation emulator_presentation;
@@ -17,9 +17,9 @@ typedef struct emulator_presentation_plan {
 } emulator_presentation_plan;
 
 /* Only the serialized Session consumer controls this frontend. */
-emulator_kvm *emulator_presentation_kvm(const emulator_presentation *ui);
+kvm_session *emulator_presentation_kvm(const emulator_presentation *ui);
 emulator_presentation_plan emulator_session_derive_presentation(
-    emulator_kvm_selection selection, lib_bool console_control,
+    kvm_session_selection selection, lib_bool console_control,
     emulator_session_machine_state state, lib_bool frame_available, lib_bool graphics);
 
 typedef enum emulator_presentation_action {
