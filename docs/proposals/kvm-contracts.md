@@ -195,13 +195,13 @@ separate reviews. No later task has been admitted.
 
 KVM Types is header-only. Frame storage layout and event vocabulary have no worker dependencies. The two original typed writer headers now live with their exchange in Base. Machine lost both leaf links. The first qualification exposed an obsolete verifier expectation and missing keyboard permission. Corrected both, retained leaf rejection and added a negative user32 link probe for Base.
 
-Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 194, integration: 19 } passed. Stage seconds {'configure': 1.424, 'build': 1.834, 'rebuild': 1.866, 'publish': 1.203, 'tests': 29.255}. SHA-256 4ea7ebe2075e39e8feb001107ba7deeade0af6bd86b36c28abd797a170f9fa59.
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 194, integration: 19 } passed. Stage seconds {'configure': 1.424, 'build': 1.834, 'rebuild': 1.866, 'publish': 1.203, 'tests': 29.255}. Published 9c4b66da SHA-256 dca6ba7fab84b2fba72f400ef2b7e7ebe07b4a2201dcc859e6a04ab02f77db01.
 
 ## P3 — Bind paired frame publication outside Machine
 
 Product owns a paired publisher. The executor borrows capture and invalidation together. Both exchanges and their lock retire after UI and executor shutdown. Session passes no exchange, and the driver sees the same writers. No frame or pixel copy was added. Publisher tests now exercise the real fill, failure, held-slot, wrap and invalidation paths. Product owns the threaded combination. Scripted Machine and debug tests use only the output contract. Ninja machine_wait links emulator-machine, storage and base only. Initial verifier failures exposed three stale dependencies, now removed. In one full run the Win3.1 prompt received lcs instead of CLS. The same restart case passed alone in 24.34 seconds and in the complete rerun. Cause unconfirmed, no timing or acceptance changes.
 
-Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.368, 'build': 2.141, 'rebuild': 1.886, 'publish': 1.246, 'tests': 28.501}. SHA-256 c310997385af8613422b5166bb46662434df5f1c677049125989a30c9a7e4f29.
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.368, 'build': 2.141, 'rebuild': 1.886, 'publish': 1.246, 'tests': 28.501}. Published cd048736 SHA-256 a977f44e3824e4873bbea728b360d1e02eb10264a355ab5f07333f4521e099f0.
 
 ## P4 — Simplify text cell validation without sharing reader storage
 
@@ -209,13 +209,13 @@ A held Console frame changed from glyph 1 to 4 when independently recycled Windo
 
 On the original 61ff3c96 source, six alternating i686 Release synthetic runs of 20,000 80x25 publications with real exchange, fill and validation gave medians 240.466 to 197.876 ms with both readers current and 248.559 to 190.575 ms with Console held for seven frames. These scripted interleavings exclude native drawing and full font writes. No guest throughput claim. OR compares two unsigned bytes with the same allowed bits, cutting two decisions. Permanent tests enumerate all 131072 field pairs against independent bounds with invalid padding.
 
-Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.649, 'build': 17.754, 'rebuild': 2.019, 'publish': 1.477, 'tests': 28.409}. SHA-256 b71ff4101186f89e0007c7f343fa6101514675e25622eae969b380fa53c954a3.
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.649, 'build': 17.754, 'rebuild': 2.019, 'publish': 1.477, 'tests': 28.409}. Published 784fd0af SHA-256 b71ff4101186f89e0007c7f343fa6101514675e25622eae969b380fa53c954a3.
 
 ## P5 — Register complete chords and copy only stable input identities
 
 Single registration now copies release policy and uses the existing chord matcher. Identifier uniqueness stays with the product. Window and Console validate both callbacks on admission. Internal dispatch requires those live sinks, with closing, exhaustion, replay and failed-wake rules unchanged. Removed the component pointer and its setter. Contract tests verify the copied event is attributed without mutating its source and check positional sink/context pairs, duplicates and malformed identifiers.
 
-Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.784, 'build': 10.038, 'rebuild': 2.134, 'publish': 1.412, 'tests': 28.449}. SHA-256 4b0c0f57fbc11f7211b230c16552b109aa6332664cdd31fe7b253a0f2a0d922d.
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.784, 'build': 10.038, 'rebuild': 2.134, 'publish': 1.412, 'tests': 28.449}. Published 83bb513d SHA-256 4b0c0f57fbc11f7211b230c16552b109aa6332664cdd31fe7b253a0f2a0d922d.
 
 ## P6 — Align worker lifetime and isolate capture scenarios
 
@@ -223,7 +223,7 @@ Private starts follow validated creation. Join follows successful thread creatio
 
 Isolated i686 Release Console worker with a recording sink, 10000 frames each, compared exact count allocation to capacity reuse. Nine rounds at 80x25 gave median 70.851 vs 73.876 ms and alternating 25/50 rows 108.605 vs 104.425 ms. Pinned 22 rounds gave 68.369 vs 63.666 and 93.814 vs 93.765 ms respectively. Alternating won 11/22 despite 10000 to two allocations. No stable timing case for holding peak memory. Retain count allocation. Checked padded 132x60, unchanged geometry, allocation failure and retry, shrink and release.
 
-Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.497, 'build': 7.082, 'rebuild': 2.002, 'publish': 1.271, 'tests': 27.962}. SHA-256 f1e1e76164c046f2e6d70d173883a395ecbad0ac8a7d7be6747f9e693c768044.
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.497, 'build': 7.082, 'rebuild': 2.002, 'publish': 1.271, 'tests': 27.962}. Published 956691cf SHA-256 f1e1e76164c046f2e6d70d173883a395ecbad0ac8a7d7be6747f9e693c768044.
 
 ## P7 — Verify standalone KVM boundaries and document migration
 
@@ -240,4 +240,8 @@ Peer handoff. Rechecked NXVM 7e36e7c60 and NTVDM64 dc037909f0 working files. The
 
 The clean eight-directory copy compiled 264 Ninja steps. The first standalone run found two self-test diagnostics. Corrected a fixture argument and kept mutex diagnostics first. Reconfigured and verified all 127 tests (123 unit, four integration, desktop and native audio included) in 11.99 s. Compared with c9f36b19, matching all modified, added and deleted C/H paths without rename folding, production +416/−377, CC 1266 to 1252. Tests +678/−491, CC 2588 to 2588. S64 awaits acceptance.
 
-Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 2.002, 'build': 4.021, 'rebuild': 2.281, 'publish': 1.438, 'tests': 29.554}. SHA-256 150e24da625e438b1b6dcf72016713ee8465754231e3a28f91f379a007196c05.
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 2.002, 'build': 4.021, 'rebuild': 2.281, 'publish': 1.438, 'tests': 29.554}. Published 63b49d60 SHA-256 fc116012f0efb40459dde12418a96b04434ad17b737bc04cea236ddc873253db.
+
+## P8 — Publication evidence reconciliation
+
+Verified each recorded SHA-256 against its committed executable and last candidate digest. The initial summary took the first matching log line, which could precede the mandatory timestamp rebuild. Both final published copies match 63b49d60. Documentation only.

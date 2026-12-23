@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S64 P1–P7 delivered for owner acceptance. Shared components are frozen again.
+T106 remains open. S64 P1–P7 and P8 publication reconciliation delivered for owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S64 Packet
 
