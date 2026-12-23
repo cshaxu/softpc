@@ -83,29 +83,31 @@ static void stream_modes(const char *path)
         lib_test_assert(lib_storage_file_writer_write(writer, LIB_NULL, 0u) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_write(writer, LIB_NULL, 1u) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_storage_file_writer_write(writer, payload, sizeof(payload)) == LIB_STATUS_OK);
-        lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
-        writer = LIB_NULL;
+        lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
+        lib_test_assert(writer == LIB_NULL);
         lib_test_assert(lib_storage_file_reader_open(path, &reader) == LIB_STATUS_OK);
-        lib_test_assert(lib_storage_file_reader_read(reader, LIB_NULL, 0u) == LIB_STATUS_OK);
-        lib_test_assert(lib_storage_file_reader_read(reader, LIB_NULL, 1u) == LIB_STATUS_INVALID_ARGUMENT);
+        lib_test_assert(lib_storage_file_reader_read(reader, 0u, LIB_NULL) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_file_reader_read(reader, 1u, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
         lib_size count = mode == LIB_STORAGE_FILE_WRITER_APPEND ? sizeof(actual) : sizeof(payload);
-        lib_test_assert(lib_storage_file_reader_read(reader, actual, count) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_file_reader_read(reader, count, actual) == LIB_STATUS_OK);
         for (lib_size offset = 0u; offset < count; offset += sizeof(payload))
             lib_test_assert(lib_memory_compare(actual + offset, payload, sizeof(payload)) == 0);
-        lib_test_assert(lib_storage_file_reader_close(reader) == LIB_STATUS_OK);
-        reader = LIB_NULL;
+        lib_test_assert(lib_storage_file_reader_close(&reader) == LIB_STATUS_OK);
+        lib_test_assert(reader == LIB_NULL);
     }
     /* Restore the four-byte fixture; later medium cases do not inherit append state. */
     lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, payload, sizeof(payload)) == LIB_STATUS_OK);
     reject_close = LIB_TRUE;
     lib_u32 closed = close_calls;
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_IO_ERROR);
-    writer = LIB_NULL;
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(writer == LIB_NULL);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
     lib_test_assert(close_calls == closed + 1u && live_allocations == 0u);
     lib_test_assert(lib_storage_file_reader_open(path, &reader) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_reader_close(reader) == LIB_STATUS_IO_ERROR);
-    reader = LIB_NULL;
+    lib_test_assert(lib_storage_file_reader_close(&reader) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(reader == LIB_NULL);
+    lib_test_assert(lib_storage_file_reader_close(&reader) == LIB_STATUS_OK);
     reject_close = LIB_FALSE;
     lib_test_assert(live_allocations == 0u);
     reject_allocation = LIB_TRUE;
@@ -117,7 +119,7 @@ static void stream_modes(const char *path)
     lib_test_assert(lib_storage_file_reader_open(LIB_NULL, &reader) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_reader_open(path, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_APPEND, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(lib_storage_file_reader_read(LIB_NULL, actual, 1u) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_storage_file_reader_read(LIB_NULL, 1u, actual) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_writer_write(LIB_NULL, payload, 1u) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_reader_close(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_writer_close(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
@@ -182,7 +184,7 @@ static void writer_progress(const char *path)
     lib_test_assert(reader != LIB_NULL && lib_c_fread(bytes, 1u, 4u, reader) == 4u);
     lib_test_assert(lib_memory_compare(bytes, "abcd", 4u) == 0);
     lib_test_assert(lib_c_fclose(reader) == 0);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
     lib_test_assert(live_allocations == 0u);
 }
 
@@ -216,8 +218,8 @@ static void medium_replace(const char *path)
         lib_test_assert(lib_storage_medium_byte_count(retired) == 4u &&
             retired->mode == (lib_storage_medium_mode)mode);
         lib_u8 byte = 0xffu;
-        lib_test_assert(lib_storage_medium_read_at(lease, 4096u, &byte, 1u) == LIB_STATUS_OK && byte == 0u);
-        lib_test_assert(lib_storage_medium_read_at(retired, 0u, &byte, 1u) == LIB_STATUS_OK && byte == 'A');
+        lib_test_assert(lib_storage_medium_read_at(lease, 4096u, 1u, &byte) == LIB_STATUS_OK && byte == 0u);
+        lib_test_assert(lib_storage_medium_read_at(retired, 0u, 1u, &byte) == LIB_STATUS_OK && byte == 'A');
         lib_test_assert(lib_storage_medium_destroy(&retired) == LIB_STATUS_OK && retired == LIB_NULL);
 
         lib_test_assert(lib_storage_medium_replace(&lease, LIB_NULL, &retired) == LIB_STATUS_OK);
@@ -253,9 +255,9 @@ static void medium_fill(void)
     write_calls = flush_calls = 0;
     lib_test_assert(lib_storage_medium_fill_at(&medium, 3u, 1024u * 1024u, 0x6b) == LIB_STATUS_OK);
     lib_test_assert(write_calls == 2048u && flush_calls == 1u);
-    lib_test_assert(lib_storage_medium_read_at(&medium, 2u, actual, 2u) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(&medium, 2u, 2u, actual) == LIB_STATUS_OK);
     lib_test_assert(actual[0] == 0x5a && actual[1] == 0x6b);
-    lib_test_assert(lib_storage_medium_read_at(&medium, medium.byte_count - 5u, actual, 5u) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(&medium, medium.byte_count - 5u, 5u, actual) == LIB_STATUS_OK);
     lib_test_assert(actual[0] == 0x6b);
     for (lib_u32 i = 1; i < 5; ++i) lib_test_assert(actual[i] == 0x5a);
     write_calls = flush_calls = 0;
@@ -304,7 +306,7 @@ static void overlay_index(const char *path)
     fail_allocation_at = 0u;
     lib_test_assert(lib_storage_medium_create_zero_overlay(0u, &medium) == LIB_STATUS_OK);
     lib_test_assert(medium->pages == LIB_NULL && live_allocations == 1u);
-    lib_test_assert(lib_storage_medium_read_at(medium, 0, LIB_NULL, 0) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, 0, 0, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_medium_write_at(medium, 0, LIB_NULL, 0) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     for (lib_u32 failure = 1; failure <= 5; ++failure) {
@@ -315,18 +317,18 @@ static void overlay_index(const char *path)
     }
     fail_allocation_at = 0u;
     lib_test_assert(lib_storage_medium_create_overlay(source, sizeof(source), &medium) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_medium_read_at(medium, 0, actual, sizeof(actual)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, 0, sizeof(actual), actual) == LIB_STATUS_OK);
     lib_test_assert(lib_memory_compare(actual, source, sizeof(actual)) == 0);
     lib_u32 before = allocations;
     lib_test_assert(lib_storage_medium_write_at(medium, 4094u, source, 12u) == LIB_STATUS_OK);
     lib_test_assert(allocations == before); /* Existing pages are reused. */
-    lib_test_assert(lib_storage_medium_read_at(medium, 4094u, actual, 12u) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, 4094u, 12u, actual) == LIB_STATUS_OK);
     lib_test_assert(lib_memory_compare(actual, source, 12u) == 0);
-    lib_test_assert(lib_storage_medium_read_at(medium, sizeof(source), actual, 1u) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_storage_medium_read_at(medium, sizeof(source), 1u, actual) == LIB_STATUS_INVALID_ARGUMENT);
     flush_calls = 0;
     lib_test_assert(lib_storage_medium_fill_at(medium, 4094u, sizeof(source) - 4094u, 0x3a) == LIB_STATUS_OK);
     lib_test_assert(flush_calls == 0u);
-    lib_test_assert(lib_storage_medium_read_at(medium, 0u, actual, sizeof(actual)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, 0u, sizeof(actual), actual) == LIB_STATUS_OK);
     lib_test_assert(lib_memory_compare(actual, source, 4094u) == 0);
     for (lib_size i = 4094u; i < sizeof(actual); ++i) lib_test_assert(actual[i] == 0x3a);
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
@@ -336,11 +338,11 @@ static void overlay_index(const char *path)
     lib_test_assert(lib_storage_medium_write_at(medium, 4095u, source, 2u) == LIB_STATUS_NO_MEMORY);
     fail_allocation_at = 0u;
     lib_test_assert(medium->pages[0] != LIB_NULL && medium->pages[1] == LIB_NULL);
-    lib_test_assert(lib_storage_medium_read_at(medium, 4095u, actual, 2u) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, 4095u, 2u, actual) == LIB_STATUS_OK);
     lib_test_assert(actual[0] == source[0] && actual[1] == 0u); /* Existing partial-write contract. */
     lib_test_assert(lib_storage_medium_write_at(medium, sizeof(source)-1u, source+1, 1u) == LIB_STATUS_OK);
     lib_test_assert(medium->pages[1] == LIB_NULL && medium->pages[2] != LIB_NULL);
-    lib_test_assert(lib_storage_medium_read_at(medium, sizeof(source)-1u, actual, 1u) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, sizeof(source)-1u, 1u, actual) == LIB_STATUS_OK);
     lib_test_assert(actual[0] == source[1]);
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
 
@@ -387,7 +389,7 @@ int main(void)
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, payload, sizeof(payload)) ==
         LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
     file = lib_c_fopen(path, "rb");
     lib_test_assert(file != LIB_NULL);
     lib_test_assert(lib_c_fread(actual, 1u, sizeof(actual), file) == sizeof(actual));
@@ -401,13 +403,13 @@ int main(void)
         lib_u8 suffix[2] = { 0u };
 
         lib_test_assert(lib_storage_file_reader_open(path, &reader) == LIB_STATUS_OK);
-        lib_test_assert(lib_storage_file_reader_read(reader, prefix, sizeof(prefix)) ==
+        lib_test_assert(lib_storage_file_reader_read(reader, sizeof(prefix), prefix) ==
             LIB_STATUS_OK);
-        lib_test_assert(lib_storage_file_reader_read(reader, suffix, sizeof(suffix)) ==
+        lib_test_assert(lib_storage_file_reader_read(reader, sizeof(suffix), suffix) ==
             LIB_STATUS_OK);
-        lib_test_assert(lib_storage_file_reader_read(reader, suffix, 1u) ==
+        lib_test_assert(lib_storage_file_reader_read(reader, 1u, suffix) ==
             LIB_STATUS_IO_ERROR);
-        lib_test_assert(lib_storage_file_reader_close(reader) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_file_reader_close(&reader) == LIB_STATUS_OK);
         lib_test_assert(lib_memory_compare(prefix, payload, sizeof(prefix)) == 0);
         lib_test_assert(lib_memory_compare(suffix, payload + sizeof(prefix),
             sizeof(suffix)) == 0);
@@ -436,14 +438,14 @@ int main(void)
         lib_u32 expected = mode == LIB_STORAGE_MEDIUM_OVERLAY ? 2u : 1u;
         lib_test_assert(allocations == before + expected && live_allocations == expected);
         lib_test_assert((medium->pages != LIB_NULL) == (mode == LIB_STORAGE_MEDIUM_OVERLAY));
-        lib_test_assert(lib_storage_medium_read_at(medium, 0u, actual, sizeof(actual)) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_medium_read_at(medium, 0u, sizeof(actual), actual) == LIB_STATUS_OK);
         lib_test_assert(lib_memory_compare(actual, payload, sizeof(payload)) == 0);
         write_calls = flush_calls = 0;
         lib_test_assert(lib_storage_medium_fill_at(medium, sizeof(payload), 0u, 0u) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_medium_fill_at(medium, 1u, 2u, 'F') ==
             (mode == LIB_STORAGE_MEDIUM_READONLY ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK));
         lib_test_assert(flush_calls == (mode == LIB_STORAGE_MEDIUM_DIRECT ? 1u : 0u));
-        lib_test_assert(lib_storage_medium_read_at(medium, 0u, actual, sizeof(actual)) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_medium_read_at(medium, 0u, sizeof(actual), actual) == LIB_STATUS_OK);
         lib_test_assert(actual[0] == payload[0] && actual[3] == payload[3]);
         if (mode == LIB_STORAGE_MEDIUM_READONLY) lib_test_assert(lib_memory_compare(actual, payload, sizeof(payload)) == 0);
         else lib_test_assert(actual[1] == 'F' && actual[2] == 'F');
@@ -461,7 +463,7 @@ int main(void)
     lib_test_assert(lib_memory_compare(owned, payload, length) == 0); /* Overlay did not modify file. */
     lib_release(owned);
     lib_test_assert(lib_storage_medium_create_zero_overlay(sizeof(payload), &medium) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_medium_read_at(medium, 0u, actual, sizeof(actual)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_read_at(medium, 0u, sizeof(actual), actual) == LIB_STATUS_OK);
     for (lib_u32 i = 0u; i < sizeof(actual); ++i) lib_test_assert(actual[i] == 0u);
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_READONLY, &medium) == LIB_STATUS_OK);

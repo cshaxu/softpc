@@ -127,7 +127,7 @@ static lib_status lib_storage_medium_read_base(const lib_storage_medium *medium,
     {
         lib_status status = lib_storage_file_seek_absolute(&medium->file, (lib_i64)offset);
         if (status == LIB_STATUS_OK)
-            status = lib_storage_file_read_exact(&medium->file, bytes, byte_count);
+            status = lib_storage_file_read_exact(&medium->file, byte_count, bytes);
         return status;
     }
 }
@@ -202,7 +202,7 @@ static lib_status lib_storage_medium_page_for_write(lib_storage_medium *medium,
 }
 
 lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,
-    lib_size offset, void *out_bytes, lib_size byte_count)
+    lib_size offset, lib_size byte_count, void *out_bytes)
 {
     lib_u8 *cursor = out_bytes;
 

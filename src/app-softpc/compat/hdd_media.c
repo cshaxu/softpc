@@ -105,8 +105,8 @@ char *buffer;
 {
     lib_size bytes;
     softpc_disk_media *media = softpc_hdd_transfer(driveid, offset, sectors, &bytes);
-    return media != NULL && lib_storage_medium_read_at(media->medium, (lib_size)offset, buffer,
-        bytes) == LIB_STATUS_OK;
+    return media != NULL && lib_storage_medium_read_at(media->medium, (lib_size)offset, bytes,
+        buffer) == LIB_STATUS_OK;
 }
 
 int host_fdisk_wt(driveid, offset, sectors, buffer)

@@ -5,7 +5,7 @@ static unsigned transfers;
 static lib_size transfer_offset, transfer_bytes;
 
 static lib_status read_medium(const lib_storage_medium *medium, lib_size offset,
-    void *buffer, lib_size bytes)
+    lib_size bytes, void *buffer)
 {
     assert(medium != NULL && buffer != NULL);
     ++transfers; transfer_offset = offset; transfer_bytes = bytes;
@@ -14,7 +14,7 @@ static lib_status read_medium(const lib_storage_medium *medium, lib_size offset,
 
 static lib_status write_medium(lib_storage_medium *medium, lib_size offset,
     const void *buffer, lib_size bytes)
-{ return read_medium(medium, offset, (void *)buffer, bytes); }
+{ return read_medium(medium, offset, bytes, (void *)buffer); }
 
 #define lib_storage_medium_open open_medium
 #define lib_storage_medium_destroy close_medium

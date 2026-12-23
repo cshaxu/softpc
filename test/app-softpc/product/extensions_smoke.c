@@ -98,7 +98,7 @@ int main(void)
     assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &file) == LIB_STATUS_OK);
     assert(lib_storage_file_writer_write(file, "original snapshot", 17u) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(file) == LIB_STATUS_OK);
+    assert(lib_storage_file_writer_close(&file) == LIB_STATUS_OK);
     lib_c_snprintf(line, sizeof(line), "save \"%s\"", path);
     for (capture = 0; capture < 4; ++capture) {
         emulator_product_monitor_provider_submit_line((void *)&provider,

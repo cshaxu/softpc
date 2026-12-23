@@ -38,7 +38,7 @@ lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
 
 lib_size lib_storage_medium_byte_count(const lib_storage_medium *medium);
 lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,
-    lib_size offset, void *out_bytes, lib_size byte_count);
+    lib_size offset, lib_size byte_count, void *out_bytes);
 lib_status lib_storage_medium_write_at(lib_storage_medium *medium,
     lib_size offset, const void *bytes, lib_size byte_count);
 /* Nonempty DIRECT fills flush once, including after partial failure.

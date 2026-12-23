@@ -22,8 +22,8 @@ lib_status storage_file_platform_seek(const lib_storage_file *file,
     lib_i64 offset, lib_i32 origin);
 lib_i64 storage_file_platform_tell(const lib_storage_file *file);
 
-lib_status lib_storage_file_read_exact(const lib_storage_file *file, void *bytes,
-    lib_size byte_count);
+lib_status lib_storage_file_read_exact(const lib_storage_file *file, lib_size byte_count,
+    void *out_bytes);
 lib_status lib_storage_file_write_exact(lib_storage_file *file,
     const void *bytes, lib_size byte_count, lib_size *out_written);
 lib_status lib_storage_file_flush(lib_storage_file *file);

@@ -130,3 +130,9 @@ selection, lease transfer and write policy. Retain separate semantic tasks
 without moving costs to Base. No runtime change in P2.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 193, integration: 19 } passed. Stage seconds {'configure': 1.591, 'build': 1.963, 'rebuild': 1.846, 'publish': 1.193, 'tests': 27.67}. SHA-256 269093560cfa36d3c1c10fa1a771dcfdad1257543792aa99ad5f2697e9571717.
+
+## P3 — Order Storage read outputs and consume stream owner slots
+
+Reader, writer and medium release through owner slots. Retain the null address error, accept empty owners and clear on failed close. Remove four outward guards and two manual clears. Read outputs follow extents. External callback ABI unchanged. Update x86-debug, SoftPC callers, injected signatures, tests and manifests. Production net -1 line, two new empty-slot branches replace four consumer conditions. Tests net +2, including failure followed by empty close and checking no duplicate release. No throughput claim. NXVM import must pass owner addresses to both closes and swap the last two read arguments in production and tests.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 193, integration: 19 } passed. Stage seconds {'configure': 2.328, 'build': 46.82, 'rebuild': 2.52, 'publish': 1.502, 'tests': 33.017}. SHA-256 08f7c2fe239c0f229cb30aa4782cb4b5c439af64398ba62b96c004608a230678.

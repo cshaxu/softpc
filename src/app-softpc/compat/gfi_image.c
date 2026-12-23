@@ -141,8 +141,8 @@ static int softpc_gfi_transfer(softpc_gfi_image_drive *drive,
             if (lib_storage_medium_write_at(drive->medium, offset, buffer,
                     sector_bytes) != LIB_STATUS_OK) return 0;
         } else {
-            if (lib_storage_medium_read_at(drive->medium, offset, buffer,
-                    sector_bytes) != LIB_STATUS_OK) return 0;
+            if (lib_storage_medium_read_at(drive->medium, offset, sector_bytes,
+                    buffer) != LIB_STATUS_OK) return 0;
             if (fla_ndma) fla_ndma_req_wt(buffer, (int)sector_bytes);
             else (void)dma_request(DMA_DISKETTE_CHANNEL, buffer, (word)sector_bytes);
         }

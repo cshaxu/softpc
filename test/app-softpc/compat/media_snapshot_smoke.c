@@ -237,7 +237,7 @@ int main(void)
     for(slot=0;slot<4;slot+=2) {
         lib_memory_set(base,0,sizeof(base)); lib_memory_set(base+4090,0x41+slot,12);
         lib_memory_set(base+8192,0x51+slot,512);
-        assert(lib_storage_medium_read_at(views[slot].medium,0,data,sizeof(data))==LIB_STATUS_OK);
+        assert(lib_storage_medium_read_at(views[slot].medium,0,sizeof(data),data)==LIB_STATUS_OK);
         assert(lib_memory_compare(base,data,sizeof(base))==0);
     }
     softpc_media_archive_dispose(&decoded);
@@ -339,7 +339,7 @@ int main(void)
     assert(lib_storage_medium_fill_at(views[2].medium,1024,1,0x99)==LIB_STATUS_OK);
     assert(softpc_media_archive_prepare(saved)==LIB_STATUS_OK);
     assert(softpc_media_archive_restore(saved)==LIB_STATUS_OK);
-    assert(lib_storage_medium_read_at(views[2].medium,1024,data,1)==LIB_STATUS_OK);
+    assert(lib_storage_medium_read_at(views[2].medium,1024,1,data)==LIB_STATUS_OK);
     assert(data[0]==0u);
     softpc_media_archive_dispose(&saved);
 
@@ -365,7 +365,7 @@ int main(void)
     assert(softpc_media_archive_restore(saved)==LIB_STATUS_OK);
     assert(lib_text_compare(views[2].path,second_path)==0 &&
         views[2].mode==LIB_STORAGE_MEDIUM_OVERLAY);
-    assert(lib_storage_medium_read_at(views[2].medium,4096,data,512)==LIB_STATUS_OK);
+    assert(lib_storage_medium_read_at(views[2].medium,4096,512,data)==LIB_STATUS_OK);
     lib_memory_set(base,0x9c,512); assert(lib_memory_compare(base,data,512)==0);
     softpc_media_archive_dispose(&saved);
     assert(lib_storage_medium_destroy(&views[0].medium)==LIB_STATUS_OK);

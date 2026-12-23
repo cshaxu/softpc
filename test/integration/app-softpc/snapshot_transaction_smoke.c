@@ -139,10 +139,10 @@ static void snapshot_media_bytes(media_step step)
             assert(lib_storage_medium_write_at(medium, later ? 4096 : 8192,
                 expected, sizeof(expected)) == LIB_STATUS_OK);
         } else {
-            assert(lib_storage_medium_read_at(medium, 8192, actual, sizeof(actual)) == LIB_STATUS_OK);
+            assert(lib_storage_medium_read_at(medium, 8192, sizeof(actual), actual) == LIB_STATUS_OK);
             assert(lib_memory_compare(actual, expected, sizeof(actual)) == 0);
             lib_memory_set(expected, 0, sizeof(expected));
-            assert(lib_storage_medium_read_at(medium, 4096, actual, sizeof(actual)) == LIB_STATUS_OK);
+            assert(lib_storage_medium_read_at(medium, 4096, sizeof(actual), actual) == LIB_STATUS_OK);
             assert(lib_memory_compare(actual, expected, sizeof(actual)) == 0);
         }
     }

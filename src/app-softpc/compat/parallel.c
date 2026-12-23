@@ -140,10 +140,7 @@ void host_lpt_close(int adapter)
     lpt = &ports.port[adapter];
     if (!lpt->active) return;
     (void)flush_buffer(adapter);
-    if (sinks[adapter].output != NULL) {
-        (void)lib_storage_file_writer_close(sinks[adapter].output);
-        sinks[adapter].output = NULL;
-    }
+    (void)lib_storage_file_writer_close(&sinks[adapter].output);
     lpt->bytes_in_buffer = 0;
     lpt->active = FALSE;
     lpt->direct_access = FALSE;

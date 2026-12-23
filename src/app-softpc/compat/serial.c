@@ -126,10 +126,7 @@ int adapter;
     softpc_device_serial_host_port_state *port = host_com_port(adapter);
     if (port == 0) return;
     port->opened = FALSE;
-    if (endpoints[adapter].output != 0) {
-        (void)lib_storage_file_writer_close(endpoints[adapter].output);
-        endpoints[adapter].output = 0;
-    }
+    (void)lib_storage_file_writer_close(&endpoints[adapter].output);
     endpoints[adapter].consumed = 0;
     port->rx_count = 0;
     port->tx_count = 0;

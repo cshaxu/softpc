@@ -50,7 +50,7 @@ static lib_status softpc_extension_snapshot_read(void *context,
     lib_u8 *bytes, lib_size byte_count)
 {
     return lib_storage_file_reader_read((lib_storage_file_reader *)context,
-        bytes, byte_count);
+        byte_count, bytes);
 }
 
 static const char *softpc_extension_save(emulator_machine *machine,
@@ -66,8 +66,7 @@ static const char *softpc_extension_save(emulator_machine *machine,
     }
     status = emulator_machine_read_state(machine,
         &(emulator_machine_state_writer){ softpc_extension_snapshot_write, &output });
-    if (output.writer != LIB_NULL &&
-        lib_storage_file_writer_close(output.writer) != LIB_STATUS_OK &&
+    if (lib_storage_file_writer_close(&output.writer) != LIB_STATUS_OK &&
         status == LIB_STATUS_OK)
         status = LIB_STATUS_IO_ERROR;
     return status == LIB_STATUS_OK ?
@@ -91,7 +90,7 @@ static const char *softpc_extension_load(emulator_machine *machine,
     if (status == LIB_STATUS_OK)
         status = emulator_machine_write_state(machine,
             &(emulator_machine_state_reader){ softpc_extension_snapshot_read, reader });
-    if (reader != LIB_NULL && lib_storage_file_reader_close(reader) != LIB_STATUS_OK &&
+    if (lib_storage_file_reader_close(&reader) != LIB_STATUS_OK &&
         status == LIB_STATUS_OK)
         status = LIB_STATUS_IO_ERROR;
     return status == LIB_STATUS_OK ?
