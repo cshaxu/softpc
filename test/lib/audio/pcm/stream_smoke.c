@@ -100,8 +100,9 @@ void audio_pcm_stream_platform_worker_detach(audio_pcm_stream_platform *platform
 { lib_test_assert(platform == &fake_platform); ++detach_calls; }
 
 lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform,
-    const lib_i16 *samples, lib_u32 frame_count, lib_u32 *out_accepted_frames)
+    const lib_i16 *samples, lib_u32 frame_count, lib_u32 writable, lib_u32 *out_accepted_frames)
 {
+    lib_test_assert(writable == AUDIO_PCM_STREAM_PLAY_BATCH);
     lib_u32 accepted = frame_count;
     lib_status status = enqueue_status;
     if (interrupt_prefix) {
@@ -132,8 +133,10 @@ lib_status audio_pcm_stream_platform_enqueue(audio_pcm_stream_platform *platform
     return accepted == 0u && frame_count != 0u ? LIB_STATUS_LIMIT_EXCEEDED : status;
 }
 
-lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform)
+lib_status audio_pcm_stream_platform_wait_writable(audio_pcm_stream_platform *platform,
+    lib_u32 *out_writable)
 {
+    *out_writable = AUDIO_PCM_STREAM_PLAY_BATCH;
     ++wait_calls;
     lib_test_assert(platform == &fake_platform);
     if (native_wait_entered != LIB_NULL) {

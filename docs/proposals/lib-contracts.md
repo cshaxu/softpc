@@ -559,3 +559,11 @@ Derive FIFO positions and occupancy from accepted and submitted totals. Preserve
 Isolated 100k stereo writes, 12 alternating trials per case. Median ms aligned 512 frames 216 to 213.5, wrap 509 frames 218 to 213, partial 351.5 to 342.5. Worker lock entries per backend submit 3.008 to 2.011 and partial 3.001 to 2.001. Scheduling noise limits elapsed-time inference. Verified sample order and prefix. SPC486 cold boot startup PCM and interrupt counts unchanged on Win95 and Me.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.078, 'build': 6.807, 'rebuild': 2.373, 'publish': 1.469, 'tests': 30.08}. SHA-256 0580b8de254224b69792168329bd2634abb984daeec32f3c31856c2c0ec82e3f.
+
+## P12 — Reuse the first writable PCM grant across the worker cancellation check
+
+The sole worker uses the successful wait result once. Later chunks wait again. No persistent grant or new public API. Win32 and Linux private signatures change together, Linux stays a stub. Production LOC flat, CC -2, enqueue 15 to 13. Tests +18 lines, CC +3. Count five padding queries for 4+4+1 frames and six with initial backpressure, including partial failure coverage.
+
+Isolated 48 kHz WASAPI mono, six alternating pairs. Per-run means in ns for wait, enqueue and progress under 100 us, 24k four-frame batches, old 818/879/857/902/842/937, new 745/775/727/728/772/814. Median 868 to 758.5. Playback stayed 1987 ms. At 128 frames median 1724 to 1764 ns with three wins each, 988 ms unchanged. Three million fake calls slowed 146 to 164.5 ms at four frames and 349 to 368 ms at nine. The real small-write saving and removal of one native padding query justify this change. No general throughput claim.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.771, 'build': 6.066, 'rebuild': 2.062, 'publish': 1.235, 'tests': 29.173}. SHA-256 65410e5ddb154ee4ce0266676d0e3d39ff7a93d900f3b90ab3269de63f321812.

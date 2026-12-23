@@ -132,12 +132,13 @@ static void audio_pcm_stream_submit(lib_audio_pcm_stream *stream,
     const base_sync_task *task, const lib_i16 *batch, lib_u32 batch_count)
 {
     lib_u32 accepted = 0u;
-    lib_status status = audio_pcm_stream_platform_wait_writable(stream->platform);
+    lib_u32 writable;
+    lib_status status = audio_pcm_stream_platform_wait_writable(stream->platform, &writable);
     if (base_sync_task_cancelled(task)) return;
     if (status == LIB_STATUS_LIMIT_EXCEEDED) return;
     if (status == LIB_STATUS_OK) {
         status = audio_pcm_stream_platform_enqueue(stream->platform, batch,
-            batch_count, &accepted);
+            batch_count, writable, &accepted);
         if (accepted > batch_count) {
             accepted = 0u;
             status = LIB_STATUS_IO_ERROR;
