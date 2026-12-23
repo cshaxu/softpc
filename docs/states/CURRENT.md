@@ -2,34 +2,34 @@
 
 ## Current Work
 
-T106 remains open. S65 accepted and closed through P89. S66 P1–P9 accepted. S66 P10 delivered. P11 delivered. Shared components refrozen pending acceptance.
+T106 open. S66 accepted and closed. S67 delivered, KVM refrozen pending owner acceptance.
 
-## M9 T106 S66 Packet
+## M9 T106 S67 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | P1–P9 accepted. Owner reopened S66 and authorized P10 and P11. |
-| Objective | P11 report unavailable Console output and align test doubles. |
-| Non-goals | No guest, peer, KVM or product policy changes. |
-| Reference Baseline | SoftPC 9981938a, NXVM d7a6b5d747 plus uncommitted RunOS changes read-only. |
+| Admission And Approval | Owner accepted S66 and authorized S67 P1 through P6. |
+| Objective | Audit and simplify KVM ownership, symmetry, defenses and complexity. |
+| Non-goals | No peer edits, product policy changes, Linux implementation or other shared package edits. |
+| Reference Baseline | SoftPC 8e49b485, NXVM d9c3ad914a and NTVDM64 d062a80445 read only. |
 | Candidate Proposal | [Shared quality sequence](../proposals/shared-quality.md) |
-| Files And ABI Surface | Console and Broker text status, no ABI change. Lib and Presentation tests and manifests. |
+| Files And ABI Surface | src/kvm and test/kvm, preserve public contracts. |
 | Applicable Rules | Execution, architecture, coding, documentation, shared ownership and UI. |
-| Verification | Full delivery from Lib, both publications and remote verification. |
-| Expected Markers | Empty OK, missing or stale sink INVALID_STATE, active output preserved. |
-| Asset Needs | Own build/s66 and delivery runs, investigate after two minutes idle. Preserve INIs and media. |
-| Reporting Requirements | Alternatives, compatibility, scope and tests. |
+| Verification | KVM owner tests, boundary checks, full delivery from KVM, both publications and remote verification. |
+| Expected Markers | Input isolation, capture, presentation, retirement and ACK preserved. |
+| Asset Needs | Own build/s67 and delivery runs, investigate after two minutes idle. Preserve INIs and media. |
+| Reporting Requirements | Eight quality areas, scope and tests. |
 | Stop Conditions | Unexpected lifecycle, delivery or coverage failure. |
 | Exit Criteria | Verify, push, refreeze and await owner acceptance. |
-| Original Owner Request | 好，验收通过；重开S66，追加一个P，增加新功能：用户点击kvm-window的X的时候，要求emulator/session收到这个事件后，调用 product传入的callback处理。对于本项目和nxvm的大部分PC apps，由product的callback写明，要求处理成pause；而对于隔壁nxvm项目的app-runos，它会处理成ACPI关机电源事件。帮我调查如何实现。 |
-| Implementation Approval | 好，批准S66 P10按照你的建议正式实施，采用返回 emulator_session_request 的回调，由Product明确决定关闭策略，如果callback未定义，则session也执行noop。相关公共组件仅限本次整改解冻，NXVM保持只读，严格落实八项质量规范，老规矩大五件套。完成后给我一个prompt，我转交给NXVM同步。 |
-| Similar-Issue Sweep | Console stream and frame sinks, Broker generations and Monitor readiness. |
-| P11 Owner Request | 好，批准S66追加P11，纳入当前未提交的Lib修改，按照你的建议完善两处测试，严格落实八项质量规范，老规矩大五件套。完成后自我审计，告诉我lib是否完美了 |
+| Original Owner Request | 好，验收通过，收口S66，准入T106 S67，按照既定规划采用多agent并行审计和治理KVM，公共KVM仅限本次整改解冻，严格落实八项质量规范，特别注意架构统一性、对称性和防御性编程。自行设定目标持续执行到全部完成，老规矩大五件套。 |
+| Similar-Issue Sweep | Both leaves, Session, shared Base and Types, platform providers and test doubles. |
 
 ## Current Technical Baseline
 
-[S66](../proposals/shared-quality.md) P11 pending acceptance, full 243/243. Both x86 releases SHA-256 9d912c945ef125e65fce1171053d7b7886e2398202fff95364d4b9df63c2e529.
+[S67](../proposals/shared-quality.md) six passes delivered together. Full from KVM 192/192. Both releases SHA-256 f9c5f8a1221de09d257d418347f404af239fd5e515fdccf2760bf1a8cfe5f618.
+
+[S66](../history/M9-T106-S66-lib-quality.md) accepted through P11 (8e49b485), full 243/243.
 
 [S65](../history/M9-T106-S65-kvm-frontend.md) accepted through P89 (b1e72c7b), shared 136/136 and full 243/243.
 

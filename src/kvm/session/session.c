@@ -35,16 +35,13 @@ lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bo
     options.content_policy = kvm->options.content_policy;
     status = kvm_window_create(&options, &kvm->window);
     if (status != LIB_STATUS_OK) return status;
-    kvm->window_delivered_frame_sequence = 0u;
     return kvm->options.full_screen ? kvm_window_set_fullscreen(kvm->window, LIB_TRUE) : LIB_STATUS_OK;
 }
 
 lib_status kvm_session_create_console(kvm_session *kvm)
 {
     if (kvm->console != LIB_NULL) return LIB_STATUS_OK;
-    lib_status status = kvm_console_create(&kvm->options.console_input, &kvm->console);
-    if (status == LIB_STATUS_OK) kvm->console_delivered_frame_sequence = 0u;
-    return status;
+    return kvm_console_create(&kvm->options.console_input, &kvm->console);
 }
 
 const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm)
@@ -79,6 +76,7 @@ lib_status kvm_session_destroy_window(kvm_session *kvm)
 {
     lib_status status = kvm_window_destroy(kvm->window);
     kvm->window = LIB_NULL;
+    kvm->window_delivered_frame_sequence = 0u;
     return status;
 }
 
@@ -86,6 +84,7 @@ lib_status kvm_session_destroy_console(kvm_session *kvm)
 {
     lib_status status = kvm_console_destroy(kvm->console);
     kvm->console = LIB_NULL;
+    kvm->console_delivered_frame_sequence = 0u;
     return status;
 }
 

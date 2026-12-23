@@ -2,7 +2,7 @@
 static kvm_frame_exchange *frames;
 #include "lib/types/test_interface.h"
 #include "kvm/window/window.h"
-#include "kvm/window/motion.h"
+#include "kvm/window/worker.h"
 #include "kvm/window/geometry.h"
 #include "kvm/window/render.h"
 
@@ -152,26 +152,26 @@ static void sparse_damage(void)
 
 static void motion(void)
 {
-    kvm_window_motion mouse = {0};
+    kvm_window_state state = {0};
     lib_i32 dx, dy, total_x = 0, total_y = 0;
-    lib_test_assert(kvm_window_motion_move(&mouse, 0, 0, 200, 200, 100, 100, &dx, &dy));
+    lib_test_assert(kvm_window_motion_move(&state, LIB_TRUE, 0, 0, 200, 200, 100, 100, &dx, &dy));
     for (lib_i32 i = 1; i <= 10; ++i) {
-        lib_test_assert(kvm_window_motion_move(&mouse, i, i, 200, 200, 100, 100, &dx, &dy));
+        lib_test_assert(kvm_window_motion_move(&state, LIB_TRUE, i, i, 200, 200, 100, 100, &dx, &dy));
         total_x += dx; total_y += dy;
     }
     lib_test_assert(total_x == 5 && total_y == 5);
     for (lib_i32 i = 9; i >= 0; --i) {
-        lib_test_assert(kvm_window_motion_move(&mouse, i, i, 200, 200, 100, 100, &dx, &dy));
+        lib_test_assert(kvm_window_motion_move(&state, LIB_TRUE, i, i, 200, 200, 100, 100, &dx, &dy));
         total_x += dx; total_y += dy;
     }
     lib_test_assert(total_x == 0 && total_y == 0);
-    lib_test_assert(kvm_window_motion_move(&mouse, 1, 1, 200, 200, 100, 100, &dx, &dy));
+    lib_test_assert(kvm_window_motion_move(&state, LIB_TRUE, 1, 1, 200, 200, 100, 100, &dx, &dy));
     lib_test_assert(dx == 0 && dy == 0);
-    lib_test_assert(kvm_window_motion_move(&mouse, 0, 0, 200, 200, 100, 100, &dx, &dy));
-    lib_test_assert(dx == 0 && dy == 0 && mouse.remainder_x == 0 && mouse.remainder_y == 0);
-    lib_test_assert(kvm_window_motion_move(&mouse, 1, 1, 200, 200, 100, 100, &dx, &dy));
-    lib_test_assert(kvm_window_motion_move(&mouse, 2, 2, 100, 100, 100, 100, &dx, &dy));
-    lib_test_assert(dx == 1 && dy == 1 && mouse.remainder_x == 0 && mouse.remainder_y == 0);
+    lib_test_assert(kvm_window_motion_move(&state, LIB_TRUE, 0, 0, 200, 200, 100, 100, &dx, &dy));
+    lib_test_assert(dx == 0 && dy == 0 && state.motion.remainder_x == 0 && state.motion.remainder_y == 0);
+    lib_test_assert(kvm_window_motion_move(&state, LIB_TRUE, 1, 1, 200, 200, 100, 100, &dx, &dy));
+    lib_test_assert(kvm_window_motion_move(&state, LIB_TRUE, 2, 2, 100, 100, 100, 100, &dx, &dy));
+    lib_test_assert(dx == 1 && dy == 1 && state.motion.remainder_x == 0 && state.motion.remainder_y == 0);
 }
 
 static void rendering(void)

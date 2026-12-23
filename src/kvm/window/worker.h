@@ -3,6 +3,7 @@
 
 #include "kvm/window/window.h"
 #include "kvm/window/layout.h"
+#include "kvm/window/motion.h"
 #include "kvm/base/input_interface.h"
 #include "lib/types/atomic_interface.h"
 
@@ -15,6 +16,7 @@ typedef struct kvm_window_state {
     lib_u32 scale_pixels;
     lib_u32 scale_source;
     base_keyboard_decoder keyboard_normalizer;
+    kvm_window_motion motion;
     lib_u32 mouse_buttons;
     lib_i64 pending_mouse_dx;
     lib_i64 pending_mouse_dy;

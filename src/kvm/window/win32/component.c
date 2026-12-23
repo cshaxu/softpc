@@ -88,7 +88,7 @@ static void win32_window_mouse(lib_win32_hwnd window, kvm_win32_window_context *
     if (!kvm_window_accepts_content(&context->logic)) return;
     kvm_window_rect display;
     (void)kvm_window_display_rect(&context->logic, &display);
-    if (!kvm_win32_mouse_move(&context->mouse, record,
+    if (!kvm_win32_mouse_move(&context->mouse, &context->logic, record,
             display.right - display.left, display.bottom - display.top,
             context->surface.width, context->surface.height, &dx, &dy)) {
         kvm_window_drop_capture(&context->logic);
@@ -152,6 +152,7 @@ static lib_status win32_window_notify(void *opaque)
 
 static void win32_window_update_clip(kvm_win32_window_context *context)
 {
+    kvm_window_reset_motion(&context->logic);
     if (!kvm_win32_mouse_refresh_bounds(&context->mouse))
         kvm_window_drop_capture(&context->logic);
 }
@@ -170,12 +171,6 @@ static void win32_window_drain_mailboxes(lib_win32_hwnd window, kvm_win32_window
     if (!kvm_window_running(&context->logic))
         lib_win32_send_message_a(window, LIB_WIN32_WM_CANCELMODE, 0, 0);
     context->consuming = LIB_FALSE;
-}
-
-static void win32_window_lose_focus(kvm_win32_window_context *context)
-{
-    kvm_window_lose_focus(&context->logic);
-    context->mouse.motion = (kvm_window_motion){0};
 }
 
 static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
@@ -231,10 +226,10 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
             return LIB_WIN32_TRUE;
         }
     case LIB_WIN32_WM_KILLFOCUS:
-        win32_window_lose_focus(context);
+        kvm_window_lose_focus(&context->logic);
         return 0;
     case LIB_WIN32_WM_ACTIVATEAPP:
-        if (!wparam) win32_window_lose_focus(context);
+        if (!wparam) kvm_window_lose_focus(&context->logic);
         break;
     case LIB_WIN32_WM_CLOSE: {
         kvm_window_request_close(&context->logic);

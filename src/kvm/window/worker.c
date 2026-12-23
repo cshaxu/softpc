@@ -217,9 +217,10 @@ lib_bool kvm_window_queue_mouse(kvm_window_state *context, lib_i32 dx, lib_i32 d
     return LIB_TRUE;
 }
 
-static void kvm_window_release_buttons(kvm_window_state *context)
+static void kvm_window_reset_mouse(kvm_window_state *context)
 {
     kvm_window_flush_mouse(context);
+    kvm_window_reset_motion(context);
     if (!context->mouse_buttons) return;
     context->mouse_buttons = 0;
     if (kvm_window_running(context)) kvm_window_emit_mouse(context, 0, 0, 0, 0, LIB_FALSE);
@@ -227,13 +228,13 @@ static void kvm_window_release_buttons(kvm_window_state *context)
 
 void kvm_window_drop_capture(kvm_window_state *state)
 {
-    kvm_window_release_buttons(state);
+    kvm_window_reset_mouse(state);
     kvm_window_platform_release(state);
 }
 
 void kvm_window_lose_focus(kvm_window_state *state)
 {
-    kvm_window_release_buttons(state);
+    kvm_window_reset_mouse(state);
     if (!kvm_window_keep_capture_on_unfocus(state->component, state->mode))
         kvm_window_platform_release(state);
     (void)kvm_window_reset_input(state);

@@ -112,6 +112,12 @@ int main(void)
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && !fullscreen);
     lib_test_assert(kvm_session_publish_frame(session, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(window_calls == 3 && console_calls == 1);
+    lib_test_assert(kvm_session_destroy_console(session) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_request_ack(session, KVM_SESSION_CONSOLE) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(kvm_session_create_console(session) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_request_ack(session, KVM_SESSION_CONSOLE) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_publish_frame(session, 1, 1, 1) == LIB_STATUS_OK);
+    lib_test_assert(window_calls == 3 && console_calls == 2);
     lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && destroyed == 3u);
     kvm_publisher_dispose(&publisher);
 
