@@ -71,6 +71,7 @@ lib_bool kvm_window_platform_viewport(kvm_window_state *state, kvm_window_viewpo
 static base_keyboard_result win32_window_transition(kvm_win32_window_context *context,
     lib_win32_wparam key, lib_win32_lparam lparam, lib_bool released)
 {
+    if (!kvm_window_running(&context->logic)) return BASE_KEYBOARD_REJECTED;
     base_keyboard_record record = {
         BASE_KEYBOARD_TRANSITION, (lib_u16)((lparam >> 16) & 0xffu),
         (lib_u16)key, 0u,
@@ -325,8 +326,7 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         return 1;
     case LIB_WIN32_WM_KEYDOWN:
     case LIB_WIN32_WM_SYSKEYDOWN:
-        if (kvm_window_running(&context->logic) &&
-            win32_window_transition(context, wparam, lparam, 0) == BASE_KEYBOARD_UNMAPPED) {
+        if (win32_window_transition(context, wparam, lparam, LIB_FALSE) == BASE_KEYBOARD_UNMAPPED) {
             lib_win32_msg native = { 0 };
             native.hwnd = window; native.message = message;
             native.wParam = wparam; native.lParam = lparam;
@@ -337,8 +337,7 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         return 0;
     case LIB_WIN32_WM_KEYUP:
     case LIB_WIN32_WM_SYSKEYUP:
-        if (kvm_window_running(&context->logic))
-            win32_window_transition(context, wparam, lparam, 1);
+        (void)win32_window_transition(context, wparam, lparam, LIB_TRUE);
         return 0;
     case LIB_WIN32_WM_CHAR:
     case LIB_WIN32_WM_SYSCHAR:
@@ -353,7 +352,7 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         if (context->mouse.captured)
             win32_window_mouse(window, context, lparam);
         /* Foreground raw input requires default processing for OS cleanup. */
-        return lib_win32_def_window_proc_w(window, message, wparam, lparam);
+        break;
     case LIB_WIN32_WM_MOUSEMOVE:
         /* Legacy positions are not a second captured-motion stream. */
         return 0;

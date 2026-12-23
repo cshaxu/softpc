@@ -57,10 +57,13 @@ static lib_status publish(kvm_frame_output output, lib_u32 generation)
 
 int main(void)
 {
-    lib_u32 generation = 0u;
+    lib_u32 generation = 0u, sequence = 77u;
+    lib_bool graphics = LIB_TRUE;
     lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
     kvm_frame_output output = kvm_publisher_output(&publisher);
     kvm_publisher_set_console_status_source(&publisher, produce_status, &status_calls, LIB_TRUE);
+    lib_test_assert(!kvm_publisher_read_presentation(&publisher, 0u, &sequence, &graphics));
+    lib_test_assert(sequence == 77u && graphics);
     output.invalidate(output.context);
     ++generation;
     lib_test_assert(publish(output, generation) == LIB_STATUS_OK); /* Not ready. */
@@ -121,6 +124,9 @@ int main(void)
     const kvm_window_frame *held = kvm_frame_exchange_take(publisher.frames, LIB_NULL);
     lib_test_assert(held != LIB_NULL && held->sequence == LIB_UINT32_MAX);
     output.invalidate(output.context);
+    lib_test_assert(!kvm_publisher_read_presentation(&publisher, generation, &sequence, &graphics));
+    lib_test_assert(!kvm_publisher_read_presentation(&publisher, 0u, &sequence, &graphics));
+    lib_test_assert(sequence == 77u && graphics);
     ++generation;
     lib_test_assert(held->text != LIB_NULL && held->sequence == LIB_UINT32_MAX);
     kvm_frame_exchange_finish(publisher.frames, LIB_FALSE);
@@ -141,8 +147,6 @@ int main(void)
     lib_test_assert(captured.frame.sequence == 1u); /* Restart retains the counter; wrap skips zero. */
     const kvm_console_text_frame *console = kvm_frame_exchange_take(publisher.console_frames, LIB_NULL);
     lib_test_assert(console == produced_console);
-    lib_u32 sequence = 0u;
-    lib_bool graphics = LIB_TRUE;
     lib_test_assert(kvm_publisher_read_presentation(&publisher,
         generation, &sequence, &graphics));
     lib_test_assert(sequence == 1u && !graphics &&
@@ -207,6 +211,13 @@ int main(void)
     lib_test_assert(publish(output, generation) == LIB_STATUS_OK && status_calls == 5u);
     candidate_ready = LIB_FALSE;
     lib_test_assert(publish(output, generation) == LIB_STATUS_OK && status_calls == 5u);
+    /* A wrapped generation can publish even though zero is never a frame sequence. */
+    candidate_ready = LIB_TRUE;
+    lib_test_assert(publish(output, 0u) == LIB_STATUS_OK);
+    lib_test_assert(kvm_publisher_copy_published_frame(&publisher, 0u, &captured));
+    output.invalidate(output.context);
+    lib_test_assert(!kvm_publisher_read_presentation(&publisher, 0u, &sequence, &graphics));
+    lib_test_assert(!kvm_publisher_copy_published_frame(&publisher, 0u, &captured));
     kvm_publisher_dispose(&publisher);
     kvm_window_frame_release(&candidate);
     kvm_window_frame_release(&captured);

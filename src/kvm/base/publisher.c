@@ -27,8 +27,7 @@ static void invalidate(void *context)
     base_sync_mutex_lock(publisher->frame_lock);
     kvm_frame_exchange_invalidate(publisher->frames);
     kvm_frame_exchange_invalidate(publisher->console_frames);
-    publisher->published_frame_run_generation = 0u;
-    publisher->published_frame_graphics = LIB_FALSE;
+    publisher->published_frame_kind = KVM_PUBLICATION_NONE;
     base_sync_mutex_unlock(publisher->frame_lock);
 }
 
@@ -51,7 +50,7 @@ static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill
     if (status != LIB_STATUS_OK) return status;
     lib_bool publish_console = frame->graphics == LIB_NULL;
     if (frame->graphics && publisher->console_status_source &&
-        !(publisher->fixed_console_status && publisher->published_frame_graphics)) {
+        !(publisher->fixed_console_status && publisher->published_frame_kind == KVM_PUBLICATION_GRAPHICS)) {
         status = publisher->console_status_source(publisher->console_status_context, console);
         if (status != LIB_STATUS_OK) return status;
         publish_console = LIB_TRUE;
@@ -70,7 +69,7 @@ static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill
         kvm_frame_exchange_invalidate(publisher->console_frames);
     publisher->published_frame_sequence = frame->sequence;
     publisher->published_frame_run_generation = generation;
-    publisher->published_frame_graphics = frame->graphics != LIB_NULL;
+    publisher->published_frame_kind = frame->graphics ? KVM_PUBLICATION_GRAPHICS : KVM_PUBLICATION_TEXT;
     base_sync_mutex_unlock(publisher->frame_lock);
     *published = frame;
     return LIB_STATUS_OK;
@@ -121,10 +120,11 @@ lib_bool kvm_publisher_read_presentation(kvm_publisher *publisher,
     if (publisher == LIB_NULL || out_sequence == LIB_NULL || out_graphics == LIB_NULL)
         return LIB_FALSE;
     base_sync_mutex_lock(publisher->frame_lock);
-    available = publisher->published_frame_run_generation == run_generation;
+    available = publisher->published_frame_kind != KVM_PUBLICATION_NONE &&
+        publisher->published_frame_run_generation == run_generation;
     if (available) {
         *out_sequence = publisher->published_frame_sequence;
-        *out_graphics = publisher->published_frame_graphics;
+        *out_graphics = publisher->published_frame_kind == KVM_PUBLICATION_GRAPHICS;
     }
     base_sync_mutex_unlock(publisher->frame_lock);
     return available;

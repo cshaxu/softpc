@@ -51,9 +51,9 @@ if(WIN32)
             window/win32/window_keyboard_lifetime)
         shared_register_test(kvm ${probe} kvm-window)
     endforeach()
-    shared_register_test(kvm integration/console_broker_display console-broker kvm-console)
-    target_sources(kvm-test-integration-console_broker_display PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/../lib/console-broker/win32/display.c")
+    lib_test_broker_display()
+    shared_register_test(kvm integration/console_broker_display
+        lib-test-broker-display console-broker kvm-console)
     target_sources(kvm-test-integration-kvm_window_retirement PRIVATE window/win32/retirement.c)
     add_library(kvm-test-keyboard OBJECT base/keyboard_layout.c "${KVM_ROOT}/base/input.c")
     target_link_libraries(kvm-test-keyboard PRIVATE kvm-base)

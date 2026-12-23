@@ -599,12 +599,12 @@ static void check_character_banks(void)
     for (lib_size extent = 0; extent < sizeof(extents) / sizeof(extents[0]); ++extent) {
         same.base.text_columns = frame.base.text_columns = extents[extent][0];
         same.base.text_rows = frame.base.text_rows = extents[extent][1];
-        for (lib_size row = 0; row < 50u; ++row) {
-            for (lib_size column = 0; column < 80u; ++column) {
-                lib_size cell = row * 80u + column;
-                same.base.cells[cell] = row < frame.base.text_rows && column < frame.base.text_columns
-                    ? frame.base.cells[cell] : (kvm_text_cell){66, 0, 1, 2, 0u};
-            }
+        for (lib_size cell = 0; cell < same.base.capacity; ++cell)
+            same.base.cells[cell] = (kvm_text_cell){66, 0, 1, 2, 0u};
+        for (lib_size row = 0; row < frame.base.text_rows; ++row) {
+            lib_size start = row * frame.base.stride;
+            lib_memory_copy(same.base.cells + start, frame.base.cells + start,
+                frame.base.text_columns * sizeof(kvm_text_cell));
         }
         lib_test_assert(kvm_console_publish_text_frame(&console, &same, LIB_NULL) == LIB_STATUS_OK);
         lib_test_assert(!captured.cells_unchanged);

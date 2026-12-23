@@ -7,7 +7,8 @@
 /* Record leaf calls without opening a desktop or starting either worker. */
 static kvm_publisher publisher;
 static lib_u64 identity;
-static lib_bool fullscreen;
+static lib_bool fullscreen, retired;
+static lib_u32 destroyed;
 static lib_u32 window_calls, console_calls;
 
 lib_status kvm_window_create(const kvm_window_options *options, kvm_window **window)
@@ -23,7 +24,12 @@ lib_u64 kvm_window_source_identity(const kvm_window *window)
 { (void)window; return identity; }
 
 lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool enabled)
-{ (void)window; fullscreen = enabled; return LIB_STATUS_OK; }
+{
+    (void)window;
+    if (retired) return LIB_STATUS_INVALID_STATE;
+    fullscreen = enabled;
+    return LIB_STATUS_OK;
+}
 
 lib_status kvm_window_publish_frame(kvm_window *window, kvm_frame_exchange *frames)
 {
@@ -42,7 +48,11 @@ lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *f
 }
 
 lib_status kvm_window_destroy(kvm_window *window)
-{ (void)window; return LIB_STATUS_OK; }
+{
+    lib_test_assert(window == (kvm_window *)&identity);
+    ++destroyed;
+    return LIB_STATUS_OK;
+}
 lib_status kvm_console_destroy(kvm_console *console)
 { (void)console; return LIB_STATUS_OK; }
 lib_console *kvm_console_get_console(const kvm_console *console)
@@ -88,6 +98,11 @@ int main(void)
     lib_test_assert(kvm_session_destroy_window(session) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK);
+    /* Retirement races the initial fullscreen request. Tear down before retry. */
+    retired = LIB_TRUE;
+    lib_test_assert(kvm_session_create_window(session, "test", LIB_FALSE) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(kvm_session_destroy_window(session) == LIB_STATUS_OK && destroyed == 2u);
+    retired = LIB_FALSE;
     lib_test_assert(kvm_session_create_window(session, "test", LIB_FALSE) == LIB_STATUS_OK && fullscreen);
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && fullscreen);
     lib_test_assert(!kvm_session_take_viewport(session, toggle.source_identity, &viewport));
@@ -96,7 +111,7 @@ int main(void)
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && !fullscreen);
     lib_test_assert(kvm_session_publish_frame(session, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(window_calls == 3 && console_calls == 1);
-    lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && destroyed == 3u);
     kvm_publisher_dispose(&publisher);
     return 0;
 }

@@ -1,6 +1,22 @@
 include_guard(GLOBAL)
 include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_diagnostic.cmake")
 
+function(shared_test_assertions target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /UNDEBUG)
+    else()
+        target_compile_options(${target} PRIVATE -UNDEBUG)
+    endif()
+endfunction()
+
+# The display probe embeds Broker internals. Only its driver uses the object.
+function(lib_test_broker_display)
+    add_library(lib-test-broker-display OBJECT
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../console-broker/win32/display.c")
+    shared_test_assertions(lib-test-broker-display)
+    target_link_libraries(lib-test-broker-display PRIVATE console-broker)
+endfunction()
+
 # Registration only: each corpus still selects its own tests and dependencies.
 function(shared_register_test corpus source)
     string(REPLACE "/" "-" name "${source}")
@@ -9,11 +25,7 @@ function(shared_register_test corpus source)
     add_executable(${target} ${source}_smoke.c)
     cmake_parse_arguments(PARSE_ARGV 2 arg "" "FAULT_COUNT" "")
     target_link_libraries(${target} PRIVATE ${arg_UNPARSED_ARGUMENTS})
-    if(MSVC)
-        target_compile_options(${target} PRIVATE /UNDEBUG)
-    else()
-        target_compile_options(${target} PRIVATE -UNDEBUG)
-    endif()
+    shared_test_assertions(${target})
     set(work_directory "${CMAKE_CURRENT_BINARY_DIR}/test/${target}")
     file(MAKE_DIRECTORY "${work_directory}")
     set(command ${target})

@@ -124,11 +124,6 @@ string(REGEX REPLACE "#[^\n]*" "" commands "${build}")
 string(TOLOWER "${commands}" commands)
 string(REGEX MATCHALL "(^|[ \t\r\n])((target_)?link_libraries|shared_register_test)[ \t\r\n]*\\([^)]*\\)" links "${commands}")
 shared_check_test_links("${TEST_LAYER}" "${links}")
-# Broker display fault injection stays with the white-box owner.
-if(TEST_LAYER STREQUAL "kvm")
-    string(REPLACE "target_sources(${TEST_LAYER}-test-integration-console_broker_display PRIVATE\n        \"\${CMAKE_CURRENT_SOURCE_DIR}/../lib/console-broker/win32/display.c\")"
-        "" build "${build}")
-endif()
 string(REGEX REPLACE
     [["\${CMAKE_CURRENT_(LIST|SOURCE)_DIR}/[.][.]/lib/support/(register|verify_(manifest|test_boundaries|types_boundary))[.]cmake"]]
     "" build "${build}")

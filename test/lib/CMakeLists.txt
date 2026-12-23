@@ -156,6 +156,7 @@ set_tests_properties(lib.test-boundaries-selftest lib.test-types-boundary-selfte
     PROPERTIES TIMEOUT 60)
 
 set_tests_properties(lib.types-layout-selftest PROPERTIES TIMEOUT 180 PROCESSORS 2 COST 30)
+include("${CMAKE_CURRENT_LIST_DIR}/support/verify_links.cmake")
 shared_verify_test_registration(lib)
 
 # One suite-owned build entry for importing products.  CTest registration and

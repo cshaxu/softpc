@@ -15,7 +15,7 @@ typedef struct kvm_publisher {
     base_sync_mutex *frame_lock;
     lib_u32 published_frame_sequence;
     lib_u32 published_frame_run_generation;
-    lib_bool published_frame_graphics;
+    enum { KVM_PUBLICATION_NONE, KVM_PUBLICATION_TEXT, KVM_PUBLICATION_GRAPHICS } published_frame_kind;
 } kvm_publisher;
 
 lib_status kvm_publisher_initialize(kvm_publisher *publisher);
@@ -29,7 +29,8 @@ kvm_frame_output kvm_publisher_output(kvm_publisher *publisher);
  * The callback performs no UI I/O. */
 void kvm_publisher_set_console_status_source(kvm_publisher *publisher,
     lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context, lib_bool fixed);
-/* Observe metadata only; both leaf exchanges retain their own payloads. */
+/* Every generation, including zero, requires a matching live publication.
+ * Missing or stale metadata leaves both outputs unchanged. */
 lib_bool kvm_publisher_read_presentation(kvm_publisher *publisher,
     lib_u32 run_generation, lib_u32 *out_sequence, lib_bool *out_graphics);
 /* Explicit diagnostic copy into zero-initialized, caller-owned storage, not

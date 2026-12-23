@@ -177,69 +177,37 @@ static void motion(void)
 static void rendering(void)
 {
     static kvm_window_frame_storage text;
-    kvm_window_rect display = { 0, 0, 640, 410 }, cursor;
     lib_u32 pixels[8 * 16];
     lib_bool valid = LIB_FALSE;
     kvm_window_rect changed;
-    lib_test_assert(kvm_window_frame_prepare_text(&text, 80u, 50u, 80u) == LIB_STATUS_OK); text.data.text->base.text_columns = 80; text.data.text->base.text_rows = 25;
-    text.data.text->base.cursor_mode = KVM_CURSOR_HOST; text.data.text->base.cursor_column = 0; text.data.text->base.cursor_row = 24;
-    text.data.text->base.font_height = 16; text.data.text->base.cursor[0] = (kvm_text_cursor_span){ 14, 2u };
-    lib_test_assert(kvm_window_cursor_rect(&text.frame, &display, &cursor));
-    lib_test_assert(cursor.bottom == 410 && cursor.top == 407);
-    text.data.text->base.font_height = 0;
-    lib_test_assert(kvm_window_cursor_rect(&text.frame, &display, &cursor));
-    lib_test_assert(cursor.bottom == 410 && cursor.top == 407);
-    text.data.text->base.font_height = 16;
-    for (lib_i32 row = 0; row < 25; ++row) {
-        text.data.text->base.cursor_row = row;
-        lib_test_assert(kvm_window_cursor_rect(&text.frame, &display, &cursor));
-        lib_test_assert(cursor.top >= row * 410 / 25);
-        lib_test_assert(cursor.bottom == (row + 1) * 410 / 25);
-        lib_test_assert(cursor.bottom - cursor.top <= 3);
-    }
-    text.data.text->base.text_columns = text.data.text->base.text_rows = 1;
-    text.data.text->base.cursor_row = 0;
-    display = (kvm_window_rect){10,20,18,36};
-    for (lib_u32 top=0;top<16;++top) {
-        text.data.text->base.cursor[0] = (kvm_text_cursor_span){ (lib_u8)top, 1u };
-        lib_test_assert(kvm_window_cursor_rect(&text.frame,&display,&cursor));
-        lib_test_assert(cursor.top==20+(lib_i32)top && cursor.bottom==21+(lib_i32)top);
-    }
-    text.data.text->base.cursor[0] = (kvm_text_cursor_span){ 4, 4u };
-    display.bottom=52;
-    lib_test_assert(kvm_window_cursor_rect(&text.frame,&display,&cursor));
-    lib_test_assert(cursor.top==28 && cursor.bottom==36);
-    text.data.text->base.cursor[0] = (kvm_text_cursor_span){ 15, 241u };
-    lib_test_assert(kvm_window_cursor_rect(&text.frame,&display,&cursor) && cursor.bottom==52);
-    text.data.text->base.cursor[0].start=16;
-    lib_test_assert(!kvm_window_cursor_rect(&text.frame,&display,&cursor));
-    text.data.text->base.cursor[0] = (kvm_text_cursor_span){ 0u, LIB_UINT32_MAX };
-    lib_test_assert(kvm_window_cursor_rect(&text.frame,&display,&cursor) && cursor.top==20 && cursor.bottom==52);
-    text.data.text->base.font_height=0;
-    lib_test_assert(kvm_window_cursor_rect(&text.frame,&display,&cursor) && cursor.top==20 && cursor.bottom==52);
+    lib_test_assert(kvm_window_frame_prepare_text(&text, 80u, 50u, 80u) == LIB_STATUS_OK);
+    kvm_text_frame *base = &text.data.text->base;
+    base->text_columns = base->text_rows = 1u;
+    base->cursor_mode = KVM_CURSOR_HOST;
+    base->cursor[0] = (kvm_text_cursor_span){0u, LIB_UINT32_MAX};
     text.data.text->font[0] = 0x80;
-    text.data.text->base.cells[0].foreground = 1; text.data.text->base.cells[0].background = 2;
-    text.data.text->base.text_palette[1] = 0x112233; text.data.text->base.text_palette[2] = 0x445566;
+    base->cells[0].foreground = 1; base->cells[0].background = 2;
+    base->text_palette[1] = 0x112233; base->text_palette[2] = 0x445566;
     kvm_window_render_frame(&text.frame, pixels, 8, 16, &valid, &changed);
     lib_test_assert(pixels[0] == 0x112233 && pixels[1] == 0x445566 && pixels[127] == 0x445566);
     text.data.text->font[0] = 0x40;
     kvm_window_render_frame(&text.frame, pixels, 8, 16, &valid, &changed);
     lib_test_assert(pixels[0] == 0x445566 && pixels[1] == 0x112233);
-    text.data.text->base.cells[0].glyph_bank = 1u;
-    text.data.text->base.cells[0].foreground = 9u;
-    text.data.text->base.text_palette[9] = 0x112233;
+    base->cells[0].glyph_bank = 1u;
+    base->cells[0].foreground = 9u;
+    base->text_palette[9] = 0x112233;
     text.data.text->secondary_font[0] = 0x20;
     kvm_window_render_frame(&text.frame, pixels, 8, 16, &valid, &changed);
     lib_test_assert(pixels[0] == 0x445566 && pixels[2] == 0x112233);
     /* Compare all original byte attributes, including intensity and bank coupling. */
     for (lib_u32 colour = 0; colour < 16; ++colour)
-        text.data.text->base.text_palette[colour] = colour * 0x010101u;
+        base->text_palette[colour] = colour * 0x010101u;
     for (lib_u32 enabled = 0; enabled < 2; ++enabled) {
         for (lib_u32 attribute = 0; attribute < 256; ++attribute) {
             lib_u32 bits = enabled && (attribute & 8u) ? 0x20u : 0x40u;
-            text.data.text->base.cells[0].foreground = attribute & 15u;
-            text.data.text->base.cells[0].background = attribute >> 4;
-            text.data.text->base.cells[0].glyph_bank = enabled && (attribute & 8u);
+            base->cells[0].foreground = attribute & 15u;
+            base->cells[0].background = attribute >> 4;
+            base->cells[0].glyph_bank = enabled && (attribute & 8u);
             kvm_window_render_frame(&text.frame, pixels, 8, 16, &valid, &changed);
             for (lib_u32 x = 0; x < 8; ++x)
                 lib_test_assert(pixels[x] == ((bits & (0x80u >> x)) ?
@@ -247,56 +215,43 @@ static void rendering(void)
         }
     }
     /* Neutral producers may select bank 1 without colour bit 3. */
-    text.data.text->base.cells[0].foreground = 1u;
-    text.data.text->base.cells[0].glyph_bank = 1u;
+    base->cells[0].foreground = 1u;
+    base->cells[0].glyph_bank = 1u;
     kvm_window_render_frame(&text.frame, pixels, 8, 16, &valid, &changed);
     lib_test_assert(pixels[2] == 0x010101u);
     /* Decoration changes alone damage old and new scanlines; glyph data stays intact. */
-    text.data.text->base.cells[0].underline = 1u;
-    text.data.text->base.underline_row = 12u;
+    base->cells[0].underline = 1u;
+    base->underline_row = 12u;
     lib_test_assert(kvm_window_render_frame(&text.frame, pixels, 8, 16, &valid, &changed));
     for (lib_u32 x = 0; x < 8u; ++x) lib_test_assert(pixels[12u * 8u + x] == 0x010101u);
-    text.data.text->base.underline_row = 13u;
+    base->underline_row = 13u;
     lib_test_assert(kvm_window_render_frame(&text.frame, pixels, 8, 16, &valid, &changed));
     lib_test_assert(changed.top == 12 && changed.bottom == 14);
-    text.data.text->base.underline_row = 16u;
+    base->underline_row = 16u;
     lib_test_assert(kvm_window_render_frame(&text.frame, pixels, 8, 16, &valid, &changed));
     lib_test_assert(changed.top == 13 && changed.bottom == 14);
-    text.data.text->base.cells[0].underline = 0u;
+    base->cells[0].underline = 0u;
     lib_test_assert(!kvm_window_render_frame(&text.frame, pixels, 8, 16, &valid, &changed));
-    {
-        kvm_window_rect spans[2];
-        text.data.text->base.cursor[0] = (kvm_text_cursor_span){12u, 4u};
-        text.data.text->base.cursor[1] = (kvm_text_cursor_span){0u, 2u};
-        display = (kvm_window_rect){0, 0, 8, 16};
-        lib_test_assert(kvm_window_cursor_rects(&text.frame, &display, spans) == 2u);
-        lib_test_assert(spans[0].top == 0 && spans[0].bottom == 2 &&
-            spans[1].top == 12 && spans[1].bottom == 16);
-        display.bottom = 1;
-        lib_test_assert(kvm_window_cursor_rects(&text.frame, &display, spans) == 1u);
-        lib_test_assert(spans[0].top == 0 && spans[0].bottom == 1);
-    }
     /* A short visible row still has an 80-cell storage stride. */
     lib_u32 grid[16u * 32u];
-    text.data.text->base.text_columns = text.data.text->base.text_rows = 2;
+    base->text_columns = base->text_rows = 2;
+    base->cursor[0] = (kvm_text_cursor_span){12u, 4u};
+    base->cursor[1] = (kvm_text_cursor_span){0u, 2u};
     text.data.text->font[3u * KVM_WINDOW_FONT_HEIGHT] = 0x80;
     text.data.text->secondary_font[5u * KVM_WINDOW_FONT_HEIGHT] = 0x40;
-    for (lib_u32 row = 0; row < 2; ++row) {
-        for (lib_u32 column = 0; column < 2; ++column) {
-            lib_u8 fg = (lib_u8)(1u + row * 4u + column * 2u);
-            text.data.text->base.cells[row * 80u + column] =
-                (kvm_text_cell){ column ? 5u : 3u, (lib_u8)column, fg, (lib_u8)(fg + 1u), 0u };
-        }
-    }
+    base->cells[0] = (kvm_text_cell){3, 0, 1, 2, 0};
+    base->cells[1] = (kvm_text_cell){5, 1, 3, 4, 0};
+    base->cells[80] = (kvm_text_cell){3, 0, 5, 6, 0};
+    base->cells[81] = (kvm_text_cell){5, 1, 7, 8, 0};
     valid = LIB_FALSE;
     kvm_window_render_frame(&text.frame, grid, 16, 32, &valid, &changed);
+    const lib_u8 expected[][16] = {
+        {1,2,2,2,2,2,2,2, 4,3,4,4,4,4,4,4},
+        {5,6,6,6,6,6,6,6, 8,7,8,8,8,8,8,8}
+    };
     for (lib_u32 row = 0; row < 2; ++row)
-        for (lib_u32 column = 0; column < 2; ++column)
-            for (lib_u32 x = 0; x < 8; ++x) {
-                lib_u32 fg = 1u + row * 4u + column * 2u;
-                lib_test_assert(grid[row * 16u * 16u + column * 8u + x] ==
-                    (x == column ? fg : fg + 1u) * 0x010101u);
-            }
+        for (lib_u32 x = 0; x < 16; ++x)
+            lib_test_assert(grid[row * 16u * 16u + x] == expected[row][x] * 0x010101u);
     kvm_window_frame_release(&text);
 }
 static void text_coverage(void)

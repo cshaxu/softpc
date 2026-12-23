@@ -232,11 +232,12 @@ int main(void)
     fake.debug = execute_token;
     lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
-    lib_u32 published_sequence;
-    lib_bool graphics;
+    lib_u32 published_sequence = 77u;
+    lib_bool graphics = LIB_TRUE;
     lib_test_assert(!kvm_publisher_read_presentation(LIB_NULL, 0u, &published_sequence, &graphics));
-    lib_test_assert(kvm_publisher_read_presentation(&publisher, 0u, &published_sequence, &graphics));
-    lib_test_assert(published_sequence == 0u);
+    lib_test_assert(!kvm_publisher_read_presentation(&publisher, emulator_machine_run_generation(machine),
+        &published_sequence, &graphics));
+    lib_test_assert(published_sequence == 77u && graphics);
     lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
     frame.frame.sequence = 77u;
     lib_test_assert(!kvm_publisher_copy_published_frame(&publisher,
