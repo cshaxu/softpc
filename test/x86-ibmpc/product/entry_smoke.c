@@ -84,7 +84,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         kvm->content_policy != KVM_WINDOW_CONTENT_ADAPTIVE ||
         kvm->display != KVM_SESSION_WINDOW || !kvm->full_screen ||
         kvm->window_input.hotkeys.count != 1u || kvm->window_input.hotkeys.entries[0].key != 'W' ||
-        kvm->console_input.hotkeys.count != 1u || kvm->console_input.hotkeys.entries[0].key != 'W' ? 1 : 0;
+        kvm->console_input.component.hotkeys.count != 1u || kvm->console_input.component.hotkeys.entries[0].key != 'W' ? 1 : 0;
 }
 
 void x86_ibmpc_product_command_dispose(x86_ibmpc_product_command_context *command)

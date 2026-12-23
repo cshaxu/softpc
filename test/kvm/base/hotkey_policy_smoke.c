@@ -47,6 +47,50 @@ static void check_trigger_release(void)
     kvm_hotkey_matcher_discard(&matcher);
 }
 
+static void check_record_prefix(const kvm_hotkey_registry *registry)
+{
+    kvm_hotkey_matcher matcher;
+    kvm_capture capture = { 0 };
+    kvm_input_event event = { .type = KVM_EVENT_KEY_RECORD };
+    const lib_u8 ctrl = LIB_KEY_MODIFIER_CONTROL;
+    const lib_u8 chord = ctrl | LIB_KEY_MODIFIER_ALT;
+    const lib_key_event keys[] = {
+        { LIB_KEY_CONTROL, 0x1d, 0, ctrl, LIB_TRUE },
+        { LIB_KEY_ALT, 0x38, 0, chord, LIB_TRUE },
+        { LIB_KEY_CONTROL, 0x1d, 0, chord, LIB_TRUE },
+        { 'X', 0x2d, 0, chord, LIB_FALSE }, /* Unmatched break flushes all three. */
+        { LIB_KEY_ALT, 0x38, 0, ctrl, LIB_FALSE },
+        { LIB_KEY_CONTROL, 0x1d, 0, 0, LIB_FALSE }
+    };
+    kvm_hotkey_matcher_initialize(&matcher, registry);
+    for (lib_u16 i = 0; i < 6; ++i) {
+        event.data.key = keys[i];
+        event.data.record.pressed = keys[i].pressed;
+        event.data.record.repeat_count = i + 1u;
+        lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_TRUE));
+        lib_test_assert(capture.count == (i < 3 ? 0u : i + 1u));
+    }
+    for (lib_u16 i = 0; i < 6; ++i) {
+        lib_test_assert(capture.events[i].type == KVM_EVENT_KEY_RECORD);
+        lib_test_assert(capture.events[i].data.record.repeat_count == i + 1u);
+    }
+    lib_test_assert(matcher.held_count == 0u);
+
+    /* Repeated records never retrigger a consumed make, even after lock changes. */
+    for (lib_u16 i = 0; i < 3; ++i) {
+        event.data.key = keys[i];
+        event.data.record.pressed = LIB_TRUE;
+        lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_TRUE));
+    }
+    event.data.key = (lib_key_event){ 'P', 0x19, 0, chord, LIB_TRUE };
+    lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_TRUE));
+    event.data.record.control_state = LIB_KEY_STATE_NUM_LOCK;
+    lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_TRUE));
+    lib_test_assert(capture.count == 7 && capture.events[6].type == KVM_EVENT_HOTKEY);
+    lib_test_assert(matcher.held_count == 3u);
+    kvm_hotkey_matcher_discard(&matcher);
+}
+
 int main(void)
 {
     kvm_hotkey_registry registry;
@@ -207,5 +251,6 @@ int main(void)
     lib_test_assert(matcher.held_count == 0 && capture.count == 64);
     kvm_hotkey_matcher_discard(&matcher);
     check_trigger_release();
+    check_record_prefix(&registry);
     return 0;
 }

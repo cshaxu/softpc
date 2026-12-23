@@ -38,7 +38,8 @@ application event API. One source-local decoder maps native key records and
 combines UTF-16 pairs before emitting neutral `lib_key_input` values. Definitions
 live in `lib/types/input_interface.h`. Base interprets the native fields and
 returns physical keys or Unicode scalars without hotkey or held-key state.
-Neither public Console nor KVM events carry native virtual keys or UTF-16 units.
+Console transports the intact record. The decoding view projects extended
+and modifier bits without altering the original control state or character.
 The selected layout query returns neutral
 physical identity or failure, allowing the consumer's existing TEXT fallback.
 Decoder reset discards an unfinished prefix; repeated characters are expanded

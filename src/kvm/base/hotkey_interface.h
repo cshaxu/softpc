@@ -20,7 +20,8 @@ typedef struct kvm_hotkey_registry {
 typedef enum kvm_hotkey_key_state {
     KVM_HOTKEY_PENDING,
     KVM_HOTKEY_DELIVERED,
-    KVM_HOTKEY_CONSUMED
+    KVM_HOTKEY_CONSUMED,
+    KVM_HOTKEY_REPEAT /* Pending record only, no separate held key. */
 } kvm_hotkey_key_state;
 
 typedef struct kvm_hotkey_held_key {
@@ -48,6 +49,7 @@ void kvm_hotkey_matcher_initialize(kvm_hotkey_matcher *matcher,
 /* Submit and discard require an initialized matcher. Submit requires event and sink.
  * Emits ordinary events and matched KVM_EVENT_HOTKEY values through sink.
  * Repeats retain their original disposition; delivered makes retain breaks.
+ * KEY_RECORD preserves individual pending repeats and unmatched breaks.
  * Failure is terminal until discard; no partial replay is retried.
  * allow_replay is captured on the first make, not refreshed by repeats.
  * False suppresses only delayed ordinary make replay, never chord matching

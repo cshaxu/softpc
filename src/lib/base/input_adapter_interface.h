@@ -3,9 +3,7 @@
 
 #include "lib/types/input_interface.h"
 
-/* Internal Lib native-adapter support, not a portable application input API.
- * Only selected native producers interpret these copied native key/scan/UTF-16
- * fields. Public Console/KVM consumers receive lib_key_input instead. */
+/* Per-source adapter state. The Console transport itself is stateless. */
 typedef struct base_keyboard_decoder {
     lib_u16 pending_high_surrogate;
     lib_u16 pending_repeat_count;
@@ -41,6 +39,10 @@ typedef struct base_keyboard_record {
  * non-text record. Native repetitions are expanded only after decoding. */
 base_keyboard_result base_keyboard_decode(base_keyboard_decoder *state,
     const base_keyboard_record *record, lib_key_input *out_input);
+
+/* Project a Console record onto the same physical and character decoder as Window. */
+base_keyboard_result base_keyboard_decode_console(base_keyboard_decoder *state,
+    const lib_key_record *record, lib_key_input *out_input);
 
 /* Host layout query with neutral results; false permits Unicode TEXT fallback. */
 lib_bool base_keyboard_map_scalar(lib_u32 scalar, lib_key_event *out_input);

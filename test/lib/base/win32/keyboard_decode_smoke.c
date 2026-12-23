@@ -68,6 +68,16 @@ int main(void)
     }
     base_keyboard_decoder decoder = {0};
     lib_key_input input;
+    const lib_key_record console = {
+        .virtual_key = LIB_WIN32_KEY_CONTROL, .scan_code = 0xe01d,
+        .control_state = LIB_KEY_STATE_RIGHT_CONTROL | LIB_KEY_STATE_LEFT_ALT |
+            LIB_KEY_STATE_EXTENDED | LIB_KEY_STATE_NUM_LOCK | LIB_KEY_STATE_CAPS_LOCK,
+        .pressed = LIB_TRUE, .utf16 = 0x3000
+    };
+    lib_test_assert(base_keyboard_decode_console(&decoder, &console, &input) == BASE_KEYBOARD_EMITTED);
+    lib_test_assert(input.physical.key == LIB_KEY_CONTROL && input.physical.scan_code == 0x1d &&
+        input.physical.modifiers == (LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT) &&
+        input.physical.flags == LIB_KEY_FLAG_EXTENDED && !input.scalar && input.repeat_count == 1);
     base_keyboard_record record = {.kind=BASE_KEYBOARD_TRANSITION,
         .key=LIB_WIN32_KEY_RETURN, .pressed=LIB_TRUE, .repeat_count=1};
     lib_test_assert(base_keyboard_decode(&decoder,&record,&input)==BASE_KEYBOARD_EMITTED);

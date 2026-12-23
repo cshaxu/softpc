@@ -184,7 +184,7 @@ lib_status kvm_window_publish_frame(kvm_window *window, kvm_frame_exchange *exch
 }
 lib_status kvm_console_create(const kvm_console_options *options, kvm_console **out)
 {
-    lib_test_assert(options->hotkeys.entries[0].key == 'C');
+    lib_test_assert(options->component.hotkeys.entries[0].key == 'C');
     console_fake.options = *options;
     lib_test_assert(lib_console_create(&console_fake.object) == LIB_STATUS_OK);
     *out = &console_fake;
@@ -355,9 +355,9 @@ int main(void)
         == LIB_STATUS_INVALID_ARGUMENT && ui == LIB_NULL);
     options.running_window_title = "running";
     options.paused_window_title = "paused";
-    options.kvm.window_input.hotkeys.count = options.kvm.console_input.hotkeys.count = 1u;
+    options.kvm.window_input.hotkeys.count = options.kvm.console_input.component.hotkeys.count = 1u;
     options.kvm.window_input.hotkeys.entries[0].key = 'W';
-    options.kvm.console_input.hotkeys.entries[0].key = 'C';
+    options.kvm.console_input.component.hotkeys.entries[0].key = 'C';
     options.kvm.keep_mouse_capture_on_unfocus = LIB_TRUE;
     options.kvm.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     options.graphics_console_status_text = "Window active\n\nHotkeys\n\n";
@@ -579,7 +579,7 @@ int main(void)
         EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
     /* Real concurrent callback/control access uses the one existing atomic. */
     for (lib_i32 source = 0; source < 2; ++source) {
-        kvm_component_options *component = source ? &console_fake.options :
+        kvm_component_options *component = source ? &console_fake.options.component :
             &window_fake.options.component;
         lib_u32 prior = received;
         lib_test_assert(base_sync_task_create(input_worker, component, &worker) == LIB_STATUS_OK);
@@ -598,25 +598,25 @@ int main(void)
         capture_event = LIB_TRUE;
         lib_u32 prior = received;
         input.type = KVM_EVENT_MOUSE;
-        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
+        lib_test_assert(console_fake.options.component.input_sink(console_fake.options.component.input_context,
             &input));
         lib_test_assert(received == prior + 1u && captured_event.from_console);
         lib_test_assert(window_fake.options.component.input_sink(
             window_fake.options.component.input_context, &input));
         lib_test_assert(received == prior + 2u && !captured_event.from_console);
         input.type = KVM_EVENT_KEY;
-        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
+        lib_test_assert(console_fake.options.component.input_sink(console_fake.options.component.input_context,
             &input));
         lib_test_assert(received == prior + 3u);
         input.type = KVM_EVENT_HOTKEY;
-        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
+        lib_test_assert(console_fake.options.component.input_sink(console_fake.options.component.input_context,
             &input));
         lib_test_assert(received == prior + 4u);
         lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW,
             EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
         lib_test_assert(received == prior + 5u);
         input.type = KVM_EVENT_MOUSE;
-        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
+        lib_test_assert(console_fake.options.component.input_sink(console_fake.options.component.input_context,
             &input));
         lib_test_assert(received == prior + 6u);
     }

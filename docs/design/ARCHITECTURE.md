@@ -317,7 +317,7 @@ bounded copied observations use the existing result query, not a second event
 queue or instruction sink. Fault candidates are discarded before the next
 instruction; internal translation/device/debugger reads are outside this boundary.
 
-Shared KVM key events are copied `lib_key`, physical scan, neutral injection
+Normalized KVM key events are copied `lib_key`, physical scan, neutral injection
 flags, generic Ctrl/Alt/Shift state, and make/break values. Platform adapters
 translate native records before the event reaches the shared contract; only
 the VM guest binding may translate that neutral value to an architecture's
@@ -634,9 +634,11 @@ PCM failed creation cannot strand an inaccessible worker. Accepted KVM requests 
 asynchronous failure through the existing control-queue sink. No alternate
 event path exists.
 
-Native Window and Console-broker records use one Base decoder for physical-
-versus-text choice and surrogate processing. Console publishes neutral values;
-both KVM leaves use the same neutral delivery entry. Native Window
+Broker preserves each original Console key record without expansion. Both
+KVM leaves own their Base decoder state and use the same normalized delivery
+entry by default. A Console sink opting into record delivery gets one original
+record for each unconsumed key after shared hotkey matching. SoftPC uses
+normalized delivery. Console replacement still isolates native input. Native Window
 translation is requested only for unmapped transitions, so physical input has
 no duplicate character stream. Text synthesis borrows the existing matcher
 ledger and releases only keys it introduces, never separately tracking held

@@ -8,7 +8,7 @@ static void failure(void *context, lib_u64 source, lib_status status)
 
 int main(void)
 {
-    kvm_console_options options = { .input_sink = input, .failure_sink = failure };
+    kvm_console_options options = { .component.input_sink = input, .component.failure_sink = failure };
     for (lib_u32 i = 0u; i < 2u; ++i) {
         kvm_console *console = (void *)&console;
         lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_UNSUPPORTED);

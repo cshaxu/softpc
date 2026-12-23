@@ -20,6 +20,7 @@ void kvm_console_receive_event(void *context,
             LIB_MEMORY_ORDER_ACQUIRE) != 0)
         return;
     if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) {
+        console->keyboard = (base_keyboard_decoder){0};
         if (console->previous_mouse_valid) {
             input.type = KVM_EVENT_MOUSE;
             input.data.mouse.relative = LIB_TRUE;
@@ -35,8 +36,18 @@ void kvm_console_receive_event(void *context,
     } else if (event->kind == LIB_CONSOLE_EVENT_IO_FAILURE) {
         kvm_component_fail(&console->base, LIB_STATUS_IO_ERROR);
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_KEY) {
-        (void)kvm_keyboard_submit_input(&console->base.hotkey_matcher, &event->value.raw_key,
-            kvm_console_emit_normalized, console);
+        const lib_key_record *record = &event->value.raw_key;
+        lib_key_input decoded;
+        base_keyboard_result result = base_keyboard_decode_console(&console->keyboard, record, &decoded);
+        if (console->keyboard_delivery == KVM_CONSOLE_KEYBOARD_RECORD) {
+            input.type = KVM_EVENT_KEY_RECORD;
+            input.data.key = decoded.physical;
+            input.data.record = *record;
+            (void)kvm_component_emit(&console->base, &input);
+        } else if (result == BASE_KEYBOARD_EMITTED) {
+            (void)kvm_keyboard_submit_input(&console->base.hotkey_matcher, &decoded,
+                kvm_console_emit_normalized, console);
+        }
     } else if (event->kind == LIB_CONSOLE_EVENT_RAW_MOUSE) {
         const lib_console_raw_mouse *mouse = &event->value.raw_mouse;
 

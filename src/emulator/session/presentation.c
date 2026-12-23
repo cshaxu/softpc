@@ -143,7 +143,7 @@ lib_status emulator_presentation_create(const emulator_presentation_options *opt
     ui->publisher = options->publisher;
     kvm_session_options settings = options->kvm;
     emulator_presentation_bind_input(&ui->window_input, &settings.window_input);
-    emulator_presentation_bind_input(&ui->console_input, &settings.console_input);
+    emulator_presentation_bind_input(&ui->console_input, &settings.console_input.component);
     status = kvm_session_create(&settings, &ui->kvm);
     if (status == LIB_STATUS_OK) {
         kvm_session_bind_publisher(ui->kvm, options->publisher);

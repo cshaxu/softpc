@@ -4,7 +4,7 @@
 publication, frame preparation, input and worker mechanics.
 A single leaf can still consume an independent typed exchange.
 
-By default a registered trigger emits on make, including repeats. A binding
+A registered trigger emits on make, including repeats in normalized delivery. A binding
 with `on_release` consumes the chord on make and emits once on its trigger
 break even if the modifiers were released first. Discarding the source also
 discards pending triggers. No identifier has special meaning to the matcher.
@@ -76,9 +76,12 @@ Window-local. Outstanding suppressed keys survive subsequent matched chords
 until their breaks. One ordered held-key ledger gives every physical key one
 pending, delivered or consumed disposition. Repeats reuse it, releases remove
 it, and storage growth failure is terminal rather than dropping key state.
+Record delivery retains individual repeats of pending modifiers in that same
+ledger until the chord resolves. A match consumes the entire prefix and
+trigger repeats. Otherwise the matcher replays records in source order.
 
-Base owns native keyboard decoding, surrogate state and layout queries; KVM
-owns neutral delivery and text synthesis. Key values and input records come
+Base owns keyboard decoding and layout queries. KVM leaves own decoder
+lifetimes. KVM Base owns neutral delivery and text synthesis. Key values and input records come
 directly from Types; there are no KVM key/modifier synonyms. Neutral submission
 reports boolean delivery success; only native decoding distinguishes UNMAPPED.
 Linux terminal text uses TEXT rather
@@ -106,8 +109,9 @@ only when the scan is absent. A held key retains its original logical key across
 lock/layout changes. Both leaves share this ledger. Ordinary keys and modifiers follow the same lifetime: a
 delivered make always retains its break and never becomes consumed later.
 The ledger is released at retirement; destroy also handles workerless cleanup.
-An unmatched break is consumed without delivery or pending-key replay: a new or
-reset input source must not forward a release whose make it never accepted.
+Normalized input drops an unmatched break without replay. Record delivery
+forwards unmatched breaks and unmapped records after replaying the pending
+prefix. The matching view never overwrites the original record.
 Destroy requests terminal stop, uses a leaf-owned terminal wake, and joins
 actual worker exit before it releases callback dependencies. Unconfirmed exit
 terminates the process without application callbacks. Every normal destroy
@@ -116,8 +120,9 @@ accepted reports through the failure sink; it does not roll back or replay it.
 
 Window submits copied native records through kvm_keyboard_submit_record, which
 delegates decoding to Base before the shared kvm_keyboard_submit_input entry.
-Console's broker already decoded combined native records; Console goes straight
-to that same neutral entry. Base chooses physical versus UTF-16 input. An accepted physical
+Console receives complete records from the broker. Its default delivery uses
+the same neutral entry. Record delivery uses the physical view only for
+matching and never generates additional text or expands repeats. An accepted physical
 transition must not also be translated to a character by the native caller.
 Only UNMAPPED asks the Window adapter for character translation; combined
 Console records consume their attached text when a physical key is available.
@@ -128,7 +133,7 @@ keys it introduces. Existing keys (including either modifier side) remain held;
 a held trigger receives a repeat make with its original physical identity.
 The ledger borrow is used synchronously on the same input owner as submission.
 
-Native adapters preserve repeat counts in copied records. KVM delivery alone
+Native adapters preserve repeat counts in copied records. Normalized delivery alone
 expands physical makes (breaks stay single), or complete decoded characters.
 Zero count means one. UTF-16 halves must have matching counts; malformed pairs
 are rejected and cleared. A new high replaces an unfinished high; a valid BMP

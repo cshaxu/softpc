@@ -1292,3 +1292,93 @@ unchanged inner Lib and KVM frozen. No external build or test dependency.
   and published digests verified. Passed 20 checks, 118 units, 15 integrations
   including desktop, native audio and packaged startup. No skipped selections.
   NXVM was read only. Its RunOS shutdown behavior was not tested here.
+
+### P78–P82 Console keyboard delivery
+
+Owner approved one coordinated contract change on b6a183ee. Only affected
+shared owners thaw for this delivery. No peer edits. P78 reproduce loss,
+P79 preserve records through Lib, P80 select delivery at KVM Console with
+one matcher, P81 verify isolation, P82 qualify both trees and publish.
+Convergence ledger: one disposition per native key field (edge, repeat,
+virtual key, scan, UTF-16 unit, control state), both input sinks, both
+keyboard delivery modes, both matcher outcomes, reset and all four RAW /
+COOKED replacement combinations. Require a focused witness or documented
+unchanged owner for each, independent shared tests and full delivery.
+
+#### P78–P81 input findings
+
+- Searched src/test in SoftPC b6a183ee and read-only NXVM c060f2178b
+  and NTVDM64 0d7b5ccd0b for raw_key, base_keyboard_decode, console_input,
+  kvm_keyboard_submit_input and matcher_submit. The Win32 Broker projected
+  away the original state before matching. Window already uses independent
+  physical and character inputs. Keep its normalized path and IFMPDT owners.
+- P78 isolated x86 GCC -O2, original reader emit function through Base and
+  KVM matcher with a direct sink in place of the Console queue. SPACE scan
+  39h with 0020h and 3000h became identical, control 88h/24h both became
+  Ctrl, make count 4 expanded, break count 5 became one, orphan break lost.
+  Record candidate retained 8/8 inputs. The original matcher and a version
+  recognizing only the new tag both failed the pending-repeat assertion.
+- P79 Types owns the six raw fields. Broker copies them once. Base keeps
+  common decoding under the architecture rule. Its transient adapter also
+  represents Window transitions and characters, so it cannot stand in for
+  an original Console edge. KVM Console now owns the decoder lifetime.
+- P80 normalized is zero/default. Set console_input.keyboard_delivery to
+  KVM_CONSOLE_KEYBOARD_RECORD for a record-aware KVM sink. Consume
+  KVM_EVENT_KEY_RECORD via data.record, not the normalized matching view.
+  Keep the Console lease across worker changes. No worker routing,
+  receipt or Peek/Prepend logic in shared code. The same ledger stores
+  one entry per unresolved repeat in record mode until the chord resolves
+  or input resets. No second matcher, reader or synthetic text.
+- P81 hidden Console with retired reader substitute: queued before
+  retirement, during reset and after activation for RAW to RAW, RAW to
+  COOKED, COOKED to RAW and COOKED to COOKED. Only new-owner keys survived.
+  Retain both flushes and cooked cancellation. Existing reset, failure,
+  rollback and completed-line tests retained. Broker emit through logical
+  Console and KVM delivered two distinct SPACE records with repeat 3 once
+  each. This uses injected input, not a live IME or downstream worker.
+- First standalone run 135/136 caught an unintended decoder clear on
+  mouse motion between a high surrogate and stale reset. Removed it,
+  retained the assertion. Both subsequent standalone runs 136/136.
+
+#### P82 quality audit
+
+1. Performance. Warmed x86 probe, six permutations of 4M alternating
+   SPACE edges, excluding OS reads and queue transport. Final M edges/s:
+   original 15.682/16.122/14.920/14.698/13.900/15.038, normalized
+   15.256/14.707/13.215/12.774/14.816/13.473, record
+   12.820/11.975/14.448/13.815/13.813/14.822. Medians 14.979/14.090/13.814.
+   Default cost increased by about 4 ns per edge. No guest throughput
+   claim. Record 16 bytes, Console event 1036, KVM event 80 and matcher
+   1172, the latter three unchanged. Pending raw modifiers use existing
+   dynamic storage proportional to outstanding records.
+2. Complexity. Same source heuristic as preceding reviews (function plus
+   branches, cases, boolean operators and ternaries). Lib+KVM production
+   2453 to 2467, peak 26 unchanged. Hotkey transition 21 to 13 with make
+   matching split out. Test estimate 2529 to 2577, peak 35 unchanged.
+3. Boundaries. Zero new files or threads. One native reader, one matcher
+   implementation, separate per-source state, product-defined actions.
+4. Scale. C/H against b6a183ee production 19 files +162/-87 and tests
+   17 files +313/-109. Use existing event union and held storage.
+5. Dependencies. Generic values in Types, decode in Base, raw transport
+   in Console, delivery in KVM. Session embeds Console options, product
+   and presentation reuse component options. No upward link or peer import.
+6. Tests. Existing suites extended for Base projection, Broker field
+   fidelity, Console reset, both delivery policies, deferred prefixes,
+   interleaved mouse input and all owner changes. No removed test target.
+7. Execution. Parallel isolated probe, matcher and handoff fixtures.
+   First full run 242/243: compact Console stage 14 showed wver instead
+   of injected ver. Source of w unconfirmed. Existing package isolation
+   TODO retained. Unmodified isolated repeat passed 3/3 in 22.81 s.
+8. Symmetry. Both leaves share normalized input and matching. Only
+   Console transports original records. Linux test option nesting follows
+   Win32. No Linux implementation or validation. In NXVM change six
+   non-shared hotkey accesses across RunOS, MyNES and MyRaidenII from
+   console_input.hotkeys to console_input.component.hotkeys. NTCON must
+   retain one binding and validate its own worker transfer after import.
+
+Standalone ten-directory x86 Release 136/136 (131 unit, 5 integration).
+Full rerun 243/243 (20 checks, 203 unit, 20 integration including desktop
+and native audio). Configure 1.893 s, cached build 2.647 s, timestamp
+rebuild 2.398 s, dual publish 1.674 s, tests 36.265 s. Both EXEs SHA-256
+2934e907486e8438a1c45137ec395c75d37693d6fd987ac702cf3cd55793d974.
+INI and guest media unchanged. Shared owners refrozen pending acceptance.

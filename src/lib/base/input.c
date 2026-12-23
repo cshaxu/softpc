@@ -58,3 +58,22 @@ base_keyboard_result base_keyboard_decode(base_keyboard_decoder *state,
     if (!record->pressed || !record->utf16) return BASE_KEYBOARD_CONSUMED;
     return base_keyboard_character(state, record->utf16, count, out_input);
 }
+
+base_keyboard_result base_keyboard_decode_console(base_keyboard_decoder *state,
+    const lib_key_record *record, lib_key_input *out_input)
+{
+    const lib_u32 control = record->control_state;
+    base_keyboard_record input = {
+        .kind = BASE_KEYBOARD_COMBINED,
+        .key = record->virtual_key, .scan = record->scan_code,
+        .utf16 = record->utf16, .pressed = record->pressed,
+        .repeat_count = record->repeat_count
+    };
+    if (control & LIB_KEY_STATE_EXTENDED) input.flags = LIB_KEY_FLAG_EXTENDED;
+    if (control & (LIB_KEY_STATE_LEFT_CONTROL | LIB_KEY_STATE_RIGHT_CONTROL))
+        input.modifiers |= LIB_KEY_MODIFIER_CONTROL;
+    if (control & (LIB_KEY_STATE_LEFT_ALT | LIB_KEY_STATE_RIGHT_ALT))
+        input.modifiers |= LIB_KEY_MODIFIER_ALT;
+    if (control & LIB_KEY_STATE_SHIFT) input.modifiers |= LIB_KEY_MODIFIER_SHIFT;
+    return base_keyboard_decode(state, &input, out_input);
+}

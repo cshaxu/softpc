@@ -3,6 +3,7 @@
 
 #include "lib/console/console_interface.h"
 #include "kvm/base/component_interface.h"
+#include "kvm/console/console_interface.h"
 #include "kvm/types/event_interface.h"
 #include "kvm/types/frame_interface.h"
 
@@ -11,7 +12,7 @@ struct kvm_publisher;
 
 typedef struct kvm_session_options {
     kvm_component_options window_input;
-    kvm_component_options console_input;
+    kvm_console_options console_input;
     lib_bool keep_mouse_capture_on_unfocus;
     kvm_window_content_policy content_policy;
     /* Independent startup preferences. A zero initializer selects Console and windowed mode. */

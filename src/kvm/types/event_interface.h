@@ -24,7 +24,9 @@ typedef enum kvm_event_type {
      * lifetime fact; the application clears pressed state by source_identity. */
     KVM_EVENT_SOURCE_RETIRED,
     KVM_EVENT_ACK,
-    KVM_EVENT_WINDOW_VIEWPORT_CHANGED
+    KVM_EVENT_WINDOW_VIEWPORT_CHANGED,
+    /* Console record delivery only. Match on key, forward record unchanged. */
+    KVM_EVENT_KEY_RECORD
 } kvm_event_type;
 
 typedef enum kvm_session_selection {
@@ -55,7 +57,10 @@ typedef struct kvm_input_event {
         struct {
             lib_status status;
         } ack;
-        lib_key_event key;
+        struct {
+            lib_key_event key;
+            lib_key_record record;
+        };
         struct {
             lib_u32 scalar;
         } text;

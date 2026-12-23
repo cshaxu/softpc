@@ -21,11 +21,12 @@ lib_status kvm_console_create(const kvm_console_options *options, kvm_console **
     if (out_console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_console = LIB_NULL;
     if (options == LIB_NULL ||
-        options->input_sink == LIB_NULL || options->failure_sink == LIB_NULL)
+        options->component.input_sink == LIB_NULL || options->component.failure_sink == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     console = lib_allocate_zero(1u, sizeof(*console));
     if (console == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    status = kvm_component_initialize(&console->base, options,
+    console->keyboard_delivery = options->keyboard_delivery;
+    status = kvm_component_initialize(&console->base, &options->component,
         kvm_console_component_stop, kvm_console_component_dispose);
     if (status == LIB_STATUS_OK)
         status = kvm_component_mailboxes_select_notify(&console->base.mailboxes,
