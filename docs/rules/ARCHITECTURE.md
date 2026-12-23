@@ -17,13 +17,13 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
   Replacement, failure, retirement and shutdown must return ownership exactly
   once before reuse or final release. Frame exchange must not wait for rendering
   or require steady-state per-frame allocation/free; brief transfer synchronization
-  is permitted. Frame formats belong to their consuming Lib components, never
+  is permitted. Frame formats belong to their consuming KVM components, never
   to an outer machine implementation; transport does not interpret their content.
 - Other public cross-module interfaces retain opaque handles and copied values.
   Dedicated presentation storage is not a pointer into live CPU, RAM, controller,
   private renderer or executor state; none of those internals may escape.
 - Component-owned code, tests, CMake/configuration and component documentation
-  obey the inward dependency order `lib < emulator < x86 < app-softpc`. A
+  obey the inward dependency order `lib < kvm < emulator < x86-debug < x86-ibmpc < app-softpc`. A
   component may name only itself and tiers to its left. Repository-root
   assembly and architecture documentation may describe multiple tiers; they
   are not component-owned dependency declarations.
@@ -35,6 +35,19 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
   [Source And Research Policy](../etc/operations/policy/source-research-policy.md).
   No external source, binary, firmware, or license conclusion crosses into
   product scope without its separately admitted review boundary.
+
+## Shared packages
+
+Pair each shared source root with its own test root. The same inward-only
+order applies to headers, targets, fixtures, manifests, scripts and checks.
+Require explicit direct dependencies within and across packages. Reject
+unknown owners, reverse edges and cycles. Outer assembly owns joint tests.
+Generic input values belong to Lib Types and decoding belongs to Lib Base.
+Console, Storage and Audio are independent services. Console Broker may use
+Console. KVM Types depends only on Lib Types. KVM Base uses the contracts,
+Window and Console are independent leaves, and KVM Session composes them.
+Emulator Machine may use only Types within KVM. Separate the product session
+policy from KVM lifecycle. Verify standalone import at each package boundary.
 
 ## Peer ownership
 
