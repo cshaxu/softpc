@@ -508,13 +508,19 @@ endforeach()
 # Shared Product owns the one callback-safe teardown path.  The App hands it a
 # composed private machine but never recreates Emulator teardown locally.
 foreach(required_teardown IN ITEMS
-    "emulator_machine_shutdown" "emulator_presentation_destroy" "emulator_session_destroy"
+    "emulator_machine_shutdown" "emulator_session_destroy"
     "emulator_machine_destroy" "machine.bind" "machine.destroy")
     string(FIND "${shared_product_composition}" "${required_teardown}" teardown_index)
     if(teardown_index EQUAL -1)
         message(FATAL_ERROR "Shared Product is missing teardown step: ${required_teardown}")
     endif()
 endforeach()
+file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/session/session.c" session_source)
+if(shared_product_composition MATCHES "emulator_presentation_(create|destroy)" OR
+   NOT session_source MATCHES "emulator_presentation_create" OR
+   NOT session_source MATCHES "emulator_presentation_destroy")
+    message(FATAL_ERROR "Session must own Presentation construction and teardown")
+endif()
 if(shared_product_composition MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-tab|toggle-interface|KVM_TOGGLE_INTERFACE")
     message(FATAL_ERROR "Composition must not interpret commands, hotkeys or debugger policy")
 endif()

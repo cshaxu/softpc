@@ -104,9 +104,19 @@ export function checkBoundary(root, database) {
         if (search.seen.has(file) || !files.has(file)) return;
         search.seen.add(file);
         scanned.add(file);
-        const text = contents.get(file) ?? logicalSource(readFileSync(files.get(file), 'latin1'));
-        contents.set(file, text);
         const fail = detail => { throw Error('x86 boundary: ' + file + ' -> ' + detail); };
+        let text = contents.get(file);
+        if (text === undefined) {
+            text = logicalSource(readFileSync(files.get(file), 'latin1'));
+            if (/^src\/(emulator|x86-ibmpc)\//.test(file)) {
+                const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
+                if (/\b(?:lib_bool\s+(?:keep_mouse_capture_on_unfocus|full_screen)|kvm_window_content_policy\s+content_policy|kvm_session_selection\s+display)\s*;/.test(code))
+                    fail('embed kvm_session_options instead of copying its fields');
+                if (/\bemulator_session_bind_presentation\b/.test(code))
+                    fail('Session must construct Presentation');
+            }
+            contents.set(file, text);
+        }
         if (/^(src|test)\/(app-softpc|integration)\//.test(file) &&
             /\b(lib_console_write_text_frame|kvm_frame_exchange_publish)\b/.test(
                 text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' '))) fail('uncontrolled frame writer');

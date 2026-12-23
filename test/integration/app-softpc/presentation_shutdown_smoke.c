@@ -9,7 +9,11 @@
 #include <assert.h>
 #include "../../app-softpc/fixture_floppy_interface.h"
 
-struct emulator_presentation { emulator_presentation_options options; };
+struct emulator_presentation {
+    emulator_presentation_event_sink sink;
+    void *context;
+    kvm_publisher *publisher;
+};
 
 static emulator_presentation surface;
 static enum { NORMAL_EXIT, CONSOLE_ERROR, DELIVERY_ERROR, DESTROY_ERROR } scenario;
@@ -19,9 +23,11 @@ static lib_u32 reported;
 static lib_u32 generations;
 static lib_u32 states;
 
-lib_status emulator_presentation_create(const emulator_presentation_options *options, emulator_presentation **out_ui)
+lib_status emulator_presentation_create(const emulator_presentation_options *options,
+    emulator_presentation_event_sink sink, void *context, emulator_presentation **out_ui)
 {
-    surface.options = *options;
+    assert(options->publisher && sink && context);
+    surface = (emulator_presentation){ sink, context, options->publisher };
     *out_ui = &surface;
     return LIB_STATUS_OK;
 }
@@ -49,7 +55,7 @@ lib_status emulator_presentation_request_monitor_line(emulator_presentation *ui)
         event.value.delivery_failure.source_identity = 1u;
         event.value.delivery_failure.status = LIB_STATUS_IO_ERROR;
     }
-    assert(surface.options.event_sink(surface.options.event_context, &event));
+    assert(surface.sink(surface.context, &event));
     return LIB_STATUS_OK;
 }
 
@@ -111,7 +117,7 @@ lib_status emulator_presentation_produce_console_status(void *context, kvm_conso
 lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run_generation,
     lib_u32 *out_sequence, lib_bool *out_graphics)
 {
-    return kvm_publisher_read_presentation(ui->options.publisher, run_generation,
+    return kvm_publisher_read_presentation(ui->publisher, run_generation,
         out_sequence, out_graphics);
 }
 

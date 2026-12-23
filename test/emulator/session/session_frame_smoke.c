@@ -27,6 +27,16 @@ lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run,
 #include "emulator/session/session.c"
 #undef emulator_machine_run_generation
 
+lib_status emulator_presentation_create(const emulator_presentation_options *options,
+    emulator_presentation_event_sink sink, void *context, emulator_presentation **out)
+{
+    (void)options; (void)sink; (void)context; (void)out;
+    lib_test_assert(LIB_FALSE); /* Invalid session options must fail before UI creation. */
+    return LIB_STATUS_INTERNAL_ERROR;
+}
+lib_status emulator_presentation_destroy(emulator_presentation *ui)
+{ lib_test_assert(ui == LIB_NULL); return LIB_STATUS_OK; }
+
 kvm_session *emulator_presentation_kvm(const emulator_presentation *ui)
 { return (kvm_session *)ui; }
 

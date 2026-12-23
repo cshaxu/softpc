@@ -190,8 +190,8 @@ lib_status app_startup_compose_ui(const app_startup_config *config,
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_ui = (x86_ibmpc_product_ui_options){
         .console_control = config->console_control,
-        .display = config->initial_full_screen ? KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE,
-        .full_screen = config->initial_full_screen
+        .kvm.display = config->initial_full_screen ? KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE,
+        .kvm.full_screen = config->initial_full_screen
     };
     return LIB_STATUS_OK;
 }

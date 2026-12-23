@@ -62,10 +62,16 @@ composition, resources and its snapshot/media command extension. Shared
 `x86-ibmpc/product` owns X86 CLI/debug semantics and hotkey policy; it delegates
 neutral monitor, entity assembly, session execution and teardown to
 `emulator/product`. App passes an already composed
-private machine/driver lifetime and the two UI choices; shared X86
-does not parse configuration or see media, memory or model fields.
-At exit it synchronously shuts down the machine worker with callback targets
-still alive, then destroys presentation, session, command/debug, machine and VM in order.
+private machine/driver lifetime and UI configuration. Shared X86 supplies
+one configuration callback, embedding the KVM Session options in Session's
+presentation settings. It does not parse configuration or see media, memory
+or model fields. Product supplies the bound Machine, mapped initial state
+and publisher. Session queues this state before starting Presentation and
+owns it until teardown. Presentation binds the input sinks for both leaves.
+At exit Product stops the machine worker while callback targets are live.
+Session destroys Presentation before disposing its queue. Product then
+unbinds and releases the machine and its publisher. PC command storage
+remains alive until the shared product returns.
 Machine shutdown and destroy share one stop/join path; shutdown retains storage
 so referenced objects can be released safely before the machine itself.
 Presentation teardown stops the Broker and unbinds output before joining KVM

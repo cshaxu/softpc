@@ -860,3 +860,85 @@ P48 removes duplicate fields and owns both choices in the Session copy. The enum
 - Boundaries, direction and symmetry. No new files or Lib/KVM changes since 2b4ae243. PC composition passes display, full_screen, capture and scaling to Emulator, then KVM Session. No platform-specific logic. Import the ten shared directories together. NXVM products requesting fullscreen must supply KVM_SESSION_WINDOW and full_screen true together, retaining their capture and content policy. No peer build or edits.
 - Test ownership. Entry passes both fields. Presentation checks synchronous first event, source, generation and single destruction after failure. App covers both values, defaults, legacy display and bad flags. Isolated real product default, 0 and 1 passed in 4.535/4.414/4.542 s. Monitor first, DOS Console for default and 0. With 1 the first running Window filled the monitor. CAM sent, first CAF restored borders, CAF returned fullscreen, CAI to Console, ignored Console CAF, CAI back fullscreen, pause/resume retained fullscreen. No independent pointer release measurement in this probe.
 - Execution. Parallel preparation and separate KVM verification. Fresh ten-directory import 136/136 in 16.85 s. Global 20 checks, 203 units and 20 integrations passed. Configure/build/rebuild/publish/tests 1.578/6.038/1.833/1.230/34.743 s. Dec 22 2026 23:58:46, both published EXEs A580FF19CBC03895016F4C5AE3F0959A20B48ABAA8C30D5F5DEF32889FF085DE.
+
+## P51–P58 construction review
+
+Freeze 2039b46e. Cover each construction contract and its caller in Lib
+(Types, Base, PCM/MIDI, Storage, Console, Broker), KVM (Types, Base, both
+leaves and Session) and Emulator (Control, Machine, Session and Product).
+Review PC and App product consumers, read peer trees only. For each record
+a change with owner test, a retained boundary with reason or a deferred
+candidate with evidence and receiver. Require a second scan, no unassigned
+contract, standalone import, full delivery and eight quality checks.
+
+P51 review PCM and logical Console/Broker admission. P52 check KVM contracts.
+P53 measure registry sharing before changing ownership. P54 embed existing
+KVM options, P55 unify product configuration, P56 give Session a complete
+construction and teardown boundary. P57 guard the contract and P58 repeat
+the review. Preserve STOP ordering, generations, asynchronous teardown,
+independent input streams, coverage and user settings. No Machine executor
+rewrite or peer edit. Temporary work under build/p53 and build/s65 only.
+
+
+### Findings and second review
+
+- P51. PCM Win32 embeds the existing immutable format and keeps the native
+  alignment/range conversion. The stream test mutates the caller's options
+  after construction. Broker create and replace share target validation,
+  with invalid mode and unchanged binding checks. Keep Console output
+  rejection as public behavior. Types, Base, MIDI and Storage take scalar
+  inputs or perform real platform conversion. No new options type needed.
+- P52. KVM Base requires initialized storage addresses for its two initializers.
+  Retain optional registry and nullable ledger semantics used by input tests.
+  Window documents automatic capture on the fullscreen/unfrozen transition.
+  Console reuses component options. Keep both Types packages free of startup
+  policy. Keep KVM Session layout intact. Window titles and frozen state are
+  per creation, while display and fullscreen survive leaf replacement.
+- P53. Seven alternating x86 GCC -O3 isolated trials with the real matcher,
+  six IFMPDT registrations and two matchers. Value versus borrowed registry,
+  1,000,000 initializations median 70.038 vs 2.411 ms. One million make/break
+  pairs alternating ordinary and deferred keys produced 2,500,000 in both.
+  Medians 71.378 vs 67.891 ms, ranges 60.531–90.981 and 65.326–74.592 ms.
+  No reliable event throughput win. Session options stay 2360 bytes. Borrowing
+  from stable Session tables saves 1152 bytes per matcher but cannot cover
+  standalone leaves receiving temporary options. Keep owned matcher copies,
+  independent pressed state and deferred-entry lifetime. No second mode.
+- P54–P56. Embed the existing Session contract through PC and Presentation.
+  Product configures once, maps initial state and installs machine callbacks
+  only after Session creation. Session queues the initial fact before Broker
+  input, owns Presentation and destroys it before the queue. Control borrows
+  Broker. Machine still shuts down first. Preserve machine mapping and frame
+  notification semantics. Session tests cover synchronous first input,
+  enqueue failure, rollback and consumed cleanup errors. Product tests cover
+  live callback sinks, failed shutdown, unbind and destruction order.
+- P57. Repeat scans of src and test for old configure/bind names and copied
+  preference declarations found no remaining production copies in Emulator
+  or PC. Corpus checks scope PC to the public Session header without a direct
+  link. Repository checks reject the four original typed field declarations
+  and retired bind entry in outer shared code and verify teardown ownership.
+  These checks cover known spellings, not arbitrary semantic equivalents.
+- P58. The second pass removed an extra 1156-byte registry from Presentation
+  options, leaving the two independently supplied KVM input tables. Test
+  distinct registries, status callback removal and first-generation failure.
+  SoftPC sets both registries from one PC command provider. NXVM MyNES,
+  MyRaidenII and RunOS must merge their two callbacks into configure and
+  populate presentation.kvm including both leaf hotkeys. PC consumers use
+  ui.kvm. Do not carry callbacks into guest snapshots. Peer comparison only,
+  no peer build or modification. No Linux implementation added.
+
+Eight checks. No guest performance claim. Lexical C/H counts use one per
+function plus decisions, cases, conditional operators and logical AND/OR.
+Lib 6182 lines unchanged, CC 1209 to 1208. KVM 4865 unchanged, 1221 to 1219.
+Emulator 3640 to 3580, 867 to 852. Production peaks 20/26/33 unchanged.
+Three-package tests 17483 to 17478, CC 3607 to 3576, peak 49 to 47 after
+separating first-event failure. All production C/H including callers +103/−175,
+tests +192/−193. Existing file owners retained. No new thread or public
+forwarder. Matching callbacks, tests, manifests and package direction checked.
+Parallel investigation and one coordinated ABI delivery. A stale test counter
+and two obsolete integration fixture accesses failed compilation before
+correction. First full 243/243. Fresh independent final import 136/136 in
+27.57 s, including four desktop and one native audio case.
+Final global 20 checks, 203 unit and 20 integration tests passed.
+Configure/build/rebuild/publish/tests 1.857/7.691/1.983/1.433/35.678 s.
+Both releases Dec 23 2026 00:54:35, SHA-256
+14F73691C044F360A621F016893ECDCC190357ADD0C87DA9DBA39CBD1867F7CB.

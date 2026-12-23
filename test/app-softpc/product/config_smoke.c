@@ -65,7 +65,7 @@ int main(void)
     x86_ibmpc_product_ui_options ui;
     assert(config.console_control == 0);
     assert(app_startup_compose_ui(&config, &ui) == LIB_STATUS_OK);
-    assert(ui.display == KVM_SESSION_CONSOLE && !ui.full_screen && !ui.console_control);
+    assert(ui.kvm.display == KVM_SESSION_CONSOLE && !ui.kvm.full_screen && !ui.console_control);
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_READONLY);
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
     input = "hard_disk=\"disk#one;two.img\" # comment\n";
@@ -81,11 +81,11 @@ int main(void)
     input = "initial_full_screen=1\ndisplay=console\n";
     assert(app_load_startup_config(path, &config));
     assert(app_startup_compose_ui(&config, &ui) == LIB_STATUS_OK);
-    assert(ui.display == KVM_SESSION_WINDOW && ui.full_screen && ui.console_control);
+    assert(ui.kvm.display == KVM_SESSION_WINDOW && ui.kvm.full_screen && ui.console_control);
     input = "initial_full_screen=0\n";
     assert(app_load_startup_config(path, &config));
     assert(app_startup_compose_ui(&config, &ui) == LIB_STATUS_OK);
-    assert(ui.display == KVM_SESSION_CONSOLE && !ui.full_screen && ui.console_control);
+    assert(ui.kvm.display == KVM_SESSION_CONSOLE && !ui.kvm.full_screen && ui.console_control);
     input = "initial_full_screen=10";
     assert(!app_load_startup_config(path, &config));
     input = "initial_full_screen=2";
