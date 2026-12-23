@@ -208,3 +208,47 @@ runtime was added. The new header is the only added inventory member.
 
 Full run-26499-26030, 20 checks + 203 unit + 20 integration, 243/243.
 configure 2.368 s, build 4.007 s, rebuild 2.445 s, publish 1.785 s, tests 41.202 s.
+
+## P9 Platform contracts and final recheck
+
+Three repositories had the same direct project header sets in 21 native
+non-Types C/H files each. For each owner, constrain neutral headers to
+its provider contract and required lower services. Retain Types and
+same-platform private access under the existing component rules.
+Use the cached headers to derive service names for Audio, Console, Broker
+and Storage. Native focus is implemented directly. Preserve Base primitives
+and the existing private callback and field rules. No second source scanner.
+
+Before the change the new foreign contract probe was accepted. Both
+platforms now reject unrelated private headers, upward public dependencies,
+service calls, addresses and aliases. Legitimate native includes, comments
+and strings pass. Corrected an early matching rule that mistook callback
+return types for service names and grouped alternatives to fit CMake.
+The checks cover structural access and recognizable policy expressions.
+They cannot prove semantic equivalence of arbitrary rewritten algorithms.
+
+### Extension qualification
+
+- Performance. No changes to steady-state sample, device or digest loops.
+  Two slot initializations affect construction only. Native audio passed.
+  No guest performance claim.
+- Complexity. Lib production CC 1137 peak 17 unchanged, tests 1160 to 1161
+  peak 27. One shared test function feeds both host fixtures.
+- Ownership. Recounted 100 production package and 67 test package paths.
+  Only the shared Base fixture was added. No new production dependency.
+- Size. From 335fd83b production C/H +15/-9, tests +33/-14, verification
+  CMake +81/-2. No extra runtime state or forwarding implementation.
+- Direction. Existing edges precede provider narrowing. Opposite-platform
+  test references and unauthorized fixture consumers fail. No outer edit.
+- Coverage. Ten exported roots only, 136/136 in 19.36 s including desktop
+  and native audio. No Linux product build. Existing failure tests retained.
+- Execution. Three parallel read-only reviews and one serial writer.
+  Cached rebuilds, two verified publications per pass, no new test EXE.
+  Corrected path quoting and a generated whitespace error before delivery.
+- Symmetry. Rechecked declarations against definitions and doubles.
+  Identical empty slot semantics, documented ownership on close failure,
+  shared sync negative cases and two-provider architecture probes.
+  Remaining KVM and Emulator review scope stays with S67 and S68.
+
+Full run-27322-14884, 20 checks + 203 unit + 20 integration, 243/243.
+configure 1.954 s, build 2.402 s, rebuild 2.372 s, publish 1.727 s, tests 36.104 s.

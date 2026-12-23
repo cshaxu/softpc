@@ -1,3 +1,29 @@
+# Neutral headers each provider can include directly, beyond Types and
+# its own native headers. The component graph still checks every edge.
+set(provider_base base/clock_interface.h base/process_interface.h base/sha256_interface.h
+    base/text_interface.h base/input.h base/sync.h)
+set(provider_storage storage/file.h base/text_interface.h)
+set(provider_audio-midi audio/midi/output.h)
+set(provider_audio-pcm audio/pcm/stream.h)
+set(provider_console-broker console-broker/console_backend.h base/sync_interface.h)
+
+# Headers can expose service declarations transitively. Reject references
+# including aliases and address taking. Base provides platform primitives.
+set(service_api)
+foreach(contract IN LISTS library_headers)
+    if(contract MATCHES "^(audio|console|console-broker|storage)/.*_interface[.]h$")
+        shared_c_tokens(body "${library_body_${contract}}")
+        string(REGEX MATCHALL "(lib_(audio|console|storage)|console_broker)_[a-z0-9_]+[ \t\r\n]*[(]" signatures "${body}")
+        foreach(signature IN LISTS signatures)
+            string(REGEX MATCH "[a-z_0-9]+" name "${signature}")
+            list(APPEND service_api "${name}")
+        endforeach()
+    endif()
+endforeach()
+# Focus is a direct platform implementation, with no root-layer operation.
+list(REMOVE_ITEM service_api console_broker_request_focus)
+list(JOIN service_api "|" service_api)
+
 # Reuse the layout verifier's C tokens and component-relative paths.
 function(check_platform_owner path local_source code)
     if(path MATCHES "^audio/pcm/" AND NOT path STREQUAL "audio/pcm/stream.c" AND
@@ -30,6 +56,9 @@ function(check_platform_owner path local_source code)
         list(APPEND root_only "0[xX][fF]8([uU]?[^a-zA-Z0-9_]|$)|failure([^a-zA-Z0-9_]|$)")
     elseif(path MATCHES "^audio/pcm/")
         list(APPEND root_only "gains([^a-zA-Z0-9_]|$)|/[ \t\r\n]*65535")
+    endif()
+    if(service_api)
+        list(APPEND root_only "(${service_api})([^a-zA-Z0-9_]|$)")
     endif()
     list(JOIN root_only "|" policy)
     if(code MATCHES "(^|[^A-Za-z0-9_])(${policy})")

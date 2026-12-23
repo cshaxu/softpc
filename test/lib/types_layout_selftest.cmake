@@ -289,6 +289,26 @@ foreach(signature IN ITEMS "item_create(item **out_item, lib_size count)"
 endforeach()
 file(REMOVE "${contract}")
 
+set(service "${fixture}/console-broker/future_interface.h")
+file(WRITE "${service}" "lib_status console_broker_future(void);\n")
+foreach(host IN ITEMS win32 linux)
+    set(probe "${fixture}/console-broker/${host}/policy.h")
+    file(WRITE "${probe}" "#include \"lib/console-broker/console_backend.h\"\n"
+        "#include \"lib/console-broker/${host}/backend.h\"\n"
+        "/* console_broker_future() */\nconst char *s = \"console_broker_future\";\n")
+    check_layout("")
+    foreach(header IN ITEMS console-broker/state.h console-broker/future_interface.h base/clock_interface.h)
+        file(WRITE "${probe}" "#include \"lib/${header}\"\n")
+        check_layout("Unexpected platform contract")
+    endforeach()
+    foreach(use IN ITEMS "console_broker_future()" "&console_broker_future" "#define alias console_broker_future")
+        file(WRITE "${probe}" "${use}\n")
+        check_layout("Service policy in native provider")
+    endforeach()
+    file(REMOVE "${probe}")
+endforeach()
+file(REMOVE "${service}")
+
 foreach(host IN ITEMS win32 linux)
     set(probe "${fixture}/console-broker/${host}/policy.c")
     file(WRITE "${probe}" "cursor.bVisible = frame->cursor_visible;\n")

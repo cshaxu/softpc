@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S65 accepted and closed through P89. S66 through P8 delivered. Lib thaw limited to this work.
+T106 remains open. S65 accepted and closed through P89. S66 P1–P9 delivered. Shared components refrozen pending owner acceptance.
 
 ## M9 T106 S66 Packet
 
@@ -28,7 +28,7 @@ T106 remains open. S65 accepted and closed through P89. S66 through P8 delivered
 
 ## Current Technical Baseline
 
-[S66](../proposals/shared-quality.md) P6 pending acceptance, shared 136/136, full 243/243. Both x86 releases SHA-256 22c6e5454ec4e735925470cbf6d4b19efcb41e140e84716f8ea7b8b52b080c83.
+[S66](../proposals/shared-quality.md) P9 pending acceptance, shared 136/136, full 243/243. Both x86 releases SHA-256 41a25934d9b30d7f266e6089e156547db1ffbaa5c9acc9e59889af0cb9c22841.
 
 [S65](../history/M9-T106-S65-kvm-frontend.md) accepted through P89 (b1e72c7b), shared 136/136 and full 243/243.
 
