@@ -196,9 +196,7 @@ static void emulator_machine_service_state_read(emulator_machine *machine)
         LIB_MEMORY_ORDER_SEQ_CST) == 0;
     base_sync_mutex_unlock(machine->request_lock);
     if (begin) {
-        status = machine->driver.begin_state_read == LIB_NULL ? LIB_STATUS_UNSUPPORTED :
-            machine->driver.begin_state_read(machine->driver.context,
-                &machine->state_writer);
+        status = machine->driver.begin_state_read(machine->driver.context, &machine->state_writer);
         if (status != LIB_STATUS_OK) {
             machine->state_status = status;
             lib_atomic_i32_exchange_explicit(&machine->state_read_ready, 1,
@@ -207,7 +205,6 @@ static void emulator_machine_service_state_read(emulator_machine *machine)
     }
     if (lib_atomic_i32_load_explicit(&machine->state_read_ready,
             LIB_MEMORY_ORDER_SEQ_CST) == 0 &&
-        machine->driver.take_state_read_result != LIB_NULL &&
         machine->driver.take_state_read_result(machine->driver.context, &status)) {
         machine->state_status = status;
         lib_atomic_i32_exchange_explicit(&machine->state_read_ready, 1,
@@ -431,8 +428,7 @@ static void emulator_machine_service_state_write(emulator_machine *machine)
     lib_status status;
     if (!emulator_machine_take_request(machine, &machine->state_write_requested))
         return;
-    status = machine->driver.write_state == LIB_NULL ? LIB_STATUS_UNSUPPORTED :
-        machine->driver.write_state(machine->driver.context, &machine->state_reader);
+    status = machine->driver.write_state(machine->driver.context, &machine->state_reader);
     machine->state_status = status;
     if (status == LIB_STATUS_OK)
         (void)emulator_machine_begin_run(machine, EMULATOR_MACHINE_RESTORE);
@@ -555,6 +551,7 @@ lib_status emulator_machine_create(const emulator_machine_driver *driver,
         driver->request_wake == LIB_NULL ||
         driver->set_heartbeat == LIB_NULL || driver->set_executor_callback == LIB_NULL ||
         driver->deliver_input == LIB_NULL || driver->copy_frame == LIB_NULL ||
+        (driver->begin_state_read == LIB_NULL) != (driver->take_state_read_result == LIB_NULL) ||
         output.capture == LIB_NULL || output.invalidate == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     machine = lib_allocate_zero(1u, sizeof(*machine));
@@ -709,6 +706,7 @@ lib_status emulator_machine_read_state(emulator_machine *machine,
     lib_status status;
     if (machine == LIB_NULL || writer == LIB_NULL || writer->write == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
+    if (machine->driver.begin_state_read == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
     machine->state_writer = *writer;
     status = emulator_machine_submit_request(machine, &machine->state_read_requested,
             machine->state_event, (1u << EMULATOR_MACHINE_RUNNING) |
@@ -725,6 +723,7 @@ lib_status emulator_machine_write_state(emulator_machine *machine,
     lib_status status;
     if (machine == LIB_NULL || reader == LIB_NULL || reader->read == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
+    if (machine->driver.write_state == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
     machine->state_reader = *reader;
     status = emulator_machine_submit_request(machine, &machine->state_write_requested,
         machine->state_event, 1u << EMULATOR_MACHINE_STOPPED);

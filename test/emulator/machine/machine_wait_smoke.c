@@ -331,13 +331,33 @@ static lib_u32 media_calls;
 static lib_bool replace_media(void *context, const char *path, lib_storage_medium_mode mode)
 { (void)context; (void)path; (void)mode; ++media_calls; return LIB_TRUE; }
 
+static lib_status unexpected_write(void *context, const lib_u8 *bytes, lib_size count)
+{ (void)context; (void)bytes; (void)count; lib_test_assert(0); return LIB_STATUS_IO_ERROR; }
+static lib_status unexpected_read(void *context, lib_u8 *bytes, lib_size count)
+{ (void)context; (void)bytes; (void)count; lib_test_assert(0); return LIB_STATUS_IO_ERROR; }
+
 static void check_request_failures(void)
 {
     emulator_machine_driver driver = { .reset = reset, .run = run,
         .request_stop = stop, .request_wake = stop, .set_heartbeat = set_heartbeat,
         .set_executor_callback = callback, .deliver_input = input, .copy_frame = frame,
         .set_removable_media = replace_media };
+    driver.begin_state_read = begin_state_read;
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_INVALID_ARGUMENT && !active);
+    driver.begin_state_read = LIB_NULL;
+    driver.take_state_read_result = take_state_read_result;
+    lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_INVALID_ARGUMENT && !active);
+    driver.take_state_read_result = LIB_NULL;
     lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_write_state(active,
+        &(emulator_machine_state_reader){ .read = unexpected_read }) == LIB_STATUS_UNSUPPORTED);
+    lib_atomic_i32_store_explicit(&active->state, EMULATOR_MACHINE_RUNNING, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_test_assert(emulator_machine_read_state(active,
+        &(emulator_machine_state_writer){ .write = unexpected_write }) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(!active->state_reader.read && !active->state_writer.write);
+    lib_test_assert(!lib_atomic_i32_load_explicit(&active->pause_requested, LIB_MEMORY_ORDER_SEQ_CST));
+    lib_test_assert(base_sync_event_wait(active->command_event, 0u) == BASE_SYNC_WAIT_TIMED_OUT);
+    lib_atomic_i32_store_explicit(&active->state, EMULATOR_MACHINE_STOPPED, LIB_MEMORY_ORDER_SEQ_CST);
     lib_atomic_i32 *requests[] = { &active->debug_requested, &active->media_requested,
         &active->state_read_requested, &active->state_write_requested };
     base_sync_event *events[] = { active->debug_event, active->media_event,
@@ -447,10 +467,8 @@ static void check(base_sync_wait_result result, lib_u32 requested_action)
     driver.copy_frame = frame;
     driver.frame_published = unexpected_publication;
     driver.take_debug_stop = take_debug_stop;
-    if (action == 6u) {
-        driver.begin_state_read = begin_state_read;
-        driver.take_state_read_result = take_state_read_result;
-    }
+    driver.begin_state_read = begin_state_read;
+    driver.take_state_read_result = take_state_read_result;
     lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
     if (action == 5u)
         lib_test_assert(base_sync_task_create(completed_task, LIB_NULL, &active->worker) == LIB_STATUS_OK);

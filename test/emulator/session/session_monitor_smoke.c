@@ -191,29 +191,58 @@ static void runtime(void *p, emulator_session_machine_state a,
     lib_memory_copy(out->prompt, "> ", 3u);
 }
 
+static lib_bool product_hotkey(void *context, emulator_session_machine_state state,
+    const lib_u8 *identifier, emulator_session_command_result *out)
+{
+    (void)context; (void)state; (void)out;
+    lib_test_assert(lib_text_compare((const char *)identifier, "product") == 0);
+    return LIB_FALSE;
+}
+
+static void check_required_callbacks(const emulator_session_options *options)
+{
+    emulator_session *session = LIB_NULL;
+    lib_test_assert(emulator_session_create(options, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_session_create(LIB_NULL, &session)
+        == LIB_STATUS_INVALID_ARGUMENT && session == LIB_NULL);
+    for (lib_u32 missing = 0u; missing < 5u; ++missing) {
+        emulator_session_options invalid = *options;
+        switch (missing) {
+        case 0u: invalid.machine = LIB_NULL; break;
+        case 1u: invalid.command.open = LIB_NULL; break;
+        case 2u: invalid.command.submit_line = LIB_NULL; break;
+        case 3u: invalid.command.reject_line = LIB_NULL; break;
+        default: invalid.command.note_runtime = LIB_NULL; break;
+        }
+        lib_test_assert(emulator_session_create(&invalid, &session)
+            == LIB_STATUS_INVALID_ARGUMENT && session == LIB_NULL);
+    }
+}
+
 static void public_session_contract(void)
 {
     emulator_session_options options = {
         .initial_state = EMULATOR_SESSION_MACHINE_STOPPED,
         .console_control = LIB_TRUE,
         .machine = (emulator_machine *)&options,
-        .command = { .open = opened, .submit_line = submitted, .note_runtime = runtime }
+        .command = { .open = opened, .reject_line = rejected, .submit_line = submitted, .note_runtime = runtime }
     };
     emulator_session *session = LIB_NULL;
-    lib_test_assert(emulator_session_create(&options, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_session_create(LIB_NULL, &session)
-        == LIB_STATUS_INVALID_ARGUMENT && session == LIB_NULL);
-    for (lib_u32 missing = 0u; missing < 4u; ++missing) {
-        emulator_session_options invalid = options;
-        switch (missing) {
-        case 0u: invalid.machine = LIB_NULL; break;
-        case 1u: invalid.command.open = LIB_NULL; break;
-        case 2u: invalid.command.submit_line = LIB_NULL; break;
-        default: invalid.command.note_runtime = LIB_NULL; break;
-        }
-        lib_test_assert(emulator_session_create(&invalid, &session)
-            == LIB_STATUS_INVALID_ARGUMENT && session == LIB_NULL);
-    }
+    check_required_callbacks(&options);
+    const kvm_hotkey_registration binding = { .key = 'P', .identifier = "product" };
+    kvm_hotkey_registry *console = &options.presentation.kvm.console.hotkeys;
+    kvm_hotkey_registry *window = &options.presentation.kvm.window.component.hotkeys;
+    console->count = KVM_HOTKEY_CAPACITY + 1u;
+    lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_INVALID_ARGUMENT && !session);
+    *console = (kvm_hotkey_registry){ .entries = { binding }, .count = 1u };
+    lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_INVALID_ARGUMENT && !session);
+    *window = *console;
+    *console = (kvm_hotkey_registry){ .entries = {
+        { .key = 'I', .identifier = KVM_TOGGLE_INTERFACE },
+        { .key = 'F', .identifier = KVM_TOGGLE_FULLSCREEN },
+        { .key = 'M', .identifier = KVM_RELEASE_MOUSE } }, .count = 3u };
+    lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_INVALID_ARGUMENT && !session);
+    *window = *console;
     fail_session_allocation = LIB_TRUE;
     lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_NO_MEMORY && session == LIB_NULL);
     fail_session_allocation = LIB_FALSE;
@@ -233,6 +262,8 @@ static void public_session_contract(void)
     lib_test_assert(session_allocations == session_releases + 1u && session->machine == options.machine &&
         session->ui == (emulator_presentation *)session);
     lib_test_assert(session->state.selection == kvm_session_get_selection(emulator_presentation_kvm(session->ui)));
+    const kvm_input_event hotkey = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = "product" };
+    lib_test_assert(emulator_session_handle_kvm_input(session, &hotkey));
     lib_test_assert(!emulator_session_run(LIB_NULL));
 
     emulator_presentation_event input = { .run_generation = 1u };
@@ -334,7 +365,10 @@ static void public_session_contract(void)
     }
     lib_test_assert(emulator_session_destroy(session) == LIB_STATUS_OK);
     lib_test_assert(ui_destroys == 1u);
+    window->entries[0] = binding;
+    options.command.handle_hotkey = product_hotkey;
     lib_test_assert(emulator_session_create(&options, &session) == LIB_STATUS_OK);
+    lib_test_assert(!emulator_session_handle_kvm_input(session, &hotkey));
     ui_destroy_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(emulator_session_destroy(session) == LIB_STATUS_IO_ERROR);
     lib_test_assert(ui_destroys == 2u && ui_creates == 3u);
@@ -376,6 +410,13 @@ static void check_window_close(emulator_session *session)
     session->command.handle_window_close = LIB_NULL;
     emulator_session_command_result result = {0};
     emulator_session_complete_runtime(session, EMULATOR_SESSION_MACHINE_PAUSED, &result);
+    session->command.context = &calls;
+    session->command.handle_window_close = close_request;
+    session->state.window_suppressed = LIB_FALSE;
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(session->state.window_suppressed && calls == 2 && !session->pending_request);
+    session->command.context = LIB_NULL;
+    session->command.handle_window_close = LIB_NULL;
     emulator_session_state_note_runtime(&session->state, EMULATOR_SESSION_MACHINE_RUNNING);
     lib_test_assert(!session->state.window_suppressed && !session->pending_request);
 }

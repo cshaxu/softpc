@@ -104,3 +104,52 @@ profiles, desktop and native audio. No test edits or exclusions on retry.
 Configure 1.894 s, cached build 2.977 s, rebuild 2.623 s,
 dual publication 1.774 s, tests 24.958 s. Both published files match
 008f55476d7cfff39fa869cffcd3f742a0c21cb6ecd98d4bd34c6587f9406444. INIs preserved.
+
+## S68 P7-P11 callback contracts
+
+Baseline 334b990d. Review the driver, command provider and composition
+callbacks in src/emulator and their registrations in SoftPC and the two
+read-only peers. Search begin_state_read, take_state_read_result, write_state,
+reject_line, handle_hotkey, handle_window_close and map_state. Require a
+positive and negative owner test for each tightened contract.
+
+- P7. Reject either half of the read protocol at creation. Reads and writes
+  independently return UNSUPPORTED before stream borrow or executor wake
+  when absent. Keep debug cancellation and publication as optional notices.
+  SoftPC and MyNES register both read hooks. A scripted pending read on
+  the old worker set pause_requested even with UNSUPPORTED. The incomplete
+  pair could leave completion pending by inspection. No live hang claimed.
+- P8. Require open, reject_line, submit_line and note_runtime on creation.
+  When handle_hotkey is absent, check both registries once against the
+  three public KVM control IDs. No product binding is allowed then.
+  KVM retains dispatch. Unbound events and optional viewport notifications
+  have no product action. Keep Monitor command diagnostics and optional
+  preflight in Monitor. No new policy in Control, KVM or Lib.
+- P9. Retain the documented close exception. With a registered handler,
+  non-running or pending close suppresses the window without product work.
+  Check paused, pending, absent, NONE and PAUSE.
+- P10. Require map_state before ownership transfer. Test context and a
+  distinct mapped completion, and all six SoftPC mappings in the real
+  shutdown integration fixture. STARTING maps to INIT, currently unpublished.
+  The callback precedes state_context. Recompile importers and use named
+  fields. MyNES supplies its mapper. NXVM PC products need a shared product
+  mapper, RunOS and MyRaidenII need explicit registrations. No NTVDM64
+  Product entry found. No peer changes or cross-repository dependencies.
+- P11. Three isolated baseline negatives failed as intended (pause flag,
+  missing reject_line and missing mapper). Existing test targets enforce
+  the new contracts. Independent five-directory Release export passed
+  24/24 in 5.19 s and again in 3.01 s after strengthening the mapper
+  assertion and separating construction checks. No new test process.
+
+Changed C/H against 334b990d, git diff --numstat. Seven production paths
++52/-35 and four test paths +104/-18. Same lexical decision metric on
+changed files, production 439 to 444, peak 29 unchanged, tests 464 to
+481, peak 44 to 41. The extra decisions check callback registration
+at construction. No extra execution loop, persistent field or dependency.
+The registry scan is skipped by SoftPC with its registered handler.
+No guest speed claim. Parallel ownership review with two combined
+qualifications. Both passed 20 gates, 118 unit and 15 integration tests
+including desktop, native audio and both CPU profiles. Reused unchanged
+Lib and KVM. Run-13745-6565 tested in 24.719 s. Final run-14052-1107
+configured in 1.638 s, built in 2.326 s and 2.123 s, verified both
+publications in 1.856 s and preserved both INIs. Tests took 24.401 s.

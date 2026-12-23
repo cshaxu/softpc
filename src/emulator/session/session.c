@@ -215,8 +215,7 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
     if (event->type == KVM_EVENT_HOTKEY) {
         lib_bool handled;
         if (kvm_session_handle_hotkey(emulator_presentation_kvm(session->ui), event, &handled) != LIB_STATUS_OK) return LIB_FALSE;
-        if (handled) return LIB_TRUE;
-        if (session->command.handle_hotkey == LIB_NULL) return LIB_FALSE;
+        if (handled || !session->command.handle_hotkey) return LIB_TRUE;
         emulator_session_clear_result(&result);
         if (!session->command.handle_hotkey(session->command.context, state,
                 event->data.hotkey.identifier, &result)) return LIB_FALSE;
@@ -291,6 +290,18 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
     return emulator_session_present_completed(session, event);
 }
 
+static lib_bool emulator_session_kvm_only(const kvm_hotkey_registry *registry)
+{
+    if (registry->count > KVM_HOTKEY_CAPACITY) return LIB_FALSE;
+    for (lib_u32 i = 0; i < registry->count; ++i) {
+        const char *id = (const char *)registry->entries[i].identifier;
+        if (lib_text_compare(id, KVM_TOGGLE_INTERFACE) != 0 &&
+            lib_text_compare(id, KVM_TOGGLE_FULLSCREEN) != 0 &&
+            lib_text_compare(id, KVM_RELEASE_MOUSE) != 0) return LIB_FALSE;
+    }
+    return LIB_TRUE;
+}
+
 lib_status emulator_session_create(const emulator_session_options *options,
     emulator_session **out_session)
 {
@@ -298,8 +309,12 @@ lib_status emulator_session_create(const emulator_session_options *options,
     if (out_session == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_session = LIB_NULL;
     if (options == LIB_NULL || options->machine == LIB_NULL ||
-        options->command.open == LIB_NULL ||
+        options->command.open == LIB_NULL || options->command.reject_line == LIB_NULL ||
         options->command.submit_line == LIB_NULL || options->command.note_runtime == LIB_NULL)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    if (!options->command.handle_hotkey &&
+        (!emulator_session_kvm_only(&options->presentation.kvm.console.hotkeys) ||
+         !emulator_session_kvm_only(&options->presentation.kvm.window.component.hotkeys)))
         return LIB_STATUS_INVALID_ARGUMENT;
     session = lib_allocate_zero(1u, sizeof(*session));
     if (session == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -413,7 +428,6 @@ lib_bool emulator_session_run(emulator_session *session)
             session->pending_line = LIB_FALSE;
             emulator_session_clear_result(&result);
             if (event.monitor_line_rejected) {
-                if (session->command.reject_line == LIB_NULL) return LIB_FALSE;
                 session->command.reject_line(session->command.context, &result);
             } else {
                 lib_console_line *line = &event.value.line;

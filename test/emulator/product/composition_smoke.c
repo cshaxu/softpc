@@ -35,6 +35,7 @@ typedef struct composition_fixture {
     lib_status session_destroy_status;
     lib_status machine_destroy_status;
     emulator_machine_state initial_state;
+    lib_u32 mapped;
 } composition_fixture;
 
 static composition_fixture fixture;
@@ -116,8 +117,19 @@ static lib_status bind(void *opaque, emulator_machine *emulator)
     return LIB_STATUS_OK;
 }
 
+static emulator_session_machine_state map_state(void *context, emulator_machine_state state)
+{
+    lib_test_assert(context == &fixture && fixture.machine.bound);
+    ++fixture.mapped;
+    if (state == EMULATOR_MACHINE_STOPPED) return EMULATOR_SESSION_MACHINE_STOPPED;
+    lib_test_assert(state == EMULATOR_MACHINE_PAUSED);
+    /* A distinct result proves the product mapping reaches Session. */
+    return EMULATOR_SESSION_MACHINE_RESET_COMPLETED;
+}
+
 static const emulator_product_machine composition_machine = {
-    .machine = &fixture.machine, .bind = bind, .destroy = destroy
+    .machine = &fixture.machine, .bind = bind, .destroy = destroy,
+    .map_state = map_state, .state_context = &fixture
 };
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,
@@ -196,7 +208,7 @@ lib_bool emulator_session_enqueue_runtime_completed(emulator_session *session,
     emulator_session_machine_state state, lib_u32 generation)
 {
     lib_test_assert(session == &fixture.session && session->live);
-    lib_test_assert(state == EMULATOR_SESSION_MACHINE_PAUSED && generation == 17u);
+    lib_test_assert(state == EMULATOR_SESSION_MACHINE_RESET_COMPLETED && generation == 17u);
     return LIB_TRUE;
 }
 
@@ -367,7 +379,7 @@ static lib_status composition_configure(void *context,
 
 static lib_i32 composition_run_formats_app_opening(void)
 {
-    const emulator_product_definition definition = {
+    emulator_product_definition definition = {
         .banner = "Fixture Emulator\nCopyright (C) 2026 Fixture.",
         .build_timestamp = "Jan  1 2026 12:34:56",
         .machine = composition_machine,
@@ -377,7 +389,10 @@ static lib_i32 composition_run_formats_app_opening(void)
 
     composition_fixture_reset(COMPOSITION_FAILURE_NONE);
     opening[0] = '\0';
-    if (emulator_product_run(&definition) != 0 || !composition_fixture_clean())
+    definition.machine.map_state = LIB_NULL;
+    lib_test_assert(emulator_product_run(&definition) != 0 && !opening[0] && fixture.machine.live);
+    definition.machine.map_state = map_state;
+    if (emulator_product_run(&definition) != 0 || fixture.mapped != 2u || !composition_fixture_clean())
         return 0;
     return lib_text_compare(opening,
         "Fixture Emulator\nCopyright (C) 2026 Fixture.\n\nBuilt on Jan  1 2026 12:34:56\n\n") == 0;
