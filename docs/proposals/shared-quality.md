@@ -299,3 +299,30 @@ RunOS power acknowledgement needs independent peer testing. Rebuild all consumer
 
 Full run-30153-27641, from Emulator, 20 checks + 118 unit + 15 integration, 153/153.
 configure 1.71 s, build 5.53 s, rebuild 2.368 s, publish 1.721 s, tests 24.854 s.
+
+## S66 P11 Console output contract
+
+Owner approved the pending Lib changes and both fixture corrections against
+9981938a. Shared roots affected are src/lib, test/lib and test/emulator.
+
+- Performance. Identical valid write path, conversions, locks and native
+  calls. Only two status constants changed. No throughput claim or benchmark.
+- Complexity. Lexical per-function base plus if, for, while, case, ternary
+  and logical operators in touched C files. Production 193 unchanged
+  (peak 16), tests 440 to 434 (peak 47 to 46, Presentation main).
+- Ownership. Console handles absent sinks. Broker validates generations
+  under its output lock. No new file, adapter or fallback.
+- Size. Git numstat against P10, production C +2/-2, header comments
+  +4/-3, test C +31/-27. Removed a test forwarding function.
+- Direction. Control forwards the status. Session buffers pending output
+  until Monitor is current. No new includes or ABI change.
+- Coverage. Empty and invalid input, detach, frame-only, blocking replacement,
+  stale writes with preserved extent, actual host failure simulation and
+  inactive Monitor rejection. Presentation checks content outside its double.
+- Efficiency. Single full cached run-32295-707. Configure 2.638 s, build
+  24.705 s, rebuild 2.754 s, publish 1.932 s, tests 60.140 s.
+  20 checks, 203 unit and 20 integration passed including both CPUs,
+  desktop and native audio. No retries.
+- Symmetry. Stream and frame report unavailable bindings consistently.
+  Both Broker doubles use the shared binding predicate. Empty streams
+  need no sink. NXVM read only, no peer execution or Linux build.

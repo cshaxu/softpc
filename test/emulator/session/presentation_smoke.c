@@ -12,7 +12,7 @@ static lib_u32 unfreezes, freezes, console_frames, window_frames;
 static lib_u32 received, received_run;
 static lib_status publish_status = LIB_STATUS_OK;
 static lib_status control_status = LIB_STATUS_OK;
-static lib_size monitor_bytes;
+static const char *monitor_text;
 static lib_console_event_sink monitor_sink;
 static void *monitor_context;
 static lib_bool capture_event;
@@ -43,12 +43,6 @@ static void bind_monitor_sink(lib_console *console, lib_console_event_sink sink,
 }
 static void release_monitor(lib_console *console)
 { if (console != LIB_NULL) ++released_monitors; lib_console_release(console); }
-static lib_status write_monitor(lib_console *console, const char *text, lib_size count)
-{
-    monitor_bytes = count;
-    return control_status != LIB_STATUS_OK ? control_status :
-        lib_console_write_text(console, text, count);
-}
 static void counted_release(void *memory)
 {
     if (memory == tracked_ui) ++released_ui;
@@ -73,8 +67,6 @@ void emulator_control_dispose(emulator_control *control)
     bind_monitor_sink(control->monitor, LIB_NULL, LIB_NULL);
     release_monitor(control->monitor);
 }
-lib_status emulator_control_write(emulator_control *control, const char *text)
-{ return write_monitor(control->monitor, text, lib_text_length(text)); }
 lib_status emulator_control_request_line(emulator_control *control)
 { return console_broker_request_cooked_line(control->broker, control->monitor); }
 lib_status emulator_control_cancel_line(emulator_control *control, lib_bool *completed)
@@ -90,6 +82,14 @@ struct console_broker { lib_console *current; };
 static struct kvm_window window_fake;
 static struct kvm_console console_fake;
 static struct console_broker broker_fake;
+
+lib_status emulator_control_write(emulator_control *control, const char *text)
+{
+    lib_test_assert(control->monitor != LIB_NULL);
+    if (control->broker->current != control->monitor) return LIB_STATUS_INVALID_STATE;
+    monitor_text = text;
+    return control_status;
+}
 
 lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out)
 {
@@ -405,7 +405,8 @@ int main(void)
     lib_test_assert(kvm_session_handle_hotkey(ui->kvm, &release, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(emulator_presentation_write_monitor(LIB_NULL, "hello") == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(emulator_presentation_write_monitor(ui, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_presentation_write_monitor(ui, "hello") == LIB_STATUS_OK && monitor_bytes == 5u);
+    lib_test_assert(emulator_presentation_write_monitor(ui, "hello") == LIB_STATUS_OK);
+    lib_test_assert(lib_text_compare(monitor_text, "hello") == 0);
     lib_test_assert(emulator_presentation_request_monitor_line(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(emulator_presentation_cancel_monitor_line(LIB_NULL, &line_completed) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(emulator_presentation_request_monitor_line(ui) == LIB_STATUS_OK);
@@ -447,6 +448,8 @@ int main(void)
     lib_test_assert(window_frames == 1u);
     lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_BIND_VM_CONSOLE,
         EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
+    lib_test_assert(emulator_presentation_write_monitor(ui, "inactive") == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(lib_text_compare(monitor_text, "hello") == 0);
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(console_frames == 1u);
     lib_test_assert(window_frames == 1u);
