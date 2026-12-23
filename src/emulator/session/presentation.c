@@ -50,7 +50,6 @@ static lib_bool emulator_presentation_input(void *opaque, const kvm_input_event 
     emulator_presentation_input_context *context = (emulator_presentation_input_context *)opaque;
     emulator_presentation *ui = context->ui;
     emulator_presentation_event event = { 0 };
-    if (input == LIB_NULL) return LIB_FALSE;
     event.from_console = context->vm_console;
     event.kind = EMULATOR_PRESENTATION_EVENT_KVM_INPUT;
     event.run_generation = lib_atomic_u32_load_explicit(
@@ -63,7 +62,6 @@ static void emulator_presentation_monitor_receive(void *opaque, const lib_consol
 {
     emulator_presentation *ui = (emulator_presentation *)opaque;
     emulator_presentation_event event = { 0 };
-    if (source == LIB_NULL) return;
     if (source->kind == LIB_CONSOLE_EVENT_IO_FAILURE) {
         event.kind = EMULATOR_PRESENTATION_EVENT_CONSOLE_FAILED;
         (void)emulator_presentation_emit(ui, &event);

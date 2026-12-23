@@ -37,7 +37,7 @@ one configuration callback. Embed the KVM Session options in presentation.kvm
 including each input registry. Leave callback binding to Presentation. Session owns presentation actions and the shared Broker. Its FIFO orders
 mouse admission with Window creation and retirement. A source handoff
 releases any held drag. Keyboard and hotkeys remain available on both leaves.
-KVM starts with Console selected. Session offers queued hotkeys to KVM
+KVM starts with the configured selection, defaulting to Console. Session offers queued hotkeys to KVM
 before product dispatch. KVM handles `KVM_TOGGLE_INTERFACE`,
 `KVM_TOGGLE_FULLSCREEN` and `KVM_RELEASE_MOUSE`.
 Only the current Window can request fullscreen. A new Window receives the

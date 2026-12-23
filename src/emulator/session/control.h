@@ -4,7 +4,7 @@
 #include "lib/base/sync_interface.h"
 #include "lib/console/console_interface.h"
 #include "kvm/types/event_interface.h"
-#include "emulator/session/session_interface.h"
+#include "emulator/session/presentation_interface.h"
 
 typedef enum emulator_session_event_kind {
     EMULATOR_SESSION_EVENT_KVM_INPUT,
@@ -22,11 +22,6 @@ typedef enum emulator_session_event_kind {
     EMULATOR_SESSION_EVENT_CONSOLE_FAILED
 } emulator_session_event_kind;
 
-typedef enum emulator_session_component_kind {
-    EMULATOR_SESSION_EVENT_COMPONENT_WINDOW,
-    EMULATOR_SESSION_EVENT_COMPONENT_VM_CONSOLE
-} emulator_session_component_kind;
-
 typedef struct emulator_session_event {
     emulator_session_event_kind kind;
     /* Zero is monitor/local input.  KVM producers stamp the currently active
@@ -37,7 +32,7 @@ typedef struct emulator_session_event {
         kvm_input_event kvm;
         lib_console_line line;
         emulator_session_machine_state runtime_state;
-        struct { emulator_session_component_kind component; lib_bool exists; } component;
+        struct { emulator_presentation_component component; lib_bool exists; } component;
         lib_bool broker_vm_console_current;
         struct { lib_u64 source_identity; lib_status status; } delivery_failure;
         lib_status queue_delivery_status;
@@ -74,7 +69,7 @@ lib_bool emulator_session_queue_push_runtime_completed(emulator_session_queue *q
 lib_bool emulator_session_queue_push_frame_completed(emulator_session_queue *queue,
     lib_u32 run_generation);
 lib_bool emulator_session_queue_push_component_completed(emulator_session_queue *queue,
-    emulator_session_component_kind component, lib_bool exists, lib_u32 run_generation);
+    emulator_presentation_component component, lib_bool exists, lib_u32 run_generation);
 lib_bool emulator_session_queue_push_broker_completed(emulator_session_queue *queue,
     lib_bool vm_console_current, lib_u32 run_generation);
 lib_bool emulator_session_queue_push_kvm_delivery_failed(emulator_session_queue *queue,

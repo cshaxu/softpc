@@ -65,7 +65,7 @@ static lib_status emulator_session_queue_push(emulator_session_queue *queue,
     if (base_sync_event_signal(queue->available) == LIB_STATUS_OK) {
         queue->events[(queue->first + queue->count) % queue->capacity] = *event;
         if (event->kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED &&
-            event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW)
+            event->value.component.component == EMULATOR_PRESENTATION_COMPONENT_WINDOW)
             queue->window_live = event->value.component.exists;
         ++queue->count;
         status = LIB_STATUS_OK;
@@ -147,7 +147,7 @@ lib_bool emulator_session_queue_push_frame_completed(emulator_session_queue *que
 }
 
 lib_bool emulator_session_queue_push_component_completed(emulator_session_queue *queue,
-    emulator_session_component_kind component, lib_bool exists, lib_u32 run_generation)
+    emulator_presentation_component component, lib_bool exists, lib_u32 run_generation)
 {
     emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED, .run_generation = run_generation };
     event.value.component.component = component;

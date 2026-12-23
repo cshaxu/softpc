@@ -119,7 +119,9 @@ lib_status emulator_presentation_request_monitor_line(emulator_presentation *ui)
     (void)ui; ++requests;
     if (exit_on_request) {
         lib_console_line line = {0};
-        lib_memory_copy(line.text, "exit", 5); line.length = 4;
+        /* Only the declared bytes belong to the command. */
+        lib_memory_copy(line.text, "exit!", 5u);
+        line.length = 4u;
         lib_test_assert(emulator_session_queue_push_monitor_line(&active->queue, &line, 0));
     }
     return fail_request ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
@@ -272,8 +274,7 @@ static void public_session_contract(void)
         lib_test_assert(emulator_session_queue_take(&session->queue, &taken, 0u));
         lib_test_assert(taken.kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED &&
             taken.run_generation == 7u && taken.value.component.exists &&
-            taken.value.component.component == (component == 0u ?
-                EMULATOR_SESSION_EVENT_COMPONENT_WINDOW : EMULATOR_SESSION_EVENT_COMPONENT_VM_CONSOLE));
+            taken.value.component.component == input.value.component.component);
     }
     input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_BROKER_COMPLETED, .run_generation = 8u };
     input.value.broker_vm_console_current = LIB_TRUE;
@@ -305,6 +306,11 @@ static void public_session_contract(void)
         taken.run_generation == 11u);
 
     active = session;
+    input = (emulator_presentation_event){ .kind = EMULATOR_PRESENTATION_EVENT_MONITOR_LINE };
+    input.value.line.length = sizeof(input.value.line.text);
+    lib_test_assert(emulator_session_enqueue_presentation_event(session, &input));
+    lib_test_assert(!emulator_session_run(session) && waits == 1u);
+    waits = 0u;
     exit_on_request = LIB_TRUE;
     opened_request = EMULATOR_SESSION_REQUEST_NONE;
     lib_test_assert(emulator_session_run(session) && commands == 0u && waits == 1u);
@@ -477,6 +483,17 @@ int main(void)
     lib_test_assert(emulator_session_arm_if_ready(&s) && requests == 2 && prompts == 2);
     lib_test_assert(lib_text_find_substring(output, "notice\r\n> ") != LIB_NULL);
     collect = LIB_FALSE;
+
+    /* A completed reader still owns its queued line. Cancellation failure
+     * must leave both the pending reader and delayed output intact. */
+    lib_memory_copy(s.pending_monitor_text, "pending", 8u);
+    fail_cancel = LIB_TRUE;
+    lib_test_assert(!emulator_session_arm_if_ready(&s) && s.pending_line && s.pending_monitor_text[0]);
+    fail_cancel = LIB_FALSE;
+    completed = LIB_TRUE;
+    lib_test_assert(emulator_session_arm_if_ready(&s) && s.pending_line && !s.pending_monitor_text[0]);
+    lib_test_assert(cancellations == 3u && requests == 2u);
+    completed = LIB_FALSE;
 
     /* Raw Console receives no monitor text. Session keeps the copied text and
      * releases it only after the broker confirms Monitor ownership again. */

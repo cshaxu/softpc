@@ -3,7 +3,7 @@
 ## Scope and order
 
 The owner inserted three passes before the former post-split reviews.
-S66 is closed. S67 is admitted. S68 awaits separate admission. Retain the
+S66 and S67 are closed. S68 is admitted. Retain the
 independent Me investigation in Queue. No NT console viewport policy.
 
 | Part | S66 Lib | S67 KVM | S68 Emulator |
@@ -20,186 +20,87 @@ S70 Machine, S71 Session, S72 x86-ibmpc, S73 x86-debug, S74 App SoftPC.
 Reassess overlap after S68 before admission. The first three scheduled
 reviews concern behavior and design beyond the horizontal audits.
 
-## S67 audit ledger
+## S68 coverage ledger
 
-Baseline 8e49b485. Enumerate git ls-files src/kvm test/kvm (65 + 44).
-Review each file against the six rows above where applicable. Group by
-Types, Base, Window, Console, Session and package support. Retain justified
-boundaries, correct verified duplication and cover each behavior at its
-owner. Finish when each group has a disposition, manifests match and
-layered full qualification passes. Peer consumers are read-only.
+At f24801f8 enumerate git ls-files src/emulator test/emulator. Inspect
+all 30 source and 24 test paths by owner (Machine, Control, Session,
+Product and package support) against P1 through P6. Record changes or
+retention reasons, callers and checks. No changes to other packages.
+Finish with exact manifests, standalone validation, full delivery from
+Emulator, eight-area review and remote verification.
 
-## S67 disposition and eight-area review
+## S68 P1-P6 review
 
-One qualified tree for six linked passes. Inventory by src/test files
-is Types 2/0, Base 19/9, Console 7/6, Window 27/12, Session 3/1,
-package support 7/16 including five integration and four fixture files.
-Types remains data only, exercised by both leaves and Base.
+Coverage by source/test paths: Machine 5/4, Control 3/1, Session 10/10,
+Product 6/5 and package support 6/4. Use git ls-files and git diff
+--numstat against f24801f8. Searched native aliases, include edges,
+state transitions, callback registrations, generation reads, line and
+frame buffers, error returns and all immediate callers. Compared the PC
+entry and command provider, NXVM RunOS, MyNES and MyRaidenII, and
+searched NTVDM64 for Product entry use. No peer builds or edits.
 
-- P1. Window worker owns fractional motion and absolute anchor. Focus
-  loss and capture retirement reset both. Win32 reads raw packets and
-  invalidates the baseline on clip, device and coordinate changes.
-  Both platform negative fixtures reject direct motion member access.
-- P2. Session clears each delivery sequence on leaf destruction. Retain
-  independent input contracts. Full Window options include transient
-  title and frozen state that must not survive in preferences.
-- P3. Preserve the Console option alias used by the Emulator double.
-  It already reuses Base directly. Corrected stale unbound output docs.
-- P4. Checked matcher, mailbox take/finish, callback registration and
-  Session calls with rg. Only successful takes consume previous and
-  finish. Close retains the exchange through join. Callback registration
-  guarantees context and event. Keep stopping, failure and ACK checks.
-- P5. Base checks repeat storage and accepted frames across close.
-  Console checks decoder state after stop. Session recreates Console
-  without repeating Window delivery. Keep capture, damage and retirement
-  in existing fixtures with their native resources and process isolation.
-- P6. Positive inputs, limiting-axis comparison and ceiling guarantee
-  positive dimensions. Exercise both extreme UINT32_MAX ratios. Keep
-  distinct native message returns and default raw cleanup, plus frame
-  success and rollback with exactly one finish.
+- P1. No provider belongs in Emulator. Old scanner accepted Types OS
+  and test headers, Win32 and Linux aliases in production, plus OS and
+  both leaf frame headers in Monitor tests. Seven isolated probes went
+  from acceptance to rejection. Normalize relative roots. Check real
+  provider names after line splicing and literal/comment removal.
+- P2. Keep nested owner options and lifetime order. Machine handles
+  execution, KVM handles selection, Control owns cooked I/O and Session
+  coordinates them. Use Presentation's component type in the queue.
+  Drop duplicate mapping. One generation read binds input stamping and
+  frame observation. Switching from run 7 to 8 between them reproduced
+  premature sequence 4 with the former second read (probe 77). New
+  behavior holds 3, ignores stale notification and delivers 4 on run 8
+  (probe 0). This is a controlled interleaving, not a field incident.
+- P3. Retain Control's five monitor operations and Session's private
+  control queue. They have different owners and consumers. Product
+  command and hotkey transitions share preflight, including App rejection.
+  Format a help row from the actual key width already written. One
+  description and line ending path covers short, wrapped and empty cases.
+  Default selection and test prerequisite guides checked and corrected.
+- P4. One begin_run for start, reset and restored state. Only restore
+  sets the reader handshake. Close admission and drop old input under
+  one lock. Common pause release and stop request preserve debug
+  invalidation and worker cancellation. Event ownership precedes worker
+  creation. Retain failed join ownership and explicit stop. Check public
+  results before dispatch. Registered Presentation sinks receive actual
+  events. Retain queue failure, stale input and delivery checks.
+- P5. Exact test grants for Window storage in the two Product Machine
+  drivers and leaf contracts in Presentation. Drop unused Console frame
+  dependency. No new target, public ABI or reverse edge. Existing tests
+  cover restore signal failure, pause and queued line cancellation, frame
+  generation, prompt, formatting and teardown. Group monitor and input
+  handoff checks in the existing Presentation process.
+- P6. One paused command loop and one output cancellation protocol.
+  Keep worker scheduling, the event loop and ordered Product teardown
+  intact where splitting would obscure lifetimes. Session terminates
+  the owned line in place. Test trailing data and reject invalid lengths
+  against the actual 1024-byte source. Isolated i686 GCC -O3 -fstack-usage
+  reports 50420 to 34036 bytes for emulator_session_run. One less input
+  lock per cold run and one less generation read per drive. No guest
+  throughput claim.
 
-No new component, target, public entry or reverse edge. Same policy
-gate for both platforms. Linux remains a placeholder. Checked Emulator
-Presentation and NT console frontend. No peer edits or execution.
+Production C/H 8 changed +173/-250, 3684 to 3607 lines. Tests 8 changed
++172/-100, 4745 to 4817. Lexical C/H scan on both trees: named line-start
+function definitions plus if/for/while/case, logical operators and ternaries
+after comments and literals. Production CC 880 to 856 (Machine 253 to 244,
+Control 6 unchanged, Session 423 to 412, Product 198 to 194). Executor
+event 33 to 25, worker 30 to 29, peak 33 to 29. Tests 1026 to 1044 with
+additional assertions, peak 46 to 44. No extra persistent state.
 
-Git numstat against 8e49b485 for C/H. Production 13 paths +53/-67,
-5024 to 5010 lines. Tests 8 paths +57/-29, 7174 to 7202. Lexical
-named functions plus if, for, while, case, logical operators and ternaries
-excluding comments and literals. Production 1272 to 1266, peak 26
-win32_window_proc. Tests 1537 to 1540, peak 40 check_input_reset.
-Nonreplayable make plus 100 repeats retains one entry instead of 101.
-Replayable input preserves order. No elapsed speedup claimed.
+Parallel component reviews, isolated Machine and Session probes and one
+combined delivery. Independent five-directory Emulator export, Windows
+GCC x64 Release, no App, passed all 24 including negative gates. Ran
+again after the stack change, 24/24 in 6.18 s.
 
-Parallel owner reviews, run-1101-4095 full --from kvm reusing S66 Lib.
-Configure 2.024 s, build 18.336 s, rebuild 2.517 s, publish 1.719 s,
-tests 47.512 s. 20 checks, 153 unit and 19 integration passed including
-39 KVM cases, desktop, native audio and both CPU profiles. No retries.
-Unchanged Lib 51 cases excluded under layered delivery.
-
-## S67 second pass
-
-At 13224c64 repeat the inventory with P7 nested options, P8 Worker
-lifecycle, P9 construction and teardown contracts, P10 test fixtures,
-P11 platform gates and P12 isolated export and full qualification.
-Include every changed caller and the product title check. No peer edits.
-
-### P7-P12 final review
-
-Three parallel owner reviews, one atomic migration and qualification.
-The first pass kept the constructor intact. Splitting the two transient
-arguments from the durable settings now avoids retaining borrowed titles.
-
-- P7. Session embeds Window and Console options. Call Window create with
-  options, title, frozen and output. Use window.component and console for
-  input, window for capture and content policy. Rebuild consumers together.
-  SoftPC changes are confined to Presentation and PC entry outside KVM.
-  Peer search found RunOS controls, MyNES and MyRaidenII composition and
-  NT console frontend initialization. No peer builds or edits.
-- P8. Root prepares title, cursor and notifications and owns capture
-  cleanup and retirement. Native code runs the message pump and destroys
-  OS resources. Startup failure before activation has no retired source.
-  Failed ready signalling after activation retires once (scenario 19).
-- P9. Removed redundant Window admission load. Base checks stopping before
-  matching and delivery checks it again during replay. Keep discard on
-  retirement to release storage before destruction, and on destroy for
-  components joined without a retire callback (including fixture joins).
-  Session requires valid options and output in every caller. Documented
-  the precondition. Public leaves retain explicit invalid input rejection
-  and empty output tests. No second validation of leaf sinks in Session.
-- P10. Split cursor projection from glyph mapping and button ordering from
-  raw movement. Count accepted input at each delivery. Cover both glyph
-  banks for all attributes (512 unique pairs, previously 384). Keep native
-  resource fixtures and processes. No new EXE.
-- P11. Old verifier accepted a native kvm_window_motion declaration.
-  Both provider fixtures now reject that type, retirement and notifier
-  selection. Updated the product title gate to follow portable preparation.
-- P12. Isolated ten roots with test/lib/support, Windows x64 GCC Release,
-  131 unit and 5 integration passed in 34.53 s. Linux stubs only.
-  Repository title gate changed, so run-4086-30507 qualified all owners.
-  Dual cached builds and both publications. Configure 2.413 s, build
-  17.966 s, rebuild 2.898 s, publish 1.931 s, tests 49.604 s.
-  20 checks, 203 unit and 20 integration passed on first full attempt.
-
-Git numstat C/H versus 13224c64 across changed owners. Production 10
-paths +63/-62, tests 12 paths +152/-131. KVM only +58/-57 and +133/-116.
-Same lexical CC method. KVM production 1266 to 1267, peak 26, functions
-266 to 268. Two lifecycle operations replace inline policy. KVM tests
-1540 to 1534, peak 40 to 32. No new frame copies, queues or allocations.
-No workload speedup claimed. Existing public header dependencies remain
-inward. Session now includes both leaf interfaces directly, with no new
-target dependency. The two leaves remain independent.
-
-## S67 third pass
-
-At 906b720c cover the three shared include, fixture and provider checks
-(P13), owned read outputs (P14), Window startup, reset and mailbox rollback
-(P15), paired focus loss and startup focus (P16), Monitor output (P17).
-Measure P16 and P17 in isolation before changing either. Correct or retain
-each item with evidence. P18 requires a ten-root export and full qualification.
-
-### P13-P18 evidence and review
-
-- P13. Reviewed shared_includes and the fixture and unit edges of all
-  five packages. The old checks accepted both a Linux Window test using
-  win32/input.h and a Base fixture importing Window. Both now fail.
-  Registered fixtures inherit the provider DAG without private access.
-  Strip comments after line splicing using the existing literal scanner.
-  Added real, commented, quoted, LF and CRLF cases, same and opposite
-  platform cases and fixture import controls. Both boundary selftests
-  and the five package scans passed.
-- P14. Searched lib_storage_file_read_owned and out_byte_count. On x86
-  both a null path and a missing bytes slot left the count at 7. Both
-  now report invalid argument with zero count. Clear each supplied slot
-  independently. The internal sized open only returns a length on success.
-  SoftPC config and NXVM INI discard failed reads. No guest fault claimed.
-- P15. Reviewed wait_for_multiple_objects in Lib and KVM. Only Window
-  read an ordinary worker status even if waiting failed. Read it only on
-  ready or thread completion, join on failure and retain the original
-  status on startup error. Capture lifetime faults and retirement cover
-  wait and signal failures. Both reset callers (freeze and focus loss)
-  have a bound component before dispatch. Base owns the stopping check.
-  Keep mailbox rollback on either lock failure per mailbox_interface.h
-  and the selection smoke. Both leaf disposers must also handle later
-  failures. Releasing empty slots avoids an extra ownership flag.
-- P16. Actual hidden HWND and worker, focus calls intercepted. Six
-  scenarios passed on each version. KILLFOCUS and ACTIVATEAPP(false)
-  each reset once, together twice with one ledger release. Inserting B
-  between them released A and B once each. Preserve both input boundaries,
-  including source advance in the NT frontend. Existing focus_reset covers
-  interleaved input. Startup reuses platform_focus with the same HWND
-  and one request pair for both frozen and running starts. Assert both
-  in retirement. This measures API requests, not OS foreground grants.
-- P17. SoftPC and NXVM Control use the cooked writer. No NT product
-  caller found. Isolated x86 GCC -O3, actual WriteConsoleW to an inactive
-  buffer. ABBA/BAAB, eight samples per version per round, 2000 short
-  writes or 200 long ones. Median microseconds current to single-pass
-  candidate (256-byte threshold, 512-byte stack scratch):
-
-| Monitor input | Round 1 | Round 2 |
-| --- | --- | --- |
-| Prompt | 38.99 to 49.00 | 43.71 to 42.92 |
-| Pause | 55.03 to 55.84 | 49.85 to 41.20 |
-| Unicode | 48.90 to 45.75 | 40.04 to 42.79 |
-| 1023 bytes | 48.86 to 52.22 | 37.38 to 42.01 |
-
-Long sample ranges were 32.05-95.24 vs 37.86-83.99 and 31.15-44.87
-vs 38.70-62.21. Corrected a probe assuming fixed wide read length.
-Actual lengths and contents on separate equal buffers matched, invalid
-UTF-8 and stale generations checked. No consistent gain. Retain Broker.
-
-P18. Parallel probes, one shared qualification. No new file, API,
-component edge, Linux implementation, thread or fallback. Git numstat
-against 906b720c production C/H +13/-18, tests +10/-6, CMake +49/-18
-and four refreshed manifests. Same local lexical function/decision scan
-on both revisions (line-start definitions, stripped literals/comments,
-if/for/while/case, logical operators and ternaries). Lib production
-1196 to 1198 (peak 17), KVM 1270 to 1269 (26). Independent failure
-outputs add two decisions, reset removes one. Test Lib 1219 to 1221
-(27), KVM 1551 to 1552 (32). Counts are paired within this pass.
-Tests remain at their owners. Isolated Windows GCC x64 Release ten-root
-export passed 131 unit and 5 integration in 33.66 s.
-
-Full run-7293-1378, CMake/CTest 4.4.1. Configure 1.792 s, cached build
-15.252 s, rebuild 2.169 s, both publications 1.669 s, tests 38.946 s.
-All 20 checks, 203 unit and 20 integration passed first attempt, including
-desktop, native audio and both guest CPU profiles. No exclusions.
+Formal full --from emulator reused the unchanged Lib and KVM products
+from f24801f8. The standalone build verifies the import separately.
+Emulator, x86-debug, x86-ibmpc and App plus repository checks selected.
+First run-10594-21809 passed 152/153. The documentation scanner uses the
+Git inventory and the new S67 archive was untracked. Stage new link
+targets before qualification. After staging it, complete run-10882-17396
+passed all 20 checks, 118 unit and 15 integration including both CPU
+profiles, desktop and native audio. No test edits or exclusions on retry.
+Configure 1.894 s, cached build 2.977 s, rebuild 2.623 s,
+dual publication 1.774 s, tests 24.958 s. Both published files match
+008f55476d7cfff39fa869cffcd3f742a0c21cb6ecd98d4bd34c6587f9406444. INIs preserved.

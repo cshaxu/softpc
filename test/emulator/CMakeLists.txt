@@ -66,7 +66,8 @@ target_sources(emulator-test-product-machine PRIVATE product/machine_fixture.c)
 
 foreach(check IN ITEMS manifest corpus)
     add_test(NAME emulator.${check} COMMAND "${CMAKE_COMMAND}"
-        "-DEMULATOR_ROOT=${EMULATOR_ROOT}" -P "${EMULATOR_ROOT}/verify_${check}.cmake")
+        "-DEMULATOR_ROOT=${EMULATOR_ROOT}" "-DEMULATOR_TEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+        -P "${EMULATOR_ROOT}/verify_${check}.cmake")
 endforeach()
 add_test(NAME emulator.verifier-negative COMMAND "${CMAKE_COMMAND}"
     "-DEMULATOR_ROOT=${EMULATOR_ROOT}"

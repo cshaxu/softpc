@@ -4,7 +4,7 @@
 #include "emulator/session/presentation_interface.h"
 
 static kvm_window_frame published;
-static lib_bool publication_ready;
+static lib_bool publication_ready, advance_after_stamp;
 static lib_u32 current_run = 7u, published_run = 7u, copies, deliveries;
 static lib_u32 delivered_sequence;
 static lib_bool delivered_graphics, delivered_status;
@@ -59,7 +59,11 @@ lib_status kvm_session_handle_hotkey(kvm_session *ui,
 }
 
 void emulator_presentation_set_run_generation(emulator_presentation *ui, lib_u32 run)
-{ (void)ui; lib_test_assert(run == current_run); }
+{
+    (void)ui;
+    lib_test_assert(run == current_run);
+    if (advance_after_stamp) ++current_run;
+}
 lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulator_presentation_action action, emulator_session_machine_state state)
 { (void)ui; (void)action; (void)state; return LIB_STATUS_OK; }
 lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_session_machine_state state)
@@ -171,7 +175,7 @@ int main(void)
     lib_test_assert(session.state.in_flight == EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW);
     lib_test_assert(deliveries == 0u); /* Wait for component completion before publishing. */
     event.kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED;
-    event.value.component.component = EMULATOR_SESSION_EVENT_COMPONENT_WINDOW;
+    event.value.component.component = EMULATOR_PRESENTATION_COMPONENT_WINDOW;
     event.value.component.exists = 1;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(deliveries == 1u && delivered_sequence == 3u &&
@@ -188,11 +192,19 @@ int main(void)
     published_run = 8u; /* Reset advanced between notification and snapshot. */
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(session.state.observed_frame_sequence == 3u);
-    current_run = 8u;
+    /* A new publication after tagging input waits for its own run. */
+    advance_after_stamp = LIB_TRUE;
+    published.sequence = 4u;
+    lib_test_assert(emulator_session_process_completed(&session, &event));
+    lib_test_assert(current_run == 8u && session.state.observed_frame_sequence == 3u);
+    advance_after_stamp = LIB_FALSE;
     { lib_u32 prior = copies;
       lib_test_assert(emulator_session_process_completed(&session, &event));
       lib_test_assert(copies == prior); } /* Old-run event rejected before snapshot access. */
-    current_run = published_run = 7u;
+    event.run_generation = current_run;
+    lib_test_assert(emulator_session_process_completed(&session, &event));
+    lib_test_assert(session.state.observed_frame_sequence == 4u && delivered_sequence == 4u);
+    event.run_generation = current_run = published_run = 7u;
     kvm_text_frame text = { .text_columns = 80u, .text_rows = 50u, .stride = 80u };
     published = (kvm_window_frame){ .text = &text };
     published.sequence = 5u;
@@ -202,7 +214,7 @@ int main(void)
     lib_test_assert(session.state.in_flight == EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW);
     lib_test_assert(session.state.window_actual && delivered_sequence == 5u);
     event.kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED;
-    event.value.component.component = EMULATOR_SESSION_EVENT_COMPONENT_WINDOW;
+    event.value.component.component = EMULATOR_PRESENTATION_COMPONENT_WINDOW;
     event.value.component.exists = 0;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(delivered_sequence == 5u && !delivered_graphics && !delivered_status);

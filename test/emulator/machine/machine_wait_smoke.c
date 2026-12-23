@@ -366,30 +366,36 @@ static void check_request_failures(void)
     lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
     action = 1u; idle_waits = resets = 0u;
     fail_heartbeat = LIB_TRUE;
-    emulator_machine_begin_cold_run(active, LIB_FALSE);
+    lib_test_assert(emulator_machine_begin_run(active, EMULATOR_MACHINE_START));
     emulator_machine_worker(active, LIB_NULL);
     lib_test_assert(!fail_heartbeat && !heartbeat &&
         emulator_machine_state_get(active) == EMULATOR_MACHINE_ERROR);
     lib_test_assert(emulator_machine_destroy(active) == LIB_STATUS_OK);
     /* A failed lifecycle wake is a machine fault, not an accepted command. */
-    for (lib_u32 i = 0; i < 6u; ++i) {
+    for (lib_u32 i = 0; i < 7u; ++i) {
         lib_bool unwound = LIB_FALSE;
         lib_bool accepted = LIB_FALSE;
         lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
         lib_test_assert(base_sync_task_create(cancellation_task, &unwound, &active->worker) == LIB_STATUS_OK);
-        if (i != 0u && i != 4u)
+        if (i != 0u && i != 4u && i != 6u)
             lib_atomic_i32_store_explicit(&active->state, EMULATOR_MACHINE_PAUSED, LIB_MEMORY_ORDER_SEQ_CST);
-        reject_signal = i == 0u || i == 4u || i == 5u ? active->command_event : active->resume_event;
+        reject_signal = i == 0u || i >= 4u ? active->command_event : active->resume_event;
         switch (i) {
         case 0u: accepted = emulator_machine_start(active); break;
         case 1u: accepted = emulator_machine_resume(active); break;
         case 2u: accepted = emulator_machine_stop(active); break;
         case 3u: case 4u: accepted = emulator_machine_reset(active); break;
-        default: emulator_machine_debug_cancel(active); break;
+        case 5u: emulator_machine_debug_cancel(active); break;
+        case 6u: accepted = emulator_machine_begin_run(active, EMULATOR_MACHINE_RESTORE); break;
         }
         lib_test_assert(!accepted && emulator_machine_state_get(active) == EMULATOR_MACHINE_ERROR);
         lib_test_assert(base_sync_task_cancelled(active->worker));
         reject_signal = LIB_NULL;
+        if (i == 6u) {
+            emulator_machine_finish_requests(active, EMULATOR_MACHINE_ERROR);
+            lib_test_assert(active->state_status == LIB_STATUS_IO_ERROR);
+            lib_test_assert(base_sync_event_wait(active->state_event, 0u) == BASE_SYNC_WAIT_SIGNALED);
+        }
         lib_test_assert(emulator_machine_destroy(active) == LIB_STATUS_OK && unwound);
     }
     for (lib_u32 i = 0; i < 3u; ++i) {
@@ -406,7 +412,7 @@ static void check_request_failures(void)
             emulator_machine_service_media(active);
             emulator_machine_service_media(active);
             lib_test_assert(media_calls == 1u);
-        } else emulator_machine_complete_request(active, completed);
+        } else lib_test_assert(!emulator_machine_signal(active, completed));
         lib_test_assert(emulator_machine_state_get(active) == EMULATOR_MACHINE_ERROR);
         lib_test_assert(base_sync_task_cancelled(active->worker));
         lib_test_assert(emulator_machine_wait_request(active, completed) == LIB_STATUS_IO_ERROR);
@@ -422,7 +428,7 @@ static void check_request_failures(void)
      * the still-signaled event. */
     lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
     action = 1u; idle_waits = resets = 0u;
-    emulator_machine_begin_cold_run(active, LIB_FALSE);
+    lib_test_assert(emulator_machine_begin_run(active, EMULATOR_MACHINE_START));
     reject_reset = active->command_event;
     emulator_machine_worker(active, LIB_NULL);
     lib_test_assert(emulator_machine_state_get(active) == EMULATOR_MACHINE_ERROR && resets == 0u);
@@ -451,7 +457,7 @@ static void check(base_sync_wait_result result, lib_u32 requested_action)
     active->state_status = active->debug_status = LIB_STATUS_UNSUPPORTED;
     active->media_succeeded = LIB_TRUE;
     emulator_machine_set_state_sink(active, state, LIB_NULL);
-    emulator_machine_begin_cold_run(active, LIB_FALSE);
+    lib_test_assert(emulator_machine_begin_run(active, EMULATOR_MACHINE_START));
     emulator_machine_worker(active, active->worker);
     if (action == 5u) {
         lib_test_assert(idle_waits == 2u && paused_waits == 1u);
@@ -538,7 +544,7 @@ static void check_publication(void)
     lib_test_assert(emulator_machine_create(&driver, missing, &active) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
     invalidations = 0u;
-    emulator_machine_begin_cold_run(active, LIB_FALSE);
+    lib_test_assert(emulator_machine_begin_run(active, EMULATOR_MACHINE_START));
     lib_test_assert(invalidations == 1u);
     frame_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_IO_ERROR);
@@ -580,7 +586,7 @@ static void check_debug(void)
     lib_u8 response[EMULATOR_MACHINE_DEBUG_RESPONSE_CAPACITY];
     lib_size size;
     lib_test_assert(emulator_machine_create(&driver, frame_output, &active) == LIB_STATUS_OK);
-    emulator_machine_begin_cold_run(active, LIB_FALSE);
+    lib_test_assert(emulator_machine_begin_run(active, EMULATOR_MACHINE_START));
     lib_atomic_i32_store_explicit(&active->state, EMULATOR_MACHINE_PAUSED, LIB_MEMORY_ORDER_SEQ_CST);
     lib_atomic_i32_store_explicit(&active->pause_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
     lib_test_assert(emulator_machine_debug_acquire(active, &lease) == LIB_STATUS_OK);

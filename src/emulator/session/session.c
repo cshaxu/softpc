@@ -36,7 +36,6 @@ static lib_bool emulator_session_deliver_machine_input(void *context,
 static lib_bool emulator_session_dispatch_request(emulator_session *session,
     emulator_session_request request)
 {
-    if (request == EMULATOR_SESSION_REQUEST_NONE) return LIB_TRUE;
     switch (request) {
     case EMULATOR_SESSION_REQUEST_START: return emulator_machine_start(session->machine);
     case EMULATOR_SESSION_REQUEST_RESUME: return emulator_machine_resume(session->machine);
@@ -93,16 +92,19 @@ static lib_bool emulator_session_append_pending_text(emulator_session *session, 
     used = lib_text_length(session->pending_monitor_text);
     available = sizeof(session->pending_monitor_text) - used;
     length = lib_text_length(text);
-    if (available == 0u || length >= available) return LIB_FALSE;
+    if (length >= available) return LIB_FALSE;
     lib_memory_copy(session->pending_monitor_text + used, text, length + 1u);
     return LIB_TRUE;
 }
 
-static const char *emulator_session_result_gap(const emulator_session_command_result *result)
+static lib_bool emulator_session_begin_output(emulator_session *session)
 {
-    if (!result->arm_prompt || (result->text[0] == '\0' &&
-        (result->detail == LIB_NULL || result->detail[0] == '\0'))) return "";
-    return "\r\n";
+    lib_bool completed;
+    if (!session->pending_line) return LIB_TRUE;
+    if (emulator_presentation_cancel_monitor_line(session->ui, &completed) != LIB_STATUS_OK)
+        return LIB_FALSE;
+    session->pending_line = completed;
+    return completed || emulator_presentation_write_monitor(session->ui, "\r\n") == LIB_STATUS_OK;
 }
 
 static void emulator_session_note_prompt(emulator_session *session,
@@ -119,14 +121,8 @@ static lib_bool emulator_session_arm_if_ready(emulator_session *session)
 {
     if (!emulator_session_state_monitor_is_current(&session->state)) return LIB_TRUE;
     if (session->pending_monitor_text[0] != '\0') {
-        if (session->pending_line) {
-            lib_bool completed;
-            if (emulator_presentation_cancel_monitor_line(session->ui, &completed) != LIB_STATUS_OK) return LIB_FALSE;
-            session->pending_line = completed;
-            if (!completed && emulator_presentation_write_monitor(session->ui, "\r\n") != LIB_STATUS_OK)
-                return LIB_FALSE;
-        }
-        if (!emulator_session_write_text(session, session->pending_monitor_text)) return LIB_FALSE;
+        if (!emulator_session_begin_output(session) ||
+            !emulator_session_write_text(session, session->pending_monitor_text)) return LIB_FALSE;
         session->pending_monitor_text[0] = '\0';
     }
     if (session->pending_request != EMULATOR_SESSION_REQUEST_NONE ||
@@ -143,22 +139,16 @@ static lib_bool emulator_session_arm_if_ready(emulator_session *session)
 static lib_bool emulator_session_apply_result(emulator_session *session,
     const emulator_session_command_result *result)
 {
-    if ((result->text[0] != '\0' || (result->detail != LIB_NULL && result->detail[0] != '\0')) &&
-        emulator_session_state_monitor_is_current(&session->state)) {
-        if (session->pending_line) {
-            lib_bool completed;
-            if (emulator_presentation_cancel_monitor_line(session->ui, &completed) != LIB_STATUS_OK) return LIB_FALSE;
-            session->pending_line = completed;
-            if (!completed && emulator_presentation_write_monitor(session->ui, "\r\n") != LIB_STATUS_OK)
-                return LIB_FALSE;
-        }
-        if (!emulator_session_write_text(session, result->text) ||
-            !emulator_session_write_text(session, result->detail) ||
-            !emulator_session_write_text(session, emulator_session_result_gap(result))) return LIB_FALSE;
-    } else if (!emulator_session_append_pending_text(session, result->text) ||
-        !emulator_session_append_pending_text(session, result->detail) ||
-        !emulator_session_append_pending_text(session, emulator_session_result_gap(result))) {
-        return LIB_FALSE;
+    if (result->text[0] != '\0' || (result->detail != LIB_NULL && result->detail[0] != '\0')) {
+        const char *gap = result->arm_prompt ? "\r\n" : "";
+        if (emulator_session_state_monitor_is_current(&session->state)) {
+            if (!emulator_session_begin_output(session) ||
+                !emulator_session_write_text(session, result->text) ||
+                !emulator_session_write_text(session, result->detail) ||
+                !emulator_session_write_text(session, gap)) return LIB_FALSE;
+        } else if (!emulator_session_append_pending_text(session, result->text) ||
+            !emulator_session_append_pending_text(session, result->detail) ||
+            !emulator_session_append_pending_text(session, gap)) return LIB_FALSE;
     }
     if (result->request != EMULATOR_SESSION_REQUEST_NONE) {
         if (session->pending_request != EMULATOR_SESSION_REQUEST_NONE) {
@@ -180,11 +170,9 @@ static lib_bool emulator_session_drive(emulator_session *session)
     lib_bool vm_console_current;
     lib_bool graphics;
     lib_u32 sequence;
-    lib_bool available;
-    emulator_presentation_set_run_generation(session->ui,
-        emulator_machine_run_generation(session->machine));
-    available = emulator_presentation_observe(session->ui,
-        emulator_machine_run_generation(session->machine), &sequence, &graphics);
+    lib_u32 generation = emulator_machine_run_generation(session->machine);
+    emulator_presentation_set_run_generation(session->ui, generation);
+    lib_bool available = emulator_presentation_observe(session->ui, generation, &sequence, &graphics);
     if (available)
         (void)emulator_session_state_note_frame(&session->state, sequence, graphics);
     action = emulator_session_state_take_action(&session->state);
@@ -287,7 +275,7 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
     if (event->kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED)
         return emulator_session_drive(session);
     if (event->kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED) {
-        if (event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW) {
+        if (event->value.component.component == EMULATOR_PRESENTATION_COMPONENT_WINDOW) {
             if (!emulator_session_release_mouse(&session->queue, session->state.monitor_actual,
                     emulator_session_deliver_machine_input, session->machine)) return LIB_FALSE;
             emulator_session_state_note_window(&session->state, event->value.component.exists);
@@ -359,10 +347,7 @@ lib_bool emulator_session_enqueue_presentation_event(void *context, const emulat
             event->monitor_line_rejected);
     case EMULATOR_PRESENTATION_EVENT_COMPONENT_COMPLETED:
         return emulator_session_queue_push_component_completed(&session->queue,
-            event->value.component.component == EMULATOR_PRESENTATION_COMPONENT_WINDOW ?
-                EMULATOR_SESSION_EVENT_COMPONENT_WINDOW :
-                EMULATOR_SESSION_EVENT_COMPONENT_VM_CONSOLE,
-            event->value.component.exists, event->run_generation);
+            event->value.component.component, event->value.component.exists, event->run_generation);
     case EMULATOR_PRESENTATION_EVENT_BROKER_COMPLETED:
         return emulator_session_queue_push_broker_completed(&session->queue,
             event->value.broker_vm_console_current, event->run_generation);
@@ -393,7 +378,6 @@ lib_bool emulator_session_enqueue_frame_completed(emulator_session *session,
 lib_bool emulator_session_run(emulator_session *session)
 {
     emulator_session_command_result result;
-    char line[EMULATOR_SESSION_TEXT_CAPACITY];
     if (session == LIB_NULL) return LIB_FALSE;
     emulator_session_clear_result(&result);
     session->command.open(session->command.context, &result);
@@ -432,11 +416,11 @@ lib_bool emulator_session_run(emulator_session *session)
                 if (session->command.reject_line == LIB_NULL) return LIB_FALSE;
                 session->command.reject_line(session->command.context, &result);
             } else {
-                if (event.value.line.length >= sizeof(line)) return LIB_FALSE;
-                lib_memory_copy(line, event.value.line.text, event.value.line.length);
-                line[event.value.line.length] = '\0';
+                lib_console_line *line = &event.value.line;
+                if (line->length >= sizeof(line->text)) return LIB_FALSE;
+                line->text[line->length] = '\0';
                 session->command.submit_line(session->command.context,
-                    session->state.monitor_actual, line, &result);
+                    session->state.monitor_actual, line->text, &result);
             }
         } else {
             if (!emulator_session_process_completed(session, &event)) return LIB_FALSE;

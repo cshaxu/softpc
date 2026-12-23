@@ -339,11 +339,96 @@ static void check_initial_fullscreen_failure(emulator_presentation_options *opti
     lib_test_assert(emulator_presentation_destroy(ui) == LIB_STATUS_OK && window_destroys == destroyed + 1u);
 }
 
+static void check_monitor(emulator_presentation *ui)
+{
+    capture_event = LIB_TRUE;
+    lib_console_event incoming = { .kind = LIB_CONSOLE_EVENT_COOKED_LINE };
+    incoming.value.line.length = 3u;
+    lib_memory_copy(incoming.value.line.text, "abc", 4u);
+    for (lib_u32 rejected = 0u; rejected < 2u; ++rejected) {
+        incoming.kind = rejected ? LIB_CONSOLE_EVENT_REJECTED_LINE : LIB_CONSOLE_EVENT_COOKED_LINE;
+        monitor_sink(monitor_context, &incoming);
+        lib_test_assert(captured_event.kind == EMULATOR_PRESENTATION_EVENT_MONITOR_LINE &&
+            captured_event.monitor_line_rejected == rejected && captured_event.value.line.length == 3u &&
+            lib_text_compare(captured_event.value.line.text, "abc") == 0);
+    }
+    lib_u32 before_raw = received;
+    incoming.kind = LIB_CONSOLE_EVENT_RAW_KEY;
+    monitor_sink(monitor_context, &incoming);
+    lib_test_assert(received == before_raw);
+    incoming.kind = LIB_CONSOLE_EVENT_IO_FAILURE;
+    monitor_sink(monitor_context, &incoming);
+    lib_test_assert(captured_event.kind == EMULATOR_PRESENTATION_EVENT_CONSOLE_FAILED);
+    capture_event = LIB_FALSE;
+    lib_bool line_completed = LIB_TRUE;
+    lib_test_assert(emulator_presentation_write_monitor(LIB_NULL, "hello") == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_presentation_write_monitor(ui, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_presentation_write_monitor(ui, "hello") == LIB_STATUS_OK);
+    lib_test_assert(lib_text_compare(monitor_text, "hello") == 0);
+    lib_test_assert(emulator_presentation_request_monitor_line(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_presentation_cancel_monitor_line(LIB_NULL, &line_completed) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(emulator_presentation_request_monitor_line(ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_presentation_cancel_monitor_line(ui, &line_completed) == LIB_STATUS_OK && !line_completed);
+    lib_test_assert(emulator_presentation_cancel_monitor_line(ui, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    control_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(emulator_presentation_write_monitor(ui, "hello") == LIB_STATUS_IO_ERROR);
+    lib_test_assert(emulator_presentation_request_monitor_line(ui) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(emulator_presentation_cancel_monitor_line(ui, &line_completed) == LIB_STATUS_IO_ERROR);
+    control_status = LIB_STATUS_OK;
+}
+
+static void check_input_handoff(emulator_presentation *ui)
+{
+    base_sync_task *worker;
+    /* Real concurrent callback/control access uses the one existing atomic. */
+    for (lib_i32 source = 0; source < 2; ++source) {
+        kvm_component_options *component = source ? &console_fake.options :
+            &window_fake.options.component;
+        lib_u32 prior = received;
+        lib_test_assert(base_sync_task_create(input_worker, component, &worker) == LIB_STATUS_OK);
+        for (lib_u32 i = 0u; i < 10000u; ++i) emulator_presentation_set_run_generation(ui, 11u + i % 2u);
+        base_sync_task_destroy(worker);
+        lib_test_assert(received == prior + 10001u);
+    }
+    emulator_presentation_set_run_generation(ui, 12u);
+    input_worker(&window_fake.options.component, LIB_NULL);
+    lib_test_assert(received_run == 12u);
+    emulator_presentation_set_run_generation(ui, LIB_UINT32_MAX);
+    input_worker(&window_fake.options.component, LIB_NULL);
+    lib_test_assert(received_run == LIB_UINT32_MAX);
+    {
+        kvm_input_event input = { 0 };
+        capture_event = LIB_TRUE;
+        lib_u32 prior = received;
+        input.type = KVM_EVENT_MOUSE;
+        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
+            &input));
+        lib_test_assert(received == prior + 1u && captured_event.from_console);
+        lib_test_assert(window_fake.options.component.input_sink(
+            window_fake.options.component.input_context, &input));
+        lib_test_assert(received == prior + 2u && !captured_event.from_console);
+        input.type = KVM_EVENT_KEY;
+        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
+            &input));
+        lib_test_assert(received == prior + 3u);
+        input.type = KVM_EVENT_HOTKEY;
+        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
+            &input));
+        lib_test_assert(received == prior + 4u);
+        lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW,
+            EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
+        lib_test_assert(received == prior + 5u);
+        input.type = KVM_EVENT_MOUSE;
+        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
+            &input));
+        lib_test_assert(received == prior + 6u);
+    }
+}
+
 int main(void)
 {
     emulator_presentation *ui = LIB_NULL;
     emulator_presentation_options options = { 0 };
-    base_sync_task *worker;
     static kvm_window_frame_storage frame;
     kvm_console_character_map characters = { 0 };
     lib_u32 sequence;
@@ -382,44 +467,11 @@ int main(void)
     lib_test_assert(publisher.console_status_source == emulator_presentation_produce_console_status);
     lib_test_assert(publisher.console_status_context == ui && publisher.fixed_console_status);
     lib_test_assert(monitor_sink != LIB_NULL && monitor_context == ui);
-    capture_event = LIB_TRUE;
-    lib_console_event incoming = { .kind = LIB_CONSOLE_EVENT_COOKED_LINE };
-    incoming.value.line.length = 3u;
-    lib_memory_copy(incoming.value.line.text, "abc", 4u);
-    for (lib_u32 rejected = 0u; rejected < 2u; ++rejected) {
-        incoming.kind = rejected ? LIB_CONSOLE_EVENT_REJECTED_LINE : LIB_CONSOLE_EVENT_COOKED_LINE;
-        monitor_sink(monitor_context, &incoming);
-        lib_test_assert(captured_event.kind == EMULATOR_PRESENTATION_EVENT_MONITOR_LINE &&
-            captured_event.monitor_line_rejected == rejected && captured_event.value.line.length == 3u &&
-            lib_text_compare(captured_event.value.line.text, "abc") == 0);
-    }
-    lib_u32 before_raw = received;
-    incoming.kind = LIB_CONSOLE_EVENT_RAW_KEY;
-    monitor_sink(monitor_context, &incoming);
-    lib_test_assert(received == before_raw);
-    incoming.kind = LIB_CONSOLE_EVENT_IO_FAILURE;
-    monitor_sink(monitor_context, &incoming);
-    lib_test_assert(captured_event.kind == EMULATOR_PRESENTATION_EVENT_CONSOLE_FAILED);
-    capture_event = LIB_FALSE;
-    lib_bool line_completed = LIB_TRUE;
+    check_monitor(ui);
     lib_bool handled;
     const kvm_input_event release = { .type = KVM_EVENT_HOTKEY,
         .data.hotkey.identifier = KVM_RELEASE_MOUSE };
     lib_test_assert(kvm_session_handle_hotkey(ui->kvm, &release, &handled) == LIB_STATUS_OK && handled);
-    lib_test_assert(emulator_presentation_write_monitor(LIB_NULL, "hello") == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_presentation_write_monitor(ui, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_presentation_write_monitor(ui, "hello") == LIB_STATUS_OK);
-    lib_test_assert(lib_text_compare(monitor_text, "hello") == 0);
-    lib_test_assert(emulator_presentation_request_monitor_line(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_presentation_cancel_monitor_line(LIB_NULL, &line_completed) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(emulator_presentation_request_monitor_line(ui) == LIB_STATUS_OK);
-    lib_test_assert(emulator_presentation_cancel_monitor_line(ui, &line_completed) == LIB_STATUS_OK && !line_completed);
-    lib_test_assert(emulator_presentation_cancel_monitor_line(ui, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    control_status = LIB_STATUS_IO_ERROR;
-    lib_test_assert(emulator_presentation_write_monitor(ui, "hello") == LIB_STATUS_IO_ERROR);
-    lib_test_assert(emulator_presentation_request_monitor_line(ui) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(emulator_presentation_cancel_monitor_line(ui, &line_completed) == LIB_STATUS_IO_ERROR);
-    control_status = LIB_STATUS_OK;
     emulator_presentation_set_run_generation(ui, 11u);
     check_hotkeys(ui);
     lib_test_assert(!window_fake.initial_frozen && unfreezes == 0u);
@@ -583,49 +635,7 @@ int main(void)
     lib_test_assert(focus_requests == 2u);
     lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW,
         EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
-    /* Real concurrent callback/control access uses the one existing atomic. */
-    for (lib_i32 source = 0; source < 2; ++source) {
-        kvm_component_options *component = source ? &console_fake.options :
-            &window_fake.options.component;
-        lib_u32 prior = received;
-        lib_test_assert(base_sync_task_create(input_worker, component, &worker) == LIB_STATUS_OK);
-        for (lib_u32 i = 0u; i < 10000u; ++i) emulator_presentation_set_run_generation(ui, 11u + i % 2u);
-        base_sync_task_destroy(worker);
-        lib_test_assert(received == prior + 10001u);
-    }
-    emulator_presentation_set_run_generation(ui, 12u);
-    input_worker(&window_fake.options.component, LIB_NULL);
-    lib_test_assert(received_run == 12u);
-    emulator_presentation_set_run_generation(ui, LIB_UINT32_MAX);
-    input_worker(&window_fake.options.component, LIB_NULL);
-    lib_test_assert(received_run == LIB_UINT32_MAX);
-    {
-        kvm_input_event input = { 0 };
-        capture_event = LIB_TRUE;
-        lib_u32 prior = received;
-        input.type = KVM_EVENT_MOUSE;
-        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
-            &input));
-        lib_test_assert(received == prior + 1u && captured_event.from_console);
-        lib_test_assert(window_fake.options.component.input_sink(
-            window_fake.options.component.input_context, &input));
-        lib_test_assert(received == prior + 2u && !captured_event.from_console);
-        input.type = KVM_EVENT_KEY;
-        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
-            &input));
-        lib_test_assert(received == prior + 3u);
-        input.type = KVM_EVENT_HOTKEY;
-        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
-            &input));
-        lib_test_assert(received == prior + 4u);
-        lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW,
-            EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
-        lib_test_assert(received == prior + 5u);
-        input.type = KVM_EVENT_MOUSE;
-        lib_test_assert(console_fake.options.input_sink(console_fake.options.input_context,
-            &input));
-        lib_test_assert(received == prior + 6u);
-    }
+    check_input_handoff(ui);
     lib_test_assert(emulator_presentation_destroy(ui) == LIB_STATUS_OK);
     for (lib_u32 failure = 1u; failure <= 3u; ++failure)
         for (lib_i32 raw = 0; raw <= 1; ++raw) check_destroy(&options, failure, raw);

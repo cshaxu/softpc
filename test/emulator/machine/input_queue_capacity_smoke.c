@@ -24,6 +24,7 @@ int main(void)
     emulator_machine_input_queue_admit(input, LIB_TRUE);
     lib_test_assert(emulator_machine_input_queue_push(input, &key) == LIB_STATUS_OK);
     emulator_machine_input_queue_clear(input);
+    lib_test_assert(emulator_machine_input_queue_push(input, &key) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(!emulator_machine_input_queue_pop(input, &copied));
     emulator_machine_input_queue_dispose(input);
 

@@ -29,7 +29,7 @@ static void check_drag_handoff(emulator_session_queue *queue)
     lib_u64 source = input.source_identity;
     lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &input, 7u, LIB_TRUE));
     lib_test_assert(emulator_session_queue_push_component_completed(queue,
-        EMULATOR_SESSION_EVENT_COMPONENT_WINDOW, LIB_TRUE, 7u));
+        EMULATOR_PRESENTATION_COMPONENT_WINDOW, LIB_TRUE, 7u));
     input.data.mouse.buttons = 0u;
     lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &input, 7u, LIB_TRUE));
     take(queue, &event);
