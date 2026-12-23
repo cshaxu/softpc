@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S62 P10–P13 Audio qualification in progress after P9.
+T106 remains open. S62 P1–P13 delivered for owner review. Shared components frozen again.
 
 ## M9 T106 S62 Packet
 

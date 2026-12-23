@@ -567,3 +567,28 @@ The sole worker uses the successful wait result once. Later chunks wait again. N
 Isolated 48 kHz WASAPI mono, six alternating pairs. Per-run means in ns for wait, enqueue and progress under 100 us, 24k four-frame batches, old 818/879/857/902/842/937, new 745/775/727/728/772/814. Median 868 to 758.5. Playback stayed 1987 ms. At 128 frames median 1724 to 1764 ns with three wins each, 988 ms unchanged. Three million fake calls slowed 146 to 164.5 ms at four frames and 349 to 368 ms at nine. The real small-write saving and removal of one native padding query justify this change. No general throughput claim.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 1.771, 'build': 6.066, 'rebuild': 2.062, 'publish': 1.235, 'tests': 29.173}. SHA-256 65410e5ddb154ee4ce0266676d0e3d39ff7a93d900f3b90ab3269de63f321812.
+
+## P13 — Select the first free MIDI slot while collecting completed headers
+
+Reuse the first available slot from the capacity pass. Complete the pass even after finding room, so a later unprepare failure still prevents submission. Keep four stable slots, optional volume and reset sequencing. No extra queue, worker or cache. Added a permanent later-failure case. Tested all 16 occupancy masks in isolation. WinMM doubles, i686 Release, four million SysEx calls per sample, six ABBA cycles per link order. Median ms synchronous 137 to 119.5 and four pending 162 to 133. Reverse link order 132.5 to 115.5 and 158 to 134.5. Native integration passed separately. These timings measure slot management only.
+
+### P10–P13 guest evidence
+
+Isolated SPC486 Release machine fixture, 48 MiB, overlay disks, real WASAPI and WinMM, temporary probes only. Compare P9, accounting, accounting plus grant and final. From first PCM acceptance through final DMA completion, single cold samples in ms were 1234/1219/1219/1219 on Win95 and 5531/5531/5532/5532 on Me. All four produced the S45 startup samples and completion counts. Win95 27520 frames, 20 completions, signed little-endian PCM SHA-256 72714d0b2f7440dd5770df2303fc663272477685975ea5a1a13b3363855cb132. Me 122464 frames, 89 completions, ce7928ab19cb51ac3c4ff43899dd723b79ffb102848388a9209620f3e5a540f9.
+
+Final guest input probe also matched both references after four pauses, paused save/stop/load and running save/stop/load. Subtract discarded pending tails, check 55 ms quiet, resume. Separate pre-gain sample collection on successful device releases trimmed by actual discarded device frames. All four Win95 runs and Me cold and running save matched. Me pause differed from cold at samples 48160 and 49536, paused save at 49536, 116960 and 121088. All were first samples of 1376-frame DMA blocks. Two empty refill observations in that paused save run, zero in the other seven. Counts unchanged.
+
+Repeated Me pause and paused save on P9 and final with simultaneous input and release traces. All four matched their own input exactly, with no empty refills. P9 paused save input itself differed from cold at sample 8256, another block start. Both final repeats matched the Me cold hash. This establishes pre-existing variability upstream. Cause of the two transient empty refills remains unassigned. No guarantee under arbitrary scheduling load, analog measurement, MIDI waveform comparison or S28 interactive shell replay. Guest probes cover SPC486, regular delivery covers both CPU profiles.
+
+### Eight checks against 962dd732
+
+- Performance evidence above and in P11–P12. No guest speedup inferred.
+- Lexical source CC 433 to 429, peak 20 unchanged. MIDI reap 7 to 9 balanced by simpler submit. Test CC 287 to 302, peak 50 to 27.
+- Same ten production and eight test files. PCM worker owns commit, provider owns device capacity, MIDI retains native slot ownership.
+- C/H production 1486 to 1478, tests 1488 to 1575. Below the projected savings. Kept independent progress validation and separate cancellation point. No claim of halving.
+- No dependency, public ABI, external consumer, XP mirror, snapshot or guest changes.
+- Existing fixtures own failure and query-count cases. Standalone eight directories 125/125 including 121 unit and four integration.
+- Parallel isolated research followed by ordered candidate checks and full deliveries. Separate guest traces exposed variability hidden by frame totals.
+- Provider signatures aligned. Linux remains unsupported, stub checks only on the Windows toolchain. No extra platform path.
+
+Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.462, 'build': 16.851, 'rebuild': 4.375, 'publish': 2.07, 'tests': 36.949}. SHA-256 7f7dcc4b0666790dfb1f93c2e4411dbd95419bdebb77374360a1cd7d8738b379.
