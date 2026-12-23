@@ -117,7 +117,7 @@ int main(void)
         control.payload[index] = (lib_u8)index;
     lib_test_assert(kvm_component_enqueue_control(&second, &control) == LIB_STATUS_OK);
     lib_memory_set(control.payload, 0xff, sizeof(control.payload));
-    lib_test_assert(kvm_component_mailboxes_take_control(&second.mailboxes, &taken));
+    lib_test_assert(kvm_component_mailboxes_take_control(&second.mailboxes, &taken) == KVM_CONTROL_READY);
     lib_test_assert(taken.kind == LIB_UINT32_MAX);
     for (index = 0u; index < sizeof(taken.payload); ++index)
         lib_test_assert(taken.payload[index] == (lib_u8)index);
@@ -208,18 +208,16 @@ int main(void)
     lib_test_assert(kvm_component_enqueue_control(&second, &control) ==
         LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(probe.failure_count == 1u);
-    /* STOP has one reserved FIFO slot.  A full normal queue cannot make
-       destroy wait forever for a stop record it could not enqueue. */
+    /* Closing a full FIFO preserves all accepted controls without consuming a slot. */
     lib_test_assert(kvm_component_request_stop(&second) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_request_stop(&second) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_enqueue_control(&second, &control) == LIB_STATUS_INVALID_STATE);
     for (index = 0u; index < KVM_COMPONENT_CONTROL_CAPACITY; ++index) {
-        lib_test_assert(kvm_component_mailboxes_take_control(&second.mailboxes, &taken));
+        lib_test_assert(kvm_component_mailboxes_take_control(&second.mailboxes, &taken) == KVM_CONTROL_READY);
         lib_test_assert(taken.kind == 0xabcdef01u);
     }
-    lib_test_assert(kvm_component_mailboxes_take_control(&second.mailboxes, &taken));
-    lib_test_assert(taken.kind == KVM_COMPONENT_CONTROL_STOP);
-    lib_test_assert(!kvm_component_mailboxes_take_control(&second.mailboxes, &taken));
+    lib_test_assert(kvm_component_mailboxes_take_control(&second.mailboxes, &taken) ==
+        KVM_CONTROL_CLOSED);
 
     /* The last ordinary slot accepts exactly one record; rejection is inert. */
     for (index = 0u; index + 1u < KVM_COMPONENT_CONTROL_CAPACITY; ++index)
@@ -231,13 +229,13 @@ int main(void)
         LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(probe.failure_count == 1u);
     for (index = 0u; index + 1u < KVM_COMPONENT_CONTROL_CAPACITY; ++index) {
-        lib_test_assert(kvm_component_mailboxes_take_control(&third.mailboxes, &taken));
+        lib_test_assert(kvm_component_mailboxes_take_control(&third.mailboxes, &taken) == KVM_CONTROL_READY);
         lib_test_assert(taken.kind == 0xabcdef01u);
         lib_test_assert(taken.payload[0] == LIB_FALSE);
     }
-    lib_test_assert(kvm_component_mailboxes_take_control(&third.mailboxes, &taken));
+    lib_test_assert(kvm_component_mailboxes_take_control(&third.mailboxes, &taken) == KVM_CONTROL_READY);
     lib_test_assert(taken.payload[0] == LIB_TRUE);
-    lib_test_assert(!kvm_component_mailboxes_take_control(&third.mailboxes, &taken));
+    lib_test_assert(kvm_component_mailboxes_take_control(&third.mailboxes, &taken) == KVM_CONTROL_EMPTY);
 
     lib_test_assert(kvm_component_destroy(&first) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_destroy(&second) == LIB_STATUS_OK);

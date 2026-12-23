@@ -85,12 +85,12 @@ int main(void)
     kvm_frame_exchange_publish(frames);
     lib_test_assert(kvm_component_mailboxes_publish_frame(&mailbox, frames) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_enqueue_control(&mailbox, &control) == LIB_STATUS_OK);
-    kvm_component_mailboxes_close(&mailbox);
-    kvm_component_mailboxes_close(&mailbox);
+    lib_test_assert(kvm_component_mailboxes_close(&mailbox));
+    lib_test_assert(!kvm_component_mailboxes_close(&mailbox));
     lib_test_assert(kvm_component_mailboxes_publish_frame(&mailbox, frames) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(kvm_component_mailboxes_enqueue_control(&mailbox, &control) == LIB_STATUS_INVALID_STATE);
-    lib_test_assert(kvm_component_mailboxes_take_control(&mailbox, &taken) && taken.kind == 1u);
-    lib_test_assert(!kvm_component_mailboxes_take_control(&mailbox, &taken));
+    lib_test_assert(kvm_component_mailboxes_take_control(&mailbox, &taken) == KVM_CONTROL_READY && taken.kind == 1u);
+    lib_test_assert(kvm_component_mailboxes_take_control(&mailbox, &taken) == KVM_CONTROL_CLOSED);
     lib_test_assert(kvm_component_mailboxes_take_frame(&mailbox, LIB_NULL) == value);
     lib_test_assert(*value == 0x12345678u); /* Closure retains accepted state. */
     kvm_component_mailboxes_finish_frame(&mailbox, LIB_TRUE);

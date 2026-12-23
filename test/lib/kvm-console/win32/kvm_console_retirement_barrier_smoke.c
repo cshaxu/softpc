@@ -367,8 +367,7 @@ static void check_ack(void)
     lib_test_assert(test_console_frame(console, exchange, &frame) == LIB_STATUS_OK);
     lib_test_assert(kvm_console_request_ack(console) == LIB_STATUS_OK);
     lib_test_assert(kvm_console_request_ack(console) == LIB_STATUS_OK);
-    for (lib_u32 i = 0; i < 2; ++i)
-        lib_test_assert(lib_win32_wait_for_single_object(acked, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+    /* Even an immediate destroy must drain both accepted ACK requests. */
     lib_test_assert(kvm_console_destroy(console) == LIB_STATUS_OK);
     lib_test_assert(reset_event_count == 4 && reset_events[3].type == KVM_EVENT_SOURCE_RETIRED);
     for (lib_u32 i = 0; i < 3; ++i) {

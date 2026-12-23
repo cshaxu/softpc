@@ -21,7 +21,6 @@ static kvm_frame_exchange *frames;
 static lib_i32 operation;
 static lib_win32_dword LIB_WIN32_WINAPI compete(void *unused)
 {
-    const kvm_component_control stop = { .kind = KVM_COMPONENT_CONTROL_STOP };
     (void)unused;
     lib_win32_interlocked_exchange(&contender, (lib_win32_long)lib_win32_get_current_thread_id());
     if (operation == 0)
@@ -31,10 +30,10 @@ static lib_win32_dword LIB_WIN32_WINAPI compete(void *unused)
         lib_test_assert(frame != LIB_NULL && *frame == 80u);
         kvm_component_mailboxes_finish_frame(&mailbox, LIB_TRUE);
     } else if (operation == 2)
-        lib_test_assert(kvm_component_mailboxes_enqueue_control(&mailbox, &stop) == LIB_STATUS_OK);
+        lib_test_assert(kvm_component_mailboxes_close(&mailbox));
     else {
         kvm_component_control control;
-        lib_test_assert(!kvm_component_mailboxes_take_control(&mailbox, &control));
+        lib_test_assert(kvm_component_mailboxes_take_control(&mailbox, &control) == KVM_CONTROL_EMPTY);
     }
     return 0;
 }
@@ -58,21 +57,21 @@ int main(void)
         thread = lib_win32_create_thread(LIB_NULL, 0, compete, LIB_NULL, 0, LIB_NULL);
         lib_test_assert(thread && lib_win32_wait_for_single_object(contended, 5000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(lib_win32_wait_for_single_object(thread, 0) == LIB_WIN32_WAIT_TIMEOUT);
-        /* Even STOP's pending frame-lock acquisition must not hold control. */
+        /* Even closure's pending frame-lock acquisition must not hold control. */
         if (operation == 3) {
                     const lib_u32 *frame = kvm_component_mailboxes_take_frame(&mailbox, LIB_NULL);
             lib_test_assert(frame != LIB_NULL && *frame == 80u);
             kvm_component_mailboxes_finish_frame(&mailbox, LIB_TRUE);
         } else {
             lib_test_assert(kvm_component_mailboxes_enqueue_control(&mailbox, &title) == LIB_STATUS_OK);
-            lib_test_assert(kvm_component_mailboxes_take_control(&mailbox, &taken));
+            lib_test_assert(kvm_component_mailboxes_take_control(&mailbox, &taken) == KVM_CONTROL_READY);
             lib_test_assert(taken.kind == 42u);
         }
         base_sync_mutex_unlock(held);
         lib_test_assert(lib_win32_wait_for_single_object(thread, 5000) == LIB_WIN32_WAIT_OBJECT_0);
         if (operation == 2) {
-            lib_test_assert(kvm_component_mailboxes_take_control(&mailbox, &taken));
-            lib_test_assert(taken.kind == KVM_COMPONENT_CONTROL_STOP);
+            lib_test_assert(kvm_component_mailboxes_take_control(&mailbox, &taken) ==
+                KVM_CONTROL_CLOSED);
             lib_test_assert(kvm_component_mailboxes_publish_frame(&mailbox, frames) == LIB_STATUS_INVALID_STATE);
         }
         lib_win32_interlocked_exchange(&contender, 0);

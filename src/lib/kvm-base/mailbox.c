@@ -71,41 +71,38 @@ lib_status kvm_component_mailboxes_enqueue_control(
     kvm_component_mailboxes *mailboxes, const kvm_component_control *control)
 {
     if (control == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    const lib_bool stop = control->kind == KVM_COMPONENT_CONTROL_STOP;
     lib_status status = LIB_STATUS_OK;
-    if (stop) base_sync_mutex_lock(mailboxes->frame_lock);
     base_sync_mutex_lock(mailboxes->control_lock);
     if (mailboxes->closed) {
-        if (!stop) status = LIB_STATUS_INVALID_STATE;
-    } else if (!stop && mailboxes->control_count == KVM_COMPONENT_CONTROL_CAPACITY) {
+        status = LIB_STATUS_INVALID_STATE;
+    } else if (mailboxes->control_count == KVM_COMPONENT_CONTROL_CAPACITY) {
         status = LIB_STATUS_LIMIT_EXCEEDED;
     } else {
         const lib_u32 index = (mailboxes->control_head + mailboxes->control_count) %
-            KVM_COMPONENT_CONTROL_STORAGE_CAPACITY;
+            KVM_COMPONENT_CONTROL_CAPACITY;
         mailboxes->controls[index] = *control;
         ++mailboxes->control_count;
-        if (stop) mailboxes->closed = LIB_TRUE;
     }
     base_sync_mutex_unlock(mailboxes->control_lock);
-    if (stop) base_sync_mutex_unlock(mailboxes->frame_lock);
     return status;
 }
 
-lib_bool kvm_component_mailboxes_take_control(kvm_component_mailboxes *mailboxes,
+kvm_control_result kvm_component_mailboxes_take_control(kvm_component_mailboxes *mailboxes,
     kvm_component_control *out_control)
 {
-    if (mailboxes == LIB_NULL || out_control == LIB_NULL) return LIB_FALSE;
+    kvm_control_result result;
     base_sync_mutex_lock(mailboxes->control_lock);
-    if (mailboxes->control_count == 0u) {
-        base_sync_mutex_unlock(mailboxes->control_lock);
-        return LIB_FALSE;
+    if (mailboxes->control_count == 0u)
+        result = mailboxes->closed ? KVM_CONTROL_CLOSED : KVM_CONTROL_EMPTY;
+    else {
+        *out_control = mailboxes->controls[mailboxes->control_head];
+        mailboxes->control_head = (mailboxes->control_head + 1u) %
+            KVM_COMPONENT_CONTROL_CAPACITY;
+        --mailboxes->control_count;
+        result = KVM_CONTROL_READY;
     }
-    *out_control = mailboxes->controls[mailboxes->control_head];
-    mailboxes->control_head = (mailboxes->control_head + 1u) %
-        KVM_COMPONENT_CONTROL_STORAGE_CAPACITY;
-    --mailboxes->control_count;
     base_sync_mutex_unlock(mailboxes->control_lock);
-    return LIB_TRUE;
+    return result;
 }
 
 void kvm_component_mailboxes_redraw_frame(kvm_component_mailboxes *mailboxes)
@@ -139,11 +136,13 @@ void kvm_component_mailboxes_finish_frame(kvm_component_mailboxes *mailboxes,
     base_sync_mutex_unlock(mailboxes->frame_lock);
 }
 
-void kvm_component_mailboxes_close(kvm_component_mailboxes *mailboxes)
+lib_bool kvm_component_mailboxes_close(kvm_component_mailboxes *mailboxes)
 {
     base_sync_mutex_lock(mailboxes->frame_lock);
     base_sync_mutex_lock(mailboxes->control_lock);
+    lib_bool changed = !mailboxes->closed;
     mailboxes->closed = LIB_TRUE;
     base_sync_mutex_unlock(mailboxes->control_lock);
     base_sync_mutex_unlock(mailboxes->frame_lock);
+    return changed;
 }

@@ -116,6 +116,16 @@ lib_status kvm_component_request_ack(kvm_component *component)
     return kvm_component_enqueue_control(component, &control);
 }
 
+lib_bool kvm_component_take_control(kvm_component *component, kvm_component_control *control)
+{
+    if (lib_atomic_i32_load_explicit(&component->stopping, LIB_MEMORY_ORDER_ACQUIRE))
+        return LIB_FALSE;
+    kvm_control_result result = kvm_component_mailboxes_take_control(&component->mailboxes, control);
+    if (result == KVM_CONTROL_CLOSED)
+        lib_atomic_i32_store_explicit(&component->stopping, 1, LIB_MEMORY_ORDER_RELEASE);
+    return result == KVM_CONTROL_READY;
+}
+
 void kvm_component_acknowledge(kvm_component *component, lib_status status)
 {
     /* Do not touch the input reader's hotkey matcher from the worker. */
@@ -150,19 +160,16 @@ lib_status kvm_component_publish_frame(kvm_component *component, kvm_frame_excha
 
 lib_status kvm_component_request_stop(kvm_component *component)
 {
-    kvm_component_control control = { .kind = KVM_COMPONENT_CONTROL_STOP };
-    return kvm_component_enqueue_control(component, &control);
+    if (component == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!kvm_component_mailboxes_close(&component->mailboxes)) return LIB_STATUS_OK;
+    return kvm_component_notify_accepted(component, LIB_STATUS_OK);
 }
 
 lib_status kvm_component_destroy(kvm_component *component)
 {
-    lib_status status;
     if (component == LIB_NULL) return LIB_STATUS_OK;
-    status = kvm_component_request_stop(component);
-    /* A terminal fault has already closed admission.  It still has one
-     * worker to join; do not make destruction depend on a second STOP. */
-    lib_status cleanup = component->join_worker(component);
-    if (status == LIB_STATUS_OK || status == LIB_STATUS_INVALID_STATE) status = cleanup;
+    (void)kvm_component_request_stop(component);
+    lib_status status = component->join_worker(component);
     kvm_hotkey_matcher_discard(&component->hotkey_matcher);
     component->dispose(component);
     return status;
@@ -170,8 +177,8 @@ lib_status kvm_component_destroy(kvm_component *component)
 
 void kvm_component_fail(kvm_component *component, lib_status status)
 {
-    kvm_component_mailboxes_close(&component->mailboxes);
     lib_atomic_i32_store_explicit(&component->stopping, 1, LIB_MEMORY_ORDER_RELEASE);
+    kvm_component_mailboxes_close(&component->mailboxes);
     /* Failure delivery must not depend on waking the worker. */
     kvm_component_report_failure(component, status);
     (void)kvm_component_mailboxes_notify(&component->mailboxes);

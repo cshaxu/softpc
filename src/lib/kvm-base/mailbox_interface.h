@@ -5,12 +5,10 @@
 #include "lib/kvm-base/frame_exchange_interface.h"
 
 #define KVM_COMPONENT_CONTROL_CAPACITY 32u
-#define KVM_COMPONENT_CONTROL_STORAGE_CAPACITY (KVM_COMPONENT_CONTROL_CAPACITY + 1u)
 #define KVM_COMPONENT_CONTROL_PAYLOAD_CAPACITY 128u
-#define KVM_COMPONENT_CONTROL_STOP 0u
 #define KVM_COMPONENT_CONTROL_REQUEST_ACK 0x80000000u
 
-/* STOP and ACK are shared. All other kinds and payload bytes
+/* ACK is shared. All other kinds and payload bytes
  * belong to the consumer; initialize unused bytes before enqueueing. */
 typedef struct kvm_component_control {
     lib_u32 kind;
@@ -28,7 +26,7 @@ typedef struct kvm_component_mailboxes {
     base_sync_mutex *frame_lock;
     base_sync_mutex *control_lock;
     kvm_frame_exchange *frames;
-    kvm_component_control controls[KVM_COMPONENT_CONTROL_STORAGE_CAPACITY];
+    kvm_component_control controls[KVM_COMPONENT_CONTROL_CAPACITY];
     lib_u32 control_head;
     lib_u32 control_count;
     lib_bool closed;
@@ -48,17 +46,22 @@ lib_status kvm_component_mailboxes_create(kvm_component_mailboxes *mailboxes);
 lib_status kvm_component_mailboxes_select_notify(kvm_component_mailboxes *mailboxes,
     kvm_mailbox_notify_fn notify, void *context);
 lib_status kvm_component_mailboxes_notify(kvm_component_mailboxes *mailboxes);
-void kvm_component_mailboxes_close(kvm_component_mailboxes *mailboxes);
+lib_bool kvm_component_mailboxes_close(kvm_component_mailboxes *mailboxes);
 void kvm_component_mailboxes_destroy(kvm_component_mailboxes *mailboxes);
 /* Bind the single producer-owned exchange; later notifications must use the
  * same exchange. It outlives worker join and mailbox destruction. */
 lib_status kvm_component_mailboxes_publish_frame(kvm_component_mailboxes *mailboxes,
     kvm_frame_exchange *frames);
-/* Appends one copied control. Capacity failure leaves the FIFO unchanged.
- * STOP is terminal, idempotent and has one reserved slot. */
+/* Appends one copied control. Capacity failure leaves the FIFO unchanged. */
 lib_status kvm_component_mailboxes_enqueue_control(
     kvm_component_mailboxes *mailboxes, const kvm_component_control *control);
-lib_bool kvm_component_mailboxes_take_control(kvm_component_mailboxes *mailboxes,
+typedef enum kvm_control_result {
+    KVM_CONTROL_EMPTY,
+    KVM_CONTROL_READY,
+    KVM_CONTROL_CLOSED
+} kvm_control_result;
+
+kvm_control_result kvm_component_mailboxes_take_control(kvm_component_mailboxes *mailboxes,
     kvm_component_control *out_control);
 const void *kvm_component_mailboxes_take_frame(kvm_component_mailboxes *mailboxes,
     const void **previous);

@@ -167,15 +167,15 @@ actual host clipping bounds, not an assumed full client rectangle.
   consume the outstanding result or retire the source before waiting again.
 - The control mailbox is FIFO. It accepts up to 32 ordinary control records;
   enqueue beyond that limit returns `LIB_STATUS_LIMIT_EXCEEDED` without
-  overwriting an existing record. A STOP record has one reserved FIFO slot and
-  is idempotent. Once STOP is queued or a terminal fault closes admission, later
-  frame and non-STOP control requests return
+  overwriting an existing record. Closure is idempotent and consumes no slot.
+  Once closed, later frame and control requests return
   `LIB_STATUS_INVALID_STATE`. Each call admits one control record. A
   rejected control enqueue is returned to its caller without faulting the
   component. Notification failure after acceptance is terminal and also
   reported through the component failure sink; it is not permission to replay.
 - A worker drains control records in FIFO order before it considers the latest
-  frame. On STOP it consumes no later control or frame: it retires native
+  frame. On normal close it drains accepted controls including barriers.
+  On fault it aborts the drain. At exit it retires native
   input/output, emits exactly one `KVM_EVENT_SOURCE_RETIRED`, and exits.
   Post-start Window failures use that same cleanup path, reporting the fault;
   creation failure is distinct and does not retire an uncreated source.

@@ -4,8 +4,7 @@
 #include "lib/kvm-window/window_interface.h"
 #include "lib/kvm-base/worker_interface.h"
 
-/* Ordinary control kinds are private to this consumer. STOP remains the
- * shared transport marker; the FIFO does not interpret these payloads. */
+/* Leaf controls share the FIFO with the Base ACK. */
 enum {
     KVM_WINDOW_CONTROL_SET_TITLE = 1u,
     KVM_WINDOW_CONTROL_SET_FROZEN,

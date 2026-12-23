@@ -161,21 +161,16 @@ void kvm_console_run(kvm_console *console)
             kvm_component_fail(&console->base, LIB_STATUS_IO_ERROR);
             break;
         }
-        if (event_index == 1u) break;
-        if (lib_atomic_i32_load_explicit(&console->base.stopping,
-                LIB_MEMORY_ORDER_ACQUIRE) != 0) break;
-        while (kvm_component_mailboxes_take_control(&console->base.mailboxes, &control)) {
-            if (control.kind == KVM_COMPONENT_CONTROL_STOP) goto done;
+        while (kvm_component_take_control(&console->base, &control)) {
             if (control.kind != KVM_COMPONENT_CONTROL_REQUEST_ACK) {
                 kvm_component_fail(&console->base, LIB_STATUS_INVALID_ARGUMENT);
                 goto done;
             }
             kvm_console_consume_frame(console, &latest);
             kvm_component_acknowledge(&console->base, latest);
-            if (lib_atomic_i32_load_explicit(&console->base.stopping,
-                    LIB_MEMORY_ORDER_ACQUIRE)) goto done;
         }
-        kvm_console_consume_frame(console, &latest);
+        if (!lib_atomic_i32_load_explicit(&console->base.stopping, LIB_MEMORY_ORDER_ACQUIRE))
+            kvm_console_consume_frame(console, &latest);
     }
 done:
     /* Detach waits for any in-flight callback on every exit, including a
@@ -201,7 +196,7 @@ lib_status kvm_console_worker_start(kvm_console *console)
 
 lib_status kvm_console_worker_join(kvm_console *console)
 {
-    /* STOP closes admission. A separate terminal wake covers failed notification.
+    /* Destruction closes admission. A separate terminal wake covers failed notification.
      * If the wake fails only an already finished worker may be reclaimed. */
     lib_status status = base_sync_event_signal(console->stop);
     lib_status joined = kvm_console_platform_join(console, status == LIB_STATUS_OK);

@@ -512,7 +512,10 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
         lib_win32_dword wait = lib_win32_msg_wait_for_multiple_objects(
             1u, &state->stop, LIB_WIN32_FALSE,
             LIB_WIN32_INFINITE, LIB_WIN32_QS_ALLINPUT);
-        if (wait == LIB_WIN32_WAIT_OBJECT_0) break;
+        if (wait == LIB_WIN32_WAIT_OBJECT_0) {
+            win32_window_drain_mailboxes(window, context);
+            break;
+        }
         if (wait == LIB_WIN32_WAIT_FAILED) {
             kvm_component_fail(&component->base, LIB_STATUS_IO_ERROR);
         }
@@ -587,7 +590,7 @@ lib_status kvm_window_worker_join(kvm_window *component)
 {
     kvm_window_win32_state *state = component->worker_state;
     lib_win32_dword result = LIB_STATUS_OK;
-    /* STOP closes normal admission. This terminal wake exits the native
+    /* Destruction closes admission. This terminal wake exits the native
      * message wait even if the ordinary mailbox notification failed. */
     lib_win32_dword timeout = lib_win32_set_event(state->stop) ? LIB_WIN32_INFINITE : 0u;
     if (lib_win32_wait_for_single_object(state->worker, timeout) != LIB_WIN32_WAIT_OBJECT_0)

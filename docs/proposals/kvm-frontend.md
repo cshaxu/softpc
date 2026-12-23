@@ -102,6 +102,12 @@ Swept window ACK tokens and all text frame writers. Both leaves use Base request
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 1.501 s, build 1.845 s, rebuild 1.989 s, publish 1.365 s, tests 28.437 s. SHA-256 ee21e2028f4221010ac39b6c8a9593537111cbe4c37d2f24e0df5545993d83bc.
 
+## P6 — Drain accepted controls on close without a reserved stop record
+
+Searched all STOP kinds and capacity consumers in source and tests. Closing under ordered locks consumes zero slots. Worker drain distinguishes empty from closed, terminal faults still abort and native modal cancellation remains. Fixtures cover full FIFO, consecutive ACK before immediate destroy, retirement and notification failures. No additional queue or thread.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 1.482 s, build 10.428 s, rebuild 1.803 s, publish 1.21 s, tests 28.61 s. SHA-256 38d09e85734cc494b98d7a75f67ce9a79c72cae47dbbcd7ee5d48656ad4b4f3e.
+
 ## Original owner brief
 
 ```text

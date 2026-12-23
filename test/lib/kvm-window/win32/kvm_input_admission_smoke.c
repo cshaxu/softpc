@@ -279,11 +279,10 @@ int main(void)
     /* Call mailbox API so ordinary rejected control does not add a failure report. */
     kvm_component_control title = { .kind = KVM_WINDOW_CONTROL_SET_TITLE };
     lib_test_assert(kvm_component_mailboxes_enqueue_control(&window.base.mailboxes, &title) == LIB_STATUS_INVALID_STATE);
-    lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &taken));
+    lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &taken) == KVM_CONTROL_READY);
     lib_test_assert(taken.kind == KVM_WINDOW_CONTROL_SET_TITLE);
-    lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &taken));
-    lib_test_assert(taken.kind == KVM_COMPONENT_CONTROL_STOP);
-    lib_test_assert(!kvm_component_mailboxes_take_control(&window.base.mailboxes, &taken));
+    lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &taken) ==
+        KVM_CONTROL_CLOSED);
     lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
     /* A held frame-copy lock must not block control producer/consumer. */
     initialize();
@@ -291,13 +290,13 @@ int main(void)
     lib_win32_handle control_thread = lib_win32_create_thread(LIB_NULL, 0, enqueue_title, LIB_NULL, 0, LIB_NULL);
     lib_test_assert(control_thread);
     lib_test_assert(lib_win32_wait_for_single_object(control_thread, 5000) == LIB_WIN32_WAIT_OBJECT_0);
-    lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &taken));
+    lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &taken) == KVM_CONTROL_READY);
     lib_test_assert(taken.kind == KVM_WINDOW_CONTROL_SET_TITLE);
     base_sync_mutex_unlock(window.base.mailboxes.frame_lock);
     lib_win32_close_handle(control_thread);
     lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
     /* Either producer may win the admission lock, but no publish may commit
-     * after STOP's boundary. Repeat the public concurrent paths without lib_win32_sleep. */
+     * after closure. Repeat the public concurrent paths without lib_win32_sleep. */
     for (lib_u32 i = 0; i != 32; ++i) {
         initialize();
         start_race = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);

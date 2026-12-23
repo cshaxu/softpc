@@ -30,7 +30,7 @@ lib_status kvm_component_initialize(kvm_component *component,
     const kvm_component_options *options, kvm_component_join_fn join_worker,
     kvm_component_dispose_fn dispose);
 /* Notify the borrowed exchange after the producer's typed commit.
- * STOP or terminal fault rejects later publications with INVALID_STATE. */
+ * Closure or terminal fault rejects later publications with INVALID_STATE. */
 lib_status kvm_component_publish_frame(kvm_component *component,
     kvm_frame_exchange *frames);
 /* Workers pass a live component, a valid event and a bound delivery sink. */
@@ -46,6 +46,7 @@ lib_bool kvm_component_emit_to(kvm_component *component, const kvm_input_event *
 lib_bool kvm_component_reset_input(kvm_component *component);
 lib_status kvm_component_enqueue_control(kvm_component *component,
     const kvm_component_control *control);
+lib_bool kvm_component_take_control(kvm_component *component, kvm_component_control *control);
 void kvm_component_acknowledge(kvm_component *component, lib_status status);
 void kvm_component_retire(kvm_component *component, lib_status status);
 /* Terminal failure: closes admission and reports once on the detecting thread,

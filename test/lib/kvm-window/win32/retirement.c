@@ -281,7 +281,7 @@ void test_window_retire(kvm_window *window)
     if (scenario==16) lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE)==LIB_STATUS_OK);
     if (scenario==17) lib_test_assert(kvm_window_set_frozen(window, LIB_TRUE)==LIB_STATUS_OK);
     lib_win32_set_event(proceed);
-    /* Wait for the actual worker before destroy queues an additional STOP. */
+    /* Wait for the actual worker before the owner joins and disposes it. */
     kvm_window_win32_state *state = window->worker_state;
     lib_test_assert(lib_win32_wait_for_single_object(state->worker, 5000u) == LIB_WIN32_WAIT_OBJECT_0);
     lib_test_assert(retired == 1);

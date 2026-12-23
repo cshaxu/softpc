@@ -267,7 +267,7 @@ int main(void)
         lib_test_assert(lib_win32_wait_for_single_object(acknowledged, 3000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_win32_get_window_text_a(target, title, sizeof(title));
         lib_test_assert(lib_text_compare(title, "modal-after") == 0);
-        /* STOP must unwind the nested loop without an external cancel/Enter. */
+        /* Closure must unwind the nested loop without an external cancel/Enter. */
         lib_test_assert(kvm_window_destroy(w)==LIB_STATUS_OK);
         lib_test_assert(lib_win32_wait_for_single_object(exited, 0) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(lib_win32_wait_for_single_object(retired, 0) == LIB_WIN32_WAIT_OBJECT_0);

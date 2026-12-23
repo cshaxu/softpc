@@ -29,9 +29,8 @@ typedef struct kvm_component_options {
  * replies after a timeout. Failure or retirement cancels outstanding waits.
  * The sink must accept worker ACKs concurrently with reader input. */
 lib_status kvm_component_request_ack(kvm_component *component);
-/* Appends one FIFO STOP record. A repeated request is idempotent; a full
- * ordinary control queue still has its reserved STOP slot. Other control
- * enqueue failures are returned. A rejected request is not a worker fault. */
+/* Idempotently close admission. The worker drains accepted controls even
+ * when the FIFO was full at closure. A terminal fault aborts the drain. */
 lib_status kvm_component_request_stop(kvm_component *component);
 /* Synchronous destruction: request terminal stop, wait for the worker and its
  * callbacks to exit, then free storage. The owner serializes destroy and never

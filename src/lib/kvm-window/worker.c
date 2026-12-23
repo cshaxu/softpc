@@ -110,16 +110,10 @@ lib_bool kvm_window_consume_mailboxes(kvm_window_state *context)
 {
     kvm_component_control control;
 
-    while (kvm_window_running(context) &&
-        kvm_component_mailboxes_take_control(&context->component->base.mailboxes,
-            &control)) {
+    while (kvm_component_take_control(&context->component->base, &control)) {
         lib_status status = LIB_STATUS_OK;
         const kvm_window_mode before = context->mode;
         switch (control.kind) {
-        case KVM_COMPONENT_CONTROL_STOP:
-            lib_atomic_i32_store_explicit(&context->component->base.stopping, 1,
-                LIB_MEMORY_ORDER_RELEASE);
-            return LIB_FALSE;
         case KVM_WINDOW_CONTROL_SET_TITLE:
             if (!lib_memory_find(control.payload, '\0', KVM_WINDOW_TITLE_CAPACITY))
                 status = LIB_STATUS_INVALID_ARGUMENT;

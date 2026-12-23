@@ -18,7 +18,7 @@ lib_status kvm_console_create(const kvm_console_options *options, kvm_console **
  * The consumer retains displayed input until successful finish; activation can redraw
  * it without a new publication. No separate historical frame is retained.
  * The exchange stays fixed through destroy, including a cleanup-error return.
- * Notifications after STOP return INVALID_STATE. */
+ * Notifications after closure return INVALID_STATE. */
 lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *frames);
 /* Same FIFO barrier as kvm_component_request_ack. ACK reports INVALID_STATE
  * when the latest frame was skipped for lack of a current output binding. */
