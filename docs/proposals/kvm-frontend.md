@@ -983,3 +983,68 @@ full cached delivery. Configure/build/rebuild/publish/tests took
 integrations passed. Both published binaries match SHA-256
 dbf736cb45fd6bb44d830079887d92f7ed350ca1e439e5631b9c3e2e7d197893
 (build timestamp Dec 23 2026 01:01:50).
+
+## P60–P65 targeted review
+
+Baseline a5039099. Coordinator owns each decision and proof. Review P60 Session
+construction across three repos, P61 matcher pointer contracts, P62 direct and
+transitive test sources and links, P63 Broker focus calls, P64 large Window,
+PCM, Broker and Console fixtures. Retain with consumer evidence or simplify
+with focused tests. P65 requires each row resolved, manifest verification,
+standalone ten-directory tests, global full delivery and eight quality checks.
+No peer changes or unrelated Emulator work. Stop on coverage loss.
+
+### P60–P65 results
+
+- P60. Searched `rg kvm_window_create` across SoftPC a5039099, NXVM
+  888525c3db and NTVDM64 fac6b42dce. Session assembles three stable values
+  plus per-create title and freeze. Console already takes component options.
+  Nesting the entire Window options would retain transient inputs. Splitting
+  it would change the standalone NXVM linear diagnostic and NT console
+  controller contract for three assignments. Keep leaf headers private to
+  authorized callers, independent input tables, display and fullscreen in
+  Session, and the existing failed-restore destruction contract.
+- P61. Searched matcher submit, discard, held_key and component emit_to.
+  Both leaves require sinks. Component supplies embedded storage and a
+  copied event, Window also supplies its own callback. NXVM follows that
+  pattern. NT console keyboard supplies an embedded matcher, local event
+  and forward callback. All discard calls supply storage. Require these
+  inputs explicitly, preserve optional ledger lookup, terminal failure,
+  release, replay and registry copies. No new transfer of ownership.
+- P62. A configured Ninja unit executable with direct integration source
+  passed before and now fails with Mixed unit and integration sources.
+  The reciprocal integration driver still configures. Use the registration
+  class at the existing traversal. Lib and KVM probes cover both directions
+  including aliases, helper sources and outward links. Raw names cover
+  non-target links while traversal resolves aliases and objects. Keep both.
+  Warm independent configure seconds in alternating pairs, old 1.137,
+  1.208, 1.092 and new 1.148, 1.035, 1.029. No speed claim.
+- P63. The existing display fixture records window lookup, minimized query,
+  optional restore, foreground, active and focus calls. Missing handle ends
+  at lookup. Rejection ends without retry. Any implicit request in cooked
+  or raw binding fails the exhausted trace. Preserve all host operations.
+  Only the fixture substitutes focus APIs. Presentation timing stays covered.
+- P64. Reviewed setup, fault isolation and cleanup and compared six-line
+  stripped blocks in test/kvm/window, test/lib/audio/pcm, console-broker
+  and console. Window already shares init_window_probe across capture,
+  sizing and controls in one process. No repeated blocks there or in
+  Console or Broker. Two PCM overlaps were signatures and function edges
+  around different writable waits and progress simulation. Keep the
+  blocking fake separate from the immediate probe. No test split or removal.
+- P65. Production C/H +3/-4, 132 files, 11049 lines and 555 functions.
+  Lexical CC delta from a5039099 is -4 (submit 9 to 6, discard 2 to 1),
+  total 2423, peak 26. Test C/H +36/-2, 84 files, 12951 lines, 602
+  functions, CC +2 to 2609, peak 31. Counts use source decisions inside
+  functions, excluding macro expansion. Test CMake +15/-1. No new target,
+  dependency edge, platform implementation, runtime state or product ABI.
+  Paired Lib and KVM checks share one rule. No guest performance claim.
+
+Independent ten-directory build first caught an unclassified synthetic
+KVM integration probe. Labelled it and the authorized display probe,
+added the direct negative and reran 136/136 (131 unit, 5 integration,
+28.63 s). Final import contents rechecked bytewise. Global cached
+configure/build/rebuild/publish/tests 2.136/20.646/2.250/1.799/48.738 s,
+20 gates, 203 units and 20 integrations passed. Both binaries Dec 23 2026
+08:04:35, SHA-256
+ba60e4d8f49f58cb81db8f4420e7be079d68ced9de56da33559b57105560c724.
+Peers checked statically only. Windows x86 qualification only.
