@@ -12,7 +12,7 @@ include(\"${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake\")
 ")
 
 file(APPEND "${root}/CMakeLists.txt" [=[
-foreach(component types base storage console console-broker)
+foreach(component types base window storage console console-broker)
     add_library(${component} INTERFACE)
 endforeach()
 add_library(host::disk ALIAS storage)

@@ -255,12 +255,10 @@ original device ABI. Lib and Emulator remain ISA-independent; none may
 import App, VM, Compat or MVDM.
 
 `lib/` is the canonical checked-in shared-library corpus, not a runtime or
-build dependency on NXVM or NTVDM64. NXVM adopts this corpus exactly. It
-consumes and produces copied controls/input and bounded immutable frame references. It owns
-the generic mailbox mechanics, independent console/window message loops,
-host-input normalization, registered-chord matching, mouse capture, clock,
-synchronization,
-storage primitives and bounded PCM playback. Emulator machine owns its executor queue; VM converts
+build dependency on NXVM or NTVDM64. NXVM adopts this corpus exactly. Lib owns native Console and Window operations,
+host-input normalization, clock, synchronization, storage and bounded PCM playback.
+KVM owns copied controls and input, immutable frame references, mailboxes,
+registered-chord matching, scaling and mouse capture policy. Emulator machine owns its executor queue; VM converts
 copied input to the original machine protocol; app supplies product command
 and hotkey policy to Emulator session. SoftPC publishes each admitted shared-library change as the
 canonical corpus for NXVM to adopt exactly; the projects do not maintain
@@ -416,8 +414,7 @@ vocabulary needed by matching platforms. Its platform contracts have
 that narrower audience under the same direct include rule. Native input decoding is
 declared by Base's adapter support interface and implemented only by Base;
 callers never reach its platform headers. KVM owns neutral event delivery. Emulator Session owns
-guest character synthesis. Window-only message decoding and key-state queries remain in
-kvm-window. Emulator consumes neutral KVM events, not native records. The
+guest character synthesis. Lib Window decodes window messages and queries key state. Emulator consumes neutral KVM events, not native records. The
 Base adapter support interface is not an application input API.
 
 Emulator session control is the sole product-state writer. VM, broker, and KVM

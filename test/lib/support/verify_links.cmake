@@ -1,6 +1,11 @@
 get_filename_component(shared_sources "${CMAKE_CURRENT_LIST_DIR}/../../../src" ABSOLUTE)
 include("${shared_sources}/lib/component_dependencies.cmake")
 
+set(lib_fixture_display "../lib/console-broker/display.c" "../lib/console/win32/display.c")
+foreach(fixture IN ITEMS capture keyboard retirement desktop)
+    set(lib_fixture_${fixture} "../lib/window/win32/${fixture}.c")
+endforeach()
+
 # Unit owners follow source paths, including every file on a mixed target.
 # Inspect helpers once per root. Production targets have their own DAG check.
 function(shared_unit_links corpus target components prefix leaves)
@@ -51,7 +56,7 @@ function(shared_unit_links corpus target components prefix leaves)
                 endif()
                 continue()
             elseif(source MATCHES "^[.][.]/")
-                if(NOT source STREQUAL "${fixture_${current}}")
+                if(NOT source IN_LIST fixture_${current})
                     shared_reject("Foreign test source: ${current} -> ${source}")
                 endif()
                 continue()

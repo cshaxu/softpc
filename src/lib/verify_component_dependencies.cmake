@@ -47,7 +47,8 @@ function(check_link owner dependency)
     endif()
     if(dependency IN_LIST library_components)
         library_check_edge("${owner}" "${dependency}")
-    elseif((dependency STREQUAL "user32" AND owner MATCHES "^(base|console-broker)$") OR
+    elseif((dependency STREQUAL "user32" AND owner MATCHES "^(base|window|console)$") OR
+           (dependency STREQUAL "gdi32" AND owner STREQUAL "window") OR
            (dependency STREQUAL "ole32" AND owner STREQUAL "audio-pcm") OR
            (dependency STREQUAL "winmm" AND owner STREQUAL "audio-midi") OR
            (dependency MATCHES "^(threads::threads|bcrypt)$" AND owner STREQUAL "base"))

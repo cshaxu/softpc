@@ -2,32 +2,36 @@
 
 ## Current Work
 
-T106 open. S67 accepted and closed. S68 delivered through P13. Shared components refrozen pending acceptance.
+T106 open. S68 accepted and closed at 6035d409. S69 P1-P4 delivered pending owner acceptance. Public packages refrozen.
 
-## M9 T106 S68 Packet
+## M9 T106 S69 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S67 and authorized S68 P1-P6 and P7-P11 callback contracts, then P12-P13 shared PC mapping and KVM classification. |
-| Objective | Govern Emulator ownership, contract symmetry, defenses and complexity. |
-| Non-goals | No peer changes, guest changes, product policy changes or other shared package edits. |
-| Reference Baseline | SoftPC d5893a19, NXVM 08679a4673 and NTVDM64 6817bdeb63 read only. |
-| Candidate Proposal | [Shared quality sequence](../proposals/shared-quality.md) |
-| Files And ABI Surface | KVM Session, Emulator Session, x86-ibmpc Product, gates and manifests, SoftPC product and tests. Preserve product behavior. |
+| Admission And Approval | Owner accepted S68 and inserted S69. Public packages thawed only for platform boundaries. |
+| Objective | Confine native implementations to Lib and Lib tests. |
+| Non-goals | No guest changes, peer changes or new Linux implementations or Linux builds. |
+| Reference Baseline | SoftPC 6035d409. |
+| Candidate Proposal | [Platform boundaries](../proposals/platform-boundaries.md) |
+| Files And ABI Surface | Public ten directories, corresponding checks, build and documentation. |
 | Applicable Rules | Execution, architecture, coding, documentation, shared ownership and UI. |
-| Verification | Owner tests, positive and negative gates, independent package and full delivery from KVM with dual publication. |
-| Expected Markers | Generation and input isolation, session exit, startup and teardown preserved. |
-| Asset Needs | Own build/s68, s68-gate, s68-machine, s68-session and delivery runs. Investigate after two minutes idle or 2 GiB. Preserve INIs and media. |
+| Verification | Owner and negative tests, independent export, full global delivery and dual publication. |
+| Expected Markers | Preserve input, shutdown, ACK, focus, frame and capture behavior. |
+| Asset Needs | Own build/s69, s69-window, s69-wtest, s69-console and delivery runs. Investigate after two minutes idle or 2 GiB. Preserve INIs and media. |
 | Reporting Requirements | Eight quality areas, scope and tests. |
 | Stop Conditions | Unexpected lifecycle, delivery or coverage failure. |
 | Exit Criteria | Verify, push, refreeze and await owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S67，准入T106 S68，按照既定规划采用多agent并行审计和治理Emulator，公共Emulator仅限本次整改解冻，严格落实八项质量规范，特别注意架构统一性、对称性、上下游契约和防御性编程。自行设定目标持续执行到全部完成，老规矩大五件套。 P7-P11 按照这个方案整改。产品必须注册状态映射，保留窗口关闭例外并加注释。 好，批准S68追加P12和P13，按照你的建议实施。相关公共组件仅限本次整改解冻，采用多agent并行执行，严格落实八项质量规范，保持架构统一、代码极简，补齐programmatic门禁，老规矩大五件套。 |
-| Similar-Issue Sweep | Platform references, assembly, callback ownership, lifecycle and test dependencies across all four owners. |
+| Original Owner Request | 好，验收通过，收口S68，插入T106 S69，原有任务顺延。按照你的建议采用多agent并行实施公共组件平台边界统一，只有Lib允许平台相关实现，src和test一起治理，补齐programmatic门禁。公共十组件仅限本次整改解冻，严格落实八项质量规范，Linux暂不新增实现或编译，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。 |
+| Similar-Issue Sweep | Native headers, symbols, directories, build selection, links and fixtures across all five packages. |
 
 ## Current Technical Baseline
 
-[S68](../proposals/shared-quality.md) P12-P13 full from KVM 192/192 and independent export from KVM 85/85. Both releases SHA-256 dd1d000d1b3f20c6570c37a24f11b14eb879246fc12515e1e1be618bba5405ed.
+S69 full run-22533-29150 passed 245/245 including 20 gates, 205 unit and 20 integration tests.
+Configure 1.943 s, cached builds 2.949 and 2.455 s, publication 1.725 s, tests 37.649 s.
+Both releases SHA-256 6c4761996faf91a25039ad91e9abd350758c761993b812415eba08c22f73b27f. Both INIs preserved.
+
+[S68](../history/M9-T106-S68-emulator-quality.md) P12-P13 full from KVM 192/192 and independent export from KVM 85/85. Both releases SHA-256 dd1d000d1b3f20c6570c37a24f11b14eb879246fc12515e1e1be618bba5405ed.
 
 S68 P7-P11 full from Emulator 153/153 and independent Emulator 24/24. Both releases SHA-256 86adca45de77e9f2b27fd6010a86841a237183b14b06b32a5efc981a462ac5dc.
 

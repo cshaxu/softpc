@@ -148,7 +148,7 @@ lib_status emulator_presentation_create(const emulator_presentation_options *opt
         status = emulator_control_initialize(&ui->control, emulator_presentation_monitor_receive, ui);
     }
     if (status == LIB_STATUS_OK)
-        status = console_broker_create(ui->control.monitor, CONSOLE_BROKER_COOKED_LINES,
+        status = console_broker_create(ui->control.monitor, LIB_CONSOLE_COOKED_LINES,
             &ui->control.broker);
     if (status != LIB_STATUS_OK) {
         if (ui->control.monitor) emulator_control_dispose(&ui->control);
@@ -203,9 +203,9 @@ lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulato
         if (!vm) return LIB_STATUS_INVALID_STATE;
         status = console_broker_replace(ui->control.broker,
             raw ? ui->control.monitor : vm, raw ? vm : ui->control.monitor,
-            raw ? CONSOLE_BROKER_RAW_EVENTS : CONSOLE_BROKER_COOKED_LINES);
+            raw ? LIB_CONSOLE_RAW_EVENTS : LIB_CONSOLE_COOKED_LINES);
         if (status != LIB_STATUS_OK) return status;
-        if (!raw && state != EMULATOR_SESSION_MACHINE_RUNNING) console_broker_request_focus();
+        if (!raw && state != EMULATOR_SESSION_MACHINE_RUNNING) lib_console_request_focus();
         return emulator_presentation_emit_broker(ui, raw);
     }
     case EMULATOR_PRESENTATION_ACTION_DESTROY_VM_CONSOLE:
@@ -282,7 +282,7 @@ lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bo
         vm_console_current && !(show_status && ui->console_surface == CONSOLE_STATUS));
     if (status == LIB_STATUS_OK && vm_console_current) {
         if (!show_status && !window_actual && ui->console_surface != CONSOLE_GUEST)
-            console_broker_request_focus();
+            lib_console_request_focus();
         /* A retiring Window still owns focus until its completion arrives. */
         ui->console_surface = show_status ? CONSOLE_STATUS :
             (window_actual ? CONSOLE_EMPTY : CONSOLE_GUEST);

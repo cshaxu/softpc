@@ -295,12 +295,12 @@ endforeach()
 # that copy rather than a hidden literal.
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/window_interface.h" window_header)
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/window.c" window_source)
-file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/win32/component.c"
+file(READ "${SOFTPC_SOURCE_DIR}/src/lib/window/win32/component.c"
     native_window_source)
 string(FIND "${window_header}" "const char *initial_title" title_option_index)
 string(FIND "${window_source}" "lib_memory_copy(window->initial_title" title_copy_index)
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/worker.c" window_worker)
-string(FIND "${window_worker}" "kvm_window_platform_title(state, state->component->initial_title)" title_worker_index)
+string(FIND "${window_worker}" "lib_window_title(state->window, state->component->initial_title)" title_worker_index)
 if(title_option_index EQUAL -1 OR title_copy_index EQUAL -1 OR
     title_worker_index EQUAL -1)
     message(FATAL_ERROR "kvm-window must use the application's copied initial title")
@@ -481,8 +481,8 @@ if(normalized_window_frontend MATCHES "ega_planes|\\bdac\\b")
     message(FATAL_ERROR "Standalone window bypasses the original SoftPC renderer")
 endif()
 
-file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/console/win32/component.c" console_frontend)
-string(TOLOWER "${native_window_source}${console_frontend}" normalized_frontends)
+file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/console/worker.c" console_frontend)
+string(TOLOWER "${native_window_source}${window_worker}${console_frontend}" normalized_frontends)
 if(normalized_frontends MATCHES "host_key_(down|up)|mouse_send")
     message(FATAL_ERROR "Standalone frontend bypasses original SoftPC input controllers")
 endif()

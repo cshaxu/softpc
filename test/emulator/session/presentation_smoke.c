@@ -229,15 +229,15 @@ lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *e
     ++console_frames;
     return publish_status;
 }
-lib_status console_broker_create(lib_console *initial, console_broker_mode mode,
+lib_status console_broker_create(lib_console *initial, lib_console_mode mode,
     console_broker **out)
 { if (creation_failure == 3u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
-  lib_test_assert(mode == CONSOLE_BROKER_COOKED_LINES); broker_fake.current = initial;
+  lib_test_assert(mode == LIB_CONSOLE_COOKED_LINES); broker_fake.current = initial;
   *out = &broker_fake; return LIB_STATUS_OK; }
 static lib_u32 focus_requests;
-void console_broker_request_focus(void) { ++focus_requests; }
+void lib_console_request_focus(void) { ++focus_requests; }
 lib_status console_broker_replace(console_broker *broker,
-    lib_console *expected, lib_console *next, console_broker_mode mode)
+    lib_console *expected, lib_console *next, lib_console_mode mode)
 { (void)mode; lib_test_assert(broker->current == expected); broker->current = next; return LIB_STATUS_OK; }
 lib_status console_broker_request_cooked_line(console_broker *broker,
     lib_console *expected)

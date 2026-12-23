@@ -353,8 +353,8 @@ Shared KVM has five owners. `kvm/session/` owns interface selection and leaf lif
 `kvm/types/` holds value and callback contracts.
 `kvm/base/` owns frame publication, input processing and worker mailboxes.
 `kvm/window/` owns one Window lifecycle and `kvm/console/` owns one VM
-Console lifecycle. Each of Window and VM Console has its own Win32 and Linux
-implementation. Neither component owns the product monitor Console, native
+Console lifecycle. Lib Window owns native message dispatch and surfaces. Lib Console
+owns the native Console backend. Both KVM leaves are portable. Neither component owns the product monitor Console, native
 Console handles/modes, or the product decision to exist.
 
 Registration and help list Ctrl+Alt chords in three groups, in order:

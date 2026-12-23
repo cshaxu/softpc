@@ -62,4 +62,9 @@ lib_bool base_sync_task_cancelled(const base_sync_task *task);
 lib_status base_sync_task_join(base_sync_task *task);
 lib_status base_sync_task_destroy(base_sync_task *task);
 
+/* Reap an owned task after a separate cancellation attempt. Without wait,
+ * only a confirmed exit can be reclaimed. INTERNAL_ERROR retains ownership;
+ * OK and IO_ERROR (close failed) both consume the task. */
+lib_status base_sync_task_reap(base_sync_task *task, lib_bool wait);
+
 #endif
