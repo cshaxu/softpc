@@ -296,13 +296,13 @@ static void overlay_index(const char *path)
     lib_storage_medium *medium = LIB_NULL;
     lib_u8 source[8201], actual[8201];
     for (lib_size i = 0; i < sizeof(source); ++i) source[i] = (lib_u8)(i * 17u + 3u);
-    lib_test_assert(lib_storage_medium_page_count((lib_size)-1) ==
+    lib_test_assert(medium_page_count((lib_size)-1) ==
         (lib_size)-1 / 4096u + 1u);
     /* Reject the huge index before allocating it; no multi-GiB test memory. */
     fail_allocation_at = allocation_attempts + 2u;
     lib_test_assert(lib_storage_medium_create_zero_overlay((lib_size)-1, &medium) == LIB_STATUS_NO_MEMORY);
     lib_test_assert(medium == LIB_NULL && live_allocations == 0u);
-    lib_test_assert(last_allocation == lib_storage_medium_page_count((lib_size)-1) * sizeof(void *));
+    lib_test_assert(last_allocation == medium_page_count((lib_size)-1) * sizeof(void *));
     fail_allocation_at = 0u;
     lib_test_assert(lib_storage_medium_create_zero_overlay(0u, &medium) == LIB_STATUS_OK);
     lib_test_assert(medium->pages == LIB_NULL && live_allocations == 1u);
@@ -441,7 +441,12 @@ int main(void)
         lib_test_assert(lib_storage_medium_read_at(medium, 0u, sizeof(actual), actual) == LIB_STATUS_OK);
         lib_test_assert(lib_memory_compare(actual, payload, sizeof(payload)) == 0);
         write_calls = flush_calls = 0;
+        write_calls = flush_calls = 0;
         lib_test_assert(lib_storage_medium_fill_at(medium, sizeof(payload), 0u, 0u) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_medium_write_at(medium, sizeof(payload), LIB_NULL, 0u) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_medium_write_at(medium, sizeof(payload) + 1u, LIB_NULL, 0u) == LIB_STATUS_INVALID_ARGUMENT);
+        lib_test_assert(lib_storage_medium_write_at(medium, 0u, LIB_NULL, 1u) == LIB_STATUS_INVALID_ARGUMENT);
+        lib_test_assert(write_calls == 0 && flush_calls == 0);
         lib_test_assert(lib_storage_medium_fill_at(medium, 1u, 2u, 'F') ==
             (mode == LIB_STORAGE_MEDIUM_READONLY ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK));
         lib_test_assert(flush_calls == (mode == LIB_STORAGE_MEDIUM_DIRECT ? 1u : 0u));
