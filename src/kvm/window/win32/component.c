@@ -448,8 +448,7 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
     lib_win32_send_message_a(window, WIN32_WINDOW_MAILBOX_READY, 0, 0);
     lib_win32_show_window(window, LIB_WIN32_SW_SHOW);
     lib_win32_update_window(window);
-    lib_win32_set_foreground_window(window);
-    lib_win32_set_focus(window);
+    (void)kvm_window_platform_focus(&context->logic);
     if (!lib_win32_set_event(state->ready)) {
         state->startup_status = LIB_STATUS_IO_ERROR;
         kvm_component_fail(&component->base, LIB_STATUS_IO_ERROR);
@@ -512,17 +511,13 @@ lib_status kvm_window_platform_start(kvm_window *component)
     completion[0] = state->ready;
     completion[1] = state->worker;
     wait = lib_win32_wait_for_multiple_objects(2u, completion, LIB_WIN32_FALSE, LIB_WIN32_INFINITE);
-    if (wait != LIB_WIN32_WAIT_OBJECT_0 || state->startup_status != LIB_STATUS_OK) {
-        startup_status = state->startup_status;
-        if (wait != LIB_WIN32_WAIT_OBJECT_0 &&
-            wait != LIB_WIN32_WAIT_OBJECT_0 + 1u)
-            startup_status = LIB_STATUS_IO_ERROR;
-        if (startup_status == LIB_STATUS_OK) startup_status = LIB_STATUS_IO_ERROR;
-        /* An unsuccessful wait is not permission to free a live worker. */
-        (void)kvm_window_platform_join(component);
-        return startup_status;
-    }
-    return LIB_STATUS_OK;
+    startup_status = (wait == LIB_WIN32_WAIT_OBJECT_0 || wait == LIB_WIN32_WAIT_OBJECT_0 + 1u) ?
+        state->startup_status : LIB_STATUS_IO_ERROR;
+    if (wait == LIB_WIN32_WAIT_OBJECT_0 && startup_status == LIB_STATUS_OK)
+        return LIB_STATUS_OK;
+    /* An unsuccessful wait is not permission to free a live worker. */
+    (void)kvm_window_platform_join(component);
+    return startup_status == LIB_STATUS_OK ? LIB_STATUS_IO_ERROR : startup_status;
 }
 
 lib_status kvm_window_platform_join(kvm_window *component)

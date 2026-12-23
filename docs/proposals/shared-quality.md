@@ -128,3 +128,78 @@ Same lexical CC method. KVM production 1266 to 1267, peak 26, functions
 No workload speedup claimed. Existing public header dependencies remain
 inward. Session now includes both leaf interfaces directly, with no new
 target dependency. The two leaves remain independent.
+
+## S67 third pass
+
+At 906b720c cover the three shared include, fixture and provider checks
+(P13), owned read outputs (P14), Window startup, reset and mailbox rollback
+(P15), paired focus loss and startup focus (P16), Monitor output (P17).
+Measure P16 and P17 in isolation before changing either. Correct or retain
+each item with evidence. P18 requires a ten-root export and full qualification.
+
+### P13-P18 evidence and review
+
+- P13. Reviewed shared_includes and the fixture and unit edges of all
+  five packages. The old checks accepted both a Linux Window test using
+  win32/input.h and a Base fixture importing Window. Both now fail.
+  Registered fixtures inherit the provider DAG without private access.
+  Strip comments after line splicing using the existing literal scanner.
+  Added real, commented, quoted, LF and CRLF cases, same and opposite
+  platform cases and fixture import controls. Both boundary selftests
+  and the five package scans passed.
+- P14. Searched lib_storage_file_read_owned and out_byte_count. On x86
+  both a null path and a missing bytes slot left the count at 7. Both
+  now report invalid argument with zero count. Clear each supplied slot
+  independently. The internal sized open only returns a length on success.
+  SoftPC config and NXVM INI discard failed reads. No guest fault claimed.
+- P15. Reviewed wait_for_multiple_objects in Lib and KVM. Only Window
+  read an ordinary worker status even if waiting failed. Read it only on
+  ready or thread completion, join on failure and retain the original
+  status on startup error. Capture lifetime faults and retirement cover
+  wait and signal failures. Both reset callers (freeze and focus loss)
+  have a bound component before dispatch. Base owns the stopping check.
+  Keep mailbox rollback on either lock failure per mailbox_interface.h
+  and the selection smoke. Both leaf disposers must also handle later
+  failures. Releasing empty slots avoids an extra ownership flag.
+- P16. Actual hidden HWND and worker, focus calls intercepted. Six
+  scenarios passed on each version. KILLFOCUS and ACTIVATEAPP(false)
+  each reset once, together twice with one ledger release. Inserting B
+  between them released A and B once each. Preserve both input boundaries,
+  including source advance in the NT frontend. Existing focus_reset covers
+  interleaved input. Startup reuses platform_focus with the same HWND
+  and one request pair for both frozen and running starts. Assert both
+  in retirement. This measures API requests, not OS foreground grants.
+- P17. SoftPC and NXVM Control use the cooked writer. No NT product
+  caller found. Isolated x86 GCC -O3, actual WriteConsoleW to an inactive
+  buffer. ABBA/BAAB, eight samples per version per round, 2000 short
+  writes or 200 long ones. Median microseconds current to single-pass
+  candidate (256-byte threshold, 512-byte stack scratch):
+
+| Monitor input | Round 1 | Round 2 |
+| --- | --- | --- |
+| Prompt | 38.99 to 49.00 | 43.71 to 42.92 |
+| Pause | 55.03 to 55.84 | 49.85 to 41.20 |
+| Unicode | 48.90 to 45.75 | 40.04 to 42.79 |
+| 1023 bytes | 48.86 to 52.22 | 37.38 to 42.01 |
+
+Long sample ranges were 32.05-95.24 vs 37.86-83.99 and 31.15-44.87
+vs 38.70-62.21. Corrected a probe assuming fixed wide read length.
+Actual lengths and contents on separate equal buffers matched, invalid
+UTF-8 and stale generations checked. No consistent gain. Retain Broker.
+
+P18. Parallel probes, one shared qualification. No new file, API,
+component edge, Linux implementation, thread or fallback. Git numstat
+against 906b720c production C/H +13/-18, tests +10/-6, CMake +49/-18
+and four refreshed manifests. Same local lexical function/decision scan
+on both revisions (line-start definitions, stripped literals/comments,
+if/for/while/case, logical operators and ternaries). Lib production
+1196 to 1198 (peak 17), KVM 1270 to 1269 (26). Independent failure
+outputs add two decisions, reset removes one. Test Lib 1219 to 1221
+(27), KVM 1551 to 1552 (32). Counts are paired within this pass.
+Tests remain at their owners. Isolated Windows GCC x64 Release ten-root
+export passed 131 unit and 5 integration in 33.66 s.
+
+Full run-7293-1378, CMake/CTest 4.4.1. Configure 1.792 s, cached build
+15.252 s, rebuild 2.169 s, both publications 1.669 s, tests 38.946 s.
+All 20 checks, 203 unit and 20 integration passed first attempt, including
+desktop, native audio and both guest CPU profiles. No exclusions.

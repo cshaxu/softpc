@@ -78,7 +78,6 @@ void kvm_window_request_close(kvm_window_state *state)
 
 lib_bool kvm_window_reset_input(kvm_window_state *state)
 {
-    if (!kvm_window_running(state)) return LIB_FALSE;
     if (!kvm_component_reset_input(&state->component->base)) return LIB_FALSE;
     lib_memory_set(&state->keyboard_normalizer, 0,
         sizeof(state->keyboard_normalizer));
