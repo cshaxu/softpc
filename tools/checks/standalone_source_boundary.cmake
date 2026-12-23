@@ -304,7 +304,7 @@ endif()
 # The public KVM input ABI uses only lib-defined key identities and flags. Win32
 # values are permitted inside the private win32 adapter and SoftPC binding, not
 # in the shared public event contract.
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/kvm-base/event_interface.h" kvm_event_header)
+file(READ "${SOFTPC_SOURCE_DIR}/src/lib/kvm-types/event_interface.h" kvm_event_header)
 if(kvm_event_header MATCHES "VK_[A-Za-z0-9_]+" OR
     kvm_event_header MATCHES "ENHANCED_KEY" OR
     kvm_event_header MATCHES "KEY_EVENT_RECORD")

@@ -80,13 +80,4 @@ typedef struct kvm_input_event {
 
 typedef lib_bool (*kvm_input_sink)(void *context, const kvm_input_event *event);
 
-static inline void kvm_input_event_set_source(kvm_input_event *event,
-    const void *source, lib_u64 source_identity)
-{
-    if (event != LIB_NULL) {
-        event->source = source;
-        event->source_identity = source_identity;
-    }
-}
-
 #endif

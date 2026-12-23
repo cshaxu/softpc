@@ -1,9 +1,9 @@
 #ifndef EMULATOR_MACHINE_INTERFACE_H
 #define EMULATOR_MACHINE_INTERFACE_H
 
-#include "lib/kvm-base/event_interface.h"
-#include "lib/kvm-window/frame_interface.h"
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-types/event_interface.h"
+#include "lib/kvm-base/window_frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
 #include "lib/storage/medium_interface.h"
 #include "lib/types/scalar_interface.h"
 

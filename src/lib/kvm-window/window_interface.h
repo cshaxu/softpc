@@ -2,9 +2,9 @@
 #define KVM_WINDOW_INTERFACE_H
 
 #include "lib/kvm-base/component_interface.h"
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
-#include "lib/kvm-window/frame_interface.h"
+#include "lib/kvm-base/window_frame_interface.h"
 
 #define KVM_WINDOW_TITLE_CAPACITY 128u
 

@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T106 remains open. S64 P1 reviews KVM architecture. Shared components remain frozen.
+T106 remains open. S64 P2–P7 implement KVM contracts. Only affected shared owners and consumers are unfrozen for this task.
 
 ## M9 T106 S64 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S63 and admitted S64 for parallel audit only. |
-| Objective | Review KVM Base, Console and Window and determine whether Machine can depend only on KVM value types within that family. |
-| Non-goals | No implementation, builds, releases, tests, peer edits or changes to assets. |
+| Admission And Approval | Owner accepted S63, admitted S64 and approved parallel implementation of P2–P7 after P1. |
+| Objective | Implement the approved KVM proposal with Machine depending only on KVM types within that family. |
+| Non-goals | No XP edits, external repository changes, guest media changes or unrelated redesign. |
 | Reference Baseline | SoftPC 61ff3c96, NXVM f1e2666f5, NTVDM64 286cff4621. Compare working source only. |
 | Candidate Proposal | [KVM contracts and ownership](../proposals/kvm-contracts.md) |
-| Files And ABI Surface | Read three KVM owners, tests, shared checks, Emulator and actual application consumers. Change task documents only. |
+| Files And ABI Surface | Lib KVM contracts and workers, Emulator publication and consumers, impacted outer callers, verification and documentation. |
 | Applicable Rules | Execution, documentation, architecture, coding, UI and shared ownership. |
-| Verification | Compare source inventories, follow frame and input lifetime and link edges, check governance, references and cleanup. Any implementation needs separate approval and verification. |
+| Verification | Full cached Lib outward delivery, dual publication, unit and integration, standalone shared check, isolated performance experiments. |
 | Expected Markers | Source and test counts, real peers, responsibility split, migration order, risks and controls. |
-| Asset Needs | Static inspection in memory only. No media, scratch or publication. |
+| Asset Needs | build/s64 and delivery run directories, 3 GiB, ten minutes per job, investigate after two minutes without progress. Preserve INIs and media. |
 | Reporting Requirements | Eight review areas, alternatives, limitations and recommended next decisions. |
 | Stop Conditions | No assumption of one active reader, no producer-dependent KVM, no unapproved implementation. |
-| Exit Criteria | Provide audit and staged advice for owner review. |
-| Original Owner Request | 好，验收通过，收口S63，准入T106 S64，采用多agent并行联合深度审计KVM Base、KVM Console、KVM Window，从第一性原理重新审视架构、职责划分及上下游接口契约，核实三仓实际消费者，严格按照八项质量规范，特别注意统一性、对称性及防御性编程。先给我完整的审计报告和整改建议，暂不实施。注意了：“真正值得优先解决的是 Machine 对 kvm-window 和 kvm-console 的直接依赖，这可能是进一步消除重复代码、内存和计算的架构突破口”。目前machine对 kvm-base, kvm-window, kvm-console的依赖，我认为，我们应该拆分，这样emulator/machine只需要依赖 kvm-types。我们可以有 kvm-types, kvm-base, kvm-window, kvm-console四个子组件，然后让emulator不要依赖于kvm的实现部分，wdyt |
+| Exit Criteria | Complete P2–P7 with evidence and eight-area review for owner acceptance. |
+| Original Owner Request | 好，验收通过，收口S63，准入T106 S64，采用多agent并行联合深度审计KVM Base、KVM Console、KVM Window，从第一性原理重新审视架构、职责划分及上下游接口契约，核实三仓实际消费者，严格按照八项质量规范，特别注意统一性、对称性及防御性编程。先给我完整的审计报告和整改建议，暂不实施。注意了：“真正值得优先解决的是 Machine 对 kvm-window 和 kvm-console 的直接依赖，这可能是进一步消除重复代码、内存和计算的架构突破口”。目前machine对 kvm-base, kvm-window, kvm-console的依赖，我认为，我们应该拆分，这样emulator/machine只需要依赖 kvm-types。我们可以有 kvm-types, kvm-base, kvm-window, kvm-console四个子组件，然后让emulator不要依赖于kvm的实现部分，wdyt 好 按你说的来 自行设定目标 多agent并行实施 |
 | Similar-Issue Sweep | Include non-Emulator publishers, observers, raw commits, callback order, private helpers, lifecycle, redraw and frame release. |
 
 ## Current Technical Baseline

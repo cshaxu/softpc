@@ -2,10 +2,10 @@
 #define EMULATOR_UI_INTERFACE_H
 
 #include "lib/console/console_interface.h"
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
-#include "lib/kvm-window/frame_interface.h"
-#include "lib/kvm-console/frame_interface.h"
+#include "lib/kvm-base/window_frame_interface.h"
+#include "lib/kvm-base/console_frame_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
 #include "lib/types/scalar_interface.h"
 

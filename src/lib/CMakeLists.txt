@@ -57,6 +57,10 @@ add_library(console STATIC console/console.c)
 library_root(console)
 target_link_libraries(console PUBLIC types base)
 
+add_library(kvm-types INTERFACE)
+library_root(kvm-types)
+target_link_libraries(kvm-types INTERFACE types base)
+
 set(LIBRARY_KVM_BASE_SOURCES
     kvm-base/frame_exchange.c
     kvm-base/component.c
@@ -65,7 +69,7 @@ set(LIBRARY_KVM_BASE_SOURCES
     kvm-base/mailbox.c)
 add_library(kvm-base STATIC ${LIBRARY_KVM_BASE_SOURCES})
 library_root(kvm-base)
-target_link_libraries(kvm-base PUBLIC types base)
+target_link_libraries(kvm-base PUBLIC types base kvm-types)
 
 add_library(kvm-window STATIC kvm-window/window.c kvm-window/geometry.c kvm-window/render.c kvm-window/motion.c)
 if(WIN32)
@@ -120,7 +124,7 @@ endif()
 # peer root remains independently compilable and names its exact dependencies.
 add_library(lib-neutral-corpus INTERFACE)
 target_link_libraries(lib-neutral-corpus INTERFACE
-    types base console console-broker storage audio-pcm audio-midi kvm-base kvm-window kvm-console)
+    types base console console-broker storage audio-pcm audio-midi kvm-types kvm-base kvm-window kvm-console)
 
 add_custom_target(lib-verify-manifest
     COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_LIST_DIR}

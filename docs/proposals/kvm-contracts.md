@@ -176,7 +176,7 @@ resources into the contract or mirror every exchange method in a vtable.
    Correct stale fixed-80-capacity language in kvm-base/README.md. Keep
    async ACK ordering, Window-specific controls and platform semantics.
 
-## Proposed implementation order, pending approval
+## Approved implementation order
 
 - P2 establish the type boundary, naming and dependency controls.
 - P3 separate publication and stop exposing exchanges from Machine.
@@ -190,3 +190,9 @@ resources into the contract or mirror every exchange method in a vtable.
 Limit S64 outward edits to integration required by KVM. S65 UI, S66 Machine,
 S67 Session, S68 x86-ibmpc, S69 x86-debug and S70 App SoftPC retain their
 separate reviews. No later task has been admitted.
+
+## P2 — Separate KVM value contracts from frame operations
+
+KVM Types is header-only. Frame storage layout and event vocabulary have no worker dependencies. The two original typed writer headers now live with their exchange in Base. Machine lost both leaf links. The first qualification exposed an obsolete verifier expectation and missing keyboard permission. Corrected both, retained leaf rejection and added a negative user32 link probe for Base.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 194, integration: 19 } passed. Stage seconds {'configure': 1.424, 'build': 1.834, 'rebuild': 1.866, 'publish': 1.203, 'tests': 29.255}. SHA-256 4ea7ebe2075e39e8feb001107ba7deeade0af6bd86b36c28abd797a170f9fa59.

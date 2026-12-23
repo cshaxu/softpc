@@ -1,3 +1,4 @@
+#include "lib/kvm-base/input_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"

@@ -1,7 +1,7 @@
 #ifndef KVM_BASE_HOTKEY_INTERFACE_H
 #define KVM_BASE_HOTKEY_INTERFACE_H
 
-#include "lib/kvm-base/event_interface.h"
+#include "lib/kvm-types/event_interface.h"
 
 #define KVM_HOTKEY_CAPACITY 16u
 
