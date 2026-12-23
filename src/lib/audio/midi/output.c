@@ -126,13 +126,12 @@ lib_status lib_audio_midi_output_set_volume(lib_audio_midi_output *output,
     return status == LIB_STATUS_UNSUPPORTED ? status : audio_midi_failure(output, status);
 }
 
-lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **output_pointer)
+lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **output)
 {
-    if (!output_pointer || !*output_pointer) return LIB_STATUS_OK;
-    lib_audio_midi_output *output = *output_pointer;
-    lib_status status = audio_midi_platform_reset(output);
-    if (status == LIB_STATUS_OK) status = audio_midi_platform_close(output);
-    if (status != LIB_STATUS_OK) return audio_midi_failure(output, status);
-    *output_pointer = LIB_NULL;
+    if (!output || !*output) return LIB_STATUS_OK;
+    lib_status status = audio_midi_platform_reset(*output);
+    if (status == LIB_STATUS_OK) status = audio_midi_platform_close(*output);
+    if (status != LIB_STATUS_OK) return audio_midi_failure(*output, status);
+    *output = LIB_NULL;
     return LIB_STATUS_OK;
 }

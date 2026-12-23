@@ -70,3 +70,16 @@ Production C/H -2 lines, tests +5, CC unchanged. No runtime change.
 
 Full run-21914-8547, 20 checks + 203 unit + 20 integration, 243/243.
 configure 1.983 s, build 13.164 s, rebuild 2.714 s, publish 1.806 s, tests 68.415 s.
+
+## P3 Regularity
+
+Matched C declarations, definitions and test doubles by symbol and parameter
+position. Cleared 13 initial mismatches, including the Broker doubles.
+Aligned platform output names on both platforms and applied the existing
+order check to both audio provider contracts. PCM pause takes an in/out
+frame limit. MIDI destroy retains the empty-slot contract and only clears
+after successful close. Documented unbound text versus frame writes.
+No ABI change, production C/H -1, tests unchanged in size, CC unchanged.
+
+Full run-22632-13901, 20 checks + 203 unit + 20 integration, 243/243.
+configure 1.774 s, build 23.752 s, rebuild 2.352 s, publish 1.624 s, tests 50.771 s.

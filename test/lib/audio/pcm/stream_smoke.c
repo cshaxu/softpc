@@ -156,9 +156,9 @@ lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *plat
     return cancel_status;
 }
 
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed)
+lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *out_consumed)
 {
-    *consumed = hold_consumption ? platform->consumed + consume_on_stop : platform->submitted;
+    *out_consumed = hold_consumption ? platform->consumed + consume_on_stop : platform->submitted;
     ++clear_calls;
     lib_test_assert(platform == &fake_platform);
     platform->submitted = platform->consumed = 0u;
@@ -166,11 +166,11 @@ lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, 
 }
 
 lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platform,
-    lib_u64 *submitted, lib_u64 *consumed)
+    lib_u64 *out_submitted, lib_u64 *out_consumed)
 {
     lib_test_assert(platform == &fake_platform);
-    *submitted = platform->submitted;
-    *consumed = hold_consumption ? platform->consumed : platform->submitted;
+    *out_submitted = platform->submitted;
+    *out_consumed = hold_consumption ? platform->consumed : platform->submitted;
     return LIB_STATUS_OK;
 }
 

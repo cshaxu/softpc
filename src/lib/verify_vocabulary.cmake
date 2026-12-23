@@ -104,7 +104,7 @@ endfunction()
 
 # Check named public parameters only. Callback prototypes retain their ABI.
 function(check_interface_order path tokens)
-    if(NOT path MATCHES "_interface[.]h$")
+    if(NOT path MATCHES "(_interface|^audio/(pcm/stream|midi/output))[.]h$")
         return()
     endif()
     string(REGEX MATCHALL "[A-Za-z0-9_]+[ \t\r\n]*[(][^;(){}]*[)]" declarations "${tokens}")

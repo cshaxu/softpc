@@ -36,7 +36,7 @@ lib_status audio_pcm_stream_platform_wait_progress(audio_pcm_stream_platform *pl
 lib_status audio_pcm_stream_platform_progress(audio_pcm_stream_platform *platform,
     lib_u64 *out_submitted, lib_u64 *out_consumed);
 lib_status audio_pcm_stream_platform_cancel_wait(audio_pcm_stream_platform *platform);
-lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *consumed);
+lib_status audio_pcm_stream_platform_clear(audio_pcm_stream_platform *platform, lib_u64 *out_consumed);
 /* Detached platform storage is consumed even when native handle cleanup fails.
  * An attached platform is rejected without consumption. */
 lib_status audio_pcm_stream_platform_destroy(audio_pcm_stream_platform **platform);
