@@ -199,6 +199,7 @@ int main(void)
     lib_test_assert(session.state.observed_frame_sequence == 5u &&
         !session.state.graphics_actual);
     lib_test_assert(session.state.in_flight == EMULATOR_PRESENTATION_ACTION_DESTROY_WINDOW);
+    lib_test_assert(session.state.window_actual && delivered_sequence == 5u);
     event.kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED;
     event.value.component.component = EMULATOR_SESSION_EVENT_COMPONENT_WINDOW;
     event.value.component.exists = 0;

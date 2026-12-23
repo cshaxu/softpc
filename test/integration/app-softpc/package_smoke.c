@@ -616,7 +616,7 @@ static int start_monitor(PROCESS_INFORMATION *process, HANDLE input, HANDLE outp
 static int restart_console(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
 {
     if (!package_wait_for_dos_prompt(output, 10000u)) return 5;
-    /* Raw activation rightly gives its Console focus. The test owns this
+    /* Guest text takeover requests Console focus. The test owns this
      * Console, so hide it again after that transition; all following input
      * and output assertions use its handles rather than visible pixels. */
     ShowWindow(GetConsoleWindow(), SW_HIDE);

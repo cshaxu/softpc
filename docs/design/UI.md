@@ -332,14 +332,13 @@ Window X is a SoftPC close request: running first reaches paused, the broker swi
 to monitor, then SoftPC destroys the Window component. Until native Window
 destruction, normal Window input remains valid.
 
-Creating a Window may foreground that Window. Broker raw Console activation also
-requests native foreground/focus; cooked activation does not. SoftPC does not
-call Win32 focus APIs. Foreground requests and confirmed reader ownership are
-distinct: input takeover is completed by the broker's retirement/activation
-transaction, not by focusing a window.
-When a running view needs both surfaces, control completes Console ownership
-work before creating Window or unfreezing an existing Window. This orders the
-foreground requests without retries, timers or platform calls in SoftPC.
+Window owns its native focus. Binding a raw or cooked reader never requests
+focus. Presentation asks Broker for Console focus once on successful handoff
+to the interactive Monitor outside running state, or when guest text becomes
+the sole displayed surface. Text published during Window retirement waits
+for the completion before requesting focus. Status pages and subsequent
+text refreshes never request focus. Host focus is best effort. The Broker
+transaction completes input takeover independently of desktop focus.
 While that Window exists, Session filters raw VM-Console mouse events at FIFO admission.
 A handoff releases the previous source’s held buttons once.
 Window is the sole guest-mouse surface. Raw Console keyboard, text and hotkey

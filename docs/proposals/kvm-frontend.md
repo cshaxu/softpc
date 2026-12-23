@@ -942,3 +942,44 @@ Final global 20 checks, 203 unit and 20 integration tests passed.
 Configure/build/rebuild/publish/tests 1.857/7.691/1.983/1.433/35.678 s.
 Both releases Dec 23 2026 00:54:35, SHA-256
 14F73691C044F360A621F016893ECDCC190357ADD0C87DA9DBA39CBD1867F7CB.
+
+## P59 Console focus import
+
+Compare all eight ddbfcb80d paths against 9675eb67 and 6bee17a4.
+Preserve the peer delta except proven integration requirements. Verify
+normal and fullscreen Window startup, graphics status, guest text takeover,
+interactive Monitor return and repeated refresh, including asynchronous
+completion and failure. No KVM, App behavior, polling, delay or peer edits.
+Qualify globally without performance comparison.
+
+### P59 delivery and review
+
+All eight NXVM parent blobs matched 9675eb67. Broker API and both
+platform files match ddbfcb80d byte for byte. Linux retains the peer
+no-op and was not built. Presentation and its test preserve subsequent
+SoftPC composition and lifetime changes. Three manifests reflect local
+contents. No peer dependency or KVM change.
+
+RAW activation only binds input. Presentation requests focus after a
+successful non-running handoff to the cooked Monitor or the first successful
+guest text presentation without a Window. Window startup in either size,
+graphics status, and repeated guest text do not request it. OS focus is
+best effort. Failed publication does not advance the surface.
+
+The frame fixture observed sequence 5 delivered while Window destruction
+was outstanding. The unchanged peer delta marked guest text current too
+soon. The presentation fixture failed the second focus request assertion
+when replaying that sequence after completion. Keep the surface empty
+during retirement until text can take focus. Both fixtures then passed.
+Coverage checks requests independently of host foreground policy.
+
+Production C/H +18/-7, tests +29/-5. Lexical complexity totals for Lib
+1208 unchanged, Emulator 852 to 859 (peak 33 unchanged), Emulator tests
+969 to 972. The existing presentation owner replaces one flag with one
+surface value. No new files, upward dependencies, per-refresh OS calls,
+polling or performance comparison. Reused two owner fixtures before one
+full cached delivery. Configure/build/rebuild/publish/tests took
+2.003/4.845/2.116/1.338/39.156 s. All 20 checks, 203 units and 20
+integrations passed. Both published binaries match SHA-256
+dbf736cb45fd6bb44d830079887d92f7ed350ca1e439e5631b9c3e2e7d197893
+(build timestamp Dec 23 2026 01:01:50).
