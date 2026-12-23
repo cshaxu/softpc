@@ -1,6 +1,8 @@
 # T106 S69 platform boundaries
 
-Move the prior reviews to S70 presentation, S71 Machine, S72 Session,
+The owner accepted P1-P4 (bac681fc) and P5-P10 (bfa5ff06) and closed S69. T106 remains open.
+
+The planned sequence was S70 presentation within Emulator Session, S71 Machine, S72 Session,
 S73 x86-ibmpc, S74 x86-debug and S75 App SoftPC. Retain Queue order.
 
 Review every production, test and build path under the public ten directories

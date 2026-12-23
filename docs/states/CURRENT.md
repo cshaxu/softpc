@@ -2,32 +2,12 @@
 
 ## Current Work
 
-T106 open. S68 accepted and closed at 6035d409. S69 P1-P4 delivered at bac681fc. P5-P10 delivered for owner acceptance. Public packages frozen again.
-
-## M9 T106 S69 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S68 and inserted S69. Public packages thawed only for platform boundaries. |
-| Objective | Confine native implementations to Lib and Lib tests. |
-| Non-goals | No guest changes, peer changes or new Linux implementations or Linux builds. |
-| Reference Baseline | SoftPC 6035d409. |
-| Candidate Proposal | [Platform boundaries](../proposals/platform-boundaries.md) |
-| Files And ABI Surface | Public ten directories, corresponding checks, build and documentation. |
-| Applicable Rules | Execution, architecture, coding, documentation, shared ownership and UI. |
-| Verification | Owner and negative tests, independent export, full global delivery and dual publication. |
-| Expected Markers | Preserve input, shutdown, ACK, focus, frame and capture behavior. |
-| Asset Needs | Own build/s69, s69-window, s69-wtest, s69-console and delivery runs. Investigate after two minutes idle or 2 GiB. Preserve INIs and media. |
-| Reporting Requirements | Eight quality areas, scope and tests. |
-| Stop Conditions | Unexpected lifecycle, delivery or coverage failure. |
-| Exit Criteria | Verify, push, refreeze and await owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S68，插入T106 S69，原有任务顺延。按照你的建议采用多agent并行实施公共组件平台边界统一，只有Lib允许平台相关实现，src和test一起治理，补齐programmatic门禁。公共十组件仅限本次整改解冻，严格落实八项质量规范，Linux暂不新增实现或编译，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。 |
-| Similar-Issue Sweep | Native headers, symbols, directories, build selection, links and fixtures across all five packages. |
+No implementation subtask is active.
+Open task awaiting owner: T106.
 
 ## Current Technical Baseline
 
-S69 P5-P10 full run-27441-29381 passed 245/245 (20 gates, 205 unit, 20 integration).
+[S69](../history/M9-T106-S69-platform-boundaries.md) accepted and closed at bfa5ff06. Public packages frozen. P5-P10 full run-27441-29381 passed 245/245 (20 gates, 205 unit, 20 integration).
 Configure 1.875 s, cached builds 2.461 and 2.333 s, publication 1.653 s, tests 38.254 s.
 Both releases SHA-256 9edb2ddf7bc1047440bfe7d987e9867a49f62bd0fe7f419da54b5799b113645e. Both INIs preserved.
 
