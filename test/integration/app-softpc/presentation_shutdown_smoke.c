@@ -111,7 +111,7 @@ lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_s
 }
 
 
-lib_status emulator_presentation_produce_console_status(void *context, kvm_console_text_frame *frame)
+lib_status emulator_presentation_produce_console_status(void *context, kvm_text_frame *frame)
 { (void)context; (void)frame; assert(0); return LIB_STATUS_IO_ERROR; }
 
 lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run_generation,

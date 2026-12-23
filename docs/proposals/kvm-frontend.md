@@ -1123,3 +1123,119 @@ f93c40a1a76e2b213e92085a4d4ff336c8980b3579e127364228046753541d66.
 records four isolated designs, consumer and lifecycle evidence, native
 probes, cost estimates and rollout conditions. Keep production text at
 04b3ab52. Prefer a compact font-backed prototype for subsequent validation.
+
+## S65 compact text migration
+
+P69 defines the tagged cell and optional font. P70 consolidates production
+and validation. P71 binds independent readers to one publication. P72
+qualifies bitmap rasterization and gates the entire isolated candidate on
+full-frame results. P73 and P74 cover native Console and Window output.
+P75 evaluates cursor-only reuse separately. P76 reviews peer adoption,
+quality, standalone closure and full delivery. Peer worktrees stay read-only.
+
+### P69–P76 qualification
+
+Authorized on 4da0197b. A single cutover keeps the changed fill ABI,
+the two readers, all consumers and their test contracts buildable together.
+The [P68 study](../etc/evidence/softpc/t106-s65-text-study.md) remains historical.
+
+#### Performance and memory
+
+Isolated 32-bit MinGW GCC -O3, nine alternating old/new runs per size.
+Synthetic VGA fill uses 16 scanlines, rotating 512 banked references,
+changing attributes and underline. Three warmups then floor(230000 / cells)
+frames per sample. Each iteration uses the production publisher, validation,
+both take/finish paths, Window raster on a retained surface and Console cell
+projection to a memory sink. Cursor-only keeps symbols fixed and advances
+the cursor. Compared final pixels, Console output cells and damage storage
+byte for byte for all eight cases. Times are microseconds per frame,
+median with min–max. No desktop scheduling, actual guest instruction timing
+or host paint latency is inferred from this benchmark.
+
+| Size | Full A | Full final | Cursor A | Cursor final |
+|---|---|---|---|---|
+| 80×25 | 849 (741–946) | 482 (418–709) | 324 (306–479) | 26 (21–33) |
+| 80×50 | 1693 (1406–1813) | 948 (848–1124) | 689 (605–842) | 37 (36–57) |
+| 120×40 | 1777 (1662–2187) | 1127 (1011–1323) | 765 (730–943) | 44 (42–64) |
+| 160×96 | 4909 (4692–6222) | 3653 (3208–7216) | 2542 (2282–2765) | 152 (119–186) |
+
+P72 compares changed endpoints of each eight-pixel scan. Without P75,
+full medians improved by 37–47% in the first paired run, but unchanged
+160×96 cost 2903 vs 2522. P75 compared Window reuse with C alone.
+Full medians with/without reuse were 416/418, 828/823, 1002/1040 and
+3275/3387. Repeated payloads took 23/335, 35/707, 43/811 and 119/2664.
+Use the displayed pin only with a valid matching surface. Cursor overlay
+still advances. Avoid an extra Console prepass. In 15 alternating x86
+projection trials the full 80×25 median rose from 5.43 to 7.99 with
+whole-payload comparison and 5.20 to 6.26 with prefix skipping. Both
+variants saved cursor work but lost on full changes. Keep comparison
+during projection so map changes and host rebinds remain observable.
+
+Per VGA publication, excluding headers, 10N + 17408 bytes becomes
+4N + 17408 for N allocated cells. At 80×25 this saves 12000 bytes.
+Six fully occupied slots can cost 152448 bytes versus 149632 across
+the old two four-slot pools at that size. Slots are lazy, not preallocated.
+The independent status page needs no font. A direct-text Window adds a
+lazy 512×height RGB mask strip (32 KiB at height 16). Console retains
+four bytes per projected cell.
+
+#### Quality and integration
+
+- Complexity. Same lexical function scan before/after on changed C/H,
+  one per function plus if, for, while, case, ternary and logical decisions.
+  Production 884→964, peak 26 unchanged. Tests 2482→2533, peak 48→47.
+  Split the initial CC 23 validator into frame 12 and row 9. Window text
+  rises 9→17 for mixed strips and bitmap raster, equality costs 12.
+- Component boundaries. Types holds values. Base owns packing, validation
+  and opaque slot sharing with one private pair header. Window chooses
+  run extents and palette, Win32 supplies a clipped GDI mask. Console
+  uses Lib Console projection. Machine fills once without leaf rendering.
+- Simplicity. Git numstat vs 4da0197b on changed C/H, excluding manifests,
+  prose and artifacts, production 28 files +561/−315, tests 31 +787/−592.
+  The second guest fill, allocation and validation disappear. Independent
+  status remains necessary while the other reader shows graphics. No
+  revision counters, dirty protocol, new workers or guest-specific paths.
+- Dependencies. Independent ten-directory build with a minimal parent,
+  matching source/test manifests and real dependency gates. No external
+  source, runtime or validation dependency. No XP or template edits.
+- Test ownership. Base tests all scalar values, surrogates, glyph and
+  attribute combinations, wide-pair failures, both stalled orders, stale
+  frames, allocation failures and shared identity. Separate three-thread
+  stress reached 100000 publications with both readers. Window exercises
+  native mixed text across a strip boundary, secondary bank, injected
+  flush failure and full retry. Console tests projection, map changes,
+  native UTF-16 readback and clipping. Independent native probe verified
+  2000 cells. VGA producer, runtime boot and snapshot consumers stay in
+  product tests. Host glyph fallback and complex shaping remain limited.
+- Execution. Parallel isolated work initially found stale five-byte
+  assertions, the previous fill arity, an unfinished native link and
+  manifest skew while edits continued. Rebuilt after freezing inputs,
+  reran all standalone tests and qualified the global product. After
+  validator simplification repeated the benchmark, fresh ten-directory
+  build and full delivery. No failures counted as passes.
+- Symmetry. Both leaves use the same immutable text, optional font and
+  lifetime. Both prepare calls take a final with_font argument. Only
+  Console uses maps. Only Window uses bitmap data. No Linux implementation
+  added. Existing ACK, STOP and graphics ownership remain independent.
+
+#### Peer handoff
+
+Read-only NXVM 4aa0afa08a and NTVDM64 fac6b42dce. Import source and test
+packages together. NXVM x86 machine should preserve padded stride, glyph
+height, font selection, both maps and cursor conversion while dropping its
+second fill. RunOS must update the pipe reader for tagged symbols and keep
+Mode 3 pixel output. MyNES can emit direct ASCII without a font. Raiden
+needs the reduced fill signature only. NT Console should preserve both
+banks, split cursor and underline. NT Window's upstream CP437 conversion
+must change before arbitrary native scalars can survive its transport.
+Neither peer was modified or built.
+
+#### Delivery
+
+A preliminary full run passed 243/243 before the final row check split.
+Fresh independent shared packages passed 136/136 in 30.38 s.
+The final x86 cached configure/build/rebuild/publish/test stages took
+1.996/20.017/2.576/1.862/38.016 s. Both timestamp checks and publications
+passed with SHA-256 97d367a53379a9fc4aa68af8339c80fcddddaff83ecd83888ee939fc4dadd474.
+All 20 checks, 203 units and 20 integrations passed including desktop,
+native audio, both CPU VGA fixtures and restart boot. No cases skipped.

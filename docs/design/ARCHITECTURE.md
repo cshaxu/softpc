@@ -470,18 +470,14 @@ needs no queue record. Window owns its title, freeze and release operations.
 Native leaf APIs remain typed;
 there is no application-facing raw control mailbox.
 
-Product owns one KVM Base publisher with independent four-slot Window and Console exchanges.
-Window slots contain a Lib-defined reference (sequence and exactly one text/
-graphics pointer) and reusable payload backing. Console slots contain text and
-character maps, without bitmap fonts. No Machine frame wrapper exists.
-Only slot metadata exists at exchange creation. Each leaf prepares its payload
-at the producer's actual dimensions and stride; text storage never reserves
-graphics pixels. Equal specifications reuse allocations. The exchange invokes
-the leaf retirement callback only on unheld slots; incompatible old payloads
-are freed when their reader releases them. No collector, polling or second
-ownership mechanism is used. Allocation errors do not publish a partial frame.
-The executor requests capture through the KVM Types output contract.
-The publisher supplies both writers to the driver and validates before either commit.
+Product owns one KVM Base publisher. Window and Console take independent
+processing and displayed pins on a six-slot primary exchange. A graphics
+publication can supply a separate Console status page with four slots.
+Standalone leaf exchanges retain four slots. Only slot metadata exists
+at creation. A writer prepares cells with an optional bitmap font and maps,
+or an RGB image. Equal specifications reuse their allocation. The exchange
+retires incompatible unheld payloads. The executor requests capture through
+KVM Types. One driver fill and one text validation precede atomic publication.
 Session reads publication metadata. KVM borrows both readers across view changes.
 Product binds the Session status builder before starting the executor and
 joins the executor before destroying presentation. Readers retire before the publisher.
@@ -491,16 +487,17 @@ damage on consumption by comparing resolved colours with its existing RGB
 surface; it updates changed pixels and invalidates their enclosing rectangle.
 Machine publishers resolve graphics into numeric 0x00RRGGBB words before crossing
 the Window ABI; source palettes stay machine-private. Text decodes its own palette
-and graphics reads direct RGB, both using the same comparison helper. First
+and graphics reads direct RGB. A valid Window surface can reuse the last
+held text image when cells, geometry, palette, underline and font match. First
 frames and recreated surfaces invalidate fully; same-size mode changes compare
 actual pixels. Cursor overlays invalidate their old/new rectangles separately.
 Native invalidations accumulate until paint. No previous-frame cache is added.
-Console stores emulator text fields and caller-supplied character maps only.
-Shared text uses one array of five-byte cells, each holding a glyph index,
-glyph bank, foreground/background palette indices and underline enable. VM alone decodes device colour/bank bits; KVM leaves select resources
-from explicit independent values. Logical Console also carries separate colour
-indices; only its native broker packs them for the host API. This changes no
-mailbox, readiness, graphics or lifecycle policy.
+A shared four-byte cell stores a scalar or banked bitmap reference, width,
+foreground/background indices and underline. Only the VM decodes device
+attributes. Window renders bitmap references directly and requests clipped
+host masks for scalars. Console projects references through the supplied
+maps and scalars through Lib Console. A wide lead owns a continuation on
+the same row. Host-specific output remains in the platform providers.
 Emulator machine publishes every complete driver-produced frame, preserving
 no-frame readiness but performing no content comparison. Dirty/readiness belongs
 to the driver; a driver without dirty tracking may always produce. Machine

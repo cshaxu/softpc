@@ -266,7 +266,7 @@ lib_bool kvm_window_cursor_visible(const kvm_window_state *context)
 {
     if (context->frame == LIB_NULL) return LIB_FALSE;
     if (context->frame->text == LIB_NULL) return LIB_FALSE;
-    const kvm_text_frame *text = &context->frame->text->base;
+    const kvm_text_frame *text = context->frame->text;
     return (text->cursor_mode == KVM_CURSOR_SOURCE ? text->cursor_phase :
             text->cursor_mode == KVM_CURSOR_HOST && context->cursor_blink_visible);
 }
@@ -286,7 +286,7 @@ lib_bool kvm_window_tick_cursor(kvm_window_state *context, lib_u32 now)
     if (!kvm_window_running(context) || context->mode.frozen ||
         context->frame == LIB_NULL || context->frame->text == LIB_NULL ||
         context->frame->graphics != LIB_NULL ||
-        context->frame->text->base.cursor_mode != KVM_CURSOR_HOST ||
+        context->frame->text->cursor_mode != KVM_CURSOR_HOST ||
         (lib_i32)(now - context->cursor_blink_due) < 0)
         return LIB_FALSE;
     periods = (now - context->cursor_blink_due) / KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS + 1u;
@@ -300,7 +300,7 @@ void kvm_window_consume_frame(kvm_window_state *context)
 {
     kvm_window_rect old_cursor = {0}, new_cursor = {0};
     const kvm_cursor_mode old_mode = context->frame == LIB_NULL || context->frame->graphics ?
-        KVM_CURSOR_DISABLED : context->frame->text->base.cursor_mode;
+        KVM_CURSOR_DISABLED : context->frame->text->cursor_mode;
     lib_bool old_visible = kvm_window_cursor_visible(context) &&
         kvm_window_display_cursor(context, &old_cursor);
     lib_bool new_visible;
@@ -308,10 +308,11 @@ void kvm_window_consume_frame(kvm_window_state *context)
     const kvm_window_frame *previous = context->frame;
     const kvm_window_frame *incoming;
     if (!kvm_window_running(context)) return;
-    incoming = kvm_component_mailboxes_take_frame(&context->component->base.mailboxes, LIB_NULL);
+    const void *displayed;
+    incoming = kvm_component_mailboxes_take_frame(&context->component->base.mailboxes, &displayed);
     if (incoming == LIB_NULL) return;
     context->frame = incoming;
-    if (!context->frame->graphics && context->frame->text->base.cursor_mode == KVM_CURSOR_HOST &&
+    if (!context->frame->graphics && context->frame->text->cursor_mode == KVM_CURSOR_HOST &&
         old_mode != KVM_CURSOR_HOST) {
         kvm_window_reset_blink(context);
         if (!kvm_window_start_cursor(context)) {
@@ -319,15 +320,15 @@ void kvm_window_consume_frame(kvm_window_state *context)
             goto failed;
         }
     }
-    if (!kvm_window_present(context, incoming)) goto failed;
+    if (!kvm_window_present(context, incoming, displayed)) goto failed;
     new_visible = kvm_window_cursor_visible(context) &&
         kvm_window_display_cursor(context, &new_cursor);
     /* Equal outer bounds can still contain different split spans. */
     if (old_visible != new_visible || (old_visible &&
         (lib_memory_compare(&old_cursor, &new_cursor, sizeof(old_cursor)) != 0 ||
-         previous->text->base.font_height != incoming->text->base.font_height ||
-         lib_memory_compare(previous->text->base.cursor, incoming->text->base.cursor,
-             sizeof(previous->text->base.cursor)) != 0))) {
+         previous->text->font_height != incoming->text->font_height ||
+         lib_memory_compare(previous->text->cursor, incoming->text->cursor,
+             sizeof(previous->text->cursor)) != 0))) {
         if (old_visible && !kvm_window_platform_damage(context, &old_cursor)) goto failed;
         if (new_visible && !kvm_window_platform_damage(context, &new_cursor)) goto failed;
     }

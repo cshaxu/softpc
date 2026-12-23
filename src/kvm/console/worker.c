@@ -66,17 +66,25 @@ static lib_bool kvm_console_has_underline(const kvm_text_frame *text)
     return text->underline_row < height;
 }
 
-static lib_u16 kvm_console_character(const kvm_console_character_map *map,
-    const kvm_text_cell *cell)
+static lib_console_cell kvm_console_project(const kvm_text_font *font, kvm_text_cell cell,
+    lib_bool has_underline, lib_console_cell *tail)
 {
-    return (cell->glyph_bank ? map->secondary : map->primary)[cell->glyph_index];
+    lib_u32 symbol = kvm_text_symbol(cell);
+    lib_u32 attribute = kvm_text_attribute(cell);
+    if (symbol >= KVM_TEXT_GLYPH_BASE) {
+        lib_u32 glyph = symbol - KVM_TEXT_GLYPH_BASE;
+        symbol = (glyph < 256u ? font->characters.primary : font->characters.secondary)[glyph & 255u];
+    } else if (kvm_text_width(cell) == KVM_TEXT_TAIL) {
+        return *tail;
+    }
+    return lib_console_project_cell(symbol, (lib_u8)attribute, has_underline && (attribute & 0x100u),
+        kvm_text_width(cell) == KVM_TEXT_WIDE ? tail : LIB_NULL);
 }
 
 lib_status kvm_console_publish_text_frame(kvm_console *console,
-    const kvm_console_text_frame *frame, const kvm_console_text_frame *previous)
+    const kvm_text_frame *text, const kvm_text_frame *previous)
 {
     lib_console_text_frame text_frame = { 0 };
-    const kvm_text_frame *text = &frame->base;
     kvm_text_cursor_span spans[2];
     lib_bool has_underline = kvm_console_has_underline(text);
     lib_size count = (lib_size)text->text_columns * text->text_rows;
@@ -95,17 +103,14 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
     text_frame.columns = text->text_columns;
     text_frame.rows = text->text_rows;
     text_frame.cells_unchanged = previous != LIB_NULL &&
-        previous->base.text_columns == text->text_columns &&
-        previous->base.text_rows == text->text_rows;
+        previous->text_columns == text->text_columns &&
+        previous->text_rows == text->text_rows;
     for (lib_size row = 0u; row < text->text_rows; ++row) {
+        lib_console_cell tail = { 0 };
         for (lib_size column = 0u; column < text->text_columns; ++column) {
             lib_size index = row * text_frame.stride + column;
-            const kvm_text_cell *cell = &text->cells[row * text->stride + column];
-            lib_console_cell mapped = {
-                kvm_console_character(frame->characters, cell),
-                cell->foreground | (cell->background << 4u),
-                cell->underline && has_underline
-            };
+            lib_console_cell mapped = kvm_console_project(text->font,
+                text->cells[row * text->stride + column], has_underline, &tail);
             if (text_frame.cells_unchanged)
                 text_frame.cells_unchanged = lib_memory_compare(&text_frame.cells[index],
                     &mapped, sizeof(mapped)) == 0;
@@ -136,7 +141,7 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
 static void kvm_console_consume_frame(kvm_console *console, lib_status *latest)
 {
     const void *previous;
-    const kvm_console_text_frame *frame =
+    const kvm_text_frame *frame =
         kvm_component_mailboxes_take_frame(&console->base.mailboxes, &previous);
     if (frame == LIB_NULL) return;
 

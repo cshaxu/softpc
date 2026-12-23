@@ -382,6 +382,7 @@ static lib_status win32_window_destroy(kvm_win32_window_context *context, lib_wi
     lib_status status = LIB_STATUS_OK;
     if (window != LIB_NULL && lib_win32_is_window(window) && !lib_win32_destroy_window(window))
         status = LIB_STATUS_IO_ERROR;
+    if (win32_window_destroy_surface(&context->masks) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
     if (win32_window_destroy_surface(&context->surface) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
     if (context->transparent_cursor != LIB_NULL) {
         if (lib_win32_destroy_cursor(context->transparent_cursor)) context->transparent_cursor = LIB_NULL;

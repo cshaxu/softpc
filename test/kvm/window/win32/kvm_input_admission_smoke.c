@@ -70,7 +70,7 @@ static void initialize(void)
     test_window_context = &context;
     count = resets = retirements = attempts = reject_at = failures = 0;
     reject_reset = LIB_FALSE;
-    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK); frame.data.text->base.text_columns = 80; frame.data.text->base.text_rows = 25;
+    lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK); frame.data.text->text_columns = 80; frame.data.text->text_rows = 25;
 }
 static lib_bool key(lib_key key, lib_u16 scan, lib_bool down, lib_u8 modifiers)
 {

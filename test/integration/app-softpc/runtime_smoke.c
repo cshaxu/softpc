@@ -65,11 +65,11 @@ int main(void)
         do {
             /* BIOS may still be publishing frames while the cursor initializes. */
             if (kvm_publisher_copy_published_frame(&fixture.publisher, first_run, frame) &&
-                frame->frame.graphics == LIB_NULL && frame->data.text->base.cursor_column >= 0 &&
-                frame->data.text->base.cursor_column < 80u &&
-                frame->data.text->base.cursor_row >= 0 &&
-                frame->data.text->base.cursor_row < 50u &&
-                frame->data.text->base.cursor_mode == KVM_CURSOR_HOST && frame->data.text->base.cursor_phase != 0u) {
+                frame->frame.graphics == LIB_NULL && frame->data.text->cursor_column >= 0 &&
+                frame->data.text->cursor_column < 80u &&
+                frame->data.text->cursor_row >= 0 &&
+                frame->data.text->cursor_row < 50u &&
+                frame->data.text->cursor_mode == KVM_CURSOR_HOST && frame->data.text->cursor_phase != 0u) {
                 cursor_seen = 1;
                 break;
             }
@@ -79,10 +79,10 @@ int main(void)
            frame.  Both outer frontends consume this value without reading a
            controller register or a guest-memory pointer. */
         assert(cursor_seen);
-        assert(frame->data.text->base.font_height > 0u && frame->data.text->base.font_height <= 16u);
+        assert(frame->data.text->font_height > 0u && frame->data.text->font_height <= 16u);
         kvm_text_cursor_span spans[2];
         lib_u32 font_height;
-        assert(kvm_text_cursor_shape(&frame->data.text->base, &font_height, spans) != 0u);
+        assert(kvm_text_cursor_shape(frame->data.text, &font_height, spans) != 0u);
     }
     assert(frame->frame.sequence != 0u);
     {

@@ -42,17 +42,16 @@ static void barrier(kvm_session *kvm, kvm_session_selection target)
 }
 
 static lib_status fill(void *context, kvm_window_frame_storage *storage,
-    kvm_console_text_frame *console, lib_bool *produced)
+    lib_bool *produced)
 {
     if (*(lib_bool *)context) {
         lib_test_assert(kvm_window_frame_prepare_graphics(storage, 320, 200, 320) == LIB_STATUS_OK);
         storage->data.graphics->pixels[0] = 0xff0000;
     } else {
-        lib_test_assert(kvm_window_frame_prepare_text(storage, 80, 25, 80) == LIB_STATUS_OK);
-        lib_test_assert(kvm_console_frame_prepare(console, 80, 25, 80) == LIB_STATUS_OK);
-        console->characters->primary[0] = 'A';
-        console->base.cells[0].foreground = 7;
-        console->base.text_palette[7] = 0xffffff;
+        lib_test_assert(kvm_window_frame_prepare_text(storage, 80, 25, 80, LIB_TRUE) == LIB_STATUS_OK);
+        storage->data.text->font->characters.primary[0] = 'A';
+        storage->data.text->cells[0] = kvm_text_glyph(0, 7);
+        storage->data.text->text_palette[7] = 0xffffff;
     }
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;

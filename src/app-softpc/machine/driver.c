@@ -1,5 +1,4 @@
 #include "kvm/base/window_frame_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "machine/driver_interface.h"
 #include "input.h"
@@ -310,9 +309,8 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
 }
 
 static lib_status vm_driver_copy_text(vm_driver *driver,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console, lib_bool *produced)
+    kvm_window_frame_storage *frame, lib_bool *produced)
 {
-    kvm_window_text_frame *text;
     const void *surface;
     lib_u32 columns;
     lib_u32 rows;
@@ -333,31 +331,24 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
     if (status != LIB_STATUS_OK || !available) return status;
     if (!softpc_machine_presentation_take_text_dirty(driver->machine))
         return LIB_STATUS_OK;
-    status = kvm_window_frame_prepare_text(frame, columns, rows, columns);
-    if (status == LIB_STATUS_OK)
-        status = kvm_console_frame_prepare(console, columns, rows, columns);
+    status = kvm_window_frame_prepare_text(frame, columns, rows, columns, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
-    text = frame->data.text;
-    target = &text->base;
-    if (!softpc_machine_presentation_fonts(driver->machine, text->font,
-        text->secondary_font, &text->base.font_height,
+    target = frame->data.text;
+    if (!softpc_machine_presentation_fonts(driver->machine, target->font->primary,
+        target->font->secondary, &target->font_height,
         &attribute_select))
         return LIB_STATUS_IO_ERROR;
     if (target->font_height > KVM_WINDOW_FONT_HEIGHT) return LIB_STATUS_UNSUPPORTED;
     for (lib_u32 attribute = 0u; attribute < 256u; ++attribute)
-        attributes[attribute] = (kvm_text_cell){
-            0u, attribute_select && (attribute & 0x08u) ? 1u : 0u,
-            attribute & 0x0fu, (attribute >> 4u) & 0x0fu,
-            softpc_platform_text_underline((lib_u8)attribute) };
+        attributes[attribute] = kvm_text_glyph(attribute_select && (attribute & 8u) ? 256u : 0u,
+            attribute | (softpc_platform_text_underline((lib_u8)attribute) ? 256u : 0u));
     cells = (const lib_u8 *)surface;
     for (text_row = 0u; text_row < rows; ++text_row) {
         lib_u32 text_column;
         for (text_column = 0u; text_column < columns; ++text_column) {
             lib_size source = ((lib_size)text_row * stride + text_column) * cell_bytes;
             lib_size destination = (lib_size)text_row * columns + text_column;
-            kvm_text_cell cell = attributes[cells[source + 1u]];
-            cell.glyph_index = cells[source];
-            target->cells[destination] = cell;
+            target->cells[destination] = attributes[cells[source + 1u]] | cells[source];
         }
     }
     if (softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
@@ -367,21 +358,14 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
         lib_memory_set(target->text_palette, 0, sizeof(target->text_palette));
     softpc_platform_presentation_text_style(target);
 
-    /* Both views share the same decoded text, but own separate allocations. */
-    kvm_text_cell *console_cells = console->base.cells;
-    lib_size capacity = console->base.capacity;
-    console->base = *target;
-    console->base.cells = console_cells;
-    console->base.capacity = capacity;
-    lib_memory_copy(console_cells, target->cells, columns * rows * sizeof(*console_cells));
-    lib_memory_copy(console->characters->primary, vm_driver_pc_glyphs, sizeof(vm_driver_pc_glyphs));
-    lib_memory_copy(console->characters->secondary, vm_driver_pc_glyphs, sizeof(vm_driver_pc_glyphs));
+    lib_memory_copy(target->font->characters.primary, vm_driver_pc_glyphs, sizeof(vm_driver_pc_glyphs));
+    lib_memory_copy(target->font->characters.secondary, vm_driver_pc_glyphs, sizeof(vm_driver_pc_glyphs));
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
 static lib_status vm_driver_copy_frame(void *opaque, kvm_window_frame_storage *frame,
-    kvm_console_text_frame *console, lib_bool *produced)
+    lib_bool *produced)
 {
     vm_driver *driver = (vm_driver *)opaque;
     *produced = LIB_FALSE;
@@ -391,7 +375,7 @@ static lib_status vm_driver_copy_frame(void *opaque, kvm_window_frame_storage *f
        result; that fallback would create a wrongly sized black Window. */
     if (softpc_machine_presentation_is_graphics(driver->machine))
         return vm_driver_copy_graphics(driver, frame, produced);
-    return vm_driver_copy_text(driver, frame, console, produced);
+    return vm_driver_copy_text(driver, frame, produced);
 }
 
 static lib_bool vm_driver_set_removable_media(void *opaque,

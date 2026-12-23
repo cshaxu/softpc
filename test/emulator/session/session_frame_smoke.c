@@ -192,7 +192,7 @@ int main(void)
       lib_test_assert(emulator_session_process_completed(&session, &event));
       lib_test_assert(copies == prior); } /* Old-run event rejected before snapshot access. */
     current_run = published_run = 7u;
-    kvm_window_text_frame text = { .base = { .text_columns = 80u, .text_rows = 50u, .stride = 80u } };
+    kvm_text_frame text = { .text_columns = 80u, .text_rows = 50u, .stride = 80u };
     published = (kvm_window_frame){ .text = &text };
     published.sequence = 5u;
     lib_test_assert(emulator_session_process_completed(&session, &event));

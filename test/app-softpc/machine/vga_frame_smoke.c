@@ -1,5 +1,4 @@
 #include "kvm/base/window_frame_interface.h"
-#include "kvm/base/console_frame_interface.h"
 #include "lib/types/memory_interface.h"
 #include "machine/machine.h"
 #include "machine/driver_interface.h"
@@ -737,20 +736,18 @@ static void verify_rgb_pixels(const kvm_window_frame *frame, const void *bits,
 }
 
 static lib_bool copy_driver_frame(const emulator_machine_driver *driver,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console)
+    kvm_window_frame_storage *frame)
 {
     lib_bool produced;
-    assert(driver->copy_frame(driver->context, frame, console, &produced) == LIB_STATUS_OK);
+    assert(driver->copy_frame(driver->context, frame, &produced) == LIB_STATUS_OK);
     if (produced && frame->frame.text) {
         assert(kvm_window_frame_validate(&frame->frame) == LIB_STATUS_OK);
-        assert(kvm_console_text_frame_validate(console) == LIB_STATUS_OK);
-        assert(frame->data.text->base.cells != console->base.cells);
     }
     return produced;
 }
 
 static void verify_cursor_output(emulator_machine_driver *driver,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console,
+    kvm_window_frame_storage *frame,
     half_word start, lib_bool visible, lib_bool require_frame)
 {
     half_word value = 0;
@@ -758,14 +755,13 @@ static void verify_cursor_output(emulator_machine_driver *driver,
     outb(0x3d4, 0x0a); inb(0x3d5, &value);
     assert(value == start && is_cursor_visible() == visible);
     host_timer_event(); host_timer_event();
-    produced = copy_driver_frame(driver, frame, console);
+    produced = copy_driver_frame(driver, frame);
     assert(!require_frame || produced);
-    assert(frame->data.text->base.cursor_mode == (visible ? KVM_CURSOR_HOST : KVM_CURSOR_DISABLED));
-    assert(console->base.cursor_mode == frame->data.text->base.cursor_mode);
+    assert(frame->data.text->cursor_mode == (visible ? KVM_CURSOR_HOST : KVM_CURSOR_DISABLED));
 }
 
 static void verify_cursor_disable(emulator_machine_driver *driver,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console)
+    kvm_window_frame_storage *frame)
 {
     const unsigned heights[] = {8u, 14u, 16u, 32u};
     const struct { half_word index, value, start; lib_bool visible, require_frame; } cases[] = {
@@ -781,13 +777,13 @@ static void verify_cursor_disable(emulator_machine_driver *driver,
         outb(0x3d4, 0x0a); outb(0x3d5, 0x22);
         outb(0x3d4, 9); outb(0x3d5, (saved_height & 0xe0u) | (heights[h] - 1u));
         for (unsigned tick = 0; tick < 4u; ++tick) host_timer_event();
-        verify_cursor_output(driver, frame, console, 0x22, LIB_FALSE, LIB_TRUE);
-        assert(frame->data.text->base.font_height == heights[h]);
+        verify_cursor_output(driver, frame, 0x22, LIB_FALSE, LIB_TRUE);
+        assert(frame->data.text->font_height == heights[h]);
         outb(0x3d4, 0x0b); outb(0x3d5, 7);
         outb(0x3d4, 0x0f); outb(0x3d5, 0);
         for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
             outb(0x3d4, cases[i].index); outb(0x3d5, cases[i].value);
-            verify_cursor_output(driver, frame, console, cases[i].start, cases[i].visible, cases[i].require_frame);
+            verify_cursor_output(driver, frame, cases[i].start, cases[i].visible, cases[i].require_frame);
         }
         /* V7 EREB[4] protects both shape registers; the fix cannot bypass it. */
         outb(0x3c4, 6); outb(0x3c5, 0xea);
@@ -797,29 +793,29 @@ static void verify_cursor_disable(emulator_machine_driver *driver,
         assert(crt_controller.cursor_start.as.abyte == 3u);
         assert(crt_controller.cursor_end.as_bfld.cursor_end == 6u);
         assert(is_cursor_visible());
-        assert(!copy_driver_frame(driver, frame, console));
+        assert(!copy_driver_frame(driver, frame));
         outb(0x3c4, 0xeb); outb(0x3c5, saved_protection);
     }
     outb(0x3d4, 9); outb(0x3d5, saved_height);
     for (unsigned tick = 0; tick < 4u; ++tick) host_timer_event();
     outb(0x3d4, 0x0a); outb(0x3d5, 0x3f);
-    verify_cursor_output(driver, frame, console, 0x3f, LIB_FALSE, LIB_TRUE);
+    verify_cursor_output(driver, frame, 0x3f, LIB_FALSE, LIB_TRUE);
     outb(0x3d4, 0x0a); outb(0x3d5, 0x1f);
-    verify_cursor_output(driver, frame, console, 0x1f, LIB_FALSE, LIB_FALSE);
+    verify_cursor_output(driver, frame, 0x1f, LIB_FALSE, LIB_FALSE);
     /* Original mode programming, not a frontend override, restores visibility. */
     outb(0x3d4, 0x0a); outb(0x3d5, 0x22);
     c_setAH(0); c_setAL(3);
     BIOS[0x42u]();
     for (unsigned tick = 0; tick < 4u; ++tick) host_timer_event();
     assert(!crt_controller.cursor_start.as_bfld.cursor_off);
-    verify_cursor_output(driver, frame, console,
+    verify_cursor_output(driver, frame,
         crt_controller.cursor_start.as.abyte, LIB_TRUE, LIB_TRUE);
 }
 
 static void verify_text_style(emulator_machine_driver *driver,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console)
+    kvm_window_frame_storage *frame)
 {
-    verify_cursor_disable(driver, frame, console);
+    verify_cursor_disable(driver, frame);
     const unsigned heights[] = {8u, 14u, 16u, 32u};
     const half_word saved_height = crt_controller.maximum_scan_line.as.abyte;
     const half_word saved_end = (half_word)crt_controller.vertical_display_enable_end;
@@ -850,35 +846,29 @@ static void verify_text_style(emulator_machine_driver *driver,
                 assert(softpc_device_snapshot_restore_video_controller(&saved));
                 assert(softpc_device_snapshot_rebuild_video_presentation());
             }
-            verify_cursor_output(driver, frame, console, start,
+            verify_cursor_output(driver, frame, start,
                 !disabled && shapes[i].lines != 0u, LIB_TRUE);
-            const kvm_text_frame *text = &frame->data.text->base;
+            const kvm_text_frame *text = frame->data.text;
             assert(text->font_height == height);
             if (!disabled && shapes[i].lines != 0u) {
                 assert(text->cursor[0].start == shapes[i].top);
                 assert(text->cursor[0].height == shapes[i].lines);
                 assert(text->cursor[1].height == 0u);
             }
-            kvm_text_frame metadata = *text;
-            assert(console->base.cells != text->cells);
-            assert(lib_memory_compare(console->base.cells, text->cells,
-                text->capacity * sizeof(*text->cells)) == 0);
-            metadata.cells = console->base.cells;
-            assert(lib_memory_compare(&console->base, &metadata, sizeof(metadata)) == 0);
         }
     }
     outb(0x3d4, 0x12); outb(0x3d5, saved_end);
     outb(0x3d4, 9); outb(0x3d5, saved_height);
     for (unsigned tick = 0; tick < 4u; ++tick) host_timer_event();
-    assert(copy_driver_frame(driver, frame, console));
+    assert(copy_driver_frame(driver, frame));
     /* A location-only register write must produce without touching characters,
        fonts or synthesizing host_start/end_update in this test. */
     for (unsigned position = 0u; position <= 17u; ++position) {
-        assert(!copy_driver_frame(driver, frame, console));
+        assert(!copy_driver_frame(driver, frame));
         outb(0x3d4, 0x14); outb(0x3d5, (half_word)position);
         host_timer_event(); host_timer_event();
-        assert(copy_driver_frame(driver, frame, console));
-        assert(frame->data.text->base.underline_row == position);
+        assert(copy_driver_frame(driver, frame));
+        assert(frame->data.text->underline_row == position);
     }
     outb(0x3d4, 0x0a); outb(0x3d5, 14);
     outb(0x3d4, 0x0b); outb(0x3d5, 15);
@@ -887,7 +877,7 @@ static void verify_text_style(emulator_machine_driver *driver,
 }
 
 static void verify_font_updates(emulator_machine_driver driver,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console)
+    kvm_window_frame_storage *frame)
 {
     /* Real sequencer writes must publish font-only changes through
        the original updater, without a test-supplied host transaction. */
@@ -901,19 +891,19 @@ static void verify_font_updates(emulator_machine_driver driver,
         outb(0x3c4, 3); outb(0x3c5, 0);
         /* Two mode-selection ticks followed by two flush ticks. */
         for (unsigned tick = 0; tick < 4; ++tick) host_timer_event();
-        assert(copy_driver_frame(&driver, frame, console));
-        assert(frame->data.text->font[glyph] == 0x55u);
-        lib_size saved_bytes = frame->data.text->base.capacity * sizeof(*saved_cells);
+        assert(copy_driver_frame(&driver, frame));
+        assert(frame->data.text->font->primary[glyph] == 0x55u);
+        lib_size saved_bytes = frame->data.text->capacity * sizeof(*saved_cells);
         assert(saved_bytes <= sizeof(saved_cells));
-        lib_memory_copy(saved_cells, frame->data.text->base.cells, saved_bytes);
+        lib_memory_copy(saved_cells, frame->data.text->cells, saved_bytes);
         for (unsigned selection = 0; selection < 2; ++selection) {
-            assert(!copy_driver_frame(&driver, frame, console));
+            assert(!copy_driver_frame(&driver, frame));
             outb(0x3c4, 3); outb(0x3c5, selection == 0 ? 5 : 0);
             for (unsigned tick = 0; tick < 4; ++tick) host_timer_event();
-            assert(copy_driver_frame(&driver, frame, console));
-            assert(frame->data.text->font[glyph] == (selection == 0 ? 0xaau : 0x55u));
-            assert(frame->data.text->secondary_font[glyph] == frame->data.text->font[glyph]);
-            assert(lib_memory_compare(saved_cells, frame->data.text->base.cells, saved_bytes) == 0);
+            assert(copy_driver_frame(&driver, frame));
+            assert(frame->data.text->font->primary[glyph] == (selection == 0 ? 0xaau : 0x55u));
+            assert(frame->data.text->font->secondary[glyph] == frame->data.text->font->primary[glyph]);
+            assert(lib_memory_compare(saved_cells, frame->data.text->cells, saved_bytes) == 0);
         }
         *bank0 = saved0; *bank1 = saved1;
         outb(0x3c4, 3); outb(0x3c5, saved_select);
@@ -921,7 +911,7 @@ static void verify_font_updates(emulator_machine_driver driver,
 }
 
 static void verify_text_transitions(softpc_machine *machine, emulator_machine_driver driver,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console)
+    kvm_window_frame_storage *frame)
 {
     lib_bool produced;
     unsigned saved_columns = get_chars_per_line();
@@ -936,17 +926,17 @@ static void verify_text_transitions(softpc_machine *machine, emulator_machine_dr
     /* Registers can describe the next graphics mode while the
        selected text painter still owns the completed 80x25. */
     host_start_update(); host_end_update();
-    assert(copy_driver_frame(&driver, frame, console));
-    assert(frame->data.text->base.text_columns == 80u &&
-        frame->data.text->base.text_rows == 25u);
+    assert(copy_driver_frame(&driver, frame));
+    assert(frame->data.text->text_columns == 80u &&
+        frame->data.text->text_rows == 25u);
     set_chars_per_line(0u);
     host_start_update(); host_end_update();
-    assert(copy_driver_frame(&driver, frame, console));
+    assert(copy_driver_frame(&driver, frame));
     set_chars_per_line(saved_columns);
     set_char_height(saved_height);
     now_width = 81;
     host_start_update(); host_end_update();
-    assert(!copy_driver_frame(&driver, frame, console));
+    assert(!copy_driver_frame(&driver, frame));
     now_width = saved_width;
     {
         const unsigned text_rows[] = {22, 25, 43, 50, 60, 25, 50};
@@ -963,41 +953,41 @@ static void verify_text_transitions(softpc_machine *machine, emulator_machine_dr
             unsigned char saved = *last;
             *last = 'Z';
             host_start_update(); host_end_update();
-            assert(copy_driver_frame(&driver, frame, console));
-            assert(frame->data.text->base.text_rows == rows &&
-                frame->data.text->base.cells[(rows - 1u) * 80u + 79u].glyph_index == 'Z');
+            assert(copy_driver_frame(&driver, frame));
+            assert(frame->data.text->text_rows == rows &&
+                (lib_u8)kvm_text_symbol(frame->data.text->cells[(rows - 1u) * 80u + 79u]) == 'Z');
             *last = saved;
         }
     }
     now_height = 51;
     host_start_update(); host_end_update();
-    assert(!copy_driver_frame(&driver, frame, console));
+    assert(!copy_driver_frame(&driver, frame));
     now_height = 0;
     host_start_update(); host_end_update();
-    assert(!copy_driver_frame(&driver, frame, console));
+    assert(!copy_driver_frame(&driver, frame));
     now_height = saved_rows;
     assert(softpc_standalone_text_prepare(now_width, now_height));
     c_sas_store(0x485u, 32u);
     host_start_update(); host_end_update();
-    assert(copy_driver_frame(&driver, frame, console));
-    assert(frame->data.text->base.font_height == saved_height);
+    assert(copy_driver_frame(&driver, frame));
+    assert(frame->data.text->font_height == saved_height);
     {
         const unsigned heights[] = {17u, 24u, 32u};
         for (unsigned h = 0; h < sizeof(heights)/sizeof(heights[0]); ++h) {
             set_char_height(heights[h]);
             host_start_update(); host_end_update();
-            assert(copy_driver_frame(&driver, frame, console));
-            assert(frame->data.text->base.font_height == heights[h]);
+            assert(copy_driver_frame(&driver, frame));
+            assert(frame->data.text->font_height == heights[h]);
         }
     }
     set_char_height(33u);
     host_start_update(); host_end_update();
-    assert(driver.copy_frame(driver.context, frame, console, &produced) == LIB_STATUS_UNSUPPORTED);
-    assert(!produced && frame->data.text->base.font_height == 33u);
+    assert(driver.copy_frame(driver.context, frame, &produced) == LIB_STATUS_UNSUPPORTED);
+    assert(!produced && frame->data.text->font_height == 33u);
     set_char_height(0u);
     host_start_update(); host_end_update();
-    assert(copy_driver_frame(&driver, frame, console));
-    assert(frame->data.text->base.font_height == 0u);
+    assert(copy_driver_frame(&driver, frame));
+    assert(frame->data.text->font_height == 0u);
     set_char_height(saved_height);
     c_sas_store(0x485u, saved_font_height);
     /* Intermediate geometry is not a completed unsupported mode. */
@@ -1005,31 +995,31 @@ static void verify_text_transitions(softpc_machine *machine, emulator_machine_dr
     assert(softpc_standalone_text_prepare(now_width, now_height));
     set_display_disabled(1);
     host_start_update(); host_end_update();
-    assert(!copy_driver_frame(&driver, frame, console));
+    assert(!copy_driver_frame(&driver, frame));
     set_display_disabled(0);
     set_mode_change_required(TRUE);
     host_start_update(); host_end_update();
-    assert(!copy_driver_frame(&driver, frame, console));
+    assert(!copy_driver_frame(&driver, frame));
     set_mode_change_required(FALSE);
     host_start_update(); host_end_update();
-    assert(copy_driver_frame(&driver, frame, console));
-    assert(frame->data.text->base.text_rows == 50u);
+    assert(copy_driver_frame(&driver, frame));
+    assert(frame->data.text->text_rows == 50u);
     now_height = saved_rows;
     assert(softpc_standalone_text_prepare(now_width, now_height));
     {
         byte *saved_planes = EGA_planes;
         EGA_planes = NULL;
         host_start_update(); host_end_update();
-        assert(driver.copy_frame(driver.context, frame, console, &produced) == LIB_STATUS_IO_ERROR);
+        assert(driver.copy_frame(driver.context, frame, &produced) == LIB_STATUS_IO_ERROR);
         assert(!produced);
         EGA_planes = saved_planes;
     }
     host_start_update(); host_end_update();
-    assert(copy_driver_frame(&driver, frame, console));
+    assert(copy_driver_frame(&driver, frame));
 }
 
 static void verify_attribute_fonts(softpc_machine *machine, emulator_machine_driver driver,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console)
+    kvm_window_frame_storage *frame)
 {
     const void *surface;
     lib_u32 columns, rows, stride, cell_bytes;
@@ -1045,18 +1035,11 @@ static void verify_attribute_fonts(softpc_machine *machine, emulator_machine_dri
         for (unsigned attribute = 0; attribute < 256; ++attribute) {
             cells[1] = (unsigned char)attribute;
             host_start_update(); host_end_update();
-            assert(copy_driver_frame(&driver, frame, console));
+            assert(copy_driver_frame(&driver, frame));
             assert(!frame->frame.graphics);
-            assert(kvm_console_text_frame_validate(console) == LIB_STATUS_OK);
-            kvm_text_frame window_text = frame->data.text->base;
-            assert(console->base.cells != window_text.cells);
-            assert(lib_memory_compare(console->base.cells, window_text.cells,
-                window_text.capacity * sizeof(*window_text.cells)) == 0);
-            window_text.cells = console->base.cells;
-            assert(lib_memory_compare(&console->base, &window_text, sizeof(window_text)) == 0);
-            assert(frame->data.text->base.cells[0].foreground == (attribute & 15u));
-            assert(frame->data.text->base.cells[0].background == (attribute >> 4));
-            assert(frame->data.text->base.cells[0].glyph_bank ==
+            assert((kvm_text_attribute(frame->data.text->cells[0]) & 15u) == (attribute & 15u));
+            assert(((kvm_text_attribute(frame->data.text->cells[0]) >> 4) & 15u) == (attribute >> 4));
+            assert(((kvm_text_symbol(frame->data.text->cells[0]) - KVM_TEXT_GLYPH_BASE) >> 8) ==
                 (unsigned)(enabled && (attribute & 8u)));
         }
     }
@@ -1065,7 +1048,7 @@ static void verify_attribute_fonts(softpc_machine *machine, emulator_machine_dri
 }
 
 static void verify_padded_graphics(softpc_machine *machine, emulator_machine_driver driver,
-    kvm_window_frame_storage *frame, kvm_console_text_frame *console)
+    kvm_window_frame_storage *frame)
 {
     lib_bool produced;
     /* Exercise the actual publication boundary with padded 3-pixel rows. */
@@ -1095,13 +1078,13 @@ static void verify_padded_graphics(softpc_machine *machine, emulator_machine_dri
             if (field == 3) dib->bmiHeader.biBitCount = 24;
             if (field == 4) dib->bmiHeader.biCompression = BI_RLE8;
             if (field == 5) dib->bmiHeader.biClrUsed = 16;
-            assert(driver.copy_frame(driver.context, frame, console, &produced) ==
+            assert(driver.copy_frame(driver.context, frame, &produced) ==
                 (field < 3 ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_UNSUPPORTED));
             assert(!produced);
         }
         dib->bmiHeader = saved;
         /* Rejections did not consume the pending damage. */
-        assert(copy_driver_frame(&driver, frame, console));
+        assert(copy_driver_frame(&driver, frame));
         const lib_u32 expected[] = {0x123456, 0xabcdef, 0x123456, 0xabcdef, 0x123456, 0xabcdef};
         assert(frame->data.graphics->stride == 3 && frame->data.graphics->height == 2);
         assert(lib_memory_compare(frame->data.graphics->pixels, expected, sizeof(expected)) == 0);
@@ -1110,7 +1093,7 @@ static void verify_padded_graphics(softpc_machine *machine, emulator_machine_dri
             dib->bmiColors[index] = (RGBQUAD){0x56, 0x34, 0x12, 0xff};
             ((lib_u8 *)bits)[0] = (lib_u8)index;
             assert(softpc_standalone_dib_damage(&rect, TRUE));
-            assert(copy_driver_frame(&driver, frame, console));
+            assert(copy_driver_frame(&driver, frame));
             assert(frame->data.graphics->pixels[0] == 0x123456u);
             verify_rgb_pixels(&frame->frame, bits, info);
             dib->bmiColors[index] = prior;
@@ -1133,7 +1116,6 @@ static void verify_driver_geometry(softpc_machine *machine)
     vm_driver *adapter = NULL;
     emulator_machine_driver driver;
     kvm_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
-    kvm_console_text_frame console = {0};
     unsigned index, pass;
     assert(frame != NULL);
     assert(vm_driver_create(&adapter, machine) == LIB_STATUS_OK);
@@ -1153,47 +1135,46 @@ static void verify_driver_geometry(softpc_machine *machine)
         host_timer_event();
         assert(Currently_emulated_video_mode == modes[index]);
         if (modes[index] == 3) {
-            verify_text_style(&driver, frame, &console);
-            verify_font_updates(driver, frame, &console);
+            verify_text_style(&driver, frame);
+            verify_font_updates(driver, frame);
             kvm_window_frame_release(frame);
             host_start_update(); host_end_update();
-            assert(copy_driver_frame(&driver, frame, &console));
+            assert(copy_driver_frame(&driver, frame));
             assert(!frame->frame.graphics);
             /* Idle sampling has no producer work. Real host mutations rearm it. */
-            assert(!copy_driver_frame(&driver, frame, &console));
+            assert(!copy_driver_frame(&driver, frame));
             softpc_standalone_dib_begin_update();
             assert(softpc_standalone_text_surface_write_cell(0, 0, 0, 'X'));
-            assert(!copy_driver_frame(&driver, frame, &console));
+            assert(!copy_driver_frame(&driver, frame));
             softpc_standalone_dib_end_update();
-            assert(copy_driver_frame(&driver, frame, &console));
-            assert(console.base.cells[0].glyph_index == 'X');
-            assert(!copy_driver_frame(&driver, frame, &console));
+            assert(copy_driver_frame(&driver, frame));
+            assert((lib_u8)kvm_text_symbol(frame->data.text->cells[0]) == 'X');
+            assert(!copy_driver_frame(&driver, frame));
             outb(0x3d4, 0x0e); outb(0x3d5, 1);
             outb(0x3d4, 0x0f); outb(0x3d5, 67); /* row 4, column 3 */
             host_timer_event(); host_timer_event();
-            assert(copy_driver_frame(&driver, frame, &console));
-            assert(console.base.cursor_column == 3 && console.base.cursor_row == 4);
-            assert(!copy_driver_frame(&driver, frame, &console));
+            assert(copy_driver_frame(&driver, frame));
+            assert(frame->data.text->cursor_column == 3 && frame->data.text->cursor_row == 4);
+            assert(!copy_driver_frame(&driver, frame));
             for (unsigned attribute = 0; attribute < 256u; ++attribute) {
                 softpc_standalone_dib_begin_update();
                 assert(softpc_standalone_text_surface_write_cell(0, 0, 1, (unsigned char)attribute));
                 softpc_standalone_dib_end_update();
-                assert(copy_driver_frame(&driver, frame, &console));
-                assert(console.base.cells[0].underline == ((attribute & 0x77u) == 1u));
-                assert(frame->data.text->base.cells[0].underline == console.base.cells[0].underline);
+                assert(copy_driver_frame(&driver, frame));
+                assert((kvm_text_attribute(frame->data.text->cells[0]) >> 8) == ((attribute & 0x77u) == 1u));
             }
-            assert(frame->data.text->base.text_columns == 80u &&
-                frame->data.text->base.text_rows == 25u);
-            verify_text_transitions(machine, driver, frame, &console);
-            verify_attribute_fonts(machine, driver, frame, &console);
-            const lib_u16 *map = console.characters->primary;
+            assert(frame->data.text->text_columns == 80u &&
+                frame->data.text->text_rows == 25u);
+            verify_text_transitions(machine, driver, frame);
+            verify_attribute_fonts(machine, driver, frame);
+            const lib_u16 *map = frame->data.text->font->characters.primary;
             assert(map[0]==' ' && map['A']=='A');
             assert(map[1]==0x263a && map[0x7f]==0x2302);
             assert(map[0xb3]==0x2502 && map[0xc4]==0x2500);
             assert(map[0xda]==0x250c && map[0xdb]==0x2588);
             assert(map[0x82]==0xe9 && map[0xff]==0xa0);
-            assert(lib_memory_compare(map, console.characters->secondary,
-                sizeof(console.characters->primary)) == 0);
+            assert(lib_memory_compare(map, frame->data.text->font->characters.secondary,
+                sizeof(frame->data.text->font->characters.primary)) == 0);
             continue;
         }
         assert(softpc_machine_presentation_dib(machine, &bits, &info,
@@ -1221,7 +1202,7 @@ static void verify_driver_geometry(softpc_machine *machine)
                 &right, &bottom)) { }
         host_mark_screen_refresh();
         host_flush_screen();
-        assert(copy_driver_frame(&driver, frame, &console));
+        assert(copy_driver_frame(&driver, frame));
         assert(frame->frame.graphics);
         assert(frame->data.graphics->width == width && frame->data.graphics->height == height);
         /* A legitimate full-height half repaint must not resize the frame.
@@ -1230,7 +1211,7 @@ static void verify_driver_geometry(softpc_machine *machine)
         rect.Right = (SHORT)((pass ? width / 2u : width) - 1u);
         rect.Bottom = (SHORT)(height - 1u);
         assert(softpc_standalone_dib_damage(&rect, TRUE));
-        assert(copy_driver_frame(&driver, frame, &console));
+        assert(copy_driver_frame(&driver, frame));
         assert(frame->frame.graphics);
         if (frame->data.graphics->width != width || frame->data.graphics->height != height)
             fprintf(stderr, "mode %02x pass %u: DIB %ux%u, frame %ux%u\n",
@@ -1241,30 +1222,29 @@ static void verify_driver_geometry(softpc_machine *machine)
         verify_rgb_pixels(&frame->frame, bits, info);
         rect.Left = (SHORT)(width / 2u); rect.Right = (SHORT)(width - 1u);
         assert(softpc_standalone_dib_damage(&rect, TRUE));
-        assert(copy_driver_frame(&driver, frame, &console));
+        assert(copy_driver_frame(&driver, frame));
         assert(frame->data.graphics->width == width);
         verify_rgb_pixels(&frame->frame, bits, info);
         /* A graphics route with no complete dirty frame must publish nothing.
            It must never substitute the text surface: restoration relies on
            this same rule while the indexed painter is being rebuilt. */
-        assert(!copy_driver_frame(&driver, frame, &console));
+        assert(!copy_driver_frame(&driver, frame));
         {
             const BITMAPINFO *dib = (const BITMAPINFO *)info;
             PALETTEENTRY colour = { dib->bmiColors[0].rgbRed,
                 dib->bmiColors[0].rgbGreen, dib->bmiColors[0].rgbBlue, 0 };
             colour.peRed ^= 0xffu;
             softpc_standalone_dib_set_palette_entries(&colour, 1u);
-            assert(copy_driver_frame(&driver, frame, &console));
+            assert(copy_driver_frame(&driver, frame));
             verify_rgb_pixels(&frame->frame, bits, info);
-            assert(!copy_driver_frame(&driver, frame, &console));
+            assert(!copy_driver_frame(&driver, frame));
             colour.peRed ^= 0xffu;
             softpc_standalone_dib_set_palette_entries(&colour, 1u);
-            assert(copy_driver_frame(&driver, frame, &console));
+            assert(copy_driver_frame(&driver, frame));
         }
     }
-    verify_padded_graphics(machine, driver, frame, &console);
+    verify_padded_graphics(machine, driver, frame);
     vm_driver_destroy(adapter);
-    kvm_console_frame_release(&console);
     kvm_window_frame_release(frame); lib_release(frame);
 }
 

@@ -290,6 +290,10 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         frame.cells[i].attribute=0x1eu;
         frame.cells[i].underline=(lib_u8)(i % 3u == 0u);
     }
+    /* Exercise UTF-16 at a viewport edge and the end of a logical row. */
+    cells[19] = lib_console_project_cell(0x4e2du, 0x1eu, LIB_FALSE, &cells[20]);
+    cells[78] = lib_console_project_cell(0x1f600u, 0x1eu, LIB_FALSE, &cells[79]);
+    cells[80] = lib_console_project_cell(0x1f600u, 0x1eu, LIB_FALSE, LIB_NULL);
     for (lib_i32 round = 0; round < 3; ++round) {
         lib_status status = console_broker_replace(broker, cooked, raw, CONSOLE_BROKER_RAW_EVENTS);
         lib_test_assert(status == LIB_STATUS_OK);

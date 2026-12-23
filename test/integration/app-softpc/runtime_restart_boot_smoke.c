@@ -102,14 +102,14 @@ static int frame_has_dos_prompt(const kvm_window_frame *frame)
 
     if (frame == NULL || frame->text == LIB_NULL || frame->graphics != LIB_NULL)
         return 0;
-    for (row = 0u; row < frame->text->base.text_rows; ++row) {
-        const kvm_text_cell *line = &frame->text->base.cells[(lib_size)row * frame->text->base.stride];
+    for (row = 0u; row < frame->text->text_rows; ++row) {
+        const kvm_text_cell *line = &frame->text->cells[(lib_size)row * frame->text->stride];
         lib_u32 column;
 
-        for (column = 0u; column + 3u < frame->text->base.text_columns; ++column) {
-            if ((line[column].glyph_index == 'C' || line[column].glyph_index == 'c') &&
-                line[column + 1u].glyph_index == ':' && line[column + 2u].glyph_index == '\\' &&
-                line[column + 3u].glyph_index == '>')
+        for (column = 0u; column + 3u < frame->text->text_columns; ++column) {
+            if (((lib_u8)kvm_text_symbol(line[column]) == 'C' || (lib_u8)kvm_text_symbol(line[column]) == 'c') &&
+                (lib_u8)kvm_text_symbol(line[column + 1u]) == ':' && (lib_u8)kvm_text_symbol(line[column + 2u]) == '\\' &&
+                (lib_u8)kvm_text_symbol(line[column + 3u]) == '>')
                 return 1;
         }
     }
@@ -141,12 +141,12 @@ static void report_last_frame(softpc_machine_fixture *fixture)
         }
         return;
     }
-    const kvm_text_frame *text = &frame.frame.text->base;
+    const kvm_text_frame *text = frame.frame.text;
     fprintf(stderr, "last frame: text=%ux%u sequence=%lu\n",
         text->text_columns, text->text_rows, (unsigned long)frame.frame.sequence);
     for (row = 0u; row < text->text_rows; ++row) {
         for (lib_u32 column = 0u; column < text->text_columns; ++column) {
-            lib_u8 c = text->cells[(lib_size)row * text->stride + column].glyph_index;
+            lib_u8 c = (lib_u8)kvm_text_symbol(text->cells[(lib_size)row * text->stride + column]);
             fputc(c >= 0x20u && c < 0x7fu ? c : ' ', stderr);
         }
         fputc('\n', stderr);
@@ -219,12 +219,12 @@ static int pif_ready(const kvm_window_frame *frame, int graphics, lib_u32 row)
 
     static const char prompt[] = "C:\\WINDOWS>";
     if (!frame->text || frame->graphics) return 0;
-    const kvm_text_frame *text = &frame->text->base;
+    const kvm_text_frame *text = frame->text;
     if (row >= text->text_rows || text->text_columns < sizeof(prompt) - 1u ||
         text->text_palette[7] != 0xa8a8a8u || text->text_palette[15] != 0xfcfcfcu) return 0;
     const kvm_text_cell *line = text->cells + (lib_size)row * text->stride;
     for (lib_u32 x = 0; x < sizeof(prompt) - 1u; ++x)
-        if (line[x].glyph_index != (lib_u32)prompt[x]) return 0;
+        if ((lib_u8)kvm_text_symbol(line[x]) != (lib_u32)prompt[x]) return 0;
     return 1;
 }
 
@@ -242,8 +242,8 @@ static int wait_for_mode(softpc_machine_fixture *fixture, kvm_window_frame_stora
     } while (softpc_test_clock_milliseconds() < deadline);
     if (!graphics && frame->frame.text != LIB_NULL)
         fprintf(stderr, "fullscreen palette: gray=%06x white=%06x\n",
-            frame->frame.text->base.text_palette[7],
-            frame->frame.text->base.text_palette[15]);
+            frame->frame.text->text_palette[7],
+            frame->frame.text->text_palette[15]);
     return 0;
 }
 
@@ -331,15 +331,15 @@ int main(void)
     {
         /* Keep the old row-80 address in bounds as a false-positive control. */
         kvm_text_cell cells[96] = {0};
-        kvm_window_text_frame text = {.base = {.text_columns = 4u, .text_rows = 2u,
-            .stride = 6u, .capacity = 96u, .cells = cells}};
+        kvm_text_frame text = {.text_columns = 4u, .text_rows = 2u,
+            .stride = 6u, .capacity = 96u, .cells = cells};
         kvm_window_frame frame = {.text = &text};
-        for (unsigned i = 0; i < 4u; ++i) cells[6u + i].glyph_index = "C:\\>"[i];
+        for (unsigned i = 0; i < 4u; ++i) cells[6u + i] = kvm_text_glyph("C:\\>"[i], 0);
         REQUIRE(frame_has_dos_prompt(&frame));
         REQUIRE(!frame_has_caption(&frame, &program_manager));
         for (unsigned i = 0; i < 4u; ++i) {
-            cells[6u + i].glyph_index = 0u;
-            cells[80u + i].glyph_index = "C:\\>"[i];
+            cells[6u + i] = kvm_text_glyph(0u, 0);
+            cells[80u + i] = kvm_text_glyph("C:\\>"[i], 0);
         }
         REQUIRE(!frame_has_dos_prompt(&frame));
     }

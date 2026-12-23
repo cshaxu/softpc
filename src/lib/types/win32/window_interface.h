@@ -61,6 +61,13 @@ typedef BITMAPINFO lib_win32_bitmapinfo;
 #define lib_win32_create_compatible_dc CreateCompatibleDC
 #define lib_win32_create_cursor CreateCursor
 #define lib_win32_create_dibsection CreateDIBSection
+#define lib_win32_create_font_w CreateFontW
+#define lib_win32_ext_text_out_w ExtTextOutW
+#define lib_win32_gdi_flush GdiFlush
+#define LIB_WIN32_DEFAULT_CHARSET DEFAULT_CHARSET
+#define LIB_WIN32_NONANTIALIASED_QUALITY NONANTIALIASED_QUALITY
+#define LIB_WIN32_ETO_CLIPPED ETO_CLIPPED
+#define LIB_WIN32_ETO_OPAQUE ETO_OPAQUE
 #define lib_win32_create_window_ex_w CreateWindowExW
 #define lib_win32_def_window_proc_w DefWindowProcW
 #define lib_win32_delete_dc DeleteDC
