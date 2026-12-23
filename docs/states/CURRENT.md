@@ -2,33 +2,33 @@
 
 ## Current Work
 
-T106 remains open. S65 accepted and closed through P89. S66 P1–P9 delivered. Shared components refrozen pending owner acceptance.
+T106 remains open. S65 accepted and closed through P89. S66 P1–P9 accepted. S66 P10 delivered. Shared components refrozen pending owner acceptance.
 
 ## M9 T106 S66 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S65 and admitted the six Lib passes in order. Owner approved P7–P9 for lifecycle, test ownership and provider gates at 335fd83b. Parallel research, coordinator verification and integration. |
-| Objective | Restore platform and data ownership, uniform interfaces, minimal validation, test correspondence and lower complexity. |
-| Non-goals | No Linux enablement, peer changes, viewport policy, guest or XP changes. |
-| Reference Baseline | SoftPC b1e72c7b, NXVM 1114b48f67 and NTVDM64 0d7b5ccd0b read-only. |
+| Admission And Approval | P1–P9 accepted. Owner reopened S66 and authorized P10 implementation after review. |
+| Objective | Delegate Window close policy to Product through Session. |
+| Non-goals | No guest changes, peer edits, Lib or KVM changes, or automatic host exit. |
+| Reference Baseline | SoftPC ff11cf8b, NXVM d7a6b5d747 plus uncommitted RunOS changes read-only. |
 | Candidate Proposal | [Shared quality sequence](../proposals/shared-quality.md) |
-| Files And ABI Surface | src/lib and test/lib, manifests, checks, docs and directly affected outer callers. |
-| Applicable Rules | Execution, architecture, coding, documentation, shared owner constraints and product UI. |
-| Verification | Focused controls, full cached x86 from Lib through App, dual publication, all gates, units and integration, independent shared closure. |
-| Expected Markers | No lost coverage, no new platform policy, verified consumer mapping and remote ref. |
-| Asset Needs | Coordinator owns build/s66 and delivery runs. Preserve media, INIs and stable caches. Investigate after two minutes idle. |
-| Reporting Requirements | Eight areas, CC, production/test scale, digest, timings, failures, scope and exclusions. |
-| Stop Conditions | Invalid owner boundary, failed verification, lost behavior or unapproved dependency. |
-| Exit Criteria | P1 through P9 verified and pushed, refreeze and await owner acceptance. |
-| Original Owner Request | 好了，先别管它了，继续我们之前规划的路线：收口S65，准入T106 S66，把这三个S任务的规划写入proposal，原有任务顺延。依次执行S66 P1至P6，采用多agent并行预研，主会话负责复核、验证和合入。公共Lib仅限本次整改解冻，允许同步整改受影响的外层消费者，严格落实八项质量规范，不降低有效测试覆盖，自行设定目标持续执行到S66完成，老规矩大五件套。 |
-| Extension | 好，批准S66追加P7至P9，按照你的建议依次实施。采用多agent并行预研，核实三仓实际消费者，公共Lib仅限本次整改解冻。严格落实八项质量规范，彻底解决所有同类问题，补齐programmatic门禁，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。 |
-| Similar-Issue Sweep | All Lib provider pairs, interfaces, declarations, callers, tests, manifests and build rules per ledger. |
+| Files And ABI Surface | Emulator Session command provider gains an optional callback. Rebuild Product consumers. Update owning tests, manifests and the SoftPC package desktop test. |
+| Applicable Rules | Execution, architecture, coding, documentation, shared ownership and UI. |
+| Verification | Focused Session and PC policy checks, full delivery from Emulator outward, both publications and remote verification. |
+| Expected Markers | PC pause, absent or NONE no-op, no implicit exit. |
+| Asset Needs | Own build/s66 and delivery runs, investigate after two minutes idle. Preserve INIs and media. |
+| Reporting Requirements | Alternatives, compatibility, scope and tests. |
+| Stop Conditions | Unexpected lifecycle, delivery or coverage failure. |
+| Exit Criteria | Verify, push, refreeze and await owner acceptance. |
+| Original Owner Request | 好，验收通过；重开S66，追加一个P，增加新功能：用户点击kvm-window的X的时候，要求emulator/session收到这个事件后，调用 product传入的callback处理。对于本项目和nxvm的大部分PC apps，由product的callback写明，要求处理成pause；而对于隔壁nxvm项目的app-runos，它会处理成ACPI关机电源事件。帮我调查如何实现。 |
+| Implementation Approval | 好，批准S66 P10按照你的建议正式实施，采用返回 emulator_session_request 的回调，由Product明确决定关闭策略，如果callback未定义，则session也执行noop。相关公共组件仅限本次整改解冻，NXVM保持只读，严格落实八项质量规范，老规矩大五件套。完成后给我一个prompt，我转交给NXVM同步。 |
+| Similar-Issue Sweep | Shared PC entry, RunOS, MyNES and MyRaidenII, including repeated, pending and paused close. |
 
 ## Current Technical Baseline
 
-[S66](../proposals/shared-quality.md) P9 pending acceptance, shared 136/136, full 243/243. Both x86 releases SHA-256 41a25934d9b30d7f266e6089e156547db1ffbaa5c9acc9e59889af0cb9c22841.
+[S66](../proposals/shared-quality.md) P10 pending acceptance, full from Emulator 153/153. Both x86 releases SHA-256 952dd82ee0c4b373c8544f549946d322d31f512e050fd78f3cbd01ca22f0a1f2.
 
 [S65](../history/M9-T106-S65-kvm-frontend.md) accepted through P89 (b1e72c7b), shared 136/136 and full 243/243.
 

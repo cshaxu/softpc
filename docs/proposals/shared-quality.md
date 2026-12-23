@@ -252,3 +252,50 @@ They cannot prove semantic equivalence of arbitrary rewritten algorithms.
 
 Full run-27322-14884, 20 checks + 203 unit + 20 integration, 243/243.
 configure 1.954 s, build 2.402 s, rebuild 2.372 s, publish 1.727 s, tests 36.104 s.
+
+## S66 P10 Window close policy investigation
+
+P1–P9 accepted. S67–S74 unchanged. SoftPC ff11cf8b translates WM_CLOSE
+to WINDOW_CLOSE after releasing capture. Session filters stale nonzero
+run generations and previously selected pause itself. NXVM d7a6b5d747
+offers an optional boolean consumer with the same default. Its uncommitted
+RunOS callback posts a power button to the executor and coalesces repeats.
+
+Use a Product callback returning emulator_session_request. Invoke only
+while running with no pending operation. The shared IBM PC provider
+chooses PAUSE. RunOS chooses NONE for accepted or outstanding power events,
+PAUSE if unavailable. NONE leaves the window live. An absent callback does nothing, even when paused. Keep suppression, lifecycle delivery and
+resume in Session. No Lib, KVM, Machine or guest changes. Coordinate the
+signature before peer adoption. Host exit remains a separate policy.
+
+Check callback counts, suppression, stale, paused, stopped, pending and
+repeated close events, resume, the PC provider and a real window close.
+RunOS power acknowledgement needs independent peer testing. Rebuild all consumers of the extended provider.
+
+### P10 delivery and quality review
+
+- Performance. One synchronous callback only on eligible close events.
+  No extra worker, polling, guest work or frame-path change.
+- Complexity. Session input dispatch 12 to 15, PC callback 1. Production
+  lexical CC +4, test CC +16 including the package round trip.
+- Ownership. PC explicitly selects PAUSE. Session applies the result.
+  A registered handler leaves existing paused or in-flight presentation
+  behavior intact without dispatching another request. No handler means
+  no Session change. Native capture release remains a Window operation.
+- Size. Three production C/H +21/-6, four tests +49/-0. No new state.
+- Direction. The provider embeds an optional function pointer returning
+  the existing request enum. Recompile consumers. No reverse dependencies.
+- Tests. The old implementation suppressed a window without a handler.
+  The same isolated Session test now passes. Checked absence, NONE, PAUSE,
+  duplicate close, paused, resume, stale and stopped event admission.
+  Package test sends WM_CLOSE to its own visible running child, waits for
+  absence and confirms a new Running window after Monitor resume.
+- Efficiency. First layered run 29901-19213 passed 153/153. Requalified
+  after extending package coverage. Reused unchanged Lib and KVM.
+  Both CPU profiles, desktop and native audio included in the selected set.
+- Symmetry. Compared NXVM d7a6b5d747. Synchronize the four affected
+  shared roots together. Its boolean RunOS callback needs explicit
+  accepted-to-NONE conversion. No peer files modified or RunOS tested.
+
+Full run-30153-27641, from Emulator, 20 checks + 118 unit + 15 integration, 153/153.
+configure 1.71 s, build 5.53 s, rebuild 2.368 s, publish 1.721 s, tests 24.854 s.

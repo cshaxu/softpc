@@ -558,6 +558,10 @@ static int package_window_restart(PROCESS_INFORMATION *process, HANDLE input, HA
     return package_send_text(input, "pause\r") &&
         package_wait_window(pid, "Paused") &&
         package_send_text(input, "resume\r") &&
+        package_wait_window(pid, "Running") &&
+        SendMessageTimeoutA(package_window(pid), WM_CLOSE, 0, 0, SMTO_ABORTIFHUNG, 1000u, NULL) &&
+        package_wait_window(pid, NULL) &&
+        package_send_text(input, "resume\r") &&
         package_wait_window(pid, "Running");
 }
 

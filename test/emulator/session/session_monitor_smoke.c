@@ -338,6 +338,42 @@ static void public_session_contract(void)
     active = LIB_NULL;
 }
 
+static emulator_session_request close_request(void *context)
+{
+    lib_u32 *calls = context;
+    return ++*calls == 1u ? EMULATOR_SESSION_REQUEST_NONE : EMULATOR_SESSION_REQUEST_PAUSE;
+}
+
+static void check_window_close(emulator_session *session)
+{
+    const kvm_input_event close = { .type = KVM_EVENT_WINDOW_CLOSE };
+    lib_u32 calls = 0;
+    const lib_u32 pauses = lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE];
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(!session->state.window_suppressed);
+    session->command.context = &calls;
+    session->command.handle_window_close = close_request;
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(session->state.window_suppressed && !calls);
+    emulator_session_state_note_runtime(&session->state, EMULATOR_SESSION_MACHINE_RUNNING);
+    session->command.handle_window_close = LIB_NULL;
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(!session->state.window_suppressed && !session->pending_request);
+    session->command.handle_window_close = close_request;
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(calls == 1 && !session->state.window_suppressed && !session->pending_request);
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(session->state.window_suppressed && session->pending_request == EMULATOR_SESSION_REQUEST_PAUSE);
+    lib_test_assert(emulator_session_handle_kvm_input(session, &close));
+    lib_test_assert(calls == 2 && lifecycle_calls[EMULATOR_SESSION_REQUEST_PAUSE] == pauses + 1u);
+    session->command.context = LIB_NULL;
+    session->command.handle_window_close = LIB_NULL;
+    emulator_session_command_result result = {0};
+    emulator_session_complete_runtime(session, EMULATOR_SESSION_MACHINE_PAUSED, &result);
+    emulator_session_state_note_runtime(&session->state, EMULATOR_SESSION_MACHINE_RUNNING);
+    lib_test_assert(!session->state.window_suppressed && !session->pending_request);
+}
+
 int main(void)
 {
     input_status = LIB_STATUS_OK;
@@ -465,6 +501,7 @@ int main(void)
     emulator_session_clear_result(&result);
     emulator_session_complete_runtime(&s, EMULATOR_SESSION_MACHINE_PAUSED, &result);
     lib_test_assert(s.pending_request == EMULATOR_SESSION_REQUEST_NONE);
+    check_window_close(&s);
     emulator_session_queue_dispose(&s.queue);
     return 0;
 }
