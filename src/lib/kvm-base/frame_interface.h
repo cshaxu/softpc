@@ -61,8 +61,8 @@ static inline lib_status kvm_text_frame_validate(const kvm_text_frame *frame)
     for (lib_size row = 0u; row < frame->text_rows; ++row) {
         for (lib_size column = 0u; column < frame->text_columns; ++column) {
             const kvm_text_cell *cell = &frame->cells[row * frame->stride + column];
-            if (cell->foreground > 15u || cell->background > 15u ||
-                cell->glyph_bank > 1u || cell->underline > 1u) return LIB_STATUS_INVALID_ARGUMENT;
+            if ((cell->foreground | cell->background) > 15u ||
+                (cell->glyph_bank | cell->underline) > 1u) return LIB_STATUS_INVALID_ARGUMENT;
         }
     }
     return LIB_STATUS_OK;
