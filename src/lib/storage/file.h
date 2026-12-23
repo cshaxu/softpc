@@ -27,8 +27,6 @@ lib_status lib_storage_file_read_exact(const lib_storage_file *file, lib_size by
 lib_status lib_storage_file_write_exact(lib_storage_file *file,
     const void *bytes, lib_size byte_count, lib_size *out_written);
 lib_status lib_storage_file_flush(lib_storage_file *file);
-lib_status lib_storage_file_seek_absolute(const lib_storage_file *file,
-    lib_i64 offset);
 /* The owner closes the file even if sizing or the limit check fails. */
 lib_status lib_storage_file_open_sized(const char *path, lib_bool readwrite,
     lib_size maximum, lib_storage_file *out_file, lib_size *out_byte_count);

@@ -41,11 +41,6 @@ lib_status lib_storage_file_write_exact(lib_storage_file *file,
 lib_status lib_storage_file_flush(lib_storage_file *file)
 { return lib_c_fflush(file->stream) == 0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
 
-lib_status lib_storage_file_seek_absolute(const lib_storage_file *file,
-    lib_i64 offset)
-{ return offset < 0 ? LIB_STATUS_INVALID_ARGUMENT :
-    storage_file_platform_seek(file, offset, LIB_SEEK_SET); }
-
 lib_status lib_storage_file_open_sized(const char *path, lib_bool readwrite,
     lib_size maximum, lib_storage_file *out_file, lib_size *out_byte_count)
 {

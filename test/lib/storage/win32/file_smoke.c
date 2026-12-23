@@ -61,7 +61,7 @@ int main(void)
             lib_test_assert(descriptor_closes == (stage == 3u ? 1u : 0u));
             if (!stage) {
                 lib_test_assert(lib_storage_file_write_exact(&file, "abc", 3u, LIB_NULL) == LIB_STATUS_OK);
-                lib_test_assert(lib_storage_file_seek_absolute(&file, 1) == LIB_STATUS_OK);
+                lib_test_assert(storage_file_platform_seek(&file, 1, LIB_SEEK_SET) == LIB_STATUS_OK);
                 lib_test_assert(storage_file_platform_tell(&file) == 1);
                 lib_test_assert(storage_file_platform_seek(&file, 0, LIB_SEEK_END) == LIB_STATUS_OK);
                 lib_test_assert(storage_file_platform_tell(&file) == 3);

@@ -97,9 +97,9 @@ int main(void)
     lib_storage_file positioned = { lib_c_tmpfile() };
     lib_test_assert(positioned.stream != LIB_NULL);
     lib_test_assert(storage_file_platform_tell(&positioned) == 0);
-    lib_test_assert(lib_storage_file_seek_absolute(&positioned, 4096) == LIB_STATUS_OK);
+    lib_test_assert(storage_file_platform_seek(&positioned, 4096, LIB_SEEK_SET) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_write_exact(&positioned, "Z", 1u, LIB_NULL) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_seek_absolute(&positioned, 7) == LIB_STATUS_OK);
+    lib_test_assert(storage_file_platform_seek(&positioned, 7, LIB_SEEK_SET) == LIB_STATUS_OK);
     lib_test_assert(storage_file_platform_tell(&positioned) == 7);
     lib_test_assert(storage_file_platform_seek(&positioned, 0, LIB_SEEK_END) == LIB_STATUS_OK);
     lib_test_assert(storage_file_platform_tell(&positioned) == 4097);

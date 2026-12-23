@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S63 P2–P9 qualify Storage and affected consumers. Other shared work remains frozen.
+T106 remains open. S63 P1–P9 delivered for owner review. Shared components frozen again.
 
 ## M9 T106 S63 Packet
 

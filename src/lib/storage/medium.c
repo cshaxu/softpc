@@ -122,12 +122,9 @@ static lib_status medium_read_base(const lib_storage_medium *medium,
         lib_memory_set(out_bytes, 0, byte_count);
         return LIB_STATUS_OK;
     }
-    {
-        lib_status status = lib_storage_file_seek_absolute(&medium->file, (lib_i64)offset);
-        if (status == LIB_STATUS_OK)
-            status = lib_storage_file_read_exact(&medium->file, byte_count, out_bytes);
-        return status;
-    }
+    lib_status status = storage_file_platform_seek(&medium->file, (lib_i64)offset, LIB_SEEK_SET);
+    if (status != LIB_STATUS_OK) return status;
+    return lib_storage_file_read_exact(&medium->file, byte_count, out_bytes);
 }
 
 static lib_status medium_visit_changes(const lib_storage_medium *medium, lib_size offset,
@@ -234,7 +231,7 @@ lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,
 static lib_status medium_write_direct(lib_storage_medium *medium, lib_size offset,
     const void *bytes, lib_size count)
 {
-    lib_status status = lib_storage_file_seek_absolute(&medium->file, (lib_i64)offset);
+    lib_status status = storage_file_platform_seek(&medium->file, (lib_i64)offset, LIB_SEEK_SET);
     if (status == LIB_STATUS_OK)
         status = lib_storage_file_write_exact(&medium->file, bytes, count, LIB_NULL);
     return status;
@@ -266,7 +263,7 @@ static lib_status medium_fill_direct(lib_storage_medium *medium, lib_size offset
     lib_size byte_count, lib_u8 value)
 {
     lib_u8 buffer[512];
-    lib_status status = lib_storage_file_seek_absolute(&medium->file, (lib_i64)offset);
+    lib_status status = storage_file_platform_seek(&medium->file, (lib_i64)offset, LIB_SEEK_SET);
     lib_memory_set(buffer, value, sizeof(buffer));
     while (status == LIB_STATUS_OK && byte_count != 0u) {
         lib_size count = byte_count > sizeof(buffer) ? sizeof(buffer) : byte_count;

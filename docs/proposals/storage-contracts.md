@@ -175,3 +175,20 @@ Lib outward, cached pair, both publications and INI checks passed. { checks: 20,
 Two separately registered executables own stream and medium cases. One local fault header, distinct temporary media, no outward fixture access. The boundary selftest admits both sibling cases and rejects an include from Base. Against P7 the isolated split retained 236 assertions including an equivalent four-byte sizeof expression and added four fixture checks. Both standalone executables passed before registration. Largest test function now 18 decisions including the function base versus P1 peak 24. Each process initializes its own data. No production changes or timing claim.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 194, integration: 19 } passed. Stage seconds {'configure': 2.135, 'build': 4.348, 'rebuild': 2.381, 'publish': 1.571, 'tests': 28.04}. SHA-256 0d8f683d6e6064dbd0b1fa2908ae76479d331ce2ea53c2c0ae6fbc7d06e66bd7.
+
+## P9 — Remove redundant absolute seek validation and qualify shared Storage
+
+Final sweep removed the private signed absolute-seek wrapper. All three production calls are inside Medium and use a bounded nonnegative offset. File-backed lengths originate in a nonnegative signed 64-bit tell before the size limit. Memory-only overlays never seek. Keep the actual platform error and injected seek failure. No peer, mirror, template, guest, snapshot format or INI changes.
+
+Eight-area review against 50c38280, C/H via git diff --numstat --no-renames with separate src and test roots.
+
+1. Performance. P7 has two real-file studies and the final permanent call-count oracle. No single-sector or guest speed claim. Removing an unreachable check does not change the number of I/O operations.
+2. Complexity. Storage 43 functions and 198 CC to 43 and 194, maximum 12 unchanged. Tests 33 and 181 to 38 and 187, peak 24 to 18. Added five functions and one net decision in tests. Counts include platform sources and exclude expansions.
+3. Boundaries. Seven production files retained. Storage tests 9 to 11, split file and medium with one private fault fixture. Separate read coalescing, size, UTF-8, invalid output and platform checks stay with their owners.
+4. Simplicity. Storage 770 to 747 lines (+125/-148). Across 13 changed production paths +136/-166. Storage tests 926 to 998 lines. Across 13 changed test paths including both rename endpoints +596/-524. No claim of halving. Retain two typed stream shells to avoid void pointer aliasing and adding mode tags or a generic open callback.
+5. Dependencies. Only Types and Base below Storage. No new public operations. Rebuild affected consumers together. NTVDM64 has no direct production calls. NXVM must update MyNES reads and close sites, PC110, OB300, RunOS VHD, firmware, HDD/FDD, debug and test consumers on import. No external runtime dependency.
+6. Coverage. Copied only the eight shared directories to an empty tree. Fresh Release Ninja build and 126/126 passed. After final seek cleanup, synchronized inputs, compared files byte-for-byte and passed 122 unit and 4 integration again in 9.78 s. No native Linux qualification.
+7. Efficiency. Stable cached trees, eight-slot testing, isolated peer reviews. P3 and P5 touched public headers and cost 46.82 and 35.672 seconds in first builds. Keep full validation, group related contract changes together on future reviews.
+8. Symmetry. Paired open outputs, owner slots, read order and private fixture controls. Compiler probe with warnings as errors accepted current signatures and rejected each of four old call shapes individually. Preserve only platform-specific locking, encoding and resource conversion at native boundaries. P1 estimates were superseded by the expanded scope.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 194, integration: 19 } passed. Stage seconds {'configure': 1.603, 'build': 7.357, 'rebuild': 2.189, 'publish': 1.361, 'tests': 29.268}. SHA-256 2939438a7a6bd4c4f872e3eb81d768954942b2cd6c559caa3890aa053b024933.
