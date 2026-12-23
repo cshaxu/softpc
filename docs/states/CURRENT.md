@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T106 remains open. S63 P1 audits Storage. Shared production and tests remain frozen during design review.
+T106 remains open. S63 P2–P9 qualify Storage and affected consumers. Other shared work remains frozen.
 
 ## M9 T106 S63 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S62 and admitted S63 for Storage. Only S63 is active. |
-| Objective | Rebuild the file and medium design on paper from actual consumers, including error ownership, matching tests and eight review dimensions. |
+| Admission And Approval | Owner accepted S62 and admitted S63 for Storage. Only S63 is active. Owner authorized P2–P9, limited Lib unfreeze and affected consumers including contract changes. |
+| Objective | Rebuild and verify file and medium contracts from actual consumers, including error ownership, matching tests and eight review dimensions. |
 | Non-goals | No production or test changes in P1. No changes to peers, guest data, configuration or Linux support. |
 | Reference Baseline | SoftPC ad4ff7f0, NXVM f0d01fdac and NTVDM64 286cff4621. Peer sources are read-only comparisons. |
 | Candidate Proposal | [Storage contracts and following order](../proposals/storage-contracts.md) |
-| Files And ABI Surface | Review src/lib/storage, test/lib/storage, Types, Base, manifests and external callers. Only task documents change in P1. |
+| Files And ABI Surface | Review src/lib/storage, test/lib/storage, Types, Base, manifests and external callers. P2–P9 include Storage implementation, paired providers and tests, registration, gates and required callers only. |
 | Applicable Rules | Execution, documentation, architecture, coding and shared component ownership. |
 | Verification | Recount tracked C/H, trace all public operations and private callers, check documentation, links and cleanup. Any implementation requires focused tests, independent shared package and full Lib-outward delivery. |
 | Expected Markers | Three-repository consumer map, per-owner complexity, retained semantics, candidate costs and negative controls. |
-| Asset Needs | No temporary files or media for static review. |
+| Asset Needs | Coordinator owns build/s63 and delivery run-* directories, 3 GiB, ten minutes per job, inspect after two minutes without progress. Disposable fixtures only. |
 | Reporting Requirements | Report eight quality areas, limits, migration cost, deferred decisions and recommended implementation order. |
 | Stop Conditions | No loss of sharing, failure, progress or lifetime contracts. No inferred release or undocumented ABI change. |
 | Exit Criteria | Record review and owner decisions. Verify any adopted changes and hand off outstanding items before owner closure. |
-| Original Owner Request | 没错，来，搞storage！准入新S63专门搞他，然后S64 解决kvm的所有问题，S65解决 emulator/ui，S66解决emulator/machine，S67解决emulator/session，S68解决 x86-ibmpc，S69解决 x86-debug，S70解决app-softpc |
+| Original Owner Request | 没错，来，搞storage！准入新S63专门搞他，然后S64 解决kvm的所有问题，S65解决 emulator/ui，S66解决emulator/machine，S67解决emulator/session，S68解决 x86-ibmpc，S69解决 x86-debug，S70解决app-softpc。好，批准S63追加P2至P9，按照你的建议依次实施。采用多agent并行预研，从零设计Storage架构，允许调整接口契约及同步整改受影响的外层消费者。公共Lib仅限本次整改解冻，严格落实八项质量规范，特别注意架构和代码的统一对称性，清理防御性编程带来的冗余，性能优化先隔离实测，不降低有效测试覆盖。自行设定目标持续执行到全部完成，老规矩大五件套。 |
 | Similar-Issue Sweep | Include both platform providers, file and medium lifetime, zero-length and short operations, test doubles and consumers outside Lib. |
 
 ## Current Technical Baseline

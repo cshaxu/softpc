@@ -90,7 +90,7 @@ triples below are open, transfer and close respectively.
    uses UTF-8 validation and advisory flock for medium opens. Keep explicit
    differences. Match role and naming, avoid extra adapters. No Linux build.
 
-## Proposed P sequence and estimates
+## Initial estimates superseded by the approved sequence
 
 - P2 narrow the private sizing contract and repair position fixtures.
   Estimate 5–12 fewer production lines and 1–3 fewer CC.
@@ -104,3 +104,29 @@ triples below are open, transfer and close respectively.
 
 These are design estimates. No timing experiment, code change or test
 execution in P1. The proposed work does not substantiate a 50% reduction.
+
+## P2 — Resource design at 50c38280
+
+Owner approved P2 design, P3 public contracts, P4 file internals, P5 medium
+semantics, P6 provider review, P7 measured fill candidate, P8 test ownership
+and P9 independent qualification. Three parallel reviews cover file lifetime,
+medium measurement and tests. Only SoftPC changes.
+
+Keep the two opaque stream types. A tagged read/write object would trade
+a compile-time error for a runtime branch. Reinterpreting a CRT stream as a
+project object would hide ownership. Use the same owner-slot convention as
+medium destruction. Closing consumes and clears even on error. A null slot
+address remains an error. An empty slot has nothing to close. Keep partial
+progress explicit for the parallel port. Keep lazy creation on first snapshot
+output and preserve append-open followed by close for peer CMOS creation.
+
+Order Storage reads as receiver, offset if any, byte count, destination.
+The Lib vocabulary checker currently permits a trailing extent, so existing
+buffer pairs were accepted by that gate. Prefer the stricter source rule in
+this owner. Do not change external callback ABI. Peer import requires a
+coordinated caller update. Work against actual owner paths, without a legacy
+entry point. File owns seek and transfer. Medium owns base versus sparse
+selection, lease transfer and write policy. Retain separate semantic tasks
+without moving costs to Base. No runtime change in P2.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 193, integration: 19 } passed. Stage seconds {'configure': 1.591, 'build': 1.963, 'rebuild': 1.846, 'publish': 1.193, 'tests': 27.67}. SHA-256 269093560cfa36d3c1c10fa1a771dcfdad1257543792aa99ad5f2697e9571717.
