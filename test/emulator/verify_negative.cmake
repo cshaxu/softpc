@@ -65,16 +65,16 @@ reject("#include \"../session/control.h\"\n" "" "Noncanonical")
 reject("#include \"emulator/machine/../../host/machine.h\"\n" "" "Noncanonical")
 reject("" "target_link_libraries(emulator-machine PRIVATE kvm-base)\n" "Forbidden Emulator edge")
 reject("" "target_link_libraries(emulator-machine PRIVATE user32)\n" "Forbidden Emulator edge")
-reject("" "target_link_libraries(emulator-machine PRIVATE emulator-ui)\n" "Forbidden Emulator edge")
-reject("" "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE emulator-ui)\n" "Forbidden Emulator edge")
+reject("" "target_link_libraries(emulator-machine PRIVATE emulator-kvm)\n" "Forbidden Emulator edge")
+reject("" "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE emulator-kvm)\n" "Forbidden Emulator edge")
 reject("" "if(WIN32)\nendif()\n" "must not select platform")
 foreach(path IN ITEMS nested/CMakeLists.txt nested/links.cmake)
     file(MAKE_DIRECTORY "${PROBE_ROOT}/nested")
     foreach(build IN ITEMS
-            "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE emulator-ui)"
-            "LINK_LIBRARIES(emulator-ui)"
-            "set_property(TARGET emulator-machine APPEND PROPERTY LINK_LIBRARIES\n emulator-ui)"
-            "set_target_properties(emulator-machine PROPERTIES INTERFACE_LINK_LIBRARIES\n emulator-ui)")
+            "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE emulator-kvm)"
+            "LINK_LIBRARIES(emulator-kvm)"
+            "set_property(TARGET emulator-machine APPEND PROPERTY LINK_LIBRARIES\n emulator-kvm)"
+            "set_target_properties(emulator-machine PROPERTIES INTERFACE_LINK_LIBRARIES\n emulator-kvm)")
         file(WRITE "${PROBE_ROOT}/${path}" "${build}\n")
         reject("" "include(${path})\n" "Forbidden Emulator edge|Use explicit Emulator")
     endforeach()

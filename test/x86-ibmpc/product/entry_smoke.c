@@ -28,8 +28,8 @@ static lib_status fixture_destroy(void *machine)
     return LIB_STATUS_OK;
 }
 
-lib_bool emulator_session_enqueue_ui_event(void *context,
-    const emulator_ui_event *event)
+lib_bool emulator_session_enqueue_presentation_event(void *context,
+    const emulator_presentation_event *event)
 {
     (void)context;
     (void)event;
@@ -62,7 +62,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
 {
     struct fixture_product product = {0};
     emulator_session_options session_options = {0};
-    emulator_ui_options ui_options = {0};
+    emulator_presentation_options ui_options = {0};
 
     if (definition == LIB_NULL || definition->configure_control == LIB_NULL ||
         definition->configure_ui == LIB_NULL) return 1;

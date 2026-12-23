@@ -64,10 +64,6 @@ lib_bool x86_ibmpc_product_keyboard_handle_hotkey(emulator_machine *machine,
     *out_result = (emulator_session_command_result) { 0 };
     if (identifier == LIB_NULL) return LIB_FALSE;
     name = (const char *)identifier;
-    if (lib_text_compare(name, "release-window-mouse") == 0) {
-        out_result->release_window_mouse = LIB_TRUE;
-        return LIB_TRUE;
-    }
     if (lib_text_compare(name, "pause-toggle") == 0) return LIB_FALSE;
     if (state != EMULATOR_SESSION_MACHINE_RUNNING) return LIB_TRUE;
     if (lib_text_compare(name, "send-ctrl-alt-del") == 0)

@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
-#include "emulator/ui/ui_interface.h"
+#include "emulator/kvm/kvm_interface.h"
 #include "x86-ibmpc/product/command_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"
 
@@ -16,7 +16,7 @@ static lib_bool fixture_hotkey(void *context, emulator_machine *machine,
     if (context != machine || state != EMULATOR_SESSION_MACHINE_RUNNING ||
         lib_text_compare(identifier, "fixture-action") != 0) return LIB_FALSE;
     ++hotkey_submissions;
-    out->release_window_mouse = LIB_TRUE;
+    out->request = EMULATOR_SESSION_REQUEST_PAUSE;
     return LIB_TRUE;
 }
 
@@ -55,7 +55,7 @@ static lib_bool check_chords(const kvm_hotkey_registry *registry)
     key.data.key.pressed = LIB_FALSE;
     ok = ok && kvm_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
         received.type == KVM_EVENT_HOTKEY &&
-        lib_text_compare((const char *)received.data.hotkey.identifier, EMULATOR_UI_TOGGLE_FULLSCREEN) == 0;
+        lib_text_compare((const char *)received.data.hotkey.identifier, EMULATOR_KVM_TOGGLE_FULLSCREEN) == 0;
     kvm_hotkey_matcher_discard(&matcher);
     return ok;
 }
@@ -68,7 +68,7 @@ static lib_bool fixture_dispatch_hotkey(void *context, const kvm_input_event *ev
     return event->type == KVM_EVENT_HOTKEY &&
         provider->handle_hotkey(provider->context, EMULATOR_SESSION_MACHINE_RUNNING,
             event->data.hotkey.identifier, &result) &&
-        result.release_window_mouse;
+        result.request == EMULATOR_SESSION_REQUEST_PAUSE;
 }
 
 static lib_bool fixture_extension(void *context, emulator_machine *machine,

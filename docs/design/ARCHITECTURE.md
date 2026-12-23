@@ -19,7 +19,8 @@ app-softpc/product/config, extensions  INI and snapshot/media commands
 x86-ibmpc/product                        debugger and X86 CLI/hotkey policy
 emulator/product                   neutral monitor, assembly and session lifetime
 
-emulator/session -> emulator/ui       control and monitor/KVM composition
+emulator/session -> emulator/control  cooked Monitor interaction
+emulator/session -> emulator/kvm      host surfaces and input
 emulator/session -> emulator/machine  sole generic executor and copied facts
 x86-debug/product + x86-debug/xasm32      shared debugger/assembly contracts
                          |
@@ -52,9 +53,10 @@ but no x86 machine lifecycle/configuration or guest-visible device state.
 `emulator/session` is the sole owner of the product-neutral control queue,
 desired/actual reduction, prompt scheduling and dispatch order. It receives
 the SoftPC CLI and machine adapter as injected callbacks; it does not parse
-configuration or interpret machine internals. `emulator/ui` is the sole owner
-of the monitor logical Console, broker, raw VM Console and Window/KVM
-instances; it receives only copied product policy and returns copied events.
+configuration or interpret machine internals. Session coordinates the sole
+Broker and chooses the active logical Console. `emulator/control` owns the
+cooked Monitor. `emulator/kvm` owns Raw Console and Window instances and
+accepts input sinks independently of Monitor, Session and Machine.
 `app-softpc/product/` owns SoftPC configuration parsing, private machine
 composition, resources and its snapshot/media command extension. Shared
 `x86-ibmpc/product` owns X86 CLI/debug semantics and hotkey policy; it delegates
@@ -63,12 +65,11 @@ neutral monitor, entity assembly, session execution and teardown to
 private machine/driver lifetime and the two UI choices; shared X86
 does not parse configuration or see media, memory or model fields.
 At exit it synchronously shuts down the machine worker with callback targets
-still alive, then destroys UI, session, command/debug, machine and VM in order.
+still alive, then destroys presentation, session, command/debug, machine and VM in order.
 Machine shutdown and destroy share one stop/join path; shutdown retains storage
 so referenced objects can be released safely before the machine itself.
-UI teardown stops the broker and unbinds output before joining KVM producers;
-failure preserves UI and remaining callback dependencies. App treats that failure
-as terminal rather than releasing Session beneath a live producer.
+Presentation teardown stops the Broker and unbinds output before joining KVM
+producers. Cleanup errors are reported after callbacks have quiesced.
 Only app-softpc/product/composed_machine.c consumes machine/vm_interface.h; no shared X86 source consumes Compat or
 the original mirror. `app-softpc/machine/` owns the concrete machine backend, initialization/reset/teardown
 sequence, driver, frame/input conversion and debugger request preflight.
@@ -116,7 +117,7 @@ directory does not grant access to every internal component.
 | Area | Owner |
 | --- | --- |
 | Lib | Each service below Lib, with separate audio/pcm, audio/midi and audio/fm owners. Types owns scalar and native vocabulary. |
-| Emulator | Machine, Session, UI and Product separately. |
+| Emulator | Machine, Control, KVM, Session and Product separately. |
 | x86-debug and x86-ibmpc | Each product and the xasm32 engine separately. |
 | SoftPC | Compat including its device adapters, Machine and Product separately. The root Sound Blaster values are a shared input contract with no implementation. |
 | Platforms | A native backend belongs to its service. Types platform declarations serve matching platform consumers only. |
@@ -327,7 +328,7 @@ only those snapshots.
 
 T96 uses bounded ownership circulation: both leaves use Base's fixed four
 producing/pending/processing/displayed roles. Displayed remains immutable until
-processing succeeds. Session/UI route without an
+processing succeeds. Session and KVM route without an
 additional historical payload owner. Unconsumed replacement and completed
 retirement return storage for reuse; controls/input remain copied values.
 Existing native surface remains separate. The source change is under qualification;
@@ -370,10 +371,9 @@ split into `kvm-types` (frame and event values and the output contract),
 private-mailbox helpers, and source-local generic hotkey matcher),
 `kvm-window` (one Window lifecycle), and `kvm-console` (one VM Console lifecycle).
 The latter creates an optional logical VM Console object but neither KVM
-component opens or registers the process Console. `emulator/ui` owns the monitor
-object, decides which KVM components exist from injected actions and asks the broker
-to replace the current object. SoftPC app policy derives and injects those
-actions; emulator/ui does not interpret their x86 meaning.
+component opens or registers the process Console. Control owns the cooked
+Console. Session requests Broker handoff between this object and the raw
+Console borrowed from KVM.
 
 The library's only direct component edges are:
 
@@ -477,9 +477,9 @@ component API it has chosen; components communicate back only through the
 copied input-queue entry supplied at creation.
 
 The emulator control FIFO transports a consumer-owned nonzero kind and bounded
-opaque payload. Only STOP is a shared terminal transport marker; Window owns
-its title/freeze/release encoding and worker validation. Console has no ordinary
-control commands and rejects unknown records. Native leaf APIs remain typed;
+opaque payload. Base owns the common ACK command. Closing admission
+needs no queue record. Window owns its title, freeze and release operations.
+Native leaf APIs remain typed;
 there is no application-facing raw control mailbox.
 
 Product owns one KVM Base publisher with independent four-slot Window and Console exchanges.
@@ -494,9 +494,9 @@ are freed when their reader releases them. No collector, polling or second
 ownership mechanism is used. Allocation errors do not publish a partial frame.
 The executor requests capture through the KVM Types output contract.
 The publisher supplies both writers to the driver and validates before either commit.
-Session reads metadata through UI. UI borrows both readers across view changes.
-Product binds the pure UI status builder before starting the executor and
-joins the executor before destroying UI. Readers retire before the publisher.
+Session reads publication metadata. KVM borrows both readers across view changes.
+Product binds the Session status builder before starting the executor and
+joins the executor before destroying presentation. Readers retire before the publisher.
 Base moves pointers,
 with no frame update callback or per-publication allocation/copy. Window derives
 damage on consumption by comparing resolved colours with its existing RGB
@@ -542,14 +542,14 @@ event. Provider prompt readiness is level-triggered; notifications and explicit
 requests are handled even while that line is pending. Frame events drive display,
 not input admission. Notification output cancels and joins an unfinished cooked
 read through the broker's existing retirement path; completed queued commands survive.
-Emulator UI forwards this operation without new state. Confirmed broker handoff
+Emulator Control forwards this operation without new state. Confirmed broker handoff
 also clears pending_line, never a desired-state change alone.
 Win32 broker isolates raw frame output from the original cooked screen buffer.
 The broker selects and restores native display metadata inside its existing
 output transaction, before reader startup; same-mode replacements do not switch
 screens. Frame output does not shrink the native window to its fixed cell grid.
 The original cooked text/cursor/scrollback remain native-owned, not copied or
-reconstructed by emulator/UI. Broker disposal restores that original buffer.
+reconstructed by Session. Broker disposal restores that original buffer.
 Window displacement retains integer remainders
 internally without changing the copied input ABI. Post-start worker exits share
 one failure/retirement cleanup path; startup failure remains distinct. Unexpected
@@ -599,13 +599,14 @@ and kvm-base has no frozen state. Only keyboard events determine prefix replay; 
 Keyboard order is preserved without buffering key/mouse interleaving. A partial
 sink failure is terminal, never retried; the detecting thread reports the first
 failure independently of wake success. Worker quiescence precedes retirement,
-not fault notification. STOP/fault closes both frame and control admission
-atomically without bypassing FIFO control consumption up to STOP. Frame and
+not fault notification. Closing admission excludes both new frames and new
+controls. Normal shutdown drains accepted controls before retirement.
+Frame and
 control have independent locks; only terminal admission takes both, frame first.
 Ordinary control does not wait for rendering or frame observation.
-An explicit Window ACK marks a FIFO position. The worker processes prior
+A Console or Window ACK marks a FIFO position. The worker processes prior
 controls and consumes the pending latest frame before emitting one ACK
-through the existing input sink. It does not wait for native paint. Frame
+through the existing input sink. Skipped presentation is distinct from success. It does not wait for native paint. Frame
 coalescing still applies. Callers own request ordering and waiting policy.
 
 Logical Console uses atomic binding generations and reference counts.
@@ -643,7 +644,7 @@ inside their owning component. A failed public create leaves its output null;
 failed file close consumes the stream and cannot be retried. Expected local
 outcomes remain local; Base task ownership failures still return status to their
 owner. Broker native-reader exit failures cannot return unsafe ownership.
-Broker/UI destroy consume on normal return while preserving cleanup errors;
+Broker and presentation destruction consume on normal return while preserving cleanup errors;
 PCM failed creation cannot strand an inaccessible worker. Accepted KVM requests report
 asynchronous failure through the existing control-queue sink. No alternate
 event path exists.

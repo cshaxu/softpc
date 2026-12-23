@@ -91,6 +91,6 @@ lib_i32 main(void)
     }
     if (!x86_ibmpc_product_keyboard_handle_hotkey(LIB_NULL, EMULATOR_SESSION_MACHINE_RUNNING,
             (const lib_u8 *)"release-window-mouse", &result) ||
-        !result.release_window_mouse) return 5;
+        result.request != EMULATOR_SESSION_REQUEST_NONE || event_count != 5u) return 5;
     return 0;
 }

@@ -918,7 +918,7 @@ static void check_inactive_commands(emulator_session_command_provider provider,
             keys[index], &result) && result.request == EMULATOR_SESSION_REQUEST_NONE);
     }
     assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
-        "release-window-mouse", &result) && result.release_window_mouse);
+        "release-window-mouse", &result) && result.request == EMULATOR_SESSION_REQUEST_NONE);
     assert(!provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
         NULL, &result));
     for (index = 0u; index < sizeof(inactive) / sizeof(inactive[0]); ++index) {

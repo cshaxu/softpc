@@ -27,7 +27,7 @@ DISABLED hides the native cursor. HOST and SOURCE both enable the native cursor:
 Console owns its blinking, and source phase is deliberately ignored. This is a
 presentation limitation, not a claim of precise source-phase reproduction.
 Malformed text returns INVALID_ARGUMENT before changing pending output or
-notifying the worker. Notification after STOP returns INVALID_STATE; the producer's exchange remains
+notifying the worker. Notification after closure returns INVALID_STATE; the producer's exchange remains
 independent and must outlive Console destruction.
 The public component contract is cross-platform. This corpus currently has a
 supported Win32 implementation only; the Linux leaf is an intentional
@@ -61,5 +61,5 @@ The worker draws a pending exchange frame, or does nothing if empty. An unbound
 logical Console accepts output without native drawing; successful consumption
 retains that frame. Activation redraws through the same output path even when
 the producer has not published another frame. Invalidation prevents stale redraw.
-STOP retains priority over frame consumption. There is no separate activation
+Accepted barriers consume pending frames before normal retirement. There is no separate activation
 renderer or polling retry.

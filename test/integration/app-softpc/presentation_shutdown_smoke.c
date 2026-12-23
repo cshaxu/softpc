@@ -1,7 +1,7 @@
 #include "lib/kvm-base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
-#include "emulator/ui/ui_interface.h"
+#include "emulator/session/presentation_interface.h"
 #include "x86-ibmpc/product/entry_interface.h"
 #include "product/config_interface.h"
 #include "product/composed_machine_interface.h"
@@ -9,9 +9,9 @@
 #include <assert.h>
 #include "../../app-softpc/fixture_floppy_interface.h"
 
-struct emulator_ui { emulator_ui_options options; };
+struct emulator_presentation { emulator_presentation_options options; };
 
-static emulator_ui surface;
+static emulator_presentation surface;
 static enum { NORMAL_EXIT, CONSOLE_ERROR, DELIVERY_ERROR, DESTROY_ERROR } scenario;
 static lib_u32 requests;
 static lib_u32 destroyed;
@@ -19,33 +19,33 @@ static lib_u32 reported;
 static lib_u32 generations;
 static lib_u32 states;
 
-lib_status emulator_ui_create(const emulator_ui_options *options, emulator_ui **out_ui)
+lib_status emulator_presentation_create(const emulator_presentation_options *options, emulator_presentation **out_ui)
 {
     surface.options = *options;
     *out_ui = &surface;
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_ui_destroy(emulator_ui *ui)
+lib_status emulator_presentation_destroy(emulator_presentation *ui)
 {
     assert(ui == &surface && requests == 1u);
     ++destroyed;
     return scenario == DESTROY_ERROR ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-lib_status emulator_ui_request_monitor_line(emulator_ui *ui)
+lib_status emulator_presentation_request_monitor_line(emulator_presentation *ui)
 {
-    emulator_ui_event event = {0};
+    emulator_presentation_event event = {0};
 
     assert(ui == &surface && ++requests == 1u);
     if (scenario == NORMAL_EXIT || scenario == DESTROY_ERROR) {
-        event.kind = EMULATOR_UI_EVENT_MONITOR_LINE;
+        event.kind = EMULATOR_PRESENTATION_EVENT_MONITOR_LINE;
         lib_memory_copy(event.value.line.text, "exit", 5u);
         event.value.line.length = 4u;
     } else if (scenario == CONSOLE_ERROR) {
-        event.kind = EMULATOR_UI_EVENT_CONSOLE_FAILED;
+        event.kind = EMULATOR_PRESENTATION_EVENT_CONSOLE_FAILED;
     } else {
-        event.kind = EMULATOR_UI_EVENT_KVM_DELIVERY_FAILED;
+        event.kind = EMULATOR_PRESENTATION_EVENT_KVM_DELIVERY_FAILED;
         event.value.delivery_failure.source_identity = 1u;
         event.value.delivery_failure.status = LIB_STATUS_IO_ERROR;
     }
@@ -53,7 +53,7 @@ lib_status emulator_ui_request_monitor_line(emulator_ui *ui)
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_ui_write_monitor(emulator_ui *ui, const char *text)
+lib_status emulator_presentation_write_monitor(emulator_presentation *ui, const char *text)
 {
     assert(ui == &surface);
     if (lib_text_find_substring(text, "input failed") ||
@@ -61,14 +61,17 @@ lib_status emulator_ui_write_monitor(emulator_ui *ui, const char *text)
     return LIB_STATUS_OK;
 }
 
-const emulator_ui_selection *emulator_ui_get_selection(const emulator_ui *ui)
+emulator_kvm *emulator_presentation_kvm(const emulator_presentation *ui)
+{ return (emulator_kvm *)ui; }
+
+const emulator_kvm_selection *emulator_kvm_get_selection(const emulator_kvm *ui)
 {
-    static emulator_ui_selection selection;
+    static emulator_kvm_selection selection;
     (void)ui;
     return &selection;
 }
 
-lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
+lib_status emulator_kvm_handle_hotkey(emulator_kvm *ui,
     const kvm_input_event *event, lib_bool *handled)
 {
     (void)ui;
@@ -77,15 +80,15 @@ lib_status emulator_ui_handle_hotkey(emulator_ui *ui,
     return LIB_STATUS_OK;
 }
 
-void emulator_ui_set_run_generation(emulator_ui *ui, lib_u32 generation)
+void emulator_presentation_set_run_generation(emulator_presentation *ui, lib_u32 generation)
 {
     assert(ui == &surface);
     (void)generation;
     ++generations;
 }
 
-lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action action,
-    emulator_ui_state state)
+lib_status emulator_presentation_apply_action(emulator_presentation *ui, emulator_presentation_action action,
+    emulator_session_machine_state state)
 {
     assert(ui == &surface);
     (void)action;
@@ -93,7 +96,7 @@ lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action action,
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_ui_set_state(emulator_ui *ui, emulator_ui_state state)
+lib_status emulator_presentation_set_state(emulator_presentation *ui, emulator_session_machine_state state)
 {
     assert(ui == &surface);
     (void)state;
@@ -102,17 +105,17 @@ lib_status emulator_ui_set_state(emulator_ui *ui, emulator_ui_state state)
 }
 
 
-lib_status emulator_ui_produce_console_status(void *context, kvm_console_text_frame *frame)
+lib_status emulator_presentation_produce_console_status(void *context, kvm_console_text_frame *frame)
 { (void)context; (void)frame; assert(0); return LIB_STATUS_IO_ERROR; }
 
-lib_bool emulator_ui_read_presentation(emulator_ui *ui, lib_u32 run_generation,
+lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run_generation,
     lib_u32 *out_sequence, lib_bool *out_graphics)
 {
     return kvm_publisher_read_presentation(ui->options.publisher, run_generation,
         out_sequence, out_graphics);
 }
 
-lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32 sequence,
+lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bool graphics, lib_u32 sequence,
     lib_bool window, lib_bool console, lib_bool status)
 {
     (void)ui; (void)graphics; (void)sequence;
@@ -121,7 +124,7 @@ lib_status emulator_ui_publish_frame(emulator_ui *ui, lib_bool graphics, lib_u32
     return LIB_STATUS_IO_ERROR;
 }
 
-lib_bool emulator_ui_take_viewport(emulator_ui *ui, lib_u64 source_identity,
+lib_bool emulator_kvm_take_viewport(emulator_kvm *ui, lib_u64 source_identity,
     kvm_window_viewport *viewport)
 {
     (void)ui; (void)source_identity; (void)viewport;
@@ -129,10 +132,8 @@ lib_bool emulator_ui_take_viewport(emulator_ui *ui, lib_u64 source_identity,
     return LIB_FALSE;
 }
 
-lib_status emulator_ui_release_window_mouse(emulator_ui *ui)
-{ (void)ui; assert(0); return LIB_STATUS_IO_ERROR; }
 
-lib_status emulator_ui_cancel_monitor_line(emulator_ui *ui, lib_bool *completed)
+lib_status emulator_presentation_cancel_monitor_line(emulator_presentation *ui, lib_bool *completed)
 { (void)ui; (void)completed; assert(0); return LIB_STATUS_IO_ERROR; }
 
 int main(void)

@@ -28,7 +28,7 @@ add_test(NAME emulator.test-boundaries COMMAND "${CMAKE_COMMAND}"
 
 shared_register_test(emulator session/sync emulator-session)
 shared_register_test(emulator session/session_queue_failure emulator-session)
-shared_register_test(emulator ui/presentation_plan emulator-ui)
+shared_register_test(emulator session/presentation_plan emulator-session)
 shared_register_test(emulator session/reconciler emulator-session)
 shared_register_test(emulator session/control_state_matrix emulator-session)
 shared_register_test(emulator session/control_reconciler emulator-session)
@@ -39,7 +39,8 @@ shared_register_test(emulator machine/machine_wait emulator-machine)
 shared_register_test(emulator session/physical_key_identity emulator-session)
 shared_register_test(emulator session/session_frame emulator-session)
 shared_register_test(emulator session/session_monitor emulator-session)
-shared_register_test(emulator ui/composition emulator-ui base)
+shared_register_test(emulator session/presentation emulator-kvm base console-broker)
+shared_register_test(emulator control/control emulator-control)
 add_executable(emulator-product-composition-smoke product/composition_smoke.c)
 target_link_libraries(emulator-product-composition-smoke PRIVATE types)
 target_compile_definitions(emulator-product-composition-smoke PRIVATE

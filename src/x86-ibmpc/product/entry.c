@@ -38,7 +38,7 @@ static lib_status x86_ibmpc_product_configure_control(void *opaque,
 }
 
 static lib_status x86_ibmpc_product_configure_ui(void *opaque,
-    emulator_ui_options *out_options)
+    emulator_presentation_options *out_options)
 {
     x86_ibmpc_product_run_context *context = opaque;
     if (emulator_product_monitor_format_window_titles(context->definition->name,

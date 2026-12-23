@@ -33,19 +33,19 @@ that lock. Invalidation drops publication without altering held input.
 
 Control admission copies one record per call into the 32-slot ordinary FIFO.
 Capacity rejection returns LIMIT_EXCEEDED without replacing any queued record.
-STOP has a reserved slot, closes admission and is idempotent. The worker consumes
-controls in order through STOP, then ignores later control/frame work. There is
+Closing admission is idempotent and uses no slot. Normal shutdown drains
+accepted controls before retiring the source. There is
 no batch admission; frame publication remains independently locked, latest-wins.
 
-The control envelope has an opaque nonzero consumer kind and 128 copied payload
-bytes; only kind zero (STOP) is interpreted here. Window owns title/freeze/release
-encoding and validation. Console currently has no ordinary controls. Consumers
+The control envelope contains a kind and 128 copied payload bytes.
+Both leaves support the Base FIFO acknowledgement. Window also owns
+title, freeze, fullscreen and release encoding and validation. Consumers
 reject invalid records through their existing fault path, rather than silently
 accepting another component's commands. No native or application API exposes
 the envelope; no per-control allocation or extra dispatch registry is involved.
 
 Frame and control each use an independent Base blocking mutex.
-The control lock only protects the short FIFO operation. STOP/fault acquires frame
+The control lock only protects the short FIFO operation. Closure or fault acquires frame
 then control; ordinary control remains independent of a contended frame observation.
 Initialization creates both mutexes or releases the partial allocation and fails;
 disposal releases them after all mailbox users have quiesced.
@@ -96,10 +96,9 @@ The leaf mailbox binds that same exchange; it does not own another pending slot.
 Mouse and close events never flush a keyboard prefix. Mismatch/matched keyboard release
 replays pending keyboard events in order; keyboard/mouse interleaving is not
 buffered. A rejected input sink closes the source and clears pending state;
-the first failure is reported immediately; only quiesced exit reports retirement. STOP/fault closes
+the first failure is reported immediately; only quiesced exit reports retirement. Closure or fault closes
 frame and control admission by taking the independent frame then control locks;
-ordinary control never waits for rendering. FIFO processing up to
-STOP is unchanged. Window's sole final filter discards ordinary frozen input,
+ordinary control never waits for rendering. Window's sole final filter discards ordinary frozen input,
 not registered hotkeys or lifetime events.
 
 Physical key identity is scan code + EXTENDED flag, with logical key fallback

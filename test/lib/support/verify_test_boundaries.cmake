@@ -13,10 +13,6 @@ if(DEFINED TEST_SOURCE_ROOT)
     file(REAL_PATH "${TEST_SOURCE_ROOT}" source_root)
     # Reuse the production dependency authority, not a second test-only DAG.
     include("${source_root}/component_dependencies.cmake")
-    if(TEST_LAYER STREQUAL "emulator")
-        # UI composition tests drive a real concurrent input producer.
-        list(APPEND edges_ui base)
-    endif()
 endif()
 # A fixture names its source provider and its permitted test drivers.
 function(fixture path provider consumers)
@@ -79,7 +75,11 @@ foreach(path IN LISTS files)
                     library_source_owner("${local_header}" dependency_owner unused)
                     library_check_edge("${unit_owner}" "${dependency_owner}")
                 elseif(TEST_LAYER STREQUAL "emulator")
-                    check_edge("${unit_owner}" "${dependency_owner}")
+                    # Only the presentation harness supplies both leaf doubles.
+                    if(NOT (relative STREQUAL "session/presentation_smoke.c" AND
+                            dependency_owner MATCHES "^kvm-(window|console)$"))
+                        check_edge("${unit_owner}" "${dependency_owner}")
+                    endif()
                 else()
                     check_edge("${unit_owner}" "${dependency_layer}/${dependency_owner}")
                 endif()

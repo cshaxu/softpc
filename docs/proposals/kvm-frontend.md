@@ -108,6 +108,12 @@ Searched all STOP kinds and capacity consumers in source and tests. Closing unde
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 1.482 s, build 10.428 s, rebuild 1.803 s, publish 1.21 s, tests 28.61 s. SHA-256 38d09e85734cc494b98d7a75f67ce9a79c72cae47dbbcd7ee5d48656ad4b4f3e.
 
+## P7 — Separate Monitor and standalone KVM from Session policy
+
+Replaced UI in source, tests, targets and gates. Session serializes mouse ownership with Window completion and releases an active drag. Only its presentation test may supply leaf doubles. The first full run passed. After tightening test ownership a second run observed lcs in the guest instead of cls. That fixture bypasses Session via emulator_machine_enqueue_input. Unmodified isolated repeats passed in 24.59 and 24.22 s, followed by a full pass. Cause of that single ordering failure remains unknown. Staging removed UI paths changed the qualification inventory, so the final staged source set was qualified again.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 196, integration: 19 }. configure 1.472 s, build 1.994 s, rebuild 1.86 s, publish 1.278 s, tests 29.296 s. SHA-256 7d8551ec6f0e433b067a8cd6350841b2e151c272e494fa886533c04bdc1cf909.
+
 ## Original owner brief
 
 ```text

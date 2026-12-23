@@ -238,10 +238,10 @@ client extends beyond the desktop.
 ### Borderless fullscreen
 
 Ctrl+Alt+F is a host action on F release. Session dispatches the copied
-identifier to UI, which accepts only the current Window instance identity.
+identifier to Emulator KVM, which accepts only the current Window instance identity.
 Console and retired sources cannot change the Window. Direct Alt+Enter
 remains ordinary guest input. The selection controlled by Ctrl+Alt+I is
-independent of fullscreen. UI remembers the requested fullscreen state
+independent of fullscreen. Emulator KVM remembers the requested fullscreen state
 after successful enqueue. Returning to Console, pressing Ctrl+Alt+F there
 and switching back leaves that preference intact. A new Window receives
 the saved preference. Each instance owns only its own placement.
@@ -282,9 +282,9 @@ host query is unavailable. No content, mode or login heuristics apply.
 
 ## KVM Component And Console Product Policy
 
-Emulator UI selects Console once on creation. Ctrl+Alt+I in either KVM
+Emulator KVM selects Console once on creation. Ctrl+Alt+I in either KVM
 component toggles its selection on release of I. The KVM matcher consumes
-repeats before Session processes the queued identifier. Session asks UI to
+repeats before Session processes the queued identifier. Session asks KVM to
 toggle, then reconciles the resulting plan through existing broker and component
 completions. Neither the guest nor its snapshot owns that selection. Start,
 stop, reset, pause, resume and load leave it intact. Legacy INI values
@@ -292,8 +292,8 @@ stop, reset, pause, resume and load leave it intact. Legacy INI values
 
 The selected interface is independent of the active component set
 `{window_enabled, console_enabled}`, and the one Current Console Object bound
-by the broker. `emulator/ui` owns the cooked monitor logical Console and selects it or
-the KVM raw VM object through the broker. A monitor never implements SoftPC
+by the broker. Control owns the cooked Monitor. Session chooses between
+that Console and the raw KVM object. A monitor never implements SoftPC
 hotkeys; it accepts normal line
 commands only.
 
@@ -335,7 +335,8 @@ transaction, not by focusing a window.
 When a running view needs both surfaces, control completes Console ownership
 work before creating Window or unfreezing an existing Window. This orders the
 foreground requests without retries, timers or platform calls in SoftPC.
-While that Window exists, Emulator UI consumes raw VM-Console mouse events;
+While that Window exists, Session filters raw VM-Console mouse events at FIFO admission.
+A handoff releases the previous source’s held buttons once.
 Window is the sole guest-mouse surface. Raw Console keyboard, text and hotkey
 events continue normally, and raw Console mouse resumes when Window is gone.
 
@@ -365,8 +366,9 @@ this accepted behavior preserves the existing input path.
 The matcher withholds only a possible registered-chord prefix until it can
 decide match versus mismatch. Thus Ctrl+Alt+P registered as `pause-toggle`
 emits only that identifier, never partial Ctrl/Alt/P guest input. Ctrl+Alt+X
-when not registered flushes Ctrl, Alt, and X as normal input in order. SoftPC
-alone maps identifiers to pause/resume, stop/reset/start, mouse release, or
+when not registered flushes Ctrl, Alt, and X as normal input in order. Emulator KVM
+handles interface selection, fullscreen and mouse release. The product maps other
+identifiers to machine control or
 synthetic guest input such as Ctrl+Alt+Del. Physical Alt+Enter follows the ordinary key path. Ctrl+Alt+T sends one
 Alt+Tab make/break sequence to the running guest from either KVM surface;
 it is consumed without guest input while paused or inactive. The cooked monitor
@@ -388,8 +390,8 @@ integer delta events and product hotkey policy do not change.
 Fullscreen keeps an existing mouse capture on focus loss, regardless of
 the windowed setting. It still honors native capture loss and explicit release.
 In windowed mode SoftPC defaults to automatic release on focus loss. An App can set
-`keep_mouse_capture_on_unfocus` in its IBM PC product, Emulator UI or Window
-creation options. That choice persists across UI Window recreation. It
+`keep_mouse_capture_on_unfocus` in its IBM PC product, Emulator KVM or Window
+creation options. That choice persists across Window recreation. It
 does not request background input or reacquire a capture taken by the host.
 
 Freezing a Window is a guest-input boundary, not a registered-hotkey boundary.

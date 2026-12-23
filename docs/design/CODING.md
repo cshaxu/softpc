@@ -20,13 +20,14 @@ src/
     new/cvidc/        build inputs for both guest CPU profiles
   emulator/
     product/     neutral monitor, composition and session lifetime
-    ui/          broker, monitor Console and KVM composition
-    session/     neutral control FIFO, reduction and UI dispatch
+    control/     cooked logical Console, line requests and output
+    kvm/         reusable Console and Window frontend
+    session/     neutral control FIFO, reduction and presentation policy
     machine/     generic executor, lifecycle/input queues and capture requests
   x86-debug/{xasm32,product}/
     shared x86 assembly and debugger
   x86-ibmpc/product/
-    shared PC command/hotkey policy and session/UI composition
+    shared PC command/hotkey policy and session composition
   lib/{types,base,console,console-broker,storage,audio,kvm-types,kvm-base,kvm-window,kvm-console}/
     canonical shared platform implementation, delivered for exact NXVM adoption
     audio/pcm/  copied PCM stream and selected native backend
@@ -87,10 +88,9 @@ copied options, opaque identity and existing Emulator/Lib contracts. Compat
 does not depend on app, VM or Emulator. Historical same-name replacement headers
 remain isolated; no generic compat wrapper layer is retained. `emulator/machine` owns the one generic
 executor, lifecycle/input queues, run generation and capture requests. Within KVM it depends only on kvm-types.
-Product composes the KVM Base publisher and binds its readers to UI.
+Product composes the KVM Base publisher and binds its readers to KVM.
 `emulator/session` owns the control FIFO,
-completed-fact reduction, prompt scheduling and dispatch to injected machine/
-UI adapters. `emulator/ui` owns monitor/KVM composition and Console handoff.
+completed-fact reduction, prompt scheduling and Broker handoff and dispatch to Machine, Control and KVM.
 `lib` owns platform mechanics, copied controls/input and bounded frame exchanges:
 mailbox, host input normalization, action registration, console/window loops,
 routing, geometry, capture, clock, synchronization, and storage. It never

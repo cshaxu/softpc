@@ -158,8 +158,8 @@ endforeach()
 if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/machine/machine.c")
     message(FATAL_ERROR "Emulator machine source is missing")
 endif()
-if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/ui/ui.c")
-    message(FATAL_ERROR "Emulator UI source is missing")
+if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/kvm/kvm.c")
+    message(FATAL_ERROR "Emulator presentation source is missing")
 endif()
 if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/session/session.c")
     message(FATAL_ERROR "Emulator session source is missing")
@@ -189,7 +189,7 @@ endif()
 set(allowed_emulator_product_contracts
     "emulator/machine/machine_interface.h"
     "emulator/session/session_interface.h"
-    "emulator/ui/ui_interface.h"
+    "emulator/session/presentation_interface.h"
     "x86-debug/product/debug_interface.h"
     "x86-debug/product/protocol_interface.h"
     "x86-ibmpc/product/entry_interface.h"
@@ -314,24 +314,25 @@ endif()
 # Component selection is application policy.  Shared KVM must not retain the
 # removed unified runner or a target router.
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/main.c" app_main_source)
-file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/ui/ui.c" emulator_ui_source)
+file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/kvm/kvm.c" emulator_kvm_source)
 if(EXISTS "${SOFTPC_SOURCE_DIR}/src/lib/ux" OR
    app_main_source MATCHES "kvm_presenter|kvm_run" OR
    shared_product_composition MATCHES "kvm_presenter|kvm_run" OR
-   emulator_ui_source MATCHES "kvm_presenter|kvm_run")
+   emulator_kvm_source MATCHES "kvm_presenter|kvm_run")
     message(FATAL_ERROR "Standalone retains the removed unified KVM route")
 endif()
 
-# Console Broker owns only native Console I/O. Emulator UI owns its logical
+# Console Broker owns only native Console I/O. Emulator presentation owns its logical
 # Console and line sink, and binds it through the public broker API.
 file(READ "${SOFTPC_SOURCE_DIR}/src/lib/console-broker/console_interface.h" console_broker_public)
 file(READ "${SOFTPC_SOURCE_DIR}/src/lib/console-broker/console.c" console_broker_source)
-file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/ui/ui.c" emulator_ui_console_source)
+file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/session/presentation.c" presentation_source)
+file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/control/control.c" control_source)
 if(console_broker_public MATCHES "console_broker_cooked" OR
    console_broker_source MATCHES "console_broker_cooked" OR
-   emulator_ui_console_source MATCHES "console_broker_cooked" OR
-   NOT emulator_ui_console_source MATCHES "console_broker_replace" OR
-   NOT emulator_ui_console_source MATCHES "console_broker_request_cooked_line")
+   presentation_source MATCHES "console_broker_cooked" OR
+   NOT presentation_source MATCHES "console_broker_replace" OR
+   NOT control_source MATCHES "console_broker_request_cooked_line")
     message(FATAL_ERROR "Console broker retains monitor-specific ownership")
 endif()
 
@@ -503,14 +504,14 @@ endforeach()
 # Shared Product owns the one callback-safe teardown path.  The App hands it a
 # composed private machine but never recreates Emulator teardown locally.
 foreach(required_teardown IN ITEMS
-    "emulator_machine_shutdown" "emulator_ui_destroy" "emulator_session_destroy"
+    "emulator_machine_shutdown" "emulator_presentation_destroy" "emulator_session_destroy"
     "emulator_machine_destroy" "machine.bind" "machine.destroy")
     string(FIND "${shared_product_composition}" "${required_teardown}" teardown_index)
     if(teardown_index EQUAL -1)
         message(FATAL_ERROR "Shared Product is missing teardown step: ${required_teardown}")
     endif()
 endforeach()
-if(shared_product_composition MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-tab|toggle-interface|EMULATOR_UI_TOGGLE_INTERFACE")
+if(shared_product_composition MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-tab|toggle-interface|EMULATOR_KVM_TOGGLE_INTERFACE")
     message(FATAL_ERROR "Composition must not interpret commands, hotkeys or debugger policy")
 endif()
 file(GLOB shared_provider_sources "${SOFTPC_SOURCE_DIR}/src/x86-ibmpc/product/*.c")
@@ -523,14 +524,14 @@ foreach(source IN LISTS shared_provider_sources)
     endif()
 endforeach()
 
-# Emulator UI owns KVM/broker teardown; App/Compat must not add a second owner.
+# Emulator presentation owns KVM/broker teardown; App/Compat must not add a second owner.
 file(GLOB app_shutdown_sources "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.c"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.c")
 set(checked_shutdown "kvm_(window|console)_destroy|console_broker_destroy")
 foreach(source IN LISTS app_shutdown_sources)
     file(STRINGS "${source}" shutdown_lines REGEX "(${checked_shutdown})[ \t]*\\(")
     foreach(line IN LISTS shutdown_lines)
-        message(FATAL_ERROR "KVM/broker teardown bypasses Emulator UI: ${source}: ${line}")
+        message(FATAL_ERROR "KVM/broker teardown bypasses Emulator presentation: ${source}: ${line}")
     endforeach()
 endforeach()
 

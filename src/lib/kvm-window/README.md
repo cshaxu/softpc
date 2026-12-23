@@ -78,7 +78,7 @@ Win32 mailbox notifications use SendNotifyMessage to the owned Window, not an
 Event-to-message bridge. Notifications coalesce; requests stay in the private
 control FIFO/latest-frame mailbox. Native move/size/menu loops dispatch the
 same notification. The worker-thread consumer prevents recursive drains and
-stops before further controls/frames on terminal failure. STOP cancels native
+stops before further controls/frames on terminal failure. Closure cancels native
 modal interaction before the worker's existing destruction/retirement tail.
 This changes only leaf-support implementation, not application APIs.
 
