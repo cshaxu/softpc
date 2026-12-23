@@ -12,6 +12,10 @@ function(check_edge owner dependency)
        (NOT dependency STREQUAL "kvm/${owner}" AND NOT dependency IN_LIST edges_${owner}))
         shared_reject("Forbidden component edge: ${owner} -> ${dependency}")
     endif()
+    if(owner STREQUAL "session" AND dependency STREQUAL "kvm/base" AND ARGC GREATER 2 AND
+       NOT ARGV2 MATCHES "^kvm/base/(component|publisher)_interface[.]h$")
+        shared_reject("Private KVM Base support in Session: ${ARGV2}")
+    endif()
 endfunction()
 
 # Consumer grants scoped to KVM verification.

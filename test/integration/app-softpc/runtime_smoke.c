@@ -84,21 +84,23 @@ int main(void)
         lib_u32 font_height;
         assert(kvm_text_cursor_shape(&frame->data.text->base, &font_height, spans) != 0u);
     }
-    assert(kvm_publisher_published_frame_run_generation(&fixture.publisher) == first_run);
     assert(frame->frame.sequence != 0u);
     {
-        lib_u32 stable_sequence;
+        lib_u32 stable_sequence, observed;
+        lib_bool graphics;
         lib_u64 deadline = softpc_test_clock_milliseconds() + 5000u;
         lib_bool settled = LIB_FALSE;
         LONG stable_state_facts, stable_frame_facts;
         /* A valid original cursor is available before BIOS finishes painting.
            Observe quiescence before asserting that the idle guest stays idle. */
         do {
-            stable_sequence = kvm_publisher_published_frame_sequence(&fixture.publisher);
+            assert(kvm_publisher_read_presentation(&fixture.publisher, first_run, &stable_sequence, &graphics));
+            assert(!graphics);
             softpc_test_sleep_milliseconds(150u);
             if (kvm_publisher_copy_published_frame(&fixture.publisher, first_run, frame) &&
                 frame->frame.sequence == stable_sequence &&
-                kvm_publisher_published_frame_sequence(&fixture.publisher) == stable_sequence) {
+                kvm_publisher_read_presentation(&fixture.publisher, first_run, &observed, &graphics) &&
+                !graphics && observed == stable_sequence) {
                 settled = LIB_TRUE;
                 break;
             }

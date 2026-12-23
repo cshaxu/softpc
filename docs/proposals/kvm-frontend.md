@@ -241,6 +241,44 @@ One reviewed delivery against a70bb67c. Search with rg for null checks, mailbox 
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 202, integration: 20 }. configure 1.836 s, build 15.875 s, rebuild 2.19 s, publish 1.527 s, tests 44.025 s. SHA-256 f028cf8b1b40e109f4f284f9da4ad8ebf97229cd1a80f353dda375511c58d57b.
 
+## P29–P35 review ledger
+
+Baseline f57fa8ca. Resolve empty Console writes, Window viewport authority,
+Publisher observations, ACK failure reachability, Session and native fixture
+ownership, and shared include and target grants in order. Start grant probes
+early. For P35 review every production C/H function in Lib and KVM at lexical
+complexity 17 or higher on this baseline. Record changes with regressions or
+retain with reason. Finish with matched manifests, independent ten-directory
+qualification and full delivery. Keep peer code read-only.
+
+## P29-P35 — Unify KVM viewport and validation contracts
+
+Coordinated implementation against f57fa8ca. Parallel Session and ACK experiments and early dependency probes used disposable build trees. One shared delivery keeps removed declarations with their tests and registrations. Search scope was rg on lib_console_write_text, console_broker_backend_write_bound, kvm_publisher_published_frame_, take_viewport, note_viewport, frame completion and target edges in src and test, with read-only peer consumer review.
+
+| Group | Decision and proof | Production C/H lines, lexical complexity delta |
+| --- | --- | --- |
+| P29 | Console accepts zero bytes before binding. Both empty strings and null empty input leave the output unchanged. Removed the private Win32 repeat. Kept conversion, generation and native error checks. | −1, −1 |
+| P30 | Scale plus CAF produced a live viewport that Session refused at the first take after ACK. Delegate to Window. The same desktop test now covers stale identity, single consumption, freeze, thaw and return to Scale. Existing modal tests cover adaptive coalescing. Delegate optional teardown and lookup to nullable leaf APIs. Fixed the Emulator fixture that failed on null teardown, retaining non-null identity checks and counters. | −1, −4 |
+| P31 | Removed two metadata getters with no production consumers. Concurrent readers use the known generation with locked presentation reads, including before and after copying a stable frame. Only the single-threaded Base test directly inspects sequence on failed publication and wrap. | −22, −4 |
+| P32 | Kept async ACK production code. Six isolated FIFO probes below. Extended the native damage fixture to assert pixels at ACK and a nested notification while consuming. | 0, 0 |
+| P33 | One Session unit with test leaf substitutes and the real Publisher covers selection, ignored and stale CAF, preferences, recreation, binding, deduplication and retry. Moved all eight geometry edge cases out of the native fixture. Retained actual GDI, capture, callback and split cursor painting. | 0, 0 |
+| P34 | Old probes admitted a Session worker include and a Base test linking Window. One KVM edge rule now consumes the header for production and tests. Existing registration invokes the owner check on configured targets. Fixtures cover allowed headers, forbidden worker, mailbox and input, white boxes, integration, aliases, helper propagation, multiple sources and reverse links. Inactive configurations retain static checks. | 0, 0 |
+| P35 | Consolidated cursor restore and geometry decisions, removed duplicate initializations and the native running wrapper. No new production interface or source. | −11, −3 |
+
+### ACK and performance limits
+
+With the real Win32 dispatch and test platform, both WM_SIZE alone and nested mailbox readiness returned one success after an 8-wide valid surface. Empty pending input acknowledged once. Coalesced input acknowledged the latest pixel 998877 hex. Placement failure stopped with status 5 and emitted no ACK. Only fixture mutation of surface width to 1 caused success before retry. Native WM_SIZE updates client metrics and cannot mutate the allocated bitmap width. Nested drains set notified and return while consuming. Normal failure stops the component and suppresses success. Console retains inactive output for redraw. Neither path promises completion of host paint. No live desktop failure inferred from injected width corruption.
+
+### Hotspot dispositions and eight-area review
+
+- Keep win32_window_proc and win32_window_management message cases, including different defaults for activation and keyboard translation. The context exists before dispatch and WM_NCCREATE owns the handle. Mouse motion initializes both outputs and still checks raw device, clipping and coordinate-space changes. The worker must handle quit, wait faults and startup errors independently.
+- Keep resize_client scale history, enforce_aspect side and top restore rules and native reentrancy guards. constrain_sizing now computes a single driving axis. consume_frame keeps previous cursor damage, failure rollback and final exchange ownership. Split and overlapping spans in text_cursor_shape have distinct visible results.
+- Keep hotkey_transition deferred release and replay, keyboard_submit_character held-key ownership and reverse release, MIDI message lengths and statuses, PCM attach resource unwinding and Linux wait_many timeout and signal semantics. Console display restoration checks capacity before and after host calls. No Linux enablement, new synchronization, application rewrite or P27 validation bypass.
+- Original C/H lexical comparison for Lib and KVM counts 132 production files, 11086 to 11051 lines, 499 to 496 functions and 2385 to 2373 complexity, peak 28. Tests 83 to 84 files, 12704 to 12836 lines, 441 to 446 functions and 2427 to 2452 complexity, peak 38. That historical pattern misses compact definitions. Counting balanced bodies including single-line definitions gives production 556 to 553 functions and 2446 to 2434 complexity, tests 584 to 600 functions and 2568 to 2604 complexity. Both count function entries, decisions, short circuits and ternaries. Three affected outer tests add 13 lines, no production dependency. No guest performance claim.
+- NXVM adoption requires migrating five test files across library, Emulator, display cadence and MyNES. RunOS already requests Adaptive. No NTVDM64 getter caller found. Neither peer was built or edited. Independent ten-directory rebuild passed 131 units and five integrations in 15.06 seconds with desktop and native audio. No missing or skipped required tests.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 203, integration: 20 }. configure 1.87 s, build 13.378 s, rebuild 2.203 s, publish 1.358 s, tests 43.514 s. SHA-256 4aad138ef106399a26aa2d8e2280ec4adb4613352b6ca50368f96440efe50972.
+
 ## Original owner brief
 
 ```text

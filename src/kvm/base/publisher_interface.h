@@ -38,7 +38,5 @@ lib_bool kvm_publisher_read_presentation(kvm_publisher *publisher,
  * Content, sequence and route are one snapshot. */
 lib_bool kvm_publisher_copy_published_frame(kvm_publisher *publisher, lib_u32 run_generation,
     kvm_window_frame_storage *destination);
-lib_u32 kvm_publisher_published_frame_sequence(const kvm_publisher *publisher);
-lib_u32 kvm_publisher_published_frame_run_generation(const kvm_publisher *publisher);
 
 #endif

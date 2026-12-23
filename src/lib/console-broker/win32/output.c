@@ -55,16 +55,13 @@ static lib_status console_broker_apply_display(lib_win32_handle output,
     if (!lib_win32_set_console_screen_buffer_info_ex(output, &display))
         return LIB_STATUS_UNSUPPORTED;
     /* A handoff cannot recover discarded cells by regrowing its buffer. */
-    if (restore_cursor &&
-        (!lib_win32_get_console_screen_buffer_info(output, &current) ||
-         current.dwSize.X != source->dwSize.X || current.dwSize.Y != source->dwSize.Y))
-        return LIB_STATUS_IO_ERROR;
-    /* The extended metadata setter does not establish the cooked reader's
-     * echo cursor on every Console host. Restore the saved surface cursor
-     * explicitly before restoring its viewport: moving it can scroll that
-     * viewport. Palette updates retain their current cursor. */
-    if (restore_cursor && !lib_win32_set_console_cursor_position(output,
-            source->dwCursorPosition)) return LIB_STATUS_IO_ERROR;
+    if (restore_cursor) {
+        /* Setting the cooked echo cursor can scroll the viewport. */
+        if (!lib_win32_get_console_screen_buffer_info(output, &current) ||
+            current.dwSize.X != source->dwSize.X || current.dwSize.Y != source->dwSize.Y ||
+            !lib_win32_set_console_cursor_position(output, source->dwCursorPosition))
+            return LIB_STATUS_IO_ERROR;
+    }
     /* The temporary rectangle only made metadata legal. Rebuild the final
      * rectangle from the saved target after cursor movement and the new
      * backing buffer are active. */
@@ -170,7 +167,6 @@ lib_status console_broker_backend_write_bound(void *context,
     lib_win32_wchar *wide;
     lib_status status;
     if (length > (lib_size)LIB_INT32_MAX) return LIB_STATUS_INVALID_ARGUMENT;
-    if (length == 0u) return LIB_STATUS_OK;
     count = lib_win32_multi_byte_to_wide_char(LIB_WIN32_CP_UTF8,
         LIB_WIN32_MB_ERR_INVALID_CHARS, text, (lib_i32)length, LIB_NULL, 0);
     if (count == 0) return LIB_STATUS_INVALID_ARGUMENT;

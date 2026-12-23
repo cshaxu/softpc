@@ -129,23 +129,3 @@ lib_bool kvm_publisher_read_presentation(kvm_publisher *publisher,
     base_sync_mutex_unlock(publisher->frame_lock);
     return available;
 }
-
-lib_u32 kvm_publisher_published_frame_sequence(const kvm_publisher *publisher)
-{
-    lib_u32 sequence;
-    if (publisher == LIB_NULL) return 0u;
-    base_sync_mutex_lock(publisher->frame_lock);
-    sequence = publisher->published_frame_sequence;
-    base_sync_mutex_unlock(publisher->frame_lock);
-    return sequence;
-}
-
-lib_u32 kvm_publisher_published_frame_run_generation(const kvm_publisher *publisher)
-{
-    lib_u32 generation;
-    if (publisher == LIB_NULL) return 0u;
-    base_sync_mutex_lock(publisher->frame_lock);
-    generation = publisher->published_frame_run_generation;
-    base_sync_mutex_unlock(publisher->frame_lock);
-    return generation;
-}

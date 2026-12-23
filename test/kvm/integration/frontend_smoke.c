@@ -119,11 +119,24 @@ int main(void)
     publish(kvm, &graphics, LIB_TRUE);
     lib_win32_enum_windows(locate, 0);
     lib_test_assert(window && source != select.source_identity);
+    kvm_window_viewport viewport;
+    lib_test_assert(!kvm_session_take_viewport(kvm, source, &viewport));
     kvm_input_event fullscreen = { .type = KVM_EVENT_HOTKEY, .source_identity = source,
         .data.hotkey.identifier = KVM_TOGGLE_FULLSCREEN };
     lib_test_assert(kvm_session_handle_hotkey(kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
     barrier(kvm, KVM_SESSION_WINDOW);
     lib_test_assert(captured == window && (lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE) & LIB_WIN32_WS_POPUP));
+    lib_test_assert(!kvm_session_take_viewport(kvm, select.source_identity, &viewport));
+    lib_test_assert(kvm_session_take_viewport(kvm, source, &viewport));
+    lib_test_assert(viewport.width && viewport.height && viewport.revision);
+    lib_test_assert(!kvm_session_take_viewport(kvm, source, &viewport));
+    lib_u32 revision = viewport.revision;
+    lib_test_assert(kvm_session_set_frozen(kvm, LIB_TRUE) == LIB_STATUS_OK);
+    barrier(kvm, KVM_SESSION_WINDOW);
+    lib_test_assert(!kvm_session_take_viewport(kvm, source, &viewport));
+    lib_test_assert(kvm_session_set_frozen(kvm, LIB_FALSE) == LIB_STATUS_OK);
+    barrier(kvm, KVM_SESSION_WINDOW);
+    lib_test_assert(kvm_session_take_viewport(kvm, source, &viewport) && viewport.revision > revision);
     send_checked(LIB_WIN32_WM_MBUTTONDOWN);
     send_checked(LIB_WIN32_WM_MBUTTONUP);
     lib_test_assert(kvm_session_release_window_mouse(kvm) == LIB_STATUS_OK);
@@ -132,6 +145,7 @@ int main(void)
     lib_test_assert(kvm_session_handle_hotkey(kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
     barrier(kvm, KVM_SESSION_WINDOW);
     lib_test_assert(!(lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE) & LIB_WIN32_WS_POPUP));
+    lib_test_assert(!kvm_session_take_viewport(kvm, source, &viewport));
     send_checked(LIB_WIN32_WM_CLOSE);
     lib_test_assert(kvm_session_destroy(kvm) == LIB_STATUS_OK);
     lib_test_assert(!lib_win32_is_window(window) && closed == 1 && retired == 2);

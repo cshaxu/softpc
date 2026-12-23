@@ -93,15 +93,15 @@ lib_status kvm_session_destroy_console(kvm_session *kvm)
 lib_status kvm_session_destroy(kvm_session *kvm)
 {
     if (!kvm) return LIB_STATUS_OK;
-    lib_status window = kvm->window ? kvm_session_destroy_window(kvm) : LIB_STATUS_OK;
-    lib_status console = kvm->console ? kvm_session_destroy_console(kvm) : LIB_STATUS_OK;
+    lib_status window = kvm_session_destroy_window(kvm);
+    lib_status console = kvm_session_destroy_console(kvm);
     lib_release(kvm);
     return window != LIB_STATUS_OK ? window : console;
 }
 
 lib_console *kvm_session_console(kvm_session *kvm)
 {
-    return kvm->console ? kvm_console_get_console(kvm->console) : LIB_NULL;
+    return kvm_console_get_console(kvm->console);
 }
 
 lib_status kvm_session_set_title(kvm_session *kvm, const char *title)
@@ -149,8 +149,7 @@ lib_status kvm_session_publish_frame(kvm_session *kvm, lib_u32 sequence,
 lib_bool kvm_session_take_viewport(kvm_session *kvm, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
-    return kvm->options.content_policy == KVM_WINDOW_CONTENT_ADAPTIVE &&
-        kvm_window_take_viewport(kvm->window, source_identity, out_viewport);
+    return kvm_window_take_viewport(kvm->window, source_identity, out_viewport);
 }
 
 lib_status kvm_session_release_window_mouse(kvm_session *kvm)

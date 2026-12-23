@@ -420,7 +420,16 @@ static lib_win32_bool LIB_WIN32_WINAPI capture_title(lib_win32_hwnd w,lib_win32_
 #include "kvm/window/win32/component.c"
 
 static void notify_loss(void) { win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_CAPTURECHANGED,0,0); }
-static void size_notification(void) { win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_SIZE,0,0); }
+static lib_bool notify_during_size;
+static void size_notification(void)
+{
+    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_SIZE,0,0);
+    if (notify_during_size) {
+        notify_during_size = LIB_FALSE;
+        lib_test_assert(((kvm_win32_window_context *)context)->consuming);
+        win32_window_proc((lib_win32_hwnd)1,WIN32_WINDOW_MAILBOX_READY,0,0);
+    }
+}
 static void user_size_notification(void)
 {
     lib_win32_rect outer = {0,0,client.right+16,client.bottom+39};
@@ -1032,12 +1041,18 @@ static void check_surface_damage(void)
     sizing_messages=LIB_TRUE;
     present_frame(&c,&frame.frame);
     lib_test_assert(c.surface.width==1 && !c.surface.valid && surface_bits[0]==0x123456 && !c.logic.frame);
-    sizing_messages=LIB_FALSE;
     shrink_on_resize=LIB_NULL;
+    c.surface.width=8;
+    c.logic.layout.client_surface_width=0;
+    notify_during_size=LIB_TRUE;
+    lib_test_assert(test_window_frame(&window, frames, &frame.frame)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_request_ack(&window)==LIB_STATUS_OK);
+    immediate_notification(LIB_NULL);
+    lib_test_assert(!notify_during_size && !c.consuming && ack.count==1 && ack.pixel==0);
+    ack.count=0;
+    sizing_messages=LIB_FALSE;
     context=LIB_NULL;
     client=saved_client;
-    c.surface.width=8;
-    present_frame(&c,&frame.frame);
     lib_test_assert(c.surface.valid && invalidated.right==8 && invalidated.bottom==8);
     lib_u32 before=invalidations;
     /* Two updates before LIB_WIN32_WM_PAINT must each invalidate, not replace the first. */
@@ -1305,22 +1320,6 @@ static void check_blink_and_controls(kvm_window *window, kvm_win32_window_contex
     lib_test_assert(window->base.failure==LIB_STATUS_IO_ERROR && window->base.stopping);
     lib_test_assert(!c->mouse.captured);
     lib_test_assert(kvm_component_destroy(&window->base)==LIB_STATUS_OK);
-}
-
-static void check_resize_edges(void)
-{
-    for (lib_u32 edge=KVM_WINDOW_EDGE_LEFT;edge<=KVM_WINDOW_EDGE_BOTTOMRIGHT;++edge) {
-        kvm_window_rect r={10,20,826,749};
-        kvm_window_constrain_sizing(&r,(kvm_window_edge)edge,16,29,640,480);
-        lib_i32 w=r.right-r.left-16,h=r.bottom-r.top-29;
-        lib_test_assert((edge==KVM_WINDOW_EDGE_LEFT || edge==KVM_WINDOW_EDGE_RIGHT) ?
-            (w==800 && h==600) : (w==934 && h==700));
-        lib_i32 fitted_w,fitted_h;
-        lib_test_assert(kvm_window_fit_aspect_size(w,h,640,480,&fitted_w,&fitted_h));
-        lib_test_assert(fitted_w==w && fitted_h==h);
-        lib_test_assert((edge==KVM_WINDOW_EDGE_LEFT || edge==KVM_WINDOW_EDGE_TOPLEFT || edge==KVM_WINDOW_EDGE_BOTTOMLEFT) ? r.right==826 : r.left==10);
-        lib_test_assert((edge==KVM_WINDOW_EDGE_TOP || edge==KVM_WINDOW_EDGE_TOPLEFT || edge==KVM_WINDOW_EDGE_TOPRIGHT) ? r.bottom==749 : r.top==20);
-    }
 }
 
 static void expect_motion(kvm_win32_window_context *c, lib_i32 width, lib_i32 height,
@@ -1605,7 +1604,6 @@ int main(int argc, char **argv)
     static kvm_window_frame_storage cursor_frame;
     check_capture_bounds(&window, &c, &ack);
     check_blink_and_controls(&window, &c, &ack, &cursor_frame);
-    check_resize_edges();
     check_raw_motion(&window, &c, &ack);
     check_registration_and_clipping(&window, &c);
     check_fullscreen(KVM_WINDOW_CONTENT_SCALE, LIB_TRUE);

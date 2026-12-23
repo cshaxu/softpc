@@ -232,8 +232,11 @@ int main(void)
     fake.debug = execute_token;
     lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &machine) == LIB_STATUS_OK);
-    lib_test_assert(kvm_publisher_published_frame_run_generation(LIB_NULL) == 0u);
-    lib_test_assert(kvm_publisher_published_frame_run_generation(&publisher) == 0u);
+    lib_u32 published_sequence;
+    lib_bool graphics;
+    lib_test_assert(!kvm_publisher_read_presentation(LIB_NULL, 0u, &published_sequence, &graphics));
+    lib_test_assert(kvm_publisher_read_presentation(&publisher, 0u, &published_sequence, &graphics));
+    lib_test_assert(published_sequence == 0u);
     lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
     frame.frame.sequence = 77u;
     lib_test_assert(!kvm_publisher_copy_published_frame(&publisher,
@@ -246,7 +249,8 @@ int main(void)
     lib_test_assert(base_sync_event_wait(fake.frame, 5000u) == BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(lib_atomic_i32_load_explicit(&fake.resets, LIB_MEMORY_ORDER_SEQ_CST) == 1);
     generation = emulator_machine_run_generation(machine);
-    lib_test_assert(kvm_publisher_published_frame_run_generation(&publisher) == generation);
+    lib_test_assert(kvm_publisher_read_presentation(&publisher, generation, &published_sequence, &graphics));
+    lib_test_assert(published_sequence != 0u && !graphics);
     kvm_window_frame_release(&frame);
     lib_test_assert(kvm_publisher_copy_published_frame(&publisher, generation, &frame));
     lib_test_assert(frame.frame.text != LIB_NULL && generation == emulator_machine_run_generation(machine));

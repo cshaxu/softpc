@@ -94,8 +94,11 @@ static struct console_broker broker_fake;
 lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out)
 { window_fake.options = *options; *out = &window_fake; return LIB_STATUS_OK; }
 lib_status kvm_window_destroy(kvm_window *window)
-{ lib_test_assert(window == &window_fake); ++window_destroys;
-  return destroy_failure == 2u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK; }
+{
+    if (!window) return LIB_STATUS_OK;
+    lib_test_assert(window == &window_fake); ++window_destroys;
+    return destroy_failure == 2u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
 lib_status kvm_window_set_title(kvm_window *window, const char *title)
 { lib_test_assert(window == &window_fake && title != LIB_NULL); return LIB_STATUS_OK; }
 lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen)
@@ -108,7 +111,8 @@ lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen)
 lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
-    lib_test_assert(window == &window_fake && source_identity == 17u);
+    if (!window || source_identity != 17u) return LIB_FALSE;
+    lib_test_assert(window == &window_fake);
     out_viewport->revision = 5u;
     return LIB_TRUE;
 }
@@ -179,11 +183,14 @@ lib_status kvm_console_create(const kvm_console_options *options, kvm_console **
     return LIB_STATUS_OK;
 }
 lib_status kvm_console_destroy(kvm_console *console)
-{ lib_test_assert(console == &console_fake); ++console_destroys;
-  lib_console_release(console->object);
-  return destroy_failure == 3u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK; }
+{
+    if (!console) return LIB_STATUS_OK;
+    lib_test_assert(console == &console_fake); ++console_destroys;
+    lib_console_release(console->object);
+    return destroy_failure == 3u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
 lib_console *kvm_console_get_console(const kvm_console *console)
-{ return console->object; }
+{ return console ? console->object : LIB_NULL; }
 
 static void copy_console_frame(void *opaque, const void *value)
 {

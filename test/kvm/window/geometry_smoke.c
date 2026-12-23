@@ -43,11 +43,28 @@ static void check_stable_fit(void)
     }
 }
 
+static void check_resize_edges(void)
+{
+    for (lib_u32 edge=KVM_WINDOW_EDGE_LEFT;edge<=KVM_WINDOW_EDGE_BOTTOMRIGHT;++edge) {
+        kvm_window_rect r={10,20,826,749};
+        kvm_window_constrain_sizing(&r,(kvm_window_edge)edge,16,29,640,480);
+        lib_i32 w=r.right-r.left-16,h=r.bottom-r.top-29;
+        lib_test_assert((edge==KVM_WINDOW_EDGE_LEFT || edge==KVM_WINDOW_EDGE_RIGHT) ?
+            (w==800 && h==600) : (w==934 && h==700));
+        lib_i32 fitted_w,fitted_h;
+        lib_test_assert(kvm_window_fit_aspect_size(w,h,640,480,&fitted_w,&fitted_h));
+        lib_test_assert(fitted_w==w && fitted_h==h);
+        lib_test_assert((edge==KVM_WINDOW_EDGE_LEFT || edge==KVM_WINDOW_EDGE_TOPLEFT || edge==KVM_WINDOW_EDGE_BOTTOMLEFT) ? r.right==826 : r.left==10);
+        lib_test_assert((edge==KVM_WINDOW_EDGE_TOP || edge==KVM_WINDOW_EDGE_TOPLEFT || edge==KVM_WINDOW_EDGE_TOPRIGHT) ? r.bottom==749 : r.top==20);
+    }
+}
+
 int main(void)
 {
     kvm_window_rect work_area = { 0, 0, 1920, 1080 };
     kvm_window_rect fitted;
     check_stable_fit();
+    check_resize_edges();
     {
         kvm_window_rect source = {50000, 60000, 70000, 80000};
         kvm_window_rect display = {10, 20, 100010, 100020}, mapped;

@@ -42,11 +42,6 @@ typedef struct kvm_win32_window_context {
     volatile lib_win32_long notification_pending;
 } kvm_win32_window_context;
 
-static inline lib_bool win32_window_accepting_input(const kvm_win32_window_context *context)
-{
-    return context && kvm_window_running(&context->logic);
-}
-
 void win32_window_initial_bounds(lib_i32 *left, lib_i32 *top, lib_i32 *width,
     lib_i32 *height);
 

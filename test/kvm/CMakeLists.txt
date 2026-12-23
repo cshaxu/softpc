@@ -33,6 +33,7 @@ shared_register_test(kvm console/console_failure_output kvm-console)
 shared_register_test(kvm base/hotkey_policy kvm-base)
 shared_register_test(kvm base/input_delivery kvm-base)
 shared_register_test(kvm window/geometry kvm-window)
+shared_register_test(kvm session/session kvm-session)
 shared_register_test(kvm console/linux/component kvm-console)
 shared_register_test(kvm window/linux/component kvm-window)
 
@@ -111,5 +112,6 @@ set_tests_properties(kvm.test-boundaries kvm.test-types-boundary kvm.test-manife
     kvm.corpus kvm.manifest kvm.corpus-selftest
     kvm.test-boundaries-selftest PROPERTIES LABELS "unit;kvm" TIMEOUT 60)
 set_tests_properties(kvm.naming kvm.naming-forbidden PROPERTIES LABELS "unit;kvm" TIMEOUT 30)
+include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
 shared_verify_test_registration(kvm)
 add_custom_target(shared-kvm-tests DEPENDS ${SHARED_KVM_TEST_TARGETS})

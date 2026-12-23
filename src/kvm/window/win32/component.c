@@ -82,8 +82,7 @@ static base_keyboard_result win32_window_transition(kvm_win32_window_context *co
 static void win32_window_mouse(lib_win32_hwnd window, kvm_win32_window_context *context,
     lib_win32_lparam record)
 {
-    lib_i32 dx = 0;
-    lib_i32 dy = 0;
+    lib_i32 dx, dy;
 
     if (!kvm_window_accepts_content(&context->logic)) return;
     kvm_window_rect display;
@@ -165,9 +164,9 @@ static void win32_window_drain_mailboxes(lib_win32_hwnd window, kvm_win32_window
         context->notified = LIB_FALSE;
         lib_win32_interlocked_exchange(&context->notification_pending, 0);
         (void)kvm_window_consume_mailboxes(&context->logic);
-    } while (context->notified && win32_window_accepting_input(context));
+    } while (context->notified && kvm_window_running(&context->logic));
     /* Unwind native move/size/menu loops before the worker's cleanup. */
-    if (!win32_window_accepting_input(context))
+    if (!kvm_window_running(&context->logic))
         lib_win32_send_message_a(window, LIB_WIN32_WM_CANCELMODE, 0, 0);
     context->consuming = LIB_FALSE;
 }
@@ -326,7 +325,7 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         return 1;
     case LIB_WIN32_WM_KEYDOWN:
     case LIB_WIN32_WM_SYSKEYDOWN:
-        if (win32_window_accepting_input(context) &&
+        if (kvm_window_running(&context->logic) &&
             win32_window_transition(context, wparam, lparam, 0) == BASE_KEYBOARD_UNMAPPED) {
             lib_win32_msg native = { 0 };
             native.hwnd = window; native.message = message;
@@ -338,12 +337,12 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         return 0;
     case LIB_WIN32_WM_KEYUP:
     case LIB_WIN32_WM_SYSKEYUP:
-        if (win32_window_accepting_input(context))
+        if (kvm_window_running(&context->logic))
             win32_window_transition(context, wparam, lparam, 1);
         return 0;
     case LIB_WIN32_WM_CHAR:
     case LIB_WIN32_WM_SYSCHAR:
-        if (win32_window_accepting_input(context)) {
+        if (kvm_window_running(&context->logic)) {
             base_keyboard_record record = {
                 BASE_KEYBOARD_CHARACTER, (lib_u16)((lparam >> 16) & 0xffu),
                 0u, (lib_u16)wparam, 0u, 0u, LIB_TRUE, (lib_u16)lparam };
@@ -440,7 +439,6 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
         return 0u; /* Creator also observes worker exit. */
     }
     state->startup_status = LIB_STATUS_IO_ERROR;
-    context->window = window;
     if (!kvm_window_platform_title(&context->logic, component->initial_title)) goto startup_failed;
     context->transparent_cursor = win32_window_create_transparent_cursor();
     if (context->transparent_cursor == LIB_NULL) goto startup_failed;
@@ -457,7 +455,7 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
         state->startup_status = LIB_STATUS_IO_ERROR;
         kvm_component_fail(&component->base, LIB_STATUS_IO_ERROR);
     }
-    while (lib_win32_is_window(window) && win32_window_accepting_input(context)) {
+    while (lib_win32_is_window(window) && kvm_window_running(&context->logic)) {
         lib_win32_dword wait = lib_win32_msg_wait_for_multiple_objects(
             1u, &state->stop, LIB_WIN32_FALSE,
             LIB_WIN32_INFINITE, LIB_WIN32_QS_ALLINPUT);
@@ -468,7 +466,7 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
         if (wait == LIB_WIN32_WAIT_FAILED) {
             kvm_component_fail(&component->base, LIB_STATUS_IO_ERROR);
         }
-        while (win32_window_accepting_input(context) &&
+        while (kvm_window_running(&context->logic) &&
             lib_win32_peek_message_w(&message, LIB_NULL, 0, 0, LIB_WIN32_PM_REMOVE)) {
             if (message.message == LIB_WIN32_WM_QUIT) {
                 kvm_component_fail(&component->base, LIB_STATUS_IO_ERROR);
