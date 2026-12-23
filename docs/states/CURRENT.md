@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S65 accepted and closed through P89. S66 through P7 delivered. Lib thaw limited to this work.
+T106 remains open. S65 accepted and closed through P89. S66 through P8 delivered. Lib thaw limited to this work.
 
 ## M9 T106 S66 Packet
 

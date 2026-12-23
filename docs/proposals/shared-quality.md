@@ -190,3 +190,21 @@ work or synchronization. Public header changes required outward rebuilds.
 
 Full run-25885-4178, 20 checks + 203 unit + 20 integration, 243/243.
 configure 1.889 s, build 49.202 s, rebuild 1.865 s, publish 1.891 s, tests 40.542 s.
+
+## P8 Test ownership follow-up
+
+Rechecked native and common Lib drivers. Moved PCM create, gain and destroy
+null-argument checks to check_delivery, added empty-slot success. Kept
+unsupported platform creation and sentinel clearing. Both sync providers
+now execute common cancellation, invalid mode and wait checks from one
+owner fixture. Windows retains 64 actual handles and thread fault counters.
+WinMM invalid messages assert zero real submissions, a platform check.
+Root path comparisons still exercise both OS fakes. Existing boundary
+checker rejects opposite providers, unauthorized fixture users and direct
+null argument cases with positive and negative controls. No new binaries.
+Production unchanged. Test C/H +18 lines, +1 CC including the shared
+function, Win32 main 23 to 21. Kept both existing host drivers. No Linux
+runtime was added. The new header is the only added inventory member.
+
+Full run-26499-26030, 20 checks + 203 unit + 20 integration, 243/243.
+configure 2.368 s, build 4.007 s, rebuild 2.445 s, publish 1.785 s, tests 41.202 s.

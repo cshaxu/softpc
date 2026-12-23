@@ -321,6 +321,10 @@ static void check_delivery(void)
     lib_audio_pcm_stream_options options = { 48000u, 2u };
     lib_audio_pcm_stream *stream = LIB_NULL;
     lib_u32 accepted, queued, writable;
+    lib_test_assert(lib_audio_pcm_stream_create(&options, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_audio_pcm_stream_set_gain(stream, LIB_NULL, 0u) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_audio_pcm_stream_destroy(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_pcm_stream_create(LIB_NULL, &stream) == LIB_STATUS_INVALID_ARGUMENT);
     options.sample_rate = 0u;
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_UNSUPPORTED);
