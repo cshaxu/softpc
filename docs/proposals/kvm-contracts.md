@@ -1,0 +1,192 @@
+# KVM contracts and ownership
+
+S64 P1 is an audit only. No implementation has been admitted.
+
+## Scope and method
+
+SoftPC 61ff3c96, NXVM f1e2666f5 and NTVDM64 286cff4621 working sources.
+Three parallel inspections covered Machine and clients, KVM Base, and both
+leaves. Coordinator checked declarations, build targets, call sites, transfer
+and retirement code and peer byte equality. No build, runtime or performance
+claim. Count all C/H recursively in the three named src/lib and test/lib
+owners including both platform variants. Use S63 splitlines and source CC
+(one per named definition plus if, for, while, case, ternary, logical AND
+and OR after excluding comments and literals). This excludes separate
+integration, fixture and Emulator owners, which are migration consumers.
+
+| Owner | Files | Lines | Functions | CC | Peak |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Base | 14 | 1287 | 53 | 276 | 21 hotkey_transition |
+| Console | 7 | 443 | 21 | 98 | 14 console_receive_event |
+| Window | 21 | 2622 | 115 | 794 | 30 win32_window_proc |
+| Base tests | 9 | 1393 | 47 | 228 | 20 synthesis_lifetimes and main |
+| Console tests | 6 | 987 | 41 | 171 | 33 check_character_banks |
+| Window tests | 12 | 3280 | 169 | 805 | 51 check_surface_damage and check_raw_motion |
+
+NXVM matches all 42 production and 27 test files byte for byte. NTVDM64
+uses src/lib-nxvm/lib and test/lib-nxvm/lib. Its 35 production and 21 test
+files for Base and Window match, with no KVM Console package. This does
+not imply identical callers, build metadata or user behavior.
+
+## Findings by production path
+
+- Emulator machine/CMakeLists.txt:5 publicly links base, kvm-base,
+  kvm-window, kvm-console and storage. machine_interface.h:4–6,75–103,
+  139–156 exposes leaf storage, two exchange getters, status production
+  and an observation copy. machine.c:77–130,652–665,842–914,1001–1004
+  manages exchanges, retirement, validation, invalidation, sequence,
+  generation and observers. The executor already has a real job scheduling
+  safe capture. It never needs to draw or choose an interface.
+- component_dependencies.cmake:3 and verify_corpus.cmake:42–54 permit
+  both frame headers by name. The headers include exchange declarations,
+  allocation, validation, release and commit. Changing PUBLIC to PRIVATE
+  or forwarding through a header would leave implementation coupling.
+- Product composition.c:144 injects UI's status source into Machine.
+  ui/ui.c:299–354 makes a separate 80 by 25 graphical-mode status
+  surface. session/session.c:188–204 reads sequence and graphics then
+  passes both exchange pointers. control_state.c:112–157 allows Console
+  activation before Window destruction. A desired target is not evidence
+  that its predecessor has released its displayed or processing slot.
+- SoftPC machine/driver.c:334–376 decodes guest text once, then saves and
+  restores the second allocation around a structure copy, copies the
+  cells, and populates both character banks. Both validations rescan the
+  logical cells. For 80 by 25 the avoidable copy is 10000 bytes per text
+  publication, plus a second 2000-cell walk. Four populated Console slots
+  would contain 40000 bytes of repeated cells. Creation allocates metadata
+  only. This is neither measured RSS nor a guaranteed saving after shared
+  lifetime costs. Two 256-entry UTF-16 maps (1024 bytes) and two 8192-byte
+  bitmap banks encode different information. Graphics has no second RGB
+  buffer in Machine. Window high-byte validation is one extra visible image
+  pass, not evidence that it can be dropped for untrusted producers.
+- NXVM x86-nxvm/machine/frame.c:91–157 and app-mynes/machine/driver.c:581–638
+  have the same text duplication. MyRaidenII driver.c:268–286 only needs
+  graphics. RunOS machine/console.c:43,85 and scanout.c:148–187 use the
+  latest frame and writer identity. session.c:225 registers post-publication
+  observation. Preserve those capabilities on the producer side.
+- NTVDM64 ntcon-exe/window_controller.c:207–243 owns exchange, typed
+  commit, freeze, ACK and full-screen use independently. window_keyboard.c
+  uses the matcher. window_input_queue.c:82 clears the borrowed pointer.
+  Keep a supported Window-only publisher without requiring maps, Console
+  or Emulator. Do not add a peer dependency.
+
+## Recommended split
+
+Keep four KVM owners in Lib. Introduce a header-only kvm-types INTERFACE
+target. It depends on scalar values and the Base key vocabulary. Separate
+neutral input facts, source identity and display values from native worker
+events and options. Keep sequence, text geometry, stride, capacity, cursor,
+palette, cells, pixel format and the optional font and character resources
+as data contracts. No allocations, locks, matcher, lifecycle, exchange,
+native handles or inline rendering helpers. Preserve dimensions and
+0x00RRGGBB. A const outer structure alone does not make a writable cell
+pointer immutable. Express the writer and published view explicitly.
+
+Keep KVM Base responsible for common preparation, extent and shared payload
+validation, exchange and retirement, mailbox, input and hotkey mechanics.
+Keep worker controls, DIB, viewport and capture in Window. Console owns
+native mapping, cursor approximation and logical console delivery. UI
+owns host selection and the graphics-mode status policy. Machine and UI
+remain peers. Session coordinates, Product wires lifetimes. Keep real UI
+implementation dependencies private where possible. Removing all KVM
+implementations from all of Emulator would require a separate host adapter
+and a second interface across all UI operations. No benefit established.
+
+Within the KVM family, Machine should depend only on kvm-types. Keep Base,
+Types and Storage as independently justified. Replace direct access to
+staging and exchange getters with one publication owner built by Product
+for the lifetime of the machine, independent of view recreation. On the
+executor, Machine requests capture for its run generation. Publication
+invokes the driver fill on a borrowed writer, validates a complete result,
+then updates the latest sequence and generation and notifies after unlocking.
+No produced frame leaves the previous one intact. Stop/reset invalidates the
+generation before reuse. Bind invalidation and capture together. Keep UI
+policy immutable on that path, never invoke native drawing there. Bind the
+reader end at composition, so Session coordinates readiness without carrying
+exchange pointers. Preserve headless capture, explicit diagnostic observation
+and stale-generation rejection. Do not make Machine call UI, lift native
+resources into the contract or mirror every exchange method in a vtable.
+
+### Options and acceptance
+
+1. Types-only extraction reduces include surface but leaves runtime coupling
+   and both text arrays. Use as a transition only.
+2. Recommended first landing: separate the publisher as above, preserving
+   both single-reader exchanges, the same admission checks and timing.
+   Move neutral value contracts first. Verify real link closure before
+   changing lifetime or storage. This may initially cost code.
+3. Next evaluate one immutable text payload. Keep independent presentation
+   roles. Prefer a single consumer handoff only with proven quiescence,
+   replay of latest after detach, no held stale pointers, forced refresh and
+   an independent status page. Otherwise measure a bounded shared payload
+   with separate reader holds against the existing two allocations. Reject
+   extra reference management if total cost grows without measured benefit.
+   Never point two current single-consumer mailboxes at the same exchange,
+   alias separately retired cells, or assume four slots suffice for two
+   readers. Never require GUI activity to make guest execution progress.
+
+## Eight review areas and disposition
+
+1. Performance: instrument bytes copied, cells validated, allocations,
+   high-water payload memory, frame latency and executor wait separately.
+   Alternate uninstrumented runs for text scroll, banking, resolution changes,
+   static graphics, full redraw, rapid switching and slow or absent readers.
+   Console worker.c:77–105 reallocates on count changes. Test reuse by
+   capacity but track actual geometry and bound retained memory. Preserve
+   the previous-content invalidation even at equal cell counts.
+2. Complexity: prioritize win32_window_proc (30), win32_window_management
+   (28), kvm_win32_mouse_move (26), hotkey_transition (21) and keyboard
+   character submission (19). Separate native message routing from policy
+   only where decisions disappear or become independently testable. Keep
+   consumed breaks, repeats, modifier replay and malformed-prefix recovery.
+3. Boundaries: distinguish payload and implementation as above. The
+   frame_exchange, mailbox and component manage different things: slot
+   references, admitted work and worker lifetime. Keep independent control
+   locks, reserved STOP, terminal wake and join. Base requires no empty
+   platform files. Both Linux leaf starts explicitly return unsupported.
+4. Simplicity: investigate removal of the borrowed event source and setter
+   after typed consumer verification. Keep monotonic source_identity and
+   retirement. Review duplicate private checks in component.c:60–82,130–134,
+   mailbox.c:56–66, Console win32/component.c:28 and Window counterpart:725.
+   Publish console worker_state after stop creation and before thread start.
+   Keep public validation, identity exhaustion, fault and close admission,
+   terminal wake, Window ready versus exit and post-resize reentrancy checks.
+   A failed wake after acceptance is not permission to submit twice.
+5. Dependencies: restrict Machine includes and actual transitive links,
+   including white-box tests and dependencies of kvm-types itself. Remove
+   unused user32 authorization for Base in verify_component_dependencies.cmake:112
+   after a negative control. No new lower-to-upper dependency.
+6. Source/test correspondence: preserve keyboard lifetime, source reuse,
+   pairing failure, acknowledge order, broker display, rendering, mouse,
+   fault injection, resize, capture, retirement and shutdown. Move testing
+   of the published copy to its owner, retain restart_boot and snapshot
+   observers. Split independent scenarios within the two peak-51 tests
+   without multiplying fixtures. Test legal pure headers, forbidden leaf
+   frame headers, indirect leakage, reverse links, direct exchange access
+   and wrong-way links despite interface suffixes.
+7. Execution: three parallel source reviews, single coordinator verification.
+   No performance, build or runtime claims in this read-only phase. For
+   implementation require three-peer source rechecks, eight-directory
+   standalone build, full Lib-outward qualification, both CPU profiles,
+   desktop and native audio. Retain diagnostics for failed candidates.
+8. Regularity: place sinks before contexts in component_interface.h:20–23
+   and check positional initializers. Make hotkey registration take the
+   complete binding, avoiding writes to entries[count-1].on_release in
+   x86-ibmpc/product/command.c:184 and NXVM app-runos/product/controls.c:129.
+   Preserve product identifier policy and library chord uniqueness.
+   Correct stale fixed-80-capacity language in kvm-base/README.md. Keep
+   async ACK ordering, Window-specific controls and platform semantics.
+
+## Proposed implementation order, pending approval
+
+- P2 establish the type boundary, naming and dependency controls.
+- P3 separate publication and stop exposing exchanges from Machine.
+- P4 isolate shared text experiments, choose only after lifetime, failure
+  and workload evidence. Preserve single-leaf use.
+- P5 normalize input registration, identity and defensive checks.
+- P6 review both leaf workers, controls, allocation and native hotspots.
+- P7 complete tests, architecture and guide updates, three-peer migration
+  notes, standalone verification and eight-area delivery review.
+
+Limit S64 outward edits to integration required by KVM. S65 UI, S66 Machine,
+S67 Session, S68 x86-ibmpc, S69 x86-debug and S70 App SoftPC retain their
+separate reviews. No later task has been admitted.

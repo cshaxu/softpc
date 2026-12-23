@@ -2,30 +2,32 @@
 
 ## Current Work
 
-T106 remains open. S63 P1–P9 delivered for owner review. Shared components frozen again.
+T106 remains open. S64 P1 reviews KVM architecture. Shared components remain frozen.
 
-## M9 T106 S63 Packet
+## M9 T106 S64 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S62 and admitted S63 for Storage. Only S63 is active. Owner authorized P2–P9, limited Lib unfreeze and affected consumers including contract changes. |
-| Objective | Rebuild and verify file and medium contracts from actual consumers, including error ownership, matching tests and eight review dimensions. |
-| Non-goals | No production or test changes in P1. No changes to peers, guest data, configuration or Linux support. |
-| Reference Baseline | SoftPC ad4ff7f0, NXVM f0d01fdac and NTVDM64 286cff4621. Peer sources are read-only comparisons. |
-| Candidate Proposal | [Storage contracts and following order](../proposals/storage-contracts.md) |
-| Files And ABI Surface | Review src/lib/storage, test/lib/storage, Types, Base, manifests and external callers. P2–P9 include Storage implementation, paired providers and tests, registration, gates and required callers only. |
-| Applicable Rules | Execution, documentation, architecture, coding and shared component ownership. |
-| Verification | Recount tracked C/H, trace all public operations and private callers, check documentation, links and cleanup. Any implementation requires focused tests, independent shared package and full Lib-outward delivery. |
-| Expected Markers | Three-repository consumer map, per-owner complexity, retained semantics, candidate costs and negative controls. |
-| Asset Needs | Coordinator owns build/s63 and delivery run-* directories, 3 GiB, ten minutes per job, inspect after two minutes without progress. Disposable fixtures only. |
-| Reporting Requirements | Report eight quality areas, limits, migration cost, deferred decisions and recommended implementation order. |
-| Stop Conditions | No loss of sharing, failure, progress or lifetime contracts. No inferred release or undocumented ABI change. |
-| Exit Criteria | Record review and owner decisions. Verify any adopted changes and hand off outstanding items before owner closure. |
-| Original Owner Request | 没错，来，搞storage！准入新S63专门搞他，然后S64 解决kvm的所有问题，S65解决 emulator/ui，S66解决emulator/machine，S67解决emulator/session，S68解决 x86-ibmpc，S69解决 x86-debug，S70解决app-softpc。好，批准S63追加P2至P9，按照你的建议依次实施。采用多agent并行预研，从零设计Storage架构，允许调整接口契约及同步整改受影响的外层消费者。公共Lib仅限本次整改解冻，严格落实八项质量规范，特别注意架构和代码的统一对称性，清理防御性编程带来的冗余，性能优化先隔离实测，不降低有效测试覆盖。自行设定目标持续执行到全部完成，老规矩大五件套。 |
-| Similar-Issue Sweep | Include both platform providers, file and medium lifetime, zero-length and short operations, test doubles and consumers outside Lib. |
+| Admission And Approval | Owner accepted S63 and admitted S64 for parallel audit only. |
+| Objective | Review KVM Base, Console and Window and determine whether Machine can depend only on KVM value types within that family. |
+| Non-goals | No implementation, builds, releases, tests, peer edits or changes to assets. |
+| Reference Baseline | SoftPC 61ff3c96, NXVM f1e2666f5, NTVDM64 286cff4621. Compare working source only. |
+| Candidate Proposal | [KVM contracts and ownership](../proposals/kvm-contracts.md) |
+| Files And ABI Surface | Read three KVM owners, tests, shared checks, Emulator and actual application consumers. Change task documents only. |
+| Applicable Rules | Execution, documentation, architecture, coding, UI and shared ownership. |
+| Verification | Compare source inventories, follow frame and input lifetime and link edges, check governance, references and cleanup. Any implementation needs separate approval and verification. |
+| Expected Markers | Source and test counts, real peers, responsibility split, migration order, risks and controls. |
+| Asset Needs | Static inspection in memory only. No media, scratch or publication. |
+| Reporting Requirements | Eight review areas, alternatives, limitations and recommended next decisions. |
+| Stop Conditions | No assumption of one active reader, no producer-dependent KVM, no unapproved implementation. |
+| Exit Criteria | Provide audit and staged advice for owner review. |
+| Original Owner Request | 好，验收通过，收口S63，准入T106 S64，采用多agent并行联合深度审计KVM Base、KVM Console、KVM Window，从第一性原理重新审视架构、职责划分及上下游接口契约，核实三仓实际消费者，严格按照八项质量规范，特别注意统一性、对称性及防御性编程。先给我完整的审计报告和整改建议，暂不实施。注意了：“真正值得优先解决的是 Machine 对 kvm-window 和 kvm-console 的直接依赖，这可能是进一步消除重复代码、内存和计算的架构突破口”。目前machine对 kvm-base, kvm-window, kvm-console的依赖，我认为，我们应该拆分，这样emulator/machine只需要依赖 kvm-types。我们可以有 kvm-types, kvm-base, kvm-window, kvm-console四个子组件，然后让emulator不要依赖于kvm的实现部分，wdyt |
+| Similar-Issue Sweep | Include non-Emulator publishers, observers, raw commits, callback order, private helpers, lifecycle, redraw and frame release. |
 
 ## Current Technical Baseline
+
+[S63](../history/M9-T106-S63-storage-contracts.md) accepted and closed through P9 (61ff3c96). Shared components remain frozen.
 
 [S62](../history/M9-T106-S62-lib-contracts.md) accepted and closed through P16 (f93d6410). Shared components remain frozen.
 
