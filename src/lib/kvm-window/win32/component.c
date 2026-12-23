@@ -389,12 +389,29 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
     case LIB_WIN32_WM_LBUTTONDOWN:
     case LIB_WIN32_WM_LBUTTONUP:
         kvm_window_button(&context->logic, kvm_win32_mouse_captured(&context->mouse),
-            &context->logic.left_button, message == LIB_WIN32_WM_LBUTTONDOWN);
+            BASE_MOUSE_BUTTON_LEFT, message == LIB_WIN32_WM_LBUTTONDOWN);
         return 0;
     case LIB_WIN32_WM_RBUTTONDOWN:
     case LIB_WIN32_WM_RBUTTONUP:
         kvm_window_button(&context->logic, kvm_win32_mouse_captured(&context->mouse),
-            &context->logic.right_button, message == LIB_WIN32_WM_RBUTTONDOWN);
+            BASE_MOUSE_BUTTON_RIGHT, message == LIB_WIN32_WM_RBUTTONDOWN);
+        return 0;
+    case LIB_WIN32_WM_MBUTTONDOWN:
+    case LIB_WIN32_WM_MBUTTONUP:
+        kvm_window_button(&context->logic, kvm_win32_mouse_captured(&context->mouse),
+            BASE_MOUSE_BUTTON_MIDDLE, message == LIB_WIN32_WM_MBUTTONDOWN);
+        return 0;
+    case LIB_WIN32_WM_XBUTTONDOWN:
+    case LIB_WIN32_WM_XBUTTONUP:
+        kvm_window_button(&context->logic, kvm_win32_mouse_captured(&context->mouse),
+            (wparam >> 16) == LIB_WIN32_XBUTTON1 ? BASE_MOUSE_BUTTON_X1 : BASE_MOUSE_BUTTON_X2,
+            message == LIB_WIN32_WM_XBUTTONDOWN);
+        return LIB_WIN32_TRUE;
+    case LIB_WIN32_WM_MOUSEWHEEL:
+        kvm_window_wheel(&context->logic, kvm_win32_mouse_captured(&context->mouse), 0, (lib_i16)(wparam >> 16));
+        return 0;
+    case LIB_WIN32_WM_MOUSEHWHEEL:
+        kvm_window_wheel(&context->logic, kvm_win32_mouse_captured(&context->mouse), (lib_i16)(wparam >> 16), 0);
         return 0;
     default:
         return win32_window_management(window, context, message, wparam, lparam);

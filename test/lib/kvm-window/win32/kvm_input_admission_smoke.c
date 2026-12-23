@@ -236,7 +236,7 @@ int main(void)
     lib_test_assert(count == 1 && delivered[0].type == KVM_EVENT_WINDOW_CLOSE);
     lib_test_assert(key(BASE_KEY_CONTROL, 0x1d, 0, 0));
     lib_test_assert(count == 1); /* mismatch replay also uses the frozen filter */
-    kvm_window_emit_mouse(&context.logic, 1, 1, 0);
+    kvm_window_emit_mouse(&context.logic, 1, 1, 0, 0);
     lib_test_assert(count == 1);
     lib_test_assert(key(BASE_KEY_CONTROL, 0x1d, 1, 1));
     lib_test_assert(key(BASE_KEY_ALT, 0x38, 1, 3));
@@ -246,7 +246,7 @@ int main(void)
 
     initialize();
     lib_test_assert(key(BASE_KEY_CONTROL, 0x1d, 1, 1));
-    kvm_window_emit_mouse(&context.logic, 1, 1, 0);
+    kvm_window_emit_mouse(&context.logic, 1, 1, 0, 0);
     lib_test_assert(count == 1 && delivered[0].type == KVM_EVENT_MOUSE);
     lib_test_assert(key(BASE_KEY_ALT, 0x38, 1, 3));
     lib_test_assert(key('P', 0x19, 1, 3));

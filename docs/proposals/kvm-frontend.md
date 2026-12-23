@@ -84,6 +84,12 @@ Searched raw mouse construction and reset in src and test. The reader decodes th
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 1.649 s, build 2.175 s, rebuild 1.903 s, publish 1.422 s, tests 27.452 s. SHA-256 c25726531bf271dddc70c7fdb8ac0182101e4b0d96db35c0bc0cd5d5bbc2f87a.
 
+## P3 — Preserve Window mouse transitions across motion merging
+
+Reviewed WM_INPUT, button and wheel handlers and capture loss. Native motion remains the sole delta producer. One root held mask replaces two flags and the redundant pending mask. Capture and admission fixtures cover ordered motion, signed wheels, five buttons and capture release. Production +50/-28, tests +39/-21.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 1.428 s, build 14.216 s, rebuild 1.854 s, publish 1.32 s, tests 29.839 s. SHA-256 5f47de6c2cfa8b8018d73db314c5d727c04f9182b5e17894a949160836872d81.
+
 ## Original owner brief
 
 ```text
