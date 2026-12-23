@@ -270,3 +270,9 @@ Linux is scanned as source only. No new Linux capability is requested.
 The standalone layout scan reuses existing owner resolution and C tokens. It rejects native vocabulary in portable code, mixed OS aliases and native references to service-only protocol families. A previous positive fixture using a Win32 handle in Base common code is now negative. Both hosts have policy probes, with comment and string controls. No runtime code, new execution path, platform implementation or binary dependency. Reused the existing test to avoid extra verifier launches. The marker list is tightened with each provider. It cannot infer arbitrary semantic equivalence.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 2.059, 'build': 2.56, 'rebuild': 2.276, 'publish': 1.447, 'tests': 29.489}. SHA-256 4a3d8a3f560638e20bbab54fa117f0c52ea797723ba40d30977ecf0728502c52.
+
+## P11 — Select portable Base digest outside the OS providers
+
+Portable SHA-256 moved byte-for-byte. Windows keeps CNG. Provider files and signatures are checked for both hosts without compiling Linux. Corrected CMake grouping after the missing-provider probe initially received a signature error. Repeated full qualification after staging the rename for source inventory consistency. No C/H logic, runtime cost, API or dependency change. Types aliases, native Storage conversion, locks and seeks stay local with no duplicate scanning.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.886, 'build': 2.295, 'rebuild': 2.164, 'publish': 1.448, 'tests': 27.971}. SHA-256 80f8ba7c85557361b3b3bed5274a6c15bbcd843617228d0554571bb61699d566.
