@@ -2,32 +2,34 @@
 
 ## Current Work
 
-T106 open. S67 accepted and closed. S68 delivered through P11. Shared components refrozen pending acceptance.
+T106 open. S67 accepted and closed. S68 delivered through P13. Shared components refrozen pending acceptance.
 
 ## M9 T106 S68 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S67 and authorized S68 P1-P6 and P7-P11 callback contracts. |
+| Admission And Approval | Owner accepted S67 and authorized S68 P1-P6 and P7-P11 callback contracts, then P12-P13 shared PC mapping and KVM classification. |
 | Objective | Govern Emulator ownership, contract symmetry, defenses and complexity. |
 | Non-goals | No peer changes, guest changes, product policy changes or other shared package edits. |
-| Reference Baseline | SoftPC 334b990d, NXVM 2c7999af0c and NTVDM64 6817bdeb63 read only. |
+| Reference Baseline | SoftPC d5893a19, NXVM 08679a4673 and NTVDM64 6817bdeb63 read only. |
 | Candidate Proposal | [Shared quality sequence](../proposals/shared-quality.md) |
-| Files And ABI Surface | src/emulator and test/emulator, package gates and manifests, necessary SoftPC product registration and consumer tests. Preserve product behavior. |
+| Files And ABI Surface | KVM Session, Emulator Session, x86-ibmpc Product, gates and manifests, SoftPC product and tests. Preserve product behavior. |
 | Applicable Rules | Execution, architecture, coding, documentation, shared ownership and UI. |
-| Verification | Owner tests, positive and negative gates, independent package and full delivery from Emulator with dual publication. |
+| Verification | Owner tests, positive and negative gates, independent package and full delivery from KVM with dual publication. |
 | Expected Markers | Generation and input isolation, session exit, startup and teardown preserved. |
 | Asset Needs | Own build/s68, s68-gate, s68-machine, s68-session and delivery runs. Investigate after two minutes idle or 2 GiB. Preserve INIs and media. |
 | Reporting Requirements | Eight quality areas, scope and tests. |
 | Stop Conditions | Unexpected lifecycle, delivery or coverage failure. |
 | Exit Criteria | Verify, push, refreeze and await owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S67，准入T106 S68，按照既定规划采用多agent并行审计和治理Emulator，公共Emulator仅限本次整改解冻，严格落实八项质量规范，特别注意架构统一性、对称性、上下游契约和防御性编程。自行设定目标持续执行到全部完成，老规矩大五件套。 P7-P11 按照这个方案整改。产品必须注册状态映射，保留窗口关闭例外并加注释。 |
+| Original Owner Request | 好，验收通过，收口S67，准入T106 S68，按照既定规划采用多agent并行审计和治理Emulator，公共Emulator仅限本次整改解冻，严格落实八项质量规范，特别注意架构统一性、对称性、上下游契约和防御性编程。自行设定目标持续执行到全部完成，老规矩大五件套。 P7-P11 按照这个方案整改。产品必须注册状态映射，保留窗口关闭例外并加注释。 好，批准S68追加P12和P13，按照你的建议实施。相关公共组件仅限本次整改解冻，采用多agent并行执行，严格落实八项质量规范，保持架构统一、代码极简，补齐programmatic门禁，老规矩大五件套。 |
 | Similar-Issue Sweep | Platform references, assembly, callback ownership, lifecycle and test dependencies across all four owners. |
 
 ## Current Technical Baseline
 
-[S68](../proposals/shared-quality.md) P7-P11 full from Emulator 153/153 and independent Emulator 24/24. Both releases SHA-256 86adca45de77e9f2b27fd6010a86841a237183b14b06b32a5efc981a462ac5dc.
+[S68](../proposals/shared-quality.md) P12-P13 full from KVM 192/192 and independent export from KVM 85/85. Both releases SHA-256 dd1d000d1b3f20c6570c37a24f11b14eb879246fc12515e1e1be618bba5405ed.
+
+S68 P7-P11 full from Emulator 153/153 and independent Emulator 24/24. Both releases SHA-256 86adca45de77e9f2b27fd6010a86841a237183b14b06b32a5efc981a462ac5dc.
 
 S68 P1-P6 full from Emulator 153/153 and independent Emulator 24/24. Both releases SHA-256 008f55476d7cfff39fa869cffcd3f742a0c21cb6ecd98d4bd34c6587f9406444.
 

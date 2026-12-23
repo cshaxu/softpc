@@ -293,12 +293,9 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
 static lib_bool emulator_session_kvm_only(const kvm_hotkey_registry *registry)
 {
     if (registry->count > KVM_HOTKEY_CAPACITY) return LIB_FALSE;
-    for (lib_u32 i = 0; i < registry->count; ++i) {
-        const char *id = (const char *)registry->entries[i].identifier;
-        if (lib_text_compare(id, KVM_TOGGLE_INTERFACE) != 0 &&
-            lib_text_compare(id, KVM_TOGGLE_FULLSCREEN) != 0 &&
-            lib_text_compare(id, KVM_RELEASE_MOUSE) != 0) return LIB_FALSE;
-    }
+    for (lib_u32 i = 0; i < registry->count; ++i)
+        if (kvm_session_classify_hotkey(registry->entries[i].identifier) == KVM_ACTION_UNHANDLED)
+            return LIB_FALSE;
     return LIB_TRUE;
 }
 

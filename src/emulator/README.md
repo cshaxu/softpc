@@ -38,8 +38,8 @@ including each input registry. Leave callback binding to Presentation. Session o
 mouse admission with Window creation and retirement. A source handoff
 releases any held drag. Keyboard and hotkeys remain available on both leaves.
 KVM starts with the configured selection, defaulting to Console. Session offers queued hotkeys to KVM
-before product dispatch. KVM handles `KVM_TOGGLE_INTERFACE`,
-`KVM_TOGGLE_FULLSCREEN` and `KVM_RELEASE_MOUSE`.
+before product dispatch. KVM Session classifies each identifier. A product
+handler is required if either leaf registers an action KVM does not handle.
 Only the current Window can request fullscreen. A new Window receives the
 saved preference before creation is reported to Session. The control thread
 owns the selection, lifecycle and frame deduplication. Native producers

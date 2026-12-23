@@ -153,3 +153,46 @@ including desktop, native audio and both CPU profiles. Reused unchanged
 Lib and KVM. Run-13745-6565 tested in 24.719 s. Final run-14052-1107
 configured in 1.638 s, built in 2.326 s and 2.123 s, verified both
 publications in 1.856 s and preserved both INIs. Tests took 24.401 s.
+
+## S68 P12-P13 PC mapping and action ownership
+
+At d5893a19 search map_state, emulator_product_run, x86_ibmpc_product_run,
+KVM_TOGGLE_*, KVM_RELEASE_MOUSE and kvm_session_handle_hotkey. Check
+each registration, classification, dispatch and construction consumer.
+The following supersedes the P10 PC import instructions.
+
+- P12. x86-ibmpc Product always sets its mapping and clears state_context
+  on the local machine copy used for both configuration and composition.
+  SoftPC no longer provides either. The entry test supplies a foreign
+  mapping and context, verifies replacement and all six states. The
+  shutdown integration test checks the App leaves the fields empty and
+  exercises the actual PC entry. NXVM 08679a4673 x86-nxvm startup already
+  calls this entry. Direct clients RunOS, MyNES and MyRaidenII own their
+  own registration. MyNES already supplies one. Neither peer was edited.
+- P13. The product still registers key combinations. KVM Session classifies
+  registered identifiers once per dispatch. Emulator only checks whether
+  either registry needs a product handler when none is supplied. A separate
+  classification object allows the three fixture executables replacing
+  Session window operations to link the real classifier. No duplicate
+  registry, wrapper, new state or dependency edge. NTVDM64 6817bdeb63 can
+  keep calling the same dispatcher when importing the updated KVM target.
+- Existing corpus checks derive action macros and strings from the KVM
+  event header. Negative controls reject a macro, split literal and
+  specific enum in Emulator production. Accept UNHANDLED and inert text.
+  Registration tests retain both leaves and unbound-event behavior.
+  Gate checks literal C forms, without claiming semantic alias analysis.
+- git diff --numstat against d5893a19, changed production C/H seven paths
+  +52/-31, tests three paths +35/-13. Same lexical method as P7-P11.
+  Production CC 235 to 238, peak 25 unchanged. Tests 113 to 122, peak
+  18 to 19. One classifier and explicit action switch replace two
+  identifier lists. Same string comparisons at dispatch and no new
+  per-frame operation. No guest speed claim. No added executable.
+- Parallel PC, KVM and verifier work. A manual gate invocation with a
+  backslash probe path failed diagnostic parsing. Normalized CMake paths
+  passed. Ten directories exported without the App. Standalone Windows
+  Release passed 85/85 from KVM in 31.44 s, then 4/4 verifier and manifest
+  checks after tightening the enum rule. Lib tests excluded as unchanged.
+- Formal full --from kvm run-16985-19384 reused Lib, passed all 20 gates,
+  153 unit and 19 integration tests including desktop and native audio.
+  Configure 1.627 s, build 8.942 s, rebuild 2.147 s, dual publication
+  1.585 s, tests 38.593 s. Both INIs preserved.

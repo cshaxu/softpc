@@ -160,18 +160,7 @@ int main(void)
         requests = destroyed = reported = generations = states = 0u;
         assert(softpc_product_compose_machine(&config, &definition.machine) ==
             LIB_STATUS_OK);
-        assert(definition.machine.map_state);
-        static const emulator_session_machine_state expected[] = {
-            [EMULATOR_MACHINE_STOPPED] = EMULATOR_SESSION_MACHINE_STOPPED,
-            [EMULATOR_MACHINE_STARTING] = EMULATOR_SESSION_MACHINE_INIT,
-            [EMULATOR_MACHINE_RUNNING] = EMULATOR_SESSION_MACHINE_RUNNING,
-            [EMULATOR_MACHINE_PAUSED] = EMULATOR_SESSION_MACHINE_PAUSED,
-            [EMULATOR_MACHINE_ERROR] = EMULATOR_SESSION_MACHINE_ERROR,
-            [EMULATOR_MACHINE_RESET_COMPLETED] = EMULATOR_SESSION_MACHINE_RESET_COMPLETED
-        };
-        for (unsigned i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i)
-            assert(definition.machine.map_state(definition.machine.state_context,
-                (emulator_machine_state)i) == expected[i]);
+        assert(!definition.machine.map_state && !definition.machine.state_context);
         assert(x86_ibmpc_product_run(&definition) == (scenario == NORMAL_EXIT ? 0 : 1));
         assert(destroyed == 1u && generations != 0u && states != 0u &&
             reported == (scenario == CONSOLE_ERROR || scenario == DELIVERY_ERROR));
