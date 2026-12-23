@@ -308,6 +308,44 @@ static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
     return lib_win32_def_window_proc_w(window, message, wparam, lparam);
 }
 
+static lib_win32_lresult win32_window_pointer(lib_win32_hwnd window,
+    kvm_win32_window_context *context, lib_win32_uint message,
+    lib_win32_wparam wparam, lib_win32_lparam lparam)
+{
+    lib_bool captured = kvm_win32_mouse_captured(&context->mouse);
+    switch (message) {
+    case LIB_WIN32_WM_LBUTTONDOWN:
+    case LIB_WIN32_WM_LBUTTONUP:
+        kvm_window_button(&context->logic, captured,
+            BASE_MOUSE_BUTTON_LEFT, message == LIB_WIN32_WM_LBUTTONDOWN);
+        return 0;
+    case LIB_WIN32_WM_RBUTTONDOWN:
+    case LIB_WIN32_WM_RBUTTONUP:
+        kvm_window_button(&context->logic, captured,
+            BASE_MOUSE_BUTTON_RIGHT, message == LIB_WIN32_WM_RBUTTONDOWN);
+        return 0;
+    case LIB_WIN32_WM_MBUTTONDOWN:
+    case LIB_WIN32_WM_MBUTTONUP:
+        kvm_window_button(&context->logic, captured,
+            BASE_MOUSE_BUTTON_MIDDLE, message == LIB_WIN32_WM_MBUTTONDOWN);
+        return 0;
+    case LIB_WIN32_WM_XBUTTONDOWN:
+    case LIB_WIN32_WM_XBUTTONUP:
+        kvm_window_button(&context->logic, captured,
+            (wparam >> 16) == LIB_WIN32_XBUTTON1 ? BASE_MOUSE_BUTTON_X1 : BASE_MOUSE_BUTTON_X2,
+            message == LIB_WIN32_WM_XBUTTONDOWN);
+        return LIB_WIN32_TRUE;
+    case LIB_WIN32_WM_MOUSEWHEEL:
+        kvm_window_wheel(&context->logic, captured, 0, (lib_i16)(wparam >> 16));
+        return 0;
+    case LIB_WIN32_WM_MOUSEHWHEEL:
+        kvm_window_wheel(&context->logic, captured, (lib_i16)(wparam >> 16), 0);
+        return 0;
+    default:
+        return lib_win32_def_window_proc_w(window, message, wparam, lparam);
+    }
+}
+
 static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd window, lib_win32_uint message,
     lib_win32_wparam wparam, lib_win32_lparam lparam)
 {
@@ -322,6 +360,8 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         context = win32_window_context(window);
     }
     if (context == LIB_NULL) return lib_win32_def_window_proc_w(window, message, wparam, lparam);
+    if (message >= LIB_WIN32_WM_LBUTTONDOWN && message <= LIB_WIN32_WM_MOUSEHWHEEL)
+        return win32_window_pointer(window, context, message, wparam, lparam);
     switch (message) {
     case LIB_WIN32_WM_TIMER:
         if (wparam == WIN32_WINDOW_CURSOR_TIMER) {
@@ -386,33 +426,6 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
             return LIB_WIN32_TRUE;
         }
         break;
-    case LIB_WIN32_WM_LBUTTONDOWN:
-    case LIB_WIN32_WM_LBUTTONUP:
-        kvm_window_button(&context->logic, kvm_win32_mouse_captured(&context->mouse),
-            BASE_MOUSE_BUTTON_LEFT, message == LIB_WIN32_WM_LBUTTONDOWN);
-        return 0;
-    case LIB_WIN32_WM_RBUTTONDOWN:
-    case LIB_WIN32_WM_RBUTTONUP:
-        kvm_window_button(&context->logic, kvm_win32_mouse_captured(&context->mouse),
-            BASE_MOUSE_BUTTON_RIGHT, message == LIB_WIN32_WM_RBUTTONDOWN);
-        return 0;
-    case LIB_WIN32_WM_MBUTTONDOWN:
-    case LIB_WIN32_WM_MBUTTONUP:
-        kvm_window_button(&context->logic, kvm_win32_mouse_captured(&context->mouse),
-            BASE_MOUSE_BUTTON_MIDDLE, message == LIB_WIN32_WM_MBUTTONDOWN);
-        return 0;
-    case LIB_WIN32_WM_XBUTTONDOWN:
-    case LIB_WIN32_WM_XBUTTONUP:
-        kvm_window_button(&context->logic, kvm_win32_mouse_captured(&context->mouse),
-            (wparam >> 16) == LIB_WIN32_XBUTTON1 ? BASE_MOUSE_BUTTON_X1 : BASE_MOUSE_BUTTON_X2,
-            message == LIB_WIN32_WM_XBUTTONDOWN);
-        return LIB_WIN32_TRUE;
-    case LIB_WIN32_WM_MOUSEWHEEL:
-        kvm_window_wheel(&context->logic, kvm_win32_mouse_captured(&context->mouse), 0, (lib_i16)(wparam >> 16));
-        return 0;
-    case LIB_WIN32_WM_MOUSEHWHEEL:
-        kvm_window_wheel(&context->logic, kvm_win32_mouse_captured(&context->mouse), (lib_i16)(wparam >> 16), 0);
-        return 0;
     default:
         return win32_window_management(window, context, message, wparam, lparam);
     }

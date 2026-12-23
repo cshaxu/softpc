@@ -44,7 +44,10 @@ The broker clears unfinished UTF-16 before the new reader starts; the callback c
 existing held-key ledger and mouse baseline. Registrations and pending output
 survive. It neither renders nor
 retires the source. The next mouse record establishes a zero-motion baseline.
-Native mouse positions are Console cell coordinates. Subsequent differences
+Native records carry zero-based buffer cells in absolute_x/y with cell_valid
+and relative both set. Synthesized releases have no cell. Wheel values are
+signed in units of 1/120 detent, positive right and up. Five held button bits
+are independent of both motion and wheel deltas. Subsequent differences
 use a fixed logical scale of 8 units horizontally and 16 vertically per cell;
 these are not measured host-font pixels or guest-device coordinates. The
 product adapter owns conversion to its guest input protocol.

@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 active. Limited shared unfreeze for this task.
+T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered for owner review. Shared components are frozen again.
 
 ## M9 T106 S65 Packet
 

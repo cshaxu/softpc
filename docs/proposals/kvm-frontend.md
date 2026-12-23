@@ -120,6 +120,32 @@ In a fresh Win32 GCC Ninja tree the test checks target edges, link-map members f
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 196, integration: 20 }. configure 1.764 s, build 1.926 s, rebuild 1.726 s, publish 1.262 s, tests 36.604 s. SHA-256 38fdfb1128fa0b52031698dc6420e350e805988fdfe3dafd8fc7008bc8f3919b.
 
+## Final review and downstream handoff
+
+The accepted source set for peer review is the P9 tree including the corrected LF manifest for the standalone test. Import together, including private source files, platform declarations and target definitions.
+
+- Eight Lib directories under src/lib are types, base, console, console-broker, kvm-types, kvm-base, kvm-console and kvm-window. Use the build scripts selected by test/emulator/integration/standalone.cmake and src/emulator/kvm. Rebuild consumers for the new event layout. Do not copy old UI headers.
+- Import the relevant Lib tests and the two independent consumer files in test/emulator/integration. Keep assertion checks enabled. Use the full shared manifests only for full identical packages. The independent subset uses its own closure proof.
+- NXVM also needs the coordinated changes in Emulator Control, Session and Product, their dependency checks and tests, plus x86-ibmpc keyboard, command and entry integration. Preserve local application work and recheck RunOS, PC110 and OB300. Session owns input policy.
+- NTCON should consume only the isolated runtime subset. Supply its own broker coordination, logical screen and frame production. Update the mouse protocol adapter and replace WINDOW_ACK matching with source-ordered KVM_EVENT_ACK status. Do not import Session, Monitor or simulated hardware. Neither peer was modified or run.
+
+### Eight-area audit
+
+1. Performance. No new worker, timer, wait queue, frame copy or periodic redraw. P4 eliminated repeated cursor placement using the existing geometry query. The same restart workload at P2/P3/P4/P5/P6/P7/P9 took 25.01/25.59/25.34/24.26/24.55/24.02/24.27 s in successful deliveries. These are regression observations, not an input latency benchmark. Desktop isolation adds 7.24 s on the final run. No controlled pre-S65 idle or throughput measurement.
+2. Complexity. For C/H paths touched since 0360e1d6, a lexical estimate counts one per recognized definition and if, for, while, case, conditional and logical short-circuit operators after removing strings and comments. Production 252 to 275 functions, sum 1235 to 1283. Extracting native pointer translation brought win32_window_proc from intermediate 37 to 28 against initial 30. Test peak 43 to 44, sum 1898 to 1997. Added decisions cover real input, outcome and lifetime cases.
+3. Ownership. Control holds the logical monitor. KVM owns leaf instances and preferences. Session presentation owns binding, status text and coordination. Machine remains unchanged. Removed UI and the STOP admission protocol.
+4. Size. Git diff --no-renames --numstat from 0360e1d6 restricted to C/H. Production 43 paths +1042/-776, tests 33 paths +1196/-826. Net production +266 exceeds the forecast by 21. Lib +104, Emulator +166 (Control +50, KVM +213, Session +430, UI -527), x86-ibmpc -4. Independent ownership, drag handoff, cursor and event contracts cost more than the removed flags and STOP slot saved. No compatibility UI or replacement frame storage.
+5. Dependencies. The real standalone executable used seven archive providers and two header providers. No external peer, Monitor, Machine, CPU or Product dependency. Both current and staged shared manifests verified against file bytes. Linux remains unqualified.
+6. Tests. Reused reader, retirement, admission, modal, mailbox and display fixtures. Moved UI tests to Session, added cooked Control tests and a desktop integration. The staged Git archive matched all 347 entries of eight manifests after normalizing the new consumer to LF. No legacy test was silently skipped.
+7. Efficiency. Isolated candidates were developed concurrently, merged serially and qualified on the shared cached tree. Freeze manifests and stage removed paths before building. Two input-identity rejections and the observed guest command ordering anomaly are recorded above. Normalize only scratch paths for compiler caching.
+8. Symmetry. Both leaves share the same queue, ACK status, source lifetime and held-button vocabulary. Console has cells and native output binding. Window retains capture, damage and modal exit. Both keep policy outside OS translation. Source search for the removed UI path, Window ACK and STOP control found no active implementation references.
+
+## P9 — Qualify the shared frontend and isolate native pointer translation
+
+Full repository scope on the final source tree. Reviewed the native mouse message range, default handling, capture and signed wheel delivery. Source, test, publication, and peer limits are recorded in the final review.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 196, integration: 20 }. configure 1.583 s, build 6.455 s, rebuild 1.944 s, publish 1.263 s, tests 35.59 s. SHA-256 8d0bfde5ebed3ba2992df2198a1ebfb212461183fbee70f0df3b282df3d98f21.
+
 ## Original owner brief
 
 ```text

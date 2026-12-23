@@ -119,7 +119,9 @@ deltas directly; absolute records are mapped from 0..65535 to desktop units and
 differenced, with the first sample establishing a baseline. Repeated absolute
 positions produce no motion. Device, coordinate-space and geometry changes
 reset the baseline. No pointer recentering or edge thresholds are used.
-Legacy messages still supply buttons, but never duplicate motion. Native relative
+Legacy messages supply five buttons and both signed wheel axes, never
+duplicate motion. Pending motion precedes a button or wheel transition.
+Capture loss releases held buttons. Window relative motion carries no cell. Native relative
 motion bypasses system pointer acceleration; absolute input is still limited by
 the positions supplied by its device. Neither path changes system mouse settings.
 Capture acquires process-wide raw mouse registration only when none exists;
