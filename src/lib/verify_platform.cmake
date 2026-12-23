@@ -12,13 +12,19 @@ function(check_platform_owner path local_source code)
     endif()
 
     # Match protocol families even in new platform files and private headers.
-    set(root_only "KVM_WINDOW_CONTENT_|KVM_HOTKEY_|KVM_EVENT_HOTKEY|AUDIO_PCM_STREAM_CONTROL_|LIB_STORAGE_MEDIUM_")
-    list(APPEND root_only "lib_audio_midi_output_|audio_midi_short_pack|audio_midi_sysex_validate")
-    list(APPEND root_only "lib_audio_pcm_stream_[a-z_]+[ \t\r\n]*[(]|audio_pcm_stream_platform_set_gain")
-    list(APPEND root_only "LIB_CONSOLE_EVENT_|lib_console_deliver_event|restore_cooked_request")
-    list(APPEND root_only "lib_console_set_event_sink|kvm_console_worker_(start|join)")
-    list(APPEND root_only "KVM_WINDOW_CONTROL_|KVM_COMPONENT_CONTROL_|KVM_EVENT_WINDOW_ACK|kvm_component_mailboxes_take_control|kvm_window_should_capture")
-    list(APPEND root_only "KVM_CURSOR_|KVM_EVENT_|kvm_component_mailboxes_(take|finish)_frame|pending_mouse_d[xy]|cursor_blink_due|viewport_pending|kvm_window_keep_capture_on_unfocus")
+    set(root_only
+        "KVM_(WINDOW_(CONTENT|CONTROL)|COMPONENT_CONTROL|HOTKEY|CURSOR|EVENT)_"
+        "kvm_component_mailboxes_(take_control|take_frame|finish_frame)"
+        "kvm_window_(should_capture|keep_capture_on_unfocus)|pending_mouse_d[xy]|cursor_blink_due|viewport_pending"
+        "LIB_CONSOLE_EVENT_|lib_console_(deliver_event|set_event_sink)|restore_cooked_request"
+        "kvm_console_worker_(start|join)|LIB_STORAGE_MEDIUM_|lib_storage_medium_"
+        "lib_audio_midi_output_|audio_midi_short_pack|audio_midi_sysex_validate"
+        "AUDIO_PCM_STREAM_CONTROL_|lib_audio_pcm_stream_[a-z_]+[ \t\r\n]*[(]|audio_pcm_stream_platform_set_gain")
+    if(path MATCHES "^audio/midi/")
+        list(APPEND root_only "0[xX][fF]8([uU]?[^a-zA-Z0-9_]|$)|failure([^a-zA-Z0-9_]|$)")
+    elseif(path MATCHES "^audio/pcm/")
+        list(APPEND root_only "gains([^a-zA-Z0-9_]|$)|/[ \t\r\n]*65535")
+    endif()
     list(JOIN root_only "|" policy)
     if(code MATCHES "(^|[^A-Za-z0-9_])(${policy})")
         shared_reject("Service policy in native provider: ${path}: ${CMAKE_MATCH_2}")

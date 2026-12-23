@@ -355,7 +355,7 @@ foreach(host IN ITEMS win32 linux)
     check_layout("")
     file(APPEND "${native}" "lib_audio_pcm_stream_options options;\n")
     check_layout("")
-    foreach(policy IN ITEMS KVM_CURSOR_HOST KVM_EVENT_WINDOW_CLOSE kvm_component_mailboxes_finish_frame pending_mouse_dx cursor_blink_due viewport_pending
+    foreach(policy IN ITEMS kvm_window_keep_capture_on_unfocus KVM_CURSOR_HOST KVM_EVENT_WINDOW_CLOSE kvm_component_mailboxes_finish_frame pending_mouse_dx cursor_blink_due viewport_pending
             KVM_WINDOW_CONTROL_SET_FROZEN KVM_EVENT_WINDOW_ACK kvm_component_mailboxes_take_control kvm_window_should_capture
             lib_console_set_event_sink kvm_console_worker_start
             LIB_CONSOLE_EVENT_REJECTED_LINE lib_console_deliver_event restore_cooked_request
@@ -366,7 +366,19 @@ foreach(host IN ITEMS win32 linux)
         file(WRITE "${native}" "int value = ${policy};\n")
         check_layout("Service policy in native provider")
     endforeach()
+    file(WRITE "${native}" "int value = KVM_WINDOW_CON\\\nTROL_SET_FULLSCREEN;\n")
+    check_layout("Service policy in native provider")
     file(REMOVE "${native}")
+    foreach(service IN ITEMS midi pcm)
+        set(audio "${fixture}/audio/${service}/${host}/policy.c")
+        if(service STREQUAL "midi")
+            file(WRITE "${audio}" "int realtime = bytes[0] >= 0xf8;\n")
+        else()
+            file(WRITE "${audio}" "int sample = value * gain / 65535;\n")
+        endif()
+        check_layout("Service policy in native provider")
+        file(REMOVE "${audio}")
+    endforeach()
 endforeach()
 file(WRITE "${fixture}/base/linux/mixed.c" "lib_win32_handle handle;\n")
 check_layout("Wrong native provider")

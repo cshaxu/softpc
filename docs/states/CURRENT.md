@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T106 remains open. S64 P1–P8 accepted. P9 delivered. P10–P18 admitted for Lib platform ownership. Only the affected Lib providers and their consumers are open for this work.
+T106 remains open. S64 P1–P8 accepted. P9 delivered. P10–P18 delivered for owner acceptance. Shared components are frozen again.
 
 ## M9 T106 S64 Packet
 

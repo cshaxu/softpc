@@ -52,7 +52,8 @@ lib_status kvm_window_destroy(kvm_window *window);
  * report through the existing component failure sink. */
 lib_status kvm_window_set_title(kvm_window *window, const char *title);
 /* FIFO. Freezing releases capture and stops cursor blink. Thawing resumes
- * blink and requests activation once per transition, subject to host policy. */
+ * blink and requests activation once per transition, subject to host policy.
+ * Entering the combined fullscreen and unfrozen state requests capture once. */
 lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen);
 lib_status kvm_window_release_mouse(kvm_window *window);
 /* Compare a copied input identity with this live Window before routing controls. */

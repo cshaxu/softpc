@@ -312,3 +312,28 @@ Lib outward, cached pair, both publications and INI checks passed. { checks: 20,
 Moved frame mailbox ownership, cursor deadlines, scale math, button and motion delivery, close requests, focus loss decisions and the latest viewport to the root. The native allocation begins with the context and its logic state. No side allocation, new thread, virtual dispatch or extra frame copy. Win32 retains synchronous geometry, raw messages, SRW locking, GDI and native mouse operations. Removed the private input adapter permission. The compiler caught a name collision with public asynchronous release. The immediate worker operation now has a distinct private name. Native backends reject logical events, frame consumption and cursor/viewport state. Retained white-box tests plus the full suite.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.806, 'build': 7.638, 'rebuild': 2.23, 'publish': 1.451, 'tests': 32.855}. SHA-256 bcdd14af8c573732378241257efed2f1e618110d8e28951b362e0bc2c526db02.
+
+## P18 — Qualify platform ownership and all capture transitions
+
+Compared with 09eefa45, Win32 C/H went from 4320 to 3884 lines, Linux from 753 to 622. Across Lib, production C/H changed +986/-778 and tests +254/-250. The five affected services below use the same source estimate (function base plus decisions, short-circuit operators and ternaries). Types and Storage are unchanged, Base has only the unchanged provider relocation in C/H.
+
+| Service | C/H lines | Functions | Estimated CC sum | Peak |
+| --- | --- | --- | --- | --- |
+| MIDI | 397 → 429 | 28 → 35 | 135 → 128 | 20 |
+| PCM | 1081 → 1074 | 51 → 50 | 294 → 279 | 19 |
+| Broker | 1194 → 1257 | 55 → 62 | 303 → 309 | 17 |
+| Console leaf | 358 → 352 | 16 → 18 | 67 → 70 | 14 → 13 |
+| Window | 2451 → 2577 | 109 → 126 | 741 → 761 | 30 |
+
+Eight-area review
+
+1. Performance. Preserved native buffer writes, one worker per leaf and event waking. Removed one Console allocation. Qualification measures run time, not guest throughput. No new guest performance claim.
+2. Complexity. The aggregate increases by seven including 32 more function bases. Counted decisions fall by 25. The native message procedure remains the largest function at 30.
+3. Ownership. Added Broker input and a Window worker C/header pair. Kept native handles, screen caches, conversions and native transition ordering local.
+4. Simplicity. Net +208 production lines is the cost of explicit private contracts and separated operations. No fallback paths, duplicated rendering buffers or new public functions.
+5. Dependencies. No outward runtime edges or sibling repository imports. No changes to guest code, emulator policy or XP sources.
+6. Tests. Preserved existing test inventory. Extended the root control fixture for all 16 ordered transitions. Native negatives exercise both OS source paths, continued lines, event ownership and the former MIDI and PCM expressions. A legal options type and inert strings pass.
+7. Execution. Used isolated parallel candidates and serial release ownership. Verified an empty-tree copy of only the eight shared directories with 127/127 tests in 20.55 s. No Linux target configured. Existing Windows-hosted stub checks retained.
+8. Symmetry. Identical owner rules run over both trees. OS-specific capabilities stay behind build selection. The gate inspects C tokens, not general semantic equivalence. Renamed or algebraically rewritten policy still requires review.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.937, 'build': 9.001, 'rebuild': 2.135, 'publish': 1.39, 'tests': 28.601}. SHA-256 cb70a40814015c248b5ceb54fef96746bbd78ebc1cbad119a3a102a4d0db36df.

@@ -28,6 +28,12 @@ Lock/unlock require a live object, same-thread ownership and no recursive
 locking; destroy requires all users to have stopped. Platform implementations
 own the allocation and native lock directly, without an outer pointer wrapper.
 
+Service roots own logical events, state transitions, validation and portable
+algorithms. Native providers own OS resources, ABI conversion and mandatory
+native ordering. The shared layout gate checks both source trees without
+requiring both toolchains. Extend its ownership probes whenever a service
+introduces another control family or native operation.
+
 Cross-component contracts live at the component root and are named
 `*_interface.h`. All component `win32/` and `linux/` implementation files are
 accessible only from that component's corresponding platform implementation,
