@@ -49,6 +49,24 @@ Window and Console are independent leaves, and KVM Session composes them.
 Emulator Machine may use only Types within KVM. Separate the product session
 policy from KVM lifecycle. Verify standalone import at each package boundary.
 
+## Construction contracts
+
+1. Each component defines its public interface and construction options at
+   the boundary it owns.
+2. An authorized outer consumer embeds the inner component's public options
+   directly when composing a larger contract. All dependency rules still apply.
+3. Each layer adds only the fields required for its own responsibilities.
+4. Do not redeclare equivalent fields or translate them one by one across
+   layers. Keep genuine changes of meaning, units or representation at the
+   boundary that interprets the input.
+5. Keep component-specific contracts with their owner. Do not move them to
+   a general Types package merely to share them.
+6. Construction values may pass through several layers. Each mutable runtime
+   value has one authoritative owner. Observe it through the owner's public
+   contract and respect the lifetime of borrowed data.
+7. Let nesting reflect component composition. Preserve meaningful nesting
+   during simplification and reject wrappers that add no responsibility.
+
 ## Peer ownership
 
 Place equivalent responsibilities at the same layer in each provider.

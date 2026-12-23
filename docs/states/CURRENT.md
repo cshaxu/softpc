@@ -2,28 +2,30 @@
 
 ## Current Work
 
-T106 remains open. S64 accepted and closed. S65 P1 accepted. P2–P9 delivered. P10–P15 delivered for shared package migration. P16–P21 delivered. P22–P28 delivered. P29–P35 delivered. P36–P42 delivered. P43–P47 delivered. P48 delivered. P49–P50 delivered. Shared components frozen. S65 awaits owner acceptance.
+Open task awaiting owner: T106.
 
-## M9 T106 S65 Packet
+S65 remains pending acceptance after P50. Restore that status after Td.
+
+## M9 Td S36 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S64 and inserted S65. Owner approved P2–P9 in order, parallel research, coordinator review and full delivery. P10–P15 approved on 30ee8675 with limited shared unfreeze. Owner approved P16–P21 on 2f80747b for this shared boundary change only. P22–P28 approved on a70bb67c with shared changes limited to redundant defenses. P29–P35 approved on f57fa8ca including earlier P34 research and evidence before P32 changes. P36–P42 approved on ee6b49ee with parallel research and coordinator review. Owner approved P43–P47 on 18ef76ed and separate initial fullscreen work with no Lib/KVM changes in the feature commit. Owner approved P48–P50 on 14013b16, KVM Session options first, then shared propagation and product integration. |
-| Objective | Implement one independent KVM front end with full mouse input, reliable acknowledgement, ordered shutdown and separate Monitor ownership. |
-| Non-goals | No Linux enablement, guest changes or peer edits. |
-| Reference Baseline | SoftPC e6645bad, NXVM 874baad07 plus working changes, NTVDM64 91d31121be. |
-| Candidate Proposal | [KVM front end and owner brief](../proposals/kvm-frontend.md) |
-| Files And ABI Surface | Ten shared source/test roots, affected consumers, build, qualification, dependency gates and documentation. Keep default behavior and allow opt-in startup fullscreen. |
-| Applicable Rules | Execution, documentation, architecture, coding, UI and shared ownership. |
-| Verification | Focused contracts, standalone closure, full delivery including both publications, all checks, units and integrations. |
-| Expected Markers | Input semantics, cursor evidence, STOP decision, ACK protocol, ownership graph, cost, regression matrix and peer impact. |
-| Asset Needs | Coordinator owns build/s65*, delivery and test children. Limit 4 GiB and 15 min per run, investigate after two minutes without progress. Preserve configuration and media. |
-| Reporting Requirements | Eight quality dimensions, separate source and test scale, evidence limits and explicit approval boundary. |
-| Stop Conditions | Stop on failed qualification, cross-repository dependency or loss of coverage. |
-| Exit Criteria | Qualify P2–P50, review eight quality dimensions and submit for acceptance. |
-| Original Owner Request | 好，验收通过，收口S64，插入一个新的S65. 给我你的反馈意见，再执行。 Full attached request in the linked proposal. 好，批准S65追加P2至P9，按照你的建议依次实施。公共组件仅限本次整改解冻，采用多agent并行预研，主会话负责复核、验证和合入，严格落实八项质量规范，保持架构统一、代码极简、圈复杂度最低，不降低有效测试覆盖。NXVM和NTVDM64保持只读。自行设定目标持续执行到全部完成，老规矩大五件套。好，接下来，组建新的kvm组件，和lib、emulator平行，构建新的src/kvm, test/kvm两个公共组件，从公共八组件变为公共十组件。lib/kvm-types => kvm/types, lib/kvm-base => kvm/base, lib/kvm-window => kvm/window, lib/kvm-console => kvm/console, emulator/kvm => kvm/session。原 lib/console, lib/console-broker, emulator/control 保持位置不动。通用按键和输入类型应该交回 lib/types。好，按照你的规划来，开始执行，做好组件内外分层严格单向引用，src/test/脚本/门禁对称齐全，按照代码质量8项标准严格执行。准许多agent同时执行加快速度。好，批准S65追加P16至P21，按照你的建议依次实施。采用多agent并行预研，公共组件仅限本次整改解冻，严格落实八项质量规范，平台层只提供操作系统基础能力，业务逻辑统一归属根层，Linux和Win32保持职责对称，Linux暂不新增实现或编译。补齐programmatic门禁，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。好，批准S65追加P22至P28，按照你的建议依次实施。公共组件仅限本次整改解冻，采用多agent并行预研，结合上下游生产契约清理冗余防御性编程，严格落实八项质量规范，不降低有效测试覆盖。P27先隔离实测，确认有收益且不影响正确性后再实施。自行设定目标持续执行到全部完成，老规矩大五件套。好，批准S65追加P29至P35，按照你的建议和修正方案依次实施，提前开展P34门禁预研。公共Lib和KVM仅限本次整改解冻，采用多agent并行执行，主会话负责复核、验证和合入，严格落实八项质量规范，不降低有效测试覆盖。P32先实测确认，P35补充审计其余八个热点。自行设定目标持续执行到全部完成，老规矩大五件套。 |
-| Similar-Issue Sweep | Both input paths, stale bindings, concurrent producers, modal shutdown, shared reader and standalone build dependencies. |
+| Identifier Mode | Governance |
+| Admission And Approval | Owner admitted seven composition rules followed by a read-only review. |
+| Objective | Define construction contract ownership and composition across layers. |
+| Non-goals | No implementation, shared package changes or S65 acceptance. |
+| Reference Baseline | 9675eb67 |
+| Candidate Proposal | [S65 construction scope](../proposals/kvm-frontend.md) |
+| Files And ABI Surface | Architecture rules and governance records only. |
+| Applicable Rules | Execution, documentation and architecture. |
+| Verification | Documentation governance, tracked links and diff checks. |
+| Expected Markers | Seven rules compatible with inward dependencies and eight quality checks. |
+| Asset Needs | None. |
+| Reporting Requirements | Report rule delivery and review findings separately. |
+| Stop Conditions | Preserve source, tests, media and peer repositories. |
+| Exit Criteria | Verify and push the rules, restore S65 pending acceptance, then review. |
+| Original Owner Request | 好，批准准入Td将这七条原则写入架构规范，完成后，按照这个新的架构规则，加上之前八条质量原则，重新审计和思考要改进的地方！范围是 lib, kvm和emulator。 |
+| Similar-Issue Sweep | Trace construction, state and teardown across Lib, KVM and Emulator. |
 
 ## Current Technical Baseline
 
