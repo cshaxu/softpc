@@ -245,3 +245,11 @@ Lib outward, cached pair, both publications and INI checks passed. { checks: 20,
 ## P8 — Publication evidence reconciliation
 
 Verified each recorded SHA-256 against its committed executable and last candidate digest. The initial summary took the first matching log line, which could precede the mandatory timestamp rebuild. Both final published copies match 63b49d60. Documentation only.
+
+## P9 — Capture on entry into unfrozen fullscreen
+
+The Window root owns the transition predicate and the fullscreen overrides for adaptive sizing and retention on focus loss. Two existing flags form one private mode value. The worker compares before and after each successful FIFO control, then uses the native click operation before the next ACK. No additional saved state, polling, frame work, exported API or dependency on guest execution. Console resume and Ctrl+Alt+P converge on the existing unfreeze control in SoftPC and the inspected NXVM source. NXVM was read only and was not run.
+
+The original capture fixture failed on ack.captured after thaw. The extended fixture passes for both scaling policies and both initial freeze states, including freeze release, thaw capture, cursor and clip, manual release with repeated controls, windowed thaw and failed fullscreen entry. Native refusal does not cause retries. Review against 67ea3422 found unchanged file boundaries, 20 Window C/header files (+17 lines, estimated aggregate complexity 736 to 741, peak 30), 12 test files (+10 lines, 772 to 774, peak 38). Private root policies keep the same division of labor for either platform. No Linux implementation added. Reused the existing contract fixture and one full Lib-outward run after the targeted negative and positive checks.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.702, 'build': 7.266, 'rebuild': 2.03, 'publish': 1.373, 'tests': 28.159}. SHA-256 b1ef192849d3c78eda036b8a047b25658192377cff5192dcdab9d5298ce2b15d.

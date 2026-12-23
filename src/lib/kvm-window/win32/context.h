@@ -62,8 +62,7 @@ typedef struct kvm_win32_window_context {
     lib_win32_point sizing_origin;
     lib_win32_get_dpi_for_window_proc get_dpi;
     lib_win32_window_placement windowed;
-    lib_bool fullscreen;
-    lib_bool frozen;
+    kvm_window_mode mode;
     lib_bool cursor_blink_visible;
     lib_win32_dword cursor_blink_due;
     lib_win32_hcursor transparent_cursor;
@@ -72,11 +71,6 @@ typedef struct kvm_win32_window_context {
     lib_bool notified;
     volatile lib_win32_long notification_pending;
 } kvm_win32_window_context;
-
-static inline lib_bool win32_window_adaptive(const kvm_win32_window_context *context)
-{
-    return context->fullscreen || context->component->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE;
-}
 
 static inline lib_bool win32_window_accepting_input(const kvm_win32_window_context *context)
 {

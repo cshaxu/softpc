@@ -73,7 +73,7 @@ lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
         context->geometry.client_height };
     if (context->surface.width == 0u || context->surface.height == 0u ||
         display->right <= 0 || display->bottom <= 0) return LIB_FALSE;
-    if (win32_window_adaptive(context)) {
+    if (kvm_window_adaptive(context->component, context->mode)) {
         lib_i32 width = (lib_i32)context->surface.width;
         lib_i32 height = (lib_i32)context->surface.height;
         if (context->geometry.sizing) {
@@ -171,7 +171,7 @@ void win32_window_advance_cursor_blink(lib_win32_hwnd window,
 
     /* KillTimer does not remove an already queued tick. The frozen/due guards
      * also prevent an old tick from advancing a newly unfrozen phase early. */
-    if (!win32_window_accepting_input(context) || context->frozen ||
+    if (!win32_window_accepting_input(context) || context->mode.frozen ||
         context->frame == LIB_NULL || context->frame->text == LIB_NULL ||
         context->frame->graphics != LIB_NULL ||
         context->frame->text->base.cursor_mode != KVM_CURSOR_HOST ||
@@ -234,7 +234,7 @@ void win32_window_consume_frame(lib_win32_hwnd window,
         context->cursor_blink_visible = LIB_TRUE;
         context->cursor_blink_due = lib_win32_get_tick_count() +
             WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
-        if (!context->frozen && !lib_win32_set_timer(window, WIN32_WINDOW_CURSOR_TIMER,
+        if (!context->mode.frozen && !lib_win32_set_timer(window, WIN32_WINDOW_CURSOR_TIMER,
                 WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS, LIB_NULL)) {
             kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
             goto failed;

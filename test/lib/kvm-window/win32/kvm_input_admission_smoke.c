@@ -86,7 +86,7 @@ static void set_frozen(lib_bool frozen)
     control.payload[0] = frozen;
     lib_test_assert(kvm_component_enqueue_control(&window.base, &control) == LIB_STATUS_OK);
     lib_test_assert(win32_window_consume_mailboxes(LIB_NULL, &context));
-    lib_test_assert(context.frozen == frozen);
+    lib_test_assert(context.mode.frozen == frozen);
 }
 static void frozen_prefix_replay(void)
 {
@@ -230,7 +230,7 @@ int main(void)
     rejected_reset();
     focus_reset();
     initialize();
-    context.frozen = LIB_TRUE;
+    context.mode.frozen = LIB_TRUE;
     lib_test_assert(key(BASE_KEY_CONTROL, 0x1d, 1, 1));
     lib_test_assert(win32_window_emit_normalized(&context, &event));
     lib_test_assert(count == 1 && delivered[0].type == KVM_EVENT_WINDOW_CLOSE);
