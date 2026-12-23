@@ -592,3 +592,91 @@ Repeated Me pause and paused save on P9 and final with simultaneous input and re
 - Provider signatures aligned. Linux remains unsupported, stub checks only on the Windows toolchain. No extra platform path.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.462, 'build': 16.851, 'rebuild': 4.375, 'publish': 2.07, 'tests': 36.949}. SHA-256 7f7dcc4b0666790dfb1f93c2e4411dbd95419bdebb77374360a1cd7d8738b379.
+
+## P14 — WinMe DMA and empty refills
+
+S62追加P14，采用多agent并行调查WinMe的DMA块首样本差异和缓冲见空问题，先隔离实测，确认是否存在性能或功能退化，找到确切原因，给我修复建议，暂不修改生产代码。
+
+Parallel review separated DMA, endpoint and historical timing evidence. Only
+disposable builds. Same SPC486 Release machine and native providers as P13,
+48 MiB, Me 1 GiB overlay. Link either P9 or P13 Audio. Count completions,
+subtract pending tails, compare each accepted sample with the pre-gain input
+of successful native releases and the S45 cold hash. Record QPC at DMA
+writes, count reads, completion, copy, endpoint progress and release. Count
+zero padding only at a noninitial refill within one epoch. No loopback audio.
+
+| Separate runs | P9 changed samples / empty refills | P13 changed samples / empty refills |
+| --- | ---: | ---: |
+| Four pauses after blocks 3, 6, 9 and 12 | 0 / 0 | 0 / 0 |
+| Paused save after block 3, stop and load | 0 / 0 | 0 / 0 |
+| One competing thread on same logical CPU, save | 0 / 0 | 0 / 0 |
+| Three competing threads, four pauses | 54 / 43 | 54 / 21 |
+| Same pressure with count trace | 52 / 43 | 52 / 33 |
+| Same pressure with shadow copy before IRQ | 57 / 54 | 52 / 39 |
+| Inject 26 ms between low water and completion every third block from 6 through 84 | 0 / 27 | 0 / 27 |
+
+One pair per row, 122464 frames and 89 completion requests each. The
+pressure probe limits its own process to one logical CPU. From block four
+each contender spins to the next tick and sleeps 1 ms. Scheduling varies.
+First-write to last-completion ms at normal load were 5828/5828 with pauses
+and 10282/10219 including save and load. No measured P13 regression here.
+A separate artificial polling increment of one produced 90 blocks before
+the stop check and failed the count assertion. A forced 511 gave one empty
+refill and unchanged samples. Neither override is a production fix.
+
+### Mechanism
+
+DspCompleteBlock advances the DMA registers before interrupt delivery.
+AutoInitEoiHook copies only on EOI. Me recycles two 1376-byte halves at
+FD8000 and FD8560. During the first stress pair every one of the 108
+changes was a guest store between completion and copy. 71 were single byte
+stores, 37 the high byte of a straddling word. All were at byte zero and
+matched the next use of that half, including terminal silence. All matched
+the subsequent device submission. In the count-trace pair all 104 changes
+followed completion splitting the low and high count reads, with another
+complete count read before EOI. Splitting is a frequent trigger, not
+required. The shadow pair also had three changes with both reads after IRQ.
+
+Example from the P13 yield trace, block index 6. A 31885 us yield preceded
+port 3 low 08. The controller advanced 23 us after that read. The guest read
+high 0A then BF/0A. FD8000 held 89 hex before IRQ. 120 us later a guest
+byte store at IP 10E9 wrote 85 hex, the sample for block 8. The DSP fetched
+85 at 191 us. Another pattern at IP 10E5 writes a word at FD855F. Capturing
+whole blocks before IRQ read 1973 stale samples on P9 and 816 on P13,
+including unfinished tails. Discard that approach.
+
+### P13 isolation
+
+Skip only the three potential Sleep(0) calls in the large-block branch of
+SbGetDMAPosition. Same probe binary, no change to DMA arithmetic, IRQ
+policy, EOI or Lib. Order reversed for the two pressure cases.
+
+| Case | Original changes / empty / ms | Skip yields changes / empty / ms |
+| --- | ---: | ---: |
+| Normal cold | 0 / 0 / 5532 | 0 / 0 / 5546 |
+| Pressure, four pauses | 67 / 50 / 9266 | 0 / 11 / 6297 |
+| Pressure, paused save | 50 / 31 / 13750 | 0 / 9 / 10625 |
+
+At normal load 1167 yields took 949 us total. Under pressure the pause run
+spent 7775136 us in 479 yields, including 193 above 10 ms. Removing those
+waits removes the observed block corruption in both trials. It does not
+guarantee the host will run the executor promptly.
+
+In the four pressure traces above all 101 empty refills occurred at exact
+block boundaries with zero frames left at the completion decision. Median
+IRQ-to-refill delay was only 101–212 us across the four trials. The native
+endpoint had already drained before the executor signalled completion.
+The nominal 441-frame allowance is 20 ms and can shrink on short tails.
+A late executor can exhaust it without a byte change. Extra observations
+in the shadow trials included mid-block empties. Do not attribute every
+empty refill to the same cause or infer audible duration from a zero alone.
+
+Recommend isolating removal of the large-block polling yields and then
+retiring unused DspVirtualIncx if no other consumer. Preserve small DMA,
+timing policy, count semantics and EOI. Check DOS polling loops, CPU cost,
+dual profiles, Windows boots, short tails, shutdown and host pressure before
+adoption. Separate residual scheduling study if required. No per-guest,
+per-byte or Lib workaround. Source, tests, public ABI, layout, complexity,
+platform contracts and publication unchanged. P13 original incidents lack
+instruction traces. This establishes the reproduced mechanism, not a
+retrospective timestamp for every historical observation.
