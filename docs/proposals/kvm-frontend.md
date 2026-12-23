@@ -90,6 +90,12 @@ Reviewed WM_INPUT, button and wheel handlers and capture loss. Native motion rem
 
 Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 1.428 s, build 14.216 s, rebuild 1.854 s, publish 1.32 s, tests 29.839 s. SHA-256 5f47de6c2cfa8b8018d73db314c5d727c04f9182b5e17894a949160836872d81.
 
+## P4 — Reuse the final Console surface query for cursor placement
+
+Before changing output.c the real output fixture failed cursor_positions==0 at line 407. It passed after comparing host position, with one reposition after external motion. Shape and visibility still update. Checked native cutover, cleanup and cancellation flushes against reader and binding tests. Preserve their old-generation boundary and buffer-origin coordinates. Production +12/-9, tests +14/-4, no extra calls or cache.
+
+Full cached pair, timestamp and both publication checks passed. { checks: 20, unit: 195, integration: 19 }. configure 2.001 s, build 4.261 s, rebuild 2.039 s, publish 1.408 s, tests 28.665 s. SHA-256 0d9fc3a73a9e7e0002b87597abcdac28cf6bee9946bad587deb0da22a82fea0b.
+
 ## Original owner brief
 
 ```text

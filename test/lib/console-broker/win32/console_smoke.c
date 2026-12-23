@@ -399,12 +399,22 @@ static void check_cursor(console_broker_backend *b, lib_console_text_frame *f)
     f->cursor_visible=f->cursor_phase=LIB_TRUE;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
     lib_test_assert(last_cursor.dwSize==12 && last_cursor.bVisible);
+    cursor_positions=0u;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    f->cells_unchanged=LIB_FALSE;
+    f->cells[0].character='C';
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(cursor_positions==0u);
+    f->cells_unchanged=LIB_TRUE;
+    ++native_cursor.X;
+    lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
+    lib_test_assert(cursor_positions==1u && native_cursor.X==f->cursor_column);
     f->cursor_visible=LIB_FALSE;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
     lib_test_assert(!last_cursor.bVisible);
     f->cursor_visible=LIB_TRUE; f->cursor_top=9; f->cursor_bottom=8;
     lib_test_assert(console_broker_backend_write_text_frame_bound(b,b->console,1,f)==0);
-    lib_test_assert(last_cursor.dwSize==100 && last_cursor.bVisible);
+    lib_test_assert(last_cursor.dwSize==100 && last_cursor.bVisible && cursor_positions==1u);
     for (lib_i32 axis=0;axis<2;++axis) {
         lib_u32 before=writes;
         if (axis==0) buffer_size.Y=24;

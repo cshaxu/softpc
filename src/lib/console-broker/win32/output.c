@@ -84,7 +84,7 @@ static lib_status console_broker_apply_display(lib_win32_handle output,
 }
 
 static lib_bool console_broker_ensure_text_surface(console_broker_backend *backend,
-    lib_u32 columns, lib_u32 rows)
+    lib_u32 columns, lib_u32 rows, lib_win32_coord *cursor)
 {
     lib_win32_handle output = backend->output;
     lib_win32_console_screen_buffer_info info;
@@ -114,8 +114,9 @@ static lib_bool console_broker_ensure_text_surface(console_broker_backend *backe
         backend->previous_columns = backend->previous_rows = 0u;
         if (!lib_win32_set_console_screen_buffer_size(output, required)) return LIB_FALSE;
     }
-    return lib_win32_get_console_screen_buffer_info(output, &info) &&
-        info.dwSize.X >= required.X && info.dwSize.Y >= required.Y;
+    if (!lib_win32_get_console_screen_buffer_info(output, &info)) return LIB_FALSE;
+    *cursor = info.dwCursorPosition;
+    return info.dwSize.X >= required.X && info.dwSize.Y >= required.Y;
 }
 
 lib_status console_broker_select_output(console_broker_backend *backend,
@@ -196,7 +197,7 @@ lib_status console_broker_backend_write_bound(void *context,
 }
 
 static lib_status console_broker_prepare_surface_locked(console_broker_backend *backend,
-    const lib_console_text_frame *frame)
+    const lib_console_text_frame *frame, lib_win32_coord *cursor)
 {
     if (lib_memory_compare(frame->palette, backend->previous_palette,
             sizeof(frame->palette)) != 0) {
@@ -224,7 +225,7 @@ static lib_status console_broker_prepare_surface_locked(console_broker_backend *
     }
     /* Palette application can also change native buffer/viewport geometry.
      * Establish the write surface after that operation, never before it. */
-    if (!console_broker_ensure_text_surface(backend, frame->columns, frame->rows))
+    if (!console_broker_ensure_text_surface(backend, frame->columns, frame->rows, cursor))
         return LIB_STATUS_IO_ERROR;
     return LIB_STATUS_OK;
 }
@@ -289,7 +290,7 @@ static lib_status console_broker_write_cells_locked(console_broker_backend *back
 }
 
 static lib_status console_broker_write_cursor_locked(console_broker_backend *backend,
-    const lib_console_text_frame *frame)
+    const lib_console_text_frame *frame, lib_win32_coord current)
 {
     lib_win32_coord position = { 0, 0 };
     lib_win32_console_cursor_info cursor;
@@ -304,7 +305,8 @@ static lib_status console_broker_write_cursor_locked(console_broker_backend *bac
     if (cursor.bVisible) {
         position.X = (lib_win32_short)frame->cursor_column;
         position.Y = (lib_win32_short)frame->cursor_row;
-        if (!lib_win32_set_console_cursor_position(backend->output, position))
+        if ((position.X != current.X || position.Y != current.Y) &&
+            !lib_win32_set_console_cursor_position(backend->output, position))
             return LIB_STATUS_IO_ERROR;
     }
     if (!lib_win32_set_console_cursor_info(backend->output, &cursor))
@@ -315,14 +317,15 @@ static lib_status console_broker_write_cursor_locked(console_broker_backend *bac
 static lib_status console_broker_write_text_frame_locked(console_broker_backend *backend,
     const lib_console_text_frame *frame)
 {
-    lib_status status = console_broker_prepare_surface_locked(backend, frame);
+    lib_win32_coord cursor;
+    lib_status status = console_broker_prepare_surface_locked(backend, frame, &cursor);
     if (status != LIB_STATUS_OK) return status;
     if (!frame->cells_unchanged || backend->previous_columns != frame->columns ||
         backend->previous_rows != frame->rows) {
         status = console_broker_write_cells_locked(backend, frame);
         if (status != LIB_STATUS_OK) return status;
     }
-    status = console_broker_write_cursor_locked(backend, frame);
+    status = console_broker_write_cursor_locked(backend, frame, cursor);
     if (status != LIB_STATUS_OK) return status;
     /* Reuse refers to a fully successful output, including its cursor. */
     backend->previous_columns = frame->columns;
