@@ -54,6 +54,7 @@ void kvm_console_receive_event(void *context,
         input.data.mouse.wheel_x = mouse->wheel_x;
         input.data.mouse.wheel_y = mouse->wheel_y;
         input.data.mouse.buttons = mouse->buttons;
+        input.data.mouse.double_click = mouse->double_click;
         (void)kvm_console_emit_normalized(console, &input);
     }
 }

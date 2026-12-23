@@ -182,7 +182,7 @@ static lib_i32 kvm_window_mouse_clamp(lib_i64 value)
 }
 
 void kvm_window_emit_mouse(kvm_window_state *context,
-    lib_i32 dx, lib_i32 dy, lib_i32 wheel_x, lib_i32 wheel_y)
+    lib_i32 dx, lib_i32 dy, lib_i32 wheel_x, lib_i32 wheel_y, lib_bool double_click)
 {
     kvm_input_event event = { 0 };
 
@@ -191,6 +191,7 @@ void kvm_window_emit_mouse(kvm_window_state *context,
     event.data.mouse.delta_y = dy;
     event.data.mouse.relative = LIB_TRUE;
     event.data.mouse.buttons = context->mouse_buttons;
+    event.data.mouse.double_click = double_click;
     event.data.mouse.wheel_x = wheel_x;
     event.data.mouse.wheel_y = wheel_y;
     (void)kvm_window_emit_normalized(context, &event);
@@ -202,7 +203,7 @@ void kvm_window_flush_mouse(kvm_window_state *context)
     context->mouse_delivery_posted = LIB_FALSE;
     kvm_window_emit_mouse(context,
         kvm_window_mouse_clamp(context->pending_mouse_dx),
-        kvm_window_mouse_clamp(context->pending_mouse_dy), 0, 0);
+        kvm_window_mouse_clamp(context->pending_mouse_dy), 0, 0, LIB_FALSE);
     context->pending_mouse_dx = 0;
     context->pending_mouse_dy = 0;
 }
@@ -221,7 +222,7 @@ static void kvm_window_release_buttons(kvm_window_state *context)
     kvm_window_flush_mouse(context);
     if (!context->mouse_buttons) return;
     context->mouse_buttons = 0;
-    if (kvm_window_running(context)) kvm_window_emit_mouse(context, 0, 0, 0, 0);
+    if (kvm_window_running(context)) kvm_window_emit_mouse(context, 0, 0, 0, 0, LIB_FALSE);
 }
 
 void kvm_window_drop_capture(kvm_window_state *state)
@@ -239,7 +240,7 @@ void kvm_window_lose_focus(kvm_window_state *state)
 }
 
 void kvm_window_button(kvm_window_state *context, lib_bool captured,
-    lib_u32 button, lib_bool pressed)
+    lib_u32 button, lib_bool pressed, lib_bool double_click)
 {
     if (!kvm_window_accepts_content(context)) return;
     /* The first click captures the host mouse. Only release a guest-visible press. */
@@ -251,14 +252,14 @@ void kvm_window_button(kvm_window_state *context, lib_bool captured,
     kvm_window_flush_mouse(context);
     if (pressed) context->mouse_buttons |= button;
     else context->mouse_buttons &= ~button;
-    kvm_window_emit_mouse(context, 0, 0, 0, 0);
+    kvm_window_emit_mouse(context, 0, 0, 0, 0, double_click);
 }
 
 void kvm_window_wheel(kvm_window_state *state, lib_bool captured, lib_i32 x, lib_i32 y)
 {
     if (!captured || !kvm_window_accepts_content(state)) return;
     kvm_window_flush_mouse(state);
-    kvm_window_emit_mouse(state, 0, 0, x, y);
+    kvm_window_emit_mouse(state, 0, 0, x, y, LIB_FALSE);
 }
 
 lib_bool kvm_window_cursor_visible(const kvm_window_state *context)

@@ -1354,21 +1354,31 @@ static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
     c->geometry.client_width = 640;
     c->geometry.client_height = 480;
     /* Buttons retain their legacy route and do not re-read/double motion. */
-    const lib_win32_uint buttons[][3] = {
-        {LIB_WIN32_WM_LBUTTONDOWN, LIB_WIN32_WM_LBUTTONUP, 0},
-        {LIB_WIN32_WM_RBUTTONDOWN, LIB_WIN32_WM_RBUTTONUP, 0},
-        {LIB_WIN32_WM_MBUTTONDOWN, LIB_WIN32_WM_MBUTTONUP, 0},
-        {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, 1u << 16},
-        {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, 2u << 16}
+    const lib_win32_uint buttons[][4] = {
+        {LIB_WIN32_WM_LBUTTONDOWN, LIB_WIN32_WM_LBUTTONUP, LIB_WIN32_WM_LBUTTONDBLCLK, 0},
+        {LIB_WIN32_WM_RBUTTONDOWN, LIB_WIN32_WM_RBUTTONUP, LIB_WIN32_WM_RBUTTONDBLCLK, 0},
+        {LIB_WIN32_WM_MBUTTONDOWN, LIB_WIN32_WM_MBUTTONUP, LIB_WIN32_WM_MBUTTONDBLCLK, 0},
+        {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, LIB_WIN32_WM_XBUTTONDBLCLK, 1u << 16},
+        {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, LIB_WIN32_WM_XBUTTONDBLCLK, 2u << 16}
     };
     for (lib_size i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
         reads_before=raw_reads; before=events;
-        win32_window_proc((lib_win32_hwnd)1, buttons[i][0], buttons[i][2], 0);
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][0], buttons[i][3], 0);
         lib_test_assert(c->logic.mouse_buttons == (1u << i) && last_mouse.data.mouse.buttons == (1u << i));
-        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][2], 0);
-        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][2], 0);
+        lib_test_assert(!last_mouse.data.mouse.double_click);
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][3], 0);
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][3], 0);
         lib_test_assert(!c->logic.mouse_buttons && !last_mouse.data.mouse.buttons);
         lib_test_assert(events==before+2 && raw_reads==reads_before);
+        lib_test_assert(kvm_window_queue_mouse(&c->logic, 1, 0));
+        lib_test_assert(!kvm_window_queue_mouse(&c->logic, 2, 0));
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][2], buttons[i][3], 0);
+        lib_test_assert(events == before + 4 && previous_mouse.data.mouse.delta_x == 3 &&
+            !previous_mouse.data.mouse.buttons && !previous_mouse.data.mouse.double_click);
+        lib_test_assert(last_mouse.data.mouse.buttons == (1u << i) && last_mouse.data.mouse.double_click);
+        win32_window_proc((lib_win32_hwnd)1, buttons[i][1], buttons[i][3], 0);
+        lib_test_assert(events == before + 5 && !last_mouse.data.mouse.buttons &&
+            !last_mouse.data.mouse.double_click && raw_reads == reads_before);
     }
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_MBUTTONDOWN, 0, 0);
     before = events;
@@ -1403,13 +1413,15 @@ static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
     lib_test_assert(!c->mouse.captured);
     lib_test_assert(kvm_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==0);
     window->keep_mouse_capture_on_unfocus = LIB_TRUE;
-    c->logic.mouse_buttons = LIB_MOUSE_BUTTON_LEFT;
+    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_LBUTTONDBLCLK, 0, 0);
+    lib_test_assert(last_mouse.data.mouse.double_click);
+    before = events;
     c->mouse.motion.valid = LIB_TRUE;
     lib_u32 resets = input_resets;
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KILLFOCUS, 0, 0);
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_ACTIVATEAPP, LIB_WIN32_FALSE, 0);
     lib_test_assert(c->mouse.captured && owner == (lib_win32_hwnd)1 && raw_binding.usUsage);
-    lib_test_assert(!c->logic.mouse_buttons && !c->mouse.motion.valid);
+    lib_test_assert(!c->logic.mouse_buttons && !c->mouse.motion.valid && !last_mouse.data.mouse.double_click);
     lib_test_assert(events == before + 1u && input_resets == resets + 2u);
     owner = (lib_win32_hwnd)2;
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_CAPTURECHANGED, 0, (lib_win32_lparam)owner);

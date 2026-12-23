@@ -40,6 +40,7 @@ typedef struct lib_console_raw_mouse {
     lib_i32 wheel_x;
     lib_i32 wheel_y;
     lib_u32 buttons;
+    lib_bool double_click; /* Host-reported second press, never a held state. */
 } lib_console_raw_mouse;
 
 typedef struct lib_console_line {

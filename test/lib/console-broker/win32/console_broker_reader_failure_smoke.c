@@ -127,13 +127,18 @@ int main(void)
         LIB_MOUSE_BUTTON_MIDDLE, LIB_MOUSE_BUTTON_X1, LIB_MOUSE_BUTTON_X2 };
     for (lib_size i = 0; i < sizeof(native_buttons) / sizeof(native_buttons[0]); ++i) {
         mouse.dwButtonState = native_buttons[i];
+        mouse.dwEventFlags = 0u;
         lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
-        lib_test_assert(raw_mouse.buttons == neutral_buttons[i]);
+        lib_test_assert(raw_mouse.buttons == neutral_buttons[i] && !raw_mouse.double_click);
+        if (i == 0u) continue;
+        mouse.dwEventFlags = LIB_WIN32_DOUBLE_CLICK;
+        lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
+        lib_test_assert(raw_mouse.buttons == neutral_buttons[i] && raw_mouse.double_click);
     }
     mouse.dwEventFlags = LIB_WIN32_MOUSE_WHEELED;
     mouse.dwButtonState = (30u << 16) | LIB_WIN32_FROM_LEFT_1ST_BUTTON_PRESSED | LIB_WIN32_FROM_LEFT_3RD_BUTTON_PRESSED;
     lib_test_assert(console_broker_emit_mouse(&backend, &mouse) == LIB_STATUS_OK);
-    lib_test_assert(raw_mouse.wheel_y == 30 && raw_mouse.wheel_x == 0 &&
+    lib_test_assert(!raw_mouse.double_click && raw_mouse.wheel_y == 30 && raw_mouse.wheel_x == 0 &&
         raw_mouse.buttons == (LIB_MOUSE_BUTTON_LEFT | LIB_MOUSE_BUTTON_X1));
     mouse.dwEventFlags = LIB_WIN32_MOUSE_HWHEELED;
     mouse.dwButtonState = (lib_u32)-120 << 16;

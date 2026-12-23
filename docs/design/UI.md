@@ -341,6 +341,9 @@ text refreshes never request focus. Host focus is best effort. The Broker
 transaction completes input takeover independently of desktop focus.
 While that Window exists, Session filters raw VM-Console mouse events at FIFO admission.
 A handoff releases the previous source’s held buttons once.
+Both mouse sources preserve a host double click on the second press.
+The event retains the complete button mask. Motion, wheel and synthetic
+release never inherit the flag. SoftPC consumes ordinary button states.
 Window is the sole guest-mouse surface. Raw Console keyboard, text and hotkey
 events continue normally, and raw Console mouse resumes when Window is gone.
 

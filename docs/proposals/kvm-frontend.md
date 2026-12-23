@@ -1048,3 +1048,38 @@ configure/build/rebuild/publish/tests 2.136/20.646/2.250/1.799/48.738 s,
 08:04:35, SHA-256
 ba60e4d8f49f58cb81db8f4420e7be079d68ced9de56da33559b57105560c724.
 Peers checked statically only. Windows x86 qualification only.
+
+## P66–P68 admission
+
+Baseline eb237ba1. Coordinator reviews and releases each production change.
+P66 covers host double clicks in Console and Window, including all five
+buttons, capture, merging, reset and source retirement. P67 covers resize
+invalidation, latest frame redraw, viewport, cursor, clipping, feedback
+and unbinding. Require focused owner tests, independent Lib/KVM import,
+full cached build, dual release and global regression for each.
+P68 compares A current, B shared eight-byte, C compact font mapping and
+D publisher redesign in isolation only. Inspect three consumer trees,
+four sizes, costs and limits. No peer edits, production text changes or
+new dependency. Keep product semantics and VGA precision.
+
+### P66
+
+Win32 owns class registration and native message decoding. Both event
+contracts use a transient double_click flag. Console reports only the full
+held mask, so a multi-button record cannot identify a specific trigger.
+Window treats each client double-click as a down through the same capture
+and motion-flush path. No added timer, persistent state or guest dispatch.
+Search of mouse.buttons and emit_mouse covered both producers, queued
+motion, resets and Session drag cleanup. Five-button reader and Window
+tests, loss of focus, source reset and actual class registration covered.
+Recompile peer consumers together. IA32 raw record 20 to 24 bytes, Console
+event 1036 and KVM input 80 unchanged. No new allocation or dependency.
+
+Lib/KVM C/H +10/+14 net, tests +5/+13. Function-body lexical decisions
++0/+4 (four message cases), peaks 20/26 unchanged. Test deltas +4/+11,
+peaks 31/35 including assertion conditions. Same owners and fixtures.
+Independent four-directory Windows run 90/90 in 38.57 s. Global 243/243
+(20 checks, 203 unit, 20 integration). Configure/build/rebuild/publish/test
+2.527/57.371/3.668/2.181/61.946 s. Concurrent experiments make this a
+qualification timing only. No input throughput claim. Both releases
+eb7a8df4cec45f7fd84e9e19a093e399f891c7ab624c33c07852c9dbdcca585b.

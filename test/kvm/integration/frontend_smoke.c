@@ -119,6 +119,7 @@ int main(void)
     publish(kvm, &graphics, LIB_TRUE);
     lib_win32_enum_windows(locate, 0);
     lib_test_assert(window && source != select.source_identity);
+    lib_test_assert(lib_win32_get_class_long_w(window, LIB_WIN32_GCL_STYLE) & LIB_WIN32_CS_DBLCLKS);
     kvm_window_viewport viewport;
     lib_test_assert(!kvm_session_take_viewport(kvm, source, &viewport));
     kvm_input_event fullscreen = { .type = KVM_EVENT_HOTKEY, .source_identity = source,

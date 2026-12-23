@@ -43,6 +43,7 @@ static lib_status console_broker_emit_mouse(console_broker_backend *backend,
     lib_console_raw_mouse input;
     input.column = mouse->dwMousePosition.X;
     input.row = mouse->dwMousePosition.Y;
+    input.double_click = mouse->dwEventFlags == LIB_WIN32_DOUBLE_CLICK;
     const lib_i16 wheel = (lib_i16)(mouse->dwButtonState >> 16);
     input.wheel_x = mouse->dwEventFlags == LIB_WIN32_MOUSE_HWHEELED ? wheel : 0;
     input.wheel_y = mouse->dwEventFlags == LIB_WIN32_MOUSE_WHEELED ? wheel : 0;
