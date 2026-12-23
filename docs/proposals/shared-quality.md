@@ -75,3 +75,56 @@ Configure 2.024 s, build 18.336 s, rebuild 2.517 s, publish 1.719 s,
 tests 47.512 s. 20 checks, 153 unit and 19 integration passed including
 39 KVM cases, desktop, native audio and both CPU profiles. No retries.
 Unchanged Lib 51 cases excluded under layered delivery.
+
+## S67 second pass
+
+At 13224c64 repeat the inventory with P7 nested options, P8 Worker
+lifecycle, P9 construction and teardown contracts, P10 test fixtures,
+P11 platform gates and P12 isolated export and full qualification.
+Include every changed caller and the product title check. No peer edits.
+
+### P7-P12 final review
+
+Three parallel owner reviews, one atomic migration and qualification.
+The first pass kept the constructor intact. Splitting the two transient
+arguments from the durable settings now avoids retaining borrowed titles.
+
+- P7. Session embeds Window and Console options. Call Window create with
+  options, title, frozen and output. Use window.component and console for
+  input, window for capture and content policy. Rebuild consumers together.
+  SoftPC changes are confined to Presentation and PC entry outside KVM.
+  Peer search found RunOS controls, MyNES and MyRaidenII composition and
+  NT console frontend initialization. No peer builds or edits.
+- P8. Root prepares title, cursor and notifications and owns capture
+  cleanup and retirement. Native code runs the message pump and destroys
+  OS resources. Startup failure before activation has no retired source.
+  Failed ready signalling after activation retires once (scenario 19).
+- P9. Removed redundant Window admission load. Base checks stopping before
+  matching and delivery checks it again during replay. Keep discard on
+  retirement to release storage before destruction, and on destroy for
+  components joined without a retire callback (including fixture joins).
+  Session requires valid options and output in every caller. Documented
+  the precondition. Public leaves retain explicit invalid input rejection
+  and empty output tests. No second validation of leaf sinks in Session.
+- P10. Split cursor projection from glyph mapping and button ordering from
+  raw movement. Count accepted input at each delivery. Cover both glyph
+  banks for all attributes (512 unique pairs, previously 384). Keep native
+  resource fixtures and processes. No new EXE.
+- P11. Old verifier accepted a native kvm_window_motion declaration.
+  Both provider fixtures now reject that type, retirement and notifier
+  selection. Updated the product title gate to follow portable preparation.
+- P12. Isolated ten roots with test/lib/support, Windows x64 GCC Release,
+  131 unit and 5 integration passed in 34.53 s. Linux stubs only.
+  Repository title gate changed, so run-4086-30507 qualified all owners.
+  Dual cached builds and both publications. Configure 2.413 s, build
+  17.966 s, rebuild 2.898 s, publish 1.931 s, tests 49.604 s.
+  20 checks, 203 unit and 20 integration passed on first full attempt.
+
+Git numstat C/H versus 13224c64 across changed owners. Production 10
+paths +63/-62, tests 12 paths +152/-131. KVM only +58/-57 and +133/-116.
+Same lexical CC method. KVM production 1266 to 1267, peak 26, functions
+266 to 268. Two lifecycle operations replace inline policy. KVM tests
+1540 to 1534, peak 40 to 32. No new frame copies, queues or allocations.
+No workload speedup claimed. Existing public header dependencies remain
+inward. Session now includes both leaf interfaces directly, with no new
+target dependency. The two leaves remain independent.

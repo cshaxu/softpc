@@ -15,7 +15,9 @@ project in test/kvm.
   lifecycle and its logical Console object. Both report copied KVM input only;
   neither makes product decisions.
 - `kvm-session` owns interface selection and desired fullscreen state. It
-  creates and retires leaves on a serialized control thread, binds borrowed
+  embeds stable Window and Console options. Title and frozen state are supplied
+  at each Window creation. It creates and retires leaves on a serialized control
+  thread, binds borrowed
   frame readers and dispatches frontend hotkeys. A caller detaches the
   native broker before destroying the raw Console.
 
@@ -70,7 +72,9 @@ actual host clipping bounds, not an assumed full client rectangle.
   On fault it aborts the drain. At exit it retires native
   input/output, emits exactly one `KVM_EVENT_SOURCE_RETIRED`, and exits.
   Post-start Window failures use that same cleanup path, reporting the fault;
-  creation failure is distinct and does not retire an uncreated source.
+  a failure before native preparation completes emits no retirement.
+  A failure signalling readiness after activation retires the live source
+  even when creation reports failure to its caller.
 
 Unexpected native Console reader errors emit `LIB_CONSOLE_EVENT_IO_FAILURE`.
 Before native activation, after old input quiesces, the broker delivers INPUT_RESET

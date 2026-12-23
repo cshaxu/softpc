@@ -11,8 +11,10 @@ static lib_bool fullscreen, retired;
 static lib_u32 destroyed;
 static lib_u32 window_calls, console_calls;
 
-lib_status kvm_window_create(const kvm_window_options *options, kvm_window **window)
+lib_status kvm_window_create(const kvm_window_options *options,
+    const char *initial_title, lib_bool initial_frozen, kvm_window **window)
 {
+    lib_test_assert(initial_title && !initial_frozen);
     lib_test_assert(options->content_policy == KVM_WINDOW_CONTENT_ADAPTIVE);
     *window = (kvm_window *)&identity;
     ++identity;
@@ -72,7 +74,7 @@ lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source, kvm_window
 
 int main(void)
 {
-    kvm_session_options options = { .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE };
+    kvm_session_options options = { .window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE };
     kvm_input_event select = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TOGGLE_INTERFACE };
     kvm_input_event toggle = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TOGGLE_FULLSCREEN };
     kvm_session *session;

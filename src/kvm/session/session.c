@@ -25,15 +25,8 @@ lib_status kvm_session_create(const kvm_session_options *options, kvm_session **
 
 lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bool frozen)
 {
-    kvm_window_options options = { 0 };
-    lib_status status;
     if (kvm->window != LIB_NULL) return LIB_STATUS_OK;
-    options.component = kvm->options.window_input;
-    options.initial_title = title;
-    options.initial_frozen = frozen;
-    options.keep_mouse_capture_on_unfocus = kvm->options.keep_mouse_capture_on_unfocus;
-    options.content_policy = kvm->options.content_policy;
-    status = kvm_window_create(&options, &kvm->window);
+    lib_status status = kvm_window_create(&kvm->options.window, title, frozen, &kvm->window);
     if (status != LIB_STATUS_OK) return status;
     return kvm->options.full_screen ? kvm_window_set_fullscreen(kvm->window, LIB_TRUE) : LIB_STATUS_OK;
 }
@@ -41,7 +34,7 @@ lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bo
 lib_status kvm_session_create_console(kvm_session *kvm)
 {
     if (kvm->console != LIB_NULL) return LIB_STATUS_OK;
-    return kvm_console_create(&kvm->options.console_input, &kvm->console);
+    return kvm_console_create(&kvm->options.console, &kvm->console);
 }
 
 const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm)

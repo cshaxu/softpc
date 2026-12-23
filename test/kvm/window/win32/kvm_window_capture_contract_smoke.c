@@ -1202,7 +1202,7 @@ static void check_surface_cleanup(void)
             .surface.bitmap = (lib_win32_hbitmap)3, .surface.previous_bitmap = (lib_win32_hgdiobj)4,
             .transparent_cursor = (lib_win32_hcursor)5 };
         lib_u32 bitmaps = deleted_bitmaps, dcs = deleted_dcs;
-        lib_test_assert(win32_window_destroy(&failed, LIB_NULL) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(kvm_window_platform_destroy(&failed.logic) == LIB_STATUS_IO_ERROR);
         lib_test_assert(deleted_dcs == dcs+1u && deleted_cursors == cleanup_fault);
         lib_test_assert(deleted_bitmaps == bitmaps+(cleanup_fault!=1u));
         lib_test_assert((failed.surface.dc != LIB_NULL) == (cleanup_fault==1u));
@@ -1331,28 +1331,8 @@ static void expect_motion(kvm_win32_window_context *c, lib_i32 width, lib_i32 he
     lib_test_assert(dx == expected_x && dy == expected_y);
 }
 
-static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
+static void check_button_and_wheel_order(kvm_win32_window_context *c)
 {
-    lib_i32 dx, dy;
-    /* Legacy coordinates never deliver motion; LIB_WIN32_WM_INPUT is the one entry. */
-    lib_u32 before=events, reads_before=raw_reads;
-    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_MOUSEMOVE,0,lib_win32_make_lparam(32767,32767));
-    lib_test_assert(events==before && raw_reads==reads_before);
-    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_INPUT,0,1);
-    kvm_window_flush_mouse(&c->logic);
-    lib_test_assert(events==before+1 && raw_reads==reads_before+1);
-    c->geometry.client_width = 1280;
-    c->geometry.client_height = 960;
-    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_INPUT, 0, 1);
-    kvm_window_flush_mouse(&c->logic);
-    lib_test_assert(mouse_dx == 2 && mouse_dy == -1);
-    c->logic.component->content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
-    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_INPUT, 0, 1);
-    kvm_window_flush_mouse(&c->logic);
-    lib_test_assert(mouse_dx == 4 && mouse_dy == -2);
-    c->logic.component->content_policy = KVM_WINDOW_CONTENT_SCALE;
-    c->geometry.client_width = 640;
-    c->geometry.client_height = 480;
     /* Buttons retain their legacy route and do not re-read/double motion. */
     const lib_win32_uint buttons[][4] = {
         {LIB_WIN32_WM_LBUTTONDOWN, LIB_WIN32_WM_LBUTTONUP, LIB_WIN32_WM_LBUTTONDBLCLK, 0},
@@ -1362,7 +1342,7 @@ static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
         {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, LIB_WIN32_WM_XBUTTONDBLCLK, 2u << 16}
     };
     for (lib_size i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
-        reads_before=raw_reads; before=events;
+        const lib_u32 reads_before = raw_reads, before = events;
         win32_window_proc((lib_win32_hwnd)1, buttons[i][0], buttons[i][3], 0);
         lib_test_assert(c->logic.mouse_buttons == (1u << i) && last_mouse.data.mouse.buttons == (1u << i));
         lib_test_assert(!last_mouse.data.mouse.double_click);
@@ -1381,7 +1361,7 @@ static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
             !last_mouse.data.mouse.double_click && raw_reads == reads_before);
     }
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_MBUTTONDOWN, 0, 0);
-    before = events;
+    const lib_u32 before = events;
     lib_test_assert(kvm_window_queue_mouse(&c->logic, 3, -1));
     lib_test_assert(!kvm_window_queue_mouse(&c->logic, 4, -2));
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_MOUSEWHEEL, 30u << 16, 0);
@@ -1393,6 +1373,34 @@ static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
     lib_test_assert(last_mouse.data.mouse.wheel_x == -60 && !last_mouse.data.mouse.wheel_y);
     win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_XBUTTONDOWN, 1u << 16, 0);
     lib_test_assert(last_mouse.data.mouse.buttons == (LIB_MOUSE_BUTTON_MIDDLE | LIB_MOUSE_BUTTON_X1));
+}
+
+static void flush_raw_packet(kvm_win32_window_context *c)
+{
+    win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_INPUT, 0, 1);
+    kvm_window_flush_mouse(&c->logic);
+}
+
+static void check_raw_delivery(kvm_window *window, kvm_win32_window_context *c)
+{
+    lib_i32 dx, dy;
+    /* Legacy coordinates never deliver motion; LIB_WIN32_WM_INPUT is the one entry. */
+    lib_u32 before=events, reads_before=raw_reads;
+    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_MOUSEMOVE,0,lib_win32_make_lparam(32767,32767));
+    lib_test_assert(events==before && raw_reads==reads_before);
+    flush_raw_packet(c);
+    lib_test_assert(events==before+1 && raw_reads==reads_before+1);
+    c->geometry.client_width = 1280;
+    c->geometry.client_height = 960;
+    flush_raw_packet(c);
+    lib_test_assert(mouse_dx == 2 && mouse_dy == -1);
+    c->logic.component->content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    flush_raw_packet(c);
+    lib_test_assert(mouse_dx == 4 && mouse_dy == -2);
+    c->logic.component->content_policy = KVM_WINDOW_CONTENT_SCALE;
+    c->geometry.client_width = 640;
+    c->geometry.client_height = 480;
+    check_button_and_wheel_order(c);
     /* Clipping loss is detected on the next raw packet; no later content. */
     clipped.right+=100;
     win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_INPUT,0,1);
@@ -1586,20 +1594,20 @@ static void check_registration_and_clipping(kvm_window *window, kvm_win32_window
 
 int main(int argc, char **argv)
 {
-    kvm_window_options lifetime_options = { .initial_title = "",
+    kvm_window_options lifetime_options = {
         .component = { .input_sink = input, .failure_sink = failure } };
     kvm_window *instance = LIB_NULL;
     if (argc == 2) {
         lifetime_fault = (lib_u32)(argv[1][0] - '0');
         lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
-        (void)kvm_window_create(&lifetime_options, &instance);
+        (void)kvm_window_create(&lifetime_options, "", LIB_FALSE, &instance);
         (void)kvm_window_destroy(instance);
         return 90;
     }
-    lib_test_assert(kvm_window_create(&lifetime_options, &instance) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(kvm_window_create(&lifetime_options, "", LIB_FALSE, &instance) == LIB_STATUS_IO_ERROR);
     lib_test_assert(instance == LIB_NULL && closed_handles == 3u);
     lifetime_fault = 5u;
-    lib_test_assert(kvm_window_create(&lifetime_options, &instance) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&lifetime_options, "", LIB_FALSE, &instance) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_destroy(instance) == LIB_STATUS_IO_ERROR && closed_handles == 6u);
     lifetime_fault = 0u;
     check_sizing_policy();

@@ -265,8 +265,7 @@ void test_delayed_destroy(void)
     notification_attempts = 0u;
     options.component.input_sink = input;
     options.component.failure_sink = failure;
-    options.initial_title = "delayed retirement proof";
-    lib_test_assert(kvm_window_create(&options, &context.window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, "delayed retirement proof", LIB_FALSE, &context.window) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_wait_for_single_object(waiting, LIB_WIN32_INFINITE) ==
         LIB_WIN32_WAIT_OBJECT_0);
     thread = lib_win32_create_thread(LIB_NULL, 0u, delayed_destroy, &context, 0u, LIB_NULL);
@@ -307,20 +306,19 @@ kvm_window *test_window_start(lib_i32 fault, kvm_frame_exchange *exchange)
     notification_attempts=0;
     options.component.input_sink = input;
     options.component.failure_sink = failure;
-    options.initial_title = "retirement proof";
-    options.initial_frozen = scenario == 8 || scenario == 16;
+    const lib_bool frozen = scenario == 8 || scenario == 16;
     options.keep_mouse_capture_on_unfocus = scenario == 0;
     lib_test_assert(kvm_hotkey_registry_register(&options.component.hotkeys,
         &(kvm_hotkey_registration){ 'P',
             LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "toggle", LIB_FALSE }) == LIB_STATUS_OK);
     if (scenario==13 || scenario==15 || scenario==19 || scenario>=22) {
-        lib_test_assert(kvm_window_create(&options, &window)==
+        lib_test_assert(kvm_window_create(&options, "retirement proof", frozen, &window)==
             (scenario==23 ? LIB_STATUS_INVALID_STATE : LIB_STATUS_IO_ERROR) && !window);
         lib_test_assert(!lib_win32_is_window(created) && retired==(scenario==19));
         lib_win32_close_handle(waiting); lib_win32_close_handle(proceed);
         return LIB_NULL;
     }
-    lib_test_assert(kvm_window_create(&options, &window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, "retirement proof", frozen, &window) == LIB_STATUS_OK);
     lib_test_assert(lib_win32_wait_for_single_object(waiting, LIB_WIN32_INFINITE) == LIB_WIN32_WAIT_OBJECT_0);
     lib_test_assert(window->keep_mouse_capture_on_unfocus == options.keep_mouse_capture_on_unfocus);
     return window;

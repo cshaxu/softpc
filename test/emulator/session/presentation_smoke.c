@@ -76,7 +76,7 @@ lib_status kvm_window_request_ack(kvm_window *window)
 lib_status kvm_console_request_ack(kvm_console *console)
 { return console ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT; }
 
-struct kvm_window { kvm_window_options options; };
+struct kvm_window { kvm_window_options options; lib_bool initial_frozen; };
 struct kvm_console { lib_console *object; kvm_console_options options; };
 struct console_broker { lib_console *current; };
 static struct kvm_window window_fake;
@@ -91,10 +91,13 @@ lib_status emulator_control_write(emulator_control *control, const char *text)
     return control_status;
 }
 
-lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out)
+lib_status kvm_window_create(const kvm_window_options *options,
+    const char *initial_title, lib_bool initial_frozen, kvm_window **out)
 {
     kvm_input_event event = { .type = KVM_EVENT_KEY, .source_identity = 17u };
+    lib_test_assert(initial_title != LIB_NULL);
     window_fake.options = *options;
+    window_fake.initial_frozen = initial_frozen;
     lib_test_assert(options->component.hotkeys.entries[0].key == 'W');
     lib_test_assert(options->component.input_sink(options->component.input_context, &event));
     *out = &window_fake;
@@ -355,11 +358,11 @@ int main(void)
         == LIB_STATUS_INVALID_ARGUMENT && ui == LIB_NULL);
     options.running_window_title = "running";
     options.paused_window_title = "paused";
-    options.kvm.window_input.hotkeys.count = options.kvm.console_input.hotkeys.count = 1u;
-    options.kvm.window_input.hotkeys.entries[0].key = 'W';
-    options.kvm.console_input.hotkeys.entries[0].key = 'C';
-    options.kvm.keep_mouse_capture_on_unfocus = LIB_TRUE;
-    options.kvm.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    options.kvm.window.component.hotkeys.count = options.kvm.console.hotkeys.count = 1u;
+    options.kvm.window.component.hotkeys.entries[0].key = 'W';
+    options.kvm.console.hotkeys.entries[0].key = 'C';
+    options.kvm.window.keep_mouse_capture_on_unfocus = LIB_TRUE;
+    options.kvm.window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
     options.graphics_console_status_text = "Window active\n\nHotkeys\n\n";
     lib_test_assert(emulator_presentation_create(&options, LIB_NULL, LIB_NULL, &ui)
         == LIB_STATUS_INVALID_ARGUMENT && ui == LIB_NULL);
@@ -419,7 +422,7 @@ int main(void)
     control_status = LIB_STATUS_OK;
     emulator_presentation_set_run_generation(ui, 11u);
     check_hotkeys(ui);
-    lib_test_assert(!window_fake.options.initial_frozen && unfreezes == 0u);
+    lib_test_assert(!window_fake.initial_frozen && unfreezes == 0u);
     lib_test_assert(window_fake.options.keep_mouse_capture_on_unfocus);
     control_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(kvm_session_handle_hotkey(ui->kvm, &release, &handled) == LIB_STATUS_IO_ERROR && handled);
@@ -435,7 +438,7 @@ int main(void)
     lib_test_assert(emulator_presentation_apply_action(ui, EMULATOR_PRESENTATION_ACTION_CREATE_WINDOW,
         EMULATOR_SESSION_MACHINE_PAUSED) == LIB_STATUS_OK);
     lib_test_assert(fullscreen_requests == 3u && last_fullscreen);
-    lib_test_assert(window_fake.options.initial_frozen && unfreezes == 1u);
+    lib_test_assert(window_fake.initial_frozen && unfreezes == 1u);
     lib_test_assert(window_fake.options.keep_mouse_capture_on_unfocus);
     lib_test_assert(emulator_presentation_set_state(ui, EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(unfreezes == 2u);

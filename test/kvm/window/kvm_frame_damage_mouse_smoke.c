@@ -253,14 +253,16 @@ static void rendering(void)
 static void text_coverage(void)
 {
     static lib_u32 guarded[132u * 8u * 60u * KVM_WINDOW_FONT_HEIGHT + 2u];
-    const lib_u32 columns[] = {1u, 3u, 80u, 80u, 80u, 80u, 132u, 100u};
-    const lib_u32 rows[] = {1u, 2u, 22u, 25u, 43u, 50u, 43u, 60u};
+    static const struct { lib_u32 columns, rows; } grids[] = {
+        {1,1}, {3,2}, {80,22}, {80,25}, {80,43}, {80,50}, {132,43}, {100,60}
+    };
     const lib_u32 sentinel = 0xdeadbeefu;
     lib_bool valid = LIB_FALSE;
     kvm_window_rect changed;
     kvm_window_frame_release(&frame);
-    for (lib_size grid = 0; grid < sizeof(rows)/sizeof(rows[0]); ++grid) {
-        lib_test_assert(kvm_window_frame_prepare_text(&frame, columns[grid], rows[grid], columns[grid]+1u, LIB_TRUE) == LIB_STATUS_OK);
+    for (lib_size grid = 0; grid < sizeof(grids)/sizeof(grids[0]); ++grid) {
+        lib_test_assert(kvm_window_frame_prepare_text(&frame, grids[grid].columns, grids[grid].rows,
+            grids[grid].columns + 1u, LIB_TRUE) == LIB_STATUS_OK);
         frame.data.text->text_palette[1] = 0x123456u;
         frame.data.text->text_palette[2] = 0xabcdefu;
         for (lib_u32 scan = 0; scan < KVM_WINDOW_FONT_HEIGHT; ++scan) {
@@ -271,9 +273,9 @@ static void text_coverage(void)
             frame.data.text->cells[i] = kvm_text_glyph(i % 2u + ((i / 2u) % 2u) * 256u,
                 i % 3u == 0u ? 0x121u : 0x21u);
         for (lib_u32 font_height = 0; font_height <= KVM_WINDOW_FONT_HEIGHT; ++font_height) {
-            lib_u32 width = columns[grid] * 8u;
+            lib_u32 width = grids[grid].columns * 8u;
             lib_u32 cell_height = font_height ? font_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
-            lib_u32 height = rows[grid] * cell_height;
+            lib_u32 height = grids[grid].rows * cell_height;
             lib_size count = (lib_size)width * height;
             frame.data.text->font_height = font_height;
             frame.data.text->underline_row = cell_height - 1u;

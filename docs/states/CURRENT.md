@@ -2,32 +2,33 @@
 
 ## Current Work
 
-T106 open. S66 accepted and closed. S67 delivered, KVM refrozen pending owner acceptance.
+T106 open. S66 accepted and closed. S67 delivered through P12. Shared components refrozen pending acceptance.
 
 ## M9 T106 S67 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S66 and authorized S67 P1 through P6. |
+| Admission And Approval | Owner accepted S66 and authorized S67 P1 through P12. |
 | Objective | Audit and simplify KVM ownership, symmetry, defenses and complexity. |
-| Non-goals | No peer edits, product policy changes, Linux implementation or other shared package edits. |
-| Reference Baseline | SoftPC 8e49b485, NXVM d9c3ad914a and NTVDM64 d062a80445 read only. |
+| Non-goals | No peer edits, product policy changes, Linux implementation or unrelated shared package edits. |
+| Reference Baseline | SoftPC 13224c64, NXVM d9c3ad914a and NTVDM64 d062a80445 read only. |
 | Candidate Proposal | [Shared quality sequence](../proposals/shared-quality.md) |
-| Files And ABI Surface | src/kvm and test/kvm, preserve public contracts. |
+| Files And ABI Surface | KVM construction changes, Emulator and x86-ibmpc consumers, title gate and tests. |
 | Applicable Rules | Execution, architecture, coding, documentation, shared ownership and UI. |
-| Verification | KVM owner tests, boundary checks, full delivery from KVM, both publications and remote verification. |
+| Verification | Ten-root export, KVM owner and boundary checks, full delivery, both publications and remote verification. |
 | Expected Markers | Input isolation, capture, presentation, retirement and ACK preserved. |
 | Asset Needs | Own build/s67 and delivery runs, investigate after two minutes idle. Preserve INIs and media. |
 | Reporting Requirements | Eight quality areas, scope and tests. |
 | Stop Conditions | Unexpected lifecycle, delivery or coverage failure. |
 | Exit Criteria | Verify, push, refreeze and await owner acceptance. |
 | Original Owner Request | 好，验收通过，收口S66，准入T106 S67，按照既定规划采用多agent并行审计和治理KVM，公共KVM仅限本次整改解冻，严格落实八项质量规范，特别注意架构统一性、对称性和防御性编程。自行设定目标持续执行到全部完成，老规矩大五件套。 |
+| Extension Approval | 你自行安排多agent按照建议实施 |
 | Similar-Issue Sweep | Both leaves, Session, shared Base and Types, platform providers and test doubles. |
 
 ## Current Technical Baseline
 
-[S67](../proposals/shared-quality.md) six passes delivered together. Full from KVM 192/192. Both releases SHA-256 f9c5f8a1221de09d257d418347f404af239fd5e515fdccf2760bf1a8cfe5f618.
+[S67](../proposals/shared-quality.md) P7-P12 full 243/243 and isolated export 136/136. Both releases SHA-256 a2a3a91cef0d43c4f5ada5764e441702a94ffdb9ad376dc63768cbf4546e888e.
 
 [S66](../history/M9-T106-S66-lib-quality.md) accepted through P11 (8e49b485), full 243/243.
 

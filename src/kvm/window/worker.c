@@ -23,7 +23,6 @@ lib_bool kvm_window_emit_normalized(void *opaque, const kvm_input_event *event)
 {
     kvm_window_state *context = (kvm_window_state *)opaque;
 
-    if (!kvm_window_running(context)) return LIB_FALSE;
     return kvm_component_emit_to(&context->component->base, event,
         kvm_window_deliver_normalized, context, context->mode.frozen == LIB_FALSE);
 }
@@ -41,9 +40,25 @@ void kvm_window_initialize(kvm_window_state *state, kvm_window *component)
     kvm_window_reset_blink(state);
 }
 
-lib_bool kvm_window_start_cursor(kvm_window_state *state)
+static lib_bool kvm_window_start_cursor(kvm_window_state *state)
 {
     return state->mode.frozen || kvm_window_platform_timer(state, KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS);
+}
+
+lib_status kvm_window_worker_prepare(kvm_window_state *state)
+{
+    if (!kvm_window_platform_title(state, state->component->initial_title) ||
+        !kvm_window_start_cursor(state)) return LIB_STATUS_IO_ERROR;
+    return kvm_component_mailboxes_select_notify(&state->component->base.mailboxes,
+        kvm_window_platform_notify, state);
+}
+
+lib_status kvm_window_worker_finish(kvm_window_state *state)
+{
+    kvm_window_drop_capture(state);
+    lib_status cleanup = kvm_window_platform_destroy(state);
+    kvm_component_retire(&state->component->base, cleanup);
+    return cleanup;
 }
 
 static void kvm_window_capture(kvm_window_state *state)

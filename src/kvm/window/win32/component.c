@@ -136,7 +136,7 @@ lib_bool kvm_window_platform_timer(kvm_window_state *state, lib_u32 interval)
         lib_win32_kill_timer(window, WIN32_WINDOW_CURSOR_TIMER) != 0;
 }
 
-static lib_status win32_window_notify(void *opaque)
+lib_status kvm_window_platform_notify(void *opaque)
 {
     kvm_win32_window_context *context = opaque;
     if (lib_win32_interlocked_exchange(&context->notification_pending, 1))
@@ -372,8 +372,10 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
     return lib_win32_def_window_proc_w(window, message, wparam, lparam);
 }
 
-static lib_status win32_window_destroy(kvm_win32_window_context *context, lib_win32_hwnd window)
+lib_status kvm_window_platform_destroy(kvm_window_state *state)
 {
+    kvm_win32_window_context *context = (kvm_win32_window_context *)state;
+    lib_win32_hwnd window = context->window;
     lib_status status = LIB_STATUS_OK;
     if (window != LIB_NULL && lib_win32_is_window(window) && !lib_win32_destroy_window(window))
         status = LIB_STATUS_IO_ERROR;
@@ -417,11 +419,9 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
     klass.hCursor = LIB_NULL;
     klass.hbrBackground = (lib_win32_hbrush)lib_win32_get_stock_object(LIB_WIN32_BLACK_BRUSH);
     klass.lpszClassName = L"LibKvmWindow";
-    if (lib_win32_register_class_w(&klass) == 0 && lib_win32_get_last_error() != LIB_WIN32_ERROR_CLASS_ALREADY_EXISTS) {
-        state->startup_status = LIB_STATUS_INVALID_STATE;
-        (void)lib_win32_set_event(state->ready);
-        return 0u; /* Creator also observes worker exit. */
-    }
+    state->startup_status = LIB_STATUS_INVALID_STATE;
+    if (lib_win32_register_class_w(&klass) == 0 && lib_win32_get_last_error() != LIB_WIN32_ERROR_CLASS_ALREADY_EXISTS)
+        goto startup_failed;
     {
         union {
             lib_win32_farproc address;
@@ -437,19 +437,14 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
         LIB_WIN32_WS_OVERLAPPEDWINDOW, initial_left, initial_top,
         initial_width, initial_height,
         LIB_NULL, LIB_NULL, klass.hInstance, context);
-    if (window == LIB_NULL) {
-        state->startup_status = LIB_STATUS_INVALID_STATE;
-        (void)lib_win32_set_event(state->ready);
-        return 0u; /* Creator also observes worker exit. */
-    }
-    state->startup_status = LIB_STATUS_IO_ERROR;
-    if (!kvm_window_platform_title(&context->logic, component->initial_title)) goto startup_failed;
+    if (window == LIB_NULL) goto startup_failed;
     context->transparent_cursor = win32_window_create_transparent_cursor();
-    if (context->transparent_cursor == LIB_NULL) goto startup_failed;
-    if (!kvm_window_start_cursor(&context->logic)) goto startup_failed;
-    state->startup_status = kvm_component_mailboxes_select_notify(&component->base.mailboxes,
-        win32_window_notify, context);
-    if (state->startup_status != LIB_STATUS_OK) goto startup_failed;
+    state->startup_status = context->transparent_cursor ?
+        kvm_window_worker_prepare(&context->logic) : LIB_STATUS_IO_ERROR;
+    if (state->startup_status != LIB_STATUS_OK) {
+        (void)kvm_window_platform_destroy(&context->logic);
+        goto startup_failed;
+    }
     lib_win32_send_message_a(window, WIN32_WINDOW_MAILBOX_READY, 0, 0);
     lib_win32_show_window(window, LIB_WIN32_SW_SHOW);
     lib_win32_update_window(window);
@@ -480,13 +475,9 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
         }
     }
     if (!lib_win32_is_window(window)) kvm_component_fail(&component->base, LIB_STATUS_IO_ERROR);
-    kvm_window_drop_capture(&context->logic);
-    lib_status cleanup = win32_window_destroy(context, window);
-    kvm_component_retire(&component->base, cleanup);
-    return (lib_win32_dword)cleanup;
+    return (lib_win32_dword)kvm_window_worker_finish(&context->logic);
 
 startup_failed:
-    (void)win32_window_destroy(context, window);
     (void)lib_win32_set_event(state->ready);
     return 0u; /* Creator observes worker exit and the original startup status. */
 }
