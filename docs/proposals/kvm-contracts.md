@@ -276,3 +276,9 @@ Lib outward, cached pair, both publications and INI checks passed. { checks: 20,
 Portable SHA-256 moved byte-for-byte. Windows keeps CNG. Provider files and signatures are checked for both hosts without compiling Linux. Corrected CMake grouping after the missing-provider probe initially received a signature error. Repeated full qualification after staging the rename for source inventory consistency. No C/H logic, runtime cost, API or dependency change. Types aliases, native Storage conversion, locks and seeks stay local with no duplicate scanning.
 
 Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.886, 'build': 2.295, 'rebuild': 2.164, 'publish': 1.448, 'tests': 27.971}. SHA-256 80f8ba7c85557361b3b3bed5274a6c15bbcd843617228d0554571bb61699d566.
+
+## P12 — Own MIDI ordering and output faults in the portable provider
+
+MIDI short packing, SysEx admission, realtime bypass, capacity ordering, cancellation and first fault policy have one owner. WinMM retains prepared header lifetime and interrupted Reset EOX completion. The common prefix is embedded in one native allocation. No second queue, message traversal, exported change or Linux capability. Public MIDI calls and parsers are forbidden in both backends. Existing root and WinMM fixtures passed in isolation and in the full suite. The private contract increases source size but removes two copies of request validation.
+
+Lib outward, cached pair, both publications and INI checks passed. { checks: 20, unit: 195, integration: 19 } passed. Stage seconds {'configure': 1.939, 'build': 7.075, 'rebuild': 2.214, 'publish': 1.417, 'tests': 29.196}. SHA-256 07257352f7cd50207a7f0032ed578d12b065fc34b9fb531283cccb1b89f3e96b.

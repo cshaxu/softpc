@@ -353,7 +353,8 @@ foreach(host IN ITEMS win32 linux)
     set(native "${fixture}/kvm-window/${host}/policy.h")
     file(WRITE "${native}" "/* KVM_EVENT_HOTKEY */ const char *s = \"KVM_WINDOW_CONTENT_SCALE\";\n")
     check_layout("")
-    foreach(policy IN ITEMS KVM_WINDOW_CONTENT_SCALE KVM_HOTKEY_PAUSE KVM_EVENT_HOTKEY
+    foreach(policy IN ITEMS lib_audio_midi_output_send_short audio_midi_short_pack
+            KVM_WINDOW_CONTENT_SCALE KVM_HOTKEY_PAUSE KVM_EVENT_HOTKEY
             AUDIO_PCM_STREAM_CONTROL_CLEAR LIB_STORAGE_MEDIUM_DIRECT)
         file(WRITE "${native}" "int value = ${policy};\n")
         check_layout("Service policy in native provider")
