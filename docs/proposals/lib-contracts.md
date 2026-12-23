@@ -383,3 +383,156 @@ Owner approved implementation with UI and Machine as peers below Session. Parall
 - Execution. First full 231/232 caught an outward path in the new Lib gate. Moved designation into Emulator's verifier, added a negative case and repeated both independent and full runs. Stable caches retained.
 
 Lib outward, two cached passes and both publications verified. 20 gates, 193 unit and 19 integration passed. Stage seconds {'configure': 2.059, 'build': 3.877, 'rebuild': 2.392, 'publish': 1.447, 'tests': 30.624}. SHA-256 da4d99eb2d06f65d5e92ab2e9c5f63390194e65b0617e557d53144bf3407c352.
+
+## P9 — Lib Audio ownership and accounting design
+
+Owner request — 好，在S62里面追加P，深入设计一下lib/audio
+
+Design only against SoftPC 774b0045. Reviewed the working sources of NXVM
+ef1c9513a and NTVDM64 0834535988 as read-only consumer references. No
+production, build, platform, ABI or test change. Keep the P8 binary.
+
+### Inventory and dependency direction
+
+All ten production C/H files and eight corresponding test C/H files under
+Lib Audio, including headers, provider stubs and the PCM probe. P1 lexical
+complexity counts each named function and its decisions.
+
+| Owner | Source lines / CC | Test lines / CC | Direction |
+| --- | ---: | ---: | --- |
+| PCM | 1088 / 298 | 1149 / 208 | Types and Base. Common stream owns order and one worker per stream. WASAPI owns endpoint resources. |
+| MIDI | 398 / 135 | 339 / 79 | Types. Common code checks messages. WinMM owns native headers and events, with zero Lib MIDI workers. |
+
+Both have a public contract, a private header, neutral code and sibling
+Win32 and Linux providers. The architecture table mentions FM but no such
+Lib source directory exists here. Do not invent a third transport. Keep the
+two leaves independent and UI and Machine as peers. Audio has no Session,
+emulator clock, mixer policy, guest protocol or platform selection branch.
+Linux remains unsupported with matching signatures, no new implementation.
+
+Production references outside Lib, excluding test doubles and declarations:
+
+- SoftPC compat/audio.c owns speaker synthesis, a separate task, capacity
+  checks and cancellation. Its wait is independent of the endpoint worker.
+  compat/sb_pcm.c caches a reusable endpoint and manages gain, notification,
+  pause and clear. nt_sbdsp.c uses accepted minus consumed to schedule DMA.
+  compat/sb_midi.c serializes complete messages, waits on full SysEx slots,
+  cancels waits, saves and restores optional host volume.
+- NXVM MyNES queries capacity before pulling PCM. MyRaidenII and MyPC110
+  handle partial enqueue, wait and cancel independently of machine stop.
+  Preserve the 512-frame submission contract and nonblocking prefix result.
+  No external Lib MIDI production calls found there. No matching Lib Audio
+  consumer found under NTVDM64 src. Do not require reference checkouts.
+- MIDI query_capacity has native, platform and fixture coverage but no
+  external production call in the three source trees. Keep it until an
+  equivalent observation of all four slots exists and API removal is approved.
+
+### Compare designs
+
+| Candidate | Disposition | Evidence or rejection test |
+| --- | --- | --- |
+| A. Current P6 FIFO and two accounting updates | Control | Contiguous borrowing and one wrapped batch already work. Preserve P6 as the comparison build. |
+| B. One PCM accounting transaction and native writable grant | Preferred isolated experiment | Remove redundant indices and the initial repeated padding query without changing guest producers. |
+| C. Direct caller-to-WASAPI or one shared blocking Audio worker | Reject for current contracts | The caller must return without waiting, short tails must drain without further calls, and a blocked speaker or SysEx must not prevent DSP progress or shutdown. A shared scheduler would require independent readiness, cancellation and ordering per output. |
+| D. Caller leases two ring spans | Defer | Changes all three NXVM producers and guest conversion lifetime. Two independent submissions already broke the P6 wrap contract. Only consider a single logical two-span commit with measured whole-chain savings. |
+
+### PCM from first principles
+
+Within an epoch let A be frames copied into Lib, S the prefix accepted by
+the endpoint, and C processed input frames. Preserve 0 <= C <= S <= A and
+A - S <= 4096. Distinguish writable FIFO capacity from device progress.
+One queue, one writer, one draining worker. The producer can append while
+a worker borrows a batch, since S cannot advance until that borrow ends.
+
+    write = A % capacity
+    read = S % capacity
+    queued = A - S
+    writable = capacity - queued
+    endpoint_pending = S - C
+    total_outstanding = A - C
+
+For A=5000, S=4095, C=4000, a 905-frame batch starts at the last slot.
+If interrupted after 17 accepted frames, S becomes 4112 and the next read
+starts at 16. Exactly 888 frames remain in the FIFO. If C stays 4000 the
+guest still has 1000 frames outstanding. A full ring has equal read and
+write positions, distinguished by the difference of totals. Clear resets
+all three totals and advances the epoch together.
+
+Today audio_pcm_stream_submit calls observe_progress, publishes counters
+and notifies under the mutex, then locks again to retire head/count and
+signal space. A callback can wake a reader between them. This is an
+observable ordering opportunity, not a reproduced guest fault. Never derive
+indices while keeping that split. Proposed worker transaction:
+
+1. Under lock choose control or batch, pin the prefix by leaving S unchanged.
+   Keep 1024-frame batch limit and one scratch copy only on wrap. Unlock.
+2. Wait for space and return a fresh writable frame count from the same
+   padding query. Check task cancellation after waking. The sole submitter
+   uses the grant immediately, capped by remaining frames. Invalidate on
+   interruption, clear or endpoint restart. Reacquire before any further
+   chunk. Keep the post-write consumption observation separate. No endpoint
+   call or blocking wait under the stream mutex.
+3. Return the actual released prefix even on interruption or later failure.
+   Lock once. Validate against the borrowed length. Advance S by that prefix,
+   never by requested length. Commit observed C, FIFO space, flush completion
+   and first failure consistently before any external readiness notification.
+   Continue on interruption only after checking control and cancellation.
+   On terminal error preserve cleanup and wake waiters without replay.
+4. Only then retire stored head/count. In a separate variant remove the native
+   duplicate submitted total by returning native padding, including a final
+   stopped observation before reset. Compute C=max(0,S-padding) to exclude
+   priming silence. Preserve monotonicity and native buffer bounds. Never
+   report unplayed audio as completed after a failed observation.
+5. Keep control semantics distinct. Flush waits for S=A. Pause with limit L
+   waits for C>=max(0,A-L), stops output, observes final consumption and
+   returns the exact discarded suffix A-C before epoch reset. Clear preserves
+   activity. Disable flushes and clears. Gain affects future submissions.
+   Caller wait cancellation, worker shutdown and native interruption wake
+   different waiters. Do not collapse them into one sticky flag.
+
+Arithmetic probe in memory, separate from executable qualification. For
+capacity 8 enumerate every start, queue length and prefix. For 4096 enumerate
+every start and lengths 0,1,511,512,513,1023,1024,1025,4095,4096 with unique
+prefixes min(length,k) for k in 0,1,511,1024. For both use S=start plus
+0, 2^32 or 2^64-2*capacity. Compare derived read, tail and remaining count
+against explicit advancement. 1080 and 417792 cases passed. This does not
+exercise native timing, counter overflow rejection or concurrency.
+
+### MIDI and common conventions
+
+Keep ordinary short messages behind prior SysEx and let realtime interleave.
+Retain four stable 4096-byte slots until successful unprepare, even on send
+failure. Test a single reap pass returning free count and first available slot
+instead of rescanning in submit. Finish the whole pass to surface a later
+unprepare failure. No persistent free list. Reset's pre/post scans observe
+different device states. Keep both, interrupted-message termination and
+retryable destruction. Preserve device-wide optional volume separately from
+per-stream PCM gain. Keep short message length validation readable. A table
+is justified only by exhaustive equivalence for all status and data classes.
+
+### Suggested order and acceptance
+
+1. Pin existing producer, cancellation and failure cases in the PCM smoke
+   fixture. Replace synthetic head edits with coherent baseline counters and
+   matching native observations or real fills. Split the CC 50 test main by
+   lifecycle, batch and progress responsibility without losing a fault case.
+2. Compare B accounting alone, then the grant alone, then their combination.
+   Estimate 15–40 fewer production lines and 5–14 fewer CC for accounting,
+   5–15 lines and 2–5 CC for grant reuse. Include both provider contracts
+   and mocks. No extra state, new files or public ABI required.
+3. Independently measure MIDI slot selection. Budget zero to eight fewer
+   lines and zero to two CC. Reject if optional out parameters cost more than
+   the second scan. Combined estimate 20–63 lines and 7–21 CC saved, before
+   test changes. This does not demonstrate a 50% reduction.
+4. Assert exact sample order, partial failure, wrap, concurrent append,
+   full FIFO, epoch and count limits, cancellation between wait and release,
+   pending progress, failed notification, inactive gain and retryable cleanup.
+   Use the existing PCM probe, Win32 doubles and native MIDI suite. Count
+   padding queries, wakeups and lock acquisitions, then alternate Release
+   runs for Win95 and Me startup music, first DMA, pause/save/load, restart
+   and stalled speaker. Check prefixes and completion order, no duplicate
+   tail, no missed interrupt or throughput regression. Require standalone
+   shared-package and Lib-outward full delivery before adoption.
+
+No benchmark or functional fix claimed. Keep current A until each alternative
+passes isolated tests. No product publication for this design record.
