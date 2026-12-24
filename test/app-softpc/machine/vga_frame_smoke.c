@@ -136,6 +136,11 @@ static void verify_pointer_update_pixels(void)
     (*clear_v7ptr)((word)63, (word)47);
     assert(pixels[47u * stride + 63u] == 0x35u);
 
+    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
+    (*paint_v7ptr)(pattern, (word)0xffffu, (word)0);
+    (*paint_v7ptr)(pattern, (word)0, (word)48);
+    assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
+
     /* Rebinding invalidates the saved pointer background. */
     (*paint_v7ptr)(pattern, (word)4, (word)5);
     assert(softpc_standalone_dib_bind(&painter));
@@ -1144,7 +1149,7 @@ static void verify_driver_geometry(softpc_machine *machine)
             /* Idle sampling has no producer work. Real host mutations rearm it. */
             assert(!copy_driver_frame(&driver, frame));
             softpc_standalone_dib_begin_update();
-            assert(softpc_standalone_text_surface_write_cell(0, 0, 0, 'X'));
+            assert(softpc_compat_fill_console_character(NULL, 'X', 1u, (COORD){0, 0}, NULL));
             assert(!copy_driver_frame(&driver, frame));
             softpc_standalone_dib_end_update();
             assert(copy_driver_frame(&driver, frame));
@@ -1158,7 +1163,8 @@ static void verify_driver_geometry(softpc_machine *machine)
             assert(!copy_driver_frame(&driver, frame));
             for (unsigned attribute = 0; attribute < 256u; ++attribute) {
                 softpc_standalone_dib_begin_update();
-                assert(softpc_standalone_text_surface_write_cell(0, 0, 1, (unsigned char)attribute));
+                assert(softpc_compat_fill_console_attribute(NULL, (WORD)attribute, 1u,
+                    (COORD){0, 0}, NULL));
                 softpc_standalone_dib_end_update();
                 assert(copy_driver_frame(&driver, frame));
                 assert((kvm_text_attribute(frame->data.text->cells[0]) >> 8) == ((attribute & 0x77u) == 1u));
@@ -1618,7 +1624,8 @@ static void verify_ega_plane_panning(void)
 static void verify_text_cursor_and_resize(void)
 {
     extern LONG dirty_curs_offs, dirty_curs_x, dirty_curs_y;
-    unsigned long columns, rows;
+    void *cells;
+    unsigned long columns, rows, stride, cell_bytes;
 
     c_setAH(0); c_setAL(3); BIOS[0x42u]();
     host_timer_event(); host_timer_event();
@@ -1637,7 +1644,7 @@ static void verify_text_cursor_and_resize(void)
 
     outb(0x3d4, 9); outb(0x3d5, 3);
     for (int i = 0; i < 10; ++i) host_timer_event();
-    assert(softpc_standalone_text_surface_geometry(&columns, &rows));
+    assert(softpc_standalone_text_surface(&cells, &columns, &rows, &stride, &cell_bytes));
     assert(columns == 80 && rows == 100);
 }
 

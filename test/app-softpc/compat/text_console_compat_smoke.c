@@ -212,6 +212,17 @@ void probe_text_console(void)
     for (index = 0u; index < 132u * 25u; ++index)
         assert(cells[index * cell_bytes] == ' ');
 
+    /* The painter can be smaller than the logical 132-column Console. */
+    assert(softpc_standalone_text_prepare(80u, 25u));
+    cells = expect_surface(80u, 25u, &stride, &cell_bytes);
+    assert(softpc_standalone_text_take_dirty());
+    assert(softpc_compat_fill_console_character(NULL, 'Y', 52u, (COORD){80, 0}, &written));
+    assert(written == 52u && !softpc_standalone_text_take_dirty());
+    assert(softpc_compat_fill_console_character(NULL, 'Z', 54u, (COORD){79, 0}, &written));
+    assert(written == 54u && softpc_standalone_text_take_dirty());
+    for (index = 0u; index < 80u * 25u; ++index)
+        assert(cells[index * cell_bytes] == (index == 79u || index == 80u ? 'Z' : 0));
+
     final_cell.X = 80;
     final_cell.Y = 50;
     assert(softpc_compat_set_console_buffer_size(NULL, final_cell));

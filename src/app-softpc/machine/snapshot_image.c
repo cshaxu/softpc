@@ -82,40 +82,33 @@ lib_status softpc_snapshot_image_write(const softpc_snapshot_image *image,
     lib_status status;
     if (!image_complete(image) || write == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
+    const lib_u32 header[] = { SOFTPC_SNAPSHOT_FORMAT, image->ccpu.sas.memory_bytes };
+    const lib_u32 entry[] = { (lib_u32)image->entry.halted, (lib_u32)image->entry.trap };
     status = softpc_ccpu_archive_write_core(&image->ccpu,
         softpc_snapshot_count_write, &core);
     if (status == LIB_STATUS_OK) status = softpc_device_archive_write(
         image->devices, softpc_snapshot_count_write, &devices);
     if (status == LIB_STATUS_OK) status = softpc_media_archive_write(
         image->media, softpc_snapshot_count_write, &media);
-    if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write,
-        context, SOFTPC_SNAPSHOT_FORMAT);
-    if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write,
-        context, (lib_u32)image->ccpu.sas.memory_bytes);
-    if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u64(write,
-        context, core);
+    if (status == LIB_STATUS_OK) status = write(context, (const lib_u8 *)header, sizeof(header));
+    if (status == LIB_STATUS_OK) status = write(context, (const lib_u8 *)&core, sizeof(core));
     if (status == LIB_STATUS_OK) status = softpc_ccpu_archive_write_core(
         &image->ccpu, write, context);
-    if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u64(write,
-        context, devices);
+    if (status == LIB_STATUS_OK) status = write(context, (const lib_u8 *)&devices, sizeof(devices));
     if (status == LIB_STATUS_OK) status = softpc_device_archive_write(
         image->devices, write, context);
-    if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u64(write,
-        context, media);
+    if (status == LIB_STATUS_OK) status = write(context, (const lib_u8 *)&media, sizeof(media));
     if (status == LIB_STATUS_OK) status = softpc_media_archive_write(
         image->media, write, context);
-    if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write,
-        context, (lib_u32)image->entry.halted);
-    if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write,
-        context, (lib_u32)image->entry.trap);
+    if (status == LIB_STATUS_OK) status = write(context, (const lib_u8 *)entry, sizeof(entry));
     return status;
 }
 
 static lib_status begin_section(softpc_snapshot_section_reader *section)
 {
     if (section->remaining != 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    return softpc_snapshot_stream_read_u64(section->read, section->context,
-        &section->remaining);
+    return section->read(section->context, (lib_u8 *)&section->remaining,
+        sizeof(section->remaining));
 }
 
 lib_status softpc_snapshot_image_read(softpc_snapshot_image *image,
@@ -123,14 +116,14 @@ lib_status softpc_snapshot_image_read(softpc_snapshot_image *image,
 {
     softpc_snapshot_section_reader section = { read, context, 0 };
     softpc_snapshot_image decoded = {0};
-    lib_u32 format, memory_bytes, halted, trap;
+    lib_u32 format, memory_bytes, entry[2];
     lib_status status;
     if (image == NULL || read == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = softpc_snapshot_stream_read_u32(read, context, &format);
+    status = read(context, (lib_u8 *)&format, sizeof(format));
     if (status != LIB_STATUS_OK) return status;
     if (format != SOFTPC_SNAPSHOT_FORMAT) return LIB_STATUS_INVALID_ARGUMENT;
-    status = softpc_snapshot_stream_read_u32(read, context, &memory_bytes);
+    status = read(context, (lib_u8 *)&memory_bytes, sizeof(memory_bytes));
     if (status != LIB_STATUS_OK) return status;
     if (memory_bytes < SOFTPC_MINIMUM_RAM_BYTES) return LIB_STATUS_INVALID_ARGUMENT;
 
@@ -148,15 +141,14 @@ lib_status softpc_snapshot_image_read(softpc_snapshot_image *image,
         &decoded.media, softpc_snapshot_section_read, &section);
     if (status == LIB_STATUS_OK && section.remaining != 0u)
         status = LIB_STATUS_INVALID_ARGUMENT;
-    if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_read_u32(read, context, &halted);
-    if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_read_u32(read, context, &trap);
-    if (status == LIB_STATUS_OK && !softpc_ccpu_entry_valid(halted, trap))
+    if (status == LIB_STATUS_OK) status = read(context, (lib_u8 *)entry, sizeof(entry));
+    if (status == LIB_STATUS_OK && !softpc_ccpu_entry_valid(entry[0], entry[1]))
         status = LIB_STATUS_INVALID_ARGUMENT;
     if (status != LIB_STATUS_OK) {
         softpc_snapshot_image_dispose(&decoded);
         return status;
     }
-    decoded.entry = (softpc_ccpu_entry){ (int)halted, trap };
+    decoded.entry = (softpc_ccpu_entry){ (int)entry[0], entry[1] };
     softpc_snapshot_image_dispose(image);
     *image = decoded;
     return LIB_STATUS_OK;

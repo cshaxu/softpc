@@ -562,8 +562,12 @@ static void verify_snapshot_archive(void)
     assert(decoded.registers.eax == image.ccpu.registers.eax);
     assert(decoded.execution.interrupt_map == image.ccpu.execution.interrupt_map);
     assert(decoded.execution.debug_exception_pending == 1u);
-    assert(decoded.execution.debug_registers[7] ==
-        image.ccpu.execution.debug_registers[7]);
+    assert(lib_memory_compare(decoded.execution.debug_registers, image.ccpu.execution.debug_registers,
+        sizeof(decoded.execution.debug_registers)) == 0);
+    assert(lib_memory_compare(decoded.execution.test_registers, image.ccpu.execution.test_registers,
+        sizeof(decoded.execution.test_registers)) == 0);
+    assert(lib_memory_compare(decoded.tlb.page_address, image.ccpu.tlb.page_address,
+        sizeof(decoded.tlb.page_address)) == 0);
     assert(lib_memory_compare(decoded.tlb.entries, image.ccpu.tlb.entries,
         sizeof(decoded.tlb.entries)) == 0);
     assert(decoded.fpu.control == image.ccpu.fpu.control);

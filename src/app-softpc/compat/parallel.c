@@ -186,6 +186,7 @@ byte value;
     if (lpt->bytes_in_buffer >= lpt->flush_threshold && !flush_buffer(adapter))
         goto busy;
     lpt->inactive_counter = 0;
+    lpt->port_status = 0;
     return TRUE;
 busy:
     lpt->port_status = HOST_LPT_BUSY;
@@ -194,7 +195,9 @@ busy:
 
 BOOL host_print_doc(int adapter)
 {
-    return flush_buffer(adapter);
+    if (!flush_buffer(adapter)) return FALSE;
+    ports.port[adapter].port_status = 0;
+    return TRUE;
 }
 
 void host_reset_print(int adapter)

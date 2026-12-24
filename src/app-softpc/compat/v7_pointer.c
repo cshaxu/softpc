@@ -88,11 +88,10 @@ word y;
     /* Clip once. Pattern coordinates remain relative to the original
        pointer, while saved pixels are relative to the visible rectangle. */
     if (left >= (long)width || top >= (long)height) return;
-    rect->Left = (SHORT)max(0L, left);
-    rect->Top = (SHORT)max(0L, top);
+    rect->Left = (SHORT)left;
+    rect->Top = (SHORT)top;
     rect->Right = (SHORT)(min((long)width, left + (long)SOFTPC_V7_POINTER_WIDTH) - 1);
     rect->Bottom = (SHORT)(min((long)height, top + (long)SOFTPC_V7_POINTER_HEIGHT) - 1);
-    if (rect->Left > rect->Right || rect->Top > rect->Bottom) return;
     pointer.generation = softpc_standalone_dib_generation();
     pixels = (unsigned char *)surface;
     cursor = EGA_planes + pattern;

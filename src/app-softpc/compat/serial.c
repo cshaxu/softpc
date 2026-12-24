@@ -167,8 +167,9 @@ void host_com_write(adapter, value)
 int adapter;
 char value;
 {
-    softpc_device_serial_host_port_state *port = host_com_port(adapter);
+    softpc_device_serial_host_port_state *port;
     if (!host_com_open(adapter)) return;
+    port = &serial.port[adapter];
     if (endpoints[adapter].output != 0) {
         if (lib_storage_file_writer_write(endpoints[adapter].output, &value, 1u) != LIB_STATUS_OK ||
             lib_storage_file_writer_flush(endpoints[adapter].output) != LIB_STATUS_OK) return;

@@ -251,11 +251,73 @@ static unsigned char fdc_read(unsigned char phase)
     return value;
 }
 
-static void sector_command(unsigned char op, unsigned char head, unsigned char end)
+static void sector_command(unsigned char op, unsigned char head, unsigned char start, unsigned char end)
 {
     const unsigned char bytes[] = { op, (unsigned char)(head << 2),
-        0, head, 1, 2, end, 0x1b, 0xff };
+        0, head, start, 2, end, 0x1b, 0xff };
     for (unsigned i = 0; i < sizeof(bytes); ++i) fdc_write(bytes[i]);
+}
+
+static void check_dma_sectors(softpc_machine *machine)
+{
+    unsigned char data[1024];
+
+    /* TC in the middle of a field pads that sector only. */
+    for (unsigned length = 511u; length <= 514u; ++length) {
+        for (unsigned i = 0; i < sizeof(data); ++i)
+            data[i] = i < 512u ? 0x51u : 0xa1u;
+        assert(softpc_machine_write_physical(machine, 0x600u, data, sizeof(data)) ==
+            SOFTPC_MACHINE_OK);
+        program_dma_write(0x600u, (unsigned short)(length - 1u));
+        sector_command(FDC_WRITE_DATA, 0u, 1u, 2u);
+        assert(fdc_read(0u) == 0u);
+        fdc_drain_data_result();
+        program_dma_read_multi();
+        sector_command(FDC_READ_DATA, 0u, 1u, 2u);
+        assert(fdc_read(0u) == 0u);
+        fdc_drain_data_result();
+        assert(softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
+            SOFTPC_MACHINE_OK);
+        for (unsigned i = 0; i < length; ++i)
+            assert(data[i] == (i < 512u ? 0x51u : 0xa1u));
+        for (unsigned i = length; i < (length <= 512u ? 512u : 1024u); ++i)
+            assert(data[i] == 0u);
+    }
+
+    /* The second field belongs to H1/R1 even when EOT shortens the track. */
+    static const unsigned char tracks[][8] = {
+        { 1u,  0, 0, 0, 1, 0, 1, 2 },
+        { 18u, 4, 0, 0, 0, 1, 2, 2 }
+    };
+    for (unsigned i = 0; i < sizeof(tracks) / sizeof(tracks[0]); ++i) {
+        unsigned end = tracks[i][0];
+        program_dma_read_multi();
+        sector_command(FDC_READ_DATA | 0x80u, 0u, end, end);
+        for (unsigned j = 1; j < sizeof(tracks[i]); ++j)
+            assert(fdc_read(0u) == tracks[i][j]);
+        assert(softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
+            SOFTPC_MACHINE_OK);
+        for (unsigned i = 512u; i < sizeof(data); ++i) assert(data[i] == 0x9bu);
+    }
+    data[512] = 0x3cu;
+    assert(softpc_machine_write_physical(machine, 0x600u, data, sizeof(data)) ==
+        SOFTPC_MACHINE_OK);
+    program_dma_write(0x600u, 1023u);
+    sector_command(FDC_WRITE_DATA | 0x80u, 0u, 18u, 18u);
+    assert(fdc_read(0u) == 4u);
+    fdc_drain_data_result();
+    program_dma_read();
+    sector_command(FDC_READ_DATA, 1u, 1u, 1u);
+    assert(fdc_read(0u) == 4u);
+    fdc_drain_data_result();
+    assert(softpc_machine_read_physical(machine, 0x600u, data, 512u) ==
+        SOFTPC_MACHINE_OK && data[0] == 0x3cu);
+
+    program_dma_write(0x600u, 511u);
+    outb(0x0au, 0x06u);
+    sector_command(FDC_WRITE_DATA, 0u, 1u, 1u);
+    assert(fdc_read(0u) == 0x40u);
+    fdc_drain_data_result();
 }
 
 static void check_non_dma_errors(softpc_machine *machine)
@@ -274,10 +336,10 @@ static void check_non_dma_errors(softpc_machine *machine)
     fdc_drain_data_result();
     assert(softpc_machine_set_floppy(machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) ==
         SOFTPC_MACHINE_OK);
-    sector_command(FDC_READ_DATA, 0u, 1u);
+    sector_command(FDC_READ_DATA, 0u, 1u, 1u);
     assert(fdc_read(0u) == 0x40u);
     fdc_drain_data_result();
-    sector_command(FDC_WRITE_DATA, 0u, 1u);
+    sector_command(FDC_WRITE_DATA, 0u, 1u, 1u);
     fdc_write(0x55u);
     assert(fdc_read(0u) == 0x40u);
     fdc_drain_data_result();
@@ -302,7 +364,7 @@ static void check_non_dma(softpc_machine *machine)
         SOFTPC_MACHINE_OK);
     program_dma_write(0x600u, 1023u);
     fdc_write(FDC_SPECIFY); fdc_write(0xdfu); fdc_write(3u);
-    sector_command(FDC_WRITE_DATA, 0u, 2u);
+    sector_command(FDC_WRITE_DATA, 0u, 1u, 2u);
     for (unsigned i = 0; i < sizeof(data); ++i) {
         assert(ica_intack(&hook) == 14);
         outb(0x20u, 0x66u);
@@ -317,7 +379,7 @@ static void check_non_dma(softpc_machine *machine)
     assert(fdc_read(0u) == 0u);
     fdc_drain_data_result();
     program_dma_read_multi();
-    sector_command(FDC_READ_DATA, 0u, 2u);
+    sector_command(FDC_READ_DATA, 0u, 1u, 2u);
     for (unsigned i = 0; i < sizeof(data); ++i) {
         assert(ica_intack(&hook) == 14);
         outb(0x20u, 0x66u);
@@ -335,19 +397,19 @@ static void check_non_dma(softpc_machine *machine)
     for (unsigned i = 0; i < sizeof(data); ++i) assert(data[i] == 0x33u);
 
     outb(0x21u, mask);
-    sector_command(FDC_WRITE_DATA | 0x80u, 0u, 1u);
+    sector_command(FDC_WRITE_DATA | 0x80u, 0u, 1u, 1u);
     for (unsigned i = 0; i < sizeof(data); ++i)
         fdc_write(i < 512u ? (unsigned char)i : 0x9bu);
     assert(fdc_read(0u) == 0u);
     fdc_drain_data_result();
-    sector_command(FDC_READ_DATA | 0x80u, 0u, 1u);
+    sector_command(FDC_READ_DATA | 0x80u, 0u, 1u, 1u);
     for (unsigned i = 0; i < sizeof(data); ++i)
         assert(fdc_read(FDC_NDMA) == (i < 512u ? (unsigned char)i : 0x9bu));
     assert(fdc_read(0u) == 0u);
     fdc_drain_data_result();
     /* The untouched channel must still transfer both sectors in DMA mode. */
     fdc_write(FDC_SPECIFY); fdc_write(0xdfu); fdc_write(2u);
-    sector_command(FDC_READ_DATA, 0u, 2u);
+    sector_command(FDC_READ_DATA, 0u, 1u, 2u);
     assert(fdc_read(0u) == 0u);
     fdc_drain_data_result();
     assert(softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
@@ -355,7 +417,7 @@ static void check_non_dma(softpc_machine *machine)
     for (unsigned i = 0; i < sizeof(data); ++i)
         assert(data[i] == (unsigned char)(i + i / 512u));
     program_dma_read();
-    sector_command(FDC_READ_DATA, 1u, 1u);
+    sector_command(FDC_READ_DATA, 1u, 1u, 1u);
     assert(fdc_read(0u) == 4u);
     fdc_drain_data_result();
     assert(softpc_machine_read_physical(machine, 0x600u, data, 512u) ==
@@ -476,13 +538,16 @@ int main(void)
        no replacement floppy controller participates. */
     assert(softpc_machine_write_physical(machine, 0x700u, format_ids,
         sizeof(format_ids)) == SOFTPC_MACHINE_OK);
-    program_dma_write(0x700u, (unsigned short)(sizeof(format_ids) - 1u));
     put_c3_cmd(format_command, FDC_FORMAT_TRACK);
     put_c3_drive(format_command, 0u);
     put_c3_head(format_command, 0u);
     put_c3_N(format_command, 2u);
     put_c3_SC(format_command, 1u);
     put_c3_filler(format_command, 0xe5u);
+    program_dma_write(0x700u, 2u);
+    assert(gfi_fdc_command(format_command, format_result) == SUCCESS);
+    assert(get_r1_ST1_no_data(format_result) != 0u);
+    program_dma_write(0x700u, 3u);
     for (unsigned n = 0u; n <= 255u; ++n) {
         if (n == 2u) continue;
         put_c3_N(format_command, n);
@@ -528,6 +593,7 @@ int main(void)
         SOFTPC_MACHINE_OK);
     assert(byte == 0xe5u);
     check_non_dma(machine);
+    check_dma_sectors(machine);
     check_non_dma_errors(machine);
     softpc_machine_destroy(machine);
     /* Detaching the raw-image port must restore the original gfi_mpty

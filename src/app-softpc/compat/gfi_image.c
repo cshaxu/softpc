@@ -22,8 +22,6 @@
  * the original GFI function table.
  */
 
-#define SOFTPC_GFI_SECTOR_BYTES 512u
-
 typedef struct {
     lib_storage_medium *medium;
     char path[SOFTPC_MEDIA_ARCHIVE_PATH_MAX];
@@ -46,7 +44,7 @@ static unsigned softpc_gfi_geometry(lib_size bytes, softpc_gfi_image_drive *driv
 {
     drive->cylinders = 80u;
     drive->heads = 2u;
-    switch (bytes / SOFTPC_GFI_SECTOR_BYTES) {
+    switch (bytes / SOFTPC_DISK_SECTOR_BYTES) {
     case 720: drive->cylinders = 40u; drive->sectors = 9u; return GFI_DRIVE_TYPE_360;
     case 1440: drive->sectors = 9u; return GFI_DRIVE_TYPE_720;
     case 2400: drive->sectors = 15u; return GFI_DRIVE_TYPE_12;
@@ -59,7 +57,7 @@ static unsigned long sector_offset(const softpc_gfi_image_drive *drive,
     unsigned cylinder, unsigned head, unsigned sector)
 {
     return ((cylinder * drive->heads + head) * drive->sectors + sector - 1u) *
-        SOFTPC_GFI_SECTOR_BYTES;
+        SOFTPC_DISK_SECTOR_BYTES;
 }
 
 static void softpc_gfi_result(FDC_RESULT_BLOCK *result, UTINY drive,
@@ -80,79 +78,77 @@ static void softpc_gfi_result(FDC_RESULT_BLOCK *result, UTINY drive,
     put_r0_N(result, (half_word)size);
 }
 
-/* Directly preserve nt_rflop.c::update_chrn() at the raw-image boundary.
-   FLA owns the command/result phases, but the GFI server owns the CHRN which
-   it returns after a multi-sector DMA transfer. */
-static void softpc_gfi_update_chrn(unsigned int *cylinder, unsigned int *head,
-    unsigned int *sector, unsigned int multi_track, unsigned int eot,
-    unsigned int sector_count)
+/* dma_request returns FALSE on normal TC and TRUE on a masked channel.
+   Only a memory-to-device transfer supplies bytes for writes and format. */
+static unsigned int softpc_gfi_dma_bytes(int writing)
 {
-    unsigned int new_sector = *sector + sector_count - 1u;
+    const DMA_CNTRL *dma = &dmaGetAdaptor()->controller[dma_physical_controller(DMA_DISKETTE_CHANNEL)];
+    const unsigned int channel = dma_physical_channel(DMA_DISKETTE_CHANNEL);
+    const unsigned int mode = dma->mode[channel].bits.transfer_type;
+    sys_addr address;
+    word count;
 
-    if (new_sector > eot && multi_track != 0u) {
-        *head = 1u;
-        new_sector >>= 1u;
+    if (dma->command.bits.controller_disable || (dma->mask & (1u << channel)))
+        return 0;
+    if (writing ? mode != DMA_READ_TRANSFER :
+        mode != DMA_WRITE_TRANSFER && mode != DMA_VERIFY_TRANSFER)
+        return 0;
+    dma_enquire(DMA_DISKETTE_CHANNEL, &address, &count);
+    return (unsigned int)count + 1u;
+}
+
+/* Advance the same CHRN used for the next access and the result phase.
+   FLA consumes one sector at a time in non-DMA mode. */
+static void softpc_gfi_update_chrn(unsigned int *cylinder, unsigned int *head,
+    unsigned int *sector, unsigned int multi_track, unsigned int eot)
+{
+    if (*sector != eot) {
+        ++*sector;
+        return;
     }
-    *sector = new_sector == eot ? 1u : new_sector + 1u;
-    if (multi_track != 0u && new_sector == eot) {
-        if (*head == 1u) ++*cylinder;
-        *head ^= 1u;
-    } else if (new_sector == eot) {
-        ++*cylinder;
-    }
+    *sector = 1u;
+    if (multi_track) *head ^= 1u;
+    if (!multi_track || *head == 0u) ++*cylinder;
 }
 
 static int softpc_gfi_transfer(softpc_gfi_image_drive *drive,
-    FDC_CMD_BLOCK *command, int writing, unsigned int *result_cylinder,
-    unsigned int *result_head, unsigned int *result_sector)
+    FDC_CMD_BLOCK *command, int writing, unsigned int *cylinder,
+    unsigned int *head, unsigned int *sector)
 {
-    sys_addr ignored_address;
-    word dma_count;
-    unsigned int cylinder = get_c0_cyl(command);
-    unsigned int head = get_c0_hd(command);
-    unsigned int sector = get_c0_sector(command);
-    unsigned int size_code = get_c0_N(command);
-    const unsigned int sector_bytes = SOFTPC_GFI_SECTOR_BYTES;
-    unsigned int count;
-    unsigned int index;
-    char buffer[SOFTPC_GFI_SECTOR_BYTES];
+    const unsigned int sector_bytes = SOFTPC_DISK_SECTOR_BYTES;
+    const unsigned int eot = get_c0_EOT(command);
+    unsigned int remaining;
+    char buffer[SOFTPC_DISK_SECTOR_BYTES];
 
-    /* A raw .img medium is an IBM 512-byte sector stream.  Unlike a
-       controller image, it has no per-sector size metadata, so accepting a
-       different N here would misaddress the file. */
-    if (size_code != 2u) return 0;
-    if (drive->medium == NULL ||
-        cylinder >= drive->cylinders || head >= drive->heads ||
-        sector == 0u) return 0;
-    if (fla_ndma) count = 1u;
-    else {
-        dma_enquire(DMA_DISKETTE_CHANNEL, &ignored_address, &dma_count);
-        count = ((unsigned int)dma_count + 1u + sector_bytes - 1u) / sector_bytes;
-    }
-    for (index = 0u; index < count; ++index) {
-        unsigned int current_sector = sector + index;
+    /* Raw images have fixed 512-byte sectors. */
+    if (get_c0_N(command) != 2u || drive->medium == NULL ||
+        *cylinder >= drive->cylinders || *head >= drive->heads ||
+        *sector == 0u || (writing && drive->mode == LIB_STORAGE_MEDIUM_READONLY))
+        return 0;
+    remaining = fla_ndma ? sector_bytes : softpc_gfi_dma_bytes(writing);
+    if (!remaining) return 0;
+    while (remaining) {
+        unsigned int bytes = remaining < sector_bytes ? remaining : sector_bytes;
         unsigned long offset;
-        if (current_sector > drive->sectors) return 0;
-        offset = sector_offset(drive, cylinder, head, current_sector);
+        if (*cylinder != get_c0_cyl(command) || *sector > drive->sectors) return 0;
+        offset = sector_offset(drive, *cylinder, *head, *sector);
         if (writing) {
-            if (drive->mode == LIB_STORAGE_MEDIUM_READONLY) return 0;
-            if (fla_ndma) fla_ndma_req_rd(buffer, (int)sector_bytes);
-            else (void)dma_request(DMA_DISKETTE_CHANNEL, buffer, (word)sector_bytes);
+            if (fla_ndma) fla_ndma_req_rd(buffer, (int)bytes);
+            else (void)dma_request(DMA_DISKETTE_CHANNEL, buffer, (word)bytes);
+            /* TC within a data field pads its remainder with zeros. */
+            if (bytes < sector_bytes) lib_memory_set(buffer + bytes, 0, sector_bytes - bytes);
             if (lib_storage_medium_write_at(drive->medium, offset, buffer,
                     sector_bytes) != LIB_STATUS_OK) return 0;
         } else {
             if (lib_storage_medium_read_at(drive->medium, offset, sector_bytes,
                     buffer) != LIB_STATUS_OK) return 0;
-            if (fla_ndma) fla_ndma_req_wt(buffer, (int)sector_bytes);
-            else (void)dma_request(DMA_DISKETTE_CHANNEL, buffer, (word)sector_bytes);
+            if (fla_ndma) fla_ndma_req_wt(buffer, (int)bytes);
+            else (void)dma_request(DMA_DISKETTE_CHANNEL, buffer, (word)bytes);
         }
+        remaining -= bytes;
+        softpc_gfi_update_chrn(cylinder, head, sector, get_c0_MT(command), eot);
     }
-    drive->cylinder = cylinder;
-    *result_cylinder = cylinder;
-    *result_head = head;
-    *result_sector = sector;
-    softpc_gfi_update_chrn(result_cylinder, result_head, result_sector,
-        get_c0_MT(command), get_c0_EOT(command), count);
+    drive->cylinder = get_c0_cyl(command);
     return 1;
 }
 
@@ -165,18 +161,18 @@ static int softpc_gfi_format(softpc_gfi_image_drive *drive,
 {
     unsigned int cylinder = drive->cylinder;
     unsigned int head = get_c3_head(command);
-    const unsigned int sector_bytes = SOFTPC_GFI_SECTOR_BYTES;
+    const unsigned int sector_bytes = SOFTPC_DISK_SECTOR_BYTES;
     unsigned int count = get_c3_SC(command);
     unsigned int index;
     char id[4];
-    char filler[SOFTPC_GFI_SECTOR_BYTES];
+    char filler[SOFTPC_DISK_SECTOR_BYTES];
 
     if (drive->medium == NULL ||
         drive->mode == LIB_STORAGE_MEDIUM_READONLY || get_c3_N(command) != 2u)
         return 0;
     if (count == 0u ||
         count > drive->sectors || cylinder >= drive->cylinders ||
-        head >= drive->heads)
+        head >= drive->heads || softpc_gfi_dma_bytes(TRUE) < count * sizeof(id))
         return 0;
     lib_memory_set(filler, get_c3_filler(command), sector_bytes);
     for (index = 0u; index < count; ++index) {
@@ -307,7 +303,7 @@ lib_status softpc_floppy_media_install(unsigned slot, const char *path,
     if (slot != 0u) return path == NULL ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
     if (path != NULL) {
         lib_size bytes = lib_storage_medium_byte_count(*replacement);
-        if (bytes == 0u || bytes > LONG_MAX || bytes % SOFTPC_GFI_SECTOR_BYTES)
+        if (!softpc_floppy_size_supported(bytes))
             return LIB_STATUS_INVALID_ARGUMENT;
         type = softpc_gfi_geometry(bytes, &next);
         next.mode = mode;

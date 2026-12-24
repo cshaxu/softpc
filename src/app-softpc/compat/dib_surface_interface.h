@@ -38,13 +38,13 @@ int softpc_standalone_dib_body_ready(void);
 int softpc_standalone_text_surface(const void **cells_out,
     unsigned long *columns_out, unsigned long *rows_out,
     unsigned long *stride_out, unsigned long *cell_bytes_out);
-int softpc_standalone_text_surface_geometry(unsigned long *columns_out,
-    unsigned long *rows_out);
 /* Executor-owned readiness; original host update completion is the authority. */
 void softpc_standalone_text_damage(void);
 int softpc_standalone_text_take_dirty(void);
-int softpc_standalone_text_surface_write_cell(unsigned long column,
-    unsigned long row, unsigned long byte_offset, unsigned char value);
+/* Console validates the logical range and selects character or attribute. */
+int softpc_standalone_text_surface_fill(unsigned long column, unsigned long row,
+    unsigned long columns, unsigned long count, unsigned long byte_offset,
+    unsigned char value);
 void softpc_standalone_dib_set_palette_entries(const PALETTEENTRY *entries,
     int count);
 int softpc_standalone_dib_take_dirty(long *left, long *top, long *right,

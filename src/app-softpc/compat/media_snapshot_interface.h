@@ -12,6 +12,19 @@ typedef struct softpc_media_view {
 } softpc_media_view;
 
 enum { SOFTPC_MEDIA_ARCHIVE_PATH_MAX = 1024u };
+#define SOFTPC_DISK_SECTOR_BYTES 512u
+
+/* Apply the same address limits at decode and attach, before narrowing. */
+static inline lib_bool softpc_floppy_size_supported(lib_u64 bytes)
+{
+    return bytes != 0u && bytes <= LONG_MAX && bytes % SOFTPC_DISK_SECTOR_BYTES == 0u;
+}
+
+static inline lib_bool softpc_hdd_size_supported(lib_u64 bytes)
+{
+    /* The final sector of a 2-GiB disk starts at a signed 32-bit offset. */
+    return bytes >= SOFTPC_DISK_SECTOR_BYTES && bytes <= (lib_u64)INT_MAX + 1u;
+}
 
 void softpc_floppy_media_view(unsigned slot, softpc_media_view *view);
 void softpc_hdd_media_view(unsigned slot, softpc_media_view *view);

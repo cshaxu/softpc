@@ -68,17 +68,28 @@ int main(void)
     write_count = 0u;
 
     assert(!host_print_byte(0, 0xa5u));
+    assert(host_lpt_status(0) == HOST_LPT_BUSY);
     assert(write_count == 1u && lpt->bytes_in_buffer == 20);
     assert(lpt->buffer[0] == (byte)(HIGH_WATER - 20));
 
     write_limit = HIGH_WATER;
     assert(host_print_byte(0, 0xa5u));
+    assert(host_lpt_status(0) == 0);
     assert(write_count == 1u && lpt->bytes_in_buffer == 21);
     for (index = 0; index < 20; ++index)
         assert(lpt->buffer[index] == (byte)(HIGH_WATER - 20 + index));
     assert(lpt->buffer[20] == 0xa5u);
     assert(host_print_doc(0));
     assert(write_count == 2u && lpt->bytes_in_buffer == 0);
+
+    /* Failing as the final byte reaches the threshold leaves just the tail. */
+    lpt->bytes_in_buffer = HIGH_WATER - 1;
+    write_limit = HIGH_WATER - 1u;
+    assert(!host_print_byte(0, 0x5au));
+    assert(host_lpt_status(0) == HOST_LPT_BUSY);
+    assert(lpt->bytes_in_buffer == 1 && lpt->buffer[0] == 0x5au);
+    assert(host_print_doc(0));
+    assert(host_lpt_status(0) == 0 && lpt->bytes_in_buffer == 0);
 
     lpt->bytes_in_buffer = 1;
     write_limit = 1u;

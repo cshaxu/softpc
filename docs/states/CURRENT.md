@@ -2,32 +2,32 @@
 
 ## Current Work
 
-T106 open. S73 accepted and closed at 3d0dc4ef. S74 P1 audit only. All shared packages frozen.
+T106 open. S73 accepted and closed at 3d0dc4ef. S74 P2-P8 verified, waiting for owner acceptance. All shared packages frozen.
 
 ## M9 T106 S74 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S73 and admitted S74 for parallel review. |
+| Admission And Approval | Owner accepted S73 and admitted S74 for parallel review. P2-P8 approved in order, with isolated evidence required for P7. |
 | Objective | Review Compat by producer, consumer, ABI and the eight quality areas. |
-| Non-goals | No implementation, package changes, publication, peer edits or S75 work. |
-| Reference Baseline | SoftPC 3d0dc4ef. |
+| Non-goals | No XP or template changes, restructuring, shared package edits, peer edits or S75 work. |
+| Reference Baseline | SoftPC 974ef943. |
 | Candidate Proposal | [Compat review](../proposals/compat-review.md) |
-| Files And ABI Surface | All app-softpc/compat production and test files, caller contracts, build and boundary checks. Task documentation only. |
+| Files And ABI Surface | All app-softpc/compat production and test files, caller contracts, build and boundary checks. Include required Machine consumers and task records. |
 | Applicable Rules | Execution, architecture, coding, documentation and design including UI. |
-| Verification | Review contracts and existing Release tests, document checks and limits. No full delivery. |
+| Verification | Review contracts and existing Release tests, document checks and limits. Large delivery from app-softpc with dual publication. |
 | Expected Markers | File ledger, complexity, prioritized findings with owner and verification. |
 | Asset Needs | No media changes. Disposable observations under build/s74 only. |
 | Reporting Requirements | Distinguish observed issues, static risks and simplification opportunities. |
-| Stop Conditions | Stop before modifying implementation, tests or build scripts. |
-| Exit Criteria | Present audit for owner decision. |
-| Original Owner Request | 好，验收通过，收口S73，准入T106 S74，按照既定规划采用多agent并行审计app-softpc/compat，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 |
+| Stop Conditions | Reject unmeasured optimization, mirror growth or lost coverage. |
+| Exit Criteria | P2-P4 DMA and LPT, P5 archive, P6 simplification, P7 measured candidates, P8 recheck and delivery for acceptance. |
+| Original Owner Request | 好，验收通过，收口S73，准入T106 S74，按照既定规划采用多agent并行审计app-softpc/compat，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。好，批准S74追加P2至P8，按照你的建议依次实施。保持现有文件结构、代码主体结构和风格不变，原位修复bug、删除无用、合并精简，XP镜像diff零增长。采用多agent并行执行，严格落实八项质量规范，不降低有效测试覆盖。P7先隔离实测，确认有收益且不影响正确性后再实施，老规矩大五件套。 |
 | Similar-Issue Sweep | CPU and device ABI, storage, audio, video, state, ownership, caller and test symmetry. |
 
 ## Current Technical Baseline
 
-S74 P1 [findings](../proposals/compat-review.md#p1-findings-and-reproduction) await owner decision. Focused Release 44/44. Separate probes reproduced DMA write and track-selection errors and persistent LPT busy status. Documentation only.
+S74 [P2-P8 verification](../proposals/compat-review.md#p2-p8-verification) completed after P1 approval. Full from app-softpc passed 107/107 with dual publication. XP mirror and templates unchanged.
 
 S73 [P2-P7 verification](../history/M9-T106-S73-pc-product-review.md#p2-p7-corrections-and-verification). Full from Emulator run-9877-14479 passed 153/153. Both releases match and INIs preserved.
 

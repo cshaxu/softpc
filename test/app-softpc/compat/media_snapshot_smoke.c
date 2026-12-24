@@ -187,6 +187,17 @@ static void check_mode_pairs(const char *path, const char *second_path)
     }
 }
 
+static void check_slot_size(unsigned index, lib_u64 size, lib_status expected)
+{
+    /* Stop after the size. Only a valid geometry may try to read the digest. */
+    bytes_stream stream = {0};
+    media_slot slot = {0};
+    lib_u32 header[] = {1u, LIB_STORAGE_MEDIUM_READONLY};
+    assert(write_bytes(&stream, (const lib_u8 *)header, sizeof(header)) == LIB_STATUS_OK);
+    assert(write_bytes(&stream, (const lib_u8 *)&size, sizeof(size)) == LIB_STATUS_OK);
+    assert(read_slot(&slot, index, read_bytes, &stream) == expected);
+}
+
 int main(void)
 {
     const char *path = "media-snapshot-base.img";
@@ -197,6 +208,11 @@ int main(void)
     lib_u8 base[8704]={0}, data[8704];
     FILE *file;
     unsigned slot;
+    check_slot_size(0, 0x7ffffe00u, LIB_STATUS_IO_ERROR);
+    check_slot_size(0, 0x80000000u, LIB_STATUS_INVALID_ARGUMENT);
+    check_slot_size(2, 0x80000000u, LIB_STATUS_IO_ERROR);
+    check_slot_size(2, 0x80000001u, LIB_STATUS_INVALID_ARGUMENT);
+    check_slot_size(2, (lib_u64)1u << 32, LIB_STATUS_INVALID_ARGUMENT);
     check_base_tail(path);
     const char *paths[] = {path, second_path, third_path};
     for (unsigned i = 0; i < sizeof(paths) / sizeof(paths[0]); ++i) {

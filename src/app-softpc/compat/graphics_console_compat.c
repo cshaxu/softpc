@@ -20,9 +20,7 @@ static LONG softpc_compat_cursor_row;
 static DWORD softpc_compat_cursor_size = 20u;
 static int softpc_compat_cursor_position_valid;
 static int softpc_compat_cursor_visible = 1;
-/* This is the original renderer's logical Console buffer, not the 80x50
-   shared text surface copied by nt_cga.  Mode transitions resize this buffer
-   before repainting it. */
+/* Logical Console dimensions may change before the painter is rebound. */
 static COORD softpc_compat_console_size = { 80, 25 };
 static SMALL_RECT softpc_compat_console_window = { 0, 0, 79, 24 };
 
@@ -151,9 +149,6 @@ static BOOL softpc_compat_fill_console_cell(HANDLE output, unsigned char value,
     unsigned long rows;
     unsigned long actual;
     unsigned long start;
-    unsigned long index;
-    unsigned long surface_columns;
-    unsigned long surface_rows;
 
     UNUSED(output);
     if (written != NULL) *written = 0u;
@@ -161,21 +156,11 @@ static BOOL softpc_compat_fill_console_cell(HANDLE output, unsigned char value,
         (unsigned)coordinate.Y >= (unsigned)softpc_compat_console_size.Y) return FALSE;
     columns = (unsigned long)softpc_compat_console_size.X;
     rows = (unsigned long)softpc_compat_console_size.Y;
-    if (!softpc_standalone_text_surface_geometry(&surface_columns, &surface_rows))
-        return FALSE;
     start = (unsigned long)coordinate.Y * columns + (unsigned long)coordinate.X;
     actual = (unsigned long)count;
     if (actual > columns * rows - start) actual = columns * rows - start;
-    for (index = 0u; index < actual; ++index) {
-        unsigned long cell = start + index;
-        unsigned long column = cell % columns;
-        unsigned long row = cell / columns;
-
-        /* A temporary original Console extent can differ from the selected
-           painter. Only their visible intersection belongs to this surface. */
-        if (column < surface_columns && row < surface_rows)
-            softpc_standalone_text_surface_write_cell(column, row, attribute, value);
-    }
+    if (!softpc_standalone_text_surface_fill(coordinate.X, coordinate.Y,
+            columns, actual, attribute, value)) return FALSE;
     if (written != NULL) *written = (DWORD)actual;
     return TRUE;
 }

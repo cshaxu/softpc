@@ -61,6 +61,6 @@ int vm_keyboard_inject_machine_event(softpc_machine *machine,
     if ((event->data.key.flags & LIB_KEY_FLAG_EXTENDED) != 0u)
         copy.dwControlKeyState |= ENHANCED_KEY;
     key_number = KeyMsgToKeyCode(&copy);
-    return key_number != 0u && softpc_machine_key_number(machine, key_number,
+    return softpc_machine_key_number(machine, key_number,
         (lib_u8)!copy.bKeyDown) == SOFTPC_MACHINE_OK;
 }

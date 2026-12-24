@@ -82,3 +82,33 @@ P2 short DMA and format validation. P3 track/head and CHRN consistency. P4 LPT r
 | test | sb_midi_smoke.c | 194 | 19 | 45 | 5 |
 | test | sb_pcm_smoke.c | 236 | 13 | 49 | 13 |
 | test | text_console_compat_smoke.c | 242 | 7 | 27 | 10 |
+
+## P2-P8 verification
+
+Owner approved in-place corrections after P1. The ledger above records the pre-change audit.
+
+- P2/P3. DMA channel 2 floppy transfers now check controller enable, channel mask, direction and remaining byte count before transfer. DMA return alone cannot distinguish a successful terminal count from failure. Keep VERIFY reads, non-DMA FLA ownership and four bytes per format ID. At terminal count within a write field, pad the remaining bytes with zeros per the [NEC 765 data sheet, page 13](https://www.bitsavers.org/components/nec/_dataSheets/uPD765_Data_Sheet_Dec78.pdf#page=13). A single CHRN advance drives both subsequent offsets and result fields. No implicit seek across cylinders. The old port test candidate failed the tail check. Permanent FDC coverage includes 511 through 514 bytes, masked DMA, short format, EOT 1 and 18, head changes, media bytes and result registers.
+- P4. After a failed LPT write the baseline still reported busy on the second status read following a successful byte. Clear busy on acceptance. Exercise failure injection, ACK, recovery, IRQ7 and output PABC without replay.
+- P5. Share media length rules across open and restore. Preserve the archive envelope and short-read ordering through the public stream callbacks. A three-stub comparison matched all 43 envelope bytes. This is separate from real checkpoint regression. Replace constant array counts with actual extents (32/32/32/512 bytes) and retire the two unused stream helpers. Keep empty media view initialization for absent slots.
+- P6. Use the existing key decoder rejection, open serial before indexing and retain the direct scan-code boundary. Unsigned V7 coordinates cannot be negative. Test out-of-range coordinates without changing the upper bound.
+- P7. Isolated optimized x86 probes preceded integration. Twelve logical/painter geometries, seven lengths including zero and maximum, both lanes and missing storage checked against the old path. Read SOFTPC_DIB_TRACE at surface initialization. Runtime environment edits take effect at reinitialization. Palette tracing remains independent.
+
+| Timed operation | Baseline ms | Candidate ms | Median ms |
+| --- | --- | --- | --- |
+| 12k paired fills 80x25 | 185.07 160.36 183.89 165.52 171.91 | 30.50 28.55 27.90 28.48 27.99 | 171.91 to 28.48 |
+| 12k paired fills 132x25 | 297.60 296.83 300.34 276.73 289.85 | 50.97 47.64 53.74 49.74 56.65 | 296.83 to 50.97 |
+| 250k damage calls with tracing off | 1427.12 1475.50 1445.35 1428.55 1505.09 | 2.00 2.12 1.98 2.10 2.33 | 1445.35 to 2.10 |
+| 30k serial bytes | 367 363 372 | 2 2 3 | Rejected |
+
+A concurrent reader saw the first serial byte before close on all baseline runs and EOF on all unflushed runs. Keep immediate flush. These are local operation timings only.
+
+### P8 quality and delivery
+
+1. Performance evidence and rejected alternative above. No guest throughput claim.
+2. Same P1 lexical measure for Compat production 312 to 311 functions, CC 1138 to 1137, peak 20. Compat tests 145 to 146 functions, CC 463 to 471, peak 21. The transfer loop remains a hotspot.
+3. Retain all file and component boundaries. The FDC owns sector sequencing and the printer owns its status.
+4. Compat production 6384 to 6356 lines. Across 15 production files including Machine +144/-180. Seven test files +148/-17.
+5. Machine no longer depends on private stream helpers. No shared component or XP mirror/template changes against 974ef943.
+6. Extend existing Compat fixtures and Machine port, checkpoint and VGA tests. No new target or removed test.
+7. First build exposed a fixture pointer qualifier mismatch with XP headers. Match the existing fixture type and rerun full from app-softpc. Run-15526-29766 configure/build/rebuild/publish/test seconds 1.748/8.902/2.373/1.915/24.592. All 20 checks, 72 units and 15 integrations passed. Unchanged inner layers excluded per policy.
+8. One CHRN transition, symmetric snapshot widths and bounded character/attribute row operations. Both releases passed stale-product rejection and INI preservation. EXE SHA-256 7e83eee80423fcd0527a72771167f61a990b41a8886afaa60ebaecb2c7e88040.

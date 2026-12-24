@@ -250,11 +250,11 @@ static lib_status snapshot_write_execution(const softpc_ccpu_execution_state *st
     softpc_snapshot_bytes_write write, void *context)
 {
     lib_status status;
-    status = softpc_snapshot_stream_write_u32_array(write, context,
-        state->debug_registers, SOFTPC_CCPU_DEBUG_REGISTER_COUNT);
+    status = softpc_snapshot_stream_write_bytes(write, context,
+        (const lib_u8 *)state->debug_registers, sizeof(state->debug_registers));
     if (status != LIB_STATUS_OK) return status;
-    status = softpc_snapshot_stream_write_u32_array(write, context,
-        state->test_registers, SOFTPC_CCPU_TEST_REGISTER_COUNT);
+    status = softpc_snapshot_stream_write_bytes(write, context,
+        (const lib_u8 *)state->test_registers, sizeof(state->test_registers));
     if (status != LIB_STATUS_OK) return status;
     SNAPSHOT_WRITE(state->interrupt_map);
     SNAPSHOT_WRITE(state->debug_exception_pending);
@@ -265,11 +265,11 @@ static lib_status snapshot_read_execution(softpc_ccpu_execution_state *state,
     softpc_snapshot_bytes_read read, void *context)
 {
     lib_status status;
-    status = softpc_snapshot_stream_read_u32_array(read, context,
-        state->debug_registers, SOFTPC_CCPU_DEBUG_REGISTER_COUNT);
+    status = softpc_snapshot_stream_read_bytes(read, context,
+        (lib_u8 *)state->debug_registers, sizeof(state->debug_registers));
     if (status != LIB_STATUS_OK) return status;
-    status = softpc_snapshot_stream_read_u32_array(read, context,
-        state->test_registers, SOFTPC_CCPU_TEST_REGISTER_COUNT);
+    status = softpc_snapshot_stream_read_bytes(read, context,
+        (lib_u8 *)state->test_registers, sizeof(state->test_registers));
     if (status != LIB_STATUS_OK) return status;
     SNAPSHOT_READ(state->interrupt_map);
     SNAPSHOT_READ(state->debug_exception_pending);
@@ -287,11 +287,11 @@ static lib_status snapshot_write_tlb(const softpc_ccpu_tlb_state *state,
             SNAPSHOT_WRITE(item->linear_page); SNAPSHOT_WRITE(item->physical_page);
             SNAPSHOT_WRITE(item->mode); SNAPSHOT_WRITE(item->valid); SNAPSHOT_WRITE(item->dirty);
         }
-    status = softpc_snapshot_stream_write_u32_array(write, context,
-        state->next_set, SOFTPC_CCPU_TLB_ENTRY_COUNT);
+    status = softpc_snapshot_stream_write_bytes(write, context,
+        (const lib_u8 *)state->next_set, sizeof(state->next_set));
     if (status != LIB_STATUS_OK) return status;
-    return softpc_snapshot_stream_write_u32_array(write, context,
-        state->page_address, SOFTPC_CCPU_FAST_TLB_ADDRESS_COUNT);
+    return softpc_snapshot_stream_write_bytes(write, context,
+        (const lib_u8 *)state->page_address, sizeof(state->page_address));
 }
 
 static lib_status snapshot_read_tlb(softpc_ccpu_tlb_state *state,
@@ -310,8 +310,8 @@ static lib_status snapshot_read_tlb(softpc_ccpu_tlb_state *state,
         if (state->next_set[entry] >= SOFTPC_CCPU_TLB_SET_COUNT)
             return LIB_STATUS_INVALID_ARGUMENT;
     }
-    return softpc_snapshot_stream_read_u32_array(read, context,
-        state->page_address, SOFTPC_CCPU_FAST_TLB_ADDRESS_COUNT);
+    return softpc_snapshot_stream_read_bytes(read, context,
+        (lib_u8 *)state->page_address, sizeof(state->page_address));
 }
 
 static lib_status snapshot_write_fpu(const softpc_ccpu_fpu_state *state,

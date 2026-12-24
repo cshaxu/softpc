@@ -32,6 +32,7 @@ static struct {
     unsigned long width, height, painter_stride, painter_bits_per_pixel;
     unsigned long generation, palette_updates;
     int ready;
+    int trace;
     dib_damage pending, published;
 } dib;
 
@@ -167,6 +168,8 @@ int softpc_standalone_dib_init(void)
     dib.info = lib_allocate_zero(1u, sizeof(BITMAPINFOHEADER) +
         SOFTPC_DIB_COLOURS * sizeof(RGBQUAD));
     if (dib.info == NULL) return 0;
+    /* Trace selection follows this process-lifetime surface. */
+    dib.trace = getenv("SOFTPC_DIB_TRACE") != NULL;
     softpc_standalone_dib_set_default_geometry();
     /* The frontend owns dib.info for its whole lifetime.  Do not
        publish it through the historical console buffer: nt_graph owns and
@@ -244,7 +247,7 @@ int softpc_standalone_dib_bind(PBITMAPINFO painter_info)
        request, whose dirty total forces all selected graphics update loops
        to reconstruct their whole screen, including split/wrapped surfaces. */
     host_mark_screen_refresh();
-    if (getenv("SOFTPC_DIB_TRACE") != NULL) {
+    if (dib.trace) {
         fprintf(stderr, "softpc dib bind %dx%dx%d\n", width, height,
             bits_per_pixel);
         fflush(stderr);
@@ -329,7 +332,7 @@ BOOL softpc_standalone_dib_damage(const SMALL_RECT *rect, BOOL body)
             getVideodirty_total() >= 1000000L)
             dib.pending.flags |= DIB_BODY_REFRESH;
     }
-    if (getenv("SOFTPC_DIB_TRACE") != NULL) {
+    if (dib.trace) {
         fprintf(stderr, "softpc dib dirty %d,%d-%d,%d\n", (int)rect->Left,
             (int)rect->Top, (int)rect->Right, (int)rect->Bottom);
         fflush(stderr);
@@ -374,26 +377,29 @@ int softpc_standalone_text_take_dirty(void)
     return 1;
 }
 
-int softpc_standalone_text_surface_geometry(unsigned long *columns_out,
-    unsigned long *rows_out)
+int softpc_standalone_text_surface_fill(unsigned long column, unsigned long row,
+    unsigned long columns, unsigned long count, unsigned long byte_offset,
+    unsigned char value)
 {
     if (textBuffer == NULL) return 0;
-    *columns_out = softpc_text_columns;
-    *rows_out = softpc_text_rows;
+    /* Console and painter extents can differ during a mode change. Advance
+       by logical rows, writing only their intersection with the painter. */
+    while (count && row < softpc_text_rows) {
+        unsigned long span = min(count, columns - column);
+        unsigned long end = min(column + span, softpc_text_columns);
+        if (column < end) {
+            unsigned long cell = row * softpc_text_columns + column;
+            for (; column < end; ++column, ++cell)
+                textBuffer[cell * SOFTPC_TEXT_CELL_BYTES + byte_offset] = value;
+            softpc_text_dirty = 1;
+        }
+        count -= span;
+        column = 0;
+        ++row;
+    }
     return 1;
 }
 
-int softpc_standalone_text_surface_write_cell(unsigned long column,
-    unsigned long row, unsigned long byte_offset, unsigned char value)
-{
-    if (textBuffer == NULL || column >= softpc_text_columns ||
-        row >= softpc_text_rows || byte_offset >= SOFTPC_TEXT_CELL_BYTES)
-        return 0;
-    textBuffer[((lib_size)row * softpc_text_columns + column) *
-        SOFTPC_TEXT_CELL_BYTES + byte_offset] = value;
-    softpc_text_dirty = 1;
-    return 1;
-}
 void softpc_standalone_dib_set_palette_entries(const PALETTEENTRY *entries,
     int count)
 {

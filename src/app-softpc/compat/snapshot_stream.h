@@ -30,11 +30,5 @@ lib_status softpc_snapshot_stream_read_u32(softpc_snapshot_bytes_read read,
     void *context, lib_u32 *out_value);
 lib_status softpc_snapshot_stream_read_u64(softpc_snapshot_bytes_read read,
     void *context, lib_u64 *out_value);
-lib_status softpc_snapshot_stream_write_u32_array(
-    softpc_snapshot_bytes_write write, void *context, const lib_u32 *values,
-    lib_size count);
-lib_status softpc_snapshot_stream_read_u32_array(
-    softpc_snapshot_bytes_read read, void *context, lib_u32 *values,
-    lib_size count);
 
 #endif

@@ -45,7 +45,22 @@ int main(void)
     host_lpt_close_all();
     saved.port[0].bytes_in_buffer = 1;
     saved.port[0].buffer[0] = 'B';
+    saved.port[0].port_status = HOST_LPT_BUSY;
     assert(softpc_device_snapshot_restore_parallel_host(&saved));
+    /* A successful strobe after a short write must release BUSY and raise IRQ7. */
+    outb(0x21u, 0xffu);
+    outb(0x20u, 0x0au);
+    inb(0x20u, &status);
+    assert(!(status & 0x80u));
+    outb(LPT1_PORT_START + 2u, 0x1cu);
+    outb(LPT1_PORT_START, 'C');
+    outb(LPT1_PORT_START + 2u, 0x1du);
+    inb(LPT1_PORT_START + 1u, &status);
+    assert((status & 0xc0u) == 0x40u);
+    inb(LPT1_PORT_START + 1u, &status);
+    assert((status & 0xc0u) == 0x80u);
+    inb(0x20u, &status);
+    assert(status & 0x80u);
     assert(host_print_doc(0));
     {
         FILE *file = _wfopen(native_path, L"rb");
@@ -53,6 +68,7 @@ int main(void)
         assert(fgetc(file) == 'P');
         assert(fgetc(file) == 0x41);
         assert(fgetc(file) == 'B');
+        assert(fgetc(file) == 'C');
         assert(fgetc(file) == EOF);
         assert(fclose(file) == 0);
     }

@@ -192,8 +192,9 @@ static lib_status read_slot(media_slot *slot, unsigned index,
     if (status != LIB_STATUS_OK) return status;
     status = softpc_snapshot_stream_read_u64(read, context, &slot->size);
     if (status != LIB_STATUS_OK) return status;
-    if (slot->mode > LIB_STORAGE_MEDIUM_OVERLAY || slot->size < 512 ||
-        slot->size > LIB_SIZE_MAX || (index < 2 && slot->size % 512 != 0))
+    if (slot->mode > LIB_STORAGE_MEDIUM_OVERLAY ||
+        !(index < 2 ? softpc_floppy_size_supported(slot->size) :
+            softpc_hdd_size_supported(slot->size)))
         return LIB_STATUS_INVALID_ARGUMENT;
     status = read(context, slot->digest, sizeof(slot->digest));
     if (status != LIB_STATUS_OK) return status;

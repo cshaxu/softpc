@@ -18,14 +18,6 @@ typedef struct softpc_disk_media
 } softpc_disk_media;
 
 static softpc_disk_media softpc_hdd_media[2];
-#define SOFTPC_DISK_SECTOR_BYTES 512u
-
-static int softpc_hdd_size_supported(lib_size bytes)
-{
-    /* Original controller/host byte offsets are signed 32-bit values. The
-       final sector of a 2-GiB image still starts at a representable offset. */
-    return bytes >= SOFTPC_DISK_SECTOR_BYTES && bytes <= (lib_size)INT_MAX + 1u;
-}
 
 const CHAR *softpc_hdd_media_config_path(unsigned int index)
 {
