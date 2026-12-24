@@ -55,10 +55,10 @@ try {
     verify(xp, 1);
 
     // The clean build below also proves all 34 new template round trips.
-    for (const path of [templates + '/new', renderer, 'tools/CvidSources.cmake'])
+    for (const path of [templates + '/new', renderer, 'tools/cvid_sources.cmake'])
         fs.cpSync(join(root, path), join(fixture, path), { recursive: true });
     fs.writeFileSync(join(fixture, 'CMakeLists.txt'),
-        'cmake_minimum_required(VERSION 3.23)\nproject(roundtrip NONE)\ninclude(tools/CvidSources.cmake)\n');
+        'cmake_minimum_required(VERSION 3.23)\nproject(roundtrip NONE)\ninclude(tools/cvid_sources.cmake)\n');
     const build = join(fixture, 'build');
     const output = join(build, 'generated/cvidc');
     const input = join(fixture, templates, 'new/cvidc');
@@ -66,7 +66,7 @@ try {
     const unit = join(input, sample + '.in');
     const file = join(output, sample);
     const restore = name => fs.writeFileSync(join(input, name), read(join(root, templates, 'new/cvidc', name)));
-    const compile = failure => cmake(['--build', build, '--target', 'cvid-sources'], failure);
+    const compile = failure => cmake(['--build', build, '--target', 'app-softpc-cvid-sources'], failure);
     cmake(['-S', fixture, '-B', build, '-G', generator]);
     compile();
     verify(output, 2);

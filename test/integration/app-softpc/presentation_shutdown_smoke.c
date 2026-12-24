@@ -16,55 +16,55 @@ struct emulator_session_presentation {
     kvm_base_publisher *publisher;
 };
 
-static emulator_session_presentation surface;
-static enum { NORMAL_EXIT, CONSOLE_ERROR, DELIVERY_ERROR, DESTROY_ERROR } scenario;
-static lib_u32 requests;
-static lib_u32 destroyed;
-static lib_u32 reported;
-static lib_u32 generations;
-static lib_u32 states;
+static emulator_session_presentation integration_app_softpc_test_surface;
+static enum { INTEGRATION_APP_SOFTPC_TEST_NORMAL_EXIT, INTEGRATION_APP_SOFTPC_TEST_CONSOLE_ERROR, INTEGRATION_APP_SOFTPC_TEST_DELIVERY_ERROR, INTEGRATION_APP_SOFTPC_TEST_DESTROY_ERROR } integration_app_softpc_test_scenario;
+static lib_u32 integration_app_softpc_test_requests;
+static lib_u32 integration_app_softpc_test_destroyed;
+static lib_u32 integration_app_softpc_test_reported;
+static lib_u32 integration_app_softpc_test_generations;
+static lib_u32 integration_app_softpc_test_states;
 
 lib_status emulator_session_presentation_create(const emulator_session_presentation_options *options,
     emulator_session_presentation_event_sink sink, void *context, emulator_session_presentation **out_ui)
 {
     assert(options->publisher && sink && context);
-    surface = (emulator_session_presentation){ sink, context, options->publisher };
-    *out_ui = &surface;
+    integration_app_softpc_test_surface = (emulator_session_presentation){ sink, context, options->publisher };
+    *out_ui = &integration_app_softpc_test_surface;
     return LIB_STATUS_OK;
 }
 
 lib_status emulator_session_presentation_destroy(emulator_session_presentation *ui)
 {
-    assert(ui == &surface && requests == 1u);
-    ++destroyed;
-    return scenario == DESTROY_ERROR ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+    assert(ui == &integration_app_softpc_test_surface && integration_app_softpc_test_requests == 1u);
+    ++integration_app_softpc_test_destroyed;
+    return integration_app_softpc_test_scenario == INTEGRATION_APP_SOFTPC_TEST_DESTROY_ERROR ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
 lib_status emulator_session_presentation_request_monitor_line(emulator_session_presentation *ui)
 {
     emulator_session_presentation_event event = {0};
 
-    assert(ui == &surface && ++requests == 1u);
-    if (scenario == NORMAL_EXIT || scenario == DESTROY_ERROR) {
+    assert(ui == &integration_app_softpc_test_surface && ++integration_app_softpc_test_requests == 1u);
+    if (integration_app_softpc_test_scenario == INTEGRATION_APP_SOFTPC_TEST_NORMAL_EXIT || integration_app_softpc_test_scenario == INTEGRATION_APP_SOFTPC_TEST_DESTROY_ERROR) {
         event.kind = EMULATOR_SESSION_PRESENTATION_EVENT_MONITOR_LINE;
         lib_memory_copy(event.value.line.text, "exit", 5u);
         event.value.line.length = 4u;
-    } else if (scenario == CONSOLE_ERROR) {
+    } else if (integration_app_softpc_test_scenario == INTEGRATION_APP_SOFTPC_TEST_CONSOLE_ERROR) {
         event.kind = EMULATOR_SESSION_PRESENTATION_EVENT_CONSOLE_FAILED;
     } else {
         event.kind = EMULATOR_SESSION_PRESENTATION_EVENT_KVM_DELIVERY_FAILED;
         event.value.delivery_failure.source_identity = 1u;
         event.value.delivery_failure.status = LIB_STATUS_IO_ERROR;
     }
-    assert(surface.sink(surface.context, &event));
+    assert(integration_app_softpc_test_surface.sink(integration_app_softpc_test_surface.context, &event));
     return LIB_STATUS_OK;
 }
 
 lib_status emulator_session_presentation_write_monitor(emulator_session_presentation *ui, const char *text)
 {
-    assert(ui == &surface);
+    assert(ui == &integration_app_softpc_test_surface);
     if (lib_text_find_substring(text, "input failed") ||
-        lib_text_find_substring(text, "delivery failed")) ++reported;
+        lib_text_find_substring(text, "delivery failed")) ++integration_app_softpc_test_reported;
     return LIB_STATUS_OK;
 }
 
@@ -89,15 +89,15 @@ lib_status kvm_session_handle_hotkey(kvm_session *ui,
 
 void emulator_session_presentation_set_run_generation(emulator_session_presentation *ui, lib_u32 generation)
 {
-    assert(ui == &surface);
+    assert(ui == &integration_app_softpc_test_surface);
     (void)generation;
-    ++generations;
+    ++integration_app_softpc_test_generations;
 }
 
 lib_status emulator_session_presentation_apply_action(emulator_session_presentation *ui, kvm_session_surface_action action,
     emulator_session_machine_state state)
 {
-    assert(ui == &surface);
+    assert(ui == &integration_app_softpc_test_surface);
     (void)action;
     (void)state;
     return LIB_STATUS_OK;
@@ -105,9 +105,9 @@ lib_status emulator_session_presentation_apply_action(emulator_session_presentat
 
 lib_status emulator_session_presentation_set_state(emulator_session_presentation *ui, emulator_session_machine_state state)
 {
-    assert(ui == &surface);
+    assert(ui == &integration_app_softpc_test_surface);
     (void)state;
-    ++states;
+    ++integration_app_softpc_test_states;
     return LIB_STATUS_OK;
 }
 
@@ -146,25 +146,25 @@ lib_status emulator_session_presentation_cancel_monitor_line(emulator_session_pr
 int main(void)
 {
     const char *path = "presentation-shutdown.img";
-    app_startup_config config = {0};
+    app_softpc_product_startup_config config = {0};
     ibmpc_product_definition definition = {0};
 
-    softpc_test_blank_image(path, 512L);
+    app_softpc_test_blank_image(path, 512L);
     lib_text_copy(config.floppy_path, path);
     config.floppy_mode = LIB_STORAGE_MEDIUM_READONLY;
     config.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    definition.ui = softpc_product_compose_ui(&config);
+    definition.ui = app_softpc_product_compose_ui(&config);
     definition.name = "presentation-shutdown";
     definition.banner = definition.name;
     definition.build_timestamp = "fixture";
-    for (scenario = NORMAL_EXIT; scenario <= DESTROY_ERROR; ++scenario) {
-        requests = destroyed = reported = generations = states = 0u;
-        assert(softpc_product_compose_machine(&config, &definition.machine) ==
+    for (integration_app_softpc_test_scenario = INTEGRATION_APP_SOFTPC_TEST_NORMAL_EXIT; integration_app_softpc_test_scenario <= INTEGRATION_APP_SOFTPC_TEST_DESTROY_ERROR; ++integration_app_softpc_test_scenario) {
+        integration_app_softpc_test_requests = integration_app_softpc_test_destroyed = integration_app_softpc_test_reported = integration_app_softpc_test_generations = integration_app_softpc_test_states = 0u;
+        assert(app_softpc_product_compose_machine(&config, &definition.machine) ==
             LIB_STATUS_OK);
         assert(definition.machine.machine && definition.machine.bind && definition.machine.destroy);
-        assert(ibmpc_product_run(&definition) == (scenario == NORMAL_EXIT ? 0 : 1));
-        assert(destroyed == 1u && generations != 0u && states != 0u &&
-            reported == (scenario == CONSOLE_ERROR || scenario == DELIVERY_ERROR));
+        assert(ibmpc_product_run(&definition) == (integration_app_softpc_test_scenario == INTEGRATION_APP_SOFTPC_TEST_NORMAL_EXIT ? 0 : 1));
+        assert(integration_app_softpc_test_destroyed == 1u && integration_app_softpc_test_generations != 0u && integration_app_softpc_test_states != 0u &&
+            integration_app_softpc_test_reported == (integration_app_softpc_test_scenario == INTEGRATION_APP_SOFTPC_TEST_CONSOLE_ERROR || integration_app_softpc_test_scenario == INTEGRATION_APP_SOFTPC_TEST_DELIVERY_ERROR));
     }
     assert(remove(path) == 0);
     return 0;

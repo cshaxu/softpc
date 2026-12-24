@@ -18,15 +18,15 @@ int main(void)
     const char *path = "softpc-printer-smoke.img";
     const char *output_path = "softpc-printer-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin";
     const wchar_t *native_path = L"softpc-printer-\u6d4b-\U0001f3b5.bin";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
+    app_softpc_machine_options options = { path, NULL };
+    app_softpc_machine *machine = NULL;
     half_word status = 0u;
 
-    softpc_test_write_floppy(path, (unsigned char[512]){0});
+    app_softpc_test_write_floppy(path, (unsigned char[512]){0});
     assert(_wremove(native_path) == 0 || errno == ENOENT);
     options.printer_output_path = output_path;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     assert(_wfopen(native_path, L"rb") == NULL);
     {
         FILE *file = _wfopen(native_path, L"wb");
@@ -40,13 +40,13 @@ int main(void)
     assert((status & 0x80u) == 0u);
     inb(LPT1_PORT_START + 1u, &status);
     assert((status & 0x80u) != 0u);
-    softpc_device_parallel_host_state saved;
-    assert(softpc_device_snapshot_capture_parallel_host(&saved));
+    app_softpc_compat_devices_device_parallel_host_state saved;
+    assert(app_softpc_compat_devices_device_snapshot_capture_parallel_host(&saved));
     host_lpt_close_all();
     saved.port[0].bytes_in_buffer = 1;
     saved.port[0].buffer[0] = 'B';
     saved.port[0].port_status = HOST_LPT_BUSY;
-    assert(softpc_device_snapshot_restore_parallel_host(&saved));
+    assert(app_softpc_compat_devices_device_snapshot_restore_parallel_host(&saved));
     /* A successful strobe after a short write must release BUSY and raise IRQ7. */
     outb(0x21u, 0xffu);
     outb(0x20u, 0x0au);
@@ -72,8 +72,8 @@ int main(void)
         assert(fgetc(file) == EOF);
         assert(fclose(file) == 0);
     }
-    softpc_machine_destroy(machine);
+    app_softpc_machine_destroy(machine);
     assert(_wremove(native_path) == 0);
-    assert(softpc_test_remove_image(path));
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }

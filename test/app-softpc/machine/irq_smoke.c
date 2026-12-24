@@ -17,7 +17,7 @@
 extern void reboot(void);
 extern void host_set_hw_int(void);
 
-static void verify_pic_delivery(softpc_machine *machine)
+static void app_softpc_machine_test_verify_pic_delivery(app_softpc_machine *machine)
 {
     /* Guest handlers count IRQ5/6 (or IRQ13/14) and return through IRET. */
     unsigned char handler[] = { 0x2e, 0xfe, 0x06, 0x02, 0x05, 0xcf };
@@ -29,10 +29,10 @@ static void verify_pic_delivery(softpc_machine *machine)
             unsigned port = i ? 0xa0 : 0x20;
             unsigned char vector[] = { (unsigned char)(i * 8), 9, 0, 0 };
             handler[3] = 2 + i;
-            assert(softpc_machine_write_physical(machine, 0x900 + i * 8,
-                handler, sizeof(handler)) == SOFTPC_MACHINE_OK);
-            assert(softpc_machine_write_physical(machine, 4 * (0x65 + slave * 8 + i),
-                vector, sizeof(vector)) == SOFTPC_MACHINE_OK);
+            assert(app_softpc_machine_write_physical(machine, 0x900 + i * 8,
+                handler, sizeof(handler)) == APP_SOFTPC_MACHINE_OK);
+            assert(app_softpc_machine_write_physical(machine, 4 * (0x65 + slave * 8 + i),
+                vector, sizeof(vector)) == APP_SOFTPC_MACHINE_OK);
             outb(port, 0x11);
             outb(port + 1, i ? 0x68 : 0x60);
             outb(port + 1, i ? 2 : 4);
@@ -40,14 +40,14 @@ static void verify_pic_delivery(softpc_machine *machine)
             outb(port + 1, i == slave ? 0x9f : i ? 0xff : 0xfb);
         }
         counts[0] = counts[1] = 0;
-        assert(softpc_machine_write_physical(machine, 0x502, counts, 2) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_write_physical(machine, 0x502, counts, 2) == APP_SOFTPC_MACHINE_OK);
         c_setEFLAGS(2);
         ica_hw_interrupt(slave, 5, 1);
         ica_hw_interrupt(slave, 5 + different, 1);
         for (unsigned step = 0; step < 4; ++step) {
             if (step == 1) c_setEFLAGS(0x202);
-            assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32) == SOFTPC_MACHINE_OK);
-            assert(softpc_machine_read_physical(machine, 0x502, counts, 2) == SOFTPC_MACHINE_OK);
+            assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32) == APP_SOFTPC_MACHINE_OK);
+            assert(app_softpc_machine_read_physical(machine, 0x502, counts, 2) == APP_SOFTPC_MACHINE_OK);
             unsigned expected = !step ? 0 : step == 1 && !automatic ? 1 : 2;
             if (counts[0] + counts[1] != expected)
                 fprintf(stderr, "slave=%u auto=%u different=%u step=%u delivered=%u,%u expected=%u\n",
@@ -63,12 +63,12 @@ static void verify_pic_delivery(softpc_machine *machine)
     }
     unsigned long ip = c_getEIP(), sp = c_getESP();
     ica_hw_interrupt(ICA_MASTER, 2, 1); /* Empty slave cascade. */
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32) == APP_SOFTPC_MACHINE_OK);
     assert(!(cpu_interrupt_map & 1u));
     assert(c_getEIP() == ip && c_getESP() == sp);
 }
 
-static void verify_rejected_interrupt(softpc_machine *machine)
+static void app_softpc_machine_test_verify_rejected_interrupt(app_softpc_machine *machine)
 {
     IU8 master_mask, slave_mask;
     IS32 rejected;
@@ -89,25 +89,25 @@ static void verify_rejected_interrupt(softpc_machine *machine)
     ica_clear_int(ICA_MASTER, 5);
     rejected = ica_intack();
     assert(rejected == -1);
-    assert(softpc_machine_read_physical(machine, stack, before,
-        sizeof(before)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, stack, before,
+        sizeof(before)) == APP_SOFTPC_MACHINE_OK);
 
     /* A stale CPU request must survive the actual instruction loop.
        The boot program is parked on JMP $, with interrupts enabled. */
     assert((flags & 0x200u) != 0u);
     host_set_hw_int();
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32u) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32u) == APP_SOFTPC_MACHINE_OK);
     assert((cpu_interrupt_map & 1u) == 0u);
     assert(c_getCS() == cs && c_getEIP() == ip);
     assert(c_getESP() == sp && c_getEFLAGS() == flags);
-    assert(softpc_machine_read_physical(machine, stack, after,
-        sizeof(after)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, stack, after,
+        sizeof(after)) == APP_SOFTPC_MACHINE_OK);
     assert(lib_memory_compare(before, after, sizeof(before)) == 0);
     outb(0xa1u, slave_mask);
     outb(0x21u, master_mask);
 }
 
-static void verify_keyboard_read_releases_irq(void)
+static void app_softpc_machine_test_verify_keyboard_read_releases_irq(void)
 {
     half_word irr = 0;
     half_word response = 0, mask;
@@ -138,7 +138,7 @@ static void verify_keyboard_read_releases_irq(void)
     outb(0x21u, mask);
 }
 
-static void verify_keyboard_eoi_order(void)
+static void app_softpc_machine_test_verify_keyboard_eoi_order(void)
 {
     softpc_device_keyboard_state saved, state;
     unsigned early, i;
@@ -164,7 +164,7 @@ static void verify_keyboard_eoi_order(void)
         }
         inb(0x60, &value); assert(value == 0x1e);
         if (!early) outb(0x20, 0x61);
-        keyboard_expect(0x9e);
+        app_softpc_machine_test_keyboard_expect(0x9e);
         outb(0x20, 0x61);
         dispatch_q_event();
     }
@@ -198,50 +198,50 @@ int main(void)
            starts the following IRQ proof at zero, independently of host time. */
         0xfbu, 0xb8u, 0x5au, 0x00u, 0xa3u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
+    app_softpc_machine_options options = { path, NULL };
+    app_softpc_machine *machine = NULL;
 
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     /* Break after the real ROM POST and fixture boot-completion store. */
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c00u + sizeof(program) - 2u) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c00u + sizeof(program) - 2u) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == APP_SOFTPC_MACHINE_OK);
     assert(marker == 0x5au);
     /* Preserve the real BIOS IRQ0 handler. Its INT 1Ch callback proves actual
        delivery, whereas a nonzero BDA timestamp does not prove any interrupt. */
-    assert(softpc_machine_read_physical(machine, 0x70u, prior_user_timer,
-        sizeof(prior_user_timer)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(machine, 0x900u, user_timer,
-        sizeof(user_timer)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(machine, 0x70u, user_timer_vector,
-        sizeof(user_timer_vector)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, 0x70u, prior_user_timer,
+        sizeof(prior_user_timer)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(machine, 0x900u, user_timer,
+        sizeof(user_timer)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(machine, 0x70u, user_timer_vector,
+        sizeof(user_timer_vector)) == APP_SOFTPC_MACHINE_OK);
     /* Complete more interrupts than the original PIC's IRET-hook depth limit.
        CCPU completes the BIOS IRET without a separate host hook callback. */
     for (unsigned request = 0; request < 8; ++request) {
         unsigned char before;
-        assert(softpc_machine_read_physical(machine, 0x501u, &before, 1u) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(machine, 0x501u, &before, 1u) == APP_SOFTPC_MACHINE_OK);
         ica_hw_interrupt(ICA_MASTER, 0u, 1);
-        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 256u) == SOFTPC_MACHINE_OK);
-        assert(softpc_machine_read_physical(machine, 0x501u, &marker, 1u) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 256u) == APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(machine, 0x501u, &marker, 1u) == APP_SOFTPC_MACHINE_OK);
         assert(marker != before);
     }
-    assert(softpc_machine_write_physical(machine, 0x70u, prior_user_timer,
-        sizeof(prior_user_timer)) == SOFTPC_MACHINE_OK);
-    verify_rejected_interrupt(machine);
-    verify_keyboard_eoi_order();
-    verify_keyboard_read_releases_irq();
+    assert(app_softpc_machine_write_physical(machine, 0x70u, prior_user_timer,
+        sizeof(prior_user_timer)) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_verify_rejected_interrupt(machine);
+    app_softpc_machine_test_verify_keyboard_eoi_order();
+    app_softpc_machine_test_verify_keyboard_read_releases_irq();
 
-    verify_pic_delivery(machine);
+    app_softpc_machine_test_verify_pic_delivery(machine);
 
     /* The original 8042 output-port pulse requests a CPU reset through the
        original keyboard controller; it is not a standalone reset shortcut. */
     outb(0x64u, reset_command);
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0xffff0u) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_instruction_pointer(machine, &cs, &eip) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0xffff0u) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_instruction_pointer(machine, &cs, &eip) ==
+        APP_SOFTPC_MACHINE_OK);
     assert(cs == 0xf000u);
     assert(eip == 0xfff0u);
 
@@ -251,13 +251,13 @@ int main(void)
        soft-reset classification flag and leave execution in DOS. */
     c_setEIP(0xfff1u); /* Prove the reset request, not an already-matching PC. */
     reboot();
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0xffff0u) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_instruction_pointer(machine, &cs, &eip) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0xffff0u) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_instruction_pointer(machine, &cs, &eip) ==
+        APP_SOFTPC_MACHINE_OK);
     assert(cs == 0xf000u);
     assert(eip == 0xfff0u);
 
-    softpc_machine_destroy(machine);
-    assert(softpc_test_remove_image(path));
+    app_softpc_machine_destroy(machine);
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }

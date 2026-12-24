@@ -5,23 +5,23 @@
 #include "lib/storage/file_interface.h"
 #include "app-softpc/product/extensions.c"
 
-static int capture;
-static unsigned media_calls, snapshot_calls;
-static lib_storage_medium_mode media_mode;
-static const char *media_path = "Disk Image.img";
+static int app_softpc_product_test_capture;
+static unsigned app_softpc_product_test_media_calls, app_softpc_product_test_snapshot_calls;
+static lib_storage_medium_mode app_softpc_product_test_media_mode;
+static const char *app_softpc_product_test_media_path = "Disk Image.img";
 
 lib_status emulator_machine_read_state(emulator_machine *machine,
     const emulator_machine_state_writer *writer)
 {
     lib_status status;
     (void)machine;
-    ++snapshot_calls;
-    if (capture == 0) return LIB_STATUS_IO_ERROR;
+    ++app_softpc_product_test_snapshot_calls;
+    if (app_softpc_product_test_capture == 0) return LIB_STATUS_IO_ERROR;
     assert(writer->write(writer->context, LIB_NULL, 0u) == LIB_STATUS_OK);
-    if (capture == 1) return LIB_STATUS_IO_ERROR;
+    if (app_softpc_product_test_capture == 1) return LIB_STATUS_IO_ERROR;
     status = writer->write(writer->context, (const lib_u8 *)"new", 3u);
     if (status != LIB_STATUS_OK) return status;
-    if (capture == 2) return LIB_STATUS_IO_ERROR;
+    if (app_softpc_product_test_capture == 2) return LIB_STATUS_IO_ERROR;
     return writer->write(writer->context, (const lib_u8 *)" state", 6u);
 }
 
@@ -30,7 +30,7 @@ lib_status emulator_machine_write_state(emulator_machine *machine,
 {
     lib_u8 bytes[9];
     (void)machine;
-    ++snapshot_calls;
+    ++app_softpc_product_test_snapshot_calls;
     assert(reader->read(reader->context, bytes, sizeof(bytes)) == LIB_STATUS_OK);
     assert(lib_memory_compare(bytes, "new state", sizeof(bytes)) == 0);
     return LIB_STATUS_OK;
@@ -40,14 +40,14 @@ lib_bool emulator_machine_set_removable_media(emulator_machine *machine,
     const char *path, lib_storage_medium_mode mode)
 {
     (void)machine;
-    assert(media_path == LIB_NULL ? path == LIB_NULL :
-        path != LIB_NULL && lib_text_compare(path, media_path) == 0);
-    ++media_calls;
-    media_mode = mode;
+    assert(app_softpc_product_test_media_path == LIB_NULL ? path == LIB_NULL :
+        path != LIB_NULL && lib_text_compare(path, app_softpc_product_test_media_path) == 0);
+    ++app_softpc_product_test_media_calls;
+    app_softpc_product_test_media_mode = mode;
     return LIB_TRUE;
 }
 
-static void contents(const char *path, const char *expected)
+static void app_softpc_product_test_contents(const char *path, const char *expected)
 {
     void *bytes = LIB_NULL;
     lib_size size = 0u;
@@ -57,19 +57,19 @@ static void contents(const char *path, const char *expected)
     lib_release(bytes);
 }
 
-static lib_bool submit_fixed(void *machine, emulator_product_monitor_command command,
+static lib_bool app_softpc_product_test_submit_fixed(void *machine, emulator_product_monitor_command command,
     emulator_session_machine_state state, const emulator_product_monitor_arguments *arguments,
     emulator_session_command_result *out)
 {
-    return softpc_extension_submit_snapshot(LIB_NULL, machine, command, state, arguments, out);
+    return app_softpc_product_extension_submit_snapshot(LIB_NULL, machine, command, state, arguments, out);
 }
 
-static lib_bool submit_extension(void *machine, emulator_session_machine_state state,
+static lib_bool app_softpc_product_test_submit_extension(void *machine, emulator_session_machine_state state,
     const char *name, const emulator_product_monitor_arguments *arguments,
     emulator_session_command_result *out)
 {
     ibmpc_product_extensions extensions;
-    assert(softpc_product_configure_extensions(LIB_NULL, &extensions) == LIB_STATUS_OK);
+    assert(app_softpc_product_configure_extensions(LIB_NULL, &extensions) == LIB_STATUS_OK);
     return extensions.command.submit(extensions.command.context, machine, state, name, arguments, out);
 }
 
@@ -94,7 +94,7 @@ int main(void)
         "floppy insert readonly \"open"};
     char line[1024], identity;
     const emulator_product_monitor_provider provider = {
-        .context = &identity, .submit_fixed = submit_fixed, .submit_extension = submit_extension};
+        .context = &identity, .submit_fixed = app_softpc_product_test_submit_fixed, .submit_extension = app_softpc_product_test_submit_extension};
     emulator_session_command_result result;
     lib_storage_file_writer *file = LIB_NULL;
 
@@ -103,11 +103,11 @@ int main(void)
     assert(lib_storage_file_writer_write(file, "original snapshot", 17u) == LIB_STATUS_OK);
     assert(lib_storage_file_writer_close(&file) == LIB_STATUS_OK);
     lib_c_snprintf(line, sizeof(line), "save \"%s\"", path);
-    for (capture = 0; capture < 4; ++capture) {
+    for (app_softpc_product_test_capture = 0; app_softpc_product_test_capture < 4; ++app_softpc_product_test_capture) {
         emulator_product_monitor_provider_submit_line((void *)&provider,
             EMULATOR_SESSION_MACHINE_PAUSED, line, &result);
-        contents(path, capture < 2 ? "original snapshot" : capture == 2 ? "new" : "new state");
-        assert(lib_text_find_substring(result.text, capture == 3 ?
+        app_softpc_product_test_contents(path, app_softpc_product_test_capture < 2 ? "original snapshot" : app_softpc_product_test_capture == 2 ? "new" : "new state");
+        assert(lib_text_find_substring(result.text, app_softpc_product_test_capture == 3 ?
             "Machine saved and paused." : "Cannot save machine state.") != LIB_NULL);
     }
     lib_c_snprintf(line, sizeof(line), "load \"%s\"", path);
@@ -118,7 +118,7 @@ int main(void)
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_PAUSED, "save .", &result);
     assert(lib_text_find_substring(result.text, "Cannot save machine state.") != LIB_NULL);
-    capture = 0;
+    app_softpc_product_test_capture = 0;
     lib_c_snprintf(line, sizeof(line), "save \"%s\"", path);
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_RUNNING, line, &result);
@@ -127,38 +127,38 @@ int main(void)
         assert(lib_storage_file_reader_open(path, &reader) != LIB_STATUS_OK && reader == LIB_NULL);
     }
     for (unsigned i = 0; i < 3u; ++i) {
-        lib_c_snprintf(line, sizeof(line), "FlOpPy  insert\t%s \"%s\"", modes[i], media_path);
+        lib_c_snprintf(line, sizeof(line), "FlOpPy  insert\t%s \"%s\"", modes[i], app_softpc_product_test_media_path);
         emulator_product_monitor_provider_submit_line((void *)&provider,
             EMULATOR_SESSION_MACHINE_PAUSED, line, &result);
-        assert(media_calls == i + 1u && media_mode == mode_values[i]);
+        assert(app_softpc_product_test_media_calls == i + 1u && app_softpc_product_test_media_mode == mode_values[i]);
     }
-    media_path = "O:\\Disk Images\\\xe6\xb5\x8b\xe8\xaf\x95.img";
-    lib_c_snprintf(line, sizeof(line), "floppy insert readonly \"%s\"", media_path);
+    app_softpc_product_test_media_path = "O:\\Disk Images\\\xe6\xb5\x8b\xe8\xaf\x95.img";
+    lib_c_snprintf(line, sizeof(line), "floppy insert readonly \"%s\"", app_softpc_product_test_media_path);
     const char *changes[] = { line, "floppy eject" };
     for (unsigned i = 0; i < sizeof(changes) / sizeof(changes[0]); ++i) {
         emulator_product_monitor_provider_submit_line((void *)&provider,
             EMULATOR_SESSION_MACHINE_ERROR, changes[i], &result);
-        assert(media_calls == 3u && result.arm_prompt &&
+        assert(app_softpc_product_test_media_calls == 3u && result.arm_prompt &&
             lib_text_compare(result.text, "Machine has failed; exit and restart the program.\r\n") == 0);
         emulator_product_monitor_provider_submit_line((void *)&provider,
             EMULATOR_SESSION_MACHINE_RUNNING, changes[i], &result);
-        assert(media_calls == 3u && result.arm_prompt &&
+        assert(app_softpc_product_test_media_calls == 3u && result.arm_prompt &&
             lib_text_compare(result.text, "Cannot change floppy media now.\r\n") == 0);
     }
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_PAUSED, line, &result);
-    assert(media_calls == 4u);
-    unsigned before = snapshot_calls;
+    assert(app_softpc_product_test_media_calls == 4u);
+    unsigned before = app_softpc_product_test_snapshot_calls;
     for (unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         emulator_product_monitor_provider_submit_line((void *)&provider,
             EMULATOR_SESSION_MACHINE_PAUSED, invalid[i], &result);
-        assert(media_calls == 4u && snapshot_calls == before);
+        assert(app_softpc_product_test_media_calls == 4u && app_softpc_product_test_snapshot_calls == before);
         assert(lib_text_find_substring(result.text, i < 9u ? "Usage:" : "Invalid command syntax.") != LIB_NULL);
     }
-    media_path = LIB_NULL;
+    app_softpc_product_test_media_path = LIB_NULL;
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_PAUSED, "FLOPPY EJECT", &result);
-    assert(media_calls == 5u && media_mode == LIB_STORAGE_MEDIUM_OVERLAY);
+    assert(app_softpc_product_test_media_calls == 5u && app_softpc_product_test_media_mode == LIB_STORAGE_MEDIUM_OVERLAY);
     assert(lib_text_find_substring(result.text, "Floppy ejected.") != LIB_NULL);
     lib_c_printf("SoftPC extensions: Monitor arguments, deferred output and media modes OK\n");
     return 0;

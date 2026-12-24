@@ -1,5 +1,5 @@
-#ifndef SOFTPC_SPEAKER_PORT_H
-#define SOFTPC_SPEAKER_PORT_H
+#ifndef APP_SOFTPC_COMPAT_SPEAKER_PORT_H
+#define APP_SOFTPC_COMPAT_SPEAKER_PORT_H
 
 /* Only the machine executor enters the original speaker controller. */
 #define host_ica_lock()

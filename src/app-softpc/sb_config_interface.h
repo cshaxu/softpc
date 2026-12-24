@@ -1,5 +1,5 @@
-#ifndef SOFTPC_SB_CONFIG_H
-#define SOFTPC_SB_CONFIG_H
+#ifndef APP_SOFTPC_SB_CONFIG_H
+#define APP_SOFTPC_SB_CONFIG_H
 
 /* Zero selects A220 I5 D1. Bit zero identifies the MPU in the device archive. */
 enum {

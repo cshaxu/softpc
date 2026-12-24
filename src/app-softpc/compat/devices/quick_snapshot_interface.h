@@ -1,7 +1,7 @@
-#ifndef SOFTPC_QUICK_SNAPSHOT_H
-#define SOFTPC_QUICK_SNAPSHOT_H
+#ifndef APP_SOFTPC_COMPAT_DEVICES_QUICK_SNAPSHOT_H
+#define APP_SOFTPC_COMPAT_DEVICES_QUICK_SNAPSHOT_H
 
-typedef struct q_event_snapshot_entry {
+typedef struct app_softpc_compat_devices_q_event_snapshot_entry {
     unsigned long time_from_last;
     unsigned long original_time;
     q_ev_handle handle;
@@ -10,7 +10,7 @@ typedef struct q_event_snapshot_entry {
     unsigned long hash_next_index;
 } Q_EVENT_SNAPSHOT_ENTRY;
 
-typedef struct q_event_snapshot_state {
+typedef struct app_softpc_compat_devices_q_event_snapshot_state {
     q_ev_handle next_quick_handle;
     q_ev_handle next_tick_handle;
     unsigned long quick_delay_us;

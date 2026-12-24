@@ -1,13 +1,13 @@
-#ifndef SOFTPC_TEST_PLATFORM_PROBE_INTERFACE_H
-#define SOFTPC_TEST_PLATFORM_PROBE_INTERFACE_H
+#ifndef APP_SOFTPC_COMPAT_TEST_PLATFORM_PROBE_INTERFACE_H
+#define APP_SOFTPC_COMPAT_TEST_PLATFORM_PROBE_INTERFACE_H
 
-typedef void (*platform_action)(void *context);
-void probe_host(void);
-void probe_reset_failures(platform_action reject_reset, void *context);
-void probe_clocks(platform_action run, platform_action reject_run, void *context);
-void probe_halt(platform_action reject_run, void *context);
-void probe_shutdown(void);
-void probe_sound_start(platform_action reject_reset, void *context);
-void probe_sound_stop(platform_action reject_run, void *context);
+typedef void (*app_softpc_compat_test_platform_action)(void *context);
+void app_softpc_compat_test_probe_host(void);
+void app_softpc_compat_test_probe_reset_failures(app_softpc_compat_test_platform_action reject_reset, void *context);
+void app_softpc_compat_test_probe_clocks(app_softpc_compat_test_platform_action run, app_softpc_compat_test_platform_action reject_run, void *context);
+void app_softpc_compat_test_probe_halt(app_softpc_compat_test_platform_action reject_run, void *context);
+void app_softpc_compat_test_probe_shutdown(void);
+void app_softpc_compat_test_probe_sound_start(app_softpc_compat_test_platform_action reject_reset, void *context);
+void app_softpc_compat_test_probe_sound_stop(app_softpc_compat_test_platform_action reject_run, void *context);
 
 #endif

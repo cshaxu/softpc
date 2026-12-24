@@ -70,6 +70,8 @@ function allowed(file, token, target) {
             (!/^app-softpc\/(machine|compat|softpc\.new)\//.test(dependency) ||
              (file === app + 'product/composed_machine.c' && target === app + 'machine/vm_interface.h'));
     case 'app-softpc/machine':
+        if (!test && /^(emulator|x86-debug|ibmpc-product)$/.test(to))
+            return /^((emulator\/machine\/machine)|(x86-debug\/product\/(protocol|linear)))_interface\.h$/.test(dependency);
         return to !== 'app-softpc/product' && !(file === app + 'machine/vm_interface.h' && target.startsWith(app));
     case 'app-softpc/softpc.new':
     case 'app-softpc/compat':
@@ -136,7 +138,7 @@ function declaration(head, visit, definition = false) {
     if (tag) visit(tag[1], 'tag');
     for (const item of head.split(',')) {
         const decl = item.split('=')[0].trim();
-        const callback = decl.match(/^[^(]*\( \* (\w+) \)/);
+        const callback = decl.match(/^[^(]*\( \* (\w+)(?: \[ [^\]]*\])? \)/);
         const name = callback?.[1] ?? decl.split(/[([]/)[0].trim().match(/\w+$/)?.[0];
         if (!name || name === '_Static_assert' || /^(?:struct|enum|union)(?: \w+)?$/.test(decl)) continue;
         const fn = !callback && decl.includes('(');
@@ -156,6 +158,13 @@ function replacesBinding(bindings, name, kind, local, linux) {
         (kind === 'macro' && bindings.get('function')?.has(name));
 }
 
+// XP bindings, system callbacks and test doubles have fixed external spellings.
+const appBindings = new Map(readFileSync(new URL('./app_bindings.txt', import.meta.url), 'utf8')
+    .trim().split(/\r?\n/).map(line => {
+        const [file, kind, ...names] = line.split(' ');
+        return [file + ' ' + kind, new Set(names)];
+    }));
+
 function checkNames(files) {
     const bindings = new Map();
     const fixtures = new Set();
@@ -163,32 +172,37 @@ function checkNames(files) {
     for (const tree of ['src', 'test']) {
         const test = tree === 'test';
         for (const [file, path] of files) {
-            if (!file.startsWith(tree + '/') || !/^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file)) continue;
+            const product = /^(src|test)\/(integration\/)?app-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file);
+            if (!file.startsWith(tree + '/') || !product && !/^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file)) continue;
             const exempt = /^src\/(lib\/types|x86-debug)\//.test(file);
             const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
             const linux = file.includes('/linux/');
             const abi = dir.replace(/_(linux|win32)$/, '');
-            symbols(logicalSource(readFileSync(path, 'latin1')), (name, kind, local, definition) => {
+            const source = logicalSource(readFileSync(path, 'latin1'));
+            symbols(product ? source.replace(/__attribute__\s*\(\([^)]*\)\)/g, '').replace(/\bIFN\d+\s*\(/g, '(') : source, (name, kind, local, definition) => {
                 if (!name) return;
-                if (!test && file.endsWith('.h')) {
+                if (product && !local && ((name === 'main' && kind === 'function') ||
+                    appBindings.get(file + ' ' + kind)?.has(name))) return;
+                if (!product && !test && file.endsWith('.h')) {
                     if (!bindings.has(kind)) bindings.set(kind, new Set());
                     bindings.get(kind).add(name);
                 }
                 if (exempt) return;
                 if (kind === 'macro' && linux &&
                     (name === '_POSIX_C_SOURCE' || name === '_DEFAULT_SOURCE')) return;
-                if (test && replacesBinding(bindings, name, kind, local, linux)) return;
-                if (test && definition && !local) fixtures.add(name);
+                if (!product && test && replacesBinding(bindings, name, kind, local, linux)) return;
+                if (!product && test && definition && !local) fixtures.add(name);
                 const prefix = (local ? dir : abi) + (test ? '_test' : '');
                 const lower = name.toLowerCase();
-                const constant = kind === 'macro' || kind === 'enum';
+                const constant = kind === 'macro' || kind === 'enum' ||
+                    (product && kind === 'function' && !definition && name === name.toUpperCase());
                 if (name === (constant ? name.toUpperCase() : lower)) {
                     if (lower === prefix || lower.startsWith(prefix + '_')) return;
                     if (test && !local && lower.startsWith(dir + '_test_')) return;
                 }
                 const message = 'x86 boundary: ' + file + ' -> ' + name + ' requires owner ' + prefix;
                 // A shared fixture may also declare another owner's linked function.
-                if (test && !local && kind === 'function' && !definition) imports.set(name, message);
+                if (!product && test && !local && kind === 'function' && !definition) imports.set(name, message);
                 else throw Error(message);
             });
         }
@@ -205,7 +219,6 @@ export function checkBoundary(root, database) {
             if (/\.(?:c|h|rc)$/i.test(name)) files.set(key(path), path);
         }
     }
-    checkNames(files);
     const scanned = new Set();
     const contents = new Map();
 
@@ -240,8 +253,8 @@ export function checkBoundary(root, database) {
         if (/^(src|test)\/(app-softpc|integration)\//.test(file) &&
             /\b(lib_console_write_text_frame|kvm_base_frame_exchange_publish)\b/.test(
                 text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' '))) fail('uncontrolled frame writer');
-        if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');
-        if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\bvm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
+        if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\b(?:app_)?softpc_machine_(?!vm_(?:create|destroy|driver_describe)\b)\w+\s*\(/.test(text)) fail('raw machine call');
+        if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\b(?:app_softpc_machine_)?vm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
         // Other public test imports are checked by each standalone package.
         const peerTest = !adapter.test(file) && /^test\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.test(file);
         for (const [, token] of text.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*("[^"\n]+"|<[^>\n]+>|\w+)/gm)) {
@@ -283,6 +296,7 @@ export function checkBoundary(root, database) {
     }
     const inactive = { quote: [], include: defaults, seen: scanned };
     for (const file of files.keys()) inspect(file, inactive);
+    checkNames(files);
 }
 
 if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)

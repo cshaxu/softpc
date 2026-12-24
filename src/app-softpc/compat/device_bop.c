@@ -16,7 +16,7 @@
  * A ROM call can reach a handler only after that handler has been restored
  * and registered below.
  */
-void softpc_device_bop_register_machine_services IFN0()
+void app_softpc_compat_device_bop_register_machine_services IFN0()
 {
     extern void reset IPT0();
     extern void keyboard_int IPT0();

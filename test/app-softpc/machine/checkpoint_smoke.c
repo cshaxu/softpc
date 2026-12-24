@@ -36,11 +36,11 @@ extern void host_key_down(int key);
 /* The production boundary maps PC_palette explicitly to three IU8 values.
    Keep this test probe narrow rather than importing the whole video header
    graph merely to alter one DAC entry. */
-typedef struct checkpoint_dac_entry {
+typedef struct app_softpc_machine_test_checkpoint_dac_entry {
     unsigned char red, green, blue;
-} checkpoint_dac_entry;
+} app_softpc_machine_test_checkpoint_dac_entry;
 extern unsigned char *EGA_planes;
-extern checkpoint_dac_entry *DAC;
+extern app_softpc_machine_test_checkpoint_dac_entry *DAC;
 
 extern void (*BIOS[256])(void);
 extern void c_setSS_BASE_LIMIT_AR(IU32 base, IU32 limit, IU16 ar);
@@ -58,30 +58,30 @@ extern void setNpxStatusReg(IU32 value);
 extern void getNpxStackRegs(FPSTACKENTRY *stack);
 extern void setNpxStackRegs(FPSTACKENTRY *stack);
 
-typedef struct checkpoint_probe {
-    softpc_machine *machine;
+typedef struct app_softpc_machine_test_checkpoint_probe {
+    app_softpc_machine *machine;
     unsigned calls, nested, halted;
     int nested_returned;
     softpc_ccpu_entry entry;
     unsigned long counter;
-    softpc_snapshot snapshot;
+    app_softpc_machine_snapshot snapshot;
     unsigned captures;
     unsigned timeouts, wakes;
-} checkpoint_probe;
+} app_softpc_machine_test_checkpoint_probe;
 
-static checkpoint_probe probe;
+static app_softpc_machine_test_checkpoint_probe app_softpc_machine_test_probe;
 
-typedef struct checkpoint_byte_stream {
+typedef struct app_softpc_machine_test_checkpoint_byte_stream {
     unsigned char *bytes;
     lib_size byte_count;
     lib_size capacity;
     lib_size offset;
-} checkpoint_byte_stream;
+} app_softpc_machine_test_checkpoint_byte_stream;
 
-static lib_status checkpoint_write_bytes(void *context,
+static lib_status app_softpc_machine_test_checkpoint_write_bytes(void *context,
     const lib_u8 *bytes, lib_size byte_count)
 {
-    checkpoint_byte_stream *stream = context;
+    app_softpc_machine_test_checkpoint_byte_stream *stream = context;
     lib_size required;
     unsigned char *replacement;
 
@@ -101,10 +101,10 @@ static lib_status checkpoint_write_bytes(void *context,
     return LIB_STATUS_OK;
 }
 
-static lib_status checkpoint_read_bytes(void *context, lib_u8 *bytes,
+static lib_status app_softpc_machine_test_checkpoint_read_bytes(void *context, lib_u8 *bytes,
     lib_size byte_count)
 {
-    checkpoint_byte_stream *stream = context;
+    app_softpc_machine_test_checkpoint_byte_stream *stream = context;
 
     if (stream == NULL || (byte_count != 0u && bytes == NULL) ||
         stream->offset > stream->byte_count ||
@@ -116,41 +116,41 @@ static lib_status checkpoint_read_bytes(void *context, lib_u8 *bytes,
     return LIB_STATUS_OK;
 }
 
-static void nested_bios(void)
+static void app_softpc_machine_test_nested_bios(void)
 {
     /* Deliberately keep return state on a real C stack, exactly like the
        original keyboard/video BIOS callbacks. BOP FE must return here. */
     unsigned long saved_ip = c_getEIP();
-    assert(softpc_snapshot_begin(&probe.snapshot) == LIB_STATUS_OK);
+    assert(app_softpc_machine_snapshot_begin(&app_softpc_machine_test_probe.snapshot) == LIB_STATUS_OK);
     c_setEIP(0x600u);
-    assert(softpc_ccpu_lifecycle_depth() == 1);
+    assert(app_softpc_compat_ccpu_lifecycle_depth() == 1);
     c_cpu_simulate();
-    assert(softpc_ccpu_lifecycle_depth() == 1);
+    assert(app_softpc_compat_ccpu_lifecycle_depth() == 1);
     assert(c_getEIP() == 0x604u);
     c_setEIP(saved_ip);
-    probe.nested_returned = 1;
+    app_softpc_machine_test_probe.nested_returned = 1;
 }
 
-static void observe(void *context, unsigned long depth,
+static void app_softpc_machine_test_observe(void *context, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {
-    checkpoint_probe *state = context;
+    app_softpc_machine_test_checkpoint_probe *state = context;
     unsigned long ip = c_getEIP();
-    assert(state == &probe);
+    assert(state == &app_softpc_machine_test_probe);
     assert(++state->calls < 100u);
     assert(depth == 1u || depth == 2u);
-    assert(softpc_ccpu_lifecycle_depth() == (long)depth);
-    if (softpc_snapshot_checkpoint(&state->snapshot, depth)) {
+    assert(app_softpc_compat_ccpu_lifecycle_depth() == (long)depth);
+    if (app_softpc_machine_snapshot_checkpoint(&state->snapshot, depth)) {
         assert(depth == 1u && state->nested_returned);
-        assert(state->snapshot.phase == SOFTPC_SNAPSHOT_READY);
+        assert(state->snapshot.phase == APP_SOFTPC_MACHINE_SNAPSHOT_READY);
         ++state->captures;
-        softpc_snapshot_finish(&state->snapshot);
+        app_softpc_machine_snapshot_finish(&state->snapshot);
     }
     if (depth == 2u) {
         assert(!state->nested_returned && !entry->halted);
         assert(ip >= 0x600u && ip < 0x604u);
         ++state->nested;
-        assert(state->snapshot.phase == SOFTPC_SNAPSHOT_WAITING);
+        assert(state->snapshot.phase == APP_SOFTPC_MACHINE_SNAPSHOT_WAITING);
         return; /* An inner CPU entry is not an outer capture boundary. */
     }
     if (entry->halted) {
@@ -159,47 +159,47 @@ static void observe(void *context, unsigned long depth,
         ++state->halted;
         state->entry = *entry;
         state->counter = c_cpu_q_ev_get_count();
-        softpc_machine_request_stop(state->machine);
+        app_softpc_machine_request_stop(state->machine);
     }
 }
 
-static void reentered_halt(void *context, unsigned long depth,
+static void app_softpc_machine_test_reentered_halt(void *context, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {
-    checkpoint_probe *state = context;
+    app_softpc_machine_test_checkpoint_probe *state = context;
     assert(depth == 1u && entry->halted && entry->trap == state->entry.trap);
     assert(c_getEIP() == 0x505u && c_getEAX() == 0x1234u);
     assert(c_cpu_q_ev_get_count() == state->counter);
     assert(++state->calls == 1u);
     /* Resume while an existing invocation is live must not nest the CPU. */
-    assert(!softpc_ccpu_lifecycle_resume(entry));
-    softpc_machine_request_stop(state->machine);
+    assert(!app_softpc_compat_ccpu_lifecycle_resume(entry));
+    app_softpc_machine_request_stop(state->machine);
 }
 
-static void capture_shadow(void *context, unsigned long depth,
+static void app_softpc_machine_test_capture_shadow(void *context, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {
-    checkpoint_probe *state = context;
+    app_softpc_machine_test_checkpoint_probe *state = context;
     assert(depth == 1u && !entry->halted && ++state->calls < 10u);
     if (c_getEIP() != 0x702u) return;
     assert((c_getEFLAGS() & 0x200u) != 0u && c_getEAX() == 0x10u);
     state->entry = *entry;
     state->counter = c_cpu_q_ev_get_count();
-    softpc_machine_request_stop(state->machine);
+    app_softpc_machine_request_stop(state->machine);
 }
 
-static void resumed_wake(void *context)
+static void app_softpc_machine_test_resumed_wake(void *context)
 {
-    checkpoint_probe *state = context;
+    app_softpc_machine_test_checkpoint_probe *state = context;
     /* The first restored checkpoint must precede queued host work. */
     assert(state->calls != 0u);
     ++state->wakes;
 }
 
-static void finish_shadow(void *context, unsigned long depth,
+static void app_softpc_machine_test_finish_shadow(void *context, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {
-    checkpoint_probe *state = context;
+    app_softpc_machine_test_checkpoint_probe *state = context;
     assert(depth == 1u && ++state->calls < 100u);
     if (state->calls == 1u) {
         assert(c_getEIP() == 0x702u && !entry->halted);
@@ -207,8 +207,8 @@ static void finish_shadow(void *context, unsigned long depth,
     }
     if (entry->halted) {
         unsigned char marker[2];
-        assert(softpc_machine_read_physical(state->machine, 0xa00u,
-            marker, sizeof(marker)) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(state->machine, 0xa00u,
+            marker, sizeof(marker)) == APP_SOFTPC_MACHINE_OK);
         /* IRQ handler must observe the INC after STI, never the prior AX. */
         assert(marker[0] == 0x11u && marker[1] == 0u);
         if (++state->halted == 1u) {
@@ -219,24 +219,24 @@ static void finish_shadow(void *context, unsigned long depth,
         }
         /* IRET must land on the INC immediately following HLT. */
         assert(c_getEIP() == 0x707u && c_getEAX() == 0x12u);
-        softpc_machine_request_stop(state->machine);
+        app_softpc_machine_request_stop(state->machine);
     }
 }
 
-static void cancelled_halt(void *context, unsigned long depth,
+static void app_softpc_machine_test_cancelled_halt(void *context, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {
-    checkpoint_probe *state = context;
+    app_softpc_machine_test_checkpoint_probe *state = context;
     assert(depth == 1u && entry->halted && c_getEIP() == 0x505u);
     if (++state->calls == 1u) {
         ica_hw_interrupt(ICA_MASTER, 5, 1);
         ica_clear_int(ICA_MASTER, 5);
     } else {
-        softpc_machine_request_stop(state->machine);
+        app_softpc_machine_request_stop(state->machine);
     }
 }
 
-static void verify_reentry(void)
+static void app_softpc_machine_test_verify_reentry(void)
 {
     const unsigned char program[] = { 0xfa, 0xfb, 0x40, 0xf4, 0x40, 0xfa, 0xf4 };
     const unsigned char handler[] = { 0xa3, 0x00, 0x0a, 0xcf };
@@ -244,43 +244,43 @@ static void verify_reentry(void)
     softpc_ccpu_entry invalid = { 2, 0u };
     unsigned long flags = c_getEFLAGS();
     unsigned repeat;
-    assert(!softpc_ccpu_lifecycle_resume(NULL));
-    assert(!softpc_ccpu_lifecycle_resume(&invalid));
+    assert(!app_softpc_compat_ccpu_lifecycle_resume(NULL));
+    assert(!app_softpc_compat_ccpu_lifecycle_resume(&invalid));
     invalid = (softpc_ccpu_entry){ 0, 1u };
-    assert(!softpc_ccpu_lifecycle_resume(&invalid));
+    assert(!app_softpc_compat_ccpu_lifecycle_resume(&invalid));
     invalid = (softpc_ccpu_entry){ 1, 2u };
-    assert(!softpc_ccpu_lifecycle_resume(&invalid));
-    softpc_ccpu_lifecycle_observe(reentered_halt, &probe);
+    assert(!app_softpc_compat_ccpu_lifecycle_resume(&invalid));
+    app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_test_reentered_halt, &app_softpc_machine_test_probe);
     /* Debug may have changed TF while a previous HLT was paused. Its pending
        trap remains the one captured on instruction entry, not the new TF. */
     c_setEFLAGS(flags | 0x100u);
     for (repeat = 0; repeat < 4u; ++repeat) {
-        probe.entry.trap = repeat & 1u;
-        c_setEFLAGS((flags & ~0x100u) | (probe.entry.trap ? 0u : 0x100u));
-        probe.calls = 0u;
-        assert(softpc_ccpu_lifecycle_resume(&probe.entry));
-        assert(softpc_ccpu_lifecycle_depth() == 0);
-        softpc_ccpu_lifecycle_clear_exit();
-        assert(probe.calls == 1u);
-        assert(((c_getEFLAGS() >> 8) & 1u) == !probe.entry.trap);
+        app_softpc_machine_test_probe.entry.trap = repeat & 1u;
+        c_setEFLAGS((flags & ~0x100u) | (app_softpc_machine_test_probe.entry.trap ? 0u : 0x100u));
+        app_softpc_machine_test_probe.calls = 0u;
+        assert(app_softpc_compat_ccpu_lifecycle_resume(&app_softpc_machine_test_probe.entry));
+        assert(app_softpc_compat_ccpu_lifecycle_depth() == 0);
+        app_softpc_compat_ccpu_lifecycle_clear_exit();
+        assert(app_softpc_machine_test_probe.calls == 1u);
+        assert(((c_getEFLAGS() >> 8) & 1u) == !app_softpc_machine_test_probe.entry.trap);
     }
     /* With INTR withdrawn before the next sample, HLT must keep waiting. */
     ica0_post(); ica1_post();
     ica_outb(0x21u, 0xdfu);
     c_setEFLAGS(0x202u);
-    probe.calls = probe.entry.trap = 0u;
-    softpc_ccpu_lifecycle_observe(cancelled_halt, &probe);
-    assert(softpc_ccpu_lifecycle_resume(&probe.entry));
-    softpc_ccpu_lifecycle_clear_exit();
-    softpc_ccpu_lifecycle_observe(NULL, NULL);
-    assert(probe.calls == 2u);
+    app_softpc_machine_test_probe.calls = app_softpc_machine_test_probe.entry.trap = 0u;
+    app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_test_cancelled_halt, &app_softpc_machine_test_probe);
+    assert(app_softpc_compat_ccpu_lifecycle_resume(&app_softpc_machine_test_probe.entry));
+    app_softpc_compat_ccpu_lifecycle_clear_exit();
+    app_softpc_compat_ccpu_lifecycle_observe(NULL, NULL);
+    assert(app_softpc_machine_test_probe.calls == 2u);
     c_setEFLAGS(2u);
-    assert(softpc_machine_write_physical(probe.machine, 0x700u,
-        program, sizeof(program)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x900u,
-        handler, sizeof(handler)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x20u,
-        vector, sizeof(vector)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x700u,
+        program, sizeof(program)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x900u,
+        handler, sizeof(handler)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x20u,
+        vector, sizeof(vector)) == APP_SOFTPC_MACHINE_OK);
     assert(c_setSS(0u) == 0 && c_setDS(0u) == 0);
     c_setESP(0x2000u);
     c_setEIP(0x700u);
@@ -289,78 +289,78 @@ static void verify_reentry(void)
     outb(0x20u, 0x11u); outb(0x21u, 0x08u);
     outb(0x21u, 0x04u); outb(0x21u, 0x01u);
     outb(0x21u, 0xfeu); outb(0xa1u, 0xffu);
-    probe.calls = 0u;
-    softpc_ccpu_lifecycle_observe(capture_shadow, &probe);
-    assert(softpc_machine_run(probe.machine) == SOFTPC_MACHINE_OK);
-    assert(c_getEIP() == 0x702u && !probe.entry.halted);
+    app_softpc_machine_test_probe.calls = 0u;
+    app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_test_capture_shadow, &app_softpc_machine_test_probe);
+    assert(app_softpc_machine_run(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
+    assert(c_getEIP() == 0x702u && !app_softpc_machine_test_probe.entry.halted);
     ica_hw_interrupt(ICA_MASTER, 0u, 1);
-    probe.calls = probe.halted = 0u;
-    softpc_ccpu_lifecycle_observe(finish_shadow, &probe);
-    softpc_machine_set_executor_callback(probe.machine, resumed_wake, &probe);
-    softpc_machine_request_wake(probe.machine);
-    assert(softpc_ccpu_lifecycle_resume(&probe.entry));
-    softpc_ccpu_lifecycle_clear_exit();
-    softpc_machine_set_executor_callback(probe.machine, NULL, NULL);
-    assert(probe.halted == 2u && probe.wakes != 0u);
-    softpc_ccpu_lifecycle_observe(NULL, NULL);
+    app_softpc_machine_test_probe.calls = app_softpc_machine_test_probe.halted = 0u;
+    app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_test_finish_shadow, &app_softpc_machine_test_probe);
+    app_softpc_machine_set_executor_callback(app_softpc_machine_test_probe.machine, app_softpc_machine_test_resumed_wake, &app_softpc_machine_test_probe);
+    app_softpc_machine_request_wake(app_softpc_machine_test_probe.machine);
+    assert(app_softpc_compat_ccpu_lifecycle_resume(&app_softpc_machine_test_probe.entry));
+    app_softpc_compat_ccpu_lifecycle_clear_exit();
+    app_softpc_machine_set_executor_callback(app_softpc_machine_test_probe.machine, NULL, NULL);
+    assert(app_softpc_machine_test_probe.halted == 2u && app_softpc_machine_test_probe.wakes != 0u);
+    app_softpc_compat_ccpu_lifecycle_observe(NULL, NULL);
 }
 
-static void observe_timeout(void *context, unsigned long depth,
+static void app_softpc_machine_test_observe_timeout(void *context, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {
-    checkpoint_probe *state = context;
+    app_softpc_machine_test_checkpoint_probe *state = context;
     ++state->calls; /* No instruction/iteration budget: only the host deadline. */
-    if (!softpc_snapshot_checkpoint(&state->snapshot, depth)) return;
+    if (!app_softpc_machine_snapshot_checkpoint(&state->snapshot, depth)) return;
     assert(depth == 2u && entry->halted && !state->nested_returned);
-    assert(state->snapshot.phase == SOFTPC_SNAPSHOT_FAILED);
+    assert(state->snapshot.phase == APP_SOFTPC_MACHINE_SNAPSHOT_FAILED);
     assert(state->snapshot.status == LIB_STATUS_LIMIT_EXCEEDED);
     ++state->timeouts;
     /* The failed capture does not unwind. The test explicitly stops the CPU
        for cleanup; no saved continuation is claimed for this inner stack. */
-    softpc_machine_request_stop(state->machine);
+    app_softpc_machine_request_stop(state->machine);
 }
 
-static void verify_timeout(void)
+static void app_softpc_machine_test_verify_timeout(void)
 {
     const unsigned char outer[] = { 0xc4, 0xc4, 0xf0, 0xf4 };
     const unsigned char inner[] = { 0xfa, 0xf4 };
     void (*prior_bop)(void);
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x500u, outer,
-        sizeof(outer)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x600u, inner,
-        sizeof(inner)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x500u, outer,
+        sizeof(outer)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x600u, inner,
+        sizeof(inner)) == APP_SOFTPC_MACHINE_OK);
     assert(c_setCS(0u) == 0);
     c_setEIP(0x500u);
-    probe.calls = probe.timeouts = 0u;
-    probe.nested_returned = 0;
+    app_softpc_machine_test_probe.calls = app_softpc_machine_test_probe.timeouts = 0u;
+    app_softpc_machine_test_probe.nested_returned = 0;
     prior_bop = BIOS[0xf0];
-    BIOS[0xf0] = nested_bios;
-    softpc_ccpu_lifecycle_observe(observe_timeout, &probe);
-    assert(softpc_machine_run(probe.machine) == SOFTPC_MACHINE_OK);
-    softpc_ccpu_lifecycle_observe(NULL, NULL);
+    BIOS[0xf0] = app_softpc_machine_test_nested_bios;
+    app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_test_observe_timeout, &app_softpc_machine_test_probe);
+    assert(app_softpc_machine_run(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_compat_ccpu_lifecycle_observe(NULL, NULL);
     BIOS[0xf0] = prior_bop;
-    assert(probe.timeouts == 1u && !probe.nested_returned);
-    assert(softpc_ccpu_lifecycle_depth() == 0);
-    softpc_snapshot_finish(&probe.snapshot);
+    assert(app_softpc_machine_test_probe.timeouts == 1u && !app_softpc_machine_test_probe.nested_returned);
+    assert(app_softpc_compat_ccpu_lifecycle_depth() == 0);
+    app_softpc_machine_snapshot_finish(&app_softpc_machine_test_probe.snapshot);
 }
 
-static void verify_translation(void)
+static void app_softpc_machine_test_verify_translation(void)
 {
     const unsigned char directory[] = {0x03, 0x20, 0, 0};
     const unsigned char old_page[] = {0x03, 0x30, 0, 0};
     const unsigned char new_page[] = {0x03, 0x40, 0, 0};
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x1004u, directory,
-        sizeof(directory)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x2000u, old_page,
-        sizeof(old_page)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x1004u, directory,
+        sizeof(directory)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x2000u, old_page,
+        sizeof(old_page)) == APP_SOFTPC_MACHINE_OK);
     c_setCR3(0x1000u);
     /* The original translation entry point is intentionally exercised without
        running instructions: page-table writes do not invalidate its TLB. */
     assert(lin2phy(0x400123u, 0) == 0x3123u);
-    assert(softpc_machine_write_physical(probe.machine, 0x2000u, new_page,
-        sizeof(new_page)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x2000u, new_page,
+        sizeof(new_page)) == APP_SOFTPC_MACHINE_OK);
     assert(lin2phy(0x400123u, 0) == 0x3123u);
     flush_tlb();
     assert(lin2phy(0x400123u, 0) == 0x4123u);
@@ -368,7 +368,7 @@ static void verify_translation(void)
     flush_tlb();
 }
 
-static void verify_stack_address_width(void)
+static void app_softpc_machine_test_verify_stack_address_width(void)
 {
     /* Ordinary stack-pointer updates use SS.B. This helper test does not
        establish the separate contract for loading a new pointer from TSS. */
@@ -378,9 +378,9 @@ static void verify_stack_address_width(void)
     assert(c_getESP() == 0x80010e00u);
 }
 
-static void verify_cpu_side_state(void)
+static void app_softpc_machine_test_verify_cpu_side_state(void)
 {
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
     CCPU_DR[0] = 0x1234u;
     CCPU_DR[7] = 1u; /* Local instruction breakpoint 0. */
     setup_breakpoints();
@@ -389,7 +389,7 @@ static void verify_cpu_side_state(void)
     check_for_inst_exception(0x1234u);
     assert(CCPU_DR[6] == 1u && nr_inst_break == 1u);
     assert(debug_exception_pending);
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
     assert(!debug_exception_pending);
 
     c_setEFLAGS(2u); /* Observe deferred NPX delivery without entering an ISR. */
@@ -402,34 +402,34 @@ static void verify_cpu_side_state(void)
     /* The pending exception has its own saved IP, distinct from current FIP. */
 }
 
-static void verify_pic_initialization_archive(void)
+static void app_softpc_machine_test_verify_pic_initialization_archive(void)
 {
     unsigned adapter, step, i;
     softpc_device_pic_state saved, actual;
 
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
     for (adapter = 0; adapter < 2; ++adapter) {
         const unsigned port = adapter ? 0xa0u : 0x20u;
         const unsigned char icw[] = {0x11u, adapter ? 0x70u : 0x38u,
             adapter ? 2u : 4u, 1u};
         for (step = 1; step <= 4; ++step) {
-            softpc_device_archive *archive = NULL;
-            softpc_device_archive *decoded = NULL;
-            checkpoint_byte_stream stream = {0};
+            app_softpc_compat_devices_device_archive *archive = NULL;
+            app_softpc_compat_devices_device_archive *decoded = NULL;
+            app_softpc_machine_test_checkpoint_byte_stream stream = {0};
             ica0_post(); ica1_post();
             for (i = 0; i < step; ++i) ica_outb(port + (i != 0), icw[i]);
-            assert(softpc_device_archive_capture(&archive));
-            assert(softpc_device_archive_write(archive, checkpoint_write_bytes,
+            assert(app_softpc_compat_devices_device_archive_capture(&archive));
+            assert(app_softpc_compat_devices_device_archive_write(archive, app_softpc_machine_test_checkpoint_write_bytes,
                 &stream) == LIB_STATUS_OK);
             for (i = step; i < 4; ++i) ica_outb(port + 1u, icw[i]);
             softpc_device_snapshot_capture_pic(&saved);
             assert(saved.adapter[adapter].base == icw[1]);
             assert(saved.adapter[adapter].imr == 0u && saved.adapter[adapter].mode == 0x11u);
             ica0_post(); ica1_post();
-            assert(softpc_device_archive_read(&decoded, checkpoint_read_bytes,
+            assert(app_softpc_compat_devices_device_archive_read(&decoded, app_softpc_machine_test_checkpoint_read_bytes,
                 &stream) == LIB_STATUS_OK);
             assert(stream.offset == stream.byte_count);
-            assert(softpc_device_archive_restore(decoded));
+            assert(app_softpc_compat_devices_device_archive_restore(decoded));
             softpc_device_snapshot_capture_pic(&actual);
             assert(actual.adapter[adapter].sequence == (step == 4 ? 0 : (int)step + 1));
             for (i = step; i < 4; ++i) ica_outb(port + 1u, icw[i]);
@@ -438,8 +438,8 @@ static void verify_pic_initialization_archive(void)
             assert(actual.adapter[adapter].imr == saved.adapter[adapter].imr);
             assert(actual.adapter[adapter].mode == saved.adapter[adapter].mode);
             assert(actual.adapter[adapter].sequence == 0);
-            softpc_device_archive_dispose(decoded);
-            softpc_device_archive_dispose(archive);
+            app_softpc_compat_devices_device_archive_dispose(decoded);
+            app_softpc_compat_devices_device_archive_dispose(archive);
             lib_release(stream.bytes);
         }
         saved = actual;
@@ -450,48 +450,48 @@ static void verify_pic_initialization_archive(void)
         assert(actual.adapter[adapter].sequence == -1);
         assert(actual.adapter[adapter].imr == saved.adapter[adapter].imr);
     }
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void verify_sas_archive(softpc_machine *machine)
+static void app_softpc_machine_test_verify_sas_archive(app_softpc_machine *machine)
 {
-    softpc_ccpu_archive archive = {0};
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    app_softpc_compat_ccpu_archive archive = {0};
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     for (unsigned wrap = 0; wrap < 2; ++wrap) {
         sas_connect_memory(0x40000, 0x40fff, SAS_RAM);
         sas_store(0x40000, 0x42 + wrap);
         sas_connect_memory(0x40000, 0x40fff, SAS_ROM);
         if (wrap) sas_enable_20_bit_wrapping();
         else sas_disable_20_bit_wrapping();
-        assert(softpc_ccpu_archive_capture(&archive));
+        assert(app_softpc_compat_ccpu_archive_capture(&archive));
         sas_connect_memory(0x40000, 0x40fff, SAS_RAM);
         sas_store(0x40000, 0);
         if (wrap) sas_disable_20_bit_wrapping();
         else sas_enable_20_bit_wrapping();
-        assert(softpc_ccpu_archive_restore(&archive));
+        assert(app_softpc_compat_ccpu_archive_restore(&archive));
         assert(sas_hw_at(0x40000) == 0x42 + wrap);
         assert(sas_memory_type(0x40000) == SAS_ROM);
         assert(!!sas_twenty_bit_wrapping_enabled() == wrap);
     }
-    softpc_ccpu_archive_dispose(&archive);
+    app_softpc_compat_ccpu_archive_dispose(&archive);
 }
 
-static void verify_snapshot_archive(void)
+static void app_softpc_machine_test_verify_snapshot_archive(void)
 {
     const unsigned char directory[] = {0x03, 0x20, 0, 0};
     const unsigned char old_page[] = {0x03, 0x30, 0, 0};
     const unsigned char new_page[] = {0x03, 0x40, 0, 0};
     const unsigned char marker[] = {0x5a, 0xa5};
     const unsigned char altered[] = {0, 0};
-    softpc_snapshot_image image = {0};
-    softpc_snapshot_image decoded_image = {0};
-    softpc_ccpu_archive decoded = {0};
-    softpc_device_archive *decoded_devices = NULL;
+    app_softpc_machine_snapshot_image image = {0};
+    app_softpc_machine_snapshot_image decoded_image = {0};
+    app_softpc_compat_ccpu_archive decoded = {0};
+    app_softpc_compat_devices_device_archive *decoded_devices = NULL;
     softpc_ccpu_entry entry = {1, 0u};
-    checkpoint_byte_stream stream = {0};
-    checkpoint_byte_stream device_stream = {0};
-    checkpoint_byte_stream device_round_trip = {0};
-    checkpoint_byte_stream image_stream = {0};
+    app_softpc_machine_test_checkpoint_byte_stream stream = {0};
+    app_softpc_machine_test_checkpoint_byte_stream device_stream = {0};
+    app_softpc_machine_test_checkpoint_byte_stream device_round_trip = {0};
+    app_softpc_machine_test_checkpoint_byte_stream image_stream = {0};
     unsigned char readback[2];
     half_word cmos_value;
     softpc_device_inport_mouse_state mouse_before, mouse_after;
@@ -499,13 +499,13 @@ static void verify_snapshot_archive(void)
     FPSTACKENTRY fpu_stack[8] = {0};
     unsigned index;
 
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x1004u, directory,
-        sizeof(directory)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x2000u, old_page,
-        sizeof(old_page)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x5000u, marker,
-        sizeof(marker)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x1004u, directory,
+        sizeof(directory)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x2000u, old_page,
+        sizeof(old_page)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x5000u, marker,
+        sizeof(marker)) == APP_SOFTPC_MACHINE_OK);
     c_setEAX(0x12345678u);
     c_setEIP(0x7654u);
     c_setCR3(0x1000u);
@@ -535,30 +535,30 @@ static void verify_snapshot_archive(void)
     softpc_device_snapshot_capture_pic(&saved_mouse_pic);
     /* Host drive identity is independent of the empty media archive. CMOS
        is intentionally not its source: this simulates a non-default empty A. */
-    assert(softpc_machine_set_floppy(probe.machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_OK);
-    assert(softpc_device_snapshot_restore_floppy_host(
-        &(softpc_device_floppy_host_state){.drive_type = {3u, 0u}}));
-    assert(softpc_snapshot_image_capture(&image, &entry) == LIB_STATUS_OK);
-    assert(softpc_ccpu_archive_write_core(&image.ccpu,
-        checkpoint_write_bytes, &stream) == LIB_STATUS_OK);
+    assert(app_softpc_machine_set_floppy(app_softpc_machine_test_probe.machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_compat_devices_device_snapshot_restore_floppy_host(
+        &(app_softpc_compat_devices_device_floppy_host_state){.drive_type = {3u, 0u}}));
+    assert(app_softpc_machine_snapshot_image_capture(&image, &entry) == LIB_STATUS_OK);
+    assert(app_softpc_compat_ccpu_archive_write_core(&image.ccpu,
+        app_softpc_machine_test_checkpoint_write_bytes, &stream) == LIB_STATUS_OK);
     assert(stream.byte_count != 0u);
     for (index = 0; index <= 4; index += 4) {
         stream.offset = 0u; stream.bytes[index] ^= 1u;
-        assert(softpc_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
-            checkpoint_read_bytes, &stream) == LIB_STATUS_INVALID_ARGUMENT);
+        assert(app_softpc_compat_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
+            app_softpc_machine_test_checkpoint_read_bytes, &stream) == LIB_STATUS_INVALID_ARGUMENT);
         assert(decoded.memory == NULL && decoded.page_types == NULL &&
             decoded.tlb_page_index == NULL);
         stream.bytes[index] ^= 1u;
     }
     stream.offset = 0u;
-    assert(softpc_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
-        checkpoint_read_bytes,
+    assert(app_softpc_compat_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
+        app_softpc_machine_test_checkpoint_read_bytes,
         &stream) == LIB_STATUS_OK);
     assert(stream.offset == stream.byte_count);
     /* A complete core alone cannot be installed as a machine image. */
     decoded_image.ccpu = decoded;
-    assert(softpc_snapshot_image_restore(&decoded_image) == LIB_STATUS_INVALID_ARGUMENT);
-    decoded_image.ccpu = (softpc_ccpu_archive){0};
+    assert(app_softpc_machine_snapshot_image_restore(&decoded_image) == LIB_STATUS_INVALID_ARGUMENT);
+    decoded_image.ccpu = (app_softpc_compat_ccpu_archive){0};
     assert(decoded.registers.eax == image.ccpu.registers.eax);
     assert(decoded.execution.interrupt_map == image.ccpu.execution.interrupt_map);
     assert(decoded.execution.debug_exception_pending == 1u);
@@ -577,74 +577,74 @@ static void verify_snapshot_archive(void)
     assert(lib_memory_compare(decoded.page_types, image.ccpu.page_types,
         image.ccpu.sas.page_type_bytes) == 0);
     assert(lib_memory_compare(decoded.tlb_page_index, image.ccpu.tlb_page_index,
-        SOFTPC_CCPU_FAST_TLB_PAGE_COUNT) == 0);
+        APP_SOFTPC_COMPAT_CCPU_FAST_TLB_PAGE_COUNT) == 0);
     assert(lib_memory_compare(decoded.tlb.next_set, image.ccpu.tlb.next_set,
         sizeof(decoded.tlb.next_set)) == 0);
     /* The final cursor is checked before the decoded image can be applied. */
     {
-        lib_u32 *last = &image.ccpu.tlb.next_set[SOFTPC_CCPU_TLB_ENTRY_COUNT - 1];
+        lib_u32 *last = &image.ccpu.tlb.next_set[APP_SOFTPC_COMPAT_CCPU_TLB_ENTRY_COUNT - 1];
         lib_u32 saved = *last;
-        *last = SOFTPC_CCPU_TLB_SET_COUNT;
+        *last = APP_SOFTPC_COMPAT_CCPU_TLB_SET_COUNT;
         stream.byte_count = stream.offset = 0;
-        assert(softpc_ccpu_archive_write_core(&image.ccpu,
-            checkpoint_write_bytes, &stream) == LIB_STATUS_OK);
+        assert(app_softpc_compat_ccpu_archive_write_core(&image.ccpu,
+            app_softpc_machine_test_checkpoint_write_bytes, &stream) == LIB_STATUS_OK);
         *last = saved;
-        assert(softpc_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
-            checkpoint_read_bytes, &stream) == LIB_STATUS_INVALID_ARGUMENT);
-        assert(!softpc_ccpu_archive_restore(&decoded));
+        assert(app_softpc_compat_ccpu_archive_read_core(&decoded, image.ccpu.sas.memory_bytes,
+            app_softpc_machine_test_checkpoint_read_bytes, &stream) == LIB_STATUS_INVALID_ARGUMENT);
+        assert(!app_softpc_compat_ccpu_archive_restore(&decoded));
     }
-    softpc_ccpu_archive_dispose(&decoded);
+    app_softpc_compat_ccpu_archive_dispose(&decoded);
     lib_release(stream.bytes);
 
-    assert(softpc_device_archive_write(image.devices,
-        checkpoint_write_bytes, &device_stream) == LIB_STATUS_OK);
+    assert(app_softpc_compat_devices_device_archive_write(image.devices,
+        app_softpc_machine_test_checkpoint_write_bytes, &device_stream) == LIB_STATUS_OK);
     assert(device_stream.byte_count != 0u);
     /* The eight canonical identity bytes are mandatory; a truncated stream
        must fail cleanly. */
     device_stream.byte_count -= 8u;
-    assert(softpc_device_archive_read(&decoded_devices,
-        checkpoint_read_bytes, &device_stream) != LIB_STATUS_OK);
+    assert(app_softpc_compat_devices_device_archive_read(&decoded_devices,
+        app_softpc_machine_test_checkpoint_read_bytes, &device_stream) != LIB_STATUS_OK);
     assert(decoded_devices == NULL);
     device_stream.byte_count += 8u;
     device_stream.offset = 0u;
-    assert(softpc_device_archive_read(&decoded_devices,
-        checkpoint_read_bytes, &device_stream) == LIB_STATUS_OK);
+    assert(app_softpc_compat_devices_device_archive_read(&decoded_devices,
+        app_softpc_machine_test_checkpoint_read_bytes, &device_stream) == LIB_STATUS_OK);
     assert(device_stream.offset == device_stream.byte_count);
-    assert(softpc_device_archive_write(decoded_devices,
-        checkpoint_write_bytes, &device_round_trip) == LIB_STATUS_OK);
+    assert(app_softpc_compat_devices_device_archive_write(decoded_devices,
+        app_softpc_machine_test_checkpoint_write_bytes, &device_round_trip) == LIB_STATUS_OK);
     assert(device_round_trip.byte_count == device_stream.byte_count);
     assert(lib_memory_compare(device_round_trip.bytes, device_stream.bytes,
         device_stream.byte_count) == 0);
     outb(MOUSE_PORT_0, 0x87u);
-    assert(softpc_device_archive_restore(decoded_devices));
+    assert(app_softpc_compat_devices_device_archive_restore(decoded_devices));
     softpc_device_snapshot_capture_inport_mouse(&mouse_after);
     assert(mouse_after.startup_interrupt_bursts == mouse_before.startup_interrupt_bursts);
     assert(mouse_after.mode == 0x11u);
     softpc_device_snapshot_capture_pic(&mouse_pic);
     assert(mouse_pic.adapter[1].count[1] == saved_mouse_pic.adapter[1].count[1]);
     outb(MOUSE_PORT_0, 0x87u);
-    softpc_device_archive_dispose(decoded_devices);
+    app_softpc_compat_devices_device_archive_dispose(decoded_devices);
     lib_release(device_round_trip.bytes);
     lib_release(device_stream.bytes);
 
-    assert(softpc_snapshot_image_write(&image, checkpoint_write_bytes,
+    assert(app_softpc_machine_snapshot_image_write(&image, app_softpc_machine_test_checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.byte_count != 0u);
     assert(image_stream.bytes[3] == 'W');
     image_stream.bytes[3] = 'V';
-    assert(softpc_snapshot_image_read(&decoded_image,
-        checkpoint_read_bytes,
+    assert(app_softpc_machine_snapshot_image_read(&decoded_image,
+        app_softpc_machine_test_checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     assert(image_stream.offset == 4u);
     image_stream.bytes[3] = 'W';
     image_stream.offset = 0u;
     image_stream.bytes[5] ^= 0x10u; /* Header and SAS sizes must agree. */
-    assert(softpc_snapshot_image_read(&decoded_image, checkpoint_read_bytes,
+    assert(app_softpc_machine_snapshot_image_read(&decoded_image, app_softpc_machine_test_checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_INVALID_ARGUMENT);
     image_stream.bytes[5] ^= 0x10u;
     image_stream.offset = 0u;
-    assert(softpc_snapshot_image_read(&decoded_image,
-        checkpoint_read_bytes,
+    assert(app_softpc_machine_snapshot_image_read(&decoded_image,
+        app_softpc_machine_test_checkpoint_read_bytes,
         &image_stream) == LIB_STATUS_OK);
     assert(image_stream.offset == image_stream.byte_count);
     assert(decoded_image.ccpu.memory && decoded_image.devices && decoded_image.media);
@@ -653,7 +653,7 @@ static void verify_snapshot_archive(void)
     assert(decoded_image.entry.trap == image.entry.trap);
     assert(lib_memory_compare(decoded_image.ccpu.memory, image.ccpu.memory,
         image.ccpu.sas.memory_bytes) == 0);
-    softpc_snapshot_image_dispose(&decoded_image);
+    app_softpc_machine_snapshot_image_dispose(&decoded_image);
     lib_release(image_stream.bytes);
 
     NpxFIP = 0x99aabbccu;
@@ -670,23 +670,23 @@ static void verify_snapshot_archive(void)
     setNpxStatusReg(0u);
     cmos_outb(CMOS_PORT, CMOS_SHUT_DOWN);
     cmos_outb(CMOS_DATA, 0x42u);
-    assert(softpc_machine_write_physical(probe.machine, 0x5000u, altered,
-        sizeof(altered)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x5000u, altered,
+        sizeof(altered)) == APP_SOFTPC_MACHINE_OK);
     flush_tlb();
-    assert(softpc_media_archive_prepare(image.media) == LIB_STATUS_OK);
-    assert(softpc_media_archive_restore(image.media) == LIB_STATUS_OK);
-    assert(softpc_device_snapshot_restore_floppy_host(
-        &(softpc_device_floppy_host_state){.drive_type = {4u, 0u}}));
-    assert(softpc_snapshot_image_restore(&image) == LIB_STATUS_OK);
+    assert(app_softpc_compat_media_archive_prepare(image.media) == LIB_STATUS_OK);
+    assert(app_softpc_compat_media_archive_restore(image.media) == LIB_STATUS_OK);
+    assert(app_softpc_compat_devices_device_snapshot_restore_floppy_host(
+        &(app_softpc_compat_devices_device_floppy_host_state){.drive_type = {4u, 0u}}));
+    assert(app_softpc_machine_snapshot_image_restore(&image) == LIB_STATUS_OK);
     assert(debug_exception_pending);
     {
-        softpc_device_floppy_host_state floppy;
-        softpc_device_snapshot_capture_floppy_host(&floppy);
+        app_softpc_compat_devices_device_floppy_host_state floppy;
+        app_softpc_compat_devices_device_snapshot_capture_floppy_host(&floppy);
         assert(floppy.drive_type[0] == 3u && floppy.drive_type[1] == 0u);
-        assert(!softpc_device_snapshot_restore_floppy_host(
-            &(softpc_device_floppy_host_state){.drive_type = {6u, 0u}}));
-        assert(!softpc_device_snapshot_restore_floppy_host(
-            &(softpc_device_floppy_host_state){.drive_type = {4u, 4u}}));
+        assert(!app_softpc_compat_devices_device_snapshot_restore_floppy_host(
+            &(app_softpc_compat_devices_device_floppy_host_state){.drive_type = {6u, 0u}}));
+        assert(!app_softpc_compat_devices_device_snapshot_restore_floppy_host(
+            &(app_softpc_compat_devices_device_floppy_host_state){.drive_type = {4u, 4u}}));
     }
     assert(NpxIntrNeeded && NpxFIP == 0x55667788u);
     TakeNpxExceptionInt();
@@ -707,22 +707,22 @@ static void verify_snapshot_archive(void)
     cmos_outb(CMOS_PORT, CMOS_SHUT_DOWN);
     cmos_inb(CMOS_DATA, &cmos_value);
     assert(cmos_value == 0x5au);
-    assert(softpc_machine_read_physical(probe.machine, 0x5000u, readback,
-        sizeof(readback)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(app_softpc_machine_test_probe.machine, 0x5000u, readback,
+        sizeof(readback)) == APP_SOFTPC_MACHINE_OK);
     assert(readback[0] == marker[0] && readback[1] == marker[1]);
     /* The restored TLB must remain live even after the restored page table is
        changed; rebuilding or flushing it would instead produce 0x4123. */
-    assert(softpc_machine_write_physical(probe.machine, 0x2000u, new_page,
-        sizeof(new_page)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x2000u, new_page,
+        sizeof(new_page)) == APP_SOFTPC_MACHINE_OK);
     assert(lin2phy(0x400123u, 0) == 0x3123u);
-    softpc_snapshot_image_dispose(&image);
+    app_softpc_machine_snapshot_image_dispose(&image);
 }
 
-static void verify_pit_archive(void)
+static void app_softpc_machine_test_verify_pit_archive(void)
 {
     softpc_device_pit_state saved, restored;
 
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
     /* Program channel zero into a non-default active state, then prove that
        a later incompatible reprogram is replaced by the semantic archive. */
     outb(0x43u, 0x36u);
@@ -759,28 +759,28 @@ static void verify_pit_archive(void)
     assert(softpc_device_snapshot_restore_pit(&saved));
 }
 
-static void verify_controller_archives(void)
+static void app_softpc_machine_test_verify_controller_archives(void)
 {
-    softpc_device_dma_state dma_saved, dma_restored;
+    app_softpc_compat_devices_device_dma_state dma_saved, dma_restored;
     softpc_device_pic_state pic_saved, pic_restored;
     softpc_device_fdc_state fdc_saved, fdc_restored;
     softpc_device_hdd_state hdd_saved, hdd_restored;
     softpc_device_ppi_state ppi_saved, ppi_restored;
     softpc_device_inport_mouse_state mouse_saved, mouse_restored;
     softpc_device_keyboard_state keyboard_saved, keyboard_restored;
-    static softpc_device_video_memory_state video_memory_saved,
+    static app_softpc_compat_devices_device_video_memory_state video_memory_saved,
         video_memory_restored;
     softpc_device_video_controller_state video_controller_saved = {0},
         video_controller_restored = {0};
     softpc_device_serial_controller_state serial_saved, serial_restored;
-    softpc_device_serial_host_state serial_host_saved, serial_host_restored;
+    app_softpc_compat_devices_device_serial_host_state serial_host_saved, serial_host_restored;
     softpc_device_parallel_controller_state parallel_saved = {0}, parallel_restored = {0};
-    softpc_device_parallel_host_state parallel_host_saved, parallel_host_restored;
-    softpc_device_archive *keyboard_archive, *parallel_archive;
+    app_softpc_compat_devices_device_parallel_host_state parallel_host_saved, parallel_host_restored;
+    app_softpc_compat_devices_device_archive *keyboard_archive, *parallel_archive;
     half_word value;
     int command;
 
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
 
     /* Drive each controller through its normal port interface before taking
        the archive.  The subsequent capture proves restore reinstalled the
@@ -801,18 +801,18 @@ static void verify_controller_archives(void)
     outb(DMA_CH2_COUNT, 0x78u);
     outb(DMA_CH2_COUNT, 0x56u);
     outb(DMA_FLA_PAGE_REG, 0x9au);
-    softpc_device_snapshot_capture_dma(&dma_saved);
+    app_softpc_compat_devices_device_snapshot_capture_dma(&dma_saved);
     outb(DMA_CLEAR_FLIP_FLOP, 0u);
     outb(DMA_CH2_ADDRESS, 0u);
     outb(DMA_CH2_ADDRESS, 0u);
     outb(DMA_FLA_PAGE_REG, 0u);
     dma_restored = dma_saved;
     dma_restored.first_last[1] = 2u;
-    assert(!softpc_device_snapshot_restore_dma(&dma_restored));
-    softpc_device_snapshot_capture_dma(&dma_restored);
+    assert(!app_softpc_compat_devices_device_snapshot_restore_dma(&dma_restored));
+    app_softpc_compat_devices_device_snapshot_capture_dma(&dma_restored);
     assert(dma_restored.base_address[0][2][0] == 0u);
-    assert(softpc_device_snapshot_restore_dma(&dma_saved));
-    softpc_device_snapshot_capture_dma(&dma_restored);
+    assert(app_softpc_compat_devices_device_snapshot_restore_dma(&dma_saved));
+    app_softpc_compat_devices_device_snapshot_capture_dma(&dma_restored);
     assert(lib_memory_compare(dma_restored.base_address[0][2],
         dma_saved.base_address[0][2], 2u) == 0);
     assert(lib_memory_compare(dma_restored.base_count[0][2],
@@ -956,7 +956,7 @@ static void verify_controller_archives(void)
     outb(0x3f8u, 0x5au);
     outb(0x3fbu, 0x1bu);
     softpc_device_snapshot_capture_serial_controller(&serial_saved);
-    assert(softpc_device_snapshot_capture_serial_host(&serial_host_saved));
+    assert(app_softpc_compat_devices_device_snapshot_capture_serial_host(&serial_host_saved));
     {
         half_word received;
         extern void com_recv_char(int adapter);
@@ -964,24 +964,24 @@ static void verify_controller_archives(void)
         serial_host_saved.port[0].rx[0] = 0x51u;
         serial_host_saved.port[0].rx[1] = 0x52u;
         serial_host_saved.port[0].rx_count = 2u;
-        assert(softpc_device_snapshot_restore_serial_host(&serial_host_saved));
+        assert(app_softpc_compat_devices_device_snapshot_restore_serial_host(&serial_host_saved));
         com_recv_char(0);
         inb(0x3f8u, &received); /* Data-ready -> follow-up input query. */
         assert(received == 0x51u);
         {
-            softpc_device_archive *pending = NULL;
-            assert(softpc_device_archive_capture(&pending));
-            softpc_device_archive_dispose(pending);
+            app_softpc_compat_devices_device_archive *pending = NULL;
+            assert(app_softpc_compat_devices_device_archive_capture(&pending));
+            app_softpc_compat_devices_device_archive_dispose(pending);
         }
         softpc_device_snapshot_capture_serial_controller(&serial_saved);
-        assert(softpc_device_snapshot_capture_serial_host(&serial_host_saved));
+        assert(app_softpc_compat_devices_device_snapshot_capture_serial_host(&serial_host_saved));
     }
     outb(0x3f8u, 0u);
     outb(0x3fbu, 0u);
     assert(softpc_device_snapshot_restore_serial_controller(&serial_saved));
-    assert(softpc_device_snapshot_restore_serial_host(&serial_host_saved));
+    assert(app_softpc_compat_devices_device_snapshot_restore_serial_host(&serial_host_saved));
     softpc_device_snapshot_capture_serial_controller(&serial_restored);
-    assert(softpc_device_snapshot_capture_serial_host(&serial_host_restored));
+    assert(app_softpc_compat_devices_device_snapshot_capture_serial_host(&serial_host_restored));
     assert(lib_memory_compare(&serial_restored, &serial_saved, sizeof(serial_saved)) == 0);
     assert(lib_memory_compare(&serial_host_restored, &serial_host_saved,
         sizeof(serial_host_saved)) == 0);
@@ -1004,24 +1004,24 @@ static void verify_controller_archives(void)
     outb(0x37au, 0xedu);
     outb(0x37au, 0xecu);
     softpc_device_snapshot_capture_parallel_controller(&parallel_saved);
-    assert(softpc_device_snapshot_capture_parallel_host(&parallel_host_saved));
+    assert(app_softpc_compat_devices_device_snapshot_capture_parallel_host(&parallel_host_saved));
     outb(0x378u, 0u);
     outb(0x37au, 0u);
     softpc_device_snapshot_restore_parallel_controller(&parallel_saved);
-    assert(softpc_device_snapshot_restore_parallel_host(&parallel_host_saved));
+    assert(app_softpc_compat_devices_device_snapshot_restore_parallel_host(&parallel_host_saved));
     softpc_device_snapshot_capture_parallel_controller(&parallel_restored);
-    assert(softpc_device_snapshot_capture_parallel_host(&parallel_host_restored));
+    assert(app_softpc_compat_devices_device_snapshot_capture_parallel_host(&parallel_host_restored));
     assert(lib_memory_compare(&parallel_restored, &parallel_saved,
         sizeof(parallel_saved)) == 0);
     assert(lib_memory_compare(&parallel_host_restored, &parallel_host_saved,
         sizeof(parallel_host_saved)) == 0);
 
-    assert(softpc_host_com_set_output_path(0, "snapshot-external-com.log"));
-    assert(softpc_device_snapshot_capture_serial_host(&serial_host_saved));
-    assert(softpc_host_com_set_output_path(0, NULL));
-    assert(softpc_host_lpt_set_output_path(0, "snapshot-external-lpt.log"));
-    assert(softpc_device_snapshot_capture_parallel_host(&parallel_host_saved));
-    assert(softpc_host_lpt_set_output_path(0, NULL));
+    assert(app_softpc_compat_host_com_set_output_path(0, "snapshot-external-com.log"));
+    assert(app_softpc_compat_devices_device_snapshot_capture_serial_host(&serial_host_saved));
+    assert(app_softpc_compat_host_com_set_output_path(0, NULL));
+    assert(app_softpc_compat_host_lpt_set_output_path(0, "snapshot-external-lpt.log"));
+    assert(app_softpc_compat_devices_device_snapshot_capture_parallel_host(&parallel_host_saved));
+    assert(app_softpc_compat_host_lpt_set_output_path(0, NULL));
 
     /* The delayed printer ACK is scheduler state, not a host artifact.  A
        full archive must accept its semantic callback ID and restore it. */
@@ -1030,10 +1030,10 @@ static void verify_controller_archives(void)
     outb(0x37au, 0xecu);
     outb(0x37au, 0xedu);
     parallel_archive = NULL;
-    assert(softpc_device_archive_capture(&parallel_archive));
+    assert(app_softpc_compat_devices_device_archive_capture(&parallel_archive));
     outb(0x378u, 0u);
     q_event_init();
-    assert(softpc_device_archive_restore(parallel_archive));
+    assert(app_softpc_compat_devices_device_archive_restore(parallel_archive));
     inb(0x378u, &value);
     assert(value == 0x33u);
     c_cpu_q_ev_set_count(0u);
@@ -1044,14 +1044,14 @@ static void verify_controller_archives(void)
     assert((value & 0x40u) != 0u);
     /* Polling before either timer fires must cancel both callbacks. */
     Q_EVENT_SNAPSHOT_STATE queue;
-    assert(softpc_device_archive_restore(parallel_archive));
+    assert(app_softpc_compat_devices_device_archive_restore(parallel_archive));
     inb(0x379u, &value);
     assert((value & 0x40u) != 0u);
     inb(0x379u, &value);
     assert((value & 0x40u) == 0u);
     q_event_snapshot_measure(&queue);
     assert(queue.quick_entries == 0u);
-    softpc_device_archive_dispose(parallel_archive);
+    app_softpc_compat_devices_device_archive_dispose(parallel_archive);
 
     /* Preserve the InPort's held movement and selected register without
        replaying port I/O.
@@ -1076,16 +1076,16 @@ static void verify_controller_archives(void)
     /* Plane bytes and programmable DAC entries are guest state.  This does
        not claim controller-register restore; that is a later receiver. */
     EGA_planes[0] = 0x12u;
-    EGA_planes[SOFTPC_DEVICE_VIDEO_PLANE_BYTES - 1u] = 0x34u;
+    EGA_planes[APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_PLANE_BYTES - 1u] = 0x34u;
     DAC[7].red = 0x11u;
     DAC[7].green = 0x22u;
     DAC[7].blue = 0x33u;
-    assert(softpc_device_snapshot_capture_video_memory(&video_memory_saved));
+    assert(app_softpc_compat_devices_device_snapshot_capture_video_memory(&video_memory_saved));
     EGA_planes[0] = 0u;
-    EGA_planes[SOFTPC_DEVICE_VIDEO_PLANE_BYTES - 1u] = 0u;
+    EGA_planes[APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_PLANE_BYTES - 1u] = 0u;
     DAC[7].red = DAC[7].green = DAC[7].blue = 0u;
-    assert(softpc_device_snapshot_restore_video_memory(&video_memory_saved));
-    assert(softpc_device_snapshot_capture_video_memory(&video_memory_restored));
+    assert(app_softpc_compat_devices_device_snapshot_restore_video_memory(&video_memory_saved));
+    assert(app_softpc_compat_devices_device_snapshot_capture_video_memory(&video_memory_restored));
     assert(lib_memory_compare(&video_memory_restored, &video_memory_saved,
         sizeof(video_memory_saved)) == 0);
 
@@ -1149,16 +1149,16 @@ static void verify_controller_archives(void)
     q_event_snapshot_measure(&queue);
     assert(queue.quick_entries == 1u);
     keyboard_archive = NULL;
-    assert(softpc_device_archive_capture(&keyboard_archive));
+    assert(app_softpc_compat_devices_device_archive_capture(&keyboard_archive));
     q_event_init();
-    assert(softpc_device_archive_restore(keyboard_archive));
+    assert(app_softpc_compat_devices_device_archive_restore(keyboard_archive));
     softpc_device_snapshot_capture_keyboard(&keyboard_restored);
     assert(keyboard_restored.refill_event_handle != 0);
     c_cpu_q_ev_set_count(0u);
     dispatch_q_event();
     softpc_device_snapshot_capture_keyboard(&keyboard_restored);
     assert(keyboard_restored.refill_event_handle == 0);
-    softpc_device_archive_dispose(keyboard_archive);
+    app_softpc_compat_devices_device_archive_dispose(keyboard_archive);
 }
 
 int main(void)
@@ -1168,7 +1168,7 @@ int main(void)
     /* cli; BOP f0; hlt; inc ax. The last instruction must not execute. */
     const unsigned char outer[] = {0xfa, 0xc4, 0xc4, 0xf0, 0xf4, 0x40};
     const unsigned char inner[] = {0x90, 0xc4, 0xc4, 0xfe};
-    softpc_machine_options options = {0};
+    app_softpc_machine_options options = {0};
     void (*prior_bop)(void);
     FILE *file = fopen(path, "wb");
     assert(file != NULL);
@@ -1185,35 +1185,35 @@ int main(void)
     options.floppy_path = path;
     options.floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY;
     options.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    assert(softpc_machine_create(&options, &probe.machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(probe.machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x500u, outer,
-        sizeof(outer)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(probe.machine, 0x600u, inner,
-        sizeof(inner)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_create(&options, &app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x500u, outer,
+        sizeof(outer)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(app_softpc_machine_test_probe.machine, 0x600u, inner,
+        sizeof(inner)) == APP_SOFTPC_MACHINE_OK);
     assert(c_setCS(0u) == 0);
     c_setEIP(0x500u);
     c_setEAX(0x1234u);
     prior_bop = BIOS[0xf0];
-    BIOS[0xf0] = nested_bios;
-    softpc_ccpu_lifecycle_observe(observe, &probe);
-    assert(softpc_machine_run(probe.machine) == SOFTPC_MACHINE_OK);
-    softpc_ccpu_lifecycle_observe(NULL, NULL);
+    BIOS[0xf0] = app_softpc_machine_test_nested_bios;
+    app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_test_observe, &app_softpc_machine_test_probe);
+    assert(app_softpc_machine_run(app_softpc_machine_test_probe.machine) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_compat_ccpu_lifecycle_observe(NULL, NULL);
     BIOS[0xf0] = prior_bop;
-    assert(probe.halted == 1u && probe.nested_returned && probe.captures == 1u);
+    assert(app_softpc_machine_test_probe.halted == 1u && app_softpc_machine_test_probe.nested_returned && app_softpc_machine_test_probe.captures == 1u);
     assert(c_getEAX() == 0x1234u && c_getEIP() == 0x505u);
-    verify_reentry();
-    verify_timeout();
-    verify_translation();
-    verify_stack_address_width();
-    verify_cpu_side_state();
-    verify_pic_initialization_archive();
-    verify_sas_archive(probe.machine);
-    verify_snapshot_archive();
-    verify_pit_archive();
-    verify_controller_archives();
-    softpc_machine_destroy(probe.machine);
-    assert(softpc_test_remove_image(options.hard_disk_path));
-    assert(softpc_test_remove_image(path));
+    app_softpc_machine_test_verify_reentry();
+    app_softpc_machine_test_verify_timeout();
+    app_softpc_machine_test_verify_translation();
+    app_softpc_machine_test_verify_stack_address_width();
+    app_softpc_machine_test_verify_cpu_side_state();
+    app_softpc_machine_test_verify_pic_initialization_archive();
+    app_softpc_machine_test_verify_sas_archive(app_softpc_machine_test_probe.machine);
+    app_softpc_machine_test_verify_snapshot_archive();
+    app_softpc_machine_test_verify_pit_archive();
+    app_softpc_machine_test_verify_controller_archives();
+    app_softpc_machine_destroy(app_softpc_machine_test_probe.machine);
+    assert(app_softpc_test_remove_image(options.hard_disk_path));
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }

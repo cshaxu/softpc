@@ -19,9 +19,9 @@
 #include "cmos.h"
 
 extern void (*BIOS[256])(void);
-static void write_floppy(const char *path, unsigned char marker);
+static void app_softpc_machine_test_write_floppy(const char *path, unsigned char marker);
 
-static void check_identity(softpc_machine *machine, unsigned int type)
+static void app_softpc_machine_test_check_identity(app_softpc_machine *machine, unsigned int type)
 {
     half_word value = 0;
     unsigned char equipment[2];
@@ -31,8 +31,8 @@ static void check_identity(softpc_machine *machine, unsigned int type)
     if (value != (type << 4))
         fprintf(stderr, "floppy type=%u CMOS=%02x\n", type, value);
     assert(value == (type << 4));
-    assert(softpc_machine_read_physical(machine, 0x410u, equipment, 2u) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, 0x410u, equipment, 2u) ==
+        APP_SOFTPC_MACHINE_OK);
     assert((equipment[0] & 0xc1u) == 1u);
     c_setEAX(0x0800u); c_setEDX(0u); c_setEBX(0u);
     BIOS[BIOS_DISKETTE_IO]();
@@ -46,7 +46,7 @@ static void check_identity(softpc_machine *machine, unsigned int type)
     assert((c_getEDX() & 0xffu) == 1u);
 }
 
-static void check_empty(void)
+static void app_softpc_machine_test_check_empty(void)
 {
     FDC_CMD_BLOCK command[MAX_COMMAND_LEN] = {0};
     FDC_RESULT_BLOCK result[MAX_RESULT_LEN] = {0};
@@ -76,74 +76,74 @@ static void check_empty(void)
     assert(get_r1_ST1_no_data(result) && !get_r1_ST1_write_protected(result));
 }
 
-static void check_change_line(int changed)
+static void app_softpc_machine_test_check_change_line(int changed)
 {
     half_word value;
     inb(DISKETTE_DIR_REG, &value);
     assert(!!(value & DIR_DISKETTE_CHANGE) == changed);
 }
 
-static void check_lifecycle(const char *path)
+static void app_softpc_machine_test_check_lifecycle(const char *path)
 {
     static const long sizes[] = {368640L, 1228800L, 737280L, 1474560L, 2949120L};
-    softpc_machine_options options = {0};
-    softpc_machine *machine = NULL;
+    app_softpc_machine_options options = {0};
+    app_softpc_machine *machine = NULL;
     unsigned int mode, profile;
     for (profile = 0; profile <= 5u; ++profile) {
         unsigned int type = profile == 0u ? GFI_DRIVE_TYPE_144 : profile;
-        if (profile != 0u) softpc_test_blank_image(path, sizes[profile - 1u]);
+        if (profile != 0u) app_softpc_test_blank_image(path, sizes[profile - 1u]);
         options.floppy_path = path;
-        assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
         if (profile == 0u)
-            assert(softpc_machine_set_floppy(machine, NULL,
-                LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_OK);
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-        check_identity(machine, type);
+            assert(app_softpc_machine_set_floppy(machine, NULL,
+                LIB_STORAGE_MEDIUM_OVERLAY) == APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
+        app_softpc_machine_test_check_identity(machine, type);
         /* Replacing any startup profile with a 1.44M image must not change
            hardware. All media access modes keep the same empty-drive facts. */
-        assert(softpc_machine_set_floppy(machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_OK);
-        write_floppy(path, 0x5au);
+        assert(app_softpc_machine_set_floppy(machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) == APP_SOFTPC_MACHINE_OK);
+        app_softpc_machine_test_write_floppy(path, 0x5au);
         for (mode = 0; mode <= LIB_STORAGE_MEDIUM_OVERLAY; ++mode) {
             FDC_CMD_BLOCK command[MAX_COMMAND_LEN] = {0};
             FDC_RESULT_BLOCK result[MAX_RESULT_LEN] = {0};
-            assert(softpc_machine_set_floppy(machine, path, mode) == SOFTPC_MACHINE_OK);
-            check_identity(machine, type);
+            assert(app_softpc_machine_set_floppy(machine, path, mode) == APP_SOFTPC_MACHINE_OK);
+            app_softpc_machine_test_check_identity(machine, type);
             outb(DISKETTE_DOR_REG, 0x1cu);
-            check_change_line(1);
+            app_softpc_machine_test_check_change_line(1);
             put_c8_cmd(command, FDC_SEEK);
             put_c8_new_cyl(command, 0u);
             assert(gfi_fdc_command(command, result) == SUCCESS);
-            check_change_line(1);
+            app_softpc_machine_test_check_change_line(1);
             put_c8_new_cyl(command, 1u);
             assert(gfi_fdc_command(command, result) == SUCCESS);
-            check_change_line(0);
-            assert(softpc_machine_set_floppy(machine, path, mode) == SOFTPC_MACHINE_OK);
-            check_change_line(0);
+            app_softpc_machine_test_check_change_line(0);
+            assert(app_softpc_machine_set_floppy(machine, path, mode) == APP_SOFTPC_MACHINE_OK);
+            app_softpc_machine_test_check_change_line(0);
             put_c7_cmd(command, FDC_SENSE_DRIVE_STATUS);
             assert(gfi_fdc_command(command, result) == SUCCESS);
             assert(get_r2_ST3_ready(result));
             assert(get_r2_ST3_write_protected(result) ==
                 (mode == LIB_STORAGE_MEDIUM_READONLY));
-            assert(softpc_machine_set_floppy(machine, NULL, mode) == SOFTPC_MACHINE_OK);
-            check_identity(machine, type);
-            check_empty();
-            assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-            check_identity(machine, type);
-            check_empty();
+            assert(app_softpc_machine_set_floppy(machine, NULL, mode) == APP_SOFTPC_MACHINE_OK);
+            app_softpc_machine_test_check_identity(machine, type);
+            app_softpc_machine_test_check_empty();
+            assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
+            app_softpc_machine_test_check_identity(machine, type);
+            app_softpc_machine_test_check_empty();
         }
-        softpc_machine_destroy(machine);
+        app_softpc_machine_destroy(machine);
         assert(gfi_drive_type(0) == GFI_DRIVE_TYPE_NULL);
     }
 }
 
-static void write_floppy(const char *path, unsigned char marker)
+static void app_softpc_machine_test_write_floppy(const char *path, unsigned char marker)
 {
     unsigned char sector[512] = { 0 };
     sector[0] = marker;
-    softpc_test_write_floppy(path, sector);
+    app_softpc_test_write_floppy(path, sector);
 }
 
-static void program_dma_read(void)
+static void app_softpc_machine_test_program_dma_read(void)
 {
     /* Channel 2, 0600h, 512 bytes, device-to-memory single transfer. */
     outb(0x0au, 0x06u);
@@ -158,7 +158,7 @@ static void program_dma_read(void)
     outb(0x0au, 0x02u);
 }
 
-static void program_dma_read_multi(void)
+static void app_softpc_machine_test_program_dma_read_multi(void)
 {
     /* Channel 2, 0600h, 1024 bytes, device-to-memory single transfer. */
     outb(0x0au, 0x06u);
@@ -173,7 +173,7 @@ static void program_dma_read_multi(void)
     outb(0x0au, 0x02u);
 }
 
-static void program_dma_write(unsigned short address, unsigned short count)
+static void app_softpc_machine_test_program_dma_write(unsigned short address, unsigned short count)
 {
     outb(0x0au, 0x06u);
     outb(0x0cu, 0u);
@@ -187,7 +187,7 @@ static void program_dma_write(unsigned short address, unsigned short count)
     outb(0x0au, 0x02u);
 }
 
-static void fdc_wait(unsigned char direction)
+static void app_softpc_machine_test_fdc_wait(unsigned char direction)
 {
     unsigned char status;
     for (unsigned attempt = 0; attempt < 4; ++attempt) {
@@ -197,21 +197,21 @@ static void fdc_wait(unsigned char direction)
     assert(0 && "FDC did not enter the expected direction");
 }
 
-static unsigned char fdc_result(void)
+static unsigned char app_softpc_machine_test_fdc_result(void)
 {
     unsigned char value;
-    fdc_wait(FDC_RQM | FDC_DIO);
+    app_softpc_machine_test_fdc_wait(FDC_RQM | FDC_DIO);
     inb(DISKETTE_DATA_REG, &value);
     return value;
 }
 
-static void fdc_write(unsigned char value)
+static void app_softpc_machine_test_fdc_write(unsigned char value)
 {
-    fdc_wait(FDC_RQM);
+    app_softpc_machine_test_fdc_wait(FDC_RQM);
     outb(DISKETTE_DATA_REG, value);
 }
 
-static void check_reset_recalibrate(void)
+static void app_softpc_machine_test_check_reset_recalibrate(void)
 {
     IU32 hook = 0;
     half_word mask;
@@ -223,24 +223,24 @@ static void check_reset_recalibrate(void)
     assert(ica_intack(&hook) == 14);
     outb(0x20u, 0x66u);
     /* WinME skips Sense Interrupt Status between reset and recalibration. */
-    fdc_write(FDC_RECALIBRATE);
-    fdc_write(0u);
+    app_softpc_machine_test_fdc_write(FDC_RECALIBRATE);
+    app_softpc_machine_test_fdc_write(0u);
     assert(ica_intack(&hook) == 14);
     outb(0x20u, 0x66u);
     outb(0x21u, mask);
 }
 
-static void fdc_drain_data_result(void)
+static void app_softpc_machine_test_fdc_drain_data_result(void)
 {
     unsigned int index;
     /* READ/WRITE/FORMAT complete with a seven-byte result phase.  The
        original FLA cannot accept the next command until every byte is read. */
     for (index = 0u; index < 6u; ++index) {
-        (void)fdc_result();
+        (void)app_softpc_machine_test_fdc_result();
     }
 }
 
-static unsigned char fdc_read(unsigned char phase)
+static unsigned char app_softpc_machine_test_fdc_read(unsigned char phase)
 {
     half_word status, value;
     inb(DISKETTE_STATUS_REG, &status);
@@ -251,14 +251,14 @@ static unsigned char fdc_read(unsigned char phase)
     return value;
 }
 
-static void sector_command(unsigned char op, unsigned char head, unsigned char start, unsigned char end)
+static void app_softpc_machine_test_sector_command(unsigned char op, unsigned char head, unsigned char start, unsigned char end)
 {
     const unsigned char bytes[] = { op, (unsigned char)(head << 2),
         0, head, start, 2, end, 0x1b, 0xff };
-    for (unsigned i = 0; i < sizeof(bytes); ++i) fdc_write(bytes[i]);
+    for (unsigned i = 0; i < sizeof(bytes); ++i) app_softpc_machine_test_fdc_write(bytes[i]);
 }
 
-static void check_dma_sectors(softpc_machine *machine)
+static void app_softpc_machine_test_check_dma_sectors(app_softpc_machine *machine)
 {
     unsigned char data[1024];
 
@@ -266,18 +266,18 @@ static void check_dma_sectors(softpc_machine *machine)
     for (unsigned length = 511u; length <= 514u; ++length) {
         for (unsigned i = 0; i < sizeof(data); ++i)
             data[i] = i < 512u ? 0x51u : 0xa1u;
-        assert(softpc_machine_write_physical(machine, 0x600u, data, sizeof(data)) ==
-            SOFTPC_MACHINE_OK);
-        program_dma_write(0x600u, (unsigned short)(length - 1u));
-        sector_command(FDC_WRITE_DATA, 0u, 1u, 2u);
-        assert(fdc_read(0u) == 0u);
-        fdc_drain_data_result();
-        program_dma_read_multi();
-        sector_command(FDC_READ_DATA, 0u, 1u, 2u);
-        assert(fdc_read(0u) == 0u);
-        fdc_drain_data_result();
-        assert(softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
-            SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_write_physical(machine, 0x600u, data, sizeof(data)) ==
+            APP_SOFTPC_MACHINE_OK);
+        app_softpc_machine_test_program_dma_write(0x600u, (unsigned short)(length - 1u));
+        app_softpc_machine_test_sector_command(FDC_WRITE_DATA, 0u, 1u, 2u);
+        assert(app_softpc_machine_test_fdc_read(0u) == 0u);
+        app_softpc_machine_test_fdc_drain_data_result();
+        app_softpc_machine_test_program_dma_read_multi();
+        app_softpc_machine_test_sector_command(FDC_READ_DATA, 0u, 1u, 2u);
+        assert(app_softpc_machine_test_fdc_read(0u) == 0u);
+        app_softpc_machine_test_fdc_drain_data_result();
+        assert(app_softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
+            APP_SOFTPC_MACHINE_OK);
         for (unsigned i = 0; i < length; ++i)
             assert(data[i] == (i < 512u ? 0x51u : 0xa1u));
         for (unsigned i = length; i < (length <= 512u ? 512u : 1024u); ++i)
@@ -291,67 +291,67 @@ static void check_dma_sectors(softpc_machine *machine)
     };
     for (unsigned i = 0; i < sizeof(tracks) / sizeof(tracks[0]); ++i) {
         unsigned end = tracks[i][0];
-        program_dma_read_multi();
-        sector_command(FDC_READ_DATA | 0x80u, 0u, end, end);
+        app_softpc_machine_test_program_dma_read_multi();
+        app_softpc_machine_test_sector_command(FDC_READ_DATA | 0x80u, 0u, end, end);
         for (unsigned j = 1; j < sizeof(tracks[i]); ++j)
-            assert(fdc_read(0u) == tracks[i][j]);
-        assert(softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
-            SOFTPC_MACHINE_OK);
+            assert(app_softpc_machine_test_fdc_read(0u) == tracks[i][j]);
+        assert(app_softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
+            APP_SOFTPC_MACHINE_OK);
         for (unsigned i = 512u; i < sizeof(data); ++i) assert(data[i] == 0x9bu);
     }
     data[512] = 0x3cu;
-    assert(softpc_machine_write_physical(machine, 0x600u, data, sizeof(data)) ==
-        SOFTPC_MACHINE_OK);
-    program_dma_write(0x600u, 1023u);
-    sector_command(FDC_WRITE_DATA | 0x80u, 0u, 18u, 18u);
-    assert(fdc_read(0u) == 4u);
-    fdc_drain_data_result();
-    program_dma_read();
-    sector_command(FDC_READ_DATA, 1u, 1u, 1u);
-    assert(fdc_read(0u) == 4u);
-    fdc_drain_data_result();
-    assert(softpc_machine_read_physical(machine, 0x600u, data, 512u) ==
-        SOFTPC_MACHINE_OK && data[0] == 0x3cu);
+    assert(app_softpc_machine_write_physical(machine, 0x600u, data, sizeof(data)) ==
+        APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_program_dma_write(0x600u, 1023u);
+    app_softpc_machine_test_sector_command(FDC_WRITE_DATA | 0x80u, 0u, 18u, 18u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 4u);
+    app_softpc_machine_test_fdc_drain_data_result();
+    app_softpc_machine_test_program_dma_read();
+    app_softpc_machine_test_sector_command(FDC_READ_DATA, 1u, 1u, 1u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 4u);
+    app_softpc_machine_test_fdc_drain_data_result();
+    assert(app_softpc_machine_read_physical(machine, 0x600u, data, 512u) ==
+        APP_SOFTPC_MACHINE_OK && data[0] == 0x3cu);
 
-    program_dma_write(0x600u, 511u);
+    app_softpc_machine_test_program_dma_write(0x600u, 511u);
     outb(0x0au, 0x06u);
-    sector_command(FDC_WRITE_DATA, 0u, 1u, 1u);
-    assert(fdc_read(0u) == 0x40u);
-    fdc_drain_data_result();
+    app_softpc_machine_test_sector_command(FDC_WRITE_DATA, 0u, 1u, 1u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 0x40u);
+    app_softpc_machine_test_fdc_drain_data_result();
 }
 
-static void check_non_dma_errors(softpc_machine *machine)
+static void app_softpc_machine_test_check_non_dma_errors(app_softpc_machine *machine)
 {
     half_word status;
     unsigned char invalid[] = { FDC_READ_DATA, 0, 0, 0, 1, 7, 1, 0x1b, 0xff };
-    fdc_write(FDC_SPECIFY); fdc_write(0xdfu); fdc_write(3u);
-    for (unsigned i = 0; i < sizeof(invalid); ++i) fdc_write(invalid[i]);
-    assert(fdc_read(0u) == 0x40u);
-    assert(fdc_read(0u) == 4u);
-    for (unsigned i = 0; i < 5; ++i) (void)fdc_read(0u);
+    app_softpc_machine_test_fdc_write(FDC_SPECIFY); app_softpc_machine_test_fdc_write(0xdfu); app_softpc_machine_test_fdc_write(3u);
+    for (unsigned i = 0; i < sizeof(invalid); ++i) app_softpc_machine_test_fdc_write(invalid[i]);
+    assert(app_softpc_machine_test_fdc_read(0u) == 0x40u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 4u);
+    for (unsigned i = 0; i < 5; ++i) (void)app_softpc_machine_test_fdc_read(0u);
     invalid[0] = FDC_WRITE_DATA;
-    for (unsigned i = 0; i < sizeof(invalid); ++i) fdc_write(invalid[i]);
-    fdc_write(0x55u);
-    assert(fdc_read(0u) == 0x40u);
-    fdc_drain_data_result();
-    assert(softpc_machine_set_floppy(machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) ==
-        SOFTPC_MACHINE_OK);
-    sector_command(FDC_READ_DATA, 0u, 1u, 1u);
-    assert(fdc_read(0u) == 0x40u);
-    fdc_drain_data_result();
-    sector_command(FDC_WRITE_DATA, 0u, 1u, 1u);
-    fdc_write(0x55u);
-    assert(fdc_read(0u) == 0x40u);
-    fdc_drain_data_result();
+    for (unsigned i = 0; i < sizeof(invalid); ++i) app_softpc_machine_test_fdc_write(invalid[i]);
+    app_softpc_machine_test_fdc_write(0x55u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 0x40u);
+    app_softpc_machine_test_fdc_drain_data_result();
+    assert(app_softpc_machine_set_floppy(machine, NULL, LIB_STORAGE_MEDIUM_OVERLAY) ==
+        APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_sector_command(FDC_READ_DATA, 0u, 1u, 1u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 0x40u);
+    app_softpc_machine_test_fdc_drain_data_result();
+    app_softpc_machine_test_sector_command(FDC_WRITE_DATA, 0u, 1u, 1u);
+    app_softpc_machine_test_fdc_write(0x55u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 0x40u);
+    app_softpc_machine_test_fdc_drain_data_result();
     invalid[1] = 1u; /* An absent drive times out without a result phase. */
     invalid[5] = 2u;
-    for (unsigned i = 0; i < sizeof(invalid); ++i) fdc_write(invalid[i]);
-    fdc_write(0x55u);
+    for (unsigned i = 0; i < sizeof(invalid); ++i) app_softpc_machine_test_fdc_write(invalid[i]);
+    app_softpc_machine_test_fdc_write(0x55u);
     inb(DISKETTE_STATUS_REG, &status);
     assert(!(status & (FDC_BUSY | FDC_DIO | FDC_NDMA)));
 }
 
-static void check_non_dma(softpc_machine *machine)
+static void app_softpc_machine_test_check_non_dma(app_softpc_machine *machine)
 {
     softpc_device_fdc_state saved;
     IU32 hook = 0;
@@ -360,68 +360,68 @@ static void check_non_dma(softpc_machine *machine)
     outb(0x21u, 0xbfu);
     unsigned char data[1024];
     for (unsigned i = 0; i < sizeof(data); ++i) data[i] = 0x33u;
-    assert(softpc_machine_write_physical(machine, 0x600u, data, sizeof(data)) ==
-        SOFTPC_MACHINE_OK);
-    program_dma_write(0x600u, 1023u);
-    fdc_write(FDC_SPECIFY); fdc_write(0xdfu); fdc_write(3u);
-    sector_command(FDC_WRITE_DATA, 0u, 1u, 2u);
+    assert(app_softpc_machine_write_physical(machine, 0x600u, data, sizeof(data)) ==
+        APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_program_dma_write(0x600u, 1023u);
+    app_softpc_machine_test_fdc_write(FDC_SPECIFY); app_softpc_machine_test_fdc_write(0xdfu); app_softpc_machine_test_fdc_write(3u);
+    app_softpc_machine_test_sector_command(FDC_WRITE_DATA, 0u, 1u, 2u);
     for (unsigned i = 0; i < sizeof(data); ++i) {
         assert(ica_intack(&hook) == 14);
         outb(0x20u, 0x66u);
         if (i == 117u) {
             softpc_device_snapshot_capture_fdc(&saved);
             assert(saved.ndma_count == 117 && saved.command[4] == 1u);
-            for (unsigned j = i; j < 513u; ++j) fdc_write(0u);
+            for (unsigned j = i; j < 513u; ++j) app_softpc_machine_test_fdc_write(0u);
             assert(softpc_device_snapshot_restore_fdc(&saved));
         }
-        fdc_write((unsigned char)(i + i / 512u));
+        app_softpc_machine_test_fdc_write((unsigned char)(i + i / 512u));
     }
-    assert(fdc_read(0u) == 0u);
-    fdc_drain_data_result();
-    program_dma_read_multi();
-    sector_command(FDC_READ_DATA, 0u, 1u, 2u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 0u);
+    app_softpc_machine_test_fdc_drain_data_result();
+    app_softpc_machine_test_program_dma_read_multi();
+    app_softpc_machine_test_sector_command(FDC_READ_DATA, 0u, 1u, 2u);
     for (unsigned i = 0; i < sizeof(data); ++i) {
         assert(ica_intack(&hook) == 14);
         outb(0x20u, 0x66u);
         if (i == 123u) {
             softpc_device_snapshot_capture_fdc(&saved);
-            for (unsigned j = i; j < 513u; ++j) (void)fdc_read(FDC_NDMA);
+            for (unsigned j = i; j < 513u; ++j) (void)app_softpc_machine_test_fdc_read(FDC_NDMA);
             assert(softpc_device_snapshot_restore_fdc(&saved));
         }
-        assert(fdc_read(FDC_NDMA) == (unsigned char)(i + i / 512u));
+        assert(app_softpc_machine_test_fdc_read(FDC_NDMA) == (unsigned char)(i + i / 512u));
     }
-    assert(fdc_read(0u) == 0u);
-    fdc_drain_data_result();
-    assert(softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_test_fdc_read(0u) == 0u);
+    app_softpc_machine_test_fdc_drain_data_result();
+    assert(app_softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
+        APP_SOFTPC_MACHINE_OK);
     for (unsigned i = 0; i < sizeof(data); ++i) assert(data[i] == 0x33u);
 
     outb(0x21u, mask);
-    sector_command(FDC_WRITE_DATA | 0x80u, 0u, 1u, 1u);
+    app_softpc_machine_test_sector_command(FDC_WRITE_DATA | 0x80u, 0u, 1u, 1u);
     for (unsigned i = 0; i < sizeof(data); ++i)
-        fdc_write(i < 512u ? (unsigned char)i : 0x9bu);
-    assert(fdc_read(0u) == 0u);
-    fdc_drain_data_result();
-    sector_command(FDC_READ_DATA | 0x80u, 0u, 1u, 1u);
+        app_softpc_machine_test_fdc_write(i < 512u ? (unsigned char)i : 0x9bu);
+    assert(app_softpc_machine_test_fdc_read(0u) == 0u);
+    app_softpc_machine_test_fdc_drain_data_result();
+    app_softpc_machine_test_sector_command(FDC_READ_DATA | 0x80u, 0u, 1u, 1u);
     for (unsigned i = 0; i < sizeof(data); ++i)
-        assert(fdc_read(FDC_NDMA) == (i < 512u ? (unsigned char)i : 0x9bu));
-    assert(fdc_read(0u) == 0u);
-    fdc_drain_data_result();
+        assert(app_softpc_machine_test_fdc_read(FDC_NDMA) == (i < 512u ? (unsigned char)i : 0x9bu));
+    assert(app_softpc_machine_test_fdc_read(0u) == 0u);
+    app_softpc_machine_test_fdc_drain_data_result();
     /* The untouched channel must still transfer both sectors in DMA mode. */
-    fdc_write(FDC_SPECIFY); fdc_write(0xdfu); fdc_write(2u);
-    sector_command(FDC_READ_DATA, 0u, 1u, 2u);
-    assert(fdc_read(0u) == 0u);
-    fdc_drain_data_result();
-    assert(softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
-        SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_fdc_write(FDC_SPECIFY); app_softpc_machine_test_fdc_write(0xdfu); app_softpc_machine_test_fdc_write(2u);
+    app_softpc_machine_test_sector_command(FDC_READ_DATA, 0u, 1u, 2u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 0u);
+    app_softpc_machine_test_fdc_drain_data_result();
+    assert(app_softpc_machine_read_physical(machine, 0x600u, data, sizeof(data)) ==
+        APP_SOFTPC_MACHINE_OK);
     for (unsigned i = 0; i < sizeof(data); ++i)
         assert(data[i] == (unsigned char)(i + i / 512u));
-    program_dma_read();
-    sector_command(FDC_READ_DATA, 1u, 1u, 1u);
-    assert(fdc_read(0u) == 4u);
-    fdc_drain_data_result();
-    assert(softpc_machine_read_physical(machine, 0x600u, data, 512u) ==
-        SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_program_dma_read();
+    app_softpc_machine_test_sector_command(FDC_READ_DATA, 1u, 1u, 1u);
+    assert(app_softpc_machine_test_fdc_read(0u) == 4u);
+    app_softpc_machine_test_fdc_drain_data_result();
+    assert(app_softpc_machine_read_physical(machine, 0x600u, data, 512u) ==
+        APP_SOFTPC_MACHINE_OK);
     for (unsigned i = 0; i < 512u; ++i) assert(data[i] == 0x9bu);
 }
 
@@ -429,8 +429,8 @@ int main(void)
 {
     const char *path = "softpc-fdc-smoke.img";
     const char *replacement = "softpc-fdc-swap.img";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
+    app_softpc_machine_options options = { path, NULL };
+    app_softpc_machine *machine = NULL;
     unsigned char byte = 0u;
     unsigned char result;
     unsigned char cmos_disk = 0u;
@@ -439,9 +439,9 @@ int main(void)
     FDC_RESULT_BLOCK format_result[MAX_RESULT_LEN] = { 0 };
     unsigned char format_ids[4] = { 0u, 0u, 2u, 2u };
 
-    write_floppy(path, 0x5au);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_write_floppy(path, 0x5au);
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     assert(gfi_drive_type(0) == GFI_DRIVE_TYPE_144);
     /* The original CMOS POST must receive the drive capability supplied by
        the standalone image GFI port: A: is a 1.44M drive (high nibble 4). */
@@ -450,50 +450,50 @@ int main(void)
     assert(cmos_disk == 0u);
     assert(cmos_read_byte(CMOS_DISKETTE, &cmos_diskette) == SUCCESS);
     assert(cmos_diskette == 0x40u);
-    program_dma_read();
+    app_softpc_machine_test_program_dma_read();
     outb(DISKETTE_DOR_REG, 0x1cu);
-    check_change_line(0);
+    app_softpc_machine_test_check_change_line(0);
     /* An absent drive still answers a controller status query. */
     for (unsigned unit = 1u; unit < MAX_DISKETTES; ++unit) {
         assert(gfi_drive_type(unit) == GFI_DRIVE_TYPE_NULL);
         for (unsigned selection = unit; selection < 256u; selection += 4u) {
-            fdc_write(FDC_SENSE_DRIVE_STATUS);
-            fdc_write((unsigned char)selection);
-            result = fdc_result();
+            app_softpc_machine_test_fdc_write(FDC_SENSE_DRIVE_STATUS);
+            app_softpc_machine_test_fdc_write((unsigned char)selection);
+            result = app_softpc_machine_test_fdc_result();
             assert(result == (selection & 7u));
             inb(DISKETTE_STATUS_REG, &result);
             assert((result & (FDC_BUSY | FDC_DIO)) == 0u);
         }
     }
-    fdc_write(FDC_READ_DATA);
-    fdc_write(0x00u);
-    fdc_write(0x00u);
-    fdc_write(0x00u);
-    fdc_write(0x01u);
-    fdc_write(0x02u);
-    fdc_write(0x01u);
-    fdc_write(0x1bu);
-    fdc_write(0xffu);
-    result = fdc_result();
+    app_softpc_machine_test_fdc_write(FDC_READ_DATA);
+    app_softpc_machine_test_fdc_write(0x00u);
+    app_softpc_machine_test_fdc_write(0x00u);
+    app_softpc_machine_test_fdc_write(0x00u);
+    app_softpc_machine_test_fdc_write(0x01u);
+    app_softpc_machine_test_fdc_write(0x02u);
+    app_softpc_machine_test_fdc_write(0x01u);
+    app_softpc_machine_test_fdc_write(0x1bu);
+    app_softpc_machine_test_fdc_write(0xffu);
+    result = app_softpc_machine_test_fdc_result();
     assert(result == 0u);
-    fdc_drain_data_result();
-    assert(softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
-        SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_fdc_drain_data_result();
+    assert(app_softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
+        APP_SOFTPC_MACHINE_OK);
     assert(byte == 0x5au);
 
-    check_reset_recalibrate();
+    app_softpc_machine_test_check_reset_recalibrate();
 
     /* Swap without ejecting. The head stays on track 1 across the swap. */
     put_c8_cmd(format_command, FDC_SEEK);
     put_c8_new_cyl(format_command, 1u);
     assert(gfi_fdc_command(format_command, format_result) == SUCCESS);
-    write_floppy(replacement, 0xa5u);
-    assert(softpc_machine_set_floppy(machine, replacement,
-        LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_OK);
-    check_change_line(1);
+    app_softpc_machine_test_write_floppy(replacement, 0xa5u);
+    assert(app_softpc_machine_set_floppy(machine, replacement,
+        LIB_STORAGE_MEDIUM_OVERLAY) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_check_change_line(1);
     put_c6_cmd(format_command, FDC_RECALIBRATE);
     assert(gfi_fdc_command(format_command, format_result) == SUCCESS);
-    check_change_line(0);
+    app_softpc_machine_test_check_change_line(0);
 
     /* Original nt_rflop advances the result CHRN after a multi-sector DMA
        command.  The raw-image port must preserve that GFI-server contract
@@ -501,7 +501,7 @@ int main(void)
     {
         FDC_CMD_BLOCK command[MAX_COMMAND_LEN] = { 0 };
         FDC_RESULT_BLOCK command_result[MAX_RESULT_LEN] = { 0 };
-        program_dma_read_multi();
+        app_softpc_machine_test_program_dma_read_multi();
         put_c0_cmd(command, FDC_READ_DATA);
         put_c0_drive(command, 0u);
         put_c0_cyl(command, 0u);
@@ -514,8 +514,8 @@ int main(void)
         assert(get_r0_cyl(command_result) == 0u);
         assert(get_r0_head(command_result) == 0u);
         assert(get_r0_sector(command_result) == 3u);
-        assert(softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
-            SOFTPC_MACHINE_OK && byte == 0xa5u);
+        assert(app_softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
+            APP_SOFTPC_MACHINE_OK && byte == 0xa5u);
         assert(get_r0_N(command_result) == 2u);
 
         /* Raw IBM images have fixed 512-byte sectors.  A mismatched N must
@@ -536,18 +536,18 @@ int main(void)
 
     /* The raw-image port consumes the original FDC format DMA CHRN list;
        no replacement floppy controller participates. */
-    assert(softpc_machine_write_physical(machine, 0x700u, format_ids,
-        sizeof(format_ids)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(machine, 0x700u, format_ids,
+        sizeof(format_ids)) == APP_SOFTPC_MACHINE_OK);
     put_c3_cmd(format_command, FDC_FORMAT_TRACK);
     put_c3_drive(format_command, 0u);
     put_c3_head(format_command, 0u);
     put_c3_N(format_command, 2u);
     put_c3_SC(format_command, 1u);
     put_c3_filler(format_command, 0xe5u);
-    program_dma_write(0x700u, 2u);
+    app_softpc_machine_test_program_dma_write(0x700u, 2u);
     assert(gfi_fdc_command(format_command, format_result) == SUCCESS);
     assert(get_r1_ST1_no_data(format_result) != 0u);
-    program_dma_write(0x700u, 3u);
+    app_softpc_machine_test_program_dma_write(0x700u, 3u);
     for (unsigned n = 0u; n <= 255u; ++n) {
         if (n == 2u) continue;
         put_c3_N(format_command, n);
@@ -563,44 +563,44 @@ int main(void)
        wraps to ffff within the same DMA page. */
     {
         const unsigned char reversed[] = { 1u, 0u, 0u };
-        assert(softpc_machine_write_physical(machine, 0x40000u, reversed,
-            sizeof(reversed)) == SOFTPC_MACHINE_OK);
-        assert(softpc_machine_write_physical(machine, 0x4ffffu, &format_ids[3],
-            1u) == SOFTPC_MACHINE_OK);
-        program_dma_write(2u, 3u);
+        assert(app_softpc_machine_write_physical(machine, 0x40000u, reversed,
+            sizeof(reversed)) == APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_write_physical(machine, 0x4ffffu, &format_ids[3],
+            1u) == APP_SOFTPC_MACHINE_OK);
+        app_softpc_machine_test_program_dma_write(2u, 3u);
         outb(0x81u, 4u);
         outb(0x0bu, 0x6au);
         assert(gfi_fdc_command(format_command, format_result) == SUCCESS);
         assert(get_r0_ST0(format_result) == 0u);
     }
-    program_dma_read_multi();
-    fdc_write(FDC_READ_DATA);
-    fdc_write(0x00u);
-    fdc_write(0x00u);
-    fdc_write(0x00u);
-    fdc_write(0x01u);
-    fdc_write(0x02u);
-    fdc_write(0x02u);
-    fdc_write(0x1bu);
-    fdc_write(0xffu);
-    result = fdc_result();
+    app_softpc_machine_test_program_dma_read_multi();
+    app_softpc_machine_test_fdc_write(FDC_READ_DATA);
+    app_softpc_machine_test_fdc_write(0x00u);
+    app_softpc_machine_test_fdc_write(0x00u);
+    app_softpc_machine_test_fdc_write(0x00u);
+    app_softpc_machine_test_fdc_write(0x01u);
+    app_softpc_machine_test_fdc_write(0x02u);
+    app_softpc_machine_test_fdc_write(0x02u);
+    app_softpc_machine_test_fdc_write(0x1bu);
+    app_softpc_machine_test_fdc_write(0xffu);
+    result = app_softpc_machine_test_fdc_result();
     assert(result == 0u);
-    fdc_drain_data_result();
-    assert(softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
-        SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_fdc_drain_data_result();
+    assert(app_softpc_machine_read_physical(machine, 0x600u, &byte, 1u) ==
+        APP_SOFTPC_MACHINE_OK);
     assert(byte == 0xe5u);
-    assert(softpc_machine_read_physical(machine, 0x800u, &byte, 1u) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, 0x800u, &byte, 1u) ==
+        APP_SOFTPC_MACHINE_OK);
     assert(byte == 0xe5u);
-    check_non_dma(machine);
-    check_dma_sectors(machine);
-    check_non_dma_errors(machine);
-    softpc_machine_destroy(machine);
+    app_softpc_machine_test_check_non_dma(machine);
+    app_softpc_machine_test_check_dma_sectors(machine);
+    app_softpc_machine_test_check_non_dma_errors(machine);
+    app_softpc_machine_destroy(machine);
     /* Detaching the raw-image port must restore the original gfi_mpty
        empty-drive server, just as the original real-floppy backend does. */
     assert(gfi_drive_type(0) == GFI_DRIVE_TYPE_NULL);
-    check_lifecycle(path);
-    assert(softpc_test_remove_image(replacement));
-    assert(softpc_test_remove_image(path));
+    app_softpc_machine_test_check_lifecycle(path);
+    assert(app_softpc_test_remove_image(replacement));
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }

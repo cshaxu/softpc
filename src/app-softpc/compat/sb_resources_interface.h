@@ -1,5 +1,5 @@
-#ifndef SOFTPC_SB_RESOURCES_H
-#define SOFTPC_SB_RESOURCES_H
+#ifndef APP_SOFTPC_COMPAT_SB_RESOURCES_H
+#define APP_SOFTPC_COMPAT_SB_RESOURCES_H
 
 #include "app-softpc/sb_config_interface.h"
 #include "lib/types/scalar_interface.h"

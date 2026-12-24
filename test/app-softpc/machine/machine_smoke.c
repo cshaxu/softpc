@@ -9,23 +9,23 @@
 #include <assert.h>
 #include <stdio.h>
 
-static void softpc_machine_smoke_note(const char *name)
+static void app_softpc_machine_test_smoke_note(const char *name)
 {
     if (getenv("SOFTPC_MACHINE_SMOKE_PROGRESS") != NULL) {
         fprintf(stderr, "softpc-machine-smoke: %s\n", name);
         fflush(stderr);
     }
 }
-static void write_keyboard_boot_image(const char *path)
+static void app_softpc_machine_test_write_keyboard_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* in al,60h; mov [0500],al; jmp $ */
     sector[0] = 0xe4u; sector[1] = 0x60u; sector[2] = 0xa2u;
     sector[3] = 0x00u; sector[4] = 0x05u; sector[5] = 0xebu; sector[6] = 0xfeu;
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int16_boot_image(const char *path)
+static void app_softpc_machine_test_write_int16_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Set [0501] when firmware boot has completed, then wait for the test
@@ -36,10 +36,10 @@ static void write_int16_boot_image(const char *path)
         0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int1d_boot_image(const char *path)
+static void app_softpc_machine_test_write_int1d_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* A conventional boot sector is only the reset carrier for the IVT
@@ -49,10 +49,10 @@ static void write_int1d_boot_image(const char *path)
         0xcdu, 0x1du, 0xc6u, 0x06u, 0x00u, 0x05u, 0x1du, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int75_boot_image(const char *path)
+static void app_softpc_machine_test_write_int75_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* The x87 IRQ vector is ROM BOP 75h followed by INT 02h cleanup. */
@@ -60,10 +60,10 @@ static void write_int75_boot_image(const char *path)
         0xcdu, 0x75u, 0xc6u, 0x06u, 0x00u, 0x05u, 0x75u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int15_memory_boot_image(const char *path)
+static void app_softpc_machine_test_write_int15_memory_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Exercise memory size and configuration through the original INT 15h ROM. */
@@ -77,10 +77,10 @@ static void write_int15_memory_boot_image(const char *path)
         0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int15_block_move_boot_image(const char *path)
+static void app_softpc_machine_test_write_int15_block_move_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Use the physical PC/AT INT 15h/AH=87h interface exactly as HIMEM
@@ -113,10 +113,10 @@ static void write_int15_block_move_boot_image(const char *path)
     lib_memory_copy(sector, program, sizeof(program));
     lib_memory_copy(sector + 0x100u, source_descriptor, sizeof(source_descriptor));
     lib_memory_copy(sector + 0x108u, target_descriptor, sizeof(target_descriptor));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_a20_boot_image(const char *path)
+static void app_softpc_machine_test_write_a20_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Exercise the original AT 8042 output port from guest code.  The three
@@ -136,10 +136,10 @@ static void write_a20_boot_image(const char *path)
         0xa0u, 0x00u, 0x05u, 0xa2u, 0x04u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int16_ascii_boot_image(const char *path)
+static void app_softpc_machine_test_write_int16_ascii_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Pause after firmware boot; the test then injects a real host key. */
@@ -148,10 +148,10 @@ static void write_int16_ascii_boot_image(const char *path)
         0x30u, 0xe4u, 0xcdu, 0x16u, 0xa2u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_irq1_int16_boot_image(const char *path)
+static void app_softpc_machine_test_write_irq1_int16_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Pause after firmware boot; IRQ1 must return cleanly before INT 16h. */
@@ -161,10 +161,10 @@ static void write_irq1_int16_boot_image(const char *path)
         0xa2u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int16_check_boot_image(const char *path)
+static void app_softpc_machine_test_write_int16_check_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Pause after firmware boot, then check and consume the queued key. */
@@ -174,10 +174,10 @@ static void write_int16_check_boot_image(const char *path)
         0x88u, 0xe0u, 0xa2u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_timer_boot_image(const char *path)
+static void app_softpc_machine_test_write_timer_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Program PIT0 with 1234h and read both bytes into [0500]. */
@@ -188,10 +188,10 @@ static void write_timer_boot_image(const char *path)
         0x05u, 0xe4u, 0x40u, 0xa2u, 0x01u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_cmos_boot_image(const char *path)
+static void app_softpc_machine_test_write_cmos_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Read original CMOS_DISKETTE (10h) and CMOS_EQUIP (14h). */
@@ -201,10 +201,10 @@ static void write_cmos_boot_image(const char *path)
         0x71u, 0xa2u, 0x01u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_text_boot_image(const char *path)
+static void app_softpc_machine_test_write_text_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* mov ax,b800; mov es,ax; mov word es:[0],0756; jmp $ */
@@ -213,10 +213,10 @@ static void write_text_boot_image(const char *path)
         0x00u, 0x00u, 0x56u, 0x07u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int10_boot_image(const char *path)
+static void app_softpc_machine_test_write_int10_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Use the original EGA/VGA INT 10h path to set the active-page cursor
@@ -229,10 +229,10 @@ static void write_int10_boot_image(const char *path)
         0xb4u, 0x0eu, 0xb0u, 0x56u, 0xcdu, 0x10u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int10_mode_cursor_boot_image(const char *path)
+static void app_softpc_machine_test_write_int10_mode_cursor_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Query mode, set cursor to 2:3, query it, and expose all results. */
@@ -243,10 +243,10 @@ static void write_int10_mode_cursor_boot_image(const char *path)
         0x05u, 0x88u, 0xd0u, 0xa2u, 0x03u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int12_boot_image(const char *path)
+static void app_softpc_machine_test_write_int12_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* int 12h; mov [0500],ax; jmp $ */
@@ -254,10 +254,10 @@ static void write_int12_boot_image(const char *path)
         0xcdu, 0x12u, 0xa3u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int11_boot_image(const char *path)
+static void app_softpc_machine_test_write_int11_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* INT 11h; store equipment word at 0500h; jmp $. */
@@ -265,10 +265,10 @@ static void write_int11_boot_image(const char *path)
         0xcdu, 0x11u, 0xa3u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_int1a_boot_image(const char *path)
+static void app_softpc_machine_test_write_int1a_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
     /* Keep IRQ updates out of this INT 1Ah result/BDA comparison. Store the
@@ -280,10 +280,10 @@ static void write_int1a_boot_image(const char *path)
         0x02u, 0x05u, 0xc6u, 0x06u, 0x04u, 0x05u, 0x55u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static void write_hdd_pio_boot_image(const char *path)
+static void app_softpc_machine_test_write_hdd_pio_boot_image(const char *path)
 {
     unsigned char image[1024] = { 0 };
     FILE *file;
@@ -303,7 +303,7 @@ static void write_hdd_pio_boot_image(const char *path)
     assert(fclose(file) == 0);
 }
 
-static void write_hdd_pio_write_boot_image(const char *path)
+static void app_softpc_machine_test_write_hdd_pio_write_boot_image(const char *path)
 {
     unsigned char image[1024] = { 0 };
     FILE *file;
@@ -327,60 +327,60 @@ static void write_hdd_pio_write_boot_image(const char *path)
     assert(fclose(file) == 0);
 }
 
-static void boot_machine(softpc_machine *machine)
+static void app_softpc_machine_test_boot_machine(app_softpc_machine *machine)
 {
     /* Execute through the real DEBUG counter, then inspect the fixture's
        completed guest work. No independent host-boundary counter. */
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 96000u) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 96000u) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void release_boot_probe(softpc_machine *machine)
+static void app_softpc_machine_test_release_boot_probe(app_softpc_machine *machine)
 {
     unsigned char release[] = { 0xebu, 0x00u };
-    assert(softpc_machine_write_physical(machine, 0x7c05u, release,
-        sizeof(release)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(machine, 0x7c05u, release,
+        sizeof(release)) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void await_boot_probe(softpc_machine *machine)
+static void app_softpc_machine_test_await_boot_probe(app_softpc_machine *machine)
 {
     unsigned char ready = 0u;
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x501u, &ready, 1u) ==
-        SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x501u, &ready, 1u) ==
+        APP_SOFTPC_MACHINE_OK);
     assert(ready == 0x55u);
 }
 
-static softpc_machine *reset_boot_machine(const char *path, int floppy)
+static app_softpc_machine *app_softpc_machine_test_reset_boot_machine(const char *path, int floppy)
 {
-    softpc_machine_options options = {0};
-    softpc_machine *machine;
+    app_softpc_machine_options options = {0};
+    app_softpc_machine *machine;
     if (floppy) options.floppy_path = path;
     else options.hard_disk_path = path;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_memory_bytes(machine) == 16u * 1024u * 1024u);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_memory_bytes(machine) == 16u * 1024u * 1024u);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     return machine;
 }
 
-static void run_boot_image(const char *path, int floppy, unsigned char expected)
+static void app_softpc_machine_test_run_boot_image(const char *path, int floppy, unsigned char expected)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine *machine = reset_boot_machine(path, floppy);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, floppy);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == APP_SOFTPC_MACHINE_OK);
     assert(marker == expected);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_keyboard_boot_image(const char *path)
+static void app_softpc_machine_test_run_keyboard_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    assert(app_softpc_machine_key_scancode(machine, 0x1eu) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == APP_SOFTPC_MACHINE_OK);
     assert(marker == 0x1eu);
     /* Exercise the public-key -> private adapter -> original keycode path. */
     kvm_types_input_event event = { 0 };
@@ -392,9 +392,9 @@ static void run_keyboard_boot_image(const char *path)
     };
     event.data.key.scan_code = 0x2eu;
     event.data.key.pressed = LIB_TRUE;
-    assert(!vm_keyboard_inject_machine_event(machine, &event));
+    assert(!app_softpc_machine_vm_keyboard_inject_machine_event(machine, &event));
     event.data.key.key = LIB_KEY_F24 + 1u;
-    assert(!vm_keyboard_inject_machine_event(machine, &event));
+    assert(!app_softpc_machine_vm_keyboard_inject_machine_event(machine, &event));
     for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
         softpc_device_keyboard_state state;
         event.data.key.key = cases[i].key;
@@ -402,7 +402,7 @@ static void run_keyboard_boot_image(const char *path)
         event.data.key.flags = cases[i].flags;
         for (int down = 1; down >= 0; --down) {
             event.data.key.pressed = down;
-            assert(vm_keyboard_inject_machine_event(machine, &event));
+            assert(app_softpc_machine_vm_keyboard_inject_machine_event(machine, &event));
             softpc_device_snapshot_capture_keyboard(&state);
             assert(state.key_down_count[cases[i].number] == down);
         }
@@ -411,283 +411,283 @@ static void run_keyboard_boot_image(const char *path)
     event.data.key.flags = 0u;
     event.data.key.pressed = LIB_TRUE;
     event.data.key.scan_code = 133u;
-    assert(!vm_keyboard_inject_machine_event(machine, &event));
+    assert(!app_softpc_machine_vm_keyboard_inject_machine_event(machine, &event));
     event.data.key.flags = LIB_KEY_FLAG_EXTENDED;
     event.data.key.scan_code = 84u;
-    assert(!vm_keyboard_inject_machine_event(machine, &event));
+    assert(!app_softpc_machine_vm_keyboard_inject_machine_event(machine, &event));
     event.data.key.scan_code = 0x46u;
-    assert(vm_keyboard_inject_machine_event(machine, &event));
+    assert(app_softpc_machine_vm_keyboard_inject_machine_event(machine, &event));
     event.data.key.pressed = LIB_FALSE;
-    assert(vm_keyboard_inject_machine_event(machine, &event));
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_vm_keyboard_inject_machine_event(machine, &event));
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int16_boot_image(const char *path)
+static void app_softpc_machine_test_run_int16_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(path);
+    app_softpc_machine_test_smoke_note(path);
     unsigned char marker = 0;
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    await_boot_probe(machine);
-    assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
-    boot_machine(machine);
-    release_boot_probe(machine);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_await_boot_probe(machine);
+    assert(app_softpc_machine_key_scancode(machine, 0x1eu) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_boot_machine(machine);
+    app_softpc_machine_test_release_boot_probe(machine);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == APP_SOFTPC_MACHINE_OK);
     assert(marker == 0x1eu);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int1d_boot_image(const char *path)
+static void app_softpc_machine_test_run_int1d_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char vector[4] = { 0u };
-    softpc_machine *machine = reset_boot_machine(path, 1);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
     /* Original reset.c exposes the Video Parameter Table through INT 1Dh.
        It intentionally does not install an IRET/BOP handler at that vector. */
-    assert(softpc_machine_read_physical(machine, 0x1du * 4u, vector,
+    assert(app_softpc_machine_read_physical(machine, 0x1du * 4u, vector,
         sizeof(vector)) ==
-        SOFTPC_MACHINE_OK);
+        APP_SOFTPC_MACHINE_OK);
     assert(vector[0] == 0xa4u && vector[1] == 0xf0u &&
         vector[2] == 0x00u && vector[3] == 0xf0u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int75_boot_image(const char *path)
+static void app_softpc_machine_test_run_int75_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char marker = 0u;
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) ==
-        SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, &marker, 1u) ==
+        APP_SOFTPC_MACHINE_OK);
     assert(marker == 0x75u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int15_memory_boot_image(const char *path)
+static void app_softpc_machine_test_run_int15_memory_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char memory_kib[10] = { 0 };
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, memory_kib,
-        sizeof(memory_kib)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, memory_kib,
+        sizeof(memory_kib)) == APP_SOFTPC_MACHINE_OK);
     assert(memory_kib[0] == 0u && memory_kib[1] == 0x3cu);
     assert(memory_kib[3] == 0u); /* AH success */
     assert(memory_kib[4] == 0u && memory_kib[5] == 0xf0u); /* ES */
     assert(memory_kib[6] == 0xf5u && memory_kib[7] == 0xe6u); /* BX */
     assert((memory_kib[8] & 1u) == 0u); /* CF clear */
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int15_block_move_boot_image(const char *path)
+static void app_softpc_machine_test_run_int15_block_move_boot_image(const char *path)
 {
     unsigned char status[5] = { 0xffu, 0xffu, 0xffu, 0xffu, 0xffu };
     unsigned char copied = 0u;
-    softpc_machine_smoke_note(__func__);
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, status,
-        sizeof(status)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_read_physical(machine, 0x502u, &copied, 1u) ==
-        SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_smoke_note(__func__);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, status,
+        sizeof(status)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, 0x502u, &copied, 1u) ==
+        APP_SOFTPC_MACHINE_OK);
     assert((status[0] & 0x01u) == 0u && status[1] == 0u);
     if (copied != 0x31u)
         fprintf(stderr,
             "INT 15h/AH=87h copied %02x, flags %02x AX %02x%02x CX %02x%02x\n",
             copied, status[0], status[2], status[1], status[4], status[3]);
     assert(copied == 0x31u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_a20_boot_image(const char *path)
+static void app_softpc_machine_test_run_a20_boot_image(const char *path)
 {
     unsigned char values[3] = { 0u, 0u, 0u };
-    softpc_machine_smoke_note(__func__);
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x502u, values,
-        sizeof(values)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_smoke_note(__func__);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x502u, values,
+        sizeof(values)) == APP_SOFTPC_MACHINE_OK);
     assert(values[0] == 0x11u && values[1] == 0x22u && values[2] == 0x33u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int16_ascii_boot_image(const char *path)
+static void app_softpc_machine_test_run_int16_ascii_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    await_boot_probe(machine);
-    assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_key_scancode(machine, 0x9eu) == SOFTPC_MACHINE_OK);
-    boot_machine(machine);
-    release_boot_probe(machine);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_await_boot_probe(machine);
+    assert(app_softpc_machine_key_scancode(machine, 0x1eu) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_key_scancode(machine, 0x9eu) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_boot_machine(machine);
+    app_softpc_machine_test_release_boot_probe(machine);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == APP_SOFTPC_MACHINE_OK);
     assert(marker == 'a');
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int16_check_boot_image(const char *path)
+static void app_softpc_machine_test_run_int16_check_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    await_boot_probe(machine);
-    assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_key_scancode(machine, 0x9eu) == SOFTPC_MACHINE_OK);
-    boot_machine(machine);
-    release_boot_probe(machine);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_await_boot_probe(machine);
+    assert(app_softpc_machine_key_scancode(machine, 0x1eu) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_key_scancode(machine, 0x9eu) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_boot_machine(machine);
+    app_softpc_machine_test_release_boot_probe(machine);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == APP_SOFTPC_MACHINE_OK);
     assert(marker == 0x1eu);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_timer_boot_image(const char *path)
+static void app_softpc_machine_test_run_timer_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char count[2] = { 0 };
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    await_boot_probe(machine);
-    softpc_machine_set_heartbeat(machine, 0);
-    release_boot_probe(machine);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, count, sizeof(count)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_await_boot_probe(machine);
+    app_softpc_machine_set_heartbeat(machine, 0);
+    app_softpc_machine_test_release_boot_probe(machine);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, count, sizeof(count)) == APP_SOFTPC_MACHINE_OK);
     /* Instructions alone cannot consume PIT clocks while the heartbeat is stopped. */
     assert(count[0] == 0x34u && count[1] == 0x12u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_cmos_boot_image(const char *path)
+static void app_softpc_machine_test_run_cmos_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char markers[2] = { 0u, 0u };
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, markers,
-        sizeof(markers)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, markers,
+        sizeof(markers)) == APP_SOFTPC_MACHINE_OK);
     /* The original CMOS POST derives drive A's type from the GFI image
        backend.  The small fixture is intentionally presented as 1.44 MiB. */
     assert(markers[0] == 0x40u);
     /* The original POST also sees the attached drive through the fixed
        machine's configuration port and publishes DISKETTE_PRESENT. */
     assert(markers[1] == 0x01u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_text_boot_image(const char *path)
+static void app_softpc_machine_test_run_text_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(path);
+    app_softpc_machine_test_smoke_note(path);
     unsigned char cell[2] = { 0, 0 };
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0xb8000u, cell,
-        sizeof(cell)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0xb8000u, cell,
+        sizeof(cell)) == APP_SOFTPC_MACHINE_OK);
     assert(cell[0] == 'V');
     assert(cell[1] == 0x07u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int10_mode_cursor_boot_image(const char *path)
+static void app_softpc_machine_test_run_int10_mode_cursor_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char values[4] = { 0, 0, 0, 0 };
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, values,
-        sizeof(values)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, values,
+        sizeof(values)) == APP_SOFTPC_MACHINE_OK);
     assert(values[0] == 0x03u && values[1] == 0x50u);
     assert(values[2] == 2u && values[3] == 3u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int12_boot_image(const char *path)
+static void app_softpc_machine_test_run_int12_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char memory_kib[2] = { 0, 0 };
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, memory_kib,
-        sizeof(memory_kib)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, memory_kib,
+        sizeof(memory_kib)) == APP_SOFTPC_MACHINE_OK);
     assert(memory_kib[0] == 0x80u && memory_kib[1] == 0x02u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int11_boot_image(const char *path, int floppy,
+static void app_softpc_machine_test_run_int11_boot_image(const char *path, int floppy,
     unsigned short expected)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char equipment[2] = { 0, 0 };
-    softpc_machine *machine = reset_boot_machine(path, floppy);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, equipment,
-        sizeof(equipment)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, floppy);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, equipment,
+        sizeof(equipment)) == APP_SOFTPC_MACHINE_OK);
     assert(((unsigned short)equipment[0] |
         ((unsigned short)equipment[1] << 8)) == expected);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_bda_configuration_image(const char *path, int floppy,
+static void app_softpc_machine_test_run_bda_configuration_image(const char *path, int floppy,
     unsigned short expected_equipment)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char configuration[6] = { 0, 0, 0, 0, 0, 0 };
     unsigned char fixed_disk_count = 0xffu;
-    softpc_machine *machine = reset_boot_machine(path, floppy);
-    assert(softpc_machine_read_physical(machine, 0x410u, configuration,
-        sizeof(configuration)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, floppy);
+    assert(app_softpc_machine_read_physical(machine, 0x410u, configuration,
+        sizeof(configuration)) == APP_SOFTPC_MACHINE_OK);
     assert(((unsigned short)configuration[0] |
         ((unsigned short)configuration[1] << 8)) == expected_equipment);
     assert(configuration[2] == 0u);
     assert(configuration[3] == 0x80u && configuration[4] == 0x02u);
     assert(configuration[5] == 0u);
-    assert(softpc_machine_read_physical(machine, 0x475u, &fixed_disk_count,
-        sizeof(fixed_disk_count)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, 0x475u, &fixed_disk_count,
+        sizeof(fixed_disk_count)) == APP_SOFTPC_MACHINE_OK);
     assert(fixed_disk_count == (floppy ? 0u : 1u));
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_int1a_boot_image(const char *path)
+static void app_softpc_machine_test_run_int1a_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char ticks[4] = { 0xffu, 0xffu, 0xffu, 0xffu };
     unsigned char bda_ticks[4] = { 0xffu, 0xffu, 0xffu, 0xffu };
     unsigned char complete = 0u;
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x504u, &complete,
-        sizeof(complete)) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 1);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x504u, &complete,
+        sizeof(complete)) == APP_SOFTPC_MACHINE_OK);
     assert(complete == 0x55u);
-    assert(softpc_machine_read_physical(machine, 0x500u, ticks,
-        sizeof(ticks)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_read_physical(machine, 0x46cu, bda_ticks,
-        sizeof(bda_ticks)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, ticks,
+        sizeof(ticks)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, 0x46cu, bda_ticks,
+        sizeof(bda_ticks)) == APP_SOFTPC_MACHINE_OK);
     /* The original time_of_day BOP derives the response from the host clock
        and refreshes the BDA; it does not return the test's earlier 1234h. */
     assert(lib_memory_compare(ticks, bda_ticks, sizeof(ticks)) == 0);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_hdd_pio_boot_image(const char *path)
+static void app_softpc_machine_test_run_hdd_pio_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char marker = 0;
-    softpc_machine *machine = reset_boot_machine(path, 0);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 0);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == APP_SOFTPC_MACHINE_OK);
     assert(marker == 0x5au);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void run_hdd_pio_write_boot_image(const char *path)
+static void app_softpc_machine_test_run_hdd_pio_write_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    app_softpc_machine_test_smoke_note(__func__);
     unsigned char written[2] = { 0, 0 };
     FILE *file;
-    softpc_machine *machine = reset_boot_machine(path, 0);
-    boot_machine(machine);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
+    app_softpc_machine *machine = app_softpc_machine_test_reset_boot_machine(path, 0);
+    app_softpc_machine_test_boot_machine(machine);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
     file = fopen(path, "rb");
     assert(file != NULL);
     assert(fseek(file, 512L, SEEK_SET) == 0);
@@ -719,89 +719,89 @@ int main(void)
     const char *int1a = "softpc-machine-int1a-smoke.img";
     const char *hdd_pio = "softpc-machine-hdd-pio-smoke.img";
     const char *hdd_pio_write = "softpc-machine-hdd-pio-write-smoke.img";
-    softpc_machine_options dual_media = { floppy, hdd };
-    softpc_machine *dual_machine = NULL;
-    softpc_test_write_marker_sector(floppy, 0x42u);
-    softpc_test_write_marker_sector(hdd, 0x77u);
-    write_keyboard_boot_image(keyboard);
-    write_int16_boot_image(int16);
-    write_int1d_boot_image(int1d);
-    write_int75_boot_image(int75);
-    write_int15_memory_boot_image(int15_memory);
-    write_int15_block_move_boot_image(int15_block_move);
-    write_a20_boot_image(a20);
-    write_int16_ascii_boot_image(int16_ascii);
-    write_irq1_int16_boot_image(irq1_int16);
-    write_int16_check_boot_image(int16_check);
-    write_timer_boot_image(timer);
-    write_cmos_boot_image("softpc-smoke-cmos.img");
-    write_text_boot_image(text);
-    write_int10_boot_image(int10);
-    write_int10_mode_cursor_boot_image(int10_mode_cursor);
-    write_int12_boot_image(int12);
-    write_int11_boot_image(int11);
-    write_int1a_boot_image(int1a);
-    write_hdd_pio_boot_image(hdd_pio);
-    write_hdd_pio_write_boot_image(hdd_pio_write);
-    assert(softpc_machine_create(&dual_media, &dual_machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(dual_machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_execute(dual_machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c05u) == SOFTPC_MACHINE_OK);
+    app_softpc_machine_options dual_media = { floppy, hdd };
+    app_softpc_machine *dual_machine = NULL;
+    app_softpc_test_write_marker_sector(floppy, 0x42u);
+    app_softpc_test_write_marker_sector(hdd, 0x77u);
+    app_softpc_machine_test_write_keyboard_boot_image(keyboard);
+    app_softpc_machine_test_write_int16_boot_image(int16);
+    app_softpc_machine_test_write_int1d_boot_image(int1d);
+    app_softpc_machine_test_write_int75_boot_image(int75);
+    app_softpc_machine_test_write_int15_memory_boot_image(int15_memory);
+    app_softpc_machine_test_write_int15_block_move_boot_image(int15_block_move);
+    app_softpc_machine_test_write_a20_boot_image(a20);
+    app_softpc_machine_test_write_int16_ascii_boot_image(int16_ascii);
+    app_softpc_machine_test_write_irq1_int16_boot_image(irq1_int16);
+    app_softpc_machine_test_write_int16_check_boot_image(int16_check);
+    app_softpc_machine_test_write_timer_boot_image(timer);
+    app_softpc_machine_test_write_cmos_boot_image("softpc-smoke-cmos.img");
+    app_softpc_machine_test_write_text_boot_image(text);
+    app_softpc_machine_test_write_int10_boot_image(int10);
+    app_softpc_machine_test_write_int10_mode_cursor_boot_image(int10_mode_cursor);
+    app_softpc_machine_test_write_int12_boot_image(int12);
+    app_softpc_machine_test_write_int11_boot_image(int11);
+    app_softpc_machine_test_write_int1a_boot_image(int1a);
+    app_softpc_machine_test_write_hdd_pio_boot_image(hdd_pio);
+    app_softpc_machine_test_write_hdd_pio_write_boot_image(hdd_pio_write);
+    assert(app_softpc_machine_create(&dual_media, &dual_machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(dual_machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(dual_machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c05u) == APP_SOFTPC_MACHINE_OK);
     {
         unsigned char marker = 0u;
         unsigned char fixed_disk_count = 0u;
-        assert(softpc_machine_read_physical(dual_machine, 0x500u, &marker, 1u) ==
-            SOFTPC_MACHINE_OK);
-        assert(softpc_machine_read_physical(dual_machine, 0x475u,
-            &fixed_disk_count, 1u) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(dual_machine, 0x500u, &marker, 1u) ==
+            APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(dual_machine, 0x475u,
+            &fixed_disk_count, 1u) == APP_SOFTPC_MACHINE_OK);
         assert(marker == 0x42u && fixed_disk_count == 1u);
     }
-    softpc_machine_destroy(dual_machine);
-    run_boot_image(floppy, 1, 0x42u);
-    run_boot_image(hdd, 0, 0x77u);
-    run_keyboard_boot_image(keyboard);
-    run_int16_boot_image(int16);
-    run_int1d_boot_image(int1d);
-    run_int75_boot_image(int75);
-    run_int15_memory_boot_image(int15_memory);
-    run_int15_block_move_boot_image(int15_block_move);
-    run_a20_boot_image(a20);
-    run_int16_ascii_boot_image(int16_ascii);
-    run_int16_boot_image(irq1_int16);
-    run_int16_check_boot_image(int16_check);
-    run_timer_boot_image(timer);
-    run_cmos_boot_image("softpc-smoke-cmos.img");
-    run_text_boot_image(text);
-    run_text_boot_image(int10);
-    run_int10_mode_cursor_boot_image(int10_mode_cursor);
-    run_int12_boot_image(int12);
-    run_int11_boot_image(int11, 1, 0xc821u);
-    run_int11_boot_image(int11, 0, 0xc821u);
-    run_bda_configuration_image(floppy, 1, 0xc821u);
-    run_bda_configuration_image(hdd, 0, 0xc821u);
-    run_int1a_boot_image(int1a);
-    run_hdd_pio_boot_image(hdd_pio);
-    run_hdd_pio_write_boot_image(hdd_pio_write);
-    assert(softpc_test_remove_image(floppy));
-    assert(softpc_test_remove_image(hdd));
-    assert(softpc_test_remove_image(keyboard));
-    assert(softpc_test_remove_image(int16));
-    assert(softpc_test_remove_image(int1d));
-    assert(softpc_test_remove_image(int75));
-    assert(softpc_test_remove_image(int15_memory));
-    assert(softpc_test_remove_image(int15_block_move));
-    assert(softpc_test_remove_image(a20));
-    assert(softpc_test_remove_image(int16_ascii));
-    assert(softpc_test_remove_image(irq1_int16));
-    assert(softpc_test_remove_image(int16_check));
-    assert(softpc_test_remove_image(timer));
-    assert(softpc_test_remove_image("softpc-smoke-cmos.img"));
-    assert(softpc_test_remove_image(text));
-    assert(softpc_test_remove_image(int10));
-    assert(softpc_test_remove_image(int10_mode_cursor));
-    assert(softpc_test_remove_image(int12));
-    assert(softpc_test_remove_image(int11));
-    assert(softpc_test_remove_image(int1a));
-    assert(softpc_test_remove_image(hdd_pio));
-    assert(softpc_test_remove_image(hdd_pio_write));
+    app_softpc_machine_destroy(dual_machine);
+    app_softpc_machine_test_run_boot_image(floppy, 1, 0x42u);
+    app_softpc_machine_test_run_boot_image(hdd, 0, 0x77u);
+    app_softpc_machine_test_run_keyboard_boot_image(keyboard);
+    app_softpc_machine_test_run_int16_boot_image(int16);
+    app_softpc_machine_test_run_int1d_boot_image(int1d);
+    app_softpc_machine_test_run_int75_boot_image(int75);
+    app_softpc_machine_test_run_int15_memory_boot_image(int15_memory);
+    app_softpc_machine_test_run_int15_block_move_boot_image(int15_block_move);
+    app_softpc_machine_test_run_a20_boot_image(a20);
+    app_softpc_machine_test_run_int16_ascii_boot_image(int16_ascii);
+    app_softpc_machine_test_run_int16_boot_image(irq1_int16);
+    app_softpc_machine_test_run_int16_check_boot_image(int16_check);
+    app_softpc_machine_test_run_timer_boot_image(timer);
+    app_softpc_machine_test_run_cmos_boot_image("softpc-smoke-cmos.img");
+    app_softpc_machine_test_run_text_boot_image(text);
+    app_softpc_machine_test_run_text_boot_image(int10);
+    app_softpc_machine_test_run_int10_mode_cursor_boot_image(int10_mode_cursor);
+    app_softpc_machine_test_run_int12_boot_image(int12);
+    app_softpc_machine_test_run_int11_boot_image(int11, 1, 0xc821u);
+    app_softpc_machine_test_run_int11_boot_image(int11, 0, 0xc821u);
+    app_softpc_machine_test_run_bda_configuration_image(floppy, 1, 0xc821u);
+    app_softpc_machine_test_run_bda_configuration_image(hdd, 0, 0xc821u);
+    app_softpc_machine_test_run_int1a_boot_image(int1a);
+    app_softpc_machine_test_run_hdd_pio_boot_image(hdd_pio);
+    app_softpc_machine_test_run_hdd_pio_write_boot_image(hdd_pio_write);
+    assert(app_softpc_test_remove_image(floppy));
+    assert(app_softpc_test_remove_image(hdd));
+    assert(app_softpc_test_remove_image(keyboard));
+    assert(app_softpc_test_remove_image(int16));
+    assert(app_softpc_test_remove_image(int1d));
+    assert(app_softpc_test_remove_image(int75));
+    assert(app_softpc_test_remove_image(int15_memory));
+    assert(app_softpc_test_remove_image(int15_block_move));
+    assert(app_softpc_test_remove_image(a20));
+    assert(app_softpc_test_remove_image(int16_ascii));
+    assert(app_softpc_test_remove_image(irq1_int16));
+    assert(app_softpc_test_remove_image(int16_check));
+    assert(app_softpc_test_remove_image(timer));
+    assert(app_softpc_test_remove_image("softpc-smoke-cmos.img"));
+    assert(app_softpc_test_remove_image(text));
+    assert(app_softpc_test_remove_image(int10));
+    assert(app_softpc_test_remove_image(int10_mode_cursor));
+    assert(app_softpc_test_remove_image(int12));
+    assert(app_softpc_test_remove_image(int11));
+    assert(app_softpc_test_remove_image(int1a));
+    assert(app_softpc_test_remove_image(hdd_pio));
+    assert(app_softpc_test_remove_image(hdd_pio_write));
     return 0;
 }

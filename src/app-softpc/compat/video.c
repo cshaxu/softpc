@@ -21,20 +21,20 @@
 #include "nt_graph.h"
 
 
-int softpc_platform_presentation_is_graphics(void)
+int app_softpc_compat_platform_presentation_is_graphics(void)
 {
     return sc.ModeType == GRAPHICS;
 }
 
-void softpc_platform_presentation_request_refresh(void)
+void app_softpc_compat_platform_presentation_request_refresh(void)
 {
-    if (softpc_platform_presentation_is_graphics())
+    if (app_softpc_compat_platform_presentation_is_graphics())
         nt_mark_screen_refresh();
     else
-        softpc_standalone_text_damage();
+        app_softpc_compat_standalone_text_damage();
 }
 
-void softpc_platform_presentation_text_style(kvm_types_text_frame *frame)
+void app_softpc_compat_platform_presentation_text_style(kvm_types_text_frame *frame)
 {
     /* Consume the original calculated shape, before NT's percentage conversion.
        Device registers and split/hide semantics remain owned by the core. */
@@ -51,13 +51,13 @@ void softpc_platform_presentation_text_style(kvm_types_text_frame *frame)
     frame->underline_row = (lib_u32)get_underline_start();
 }
 
-lib_u8 softpc_platform_text_underline(lib_u8 attribute)
+lib_u8 app_softpc_compat_platform_text_underline(lib_u8 attribute)
 {
     return (video_adapter == EGA || video_adapter == VGA) &&
         (attribute & UL_ATTR_MASK) == UL_ATTR;
 }
 
-int softpc_platform_presentation_text_extent(unsigned long *columns_out,
+int app_softpc_compat_platform_presentation_text_extent(unsigned long *columns_out,
     unsigned long *rows_out)
 {
     extern int now_width, now_height;
@@ -72,7 +72,7 @@ int softpc_platform_presentation_text_extent(unsigned long *columns_out,
     return 1;
 }
 
-int softpc_platform_presentation_fonts(lib_u8 *primary, lib_u8 *secondary,
+int app_softpc_compat_platform_presentation_fonts(lib_u8 *primary, lib_u8 *secondary,
                                        lib_u32 *height_out, lib_u32 *attribute_select_out)
 {
     static const unsigned long font_offsets[8] = {
@@ -109,27 +109,27 @@ int softpc_platform_presentation_fonts(lib_u8 *primary, lib_u8 *secondary,
     return 1;
 }
 
-int softpc_platform_video_buffers_init(void)
+int app_softpc_compat_platform_video_buffers_init(void)
 {
-    if (!softpc_standalone_dib_init()) return 0;
+    if (!app_softpc_compat_standalone_dib_init()) return 0;
     host_init_screen();
     return video_copy != NULL && EGA_planes != NULL && DAC != NULL;
 }
 
-_Static_assert(SOFTPC_DEVICE_VIDEO_PLANE_BYTES == 4u * EGA_PLANE_SIZE,
+_Static_assert(APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_PLANE_BYTES == 4u * EGA_PLANE_SIZE,
     "Archive must contain all four video planes");
-_Static_assert(SOFTPC_DEVICE_VIDEO_DAC_COUNT == VGA_DAC_SIZE,
+_Static_assert(APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_DAC_COUNT == VGA_DAC_SIZE,
     "Archive must contain the hardware palette");
 
-int softpc_device_snapshot_capture_video_memory(
-    softpc_device_video_memory_state *state)
+int app_softpc_compat_devices_device_snapshot_capture_video_memory(
+    app_softpc_compat_devices_device_video_memory_state *state)
 {
     unsigned long index;
 
     if (EGA_planes == NULL || DAC == NULL)
         return 0;
     lib_memory_copy(state->plane, EGA_planes, sizeof(state->plane));
-    for (index = 0u; index < SOFTPC_DEVICE_VIDEO_DAC_COUNT; ++index) {
+    for (index = 0u; index < APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_DAC_COUNT; ++index) {
         state->dac[index][0] = (lib_u8)DAC[index].red;
         state->dac[index][1] = (lib_u8)DAC[index].green;
         state->dac[index][2] = (lib_u8)DAC[index].blue;
@@ -137,15 +137,15 @@ int softpc_device_snapshot_capture_video_memory(
     return 1;
 }
 
-int softpc_device_snapshot_restore_video_memory(
-    const softpc_device_video_memory_state *state)
+int app_softpc_compat_devices_device_snapshot_restore_video_memory(
+    const app_softpc_compat_devices_device_video_memory_state *state)
 {
     unsigned long index;
 
     if (EGA_planes == NULL || DAC == NULL)
         return 0;
     lib_memory_copy(EGA_planes, state->plane, sizeof(state->plane));
-    for (index = 0u; index < SOFTPC_DEVICE_VIDEO_DAC_COUNT; ++index) {
+    for (index = 0u; index < APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_DAC_COUNT; ++index) {
         DAC[index].red = (half_word)state->dac[index][0];
         DAC[index].green = (half_word)state->dac[index][1];
         DAC[index].blue = (half_word)state->dac[index][2];
@@ -154,9 +154,9 @@ int softpc_device_snapshot_restore_video_memory(
     return 1;
 }
 
-int softpc_device_snapshot_rebuild_video_presentation(void)
+int app_softpc_compat_devices_device_snapshot_rebuild_video_presentation(void)
 {
-    if (!softpc_standalone_dib_init()) return 0;
+    if (!app_softpc_compat_standalone_dib_init()) return 0;
     /* The archive restores controller registers directly.  Unlike normal
        port writes, that does not select the original painter or recreate its
        DIB.  Select the restored mode unconditionally: ModeType itself is
@@ -179,7 +179,7 @@ int softpc_device_snapshot_rebuild_video_presentation(void)
        through the still-zero default palette. */
     set_the_vlt();
     host_flush_screen();
-    if (softpc_platform_presentation_is_graphics())
-        softpc_standalone_dib_invalidate_all();
+    if (app_softpc_compat_platform_presentation_is_graphics())
+        app_softpc_compat_standalone_dib_invalidate_all();
     return 1;
 }

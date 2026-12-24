@@ -1,5 +1,5 @@
-#ifndef SOFTPC_DEVICE_SNAPSHOT_H
-#define SOFTPC_DEVICE_SNAPSHOT_H
+#ifndef APP_SOFTPC_COMPAT_DEVICES_DEVICE_SNAPSHOT_H
+#define APP_SOFTPC_COMPAT_DEVICES_DEVICE_SNAPSHOT_H
 
 #include <stdint.h>
 
@@ -9,146 +9,146 @@
  * handles, or raw legacy structs.
  */
 enum {
-    SOFTPC_DEVICE_DMA_CONTROLLER_COUNT = 2,
-    SOFTPC_DEVICE_DMA_CHANNEL_COUNT = 4,
-    SOFTPC_DEVICE_DMA_PAGE_COUNT = 16,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT = 2,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CHANNEL_COUNT = 4,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_PAGE_COUNT = 16,
     SOFTPC_DEVICE_PIC_COUNT = 2,
     SOFTPC_DEVICE_PIC_LINE_COUNT = 8,
-    SOFTPC_DEVICE_CMOS_SIZE = 64,
-    SOFTPC_DEVICE_FDC_COMMAND_BYTES = 9,
-    SOFTPC_DEVICE_FDC_RESULT_BYTES = 7,
-    SOFTPC_DEVICE_FDC_DRIVE_COUNT = 4,
-    SOFTPC_DEVICE_FDC_NDMA_BYTES = 8192,
-    SOFTPC_DEVICE_HDD_DRIVE_COUNT = 2,
-    SOFTPC_DEVICE_HDD_SECTOR_WORDS = 256,
-    SOFTPC_DEVICE_PIT_COUNTER_COUNT = 3,
-    SOFTPC_DEVICE_KEYBOARD_FIFO_COUNT = 63,
-    SOFTPC_DEVICE_KEYBOARD_KEY_COUNT = 127,
-    SOFTPC_DEVICE_KEYBOARD_HELD_EVENT_COUNT = 16,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_CMOS_SIZE = 64,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_FDC_COMMAND_BYTES = 9,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_FDC_RESULT_BYTES = 7,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_FDC_DRIVE_COUNT = 4,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_FDC_NDMA_BYTES = 8192,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_HDD_DRIVE_COUNT = 2,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_HDD_SECTOR_WORDS = 256,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_PIT_COUNTER_COUNT = 3,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_KEYBOARD_FIFO_COUNT = 63,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_KEYBOARD_KEY_COUNT = 127,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_KEYBOARD_HELD_EVENT_COUNT = 16,
     /* The selected V7 build has four 128 KiB physical EGA/VGA planes. */
-    SOFTPC_DEVICE_VIDEO_PLANE_BYTES = 0x80000,
-    SOFTPC_DEVICE_VIDEO_DAC_COUNT = 256,
-    SOFTPC_DEVICE_VIDEO_DAC_COMPONENT_COUNT = 3,
-    SOFTPC_DEVICE_SERIAL_PORT_COUNT = 4,
-    SOFTPC_DEVICE_SERIAL_RX_COUNT = 256,
-    SOFTPC_DEVICE_PARALLEL_PORT_COUNT = 3,
-    SOFTPC_DEVICE_PARALLEL_BUFFER_BYTES = 1024
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_PLANE_BYTES = 0x80000,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_DAC_COUNT = 256,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_DAC_COMPONENT_COUNT = 3,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_SERIAL_PORT_COUNT = 4,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_SERIAL_RX_COUNT = 256,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_PORT_COUNT = 3,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_BUFFER_BYTES = 1024
 };
 
 enum {
-    SOFTPC_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS = 2,
-    SOFTPC_DEVICE_QUEUE_RTC_PERIODIC,
-    SOFTPC_DEVICE_QUEUE_RTC_ALARM,
-    SOFTPC_DEVICE_QUEUE_RTC_SYNC,
-    SOFTPC_DEVICE_QUEUE_KEYBOARD_REFILL = 10,
-    SOFTPC_DEVICE_QUEUE_SERIAL_RECEIVE,
-    SOFTPC_DEVICE_QUEUE_SERIAL_SEND,
-    SOFTPC_DEVICE_QUEUE_PRINTER_OUT,
-    SOFTPC_DEVICE_QUEUE_PRINTER_OUT_ACK,
-    SOFTPC_DEVICE_QUEUE_SB_COMPLETION,
-    SOFTPC_DEVICE_QUEUE_DELAYED_IRQ
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_TIMER_MULTIPLE_INTERRUPTS = 2,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_RTC_PERIODIC,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_RTC_ALARM,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_RTC_SYNC,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_KEYBOARD_REFILL = 10,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_SERIAL_RECEIVE,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_SERIAL_SEND,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_PRINTER_OUT,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_PRINTER_OUT_ACK,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_SB_COMPLETION,
+    APP_SOFTPC_COMPAT_DEVICES_DEVICE_QUEUE_DELAYED_IRQ
 };
 
 /* COM/LPT queues belong to the guest. Output paths and files stay on the host. */
-typedef struct softpc_device_serial_port_state {
+typedef struct app_softpc_compat_devices_device_serial_port_state {
     uint16_t rx_buffer, divisor_latch;
     uint16_t int_enable, int_id, line_control, modem_control;
     uint16_t line_status, modem_status, scratch;
     uint8_t baud_index, had_first_read;
     int32_t receiver_line_status_interrupt, data_available_interrupt;
     int32_t tx_empty_interrupt, modem_status_interrupt;
-} softpc_device_serial_port_state;
+} app_softpc_compat_devices_device_serial_port_state;
 
 typedef struct softpc_device_serial_controller_state {
-    softpc_device_serial_port_state port[SOFTPC_DEVICE_SERIAL_PORT_COUNT];
-    int32_t critical[SOFTPC_DEVICE_SERIAL_PORT_COUNT];
+    app_softpc_compat_devices_device_serial_port_state port[APP_SOFTPC_COMPAT_DEVICES_DEVICE_SERIAL_PORT_COUNT];
+    int32_t critical[APP_SOFTPC_COMPAT_DEVICES_DEVICE_SERIAL_PORT_COUNT];
     int32_t transmit_pacing;
 } softpc_device_serial_controller_state;
 
-typedef struct softpc_device_serial_host_port_state {
-    uint8_t rx[SOFTPC_DEVICE_SERIAL_RX_COUNT];
+typedef struct app_softpc_compat_devices_device_serial_host_port_state {
+    uint8_t rx[APP_SOFTPC_COMPAT_DEVICES_DEVICE_SERIAL_RX_COUNT];
     uint32_t rx_count, tx_count;
     int32_t baud, data_bits, stop_bits, parity, break_enabled;
     int32_t dtr, rts, opened, xon_enabled, modem;
     uint16_t last_msr;
-} softpc_device_serial_host_port_state;
+} app_softpc_compat_devices_device_serial_host_port_state;
 
-typedef struct softpc_device_serial_host_state {
-    softpc_device_serial_host_port_state port[SOFTPC_DEVICE_SERIAL_PORT_COUNT];
-} softpc_device_serial_host_state;
+typedef struct app_softpc_compat_devices_device_serial_host_state {
+    app_softpc_compat_devices_device_serial_host_port_state port[APP_SOFTPC_COMPAT_DEVICES_DEVICE_SERIAL_PORT_COUNT];
+} app_softpc_compat_devices_device_serial_host_state;
 
 typedef struct softpc_device_parallel_controller_state {
-    uint8_t output[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
-    uint8_t control[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
-    uint8_t status[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
-    uint8_t state[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
-    int64_t out_event[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
-    int64_t out_ack_event[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
+    uint8_t output[APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_PORT_COUNT];
+    uint8_t control[APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_PORT_COUNT];
+    uint8_t status[APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_PORT_COUNT];
+    uint8_t state[APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_PORT_COUNT];
+    int64_t out_event[APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_PORT_COUNT];
+    int64_t out_ack_event[APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_PORT_COUNT];
     uint8_t retry_error_count;
 } softpc_device_parallel_controller_state;
 
-typedef struct softpc_device_parallel_host_port_state {
-    uint8_t buffer[SOFTPC_DEVICE_PARALLEL_BUFFER_BYTES];
+typedef struct app_softpc_compat_devices_device_parallel_host_port_state {
+    uint8_t buffer[APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_BUFFER_BYTES];
     uint32_t port_status;
     int32_t inactive_counter, inactive_trigger, bytes_in_buffer;
     int32_t flush_threshold, active, direct_access, no_device_attached;
-} softpc_device_parallel_host_port_state;
+} app_softpc_compat_devices_device_parallel_host_port_state;
 
-typedef struct softpc_device_parallel_host_state {
-    softpc_device_parallel_host_port_state port[SOFTPC_DEVICE_PARALLEL_PORT_COUNT];
-} softpc_device_parallel_host_state;
+typedef struct app_softpc_compat_devices_device_parallel_host_state {
+    app_softpc_compat_devices_device_parallel_host_port_state port[APP_SOFTPC_COMPAT_DEVICES_DEVICE_PARALLEL_PORT_COUNT];
+} app_softpc_compat_devices_device_parallel_host_state;
 
 void softpc_device_snapshot_capture_serial_controller(
     softpc_device_serial_controller_state *state);
 int softpc_device_snapshot_restore_serial_controller(
     const softpc_device_serial_controller_state *state);
-int softpc_device_snapshot_capture_serial_host(
-    softpc_device_serial_host_state *state);
-int softpc_device_snapshot_restore_serial_host(
-    const softpc_device_serial_host_state *state);
+int app_softpc_compat_devices_device_snapshot_capture_serial_host(
+    app_softpc_compat_devices_device_serial_host_state *state);
+int app_softpc_compat_devices_device_snapshot_restore_serial_host(
+    const app_softpc_compat_devices_device_serial_host_state *state);
 void softpc_device_snapshot_capture_parallel_controller(
     softpc_device_parallel_controller_state *state);
 void softpc_device_snapshot_restore_parallel_controller(
     const softpc_device_parallel_controller_state *state);
-int softpc_device_snapshot_capture_parallel_host(
-    softpc_device_parallel_host_state *state);
-int softpc_device_snapshot_restore_parallel_host(
-    const softpc_device_parallel_host_state *state);
+int app_softpc_compat_devices_device_snapshot_capture_parallel_host(
+    app_softpc_compat_devices_device_parallel_host_state *state);
+int app_softpc_compat_devices_device_snapshot_restore_parallel_host(
+    const app_softpc_compat_devices_device_parallel_host_state *state);
 
-typedef struct softpc_device_dma_state {
-    uint8_t base_address[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT]
-        [SOFTPC_DEVICE_DMA_CHANNEL_COUNT][2];
-    uint8_t base_count[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT]
-        [SOFTPC_DEVICE_DMA_CHANNEL_COUNT][2];
-    uint8_t current_address[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT]
-        [SOFTPC_DEVICE_DMA_CHANNEL_COUNT][2];
-    uint8_t current_count[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT]
-        [SOFTPC_DEVICE_DMA_CHANNEL_COUNT][2];
-    uint8_t temporary_address[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT]
-        [SOFTPC_DEVICE_DMA_CHANNEL_COUNT][2];
-    uint8_t temporary_count[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT]
-        [SOFTPC_DEVICE_DMA_CHANNEL_COUNT][2];
-    uint8_t status[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT];
-    uint8_t command[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT];
-    uint8_t temporary[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT];
-    uint8_t mode[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT]
-        [SOFTPC_DEVICE_DMA_CHANNEL_COUNT];
-    uint8_t mask[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT];
-    uint8_t request[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT];
-    uint32_t first_last[SOFTPC_DEVICE_DMA_CONTROLLER_COUNT];
-    uint8_t page[SOFTPC_DEVICE_DMA_PAGE_COUNT];
-} softpc_device_dma_state;
+typedef struct app_softpc_compat_devices_device_dma_state {
+    uint8_t base_address[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT]
+        [APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CHANNEL_COUNT][2];
+    uint8_t base_count[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT]
+        [APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CHANNEL_COUNT][2];
+    uint8_t current_address[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT]
+        [APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CHANNEL_COUNT][2];
+    uint8_t current_count[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT]
+        [APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CHANNEL_COUNT][2];
+    uint8_t temporary_address[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT]
+        [APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CHANNEL_COUNT][2];
+    uint8_t temporary_count[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT]
+        [APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CHANNEL_COUNT][2];
+    uint8_t status[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT];
+    uint8_t command[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT];
+    uint8_t temporary[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT];
+    uint8_t mode[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT]
+        [APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CHANNEL_COUNT];
+    uint8_t mask[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT];
+    uint8_t request[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT];
+    uint32_t first_last[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_CONTROLLER_COUNT];
+    uint8_t page[APP_SOFTPC_COMPAT_DEVICES_DEVICE_DMA_PAGE_COUNT];
+} app_softpc_compat_devices_device_dma_state;
 
-typedef struct softpc_device_floppy_host_state {
+typedef struct app_softpc_compat_devices_device_floppy_host_state {
     uint32_t drive_type[2];
     uint8_t cylinder, changed;
-} softpc_device_floppy_host_state;
+} app_softpc_compat_devices_device_floppy_host_state;
 
-void softpc_device_snapshot_capture_floppy_host(softpc_device_floppy_host_state *state);
-int softpc_device_snapshot_restore_floppy_host(const softpc_device_floppy_host_state *state);
+void app_softpc_compat_devices_device_snapshot_capture_floppy_host(app_softpc_compat_devices_device_floppy_host_state *state);
+int app_softpc_compat_devices_device_snapshot_restore_floppy_host(const app_softpc_compat_devices_device_floppy_host_state *state);
 
-void softpc_device_snapshot_capture_dma(softpc_device_dma_state *state);
-int softpc_device_snapshot_restore_dma(const softpc_device_dma_state *state);
+void app_softpc_compat_devices_device_snapshot_capture_dma(app_softpc_compat_devices_device_dma_state *state);
+int app_softpc_compat_devices_device_snapshot_restore_dma(const app_softpc_compat_devices_device_dma_state *state);
 
 typedef struct softpc_device_pic_adapter_state {
     int32_t sequence;
@@ -166,7 +166,7 @@ void softpc_device_snapshot_capture_pic(softpc_device_pic_state *state);
 void softpc_device_snapshot_restore_pic(const softpc_device_pic_state *state);
 
 typedef struct softpc_device_cmos_state {
-    uint8_t bytes[SOFTPC_DEVICE_CMOS_SIZE];
+    uint8_t bytes[APP_SOFTPC_COMPAT_DEVICES_DEVICE_CMOS_SIZE];
     int32_t selected_index;
     int32_t reset_alarm, cmos_count;
     int32_t host_time[7];
@@ -178,10 +178,10 @@ void softpc_device_snapshot_capture_cmos(softpc_device_cmos_state *state);
 int softpc_device_snapshot_restore_cmos(const softpc_device_cmos_state *state);
 
 typedef struct softpc_device_fdc_state {
-    uint8_t command[SOFTPC_DEVICE_FDC_COMMAND_BYTES];
-    uint8_t result[SOFTPC_DEVICE_FDC_RESULT_BYTES];
-    uint8_t sense[SOFTPC_DEVICE_FDC_DRIVE_COUNT][3];
-    uint8_t ndma[SOFTPC_DEVICE_FDC_NDMA_BYTES];
+    uint8_t command[APP_SOFTPC_COMPAT_DEVICES_DEVICE_FDC_COMMAND_BYTES];
+    uint8_t result[APP_SOFTPC_COMPAT_DEVICES_DEVICE_FDC_RESULT_BYTES];
+    uint8_t sense[APP_SOFTPC_COMPAT_DEVICES_DEVICE_FDC_DRIVE_COUNT][3];
+    uint8_t ndma[APP_SOFTPC_COMPAT_DEVICES_DEVICE_FDC_NDMA_BYTES];
     uint8_t status, current_command, interrupt_line, dor, drive_selected;
     uint8_t interrupt_pending, busy, ndma_enabled;
     uint32_t command_count, result_count;
@@ -191,14 +191,14 @@ typedef struct softpc_device_fdc_state {
 void softpc_device_snapshot_capture_fdc(softpc_device_fdc_state *state);
 int softpc_device_snapshot_restore_fdc(const softpc_device_fdc_state *state);
 
-typedef struct softpc_device_hdd_drive_state {
+typedef struct app_softpc_compat_devices_device_hdd_drive_state {
     int32_t max_head, max_cylinder, sectors_per_track, wired_up;
-} softpc_device_hdd_drive_state;
+} app_softpc_compat_devices_device_hdd_drive_state;
 
 typedef struct softpc_device_hdd_state {
-    softpc_device_hdd_drive_state drive[SOFTPC_DEVICE_HDD_DRIVE_COUNT];
+    app_softpc_compat_devices_device_hdd_drive_state drive[APP_SOFTPC_COMPAT_DEVICES_DEVICE_HDD_DRIVE_COUNT];
     uint8_t taskfile[10];
-    uint16_t sector[SOFTPC_DEVICE_HDD_SECTOR_WORDS];
+    uint16_t sector[APP_SOFTPC_COMPAT_DEVICES_DEVICE_HDD_SECTOR_WORDS];
     uint8_t fixed_disk_register, digital_input_register, sector_index;
     int32_t selected_drive, active_command;
 } softpc_device_hdd_state;
@@ -232,12 +232,12 @@ int softpc_device_snapshot_restore_inport_mouse(
     const softpc_device_inport_mouse_state *state);
 
 typedef struct softpc_device_keyboard_state {
-    uint8_t fifo[SOFTPC_DEVICE_KEYBOARD_FIFO_COUNT], fifo_count;
-    uint8_t set_3_key_state[SOFTPC_DEVICE_KEYBOARD_KEY_COUNT];
+    uint8_t fifo[APP_SOFTPC_COMPAT_DEVICES_DEVICE_KEYBOARD_FIFO_COUNT], fifo_count;
+    uint8_t set_3_key_state[APP_SOFTPC_COMPAT_DEVICES_DEVICE_KEYBOARD_KEY_COUNT];
     uint8_t anomalous_bytes[3], anomalous_size, anomalous_active;
-    int32_t key_down_count[SOFTPC_DEVICE_KEYBOARD_KEY_COUNT];
-    int32_t held_key[SOFTPC_DEVICE_KEYBOARD_HELD_EVENT_COUNT];
-    int32_t held_type[SOFTPC_DEVICE_KEYBOARD_HELD_EVENT_COUNT];
+    int32_t key_down_count[APP_SOFTPC_COMPAT_DEVICES_DEVICE_KEYBOARD_KEY_COUNT];
+    int32_t held_key[APP_SOFTPC_COMPAT_DEVICES_DEVICE_KEYBOARD_HELD_EVENT_COUNT];
+    int32_t held_type[APP_SOFTPC_COMPAT_DEVICES_DEVICE_KEYBOARD_HELD_EVENT_COUNT];
     int32_t sent_overrun;
     int32_t anomalous_key;
     int32_t held_count, scan_set;
@@ -262,17 +262,17 @@ int softpc_device_snapshot_restore_keyboard(
  * Controller registers, C-VID state and renderer resources deliberately have
  * separate receivers: they contain a mixture of values and process bindings.
  */
-typedef struct softpc_device_video_memory_state {
-    uint8_t plane[SOFTPC_DEVICE_VIDEO_PLANE_BYTES];
-    uint8_t dac[SOFTPC_DEVICE_VIDEO_DAC_COUNT]
-        [SOFTPC_DEVICE_VIDEO_DAC_COMPONENT_COUNT];
-} softpc_device_video_memory_state;
+typedef struct app_softpc_compat_devices_device_video_memory_state {
+    uint8_t plane[APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_PLANE_BYTES];
+    uint8_t dac[APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_DAC_COUNT]
+        [APP_SOFTPC_COMPAT_DEVICES_DEVICE_VIDEO_DAC_COMPONENT_COUNT];
+} app_softpc_compat_devices_device_video_memory_state;
 
-int softpc_device_snapshot_capture_video_memory(
-    softpc_device_video_memory_state *state);
-int softpc_device_snapshot_restore_video_memory(
-    const softpc_device_video_memory_state *state);
-int softpc_device_snapshot_rebuild_video_presentation(void);
+int app_softpc_compat_devices_device_snapshot_capture_video_memory(
+    app_softpc_compat_devices_device_video_memory_state *state);
+int app_softpc_compat_devices_device_snapshot_restore_video_memory(
+    const app_softpc_compat_devices_device_video_memory_state *state);
+int app_softpc_compat_devices_device_snapshot_rebuild_video_presentation(void);
 
 /*
  * Controller state is a register-value map, never a copy of the original
@@ -331,7 +331,7 @@ typedef struct softpc_device_pit_counter_state {
 } softpc_device_pit_counter_state;
 
 typedef struct softpc_device_pit_state {
-    softpc_device_pit_counter_state counter[SOFTPC_DEVICE_PIT_COUNTER_COUNT];
+    softpc_device_pit_counter_state counter[APP_SOFTPC_COMPAT_DEVICES_DEVICE_PIT_COUNTER_COUNT];
     int32_t timer_interrupt_enabled;
     uint32_t maximum_backlog, more_timer_multiple, timer_multiple_delay;
     int32_t active_interrupt_event;
@@ -345,9 +345,9 @@ typedef struct softpc_device_sb_mixer_state {
     uint8_t selected, master, fm, cd, voice;
 } softpc_device_sb_mixer_state;
 
-typedef struct softpc_device_sb_fm_state {
+typedef struct app_softpc_compat_devices_device_sb_fm_state {
     uint8_t selected, status;
-} softpc_device_sb_fm_state;
+} app_softpc_compat_devices_device_sb_fm_state;
 
 typedef struct softpc_device_sb_midi_state {
     uint8_t buffer[4096];
@@ -370,7 +370,7 @@ typedef struct softpc_device_sb_dsp_state {
 typedef struct softpc_device_sb_state {
     uint8_t resources, mpu_mode, mpu_input;
     softpc_device_sb_mixer_state mixer;
-    softpc_device_sb_fm_state fm;
+    app_softpc_compat_devices_device_sb_fm_state fm;
     softpc_device_sb_midi_state midi;
     softpc_device_sb_dsp_state dsp;
 } softpc_device_sb_state;
@@ -381,7 +381,7 @@ int softpc_device_snapshot_restore_sb(const softpc_device_sb_state *state);
 
 int softpc_device_snapshot_capture_sb_dsp(softpc_device_sb_dsp_state *state);
 int softpc_device_snapshot_restore_sb_dsp(const softpc_device_sb_dsp_state *state);
-void softpc_device_snapshot_restore_eoi(const uint32_t delayed[16]);
+void app_softpc_compat_devices_device_snapshot_restore_eoi(const uint32_t delayed[16]);
 
 void softpc_device_snapshot_capture_sb_mixer(softpc_device_sb_mixer_state *state);
 void softpc_device_snapshot_restore_sb_mixer(const softpc_device_sb_mixer_state *state);

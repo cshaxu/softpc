@@ -18,7 +18,7 @@
 
 extern void com_outb IPT2(io_addr, port, half_word, value);
 
-static void make_boot_disk(const char *path)
+static void app_softpc_machine_test_make_boot_disk(const char *path)
 {
     unsigned char sector[512] = {
         /* Install an IRQ9 (slave PIC line 1 / vector 71h) handler, unmask
@@ -35,22 +35,22 @@ static void make_boot_disk(const char *path)
         0xb0u, 0x20u, 0xe6u, 0xa0u, 0xe6u, 0x20u,
         0xc6u, 0x06u, 0x00u, 0x05u, 0xa5u, 0xcfu
     };
-    softpc_test_write_floppy(path, sector);
+    app_softpc_test_write_floppy(path, sector);
 }
 
 int main(void)
 {
     const char *path = "softpc-mouse-smoke.img";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
+    app_softpc_machine_options options = { path, NULL };
+    app_softpc_machine *machine = NULL;
     half_word value = 0u;
 
-    make_boot_disk(path);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_make_boot_disk(path);
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     /* Let the guest install the hardware IRQ handler before injecting an
        input transition. */
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c1du) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c1du) == APP_SOFTPC_MACHINE_OK);
 
     /* The original InPort mouse occupies only 23Ch--23Fh.  Keep this
        explicit: an accidental adapter-table overwrite makes virtual-8086
@@ -95,8 +95,8 @@ int main(void)
     outb(MOUSE_PORT_1, 0x09u);
     inb(MOUSE_PORT_1, &value);
     assert(value == 0x09u);
-    assert(softpc_machine_mouse_input(machine, 5, -3, 1u, 0u) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_mouse_input(machine, 5, -3, 1u, 0u) ==
+        APP_SOFTPC_MACHINE_OK);
     outb(MOUSE_PORT_1, 0x29u);
     inb(MOUSE_PORT_1, &value);
     assert(value == 0x29u);
@@ -118,10 +118,10 @@ int main(void)
        two ingress calls before one HOLD become one latched relative record. */
     outb(MOUSE_PORT_0, 0x87u);
     outb(MOUSE_PORT_1, 0x09u);
-    assert(softpc_machine_mouse_input(machine, 3, 4, 1u, 0u) ==
-        SOFTPC_MACHINE_OK);
-    assert(softpc_machine_mouse_input(machine, 5, 6, 1u, 0u) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_mouse_input(machine, 3, 4, 1u, 0u) ==
+        APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_mouse_input(machine, 5, 6, 1u, 0u) ==
+        APP_SOFTPC_MACHINE_OK);
     outb(MOUSE_PORT_1, 0x29u);
     outb(MOUSE_PORT_0, INTERNAL_DATA1_REG);
     inb(MOUSE_PORT_1, &value);
@@ -134,15 +134,15 @@ int main(void)
        CCPU interrupt delivery and guest handler.  Windows' Microsoft
        MOUSE.DRV uses this exact machine path to draw and update its own
        cursor. */
-    assert(softpc_machine_mouse_input(machine, 1, 0, 1u, 0u) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_mouse_input(machine, 1, 0, 1u, 0u) ==
+        APP_SOFTPC_MACHINE_OK);
     outb(MOUSE_PORT_0, 7u);
     outb(MOUSE_PORT_1, 0x09u);
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c2bu) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c2bu) == APP_SOFTPC_MACHINE_OK);
     {
         unsigned char marker = 0u;
-        assert(softpc_machine_read_physical(machine, 0x500u, &marker,
-            sizeof(marker)) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(machine, 0x500u, &marker,
+            sizeof(marker)) == APP_SOFTPC_MACHINE_OK);
         assert(marker == 0xa5u);
     }
 
@@ -152,7 +152,7 @@ int main(void)
         softpc_device_inport_mouse_state state;
         softpc_device_pic_state pic;
         Q_EVENT_SNAPSHOT_STATE queue;
-        softpc_device_archive *archive = NULL;
+        app_softpc_compat_devices_device_archive *archive = NULL;
         q_event_init();
         tic_event_init();
         mouse_init();
@@ -173,12 +173,12 @@ int main(void)
         assert(queue.quick_entries == 0);
         outb(MOUSE_PORT_0, 0x87u);
         outb(MOUSE_PORT_1, 0x11u);
-        assert(softpc_device_archive_capture(&archive));
+        assert(app_softpc_compat_devices_device_archive_capture(&archive));
         outb(MOUSE_PORT_0, 0x87u);
-        assert(softpc_device_archive_restore(archive));
+        assert(app_softpc_compat_devices_device_archive_restore(archive));
         softpc_device_snapshot_capture_inport_mouse(&state);
         assert(state.startup_interrupt_bursts == 4);
-        softpc_device_archive_dispose(archive);
+        app_softpc_compat_devices_device_archive_dispose(archive);
     }
     /* HOLD latches the previous buttons while new input accumulates. */
     for (unsigned held = 0; held != 4; ++held) {
@@ -186,9 +186,9 @@ int main(void)
         unsigned left = held >> 1, right = held & 1;
         mouse_init();
         outb(MOUSE_PORT_0, 7u);
-        assert(softpc_machine_mouse_input(machine, 0, 0, left, right) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_mouse_input(machine, 0, 0, left, right) == APP_SOFTPC_MACHINE_OK);
         outb(MOUSE_PORT_1, 0x20u);
-        assert(softpc_machine_mouse_input(machine, -128, 127, !left, !right) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_mouse_input(machine, -128, 127, !left, !right) == APP_SOFTPC_MACHINE_OK);
         softpc_device_snapshot_capture_inport_mouse(&saved);
         mouse_init();
         assert(softpc_device_snapshot_restore_inport_mouse(&saved));
@@ -209,11 +209,11 @@ int main(void)
        the previous run's pending movement, latches or button transitions. */
     mouse_init();
     outb(MOUSE_PORT_0, 7u);
-    assert(softpc_machine_mouse_input(machine, 11, -7, 1u, 0u) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_mouse_input(machine, 11, -7, 1u, 0u) ==
+        APP_SOFTPC_MACHINE_OK);
     outb(MOUSE_PORT_1, 0x20u);
-    assert(softpc_machine_mouse_input(machine, 9, 4, 0u, 1u) ==
-        SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_mouse_input(machine, 9, 4, 0u, 1u) ==
+        APP_SOFTPC_MACHINE_OK);
     outb(MOUSE_PORT_0, 0x80u);
     outb(MOUSE_PORT_0, INTERNAL_DATA1_REG);
     inb(MOUSE_PORT_1, &value);
@@ -223,9 +223,9 @@ int main(void)
     outb(MOUSE_PORT_0, INTERNAL_DATA1_REG);
     inb(MOUSE_PORT_1, &value);
     assert(value == 9u);
-    assert(softpc_machine_mouse_input(machine, 5, 6, 1u, 0u) ==
-        SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_mouse_input(machine, 5, 6, 1u, 0u) ==
+        APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     for (unsigned hold = 0; hold < 2; ++hold) {
         for (unsigned reg = 0; reg < 3; ++reg) {
             outb(MOUSE_PORT_0, reg);
@@ -235,7 +235,7 @@ int main(void)
         outb(MOUSE_PORT_0, 7u);
         outb(MOUSE_PORT_1, 0x20u);
     }
-    softpc_machine_destroy(machine);
-    assert(softpc_test_remove_image(path));
+    app_softpc_machine_destroy(machine);
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }

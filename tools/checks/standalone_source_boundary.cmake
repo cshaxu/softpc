@@ -237,7 +237,7 @@ file(GLOB_RECURSE shared_win32_sources
 foreach(source IN LISTS shared_win32_sources)
     file(READ "${source}" shared_win32_contents)
     if(shared_win32_contents MATCHES
-        "${id_start}((softpc_machine|app_runtime)(_|${id_end})|(KeyMsgToKeyCode|EGA_planes)${id_end}|host_machine_)")
+        "${id_start}((app_softpc|softpc_machine|app_runtime)(_|${id_end})|(KeyMsgToKeyCode|EGA_planes)${id_end}|host_machine_)")
         message(FATAL_ERROR "Shared Win32 presentation leaks project ownership: ${source}")
     endif()
 endforeach()
@@ -343,7 +343,7 @@ endif()
 # Check component vocabulary, not file layout or spellings of local variables.
 # Behavioral matrices cover the mapping between inputs, plans and actions.
 include("${SOFTPC_SOURCE_DIR}/test/lib/support/verify_diagnostic.cmake")
-function(check_frontend_owner owner source)
+function(softpc_check_frontend_owner owner source)
     lib_c_tokens(tokens "${source}")
     if(owner STREQUAL "emulator/session")
         set(required kvm_session_route_for kvm_session_next_action "KVM_TYPES_INPUT_(WINDOW|CONSOLE)"
@@ -366,7 +366,7 @@ function(check_frontend_owner owner source)
     endforeach()
 endfunction()
 
-function(check_frontend_contract name body)
+function(softpc_check_frontend_contract name body)
     lib_c_tokens(tokens "${body}")
     string(REGEX MATCH "${id_start}struct[ \t\r\n]+${name}[ \t\r\n]*[{]" opening "${tokens}")
     if(NOT opening)
@@ -433,57 +433,57 @@ foreach(owner IN ITEMS emulator/session emulator/control kvm/session)
         file(READ "${unit}" code)
         string(APPEND body "${code}\n")
     endforeach()
-    check_frontend_owner("${owner}" "${body}")
+    softpc_check_frontend_owner("${owner}" "${body}")
 endforeach()
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/base/component_interface.h" component_header)
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/session/session_interface.h" session_header)
 file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/control/control_interface.h" control_header)
-check_frontend_contract(emulator_control "${control_header}")
-check_frontend_contract(kvm_window_options "${window_header}")
-check_frontend_contract(kvm_session_options "${session_header}")
-check_frontend_contract(kvm_base_component_options "${component_header}")
-check_frontend_contract(kvm_types_input_origin "${kvm_event_header}")
-check_frontend_contract(kvm_types_input_event "${kvm_event_header}")
-lib_test_verify("Foreign frontend" check_frontend_owner emulator/session "emulator_session_derive_presentation()")
-lib_test_verify("Foreign frontend" check_frontend_owner emulator/control "lib_console_broker_replace()")
-lib_test_verify("Foreign frontend" check_frontend_owner kvm/session "console_control")
-lib_test_verify("Missing frontend" check_frontend_owner kvm/session "/* kvm_session_route_for */ kvm_session_next_action()")
-lib_test_verify("only borrow" check_frontend_contract emulator_control "struct emulator_control { lib_console_broker *broker }")
-lib_test_verify("single delivery" check_frontend_contract kvm_session_options
+softpc_check_frontend_contract(emulator_control "${control_header}")
+softpc_check_frontend_contract(kvm_window_options "${window_header}")
+softpc_check_frontend_contract(kvm_session_options "${session_header}")
+softpc_check_frontend_contract(kvm_base_component_options "${component_header}")
+softpc_check_frontend_contract(kvm_types_input_origin "${kvm_event_header}")
+softpc_check_frontend_contract(kvm_types_input_event "${kvm_event_header}")
+lib_test_verify("Foreign frontend" softpc_check_frontend_owner emulator/session "emulator_session_derive_presentation()")
+lib_test_verify("Foreign frontend" softpc_check_frontend_owner emulator/control "lib_console_broker_replace()")
+lib_test_verify("Foreign frontend" softpc_check_frontend_owner kvm/session "console_control")
+lib_test_verify("Missing frontend" softpc_check_frontend_owner kvm/session "/* kvm_session_route_for */ kvm_session_next_action()")
+lib_test_verify("only borrow" softpc_check_frontend_contract emulator_control "struct emulator_control { lib_console_broker *broker }")
+lib_test_verify("single delivery" softpc_check_frontend_contract kvm_session_options
     "struct kvm_session_options { kvm_base_component_delivery a, b }")
-lib_test_verify("leaf options" check_frontend_contract kvm_base_component_options
+lib_test_verify("leaf options" softpc_check_frontend_contract kvm_base_component_options
     "struct kvm_base_component_options { kvm_types_input_sink sink }")
-lib_test_verify("Incomplete input origin" check_frontend_contract kvm_types_input_origin "struct kvm_types_input_origin { lib_u64 identity }")
-lib_test_verify("source attribution" check_frontend_contract kvm_types_input_event "struct kvm_types_input_event { kvm_types_input_source source }")
+lib_test_verify("Incomplete input origin" softpc_check_frontend_contract kvm_types_input_origin "struct kvm_types_input_origin { lib_u64 identity }")
+lib_test_verify("source attribution" softpc_check_frontend_contract kvm_types_input_event "struct kvm_types_input_event { kvm_types_input_source source }")
 # Keep declaration separators out of lib_test_verify's argument list.
-function(check_sample name)
-    check_frontend_contract("${name}" "struct ${name} { ${sample} };")
+function(softpc_check_sample name)
+    softpc_check_frontend_contract("${name}" "struct ${name} { ${sample} };")
 endfunction()
 
-function(verify_fields expected name sample)
-    lib_test_verify("${expected}" check_sample "${name}")
+function(softpc_verify_fields expected name sample)
+    lib_test_verify("${expected}" softpc_check_sample "${name}")
 endfunction()
 
-verify_fields("" kvm_types_input_origin "lib_u64\nidentity ; kvm_types_input_source /* key */\tsource;")
+softpc_verify_fields("" kvm_types_input_origin "lib_u64\nidentity ; kvm_types_input_source /* key */\tsource;")
 foreach(bad IN ITEMS "lib_u64 identity_extra" "mylib_u64 identity" "lib_u64 identity2" "lib_u64 identity[2]")
-    verify_fields("Incomplete input origin" kvm_types_input_origin "${bad}; kvm_types_input_source source;")
+    softpc_verify_fields("Incomplete input origin" kvm_types_input_origin "${bad}; kvm_types_input_source source;")
 endforeach()
 foreach(bad IN ITEMS "kvm_types_input_source source2" "kvm_types_input_source source_" "mykvm_types_input_source source")
-    verify_fields("Incomplete input origin" kvm_types_input_origin "lib_u64 identity; ${bad};")
+    softpc_verify_fields("Incomplete input origin" kvm_types_input_origin "lib_u64 identity; ${bad};")
 endforeach()
-lib_test_verify("Missing frontend struct" check_frontend_contract emulator_control "mystruct emulator_control {}")
-verify_fields("" emulator_control "int console_brokerage;")
-verify_fields("" kvm_window_options "int mykvm_types_input_sink; int kvm_base_component_delivery2;")
-verify_fields("" kvm_session_options "kvm_base_component_delivery\ndelivery; int kvm_types_input_sink_id;")
-verify_fields("single delivery" kvm_session_options "mykvm_base_component_delivery delivery;")
-verify_fields("single delivery" kvm_session_options "kvm_base_component_delivery delivery; kvm_base_component_delivery *other;")
-verify_fields("" kvm_types_input_event "kvm_types_input_origin origin; int source_identity_count; int mykvm_types_input_source;")
+lib_test_verify("Missing frontend struct" softpc_check_frontend_contract emulator_control "mystruct emulator_control {}")
+softpc_verify_fields("" emulator_control "int console_brokerage;")
+softpc_verify_fields("" kvm_window_options "int mykvm_types_input_sink; int kvm_base_component_delivery2;")
+softpc_verify_fields("" kvm_session_options "kvm_base_component_delivery\ndelivery; int kvm_types_input_sink_id;")
+softpc_verify_fields("single delivery" kvm_session_options "mykvm_base_component_delivery delivery;")
+softpc_verify_fields("single delivery" kvm_session_options "kvm_base_component_delivery delivery; kvm_base_component_delivery *other;")
+softpc_verify_fields("" kvm_types_input_event "kvm_types_input_origin origin; int source_identity_count; int mykvm_types_input_source;")
 foreach(bad IN ITEMS "kvm_types_input_origin origin_more;" "mykvm_types_input_origin origin;"
         "union { kvm_types_input_origin origin; } u;"
         "kvm_types_input_origin origin; union { lib_u64 source_identity; } u;"
         "kvm_types_input_origin origin; union { int a; } u; lib_u64 source_identity;"
         "kvm_types_input_origin origin; kvm_types_input_source source;")
-    verify_fields("source attribution" kvm_types_input_event "${bad}")
+    softpc_verify_fields("source attribution" kvm_types_input_event "${bad}")
 endforeach()
 
 foreach(broker_file IN ITEMS console_interface.h console.c)
@@ -510,7 +510,7 @@ if(retired_source_transform_scripts)
     message(FATAL_ERROR "Standalone build retains source-transform scripts: ${retired_source_transform_scripts}")
 endif()
 # Only the C-VID template target may supply generated C to this build.
-if(NOT normalized_build_definition MATCHES "include[(]tools/cvidsources[.]cmake[)]" OR
+if(NOT normalized_build_definition MATCHES "include[(]tools/cvid_sources[.]cmake[)]" OR
    normalized_build_definition MATCHES "base/cvidc/(sevid|sinit)")
     message(FATAL_ERROR "C-VID units must come from the template target")
 endif()
@@ -651,22 +651,6 @@ if(normalized_frontends MATCHES "${id_start}host_machine_")
     message(FATAL_ERROR "Standalone frontend directly accesses the machine")
 endif()
 
-# Application globals make their owner visible. The compatibility host remains
-# part of the original machine's generated and direct host ABI, and therefore
-# retains the historical spellings imported by that machine.
-file(GLOB_RECURSE standalone_owner_sources
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]")
-foreach(source IN LISTS standalone_owner_sources)
-    file(READ "${source}" owner_source)
-    lib_c_tokens(tokens "${owner_source}")
-    string(REGEX MATCHALL "[A-Za-z_][A-Za-z0-9_]*" symbols "${tokens}")
-    list(FILTER symbols INCLUDE REGEX "^softpc_")
-    list(FILTER symbols EXCLUDE REGEX "^softpc_((machine|product|extension)(_.*)?|snapshot_output)$")
-    if(symbols)
-        message(FATAL_ERROR "Standalone application retains an unowned softpc_ symbol: ${source}")
-    endif()
-endforeach()
-
 # Shared Product owns the one callback-safe teardown path.  The App hands it a
 # composed private machine but never recreates Emulator teardown locally.
 foreach(required_teardown IN ITEMS
@@ -753,7 +737,7 @@ endif()
 
 # The original lookup owns both VM key records and Compat Scan-1 ingress.
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/src/nt_keycd.c" keycodes)
-function(check_key_lookup source)
+function(softpc_check_key_lookup source)
     lib_c_tokens(tokens "${${source}}")
     if(NOT tokens MATCHES "${id_start}KeyMsgToKeyCode${ws}[(]")
         lib_reject("Missing original key lookup in ${source}")
@@ -761,10 +745,10 @@ function(check_key_lookup source)
 endfunction()
 foreach(ingress IN ITEMS compat/keyboard.c machine/input.c)
     file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/${ingress}" "${ingress}")
-    lib_test_verify("" check_key_lookup "${ingress}")
+    lib_test_verify("" softpc_check_key_lookup "${ingress}")
 endforeach()
 set(bypass "/* KeyMsgToKeyCode(&event) */ OtherKeyMsgToKeyCode(&event)")
-lib_test_verify("Missing original key lookup" check_key_lookup bypass)
+lib_test_verify("Missing original key lookup" softpc_check_key_lookup bypass)
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/inc/host_def.h" host_profile)
 if(keycodes MATCHES "${id_start}softpc_host_scan1_to_key${id_end}" OR
    host_profile MATCHES "#[ \t]*define[ \t]+SOFTPC_STANDALONE${id_end}" OR

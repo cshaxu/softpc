@@ -1,5 +1,5 @@
-#ifndef SOFTPC_CCPU_HOST_CALLBACKS_H
-#define SOFTPC_CCPU_HOST_CALLBACKS_H
+#ifndef APP_SOFTPC_COMPAT_CCPU_HOST_CALLBACKS_H
+#define APP_SOFTPC_COMPAT_CCPU_HOST_CALLBACKS_H
 
 int softpc_platform_has_pending_executor_event(void);
 void softpc_platform_dispatch_pending_events(void);

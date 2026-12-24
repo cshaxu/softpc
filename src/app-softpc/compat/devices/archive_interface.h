@@ -1,5 +1,5 @@
-#ifndef SOFTPC_DEVICE_ARCHIVE_H
-#define SOFTPC_DEVICE_ARCHIVE_H
+#ifndef APP_SOFTPC_COMPAT_DEVICES_DEVICE_ARCHIVE_H
+#define APP_SOFTPC_COMPAT_DEVICES_DEVICE_ARCHIVE_H
 
 #include "../snapshot_stream.h"
 
@@ -7,15 +7,15 @@
    controller structs stay inside the device implementation. Capture can
    reuse an existing archive. Read receives an empty output slot. Only
    successful operations publish an archive for restore or write. */
-typedef struct softpc_device_archive softpc_device_archive;
+typedef struct app_softpc_compat_devices_device_archive app_softpc_compat_devices_device_archive;
 
-void softpc_device_archive_dispose(softpc_device_archive *archive);
-int softpc_device_archive_capture(softpc_device_archive **slot);
-lib_u8 softpc_device_archive_sb_resources(const softpc_device_archive *archive);
-int softpc_device_archive_restore(softpc_device_archive *archive);
-lib_status softpc_device_archive_write(const softpc_device_archive *archive,
-    softpc_snapshot_bytes_write write, void *context);
-lib_status softpc_device_archive_read(softpc_device_archive **out_archive,
-    softpc_snapshot_bytes_read read, void *context);
+void app_softpc_compat_devices_device_archive_dispose(app_softpc_compat_devices_device_archive *archive);
+int app_softpc_compat_devices_device_archive_capture(app_softpc_compat_devices_device_archive **slot);
+lib_u8 app_softpc_compat_devices_device_archive_sb_resources(const app_softpc_compat_devices_device_archive *archive);
+int app_softpc_compat_devices_device_archive_restore(app_softpc_compat_devices_device_archive *archive);
+lib_status app_softpc_compat_devices_device_archive_write(const app_softpc_compat_devices_device_archive *archive,
+    app_softpc_compat_snapshot_bytes_write write, void *context);
+lib_status app_softpc_compat_devices_device_archive_read(app_softpc_compat_devices_device_archive **out_archive,
+    app_softpc_compat_snapshot_bytes_read read, void *context);
 
 #endif

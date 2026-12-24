@@ -51,24 +51,24 @@
  * notification.  There is no product-session or service-dispatch layer here.
  */
 
-static IBOOL softpc_sound_reset_failed;
-static IBOOL softpc_clock_failed;
+static IBOOL app_softpc_compat_sound_reset_failed;
+static IBOOL app_softpc_compat_clock_failed;
 
 /* The native timer only wakes the executor. Actual elapsed time determines
    the original HOST_IDEAL_ALARM heartbeats; host_timer_event() stays
    on the machine/executor thread where the original device state lives. */
-static HANDLE softpc_clock_timer;
-static HANDLE softpc_executor_event;
-static int softpc_executor_wait_failed;
-static lib_atomic_i32 softpc_clock_pending;
-static lib_u64 softpc_clock_sample;
-static lib_u64 softpc_clock_paused_elapsed;
-static lib_u64 softpc_clock_ticks(void);
-static lib_atomic_i32 softpc_executor_wake_pending;
-static void (*softpc_executor_callback)(void *);
-static void *softpc_executor_callback_context;
+static HANDLE app_softpc_compat_clock_timer;
+static HANDLE app_softpc_compat_executor_event;
+static int app_softpc_compat_executor_wait_failed;
+static lib_atomic_i32 app_softpc_compat_clock_pending;
+static lib_u64 app_softpc_compat_clock_sample;
+static lib_u64 app_softpc_compat_clock_paused_elapsed;
+static lib_u64 app_softpc_compat_clock_ticks(void);
+static lib_atomic_i32 app_softpc_compat_executor_wake_pending;
+static void (*app_softpc_compat_executor_callback)(void *);
+static void *app_softpc_compat_executor_callback_context;
 
-static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
+static VOID CALLBACK app_softpc_compat_clock_tick(PVOID context, BOOLEAN fired)
 {
     UNUSED(context);
     UNUSED(fired);
@@ -76,7 +76,7 @@ static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
        executor consumes this mailbox at an instruction boundary and then
        performs the original timer event on its owning thread. */
     softpc_platform_request_clock();
-    SetEvent(softpc_executor_event);
+    SetEvent(app_softpc_compat_executor_event);
 }
 
 /* Timer and control threads never mutate CPU/device state.  They only cause
@@ -84,9 +84,9 @@ static VOID CALLBACK softpc_clock_tick(PVOID context, BOOLEAN fired)
  * normal CCPU instruction boundary consumes the pending mailbox record. */
 IBOOL softpc_platform_has_pending_executor_event(void)
 {
-    return lib_atomic_i32_load_explicit(&softpc_clock_pending,
+    return lib_atomic_i32_load_explicit(&app_softpc_compat_clock_pending,
                LIB_MEMORY_ORDER_ACQUIRE) > 0 ||
-           lib_atomic_i32_load_explicit(&softpc_executor_wake_pending,
+           lib_atomic_i32_load_explicit(&app_softpc_compat_executor_wake_pending,
                LIB_MEMORY_ORDER_ACQUIRE) > 0;
 }
 
@@ -94,12 +94,12 @@ IBOOL softpc_platform_has_pending_executor_event(void)
  * queued keyboard/mouse input can be applied.  This is deliberately separate
  * from the 20Hz device clock: waking must not advance the PIT, video, or
  * controller state. */
-void softpc_platform_request_executor_wake(void)
+void app_softpc_compat_platform_request_executor_wake(void)
 {
-    lib_atomic_i32_store_explicit(&softpc_executor_wake_pending, 1,
+    lib_atomic_i32_store_explicit(&app_softpc_compat_executor_wake_pending, 1,
         LIB_MEMORY_ORDER_RELEASE);
-    if (softpc_executor_event != NULL)
-        SetEvent(softpc_executor_event);
+    if (app_softpc_compat_executor_event != NULL)
+        SetEvent(app_softpc_compat_executor_event);
 }
 
 /* Used by CCPU HLT and original keyboard idle after pending sources have
@@ -107,59 +107,59 @@ void softpc_platform_request_executor_wake(void)
  * original host timer or frontend input wakes this executor immediately. */
 void softpc_platform_wait_for_executor_event(void)
 {
-    if (softpc_executor_event == NULL ||
-        WaitForSingleObject(softpc_executor_event, INFINITE) != WAIT_OBJECT_0)
+    if (app_softpc_compat_executor_event == NULL ||
+        WaitForSingleObject(app_softpc_compat_executor_event, INFINITE) != WAIT_OBJECT_0)
     {
-        softpc_executor_wait_failed = 1;
-        softpc_ccpu_lifecycle_return_outer();
+        app_softpc_compat_executor_wait_failed = 1;
+        app_softpc_compat_ccpu_lifecycle_return_outer();
     }
 }
 
-int softpc_platform_executor_ready(void)
+int app_softpc_compat_platform_executor_ready(void)
 {
-    return softpc_executor_event != NULL && !softpc_clock_failed &&
-        !softpc_executor_wait_failed && !softpc_sound_reset_failed &&
+    return app_softpc_compat_executor_event != NULL && !app_softpc_compat_clock_failed &&
+        !app_softpc_compat_executor_wait_failed && !app_softpc_compat_sound_reset_failed &&
         SbGetStatus() == LIB_STATUS_OK;
 }
 
-void softpc_platform_reset_boot_clock(void)
+void app_softpc_compat_platform_reset_boot_clock(void)
 {
-    softpc_clock_sample = softpc_clock_ticks();
-    softpc_clock_paused_elapsed = 0;
-    lib_atomic_i32_store_explicit(&softpc_clock_pending, 0, LIB_MEMORY_ORDER_RELEASE);
+    app_softpc_compat_clock_sample = app_softpc_compat_clock_ticks();
+    app_softpc_compat_clock_paused_elapsed = 0;
+    lib_atomic_i32_store_explicit(&app_softpc_compat_clock_pending, 0, LIB_MEMORY_ORDER_RELEASE);
 }
 
-void softpc_platform_set_runtime_heartbeat(int enabled)
+void app_softpc_compat_platform_set_runtime_heartbeat(int enabled)
 {
-    if (!enabled && !softpc_platform_set_clock_running(0))
+    if (!enabled && !app_softpc_compat_platform_set_clock_running(0))
         goto clock_failed;
     /* Preserve the original keyboard idle policy at executor entry. */
     IDLE_ctl(enabled);
     if (enabled) IDLE_init();
     /* Initial entry precedes host_timer_init. */
-    if (enabled && softpc_executor_event != NULL &&
+    if (enabled && app_softpc_compat_executor_event != NULL &&
         SbGetStatus() == LIB_STATUS_OK &&
-        !softpc_platform_set_clock_running(1))
+        !app_softpc_compat_platform_set_clock_running(1))
         goto clock_failed;
     return;
 clock_failed:
-    if (SbGetStatus() == LIB_STATUS_OK) softpc_clock_failed = TRUE;
-    softpc_ccpu_lifecycle_request_exit();
+    if (SbGetStatus() == LIB_STATUS_OK) app_softpc_compat_clock_failed = TRUE;
+    app_softpc_compat_ccpu_lifecycle_request_exit();
     if (softpc_ccpu_lifecycle_exit_requested())
-        softpc_ccpu_lifecycle_return_outer();
+        app_softpc_compat_ccpu_lifecycle_return_outer();
 }
 
-void softpc_platform_set_executor_callback(void (*callback)(void *),
+void app_softpc_compat_platform_set_executor_callback(void (*callback)(void *),
                                            void *context)
 {
-    softpc_executor_callback_context = context;
-    softpc_executor_callback = callback;
+    app_softpc_compat_executor_callback_context = context;
+    app_softpc_compat_executor_callback = callback;
 }
 
 CHAR *SPC_Product_Name = "SoftPC";
 
-#define SOFTPC_CONFIG_GFX_ADAPTER 54u
-#define SOFTPC_VGA_ADAPTER 5u
+#define APP_SOFTPC_COMPAT_CONFIG_GFX_ADAPTER 54u
+#define APP_SOFTPC_COMPAT_VGA_ADAPTER 5u
 
 
 /* Original idetect.c owns the idle decision. Keep pending work on its normal
@@ -175,18 +175,18 @@ void host_release_timeslice(void)
 /* The original CMOS controller expects the product configuration service.
  * A standalone fixed machine exposes no mutable product configuration: its
  * concrete media and memory are already supplied by softpc_machine_options. */
-static CHAR softpc_empty_config_value[] = "";
-#define SOFTPC_CONFIG_HARD_DISK1_NAME 25u
-#define SOFTPC_CONFIG_HARD_DISK2_NAME 26u
-#define SOFTPC_CONFIG_FLOPPY_A_DEVICE 51u
-#define SOFTPC_CONFIG_WIN_SIZE 55u
+static CHAR app_softpc_compat_empty_config_value[] = "";
+#define APP_SOFTPC_COMPAT_CONFIG_HARD_DISK1_NAME 25u
+#define APP_SOFTPC_COMPAT_CONFIG_HARD_DISK2_NAME 26u
+#define APP_SOFTPC_COMPAT_CONFIG_FLOPPY_A_DEVICE 51u
+#define APP_SOFTPC_COMPAT_CONFIG_WIN_SIZE 55u
 
 /* The original CMOS controller owns its register values.  This host port
    reports only which concrete fixed-media backends have been attached. */
 half_word softpc_host_cmos_fixed_disk_type(void)
 {
-    return (softpc_hdd_media_config_path(0u) ? 0x30u : 0u) |
-        (softpc_hdd_media_config_path(1u) ? 0x04u : 0u);
+    return (app_softpc_compat_hdd_media_config_path(0u) ? 0x30u : 0u) |
+        (app_softpc_compat_hdd_media_config_path(1u) ? 0x04u : 0u);
 }
 void *config_inquire(host_id, values)
 UTINY host_id;
@@ -194,17 +194,17 @@ void *values;
 {
     UNUSED(values);
     switch (host_id) {
-    case SOFTPC_CONFIG_GFX_ADAPTER:
-        return (void *)(ULONG_PTR)SOFTPC_VGA_ADAPTER;
-    case SOFTPC_CONFIG_WIN_SIZE:
+    case APP_SOFTPC_COMPAT_CONFIG_GFX_ADAPTER:
+        return (void *)(ULONG_PTR)APP_SOFTPC_COMPAT_VGA_ADAPTER;
+    case APP_SOFTPC_COMPAT_CONFIG_WIN_SIZE:
         return (void *)(ULONG_PTR)2u;
-    case SOFTPC_CONFIG_HARD_DISK1_NAME:
-    case SOFTPC_CONFIG_HARD_DISK2_NAME: {
-        const CHAR *path = softpc_hdd_media_config_path(host_id - SOFTPC_CONFIG_HARD_DISK1_NAME);
-        return (void *)(path ? path : softpc_empty_config_value);
+    case APP_SOFTPC_COMPAT_CONFIG_HARD_DISK1_NAME:
+    case APP_SOFTPC_COMPAT_CONFIG_HARD_DISK2_NAME: {
+        const CHAR *path = app_softpc_compat_hdd_media_config_path(host_id - APP_SOFTPC_COMPAT_CONFIG_HARD_DISK1_NAME);
+        return (void *)(path ? path : app_softpc_compat_empty_config_value);
     }
-    case SOFTPC_CONFIG_FLOPPY_A_DEVICE:
-        return softpc_platform_floppy_config_value();
+    case APP_SOFTPC_COMPAT_CONFIG_FLOPPY_A_DEVICE:
+        return app_softpc_compat_platform_floppy_config_value();
     /* config_inquire historically transports both string paths and scalar
        settings through void *.  Never use the empty-string address as a
        scalar false value: original code casts these settings to integers.
@@ -219,7 +219,7 @@ void *values;
     case C_SOUND:
         return (void *)0;
     }
-    return softpc_empty_config_value;
+    return app_softpc_compat_empty_config_value;
 }
 
 /* Original ROM loading is a machine resource lookup.  The standalone VM
@@ -270,12 +270,12 @@ void **values;
         *values = NULL;
 }
 
-SHORT config_put(host_id, error_data)
+SHORT config_put(host_id, app_softpc_compat_error_data)
 UTINY host_id;
-void *error_data;
+void *app_softpc_compat_error_data;
 {
     UNUSED(host_id);
-    UNUSED(error_data);
+    UNUSED(app_softpc_compat_error_data);
     return 0;
 }
 
@@ -296,18 +296,18 @@ SHORT value;
     UNUSED(value);
 }
 
-void config_activate(host_id, req_state)
+void config_activate(host_id, app_softpc_compat_req_state)
     UTINY host_id;
-BOOL req_state;
+BOOL app_softpc_compat_req_state;
 {
     UNUSED(host_id);
-    UNUSED(req_state);
+    UNUSED(app_softpc_compat_req_state);
 }
 
 BOOL config_get_active(host_id)
 UTINY host_id;
 {
-    return softpc_hdd_media_config_path(host_id - SOFTPC_CONFIG_HARD_DISK1_NAME) != NULL;
+    return app_softpc_compat_hdd_media_config_path(host_id - APP_SOFTPC_COMPAT_CONFIG_HARD_DISK1_NAME) != NULL;
 }
 
 SHORT host_gfi_rdiskette_valid(host_id, values, error)
@@ -397,44 +397,44 @@ IU32 host_speed(IU32 nominal_instructions)
 }
 
 /* BIOS timer setup precedes sound device initialization. */
-static int start_clock(void)
+static int app_softpc_compat_start_clock(void)
 {
-    if (softpc_executor_event == NULL) return 0;
-    if (softpc_clock_timer != NULL) return 1;
+    if (app_softpc_compat_executor_event == NULL) return 0;
+    if (app_softpc_compat_clock_timer != NULL) return 1;
     quick_tick_rebaseline();
-    softpc_clock_sample = softpc_clock_ticks() - softpc_clock_paused_elapsed;
-    if (!CreateTimerQueueTimer(&softpc_clock_timer, NULL,
-            softpc_clock_tick, NULL, 1u, 50u, WT_EXECUTEDEFAULT)) {
-        softpc_clock_timer = NULL;
+    app_softpc_compat_clock_sample = app_softpc_compat_clock_ticks() - app_softpc_compat_clock_paused_elapsed;
+    if (!CreateTimerQueueTimer(&app_softpc_compat_clock_timer, NULL,
+            app_softpc_compat_clock_tick, NULL, 1u, 50u, WT_EXECUTEDEFAULT)) {
+        app_softpc_compat_clock_timer = NULL;
         return 0;
     }
     return 1;
 }
 
-int softpc_platform_set_clock_running(int running)
+int app_softpc_compat_platform_set_clock_running(int running)
 {
-    if (!running && softpc_clock_timer != NULL) {
-        if (!DeleteTimerQueueTimer(NULL, softpc_clock_timer,
+    if (!running && app_softpc_compat_clock_timer != NULL) {
+        if (!DeleteTimerQueueTimer(NULL, app_softpc_compat_clock_timer,
                 INVALID_HANDLE_VALUE)) return 0;
-        softpc_clock_timer = NULL;
-        softpc_clock_paused_elapsed = softpc_clock_ticks() - softpc_clock_sample;
+        app_softpc_compat_clock_timer = NULL;
+        app_softpc_compat_clock_paused_elapsed = app_softpc_compat_clock_ticks() - app_softpc_compat_clock_sample;
     }
-    if (running && softpc_clock_timer != NULL) return 1;
+    if (running && app_softpc_compat_clock_timer != NULL) return 1;
     SbSetRunning(running != 0);
     if (SbGetStatus() != LIB_STATUS_OK) return 0;
-    if (!running || start_clock()) return 1;
+    if (!running || app_softpc_compat_start_clock()) return 1;
     SbSetRunning(FALSE);
     return 0;
 }
 
 void host_timer_init(void)
 {
-    softpc_clock_sample = softpc_clock_ticks();
-    softpc_clock_paused_elapsed = 0;
-    if (softpc_executor_event == NULL)
-        softpc_executor_event = CreateEventA(NULL, FALSE, FALSE, NULL);
-    if (!start_clock())
-        softpc_clock_failed = TRUE;
+    app_softpc_compat_clock_sample = app_softpc_compat_clock_ticks();
+    app_softpc_compat_clock_paused_elapsed = 0;
+    if (app_softpc_compat_executor_event == NULL)
+        app_softpc_compat_executor_event = CreateEventA(NULL, FALSE, FALSE, NULL);
+    if (!app_softpc_compat_start_clock())
+        app_softpc_compat_clock_failed = TRUE;
 }
 
 quick_event_delays host_delays = {0, 0, 0, 0, 0, 0, 25000};
@@ -467,27 +467,27 @@ void host_timer_event(void)
     host_lpt_heart_beat();
     time_strobe();
     PlayContinuousTone();
-    softpc_platform_executor_event();
+    app_softpc_compat_platform_executor_event();
 }
 
 void softpc_platform_request_clock(void)
 {
-    lib_atomic_i32_store_explicit(&softpc_clock_pending, 1, LIB_MEMORY_ORDER_RELEASE);
+    lib_atomic_i32_store_explicit(&app_softpc_compat_clock_pending, 1, LIB_MEMORY_ORDER_RELEASE);
 }
 
 lib_u64 softpc_platform_clock_remainder(void)
 {
-    return softpc_clock_timer ? softpc_clock_ticks() - softpc_clock_sample :
-        softpc_clock_paused_elapsed;
+    return app_softpc_compat_clock_timer ? app_softpc_compat_clock_ticks() - app_softpc_compat_clock_sample :
+        app_softpc_compat_clock_paused_elapsed;
 }
 
-static void dispatch_clock(void)
+static void app_softpc_compat_dispatch_clock(void)
 {
-    if (!softpc_clock_timer) return;
+    if (!app_softpc_compat_clock_timer) return;
     lib_u64 elapsed = softpc_platform_clock_remainder();
-    if (softpc_clock_failed) return;
+    if (app_softpc_compat_clock_failed) return;
     if (elapsed >= HOST_IDEAL_ALARM) {
-        softpc_clock_sample += HOST_IDEAL_ALARM;
+        app_softpc_compat_clock_sample += HOST_IDEAL_ALARM;
         /* Leave elapsed backlog for the next instruction boundary. */
         softpc_platform_request_clock();
         host_timer_event();
@@ -495,9 +495,9 @@ static void dispatch_clock(void)
         unsigned long pit = softpc_pit_service();
         lib_u64 remaining = HOST_IDEAL_ALARM - elapsed;
         DWORD ms = (DWORD)(((pit < remaining ? pit : remaining) + 999) / 1000);
-        if (!ChangeTimerQueueTimer(NULL, softpc_clock_timer, ms ? ms : 1, 50)) {
-            softpc_clock_failed = TRUE;
-            softpc_ccpu_lifecycle_request_exit();
+        if (!ChangeTimerQueueTimer(NULL, app_softpc_compat_clock_timer, ms ? ms : 1, 50)) {
+            app_softpc_compat_clock_failed = TRUE;
+            app_softpc_compat_ccpu_lifecycle_request_exit();
         }
     }
 }
@@ -505,26 +505,26 @@ static void dispatch_clock(void)
 void softpc_platform_dispatch_pending_events(void)
 {
     if (!softpc_platform_has_pending_executor_event()) return;
-    if (lib_atomic_i32_exchange_explicit(&softpc_clock_pending, 0,
+    if (lib_atomic_i32_exchange_explicit(&app_softpc_compat_clock_pending, 0,
             LIB_MEMORY_ORDER_ACQ_REL))
-        dispatch_clock();
-    if (lib_atomic_i32_exchange_explicit(&softpc_executor_wake_pending, 0,
+        app_softpc_compat_dispatch_clock();
+    if (lib_atomic_i32_exchange_explicit(&app_softpc_compat_executor_wake_pending, 0,
             LIB_MEMORY_ORDER_ACQ_REL))
-        softpc_platform_executor_event();
+        app_softpc_compat_platform_executor_event();
 }
 
-void softpc_platform_executor_event(void)
+void app_softpc_compat_platform_executor_event(void)
 {
-    if (softpc_executor_callback != NULL)
-        (*softpc_executor_callback)(softpc_executor_callback_context);
+    if (app_softpc_compat_executor_callback != NULL)
+        (*app_softpc_compat_executor_callback)(app_softpc_compat_executor_callback_context);
     if (!softpc_ccpu_lifecycle_exit_requested() &&
         SbService() != LIB_STATUS_OK)
-        softpc_ccpu_lifecycle_request_exit();
+        app_softpc_compat_ccpu_lifecycle_request_exit();
     /* The original keyboard polling service may have entered nested
        host_simulate frames.  A standalone stop returns to the outer executor
        frame; it does not alter normal device/BOP unwinds. */
     if (softpc_ccpu_lifecycle_exit_requested())
-        softpc_ccpu_lifecycle_return_outer();
+        app_softpc_compat_ccpu_lifecycle_return_outer();
 }
 
 void host_note_queue_added(IU32 value)
@@ -536,13 +536,13 @@ void host_note_queue_added(IU32 value)
  * recalibration.  Do the same at the standalone host boundary: clock() is
  * process CPU time, so it stops advancing while the window/event loop waits
  * and makes a real machine's elapsed-time accounting depend on host load. */
-static lib_u64 softpc_clock_ticks(void)
+static lib_u64 app_softpc_compat_clock_ticks(void)
 {
     lib_u64 frequency;
     lib_u64 counter;
     if (lib_base_clock_monotonic_counter(&counter, &frequency) != LIB_STATUS_OK) {
-        softpc_clock_failed = TRUE;
-        softpc_ccpu_lifecycle_request_exit();
+        app_softpc_compat_clock_failed = TRUE;
+        app_softpc_compat_ccpu_lifecycle_request_exit();
         return 0;
     }
     return (counter / frequency) * 1000000ULL +
@@ -551,7 +551,7 @@ static lib_u64 softpc_clock_ticks(void)
 
 void host_q_write_timestamp(QTIMESTAMP_PTR stamp)
 {
-    IUH now = (IUH)softpc_clock_ticks();
+    IUH now = (IUH)app_softpc_compat_clock_ticks();
     stamp->data[0] = now;
     stamp->data[1] = 0;
 }
@@ -590,62 +590,62 @@ void NIDDB_System_Reboot(void)
 {
     /* Original BIOS calls this before recreating quick-event queues. */
     if (!SbTerminate()) {
-        softpc_sound_reset_failed = TRUE;
-        softpc_ccpu_lifecycle_request_exit();
+        app_softpc_compat_sound_reset_failed = TRUE;
+        app_softpc_compat_ccpu_lifecycle_request_exit();
     }
 }
 void host_timer_shutdown(void)
 {
-    if (softpc_clock_timer != NULL)
+    if (app_softpc_compat_clock_timer != NULL)
     {
-        (void)DeleteTimerQueueTimer(NULL, softpc_clock_timer,
+        (void)DeleteTimerQueueTimer(NULL, app_softpc_compat_clock_timer,
                                     INVALID_HANDLE_VALUE);
-        softpc_clock_timer = NULL;
+        app_softpc_compat_clock_timer = NULL;
     }
-    if (softpc_executor_event != NULL)
-        CloseHandle(softpc_executor_event);
-    softpc_executor_event = NULL;
-    softpc_executor_wait_failed = 0;
-    softpc_clock_failed = FALSE;
+    if (app_softpc_compat_executor_event != NULL)
+        CloseHandle(app_softpc_compat_executor_event);
+    app_softpc_compat_executor_event = NULL;
+    app_softpc_compat_executor_wait_failed = 0;
+    app_softpc_compat_clock_failed = FALSE;
 }
 void host_reset(void)
 {
-    softpc_platform_audio_reset();
+    app_softpc_compat_platform_audio_reset();
     /* Both cold and guest resets reach here after rebuilding the I/O table. */
-    if (!softpc_sound_reset_failed && !SbInitialize()) {
-        softpc_sound_reset_failed = TRUE;
-        softpc_ccpu_lifecycle_request_exit();
+    if (!app_softpc_compat_sound_reset_failed && !SbInitialize()) {
+        app_softpc_compat_sound_reset_failed = TRUE;
+        app_softpc_compat_ccpu_lifecycle_request_exit();
     }
 }
 /* The detached executor has no product logger.  Keep its optional diagnostic
  * stream valid so CCPU fault reports remain usable during standalone testing. */
 FILE *trace_file = NULL;
 
-static SHORT softpc_error_ignore()
+static SHORT app_softpc_compat_error_ignore()
 {
     return 0;
 }
 
-static ERRORFUNCS softpc_error_functions = {
-    softpc_error_ignore,
-    softpc_error_ignore,
-    softpc_error_ignore};
+static ERRORFUNCS app_softpc_compat_error_functions = {
+    app_softpc_compat_error_ignore,
+    app_softpc_compat_error_ignore,
+    app_softpc_compat_error_ignore};
 /* Original error.h only declares this table for BUILDING_CPU_TOOL. */
 extern ERRORFUNCS *working_error_funcs;
 extern VIDEOFUNCS nt_video_funcs;
 
 /* `reset.c` remains the original owner of its GWI table storage.  Bind the
    standalone endpoints once before the original firmware reset runs. */
-void softpc_platform_bind_reset_host_functions(void)
+void app_softpc_compat_platform_bind_reset_host_functions(void)
 {
-    extern KEYBDFUNCS softpc_keyboard_host_functions;
+    extern KEYBDFUNCS app_softpc_compat_keyboard_host_functions;
 
-    softpc_sound_reset_failed = FALSE;
-    nt_video_funcs.start_update = softpc_standalone_dib_begin_host_update;
-    nt_video_funcs.end_update = softpc_standalone_dib_end_host_update;
+    app_softpc_compat_sound_reset_failed = FALSE;
+    nt_video_funcs.start_update = app_softpc_compat_standalone_dib_begin_host_update;
+    nt_video_funcs.end_update = app_softpc_compat_standalone_dib_end_host_update;
     working_video_funcs = &nt_video_funcs;
-    working_keybd_funcs = &softpc_keyboard_host_functions;
-    working_error_funcs = &softpc_error_functions;
+    working_keybd_funcs = &app_softpc_compat_keyboard_host_functions;
+    working_error_funcs = &app_softpc_compat_error_functions;
 }
 
 void LIM_b_write(sys_addr intel_addr)

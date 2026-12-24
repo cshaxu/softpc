@@ -3,36 +3,36 @@
 #include "media_snapshot_interface.h"
 
 
-enum { MEDIA_SLOTS = 4, MEDIA_BLOCK_BYTES = 4096 };
+enum { APP_SOFTPC_COMPAT_MEDIA_SLOTS = 4, APP_SOFTPC_COMPAT_MEDIA_BLOCK_BYTES = 4096 };
 
-typedef struct media_page {
-    struct media_page *next;
+typedef struct app_softpc_compat_media_page {
+    struct app_softpc_compat_media_page *next;
     lib_u64 offset;
     lib_u32 count;
-    lib_u8 bytes[MEDIA_BLOCK_BYTES];
-} media_page;
+    lib_u8 bytes[APP_SOFTPC_COMPAT_MEDIA_BLOCK_BYTES];
+} app_softpc_compat_media_page;
 
-typedef struct media_slot {
+typedef struct app_softpc_compat_media_slot {
     lib_u32 present, mode;
     lib_u64 size, page_count;
     lib_u8 digest[LIB_BASE_SHA256_BYTES];
-    char path[SOFTPC_MEDIA_ARCHIVE_PATH_MAX];
-    media_page *pages;
+    char path[APP_SOFTPC_COMPAT_MEDIA_ARCHIVE_PATH_MAX];
+    app_softpc_compat_media_page *pages;
     lib_storage_medium *medium;
-} media_slot;
+} app_softpc_compat_media_slot;
 
-struct softpc_media_archive {
-    media_slot slots[MEDIA_SLOTS];
+struct app_softpc_compat_media_archive {
+    app_softpc_compat_media_slot slots[APP_SOFTPC_COMPAT_MEDIA_SLOTS];
     lib_bool prepared;
 };
 
-static void media_view(unsigned index, softpc_media_view *view)
+static void app_softpc_compat_get_media_view(unsigned index, app_softpc_compat_media_view *view)
 {
-    if (index < 2) softpc_floppy_media_view(index, view);
-    else softpc_hdd_media_view(index - 2, view);
+    if (index < 2) app_softpc_compat_floppy_media_view(index, view);
+    else app_softpc_compat_hdd_media_view(index - 2, view);
 }
 
-static lib_status verify_base(const media_slot *slot, lib_storage_medium *base)
+static lib_status app_softpc_compat_verify_base(const app_softpc_compat_media_slot *slot, lib_storage_medium *base)
 {
     lib_u8 digest[LIB_BASE_SHA256_BYTES];
     if (lib_storage_medium_byte_count(base) != slot->size) return LIB_STATUS_INVALID_ARGUMENT;
@@ -42,39 +42,39 @@ static lib_status verify_base(const media_slot *slot, lib_storage_medium *base)
         LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
 }
 
-static void release_media(softpc_media_archive *archive)
+static void app_softpc_compat_release_media(app_softpc_compat_media_archive *archive)
 {
     unsigned i;
-    for (i = 0; i < MEDIA_SLOTS; ++i)
+    for (i = 0; i < APP_SOFTPC_COMPAT_MEDIA_SLOTS; ++i)
         (void)lib_storage_medium_destroy(&archive->slots[i].medium);
     archive->prepared = LIB_FALSE;
 }
 
-void softpc_media_archive_dispose(softpc_media_archive **archive)
+void app_softpc_compat_media_archive_dispose(app_softpc_compat_media_archive **archive)
 {
     unsigned i;
     if (archive == NULL || *archive == NULL) return;
-    release_media(*archive);
-    for (i=0; i<MEDIA_SLOTS; ++i) {
-        media_slot *slot = &(*archive)->slots[i];
-        media_page *page = slot->pages;
+    app_softpc_compat_release_media(*archive);
+    for (i=0; i<APP_SOFTPC_COMPAT_MEDIA_SLOTS; ++i) {
+        app_softpc_compat_media_slot *slot = &(*archive)->slots[i];
+        app_softpc_compat_media_page *page = slot->pages;
         while (page != NULL) {
-            media_page *next = page->next;
+            app_softpc_compat_media_page *next = page->next;
             lib_release(page); page = next;
         }
     }
     lib_release(*archive); *archive = NULL;
 }
 
-typedef struct media_capture {
-    media_page **tail;
+typedef struct app_softpc_compat_media_capture {
+    app_softpc_compat_media_page **tail;
     lib_u64 count;
-} media_capture;
+} app_softpc_compat_media_capture;
 
-static lib_status capture_page(void *context, lib_size offset, const lib_u8 *bytes, lib_size count)
+static lib_status app_softpc_compat_capture_page(void *context, lib_size offset, const lib_u8 *bytes, lib_size count)
 {
-    media_capture *capture = context;
-    media_page *page = lib_allocate_zero(1, sizeof(*page));
+    app_softpc_compat_media_capture *capture = context;
+    app_softpc_compat_media_page *page = lib_allocate_zero(1, sizeof(*page));
     if (page == NULL) return LIB_STATUS_NO_MEMORY;
     page->offset = offset;
     page->count = (lib_u32)count;
@@ -85,88 +85,88 @@ static lib_status capture_page(void *context, lib_size offset, const lib_u8 *byt
     return LIB_STATUS_OK;
 }
 
-static lib_status capture_slot(media_slot *slot, const softpc_media_view *view)
+static lib_status app_softpc_compat_capture_slot(app_softpc_compat_media_slot *slot, const app_softpc_compat_media_view *view)
 {
     if (view->medium == NULL) return LIB_STATUS_OK;
     slot->present = 1;
     slot->mode = view->mode;
     slot->size = lib_storage_medium_byte_count(view->medium);
     lib_memory_copy(slot->path, view->path, lib_text_length(view->path) + 1u);
-    media_capture capture = { &slot->pages, 0 };
-    lib_status status = lib_storage_medium_base_sha256(view->medium, capture_page, &capture,
+    app_softpc_compat_media_capture capture = { &slot->pages, 0 };
+    lib_status status = lib_storage_medium_base_sha256(view->medium, app_softpc_compat_capture_page, &capture,
         slot->digest);
     slot->page_count = capture.count;
     return status;
 }
 
-lib_status softpc_media_archive_capture(softpc_media_archive **archive)
+lib_status app_softpc_compat_media_archive_capture(app_softpc_compat_media_archive **archive)
 {
-    softpc_media_archive *result;
+    app_softpc_compat_media_archive *result;
     lib_status status = LIB_STATUS_OK;
     unsigned i;
     if (archive == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     result = lib_allocate_zero(1, sizeof(*result));
     if (result == NULL) return LIB_STATUS_NO_MEMORY;
-    for (i=0; i<MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
-        softpc_media_view view;
-        media_view(i, &view);
-        status = capture_slot(&result->slots[i], &view);
+    for (i=0; i<APP_SOFTPC_COMPAT_MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
+        app_softpc_compat_media_view view;
+        app_softpc_compat_get_media_view(i, &view);
+        status = app_softpc_compat_capture_slot(&result->slots[i], &view);
     }
-    if (status != LIB_STATUS_OK) { softpc_media_archive_dispose(&result); return status; }
-    softpc_media_archive_dispose(archive); *archive = result;
+    if (status != LIB_STATUS_OK) { app_softpc_compat_media_archive_dispose(&result); return status; }
+    app_softpc_compat_media_archive_dispose(archive); *archive = result;
     return LIB_STATUS_OK;
 }
 
-lib_status softpc_media_archive_write(const softpc_media_archive *archive,
-    softpc_snapshot_bytes_write write, void *context)
+lib_status app_softpc_compat_media_archive_write(const app_softpc_compat_media_archive *archive,
+    app_softpc_compat_snapshot_bytes_write write, void *context)
 {
     lib_status status;
     unsigned i;
     if (archive == NULL || write == NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    for (i=0, status=LIB_STATUS_OK; i<MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
-        const media_slot *slot = &archive->slots[i];
-        const media_page *page;
-        status = softpc_snapshot_stream_write_u32(write, context, slot->present);
+    for (i=0, status=LIB_STATUS_OK; i<APP_SOFTPC_COMPAT_MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
+        const app_softpc_compat_media_slot *slot = &archive->slots[i];
+        const app_softpc_compat_media_page *page;
+        status = app_softpc_compat_snapshot_stream_write_u32(write, context, slot->present);
         if (status != LIB_STATUS_OK || !slot->present) continue;
-        status = softpc_snapshot_stream_write_u32(write, context, slot->mode);
-        if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u64(write, context, slot->size);
+        status = app_softpc_compat_snapshot_stream_write_u32(write, context, slot->mode);
+        if (status == LIB_STATUS_OK) status = app_softpc_compat_snapshot_stream_write_u64(write, context, slot->size);
         if (status == LIB_STATUS_OK) status = write(context, slot->digest, sizeof(slot->digest));
-        if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write,
+        if (status == LIB_STATUS_OK) status = app_softpc_compat_snapshot_stream_write_u32(write,
             context, (lib_u32)lib_text_length(slot->path));
         if (status == LIB_STATUS_OK) status = write(context,
             (const lib_u8 *)slot->path, lib_text_length(slot->path));
-        if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u64(write, context, slot->page_count);
+        if (status == LIB_STATUS_OK) status = app_softpc_compat_snapshot_stream_write_u64(write, context, slot->page_count);
         for (page=slot->pages; page != NULL && status == LIB_STATUS_OK; page=page->next) {
-            status = softpc_snapshot_stream_write_u64(write, context, page->offset);
-            if (status == LIB_STATUS_OK) status = softpc_snapshot_stream_write_u32(write, context, page->count);
+            status = app_softpc_compat_snapshot_stream_write_u64(write, context, page->offset);
+            if (status == LIB_STATUS_OK) status = app_softpc_compat_snapshot_stream_write_u32(write, context, page->count);
             if (status == LIB_STATUS_OK) status = write(context, page->bytes, page->count);
         }
     }
     return status;
 }
 
-static lib_status read_pages(media_slot *slot, softpc_snapshot_bytes_read read,
+static lib_status app_softpc_compat_read_pages(app_softpc_compat_media_slot *slot, app_softpc_compat_snapshot_bytes_read read,
     void *context)
 {
-    media_page **tail = &slot->pages;
+    app_softpc_compat_media_page **tail = &slot->pages;
     lib_u64 i, next = 0;
-    lib_status status = softpc_snapshot_stream_read_u64(read, context, &slot->page_count);
+    lib_status status = app_softpc_compat_snapshot_stream_read_u64(read, context, &slot->page_count);
     if (status != LIB_STATUS_OK) return status;
-    if (slot->page_count > (slot->size - 1) / MEDIA_BLOCK_BYTES + 1 ||
+    if (slot->page_count > (slot->size - 1) / APP_SOFTPC_COMPAT_MEDIA_BLOCK_BYTES + 1 ||
         (slot->mode != LIB_STORAGE_MEDIUM_OVERLAY && slot->page_count != 0))
         return LIB_STATUS_INVALID_ARGUMENT;
     for (i = 0; i < slot->page_count; ++i) {
         lib_u64 offset, remaining;
         lib_u32 bytes;
-        media_page *page;
-        status = softpc_snapshot_stream_read_u64(read, context, &offset);
+        app_softpc_compat_media_page *page;
+        status = app_softpc_compat_snapshot_stream_read_u64(read, context, &offset);
         if (status != LIB_STATUS_OK) return status;
-        status = softpc_snapshot_stream_read_u32(read, context, &bytes);
+        status = app_softpc_compat_snapshot_stream_read_u32(read, context, &bytes);
         if (status != LIB_STATUS_OK) return status;
-        if (offset < next || offset >= slot->size || offset % MEDIA_BLOCK_BYTES != 0)
+        if (offset < next || offset >= slot->size || offset % APP_SOFTPC_COMPAT_MEDIA_BLOCK_BYTES != 0)
             return LIB_STATUS_INVALID_ARGUMENT;
         remaining = slot->size - offset;
-        if (bytes != (remaining < MEDIA_BLOCK_BYTES ? remaining : MEDIA_BLOCK_BYTES))
+        if (bytes != (remaining < APP_SOFTPC_COMPAT_MEDIA_BLOCK_BYTES ? remaining : APP_SOFTPC_COMPAT_MEDIA_BLOCK_BYTES))
             return LIB_STATUS_INVALID_ARGUMENT;
         page = lib_allocate_zero(1, sizeof(*page));
         if (page == NULL) return LIB_STATUS_NO_MEMORY;
@@ -181,63 +181,63 @@ static lib_status read_pages(media_slot *slot, softpc_snapshot_bytes_read read,
     return LIB_STATUS_OK;
 }
 
-static lib_status read_slot(media_slot *slot, unsigned index,
-    softpc_snapshot_bytes_read read, void *context)
+static lib_status app_softpc_compat_read_slot(app_softpc_compat_media_slot *slot, unsigned index,
+    app_softpc_compat_snapshot_bytes_read read, void *context)
 {
     lib_u32 length;
-    lib_status status = softpc_snapshot_stream_read_u32(read, context, &slot->present);
+    lib_status status = app_softpc_compat_snapshot_stream_read_u32(read, context, &slot->present);
     if (status != LIB_STATUS_OK || !slot->present) return status;
     if (slot->present != 1) return LIB_STATUS_INVALID_ARGUMENT;
-    status = softpc_snapshot_stream_read_u32(read, context, &slot->mode);
+    status = app_softpc_compat_snapshot_stream_read_u32(read, context, &slot->mode);
     if (status != LIB_STATUS_OK) return status;
-    status = softpc_snapshot_stream_read_u64(read, context, &slot->size);
+    status = app_softpc_compat_snapshot_stream_read_u64(read, context, &slot->size);
     if (status != LIB_STATUS_OK) return status;
     if (slot->mode > LIB_STORAGE_MEDIUM_OVERLAY ||
-        !(index < 2 ? softpc_floppy_size_supported(slot->size) :
-            softpc_hdd_size_supported(slot->size)))
+        !(index < 2 ? app_softpc_compat_floppy_size_supported(slot->size) :
+            app_softpc_compat_hdd_size_supported(slot->size)))
         return LIB_STATUS_INVALID_ARGUMENT;
     status = read(context, slot->digest, sizeof(slot->digest));
     if (status != LIB_STATUS_OK) return status;
-    status = softpc_snapshot_stream_read_u32(read, context, &length);
+    status = app_softpc_compat_snapshot_stream_read_u32(read, context, &length);
     if (status != LIB_STATUS_OK) return status;
     if (length == 0u || length >= sizeof(slot->path)) return LIB_STATUS_INVALID_ARGUMENT;
     /* The archive starts zeroed, including the byte after the path. */
     status = read(context, (lib_u8 *)slot->path, length);
     if (status != LIB_STATUS_OK) return status;
-    return read_pages(slot, read, context);
+    return app_softpc_compat_read_pages(slot, read, context);
 }
 
-lib_status softpc_media_archive_read(softpc_media_archive **archive,
-    softpc_snapshot_bytes_read read, void *context)
+lib_status app_softpc_compat_media_archive_read(app_softpc_compat_media_archive **archive,
+    app_softpc_compat_snapshot_bytes_read read, void *context)
 {
-    softpc_media_archive *result;
+    app_softpc_compat_media_archive *result;
     unsigned i;
     if (archive == NULL || read == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     result = lib_allocate_zero(1, sizeof(*result));
     if (result == NULL) return LIB_STATUS_NO_MEMORY;
-    for (i = 0; i < MEDIA_SLOTS; ++i) {
-        lib_status status = read_slot(&result->slots[i], i, read, context);
+    for (i = 0; i < APP_SOFTPC_COMPAT_MEDIA_SLOTS; ++i) {
+        lib_status status = app_softpc_compat_read_slot(&result->slots[i], i, read, context);
         if (status != LIB_STATUS_OK) {
-            softpc_media_archive_dispose(&result);
+            app_softpc_compat_media_archive_dispose(&result);
             return status;
         }
     }
-    softpc_media_archive_dispose(archive);
+    app_softpc_compat_media_archive_dispose(archive);
     *archive = result;
     return LIB_STATUS_OK;
 }
 
-static lib_bool media_same_path(const media_slot *slot,
-    const softpc_media_view *view)
+static lib_bool app_softpc_compat_media_same_path(const app_softpc_compat_media_slot *slot,
+    const app_softpc_compat_media_view *view)
 {
     return view->medium != NULL &&
         lib_text_compare(slot->path, view->path) == 0;
 }
 
-static lib_status media_apply_pages(const media_slot *slot,
+static lib_status app_softpc_compat_media_apply_pages(const app_softpc_compat_media_slot *slot,
     lib_storage_medium *medium)
 {
-    const media_page *page;
+    const app_softpc_compat_media_page *page;
     lib_status status = LIB_STATUS_OK;
     for (page = slot->pages; page != NULL && status == LIB_STATUS_OK;
         page = page->next)
@@ -246,57 +246,57 @@ static lib_status media_apply_pages(const media_slot *slot,
     return status;
 }
 
-static lib_status open_verified(media_slot *slot)
+static lib_status app_softpc_compat_open_verified(app_softpc_compat_media_slot *slot)
 {
     lib_status status = lib_storage_medium_open(slot->path,
         (lib_storage_medium_mode)slot->mode, &slot->medium);
-    return status == LIB_STATUS_OK ? verify_base(slot, slot->medium) : status;
+    return status == LIB_STATUS_OK ? app_softpc_compat_verify_base(slot, slot->medium) : status;
 }
 
-static lib_status media_prepare_slot(media_slot *slot)
+static lib_status app_softpc_compat_media_prepare_slot(app_softpc_compat_media_slot *slot)
 {
     unsigned i;
     if (!slot->present) return LIB_STATUS_OK;
     /* An exclusive handoff can only borrow the live base until detach. */
-    for (i = 0; i < MEDIA_SLOTS; ++i) {
-        softpc_media_view view;
-        media_view(i, &view);
-        if (media_same_path(slot, &view) &&
+    for (i = 0; i < APP_SOFTPC_COMPAT_MEDIA_SLOTS; ++i) {
+        app_softpc_compat_media_view view;
+        app_softpc_compat_get_media_view(i, &view);
+        if (app_softpc_compat_media_same_path(slot, &view) &&
             (slot->mode == LIB_STORAGE_MEDIUM_DIRECT || view.mode == LIB_STORAGE_MEDIUM_DIRECT))
-            return verify_base(slot, view.medium);
+            return app_softpc_compat_verify_base(slot, view.medium);
     }
-    return open_verified(slot);
+    return app_softpc_compat_open_verified(slot);
 }
 
-lib_status softpc_media_archive_prepare(softpc_media_archive *archive)
+lib_status app_softpc_compat_media_archive_prepare(app_softpc_compat_media_archive *archive)
 {
     lib_status status = LIB_STATUS_OK;
     unsigned i;
 
     if (archive == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    release_media(archive);
+    app_softpc_compat_release_media(archive);
     /* This product exposes only floppy A: and fixed disk C:.  Rejecting a
        populated unsupported slot avoids silently claiming to restore it. */
     if (archive->slots[1].present || archive->slots[3].present)
         return LIB_STATUS_INVALID_ARGUMENT;
-    for (i = 0; i < MEDIA_SLOTS && status == LIB_STATUS_OK; ++i)
-        status = media_prepare_slot(&archive->slots[i]);
+    for (i = 0; i < APP_SOFTPC_COMPAT_MEDIA_SLOTS && status == LIB_STATUS_OK; ++i)
+        status = app_softpc_compat_media_prepare_slot(&archive->slots[i]);
     if (status == LIB_STATUS_OK) archive->prepared = LIB_TRUE;
-    else release_media(archive);
+    else app_softpc_compat_release_media(archive);
     return status;
 }
 
-static lib_status install_slot(unsigned index, const media_slot *slot,
+static lib_status app_softpc_compat_install_slot(unsigned index, const app_softpc_compat_media_slot *slot,
     lib_storage_medium **medium)
 {
     const char *path = *medium ? slot->path : NULL;
     lib_storage_medium_mode mode = (lib_storage_medium_mode)slot->mode;
-    return index < 2 ? softpc_floppy_media_install(index, path, mode, medium) :
-        softpc_hdd_media_install(index - 2, path, mode, medium);
+    return index < 2 ? app_softpc_compat_floppy_media_install(index, path, mode, medium) :
+        app_softpc_compat_hdd_media_install(index - 2, path, mode, medium);
 }
 
-lib_status softpc_media_archive_restore(softpc_media_archive *archive)
+lib_status app_softpc_compat_media_archive_restore(app_softpc_compat_media_archive *archive)
 {
     unsigned i;
     lib_status status;
@@ -308,17 +308,17 @@ lib_status softpc_media_archive_restore(softpc_media_archive *archive)
     archive->prepared = LIB_FALSE;
     /* Retire all slots before reopening deferred exclusive paths. */
     status = LIB_STATUS_OK;
-    for (i = 0; i < MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
+    for (i = 0; i < APP_SOFTPC_COMPAT_MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
         lib_storage_medium *empty = NULL;
-        status = install_slot(i, &archive->slots[i], &empty);
+        status = app_softpc_compat_install_slot(i, &archive->slots[i], &empty);
     }
-    for (i = 0; i < MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
-        media_slot *slot = &archive->slots[i];
+    for (i = 0; i < APP_SOFTPC_COMPAT_MEDIA_SLOTS && status == LIB_STATUS_OK; ++i) {
+        app_softpc_compat_media_slot *slot = &archive->slots[i];
         if (!slot->present) continue;
-        if (slot->medium == NULL) status = open_verified(slot);
-        if (status == LIB_STATUS_OK) status = media_apply_pages(slot, slot->medium);
-        if (status == LIB_STATUS_OK) status = install_slot(i, slot, &slot->medium);
+        if (slot->medium == NULL) status = app_softpc_compat_open_verified(slot);
+        if (status == LIB_STATUS_OK) status = app_softpc_compat_media_apply_pages(slot, slot->medium);
+        if (status == LIB_STATUS_OK) status = app_softpc_compat_install_slot(i, slot, &slot->medium);
     }
-    if (status != LIB_STATUS_OK) release_media(archive);
+    if (status != LIB_STATUS_OK) app_softpc_compat_release_media(archive);
     return status;
 }

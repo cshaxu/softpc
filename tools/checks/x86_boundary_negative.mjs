@@ -42,7 +42,7 @@ try {
     write('src/app-softpc/softpc.new/base/ccpu386/fpu.c', '#include "cfpu_def.h"\n');
     write('src/app-softpc/compat/ccpu/cfpu_def.h', '/* XP */\n');
     write('test/app-softpc/machine/legal.c', '#include "machine/machine_interface.h"\n#include "../compat/platform_probe_interface.h"\n');
-    write('test/app-softpc/compat/platform_probe_interface.h', 'void probe_host(void);');
+    write('test/app-softpc/compat/platform_probe_interface.h', 'void app_softpc_compat_test_probe_host(void);');
     write('src/app-softpc/softpc.new/host/src/nt_sound.c', '/* mirror */\n');
     write('test/app-softpc/softpc.new/host/src/sound_state_smoke.c', '#include "softpc.new/host/src/nt_sound.c"\n');
     write('compile_commands.json', JSON.stringify([{
@@ -51,7 +51,7 @@ try {
         command: 'cc ' + ['compat', 'softpc.new/base/inc', ''].map(dir => `-I"${root}/src/app-softpc/${dir}"`).join(' ')
     }]));
     write('src/app-softpc/machine/legal.c', String.raw`#include <app-softpc/compat/platform_interface.h>
-const char *s = "\"/* // #include <compat/device.h>";
+const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
 /*
 #include "compat/device.h"
 */
@@ -87,7 +87,21 @@ const char *s = "\"/* // #include <compat/device.h>";
     write('test/emulator/snapshot/probe.c', '#include "emulator/snapshot/snapshot.c"');
     write('src/app-softpc/product/config.c', '#include <lib/ini/ini_interface.h>');
     write('src/app-softpc/product/extensions.c', '#include <emulator/snapshot/snapshot_interface.h>');
+    write('src/app-softpc/compat/good.c', 'static int app_softpc_compat_state;');
+    write('test/integration/app-softpc/legal.c', 'void integration_app_softpc_test_run(void) {}');
     check();
+    reject('src/app-softpc/compat/bad.c', 'static int app_softpc_machine_state;', /requires owner app_softpc_compat/);
+    reject('src/app-softpc/product/bad.h', '#define CONFIG_FILE 1', /requires owner app_softpc_product/);
+    reject('test/app-softpc/compat/bad.c', 'static void probe(void) {}', /requires owner app_softpc_compat_test/);
+    reject('test/integration/app-softpc/bad.c', 'int app_softpc_test_state;', /requires owner integration_app_softpc_test/);
+    write('src/app-softpc/compat/audio.c', 'void GetPerfCounter(void);');
+    check();
+    reject('src/app-softpc/compat/audio.c', 'void GetPerfCounter2(void);', /requires owner app_softpc_compat/);
+    reject('src/app-softpc/compat/audio.c', 'static void GetPerfCounter(void);', /requires owner app_softpc_compat/);
+    for (const header of ['ibmpc-product/entry_interface.h', 'emulator/session/session_interface.h']) {
+        write('src/' + header, '/* interface */');
+        reject('src/app-softpc/machine/illegal.c', '#include <' + header + '>', /illegal\.c/);
+    }
     const database = readFileSync(join(root, 'compile_commands.json'));
     write('compile_commands.json', JSON.stringify([{
         directory: root, file: 'test/ibmpc-product/peer.c', command: 'cc -I"' + root + '/src/lib/ini"'

@@ -129,7 +129,7 @@ in their owning integration directory. Disposable files and controlled
 threads are legitimate unit-test resources. Package-wide CMake, manifests,
 verifier scripts and negative fixtures remain at package scope.
 
-Root CMake assigns all `src/app-softpc/machine/*.c` to `softpc-vm`; other targets link it
+Root CMake assigns all `src/app-softpc/machine/*.c` to `app-softpc-machine`; other targets link it
 instead of copying its implementation list. The original machine OBJECT
 groups remain intact. The build-ownership gate checks actual target source
 membership and VM completeness at configure time; its negative tests reject

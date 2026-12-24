@@ -1,10 +1,10 @@
-#ifndef SOFTPC_TEST_FIXTURE_FLOPPY_H
-#define SOFTPC_TEST_FIXTURE_FLOPPY_H
+#ifndef APP_SOFTPC_TEST_FIXTURE_FLOPPY_H
+#define APP_SOFTPC_TEST_FIXTURE_FLOPPY_H
 
 #include <assert.h>
 #include <stdio.h>
 
-static inline void softpc_test_blank_image(const char *path, long bytes)
+static inline void app_softpc_test_blank_image(const char *path, long bytes)
 {
     FILE *file = fopen(path, "wb");
     assert(file != NULL);
@@ -13,7 +13,7 @@ static inline void softpc_test_blank_image(const char *path, long bytes)
     assert(fclose(file) == 0);
 }
 
-static void softpc_test_write_image(const char *path, unsigned char sector[512], long bytes)
+static void app_softpc_test_write_image(const char *path, unsigned char sector[512], long bytes)
 {
     FILE *file = fopen(path, "wb");
     assert(file != NULL);
@@ -27,22 +27,22 @@ static void softpc_test_write_image(const char *path, unsigned char sector[512],
     assert(fclose(file) == 0);
 }
 
-static inline void softpc_test_write_floppy(const char *path, unsigned char sector[512])
+static inline void app_softpc_test_write_floppy(const char *path, unsigned char sector[512])
 {
-    softpc_test_write_image(path, sector, 1474560L);
+    app_softpc_test_write_image(path, sector, 1474560L);
 }
 
-static inline void softpc_test_write_marker_sector(const char *path, unsigned char marker)
+static inline void app_softpc_test_write_marker_sector(const char *path, unsigned char marker)
 {
     /* mov byte ptr [0500], marker; jmp $ */
     unsigned char sector[512] = {0xc6, 0x06, 0, 5, marker, 0xeb, 0xfe};
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
-static inline void softpc_test_write_idle_sector(const char *path)
+static inline void app_softpc_test_write_idle_sector(const char *path)
 {
     unsigned char sector[512] = {0xeb, 0xfe};
-    softpc_test_write_image(path, sector, sizeof(sector));
+    app_softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 #endif

@@ -31,4 +31,4 @@ add_custom_command(OUTPUT ${SOFTPC_CVIDC_RULE_SOURCES}
     DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/cvid-inputs.txt" ${cvid_inputs}
         "${CMAKE_CURRENT_LIST_DIR}/mvdm-templates/render.cmake"
     COMMENT "Rendering C-VID rules" VERBATIM)
-add_custom_target(cvid-sources DEPENDS ${SOFTPC_CVIDC_RULE_SOURCES})
+add_custom_target(app-softpc-cvid-sources DEPENDS ${SOFTPC_CVIDC_RULE_SOURCES})

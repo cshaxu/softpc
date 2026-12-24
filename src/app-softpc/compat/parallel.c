@@ -19,43 +19,43 @@
 #include "host_lpt.h"
 #include "compat/devices/snapshot_interface.h"
 
-#define HIGH_WATER 1020
-#define SOFTPC_LPT_OUTPUT_PATH_MAX 1024
+#define APP_SOFTPC_COMPAT_HIGH_WATER 1020
+#define APP_SOFTPC_COMPAT_LPT_OUTPUT_PATH_MAX 1024
 
 /* The port owns its fixed buffer. Only the host sink is outside the
  * checkpoint. File output stays with the current host. */
-static softpc_device_parallel_host_state ports;
+static app_softpc_compat_devices_device_parallel_host_state app_softpc_compat_ports;
 static struct {
     lib_storage_file_writer *output;
-    char path[SOFTPC_LPT_OUTPUT_PATH_MAX];
-} sinks[NUM_PARALLEL_PORTS];
+    char path[APP_SOFTPC_COMPAT_LPT_OUTPUT_PATH_MAX];
+} app_softpc_compat_sinks[NUM_PARALLEL_PORTS];
 
-int softpc_device_snapshot_capture_parallel_host(
-    softpc_device_parallel_host_state *state)
+int app_softpc_compat_devices_device_snapshot_capture_parallel_host(
+    app_softpc_compat_devices_device_parallel_host_state *state)
 {
     int adapter;
     for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-        softpc_device_parallel_host_port_state *port = &state->port[adapter];
-        *port = ports.port[adapter];
+        app_softpc_compat_devices_device_parallel_host_port_state *port = &state->port[adapter];
+        *port = app_softpc_compat_ports.port[adapter];
         lib_memory_set(port->buffer + port->bytes_in_buffer, 0,
             sizeof(port->buffer) - port->bytes_in_buffer);
     }
     return TRUE;
 }
 
-static int open_sink(int adapter)
+static int app_softpc_compat_open_sink(int adapter)
 {
-    return !sinks[adapter].path[0] || sinks[adapter].output ||
-        lib_storage_file_writer_open(sinks[adapter].path, LIB_STORAGE_FILE_WRITER_APPEND,
-            &sinks[adapter].output) == LIB_STATUS_OK;
+    return !app_softpc_compat_sinks[adapter].path[0] || app_softpc_compat_sinks[adapter].output ||
+        lib_storage_file_writer_open(app_softpc_compat_sinks[adapter].path, LIB_STORAGE_FILE_WRITER_APPEND,
+            &app_softpc_compat_sinks[adapter].output) == LIB_STATUS_OK;
 }
 
-int softpc_device_snapshot_restore_parallel_host(
-    const softpc_device_parallel_host_state *state)
+int app_softpc_compat_devices_device_snapshot_restore_parallel_host(
+    const app_softpc_compat_devices_device_parallel_host_state *state)
 {
     int adapter;
     for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-        const softpc_device_parallel_host_port_state *port = &state->port[adapter];
+        const app_softpc_compat_devices_device_parallel_host_port_state *port = &state->port[adapter];
         if ((unsigned)port->active > 1u || (unsigned)port->direct_access > 1u ||
             (unsigned)port->no_device_attached > 1u ||
             (unsigned)port->bytes_in_buffer > sizeof(port->buffer)) return FALSE;
@@ -65,19 +65,19 @@ int softpc_device_snapshot_restore_parallel_host(
         } else if (port->bytes_in_buffer != 0) return FALSE;
     }
     for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter)
-        if (state->port[adapter].active && !open_sink(adapter)) return FALSE;
-    ports = *state;
+        if (state->port[adapter].active && !app_softpc_compat_open_sink(adapter)) return FALSE;
+    app_softpc_compat_ports = *state;
     return TRUE;
 }
 
-int softpc_host_lpt_set_output_path(int adapter, const char *path)
+int app_softpc_compat_host_lpt_set_output_path(int adapter, const char *path)
 {
     lib_size length;
     if ((unsigned)adapter >= NUM_PARALLEL_PORTS) return FALSE;
     if (path == NULL) path = "";
     length = lib_text_length(path);
-    if (length >= sizeof(sinks[adapter].path)) return FALSE;
-    lib_memory_copy(sinks[adapter].path, path, length + 1u);
+    if (length >= sizeof(app_softpc_compat_sinks[adapter].path)) return FALSE;
+    lib_memory_copy(app_softpc_compat_sinks[adapter].path, path, length + 1u);
     return TRUE;
 }
 
@@ -85,15 +85,15 @@ int softpc_host_lpt_set_output_path(int adapter, const char *path)
  * selection.  This is the sole replacement for nt_lpt's CreateFile,
  * WriteFile and DeviceIoControl exits: output is accepted by a virtual
  * sink, while all original buffering/state transitions stay intact. */
-static boolean flush_buffer(int adapter)
+static boolean app_softpc_compat_flush_buffer(int adapter)
 {
-    softpc_device_parallel_host_port_state *lpt = &ports.port[adapter];
+    app_softpc_compat_devices_device_parallel_host_port_state *lpt = &app_softpc_compat_ports.port[adapter];
     lib_size written;
     lib_status status;
 
     if (!lpt->active) return FALSE;
-    if (sinks[adapter].output != 0 && lpt->bytes_in_buffer != 0) {
-        status = lib_storage_file_writer_write_some(sinks[adapter].output, lpt->buffer,
+    if (app_softpc_compat_sinks[adapter].output != 0 && lpt->bytes_in_buffer != 0) {
+        status = lib_storage_file_writer_write_some(app_softpc_compat_sinks[adapter].output, lpt->buffer,
             (lib_size)lpt->bytes_in_buffer, &written);
         if (written != 0u && written < (lib_size)lpt->bytes_in_buffer) {
             lib_memory_move(lpt->buffer, lpt->buffer + written,
@@ -105,23 +105,23 @@ static boolean flush_buffer(int adapter)
         /* Storage accepted the whole buffer. A later flush failure has no
            replay-safe prefix, so do not send those bytes twice. */
         lpt->bytes_in_buffer = 0;
-        return lib_storage_file_writer_flush(sinks[adapter].output) == LIB_STATUS_OK &&
+        return lib_storage_file_writer_flush(app_softpc_compat_sinks[adapter].output) == LIB_STATUS_OK &&
             status == LIB_STATUS_OK;
     }
     lpt->bytes_in_buffer = 0;
     return TRUE;
 }
 
-static SHORT host_lpt_open(int adapter, boolean direct_access)
+static SHORT app_softpc_compat_host_lpt_open(int adapter, boolean direct_access)
 {
-    softpc_device_parallel_host_port_state *lpt;
+    app_softpc_compat_devices_device_parallel_host_port_state *lpt;
     if ((unsigned)adapter >= NUM_PARALLEL_PORTS) return FALSE;
-    lpt = &ports.port[adapter];
+    lpt = &app_softpc_compat_ports.port[adapter];
     if (direct_access && lpt->no_device_attached) goto busy;
     if (lpt->active) return TRUE;
-    if (!open_sink(adapter)) goto busy;
+    if (!app_softpc_compat_open_sink(adapter)) goto busy;
     lpt->bytes_in_buffer = 0;
-    lpt->flush_threshold = HIGH_WATER;
+    lpt->flush_threshold = APP_SOFTPC_COMPAT_HIGH_WATER;
     lpt->port_status = 0;
     lpt->inactive_counter = 0;
     lpt->inactive_trigger = 0;
@@ -135,12 +135,12 @@ busy:
 
 void host_lpt_close(int adapter)
 {
-    softpc_device_parallel_host_port_state *lpt;
+    app_softpc_compat_devices_device_parallel_host_port_state *lpt;
     if ((unsigned)adapter >= NUM_PARALLEL_PORTS) return;
-    lpt = &ports.port[adapter];
+    lpt = &app_softpc_compat_ports.port[adapter];
     if (!lpt->active) return;
-    (void)flush_buffer(adapter);
-    (void)lib_storage_file_writer_close(&sinks[adapter].output);
+    (void)app_softpc_compat_flush_buffer(adapter);
+    (void)lib_storage_file_writer_close(&app_softpc_compat_sinks[adapter].output);
     lpt->bytes_in_buffer = 0;
     lpt->active = FALSE;
     lpt->direct_access = FALSE;
@@ -157,13 +157,13 @@ void host_lpt_close_all(void)
 unsigned long host_lpt_status(int adapter)
 {
     if ((unsigned)adapter >= NUM_PARALLEL_PORTS) return HOST_LPT_BUSY;
-    return ports.port[adapter].port_status;
+    return app_softpc_compat_ports.port[adapter].port_status;
 }
 
 boolean host_set_lpt_direct_access(int adapter, boolean direct_access)
 {
     host_lpt_close(adapter);
-    return host_lpt_open(adapter, direct_access);
+    return app_softpc_compat_host_lpt_open(adapter, direct_access);
 }
 
 UCHAR host_read_printer_status_port(int adapter)
@@ -176,14 +176,14 @@ BOOL host_print_byte(adapter, value)
 int adapter;
 byte value;
 {
-    softpc_device_parallel_host_port_state *lpt;
-    if (!host_lpt_open(adapter, FALSE)) return FALSE;
-    lpt = &ports.port[adapter];
+    app_softpc_compat_devices_device_parallel_host_port_state *lpt;
+    if (!app_softpc_compat_host_lpt_open(adapter, FALSE)) return FALSE;
+    lpt = &app_softpc_compat_ports.port[adapter];
     /* A failed flush can leave an unconfirmed tail at the threshold. */
-    if (lpt->bytes_in_buffer >= lpt->flush_threshold && !flush_buffer(adapter))
+    if (lpt->bytes_in_buffer >= lpt->flush_threshold && !app_softpc_compat_flush_buffer(adapter))
         goto busy;
     lpt->buffer[lpt->bytes_in_buffer++] = value;
-    if (lpt->bytes_in_buffer >= lpt->flush_threshold && !flush_buffer(adapter))
+    if (lpt->bytes_in_buffer >= lpt->flush_threshold && !app_softpc_compat_flush_buffer(adapter))
         goto busy;
     lpt->inactive_counter = 0;
     lpt->port_status = 0;
@@ -195,8 +195,8 @@ busy:
 
 BOOL host_print_doc(int adapter)
 {
-    if (!flush_buffer(adapter)) return FALSE;
-    ports.port[adapter].port_status = 0;
+    if (!app_softpc_compat_flush_buffer(adapter)) return FALSE;
+    app_softpc_compat_ports.port[adapter].port_status = 0;
     return TRUE;
 }
 
@@ -217,7 +217,7 @@ void host_lpt_heart_beat(void)
 {
     int adapter;
     for (adapter = 0; adapter < NUM_PARALLEL_PORTS; ++adapter) {
-        softpc_device_parallel_host_port_state *lpt = &ports.port[adapter];
+        app_softpc_compat_devices_device_parallel_host_port_state *lpt = &app_softpc_compat_ports.port[adapter];
         if (lpt->active && lpt->inactive_trigger != 0 &&
             ++lpt->inactive_counter == lpt->inactive_trigger)
             host_lpt_close(adapter);

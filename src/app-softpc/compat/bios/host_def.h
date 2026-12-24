@@ -1,5 +1,5 @@
-#ifndef SOFTPC_RESET_HOST_DEF_H
-#define SOFTPC_RESET_HOST_DEF_H
+#ifndef APP_SOFTPC_COMPAT_BIOS_RESET_HOST_DEF_H
+#define APP_SOFTPC_COMPAT_BIOS_RESET_HOST_DEF_H
 
 /* Keep original reset.c pristine: standalone excludes only the absent LIM
    product layer after importing the selected original host definition. */

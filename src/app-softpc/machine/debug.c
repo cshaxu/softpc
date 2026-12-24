@@ -8,27 +8,27 @@
 extern void inb(unsigned short port, unsigned char *value);
 extern void outb(unsigned short port, unsigned char value);
 
-static lib_status softpc_debug_register(const x86_debug_request *request,
+static lib_status app_softpc_machine_debug_register(const x86_debug_request *request,
     x86_debug_response *result)
 {
     lib_bool write = request->operation == X86_DEBUG_WRITE_REGISTER;
     switch (request->register_id) {
-#define GENERAL_REGISTER(name) case X86_DEBUG_##name: \
+#define APP_SOFTPC_MACHINE_GENERAL_REGISTER(name) case X86_DEBUG_##name: \
         if (write) c_set##name(request->address); \
         else result->value = c_get##name(); \
         return LIB_STATUS_OK
-    GENERAL_REGISTER(EAX);
-    GENERAL_REGISTER(ECX);
-    GENERAL_REGISTER(EDX);
-    GENERAL_REGISTER(EBX);
-    GENERAL_REGISTER(ESP);
-    GENERAL_REGISTER(EBP);
-    GENERAL_REGISTER(ESI);
-    GENERAL_REGISTER(EDI);
-    GENERAL_REGISTER(EIP);
-    GENERAL_REGISTER(EFLAGS);
-    GENERAL_REGISTER(CR2);
-    GENERAL_REGISTER(CR3);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(EAX);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(ECX);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(EDX);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(EBX);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(ESP);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(EBP);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(ESI);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(EDI);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(EIP);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(EFLAGS);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(CR2);
+    APP_SOFTPC_MACHINE_GENERAL_REGISTER(CR3);
     case X86_DEBUG_CR0:
         /* MOV_CR raises #GP for PG without PE. Reject before calling the
          * setter so a debugger typo cannot escape into the guest exception. */
@@ -37,24 +37,24 @@ static lib_status softpc_debug_register(const x86_debug_request *request,
         if (write) c_setCR0(request->address);
         else result->value = c_getCR0();
         return LIB_STATUS_OK;
-#undef GENERAL_REGISTER
-#define SEGMENT_REGISTER(name) case X86_DEBUG_##name: \
+#undef APP_SOFTPC_MACHINE_GENERAL_REGISTER
+#define APP_SOFTPC_MACHINE_SEGMENT_REGISTER(name) case X86_DEBUG_##name: \
         if (write) return request->address <= 0xffffu && \
             c_set##name((unsigned short)request->address) == 0 ? \
                 LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT; \
         result->value = c_get##name(); return LIB_STATUS_OK
-    SEGMENT_REGISTER(ES);
-    SEGMENT_REGISTER(CS);
-    SEGMENT_REGISTER(SS);
-    SEGMENT_REGISTER(DS);
-    SEGMENT_REGISTER(FS);
-    SEGMENT_REGISTER(GS);
-#undef SEGMENT_REGISTER
+    APP_SOFTPC_MACHINE_SEGMENT_REGISTER(ES);
+    APP_SOFTPC_MACHINE_SEGMENT_REGISTER(CS);
+    APP_SOFTPC_MACHINE_SEGMENT_REGISTER(SS);
+    APP_SOFTPC_MACHINE_SEGMENT_REGISTER(DS);
+    APP_SOFTPC_MACHINE_SEGMENT_REGISTER(FS);
+    APP_SOFTPC_MACHINE_SEGMENT_REGISTER(GS);
+#undef APP_SOFTPC_MACHINE_SEGMENT_REGISTER
     default: return LIB_STATUS_UNSUPPORTED;
     }
 }
 
-static x86_debug_segment_snapshot softpc_debug_segment(
+static x86_debug_segment_snapshot app_softpc_machine_debug_segment(
     lib_u16 selector, lib_u32 base, lib_u32 limit, lib_u16 ar)
 {
     x86_debug_segment_snapshot value = { 0 };
@@ -76,16 +76,16 @@ static x86_debug_segment_snapshot softpc_debug_segment(
 }
 
 /* Bound and cleared by the one admitted machine's executor. */
-static softpc_debug_state *active_debug;
+static app_softpc_machine_debug_state *app_softpc_machine_active_debug;
 
-void softpc_debug_bind(softpc_debug_state *state)
+void app_softpc_machine_debug_bind(app_softpc_machine_debug_state *state)
 {
     if (state != NULL && state->kind == X86_DEBUG_EXECUTION_NONE &&
         !state->stop_pending && state->watch_mask == 0u) {
         state->in_instruction = LIB_FALSE;
         state = NULL;
     }
-    active_debug = state;
+    app_softpc_machine_active_debug = state;
 }
 
 /* Stop only before an instruction, after original inter-instruction work.
@@ -93,7 +93,7 @@ void softpc_debug_bind(softpc_debug_state *state)
  * on return because paused debug access may have changed CS:EIP or memory. */
 int softpc_host_debug_begin(void)
 {
-    softpc_debug_state *state = active_debug;
+    app_softpc_machine_debug_state *state = app_softpc_machine_active_debug;
     lib_u32 address;
     lib_bool skip;
     if (state == NULL) return 0;
@@ -120,13 +120,13 @@ int softpc_host_debug_begin(void)
     state->result_ready = LIB_TRUE;
     state->stop_pending = LIB_TRUE;
     state->kind = X86_DEBUG_EXECUTION_NONE;
-    softpc_platform_executor_event();
+    app_softpc_compat_platform_executor_event();
     return 1;
 }
 
 __attribute__((always_inline)) inline void softpc_host_debug_retired(void)
 {
-    softpc_debug_state *state = active_debug;
+    app_softpc_machine_debug_state *state = app_softpc_machine_active_debug;
     if (state == NULL) return;
     state->in_instruction = LIB_FALSE;
     if (state->kind == X86_DEBUG_EXECUTION_NONE &&
@@ -141,7 +141,7 @@ __attribute__((always_inline)) inline void softpc_host_debug_retired(void)
 void softpc_host_debug_access(unsigned long address, unsigned long bytes,
     int write, const unsigned char *data, int reversed)
 {
-    softpc_debug_state *state = active_debug;
+    app_softpc_machine_debug_state *state = app_softpc_machine_active_debug;
     x86_debug_observation *record;
     x86_debug_watch_kind kind = write ? X86_DEBUG_WATCH_WRITE :
         X86_DEBUG_WATCH_READ;
@@ -173,12 +173,12 @@ unsigned long softpc_host_debug_read(unsigned long address, unsigned long bytes,
     return data;
 }
 
-static lib_u32 real_address(const x86_debug_request *request)
+static lib_u32 app_softpc_machine_real_address(const x86_debug_request *request)
 {
     return ((lib_u32)request->segment << 4u) + request->offset;
 }
 
-static lib_status update_plan(softpc_debug_state *state,
+static lib_status app_softpc_machine_update_plan(app_softpc_machine_debug_state *state,
     const x86_debug_request *request)
 {
     if (request->operation == X86_DEBUG_CLEAR_EXECUTION_PLAN) {
@@ -194,7 +194,7 @@ static lib_status update_plan(softpc_debug_state *state,
         state->kind = request->execution_kind;
         state->target_count = request->instruction_count;
         state->address = request->execution_kind == X86_DEBUG_EXECUTION_BREAK_REAL ?
-            real_address(request) : request->address;
+            app_softpc_machine_real_address(request) : request->address;
     }
     state->executed = 0u;
     state->stop_pending = state->result_ready = LIB_FALSE;
@@ -202,7 +202,7 @@ static lib_status update_plan(softpc_debug_state *state,
     return LIB_STATUS_OK;
 }
 
-lib_status softpc_machine_debug(softpc_debug_state *state,
+lib_status app_softpc_machine_debug(app_softpc_machine_debug_state *state,
     const x86_debug_request *request, x86_debug_response *result)
 {
     lib_u32 address;
@@ -213,7 +213,7 @@ lib_status softpc_machine_debug(softpc_debug_state *state,
     switch (request->operation) {
     case X86_DEBUG_READ_REGISTER:
     case X86_DEBUG_WRITE_REGISTER:
-        return softpc_debug_register(request, result);
+        return app_softpc_machine_debug_register(request, result);
     case X86_DEBUG_GET_CODE_BASE:
         result->value = c_getCS_BASE();
         return LIB_STATUS_OK;
@@ -221,12 +221,12 @@ lib_status softpc_machine_debug(softpc_debug_state *state,
         result->value = (c_getCS_AR() & 0x4000u) != 0u;
         return LIB_STATUS_OK;
     case X86_DEBUG_GET_CPU_SNAPSHOT:
-#define SNAPSHOT(lower, upper) result->cpu.lower = softpc_debug_segment( \
+#define APP_SOFTPC_MACHINE_SNAPSHOT(lower, upper) result->cpu.lower = app_softpc_machine_debug_segment( \
         c_get##upper(), c_get##upper##_BASE(), c_get##upper##_LIMIT(), c_get##upper##_AR())
-        SNAPSHOT(es, ES); SNAPSHOT(cs, CS); SNAPSHOT(ss, SS);
-        SNAPSHOT(ds, DS); SNAPSHOT(fs, FS); SNAPSHOT(gs, GS);
-#undef SNAPSHOT
-        result->cpu.tr = softpc_debug_segment(c_getTR_SELECTOR(),
+        APP_SOFTPC_MACHINE_SNAPSHOT(es, ES); APP_SOFTPC_MACHINE_SNAPSHOT(cs, CS); APP_SOFTPC_MACHINE_SNAPSHOT(ss, SS);
+        APP_SOFTPC_MACHINE_SNAPSHOT(ds, DS); APP_SOFTPC_MACHINE_SNAPSHOT(fs, FS); APP_SOFTPC_MACHINE_SNAPSHOT(gs, GS);
+#undef APP_SOFTPC_MACHINE_SNAPSHOT
+        result->cpu.tr = app_softpc_machine_debug_segment(c_getTR_SELECTOR(),
             c_getTR_BASE(), c_getTR_LIMIT(), c_getTR_AR());
         /* LDT cache exposes only selector/base/limit, not descriptor AR. */
         result->cpu.ldtr.selector = c_getLDT_SELECTOR();
@@ -253,24 +253,24 @@ lib_status softpc_machine_debug(softpc_debug_state *state,
     case X86_DEBUG_COMPARE_LINEAR:
     case X86_DEBUG_MOVE_LINEAR:
     case X86_DEBUG_FILL_LINEAR:
-        return x86_debug_linear_execute(softpc_machine_debug_memory, LIB_NULL, request, result);
+        return x86_debug_linear_execute(app_softpc_machine_debug_memory, LIB_NULL, request, result);
     case X86_DEBUG_READ_REAL:
     case X86_DEBUG_WRITE_REAL:
     case X86_DEBUG_READ_LINEAR:
     case X86_DEBUG_WRITE_LINEAR:
         address = request->operation == X86_DEBUG_READ_REAL ||
             request->operation == X86_DEBUG_WRITE_REAL ?
-            real_address(request) : request->address;
+            app_softpc_machine_real_address(request) : request->address;
         write = request->operation == X86_DEBUG_WRITE_REAL ||
             request->operation == X86_DEBUG_WRITE_LINEAR;
         if (write) lib_memory_copy(result->data, request->data, request->bytes);
-        status = softpc_machine_debug_memory(LIB_NULL, address, result->data,
+        status = app_softpc_machine_debug_memory(LIB_NULL, address, result->data,
             request->bytes, write);
         if (status == LIB_STATUS_OK) result->bytes = request->bytes;
         return status;
     case X86_DEBUG_CLEAR_EXECUTION_PLAN:
     case X86_DEBUG_SET_EXECUTION_PLAN:
-        return update_plan(state, request);
+        return app_softpc_machine_update_plan(state, request);
     case X86_DEBUG_GET_EXECUTION_RESULT:
         result->enabled = state->result_ready;
         result->value = state->executed;

@@ -1,5 +1,5 @@
-#ifndef SOFTPC_COMPAT_SB_DEVICE_H
-#define SOFTPC_COMPAT_SB_DEVICE_H
+#ifndef APP_SOFTPC_COMPAT_SB_DEVICE_H
+#define APP_SOFTPC_COMPAT_SB_DEVICE_H
 
 #include "insignia.h"
 #include "sb_midi_interface.h"

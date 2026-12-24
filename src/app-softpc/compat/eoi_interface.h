@@ -1,5 +1,5 @@
-#ifndef SOFTPC_COMPAT_EOI_H
-#define SOFTPC_COMPAT_EOI_H
+#ifndef APP_SOFTPC_COMPAT_EOI_H
+#define APP_SOFTPC_COMPAT_EOI_H
 
 /* Original host ABI, owned and called only by the machine executor.
  * A negative call count is the PIC's pending-request withdrawal notice. */

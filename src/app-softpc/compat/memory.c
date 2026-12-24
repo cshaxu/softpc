@@ -21,14 +21,14 @@ UTINY *host_sas_term(void)
     return Start_of_M_area;
 }
 
-static int physical_range(IU32 address, IU32 length)
+static int app_softpc_compat_physical_range(IU32 address, IU32 length)
 {
     return address <= Length_of_M_area && length <= Length_of_M_area - address;
 }
 
-int softpc_platform_write_physical(IU32 address, const IU8 *bytes, IU32 length)
+int app_softpc_compat_platform_write_physical(IU32 address, const IU8 *bytes, IU32 length)
 {
-    if (!physical_range(address, length)) return 0;
+    if (!app_softpc_compat_physical_range(address, length)) return 0;
     /* A physical bus write must take the same original SAS route as reads.
        Direct host-RAM copying bypasses SAS_VIDEO, so it fails to update
        C-VID's EGA planes and its original dirty-marking algorithm. */
@@ -36,9 +36,9 @@ int softpc_platform_write_physical(IU32 address, const IU8 *bytes, IU32 length)
     return 1;
 }
 
-int softpc_platform_read_physical(IU32 address, IU8 *bytes, IU32 length)
+int app_softpc_compat_platform_read_physical(IU32 address, IU8 *bytes, IU32 length)
 {
-    if (!physical_range(address, length)) return 0;
+    if (!app_softpc_compat_physical_range(address, length)) return 0;
     /* A physical bus read must honour SAS_VIDEO and other original mapping
        types. Reading host_sas memory directly bypasses C-VID's EGA planes,
        making B8000h appear empty even after a guest has written text. */

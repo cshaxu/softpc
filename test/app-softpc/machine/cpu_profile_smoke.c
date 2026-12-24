@@ -30,43 +30,43 @@ extern IBOOL NpxIntrNeeded;
 extern void __real_PF(IU16 error, IU16 code);
 extern ISM32 __real_ica_intack(IU32 *hook);
 extern void __real_do_intrupt(IU16 vector, IBOOL privilege, IBOOL error, IU16 code);
-static jmp_buf page_fault;
-static int checking_page, checking_ack, ack, dispatched, failures;
-static lib_u32 ack_count, dispatch_count, ack_ip;
-static IU16 fault_error;
+static jmp_buf app_softpc_machine_test_page_fault;
+static int app_softpc_machine_test_checking_page, app_softpc_machine_test_checking_ack, app_softpc_machine_test_ack, app_softpc_machine_test_dispatched, app_softpc_machine_test_failures;
+static lib_u32 app_softpc_machine_test_ack_count, app_softpc_machine_test_dispatch_count, app_softpc_machine_test_ack_ip;
+static IU16 app_softpc_machine_test_fault_error;
 #ifdef SPC486
-enum { profile486 = 1 };
+enum { APP_SOFTPC_MACHINE_TEST_PROFILE486 = 1 };
 #else
-enum { profile486 = 0 };
+enum { APP_SOFTPC_MACHINE_TEST_PROFILE486 = 0 };
 #endif
-#define CHECK(condition) do { if (!(condition)) { ++failures; \
-    fprintf(stderr, "SPC%u line %u: %s\n", profile486 ? 486 : 386, \
+#define APP_SOFTPC_MACHINE_TEST_CHECK(condition) do { if (!(condition)) { ++app_softpc_machine_test_failures; \
+    fprintf(stderr, "SPC%u line %u: %s\n", APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 486 : 386, \
         (unsigned)__LINE__, #condition); } } while (0)
 
 void __wrap_PF(IU16 error, IU16 code)
 {
-    if (!checking_page) { __real_PF(error, code); return; }
-    fault_error = error;
-    longjmp(page_fault, 1);
+    if (!app_softpc_machine_test_checking_page) { __real_PF(error, code); return; }
+    app_softpc_machine_test_fault_error = error;
+    longjmp(app_softpc_machine_test_page_fault, 1);
 }
 ISM32 __wrap_ica_intack(IU32 *hook)
 {
-    if (checking_ack != 1) return __real_ica_intack(hook);
-    ack_ip = c_getEIP();
-    ++ack_count;
+    if (app_softpc_machine_test_checking_ack != 1) return __real_ica_intack(hook);
+    app_softpc_machine_test_ack_ip = c_getEIP();
+    ++app_softpc_machine_test_ack_count;
     *hook = 0;
-    return ack;
+    return app_softpc_machine_test_ack;
 }
 void __wrap_do_intrupt(IU16 vector, IBOOL privilege, IBOOL error, IU16 code)
 {
-    if (!checking_ack) { __real_do_intrupt(vector, privilege, error, code); return; }
-    ++dispatch_count;
-    dispatched = vector;
+    if (!app_softpc_machine_test_checking_ack) { __real_do_intrupt(vector, privilege, error, code); return; }
+    ++app_softpc_machine_test_dispatch_count;
+    app_softpc_machine_test_dispatched = vector;
 }
 
 /* Execute actual opcode dispatch. The #UD vector and successful fall-through
    meet the same DEBUG breakpoint; the exception stack distinguishes them. */
-static void instruction(softpc_machine *machine, const IU8 *bytes, unsigned size)
+static void app_softpc_machine_test_instruction(app_softpc_machine *machine, const IU8 *bytes, unsigned size)
 {
     IU8 *code = c_GetPhyAdd(0x7000);
     IU16 jump = (IU16)(0x100 - size - 3);
@@ -78,61 +78,61 @@ static void instruction(softpc_machine *machine, const IU8 *bytes, unsigned size
     code[0x100] = 0xeb; code[0x101] = 0xfe;
     sas_storedw(6 * 4, 0x7100);
     (void)host_get_q_calib_val();
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7100) == SOFTPC_MACHINE_OK);
-    CHECK(host_get_q_calib_val() != 0);
-    CHECK(host_get_q_calib_val() == 0);
-    CHECK(c_getESP() == (profile486 ? 0x9000u : 0x8ffau));
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7100) == APP_SOFTPC_MACHINE_OK);
+    APP_SOFTPC_MACHINE_TEST_CHECK(host_get_q_calib_val() != 0);
+    APP_SOFTPC_MACHINE_TEST_CHECK(host_get_q_calib_val() == 0);
+    APP_SOFTPC_MACHINE_TEST_CHECK(c_getESP() == (APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 0x9000u : 0x8ffau));
 }
 
-static void instructions(softpc_machine *machine)
+static void app_softpc_machine_test_instructions(app_softpc_machine *machine)
 {
     const IU8 bswap[] = { 0x66, 0x0f, 0xc8 };
     const IU8 xadd[][4] = { {0x0f, 0xc0, 0xc0}, {0x0f, 0xc1, 0xc0}, {0x66, 0x0f, 0xc1, 0xc0} };
     const IU8 cmpxchg[][4] = { {0x0f, 0xb0, 0xcb}, {0x0f, 0xb1, 0xcb}, {0x66, 0x0f, 0xb1, 0xcb} };
     const IU8 cache[][5] = { {0x0f,0x08}, {0x0f,0x09}, {0x0f,0x01,0x3e,0x00,0x80} };
     c_setEAX(0x12345678);
-    instruction(machine, bswap, sizeof(bswap));
-    CHECK(c_getEAX() == (profile486 ? 0x78563412u : 0x12345678u));
+    app_softpc_machine_test_instruction(machine, bswap, sizeof(bswap));
+    APP_SOFTPC_MACHINE_TEST_CHECK(c_getEAX() == (APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 0x78563412u : 0x12345678u));
     for (unsigned width = 0; width < 3; ++width) {
         IU32 mask = width == 2 ? 0xfffffffful : (width == 1 ? 0xfffful : 0xfful);
         unsigned size = width == 2 ? 4 : 3;
         c_setEAX(0x12345678);
-        instruction(machine, xadd[width], size);
-        CHECK(c_getEAX() == (profile486 ? ((0x12345678ul & ~mask) | (0x2468acf0ul & mask)) : 0x12345678ul));
+        app_softpc_machine_test_instruction(machine, xadd[width], size);
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getEAX() == (APP_SOFTPC_MACHINE_TEST_PROFILE486 ? ((0x12345678ul & ~mask) | (0x2468acf0ul & mask)) : 0x12345678ul));
         IU8 distinct[4];
         lib_memory_copy(distinct, xadd[width], size);
         distinct[size - 1] = 0xc8; /* XADD accumulator, count register */
         c_setEAX(7); c_setECX(4);
-        instruction(machine, distinct, size);
-        CHECK(c_getEAX() == (profile486 ? 11u : 7u));
-        CHECK(c_getECX() == (profile486 ? 7u : 4u));
+        app_softpc_machine_test_instruction(machine, distinct, size);
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getEAX() == (APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 11u : 7u));
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getECX() == (APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 7u : 4u));
         IU8 memory[] = { 0x66, 0x0f, width == 0 ? 0xc0 : 0xc1, 0x0e, 0x00, 0x80 };
         sas_storedw(0x8000, 7); c_setECX(4);
-        instruction(machine, memory + (width == 2 ? 0 : 1), width == 2 ? 6 : 5);
-        CHECK(sas_dw_at(0x8000) == (profile486 ? 11u : 7u));
-        CHECK(c_getECX() == (profile486 ? 7u : 4u));
+        app_softpc_machine_test_instruction(machine, memory + (width == 2 ? 0 : 1), width == 2 ? 6 : 5);
+        APP_SOFTPC_MACHINE_TEST_CHECK(sas_dw_at(0x8000) == (APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 11u : 7u));
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getECX() == (APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 7u : 4u));
         for (unsigned equal = 0; equal < 2; ++equal) {
             c_setEAX(equal ? 0x12345678 : 0x87654321);
             c_setEBX(0x12345678); c_setECX(0xabcdef01);
-            instruction(machine, cmpxchg[width], size);
-            CHECK(c_getEBX() == (profile486 && equal ? ((0x12345678ul & ~mask) | (0xabcdef01ul & mask)) : 0x12345678ul));
-            if (profile486) CHECK(((c_getEFLAGS() >> 6) & 1) == equal);
+            app_softpc_machine_test_instruction(machine, cmpxchg[width], size);
+            APP_SOFTPC_MACHINE_TEST_CHECK(c_getEBX() == (APP_SOFTPC_MACHINE_TEST_PROFILE486 && equal ? ((0x12345678ul & ~mask) | (0xabcdef01ul & mask)) : 0x12345678ul));
+            if (APP_SOFTPC_MACHINE_TEST_PROFILE486) APP_SOFTPC_MACHINE_TEST_CHECK(((c_getEFLAGS() >> 6) & 1) == equal);
         }
     }
-    for (unsigned i = 0; i < 3; ++i) instruction(machine, cache[i], i == 2 ? 5 : 2);
+    for (unsigned i = 0; i < 3; ++i) app_softpc_machine_test_instruction(machine, cache[i], i == 2 ? 5 : 2);
     c_setEFLAGS(0x40002);
-    CHECK(!!(c_getEFLAGS() & 0x40000) == profile486);
+    APP_SOFTPC_MACHINE_TEST_CHECK(!!(c_getEFLAGS() & 0x40000) == APP_SOFTPC_MACHINE_TEST_PROFILE486);
     c_setEFLAGS(2);
 }
 
-static void descriptor(IU32 address, IU32 base, IU8 access, IU8 flags)
+static void app_softpc_machine_test_descriptor(IU32 address, IU32 base, IU8 access, IU8 flags)
 {
     sas_storedw(address, 0xffffu | (base << 16));
     sas_storedw(address + 4, ((base >> 16) & 0xffu) |
         ((IU32)access << 8) | 0xf0000u | ((IU32)flags << 16) | (base & 0xff000000u));
 }
 
-static void privilege_gates(softpc_machine *machine)
+static void app_softpc_machine_test_privilege_gates(app_softpc_machine *machine)
 {
     /* TSS supplies the whole new ESP; SS.B controls subsequent push addresses.
        Distinct high halves expose a partial load even when frame bytes match. */
@@ -146,12 +146,12 @@ static void privilege_gates(softpc_machine *machine)
         const IU8 code[] = {0x9a, 0, 0, 0x2b, 0};
         const IU8 int_code[] = {0xcd, 0x80};
         const IU8 observe_sp[] = {0x66, 0x89, 0xe0}; /* MOV EAX,ESP */
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
         sas_disable_20_bit_wrapping();
-        descriptor(0x10008, 0, 0x9a, 0);
-        descriptor(0x10010, 0x30000, 0x92, stack32 ? 0x40 : 0);
-        descriptor(0x10018, 0, 0xfa, 0);
-        descriptor(0x10020, 0x20000, 0xf2, 0x40);
+        app_softpc_machine_test_descriptor(0x10008, 0, 0x9a, 0);
+        app_softpc_machine_test_descriptor(0x10010, 0x30000, 0x92, stack32 ? 0x40 : 0);
+        app_softpc_machine_test_descriptor(0x10018, 0, 0xfa, 0);
+        app_softpc_machine_test_descriptor(0x10020, 0x20000, 0xf2, 0x40);
         sas_storedw(0x10028, 0x00086000);
         sas_storedw(0x1002c, gate32 ? 0xec02 : 0xe402); /* two parameters */
         sas_storedw(0x12400, 0x00086000);
@@ -170,31 +170,31 @@ static void privilege_gates(softpc_machine *machine)
         if (interrupt) lib_memory_copy(c_GetPhyAdd(0x7000), int_code, sizeof(int_code));
         sas_storedw(0x39000, 0x12345678);
         sas_storedw(0x39000 + width, 0x87654321);
-        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == SOFTPC_MACHINE_OK);
-        CHECK(c_getCPL() == 0 && c_getCS() == 8 && c_getSS() == 0x10);
-        CHECK(c_getEIP() == 0x6000);
-        CHECK(c_getESP() == expected);
+        assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == APP_SOFTPC_MACHINE_OK);
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getCPL() == 0 && c_getCS() == 8 && c_getSS() == 0x10);
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getEIP() == 0x6000);
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getESP() == expected);
         IU32 frame = 0x30000 + (stack32 ? expected : expected & 0xffff);
         const IU32 call_values[] = {0x7005, 0x1b, 0x12345678, 0x87654321, 0x19000, 0x23};
         const IU32 int_values[] = {0x7002, 0x1b, 2, 0x19000, 0x23};
         for (unsigned i = 0; i < (interrupt ? 5u : 6u); ++i) {
-            CHECK((gate32 ? sas_dw_at(frame + i * width) : sas_w_at(frame + i * width)) ==
+            APP_SOFTPC_MACHINE_TEST_CHECK((gate32 ? sas_dw_at(frame + i * width) : sas_w_at(frame + i * width)) ==
                 ((interrupt ? int_values[i] : call_values[i]) & mask));
         }
         lib_memory_copy(c_GetPhyAdd(0x6000), observe_sp, sizeof(observe_sp));
-        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == SOFTPC_MACHINE_OK);
-        CHECK(c_getEAX() == expected && c_getEIP() == 0x6003);
+        assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == APP_SOFTPC_MACHINE_OK);
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getEAX() == expected && c_getEIP() == 0x6003);
     }
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void tlb_archive_slots(softpc_machine *machine)
+static void app_softpc_machine_test_tlb_archive_slots(app_softpc_machine *machine)
 {
     softpc_ccpu_tlb_state saved, restored;
-    lib_u8 *index = lib_allocate(SOFTPC_CCPU_FAST_TLB_PAGE_COUNT);
-    lib_u8 *again = lib_allocate(SOFTPC_CCPU_FAST_TLB_PAGE_COUNT);
+    lib_u8 *index = lib_allocate(APP_SOFTPC_COMPAT_CCPU_FAST_TLB_PAGE_COUNT);
+    lib_u8 *again = lib_allocate(APP_SOFTPC_COMPAT_CCPU_FAST_TLB_PAGE_COUNT);
     assert(index && again);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     flush_tlb();
     for (unsigned set = 0; set < 4; ++set) for (unsigned entry = 0; entry < 8; ++entry) {
         IU32 la = 0x400000 + ((set * 8 + entry) << 12);
@@ -205,11 +205,11 @@ static void tlb_archive_slots(softpc_machine *machine)
     }
     softpc_ccpu_snapshot_capture_tlb(&saved, index);
     for (unsigned set = 0; set < 4; ++set) for (unsigned entry = 0; entry < 8; ++entry) {
-        const softpc_ccpu_tlb_entry_state *item = &saved.entries[set][entry];
-        CHECK(item->linear_page == 0x400000 + ((set * 8 + entry) << 12));
-        CHECK(item->physical_page == 0x200000 + ((set * 8 + entry) << 12));
-        CHECK(item->valid == (set & 1) && item->dirty == ((entry >> 1) & 1));
-        CHECK(item->mode == ((set & 2) | (entry & 1)));
+        const app_softpc_compat_ccpu_tlb_entry_state *item = &saved.entries[set][entry];
+        APP_SOFTPC_MACHINE_TEST_CHECK(item->linear_page == 0x400000 + ((set * 8 + entry) << 12));
+        APP_SOFTPC_MACHINE_TEST_CHECK(item->physical_page == 0x200000 + ((set * 8 + entry) << 12));
+        APP_SOFTPC_MACHINE_TEST_CHECK(item->valid == (set & 1) && item->dirty == ((entry >> 1) & 1));
+        APP_SOFTPC_MACHINE_TEST_CHECK(item->mode == ((set & 2) | (entry & 1)));
     }
     flush_tlb();
     softpc_ccpu_snapshot_restore_tlb(&saved, index);
@@ -217,11 +217,11 @@ static void tlb_archive_slots(softpc_machine *machine)
         IU32 la = 0x400000 + ((set * 8 + entry) << 12);
         IU32 pa = 0x200000 + ((set * 8 + entry) << 12);
         MOV_TR(6, la | ((set & 1) << 11) | 1);
-        CHECK((CCPU_TR[7] & 0xfffff01c) == (pa | 0x10 | (set << 2)));
+        APP_SOFTPC_MACHINE_TEST_CHECK((CCPU_TR[7] & 0xfffff01c) == (pa | 0x10 | (set << 2)));
     }
     softpc_ccpu_snapshot_capture_tlb(&restored, again);
-    CHECK(lib_memory_compare(&saved, &restored, sizeof(saved)) == 0);
-    CHECK(lib_memory_compare(index, again, SOFTPC_CCPU_FAST_TLB_PAGE_COUNT) == 0);
+    APP_SOFTPC_MACHINE_TEST_CHECK(lib_memory_compare(&saved, &restored, sizeof(saved)) == 0);
+    APP_SOFTPC_MACHINE_TEST_CHECK(lib_memory_compare(index, again, APP_SOFTPC_COMPAT_CCPU_FAST_TLB_PAGE_COUNT) == 0);
     /* Replay automatic replacement and observe the chosen set through TR7. */
     for (unsigned step = 0; step < 4; ++step) {
         IU32 replacement = 0;
@@ -232,13 +232,13 @@ static void tlb_archive_slots(softpc_machine *machine)
             MOV_TR(7, 0x300000);
             MOV_TR(6, la | 0x800);
             MOV_TR(6, la | 0x801);
-            CHECK(CCPU_TR[7] & 0x10);
+            APP_SOFTPC_MACHINE_TEST_CHECK(CCPU_TR[7] & 0x10);
             if (!replay) replacement = CCPU_TR[7];
-            else CHECK(CCPU_TR[7] == replacement);
+            else APP_SOFTPC_MACHINE_TEST_CHECK(CCPU_TR[7] == replacement);
         }
     }
     lib_release(index); lib_release(again);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
 extern IU8 phy_r8(IU32 address);
@@ -248,7 +248,7 @@ extern void phy_w16(IU32 address, IU16 value);
 extern void phy_w32(IU32 address, IU32 value);
 extern void c_sas_storew(IU32 address, IU16 value);
 
-static void physical_ram_access(void)
+static void app_softpc_machine_test_physical_ram_access(void)
 {
     IU8 *ram = c_GetPhyAdd(0x17000);
     IU8 *high = c_GetPhyAdd(0x117081);
@@ -256,63 +256,63 @@ static void physical_ram_access(void)
     sas_enable_20_bit_wrapping();
     ram[0x81] = 0xe1;
     ram[0x82] = 0x7b;
-    CHECK(phy_r16(0x117081) == 0x7be1);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0x117081) == 0x7be1);
     phy_w16(0x117081, 0xa2d5);
-    CHECK(ram[0x81] == 0xd5 && ram[0x82] == 0xa2 && high[0] == 0);
+    APP_SOFTPC_MACHINE_TEST_CHECK(ram[0x81] == 0xd5 && ram[0x82] == 0xa2 && high[0] == 0);
     phy_w32(0x117081, 0x3412beefu);
-    CHECK(ram[0x81] == 0xef && ram[0x84] == 0x34 && high[0] == 0);
-    CHECK(phy_r32(0x117081) == 0x3412beefu);
+    APP_SOFTPC_MACHINE_TEST_CHECK(ram[0x81] == 0xef && ram[0x84] == 0x34 && high[0] == 0);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r32(0x117081) == 0x3412beefu);
     sas_disable_20_bit_wrapping();
 
     for (unsigned i = 4089; i <= 4096; ++i) {
         IU16 value = (IU16)(0xabfe + i);
         ram[i] = (IU8)value;
         ram[i + 1] = (IU8)(value >> 8);
-        CHECK(phy_r16(0x17000 + i) == value);
+        APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0x17000 + i) == value);
         ram[i + 1] ^= 1;
-        CHECK(phy_r16(0x17000 + i) == (value ^ 0x100));
+        APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0x17000 + i) == (value ^ 0x100));
         ram[i - 1] = ram[i + 2] = ram[i + 4] = 0x42;
         phy_w16(0x17000 + i, 0x72a1);
-        CHECK(ram[i - 1] == 0x42 && ram[i] == 0xa1 && ram[i + 1] == 0x72 && ram[i + 2] == 0x42);
+        APP_SOFTPC_MACHINE_TEST_CHECK(ram[i - 1] == 0x42 && ram[i] == 0xa1 && ram[i + 1] == 0x72 && ram[i + 2] == 0x42);
         phy_w32(0x17000 + i, 0x159e03c4u);
-        CHECK(ram[i - 1] == 0x42 && ram[i] == 0xc4 && ram[i + 1] == 3 &&
+        APP_SOFTPC_MACHINE_TEST_CHECK(ram[i - 1] == 0x42 && ram[i] == 0xc4 && ram[i + 1] == 3 &&
             ram[i + 2] == 0x9e && ram[i + 3] == 0x15 && ram[i + 4] == 0x42);
-        CHECK(phy_r32(0x17000 + i) == 0x159e03c4u);
+        APP_SOFTPC_MACHINE_TEST_CHECK(phy_r32(0x17000 + i) == 0x159e03c4u);
     }
     ram[4095] = 0xab;
     ram[4096] = 0x77;
     ram[4097] = 0x55;
     ram[4098] = 0x66;
     sas_connect_memory(0x18000, 0x18fff, SAS_ROM);
-    CHECK(phy_r16(0x17fff) == 0x77ab);
-    CHECK(phy_r16(0x18001) == 0x6655);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0x17fff) == 0x77ab);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0x18001) == 0x6655);
     phy_w16(0x18001, 0xaabb);
     c_sas_storew(0x17fff, 0xccde);
-    CHECK(ram[4095] == 0xde && ram[4096] == 0x77 && ram[4097] == 0x55 && ram[4098] == 0x66);
+    APP_SOFTPC_MACHINE_TEST_CHECK(ram[4095] == 0xde && ram[4096] == 0x77 && ram[4097] == 0x55 && ram[4098] == 0x66);
     phy_w32(0x17ffe, 0xaabb1234u);
-    CHECK(phy_r32(0x17ffe) == 0x55771234u);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r32(0x17ffe) == 0x55771234u);
     sas_connect_memory(0x18000, 0x18fff, SAS_INACCESSIBLE);
     phy_w16(0x18000, 0x1122);
     phy_w32(0x18000, 0xccddeeffu);
-    CHECK(ram[4096] == 0x77 && ram[4097] == 0x55);
-    CHECK(phy_r32(0x17ffe) == 0xffff1234u);
-    CHECK(phy_r16(0x17fff) == 0xff12);
-    CHECK(phy_r16(0x18000) == 0xffff);
+    APP_SOFTPC_MACHINE_TEST_CHECK(ram[4096] == 0x77 && ram[4097] == 0x55);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r32(0x17ffe) == 0xffff1234u);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0x17fff) == 0xff12);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0x18000) == 0xffff);
     sas_connect_memory(0x18000, 0x18fff, SAS_RAM);
 }
 
-static void physical_ram_tail(softpc_machine *machine)
+static void app_softpc_machine_test_physical_ram_tail(app_softpc_machine *machine)
 {
     lib_u8 data[16], actual[16];
-    lib_u32 length = softpc_machine_memory_bytes(machine);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    physical_ram_access();
+    lib_u32 length = app_softpc_machine_memory_bytes(machine);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_physical_ram_access();
     for (unsigned i = 0; i < sizeof(data); ++i) data[i] = 0x31u + i * 7u;
-    assert(softpc_machine_write_physical(machine, length - sizeof(data),
-        data, sizeof(data)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_read_physical(machine, length - sizeof(data),
-        actual, sizeof(actual)) == SOFTPC_MACHINE_OK);
-    CHECK(lib_memory_compare(data, actual, sizeof(data)) == 0);
+    assert(app_softpc_machine_write_physical(machine, length - sizeof(data),
+        data, sizeof(data)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, length - sizeof(data),
+        actual, sizeof(actual)) == APP_SOFTPC_MACHINE_OK);
+    APP_SOFTPC_MACHINE_TEST_CHECK(lib_memory_compare(data, actual, sizeof(data)) == 0);
     for (unsigned width = 1; width <= 4; width *= 2)
     for (unsigned offset = width; offset <= sizeof(data); ++offset) {
         IU32 expected = 0;
@@ -321,31 +321,31 @@ static void physical_ram_tail(softpc_machine *machine)
         IU32 address = length - offset;
         IU32 value = width == 1 ? phy_r8(address) :
             width == 2 ? phy_r16(address) : phy_r32(address);
-        CHECK(value == expected);
+        APP_SOFTPC_MACHINE_TEST_CHECK(value == expected);
     }
     phy_w16(length - 2, 0xee12);
     phy_w16(length - 1, 0x2345);
-    CHECK(phy_r16(length - 2) == 0xee12);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(length - 2) == 0xee12);
     phy_w32(length - 4, 0x44332211u);
-    CHECK(phy_r16(length - 4) == 0x2211 && phy_r16(length - 2) == 0x4433);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(length - 4) == 0x2211 && phy_r16(length - 2) == 0x4433);
     phy_w32(length - 3, 0x88776655u);
-    CHECK(phy_r32(length - 3) == 0xfefe6655u && phy_r8(length - 1) == 0x44);
-    CHECK(phy_r8(length) == 0xfeu);
-    CHECK(phy_r16(length - 1) == 0xfefeu);
-    CHECK(phy_r16(0xfffffffful) == 0xfefeu);
-    CHECK(phy_r16(length) == 0xfefeu);
-    CHECK(phy_r32(length) == 0xfefefefeul);
-    CHECK(phy_r8(0xfffffffcul) == 0xfeu);
-    CHECK(phy_r16(0xfffffffcul) == 0xfefeu);
-    CHECK(phy_r32(0xfffffffcul) == 0xfefefefeul);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r32(length - 3) == 0xfefe6655u && phy_r8(length - 1) == 0x44);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r8(length) == 0xfeu);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(length - 1) == 0xfefeu);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0xfffffffful) == 0xfefeu);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(length) == 0xfefeu);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r32(length) == 0xfefefefeul);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r8(0xfffffffcul) == 0xfeu);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0xfffffffcul) == 0xfefeu);
+    APP_SOFTPC_MACHINE_TEST_CHECK(phy_r32(0xfffffffcul) == 0xfefefefeul);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void paged_word(softpc_machine *machine)
+static void app_softpc_machine_test_paged_word(app_softpc_machine *machine)
 {
     /* Read, swap AL and AH, then write across two nonadjacent frames. */
     const IU8 code[] = {0xa1,0xff,0x0f, 0x86,0xe0, 0xa3,0xff,0x0f};
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     sas_disable_20_bit_wrapping();
     assert(c_setCS(0) == 0);
     assert(c_setDS(0x1000) == 0);
@@ -362,20 +362,20 @@ static void paged_word(softpc_machine *machine)
     *c_GetPhyAdd(0x203000) = 0x12;
     c_setCR3(0x300000);
     c_setCR0(c_getCR0() | 0x80000001ul);
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == SOFTPC_MACHINE_OK);
-    CHECK((c_getEAX() & 0xffff) == 0x1234);
-    CHECK(pages[16] == 0x200027);
-    CHECK(pages[17] == 0x203027);
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 2) == SOFTPC_MACHINE_OK);
-    CHECK(*c_GetPhyAdd(0x200fff) == 0x12);
-    CHECK(*c_GetPhyAdd(0x203000) == 0x34);
-    CHECK(*c_GetPhyAdd(0x201000) == 0xaa);
-    CHECK(pages[16] == 0x200067);
-    CHECK(pages[17] == 0x203067);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == APP_SOFTPC_MACHINE_OK);
+    APP_SOFTPC_MACHINE_TEST_CHECK((c_getEAX() & 0xffff) == 0x1234);
+    APP_SOFTPC_MACHINE_TEST_CHECK(pages[16] == 0x200027);
+    APP_SOFTPC_MACHINE_TEST_CHECK(pages[17] == 0x203027);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 2) == APP_SOFTPC_MACHINE_OK);
+    APP_SOFTPC_MACHINE_TEST_CHECK(*c_GetPhyAdd(0x200fff) == 0x12);
+    APP_SOFTPC_MACHINE_TEST_CHECK(*c_GetPhyAdd(0x203000) == 0x34);
+    APP_SOFTPC_MACHINE_TEST_CHECK(*c_GetPhyAdd(0x201000) == 0xaa);
+    APP_SOFTPC_MACHINE_TEST_CHECK(pages[16] == 0x200067);
+    APP_SOFTPC_MACHINE_TEST_CHECK(pages[17] == 0x203067);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
-static void write_protect(void)
+static void app_softpc_machine_test_write_protect(void)
 {
     IU32 original = c_getCR0();
     sas_disable_20_bit_wrapping();
@@ -388,112 +388,112 @@ static void write_protect(void)
     c_setCPL(0); c_setCR3(0x300000);
     c_setCR0(original | 0x80000001ul);
     flush_tlb();
-    CHECK(lin2phy(0x400100, 1) == 0x200100); /* warm supervisor-write permission */
+    APP_SOFTPC_MACHINE_TEST_CHECK(lin2phy(0x400100, 1) == 0x200100); /* warm supervisor-write permission */
     pages[0] = 0x201005;
     /* An unchanged CR0 (486), or an ignored reserved WP bit (386), must
        not discard the warm translation and expose the edited page table. */
-    c_setCR0(c_getCR0() | (profile486 ? 0ul : 0x10000ul));
-    CHECK(lin2phy(0x400100, 1) == 0x200100);
+    c_setCR0(c_getCR0() | (APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 0ul : 0x10000ul));
+    APP_SOFTPC_MACHINE_TEST_CHECK(lin2phy(0x400100, 1) == 0x200100);
     pages[0] = 0x200005;
     c_setCR0(c_getCR0() | 0x10000);
-    checking_page = 1;
-    if (setjmp(page_fault) == 0) {
-        CHECK(lin2phy(0x400100, 1) == 0x200100);
-        CHECK(!profile486);
+    app_softpc_machine_test_checking_page = 1;
+    if (setjmp(app_softpc_machine_test_page_fault) == 0) {
+        APP_SOFTPC_MACHINE_TEST_CHECK(lin2phy(0x400100, 1) == 0x200100);
+        APP_SOFTPC_MACHINE_TEST_CHECK(!APP_SOFTPC_MACHINE_TEST_PROFILE486);
     } else {
-        CHECK(profile486 && fault_error == 3 && c_getCR2() == 0x400100);
+        APP_SOFTPC_MACHINE_TEST_CHECK(APP_SOFTPC_MACHINE_TEST_PROFILE486 && app_softpc_machine_test_fault_error == 3 && c_getCR2() == 0x400100);
     }
-    checking_page = 0;
+    app_softpc_machine_test_checking_page = 0;
     c_setCR0(c_getCR0() & ~0x10000ul);
-    CHECK(lin2phy(0x400100, 1) == 0x200100);
+    APP_SOFTPC_MACHINE_TEST_CHECK(lin2phy(0x400100, 1) == 0x200100);
 #ifdef SPC486
     pages[0] = 0x201005;
-    CHECK(lin2phy(0x400100, 1) == 0x200100);
+    APP_SOFTPC_MACHINE_TEST_CHECK(lin2phy(0x400100, 1) == 0x200100);
     INVLPG(0x400100);
-    CHECK(lin2phy(0x400100, 1) == 0x201100);
+    APP_SOFTPC_MACHINE_TEST_CHECK(lin2phy(0x400100, 1) == 0x201100);
 #endif
     c_setCR0(original);
 }
 
-static void npx_acknowledgement(void)
+static void app_softpc_machine_test_npx_acknowledgement(void)
 {
     IU8 master, slave;
     c_setEFLAGS(0x202);
     inb(0x21, &master); inb(0xa1, &slave);
     outb(0x21, 0xff); outb(0xa1, 0xff);
     /* Observe dispatch but let the masked PIC supply the acknowledgement. */
-    checking_ack = 2;
-    dispatched = -1;
+    app_softpc_machine_test_checking_ack = 2;
+    app_softpc_machine_test_dispatched = -1;
     DoNpxException();
     TakeNpxExceptionInt();
-    CHECK(dispatched == -1 && !NpxIntrNeeded);
+    APP_SOFTPC_MACHINE_TEST_CHECK(app_softpc_machine_test_dispatched == -1 && !NpxIntrNeeded);
     outb(0xa1, slave); outb(0x21, master);
-    checking_ack = 1;
+    app_softpc_machine_test_checking_ack = 1;
     for (unsigned valid = 0; valid < 2; ++valid) {
-        ack = valid ? 0x75 : -1;
-        dispatched = -1;
+        app_softpc_machine_test_ack = valid ? 0x75 : -1;
+        app_softpc_machine_test_dispatched = -1;
         NpxFIP = 0x1234;
         DoNpxException();
         TakeNpxExceptionInt();
-        CHECK(dispatched == (valid ? 0x75 : -1));
-        CHECK(!NpxIntrNeeded);
+        APP_SOFTPC_MACHINE_TEST_CHECK(app_softpc_machine_test_dispatched == (valid ? 0x75 : -1));
+        APP_SOFTPC_MACHINE_TEST_CHECK(!NpxIntrNeeded);
     }
-    checking_ack = 0;
+    app_softpc_machine_test_checking_ack = 0;
     c_setEFLAGS(2);
 }
 
 extern void __real_OUT8(IU32 port, IU32 value);
-static softpc_machine *wake_machine;
-static unsigned wake_ip, wake_ack;
+static app_softpc_machine *app_softpc_machine_test_wake_machine;
+static unsigned app_softpc_machine_test_wake_ip, app_softpc_machine_test_wake_ack;
 
 void __wrap_OUT8(IU32 port, IU32 value)
 {
-    if (wake_machine && port == 0xe9) softpc_machine_request_wake(wake_machine);
+    if (app_softpc_machine_test_wake_machine && port == 0xe9) app_softpc_machine_request_wake(app_softpc_machine_test_wake_machine);
     else __real_OUT8(port, value);
 }
 
-static void observe_wake(void *context)
+static void app_softpc_machine_test_observe_wake(void *context)
 {
-    wake_ip = c_getEIP();
-    wake_ack = ack_count;
-    softpc_machine_request_stop(context);
+    app_softpc_machine_test_wake_ip = c_getEIP();
+    app_softpc_machine_test_wake_ack = app_softpc_machine_test_ack_count;
+    app_softpc_machine_request_stop(context);
 }
 
-static void instruction_wake(softpc_machine *machine)
+static void app_softpc_machine_test_instruction_wake(app_softpc_machine *machine)
 {
     /* OUT requests wake. It must retire before dispatch, without executing INC AX. */
     const IU8 code[] = {0xe6, 0xe9, 0x40, 0xfb, 0xeb, 0xfe};
     for (unsigned mode = 0; mode < 3; ++mode) {
-        softpc_debug_state trace = {
+        app_softpc_machine_debug_state trace = {
             .kind = X86_DEBUG_EXECUTION_TRACE, .target_count = 2u
         };
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
         assert(c_setCS(0) == 0 && c_setSS(0) == 0);
         c_setEIP(0x7000); c_setESP(0x9000); c_setEFLAGS(0x202); c_setEAX(0);
         lib_memory_copy(c_GetPhyAdd(0x7000), code, sizeof(code));
-        ack = -1; ack_count = 0; checking_ack = 1;
-        assert(softpc_platform_set_clock_running(0));
+        app_softpc_machine_test_ack = -1; app_softpc_machine_test_ack_count = 0; app_softpc_machine_test_checking_ack = 1;
+        assert(app_softpc_compat_platform_set_clock_running(0));
         softpc_platform_dispatch_pending_events();
-        wake_ip = wake_ack = 0;
-        softpc_machine_set_executor_callback(machine, observe_wake, machine);
-        if (mode == 2) softpc_machine_request_wake(machine);
+        app_softpc_machine_test_wake_ip = app_softpc_machine_test_wake_ack = 0;
+        app_softpc_machine_set_executor_callback(machine, app_softpc_machine_test_observe_wake, machine);
+        if (mode == 2) app_softpc_machine_request_wake(machine);
         else {
-            wake_machine = machine;
-            softpc_debug_bind(&trace);
+            app_softpc_machine_test_wake_machine = machine;
+            app_softpc_machine_debug_bind(&trace);
         }
         if (mode == 1) host_set_hw_int();
-        assert(softpc_machine_run(machine) == SOFTPC_MACHINE_OK);
-        softpc_debug_bind(NULL);
-        softpc_machine_set_executor_callback(machine, NULL, NULL);
-        wake_machine = NULL; checking_ack = 0;
-        assert(softpc_platform_set_clock_running(1));
-        CHECK(trace.executed == (mode == 2 ? 0u : 1u));
-        CHECK(wake_ip == (mode == 2 ? 0x7000u : 0x7002u));
-        CHECK(c_getEAX() == 0 && wake_ack == 0);
+        assert(app_softpc_machine_run(machine) == APP_SOFTPC_MACHINE_OK);
+        app_softpc_machine_debug_bind(NULL);
+        app_softpc_machine_set_executor_callback(machine, NULL, NULL);
+        app_softpc_machine_test_wake_machine = NULL; app_softpc_machine_test_checking_ack = 0;
+        assert(app_softpc_compat_platform_set_clock_running(1));
+        APP_SOFTPC_MACHINE_TEST_CHECK(trace.executed == (mode == 2 ? 0u : 1u));
+        APP_SOFTPC_MACHINE_TEST_CHECK(app_softpc_machine_test_wake_ip == (mode == 2 ? 0x7000u : 0x7002u));
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getEAX() == 0 && app_softpc_machine_test_wake_ack == 0);
     }
 }
 
-static void trace_retirement(softpc_machine *machine)
+static void app_softpc_machine_test_trace_retirement(app_softpc_machine *machine)
 {
     /* POP SS, MOV SS, IRET and STI skip the ordinary retirement path.
        The next INC must still be pending after a single step. */
@@ -502,70 +502,70 @@ static void trace_retirement(softpc_machine *machine)
         {0xcf, 0x40, 0xfb}, {0xfb, 0x40, 0xfb}, {0x90, 0x40, 0xfb}
     };
     for (unsigned i = 0; i < sizeof(code) / sizeof(code[0]); ++i) {
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
         assert(c_setCS(0) == 0 && c_setSS(0) == 0);
         c_setEIP(0x7000); c_setESP(0x9000); c_setEFLAGS(2); c_setEAX(0);
         lib_memory_copy(c_GetPhyAdd(0x7000), code[i], sizeof(code[i]));
         sas_storew(0x9000, i == 2 ? 0x7001 : 0);
         sas_storew(0x9002, 0); sas_storew(0x9004, 2);
-        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == SOFTPC_MACHINE_OK);
-        CHECK(c_getEIP() == (i == 1 ? 0x7002u : 0x7001u) && c_getEAX() == 0);
+        assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == APP_SOFTPC_MACHINE_OK);
+        APP_SOFTPC_MACHINE_TEST_CHECK(c_getEIP() == (i == 1 ? 0x7002u : 0x7001u) && c_getEAX() == 0);
     }
 }
 
-static void masked_irq(softpc_machine *machine)
+static void app_softpc_machine_test_masked_irq(app_softpc_machine *machine)
 {
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     assert(c_setCS(0x710) == 0);
     c_setEIP(0xffff); c_setEFLAGS(2);
     /* NOP wraps IP to zero. Only the wrapped stream enables interrupts. */
     *c_GetPhyAdd(0x170ff) = 0x90;
     sas_storew(0x17100, 0x90fa); /* CLI, NOP */
     sas_storew(0x7100, 0x90fb);  /* STI, NOP */
-    ack = -1; ack_count = 0; checking_ack = 1;
+    app_softpc_machine_test_ack = -1; app_softpc_machine_test_ack_count = 0; app_softpc_machine_test_checking_ack = 1;
     host_set_hw_int();
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 3) == SOFTPC_MACHINE_OK);
-    checking_ack = 0;
-    CHECK(ack_count == 1 && ack_ip == 2);
-    CHECK(c_getEIP() == 2 && (cpu_interrupt_map & 1u) == 0);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 3) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_checking_ack = 0;
+    APP_SOFTPC_MACHINE_TEST_CHECK(app_softpc_machine_test_ack_count == 1 && app_softpc_machine_test_ack_ip == 2);
+    APP_SOFTPC_MACHINE_TEST_CHECK(c_getEIP() == 2 && (cpu_interrupt_map & 1u) == 0);
 }
 
-static void hardware_acknowledgement(softpc_machine *machine)
+static void app_softpc_machine_test_hardware_acknowledgement(app_softpc_machine *machine)
 {
     /* INTR occupies bit 0 in the CCPU pending map. */
     const lib_i32 vectors[] = {-1, 0, 255};
     const lib_u8 code[] = {0x90, 0xe9, 0xfc, 0x00}; /* NOP; JMP 7100 */
     for (lib_u32 i = 0; i < 3; ++i) {
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
         assert(c_setCS(0) == 0 && c_setSS(0) == 0);
         c_setEIP(0x7000); c_setESP(0x9000); c_setEFLAGS(0x202);
         lib_memory_copy(c_GetPhyAdd(0x7000), code, sizeof(code));
         sas_storew(0x7100, 0xfeeb);
-        ack = vectors[i]; dispatched = -1;
-        ack_count = dispatch_count = 0; checking_ack = 1;
-        CHECK((cpu_interrupt_map & 1u) == 0);
+        app_softpc_machine_test_ack = vectors[i]; app_softpc_machine_test_dispatched = -1;
+        app_softpc_machine_test_ack_count = app_softpc_machine_test_dispatch_count = 0; app_softpc_machine_test_checking_ack = 1;
+        APP_SOFTPC_MACHINE_TEST_CHECK((cpu_interrupt_map & 1u) == 0);
         host_set_hw_int();
-        CHECK((cpu_interrupt_map & 1u) != 0);
-        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
-            0x7100) == SOFTPC_MACHINE_OK);
-        checking_ack = 0;
-        CHECK(ack_count == 1 && dispatch_count == (vectors[i] >= 0));
-        CHECK(dispatched == vectors[i]);
-        CHECK((cpu_interrupt_map & 1u) == 0);
+        APP_SOFTPC_MACHINE_TEST_CHECK((cpu_interrupt_map & 1u) != 0);
+        assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
+            0x7100) == APP_SOFTPC_MACHINE_OK);
+        app_softpc_machine_test_checking_ack = 0;
+        APP_SOFTPC_MACHINE_TEST_CHECK(app_softpc_machine_test_ack_count == 1 && app_softpc_machine_test_dispatch_count == (vectors[i] >= 0));
+        APP_SOFTPC_MACHINE_TEST_CHECK(app_softpc_machine_test_dispatched == vectors[i]);
+        APP_SOFTPC_MACHINE_TEST_CHECK((cpu_interrupt_map & 1u) == 0);
     }
     c_setEFLAGS(2);
 }
 
-static unsigned deepest_video_entry;
+static unsigned app_softpc_machine_test_deepest_video_entry;
 
-static void observe_video_depth(void *unused, unsigned long depth,
+static void app_softpc_machine_test_observe_video_depth(void *unused, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {
     (void)unused; (void)entry;
-    if (depth > deepest_video_entry) deepest_video_entry = depth;
+    if (depth > app_softpc_machine_test_deepest_video_entry) app_softpc_machine_test_deepest_video_entry = depth;
 }
 
-static void video_reentry_capacity(softpc_machine *machine)
+static void app_softpc_machine_test_video_reentry_capacity(app_softpc_machine *machine)
 {
     /* Chain the real INT 10h vector. Re-enter teletype only for AH=0Ah,
        nineteen times; cursor and other BIOS operations pass through. */
@@ -575,26 +575,26 @@ static void video_reentry_capacity(softpc_machine *machine)
         0x74,0x02,0xb4,0x0e,0x9c,0x9a,0,0,0,0,0xcf
     };
     const IU8 outer[] = {0xb8,0x41,0x0e,0xcd,0x10,0xeb,0xfe};
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     IU16 offset = sas_w_at(0x40), segment = sas_w_at(0x42);
     hook[23] = offset; hook[24] = offset >> 8;
     hook[25] = segment; hook[26] = segment >> 8;
-    assert(softpc_machine_write_physical(machine, 0x7000, hook, sizeof(hook)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(machine, 0x6000, outer, sizeof(outer)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(machine, 0x7000, hook, sizeof(hook)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(machine, 0x6000, outer, sizeof(outer)) == APP_SOFTPC_MACHINE_OK);
     sas_store(0x6900, 19);
     sas_storew(0x40, 0x7000); sas_storew(0x42, 0);
     assert(c_setCS(0) == 0 && c_setSS(0) == 0);
     c_setEIP(0x6000); c_setESP(0x9000); c_setEFLAGS(2);
     c_setEBX(7); c_setECX(1);
-    softpc_ccpu_lifecycle_observe(observe_video_depth, NULL);
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x6005) == SOFTPC_MACHINE_OK);
-    softpc_ccpu_lifecycle_observe(NULL, NULL);
-    CHECK(deepest_video_entry == 20 && sas_hw_at(0x6900) == 0);
-    CHECK(softpc_ccpu_lifecycle_depth() == 0);
+    app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_test_observe_video_depth, NULL);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x6005) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_compat_ccpu_lifecycle_observe(NULL, NULL);
+    APP_SOFTPC_MACHINE_TEST_CHECK(app_softpc_machine_test_deepest_video_entry == 20 && sas_hw_at(0x6900) == 0);
+    APP_SOFTPC_MACHINE_TEST_CHECK(app_softpc_compat_ccpu_lifecycle_depth() == 0);
     sas_storew(0x40, offset); sas_storew(0x42, segment);
 }
 
-static unsigned encode_branch(unsigned char *code, unsigned cs32, unsigned op32,
+static unsigned app_softpc_machine_test_encode_branch(unsigned char *code, unsigned cs32, unsigned op32,
     unsigned addr32, unsigned kind, unsigned long displacement)
 {
     unsigned length = 0, i;
@@ -612,7 +612,7 @@ static unsigned encode_branch(unsigned char *code, unsigned cs32, unsigned op32,
     return length;
 }
 
-static void verify_branch_ip_width(softpc_machine *machine)
+static void app_softpc_machine_test_verify_branch_ip_width(app_softpc_machine *machine)
 {
     /* Independent target/fall-through oracles, including the Win95 trigger:
        a 32-bit CS, 66 JECXZ and nonzero ECX must retain the high EIP bits. */
@@ -633,7 +633,7 @@ static void verify_branch_ip_width(softpc_machine *machine)
         unsigned long start = starts[cs32][location];
         unsigned long displacement = backwards ? (unsigned long)-7 : 7u;
         unsigned long count, expected, flags = 2u;
-        length = encode_branch(code, cs32, op32, addr32, kind, displacement);
+        length = app_softpc_machine_test_encode_branch(code, cs32, op32, addr32, kind, displacement);
         if (kind < 2) flags |= taken ? 0u : 0x40u;
         if (kind == 4) flags |= 0x40u;
         count = kind == 2 ? (taken ? 0u : 7u) : (taken ? 2u : 1u);
@@ -643,14 +643,14 @@ static void verify_branch_ip_width(softpc_machine *machine)
             expected += displacement;
             if (!op32) expected &= 0xffffu;
         } else if (!cs32 && start < 0x10000u) expected &= 0xffffu;
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-        assert(softpc_machine_write_physical(machine,
-            start, code, length) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_write_physical(machine,
+            start, code, length) == APP_SOFTPC_MACHINE_OK);
         c_setCS_SELECTOR(8);
         c_setCS_BASE_LIMIT_AR(0, 0xffffffffu, cs32 ? 0x409b : 0x009b);
         c_setCPL(0); c_setCR0(1);
         c_setEIP(start); c_setECX(count); c_setEFLAGS(flags);
-        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1u) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1u) == APP_SOFTPC_MACHINE_OK);
         if (c_getEIP() != expected)
             fprintf(stderr, "branch CS%u OP%u ADDR%u kind%u taken%u start%lx back%u: %lx != %lx\n",
                 cs32, op32, addr32, kind, taken, start, backwards, c_getEIP(), expected);
@@ -660,7 +660,7 @@ static void verify_branch_ip_width(softpc_machine *machine)
     }
 }
 
-static void verify_return_stack_width(softpc_machine *machine)
+static void app_softpc_machine_test_verify_return_stack_width(app_softpc_machine *machine)
 {
     /* Real CCPU execution: ring 0 -> ring 3, with independent operand/SS sizes.
        The existing stack is 16-bit, so its high ESP bits are distinguishable. */
@@ -676,7 +676,7 @@ static void verify_return_stack_width(softpc_machine *machine)
             kind ? 0x12345678 : 2, kind ? 0x13 : 0x12345678, 0x13};
         unsigned i, j, width = wide ? 4 : 2;
         unsigned adjustment = kind == 2 ? 4u : 0u;
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
         gdt[8] = gdt[9] = 0xff;
         gdt[13] = 0xfb; /* Present ring-3 code. */
         gdt[16] = gdt[17] = 0xff;
@@ -685,9 +685,9 @@ static void verify_return_stack_width(softpc_machine *machine)
         for (i = 0; i < (kind ? 4u : 5u); ++i) for (j = 0; j < width; ++j)
             stack[i * width + j + (i >= 2 ? adjustment : 0)] =
                 (unsigned char)(values[i] >> (8 * j));
-        assert(softpc_machine_write_physical(machine, 0x700, gdt, sizeof(gdt)) == SOFTPC_MACHINE_OK);
-        assert(softpc_machine_write_physical(machine, 0x900, stack, sizeof(stack)) == SOFTPC_MACHINE_OK);
-        assert(softpc_machine_write_physical(machine, 0x500, code + !wide, (wide ? 2 : 1) + (kind == 2 ? 2 : 0)) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_write_physical(machine, 0x700, gdt, sizeof(gdt)) == APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_write_physical(machine, 0x900, stack, sizeof(stack)) == APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_write_physical(machine, 0x500, code + !wide, (wide ? 2 : 1) + (kind == 2 ? 2 : 0)) == APP_SOFTPC_MACHINE_OK);
         c_setGDT_BASE_LIMIT(0x700, sizeof(gdt) - 1);
         c_setCS_SELECTOR(8);
         c_setCS_BASE_LIMIT_AR(0, 0xffff, 0x9b);
@@ -698,7 +698,7 @@ static void verify_return_stack_width(softpc_machine *machine)
         c_setEIP(0x500);
         c_setCPL(0);
         c_setCR0(1);
-        assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1u) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1u) == APP_SOFTPC_MACHINE_OK);
         assert(c_getCPL() == 3 && c_getEIP() == 0x600u);
         assert(c_getCS() == 0x0bu && c_getSS() == 0x13u);
         /* A 32-bit return restores ESP even when the returned SS has B=0. */
@@ -707,29 +707,29 @@ static void verify_return_stack_width(softpc_machine *machine)
     }
 }
 
-static int verify_processor(softpc_machine *machine)
+static int app_softpc_machine_test_verify_processor(app_softpc_machine *machine)
 {
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    CHECK(c_getEDX() == (profile486 ? 0xe401u : 0x303u));
-    instructions(machine);
-    privilege_gates(machine);
-    tlb_archive_slots(machine);
-    physical_ram_tail(machine);
-    paged_word(machine);
-    write_protect();
-    npx_acknowledgement();
-    instruction_wake(machine);
-    trace_retirement(machine);
-    masked_irq(machine);
-    hardware_acknowledgement(machine);
-    video_reentry_capacity(machine);
-    verify_branch_ip_width(machine);
-    verify_return_stack_width(machine);
-    printf("SPC%u actual CPU dispatch/paging/NPX, 16 privilege gates: %d failures\n", profile486 ? 486 : 386, failures);
-    return failures != 0;
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
+    APP_SOFTPC_MACHINE_TEST_CHECK(c_getEDX() == (APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 0xe401u : 0x303u));
+    app_softpc_machine_test_instructions(machine);
+    app_softpc_machine_test_privilege_gates(machine);
+    app_softpc_machine_test_tlb_archive_slots(machine);
+    app_softpc_machine_test_physical_ram_tail(machine);
+    app_softpc_machine_test_paged_word(machine);
+    app_softpc_machine_test_write_protect();
+    app_softpc_machine_test_npx_acknowledgement();
+    app_softpc_machine_test_instruction_wake(machine);
+    app_softpc_machine_test_trace_retirement(machine);
+    app_softpc_machine_test_masked_irq(machine);
+    app_softpc_machine_test_hardware_acknowledgement(machine);
+    app_softpc_machine_test_video_reentry_capacity(machine);
+    app_softpc_machine_test_verify_branch_ip_width(machine);
+    app_softpc_machine_test_verify_return_stack_width(machine);
+    printf("SPC%u actual CPU dispatch/paging/NPX, 16 privilege gates: %d failures\n", APP_SOFTPC_MACHINE_TEST_PROFILE486 ? 486 : 386, app_softpc_machine_test_failures);
+    return app_softpc_machine_test_failures != 0;
 }
 
 int main(void)
 {
-    return run_processor_probe("cpu-profile.img", 16u * 1024u * 1024u + 113u, verify_processor);
+    return app_softpc_machine_test_run_processor_probe("cpu-profile.img", 16u * 1024u * 1024u + 113u, app_softpc_machine_test_verify_processor);
 }

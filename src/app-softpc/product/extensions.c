@@ -5,7 +5,7 @@
 
 #include "extensions_interface.h"
 
-static void softpc_extension_message(emulator_session_command_result *out,
+static void app_softpc_product_extension_message(emulator_session_command_result *out,
     const char *message)
 {
     (void)lib_c_snprintf(out->text, sizeof(out->text), "%s\r\n",
@@ -13,7 +13,7 @@ static void softpc_extension_message(emulator_session_command_result *out,
     out->arm_prompt = LIB_TRUE;
 }
 
-static const char *softpc_extension_save(emulator_machine *machine,
+static const char *app_softpc_product_extension_save(emulator_machine *machine,
     emulator_session_machine_state state, const char *path)
 {
     if (!*path) return "Usage: save <file>";
@@ -25,7 +25,7 @@ static const char *softpc_extension_save(emulator_machine *machine,
         "Machine saved and paused." : "Cannot save machine state.";
 }
 
-static const char *softpc_extension_load(emulator_machine *machine,
+static const char *app_softpc_product_extension_load(emulator_machine *machine,
     emulator_session_machine_state state, const char *path)
 {
     if (!*path) return "Usage: load <file>";
@@ -39,7 +39,7 @@ static const char *softpc_extension_load(emulator_machine *machine,
         "Machine loaded and paused." : "Cannot load machine state.";
 }
 
-static lib_bool softpc_extension_submit_snapshot(void *context,
+static lib_bool app_softpc_product_extension_submit_snapshot(void *context,
     emulator_machine *machine, emulator_product_monitor_command command,
     emulator_session_machine_state state,
     const emulator_product_monitor_arguments *arguments,
@@ -49,19 +49,18 @@ static lib_bool softpc_extension_submit_snapshot(void *context,
     (void)context;
     path = arguments->count == 1u ? arguments->values[0] : "";
     if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE)
-        softpc_extension_message(out, softpc_extension_save(machine, state, path));
+        app_softpc_product_extension_message(out, app_softpc_product_extension_save(machine, state, path));
     else if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_LOAD)
-        softpc_extension_message(out, softpc_extension_load(machine, state, path));
+        app_softpc_product_extension_message(out, app_softpc_product_extension_load(machine, state, path));
     else return LIB_FALSE;
     return LIB_TRUE;
 }
 
-lib_status softpc_product_configure_extensions(const emulator_product_machine *machine,
+lib_status app_softpc_product_configure_extensions(const emulator_product_machine *machine,
     ibmpc_product_extensions *out_extensions)
 {
     (void)machine;
-    if (out_extensions == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_extensions = (ibmpc_product_extensions){ .command = ibmpc_product_floppy };
-    out_extensions->command.submit_snapshot = softpc_extension_submit_snapshot;
+    out_extensions->command.submit_snapshot = app_softpc_product_extension_submit_snapshot;
     return LIB_STATUS_OK;
 }

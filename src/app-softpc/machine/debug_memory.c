@@ -11,7 +11,7 @@
  * Physical SAS access then preserves A20, ROM and C-VID behavior without
  * translating the address a second time through c_sas_loads/stores. */
 extern IBOOL xtrn2phy(LIN_ADDR linear, IUM8 access, PHY_ADDR *physical);
-lib_status softpc_machine_debug_memory(void *context, lib_u32 address,
+lib_status app_softpc_machine_debug_memory(void *context, lib_u32 address,
     lib_u8 *data, lib_u8 bytes, lib_bool write)
 {
     PHY_ADDR physical[X86_DEBUG_BYTES];

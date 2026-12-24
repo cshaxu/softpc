@@ -15,25 +15,25 @@
 
 extern void c_cpu_q_ev_set_count(IU32 count);
 
-static unsigned int irq_requests;
+static unsigned int app_softpc_machine_test_irq_requests;
 
-static void count_irq(IU32 adapter, IU32 line, IS32 count)
+static void app_softpc_machine_test_count_irq(IU32 adapter, IU32 line, IS32 count)
 {
     if (adapter == ICA_MASTER && line == CPU_TIMER_INT)
-        irq_requests += (unsigned int)count;
+        app_softpc_machine_test_irq_requests += (unsigned int)count;
 }
 
-static void start_counter(softpc_machine *machine, unsigned divisor, unsigned mode)
+static void app_softpc_machine_test_start_counter(app_softpc_machine *machine, unsigned divisor, unsigned mode)
 {
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_platform_set_clock_running(0));
-    softpc_platform_reset_boot_clock();
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_compat_platform_set_clock_running(0));
+    app_softpc_compat_platform_reset_boot_clock();
     outb(0x43u, (half_word)(0x30u | (mode << 1u)));
     outb(0x40u, (half_word)divisor);
     outb(0x40u, (half_word)(divisor >> 8u));
 }
 
-static unsigned latched_count(void)
+static unsigned app_softpc_machine_test_latched_count(void)
 {
     half_word lo, hi;
     outb(0x43, 0);
@@ -42,7 +42,7 @@ static unsigned latched_count(void)
     return lo | (hi << 8);
 }
 
-static void verify_read_only_time(softpc_machine *machine,
+static void app_softpc_machine_test_verify_read_only_time(app_softpc_machine *machine,
     unsigned int divisor, unsigned int mode)
 {
     softpc_device_pit_state before, after;
@@ -50,7 +50,7 @@ static void verify_read_only_time(softpc_machine *machine,
     unsigned int index;
     const int heavy_poll = mode == 0u && divisor == 1u;
 
-    start_counter(machine, divisor, mode);
+    app_softpc_machine_test_start_counter(machine, divisor, mode);
     /* Speaker data alone cannot raise the channel 2 gate. */
     outb(0x61u, 2u);
     outb(0x43u, 0xb6u);
@@ -61,13 +61,13 @@ static void verify_read_only_time(softpc_machine *machine,
     assert(before.counter[2].waveform_low == 0 && before.counter[2].waveform_high == -1);
     outb(0x61u, 0u);
     original_irq = ica_hw_interrupt_func;
-    ica_hw_interrupt_func = count_irq;
-    irq_requests = 0u;
+    ica_hw_interrupt_func = app_softpc_machine_test_count_irq;
+    app_softpc_machine_test_irq_requests = 0u;
     softpc_device_snapshot_capture_pit(&before);
     for (index = 0u; index < (heavy_poll ? 180000u : 1000u); ++index)
-        assert(latched_count() == (divisor & 0xffffu));
+        assert(app_softpc_machine_test_latched_count() == (divisor & 0xffffu));
     softpc_device_snapshot_capture_pit(&after);
-    assert(irq_requests == 0u);
+    assert(app_softpc_machine_test_irq_requests == 0u);
     assert(!after.active_interrupt_event);
     assert(after.more_timer_multiple == 0u);
     assert(after.counter[0].activation_age_microseconds ==
@@ -76,18 +76,18 @@ static void verify_read_only_time(softpc_machine *machine,
     /* Actual timer heartbeats still wrap and request interrupts. */
     time_tick();
     if (heavy_poll) {
-        unsigned requests = irq_requests;
-        latched_count();
+        unsigned requests = app_softpc_machine_test_irq_requests;
+        app_softpc_machine_test_latched_count();
         softpc_device_snapshot_capture_pit(&after);
-        assert(after.counter[0].microtick == 0 && irq_requests == requests);
+        assert(after.counter[0].microtick == 0 && app_softpc_machine_test_irq_requests == requests);
     }
     time_tick();
-    assert(irq_requests == 1u);
+    assert(app_softpc_machine_test_irq_requests == 1u);
     /* Dispatch the accepted backlog, not just the first immediate IRQ. */
     softpc_device_snapshot_capture_pit(&after);
     assert(!!after.active_interrupt_event == (mode && divisor < 65536u));
     if (after.active_interrupt_event) {
-        unsigned int before_dispatch = irq_requests;
+        unsigned int before_dispatch = app_softpc_machine_test_irq_requests;
         assert(after.timer_multiple_delay <= (divisor == 1 ? 1 : 6867));
         assert(after.more_timer_multiple == 109850u * 1193u / 1000u / divisor -
             54925u * 1193u / 1000u / divisor);
@@ -104,21 +104,21 @@ static void verify_read_only_time(softpc_machine *machine,
         c_cpu_q_ev_set_count(0);
         dispatch_q_event();
         softpc_device_snapshot_capture_pit(&after);
-        assert(irq_requests > before_dispatch);
+        assert(app_softpc_machine_test_irq_requests > before_dispatch);
         assert(!after.active_interrupt_event || after.timer_multiple_delay != 0u);
     }
     ica_hw_interrupt_func = original_irq;
 }
 
-static void verify_phase(softpc_machine *machine)
+static void app_softpc_machine_test_verify_phase(app_softpc_machine *machine)
 {
     softpc_device_pit_state state;
     half_word lo, hi;
-    start_counter(machine, 16384, 2);
+    app_softpc_machine_test_start_counter(machine, 16384, 2);
     softpc_device_snapshot_capture_pit(&state);
     state.counter[0].activation_age_microseconds = 37000;
     assert(softpc_device_snapshot_restore_pit(&state));
-    assert(latched_count() == 5011);
+    assert(app_softpc_machine_test_latched_count() == 5011);
     outb(0x43, 0);
     inb(0x40, &lo);
     softpc_device_snapshot_capture_pit(&state);
@@ -128,27 +128,27 @@ static void verify_phase(softpc_machine *machine)
     assert((lo | (hi << 8)) == 5011);
 
     /* A shorter reload must not inherit the old phase. */
-    start_counter(machine, 65536, 2);
+    app_softpc_machine_test_start_counter(machine, 65536, 2);
     softpc_device_snapshot_capture_pit(&state);
     state.counter[0].activation_age_microseconds = 37000;
     assert(softpc_device_snapshot_restore_pit(&state));
-    assert(latched_count() == 21395);
+    assert(app_softpc_machine_test_latched_count() == 21395);
     outb(0x40, 0);
     outb(0x40, 0x40);
-    assert(latched_count() == 16384);
+    assert(app_softpc_machine_test_latched_count() == 16384);
 
     /* A reload after a wrap must start at the divisor with no fractional carry. */
     time_tick();
     outb(0x40, 0);
     outb(0x40, 0x40);
-    assert(latched_count() == 16384);
+    assert(app_softpc_machine_test_latched_count() == 16384);
     time_tick();
-    assert(latched_count() == 16384 - (54925u * 1193u / 1000u) % 16384);
+    assert(app_softpc_machine_test_latched_count() == 16384 - (54925u * 1193u / 1000u) % 16384);
 
     /* Cross the 32-bit tick boundary with both IRQ and queue pending. */
-    start_counter(machine, 16384, 2);
+    app_softpc_machine_test_start_counter(machine, 16384, 2);
     for (int i = 0; i < 70000; ++i) time_tick();
-    assert(latched_count() == 16384 - (70000ULL * 54925 * 1193 / 1000) % 16384);
+    assert(app_softpc_machine_test_latched_count() == 16384 - (70000ULL * 54925 * 1193 / 1000) % 16384);
 
     /* Ideal time is now far ahead of host time, so repeated reads of the
        other channels must not commit an estimated terminal count. */
@@ -168,23 +168,23 @@ static void verify_phase(softpc_machine *machine)
     }
 }
 
-static void verify_delivery(softpc_machine *machine, int reload)
+static void app_softpc_machine_test_verify_delivery(app_softpc_machine *machine, int reload)
 {
-    softpc_device_archive *image = NULL;
+    app_softpc_compat_devices_device_archive *image = NULL;
     IU32 hook = 0;
-    start_counter(machine, 16384, 2);
+    app_softpc_machine_test_start_counter(machine, 16384, 2);
     ica0_post();
     ica1_post();
     ica_outb(0x21, 0xff);
     time_tick();
-    assert(softpc_device_archive_capture(&image));
-    assert(softpc_device_archive_restore(image));
-    softpc_device_archive_dispose(image);
+    assert(app_softpc_compat_devices_device_archive_capture(&image));
+    assert(app_softpc_compat_devices_device_archive_restore(image));
+    app_softpc_compat_devices_device_archive_dispose(image);
     if (reload) {
         outb(0x43, 0x34);
         outb(0x40, 0);
         outb(0x40, 0);
-        assert(latched_count() == 0);
+        assert(app_softpc_machine_test_latched_count() == 0);
     }
     for (int i = 0; i < 2; ++i) {
         c_cpu_q_ev_set_count(0);
@@ -198,34 +198,34 @@ static void verify_delivery(softpc_machine *machine, int reload)
     assert(ica_intack(&hook) == -1);
 }
 
-static void mark_event(long value)
+static void app_softpc_machine_test_mark_event(long value)
 {
-    irq_requests += value;
+    app_softpc_machine_test_irq_requests += value;
 }
 
-static void verify_reused_handle(softpc_machine *machine)
+static void app_softpc_machine_test_verify_reused_handle(app_softpc_machine *machine)
 {
-    start_counter(machine, 16384, 2);
+    app_softpc_machine_test_start_counter(machine, 16384, 2);
     q_event_init();
-    irq_requests = 0;
-    assert(add_q_event_t(mark_event, 1000000, 1) == 1);
+    app_softpc_machine_test_irq_requests = 0;
+    assert(add_q_event_t(app_softpc_machine_test_mark_event, 1000000, 1) == 1);
     for (int i = 2; i <= 0xfffe; ++i)
-        delete_q_event(add_q_event_i(mark_event, 100, 0));
+        delete_q_event(add_q_event_i(app_softpc_machine_test_mark_event, 100, 0));
     time_tick();
     outb(0x43, 0x34);
     outb(0x40, 0);
     outb(0x40, 0);
     c_cpu_q_ev_set_count(0);
     dispatch_q_event();
-    assert(irq_requests == 1);
+    assert(app_softpc_machine_test_irq_requests == 1);
 }
 
-static void verify_half_write(softpc_machine *machine)
+static void app_softpc_machine_test_verify_half_write(app_softpc_machine *machine)
 {
     softpc_device_pit_state saved, expected, actual;
     unsigned mode;
 
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     outb(0x61u, 0u);
     for (mode = 0; mode < 8; ++mode) {
         outb(0x43u, (half_word)(0xb0u | (mode << 1)));
@@ -263,8 +263,8 @@ int main(void)
 {
     const char *path = "softpc-pit-smoke.img";
     unsigned char sector[512] = { 0 };
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
+    app_softpc_machine_options options = { path, NULL };
+    app_softpc_machine *machine = NULL;
     const unsigned int divisors[] = { 1u, 16384u, 65536u };
     const unsigned int modes[] = { 0u, 2u, 3u };
     FILE *file = fopen(path, "wb");
@@ -273,16 +273,16 @@ int main(void)
     assert(file != NULL);
     assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
     assert(fclose(file) == 0);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
     for (mode = 0u; mode < sizeof(modes) / sizeof(modes[0]); ++mode)
         for (index = 0u; index < sizeof(divisors) / sizeof(divisors[0]); ++index)
-            verify_read_only_time(machine, divisors[index], modes[mode]);
-    verify_phase(machine);
-    verify_delivery(machine, 0);
-    verify_delivery(machine, 1);
-    verify_reused_handle(machine);
-    verify_half_write(machine);
-    softpc_machine_destroy(machine);
-    assert(softpc_test_remove_image(path));
+            app_softpc_machine_test_verify_read_only_time(machine, divisors[index], modes[mode]);
+    app_softpc_machine_test_verify_phase(machine);
+    app_softpc_machine_test_verify_delivery(machine, 0);
+    app_softpc_machine_test_verify_delivery(machine, 1);
+    app_softpc_machine_test_verify_reused_handle(machine);
+    app_softpc_machine_test_verify_half_write(machine);
+    app_softpc_machine_destroy(machine);
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }

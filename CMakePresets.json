@@ -39,11 +39,11 @@
     }
   ],
   "buildPresets": [
-    { "name": "package-x86", "configurePreset": "mingw-gcc-x86-release", "targets": ["softpcvm"], "jobs": 8 },
+    { "name": "package-x86", "configurePreset": "mingw-gcc-x86-release", "targets": ["app-softpc-product"], "jobs": 8 },
     { "name": "tests-x86", "configurePreset": "mingw-gcc-x86-release", "jobs": 8 },
-    { "name": "ninja-package-x86", "configurePreset": "ninja-gcc-x86-release", "targets": ["softpcvm"], "jobs": 8 },
+    { "name": "ninja-package-x86", "configurePreset": "ninja-gcc-x86-release", "targets": ["app-softpc-product"], "jobs": 8 },
     { "name": "ninja-tests-x86", "configurePreset": "ninja-gcc-x86-release", "jobs": 8 },
-    { "name": "ninja-ccache-package-x86", "configurePreset": "ninja-ccache-gcc-x86-release", "targets": ["softpcvm"], "jobs": 8 },
+    { "name": "ninja-ccache-package-x86", "configurePreset": "ninja-ccache-gcc-x86-release", "targets": ["app-softpc-product"], "jobs": 8 },
     { "name": "ninja-ccache-tests-x86", "configurePreset": "ninja-ccache-gcc-x86-release", "jobs": 8 }
   ],
   "testPresets": [

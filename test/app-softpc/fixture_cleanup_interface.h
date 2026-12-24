@@ -1,5 +1,5 @@
-#ifndef SOFTPC_TEST_FIXTURE_CLEANUP_H
-#define SOFTPC_TEST_FIXTURE_CLEANUP_H
+#ifndef APP_SOFTPC_TEST_FIXTURE_CLEANUP_H
+#define APP_SOFTPC_TEST_FIXTURE_CLEANUP_H
 
 /* App tests may remove an image only after their machine/runtime has been
  * destroyed. Windows filters can retain a closed handle briefly. */
@@ -10,7 +10,7 @@
 #include "lib/types/os_scalar_interface.h"
 #include "lib/types/os_sync_interface.h"
 #include "lib/types/os_window_interface.h"
-static lib_i32 softpc_test_remove_image(const char *path)
+static lib_i32 app_softpc_test_remove_image(const char *path)
 {
     lib_win32_dword deadline = lib_win32_get_tick_count() + 1000u;
     do {
@@ -20,7 +20,7 @@ static lib_i32 softpc_test_remove_image(const char *path)
     return 0;
 }
 #else
-static lib_i32 softpc_test_remove_image(const char *path)
+static lib_i32 app_softpc_test_remove_image(const char *path)
 {
     return lib_c_remove(path) == 0;
 }

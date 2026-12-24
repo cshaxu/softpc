@@ -15,13 +15,13 @@
 #include "tape_io.h"
 
 enum {
-    SOFTPC_COM1_PORT = 0x3f8,
-    SOFTPC_RS232_LSR = 5,
-    SOFTPC_RS232_MSR = 6,
-    SOFTPC_LPT1_PORT = 0x378,
-    SOFTPC_EQUIPMENT_BDA = 0x410,
-    SOFTPC_TIMER_LOW_BDA = 0x46c,
-    SOFTPC_TIMER_HIGH_BDA = 0x46e
+    APP_SOFTPC_MACHINE_TEST_COM1_PORT = 0x3f8,
+    APP_SOFTPC_MACHINE_TEST_RS232_LSR = 5,
+    APP_SOFTPC_MACHINE_TEST_RS232_MSR = 6,
+    APP_SOFTPC_MACHINE_TEST_LPT1_PORT = 0x378,
+    APP_SOFTPC_MACHINE_TEST_EQUIPMENT_BDA = 0x410,
+    APP_SOFTPC_MACHINE_TEST_TIMER_LOW_BDA = 0x46c,
+    APP_SOFTPC_MACHINE_TEST_TIMER_HIGH_BDA = 0x46e
 };
 
 extern void c_setAL(IU8 value);
@@ -59,12 +59,12 @@ extern void illegal_dvr_bop(void);
 int main(void)
 {
     const char *path = "softpc-bop-smoke.img";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
+    app_softpc_machine_options options = { path, NULL };
+    app_softpc_machine *machine = NULL;
 
-    softpc_test_write_floppy(path, (unsigned char[512]){0});
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    app_softpc_test_write_floppy(path, (unsigned char[512]){0});
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
 
     /* The 8042 Read Input Port command is a synchronous controller query.
        Hardware detection uses it before ordinary keyboard input, so it must
@@ -140,10 +140,10 @@ int main(void)
     {
         const unsigned char equipment_word[2] = { 0x5au, 0xa5u };
         const unsigned char memory_word[2] = { 0x80u, 0x02u };
-        assert(softpc_machine_write_physical(machine, SOFTPC_EQUIPMENT_BDA,
-            equipment_word, sizeof(equipment_word)) == SOFTPC_MACHINE_OK);
-        assert(softpc_machine_write_physical(machine, MEMORY_VAR,
-            memory_word, sizeof(memory_word)) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_write_physical(machine, APP_SOFTPC_MACHINE_TEST_EQUIPMENT_BDA,
+            equipment_word, sizeof(equipment_word)) == APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_write_physical(machine, MEMORY_VAR,
+            memory_word, sizeof(memory_word)) == APP_SOFTPC_MACHINE_OK);
     }
     BIOS[BIOS_EQUIPMENT]();
     assert(c_getAX() == 0xa55au);
@@ -161,10 +161,10 @@ int main(void)
         const unsigned char expected_high[2] = { 0x34u, 0x12u };
         unsigned char timer_low[2];
         unsigned char timer_high[2];
-        assert(softpc_machine_read_physical(machine, SOFTPC_TIMER_LOW_BDA,
-            timer_low, sizeof(timer_low)) == SOFTPC_MACHINE_OK);
-        assert(softpc_machine_read_physical(machine, SOFTPC_TIMER_HIGH_BDA,
-            timer_high, sizeof(timer_high)) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(machine, APP_SOFTPC_MACHINE_TEST_TIMER_LOW_BDA,
+            timer_low, sizeof(timer_low)) == APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(machine, APP_SOFTPC_MACHINE_TEST_TIMER_HIGH_BDA,
+            timer_high, sizeof(timer_high)) == APP_SOFTPC_MACHINE_OK);
         assert(lib_memory_compare(timer_low, expected_low, sizeof(timer_low)) == 0);
         assert(lib_memory_compare(timer_high, expected_high, sizeof(timer_high)) == 0);
     }
@@ -179,8 +179,8 @@ int main(void)
     BIOS[0x21u]();
     {
         unsigned char name[5];
-        assert(softpc_machine_read_physical(machine, 0x600u, name,
-            sizeof(name)) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(machine, 0x600u, name,
+            sizeof(name)) == APP_SOFTPC_MACHINE_OK);
         assert(name[0] == 'B' && name[1] == 'a' && name[2] == 's' &&
             name[3] == 'e' && name[4] == '$');
     }
@@ -209,8 +209,8 @@ int main(void)
     {
         half_word line_status;
         half_word modem_status;
-        inb(SOFTPC_COM1_PORT + SOFTPC_RS232_LSR, &line_status);
-        inb(SOFTPC_COM1_PORT + SOFTPC_RS232_MSR, &modem_status);
+        inb(APP_SOFTPC_MACHINE_TEST_COM1_PORT + APP_SOFTPC_MACHINE_TEST_RS232_LSR, &line_status);
+        inb(APP_SOFTPC_MACHINE_TEST_COM1_PORT + APP_SOFTPC_MACHINE_TEST_RS232_MSR, &modem_status);
         /* Reading the original MSR clears its delta bits, so only compare
            the non-destructive LSR return and the stable CTS state. */
         assert((c_getAX() >> 8u) == line_status);
@@ -229,7 +229,7 @@ int main(void)
     BIOS[BIOS_PRINTER_IO]();
     {
         half_word raw_status;
-        inb(SOFTPC_LPT1_PORT + 1u, &raw_status);
+        inb(APP_SOFTPC_MACHINE_TEST_LPT1_PORT + 1u, &raw_status);
         assert((c_getAX() >> 8u) == ((raw_status & 0xf8u) ^ 0x48u));
     }
     c_setAH(0u);
@@ -254,7 +254,7 @@ int main(void)
     illegal_dvr_bop();
     assert((c_getSTATUS() & 1u) == 0u);
 
-    softpc_machine_destroy(machine);
-    assert(softpc_test_remove_image(path));
+    app_softpc_machine_destroy(machine);
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }

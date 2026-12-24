@@ -12,7 +12,7 @@ extern struct VideoVector C_Video;
 /* The original CPU_40 product bootstrap installs the generated C-VID vector
  * before EGA/VGA port initialisation.  The detached one-machine host owns
  * that bootstrap explicitly. */
-void softpc_ccpu_install_video_vector(void)
+void app_softpc_compat_ccpu_install_video_vector(void)
 {
     Video = C_Video;
 }

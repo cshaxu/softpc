@@ -1,5 +1,5 @@
-#ifndef SOFTPC_COMPAT_CFPU_DEF_H
-#define SOFTPC_COMPAT_CFPU_DEF_H
+#ifndef APP_SOFTPC_COMPAT_CCPU_CFPU_DEF_H
+#define APP_SOFTPC_COMPAT_CCPU_CFPU_DEF_H
 
 #include "../../softpc.new/host/inc/cfpu_def.h"
 #include <fenv.h>

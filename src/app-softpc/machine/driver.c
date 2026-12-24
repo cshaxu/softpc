@@ -15,7 +15,7 @@ _Static_assert(KVM_TYPES_WINDOW_FONT_GLYPHS == 256u && KVM_TYPES_WINDOW_FONT_HEI
     "Window glyph slots must match the machine presentation contract");
 
 /* Traditional PC glyph approximation belongs to this machine adapter, not Lib. */
-static const lib_u16 vm_driver_pc_glyphs[256] = {
+static const lib_u16 app_softpc_machine_vm_driver_pc_glyphs[256] = {
     0x0020u, 0x263au, 0x263bu, 0x2665u, 0x2666u, 0x2663u, 0x2660u, 0x2022u,
     0x25d8u, 0x25cbu, 0x25d9u, 0x2642u, 0x2640u, 0x266au, 0x266bu, 0x263cu,
     0x25bau, 0x25c4u, 0x2195u, 0x203cu, 0x00b6u, 0x00a7u, 0x25acu, 0x21a8u,
@@ -50,15 +50,15 @@ static const lib_u16 vm_driver_pc_glyphs[256] = {
     0x00b0u, 0x2219u, 0x00b7u, 0x221au, 0x207fu, 0x00b2u, 0x25a0u, 0x00a0u,
 };
 
-struct vm_driver {
-    softpc_machine *machine;
-    softpc_debug_state debug;
-    softpc_snapshot capture;
-    softpc_snapshot_image captured_image;
+struct app_softpc_machine_vm_driver {
+    app_softpc_machine *machine;
+    app_softpc_machine_debug_state debug;
+    app_softpc_machine_snapshot capture;
+    app_softpc_machine_snapshot_image captured_image;
     emulator_machine_state_writer state_writer;
     lib_status state_read_status;
     lib_bool state_read_ready;
-    softpc_snapshot_image staged_image;
+    app_softpc_machine_snapshot_image staged_image;
     lib_bool restore_pending;
     lib_bool restore_active;
     lib_bool restore_rendezvous_pending;
@@ -68,12 +68,12 @@ struct vm_driver {
 
 /* The recovered core and host endpoints are process-global. This is resource
  * admission, not a second machine lifecycle state. */
-static lib_atomic_flag vm_owned = LIB_ATOMIC_FLAG_INITIALIZER;
+static lib_atomic_flag app_softpc_machine_vm_owned = LIB_ATOMIC_FLAG_INITIALIZER;
 
-lib_status vm_create(const softpc_machine_options *options, vm_driver **out_driver)
+lib_status app_softpc_machine_vm_create(const app_softpc_machine_options *options, app_softpc_machine_vm_driver **out_driver)
 {
-    softpc_machine *machine = NULL;
-    softpc_machine_result result;
+    app_softpc_machine *machine = NULL;
+    app_softpc_machine_result result;
     lib_status status;
     if (out_driver == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_driver = NULL;
@@ -81,170 +81,170 @@ lib_status vm_create(const softpc_machine_options *options, vm_driver **out_driv
     if (options->floppy_mode > LIB_STORAGE_MEDIUM_OVERLAY ||
         options->hard_disk_mode > LIB_STORAGE_MEDIUM_OVERLAY)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (lib_atomic_flag_test_and_set_explicit(&vm_owned, LIB_MEMORY_ORDER_ACQUIRE))
+    if (lib_atomic_flag_test_and_set_explicit(&app_softpc_machine_vm_owned, LIB_MEMORY_ORDER_ACQUIRE))
         return LIB_STATUS_INVALID_STATE;
-    result = softpc_machine_create(options, &machine);
-    if (result != SOFTPC_MACHINE_OK) {
-        status = result == SOFTPC_MACHINE_INVALID_ARGUMENT ?
+    result = app_softpc_machine_create(options, &machine);
+    if (result != APP_SOFTPC_MACHINE_OK) {
+        status = result == APP_SOFTPC_MACHINE_INVALID_ARGUMENT ?
             LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_IO_ERROR;
         goto failed;
     }
-    status = softpc_platform_audio_start();
+    status = app_softpc_compat_platform_audio_start();
     if (status == LIB_STATUS_OK)
-        status = vm_driver_create(out_driver, machine);
+        status = app_softpc_machine_vm_driver_create(out_driver, machine);
     if (status == LIB_STATUS_OK) return status;
-    if (softpc_platform_audio_shutdown() != LIB_STATUS_OK)
+    if (app_softpc_compat_platform_audio_shutdown() != LIB_STATUS_OK)
         return LIB_STATUS_IO_ERROR;
-    if (softpc_machine_destroy(machine) != SOFTPC_MACHINE_OK)
+    if (app_softpc_machine_destroy(machine) != APP_SOFTPC_MACHINE_OK)
         return LIB_STATUS_IO_ERROR;
 failed:
-    lib_atomic_flag_clear_explicit(&vm_owned, LIB_MEMORY_ORDER_RELEASE);
+    lib_atomic_flag_clear_explicit(&app_softpc_machine_vm_owned, LIB_MEMORY_ORDER_RELEASE);
     return status;
 }
 
-lib_status vm_destroy(vm_driver *driver)
+lib_status app_softpc_machine_vm_destroy(app_softpc_machine_vm_driver *driver)
 {
     lib_status status;
     if (driver == NULL) return LIB_STATUS_OK;
-    status = softpc_platform_audio_shutdown();
+    status = app_softpc_compat_platform_audio_shutdown();
     if (status != LIB_STATUS_OK) return status;
-    if (softpc_machine_destroy(driver->machine) != SOFTPC_MACHINE_OK)
+    if (app_softpc_machine_destroy(driver->machine) != APP_SOFTPC_MACHINE_OK)
         return LIB_STATUS_IO_ERROR;
-    vm_driver_destroy(driver);
-    lib_atomic_flag_clear_explicit(&vm_owned, LIB_MEMORY_ORDER_RELEASE);
+    app_softpc_machine_vm_driver_destroy(driver);
+    lib_atomic_flag_clear_explicit(&app_softpc_machine_vm_owned, LIB_MEMORY_ORDER_RELEASE);
     return LIB_STATUS_OK;
 }
 
-static lib_bool vm_driver_reset(void *opaque)
+static lib_bool app_softpc_machine_vm_driver_reset(void *opaque)
 {
-    vm_driver *driver = (vm_driver *)opaque;
-    driver->debug = (softpc_debug_state) { 0 };
-    return softpc_machine_reset(driver->machine) == SOFTPC_MACHINE_OK;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
+    driver->debug = (app_softpc_machine_debug_state) { 0 };
+    return app_softpc_machine_reset(driver->machine) == APP_SOFTPC_MACHINE_OK;
 }
 
-static void vm_driver_executor_event(void *opaque)
+static void app_softpc_machine_vm_driver_executor_event(void *opaque)
 {
-    vm_driver *driver = (vm_driver *)opaque;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
     if (!driver->restore_active &&
         driver->executor_callback != NULL) {
         driver->executor_callback(driver->executor_context);
         /* Paused commands can change the plan or watches before we resume. */
-        softpc_debug_bind(&driver->debug);
+        app_softpc_machine_debug_bind(&driver->debug);
     }
 }
 
-static void vm_driver_snapshot_observe(void *opaque, unsigned long depth,
+static void app_softpc_machine_vm_driver_snapshot_observe(void *opaque, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {
-    vm_driver *driver = (vm_driver *)opaque;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
     lib_status status;
     if (driver->restore_rendezvous_pending) {
         driver->restore_rendezvous_pending = LIB_FALSE;
-        softpc_ccpu_lifecycle_observe(NULL, NULL);
-        vm_driver_executor_event(driver);
+        app_softpc_compat_ccpu_lifecycle_observe(NULL, NULL);
+        app_softpc_machine_vm_driver_executor_event(driver);
         return;
     }
-    if (!softpc_snapshot_checkpoint(&driver->capture, depth)) return;
+    if (!app_softpc_machine_snapshot_checkpoint(&driver->capture, depth)) return;
     status = driver->capture.status;
     if (status == LIB_STATUS_OK) {
-        status = softpc_snapshot_image_capture(&driver->captured_image, entry);
+        status = app_softpc_machine_snapshot_image_capture(&driver->captured_image, entry);
         if (status == LIB_STATUS_OK)
-            status = softpc_snapshot_image_write(&driver->captured_image,
+            status = app_softpc_machine_snapshot_image_write(&driver->captured_image,
                 driver->state_writer.write,
                 driver->state_writer.context);
     }
-    softpc_snapshot_finish(&driver->capture);
+    app_softpc_machine_snapshot_finish(&driver->capture);
     driver->state_read_status = status;
     driver->state_read_ready = LIB_TRUE;
     /* The parked executor may bind the next capture before returning. */
-    softpc_ccpu_lifecycle_observe(NULL, NULL);
-    softpc_snapshot_image_dispose(&driver->captured_image);
-    vm_driver_executor_event(driver);
+    app_softpc_compat_ccpu_lifecycle_observe(NULL, NULL);
+    app_softpc_machine_snapshot_image_dispose(&driver->captured_image);
+    app_softpc_machine_vm_driver_executor_event(driver);
     driver->state_read_ready = LIB_FALSE;
 }
 
-static lib_bool vm_driver_run(void *opaque)
+static lib_bool app_softpc_machine_vm_driver_run(void *opaque)
 {
-    vm_driver *driver = (vm_driver *)opaque;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
     lib_bool result;
-    softpc_debug_bind(&driver->debug);
+    app_softpc_machine_debug_bind(&driver->debug);
     if (driver->restore_pending) {
         driver->restore_pending = LIB_FALSE;
         driver->restore_active = LIB_TRUE;
-        result = softpc_machine_reset_for_image(driver->machine,
-            &driver->staged_image) == SOFTPC_MACHINE_OK &&
-            softpc_platform_set_clock_running(0);
+        result = app_softpc_machine_reset_for_image(driver->machine,
+            &driver->staged_image) == APP_SOFTPC_MACHINE_OK &&
+            app_softpc_compat_platform_set_clock_running(0);
         if (result) {
             /* Bootstrap notifications are not part of the saved execution.
                Join before discarding them; restore cannot manufacture ticks. */
-            softpc_platform_reset_boot_clock();
-            result = softpc_snapshot_image_restore(&driver->staged_image) == LIB_STATUS_OK;
+            app_softpc_compat_platform_reset_boot_clock();
+            result = app_softpc_machine_snapshot_image_restore(&driver->staged_image) == LIB_STATUS_OK;
         }
         /* Only the continuation is borrowed during resume. Release the image
            before the first checkpoint parks the restored CPU. */
         softpc_ccpu_entry entry = driver->staged_image.entry;
-        softpc_snapshot_image_dispose(&driver->staged_image);
+        app_softpc_machine_snapshot_image_dispose(&driver->staged_image);
         if (result) {
             driver->restore_active = LIB_FALSE;
             driver->restore_rendezvous_pending = LIB_TRUE;
-            softpc_ccpu_lifecycle_observe(vm_driver_snapshot_observe, driver);
-            result = softpc_ccpu_lifecycle_resume(&entry) != 0;
+            app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_vm_driver_snapshot_observe, driver);
+            result = app_softpc_compat_ccpu_lifecycle_resume(&entry) != 0;
         }
         driver->restore_active = LIB_FALSE;
         driver->restore_rendezvous_pending = LIB_FALSE;
-        if (result) vm_driver_executor_event(driver);
-        result = result && softpc_platform_executor_ready();
+        if (result) app_softpc_machine_vm_driver_executor_event(driver);
+        result = result && app_softpc_compat_platform_executor_ready();
     } else
-        result = softpc_machine_run(driver->machine) == SOFTPC_MACHINE_OK;
-    softpc_ccpu_lifecycle_observe(NULL, NULL);
-    softpc_debug_bind(NULL);
+        result = app_softpc_machine_run(driver->machine) == APP_SOFTPC_MACHINE_OK;
+    app_softpc_compat_ccpu_lifecycle_observe(NULL, NULL);
+    app_softpc_machine_debug_bind(NULL);
     return result;
 }
 
-static void vm_driver_request_stop(void *opaque)
+static void app_softpc_machine_vm_driver_request_stop(void *opaque)
 {
-    vm_driver *driver = (vm_driver *)opaque;
-    softpc_machine_request_stop(driver->machine);
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
+    app_softpc_machine_request_stop(driver->machine);
 }
 
-static void vm_driver_request_wake(void *opaque)
+static void app_softpc_machine_vm_driver_request_wake(void *opaque)
 {
-    vm_driver *driver = (vm_driver *)opaque;
-    softpc_machine_request_wake(driver->machine);
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
+    app_softpc_machine_request_wake(driver->machine);
 }
 
-static void vm_driver_set_heartbeat(void *opaque, lib_bool enabled)
+static void app_softpc_machine_vm_driver_set_heartbeat(void *opaque, lib_bool enabled)
 {
-    vm_driver *driver = (vm_driver *)opaque;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
     if (!enabled || !driver->restore_pending)
-        softpc_machine_set_heartbeat(driver->machine, enabled != 0);
+        app_softpc_machine_set_heartbeat(driver->machine, enabled != 0);
 }
 
-static void vm_driver_set_executor_callback(void *opaque,
+static void app_softpc_machine_vm_driver_set_executor_callback(void *opaque,
     emulator_machine_executor_callback callback, void *callback_context)
 {
-    vm_driver *driver = (vm_driver *)opaque;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
     driver->executor_callback = callback;
     driver->executor_context = callback_context;
-    softpc_machine_set_executor_callback(driver->machine,
-        callback == NULL ? NULL : vm_driver_executor_event,
+    app_softpc_machine_set_executor_callback(driver->machine,
+        callback == NULL ? NULL : app_softpc_machine_vm_driver_executor_event,
         callback == NULL ? NULL : driver);
 }
 
-static void vm_driver_deliver_input(void *opaque,
+static void app_softpc_machine_vm_driver_deliver_input(void *opaque,
     const kvm_types_input_event *event)
 {
-    vm_driver *driver = (vm_driver *)opaque;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
     if (event->type == KVM_TYPES_EVENT_KEY)
-        (void)vm_keyboard_inject_machine_event(driver->machine, event);
+        (void)app_softpc_machine_vm_keyboard_inject_machine_event(driver->machine, event);
     else if (event->type == KVM_TYPES_EVENT_MOUSE)
-        (void)softpc_machine_mouse_input(driver->machine,
+        (void)app_softpc_machine_mouse_input(driver->machine,
             event->data.mouse.delta_x, event->data.mouse.delta_y,
             (event->data.mouse.buttons & LIB_MOUSE_BUTTON_LEFT) != 0u,
             (event->data.mouse.buttons & LIB_MOUSE_BUTTON_RIGHT) != 0u);
 }
 
-static void copy_palette(lib_u32 *palette, const BITMAPINFO *dib, lib_size count)
+static void app_softpc_machine_copy_palette(lib_u32 *palette, const BITMAPINFO *dib, lib_size count)
 {
     for (lib_size i = 0; i < count; ++i) {
         const RGBQUAD *colour = &dib->bmiColors[i];
@@ -253,7 +253,7 @@ static void copy_palette(lib_u32 *palette, const BITMAPINFO *dib, lib_size count
     }
 }
 
-static lib_status vm_driver_copy_graphics(vm_driver *driver,
+static lib_status app_softpc_machine_vm_driver_copy_graphics(app_softpc_machine_vm_driver *driver,
     kvm_types_window_frame_storage *frame, lib_bool *produced)
 {
     kvm_types_window_graphics_frame *image;
@@ -271,7 +271,7 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
     lib_u32 row;
     lib_status status;
 
-    if (!softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
+    if (!app_softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
             &height)) return LIB_STATUS_OK;
     dib = (const BITMAPINFO *)info;
     if (dib->bmiHeader.biSize != sizeof(BITMAPINFOHEADER) ||
@@ -281,13 +281,13 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
     if (dib->bmiHeader.biBitCount != 8u || dib->bmiHeader.biCompression != BI_RGB ||
         dib->bmiHeader.biClrUsed != 256u)
         return LIB_STATUS_UNSUPPORTED;
-    if (!softpc_machine_presentation_take_dirty(driver->machine, &left, &top,
+    if (!app_softpc_machine_presentation_take_dirty(driver->machine, &left, &top,
             &right, &bottom)) return LIB_STATUS_OK;
     row_stride = (width + 3u) & ~3u;
     status = kvm_base_window_frame_prepare_graphics(frame, width, height, width);
     if (status != LIB_STATUS_OK) return status;
     image = frame->data.graphics;
-    copy_palette(palette, dib, 256u);
+    app_softpc_machine_copy_palette(palette, dib, 256u);
     for (row = 0u; row < height; ++row) {
         const lib_u8 *source = (const lib_u8 *)bits + row * row_stride;
         lib_u32 *destination = image->pixels + row * width;
@@ -298,7 +298,7 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
     return LIB_STATUS_OK;
 }
 
-static lib_status vm_driver_copy_text(vm_driver *driver,
+static lib_status app_softpc_machine_vm_driver_copy_text(app_softpc_machine_vm_driver *driver,
     kvm_types_window_frame_storage *frame, lib_bool *produced)
 {
     const void *surface;
@@ -316,22 +316,22 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
     lib_status status;
 
     lib_bool available;
-    status = softpc_machine_presentation_text(driver->machine, &surface, &columns,
+    status = app_softpc_machine_presentation_text(driver->machine, &surface, &columns,
         &rows, &stride, &cell_bytes, &available);
     if (status != LIB_STATUS_OK || !available) return status;
-    if (!softpc_machine_presentation_take_text_dirty(driver->machine))
+    if (!app_softpc_machine_presentation_take_text_dirty(driver->machine))
         return LIB_STATUS_OK;
     status = kvm_base_window_frame_prepare_text(frame, columns, rows, columns, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
     target = frame->data.text;
-    if (!softpc_machine_presentation_fonts(driver->machine, target->font->primary,
+    if (!app_softpc_machine_presentation_fonts(driver->machine, target->font->primary,
         target->font->secondary, &target->font_height,
         &attribute_select))
         return LIB_STATUS_IO_ERROR;
     if (target->font_height > KVM_TYPES_WINDOW_FONT_HEIGHT) return LIB_STATUS_UNSUPPORTED;
     for (lib_u32 attribute = 0u; attribute < 256u; ++attribute)
         attributes[attribute] = kvm_base_text_glyph(attribute_select && (attribute & 8u) ? 256u : 0u,
-            attribute | (softpc_platform_text_underline((lib_u8)attribute) ? 256u : 0u));
+            attribute | (app_softpc_compat_platform_text_underline((lib_u8)attribute) ? 256u : 0u));
     cells = (const lib_u8 *)surface;
     for (text_row = 0u; text_row < rows; ++text_row) {
         lib_u32 text_column;
@@ -341,46 +341,46 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
             target->cells[destination] = attributes[cells[source + 1u]] | cells[source];
         }
     }
-    if (softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
+    if (app_softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
             &height))
-        copy_palette(target->text_palette, info, 16u);
+        app_softpc_machine_copy_palette(target->text_palette, info, 16u);
     else
         lib_memory_set(target->text_palette, 0, sizeof(target->text_palette));
-    softpc_platform_presentation_text_style(target);
+    app_softpc_compat_platform_presentation_text_style(target);
 
-    lib_memory_copy(target->font->characters.primary, vm_driver_pc_glyphs, sizeof(vm_driver_pc_glyphs));
-    lib_memory_copy(target->font->characters.secondary, vm_driver_pc_glyphs, sizeof(vm_driver_pc_glyphs));
+    lib_memory_copy(target->font->characters.primary, app_softpc_machine_vm_driver_pc_glyphs, sizeof(app_softpc_machine_vm_driver_pc_glyphs));
+    lib_memory_copy(target->font->characters.secondary, app_softpc_machine_vm_driver_pc_glyphs, sizeof(app_softpc_machine_vm_driver_pc_glyphs));
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
-static lib_status vm_driver_copy_frame(void *opaque, kvm_types_window_frame_storage *frame,
+static lib_status app_softpc_machine_vm_driver_copy_frame(void *opaque, kvm_types_window_frame_storage *frame,
     lib_bool *produced)
 {
-    vm_driver *driver = (vm_driver *)opaque;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
     *produced = LIB_FALSE;
     /* A graphics route has one valid representation: a complete graphics
        frame.  In particular, restoration must wait for the rebuilt painter
        rather than publishing an 80x25 text fallback as a false graphics
        result; that fallback would create a wrongly sized black Window. */
-    if (softpc_machine_presentation_is_graphics(driver->machine))
-        return vm_driver_copy_graphics(driver, frame, produced);
-    return vm_driver_copy_text(driver, frame, produced);
+    if (app_softpc_machine_presentation_is_graphics(driver->machine))
+        return app_softpc_machine_vm_driver_copy_graphics(driver, frame, produced);
+    return app_softpc_machine_vm_driver_copy_text(driver, frame, produced);
 }
 
-static lib_bool vm_driver_set_removable_media(void *opaque,
+static lib_bool app_softpc_machine_vm_driver_set_removable_media(void *opaque,
     const char *path, lib_storage_medium_mode mode)
 {
-    vm_driver *driver = (vm_driver *)opaque;
-    return softpc_machine_set_floppy(driver->machine, path,
-        mode) == SOFTPC_MACHINE_OK;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
+    return app_softpc_machine_set_floppy(driver->machine, path,
+        mode) == APP_SOFTPC_MACHINE_OK;
 }
 
-static lib_status vm_driver_debug(void *opaque,
+static lib_status app_softpc_machine_vm_driver_debug(void *opaque,
     const void *request, lib_size request_size,
     void *response, lib_size response_capacity, lib_size *response_size)
 {
-    vm_driver *driver = opaque;
+    app_softpc_machine_vm_driver *driver = opaque;
     x86_debug_request operation;
     x86_debug_response result;
     lib_status status;
@@ -389,7 +389,7 @@ static lib_status vm_driver_debug(void *opaque,
         response_capacity < sizeof(result))
         return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_copy(&operation, request, sizeof(operation));
-    status = softpc_machine_debug(&driver->debug, &operation, &result);
+    status = app_softpc_machine_debug(&driver->debug, &operation, &result);
     if (status == LIB_STATUS_OK) {
         lib_memory_copy(response, &result, sizeof(result));
         *response_size = sizeof(result);
@@ -397,55 +397,55 @@ static lib_status vm_driver_debug(void *opaque,
     return status;
 }
 
-static lib_bool vm_driver_take_debug_stop(void *opaque)
+static lib_bool app_softpc_machine_vm_driver_take_debug_stop(void *opaque)
 {
-    vm_driver *driver = opaque;
+    app_softpc_machine_vm_driver *driver = opaque;
     lib_bool pending = driver->debug.stop_pending && driver->debug.result_ready;
     if (pending) driver->debug.stop_pending = LIB_FALSE;
     return pending;
 }
 
-static void vm_driver_cancel_debug(void *opaque)
+static void app_softpc_machine_vm_driver_cancel_debug(void *opaque)
 {
-    vm_driver *driver = opaque;
-    driver->debug = (softpc_debug_state) { 0 };
+    app_softpc_machine_vm_driver *driver = opaque;
+    driver->debug = (app_softpc_machine_debug_state) { 0 };
 }
 
-static lib_status vm_driver_begin_state_read(void *opaque,
+static lib_status app_softpc_machine_vm_driver_begin_state_read(void *opaque,
     const emulator_machine_state_writer *writer)
 {
-    vm_driver *driver = (vm_driver *)opaque;
-    lib_status status = softpc_snapshot_begin(&driver->capture);
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
+    lib_status status = app_softpc_machine_snapshot_begin(&driver->capture);
     if (status != LIB_STATUS_OK) return status;
     driver->state_writer = *writer;
     driver->state_read_ready = LIB_FALSE;
-    softpc_ccpu_lifecycle_observe(vm_driver_snapshot_observe, driver);
+    app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_vm_driver_snapshot_observe, driver);
     return LIB_STATUS_OK;
 }
 
-static lib_bool vm_driver_take_state_read_result(void *opaque,
+static lib_bool app_softpc_machine_vm_driver_take_state_read_result(void *opaque,
     lib_status *out_status)
 {
-    vm_driver *driver = (vm_driver *)opaque;
+    app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
     if (!driver->state_read_ready)
         return LIB_FALSE;
     *out_status = driver->state_read_status;
     return LIB_TRUE;
 }
 
-static lib_status vm_driver_write_state(void *opaque,
+static lib_status app_softpc_machine_vm_driver_write_state(void *opaque,
     const emulator_machine_state_reader *reader)
 {
-    vm_driver *driver = opaque;
-    softpc_snapshot_image staged = {0};
+    app_softpc_machine_vm_driver *driver = opaque;
+    app_softpc_machine_snapshot_image staged = {0};
     lib_status status;
     if (driver->restore_pending) return LIB_STATUS_INVALID_STATE;
-    status = softpc_snapshot_image_read(&staged,
+    status = app_softpc_machine_snapshot_image_read(&staged,
         reader->read, reader->context);
     if (status == LIB_STATUS_OK)
-        status = softpc_media_archive_prepare(staged.media);
+        status = app_softpc_compat_media_archive_prepare(staged.media);
     if (status != LIB_STATUS_OK) {
-        softpc_snapshot_image_dispose(&staged);
+        app_softpc_machine_snapshot_image_dispose(&staged);
         return status;
     }
     driver->staged_image = staged;
@@ -453,11 +453,10 @@ static lib_status vm_driver_write_state(void *opaque,
     return LIB_STATUS_OK;
 }
 
-lib_status vm_driver_create(vm_driver **out_driver,
-    softpc_machine *machine)
+lib_status app_softpc_machine_vm_driver_create(app_softpc_machine_vm_driver **out_driver,
+    app_softpc_machine *machine)
 {
-    vm_driver *driver;
-    if (out_driver == NULL || machine == NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    app_softpc_machine_vm_driver *driver;
     *out_driver = NULL;
     driver = lib_allocate_zero(1u, sizeof(*driver));
     if (driver == NULL) return LIB_STATUS_NO_MEMORY;
@@ -466,34 +465,34 @@ lib_status vm_driver_create(vm_driver **out_driver,
     return LIB_STATUS_OK;
 }
 
-void vm_driver_destroy(vm_driver *driver)
+void app_softpc_machine_vm_driver_destroy(app_softpc_machine_vm_driver *driver)
 {
     if (driver == NULL) return;
-    softpc_snapshot_image_dispose(&driver->captured_image);
-    softpc_snapshot_image_dispose(&driver->staged_image);
+    app_softpc_machine_snapshot_image_dispose(&driver->captured_image);
+    app_softpc_machine_snapshot_image_dispose(&driver->staged_image);
     lib_release(driver);
 }
 
-void vm_driver_describe(vm_driver *driver,
+void app_softpc_machine_vm_driver_describe(app_softpc_machine_vm_driver *driver,
     emulator_machine_driver *out_driver)
 {
     if (out_driver == NULL) return;
     *out_driver = (emulator_machine_driver) { 0 };
     if (driver == NULL) return;
     out_driver->context = driver;
-    out_driver->reset = vm_driver_reset;
-    out_driver->run = vm_driver_run;
-    out_driver->request_stop = vm_driver_request_stop;
-    out_driver->request_wake = vm_driver_request_wake;
-    out_driver->set_heartbeat = vm_driver_set_heartbeat;
-    out_driver->set_executor_callback = vm_driver_set_executor_callback;
-    out_driver->deliver_input = vm_driver_deliver_input;
-    out_driver->copy_frame = vm_driver_copy_frame;
-    out_driver->set_removable_media = vm_driver_set_removable_media;
-    out_driver->begin_state_read = vm_driver_begin_state_read;
-    out_driver->take_state_read_result = vm_driver_take_state_read_result;
-    out_driver->execute_debug = vm_driver_debug;
-    out_driver->take_debug_stop = vm_driver_take_debug_stop;
-    out_driver->cancel_debug = vm_driver_cancel_debug;
-    out_driver->write_state = vm_driver_write_state;
+    out_driver->reset = app_softpc_machine_vm_driver_reset;
+    out_driver->run = app_softpc_machine_vm_driver_run;
+    out_driver->request_stop = app_softpc_machine_vm_driver_request_stop;
+    out_driver->request_wake = app_softpc_machine_vm_driver_request_wake;
+    out_driver->set_heartbeat = app_softpc_machine_vm_driver_set_heartbeat;
+    out_driver->set_executor_callback = app_softpc_machine_vm_driver_set_executor_callback;
+    out_driver->deliver_input = app_softpc_machine_vm_driver_deliver_input;
+    out_driver->copy_frame = app_softpc_machine_vm_driver_copy_frame;
+    out_driver->set_removable_media = app_softpc_machine_vm_driver_set_removable_media;
+    out_driver->begin_state_read = app_softpc_machine_vm_driver_begin_state_read;
+    out_driver->take_state_read_result = app_softpc_machine_vm_driver_take_state_read_result;
+    out_driver->execute_debug = app_softpc_machine_vm_driver_debug;
+    out_driver->take_debug_stop = app_softpc_machine_vm_driver_take_debug_stop;
+    out_driver->cancel_debug = app_softpc_machine_vm_driver_cancel_debug;
+    out_driver->write_state = app_softpc_machine_vm_driver_write_state;
 }

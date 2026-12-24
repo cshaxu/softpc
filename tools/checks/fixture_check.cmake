@@ -1,6 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../../test/lib/support/verify_diagnostic.cmake")
 
-function(check_fixture script SOFTPC_SOURCE_DIR expected)
+function(softpc_check_fixture script SOFTPC_SOURCE_DIR expected)
     if(expected STREQUAL "pass")
         set(expected "")
     endif()

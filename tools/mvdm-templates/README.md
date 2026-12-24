@@ -5,7 +5,7 @@ A frame argument counts IUH slots and an enter argument counts bytes.
 DWORD reads initialize the full accumulator on the first partial load.
 Only normal entries bind storage. Continuations stay in the rule body.
 
-The root [target](../CvidSources.cmake) owns the 34 outputs in each
+The root [target](../cvid_sources.cmake) owns the 34 outputs in each
 build tree's generated/cvidc directory. Both CPU profiles consume these
 same bytes. The shared renderer writes all 34 compiler inputs directly
 with LF endings. The build and standalone render use the same SHA-256

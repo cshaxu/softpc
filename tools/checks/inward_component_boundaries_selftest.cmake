@@ -11,51 +11,51 @@ foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product app-softpc)
 endforeach()
 include("${CMAKE_CURRENT_LIST_DIR}/fixture_check.cmake")
 
-function(expect_outward_rejection path contents owner dependency)
+function(softpc_expect_outward_rejection path contents owner dependency)
     file(WRITE "${SELF_TEST_ROOT}/${path}" "${contents}\n")
-    check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" "${owner} ->[ \r\n]+${dependency}")
+    softpc_check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" "${owner} ->[ \r\n]+${dependency}")
     file(REMOVE "${SELF_TEST_ROOT}/${path}")
 endfunction()
 
 file(WRITE "${SELF_TEST_ROOT}/src/emulator/legal.h" "#include <lib/storage/file_interface.h>")
 file(WRITE "${SELF_TEST_ROOT}/src/app-softpc/CMakeLists.txt" "target_link_libraries(probe PRIVATE lib-ini emulator-snapshot)")
-check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" pass)
+softpc_check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" pass)
 foreach(tree IN ITEMS src test)
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/${tree}/app-utils")
-    check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" "Retired package: ${tree}/app-utils")
+    softpc_check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" "Retired package: ${tree}/app-utils")
     file(REMOVE_RECURSE "${SELF_TEST_ROOT}/${tree}/app-utils")
 endforeach()
-expect_outward_rejection(src/emulator/snapshot/probe.h
+softpc_expect_outward_rejection(src/emulator/snapshot/probe.h
     "#include <ibmpc-product/entry_interface.h>" emulator ibmpc-product)
-expect_outward_rejection(test/ibmpc-product/probe.c
+softpc_expect_outward_rejection(test/ibmpc-product/probe.c
     "#include <App-Utils\\ini_interface.h>" ibmpc-product app-utils)
-expect_outward_rejection(src/x86-debug/CMakeLists.txt
+softpc_expect_outward_rejection(src/x86-debug/CMakeLists.txt
     "target_link_libraries(probe PRIVATE \"app-utils\")" x86-debug app-utils)
-expect_outward_rejection(test/emulator/CMakeLists.txt
+softpc_expect_outward_rejection(test/emulator/CMakeLists.txt
     "target_link_libraries(probe PRIVATE x86-debug-product)" emulator x86-debug)
-expect_outward_rejection(test/emulator/CMakeLists.txt
+softpc_expect_outward_rejection(test/emulator/CMakeLists.txt
     "target_link_libraries(probe PRIVATE app-utils)" emulator app-utils)
 
-expect_outward_rejection(src/x86-debug/CMakeLists.txt
+softpc_expect_outward_rejection(src/x86-debug/CMakeLists.txt
     "target_link_libraries(probe PRIVATE ibmpc-product)" x86-debug ibmpc-product)
-expect_outward_rejection(src/lib/probe.h
+softpc_expect_outward_rejection(src/lib/probe.h
     "#include \"ibmpc-product/entry_interface.h\"" lib ibmpc-product)
-expect_outward_rejection(test/emulator/README.md
+softpc_expect_outward_rejection(test/emulator/README.md
     "See src/x86-debug for details." emulator x86-debug)
-expect_outward_rejection(src/x86-debug/CMakeLists.txt
-    "target_link_libraries(x86-debug-probe PRIVATE softpc-vm)" x86-debug app-softpc)
+softpc_expect_outward_rejection(src/x86-debug/CMakeLists.txt
+    "target_link_libraries(x86-debug-probe PRIVATE app-softpc-machine)" x86-debug app-softpc)
 
-expect_outward_rejection(src/lib/probe.h
+softpc_expect_outward_rejection(src/lib/probe.h
     "#include \"kvm/types/event_interface.h\"" lib kvm)
-expect_outward_rejection(test/kvm/CMakeLists.txt
+softpc_expect_outward_rejection(test/kvm/CMakeLists.txt
     "target_link_libraries(probe PRIVATE emulator-session)" kvm emulator)
-expect_outward_rejection(test/lib/ini/CMakeLists.txt
+softpc_expect_outward_rejection(test/lib/ini/CMakeLists.txt
     "target_link_libraries(probe PRIVATE emulator-snapshot)" lib emulator)
-expect_outward_rejection(src/app-softpc/product/config.c
+softpc_expect_outward_rejection(src/app-softpc/product/config.c
     "#include <app-utils/ini_interface.h>" app-softpc app-utils)
 
 foreach(script IN ITEMS register test_boundaries_selftest names_selftest verify_names)
-    expect_outward_rejection(test/lib/support/${script}.cmake
+    softpc_expect_outward_rejection(test/lib/support/${script}.cmake
         "target_link_libraries(probe PRIVATE emulator-machine)" lib emulator)
 endforeach()
 

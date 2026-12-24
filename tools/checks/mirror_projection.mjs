@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { selectedBodies } from '../mirror-projection.mjs';
+import { selectedBodies } from '../mirror_projection.mjs';
 
 const result = selectedBodies('head\n#ifdef A\nold excluded\n#else\nold live\n#endif\ntail\n',
     'head\r\n#ifdef A\r\n#error unsupported\r\n#else\r\n#line 7\r\nnew live\r\n#endif\r\ntail\r\n');

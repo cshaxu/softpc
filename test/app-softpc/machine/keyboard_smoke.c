@@ -7,7 +7,7 @@
 extern void host_key_down(int key);
 extern void host_key_up(int key);
 
-static void verify_scan_input(void)
+static void app_softpc_machine_test_verify_scan_input(void)
 {
     half_word status, value;
     unsigned released;
@@ -15,19 +15,19 @@ static void verify_scan_input(void)
        ROM has selected translated Scan-1 output; make/break must survive. */
     for (released = 0; released < 2; ++released) {
         unsigned char scan = (unsigned char)(0x1eu | (released << 7));
-        assert(softpc_platform_keyboard_scancode(scan));
+        assert(app_softpc_compat_platform_keyboard_scancode(scan));
         inb(0x64u, &status);
         assert((status & 1u) != 0u);
         inb(0x60u, &value);
         assert(value == scan);
     }
-    assert(!softpc_platform_keyboard_scancode(0x54u));
-    assert(!softpc_platform_keyboard_scancode(0xd4u));
+    assert(!app_softpc_compat_platform_keyboard_scancode(0x54u));
+    assert(!app_softpc_compat_platform_keyboard_scancode(0xd4u));
     inb(0x64u, &status);
     assert((status & 1u) == 0u);
 }
 
-static void keyboard_command(half_word value)
+static void app_softpc_machine_test_keyboard_command(half_word value)
 {
     half_word status, reply;
     outb(0x60u, value);
@@ -37,7 +37,7 @@ static void keyboard_command(half_word value)
     assert(reply == 0xfau);
 }
 
-static void verify_keyboard_translation(void)
+static void app_softpc_machine_test_verify_keyboard_translation(void)
 {
     softpc_device_keyboard_state saved, state;
     lib_u32 fingerprint = 2166136261u;
@@ -61,9 +61,9 @@ static void verify_keyboard_translation(void)
             state.fifo_count = 1;
             state.fifo[0] = 0x1cu; /* A: Set 2 -> Set 1 break 0x9e. */
             assert(softpc_device_snapshot_restore_keyboard(&state));
-            keyboard_expect(0x9eu);
+            app_softpc_machine_test_keyboard_expect(0x9eu);
         } else {
-            fingerprint = (fingerprint ^ keyboard_read()) * 16777619u;
+            fingerprint = (fingerprint ^ app_softpc_machine_test_keyboard_read()) * 16777619u;
         }
     }
     /* Fixed XP IBM-PC translation table, excluding the separately tested
@@ -72,7 +72,7 @@ static void verify_keyboard_translation(void)
     assert(softpc_device_snapshot_restore_keyboard(&saved));
 }
 
-static void verify_keyboard_pending_break(void)
+static void app_softpc_machine_test_verify_keyboard_pending_break(void)
 {
     static const int shift[] = { 0, 44, 57 };
     static const lib_u8 pending[][3] = {
@@ -118,21 +118,21 @@ static void verify_keyboard_pending_break(void)
 
     /* Set 2 still owes its Num Lock break after the guest selects Set 1. */
     host_key_down(83);
-    for (i = 0; i < 4; ++i) keyboard_read();
-    keyboard_command(0xf0u);
-    keyboard_command(1u);
+    for (i = 0; i < 4; ++i) app_softpc_machine_test_keyboard_read();
+    app_softpc_machine_test_keyboard_command(0xf0u);
+    app_softpc_machine_test_keyboard_command(1u);
     softpc_device_snapshot_capture_keyboard(&state);
     assert(state.scan_set == 1 && state.anomalous_size == 3);
     assert(softpc_device_snapshot_restore_keyboard(&saved));
     assert(softpc_device_snapshot_restore_keyboard(&state));
     lib_memory_set(&state, 0, sizeof(state));
     host_key_down(30);
-    keyboard_expect(0xe0u);
-    keyboard_expect(0xaau);
+    app_softpc_machine_test_keyboard_expect(0xe0u);
+    app_softpc_machine_test_keyboard_expect(0xaau);
     assert(softpc_device_snapshot_restore_keyboard(&saved));
 }
 
-static void verify_keyboard_sets(void)
+static void app_softpc_machine_test_verify_keyboard_sets(void)
 {
     static const struct { unsigned key; half_word make[3]; } added[] = {
         { 14, { 0x7d, 0x6a, 0x5d } }, { 56, { 0x73, 0x51, 0x51 } },
@@ -147,8 +147,8 @@ static void verify_keyboard_sets(void)
     outb(0x64u, 0x60u);
     outb(0x60u, 0x01u);
     for (set = 1; set <= 3; ++set) {
-        keyboard_command(0xf0u);
-        keyboard_command((half_word)set);
+        app_softpc_machine_test_keyboard_command(0xf0u);
+        app_softpc_machine_test_keyboard_command((half_word)set);
         lib_memory_set(&state, 0, sizeof(state));
         softpc_device_snapshot_capture_keyboard(&state);
         assert(state.scan_set == (int)set);
@@ -156,7 +156,7 @@ static void verify_keyboard_sets(void)
         lib_memory_set(&restored, 0, sizeof(restored));
         softpc_device_snapshot_capture_keyboard(&restored);
         assert(lib_memory_compare(&state, &restored, sizeof(state)) == 0);
-        keyboard_command(0xfau); /* Enable make/break for every set-3 key. */
+        app_softpc_machine_test_keyboard_command(0xfau); /* Enable make/break for every set-3 key. */
         for (item = 0; item < sizeof(added) / sizeof(added[0]); ++item) {
             half_word code = added[item].make[set - 1];
             host_key_down((int)added[item].key);
@@ -169,45 +169,45 @@ static void verify_keyboard_sets(void)
                 assert(state.key_down_count[14] == 0);
                 continue;
             }
-            keyboard_expect(code);
+            app_softpc_machine_test_keyboard_expect(code);
             host_key_up((int)added[item].key);
-            if (set != 1) keyboard_expect(0xf0u);
-            keyboard_expect(set == 1 ? (half_word)(code | 0x80u) : code);
+            if (set != 1) app_softpc_machine_test_keyboard_expect(0xf0u);
+            app_softpc_machine_test_keyboard_expect(set == 1 ? (half_word)(code | 0x80u) : code);
         }
     }
     for (item = 1; item < sizeof(added) / sizeof(added[0]); ++item)
     for (type = 1; type <= 3; ++type) {
         /* First put every key in type 4; the per-key command must alter
            exactly its own physical key. Reserved key 14 has no inverse. */
-        keyboard_command(0xfau);
-        keyboard_command((half_word)(0xfau + type));
-        keyboard_command(added[item].make[2]);
+        app_softpc_machine_test_keyboard_command(0xfau);
+        app_softpc_machine_test_keyboard_command((half_word)(0xfau + type));
+        app_softpc_machine_test_keyboard_command(added[item].make[2]);
         softpc_device_snapshot_capture_keyboard(&state);
         for (key = 1; key < 127; ++key)
             assert(state.set_3_key_state[key] ==
                 (key == added[item].key ? type : 4u));
     }
-    keyboard_command(0xf6u);
+    app_softpc_machine_test_keyboard_command(0xf6u);
     softpc_device_snapshot_capture_keyboard(&state);
     assert(state.waiting_for_next_code == 0);
     assert(state.keyboard_disabled == 0);
     assert(softpc_device_snapshot_restore_keyboard(&saved));
 }
 
-static int verify(softpc_machine *machine)
+static int app_softpc_machine_test_verify(app_softpc_machine *machine)
 {
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     /* Let ROM POST configure translation, Num Lock and scan set 2. */
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
-        0x7c00u) == SOFTPC_MACHINE_OK);
-    verify_scan_input();
-    verify_keyboard_pending_break();
-    verify_keyboard_sets();
-    verify_keyboard_translation();
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
+        0x7c00u) == APP_SOFTPC_MACHINE_OK);
+    app_softpc_machine_test_verify_scan_input();
+    app_softpc_machine_test_verify_keyboard_pending_break();
+    app_softpc_machine_test_verify_keyboard_sets();
+    app_softpc_machine_test_verify_keyboard_translation();
     return 0;
 }
 
 int main(void)
 {
-    return run_processor_probe("softpc-keyboard.img", 0, verify);
+    return app_softpc_machine_test_run_processor_probe("softpc-keyboard.img", 0, app_softpc_machine_test_verify);
 }

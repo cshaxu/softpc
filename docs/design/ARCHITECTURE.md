@@ -162,9 +162,9 @@ field fits. AH=08h, AH=15h and transfers share this geometry. The controller
 keeps physical CHS. Both access the same linear medium. The ROM files,
 partition metadata and the signed host offset limit are unchanged.
 
-All VM C sources belong to one `softpc-vm` OBJECT target. App and x86
+All VM C sources belong to one `app-softpc-machine` OBJECT target. App and x86
 integration tests link it; the exe's own sources are App and resources only.
-The recovered `softpc-machine` archive retains its CCPU/device/Compat OBJECT
+The recovered `app-softpc-runtime` archive retains its CCPU/device/Compat OBJECT
 composition. VM objects are explicit because the original CPU calls debug
 observers; no pair of mutually extracting static archives is introduced.
 
@@ -177,7 +177,7 @@ and their includes. Only profile-dependent sources compile twice. Both profiles 
 in x86 builds. Integration tests and the published EXE use SPC486 only.
 There is no runtime CPU-profile selector or second implementation.
 
-`vm_create` owns the process-single-machine resource admission, before machine
+`app_softpc_machine_vm_create` owns the process-single-machine resource admission, before machine
 or audio acquisition. A second live/concurrent creation fails without touching
 the first; failure releases admission and destruction releases it after cleanup.
 This restriction reflects original global CPU/device state, not a new machine

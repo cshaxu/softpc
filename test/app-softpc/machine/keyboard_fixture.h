@@ -1,5 +1,5 @@
-#ifndef SOFTPC_TEST_KEYBOARD_FIXTURE_H
-#define SOFTPC_TEST_KEYBOARD_FIXTURE_H
+#ifndef APP_SOFTPC_MACHINE_TEST_KEYBOARD_FIXTURE_H
+#define APP_SOFTPC_MACHINE_TEST_KEYBOARD_FIXTURE_H
 
 #include <assert.h>
 #include "insignia.h"
@@ -9,7 +9,7 @@
 
 extern void continue_output(void);
 
-static inline half_word keyboard_read(void)
+static inline half_word app_softpc_machine_test_keyboard_read(void)
 {
     half_word status, value;
     unsigned events;
@@ -26,9 +26,9 @@ static inline half_word keyboard_read(void)
     return value;
 }
 
-static inline void keyboard_expect(half_word expected)
+static inline void app_softpc_machine_test_keyboard_expect(half_word expected)
 {
-    assert(keyboard_read() == expected);
+    assert(app_softpc_machine_test_keyboard_read() == expected);
 }
 
 #endif

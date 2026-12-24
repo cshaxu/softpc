@@ -8,21 +8,21 @@
 #ifdef _WIN32
 #include <windows.h>
 
-static int runtime_input_wait_for_byte(softpc_machine *machine,
+static int integration_app_softpc_test_runtime_input_wait_for_byte(app_softpc_machine *machine,
     lib_u32 address, lib_u8 expected, lib_u64 deadline)
 {
     lib_u8 value = 0u;
 
     do {
-        if (softpc_machine_read_physical(machine, address, &value,
-                sizeof(value)) == SOFTPC_MACHINE_OK && value >= expected)
+        if (app_softpc_machine_read_physical(machine, address, &value,
+                sizeof(value)) == APP_SOFTPC_MACHINE_OK && value >= expected)
             return 1;
-        softpc_test_sleep_milliseconds(1u);
-    } while (softpc_test_clock_milliseconds() < deadline);
+        app_softpc_test_sleep_milliseconds(1u);
+    } while (app_softpc_test_clock_milliseconds() < deadline);
     return 0;
 }
 
-static int runtime_input_enqueue_key(emulator_machine *runtime, lib_u16 scan,
+static int integration_app_softpc_test_runtime_input_enqueue_key(emulator_machine *runtime, lib_u16 scan,
     lib_u32 key, lib_u8 pressed)
 {
     kvm_types_input_event event = { 0 };
@@ -55,9 +55,9 @@ int main(void)
     };
     lib_u8 sector[512] = { 0 };
     FILE *image = NULL;
-    softpc_machine_options options = { image_path, NULL };
-    softpc_machine *machine = NULL;
-    softpc_machine_fixture fixture = { 0 };
+    app_softpc_machine_options options = { image_path, NULL };
+    app_softpc_machine *machine = NULL;
+    integration_app_softpc_test_machine_fixture fixture = { 0 };
     emulator_machine *runtime;
     lib_u64 deadline;
     lib_u8 delivered = 0u;
@@ -74,23 +74,23 @@ int main(void)
 
     options.floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY;
     options.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_fixture_create(machine, &fixture));
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(integration_app_softpc_test_machine_fixture_create(machine, &fixture));
     runtime = fixture.machine;
     assert(emulator_machine_start(runtime));
-    assert(runtime_input_wait_for_byte(machine, 0x501u, 0x55u,
-        softpc_test_clock_milliseconds() + 5000u));
-    softpc_test_sleep_milliseconds(250u);
-    assert(softpc_machine_read_physical(machine, 0x500u, &delivered,
-        sizeof(delivered)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_read_physical(machine, 0x502u, &stale_input,
-        sizeof(stale_input)) == SOFTPC_MACHINE_OK);
+    assert(integration_app_softpc_test_runtime_input_wait_for_byte(machine, 0x501u, 0x55u,
+        app_softpc_test_clock_milliseconds() + 5000u));
+    app_softpc_test_sleep_milliseconds(250u);
+    assert(app_softpc_machine_read_physical(machine, 0x500u, &delivered,
+        sizeof(delivered)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_read_physical(machine, 0x502u, &stale_input,
+        sizeof(stale_input)) == APP_SOFTPC_MACHINE_OK);
     assert(stale_input == 0u);
 
-    assert(runtime_input_enqueue_key(runtime, 0x1du, LIB_KEY_CONTROL, 1u));
-    assert(runtime_input_enqueue_key(runtime, 0x1du, LIB_KEY_CONTROL, 0u));
-    deadline = softpc_test_clock_milliseconds() + 1000u;
-    assert(runtime_input_wait_for_byte(machine, 0x502u, 0x01u, deadline));
+    assert(integration_app_softpc_test_runtime_input_enqueue_key(runtime, 0x1du, LIB_KEY_CONTROL, 1u));
+    assert(integration_app_softpc_test_runtime_input_enqueue_key(runtime, 0x1du, LIB_KEY_CONTROL, 0u));
+    deadline = app_softpc_test_clock_milliseconds() + 1000u;
+    assert(integration_app_softpc_test_runtime_input_wait_for_byte(machine, 0x502u, 0x01u, deadline));
     assert(emulator_machine_state_get(runtime) == EMULATOR_MACHINE_RUNNING);
 
     /* Paused is a monitor/control state, not a second guest-input mode.  A
@@ -99,30 +99,30 @@ int main(void)
        must remain clear. Unlike a total IRQ count, ordinary boot-controller
        records cannot make this assertion flaky. */
     assert(emulator_machine_pause(runtime));
-    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 1u));
-    assert(!runtime_input_enqueue_key(runtime, 0x1du, LIB_KEY_CONTROL, 0u));
+    assert(integration_app_softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 1u));
+    assert(!integration_app_softpc_test_runtime_input_enqueue_key(runtime, 0x1du, LIB_KEY_CONTROL, 0u));
     assert(emulator_machine_stop(runtime));
-    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 1u));
+    assert(integration_app_softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 1u));
     /* Guest RAM survives a reset. Clear the boot marker while stopped, so
        the next wait proves that the next cold run reached this boot sector
        rather than observing the prior run's retained 55h. */
     delivered = 0u;
-    assert(softpc_machine_write_physical(machine, 0x501u, &delivered,
-        sizeof(delivered)) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_write_physical(machine, 0x502u, &stale_input,
-        sizeof(stale_input)) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(machine, 0x501u, &delivered,
+        sizeof(delivered)) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_write_physical(machine, 0x502u, &stale_input,
+        sizeof(stale_input)) == APP_SOFTPC_MACHINE_OK);
     assert(emulator_machine_start(runtime));
-    assert(runtime_input_wait_for_byte(machine, 0x501u, 0x55u,
-        softpc_test_clock_milliseconds() + 5000u));
-    softpc_test_sleep_milliseconds(250u);
-    assert(softpc_machine_read_physical(machine, 0x502u, &stale_input,
-        sizeof(stale_input)) == SOFTPC_MACHINE_OK);
+    assert(integration_app_softpc_test_runtime_input_wait_for_byte(machine, 0x501u, 0x55u,
+        app_softpc_test_clock_milliseconds() + 5000u));
+    app_softpc_test_sleep_milliseconds(250u);
+    assert(app_softpc_machine_read_physical(machine, 0x502u, &stale_input,
+        sizeof(stale_input)) == APP_SOFTPC_MACHINE_OK);
     assert(stale_input == 0u);
 
     assert(emulator_machine_stop(runtime));
-    softpc_machine_fixture_destroy(&fixture);
-    softpc_machine_destroy(machine);
-    assert(softpc_test_remove_image(image_path));
+    integration_app_softpc_test_machine_fixture_destroy(&fixture);
+    app_softpc_machine_destroy(machine);
+    assert(app_softpc_test_remove_image(image_path));
     return 0;
 }
 #else

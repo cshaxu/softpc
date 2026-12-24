@@ -32,18 +32,18 @@ extern ULONG BeepLastDuration;
 const lib_u32 lib_audio_pcm_test_probe_rate = 48000u;
 const lib_u32 lib_audio_pcm_test_probe_gain_rate = 11025u;
 const lib_u32 lib_audio_pcm_test_probe_wait_ms = 20u; /* Pace the worker like a 1024-frame WaveOut block. */
-static volatile LONG audio_probe_phase;
-typedef struct tone_probe {
+static volatile LONG app_softpc_machine_test_audio_probe_phase;
+typedef struct app_softpc_machine_test_tone_probe {
     volatile LONG frames;
     lib_bool positive, negative;
-} tone_probe;
+} app_softpc_machine_test_tone_probe;
 
-static tone_probe tones[2];
+static app_softpc_machine_test_tone_probe app_softpc_machine_test_tones[2];
 static struct {
     volatile LONG delivery, frames;
-} programs[2];
-static volatile LONG audio_probe_program_fast_frames;
-static volatile LONG audio_probe_sb_frames;
+} app_softpc_machine_test_programs[2];
+static volatile LONG app_softpc_machine_test_audio_probe_program_fast_frames;
+static volatile LONG app_softpc_machine_test_audio_probe_sb_frames;
 
 void lib_audio_pcm_test_probe_samples(lib_u32 audio_probe_rate, const lib_i16 *samples, lib_u32 frame_count)
 {
@@ -53,9 +53,9 @@ void lib_audio_pcm_test_probe_samples(lib_u32 audio_probe_rate, const lib_i16 *s
 
     for (index = 0u; index < frame_count; ++index)
         if (samples[index] != 0) non_silent = LIB_TRUE;
-    phase = InterlockedCompareExchange(&audio_probe_phase, 0, 0);
+    phase = InterlockedCompareExchange(&app_softpc_machine_test_audio_probe_phase, 0, 0);
     if (non_silent != LIB_FALSE && (phase == 1 || phase == 2)) {
-        tone_probe *tone = &tones[phase - 1];
+        app_softpc_machine_test_tone_probe *tone = &app_softpc_machine_test_tones[phase - 1];
         LONG remaining = 512 - InterlockedCompareExchange(&tone->frames, 0, 0);
         lib_u32 count = frame_count < (lib_u32)remaining ? frame_count : (lib_u32)remaining;
         /* Compare a fixed sample prefix, independent of worker dequeue batches. */
@@ -69,31 +69,31 @@ void lib_audio_pcm_test_probe_samples(lib_u32 audio_probe_rate, const lib_i16 *s
     if (non_silent && (phase == 3 || phase == 4)) {
         unsigned run = phase - 3;
         /* Compare three blocks per run, ignoring output during reset. */
-        if (InterlockedCompareExchange(&programs[run].delivery, 0, 0) < 3)
-            (void)InterlockedAdd(&programs[run].frames, (LONG)frame_count);
-        (void)InterlockedIncrement(&programs[run].delivery);
+        if (InterlockedCompareExchange(&app_softpc_machine_test_programs[run].delivery, 0, 0) < 3)
+            (void)InterlockedAdd(&app_softpc_machine_test_programs[run].frames, (LONG)frame_count);
+        (void)InterlockedIncrement(&app_softpc_machine_test_programs[run].delivery);
     }
     if (non_silent != LIB_FALSE && phase == 5)
-        (void)InterlockedAdd(&audio_probe_program_fast_frames, (LONG)frame_count);
+        (void)InterlockedAdd(&app_softpc_machine_test_audio_probe_program_fast_frames, (LONG)frame_count);
     if (phase == 6) {
-        LONG offset = InterlockedCompareExchange(&audio_probe_sb_frames, 0, 0);
+        LONG offset = InterlockedCompareExchange(&app_softpc_machine_test_audio_probe_sb_frames, 0, 0);
         assert(audio_probe_rate == 11025u && offset + frame_count <= 64u);
         for (index = 0u; index != frame_count; ++index)
             assert(samples[index] == ((lib_i32)(offset + index) * 4 - 128) * 256);
-        (void)InterlockedAdd(&audio_probe_sb_frames, (LONG)frame_count);
+        (void)InterlockedAdd(&app_softpc_machine_test_audio_probe_sb_frames, (LONG)frame_count);
     }
 }
 
-static void audio_probe_wait_for_count(volatile LONG *delivered, LONG required)
+static void app_softpc_machine_test_audio_probe_wait_for_count(volatile LONG *delivered, LONG required)
 {
-    lib_u64 deadline = softpc_test_clock_milliseconds() + 2000u;
+    lib_u64 deadline = app_softpc_test_clock_milliseconds() + 2000u;
     while (InterlockedCompareExchange(delivered, 0, 0) < required &&
-        softpc_test_clock_milliseconds() < deadline)
-        softpc_test_sleep_milliseconds(1u);
+        app_softpc_test_clock_milliseconds() < deadline)
+        app_softpc_test_sleep_milliseconds(1u);
     assert(InterlockedCompareExchange(delivered, 0, 0) >= required);
 }
 
-static void audio_probe_run_audio_com(void)
+static void app_softpc_machine_test_audio_probe_run_audio_com(void)
 {
     outb(TIMER_MODE_REG, 0xb6u);
     outb(TIMER2_REG, 0x98u);
@@ -101,39 +101,39 @@ static void audio_probe_run_audio_com(void)
     outb(PPI_GENERAL, 0x03u);
 }
 
-static void audio_probe_sb_blocks(softpc_machine *machine)
+static void app_softpc_machine_test_audio_probe_sb_blocks(app_softpc_machine *machine)
 {
     unsigned iteration, i;
     /* Real ports -> DSP -> Compat -> Lib worker, without an explicit flush or
        a later producer burst to make the first short block reach the host. */
     for (iteration = 0; iteration != 2; ++iteration) {
         lib_u64 deadline;
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
         for (i = 0; i != 64; ++i) {
             lib_u8 value = (lib_u8)(i * 4);
-            assert(softpc_machine_write_physical(machine, 0x21000 + i,
-                &value, 1) == SOFTPC_MACHINE_OK);
+            assert(app_softpc_machine_write_physical(machine, 0x21000 + i,
+                &value, 1) == APP_SOFTPC_MACHINE_OK);
         }
-        InterlockedExchange(&audio_probe_sb_frames, 0);
-        InterlockedExchange(&audio_probe_phase, 6);
+        InterlockedExchange(&app_softpc_machine_test_audio_probe_sb_frames, 0);
+        InterlockedExchange(&app_softpc_machine_test_audio_probe_phase, 6);
         outb(0x0c, 0); outb(2, 0); outb(2, 0x10);
         outb(3, 63); outb(3, 0); outb(0x83, 2);
         outb(0x0b, 0x49); outb(0x0a, 1);
         outb(0x22c, 0x14); outb(0x22c, 63); outb(0x22c, 0);
-        deadline = softpc_test_clock_milliseconds() + 2000u;
-        while (InterlockedCompareExchange(&audio_probe_sb_frames, 0, 0) < 64 &&
-            softpc_test_clock_milliseconds() < deadline)
-            softpc_test_sleep_milliseconds(1u);
-        assert(InterlockedCompareExchange(&audio_probe_sb_frames, 0, 0) == 64);
+        deadline = app_softpc_test_clock_milliseconds() + 2000u;
+        while (InterlockedCompareExchange(&app_softpc_machine_test_audio_probe_sb_frames, 0, 0) < 64 &&
+            app_softpc_test_clock_milliseconds() < deadline)
+            app_softpc_test_sleep_milliseconds(1u);
+        assert(InterlockedCompareExchange(&app_softpc_machine_test_audio_probe_sb_frames, 0, 0) == 64);
         dispatch_q_event();
     }
 }
 
 /* Enable speaker data first, then run the AUDIO.COM timer/gate sequence.
    A separate gate-only transition must start the continuous tone. */
-static void audio_probe_execute_audio_com(softpc_machine *machine)
+static void app_softpc_machine_test_audio_probe_execute_audio_com(app_softpc_machine *machine)
 {
-    assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c17u) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c17u) == APP_SOFTPC_MACHINE_OK);
     assert(PpiState != FALSE);
 }
 
@@ -142,7 +142,7 @@ static void audio_probe_execute_audio_com(softpc_machine *machine)
 extern void host_timer2_waveform(int delay, ULONG loclocks, ULONG hiclocks,
     int lohi, int repeat);
 
-static void make_boot_disk(const char *path)
+static void app_softpc_machine_test_make_boot_disk(const char *path)
 {
     static const unsigned char program[] = {
         0xb0u,0x02u,0xe6u,0x61u,0xb0u,0xb6u,0xe6u,0x43u,0xb8u,0x98u,0x0au,0xe6u,
@@ -151,11 +151,11 @@ static void make_boot_disk(const char *path)
     };
     unsigned char sector[512] = { 0 };
     lib_memory_copy(sector, program, sizeof(program));
-    softpc_test_write_floppy(path, sector);
+    app_softpc_test_write_floppy(path, sector);
 }
 
 
-static void ppi_snapshot_matrix(void)
+static void app_softpc_machine_test_ppi_snapshot_matrix(void)
 {
     unsigned mode, value, other;
     softpc_device_pit_state saved_pit;
@@ -193,7 +193,7 @@ static void ppi_snapshot_matrix(void)
     outb(PPI_GENERAL, 0);
 }
 
-static void verify_delivery(softpc_machine *machine)
+static void app_softpc_machine_test_verify_delivery(app_softpc_machine *machine)
 {
     softpc_device_pit_state pit;
     softpc_device_snapshot_capture_pit(&pit);
@@ -201,31 +201,31 @@ static void verify_delivery(softpc_machine *machine)
     /* Both executions are the actual DOS fixture program, not direct calls
        to the presentation boundary. */
     for (unsigned run = 0; run < 2; ++run) {
-        InterlockedExchange(&audio_probe_phase, 3 + run);
-        audio_probe_execute_audio_com(machine);
-        audio_probe_wait_for_count(&programs[run].delivery, 3);
-        assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+        InterlockedExchange(&app_softpc_machine_test_audio_probe_phase, 3 + run);
+        app_softpc_machine_test_audio_probe_execute_audio_com(machine);
+        app_softpc_machine_test_audio_probe_wait_for_count(&app_softpc_machine_test_programs[run].delivery, 3);
+        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     }
-    assert(InterlockedCompareExchange(&programs[0].frames, 0, 0) * 4 >=
-        InterlockedCompareExchange(&programs[1].frames, 0, 0) * 3);
-    assert(InterlockedCompareExchange(&programs[1].frames, 0, 0) * 4 >=
-        InterlockedCompareExchange(&programs[0].frames, 0, 0) * 3);
+    assert(InterlockedCompareExchange(&app_softpc_machine_test_programs[0].frames, 0, 0) * 4 >=
+        InterlockedCompareExchange(&app_softpc_machine_test_programs[1].frames, 0, 0) * 3);
+    assert(InterlockedCompareExchange(&app_softpc_machine_test_programs[1].frames, 0, 0) * 4 >=
+        InterlockedCompareExchange(&app_softpc_machine_test_programs[0].frames, 0, 0) * 3);
 
     /* Continuous guest execution to the breakpoint requires no host yield.
        The existing Audio producer must then sustain the programmed tone. */
-    InterlockedExchange(&audio_probe_phase, 5);
-    audio_probe_execute_audio_com(machine);
-    softpc_test_sleep_milliseconds(250u);
-    assert(InterlockedCompareExchange(&audio_probe_program_fast_frames, 0, 0) >= 2048);
+    InterlockedExchange(&app_softpc_machine_test_audio_probe_phase, 5);
+    app_softpc_machine_test_audio_probe_execute_audio_com(machine);
+    app_softpc_test_sleep_milliseconds(250u);
+    assert(InterlockedCompareExchange(&app_softpc_machine_test_audio_probe_program_fast_frames, 0, 0) >= 2048);
 #endif
 
     /* These are AUDIO.COM's PIT writes: channel 2, square wave, divisor
        0x0a98. The later PPI write is therefore its first guest-visible gate
        transition, not a test-only direct host callback. */
 #ifdef _WIN32
-    InterlockedExchange(&audio_probe_phase, 1);
-    audio_probe_run_audio_com();
-    audio_probe_wait_for_count(&tones[0].frames, 512);
+    InterlockedExchange(&app_softpc_machine_test_audio_probe_phase, 1);
+    app_softpc_machine_test_audio_probe_run_audio_com();
+    app_softpc_machine_test_audio_probe_wait_for_count(&app_softpc_machine_test_tones[0].frames, 512);
 #else
     outb(TIMER_MODE_REG, 0xb6u);
     outb(TIMER2_REG, 0x98u);
@@ -259,59 +259,59 @@ static void verify_delivery(softpc_machine *machine)
     /* A second guest invocation must reach the same Lib delivery boundary.
        Repeat the full original port sequence rather than calling the Compat
        sink directly. */
-    InterlockedExchange(&audio_probe_phase, 2);
-    audio_probe_run_audio_com();
-    audio_probe_wait_for_count(&tones[1].frames, 512);
+    InterlockedExchange(&app_softpc_machine_test_audio_probe_phase, 2);
+    app_softpc_machine_test_audio_probe_run_audio_com();
+    app_softpc_machine_test_audio_probe_wait_for_count(&app_softpc_machine_test_tones[1].frames, 512);
     outb(PPI_GENERAL, 0x00u);
     assert(PpiState == FALSE);
     assert(T2State == FALSE);
     assert(BeepLastFreq == 0u);
     assert(BeepLastDuration == 0u);
-    assert(InterlockedCompareExchange(&tones[0].frames, 0, 0) == 512);
-    assert(InterlockedCompareExchange(&tones[1].frames, 0, 0) == 512);
-    assert(tones[0].positive != LIB_FALSE && tones[0].negative != LIB_FALSE);
-    assert(tones[1].positive != LIB_FALSE && tones[1].negative != LIB_FALSE);
+    assert(InterlockedCompareExchange(&app_softpc_machine_test_tones[0].frames, 0, 0) == 512);
+    assert(InterlockedCompareExchange(&app_softpc_machine_test_tones[1].frames, 0, 0) == 512);
+    assert(app_softpc_machine_test_tones[0].positive != LIB_FALSE && app_softpc_machine_test_tones[0].negative != LIB_FALSE);
+    assert(app_softpc_machine_test_tones[1].positive != LIB_FALSE && app_softpc_machine_test_tones[1].negative != LIB_FALSE);
 #endif
 }
 
 int main(int argc, char **argv)
 {
     const char *path = "softpc-sound-smoke.img";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
+    app_softpc_machine_options options = { path, NULL };
+    app_softpc_machine *machine = NULL;
     softpc_device_ppi_state ppi;
     int delivery;
 
     assert(argc == 2);
     delivery = lib_text_compare(argv[1], "delivery") == 0;
     assert(delivery || lib_text_compare(argv[1], "ppi") == 0);
-    make_boot_disk(path);
+    app_softpc_machine_test_make_boot_disk(path);
     /* The production VM starts Compat's host-audio sink around the recovered
        machine.  This direct machine smoke must do the same before it can
        observe the real PPI -> Compat -> Lib handoff. */
-    assert(softpc_platform_audio_start() == LIB_STATUS_OK);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_compat_platform_audio_start() == LIB_STATUS_OK);
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     softpc_device_snapshot_capture_ppi(&ppi);
     assert(ppi.register_value == 0u);
 
     if (delivery)
-        verify_delivery(machine);
+        app_softpc_machine_test_verify_delivery(machine);
     else
-        ppi_snapshot_matrix();
+        app_softpc_machine_test_ppi_snapshot_matrix();
 
     /* Original reset.c clears the same Timer-2/PPI path. A standalone audio
        worker must therefore have no tone or guest state to retain across a
        cold reset. */
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     assert(BeepLastFreq == 0u);
     assert(BeepLastDuration == 0u);
 
-    assert(softpc_platform_audio_shutdown() == LIB_STATUS_OK);
+    assert(app_softpc_compat_platform_audio_shutdown() == LIB_STATUS_OK);
 #ifdef _WIN32
-    if (delivery) audio_probe_sb_blocks(machine);
+    if (delivery) app_softpc_machine_test_audio_probe_sb_blocks(machine);
 #endif
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_remove_image(path));
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }

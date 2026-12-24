@@ -1,10 +1,10 @@
-#ifndef SOFTPC_PRODUCT_COMPOSED_UI_H
-#define SOFTPC_PRODUCT_COMPOSED_UI_H
+#ifndef APP_SOFTPC_PRODUCT_COMPOSED_UI_H
+#define APP_SOFTPC_PRODUCT_COMPOSED_UI_H
 
 #include "app-softpc/product/config_interface.h"
 #include "ibmpc-product/ui_interface.h"
 
-static inline ibmpc_product_ui_options softpc_product_compose_ui(const app_startup_config *config)
+static inline ibmpc_product_ui_options app_softpc_product_compose_ui(const app_softpc_product_startup_config *config)
 {
     return (ibmpc_product_ui_options){
         .console_control = config->console_control,

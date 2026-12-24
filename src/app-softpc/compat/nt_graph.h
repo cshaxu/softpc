@@ -1,5 +1,5 @@
-#ifndef SOFTPC_COMPAT_NT_GRAPH_H
-#define SOFTPC_COMPAT_NT_GRAPH_H
+#ifndef APP_SOFTPC_COMPAT_NT_GRAPH_H
+#define APP_SOFTPC_COMPAT_NT_GRAPH_H
 
 #include "../softpc.new/host/inc/nt_graph.h"
 

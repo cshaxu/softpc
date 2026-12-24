@@ -15,14 +15,14 @@ BYTE Blue[] = { 0, 128, 0, 128, 0, 128, 0, 192, 128, 255, 0, 255,
     0, 255, 0, 255 };
 BOOL ConsoleInitialised = TRUE;
 BOOL ConsoleNoUpdates = FALSE;
-static LONG softpc_compat_cursor_column;
-static LONG softpc_compat_cursor_row;
-static DWORD softpc_compat_cursor_size = 20u;
-static int softpc_compat_cursor_position_valid;
-static int softpc_compat_cursor_visible = 1;
+static LONG app_softpc_compat_cursor_column;
+static LONG app_softpc_compat_cursor_row;
+static DWORD app_softpc_compat_cursor_size = 20u;
+static int app_softpc_compat_cursor_position_valid;
+static int app_softpc_compat_cursor_visible = 1;
 /* Logical Console dimensions may change before the painter is rebound. */
-static COORD softpc_compat_console_size = { 80, 25 };
-static SMALL_RECT softpc_compat_console_window = { 0, 0, 79, 24 };
+static COORD app_softpc_compat_console_size = { 80, 25 };
+static SMALL_RECT app_softpc_compat_console_window = { 0, 0, 79, 24 };
 
 BOOL CreateDisplayPalette(void)
 {
@@ -49,61 +49,61 @@ void DelayMouseEvents(ULONG count)
     UNUSED(count);
 }
 
-HANDLE softpc_compat_create_graphics_buffer(
+HANDLE app_softpc_compat_create_graphics_buffer(
     PCONSOLE_GRAPHICS_BUFFER_INFO info)
 {
     if (info == NULL ||
-        !softpc_standalone_dib_bind(info->lpBitMapInfo))
+        !app_softpc_compat_standalone_dib_bind(info->lpBitMapInfo))
         return INVALID_HANDLE_VALUE;
     info->lpBitMap = sc.ConsoleBufInfo.lpBitMap;
     return (HANDLE)(UINT_PTR)1;
 }
 
-BOOL softpc_compat_set_console_palette(HANDLE output, HPALETTE palette,
+BOOL app_softpc_compat_set_console_palette(HANDLE output, HPALETTE palette,
     UINT usage)
 {
     UNUSED(output); UNUSED(palette); UNUSED(usage);
     return TRUE;
 }
 
-BOOL softpc_compat_set_console_active_buffer(HANDLE output)
+BOOL app_softpc_compat_set_console_active_buffer(HANDLE output)
 {
     UNUSED(output);
     return TRUE;
 }
 
-BOOL softpc_compat_close_handle(HANDLE object)
+BOOL app_softpc_compat_close_handle(HANDLE object)
 {
     UNUSED(object);
     return TRUE;
 }
 
-UINT softpc_compat_set_palette_entries(HPALETTE palette, UINT start,
+UINT app_softpc_compat_set_palette_entries(HPALETTE palette, UINT start,
     UINT count, const PALETTEENTRY *entries)
 {
     UNUSED(palette);
     if (entries == NULL || start != 0 || count > 256u) return 0;
-    softpc_standalone_dib_set_palette_entries(entries, (int)count);
+    app_softpc_compat_standalone_dib_set_palette_entries(entries, (int)count);
     return count;
 }
 
-BOOL softpc_compat_get_console_buffer_info(HANDLE output,
+BOOL app_softpc_compat_get_console_buffer_info(HANDLE output,
     PCONSOLE_SCREEN_BUFFER_INFO info)
 {
     UNUSED(output);
     if (info == NULL) return FALSE;
     lib_memory_set(info, 0, sizeof(*info));
-    info->dwSize = softpc_compat_console_size;
-    info->dwMaximumWindowSize = softpc_compat_console_size;
-    info->srWindow = softpc_compat_console_window;
-    if (softpc_compat_cursor_position_valid) {
-        info->dwCursorPosition.X = (SHORT)softpc_compat_cursor_column;
-        info->dwCursorPosition.Y = (SHORT)softpc_compat_cursor_row;
+    info->dwSize = app_softpc_compat_console_size;
+    info->dwMaximumWindowSize = app_softpc_compat_console_size;
+    info->srWindow = app_softpc_compat_console_window;
+    if (app_softpc_compat_cursor_position_valid) {
+        info->dwCursorPosition.X = (SHORT)app_softpc_compat_cursor_column;
+        info->dwCursorPosition.Y = (SHORT)app_softpc_compat_cursor_row;
     }
     return TRUE;
 }
 
-BOOL softpc_compat_set_console_window_info(HANDLE output, BOOL absolute,
+BOOL app_softpc_compat_set_console_window_info(HANDLE output, BOOL absolute,
     const SMALL_RECT *window)
 {
     SMALL_RECT next;
@@ -112,37 +112,37 @@ BOOL softpc_compat_set_console_window_info(HANDLE output, BOOL absolute,
     if (window == NULL) return FALSE;
     next = *window;
     if (!absolute) {
-        next.Left = (SHORT)(next.Left + softpc_compat_console_window.Left);
-        next.Right = (SHORT)(next.Right + softpc_compat_console_window.Right);
-        next.Top = (SHORT)(next.Top + softpc_compat_console_window.Top);
-        next.Bottom = (SHORT)(next.Bottom + softpc_compat_console_window.Bottom);
+        next.Left = (SHORT)(next.Left + app_softpc_compat_console_window.Left);
+        next.Right = (SHORT)(next.Right + app_softpc_compat_console_window.Right);
+        next.Top = (SHORT)(next.Top + app_softpc_compat_console_window.Top);
+        next.Bottom = (SHORT)(next.Bottom + app_softpc_compat_console_window.Bottom);
     }
     if (next.Left < 0 || next.Top < 0 || next.Right < next.Left ||
-        next.Bottom < next.Top || next.Right >= softpc_compat_console_size.X ||
-        next.Bottom >= softpc_compat_console_size.Y) return FALSE;
-    softpc_compat_console_window = next;
+        next.Bottom < next.Top || next.Right >= app_softpc_compat_console_size.X ||
+        next.Bottom >= app_softpc_compat_console_size.Y) return FALSE;
+    app_softpc_compat_console_window = next;
     return TRUE;
 }
 
-BOOL softpc_compat_set_console_buffer_size(HANDLE output, COORD size)
+BOOL app_softpc_compat_set_console_buffer_size(HANDLE output, COORD size)
 {
     UNUSED(output);
     if (size.X <= 0 || size.Y <= 0) return FALSE;
     if (!softpc_standalone_text_prepare((unsigned long)size.X, (unsigned long)size.Y))
         return FALSE;
-    softpc_compat_console_size = size;
-    if (softpc_compat_console_window.Right >= size.X)
-        softpc_compat_console_window.Right = (SHORT)(size.X - 1);
-    if (softpc_compat_console_window.Bottom >= size.Y)
-        softpc_compat_console_window.Bottom = (SHORT)(size.Y - 1);
-    if (softpc_compat_console_window.Left > softpc_compat_console_window.Right)
-        softpc_compat_console_window.Left = 0;
-    if (softpc_compat_console_window.Top > softpc_compat_console_window.Bottom)
-        softpc_compat_console_window.Top = 0;
+    app_softpc_compat_console_size = size;
+    if (app_softpc_compat_console_window.Right >= size.X)
+        app_softpc_compat_console_window.Right = (SHORT)(size.X - 1);
+    if (app_softpc_compat_console_window.Bottom >= size.Y)
+        app_softpc_compat_console_window.Bottom = (SHORT)(size.Y - 1);
+    if (app_softpc_compat_console_window.Left > app_softpc_compat_console_window.Right)
+        app_softpc_compat_console_window.Left = 0;
+    if (app_softpc_compat_console_window.Top > app_softpc_compat_console_window.Bottom)
+        app_softpc_compat_console_window.Top = 0;
     return TRUE;
 }
 
-static BOOL softpc_compat_fill_console_cell(HANDLE output, unsigned char value,
+static BOOL app_softpc_compat_fill_console_cell(HANDLE output, unsigned char value,
     DWORD count, COORD coordinate, LPDWORD written, int attribute)
 {
     unsigned long columns;
@@ -152,34 +152,34 @@ static BOOL softpc_compat_fill_console_cell(HANDLE output, unsigned char value,
 
     UNUSED(output);
     if (written != NULL) *written = 0u;
-    if ((unsigned)coordinate.X >= (unsigned)softpc_compat_console_size.X ||
-        (unsigned)coordinate.Y >= (unsigned)softpc_compat_console_size.Y) return FALSE;
-    columns = (unsigned long)softpc_compat_console_size.X;
-    rows = (unsigned long)softpc_compat_console_size.Y;
+    if ((unsigned)coordinate.X >= (unsigned)app_softpc_compat_console_size.X ||
+        (unsigned)coordinate.Y >= (unsigned)app_softpc_compat_console_size.Y) return FALSE;
+    columns = (unsigned long)app_softpc_compat_console_size.X;
+    rows = (unsigned long)app_softpc_compat_console_size.Y;
     start = (unsigned long)coordinate.Y * columns + (unsigned long)coordinate.X;
     actual = (unsigned long)count;
     if (actual > columns * rows - start) actual = columns * rows - start;
-    if (!softpc_standalone_text_surface_fill(coordinate.X, coordinate.Y,
+    if (!app_softpc_compat_standalone_text_surface_fill(coordinate.X, coordinate.Y,
             columns, actual, attribute, value)) return FALSE;
     if (written != NULL) *written = (DWORD)actual;
     return TRUE;
 }
 
-BOOL softpc_compat_fill_console_character(HANDLE output, CHAR value,
+BOOL app_softpc_compat_fill_console_character(HANDLE output, CHAR value,
     DWORD count, COORD coordinate, LPDWORD written)
 {
-    return softpc_compat_fill_console_cell(output, (unsigned char)value, count,
+    return app_softpc_compat_fill_console_cell(output, (unsigned char)value, count,
         coordinate, written, 0);
 }
 
-BOOL softpc_compat_fill_console_attribute(HANDLE output, WORD value,
+BOOL app_softpc_compat_fill_console_attribute(HANDLE output, WORD value,
     DWORD count, COORD coordinate, LPDWORD written)
 {
-    return softpc_compat_fill_console_cell(output, (unsigned char)value, count,
+    return app_softpc_compat_fill_console_cell(output, (unsigned char)value, count,
         coordinate, written, 1);
 }
 
-BOOL softpc_compat_scroll_console_buffer(HANDLE output,
+BOOL app_softpc_compat_scroll_console_buffer(HANDLE output,
     const SMALL_RECT *scroll, const SMALL_RECT *clip, COORD destination,
     const CHAR_INFO *fill)
 {
@@ -188,40 +188,40 @@ BOOL softpc_compat_scroll_console_buffer(HANDLE output,
     return TRUE;
 }
 
-BOOL softpc_compat_set_console_cursor_position(HANDLE output, COORD position)
+BOOL app_softpc_compat_set_console_cursor_position(HANDLE output, COORD position)
 {
     UNUSED(output);
-    if (!softpc_compat_cursor_position_valid ||
-        softpc_compat_cursor_column != position.X || softpc_compat_cursor_row != position.Y)
-        softpc_standalone_text_damage();
-    softpc_compat_cursor_column = position.X;
-    softpc_compat_cursor_row = position.Y;
-    softpc_compat_cursor_position_valid = 1;
+    if (!app_softpc_compat_cursor_position_valid ||
+        app_softpc_compat_cursor_column != position.X || app_softpc_compat_cursor_row != position.Y)
+        app_softpc_compat_standalone_text_damage();
+    app_softpc_compat_cursor_column = position.X;
+    app_softpc_compat_cursor_row = position.Y;
+    app_softpc_compat_cursor_position_valid = 1;
     return TRUE;
 }
 
-BOOL softpc_compat_set_console_cursor_info(HANDLE output,
+BOOL app_softpc_compat_set_console_cursor_info(HANDLE output,
     const CONSOLE_CURSOR_INFO *cursor)
 {
     UNUSED(output);
     if (cursor != NULL) {
-        if (softpc_compat_cursor_size != cursor->dwSize ||
-            softpc_compat_cursor_visible != (cursor->bVisible != FALSE))
-            softpc_standalone_text_damage();
-        softpc_compat_cursor_size = cursor->dwSize;
-        softpc_compat_cursor_visible = cursor->bVisible != FALSE;
+        if (app_softpc_compat_cursor_size != cursor->dwSize ||
+            app_softpc_compat_cursor_visible != (cursor->bVisible != FALSE))
+            app_softpc_compat_standalone_text_damage();
+        app_softpc_compat_cursor_size = cursor->dwSize;
+        app_softpc_compat_cursor_visible = cursor->bVisible != FALSE;
     }
     return TRUE;
 }
 
-BOOL softpc_compat_get_current_console_font(HANDLE output, BOOL maximum,
+BOOL app_softpc_compat_get_current_console_font(HANDLE output, BOOL maximum,
     PCONSOLE_FONT_INFO font)
 {
     UNUSED(output); UNUSED(maximum); UNUSED(font);
     return FALSE;
 }
 
-COORD softpc_compat_get_console_font_size(HANDLE output, DWORD font)
+COORD app_softpc_compat_get_console_font_size(HANDLE output, DWORD font)
 {
     COORD size;
     UNUSED(output); UNUSED(font);
@@ -229,7 +229,7 @@ COORD softpc_compat_get_console_font_size(HANDLE output, DWORD font)
     return size;
 }
 
-BOOL softpc_compat_write_console(HANDLE output, const void *buffer,
+BOOL app_softpc_compat_write_console(HANDLE output, const void *buffer,
     DWORD count, LPDWORD written, void *reserved)
 {
     UNUSED(output); UNUSED(buffer); UNUSED(reserved);

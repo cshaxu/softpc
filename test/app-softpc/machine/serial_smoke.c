@@ -15,9 +15,9 @@
 #include "ios.h"
 
 enum {
-    SOFTPC_RS232_TX_RX = 0,
-    SOFTPC_RS232_LSR = 5,
-    SOFTPC_RS232_MSR = 6
+    APP_SOFTPC_MACHINE_TEST_RS232_TX_RX = 0,
+    APP_SOFTPC_MACHINE_TEST_RS232_LSR = 5,
+    APP_SOFTPC_MACHINE_TEST_RS232_MSR = 6
 };
 
 int main(void)
@@ -25,19 +25,19 @@ int main(void)
     const char *path = "softpc-serial-smoke.img";
     const char *output_path = "softpc-serial-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin";
     const wchar_t *native_path = L"softpc-serial-\u6d4b-\U0001f3b5.bin";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
+    app_softpc_machine_options options = { path, NULL };
+    app_softpc_machine *machine = NULL;
     half_word status = 0u;
     UTINY received = 0xffu;
     int error_mask = 0;
     int input_ready = TRUE;
     int modem = 0;
 
-    softpc_test_write_floppy(path, (unsigned char[512]){0});
+    app_softpc_test_write_floppy(path, (unsigned char[512]){0});
     assert(_wremove(native_path) == 0 || errno == ENOENT);
     options.serial_output_path = output_path;
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     /* No endpoint is created before transmission. Seed an existing file to
        prove append without truncation through a non-code-page native name. */
     assert(_wfopen(native_path, L"rb") == NULL);
@@ -59,9 +59,9 @@ int main(void)
     host_com_read(0, &received, &error_mask);
     assert(error_mask == HOST_COM_NO_DATA);
     host_com_write(0, 'S');
-    softpc_device_serial_host_state saved;
-    assert(softpc_device_snapshot_capture_serial_host(&saved));
-    assert(softpc_device_snapshot_restore_serial_host(&saved));
+    app_softpc_compat_devices_device_serial_host_state saved;
+    assert(app_softpc_compat_devices_device_snapshot_capture_serial_host(&saved));
+    assert(app_softpc_compat_devices_device_snapshot_restore_serial_host(&saved));
     {
         FILE *file = _wfopen(native_path, L"rb");
         assert(file != NULL && fgetc(file) == 'P' && fgetc(file) == 'S');
@@ -69,20 +69,20 @@ int main(void)
     }
     host_com_ioctl(0, HOST_COM_FLUSH, 0);
 
-    inb(RS232_COM1_PORT_START + SOFTPC_RS232_LSR, &status);
+    inb(RS232_COM1_PORT_START + APP_SOFTPC_MACHINE_TEST_RS232_LSR, &status);
     assert((status & 0x60u) == 0x60u);
-    inb(RS232_COM1_PORT_START + SOFTPC_RS232_MSR, &status);
+    inb(RS232_COM1_PORT_START + APP_SOFTPC_MACHINE_TEST_RS232_MSR, &status);
     assert((status & 0x10u) != 0u);
-    outb(RS232_COM1_PORT_START + SOFTPC_RS232_TX_RX, 0x41u);
-    inb(RS232_COM1_PORT_START + SOFTPC_RS232_LSR, &status);
+    outb(RS232_COM1_PORT_START + APP_SOFTPC_MACHINE_TEST_RS232_TX_RX, 0x41u);
+    inb(RS232_COM1_PORT_START + APP_SOFTPC_MACHINE_TEST_RS232_LSR, &status);
     assert((status & 0x60u) == 0x60u);
 
     /* Reset must retain the configured host endpoint without retaining UART
        state or leaking an extra endpoint handle. */
-    assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     host_com_write(0, 'R');
 
-    softpc_machine_destroy(machine);
+    app_softpc_machine_destroy(machine);
     {
         unsigned char output[4];
         FILE *file = _wfopen(native_path, L"rb");
@@ -96,6 +96,6 @@ int main(void)
         assert(fclose(file) == 0);
     }
     assert(_wremove(native_path) == 0);
-    assert(softpc_test_remove_image(path));
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }

@@ -9,24 +9,24 @@
 #ifdef _WIN32
 #include <windows.h>
 
-typedef struct runtime_completion_probe {
+typedef struct integration_app_softpc_test_runtime_completion_probe {
     volatile LONG state_facts;
     volatile LONG frame_facts;
-} runtime_completion_probe;
+} integration_app_softpc_test_runtime_completion_probe;
 
-static void runtime_state_probe_receive(void *opaque, emulator_machine_state state,
+static void integration_app_softpc_test_runtime_state_probe_receive(void *opaque, emulator_machine_state state,
     lib_u32 run_generation)
 {
-    runtime_completion_probe *probe = (runtime_completion_probe *)opaque;
+    integration_app_softpc_test_runtime_completion_probe *probe = (integration_app_softpc_test_runtime_completion_probe *)opaque;
     (void)state;
     (void)run_generation;
     (void)InterlockedIncrement(&probe->state_facts);
 }
 
-static void runtime_frame_probe_receive(void *opaque, lib_u32 sequence,
+static void integration_app_softpc_test_runtime_frame_probe_receive(void *opaque, lib_u32 sequence,
     lib_bool graphics, lib_u32 run_generation)
 {
-    runtime_completion_probe *probe = (runtime_completion_probe *)opaque;
+    integration_app_softpc_test_runtime_completion_probe *probe = (integration_app_softpc_test_runtime_completion_probe *)opaque;
     (void)sequence;
     (void)graphics;
     (void)run_generation;
@@ -36,23 +36,23 @@ static void runtime_frame_probe_receive(void *opaque, lib_u32 sequence,
 int main(void)
 {
     const char *path = "softpc-runtime-smoke.img";
-    softpc_machine_options options = { path, NULL };
-    softpc_machine *machine = NULL;
-    softpc_machine_fixture fixture = { 0 };
+    app_softpc_machine_options options = { path, NULL };
+    app_softpc_machine *machine = NULL;
+    integration_app_softpc_test_machine_fixture fixture = { 0 };
     emulator_machine *runtime;
     kvm_types_window_frame_storage *frame;
     lib_u32 first_run;
-    runtime_completion_probe completion_probe = { 0 };
+    integration_app_softpc_test_runtime_completion_probe completion_probe = { 0 };
 
     options.floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY;
     options.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    softpc_test_write_idle_sector(path);
-    assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_machine_fixture_create(machine, &fixture));
+    app_softpc_test_write_idle_sector(path);
+    assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
+    assert(integration_app_softpc_test_machine_fixture_create(machine, &fixture));
     runtime = fixture.machine;
-    emulator_machine_set_state_sink(runtime, runtime_state_probe_receive,
+    emulator_machine_set_state_sink(runtime, integration_app_softpc_test_runtime_state_probe_receive,
         &completion_probe);
-    emulator_machine_set_frame_sink(runtime, runtime_frame_probe_receive,
+    emulator_machine_set_frame_sink(runtime, integration_app_softpc_test_runtime_frame_probe_receive,
         &completion_probe);
     assert(emulator_machine_start(runtime));
     first_run = emulator_machine_run_generation(runtime);
@@ -60,7 +60,7 @@ int main(void)
     frame = (kvm_types_window_frame_storage *)lib_allocate_zero(1u, sizeof(*frame));
     assert(frame != NULL);
     {
-        lib_u64 deadline = softpc_test_clock_milliseconds() + 5000u;
+        lib_u64 deadline = app_softpc_test_clock_milliseconds() + 5000u;
         int cursor_seen = 0;
         do {
             /* BIOS may still be publishing frames while the cursor initializes. */
@@ -73,8 +73,8 @@ int main(void)
                 cursor_seen = 1;
                 break;
             }
-            softpc_test_sleep_milliseconds(10u);
-        } while (softpc_test_clock_milliseconds() < deadline);
+            app_softpc_test_sleep_milliseconds(10u);
+        } while (app_softpc_test_clock_milliseconds() < deadline);
         /* Original video's calculated cursor shape must reach the copied
            frame.  Both outer frontends consume this value without reading a
            controller register or a guest-memory pointer. */
@@ -88,7 +88,7 @@ int main(void)
     {
         lib_u32 stable_sequence, observed;
         lib_bool graphics;
-        lib_u64 deadline = softpc_test_clock_milliseconds() + 5000u;
+        lib_u64 deadline = app_softpc_test_clock_milliseconds() + 5000u;
         lib_bool settled = LIB_FALSE;
         LONG stable_state_facts, stable_frame_facts;
         /* A valid original cursor is available before BIOS finishes painting.
@@ -96,7 +96,7 @@ int main(void)
         do {
             assert(kvm_base_publisher_read_presentation(&fixture.publisher, first_run, &stable_sequence, &graphics));
             assert(!graphics);
-            softpc_test_sleep_milliseconds(150u);
+            app_softpc_test_sleep_milliseconds(150u);
             if (kvm_base_publisher_copy_published_frame(&fixture.publisher, first_run, frame) &&
                 frame->frame.sequence == stable_sequence &&
                 kvm_base_publisher_read_presentation(&fixture.publisher, first_run, &observed, &graphics) &&
@@ -104,13 +104,13 @@ int main(void)
                 settled = LIB_TRUE;
                 break;
             }
-        } while (softpc_test_clock_milliseconds() < deadline);
+        } while (app_softpc_test_clock_milliseconds() < deadline);
         assert(settled);
         stable_frame_facts = InterlockedCompareExchange(&completion_probe.frame_facts, 0, 0);
         /* An unchanged text screen is not an executor heartbeat.  Repeated
            publication would flood the app control FIFO and starve Console
            raw input behind redundant frame completions. */
-        softpc_test_sleep_milliseconds(150u);
+        app_softpc_test_sleep_milliseconds(150u);
         assert(kvm_base_publisher_copy_published_frame(&fixture.publisher, first_run, frame));
         assert(frame->frame.sequence == stable_sequence);
         assert(stable_frame_facts > 0);
@@ -120,7 +120,7 @@ int main(void)
            additional lifecycle completions while the machine stays running. */
         stable_state_facts = InterlockedCompareExchange(
             &completion_probe.state_facts, 0, 0);
-        softpc_test_sleep_milliseconds(150u);
+        app_softpc_test_sleep_milliseconds(150u);
         assert(InterlockedCompareExchange(&completion_probe.state_facts, 0, 0) ==
             stable_state_facts);
     }
@@ -130,12 +130,12 @@ int main(void)
     /* Lifecycle policy is interpreted by the injected product control;
        this runtime unit directly proves the executor request/completion ABI. */
     assert(emulator_machine_pause(runtime));
-    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
+    assert(integration_app_softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
     assert(emulator_machine_set_removable_media(runtime, NULL, LIB_STORAGE_MEDIUM_OVERLAY));
     assert(emulator_machine_resume(runtime));
-    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
+    assert(integration_app_softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(emulator_machine_stop(runtime));
-    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
+    assert(integration_app_softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
     /* The preceding media test ejected the only boot device. Restore this
        fixture's program before testing a new cold run, not an empty BIOS boot. */
     assert(emulator_machine_set_removable_media(runtime, path, LIB_STORAGE_MEDIUM_OVERLAY));
@@ -144,20 +144,20 @@ int main(void)
        BIOS setup but never re-enters the executor. */
     assert(emulator_machine_start(runtime));
     assert(emulator_machine_run_generation(runtime) != first_run);
-    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
+    assert(integration_app_softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     /* Reset is now one runtime command.  It hides its stop/start sequence
        and returns only once the new run has reached its public paused state. */
     assert(emulator_machine_reset(runtime));
-    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
+    assert(integration_app_softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 5000u, 10u));
     assert(emulator_machine_resume(runtime));
-    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
+    assert(integration_app_softpc_test_wait_state(runtime, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     assert(emulator_machine_stop(runtime));
-    assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
+    assert(integration_app_softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
     assert(emulator_machine_set_removable_media(runtime, NULL, LIB_STORAGE_MEDIUM_OVERLAY));
     kvm_base_window_frame_release(frame); lib_release(frame);
-    softpc_machine_fixture_destroy(&fixture);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-    assert(softpc_test_remove_image(path));
+    integration_app_softpc_test_machine_fixture_destroy(&fixture);
+    assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_OK);
+    assert(app_softpc_test_remove_image(path));
     return 0;
 }
 #else

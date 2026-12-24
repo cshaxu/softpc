@@ -4,7 +4,7 @@
 #include <assert.h>
 
 /* Observe Product's VM handoff before any device or file can be opened. */
-lib_status vm_create(const softpc_machine_options *options, vm_driver **driver)
+lib_status app_softpc_machine_vm_create(const app_softpc_machine_options *options, app_softpc_machine_vm_driver **driver)
 {
     *driver = LIB_NULL;
     assert(options->hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
@@ -25,8 +25,8 @@ lib_status vm_create(const softpc_machine_options *options, vm_driver **driver)
     return LIB_STATUS_NO_MEMORY;
 }
 
-void vm_driver_describe(vm_driver *driver, emulator_machine_driver *out)
+void app_softpc_machine_vm_driver_describe(app_softpc_machine_vm_driver *driver, emulator_machine_driver *out)
 { (void)driver; (void)out; assert(0); }
 
-lib_status vm_destroy(vm_driver *driver)
+lib_status app_softpc_machine_vm_destroy(app_softpc_machine_vm_driver *driver)
 { (void)driver; assert(0); return LIB_STATUS_INTERNAL_ERROR; }

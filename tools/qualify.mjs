@@ -69,8 +69,8 @@ async function build() {
     const targets = [];
     if (owners.length !== layers.length) {
         process.env.SOFTPC_FROM = owners[0];
-        await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'softpc-check-inner'));
-        targets.push('--target', 'softpc-app-tests', ...owners.slice(0, -1).map(k => 'test/' + k + '/all'));
+        await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'app-softpc-check-inner'));
+        targets.push('--target', 'app-softpc-tests', ...owners.slice(0, -1).map(k => 'test/' + k + '/all'));
     }
     const compile = name => stage(name, async () => {
         await cmake(name, '--build', '--preset', buildPreset.name, ...targets);

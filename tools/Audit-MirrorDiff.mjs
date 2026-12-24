@@ -4,7 +4,7 @@ import { lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync } fro
 import { dirname, join, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { selectedBodies } from './mirror-projection.mjs';
+import { selectedBodies } from './mirror_projection.mjs';
 
 const prefix = 'src/app-softpc/softpc.new/';
 

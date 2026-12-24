@@ -20,31 +20,31 @@ extern IU32 getNpxControlReg(void), getNpxStatusReg(void);
 extern void setNpxControlReg(IU32), setNpxStatusReg(IU32);
 extern void getNpxStackRegs(FPSTACKENTRY *), setNpxStackRegs(FPSTACKENTRY *);
 
-static lib_u32 page_type_bytes_for(lib_u32 memory_bytes)
+static lib_u32 app_softpc_compat_ccpu_page_type_bytes_for(lib_u32 memory_bytes)
 {
     return (memory_bytes + NOWRAP_PROTECTION) >> 12;
 }
 
 /* The wire format already stores these three byte arrays consecutively. */
-static lib_u64 sas_bytes(const softpc_ccpu_sas_state *sas)
+static lib_u64 app_softpc_compat_ccpu_sas_bytes(const app_softpc_compat_ccpu_sas_state *sas)
 {
     return (lib_u64)sas->memory_bytes + sas->page_type_bytes +
-        SOFTPC_CCPU_FAST_TLB_PAGE_COUNT;
+        APP_SOFTPC_COMPAT_CCPU_FAST_TLB_PAGE_COUNT;
 }
 
-void softpc_ccpu_archive_dispose(softpc_ccpu_archive *archive)
+void app_softpc_compat_ccpu_archive_dispose(app_softpc_compat_ccpu_archive *archive)
 {
     lib_release(archive->memory);
-    *archive = (softpc_ccpu_archive){0};
+    *archive = (app_softpc_compat_ccpu_archive){0};
 }
 
-static int softpc_ccpu_archive_allocate(softpc_ccpu_archive *archive,
-    softpc_ccpu_sas_state sas)
+static int app_softpc_compat_ccpu_archive_allocate(app_softpc_compat_ccpu_archive *archive,
+    app_softpc_compat_ccpu_sas_state sas)
 {
     if (archive->sas.memory_bytes != sas.memory_bytes) {
-        softpc_ccpu_archive_dispose(archive);
-        if (sas_bytes(&sas) > SIZE_MAX) return 0;
-        archive->memory = lib_allocate((lib_size)sas_bytes(&sas));
+        app_softpc_compat_ccpu_archive_dispose(archive);
+        if (app_softpc_compat_ccpu_sas_bytes(&sas) > SIZE_MAX) return 0;
+        archive->memory = lib_allocate((lib_size)app_softpc_compat_ccpu_sas_bytes(&sas));
         if (archive->memory == NULL) return 0;
         archive->page_types = archive->memory + sas.memory_bytes;
         archive->tlb_page_index = archive->page_types + sas.page_type_bytes;
@@ -53,16 +53,16 @@ static int softpc_ccpu_archive_allocate(softpc_ccpu_archive *archive,
     return 1;
 }
 
-int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
+int app_softpc_compat_ccpu_archive_capture(app_softpc_compat_ccpu_archive *archive)
 {
-    softpc_ccpu_sas_state sas;
-    FPSTACKENTRY fpu_stack[SOFTPC_CCPU_FPU_STACK_COUNT];
+    app_softpc_compat_ccpu_sas_state sas;
+    FPSTACKENTRY fpu_stack[APP_SOFTPC_COMPAT_CCPU_FPU_STACK_COUNT];
     lib_u32 index;
 
     sas.memory_bytes = Length_of_M_area;
-    sas.page_type_bytes = page_type_bytes_for(sas.memory_bytes);
+    sas.page_type_bytes = app_softpc_compat_ccpu_page_type_bytes_for(sas.memory_bytes);
     sas.wrap_mask = SasWrapMask;
-    if (sas.memory_bytes == 0u || !softpc_ccpu_archive_allocate(archive, sas))
+    if (sas.memory_bytes == 0u || !app_softpc_compat_ccpu_archive_allocate(archive, sas))
         return 0;
     lib_memory_copy(archive->memory, Start_of_M_area, sas.memory_bytes);
     lib_memory_copy(archive->page_types, memory_type, sas.page_type_bytes);
@@ -80,15 +80,15 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     archive->registers.tr_selector = c_getTR_SELECTOR();
     archive->registers.tr_base = c_getTR_BASE(); archive->registers.tr_limit = c_getTR_LIMIT();
     archive->registers.tr_access_rights = c_getTR_AR();
-#define SNAPSHOT_SEGMENT(slot, name) \
+#define APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_SEGMENT(slot, name) \
     archive->registers.segments[slot].selector = c_get##name##_SELECTOR(); \
     archive->registers.segments[slot].base = c_get##name##_BASE(); \
     archive->registers.segments[slot].limit = c_get##name##_LIMIT(); \
     archive->registers.segments[slot].access_rights = c_get##name##_AR()
-    SNAPSHOT_SEGMENT(0, ES); SNAPSHOT_SEGMENT(1, CS);
-    SNAPSHOT_SEGMENT(2, SS); SNAPSHOT_SEGMENT(3, DS);
-    SNAPSHOT_SEGMENT(4, FS); SNAPSHOT_SEGMENT(5, GS);
-#undef SNAPSHOT_SEGMENT
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_SEGMENT(0, ES); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_SEGMENT(1, CS);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_SEGMENT(2, SS); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_SEGMENT(3, DS);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_SEGMENT(4, FS); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_SEGMENT(5, GS);
+#undef APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_SEGMENT
     lib_memory_copy(archive->execution.debug_registers, CCPU_DR,
         sizeof(archive->execution.debug_registers));
     lib_memory_copy(archive->execution.test_registers, CCPU_TR,
@@ -116,7 +116,7 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     archive->fpu.delayed_interrupt = NpxIntrNeeded;
     archive->fpu.delayed_exception_eip = NpxExceptionEIP;
     getNpxStackRegs(fpu_stack);
-    for (index = 0; index < SOFTPC_CCPU_FPU_STACK_COUNT; index++) {
+    for (index = 0; index < APP_SOFTPC_COMPAT_CCPU_FPU_STACK_COUNT; index++) {
         lib_memory_copy(&archive->fpu.stack[index].value_bits, &fpu_stack[index].fpvalue,
             sizeof(archive->fpu.stack[index].value_bits));
         archive->fpu.stack[index].tag = fpu_stack[index].tagvalue;
@@ -124,9 +124,9 @@ int softpc_ccpu_archive_capture(softpc_ccpu_archive *archive)
     return 1;
 }
 
-int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
+int app_softpc_compat_ccpu_archive_restore(const app_softpc_compat_ccpu_archive *archive)
 {
-    FPSTACKENTRY fpu_stack[SOFTPC_CCPU_FPU_STACK_COUNT];
+    FPSTACKENTRY fpu_stack[APP_SOFTPC_COMPAT_CCPU_FPU_STACK_COUNT];
     lib_u32 index;
 
     if (archive->memory == NULL || archive->sas.memory_bytes != Length_of_M_area) return 0;
@@ -147,14 +147,14 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     c_setTR_SELECTOR(archive->registers.tr_selector);
     c_setTR_BASE_LIMIT_AR(archive->registers.tr_base, archive->registers.tr_limit,
         archive->registers.tr_access_rights);
-#define RESTORE_SNAPSHOT_SEGMENT(slot, name) \
+#define APP_SOFTPC_COMPAT_CCPU_RESTORE_SNAPSHOT_SEGMENT(slot, name) \
     c_set##name##_SELECTOR(archive->registers.segments[slot].selector); \
     c_set##name##_BASE_LIMIT_AR(archive->registers.segments[slot].base, \
         archive->registers.segments[slot].limit, archive->registers.segments[slot].access_rights)
-    RESTORE_SNAPSHOT_SEGMENT(0, ES); RESTORE_SNAPSHOT_SEGMENT(1, CS);
-    RESTORE_SNAPSHOT_SEGMENT(2, SS); RESTORE_SNAPSHOT_SEGMENT(3, DS);
-    RESTORE_SNAPSHOT_SEGMENT(4, FS); RESTORE_SNAPSHOT_SEGMENT(5, GS);
-#undef RESTORE_SNAPSHOT_SEGMENT
+    APP_SOFTPC_COMPAT_CCPU_RESTORE_SNAPSHOT_SEGMENT(0, ES); APP_SOFTPC_COMPAT_CCPU_RESTORE_SNAPSHOT_SEGMENT(1, CS);
+    APP_SOFTPC_COMPAT_CCPU_RESTORE_SNAPSHOT_SEGMENT(2, SS); APP_SOFTPC_COMPAT_CCPU_RESTORE_SNAPSHOT_SEGMENT(3, DS);
+    APP_SOFTPC_COMPAT_CCPU_RESTORE_SNAPSHOT_SEGMENT(4, FS); APP_SOFTPC_COMPAT_CCPU_RESTORE_SNAPSHOT_SEGMENT(5, GS);
+#undef APP_SOFTPC_COMPAT_CCPU_RESTORE_SNAPSHOT_SEGMENT
     c_setCPL(archive->registers.cpl);
     lib_memory_copy(CCPU_DR, archive->execution.debug_registers,
         sizeof(archive->execution.debug_registers));
@@ -166,7 +166,7 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     softpc_ccpu_snapshot_restore_tlb(&archive->tlb, archive->tlb_page_index);
     /* Preserve native padding outside the serialized value/tag fields. */
     getNpxStackRegs(fpu_stack);
-    for (index = 0; index < SOFTPC_CCPU_FPU_STACK_COUNT; index++) {
+    for (index = 0; index < APP_SOFTPC_COMPAT_CCPU_FPU_STACK_COUNT; index++) {
         lib_memory_copy(&fpu_stack[index].fpvalue, &archive->fpu.stack[index].value_bits,
             sizeof(archive->fpu.stack[index].value_bits));
         fpu_stack[index].tagvalue = archive->fpu.stack[index].tag;
@@ -193,224 +193,224 @@ int softpc_ccpu_archive_restore(const softpc_ccpu_archive *archive)
     return 1;
 }
 
-#define SNAPSHOT_WRITE(value) do { \
-    if ((status = softpc_snapshot_stream_write_u32(write, context, \
+#define APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(value) do { \
+    if ((status = app_softpc_compat_snapshot_stream_write_u32(write, context, \
             (lib_u32)(value))) != LIB_STATUS_OK) return status; \
 } while (0)
-#define SNAPSHOT_READ(value) do { \
-    if ((status = softpc_snapshot_stream_read_u32(read, context, \
+#define APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(value) do { \
+    if ((status = app_softpc_compat_snapshot_stream_read_u32(read, context, \
             &(value))) != LIB_STATUS_OK) return status; \
 } while (0)
 
-static lib_status snapshot_write_registers(const softpc_ccpu_register_state *state,
-    softpc_snapshot_bytes_write write, void *context)
+static lib_status app_softpc_compat_ccpu_snapshot_write_registers(const app_softpc_compat_ccpu_register_state *state,
+    app_softpc_compat_snapshot_bytes_write write, void *context)
 {
     lib_status status; unsigned index;
-    SNAPSHOT_WRITE(state->eax); SNAPSHOT_WRITE(state->ecx); SNAPSHOT_WRITE(state->edx); SNAPSHOT_WRITE(state->ebx);
-    SNAPSHOT_WRITE(state->esp); SNAPSHOT_WRITE(state->ebp); SNAPSHOT_WRITE(state->esi); SNAPSHOT_WRITE(state->edi);
-    SNAPSHOT_WRITE(state->eip); SNAPSHOT_WRITE(state->eflags); SNAPSHOT_WRITE(state->cr0); SNAPSHOT_WRITE(state->cr2);
-    SNAPSHOT_WRITE(state->cr3); SNAPSHOT_WRITE(state->cpl); SNAPSHOT_WRITE(state->gdt_base); SNAPSHOT_WRITE(state->idt_base);
-    SNAPSHOT_WRITE(state->ldt_base); SNAPSHOT_WRITE(state->tr_base); SNAPSHOT_WRITE(state->ldt_limit); SNAPSHOT_WRITE(state->tr_limit);
-    if ((status = softpc_snapshot_stream_write_u16(write, context, state->gdt_limit)) != LIB_STATUS_OK) return status;
-    if ((status = softpc_snapshot_stream_write_u16(write, context, state->idt_limit)) != LIB_STATUS_OK) return status;
-    if ((status = softpc_snapshot_stream_write_u16(write, context, state->ldt_selector)) != LIB_STATUS_OK) return status;
-    if ((status = softpc_snapshot_stream_write_u16(write, context, state->tr_selector)) != LIB_STATUS_OK) return status;
-    if ((status = softpc_snapshot_stream_write_u16(write, context, state->tr_access_rights)) != LIB_STATUS_OK) return status;
-    for (index = 0u; index < SOFTPC_CCPU_SEGMENT_COUNT; ++index) {
-        SNAPSHOT_WRITE(state->segments[index].base); SNAPSHOT_WRITE(state->segments[index].limit);
-        if ((status = softpc_snapshot_stream_write_u16(write, context, state->segments[index].selector)) != LIB_STATUS_OK) return status;
-        if ((status = softpc_snapshot_stream_write_u16(write, context, state->segments[index].access_rights)) != LIB_STATUS_OK) return status;
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->eax); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->ecx); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->edx); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->ebx);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->esp); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->ebp); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->esi); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->edi);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->eip); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->eflags); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->cr0); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->cr2);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->cr3); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->cpl); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->gdt_base); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->idt_base);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->ldt_base); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->tr_base); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->ldt_limit); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->tr_limit);
+    if ((status = app_softpc_compat_snapshot_stream_write_u16(write, context, state->gdt_limit)) != LIB_STATUS_OK) return status;
+    if ((status = app_softpc_compat_snapshot_stream_write_u16(write, context, state->idt_limit)) != LIB_STATUS_OK) return status;
+    if ((status = app_softpc_compat_snapshot_stream_write_u16(write, context, state->ldt_selector)) != LIB_STATUS_OK) return status;
+    if ((status = app_softpc_compat_snapshot_stream_write_u16(write, context, state->tr_selector)) != LIB_STATUS_OK) return status;
+    if ((status = app_softpc_compat_snapshot_stream_write_u16(write, context, state->tr_access_rights)) != LIB_STATUS_OK) return status;
+    for (index = 0u; index < APP_SOFTPC_COMPAT_CCPU_SEGMENT_COUNT; ++index) {
+        APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->segments[index].base); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->segments[index].limit);
+        if ((status = app_softpc_compat_snapshot_stream_write_u16(write, context, state->segments[index].selector)) != LIB_STATUS_OK) return status;
+        if ((status = app_softpc_compat_snapshot_stream_write_u16(write, context, state->segments[index].access_rights)) != LIB_STATUS_OK) return status;
     }
     return LIB_STATUS_OK;
 }
 
-static lib_status snapshot_read_registers(softpc_ccpu_register_state *state,
-    softpc_snapshot_bytes_read read, void *context)
+static lib_status app_softpc_compat_ccpu_snapshot_read_registers(app_softpc_compat_ccpu_register_state *state,
+    app_softpc_compat_snapshot_bytes_read read, void *context)
 {
     lib_status status; unsigned index;
-    SNAPSHOT_READ(state->eax); SNAPSHOT_READ(state->ecx); SNAPSHOT_READ(state->edx); SNAPSHOT_READ(state->ebx);
-    SNAPSHOT_READ(state->esp); SNAPSHOT_READ(state->ebp); SNAPSHOT_READ(state->esi); SNAPSHOT_READ(state->edi);
-    SNAPSHOT_READ(state->eip); SNAPSHOT_READ(state->eflags); SNAPSHOT_READ(state->cr0); SNAPSHOT_READ(state->cr2);
-    SNAPSHOT_READ(state->cr3); SNAPSHOT_READ(state->cpl); SNAPSHOT_READ(state->gdt_base); SNAPSHOT_READ(state->idt_base);
-    SNAPSHOT_READ(state->ldt_base); SNAPSHOT_READ(state->tr_base); SNAPSHOT_READ(state->ldt_limit); SNAPSHOT_READ(state->tr_limit);
-    if ((status = softpc_snapshot_stream_read_u16(read, context, &state->gdt_limit)) != LIB_STATUS_OK) return status;
-    if ((status = softpc_snapshot_stream_read_u16(read, context, &state->idt_limit)) != LIB_STATUS_OK) return status;
-    if ((status = softpc_snapshot_stream_read_u16(read, context, &state->ldt_selector)) != LIB_STATUS_OK) return status;
-    if ((status = softpc_snapshot_stream_read_u16(read, context, &state->tr_selector)) != LIB_STATUS_OK) return status;
-    if ((status = softpc_snapshot_stream_read_u16(read, context, &state->tr_access_rights)) != LIB_STATUS_OK) return status;
-    for (index = 0u; index < SOFTPC_CCPU_SEGMENT_COUNT; ++index) {
-        SNAPSHOT_READ(state->segments[index].base); SNAPSHOT_READ(state->segments[index].limit);
-        if ((status = softpc_snapshot_stream_read_u16(read, context, &state->segments[index].selector)) != LIB_STATUS_OK) return status;
-        if ((status = softpc_snapshot_stream_read_u16(read, context, &state->segments[index].access_rights)) != LIB_STATUS_OK) return status;
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->eax); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->ecx); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->edx); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->ebx);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->esp); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->ebp); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->esi); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->edi);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->eip); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->eflags); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->cr0); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->cr2);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->cr3); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->cpl); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->gdt_base); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->idt_base);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->ldt_base); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->tr_base); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->ldt_limit); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->tr_limit);
+    if ((status = app_softpc_compat_snapshot_stream_read_u16(read, context, &state->gdt_limit)) != LIB_STATUS_OK) return status;
+    if ((status = app_softpc_compat_snapshot_stream_read_u16(read, context, &state->idt_limit)) != LIB_STATUS_OK) return status;
+    if ((status = app_softpc_compat_snapshot_stream_read_u16(read, context, &state->ldt_selector)) != LIB_STATUS_OK) return status;
+    if ((status = app_softpc_compat_snapshot_stream_read_u16(read, context, &state->tr_selector)) != LIB_STATUS_OK) return status;
+    if ((status = app_softpc_compat_snapshot_stream_read_u16(read, context, &state->tr_access_rights)) != LIB_STATUS_OK) return status;
+    for (index = 0u; index < APP_SOFTPC_COMPAT_CCPU_SEGMENT_COUNT; ++index) {
+        APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->segments[index].base); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->segments[index].limit);
+        if ((status = app_softpc_compat_snapshot_stream_read_u16(read, context, &state->segments[index].selector)) != LIB_STATUS_OK) return status;
+        if ((status = app_softpc_compat_snapshot_stream_read_u16(read, context, &state->segments[index].access_rights)) != LIB_STATUS_OK) return status;
     }
     return LIB_STATUS_OK;
 }
 
-static lib_status snapshot_write_execution(const softpc_ccpu_execution_state *state,
-    softpc_snapshot_bytes_write write, void *context)
+static lib_status app_softpc_compat_ccpu_snapshot_write_execution(const app_softpc_compat_ccpu_execution_state *state,
+    app_softpc_compat_snapshot_bytes_write write, void *context)
 {
     lib_status status;
-    status = softpc_snapshot_stream_write_bytes(write, context,
+    status = app_softpc_compat_snapshot_stream_write_bytes(write, context,
         (const lib_u8 *)state->debug_registers, sizeof(state->debug_registers));
     if (status != LIB_STATUS_OK) return status;
-    status = softpc_snapshot_stream_write_bytes(write, context,
+    status = app_softpc_compat_snapshot_stream_write_bytes(write, context,
         (const lib_u8 *)state->test_registers, sizeof(state->test_registers));
     if (status != LIB_STATUS_OK) return status;
-    SNAPSHOT_WRITE(state->interrupt_map);
-    SNAPSHOT_WRITE(state->debug_exception_pending);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->interrupt_map);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->debug_exception_pending);
     return LIB_STATUS_OK;
 }
 
-static lib_status snapshot_read_execution(softpc_ccpu_execution_state *state,
-    softpc_snapshot_bytes_read read, void *context)
+static lib_status app_softpc_compat_ccpu_snapshot_read_execution(app_softpc_compat_ccpu_execution_state *state,
+    app_softpc_compat_snapshot_bytes_read read, void *context)
 {
     lib_status status;
-    status = softpc_snapshot_stream_read_bytes(read, context,
+    status = app_softpc_compat_snapshot_stream_read_bytes(read, context,
         (lib_u8 *)state->debug_registers, sizeof(state->debug_registers));
     if (status != LIB_STATUS_OK) return status;
-    status = softpc_snapshot_stream_read_bytes(read, context,
+    status = app_softpc_compat_snapshot_stream_read_bytes(read, context,
         (lib_u8 *)state->test_registers, sizeof(state->test_registers));
     if (status != LIB_STATUS_OK) return status;
-    SNAPSHOT_READ(state->interrupt_map);
-    SNAPSHOT_READ(state->debug_exception_pending);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->interrupt_map);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->debug_exception_pending);
     if (state->debug_exception_pending > 1u) return LIB_STATUS_INVALID_ARGUMENT;
     return LIB_STATUS_OK;
 }
 
-static lib_status snapshot_write_tlb(const softpc_ccpu_tlb_state *state,
-    softpc_snapshot_bytes_write write, void *context)
+static lib_status app_softpc_compat_ccpu_snapshot_write_tlb(const softpc_ccpu_tlb_state *state,
+    app_softpc_compat_snapshot_bytes_write write, void *context)
 {
     lib_status status; unsigned set, entry;
-    for (set = 0u; set < SOFTPC_CCPU_TLB_SET_COUNT; ++set)
-        for (entry = 0u; entry < SOFTPC_CCPU_TLB_ENTRY_COUNT; ++entry) {
-            const softpc_ccpu_tlb_entry_state *item = &state->entries[set][entry];
-            SNAPSHOT_WRITE(item->linear_page); SNAPSHOT_WRITE(item->physical_page);
-            SNAPSHOT_WRITE(item->mode); SNAPSHOT_WRITE(item->valid); SNAPSHOT_WRITE(item->dirty);
+    for (set = 0u; set < APP_SOFTPC_COMPAT_CCPU_TLB_SET_COUNT; ++set)
+        for (entry = 0u; entry < APP_SOFTPC_COMPAT_CCPU_TLB_ENTRY_COUNT; ++entry) {
+            const app_softpc_compat_ccpu_tlb_entry_state *item = &state->entries[set][entry];
+            APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(item->linear_page); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(item->physical_page);
+            APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(item->mode); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(item->valid); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(item->dirty);
         }
-    status = softpc_snapshot_stream_write_bytes(write, context,
+    status = app_softpc_compat_snapshot_stream_write_bytes(write, context,
         (const lib_u8 *)state->next_set, sizeof(state->next_set));
     if (status != LIB_STATUS_OK) return status;
-    return softpc_snapshot_stream_write_bytes(write, context,
+    return app_softpc_compat_snapshot_stream_write_bytes(write, context,
         (const lib_u8 *)state->page_address, sizeof(state->page_address));
 }
 
-static lib_status snapshot_read_tlb(softpc_ccpu_tlb_state *state,
-    softpc_snapshot_bytes_read read, void *context)
+static lib_status app_softpc_compat_ccpu_snapshot_read_tlb(softpc_ccpu_tlb_state *state,
+    app_softpc_compat_snapshot_bytes_read read, void *context)
 {
     lib_status status; unsigned set, entry;
-    for (set = 0u; set < SOFTPC_CCPU_TLB_SET_COUNT; ++set)
-        for (entry = 0u; entry < SOFTPC_CCPU_TLB_ENTRY_COUNT; ++entry) {
-            softpc_ccpu_tlb_entry_state *item = &state->entries[set][entry];
-            SNAPSHOT_READ(item->linear_page); SNAPSHOT_READ(item->physical_page);
-            SNAPSHOT_READ(item->mode); SNAPSHOT_READ(item->valid); SNAPSHOT_READ(item->dirty);
+    for (set = 0u; set < APP_SOFTPC_COMPAT_CCPU_TLB_SET_COUNT; ++set)
+        for (entry = 0u; entry < APP_SOFTPC_COMPAT_CCPU_TLB_ENTRY_COUNT; ++entry) {
+            app_softpc_compat_ccpu_tlb_entry_state *item = &state->entries[set][entry];
+            APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(item->linear_page); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(item->physical_page);
+            APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(item->mode); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(item->valid); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(item->dirty);
             if (item->valid > 1u || item->dirty > 1u) return LIB_STATUS_INVALID_ARGUMENT;
         }
-    for (entry = 0u; entry < SOFTPC_CCPU_TLB_ENTRY_COUNT; ++entry) {
-        SNAPSHOT_READ(state->next_set[entry]);
-        if (state->next_set[entry] >= SOFTPC_CCPU_TLB_SET_COUNT)
+    for (entry = 0u; entry < APP_SOFTPC_COMPAT_CCPU_TLB_ENTRY_COUNT; ++entry) {
+        APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->next_set[entry]);
+        if (state->next_set[entry] >= APP_SOFTPC_COMPAT_CCPU_TLB_SET_COUNT)
             return LIB_STATUS_INVALID_ARGUMENT;
     }
-    return softpc_snapshot_stream_read_bytes(read, context,
+    return app_softpc_compat_snapshot_stream_read_bytes(read, context,
         (lib_u8 *)state->page_address, sizeof(state->page_address));
 }
 
-static lib_status snapshot_write_fpu(const softpc_ccpu_fpu_state *state,
-    softpc_snapshot_bytes_write write, void *context)
+static lib_status app_softpc_compat_ccpu_snapshot_write_fpu(const app_softpc_compat_ccpu_fpu_state *state,
+    app_softpc_compat_snapshot_bytes_write write, void *context)
 {
     lib_status status; unsigned index;
-    SNAPSHOT_WRITE(state->control); SNAPSHOT_WRITE(state->status);
-    SNAPSHOT_WRITE(state->last_selector); SNAPSHOT_WRITE(state->last_offset);
-    SNAPSHOT_WRITE(state->fea); SNAPSHOT_WRITE(state->fds); SNAPSHOT_WRITE(state->fip);
-    SNAPSHOT_WRITE(state->fop); SNAPSHOT_WRITE(state->fcs); SNAPSHOT_WRITE(state->pop_stack);
-    SNAPSHOT_WRITE(state->double_pop); SNAPSHOT_WRITE(state->unordered); SNAPSHOT_WRITE(state->reverse);
-    SNAPSHOT_WRITE(state->address_size_32); SNAPSHOT_WRITE(state->protected_mode);
-    SNAPSHOT_WRITE(state->exception_pending); SNAPSHOT_WRITE(state->delayed_interrupt);
-    SNAPSHOT_WRITE(state->delayed_exception_eip);
-    for (index = 0u; index < SOFTPC_CCPU_FPU_STACK_COUNT; ++index) {
-        if ((status = softpc_snapshot_stream_write_u64(write, context, state->stack[index].value_bits)) != LIB_STATUS_OK) return status;
-        SNAPSHOT_WRITE(state->stack[index].tag);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->control); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->status);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->last_selector); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->last_offset);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->fea); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->fds); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->fip);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->fop); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->fcs); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->pop_stack);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->double_pop); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->unordered); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->reverse);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->address_size_32); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->protected_mode);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->exception_pending); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->delayed_interrupt);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->delayed_exception_eip);
+    for (index = 0u; index < APP_SOFTPC_COMPAT_CCPU_FPU_STACK_COUNT; ++index) {
+        if ((status = app_softpc_compat_snapshot_stream_write_u64(write, context, state->stack[index].value_bits)) != LIB_STATUS_OK) return status;
+        APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(state->stack[index].tag);
     }
     return LIB_STATUS_OK;
 }
 
-static lib_status snapshot_read_fpu(softpc_ccpu_fpu_state *state,
-    softpc_snapshot_bytes_read read, void *context)
+static lib_status app_softpc_compat_ccpu_snapshot_read_fpu(app_softpc_compat_ccpu_fpu_state *state,
+    app_softpc_compat_snapshot_bytes_read read, void *context)
 {
     lib_status status; unsigned index;
-    SNAPSHOT_READ(state->control); SNAPSHOT_READ(state->status);
-    SNAPSHOT_READ(state->last_selector); SNAPSHOT_READ(state->last_offset);
-    SNAPSHOT_READ(state->fea); SNAPSHOT_READ(state->fds); SNAPSHOT_READ(state->fip);
-    SNAPSHOT_READ(state->fop); SNAPSHOT_READ(state->fcs); SNAPSHOT_READ(state->pop_stack);
-    SNAPSHOT_READ(state->double_pop); SNAPSHOT_READ(state->unordered); SNAPSHOT_READ(state->reverse);
-    SNAPSHOT_READ(state->address_size_32); SNAPSHOT_READ(state->protected_mode);
-    SNAPSHOT_READ(state->exception_pending); SNAPSHOT_READ(state->delayed_interrupt);
-    SNAPSHOT_READ(state->delayed_exception_eip);
-    for (index = 0u; index < SOFTPC_CCPU_FPU_STACK_COUNT; ++index) {
-        if ((status = softpc_snapshot_stream_read_u64(read, context, &state->stack[index].value_bits)) != LIB_STATUS_OK) return status;
-        SNAPSHOT_READ(state->stack[index].tag);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->control); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->status);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->last_selector); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->last_offset);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->fea); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->fds); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->fip);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->fop); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->fcs); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->pop_stack);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->double_pop); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->unordered); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->reverse);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->address_size_32); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->protected_mode);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->exception_pending); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->delayed_interrupt);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->delayed_exception_eip);
+    for (index = 0u; index < APP_SOFTPC_COMPAT_CCPU_FPU_STACK_COUNT; ++index) {
+        if ((status = app_softpc_compat_snapshot_stream_read_u64(read, context, &state->stack[index].value_bits)) != LIB_STATUS_OK) return status;
+        APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(state->stack[index].tag);
     }
     return LIB_STATUS_OK;
 }
 
-static lib_status snapshot_write_sas(const softpc_ccpu_archive *archive,
-    softpc_snapshot_bytes_write write, void *context)
+static lib_status app_softpc_compat_ccpu_snapshot_write_sas(const app_softpc_compat_ccpu_archive *archive,
+    app_softpc_compat_snapshot_bytes_write write, void *context)
 {
     lib_status status;
-    SNAPSHOT_WRITE(archive->sas.memory_bytes); SNAPSHOT_WRITE(archive->sas.page_type_bytes);
-    SNAPSHOT_WRITE(archive->sas.wrap_mask);
-    return softpc_snapshot_stream_write_bytes(write, context, archive->memory,
-        (lib_size)sas_bytes(&archive->sas));
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(archive->sas.memory_bytes); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(archive->sas.page_type_bytes);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE(archive->sas.wrap_mask);
+    return app_softpc_compat_snapshot_stream_write_bytes(write, context, archive->memory,
+        (lib_size)app_softpc_compat_ccpu_sas_bytes(&archive->sas));
 }
 
-static lib_status snapshot_read_sas(softpc_ccpu_archive *archive,
-    lib_u32 expected_memory_bytes, softpc_snapshot_bytes_read read,
+static lib_status app_softpc_compat_ccpu_snapshot_read_sas(app_softpc_compat_ccpu_archive *archive,
+    lib_u32 expected_memory_bytes, app_softpc_compat_snapshot_bytes_read read,
     void *context)
 {
-    softpc_ccpu_sas_state sas = {0};
+    app_softpc_compat_ccpu_sas_state sas = {0};
     lib_status status;
-    SNAPSHOT_READ(sas.memory_bytes); SNAPSHOT_READ(sas.page_type_bytes);
-    SNAPSHOT_READ(sas.wrap_mask);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(sas.memory_bytes); APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(sas.page_type_bytes);
+    APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ(sas.wrap_mask);
     /* The decoder can run before the target CCPU has been reset, so it must
        validate against the image's already checked machine configuration,
        never against the uninitialized live SAS globals.  This is the same
        page-type length the original SAS implementation derives. */
     if (expected_memory_bytes > UINT32_MAX - NOWRAP_PROTECTION ||
         sas.memory_bytes != expected_memory_bytes ||
-        sas.page_type_bytes != page_type_bytes_for(expected_memory_bytes))
+        sas.page_type_bytes != app_softpc_compat_ccpu_page_type_bytes_for(expected_memory_bytes))
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (!softpc_ccpu_archive_allocate(archive, sas)) return LIB_STATUS_NO_MEMORY;
-    return softpc_snapshot_stream_read_bytes(read, context, archive->memory,
-        (lib_size)sas_bytes(&sas));
+    if (!app_softpc_compat_ccpu_archive_allocate(archive, sas)) return LIB_STATUS_NO_MEMORY;
+    return app_softpc_compat_snapshot_stream_read_bytes(read, context, archive->memory,
+        (lib_size)app_softpc_compat_ccpu_sas_bytes(&sas));
 }
 
-lib_status softpc_ccpu_archive_write_core(const softpc_ccpu_archive *archive,
-    softpc_snapshot_bytes_write write, void *context)
+lib_status app_softpc_compat_ccpu_archive_write_core(const app_softpc_compat_ccpu_archive *archive,
+    app_softpc_compat_snapshot_bytes_write write, void *context)
 {
     lib_status status;
     if (archive->memory == NULL || write == NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = snapshot_write_sas(archive, write, context);
-    if (status == LIB_STATUS_OK) status = snapshot_write_registers(&archive->registers, write, context);
-    if (status == LIB_STATUS_OK) status = snapshot_write_execution(&archive->execution, write, context);
-    if (status == LIB_STATUS_OK) status = snapshot_write_tlb(&archive->tlb, write, context);
-    if (status == LIB_STATUS_OK) status = snapshot_write_fpu(&archive->fpu, write, context);
+    status = app_softpc_compat_ccpu_snapshot_write_sas(archive, write, context);
+    if (status == LIB_STATUS_OK) status = app_softpc_compat_ccpu_snapshot_write_registers(&archive->registers, write, context);
+    if (status == LIB_STATUS_OK) status = app_softpc_compat_ccpu_snapshot_write_execution(&archive->execution, write, context);
+    if (status == LIB_STATUS_OK) status = app_softpc_compat_ccpu_snapshot_write_tlb(&archive->tlb, write, context);
+    if (status == LIB_STATUS_OK) status = app_softpc_compat_ccpu_snapshot_write_fpu(&archive->fpu, write, context);
     return status;
 }
 
-lib_status softpc_ccpu_archive_read_core(softpc_ccpu_archive *archive,
-    lib_u32 expected_memory_bytes, softpc_snapshot_bytes_read read,
+lib_status app_softpc_compat_ccpu_archive_read_core(app_softpc_compat_ccpu_archive *archive,
+    lib_u32 expected_memory_bytes, app_softpc_compat_snapshot_bytes_read read,
     void *context)
 {
     lib_status status;
     if (expected_memory_bytes == 0u || read == NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = snapshot_read_sas(archive, expected_memory_bytes, read, context);
-    if (status == LIB_STATUS_OK) status = snapshot_read_registers(&archive->registers, read, context);
-    if (status == LIB_STATUS_OK) status = snapshot_read_execution(&archive->execution, read, context);
-    if (status == LIB_STATUS_OK) status = snapshot_read_tlb(&archive->tlb, read, context);
-    if (status == LIB_STATUS_OK) status = snapshot_read_fpu(&archive->fpu, read, context);
-    if (status != LIB_STATUS_OK) softpc_ccpu_archive_dispose(archive);
+    status = app_softpc_compat_ccpu_snapshot_read_sas(archive, expected_memory_bytes, read, context);
+    if (status == LIB_STATUS_OK) status = app_softpc_compat_ccpu_snapshot_read_registers(&archive->registers, read, context);
+    if (status == LIB_STATUS_OK) status = app_softpc_compat_ccpu_snapshot_read_execution(&archive->execution, read, context);
+    if (status == LIB_STATUS_OK) status = app_softpc_compat_ccpu_snapshot_read_tlb(&archive->tlb, read, context);
+    if (status == LIB_STATUS_OK) status = app_softpc_compat_ccpu_snapshot_read_fpu(&archive->fpu, read, context);
+    if (status != LIB_STATUS_OK) app_softpc_compat_ccpu_archive_dispose(archive);
     return status;
 }
 
-#undef SNAPSHOT_WRITE
-#undef SNAPSHOT_READ
+#undef APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_WRITE
+#undef APP_SOFTPC_COMPAT_CCPU_SNAPSHOT_READ

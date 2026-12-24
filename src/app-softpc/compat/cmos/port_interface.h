@@ -1,5 +1,5 @@
-#ifndef SOFTPC_CMOS_HOST_H
-#define SOFTPC_CMOS_HOST_H
+#ifndef APP_SOFTPC_COMPAT_CMOS_HOST_H
+#define APP_SOFTPC_COMPAT_CMOS_HOST_H
 
 #include "insignia.h"
 
