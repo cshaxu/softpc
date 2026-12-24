@@ -72,9 +72,22 @@ const char *s = "\"/* // #include <compat/device.h>";
         'struct emulator_product_test_data { int field; };',
         'enum { EMULATOR_PRODUCT_TEST_A, EMULATOR_PRODUCT_TEST_B };'
     ].join('\n'));
+    write('src/app-utils/ini_interface.h', '#include <lib/storage/file_interface.h>\n#include <kvm/types/event_interface.h>');
+    write('src/app-utils/private.h', '#include <emulator/machine/machine_interface.h>');
+    write('test/app-utils/probe.c', '#include "app-utils/private.h"');
     check();
     const database = readFileSync(join(root, 'compile_commands.json'));
-    for (const owner of ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product']) {
+    write('compile_commands.json', JSON.stringify([{
+        directory: root, file: 'test/ibmpc-product/peer.c', command: 'cc -I"' + root + '/src/app-utils"'
+    }]));
+    write('test/ibmpc-product/peer.h', '#include <ini_interface.h>');
+    reject('test/ibmpc-product/peer.c', '#include "peer.h"', /-> src\/app-utils\/ini_interface[.]h/);
+    rmSync(join(root, 'test/ibmpc-product/peer.h'));
+    write('compile_commands.json', JSON.stringify([{
+        directory: root, file: 'test/app-utils/ini.c', command: 'cc', output: 'src/ibmpc-product/helper.obj'
+    }]));
+    assert.throws(check, /Build ownership:/);
+    for (const owner of ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'app-utils']) {
         const unit = { directory: root, file: 'src/' + owner + '/probe.c', command: 'cc' };
         for (const output of ['CMakeFiles/helper.dir/probe.obj', 'src/app-softpc/CMakeFiles/test.dir/probe.obj']) {
             write('compile_commands.json', JSON.stringify([{ ...unit, output }]));
@@ -143,6 +156,20 @@ const char *s = "\"/* // #include <compat/device.h>";
     write('src/lib/base/linux/probe_interface.h', '');
     write('src/lib/base/win32/legal.c', '#include "lib/types/os_clock_interface.h"\n');
     for (const [file, header] of [
+        ['app-utils/probe.c', '../ibmpc-product/entry_interface.h'],
+        ['app-utils/probe_interface.h', 'x86-debug/product/debug_interface.h'],
+        ['app-utils/probe.c', 'lib/storage/file.h'],
+        ['app-utils/probe.c', 'kvm/session/session_interface.h'],
+        ['app-utils/probe.c', 'lib/base/win32/clock_interface.h'],
+        ['app-utils/probe.c', 'app-softpc/product/config_interface.h'],
+        ['../test/app-utils/bad.c', 'ibmpc-product/entry_interface.h'],
+        ['ibmpc-product/probe.c', 'App-Utils\\ini_interface.h'],
+        ['x86-debug/probe.c', '../app-utils/ini_interface.h'],
+        ['../test/emulator/bad.c', 'app-utils/ini_interface.h'],
+        ['lib/probe.c', 'app-utils/ini_interface.h'],
+        ['kvm/probe.c', 'app-utils/ini_interface.h'],
+        ['app-softpc/machine/probe.c', 'app-utils/ini_interface.h'],
+        ['app-softpc/product/probe.c', 'app-utils/ini_interface.h'],
         ['lib/base/win32/probe.c', 'lib/types/win32/clock_interface.h'],
         ['lib/storage/linux/probe_interface.h', 'lib/base/linux/probe_interface.h'],
         ['app-softpc/machine/probe.c', '../../lib/types/win32/clock_interface.h'],

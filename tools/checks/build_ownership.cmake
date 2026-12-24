@@ -25,7 +25,8 @@ function(softpc_check_build_source target source)
             shared_reject("Build ownership: test directory has no source owner: ${path}")
         endif()
     endif()
-    if(path MATCHES "^src/(lib|kvm|emulator|x86-debug|ibmpc-product)/" OR
+    if(path MATCHES "^src/(lib|kvm|emulator|x86-debug|ibmpc-product|app-utils)/" OR
+       path MATCHES "^test/app-utils/" OR
        (path MATCHES "^src/app-softpc/machine/" AND NOT target STREQUAL "softpc-vm") OR
        (target STREQUAL "softpc-vm" AND NOT path MATCHES "^src/app-softpc/machine/") OR
        (target STREQUAL "softpcvm" AND NOT path MATCHES "^src/app-softpc/product/"))
@@ -43,6 +44,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         "softpc-runtime-smoke|src/emulator/session/event_queue.c|1"
         "helper|src/kvm/session/session.c|1" "helper|src/Lib/storage/medium.c|1"
         "helper|src/x86-debug/product/debug.c|1" "helper|src/ibmpc-product/hotkey.c|1"
+        "helper|src/app-softpc/../App-Utils/ini.c|1" "probe|test/app-utils/ini.c|1"
         "helper|$<$<CONFIG:Release>:src/emulator/session/event_queue.c>|1"
         "helper|$<TARGET_OBJECTS:softpc-entry>|0"
         "helper|$<FILTER:$<TARGET_OBJECTS:softpc-machine-devices>,INCLUDE,/nt_sound[.]c[.]>|0"

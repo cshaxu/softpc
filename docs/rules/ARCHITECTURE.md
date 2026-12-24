@@ -23,8 +23,10 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
   Dedicated presentation storage is not a pointer into live CPU, RAM, controller,
   private renderer or executor state; none of those internals may escape.
 - Component-owned code, tests, CMake/configuration and component documentation
-  obey the inward dependency order `lib < kvm < emulator < x86-debug < ibmpc-product < app-softpc`. A
-  component may name only itself and tiers to its left. Repository-root
+  follow a directed graph. The common chain is Lib, KVM, Emulator in
+  provider-first order. Above Emulator, x86-debug and IBMPC Product form
+  the PC branch. App Utils forms an independent branch. Only application
+  assembly may combine both branches. Repository-root
   assembly and architecture documentation may describe multiple tiers; they
   are not component-owned dependency declarations.
 - A compatibility adapter replaces an original host boundary; it must not
@@ -37,6 +39,28 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
   product scope without its separately admitted review boundary.
 
 ## Shared packages
+
+Six pairs form twelve portable directories. Mirror the following permissions
+in production, tests, build targets, support fixtures and verification.
+These are upper bounds. Each direct edge still requires specific authorization.
+
+| Consumer | Permitted providers outside the package |
+| --- | --- |
+| Lib | None |
+| KVM | Lib |
+| Emulator | Lib, KVM |
+| x86-debug | Lib, KVM, Emulator |
+| IBMPC Product | Lib, KVM, Emulator, x86-debug |
+| App Utils | Lib, KVM, Emulator |
+| SoftPC application | Explicitly selected public contracts from either branch or the common chain |
+
+App Utils and both PC packages must remain independent in both directions,
+including through helper targets. Do not encode this graph as a total order.
+Lib Storage owns canonical medium mode conversion. Product code chooses
+accepted names and modes. App Utils may provide separately selectable INI
+and snapshot file operations. Product schemas, commands and lifecycle
+policies remain outside those operations. Optional PC floppy commands
+consume Storage directly. Keep all package imports independent of peer trees.
 
 Pair each shared source root with its own test root. The same inward-only
 order applies to headers, targets, fixtures, manifests, scripts and checks.

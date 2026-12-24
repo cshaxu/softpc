@@ -27,6 +27,8 @@ src/
     shared x86 assembly and debugger
   ibmpc-product/
     shared PC command/hotkey policy and session composition
+  app-utils/
+    independent build contract for shared application utilities
   kvm/{types,base,console,window,session}/
     frontend values, shared mechanics, two leaves and presentation lifetime
   lib/{types,base,console,console-broker,storage,audio}/
@@ -39,12 +41,12 @@ Directories appear only in their admitted migration task.
 Emulator never contains win32/linux directories or platform-selected source.
 Its independent source verification lives with the Emulator corpus; unit tests
 live in test/emulator, never src/emulator/test. Lib tests and their fixtures live
-in test/lib. KVM, x86-debug and ibmpc-product have matching src/test
+in test/lib. KVM, x86-debug, ibmpc-product and app-utils have matching src/test
 directories, an independent CMake entry, boundary checks and manifest.
-All ten source/test packages select C11 with extensions disabled, in
+The twelve portable source/test directories use C11 with extensions disabled in
 both standalone and embedded builds. GNU/Clang shared builds use
 -Wall -Wextra -Wpedantic -Werror. This owner-approved shared-corpus baseline
-supersedes the general standalone C17 rule only for these ten directories;
+supersedes the general standalone C17 rule only for these twelve directories.
 App/Core retain their existing language settings. Package-local build settings
 do not propagate warning policy or a new language requirement into the x86.
 Only Lib provides the underlying platform implementation.
@@ -110,8 +112,8 @@ isolated. X86 fixtures and
 checks live beside their owner: test/integration/app-softpc/machine_fixture.c/h is the
 single product driver/Emulator assembly fixture, snapshot orchestration is in
 test/integration/app-softpc, and x86 static gates are in tools/checks. Test execution is summarized in test/README.md.
-The reusable test/lib, test/kvm, test/emulator, test/x86-debug and test/ibmpc-product
-packages are not destinations for App-owned fixtures.
+The reusable test/lib, test/kvm, test/emulator, test/x86-debug,
+test/ibmpc-product and test/app-utils packages exclude App-owned fixtures.
 
 All unit directories mirror their source subcomponent owners; App has no extra
 unit/ layer. Mirror tests retain their base/ and host/ owner paths. App-wide
@@ -190,8 +192,10 @@ for tool versions, build logs, exit status and applicable test plans and results
 For bounded changes Codex passes `--from OWNER` with the innermost
 changed owner in [build order](../../tools/layers.txt). Use, for example,
 `Build.cmd --from app-softpc --no-pause`, `test.cmd small --from emulator`
-or `delivery.cmd full --from ibmpc-product`. This selects that layer and all
-outer layers within the requested tier. Checks remain global. Excluded
+or `delivery.cmd full --from ibmpc-product`. This selects the changed owner
+and its consumers within the requested tier. `--from app-utils` selects only
+app-utils and app-softpc. Both `--from x86-debug` and `--from ibmpc-product`
+exclude app-utils. Checks remain global. Excluded
 tests do not count as passes. A changed inner tree or pending provider
 build stops the command. Prepare missing providers explicitly before retry.
 Global qualification still applies to changes to the qualification system

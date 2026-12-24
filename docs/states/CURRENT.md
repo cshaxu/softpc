@@ -2,11 +2,32 @@
 
 ## Current Work
 
-No implementation subtask is active.
+M9 T107 S1 P1 is active and awaiting owner acceptance. The owner authorized a direct architecture rule update for this S only.
+
+## M9 T107 S1 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New |
+| Admission And Approval | Owner admitted T107 and S1 with the architecture rules exception. Open only relevant shared governance, tests, build inputs and manifests. |
+| Objective | Make App Utils and IBMPC Product independent branches with portable enforcement for six source and test pairs. |
+| Non-goals | No S2-S12 implementations, peer changes, guest changes, INI edits or production stubs. |
+| Reference Baseline | b87e8198 after T106 and Td S37. |
+| Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
+| Files And ABI Surface | Shared package checks, CI, build and delivery selection, docs and scoped architecture authority. No new runtime ABI. |
+| Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
+| Verification | Owner and peer negative controls, standalone export, both CPU profiles and full global qualification for gate changes. |
+| Expected Markers | Six registered pairs, no reverse edges, exact owner selection, complete passing inventory and two identical releases. |
+| Asset Needs | Coordinator owns build/t107-s1* and delivery run-* only. 45 minutes, 5 minutes without progress, 8 GiB. |
+| Reporting Requirements | Eight quality areas, tests, changed paths and remote proof. |
+| Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
+| Exit Criteria | Verified implementation and evidence pushed to main for owner review. |
+| Original Owner Request | 好，准入T107，按照修订后的方案将S1至S12写入proposal，app-utils和ibmpc-product互不依赖，介质模式解析归Lib Storage。先执行S1，采用多agent并行预研，严格落实八项质量规范，做好公共十二组件的架构、依赖和门禁治理。特批你在本T本S直接治理规范文档。 |
+| Similar-Issue Sweep | Cover all six pairs, helper targets, both branches, independent tests and integrated selection. |
 
 ## Current Technical Baseline
 
-M9 T106 S80 delivered e9b6fc80. The Windows x86 package supports SPC386 and SPC486. Both publication destinations verified SHA-256 6f92ce078726aaa76f75d991c6bdd843ad69af5de784f0d62bb84365c8dd9914 with user INIs preserved. Public components are frozen. Independent export 138/138 and full qualification 242/242. S46 remains research only. Last recorded effective mirror inventory at S62 P16 was 657 sites and 4116 lines.
+M9 T107 S1 P1 qualified from b87e8198. Windows x86 SPC386 and SPC486, standalone 142/142 and global 246/246. Both publication destinations verified SHA-256 71063880fbc8fcb0a3283173b09b3016e4fdfb9dea21ceb97db24ae5d178b5b1 with user INIs preserved. Public packages are frozen again. T106 S46 remains research only. Last recorded effective mirror inventory at S62 P16 was 657 sites and 4116 lines.
 
 ## Recent M9 Closures
 

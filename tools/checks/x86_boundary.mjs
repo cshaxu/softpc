@@ -31,16 +31,20 @@ function allowed(file, token, target) {
     if (from !== to && target.endsWith('.c')) return false;
     const test = file.startsWith('test/');
     const dependency = target.slice(4);
+    if (!test && (target.startsWith('test/') || dependency === 'lib/types/test_interface.h')) return false;
+    if (to === 'app-utils') return from === to;
     if (target.startsWith('test/lib/'))
         return target === 'test/lib/audio/pcm/probe_interface.h' &&
             (file === 'test/app-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/app-softpc/machine/sound_smoke.c');
-    if (!test && (target.startsWith('test/') || dependency === 'lib/types/test_interface.h')) return false;
+    if (from === 'app-utils' && (!/^src\/(lib|kvm\/types|emulator)\//.test(target) ||
+        /\/(win32|linux)\//.test(target))) return false;
     if (file.startsWith(mirror))
         return target.startsWith(mirror) || (target.startsWith(compat) &&
             (target.endsWith('_interface.h') || overlays.get(file.slice(mirror.length) + ' ' + token) === target.slice(compat.length)));
-    if (test || file.startsWith(app)) {
+    if (test || file.startsWith(app) || from === 'app-utils') {
         if (from !== to && !target.startsWith(mirror) && !target.endsWith('_interface.h')) return false;
         if (to === 'kvm') {
+            if (from === 'app-utils') return true;
             if (from === 'app-softpc/compat') return dependency === 'kvm/types/frame_interface.h';
             if (from === 'app-softpc/machine')
                 return /^kvm\/(types\/event|base\/(window|console)_frame)_interface\.h$/.test(dependency);
@@ -147,7 +151,7 @@ function checkNames(files) {
     for (const tree of ['src', 'test']) {
         const test = tree === 'test';
         for (const [file, path] of files) {
-            if (!file.startsWith(tree + '/') || !/^(src|test)\/(lib|kvm|emulator)\/.+\/.+\.[ch]$/.test(file)) continue;
+            if (!file.startsWith(tree + '/') || !/^(src|test)\/((lib|kvm|emulator)\/.+|app-utils)\/.+\.[ch]$/.test(file)) continue;
             const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
             const abi = dir.replace(/_(linux|win32)$/, '');
             symbols(logicalSource(readFileSync(path, 'latin1')), (name, kind, local, definition) => {
@@ -219,6 +223,8 @@ export function checkBoundary(root, database) {
                 text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' '))) fail('uncontrolled frame writer');
         if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');
         if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\bvm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
+        // Other public test imports are checked by each standalone package.
+        const peerTest = /^test\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.test(file);
         for (const [, token] of text.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*("[^"\n]+"|<[^>\n]+>|\w+)/gm)) {
             if (file.startsWith(app) && owner(file) === 'app-softpc') fail('nonempty value dependencies');
             if (!/^["<]/.test(token)) {
@@ -227,24 +233,28 @@ export function checkBoundary(root, database) {
             }
             const header = token.slice(1, -1).replaceAll('\\', '/').toLowerCase().replace(/^(\.\/)+/, '');
             const target = locate(file, header, token.startsWith('"'), search);
-            if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|host)\/|test\/)/.test(target)) continue;
+            if (peerTest && owner(target) !== 'app-utils') {
+                if (owner(target) === owner(file)) inspect(target, search);
+                continue;
+            }
+            if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|app-utils|host)\/|test\/)/.test(target)) continue;
             if (!allowed(file, token, target)) fail(token + ' -> ' + target);
-            if (target.startsWith(app) || target.startsWith('test/app-softpc/')) inspect(target, search);
+            if (/^(src|test)\/(app-softpc|app-utils)\//.test(target)) inspect(target, search);
         }
     }
 
     const contexts = new Map();
     for (const { file, directory, command, output } of JSON.parse(readFileSync(database, 'utf8'))) {
         const source = key(resolve(directory, file));
-        const shared = /^src\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.exec(source);
-        if (shared) {
+        const shared = /^src\/(lib|kvm|emulator|x86-debug|ibmpc-product|app-utils)\//.exec(source);
+        if (shared || source.startsWith('test/app-utils/')) {
             const object = relative(directory, resolve(directory, output)).replaceAll('\\', '/').toLowerCase();
-            if (!object.startsWith('src/' + shared[1] + '/') && !object.startsWith('test/' + shared[1] + '/') &&
+            if (!(shared && object.startsWith('src/' + shared[1] + '/')) && !object.startsWith('test/' + owner(source) + '/') &&
                 !(source === 'src/lib/window/linux/component.c' &&
                   object.startsWith('test/kvm/cmakefiles/kvm-test-window-component.dir/')))
                 throw Error('Build ownership: ' + object + ' compiles ' + source);
         }
-        if (!files.has(source) || !/^(src|test\/(app-softpc|integration))\//.test(source)) continue;
+        if (!files.has(source)) continue;
         const quote = [], include = [];
         for (const [, option, quoted, bare] of command.matchAll(/(?:^|\s)-(iquote|I)\s*(?:"([^"]+)"|(\S+))/g))
             (option === 'I' ? include : quote).push(key(resolve(directory, quoted ?? bare)));
@@ -253,8 +263,7 @@ export function checkBoundary(root, database) {
         inspect(source, contexts.get(id));
     }
     const inactive = { quote: [], include: defaults, seen: scanned };
-    for (const file of files.keys())
-        if (/^(src|test\/(app-softpc|integration))\//.test(file)) inspect(file, inactive);
+    for (const file of files.keys()) inspect(file, inactive);
 }
 
 if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)

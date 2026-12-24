@@ -62,6 +62,7 @@ enable_testing()
 add_subdirectory(src/emulator)
 add_subdirectory(src/x86-debug)
 add_subdirectory(src/ibmpc-product)
+add_subdirectory(src/app-utils)
 # The mandatory source boundary includes Lib layout and its DAG.
 # KVM naming also runs as a repository check in every selection.
 set_property(DIRECTORY PROPERTY SHARED_EMBEDDED_CHECKS lib.types-layout lib.component-dag kvm.naming)
@@ -70,6 +71,7 @@ add_subdirectory(test/kvm)
 add_subdirectory(test/emulator)
 add_subdirectory(test/x86-debug)
 add_subdirectory(test/ibmpc-product)
+add_subdirectory(test/app-utils)
 target_link_libraries(softpc-machine PRIVATE storage base audio-pcm audio-midi)
 
 # CCPU calls the driver's debug observers, so include the VM objects directly

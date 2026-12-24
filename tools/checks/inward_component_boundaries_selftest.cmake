@@ -5,7 +5,7 @@ if(NOT DEFINED SOFTPC_SOURCE_DIR OR NOT DEFINED SELF_TEST_ROOT)
 endif()
 
 file(REMOVE_RECURSE "${SELF_TEST_ROOT}")
-foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product app-softpc)
+foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product app-utils app-softpc)
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/src/${component}")
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/test/${component}")
 endforeach()
@@ -16,6 +16,19 @@ function(expect_outward_rejection path contents owner dependency)
     check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" "${owner} ->[ \r\n]+${dependency}")
     file(REMOVE "${SELF_TEST_ROOT}/${path}")
 endfunction()
+
+file(WRITE "${SELF_TEST_ROOT}/src/app-utils/legal.h" "#include <emulator/session/session_interface.h>")
+check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" pass)
+expect_outward_rejection(src/app-utils/probe.h
+    "#include <ibmpc-product/entry_interface.h>" app-utils ibmpc-product)
+expect_outward_rejection(test/ibmpc-product/probe.c
+    "#include <App-Utils\\ini_interface.h>" ibmpc-product app-utils)
+expect_outward_rejection(src/x86-debug/CMakeLists.txt
+    "target_link_libraries(probe PRIVATE \"app-utils\")" x86-debug app-utils)
+expect_outward_rejection(test/app-utils/CMakeLists.txt
+    "target_link_libraries(probe PRIVATE x86-debug-product)" app-utils x86-debug)
+expect_outward_rejection(test/emulator/CMakeLists.txt
+    "target_link_libraries(probe PRIVATE app-utils)" emulator app-utils)
 
 expect_outward_rejection(src/x86-debug/CMakeLists.txt
     "target_link_libraries(probe PRIVATE ibmpc-product)" x86-debug ibmpc-product)

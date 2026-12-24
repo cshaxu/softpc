@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-export const layers = readFileSync(new URL('./layers.txt', import.meta.url), 'utf8').trim().split(/\s+/);
+// Each row lists a changed owner followed by all affected consumers.
+const scopes = readFileSync(new URL('./layers.txt', import.meta.url), 'utf8').trim()
+    .split(/\r?\n/).map(row => row.split(/\s+/));
+export const layers = scopes.map(([owner]) => owner);
 
 export function selection(args) {
     const index = args.indexOf('--from');
     if (index < 0) return { args, owners: layers };
     const first = layers.indexOf(args[index + 1]);
     assert(first >= 0, 'Expected --from ' + layers.join(', '));
-    return { args: args.slice(0, index).concat(args.slice(index + 2)), owners: layers.slice(first) };
+    return { args: args.slice(0, index).concat(args.slice(index + 2)), owners: scopes[first] };
 }
 
 export function request(entry, operation, args) {

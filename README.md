@@ -122,7 +122,7 @@ tools\delivery.cmd
 
 To reuse unchanged inner layers, append `--from OWNER`, for example
 `tools\test.cmd small --from app-softpc`. Select the innermost changed
-[owner](tools/layers.txt). Outer layers and repository checks stay included.
+[owner](tools/layers.txt). Its consumers and repository checks stay included.
 Use `tools\Build.cmd --from app-softpc --no-pause` for the product alone.
 
 By default tests build all test programs and run the selected suite against the
@@ -157,6 +157,7 @@ audio and MIDI devices.
 | `src/emulator/` | Shared executor, session and product/UI composition. |
 | `src/x86-debug/` | Shared x86 DEBUG and assembly/disassembly. |
 | `src/ibmpc-product/` | Shared PC commands, hotkeys and entry. |
+| `src/app-utils/` | Build contract for shared application utilities. |
 | `test/` | Matching component unit tests and explicit integration suites. |
 | `tools/` | Build entry and source, package and governance checks. |
 | `assets/` | Published packages, guest media and README screenshots. |
