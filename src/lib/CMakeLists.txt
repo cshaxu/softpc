@@ -89,6 +89,10 @@ if(LIB_CONSOLE_ONLY)
     return()
 endif()
 
+add_library(ini STATIC ini/ini.c)
+library_root(ini)
+target_link_libraries(ini PUBLIC types)
+
 add_library(storage STATIC storage/mode.c storage/file.c storage/medium.c storage/${lib_platform}/file.c)
 library_root(storage)
 target_link_libraries(storage PUBLIC types base)
@@ -112,7 +116,7 @@ endif()
 # peer root remains independently compilable and names its exact dependencies.
 add_library(lib-neutral-corpus INTERFACE)
 target_link_libraries(lib-neutral-corpus INTERFACE
-    types base window console console-broker storage audio-pcm audio-midi)
+    types base window console console-broker ini storage audio-pcm audio-midi)
 
 add_custom_target(lib-verify-manifest
     COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_LIST_DIR}

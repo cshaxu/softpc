@@ -12,7 +12,7 @@ set(provider_window window/window_interface.h base/sync_interface.h base/input_a
 # including aliases and address taking. Base provides platform primitives.
 set(service_api)
 foreach(contract IN LISTS library_headers)
-    if(contract MATCHES "^(audio|console|console-broker|storage)/.*_interface[.]h$")
+    if(contract MATCHES "^(audio|console|console-broker|ini|storage)/.*_interface[.]h$")
         shared_c_tokens(body "${library_body_${contract}}")
         string(REGEX MATCHALL "[a-zA-Z_][a-zA-Z0-9_]*[ \t\r\n]*[(]" signatures "${body}")
         foreach(signature IN LISTS signatures)
@@ -22,7 +22,7 @@ foreach(contract IN LISTS library_headers)
     endif()
 endforeach()
 # Focus is a direct platform implementation, with no root-layer operation.
-list(FILTER service_api INCLUDE REGEX "^lib_(audio|console|storage)_")
+list(FILTER service_api INCLUDE REGEX "^lib_(audio|console|ini|storage)_")
 list(REMOVE_ITEM service_api lib_console_request_focus lib_console_bound)
 list(FILTER service_api EXCLUDE REGEX "^lib_console_backend_")
 list(JOIN service_api "|" service_api)

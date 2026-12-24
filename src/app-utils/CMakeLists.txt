@@ -13,12 +13,6 @@ endif()
 # Verify the package even in a source-only import.
 include("${CMAKE_CURRENT_LIST_DIR}/verify_corpus.cmake")
 
-if(NOT TARGET types)
-    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../lib" lib)
-endif()
-add_library(app-utils-ini STATIC ini.c)
-target_link_libraries(app-utils-ini PUBLIC types)
-
 if(TARGET emulator-machine)
     add_library(app-utils-snapshot STATIC snapshot.c)
     target_link_libraries(app-utils-snapshot PUBLIC emulator-machine PRIVATE storage)

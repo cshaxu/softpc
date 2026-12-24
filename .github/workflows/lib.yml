@@ -53,8 +53,8 @@ jobs:
         run: ctest --test-dir build/lib --no-tests=error --output-on-failure
       - name: Verify INI with Lib alone
         run: |
-          mkdir build\ini && git archive --output=build/ini.tar HEAD src/lib src/app-utils test/lib test/app-utils && tar -xf build/ini.tar -C build/ini
-          cmake -G Ninja -S build/ini/test/app-utils -B build/ini-tests -DCMAKE_BUILD_TYPE=Release && cmake --build build/ini-tests --target app-utils-test-ini && ctest --test-dir build/ini-tests --no-tests=error --output-on-failure
+          mkdir build\ini && git archive --output=build/ini.tar HEAD src/lib test/lib && tar -xf build/ini.tar -C build/ini
+          cmake -G Ninja -S build/ini/test/lib -B build/ini-tests -DCMAKE_BUILD_TYPE=Release && cmake --build build/ini-tests --target lib-test-ini-ini && ctest --test-dir build/ini-tests -R "^lib[.]ini/ini$" --no-tests=error --output-on-failure
       - name: Verify optional PC leaves without Debug or App Utils
         run: |
           mkdir build\pc && git archive --output=build/pc.tar HEAD src/lib src/kvm src/emulator src/ibmpc-product && tar -xf build/pc.tar -C build/pc

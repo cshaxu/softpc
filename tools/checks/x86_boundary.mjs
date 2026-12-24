@@ -32,8 +32,8 @@ function allowed(file, token, target) {
     const test = file.startsWith('test/');
     const dependency = target.slice(4);
     if (!test && (target.startsWith('test/') || dependency === 'lib/types/test_interface.h')) return false;
+    if (dependency === 'lib/ini/ini_interface.h' && from !== 'lib') return file === app + 'product/config.c';
     if (to === 'app-utils') return from === to ||
-        (file === app + 'product/config.c' && dependency === 'app-utils/ini_interface.h') ||
         (file === app + 'product/extensions.c' && dependency === 'app-utils/snapshot_interface.h');
     if (target.startsWith('test/lib/'))
         return target === 'test/lib/audio/pcm/probe_interface.h' &&

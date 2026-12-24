@@ -25,8 +25,7 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
 - Component-owned code, tests, CMake/configuration and component documentation
   follow a directed graph. The common chain is Lib, KVM, Emulator in
   provider-first order. Above Emulator, x86-debug and IBMPC Product form
-  the PC branch. App Utils forms an independent branch. Only application
-  assembly may combine both branches. Repository-root
+  the PC branch. Applications select the required public contracts. Repository-root
   assembly and architecture documentation may describe multiple tiers; they
   are not component-owned dependency declarations.
 - A compatibility adapter replaces an original host boundary; it must not
@@ -40,7 +39,9 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
 
 ## Shared packages
 
-Six pairs form twelve portable directories. Mirror the following permissions
+Five source and test pairs form ten portable directories. Class A contains
+Lib, KVM and Emulator. Class B contains x86-debug and IBMPC Product.
+Mirror the following permissions
 in production, tests, build targets, support fixtures and verification.
 These are upper bounds. Each direct edge still requires specific authorization.
 
@@ -51,15 +52,13 @@ These are upper bounds. Each direct edge still requires specific authorization.
 | Emulator | Lib, KVM |
 | x86-debug | Lib, KVM, Emulator |
 | IBMPC Product | Lib, KVM, Emulator, x86-debug |
-| App Utils | Lib, KVM, Emulator |
-| SoftPC application | Explicitly selected public contracts from either branch or the common chain |
+| SoftPC application | Explicitly selected public contracts from the five packages |
 
-App Utils and both PC packages must remain independent in both directions,
-including through helper targets. Do not encode this graph as a total order.
-Lib Storage owns canonical medium mode conversion. Product code chooses
-accepted names and modes. App Utils may provide separately selectable INI
-and snapshot file operations. Product schemas, commands and lifecycle
-policies remain outside those operations. Optional PC floppy commands
+Lib INI depends only on Types and parses caller-owned text. Lib Storage
+owns medium mode conversion. Emulator Snapshot connects Machine state
+streams and Storage files as a separately selectable target. Machine must
+remain independent of Snapshot. Products own configuration schemas, mode
+restrictions, snapshot formats, commands and lifecycle policies. Optional PC floppy commands
 consume Storage directly. Keep all package imports independent of peer trees.
 
 Pair each shared source root with its own test root. The same inward-only

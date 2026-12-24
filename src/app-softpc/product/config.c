@@ -4,7 +4,7 @@
 #include "app-softpc/sb_config_interface.h"
 #include "lib/base/process_interface.h"
 #include "lib/storage/file_interface.h"
-#include "app-utils/ini_interface.h"
+#include "lib/ini/ini_interface.h"
 #include <stdio.h>
 
 static int app_copy_value(char *target, const char *value)
@@ -80,10 +80,10 @@ int app_load_startup_config(const char *path, app_startup_config *config)
     if (lib_storage_file_read_text(path, 64u * 1024u, &contents) != LIB_STATUS_OK)
         return 0;
     char *cursor = contents;
-    app_utils_ini_kind kind;
-    while (valid && (kind = app_utils_ini_next(&cursor, &key, &value)) != APP_UTILS_INI_END) {
-        if (kind != APP_UTILS_INI_SECTION)
-            valid = kind == APP_UTILS_INI_PAIR && app_apply_setting(config, key, value);
+    lib_ini_kind kind;
+    while (valid && (kind = lib_ini_next(&cursor, &key, &value)) != LIB_INI_END) {
+        if (kind != LIB_INI_SECTION)
+            valid = kind == LIB_INI_PAIR && app_apply_setting(config, key, value);
     }
     lib_release(contents);
     return valid;

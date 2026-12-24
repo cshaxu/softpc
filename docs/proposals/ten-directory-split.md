@@ -17,3 +17,8 @@ The [last import](../history/M9-T107-S17-sync.md) grouped two mechanisms that ha
 5. Reconcile every prior test obligation by behavior, including consolidated package checks. Qualify an export of the ten directories alone, run global small and final large, audit all eight quality areas, verify publication and remote state. Completion requires no stale live reference, coverage loss or XP change.
 
 The consumer inventory includes SoftPC config and extensions. At review the separate NXVM development checkout had in-flight changes. Its PC composition uses trim and next, MyNES uses both capabilities and MyRaidenII uses records. No corresponding NTVDM64 source use was found. Provide migration guidance only. Consumers update headers, names and targets together. No compatibility facade.
+
+## P2 review
+
+Lib INI owns syntax. The single SoftPC record consumer retains schema checks. Moved the exact assertions. Added type-only, forbidden Base and platform policy probes. The owner approved the architecture amendment here. The transitional sixth pair contains only the snapshot bridge until P3. Concurrent manifest refresh initially duplicated entries and failed three checks. Rebuilt once under coordinator ownership and repeated global small, 210 units and 20 checks passed in 30.93 s.
+Published identical EXEs C56BE28B71009C53F132EB9E771A7732236C0FBE2756058471E5DD11678A56ED with unchanged INIs.
