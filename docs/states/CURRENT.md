@@ -2,32 +2,34 @@
 
 ## Current Work
 
-T106 open. S76 accepted and closed at e7125c75. S77 P9 verified, awaiting owner acceptance. All shared packages frozen.
+T106 open. S77 accepted and closed at ef926776. S78 P1 test audit awaiting owner review. Shared packages frozen.
 
-## M9 T106 S77 Packet
+## M9 T106 S78 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S76 and admitted S77 for parallel audit. Owner approved P2-P7, with P6 research only. Owner rejected temporary saves and authorized P8 including the architecture rule spelling. Owner added P9 for KVM, Emulator and Lib except Types. |
-| Objective | Review App Product configuration, assembly, startup, teardown and shared PC policy reuse under all eight quality criteria. |
-| Non-goals | Preserve behavior, coverage, mirror, media, user INIs and peer trees. No snapshot transaction implementation. |
-| Reference Baseline | SoftPC e7125c75. |
-| Candidate Proposal | [Product review](../proposals/product-review.md) |
-| Files And ABI Surface | P9 changes source and link names from df57f709. Consumers rebuild together. P8 renames the public PC source and test pair, symbols, build targets, checks and documentation from b10534f3. App Product sources, resource, local tests, integration consumers, build boundaries and adjacent contracts. |
-| Applicable Rules | Execution, architecture, coding, documentation and design including UI. |
-| Verification | Trace actual calls and test registrations, measure structural complexity and run documentation gates. Focused controls, full cached build, dual publication, all unit and integration tests. |
-| Expected Markers | File ledger, prioritized findings and proposed checks. |
-| Asset Needs | Disposable build/s77 probes. |
-| Reporting Requirements | Separate source evidence, test gaps and runtime hypotheses. |
-| Stop Conditions | P9 qualifies shared identifiers and synchronizes their consumers and gates only. No snapshot behavior changes. |
-| Exit Criteria | Qualify admitted changes and report snapshot alternatives for owner review. |
-| Original Owner Request | 好，验收通过，收口S76，准入T106 S77，按照既定规划采用多agent并行审计app-softpc/product，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。好，批准S77追加P2至P7，按照你的建议依次实施。P6先独立预研快照写入事务，给我方案对比及整改建议，暂不实施。其他保持现有文件结构、代码主体结构和风格不变，原位修复bug、删除无用、合并精简。采用多agent并行执行，严格落实八项质量规范，XP镜像diff零增长，不降低有效测试覆盖，老规矩大五件套。反对，不准使用临时文件方案。把 x86-ibmpc/product原地改名为ibmpc-product即可。授权本S一起做任务治理。按照完整目录层次命名，按照这个改正 追加一个p提交。lib里面 除了type以外 其他所有子组件也要做到规范符号命名。 |
-| Similar-Issue Sweep | Configuration fields, command dispatch, lifecycle ownership, failure propagation and contract symmetry. |
+| Admission And Approval | Owner accepted S77 and admitted S78 for parallel review only. |
+| Objective | Reconcile test ownership, behavior, density, dependencies and cost under all eight criteria. |
+| Non-goals | No implementation, build, rerun, release, shared unfreeze or peer edits. |
+| Reference Baseline | ef926776 and its retained Windows Release test inventory. |
+| Candidate Proposal | [Test review](../proposals/test-review.md) |
+| Files And ABI Surface | Tracked tests, fixtures, registrations and checks under review. Documentation only, no ABI change. |
+| Applicable Rules | Execution, architecture, coding, documentation and current design. |
+| Verification | Compare CTest inventory, last execution and Ninja dependencies, inspect source and assertions. Documentation checks only. Reserve full regression for approved changes. |
+| Expected Markers | Account for each registered case and test file with a retained owner or named receiver. |
+| Asset Needs | Read existing cache only. |
+| Reporting Requirements | Keep, merge, move, delete and add candidates with evidence and limits. |
+| Stop Conditions | Stop before changing tests, production, gates or delivery. |
+| Exit Criteria | Publish the audit and recommendations for owner review. |
+| Original Owner Request | 好，验收通过，收口S77，准入T106 S78，按照你的建议采用多agent并行审计全仓测试，严格落实八项质量规范，给我完整的保留、合并、迁移、删除、补充清单，暂不实施。 |
+| Similar-Issue Sweep | All owners, shared and App integrations, static checks, helper linkage, test identity and process isolation. |
 
 ## Current Technical Baseline
 
-S77 [P9 shared symbols](../proposals/product-review.md#p9-shared-symbol-ownership) verified 138/138 standalone and 245/245 globally. [P8 rename](../proposals/product-review.md#p8-rename) verified independently and globally. [P2-P7 verification](../proposals/product-review.md#p2-p7-verification) passed 245/245 with dual publication. Owner rejected temporary files. Keep existing streaming overwrite.
+S78 [test ledger](../proposals/test-review.md#coverage-ledger) at ef926776. 245 registrations and 260 tracked test paths reviewed. No implementation or new qualification.
+
+S77 [P9 shared symbols](../history/M9-T106-S77-product-review.md#p9-shared-symbol-ownership) verified 138/138 standalone and 245/245 globally. [P8 rename](../history/M9-T106-S77-product-review.md#p8-rename) verified independently and globally. [P2-P7 verification](../history/M9-T106-S77-product-review.md#p2-p7-verification) passed 245/245 with dual publication. Owner rejected temporary files. Keep existing streaming overwrite.
 
 S76 [P1 audit](../history/M9-T106-S76-machine-review.md#p1-audit) at 838c026e. [P2-P9 verification](../history/M9-T106-S76-machine-review.md#p2-p9-verification) passed 245/245 with dual publication. Historical restart CLS remains unresolved.
 
