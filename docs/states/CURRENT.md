@@ -2,16 +2,17 @@
 
 ## Current Work
 
-M9 T107 S17 is active. Owner reopens the shared import after divergence of three pairs.
+No implementation subtask is active.
 
 ## Current Technical Baseline
 
-T107 S16 delivered 9f3046d8. See [review](../history/M9-T107-S16-sync.md). XP and Class A frozen.
+M9 T107 S17 delivered 93b3a49b. Windows x86 supports SPC386 and SPC486. Both releases verified SHA-256 27ba2a25c740a402153cf6d1e1113d3a862f99880920bac0dc635f3e3c0f7be2 with INIs preserved. Twelve shared directories frozen at NXVM class B reference 28cb82cafb. Independent 146/146 and global 250/250. XP mirror and template trees unchanged.
 
 ## Recent M9 Closures
 
 | Task | Closure |
 | --- | --- |
+| T107 | [Reopened completion audit](../history/M9-T107-S17-sync.md) through S17 at 93b3a49b. |
 | T106 | [Completion audit](../history/M9-T106-completion-audit.md) through S80 at e9b6fc80. |
 | T105 | [Completion audit](../history/M9-T105-completion-audit.md) |
 | T104 | [Completion audit](../history/M9-T104-completion-audit.md) |
@@ -35,24 +36,3 @@ T107 S16 delivered 9f3046d8. See [review](../history/M9-T107-S16-sync.md). XP an
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
-
-## M9 T107 S17 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner explicitly reopens T107 for sequential S13 through S17. The B interfaces diverged after S12. |
-| Objective | Global regression and eight-area completion review. |
-| Non-goals | No legacy dialect, XP, public A, peer edits or peer build dependency. |
-| Reference Baseline | SoftPC 2aba1cd4 plus preceding steps. Reviewed B source 28cb82cafb83022d0478930e643c411ce915e155. |
-| Candidate Proposal | [Import brief](../proposals/b-sync.md) |
-| Files And ABI Surface | B pairs and necessary application consumers, tests, build, docs and package only. |
-| Applicable Rules | Task Reading Set including UI, coding, architecture, execution and documentation. |
-| Verification | Global small then full, repository gates and double publication. |
-| Expected Markers | Selected inventory passes, both hashes match and INIs unchanged. |
-| Asset Needs | Existing assets only. Coordinator owns build/delivery*, t107-ini, t107-debug and t107-review scratch, 15 minutes per run, 4 GiB and 4 minutes idle limit. |
-| Reporting Requirements | Diff, owners, tests, release and Git proof, eight-area review at closure. |
-| Stop Conditions | Unexpected drift, changed media, missing checks or failed qualification. |
-| Exit Criteria | Reviewed delivery pushed to main and verified. |
-| Original Owner Request | Reopen T107, import B verbatim, unify INI without legacy syntax, remove duplicate implementations, small per S and final large. |
-| Similar-Issue Sweep | Check all input records, help counts, linear handlers and build consumers across selected roots. |

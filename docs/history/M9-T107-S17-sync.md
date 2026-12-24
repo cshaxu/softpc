@@ -21,3 +21,7 @@ The [original audit](../history/M9-T107-completion-audit.md) covers S1 through S
 
 Initial small passed, then global full passed 248/250. Both package tests failed on a trailing hash comment in the CMake-generated fixture. Converted that fixture to a standalone semicolon comment. Searched settings in CMakeLists, tools, tests and product. Only intentional rejection cases remain. No relaxation of the parser or package checks. Repeated global small 210 units and 20 checks in 30.84 s, then full 210 units, 20 integrations and 20 checks in 48.91 s, including both package variants, command provider, desktop and native audio. Consecutive cached builds 1.85 and 1.98 s. Final embedded timestamp Dec 24 2026 11:25:59. No skipped cases.
 Published identical EXEs 27BA2A25C740A402153CF6D1E1113D3A862F99880920BAC0DC635F3E3C0F7BE2 with unchanged INIs.
+
+## Coordinator disposition
+
+Reviewed S13 7b9bc230, S14 7eb46d89, S15 51706d75, S16 9f3046d8 and S17 93b3a49b against the original approval. Every delivery verified origin/main. The final candidate 93b3a49b44d12ab194aa0f56ec333c1dd66b609e includes the corrected generated fixture. The large run covers the same candidate as the final small run with a fresh stamp. Inventory includes six desktop and three native audio cases. All build and test inputs remain local. Only the reusable caches remain. Shared roots frozen again.
