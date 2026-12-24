@@ -1,0 +1,3 @@
+# M9 T107 S9 at 07f68617
+
+S9 P1. Entry does not link the floppy leaf by default. SoftPC registers its submit and help, retaining its own snapshot callback. No utility coupling. Corrected a gate that mistook an empty build-edge header for a private KVM include. Both focused positive and negative PC checks passed before the complete rerun. run-14440-20282 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 209, integration: 0 } in 29.22 s technical wall time. Both releases verified 6e89c0e04e6a71c64411907a7817d4f04655d7b97291c97435503e39ca54dc83 with INIs preserved.

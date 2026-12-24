@@ -8,8 +8,10 @@ static inline ibmpc_product_ui_options softpc_product_compose_ui(const app_start
 {
     return (ibmpc_product_ui_options){
         .console_control = config->console_control,
-        .kvm.display = config->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE,
-        .kvm.full_screen = config->initial_full_screen
+        .kvm = {
+            .display = config->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE,
+            .full_screen = config->initial_full_screen
+        }
     };
 }
 

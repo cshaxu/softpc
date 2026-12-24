@@ -30,9 +30,12 @@ static int load_input(app_startup_config *config)
 
 int main(void)
 {
-    app_startup_config config = { {0}, {0}, {0}, {0}, 16u * 1024u * 1024u,
-        1, LIB_STORAGE_MEDIUM_OVERLAY,
-        LIB_STORAGE_MEDIUM_OVERLAY };
+    app_startup_config config = {
+        .memory_bytes = 16u * 1024u * 1024u,
+        .console_control = 1,
+        .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
+        .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY
+    };
     char path[SOFTPC_CONFIG_PATH_MAX] = "disk.img";
     static const char truncated[] = "hard_disk_mode=direct\0\nhard_disk_mode=readonly";
     static char boundary[64u * 1024u + 1u];
@@ -139,12 +142,15 @@ int main(void)
     assert(!load_input(&config));
     input = "unknown=1";
     assert(!load_input(&config));
-    assert(app_resolve_image_path(path, "C:/test/softpc.ini"));
-    assert(lib_text_compare(path, "C:/test/disk.img") == 0);
-    assert(app_resolve_image_path(path, "D:/else/softpc.ini"));
-    assert(lib_text_compare(path, "C:/test/disk.img") == 0);
-    path[0] = '\0';
-    assert(app_resolve_image_path(path, "no-directory"));
+    app_startup_config paths = { .floppy_path = "disk.img" };
+    assert(app_resolve_paths(&paths, "C:/test/softpc.ini"));
+    assert(lib_text_compare(paths.floppy_path, "C:/test/disk.img") == 0);
+    assert(app_resolve_paths(&paths, "D:/else/softpc.ini"));
+    assert(lib_text_compare(paths.floppy_path, "C:/test/disk.img") == 0);
+    paths.floppy_path[0] = 0;
+    assert(app_resolve_paths(&paths, "no-directory"));
+    lib_memory_set(paths.printer_output_path, 'x', sizeof(paths.printer_output_path) - 1u);
+    assert(!app_resolve_paths(&paths, "C:/config"));
     assert(app_get_config_path(path));
     assert(lib_text_compare(path, "C:\\tools\\softpc.ini") == 0);
     directory = "C:\\";
@@ -165,7 +171,7 @@ int main(void)
     assert(lib_text_compare(config.floppy_path, "\xe6\xb5\x8b.img") == 0);
     assert(lib_text_compare(config.serial_output_path, "\xf0\x9f\x8e\xb5.bin") == 0);
     assert(lib_text_compare(config.printer_output_path, "\xe6\xb5\x8b.bin") == 0);
-    assert(app_resolve_image_path(config.floppy_path, path));
+    assert(app_resolve_paths(&config, path));
     assert(lib_text_compare(config.floppy_path, "C:/\xe6\xb5\x8b\\\xe6\xb5\x8b.img") == 0);
     input = "floppy=a.img\r\nhard_disk=b.img\nserial_output=c.log\rprinter_output=d.log";
     assert(load_input(&config));

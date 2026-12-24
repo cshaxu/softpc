@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S9 P1 active.
+M9 T107 S10 P1 active.
 
-## M9 T107 S9 Packet
+## M9 T107 S10 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | Add optional Floppy command and help using Storage directly. Prove minimal linkage, explicit registration and absence on products without drives. |
+| Objective | Reuse nested options at assembly. Remove redundant translations with checked path storage lifetimes and unchanged settings. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | 40fa732d |
+| Reference Baseline | 07f68617 |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | Optional PC floppy command, product registration, help, gates and tests |
+| Files And ABI Surface | SoftPC product configuration, UI and Machine option assembly, lifetime and path tests |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -23,11 +23,11 @@ M9 T107 S9 P1 active.
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
 | Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
 | Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
-| Similar-Issue Sweep | Review callers, tests and parallel owners for IBMPC Product. |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for SoftPC App. |
 
 ## Current Technical Baseline
 
-S9 P1. Entry does not link the floppy leaf by default. SoftPC registers its submit and help, retaining its own snapshot callback. No utility coupling. Corrected a gate that mistook an empty build-edge header for a private KVM include. Both focused positive and negative PC checks passed before the complete rerun. run-14440-20282 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 209, integration: 0 } in 29.22 s technical wall time. Both releases verified 6e89c0e04e6a71c64411907a7817d4f04655d7b97291c97435503e39ca54dc83 with INIs preserved.
+S10 P1. Retained S79 separation of config from PC and KVM headers. Only composition builds nested UI options and the borrowed Machine options. The startup object outlives run and owns all four paths. Removed the duplicate resolver. Verified absolute and empty paths, mixed separators, UTF-8, late overflow, UI defaults, full screen and creation failure. run-14747-14825 from app-softpc. { checks: 20, unit: 72, integration: 0 } in 20.93 s technical wall time. Both releases verified ba8b60b656d87aca36bb17eda317a96617451b0e0c3d8965f79730e06d654c33 with INIs preserved.
 
 ## Recent M9 Closures
 

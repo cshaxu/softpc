@@ -4,7 +4,6 @@
 #include "app-softpc/sb_config_interface.h"
 #include "lib/base/process_interface.h"
 #include "lib/storage/file_interface.h"
-
 #include "app-utils/ini_interface.h"
 #include <stdio.h>
 
@@ -19,11 +18,6 @@ static int app_copy_value(char *target, const char *value)
 int app_get_config_path(char *path)
 {
     return lib_base_process_adjacent(path, SOFTPC_CONFIG_PATH_MAX, "softpc.ini") == LIB_STATUS_OK;
-}
-
-int app_resolve_image_path(char *path, const char *config_path)
-{
-    return lib_base_process_resolve(path, SOFTPC_CONFIG_PATH_MAX, config_path);
 }
 
 static int app_sb_setting(lib_u8 *resources, const char *value, const char *standard,
@@ -95,8 +89,10 @@ int app_load_startup_config(const char *path, app_startup_config *config)
 
 int app_resolve_paths(app_startup_config *config, const char *path)
 {
-    return app_resolve_image_path(config->floppy_path, path) &&
-        app_resolve_image_path(config->hard_disk_path, path) &&
-        app_resolve_image_path(config->serial_output_path, path) &&
-        app_resolve_image_path(config->printer_output_path, path);
+    char *paths[] = { config->floppy_path, config->hard_disk_path,
+        config->serial_output_path, config->printer_output_path };
+    for (lib_size i = 0; i < sizeof(paths) / sizeof(paths[0]); ++i) {
+        if (!lib_base_process_resolve(paths[i], SOFTPC_CONFIG_PATH_MAX, path)) return 0;
+    }
+    return 1;
 }
