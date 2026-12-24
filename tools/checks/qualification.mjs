@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { staged } from '../handoff.mjs';
 import { plan, reconcile, request, selection, layers } from '../coverage.mjs';
 
 assert.throws(() => request('test', 'publish', []));
@@ -46,17 +47,84 @@ assert.throws(() => reconcile(['gate'], result.replace('run', 'notrun')));
 assert.throws(() => reconcile(['gate'], result.replace('/>', '><failure/></testcase>')));
 
 const [cmake, candidate, object, stamp] = process.argv.slice(2);
+
+// A valid path list must describe all tested inputs, not just selected files.
+const root = process.cwd();
+const repo = mkdtempSync(resolve('handoff-'));
+const environment = process.env;
+try {
+    process.env = Object.fromEntries(Object.entries(environment).filter(([k]) => !k.startsWith('GIT_')));
+    process.chdir(repo);
+    const git = (...args) => execFileSync('git', args, { stdio: 'pipe' });
+    git('init', '--quiet');
+    mkdirSync('src');
+    // Use the actual scope guard and a tiny disposable Ninja graph.
+    const guard = fileURLToPath(new URL('layers.cmake', import.meta.url));
+    const reuse = () => execFileSync(cmake, ['-DROOT=' + repo, '-DNINJA=ninja', '-P', guard],
+        { env: { ...process.env, RUN_DIR: repo, SOFTPC_FROM: 'app-softpc' }, stdio: 'pipe' });
+    const graph = layers.slice(0, -1).map(owner => 'build src/' + owner + '/all: phony').join('\n');
+    writeFileSync('build.ninja', graph + '\n');
+    mkdirSync('src/app-softpc');
+    writeFileSync('src/app-softpc/local.c', '');
+    reuse();
+    writeFileSync('CMakeLists.txt', '');
+    assert.throws(reuse, /Changes outside selected layers/);
+    unlinkSync('CMakeLists.txt');
+    writeFileSync('build.ninja', 'rule probe\n  command = cmake -E false\nbuild missing: probe\n' +
+        graph.replace(': phony', ': phony missing') + '\n');
+    assert.throws(reuse, /Prepare inner products/);
+    writeFileSync('src/a.c', 'first\n');
+    git('add', '--', 'src/a.c');
+    assert.throws(reuse, /Changes outside selected layers/);
+    unlinkSync('src/app-softpc/local.c');
+    const list = ['src/a.c'];
+    writeFileSync('notes.md', 'unrelated');
+    const tree = staged(list);
+    writeFileSync('src/b.c', 'extra\n');
+    assert.throws(() => staged(list), /Unstaged build inputs.*src\/b.c/);
+    git('add', '--', 'src/b.c');
+    assert.throws(() => staged(list), /Review the exact index/);
+    list.push('src/b.c');
+    assert.notEqual(staged(list), tree);
+    writeFileSync('src/b.c', 'modified\n');
+    assert.throws(() => staged(list), /Unstaged build inputs.*src\/b.c/);
+    unlinkSync('src/b.c');
+    assert.throws(() => staged(list), /Unstaged build inputs.*src\/b.c/);
+} finally {
+    process.env = environment;
+    process.chdir(root);
+    rmSync(repo, { recursive: true });
+}
+
 const publish = fileURLToPath(new URL('../Publish.cmake', import.meta.url));
 const dest = resolve('fixture');
 mkdirSync(dest, { recursive: true });
 const old = resolve(dest, 'softpc32.exe');
-const deploy = path => execFileSync(cmake, ['-DDEST=' + dest, '-DWORK=' + resolve('work'),
+const deploy = (path, target = dest, work = resolve('work')) => execFileSync(cmake, [
+    '-DDEST=' + target, '-DWORK=' + work,
     '-DCANDIDATE32=' + path, '-P', publish], { stdio: 'pipe' });
 writeFileSync(old, 'previous');
 assert.throws(() => deploy(old), /Expected a PE i386 candidate/);
 assert.equal(readFileSync(old, 'utf8'), 'previous');
+// One blocked transaction cannot overwrite the other destination or its INI.
+const second = resolve('second');
+const transaction = resolve('second-work');
+const blocked = resolve(transaction, 'journal');
+const ini = resolve(second, 'softpc.ini');
+const other = resolve(second, 'softpc32.exe');
+mkdirSync(second, { recursive: true });
+mkdirSync(transaction, { recursive: true });
+writeFileSync(other, 'previous');
+writeFileSync(ini, 'keep');
+writeFileSync(blocked, 'fixture');
 deploy(candidate);
+assert.throws(() => deploy(candidate, second, transaction), /Interrupted publication requires/);
 assert.deepEqual(readFileSync(old), readFileSync(candidate));
+assert.equal(readFileSync(other, 'utf8'), 'previous');
+unlinkSync(blocked);
+deploy(candidate, second, transaction);
+assert.deepEqual(readFileSync(other), readFileSync(candidate));
+assert.equal(readFileSync(ini, 'utf8'), 'keep');
 
 // Bind the delivery proof to the actual object and its terminated PE string.
 const checker = fileURLToPath(new URL('build_timestamp.cmake', import.meta.url));

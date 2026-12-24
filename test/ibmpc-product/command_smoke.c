@@ -121,12 +121,12 @@ static lib_i32 check_optional_extensions(const ibmpc_product_extensions *extensi
     emulator_session_command_result result = {0};
     ibmpc_product_extensions conflicting = *extensions;
 
-    conflicting.submit_hotkey = LIB_NULL;
+    conflicting.hotkey.submit_hotkey = LIB_NULL;
     if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_INVALID_ARGUMENT || provider.context != LIB_NULL)
         return 34;
-    conflicting.hotkeys = &extensions->hotkeys[1];
-    conflicting.hotkey_count = 1u;
+    conflicting.hotkey.hotkeys = &extensions->hotkey.hotkeys[1];
+    conflicting.hotkey.hotkey_count = 1u;
     if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_OK) return 35;
     ibmpc_product_dispose(&unsupported);
@@ -148,10 +148,10 @@ static lib_i32 check_registration(ibmpc_product_extensions conflicting)
 {
     ibmpc_product_context unsupported = {0};
     emulator_session_command_provider provider = {0};
-    ibmpc_product_hotkey conflict = conflicting.hotkeys[0];
+    ibmpc_product_hotkey conflict = conflicting.hotkey.hotkeys[0];
 
-    conflicting.hotkeys = &conflict;
-    conflicting.hotkey_count = 1u;
+    conflicting.hotkey.hotkeys = &conflict;
+    conflicting.hotkey.hotkey_count = 1u;
     conflict.registration.key = 'D';
     if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_INVALID_STATE) return 21;
@@ -174,13 +174,13 @@ static lib_i32 check_delivery(ibmpc_product_context *command, emulator_session_c
 
     if (!provider.handle_window_close ||
         provider.handle_window_close(provider.context) != EMULATOR_SESSION_REQUEST_PAUSE) return 33;
-    kvm_base_hotkey_matcher_initialize(&matcher, &command->hotkey_registry);
+    kvm_base_hotkey_matcher_initialize(&matcher, &command->hotkey.registry);
     const lib_bool delivered = kvm_base_hotkey_matcher_submit(&matcher,
         &(kvm_types_input_event){.type = KVM_TYPES_EVENT_KEY, .data.key = {.key = 'W',
             .modifiers = LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, .pressed = LIB_TRUE}},
         fixture_dispatch_hotkey, &provider, LIB_TRUE);
     kvm_base_hotkey_matcher_discard(&matcher);
-    if (!delivered || hotkey_submissions != 1u || command->hotkey_registry.count != 7u) return 20;
+    if (!delivered || hotkey_submissions != 1u || command->hotkey.registry.count != 7u) return 20;
     return 0;
 }
 
@@ -192,7 +192,7 @@ static lib_i32 check_help(ibmpc_product_context *command, emulator_session_comma
     if (!check_hotkey_order(result.text) ||
         lib_text_find_substring(result.text, "fixture action") == LIB_NULL ||
         lib_text_find_substring(result.text, "fixture App input") == LIB_NULL) return 23;
-    if (!check_chords(&command->hotkey_registry)) return 26;
+    if (!check_chords(&command->hotkey.registry)) return 26;
     provider.open(provider.context, &result);
     if (lib_text_find_substring(result.text,
             "Control your virtual machine:") == LIB_NULL ||
@@ -262,8 +262,8 @@ static lib_i32 check_commands(ibmpc_product_context *command, emulator_session_c
 
     provider.reject_line(provider.context, &result);
     if (!result.arm_prompt || lib_text_compare(result.prompt, "> ") != 0) return 36;
-    command->debug_active = LIB_TRUE;
-    command->debug_prompt[0] = ':';
+    command->command.debug_active = LIB_TRUE;
+    command->command.debug_prompt[0] = ':';
     provider.reject_line(provider.context, &result);
     if (!result.arm_prompt || lib_text_compare(result.prompt, ":") != 0 ||
         lib_text_find_substring(result.text, "Command is too long.") == LIB_NULL) return 37;
@@ -283,13 +283,18 @@ lib_i32 main(void)
     ibmpc_product_context command = {0};
     emulator_session_command_provider provider = {0};
     const ibmpc_product_extensions extensions = {
-        .context = &command,
-        .submit = fixture_extension,
-        .submit_snapshot = fixture_snapshot,
-        .help = {help_rows, sizeof(help_rows) / sizeof(help_rows[0])},
-        .hotkeys = hotkeys,
-        .hotkey_count = sizeof(hotkeys) / sizeof(hotkeys[0]),
-        .submit_hotkey = fixture_hotkey
+        .command = {
+            .context = &command,
+            .submit = fixture_extension,
+            .submit_snapshot = fixture_snapshot,
+            .help = {help_rows, sizeof(help_rows) / sizeof(help_rows[0])}
+        },
+        .hotkey = {
+            .context = &command,
+            .hotkeys = hotkeys,
+            .hotkey_count = sizeof(hotkeys) / sizeof(hotkeys[0]),
+            .submit_hotkey = fixture_hotkey
+        }
     };
     lib_i32 status = check_optional_extensions(&extensions);
 

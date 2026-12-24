@@ -2,7 +2,7 @@
 #include "lib/types/file_interface.h"
 #include "kvm/base/hotkey_interface.h"
 #include "emulator/product/composition_interface.h"
-#include "ibmpc-product/product.h"
+#include "ibmpc-product/entry_interface.h"
 
 struct fixture_product { lib_bool live; };
 
@@ -34,38 +34,44 @@ static lib_status fixture_extensions(emulator_product_machine *machine,
 {
     ++extension_calls;
     if (machine->machine != &fixture || failure == 5u) return LIB_STATUS_INVALID_ARGUMENT;
-    extensions->context = &fixture;
+    extensions->command.context = &fixture;
+    extensions->hotkey.context = &fixture;
     return LIB_STATUS_OK;
 }
 
-lib_bool ibmpc_product_hotkey_dispatch(void *context, emulator_session_machine_state state,
+lib_bool ibmpc_product_hotkey_dispatch(ibmpc_product_hotkey_context *hotkey,
+    emulator_product_monitor_provider *monitor, emulator_session_machine_state state,
     const lib_u8 *identifier, emulator_session_command_result *out)
 {
-    (void)context;
     (void)state;
     (void)identifier;
     (void)out;
-    return LIB_TRUE;
+    return hotkey->registry.count == 1u && monitor->hotkeys.rows == &fixture_hotkey;
 }
 
-lib_status ibmpc_product_hotkey_configure(ibmpc_product_context *command)
+lib_status ibmpc_product_hotkey_configure(ibmpc_product_hotkey_context *hotkey,
+    emulator_product_monitor_provider *monitor)
 {
     ++provider_calls;
-    if (command->machine != (emulator_machine *)&fixture ||
-        command->extensions.context != (extension_calls ? &fixture : LIB_NULL))
+    if (hotkey->machine != (emulator_machine *)&fixture ||
+        hotkey->extensions.context != (extension_calls ? &fixture : LIB_NULL))
         return LIB_STATUS_INVALID_ARGUMENT;
-    command->monitor.hotkeys = (emulator_product_help_map){&fixture_hotkey, 1u};
-    command->hotkey_registry.count = 1u;
-    command->hotkey_registry.entries[0].key = 'W';
+    monitor->hotkeys = (emulator_product_help_map){&fixture_hotkey, 1u};
+    hotkey->registry.count = 1u;
+    hotkey->registry.entries[0].key = 'W';
     return failure == 3u ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
 }
 
-lib_status ibmpc_product_command_initialize(ibmpc_product_context *command,
-    emulator_session_command_provider *provider)
+lib_status ibmpc_product_command_initialize(ibmpc_product_command_context *command,
+    emulator_product_monitor_provider *monitor, emulator_session_command_provider *provider)
 {
-    if (command->monitor.context != command || provider->context != &command->monitor ||
-        provider->handle_hotkey != ibmpc_product_hotkey_dispatch ||
-        !provider->handle_window_close || command->monitor.hotkeys.rows != &fixture_hotkey)
+    emulator_session_command_result out;
+    if (monitor->context != command || provider->context != monitor ||
+        command->machine != (emulator_machine *)&fixture ||
+        command->extensions.context != (extension_calls ? &fixture : LIB_NULL) ||
+        !provider->handle_hotkey || !provider->handle_window_close ||
+        !provider->handle_hotkey(provider->context, EMULATOR_SESSION_MACHINE_RUNNING,
+            (const lib_u8 *)"fixture", &out))
         return LIB_STATUS_INVALID_ARGUMENT;
     if (failure == 4u) return LIB_STATUS_INVALID_STATE;
     return LIB_STATUS_OK;
@@ -127,7 +133,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     return disposed == 1u ? result : 2;
 }
 
-void ibmpc_product_dispose(ibmpc_product_context *command)
+void ibmpc_product_command_dispose(ibmpc_product_command_context *command)
 { (void)command; ++disposed; }
 
 lib_i32 main(void)

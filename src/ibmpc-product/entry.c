@@ -1,6 +1,6 @@
 /* Copyright 2012-2026 Neko. */
 
-#include "ibmpc-product/product.h"
+#include "ibmpc-product/entry_interface.h"
 #include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
 
@@ -36,26 +36,45 @@ static emulator_session_request ibmpc_product_close(void *context)
     return EMULATOR_SESSION_REQUEST_PAUSE;
 }
 
+_Static_assert(lib_offsetof(ibmpc_product_context, monitor) == 0,
+    "Entry callbacks share the Monitor address");
+
+static lib_bool ibmpc_product_handle_hotkey(void *opaque,
+    emulator_session_machine_state state, const lib_u8 *identifier,
+    emulator_session_command_result *out)
+{
+    ibmpc_product_context *product = opaque;
+    return ibmpc_product_hotkey_dispatch(&product->hotkey, &product->monitor, state, identifier, out);
+}
+
 lib_status ibmpc_product_initialize(ibmpc_product_context *product,
     emulator_machine *machine, const ibmpc_product_extensions *extensions,
     emulator_session_command_provider *provider)
 {
     lib_status status;
     emulator_session_command_provider callbacks = {
-        .handle_hotkey = ibmpc_product_hotkey_dispatch,
+        .handle_hotkey = ibmpc_product_handle_hotkey,
         .handle_window_close = ibmpc_product_close
     };
 
     if (!product || !machine || !provider) return LIB_STATUS_INVALID_ARGUMENT;
-    *product = (ibmpc_product_context){.machine = machine};
-    if (extensions) product->extensions = *extensions;
-    product->monitor.context = product;
+    *product = (ibmpc_product_context){.command.machine = machine, .hotkey.machine = machine};
+    if (extensions) {
+        product->command.extensions = extensions->command;
+        product->hotkey.extensions = extensions->hotkey;
+    }
+    product->monitor.context = &product->command;
     callbacks.context = &product->monitor;
-    status = ibmpc_product_hotkey_configure(product);
+    status = ibmpc_product_hotkey_configure(&product->hotkey, &product->monitor);
     if (status == LIB_STATUS_OK)
-        status = ibmpc_product_command_initialize(product, &callbacks);
+        status = ibmpc_product_command_initialize(&product->command, &product->monitor, &callbacks);
     if (status == LIB_STATUS_OK) *provider = callbacks;
     return status;
+}
+
+void ibmpc_product_dispose(ibmpc_product_context *product)
+{
+    if (product != LIB_NULL) ibmpc_product_command_dispose(&product->command);
 }
 
 static lib_status ibmpc_product_configure(void *opaque,
@@ -83,8 +102,8 @@ static lib_status ibmpc_product_configure(void *opaque,
     }
     out_options->console_control = context->definition->ui.console_control;
     out_options->presentation.kvm = context->definition->ui.kvm;
-    out_options->presentation.kvm.window.component.hotkeys = context->product.hotkey_registry;
-    out_options->presentation.kvm.console.hotkeys = context->product.hotkey_registry;
+    out_options->presentation.kvm.window.component.hotkeys = context->product.hotkey.registry;
+    out_options->presentation.kvm.console.hotkeys = context->product.hotkey.registry;
     out_options->presentation.running_window_title = context->running_title;
     out_options->presentation.paused_window_title = context->paused_title;
     out_options->presentation.graphics_console_status_text = context->graphics_status;

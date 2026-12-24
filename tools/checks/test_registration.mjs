@@ -4,6 +4,12 @@ import { normalize } from 'node:path';
 const [ctest, directory, ...expected] = process.argv.slice(2);
 const { tests } = JSON.parse(execFileSync(ctest,
     ['--test-dir', directory, '--show-only=json-v1'], { encoding: 'utf8' }));
+// These mandatory checks also own positive scans in embedded shared suites.
+for (const name of ['checks/standalone_source_boundary', 'checks/kvm_naming']) {
+    const test = tests.find(t => t.name === name);
+    if (!test?.properties.some(p => p.name === 'LABELS' && p.value.includes('checks')))
+        throw new Error('Missing mandatory shared check: ' + name);
+}
 const registered = new Set();
 const invocations = new Set();
 for (const { name, command } of tests) {

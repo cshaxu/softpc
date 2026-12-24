@@ -6,10 +6,14 @@ import { join } from 'node:path';
 const git = (...args) => execFileSync('git', ['--literal-pathspecs', ...args],
     { encoding: 'utf8', maxBuffer: 32 << 20 }).trimEnd();
 
-function staged(paths) {
+export const inputRoots = ['src', 'test', 'tools', 'CMakeLists.txt', 'CMakePresets.json'];
+
+export function staged(paths) {
     assert(paths.length, 'List the task files explicitly');
     const files = git('diff', '--cached', '--name-only', '--no-renames', '-z').split('\0').filter(Boolean);
     assert.deepEqual(files.sort(), [...paths].sort(), 'Review the exact index, including deletions');
+    const omitted = git('ls-files', '-mo', '--exclude-standard', '-z', '--', ...inputRoots);
+    assert(!omitted, 'Unstaged build inputs: ' + omitted.split('\0').filter(Boolean).join(', '));
     git('diff', '--exit-code', '--quiet', '--', ...paths);
     git('diff', '--cached', '--check');
     return git('write-tree');

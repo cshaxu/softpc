@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { handoff } from './handoff.mjs';
+import { handoff, inputRoots } from './handoff.mjs';
 import { plan, reconcile, request, selection, layers } from './coverage.mjs';
 
 const execute = promisify(execFile);
@@ -14,6 +14,9 @@ const { args: [operation = 'full', ...args], owners } = selection(argv);
 const delivery = entry === 'delivery';
 const destinations = [resolve('assets/binary'), 'O:/assets/softpc-win95'];
 const report = { entry, operation, args, owners, node: process.version, seconds: {} };
+// entry.cmd creates a fresh evidence directory before tool discovery.
+const started = statSync(run).birthtimeMs;
+report.seconds.preflight = (Date.now() - started) / 1000;
 const read = file => readFileSync(file, 'utf8');
 const write = (file, data) => writeFileSync(join(run, file), JSON.stringify(data, null, 2));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -49,7 +52,7 @@ async function cmake(name, ...params) {
 
 function inputs() {
     const paths = command('git', ['ls-files', '-co', '--exclude-standard', '-z', '--',
-        'src', 'test', 'tools', 'CMakeLists.txt', 'CMakePresets.json']).split('\0').filter(Boolean);
+        ...inputRoots]).split('\0').filter(Boolean);
     const inputHash = createHash('sha256');
     for (const file of paths.sort()) inputHash.update(file).update(existsSync(file) ? hash(file) : '-');
     return inputHash.digest('hex');
@@ -66,7 +69,7 @@ async function build() {
     const targets = [];
     if (owners.length !== layers.length) {
         process.env.SOFTPC_FROM = owners[0];
-        await cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'softpc-check-inner');
+        await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'softpc-check-inner'));
         targets.push('--target', 'softpc-app-tests', ...owners.slice(0, -1).map(k => 'test/' + k + '/all'));
     }
     const compile = name => stage(name, async () => {
@@ -166,11 +169,12 @@ async function main() {
     const { scope, names, previous } = request(entry, operation, args);
     report.git = command('git', ['rev-parse', 'HEAD']).trim();
     if (!['unit', 'small', 'build', 'publish'].includes(scope))
-        await cmake('supervisor', '-P', 'tools/Headless-Run.cmake');
+        await stage('supervisor', () => cmake('supervisor', '-P', 'tools/Headless-Run.cmake'));
     if (previous) resume(previous, operation === 'test' ? 'publish' : 'build');
     else report.product = await build();
     if (scope === 'build') return;
-    const { tests: inventory } = JSON.parse(command('ctest.exe', ['--test-dir', tree, '--show-only=json-v1']));
+    const { tests: inventory } = await stage('inventory', () =>
+        JSON.parse(command('ctest.exe', ['--test-dir', tree, '--show-only=json-v1'])));
     write('inventory.json', inventory);
     const groups = plan(inventory, scope, names, report.owners);
     console.log('Coverage:', report.owners.join(' -> '));
@@ -179,7 +183,7 @@ async function main() {
     if (operation === 'test') verifyReleases();
     await stage('tests', () => tests(groups));
     assert.deepEqual(product(), report.product);
-    assert.equal(inputs(), report.inputs, 'Build inputs changed');
+    assert.equal(await stage('recheck', inputs), report.inputs, 'Build inputs changed');
     if (delivery) {
         verifyReleases();
         command('git', ['diff', '--check', 'HEAD']);
@@ -189,10 +193,10 @@ async function main() {
 }
 
 try {
-    report.inputs = inputs();
+    report.inputs = await stage('inputs', inputs);
     if (delivery && operation === 'commit-push') {
         const commit = await stage('commit', () => transfer('commit', args));
-        report.inputs = inputs();
+        report.inputs = await stage('recheck', inputs);
         await stage('push', () => transfer('push', [args[0], commit]));
     } else if (delivery && ['review', 'commit', 'push'].includes(operation))
         await stage(operation, () => transfer(operation, args));
@@ -203,5 +207,7 @@ try {
     console.error(error.message, error.stdout?.toString().slice(-2000) ?? '');
     process.exitCode = error.status || Number(error.code) || 1;
 } finally {
+    report.wallSeconds = (Date.now() - started) / 1000;
+    console.log(operation, 'wall time', report.wallSeconds, 's');
     write('report.json', report);
 }

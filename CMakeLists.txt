@@ -62,6 +62,9 @@ enable_testing()
 add_subdirectory(src/emulator)
 add_subdirectory(src/x86-debug)
 add_subdirectory(src/ibmpc-product)
+# The mandatory source boundary includes Lib layout and its DAG.
+# KVM naming also runs as a repository check in every selection.
+set_property(DIRECTORY PROPERTY SHARED_EMBEDDED_CHECKS lib.types-layout lib.component-dag kvm.naming)
 add_subdirectory(test/lib)
 add_subdirectory(test/kvm)
 add_subdirectory(test/emulator)
@@ -82,7 +85,7 @@ add_library(softpc-vm OBJECT
 target_include_directories(softpc-vm PUBLIC src PRIVATE src/app-softpc)
 target_compile_definitions(softpc-vm PRIVATE _CRT_SECURE_NO_WARNINGS
     SOFTPC_STANDALONE=1)
-target_link_libraries(softpc-vm PUBLIC softpc-machine emulator-machine storage kvm-base)
+target_link_libraries(softpc-vm PUBLIC softpc-machine storage kvm-types)
 if(WIN32)
     target_link_libraries(softpc-vm PRIVATE user32 gdi32)
 endif()
@@ -301,8 +304,7 @@ add_executable(softpcvm
     $<TARGET_OBJECTS:softpc-entry>
     $<TARGET_OBJECTS:softpc-config>
     src/app-softpc/product/composed_machine.c
-    src/app-softpc/product/extensions.c
-    $<TARGET_OBJECTS:softpc-firmware>)
+    src/app-softpc/product/extensions.c)
 target_link_libraries(softpcvm PRIVATE softpc-vm)
 target_link_libraries(softpcvm PRIVATE ibmpc-product types storage)
 
@@ -449,6 +451,7 @@ target_compile_definitions(softpc-cpu-profile-smoke PRIVATE SPC486)
 # in any shared source or transitive include, including generated C-VID.
 add_library(softpc-machine-spc386 STATIC)
 foreach(machine IN ITEMS softpc-machine softpc-machine-spc386)
+    target_sources(${machine} INTERFACE $<TARGET_OBJECTS:softpc-firmware>)
     set_property(TARGET ${machine} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
     target_link_options(${machine} INTERFACE -flto-partition=one)
 endforeach()
@@ -578,7 +581,7 @@ target_link_libraries(softpc-media-snapshot-smoke PRIVATE storage)
 add_test(NAME "app-softpc/compat/media_snapshot_smoke" COMMAND softpc-media-snapshot-smoke)
 set_tests_properties("app-softpc/compat/media_snapshot_smoke" PROPERTIES TIMEOUT 20 LABELS "unit")
 target_link_libraries(softpc-snapshot-transaction-smoke PRIVATE softpc-vm
-    emulator-machine)
+    emulator-machine kvm-base)
 add_test(NAME "integration/app-softpc/snapshot_transaction_smoke"
     COMMAND softpc-snapshot-transaction-smoke)
 set_tests_properties("integration/app-softpc/snapshot_transaction_smoke" PROPERTIES TIMEOUT 20 LABELS "integration")
@@ -856,8 +859,7 @@ add_executable(softpc-presentation-shutdown-smoke
 target_include_directories(softpc-presentation-shutdown-smoke PRIVATE src src/app-softpc
     src/app-softpc/compat src/app-softpc/product)
 get_target_property(shutdown_test_sources softpcvm SOURCES)
-list(REMOVE_ITEM shutdown_test_sources $<TARGET_OBJECTS:softpc-entry>
-    $<TARGET_OBJECTS:softpc-firmware>)
+list(REMOVE_ITEM shutdown_test_sources $<TARGET_OBJECTS:softpc-entry>)
 target_sources(softpc-presentation-shutdown-smoke PRIVATE ${shutdown_test_sources})
 target_link_libraries(softpc-presentation-shutdown-smoke PRIVATE softpc-machine
     ${shutdown_test_links})
@@ -914,11 +916,6 @@ endforeach()
 target_sources(softpc-sound-smoke PRIVATE $<TARGET_OBJECTS:softpc-test-midi>)
 foreach(softpc_test_target IN LISTS SOFTPC_TEST_TARGETS)
     target_include_directories(${softpc_test_target} PRIVATE src/app-softpc)
-endforeach()
-set(firmware_tests ${SOFTPC_TEST_TARGETS})
-list(REMOVE_ITEM firmware_tests softpc-keycode-smoke softpc-audio-failure-smoke softpc-hdd-media-failure-smoke)
-foreach(softpc_test_target IN LISTS firmware_tests)
-    target_sources(${softpc_test_target} PRIVATE $<TARGET_OBJECTS:softpc-firmware>)
 endforeach()
 foreach(softpc_test_target IN ITEMS ${SOFTPC_TEST_TARGETS} softpc-config-smoke softpc-extensions-smoke
         softpc-test-pcm softpc-test-midi softpc-test-mirror-driver softpc-test-machine

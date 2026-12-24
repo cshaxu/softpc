@@ -1,6 +1,6 @@
 # Build and verification audit
 
-Review the [approved sequence](../history/M9-T106-S75-pc-policy.md#remaining-plan) at 0c50225a. Read-only evidence and proposals only.
+Review the [approved sequence](../history/M9-T106-S75-pc-policy.md#remaining-plan) at 0c50225a. P1 records the read-only audit.
 
 ## Scope and evidence
 
@@ -59,3 +59,44 @@ Release has 143 executable link rules. The Machine libraries contain 253 objects
 8. Consistency. Use one ownership and path convention across both profiles, source and test, standalone and combined builds. Preserve CMake and CTest 4.4.1 and current tool checks. Keep the same cleanup and failure rules. No workflow or rule edit proposed as part of this audit.
 
 Suggested order pending approval. P2 qualify the tested input set against the reviewed tree and enforce layered scope. P3 add complete timing and isolated phase controls. P4 isolate the 20 common link candidates. P5 test the 15 resource edges. P6 measure the same-owner driver option. P7 consolidate proven repeated positives and batch layer probes if justified. P8 measure interactive setup and teardown, then independently verify the final candidate with full delivery. Decline optimizations without measured benefit or equivalent coverage. Keep rule changes under separate Td authority. S80 remains the T106 acceptance step.
+
+## P2-P8 verification
+
+Owner approved implementation against 06c4121e including priority Hotkey isolation. S79 P1 above records the original baseline. Peer trees, guest policy, media, configuration and XP sources are unchanged.
+
+### Ownership and dependencies
+
+Entry composes separate Command and Hotkey contexts. Command owns Debugger, prompt and state. Hotkey owns registration and help. Entry supplies Monitor to dispatch and checks its first-member contract at compile time. Neither leaf requires Entry layout. The standalone Hotkey build used Lib, KVM, Emulator, the PC build list, hotkey.c, hotkey_interface.h and the Hotkey smoke driver without x86-debug sources. All 68 build steps and the driver passed. The PC suite passed 10/10. Permanent checks cover the leaf-only configuration and reject forbidden header edges.
+
+Rebuild consumers. Set IBMPC_PRODUCT_BUILD_COMMAND=OFF for the independent ibmpc-product-hotkey target. The handle API remains available. Full PC consumers keep the default ON and assign extensions through command and hotkey subobjects with separate contexts. SoftPC registers its command extension only. No peer build is required or claimed.
+
+### Correctness and timing
+
+P2 reproduced an omitted dirty build input outside the reviewed path list. Qualification and handoff now share the input roots. The index must cover changed inputs including partial staging, deletions and untracked files. Disposable Git and layered configuration probes cover failures and legal narrower runs. Layered reuse checks local inputs and actual inner target freshness. P3 records time from entry evidence allocation through final recheck, excluding final report serialization and separate review and Git actions. Publication failure and recovery controls operate on isolated files.
+
+P4 and P5 used an isolated Release copy, 25 GNU maps and the same 143 executable targets. The same 20 consumers extracted neither Emulator Machine nor KVM Base members. Five real consumers retained both. Direct link counts fell from 48 to 28 and 70 to 50 respectively. Firmware follows Machine objects, reducing 40 links to 25. All 25 correspond to Machine. The nt_graph fanout remains 25. No archive ordering shortcut or executable grouping is required.
+
+Warm eight-job seconds for affected subsets only. Touching the Emulator Machine archive caused 20 relinks in 2.468 and 2.306 versus zero in 0.153, 0.143, 0.127 and 0.116. Touching firmware caused 15 relinks in 0.963 and 1.100 versus zero in 0.094, 0.104, 0.090 and 0.081. These measure invalidation, not compiler throughput or overall delivery savings.
+
+P6 retained separate drivers. Alternating the P4/P5 build with the merged text console driver reduced Machine relinks from 18 to 17. The four pairs took 2.300/2.284, 2.568/2.146, 2.380/2.369 and 2.345/2.384 seconds. Median savings of 36 ms with one slower pair did not justify coupling fixtures. All three variants passed the 72 App units.
+
+P7 alternated five repeated positive scans against two equivalent scans in isolation. Elapsed milliseconds were 2490/1114, 1295/1137, 1307/1142 and 1331/1237. Median fell from 1319 to 1139.5 ms. One Git scope query and one multi-target Ninja probe replace repeated per-layer processes. Isolated app scope comparisons in milliseconds were 963/233, 733/225, 674/180 and 691/185. No desktop, audio, CPU or negative control was removed.
+
+### Coverage and execution efficiency
+
+The S78 list differs only by lib.types-layout and lib.component-dag now covered by checks/standalone_source_boundary and kvm.naming by checks/kvm_naming. Both checks were present in all 30 layer and scope plans. Independent shared registration retains the three names. The ten-directory export passed 138/138 in 25.46 s of CTest time.
+
+P8 ran three full test entries and one full delivery. Each passed 20 checks, 202 units and 20 integrations including both CPUs, six desktop and three native audio tests. Test phases took 35.226, 33.962, 34.324 and 34.481 s. Interactive sums were 34.88, 33.80, 34.20 and 34.35 s. The final package, compact console, retirement and frontend tests consumed 11.14, 7.77, 5.38 and 5.74 s respectively. Preserve the desktop lock, condition deadlines and independent frontend build. Measure readiness separately from launch and teardown before changing those tests.
+
+Entry totals were 53.749, 39.660, 39.878 and 43.427 s. Only run-25175-16369 included formal publication. Its cached builds took 1.617 and 1.940 s and publication took 1.177 s. Both destinations rejected stale output, preserved their own INI and received SHA-256 54c5c4f1ae1a06dc8b975f9527271201004aa9dbd9f61ee3c05482ca5239cdc9. This warm run does not establish a stable end-to-end time including Git.
+
+### Eight quality checks
+
+1. Performance. Measured link and gate savings above. No guest speed claim.
+2. Complexity. PC production functions 23 to 25 and lexical CC 81 to 83 with peak 10. The two function bases account for the increase. PC tests remain 31 functions with CC 221 to 225 and peak 24.
+3. Boundaries. Entry owns composition and adapters. Removed the private aggregate header.
+4. Simplicity. Kept separate drivers and removed explicit firmware duplication.
+5. Direction. Hotkey builds without Command or Debugger. Machine carries its own resources.
+6. Test ownership. Standalone positives and negative fixtures remain with their owners. Global scans have mandatory receivers.
+7. Efficiency. Shared export and four full runs distinguish repeated tests from release cost.
+8. Consistency. Both policy contexts use typed owner contracts. Shared and embedded builds use the same checks with separate registration scopes. Public changes end with this delivery. S79 awaits acceptance.

@@ -3,6 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 pushd "%~dp0.." || exit /b 1
 set "RUN_DIR=%CD%\build\run-%RANDOM%-%RANDOM%"
 mkdir "%RUN_DIR%" || exit /b 1
+>>"%RUN_DIR%\tools.log" echo Start %date% %time%
 echo Evidence: %RUN_DIR%
 set "KIT="
 for /f "delims=" %%C in ('where.exe cmake.exe') do if not defined KIT call :pair "%%~dpC"
@@ -35,7 +36,6 @@ if defined SOFTPC_FROM (
 cmake.exe --build --preset ninja-ccache-package-x86 >"%RUN_DIR%\build.log" 2>&1
 :finish
 set "rc=%errorlevel%"
->>"%RUN_DIR%\tools.log" echo End %time%
 if "%~1"=="build" (
     type "%RUN_DIR%\configure.log"
     if exist "%RUN_DIR%\build.log" type "%RUN_DIR%\build.log"
@@ -44,6 +44,7 @@ goto done
 :failed
 set "rc=1"
 :done
+>>"%RUN_DIR%\tools.log" echo End %date% %time%
 >"%RUN_DIR%\exit" echo %rc%
 popd
 exit /b %rc%

@@ -2,30 +2,32 @@
 
 ## Current Work
 
-T106 open. S78 accepted and closed at 0c50225a. S79 P1 audit complete, awaiting owner review. Shared packages frozen.
+T106 open. S78 accepted and closed at 0c50225a. S79 P2-P8 verified, awaiting owner acceptance. Shared packages frozen.
 
 ## M9 T106 S79 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S78 and admitted S79 for parallel review only. |
+| Admission And Approval | Owner accepted S78 and admitted S79 and approved P2-P8 plus priority PC Hotkey independence. |
 | Objective | Audit build, test and delivery orchestration, redundant gates, invalidation, cache use and link fanout. |
-| Non-goals | No implementation, rule changes, build changes, test execution, release or peer changes. |
-| Reference Baseline | 0c50225a and the retained Windows Release evidence. |
+| Non-goals | No rule, peer, guest, INI, media or mirror changes. |
+| Reference Baseline | 06c4121e and the retained Windows Release evidence. |
 | Candidate Proposal | [Build and verification audit](../proposals/build-verification-review.md) |
-| Files And ABI Surface | Task records only. No API or ABI changes. |
+| Files And ABI Surface | PC policy ownership and tests, qualification scripts, build graphs and gates. |
 | Applicable Rules | Execution, documentation, architecture, coding and current design. |
-| Verification | Inspect source, generated graph and preserved timings. Check documentation governance and links. Defer full regression to approved changes. |
+| Verification | Inspect source, generated graph and preserved timings. Check documentation governance and links. Prove isolated Hotkey and performance candidates, then shared export and full global delivery. |
 | Expected Markers | Distinguish duplicate execution from independent scopes and archive edges from extracted members. |
-| Asset Needs | Existing build metadata only. |
+| Asset Needs | Disposable build/s79* directories and existing qualification assets. |
 | Reporting Requirements | Recommendations in priority order with evidence, limitations and all eight quality criteria. |
-| Stop Conditions | No qualification changes or unapproved experiments. |
-| Exit Criteria | Present the audit and await owner decision. |
-| Original Owner Request | 好，验收通过，收口S78，准入T106 S79，按照既定规划采用多agent并行审计全仓构建、测试及交付脚本，重点调查重复门禁和链接失效范围，严格落实八项质量规范，先给我完整的审计报告和优化建议，暂不实施。 |
+| Stop Conditions | Reject unproven performance changes and preserve coverage. |
+| Exit Criteria | Publish, qualify, review, push and refreeze pending owner acceptance. |
+| Original Owner Request | 好，验收通过，收口S78，准入T106 S79，按照既定规划采用多agent并行审计全仓构建、测试及交付脚本，重点调查重复门禁和链接失效范围，严格落实八项质量规范，先给我完整的审计报告和优化建议，暂不实施。好，批准S79追加P2至P8，按照你的建议依次实施。采用多agent并行预研，主会话负责复核、验证和合入。相关公共组件仅限本次整改解冻，严格落实八项质量规范，不降低任何有效验证要求。性能优化先隔离实测，确认有收益且不影响正确性后再实施。自行设定目标持续执行到全部完成，老规矩大五件套。优先解决 Hotkey 对完整 Product 和 Debugger 的源码及构建依赖，Entry 嵌套组装 Command 和 Hotkey。 |
 | Similar-Issue Sweep | Global, layered, standalone and CI workflows, registration, fixtures, gate self-tests, delivery and cleanup. |
 
 ## Current Technical Baseline
+
+S79 [P2-P8 verification](../proposals/build-verification-review.md#p2-p8-verification) passed 242 global and 138 independent registrations.
 
 S78 [P9-P13 verification](../history/M9-T106-S78-test-review.md#p9-p13-symbol-alignment) passed 138/138 independently and 245/245 globally with dual publication. Production unchanged.
 

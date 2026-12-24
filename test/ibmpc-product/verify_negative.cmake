@@ -69,6 +69,44 @@ reject_source("void f(void) { fclose(0); }" "function/macro bypasses Types")
 reject_source("${raw} value;" "Raw scalar ${raw}")
 reject_source("#include \"lib/types/private.h\"" "Private dependency")
 
+# Configure only the leaf, with no Command, Entry or Debugger source tree.
+set(probe "${PROBE_ROOT}/hotkey-only")
+file(MAKE_DIRECTORY "${probe}/pc")
+foreach(path IN ITEMS CMakeLists.txt hotkey.c hotkey_interface.h)
+    configure_file("${CORPUS_ROOT}/${path}" "${probe}/pc/${path}" COPYONLY)
+endforeach()
+file(WRITE "${probe}/CMakeLists.txt" [=[
+cmake_minimum_required(VERSION 3.23)
+project(hotkey-only C)
+foreach(provider IN ITEMS types kvm-base emulator-machine emulator-session emulator-product)
+    add_library(${provider} INTERFACE)
+endforeach()
+set(IBMPC_PRODUCT_BUILD_COMMAND OFF)
+add_subdirectory(pc)
+get_target_property(links ibmpc-product-hotkey INTERFACE_LINK_LIBRARIES)
+if(TARGET ibmpc-product-command OR TARGET ibmpc-product-entry OR TARGET x86-debug-product OR
+        links MATCHES "ibmpc-product|x86-debug")
+    message(FATAL_ERROR "Hotkey must configure independently")
+endif()
+]=])
+execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
+    -B "${probe}/build" "-DCMAKE_C_COMPILER=${compiler}" COMMAND_ERROR_IS_FATAL ANY)
+
+set(probe "${PROBE_ROOT}/policy")
+file(MAKE_DIRECTORY "${probe}")
+foreach(pair IN ITEMS "hotkey.c entry_interface.h" "hotkey_interface.h command_interface.h"
+        "command.c entry_interface.h" "command_interface.h hotkey_interface.h")
+    string(REPLACE " " ";" fields "${pair}")
+    list(GET fields 0 source)
+    list(GET fields 1 header)
+    file(WRITE "${probe}/${source}" "#include \"ibmpc-product/${header}\"\n")
+    reject("Forbidden PC policy include")
+    file(REMOVE "${probe}/${source}")
+endforeach()
+file(WRITE "${probe}/hotkey.c" "#include \"x86-debug/product/debug_interface.h\"\n")
+reject("Forbidden PC policy include")
+file(REMOVE "${probe}/hotkey.c")
+
 # Exercise the real registration hook in a disposable standalone configure.
 file(WRITE "${PROBE_ROOT}/links.cmake" [=[
 function(probe_links)

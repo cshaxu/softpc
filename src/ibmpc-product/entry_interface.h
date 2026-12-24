@@ -3,33 +3,20 @@
 
 #include "ibmpc-product/command_interface.h"
 #include "ibmpc-product/hotkey_interface.h"
-#include "x86-debug/product/debug_interface.h"
 #include "emulator/product/machine_interface.h"
 #include "kvm/session/session_interface.h"
 
 typedef struct ibmpc_product_extensions {
-    ibmpc_product_command_extension_submit submit;
-    ibmpc_product_command_snapshot_submit submit_snapshot;
-    /* Command rows only: Product supplies the title, canonical rows, blank
-     * separators and shared hotkey section around this App-owned middle. */
-    emulator_product_help_map help;
-    /* Borrowed until the Product run finishes. */
-    const ibmpc_product_hotkey *hotkeys;
-    lib_size hotkey_count;
-    ibmpc_product_hotkey_submit submit_hotkey;
-    void *context;
+    ibmpc_product_command_extensions command;
+    ibmpc_product_hotkey_extensions hotkey;
 } ibmpc_product_extensions;
 
-/* Stable caller storage for both policies until the provider is disposed. */
+/* Stable caller storage. Monitor is first because the Session callbacks
+ * share its address and Entry also dispatches the sibling Hotkey policy. */
 typedef struct ibmpc_product_context {
-    emulator_machine *machine;
-    x86_debug *debug;
-    lib_bool debug_active;
-    char debug_prompt[X86_DEBUG_PROMPT_CAPACITY];
     emulator_product_monitor_provider monitor;
-    kvm_base_hotkey_registry hotkey_registry;
-    emulator_product_help_row hotkey_help[KVM_BASE_HOTKEY_CAPACITY];
-    ibmpc_product_extensions extensions;
+    ibmpc_product_command_context command;
+    ibmpc_product_hotkey_context hotkey;
 } ibmpc_product_context;
 
 lib_status ibmpc_product_initialize(ibmpc_product_context *product,

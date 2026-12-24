@@ -925,7 +925,7 @@ static void check_inactive_commands(emulator_session_command_provider provider,
         NULL, &result));
     for (index = 0u; index < sizeof(inactive) / sizeof(inactive[0]); ++index) {
         submit(&provider, inactive[index], "debug", &result);
-        assert(commands->debug_active && result.request == EMULATOR_SESSION_REQUEST_NONE);
+        assert(commands->command.debug_active && result.request == EMULATOR_SESSION_REQUEST_NONE);
         expect_prompt(&result, "-");
         submit(&provider, inactive[index], "v", &result);
         expect_prompt(&result, ":");
@@ -937,9 +937,9 @@ static void check_inactive_commands(emulator_session_command_provider provider,
         submit(&provider, inactive[index], "?", &result);
         assert(lib_text_find_substring(debug_text(&result), "assemble") != NULL);
         submit(&provider, inactive[index], "r", &result);
-        assert(lib_text_find_substring(debug_text(&result), "must be paused") != NULL && commands->debug_active);
+        assert(lib_text_find_substring(debug_text(&result), "must be paused") != NULL && commands->command.debug_active);
         submit(&provider, inactive[index], "q", &result);
-        assert(!commands->debug_active && emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
+        assert(!commands->command.debug_active && emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
     }
 }
 
@@ -1032,16 +1032,16 @@ int main(void)
     setreg(machine, &lease, X86_DEBUG_EFLAGS, 2u);
     assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
         "pause-toggle", &result));
-    assert(commands.debug_active && result.request == EMULATOR_SESSION_REQUEST_RESUME);
+    assert(commands.command.debug_active && result.request == EMULATOR_SESSION_REQUEST_RESUME);
     assert(emulator_machine_resume(machine));
     wait_for(events.running);
     provider.note_runtime(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
         EMULATOR_SESSION_MACHINE_RUNNING, &result);
     submit(&provider, EMULATOR_SESSION_MACHINE_RUNNING, "r", &result);
-    assert(lib_text_find_substring(debug_text(&result), "must be paused") != NULL && commands.debug_active);
+    assert(lib_text_find_substring(debug_text(&result), "must be paused") != NULL && commands.command.debug_active);
     submit(&provider, EMULATOR_SESSION_MACHINE_RUNNING, "q", &result);
     submit(&provider, EMULATOR_SESSION_MACHINE_RUNNING, "debug", &result);
-    assert(commands.debug_active && emulator_machine_state_get(machine) == EMULATOR_MACHINE_RUNNING);
+    assert(commands.command.debug_active && emulator_machine_state_get(machine) == EMULATOR_MACHINE_RUNNING);
     assert(provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_RUNNING,
         "pause-toggle", &result));
     assert(result.request == EMULATOR_SESSION_REQUEST_PAUSE);
@@ -1089,7 +1089,7 @@ int main(void)
     setreg(machine, &lease, X86_DEBUG_CS, 0u);
     setreg(machine, &lease, X86_DEBUG_EIP, 0x520u);
     submit(&provider, EMULATOR_SESSION_MACHINE_PAUSED, "g", &result);
-    assert(result.request == EMULATOR_SESSION_REQUEST_RESUME && commands.debug_active);
+    assert(result.request == EMULATOR_SESSION_REQUEST_RESUME && commands.command.debug_active);
     assert(emulator_machine_resume(machine));
     wait_for(events.running);
     wait_for(program_completed);

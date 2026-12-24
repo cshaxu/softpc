@@ -1,14 +1,14 @@
 #include "lib/types/file_interface.h"
-#include "ibmpc-product/product.h"
+#include "ibmpc-product/command_interface.h"
 
 _Static_assert(EMULATOR_SESSION_PROMPT_CAPACITY >= X86_DEBUG_PROMPT_CAPACITY,
                "Session prompt must hold debugger continuation prompts");
 
-static void ibmpc_product_command_set_prompt(const ibmpc_product_context *product,
+static void ibmpc_product_command_set_prompt(const ibmpc_product_command_context *command,
     emulator_session_command_result *out)
 {
     (void)lib_c_snprintf(out->prompt, sizeof(out->prompt), "%s",
-        product->debug_active ? product->debug_prompt :
+        command->debug_active ? command->debug_prompt :
             EMULATOR_SESSION_MONITOR_PROMPT);
 }
 
@@ -24,10 +24,10 @@ static lib_bool ibmpc_product_command_submit_extension(void *opaque,
     const emulator_product_monitor_arguments *arguments,
     emulator_session_command_result *out)
 {
-    ibmpc_product_context *product = opaque;
+    ibmpc_product_command_context *command = opaque;
 
-    return product->extensions.submit != LIB_NULL &&
-        product->extensions.submit(product->extensions.context, product->machine,
+    return command->extensions.submit != LIB_NULL &&
+        command->extensions.submit(command->extensions.context, command->machine,
             state, name, arguments, out);
 }
 
@@ -36,49 +36,49 @@ static lib_bool ibmpc_product_command_submit_fixed(void *opaque,
     emulator_session_machine_state state, const emulator_product_monitor_arguments *arguments,
     emulator_session_command_result *out)
 {
-    ibmpc_product_context *product = opaque;
+    ibmpc_product_command_context *command = opaque;
 
     if (fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE ||
         fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_LOAD)
-        return product->extensions.submit_snapshot != LIB_NULL &&
-            product->extensions.submit_snapshot(product->extensions.context,
-                product->machine, fixed_command, state, arguments, out);
+        return command->extensions.submit_snapshot != LIB_NULL &&
+            command->extensions.submit_snapshot(command->extensions.context,
+                command->machine, fixed_command, state, arguments, out);
     if (fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_DEBUG) {
-        if (x86_debug_open(product->debug, product->machine) != LIB_STATUS_OK) {
+        if (x86_debug_open(command->debug, command->machine) != LIB_STATUS_OK) {
             ibmpc_product_command_message(out, "Cannot open debugger.");
             return LIB_TRUE;
         }
-        product->debug_active = LIB_TRUE;
-        (void)lib_c_snprintf(product->debug_prompt, sizeof(product->debug_prompt), "-");
+        command->debug_active = LIB_TRUE;
+        (void)lib_c_snprintf(command->debug_prompt, sizeof(command->debug_prompt), "-");
         out->arm_prompt = LIB_TRUE;
-        ibmpc_product_command_set_prompt(product, out);
+        ibmpc_product_command_set_prompt(command, out);
         return LIB_TRUE;
     }
     return LIB_FALSE;
 }
 
-static void ibmpc_product_command_copy_debug(ibmpc_product_context *product,
+static void ibmpc_product_command_copy_debug(ibmpc_product_command_context *command,
     emulator_session_machine_state state, const x86_debug_result *result,
     lib_status status, emulator_session_command_result *out)
 {
     if (status != LIB_STATUS_OK)
         *out = (emulator_session_command_result){0};
     if (status == LIB_STATUS_INVALID_ARGUMENT) {
-        x86_debug_close(product->debug);
-        product->debug_active = LIB_FALSE;
+        x86_debug_close(command->debug);
+        command->debug_active = LIB_FALSE;
         ibmpc_product_command_message(out, "Invalid debug context.");
-        ibmpc_product_command_set_prompt(product, out);
+        ibmpc_product_command_set_prompt(command, out);
         return;
     }
     if (!result->prompt_ready) {
-        if (out->arm_prompt) ibmpc_product_command_set_prompt(product, out);
+        if (out->arm_prompt) ibmpc_product_command_set_prompt(command, out);
         return;
     }
     out->detail = result->text;
-    (void)lib_c_snprintf(product->debug_prompt, sizeof(product->debug_prompt), "%s", result->prompt);
+    (void)lib_c_snprintf(command->debug_prompt, sizeof(command->debug_prompt), "%s", result->prompt);
     if (!result->keep_active) {
-        x86_debug_close(product->debug);
-        product->debug_active = LIB_FALSE;
+        x86_debug_close(command->debug);
+        command->debug_active = LIB_FALSE;
     }
     if (result->lifecycle_request == X86_DEBUG_LIFECYCLE_RESUME &&
         state == EMULATOR_SESSION_MACHINE_PAUSED)
@@ -86,7 +86,7 @@ static void ibmpc_product_command_copy_debug(ibmpc_product_context *product,
     else if (result->lifecycle_request != X86_DEBUG_LIFECYCLE_NONE)
         (void)lib_c_snprintf(out->text, sizeof(out->text), "Debug lifecycle request is not applicable.");
     out->arm_prompt = out->request == EMULATOR_SESSION_REQUEST_NONE;
-    ibmpc_product_command_set_prompt(product, out);
+    ibmpc_product_command_set_prompt(command, out);
 }
 
 static void ibmpc_product_command_reject_line(void *opaque,
@@ -103,13 +103,13 @@ static void ibmpc_product_command_submit_line(void *opaque,
     emulator_session_command_result *out_result)
 {
     emulator_product_monitor_provider *monitor = opaque;
-    ibmpc_product_context *product = monitor->context;
+    ibmpc_product_command_context *command = monitor->context;
 
-    if (product->debug_active) {
+    if (command->debug_active) {
         x86_debug_result result = {0};
-        lib_status status = x86_debug_submit_line(product->debug, line, &result);
+        lib_status status = x86_debug_submit_line(command->debug, line, &result);
         *out_result = (emulator_session_command_result){0};
-        ibmpc_product_command_copy_debug(product, state, &result, status, out_result);
+        ibmpc_product_command_copy_debug(command, state, &result, status, out_result);
         return;
     }
     emulator_product_monitor_provider_submit_line(opaque, state, line, out_result);
@@ -120,10 +120,10 @@ static void ibmpc_product_command_note_runtime(void *opaque,
     emulator_session_command_result *out_result)
 {
     emulator_product_monitor_provider *monitor = opaque;
-    ibmpc_product_context *product = monitor->context;
+    ibmpc_product_command_context *command = monitor->context;
 
     emulator_product_monitor_provider_note_runtime(monitor, prior, completed, out_result);
-    if (product->debug_active) {
+    if (command->debug_active) {
         static const x86_debug_machine_state states[] = {
             [EMULATOR_SESSION_MACHINE_INIT] = X86_DEBUG_MACHINE_STOPPED,
             [EMULATOR_SESSION_MACHINE_STOPPED] = X86_DEBUG_MACHINE_STOPPED,
@@ -133,26 +133,25 @@ static void ibmpc_product_command_note_runtime(void *opaque,
             [EMULATOR_SESSION_MACHINE_RESET_COMPLETED] = X86_DEBUG_MACHINE_RESET
         };
         x86_debug_result result = {0};
-        lib_status status = x86_debug_observe_machine(product->debug, states[completed], LIB_STATUS_OK, &result);
-        ibmpc_product_command_copy_debug(product, completed, &result, status, out_result);
+        lib_status status = x86_debug_observe_machine(command->debug, states[completed], LIB_STATUS_OK, &result);
+        ibmpc_product_command_copy_debug(command, completed, &result, status, out_result);
     }
 }
 
-lib_status ibmpc_product_command_initialize(ibmpc_product_context *product,
-    emulator_session_command_provider *provider)
+lib_status ibmpc_product_command_initialize(ibmpc_product_command_context *command,
+    emulator_product_monitor_provider *monitor, emulator_session_command_provider *provider)
 {
-    product->monitor.extension_commands = product->extensions.help;
-    product->monitor.submit_fixed = ibmpc_product_command_submit_fixed;
-    product->monitor.submit_extension = ibmpc_product_command_submit_extension;
+    monitor->extension_commands = command->extensions.help;
+    monitor->submit_fixed = ibmpc_product_command_submit_fixed;
+    monitor->submit_extension = ibmpc_product_command_submit_extension;
     provider->open = emulator_product_monitor_provider_open;
     provider->reject_line = ibmpc_product_command_reject_line;
     provider->submit_line = ibmpc_product_command_submit_line;
     provider->note_runtime = ibmpc_product_command_note_runtime;
-    return x86_debug_create(&product->debug);
+    return x86_debug_create(&command->debug);
 }
 
-void ibmpc_product_dispose(ibmpc_product_context *product)
+void ibmpc_product_command_dispose(ibmpc_product_command_context *command)
 {
-    if (product != LIB_NULL)
-        x86_debug_destroy(product->debug);
+    x86_debug_destroy(command->debug);
 }

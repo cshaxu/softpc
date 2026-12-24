@@ -6,7 +6,11 @@ Entry assembles two peer policies. Command owns Monitor extensions and debugger
 routing. Hotkey owns PC chords, help and guest key sequences. Link
 `ibmpc-product` for the composed product. Independent consumers can link
 `ibmpc-product-hotkey` and include `ibmpc-product/hotkey_interface.h`
-without linking Entry, Command or x86-debug.
+without linking Entry, Command or x86-debug. Set
+`IBMPC_PRODUCT_BUILD_COMMAND=OFF` before adding the source directory when
+only Hotkey is needed. This requires Lib, KVM and Emulator but no x86-debug
+source tree. Full products keep the default ON and configure the command
+and hotkey branches of ibmpc_product_extensions independently.
 
 Emulator Product remains the sole neutral
 composition/session lifetime owner. App supplies a composed machine and optional

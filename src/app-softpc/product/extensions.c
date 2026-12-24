@@ -157,10 +157,12 @@ lib_status softpc_product_configure_extensions(emulator_product_machine *machine
     (void)machine;
     if (out_extensions == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_extensions = (ibmpc_product_extensions){
-        .submit = softpc_extension_submit,
-        .submit_snapshot = softpc_extension_submit_snapshot,
-        .help = {softpc_extension_help,
-            sizeof(softpc_extension_help) / sizeof(softpc_extension_help[0])}
+        .command = {
+            .submit = softpc_extension_submit,
+            .submit_snapshot = softpc_extension_submit_snapshot,
+            .help = {softpc_extension_help,
+                sizeof(softpc_extension_help) / sizeof(softpc_extension_help[0])}
+        }
     };
     return LIB_STATUS_OK;
 }

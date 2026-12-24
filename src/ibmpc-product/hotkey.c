@@ -1,6 +1,5 @@
 #include "lib/types/text_interface.h"
 #include "ibmpc-product/hotkey_interface.h"
-#include "ibmpc-product/product.h"
 
 typedef struct {
     lib_u32 scan;
@@ -87,18 +86,19 @@ static lib_status ibmpc_product_hotkey_register(kvm_base_hotkey_registry *regist
     return kvm_base_hotkey_registry_register(registry, binding);
 }
 
-lib_status ibmpc_product_hotkey_configure(ibmpc_product_context *product)
+lib_status ibmpc_product_hotkey_configure(ibmpc_product_hotkey_context *context,
+    emulator_product_monitor_provider *monitor)
 {
     const lib_size builtins = sizeof(ibmpc_product_hotkey_builtin) /
         sizeof(ibmpc_product_hotkey_builtin[0]);
-    const ibmpc_product_extensions *extensions = &product->extensions;
+    const ibmpc_product_hotkey_extensions *extensions = &context->extensions;
 
     if (extensions->hotkey_count > KVM_BASE_HOTKEY_CAPACITY - builtins)
         return LIB_STATUS_LIMIT_EXCEEDED;
     if (extensions->hotkey_count != 0u && extensions->hotkeys == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
 
-    kvm_base_hotkey_registry_initialize(&product->hotkey_registry);
+    kvm_base_hotkey_registry_initialize(&context->registry);
     for (lib_size index = 0u; index < builtins + extensions->hotkey_count; ++index) {
         const ibmpc_product_hotkey *hotkey = index < builtins ?
             &ibmpc_product_hotkey_builtin[index] : &extensions->hotkeys[index - builtins];
@@ -108,38 +108,36 @@ lib_status ibmpc_product_hotkey_configure(ibmpc_product_context *product)
 
             if (index >= builtins && extensions->submit_hotkey == LIB_NULL)
                 return LIB_STATUS_INVALID_ARGUMENT;
-            status = ibmpc_product_hotkey_register(&product->hotkey_registry,
+            status = ibmpc_product_hotkey_register(&context->registry,
                 &hotkey->registration);
             if (status != LIB_STATUS_OK) return status;
         }
-        product->hotkey_help[index] = hotkey->help;
+        context->help[index] = hotkey->help;
     }
-    product->monitor.hotkeys = (emulator_product_help_map){
-        product->hotkey_help, builtins + extensions->hotkey_count};
+    monitor->hotkeys = (emulator_product_help_map){
+        context->help, builtins + extensions->hotkey_count};
     return LIB_STATUS_OK;
 }
 
-lib_bool ibmpc_product_hotkey_dispatch(void *opaque,
-    emulator_session_machine_state state, const lib_u8 *identifier,
-    emulator_session_command_result *out)
+lib_bool ibmpc_product_hotkey_dispatch(ibmpc_product_hotkey_context *context,
+    emulator_product_monitor_provider *monitor, emulator_session_machine_state state,
+    const lib_u8 *identifier, emulator_session_command_result *out)
 {
-    emulator_product_monitor_provider *monitor = opaque;
-    ibmpc_product_context *product = monitor->context;
     if (identifier == LIB_NULL) return LIB_FALSE;
     if (lib_text_compare((const char *)identifier, "pause-toggle") == 0)
         return emulator_product_monitor_request_lifecycle(monitor,
             state == EMULATOR_SESSION_MACHINE_PAUSED ? EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME :
                 EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE, state, out);
-    for (lib_size index = 0u; index < product->extensions.hotkey_count; ++index) {
-        const kvm_base_hotkey_registration *binding = &product->extensions.hotkeys[index].registration;
+    for (lib_size index = 0u; index < context->extensions.hotkey_count; ++index) {
+        const kvm_base_hotkey_registration *binding = &context->extensions.hotkeys[index].registration;
 
         if (binding->key != 0u &&
             lib_text_compare((const char *)identifier, (const char *)binding->identifier) == 0) {
             *out = (emulator_session_command_result){0};
-            return product->extensions.submit_hotkey(product->extensions.context,
-                product->machine, state, (const char *)identifier, out);
+            return context->extensions.submit_hotkey(context->extensions.context,
+                context->machine, state, (const char *)identifier, out);
         }
     }
-    return ibmpc_product_hotkey_handle(product->machine, state,
+    return ibmpc_product_hotkey_handle(context->machine, state,
         identifier, out);
 }
