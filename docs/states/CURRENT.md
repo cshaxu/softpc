@@ -2,32 +2,32 @@
 
 ## Current Work
 
-M9 T107 S1 P1 is active and awaiting owner acceptance. The owner authorized a direct architecture rule update for this S only.
+M9 T107 S2 P1 active.
 
-## M9 T107 S1 Packet
+## M9 T107 S2 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New |
-| Admission And Approval | Owner admitted T107 and S1 with the architecture rules exception. Open only relevant shared governance, tests, build inputs and manifests. |
-| Objective | Make App Utils and IBMPC Product independent branches with portable enforcement for six source and test pairs. |
-| Non-goals | No S2-S12 implementations, peer changes, guest changes, INI edits or production stubs. |
-| Reference Baseline | b87e8198 after T106 and Td S37. |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
+| Objective | Executable-adjacent and relative paths. Check capacity, separators, roots, encoding, absolute inputs and aliasing before converting real callers. |
+| Non-goals | No peer writes, XP edits, guest media or settings changes. |
+| Reference Baseline | 240c50d2 |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | Shared package checks, CI, build and delivery selection, docs and scoped architecture authority. No new runtime ABI. |
+| Files And ABI Surface | Lib Base process paths, config and paired tests |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
-| Verification | Owner and peer negative controls, standalone export, both CPU profiles and full global qualification for gate changes. |
-| Expected Markers | Six registered pairs, no reverse edges, exact owner selection, complete passing inventory and two identical releases. |
-| Asset Needs | Coordinator owns build/t107-s1* and delivery run-* only. 45 minutes, 5 minutes without progress, 8 GiB. |
+| Verification | Focused controls and scoped small five. Final global large five at S12. |
+| Expected Markers | Complete passing selection and matched publications. |
+| Asset Needs | Coordinator owns build/t107 and run-* under build. 45 minutes per S, 5 minutes idle, 8 GiB. |
 | Reporting Requirements | Eight quality areas, tests, changed paths and remote proof. |
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
-| Exit Criteria | Verified implementation and evidence pushed to main for owner review. |
-| Original Owner Request | 好，准入T107，按照修订后的方案将S1至S12写入proposal，app-utils和ibmpc-product互不依赖，介质模式解析归Lib Storage。先执行S1，采用多agent并行预研，严格落实八项质量规范，做好公共十二组件的架构、依赖和门禁治理。特批你在本T本S直接治理规范文档。 |
-| Similar-Issue Sweep | Cover all six pairs, helper targets, both branches, independent tests and integrated selection. |
+| Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
+| Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for Lib Base. |
 
 ## Current Technical Baseline
 
-M9 T107 S1 P1 qualified from b87e8198. Windows x86 SPC386 and SPC486, standalone 142/142 and global 246/246. Both publication destinations verified SHA-256 71063880fbc8fcb0a3283173b09b3016e4fdfb9dea21ceb97db24ae5d178b5b1 with user INIs preserved. Public packages are frozen again. T106 S46 remains research only. Last recorded effective mirror inventory at S62 P16 was 657 sites and 4116 lines.
+S2 P1. Base owns byte-preserving lexical paths. Reviewed config paths, roots, UNC, absolute paths, UTF-8 and in-place movement. Initial test omitted NUL and archive lacked the step number. Corrected both, checked 6-byte rejection and 7-byte success. run-12399-19968 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 206, integration: 0 } in 39.50 s technical wall time. Both releases verified abd5dc2c3a3ad61009eccfc7787c400bd6b518cd43253b1b9e4a721fa0973bc0 with INIs preserved.
 
 ## Recent M9 Closures
 

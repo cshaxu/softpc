@@ -55,38 +55,12 @@ static int app_parse_media_mode(const char *value, lib_storage_medium_mode *out)
 
 int app_get_config_path(char *path)
 {
-    lib_size length;
-    const char *suffix;
-
-    if (lib_base_process_executable_directory(path, SOFTPC_CONFIG_PATH_MAX) !=
-        LIB_STATUS_OK) return 0;
-    length = lib_text_length(path);
-    suffix = length != 0u && (path[length - 1u] == '/' || path[length - 1u] == '\\') ?
-        "softpc.ini" : "\\softpc.ini";
-    if (length + lib_text_length(suffix) + 1u > SOFTPC_CONFIG_PATH_MAX) return 0;
-    lib_memory_copy(path + length, suffix, lib_text_length(suffix) + 1u);
-    return 1;
-}
-
-static int app_path_is_absolute(const char *path)
-{
-    return path[0] == '/' || path[0] == '\\' ||
-        (isalpha((unsigned char)path[0]) && path[1] == ':' &&
-            (path[2] == '/' || path[2] == '\\'));
+    return lib_base_process_adjacent(path, SOFTPC_CONFIG_PATH_MAX, "softpc.ini") == LIB_STATUS_OK;
 }
 
 int app_resolve_image_path(char *path, const char *config_path)
 {
-    lib_size prefix, length;
-    if (path[0] == '\0' || app_path_is_absolute(path)) return 1;
-    prefix = lib_text_length(config_path);
-    while (prefix && config_path[prefix - 1] != '\\' && config_path[prefix - 1] != '/')
-        --prefix;
-    length = lib_text_length(path);
-    if (!prefix || prefix + length >= SOFTPC_CONFIG_PATH_MAX) return 0;
-    lib_memory_move(path + prefix, path, length + 1u);
-    lib_memory_copy(path, config_path, prefix);
-    return 1;
+    return lib_base_process_resolve(path, SOFTPC_CONFIG_PATH_MAX, config_path);
 }
 
 static int app_sb_setting(lib_u8 *resources, const char *value, const char *standard,
