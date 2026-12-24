@@ -5,7 +5,7 @@ function(softpc_check_build_source target source)
         if(NOT CMAKE_SCRIPT_MODE_FILE)
             get_target_property(kind "${CMAKE_MATCH_1}" TYPE)
             if(NOT kind STREQUAL "OBJECT_LIBRARY")
-                shared_reject("Build ownership: expected object library in ${source}")
+                lib_reject("Build ownership: expected object library in ${source}")
             endif()
         endif()
         return()
@@ -13,7 +13,7 @@ function(softpc_check_build_source target source)
            source STREQUAL "$<FILTER:$<TARGET_OBJECTS:softpc-machine-devices>,INCLUDE,/nt_sound[.]c[.]>")
         return()
     elseif(source MATCHES "[$]<")
-        shared_reject("Build ownership: unverified source expression ${source}")
+        lib_reject("Build ownership: unverified source expression ${source}")
         return()
     endif()
     string(REPLACE "\\" "/" source "${source}")
@@ -22,7 +22,7 @@ function(softpc_check_build_source target source)
     string(TOLOWER "${path}" path)
     if(path MATCHES "^test/app-softpc/(.+)/[^/]+[.][ch]$")
         if(NOT IS_DIRECTORY "${SOFTPC_SOURCE_DIR}/src/app-softpc/${CMAKE_MATCH_1}")
-            shared_reject("Build ownership: test directory has no source owner: ${path}")
+            lib_reject("Build ownership: test directory has no source owner: ${path}")
         endif()
     endif()
     if(path MATCHES "^src/(lib|kvm|emulator|x86-debug|ibmpc-product|app-utils)/" OR
@@ -30,7 +30,7 @@ function(softpc_check_build_source target source)
        (path MATCHES "^src/app-softpc/machine/" AND NOT target STREQUAL "softpc-vm") OR
        (target STREQUAL "softpc-vm" AND NOT path MATCHES "^src/app-softpc/machine/") OR
        (target STREQUAL "softpcvm" AND NOT path MATCHES "^src/app-softpc/product/"))
-        shared_reject("Build ownership: ${target} compiles ${path}")
+        lib_reject("Build ownership: ${target} compiles ${path}")
     endif()
 endfunction()
 
@@ -49,7 +49,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         "helper|$<$<CONFIG:Release>:src/emulator/session/event_queue.c>|1"
         "helper|$<TARGET_OBJECTS:softpc-entry>|0"
         "helper|$<FILTER:$<TARGET_OBJECTS:softpc-machine-devices>,INCLUDE,/nt_sound[.]c[.]>|0"
-        "helper|$<TARGET_OBJECTS:window>|1"
+        "helper|$<TARGET_OBJECTS:lib-window>|1"
         "softpc-machine|src/app-softpc/machine/input.c|1" "softpc-vm|src/app-softpc/compat/platform.c|1"
         "softpcvm|src/app-softpc/product/../core/compat/platform.c|1"
         "probe|test/app-softpc/unit/machine/probe.c|1"
@@ -63,7 +63,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         if(failure)
             set(expected "Build ownership:")
         endif()
-        shared_verify("${expected}" softpc_check_build_source "${target}" "${source}")
+        lib_test_verify("${expected}" softpc_check_build_source "${target}" "${source}")
     endforeach()
 else()
     get_target_property(machine_profile softpc-machine INTERFACE_COMPILE_DEFINITIONS)

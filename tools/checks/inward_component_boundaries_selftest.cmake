@@ -18,7 +18,7 @@ function(expect_outward_rejection path contents owner dependency)
 endfunction()
 
 file(WRITE "${SELF_TEST_ROOT}/src/emulator/legal.h" "#include <lib/storage/file_interface.h>")
-file(WRITE "${SELF_TEST_ROOT}/src/app-softpc/CMakeLists.txt" "target_link_libraries(probe PRIVATE ini emulator-snapshot)")
+file(WRITE "${SELF_TEST_ROOT}/src/app-softpc/CMakeLists.txt" "target_link_libraries(probe PRIVATE lib-ini emulator-snapshot)")
 check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" pass)
 foreach(tree IN ITEMS src test)
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/${tree}/app-utils")
@@ -54,7 +54,7 @@ expect_outward_rejection(test/lib/ini/CMakeLists.txt
 expect_outward_rejection(src/app-softpc/product/config.c
     "#include <app-utils/ini_interface.h>" app-softpc app-utils)
 
-foreach(script IN ITEMS register test_boundaries_selftest)
+foreach(script IN ITEMS register test_boundaries_selftest names_selftest verify_names)
     expect_outward_rejection(test/lib/support/${script}.cmake
         "target_link_libraries(probe PRIVATE emulator-machine)" lib emulator)
 endforeach()

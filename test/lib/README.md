@@ -44,7 +44,7 @@ for an unsupported backend, or making both platforms' source bodies identical.
 | Window | Native fixtures for KVM tests | Windows probes model input, capture, presentation and worker retirement. The KVM layer checks policy. |
 
 Unit directories follow src/lib ownership: types, base, console,
-console-broker, window, storage and audio/{pcm,midi}. Tests use only their owner and its inward production dependencies;
+console-broker, window, storage, ini and audio/{pcm,midi}. Tests use only their owner and its inward production dependencies;
 assertions about independent inner contracts stay with the inner owner.
 Using several components does not turn a unit into an integration test.
 

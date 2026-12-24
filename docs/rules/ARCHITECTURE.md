@@ -39,6 +39,24 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
 
 ## Shared packages
 
+All five source/test pairs use the owner path as the C identifier prefix.
+Replace separators with underscores. Test-owned names append test before
+the role. Macros and enumerators use uppercase. Local native helpers include
+the platform, while implementations and test doubles of an existing binding
+keep its declared name. Preserve main and required system names. Only
+production C and header symbols under src/lib/types/ and src/x86-debug/
+retain historical spelling. Neither exception applies to tests or builds.
+
+CMake functions and macros use the package prefix and test marker for test
+helpers. Use lower-case hyphenated targets with the owning package first.
+Keep the full component path, including the product in x86-debug-product-linear.
+Use package-verify and shared-package-tests for checks and aggregates.
+Build a smoke target as package-test-path, turning path separators and
+underscores into hyphens. Its CTest identity remains package.path with the
+original relative path and underscores, minus the smoke suffix. Script checks
+use package.check. Require the final configured graph and negative probes
+to agree with these names.
+
 Five source and test pairs form ten portable directories. Class A contains
 Lib, KVM and Emulator. Class B contains x86-debug and IBMPC Product.
 Mirror the following permissions

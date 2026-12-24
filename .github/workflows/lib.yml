@@ -42,7 +42,7 @@ jobs:
       - name: Configure standalone library
         run: cmake -G Ninja -S test/lib -B build/lib -DCMAKE_BUILD_TYPE=Release
       - name: Verify complete manifest
-        run: cmake --build build/lib --target lib-verify-manifest
+        run: cmake --build build/lib --target lib-verify
       - name: Build selected platform library
         run: cmake --build build/lib --config Release
       - name: Run standalone library tests

@@ -66,6 +66,13 @@ const char *s = "\"/* // #include <compat/device.h>";
         'void lib_base_signal(void) { int local = 0; }',
         'int main(void) { return 0; }'
     ].join('\n'));
+    write('src/lib/types/scalar_interface.h', 'typedef int native_word;');
+    write('src/x86-debug/product/debug.h', 'void legacy_debug(void);');
+    write('src/x86-debug/product/debug.c', 'static int old_counter;');
+    write('src/ibmpc-product/hotkey.c', 'static int ibmpc_product_count;');
+    write('test/lib/types/linux/probe.c', '#define _DEFAULT_SOURCE\nstatic int lib_types_linux_test_page;');
+    write('test/x86-debug/product/probe.c', 'void legacy_debug(void) {}\nstatic int x86_debug_product_test_hits;');
+    write('test/ibmpc-product/probe.c', '#define IBMPC_PRODUCT_TEST_CHECK(x) (x)');
     write('test/emulator/product/probe.h', [
         '#define lib_base_signal emulator_product_test_signal',
         'typedef void (*emulator_product_test_callback)(int arg);',
@@ -121,6 +128,19 @@ const char *s = "\"/* // #include <compat/device.h>";
         'enum { KVM_BASE_TEST_FIRST, SECOND };',
         '#define CHECK(x) (x)'
     ]) reject('test/kvm/base/bad.c', bad, /requires owner kvm_base_test/);
+    reject('test/lib/types/bad.h', 'typedef int native_word;', /native_word requires owner lib_types_test/);
+    reject('test/lib/types/bad.c', 'static int lib_types_test_Bad;', /requires owner lib_types_test/);
+    reject('test/lib/types/bad.c', '#define CHECK(x) (x)', /CHECK requires owner lib_types_test/);
+    reject('test/lib/types/bad.h', 'void lib_test_guard(void);', /lib_test_guard requires owner lib_types_test/);
+    reject('test/lib/types/linux/bad.c', '#define _DEFAULT_SOURCE_OTHER', /requires owner lib_types_test/);
+    reject('test/x86-debug/product/bad.c', 'int old_counter;', /requires owner x86_debug_product_test/);
+    reject('test/x86-debug/product/bad.c', 'static int old_counter;', /old_counter requires owner x86_debug_product_test/);
+    reject('test/x86-debug/product/bad.c', 'void legacy_debugger(void) {}', /requires owner x86_debug_product_test/);
+    reject('test/x86-debug/xasm32/bad.c', 'void x86_debug_test_run(void) {}', /requires owner x86_debug_xasm32_test/);
+    reject('test/ibmpc-product/bad.c', 'int ibmpc_product_hits;', /requires owner ibmpc_product_test/);
+    reject('src/ibmpc-product/bad.c', 'static int chord;', /chord requires owner ibmpc_product/);
+    reject('src/lib/types-extra/bad.h', 'typedef int raw;', /raw requires owner lib_types_extra/);
+    reject('src/lib/bad.h', '#define lib_lowercase 1', /requires owner lib/);
     reject('test/lib/base/linux/bad.c', 'static int lib_base_test_hits;', /requires owner lib_base_linux_test/);
     reject('src/emulator/product/bad.c', 'static int emulator_product_id, stale;', /stale requires owner emulator_product/);
     reject('src/kvm/base/bad.h', 'enum { BAD };', /BAD requires owner kvm_base/);
@@ -138,7 +158,7 @@ const char *s = "\"/* // #include <compat/device.h>";
     check();
     for (const field of ['lib_bool full_screen', 'lib_bool keep_mouse_capture_on_unfocus',
         'kvm_types_session_selection display', 'kvm_types_window_content_policy content_policy'])
-        reject('src/ibmpc-product/probe.h', 'struct ui { ' + field + '; };', /embed kvm_session_options/);
+        reject('src/ibmpc-product/probe.h', 'struct ibmpc_product_ui { ' + field + '; };', /embed kvm_session_options/);
     reject('src/emulator/session/probe.c', 'emulator_session_bind_presentation(s, ui);', /Session must construct/);
     reject('src/app-softpc/product/probe.c', 'void *p = &lib_console_write_text_frame;', /uncontrolled frame writer/);
     reject('test/integration/probe.c', 'kvm_base_frame_exchange_publish(e);', /uncontrolled frame writer/);

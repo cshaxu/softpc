@@ -70,7 +70,7 @@ add_subdirectory(test/kvm)
 add_subdirectory(test/emulator)
 add_subdirectory(test/x86-debug)
 add_subdirectory(test/ibmpc-product)
-target_link_libraries(softpc-machine PRIVATE storage base audio-pcm audio-midi)
+target_link_libraries(softpc-machine PRIVATE lib-storage lib-base lib-audio-pcm lib-audio-midi)
 
 # CCPU calls the driver's debug observers, so include the VM objects directly
 # instead of depending on cyclic static-archive extraction order.
@@ -85,7 +85,7 @@ add_library(softpc-vm OBJECT
 target_include_directories(softpc-vm PUBLIC src PRIVATE src/app-softpc)
 target_compile_definitions(softpc-vm PRIVATE _CRT_SECURE_NO_WARNINGS
     SOFTPC_STANDALONE=1)
-target_link_libraries(softpc-vm PUBLIC softpc-machine storage kvm-types PRIVATE x86-debug-linear)
+target_link_libraries(softpc-vm PUBLIC softpc-machine lib-storage kvm-types PRIVATE x86-debug-product-linear)
 if(WIN32)
     target_link_libraries(softpc-vm PRIVATE user32 gdi32)
 endif()
@@ -294,11 +294,11 @@ add_library(softpc-entry OBJECT src/app-softpc/product/main.c)
 set_target_properties(softpc-entry PROPERTIES C_COMPILER_LAUNCHER "")
 set_source_files_properties(src/app-softpc/product/main.c PROPERTIES OBJECT_DEPENDS "${product_stamp}")
 add_dependencies(softpc-entry softpc-build-stamp)
-target_link_libraries(softpc-entry PRIVATE softpc-vm ibmpc-product types storage)
+target_link_libraries(softpc-entry PRIVATE softpc-vm ibmpc-product lib-types lib-storage)
 
 add_library(softpc-config OBJECT src/app-softpc/product/config.c)
 target_include_directories(softpc-config PRIVATE src)
-target_link_libraries(softpc-config PRIVATE base storage ini)
+target_link_libraries(softpc-config PRIVATE lib-base lib-storage lib-ini)
 
 add_executable(softpcvm
     $<TARGET_OBJECTS:softpc-entry>
@@ -306,7 +306,7 @@ add_executable(softpcvm
     src/app-softpc/product/composed_machine.c
     src/app-softpc/product/extensions.c)
 target_link_libraries(softpcvm PRIVATE ibmpc-product-floppy emulator-snapshot softpc-vm)
-target_link_libraries(softpcvm PRIVATE ibmpc-product types storage ini)
+target_link_libraries(softpcvm PRIVATE ibmpc-product lib-types lib-storage lib-ini)
 
 # Build and test a candidate before the publication tool touches the distribution.
 set(SOFTPC_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/package")
@@ -336,11 +336,11 @@ add_executable(softpc-config-smoke test/app-softpc/product/config_smoke.c
     $<TARGET_OBJECTS:softpc-config> src/app-softpc/product/composed_machine.c)
 add_executable(softpc-extensions-smoke test/app-softpc/product/extensions_smoke.c)
 target_include_directories(softpc-extensions-smoke PRIVATE src)
-target_link_libraries(softpc-extensions-smoke PRIVATE ibmpc-product-floppy emulator-snapshot emulator-product storage)
+target_link_libraries(softpc-extensions-smoke PRIVATE ibmpc-product-floppy emulator-snapshot emulator-product lib-storage)
 add_test(NAME "app-softpc/product/extensions_smoke" COMMAND softpc-extensions-smoke)
 set_tests_properties("app-softpc/product/extensions_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 target_include_directories(softpc-config-smoke PRIVATE src)
-target_link_libraries(softpc-config-smoke PRIVATE types base storage ini)
+target_link_libraries(softpc-config-smoke PRIVATE lib-types lib-base lib-storage lib-ini)
 add_test(NAME "app-softpc/product/config_smoke" COMMAND softpc-config-smoke)
 set_tests_properties("app-softpc/product/config_smoke" PROPERTIES LABELS "unit")
 # A case keeps its own translation unit and CTest process. Share only the link.
@@ -382,7 +382,7 @@ set_property(SOURCE test/app-softpc/machine/checkpoint_smoke.c
 
 add_executable(softpc-parallel-failure-smoke
     test/app-softpc/compat/parallel_failure_smoke.c)
-target_link_libraries(softpc-parallel-failure-smoke PRIVATE storage)
+target_link_libraries(softpc-parallel-failure-smoke PRIVATE lib-storage)
 target_include_directories(softpc-parallel-failure-smoke PRIVATE src src/app-softpc
     $<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>)
 target_compile_definitions(softpc-parallel-failure-smoke PRIVATE
@@ -407,7 +407,7 @@ set_tests_properties("integration/app-softpc/audio_lifecycle_smoke" PROPERTIES
 add_executable(softpc-keycode-smoke test/app-softpc/softpc.new/host/src/keycode_smoke.c)
 target_sources(softpc-keycode-smoke PRIVATE
     "$<FILTER:$<TARGET_OBJECTS:softpc-machine-devices>,INCLUDE,/nt_keycd[.]c[.]>")
-target_link_libraries(softpc-keycode-smoke PRIVATE types)
+target_link_libraries(softpc-keycode-smoke PRIVATE lib-types)
 target_include_directories(softpc-keycode-smoke PRIVATE src/app-softpc
     src/app-softpc/softpc.new/host/inc
     src/app-softpc/softpc.new/base/inc)
@@ -483,7 +483,7 @@ set_target_properties(softpc-ccpu-core softpc-machine-devices softpc-machine-com
     softpc-machine-devices-spc386 softpc-machine-devices-spc486
     PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
 add_dependencies(softpc-ccpu-core cvid-sources)
-target_link_libraries(softpc-machine-spc386 PRIVATE storage base audio-pcm audio-midi)
+target_link_libraries(softpc-machine-spc386 PRIVATE lib-storage lib-base lib-audio-pcm lib-audio-midi)
 get_target_property(cpu_test_links softpc-vm LINK_LIBRARIES)
 list(REMOVE_ITEM cpu_test_links softpc-machine)
 softpc_test_suite(softpc-machine-spc386-tests app-softpc/machine
@@ -577,7 +577,7 @@ add_executable(softpc-snapshot-transaction-smoke
 add_executable(softpc-media-snapshot-smoke test/app-softpc/compat/media_snapshot_smoke.c
     src/app-softpc/compat/snapshot_stream.c)
 target_include_directories(softpc-media-snapshot-smoke PRIVATE src src/app-softpc)
-target_link_libraries(softpc-media-snapshot-smoke PRIVATE storage)
+target_link_libraries(softpc-media-snapshot-smoke PRIVATE lib-storage)
 add_test(NAME "app-softpc/compat/media_snapshot_smoke" COMMAND softpc-media-snapshot-smoke)
 set_tests_properties("app-softpc/compat/media_snapshot_smoke" PROPERTIES TIMEOUT 20 LABELS "unit")
 target_link_libraries(softpc-snapshot-transaction-smoke PRIVATE softpc-vm
@@ -606,7 +606,7 @@ softpc_test_suite(softpc-runtime-tests integration/app-softpc
     partition_image_smoke runtime_smoke runtime_restart_boot_smoke runtime_input_continuation_smoke)
 target_sources(softpc-runtime-tests PRIVATE $<TARGET_OBJECTS:softpc-test-machine>)
 target_link_libraries(softpc-runtime-tests PRIVATE
-    softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console)
+    softpc-vm emulator-machine lib-types lib-console lib-console-broker lib-storage kvm-base kvm-window kvm-console)
 target_include_directories(softpc-runtime-tests PRIVATE src/app-softpc/product)
 set_property(SOURCE test/integration/app-softpc/runtime_restart_boot_smoke.c APPEND PROPERTY COMPILE_DEFINITIONS
     SOFTPC_TEST_RESTART_BOOT_IMAGE="${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img")
@@ -744,7 +744,7 @@ add_test(NAME "app-softpc/softpc.new/host/src/sound_state_smoke" COMMAND softpc-
 set_tests_properties("app-softpc/softpc.new/host/src/sound_state_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-sound-state-smoke)
 add_executable(softpc-audio-first-tone-smoke test/app-softpc/compat/audio_first_tone_smoke.c)
-target_link_libraries(softpc-audio-first-tone-smoke PRIVATE base types)
+target_link_libraries(softpc-audio-first-tone-smoke PRIVATE lib-base lib-types)
 target_include_directories(softpc-audio-first-tone-smoke PRIVATE src src/app-softpc
     $<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>)
 target_compile_definitions(softpc-audio-first-tone-smoke PRIVATE
@@ -754,7 +754,7 @@ add_test(NAME "app-softpc/compat/audio_first_tone_smoke" COMMAND softpc-audio-fi
 set_tests_properties("app-softpc/compat/audio_first_tone_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-audio-first-tone-smoke)
 add_executable(softpc-audio-first-delivery-smoke test/app-softpc/compat/audio_first_delivery_smoke.c test/lib/audio/pcm/probe.c)
-target_link_libraries(softpc-audio-first-delivery-smoke PRIVATE audio-pcm base types)
+target_link_libraries(softpc-audio-first-delivery-smoke PRIVATE lib-audio-pcm lib-base lib-types)
 target_include_directories(softpc-audio-first-delivery-smoke PRIVATE src src/app-softpc
     $<TARGET_PROPERTY:softpc-machine-compat,INCLUDE_DIRECTORIES>)
 target_compile_definitions(softpc-audio-first-delivery-smoke PRIVATE
@@ -766,7 +766,7 @@ list(APPEND SOFTPC_TEST_TARGETS softpc-audio-first-delivery-smoke)
 add_executable(softpc-sb-pcm-smoke test/app-softpc/compat/sb_pcm_smoke.c
     src/app-softpc/compat/sb_pcm.c)
 target_include_directories(softpc-sb-pcm-smoke PRIVATE src src/app-softpc)
-target_link_libraries(softpc-sb-pcm-smoke PRIVATE types)
+target_link_libraries(softpc-sb-pcm-smoke PRIVATE lib-types)
 add_test(NAME "app-softpc/compat/sb_pcm_smoke" COMMAND softpc-sb-pcm-smoke)
 set_tests_properties("app-softpc/compat/sb_pcm_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-pcm-smoke)
@@ -775,7 +775,7 @@ add_executable(softpc-sb-mixer-smoke
     src/app-softpc/softpc.new/host/src/nt_sbmxr.c)
 target_include_directories(softpc-sb-mixer-smoke PRIVATE src src/app-softpc
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-target_link_libraries(softpc-sb-mixer-smoke PRIVATE types)
+target_link_libraries(softpc-sb-mixer-smoke PRIVATE lib-types)
 add_test(NAME "app-softpc/softpc.new/host/src/sb_mixer_smoke" COMMAND softpc-sb-mixer-smoke)
 set_tests_properties("app-softpc/softpc.new/host/src/sb_mixer_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-mixer-smoke)
@@ -792,14 +792,14 @@ add_executable(softpc-sb-midi-smoke
     $<TARGET_OBJECTS:softpc-test-dsp-midi>)
 target_include_directories(softpc-sb-midi-smoke PRIVATE src src/app-softpc
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-target_link_libraries(softpc-sb-midi-smoke PRIVATE types)
+target_link_libraries(softpc-sb-midi-smoke PRIVATE lib-types)
 add_test(NAME "app-softpc/softpc.new/host/src/sb_midi_smoke" COMMAND softpc-sb-midi-smoke)
 set_tests_properties("app-softpc/softpc.new/host/src/sb_midi_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-midi-smoke)
 add_executable(softpc-sb-midi-output-smoke
     test/app-softpc/compat/sb_midi_smoke.c $<TARGET_OBJECTS:softpc-test-compat-midi>)
 target_include_directories(softpc-sb-midi-output-smoke PRIVATE src src/app-softpc)
-target_link_libraries(softpc-sb-midi-output-smoke PRIVATE types)
+target_link_libraries(softpc-sb-midi-output-smoke PRIVATE lib-types)
 add_test(NAME "app-softpc/compat/sb_midi_smoke" COMMAND softpc-sb-midi-output-smoke)
 set_tests_properties("app-softpc/compat/sb_midi_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS softpc-sb-midi-output-smoke)
@@ -808,7 +808,7 @@ add_executable(softpc-sb-midi-native-smoke
     $<TARGET_OBJECTS:softpc-test-dsp-midi> $<TARGET_OBJECTS:softpc-test-compat-midi>)
 target_include_directories(softpc-sb-midi-native-smoke PRIVATE src src/app-softpc
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
-target_link_libraries(softpc-sb-midi-native-smoke PRIVATE base audio-midi)
+target_link_libraries(softpc-sb-midi-native-smoke PRIVATE lib-base lib-audio-midi)
 add_test(NAME "integration/app-softpc/sb_midi_native_smoke" COMMAND softpc-sb-midi-native-smoke)
 set_tests_properties("integration/app-softpc/sb_midi_native_smoke" PROPERTIES
     LABELS "integration;native_audio" TIMEOUT 60 SKIP_RETURN_CODE 77 RESOURCE_LOCK native_midi)
@@ -830,10 +830,10 @@ foreach(probe IN ITEMS machine/platform compat/audio compat/hdd_media compat/gfi
 endforeach()
 target_link_libraries(softpc-platform-failure-smoke PRIVATE softpc-vm)
 target_link_libraries(softpc-gfi-image-failure-smoke PRIVATE softpc-vm)
-target_link_libraries(softpc-hdd-media-failure-smoke PRIVATE storage)
+target_link_libraries(softpc-hdd-media-failure-smoke PRIVATE lib-storage)
 target_sources(softpc-audio-failure-smoke PRIVATE
     "$<FILTER:$<TARGET_OBJECTS:softpc-machine-devices>,INCLUDE,/nt_sound[.]c[.]>")
-target_link_libraries(softpc-audio-failure-smoke PRIVATE base user32)
+target_link_libraries(softpc-audio-failure-smoke PRIVATE lib-base user32)
 target_sources(softpc-platform-failure-smoke PRIVATE test/app-softpc/compat/platform_failure_smoke.c)
 get_target_property(shutdown_test_links softpcvm LINK_LIBRARIES)
 add_executable(softpc-platform-failure-spc386-smoke
@@ -899,7 +899,7 @@ target_include_directories(softpc-test-dsp-midi PRIVATE src src/app-softpc
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
 target_include_directories(softpc-test-compat-midi PRIVATE src src/app-softpc)
 foreach(kind IN ITEMS pcm midi dsp-midi compat-midi)
-    target_link_libraries(softpc-test-${kind} PRIVATE types)
+    target_link_libraries(softpc-test-${kind} PRIVATE lib-types)
 endforeach()
 foreach(target IN ITEMS softpc-machine-tests softpc-runtime-tests ${cpu_tests}
     softpc-tss-debug-smoke
@@ -933,7 +933,7 @@ add_executable(softpc-package-smoke test/integration/app-softpc/package_smoke.c
 file(GENERATE OUTPUT "${SOFTPC_OUTPUT_DIRECTORY}/softpc.ini" CONTENT
     "floppy=\n; installed disk\nhard_disk=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\"\nhard_disk_mode=overlay\ndisplay=window\nconsole_control=1\n")
 target_include_directories(softpc-package-smoke PRIVATE src)
-target_link_libraries(softpc-package-smoke PRIVATE base storage ini)
+target_link_libraries(softpc-package-smoke PRIVATE lib-base lib-storage lib-ini)
 add_dependencies(softpc-package-smoke softpcvm)
 target_compile_definitions(softpc-package-smoke PRIVATE
     SOFTPC_PACKAGE_DIRECTORY="${SOFTPC_OUTPUT_DIRECTORY}"

@@ -289,7 +289,7 @@ reusing the slot. Plan cancellation remains distinct from request completion.
 
 XD, XC, XM and XF submit ordered transfers of at most 16 bytes per
 address through this slot. The debugger owns row formatting, range
-checks, fill pattern position and chunk order. Its x86-debug-linear
+checks, fill pattern position and chunk order. Its x86-debug-product-linear
 executor orders search windows and paired transfers, stopping on the first
 error. Machine preflights each requested span and performs physical access.
 Each batch uses the existing paused lease. Ordinary block reads and

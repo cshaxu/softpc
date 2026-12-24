@@ -98,7 +98,7 @@ function logicalSource(text) {
 function symbols(text, visit) {
     const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ')
         .replace(/^[ \t]*#(.*)$/gm, (_, line) => {
-            const name = line.match(/^\s*define\s+([a-zA-Z]\w*)/);
+            const name = line.match(/^\s*define\s+([a-zA-Z_]\w*)/);
             if (name) visit(name[1], 'macro');
             return '';
         });
@@ -144,11 +144,15 @@ function declaration(head, visit, definition = false) {
     }
 }
 
-function replacesBinding(bindings, name, kind, local) {
+function replacesBinding(bindings, name, kind, local, linux) {
     // A POSIX substitute may implement a platform macro as a function or object.
-    if ((kind === 'function' || kind === 'object') && bindings.get('macro')?.has(name)) return true;
+    if (linux && name.startsWith('lib_linux_')) {
+        if (kind === 'type') return bindings.get(kind)?.has(name);
+        if (kind === 'function' || kind === 'object') return bindings.get('macro')?.has(name);
+    }
     if (local) return false;
-    return (kind === 'function' && name === 'main') || bindings.get(kind)?.has(name) ||
+    return (kind === 'function' && name === 'main') ||
+        (['tag', 'function', 'macro'].includes(kind) && bindings.get(kind)?.has(name)) ||
         (kind === 'macro' && bindings.get('function')?.has(name));
 }
 
@@ -159,22 +163,29 @@ function checkNames(files) {
     for (const tree of ['src', 'test']) {
         const test = tree === 'test';
         for (const [file, path] of files) {
-            if (!file.startsWith(tree + '/') || !/^(src|test)\/(lib|kvm|emulator)\/.+\/.+\.[ch]$/.test(file)) continue;
+            if (!file.startsWith(tree + '/') || !/^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file)) continue;
+            const exempt = /^src\/(lib\/types|x86-debug)\//.test(file);
             const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
+            const linux = file.includes('/linux/');
             const abi = dir.replace(/_(linux|win32)$/, '');
             symbols(logicalSource(readFileSync(path, 'latin1')), (name, kind, local, definition) => {
                 if (!name) return;
-                if (!test && (!local || file.endsWith('.h'))) {
+                if (!test && file.endsWith('.h')) {
                     if (!bindings.has(kind)) bindings.set(kind, new Set());
                     bindings.get(kind).add(name);
                 }
-                if (abi === 'lib_types') return;
-                if (test && replacesBinding(bindings, name, kind, local)) return;
+                if (exempt) return;
+                if (kind === 'macro' && linux &&
+                    (name === '_POSIX_C_SOURCE' || name === '_DEFAULT_SOURCE')) return;
+                if (test && replacesBinding(bindings, name, kind, local, linux)) return;
                 if (test && definition && !local) fixtures.add(name);
                 const prefix = (local ? dir : abi) + (test ? '_test' : '');
                 const lower = name.toLowerCase();
-                if (lower === prefix || lower.startsWith(prefix + '_')) return;
-                if (test && !local && lower.startsWith(dir + '_test_')) return;
+                const constant = kind === 'macro' || kind === 'enum';
+                if (name === (constant ? name.toUpperCase() : lower)) {
+                    if (lower === prefix || lower.startsWith(prefix + '_')) return;
+                    if (test && !local && lower.startsWith(dir + '_test_')) return;
+                }
                 const message = 'x86 boundary: ' + file + ' -> ' + name + ' requires owner ' + prefix;
                 // A shared fixture may also declare another owner's linked function.
                 if (test && !local && kind === 'function' && !definition) imports.set(name, message);

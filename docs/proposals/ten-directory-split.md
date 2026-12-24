@@ -46,3 +46,20 @@ The code baseline is 0995b5a0. Class A is Lib, KVM and Emulator. Class B is x86-
 - Efficiency. Full technical validation took 46.91 s including consecutive cached builds of 1.84 and 1.79 s, dual publication of 1.19 s and CTest of 37.18 s. The earlier failed checks were corrected before delivery.
 - Symmetry. Matching source and test roots, owner prefixes and independent targets replace the sixth pair. Receivers switch to lib/ini/ini_interface.h with lib_ini_next, lib_ini_trim and LIB_INI_* on target ini, and emulator/snapshot/snapshot_interface.h with emulator_snapshot_save and emulator_snapshot_load on target emulator-snapshot. Update callers and build edges together. NXVM was read only.
 Published identical EXEs D1E8750C5B8C46EEC03F5951E80B01F12A1A472765C0A28992BDB0912826F225 with unchanged INIs.
+
+## P6 through P12 naming follow-up
+
+The owner extended S18 from 52dc86bd. Apply the [shared package contract](../rules/ARCHITECTURE.md#shared-packages) to all five pairs. P6 records scope. P7 changes production targets and graph checks. P8 changes auxiliary targets, registration and consumers. P9 covers Types fixtures and the other class A names. P10 covers class B tests and checks PC production names. P11 enforces both sets of names. P12 verifies the standalone export, global delivery and actual differences. Deliver the coupled graph and checks together so a consumer never sees half a target rename.
+
+Migration for receivers uses lib-types, lib-base, lib-console, lib-console-broker, lib-window, lib-ini, lib-storage, lib-audio-pcm and lib-audio-midi. Replace x86-debug-linear with x86-debug-product-linear and lib-verify-manifest with lib-verify. The P5 INI build label is superseded. Reconfigure the consumer and update explicit build targets. No C production API or CTest case identifier changes.
+
+### P12 evidence and review
+
+- Performance. No production C or header changes and no runtime optimization. The timings below measure qualification only.
+- Complexity. The 16 test C and header files retain 2250 lines, 70 functions, lexical CC 618 and peak 71. CMake now examines the final configured graph and checks script declarations. The existing C scanner checks both additional packages and package-root files.
+- File ownership. Two test support scripts own the naming checks and their configuration probes. The ten-directory export has 425 files. No peer edits or external imports.
+- Simplicity. Renamed 113 file-local occurrences of distinct bindings across the affected files, with 602 lines replaced and no net C growth. No forwarding targets. The existing registration function derives the executable name from the test path.
+- Dependencies. Link checks map package targets to their source owners. Isolated Lib INI, PC Hotkey and Floppy without Command, and Machine without Snapshot all built. A first full-tree link exposed a multiline Console Broker dependency left behind. The next check rejected literal outer target examples. The fixture now constructs names from its owner and the inward rejection probes cover both new scripts.
+- Correspondence. GCC preprocessing of 14 Windows translation units matched after reversing names, as did all 16 C and header sources. No Linux compilation. Probes cover both production exceptions, exact fixture contracts, case, sibling names, helpers, expanded targets, objects, drivers and registrations. A clean independent build passed 142/142 in 32.93 s.
+- Efficiency. Full run-23823-29046 passed 206 units, 20 checks and 20 integrations including six desktop and three native audio in 47.90 s technical time. Two builds took 2.00 and 1.84 s. Publishing took 1.21 s and tests took 36.75 s. Both releases matched the current baseline and both INIs were preserved.
+- Consistency. All five pairs share the target vocabulary. The two C-only exceptions do not extend to tests or CMake. Declaration checks cover the repository's lexical forms, not arbitrary generated C or CMake. Full and exported test configurations inspect expanded targets. CTest identities remain stable.

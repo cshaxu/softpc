@@ -2,7 +2,7 @@
 
 include("${CMAKE_CURRENT_LIST_DIR}/../src/lib/verify_diagnostic.cmake")
 function(softpc_fail message_text)
-    shared_reject("Documentation governance: ${message_text}")
+    lib_reject("Documentation governance: ${message_text}")
 endfunction()
 
 function(softpc_require_file root relative_path)
@@ -347,7 +347,7 @@ function(softpc_expect_fixture SOFTPC_SOURCE_DIR expected_success)
     if(expected_success)
         set(expected "")
     endif()
-    shared_verify("${expected}" softpc_validate_repository "${SOFTPC_SOURCE_DIR}")
+    lib_test_verify("${expected}" softpc_validate_repository "${SOFTPC_SOURCE_DIR}")
 endfunction()
 
 if(SELF_TEST)
@@ -431,7 +431,7 @@ if(SELF_TEST)
     softpc_expect_fixture("${SELF_TEST_ROOT}/approved-reopen" TRUE)
     string(REPLACE "same S1." "same S10." wrong_step "${reopen_packet}")
     softpc_write_fixture("${SELF_TEST_ROOT}/wrong-step" "${wrong_step}" "${queue}" "${todo}")
-    shared_verify("must continue with the next S identifier" softpc_validate_repository "${SELF_TEST_ROOT}/wrong-step")
+    lib_test_verify("must continue with the next S identifier" softpc_validate_repository "${SELF_TEST_ROOT}/wrong-step")
     string(REGEX REPLACE "## M9 T1 S2 Packet.*" "" waiting_state "${continuation_packet}")
     string(REPLACE "M9 T1 S2 is active."
         "No implementation subtask is active.\nOpen task awaiting owner: T1."
