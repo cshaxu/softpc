@@ -2,32 +2,34 @@
 
 ## Current Work
 
-T106 open. S74 accepted and closed at bb3834f0. S75 P1 verified, waiting for owner acceptance. All shared packages frozen.
+T106 open. S75 accepted and closed at 838c026e. S76 P1 reviewed, waiting for owner decision. All shared packages frozen.
 
-## M9 T106 S75 Packet
+## M9 T106 S76 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S74 and inserted S75 for implementation. |
-| Objective | Assemble parallel PC command and hotkey policies at Entry. |
-| Non-goals | No hardware changes, guest changes or peer edits. |
-| Reference Baseline | SoftPC bb3834f0. |
-| Candidate Proposal | [PC policy composition](../proposals/pc-policy.md) |
-| Files And ABI Surface | x86-ibmpc product and tests, necessary consumers, build, gates and manifests. |
+| Admission And Approval | Owner accepted S75 and admitted S76 for parallel review only. |
+| Objective | Review Machine by lifecycle, host and guest contracts, tests and the eight quality areas. |
+| Non-goals | No source, build, test, fixture, media, peer or shared package changes. No implementation. |
+| Reference Baseline | SoftPC 838c026e. |
+| Candidate Proposal | [Machine review](../proposals/machine-review.md) |
+| Files And ABI Surface | All app-softpc/machine sources and corresponding tests, integrations, registrations and upstream and downstream boundaries. |
 | Applicable Rules | Execution, architecture, coding, documentation and design including UI. |
-| Verification | Independent Hotkey linkage, registration and lifecycle, full delivery with dual publication. |
-| Expected Markers | Parallel policies, no old provider layer, eight-area review. |
-| Asset Needs | No media changes. Disposable observations under build/s75 only. |
-| Reporting Requirements | Confirm consumer impact and measured limits. |
-| Stop Conditions | Reject lost coverage, reverse dependencies or peer changes. |
-| Exit Criteria | Verified full delivery, reviewed and pushed, pending acceptance. |
-| Original Owner Request | 好，验收通过，收口S74，插入T106 S75，原有任务顺延。按照这个方案重构x86-ibmpc/product，Command和Hotkey平行，由Entry统一组装注入Emulator Product。相关公共组件仅限本次整改解冻，采用多agent并行执行，严格落实八项质量规范，保留RunOS独立使用Hotkey的能力，NXVM只读，不降低有效测试覆盖，老规矩大五件套。 |
-| Similar-Issue Sweep | PC extensions, RunOS standalone calls, build and test ownership. |
+| Verification | Static caller and ownership traces, complexity inventory and documentation checks. Runtime validation deferred to separately approved work. |
+| Expected Markers | File ledger, restart CLS path, prioritized findings and evidence limits. |
+| Asset Needs | None. |
+| Reporting Requirements | Distinguish observed history, source evidence, hypotheses and decisions. |
+| Stop Conditions | Preserve prompt oracle and timeout. No implementation or guest modifications. |
+| Exit Criteria | Present recommendations to owner before changes. |
+| Original Owner Request | 好，验收通过，收口S75，准入T106 S76，按照既定规划采用多agent并行审计app-softpc/machine，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 |
+| Similar-Issue Sweep | Reset and disposal, capture and restore, input queue, frames, debugger and device ownership. |
 
 ## Current Technical Baseline
 
-S75 [P1 delivery](../proposals/pc-policy.md#p1-delivery). Global 245/245 and independent PC package 10/10. Both releases verified.
+S76 [P1 audit](../proposals/machine-review.md#p1-audit) at 838c026e. Static review only. Restart CLS remains unresolved. No implementation admitted.
+
+S75 [P1 delivery](../history/M9-T106-S75-pc-policy.md#p1-delivery). Global 245/245 and independent PC package 10/10. Both releases verified.
 
 S74 [P2-P8 verification](../history/M9-T106-S74-compat-review.md#p2-p8-verification) completed after P1 approval. Full from app-softpc passed 107/107 with dual publication. XP mirror and templates unchanged.
 
