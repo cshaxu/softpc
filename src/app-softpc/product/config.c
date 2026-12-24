@@ -16,18 +16,6 @@ static int app_copy_value(char *target, const char *value)
     return 1;
 }
 
-static int app_parse_media_mode(const char *value, lib_storage_medium_mode *out)
-{
-    if (lib_text_compare(value, "readonly") == 0)
-        *out = LIB_STORAGE_MEDIUM_READONLY;
-    else if (lib_text_compare(value, "direct") == 0)
-        *out = LIB_STORAGE_MEDIUM_DIRECT;
-    else if (lib_text_compare(value, "overlay") == 0)
-        *out = LIB_STORAGE_MEDIUM_OVERLAY;
-    else return 0;
-    return 1;
-}
-
 int app_get_config_path(char *path)
 {
     return lib_base_process_adjacent(path, SOFTPC_CONFIG_PATH_MAX, "softpc.ini") == LIB_STATUS_OK;
@@ -65,9 +53,9 @@ static int app_apply_setting(app_startup_config *config, const char *key, const 
     if (lib_text_compare(key, "printer_output") == 0)
         return app_copy_value(config->printer_output_path, value);
     if (lib_text_compare(key, "floppy_mode") == 0)
-        return app_parse_media_mode(value, &config->floppy_mode);
+        return lib_storage_mode_parse(value, LIB_FALSE, &config->floppy_mode);
     if (lib_text_compare(key, "hard_disk_mode") == 0)
-        return app_parse_media_mode(value, &config->hard_disk_mode);
+        return lib_storage_mode_parse(value, LIB_FALSE, &config->hard_disk_mode);
     if (lib_text_compare(key, "sb_port") == 0)
         return app_sb_setting(&config->sb_resources, value, "220", "240", SOFTPC_SB_240);
     if (lib_text_compare(key, "sb_irq") == 0)

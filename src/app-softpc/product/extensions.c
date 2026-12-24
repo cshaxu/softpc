@@ -105,10 +105,7 @@ static const char *softpc_extension_floppy(emulator_machine *machine,
     }
     if (arguments->count != 3u || !lib_base_text_ascii_equal(values[0], "insert") ||
         *values[2] == '\0') goto usage;
-    if (lib_base_text_ascii_equal(values[1], "readonly")) mode = LIB_STORAGE_MEDIUM_READONLY;
-    else if (lib_base_text_ascii_equal(values[1], "direct")) mode = LIB_STORAGE_MEDIUM_DIRECT;
-    else if (lib_base_text_ascii_equal(values[1], "overlay")) mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    else goto usage;
+    if (!lib_storage_mode_parse(values[1], LIB_TRUE, &mode)) goto usage;
     return emulator_machine_set_removable_media(machine, values[2], mode) ?
         "Floppy inserted." : "Cannot insert floppy.";
 usage:

@@ -135,6 +135,8 @@ int main(void)
     assert(!load_input(&config));
     input = "display=invalid";
     assert(!load_input(&config));
+    input = "hard_disk_mode=Direct";
+    assert(!load_input(&config));
     input = "unknown=1";
     assert(!load_input(&config));
     assert(app_resolve_image_path(path, "C:/test/softpc.ini"));

@@ -1,0 +1,3 @@
+# M9 T107 S6 at 4531caf4
+
+S6 P1. SoftPC consumes an in-place iterator with borrowed key and value views. Sections and lines without assignments remain visible to callers. Real config tests write disposable inputs through Storage, retaining the 64 KiB and embedded-NUL cases. Added comments, quotes, delimiters, duplicates, bare lines and unterminated quote tests. Interface gate caught and corrected unnamed output roles before build. run-13577-751 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 207, integration: 0 } in 32.86 s technical wall time. Both releases verified 3bafbc6fcc5b94f39534f0203c30f279e0aa5d6e32f070ee54f014b190d1b833 with INIs preserved.

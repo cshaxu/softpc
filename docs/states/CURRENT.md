@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S6 P1 active.
+M9 T107 S7 P1 active.
 
-## M9 T107 S6 Packet
+## M9 T107 S7 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | Add independently selected INI lexical support. Products own schema, defaults, duplicates and validation. Test existing syntax, malformed records, quotes and comments. |
+| Objective | Migrate product configuration and command consumers to S4 with explicit spelling and case policies. Keep device permissions local. No second media parser. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | dfee1f76 |
+| Reference Baseline | 4531caf4 |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | App Utils INI lexical iterator, config, build and boundary owners |
+| Files And ABI Surface | SoftPC config and floppy command mode parsing and unit tests |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -23,11 +23,11 @@ M9 T107 S6 P1 active.
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
 | Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
 | Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
-| Similar-Issue Sweep | Review callers, tests and parallel owners for App Utils. |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for PC media consumers. |
 
 ## Current Technical Baseline
 
-S6 P1. SoftPC consumes an in-place iterator with borrowed key and value views. Sections and lines without assignments remain visible to callers. Real config tests write disposable inputs through Storage, retaining the 64 KiB and embedded-NUL cases. Added comments, quotes, delimiters, duplicates, bare lines and unterminated quote tests. Interface gate caught and corrected unnamed output roles before build. run-13577-751 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 207, integration: 0 } in 32.86 s technical wall time. Both releases verified 3bafbc6fcc5b94f39534f0203c30f279e0aa5d6e32f070ee54f014b190d1b833 with INIs preserved.
+S7 P1. Replaced two mode chains. Strict INI rejects Direct. Monitor accepts READONLY, direct and overlay and retains command syntax and error handling. Reviewed the three application mode consumers. run-13894-27539 from app-softpc. { checks: 20, unit: 72, integration: 0 } in 23.17 s technical wall time. Both releases verified 087d947be6a8e34decf9020f38791539549994337a35dd4dfc5b0d2b50d16272 with INIs preserved.
 
 ## Recent M9 Closures
 
