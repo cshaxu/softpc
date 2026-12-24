@@ -5,7 +5,7 @@ if(NOT DEFINED SOFTPC_SOURCE_DIR OR NOT DEFINED SELF_TEST_ROOT)
 endif()
 
 file(REMOVE_RECURSE "${SELF_TEST_ROOT}")
-foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product app-utils app-softpc)
+foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product app-softpc)
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/src/${component}")
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/test/${component}")
 endforeach()
@@ -17,16 +17,22 @@ function(expect_outward_rejection path contents owner dependency)
     file(REMOVE "${SELF_TEST_ROOT}/${path}")
 endfunction()
 
-file(WRITE "${SELF_TEST_ROOT}/src/app-utils/legal.h" "#include <emulator/session/session_interface.h>")
+file(WRITE "${SELF_TEST_ROOT}/src/emulator/legal.h" "#include <lib/storage/file_interface.h>")
+file(WRITE "${SELF_TEST_ROOT}/src/app-softpc/CMakeLists.txt" "target_link_libraries(probe PRIVATE ini emulator-snapshot)")
 check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" pass)
-expect_outward_rejection(src/app-utils/probe.h
-    "#include <ibmpc-product/entry_interface.h>" app-utils ibmpc-product)
+foreach(tree IN ITEMS src test)
+    file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/${tree}/app-utils")
+    check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" "Retired package: ${tree}/app-utils")
+    file(REMOVE_RECURSE "${SELF_TEST_ROOT}/${tree}/app-utils")
+endforeach()
+expect_outward_rejection(src/emulator/snapshot/probe.h
+    "#include <ibmpc-product/entry_interface.h>" emulator ibmpc-product)
 expect_outward_rejection(test/ibmpc-product/probe.c
     "#include <App-Utils\\ini_interface.h>" ibmpc-product app-utils)
 expect_outward_rejection(src/x86-debug/CMakeLists.txt
     "target_link_libraries(probe PRIVATE \"app-utils\")" x86-debug app-utils)
-expect_outward_rejection(test/app-utils/CMakeLists.txt
-    "target_link_libraries(probe PRIVATE x86-debug-product)" app-utils x86-debug)
+expect_outward_rejection(test/emulator/CMakeLists.txt
+    "target_link_libraries(probe PRIVATE x86-debug-product)" emulator x86-debug)
 expect_outward_rejection(test/emulator/CMakeLists.txt
     "target_link_libraries(probe PRIVATE app-utils)" emulator app-utils)
 
@@ -43,6 +49,10 @@ expect_outward_rejection(src/lib/probe.h
     "#include \"kvm/types/event_interface.h\"" lib kvm)
 expect_outward_rejection(test/kvm/CMakeLists.txt
     "target_link_libraries(probe PRIVATE emulator-session)" kvm emulator)
+expect_outward_rejection(test/lib/ini/CMakeLists.txt
+    "target_link_libraries(probe PRIVATE emulator-snapshot)" lib emulator)
+expect_outward_rejection(src/app-softpc/product/config.c
+    "#include <app-utils/ini_interface.h>" app-softpc app-utils)
 
 foreach(script IN ITEMS register test_boundaries_selftest)
     expect_outward_rejection(test/lib/support/${script}.cmake

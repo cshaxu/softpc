@@ -9,12 +9,10 @@ on:
       - 'src/emulator/**'
       - 'src/x86-debug/**'
       - 'src/ibmpc-product/**'
-      - 'src/app-utils/**'
       - 'test/kvm/**'
       - 'test/emulator/**'
       - 'test/x86-debug/**'
       - 'test/ibmpc-product/**'
-      - 'test/app-utils/**'
       - '.github/workflows/lib.yml'
   pull_request:
     paths:
@@ -24,12 +22,10 @@ on:
       - 'src/emulator/**'
       - 'src/x86-debug/**'
       - 'src/ibmpc-product/**'
-      - 'src/app-utils/**'
       - 'test/kvm/**'
       - 'test/emulator/**'
       - 'test/x86-debug/**'
       - 'test/ibmpc-product/**'
-      - 'test/app-utils/**'
       - '.github/workflows/lib.yml'
 
 jobs:
@@ -55,14 +51,14 @@ jobs:
         run: |
           mkdir build\ini && git archive --output=build/ini.tar HEAD src/lib test/lib && tar -xf build/ini.tar -C build/ini
           cmake -G Ninja -S build/ini/test/lib -B build/ini-tests -DCMAKE_BUILD_TYPE=Release && cmake --build build/ini-tests --target lib-test-ini-ini && ctest --test-dir build/ini-tests -R "^lib[.]ini/ini$" --no-tests=error --output-on-failure
-      - name: Verify optional PC leaves without Debug or App Utils
+      - name: Verify optional PC leaves without Debug
         run: |
           mkdir build\pc && git archive --output=build/pc.tar HEAD src/lib src/kvm src/emulator src/ibmpc-product && tar -xf build/pc.tar -C build/pc
           cmake -G Ninja -S build/pc/src/ibmpc-product -B build/pc-leaves -DIBMPC_PRODUCT_BUILD_COMMAND=OFF -DIBMPC_PRODUCT_BUILD_FLOPPY=ON -DCMAKE_BUILD_TYPE=Release && cmake --build build/pc-leaves --target ibmpc-product-hotkey ibmpc-product-floppy --parallel 8
-      - name: Export only the six source and test pairs
+      - name: Export only the five source and test pairs
         run: |
           mkdir build\isolated
-          git archive --output=build/trees.tar HEAD src/lib src/kvm src/emulator src/x86-debug src/ibmpc-product src/app-utils test/lib test/kvm test/emulator test/x86-debug test/ibmpc-product test/app-utils
+          git archive --output=build/trees.tar HEAD src/lib src/kvm src/emulator src/x86-debug src/ibmpc-product test/lib test/kvm test/emulator test/x86-debug test/ibmpc-product
           tar -xf build/trees.tar -C build/isolated
       - name: Build isolated shared suites
         run: cmake -G Ninja -S build/isolated/test/lib/support -B build/shared -DCMAKE_BUILD_TYPE=Release && cmake --build build/shared --parallel 8

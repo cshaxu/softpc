@@ -72,22 +72,27 @@ const char *s = "\"/* // #include <compat/device.h>";
         'struct emulator_product_test_data { int field; };',
         'enum { EMULATOR_PRODUCT_TEST_A, EMULATOR_PRODUCT_TEST_B };'
     ].join('\n'));
-    write('src/app-utils/ini_interface.h', '#include <lib/storage/file_interface.h>\n#include <kvm/types/event_interface.h>');
-    write('src/app-utils/private.h', '#include <emulator/machine/machine_interface.h>');
-    write('test/app-utils/probe.c', '#include "app-utils/private.h"');
+    write('src/lib/ini/ini_interface.h', '#include <lib/types/scalar_interface.h>');
+    write('src/lib/ini/private.h', '#include <lib/types/text_interface.h>');
+    write('test/lib/ini/probe.c', '#include "lib/ini/private.h"');
+    write('src/emulator/snapshot/snapshot_interface.h', '#include <emulator/machine/machine_interface.h>');
+    write('src/emulator/snapshot/snapshot.c', '#include <lib/storage/file_interface.h>');
+    write('test/emulator/snapshot/probe.c', '#include "emulator/snapshot/snapshot.c"');
+    write('src/app-softpc/product/config.c', '#include <lib/ini/ini_interface.h>');
+    write('src/app-softpc/product/extensions.c', '#include <emulator/snapshot/snapshot_interface.h>');
     check();
     const database = readFileSync(join(root, 'compile_commands.json'));
     write('compile_commands.json', JSON.stringify([{
-        directory: root, file: 'test/ibmpc-product/peer.c', command: 'cc -I"' + root + '/src/app-utils"'
+        directory: root, file: 'test/ibmpc-product/peer.c', command: 'cc -I"' + root + '/src/lib/ini"'
     }]));
     write('test/ibmpc-product/peer.h', '#include <ini_interface.h>');
-    reject('test/ibmpc-product/peer.c', '#include "peer.h"', /-> src\/app-utils\/ini_interface[.]h/);
+    reject('test/ibmpc-product/peer.c', '#include "peer.h"', /-> src\/lib\/ini\/ini_interface[.]h/);
     rmSync(join(root, 'test/ibmpc-product/peer.h'));
     write('compile_commands.json', JSON.stringify([{
-        directory: root, file: 'test/app-utils/ini.c', command: 'cc', output: 'src/ibmpc-product/helper.obj'
+        directory: root, file: 'test/lib/ini/ini.c', command: 'cc', output: 'src/ibmpc-product/helper.obj'
     }]));
     assert.throws(check, /Build ownership:/);
-    for (const owner of ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'app-utils']) {
+    for (const owner of ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product']) {
         const unit = { directory: root, file: 'src/' + owner + '/probe.c', command: 'cc' };
         for (const output of ['CMakeFiles/helper.dir/probe.obj', 'src/app-softpc/CMakeFiles/test.dir/probe.obj']) {
             write('compile_commands.json', JSON.stringify([{ ...unit, output }]));
@@ -156,20 +161,28 @@ const char *s = "\"/* // #include <compat/device.h>";
     write('src/lib/base/linux/probe_interface.h', '');
     write('src/lib/base/win32/legal.c', '#include "lib/types/os_clock_interface.h"\n');
     for (const [file, header] of [
-        ['app-utils/probe.c', '../ibmpc-product/entry_interface.h'],
-        ['app-utils/probe_interface.h', 'x86-debug/product/debug_interface.h'],
-        ['app-utils/probe.c', 'lib/storage/file.h'],
-        ['app-utils/probe.c', 'kvm/session/session_interface.h'],
-        ['app-utils/probe.c', 'lib/base/win32/clock_interface.h'],
-        ['app-utils/probe.c', 'app-softpc/product/config_interface.h'],
-        ['../test/app-utils/bad.c', 'ibmpc-product/entry_interface.h'],
-        ['ibmpc-product/probe.c', 'App-Utils\\ini_interface.h'],
-        ['x86-debug/probe.c', '../app-utils/ini_interface.h'],
-        ['../test/emulator/bad.c', 'app-utils/ini_interface.h'],
-        ['lib/probe.c', 'app-utils/ini_interface.h'],
-        ['kvm/probe.c', 'app-utils/ini_interface.h'],
-        ['app-softpc/machine/probe.c', 'app-utils/ini_interface.h'],
-        ['app-softpc/product/probe.c', 'app-utils/ini_interface.h'],
+        ['emulator/snapshot/probe.c', '../../ibmpc-product/entry_interface.h'],
+        ['emulator/snapshot/probe_interface.h', 'x86-debug/product/debug_interface.h'],
+        ['emulator/snapshot/probe.c', 'lib/storage/file.h'],
+        ['emulator/snapshot/probe.c', 'kvm/session/session_interface.h'],
+        ['emulator/snapshot/probe.c', 'lib/base/win32/clock_interface.h'],
+        ['emulator/snapshot/probe.c', 'app-softpc/product/config_interface.h'],
+        ['../test/emulator/snapshot/bad.c', 'ibmpc-product/entry_interface.h'],
+        ['lib/ini/probe.c', 'lib/storage/file_interface.h'],
+        ['ibmpc-product/probe.c', 'Lib\\Ini\\ini_interface.h'],
+        ['x86-debug/probe.c', '../lib/ini/ini_interface.h'],
+        ['../test/emulator/bad.c', 'lib/ini/ini_interface.h'],
+        ['lib/probe.c', 'lib/ini/ini_interface.h'],
+        ['kvm/probe.c', 'lib/ini/ini_interface.h'],
+        ['app-softpc/machine/probe.c', 'lib/ini/ini_interface.h'],
+        ['app-softpc/product/probe.c', 'lib/ini/ini_interface.h'],
+        ['app-softpc/product/probe.c', 'emulator/snapshot/snapshot_interface.h'],
+        ['app-softpc/product/config.c', 'lib/ini/private.h'],
+        ['app-softpc/product/extensions.c', 'emulator/snapshot/snapshot.c'],
+        ['app-softpc/product/extensions.c', 'lib/ini/ini_interface.h'],
+        ['app-softpc/product/config.c', 'emulator/snapshot/snapshot_interface.h'],
+        ['app-softpc/product/config.c', 'app-utils/ini_interface.h'],
+        ['emulator/machine/probe.c', 'emulator/snapshot/snapshot_interface.h'],
         ['lib/base/win32/probe.c', 'lib/types/win32/clock_interface.h'],
         ['lib/storage/linux/probe_interface.h', 'lib/base/linux/probe_interface.h'],
         ['app-softpc/machine/probe.c', '../../lib/types/win32/clock_interface.h'],

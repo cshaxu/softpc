@@ -1,7 +1,7 @@
 #include "ibmpc-product/floppy_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
-#include "app-utils/snapshot_interface.h"
+#include "emulator/snapshot/snapshot_interface.h"
 
 #include "extensions_interface.h"
 
@@ -21,7 +21,7 @@ static const char *softpc_extension_save(emulator_machine *machine,
         state != EMULATOR_SESSION_MACHINE_PAUSED) {
         return "Machine is stopped; use start before save.";
     }
-    return app_utils_snapshot_save(machine, path) == LIB_STATUS_OK ?
+    return emulator_snapshot_save(machine, path) == LIB_STATUS_OK ?
         "Machine saved and paused." : "Cannot save machine state.";
 }
 
@@ -35,7 +35,7 @@ static const char *softpc_extension_load(emulator_machine *machine,
             "Machine is running; stop it before load." :
             "Machine is paused; stop it before load.";
     }
-    return app_utils_snapshot_load(machine, path) == LIB_STATUS_OK ?
+    return emulator_snapshot_load(machine, path) == LIB_STATUS_OK ?
         "Machine loaded and paused." : "Cannot load machine state.";
 }
 

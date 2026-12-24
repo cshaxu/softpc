@@ -1,7 +1,6 @@
-lib kvm emulator x86-debug ibmpc-product app-utils app-softpc
-kvm emulator x86-debug ibmpc-product app-utils app-softpc
-emulator x86-debug ibmpc-product app-utils app-softpc
+lib kvm emulator x86-debug ibmpc-product app-softpc
+kvm emulator x86-debug ibmpc-product app-softpc
+emulator x86-debug ibmpc-product app-softpc
 x86-debug ibmpc-product app-softpc
 ibmpc-product app-softpc
-app-utils app-softpc
 app-softpc

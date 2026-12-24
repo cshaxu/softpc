@@ -152,12 +152,11 @@ audio and MIDI devices.
 | `src/app-softpc/compat/` | Host callbacks, media/audio/video adaptation and original ABI support. |
 | `src/app-softpc/machine/` | SoftPC driver, frame/input conversion, debugger and snapshot integration. |
 | `src/app-softpc/product/` | Configuration, composition and product commands. |
-| `src/lib/` | Platform services, neutral input values, logical Console, Broker, storage and audio. |
+| `src/lib/` | Platform services, neutral input values, logical Console, Broker, INI records, storage and audio. |
 | `src/kvm/` | Reusable display, input and frontend session. |
-| `src/emulator/` | Shared executor, session and product/UI composition. |
+| `src/emulator/` | Shared executor, optional snapshot files, session and product/UI composition. |
 | `src/x86-debug/` | Shared x86 DEBUG and assembly/disassembly. |
 | `src/ibmpc-product/` | Shared PC commands, hotkeys and entry. |
-| `src/app-utils/` | Independent INI parsing and optional Machine snapshot streams. |
 | `test/` | Matching component unit tests and explicit integration suites. |
 | `tools/` | Build entry and source, package and governance checks. |
 | `assets/` | Published packages, guest media and README screenshots. |

@@ -24,6 +24,8 @@ function owner(file) {
     return file.replace(/^(src|test)\//, '').match(/^(app-softpc\/(compat|machine|product|softpc\.new)|integration\/[^/]+|[^/]+)/)[0];
 }
 
+const adapter = /^(src|test)\/(lib\/ini|emulator\/snapshot)\//;
+
 function allowed(file, token, target) {
     const platform = target.match(/^src\/lib\/(types|base)\/(win32|linux)\//);
     if (platform && !file.replace(/^(src|test)\//, '').startsWith('lib/' + platform[1] + '/')) return false;
@@ -32,21 +34,22 @@ function allowed(file, token, target) {
     const test = file.startsWith('test/');
     const dependency = target.slice(4);
     if (!test && (target.startsWith('test/') || dependency === 'lib/types/test_interface.h')) return false;
-    if (dependency === 'lib/ini/ini_interface.h' && from !== 'lib') return file === app + 'product/config.c';
-    if (to === 'app-utils') return from === to ||
-        (file === app + 'product/extensions.c' && dependency === 'app-utils/snapshot_interface.h');
+    if (to === 'app-utils') return false;
+    if (adapter.test(target)) return adapter.exec(file)?.[2] === adapter.exec(target)[2] ||
+        (file === app + 'product/config.c' && dependency === 'lib/ini/ini_interface.h') ||
+        (file === app + 'product/extensions.c' && dependency === 'emulator/snapshot/snapshot_interface.h');
+    if (adapter.test(file)) return target.endsWith('_interface.h') &&
+        (/^src\/lib\/types\/[^/]+$/.test(target) || (from === 'emulator' &&
+            /^src\/(lib\/storage|emulator\/machine)\/[^/]+$/.test(target)));
     if (target.startsWith('test/lib/'))
         return target === 'test/lib/audio/pcm/probe_interface.h' &&
             (file === 'test/app-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/app-softpc/machine/sound_smoke.c');
-    if (from === 'app-utils' && (!/^src\/(lib|kvm\/types|emulator)\//.test(target) ||
-        /\/(win32|linux)\//.test(target))) return false;
     if (file.startsWith(mirror))
         return target.startsWith(mirror) || (target.startsWith(compat) &&
             (target.endsWith('_interface.h') || overlays.get(file.slice(mirror.length) + ' ' + token) === target.slice(compat.length)));
-    if (test || file.startsWith(app) || from === 'app-utils') {
+    if (test || file.startsWith(app)) {
         if (from !== to && !target.startsWith(mirror) && !target.endsWith('_interface.h')) return false;
         if (to === 'kvm') {
-            if (from === 'app-utils') return true;
             if (from === 'app-softpc/compat') return dependency === 'kvm/types/frame_interface.h';
             if (from === 'app-softpc/machine')
                 return /^kvm\/(types\/event|base\/(window|console)_frame)_interface\.h$/.test(dependency);
@@ -153,7 +156,7 @@ function checkNames(files) {
     for (const tree of ['src', 'test']) {
         const test = tree === 'test';
         for (const [file, path] of files) {
-            if (!file.startsWith(tree + '/') || !/^(src|test)\/((lib|kvm|emulator)\/.+|app-utils)\/.+\.[ch]$/.test(file)) continue;
+            if (!file.startsWith(tree + '/') || !/^(src|test)\/(lib|kvm|emulator)\/.+\/.+\.[ch]$/.test(file)) continue;
             const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
             const abi = dir.replace(/_(linux|win32)$/, '');
             symbols(logicalSource(readFileSync(path, 'latin1')), (name, kind, local, definition) => {
@@ -226,7 +229,7 @@ export function checkBoundary(root, database) {
         if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');
         if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\bvm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
         // Other public test imports are checked by each standalone package.
-        const peerTest = /^test\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.test(file);
+        const peerTest = !adapter.test(file) && /^test\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.test(file);
         for (const [, token] of text.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*("[^"\n]+"|<[^>\n]+>|\w+)/gm)) {
             if (file.startsWith(app) && owner(file) === 'app-softpc') fail('nonempty value dependencies');
             if (!/^["<]/.test(token)) {
@@ -235,21 +238,21 @@ export function checkBoundary(root, database) {
             }
             const header = token.slice(1, -1).replaceAll('\\', '/').toLowerCase().replace(/^(\.\/)+/, '');
             const target = locate(file, header, token.startsWith('"'), search);
-            if (peerTest && owner(target) !== 'app-utils') {
+            if (peerTest && !adapter.test(target) && owner(target) !== 'app-utils') {
                 if (owner(target) === owner(file)) inspect(target, search);
                 continue;
             }
             if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|app-utils|host)\/|test\/)/.test(target)) continue;
             if (!allowed(file, token, target)) fail(token + ' -> ' + target);
-            if (/^(src|test)\/(app-softpc|app-utils)\//.test(target)) inspect(target, search);
+            if (adapter.test(target) || /^(src|test)\/app-softpc\//.test(target)) inspect(target, search);
         }
     }
 
     const contexts = new Map();
     for (const { file, directory, command, output } of JSON.parse(readFileSync(database, 'utf8'))) {
         const source = key(resolve(directory, file));
-        const shared = /^src\/(lib|kvm|emulator|x86-debug|ibmpc-product|app-utils)\//.exec(source);
-        if (shared || source.startsWith('test/app-utils/')) {
+        const shared = /^src\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.exec(source);
+        if (shared || adapter.test(source)) {
             const object = relative(directory, resolve(directory, output)).replaceAll('\\', '/').toLowerCase();
             if (!(shared && object.startsWith('src/' + shared[1] + '/')) && !object.startsWith('test/' + owner(source) + '/') &&
                 !(source === 'src/lib/window/linux/component.c' &&

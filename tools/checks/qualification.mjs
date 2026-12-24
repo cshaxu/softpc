@@ -27,19 +27,15 @@ assert.deepEqual(select('full'), [...small, 'desktop', 'native_audio']);
 assert.deepEqual(select('integration'), ['gate', 'desktop', 'native_audio']);
 assert.throws(() => select('medium', 'gate'));
 assert.throws(() => plan(tests.slice(0, -1), 'full', []));
-const branches = new Map([
-    ['x86-debug', ['x86-debug', 'ibmpc-product', 'app-softpc']],
-    ['ibmpc-product', ['ibmpc-product', 'app-softpc']],
-    ['app-utils', ['app-utils', 'app-softpc']]
-]);
-assert.deepEqual(layers, ['lib', 'kvm', 'emulator', ...branches.keys(), 'app-softpc']);
+assert.deepEqual(layers, ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'app-softpc']);
+assert.throws(() => selection(['--from', 'app-utils']));
 const units = layers.map(owner => ({ ...tests[0], name: owner,
     properties: [{ name: 'LABELS', value: ['unit', owner] }] }));
 const inner = { ...units[0], name: 'inner', properties: [{ name: 'LABELS', value: ['lib', 'integration'] }] };
 for (const [index, owner] of layers.entries()) {
     const { owners } = selection(['--from', owner]);
     const groups = plan([...tests, ...units, inner], 'full', [], owners);
-    assert.deepEqual(groups.unit, [...small.slice(1), ...(branches.get(owner) ?? layers.slice(index))]);
+    assert.deepEqual(groups.unit, [...small.slice(1), ...layers.slice(index)]);
     assert.deepEqual(groups.checks, ['gate']);
     assert.equal(groups.integration.includes('inner'), index === 0);
 }
@@ -73,12 +69,12 @@ try {
     mkdirSync('src/app-softpc');
     writeFileSync('src/app-softpc/local.c', '');
     reuse();
-    for (const owner of branches.keys()) {
+    for (const [index, owner] of layers.slice(0, -1).entries()) {
         mkdirSync('src/' + owner);
         const path = 'src/' + owner + '/local.c';
         writeFileSync(path, '');
-        for (const first of branches.keys()) {
-            if (branches.get(first).includes(owner)) reuse(first);
+        for (const [start, first] of layers.entries()) {
+            if (start <= index) reuse(first);
             else assert.throws(() => reuse(first), /Changes outside selected layers/);
         }
         unlinkSync(path);

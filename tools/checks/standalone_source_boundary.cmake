@@ -191,7 +191,8 @@ endif()
 # their implementation, private helper, or source file. Keeping this
 # allow-list small makes the post-extraction ownership boundary executable.
 set(allowed_emulator_product_contracts
-    "app-utils/snapshot_interface.h"
+    "lib/ini/ini_interface.h"
+    "emulator/snapshot/snapshot_interface.h"
     "emulator/machine/machine_interface.h"
     "emulator/session/session_interface.h"
     "emulator/session/presentation_interface.h"
@@ -206,10 +207,10 @@ set(allowed_emulator_product_contracts
     "x86-debug/xasm32/xasm32_interface.h")
 foreach(source IN LISTS owned_file_sources)
     file(STRINGS "${source}" emulator_include_lines REGEX
-        "#[ \t]*include[ \t]+[<\"](emulator|x86-debug|ibmpc-product|app-utils)/[^>\"]+[>\"]")
+        "#[ \t]*include[ \t]+[<\"](emulator|x86-debug|ibmpc-product|lib/ini)/[^>\"]+[>\"]")
     foreach(include_line IN LISTS emulator_include_lines)
         string(REGEX REPLACE
-            ".*[<\"]((emulator|x86-debug|ibmpc-product|app-utils)/[^>\"]+)[>\"].*" "\\1" emulator_contract
+            ".*[<\"]((emulator|x86-debug|ibmpc-product|lib/ini)/[^>\"]+)[>\"].*" "\\1" emulator_contract
             "${include_line}")
         list(FIND allowed_emulator_product_contracts "${emulator_contract}"
             emulator_contract_index)
@@ -219,7 +220,7 @@ foreach(source IN LISTS owned_file_sources)
         endif()
     endforeach()
     file(READ "${source}" emulator_product_source)
-    if(emulator_product_source MATCHES "(emulator|x86-debug|ibmpc-product|app-utils)/[A-Za-z0-9_/-]+\\.c")
+    if(emulator_product_source MATCHES "(emulator|x86-debug|ibmpc-product|lib/ini)/[A-Za-z0-9_/-]+\\.c")
         message(FATAL_ERROR "App includes an Emulator Product implementation: ${source}")
     endif()
 endforeach()
