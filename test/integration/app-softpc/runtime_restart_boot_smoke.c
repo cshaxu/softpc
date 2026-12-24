@@ -16,7 +16,7 @@ typedef struct runtime_frame_probe {
     if (!(condition)) { \
         fprintf(stderr, "runtime restart boot check failed: %s at line %d\n", \
             #condition, __LINE__); \
-        return 1; \
+        goto cleanup; \
     } \
 } while (0)
 
@@ -311,7 +311,13 @@ static int prompt_roundtrip(softpc_machine_fixture *fixture, int windowed)
         operation = "mode/prompt";
         if (!wait_for_mode(fixture, frame, windowed ^ ((i & 1u) == 0u), i ? 1u : 13u)) goto done;
         operation = "CLS";
-        if (!type_command(runtime, "CLS")) goto done;
+        if (i == 0u && !windowed) {
+            /* The initial text-to-window transition can still reorder the
+               first two scans after the prompt appears. Wait for DOS echo. */
+            static const runtime_caption echo_c = {95u, 180u, 8u, 10u, 0xa6394005u};
+            if (!tap_key(runtime, 'C', 0x2e) || !wait_for_caption(fixture, &echo_c) ||
+                !type_command(runtime, "LS")) goto done;
+        } else if (!type_command(runtime, "CLS")) goto done;
     }
     operation = "exit";
     if (!softpc_test_copy_current_frame(fixture, frame) ||
@@ -339,6 +345,7 @@ int main(void)
     lib_u32 generation;
     lib_u32 sequence;
     unsigned int cycle;
+    int result = 1;
     runtime_frame_probe frame_probe = { 0 };
 
     {
@@ -416,9 +423,11 @@ int main(void)
         emulator_machine_run_generation(runtime), sequence));
     REQUIRE(emulator_machine_stop(runtime));
     REQUIRE(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 10000u, 10u));
+    result = 0;
+cleanup:
     softpc_machine_fixture_destroy(&fixture);
     softpc_machine_destroy(machine);
-    return 0;
+    return result;
 }
 #else
 int main(void) { return 0; }

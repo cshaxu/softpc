@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { staged } from '../handoff.mjs';
+import { mediaInputs, staged } from '../handoff.mjs';
 import { plan, reconcile, request, selection, layers } from '../coverage.mjs';
 
 assert.throws(() => request('test', 'publish', []));
@@ -77,19 +77,43 @@ try {
     git('add', '--', 'src/a.c');
     assert.throws(reuse, /Changes outside selected layers/);
     unlinkSync('src/app-softpc/local.c');
-    const list = ['src/a.c'];
+    const media = ['assets/media/win31_en_installed.img'];
+    for (const name of ['runtime_restart_boot_smoke', 'package_smoke', 'package_smoke/compact_console'])
+        assert.deepEqual(mediaInputs(['integration/app-softpc/' + name]), media);
+    assert.deepEqual(mediaInputs([]), []);
+    assert.deepEqual(mediaInputs(['integration/app-softpc/package_smoke_other']), []);
+    mkdirSync('assets/binary', { recursive: true });
+    mkdirSync('assets/media');
+    const files = ['assets/binary/softpc32.exe', 'assets/binary/softpc.ini', ...media];
+    writeFileSync('.gitattributes', '*.ini text eol=crlf\n');
+    for (const path of files) writeFileSync(path, path.endsWith('.ini') ? 'option=1\r\n' : 'fixture\0');
+    git('add', '--', '.gitattributes', ...files);
+    const list = ['src/a.c', '.gitattributes', ...files];
+    const stage = () => staged(list, media);
+    for (const path of files) {
+        const previous = readFileSync(path);
+        writeFileSync(path, 'changed');
+        assert.throws(stage, /Index differs/);
+        writeFileSync(path, previous);
+    }
     writeFileSync('notes.md', 'unrelated');
-    const tree = staged(list);
+    const tree = stage();
+    const omitted = list.pop();
+    git('rm', '--cached', '--', omitted);
+    assert.throws(stage, /rev-parse/);
+    git('add', '--', omitted);
+    list.push(omitted);
+    assert.equal(stage(), tree);
     writeFileSync('src/b.c', 'extra\n');
-    assert.throws(() => staged(list), /Unstaged build inputs.*src\/b.c/);
+    assert.throws(() => stage(), /Unstaged build inputs.*src\/b.c/);
     git('add', '--', 'src/b.c');
-    assert.throws(() => staged(list), /Review the exact index/);
+    assert.throws(() => stage(), /Review the exact index/);
     list.push('src/b.c');
-    assert.notEqual(staged(list), tree);
+    assert.notEqual(stage(), tree);
     writeFileSync('src/b.c', 'modified\n');
-    assert.throws(() => staged(list), /Unstaged build inputs.*src\/b.c/);
+    assert.throws(() => stage(), /Unstaged build inputs.*src\/b.c/);
     unlinkSync('src/b.c');
-    assert.throws(() => staged(list), /Unstaged build inputs.*src\/b.c/);
+    assert.throws(() => stage(), /Unstaged build inputs.*src\/b.c/);
 } finally {
     process.env = environment;
     process.chdir(root);

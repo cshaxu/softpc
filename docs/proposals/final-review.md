@@ -141,3 +141,51 @@ Latest commit labels identify records, including later archive commits. They are
 | [S77](../history/M9-T106-S77-product-review.md) | App product and naming | ef926776 | guest recheck |
 | [S78](../history/M9-T106-S78-test-review.md) | test ownership and symbols | 0c50225a | qualification recheck |
 | [S79](../history/M9-T106-S79-build-verification-review.md) | delivery and dependency review | 2b1cf608 | qualification recheck |
+
+## S80 P2-P7 acceptance review
+
+The owner subsequently approved the complete P1 list and final T106 acceptance. P2 through P7 form one delivery with one final qualification. The P1 snapshot above remains historical. All S1 through S79 rows retain their linked evidence. Apply these dispositions to the recheck rows. S46 is accepted as research only. The S55 record identifies 5b2b3f32 and confirms the proposal blob. No native x64 product, guest or ROM change. Shared packages return to frozen status.
+
+### Corrections and counterexamples
+
+- P2. Searched the App product command, driver, Machine set and mount paths, platform floppy attach and size contract, and corresponding HDD path. The initial replacement alone used an existence probe. Use the requested medium mode, release the probe and apply the same supported-size rule before assignment. Actual mount still checks the then-current medium. Live Direct replacement retains platform ownership. HDD has its own geometry. With 513 bytes the new assertion failed on the previous Machine and passed on the candidate. In separate real Monitor sessions the previous response was Floppy inserted. The candidate reported Cannot insert floppy. Both subsequently accepted 1,474,560 bytes. The permanent dual-media case covers empty Overlay, unavailable Direct, original 42h first boot and live 63h replacement.
+- P3. Reviewed publication, plan, transfer, review, commit and push. The old path compared the file on disk but could omit the qualified blob. Bind the reviewed index and its commit-time recheck to the binary and tracked INI, respecting Git text conversion only on the INI. Of the current integration inventory only the restart case and both package variants consume the installed Win31 disk. Check its digest before and after these runs and before transfer. The isolated Git fixture rejects omitted, different and incomplete input, and accepts unchanged files. No automatic staging, fallback or unrelated media hash.
+- P4. Checked literal, conditional and generated inputs across all five production roots. The previous rule let a helper compile Lib and a conditional Emulator source. Reject unverifiable expressions except checked project object composition and the two existing filtered device objects. Verify generated compile outputs separately. The 553-command Release database passed. The cross-package exception is limited to the unavailable Window implementation for the KVM component test. Wrong implementation and wrong destination fail. Keep the normal target and object positives.
+- P5. The standalone negative suites now build and execute assembler, injected Hotkey chords and real Machine linkage in restricted source trees. The latter proves symbol resolution, while the injected case checks sequences. Separate x86 probes passed 3/3. Adding a forbidden sibling header made the exclusions fail as intended. Both private Hotkey names follow the component prefix. The public ABI is unchanged. CI rejects empty Lib runs and adds a GNU frontend alongside the existing Windows job. Local evidence covers GNU on Windows, not a hosted Actions run or Linux execution.
+- P6. S54 first CLS. In a contended Win31 PIF transition the prompt preceded reliable input. Scans at port 60h arrived as 2E, AE and 26 at +0.029, +5.373 and +59.836 ms. BIOS consumption at +78.337 and +103.184 ms returned 266C then 2E63. The screen showed lcs and Bad command. This narrows the timing window without attributing every historical ls to the same mechanism. Wait for the exact first c echo in that initial graphical transition. No retry or added fixed delay. Retain both PIFs, all toggles, original prompt and idle assertions. Eight busy runs passed with echo between 148 and 223 ms. An isolated X instead of C failed before LS. Early return on failure could leave the worker referencing stack storage. All REQUIRE failures now use normal teardown. The post-change X control exited 1 with the expected missing echo rather than crashing.
+- S12/S20. The owner identified shared desktop input during S20. The source of S12 characters remains unproven. Keep the isolated desktop recurrence trigger in the ledger. No suppression of unexpected input. S29 prerequisites were rechecked against src/emulator and test/emulator guides, the KVM FIFO ACK guide, test registration and the clean export below.
+
+### Eight-area final delta
+
+Use the P1 baseline, rename-aware Git numstat and the same lexical CC convention. All production and test paths in the final diff inherit the step index above and the S78 test ledger, supplemented by the S80 corrections.
+
+| Area | Paths in cumulative diff | Added | Removed | C/H lines at exit | Lexical CC at exit | Peak |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| src | 390 | 13583 | 14167 | 175153 | 15813 | 263 |
+| test | 308 | 23617 | 16993 | 42095 | 7882 | 71 |
+| tools | 39 | 1894 | 502 | outside C census | n/a | n/a |
+
+Public C/H ends at 32301 lines and 7047 CC. App excluding XP ends at 8677 and 1573. Mirror remains at the P1 totals. Non-mirror production therefore loses 1616 lines and 297 points. Retain the xasm32 token decision table (263), the expanded App debugger operation dispatch (35) and independent test cases, including linear address coverage (71). Avoid splitting tables to game the metric. S80 alone changes two production C files +17/-14 and four test C/CMake files +86/-16 before three one-line manifest replacements. Machine now owns the only preliminary media probe. No new device state or public dependency. Additional test decisions cover distinct modes, error observations, ownership and actual restricted linking. S80 adds no XP or template differences.
+
+Performance and execution efficiency follow below. The P1 component, simplicity, dependency, correspondence and consistency decisions stand with the corrections above. Code ownership runs inward, supported by both configured targets and generated owner checks. The shared names and private helpers follow the existing product convention. No peer workspace or user configuration is a qualification dependency.
+
+### Matched guest samples
+
+Times in host milliseconds. Each cell gives the two raw samples and their median. The raw endpoints show the spread. Order within each OS was prior, candidate, candidate, prior. Use the S79 Release VM objects and an isolated replacement of the changed Machine translation unit with identical compile options. PC Hotkey is outside the driver probe. Both use fresh 48 MiB overlays on identical private startup copies, the same storage marker observer and production PCM and MIDI. Cold time includes machine creation to startup helper with the shell tray present. CopyFile transfers 4 MiB, followed by an independent complete byte check. Open waits for a visible folder with 128 list entries. Redraw covers twelve synchronous redraw requests. Total includes sleeps, verification and write-through markers. The frame count is accepted PCM, not a listening test.
+
+| Guest | Candidate | Cold | Copy | Open | Redraw | Total | PCM per run |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 95 | pre | 11312, 14187 / 12749.5 | 562, 672 / 617 | 1125, 969 / 1047 | 516, 891 / 703.5 | 17687, 21281 / 19484 | 27520 |
+| 95 | post | 12281, 12187 / 12234 | 688, 625 / 656.5 | 906, 1203 / 1054.5 | 625, 578 / 601.5 | 18781, 18875 / 18828 | 27520 |
+| me | pre | 38468, 28516 / 33492 | 1297, 1218 / 1257.5 | 11094, 8156 / 9625 | 16812, 12016 / 14414 | 73296, 55469 / 64382.5 | 122464 |
+| me | post | 30938, 28156 / 29547 | 1235, 1437 / 1336 | 8344, 8203 / 8273.5 | 11890, 13906 / 12898 | 58703, 57515 / 58109 | 122464 |
+
+All eight completed with zero marker errors or timeouts. Both pause and resume requests succeeded. Copy and redraw vary in both directions. The 95 folder and Me copy medians are higher, but ranges overlap. Two trials per version on a shared host with other diagnostic activity cannot establish equivalence or a speedup. No repeatable functional regression or new guest hot loop identified. No timing optimization was adopted. The separate [unmodified Me control](me-vkd-plateau.md) had no startup marker by design.
+
+Read-only guarded snapshot loads took 2297 and 1625 ms for 95, 2672 and 2657 ms for Me, previous then candidate. Resume 95 during playback, wait 1700 ms, double-click Recycle Bin, then click Up following S28. Both captured frames showed the expected highest-level warning, with 23392 PCM frames each. Both Me restores showed the player, with zero PCM during the short observation, so Me startup audio evidence comes from the cold runs. No write to either user snapshot.
+
+### Global verification
+
+The shared export contained only the ten source and test directories. GNU Ninja passed 138/138 in 29.45 s of CTest time including the desktop frontend. Global run-2047-26240 passed 241/242. Archiving the Me brief while S80 was still active caused the history sequence check to expect S81. Restored the open brief until closure. Rechecked documentation and repeated the entire qualification.
+
+run-2337-32576 passed 20 checks, 202 units and 20 integrations, including desktop, native audio, package variants, both CPU profiles and restart. No skips. CMake and CTest 4.4.1. Technical wall 47.581 s, configure 1.975, cached builds 2.207 and 2.074, publish 1.348, tests 36.519 s. The second build refreshed the timestamp object. Both destinations verified Dec 23 2026 23:39:12 and SHA-256 6f92ce078726aaa76f75d991c6bdd843ad69af5de784f0d62bb84365c8dd9914. Stale output rejected, both INIs unchanged. Installed Win31 fixture SHA-256 2de4b03a68b1e1ac23d482c3a3402726a853a8520b7acc370db694053dffa3a4. Publication and regression used the same binary. Git transfer and cleanup are separate from this wall time.

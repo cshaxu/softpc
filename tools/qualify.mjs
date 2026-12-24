@@ -4,7 +4,7 @@ import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { handoff, inputRoots } from './handoff.mjs';
+import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
 import { plan, reconcile, request, selection, layers } from './coverage.mjs';
 
 const execute = promisify(execFile);
@@ -125,6 +125,10 @@ async function publish() {
     });
 }
 
+function mediaDigests(media) {
+    return Object.fromEntries(media.map(file => [file, hash(file)]));
+}
+
 function tests(groups) {
     const options = ['--test-dir', tree];
     const selected = Object.values(groups).flat();
@@ -162,7 +166,10 @@ function transfer(action, [id, ...params]) {
     const prior = previousRun(id);
     assert(prior.passed?.unit && prior.passed.checks, 'Incomplete qualification');
     destinations.forEach((dir, i) => assert.equal(hash(join(dir, 'softpc32.exe')), prior.releases[i].digest));
-    return handoff(action, join('build', id), prior.git, params);
+    assert.equal(ini(destinations[0]), prior.releases[0].ini, 'User INI changed since publication');
+    const media = Object.keys(prior.media);
+    assert.deepEqual(mediaDigests(media), prior.media, 'Media changed since qualification');
+    return handoff(action, join('build', id), prior.git, params, media);
 }
 
 async function main() {
@@ -181,7 +188,10 @@ async function main() {
     if (delivery && operation !== 'test') await stage('publish', publish);
     if (scope === 'publish') return;
     if (operation === 'test') verifyReleases();
+    const media = mediaInputs(groups.integration);
+    report.media = mediaDigests(media);
     await stage('tests', () => tests(groups));
+    assert.deepEqual(mediaDigests(media), report.media, 'Media changed during tests');
     assert.deepEqual(product(), report.product);
     assert.equal(await stage('recheck', inputs), report.inputs, 'Build inputs changed');
     if (delivery) {

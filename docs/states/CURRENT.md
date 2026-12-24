@@ -2,32 +2,32 @@
 
 ## Current Work
 
-T106 open. S79 accepted and closed at 2b1cf608. S80 P1 audit only. Shared packages frozen.
+T106 open. S79 accepted and closed at 2b1cf608. S80 P2-P7 active. Only scoped shared gates, tests and PC naming open.
 
 ## M9 T106 S80 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S79 and admitted S80 for parallel review only. |
+| Admission And Approval | Owner accepted S79 and admitted S80 for review then P2-P7 implementation and final acceptance. S46 accepted as research, keep x86. |
 | Objective | Assess cumulative readiness against the original requests, the final review plan and eight quality areas. |
-| Non-goals | No implementation, tests changed, builds, release, media changes, peer edits or T closure. |
+| Non-goals | No x64 port, mirror change, original media or INI edits, peer changes or weaker checks. |
 | Reference Baseline | T106 admission parent 540adadc through 2b1cf608. |
 | Candidate Proposal | [Final review](../proposals/final-review.md) |
-| Files And ABI Surface | Task records only. Inspect all repository ownership groups without changing interfaces. |
+| Files And ABI Surface | App media validation, delivery checks, build and test controls, private PC names, CI and evidence. |
 | Applicable Rules | Execution, documentation, architecture, coding and current product design. |
-| Verification | Compare Git records, lexical counts, source contracts, existing build and release evidence. Check documentation governance and links. |
+| Verification | Compare Git records, lexical counts, source contracts, existing build and release evidence. Run focused probes, matched guest comparisons, ten-directory verification, global large five and documentation checks. |
 | Expected Markers | Distinguish observed gate behavior, static findings, historical tests and outstanding dynamic proof. |
-| Asset Needs | Read existing identities only. |
+| Asset Needs | Coordinator owns build/s80*, run-* and disposable copies only. 12 GiB, 45 minutes, 5 minutes without progress. |
 | Reporting Requirements | Eight areas, cumulative paths, S1 through S79 evidence, remaining risks and recommended order. |
-| Stop Conditions | Hold implementation and final guest and global qualification pending owner decision. |
-| Exit Criteria | Deliver review and recommendations. Keep S80 open. |
-| Original Owner Request | 好，验收通过，收口S79，准入T106 S80，按照既定规划采用多agent并行进行全仓最终复审，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 |
+| Stop Conditions | Stop on unverified publication or guest regression. |
+| Exit Criteria | Reconcile all steps, eight areas, release and independent review before closure. |
+| Original Owner Request | 好，验收通过，收口S79，准入T106 S80，按照既定规划采用多agent并行进行全仓最终复审，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。随后批准按规划从高到低全部解决，完成T106最终验收。同步 Hotkey 两个私有前缀，S46 研究验收保留 x86。 |
 | Similar-Issue Sweep | Examine both media paths, all public roots, both standalone targets and delivery stages, including evidence transfers. |
 
 ## Current Technical Baseline
 
-S80 [P1 review](../proposals/final-review.md) found open qualification and media questions. No technical baseline change.
+S80 [P2-P7](../proposals/final-review.md#global-verification) passed 138 independent and 242 global tests with both releases verified. Shared components frozen.
 
 S79 [P9-P15 dependency review](../history/M9-T106-S79-build-verification-review.md#p9-p15-dependency-review) at d9b664e4 passed 138 standalone and 242 global registrations with dual publication.
 

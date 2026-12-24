@@ -1,5 +1,6 @@
 #include "../fixture_execution_interface.h"
 #include "machine/machine.h"
+#include "lib/storage/medium_interface.h"
 #include "../fixture_cleanup_interface.h"
 #include "../fixture_floppy_interface.h"
 
@@ -21,14 +22,37 @@ int main(void)
     const char *empty_disk = "softpc-dual-media-empty-hdd.img";
     softpc_machine_options options = { floppy, hard_disk };
     softpc_machine *machine = NULL;
+    lib_storage_medium *reader = NULL;
     unsigned char marker = 0u;
     unsigned short cmos_disk = 0u;
 
     softpc_test_write_marker_sector(floppy, 0x42u);
     softpc_test_write_marker_sector(hard_disk, 0x77u);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+    /* The drive is not initialized yet. Rejected replacements must leave
+       the previously selected boot sector available for the first reset. */
+    assert(softpc_machine_set_floppy(machine, floppy,
+        LIB_STORAGE_MEDIUM_DIRECT) == SOFTPC_MACHINE_OK);
+    softpc_test_blank_image(invalid_floppy, 513L);
+    assert(softpc_machine_set_floppy(machine, invalid_floppy,
+        LIB_STORAGE_MEDIUM_READONLY) == SOFTPC_MACHINE_IO_ERROR);
+    {
+        FILE *file = fopen(invalid_floppy, "wb");
+        assert(file != NULL);
+        assert(fclose(file) == 0);
+    }
+    assert(softpc_machine_set_floppy(machine, invalid_floppy,
+        LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_IO_ERROR);
+    softpc_test_write_marker_sector(replacement_floppy, 0x63u);
+    assert(lib_storage_medium_open(replacement_floppy,
+        LIB_STORAGE_MEDIUM_READONLY, &reader) == LIB_STATUS_OK);
+    assert(softpc_machine_set_floppy(machine, replacement_floppy,
+        LIB_STORAGE_MEDIUM_DIRECT) == SOFTPC_MACHINE_IO_ERROR);
+    assert(lib_storage_medium_destroy(&reader) == LIB_STATUS_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c05u) == SOFTPC_MACHINE_OK);
+    assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
+    assert(marker == 0x42u);
     /* The original CMOS controller obtains fixed-media presence from the
        standalone host configuration port, then retains the original C: type
        3 encoding.  This is not a second disk-profile implementation. */
@@ -42,14 +66,8 @@ int main(void)
         LIB_STORAGE_MEDIUM_DIRECT) == SOFTPC_MACHINE_OK);
     /* The mounted floppy is live machine state.  A later cold reset must not
        reopen startup configuration or discard this accepted replacement. */
-    softpc_test_write_marker_sector(replacement_floppy, 0x63u);
     assert(softpc_machine_set_floppy(machine, replacement_floppy,
         LIB_STORAGE_MEDIUM_OVERLAY) == SOFTPC_MACHINE_OK);
-    {
-        FILE *file = fopen(invalid_floppy, "wb");
-        assert(file != NULL);
-        assert(fclose(file) == 0);
-    }
     assert(softpc_machine_set_floppy(machine, invalid_floppy,
         LIB_STORAGE_MEDIUM_READONLY) == SOFTPC_MACHINE_IO_ERROR);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);

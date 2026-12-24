@@ -4,6 +4,7 @@
 #include "compat/ccpu/lifecycle_interface.h"
 #include "compat/ccpu/abi_interface.h"
 #include "compat/platform_interface.h"
+#include "compat/media_snapshot_interface.h"
 #include "compat/sb_midi_interface.h"
 #include "compat/sb_pcm_interface.h"
 #include "compat/sb_resources_interface.h"
@@ -70,14 +71,15 @@ static const char *medium_path(const machine_medium *medium)
     return medium->path[0] ? medium->path : NULL;
 }
 
-static int softpc_machine_media_exists(const char *path)
+static int probe_floppy(const char *path, lib_storage_medium_mode mode)
 {
     lib_storage_medium *medium = NULL;
+    lib_size bytes;
     if (path == NULL) return 1;
-    if (lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_READONLY, &medium) !=
-        LIB_STATUS_OK) return 0;
-    lib_storage_medium_destroy(&medium);
-    return 1;
+    if (lib_storage_medium_open(path, mode, &medium) != LIB_STATUS_OK) return 0;
+    bytes = lib_storage_medium_byte_count(medium);
+    return lib_storage_medium_destroy(&medium) == LIB_STATUS_OK &&
+        softpc_floppy_size_supported(bytes);
 }
 
 softpc_machine_result softpc_machine_create(const softpc_machine_options *options,
@@ -255,10 +257,10 @@ softpc_machine_result softpc_machine_set_floppy(softpc_machine *machine,
 {
     machine_medium floppy = {0};
     if (machine == NULL || mode > LIB_STORAGE_MEDIUM_OVERLAY ||
-        !configure_medium(&floppy, path, path ? mode : machine->floppy.mode) ||
-        (!machine->hardware_initialized && !softpc_machine_media_exists(path)))
+        !configure_medium(&floppy, path, path ? mode : machine->floppy.mode))
         return SOFTPC_MACHINE_INVALID_ARGUMENT;
-    if (machine->hardware_initialized && !softpc_platform_floppy_attach(path, mode))
+    if (!(machine->hardware_initialized ? softpc_platform_floppy_attach(path, mode) :
+            probe_floppy(path, mode)))
         return SOFTPC_MACHINE_IO_ERROR;
     machine->floppy = floppy;
     return SOFTPC_MACHINE_OK;

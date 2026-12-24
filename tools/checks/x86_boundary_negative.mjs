@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { checkBoundary } from './x86_boundary.mjs';
 
@@ -73,6 +73,25 @@ const char *s = "\"/* // #include <compat/device.h>";
         'enum { EMULATOR_PRODUCT_TEST_A, EMULATOR_PRODUCT_TEST_B };'
     ].join('\n'));
     check();
+    const database = readFileSync(join(root, 'compile_commands.json'));
+    for (const owner of ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product']) {
+        const unit = { directory: root, file: 'src/' + owner + '/probe.c', command: 'cc' };
+        for (const output of ['CMakeFiles/helper.dir/probe.obj', 'src/app-softpc/CMakeFiles/test.dir/probe.obj']) {
+            write('compile_commands.json', JSON.stringify([{ ...unit, output }]));
+            assert.throws(check, /Build ownership:/);
+        }
+        write('compile_commands.json', JSON.stringify([{ ...unit, output: 'src/' + owner + '/CMakeFiles/probe.dir/probe.obj' }]));
+        check();
+    }
+    const unavailable = { directory: root, file: 'src/lib/window/linux/component.c', command: 'cc',
+        output: 'test/kvm/CMakeFiles/kvm-test-window-component.dir/component.obj' };
+    write('compile_commands.json', JSON.stringify([unavailable]));
+    check();
+    for (const change of [{ file: 'src/lib/window/win32/component.c' }, { output: 'test/kvm/helper.obj' }]) {
+        write('compile_commands.json', JSON.stringify([{ ...unavailable, ...change }]));
+        assert.throws(check, /Build ownership:/);
+    }
+    write('compile_commands.json', database);
     for (const bad of [
         'static int kvm_base_test_count, extra;',
         'static void kvm_base_testify(void) {}',

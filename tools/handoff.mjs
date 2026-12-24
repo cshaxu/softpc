@@ -8,12 +8,26 @@ const git = (...args) => execFileSync('git', ['--literal-pathspecs', ...args],
 
 export const inputRoots = ['src', 'test', 'tools', 'CMakeLists.txt', 'CMakePresets.json'];
 
-export function staged(paths) {
+// Both restart and package variants use the fixed image from the App test build.
+export function mediaInputs(integration) {
+    return integration.some(name =>
+        /^integration\/app-softpc\/(runtime_restart_boot_smoke|package_smoke)(\/|$)/.test(name))
+        ? ['assets/media/win31_en_installed.img'] : [];
+}
+
+export function staged(paths, media) {
     assert(paths.length, 'List the task files explicitly');
     const files = git('diff', '--cached', '--name-only', '--no-renames', '-z').split('\0').filter(Boolean);
     assert.deepEqual(files.sort(), [...paths].sort(), 'Review the exact index, including deletions');
     const omitted = git('ls-files', '-mo', '--exclude-standard', '-z', '--', ...inputRoots);
     assert(!omitted, 'Unstaged build inputs: ' + omitted.split('\0').filter(Boolean).join(', '));
+    // Package and fixture bytes must match the verified working files. Only the
+    // user INI has checkout conversion, so compare its canonical Git spelling.
+    const binary = ['assets/binary/softpc32.exe', ...media];
+    const ini = 'assets/binary/softpc.ini';
+    assert.equal(git('rev-parse', ...binary.map(path => ':' + path), ':' + ini),
+        git('hash-object', '--no-filters', '--', ...binary) + '\n' + git('hash-object', '--', ini),
+        'Index differs from the qualified package, media or user INI');
     git('diff', '--exit-code', '--quiet', '--', ...paths);
     git('diff', '--cached', '--check');
     return git('write-tree');
@@ -30,11 +44,11 @@ function push(commit, base, tree) {
     console.log('Verified remote', ref, commit);
 }
 
-export function handoff(operation, directory, base, args) {
+export function handoff(operation, directory, base, args, media) {
     const file = join(directory, 'review.json');
     if (operation === 'review') {
         assert.equal(git('rev-parse', 'HEAD'), base);
-        const tree = staged(args);
+        const tree = staged(args, media);
         console.log(git('diff', '--cached', '--no-ext-diff', '--no-textconv'));
         writeFileSync(file, JSON.stringify({ tree, paths: args }));
         console.log('Review before committing tree', tree);
@@ -47,7 +61,7 @@ export function handoff(operation, directory, base, args) {
     }
     assert.equal(git('rev-parse', 'HEAD'), base);
     assert(args.length === 2 && args[1].trim() && args[0] === tree, 'Supply reviewed tree and message');
-    assert.equal(staged(paths), tree, 'Index changed since review');
+    assert.equal(staged(paths, media), tree, 'Index changed since review');
     console.log(git('commit', '-m', args[1]));
     assert.equal(git('rev-parse', 'HEAD^{tree}'), tree);
     const commit = git('rev-parse', 'HEAD');

@@ -234,8 +234,16 @@ export function checkBoundary(root, database) {
     }
 
     const contexts = new Map();
-    for (const { file, directory, command } of JSON.parse(readFileSync(database, 'utf8'))) {
+    for (const { file, directory, command, output } of JSON.parse(readFileSync(database, 'utf8'))) {
         const source = key(resolve(directory, file));
+        const shared = /^src\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.exec(source);
+        if (shared) {
+            const object = relative(directory, resolve(directory, output)).replaceAll('\\', '/').toLowerCase();
+            if (!object.startsWith('src/' + shared[1] + '/') && !object.startsWith('test/' + shared[1] + '/') &&
+                !(source === 'src/lib/window/linux/component.c' &&
+                  object.startsWith('test/kvm/cmakefiles/kvm-test-window-component.dir/')))
+                throw Error('Build ownership: ' + object + ' compiles ' + source);
+        }
         if (!files.has(source) || !/^(src|test\/(app-softpc|integration))\//.test(source)) continue;
         const quote = [], include = [];
         for (const [, option, quoted, bare] of command.matchAll(/(?:^|\s)-(iquote|I)\s*(?:"([^"]+)"|(\S+))/g))

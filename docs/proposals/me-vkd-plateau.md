@@ -21,3 +21,7 @@ an input prompt, timed wait, exception and device fault. Do not infer
 the cause of the earlier slow but completed shell trial from this
 incomplete one. Keep all guest writes in disposable overlays and all
 raw probes under the admitted task's build directory.
+
+## S80 disposition
+
+The original disk with a new overlay passed 31825 reads between 16.047 s (29227) and 21.422 s (32899). At 26.828 s it had reached 37171 reads and 1156 writes. The no-input frame at the observation limit showed the Me desktop, with 41579 reads and 1620 writes. This control deliberately had no marker program. Its marker wait expired as expected and cannot count as a marker pass. The separate S80 instrumented boots also progressed. The trigger for sampling a stuck VKD call did not recur. Close the requested investigation as unreproduced. Retain this procedure for a fresh recurrence without inferring a historical cause or changing the timer or keyboard.
