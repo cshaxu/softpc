@@ -1,6 +1,7 @@
 #include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
+#include "lib/storage/mode_interface.h"
 
 #include "extensions_interface.h"
 

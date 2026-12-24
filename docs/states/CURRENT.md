@@ -2,14 +2,14 @@
 
 ## Current Work
 
-T106 open. S78 accepted and closed at 0c50225a. S79 P2-P8 verified, awaiting owner acceptance. Shared packages frozen.
+T106 open. S78 accepted and closed at 0c50225a. S79 P9-P15 verified, awaiting owner acceptance. Shared packages frozen.
 
 ## M9 T106 S79 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S78 and admitted S79 and approved P2-P8 plus priority PC Hotkey independence. |
+| Admission And Approval | Owner accepted S78 and admitted S79 and approved P2-P8 plus priority PC Hotkey independence. Owner extended S79 for inside-out dependency fixes. |
 | Objective | Audit build, test and delivery orchestration, redundant gates, invalidation, cache use and link fanout. |
 | Non-goals | No rule, peer, guest, INI, media or mirror changes. |
 | Reference Baseline | 06c4121e and the retained Windows Release evidence. |
@@ -22,10 +22,12 @@ T106 open. S78 accepted and closed at 0c50225a. S79 P2-P8 verified, awaiting own
 | Reporting Requirements | Recommendations in priority order with evidence, limitations and all eight quality criteria. |
 | Stop Conditions | Reject unproven performance changes and preserve coverage. |
 | Exit Criteria | Publish, qualify, review, push and refreeze pending owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S78，准入T106 S79，按照既定规划采用多agent并行审计全仓构建、测试及交付脚本，重点调查重复门禁和链接失效范围，严格落实八项质量规范，先给我完整的审计报告和优化建议，暂不实施。好，批准S79追加P2至P8，按照你的建议依次实施。采用多agent并行预研，主会话负责复核、验证和合入。相关公共组件仅限本次整改解冻，严格落实八项质量规范，不降低任何有效验证要求。性能优化先隔离实测，确认有收益且不影响正确性后再实施。自行设定目标持续执行到全部完成，老规矩大五件套。优先解决 Hotkey 对完整 Product 和 Debugger 的源码及构建依赖，Entry 嵌套组装 Command 和 Hotkey。 |
+| Original Owner Request | 好，验收通过，收口S78，准入T106 S79，按照既定规划采用多agent并行审计全仓构建、测试及交付脚本，重点调查重复门禁和链接失效范围，严格落实八项质量规范，先给我完整的审计报告和优化建议，暂不实施。好，批准S79追加P2至P8，按照你的建议依次实施。采用多agent并行预研，主会话负责复核、验证和合入。相关公共组件仅限本次整改解冻，严格落实八项质量规范，不降低任何有效验证要求。性能优化先隔离实测，确认有收益且不影响正确性后再实施。自行设定目标持续执行到全部完成，老规矩大五件套。优先解决 Hotkey 对完整 Product 和 Debugger 的源码及构建依赖，Entry 嵌套组装 Command 和 Hotkey。优先级按照内层到外层顺序排列。按照你的发现和建议，多agent并行解决。 |
 | Similar-Issue Sweep | Global, layered, standalone and CI workflows, registration, fixtures, gate self-tests, delivery and cleanup. |
 
 ## Current Technical Baseline
+
+S79 [P9-P15 dependency review](../proposals/build-verification-review.md#p9-p15-dependency-review) at d9b664e4 passed 138 standalone and 242 global registrations with dual publication.
 
 S79 [P2-P8 verification](../proposals/build-verification-review.md#p2-p8-verification) passed 242 global and 138 independent registrations.
 

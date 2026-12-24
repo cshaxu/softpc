@@ -50,6 +50,10 @@ function allowed(file, token, target) {
     }
     switch (from) {
     case 'app-softpc/product':
+        if (/^src\/app-softpc\/product\/config(_interface)?[.][ch]$/.test(file))
+            return (to === 'lib' && target.startsWith('src/lib/')) || target === app + 'sb_config_interface.h' ||
+                target === app + 'product/config.h' || target === app + 'product/config_interface.h';
+        if (target === 'src/ibmpc-product/entry_interface.h') return file === app + 'product/main.c';
         return !dependency.startsWith('host/') &&
             (!/^app-softpc\/(machine|compat|softpc\.new)\//.test(dependency) ||
              (file === app + 'product/composed_machine.c' && target === app + 'machine/vm_interface.h'));

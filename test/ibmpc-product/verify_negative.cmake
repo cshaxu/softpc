@@ -17,6 +17,7 @@ expect_rejected("session" "target_link_libraries(ibmpc-product INTERFACE kvm-ses
 expect_rejected("base" "target_link_libraries(ibmpc-product INTERFACE base)")
 expect_rejected("command" "target_link_libraries(ibmpc-product-command PRIVATE ibmpc-product-hotkey)")
 expect_rejected("hotkey" "target_link_libraries(ibmpc-product-hotkey PRIVATE ibmpc-product-command)")
+expect_rejected("monitor" "target_link_libraries(ibmpc-product-hotkey PRIVATE emulator-product)")
 expect_rejected("debug" "target_link_libraries(ibmpc-product-hotkey PRIVATE x86-debug-product)")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
 set(verifier "${CORPUS_ROOT}/verify_corpus.cmake")
@@ -71,31 +72,36 @@ reject_source("#include \"lib/types/private.h\"" "Private dependency")
 
 # Configure only the leaf, with no Command, Entry or Debugger source tree.
 set(probe "${PROBE_ROOT}/hotkey-only")
-file(MAKE_DIRECTORY "${probe}/pc")
+file(MAKE_DIRECTORY "${probe}/ibmpc-product")
 foreach(path IN ITEMS CMakeLists.txt hotkey.c hotkey_interface.h)
-    configure_file("${CORPUS_ROOT}/${path}" "${probe}/pc/${path}" COPYONLY)
+    configure_file("${CORPUS_ROOT}/${path}" "${probe}/ibmpc-product/${path}" COPYONLY)
 endforeach()
 file(WRITE "${probe}/CMakeLists.txt" [=[
 cmake_minimum_required(VERSION 3.23)
 project(hotkey-only C)
-foreach(provider IN ITEMS types kvm-base emulator-machine emulator-session emulator-product)
-    add_library(${provider} INTERFACE)
-endforeach()
+add_subdirectory("${root}/../lib" lib EXCLUDE_FROM_ALL)
+add_library(emulator-machine INTERFACE)
 set(IBMPC_PRODUCT_BUILD_COMMAND OFF)
-add_subdirectory(pc)
+add_subdirectory(ibmpc-product)
+add_executable(chords "${driver}")
+target_link_libraries(chords PRIVATE ibmpc-product-hotkey)
 get_target_property(links ibmpc-product-hotkey INTERFACE_LINK_LIBRARIES)
 if(TARGET ibmpc-product-command OR TARGET ibmpc-product-entry OR TARGET x86-debug-product OR
-        links MATCHES "ibmpc-product|x86-debug")
+        NOT links STREQUAL "emulator-machine;types")
     message(FATAL_ERROR "Hotkey must configure independently")
 endif()
 ]=])
 execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
-    -B "${probe}/build" "-DCMAKE_C_COMPILER=${compiler}" COMMAND_ERROR_IS_FATAL ANY)
+    -B "${probe}/build" "-DCMAKE_C_COMPILER=${compiler}" "-Droot=${CORPUS_ROOT}"
+    "-Ddriver=${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${probe}/build" --target chords
+    COMMAND_ERROR_IS_FATAL ANY)
 
 set(probe "${PROBE_ROOT}/policy")
 file(MAKE_DIRECTORY "${probe}")
 foreach(pair IN ITEMS "hotkey.c entry_interface.h" "hotkey_interface.h command_interface.h"
-        "command.c entry_interface.h" "command_interface.h hotkey_interface.h")
+        "hotkey_policy.c command_interface.h" "extensions_interface.h entry_interface.h"
+        "ui_interface.h command_interface.h" "command.c entry_interface.h" "command_interface.h hotkey_interface.h")
     string(REPLACE " " ";" fields "${pair}")
     list(GET fields 0 source)
     list(GET fields 1 header)

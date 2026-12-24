@@ -17,7 +17,7 @@ endif()
 
 add_library(ibmpc-product-hotkey STATIC hotkey.c)
 target_include_directories(ibmpc-product-hotkey PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(ibmpc-product-hotkey PUBLIC emulator-product emulator-machine emulator-session kvm-base types)
+target_link_libraries(ibmpc-product-hotkey PUBLIC emulator-machine types)
 
 option(IBMPC_PRODUCT_BUILD_COMMAND "Build PC Command and its composed Entry" ON)
 if(NOT IBMPC_PRODUCT_BUILD_COMMAND)
@@ -29,12 +29,12 @@ endif()
 add_library(ibmpc-product-command STATIC command.c)
 target_include_directories(ibmpc-product-command PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(ibmpc-product-command PUBLIC emulator-product emulator-session x86-debug-product types)
-add_library(ibmpc-product-entry STATIC entry.c)
+add_library(ibmpc-product-entry STATIC entry.c hotkey_policy.c)
 target_include_directories(ibmpc-product-entry PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(ibmpc-product-entry PUBLIC emulator-product types)
-add_library(ibmpc-product INTERFACE)
-target_link_libraries(ibmpc-product INTERFACE ibmpc-product-entry
+target_link_libraries(ibmpc-product-entry PUBLIC emulator-product types kvm-base
     ibmpc-product-command ibmpc-product-hotkey)
+add_library(ibmpc-product INTERFACE)
+target_link_libraries(ibmpc-product INTERFACE ibmpc-product-entry)
 
 add_custom_target(ibmpc-product-verify
     COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}

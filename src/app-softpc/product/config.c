@@ -183,16 +183,3 @@ int app_resolve_paths(app_startup_config *config, const char *path)
         app_resolve_image_path(config->serial_output_path, path) &&
         app_resolve_image_path(config->printer_output_path, path);
 }
-
-lib_status app_startup_compose_ui(const app_startup_config *config,
-    ibmpc_product_ui_options *out_ui)
-{
-    if (config == NULL || out_ui == NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    *out_ui = (ibmpc_product_ui_options){
-        .console_control = config->console_control,
-        .kvm.display = config->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE,
-        .kvm.full_screen = config->initial_full_screen
-    };
-    return LIB_STATUS_OK;
-}

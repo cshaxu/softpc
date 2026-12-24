@@ -197,6 +197,8 @@ set(allowed_emulator_product_contracts
     "x86-debug/product/debug_interface.h"
     "x86-debug/product/protocol_interface.h"
     "ibmpc-product/entry_interface.h"
+    "ibmpc-product/extensions_interface.h"
+    "ibmpc-product/ui_interface.h"
     "emulator/product/machine_interface.h"
     "x86-debug/xasm32/xasm32_interface.h")
 foreach(source IN LISTS owned_file_sources)

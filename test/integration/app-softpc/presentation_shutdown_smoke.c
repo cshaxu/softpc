@@ -5,6 +5,7 @@
 #include "ibmpc-product/entry_interface.h"
 #include "product/config_interface.h"
 #include "product/composed_machine_interface.h"
+#include "product/composed_ui_interface.h"
 
 #include <assert.h>
 #include "../../app-softpc/fixture_floppy_interface.h"
@@ -152,7 +153,7 @@ int main(void)
     lib_text_copy(config.floppy_path, path);
     config.floppy_mode = LIB_STORAGE_MEDIUM_READONLY;
     config.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    assert(app_startup_compose_ui(&config, &definition.ui) == LIB_STATUS_OK);
+    definition.ui = softpc_product_compose_ui(&config);
     definition.name = "presentation-shutdown";
     definition.banner = definition.name;
     definition.build_timestamp = "fixture";

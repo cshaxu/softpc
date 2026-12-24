@@ -1,8 +1,8 @@
 #ifndef APP_CONFIG_INTERFACE_H
 #define APP_CONFIG_INTERFACE_H
 
-#include "ibmpc-product/entry_interface.h"
-#include "lib/storage/medium_interface.h"
+#include "lib/storage/mode_interface.h"
+#include "lib/types/scalar_interface.h"
 
 #define SOFTPC_CONFIG_PATH_MAX 1024u
 
@@ -21,7 +21,5 @@ typedef struct app_startup_config {
 
 int app_resolve_paths(app_startup_config *config, const char *path);
 int app_load_startup_config(const char *path, app_startup_config *config);
-lib_status app_startup_compose_ui(const app_startup_config *config,
-    ibmpc_product_ui_options *out_ui);
 
 #endif

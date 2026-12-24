@@ -3,15 +3,10 @@
 
 #include "lib/types/scalar_interface.h"
 #include "lib/base/sha256_interface.h"
+#include "lib/storage/mode_interface.h"
 
 /* File paths use NUL-terminated UTF-8, including on POSIX (non-UTF-8 names are
  * unsupported). Malformed UTF-8 is INVALID_ARGUMENT. Medium bytes are binary. */
-
-typedef enum lib_storage_medium_mode {
-    LIB_STORAGE_MEDIUM_DIRECT,
-    LIB_STORAGE_MEDIUM_READONLY,
-    LIB_STORAGE_MEDIUM_OVERLAY
-} lib_storage_medium_mode;
 
 typedef struct lib_storage_medium lib_storage_medium;
 

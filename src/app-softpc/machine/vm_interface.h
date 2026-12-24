@@ -2,7 +2,7 @@
 #define VM_INTERFACE_H
 
 #include "emulator/machine/machine_interface.h"
-#include "lib/storage/medium_interface.h"
+#include "lib/storage/mode_interface.h"
 
 typedef struct vm_driver vm_driver;
 /* All configured file paths are UTF-8; contents remain binary. */

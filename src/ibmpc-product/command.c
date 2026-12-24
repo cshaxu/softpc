@@ -1,5 +1,6 @@
 #include "lib/types/file_interface.h"
 #include "ibmpc-product/command_interface.h"
+#include "emulator/session/session_interface.h"
 
 _Static_assert(EMULATOR_SESSION_PROMPT_CAPACITY >= X86_DEBUG_PROMPT_CAPACITY,
                "Session prompt must hold debugger continuation prompts");

@@ -1,4 +1,5 @@
 #include "config.h"
+#include "composed_ui_interface.h"
 #include "extensions_interface.h"
 #include "composed_machine_interface.h"
 #include "ibmpc-product/entry_interface.h"
@@ -39,8 +40,8 @@ int main(int argc, char **argv)
         fprintf(stderr, "softpcvm: path in '%s' is too long\n", config_path);
         return 1;
     }
-    if (app_startup_compose_ui(&config, &definition.ui) != LIB_STATUS_OK ||
-        softpc_product_compose_machine(&config, &definition.machine) != LIB_STATUS_OK) {
+    definition.ui = softpc_product_compose_ui(&config);
+    if (softpc_product_compose_machine(&config, &definition.machine) != LIB_STATUS_OK) {
         fprintf(stderr, "softpcvm: cannot compose machine\n");
         return 1;
     }

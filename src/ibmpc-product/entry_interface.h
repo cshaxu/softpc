@@ -2,14 +2,10 @@
 #define IBMPC_PRODUCT_ENTRY_INTERFACE_H
 
 #include "ibmpc-product/command_interface.h"
-#include "ibmpc-product/hotkey_interface.h"
+#include "ibmpc-product/hotkey_policy_interface.h"
+#include "ibmpc-product/ui_interface.h"
 #include "emulator/product/machine_interface.h"
-#include "kvm/session/session_interface.h"
-
-typedef struct ibmpc_product_extensions {
-    ibmpc_product_command_extensions command;
-    ibmpc_product_hotkey_extensions hotkey;
-} ibmpc_product_extensions;
+#include "emulator/session/session_interface.h"
 
 /* Stable caller storage. Monitor is first because the Session callbacks
  * share its address and Entry also dispatches the sibling Hotkey policy. */
@@ -23,15 +19,6 @@ lib_status ibmpc_product_initialize(ibmpc_product_context *product,
     emulator_machine *machine, const ibmpc_product_extensions *extensions,
     emulator_session_command_provider *provider);
 void ibmpc_product_dispose(ibmpc_product_context *product);
-
-/* App has already interpreted its configuration. Product sees only the
- * choices required to compose Emulator Session/UI; this is not an Emulator UI
- * instance and Product remains its sole creator. */
-typedef struct ibmpc_product_ui_options {
-    lib_bool console_control;
-    /* Session binds the input sinks for both leaves. Leave them zero. */
-    kvm_session_options kvm;
-} ibmpc_product_ui_options;
 
 typedef lib_status (*ibmpc_product_extensions_configure)(
     emulator_product_machine *machine,

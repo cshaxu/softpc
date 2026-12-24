@@ -21,6 +21,8 @@ function reject(name, body, reason = /x86 boundary/) {
 try {
     write('src/app-softpc/machine/vm_interface.h', '#include <emulator/machine/machine_interface.h>\n');
     write('src/app-softpc/product/composed_machine.c', '#include <app-softpc/machine/vm_interface.h>\n');
+    write('src/app-softpc/product/config_interface.h', '#include <lib/storage/mode_interface.h>\n');
+    write('src/app-softpc/product/main.c', '#include <ibmpc-product/entry_interface.h>\n');
     write('src/app-softpc/product/legal.c', '#include <lib/storage/file_interface.h>\n');
     write('src/emulator/legal.c', '#include <lib/base/sync_interface.h>\n');
     write('src/app-softpc/compat/frame.c', '#include <kvm/types/frame_interface.h>');
@@ -149,6 +151,10 @@ const char *s = "\"/* // #include <compat/device.h>";
         ['app-softpc/compat/probe.c', 'kvm/types/event_interface.h'],
         ['app-softpc/product/probe.c', 'kvm/session/session_interface.h'],
         ['../test/integration/app-softpc/probe.c', 'kvm/base/mailbox_interface.h'],
+        ['app-softpc/product/config.c', 'ibmpc-product/ui_interface.h'],
+        ['app-softpc/product/config.h', 'emulator/product/machine_interface.h'],
+        ['app-softpc/product/config.c', 'app-softpc/product/composed_ui_interface.h'],
+        ['app-softpc/product/extensions_interface.h', 'ibmpc-product/entry_interface.h'],
         ['app-softpc/product/config.c', 'compat/sb_resources.h'],
         ['app-softpc/product/config.c', 'sb_resources.h'],
         ['app-softpc/product/config.c', './App-SoftPC/Compat/sb_resources.h'],

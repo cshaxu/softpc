@@ -2,7 +2,7 @@
 #define SOFTPC_PLATFORM_H
 
 #include "lib/types/scalar_interface.h"
-#include "lib/storage/medium_interface.h"
+#include "lib/storage/mode_interface.h"
 #include "ccpu/host_callbacks_interface.h"
 struct kvm_types_text_frame;
 

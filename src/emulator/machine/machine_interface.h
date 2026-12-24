@@ -3,7 +3,7 @@
 
 #include "kvm/types/event_interface.h"
 #include "kvm/types/frame_interface.h"
-#include "lib/storage/medium_interface.h"
+#include "lib/storage/mode_interface.h"
 #include "lib/types/scalar_interface.h"
 
 #define EMULATOR_MACHINE_PATH_CAPACITY 1024u

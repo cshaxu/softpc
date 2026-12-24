@@ -1,0 +1,16 @@
+#ifndef SOFTPC_PRODUCT_COMPOSED_UI_H
+#define SOFTPC_PRODUCT_COMPOSED_UI_H
+
+#include "app-softpc/product/config_interface.h"
+#include "ibmpc-product/ui_interface.h"
+
+static inline ibmpc_product_ui_options softpc_product_compose_ui(const app_startup_config *config)
+{
+    return (ibmpc_product_ui_options){
+        .console_control = config->console_control,
+        .kvm.display = config->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE,
+        .kvm.full_screen = config->initial_full_screen
+    };
+}
+
+#endif

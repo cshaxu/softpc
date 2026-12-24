@@ -336,7 +336,7 @@ add_executable(softpc-config-smoke test/app-softpc/product/config_smoke.c
     $<TARGET_OBJECTS:softpc-config> src/app-softpc/product/composed_machine.c)
 add_executable(softpc-extensions-smoke test/app-softpc/product/extensions_smoke.c)
 target_include_directories(softpc-extensions-smoke PRIVATE src)
-target_link_libraries(softpc-extensions-smoke PRIVATE emulator-product)
+target_link_libraries(softpc-extensions-smoke PRIVATE emulator-product storage)
 add_test(NAME "app-softpc/product/extensions_smoke" COMMAND softpc-extensions-smoke)
 set_tests_properties("app-softpc/product/extensions_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 target_include_directories(softpc-config-smoke PRIVATE src)
