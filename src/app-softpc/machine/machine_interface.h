@@ -1,9 +1,7 @@
 #ifndef SOFTPC_MACHINE_INTERFACE_H
 #define SOFTPC_MACHINE_INTERFACE_H
 
-#include "lib/types/scalar_interface.h"
-
-#include "lib/storage/medium_interface.h"
+#include "vm_interface.h"
 
 #define SOFTPC_MINIMUM_RAM_BYTES (1024ul * 1024ul)
 
@@ -15,22 +13,8 @@ typedef void (*softpc_machine_executor_callback)(void *context);
 typedef enum softpc_machine_result {
     SOFTPC_MACHINE_OK,
     SOFTPC_MACHINE_INVALID_ARGUMENT,
-    SOFTPC_MACHINE_IO_ERROR,
-    SOFTPC_MACHINE_BACKEND_UNAVAILABLE
+    SOFTPC_MACHINE_IO_ERROR
 } softpc_machine_result;
-
-typedef struct softpc_machine_options {
-    const char *floppy_path;
-    const char *hard_disk_path;
-    lib_u32 memory_bytes;
-    lib_storage_medium_mode floppy_mode;
-    lib_storage_medium_mode hard_disk_mode;
-    /* Optional standalone host endpoints for the original COM1/LPT1 host
-       contracts. NULL retains their bounded virtual sinks. */
-    const char *serial_output_path;
-    const char *printer_output_path;
-    lib_u8 sb_resources;
-} softpc_machine_options;
 
 softpc_machine_result softpc_machine_create(const softpc_machine_options *options,
     softpc_machine **machine_out);

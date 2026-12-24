@@ -478,8 +478,35 @@ static void verify_executor_idle(void)
     softpc_platform_set_runtime_heartbeat(0);
 }
 
+static int fail_gdp, fail_dib;
+extern IHP Gdp;
+extern PBYTE textBuffer;
+extern unsigned char *host_sas_term(void);
+extern IHP __real_setup_global_data_ptr(void);
+extern int __real_softpc_standalone_dib_init(void);
+
+IHP __wrap_setup_global_data_ptr(void)
+{
+    return fail_gdp ? NULL : __real_setup_global_data_ptr();
+}
+
+int __wrap_softpc_standalone_dib_init(void)
+{
+    if (!fail_dib) return __real_softpc_standalone_dib_init();
+    assert(softpc_standalone_text_prepare(80u, 25u));
+    return 0;
+}
+
 void probe_reset_failures(platform_action reject_reset, void *context)
 {
+    fail_gdp = 1;
+    reject_reset(context);
+    assert(!Gdp && !host_sas_term());
+    fail_gdp = 0;
+    fail_dib = 1;
+    reject_reset(context);
+    assert(!Gdp && !host_sas_term() && !textBuffer);
+    fail_dib = 0;
     fail_event = 1;
     reject_reset(context);
     assert(softpc_executor_event == NULL && timer_calls == 0u);

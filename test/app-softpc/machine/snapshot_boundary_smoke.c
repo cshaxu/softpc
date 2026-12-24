@@ -59,9 +59,6 @@ int main(void)
     assert(softpc_snapshot_begin(&snapshot) == LIB_STATUS_IO_ERROR);
     assert(snapshot.phase == SOFTPC_SNAPSHOT_IDLE);
     clock_status = LIB_STATUS_OK;
-    frequency = 0u;
-    assert(softpc_snapshot_begin(&snapshot) == LIB_STATUS_IO_ERROR);
-    frequency = 1000u;
     assert(softpc_snapshot_begin(&snapshot) == LIB_STATUS_OK);
     clock_status = LIB_STATUS_IO_ERROR;
     assert(softpc_snapshot_checkpoint(&snapshot, 1u));

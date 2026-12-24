@@ -4,7 +4,7 @@
 #include <assert.h>
 
 /* Observe Product's VM handoff before any device or file can be opened. */
-lib_status vm_create(const vm_options *options, vm_driver **driver)
+lib_status vm_create(const softpc_machine_options *options, vm_driver **driver)
 {
     *driver = LIB_NULL;
     assert(options->hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);

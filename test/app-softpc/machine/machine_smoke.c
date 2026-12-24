@@ -2,6 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "machine/machine.h"
 #include "machine/input.h"
+#include "compat/devices/snapshot_interface.h"
 #include "../fixture_cleanup_interface.h"
 #include "../fixture_floppy_interface.h"
 
@@ -473,7 +474,30 @@ static void run_keyboard_boot_image(const char *path)
     /* Exercise the public-key -> private adapter -> original keycode path. */
     kvm_input_event event = { 0 };
     event.type = KVM_EVENT_KEY;
+    static const struct { lib_key key; lib_u8 scan, flags, number; } cases[] = {
+        { 'C', 0x2eu, 0u, 48u }, { LIB_KEY_NUM_LOCK, 0x45u, 0u, 90u },
+        { LIB_KEY_PAUSE, 0x45u, 0u, 126u }, { LIB_KEY_CONTROL, 0x1du, 0u, 58u },
+        { LIB_KEY_CONTROL, 0x1du, LIB_KEY_FLAG_EXTENDED, 64u }
+    };
+    event.data.key.scan_code = 0x2eu;
+    event.data.key.pressed = LIB_TRUE;
+    assert(!vm_keyboard_inject_machine_event(machine, &event));
+    event.data.key.key = LIB_KEY_F24 + 1u;
+    assert(!vm_keyboard_inject_machine_event(machine, &event));
+    for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        softpc_device_keyboard_state state;
+        event.data.key.key = cases[i].key;
+        event.data.key.scan_code = cases[i].scan;
+        event.data.key.flags = cases[i].flags;
+        for (int down = 1; down >= 0; --down) {
+            event.data.key.pressed = down;
+            assert(vm_keyboard_inject_machine_event(machine, &event));
+            softpc_device_snapshot_capture_keyboard(&state);
+            assert(state.key_down_count[cases[i].number] == down);
+        }
+    }
     event.data.key.key = LIB_KEY_BREAK;
+    event.data.key.flags = 0u;
     event.data.key.pressed = LIB_TRUE;
     event.data.key.scan_code = 133u;
     assert(!vm_keyboard_inject_machine_event(machine, &event));

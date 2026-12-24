@@ -208,8 +208,7 @@ static int snapshot_run_transaction(void)
     assert(stream.count != 0u);
     assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     assert(snapshot_has_pixels(&fixture, 0xfc5454u));
-    /* The just-completed archive keeps its VM-owned checkpoint image alive
-       until resume, so this second paused save must not run the guest again. */
+    /* The writer owns its bytes. A second paused save can capture afresh. */
     assert(emulator_machine_read_state(machine,
         &(emulator_machine_state_writer) { snapshot_write, &retained }) ==
         LIB_STATUS_OK);
@@ -250,6 +249,11 @@ static int snapshot_run_transaction(void)
         softpc_ccpu_archive_dispose(&observed);
     }
     snapshot_media_bytes(CHECK_RESTORED);
+    /* A rejected writer at the restore rendezvous must allow another save. */
+    assert(emulator_machine_read_state(machine,
+        &(emulator_machine_state_writer) { snapshot_write, NULL }) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     /* Save while parked inside the restore rendezvous, then rearm once more. */
     for (unsigned capture = 0; capture < 2; ++capture) {
         retained.count = 0;

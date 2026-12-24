@@ -843,6 +843,9 @@ add_test(NAME "app-softpc/machine/platform_failure_smoke_spc386"
     COMMAND softpc-platform-failure-spc386-smoke)
 set_tests_properties("app-softpc/machine/platform_failure_smoke_spc386"
     PROPERTIES LABELS "unit" TIMEOUT 15)
+foreach(target IN ITEMS softpc-platform-failure-smoke softpc-platform-failure-spc386-smoke)
+    target_link_options(${target} PRIVATE -Wl,--wrap=setup_global_data_ptr -Wl,--wrap=softpc_standalone_dib_init)
+endforeach()
 list(APPEND SOFTPC_TEST_TARGETS softpc-platform-failure-spc386-smoke)
 add_executable(softpc-presentation-shutdown-smoke
     test/integration/app-softpc/presentation_shutdown_smoke.c)

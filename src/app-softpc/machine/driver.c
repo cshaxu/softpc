@@ -70,29 +70,20 @@ struct vm_driver {
  * admission, not a second machine lifecycle state. */
 static lib_atomic_flag vm_owned = LIB_ATOMIC_FLAG_INITIALIZER;
 
-lib_status vm_create(const vm_options *options, vm_driver **out_driver)
+lib_status vm_create(const softpc_machine_options *options, vm_driver **out_driver)
 {
-    softpc_machine_options machine_options = { 0 };
     softpc_machine *machine = NULL;
     softpc_machine_result result;
     lib_status status;
     if (out_driver == NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_driver = NULL;
     if (options == NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    machine_options.floppy_path = options->floppy_path;
-    machine_options.hard_disk_path = options->hard_disk_path;
-    machine_options.serial_output_path = options->serial_output_path;
-    machine_options.printer_output_path = options->printer_output_path;
-    machine_options.memory_bytes = options->memory_bytes;
-    machine_options.sb_resources = options->sb_resources;
-    machine_options.floppy_mode = options->floppy_mode;
-    machine_options.hard_disk_mode = options->hard_disk_mode;
     if (options->floppy_mode > LIB_STORAGE_MEDIUM_OVERLAY ||
         options->hard_disk_mode > LIB_STORAGE_MEDIUM_OVERLAY)
         return LIB_STATUS_INVALID_ARGUMENT;
     if (lib_atomic_flag_test_and_set_explicit(&vm_owned, LIB_MEMORY_ORDER_ACQUIRE))
         return LIB_STATUS_INVALID_STATE;
-    result = softpc_machine_create(&machine_options, &machine);
+    result = softpc_machine_create(options, &machine);
     if (result != SOFTPC_MACHINE_OK) {
         status = result == SOFTPC_MACHINE_INVALID_ARGUMENT ?
             LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_IO_ERROR;
@@ -156,11 +147,10 @@ static void vm_driver_snapshot_observe(void *opaque, unsigned long depth,
     if (!softpc_snapshot_checkpoint(&driver->capture, depth)) return;
     status = driver->capture.status;
     if (status == LIB_STATUS_OK) {
-        softpc_snapshot_image_dispose(&driver->captured_image);
         status = softpc_snapshot_image_capture(&driver->captured_image, entry);
         if (status == LIB_STATUS_OK)
             status = softpc_snapshot_image_write(&driver->captured_image,
-                (softpc_snapshot_bytes_write)driver->state_writer.write,
+                driver->state_writer.write,
                 driver->state_writer.context);
     }
     softpc_snapshot_finish(&driver->capture);
@@ -168,8 +158,8 @@ static void vm_driver_snapshot_observe(void *opaque, unsigned long depth,
     driver->state_read_ready = LIB_TRUE;
     /* The parked executor may bind the next capture before returning. */
     softpc_ccpu_lifecycle_observe(NULL, NULL);
-    vm_driver_executor_event(driver);
     softpc_snapshot_image_dispose(&driver->captured_image);
+    vm_driver_executor_event(driver);
     driver->state_read_ready = LIB_FALSE;
 }
 
@@ -190,22 +180,22 @@ static lib_bool vm_driver_run(void *opaque)
             softpc_platform_reset_boot_clock();
             result = softpc_snapshot_image_restore(&driver->staged_image) == LIB_STATUS_OK;
         }
-        /* The restored CPU has an exact continuation boundary.  Let its first
-           checkpoint enter Emulator's already-requested pause rendezvous before
-           decoding another guest instruction. */
+        /* Only the continuation is borrowed during resume. Release the image
+           before the first checkpoint parks the restored CPU. */
+        softpc_ccpu_entry entry = driver->staged_image.entry;
+        softpc_snapshot_image_dispose(&driver->staged_image);
         if (result) {
             driver->restore_active = LIB_FALSE;
             driver->restore_rendezvous_pending = LIB_TRUE;
             softpc_ccpu_lifecycle_observe(vm_driver_snapshot_observe, driver);
-            result = softpc_ccpu_lifecycle_resume(&driver->staged_image.entry) != 0;
+            result = softpc_ccpu_lifecycle_resume(&entry) != 0;
         }
         driver->restore_active = LIB_FALSE;
         driver->restore_rendezvous_pending = LIB_FALSE;
-        softpc_snapshot_image_dispose(&driver->staged_image);
         if (result) vm_driver_executor_event(driver);
+        result = result && softpc_platform_executor_ready();
     } else
         result = softpc_machine_run(driver->machine) == SOFTPC_MACHINE_OK;
-    result = result && softpc_platform_executor_ready();
     softpc_ccpu_lifecycle_observe(NULL, NULL);
     softpc_debug_bind(NULL);
     return result;
@@ -451,7 +441,7 @@ static lib_status vm_driver_write_state(void *opaque,
     lib_status status;
     if (driver->restore_pending) return LIB_STATUS_INVALID_STATE;
     status = softpc_snapshot_image_read(&staged,
-        (softpc_snapshot_bytes_read)reader->read, reader->context);
+        reader->read, reader->context);
     if (status == LIB_STATUS_OK)
         status = softpc_media_archive_prepare(staged.media);
     if (status != LIB_STATUS_OK) {

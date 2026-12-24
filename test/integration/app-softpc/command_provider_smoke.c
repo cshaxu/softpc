@@ -837,10 +837,10 @@ static void trace_cli(emulator_machine *machine, emulator_machine_debug_lease *l
 
 static void check_vm_owner(const char *path)
 {
-    vm_options options = { .floppy_path = path,
+    softpc_machine_options options = { .floppy_path = path,
         .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY };
-    vm_options invalid = { .memory_bytes = 1u, .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
+    softpc_machine_options invalid = { .memory_bytes = 1u, .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY };
     vm_driver *first = NULL, *second = NULL;
     emulator_machine_driver driver;
@@ -854,6 +854,9 @@ static void check_vm_owner(const char *path)
         assert(second == NULL);
         assert(vm_destroy(second) == LIB_STATUS_OK); /* Null cleanup must not release the live owner. */
         assert(vm_create(&invalid, &second) == LIB_STATUS_INVALID_STATE);
+        invalid.floppy_mode = (lib_storage_medium_mode)(LIB_STORAGE_MEDIUM_OVERLAY + 1);
+        assert(vm_create(&invalid, &second) == LIB_STATUS_INVALID_ARGUMENT && second == NULL);
+        invalid.floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY;
         vm_driver_describe(NULL, &driver);
         assert(!driver.context && !driver.run && !driver.reset);
         vm_driver_describe(first, &driver);

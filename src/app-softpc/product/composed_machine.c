@@ -15,7 +15,7 @@ static const char *optional_path(const char *path)
 lib_status softpc_product_compose_machine(const app_startup_config *config,
     emulator_product_machine *out_machine)
 {
-    vm_options options = {0};
+    softpc_machine_options options = {0};
     vm_driver *driver = LIB_NULL;
     lib_status status;
 

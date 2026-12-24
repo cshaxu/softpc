@@ -7,8 +7,6 @@ softpc_machine_result softpc_machine_reset_for_image(softpc_machine *machine,
     const struct softpc_snapshot_image *image);
 softpc_machine_result softpc_machine_instruction_pointer(
     const softpc_machine *machine, lib_u16 *cs, lib_u32 *eip);
-softpc_machine_result softpc_machine_instruction_address(
-    const softpc_machine *machine, lib_u32 *address);
 softpc_machine_result softpc_machine_key_scancode(softpc_machine *machine,
     lib_u8 scan_code);
 /* Deliver an original SoftPC keyboard key number after host mapping. */

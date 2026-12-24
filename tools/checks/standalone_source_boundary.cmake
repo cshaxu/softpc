@@ -747,10 +747,20 @@ endif()
 
 # The original lookup owns both VM key records and Compat Scan-1 ingress.
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/src/nt_keycd.c" keycodes)
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/keyboard.c" keyboard)
+function(check_key_lookup source)
+    shared_c_tokens(tokens "${${source}}")
+    if(NOT tokens MATCHES "${id_start}KeyMsgToKeyCode${ws}[(]")
+        shared_reject("Missing original key lookup in ${source}")
+    endif()
+endfunction()
+foreach(ingress IN ITEMS compat/keyboard.c machine/input.c)
+    file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/${ingress}" "${ingress}")
+    shared_verify("" check_key_lookup "${ingress}")
+endforeach()
+set(bypass "/* KeyMsgToKeyCode(&event) */ OtherKeyMsgToKeyCode(&event)")
+shared_verify("Missing original key lookup" check_key_lookup bypass)
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/inc/host_def.h" host_profile)
 if(keycodes MATCHES "${id_start}softpc_host_scan1_to_key${id_end}" OR
-   NOT keyboard MATCHES "${id_start}KeyMsgToKeyCode${id_end}" OR
    host_profile MATCHES "#[ \t]*define[ \t]+SOFTPC_STANDALONE${id_end}" OR
    EXISTS "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/input.h")
     message(FATAL_ERROR "Retired standalone lookup/header profile remains")

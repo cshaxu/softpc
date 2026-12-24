@@ -27,7 +27,6 @@ extern void reset(void);
 extern void (*ica_clear_int_func)(unsigned long adapter, unsigned long line);
 extern int soft_reset;
 extern void mouse_send(int delta_x, int delta_y, int left, int right);
-extern void time_strobe(void);
 extern void host_timer_shutdown(void);
 extern void q_event_init(void);
 extern void tic_event_init(void);
@@ -131,6 +130,14 @@ static int mount_media(softpc_machine *machine, const softpc_snapshot_image *ima
     return 1;
 }
 
+static void release_hardware_memory(void)
+{
+    softpc_standalone_text_release();
+    lib_release(Gdp);
+    Gdp = NULL;
+    sas_term();
+}
+
 softpc_machine_result softpc_machine_reset_for_image(softpc_machine *machine,
     const softpc_snapshot_image *image)
 {
@@ -158,8 +165,10 @@ softpc_machine_result softpc_machine_reset_for_image(softpc_machine *machine,
     if (!machine->hardware_initialized) {
         softpc_device_bop_register_machine_services();
         gfi_init();
-        if (setup_global_data_ptr() == NULL)
+        if (setup_global_data_ptr() == NULL) {
+            sas_term();
             return SOFTPC_MACHINE_IO_ERROR;
+        }
         lib_memory_set(Gdp, 0, 64u * 1024u);
         setup_vga_globals();
         softpc_ccpu_install_video_vector();
@@ -167,8 +176,10 @@ softpc_machine_result softpc_machine_reset_for_image(softpc_machine *machine,
         /* nt_init_screen() immediately issues the original C-VID dirty
            notification.  Its generated vector and data carrier therefore
            have to exist before the renderer host is initialized. */
-        if (!softpc_platform_video_buffers_init())
+        if (!softpc_platform_video_buffers_init()) {
+            release_hardware_memory();
             return SOFTPC_MACHINE_IO_ERROR;
+        }
         machine->hardware_initialized = 1;
     }
     host_lpt_close_all();
@@ -310,7 +321,7 @@ void softpc_machine_set_executor_callback(softpc_machine *machine,
     softpc_machine_executor_callback callback, void *context)
 {
     if (machine == NULL) return;
-    softpc_platform_set_executor_callback((void (*)(void *))callback, context);
+    softpc_platform_set_executor_callback(callback, context);
 }
 
 softpc_machine_result softpc_machine_instruction_pointer(
@@ -320,15 +331,6 @@ softpc_machine_result softpc_machine_instruction_pointer(
         return SOFTPC_MACHINE_INVALID_ARGUMENT;
     *cs = (lib_u16)c_getCS();
     *eip = (lib_u32)c_getEIP();
-    return SOFTPC_MACHINE_OK;
-}
-
-softpc_machine_result softpc_machine_instruction_address(
-    const softpc_machine *machine, lib_u32 *address)
-{
-    if (machine == NULL || address == NULL || !machine->reset)
-        return SOFTPC_MACHINE_INVALID_ARGUMENT;
-    *address = (lib_u32)(c_getCS_BASE() + c_getEIP());
     return SOFTPC_MACHINE_OK;
 }
 
@@ -418,10 +420,7 @@ softpc_machine_result softpc_machine_destroy(softpc_machine *machine)
         softpc_platform_hdd_detach();
         softpc_platform_floppy_detach();
         c_cpu_terminate();
-        lib_release(Gdp);
-        Gdp = NULL;
-        sas_term();
-        softpc_standalone_text_release();
+        release_hardware_memory();
     }
     if (softpc_sb_midi_dispose() != LIB_STATUS_OK)
         return SOFTPC_MACHINE_IO_ERROR;

@@ -1,4 +1,5 @@
 #include "machine.h"
+#include "x86-debug/product/protocol_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "cpu4.h"
@@ -6,13 +7,13 @@
 
 /* Debugger access is external translation, not CPU instruction execution:
  * no #PF, no CR2 update and no page-table accessed/dirty mutation. Preflight
- * every byte (the copied debug ABI permits at most 32) before any bus access.
+ * the entire debug request before any bus access.
  * Physical SAS access then preserves A20, ROM and C-VID behavior without
  * translating the address a second time through c_sas_loads/stores. */
 extern IBOOL xtrn2phy(LIN_ADDR linear, IUM8 access, PHY_ADDR *physical);
 int softpc_machine_debug_memory(IU32 address, IU8 *data, IU32 bytes, int write)
 {
-    PHY_ADDR physical[32];
+    PHY_ADDR physical[X86_DEBUG_BYTES];
     IU32 index;
     SAS_MEM_TYPE type;
     if (bytes == 0u || bytes > sizeof(physical) / sizeof(physical[0]) ||

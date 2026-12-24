@@ -9,7 +9,6 @@ lib_status softpc_snapshot_begin(softpc_snapshot *snapshot)
     if (snapshot->phase != SOFTPC_SNAPSHOT_IDLE) return LIB_STATUS_INVALID_STATE;
     status = base_clock_monotonic_counter(&now, &frequency);
     if (status != LIB_STATUS_OK) return status;
-    if (frequency == 0u) return LIB_STATUS_IO_ERROR;
     snapshot->started = now;
     snapshot->frequency = frequency;
     snapshot->phase = SOFTPC_SNAPSHOT_WAITING;
