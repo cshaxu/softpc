@@ -24,7 +24,7 @@ test authorization ended after P4.
 
 ## P2 serial Windows 95 and Me repeat
 
-The [VMM and VKD plateau](../proposals/me-vkd-plateau.md) is queued separately.
+The [VMM and VKD plateau](M9-T106-S80-me-vkd-plateau.md) was investigated in S80.
 Use the same x86 SPC486 Release fixture, 48 MiB and a separate fresh
 overlay per process. Recreate the S22 workload on private disk copies
 with a common i386 guest program. Only timestamp disk markers, without

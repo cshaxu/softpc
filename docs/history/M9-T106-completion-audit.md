@@ -1,4 +1,6 @@
-# T106 final review
+# T106 completion audit
+
+Closed at S80 under owner authorization. See [global verification](#global-verification) and [coordinator review](#coordinator-review) for the final disposition.
 
 ## P1 decision
 
@@ -28,7 +30,7 @@ Permitted outcomes are retain with an evidence receiver, correct and recheck, or
 2. **Delivery identity.** [Review](../../tools/handoff.mjs#L9) compares the explicit staged list and input roots. [Transfer](../../tools/qualify.mjs#L161) checks disk binaries. Neither binds the staged package blob to the tested digest. A memory-only Git substitute allowed omitted EXE, INI and Win31 input independently while rejecting an omitted source. No evidence of a wrong package on main. Compare index EXE bytes to the verified digest at review and commit, reject unstaged user INI changes without editing it, and fingerprint only consumed tracked guest fixtures separately from output. Test missing, partial, changed and unchanged cases. Do not auto-stage assets.
 3. **Build ownership.** [Current checker](../../tools/checks/build_ownership.cmake#L4) returns early on every generator expression and protects only two of five public roots from direct private compilation. In script mode softpc-runtime-tests rejected a literal Emulator source but accepted its conditional wrapper and literal Lib, PC and Debug implementations. No current violation found among 553 existing Release commands. Narrow the exception to legitimate object reuse. Check actual source owners after generation for all five roots, with a positive object-composition case and negative conditional and helper cases.
 4. **Standalone proof.** The [assembler probe](../../test/x86-debug/verify_negative.cmake#L69) stops at configuration. The [Hotkey probe](../../test/ibmpc-product/verify_negative.cmake#L79) links a stub with broader include visibility than the minimal export. S79 demonstrated real builds separately. Preserve the fast controls and qualify restricted exports with actual smoke executables and a real Machine link in the independent suite. Reject a deliberately unavailable sibling include. [CI](../../.github/workflows/lib.yml#L39) should reject zero Lib tests and separately cover the [GNU/Ninja frontend](../../test/kvm/CMakeLists.txt#L73) where desktop support is available. Keep MSVC coverage and record unavailable desktop capacity explicitly.
-5. **Naming and evidence.** Review private key_transition and send_keys in [PC Hotkey](../../src/ibmpc-product/hotkey.c#L3) against local prefix scope. They are private, with no demonstrated collision. Reconcile [research handoff](../history/M9-T106-S46-research-handoff.md) and the [S55 record](../history/M9-T106-S55-library.md) before closure. S46 was research only. Do not turn this into a native port. The [Me queue](me-vkd-plateau.md) explicitly requests a later T106 step. One incomplete boot and three subsequent progress probes do not establish cause. Capture the frame, progress, guest clock, input queue and IRQ delivery before input if it recurs. Owner disposition is needed before transferring it beyond T106. The [three TODOs](../states/TODO.md) cover desktop interference, shared prerequisites and the first CLS. Revisit the second with standalone proof and the third with the restart test. Preserve input and prompt expectations.
+5. **Naming and evidence.** Review private key_transition and send_keys in [PC Hotkey](../../src/ibmpc-product/hotkey.c#L3) against local prefix scope. They are private, with no demonstrated collision. Reconcile [research handoff](../history/M9-T106-S46-research-handoff.md) and the [S55 record](../history/M9-T106-S55-library.md) before closure. S46 was research only. Do not turn this into a native port. The [Me queue](M9-T106-S80-me-vkd-plateau.md) explicitly requests a later T106 step. One incomplete boot and three subsequent progress probes do not establish cause. Capture the frame, progress, guest clock, input queue and IRQ delivery before input if it recurs. Owner disposition is needed before transferring it beyond T106. The [three TODOs](../states/TODO.md) cover desktop interference, shared prerequisites and the first CLS. Revisit the second with standalone proof and the third with the restart test. Preserve input and prompt expectations.
 
 ## Eight-area appraisal
 
@@ -180,7 +182,7 @@ Times in host milliseconds. Each cell gives the two raw samples and their median
 | me | pre | 38468, 28516 / 33492 | 1297, 1218 / 1257.5 | 11094, 8156 / 9625 | 16812, 12016 / 14414 | 73296, 55469 / 64382.5 | 122464 |
 | me | post | 30938, 28156 / 29547 | 1235, 1437 / 1336 | 8344, 8203 / 8273.5 | 11890, 13906 / 12898 | 58703, 57515 / 58109 | 122464 |
 
-All eight completed with zero marker errors or timeouts. Both pause and resume requests succeeded. Copy and redraw vary in both directions. The 95 folder and Me copy medians are higher, but ranges overlap. Two trials per version on a shared host with other diagnostic activity cannot establish equivalence or a speedup. No repeatable functional regression or new guest hot loop identified. No timing optimization was adopted. The separate [unmodified Me control](me-vkd-plateau.md) had no startup marker by design.
+All eight completed with zero marker errors or timeouts. Both pause and resume requests succeeded. Copy and redraw vary in both directions. The 95 folder and Me copy medians are higher, but ranges overlap. Two trials per version on a shared host with other diagnostic activity cannot establish equivalence or a speedup. No repeatable functional regression or new guest hot loop identified. No timing optimization was adopted. The separate [unmodified Me control](M9-T106-S80-me-vkd-plateau.md) had no startup marker by design.
 
 Read-only guarded snapshot loads took 2297 and 1625 ms for 95, 2672 and 2657 ms for Me, previous then candidate. Resume 95 during playback, wait 1700 ms, double-click Recycle Bin, then click Up following S28. Both captured frames showed the expected highest-level warning, with 23392 PCM frames each. Both Me restores showed the player, with zero PCM during the short observation, so Me startup audio evidence comes from the cold runs. No write to either user snapshot.
 
@@ -189,3 +191,28 @@ Read-only guarded snapshot loads took 2297 and 1625 ms for 95, 2672 and 2657 ms 
 The shared export contained only the ten source and test directories. GNU Ninja passed 138/138 in 29.45 s of CTest time including the desktop frontend. Global run-2047-26240 passed 241/242. Archiving the Me brief while S80 was still active caused the history sequence check to expect S81. Restored the open brief until closure. Rechecked documentation and repeated the entire qualification.
 
 run-2337-32576 passed 20 checks, 202 units and 20 integrations, including desktop, native audio, package variants, both CPU profiles and restart. No skips. CMake and CTest 4.4.1. Technical wall 47.581 s, configure 1.975, cached builds 2.207 and 2.074, publish 1.348, tests 36.519 s. The second build refreshed the timestamp object. Both destinations verified Dec 23 2026 23:39:12 and SHA-256 6f92ce078726aaa76f75d991c6bdd843ad69af5de784f0d62bb84365c8dd9914. Stale output rejected, both INIs unchanged. Installed Win31 fixture SHA-256 2de4b03a68b1e1ac23d482c3a3402726a853a8520b7acc370db694053dffa3a4. Publication and regression used the same binary. Git transfer and cleanup are separate from this wall time.
+
+## Coordinator review
+
+After delivery, verified origin/main at e9b6fc80f5e3b427d2614326048de9d2f5eb7d96 with parent 148d090a and reviewed tree a272355b38bfe5ec554b18a85da503844812e821. The 21 changed paths matched review, including the package, and the source, test, tool and CI trees matched the measured candidate. Both release hashes and both unchanged INIs were reread. No XP, template, snapshot or peer change in S80. Review took 2.199 s and commit with remote verification took 7.430 s, giving 57.210 s summed with the successful technical run, excluding manual review, diagnostics and cleanup. Seven owned work directories were removed and the cache-only check passed. Close S80 and T106. Preserve the separate S12 recurrence trigger.
+
+## S80 admitted packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S79 and admitted S80 for review then P2-P7 implementation and final acceptance. S46 accepted as research, keep x86. |
+| Objective | Assess cumulative readiness against the original requests, the final review plan and eight quality areas. |
+| Non-goals | No x64 port, mirror change, original media or INI edits, peer changes or weaker checks. |
+| Reference Baseline | T106 admission parent 540adadc through 2b1cf608. |
+| Candidate Proposal | [Final review](#p1-decision) |
+| Files And ABI Surface | App media validation, delivery checks, build and test controls, private PC names, CI and evidence. |
+| Applicable Rules | Execution, documentation, architecture, coding and current product design. |
+| Verification | Compare Git records, lexical counts, source contracts, existing build and release evidence. Run focused probes, matched guest comparisons, ten-directory verification, global large five and documentation checks. |
+| Expected Markers | Distinguish observed gate behavior, static findings, historical tests and outstanding dynamic proof. |
+| Asset Needs | Coordinator owns build/s80*, run-* and disposable copies only. 12 GiB, 45 minutes, 5 minutes without progress. |
+| Reporting Requirements | Eight areas, cumulative paths, S1 through S79 evidence, remaining risks and recommended order. |
+| Stop Conditions | Stop on unverified publication or guest regression. |
+| Exit Criteria | Reconcile all steps, eight areas, release and independent review before closure. |
+| Original Owner Request | 好，验收通过，收口S79，准入T106 S80，按照既定规划采用多agent并行进行全仓最终复审，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。随后批准按规划从高到低全部解决，完成T106最终验收。同步 Hotkey 两个私有前缀，S46 研究验收保留 x86。 |
+| Similar-Issue Sweep | Examine both media paths, all public roots, both standalone targets and delivery stages, including evidence transfers. |
