@@ -3,7 +3,7 @@
 
 static lib_bool app_utils_ini_space(char c)
 {
-    return c == ' ' || c == '\t' || c == '\v' || c == '\f';
+    return c == ' ' || (c >= '\t' && c <= '\r');
 }
 
 static char *app_utils_ini_trim(char *start, char *end)
@@ -31,8 +31,7 @@ lib_bool app_utils_ini_next(char **cursor, const char **out_key, const char **ou
         }
         char *next = end;
         while (*next && *next != '\r' && *next != '\n') ++next;
-        while (*next == '\r' || *next == '\n') ++next;
-        *cursor = next;
+        *cursor = *next ? next + 1 : next;
         *end = '\0';
         char *equals = lib_text_find_character(line, '=');
         *out_key = app_utils_ini_trim(line, equals ? equals : end);

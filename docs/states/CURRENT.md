@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S11 P1 active.
+M9 T107 S12 P1 active.
 
-## M9 T107 S11 Packet
+## M9 T107 S12 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | Rehearse six-pair import and optional minimal subsets. Review coupling, performance, tests, manifests and peer migration guidance. |
+| Objective | Reconcile cumulative scope and eight quality areas. Repeat real guests and full delivery on the final candidate. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | 7bd9a955 |
+| Reference Baseline | e734419a |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | Shared package CI, PC optional targets, minimal imports, App Utils CMake and peer guidance |
+| Files And ABI Surface | Final review of T107 changed production, tests, build, manifests and delivery. Read-only guarded guest restores with disposable executables and config under build/t107. |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -23,11 +23,11 @@ M9 T107 S11 P1 active.
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
 | Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
 | Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
-| Similar-Issue Sweep | Review callers, tests and parallel owners for Shared import. |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for Final acceptance. |
 
 ## Current Technical Baseline
 
-S11 P1. Clean twelve-directory suite 145/145 in 31.15 s (140 unit and 5 integration). INI subset 5/5. PC Hotkey and Floppy built without Debug or utilities. First export identified a Hotkey-only source regression after enabling standalone Floppy. Explicit opt-in corrected it. Both PC probes and complete export reran successfully. Same minimal imports added to CI. run-15599-2111 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 209, integration: 0 } in 28.61 s technical wall time. Both releases verified 90364a82283d6f97b3f5450cdc7e62b10a038d4b7f84ec624aa46d1de85a1ccb with INIs preserved.
+S12 P1. Final twelve-directory tests 145/145 and guarded Win95 and Me monitor runs 8/8. Final production and test ownership, measured guest results, limitations and all eight quality areas are in the completion audit. Shared components refrozen. run-16180-14783 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 209, integration: 20 } in 78.04 s technical wall time. Both releases verified b6c7e2c5031bfa3e2649f7702df3a54e488b21a020b6b1097b98c375bcf757ca with INIs preserved.
 
 ## Recent M9 Closures
 

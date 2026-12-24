@@ -11,14 +11,13 @@ lib_status lib_base_process_adjacent(char *path, lib_size capacity, const char *
 {
     lib_status status = lib_base_process_executable_directory(path, capacity);
     lib_size prefix, size;
+    lib_bool separator;
     if (status != LIB_STATUS_OK) return status;
     prefix = lib_text_length(path);
     size = lib_text_length(name) + 1u;
-    if (!lib_base_process_separator(path[prefix - 1u])) {
-        if (size >= capacity - prefix) return LIB_STATUS_LIMIT_EXCEEDED;
-        path[prefix++] = path[0] == '/' ? '/' : '\\';
-    }
-    if (size > capacity - prefix) return LIB_STATUS_LIMIT_EXCEEDED;
+    separator = !lib_base_process_separator(path[prefix - 1u]);
+    if (size > capacity - prefix - separator) return LIB_STATUS_LIMIT_EXCEEDED;
+    if (separator) path[prefix++] = path[0] == '/' ? '/' : '\\';
     lib_memory_copy(path + prefix, name, size);
     return LIB_STATUS_OK;
 }

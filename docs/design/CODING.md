@@ -80,7 +80,8 @@ Do not also count expanded files. `app-softpc/compat` owns original host
 callbacks and larger functional adaptations. `app-softpc/machine` owns the injected SoftPC
 driver, guest-input/frame conversion, debug adaptation and diagnostic trace.
 `app-softpc/product` owns SoftPC configuration, private machine composition,
-resources and the snapshot/media extension. Shared `ibmpc-product` owns the
+resources and snapshot policy. `app-utils` supplies INI records and optional
+snapshot file streams. Shared `ibmpc-product` offers optional floppy commands and owns the
 X86 CLI/hotkey policy and delegates composition to `emulator/product`; it receives an already
 composed machine/driver lifetime and two UI choices, never a SoftPC config.
 Emulator Product owns entity assembly, event wiring, the blocking session run

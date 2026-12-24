@@ -16,7 +16,7 @@ shared media access mode vocabulary.
 ```text
 app-softpc/product/main             entry/config validation -> ibmpc-product
 app-softpc/product/composed_machine private machine/driver composition
-app-softpc/product/config, extensions  INI and snapshot/media commands
+app-softpc/product/config, extensions  schema and chosen extensions
 ibmpc-product                        debugger and X86 CLI/hotkey policy
 emulator/product                   neutral monitor, assembly and session lifetime
 
@@ -59,7 +59,7 @@ Broker and chooses the active logical Console. `emulator/control` owns the
 cooked Monitor. `kvm/session` selects surfaces, orders transitions and owns both leaves.
 Both deliver through one caller-supplied sink pair with explicit source metadata.
 `app-softpc/product/` owns SoftPC configuration parsing, private machine
-composition, resources and its snapshot/media command extension. Shared
+composition, resources, snapshot policy and floppy registration. Shared
 `ibmpc-product` owns X86 CLI/debug semantics and hotkey policy; it delegates
 neutral monitor, entity assembly, session execution and teardown to
 `emulator/product`. App passes an already composed

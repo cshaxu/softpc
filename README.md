@@ -157,7 +157,7 @@ audio and MIDI devices.
 | `src/emulator/` | Shared executor, session and product/UI composition. |
 | `src/x86-debug/` | Shared x86 DEBUG and assembly/disassembly. |
 | `src/ibmpc-product/` | Shared PC commands, hotkeys and entry. |
-| `src/app-utils/` | Build contract for shared application utilities. |
+| `src/app-utils/` | Independent INI parsing and optional Machine snapshot streams. |
 | `test/` | Matching component unit tests and explicit integration suites. |
 | `tools/` | Build entry and source, package and governance checks. |
 | `assets/` | Published packages, guest media and README screenshots. |

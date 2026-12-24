@@ -21,5 +21,10 @@ int main(void)
     lib_test_assert(app_utils_ini_next(&cursor, &key, &value));
     lib_test_assert(!lib_text_compare(value, "\"open#"));
     lib_test_assert(!app_utils_ini_next(&cursor, &key, &value));
+    char trailing[] = "\r\n\t;ignored=1\n\vquoted\f=\t\"\"\r\n#tail";
+    cursor = trailing;
+    lib_test_assert(app_utils_ini_next(&cursor, &key, &value));
+    lib_test_assert(!lib_text_compare(key, "quoted") && !*value);
+    lib_test_assert(!app_utils_ini_next(&cursor, &key, &value));
     return 0;
 }

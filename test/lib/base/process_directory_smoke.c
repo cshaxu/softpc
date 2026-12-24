@@ -21,5 +21,10 @@ int main(void)
     lib_test_assert(lib_base_process_resolve(image, sizeof(image), "D:/other"));
     lib_test_assert(lib_base_process_adjacent(directory, sizeof(directory), "data") == LIB_STATUS_OK);
     lib_test_assert(lib_text_compare(directory + lib_text_length(directory) - 4u, "data") == 0);
+    char oversized[sizeof(directory)];
+    for (lib_size i = 0; i < sizeof(oversized); ++i) oversized[i] = 'a';
+    oversized[sizeof(oversized) - 1u] = 0;
+    lib_test_assert(lib_base_process_adjacent(directory, sizeof(directory), oversized) ==
+        LIB_STATUS_LIMIT_EXCEEDED);
     return 0;
 }

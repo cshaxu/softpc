@@ -9,8 +9,8 @@ typedef enum lib_storage_medium_mode {
     LIB_STORAGE_MEDIUM_OVERLAY
 } lib_storage_medium_mode;
 
-/* Parse the canonical names only. Failure leaves the selection unchanged. */
+/* Both pointers are required. Parse only canonical names. Failure preserves out. */
 lib_bool lib_storage_mode_parse(const char *text, lib_bool ignore_case,
-    lib_storage_medium_mode *out);
+    lib_storage_medium_mode *out_mode);
 
 #endif

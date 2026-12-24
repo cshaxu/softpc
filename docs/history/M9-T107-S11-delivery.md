@@ -1,0 +1,3 @@
+# M9 T107 S11 at e734419a
+
+S11 P1. Clean twelve-directory suite 145/145 in 31.15 s (140 unit and 5 integration). INI subset 5/5. PC Hotkey and Floppy built without Debug or utilities. First export identified a Hotkey-only source regression after enabling standalone Floppy. Explicit opt-in corrected it. Both PC probes and complete export reran successfully. Same minimal imports added to CI. run-15599-2111 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 209, integration: 0 } in 28.61 s technical wall time. Both releases verified 90364a82283d6f97b3f5450cdc7e62b10a038d4b7f84ec624aa46d1de85a1ccb with INIs preserved.
