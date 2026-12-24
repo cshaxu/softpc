@@ -1,5 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/verify_system_links.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/component_dependencies.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/verify_includes.cmake")
 
 file(GLOB_RECURSE library_component_sources LIST_DIRECTORIES FALSE
     "${LIBRARY_ROOT}/*.c" "${LIBRARY_ROOT}/*.h")
@@ -24,11 +25,12 @@ foreach(source IN LISTS library_component_sources)
     if(NOT owner IN_LIST library_components)
         shared_reject("Unknown Library source component: ${relative_source}")
     endif()
-    string(REGEX MATCHALL "#[ \t]*include[ \t]*\"[^\"]+\""
-        quoted_includes "${source_text}")
-    foreach(quoted_include IN LISTS quoted_includes)
-        string(REGEX REPLACE ".*\"([^\"]+)\"" "\\1"
-            include_path "${quoted_include}")
+    shared_includes("src/lib/${relative_source}" library_includes_${relative_source} "${source_text}")
+    foreach(header IN LISTS library_includes_${relative_source})
+        if(NOT header MATCHES "^\"([^\"]+)\"$")
+            continue()
+        endif()
+        set(include_path "${CMAKE_MATCH_1}")
         if(NOT include_path MATCHES "^lib/([^/]+)/")
             shared_reject("Library source include must use canonical lib/<component>/ path: ${relative_source}: ${include_path}")
         endif()

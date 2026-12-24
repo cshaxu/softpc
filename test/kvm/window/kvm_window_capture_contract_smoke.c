@@ -1014,6 +1014,16 @@ int main(int argc, char **argv)
     lib_test_probe_lifetime(5);
     lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_destroy(instance) == LIB_STATUS_IO_ERROR && host.closed_handles == 6u);
+    /* Ready, stop and thread failures close only the preceding handles. */
+    for (lib_u32 fault = 6u; fault <= 8u; ++fault) {
+        lib_u32 closed = host.closed_handles;
+        lib_test_probe_lifetime(fault);
+        lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(!instance && host.closed_handles == closed + fault - 6u);
+    }
+    lib_test_probe_lifetime(9u);
+    lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(!instance && host.closed_handles == 9u);
     lib_test_probe_lifetime(0);
     check_sizing_policy();
     lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),

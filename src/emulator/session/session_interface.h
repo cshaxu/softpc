@@ -69,7 +69,6 @@ typedef struct emulator_session_command_result {
 } emulator_session_command_result;
 
 typedef struct emulator_session_command_provider {
-    void *context;
     /* All four monitor callbacks are required at creation. */
     void (*open)(void *context, emulator_session_command_result *out_result);
     void (*reject_line)(void *context, emulator_session_command_result *out_result);
@@ -90,6 +89,7 @@ typedef struct emulator_session_command_provider {
      * suppresses the Window without calling the handler or sending a request.
      * Without a handler, close has no effect on Session. */
     emulator_session_request (*handle_window_close)(void *context);
+    void *context;
 } emulator_session_command_provider;
 
 typedef struct emulator_presentation_options {

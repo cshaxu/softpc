@@ -300,23 +300,21 @@ static void check_destroy(const emulator_presentation_options *options, lib_u32 
     tracked_ui = LIB_NULL;
 }
 
+static lib_status fill(void *context, kvm_window_frame_storage *storage, lib_bool *produced)
+{
+    *produced = kvm_window_frame_copy(storage, context);
+    return *produced ? LIB_STATUS_OK : LIB_STATUS_NO_MEMORY;
+}
+
 static lib_status publish_ui(emulator_presentation *ui, const kvm_window_frame *frame,
     const kvm_console_character_map *characters, lib_u32 sequence,
     lib_bool window, lib_bool console)
 {
-    kvm_frame_exchange *frames = publisher.frames;
-    kvm_frame_exchange *console_exchange = publisher.console_frames;
-    lib_test_assert(kvm_window_frame_copy(kvm_frame_exchange_writer(frames), frame));
-    lib_test_assert(kvm_window_frame_commit(frames) == LIB_STATUS_OK);
-    if (!frame->graphics) {
-        kvm_text_frame *target = kvm_frame_exchange_writer(console_exchange);
-        copy_console_frame(target, frame->text);
-        target->font->characters = *characters;
-    } else {
-        lib_test_assert(emulator_presentation_produce_console_status(ui,
-            kvm_frame_exchange_writer(console_exchange)) == LIB_STATUS_OK);
-    }
-    lib_test_assert(kvm_console_frame_commit(console_exchange) == LIB_STATUS_OK);
+    kvm_frame_output output = kvm_publisher_output(&publisher);
+    const kvm_window_frame *published;
+    if (frame->text) frame->text->font->characters = *characters;
+    publisher.published_frame_sequence = sequence - 1u;
+    lib_test_assert(output.capture(output.context, 11u, fill, (void *)frame, &published) == LIB_STATUS_OK);
     return emulator_presentation_publish_frame(ui, frame->graphics != LIB_NULL, sequence,
         window, console);
 }

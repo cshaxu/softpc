@@ -60,7 +60,6 @@ typedef void (*emulator_machine_frame_sink)(void *context,
     lib_u32 frame_sequence, lib_bool graphics, lib_u32 run_generation);
 
 typedef struct emulator_machine_driver {
-    void *context;
     lib_bool (*reset)(void *context);
     lib_bool (*run)(void *context);
     void (*request_stop)(void *context);
@@ -99,6 +98,7 @@ typedef struct emulator_machine_driver {
     /* Optional product-owned observation after a complete frame has been
      * published. It must not call machine lifecycle APIs. */
     void (*frame_published)(void *context, const kvm_window_frame *frame);
+    void *context;
 } emulator_machine_driver;
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,

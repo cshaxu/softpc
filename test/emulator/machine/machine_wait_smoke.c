@@ -270,18 +270,20 @@ static void invalidate_frame(void *context)
 { ++*(lib_u32 *)context; }
 
 static lib_status capture_frame(void *context, lib_u32 generation, kvm_frame_fill fill,
-    void *source, const kvm_window_frame **published)
+    void *source, const kvm_window_frame **out_published)
 {
     kvm_window_frame_storage window = { 0 };
     lib_bool produced = LIB_FALSE;
     lib_test_assert(context == &invalidations && generation == emulator_machine_run_generation(active));
-    *published = LIB_NULL;
+    *out_published = LIB_NULL;
     lib_status status = fill(source, &window, &produced);
     lib_test_assert(!produced);
     return status;
 }
 
-static const kvm_frame_output frame_output = { &invalidations, capture_frame, invalidate_frame };
+static const kvm_frame_output frame_output = {
+    .capture = capture_frame, .invalidate = invalidate_frame, .context = &invalidations
+};
 
 static void unexpected_publication(void *context, const kvm_window_frame *value)
 {

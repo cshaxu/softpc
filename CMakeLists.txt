@@ -1005,9 +1005,3 @@ foreach(softpc_registered_test IN LISTS softpc_registered_tests)
             WORKING_DIRECTORY "${softpc_test_work_directory}")
     endif()
 endforeach()
-
-# Start long independent fixtures early.
-if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
-    set_tests_properties(emulator.verifier-negative DIRECTORY test/emulator
-        PROPERTIES RUN_SERIAL FALSE PROCESSORS 2 COST 15)
-endif()

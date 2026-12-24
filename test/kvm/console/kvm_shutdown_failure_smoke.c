@@ -7,7 +7,7 @@ static kvm_frame_exchange *frames;
 
 static base_sync_event *asleep;
 static base_sync_event *held_worker;
-static lib_bool reject_thread;
+static lib_status start_failure;
 static lib_u32 attempts, retired, failures, joins;
 static lib_status reject_notify(void *context)
 {
@@ -17,7 +17,7 @@ static lib_status reject_notify(void *context)
 }
 static lib_status start_worker(base_sync_task_entry entry, void *context, base_sync_task **task)
 {
-    return reject_thread ? LIB_STATUS_IO_ERROR : base_sync_task_create(entry, context, task);
+    return start_failure != LIB_STATUS_OK ? start_failure : base_sync_task_create(entry, context, task);
 }
 static base_sync_wait_result observed_wait_any(base_sync_event *const *events,
     lib_u32 count, const base_sync_task *task, lib_u32 timeout, lib_u32 *index)
@@ -112,11 +112,14 @@ int main(int argc, char **argv)
         kvm_console *c = LIB_NULL;
         lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &asleep) == LIB_STATUS_OK);
         lib_test_assert(asleep != LIB_NULL);
-        reject_thread = LIB_TRUE;
+        const lib_status errors[] = { LIB_STATUS_IO_ERROR, LIB_STATUS_NO_MEMORY };
         attempts = retired = failures = joins = 0u;
-        lib_test_assert(kvm_console_create(&o, &callbacks, &c) == LIB_STATUS_NO_MEMORY && c == LIB_NULL);
-        lib_test_assert(joins == 0u && retired == 0u && failures == 0u);
-        reject_thread = LIB_FALSE;
+        for (lib_size i = 0; i < sizeof(errors) / sizeof(errors[0]); ++i) {
+            start_failure = errors[i];
+            lib_test_assert(kvm_console_create(&o, &callbacks, &c) == start_failure && c == LIB_NULL);
+            lib_test_assert(joins == 0u && retired == 0u && failures == 0u);
+        }
+        start_failure = LIB_STATUS_OK;
         base_sync_event_destroy(asleep);
     }
     {

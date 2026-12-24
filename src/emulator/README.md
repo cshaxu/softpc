@@ -102,7 +102,8 @@ Pause does not preserve ordinary host input transitions or resynchronize host
 keys on resume. Session still handles source reset/retirement and keyboard
 release bookkeeping, without injecting those releases into a paused machine.
 Hotkeys and window-close control retain their existing admission. Mouse input
-has no Session ledger and is admitted only while running.
+is admitted only while running. Session tracks the origin of each active drag
+so that a synthesized release retains the device identity and source.
 Machine copies opaque pointer-free request/response bytes with explicit lengths,
 bounded by 128/1536 bytes in its single request slot. It does not interpret CPU
 operations. Protocol vocabulary belongs to the requesting frontend and its

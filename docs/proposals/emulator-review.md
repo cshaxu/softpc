@@ -447,3 +447,70 @@ Eight-area review
 7. Ten-directory export 138/138 in 19.38 s, then full repository run.
 8. Equivalent command and identifier boundaries across components.
    All eight affected manifests regenerated. No C/H or ABI change.
+
+## S70 P15-P22 joint review
+
+Baseline e9bc2b04. Scope is the 15 findings of the joint review across the six shared Lib, KVM and Emulator roots and their checks. P15 fixed status delivery (1), P16 graph and lexical checks (2-4), P17 Emulator registration and link checks (5,13), P18 naming and contracts (6-8), P19 failure reporting (11-12), P20 repeated validation and RAW preparation (9-10), P21 test structure, standalone scheduling and mouse guide (14-15), P22 integrated review. Each finding needs a verified correction or an evidenced retention. Measure timing and performance candidates in isolation before adoption. Require all six manifests, ten-directory standalone tests and full repository delivery. Peer repositories stay read-only.
+
+### Results and eight-area review
+
+1. Performance and timing. Isolated release i686, 1x1 frames, real Publisher
+   and paired exchanges, leaf notification counters. Under G1 then T2 consumed
+   by the outstanding wake then G3, the old test failed the eighth notification.
+   Testing pending alone also woke a second time on continuous graphics.
+   P15 records Console content under the publication lock and acknowledges
+   only successful notifications. Six observations per variant in ABBA order
+   (milliseconds). These measure publication cost, not desktop or guest FPS.
+
+   | Work | e9bc2b04 | P15 | Median change |
+   | --- | --- | --- | --- |
+   | 1M repeated graphics | 198 209 187 173 196 187 | 187 233 218 214 224 199 | 191.5 to 216 |
+   | 200k text/graphics pairs | 191 239 207 189 184 187 | 226 205 203 219 218 195 | 190 to 211.5 |
+   | 200k unobserved text transitions | 173 138 170 152 138 162 | 159 143 141 165 169 170 | 157 to 162 |
+
+   Accept the short synchronized read for correctness. The last row restored
+   200k missing Console notifications. Repeated graphics still generated zero
+   extra Console wakes at a median cost of 24.5 ns/frame. P20 retained RAW
+   activation preparation. Hidden Console ABBAABBA, 100 warmups then 3 groups
+   of 100 cooked/RAW round trips per launch. Twelve samples per variant,
+   medians 5261.816 vs 5174.043 us, ranges 4910.162–5506.129 and
+   4542.787–5450.167. Removing reapplication lost output capability restoration
+   after injected mode loss during rollback (4/4 restored vs 0/4).
+2. Complexity. Same C/H lexical count on six roots (function + if, for,
+   while, case, conditional and short-circuit operators), including fixtures.
+   Production 3339 to 3338, peak 29 in Machine worker. Tests 3971 to 3955,
+   peak 41 to 36 in Presentation main. P21 consolidated monitor callbacks,
+   event checks, modifier sequences and mouse assertions. Three targeted
+   tests 344 to 311, preserving separate failure and cleanup paths.
+3. Components. Publisher owns content freshness, KVM Session owns delivery,
+   Emulator delegates binding validation to KVM. P17 replaces manual Product
+   test registration and adds a single Emulator link policy file using shared
+   traversal. P21 keeps slot policy with the test. No new production files.
+4. Simplicity. Production C/H +72/-63 and test C/H +266/-172 including
+   required callers. One Console sequence replaces the delivered-status
+   flag and public accessor uses the existing lock. Repeated preparation and
+   boundary flushes retain their independent failure and isolation roles.
+5. Dependencies. P16 uses shared include tokens for graph and permissions.
+   Five pre-change misclassifications covered comments, splices, command
+   spacing, near-match source names and blink comments. P17 old Machine unit
+   could link Product or a helper exposing Window. Two legal and four illegal
+   configurations exercise actual registration, aliases and propagated
+   sources. No new component edge or peer dependency.
+6. Coverage. P15 real capture fixtures cover text supersession, authorization,
+   retries and retirement. P19 propagates task errors and distinguishes host
+   event/thread creation from allocation. Failure injection checks cleanup,
+   frame copy failure without publication, and retry. Retained all targets.
+   P21 corrected the drag ledger guide, held input counts and mouse fields.
+7. Efficiency. Isolated 15-test verifier group, eight slots, ABBAAB.
+   Serial 13.29/13.46/12.84 s, two slots 9.77/9.76/10.17 s, medians
+   13.29 to 9.77 s. Root previously supplied two slots already. Final
+   independent ten-directory export passed 138/138 in 16.29 s including
+   desktop and native audio. Full run recorded in CURRENT.
+8. Symmetry. P18 aligned borrowed outputs, Window declarations, fixture
+   ownership and callback group context order. Checks include fixture
+   guard prefixes, callback order and trailing borrowed view names with
+   positive and negative controls. Rebuild together after import. Four
+   Emulator records, KVM frame output and x86-ibmpc command extensions
+   changed member order. Publisher layout changed. Named initializers cover
+   the product adapters inspected in SoftPC and NXVM. Use designated capture,
+   invalidate and context in positional frame output callers. No peer edits.

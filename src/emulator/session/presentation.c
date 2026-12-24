@@ -251,7 +251,7 @@ lib_bool emulator_presentation_observe(emulator_presentation *ui, lib_u32 run_ge
 lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bool graphics, lib_u32 sequence,
     lib_bool window_actual, lib_bool vm_console_current)
 {
-    if (ui == LIB_NULL || ui->publisher == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (ui == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_status status = kvm_session_publish_frame(ui->kvm, (kvm_frame_publication) {
         .sequence = sequence, .graphics = graphics, .console_current = vm_console_current
     });
