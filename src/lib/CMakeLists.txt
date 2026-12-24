@@ -89,7 +89,7 @@ if(LIB_CONSOLE_ONLY)
     return()
 endif()
 
-add_library(storage STATIC storage/file.c storage/medium.c storage/${lib_platform}/file.c)
+add_library(storage STATIC storage/mode.c storage/file.c storage/medium.c storage/${lib_platform}/file.c)
 library_root(storage)
 target_link_libraries(storage PUBLIC types base)
 

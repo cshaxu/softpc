@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S3 P1 active.
+M9 T107 S4 P1 active.
 
-## M9 T107 S3 Packet
+## M9 T107 S4 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | ASCII case-insensitive equality and only demonstrated generic text operations. Keep strict comparisons where required. |
+| Objective | Whole text reads, complete binary writes and standard medium mode names readonly, direct and overlay. Retain streaming, error precedence and caller restrictions. Measure allocation and copy costs. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | 37b508ea |
+| Reference Baseline | 906ac45e |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | Lib Base text equality, command consumers and unit tests |
+| Files And ABI Surface | Lib Storage file and mode contracts, bounded text reads and tests |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -23,11 +23,11 @@ M9 T107 S3 P1 active.
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
 | Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
 | Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
-| Similar-Issue Sweep | Review callers, tests and parallel owners for Lib Base. |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for Lib Storage. |
 
 ## Current Technical Baseline
 
-S3 P1. Both operands fold ASCII only. Verified mixed case, high bytes, punctuation, lengths and empty inputs. Configuration keys remain strict. run-12653-6376 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 206, integration: 0 } in 44.91 s technical wall time. Both releases verified d434861e6533ac09094e205dd46d21b3dccc8fefb576fd533cf55d8952fa1f42 with INIs preserved.
+S4 P1. Inspected Storage streams and NXVM media users. Binary spans unchanged. Text uses one allocation, no second buffer or copy. Instrumented write plus read allocated once. Covered embedded NUL, zero length, invalid arguments before truncation, limits and close failures. No durability promise. Both case policies tested. run-12911-3532 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 206, integration: 0 } in 65.50 s technical wall time. Both releases verified 30e4da9c405bab23e031e9c4d7038849a4709f67c876426955211c8ff7e04d4a with INIs preserved.
 
 ## Recent M9 Closures
 
