@@ -5,16 +5,16 @@
 /* These stubs keep the test at the application control boundary while making
  * the paused guest-injection barrier observable. */
 static lib_u32 delivered_guest_input;
-static lib_bool deliver_input(void *context, const kvm_input_event *event)
+static lib_bool deliver_input(void *context, const kvm_types_input_event *event)
 { (void)context; (void)event; ++delivered_guest_input; return LIB_TRUE; }
 
 static void take(emulator_session_queue *queue, emulator_session_event *event)
 { lib_test_assert(emulator_session_queue_take(queue, event, 0u)); }
 
-static lib_bool expect_release(void *opaque, const kvm_input_event *event)
+static lib_bool expect_release(void *opaque, const kvm_types_input_event *event)
 {
-    kvm_input_origin *source = opaque;
-    lib_test_assert(event->type == KVM_EVENT_MOUSE && event->origin.identity == source->identity &&
+    kvm_types_input_origin *source = opaque;
+    lib_test_assert(event->type == KVM_TYPES_EVENT_MOUSE && event->origin.identity == source->identity &&
         event->origin.source == source->source);
     lib_test_assert(event->data.mouse.relative && !event->data.mouse.cell_valid &&
         !event->data.mouse.buttons && !event->data.mouse.delta_x && !event->data.mouse.delta_y);
@@ -25,12 +25,12 @@ static lib_bool expect_release(void *opaque, const kvm_input_event *event)
 static void check_drag_handoff(emulator_session_queue *queue)
 {
     emulator_session_event event;
-    kvm_input_event input = { .type = KVM_EVENT_MOUSE, .origin = { 41u, KVM_INPUT_CONSOLE },
+    kvm_types_input_event input = { .type = KVM_TYPES_EVENT_MOUSE, .origin = { 41u, KVM_TYPES_INPUT_CONSOLE },
         .data.mouse = { .relative = LIB_TRUE, .buttons = 1u, .cell_valid = LIB_TRUE } };
-    kvm_input_origin source = input.origin;
+    kvm_types_input_origin source = input.origin;
     lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &input, 7u));
     lib_test_assert(emulator_session_queue_push_component_completed(queue,
-        EMULATOR_PRESENTATION_COMPONENT_WINDOW, LIB_TRUE));
+        EMULATOR_SESSION_PRESENTATION_COMPONENT_WINDOW, LIB_TRUE));
     input.data.mouse.buttons = 0u;
     lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &input, 7u));
     take(queue, &event);
@@ -41,16 +41,16 @@ static void check_drag_handoff(emulator_session_queue *queue)
     lib_test_assert(emulator_session_release_mouse(queue, EMULATOR_SESSION_MACHINE_RUNNING,
         expect_release, &source) && !source.identity);
     lib_test_assert(!emulator_session_queue_take(queue, &event, 0u));
-    input.origin = (kvm_input_origin){ 42u, KVM_INPUT_WINDOW };
+    input.origin = (kvm_types_input_origin){ 42u, KVM_TYPES_INPUT_WINDOW };
     input.data.mouse.buttons = 1u;
     input.data.mouse.cell_valid = LIB_FALSE;
     lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &input, 7u));
     take(queue, &event);
     lib_test_assert(emulator_session_dispatch_input(queue, &event.value.kvm,
         EMULATOR_SESSION_MACHINE_RUNNING, deliver_input, LIB_NULL));
-    input.type = KVM_EVENT_SOURCE_RETIRED;
+    input.type = KVM_TYPES_EVENT_SOURCE_RETIRED;
     source = input.origin;
-    input.origin = (kvm_input_origin){ 41u, KVM_INPUT_CONSOLE };
+    input.origin = (kvm_types_input_origin){ 41u, KVM_TYPES_INPUT_CONSOLE };
     lib_test_assert(emulator_session_dispatch_input(queue, &input,
         EMULATOR_SESSION_MACHINE_RUNNING, expect_release, &source) && source.identity == 42u);
     input.origin = source;
@@ -64,20 +64,20 @@ int main(void)
     emulator_session_event event;
     lib_console_line start = { 5u, "start" };
     lib_console_line pause = { 5u, "pause" };
-    kvm_input_event raw_key = { 0 };
-    kvm_input_event raw_mouse = { 0 };
-    kvm_input_event retired = { 0 };
-    kvm_input_event hotkey = { 0 };
+    kvm_types_input_event raw_key = { 0 };
+    kvm_types_input_event raw_mouse = { 0 };
+    kvm_types_input_event retired = { 0 };
+    kvm_types_input_event hotkey = { 0 };
 
     lib_test_assert(emulator_session_queue_initialize(queue));
-    const kvm_input_event close = { .type = KVM_EVENT_WINDOW_CLOSE, .origin = { 42u, KVM_INPUT_WINDOW } };
+    const kvm_types_input_event close = { .type = KVM_TYPES_EVENT_WINDOW_CLOSE, .origin = { 42u, KVM_TYPES_INPUT_WINDOW } };
     lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &close, 7u));
     take(queue, &event);
     lib_test_assert(!emulator_session_accept_kvm_event(&event, 8u, EMULATOR_SESSION_MACHINE_RUNNING));
     lib_test_assert(!emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_STOPPED));
     lib_test_assert(emulator_session_accept_kvm_event(&event, 7u, EMULATOR_SESSION_MACHINE_PAUSED));
-    raw_key.type = KVM_EVENT_KEY;
-    raw_key.origin = (kvm_input_origin){ 41u, KVM_INPUT_CONSOLE };
+    raw_key.type = KVM_TYPES_EVENT_KEY;
+    raw_key.origin = (kvm_types_input_origin){ 41u, KVM_TYPES_INPUT_CONSOLE };
     raw_key.data.key.key = 'A';
     raw_key.data.key.pressed = LIB_TRUE;
 
@@ -108,7 +108,7 @@ int main(void)
     /* Retirement is ledger cleanup, never guest input.  It remains admitted
        after a run changes so the unique source cannot leave held keys behind;
        emulator_session_dispatch_input still emits no guest release while stopped. */
-    retired.type = KVM_EVENT_SOURCE_RETIRED;
+    retired.type = KVM_TYPES_EVENT_SOURCE_RETIRED;
     retired.origin = raw_key.origin;
     lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &retired, 7u));
     take(queue, &event); lib_test_assert(emulator_session_accept_kvm_event(&event, 7u,
@@ -130,7 +130,7 @@ int main(void)
         EMULATOR_SESSION_MACHINE_PAUSED));
     lib_test_assert(emulator_session_dispatch_input(queue, &event.value.kvm,
         EMULATOR_SESSION_MACHINE_PAUSED, deliver_input, LIB_NULL));
-    raw_mouse.type = KVM_EVENT_MOUSE;
+    raw_mouse.type = KVM_TYPES_EVENT_MOUSE;
     raw_mouse.origin = raw_key.origin;
     raw_mouse.data.mouse.buttons = 0u;
     lib_test_assert(emulator_session_queue_push_kvm_for_run(queue, &raw_mouse, 7u));
@@ -144,7 +144,7 @@ int main(void)
     /* Paused still admits a current-run registered hotkey for product
        handling. A stale run remains rejected. Guest-producing hotkeys are
        consumed at the control/guest boundary while paused. */
-    hotkey.type = KVM_EVENT_HOTKEY;
+    hotkey.type = KVM_TYPES_EVENT_HOTKEY;
     hotkey.origin = raw_key.origin;
     lib_memory_copy(hotkey.data.hotkey.identifier, "pause-toggle",
         sizeof("pause-toggle"));

@@ -29,11 +29,11 @@ typedef struct completions {
 
 static softpc_machine *observed_product;
 static HANDLE program_completed;
-static lib_status (*copy_product_frame)(void *, kvm_window_frame_storage *, lib_bool *);
+static lib_status (*copy_product_frame)(void *, kvm_types_window_frame_storage *, lib_bool *);
 
 /* Observe a disposable program's result on the executor, never race a host
  * RAM read against execution. This barrier proves changed CS:EIP was used. */
-static lib_status observe_program(void *context, kvm_window_frame_storage *frame,
+static lib_status observe_program(void *context, kvm_types_window_frame_storage *frame,
     lib_bool *produced)
 {
     lib_u32 marker = 0u;
@@ -953,7 +953,7 @@ int main(void)
     softpc_machine *product = NULL;
     vm_driver *adapter = NULL;
     emulator_machine_driver driver = { 0 };
-    kvm_publisher publisher;
+    kvm_base_publisher publisher;
     emulator_machine *machine = NULL;
     ibmpc_product_context commands = { 0 };
     ibmpc_product_extensions extensions = { 0 };
@@ -974,8 +974,8 @@ int main(void)
     assert(program_completed != NULL);
     copy_product_frame = driver.copy_frame;
     driver.copy_frame = observe_program;
-    assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
-    assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher),
+    assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher),
         &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, note_state, &events);
     assert(softpc_product_configure_extensions(LIB_NULL,
@@ -1162,7 +1162,7 @@ int main(void)
         EMULATOR_SESSION_MACHINE_STOPPED, &result);
     ibmpc_product_dispose(&commands);
     emulator_machine_destroy(machine);
-    kvm_publisher_dispose(&publisher);
+    kvm_base_publisher_dispose(&publisher);
     vm_driver_destroy(adapter);
     softpc_machine_destroy(product);
     check_vm_owner(path);

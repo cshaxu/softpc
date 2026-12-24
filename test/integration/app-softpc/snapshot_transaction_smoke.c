@@ -150,7 +150,7 @@ static void snapshot_media_bytes(media_step step)
 
 static lib_bool snapshot_has_pixels(softpc_machine_fixture *fixture, lib_u32 colour)
 {
-    kvm_window_frame_storage *frame = lib_allocate_zero(1, sizeof(*frame));
+    kvm_types_window_frame_storage *frame = lib_allocate_zero(1, sizeof(*frame));
     lib_bool found = LIB_FALSE;
     if (frame == NULL) return LIB_FALSE;
     if (softpc_test_copy_current_frame(fixture, frame) && frame->frame.graphics) {
@@ -159,7 +159,7 @@ static lib_bool snapshot_has_pixels(softpc_machine_fixture *fixture, lib_u32 col
         for (i = 0; i < frame->data.graphics->height * frame->data.graphics->stride; ++i)
             if (frame->data.graphics->pixels[i] != colour) { found = LIB_FALSE; break; }
     }
-    kvm_window_frame_release(frame); lib_release(frame);
+    kvm_base_window_frame_release(frame); lib_release(frame);
     return found;
 }
 
@@ -293,10 +293,10 @@ static int snapshot_run_transaction(void)
         LIB_STATUS_OK);
     assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     {
-        kvm_window_frame_storage frame = {0};
+        kvm_types_window_frame_storage frame = {0};
         assert(softpc_test_copy_current_frame(&fixture, &frame));
         assert(frame.frame.text != LIB_NULL || frame.frame.graphics != LIB_NULL);
-        kvm_window_frame_release(&frame);
+        kvm_base_window_frame_release(&frame);
     }
     assert(emulator_machine_resume(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
@@ -399,8 +399,8 @@ static int snapshot_run_load(const char *startup_media_path, const char *snapsho
     assert(emulator_machine_resume(machine));
     assert(softpc_test_wait_state(machine, EMULATOR_MACHINE_RUNNING, 5000u, 10u));
     {
-        kvm_input_event event = { 0 };
-        event.type = KVM_EVENT_KEY;
+        kvm_types_input_event event = { 0 };
+        event.type = KVM_TYPES_EVENT_KEY;
         event.data.key.key = LIB_KEY_ENTER;
         event.data.key.scan_code = 0x1c;
         event.data.key.pressed = 1;

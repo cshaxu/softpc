@@ -53,8 +53,8 @@ int main(void)
     lib_test_assert(lib_storage_medium_read_at(medium, 11, length - 11, actual + 11) == LIB_STATUS_OK);
     lib_test_assert(reads == 2 && !lib_memory_compare(actual + 11, expected + 11, length - 11));
     lib_test_assert(actual[10] == 0);
-    lib_u8 digest[BASE_SHA256_BYTES], reference[BASE_SHA256_BYTES];
-    base_sha256 *hash;
+    lib_u8 digest[LIB_BASE_SHA256_BYTES], reference[LIB_BASE_SHA256_BYTES];
+    lib_base_sha256 *hash;
     reads = 0;
     lib_test_assert(lib_storage_medium_base_sha256(medium, changed, LIB_NULL,
         digest) == LIB_STATUS_NO_MEMORY);
@@ -65,9 +65,9 @@ int main(void)
         digest) == LIB_STATUS_OK);
     lib_test_assert(reads == 2 && pages == 2);
     for (lib_size i = 0; i < length; ++i) expected[i] = (lib_u8)(i / page + i);
-    lib_test_assert(base_sha256_create(&hash) == LIB_STATUS_OK);
-    lib_test_assert(base_sha256_update(hash, expected, length) == LIB_STATUS_OK);
-    lib_test_assert(base_sha256_finish(hash, reference) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sha256_create(&hash) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sha256_update(hash, expected, length) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sha256_finish(hash, reference) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(digest, reference, sizeof(digest)));
     /* Partial edges keep their old bytes. Complete pages and the short
        last page have no dependency on the old contents. */

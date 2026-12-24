@@ -364,7 +364,7 @@ control (P pause/resume), and system keys (D Ctrl+Alt+Del, T Alt+Tab).
 SoftPC creates either component with a copied table of registered host-hotkey
 chords and identifier strings. `kvm-base` provides only generic source-local
 matching. A matched chord is discarded as normal input and produces one copied
-`KVM_EVENT_HOTKEY(identifier)` event at SoftPC's queue entry; KVM Base does not interpret
+`KVM_TYPES_EVENT_HOTKEY(identifier)` event at SoftPC's queue entry; KVM Base does not interpret
 the identifier. Unmatched input is emitted as ordinary copied key/mouse
 events in keyboard order; mouse/close events do not wait behind keyboard prefixes. Matcher state is per component instance: keys
 are not merged across Window and VM Console. A record's modifier snapshot may
@@ -408,7 +408,7 @@ state and emits a source input reset, then begins filtering ordinary
 key/mouse output. The Session releases only guest keys it previously
 recorded from that source; withheld or consumed hotkey prefixes never become
 synthetic guest breaks. New frozen key transitions still pass through the
-source-local matcher, so a matched `KVM_EVENT_HOTKEY` reaches SoftPC, while ordinary
+source-local matcher, so a matched `KVM_TYPES_EVENT_HOTKEY` reaches SoftPC, while ordinary
 output is silently discarded and never buffered for resume.
 While paused, SoftPC
 accepts current-run hotkeys and monitor lines as product control input, but it
@@ -416,7 +416,7 @@ must consume guest-input-producing hotkeys before they can enter the VM input
 queue. Thus pause-toggle may request resume, while CAD/CAT cannot inject guest
 keys into a paused VM.
 
-Every user input produced by either KVM component is a copied `kvm_input_event`:
+Every user input produced by either KVM component is a copied `kvm_types_input_event`:
 ordinary key/mouse input and registered-hotkey input are variants of that
 one KVM event family. `kvm-base` provides its single construction path and each
 such value carries its originating Window or VM-Console component handle for

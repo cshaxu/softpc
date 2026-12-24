@@ -8,14 +8,14 @@
 static lib_u64 softpc_test_clock_milliseconds(void)
 {
     lib_u64 milliseconds = 0u;
-    lib_status status = base_clock_milliseconds(&milliseconds);
+    lib_status status = lib_base_clock_milliseconds(&milliseconds);
     lib_test_assert(status == LIB_STATUS_OK);
     return milliseconds;
 }
 
 static void softpc_test_sleep_milliseconds(lib_u32 milliseconds)
 {
-    base_sync_sleep_milliseconds(milliseconds);
+    lib_base_sync_sleep_milliseconds(milliseconds);
 }
 
 #endif

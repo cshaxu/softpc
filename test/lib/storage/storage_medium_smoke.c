@@ -142,13 +142,13 @@ static void overlay_index(const char *path)
     lib_storage_medium *medium = LIB_NULL;
     lib_u8 source[8201], actual[8201];
     for (lib_size i = 0; i < sizeof(source); ++i) source[i] = (lib_u8)(i * 17u + 3u);
-    lib_test_assert(medium_page_count((lib_size)-1) ==
+    lib_test_assert(lib_storage_medium_page_count((lib_size)-1) ==
         (lib_size)-1 / 4096u + 1u);
     /* Reject the huge index before allocating it; no multi-GiB test memory. */
     fail_allocation_at = allocation_attempts + 2u;
     lib_test_assert(lib_storage_medium_create_zero_overlay((lib_size)-1, &medium) == LIB_STATUS_NO_MEMORY);
     lib_test_assert(medium == LIB_NULL && live_allocations == 0u);
-    lib_test_assert(last_allocation == medium_page_count((lib_size)-1) * sizeof(void *));
+    lib_test_assert(last_allocation == lib_storage_medium_page_count((lib_size)-1) * sizeof(void *));
     fail_allocation_at = 0u;
     lib_test_assert(lib_storage_medium_create_zero_overlay(0u, &medium) == LIB_STATUS_OK);
     lib_test_assert(medium->pages == LIB_NULL && live_allocations == 1u);

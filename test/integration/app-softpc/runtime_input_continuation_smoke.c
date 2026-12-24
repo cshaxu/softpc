@@ -25,9 +25,9 @@ static int runtime_input_wait_for_byte(softpc_machine *machine,
 static int runtime_input_enqueue_key(emulator_machine *runtime, lib_u16 scan,
     lib_u32 key, lib_u8 pressed)
 {
-    kvm_input_event event = { 0 };
+    kvm_types_input_event event = { 0 };
 
-    event.type = KVM_EVENT_KEY;
+    event.type = KVM_TYPES_EVENT_KEY;
     event.data.key.scan_code = scan;
     event.data.key.key = key;
     event.data.key.pressed = pressed;

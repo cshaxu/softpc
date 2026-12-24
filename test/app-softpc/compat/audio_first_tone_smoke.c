@@ -4,7 +4,7 @@
 
 #include <assert.h>
 
-static base_sync_event *first_submission;
+static lib_base_sync_event *first_submission;
 static unsigned enqueue_count;
 
 static lib_status fake_audio_create(const lib_audio_pcm_stream_options *options,
@@ -33,7 +33,7 @@ static lib_status fake_audio_enqueue(lib_audio_pcm_stream *stream,
     ++enqueue_count;
     if (enqueue_count == 1u) {
         *out_accepted = frame_count;
-        assert(base_sync_event_signal(first_submission) == LIB_STATUS_OK);
+        assert(lib_base_sync_event_signal(first_submission) == LIB_STATUS_OK);
         return LIB_STATUS_OK;
     }
     *out_accepted = 0u;
@@ -87,16 +87,16 @@ void fake_host_ppi_state(IU8 value) { (void)value; }
 
 int main(void)
 {
-    assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
+    assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET,
         &first_submission) == LIB_STATUS_OK);
     assert(softpc_platform_audio_start() == LIB_STATUS_OK);
     softpc_standalone_audio_set_tone(439u, INFINITE);
-    assert(base_sync_event_wait(first_submission, 1000u) ==
-        BASE_SYNC_WAIT_SIGNALED);
+    assert(lib_base_sync_event_wait(first_submission, 1000u) ==
+        LIB_BASE_SYNC_WAIT_SIGNALED);
     assert(softpc_platform_audio_shutdown() == LIB_STATUS_OK);
     /* An idle worker must join using task cancellation alone. */
     assert(softpc_platform_audio_start() == LIB_STATUS_OK);
     assert(softpc_platform_audio_shutdown() == LIB_STATUS_OK);
-    base_sync_event_destroy(first_submission);
+    lib_base_sync_event_destroy(first_submission);
     return 0;
 }

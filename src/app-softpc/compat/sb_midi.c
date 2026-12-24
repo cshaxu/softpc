@@ -11,7 +11,7 @@ void softpc_sb_midi_report_oversize(void)
 
 /* The guard protects publication/destruction against cancellation only.
  * Host waits run outside it. Guest state remains with nt_sbmid.c. */
-static base_sync_mutex *softpc_sb_midi_guard;
+static lib_base_sync_mutex *softpc_sb_midi_guard;
 static lib_audio_midi_output *softpc_sb_midi_output;
 static lib_status softpc_sb_midi_cancel_failure;
 static struct {
@@ -22,7 +22,7 @@ static struct {
 lib_status softpc_sb_midi_prepare(void)
 {
     if (softpc_sb_midi_guard != LIB_NULL) return LIB_STATUS_OK;
-    return base_sync_mutex_create(&softpc_sb_midi_guard);
+    return lib_base_sync_mutex_create(&softpc_sb_midi_guard);
 }
 
 /* The last successful gain identifies our setting. A newer external
@@ -66,10 +66,10 @@ lib_status softpc_sb_midi_open(lib_u16 gain)
         return LIB_STATUS_INVALID_STATE;
     status = lib_audio_midi_output_create(&output);
     if (status != LIB_STATUS_OK) return status;
-    base_sync_mutex_lock(softpc_sb_midi_guard);
+    lib_base_sync_mutex_lock(softpc_sb_midi_guard);
     softpc_sb_midi_output = output;
     softpc_sb_midi_cancel_failure = LIB_STATUS_OK;
-    base_sync_mutex_unlock(softpc_sb_midi_guard);
+    lib_base_sync_mutex_unlock(softpc_sb_midi_guard);
     volume.saved = volume.changed = LIB_FALSE;
     status = observe_volume();
     if (status == LIB_STATUS_OK || status == LIB_STATUS_UNSUPPORTED)
@@ -87,12 +87,12 @@ lib_status softpc_sb_midi_cancel(void)
     lib_status status = LIB_STATUS_OK;
     /* The owner must quiesce cancellation before disposing the guard. */
     if (softpc_sb_midi_guard == LIB_NULL) return LIB_STATUS_OK;
-    base_sync_mutex_lock(softpc_sb_midi_guard);
+    lib_base_sync_mutex_lock(softpc_sb_midi_guard);
     if (softpc_sb_midi_output != LIB_NULL)
         status = lib_audio_midi_output_cancel_wait(softpc_sb_midi_output);
     if (status != LIB_STATUS_OK && softpc_sb_midi_cancel_failure == LIB_STATUS_OK)
         softpc_sb_midi_cancel_failure = status;
-    base_sync_mutex_unlock(softpc_sb_midi_guard);
+    lib_base_sync_mutex_unlock(softpc_sb_midi_guard);
     return status;
 }
 
@@ -100,9 +100,9 @@ lib_status softpc_sb_midi_status(void)
 {
     lib_status status;
     if (softpc_sb_midi_guard == LIB_NULL) return LIB_STATUS_OK;
-    base_sync_mutex_lock(softpc_sb_midi_guard);
+    lib_base_sync_mutex_lock(softpc_sb_midi_guard);
     status = softpc_sb_midi_cancel_failure;
-    base_sync_mutex_unlock(softpc_sb_midi_guard);
+    lib_base_sync_mutex_unlock(softpc_sb_midi_guard);
     return status;
 }
 
@@ -159,9 +159,9 @@ lib_status softpc_sb_midi_close(void)
                 volume.left, volume.right);
         if (volume_status == LIB_STATUS_UNSUPPORTED) volume_status = LIB_STATUS_OK;
     }
-    base_sync_mutex_lock(softpc_sb_midi_guard);
+    lib_base_sync_mutex_lock(softpc_sb_midi_guard);
     status = lib_audio_midi_output_destroy(&softpc_sb_midi_output);
-    base_sync_mutex_unlock(softpc_sb_midi_guard);
+    lib_base_sync_mutex_unlock(softpc_sb_midi_guard);
     if (status != LIB_STATUS_OK) return status;
     return reset_status != LIB_STATUS_OK ? reset_status : volume_status;
 }
@@ -170,7 +170,7 @@ lib_status softpc_sb_midi_dispose(void)
 {
     lib_status status = softpc_sb_midi_close();
     if (status != LIB_STATUS_OK) return status;
-    base_sync_mutex_destroy(softpc_sb_midi_guard);
+    lib_base_sync_mutex_destroy(softpc_sb_midi_guard);
     softpc_sb_midi_guard = LIB_NULL;
     softpc_sb_midi_cancel_failure = LIB_STATUS_OK;
     return LIB_STATUS_OK;

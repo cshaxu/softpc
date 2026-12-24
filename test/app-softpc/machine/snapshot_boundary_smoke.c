@@ -1,6 +1,6 @@
 #include <assert.h>
 
-#define base_clock_monotonic_counter snapshot_test_counter
+#define lib_base_clock_monotonic_counter snapshot_test_counter
 #define softpc_platform_set_clock_running snapshot_test_timer
 #include "machine/snapshot.c"
 

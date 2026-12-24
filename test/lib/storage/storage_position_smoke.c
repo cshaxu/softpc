@@ -24,9 +24,9 @@ static lib_status open_position(const char *path, lib_bool readwrite, lib_storag
     position = 0;
     return LIB_STATUS_OK;
 }
-#define storage_file_platform_open open_position
-#define storage_file_platform_seek seek_position
-#define storage_file_platform_tell tell_position
+#define lib_storage_file_platform_open open_position
+#define lib_storage_file_platform_seek seek_position
+#define lib_storage_file_platform_tell tell_position
 #include "lib/storage/file.c"
 
 int main(void)

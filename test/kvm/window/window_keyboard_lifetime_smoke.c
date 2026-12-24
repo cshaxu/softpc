@@ -13,12 +13,12 @@ static void adapter_lifetime(lib_u32 scan)
     lib_memory_set(&window, 0, sizeof(window));
     lib_memory_set(&context, 0, sizeof(context));
     capture w = {0};
-    kvm_component_options options = {0};
-    kvm_component_delivery callbacks = { .input_sink = capture_event, .failure_sink = no_failure };
+    kvm_base_component_options options = {0};
+    kvm_base_component_delivery callbacks = { .input_sink = capture_event, .failure_sink = no_failure };
     callbacks.input_context = &w;
-    lib_test_assert(kvm_component_initialize(&window.base, &options, &callbacks,
-        KVM_INPUT_WINDOW, no_join, no_dispose) == LIB_STATUS_OK);
-    lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
+    lib_test_assert(kvm_base_component_initialize(&window.base, &options, &callbacks,
+        KVM_TYPES_INPUT_WINDOW, no_join, no_dispose) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     context.component = &window;
     context.window = lib_test_keyboard_attach(&kvm_window_events, &context);
@@ -29,9 +29,9 @@ static void adapter_lifetime(lib_u32 scan)
     w.count = w.attempts = 0;
     /* Reset clears the ledger, but the next real break is still a record. */
     lib_test_keyboard_key(LIB_TRUE, 'A', scan, 0);
-    lib_test_assert(kvm_component_reset_input(&window.base));
+    lib_test_assert(kvm_base_component_reset_input(&window.base));
     lib_test_assert(w.count == 2);
-    lib_test_assert(w.events[1].type == KVM_EVENT_INPUT_RESET);
+    lib_test_assert(w.events[1].type == KVM_TYPES_EVENT_INPUT_RESET);
     lib_test_keyboard_key(LIB_FALSE, 'A', scan, 0);
     lib_test_assert(w.attempts == 3 && !w.events[2].data.key.pressed);
     w.count = w.attempts = 0;
@@ -57,7 +57,7 @@ static void adapter_lifetime(lib_u32 scan)
         lib_test_keyboard_text(unit, 0);
     }
     lib_test_assert(w.count == 1);
-    lib_test_assert(w.events[0].type == KVM_EVENT_KEY && w.events[0].data.key.scalar == 0x1f600);
+    lib_test_assert(w.events[0].type == KVM_TYPES_EVENT_KEY && w.events[0].data.key.scalar == 0x1f600);
     /* Preserve batch sizes through the Window. */
     w.count = w.attempts = 0;
     lib_test_keyboard_key(LIB_TRUE, 'A', 0x1e, 4);
@@ -91,7 +91,7 @@ static void adapter_lifetime(lib_u32 scan)
             lib_u32 total = 0;
             for (lib_u32 i = 0; i < w.count; ++i) {
                 const lib_key_event *key = &w.events[i].data.key;
-                lib_test_assert(w.events[i].type == KVM_EVENT_KEY && !key->key &&
+                lib_test_assert(w.events[i].type == KVM_TYPES_EVENT_KEY && !key->key &&
                     key->scalar == cases[n].scalar);
                 total += key->repeat_count ? key->repeat_count : 1u;
             }
@@ -120,7 +120,7 @@ static void adapter_lifetime(lib_u32 scan)
     lib_test_assert(window.base.stopping);
     lib_test_keyboard_key(LIB_TRUE, 'B', 0x30, 1);
     lib_test_assert(w.attempts == 2 && w.count == 1);
-    lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_destroy(&window.base) == LIB_STATUS_OK);
 }
 static void repeat_delivery_failure(void)
 {
@@ -129,12 +129,12 @@ static void repeat_delivery_failure(void)
     lib_memory_set(&window, 0, sizeof(window));
     lib_memory_set(&context, 0, sizeof(context));
     capture c = { .reject_at = 3 };
-    kvm_component_options options = {0};
-    kvm_component_delivery callbacks = { .input_sink = capture_event,
+    kvm_base_component_options options = {0};
+    kvm_base_component_delivery callbacks = { .input_sink = capture_event,
         .input_context = &c, .failure_sink = no_failure };
-    lib_test_assert(kvm_component_initialize(&window.base, &options, &callbacks,
-        KVM_INPUT_WINDOW, no_join, no_dispose) == LIB_STATUS_OK);
-    lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
+    lib_test_assert(kvm_base_component_initialize(&window.base, &options, &callbacks,
+        KVM_TYPES_INPUT_WINDOW, no_join, no_dispose) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     context.component = &window;
     context.window = lib_test_keyboard_attach(&kvm_window_events, &context);
@@ -143,7 +143,7 @@ static void repeat_delivery_failure(void)
     lib_test_assert(c.count == 2 && c.attempts == 3 && window.base.stopping);
     lib_test_keyboard_key(LIB_TRUE, 'B', 0x30, 1);
     lib_test_assert(c.attempts == 3);
-    lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_destroy(&window.base) == LIB_STATUS_OK);
 }
 
 int main(void)

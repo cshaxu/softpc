@@ -4,7 +4,7 @@
 
 static unsigned digest_count;
 static lib_status counted_digest(const lib_storage_medium *medium,
-    lib_storage_changed_page visit, void *context, lib_u8 out_digest[BASE_SHA256_BYTES])
+    lib_storage_changed_page visit, void *context, lib_u8 out_digest[LIB_BASE_SHA256_BYTES])
 {
     ++digest_count;
     return lib_storage_medium_base_sha256(medium, visit, context, out_digest);
@@ -107,19 +107,19 @@ static void check_base_tail(const char *path)
 {
     lib_storage_medium *medium = NULL;
     media_slot slot = {0};
-    base_sha256 *hash;
-    assert(base_sha256_create(&hash) == LIB_STATUS_OK);
+    lib_base_sha256 *hash;
+    assert(lib_base_sha256_create(&hash) == LIB_STATUS_OK);
     lib_u8 bytes[512];
     FILE *file = fopen(path, "wb");
     assert(file != NULL);
     for (unsigned i = 0; i < 129u; ++i) {
         lib_memory_set(bytes, i, sizeof(bytes));
         assert(fwrite(bytes, 1, sizeof(bytes), file) == sizeof(bytes));
-        assert(base_sha256_update(hash, bytes, sizeof(bytes)) == LIB_STATUS_OK);
+        assert(lib_base_sha256_update(hash, bytes, sizeof(bytes)) == LIB_STATUS_OK);
     }
     assert(fclose(file) == 0);
     slot.size = 129u * sizeof(bytes);
-    assert(base_sha256_finish(hash, slot.digest) == LIB_STATUS_OK);
+    assert(lib_base_sha256_finish(hash, slot.digest) == LIB_STATUS_OK);
     assert(lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_READONLY, &medium) == LIB_STATUS_OK);
     assert(verify_base(&slot, medium) == LIB_STATUS_OK);
     assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
@@ -236,12 +236,12 @@ int main(void)
             0x60,0x15,0x7e,0x09,0x5c,0xda,0x68,0x45,0xb8,0x5e,0x97,0x7a,0x48,0x64,0x2a,0x4e,
             0x0e,0xe3,0x0a,0x4f,0xcb,0x3f,0x92,0x8f,0x12,0x7c,0x77,0xbc,0xdd,0xed,0x34,0xbe
         };
-        base_sha256 *hash;
-        assert(base_sha256_create(&hash) == LIB_STATUS_OK);
+        lib_base_sha256 *hash;
+        assert(lib_base_sha256_create(&hash) == LIB_STATUS_OK);
         lib_u8 digest[32];
         assert(stream.count==17654u);
-        assert(base_sha256_update(hash,stream.bytes,stream.count) == LIB_STATUS_OK);
-        assert(base_sha256_finish(hash,digest) == LIB_STATUS_OK);
+        assert(lib_base_sha256_update(hash,stream.bytes,stream.count) == LIB_STATUS_OK);
+        assert(lib_base_sha256_finish(hash,digest) == LIB_STATUS_OK);
         assert(lib_memory_compare(digest,expected,sizeof(digest))==0);
     }
     assert(softpc_media_archive_read(&decoded,read_bytes,&stream)==LIB_STATUS_OK);

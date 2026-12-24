@@ -8,7 +8,7 @@
 /* Execute this message adapter without owning desktop focus. */
 /* Modifiers are controlled, not read from the user's live keyboard. */
 static lib_u8 fixture_modifiers(void) { return 0u; }
-#define win32_window_modifiers_from_key_state fixture_modifiers
+#define lib_window_win32_modifiers_from_key_state fixture_modifiers
 static void *window_context;
 static lib_u32 translations;
 static lib_win32_bool LIB_WIN32_WINAPI translate_unmapped(const lib_win32_msg *message)
@@ -45,17 +45,17 @@ lib_window *lib_test_keyboard_attach(const lib_window_callbacks *callbacks, void
 
 void lib_test_keyboard_key(lib_bool down, lib_key key, lib_u16 scan, lib_u16 count)
 {
-    win32_window_proc((lib_win32_hwnd)1, down ? LIB_WIN32_WM_KEYDOWN : LIB_WIN32_WM_KEYUP,
+    lib_window_win32_proc((lib_win32_hwnd)1, down ? LIB_WIN32_WM_KEYDOWN : LIB_WIN32_WM_KEYUP,
         key, ((lib_win32_lparam)scan << 16) | count);
 }
 
 void lib_test_keyboard_text(lib_u16 unit, lib_u16 count)
-{ win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_CHAR, unit, count); }
+{ lib_window_win32_proc((lib_win32_hwnd)1, LIB_WIN32_WM_CHAR, unit, count); }
 
 void lib_test_keyboard_packet(void)
-{ win32_window_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, LIB_WIN32_KEY_PACKET, 0); }
+{ lib_window_win32_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, LIB_WIN32_KEY_PACKET, 0); }
 
 void lib_test_keyboard_unfocus(lib_bool deactivate)
-{ win32_window_proc((lib_win32_hwnd)1, deactivate ? LIB_WIN32_WM_ACTIVATEAPP : LIB_WIN32_WM_KILLFOCUS, 0, 0); }
+{ lib_window_win32_proc((lib_win32_hwnd)1, deactivate ? LIB_WIN32_WM_ACTIVATEAPP : LIB_WIN32_WM_KILLFOCUS, 0, 0); }
 
 lib_u32 lib_test_keyboard_translations(void) { return translations; }

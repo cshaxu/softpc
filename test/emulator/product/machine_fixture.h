@@ -6,22 +6,22 @@
 #include "lib/base/sync_interface.h"
 
 typedef struct machine_fake {
-    base_sync_event *stopped;
-    base_sync_event *state_stopped;
-    base_sync_event *reset_completed;
-    base_sync_event *wake;
-    base_sync_event *running;
-    base_sync_event *run_waiting;
-    base_sync_event *frame;
-    base_sync_event *input;
+    lib_base_sync_event *stopped;
+    lib_base_sync_event *state_stopped;
+    lib_base_sync_event *reset_completed;
+    lib_base_sync_event *wake;
+    lib_base_sync_event *running;
+    lib_base_sync_event *run_waiting;
+    lib_base_sync_event *frame;
+    lib_base_sync_event *input;
     emulator_machine_executor_callback callback;
     void *callback_context;
     lib_atomic_i32 resets;
     lib_atomic_i32 runs;
     lib_atomic_i32 inputs;
     lib_atomic_i32 debug_calls;
-    base_sync_event *callback_entered;
-    base_sync_event *callback_release;
+    lib_base_sync_event *callback_entered;
+    lib_base_sync_event *callback_release;
     lib_atomic_i32 notifications;
     emulator_machine_debug_execute debug;
     void *debug_context;

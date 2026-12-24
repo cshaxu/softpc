@@ -12,8 +12,8 @@ typedef struct test_display_probe {
 } test_display_probe;
 extern test_display_probe display_probe;
 
-lib_status test_display_create_mutex(base_sync_mutex **out);
-void test_display_destroy_mutex(base_sync_mutex *mutex);
+lib_status test_display_create_mutex(lib_base_sync_mutex **out);
+void test_display_destroy_mutex(lib_base_sync_mutex *mutex);
 void test_display_prepare(lib_i16 columns, lib_i16 rows, lib_i32 scrolled);
 void test_display_origin(lib_console_backend *backend);
 void test_display_repair(lib_console_backend *backend, const lib_console_text_frame *frame,

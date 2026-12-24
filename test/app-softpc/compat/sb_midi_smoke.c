@@ -2,9 +2,9 @@
 #include "lib/base/sync_interface.h"
 #include "compat/sb_midi_interface.h"
 
-struct base_sync_mutex { lib_bool held; };
+struct lib_base_sync_mutex { lib_bool held; };
 struct lib_audio_midi_output { lib_u32 token; };
-static base_sync_mutex guard;
+static lib_base_sync_mutex guard;
 static lib_audio_midi_output output;
 static lib_status create_status, volume_status, reset_status, destroy_status;
 static lib_status send_status, wait_status, cancel_status;
@@ -13,13 +13,13 @@ static lib_u32 creates, destroys, resets, shorts, longs, waits, cancels, sets;
 static lib_bool exit_requested, inject_cancel, stale_cancel;
 
 int softpc_ccpu_lifecycle_exit_requested(void) { return exit_requested; }
-lib_status base_sync_mutex_create(base_sync_mutex **value)
+lib_status lib_base_sync_mutex_create(lib_base_sync_mutex **value)
 { *value = &guard; return LIB_STATUS_OK; }
-void base_sync_mutex_destroy(base_sync_mutex *value)
+void lib_base_sync_mutex_destroy(lib_base_sync_mutex *value)
 { lib_test_assert(!value || (value == &guard && !guard.held)); }
-void base_sync_mutex_lock(base_sync_mutex *value)
+void lib_base_sync_mutex_lock(lib_base_sync_mutex *value)
 { lib_test_assert(value == &guard && !guard.held); guard.held = LIB_TRUE; }
-void base_sync_mutex_unlock(base_sync_mutex *value)
+void lib_base_sync_mutex_unlock(lib_base_sync_mutex *value)
 { lib_test_assert(value == &guard && guard.held); guard.held = LIB_FALSE; }
 lib_status lib_audio_midi_output_create(lib_audio_midi_output **value)
 { ++creates; *value = create_status == LIB_STATUS_OK ? &output : LIB_NULL; return create_status; }

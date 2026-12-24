@@ -441,9 +441,9 @@ input has no Session ledger and remains running-only.
 
 SoftPC passes copied `{chord, identifier}` registrations to each KVM component.
 The components may generically recognize and suppress a registered chord, but
-only enqueue `KVM_EVENT_HOTKEY` with its identifier. They never execute an x86 callback or
+only enqueue `KVM_TYPES_EVENT_HOTKEY` with its identifier. They never execute an x86 callback or
 interpret pause, reset, guest CAD, or another identifier. Their ordinary input
-and matched-hotkey events are `kvm_input_event` variants, constructed through the
+and matched-hotkey events are `kvm_types_input_event` variants, constructed through the
 one `kvm-base` utility path and carrying their source component handle for
 lifetime tracing only. The cooked monitor instead produces handle-free
 `monitor_input_event` values. Both families enter SoftPC's one input FIFO as

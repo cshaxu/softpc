@@ -76,11 +76,11 @@ static lib_u32 raw_registrations, raw_removals;
 static lib_i32 raw_register_ok=1, raw_query_ok=1, raw_remove_ok=1;
 static lib_win32_uint raw_size=sizeof(lib_win32_raw_input);
 static lib_bool registration_locked;
-static base_sync_event *registration_entered, *registration_continue, *registration_attempt;
+static lib_base_sync_event *registration_entered, *registration_continue, *registration_attempt;
 static void registration_lock(lib_win32_srwlock *lock)
 {
     if (registration_attempt != LIB_NULL)
-        lib_test_assert(base_sync_event_signal(registration_attempt) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_signal(registration_attempt) == LIB_STATUS_OK);
     lib_win32_acquire_srwlock_exclusive(lock);
     registration_locked = LIB_TRUE;
 }
@@ -112,8 +112,8 @@ static lib_win32_bool LIB_WIN32_WINAPI register_raw(const lib_win32_raw_input_de
         lib_test_assert(d->dwFlags==0 && d->hwndTarget==(lib_win32_hwnd)1); ++raw_registrations;
         if (!raw_register_ok) return LIB_WIN32_FALSE;
         if (registration_entered != LIB_NULL) {
-            lib_test_assert(base_sync_event_signal(registration_entered) == LIB_STATUS_OK);
-            lib_test_assert(base_sync_event_wait(registration_continue, 5000u) == BASE_SYNC_WAIT_SIGNALED);
+            lib_test_assert(lib_base_sync_event_signal(registration_entered) == LIB_STATUS_OK);
+            lib_test_assert(lib_base_sync_event_wait(registration_continue, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
         }
         raw_binding=*d;
     }
@@ -132,7 +132,7 @@ static lib_i32 LIB_WIN32_WINAPI metrics(lib_i32 index)
         index==LIB_WIN32_SM_CXVIRTUALSCREEN || index==LIB_WIN32_SM_CYVIRTUALSCREEN);
     return index==LIB_WIN32_SM_CXSCREEN || index==LIB_WIN32_SM_CXVIRTUALSCREEN ? host.desktop.x : host.desktop.y;
 }
-static lib_win32_bool LIB_WIN32_WINAPI get_clip(lib_win32_rect *r) { if(clip_query_fails) return LIB_WIN32_FALSE; lib_win32_rect_store(r, &host.clipped); return LIB_WIN32_TRUE; }
+static lib_win32_bool LIB_WIN32_WINAPI get_clip(lib_win32_rect *r) { if(clip_query_fails) return LIB_WIN32_FALSE; lib_window_win32_rect_store(r, &host.clipped); return LIB_WIN32_TRUE; }
 
 static lib_i32 focus_ok=1, capture_ok=1;
 static lib_bool lose_focus_on_capture, replace_capture;
@@ -187,7 +187,7 @@ static lib_win32_bool LIB_WIN32_WINAPI delete_cursor(lib_win32_hcursor c) { lib_
 static lib_win32_dword LIB_WIN32_WINAPI clock_tick(void) { return host.ticks; }
 
 static lib_win32_bool LIB_WIN32_WINAPI invalidate(lib_win32_hwnd w,const lib_win32_rect *r,lib_win32_bool erase)
-{ (void)w;lib_test_assert(!erase);++host.invalidations;host.previous_invalidated=host.invalidated;if(r)host.invalidated = lib_win32_rect_value(r);else ++host.full_invalidations;return LIB_WIN32_TRUE; }
+{ (void)w;lib_test_assert(!erase);++host.invalidations;host.previous_invalidated=host.invalidated;if(r)host.invalidated = lib_window_win32_rect_value(r);else ++host.full_invalidations;return LIB_WIN32_TRUE; }
 static void *context;
 static void notify_loss(void);
 static lib_bool contend_on_callback;
@@ -212,7 +212,7 @@ static lib_win32_bool LIB_WIN32_WINAPI clip(const lib_win32_rect *r)
 {
     ++host.clips;
     if (r) {
-        host.clipped = lib_win32_rect_value(r);
+        host.clipped = lib_window_win32_rect_value(r);
         if (host.clip_to_desktop) {
             if (host.clipped.left < 0) host.clipped.left=0;
             if (host.clipped.top < 0) host.clipped.top=0;
@@ -223,7 +223,7 @@ static lib_win32_bool LIB_WIN32_WINAPI clip(const lib_win32_rect *r)
     return r ? host.clip_ok : LIB_WIN32_TRUE;
 }
 static lib_win32_bool LIB_WIN32_WINAPI get_client(lib_win32_hwnd w, lib_win32_rect *r)
-{ (void)w; if (!host.client_ok) return LIB_WIN32_FALSE; lib_win32_rect_store(r, &host.client); return LIB_WIN32_TRUE; }
+{ (void)w; if (!host.client_ok) return LIB_WIN32_FALSE; lib_window_win32_rect_store(r, &host.client); return LIB_WIN32_TRUE; }
 static lib_win32_bool LIB_WIN32_WINAPI to_screen(lib_win32_hwnd w, lib_win32_point *p)
 { (void)w; p->x+=host.origin.x; p->y+=host.origin.y; return LIB_WIN32_TRUE; }
 static lib_win32_hcursor selected_cursor;
@@ -243,13 +243,13 @@ static lib_win32_bool LIB_WIN32_WINAPI save_placement(lib_win32_hwnd w, lib_win3
 {
     (void)w;
     lib_test_assert(placement->length == sizeof(*placement));
-    lib_win32_rect_store(&placement->rcNormalPosition, &host.client);
+    lib_window_win32_rect_store(&placement->rcNormalPosition, &host.client);
     return LIB_WIN32_TRUE;
 }
 static lib_win32_bool LIB_WIN32_WINAPI restore_placement(lib_win32_hwnd w, const lib_win32_window_placement *placement)
 {
     (void)w;
-    host.client = lib_win32_rect_value(&placement->rcNormalPosition);
+    host.client = lib_window_win32_rect_value(&placement->rcNormalPosition);
     return LIB_WIN32_TRUE;
 }
 
@@ -419,32 +419,32 @@ static lib_win32_bool LIB_WIN32_WINAPI capture_title(lib_win32_hwnd w,lib_win32_
 #include "lib/window/win32/component.c"
 #undef lib_allocate_zero
 
-static void notify_loss(void) { win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_CAPTURECHANGED,0,0); }
+static void notify_loss(void) { lib_window_win32_proc((lib_win32_hwnd)1,LIB_WIN32_WM_CAPTURECHANGED,0,0); }
 
 void lib_test_probe_resize(void)
 {
-    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_SIZE,0,0);
+    lib_window_win32_proc((lib_win32_hwnd)1,LIB_WIN32_WM_SIZE,0,0);
     if (host.notify_during_size) {
         host.notify_during_size = LIB_FALSE;
         lib_test_assert(((lib_window *)context)->consuming);
-        win32_window_proc((lib_win32_hwnd)1,WIN32_WINDOW_WAKE,0,0);
+        lib_window_win32_proc((lib_win32_hwnd)1,LIB_WINDOW_WIN32_WAKE,0,0);
     }
 }
 void lib_test_probe_user_resize(void)
 {
     lib_win32_rect outer = {0,0,host.client.right+16,host.client.bottom+39};
-    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_ENTERSIZEMOVE,0,0);
-    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_SIZING,LIB_WIN32_WMSZ_BOTTOMRIGHT,(lib_win32_lparam)&outer);
+    lib_window_win32_proc((lib_win32_hwnd)1,LIB_WIN32_WM_ENTERSIZEMOVE,0,0);
+    lib_window_win32_proc((lib_win32_hwnd)1,LIB_WIN32_WM_SIZING,LIB_WIN32_WMSZ_BOTTOMRIGHT,(lib_win32_lparam)&outer);
     lib_test_probe_resize();
-    win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_EXITSIZEMOVE,0,0);
+    lib_window_win32_proc((lib_win32_hwnd)1,LIB_WIN32_WM_EXITSIZEMOVE,0,0);
 }
 static void check_callback_contention(void)
 {
     if (contend_on_callback) {
-        lib_win32_mouse competitor = {0};
+        lib_window_win32_mouse competitor = {0};
         lib_u32 before = host.clips;
         lib_test_assert(!registration_locked);
-        lib_test_assert(lib_win32_mouse_capture(&competitor, (lib_win32_hwnd)2) == LIB_STATUS_INVALID_STATE);
+        lib_test_assert(lib_window_win32_mouse_capture(&competitor, (lib_win32_hwnd)2) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(!competitor.captured && host.clips == before && raw_binding.hwndTarget == (lib_win32_hwnd)1);
     }
 }
@@ -453,64 +453,64 @@ typedef struct binding_attempt {
     lib_status result;
 } binding_attempt;
 
-static void try_binding(void *p, const base_sync_task *task)
+static void try_binding(void *p, const lib_base_sync_task *task)
 {
     binding_attempt *attempt = p;
     (void)task;
-    attempt->result = mouse_bind(attempt->window, LIB_TRUE);
+    attempt->result = lib_window_win32_mouse_bind(attempt->window, LIB_TRUE);
 }
 
 static void check_competing_bindings(void)
 {
-    base_sync_task *first = LIB_NULL, *second = LIB_NULL;
+    lib_base_sync_task *first = LIB_NULL, *second = LIB_NULL;
     binding_attempt a = {(lib_win32_hwnd)1, LIB_STATUS_IO_ERROR};
     binding_attempt b = {(lib_win32_hwnd)2, LIB_STATUS_IO_ERROR};
     lib_u32 registrations = raw_registrations;
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &registration_entered) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &registration_continue) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_create(try_binding, &a, &first) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_wait(registration_entered, 5000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &registration_entered) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &registration_continue) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_create(try_binding, &a, &first) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_wait(registration_entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     /* First query saw empty; keep its update pending while the second enters. */
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &registration_attempt) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_create(try_binding, &b, &second) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_wait(registration_attempt, 5000u) == BASE_SYNC_WAIT_SIGNALED);
-    lib_test_assert(base_sync_event_signal(registration_continue) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_destroy(first) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_destroy(second) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &registration_attempt) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_create(try_binding, &b, &second) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_wait(registration_attempt, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_signal(registration_continue) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_destroy(first) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_destroy(second) == LIB_STATUS_OK);
     lib_test_assert(a.result == LIB_STATUS_OK && b.result == LIB_STATUS_INVALID_STATE);
     lib_test_assert(raw_registrations == registrations + 1u && raw_binding.hwndTarget == a.window);
-    lib_test_assert(mouse_bind(b.window, LIB_FALSE) == LIB_STATUS_OK && raw_binding.hwndTarget == a.window);
-    lib_test_assert(mouse_bind(a.window, LIB_FALSE) == LIB_STATUS_OK && raw_binding.usUsage == 0u);
-    base_sync_event_destroy(registration_entered);
-    base_sync_event_destroy(registration_continue);
-    base_sync_event_destroy(registration_attempt);
+    lib_test_assert(lib_window_win32_mouse_bind(b.window, LIB_FALSE) == LIB_STATUS_OK && raw_binding.hwndTarget == a.window);
+    lib_test_assert(lib_window_win32_mouse_bind(a.window, LIB_FALSE) == LIB_STATUS_OK && raw_binding.usUsage == 0u);
+    lib_base_sync_event_destroy(registration_entered);
+    lib_base_sync_event_destroy(registration_continue);
+    lib_base_sync_event_destroy(registration_attempt);
     registration_entered = registration_continue = registration_attempt = LIB_NULL;
 }
 
 static lib_win32_dword LIB_WIN32_WINAPI idle_worker(void *opaque)
 {
-    win32_window_state *state = opaque;
+    lib_window_win32_state *state = opaque;
     wait_idle_stop(state->stop);
     return 0;
 }
 
 void lib_test_probe_cleanup(void)
 {
-    static lib_win32_surface surface;
-    lib_test_assert(!win32_window_ensure_surface((lib_win32_hwnd)1,&surface,8,8));
+    static lib_window_win32_surface surface;
+    lib_test_assert(!lib_window_win32_ensure_surface((lib_win32_hwnd)1,&surface,8,8));
     lib_test_assert(!surface.width && !surface.height && !surface.dc && !surface.pixels);
     lib_test_assert(selections==1 && deleted_bitmaps==1 && deleted_dcs==1);
     selection_ok=1;
-    lib_test_assert(win32_window_ensure_surface((lib_win32_hwnd)1,&surface,8,8));
+    lib_test_assert(lib_window_win32_ensure_surface((lib_win32_hwnd)1,&surface,8,8));
     lib_test_assert(surface.width==8 && selections==2);
-    win32_window_destroy_surface(&surface);
+    lib_window_win32_destroy_surface(&surface);
     lib_test_assert(selections==2 && deleted_bitmaps==2 && deleted_dcs==2);
     for (cleanup_fault = 1u; cleanup_fault <= 3u; ++cleanup_fault) {
         lib_window failed = { .surface.dc = (lib_win32_hdc)2,
             .surface.bitmap = (lib_win32_hbitmap)3, .surface.previous_bitmap = (lib_win32_hgdiobj)4,
             .transparent_cursor = (lib_win32_hcursor)5 };
         lib_u32 bitmaps = deleted_bitmaps, dcs = deleted_dcs;
-        lib_test_assert(win32_window_destroy(&failed) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(lib_window_win32_destroy(&failed) == LIB_STATUS_IO_ERROR);
         lib_test_assert(deleted_dcs == dcs+1u && deleted_cursors == cleanup_fault);
         lib_test_assert(deleted_bitmaps == bitmaps+(cleanup_fault!=1u));
         lib_test_assert((failed.surface.dc != LIB_NULL) == (cleanup_fault==1u));
@@ -568,7 +568,7 @@ void lib_test_probe_reenter(lib_bool enable)
 { shrink_on_resize = enable ? &native.surface.width : LIB_NULL; }
 lib_bool lib_test_probe_valid(void) { return native.surface.valid; }
 void lib_test_probe_invalidate(void) { native.surface.valid = LIB_FALSE; }
-lib_bool lib_test_probe_paint(void) { return win32_window_paint(&native, (lib_win32_hdc)1); }
+lib_bool lib_test_probe_paint(void) { return lib_window_win32_paint(&native, (lib_win32_hdc)1); }
 lib_bool lib_test_probe_consuming(void) { return native.consuming; }
 lib_bool lib_test_probe_no_border(void)
 { return (fullscreen_style & LIB_WIN32_WS_OVERLAPPEDWINDOW) == 0; }
@@ -588,7 +588,7 @@ lib_bool lib_test_probe_bound(void)
     lib_test_assert(raw_registrations && raw_binding.hwndTarget == native.window);
     return LIB_TRUE;
 }
-lib_bool lib_test_probe_refresh(void) { return lib_win32_mouse_refresh_bounds(&native.mouse); }
+lib_bool lib_test_probe_refresh(void) { return lib_window_win32_mouse_refresh_bounds(&native.mouse); }
 void lib_test_probe_limits(void)
 {
     lib_win32_hwnd w = native.window;
@@ -596,7 +596,7 @@ void lib_test_probe_limits(void)
     limits.ptMinTrackSize=(lib_win32_point){100,100};
     limits.ptMaxTrackSize=(lib_win32_point){600,500};
     limits.ptMaxSize=(lib_win32_point){600,500};
-    win32_window_proc(w,LIB_WIN32_WM_GETMINMAXINFO,0,(lib_win32_lparam)&limits);
+    lib_window_win32_proc(w,LIB_WIN32_WM_GETMINMAXINFO,0,(lib_win32_lparam)&limits);
     lib_test_assert(limits.ptMaxTrackSize.x==LIB_INT32_MAX &&
         limits.ptMaxTrackSize.y==LIB_INT32_MAX);
     lib_test_assert(limits.ptMinTrackSize.x==100 && limits.ptMaxSize.x==600);
@@ -608,10 +608,10 @@ lib_bool lib_test_probe_size(lib_u32 edge, lib_window_rect *bounds)
         LIB_WIN32_WMSZ_TOPLEFT, LIB_WIN32_WMSZ_TOPRIGHT, LIB_WIN32_WMSZ_BOTTOMLEFT, LIB_WIN32_WMSZ_BOTTOMRIGHT
     };
     lib_win32_rect r;
-    lib_win32_rect_store(&r, bounds);
+    lib_window_win32_rect_store(&r, bounds);
     lib_win32_wparam direction = edge <= LIB_WINDOW_EDGE_BOTTOMRIGHT ? directions[edge] : 9u;
-    lib_win32_lresult result = win32_window_proc(native.window, LIB_WIN32_WM_SIZING, direction, (lib_win32_lparam)&r);
-    *bounds = lib_win32_rect_value(&r);
+    lib_win32_lresult result = lib_window_win32_proc(native.window, LIB_WIN32_WM_SIZING, direction, (lib_win32_lparam)&r);
+    *bounds = lib_window_win32_rect_value(&r);
     return !!result;
 }
 void lib_test_probe_packet(lib_u32 device, lib_test_coordinates kind, lib_i32 x, lib_i32 y)
@@ -623,19 +623,19 @@ void lib_test_probe_packet(lib_u32 device, lib_test_coordinates kind, lib_i32 x,
     if (kind == LIB_TEST_DESKTOP) record.data.mouse.usFlags |= LIB_WIN32_MOUSE_VIRTUAL_DESKTOP;
     record.data.mouse.lLastX = x;
     record.data.mouse.lLastY = y;
-    win32_window_proc(native.window, LIB_WIN32_WM_INPUT, 0, (lib_win32_lparam)&record);
+    lib_window_win32_proc(native.window, LIB_WIN32_WM_INPUT, 0, (lib_win32_lparam)&record);
 }
-void lib_test_probe_legacy(void) { win32_window_proc(native.window, LIB_WIN32_WM_MOUSEMOVE, 0, lib_win32_make_lparam(32767,32767)); }
-void lib_test_probe_timer(void) { win32_window_proc(native.window, LIB_WIN32_WM_TIMER, WIN32_WINDOW_CURSOR_TIMER, 0); }
-void lib_test_probe_wake(void) { win32_window_proc(native.window, WIN32_WINDOW_WAKE, 0, 0); }
-void lib_test_probe_move(void) { win32_window_proc(native.window, LIB_WIN32_WM_MOVE, 0, 0); }
-void lib_test_probe_zoom(void) { win32_window_proc(native.window, LIB_WIN32_WM_NCLBUTTONDBLCLK, LIB_WIN32_HTCAPTION, 0); }
-void lib_test_probe_maximize(void) { win32_window_proc(native.window, LIB_WIN32_WM_SYSCOMMAND, LIB_WIN32_SC_MAXIMIZE, 0); }
-void lib_test_probe_drag(lib_bool start) { win32_window_proc(native.window, start ? LIB_WIN32_WM_ENTERSIZEMOVE : LIB_WIN32_WM_EXITSIZEMOVE, 0, 0); }
-void lib_test_probe_loss(void) { win32_window_proc(native.window, LIB_WIN32_WM_CAPTURECHANGED, 0, (lib_win32_lparam)owner); }
-void lib_test_probe_unfocus(lib_bool app) { win32_window_proc(native.window, app ? LIB_WIN32_WM_ACTIVATEAPP : LIB_WIN32_WM_KILLFOCUS, 0, 0); }
+void lib_test_probe_legacy(void) { lib_window_win32_proc(native.window, LIB_WIN32_WM_MOUSEMOVE, 0, lib_win32_make_lparam(32767,32767)); }
+void lib_test_probe_timer(void) { lib_window_win32_proc(native.window, LIB_WIN32_WM_TIMER, LIB_WINDOW_WIN32_CURSOR_TIMER, 0); }
+void lib_test_probe_wake(void) { lib_window_win32_proc(native.window, LIB_WINDOW_WIN32_WAKE, 0, 0); }
+void lib_test_probe_move(void) { lib_window_win32_proc(native.window, LIB_WIN32_WM_MOVE, 0, 0); }
+void lib_test_probe_zoom(void) { lib_window_win32_proc(native.window, LIB_WIN32_WM_NCLBUTTONDBLCLK, LIB_WIN32_HTCAPTION, 0); }
+void lib_test_probe_maximize(void) { lib_window_win32_proc(native.window, LIB_WIN32_WM_SYSCOMMAND, LIB_WIN32_SC_MAXIMIZE, 0); }
+void lib_test_probe_drag(lib_bool start) { lib_window_win32_proc(native.window, start ? LIB_WIN32_WM_ENTERSIZEMOVE : LIB_WIN32_WM_EXITSIZEMOVE, 0, 0); }
+void lib_test_probe_loss(void) { lib_window_win32_proc(native.window, LIB_WIN32_WM_CAPTURECHANGED, 0, (lib_win32_lparam)owner); }
+void lib_test_probe_unfocus(lib_bool app) { lib_window_win32_proc(native.window, app ? LIB_WIN32_WM_ACTIVATEAPP : LIB_WIN32_WM_KILLFOCUS, 0, 0); }
 void lib_test_probe_wheel(lib_bool horizontal, lib_i32 delta)
-{ win32_window_proc(native.window, horizontal ? LIB_WIN32_WM_MOUSEHWHEEL : LIB_WIN32_WM_MOUSEWHEEL, (lib_u32)delta << 16, 0); }
+{ lib_window_win32_proc(native.window, horizontal ? LIB_WIN32_WM_MOUSEHWHEEL : LIB_WIN32_WM_MOUSEWHEEL, (lib_u32)delta << 16, 0); }
 void lib_test_probe_button(lib_size i, lib_u32 action)
 {
     const lib_win32_uint buttons[][4] = {
@@ -645,13 +645,13 @@ void lib_test_probe_button(lib_size i, lib_u32 action)
         {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, LIB_WIN32_WM_XBUTTONDBLCLK, 1u << 16},
         {LIB_WIN32_WM_XBUTTONDOWN, LIB_WIN32_WM_XBUTTONUP, LIB_WIN32_WM_XBUTTONDBLCLK, 2u << 16}
     };
-    win32_window_proc(native.window, buttons[i][action], buttons[i][3], 0);
+    lib_window_win32_proc(native.window, buttons[i][action], buttons[i][3], 0);
 }
 void lib_test_probe_short_record(void)
 {
     lib_win32_raw_input record = {0};
     raw_size = sizeof(lib_win32_raw_input_header);
-    lib_test_assert(!lib_win32_mouse_move(&native.mouse, &native, (lib_win32_lparam)&record));
+    lib_test_assert(!lib_window_win32_mouse_move(&native.mouse, &native, (lib_win32_lparam)&record));
     raw_size = sizeof(lib_win32_raw_input);
 }
 void lib_test_probe_registration(void)
@@ -659,32 +659,32 @@ void lib_test_probe_registration(void)
     lib_window *c = &native;
     /* Registration failures/foreign consumers are never stolen or hidden. */
     raw_query_ok=0;
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_IO_ERROR && !c->mouse.captured);
+    lib_test_assert(lib_window_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_IO_ERROR && !c->mouse.captured);
     raw_query_ok=1;
     raw_binding=(lib_win32_raw_input_device){1,2,0,(lib_win32_hwnd)2};
     lib_u32 registrations_before=raw_registrations;
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_INVALID_STATE);
+    lib_test_assert(lib_window_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_INVALID_STATE);
     lib_test_assert(raw_binding.hwndTarget==(lib_win32_hwnd)2 && raw_registrations==registrations_before);
     raw_binding=(lib_win32_raw_input_device){0};
     raw_register_ok=0;
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_IO_ERROR && !c->mouse.captured);
+    lib_test_assert(lib_window_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_IO_ERROR && !c->mouse.captured);
     raw_register_ok=1;
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==0);
+    lib_test_assert(lib_window_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==0);
     raw_binding.hwndTarget=(lib_win32_hwnd)2;
     lib_u32 removals_before=raw_removals;
-    lib_test_assert(lib_win32_mouse_release(&c->mouse)==0);
+    lib_test_assert(lib_window_win32_mouse_release(&c->mouse)==0);
     lib_test_assert(raw_binding.hwndTarget==(lib_win32_hwnd)2 && raw_removals==removals_before);
     raw_binding=(lib_win32_raw_input_device){0};
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==0);
+    lib_test_assert(lib_window_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==0);
     raw_remove_ok=0;
-    lib_test_assert(lib_win32_mouse_release(&c->mouse)==LIB_STATUS_IO_ERROR && !c->mouse.captured);
+    lib_test_assert(lib_window_win32_mouse_release(&c->mouse)==LIB_STATUS_IO_ERROR && !c->mouse.captured);
     raw_remove_ok=1; raw_binding=(lib_win32_raw_input_device){0};
     /* Failed native activation must give back the reservation, without clipping. */
     for (lib_u32 i = 0u; i < 2u; ++i) {
         lib_u32 before_clips = host.clips;
         owner = focused = LIB_NULL;
         focus_ok = i != 0u; capture_ok = 0;
-        lib_test_assert(lib_win32_mouse_capture(&c->mouse, (lib_win32_hwnd)1) == LIB_STATUS_INVALID_STATE);
+        lib_test_assert(lib_window_win32_mouse_capture(&c->mouse, (lib_win32_hwnd)1) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(!c->mouse.captured && raw_binding.usUsage == 0u && host.clips == before_clips);
     }
     focus_ok = capture_ok = 1;
@@ -695,7 +695,7 @@ void lib_test_probe_registration(void)
         replace_capture = i == 1u;
         host.release_ok = i != 2u;
         raw_remove_ok = i != 3u;
-        lib_test_assert(lib_win32_mouse_capture(&c->mouse, (lib_win32_hwnd)1) ==
+        lib_test_assert(lib_window_win32_mouse_capture(&c->mouse, (lib_win32_hwnd)1) ==
             (i < 2u ? LIB_STATUS_INVALID_STATE : LIB_STATUS_IO_ERROR));
         lib_test_assert(!c->mouse.captured && host.clips == before_clips);
         lib_test_assert(host.releases == before_releases + (replace_capture ? 0u : 1u));
@@ -706,12 +706,12 @@ void lib_test_probe_registration(void)
     lose_focus_on_capture = replace_capture = LIB_FALSE;
     host.release_ok = raw_remove_ok = 1;
     clip_query_fails=LIB_TRUE;
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_window_win32_mouse_capture(&c->mouse,(lib_win32_hwnd)1)==LIB_STATUS_IO_ERROR);
     lib_test_assert(!c->mouse.captured && owner==LIB_NULL && raw_binding.usUsage==0u);
     clip_query_fails=LIB_FALSE;
     contend_on_callback = LIB_TRUE;
-    lib_test_assert(lib_win32_mouse_capture(&c->mouse, (lib_win32_hwnd)1) == LIB_STATUS_OK);
-    lib_test_assert(lib_win32_mouse_release(&c->mouse) == LIB_STATUS_OK);
+    lib_test_assert(lib_window_win32_mouse_capture(&c->mouse, (lib_win32_hwnd)1) == LIB_STATUS_OK);
+    lib_test_assert(lib_window_win32_mouse_release(&c->mouse) == LIB_STATUS_OK);
     contend_on_callback = LIB_FALSE;
     check_competing_bindings();
 }

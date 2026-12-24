@@ -58,16 +58,20 @@ const char *s = "\"/* // #include <compat/device.h>";
 #include /* device */ "compat/platform_interface.h"
 #include "softpc.new/host/inc/nt_graph.h"
 `);
+    write('src/lib/audio/pcm/win32/legal.c', 'void lib_audio_pcm_open(void);\nstatic void lib_audio_pcm_win32_run(void);');
+    reject('src/lib/audio/pcm/win32/bad.c', 'static void lib_audio_pcm_run(void);', /requires owner lib_audio_pcm_win32/);
+    reject('src/kvm/base/bad.h', 'typedef struct kvm_baseball_tag value;', /requires owner kvm_base/);
+    reject('src/emulator/session/bad.c', 'void emulator_presentation_create(void);', /requires owner emulator_session/);
     check();
     write('src/emulator/session/legal.h',
         'struct legal { kvm_session_options kvm; }; /* lib_bool full_screen; */');
     check();
     for (const field of ['lib_bool full_screen', 'lib_bool keep_mouse_capture_on_unfocus',
-        'kvm_session_selection display', 'kvm_window_content_policy content_policy'])
+        'kvm_types_session_selection display', 'kvm_types_window_content_policy content_policy'])
         reject('src/ibmpc-product/probe.h', 'struct ui { ' + field + '; };', /embed kvm_session_options/);
     reject('src/emulator/session/probe.c', 'emulator_session_bind_presentation(s, ui);', /Session must construct/);
     reject('src/app-softpc/product/probe.c', 'void *p = &lib_console_write_text_frame;', /uncontrolled frame writer/);
-    reject('test/integration/probe.c', 'kvm_frame_exchange_publish(e);', /uncontrolled frame writer/);
+    reject('test/integration/probe.c', 'kvm_base_frame_exchange_publish(e);', /uncontrolled frame writer/);
 
     for (const name of ['compat/platform_failure', 'compat/text_console_compat', 'softpc.new/base/ccpu386/probe']) {
         const path = 'test/app-softpc/' + name + '_smoke.c';

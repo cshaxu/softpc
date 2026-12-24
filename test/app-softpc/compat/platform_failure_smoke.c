@@ -13,7 +13,7 @@ static unsigned heartbeat_calls;
 static lib_status read_counter(lib_u64 *counter, lib_u64 *frequency)
 {
     if (fail_counter) return LIB_STATUS_IO_ERROR;
-    if (!controlled_clock) return base_clock_monotonic_counter(counter, frequency);
+    if (!controlled_clock) return lib_base_clock_monotonic_counter(counter, frequency);
     *counter = clock_microseconds;
     *frequency = 1000000u;
     return LIB_STATUS_OK;
@@ -91,7 +91,7 @@ static DWORD WINAPI wait_event(HANDLE event, DWORD timeout)
     assert(timeout == INFINITE);
     if (signal_on_wait) {
         signal_on_wait = 0;
-        base_sync_sleep_milliseconds(20u); /* Deliberate test-only idle duration. */
+        lib_base_sync_sleep_milliseconds(20u); /* Deliberate test-only idle duration. */
         assert(SetEvent(event)); /* Signal after the idle pending check. */
     }
     if (fail_wait) {
@@ -107,7 +107,7 @@ static void counted_rebaseline(void) { ++baselines; quick_tick_rebaseline(); }
 static void counted_calibration(void) { ++calibrations; quick_tick_recalibrate(); }
 #define quick_tick_rebaseline counted_rebaseline
 #define quick_tick_recalibrate counted_calibration
-#define base_clock_monotonic_counter read_counter
+#define lib_base_clock_monotonic_counter read_counter
 #define time_strobe counted_time_strobe
 #define CreateEventA create_event
 #define CreateTimerQueueTimer create_timer
@@ -121,7 +121,7 @@ static void counted_calibration(void) { ++calibrations; quick_tick_recalibrate()
 #include "compat/platform.c"
 #undef quick_tick_rebaseline
 #undef quick_tick_recalibrate
-#undef base_clock_monotonic_counter
+#undef lib_base_clock_monotonic_counter
 #undef time_strobe
 #undef SbSetRunning
 #undef time

@@ -108,7 +108,7 @@ int main(int argc, char **argv)
     b.reader = lib_win32_create_thread(LIB_NULL, 0u, exited_reader, LIB_NULL, 0u, LIB_NULL);
     lib_test_assert(b.reader && lib_win32_wait_for_single_object(b.reader, 5000u) == LIB_WIN32_WAIT_OBJECT_0);
     b.reader_status = LIB_STATUS_UNSUPPORTED;
-    lib_test_assert(lib_console_retire_reader(&b) == LIB_STATUS_UNSUPPORTED && !b.reader);
+    lib_test_assert(lib_console_win32_retire_reader(&b) == LIB_STATUS_UNSUPPORTED && !b.reader);
     lib_console_release(b.console);
     /* A post-join error reports failure but still completes safe cleanup. */
     fail_flush = LIB_TRUE;

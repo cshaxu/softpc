@@ -12,7 +12,7 @@ static lib_bool send_keys(emulator_machine *machine, const key_transition *keys,
 {
     for (lib_size i = 0; i < count; ++i) {
         lib_status status;
-        kvm_input_event event = { .type = KVM_EVENT_KEY };
+        kvm_types_input_event event = { .type = KVM_TYPES_EVENT_KEY };
         event.data.key.scan_code = keys[i].scan & 0xffu;
         event.data.key.key = keys[i].key;
         event.data.key.flags = (keys[i].scan & 0x0100u) ? LIB_KEY_FLAG_EXTENDED : 0u;
@@ -61,11 +61,11 @@ lib_bool ibmpc_product_hotkey_handle(emulator_machine *machine,
 
 static const ibmpc_product_hotkey ibmpc_product_hotkey_builtin[] = {
     {{"Ctrl+Alt+I", "switch Console / Window"},
-        {'I', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TOGGLE_INTERFACE, LIB_TRUE}},
+        {'I', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TYPES_TOGGLE_INTERFACE, LIB_TRUE}},
     {{"Ctrl+Alt+F", "toggle fullscreen (Window only)"},
-        {'F', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TOGGLE_FULLSCREEN, LIB_TRUE}},
+        {'F', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TYPES_TOGGLE_FULLSCREEN, LIB_TRUE}},
     {{"Ctrl+Alt+M", "release captured mouse"},
-        {'M', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_RELEASE_MOUSE, LIB_FALSE}},
+        {'M', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, KVM_TYPES_RELEASE_MOUSE, LIB_FALSE}},
     {{"Ctrl+Alt+P", "pause or resume"},
         {'P', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE}},
     {{"Ctrl+Alt+D", "send Ctrl+Alt+Del to the guest"},
@@ -74,8 +74,8 @@ static const ibmpc_product_hotkey ibmpc_product_hotkey_builtin[] = {
         {'T', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "send-alt-tab", LIB_FALSE}}
 };
 
-static lib_status ibmpc_product_hotkey_register(kvm_hotkey_registry *registry,
-    const kvm_hotkey_registration *binding)
+static lib_status ibmpc_product_hotkey_register(kvm_base_hotkey_registry *registry,
+    const kvm_base_hotkey_registration *binding)
 {
     const char *identifier = (const char *)binding->identifier;
 
@@ -84,7 +84,7 @@ static lib_status ibmpc_product_hotkey_register(kvm_hotkey_registry *registry,
         if (lib_text_compare_n(identifier, (const char *)registry->entries[index].identifier,
                 sizeof(binding->identifier)) == 0)
             return LIB_STATUS_INVALID_STATE;
-    return kvm_hotkey_registry_register(registry, binding);
+    return kvm_base_hotkey_registry_register(registry, binding);
 }
 
 lib_status ibmpc_product_hotkey_configure(ibmpc_product_context *product)
@@ -93,12 +93,12 @@ lib_status ibmpc_product_hotkey_configure(ibmpc_product_context *product)
         sizeof(ibmpc_product_hotkey_builtin[0]);
     const ibmpc_product_extensions *extensions = &product->extensions;
 
-    if (extensions->hotkey_count > KVM_HOTKEY_CAPACITY - builtins)
+    if (extensions->hotkey_count > KVM_BASE_HOTKEY_CAPACITY - builtins)
         return LIB_STATUS_LIMIT_EXCEEDED;
     if (extensions->hotkey_count != 0u && extensions->hotkeys == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
 
-    kvm_hotkey_registry_initialize(&product->hotkey_registry);
+    kvm_base_hotkey_registry_initialize(&product->hotkey_registry);
     for (lib_size index = 0u; index < builtins + extensions->hotkey_count; ++index) {
         const ibmpc_product_hotkey *hotkey = index < builtins ?
             &ibmpc_product_hotkey_builtin[index] : &extensions->hotkeys[index - builtins];
@@ -131,7 +131,7 @@ lib_bool ibmpc_product_hotkey_dispatch(void *opaque,
             state == EMULATOR_SESSION_MACHINE_PAUSED ? EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME :
                 EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE, state, out);
     for (lib_size index = 0u; index < product->extensions.hotkey_count; ++index) {
-        const kvm_hotkey_registration *binding = &product->extensions.hotkeys[index].registration;
+        const kvm_base_hotkey_registration *binding = &product->extensions.hotkeys[index].registration;
 
         if (binding->key != 0u &&
             lib_text_compare((const char *)identifier, (const char *)binding->identifier) == 0) {

@@ -122,13 +122,13 @@ static lib_win32_bool flush_masks(void)
 #include "lib/window/win32/component.c"
 static void paint_scenario(void)
 {
-    lib_window *ctx=win32_window_context(created);
+    lib_window *ctx=lib_window_win32_context(created);
     if (!ctx->surface.dc) return; /* First wake consumes the copied frame. */
     lib_win32_send_message_w(created,LIB_WIN32_WM_PAINT,0,0);
 }
 
 
-static void dispatch_input(void) { input_scenario(win32_window_context(created)->context); }
+static void dispatch_input(void) { input_scenario(lib_window_win32_context(created)->context); }
 void lib_test_retirement_close(void)
 { lib_win32_send_message_a(created, LIB_WIN32_WM_CLOSE, 0, 0); }
 
@@ -140,7 +140,7 @@ lib_window *lib_test_retirement_raster(lib_bool fail)
 }
 
 void lib_test_retirement_dispose_raster(lib_window *window)
-{ lib_test_assert(win32_window_destroy_surface(&window->masks) == LIB_STATUS_OK); }
+{ lib_test_assert(lib_window_win32_destroy_surface(&window->masks) == LIB_STATUS_OK); }
 
 void lib_test_retirement_setup(lib_i32 fault, void (*input)(void *))
 {
@@ -161,7 +161,7 @@ lib_u32 lib_test_retirement_ready(void)
 void lib_test_retirement_proceed(void) { lib_win32_set_event(proceed); }
 void lib_test_retirement_wait(lib_window *window)
 {
-    win32_window_state *state = (win32_window_state *)window;
+    lib_window_win32_state *state = (lib_window_win32_state *)window;
     lib_test_assert(lib_win32_wait_for_single_object(state->worker, 5000u) == LIB_WIN32_WAIT_OBJECT_0);
     lib_test_assert(!lib_win32_is_window(created));
     if (scenario==10 || scenario==11) lib_test_assert(paint_ends>0);

@@ -188,14 +188,14 @@ static void cooked_restore(void)
         cursor_positions==0u && native_cursor.X==17 && native_cursor.Y==23);
     /* Cancellation preserves an unfinished request until join. */
     stop=b.stop_event; input=L"discarded\r\n"; reads=0; cancel_at=1;
-    lib_console_reader(&b); cancel_at=0;
+    lib_console_win32_reader(&b); cancel_at=0;
     lib_test_assert(b.cooked_line_pending);
     lib_test_assert(lib_console_backend_deactivate(&b,&pending)==0 && pending);
     lib_test_assert(!b.reader && !b.cooked_line_pending);
     lib_test_assert(lib_console_backend_activate(&b,c,LIB_CONSOLE_COOKED_LINES,1,pending)==0);
     lib_test_assert(b.reader && b.cooked_line_pending && readers_started==2);
     input=L"complete\r\n";
-    lib_console_reader(&b);
+    lib_console_win32_reader(&b);
     lib_test_assert(!b.cooked_line_pending);
     lib_test_assert(lib_console_backend_deactivate(&b,&pending)==0 && !pending);
     lib_test_assert(lib_console_backend_activate(&b,c,LIB_CONSOLE_COOKED_LINES,1,pending)==0);
@@ -221,7 +221,7 @@ static void check_display_restore(lib_win32_handle output)
         palette_metadata_received = LIB_FALSE;
         native_cursor = (lib_win32_coord){0,0};
         cursor_positions = 0u;
-        lib_test_assert(lib_console_apply_display(output, &saved, LIB_TRUE) == LIB_STATUS_OK);
+        lib_test_assert(lib_console_win32_apply_display(output, &saved, LIB_TRUE) == LIB_STATUS_OK);
         lib_test_assert(palette_metadata_received);
         lib_test_assert(cursor_positions == 1u && native_cursor.X == 71 && native_cursor.Y == 47);
         lib_test_assert(palette_metadata_window.Left == 0 && palette_metadata_window.Top == 0 &&
@@ -240,7 +240,7 @@ static void check_display_restore(lib_win32_handle output)
     palette_resize_size=(lib_win32_coord){120,29};
     resize_attempts=0u;
     native_cursor=(lib_win32_coord){0,0}; cursor_positions=0u;
-    lib_test_assert(lib_console_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_console_win32_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
     lib_test_assert(resize_attempts==0u && cursor_positions==0u);
     palette_resize_after_set=LIB_FALSE;
 
@@ -249,7 +249,7 @@ static void check_display_restore(lib_win32_handle output)
     viewport_limit = (lib_win32_coord){120,30};
     native_cursor=(lib_win32_coord){0,0}; cursor_positions=0u;
     cursor_ok=0;
-    lib_test_assert(lib_console_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_console_win32_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
     lib_test_assert(cursor_positions==1u && native_cursor.X==0 && native_cursor.Y==0);
     lib_test_assert(viewport.Right==19 && viewport.Bottom==9);
     cursor_ok=1;
@@ -258,7 +258,7 @@ static void check_display_restore(lib_win32_handle output)
     viewport = (lib_win32_small_rect){0,0,19,9};
     viewport_limit = (lib_win32_coord){120,30};
     fail_viewport_set = LIB_TRUE;
-    lib_test_assert(lib_console_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_console_win32_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
     lib_test_assert(buffer_size.X==120 && buffer_size.Y==60);
     lib_test_assert(viewport.Right==19 && viewport.Bottom==9);
     fail_viewport_set = LIB_FALSE;
@@ -266,7 +266,7 @@ static void check_display_restore(lib_win32_handle output)
      * truncated handoff; do not resize again and claim content survived. */
     viewport_resizes_buffer = LIB_TRUE;
     resize_attempts = 0u;
-    lib_test_assert(lib_console_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_console_win32_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
     lib_test_assert(buffer_size.X==120 && buffer_size.Y==30 && resize_attempts==0u);
     viewport_resizes_buffer = LIB_FALSE;
     limit_viewport = LIB_FALSE;
@@ -282,11 +282,11 @@ static void check_cooked_input(lib_console_backend *b)
     /* A retained raw handle never turns a failed mode setup into success. */
     b->raw_output=(lib_win32_handle)1;
     mode_query_ok=LIB_FALSE;
-    lib_test_assert(lib_console_prepare_output(b,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_console_win32_prepare_output(b,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_IO_ERROR);
     mode_query_ok=LIB_TRUE; underline_mode_ok=LIB_FALSE;
-    lib_test_assert(lib_console_prepare_output(b,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_console_win32_prepare_output(b,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_IO_ERROR);
     underline_mode_ok=LIB_TRUE;
-    lib_test_assert(lib_console_prepare_output(b,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_OK);
+    lib_test_assert(lib_console_win32_prepare_output(b,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_OK);
     lib_test_assert(output_flags & LIB_WIN32_ENABLE_LVB_GRID_WORLDWIDE);
     lib_test_assert(lib_console_create(&b->console)==LIB_STATUS_OK);
     underline_mode_ok=LIB_FALSE;
@@ -302,11 +302,11 @@ static void check_cooked_input(lib_console_backend *b)
         lib_memory_copy(line+n,L"\r\nhelp\r\n",sizeof(L"\r\nhelp\r\n")); input=line;
         for (chunk=1;chunk<=1023;chunk+=1022) {
             input=line; delivered=0;
-            lib_console_reader(b);
+            lib_console_win32_reader(b);
             lib_test_assert(delivered==1);
             lib_test_assert(received.kind==(n>1023 ? LIB_CONSOLE_EVENT_REJECTED_LINE : LIB_CONSOLE_EVENT_COOKED_LINE));
             lib_test_assert(received.value.line.length==(n>1023 ? 0 : n));
-            lib_console_reader(b);
+            lib_console_win32_reader(b);
             lib_test_assert(delivered==2 && received.kind==LIB_CONSOLE_EVENT_COOKED_LINE);
             lib_test_assert(lib_text_compare(received.value.line.text,"help")==0);
         }
@@ -314,7 +314,7 @@ static void check_cooked_input(lib_console_backend *b)
     /* Native fragments may split a surrogate pair; capacity counts UTF-8 bytes. */
     for (chunk=1u;chunk<=4u;++chunk) {
         input=L"\u6d4b\U0001f3b5\r\n"; delivered=0;
-        lib_console_reader(b);
+        lib_console_win32_reader(b);
         lib_test_assert(delivered==1 && received.kind==LIB_CONSOLE_EVENT_COOKED_LINE);
         lib_test_assert(received.value.line.length==7u &&
             lib_text_compare(received.value.line.text,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5")==0);
@@ -323,25 +323,25 @@ static void check_cooked_input(lib_console_backend *b)
         for (lib_u32 i=0;i<n;++i) line[i]=0x6d4bu;
         lib_memory_copy(line+n,L"\r\nhelp\r\n",sizeof(L"\r\nhelp\r\n"));
         input=line; delivered=0; chunk=7u;
-        lib_console_reader(b);
+        lib_console_win32_reader(b);
         lib_test_assert(received.kind==(n==341u ? LIB_CONSOLE_EVENT_COOKED_LINE : LIB_CONSOLE_EVENT_REJECTED_LINE));
         lib_test_assert(received.value.line.length==(n==341u ? 1023u : 0u));
-        lib_console_reader(b);
+        lib_console_win32_reader(b);
         lib_test_assert(delivered==2 && lib_text_compare(received.value.line.text,"help")==0);
     }
     const lib_win32_wchar invalid[][5] = {
         {0xd800u,'\r','\n',0u}, {0xdc00u,'\r','\n',0u}, {0xd800u,'x','\r','\n',0u}};
     for (lib_size i=0u;i<3u;++i) {
         input=invalid[i]; delivered=0; chunk=1u;
-        lib_console_reader(b);
+        lib_console_win32_reader(b);
         lib_test_assert(delivered==1 && received.kind==LIB_CONSOLE_EVENT_REJECTED_LINE && !received.value.line.length);
     }
-    input=L"\r\n"; lib_console_reader(b);
+    input=L"\r\n"; lib_console_win32_reader(b);
     lib_test_assert(received.kind==LIB_CONSOLE_EVENT_COOKED_LINE && !received.value.line.length);
     for (lib_u32 i=0;i<2048u;++i) line[i]='x';
     lib_memory_copy(line+2048,L"\r\n",sizeof(L"\r\n"));input=line;
     reads=0;cancel_at=2;chunk=7;delivered=0;
-    lib_console_reader(b);lib_test_assert(delivered==0);lib_win32_reset_event(stop);cancel_at=0;
+    lib_console_win32_reader(b);lib_test_assert(delivered==0);lib_win32_reset_event(stop);cancel_at=0;
     input = LIB_NULL;
 }
 
@@ -609,7 +609,7 @@ int main(void)
     lib_console_cell cells[80u * 50u] = {0};
     lib_console_text_frame f={.stride=80u, .capacity=80u*50u, .cells = cells};
     check_cooked_input(&b);
-    lib_test_assert(base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
     b.output=(lib_win32_handle)1;
     check_display_restore(b.output);
     check_palette(&b, &f);
@@ -617,12 +617,12 @@ int main(void)
     check_stream(&b, &f);
     check_retry_and_attributes(&b, &f);
     check_output_extents(&b, &f);
-    base_sync_mutex_destroy(b.output_lock);lib_win32_close_handle(stop);lib_console_release(b.console);
+    lib_base_sync_mutex_destroy(b.output_lock);lib_win32_close_handle(stop);lib_console_release(b.console);
     cooked_restore();
     /* Disposal must not restore native mode a second time. */
     lib_console_backend *disposed=lib_allocate_zero(1,sizeof(*disposed));
     disposed->input=disposed->output=disposed->cooked_output=LIB_WIN32_INVALID_HANDLE_VALUE;
-    lib_test_assert(base_sync_mutex_create(&disposed->output_lock)==LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_mutex_create(&disposed->output_lock)==LIB_STATUS_OK);
     lib_test_assert(lib_console_backend_deactivate(disposed,LIB_NULL)==LIB_STATUS_OK);
     lib_u32 restored=mode_sets;
     lib_console_backend_destroy(disposed);

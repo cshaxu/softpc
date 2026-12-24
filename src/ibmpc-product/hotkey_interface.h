@@ -9,7 +9,7 @@
 typedef struct ibmpc_product_hotkey {
     emulator_product_help_row help;
     /* A zero key describes an existing App-owned input path. */
-    kvm_hotkey_registration registration;
+    kvm_base_hotkey_registration registration;
 } ibmpc_product_hotkey;
 
 typedef lib_bool (*ibmpc_product_hotkey_submit)(void *context,

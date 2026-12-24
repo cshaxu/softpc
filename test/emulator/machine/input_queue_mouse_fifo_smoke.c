@@ -6,11 +6,11 @@
 int main(void)
 {
     emulator_machine_input_queue storage = { 0 }, *queue = &storage;
-    kvm_input_event first = { 0 };
-    kvm_input_event second = { 0 };
-    kvm_input_event actual = { 0 };
+    kvm_types_input_event first = { 0 };
+    kvm_types_input_event second = { 0 };
+    kvm_types_input_event actual = { 0 };
 
-    first.type = KVM_EVENT_MOUSE;
+    first.type = KVM_TYPES_EVENT_MOUSE;
     first.data.mouse.relative = LIB_TRUE;
     first.data.mouse.delta_y = 16;
     first.data.mouse.buttons = LIB_MOUSE_BUTTON_LEFT;

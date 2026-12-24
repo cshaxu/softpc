@@ -25,14 +25,14 @@ int main(void)
     for (lib_u32 stage = 0u; stage < 3u; ++stage) {
         failure = stage == 0u ? -1 : 0;
         value = (lib_linux_timespec){ stage == 1u ? -1 : 2, stage == 2u ? -1 : 123 };
-        lib_test_assert(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
         lib_test_assert(units == 999u && frequency == 888u);
-        lib_test_assert(base_clock_milliseconds(&units) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(lib_base_clock_milliseconds(&units) == LIB_STATUS_IO_ERROR);
         lib_test_assert(units == 999u && queries == 2u * (stage + 1u));
     }
     value = (lib_linux_timespec){ 2, 123 };
-    lib_test_assert(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_OK);
     lib_test_assert(units == 2000000123u && frequency == 1000000000u);
-    lib_test_assert(base_clock_milliseconds(&units) == LIB_STATUS_OK && units == 2000u && queries == 8u);
+    lib_test_assert(lib_base_clock_milliseconds(&units) == LIB_STATUS_OK && units == 2000u && queries == 8u);
     return 0;
 }

@@ -58,7 +58,7 @@ int app_get_config_path(char *path)
     lib_size length;
     const char *suffix;
 
-    if (base_process_executable_directory(path, SOFTPC_CONFIG_PATH_MAX) !=
+    if (lib_base_process_executable_directory(path, SOFTPC_CONFIG_PATH_MAX) !=
         LIB_STATUS_OK) return 0;
     length = lib_text_length(path);
     suffix = length != 0u && (path[length - 1u] == '/' || path[length - 1u] == '\\') ?
@@ -191,7 +191,7 @@ lib_status app_startup_compose_ui(const app_startup_config *config,
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_ui = (ibmpc_product_ui_options){
         .console_control = config->console_control,
-        .kvm.display = config->initial_full_screen ? KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE,
+        .kvm.display = config->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE,
         .kvm.full_screen = config->initial_full_screen
     };
     return LIB_STATUS_OK;

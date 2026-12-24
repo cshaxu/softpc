@@ -34,18 +34,18 @@ void softpc_platform_presentation_request_refresh(void)
         softpc_standalone_text_damage();
 }
 
-void softpc_platform_presentation_text_style(kvm_text_frame *frame)
+void softpc_platform_presentation_text_style(kvm_types_text_frame *frame)
 {
     /* Consume the original calculated shape, before NT's percentage conversion.
        Device registers and split/hide semantics remain owned by the core. */
     frame->cursor_column = get_cur_x();
     frame->cursor_row = get_cur_y();
-    frame->cursor_mode = is_cursor_visible() ? KVM_CURSOR_HOST : KVM_CURSOR_DISABLED;
+    frame->cursor_mode = is_cursor_visible() ? KVM_TYPES_CURSOR_HOST : KVM_TYPES_CURSOR_DISABLED;
     frame->cursor_phase = LIB_TRUE;
-    frame->cursor[0] = (kvm_text_cursor_span){
+    frame->cursor[0] = (kvm_types_text_cursor_span){
         (lib_u32)get_cursor_start(),
         get_cursor_height() > 0 ? (lib_u32)get_cursor_height() : 0u };
-    frame->cursor[1] = (kvm_text_cursor_span){
+    frame->cursor[1] = (kvm_types_text_cursor_span){
         (lib_u32)get_cursor_start1(),
         get_cursor_height1() > 0 ? (lib_u32)get_cursor_height1() : 0u };
     frame->underline_row = (lib_u32)get_underline_start();

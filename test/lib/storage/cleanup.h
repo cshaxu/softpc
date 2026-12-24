@@ -13,7 +13,7 @@ static lib_i32 shared_test_remove_file(const char *path)
 {
     for (lib_u32 attempt = 0u; attempt < 100u; ++attempt) {
         if (lib_c_remove(path) == 0) return 1;
-        base_sync_sleep_milliseconds(10u);
+        lib_base_sync_sleep_milliseconds(10u);
     }
     return 0;
 }

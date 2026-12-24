@@ -16,40 +16,40 @@ static void release(void *p)
     if (p != LIB_NULL) { lib_test_assert(blocks != 0u); --blocks; }
     lib_release(p);
 }
-static lib_status create_mutex(base_sync_mutex **out)
+static lib_status create_mutex(lib_base_sync_mutex **out)
 {
     if (fail_mutex) { *out = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
-    lib_status status = base_sync_mutex_create(out);
+    lib_status status = lib_base_sync_mutex_create(out);
     if (status == LIB_STATUS_OK) ++mutexes;
     return status;
 }
-static void destroy_mutex(base_sync_mutex *p)
+static void destroy_mutex(lib_base_sync_mutex *p)
 {
     if (p != LIB_NULL) { lib_test_assert(mutexes != 0u); --mutexes; }
-    base_sync_mutex_destroy(p);
+    lib_base_sync_mutex_destroy(p);
 }
-static lib_status create_event(base_sync_event_mode mode, base_sync_event **out)
+static lib_status create_event(lib_base_sync_event_mode mode, lib_base_sync_event **out)
 {
     if (fail_event) { *out = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
-    lib_status status = base_sync_event_create(mode, out);
+    lib_status status = lib_base_sync_event_create(mode, out);
     if (status == LIB_STATUS_OK) ++events;
     return status;
 }
-static void destroy_event(base_sync_event *p)
+static void destroy_event(lib_base_sync_event *p)
 {
     if (p != LIB_NULL) { lib_test_assert(events != 0u); --events; }
-    base_sync_event_destroy(p);
+    lib_base_sync_event_destroy(p);
 }
-static lib_status signal_event(base_sync_event *event)
+static lib_status signal_event(lib_base_sync_event *event)
 {
     if (fail_signal) { fail_signal = 0; return LIB_STATUS_IO_ERROR; }
-    return base_sync_event_signal(event);
+    return lib_base_sync_event_signal(event);
 }
-#define base_sync_mutex_create create_mutex
-#define base_sync_mutex_destroy destroy_mutex
-#define base_sync_event_create create_event
-#define base_sync_event_destroy destroy_event
-#define base_sync_event_signal signal_event
+#define lib_base_sync_mutex_create create_mutex
+#define lib_base_sync_mutex_destroy destroy_mutex
+#define lib_base_sync_event_create create_event
+#define lib_base_sync_event_destroy destroy_event
+#define lib_base_sync_event_signal signal_event
 #define lib_release release
 #define lib_allocate_zero allocate
 static lib_u8 layout_modifiers;
@@ -59,17 +59,17 @@ static lib_bool map_scalar(lib_u32 scalar, lib_key_event *out)
     *out = (lib_key_event){ .key = 'A', .scan_code = 0x1e, .modifiers = layout_modifiers };
     return LIB_TRUE;
 }
-#define base_keyboard_map_scalar map_scalar
+#define lib_base_keyboard_map_scalar map_scalar
 #include "emulator/session/event_queue.c"
-#undef base_keyboard_map_scalar
+#undef lib_base_keyboard_map_scalar
 
 static lib_key_event captured[24];
 static lib_u32 attempts, reject_at;
-static lib_bool capture_key(void *context, const kvm_input_event *event)
+static lib_bool capture_key(void *context, const kvm_types_input_event *event)
 {
     (void)context;
-    lib_test_assert(event->type == KVM_EVENT_KEY && event->origin.identity == 1u &&
-        event->origin.source == KVM_INPUT_WINDOW);
+    lib_test_assert(event->type == KVM_TYPES_EVENT_KEY && event->origin.identity == 1u &&
+        event->origin.source == KVM_TYPES_INPUT_WINDOW);
     lib_test_assert(attempts < 24 && event->data.key.repeat_count == 1);
     captured[attempts++] = event->data.key;
     return attempts != reject_at;
@@ -77,7 +77,7 @@ static lib_bool capture_key(void *context, const kvm_input_event *event)
 
 static void dispatch(emulator_session_queue *queue, lib_key_event key, lib_u32 expected)
 {
-    kvm_input_event event = { .type = KVM_EVENT_KEY, .origin = { 1, KVM_INPUT_WINDOW }, .data.key = key };
+    kvm_types_input_event event = { .type = KVM_TYPES_EVENT_KEY, .origin = { 1, KVM_TYPES_INPUT_WINDOW }, .data.key = key };
     attempts = 0;
     lib_test_assert(emulator_session_dispatch_input(queue, &event, EMULATOR_SESSION_MACHINE_RUNNING,
         capture_key, LIB_NULL) == (reject_at == 0));
@@ -156,7 +156,7 @@ static void synthesis(void)
     text.utf16 = 'A';
     dispatch(&queue, text, 3);
     lib_test_assert(queue.pressed_count == 1);
-    kvm_input_event reset = { .type = KVM_EVENT_INPUT_RESET, .origin = { 1, KVM_INPUT_WINDOW } };
+    kvm_types_input_event reset = { .type = KVM_TYPES_EVENT_INPUT_RESET, .origin = { 1, KVM_TYPES_INPUT_WINDOW } };
     lib_test_assert(emulator_session_dispatch_input(&queue, &reset,
         EMULATOR_SESSION_MACHINE_RUNNING, capture_key, LIB_NULL));
     lib_test_assert(attempts == 4 && !captured[3].pressed && !captured[3].utf16);
@@ -169,7 +169,7 @@ int main(void)
     synthesis();
     emulator_session_queue storage = { 0 }, *queue = &storage;
     emulator_session_event event;
-    kvm_input_event key = { 0 };
+    kvm_types_input_event key = { 0 };
     lib_u32 i, round;
     for (i = 0u; i < 3u; ++i) {
         fail_mutex = i == 0u;
@@ -198,7 +198,7 @@ int main(void)
         lib_test_assert(!emulator_session_queue_push_runtime_completed(queue,
             EMULATOR_SESSION_MACHINE_PAUSED, 20u + round));
         lib_test_assert(!emulator_session_queue_push_console_failed(queue));
-        key.origin = (kvm_input_origin){ 100u + round, KVM_INPUT_CONSOLE };
+        key.origin = (kvm_types_input_origin){ 100u + round, KVM_TYPES_INPUT_CONSOLE };
         lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 30u + round));
         key.origin.identity = 999u;
         lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 999u));

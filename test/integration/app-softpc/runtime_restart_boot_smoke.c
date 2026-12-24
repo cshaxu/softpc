@@ -28,9 +28,9 @@ typedef struct runtime_caption {
 static const runtime_caption program_manager = {252u, 56u, 116u, 52u, 0xdc71b0dfu};
 static const runtime_caption run_dialog = {280u, 108u, 32u, 10u, 0xfd3f1585u};
 
-static int frame_has_caption(const kvm_window_frame *frame, const runtime_caption *caption)
+static int frame_has_caption(const kvm_types_window_frame *frame, const runtime_caption *caption)
 {
-    const kvm_window_graphics_frame *image = frame->graphics;
+    const kvm_types_window_graphics_frame *image = frame->graphics;
     lib_u32 hash = 2166136261u;
     if (!image || image->width != 640u || image->height != 480u ||
         caption->x > image->width || caption->width > image->width - caption->x ||
@@ -43,7 +43,7 @@ static int frame_has_caption(const kvm_window_frame *frame, const runtime_captio
 
 static int wait_for_caption(softpc_machine_fixture *fixture, const runtime_caption *caption)
 {
-    kvm_window_frame_storage frame = {0};
+    kvm_types_window_frame_storage frame = {0};
     lib_u64 deadline = softpc_test_clock_milliseconds() + 15000u;
     int matched = 0;
     do {
@@ -56,7 +56,7 @@ static int wait_for_caption(softpc_machine_fixture *fixture, const runtime_capti
     } while (softpc_test_clock_milliseconds() < deadline);
     if (!matched) fprintf(stderr, "caption not ready: %u,%u %ux%u hash=%08x\n",
         caption->x, caption->y, caption->width, caption->height, caption->hash);
-    kvm_window_frame_release(&frame);
+    kvm_base_window_frame_release(&frame);
     return matched;
 }
 
@@ -96,20 +96,20 @@ static int wait_for_frame_of_run(const runtime_frame_probe *probe,
 /* This test consumes the copied runtime snapshot, never the original video
  * surface.  A real command prompt is the owner-observed post-BIOS fact for
  * this installed image; CS merely leaving F000 is not an adequate proxy. */
-static int frame_has_dos_prompt(const kvm_window_frame *frame)
+static int frame_has_dos_prompt(const kvm_types_window_frame *frame)
 {
     lib_u32 row;
 
     if (frame == NULL || frame->text == LIB_NULL || frame->graphics != LIB_NULL)
         return 0;
     for (row = 0u; row < frame->text->text_rows; ++row) {
-        const kvm_text_cell *line = &frame->text->cells[(lib_size)row * frame->text->stride];
+        const kvm_types_text_cell *line = &frame->text->cells[(lib_size)row * frame->text->stride];
         lib_u32 column;
 
         for (column = 0u; column + 3u < frame->text->text_columns; ++column) {
-            if (((lib_u8)kvm_text_symbol(line[column]) == 'C' || (lib_u8)kvm_text_symbol(line[column]) == 'c') &&
-                (lib_u8)kvm_text_symbol(line[column + 1u]) == ':' && (lib_u8)kvm_text_symbol(line[column + 2u]) == '\\' &&
-                (lib_u8)kvm_text_symbol(line[column + 3u]) == '>')
+            if (((lib_u8)kvm_base_text_symbol(line[column]) == 'C' || (lib_u8)kvm_base_text_symbol(line[column]) == 'c') &&
+                (lib_u8)kvm_base_text_symbol(line[column + 1u]) == ':' && (lib_u8)kvm_base_text_symbol(line[column + 2u]) == '\\' &&
+                (lib_u8)kvm_base_text_symbol(line[column + 3u]) == '>')
                 return 1;
         }
     }
@@ -118,12 +118,12 @@ static int frame_has_dos_prompt(const kvm_window_frame *frame)
 
 static void report_last_frame(softpc_machine_fixture *fixture)
 {
-    static kvm_window_frame_storage frame;
+    static kvm_types_window_frame_storage frame;
     lib_u32 row;
 
     if (!softpc_test_copy_current_frame(fixture, &frame)) return;
     if (frame.frame.graphics != LIB_NULL) {
-        const kvm_window_graphics_frame *image = frame.frame.graphics;
+        const kvm_types_window_graphics_frame *image = frame.frame.graphics;
         fprintf(stderr, "last frame: graphics=%ux%u sequence=%lu\n",
             image->width, image->height, (unsigned long)frame.frame.sequence);
         FILE *file = fopen("restart-failure.ppm", "wb");
@@ -141,12 +141,12 @@ static void report_last_frame(softpc_machine_fixture *fixture)
         }
         return;
     }
-    const kvm_text_frame *text = frame.frame.text;
+    const kvm_types_text_frame *text = frame.frame.text;
     fprintf(stderr, "last frame: text=%ux%u sequence=%lu\n",
         text->text_columns, text->text_rows, (unsigned long)frame.frame.sequence);
     for (row = 0u; row < text->text_rows; ++row) {
         for (lib_u32 column = 0u; column < text->text_columns; ++column) {
-            lib_u8 c = (lib_u8)kvm_text_symbol(text->cells[(lib_size)row * text->stride + column]);
+            lib_u8 c = (lib_u8)kvm_base_text_symbol(text->cells[(lib_size)row * text->stride + column]);
             fputc(c >= 0x20u && c < 0x7fu ? c : ' ', stderr);
         }
         fputc('\n', stderr);
@@ -155,7 +155,7 @@ static void report_last_frame(softpc_machine_fixture *fixture)
 
 static int wait_for_dos_prompt(softpc_machine_fixture *fixture, DWORD timeout_ms)
 {
-    static kvm_window_frame_storage frame;
+    static kvm_types_window_frame_storage frame;
     lib_u64 deadline = softpc_test_clock_milliseconds() + timeout_ms;
 
     do {
@@ -191,8 +191,8 @@ failed:
 
 static int send_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan, int down)
 {
-    kvm_input_event event = { 0 };
-    event.type = KVM_EVENT_KEY;
+    kvm_types_input_event event = { 0 };
+    event.type = KVM_TYPES_EVENT_KEY;
     event.data.key.key = key;
     event.data.key.scan_code = scan;
     event.data.key.pressed = down != 0;
@@ -209,7 +209,7 @@ static int tap_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
 
 /* The installed PIF starts on row 13. CLS moves its prompt to row 1.
    A mode change alone can precede both the prompt and the DOS palette. */
-static int pif_ready(const kvm_window_frame *frame, int graphics, lib_u32 row)
+static int pif_ready(const kvm_types_window_frame *frame, int graphics, lib_u32 row)
 {
     if (graphics) {
         static const runtime_caption title = {252u, 4u, 116u, 16u, 0x40af62c5u};
@@ -219,16 +219,16 @@ static int pif_ready(const kvm_window_frame *frame, int graphics, lib_u32 row)
 
     static const char prompt[] = "C:\\WINDOWS>";
     if (!frame->text || frame->graphics) return 0;
-    const kvm_text_frame *text = frame->text;
+    const kvm_types_text_frame *text = frame->text;
     if (row >= text->text_rows || text->text_columns < sizeof(prompt) - 1u ||
         text->text_palette[7] != 0xa8a8a8u || text->text_palette[15] != 0xfcfcfcu) return 0;
-    const kvm_text_cell *line = text->cells + (lib_size)row * text->stride;
+    const kvm_types_text_cell *line = text->cells + (lib_size)row * text->stride;
     for (lib_u32 x = 0; x < sizeof(prompt) - 1u; ++x)
-        if ((lib_u8)kvm_text_symbol(line[x]) != (lib_u32)prompt[x]) return 0;
+        if ((lib_u8)kvm_base_text_symbol(line[x]) != (lib_u32)prompt[x]) return 0;
     return 1;
 }
 
-static int wait_for_mode(softpc_machine_fixture *fixture, kvm_window_frame_storage *frame,
+static int wait_for_mode(softpc_machine_fixture *fixture, kvm_types_window_frame_storage *frame,
     int graphics, lib_u32 prompt_row)
 {
     lib_u32 after = frame->frame.sequence;
@@ -284,7 +284,7 @@ static int alt_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
 static int prompt_roundtrip(softpc_machine_fixture *fixture, int windowed)
 {
     emulator_machine *runtime = fixture->machine;
-    kvm_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
+    kvm_types_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
     int succeeded = 0;
     unsigned stage = 0u;
     if (frame == NULL) return 0;
@@ -313,7 +313,7 @@ done:
         fprintf(stderr, "prompt roundtrip windowed=%d stage=%u\n", windowed, stage);
         report_last_frame(fixture);
     }
-    kvm_window_frame_release(frame); lib_release(frame);
+    kvm_base_window_frame_release(frame); lib_release(frame);
     return succeeded;
 }
 
@@ -330,16 +330,16 @@ int main(void)
 
     {
         /* Keep the old row-80 address in bounds as a false-positive control. */
-        kvm_text_cell cells[96] = {0};
-        kvm_text_frame text = {.text_columns = 4u, .text_rows = 2u,
+        kvm_types_text_cell cells[96] = {0};
+        kvm_types_text_frame text = {.text_columns = 4u, .text_rows = 2u,
             .stride = 6u, .capacity = 96u, .cells = cells};
-        kvm_window_frame frame = {.text = &text};
-        for (unsigned i = 0; i < 4u; ++i) cells[6u + i] = kvm_text_glyph("C:\\>"[i], 0);
+        kvm_types_window_frame frame = {.text = &text};
+        for (unsigned i = 0; i < 4u; ++i) cells[6u + i] = kvm_base_text_glyph("C:\\>"[i], 0);
         REQUIRE(frame_has_dos_prompt(&frame));
         REQUIRE(!frame_has_caption(&frame, &program_manager));
         for (unsigned i = 0; i < 4u; ++i) {
-            cells[6u + i] = kvm_text_glyph(0u, 0);
-            cells[80u + i] = kvm_text_glyph("C:\\>"[i], 0);
+            cells[6u + i] = kvm_base_text_glyph(0u, 0);
+            cells[80u + i] = kvm_base_text_glyph("C:\\>"[i], 0);
         }
         REQUIRE(!frame_has_dos_prompt(&frame));
     }

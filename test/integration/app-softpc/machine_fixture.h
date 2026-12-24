@@ -8,7 +8,7 @@
 typedef struct softpc_machine_fixture {
     emulator_machine *machine;
     vm_driver *driver;
-    kvm_publisher publisher;
+    kvm_base_publisher publisher;
 } softpc_machine_fixture;
 
 lib_bool softpc_machine_fixture_create(softpc_machine *machine,
@@ -16,9 +16,9 @@ lib_bool softpc_machine_fixture_create(softpc_machine *machine,
 void softpc_machine_fixture_destroy(softpc_machine_fixture *test);
 
 static inline lib_bool softpc_test_copy_current_frame(softpc_machine_fixture *fixture,
-    kvm_window_frame_storage *frame)
+    kvm_types_window_frame_storage *frame)
 {
-    return kvm_publisher_copy_published_frame(&fixture->publisher,
+    return kvm_base_publisher_copy_published_frame(&fixture->publisher,
         emulator_machine_run_generation(fixture->machine), frame);
 }
 

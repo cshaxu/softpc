@@ -11,7 +11,7 @@
 /* Only the driver behavior needed by Debug's paused-lease integration.
  * Emulator owns the sole executor; this fixture creates no thread or runner. */
 typedef struct machine_fake {
-    base_sync_event *stopped, *wake, *running, *reset_completed;
+    lib_base_sync_event *stopped, *wake, *running, *reset_completed;
     emulator_machine_executor_callback callback;
     void *callback_context;
     emulator_machine_debug_execute debug;
@@ -24,31 +24,31 @@ static _Thread_local machine_fake *executor_fixture;
 static lib_bool fixture_reset(void *opaque)
 {
     machine_fake *fake = opaque;
-    base_sync_event_reset(fake->stopped);
-    base_sync_event_reset(fake->wake);
+    lib_base_sync_event_reset(fake->stopped);
+    lib_base_sync_event_reset(fake->wake);
     return LIB_TRUE;
 }
 
 static lib_bool fixture_run(void *opaque)
 {
     machine_fake *fake = opaque;
-    base_sync_event *events[] = { fake->stopped, fake->wake };
+    lib_base_sync_event *events[] = { fake->stopped, fake->wake };
     executor_fixture = fake;
     if (fake->callback != LIB_NULL) fake->callback(fake->callback_context);
     for (;;) {
         lib_u32 index;
-        if (base_sync_wait_any(events, 2u, LIB_NULL, 5000u, &index) != BASE_SYNC_WAIT_SIGNALED)
+        if (lib_base_sync_wait_any(events, 2u, LIB_NULL, 5000u, &index) != LIB_BASE_SYNC_WAIT_SIGNALED)
             return LIB_FALSE;
         if (index == 0u) return LIB_TRUE;
-        base_sync_event_reset(fake->wake);
+        lib_base_sync_event_reset(fake->wake);
         if (fake->callback != LIB_NULL) fake->callback(fake->callback_context);
     }
 }
 
 static void fixture_stop(void *opaque)
-{ base_sync_event_signal(((machine_fake *)opaque)->stopped); }
+{ lib_base_sync_event_signal(((machine_fake *)opaque)->stopped); }
 static void fixture_wake(void *opaque)
-{ base_sync_event_signal(((machine_fake *)opaque)->wake); }
+{ lib_base_sync_event_signal(((machine_fake *)opaque)->wake); }
 static void fixture_heartbeat(void *opaque, lib_bool enabled)
 { (void)opaque; (void)enabled; }
 static void fixture_callback(void *opaque,
@@ -58,9 +58,9 @@ static void fixture_callback(void *opaque,
     fake->callback = callback;
     fake->callback_context = context;
 }
-static void fixture_input(void *opaque, const kvm_input_event *event)
+static void fixture_input(void *opaque, const kvm_types_input_event *event)
 { (void)opaque; (void)event; }
-static lib_status fixture_frame(void *opaque, kvm_window_frame_storage *frame,
+static lib_status fixture_frame(void *opaque, kvm_types_window_frame_storage *frame,
     lib_bool *produced)
 {
     (void)opaque;
@@ -70,8 +70,8 @@ static lib_status fixture_frame(void *opaque, kvm_window_frame_storage *frame,
 }
 static void invalidate(void *context) { (void)context; }
 
-static lib_status capture(void *context, lib_u32 generation, kvm_frame_fill fill,
-    void *source, const kvm_window_frame **out_published)
+static lib_status capture(void *context, lib_u32 generation, kvm_types_frame_fill fill,
+    void *source, const kvm_types_window_frame **out_published)
 {
     (void)context;
     (void)generation;
@@ -94,17 +94,17 @@ static void machine_fake_note_state(void *opaque, emulator_machine_state state,
 {
     machine_fake *fake = opaque;
     (void)generation;
-    if (state == EMULATOR_MACHINE_RUNNING) base_sync_event_signal(fake->running);
+    if (state == EMULATOR_MACHINE_RUNNING) lib_base_sync_event_signal(fake->running);
     if (state == EMULATOR_MACHINE_RESET_COMPLETED)
-        base_sync_event_signal(fake->reset_completed);
+        lib_base_sync_event_signal(fake->reset_completed);
 }
 static void machine_fake_initialize(machine_fake *fake,
     emulator_machine_driver *driver)
 {
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->stopped) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->wake) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->running) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->reset_completed) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->stopped) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->wake) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->running) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->reset_completed) == LIB_STATUS_OK);
     lib_atomic_i32_initialize(&fake->debug_calls, 0);
     *driver = (emulator_machine_driver) { .context = fake, .reset = fixture_reset,
         .run = fixture_run, .request_stop = fixture_stop,
@@ -114,10 +114,10 @@ static void machine_fake_initialize(machine_fake *fake,
 }
 static void machine_fake_dispose(machine_fake *fake)
 {
-    base_sync_event_destroy(fake->reset_completed);
-    base_sync_event_destroy(fake->running);
-    base_sync_event_destroy(fake->wake);
-    base_sync_event_destroy(fake->stopped);
+    lib_base_sync_event_destroy(fake->reset_completed);
+    lib_base_sync_event_destroy(fake->running);
+    lib_base_sync_event_destroy(fake->wake);
+    lib_base_sync_event_destroy(fake->stopped);
 }
 
 typedef struct debug_fake {
@@ -454,7 +454,7 @@ int main(void)
     machine_fake_initialize(&fake, &driver);
     fake.debug = fake_execute_debug;
     fake.debug_context = &protocol;
-    lib_test_assert(emulator_machine_create(&driver, (kvm_frame_output){ .capture = capture, .invalidate = invalidate },
+    lib_test_assert(emulator_machine_create(&driver, (kvm_types_frame_output){ .capture = capture, .invalidate = invalidate },
         &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, machine_fake_note_state, &fake);
     lib_test_assert(x86_debug_create(&debug) == LIB_STATUS_OK);
@@ -467,7 +467,7 @@ int main(void)
     lib_test_assert(x86_debug_submit_line(debug, "r", &debug_command_result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(debug_command_result.text, "must be paused") != LIB_NULL && lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 0);
     lib_test_assert(emulator_machine_start(machine));
-    lib_test_assert(base_sync_event_wait(fake.running, 5000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_wait(fake.running, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(x86_debug_submit_line(debug, "d", &debug_command_result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(debug_command_result.text, "must be paused") != LIB_NULL);
     const char *running[] = { "g", "xg", "t", "xt" };
@@ -482,7 +482,7 @@ int main(void)
     lib_test_assert(x86_debug_open(debug, machine) == LIB_STATUS_OK);
     lib_test_assert(lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 0);
     lib_test_assert(emulator_machine_reset(machine));
-    lib_test_assert(base_sync_event_wait(fake.reset_completed, 5000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_wait(fake.reset_completed, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
     lib_test_assert(execute_x86(machine, &lease,

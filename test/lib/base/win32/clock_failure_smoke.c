@@ -21,22 +21,22 @@ int main(void)
 {
     lib_u64 units = 999u, frequency = 888u;
     counter_ok = 0;
-    CHECK(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
+    CHECK(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
     CHECK(units == 999u && frequency == 888u && query_count == 1u);
-    CHECK(base_clock_milliseconds(&units) == LIB_STATUS_IO_ERROR);
+    CHECK(lib_base_clock_milliseconds(&units) == LIB_STATUS_IO_ERROR);
     CHECK(units == 999u && query_count == 2u);
     counter_ok = 1; frequency_ok = 0;
-    CHECK(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
+    CHECK(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
     frequency_ok = 1; frequency_value = 0;
-    CHECK(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
+    CHECK(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
     frequency_value = -1;
-    CHECK(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
+    CHECK(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
     frequency_value = 1000; counter_value = -1;
-    CHECK(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
+    CHECK(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
     CHECK(units == 999u && frequency == 888u);
     counter_value = 123;
-    CHECK(base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_OK);
+    CHECK(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_OK);
     CHECK(units == 123u && frequency == 1000u);
-    CHECK(base_clock_milliseconds(&units) == LIB_STATUS_OK && units == 123u && query_count == 14u);
+    CHECK(lib_base_clock_milliseconds(&units) == LIB_STATUS_OK && units == 123u && query_count == 14u);
     return 0;
 }

@@ -40,7 +40,7 @@ int main(void)
     softpc_machine *machine = NULL;
     softpc_machine_fixture fixture = { 0 };
     emulator_machine *runtime;
-    kvm_window_frame_storage *frame;
+    kvm_types_window_frame_storage *frame;
     lib_u32 first_run;
     runtime_completion_probe completion_probe = { 0 };
 
@@ -57,19 +57,19 @@ int main(void)
     assert(emulator_machine_start(runtime));
     first_run = emulator_machine_run_generation(runtime);
     assert(first_run != 0u);
-    frame = (kvm_window_frame_storage *)lib_allocate_zero(1u, sizeof(*frame));
+    frame = (kvm_types_window_frame_storage *)lib_allocate_zero(1u, sizeof(*frame));
     assert(frame != NULL);
     {
         lib_u64 deadline = softpc_test_clock_milliseconds() + 5000u;
         int cursor_seen = 0;
         do {
             /* BIOS may still be publishing frames while the cursor initializes. */
-            if (kvm_publisher_copy_published_frame(&fixture.publisher, first_run, frame) &&
+            if (kvm_base_publisher_copy_published_frame(&fixture.publisher, first_run, frame) &&
                 frame->frame.graphics == LIB_NULL && frame->data.text->cursor_column >= 0 &&
                 frame->data.text->cursor_column < 80u &&
                 frame->data.text->cursor_row >= 0 &&
                 frame->data.text->cursor_row < 50u &&
-                frame->data.text->cursor_mode == KVM_CURSOR_HOST && frame->data.text->cursor_phase != 0u) {
+                frame->data.text->cursor_mode == KVM_TYPES_CURSOR_HOST && frame->data.text->cursor_phase != 0u) {
                 cursor_seen = 1;
                 break;
             }
@@ -80,9 +80,9 @@ int main(void)
            controller register or a guest-memory pointer. */
         assert(cursor_seen);
         assert(frame->data.text->font_height > 0u && frame->data.text->font_height <= 16u);
-        kvm_text_cursor_span spans[2];
+        kvm_types_text_cursor_span spans[2];
         lib_u32 font_height;
-        assert(kvm_text_cursor_shape(frame->data.text, &font_height, spans) != 0u);
+        assert(kvm_base_text_cursor_shape(frame->data.text, &font_height, spans) != 0u);
     }
     assert(frame->frame.sequence != 0u);
     {
@@ -94,12 +94,12 @@ int main(void)
         /* A valid original cursor is available before BIOS finishes painting.
            Observe quiescence before asserting that the idle guest stays idle. */
         do {
-            assert(kvm_publisher_read_presentation(&fixture.publisher, first_run, &stable_sequence, &graphics));
+            assert(kvm_base_publisher_read_presentation(&fixture.publisher, first_run, &stable_sequence, &graphics));
             assert(!graphics);
             softpc_test_sleep_milliseconds(150u);
-            if (kvm_publisher_copy_published_frame(&fixture.publisher, first_run, frame) &&
+            if (kvm_base_publisher_copy_published_frame(&fixture.publisher, first_run, frame) &&
                 frame->frame.sequence == stable_sequence &&
-                kvm_publisher_read_presentation(&fixture.publisher, first_run, &observed, &graphics) &&
+                kvm_base_publisher_read_presentation(&fixture.publisher, first_run, &observed, &graphics) &&
                 !graphics && observed == stable_sequence) {
                 settled = LIB_TRUE;
                 break;
@@ -111,7 +111,7 @@ int main(void)
            publication would flood the app control FIFO and starve Console
            raw input behind redundant frame completions. */
         softpc_test_sleep_milliseconds(150u);
-        assert(kvm_publisher_copy_published_frame(&fixture.publisher, first_run, frame));
+        assert(kvm_base_publisher_copy_published_frame(&fixture.publisher, first_run, frame));
         assert(frame->frame.sequence == stable_sequence);
         assert(stable_frame_facts > 0);
         assert(InterlockedCompareExchange(&completion_probe.frame_facts, 0, 0) ==
@@ -154,7 +154,7 @@ int main(void)
     assert(emulator_machine_stop(runtime));
     assert(softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
     assert(emulator_machine_set_removable_media(runtime, NULL, LIB_STORAGE_MEDIUM_OVERLAY));
-    kvm_window_frame_release(frame); lib_release(frame);
+    kvm_base_window_frame_release(frame); lib_release(frame);
     softpc_machine_fixture_destroy(&fixture);
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
     assert(softpc_test_remove_image(path));

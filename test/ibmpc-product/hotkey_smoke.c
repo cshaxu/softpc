@@ -1,12 +1,12 @@
 #include "ibmpc-product/hotkey_interface.h"
 
-static kvm_input_event events[6];
+static kvm_types_input_event events[6];
 static lib_size event_count;
 static lib_size event_limit = 6u;
 static lib_status rejection = LIB_STATUS_LIMIT_EXCEEDED;
 
 lib_status emulator_machine_enqueue_input(emulator_machine *machine,
-    const kvm_input_event *event)
+    const kvm_types_input_event *event)
 {
     (void)machine;
     if (event_count >= event_limit) return rejection;
@@ -30,9 +30,9 @@ static lib_bool chord(const char *identifier, const expected_key *keys, lib_size
             EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)identifier, &result) ||
         event_count != count) return LIB_FALSE;
     for (lib_size i = 0; i < count; ++i) {
-        const kvm_input_event *event = &events[i];
-        if (event->origin.source != KVM_INPUT_SYNTHETIC || event->origin.identity ||
-            event->type != KVM_EVENT_KEY || event->data.key.key != keys[i].key ||
+        const kvm_types_input_event *event = &events[i];
+        if (event->origin.source != KVM_TYPES_INPUT_SYNTHETIC || event->origin.identity ||
+            event->type != KVM_TYPES_EVENT_KEY || event->data.key.key != keys[i].key ||
             event->data.key.scan_code != keys[i].scan || event->data.key.flags != keys[i].flags ||
             event->data.key.pressed != keys[i].pressed) return LIB_FALSE;
     }

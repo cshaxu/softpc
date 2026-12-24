@@ -9,7 +9,7 @@
 static const char *input;
 static lib_size input_size;
 static const char *directory = "C:\\tools";
-lib_status base_process_executable_directory(char *output, lib_size capacity)
+lib_status lib_base_process_executable_directory(char *output, lib_size capacity)
 {
     lib_size size = lib_text_length(directory) + 1u;
     if (size > capacity) return LIB_STATUS_IO_ERROR;
@@ -84,7 +84,7 @@ int main(void)
     ibmpc_product_ui_options ui;
     assert(config.console_control == 0);
     assert(app_startup_compose_ui(&config, &ui) == LIB_STATUS_OK);
-    assert(ui.kvm.display == KVM_SESSION_CONSOLE && !ui.kvm.full_screen && !ui.console_control);
+    assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.full_screen && !ui.console_control);
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_READONLY);
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
     input = "hard_disk=\"disk#one;two.img\" # comment\n";
@@ -100,11 +100,11 @@ int main(void)
     input = "initial_full_screen=1\ndisplay=console\n";
     assert(app_load_startup_config(path, &config));
     assert(app_startup_compose_ui(&config, &ui) == LIB_STATUS_OK);
-    assert(ui.kvm.display == KVM_SESSION_WINDOW && ui.kvm.full_screen && ui.console_control);
+    assert(ui.kvm.display == KVM_TYPES_SESSION_WINDOW && ui.kvm.full_screen && ui.console_control);
     input = "initial_full_screen=0\n";
     assert(app_load_startup_config(path, &config));
     assert(app_startup_compose_ui(&config, &ui) == LIB_STATUS_OK);
-    assert(ui.kvm.display == KVM_SESSION_CONSOLE && !ui.kvm.full_screen && ui.console_control);
+    assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.full_screen && ui.console_control);
     input = "initial_full_screen=10";
     assert(!app_load_startup_config(path, &config));
     input = "initial_full_screen=2";

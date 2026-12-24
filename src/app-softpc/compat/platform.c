@@ -540,7 +540,7 @@ static lib_u64 softpc_clock_ticks(void)
 {
     lib_u64 frequency;
     lib_u64 counter;
-    if (base_clock_monotonic_counter(&counter, &frequency) != LIB_STATUS_OK) {
+    if (lib_base_clock_monotonic_counter(&counter, &frequency) != LIB_STATUS_OK) {
         softpc_clock_failed = TRUE;
         softpc_ccpu_lifecycle_request_exit();
         return 0;

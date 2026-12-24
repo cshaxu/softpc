@@ -11,9 +11,9 @@ static _Thread_local machine_fake *executor_fixture;
 static lib_bool fake_reset(void *opaque)
 {
     machine_fake *fake = (machine_fake *)opaque;
-    base_sync_event_reset(fake->stopped);
-    base_sync_event_reset(fake->wake);
-    base_sync_event_reset(fake->run_waiting);
+    lib_base_sync_event_reset(fake->stopped);
+    lib_base_sync_event_reset(fake->wake);
+    lib_base_sync_event_reset(fake->run_waiting);
     lib_atomic_i32_fetch_add_explicit(&fake->resets, 1, LIB_MEMORY_ORDER_SEQ_CST);
     return LIB_TRUE;
 }
@@ -21,24 +21,24 @@ static lib_bool fake_reset(void *opaque)
 static lib_bool fake_run(void *opaque)
 {
     machine_fake *fake = (machine_fake *)opaque;
-    base_sync_event *events[2] = { fake->stopped, fake->wake };
+    lib_base_sync_event *events[2] = { fake->stopped, fake->wake };
     lib_atomic_i32_fetch_add_explicit(&fake->runs, 1, LIB_MEMORY_ORDER_SEQ_CST);
     executor_fixture = fake;
     if (fake->callback != LIB_NULL) fake->callback(fake->callback_context);
     for (;;) {
-        base_sync_event_signal(fake->run_waiting);
+        lib_base_sync_event_signal(fake->run_waiting);
         lib_u32 index;
-        if (base_sync_wait_any(events, 2u, LIB_NULL, 5000u, &index) !=
-            BASE_SYNC_WAIT_SIGNALED) return LIB_FALSE;
+        if (lib_base_sync_wait_any(events, 2u, LIB_NULL, 5000u, &index) !=
+            LIB_BASE_SYNC_WAIT_SIGNALED) return LIB_FALSE;
         if (index == 0u) return LIB_TRUE;
-        base_sync_event_reset(fake->wake);
+        lib_base_sync_event_reset(fake->wake);
         if (lib_atomic_i32_load_explicit(&fake->fail_run, LIB_MEMORY_ORDER_SEQ_CST)) return LIB_FALSE;
         if (fake->callback != LIB_NULL) fake->callback(fake->callback_context);
     }
 }
 
 static void fake_request_stop(void *opaque)
-{ base_sync_event_signal(((machine_fake *)opaque)->stopped); }
+{ lib_base_sync_event_signal(((machine_fake *)opaque)->stopped); }
 static void fake_request_wake(void *opaque)
 {
     machine_fake *fake = (machine_fake *)opaque;
@@ -51,7 +51,7 @@ static void fake_request_wake(void *opaque)
         lib_atomic_i32_fetch_add_explicit(&fake->state_reads, 1, LIB_MEMORY_ORDER_SEQ_CST);
         lib_atomic_i32_exchange_explicit(&fake->state_read_ready, 1, LIB_MEMORY_ORDER_SEQ_CST);
     }
-    base_sync_event_signal(fake->wake);
+    lib_base_sync_event_signal(fake->wake);
 }
 static lib_bool fake_set_media(void *opaque, const char *path,
     lib_storage_medium_mode mode)
@@ -76,20 +76,20 @@ static void fake_set_callback(void *opaque, emulator_machine_executor_callback c
     fake->callback = callback;
     fake->callback_context = context;
 }
-static void fake_deliver_input(void *opaque, const kvm_input_event *event)
+static void fake_deliver_input(void *opaque, const kvm_types_input_event *event)
 {
     machine_fake *fake = (machine_fake *)opaque;
     (void)event;
     lib_atomic_i32_fetch_add_explicit(&fake->inputs, 1, LIB_MEMORY_ORDER_SEQ_CST);
-    base_sync_event_signal(fake->input);
+    lib_base_sync_event_signal(fake->input);
 }
-static lib_status fake_copy_frame(void *opaque, kvm_window_frame_storage *frame,
+static lib_status fake_copy_frame(void *opaque, kvm_types_window_frame_storage *frame,
     lib_bool *produced)
 {
     machine_fake *fake = opaque;
     if (lib_atomic_i32_load_explicit(&fake->fail_frame, LIB_MEMORY_ORDER_SEQ_CST))
         return LIB_STATUS_IO_ERROR;
-    lib_test_assert(kvm_window_frame_prepare_text(frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_window_frame_prepare_text(frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
     *produced = LIB_TRUE;
     frame->data.text->text_columns = 80u;
     frame->data.text->text_rows = 50u;
@@ -107,7 +107,7 @@ static lib_status fake_begin_state_read(void *opaque,
     if (writer == LIB_NULL || writer->write == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (lib_atomic_i32_exchange_explicit(&fake->fail_after_read_arm, 0, LIB_MEMORY_ORDER_SEQ_CST)) {
         lib_atomic_i32_exchange_explicit(&fake->fail_run, 1, LIB_MEMORY_ORDER_SEQ_CST);
-        base_sync_event_signal(fake->wake);
+        lib_base_sync_event_signal(fake->wake);
         return LIB_STATUS_OK;
     }
     if (lib_atomic_i32_exchange_explicit(&fake->defer_state_read, 0, LIB_MEMORY_ORDER_SEQ_CST) != 0) {
@@ -162,16 +162,16 @@ void machine_fake_note_state(void *opaque, emulator_machine_state state,
     lib_atomic_i32_fetch_add_explicit(&fake->notifications, 1, LIB_MEMORY_ORDER_SEQ_CST);
     if (state == EMULATOR_MACHINE_RUNNING) {
         lib_atomic_i32_fetch_add_explicit(&fake->running_notifications, 1, LIB_MEMORY_ORDER_SEQ_CST);
-        base_sync_event_signal(fake->running);
+        lib_base_sync_event_signal(fake->running);
     }
     if (state == EMULATOR_MACHINE_PAUSED)
         lib_atomic_i32_fetch_add_explicit(&fake->paused_notifications, 1, LIB_MEMORY_ORDER_SEQ_CST);
     if (state == EMULATOR_MACHINE_STOPPED && fake->callback_entered != LIB_NULL) {
-        base_sync_event_signal(fake->callback_entered);
-        lib_test_assert(base_sync_event_wait(fake->callback_release, 5000u) == BASE_SYNC_WAIT_SIGNALED);
+        lib_base_sync_event_signal(fake->callback_entered);
+        lib_test_assert(lib_base_sync_event_wait(fake->callback_release, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     }
-    if (state == EMULATOR_MACHINE_STOPPED) base_sync_event_signal(fake->state_stopped);
-    if (state == EMULATOR_MACHINE_RESET_COMPLETED) base_sync_event_signal(fake->reset_completed);
+    if (state == EMULATOR_MACHINE_STOPPED) lib_base_sync_event_signal(fake->state_stopped);
+    if (state == EMULATOR_MACHINE_RESET_COMPLETED) lib_base_sync_event_signal(fake->reset_completed);
 }
 void machine_fake_note_frame(void *opaque, lib_u32 sequence, lib_bool graphics,
     lib_u32 generation)
@@ -179,21 +179,21 @@ void machine_fake_note_frame(void *opaque, lib_u32 sequence, lib_bool graphics,
     machine_fake *fake = (machine_fake *)opaque;
     (void)sequence; (void)graphics; (void)generation;
     lib_atomic_i32_fetch_add_explicit(&fake->notifications, 1, LIB_MEMORY_ORDER_SEQ_CST);
-    base_sync_event_signal(fake->frame);
+    lib_base_sync_event_signal(fake->frame);
 }
 
 static void machine_fake_events(machine_fake *fake, lib_bool create)
 {
-    base_sync_event **slots[] = {
+    lib_base_sync_event **slots[] = {
         &fake->stopped, &fake->state_stopped, &fake->reset_completed, &fake->wake,
         &fake->running, &fake->run_waiting, &fake->frame, &fake->input
     };
     for (lib_size i = 0; i < sizeof(slots) / sizeof(slots[0]); ++i) {
         if (create) {
-            lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, slots[i]) == LIB_STATUS_OK);
+            lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, slots[i]) == LIB_STATUS_OK);
             lib_test_assert(*slots[i] != LIB_NULL);
         } else {
-            base_sync_event_destroy(*slots[i]);
+            lib_base_sync_event_destroy(*slots[i]);
         }
     }
 }

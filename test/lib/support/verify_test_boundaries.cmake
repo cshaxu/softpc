@@ -100,7 +100,7 @@ foreach(path IN LISTS files)
         shared_c_tokens(tokens "${source}")
         string(REGEX REPLACE "[ \t\r\n]+" " " tokens "${tokens}")
         if(tokens MATCHES "(^|[^A-Za-z0-9_])lib_audio_[A-Za-z0-9_]+ *[(]([^;]*[^A-Za-z0-9_;])?LIB_NULL([^A-Za-z0-9_;][^;]*)?[)] *== *LIB_STATUS_INVALID_ARGUMENT([^A-Za-z0-9_]|$)" OR
-           tokens MATCHES "(^|[^A-Za-z0-9_])base_sync_event_wait *[(] *LIB_NULL *,")
+           tokens MATCHES "(^|[^A-Za-z0-9_])lib_base_sync_event_wait *[(] *LIB_NULL *,")
             shared_reject("Public argument test belongs at root: ${relative}")
         endif()
     endif()

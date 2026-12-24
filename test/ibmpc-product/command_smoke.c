@@ -19,9 +19,9 @@ static lib_bool fixture_hotkey(void *context, emulator_machine *machine,
     return LIB_TRUE;
 }
 
-static lib_bool capture_input(void *context, const kvm_input_event *event)
+static lib_bool capture_input(void *context, const kvm_types_input_event *event)
 {
-    *(kvm_input_event *)context = *event;
+    *(kvm_types_input_event *)context = *event;
     return LIB_TRUE;
 }
 
@@ -36,35 +36,35 @@ static lib_bool check_hotkey_order(const char *text)
     return LIB_TRUE;
 }
 
-static lib_bool check_chords(const kvm_hotkey_registry *registry)
+static lib_bool check_chords(const kvm_base_hotkey_registry *registry)
 {
-    kvm_hotkey_matcher matcher;
-    kvm_input_event key = { .type = KVM_EVENT_KEY,
+    kvm_base_hotkey_matcher matcher;
+    kvm_types_input_event key = { .type = KVM_TYPES_EVENT_KEY,
         .data.key = { .key = LIB_KEY_ENTER, .scan_code = 0x1c, .pressed = LIB_TRUE,
             .modifiers = LIB_KEY_MODIFIER_ALT } };
-    kvm_hotkey_matcher_initialize(&matcher, registry);
-    kvm_input_event received = {0};
-    lib_bool ok = kvm_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
-        received.type == KVM_EVENT_KEY && received.data.key.key == LIB_KEY_ENTER;
+    kvm_base_hotkey_matcher_initialize(&matcher, registry);
+    kvm_types_input_event received = {0};
+    lib_bool ok = kvm_base_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
+        received.type == KVM_TYPES_EVENT_KEY && received.data.key.key == LIB_KEY_ENTER;
     key.data.key.key = 'F';
     key.data.key.scan_code = 0x21;
     key.data.key.modifiers |= LIB_KEY_MODIFIER_CONTROL;
-    ok = ok && kvm_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
-        received.type == KVM_EVENT_KEY && received.data.key.key == LIB_KEY_ENTER;
+    ok = ok && kvm_base_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
+        received.type == KVM_TYPES_EVENT_KEY && received.data.key.key == LIB_KEY_ENTER;
     key.data.key.pressed = LIB_FALSE;
-    ok = ok && kvm_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
-        received.type == KVM_EVENT_HOTKEY &&
-        lib_text_compare((const char *)received.data.hotkey.identifier, KVM_TOGGLE_FULLSCREEN) == 0;
-    kvm_hotkey_matcher_discard(&matcher);
+    ok = ok && kvm_base_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
+        received.type == KVM_TYPES_EVENT_HOTKEY &&
+        lib_text_compare((const char *)received.data.hotkey.identifier, KVM_TYPES_TOGGLE_FULLSCREEN) == 0;
+    kvm_base_hotkey_matcher_discard(&matcher);
     return ok;
 }
 
-static lib_bool fixture_dispatch_hotkey(void *context, const kvm_input_event *event)
+static lib_bool fixture_dispatch_hotkey(void *context, const kvm_types_input_event *event)
 {
     const emulator_session_command_provider *provider = context;
     emulator_session_command_result result = {0};
 
-    return event->type == KVM_EVENT_HOTKEY &&
+    return event->type == KVM_TYPES_EVENT_HOTKEY &&
         provider->handle_hotkey(provider->context, EMULATOR_SESSION_MACHINE_RUNNING,
             event->data.hotkey.identifier, &result) &&
         result.request == EMULATOR_SESSION_REQUEST_PAUSE;
@@ -155,7 +155,7 @@ static lib_i32 check_registration(ibmpc_product_extensions conflicting)
     conflict.registration.key = 'D';
     if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_INVALID_STATE) return 21;
-    conflict.registration = (kvm_hotkey_registration){
+    conflict.registration = (kvm_base_hotkey_registration){
         'W', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE};
     if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_INVALID_STATE) return 22;
@@ -170,16 +170,16 @@ static lib_i32 check_registration(ibmpc_product_extensions conflicting)
 
 static lib_i32 check_delivery(ibmpc_product_context *command, emulator_session_command_provider provider)
 {
-    kvm_hotkey_matcher matcher;
+    kvm_base_hotkey_matcher matcher;
 
     if (!provider.handle_window_close ||
         provider.handle_window_close(provider.context) != EMULATOR_SESSION_REQUEST_PAUSE) return 33;
-    kvm_hotkey_matcher_initialize(&matcher, &command->hotkey_registry);
-    const lib_bool delivered = kvm_hotkey_matcher_submit(&matcher,
-        &(kvm_input_event){.type = KVM_EVENT_KEY, .data.key = {.key = 'W',
+    kvm_base_hotkey_matcher_initialize(&matcher, &command->hotkey_registry);
+    const lib_bool delivered = kvm_base_hotkey_matcher_submit(&matcher,
+        &(kvm_types_input_event){.type = KVM_TYPES_EVENT_KEY, .data.key = {.key = 'W',
             .modifiers = LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, .pressed = LIB_TRUE}},
         fixture_dispatch_hotkey, &provider, LIB_TRUE);
-    kvm_hotkey_matcher_discard(&matcher);
+    kvm_base_hotkey_matcher_discard(&matcher);
     if (!delivered || hotkey_submissions != 1u || command->hotkey_registry.count != 7u) return 20;
     return 0;
 }

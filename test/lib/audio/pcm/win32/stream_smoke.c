@@ -149,21 +149,21 @@ static lib_win32_dword wait_events(lib_win32_dword count,
 #define lib_win32_wait_for_multiple_objects wait_events
 #include "lib/audio/pcm/win32/stream.c"
 
-static audio_pcm_gain gain;
+static lib_audio_pcm_gain gain;
 
-static lib_status submit(audio_pcm_stream_platform *platform, const lib_i16 *samples,
+static lib_status submit(lib_audio_pcm_stream_platform *platform, const lib_i16 *samples,
     lib_u32 count, lib_u32 *out_accepted)
 {
     lib_u32 writable;
     *out_accepted = 0;
-    lib_status status = audio_pcm_stream_platform_wait_writable(platform, &writable);
-    return status == LIB_STATUS_OK ? audio_pcm_stream_platform_enqueue(platform,
+    lib_status status = lib_audio_pcm_platform_stream_wait_writable(platform, &writable);
+    return status == LIB_STATUS_OK ? lib_audio_pcm_platform_stream_enqueue(platform,
         samples, gain, count, writable, out_accepted) : status;
 }
 
 static void clear_probe(void)
 {
-    gain = (audio_pcm_gain){{65535u, 65535u}};
+    gain = (lib_audio_pcm_gain){{65535u, 65535u}};
     calls = fail_at = acquired = released = initialized = uninitialized = closed = 0;
     started = stopped = reset = waits = padding = pending_frames = delivered_samples = 0;
     events_created = 0;
@@ -182,21 +182,21 @@ static void check_playback(const lib_i16 *samples)
 {
     const lib_u32 rates[] = {3921, 8000, 11025, 12345, 22050, 44100, 48000};
     for (lib_size rate = 0; rate < sizeof(rates) / sizeof(*rates); ++rate) for (channels = 1; channels <= 2; ++channels) {
-        audio_pcm_stream_platform *platform = LIB_NULL;
+        lib_audio_pcm_stream_platform *platform = LIB_NULL;
         lib_u32 accepted, writable;
         lib_u64 submitted, consumed;
         expected_rate = rates[rate];
         lib_audio_pcm_stream_options options = {expected_rate, channels};
         clear_probe();
-        lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
-        lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_OK);
-        lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_INVALID_STATE && platform);
+        lib_test_assert(lib_audio_pcm_platform_stream_create(&options, &platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_worker_attach(platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_destroy(&platform) == LIB_STATUS_INVALID_STATE && platform);
         lib_test_assert(delivered_samples == 0 && started == 1);
         padding = 4;
-        lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
         lib_test_assert(submitted == 0 && consumed == 0);
         padding = 4;
-        lib_test_assert(audio_pcm_stream_platform_wait_writable(platform, &writable) == LIB_STATUS_OK && waits == 1);
+        lib_test_assert(lib_audio_pcm_platform_stream_wait_writable(platform, &writable) == LIB_STATUS_OK && waits == 1);
         for (lib_u32 run = 0; run < 2; ++run) {
             delivered_samples = 0;
             padding = run ? 4 : 0;
@@ -205,36 +205,36 @@ static void check_playback(const lib_i16 *samples)
             lib_test_assert(padding_queries == 5u + run);
             lib_test_assert(accepted == 9 && delivered_samples == 9 * channels);
             lib_test_assert(lib_memory_compare(samples, delivered, delivered_samples * sizeof(*samples)) == 0);
-            lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
             lib_test_assert(submitted == 9 && consumed == 8);
-            lib_test_assert(audio_pcm_stream_platform_wait_progress(platform) == LIB_STATUS_OK);
-            lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_wait_progress(platform) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
             lib_test_assert(submitted == 9 && consumed == 9);
             /* An additional native wake with no input cannot invent consumption. */
-            lib_test_assert(audio_pcm_stream_platform_wait_progress(platform) == LIB_STATUS_OK);
-            lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_wait_progress(platform) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
             lib_test_assert(submitted == 9 && consumed == 9);
-            lib_test_assert(audio_pcm_stream_platform_clear(platform, &consumed) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_clear(platform, &consumed) == LIB_STATUS_OK);
             lib_test_assert(consumed == 9u);
             padding = 0;
-            lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
             lib_test_assert(submitted == 0 && consumed == 0);
         }
         padding = 4; wait_result = LIB_WIN32_WAIT_OBJECT_0 + 1;
-        lib_test_assert(audio_pcm_stream_platform_wait_writable(platform, &writable) == LIB_STATUS_LIMIT_EXCEEDED);
+        lib_test_assert(lib_audio_pcm_platform_stream_wait_writable(platform, &writable) == LIB_STATUS_LIMIT_EXCEEDED);
         padding = 4;
         lib_test_assert(submit(platform, samples, 1, &accepted) == LIB_STATUS_LIMIT_EXCEEDED);
         lib_test_assert(accepted == 0);
         padding = 4; wait_result = LIB_WIN32_WAIT_FAILED;
-        lib_test_assert(audio_pcm_stream_platform_wait_writable(platform, &writable) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(lib_audio_pcm_platform_stream_wait_writable(platform, &writable) == LIB_STATUS_IO_ERROR);
         padding = 5;
-        lib_test_assert(audio_pcm_stream_platform_wait_writable(platform, &writable) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(lib_audio_pcm_platform_stream_wait_writable(platform, &writable) == LIB_STATUS_IO_ERROR);
         lib_test_assert(submit(platform, samples, 1, &accepted) == LIB_STATUS_IO_ERROR);
         lib_test_assert(accepted == 0);
-        lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_IO_ERROR);
         lib_test_assert(submitted == 0 && consumed == 0);
         padding = 0; fail_at = calls + 1;
-        lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_IO_ERROR);
         lib_test_assert(submitted == 0 && consumed == 0);
         fail_at = 0;
         /* Padding, GetBuffer and ReleaseBuffer failures must not claim any
@@ -250,22 +250,22 @@ static void check_playback(const lib_i16 *samples)
         }
         /* A pending interruption may arrive after a prefix was committed. */
         padding = 0; delivered_samples = 0; wait_result = LIB_WIN32_WAIT_OBJECT_0;
-        lib_test_assert(audio_pcm_stream_platform_cancel_wait(platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_cancel_wait(platform) == LIB_STATUS_OK);
         lib_test_assert(submit(platform, samples, 9, &accepted) == LIB_STATUS_LIMIT_EXCEEDED);
         lib_test_assert(accepted == 4 && delivered_samples == 4 * channels);
-        lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
         lib_test_assert(submitted == 7 && consumed == 3);
         lib_test_assert(submit(platform, samples + accepted * channels,
             9 - accepted, &accepted) == LIB_STATUS_OK);
         lib_test_assert(accepted == 5 && delivered_samples == 9 * channels);
         lib_test_assert(lib_memory_compare(samples, delivered, delivered_samples * sizeof(*samples)) == 0);
         /* Clear also consumes cancellation when no native wait observed it. */
-        lib_test_assert(audio_pcm_stream_platform_cancel_wait(platform) == LIB_STATUS_OK);
-        lib_test_assert(audio_pcm_stream_platform_clear(platform, &consumed) == LIB_STATUS_OK && !interrupted);
-        audio_pcm_stream_platform_worker_detach(platform);
+        lib_test_assert(lib_audio_pcm_platform_stream_cancel_wait(platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_clear(platform, &consumed) == LIB_STATUS_OK && !interrupted);
+        lib_audio_pcm_platform_stream_worker_detach(platform);
         check_endpoint_balance();
         lib_test_assert(started == 4 && stopped == 4 && reset == 4);
-        lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK && platform == LIB_NULL);
+        lib_test_assert(lib_audio_pcm_platform_stream_destroy(&platform) == LIB_STATUS_OK && platform == LIB_NULL);
         lib_test_assert(closed == events_created && closed == 2);
     }
 }
@@ -276,65 +276,65 @@ static void check_failures(const lib_i16 *samples)
      * must be released, and the platform remains safe to destroy. */
     channels = 1; expected_rate = 48000;
     for (lib_u32 failure = 1; failure <= 13; ++failure) {
-        audio_pcm_stream_platform *platform = LIB_NULL;
+        lib_audio_pcm_stream_platform *platform = LIB_NULL;
         lib_audio_pcm_stream_options options = {expected_rate, channels};
         clear_probe(); fail_at = failure;
-        lib_status status = audio_pcm_stream_platform_create(&options, &platform);
+        lib_status status = lib_audio_pcm_platform_stream_create(&options, &platform);
         if (status == LIB_STATUS_OK) {
-            lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_IO_ERROR);
-            lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_worker_attach(platform) == LIB_STATUS_IO_ERROR);
+            lib_test_assert(lib_audio_pcm_platform_stream_destroy(&platform) == LIB_STATUS_OK);
         } else lib_test_assert(status == LIB_STATUS_IO_ERROR && platform == LIB_NULL);
         check_endpoint_balance();
         lib_test_assert(closed == events_created);
     }
     {
-        audio_pcm_stream_platform *platform = LIB_NULL;
+        lib_audio_pcm_stream_platform *platform = LIB_NULL;
         lib_audio_pcm_stream_options options = {48000, 1};
         lib_u32 accepted;
         lib_u64 submitted, consumed;
         const lib_u16 half_gain[1] = {32768u};
         clear_probe();
         options.sample_rate = LIB_UINT32_MAX;
-        lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_UNSUPPORTED);
+        lib_test_assert(lib_audio_pcm_platform_stream_create(&options, &platform) == LIB_STATUS_UNSUPPORTED);
         lib_test_assert(calls == 0 && platform == LIB_NULL);
         for (options.channel_count = 1u; options.channel_count <= 2u; ++options.channel_count) {
             options.sample_rate = LIB_UINT32_MAX / (options.channel_count * sizeof(lib_i16));
-            lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
-            lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_create(&options, &platform) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_destroy(&platform) == LIB_STATUS_OK);
             ++options.sample_rate;
-            lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_UNSUPPORTED);
+            lib_test_assert(lib_audio_pcm_platform_stream_create(&options, &platform) == LIB_STATUS_UNSUPPORTED);
             lib_test_assert(platform == LIB_NULL);
         }
         options.channel_count = 1u;
         options.sample_rate = 48000;
         format_status = LIB_WIN32_AUDIO_UNSUPPORTED_FORMAT;
-        lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_create(&options, &platform) == LIB_STATUS_OK);
         options = (lib_audio_pcm_stream_options){ 44100u, 2u };
-        lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_UNSUPPORTED);
+        lib_test_assert(lib_audio_pcm_platform_stream_worker_attach(platform) == LIB_STATUS_UNSUPPORTED);
         options = (lib_audio_pcm_stream_options){ 48000u, 1u };
         check_endpoint_balance();
-        lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_destroy(&platform) == LIB_STATUS_OK);
         clear_probe();
-        lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
-        lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_create(&options, &platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_worker_attach(platform) == LIB_STATUS_OK);
         gain.channels[0] = half_gain[0];
         /* Two priming frames remain ahead of one newly submitted input frame. */
         padding = 2;
         lib_test_assert(submit(platform, samples, 1, &accepted) == LIB_STATUS_OK);
         lib_test_assert(delivered[0] == -4000);
-        lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
         lib_test_assert(submitted == 1 && consumed == 0);
         padding = 1;
-        lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
         lib_test_assert(submitted == 1 && consumed == 0);
         padding = 0;
-        lib_test_assert(audio_pcm_stream_platform_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_progress(platform, &submitted, &consumed) == LIB_STATUS_OK);
         lib_test_assert(submitted == 1 && consumed == 1);
         platform->submitted_frames = LIB_UINT64_MAX;
         lib_test_assert(submit(platform, samples, 1, &accepted) == LIB_STATUS_LIMIT_EXCEEDED);
         lib_test_assert(accepted == 0 && platform->submitted_frames == LIB_UINT64_MAX);
-        audio_pcm_stream_platform_worker_detach(platform);
-        lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
+        lib_audio_pcm_platform_stream_worker_detach(platform);
+        lib_test_assert(lib_audio_pcm_platform_stream_destroy(&platform) == LIB_STATUS_OK);
     }
 }
 
@@ -343,15 +343,15 @@ static void check_gain_and_close(void)
     /* Gain belongs to input channels, regardless of the native mix layout.
      * The adapter must not acquire a native channel-volume service. */
     for (channels = 1; channels <= 2; ++channels) {
-        audio_pcm_stream_platform *platform = LIB_NULL;
+        lib_audio_pcm_stream_platform *platform = LIB_NULL;
         lib_audio_pcm_stream_options options = {22050, channels};
         const lib_i16 input[8] = {-32768, 32767, -12345, 12345, -1, 1, 0, 6553};
         const lib_i16 half[8] = {-16384, 16383, -6172, 6172, 0, 0, 0, 3276};
         const lib_u16 settings[3][2] = {{0,65535},{65535,0},{32768,32768}};
         lib_u32 accepted;
         clear_probe(); expected_rate = 22050;
-        lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
-        lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_create(&options, &platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_worker_attach(platform) == LIB_STATUS_OK);
         lib_test_assert(acquired == 4);
         for (lib_u32 mode = 0; mode < 3; ++mode) {
             padding = delivered_samples = 0;
@@ -364,20 +364,20 @@ static void check_gain_and_close(void)
                 lib_test_assert(delivered[i] == expected);
             }
             lib_u64 consumed;
-            lib_test_assert(audio_pcm_stream_platform_clear(platform, &consumed) == LIB_STATUS_OK);
+            lib_test_assert(lib_audio_pcm_platform_stream_clear(platform, &consumed) == LIB_STATUS_OK);
             lib_test_assert(consumed == accepted - padding);
         }
-        audio_pcm_stream_platform_worker_detach(platform);
-        lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
+        lib_audio_pcm_platform_stream_worker_detach(platform);
+        lib_test_assert(lib_audio_pcm_platform_stream_destroy(&platform) == LIB_STATUS_OK);
         check_endpoint_balance();
     }
     {
-        audio_pcm_stream_platform *platform = LIB_NULL;
+        lib_audio_pcm_stream_platform *platform = LIB_NULL;
         lib_audio_pcm_stream_options options = {22050, 2};
         clear_probe();
-        lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_platform_stream_create(&options, &platform) == LIB_STATUS_OK);
         fail_close = LIB_TRUE;
-        lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_IO_ERROR && !platform);
+        lib_test_assert(lib_audio_pcm_platform_stream_destroy(&platform) == LIB_STATUS_IO_ERROR && !platform);
         lib_test_assert(closed == 1u);
     }
 }

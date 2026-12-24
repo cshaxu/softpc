@@ -77,6 +77,24 @@ function logicalSource(text) {
         token => token.startsWith('/') ? ' ' : token);
 }
 
+// Platform providers implement their parent's ABI. Only private helpers
+// belong to the platform directory itself.
+function checkNames(file, text, fail) {
+    if (!/^src\/(lib\/(?!types\/)|kvm\/|emulator\/)[^/]+\//.test(file)) return;
+    const path = dirname(file).slice(4).replace(/[-/]/g, '_');
+    const abi = path.replace(/_(linux|win32)$/, '');
+    function requireOwner(name, prefix) {
+        const lower = name.toLowerCase();
+        if (lower !== prefix && !lower.startsWith(prefix + '_'))
+            fail(name + ' requires owner ' + prefix);
+    }
+    const declarations = /^(?!typedef\b)(static\s+)?(?:inline\s+)?(?:const\s+)?\w+[\t *]+(?:LIB_WIN32_(?:WINAPI|CALLBACK)\s+)?(\w+)\s*\(/gm;
+    for (const [, local, name] of text.matchAll(declarations))
+        requireOwner(name, local ? path : abi);
+    for (const [, name] of text.matchAll(/^(?:typedef\s+\w+\s*\(\s*\*\s*|typedef\s+(?:struct|enum|union)\s+|}[ \t]+(?=\w+;)|#define[ \t]+)([a-zA-Z]\w*)/gm))
+        requireOwner(name, abi);
+}
+
 export function checkBoundary(root, database) {
     const key = path => relative(root, path).replaceAll('\\', '/').toLowerCase();
     const files = new Map();
@@ -108,9 +126,10 @@ export function checkBoundary(root, database) {
         let text = contents.get(file);
         if (text === undefined) {
             text = logicalSource(readFileSync(files.get(file), 'latin1'));
+            checkNames(file, text, fail);
             if (/^src\/(emulator|ibmpc-product)\//.test(file)) {
                 const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
-                if (/\b(?:lib_bool\s+(?:keep_mouse_capture_on_unfocus|full_screen)|kvm_window_content_policy\s+content_policy|kvm_session_selection\s+display)\s*;/.test(code))
+                if (/\b(?:lib_bool\s+(?:keep_mouse_capture_on_unfocus|full_screen)|kvm_types_window_content_policy\s+content_policy|kvm_types_session_selection\s+display)\s*;/.test(code))
                     fail('embed kvm_session_options instead of copying its fields');
                 if (/\bemulator_session_bind_presentation\b/.test(code))
                     fail('Session must construct Presentation');
@@ -118,7 +137,7 @@ export function checkBoundary(root, database) {
             contents.set(file, text);
         }
         if (/^(src|test)\/(app-softpc|integration)\//.test(file) &&
-            /\b(lib_console_write_text_frame|kvm_frame_exchange_publish)\b/.test(
+            /\b(lib_console_write_text_frame|kvm_base_frame_exchange_publish)\b/.test(
                 text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' '))) fail('uncontrolled frame writer');
         if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\bsoftpc_machine_\w+\s*\(/.test(text)) fail('raw machine call');
         if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\bvm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');

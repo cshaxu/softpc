@@ -15,7 +15,7 @@ typedef struct media_page {
 typedef struct media_slot {
     lib_u32 present, mode;
     lib_u64 size, page_count;
-    lib_u8 digest[BASE_SHA256_BYTES];
+    lib_u8 digest[LIB_BASE_SHA256_BYTES];
     char path[SOFTPC_MEDIA_ARCHIVE_PATH_MAX];
     media_page *pages;
     lib_storage_medium *medium;
@@ -34,7 +34,7 @@ static void media_view(unsigned index, softpc_media_view *view)
 
 static lib_status verify_base(const media_slot *slot, lib_storage_medium *base)
 {
-    lib_u8 digest[BASE_SHA256_BYTES];
+    lib_u8 digest[LIB_BASE_SHA256_BYTES];
     if (lib_storage_medium_byte_count(base) != slot->size) return LIB_STATUS_INVALID_ARGUMENT;
     lib_status status = lib_storage_medium_base_sha256(base, NULL, NULL, digest);
     if (status != LIB_STATUS_OK) return status;

@@ -473,8 +473,8 @@ static void run_keyboard_boot_image(const char *path)
     assert(softpc_machine_read_physical(machine, 0x500u, &marker, 1u) == SOFTPC_MACHINE_OK);
     assert(marker == 0x1eu);
     /* Exercise the public-key -> private adapter -> original keycode path. */
-    kvm_input_event event = { 0 };
-    event.type = KVM_EVENT_KEY;
+    kvm_types_input_event event = { 0 };
+    event.type = KVM_TYPES_EVENT_KEY;
     static const struct { lib_key key; lib_u8 scan, flags, number; } cases[] = {
         { 'C', 0x2eu, 0u, 48u }, { LIB_KEY_NUM_LOCK, 0x45u, 0u, 90u },
         { LIB_KEY_PAUSE, 0x45u, 0u, 126u }, { LIB_KEY_CONTROL, 0x1du, 0u, 58u },

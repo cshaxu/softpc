@@ -34,7 +34,7 @@ lib_status lib_storage_medium_destroy(lib_storage_medium **medium);
 typedef lib_status (*lib_storage_changed_page)(void *context, lib_size offset,
     const lib_u8 *bytes, lib_size count);
 lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
-    lib_storage_changed_page visit, void *context, lib_u8 out_digest[BASE_SHA256_BYTES]);
+    lib_storage_changed_page visit, void *context, lib_u8 out_digest[LIB_BASE_SHA256_BYTES]);
 
 lib_size lib_storage_medium_byte_count(const lib_storage_medium *medium);
 lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,

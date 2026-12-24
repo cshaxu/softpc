@@ -82,7 +82,7 @@ typedef struct emulator_session_command_provider {
         const lib_u8 *identifier, emulator_session_command_result *out_result);
     /* Optional. Called synchronously on the Session thread for settled sizes.
      * The provider owns guest mode selection and any executor handoff. */
-    void (*note_viewport)(void *context, const kvm_window_viewport *viewport);
+    void (*note_viewport)(void *context, const kvm_types_window_viewport *viewport);
     /* Optional. Called on the Session thread while running with no request in flight.
      * Return NONE to keep the window live, PAUSE to hide it on pause.
      * With a handler, closing outside Running or during a pending request
@@ -92,27 +92,27 @@ typedef struct emulator_session_command_provider {
     void *context;
 } emulator_session_command_provider;
 
-typedef struct emulator_presentation_options {
+typedef struct emulator_session_presentation_options {
     /* Product supplies leaf hotkeys. Presentation binds one delivery contract. */
     kvm_session_options kvm;
     const char *running_window_title;
     const char *paused_window_title;
     /* Product-owned text shown by a raw Console while graphics runs beside it. */
     const char *graphics_console_status_text;
-    struct kvm_publisher *publisher;
-} emulator_presentation_options;
+    struct kvm_base_publisher *publisher;
+} emulator_session_presentation_options;
 
 typedef struct emulator_session_options {
-    emulator_presentation_options presentation;
+    emulator_session_presentation_options presentation;
     emulator_session_machine_state initial_state;
     lib_bool console_control;
     emulator_machine *machine;
     emulator_session_command_provider command;
 } emulator_session_options;
 
-struct emulator_presentation;
-typedef struct emulator_presentation emulator_presentation;
-typedef struct emulator_presentation_event emulator_presentation_event;
+struct emulator_session_presentation;
+typedef struct emulator_session_presentation emulator_session_presentation;
+typedef struct emulator_session_presentation_event emulator_session_presentation_event;
 
 lib_status emulator_session_create(const emulator_session_options *options,
     emulator_session **out_session);
@@ -123,7 +123,7 @@ lib_bool emulator_session_run(emulator_session *session);
 /* These are the only async entry points. UI and machine adapters enqueue
  * copied facts; neither calls the reducer or product command provider. */
 lib_bool emulator_session_enqueue_presentation_event(void *context,
-    const emulator_presentation_event *event);
+    const emulator_session_presentation_event *event);
 lib_bool emulator_session_enqueue_runtime_completed(emulator_session *session,
     emulator_session_machine_state state, lib_u32 run_generation);
 /* Wake hint for this run; presentation metadata comes from the latest frame. */

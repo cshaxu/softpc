@@ -20,13 +20,13 @@ static int vm_keyboard_known_key(lib_key key)
 }
 
 int vm_keyboard_inject_machine_event(softpc_machine *machine,
-    const kvm_input_event *event)
+    const kvm_types_input_event *event)
 {
     KEY_EVENT_RECORD copy;
     BYTE key_number;
 
     if (machine == NULL || event == NULL ||
-        event->type != KVM_EVENT_KEY || !vm_keyboard_known_key(event->data.key.key)) return 0;
+        event->type != KVM_TYPES_EVENT_KEY || !vm_keyboard_known_key(event->data.key.key)) return 0;
     ZeroMemory(&copy, sizeof(copy));
     copy.bKeyDown = event->data.key.pressed != 0;
     if (event->data.key.key == LIB_KEY_PAUSE) copy.wVirtualKeyCode = VK_PAUSE;

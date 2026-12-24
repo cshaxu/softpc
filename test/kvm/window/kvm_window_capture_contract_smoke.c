@@ -5,7 +5,7 @@
 #include "kvm/window/presentation.h"
 #include "../../lib/window/capture_interface.h"
 
-static kvm_frame_exchange *frames;
+static kvm_base_frame_exchange *frames;
 static lib_u32 events, input_resets;
 static lib_bool reject_input;
 
@@ -77,7 +77,7 @@ static void check_resize_policy(kvm_window_state *c)
     lib_window_rect outer=(lib_window_rect){-8,-8,648,431};
     lib_window_rect preserved=outer;
     lib_u32 defaults=host.default_messages;
-    c->component->content_policy=KVM_WINDOW_CONTENT_ADAPTIVE;
+    c->component->content_policy=KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     lib_test_probe_zoom();
     lib_test_assert(host.default_messages==defaults+1u);
     lib_test_probe_maximize();
@@ -86,7 +86,7 @@ static void check_resize_policy(kvm_window_state *c)
     lib_test_assert(host.default_messages==defaults+3u && !lib_window_get_metrics(c->window).sizing &&
         lib_memory_compare(&outer,&preserved,sizeof(outer))==0);
     defaults=host.default_messages;
-    c->component->content_policy=KVM_WINDOW_CONTENT_SCALE;
+    c->component->content_policy=KVM_TYPES_WINDOW_CONTENT_SCALE;
     lib_test_probe_size(LIB_UINT32_MAX, &outer);
     lib_test_assert(host.default_messages==defaults+1u &&
         outer.left==preserved.left && outer.top==preserved.top &&
@@ -203,7 +203,7 @@ static void check_sizing_policy(void)
 }
 static void check_adaptive_drag(void)
 {
-    static kvm_window window = { .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE };
+    static kvm_window window = { .content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE };
 
     kvm_window_state c = { .component=&window, .mode.frozen=LIB_TRUE };
     attach(&c);
@@ -252,14 +252,14 @@ static void check_adaptive_drag(void)
 
 static void check_split_paint(void)
 {
-    static kvm_window_frame_storage frame;
-    lib_test_assert(kvm_window_frame_prepare_text(&frame, 1u, 1u, 1u, LIB_TRUE) == LIB_STATUS_OK);
-    kvm_text_frame *text = frame.data.text;
+    static kvm_types_window_frame_storage frame;
+    lib_test_assert(kvm_base_window_frame_prepare_text(&frame, 1u, 1u, 1u, LIB_TRUE) == LIB_STATUS_OK);
+    kvm_types_text_frame *text = frame.data.text;
     text->text_columns = text->text_rows = 1u;
-    text->cursor_mode = KVM_CURSOR_SOURCE;
+    text->cursor_mode = KVM_TYPES_CURSOR_SOURCE;
     text->cursor_phase = LIB_TRUE;
-    text->cursor[0] = (kvm_text_cursor_span){0u, 2u};
-    text->cursor[1] = (kvm_text_cursor_span){12u, 4u};
+    text->cursor[0] = (kvm_types_text_cursor_span){0u, 2u};
+    text->cursor[1] = (kvm_types_text_cursor_span){12u, 4u};
     static kvm_window owner_window;
     kvm_window_state c = {.component = &owner_window, .frame = &frame.frame, };
     attach(&c);
@@ -275,7 +275,7 @@ static void check_split_paint(void)
         for (lib_u32 pixel = 0; pixel < 128u; ++pixel)
             lib_test_assert(host.painted[pixel] == (step < 2u && (pixel < 16u || (step == 0u && pixel >= 96u))));
     }
-    owner_window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    owner_window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     text->cursor_phase = LIB_TRUE;
     const lib_i32 sizes[][5] = {
         {8,16,0,0,0}, {6,12,0,0,0}, {11,12,1,0,2}, {6,20,0,2,2}, {11,20,1,2,4}
@@ -291,7 +291,7 @@ static void check_split_paint(void)
     }
     host.fail_margin = LIB_TRUE;
     lib_test_assert(!lib_test_probe_paint());
-    kvm_window_frame_release(&frame);
+    kvm_base_window_frame_release(&frame);
 }
 static lib_status immediate_notification(void *p)
 { (void)p; lib_test_probe_wake(); return 0; }
@@ -312,16 +312,16 @@ static void title_notification(void *state)
     lib_test_assert(c->mode.frozen); /* Nested notification must not drain ahead of this control. */
 }
 static lib_i32 mouse_dx, mouse_dy;
-static kvm_input_event last_mouse, previous_mouse;
-static lib_bool input(void *p,const kvm_input_event *e)
+static kvm_types_input_event last_mouse, previous_mouse;
+static lib_bool input(void *p,const kvm_types_input_event *e)
 {
-    if (e->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) {
+    if (e->type == KVM_TYPES_EVENT_WINDOW_VIEWPORT_CHANGED) {
         const kvm_window_state *c = ((ack_probe *)p)->window;
         lib_test_assert(e->origin.identity == c->component->base.origin.identity);
         lib_test_assert(!c->mode.frozen && kvm_window_adaptive(c->component, c->mode) && c->component->viewport_pending);
         return !reject_input;
     }
-    if (e->type == KVM_EVENT_ACK) {
+    if (e->type == KVM_TYPES_EVENT_ACK) {
         ack_probe *ack = p;
         const kvm_window_state *c = ack->window;
         lib_test_assert(e->origin.identity == c->component->base.origin.identity);
@@ -331,8 +331,8 @@ static lib_bool input(void *p,const kvm_input_event *e)
         ack->pixel = host.surface_bits[0];
         return !reject_input;
     }
-    if (e->type == KVM_EVENT_INPUT_RESET) { ++input_resets; return !reject_input; }
-    lib_test_assert(e->type == KVM_EVENT_MOUSE);
+    if (e->type == KVM_TYPES_EVENT_INPUT_RESET) { ++input_resets; return !reject_input; }
+    lib_test_assert(e->type == KVM_TYPES_EVENT_MOUSE);
     previous_mouse = last_mouse;
     last_mouse = *e;
     mouse_dx = e->data.mouse.delta_x;
@@ -342,9 +342,9 @@ static lib_bool input(void *p,const kvm_input_event *e)
 }
 static void failure(void *p,lib_u64 id,lib_status status)
 { (void)p;(void)id;(void)status; }
-static lib_status join(kvm_component *p)
+static lib_status join(kvm_base_component *p)
 { (void)p; return LIB_STATUS_OK; }
-static void dispose(kvm_component *p) { kvm_component_mailboxes_destroy(&p->mailboxes); }
+static void dispose(kvm_base_component *p) { kvm_base_component_mailboxes_destroy(&p->mailboxes); }
 static lib_u32 control_failures;
 static void invalid_control_failure(void *p, lib_u64 id, lib_status status)
 { (void)p; lib_test_assert(id && status==LIB_STATUS_INVALID_ARGUMENT); ++control_failures; }
@@ -352,19 +352,19 @@ static void check_unknown_control(void)
 {
     static kvm_window window;
     static kvm_window_state c;
-    kvm_component_options options = {0};
-    kvm_component_delivery callbacks = {.input_sink=input,.failure_sink=invalid_control_failure};
-    kvm_component_control command={.kind=LIB_UINT32_MAX};
-    lib_test_assert(kvm_component_initialize(&window.base, &options, &callbacks,
-        KVM_INPUT_WINDOW, join, dispose)==0);
-    lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,LIB_NULL,LIB_NULL)==0);
+    kvm_base_component_options options = {0};
+    kvm_base_component_delivery callbacks = {.input_sink=input,.failure_sink=invalid_control_failure};
+    kvm_base_component_control command={.kind=LIB_UINT32_MAX};
+    lib_test_assert(kvm_base_component_initialize(&window.base, &options, &callbacks,
+        KVM_TYPES_INPUT_WINDOW, join, dispose)==0);
+    lib_test_assert(kvm_base_component_mailboxes_select_notify(&window.base.mailboxes,LIB_NULL,LIB_NULL)==0);
     attach(&c);
     c.component=&window;
-    lib_test_assert(kvm_component_enqueue_control(&window.base,&command)==0);
+    lib_test_assert(kvm_base_component_enqueue_control(&window.base,&command)==0);
     lib_test_assert(!kvm_window_consume_mailboxes(&c));
     lib_test_assert(window.base.stopping && window.base.mailboxes.closed);
     lib_test_assert(control_failures==1);
-    lib_test_assert(kvm_component_destroy(&window.base)==0);
+    lib_test_assert(kvm_base_component_destroy(&window.base)==0);
 }
 static void check_freeze_ack(kvm_window_state *c)
 {
@@ -405,20 +405,20 @@ static void check_freeze_ack(kvm_window_state *c)
 }
 
 static void init_window_probe(kvm_window *window, kvm_window_state *c,
-    ack_probe *ack, kvm_mailbox_notify_fn notify)
+    ack_probe *ack, kvm_base_mailbox_notify_fn notify)
 {
-    kvm_component_options options = {0};
-    kvm_component_delivery callbacks = {.input_sink=input,.input_context=ack,.failure_sink=failure};
+    kvm_base_component_options options = {0};
+    kvm_base_component_delivery callbacks = {.input_sink=input,.input_context=ack,.failure_sink=failure};
     *ack=(ack_probe){.window=c};
     if (!c->window) attach(c);
     c->component=window;
-    lib_test_assert(kvm_component_initialize(&window->base, &options, &callbacks,
-        KVM_INPUT_WINDOW, join,dispose)==LIB_STATUS_OK);
-    lib_test_assert(kvm_component_mailboxes_select_notify(&window->base.mailboxes,
+    lib_test_assert(kvm_base_component_initialize(&window->base, &options, &callbacks,
+        KVM_TYPES_INPUT_WINDOW, join,dispose)==LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_mailboxes_select_notify(&window->base.mailboxes,
         notify,c)==LIB_STATUS_OK);
 }
 
-static void check_fullscreen(kvm_window_content_policy policy, lib_bool frozen)
+static void check_fullscreen(kvm_types_window_content_policy policy, lib_bool frozen)
 {
     static kvm_window window;
     kvm_window_state c = {  .mode.frozen = frozen,
@@ -463,7 +463,7 @@ static void check_fullscreen(kvm_window_content_policy policy, lib_bool frozen)
     lib_test_assert(!lib_test_probe_captured() && !lib_test_probe_owner());
     lib_test_assert(lib_test_probe_border());
     lib_test_assert(kvm_window_display_rect(&c, &display));
-    lib_test_assert(display.left == (policy == KVM_WINDOW_CONTENT_SCALE ? 0 : 160));
+    lib_test_assert(display.left == (policy == KVM_TYPES_WINDOW_CONTENT_SCALE ? 0 : 160));
     lib_test_assert(c.scale_pixels == 640 && c.scale_source == 320);
     host.resize_ok = 0;
     lib_test_assert(kvm_window_set_fullscreen(&window, LIB_TRUE) == LIB_STATUS_OK);
@@ -471,7 +471,7 @@ static void check_fullscreen(kvm_window_content_policy policy, lib_bool frozen)
     lib_test_assert(window.base.failure == LIB_STATUS_IO_ERROR && !lib_test_probe_captured());
     lib_test_assert(!c.mode.fullscreen && window.content_policy == policy);
     host.resize_ok = 1;
-    lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_destroy(&window.base) == LIB_STATUS_OK);
     host.client = saved;
 }
 
@@ -487,10 +487,10 @@ static void check_ack_dispatch(void)
     lib_test_assert(!kvm_window_consume_mailboxes(&c));
     lib_test_assert(window.base.stopping);
     lib_test_assert(!ack.count);
-    lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_destroy(&window.base) == LIB_STATUS_OK);
     init_window_probe(&window,&c,&ack,immediate_notification);
     c.mode.frozen=1; host.title_ok=1; host.reenter_title=1; host.on_title=title_notification;
-    lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
+    lib_test_assert(kvm_base_component_mailboxes_select_notify(&window.base.mailboxes,
         immediate_notification,&c) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(!window.base.mailboxes.wake);
     lib_test_assert(kvm_window_set_title(&window,"reentrant notification")==0);
@@ -499,7 +499,7 @@ static void check_ack_dispatch(void)
     lib_test_assert(!window.base.mailboxes.control_count);
     lib_test_assert(ack.count==1);
     lib_test_assert(ack.frozen);
-    lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_destroy(&window.base) == LIB_STATUS_OK);
 
     /* Sink rejection must stop the FIFO before the next control executes. */
     init_window_probe(&window,&c,&ack,LIB_NULL);
@@ -512,10 +512,10 @@ static void check_ack_dispatch(void)
     lib_test_assert(window.base.mailboxes.control_count==1);
     lib_test_assert(!c.mode.frozen);
     reject_input=0;
-    lib_test_assert(kvm_component_destroy(&window.base)==0);
+    lib_test_assert(kvm_base_component_destroy(&window.base)==0);
 }
 
-static void present_frame(kvm_window_state *c, const kvm_window_frame *frame)
+static void present_frame(kvm_window_state *c, const kvm_types_window_frame *frame)
 {
     lib_test_assert(test_window_frame(c->component,frames,frame)==LIB_STATUS_OK);
     kvm_window_consume_frame(c);
@@ -528,14 +528,14 @@ static lib_bool damage_is(lib_i32 left, lib_i32 top, lib_i32 right, lib_i32 bott
 }
 
 static void check_cursor_damage(kvm_window_state *c,
-    kvm_window_frame_storage *frame)
+    kvm_types_window_frame_storage *frame)
 {
     /* Same black bitmap, but a new cursor overlay must still invalidate. */
-    kvm_window_frame_release(frame);
-    lib_test_assert(kvm_window_frame_prepare_text(frame, 1u, 2u, 1u, LIB_TRUE) == LIB_STATUS_OK);
+    kvm_base_window_frame_release(frame);
+    lib_test_assert(kvm_base_window_frame_prepare_text(frame, 1u, 2u, 1u, LIB_TRUE) == LIB_STATUS_OK);
     frame->data.text->font_height=4;
-    frame->data.text->cursor_mode=KVM_CURSOR_HOST;
-    frame->data.text->cursor[0]=(kvm_text_cursor_span){3u,1u};
+    frame->data.text->cursor_mode=KVM_TYPES_CURSOR_HOST;
+    frame->data.text->cursor[0]=(kvm_types_text_cursor_span){3u,1u};
     c->cursor_blink_visible=1;
     lib_u32 before=host.invalidations;
     present_frame(c,&frame->frame);
@@ -554,7 +554,7 @@ static void check_cursor_damage(kvm_window_state *c,
     kvm_window_advance_cursor_blink(c);
     lib_test_assert(c->cursor_blink_visible && host.invalidations==before+5);
     /* Source phases redraw an unchanged bitmap and ignore every host tick. */
-    frame->data.text->cursor_mode=KVM_CURSOR_SOURCE;
+    frame->data.text->cursor_mode=KVM_TYPES_CURSOR_SOURCE;
     frame->data.text->cursor_phase=LIB_TRUE;
     present_frame(c,&frame->frame);
     lib_test_assert(kvm_window_cursor_visible(c));
@@ -568,12 +568,12 @@ static void check_cursor_damage(kvm_window_state *c,
     frame->data.text->cursor_phase=LIB_FALSE;
     present_frame(c,&frame->frame);
     lib_test_assert(!kvm_window_cursor_visible(c) && host.invalidations==source_before+1);
-    frame->data.text->cursor_mode=KVM_CURSOR_HOST;
+    frame->data.text->cursor_mode=KVM_TYPES_CURSOR_HOST;
     present_frame(c,&frame->frame);
     lib_test_assert(kvm_window_cursor_visible(c) && c->cursor_blink_due==host.ticks+250);
     /* HOST ignores the source's false phase and starts a fresh bright interval. */
     before=host.invalidations;
-    frame->data.text->cursor_mode=KVM_CURSOR_DISABLED;
+    frame->data.text->cursor_mode=KVM_TYPES_CURSOR_DISABLED;
     present_frame(c,&frame->frame);
     lib_test_assert(host.invalidations==before+1 && host.invalidated.top==7);
 }
@@ -582,14 +582,14 @@ static void check_surface_damage(void)
 {
     static kvm_window window;
     static kvm_window_state c;
-    static kvm_window_frame_storage frame;
+    static kvm_types_window_frame_storage frame;
     ack_probe ack;
     init_window_probe(&window,&c,&ack,LIB_NULL);
     lib_test_probe_surface(LIB_FALSE);
     lib_test_probe_frame(8, 8);
     c.layout.client_surface_width=c.layout.client_surface_height=8;
     lib_test_probe_measure(8, 8);
-    lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 8u, 8u, 8u) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_window_frame_prepare_graphics(&frame, 8u, 8u, 8u) == LIB_STATUS_OK);
     /* A reentrant resize invalidating surface geometry must not touch pixels. */
     lib_window_rect saved_client=host.client;
     c.layout.client_surface_width=0;
@@ -626,20 +626,20 @@ static void check_surface_damage(void)
     lib_test_assert(host.surface_bits[0]==0x123456 && host.surface_bits[63]==0x123456);
     present_frame(&c,&frame.frame);
     lib_test_assert(host.invalidations==before+2);
-    kvm_window_frame_release(&frame);
-    lib_test_assert(kvm_window_frame_prepare_text(&frame, 1u, 1u, 1u, LIB_TRUE) == LIB_STATUS_OK);
+    kvm_base_window_frame_release(&frame);
+    lib_test_assert(kvm_base_window_frame_prepare_text(&frame, 1u, 1u, 1u, LIB_TRUE) == LIB_STATUS_OK);
     frame.data.text->font_height=8; /* Same pixel dimensions as graphics. */
     present_frame(&c,&frame.frame);
     lib_test_assert(lib_test_probe_valid() && host.invalidations==before+3);
-    kvm_window_frame_release(&frame);
-    lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 8u, 8u, 8u) == LIB_STATUS_OK);
+    kvm_base_window_frame_release(&frame);
+    lib_test_assert(kvm_base_window_frame_prepare_graphics(&frame, 8u, 8u, 8u) == LIB_STATUS_OK);
     present_frame(&c,&frame.frame);
     lib_test_assert(lib_test_probe_valid() && host.invalidations==before+3);
     lib_test_assert(damage_is(0, 0, 8, 8));
     check_cursor_damage(&c, &frame);
     before=host.invalidations;
     /* Font-only and palette-only changes go through the same pixel damage. */
-    frame.data.text->cells[0] = kvm_text_glyph(0u, 1u);
+    frame.data.text->cells[0] = kvm_base_text_glyph(0u, 1u);
     frame.data.text->text_palette[1]=0x123456;
     frame.data.text->font->primary[0]=0x80;
     present_frame(&c,&frame.frame);
@@ -653,7 +653,7 @@ static void check_surface_damage(void)
     /* Text A is skipped by latest-wins; B's full bitmap contains both edits. */
     frame.data.text->font->primary[0]=0x80;
     lib_test_assert(test_window_frame(&window, frames,&frame.frame)==0);
-    frame.data.text->cells[frame.data.text->stride] = kvm_text_glyph(0u, 1u);
+    frame.data.text->cells[frame.data.text->stride] = kvm_base_text_glyph(0u, 1u);
     present_frame(&c,&frame.frame);
     lib_test_assert(host.invalidations==before+4 && damage_is(0, 0, 1, 5));
     lib_test_assert(host.surface_bits[0]==0x654321 && host.surface_bits[32]==0x654321);
@@ -661,10 +661,10 @@ static void check_surface_damage(void)
     present_frame(&c,&frame.frame);
     lib_test_assert(host.invalidations==before+5 && host.invalidated.right==8 && host.invalidated.bottom==8);
     /* A changed gap must redraw even when the outer cursor bounds are equal. */
-    frame.data.text->cursor_mode=KVM_CURSOR_SOURCE;
+    frame.data.text->cursor_mode=KVM_TYPES_CURSOR_SOURCE;
     frame.data.text->cursor_phase=LIB_TRUE;
-    frame.data.text->cursor[0]=(kvm_text_cursor_span){0u,1u};
-    frame.data.text->cursor[1]=(kvm_text_cursor_span){3u,1u};
+    frame.data.text->cursor[0]=(kvm_types_text_cursor_span){0u,1u};
+    frame.data.text->cursor[1]=(kvm_types_text_cursor_span){3u,1u};
     present_frame(&c,&frame.frame);
     before=host.invalidations;
     frame.data.text->cursor[0].height=2u;
@@ -672,7 +672,7 @@ static void check_surface_damage(void)
     lib_test_assert(host.invalidations==before+2 && host.previous_invalidated.top==host.invalidated.top &&
         host.previous_invalidated.bottom==host.invalidated.bottom);
     lib_u32 full = host.full_invalidations;
-    window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     lib_test_probe_measure(16, 16);
     frame.data.text->cursor_phase = LIB_FALSE;
     frame.data.text->text_rows = 1;
@@ -682,7 +682,7 @@ static void check_surface_damage(void)
     present_frame(&c, &frame.frame);
     lib_test_assert(host.full_invalidations == full + 1u && damage_is(4, 6, 5, 7));
     /* A failed HOST timer transition follows the existing terminal path. */
-    frame.data.text->cursor_mode=KVM_CURSOR_HOST;
+    frame.data.text->cursor_mode=KVM_TYPES_CURSOR_HOST;
     host.timer_ok=0;
     ack.count=0;
     lib_test_assert(test_window_frame(&window, frames,&frame.frame)==LIB_STATUS_OK);
@@ -691,8 +691,8 @@ static void check_surface_damage(void)
     lib_test_assert(!ack.count);
     lib_test_assert(window.base.stopping && window.base.failure==LIB_STATUS_IO_ERROR);
     host.timer_ok=1;
-    lib_test_assert(kvm_component_destroy(&window.base)==0);
-    kvm_window_frame_release(&frame);
+    lib_test_assert(kvm_base_component_destroy(&window.base)==0);
+    kvm_base_window_frame_release(&frame);
 }
 static void check_capture_bounds(kvm_window *window, kvm_window_state *c, ack_probe *ack)
 {
@@ -722,7 +722,7 @@ static void check_capture_bounds(kvm_window *window, kvm_window_state *c, ack_pr
     host.resize_ok=0;
     resize_frame(c,640,480);
     lib_test_assert(c->layout.client_surface_width==0 && window->base.stopping);
-    lib_test_assert(kvm_component_destroy(&window->base)==LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_destroy(&window->base)==LIB_STATUS_OK);
     init_window_probe(window,c,ack,LIB_NULL);
     host.resize_ok=1;
     resize_frame(c,640,480);
@@ -731,17 +731,17 @@ static void check_capture_bounds(kvm_window *window, kvm_window_state *c, ack_pr
     lib_test_probe_measure(320, 240); host.client_ok=0;
     lib_window_measure(c->window);
     lib_test_assert(lib_window_get_metrics(c->window).client_width==320 && lib_window_get_metrics(c->window).client_height==240 && window->base.stopping);
-    lib_test_assert(kvm_component_destroy(&window->base)==LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_destroy(&window->base)==LIB_STATUS_OK);
 }
 
 static void check_blink_and_controls(kvm_window *window, kvm_window_state *c, ack_probe *ack,
-    kvm_window_frame_storage *cursor_frame)
+    kvm_types_window_frame_storage *cursor_frame)
 {
     init_window_probe(window,c,ack,LIB_NULL);
     host.client_ok=1;
     c->frame = &cursor_frame->frame;
-    lib_test_assert(kvm_window_frame_prepare_text(cursor_frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK); cursor_frame->data.text->text_columns=80; cursor_frame->data.text->text_rows=25;
-    cursor_frame->data.text->cursor_mode=KVM_CURSOR_HOST; cursor_frame->data.text->font_height=16;
+    lib_test_assert(kvm_base_window_frame_prepare_text(cursor_frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK); cursor_frame->data.text->text_columns=80; cursor_frame->data.text->text_rows=25;
+    cursor_frame->data.text->cursor_mode=KVM_TYPES_CURSOR_HOST; cursor_frame->data.text->font_height=16;
     c->cursor_blink_due=250; c->cursor_blink_visible=1;
     for (host.ticks=0;host.ticks<250;++host.ticks) lib_test_probe_timer();
     lib_test_assert(c->cursor_blink_visible);
@@ -770,12 +770,12 @@ static void check_blink_and_controls(kvm_window *window, kvm_window_state *c, ac
     c->mode.frozen=0; c->cursor_blink_due=10; host.ticks=0xfffffff0u;
     lib_test_probe_timer(); lib_test_assert(!c->cursor_blink_visible);
     host.ticks=10; lib_test_probe_timer(); lib_test_assert(c->cursor_blink_visible);
-    cursor_frame->data.text->cursor_mode=KVM_CURSOR_DISABLED; host.ticks=1000;
+    cursor_frame->data.text->cursor_mode=KVM_TYPES_CURSOR_DISABLED; host.ticks=1000;
     lib_test_probe_timer(); lib_test_assert(c->cursor_blink_visible);
     lib_test_assert(kvm_window_set_frozen(window, LIB_FALSE)==LIB_STATUS_OK);
     lib_test_assert(kvm_window_consume_mailboxes(c));
     lib_test_assert(host.focus_requests==1 && host.foreground_requests==1 && !lib_test_probe_captured());
-    lib_test_assert(kvm_component_destroy(&window->base) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_destroy(&window->base) == LIB_STATUS_OK);
     /* A release callback faults mid-FIFO: later controls and frame stay untouched. */
     init_window_probe(window,c,ack,LIB_NULL);
     c->mode.frozen=0; c->mouse_buttons=LIB_MOUSE_BUTTON_LEFT;
@@ -787,9 +787,9 @@ static void check_blink_and_controls(kvm_window *window, kvm_window_state *c, ac
     lib_test_probe_wake();
     lib_test_assert(window->base.stopping && !c->mode.frozen && !host.foreground_requests);
     lib_test_assert(window->base.mailboxes.control_count==2);
-    lib_test_assert(kvm_component_mailboxes_take_frame(&window->base.mailboxes, LIB_NULL) != LIB_NULL);
-    kvm_component_mailboxes_finish_frame(&window->base.mailboxes, LIB_FALSE);
-    lib_test_assert(kvm_component_destroy(&window->base) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_mailboxes_take_frame(&window->base.mailboxes, LIB_NULL) != LIB_NULL);
+    kvm_base_component_mailboxes_finish_frame(&window->base.mailboxes, LIB_FALSE);
+    lib_test_assert(kvm_base_component_destroy(&window->base) == LIB_STATUS_OK);
     init_window_probe(window,c,ack,LIB_NULL);
     c->mouse_buttons=0; reject_input=0;
     lib_test_probe_force_capture();
@@ -801,7 +801,7 @@ static void check_blink_and_controls(kvm_window *window, kvm_window_state *c, ac
     lib_test_assert(!c->mode.frozen && window->base.mailboxes.control_count==1);
     lib_test_assert(window->base.failure==LIB_STATUS_IO_ERROR && window->base.stopping);
     lib_test_assert(!lib_test_probe_captured());
-    lib_test_assert(kvm_component_destroy(&window->base)==LIB_STATUS_OK);
+    lib_test_assert(kvm_base_component_destroy(&window->base)==LIB_STATUS_OK);
 }
 
 static void check_button_and_wheel_order(kvm_window_state *c)
@@ -858,10 +858,10 @@ static void check_raw_delivery(kvm_window *window, kvm_window_state *c)
     lib_test_probe_measure(1280, 960);
     flush_raw_packet(c);
     lib_test_assert(mouse_dx == 2 && mouse_dy == -1);
-    c->component->content_policy = KVM_WINDOW_CONTENT_ADAPTIVE;
+    c->component->content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     flush_raw_packet(c);
     lib_test_assert(mouse_dx == 4 && mouse_dy == -2);
-    c->component->content_policy = KVM_WINDOW_CONTENT_SCALE;
+    c->component->content_policy = KVM_TYPES_WINDOW_CONTENT_SCALE;
     lib_test_probe_measure(640, 480);
     check_button_and_wheel_order(c);
     /* Clipping loss is detected on the next raw packet; no later content. */
@@ -960,11 +960,11 @@ static void check_raw_motion(kvm_window *window, kvm_window_state *c, ack_probe 
     host.release_ok = host.clip_ok = 1;
     host.client = (lib_window_rect){0,0,640,480};
     host.origin = (lib_test_point){-900,80};
-    kvm_component_options options = {0};
-    kvm_component_delivery callbacks = {.input_sink=input,.input_context=ack,.failure_sink=failure};
-    lib_test_assert(kvm_component_initialize(&window->base, &options, &callbacks,
-        KVM_INPUT_WINDOW, join, dispose)==0);
-    window->content_policy = KVM_WINDOW_CONTENT_SCALE;
+    kvm_base_component_options options = {0};
+    kvm_base_component_delivery callbacks = {.input_sink=input,.input_context=ack,.failure_sink=failure};
+    lib_test_assert(kvm_base_component_initialize(&window->base, &options, &callbacks,
+        KVM_TYPES_INPUT_WINDOW, join, dispose)==0);
+    window->content_policy = KVM_TYPES_WINDOW_CONTENT_SCALE;
     *c = (kvm_window_state){.component = window};
     attach(c);
     lib_test_probe_measure(640, 480);
@@ -1000,7 +1000,7 @@ static void check_raw_motion(kvm_window *window, kvm_window_state *c, ack_probe 
 
 int main(int argc, char **argv)
 {
-    kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
+    kvm_base_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
     kvm_window_options lifetime_options = {0};
     kvm_window *instance = LIB_NULL;
     if (argc == 2) {
@@ -1026,29 +1026,29 @@ int main(int argc, char **argv)
     lib_test_assert(!instance && host.closed_handles == 9u);
     lib_test_probe_lifetime(0);
     check_sizing_policy();
-    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
-        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_types_window_frame_storage),
+        kvm_base_window_frame_retire, &frames) == LIB_STATUS_OK);
     lib_test_probe_title();
     check_unknown_control();
     lib_test_probe_cleanup();
     static kvm_window window;
     static kvm_window_state c;
     ack_probe ack;
-    static kvm_window_frame_storage cursor_frame;
+    static kvm_types_window_frame_storage cursor_frame;
     check_capture_bounds(&window, &c, &ack);
     check_blink_and_controls(&window, &c, &ack, &cursor_frame);
     check_raw_motion(&window, &c, &ack);
     lib_test_probe_registration();
-    lib_test_assert(kvm_component_destroy(&window.base) == LIB_STATUS_OK);
-    check_fullscreen(KVM_WINDOW_CONTENT_SCALE, LIB_TRUE);
-    check_fullscreen(KVM_WINDOW_CONTENT_ADAPTIVE, LIB_TRUE);
-    check_fullscreen(KVM_WINDOW_CONTENT_SCALE, LIB_FALSE);
-    check_fullscreen(KVM_WINDOW_CONTENT_ADAPTIVE, LIB_FALSE);
+    lib_test_assert(kvm_base_component_destroy(&window.base) == LIB_STATUS_OK);
+    check_fullscreen(KVM_TYPES_WINDOW_CONTENT_SCALE, LIB_TRUE);
+    check_fullscreen(KVM_TYPES_WINDOW_CONTENT_ADAPTIVE, LIB_TRUE);
+    check_fullscreen(KVM_TYPES_WINDOW_CONTENT_SCALE, LIB_FALSE);
+    check_fullscreen(KVM_TYPES_WINDOW_CONTENT_ADAPTIVE, LIB_FALSE);
     check_ack_dispatch();
     check_surface_damage();
     check_adaptive_drag();
     check_split_paint();
-    kvm_frame_exchange_destroy(frames);
-    kvm_window_frame_release(&cursor_frame);
+    kvm_base_frame_exchange_destroy(frames);
+    kvm_base_window_frame_release(&cursor_frame);
     return 0;
 }

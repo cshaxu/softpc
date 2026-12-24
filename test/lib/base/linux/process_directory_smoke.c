@@ -14,9 +14,9 @@ static lib_linux_ssize_t process_readlink(const char *name, char *output, lib_si
     return (lib_linux_ssize_t)length;
 }
 #define lib_linux_readlink process_readlink
-#define base_process_executable_directory probe_directory
+#define lib_base_process_executable_directory probe_directory
 #include "lib/base/linux/process.c"
-#undef base_process_executable_directory
+#undef lib_base_process_executable_directory
 
 int main(void)
 {

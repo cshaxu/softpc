@@ -24,7 +24,7 @@ typedef struct composition_fixture {
     composition_failure failure;
     struct fixture_machine machine;
     struct emulator_machine emulator_machine;
-    kvm_publisher *publisher;
+    kvm_base_publisher *publisher;
     void *state_context;
     struct emulator_session session;
     lib_u32 machine_destroy_count;
@@ -44,7 +44,7 @@ typedef struct composition_fixture {
 } composition_fixture;
 
 static composition_fixture fixture;
-lib_status kvm_publisher_initialize(kvm_publisher *publisher)
+lib_status kvm_base_publisher_initialize(kvm_base_publisher *publisher)
 {
     lib_test_assert(publisher != LIB_NULL && fixture.publisher == LIB_NULL);
     if (fixture.failure == COMPOSITION_FAILURE_PUBLISHER) return LIB_STATUS_NO_MEMORY;
@@ -52,17 +52,17 @@ lib_status kvm_publisher_initialize(kvm_publisher *publisher)
     return LIB_STATUS_OK;
 }
 
-void kvm_publisher_dispose(kvm_publisher *publisher)
+void kvm_base_publisher_dispose(kvm_base_publisher *publisher)
 {
     lib_test_assert(publisher == fixture.publisher &&
         !fixture.emulator_machine.live);
     fixture.publisher = LIB_NULL;
 }
 
-kvm_frame_output kvm_publisher_output(kvm_publisher *publisher)
+kvm_types_frame_output kvm_base_publisher_output(kvm_base_publisher *publisher)
 {
     lib_test_assert(publisher == fixture.publisher);
-    return (kvm_frame_output){ .context = publisher };
+    return (kvm_types_frame_output){ .context = publisher };
 }
 
 static char opening[256];
@@ -138,7 +138,7 @@ static const emulator_product_machine composition_machine = {
 };
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,
-    kvm_frame_output output, emulator_machine **out_machine)
+    kvm_types_frame_output output, emulator_machine **out_machine)
 {
     lib_test_assert(output.context != LIB_NULL && output.context == fixture.publisher);
     if (out_machine == LIB_NULL || driver == LIB_NULL || fixture.emulator_machine.live ||

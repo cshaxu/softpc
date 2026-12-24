@@ -47,24 +47,24 @@ static lib_i32 close_descriptor(lib_i32 fd)
 int main(void)
 {
     lib_storage_file file = { 0 };
-    lib_test_assert(storage_file_platform_open("\xed\xa0\x80", LIB_FALSE, &file) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(storage_file_platform_writer_open("\xc0\xaf", LIB_FALSE, &file) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_storage_file_platform_open("\xed\xa0\x80", LIB_FALSE, &file) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_storage_file_platform_writer_open("\xc0\xaf", LIB_FALSE, &file) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(opens == 0u && file.stream == LIB_NULL);
     for (lib_u32 mode = 0u; mode < 2u; ++mode) {
         writable = mode != 0u;
         for (stage = 0u; stage < 4u; ++stage) {
             handle_closes = descriptor_closes = 0u;
-            lib_test_assert(storage_file_platform_open("fixture", writable, &file) ==
+            lib_test_assert(lib_storage_file_platform_open("fixture", writable, &file) ==
                 (stage ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK));
             lib_test_assert((file.stream == LIB_NULL) == (stage != 0u));
             lib_test_assert(handle_closes == (stage == 2u ? 1u : 0u));
             lib_test_assert(descriptor_closes == (stage == 3u ? 1u : 0u));
             if (!stage) {
                 lib_test_assert(lib_storage_file_write_exact(&file, "abc", 3u, LIB_NULL) == LIB_STATUS_OK);
-                lib_test_assert(storage_file_platform_seek(&file, 1, LIB_SEEK_SET) == LIB_STATUS_OK);
-                lib_test_assert(storage_file_platform_tell(&file) == 1);
-                lib_test_assert(storage_file_platform_seek(&file, 0, LIB_SEEK_END) == LIB_STATUS_OK);
-                lib_test_assert(storage_file_platform_tell(&file) == 3);
+                lib_test_assert(lib_storage_file_platform_seek(&file, 1, LIB_SEEK_SET) == LIB_STATUS_OK);
+                lib_test_assert(lib_storage_file_platform_tell(&file) == 1);
+                lib_test_assert(lib_storage_file_platform_seek(&file, 0, LIB_SEEK_END) == LIB_STATUS_OK);
+                lib_test_assert(lib_storage_file_platform_tell(&file) == 3);
             }
             lib_test_assert(lib_storage_file_close(&file) == LIB_STATUS_OK && file.stream == LIB_NULL);
         }

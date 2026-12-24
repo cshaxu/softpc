@@ -23,17 +23,17 @@ static lib_win32_bool LIB_WIN32_WINAPI set_frame_cursor(lib_win32_handle output,
 #undef lib_win32_set_console_cursor_info
 #define lib_win32_set_console_cursor_info set_frame_cursor
 
-lib_status test_display_create_mutex(base_sync_mutex **out)
+lib_status test_display_create_mutex(lib_base_sync_mutex **out)
 {
     if (++display_probe.mutex_creates == display_probe.fail_mutex) { *out = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
-    lib_status status = base_sync_mutex_create(out);
+    lib_status status = lib_base_sync_mutex_create(out);
     if (status == LIB_STATUS_OK) ++display_probe.live_mutexes;
     return status;
 }
-void test_display_destroy_mutex(base_sync_mutex *mutex)
+void test_display_destroy_mutex(lib_base_sync_mutex *mutex)
 {
     if (mutex != LIB_NULL) { lib_test_assert(display_probe.live_mutexes); --display_probe.live_mutexes; }
-    base_sync_mutex_destroy(mutex);
+    lib_base_sync_mutex_destroy(mutex);
 }
 
 /* Native display I/O, deterministic reader/startup failures. The test owns a
@@ -108,8 +108,8 @@ static void focus_step(lib_win32_hwnd window, char step)
 #define lib_win32_set_console_screen_buffer_info_ex restore_display
 #undef lib_win32_set_console_screen_buffer_size
 #define lib_win32_set_console_screen_buffer_size resize_buffer
-#define base_sync_mutex_create test_display_create_mutex
-#define base_sync_mutex_destroy test_display_destroy_mutex
+#define lib_base_sync_mutex_create test_display_create_mutex
+#define lib_base_sync_mutex_destroy test_display_destroy_mutex
 #include "lib/console/win32/reader.c"
 #include "lib/console/win32/output.c"
 #include "lib/console/win32/console.c"
@@ -225,7 +225,7 @@ static void expect_display(const display_snapshot *expected)
      * visible cell that the current native geometry can expose; it cannot make
      * an unavailable physical row visible. */
     normalized.info.dwMaximumWindowSize = actual.info.dwMaximumWindowSize;
-    lib_test_assert(lib_console_fit_viewport(&normalized.info.srWindow,
+    lib_test_assert(lib_console_win32_fit_viewport(&normalized.info.srWindow,
         &expected->info.srWindow, normalized.info.dwSize,
         normalized.info.dwMaximumWindowSize));
     normalized.columns = normalized.info.srWindow.Right - normalized.info.srWindow.Left + 1;
@@ -309,16 +309,16 @@ void test_display_repair(lib_console_backend *backend, const lib_console_text_fr
     set_supported_viewport(backend->output, &viewport);
     if (round == 0 && resize_fault) {
         display_probe.fail_resize = 1;
-        lib_test_assert(!lib_console_ensure_text_surface(backend, 80u, 25u, &actual.dwCursorPosition));
+        lib_test_assert(!lib_console_win32_ensure_text_surface(backend, 80u, 25u, &actual.dwCursorPosition));
         lib_test_assert(display_probe.fail_resize == 0);
         display_probe.ignore_resize = 1;
-        lib_test_assert(!lib_console_ensure_text_surface(backend, 80u, 25u, &actual.dwCursorPosition));
+        lib_test_assert(!lib_console_win32_ensure_text_surface(backend, 80u, 25u, &actual.dwCursorPosition));
         lib_test_assert(display_probe.ignore_resize == 0);
     }
     {
         lib_win32_console_screen_buffer_info raw_before;
         lib_test_assert(lib_win32_get_console_screen_buffer_info(backend->output, &raw_before));
-        lib_test_assert(lib_console_ensure_text_surface(backend, 80u, 25u, &actual.dwCursorPosition));
+        lib_test_assert(lib_console_win32_ensure_text_surface(backend, 80u, 25u, &actual.dwCursorPosition));
         lib_test_assert(lib_win32_get_console_screen_buffer_info(backend->output, &actual));
         lib_test_assert(lib_memory_compare(&actual.srWindow, &raw_before.srWindow,
             sizeof(actual.srWindow)) == 0);
@@ -389,7 +389,7 @@ void test_display_submit(lib_console_backend *backend, lib_u16 unit)
     key.wVirtualScanCode = 0x39;
     key.wRepeatCount = 3;
     key.uChar.UnicodeChar = unit;
-    lib_test_assert(lib_console_emit_key(backend, &key) == LIB_STATUS_OK);
+    lib_test_assert(lib_console_win32_emit_key(backend, &key) == LIB_STATUS_OK);
 }
 static void queue_key(lib_win32_handle input, char key)
 {

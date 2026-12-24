@@ -39,8 +39,8 @@ static lib_i32 lock_stream(lib_i32 fd, lib_i32 operation)
 int main(void)
 {
     lib_storage_file invalid = { 0 };
-    lib_test_assert(storage_file_platform_open("\xed\xa0\x80", LIB_FALSE, &invalid) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(storage_file_platform_writer_open("\xc0\xaf", LIB_FALSE, &invalid) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_storage_file_platform_open("\xed\xa0\x80", LIB_FALSE, &invalid) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_storage_file_platform_writer_open("\xc0\xaf", LIB_FALSE, &invalid) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(invalid.stream == LIB_NULL && closes == 0u);
     for (lib_i32 write = 0; write != 2; ++write) {
         for (lib_u32 failure = 0u; failure != 2u; ++failure) {
@@ -48,21 +48,21 @@ int main(void)
             lib_storage_file file = { 0 };
             lib_u32 before = closes;
             expected_lock = write ? LIB_LINUX_LOCK_EX : LIB_LINUX_LOCK_SH;
-            lib_status status = storage_file_platform_open("fixture", write, &file);
+            lib_status status = lib_storage_file_platform_open("fixture", write, &file);
             lib_test_assert(status == (reject_lock ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK));
             lib_test_assert((file.stream == LIB_NULL) == (reject_lock != 0));
             if (!reject_lock) {
-                lib_test_assert(storage_file_platform_tell(&file) == 0);
+                lib_test_assert(lib_storage_file_platform_tell(&file) == 0);
                 lib_test_assert(lib_storage_file_write_exact(&file, "abc", 3u, LIB_NULL) == LIB_STATUS_OK);
-                lib_test_assert(storage_file_platform_seek(&file, 1, LIB_SEEK_SET) == LIB_STATUS_OK);
-                lib_test_assert(storage_file_platform_tell(&file) == 1);
-                lib_test_assert(storage_file_platform_seek(&file, 0, LIB_SEEK_END) == LIB_STATUS_OK);
-                lib_test_assert(storage_file_platform_tell(&file) == 3);
+                lib_test_assert(lib_storage_file_platform_seek(&file, 1, LIB_SEEK_SET) == LIB_STATUS_OK);
+                lib_test_assert(lib_storage_file_platform_tell(&file) == 1);
+                lib_test_assert(lib_storage_file_platform_seek(&file, 0, LIB_SEEK_END) == LIB_STATUS_OK);
+                lib_test_assert(lib_storage_file_platform_tell(&file) == 3);
             }
             lib_test_assert(lib_storage_file_close(&file) == LIB_STATUS_OK);
             lib_test_assert(closes == before + 1u && file.stream == LIB_NULL);
             reject_open = LIB_TRUE;
-            lib_test_assert(storage_file_platform_open("fixture", write, &file) == LIB_STATUS_IO_ERROR);
+            lib_test_assert(lib_storage_file_platform_open("fixture", write, &file) == LIB_STATUS_IO_ERROR);
             lib_test_assert(file.stream == LIB_NULL && closes == before + 1u);
             reject_open = LIB_FALSE;
         }

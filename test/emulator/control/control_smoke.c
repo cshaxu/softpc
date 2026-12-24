@@ -47,16 +47,16 @@ static lib_status write_text(lib_console *console, const char *text, lib_size co
 static emulator_control owner;
 static void receive(void *context, const lib_console_event *event)
 { (void)context; (void)event; }
-lib_status console_broker_request_cooked_line(console_broker *broker, lib_console *expected)
+lib_status lib_console_broker_request_cooked_line(lib_console_broker *broker, lib_console *expected)
 {
-    lib_test_assert(expected == emulator_control_console(&owner) && broker == (console_broker *)&owner);
+    lib_test_assert(expected == emulator_control_console(&owner) && broker == (lib_console_broker *)&owner);
     return fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
-lib_status console_broker_cancel_cooked_line(console_broker *broker, lib_console *expected,
+lib_status lib_console_broker_cancel_cooked_line(lib_console_broker *broker, lib_console *expected,
     lib_bool *completed)
 {
     *completed = LIB_TRUE;
-    return console_broker_request_cooked_line(broker, expected);
+    return lib_console_broker_request_cooked_line(broker, expected);
 }
 
 static void check_output(void)
@@ -91,7 +91,7 @@ int main(void)
     lib_test_assert(emulator_control_initialize(&owner, receive, &owner) == LIB_STATUS_OK);
     lib_test_assert(bound == receive && receiver == &owner);
     check_output();
-    console_broker *broker = (console_broker *)&owner;
+    lib_console_broker *broker = (lib_console_broker *)&owner;
     for (lib_u32 i = 0; i < 2; ++i) {
         lib_bool completed = LIB_FALSE;
         fail = i != 0;

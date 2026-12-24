@@ -1,13 +1,13 @@
 #include "../fixtures/blocking_gate_interface.h"
 
-static base_sync_event *entered, *release_gate, *written, *detached;
-#define base_sync_mutex_lock tracked_enter
-#define base_sync_mutex_create tracked_create
-#define base_sync_mutex_destroy tracked_destroy
+static lib_base_sync_event *entered, *release_gate, *written, *detached;
+#define lib_base_sync_mutex_lock tracked_enter
+#define lib_base_sync_mutex_create tracked_create
+#define lib_base_sync_mutex_destroy tracked_destroy
 #include "lib/console/console.c"
-#undef base_sync_mutex_lock
-#undef base_sync_mutex_create
-#undef base_sync_mutex_destroy
+#undef lib_base_sync_mutex_lock
+#undef lib_base_sync_mutex_create
+#undef lib_base_sync_mutex_destroy
 
 static lib_console *object;
 static lib_i32 mode;
@@ -20,8 +20,8 @@ static lib_status output(void *opaque,
 {
     lib_test_assert(source == object && generation == 1u);
     (void)opaque; (void)text; (void)count;
-    base_sync_event_signal(entered);
-    lib_test_assert(base_sync_event_wait(release_gate, 5000) == BASE_SYNC_WAIT_SIGNALED);
+    lib_base_sync_event_signal(entered);
+    lib_test_assert(lib_base_sync_event_wait(release_gate, 5000) == LIB_BASE_SYNC_WAIT_SIGNALED);
     return LIB_STATUS_OK;
 }
 static void input(void *opaque, const lib_console_event *event)
@@ -47,7 +47,7 @@ static lib_status replacement_frame(void *opaque,
     (void)value;
     return replacement_text(opaque, source, generation, LIB_NULL, 0);
 }
-static void writer(void *unused, const base_sync_task *task)
+static void writer(void *unused, const lib_base_sync_task *task)
 {
     (void)task;
     (void)unused;
@@ -58,9 +58,9 @@ static void writer(void *unused, const base_sync_task *task)
         event.kind = LIB_CONSOLE_EVENT_RAW_KEY; event.binding_generation = 1;
         lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
     }
-    base_sync_event_signal(written);
+    lib_base_sync_event_signal(written);
 }
-static void detach(void *unused, const base_sync_task *task)
+static void detach(void *unused, const lib_base_sync_task *task)
 {
     (void)task;
     (void)unused;
@@ -72,7 +72,7 @@ static void detach(void *unused, const base_sync_task *task)
         lib_console_set_output_binding(object, &binding);
     }
     else lib_console_set_event_sink(object, LIB_NULL, LIB_NULL);
-    base_sync_event_signal(detached);
+    lib_base_sync_event_signal(detached);
 }
 int main(void)
 {
@@ -86,19 +86,19 @@ int main(void)
     }
     fail_mutex = 0;
     for (mode = 0; mode != 5; ++mode) {
-        base_sync_task *a, *b;
+        lib_base_sync_task *a, *b;
         const lib_console_output_binding binding = { output, frame_output, LIB_NULL, 1u };
         lib_test_assert(lib_console_create(&object) == LIB_STATUS_OK);
         lib_console_set_generation(object, 1);
         lib_console_set_output_binding(object, &binding);
         lib_console_set_event_sink(object, input, LIB_NULL);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &entered) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &release_gate) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &blocked) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &written) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &detached) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_task_create(writer, LIB_NULL, &a) == LIB_STATUS_OK);
-        lib_test_assert(a && base_sync_event_wait(entered, 5000) == BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &entered) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &release_gate) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &blocked) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &written) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &detached) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_task_create(writer, LIB_NULL, &a) == LIB_STATUS_OK);
+        lib_test_assert(a && lib_base_sync_event_wait(entered, 5000) == LIB_BASE_SYNC_WAIT_SIGNALED);
         /* Rebinding admits a new generation without waiting for an
            in-flight callback. Detach must still wait for that callback. */
         if (mode == 2) {
@@ -106,12 +106,12 @@ int main(void)
             lib_console_set_generation(object, 2u);
         }
         expected_gate = mode == 2 ? object->event_gate : object->output_lock;
-        lib_test_assert(base_sync_task_create(detach, LIB_NULL, &b) == LIB_STATUS_OK);
-        lib_test_assert(b && base_sync_event_wait(blocked, 5000) == BASE_SYNC_WAIT_SIGNALED);
-        lib_test_assert(base_sync_event_wait(detached, 0) == BASE_SYNC_WAIT_TIMED_OUT);
-        base_sync_event_signal(release_gate);
-        lib_test_assert(base_sync_event_wait(written, 5000) == BASE_SYNC_WAIT_SIGNALED);
-        lib_test_assert(base_sync_event_wait(detached, 5000) == BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(lib_base_sync_task_create(detach, LIB_NULL, &b) == LIB_STATUS_OK);
+        lib_test_assert(b && lib_base_sync_event_wait(blocked, 5000) == LIB_BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(lib_base_sync_event_wait(detached, 0) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
+        lib_base_sync_event_signal(release_gate);
+        lib_test_assert(lib_base_sync_event_wait(written, 5000) == LIB_BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(lib_base_sync_event_wait(detached, 5000) == LIB_BASE_SYNC_WAIT_SIGNALED);
         if (mode < 2) {
             lib_test_assert(lib_console_write_text(object, "x", 1u) == LIB_STATUS_INVALID_STATE);
             lib_test_assert(lib_console_write_text_frame(object, &frame) == LIB_STATUS_INVALID_STATE);
@@ -125,17 +125,17 @@ int main(void)
             lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
             event.binding_generation = 2u;
             lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_INVALID_STATE);
-            base_sync_event_reset(entered);
+            lib_base_sync_event_reset(entered);
             lib_console_set_event_sink(object, input, LIB_NULL);
             lib_test_assert(lib_console_deliver_event(object, &event) == LIB_STATUS_OK);
-            lib_test_assert(base_sync_event_wait(entered, 0) == BASE_SYNC_WAIT_SIGNALED);
+            lib_test_assert(lib_base_sync_event_wait(entered, 0) == LIB_BASE_SYNC_WAIT_SIGNALED);
         }
             lib_console_release(object);
         lib_test_assert(live_mutexes == 0);
-        lib_test_assert(base_sync_task_destroy(a) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_task_destroy(b) == LIB_STATUS_OK);
-        base_sync_event_destroy(written); base_sync_event_destroy(detached);
-        base_sync_event_destroy(entered); base_sync_event_destroy(release_gate); base_sync_event_destroy(blocked);
+        lib_test_assert(lib_base_sync_task_destroy(a) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_task_destroy(b) == LIB_STATUS_OK);
+        lib_base_sync_event_destroy(written); lib_base_sync_event_destroy(detached);
+        lib_base_sync_event_destroy(entered); lib_base_sync_event_destroy(release_gate); lib_base_sync_event_destroy(blocked);
     }
     return 0;
 }

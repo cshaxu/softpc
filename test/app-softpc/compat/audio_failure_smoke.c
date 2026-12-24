@@ -28,10 +28,10 @@ static int fake_report(lib_c_file *file, const char *format, ...)
     return 0;
 }
 
-static lib_bool fake_task_cancelled(const base_sync_task *task)
+static lib_bool fake_task_cancelled(const lib_base_sync_task *task)
 { (void)task; return cancelled; }
 
-static lib_status fake_request_cancel(base_sync_task *task)
+static lib_status fake_request_cancel(lib_base_sync_task *task)
 { assert(task != NULL); cancelled = LIB_TRUE; return LIB_STATUS_OK; }
 
 static unsigned clears;
@@ -52,7 +52,7 @@ static lib_u32 last_frame_count;
 static lib_i16 first_sample[2];
 static char event_storage;
 static char task_storage;
-static base_sync_event *created_event;
+static lib_base_sync_event *created_event;
 static void test_request_stop(void);
 
 static lib_status fake_stream_create(const lib_audio_pcm_stream_options *options,
@@ -65,52 +65,52 @@ static lib_status fake_stream_create(const lib_audio_pcm_stream_options *options
     return LIB_STATUS_OK;
 }
 
-static lib_status fake_event_create(base_sync_event_mode mode,
-    base_sync_event **event)
+static lib_status fake_event_create(lib_base_sync_event_mode mode,
+    lib_base_sync_event **event)
 {
-    assert(mode == BASE_SYNC_EVENT_MANUAL_RESET);
+    assert(mode == LIB_BASE_SYNC_EVENT_MANUAL_RESET);
     assert(event != NULL);
     assert(event_create_count < 1u);
-    *event = (base_sync_event *)&event_storage;
+    *event = (lib_base_sync_event *)&event_storage;
     created_event = *event;
     ++event_create_count;
     return LIB_STATUS_OK;
 }
 
-static lib_status fake_mutex_create(base_sync_mutex **mutex)
+static lib_status fake_mutex_create(lib_base_sync_mutex **mutex)
 {
     assert(mutex != NULL);
-    *mutex = (base_sync_mutex *)1;
+    *mutex = (lib_base_sync_mutex *)1;
     return LIB_STATUS_OK;
 }
 
-static void fake_mutex_destroy(base_sync_mutex *mutex)
+static void fake_mutex_destroy(lib_base_sync_mutex *mutex)
 {
-    assert(mutex == NULL || mutex == (base_sync_mutex *)1);
+    assert(mutex == NULL || mutex == (lib_base_sync_mutex *)1);
 }
 
-static void fake_mutex_lock(base_sync_mutex *mutex)
+static void fake_mutex_lock(lib_base_sync_mutex *mutex)
 {
-    assert(mutex == (base_sync_mutex *)1);
+    assert(mutex == (lib_base_sync_mutex *)1);
 }
 
-static void fake_mutex_unlock(base_sync_mutex *mutex)
+static void fake_mutex_unlock(lib_base_sync_mutex *mutex)
 {
-    assert(mutex == (base_sync_mutex *)1);
+    assert(mutex == (lib_base_sync_mutex *)1);
 }
 
-static lib_status fake_task_create(base_sync_task_entry function, void *context,
-    base_sync_task **task)
+static lib_status fake_task_create(lib_base_sync_task_entry function, void *context,
+    lib_base_sync_task **task)
 {
     assert(function != NULL && context == NULL && task != NULL);
     task_create_step = ++initialization_step;
-    *task = (base_sync_task *)&task_storage;
+    *task = (lib_base_sync_task *)&task_storage;
     return LIB_STATUS_OK;
 }
 
-static lib_status fake_task_destroy(base_sync_task *task)
+static lib_status fake_task_destroy(lib_base_sync_task *task)
 {
-    assert(task == (base_sync_task *)&task_storage);
+    assert(task == (lib_base_sync_task *)&task_storage);
     assert(cancelled && cancel_waits == task_destroys + 1u);
     ++task_destroys;
     return shutdown_failure ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
@@ -124,7 +124,7 @@ static lib_status fake_stream_destroy(lib_audio_pcm_stream **stream)
     return LIB_STATUS_OK;
 }
 
-static void fake_event_destroy(base_sync_event *event)
+static void fake_event_destroy(lib_base_sync_event *event)
 {
     assert(event == NULL || event == created_event);
 }
@@ -198,25 +198,25 @@ static lib_status fake_cancel_wait(lib_audio_pcm_stream *stream)
     return LIB_STATUS_OK;
 }
 
-static base_sync_wait_result fake_wait(base_sync_event *const *events,
-    lib_u32 count, const base_sync_task *task, lib_u32 timeout, lib_u32 *index)
+static lib_base_sync_wait_result fake_wait(lib_base_sync_event *const *events,
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index)
 {
     assert(events != NULL && events[0] == created_event);
     (void)task;
     assert(count == 1u && index == NULL);
     ++waits;
-    if (fault == WAIT_ERROR) return BASE_SYNC_WAIT_FAULT;
+    if (fault == WAIT_ERROR) return LIB_BASE_SYNC_WAIT_FAULT;
     assert(timeout == LIB_UINT32_MAX);
-    return waits == 1u ? BASE_SYNC_WAIT_SIGNALED : BASE_SYNC_WAIT_CANCELLED;
+    return waits == 1u ? LIB_BASE_SYNC_WAIT_SIGNALED : LIB_BASE_SYNC_WAIT_CANCELLED;
 }
 
-static lib_status fake_reset(base_sync_event *event)
+static lib_status fake_reset(lib_base_sync_event *event)
 {
     assert(event == created_event);
     return fault == RESET_ERROR ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-static lib_status fake_signal(base_sync_event *event)
+static lib_status fake_signal(lib_base_sync_event *event)
 {
     assert(event == created_event);
     ++signals;
@@ -241,32 +241,32 @@ static lib_status fake_query(lib_audio_pcm_stream *stream, lib_u32 *queued, lib_
 #define lib_audio_pcm_stream_wait_writable fake_wait_writable
 #define lib_audio_pcm_stream_cancel_wait fake_cancel_wait
 #define lib_audio_pcm_stream_destroy fake_stream_destroy
-#define base_sync_mutex_create fake_mutex_create
-#define base_sync_mutex_destroy fake_mutex_destroy
-#define base_sync_mutex_lock fake_mutex_lock
-#define base_sync_mutex_unlock fake_mutex_unlock
-#define base_sync_event_create fake_event_create
-#define base_sync_task_create fake_task_create
-#define base_sync_task_destroy fake_task_destroy
-#define base_sync_wait_any fake_wait
-#define base_sync_event_reset fake_reset
-#define base_sync_event_signal fake_signal
-#define base_sync_event_destroy fake_event_destroy
-#define base_sync_task_cancelled fake_task_cancelled
-#define base_sync_task_request_cancel fake_request_cancel
+#define lib_base_sync_mutex_create fake_mutex_create
+#define lib_base_sync_mutex_destroy fake_mutex_destroy
+#define lib_base_sync_mutex_lock fake_mutex_lock
+#define lib_base_sync_mutex_unlock fake_mutex_unlock
+#define lib_base_sync_event_create fake_event_create
+#define lib_base_sync_task_create fake_task_create
+#define lib_base_sync_task_destroy fake_task_destroy
+#define lib_base_sync_wait_any fake_wait
+#define lib_base_sync_event_reset fake_reset
+#define lib_base_sync_event_signal fake_signal
+#define lib_base_sync_event_destroy fake_event_destroy
+#define lib_base_sync_task_cancelled fake_task_cancelled
+#define lib_base_sync_task_request_cancel fake_request_cancel
 #undef lib_c_fprintf
 #define lib_c_fprintf fake_report
 #include "compat/audio.c"
 #undef lib_c_fprintf
-#undef base_sync_task_request_cancel
-#undef base_sync_task_cancelled
-#undef base_sync_event_destroy
-#undef base_sync_event_signal
-#undef base_sync_event_reset
-#undef base_sync_wait_any
-#undef base_sync_task_create
-#undef base_sync_task_destroy
-#undef base_sync_event_create
+#undef lib_base_sync_task_request_cancel
+#undef lib_base_sync_task_cancelled
+#undef lib_base_sync_event_destroy
+#undef lib_base_sync_event_signal
+#undef lib_base_sync_event_reset
+#undef lib_base_sync_wait_any
+#undef lib_base_sync_task_create
+#undef lib_base_sync_task_destroy
+#undef lib_base_sync_event_create
 #undef lib_audio_pcm_stream_clear
 #undef lib_audio_pcm_stream_flush
 #undef lib_audio_pcm_stream_wait_writable
@@ -275,10 +275,10 @@ static lib_status fake_query(lib_audio_pcm_stream *stream, lib_u32 *queued, lib_
 #undef lib_audio_pcm_stream_create
 #undef lib_audio_pcm_stream_enqueue
 #undef lib_audio_pcm_stream_query
-#undef base_sync_mutex_unlock
-#undef base_sync_mutex_lock
-#undef base_sync_mutex_destroy
-#undef base_sync_mutex_create
+#undef lib_base_sync_mutex_unlock
+#undef lib_base_sync_mutex_lock
+#undef lib_base_sync_mutex_destroy
+#undef lib_base_sync_mutex_create
 
 #include "xt.h"
 #include "config.h"

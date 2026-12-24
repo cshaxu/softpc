@@ -27,8 +27,8 @@ typedef struct ibmpc_product_context {
     lib_bool debug_active;
     char debug_prompt[X86_DEBUG_PROMPT_CAPACITY];
     emulator_product_monitor_provider monitor;
-    kvm_hotkey_registry hotkey_registry;
-    emulator_product_help_row hotkey_help[KVM_HOTKEY_CAPACITY];
+    kvm_base_hotkey_registry hotkey_registry;
+    emulator_product_help_row hotkey_help[KVM_BASE_HOTKEY_CAPACITY];
     ibmpc_product_extensions extensions;
 } ibmpc_product_context;
 

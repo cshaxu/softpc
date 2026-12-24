@@ -20,7 +20,7 @@ int main(void)
         if ((pressed & 1u) != 0u) expected |= LIB_KEY_MODIFIER_CONTROL;
         if ((pressed & 2u) != 0u) expected |= LIB_KEY_MODIFIER_ALT;
         if ((pressed & 4u) != 0u) expected |= LIB_KEY_MODIFIER_SHIFT;
-        CHECK(win32_window_modifiers_from_key_state() == expected);
+        CHECK(lib_window_win32_modifiers_from_key_state() == expected);
     }
     return 0;
 }

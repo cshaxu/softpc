@@ -25,9 +25,9 @@ static lib_win32_dword process_module_path(lib_win32_hinstance instance,
 }
 #undef lib_win32_get_module_file_name_w
 #define lib_win32_get_module_file_name_w process_module_path
-#define base_process_executable_directory probe_directory
+#define lib_base_process_executable_directory probe_directory
 #include "lib/base/win32/process.c"
-#undef base_process_executable_directory
+#undef lib_base_process_executable_directory
 
 int main(void)
 {

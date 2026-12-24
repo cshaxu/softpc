@@ -7,7 +7,7 @@ lib_status softpc_snapshot_begin(softpc_snapshot *snapshot)
     lib_status status;
     lib_u64 now, frequency;
     if (snapshot->phase != SOFTPC_SNAPSHOT_IDLE) return LIB_STATUS_INVALID_STATE;
-    status = base_clock_monotonic_counter(&now, &frequency);
+    status = lib_base_clock_monotonic_counter(&now, &frequency);
     if (status != LIB_STATUS_OK) return status;
     snapshot->started = now;
     snapshot->frequency = frequency;
@@ -20,7 +20,7 @@ lib_bool softpc_snapshot_checkpoint(softpc_snapshot *snapshot,
 {
     lib_u64 now, frequency;
     if (snapshot->phase != SOFTPC_SNAPSHOT_WAITING) return LIB_FALSE;
-    snapshot->status = base_clock_monotonic_counter(&now, &frequency);
+    snapshot->status = lib_base_clock_monotonic_counter(&now, &frequency);
     if (snapshot->status == LIB_STATUS_OK) {
         if (frequency != snapshot->frequency)
             snapshot->status = LIB_STATUS_IO_ERROR;

@@ -117,8 +117,8 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         &session_options);
     result = status != LIB_STATUS_OK || failure == 6u || !session_options.command.context ||
         !session_options.console_control || !kvm->window.keep_mouse_capture_on_unfocus ||
-        kvm->window.content_policy != KVM_WINDOW_CONTENT_ADAPTIVE ||
-        kvm->display != KVM_SESSION_WINDOW || !kvm->full_screen ||
+        kvm->window.content_policy != KVM_TYPES_WINDOW_CONTENT_ADAPTIVE ||
+        kvm->display != KVM_TYPES_SESSION_WINDOW || !kvm->full_screen ||
         kvm->window.component.hotkeys.count != 1u || kvm->window.component.hotkeys.entries[0].key != 'W' ||
         kvm->console.hotkeys.count != 1u || kvm->console.hotkeys.entries[0].key != 'W' ? 1 : 0;
     if (disposed) return 2;
@@ -140,8 +140,8 @@ lib_i32 main(void)
             .destroy = fixture_destroy, .map_state = app_mapping, .state_context = &fixture},
         .ui = {.console_control = LIB_TRUE, .kvm = {
             .window = {.keep_mouse_capture_on_unfocus = LIB_TRUE,
-                .content_policy = KVM_WINDOW_CONTENT_ADAPTIVE},
-            .display = KVM_SESSION_WINDOW, .full_screen = LIB_TRUE}},
+                .content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE},
+            .display = KVM_TYPES_SESSION_WINDOW, .full_screen = LIB_TRUE}},
         .configure_extensions = fixture_extensions
     };
     ibmpc_product_definition invalid = definition;

@@ -9,11 +9,11 @@ lib_bool softpc_machine_fixture_create(softpc_machine *machine,
     if (vm_driver_create(&out_test->driver, machine) != LIB_STATUS_OK)
         return LIB_FALSE;
     vm_driver_describe(out_test->driver, &driver);
-    if (kvm_publisher_initialize(&out_test->publisher) == LIB_STATUS_OK) {
-        if (emulator_machine_create(&driver, kvm_publisher_output(&out_test->publisher),
+    if (kvm_base_publisher_initialize(&out_test->publisher) == LIB_STATUS_OK) {
+        if (emulator_machine_create(&driver, kvm_base_publisher_output(&out_test->publisher),
                 &out_test->machine) == LIB_STATUS_OK)
             return LIB_TRUE;
-        kvm_publisher_dispose(&out_test->publisher);
+        kvm_base_publisher_dispose(&out_test->publisher);
     }
     vm_driver_destroy(out_test->driver);
     *out_test = (softpc_machine_fixture) { 0 };
@@ -24,7 +24,7 @@ void softpc_machine_fixture_destroy(softpc_machine_fixture *test)
 {
     if (test == NULL) return;
     emulator_machine_destroy(test->machine);
-    kvm_publisher_dispose(&test->publisher);
+    kvm_base_publisher_dispose(&test->publisher);
     vm_driver_destroy(test->driver);
     *test = (softpc_machine_fixture) { 0 };
 }

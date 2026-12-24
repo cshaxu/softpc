@@ -75,8 +75,8 @@ static lib_bool reject_seek;
 static lib_status seek_stream(const lib_storage_file *file, lib_i64 offset, lib_i32 origin)
 {
     ++seek_calls;
-    return reject_seek ? LIB_STATUS_IO_ERROR : storage_file_platform_seek(file, offset, origin);
+    return reject_seek ? LIB_STATUS_IO_ERROR : lib_storage_file_platform_seek(file, offset, origin);
 }
-#define storage_file_platform_seek seek_stream
+#define lib_storage_file_platform_seek seek_stream
 
 #endif

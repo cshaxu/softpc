@@ -11,7 +11,7 @@
 
 #include <windows.h>
 
-_Static_assert(KVM_WINDOW_FONT_GLYPHS == 256u && KVM_WINDOW_FONT_HEIGHT == 32u,
+_Static_assert(KVM_TYPES_WINDOW_FONT_GLYPHS == 256u && KVM_TYPES_WINDOW_FONT_HEIGHT == 32u,
     "Window glyph slots must match the machine presentation contract");
 
 /* Traditional PC glyph approximation belongs to this machine adapter, not Lib. */
@@ -232,12 +232,12 @@ static void vm_driver_set_executor_callback(void *opaque,
 }
 
 static void vm_driver_deliver_input(void *opaque,
-    const kvm_input_event *event)
+    const kvm_types_input_event *event)
 {
     vm_driver *driver = (vm_driver *)opaque;
-    if (event->type == KVM_EVENT_KEY)
+    if (event->type == KVM_TYPES_EVENT_KEY)
         (void)vm_keyboard_inject_machine_event(driver->machine, event);
-    else if (event->type == KVM_EVENT_MOUSE)
+    else if (event->type == KVM_TYPES_EVENT_MOUSE)
         (void)softpc_machine_mouse_input(driver->machine,
             event->data.mouse.delta_x, event->data.mouse.delta_y,
             (event->data.mouse.buttons & LIB_MOUSE_BUTTON_LEFT) != 0u,
@@ -254,9 +254,9 @@ static void copy_palette(lib_u32 *palette, const BITMAPINFO *dib, lib_size count
 }
 
 static lib_status vm_driver_copy_graphics(vm_driver *driver,
-    kvm_window_frame_storage *frame, lib_bool *produced)
+    kvm_types_window_frame_storage *frame, lib_bool *produced)
 {
-    kvm_window_graphics_frame *image;
+    kvm_types_window_graphics_frame *image;
     const void *bits;
     const void *info;
     lib_u32 width;
@@ -284,7 +284,7 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
     if (!softpc_machine_presentation_take_dirty(driver->machine, &left, &top,
             &right, &bottom)) return LIB_STATUS_OK;
     row_stride = (width + 3u) & ~3u;
-    status = kvm_window_frame_prepare_graphics(frame, width, height, width);
+    status = kvm_base_window_frame_prepare_graphics(frame, width, height, width);
     if (status != LIB_STATUS_OK) return status;
     image = frame->data.graphics;
     copy_palette(palette, dib, 256u);
@@ -299,7 +299,7 @@ static lib_status vm_driver_copy_graphics(vm_driver *driver,
 }
 
 static lib_status vm_driver_copy_text(vm_driver *driver,
-    kvm_window_frame_storage *frame, lib_bool *produced)
+    kvm_types_window_frame_storage *frame, lib_bool *produced)
 {
     const void *surface;
     lib_u32 columns;
@@ -309,10 +309,10 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
     const lib_u8 *cells;
     lib_u32 text_row;
     lib_u32 attribute_select;
-    kvm_text_frame *target;
+    kvm_types_text_frame *target;
     const void *bits, *info;
     lib_u32 width, height;
-    kvm_text_cell attributes[256];
+    kvm_types_text_cell attributes[256];
     lib_status status;
 
     lib_bool available;
@@ -321,16 +321,16 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
     if (status != LIB_STATUS_OK || !available) return status;
     if (!softpc_machine_presentation_take_text_dirty(driver->machine))
         return LIB_STATUS_OK;
-    status = kvm_window_frame_prepare_text(frame, columns, rows, columns, LIB_TRUE);
+    status = kvm_base_window_frame_prepare_text(frame, columns, rows, columns, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
     target = frame->data.text;
     if (!softpc_machine_presentation_fonts(driver->machine, target->font->primary,
         target->font->secondary, &target->font_height,
         &attribute_select))
         return LIB_STATUS_IO_ERROR;
-    if (target->font_height > KVM_WINDOW_FONT_HEIGHT) return LIB_STATUS_UNSUPPORTED;
+    if (target->font_height > KVM_TYPES_WINDOW_FONT_HEIGHT) return LIB_STATUS_UNSUPPORTED;
     for (lib_u32 attribute = 0u; attribute < 256u; ++attribute)
-        attributes[attribute] = kvm_text_glyph(attribute_select && (attribute & 8u) ? 256u : 0u,
+        attributes[attribute] = kvm_base_text_glyph(attribute_select && (attribute & 8u) ? 256u : 0u,
             attribute | (softpc_platform_text_underline((lib_u8)attribute) ? 256u : 0u));
     cells = (const lib_u8 *)surface;
     for (text_row = 0u; text_row < rows; ++text_row) {
@@ -354,7 +354,7 @@ static lib_status vm_driver_copy_text(vm_driver *driver,
     return LIB_STATUS_OK;
 }
 
-static lib_status vm_driver_copy_frame(void *opaque, kvm_window_frame_storage *frame,
+static lib_status vm_driver_copy_frame(void *opaque, kvm_types_window_frame_storage *frame,
     lib_bool *produced)
 {
     vm_driver *driver = (vm_driver *)opaque;
