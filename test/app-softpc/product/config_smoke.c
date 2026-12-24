@@ -45,7 +45,7 @@ int main(void)
     input_size = sizeof(truncated) - 1u;
     assert(!load_input(&config));
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_OVERLAY);
-    lib_memory_set(boundary, '#', sizeof(boundary));
+    lib_memory_set(boundary, ';', sizeof(boundary));
     input = boundary;
     input_size = sizeof(boundary);
     assert(!load_input(&config));
@@ -54,7 +54,7 @@ int main(void)
     boundary[input_size - 1u] = '\0';
     assert(!load_input(&config));
     input_size = 0;
-    input = "# comment\r\n; comment\r\nfloppy = \"disk.img\"\r\n"
+    input = "; comment\r\n[ media ]\r\nfloppy = \"disk.img\"\r\n"
         "memory_mb=32\ndisplay=window\nconsole_control=0\n"
         "floppy_mode=readonly\nhard_disk_mode=readonly\n";
     assert(load_input(&config));
@@ -90,11 +90,20 @@ int main(void)
     assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.full_screen && !ui.console_control);
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_READONLY);
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
-    input = "hard_disk=\"disk#one;two.img\" # comment\n";
+    input = "hard_disk=\"disk#one;two.img\"\n";
     assert(load_input(&config));
     assert(lib_text_compare(config.hard_disk_path, "disk#one;two.img") == 0);
-    input = "# commented=setting\n; another=setting\n";
+    input = "; another=setting\nhard_disk=disk#2;three.img\n";
     assert(load_input(&config));
+    assert(lib_text_compare(config.hard_disk_path, "disk#2;three.img") == 0);
+    static const char *const invalid[] = {
+        "# comment\n", "# commented=setting\n", "hard_disk=\"disk.img\" # comment\n",
+        "memory_mb=16 ; comment\n", "[media", "[ ]", "floppy", "=value", "floppy=\"open"
+    };
+    for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        input = invalid[i];
+        assert(!load_input(&config));
+    }
     input = "floppy_mode=direct\nhard_disk_mode=readonly\ndisplay=console\nconsole_control=1\n";
     assert(load_input(&config));
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_DIRECT);

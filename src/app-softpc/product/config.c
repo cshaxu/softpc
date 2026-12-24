@@ -80,8 +80,10 @@ int app_load_startup_config(const char *path, app_startup_config *config)
     if (lib_storage_file_read_text(path, 64u * 1024u, &contents) != LIB_STATUS_OK)
         return 0;
     char *cursor = contents;
-    while (valid && app_utils_ini_next(&cursor, &key, &value)) {
-        if (*key && value) valid = app_apply_setting(config, key, value);
+    app_utils_ini_kind kind;
+    while (valid && (kind = app_utils_ini_next(&cursor, &key, &value)) != APP_UTILS_INI_END) {
+        if (kind != APP_UTILS_INI_SECTION)
+            valid = kind == APP_UTILS_INI_PAIR && app_apply_setting(config, key, value);
     }
     lib_release(contents);
     return valid;

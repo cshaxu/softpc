@@ -6,6 +6,12 @@
 not accept command-line arguments. Startup opens the monitor console and does
 not automatically run the guest.
 
+Use `;` at the start of a trimmed line for comments. Put comments on
+separate lines. Section headings do not scope settings. Unquoted values
+retain `#` and `;`. A value starting with a double quote must end with
+one. Replace old `#` comments and trailing comments with separate
+`;` lines. Malformed records cause configuration loading to fail.
+
 ### Sound Blaster resources
 
 The following optional INI settings show the defaults. Each can
