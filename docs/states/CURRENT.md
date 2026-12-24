@@ -2,7 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
+M9 T107 S18 is active. Owner reopens T107 for shared capability ownership review.
 
 ## Current Technical Baseline
 
@@ -36,3 +36,24 @@ M9 T107 S17 delivered 93b3a49b. Windows x86 supports SPC386 and SPC486. Both rel
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
+
+## M9 T107 S18 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Owner-Reopen |
+| Admission And Approval | Owner reopens T107 after S17. The separate utility package groups independent mechanisms with no shared product policy. Admit the ten-directory design and assess migration. |
+| Objective | Place INI records in Lib and Machine snapshot file adaptation in Emulator. Restore five paired packages. |
+| Non-goals | No product policy in generic mechanisms, legacy aliases, file format changes, XP edits, peer changes or cross-repository dependencies. |
+| Reference Baseline | SoftPC a020c31e after S17. Twelve directories remain the verified baseline pending migration. |
+| Candidate Proposal | [Ten-directory split](../proposals/ten-directory-split.md) |
+| Files And ABI Surface | Lib, Emulator and retiring App Utils, corresponding tests, SoftPC consumers, manifests, registration, CI, tools and design. Rules transition required before changing the frozen layout. |
+| Applicable Rules | Task Reading Set, architecture and coding boundaries, documentation and execution governance. |
+| Verification | Trace actual consumers, review entry points and dependencies. For migration verify isolated exports, layered negative tests, global small and final large delivery. |
+| Expected Markers | INI needs Types only. Snapshot explicitly links Machine and Storage. Five matching pairs, no obsolete target or active consumer. |
+| Asset Needs | No new assets. Preserve configuration and media. Coordinator owns build/t107-s18 and delivery runs, 15 minutes per run, 4 GiB, four minutes idle. |
+| Reporting Requirements | Ownership, coverage, source compatibility, eight-area audit, evidence and release identities on delivery. |
+| Stop Conditions | Unresolved rules transition, stale edges, lost test obligations, changed behavior or media. |
+| Exit Criteria | Updated authority, isolated and global proof, reviewed remote delivery and owner acceptance. |
+| Original Owner Request | Reopen T107, split app-utils into Lib INI and Emulator Snapshot. Class A Lib, KVM, Emulator. Class B x86-debug and ibmpc-product. |
+| Similar-Issue Sweep | Search production, test, build, export, CI and active documentation for stale package names and duplicated policy. |

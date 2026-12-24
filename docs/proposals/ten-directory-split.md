@@ -1,0 +1,19 @@
+# Ten-directory shared package split
+
+## Ownership decision
+
+The [last import](../history/M9-T107-S17-sync.md) grouped two mechanisms that have no common state or policy. Use five matching source and test roots. Class A comprises Lib, KVM and Emulator. Class B comprises x86-debug and ibmpc-product. Classification describes distribution, not additional dependency permissions.
+
+- Lib INI owns mutable-buffer records, trimming and syntax only. Use lib/ini/ini_interface.h, lib_ini_* and LIB_INI_* with a separately selectable target depending on Types. File acquisition, schema, section policy and defaults stay outside.
+- Emulator Snapshot owns the synchronous bridge between Machine state streams and Storage files. Use emulator/snapshot/snapshot_interface.h and emulator_snapshot_* with a separate target above Machine. Keep Machine free of this file dependency. Preserve lazy truncation, partial-file and close error behavior. No temporary file, format migration or implicit save/load command.
+- SoftPC Product retains config.c schema, extensions.c eligibility and messages. Its driver owns serialized bytes. No dependency on KVM presentation, Session or Product in the bridge.
+
+## Sequence and convergence ledger
+
+1. Review ownership and synchronize the architecture rule with explicit governance authority. S17 remains the qualified product.
+2. Move the INI implementation, public contract and tests together. Convert the application and its configuration tests, preserve literal punctuation and invalid record cases. Retain the standalone Types-only link proof.
+3. Move the snapshot implementation, public contract and tests together. Preserve unsupported-machine behavior and error precedence. Prove a Machine consumer without Snapshot needs no snapshot file adapter.
+4. Retire both utility roots and account for their 15 tracked files by migration or removal. Fold the manifest, boundary and negative-test responsibilities into the owning packages. Update the root graph, layer selection, CI, independent export and current documentation. Reject old package paths, reverse edges, private includes and unintended transitive links. Preserve independent Hotkey and Floppy.
+5. Reconcile every prior test obligation by behavior, including consolidated package checks. Qualify an export of the ten directories alone, run global small and final large, audit all eight quality areas, verify publication and remote state. Completion requires no stale live reference, coverage loss or XP change.
+
+The consumer inventory includes SoftPC config and extensions. At review the separate NXVM development checkout had in-flight changes. Its PC composition uses trim and next, MyNES uses both capabilities and MyRaidenII uses records. No corresponding NTVDM64 source use was found. Provide migration guidance only. Consumers update headers, names and targets together. No compatibility facade.
