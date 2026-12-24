@@ -642,6 +642,12 @@ A source-local matcher replays pending records in order and consumes hotkeys
 before delivery. A delivered make cannot become a consumed chord later.
 
 Base decodes complete scalars and recovers from malformed prefixes.
+KVM leaves stamp origin.source and origin.identity before hotkey matching.
+Session preserves both across guest repeats, generated keys and releases.
+Direct product injection uses zero origin. Frame publication carries sequence,
+graphics and the raw Console grant together. Window visibility does not
+imply graphics.
+
 Emulator Session expands guest repeats. For a character-only make it queries
 the Base layout and uses the existing guest held-key ledger to avoid
 releasing real keys. An unmapped scalar stays on KEY with key zero.

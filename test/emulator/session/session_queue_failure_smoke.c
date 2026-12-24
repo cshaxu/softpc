@@ -68,7 +68,8 @@ static lib_u32 attempts, reject_at;
 static lib_bool capture_key(void *context, const kvm_input_event *event)
 {
     (void)context;
-    lib_test_assert(event->type == KVM_EVENT_KEY && event->source_identity == 1u);
+    lib_test_assert(event->type == KVM_EVENT_KEY && event->origin.identity == 1u &&
+        event->origin.source == KVM_INPUT_WINDOW);
     lib_test_assert(attempts < 24 && event->data.key.repeat_count == 1);
     captured[attempts++] = event->data.key;
     return attempts != reject_at;
@@ -76,7 +77,7 @@ static lib_bool capture_key(void *context, const kvm_input_event *event)
 
 static lib_bool dispatch(emulator_session_queue *queue, lib_key_event key)
 {
-    kvm_input_event event = { .type = KVM_EVENT_KEY, .source_identity = 1, .data.key = key };
+    kvm_input_event event = { .type = KVM_EVENT_KEY, .origin = { 1, KVM_INPUT_WINDOW }, .data.key = key };
     attempts = 0;
     return emulator_session_dispatch_input(queue, &event, EMULATOR_SESSION_MACHINE_RUNNING,
         capture_key, LIB_NULL);
@@ -145,7 +146,7 @@ static void synthesis(void)
     text.key = 'A';
     text.utf16 = 'A';
     lib_test_assert(dispatch(&queue, text) && attempts == 3 && queue.pressed_count == 1);
-    kvm_input_event reset = { .type = KVM_EVENT_INPUT_RESET, .source_identity = 1 };
+    kvm_input_event reset = { .type = KVM_EVENT_INPUT_RESET, .origin = { 1, KVM_INPUT_WINDOW } };
     lib_test_assert(emulator_session_dispatch_input(&queue, &reset,
         EMULATOR_SESSION_MACHINE_RUNNING, capture_key, LIB_NULL));
     lib_test_assert(attempts == 4 && !captured[3].pressed && !captured[3].utf16);
@@ -187,9 +188,9 @@ int main(void)
         lib_test_assert(!emulator_session_queue_push_runtime_completed(queue,
             EMULATOR_SESSION_MACHINE_PAUSED, 20u + round));
         lib_test_assert(!emulator_session_queue_push_console_failed(queue));
-        key.source_identity = 100u + round;
+        key.origin = (kvm_input_origin){ 100u + round, KVM_INPUT_CONSOLE };
         lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 30u + round));
-        key.source_identity = 999u;
+        key.origin.identity = 999u;
         lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 999u));
         for (i = 0u; i < 64u; ++i) {
             lib_test_assert(emulator_session_queue_take(queue, &event, 0u));

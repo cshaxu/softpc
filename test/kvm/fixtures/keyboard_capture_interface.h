@@ -24,7 +24,7 @@ static lib_bool capture_event(void *opaque, const kvm_input_event *event)
     } else lib_test_assert(event->type == KVM_EVENT_INPUT_RESET);
 
     c->events[c->count] = *event;
-    c->events[c->count++].source_identity = 0;
+    c->events[c->count++].origin.identity = 0;
     return LIB_TRUE;
 }
 static void key_sequence(const capture *c, const char *keys, lib_u32 pressed)

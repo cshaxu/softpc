@@ -21,8 +21,9 @@ static lib_bool component_probe_input(void *opaque, const kvm_input_event *event
 {
     component_probe *probe = (component_probe *)opaque;
     if (probe == LIB_NULL || event == LIB_NULL || !probe->accept_input) return LIB_FALSE;
+    lib_test_assert(event->origin.source == KVM_INPUT_WINDOW);
     ++probe->input_count;
-    probe->last_identity = event->source_identity;
+    probe->last_identity = event->origin.identity;
     probe->last_type = event->type;
     if (event->type == KVM_EVENT_KEY) probe->last_scalar = event->data.key.scalar;
     if (event->type == KVM_EVENT_HOTKEY)
@@ -96,9 +97,9 @@ int main(void)
         component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&third.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    lib_test_assert(first.source_identity != 0u);
-    lib_test_assert(second.source_identity != 0u);
-    lib_test_assert(first.source_identity != second.source_identity);
+    lib_test_assert(first.origin.identity != 0u);
+    lib_test_assert(second.origin.identity != 0u);
+    lib_test_assert(first.origin.identity != second.origin.identity);
 
     /* Notification binds one exchange; consumption transfers its actual pointer. */
     kvm_frame_exchange *frames;
@@ -139,12 +140,12 @@ int main(void)
     lib_test_assert(lib_atomic_u64_load_explicit(&identity_next,
         LIB_MEMORY_ORDER_RELAXED) == 0u);
 
-    event = (kvm_input_event){ .source_identity = second.source_identity,
+    event = (kvm_input_event){ .origin = { second.origin.identity, KVM_INPUT_CONSOLE },
         .type = KVM_EVENT_KEY, .data.key.scalar = 'X' };
     lib_test_assert(kvm_component_emit(&first, &event));
-    lib_test_assert(probe.last_identity == first.source_identity &&
+    lib_test_assert(probe.last_identity == first.origin.identity &&
         probe.last_type == KVM_EVENT_KEY && probe.last_scalar == 'X');
-    lib_test_assert(event.source_identity == second.source_identity);
+    lib_test_assert(event.origin.identity == second.origin.identity && event.origin.source == KVM_INPUT_CONSOLE);
     probe.input_count = 0u;
 
     event = (kvm_input_event){ .type = KVM_EVENT_KEY };
@@ -152,7 +153,7 @@ int main(void)
     event.data.key.pressed = LIB_TRUE;
     lib_test_assert(kvm_component_emit(&first, &event));
     lib_test_assert(probe.input_count == 1u);
-    lib_test_assert(probe.last_identity == first.source_identity);
+    lib_test_assert(probe.last_identity == first.origin.identity);
     probe.accept_input = LIB_FALSE;
     lib_test_assert(!kvm_component_emit(&first, &event));
     lib_test_assert(probe.failure_count == 1u);
@@ -195,7 +196,7 @@ int main(void)
         &probe, LIB_TRUE));
     lib_test_assert(probe.input_count == 1u && probe.last_type == KVM_EVENT_HOTKEY);
     lib_test_assert(lib_text_compare(probe.last_hotkey, "pause-toggle") == 0);
-    lib_test_assert(probe.last_identity == first.source_identity);
+    lib_test_assert(probe.last_identity == first.origin.identity);
     event.data.key.key = 'X';
     event.data.key.scan_code = 0x2du;
     event.data.key.modifiers = 0u;

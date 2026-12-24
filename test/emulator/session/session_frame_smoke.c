@@ -123,11 +123,11 @@ static void check_window_control(void)
 {
     lib_u32 calls = 0u;
     emulator_session session = { .command = { .context = &calls, .note_viewport = note_viewport } };
-    kvm_input_event event = { .type = KVM_EVENT_WINDOW_VIEWPORT_CHANGED, .source_identity = 16u };
+    kvm_input_event event = { .type = KVM_EVENT_WINDOW_VIEWPORT_CHANGED, .origin = { 16u, KVM_INPUT_WINDOW } };
     session.state.monitor_actual = EMULATOR_SESSION_MACHINE_RUNNING;
     emulator_session_command_result input_result = {0};
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event, &input_result) && calls == 0u);
-    event.source_identity = 17u;
+    event.origin.identity = 17u;
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event, &input_result) && calls == 1u);
     session.command.note_runtime = note_reset;
     emulator_session_command_result result = {0};

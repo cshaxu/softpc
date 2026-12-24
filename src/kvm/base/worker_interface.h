@@ -13,9 +13,8 @@ typedef void (*kvm_component_dispose_fn)(kvm_component *component);
 struct kvm_component {
     kvm_component_mailboxes mailboxes;
     kvm_component_delivery delivery;
-    kvm_input_source source;
     kvm_hotkey_matcher hotkey_matcher;
-    lib_u64 source_identity;
+    kvm_input_origin origin;
     lib_atomic_i32 stopping;
     lib_atomic_i32 failure;
     kvm_component_join_fn join_worker;

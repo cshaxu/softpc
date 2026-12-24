@@ -343,3 +343,71 @@ not a Window selection. No peer is a build or acceptance input.
 8. Symmetry. Both leaves use one delivery definition and separate immutable
    registry inputs. Production, test manifests and source ownership agree.
    No platform or XP changes. NXVM and NTVDM64 were read-only.
+
+## S70 P10-P13 input and publication follow-up
+
+P10 measure and group the origin. P11 preserve it across Session delivery.
+P12 require explicit frame publication arguments. P13 verify exports, full
+delivery and eight quality areas. No peer edits or external dependencies.
+
+### Consumer review and evidence against 02dbe874
+
+Keep both attributes. SoftPC event_queue.c selects the current mouse source.
+NXVM Session uses from_console while MyNES driver.c and MyOB300 ob300_board.c
+track instances. NTVDM64 frontend_session.c uses leaf kind for layout and
+control state and a separate identity to reject stale instances. The SoftPC
+guest adapter reads the payload. No visible guest malfunction was established.
+
+- P10. Real leaves stamp a nonzero monotonically allocated identity and
+  their kind as one origin before matching. ACK, reset and retirement also
+  copy it. Identity-only failure and viewport APIs stay narrow. Direct
+  product injection such as Ctrl+Alt+Delete stays synthetic via zero init.
+- P11. Searched source_identity, KVM_EVENT and kvm_input_event producers,
+  dispatch, queue and ledger consumers across shared and product trees.
+  An isolated Window 42 probe through the old Session reported Console
+  for four makes, reset release and mouse release (6/8 wrong). Ordinary
+  break and mouse drag retained the source. All eight now report Window
+  42. Permanent/regression checks cover physical identity, two devices,
+  repeats, layout synthesis, reset, retirement, drag handoff and stale input.
+- P12. A four-argument publication call compiled before and failed after
+  with GCC C11. Use kvm_frame_publication with designated sequence,
+  graphics and console_current. The last field is actual raw binding.
+  Tests exercise grant changes at the same sequence, CAI, fixed/dynamic
+  pages, presentation failure, retry and retirement. No adapter path.
+  NXVM should import Session with KVM, retire from_console and use event
+  origin in device consumers. NTVDM64 should read the same origin instead
+  of separate leaf contexts and publish actual graphics kind independently
+  of its raw grant. Neither peer was changed or tested as a dependency.
+
+### P13 quality review
+
+1. Performance and layout. i686 GCC C11 -O3, natural alignment 8, origin
+   size 16. Event size/stride 80 to 88, payload offset 16 to 20. Reversing
+   the fields did not shrink it. Machine FIFO 20504 to 22552 bytes. The
+   initial full-event ledger grew to 22528 bytes. Storing just origin and
+   key reduced each old 80-byte entry to 48, 20480 to 12288 total.
+   Session queue 22624 to 14440 including the full drag origin. Both
+   fixed objects together 43128 to 36992. Session FIFO element stays
+   1048, hotkey held entry 96 to 104, matcher 1172 unchanged. These are
+   structure sizes, not total process memory.
+   QPC 255-key FIFO burst, 100 warmups and nine alternating trials of
+   4000 bursts. Resident FIFO ns old 23654/23916/24923/24854/24462/30428/
+   24842/26117/25154, new 24420/24559/24758/24542/25079/25208/24421/
+   23574/23459. Including creation, close, reopen and disposal old
+   26915/25628/26542/26267/25547/26375/25672/26251/25919, new
+   27364/28336/26577/26999/25872/28195/26824/26633/26509.
+   Medians changed -1.26% and +2.18% respectively with overlapping
+   ranges. No claim of end-to-end improvement.
+2. Same lexical C/H complexity across Emulator and KVM stays 1797, peak
+   29. Their tests plus x86-ibmpc tests move 2527 to 2540, peak 45.
+3. KVM Types owns origin. Session owns publication. Emulator keeps its
+   compact release ledger private. No new files or runtime owner.
+4. Production C/H 7360 to 7374. Test C/H 11923 to 11950 including PC
+   tests. No extra production function, packing or duplicate source flag.
+5. No new dependency edge. The event ABI requires coordinated rebuild.
+6. Matched leaf, Machine FIFO, Session, frontend and PC injection tests.
+   The source gate rejects flat or incomplete origin contracts.
+7. Layout, delivery and publication probes ran in parallel. Ten-directory
+   standalone CTest passed 138/138 in 28.43 s. Full timings in CURRENT.
+8. Both leaf types share one origin, including synthesized releases.
+   Synthetic is reserved for direct product events without a device.

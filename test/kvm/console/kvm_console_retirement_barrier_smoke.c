@@ -358,6 +358,7 @@ static void reset_failure(void *opaque, lib_u64 id, lib_status status)
 static base_sync_event *acked;
 static lib_bool ack_input(void *opaque, const kvm_input_event *event)
 {
+    lib_test_assert(event->origin.source == KVM_INPUT_CONSOLE && event->origin.identity != 0u);
     reset_input(opaque, event);
     if (event->type == KVM_EVENT_ACK)
         lib_test_assert(base_sync_event_signal(acked) == LIB_STATUS_OK);
@@ -387,7 +388,7 @@ static void check_ack(void)
     lib_test_assert(reset_event_count == 4 && reset_events[3].type == KVM_EVENT_SOURCE_RETIRED);
     for (lib_u32 i = 0; i < 3; ++i) {
         lib_test_assert(reset_events[i].type == KVM_EVENT_ACK);
-        lib_test_assert(reset_events[i].source_identity == reset_events[3].source_identity);
+        lib_test_assert(reset_events[i].origin.identity == reset_events[3].origin.identity);
         if (i) lib_test_assert(reset_events[i].data.ack.status == LIB_STATUS_INVALID_STATE);
     }
     base_sync_event_destroy(acked);
@@ -470,8 +471,8 @@ static void check_input_reset(void)
         reset_events[8].data.mouse.wheel_y==60);
     lib_test_assert(reset_events[7].data.mouse.buttons==0 && reset_events[8].data.mouse.buttons==
         (LIB_MOUSE_BUTTON_LEFT|LIB_MOUSE_BUTTON_RIGHT));
-    lib_test_assert(reset_events[8].data.mouse.relative && reset_events[8].source_identity==
-        reset_events[7].source_identity);
+    lib_test_assert(reset_events[8].data.mouse.relative && reset_events[8].origin.identity==
+        reset_events[7].origin.identity);
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
     e.value.raw_key=(lib_key_record){ .virtual_key='P', .scan_code=0x19,
         .pressed=LIB_TRUE, .control_state=LIB_KEY_STATE_LEFT_CONTROL|LIB_KEY_STATE_LEFT_ALT };

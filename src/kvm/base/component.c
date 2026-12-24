@@ -28,7 +28,7 @@ static void kvm_component_report_failure(kvm_component *component, lib_status st
         lib_atomic_i32_compare_exchange_strong_explicit(&component->failure,
             &expected, status, LIB_MEMORY_ORDER_ACQ_REL, LIB_MEMORY_ORDER_ACQUIRE))
         component->delivery.failure_sink(component->delivery.failure_context,
-            component->source_identity, status);
+            component->origin.identity, status);
 }
 
 lib_status kvm_component_initialize(kvm_component *component,
@@ -37,13 +37,12 @@ lib_status kvm_component_initialize(kvm_component *component,
 {
     lib_u64 identity;
     component->delivery = *delivery;
-    component->source = source;
     component->join_worker = join_worker;
     component->dispose = dispose;
     if (kvm_component_allocate_source_identity(&kvm_component_next_source_identity,
             &identity) != LIB_STATUS_OK)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    component->source_identity = identity;
+    component->origin = (kvm_input_origin){ identity, source };
     kvm_hotkey_matcher_initialize(&component->hotkey_matcher, &options->hotkeys);
     lib_atomic_i32_initialize(&component->stopping, 0);
     lib_atomic_i32_initialize(&component->failure, LIB_STATUS_OK);
@@ -57,8 +56,7 @@ lib_bool kvm_component_emit_to(kvm_component *component, const kvm_input_event *
     if (lib_atomic_i32_load_explicit(&component->stopping,
             LIB_MEMORY_ORDER_ACQUIRE) != 0) return LIB_FALSE;
     copied = *event;
-    copied.source = component->source;
-    copied.source_identity = component->source_identity;
+    copied.origin = component->origin;
     if (!kvm_hotkey_matcher_submit(&component->hotkey_matcher, &copied,
             delivery_sink, delivery_context, allow_replay)) {
         kvm_hotkey_matcher_discard(&component->hotkey_matcher);
@@ -76,12 +74,10 @@ lib_bool kvm_component_emit(kvm_component *component, const kvm_input_event *eve
 
 lib_bool kvm_component_reset_input(kvm_component *component)
 {
-    kvm_input_event event = { .type = KVM_EVENT_INPUT_RESET };
+    const kvm_input_event event = { .type = KVM_EVENT_INPUT_RESET, .origin = component->origin };
     if (lib_atomic_i32_load_explicit(&component->stopping,
             LIB_MEMORY_ORDER_ACQUIRE) != 0) return LIB_FALSE;
     kvm_hotkey_matcher_discard(&component->hotkey_matcher);
-    event.source = component->source;
-    event.source_identity = component->source_identity;
     if (component->delivery.input_sink(component->delivery.input_context, &event)) return LIB_TRUE;
     kvm_component_fail(component, LIB_STATUS_IO_ERROR);
     return LIB_FALSE;
@@ -125,7 +121,7 @@ void kvm_component_acknowledge(kvm_component *component, lib_status status)
 {
     /* Do not touch the input reader's hotkey matcher from the worker. */
     const kvm_input_event event = {
-        .type = KVM_EVENT_ACK, .source = component->source, .source_identity = component->source_identity,
+        .type = KVM_EVENT_ACK, .origin = component->origin,
         .data.ack.status = status
     };
     if (!lib_atomic_i32_load_explicit(&component->stopping, LIB_MEMORY_ORDER_ACQUIRE) &&
@@ -135,9 +131,7 @@ void kvm_component_acknowledge(kvm_component *component, lib_status status)
 
 void kvm_component_retire(kvm_component *component, lib_status status)
 {
-    kvm_input_event event = { .type = KVM_EVENT_SOURCE_RETIRED };
-    event.source = component->source;
-    event.source_identity = component->source_identity;
+    const kvm_input_event event = { .type = KVM_EVENT_SOURCE_RETIRED, .origin = component->origin };
     lib_atomic_i32_store_explicit(&component->stopping, 1,
         LIB_MEMORY_ORDER_RELEASE);
     kvm_component_mailboxes_close(&component->mailboxes);

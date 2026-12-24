@@ -317,14 +317,14 @@ static lib_bool input(void *p,const kvm_input_event *e)
 {
     if (e->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) {
         const kvm_window_state *c = ((ack_probe *)p)->window;
-        lib_test_assert(e->source_identity == c->component->base.source_identity);
+        lib_test_assert(e->origin.identity == c->component->base.origin.identity);
         lib_test_assert(!c->mode.frozen && kvm_window_adaptive(c->component, c->mode) && c->component->viewport_pending);
         return !reject_input;
     }
     if (e->type == KVM_EVENT_ACK) {
         ack_probe *ack = p;
         const kvm_window_state *c = ack->window;
-        lib_test_assert(e->source_identity == c->component->base.source_identity);
+        lib_test_assert(e->origin.identity == c->component->base.origin.identity);
         ++ack->count;
         ack->frozen = c->mode.frozen;
         ack->captured = lib_test_probe_captured();

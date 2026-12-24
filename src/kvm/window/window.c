@@ -90,7 +90,7 @@ lib_status kvm_window_release_mouse(kvm_window *window)
 lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
     kvm_window_viewport *out_viewport)
 {
-    if (!window || !out_viewport || window->base.source_identity != source_identity)
+    if (!window || !out_viewport || window->base.origin.identity != source_identity)
         return LIB_FALSE;
     base_sync_mutex_lock(window->base.mailboxes.control_lock);
     lib_bool pending = window->viewport_pending;
@@ -104,7 +104,7 @@ lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
 
 lib_u64 kvm_window_source_identity(const kvm_window *window)
 {
-    return window->base.source_identity;
+    return window->base.origin.identity;
 }
 
 lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool fullscreen)

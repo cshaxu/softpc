@@ -76,8 +76,8 @@ void test_window_text_raster(void)
 static lib_bool input(void *context, const kvm_input_event *event)
 {
     (void)context;
+    lib_test_assert(event->origin.source == KVM_INPUT_WINDOW && event->origin.identity != 0u);
     if (event->type == KVM_EVENT_INPUT_RESET) {
-        lib_test_assert(event->source_identity != 0u);
         ++input_resets;
         return LIB_TRUE;
     }

@@ -42,6 +42,11 @@ typedef struct emulator_session_event {
 
 #define EMULATOR_SESSION_EVENT_PRESSED_CAPACITY 256u
 
+typedef struct emulator_session_pressed_key {
+    kvm_input_origin origin;
+    lib_key_event key;
+} emulator_session_pressed_key;
+
 typedef struct emulator_session_queue {
     base_sync_mutex *lock;
     base_sync_event *available;
@@ -49,10 +54,10 @@ typedef struct emulator_session_queue {
     lib_size first;
     lib_size count;
     lib_size capacity;
-    kvm_input_event pressed[EMULATOR_SESSION_EVENT_PRESSED_CAPACITY];
+    emulator_session_pressed_key pressed[EMULATOR_SESSION_EVENT_PRESSED_CAPACITY];
     lib_size pressed_count;
     lib_bool window_live; /* Producer side, protected by the FIFO lock. */
-    lib_u64 mouse_drag; /* Sole consumer's held-button source. */
+    kvm_input_origin mouse_drag; /* Sole consumer's held-button source. */
     emulator_session_event faults[2];
     lib_bool fault_pending[2];
 } emulator_session_queue;

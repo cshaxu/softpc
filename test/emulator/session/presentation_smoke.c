@@ -95,7 +95,7 @@ lib_status emulator_control_write(emulator_control *control, const char *text)
 lib_status kvm_window_create(const kvm_window_options *options,
     const kvm_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out)
 {
-    kvm_input_event event = { .type = KVM_EVENT_KEY, .source = KVM_INPUT_WINDOW, .source_identity = 17u };
+    kvm_input_event event = { .type = KVM_EVENT_KEY, .origin = { 17u, KVM_INPUT_WINDOW } };
     lib_test_assert(initial_title != LIB_NULL);
     window_fake.options = *options;
     window_fake.delivery = *delivery;
@@ -147,7 +147,7 @@ static void check_hotkeys(emulator_presentation *ui)
     lib_bool handled;
     kvm_input_event toggle = { .type = KVM_EVENT_HOTKEY,
         .data.hotkey.identifier = KVM_TOGGLE_INTERFACE };
-    kvm_input_event fullscreen = { .type = KVM_EVENT_HOTKEY, .source_identity = 17u,
+    kvm_input_event fullscreen = { .type = KVM_EVENT_HOTKEY, .origin = { 17u, KVM_INPUT_WINDOW },
         .data.hotkey.identifier = KVM_TOGGLE_FULLSCREEN };
     lib_test_assert(*kvm_session_get_selection(ui->kvm) == KVM_SESSION_CONSOLE);
     lib_test_assert(kvm_session_handle_hotkey(ui->kvm, &toggle, &handled) == LIB_STATUS_OK && handled);
@@ -159,10 +159,10 @@ static void check_hotkeys(emulator_presentation *ui)
     lib_test_assert(fullscreen_requests == 0u);
     lib_test_assert(emulator_presentation_apply_action(ui, KVM_SURFACE_CREATE_WINDOW,
         EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
-    fullscreen.source_identity = 16u;
+    fullscreen.origin.identity = 16u;
     lib_test_assert(kvm_session_handle_hotkey(ui->kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(fullscreen_requests == 0u);
-    fullscreen.source_identity = 17u;
+    fullscreen.origin.identity = 17u;
     lib_test_assert(kvm_session_handle_hotkey(ui->kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(fullscreen_requests == 1u && last_fullscreen);
     control_status = LIB_STATUS_LIMIT_EXCEEDED;
@@ -272,7 +272,7 @@ static void input_worker(void *context, const base_sync_task *task)
     const kvm_component_delivery *options = context;
     kvm_input_event input = { 0 };
     (void)task;
-    input.source = options == &console_fake.delivery ? KVM_INPUT_CONSOLE : KVM_INPUT_WINDOW;
+    input.origin.source = options == &console_fake.delivery ? KVM_INPUT_CONSOLE : KVM_INPUT_WINDOW;
     input.type = KVM_EVENT_KEY;
     for (lib_u32 i = 0u; i < 10000u; ++i)
         lib_test_assert(options->input_sink(options->input_context, &input));
@@ -339,7 +339,7 @@ static void check_initial_fullscreen_failure(emulator_presentation_options *opti
     lib_test_assert(received == prior + 1u);
     lib_test_assert(captured_event.kind == EMULATOR_PRESENTATION_EVENT_KVM_INPUT);
     lib_test_assert(captured_event.run_generation == 11u);
-    lib_test_assert(captured_event.value.kvm.source_identity == 17u);
+    lib_test_assert(captured_event.value.kvm.origin.identity == 17u);
     control_status = LIB_STATUS_OK;
     lib_test_assert(emulator_presentation_destroy(ui) == LIB_STATUS_OK && window_destroys == destroyed + 1u);
 }
@@ -408,15 +408,15 @@ static void check_input_handoff(emulator_presentation *ui)
         capture_event = LIB_TRUE;
         lib_u32 prior = received;
         input.type = KVM_EVENT_MOUSE;
-        input.source = KVM_INPUT_CONSOLE;
+        input.origin.source = KVM_INPUT_CONSOLE;
         lib_test_assert(console_fake.delivery.input_sink(console_fake.delivery.input_context,
             &input));
-        lib_test_assert(received == prior + 1u && captured_event.value.kvm.source == KVM_INPUT_CONSOLE);
-        input.source = KVM_INPUT_WINDOW;
+        lib_test_assert(received == prior + 1u && captured_event.value.kvm.origin.source == KVM_INPUT_CONSOLE);
+        input.origin.source = KVM_INPUT_WINDOW;
         lib_test_assert(window_fake.delivery.input_sink(
             window_fake.delivery.input_context, &input));
-        lib_test_assert(received == prior + 2u && captured_event.value.kvm.source == KVM_INPUT_WINDOW);
-        input.source = KVM_INPUT_CONSOLE;
+        lib_test_assert(received == prior + 2u && captured_event.value.kvm.origin.source == KVM_INPUT_WINDOW);
+        input.origin.source = KVM_INPUT_CONSOLE;
         input.type = KVM_EVENT_KEY;
         lib_test_assert(console_fake.delivery.input_sink(console_fake.delivery.input_context,
             &input));

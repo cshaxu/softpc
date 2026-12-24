@@ -45,7 +45,7 @@ static lib_status emulator_session_queue_push(emulator_session_queue *queue,
      * completion fact so a delayed Console release cannot follow it. */
     if (event->kind == EMULATOR_SESSION_EVENT_KVM_INPUT &&
         event->value.kvm.type == KVM_EVENT_MOUSE &&
-        (event->value.kvm.source == KVM_INPUT_WINDOW) != queue->window_live) {
+        (event->value.kvm.origin.source == KVM_INPUT_WINDOW) != queue->window_live) {
         status = LIB_STATUS_OK;
         goto done;
     }
@@ -109,7 +109,7 @@ lib_bool emulator_session_queue_push_kvm_for_run(emulator_session_queue *queue,
     status = emulator_session_queue_push(queue, &copied);
     if (status == LIB_STATUS_OK) return LIB_TRUE;
     copied.kind = EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED;
-    copied.value.delivery_failure.source_identity = event->source_identity;
+    copied.value.delivery_failure.source_identity = event->origin.identity;
     copied.value.delivery_failure.status = status;
     emulator_session_queue_latch_failure(queue, 0u, &copied);
     return LIB_FALSE;
@@ -227,14 +227,14 @@ static lib_bool emulator_session_forget_pressed(emulator_session_queue *queue,
 {
     lib_size index;
     for (index = 0u; index < queue->pressed_count; ++index) {
-        kvm_input_event *pressed = &queue->pressed[index];
-        if (pressed->source_identity == event->source_identity &&
-            (pressed->data.key.flags & LIB_KEY_FLAG_EXTENDED) ==
+        emulator_session_pressed_key *pressed = &queue->pressed[index];
+        if (pressed->origin.identity == event->origin.identity &&
+            (pressed->key.flags & LIB_KEY_FLAG_EXTENDED) ==
                 (event->data.key.flags & LIB_KEY_FLAG_EXTENDED) &&
-            ((pressed->data.key.scan_code != 0u || event->data.key.scan_code != 0u)
-                ? pressed->data.key.scan_code == event->data.key.scan_code
-                : pressed->data.key.key == event->data.key.key)) {
-            pressed[0] = queue->pressed[--queue->pressed_count];
+            ((pressed->key.scan_code != 0u || event->data.key.scan_code != 0u)
+                ? pressed->key.scan_code == event->data.key.scan_code
+                : pressed->key.key == event->data.key.key)) {
+            *pressed = queue->pressed[--queue->pressed_count];
             return LIB_TRUE;
         }
     }
@@ -247,9 +247,9 @@ static lib_bool emulator_session_remember_pressed(emulator_session_queue *queue,
     emulator_session_forget_pressed(queue, event);
     if (queue->pressed_count == EMULATOR_SESSION_EVENT_PRESSED_CAPACITY) return LIB_FALSE;
     /* The ledger holds only the release identity, never native text or repeat state. */
-    queue->pressed[queue->pressed_count++] = (kvm_input_event){
-        .type = KVM_EVENT_KEY, .source_identity = event->source_identity,
-        .data.key = { .key = event->data.key.key, .scan_code = event->data.key.scan_code,
+    queue->pressed[queue->pressed_count++] = (emulator_session_pressed_key){
+        .origin = event->origin,
+        .key = { .key = event->data.key.key, .scan_code = event->data.key.scan_code,
             .flags = event->data.key.flags, .repeat_count = 1u }
     };
     return LIB_TRUE;
@@ -259,10 +259,10 @@ lib_bool emulator_session_release_mouse(emulator_session_queue *queue,
     emulator_session_machine_state runtime_state, emulator_session_input_sink sink,
     void *sink_context)
 {
-    if (!queue->mouse_drag) return LIB_TRUE;
+    if (!queue->mouse_drag.identity) return LIB_TRUE;
     kvm_input_event release = { .type = KVM_EVENT_MOUSE,
-        .source_identity = queue->mouse_drag, .data.mouse.relative = LIB_TRUE };
-    queue->mouse_drag = 0u;
+        .origin = queue->mouse_drag, .data.mouse.relative = LIB_TRUE };
+    queue->mouse_drag = (kvm_input_origin){ 0 };
     return runtime_state != EMULATOR_SESSION_MACHINE_RUNNING || sink(sink_context, &release);
 }
 
@@ -271,12 +271,12 @@ static lib_bool emulator_session_release_source(emulator_session_queue *queue,
     emulator_session_input_sink sink, void *sink_context)
 {
     lib_size index = 0u;
-    if (queue->mouse_drag == source &&
+    if (queue->mouse_drag.identity == source &&
         !emulator_session_release_mouse(queue, runtime_state, sink, sink_context))
         return LIB_FALSE;
     while (index < queue->pressed_count) {
-        kvm_input_event *pressed = &queue->pressed[index];
-        if (pressed->source_identity != source) {
+        emulator_session_pressed_key *pressed = &queue->pressed[index];
+        if (pressed->origin.identity != source) {
             ++index;
             continue;
         }
@@ -284,7 +284,8 @@ static lib_bool emulator_session_release_source(emulator_session_queue *queue,
            queue after pause, but must not turn into a late guest release in
            the paused or stopped VM. */
         if (runtime_state == EMULATOR_SESSION_MACHINE_RUNNING &&
-            !sink(sink_context, pressed)) return LIB_FALSE;
+            !sink(sink_context, &(kvm_input_event){ .type = KVM_EVENT_KEY,
+                .origin = pressed->origin, .data.key = pressed->key })) return LIB_FALSE;
         queue->pressed[index] = queue->pressed[--queue->pressed_count];
     }
     return LIB_TRUE;
@@ -308,13 +309,13 @@ static lib_size emulator_session_character(const emulator_session_queue *queue,
     lib_u8 required = chord[3].modifiers, active = 0u;
     lib_bool held_trigger = LIB_FALSE;
     for (lib_size i = 0; i < queue->pressed_count; ++i) {
-        const kvm_input_event *held = &queue->pressed[i];
-        if (held->source_identity != event->source_identity) continue;
+        const emulator_session_pressed_key *held = &queue->pressed[i];
+        if (held->origin.identity != event->origin.identity) continue;
         for (lib_u32 j = 0; j < 3u; ++j)
-            if (held->data.key.key == chord[j].key) active |= (lib_u8)(1u << j);
-        if (held->data.key.key == chord[3].key) {
+            if (held->key.key == chord[j].key) active |= (lib_u8)(1u << j);
+        if (held->key.key == chord[3].key) {
             held_trigger = LIB_TRUE;
-            chord[3] = held->data.key;
+            chord[3] = held->key;
         }
     }
     lib_u8 introduced = required & ~active;
@@ -355,7 +356,7 @@ static lib_bool emulator_session_dispatch_key(emulator_session_queue *queue,
         if (!event->data.key.scalar) return LIB_TRUE;
         count = emulator_session_character(queue, event, sequence);
     }
-    kvm_input_event input = { .type = KVM_EVENT_KEY, .source_identity = event->source_identity };
+    kvm_input_event input = { .type = KVM_EVENT_KEY, .origin = event->origin };
     lib_u32 repeats = event->data.key.repeat_count ? event->data.key.repeat_count : 1u;
     do {
         for (lib_size i = 0; i < count; ++i) {
@@ -382,13 +383,13 @@ lib_bool emulator_session_dispatch_input(emulator_session_queue *queue, const kv
         if (event->type == KVM_EVENT_KEY)
             return emulator_session_dispatch_key(queue, event, sink, sink_context);
         if (event->type == KVM_EVENT_MOUSE) {
-            queue->mouse_drag = event->data.mouse.buttons ? event->source_identity : 0u;
+            queue->mouse_drag = event->data.mouse.buttons ? event->origin : (kvm_input_origin){ 0 };
             return sink(sink_context, event);
         }
     }
     if (event->type == KVM_EVENT_SOURCE_RETIRED ||
         event->type == KVM_EVENT_INPUT_RESET)
-        return emulator_session_release_source(queue, event->source_identity,
+        return emulator_session_release_source(queue, event->origin.identity,
             runtime_state, sink, sink_context);
     /* Product adapters consume registered hotkeys before this generic input
        ledger.  No identifier or guest protocol belongs in emulator/session. */

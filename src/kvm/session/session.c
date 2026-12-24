@@ -54,7 +54,7 @@ lib_status kvm_session_handle_hotkey(kvm_session *kvm,
             KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE;
         break;
     case KVM_ACTION_FULLSCREEN:
-        if (kvm->window && event->source_identity == kvm_window_source_identity(kvm->window)) {
+        if (kvm->window && event->origin.identity == kvm_window_source_identity(kvm->window)) {
             lib_bool requested = !kvm->options.full_screen;
             lib_status status = kvm_window_set_fullscreen(kvm->window, requested);
             if (status == LIB_STATUS_OK) kvm->options.full_screen = requested;
@@ -124,25 +124,26 @@ lib_status kvm_session_bind_publisher(kvm_session *kvm, kvm_publisher *publisher
     return LIB_STATUS_OK;
 }
 
-lib_status kvm_session_publish_frame(kvm_session *kvm, lib_u32 sequence,
-    lib_bool graphics, lib_bool console_current)
+lib_status kvm_session_publish_frame(kvm_session *kvm, kvm_frame_publication frame)
 {
     lib_status status;
     if (!kvm->publisher) return LIB_STATUS_INVALID_ARGUMENT;
     kvm_session_route route = kvm_session_route_for(kvm->options.display,
-        KVM_SESSION_ACTIVE, LIB_TRUE, graphics);
-    lib_bool fixed = graphics && kvm->publisher->fixed_console_status;
-    if (console_current && kvm->console && kvm->console_delivered_frame_sequence != sequence &&
+        KVM_SESSION_ACTIVE, LIB_TRUE, frame.graphics);
+    lib_bool fixed = frame.graphics && kvm->publisher->fixed_console_status;
+    if (frame.console_current && kvm->console &&
+        kvm->console_delivered_frame_sequence != frame.sequence &&
         !(fixed && kvm->fixed_status_delivered)) {
         status = kvm_console_publish_frame(kvm->console, kvm->publisher->console_frames);
         if (status != LIB_STATUS_OK) return status;
-        kvm->console_delivered_frame_sequence = sequence;
+        kvm->console_delivered_frame_sequence = frame.sequence;
         kvm->fixed_status_delivered = fixed;
     }
-    if (route.window_enabled && kvm->window && kvm->window_delivered_frame_sequence != sequence) {
+    if (route.window_enabled && kvm->window &&
+        kvm->window_delivered_frame_sequence != frame.sequence) {
         status = kvm_window_publish_frame(kvm->window, kvm->publisher->frames);
         if (status != LIB_STATUS_OK) return status;
-        kvm->window_delivered_frame_sequence = sequence;
+        kvm->window_delivered_frame_sequence = frame.sequence;
     }
     return LIB_STATUS_OK;
 }

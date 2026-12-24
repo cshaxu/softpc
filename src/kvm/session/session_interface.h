@@ -97,7 +97,14 @@ lib_status kvm_session_request_ack(kvm_session *kvm, kvm_session_selection targe
 /* The leaves borrow exchanges until destruction. Destroy both before replacing
  * the source or detaching it with NULL. Each notification consumes latest. */
 lib_status kvm_session_bind_publisher(kvm_session *kvm, struct kvm_publisher *publisher);
-lib_status kvm_session_publish_frame(kvm_session *kvm, lib_u32 sequence,
-    lib_bool graphics, lib_bool console_current);
+
+/* Report content and the current raw Console grant. Session selects the Window. */
+typedef struct kvm_frame_publication {
+    lib_u32 sequence;
+    lib_bool graphics;
+    lib_bool console_current;
+} kvm_frame_publication;
+
+lib_status kvm_session_publish_frame(kvm_session *kvm, kvm_frame_publication frame);
 
 #endif

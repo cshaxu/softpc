@@ -11,7 +11,7 @@
 typedef struct kvm_window kvm_window;
 
 /* Single consumer on the owner thread. On WINDOW_VIEWPORT_CHANGED, pass
- * the event's source_identity. Take consumes the latest settled size once.
+ * the event's origin.identity. Take consumes the latest settled size once.
  * Drag and minimize defer new reports but preserve pending bounds.
  * Freeze withdraws them. A stale source consumes nothing. */
 lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,

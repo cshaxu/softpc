@@ -252,7 +252,9 @@ lib_status emulator_presentation_publish_frame(emulator_presentation *ui, lib_bo
     lib_bool window_actual, lib_bool vm_console_current)
 {
     if (ui == LIB_NULL || ui->publisher == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    lib_status status = kvm_session_publish_frame(ui->kvm, sequence, graphics, vm_console_current);
+    lib_status status = kvm_session_publish_frame(ui->kvm, (kvm_frame_publication) {
+        .sequence = sequence, .graphics = graphics, .console_current = vm_console_current
+    });
     if (status == LIB_STATUS_OK && vm_console_current) {
         /* A retiring Window owns focus until its completion arrives. */
         lib_bool text = !graphics && !window_actual;

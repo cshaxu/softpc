@@ -15,9 +15,9 @@ static lib_bool reject_reset;
 static lib_bool sink(void *opaque, const kvm_input_event *event)
 {
     (void)opaque;
-    lib_test_assert(event->source == KVM_INPUT_WINDOW);
+    lib_test_assert(event->origin.source == KVM_INPUT_WINDOW);
     if (event->type == KVM_EVENT_INPUT_RESET) {
-        lib_test_assert(event->source_identity == window.base.source_identity);
+        lib_test_assert(event->origin.identity == window.base.origin.identity);
         ++resets;
         return !reject_reset;
     }
