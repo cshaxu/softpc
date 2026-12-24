@@ -191,6 +191,7 @@ endif()
 # their implementation, private helper, or source file. Keeping this
 # allow-list small makes the post-extraction ownership boundary executable.
 set(allowed_emulator_product_contracts
+    "app-utils/ini_interface.h"
     "emulator/machine/machine_interface.h"
     "emulator/session/session_interface.h"
     "emulator/session/presentation_interface.h"

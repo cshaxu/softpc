@@ -1,7 +1,13 @@
 cmake_minimum_required(VERSION 3.23)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    project(app-utils LANGUAGES NONE)
+    project(app-utils LANGUAGES C)
 endif()
 
 # Verify the package even in a source-only import.
 include("${CMAKE_CURRENT_LIST_DIR}/verify_corpus.cmake")
+
+if(NOT TARGET types)
+    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../lib" lib)
+endif()
+add_library(app-utils-ini STATIC ini.c)
+target_link_libraries(app-utils-ini PUBLIC types)

@@ -93,7 +93,7 @@ function(shared_check_test_links corpus links)
         string(APPEND outer "|x86-")
     elseif(corpus STREQUAL "app-utils")
         # The owner label and KVM's type-only target are legal exact names.
-        string(REGEX REPLACE "(app-utils|kvm-types)([^a-z0-9_-]|$)" "\\2" links "${links}")
+        string(REGEX REPLACE "(app-utils|app-utils-ini|kvm-types)([^a-z0-9_-]|$)" "\\2" links "${links}")
         string(APPEND outer "|x86-|kvm-")
     endif()
     if(NOT corpus STREQUAL "ibmpc-product")

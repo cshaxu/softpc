@@ -1,0 +1,3 @@
+# M9 T107 S5 at dfee1f76
+
+S5 P1. Six states, initial STOPPED and generation validated. Entry borrows the const descriptor. Peer RunOS and MyRaidenII can remove their mapping. NXVM PC startup must accept const. MyNES must move input reset on paused, stopped and error to its runtime owner before Turbo consumes input. Disabling heartbeat also occurs for Turbo and internal snapshots, so is not a substitute. NTVDM64 had no mapping consumer. No peer writes. run-13231-8300 from emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 122, integration: 1 } in 30.61 s technical wall time. Both releases verified e1d66aca2872b3cfdc4213f48ef7541fdf98247cfce736ba6ad5d60e2a864874 with INIs preserved.

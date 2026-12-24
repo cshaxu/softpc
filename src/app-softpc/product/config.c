@@ -5,22 +5,8 @@
 #include "lib/base/process_interface.h"
 #include "lib/storage/file_interface.h"
 
-#include <ctype.h>
+#include "app-utils/ini_interface.h"
 #include <stdio.h>
-
-static char *app_trim(char *text)
-{
-    char *end;
-    while (isspace((unsigned char)*text)) ++text;
-    end = text + lib_text_length(text);
-    while (end != text && isspace((unsigned char)end[-1])) --end;
-    *end = '\0';
-    if (*text == '"' && end > text + 1 && end[-1] == '"') {
-        end[-1] = '\0';
-        ++text;
-    }
-    return text;
-}
 
 static int app_copy_value(char *target, const char *value)
 {
@@ -28,17 +14,6 @@ static int app_copy_value(char *target, const char *value)
     if (length >= SOFTPC_CONFIG_PATH_MAX) return 0;
     lib_memory_copy(target, value, length + 1u);
     return 1;
-}
-
-static char *app_find_comment(char *text)
-{
-    int quoted = 0;
-
-    for (; *text != '\0'; ++text) {
-        if (*text == '"') quoted = !quoted;
-        else if (!quoted && (*text == '#' || *text == ';')) return text;
-    }
-    return NULL;
 }
 
 static int app_parse_media_mode(const char *value, lib_storage_medium_mode *out)
@@ -79,17 +54,8 @@ static int app_parse_flag(const char *value, lib_bool *out)
     return 1;
 }
 
-static int app_apply_setting(app_startup_config *config, char *line)
+static int app_apply_setting(app_startup_config *config, const char *key, const char *value)
 {
-    char *comment = app_find_comment(line);
-    char *key, *value;
-    if (comment) *comment = '\0';
-    value = lib_text_find_character(line, '=');
-    if (!value) return 1;
-    *value++ = '\0';
-    key = app_trim(line);
-    value = app_trim(value);
-    if (!*key) return 1;
     if (lib_text_compare(key, "floppy") == 0)
         return app_copy_value(config->floppy_path, value);
     if (lib_text_compare(key, "hard_disk") == 0)
@@ -126,25 +92,14 @@ static int app_apply_setting(app_startup_config *config, char *line)
 
 int app_load_startup_config(const char *path, app_startup_config *config)
 {
-    void *owned;
-    lib_size size;
     char *contents;
-    int valid;
-    if (lib_storage_file_read_owned(path, 64u * 1024u, &owned, &size) != LIB_STATUS_OK)
+    const char *key, *value;
+    int valid = 1;
+    if (lib_storage_file_read_text(path, 64u * 1024u, &contents) != LIB_STATUS_OK)
         return 0;
-    contents = lib_reallocate(owned, size + 1u);
-    if (!contents) {
-        lib_release(owned);
-        return 0;
-    }
-    valid = lib_memory_find(contents, '\0', size) == NULL;
-    contents[size] = '\0';
-    /* Split before scanning comments so an '=' never crosses records. */
-    for (char *line = contents; valid && line; ) {
-        char *next = strpbrk(line, "\r\n");
-        if (next) *next++ = '\0';
-        valid = app_apply_setting(config, line);
-        line = next;
+    char *cursor = contents;
+    while (valid && app_utils_ini_next(&cursor, &key, &value)) {
+        if (*key && value) valid = app_apply_setting(config, key, value);
     }
     lib_release(contents);
     return valid;

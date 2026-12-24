@@ -300,7 +300,7 @@ target_link_libraries(softpc-entry PRIVATE softpc-vm ibmpc-product types storage
 
 add_library(softpc-config OBJECT src/app-softpc/product/config.c)
 target_include_directories(softpc-config PRIVATE src)
-target_link_libraries(softpc-config PRIVATE base)
+target_link_libraries(softpc-config PRIVATE base storage app-utils-ini)
 
 add_executable(softpcvm
     $<TARGET_OBJECTS:softpc-entry>
@@ -308,7 +308,7 @@ add_executable(softpcvm
     src/app-softpc/product/composed_machine.c
     src/app-softpc/product/extensions.c)
 target_link_libraries(softpcvm PRIVATE softpc-vm)
-target_link_libraries(softpcvm PRIVATE ibmpc-product types storage)
+target_link_libraries(softpcvm PRIVATE ibmpc-product types storage app-utils-ini)
 
 # Build and test a candidate before the publication tool touches the distribution.
 set(SOFTPC_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/package")
@@ -342,7 +342,7 @@ target_link_libraries(softpc-extensions-smoke PRIVATE emulator-product storage)
 add_test(NAME "app-softpc/product/extensions_smoke" COMMAND softpc-extensions-smoke)
 set_tests_properties("app-softpc/product/extensions_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 target_include_directories(softpc-config-smoke PRIVATE src)
-target_link_libraries(softpc-config-smoke PRIVATE types base)
+target_link_libraries(softpc-config-smoke PRIVATE types base storage app-utils-ini)
 add_test(NAME "app-softpc/product/config_smoke" COMMAND softpc-config-smoke)
 set_tests_properties("app-softpc/product/config_smoke" PROPERTIES LABELS "unit")
 # A case keeps its own translation unit and CTest process. Share only the link.
@@ -935,7 +935,7 @@ add_executable(softpc-package-smoke test/integration/app-softpc/package_smoke.c
 file(GENERATE OUTPUT "${SOFTPC_OUTPUT_DIRECTORY}/softpc.ini" CONTENT
     "floppy=\nhard_disk=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\" # installed disk\nhard_disk_mode=overlay\ndisplay=window\nconsole_control=1\n")
 target_include_directories(softpc-package-smoke PRIVATE src)
-target_link_libraries(softpc-package-smoke PRIVATE base storage)
+target_link_libraries(softpc-package-smoke PRIVATE base storage app-utils-ini)
 add_dependencies(softpc-package-smoke softpcvm)
 target_compile_definitions(softpc-package-smoke PRIVATE
     SOFTPC_PACKAGE_DIRECTORY="${SOFTPC_OUTPUT_DIRECTORY}"

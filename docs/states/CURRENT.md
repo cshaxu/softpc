@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S5 P1 active.
+M9 T107 S6 P1 active.
 
-## M9 T107 S5 Packet
+## M9 T107 S6 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | Own initial and notified Machine-to-Session conversion in one place. Retire map_state and its Product context. Preserve driver input reset and generation contracts. Supply peer migration notes for MyNES, including Turbo. |
+| Objective | Add independently selected INI lexical support. Products own schema, defaults, duplicates and validation. Test existing syntax, malformed records, quotes and comments. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | c5712790 |
+| Reference Baseline | dfee1f76 |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | Emulator Product state mapping, IBMPC Entry borrowing and corresponding consumers, tests, gates |
+| Files And ABI Surface | App Utils INI lexical iterator, config, build and boundary owners |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -23,11 +23,11 @@ M9 T107 S5 P1 active.
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
 | Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
 | Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
-| Similar-Issue Sweep | Review callers, tests and parallel owners for Emulator Product. |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for App Utils. |
 
 ## Current Technical Baseline
 
-S5 P1. Six states, initial STOPPED and generation validated. Entry borrows the const descriptor. Peer RunOS and MyRaidenII can remove their mapping. NXVM PC startup must accept const. MyNES must move input reset on paused, stopped and error to its runtime owner before Turbo consumes input. Disabling heartbeat also occurs for Turbo and internal snapshots, so is not a substitute. NTVDM64 had no mapping consumer. No peer writes. run-13231-8300 from emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 122, integration: 1 } in 30.61 s technical wall time. Both releases verified e1d66aca2872b3cfdc4213f48ef7541fdf98247cfce736ba6ad5d60e2a864874 with INIs preserved.
+S6 P1. SoftPC consumes an in-place iterator with borrowed key and value views. Sections and lines without assignments remain visible to callers. Real config tests write disposable inputs through Storage, retaining the 64 KiB and embedded-NUL cases. Added comments, quotes, delimiters, duplicates, bare lines and unterminated quote tests. Interface gate caught and corrected unnamed output roles before build. run-13577-751 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 207, integration: 0 } in 32.86 s technical wall time. Both releases verified 3bafbc6fcc5b94f39534f0203c30f279e0aa5d6e32f070ee54f014b190d1b833 with INIs preserved.
 
 ## Recent M9 Closures
 
