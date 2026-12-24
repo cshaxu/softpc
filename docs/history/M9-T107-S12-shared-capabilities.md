@@ -2,7 +2,7 @@
 
 ## Admission
 
-Owner approved the twelve-step plan at b87e8198. The owner authorized sequential execution through S12. See [completed steps](../history/M9-T107-S1-delivery.md). Keep each completed record with its evidence in history and carry the remaining plan forward. No peer checkout is a build input.
+Owner approved the twelve-step plan at b87e8198. The owner authorized sequential execution through S12. See [completed steps](M9-T107-S1-delivery.md). Keep each completed record with its evidence in history and carry the remaining plan forward. No peer checkout is a build input.
 
 | Step | Owner | Work and exit proof |
 | --- | --- | --- |
@@ -28,3 +28,25 @@ Copy the six matched source and test pairs as one revision. Configure test/lib/s
 App Utils snapshots require an existing emulator-machine target. Add the machine before the utilities. Save opens on first data, so check the product pause policy on open failure, especially for MyNES. The adapter keeps no format or lifecycle state. INI fields borrow writable, NUL-terminated document storage. Copy retained values. Interpret bare lines, section names, unknown keys, duplicates and validation locally. Storage parses the three canonical mode names with explicit case policy. Products may restrict them further.
 
 Remove Product map_state and its context from client initializers. Use const Machine descriptors in extension setup. RunOS and MyRaidenII use standard states. MyNES also resets input on paused, stopped and error states. Move that side effect to its runtime owner and consume before Turbo execution. Do not map every heartbeat disable to a reset. Run rapid transitions and snapshot reentry in the receiving repository. No peer import or hosted CI run is claimed here.
+
+## S12 admission record
+
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
+| Objective | Reconcile cumulative scope and eight quality areas. Repeat real guests and full delivery on the final candidate. |
+| Non-goals | No peer writes, XP edits, guest media or settings changes. |
+| Reference Baseline | e734419a |
+| Candidate Proposal | [Shared capabilities](M9-T107-completion-audit.md) |
+| Files And ABI Surface | Final review of T107 changed production, tests, build, manifests and delivery. Read-only guarded guest restores with disposable executables and config under build/t107. |
+| Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
+| Verification | Focused controls and scoped small five. Final global large five at S12. |
+| Expected Markers | Complete passing selection and matched publications. |
+| Asset Needs | Coordinator owns build/t107 and run-* under build. 45 minutes per S, 5 minutes idle, 8 GiB. |
+| Reporting Requirements | Eight quality areas, tests, changed paths and remote proof. |
+| Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
+| Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
+| Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for Final acceptance. |
