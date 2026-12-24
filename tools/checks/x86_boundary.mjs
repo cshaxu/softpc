@@ -77,24 +77,96 @@ function logicalSource(text) {
         token => token.startsWith('/') ? ' ' : token);
 }
 
-// Platform providers implement their parent's ABI. Only private helpers
-// belong to the platform directory itself.
-function checkNames(file, text, fail) {
-    if (!/^src\/(lib\/(?!types\/)|kvm\/|emulator\/)[^/]+\//.test(file)) return;
-    const path = dirname(file).slice(4).replace(/[-/]/g, '_');
-    const abi = path.replace(/_(linux|win32)$/, '');
-    function requireOwner(name, prefix) {
-        const lower = name.toLowerCase();
-        if (lower !== prefix && !lower.startsWith(prefix + '_'))
-            fail(name + ' requires owner ' + prefix);
+// Read file-scope declarations only. Skip bodies, fields and initializers,
+// including commas inside calls, arrays and compound literals.
+function symbols(text, visit) {
+    const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ')
+        .replace(/^[ \t]*#(.*)$/gm, (_, line) => {
+            const name = line.match(/^\s*define\s+([a-zA-Z]\w*)/);
+            if (name) visit(name[1], 'macro');
+            return '';
+        });
+    let head = '', depth = 0, parens = 0, members;
+    for (const token of code.match(/\w+|[^\s]/g) ?? []) {
+        if (depth) {
+            if (token === '{') depth++;
+            if (token === '}' && !--depth) {
+                if (members) for (const item of members.split(',')) visit(item.trim().split(' ')[0], 'enum');
+                if (head.endsWith(') ') && !head.includes('=')) {
+                    declaration(head, visit, true);
+                    head = '';
+                }
+            } else if (members !== undefined && depth === 1) members += token + ' ';
+        } else if (token === '{') {
+            depth++;
+            members = /\benum( \w+)? $/.test(head) ? '' : undefined;
+            const tag = head.match(/\b(?:struct|enum|union) (\w+) $/);
+            if (tag) visit(tag[1], 'tag');
+        } else if (token === ';') {
+            declaration(head, visit);
+            head = '';
+        } else {
+            if (token === '(' || token === '[') parens++;
+            if (token === ')' || token === ']') parens--;
+            if (token !== ',' || !parens) head += token + ' ';
+        }
     }
-    for (const [, name] of text.matchAll(/^\s*(?:struct|enum|union)\s+(\w+)\s*\{/gm))
-        requireOwner(name, abi);
-    const declarations = /^(?!typedef\b)(static\s+)?(?:inline\s+)?(?:const\s+)?\w+[\t *]+(?:LIB_WIN32_(?:WINAPI|CALLBACK)\s+)?(\w+)\s*\(/gm;
-    for (const [, local, name] of text.matchAll(declarations))
-        requireOwner(name, local ? path : abi);
-    for (const [, name] of text.matchAll(/^(?:typedef\s+\w+\s*\(\s*\*\s*|typedef\s+(?:struct|enum|union)\s+|}[ \t]+(?=\w+;)|#define[ \t]+)([a-zA-Z]\w*)/gm))
-        requireOwner(name, abi);
+}
+
+function declaration(head, visit, definition = false) {
+    const local = head.startsWith('static ');
+    const alias = head.startsWith('typedef ');
+    const tag = head.match(/^typedef (?:struct|union|enum) (\w+) \w+ $/);
+    if (tag) visit(tag[1], 'tag');
+    for (const item of head.split(',')) {
+        const decl = item.split('=')[0].trim();
+        const callback = decl.match(/^[^(]*\( \* (\w+) \)/);
+        const name = callback?.[1] ?? decl.split(/[([]/)[0].trim().match(/\w+$/)?.[0];
+        if (!name || name === '_Static_assert' || /^(?:struct|enum|union)(?: \w+)?$/.test(decl)) continue;
+        const fn = !callback && decl.includes('(');
+        visit(name, alias ? 'type' : fn ? 'function' : 'object', local, definition);
+    }
+}
+
+function replacesBinding(bindings, name, kind, local) {
+    // A POSIX substitute may implement a platform macro as a function or object.
+    if ((kind === 'function' || kind === 'object') && bindings.get('macro')?.has(name)) return true;
+    if (local) return false;
+    return (kind === 'function' && name === 'main') || bindings.get(kind)?.has(name) ||
+        (kind === 'macro' && bindings.get('function')?.has(name));
+}
+
+function checkNames(files) {
+    const bindings = new Map();
+    const fixtures = new Set();
+    const imports = new Map();
+    for (const tree of ['src', 'test']) {
+        const test = tree === 'test';
+        for (const [file, path] of files) {
+            if (!file.startsWith(tree + '/') || !/^(src|test)\/(lib|kvm|emulator)\/.+\/.+\.[ch]$/.test(file)) continue;
+            const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
+            const abi = dir.replace(/_(linux|win32)$/, '');
+            symbols(logicalSource(readFileSync(path, 'latin1')), (name, kind, local, definition) => {
+                if (!name) return;
+                if (!test && (!local || file.endsWith('.h'))) {
+                    if (!bindings.has(kind)) bindings.set(kind, new Set());
+                    bindings.get(kind).add(name);
+                }
+                if (abi === 'lib_types') return;
+                if (test && replacesBinding(bindings, name, kind, local)) return;
+                if (test && definition && !local) fixtures.add(name);
+                const prefix = (local ? dir : abi) + (test ? '_test' : '');
+                const lower = name.toLowerCase();
+                if (lower === prefix || lower.startsWith(prefix + '_')) return;
+                if (test && !local && lower.startsWith(dir + '_test_')) return;
+                const message = 'x86 boundary: ' + file + ' -> ' + name + ' requires owner ' + prefix;
+                // A shared fixture may also declare another owner's linked function.
+                if (test && !local && kind === 'function' && !definition) imports.set(name, message);
+                else throw Error(message);
+            });
+        }
+    }
+    for (const [name, message] of imports) if (!fixtures.has(name)) throw Error(message);
 }
 
 export function checkBoundary(root, database) {
@@ -106,6 +178,7 @@ export function checkBoundary(root, database) {
             if (/\.(?:c|h|rc)$/i.test(name)) files.set(key(path), path);
         }
     }
+    checkNames(files);
     const scanned = new Set();
     const contents = new Map();
 
@@ -128,7 +201,6 @@ export function checkBoundary(root, database) {
         let text = contents.get(file);
         if (text === undefined) {
             text = logicalSource(readFileSync(files.get(file), 'latin1'));
-            checkNames(file, text, fail);
             if (/^src\/(emulator|ibmpc-product)\//.test(file)) {
                 const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
                 if (/\b(?:lib_bool\s+(?:keep_mouse_capture_on_unfocus|full_screen)|kvm_types_window_content_policy\s+content_policy|kvm_types_session_selection\s+display)\s*;/.test(code))

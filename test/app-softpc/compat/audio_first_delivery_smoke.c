@@ -4,20 +4,20 @@
 
 #include <assert.h>
 
-const lib_u32 test_pcm_rate = 48000u;
-const lib_u32 test_pcm_gain_rate = 0;
-const lib_u32 test_pcm_wait_ms = 0;
+const lib_u32 lib_audio_pcm_test_probe_rate = 48000u;
+const lib_u32 lib_audio_pcm_test_probe_gain_rate = 0;
+const lib_u32 lib_audio_pcm_test_probe_wait_ms = 0;
 static lib_base_sync_event *first_delivery;
 
 void HostPpiState(IU8 value);
 
-void test_pcm_samples(lib_u32 rate, const lib_i16 *samples, lib_u32 frame_count)
+void lib_audio_pcm_test_probe_samples(lib_u32 rate, const lib_i16 *samples, lib_u32 frame_count)
 {
     lib_bool saw_positive = LIB_FALSE;
     lib_bool saw_negative = LIB_FALSE;
     lib_u32 index;
 
-    assert(rate == test_pcm_rate);
+    assert(rate == lib_audio_pcm_test_probe_rate);
     for (index = 0u; index < frame_count; ++index) {
         saw_positive |= samples[index] > 0;
         saw_negative |= samples[index] < 0;

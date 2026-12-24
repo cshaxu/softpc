@@ -315,7 +315,7 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
     fake->registers[X86_DEBUG_ECX] = 3u;
     lib_memory_copy(fake->memory + 0x500u, "ABC", 3u);
     transcript(debug, "w 0:500", "Writing 00000003 bytes\n", "-");
-    lib_c_file *file = lib_test_open_binary("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin");
+    lib_c_file *file = lib_storage_test_open_binary("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin");
     lib_u8 bytes[3];
     lib_test_assert(file != LIB_NULL && lib_c_fread(bytes, 1u, 3u, file) == 3u);
     lib_test_assert(lib_memory_compare(bytes, "ABC", 3u) == 0 && lib_c_fclose(file) == 0);
@@ -329,7 +329,7 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
     transcript(debug, "w 0:fffe", "Writing 00000003 bytes\n", "-");
     transcript(debug, "l 0:510", "", "-");
     lib_test_assert(lib_memory_compare(fake->memory + 0x510u, "ABZ", 3u) == 0);
-    lib_test_assert(lib_test_remove_file("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin"));
+    lib_test_assert(lib_storage_test_remove_file("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin"));
     fake->registers[X86_DEBUG_EBX] = 1u;
     transcript(debug, "l", "File not found\n", "-");
     lib_test_assert(fake->registers[X86_DEBUG_EBX] == 1u && fake->registers[X86_DEBUG_ECX] == 3u);

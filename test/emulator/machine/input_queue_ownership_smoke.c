@@ -1,25 +1,25 @@
 #include "lib/types/test_interface.h"
 #include "emulator/machine/input_queue.h"
 
-static lib_bool fail_mutex;
-static emulator_machine_input_queue *close_before_push;
-static void lock_queue(lib_base_sync_mutex *lock)
+static lib_bool emulator_machine_test_fail_mutex;
+static emulator_machine_input_queue *emulator_machine_test_close_before_push;
+static void emulator_machine_test_lock_queue(lib_base_sync_mutex *lock)
 {
-    if (close_before_push != LIB_NULL) {
-        emulator_machine_input_queue *queue = close_before_push;
-        close_before_push = LIB_NULL;
+    if (emulator_machine_test_close_before_push != LIB_NULL) {
+        emulator_machine_input_queue *queue = emulator_machine_test_close_before_push;
+        emulator_machine_test_close_before_push = LIB_NULL;
         emulator_machine_input_queue_admit(queue, LIB_FALSE);
     }
     lib_base_sync_mutex_lock(lock);
 }
-static lib_status create_mutex(lib_base_sync_mutex **out)
+static lib_status emulator_machine_test_create_mutex(lib_base_sync_mutex **out)
 {
-    if (!fail_mutex) return lib_base_sync_mutex_create(out);
+    if (!emulator_machine_test_fail_mutex) return lib_base_sync_mutex_create(out);
     *out = LIB_NULL;
     return LIB_STATUS_NO_MEMORY;
 }
-#define lib_base_sync_mutex_create create_mutex
-#define lib_base_sync_mutex_lock lock_queue
+#define lib_base_sync_mutex_create emulator_machine_test_create_mutex
+#define lib_base_sync_mutex_lock emulator_machine_test_lock_queue
 #include "emulator/machine/input_queue.c"
 
 int main(void)
@@ -27,13 +27,13 @@ int main(void)
     emulator_machine_input_queue queue = { 0 };
     kvm_types_input_event input = { 0 }, output;
     lib_u32 i;
-    fail_mutex = LIB_TRUE;
+    emulator_machine_test_fail_mutex = LIB_TRUE;
     lib_test_assert(emulator_machine_input_queue_initialize(&queue) == LIB_STATUS_NO_MEMORY);
     emulator_machine_input_queue_dispose(&queue);
-    fail_mutex = LIB_FALSE;
+    emulator_machine_test_fail_mutex = LIB_FALSE;
     lib_test_assert(emulator_machine_input_queue_initialize(&queue) == LIB_STATUS_OK);
     emulator_machine_input_queue_admit(&queue, LIB_TRUE);
-    close_before_push = &queue;
+    emulator_machine_test_close_before_push = &queue;
     lib_test_assert(emulator_machine_input_queue_push(&queue, &input) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(!emulator_machine_input_queue_pending(&queue));
     emulator_machine_input_queue_admit(&queue, LIB_TRUE);

@@ -1,10 +1,10 @@
-#ifndef BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
-#define BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
+#ifndef LIB_BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
+#define LIB_BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
 
 #include "lib/types/test_interface.h"
 #include "lib/base/input_adapter_interface.h"
 
-static void check_keyboard_characters(lib_base_keyboard_decoder decoder)
+static void lib_base_test_check_keyboard_characters(lib_base_keyboard_decoder decoder)
 {
     lib_key_event input;
     lib_base_keyboard_record record = { .kind = LIB_BASE_KEYBOARD_CHARACTER, .utf16 = 0xd83d, .repeat_count = 1 };

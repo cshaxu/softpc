@@ -1,10 +1,10 @@
-#ifndef KVM_TEST_CONSOLE_FRAME_H
-#define KVM_TEST_CONSOLE_FRAME_H
+#ifndef KVM_FIXTURES_TEST_CONSOLE_FRAME_H
+#define KVM_FIXTURES_TEST_CONSOLE_FRAME_H
 
 #include "lib/types/memory_interface.h"
 #include "kvm/console/console_interface.h"
 
-static lib_status test_console_frame_copy(kvm_types_text_frame *writer,
+static lib_status kvm_fixtures_test_console_frame_copy(kvm_types_text_frame *writer,
     const kvm_types_text_frame *value)
 {
     lib_status status;
@@ -26,11 +26,11 @@ static lib_status test_console_frame_copy(kvm_types_text_frame *writer,
     return LIB_STATUS_OK;
 }
 
-static lib_status test_console_frame(kvm_console *console, kvm_base_frame_exchange *frames,
+static lib_status kvm_fixtures_test_console_frame(kvm_console *console, kvm_base_frame_exchange *frames,
     const kvm_types_text_frame *value)
 {
     if (console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    lib_status status = test_console_frame_copy(kvm_base_frame_exchange_writer(frames), value);
+    lib_status status = kvm_fixtures_test_console_frame_copy(kvm_base_frame_exchange_writer(frames), value);
     if (status != LIB_STATUS_OK) return status;
     status = kvm_base_console_frame_commit(frames);
     return status == LIB_STATUS_OK ? kvm_console_publish_frame(console, frames) : status;

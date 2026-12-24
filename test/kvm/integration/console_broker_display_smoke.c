@@ -2,7 +2,7 @@
 #include "kvm/console/console_interface.h"
 #include "../../lib/console-broker/display_interface.h"
 
-static lib_bool restore_input(void *context, const kvm_types_input_event *event)
+static lib_bool kvm_integration_test_restore_input(void *context, const kvm_types_input_event *event)
 {
     lib_u32 *count = context;
     if (event->type == KVM_TYPES_EVENT_KEY) {
@@ -14,7 +14,7 @@ static lib_bool restore_input(void *context, const kvm_types_input_event *event)
     return LIB_TRUE;
 }
 
-static void restore_failure(void *context, lib_u64 source, lib_status status)
+static void kvm_integration_test_restore_failure(void *context, lib_u64 source, lib_status status)
 { (void)context; (void)source; (void)status; lib_test_assert(0); }
 
 int main(void)
@@ -25,11 +25,11 @@ int main(void)
     lib_u32 records = 0;
     kvm_console_options options = {0};
     kvm_base_component_delivery callbacks = {
-        .input_sink = restore_input, .input_context = &records, .failure_sink = restore_failure
+        .input_sink = kvm_integration_test_restore_input, .input_context = &records, .failure_sink = kvm_integration_test_restore_failure
     };
-    test_display_setup();
+    lib_console_broker_test_display_setup();
     lib_test_assert(lib_console_create(&cooked) == LIB_STATUS_OK);
-    lib_console_broker *broker = test_display_monitor(cooked);
+    lib_console_broker *broker = lib_console_broker_test_display_monitor(cooked);
     lib_test_assert(kvm_console_create(&options, &callbacks, &console) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_types_text_frame),
         kvm_base_console_frame_retire, &frames) == LIB_STATUS_OK);
@@ -45,14 +45,14 @@ int main(void)
     lib_test_assert(kvm_base_console_frame_commit(frames) == LIB_STATUS_OK);
     lib_console *raw=kvm_console_get_console(console);
     lib_test_assert(lib_console_broker_replace(broker,cooked,raw,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_OK);
-    test_display_key(broker, 0x20);
-    test_display_key(broker, 0x3000);
+    lib_console_broker_test_display_key(broker, 0x20);
+    lib_console_broker_test_display_key(broker, 0x3000);
     lib_test_assert(records == 2);
     lib_test_assert(kvm_console_publish_frame(console,frames)==LIB_STATUS_OK);
     for (lib_u32 round=0;round<3u;++round) {
-        test_display_frame(broker);
+        lib_console_broker_test_display_frame(broker);
         lib_test_assert(lib_console_broker_replace(broker,raw,cooked,LIB_CONSOLE_COOKED_LINES)==LIB_STATUS_OK);
-        test_display_restored();
+        lib_console_broker_test_display_restored();
         if (round!=2u)
             lib_test_assert(lib_console_broker_replace(broker,cooked,raw,LIB_CONSOLE_RAW_EVENTS)==LIB_STATUS_OK);
         /* No producer commit or notification after the first publication. */
@@ -61,6 +61,6 @@ int main(void)
     lib_test_assert(kvm_console_destroy(console)==LIB_STATUS_OK);
     kvm_base_frame_exchange_destroy(frames);
     lib_console_release(cooked);
-    test_display_shutdown();
+    lib_console_test_display_shutdown();
     return 0;
 }

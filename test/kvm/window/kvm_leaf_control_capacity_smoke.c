@@ -4,30 +4,30 @@
 #include "kvm/window/window.h"
 
 
-typedef struct leaf_probe {
+typedef struct kvm_window_test_leaf_probe {
     lib_u32 failures;
     lib_status last_failure;
-} leaf_probe;
+} kvm_window_test_leaf_probe;
 
-static lib_bool leaf_input(void *opaque, const kvm_types_input_event *event)
+static lib_bool kvm_window_test_leaf_input(void *opaque, const kvm_types_input_event *event)
 { (void)opaque; (void)event; return LIB_TRUE; }
 
-static void leaf_failure(void *opaque, lib_u64 identity, lib_status status)
+static void kvm_window_test_leaf_failure(void *opaque, lib_u64 identity, lib_status status)
 {
-    leaf_probe *probe = (leaf_probe *)opaque;
+    kvm_window_test_leaf_probe *probe = (kvm_window_test_leaf_probe *)opaque;
     (void)identity;
     lib_test_assert(probe != LIB_NULL);
     ++probe->failures;
     probe->last_failure = status;
 }
 
-static lib_status leaf_stop(kvm_base_component *component)
+static lib_status kvm_window_test_leaf_stop(kvm_base_component *component)
 { (void)component; return LIB_STATUS_OK; }
 
-static void leaf_dispose(kvm_base_component *component)
+static void kvm_window_test_leaf_dispose(kvm_base_component *component)
 { kvm_base_component_mailboxes_destroy(&component->mailboxes); }
 
-static void leaf_drain(kvm_base_component *component, lib_u32 kind)
+static void kvm_window_test_leaf_drain(kvm_base_component *component, lib_u32 kind)
 {
     kvm_base_component_control control;
     lib_u32 count = 0u;
@@ -40,7 +40,7 @@ static void leaf_drain(kvm_base_component *component, lib_u32 kind)
     lib_test_assert(count == KVM_BASE_COMPONENT_CONTROL_CAPACITY);
 }
 
-static void check_capture_transitions(void)
+static void kvm_window_test_check_capture_transitions(void)
 {
     const kvm_window_mode modes[] = {
         { LIB_FALSE, LIB_FALSE }, { LIB_FALSE, LIB_TRUE },
@@ -59,19 +59,19 @@ int main(void)
     static kvm_window window;
     kvm_base_component_options options = {0};
     kvm_base_component_delivery callbacks = { 0 };
-    leaf_probe window_probe = { 0 };
+    kvm_window_test_leaf_probe window_probe = { 0 };
     lib_u32 index;
 
-    callbacks.input_sink = leaf_input;
-    callbacks.failure_sink = leaf_failure;
-    check_capture_transitions();
+    callbacks.input_sink = kvm_window_test_leaf_input;
+    callbacks.failure_sink = kvm_window_test_leaf_failure;
+    kvm_window_test_check_capture_transitions();
     lib_test_assert(kvm_window_set_title(LIB_NULL, "title") == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_set_frozen(LIB_NULL, LIB_TRUE) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_set_fullscreen(LIB_NULL, LIB_TRUE) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_release_mouse(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     callbacks.failure_context = &window_probe;
     lib_test_assert(kvm_base_component_initialize(&window.base, &options, &callbacks,
-        KVM_TYPES_INPUT_WINDOW, leaf_stop, leaf_dispose) == LIB_STATUS_OK);
+        KVM_TYPES_INPUT_WINDOW, kvm_window_test_leaf_stop, kvm_window_test_leaf_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     {
@@ -104,7 +104,7 @@ int main(void)
     lib_test_assert(kvm_window_set_title(&window, "x") == LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(window_probe.failures == 0u);
     lib_test_assert(kvm_window_request_ack(&window) == LIB_STATUS_LIMIT_EXCEEDED);
-    leaf_drain(&window.base, KVM_WINDOW_CONTROL_SET_TITLE);
+    kvm_window_test_leaf_drain(&window.base, KVM_WINDOW_CONTROL_SET_TITLE);
 
     /* Freeze uses the final ordinary slot, not a two-record transaction. */
     {

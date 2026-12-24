@@ -2,17 +2,17 @@
 #include "emulator/session/event_queue.h"
 #include "lib/base/sync_interface.h"
 
-typedef struct probe {
+typedef struct emulator_session_test_probe {
     lib_base_sync_mutex *mutex;
     lib_base_sync_event *entered;
     lib_base_sync_event *go;
     emulator_session_queue queue;
     lib_u32 count;
-} probe;
+} emulator_session_test_probe;
 
-static void producer(void *opaque, const lib_base_sync_task *task)
+static void emulator_session_test_producer(void *opaque, const lib_base_sync_task *task)
 {
-    probe *p = opaque;
+    emulator_session_test_probe *p = opaque;
     lib_u32 i;
     (void)task;
     lib_base_sync_event_signal(p->entered);
@@ -27,7 +27,7 @@ static void producer(void *opaque, const lib_base_sync_task *task)
 
 int main(void)
 {
-    probe p = { 0 };
+    emulator_session_test_probe p = { 0 };
     lib_base_sync_task *a = LIB_NULL, *b = LIB_NULL;
     emulator_session_event event = { 0 };
     lib_u32 i;
@@ -45,10 +45,10 @@ int main(void)
     }
     lib_test_assert(!emulator_session_queue_take(&p.queue, &event, 0u));
     lib_base_sync_mutex_lock(p.mutex);
-    lib_test_assert(lib_base_sync_task_create(producer, &p, &a) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_create(emulator_session_test_producer, &p, &a) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_wait(p.entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_base_sync_event_reset(p.entered);
-    lib_test_assert(lib_base_sync_task_create(producer, &p, &b) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_create(emulator_session_test_producer, &p, &b) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_wait(p.entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_base_sync_event_signal(p.go);
     lib_test_assert(p.count == 0u);

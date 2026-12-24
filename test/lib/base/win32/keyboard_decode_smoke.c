@@ -3,7 +3,7 @@
 
 #ifdef _WIN32
 #include "lib/types/os_input_interface.h"
-static lib_win32_uint fixture_scan(lib_win32_uint key, lib_win32_uint kind)
+static lib_win32_uint lib_base_win32_test_fixture_scan(lib_win32_uint key, lib_win32_uint kind)
 {
     (void)kind;
     switch (key) {
@@ -15,12 +15,12 @@ static lib_win32_uint fixture_scan(lib_win32_uint key, lib_win32_uint kind)
     default: return 0;
     }
 }
-static lib_win32_short fixture_scalar(lib_win32_wchar scalar)
+static lib_win32_short lib_base_win32_test_fixture_scalar(lib_win32_wchar scalar)
 { return scalar == 'a' ? 'A' : scalar == 'A' ? 0x141 : -1; }
 #undef lib_win32_map_virtual_key
-#define lib_win32_map_virtual_key fixture_scan
+#define lib_win32_map_virtual_key lib_base_win32_test_fixture_scan
 #undef lib_win32_key_scan
-#define lib_win32_key_scan fixture_scalar
+#define lib_win32_key_scan lib_base_win32_test_fixture_scalar
 #include "lib/base/win32/input.c"
 
 int main(void)
@@ -111,7 +111,7 @@ int main(void)
     record.pressed = LIB_TRUE;
     lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_EMITTED);
     lib_test_assert(input.scalar==0x10ffffu && !input.key && !input.scan_code);
-    check_keyboard_characters(decoder);
+    lib_base_test_check_keyboard_characters(decoder);
     return 0;
 }
 #endif

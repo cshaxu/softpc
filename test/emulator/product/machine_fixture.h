@@ -1,11 +1,11 @@
-#ifndef EMULATOR_TEST_MACHINE_FIXTURE_H
-#define EMULATOR_TEST_MACHINE_FIXTURE_H
+#ifndef EMULATOR_PRODUCT_TEST_MACHINE_FIXTURE_H
+#define EMULATOR_PRODUCT_TEST_MACHINE_FIXTURE_H
 
 #include "emulator/machine/machine_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 
-typedef struct machine_fake {
+typedef struct emulator_product_test_machine_fake {
     lib_base_sync_event *stopped;
     lib_base_sync_event *state_stopped;
     lib_base_sync_event *reset_completed;
@@ -41,13 +41,13 @@ typedef struct machine_fake {
     lib_atomic_i32 fail_on_read_wake;
     lib_atomic_i32 fail_after_read_arm;
     lib_atomic_i32 fail_run;
-} machine_fake;
+} emulator_product_test_machine_fake;
 
-void machine_fake_initialize(machine_fake *fake, emulator_machine_driver *driver);
-void machine_fake_dispose(machine_fake *fake);
-void machine_fake_note_state(void *opaque, emulator_machine_state state,
+void emulator_product_test_machine_fake_initialize(emulator_product_test_machine_fake *fake, emulator_machine_driver *driver);
+void emulator_product_test_machine_fake_dispose(emulator_product_test_machine_fake *fake);
+void emulator_product_test_machine_fake_note_state(void *opaque, emulator_machine_state state,
     lib_u32 generation);
-void machine_fake_note_frame(void *opaque, lib_u32 sequence, lib_bool graphics,
+void emulator_product_test_machine_fake_note_frame(void *opaque, lib_u32 sequence, lib_bool graphics,
     lib_u32 generation);
 
 #endif

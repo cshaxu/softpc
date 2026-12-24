@@ -2,7 +2,7 @@
 #include "emulator/session/presentation_state.h"
 
 
-static void check_close_lifetime(kvm_types_session_selection display, lib_i32 control,
+static void emulator_session_test_check_close_lifetime(kvm_types_session_selection display, lib_i32 control,
     lib_i32 restart)
 {
     emulator_session_state state;
@@ -40,8 +40,8 @@ int main(void)
 
     for (control = 0; control != 2; ++control)
         for (restart = 0; restart != 2; ++restart) {
-            check_close_lifetime(KVM_TYPES_SESSION_CONSOLE, control, restart);
-            check_close_lifetime(KVM_TYPES_SESSION_WINDOW, control, restart);
+            emulator_session_test_check_close_lifetime(KVM_TYPES_SESSION_CONSOLE, control, restart);
+            emulator_session_test_check_close_lifetime(KVM_TYPES_SESSION_WINDOW, control, restart);
         }
 
     emulator_session_state_initialize(&state, &(kvm_types_session_selection){ KVM_TYPES_SESSION_CONSOLE }, 1);

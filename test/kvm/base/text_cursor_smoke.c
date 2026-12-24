@@ -7,7 +7,7 @@ _Static_assert(_Generic(((kvm_types_input_event *)0)->data.key.pressed, lib_bool
 _Static_assert(_Generic(((kvm_types_input_event *)0)->data.mouse.relative, lib_bool: 1, default: 0), "mouse relative boolean");
 _Static_assert(sizeof(kvm_types_text_cell) == 4u, "cell size");
 
-static void check_symbols(void)
+static void kvm_base_test_check_symbols(void)
 {
     static kvm_types_text_font font;
     kvm_types_text_cell cells[4] = {0};
@@ -53,7 +53,7 @@ static void check_symbols(void)
     lib_test_assert(kvm_base_text_frame_validate(&text) == LIB_STATUS_INVALID_ARGUMENT);
 }
 
-static void check_validation(void)
+static void kvm_base_test_check_validation(void)
 {
     kvm_types_text_frame text = {0};
     kvm_types_text_cell cells[80u * 50u] = {0};
@@ -107,8 +107,8 @@ static void check_validation(void)
 int main(void)
 {
     kvm_types_text_frame text = {0};
-    check_validation();
-    check_symbols();
+    kvm_base_test_check_validation();
+    kvm_base_test_check_symbols();
     lib_u32 height;
     kvm_types_text_cursor_span spans[2];
     text = (kvm_types_text_frame){.text_columns = 80u, .text_rows = 25u,

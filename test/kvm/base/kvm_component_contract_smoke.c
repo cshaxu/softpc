@@ -6,7 +6,7 @@
 #include "kvm/base/component.c"
 
 
-typedef struct component_probe {
+typedef struct kvm_base_test_component_probe {
     lib_u32 input_count;
     lib_u32 failure_count;
     lib_u64 last_identity;
@@ -15,11 +15,11 @@ typedef struct component_probe {
     lib_u32 last_scalar;
     char last_hotkey[KVM_TYPES_HOTKEY_IDENTIFIER_CAPACITY];
     lib_bool accept_input;
-} component_probe;
+} kvm_base_test_component_probe;
 
-static lib_bool component_probe_input(void *opaque, const kvm_types_input_event *event)
+static lib_bool kvm_base_test_component_probe_input(void *opaque, const kvm_types_input_event *event)
 {
-    component_probe *probe = (component_probe *)opaque;
+    kvm_base_test_component_probe *probe = (kvm_base_test_component_probe *)opaque;
     if (probe == LIB_NULL || event == LIB_NULL || !probe->accept_input) return LIB_FALSE;
     lib_test_assert(event->origin.source == KVM_TYPES_INPUT_WINDOW);
     ++probe->input_count;
@@ -35,31 +35,31 @@ static lib_bool component_probe_input(void *opaque, const kvm_types_input_event 
 /* Leaf policy belongs after kvm-base attribution and matching. This test probe
  * models frozen Window delivery: regular matcher output succeeds but does not
  * enter the application sink; registered hotkeys still do. */
-static lib_bool component_probe_hotkeys_only(void *opaque, const kvm_types_input_event *event)
+static lib_bool kvm_base_test_component_probe_hotkeys_only(void *opaque, const kvm_types_input_event *event)
 {
     return event != LIB_NULL && event->type != KVM_TYPES_EVENT_HOTKEY ? LIB_TRUE :
-        component_probe_input(opaque, event);
+        kvm_base_test_component_probe_input(opaque, event);
 }
 
-static void component_probe_failure(void *opaque, lib_u64 source_identity,
+static void kvm_base_test_component_probe_failure(void *opaque, lib_u64 source_identity,
     lib_status status)
 {
-    component_probe *probe = (component_probe *)opaque;
+    kvm_base_test_component_probe *probe = (kvm_base_test_component_probe *)opaque;
     lib_test_assert(probe != LIB_NULL);
     ++probe->failure_count;
     probe->last_identity = source_identity;
     probe->last_failure = status;
 }
 
-static lib_status component_probe_stop(kvm_base_component *component)
+static lib_status kvm_base_test_component_probe_stop(kvm_base_component *component)
 { (void)component; return LIB_STATUS_OK; }
 
-static void component_probe_dispose(kvm_base_component *component)
+static void kvm_base_test_component_probe_dispose(kvm_base_component *component)
 { kvm_base_component_mailboxes_destroy(&component->mailboxes); }
 
 int main(void)
 {
-    component_probe probe = { 0 };
+    kvm_base_test_component_probe probe = { 0 };
     static kvm_base_component first;
     static kvm_base_component second;
     static kvm_base_component third;
@@ -79,22 +79,22 @@ int main(void)
         &(kvm_base_hotkey_registration){ 'P',
             LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE }) == LIB_STATUS_OK);
     /* Verify callback-first layout for positional consumers. */
-    kvm_base_component_delivery callbacks = { component_probe_input, &probe,
-        component_probe_failure, &probe };
+    kvm_base_component_delivery callbacks = { kvm_base_test_component_probe_input, &probe,
+        kvm_base_test_component_probe_failure, &probe };
     options.hotkeys = hotkeys;
     lib_test_assert(kvm_base_component_initialize(&first, &options, &callbacks,
-        KVM_TYPES_INPUT_WINDOW, component_probe_stop,
-        component_probe_dispose) == LIB_STATUS_OK);
+        KVM_TYPES_INPUT_WINDOW, kvm_base_test_component_probe_stop,
+        kvm_base_test_component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_component_mailboxes_select_notify(&first.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_component_initialize(&second, &options, &callbacks,
-        KVM_TYPES_INPUT_WINDOW, component_probe_stop,
-        component_probe_dispose) == LIB_STATUS_OK);
+        KVM_TYPES_INPUT_WINDOW, kvm_base_test_component_probe_stop,
+        kvm_base_test_component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_component_mailboxes_select_notify(&second.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_component_initialize(&third, &options, &callbacks,
-        KVM_TYPES_INPUT_WINDOW, component_probe_stop,
-        component_probe_dispose) == LIB_STATUS_OK);
+        KVM_TYPES_INPUT_WINDOW, kvm_base_test_component_probe_stop,
+        kvm_base_test_component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_component_mailboxes_select_notify(&third.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(first.origin.identity != 0u);
@@ -164,8 +164,8 @@ int main(void)
     lib_test_assert(probe.last_failure == LIB_STATUS_IO_ERROR);
     kvm_base_component_mailboxes_destroy(&first.mailboxes);
     lib_test_assert(kvm_base_component_initialize(&first, &options, &callbacks,
-        KVM_TYPES_INPUT_WINDOW, component_probe_stop,
-        component_probe_dispose) == LIB_STATUS_OK);
+        KVM_TYPES_INPUT_WINDOW, kvm_base_test_component_probe_stop,
+        kvm_base_test_component_probe_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_component_mailboxes_select_notify(&first.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
 
@@ -179,7 +179,7 @@ int main(void)
     event.data.key.scan_code = 0x1du;
     event.data.key.pressed = LIB_TRUE;
     event.data.key.modifiers = LIB_KEY_MODIFIER_CONTROL;
-    lib_test_assert(kvm_base_component_emit_to(&first, &event, component_probe_hotkeys_only,
+    lib_test_assert(kvm_base_component_emit_to(&first, &event, kvm_base_test_component_probe_hotkeys_only,
         &probe, LIB_TRUE));
     lib_test_assert(first.hotkey_matcher.held_count == 1u &&
         first.hotkey_matcher.held[0].make.data.key.key == LIB_KEY_CONTROL &&
@@ -188,11 +188,11 @@ int main(void)
     event.data.key.scan_code = 0x38u;
     event.data.key.modifiers = LIB_KEY_MODIFIER_CONTROL |
         LIB_KEY_MODIFIER_ALT;
-    lib_test_assert(kvm_base_component_emit_to(&first, &event, component_probe_hotkeys_only,
+    lib_test_assert(kvm_base_component_emit_to(&first, &event, kvm_base_test_component_probe_hotkeys_only,
         &probe, LIB_TRUE));
     event.data.key.key = 'P';
     event.data.key.scan_code = 0x19u;
-    lib_test_assert(kvm_base_component_emit_to(&first, &event, component_probe_hotkeys_only,
+    lib_test_assert(kvm_base_component_emit_to(&first, &event, kvm_base_test_component_probe_hotkeys_only,
         &probe, LIB_TRUE));
     lib_test_assert(probe.input_count == 1u && probe.last_type == KVM_TYPES_EVENT_HOTKEY);
     lib_test_assert(lib_text_compare(probe.last_hotkey, "pause-toggle") == 0);
@@ -200,7 +200,7 @@ int main(void)
     event.data.key.key = 'X';
     event.data.key.scan_code = 0x2du;
     event.data.key.modifiers = 0u;
-    lib_test_assert(kvm_base_component_emit_to(&first, &event, component_probe_hotkeys_only,
+    lib_test_assert(kvm_base_component_emit_to(&first, &event, kvm_base_test_component_probe_hotkeys_only,
         &probe, LIB_TRUE));
     lib_test_assert(probe.input_count == 1u);
 

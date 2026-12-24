@@ -165,3 +165,28 @@ Owner approved the joint correction including affected shared packages. Baseline
 6. Correspondence. Same identities, process isolation, CPU selections and native locks. Stronger observations within existing drivers. No measured branch coverage.
 7. Efficiency. Parallel preparation and one joint qualification. Configure 2.161 s, cached build 13.688 s, rebuild 1.626 s, publish 1.296 s, tests 37.375 s. Stage sum 56.146 s excludes Git and independent verification.
 8. Symmetry. Equivalent constructor negatives and provider contracts. Linux inspected only, no Linux execution claimed.
+
+## P9-P13 symbol alignment
+
+Continuation from a1eae342. Owner approved Lib, KVM and Emulator test and source naming enforcement, including required consumers. No production rename was needed. The component and directory identify the owner. Test-owned C symbols append test to that path before the role. Native private names include the platform. Implementations of a shared contract keep its declaring prefix. Lib Types retains its existing vocabulary.
+
+| Group | Scope | C/H files changed | Identifier sites |
+| --- | --- | ---: | ---: |
+| P9 | Production audit and repository check | 0 | 0 |
+| P10 | Lib fixtures and tests | 58 | 3757 |
+| P11 | KVM fixtures and tests | 32 | 2756 |
+| P12 | Emulator fixtures and tests | 17 | 2046 |
+| P13 | App PCM and debugger file consumers | 3 | 11 |
+
+The prior boundary check accepted a second file variable named extra after a valid kvm_base_test_count. Its new control rejects this exact declaration. Positive and negative samples also cover callbacks, aliases, tags, enumerators, macros, function prefixes, platform helpers, replacement bindings and main. The repository check scans source and test C/H files independently of the current build selection. The standalone fixture guard check and KVM self-test now use the fixtures directory. This is a lexical check of the project's C forms, not a compiler or proof of arbitrary macro expansions.
+
+### P13 review
+
+1. Performance. Production tree unchanged. No added runtime work or guest speed claim.
+2. Complexity. Changed C/H functions 760 before and after, lexical sum 3806 and peak 36 unchanged. The JavaScript verifier has additional parsing and ownership decisions outside these counts.
+3. Boundaries. No file moves or ownership changes. Keep the Console shutdown definition and its matching Broker declaration, ABI substitutes, field names and local variables. The two local enum constants in storage_read_smoke remain local.
+4. Simplicity. Test C/H +6782/-6782. All 8570 changed sites match per-file identifier maps. No literal, comment, member access or control token changes. Longer names increase text size. No aliases or forwarding headers.
+5. Direction. Only update consumers of existing test contracts, including the CMake printf binding. No new runtime or tool dependency. Independent Ctags inspection used locally only.
+6. Correspondence. GCC preprocessing compared 104 Windows compile commands with the prior source after mapping renamed identifiers, including the compiler's underscore-prefixed assembler label for the printf substitute. All matched. Independent ten-directory Release passed 138/138 in 29.09 seconds. Global full run-20423-7773 matched 245 unique ledger names and passed 20 checks, 205 units and 20 integrations including desktop and native audio.
+7. Execution. Three parallel component reviews. First standalone build caught the debugger's two file-probe uses. Updated both before qualifying. One full delivery. Configure 2.538 s, cached build 19.734 s, rebuild 2.063 s, publication 1.500 s, tests 38.358 s, stage sum 64.193 s excluding Git. Both releases verified 39b32488b02226b6ba32f520efb131565fb7d7c09f20f5d1b4837f2f1e5ba3da and preserved INIs.
+8. Symmetry. Apply shared owner vocabulary to helpers, named types, globals, macros and providers. Preserve explicit test substitutes for real platform names. Linux reviewed statically only.

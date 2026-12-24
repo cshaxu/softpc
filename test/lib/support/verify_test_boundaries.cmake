@@ -87,7 +87,7 @@ foreach(path IN LISTS files)
         shared_c_tokens(tokens "${source}")
         string(TOUPPER "${TEST_LAYER}" prefix)
         if(tokens MATCHES "^[ \t\r\n]*#[ \t]*ifndef[ \t]+([A-Za-z0-9_]+)" AND
-           NOT CMAKE_MATCH_1 MATCHES "^${prefix}_TEST_")
+           NOT CMAKE_MATCH_1 MATCHES "^${prefix}_FIXTURES_TEST_")
             shared_reject("Foreign fixture guard: ${relative}")
         endif()
     endif()

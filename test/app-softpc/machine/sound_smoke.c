@@ -29,9 +29,9 @@ extern ULONG BeepLastDuration;
 /* This smoke links the real Core, Compat and Lib Audio worker.  Only the
    final platform leaf is replaced so it records actual Lib delivery for two
    complete AUDIO.COM-equivalent runs without opening a host audio device. */
-const lib_u32 test_pcm_rate = 48000u;
-const lib_u32 test_pcm_gain_rate = 11025u;
-const lib_u32 test_pcm_wait_ms = 20u; /* Pace the worker like a 1024-frame WaveOut block. */
+const lib_u32 lib_audio_pcm_test_probe_rate = 48000u;
+const lib_u32 lib_audio_pcm_test_probe_gain_rate = 11025u;
+const lib_u32 lib_audio_pcm_test_probe_wait_ms = 20u; /* Pace the worker like a 1024-frame WaveOut block. */
 static volatile LONG audio_probe_phase;
 typedef struct tone_probe {
     volatile LONG frames;
@@ -45,7 +45,7 @@ static struct {
 static volatile LONG audio_probe_program_fast_frames;
 static volatile LONG audio_probe_sb_frames;
 
-void test_pcm_samples(lib_u32 audio_probe_rate, const lib_i16 *samples, lib_u32 frame_count)
+void lib_audio_pcm_test_probe_samples(lib_u32 audio_probe_rate, const lib_i16 *samples, lib_u32 frame_count)
 {
     lib_u32 index;
     lib_bool non_silent = LIB_FALSE;

@@ -2,7 +2,7 @@
 #include "lib/types/test_interface.h"
 #include "lib/audio/midi/output.h"
 
-static void check_empty_output(void)
+static void lib_audio_midi_test_check_empty_output(void)
 {
     lib_audio_midi_output *output = LIB_NULL;
     lib_u32 count = 9;
@@ -23,7 +23,7 @@ static void check_empty_output(void)
 
 int main(void)
 {
-    check_empty_output();
+    lib_audio_midi_test_check_empty_output();
     lib_u32 packed = 0;
     lib_u8 bytes[LIB_AUDIO_MIDI_SYSEX_MAX_BYTES + 1] = {0};
     for (lib_u32 status = 0x80; status < 0xf0; ++status) {

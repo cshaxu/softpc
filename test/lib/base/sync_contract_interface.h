@@ -1,10 +1,10 @@
-#ifndef BASE_TEST_SYNC_CONTRACT_INTERFACE_H
-#define BASE_TEST_SYNC_CONTRACT_INTERFACE_H
+#ifndef LIB_BASE_TEST_SYNC_CONTRACT_INTERFACE_H
+#define LIB_BASE_TEST_SYNC_CONTRACT_INTERFACE_H
 
 #include "lib/types/test_interface.h"
 #include "lib/base/sync_interface.h"
 
-static void check_sync_contract(lib_base_sync_task *task, lib_base_sync_event *first, lib_base_sync_event *second)
+static void lib_base_test_check_sync_contract(lib_base_sync_task *task, lib_base_sync_event *first, lib_base_sync_event *second)
 {
     lib_base_sync_event *event, *events[] = { first, second, LIB_NULL };
     lib_u32 index;
@@ -21,7 +21,7 @@ static void check_sync_contract(lib_base_sync_task *task, lib_base_sync_event *f
     lib_test_assert(lib_base_sync_event_wait(LIB_NULL, 0) == LIB_BASE_SYNC_WAIT_INVALID_ARGUMENT);
 }
 
-static void check_cancel_priority(lib_base_sync_task *task, lib_base_sync_event **events)
+static void lib_base_test_check_cancel_priority(lib_base_sync_task *task, lib_base_sync_event **events)
 {
     lib_u32 index = 0;
     lib_test_assert(lib_base_sync_event_signal(events[0]) == LIB_STATUS_OK);

@@ -2,7 +2,7 @@
 #include "kvm/window/geometry.h"
 
 
-static void assert_inside(const lib_window_rect *inner, const lib_window_rect *outer)
+static void kvm_window_test_assert_inside(const lib_window_rect *inner, const lib_window_rect *outer)
 {
     lib_test_assert(inner->left >= outer->left);
     lib_test_assert(inner->top >= outer->top);
@@ -10,7 +10,7 @@ static void assert_inside(const lib_window_rect *inner, const lib_window_rect *o
     lib_test_assert(inner->bottom <= outer->bottom);
 }
 
-static void check_stable_fit(void)
+static void kvm_window_test_check_stable_fit(void)
 {
     static const lib_u32 sizes[][2] = {
         {640,480}, {720,400}, {1920,1080}, {480,640}, {1,4096}, {4096,1},
@@ -44,7 +44,7 @@ static void check_stable_fit(void)
     }
 }
 
-static void check_resize_edges(void)
+static void kvm_window_test_check_resize_edges(void)
 {
     for (lib_u32 edge=LIB_WINDOW_EDGE_LEFT;edge<=LIB_WINDOW_EDGE_BOTTOMRIGHT;++edge) {
         lib_window_rect r={10,20,826,749};
@@ -60,7 +60,7 @@ static void check_resize_edges(void)
     }
 }
 
-static void check_cursor_geometry(void)
+static void kvm_window_test_check_cursor_geometry(void)
 {
     kvm_types_window_frame_storage text = {0};
     lib_window_rect display = {0, 0, 640, 410}, cursor;
@@ -123,11 +123,11 @@ static void check_cursor_geometry(void)
 
 int main(void)
 {
-    check_cursor_geometry();
+    kvm_window_test_check_cursor_geometry();
     lib_window_rect work_area = { 0, 0, 1920, 1080 };
     lib_window_rect fitted;
-    check_stable_fit();
-    check_resize_edges();
+    kvm_window_test_check_stable_fit();
+    kvm_window_test_check_resize_edges();
     {
         lib_window_rect source = {50000, 60000, 70000, 80000};
         lib_window_rect display = {10, 20, 100010, 100020}, mapped;
@@ -139,14 +139,14 @@ int main(void)
     lib_test_assert(kvm_window_fit_outer_rect(&work_area, 680, 560, &fitted));
     lib_test_assert(fitted.right - fitted.left == 680);
     lib_test_assert(fitted.bottom - fitted.top == 560);
-    assert_inside(&fitted, &work_area);
+    kvm_window_test_assert_inside(&fitted, &work_area);
 
     work_area.right = 600;
     work_area.bottom = 900;
     lib_test_assert(kvm_window_fit_outer_rect(&work_area, 680, 560, &fitted));
     lib_test_assert(fitted.right - fitted.left == 600);
     lib_test_assert(fitted.bottom - fitted.top == 495);
-    assert_inside(&fitted, &work_area);
+    kvm_window_test_assert_inside(&fitted, &work_area);
 
     work_area.left = 100;
     work_area.top = 50;
@@ -155,7 +155,7 @@ int main(void)
     lib_test_assert(kvm_window_fit_outer_rect(&work_area, 680, 560, &fitted));
     lib_test_assert(fitted.right - fitted.left == 486);
     lib_test_assert(fitted.bottom - fitted.top == 400);
-    assert_inside(&fitted, &work_area);
+    kvm_window_test_assert_inside(&fitted, &work_area);
 
     work_area.left = 0;
     work_area.top = 0;

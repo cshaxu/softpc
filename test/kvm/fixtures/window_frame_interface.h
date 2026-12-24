@@ -1,11 +1,11 @@
-#ifndef KVM_TEST_WINDOW_FRAME_H
-#define KVM_TEST_WINDOW_FRAME_H
+#ifndef KVM_FIXTURES_TEST_WINDOW_FRAME_H
+#define KVM_FIXTURES_TEST_WINDOW_FRAME_H
 
 #include "kvm/window/window_interface.h"
 
 /* Fixture values are copied only to prepare the producer-owned canvas. The
  * tested commit, notification and consumer transfer use production APIs. */
-static lib_status test_window_frame(kvm_window *window, kvm_base_frame_exchange *frames,
+static lib_status kvm_fixtures_test_window_frame(kvm_window *window, kvm_base_frame_exchange *frames,
     const kvm_types_window_frame *value)
 {
     lib_status status;

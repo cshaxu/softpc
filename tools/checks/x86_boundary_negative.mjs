@@ -58,11 +58,38 @@ const char *s = "\"/* // #include <compat/device.h>";
 #include /* device */ "compat/platform_interface.h"
 #include "softpc.new/host/inc/nt_graph.h"
 `);
+    write('src/lib/base/sync.h', 'void lib_base_signal(void);');
+    write('test/lib/base/win32/legal.c', [
+        'static int lib_base_win32_test_hits, lib_base_win32_test_ok;',
+        'void lib_base_signal(void) { int local = 0; }',
+        'int main(void) { return 0; }'
+    ].join('\n'));
+    write('test/emulator/product/probe.h', [
+        '#define lib_base_signal emulator_product_test_signal',
+        'typedef void (*emulator_product_test_callback)(int arg);',
+        'struct emulator_product_test_data { int field; };',
+        'enum { EMULATOR_PRODUCT_TEST_A, EMULATOR_PRODUCT_TEST_B };'
+    ].join('\n'));
+    check();
+    for (const bad of [
+        'static int kvm_base_test_count, extra;',
+        'static void kvm_base_testify(void) {}',
+        'static void lib_base_signal(void) {}',
+        'void lib_base_signal_extra(void) {}',
+        'typedef int (*callback)(int);',
+        'typedef unsigned long value;',
+        'struct probe { int field; };',
+        'enum { KVM_BASE_TEST_FIRST, SECOND };',
+        '#define CHECK(x) (x)'
+    ]) reject('test/kvm/base/bad.c', bad, /requires owner kvm_base_test/);
+    reject('test/lib/base/linux/bad.c', 'static int lib_base_test_hits;', /requires owner lib_base_linux_test/);
+    reject('src/emulator/product/bad.c', 'static int emulator_product_id, stale;', /stale requires owner emulator_product/);
+    reject('src/kvm/base/bad.h', 'enum { BAD };', /BAD requires owner kvm_base/);
     write('src/lib/audio/pcm/win32/legal.c', 'void lib_audio_pcm_open(void);\nstatic void lib_audio_pcm_win32_run(void);');
     reject('src/lib/audio/pcm/win32/bad.c', 'static void lib_audio_pcm_run(void);', /requires owner lib_audio_pcm_win32/);
     reject('src/kvm/base/bad.h', 'typedef struct kvm_baseball_tag value;', /requires owner kvm_base/);
     reject('src/emulator/session/bad.c', 'void emulator_presentation_create(void);', /requires owner emulator_session/);
-    write('src/lib/base/win32/tags.c', 'struct external;\nstruct external *p;\nstruct lib_base_win32_task { int id; };');
+    write('src/lib/base/win32/tags.c', 'struct external;\nstruct external *lib_base_external;\nstruct lib_base_win32_task { int id; };');
     for (const kind of ['struct', 'union', 'enum'])
         reject('src/lib/base/win32/bad.c', kind + ' base_sync_win32_task\n' +
             (kind === 'enum' ? '{ value };' : '{ int value; };'), /requires owner lib_base/);
