@@ -1,3 +1,4 @@
+#include "lib/base/text_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
@@ -17,16 +18,6 @@ static const emulator_product_help_row softpc_extension_help[] = {
     {"floppy insert <mode> <image>", "insert drive A media while stopped/paused"},
     {"floppy eject", "eject drive A media while stopped/paused"}
 };
-
-static lib_bool softpc_extension_keyword(const char *text, const char *word)
-{
-    while (*text != '\0' && *word != '\0') {
-        char value = *text++;
-        if (value >= 'A' && value <= 'Z') value = (char)(value + ('a' - 'A'));
-        if (value != *word++) return LIB_FALSE;
-    }
-    return *text == '\0' && *word == '\0';
-}
 
 typedef struct softpc_snapshot_output {
     const char *path;
@@ -108,15 +99,15 @@ static const char *softpc_extension_floppy(emulator_machine *machine,
         return "Machine has failed; exit and restart the program.";
     if (state == EMULATOR_SESSION_MACHINE_RUNNING)
         return "Cannot change floppy media now.";
-    if (arguments->count == 1u && softpc_extension_keyword(values[0], "eject")) {
+    if (arguments->count == 1u && lib_base_text_ascii_equal(values[0], "eject")) {
         return emulator_machine_set_removable_media(machine, LIB_NULL,
                 LIB_STORAGE_MEDIUM_OVERLAY) ? "Floppy ejected." : "Cannot eject floppy.";
     }
-    if (arguments->count != 3u || !softpc_extension_keyword(values[0], "insert") ||
+    if (arguments->count != 3u || !lib_base_text_ascii_equal(values[0], "insert") ||
         *values[2] == '\0') goto usage;
-    if (softpc_extension_keyword(values[1], "readonly")) mode = LIB_STORAGE_MEDIUM_READONLY;
-    else if (softpc_extension_keyword(values[1], "direct")) mode = LIB_STORAGE_MEDIUM_DIRECT;
-    else if (softpc_extension_keyword(values[1], "overlay")) mode = LIB_STORAGE_MEDIUM_OVERLAY;
+    if (lib_base_text_ascii_equal(values[1], "readonly")) mode = LIB_STORAGE_MEDIUM_READONLY;
+    else if (lib_base_text_ascii_equal(values[1], "direct")) mode = LIB_STORAGE_MEDIUM_DIRECT;
+    else if (lib_base_text_ascii_equal(values[1], "overlay")) mode = LIB_STORAGE_MEDIUM_OVERLAY;
     else goto usage;
     return emulator_machine_set_removable_media(machine, values[2], mode) ?
         "Floppy inserted." : "Cannot insert floppy.";
@@ -147,7 +138,7 @@ static lib_bool softpc_extension_submit(void *context, emulator_machine *machine
     emulator_session_command_result *out)
 {
     (void)context;
-    if (!softpc_extension_keyword(name, "floppy")) return LIB_FALSE;
+    if (!lib_base_text_ascii_equal(name, "floppy")) return LIB_FALSE;
     softpc_extension_message(out, softpc_extension_floppy(machine, state, arguments));
     return LIB_TRUE;
 }

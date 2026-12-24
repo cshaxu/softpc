@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S2 P1 active.
+M9 T107 S3 P1 active.
 
-## M9 T107 S2 Packet
+## M9 T107 S3 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | Executable-adjacent and relative paths. Check capacity, separators, roots, encoding, absolute inputs and aliasing before converting real callers. |
+| Objective | ASCII case-insensitive equality and only demonstrated generic text operations. Keep strict comparisons where required. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | 240c50d2 |
+| Reference Baseline | 37b508ea |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | Lib Base process paths, config and paired tests |
+| Files And ABI Surface | Lib Base text equality, command consumers and unit tests |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -27,7 +27,7 @@ M9 T107 S2 P1 active.
 
 ## Current Technical Baseline
 
-S2 P1. Base owns byte-preserving lexical paths. Reviewed config paths, roots, UNC, absolute paths, UTF-8 and in-place movement. Initial test omitted NUL and archive lacked the step number. Corrected both, checked 6-byte rejection and 7-byte success. run-12399-19968 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 206, integration: 0 } in 39.50 s technical wall time. Both releases verified abd5dc2c3a3ad61009eccfc7787c400bd6b518cd43253b1b9e4a721fa0973bc0 with INIs preserved.
+S3 P1. Both operands fold ASCII only. Verified mixed case, high bytes, punctuation, lengths and empty inputs. Configuration keys remain strict. run-12653-6376 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 206, integration: 0 } in 44.91 s technical wall time. Both releases verified d434861e6533ac09094e205dd46d21b3dccc8fefb576fd533cf55d8952fa1f42 with INIs preserved.
 
 ## Recent M9 Closures
 
