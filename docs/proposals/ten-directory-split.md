@@ -32,3 +32,17 @@ Published identical EXEs CD8A829BACF95B2CEB0E2AEA6FB53EC9F218BBCBCC651D8AC1A9245
 
 Reconciled design, layer selection and test ownership with five package pairs. Restricted direct Types test imports for Snapshot to test and file contracts. Added two negative cases and removed a stale verifier exception. Former utility paths appear only in exclusion checks or negative fixtures. Global small 206 units and 20 checks passed in 29.28 s.
 Published identical EXEs 94409B55F2B9DFF55A6FDF1F1B5748DFD842E2846B105F0B10B9062CE09916DB with unchanged INIs.
+
+## P5 review
+
+The code baseline is 0995b5a0. Class A is Lib, KVM and Emulator. Class B is x86-debug and ibmpc-product. Ten exported directories contain 423 files including ten manifests. The original 15 utility files became seven files under the new owners. No peer checkout is required.
+
+- Performance. On i686 GCC 16.1 -O3, alternating ten pairs of 15000 copies and parses of both preloaded release INIs gave medians 3.453 to 3.292 microseconds per pair, ranges 2.750–4.096 and 2.885–3.875. All six records per document, cursor movement and mutated bytes matched. No startup or I/O speed claim. Snapshot stream operations are unchanged after normalizing the header and prefix.
+- Complexity. Against 4bf1dfcb the six affected production C and header files retain 19 functions, lexical CC 89 and peak 18. Both tests retain six functions, CC 15 and peak 8.
+- Boundaries. Lib INI owns records and borrows mutable text. Emulator Snapshot owns synchronous Machine file adaptation. The App retains keys, defaults and command policy.
+- Simplicity. Affected production and test C and header counts remain 298 and 98 lines respectively. No aliases, duplicate implementations or format changes.
+- Dependencies. Lib alone built and ran the INI test. Machine input queue passed without compiling Snapshot. Standalone Hotkey and Floppy built without Debug. Snapshot explicitly consumes Machine and Storage.
+- Tests. The former manifest, test-manifest, test-boundaries and corpus checks follow the files into the Lib and Emulator manifests and source and test ownership gates. Both behavior tests remain, including file failures. A clean export passed 142/142 in 27.96 s including five integrations. Global full passed 206 units, 20 checks and 20 integrations including six desktop and three native audio tests.
+- Efficiency. Full technical validation took 46.91 s including consecutive cached builds of 1.84 and 1.79 s, dual publication of 1.19 s and CTest of 37.18 s. The earlier failed checks were corrected before delivery.
+- Symmetry. Matching source and test roots, owner prefixes and independent targets replace the sixth pair. Receivers switch to lib/ini/ini_interface.h with lib_ini_next, lib_ini_trim and LIB_INI_* on target ini, and emulator/snapshot/snapshot_interface.h with emulator_snapshot_save and emulator_snapshot_load on target emulator-snapshot. Update callers and build edges together. NXVM was read only.
+Published identical EXEs D1E8750C5B8C46EEC03F5951E80B01F12A1A472765C0A28992BDB0912826F225 with unchanged INIs.

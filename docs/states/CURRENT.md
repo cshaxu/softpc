@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T107 S18 is active. Owner reopens T107 for shared capability ownership review.
+M9 T107 S18 P2 through P5 delivered for owner acceptance. Shared packages frozen again.
 
 ## Current Technical Baseline
 
-M9 T107 S17 delivered 93b3a49b. Windows x86 supports SPC386 and SPC486. Both releases verified SHA-256 27ba2a25c740a402153cf6d1e1113d3a862f99880920bac0dc635f3e3c0f7be2 with INIs preserved. Twelve shared directories frozen at NXVM class B reference 28cb82cafb. Independent 146/146 and global 250/250. XP mirror and template trees unchanged.
+M9 T107 S18 verified code at 0995b5a0. Windows x86 supports SPC386 and SPC486. Both releases verified SHA-256 d1e8750c5b8c46eec03f5951e80b01f12a1a472765c0a28992bdb0912826f225 with INIs preserved. Ten shared directories frozen. Independent 142/142 and global 246/246. XP mirror and template trees unchanged.
 
 ## Recent M9 Closures
 
@@ -45,7 +45,7 @@ M9 T107 S17 delivered 93b3a49b. Windows x86 supports SPC386 and SPC486. Both rel
 | Admission And Approval | Owner reopens T107 after S17. The separate utility package groups independent mechanisms with no shared product policy. Owner approved P2 through P5, scoped shared changes and the architecture rule update within S18. |
 | Objective | Place INI records in Lib and Machine snapshot file adaptation in Emulator. Restore five paired packages. |
 | Non-goals | No product policy in generic mechanisms, legacy aliases, file format changes, XP edits, peer changes or cross-repository dependencies. |
-| Reference Baseline | SoftPC a020c31e after S17. Twelve directories remain the verified baseline pending migration. |
+| Reference Baseline | SoftPC a020c31e after S17. The prior export contained twelve directories. |
 | Candidate Proposal | [Ten-directory split](../proposals/ten-directory-split.md) |
 | Files And ABI Surface | Lib, Emulator and retiring App Utils, corresponding tests, SoftPC consumers, manifests, registration, CI, tools and design. Restore the freeze after verification. |
 | Applicable Rules | Task Reading Set, architecture and coding boundaries, documentation and execution governance. |
