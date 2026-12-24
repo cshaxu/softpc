@@ -2,34 +2,38 @@
 
 ## Current Work
 
-T106 open. S71 P1-P2 delivered for owner acceptance. All shared packages frozen.
+T106 open. S72 P1-P6 delivered for owner acceptance. All shared packages frozen.
 
-## M9 T106 S71 Packet
+## M9 T106 S72 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S70 and admitted S71 for parallel research, then authorized in-place fixes and removal of redundant or unused code. |
-| Objective | Reassess xasm32 architecture, ownership and API from first principles. |
-| Non-goals | No file moves, renames, rewrites, reorganization, ISA expansion or peer changes. |
-| Reference Baseline | SoftPC f83883e2. |
-| Candidate Proposal | [Xasm32 review](../proposals/xasm32-review.md) |
-| Files And ABI Surface | x86-debug/xasm32, matching tests, checks, build and manifests, plus the test/lib shared checker allowlist. Callers and public ABI unchanged. |
-| Applicable Rules | Execution, architecture, coding, documentation and design. |
-| Verification | Three-repository consumer trace, table and flow counts, existing test evidence, document checks. Compare old/new vectors and execute full delivery from Lib. |
-| Expected Markers | Eight-area audit, alternatives, scope, remaining risks and proposed acceptance criteria. |
-| Asset Needs | Disposable probes under build/s71. Preserve INIs and media during dual publication. |
-| Reporting Requirements | Explain table and control costs separately. |
-| Stop Conditions | Stop on unexplained behavior changes or loss of coverage. |
-| Exit Criteria | All admitted corrections verified, delivered and awaiting owner acceptance. |
-| Original Owner Request | 好，准入T106 S71，采用多agent并行预研，从第一性原理重新审视x86-debug/xasm32的架构、职责和接口契约，核实三仓实际消费者，严格落实八项质量规范，特别注意区分指令数据表和控制流复杂度。先给我完整的审计报告和重设计方案，暂不实施。 找到的问题请治理 但是要保持当前的文件结构 不重写 不重组 不拆分 不改名 保持现有主体代码结构，只处理无用、冗余和错误 |
-| Similar-Issue Sweep | Both translation directions, size modes, boundary and encoding tests and public and internal callers. |
+| Admission And Approval | Owner accepted S71 and admitted S72 for parallel audit, then approved in-place P2-P6 and main delivery. |
+| Objective | Review x86-debug/product register, memory, paused access and command contracts. |
+| Non-goals | No reorganization, file or symbol renames, ABI changes or peer writes. |
+| Reference Baseline | SoftPC ca7f0c61. |
+| Candidate Proposal | [Debug product review](../proposals/debug-product-review.md) |
+| Files And ABI Surface | Product source, tests, package gates, PC and Machine consumers. Edits limited to x86-debug, its tests and manifests, task records and the published executable. |
+| Applicable Rules | Execution, architecture, coding, documentation and design including UI. |
+| Verification | Static three-repository trace, existing Release tests, focused disposable checks and documentation gates. Isolate request cost first. Full delivery from x86-debug, reuse unchanged inner baseline. |
+| Expected Markers | Per-file findings, operation ownership, supporting evidence and proposed priorities. |
+| Asset Needs | No guest media. Temporary evidence only under build/s72. |
+| Reporting Requirements | Distinguish observed failures, contract risks and optional simplifications across eight quality areas. |
+| Stop Conditions | Stop on unexplained behavior differences or coverage loss. |
+| Exit Criteria | Correct the approved findings and deliver for owner review. |
+| Original Owner Request | 好，验收通过，收口S71，准入T106 S72，按照既定规划采用多agent并行审计x86-debug/product，核实三仓实际消费者，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 批准 和刚才一样 保持文件，代码结构，代码风格不变 在现有代码里修复bug 删除无用 合并精简。 授权提交推送 main。永久授权推送到main 不要在问了 |
+| Similar-Issue Sweep | Both command sets, continuation and lifecycle requests, success and failure paths, tests and dependency checks. |
 
 ## Current Technical Baseline
 
-S71 P2. Owner approved test/lib checker and manifest only, plus joint P1-P2 delivery to main. Full run-1758-32629 passed 245/245 (20 gates, 205 unit, 20 integration). Configure 2.395 s, cached builds 2.899 and 2.757 s, publication 2.028 s, tests 39.151 s. Both releases SHA-256 4e74098f5f7134c7e63eee268b20a5d5411ca88ee02c0ee93b058e211f37fcdc. Both INIs preserved. See the [P2 review](../proposals/xasm32-review.md#p2-verification-and-eight-area-review).
+S72 P2-P6. [Delivery review](../proposals/debug-product-review.md#p2-p6-delivery-and-eight-area-recheck) at run-6004-13621 passed 129/129 from x86-debug. Both releases SHA-256 82b0ff76a8381817be23479545d370a8df0fca2cd24cb7afeb4f8c3c9626f3b5. Both INIs preserved.
 
-S71 P1. Three existing xasm32 Release tests passed. Separate public API probes exposed length, unsupported dispatch and paragraph handling discrepancies. A registration probe identified a unit link ownership gap. See the [audit and design](../proposals/xasm32-review.md#p1-findings-and-consumer-evidence). No product change.
+S72 P1. [Review evidence](../proposals/debug-product-review.md#p1-findings-and-consumer-evidence) includes three Product unit passes and one command-provider integration pass, with separate fixture discrepancies. P1 research only.
+
+[S71](../history/M9-T106-S71-xasm32-review.md) P1-P2 accepted and closed at ca7f0c61. S71 P2. Owner approved test/lib checker and manifest only, plus joint P1-P2 delivery to main. Full run-1758-32629 passed 245/245 (20 gates, 205 unit, 20 integration). Configure 2.395 s, cached builds 2.899 and 2.757 s, publication 2.028 s, tests 39.151 s. Both releases SHA-256 4e74098f5f7134c7e63eee268b20a5d5411ca88ee02c0ee93b058e211f37fcdc. Both INIs preserved. See the [P2 review](../history/M9-T106-S71-xasm32-review.md#p2-verification-and-eight-area-review).
+
+S71 P1. Three existing xasm32 Release tests passed. Separate public API probes exposed length, unsupported dispatch and paragraph handling discrepancies. A registration probe identified a unit link ownership gap. See the [audit and design](../history/M9-T106-S71-xasm32-review.md#p1-findings-and-consumer-evidence). No product change.
 
 [S70](../history/M9-T106-S70-emulator-review.md) P1-P22 accepted and closed at 61d562fa. Public packages frozen. See the [remaining sequence](../history/M9-T106-S70-emulator-review.md#owner-approved-sequence) for S71-S79. P15-P22 verification follows. Independent export 138/138. Full run-22888-31100 passed 245/245 (20 gates, 205 unit, 20 integration). Configure 1.915 s, cached builds 33.609 and 2.543 s, publication 1.671 s, tests 50.080 s. Both releases SHA-256 68b540b1ff92089f3960bae9998331aab7d54dd3c3d5584cdc0ca8067bb27c93. Both INIs preserved.
 

@@ -123,9 +123,9 @@ static void machine_fake_dispose(machine_fake *fake)
 typedef struct debug_fake {
     lib_bool register_fixture;
     lib_u32 registers[X86_DEBUG_REGISTER_COUNT];
-    lib_u32 real_reads, linear_reads;
+    lib_u32 real_reads, linear_reads, register_reads;
     lib_bool memory_fixture;
-    lib_u8 memory[8192];
+    lib_u8 memory[0x10001];
 } debug_fake;
 
 static lib_status fake_execute_x86(void *opaque,
@@ -155,6 +155,7 @@ static lib_status fake_execute_x86(void *opaque,
     if (fake->register_fixture) {
         switch (request->operation) {
         case X86_DEBUG_READ_REGISTER:
+            ++fake->register_reads;
             result->value = fake->registers[request->register_id];
             break;
         case X86_DEBUG_WRITE_REGISTER:
@@ -241,11 +242,15 @@ static void extended_registers(x86_debug *debug, debug_fake *fake)
         lib_test_assert(fake->real_reads == 0u && fake->linear_reads == 1u);
     }
     fake->registers[X86_DEBUG_EFLAGS] = 2u;
+    fake->register_reads = 0u;
     lib_test_assert(x86_debug_submit_line(debug, "xr", &result) == LIB_STATUS_OK);
+    lib_test_assert(fake->register_reads == 10u);
+    fake->register_reads = 0u;
     lib_test_assert(lib_text_find_substring(result.text,
         "EFL=00000002: vm rf nt IOPL=0 of df if tf sf zf af pf cf \n") != LIB_NULL);
     fake->real_reads = fake->linear_reads = 0u;
     lib_test_assert(x86_debug_submit_line(debug, "r", &result) == LIB_STATUS_OK);
+    lib_test_assert(fake->register_reads == 14u);
     lib_test_assert(lib_text_compare_n(result.text, "AX=0000  BX=0003", 15u) == 0);
     lib_test_assert(lib_text_find_substring(result.text, "EAX=") == LIB_NULL && fake->linear_reads == 0u &&
         fake->real_reads == 1u);
@@ -314,9 +319,20 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
     lib_u8 bytes[3];
     lib_test_assert(file != LIB_NULL && lib_c_fread(bytes, 1u, 3u, file) == 3u);
     lib_test_assert(lib_memory_compare(bytes, "ABC", 3u) == 0 && lib_c_fclose(file) == 0);
+    transcript(debug, "w ffff:ffff", "File exceeds real address range.\n", "-");
+    transcript(debug, "l ffff:ffff", "File exceeds real address range.\n", "-");
     transcript(debug, "l 0:510", "", "-");
     lib_test_assert(lib_memory_compare(fake->memory + 0x510u, "ABC", 3u) == 0);
+    transcript(debug, "l 0:fffe", "", "-");
+    lib_test_assert(lib_memory_compare(fake->memory + 0xfffe, "ABC", 3u) == 0 && !fake->memory[0]);
+    fake->memory[0x10000] = 'Z';
+    transcript(debug, "w 0:fffe", "Writing 00000003 bytes\n", "-");
+    transcript(debug, "l 0:510", "", "-");
+    lib_test_assert(lib_memory_compare(fake->memory + 0x510u, "ABZ", 3u) == 0);
     lib_test_assert(lib_test_remove_file("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin"));
+    fake->registers[X86_DEBUG_EBX] = 1u;
+    transcript(debug, "l", "File not found\n", "-");
+    lib_test_assert(fake->registers[X86_DEBUG_EBX] == 1u && fake->registers[X86_DEBUG_ECX] == 3u);
     lib_memory_set(fake->registers, 0, sizeof(fake->registers));
     lib_memory_set(fake->memory, 0, sizeof(fake->memory));
     /* All original low-word assignments must retain their 32-bit aliases. */
@@ -404,6 +420,8 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
     lib_test_assert(lib_text_find_substring(result.text, "AX=") && !lib_text_find_substring(result.text, "EAX="));
     for (lib_u32 linear = 0; linear < 2u; ++linear) {
         lib_test_assert(x86_debug_submit_line(debug, linear ? "xt 2" : "t 2", &result) == LIB_STATUS_OK);
+        lib_test_assert(x86_debug_observe_machine(debug, X86_DEBUG_MACHINE_RUNNING,
+            LIB_STATUS_OK, &result) == LIB_STATUS_OK && !result.lifecycle_request);
         for (lib_u32 step = 0; step < 2u; ++step) {
             lib_test_assert(x86_debug_observe_machine(debug, X86_DEBUG_MACHINE_PAUSED,
                 LIB_STATUS_OK, &result) == LIB_STATUS_OK);
@@ -414,6 +432,11 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
                 X86_DEBUG_LIFECYCLE_RESUME : X86_DEBUG_LIFECYCLE_NONE));
         }
     }
+    lib_test_assert(x86_debug_submit_line(debug, "t 2", &result) == LIB_STATUS_OK);
+    lib_test_assert(x86_debug_observe_machine(debug, X86_DEBUG_MACHINE_STOPPED,
+        LIB_STATUS_OK, &result) == LIB_STATUS_OK && !result.lifecycle_request);
+    lib_test_assert(x86_debug_observe_machine(debug, X86_DEBUG_MACHINE_PAUSED,
+        LIB_STATUS_OK, &result) == LIB_STATUS_OK && !result.lifecycle_request);
     fake->register_fixture = fake->memory_fixture = LIB_FALSE;
 }
 
@@ -447,6 +470,12 @@ int main(void)
     lib_test_assert(base_sync_event_wait(fake.running, 5000u) == BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(x86_debug_submit_line(debug, "d", &debug_command_result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(debug_command_result.text, "must be paused") != LIB_NULL);
+    const char *running[] = { "g", "xg", "t", "xt" };
+    for (lib_size i = 0; i < sizeof(running) / sizeof(running[0]); ++i) {
+        lib_test_assert(x86_debug_submit_line(debug, running[i], &debug_command_result) == LIB_STATUS_OK);
+        lib_test_assert(lib_text_find_substring(debug_command_result.text, "must be paused") &&
+            debug_command_result.lifecycle_request == X86_DEBUG_LIFECYCLE_NONE);
+    }
     lib_test_assert(x86_debug_submit_line(debug, "q", &debug_command_result) == LIB_STATUS_OK);
     lib_test_assert(!debug_command_result.keep_active);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_RUNNING);
