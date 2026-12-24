@@ -87,7 +87,7 @@ add_library(softpc-vm OBJECT
 target_include_directories(softpc-vm PUBLIC src PRIVATE src/app-softpc)
 target_compile_definitions(softpc-vm PRIVATE _CRT_SECURE_NO_WARNINGS
     SOFTPC_STANDALONE=1)
-target_link_libraries(softpc-vm PUBLIC softpc-machine storage kvm-types)
+target_link_libraries(softpc-vm PUBLIC softpc-machine storage kvm-types PRIVATE x86-debug-linear)
 if(WIN32)
     target_link_libraries(softpc-vm PRIVATE user32 gdi32)
 endif()

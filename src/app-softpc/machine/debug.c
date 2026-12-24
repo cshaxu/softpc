@@ -1,4 +1,5 @@
 #include "lib/types/memory_interface.h"
+#include "x86-debug/product/linear_interface.h"
 #include "machine/debug_interface.h"
 #include "machine.h"
 #include "compat/ccpu/abi_interface.h"
@@ -201,54 +202,12 @@ static lib_status update_plan(softpc_debug_state *state,
     return LIB_STATUS_OK;
 }
 
-static lib_status transfer_linear(const x86_debug_request *request, x86_debug_response *result)
-{
-    lib_u32 count = request->bytes;
-    lib_bool compare = request->operation == X86_DEBUG_COMPARE_LINEAR;
-    lib_bool move = request->operation == X86_DEBUG_MOVE_LINEAR;
-    lib_bool fill = request->operation == X86_DEBUG_FILL_LINEAR;
-    lib_bool paired = compare || move;
-    lib_bool backward = move && request->second_address > request->address;
-    if (!count || count > X86_DEBUG_TRANSFER_BYTES ||
-        count - 1u > UINT32_MAX - request->address ||
-        (paired && count - 1u > UINT32_MAX - request->second_address))
-        return LIB_STATUS_INVALID_ARGUMENT;
-
-    /* Preserve single-byte bus order and the successful prefix on a fault. */
-    for (lib_u32 i = 0; i < count; ++i) {
-        lib_u32 offset = backward ? count - 1u - i : i;
-        lib_u8 *data = &result->data[compare ? 2u * i : i];
-        if (fill) *data = request->data[i];
-        if (!softpc_machine_debug_memory(request->address + offset, data, 1u, fill))
-            return LIB_STATUS_INVALID_ARGUMENT;
-        if (paired && !softpc_machine_debug_memory(
-                request->second_address + offset, compare ? data + 1 : data, 1u, move))
-            return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    result->bytes = request->bytes;
-    return LIB_STATUS_OK;
-}
-
-static lib_status search_linear(const x86_debug_request *request, x86_debug_response *result)
-{
-    lib_u8 data[X86_DEBUG_BYTES];
-    if (!request->bytes || !request->windows || request->windows > X86_DEBUG_SEARCH_WINDOWS ||
-        request->windows - 1u > UINT32_MAX - request->address)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    for (lib_u32 i = 0; i < request->windows; ++i) {
-        if (!softpc_machine_debug_memory(request->address + i, data, request->bytes, 0))
-            return LIB_STATUS_INVALID_ARGUMENT;
-        if (!lib_memory_compare(data, request->data, request->bytes))
-            result->value |= 1u << i;
-    }
-    return LIB_STATUS_OK;
-}
-
 lib_status softpc_machine_debug(softpc_debug_state *state,
     const x86_debug_request *request, x86_debug_response *result)
 {
     lib_u32 address;
     lib_bool write;
+    lib_status status;
     if (request->bytes > X86_DEBUG_BYTES) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(result, 0, sizeof(*result));
     switch (request->operation) {
@@ -290,12 +249,11 @@ lib_status softpc_machine_debug(softpc_debug_state *state,
         outb(request->port, (unsigned char)request->address);
         return LIB_STATUS_OK;
     case X86_DEBUG_SEARCH_LINEAR:
-        return search_linear(request, result);
     case X86_DEBUG_DUMP_LINEAR:
     case X86_DEBUG_COMPARE_LINEAR:
     case X86_DEBUG_MOVE_LINEAR:
     case X86_DEBUG_FILL_LINEAR:
-        return transfer_linear(request, result);
+        return x86_debug_linear_execute(softpc_machine_debug_memory, LIB_NULL, request, result);
     case X86_DEBUG_READ_REAL:
     case X86_DEBUG_WRITE_REAL:
     case X86_DEBUG_READ_LINEAR:
@@ -306,10 +264,10 @@ lib_status softpc_machine_debug(softpc_debug_state *state,
         write = request->operation == X86_DEBUG_WRITE_REAL ||
             request->operation == X86_DEBUG_WRITE_LINEAR;
         if (write) lib_memory_copy(result->data, request->data, request->bytes);
-        if (!softpc_machine_debug_memory(address, result->data, request->bytes, write))
-            return LIB_STATUS_INVALID_ARGUMENT;
-        result->bytes = request->bytes;
-        return LIB_STATUS_OK;
+        status = softpc_machine_debug_memory(LIB_NULL, address, result->data,
+            request->bytes, write);
+        if (status == LIB_STATUS_OK) result->bytes = request->bytes;
+        return status;
     case X86_DEBUG_CLEAR_EXECUTION_PLAN:
     case X86_DEBUG_SET_EXECUTION_PLAN:
         return update_plan(state, request);

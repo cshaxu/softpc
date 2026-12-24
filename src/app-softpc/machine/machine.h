@@ -53,7 +53,7 @@ int softpc_machine_presentation_fonts(const softpc_machine *machine,
     lib_u32 *height_out, lib_u32 *attribute_select_out);
 
 /* Paused-executor debugger preflight; no partial write on invalid ranges. */
-int softpc_machine_debug_memory(unsigned long address,
-    unsigned char *data, unsigned long bytes, int write);
+lib_status softpc_machine_debug_memory(void *context, lib_u32 address,
+    lib_u8 *data, lib_u8 bytes, lib_bool write);
 
 #endif

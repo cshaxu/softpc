@@ -197,6 +197,7 @@ set(allowed_emulator_product_contracts
     "emulator/session/session_interface.h"
     "emulator/session/presentation_interface.h"
     "x86-debug/product/debug_interface.h"
+    "x86-debug/product/linear_interface.h"
     "x86-debug/product/protocol_interface.h"
     "ibmpc-product/entry_interface.h"
     "ibmpc-product/extensions_interface.h"
