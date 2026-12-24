@@ -2,34 +2,36 @@
 
 ## Current Work
 
-T106 open. S72 P1-P6 delivered for owner acceptance. All shared packages frozen.
+T106 open. S73 P1 review only. All shared packages frozen.
 
-## M9 T106 S72 Packet
+## M9 T106 S73 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S71 and admitted S72 for parallel audit, then approved in-place P2-P6 and main delivery. |
-| Objective | Review x86-debug/product register, memory, paused access and command contracts. |
-| Non-goals | No reorganization, file or symbol renames, ABI changes or peer writes. |
-| Reference Baseline | SoftPC ca7f0c61. |
-| Candidate Proposal | [Debug product review](../proposals/debug-product-review.md) |
-| Files And ABI Surface | Product source, tests, package gates, PC and Machine consumers. Edits limited to x86-debug, its tests and manifests, task records and the published executable. |
+| Admission And Approval | Owner accepted S72 and admitted S73 for parallel audit. |
+| Objective | Verify PC mapping, input, monitor and debugger policy, peer consumers and eight quality areas. |
+| Non-goals | No implementation, ABI change, publication, peer changes or S74 work. |
+| Reference Baseline | SoftPC 3ad2a917. |
+| Candidate Proposal | [PC product review](../proposals/pc-product-review.md) |
+| Files And ABI Surface | x86-ibmpc/product source, tests, scripts and callers. Task documentation only. |
 | Applicable Rules | Execution, architecture, coding, documentation and design including UI. |
-| Verification | Static three-repository trace, existing Release tests, focused disposable checks and documentation gates. Isolate request cost first. Full delivery from x86-debug, reuse unchanged inner baseline. |
-| Expected Markers | Per-file findings, operation ownership, supporting evidence and proposed priorities. |
-| Asset Needs | No guest media. Temporary evidence only under build/s72. |
-| Reporting Requirements | Distinguish observed failures, contract risks and optional simplifications across eight quality areas. |
-| Stop Conditions | Stop on unexplained behavior differences or coverage loss. |
-| Exit Criteria | Correct the approved findings and deliver for owner review. |
-| Original Owner Request | 好，验收通过，收口S71，准入T106 S72，按照既定规划采用多agent并行审计x86-debug/product，核实三仓实际消费者，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 批准 和刚才一样 保持文件，代码结构，代码风格不变 在现有代码里修复bug 删除无用 合并精简。 授权提交推送 main。永久授权推送到main 不要在问了 |
-| Similar-Issue Sweep | Both command sets, continuation and lifecycle requests, success and failure paths, tests and dependency checks. |
+| Verification | Trace three repositories, run existing Release checks and documentation gates. Full regression reserved for implementation. |
+| Expected Markers | Dispositions by file and consumer, measured complexity and prioritized recommendations. |
+| Asset Needs | No media changes. Disposable observations only under build/s73. |
+| Reporting Requirements | Distinguish reproduced behavior, static risks and optional simplification. |
+| Stop Conditions | Stop before changes to source, tests or build. |
+| Exit Criteria | Present review for owner decision. |
+| Original Owner Request | 好，验收通过，收口S72，准入T106 S73，按照既定规划采用多agent并行审计x86-ibmpc/product，核实三仓实际消费者，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 |
+| Similar-Issue Sweep | Both input sources, state mapping and cancellation, command callbacks, extension registration and ownership checks. |
 
 ## Current Technical Baseline
 
-S72 P2-P6. [Delivery review](../proposals/debug-product-review.md#p2-p6-delivery-and-eight-area-recheck) at run-6004-13621 passed 129/129 from x86-debug. Both releases SHA-256 82b0ff76a8381817be23479545d370a8df0fca2cd24cb7afeb4f8c3c9626f3b5. Both INIs preserved.
+S73 P1 [audit](../proposals/pc-product-review.md#p1-findings-and-decisions) ready for review. Existing Release selection 11/11. Isolated probes confirmed cancellation order, prompt mismatch and two missing link rejections. No product changes.
 
-S72 P1. [Review evidence](../proposals/debug-product-review.md#p1-findings-and-consumer-evidence) includes three Product unit passes and one command-provider integration pass, with separate fixture discrepancies. P1 research only.
+[S72](../history/M9-T106-S72-debug-product-review.md) accepted and closed at 3ad2a917. S72 P2-P6. [Delivery review](../history/M9-T106-S72-debug-product-review.md#p2-p6-delivery-and-eight-area-recheck) at run-6004-13621 passed 129/129 from x86-debug. Both releases SHA-256 82b0ff76a8381817be23479545d370a8df0fca2cd24cb7afeb4f8c3c9626f3b5. Both INIs preserved.
+
+S72 P1. [Review evidence](../history/M9-T106-S72-debug-product-review.md#p1-findings-and-consumer-evidence) includes three Product unit passes and one command-provider integration pass, with separate fixture discrepancies. P1 research only.
 
 [S71](../history/M9-T106-S71-xasm32-review.md) P1-P2 accepted and closed at ca7f0c61. S71 P2. Owner approved test/lib checker and manifest only, plus joint P1-P2 delivery to main. Full run-1758-32629 passed 245/245 (20 gates, 205 unit, 20 integration). Configure 2.395 s, cached builds 2.899 and 2.757 s, publication 2.028 s, tests 39.151 s. Both releases SHA-256 4e74098f5f7134c7e63eee268b20a5d5411ca88ee02c0ee93b058e211f37fcdc. Both INIs preserved. See the [P2 review](../history/M9-T106-S71-xasm32-review.md#p2-verification-and-eight-area-review).
 
