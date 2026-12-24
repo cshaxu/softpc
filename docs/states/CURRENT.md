@@ -2,32 +2,32 @@
 
 ## Current Work
 
-T106 open. S75 accepted and closed at 838c026e. S76 P2-P9 verified, awaiting owner acceptance. All shared packages frozen.
+T106 open. S76 accepted and closed at e7125c75. S77 P1 audit only. All shared packages frozen.
 
-## M9 T106 S76 Packet
+## M9 T106 S77 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S75 and admitted S76 for parallel review. P2-P9 approved for implementation. |
-| Objective | Review Machine by lifecycle, host and guest contracts, tests and the eight quality areas. |
-| Non-goals | Preserve structure, style, effective coverage, media and peer trees. No mirror growth or shared package changes. |
-| Reference Baseline | SoftPC 838c026e. |
-| Candidate Proposal | [Machine review](../proposals/machine-review.md) |
-| Files And ABI Surface | All app-softpc/machine sources and corresponding tests, integrations, registrations and upstream and downstream boundaries. |
+| Admission And Approval | Owner accepted S76 and admitted S77 for parallel audit only. |
+| Objective | Review App Product configuration, assembly, startup, teardown and shared PC policy reuse under all eight quality criteria. |
+| Non-goals | No implementation, builds, releases, media, configuration or peer changes. |
+| Reference Baseline | SoftPC e7125c75. |
+| Candidate Proposal | [Product review](../proposals/product-review.md) |
+| Files And ABI Surface | App Product sources, resource, local tests, integration consumers, build boundaries and adjacent contracts. |
 | Applicable Rules | Execution, architecture, coding, documentation and design including UI. |
-| Verification | Static caller and ownership traces, complexity inventory and documentation checks. Isolate performance candidates before adoption. Full delivery with dual publication. |
-| Expected Markers | File ledger, restart CLS path, prioritized findings and evidence limits. |
-| Asset Needs | Disposable probes in build/s76. |
-| Reporting Requirements | Distinguish observed history, source evidence, hypotheses and decisions. |
-| Stop Conditions | Preserve prompt oracle and timeout. No guest modifications or unproven optimizations. |
-| Exit Criteria | Review eight areas and qualify approved corrections. |
-| Original Owner Request | 好，验收通过，收口S75，准入T106 S76，按照既定规划采用多agent并行审计app-softpc/machine，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。好，批准S76追加P2至P9，按照你的建议依次实施。采用多agent并行执行，保持现有文件结构、代码主体结构和风格不变，严格落实八项质量规范，XP镜像diff零增长，不降低有效测试覆盖。性能优化先隔离实测，确认有收益且不影响正确性后再实施。自行设定目标持续执行到全部完成，老规矩大五件套。 |
-| Similar-Issue Sweep | Reset and disposal, capture and restore, input queue, frames, debugger and device ownership. |
+| Verification | Trace actual calls and test registrations, measure structural complexity and run documentation gates. No new runtime qualification. |
+| Expected Markers | File ledger, prioritized findings and proposed checks. |
+| Asset Needs | None. |
+| Reporting Requirements | Separate source evidence, test gaps and runtime hypotheses. |
+| Stop Conditions | Stop before implementation or product changes. |
+| Exit Criteria | Report findings, tradeoffs and recommendations for owner review. |
+| Original Owner Request | 好，验收通过，收口S76，准入T106 S77，按照既定规划采用多agent并行审计app-softpc/product，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 |
+| Similar-Issue Sweep | Configuration fields, command dispatch, lifecycle ownership, failure propagation and contract symmetry. |
 
 ## Current Technical Baseline
 
-S76 [P1 audit](../proposals/machine-review.md#p1-audit) at 838c026e. [P2-P9 verification](../proposals/machine-review.md#p2-p9-verification) passed 245/245 with dual publication. Historical restart CLS remains unresolved.
+S76 [P1 audit](../history/M9-T106-S76-machine-review.md#p1-audit) at 838c026e. [P2-P9 verification](../history/M9-T106-S76-machine-review.md#p2-p9-verification) passed 245/245 with dual publication. Historical restart CLS remains unresolved.
 
 S75 [P1 delivery](../history/M9-T106-S75-pc-policy.md#p1-delivery). Global 245/245 and independent PC package 10/10. Both releases verified.
 
