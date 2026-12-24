@@ -19,6 +19,8 @@ typedef struct app_startup_config {
     lib_bool initial_full_screen;
 } app_startup_config;
 
+int app_resolve_paths(app_startup_config *config, const char *path);
+int app_load_startup_config(const char *path, app_startup_config *config);
 lib_status app_startup_compose_ui(const app_startup_config *config,
     x86_ibmpc_product_ui_options *out_ui);
 

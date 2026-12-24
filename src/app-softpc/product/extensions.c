@@ -7,7 +7,7 @@
 static void softpc_extension_message(emulator_session_command_result *out,
     const char *message)
 {
-    (void)lib_c_snprintf((char *)out->text, sizeof(out->text), "%s\r\n",
+    (void)lib_c_snprintf(out->text, sizeof(out->text), "%s\r\n",
         message);
     out->arm_prompt = LIB_TRUE;
 }
@@ -49,8 +49,7 @@ static lib_status softpc_extension_snapshot_write(void *context,
 static lib_status softpc_extension_snapshot_read(void *context,
     lib_u8 *bytes, lib_size byte_count)
 {
-    return lib_storage_file_reader_read((lib_storage_file_reader *)context,
-        byte_count, bytes);
+    return lib_storage_file_reader_read(context, byte_count, bytes);
 }
 
 static const char *softpc_extension_save(emulator_machine *machine,
@@ -104,9 +103,10 @@ static const char *softpc_extension_floppy(emulator_machine *machine,
     lib_storage_medium_mode mode;
     const char *const *values = arguments->values;
 
-    if (state == EMULATOR_SESSION_MACHINE_RUNNING) {
+    if (state == EMULATOR_SESSION_MACHINE_ERROR)
+        return "Machine has failed; exit and restart the program.";
+    if (state == EMULATOR_SESSION_MACHINE_RUNNING)
         return "Cannot change floppy media now.";
-    }
     if (arguments->count == 1u && softpc_extension_keyword(values[0], "eject")) {
         return emulator_machine_set_removable_media(machine, LIB_NULL,
                 LIB_STORAGE_MEDIUM_OVERLAY) ? "Floppy ejected." : "Cannot eject floppy.";
@@ -154,9 +154,9 @@ static lib_bool softpc_extension_submit(void *context, emulator_machine *machine
 lib_status softpc_product_configure_extensions(emulator_product_machine *machine,
     x86_ibmpc_product_extensions *out_extensions)
 {
+    (void)machine;
     if (out_extensions == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_extensions = (x86_ibmpc_product_extensions){
-        .context = machine,
         .submit = softpc_extension_submit,
         .submit_snapshot = softpc_extension_submit_snapshot,
         .help = {softpc_extension_help,

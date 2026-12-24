@@ -10,14 +10,16 @@ int main(int argc, char **argv)
     const char *product_name = "Insignia SoftPC";
     char config_path[SOFTPC_CONFIG_PATH_MAX];
     app_startup_config config = {
-        .memory_bytes = 16u * 1024u * 1024u,
         .console_control = 1,
         .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY
     };
-    x86_ibmpc_product_definition definition;
-    emulator_product_machine machine;
-    x86_ibmpc_product_ui_options ui;
+    x86_ibmpc_product_definition definition = {
+        .name = product_name,
+        .banner = product_name,
+        .build_timestamp = __DATE__ " " __TIME__,
+        .configure_extensions = softpc_product_configure_extensions
+    };
     (void)argv;
 
     if (argc != 1) {
@@ -37,18 +39,10 @@ int main(int argc, char **argv)
         fprintf(stderr, "softpcvm: path in '%s' is too long\n", config_path);
         return 1;
     }
-    if (app_startup_compose_ui(&config, &ui) != LIB_STATUS_OK ||
-        softpc_product_compose_machine(&config, &machine) != LIB_STATUS_OK) {
+    if (app_startup_compose_ui(&config, &definition.ui) != LIB_STATUS_OK ||
+        softpc_product_compose_machine(&config, &definition.machine) != LIB_STATUS_OK) {
         fprintf(stderr, "softpcvm: cannot compose machine\n");
         return 1;
     }
-    definition = (x86_ibmpc_product_definition){
-        .name = product_name,
-        .banner = product_name,
-        .build_timestamp = __DATE__ " " __TIME__,
-        .machine = machine,
-        .ui = ui,
-        .configure_extensions = softpc_product_configure_extensions
-    };
     return x86_ibmpc_product_run(&definition);
 }

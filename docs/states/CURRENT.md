@@ -2,30 +2,32 @@
 
 ## Current Work
 
-T106 open. S76 accepted and closed at e7125c75. S77 P1 audit only. All shared packages frozen.
+T106 open. S76 accepted and closed at e7125c75. S77 P2-P7 verified, awaiting owner acceptance. All shared packages frozen.
 
 ## M9 T106 S77 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S76 and admitted S77 for parallel audit only. |
+| Admission And Approval | Owner accepted S76 and admitted S77 for parallel audit. Owner approved P2-P7, with P6 research only. |
 | Objective | Review App Product configuration, assembly, startup, teardown and shared PC policy reuse under all eight quality criteria. |
-| Non-goals | No implementation, builds, releases, media, configuration or peer changes. |
+| Non-goals | Preserve layout, style, coverage, mirror, media, user INIs and peer trees. No snapshot transaction implementation. |
 | Reference Baseline | SoftPC e7125c75. |
 | Candidate Proposal | [Product review](../proposals/product-review.md) |
 | Files And ABI Surface | App Product sources, resource, local tests, integration consumers, build boundaries and adjacent contracts. |
 | Applicable Rules | Execution, architecture, coding, documentation and design including UI. |
-| Verification | Trace actual calls and test registrations, measure structural complexity and run documentation gates. No new runtime qualification. |
+| Verification | Trace actual calls and test registrations, measure structural complexity and run documentation gates. Focused controls, full cached build, dual publication, all unit and integration tests. |
 | Expected Markers | File ledger, prioritized findings and proposed checks. |
-| Asset Needs | None. |
+| Asset Needs | Disposable build/s77 probes. |
 | Reporting Requirements | Separate source evidence, test gaps and runtime hypotheses. |
-| Stop Conditions | Stop before implementation or product changes. |
-| Exit Criteria | Report findings, tradeoffs and recommendations for owner review. |
-| Original Owner Request | 好，验收通过，收口S76，准入T106 S77，按照既定规划采用多agent并行审计app-softpc/product，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 |
+| Stop Conditions | No shared-component edits or unapproved snapshot behavior. |
+| Exit Criteria | Qualify admitted changes and report snapshot alternatives for owner review. |
+| Original Owner Request | 好，验收通过，收口S76，准入T106 S77，按照既定规划采用多agent并行审计app-softpc/product，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。好，批准S77追加P2至P7，按照你的建议依次实施。P6先独立预研快照写入事务，给我方案对比及整改建议，暂不实施。其他保持现有文件结构、代码主体结构和风格不变，原位修复bug、删除无用、合并精简。采用多agent并行执行，严格落实八项质量规范，XP镜像diff零增长，不降低有效测试覆盖，老规矩大五件套。 |
 | Similar-Issue Sweep | Configuration fields, command dispatch, lifecycle ownership, failure propagation and contract symmetry. |
 
 ## Current Technical Baseline
+
+S77 [P2-P7 verification](../proposals/product-review.md#p2-p7-verification) passed 245/245 with dual publication. Snapshot write transactions remain research only.
 
 S76 [P1 audit](../history/M9-T106-S76-machine-review.md#p1-audit) at 838c026e. [P2-P9 verification](../history/M9-T106-S76-machine-review.md#p2-p9-verification) passed 245/245 with dual publication. Historical restart CLS remains unresolved.
 

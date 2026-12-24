@@ -1,11 +1,12 @@
 #include "../../app-softpc/fixture_time_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
-#include <ctype.h>
+#include "app-softpc/product/config_interface.h"
 #include <stdio.h>
 
 #ifdef _WIN32
 #include <windows.h>
+#include <wchar.h>
 
 #ifndef SOFTPC_PACKAGE_DIRECTORY
 #error SOFTPC_PACKAGE_DIRECTORY is required
@@ -22,100 +23,39 @@ static DWORD package_last_screen_width;
 static DWORD package_last_screen_length;
 static int package_compact_console;
 
-static char *trim(char *text)
+static int absolute_path(const char *path, WCHAR *resolved)
 {
-    char *end;
-    while (*text != '\0' && isspace((unsigned char)*text)) ++text;
-    end = text + lib_text_length(text);
-    while (end != text && isspace((unsigned char)end[-1])) --end;
-    *end = '\0';
-    return text;
-}
-
-static int absolute_path(const char *path, char *resolved, DWORD capacity)
-{
-    DWORD length = GetFullPathNameA(path, capacity, resolved, NULL);
-    return length != 0u && length < capacity;
-}
-
-static int is_below(const char *candidate, const char *root)
-{
-    char full_candidate[MAX_PATH];
-    char full_root[MAX_PATH];
-    lib_size root_length;
-
-    if (!absolute_path(candidate, full_candidate, sizeof(full_candidate)) ||
-        !absolute_path(root, full_root, sizeof(full_root))) return 0;
-    root_length = lib_text_length(full_root);
-    if (root_length != 0u && full_root[root_length - 1u] != '\\') {
-        if (root_length + 1u >= sizeof(full_root)) return 0;
-        full_root[root_length++] = '\\';
-        full_root[root_length] = '\0';
-    }
-    return _strnicmp(full_candidate, full_root, root_length) == 0;
-}
-
-static int resolve_package_value(const char *value, char *resolved,
-    lib_size capacity)
-{
-    int length;
-    if ((value[0] == '\\' || value[0] == '/') ||
-        (isalpha((unsigned char)value[0]) && value[1] == ':' &&
-            (value[2] == '\\' || value[2] == '/')))
-        length = snprintf(resolved, capacity, "%s", value);
-    else length = snprintf(resolved, capacity, "%s\\%s",
-        SOFTPC_PACKAGE_DIRECTORY, value);
-    return length > 0 && (lib_size)length < capacity;
+    WCHAR wide[SOFTPC_CONFIG_PATH_MAX];
+    DWORD length;
+    if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1,
+            wide, SOFTPC_CONFIG_PATH_MAX)) return 0;
+    length = GetFullPathNameW(wide, SOFTPC_CONFIG_PATH_MAX, resolved, NULL);
+    return length != 0u && length < SOFTPC_CONFIG_PATH_MAX;
 }
 
 static int package_media_exists(const char *path)
 {
-    return is_below(path, SOFTPC_PACKAGE_MEDIA_DIRECTORY) &&
-        GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+    WCHAR candidate[SOFTPC_CONFIG_PATH_MAX], root[SOFTPC_CONFIG_PATH_MAX];
+    lib_size length;
+    DWORD attributes;
+
+    if (!absolute_path(path, candidate) ||
+        !absolute_path(SOFTPC_PACKAGE_MEDIA_DIRECTORY, root)) return 0;
+    length = wcslen(root);
+    if (_wcsnicmp(candidate, root, length) != 0 || candidate[length] != L'\\')
+        return 0;
+    attributes = GetFileAttributesW(candidate);
+    return attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY);
 }
 
 static int verify_fixed_ini(void)
 {
-    char ini_path[MAX_PATH];
-    char floppy[MAX_PATH] = { 0 };
-    char hard_disk[MAX_PATH] = { 0 };
-    char line[1200];
-    FILE *file;
-    int valid = 1;
+    const char *path = SOFTPC_PACKAGE_DIRECTORY "/softpc.ini";
+    app_startup_config config = {0};
 
-    if (snprintf(ini_path, sizeof(ini_path), "%s\\softpc.ini",
-            SOFTPC_PACKAGE_DIRECTORY) <= 0) return 0;
-    file = fopen(ini_path, "r");
-    if (file == NULL) return 0;
-    while (fgets(line, sizeof(line), file) != NULL) {
-        char *equals;
-        char *key;
-        char *value;
-        char *comment = lib_text_find_character(line, ';');
-        if (comment != NULL) *comment = '\0';
-        equals = lib_text_find_character(line, '=');
-        if (equals == NULL) continue;
-        *equals = '\0';
-        key = trim(line);
-        value = trim(equals + 1);
-        if (lib_text_compare(key, "floppy") == 0) {
-            if (!resolve_package_value(value, floppy, sizeof(floppy))) valid = 0;
-        } else if (lib_text_compare(key, "hard_disk") == 0) {
-            if (!resolve_package_value(value, hard_disk, sizeof(hard_disk))) valid = 0;
-        } else if ((lib_text_compare(key, "floppy_mode") == 0 ||
-            lib_text_compare(key, "hard_disk_mode") == 0) &&
-            lib_text_compare(value, "overlay") != 0 && lib_text_compare(value, "readonly") != 0 &&
-            lib_text_compare(value, "direct") != 0) {
-            valid = 0;
-        }
-    }
-    fclose(file);
-    /* A fixed SoftPC may boot either an installed hard disk alone or a
-       floppy plus hard disk.  The user-owned adjacent INI therefore makes
-       floppy optional; when supplied it must still resolve inside package
-       media and exist. */
-    return valid && hard_disk[0] != '\0' && package_media_exists(hard_disk) &&
-        (floppy[0] == '\0' || package_media_exists(floppy));
+    return app_load_startup_config(path, &config) && app_resolve_paths(&config, path) &&
+        config.hard_disk_path[0] && package_media_exists(config.hard_disk_path) &&
+        (!config.floppy_path[0] || package_media_exists(config.floppy_path));
 }
 
 static int package_send_key_event(HANDLE input, WORD virtual_key,

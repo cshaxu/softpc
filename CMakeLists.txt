@@ -293,9 +293,13 @@ set_source_files_properties(src/app-softpc/product/main.c PROPERTIES OBJECT_DEPE
 add_dependencies(softpc-entry softpc-build-stamp)
 target_link_libraries(softpc-entry PRIVATE softpc-vm x86-ibmpc-product types storage)
 
+add_library(softpc-config OBJECT src/app-softpc/product/config.c)
+target_include_directories(softpc-config PRIVATE src)
+target_link_libraries(softpc-config PRIVATE base)
+
 add_executable(softpcvm
     $<TARGET_OBJECTS:softpc-entry>
-    src/app-softpc/product/config.c
+    $<TARGET_OBJECTS:softpc-config>
     src/app-softpc/product/composed_machine.c
     src/app-softpc/product/extensions.c
     $<TARGET_OBJECTS:softpc-firmware>)
@@ -327,7 +331,7 @@ add_custom_command(TARGET softpcvm POST_BUILD
 enable_testing()
 add_executable(softpc-config-smoke test/app-softpc/product/config_smoke.c
     test/app-softpc/fixture_vm.c
-    src/app-softpc/product/config.c src/app-softpc/product/composed_machine.c)
+    $<TARGET_OBJECTS:softpc-config> src/app-softpc/product/composed_machine.c)
 add_executable(softpc-extensions-smoke test/app-softpc/product/extensions_smoke.c)
 target_include_directories(softpc-extensions-smoke PRIVATE src)
 target_link_libraries(softpc-extensions-smoke PRIVATE emulator-product)
@@ -607,7 +611,7 @@ set_property(SOURCE test/integration/app-softpc/runtime_restart_boot_smoke.c APP
 set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERTIES
     LABELS "integration" PROCESSORS 2 COST 100)
 add_executable(softpc-command-provider-smoke test/integration/app-softpc/command_provider_smoke.c
-    src/app-softpc/product/extensions.c src/app-softpc/product/config.c)
+    src/app-softpc/product/extensions.c)
 target_link_libraries(softpc-command-provider-smoke PRIVATE softpc-vm x86-ibmpc-product)
 add_test(NAME "integration/app-softpc/command_provider_smoke" COMMAND softpc-command-provider-smoke)
 set_tests_properties("integration/app-softpc/command_provider_smoke" PROPERTIES LABELS "integration" TIMEOUT 45)
@@ -926,12 +930,13 @@ foreach(softpc_test_target IN ITEMS ${SOFTPC_TEST_TARGETS} softpc-config-smoke s
     endif()
 endforeach()
 
-add_executable(softpc-package-smoke test/integration/app-softpc/package_smoke.c)
+add_executable(softpc-package-smoke test/integration/app-softpc/package_smoke.c
+    $<TARGET_OBJECTS:softpc-config>)
 # Use the released layout and immutable media with a disposable overlay configuration.
 file(GENERATE OUTPUT "${SOFTPC_OUTPUT_DIRECTORY}/softpc.ini" CONTENT
-    "memory_mb=16\nhard_disk=${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\nhard_disk_mode=overlay\ndisplay=window\nconsole_control=1\n")
+    "floppy=\nhard_disk=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\" # installed disk\nhard_disk_mode=overlay\ndisplay=window\nconsole_control=1\n")
 target_include_directories(softpc-package-smoke PRIVATE src)
-target_link_libraries(softpc-package-smoke PRIVATE base)
+target_link_libraries(softpc-package-smoke PRIVATE base storage)
 add_dependencies(softpc-package-smoke softpcvm)
 target_compile_definitions(softpc-package-smoke PRIVATE
     SOFTPC_PACKAGE_DIRECTORY="${SOFTPC_OUTPUT_DIRECTORY}"

@@ -42,3 +42,36 @@ Same lexical method as [Machine](../history/M9-T106-S76-machine-review.md#p1-aud
 - Consistency and symmetry. Align ERROR across lifecycle, snapshot and media. Preserve genuine differences between guest hardware and host preferences and between startup and restore.
 
 Static review only. No executable changes, workload measurements, guest observations or acceptance claims for proposed fixes.
+
+## P2-P7 verification
+
+Baseline 40bdcb37. Parallel media, configuration and save-strategy reviews with coordinator integration. Searched app and integration callers for set_removable_media, ERROR, read_owned, strpbrk, config.c, verify_fixed_ini and extension registration. The single App extension handles both media commands. Only config.c parses owned INI bytes in Product. Package preflight previously parsed a second grammar.
+
+- P2. Isolated new assertions failed against the previous implementation on ERROR media dispatch, then passed. Reject insert and eject before any media call, restore the restart prompt, retain RUNNING refusal, help and exit. Successful eject and insert now run under allowed states.
+- P3. New fixture refused embedded NUL only after the correction. Check the exact owned byte span before applying any record. Cover empty, 64 KiB, final NUL, one over the limit and cleared output on both VM construction failures.
+- P4. Nine isolated package preflight cases. Original missed explicit empty floppy, hash comment, and quoted Unicode with comment characters. Revised passed all nine including parent traversal, missing image, outside floppy, invalid mode and absent disk rejection. Use the same parser and path resolution with separate wide-character directory and file checks. This is lexical containment, not link resolution. Two desktop package modes now use disposable quoted configuration with empty floppy and omitted RAM. No user configuration altered.
+- P5. Compose UI then Machine directly into the definition. Machine owns the tested 16 MiB default. Remove ignored extension context and redundant casts. Candidate with an extra argument exited 2. Preserve the bind and destruction adapters. No need to change the private single-path helper's scope within Product and its white-box tests.
+
+### P6 save alternatives
+
+Research only. The snapshot callback opens on the first nonempty write. The failure fixture accepts a three-byte partial file after overwriting a prior snapshot. A real disk error was not induced.
+
+| Approach | Extra resources | Decision |
+| --- | --- | --- |
+| Current lazy truncate | No second file | Retained for this delivery. Protects only before the first write. |
+| Buffer then overwrite | One snapshot in process memory | Reject. Disk write failure still loses prior content. |
+| Same-directory staged stream | One new snapshot on disk, bounded working memory | Recommend for separate approval. |
+| Rename original then install | Old and new files plus recovery state | Avoid a missing-name interval and rollback complexity. |
+
+For a future change, let Storage exclusively create a unique sibling file on first output and commit only after stream success and checked close. Abandon failed transactions, never truncate the old file as fallback. Confirm target sharing, permissions, replace failure, first creation, cleanup, Unicode and loading the original after injected errors. Measure elapsed time and disk footprint. No claim about power loss or network volumes. Estimate 80–150 production and 80–140 test lines pending interface review. No Storage API, format or durability change here.
+
+### P7 quality and delivery
+
+1. Performance. Startup and test setup only. Four prior config compilations produced identical preprocessed bytes (195019 bytes each). One object now serves Product, config test, shutdown and package. Command provider did not consume it. No guest throughput claim.
+2. Complexity. P1 method, Product CC 145 to 146, peak 21. The additional decision is ERROR rejection. Local test CC 41 to 48. Across all five affected test files CC 519 to 498, peak 20.
+3. Boundaries. Same files and roles. Product exports existing parse and resolve declarations through its interface. Package retains media policy.
+4. Simplicity. Product 532 to 527 lines, 28 functions. Local tests 307 to 339 lines. All affected tests 3151 to 3123 lines, 122 to 119 functions. Root CMake +11/-6.
+5. Dependencies. Package link adds Storage to Base, no VM objects. No shared component changes, mirror and templates unchanged.
+6. Correspondence. Product owns dispatch and parser regressions. Machine checks omitted capacity. Command provider, shutdown and both package runs exercise actual composition.
+7. Execution. Global qualification for root CMake changes, run-3841-18854. Configure 2.524 s, cached build 8.535 s, freshness rebuild 2.430 s, publish 1.808 s, tests 39.756 s. Passed 20 checks, 205 unit and 20 integration cases. Both INIs preserved. Both executable digests cf83448c8180db4531cc036c2bde63fbcf1f5dcb462273ae07676fb87782aca6.
+8. Symmetry. Failed-state media and snapshot refusal now agree. INI and monitor retain distinct case rules. Full setup and teardown ordering unchanged.

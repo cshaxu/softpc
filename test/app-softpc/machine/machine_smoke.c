@@ -447,6 +447,7 @@ static softpc_machine *reset_boot_machine(const char *path, int floppy)
     if (floppy) options.floppy_path = path;
     else options.hard_disk_path = path;
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
+    assert(softpc_machine_memory_bytes(machine) == 16u * 1024u * 1024u);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     return machine;
 }

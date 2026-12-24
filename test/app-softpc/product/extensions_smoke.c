@@ -131,6 +131,17 @@ int main(void)
     }
     media_path = "O:\\Disk Images\\\xe6\xb5\x8b\xe8\xaf\x95.img";
     lib_c_snprintf(line, sizeof(line), "floppy insert readonly \"%s\"", media_path);
+    const char *changes[] = { line, "floppy eject" };
+    for (unsigned i = 0; i < sizeof(changes) / sizeof(changes[0]); ++i) {
+        emulator_product_monitor_provider_submit_line((void *)&provider,
+            EMULATOR_SESSION_MACHINE_ERROR, changes[i], &result);
+        assert(media_calls == 3u && result.arm_prompt &&
+            lib_text_compare(result.text, "Machine has failed; exit and restart the program.\r\n") == 0);
+        emulator_product_monitor_provider_submit_line((void *)&provider,
+            EMULATOR_SESSION_MACHINE_RUNNING, changes[i], &result);
+        assert(media_calls == 3u && result.arm_prompt &&
+            lib_text_compare(result.text, "Cannot change floppy media now.\r\n") == 0);
+    }
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_PAUSED, line, &result);
     assert(media_calls == 4u);

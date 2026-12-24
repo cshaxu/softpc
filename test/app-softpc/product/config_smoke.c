@@ -7,6 +7,7 @@
 #include <assert.h>
 
 static const char *input;
+static lib_size input_size;
 static const char *directory = "C:\\tools";
 lib_status base_process_executable_directory(char *output, lib_size capacity)
 {
@@ -19,8 +20,8 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size limit,
     void **bytes, lib_size *count)
 {
     (void)path;
-    *count = lib_text_length(input);
-    assert(*count <= limit);
+    *count = input_size ? input_size : lib_text_length(input);
+    if (*count > limit) return LIB_STATUS_LIMIT_EXCEEDED;
     *bytes = lib_allocate(*count ? *count : 1u);
     assert(*bytes != NULL);
     lib_memory_copy(*bytes, input, *count);
@@ -33,6 +34,23 @@ int main(void)
         1, LIB_STORAGE_MEDIUM_OVERLAY,
         LIB_STORAGE_MEDIUM_OVERLAY };
     char path[SOFTPC_CONFIG_PATH_MAX] = "disk.img";
+    static const char truncated[] = "hard_disk_mode=direct\0\nhard_disk_mode=readonly";
+    static char boundary[64u * 1024u + 1u];
+    input = "";
+    assert(app_load_startup_config(path, &config));
+    input = truncated;
+    input_size = sizeof(truncated) - 1u;
+    assert(!app_load_startup_config(path, &config));
+    assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_OVERLAY);
+    lib_memory_set(boundary, '#', sizeof(boundary));
+    input = boundary;
+    input_size = sizeof(boundary);
+    assert(!app_load_startup_config(path, &config));
+    --input_size;
+    assert(app_load_startup_config(path, &config));
+    boundary[input_size - 1u] = '\0';
+    assert(!app_load_startup_config(path, &config));
+    input_size = 0;
     input = "# comment\r\n; comment\r\nfloppy = \"disk.img\"\r\n"
         "memory_mb=32\ndisplay=window\nconsole_control=0\n"
         "floppy_mode=readonly\nhard_disk_mode=readonly\n";
@@ -50,8 +68,9 @@ int main(void)
         input = profiles[i];
         assert(app_load_startup_config(path, &config) && config.sb_resources == 2 * i);
     }
-    emulator_product_machine machine;
+    emulator_product_machine machine = { .machine = &config };
     assert(softpc_product_compose_machine(&config, &machine) == LIB_STATUS_IO_ERROR);
+    assert(machine.machine == NULL);
     input = "sb_port=220\n";
     assert(app_load_startup_config(path, &config) && config.sb_resources == 12);
     input = "sb_irq=5\nsb_dma=1\n";
@@ -151,6 +170,8 @@ int main(void)
     assert(lib_text_compare(config.printer_output_path, "C:/test\\disk/d.log") == 0);
     input = "memory_mb=64\nhard_disk_mode=readonly\n";
     assert(app_load_startup_config(path, &config));
+    machine.driver.context = &config;
     assert(softpc_product_compose_machine(&config, &machine) == LIB_STATUS_NO_MEMORY);
+    assert(machine.driver.context == NULL);
     return 0;
 }

@@ -155,7 +155,7 @@ int app_load_startup_config(const char *path, app_startup_config *config)
     void *owned;
     lib_size size;
     char *contents;
-    int valid = 1;
+    int valid;
     if (lib_storage_file_read_owned(path, 64u * 1024u, &owned, &size) != LIB_STATUS_OK)
         return 0;
     contents = lib_reallocate(owned, size + 1u);
@@ -163,6 +163,7 @@ int app_load_startup_config(const char *path, app_startup_config *config)
         lib_release(owned);
         return 0;
     }
+    valid = lib_memory_find(contents, '\0', size) == NULL;
     contents[size] = '\0';
     /* Split before scanning comments so an '=' never crosses records. */
     for (char *line = contents; valid && line; ) {

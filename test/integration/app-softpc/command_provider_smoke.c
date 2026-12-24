@@ -876,7 +876,8 @@ static void check_failed_session(emulator_session_command_provider provider)
 {
     emulator_session_command_result result = {0};
     const char *rejected[] = { "start", "pause", "resume", "reset", "stop",
-        "save state", "load state" };
+        "save state", "load state", "floppy eject",
+        "floppy insert overlay debug-commands-smoke.img" };
     for (unsigned index = 0; index < sizeof(rejected) / sizeof(rejected[0]); ++index) {
         submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, rejected[index], &result);
         assert(result.request == EMULATOR_SESSION_REQUEST_NONE);
@@ -885,15 +886,8 @@ static void check_failed_session(emulator_session_command_provider provider)
     }
     submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, "help", &result);
     assert(lib_text_find_substring(result.text, "Control your virtual machine") != NULL);
-    submit(&provider, EMULATOR_SESSION_MACHINE_ERROR, "floppy eject", &result);
-    assert(lib_text_find_substring(result.text, "Machine has failed;") == NULL &&
-        result.arm_prompt);
-    assert(lib_text_compare(result.text, "Floppy ejected.\r\n") == 0);
-    /* This command really changes media even though the supplied monitor
-       state is ERROR. Restore the boot fixture before exercising reset. */
-    submit(&provider, EMULATOR_SESSION_MACHINE_INIT,
-        "floppy insert overlay debug-commands-smoke.img", &result);
-    assert(lib_text_compare(result.text, "Floppy inserted.\r\n") == 0);
+    provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_ERROR, "exit", &result);
+    assert(result.exit_requested);
 }
 
 static void check_inactive_commands(emulator_session_command_provider provider,
@@ -910,6 +904,11 @@ static void check_inactive_commands(emulator_session_command_provider provider,
         "load missing-snapshot.spcs", &result);
     assert(lib_text_find_substring(result.text, "Cannot load machine state.") != NULL &&
         result.arm_prompt);
+    submit(&provider, EMULATOR_SESSION_MACHINE_STOPPED, "floppy eject", &result);
+    assert(lib_text_compare(result.text, "Floppy ejected.\r\n") == 0);
+    submit(&provider, EMULATOR_SESSION_MACHINE_INIT,
+        "floppy insert overlay debug-commands-smoke.img", &result);
+    assert(lib_text_compare(result.text, "Floppy inserted.\r\n") == 0);
     check_failed_session(provider);
     /* Exercise the actual composed provider, not a second hotkey dispatcher. */
     assert(provider.context == &commands->monitor &&
