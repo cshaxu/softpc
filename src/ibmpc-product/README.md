@@ -15,6 +15,13 @@ and hotkey branches of ibmpc_product_extensions independently.
 Use extensions_interface.h for extension configuration and ui_interface.h
 for startup display options. Neither exposes the debugger context.
 
+For a product with drive A, explicitly link `ibmpc-product-floppy` and copy
+`ibmpc_product_floppy` from `ibmpc-product/floppy_interface.h` into the command
+extensions before assigning any snapshot callback. Products with additional
+commands can delegate to its submit callback and include its help rows.
+This optional target is excluded from the default build and never linked
+by Entry, Command or Hotkey. The Machine driver owns media changes.
+
 Emulator Product remains the sole neutral
 composition/session lifetime owner. App supplies a composed machine and optional
 command/snapshot callbacks. No machine information or speed policy is defined here.

@@ -1,0 +1,3 @@
+# M9 T107 S8 at 40fa732d
+
+S8 P1. Preserved deferred truncation, format, product policy and inline stream lifetimes. Verified round trip, missing file, empty writes, close failure, primary error precedence and existing product coverage. Partial output remains possible after write failure. No temporary snapshot or backup. MyNES currently truncates earlier. Validate pause behavior before peer adoption. run-14054-29923 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 208, integration: 0 } in 34.53 s technical wall time. Both releases verified 36d5cc90bed6d7c3f8cbc76a2e779d1f3b542e3808693235987138cc4fc7e446 with INIs preserved.

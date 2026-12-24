@@ -68,7 +68,9 @@ static lib_bool submit_extension(void *machine, emulator_session_machine_state s
     const char *name, const emulator_product_monitor_arguments *arguments,
     emulator_session_command_result *out)
 {
-    return softpc_extension_submit(LIB_NULL, machine, state, name, arguments, out);
+    ibmpc_product_extensions extensions;
+    assert(softpc_product_configure_extensions(LIB_NULL, &extensions) == LIB_STATUS_OK);
+    return extensions.command.submit(extensions.command.context, machine, state, name, arguments, out);
 }
 
 int main(void)

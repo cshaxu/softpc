@@ -1,8 +1,7 @@
-#include "lib/base/text_interface.h"
+#include "ibmpc-product/floppy_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 #include "app-utils/snapshot_interface.h"
-#include "lib/storage/mode_interface.h"
 
 #include "extensions_interface.h"
 
@@ -13,11 +12,6 @@ static void softpc_extension_message(emulator_session_command_result *out,
         message);
     out->arm_prompt = LIB_TRUE;
 }
-
-static const emulator_product_help_row softpc_extension_help[] = {
-    {"floppy insert <mode> <image>", "insert drive A media while stopped/paused"},
-    {"floppy eject", "eject drive A media while stopped/paused"}
-};
 
 static const char *softpc_extension_save(emulator_machine *machine,
     emulator_session_machine_state state, const char *path)
@@ -45,30 +39,6 @@ static const char *softpc_extension_load(emulator_machine *machine,
         "Machine loaded and paused." : "Cannot load machine state.";
 }
 
-static const char *softpc_extension_floppy(emulator_machine *machine,
-    emulator_session_machine_state state,
-    const emulator_product_monitor_arguments *arguments)
-{
-    lib_storage_medium_mode mode;
-    const char *const *values = arguments->values;
-
-    if (state == EMULATOR_SESSION_MACHINE_ERROR)
-        return "Machine has failed; exit and restart the program.";
-    if (state == EMULATOR_SESSION_MACHINE_RUNNING)
-        return "Cannot change floppy media now.";
-    if (arguments->count == 1u && lib_base_text_ascii_equal(values[0], "eject")) {
-        return emulator_machine_set_removable_media(machine, LIB_NULL,
-                LIB_STORAGE_MEDIUM_OVERLAY) ? "Floppy ejected." : "Cannot eject floppy.";
-    }
-    if (arguments->count != 3u || !lib_base_text_ascii_equal(values[0], "insert") ||
-        *values[2] == '\0') goto usage;
-    if (!lib_storage_mode_parse(values[1], LIB_TRUE, &mode)) goto usage;
-    return emulator_machine_set_removable_media(machine, values[2], mode) ?
-        "Floppy inserted." : "Cannot insert floppy.";
-usage:
-    return "Usage: floppy insert <readonly|direct|overlay> <image> | eject";
-}
-
 static lib_bool softpc_extension_submit_snapshot(void *context,
     emulator_machine *machine, emulator_product_monitor_command command,
     emulator_session_machine_state state,
@@ -86,29 +56,12 @@ static lib_bool softpc_extension_submit_snapshot(void *context,
     return LIB_TRUE;
 }
 
-static lib_bool softpc_extension_submit(void *context, emulator_machine *machine,
-    emulator_session_machine_state state, const char *name,
-    const emulator_product_monitor_arguments *arguments,
-    emulator_session_command_result *out)
-{
-    (void)context;
-    if (!lib_base_text_ascii_equal(name, "floppy")) return LIB_FALSE;
-    softpc_extension_message(out, softpc_extension_floppy(machine, state, arguments));
-    return LIB_TRUE;
-}
-
 lib_status softpc_product_configure_extensions(const emulator_product_machine *machine,
     ibmpc_product_extensions *out_extensions)
 {
     (void)machine;
     if (out_extensions == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_extensions = (ibmpc_product_extensions){
-        .command = {
-            .submit = softpc_extension_submit,
-            .submit_snapshot = softpc_extension_submit_snapshot,
-            .help = {softpc_extension_help,
-                sizeof(softpc_extension_help) / sizeof(softpc_extension_help[0])}
-        }
-    };
+    *out_extensions = (ibmpc_product_extensions){ .command = ibmpc_product_floppy };
+    out_extensions->command.submit_snapshot = softpc_extension_submit_snapshot;
     return LIB_STATUS_OK;
 }

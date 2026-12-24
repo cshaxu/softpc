@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S8 P1 active.
+M9 T107 S9 P1 active.
 
-## M9 T107 S8 Packet
+## M9 T107 S9 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | Add optional snapshot file adaptation to Machine streams. Confirm lazy truncation, failure, close, pause and resume behavior. No temporary snapshot files or format policy. |
+| Objective | Add optional Floppy command and help using Storage directly. Prove minimal linkage, explicit registration and absence on products without drives. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | 369fb13d |
+| Reference Baseline | 40fa732d |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | Optional App Utils snapshot stream adapter, SoftPC extensions and regression gates |
+| Files And ABI Surface | Optional PC floppy command, product registration, help, gates and tests |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -23,11 +23,11 @@ M9 T107 S8 P1 active.
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
 | Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
 | Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
-| Similar-Issue Sweep | Review callers, tests and parallel owners for App Utils. |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for IBMPC Product. |
 
 ## Current Technical Baseline
 
-S8 P1. Preserved deferred truncation, format, product policy and inline stream lifetimes. Verified round trip, missing file, empty writes, close failure, primary error precedence and existing product coverage. Partial output remains possible after write failure. No temporary snapshot or backup. MyNES currently truncates earlier. Validate pause behavior before peer adoption. run-14054-29923 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 208, integration: 0 } in 34.53 s technical wall time. Both releases verified 36d5cc90bed6d7c3f8cbc76a2e779d1f3b542e3808693235987138cc4fc7e446 with INIs preserved.
+S9 P1. Entry does not link the floppy leaf by default. SoftPC registers its submit and help, retaining its own snapshot callback. No utility coupling. Corrected a gate that mistook an empty build-edge header for a private KVM include. Both focused positive and negative PC checks passed before the complete rerun. run-14440-20282 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 209, integration: 0 } in 29.22 s technical wall time. Both releases verified 6e89c0e04e6a71c64411907a7817d4f04655d7b97291c97435503e39ca54dc83 with INIs preserved.
 
 ## Recent M9 Closures
 
