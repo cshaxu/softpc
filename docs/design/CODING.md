@@ -22,16 +22,15 @@ src/
     product/     neutral monitor, composition and session lifetime
     control/     cooked logical Console, line requests and output
     session/     neutral control FIFO, reduction and presentation policy
+    snapshot/    optional Machine stream adapter for Storage files
     machine/     generic executor, lifecycle/input queues and capture requests
   x86-debug/{xasm32,product}/
     shared x86 assembly and debugger
   ibmpc-product/
     shared PC command/hotkey policy and session composition
-  app-utils/
-    independent build contract for shared application utilities
   kvm/{types,base,console,window,session}/
     frontend values, shared mechanics, two leaves and presentation lifetime
-  lib/{types,base,console,console-broker,storage,audio}/
+  lib/{types,base,ini,console,console-broker,window,storage,audio}/
     canonical shared platform implementation, delivered for exact NXVM adoption
     audio/pcm/  copied PCM stream and selected native backend
     audio/midi/ complete MIDI messages and selected native output
@@ -41,12 +40,12 @@ Directories appear only in their admitted migration task.
 Emulator never contains win32/linux directories or platform-selected source.
 Its independent source verification lives with the Emulator corpus; unit tests
 live in test/emulator, never src/emulator/test. Lib tests and their fixtures live
-in test/lib. KVM, x86-debug, ibmpc-product and app-utils have matching src/test
+in test/lib. KVM, x86-debug and ibmpc-product have matching src/test
 directories, an independent CMake entry, boundary checks and manifest.
-The twelve portable source/test directories use C11 with extensions disabled in
+The ten portable source/test directories use C11 with extensions disabled in
 both standalone and embedded builds. GNU/Clang shared builds use
 -Wall -Wextra -Wpedantic -Werror. This owner-approved shared-corpus baseline
-supersedes the general standalone C17 rule only for these twelve directories.
+supersedes the general standalone C17 rule only for these ten directories.
 App/Core retain their existing language settings. Package-local build settings
 do not propagate warning policy or a new language requirement into the x86.
 Only Lib provides the underlying platform implementation.
@@ -80,8 +79,8 @@ Do not also count expanded files. `app-softpc/compat` owns original host
 callbacks and larger functional adaptations. `app-softpc/machine` owns the injected SoftPC
 driver, guest-input/frame conversion, debug adaptation and diagnostic trace.
 `app-softpc/product` owns SoftPC configuration, private machine composition,
-resources and snapshot policy. `app-utils` supplies INI records and optional
-snapshot file streams. Shared `ibmpc-product` offers optional floppy commands and owns the
+resources and snapshot policy. `lib/ini` parses records and `emulator/snapshot`
+adapts optional file streams. Shared `ibmpc-product` offers optional floppy commands and owns the
 X86 CLI/hotkey policy and delegates composition to `emulator/product`; it receives an already
 composed machine/driver lifetime and two UI choices, never a SoftPC config.
 Emulator Product owns entity assembly, event wiring, the blocking session run
@@ -113,8 +112,8 @@ isolated. X86 fixtures and
 checks live beside their owner: test/integration/app-softpc/machine_fixture.c/h is the
 single product driver/Emulator assembly fixture, snapshot orchestration is in
 test/integration/app-softpc, and x86 static gates are in tools/checks. Test execution is summarized in test/README.md.
-The reusable test/lib, test/kvm, test/emulator, test/x86-debug,
-test/ibmpc-product and test/app-utils packages exclude App-owned fixtures.
+The reusable test/lib, test/kvm, test/emulator, test/x86-debug
+and test/ibmpc-product packages exclude App-owned fixtures.
 
 All unit directories mirror their source subcomponent owners; App has no extra
 unit/ layer. Mirror tests retain their base/ and host/ owner paths. App-wide
@@ -194,9 +193,8 @@ For bounded changes Codex passes `--from OWNER` with the innermost
 changed owner in [build order](../../tools/layers.txt). Use, for example,
 `Build.cmd --from app-softpc --no-pause`, `test.cmd small --from emulator`
 or `delivery.cmd full --from ibmpc-product`. This selects the changed owner
-and its consumers within the requested tier. `--from app-utils` selects only
-app-utils and app-softpc. Both `--from x86-debug` and `--from ibmpc-product`
-exclude app-utils. Checks remain global. Excluded
+and its consumers within the requested tier. Use `--from lib` for INI
+and `--from emulator` for Snapshot. Checks remain global. Excluded
 tests do not count as passes. A changed inner tree or pending provider
 build stops the command. Prepare missing providers explicitly before retry.
 Global qualification still applies to changes to the qualification system

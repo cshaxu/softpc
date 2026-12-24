@@ -5,6 +5,12 @@ Standalone CMake projects are `shared-lib` (source) and `shared-test-lib` (tests
 This package selects C11 without extensions in standalone and embedded builds.
 GNU/Clang builds enable -Wall -Wextra -Wpedantic -Werror in this package only.
 
+The `ini` target depends only on Types. Include `lib/ini/ini_interface.h`.
+The caller owns the mutable text and returned fields borrow it. A leading
+semicolon after whitespace starts a comment. Hash and inline semicolons are
+data. Outer double quotes preserve value whitespace. Callers interpret
+sections, keys, duplicates and errors.
+
 Unit tests and fixtures live in `test/lib`, not in the production corpus.
 Copied predicate fields use byte-sized `lib_bool` (`lib_u8`) and
 `LIB_TRUE`/`LIB_FALSE`; numeric

@@ -24,7 +24,6 @@ function(check_component_root relative_root owner)
         # Policy patterns and generated probe inputs name deliberately illegal edges.
         if(relative_root STREQUAL "test/lib" AND path STREQUAL "support/register.cmake")
             string(REGEX REPLACE [[string\(APPEND outer "[^"]*"\)]] "" text "${text}")
-            string(REGEX REPLACE [[string\(REGEX REPLACE "[^"]*" "[^"]*" links "\$\{links\}"\)]] "" text "${text}")
         elseif(relative_root STREQUAL "test/lib" AND path STREQUAL "support/test_boundaries_selftest.cmake")
             string(REGEX REPLACE "(^|\n)[ \t]*(check(_owner)?\\(|foreach\\(dep IN ITEMS |file\\(WRITE \"[$][{]probe[}]/probe[.]c\")[^\n]*" "" text "${text}")
         endif()

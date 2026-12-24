@@ -4,14 +4,13 @@ See [Architecture Rules](../rules/ARCHITECTURE.md) for dependency constraints.
 
 ## Target Ownership
 
-Lib, KVM and Emulator provide the common foundation for two independent
-branches. The PC branch builds x86-debug on Lib and Emulator, then adds
-ibmpc-product for PC commands, hotkeys and entry. The app-utils branch may
-use only Lib, KVM and Emulator. Neither branch may depend on the other in
-source, tests or build configuration. Only the application combines them.
+Lib, KVM and Emulator form Class A. The Class B PC packages add x86-debug
+and ibmpc-product for debugging, commands, hotkeys and assembly.
 
-App Utils owns INI lexical handling. SoftPC owns its schema and snapshot policy. App Utils connects state streams to files only when Machine is available. Lib Storage owns the
-shared media access mode vocabulary.
+Lib INI iterates records in caller-owned text and needs only Types. Lib
+Storage owns the shared media mode vocabulary. Emulator Snapshot adapts
+Machine streams to Storage files. Applications choose these targets
+independently. SoftPC owns its schema, snapshot format and command policy.
 
 ```text
 app-softpc/product/main             entry/config validation -> ibmpc-product
@@ -126,9 +125,8 @@ directory does not grant access to every internal component.
 | --- | --- |
 | Lib | Each service below Lib, with separate audio/pcm, audio/midi and audio/fm owners. Types owns scalar and native vocabulary. |
 | KVM | Types, Base, Console, Window and Session separately. |
-| Emulator | Machine, Control, Session and Product separately. |
+| Emulator | Machine, Snapshot, Control, Session and Product separately. |
 | x86-debug and ibmpc-product | Each product and the xasm32 engine separately. |
-| app-utils | Shared application utilities with independent source and test boundaries. |
 | SoftPC | Compat including its device adapters, Machine and Product separately. The root Sound Blaster values are a shared input contract with no implementation. |
 | Platforms | A native backend belongs to its service. Types platform declarations serve matching platform consumers only. |
 | Tests | The corresponding unit directory tests its provider. Integration and shared fixture roots are external consumers. Each reusable fixture has a test-only provider. |
@@ -350,13 +348,12 @@ native API/types or OS-selected implementation branches. It owns its queues
 and state machines through public Lib Base mutex/event/task/wait contracts and
 Types atomics. Its complete manifest and source/build dependency gate travel
 with the corpus and run independently of the importing x86.
-Six source/test pairs form twelve portable directories. Import Lib, KVM and
-Emulator first. Import x86-debug before ibmpc-product. Import app-utils
-independently of both PC packages. Each package owns its build and
+Five source/test pairs form ten portable directories. Import Lib, KVM and
+Emulator first, then x86-debug and ibmpc-product. Each package owns its build and
 manifest. Each suite owns its tests and fixtures. A shared fixture exposes
 only its test interface to authorized outer consumers. KVM uses Lib lifetime
 fault injection and the Broker display fixture. The registration and
-verification tools in `test/lib/support` assemble all six suites without
+verification tools in `test/lib/support` assemble all five suites without
 application sources, firmware or media.
 
 SoftPC's checked-in `lib/` corpus is the shared-library source of truth. NXVM

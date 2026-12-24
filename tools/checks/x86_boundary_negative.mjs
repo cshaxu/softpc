@@ -169,6 +169,8 @@ const char *s = "\"/* // #include <compat/device.h>";
         ['emulator/snapshot/probe.c', 'app-softpc/product/config_interface.h'],
         ['../test/emulator/snapshot/bad.c', 'ibmpc-product/entry_interface.h'],
         ['lib/ini/probe.c', 'lib/storage/file_interface.h'],
+        ['emulator/snapshot/probe.c', 'lib/types/scalar_interface.h'],
+        ['../test/emulator/snapshot/bad.c', 'lib/types/text_interface.h'],
         ['ibmpc-product/probe.c', 'Lib\\Ini\\ini_interface.h'],
         ['x86-debug/probe.c', '../lib/ini/ini_interface.h'],
         ['../test/emulator/bad.c', 'lib/ini/ini_interface.h'],

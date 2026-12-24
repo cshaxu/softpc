@@ -24,7 +24,7 @@ function owner(file) {
     return file.replace(/^(src|test)\//, '').match(/^(app-softpc\/(compat|machine|product|softpc\.new)|integration\/[^/]+|[^/]+)/)[0];
 }
 
-const adapter = /^(src|test)\/(lib\/ini|emulator\/snapshot)\//;
+const adapter = /^(?:src|test)\/(lib\/ini|emulator\/snapshot)\//;
 
 function allowed(file, token, target) {
     const platform = target.match(/^src\/lib\/(types|base)\/(win32|linux)\//);
@@ -35,12 +35,15 @@ function allowed(file, token, target) {
     const dependency = target.slice(4);
     if (!test && (target.startsWith('test/') || dependency === 'lib/types/test_interface.h')) return false;
     if (to === 'app-utils') return false;
-    if (adapter.test(target)) return adapter.exec(file)?.[2] === adapter.exec(target)[2] ||
+    const service = adapter.exec(target)?.[1];
+    if (service) return adapter.exec(file)?.[1] === service ||
         (file === app + 'product/config.c' && dependency === 'lib/ini/ini_interface.h') ||
         (file === app + 'product/extensions.c' && dependency === 'emulator/snapshot/snapshot_interface.h');
-    if (adapter.test(file)) return target.endsWith('_interface.h') &&
-        (/^src\/lib\/types\/[^/]+$/.test(target) || (from === 'emulator' &&
-            /^src\/(lib\/storage|emulator\/machine)\/[^/]+$/.test(target)));
+    if (adapter.test(file)) {
+        if (from === 'lib') return /^src\/lib\/types\/[^/]+_interface\.h$/.test(target);
+        return /^src\/(lib\/storage|emulator\/machine)\/[^/]+_interface\.h$/.test(target) ||
+            (test && /^src\/lib\/types\/(file|test)_interface\.h$/.test(target));
+    }
     if (target.startsWith('test/lib/'))
         return target === 'test/lib/audio/pcm/probe_interface.h' &&
             (file === 'test/app-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/app-softpc/machine/sound_smoke.c');

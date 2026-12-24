@@ -27,3 +27,8 @@ Published identical EXEs C56BE28B71009C53F132EB9E771A7732236C0FBE2756058471E5DD1
 
 Moved both synchronous file operations and the failure injection test. Removed the nine remaining administrative files including the test README together with the last consumer. Updated ownership and selection in the same revision to avoid a broken intermediate export. First run found the leftover test README and a stale branch variable in the qualification fixture. Removed the README and tested every ordered layer selection against inner changes. Global small passed 206 units plus 20 checks in 29.75 s. The four retired checks cover manifest pairs, test boundaries and source corpus. Their new owners enforce these on both sides with additional negative cases.
 Published identical EXEs CD8A829BACF95B2CEB0E2AEA6FB53EC9F218BBCBCC651D8AC1A924506A25130A with unchanged INIs.
+
+## P4 review
+
+Reconciled design, layer selection and test ownership with five package pairs. Restricted direct Types test imports for Snapshot to test and file contracts. Added two negative cases and removed a stale verifier exception. Former utility paths appear only in exclusion checks or negative fixtures. Global small 206 units and 20 checks passed in 29.28 s.
+Published identical EXEs 94409B55F2B9DFF55A6FDF1F1B5748DFD842E2846B105F0B10B9062CE09916DB with unchanged INIs.
