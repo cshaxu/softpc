@@ -20,3 +20,11 @@ Owner approved the twelve-step plan at b87e8198. The owner authorized sequential
 | S12 | Final acceptance | Reconcile cumulative scope and eight quality areas. Repeat real guests and full delivery on the final candidate. |
 
 Keep pause bindings, command presentation, closure and guest timing policies with their owners. No new application runner or implicit product callback. No XP changes or shared platform implementation outside Lib. Count shared implementations once in joint estimates and report actual local size separately.
+
+## Import guidance
+
+Copy the six matched source and test pairs as one revision. Configure test/lib/support for the complete suite. Separate rehearsals in Windows CI verify that INI requires only Lib and that both PC leaves can build without the debugger and application utilities. A Hotkey-only source subset remains valid. Set IBMPC_PRODUCT_BUILD_COMMAND off and IBMPC_PRODUCT_BUILD_FLOPPY on to opt into the standalone disk command. Products combining other commands must dispatch unhandled names and compose their help rows.
+
+App Utils snapshots require an existing emulator-machine target. Add the machine before the utilities. Save opens on first data, so check the product pause policy on open failure, especially for MyNES. The adapter keeps no format or lifecycle state. INI fields borrow writable, NUL-terminated document storage. Copy retained values. Interpret bare lines, section names, unknown keys, duplicates and validation locally. Storage parses the three canonical mode names with explicit case policy. Products may restrict them further.
+
+Remove Product map_state and its context from client initializers. Use const Machine descriptors in extension setup. RunOS and MyRaidenII use standard states. MyNES also resets input on paused, stopped and error states. Move that side effect to its runtime owner and consume before Turbo execution. Do not map every heartbeat disable to a reset. Run rapid transitions and snapshot reentry in the receiving repository. No peer import or hosted CI run is claimed here.

@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S10 P1 active.
+M9 T107 S11 P1 active.
 
-## M9 T107 S10 Packet
+## M9 T107 S11 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | Reuse nested options at assembly. Remove redundant translations with checked path storage lifetimes and unchanged settings. |
+| Objective | Rehearse six-pair import and optional minimal subsets. Review coupling, performance, tests, manifests and peer migration guidance. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | 07f68617 |
+| Reference Baseline | 7bd9a955 |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | SoftPC product configuration, UI and Machine option assembly, lifetime and path tests |
+| Files And ABI Surface | Shared package CI, PC optional targets, minimal imports, App Utils CMake and peer guidance |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -23,11 +23,11 @@ M9 T107 S10 P1 active.
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
 | Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
 | Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
-| Similar-Issue Sweep | Review callers, tests and parallel owners for SoftPC App. |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for Shared import. |
 
 ## Current Technical Baseline
 
-S10 P1. Retained S79 separation of config from PC and KVM headers. Only composition builds nested UI options and the borrowed Machine options. The startup object outlives run and owns all four paths. Removed the duplicate resolver. Verified absolute and empty paths, mixed separators, UTF-8, late overflow, UI defaults, full screen and creation failure. run-14747-14825 from app-softpc. { checks: 20, unit: 72, integration: 0 } in 20.93 s technical wall time. Both releases verified ba8b60b656d87aca36bb17eda317a96617451b0e0c3d8965f79730e06d654c33 with INIs preserved.
+S11 P1. Clean twelve-directory suite 145/145 in 31.15 s (140 unit and 5 integration). INI subset 5/5. PC Hotkey and Floppy built without Debug or utilities. First export identified a Hotkey-only source regression after enabling standalone Floppy. Explicit opt-in corrected it. Both PC probes and complete export reran successfully. Same minimal imports added to CI. run-15599-2111 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 209, integration: 0 } in 28.61 s technical wall time. Both releases verified 90364a82283d6f97b3f5450cdc7e62b10a038d4b7f84ec624aa46d1de85a1ccb with INIs preserved.
 
 ## Recent M9 Closures
 

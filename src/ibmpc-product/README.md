@@ -9,7 +9,7 @@ routing. Hotkey owns PC chords, help and guest key sequences. Link
 for guest key sequences without linking the PC registration policy,
 Monitor, Command or x86-debug. Set
 `IBMPC_PRODUCT_BUILD_COMMAND=OFF` before adding the source directory when
-only Hotkey is needed. This requires Lib, KVM and Emulator but no x86-debug
+only Hotkey is needed. Add `IBMPC_PRODUCT_BUILD_FLOPPY=ON` to expose Floppy alongside it. This requires Lib, KVM and Emulator but no x86-debug
 source tree. Full products keep the default ON and configure the command
 and hotkey branches of ibmpc_product_extensions independently.
 Use extensions_interface.h for extension configuration and ui_interface.h
