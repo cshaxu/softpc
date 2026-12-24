@@ -2,34 +2,36 @@
 
 ## Current Work
 
-T106 open. S73 P2-P7 verified, awaiting acceptance. All shared packages frozen.
+T106 open. S73 accepted and closed at 3d0dc4ef. S74 P1 audit only. All shared packages frozen.
 
-## M9 T106 S73 Packet
+## M9 T106 S74 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S72 and admitted S73 for parallel audit. P2-P7 approved for in-place correction. |
-| Objective | Verify PC mapping, input, monitor and debugger policy, peer consumers and eight quality areas. |
-| Non-goals | No file restructuring, unrelated policies, peer changes or S74 work. |
-| Reference Baseline | SoftPC 3ad2a917. |
-| Candidate Proposal | [PC product review](../proposals/pc-product-review.md) |
-| Files And ABI Surface | x86-ibmpc/product source, tests, scripts and callers. Include debugger and composition lifetime as necessary. |
+| Admission And Approval | Owner accepted S73 and admitted S74 for parallel review. |
+| Objective | Review Compat by producer, consumer, ABI and the eight quality areas. |
+| Non-goals | No implementation, package changes, publication, peer edits or S75 work. |
+| Reference Baseline | SoftPC 3d0dc4ef. |
+| Candidate Proposal | [Compat review](../proposals/compat-review.md) |
+| Files And ABI Surface | All app-softpc/compat production and test files, caller contracts, build and boundary checks. Task documentation only. |
 | Applicable Rules | Execution, architecture, coding, documentation and design including UI. |
-| Verification | Trace three repositories, run existing Release checks and documentation gates. Full large delivery including publication and all tests. |
-| Expected Markers | Dispositions by file and consumer, measured complexity and prioritized recommendations. |
-| Asset Needs | No media changes. Disposable observations only under build/s73. |
-| Reporting Requirements | Distinguish reproduced behavior, static risks and optional simplification. |
-| Stop Conditions | Stop on coverage loss or out-of-scope change. |
-| Exit Criteria | Verify P2 lifecycle, P3 prompts, P4 simplification, P5 tests, P6 links and P7 delivery. Await owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S72，准入T106 S73，按照既定规划采用多agent并行审计x86-ibmpc/product，核实三仓实际消费者，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。好，批准S73追加P2至P7，按照你的建议依次实施。和S71、S72一样，保持现有文件结构、代码主体结构和风格不变，原位修复bug、删除无用、合并精简。相关公共组件仅限本次整改解冻，采用多agent并行执行，严格落实八项质量规范，不降低有效测试覆盖，老规矩大五件套。 |
-| Similar-Issue Sweep | Both input sources, state mapping and cancellation, command callbacks, extension registration and ownership checks. |
+| Verification | Review contracts and existing Release tests, document checks and limits. No full delivery. |
+| Expected Markers | File ledger, complexity, prioritized findings with owner and verification. |
+| Asset Needs | No media changes. Disposable observations under build/s74 only. |
+| Reporting Requirements | Distinguish observed issues, static risks and simplification opportunities. |
+| Stop Conditions | Stop before modifying implementation, tests or build scripts. |
+| Exit Criteria | Present audit for owner decision. |
+| Original Owner Request | 好，验收通过，收口S73，准入T106 S74，按照既定规划采用多agent并行审计app-softpc/compat，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 |
+| Similar-Issue Sweep | CPU and device ABI, storage, audio, video, state, ownership, caller and test symmetry. |
 
 ## Current Technical Baseline
 
-S73 [P2-P7 verification](../proposals/pc-product-review.md#p2-p7-corrections-and-verification). Full from Emulator run-9877-14479 passed 153/153. Both releases match and INIs preserved.
+S74 P1 [findings](../proposals/compat-review.md#p1-findings-and-reproduction) await owner decision. Focused Release 44/44. Separate probes reproduced DMA write and track-selection errors and persistent LPT busy status. Documentation only.
 
-S73 P1 [audit](../proposals/pc-product-review.md#p1-findings-and-decisions) completed. Existing Release selection 11/11. Isolated probes confirmed cancellation order, prompt mismatch and two missing link rejections. No product changes.
+S73 [P2-P7 verification](../history/M9-T106-S73-pc-product-review.md#p2-p7-corrections-and-verification). Full from Emulator run-9877-14479 passed 153/153. Both releases match and INIs preserved.
+
+S73 P1 [audit](../history/M9-T106-S73-pc-product-review.md#p1-findings-and-decisions) completed. Existing Release selection 11/11. Isolated probes confirmed cancellation order, prompt mismatch and two missing link rejections. No product changes.
 
 [S72](../history/M9-T106-S72-debug-product-review.md) accepted and closed at 3ad2a917. S72 P2-P6. [Delivery review](../history/M9-T106-S72-debug-product-review.md#p2-p6-delivery-and-eight-area-recheck) at run-6004-13621 passed 129/129 from x86-debug. Both releases SHA-256 82b0ff76a8381817be23479545d370a8df0fca2cd24cb7afeb4f8c3c9626f3b5. Both INIs preserved.
 
