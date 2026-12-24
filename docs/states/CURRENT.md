@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T107 S16 is active. Owner reopens the shared import after divergence of three pairs.
+M9 T107 S17 is active. Owner reopens the shared import after divergence of three pairs.
 
 ## Current Technical Baseline
 
-T107 S15 delivered 51706d75. See [review](../history/M9-T107-S15-sync.md). XP and Class A frozen.
+T107 S16 delivered 9f3046d8. See [review](../history/M9-T107-S16-sync.md). XP and Class A frozen.
 
 ## Recent M9 Closures
 
@@ -36,19 +36,19 @@ T107 S15 delivered 51706d75. See [review](../history/M9-T107-S15-sync.md). XP an
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
 
-## M9 T107 S16 Packet
+## M9 T107 S17 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner explicitly reopens T107 for sequential S13 through S17. The B interfaces diverged after S12. |
-| Objective | Independent package import and branch audit. |
+| Objective | Global regression and eight-area completion review. |
 | Non-goals | No legacy dialect, XP, public A, peer edits or peer build dependency. |
 | Reference Baseline | SoftPC 2aba1cd4 plus preceding steps. Reviewed B source 28cb82cafb83022d0478930e643c411ce915e155. |
 | Candidate Proposal | [Import brief](../proposals/b-sync.md) |
 | Files And ABI Surface | B pairs and necessary application consumers, tests, build, docs and package only. |
 | Applicable Rules | Task Reading Set including UI, coding, architecture, execution and documentation. |
-| Verification | Global small and independent export, repository gates and double publication. |
+| Verification | Global small then full, repository gates and double publication. |
 | Expected Markers | Selected inventory passes, both hashes match and INIs unchanged. |
 | Asset Needs | Existing assets only. Coordinator owns build/delivery*, t107-ini, t107-debug and t107-review scratch, 15 minutes per run, 4 GiB and 4 minutes idle limit. |
 | Reporting Requirements | Diff, owners, tests, release and Git proof, eight-area review at closure. |

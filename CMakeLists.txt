@@ -933,7 +933,7 @@ add_executable(softpc-package-smoke test/integration/app-softpc/package_smoke.c
     $<TARGET_OBJECTS:softpc-config>)
 # Use the released layout and immutable media with a disposable overlay configuration.
 file(GENERATE OUTPUT "${SOFTPC_OUTPUT_DIRECTORY}/softpc.ini" CONTENT
-    "floppy=\nhard_disk=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\" # installed disk\nhard_disk_mode=overlay\ndisplay=window\nconsole_control=1\n")
+    "floppy=\n; installed disk\nhard_disk=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\"\nhard_disk_mode=overlay\ndisplay=window\nconsole_control=1\n")
 target_include_directories(softpc-package-smoke PRIVATE src)
 target_link_libraries(softpc-package-smoke PRIVATE base storage app-utils-ini)
 add_dependencies(softpc-package-smoke softpcvm)
