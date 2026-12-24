@@ -22,10 +22,10 @@ add_test(NAME x86-ibmpc.test-boundaries COMMAND "${CMAKE_COMMAND}"
 set_tests_properties(x86-ibmpc.test-boundaries PROPERTIES LABELS "unit;x86-ibmpc" TIMEOUT 30)
 set(SHARED_X86_IBMPC_TEST_TARGETS)
 
-shared_register_test(x86-ibmpc product/keyboard x86-ibmpc-product-keyboard)
+shared_register_test(x86-ibmpc product/hotkey x86-ibmpc-product-hotkey)
 shared_register_test(x86-ibmpc product/debug_result x86-ibmpc-product-command)
 shared_register_test(x86-ibmpc product/entry x86-ibmpc-product-entry)
-shared_register_test(x86-ibmpc product/command x86-ibmpc-product-command)
+shared_register_test(x86-ibmpc product/command x86-ibmpc-product)
 
 add_test(NAME x86-ibmpc.corpus COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" -P "${CORPUS_ROOT}/verify_corpus.cmake")
@@ -58,7 +58,7 @@ include("${CORPUS_ROOT}/component_dependencies.cmake")
 
 function(x86-ibmpc_check_unit_links target)
     set(leaves ${providers} x86-ibmpc-product x86-ibmpc-product-entry
-        x86-ibmpc-product-command x86-ibmpc-product-keyboard)
+        x86-ibmpc-product-command x86-ibmpc-product-hotkey)
     shared_unit_links(x86-ibmpc "${target}" "${components}" "x86-ibmpc-" "${leaves}")
     foreach(real IN LISTS unit_links)
         if(real IN_LIST library_components)

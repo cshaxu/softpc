@@ -2,32 +2,34 @@
 
 ## Current Work
 
-T106 open. S73 accepted and closed at 3d0dc4ef. S74 P2-P8 verified, waiting for owner acceptance. All shared packages frozen.
+T106 open. S74 accepted and closed at bb3834f0. S75 P1 verified, waiting for owner acceptance. All shared packages frozen.
 
-## M9 T106 S74 Packet
+## M9 T106 S75 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S73 and admitted S74 for parallel review. P2-P8 approved in order, with isolated evidence required for P7. |
-| Objective | Review Compat by producer, consumer, ABI and the eight quality areas. |
-| Non-goals | No XP or template changes, restructuring, shared package edits, peer edits or S75 work. |
-| Reference Baseline | SoftPC 974ef943. |
-| Candidate Proposal | [Compat review](../proposals/compat-review.md) |
-| Files And ABI Surface | All app-softpc/compat production and test files, caller contracts, build and boundary checks. Include required Machine consumers and task records. |
+| Admission And Approval | Owner accepted S74 and inserted S75 for implementation. |
+| Objective | Assemble parallel PC command and hotkey policies at Entry. |
+| Non-goals | No hardware changes, guest changes or peer edits. |
+| Reference Baseline | SoftPC bb3834f0. |
+| Candidate Proposal | [PC policy composition](../proposals/pc-policy.md) |
+| Files And ABI Surface | x86-ibmpc product and tests, necessary consumers, build, gates and manifests. |
 | Applicable Rules | Execution, architecture, coding, documentation and design including UI. |
-| Verification | Review contracts and existing Release tests, document checks and limits. Large delivery from app-softpc with dual publication. |
-| Expected Markers | File ledger, complexity, prioritized findings with owner and verification. |
-| Asset Needs | No media changes. Disposable observations under build/s74 only. |
-| Reporting Requirements | Distinguish observed issues, static risks and simplification opportunities. |
-| Stop Conditions | Reject unmeasured optimization, mirror growth or lost coverage. |
-| Exit Criteria | P2-P4 DMA and LPT, P5 archive, P6 simplification, P7 measured candidates, P8 recheck and delivery for acceptance. |
-| Original Owner Request | 好，验收通过，收口S73，准入T106 S74，按照既定规划采用多agent并行审计app-softpc/compat，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。好，批准S74追加P2至P8，按照你的建议依次实施。保持现有文件结构、代码主体结构和风格不变，原位修复bug、删除无用、合并精简，XP镜像diff零增长。采用多agent并行执行，严格落实八项质量规范，不降低有效测试覆盖。P7先隔离实测，确认有收益且不影响正确性后再实施，老规矩大五件套。 |
-| Similar-Issue Sweep | CPU and device ABI, storage, audio, video, state, ownership, caller and test symmetry. |
+| Verification | Independent Hotkey linkage, registration and lifecycle, full delivery with dual publication. |
+| Expected Markers | Parallel policies, no old provider layer, eight-area review. |
+| Asset Needs | No media changes. Disposable observations under build/s75 only. |
+| Reporting Requirements | Confirm consumer impact and measured limits. |
+| Stop Conditions | Reject lost coverage, reverse dependencies or peer changes. |
+| Exit Criteria | Verified full delivery, reviewed and pushed, pending acceptance. |
+| Original Owner Request | 好，验收通过，收口S74，插入T106 S75，原有任务顺延。按照这个方案重构x86-ibmpc/product，Command和Hotkey平行，由Entry统一组装注入Emulator Product。相关公共组件仅限本次整改解冻，采用多agent并行执行，严格落实八项质量规范，保留RunOS独立使用Hotkey的能力，NXVM只读，不降低有效测试覆盖，老规矩大五件套。 |
+| Similar-Issue Sweep | PC extensions, RunOS standalone calls, build and test ownership. |
 
 ## Current Technical Baseline
 
-S74 [P2-P8 verification](../proposals/compat-review.md#p2-p8-verification) completed after P1 approval. Full from app-softpc passed 107/107 with dual publication. XP mirror and templates unchanged.
+S75 [P1 delivery](../proposals/pc-policy.md#p1-delivery). Global 245/245 and independent PC package 10/10. Both releases verified.
+
+S74 [P2-P8 verification](../history/M9-T106-S74-compat-review.md#p2-p8-verification) completed after P1 approval. Full from app-softpc passed 107/107 with dual publication. XP mirror and templates unchanged.
 
 S73 [P2-P7 verification](../history/M9-T106-S73-pc-product-review.md#p2-p7-corrections-and-verification). Full from Emulator run-9877-14479 passed 153/153. Both releases match and INIs preserved.
 

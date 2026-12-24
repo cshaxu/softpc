@@ -18,20 +18,18 @@ endif()
 if(NOT TARGET x86-debug-product)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../x86-debug" "${CMAKE_CURRENT_BINARY_DIR}/x86-debug")
 endif()
-add_library(x86-ibmpc-product-keyboard STATIC product/keyboard.c)
-target_include_directories(x86-ibmpc-product-keyboard PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(x86-ibmpc-product-keyboard PUBLIC emulator-machine emulator-session types)
-add_library(x86-ibmpc-product-command STATIC product/command.c product/command_provider.c)
+add_library(x86-ibmpc-product-hotkey STATIC product/hotkey.c)
+target_include_directories(x86-ibmpc-product-hotkey PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(x86-ibmpc-product-hotkey PUBLIC emulator-product emulator-machine emulator-session kvm-base types)
+add_library(x86-ibmpc-product-command STATIC product/command.c)
 target_include_directories(x86-ibmpc-product-command PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(x86-ibmpc-product-command PUBLIC x86-ibmpc-product-keyboard
-    emulator-product emulator-session x86-debug-product kvm-base types)
+target_link_libraries(x86-ibmpc-product-command PUBLIC emulator-product emulator-session x86-debug-product types)
 add_library(x86-ibmpc-product-entry STATIC product/entry.c)
 target_include_directories(x86-ibmpc-product-entry PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(x86-ibmpc-product-entry PUBLIC emulator-product types)
 add_library(x86-ibmpc-product INTERFACE)
 target_link_libraries(x86-ibmpc-product INTERFACE x86-ibmpc-product-entry
-    x86-ibmpc-product-command x86-ibmpc-product-keyboard emulator-product
-    emulator-session x86-debug-product types)
+    x86-ibmpc-product-command x86-ibmpc-product-hotkey)
 
 add_custom_target(x86-ibmpc-verify
     COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}

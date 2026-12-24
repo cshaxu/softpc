@@ -599,7 +599,7 @@ softpc_test_suite(softpc-runtime-tests integration/app-softpc
     partition_image_smoke runtime_smoke runtime_restart_boot_smoke runtime_input_continuation_smoke)
 target_sources(softpc-runtime-tests PRIVATE $<TARGET_OBJECTS:softpc-test-machine>)
 target_link_libraries(softpc-runtime-tests PRIVATE
-    softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console x86-ibmpc-product-keyboard)
+    softpc-vm emulator-machine types console console-broker storage kvm-base kvm-window kvm-console)
 target_include_directories(softpc-runtime-tests PRIVATE src/app-softpc/product)
 set_property(SOURCE test/integration/app-softpc/runtime_restart_boot_smoke.c APPEND PROPERTY COMPILE_DEFINITIONS
     SOFTPC_TEST_RESTART_BOOT_IMAGE="${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img")
@@ -608,7 +608,7 @@ set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERT
     LABELS "integration" PROCESSORS 2 COST 100)
 add_executable(softpc-command-provider-smoke test/integration/app-softpc/command_provider_smoke.c
     src/app-softpc/product/extensions.c src/app-softpc/product/config.c)
-target_link_libraries(softpc-command-provider-smoke PRIVATE softpc-vm x86-debug-product emulator-session emulator-machine x86-ibmpc-product-command x86-ibmpc-product-keyboard)
+target_link_libraries(softpc-command-provider-smoke PRIVATE softpc-vm x86-ibmpc-product)
 add_test(NAME "integration/app-softpc/command_provider_smoke" COMMAND softpc-command-provider-smoke)
 set_tests_properties("integration/app-softpc/command_provider_smoke" PROPERTIES LABELS "integration" TIMEOUT 45)
 add_executable(softpc-x87-layout-smoke test/app-softpc/softpc.new/host/inc/x87_layout_smoke.c)

@@ -136,7 +136,7 @@ foreach(app_source IN ITEMS
     "src/app-softpc/machine/driver.c"
     "src/app-softpc/product/composed_machine.c"
     "src/app-softpc/product/extensions.c"
-    "src/x86-ibmpc/product/keyboard.c")
+    "src/x86-ibmpc/product/hotkey.c")
     if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/${app_source}")
         message(FATAL_ERROR "Standalone application source is missing: ${app_source}")
     endif()
@@ -680,15 +680,6 @@ endif()
 if(shared_product_composition MATCHES "${id_start}(x86_debug_|(strcmp|pause-toggle|send-ctrl-alt-del|send-alt-tab|toggle-interface|KVM_TOGGLE_INTERFACE)${id_end})")
     message(FATAL_ERROR "Composition must not interpret commands, hotkeys or debugger policy")
 endif()
-file(GLOB shared_provider_sources "${SOFTPC_SOURCE_DIR}/src/x86-ibmpc/product/*.c")
-foreach(source IN LISTS shared_provider_sources)
-    if(NOT source MATCHES "/command_provider\\.c$")
-        file(READ "${source}" contents)
-        if(contents MATCHES "[.]${ws}handle_hotkey${ws}=")
-            message(FATAL_ERROR "Only shared command provider may register the x86 hotkey provider")
-        endif()
-    endif()
-endforeach()
 
 # Emulator presentation owns KVM/broker teardown; App/Compat must not add a second owner.
 file(GLOB app_shutdown_sources "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.c"
