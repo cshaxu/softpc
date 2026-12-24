@@ -307,7 +307,7 @@ add_executable(softpcvm
     $<TARGET_OBJECTS:softpc-config>
     src/app-softpc/product/composed_machine.c
     src/app-softpc/product/extensions.c)
-target_link_libraries(softpcvm PRIVATE softpc-vm)
+target_link_libraries(softpcvm PRIVATE app-utils-snapshot softpc-vm)
 target_link_libraries(softpcvm PRIVATE ibmpc-product types storage app-utils-ini)
 
 # Build and test a candidate before the publication tool touches the distribution.
@@ -338,7 +338,7 @@ add_executable(softpc-config-smoke test/app-softpc/product/config_smoke.c
     $<TARGET_OBJECTS:softpc-config> src/app-softpc/product/composed_machine.c)
 add_executable(softpc-extensions-smoke test/app-softpc/product/extensions_smoke.c)
 target_include_directories(softpc-extensions-smoke PRIVATE src)
-target_link_libraries(softpc-extensions-smoke PRIVATE emulator-product storage)
+target_link_libraries(softpc-extensions-smoke PRIVATE app-utils-snapshot emulator-product storage)
 add_test(NAME "app-softpc/product/extensions_smoke" COMMAND softpc-extensions-smoke)
 set_tests_properties("app-softpc/product/extensions_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 target_include_directories(softpc-config-smoke PRIVATE src)
@@ -617,7 +617,7 @@ set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERT
     LABELS "integration" PROCESSORS 2 COST 100)
 add_executable(softpc-command-provider-smoke test/integration/app-softpc/command_provider_smoke.c
     src/app-softpc/product/extensions.c)
-target_link_libraries(softpc-command-provider-smoke PRIVATE softpc-vm ibmpc-product)
+target_link_libraries(softpc-command-provider-smoke PRIVATE app-utils-snapshot softpc-vm ibmpc-product)
 add_test(NAME "integration/app-softpc/command_provider_smoke" COMMAND softpc-command-provider-smoke)
 set_tests_properties("integration/app-softpc/command_provider_smoke" PROPERTIES LABELS "integration" TIMEOUT 45)
 add_executable(softpc-x87-layout-smoke test/app-softpc/softpc.new/host/inc/x87_layout_smoke.c)

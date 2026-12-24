@@ -2,6 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/os_file_interface.h"
+#include "lib/storage/file_interface.h"
 #include "app-softpc/product/extensions.c"
 
 static int capture;

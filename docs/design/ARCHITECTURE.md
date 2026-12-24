@@ -10,7 +10,7 @@ ibmpc-product for PC commands, hotkeys and entry. The app-utils branch may
 use only Lib, KVM and Emulator. Neither branch may depend on the other in
 source, tests or build configuration. Only the application combines them.
 
-App Utils owns INI lexical handling. SoftPC owns its schema and snapshot handling. Lib Storage owns the
+App Utils owns INI lexical handling. SoftPC owns its schema and snapshot policy. App Utils connects state streams to files only when Machine is available. Lib Storage owns the
 shared media access mode vocabulary.
 
 ```text

@@ -1,7 +1,7 @@
 #include "lib/base/text_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/storage/file_interface.h"
+#include "app-utils/snapshot_interface.h"
 #include "lib/storage/mode_interface.h"
 
 #include "extensions_interface.h"
@@ -19,57 +19,21 @@ static const emulator_product_help_row softpc_extension_help[] = {
     {"floppy eject", "eject drive A media while stopped/paused"}
 };
 
-typedef struct softpc_snapshot_output {
-    const char *path;
-    lib_storage_file_writer *writer;
-} softpc_snapshot_output;
-
-static lib_status softpc_extension_snapshot_write(void *context,
-    const lib_u8 *bytes, lib_size byte_count)
-{
-    softpc_snapshot_output *output = context;
-    lib_status status;
-    if (byte_count == 0u) return LIB_STATUS_OK;
-    if (output->writer == LIB_NULL) {
-        status = lib_storage_file_writer_open(output->path,
-            LIB_STORAGE_FILE_WRITER_TRUNCATE, &output->writer);
-        if (status != LIB_STATUS_OK) return status;
-    }
-    return lib_storage_file_writer_write(output->writer, bytes, byte_count);
-}
-
-static lib_status softpc_extension_snapshot_read(void *context,
-    lib_u8 *bytes, lib_size byte_count)
-{
-    return lib_storage_file_reader_read(context, byte_count, bytes);
-}
-
 static const char *softpc_extension_save(emulator_machine *machine,
     emulator_session_machine_state state, const char *path)
 {
-    softpc_snapshot_output output = {path, LIB_NULL};
-    lib_status status;
-
     if (!*path) return "Usage: save <file>";
     if (state != EMULATOR_SESSION_MACHINE_RUNNING &&
         state != EMULATOR_SESSION_MACHINE_PAUSED) {
         return "Machine is stopped; use start before save.";
     }
-    status = emulator_machine_read_state(machine,
-        &(emulator_machine_state_writer){ softpc_extension_snapshot_write, &output });
-    if (lib_storage_file_writer_close(&output.writer) != LIB_STATUS_OK &&
-        status == LIB_STATUS_OK)
-        status = LIB_STATUS_IO_ERROR;
-    return status == LIB_STATUS_OK ?
+    return app_utils_snapshot_save(machine, path) == LIB_STATUS_OK ?
         "Machine saved and paused." : "Cannot save machine state.";
 }
 
 static const char *softpc_extension_load(emulator_machine *machine,
     emulator_session_machine_state state, const char *path)
 {
-    lib_storage_file_reader *reader = LIB_NULL;
-    lib_status status;
-
     if (!*path) return "Usage: load <file>";
     if (state != EMULATOR_SESSION_MACHINE_INIT &&
         state != EMULATOR_SESSION_MACHINE_STOPPED) {
@@ -77,14 +41,7 @@ static const char *softpc_extension_load(emulator_machine *machine,
             "Machine is running; stop it before load." :
             "Machine is paused; stop it before load.";
     }
-    status = lib_storage_file_reader_open(path, &reader);
-    if (status == LIB_STATUS_OK)
-        status = emulator_machine_write_state(machine,
-            &(emulator_machine_state_reader){ softpc_extension_snapshot_read, reader });
-    if (lib_storage_file_reader_close(&reader) != LIB_STATUS_OK &&
-        status == LIB_STATUS_OK)
-        status = LIB_STATUS_IO_ERROR;
-    return status == LIB_STATUS_OK ?
+    return app_utils_snapshot_load(machine, path) == LIB_STATUS_OK ?
         "Machine loaded and paused." : "Cannot load machine state.";
 }
 

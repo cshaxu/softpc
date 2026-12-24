@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S7 P1 active.
+M9 T107 S8 P1 active.
 
-## M9 T107 S7 Packet
+## M9 T107 S8 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | Migrate product configuration and command consumers to S4 with explicit spelling and case policies. Keep device permissions local. No second media parser. |
+| Objective | Add optional snapshot file adaptation to Machine streams. Confirm lazy truncation, failure, close, pause and resume behavior. No temporary snapshot files or format policy. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | 4531caf4 |
+| Reference Baseline | 369fb13d |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | SoftPC config and floppy command mode parsing and unit tests |
+| Files And ABI Surface | Optional App Utils snapshot stream adapter, SoftPC extensions and regression gates |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -23,11 +23,11 @@ M9 T107 S7 P1 active.
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
 | Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
 | Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
-| Similar-Issue Sweep | Review callers, tests and parallel owners for PC media consumers. |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for App Utils. |
 
 ## Current Technical Baseline
 
-S7 P1. Replaced two mode chains. Strict INI rejects Direct. Monitor accepts READONLY, direct and overlay and retains command syntax and error handling. Reviewed the three application mode consumers. run-13894-27539 from app-softpc. { checks: 20, unit: 72, integration: 0 } in 23.17 s technical wall time. Both releases verified 087d947be6a8e34decf9020f38791539549994337a35dd4dfc5b0d2b50d16272 with INIs preserved.
+S8 P1. Preserved deferred truncation, format, product policy and inline stream lifetimes. Verified round trip, missing file, empty writes, close failure, primary error precedence and existing product coverage. Partial output remains possible after write failure. No temporary snapshot or backup. MyNES currently truncates earlier. Validate pause behavior before peer adoption. run-14054-29923 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 208, integration: 0 } in 34.53 s technical wall time. Both releases verified 36d5cc90bed6d7c3f8cbc76a2e779d1f3b542e3808693235987138cc4fc7e446 with INIs preserved.
 
 ## Recent M9 Closures
 
