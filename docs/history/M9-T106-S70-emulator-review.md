@@ -1,8 +1,12 @@
-# T106 remaining architecture program
+# M9 T106 S70 Emulator architecture review
+
+Owner accepted and closed S70 P1-P22 at 61d562fa. T106 remains open.
+The shared packages are frozen. Final independent export passed 138/138
+and full run-22888-31100 passed 245/245.
 
 ## Owner-approved sequence
 
-Only S70 is active. Later entries describe planned scopes, pending separate
+S71 through S79 describe planned scopes, pending separate
 admission. Carry the remaining sequence into each successor brief. Preserve
 the independent Windows Me investigation in Queue and the frozen XP baseline.
 
@@ -202,7 +206,7 @@ cancellation are transport operations, distinct from that parsing.
    Measure copy volume, peak depth and allocator pressure before considering
    a split. Keep one ordered queue and fault storage absent evidence.
 
-### Proposed follow-through within S70, awaiting approval
+### Original proposed follow-through within S70
 
 | Part | First proof and stop criterion |
 | --- | --- |
