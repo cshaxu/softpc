@@ -161,7 +161,7 @@ int main(void)
         requests = destroyed = reported = generations = states = 0u;
         assert(softpc_product_compose_machine(&config, &definition.machine) ==
             LIB_STATUS_OK);
-        assert(!definition.machine.map_state && !definition.machine.state_context);
+        assert(definition.machine.machine && definition.machine.bind && definition.machine.destroy);
         assert(ibmpc_product_run(&definition) == (scenario == NORMAL_EXIT ? 0 : 1));
         assert(destroyed == 1u && generations != 0u && states != 0u &&
             reported == (scenario == CONSOLE_ERROR || scenario == DELIVERY_ERROR));

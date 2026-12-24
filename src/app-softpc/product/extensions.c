@@ -143,7 +143,7 @@ static lib_bool softpc_extension_submit(void *context, emulator_machine *machine
     return LIB_TRUE;
 }
 
-lib_status softpc_product_configure_extensions(emulator_product_machine *machine,
+lib_status softpc_product_configure_extensions(const emulator_product_machine *machine,
     ibmpc_product_extensions *out_extensions)
 {
     (void)machine;

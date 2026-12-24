@@ -2,19 +2,19 @@
 
 ## Current Work
 
-M9 T107 S4 P1 active.
+M9 T107 S5 P1 active.
 
-## M9 T107 S4 Packet
+## M9 T107 S5 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner delegated sequential execution. Prior S reviewed and closed. Open only affected owners for this step. |
-| Objective | Whole text reads, complete binary writes and standard medium mode names readonly, direct and overlay. Retain streaming, error precedence and caller restrictions. Measure allocation and copy costs. |
+| Objective | Own initial and notified Machine-to-Session conversion in one place. Retire map_state and its Product context. Preserve driver input reset and generation contracts. Supply peer migration notes for MyNES, including Turbo. |
 | Non-goals | No peer writes, XP edits, guest media or settings changes. |
-| Reference Baseline | 906ac45e |
+| Reference Baseline | c5712790 |
 | Candidate Proposal | [Shared capabilities](../proposals/shared-capabilities.md) |
-| Files And ABI Surface | Lib Storage file and mode contracts, bounded text reads and tests |
+| Files And ABI Surface | Emulator Product state mapping, IBMPC Entry borrowing and corresponding consumers, tests, gates |
 | Applicable Rules | Execution, documentation, architecture, coding and corresponding system design. |
 | Verification | Focused controls and scoped small five. Final global large five at S12. |
 | Expected Markers | Complete passing selection and matched publications. |
@@ -23,11 +23,11 @@ M9 T107 S4 P1 active.
 | Stop Conditions | Unexpected product changes, unverified release or illegal dependency. |
 | Exit Criteria | Verified delivery on main, reviewed diff and evidence. |
 | Original Owner Request | 请你自行完成所规划的所有S任务，最后严格按照8条代码质量规范审计整改迭代。每个S任务跑小五件套，最终收口T任务前跑大五件套。 |
-| Similar-Issue Sweep | Review callers, tests and parallel owners for Lib Storage. |
+| Similar-Issue Sweep | Review callers, tests and parallel owners for Emulator Product. |
 
 ## Current Technical Baseline
 
-S4 P1. Inspected Storage streams and NXVM media users. Binary spans unchanged. Text uses one allocation, no second buffer or copy. Instrumented write plus read allocated once. Covered embedded NUL, zero length, invalid arguments before truncation, limits and close failures. No durability promise. Both case policies tested. run-12911-3532 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 206, integration: 0 } in 65.50 s technical wall time. Both releases verified 30e4da9c405bab23e031e9c4d7038849a4709f67c876426955211c8ff7e04d4a with INIs preserved.
+S5 P1. Six states, initial STOPPED and generation validated. Entry borrows the const descriptor. Peer RunOS and MyRaidenII can remove their mapping. NXVM PC startup must accept const. MyNES must move input reset on paused, stopped and error to its runtime owner before Turbo consumes input. Disabling heartbeat also occurs for Turbo and internal snapshots, so is not a substitute. NTVDM64 had no mapping consumer. No peer writes. run-13231-8300 from emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 122, integration: 1 } in 30.61 s technical wall time. Both releases verified e1d66aca2872b3cfdc4213f48ef7541fdf98247cfce736ba6ad5d60e2a864874 with INIs preserved.
 
 ## Recent M9 Closures
 

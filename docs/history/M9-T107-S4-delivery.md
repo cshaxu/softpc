@@ -1,0 +1,3 @@
+# M9 T107 S4 at c5712790
+
+S4 P1. Inspected Storage streams and NXVM media users. Binary spans unchanged. Text uses one allocation, no second buffer or copy. Instrumented write plus read allocated once. Covered embedded NUL, zero length, invalid arguments before truncation, limits and close failures. No durability promise. Both case policies tested. run-12911-3532 from lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, app-softpc. { checks: 20, unit: 206, integration: 0 } in 65.50 s technical wall time. Both releases verified 30e4da9c405bab23e031e9c4d7038849a4709f67c876426955211c8ff7e04d4a with INIs preserved.

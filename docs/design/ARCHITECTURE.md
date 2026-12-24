@@ -67,8 +67,9 @@ neutral monitor, entity assembly, session execution and teardown to
 private machine/driver lifetime and UI configuration. Shared X86 supplies
 one configuration callback, embedding the KVM Session options in Session's
 presentation settings. It does not parse configuration or see media, memory
-or model fields. Product supplies the bound Machine, mapped initial state
-and publisher. Session queues this state before starting Presentation and
+or model fields. Emulator Product supplies the bound Machine, initial state
+and publisher. Its single table translates both initial and completed Machine
+states to Session states without App callbacks or driver side effects. Session queues this state before starting Presentation and
 owns it until teardown. Presentation binds the input sinks for both leaves.
 At exit Product stops the machine worker while callback targets are live.
 Session destroys Presentation before disposing its queue. Product then
