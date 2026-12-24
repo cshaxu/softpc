@@ -57,13 +57,13 @@ function allowed(file, token, target) {
         return to !== 'app-softpc/product' && !(file === app + 'machine/vm_interface.h' && target.startsWith(app));
     case 'app-softpc/softpc.new':
     case 'app-softpc/compat':
-        return !/^(app-softpc\/(machine|product)|emulator|x86-debug|x86-ibmpc)$/.test(to);
+        return !/^(app-softpc\/(machine|product)|emulator|x86-debug|ibmpc-product)$/.test(to);
     case 'lib':
         return to === 'lib';
     case 'kvm':
-        return !/^(emulator|x86-debug|x86-ibmpc)$/.test(to) && !target.startsWith(app);
+        return !/^(emulator|x86-debug|ibmpc-product)$/.test(to) && !target.startsWith(app);
     case 'emulator':
-        return !/^x86-(debug|ibmpc)$/.test(to) && !target.startsWith(app);
+        return !/^(x86-debug|ibmpc-product)$/.test(to) && !target.startsWith(app);
     default:
         return test || !target.startsWith(app);
     }
@@ -108,7 +108,7 @@ export function checkBoundary(root, database) {
         let text = contents.get(file);
         if (text === undefined) {
             text = logicalSource(readFileSync(files.get(file), 'latin1'));
-            if (/^src\/(emulator|x86-ibmpc)\//.test(file)) {
+            if (/^src\/(emulator|ibmpc-product)\//.test(file)) {
                 const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
                 if (/\b(?:lib_bool\s+(?:keep_mouse_capture_on_unfocus|full_screen)|kvm_window_content_policy\s+content_policy|kvm_session_selection\s+display)\s*;/.test(code))
                     fail('embed kvm_session_options instead of copying its fields');
@@ -130,7 +130,7 @@ export function checkBoundary(root, database) {
             }
             const header = token.slice(1, -1).replaceAll('\\', '/').toLowerCase().replace(/^(\.\/)+/, '');
             const target = locate(file, header, token.startsWith('"'), search);
-            if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|x86-ibmpc|host)\/|test\/)/.test(target)) continue;
+            if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|host)\/|test\/)/.test(target)) continue;
             if (!allowed(file, token, target)) fail(token + ' -> ' + target);
             if (target.startsWith(app) || target.startsWith('test/app-softpc/')) inspect(target, search);
         }

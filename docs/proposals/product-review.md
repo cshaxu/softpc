@@ -60,10 +60,10 @@ Research only. The snapshot callback opens on the first nonempty write. The fail
 | --- | --- | --- |
 | Current lazy truncate | No second file | Retained for this delivery. Protects only before the first write. |
 | Buffer then overwrite | One snapshot in process memory | Reject. Disk write failure still loses prior content. |
-| Same-directory staged stream | One new snapshot on disk, bounded working memory | Recommend for separate approval. |
+| Same-directory staged stream | One new snapshot on disk, bounded working memory | Rejected by owner. Do not implement temporary files. |
 | Rename original then install | Old and new files plus recovery state | Avoid a missing-name interval and rollback complexity. |
 
-For a future change, let Storage exclusively create a unique sibling file on first output and commit only after stream success and checked close. Abandon failed transactions, never truncate the old file as fallback. Confirm target sharing, permissions, replace failure, first creation, cleanup, Unicode and loading the original after injected errors. Measure elapsed time and disk footprint. No claim about power loss or network volumes. Estimate 80–150 production and 80–140 test lines pending interface review. No Storage API, format or durability change here.
+The owner chose current streaming overwrite semantics and ruled out temporary files. The rejected design would let Storage exclusively create a unique sibling file on first output and commit only after stream success and checked close. Abandon failed transactions, never truncate the old file as fallback. Confirm target sharing, permissions, replace failure, first creation, cleanup, Unicode and loading the original after injected errors. Measure elapsed time and disk footprint. No claim about power loss or network volumes. Estimate 80–150 production and 80–140 test lines pending interface review. No Storage API, format or durability change here.
 
 ### P7 quality and delivery
 
@@ -75,3 +75,11 @@ For a future change, let Storage exclusively create a unique sibling file on fir
 6. Correspondence. Product owns dispatch and parser regressions. Machine checks omitted capacity. Command provider, shutdown and both package runs exercise actual composition.
 7. Execution. Global qualification for root CMake changes, run-3841-18854. Configure 2.524 s, cached build 8.535 s, freshness rebuild 2.430 s, publish 1.808 s, tests 39.756 s. Passed 20 checks, 205 unit and 20 integration cases. Both INIs preserved. Both executable digests cf83448c8180db4531cc036c2bde63fbcf1f5dcb462273ae07676fb87782aca6.
 8. Symmetry. Failed-state media and snapshot refusal now agree. INI and monitor retain distinct case rules. Full setup and teardown ordering unchanged.
+
+## P8 rename
+
+Owner authorized the rename and associated governance edit together in S77. From b10534f3 flatten the PC product source and test roots to ibmpc-product. Include ibmpc-product/entry_interface.h and link ibmpc-product for the composed PC. The standalone hotkey target ibmpc-product-hotkey uses ibmpc-product/hotkey_interface.h. Replace the former x86_ibmpc_product_ prefix with ibmpc_product_. No compatibility aliases. Entry continues to bind peer Command and Hotkey policies.
+
+All 19 affected C and header files match after substituting names and include paths, 3201 lines with unchanged functions and control complexity. No runtime work added, no performance comparison claimed. The five source/test pairs remain independent. Production checks reject nested paths and invalid links. Test ownership now recognizes a root unit, verifies its private white-box rights and rejects obsolete nesting and reverse links. The workflow export includes the missing KVM pair. Manifests, labels, layer selection and the rule naming the PC owner follow the same spelling. No guest, mirror or INI change.
+
+First isolated tests passed. The separate inward gate treated a literal path in the test checker as a dependency. Resolved by matching the parsed dependency layer and retested both directions. Final standalone Windows GCC export 138/138 including 10 PC cases, CTest 28.49 s. Global run-6087-8189 passed 20 checks, 205 unit and 20 integration cases. Configure/build/rebuild/publish/test seconds 2.152/7.773/2.468/1.75/37.204. Both releases 40cf4b50375b62718e3d1b73d56f164190a4c61f165bf0169a967f45963ef0a2, INIs unchanged. No peer checkout changed or tested.

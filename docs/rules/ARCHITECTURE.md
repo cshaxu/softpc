@@ -23,7 +23,7 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
   Dedicated presentation storage is not a pointer into live CPU, RAM, controller,
   private renderer or executor state; none of those internals may escape.
 - Component-owned code, tests, CMake/configuration and component documentation
-  obey the inward dependency order `lib < kvm < emulator < x86-debug < x86-ibmpc < app-softpc`. A
+  obey the inward dependency order `lib < kvm < emulator < x86-debug < ibmpc-product < app-softpc`. A
   component may name only itself and tiers to its left. Repository-root
   assembly and architecture documentation may describe multiple tiers; they
   are not component-owned dependency declarations.

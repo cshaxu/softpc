@@ -2,7 +2,7 @@
 #include "lib/types/file_interface.h"
 #include "kvm/base/hotkey_interface.h"
 #include "emulator/product/composition_interface.h"
-#include "x86-ibmpc/product/product.h"
+#include "ibmpc-product/product.h"
 
 struct fixture_product { lib_bool live; };
 
@@ -30,7 +30,7 @@ static lib_status fixture_destroy(void *machine)
 }
 
 static lib_status fixture_extensions(emulator_product_machine *machine,
-    x86_ibmpc_product_extensions *extensions)
+    ibmpc_product_extensions *extensions)
 {
     ++extension_calls;
     if (machine->machine != &fixture || failure == 5u) return LIB_STATUS_INVALID_ARGUMENT;
@@ -38,7 +38,7 @@ static lib_status fixture_extensions(emulator_product_machine *machine,
     return LIB_STATUS_OK;
 }
 
-lib_bool x86_ibmpc_product_hotkey_dispatch(void *context, emulator_session_machine_state state,
+lib_bool ibmpc_product_hotkey_dispatch(void *context, emulator_session_machine_state state,
     const lib_u8 *identifier, emulator_session_command_result *out)
 {
     (void)context;
@@ -48,7 +48,7 @@ lib_bool x86_ibmpc_product_hotkey_dispatch(void *context, emulator_session_machi
     return LIB_TRUE;
 }
 
-lib_status x86_ibmpc_product_hotkey_configure(x86_ibmpc_product_context *command)
+lib_status ibmpc_product_hotkey_configure(ibmpc_product_context *command)
 {
     ++provider_calls;
     if (command->machine != (emulator_machine *)&fixture ||
@@ -60,11 +60,11 @@ lib_status x86_ibmpc_product_hotkey_configure(x86_ibmpc_product_context *command
     return failure == 3u ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
 }
 
-lib_status x86_ibmpc_product_command_initialize(x86_ibmpc_product_context *command,
+lib_status ibmpc_product_command_initialize(ibmpc_product_context *command,
     emulator_session_command_provider *provider)
 {
     if (command->monitor.context != command || provider->context != &command->monitor ||
-        provider->handle_hotkey != x86_ibmpc_product_hotkey_dispatch ||
+        provider->handle_hotkey != ibmpc_product_hotkey_dispatch ||
         !provider->handle_window_close || command->monitor.hotkeys.rows != &fixture_hotkey)
         return LIB_STATUS_INVALID_ARGUMENT;
     if (failure == 4u) return LIB_STATUS_INVALID_STATE;
@@ -127,12 +127,12 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     return disposed == 1u ? result : 2;
 }
 
-void x86_ibmpc_product_dispose(x86_ibmpc_product_context *command)
+void ibmpc_product_dispose(ibmpc_product_context *command)
 { (void)command; ++disposed; }
 
 lib_i32 main(void)
 {
-    const x86_ibmpc_product_definition definition = {
+    const ibmpc_product_definition definition = {
         .name = "PC",
         .banner = "PC",
         .build_timestamp = "fixture",
@@ -144,18 +144,18 @@ lib_i32 main(void)
             .display = KVM_SESSION_WINDOW, .full_screen = LIB_TRUE}},
         .configure_extensions = fixture_extensions
     };
-    x86_ibmpc_product_definition invalid = definition;
+    ibmpc_product_definition invalid = definition;
     lib_u32 index;
 
     invalid.banner = LIB_NULL;
-    if (x86_ibmpc_product_run(LIB_NULL) != 1 || x86_ibmpc_product_run(&invalid) != 1) return 1;
+    if (ibmpc_product_run(LIB_NULL) != 1 || ibmpc_product_run(&invalid) != 1) return 1;
     for (index = 0u; index <= 8u; ++index) {
         failure = index;
         fixture.live = LIB_FALSE;
         created = destroyed = disposed = title_calls = status_calls = 0u;
         extension_calls = provider_calls = 0u;
         received_banner = LIB_NULL;
-        if (x86_ibmpc_product_run(&definition) != (index == 0u ? 0 : 1)) return 2;
+        if (ibmpc_product_run(&definition) != (index == 0u ? 0 : 1)) return 2;
         if (created != 1u) return 3;
         if (destroyed != (index == 1u)) return 4;
         if (fixture.live) return 5;
@@ -168,7 +168,7 @@ lib_i32 main(void)
     invalid = definition;
     invalid.configure_extensions = LIB_NULL;
     failure = disposed = extension_calls = 0u;
-    if (x86_ibmpc_product_run(&invalid) != 0 || disposed != 1u || extension_calls) return 11;
+    if (ibmpc_product_run(&invalid) != 0 || disposed != 1u || extension_calls) return 11;
     return 0;
 }
 lib_status emulator_product_monitor_format_window_titles(const char *name,

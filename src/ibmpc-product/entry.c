@@ -1,21 +1,21 @@
 /* Copyright 2012-2026 Neko. */
 
-#include "x86-ibmpc/product/product.h"
+#include "ibmpc-product/product.h"
 #include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
 
-#define X86_IBMPC_PRODUCT_WINDOW_TEXT_CAPACITY 256u
+#define IBMPC_PRODUCT_WINDOW_TEXT_CAPACITY 256u
 
-typedef struct x86_ibmpc_product_run_context {
-    const x86_ibmpc_product_definition *definition;
+typedef struct ibmpc_product_run_context {
+    const ibmpc_product_definition *definition;
     emulator_product_machine machine;
-    x86_ibmpc_product_context product;
-    char running_title[X86_IBMPC_PRODUCT_WINDOW_TEXT_CAPACITY];
-    char paused_title[X86_IBMPC_PRODUCT_WINDOW_TEXT_CAPACITY];
+    ibmpc_product_context product;
+    char running_title[IBMPC_PRODUCT_WINDOW_TEXT_CAPACITY];
+    char paused_title[IBMPC_PRODUCT_WINDOW_TEXT_CAPACITY];
     char graphics_status[EMULATOR_SESSION_TEXT_CAPACITY];
-} x86_ibmpc_product_run_context;
+} ibmpc_product_run_context;
 
-static emulator_session_machine_state x86_ibmpc_product_map_state(void *context,
+static emulator_session_machine_state ibmpc_product_map_state(void *context,
     emulator_machine_state state)
 {
     static const emulator_session_machine_state states[] = {
@@ -30,39 +30,39 @@ static emulator_session_machine_state x86_ibmpc_product_map_state(void *context,
     return states[state];
 }
 
-static emulator_session_request x86_ibmpc_product_close(void *context)
+static emulator_session_request ibmpc_product_close(void *context)
 {
     (void)context;
     return EMULATOR_SESSION_REQUEST_PAUSE;
 }
 
-lib_status x86_ibmpc_product_initialize(x86_ibmpc_product_context *product,
-    emulator_machine *machine, const x86_ibmpc_product_extensions *extensions,
+lib_status ibmpc_product_initialize(ibmpc_product_context *product,
+    emulator_machine *machine, const ibmpc_product_extensions *extensions,
     emulator_session_command_provider *provider)
 {
     lib_status status;
     emulator_session_command_provider callbacks = {
-        .handle_hotkey = x86_ibmpc_product_hotkey_dispatch,
-        .handle_window_close = x86_ibmpc_product_close
+        .handle_hotkey = ibmpc_product_hotkey_dispatch,
+        .handle_window_close = ibmpc_product_close
     };
 
     if (!product || !machine || !provider) return LIB_STATUS_INVALID_ARGUMENT;
-    *product = (x86_ibmpc_product_context){.machine = machine};
+    *product = (ibmpc_product_context){.machine = machine};
     if (extensions) product->extensions = *extensions;
     product->monitor.context = product;
     callbacks.context = &product->monitor;
-    status = x86_ibmpc_product_hotkey_configure(product);
+    status = ibmpc_product_hotkey_configure(product);
     if (status == LIB_STATUS_OK)
-        status = x86_ibmpc_product_command_initialize(product, &callbacks);
+        status = ibmpc_product_command_initialize(product, &callbacks);
     if (status == LIB_STATUS_OK) *provider = callbacks;
     return status;
 }
 
-static lib_status x86_ibmpc_product_configure(void *opaque,
+static lib_status ibmpc_product_configure(void *opaque,
     emulator_machine *machine, emulator_session_options *out_options)
 {
-    x86_ibmpc_product_run_context *context = opaque;
-    x86_ibmpc_product_extensions extensions = {0};
+    ibmpc_product_run_context *context = opaque;
+    ibmpc_product_extensions extensions = {0};
     lib_status status;
 
     if (context->definition->configure_extensions != LIB_NULL) {
@@ -70,7 +70,7 @@ static lib_status x86_ibmpc_product_configure(void *opaque,
             &extensions);
         if (status != LIB_STATUS_OK) return status;
     }
-    status = x86_ibmpc_product_initialize(&context->product,
+    status = ibmpc_product_initialize(&context->product,
         machine, &extensions, &out_options->command);
     if (status != LIB_STATUS_OK) return status;
     if (emulator_product_monitor_format_window_titles(context->definition->name,
@@ -91,27 +91,27 @@ static lib_status x86_ibmpc_product_configure(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static void x86_ibmpc_product_unconfigure(void *opaque)
+static void ibmpc_product_unconfigure(void *opaque)
 {
-    x86_ibmpc_product_run_context *context = opaque;
-    x86_ibmpc_product_dispose(&context->product);
+    ibmpc_product_run_context *context = opaque;
+    ibmpc_product_dispose(&context->product);
 }
 
-lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
+lib_i32 ibmpc_product_run(const ibmpc_product_definition *definition)
 {
-    x86_ibmpc_product_run_context context = {0};
+    ibmpc_product_run_context context = {0};
 
     if (definition == LIB_NULL || definition->name == LIB_NULL ||
         definition->banner == LIB_NULL) return 1;
     context.definition = definition;
     context.machine = definition->machine;
-    context.machine.map_state = x86_ibmpc_product_map_state;
+    context.machine.map_state = ibmpc_product_map_state;
     context.machine.state_context = LIB_NULL;
     return emulator_product_run(&(emulator_product_definition){
         .banner = definition->banner,
         .build_timestamp = definition->build_timestamp,
         .machine = context.machine,
-        .configure = x86_ibmpc_product_configure,
-        .unconfigure = x86_ibmpc_product_unconfigure,
+        .configure = ibmpc_product_configure,
+        .unconfigure = ibmpc_product_unconfigure,
         .context = &context});
 }

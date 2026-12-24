@@ -81,7 +81,7 @@ int main(void)
     assert(!app_load_startup_config(path, &config));
     input = "sb_dma=2\n";
     assert(!app_load_startup_config(path, &config));
-    x86_ibmpc_product_ui_options ui;
+    ibmpc_product_ui_options ui;
     assert(config.console_control == 0);
     assert(app_startup_compose_ui(&config, &ui) == LIB_STATUS_OK);
     assert(ui.kvm.display == KVM_SESSION_CONSOLE && !ui.kvm.full_screen && !ui.console_control);

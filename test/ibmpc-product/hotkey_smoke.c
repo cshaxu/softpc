@@ -1,4 +1,4 @@
-#include "x86-ibmpc/product/hotkey_interface.h"
+#include "ibmpc-product/hotkey_interface.h"
 
 static kvm_input_event events[6];
 static lib_size event_count;
@@ -26,7 +26,7 @@ static lib_bool chord(const char *identifier, const expected_key *keys, lib_size
     emulator_session_command_result result;
     event_count = 0u;
     event_limit = sizeof(events) / sizeof(events[0]);
-    if (!x86_ibmpc_product_hotkey_handle((emulator_machine *)&events,
+    if (!ibmpc_product_hotkey_handle((emulator_machine *)&events,
             EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)identifier, &result) ||
         event_count != count) return LIB_FALSE;
     for (lib_size i = 0; i < count; ++i) {
@@ -49,7 +49,7 @@ static lib_bool chord_rejects_each_prefix(const char *identifier,
         event_count = 0u;
         event_limit = limit;
         result = (emulator_session_command_result){0};
-        if (x86_ibmpc_product_hotkey_handle((emulator_machine *)&events,
+        if (ibmpc_product_hotkey_handle((emulator_machine *)&events,
                 EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)identifier,
                 &result) || event_count != limit) {
             return LIB_FALSE;
@@ -86,14 +86,14 @@ lib_i32 main(void)
     rejection = LIB_STATUS_INVALID_STATE;
     for (event_limit = 0u; event_limit < 6u; ++event_limit) {
         event_count = 0u;
-        if (!x86_ibmpc_product_hotkey_handle((emulator_machine *)&events,
+        if (!ibmpc_product_hotkey_handle((emulator_machine *)&events,
                 EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)"send-ctrl-alt-del",
                 &result) || event_count != event_limit) return 6;
     }
-    if (!x86_ibmpc_product_hotkey_handle(LIB_NULL, EMULATOR_SESSION_MACHINE_RUNNING,
+    if (!ibmpc_product_hotkey_handle(LIB_NULL, EMULATOR_SESSION_MACHINE_RUNNING,
             (const lib_u8 *)"release-window-mouse", &result) ||
         result.request != EMULATOR_SESSION_REQUEST_NONE || event_count != 5u) return 5;
-    if (!x86_ibmpc_product_hotkey_handle(LIB_NULL, EMULATOR_SESSION_MACHINE_PAUSED,
+    if (!ibmpc_product_hotkey_handle(LIB_NULL, EMULATOR_SESSION_MACHINE_PAUSED,
             (const lib_u8 *)"send-alt-tab", &result) || event_count != 5u) return 7;
     return 0;
 }

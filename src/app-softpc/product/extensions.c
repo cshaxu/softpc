@@ -152,11 +152,11 @@ static lib_bool softpc_extension_submit(void *context, emulator_machine *machine
 }
 
 lib_status softpc_product_configure_extensions(emulator_product_machine *machine,
-    x86_ibmpc_product_extensions *out_extensions)
+    ibmpc_product_extensions *out_extensions)
 {
     (void)machine;
     if (out_extensions == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_extensions = (x86_ibmpc_product_extensions){
+    *out_extensions = (ibmpc_product_extensions){
         .submit = softpc_extension_submit,
         .submit_snapshot = softpc_extension_submit_snapshot,
         .help = {softpc_extension_help,

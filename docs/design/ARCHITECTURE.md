@@ -4,19 +4,19 @@ See [Architecture Rules](../rules/ARCHITECTURE.md) for dependency constraints.
 
 ## Target Ownership
 
-The former single X86 tier is split into x86-debug and x86-ibmpc,
+The former single X86 tier is split into x86-debug and ibmpc-product,
 with matching independent test packages. x86-debug depends only on
-Lib and Emulator; x86-ibmpc adds the debugger dependency and owns existing PC
+Lib and Emulator; ibmpc-product adds the debugger dependency and owns existing PC
 product interaction. NXVM-specific speed/info contracts are not part of this
 repository's reusable packages. No machine/device implementation is duplicated.
 This is the owner-admitted decomposition of the existing tier, not permission
 for inward packages or their tests/configuration/docs to know outward owners.
 
 ```text
-app-softpc/product/main             entry/config validation -> x86-ibmpc/product
+app-softpc/product/main             entry/config validation -> ibmpc-product
 app-softpc/product/composed_machine private machine/driver composition
 app-softpc/product/config, extensions  INI and snapshot/media commands
-x86-ibmpc/product                        debugger and X86 CLI/hotkey policy
+ibmpc-product                        debugger and X86 CLI/hotkey policy
 emulator/product                   neutral monitor, assembly and session lifetime
 
 emulator/session -> emulator/control  cooked Monitor interaction
@@ -59,7 +59,7 @@ cooked Monitor. `kvm/session` selects surfaces, orders transitions and owns both
 Both deliver through one caller-supplied sink pair with explicit source metadata.
 `app-softpc/product/` owns SoftPC configuration parsing, private machine
 composition, resources and its snapshot/media command extension. Shared
-`x86-ibmpc/product` owns X86 CLI/debug semantics and hotkey policy; it delegates
+`ibmpc-product` owns X86 CLI/debug semantics and hotkey policy; it delegates
 neutral monitor, entity assembly, session execution and teardown to
 `emulator/product`. App passes an already composed
 private machine/driver lifetime and UI configuration. Shared X86 supplies
@@ -125,7 +125,7 @@ directory does not grant access to every internal component.
 | Lib | Each service below Lib, with separate audio/pcm, audio/midi and audio/fm owners. Types owns scalar and native vocabulary. |
 | KVM | Types, Base, Console, Window and Session separately. |
 | Emulator | Machine, Control, Session and Product separately. |
-| x86-debug and x86-ibmpc | Each product and the xasm32 engine separately. |
+| x86-debug and ibmpc-product | Each product and the xasm32 engine separately. |
 | SoftPC | Compat including its device adapters, Machine and Product separately. The root Sound Blaster values are a shared input contract with no implementation. |
 | Platforms | A native backend belongs to its service. Types platform declarations serve matching platform consumers only. |
 | Tests | The corresponding unit directory tests its provider. Integration and shared fixture roots are external consumers. Each reusable fixture has a test-only provider. |
@@ -275,7 +275,7 @@ The control thread serializes lifecycle, media and synchronous debug requests.
 Debug requests are copied into the machine's existing command rendezvous and
 executed by the parked executor, never by the calling frontend. The machine
 checks paused state and the lease again there; callbacks must not synchronously
-reenter this control-thread API. `x86-ibmpc/product/command` owns debugger selection
+reenter this control-thread API. `ibmpc-product/command` owns debugger selection
 and copied prompts; machine state changes do not select or exit the CLI.
 Machine copies opaque, pointer-free debug requests/results through one fixed slot
 (128-byte request, 1536-byte response), with explicit sizes and no per-request
@@ -347,7 +347,7 @@ and state machines through public Lib Base mutex/event/task/wait contracts and
 Types atomics. Its complete manifest and source/build dependency gate travel
 with the corpus and run independently of the importing x86.
 Five source/test pairs form ten portable directories. The import order is
-Lib, KVM, Emulator, x86-debug, x86-ibmpc. Each package owns its build and
+Lib, KVM, Emulator, x86-debug, ibmpc-product. Each package owns its build and
 manifest. Each suite owns its tests and fixtures. A shared fixture exposes
 only its test interface to authorized outer consumers. KVM uses Lib lifetime
 fault injection and the Broker display fixture. The registration and

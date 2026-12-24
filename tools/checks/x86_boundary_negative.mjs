@@ -64,7 +64,7 @@ const char *s = "\"/* // #include <compat/device.h>";
     check();
     for (const field of ['lib_bool full_screen', 'lib_bool keep_mouse_capture_on_unfocus',
         'kvm_session_selection display', 'kvm_window_content_policy content_policy'])
-        reject('src/x86-ibmpc/product/probe.h', 'struct ui { ' + field + '; };', /embed kvm_session_options/);
+        reject('src/ibmpc-product/probe.h', 'struct ui { ' + field + '; };', /embed kvm_session_options/);
     reject('src/emulator/session/probe.c', 'emulator_session_bind_presentation(s, ui);', /Session must construct/);
     reject('src/app-softpc/product/probe.c', 'void *p = &lib_console_write_text_frame;', /uncontrolled frame writer/);
     reject('test/integration/probe.c', 'kvm_frame_exchange_publish(e);', /uncontrolled frame writer/);

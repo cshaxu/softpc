@@ -2,7 +2,7 @@
 #include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
-#include "x86-ibmpc/product/entry_interface.h"
+#include "ibmpc-product/entry_interface.h"
 #include "product/extensions_interface.h"
 #include "machine/driver_interface.h"
 
@@ -891,7 +891,7 @@ static void check_failed_session(emulator_session_command_provider provider)
 }
 
 static void check_inactive_commands(emulator_session_command_provider provider,
-    x86_ibmpc_product_context *commands, emulator_machine *machine)
+    ibmpc_product_context *commands, emulator_machine *machine)
 {
     emulator_session_command_result result = {0};
     const emulator_session_machine_state inactive[] = {
@@ -955,8 +955,8 @@ int main(void)
     emulator_machine_driver driver = { 0 };
     kvm_publisher publisher;
     emulator_machine *machine = NULL;
-    x86_ibmpc_product_context commands = { 0 };
-    x86_ibmpc_product_extensions extensions = { 0 };
+    ibmpc_product_context commands = { 0 };
+    ibmpc_product_extensions extensions = { 0 };
     emulator_session_command_provider provider = { 0 };
     emulator_session_command_result result = { 0 };
     emulator_machine_debug_lease lease;
@@ -980,7 +980,7 @@ int main(void)
     emulator_machine_set_state_sink(machine, note_state, &events);
     assert(softpc_product_configure_extensions(LIB_NULL,
         &extensions) == LIB_STATUS_OK);
-    assert(x86_ibmpc_product_initialize(&commands, machine,
+    assert(ibmpc_product_initialize(&commands, machine,
         &extensions,
         &provider) == LIB_STATUS_OK);
     check_inactive_commands(provider, &commands, machine);
@@ -1160,7 +1160,7 @@ int main(void)
     wait_for(events.stopped);
     provider.note_runtime(provider.context, EMULATOR_SESSION_MACHINE_RUNNING,
         EMULATOR_SESSION_MACHINE_STOPPED, &result);
-    x86_ibmpc_product_dispose(&commands);
+    ibmpc_product_dispose(&commands);
     emulator_machine_destroy(machine);
     kvm_publisher_dispose(&publisher);
     vm_driver_destroy(adapter);

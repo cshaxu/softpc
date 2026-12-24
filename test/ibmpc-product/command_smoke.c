@@ -2,7 +2,7 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 #include "kvm/types/event_interface.h"
-#include "x86-ibmpc/product/entry_interface.h"
+#include "ibmpc-product/entry_interface.h"
 
 static lib_u32 extension_submissions;
 static lib_u32 snapshot_submissions;
@@ -114,23 +114,23 @@ static lib_bool fixture_snapshot(void *context, emulator_machine *machine,
     return LIB_TRUE;
 }
 
-static lib_i32 check_optional_extensions(const x86_ibmpc_product_extensions *extensions)
+static lib_i32 check_optional_extensions(const ibmpc_product_extensions *extensions)
 {
-    x86_ibmpc_product_context unsupported = {0};
+    ibmpc_product_context unsupported = {0};
     emulator_session_command_provider provider = {0};
     emulator_session_command_result result = {0};
-    x86_ibmpc_product_extensions conflicting = *extensions;
+    ibmpc_product_extensions conflicting = *extensions;
 
     conflicting.submit_hotkey = LIB_NULL;
-    if (x86_ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
+    if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_INVALID_ARGUMENT || provider.context != LIB_NULL)
         return 34;
     conflicting.hotkeys = &extensions->hotkeys[1];
     conflicting.hotkey_count = 1u;
-    if (x86_ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
+    if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_OK) return 35;
-    x86_ibmpc_product_dispose(&unsupported);
-    if (x86_ibmpc_product_initialize(&unsupported,
+    ibmpc_product_dispose(&unsupported);
+    if (ibmpc_product_initialize(&unsupported,
             (emulator_machine *)&unsupported,
             LIB_NULL, &provider) != LIB_STATUS_OK) return 14;
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
@@ -140,35 +140,35 @@ static lib_i32 check_optional_extensions(const x86_ibmpc_product_extensions *ext
     provider.open(provider.context, &result);
     if (lib_text_find_substring(result.text, "Ctrl+Alt+W") != LIB_NULL ||
         lib_text_find_substring(result.text, "Ctrl+Alt+O") != LIB_NULL) return 19;
-    x86_ibmpc_product_dispose(&unsupported);
+    ibmpc_product_dispose(&unsupported);
     return 0;
 }
 
-static lib_i32 check_registration(x86_ibmpc_product_extensions conflicting)
+static lib_i32 check_registration(ibmpc_product_extensions conflicting)
 {
-    x86_ibmpc_product_context unsupported = {0};
+    ibmpc_product_context unsupported = {0};
     emulator_session_command_provider provider = {0};
-    x86_ibmpc_product_hotkey conflict = conflicting.hotkeys[0];
+    ibmpc_product_hotkey conflict = conflicting.hotkeys[0];
 
     conflicting.hotkeys = &conflict;
     conflicting.hotkey_count = 1u;
     conflict.registration.key = 'D';
-    if (x86_ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
+    if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_INVALID_STATE) return 21;
     conflict.registration = (kvm_hotkey_registration){
         'W', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE};
-    if (x86_ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
+    if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_INVALID_STATE) return 22;
     lib_memory_set(conflict.registration.identifier, 'X', sizeof(conflict.registration.identifier));
-    if (x86_ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
+    if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_INVALID_ARGUMENT) return 31;
     conflict.registration.identifier[0] = 0;
-    if (x86_ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
+    if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
             &conflicting, &provider) != LIB_STATUS_INVALID_ARGUMENT) return 32;
     return 0;
 }
 
-static lib_i32 check_delivery(x86_ibmpc_product_context *command, emulator_session_command_provider provider)
+static lib_i32 check_delivery(ibmpc_product_context *command, emulator_session_command_provider provider)
 {
     kvm_hotkey_matcher matcher;
 
@@ -184,7 +184,7 @@ static lib_i32 check_delivery(x86_ibmpc_product_context *command, emulator_sessi
     return 0;
 }
 
-static lib_i32 check_help(x86_ibmpc_product_context *command, emulator_session_command_provider provider)
+static lib_i32 check_help(ibmpc_product_context *command, emulator_session_command_provider provider)
 {
     emulator_session_command_result result = {0};
 
@@ -211,7 +211,7 @@ static lib_i32 check_help(x86_ibmpc_product_context *command, emulator_session_c
     return 0;
 }
 
-static lib_i32 check_commands(x86_ibmpc_product_context *command, emulator_session_command_provider provider)
+static lib_i32 check_commands(ibmpc_product_context *command, emulator_session_command_provider provider)
 {
     emulator_session_command_result result = {0};
 
@@ -275,14 +275,14 @@ lib_i32 main(void)
     static const emulator_product_help_row help_rows[] = {
         {"info", "fixture information"},
         {"floppy eject", "fixture media command"}};
-    static const x86_ibmpc_product_hotkey hotkeys[] = {
+    static const ibmpc_product_hotkey hotkeys[] = {
         {{"Ctrl+Alt+W", "fixture action"},
             {'W', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "fixture-action", LIB_FALSE}},
         {.help = {"Ctrl+Alt+O", "fixture App input"}}
     };
-    x86_ibmpc_product_context command = {0};
+    ibmpc_product_context command = {0};
     emulator_session_command_provider provider = {0};
-    const x86_ibmpc_product_extensions extensions = {
+    const ibmpc_product_extensions extensions = {
         .context = &command,
         .submit = fixture_extension,
         .submit_snapshot = fixture_snapshot,
@@ -295,12 +295,12 @@ lib_i32 main(void)
 
     if (!status) status = check_registration(extensions);
     if (status) return status;
-    if (x86_ibmpc_product_initialize(&command, (emulator_machine *)&command,
+    if (ibmpc_product_initialize(&command, (emulator_machine *)&command,
             &extensions, &provider) != LIB_STATUS_OK) return 16;
     status = check_delivery(&command, provider);
     if (!status) status = check_help(&command, provider);
     if (!status) status = check_commands(&command, provider);
-    x86_ibmpc_product_dispose(&command);
+    ibmpc_product_dispose(&command);
     if (!status) lib_c_printf("X86 Product command policy: OK\n");
     return status;
 }

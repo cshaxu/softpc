@@ -25,7 +25,7 @@ src/
     machine/     generic executor, lifecycle/input queues and capture requests
   x86-debug/{xasm32,product}/
     shared x86 assembly and debugger
-  x86-ibmpc/product/
+  ibmpc-product/
     shared PC command/hotkey policy and session composition
   kvm/{types,base,console,window,session}/
     frontend values, shared mechanics, two leaves and presentation lifetime
@@ -39,7 +39,7 @@ Directories appear only in their admitted migration task.
 Emulator never contains win32/linux directories or platform-selected source.
 Its independent source verification lives with the Emulator corpus; unit tests
 live in test/emulator, never src/emulator/test. Lib tests and their fixtures live
-in test/lib. KVM, x86-debug and x86-ibmpc have matching src/test
+in test/lib. KVM, x86-debug and ibmpc-product have matching src/test
 directories, an independent CMake entry, boundary checks and manifest.
 All ten source/test packages select C11 with extensions disabled, in
 both standalone and embedded builds. GNU/Clang shared builds use
@@ -78,7 +78,7 @@ Do not also count expanded files. `app-softpc/compat` owns original host
 callbacks and larger functional adaptations. `app-softpc/machine` owns the injected SoftPC
 driver, guest-input/frame conversion, debug adaptation and diagnostic trace.
 `app-softpc/product` owns SoftPC configuration, private machine composition,
-resources and the snapshot/media extension. Shared `x86-ibmpc/product` owns the
+resources and the snapshot/media extension. Shared `ibmpc-product` owns the
 X86 CLI/hotkey policy and delegates composition to `emulator/product`; it receives an already
 composed machine/driver lifetime and two UI choices, never a SoftPC config.
 Emulator Product owns entity assembly, event wiring, the blocking session run
@@ -101,7 +101,7 @@ mapping, lifecycle, or hotkey meaning.
 ## Test Ownership
 
 X86 tests are classified by ownership: test/app-softpc/product covers configuration
-and App-specific extensions; test/x86-ibmpc/product covers shared commands, keys and
+and App-specific extensions; test/ibmpc-product covers shared commands, keys and
 composition; test/app-softpc/{machine,compat,softpc.new} covers concrete
 machine, compatibility host and recovered-mirror units; test/integration/app-softpc covers composed worker, command, snapshot,
 frame and package flows. CTest names retain their owner path; labels identify
@@ -110,7 +110,7 @@ isolated. X86 fixtures and
 checks live beside their owner: test/integration/app-softpc/machine_fixture.c/h is the
 single product driver/Emulator assembly fixture, snapshot orchestration is in
 test/integration/app-softpc, and x86 static gates are in tools/checks. Test execution is summarized in test/README.md.
-The reusable test/lib, test/kvm, test/emulator, test/x86-debug and test/x86-ibmpc
+The reusable test/lib, test/kvm, test/emulator, test/x86-debug and test/ibmpc-product
 packages are not destinations for App-owned fixtures.
 
 All unit directories mirror their source subcomponent owners; App has no extra
@@ -190,7 +190,7 @@ for tool versions, build logs, exit status and applicable test plans and results
 For bounded changes Codex passes `--from OWNER` with the innermost
 changed owner in [build order](../../tools/layers.txt). Use, for example,
 `Build.cmd --from app-softpc --no-pause`, `test.cmd small --from emulator`
-or `delivery.cmd full --from x86-ibmpc`. This selects that layer and all
+or `delivery.cmd full --from ibmpc-product`. This selects that layer and all
 outer layers within the requested tier. Checks remain global. Excluded
 tests do not count as passes. A changed inner tree or pending provider
 build stops the command. Prepare missing providers explicitly before retry.

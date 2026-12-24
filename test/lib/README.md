@@ -62,7 +62,7 @@ every terminal host or interactive product scenario.
 
 ## Complete shared suite
 
-Copy only `lib`, `kvm`, `emulator`, `x86-debug` and `x86-ibmpc` under both
+Copy only `lib`, `kvm`, `emulator`, `x86-debug` and `ibmpc-product` under both
 `src/` and `test/`. Run from the new repository root with a desktop and
 native audio available for the integration cases.
 

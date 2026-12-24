@@ -1,7 +1,7 @@
 #include "config.h"
 #include "extensions_interface.h"
 #include "composed_machine_interface.h"
-#include "x86-ibmpc/product/entry_interface.h"
+#include "ibmpc-product/entry_interface.h"
 
 #include <stdio.h>
 
@@ -14,7 +14,7 @@ int main(int argc, char **argv)
         .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY
     };
-    x86_ibmpc_product_definition definition = {
+    ibmpc_product_definition definition = {
         .name = product_name,
         .banner = product_name,
         .build_timestamp = __DATE__ " " __TIME__,
@@ -44,5 +44,5 @@ int main(int argc, char **argv)
         fprintf(stderr, "softpcvm: cannot compose machine\n");
         return 1;
     }
-    return x86_ibmpc_product_run(&definition);
+    return ibmpc_product_run(&definition);
 }

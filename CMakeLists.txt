@@ -61,12 +61,12 @@ enable_testing()
 
 add_subdirectory(src/emulator)
 add_subdirectory(src/x86-debug)
-add_subdirectory(src/x86-ibmpc)
+add_subdirectory(src/ibmpc-product)
 add_subdirectory(test/lib)
 add_subdirectory(test/kvm)
 add_subdirectory(test/emulator)
 add_subdirectory(test/x86-debug)
-add_subdirectory(test/x86-ibmpc)
+add_subdirectory(test/ibmpc-product)
 target_link_libraries(softpc-machine PRIVATE storage base audio-pcm audio-midi)
 
 # CCPU calls the driver's debug observers, so include the VM objects directly
@@ -291,7 +291,7 @@ add_library(softpc-entry OBJECT src/app-softpc/product/main.c)
 set_target_properties(softpc-entry PROPERTIES C_COMPILER_LAUNCHER "")
 set_source_files_properties(src/app-softpc/product/main.c PROPERTIES OBJECT_DEPENDS "${product_stamp}")
 add_dependencies(softpc-entry softpc-build-stamp)
-target_link_libraries(softpc-entry PRIVATE softpc-vm x86-ibmpc-product types storage)
+target_link_libraries(softpc-entry PRIVATE softpc-vm ibmpc-product types storage)
 
 add_library(softpc-config OBJECT src/app-softpc/product/config.c)
 target_include_directories(softpc-config PRIVATE src)
@@ -304,7 +304,7 @@ add_executable(softpcvm
     src/app-softpc/product/extensions.c
     $<TARGET_OBJECTS:softpc-firmware>)
 target_link_libraries(softpcvm PRIVATE softpc-vm)
-target_link_libraries(softpcvm PRIVATE x86-ibmpc-product types storage)
+target_link_libraries(softpcvm PRIVATE ibmpc-product types storage)
 
 # Build and test a candidate before the publication tool touches the distribution.
 set(SOFTPC_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/package")
@@ -612,7 +612,7 @@ set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERT
     LABELS "integration" PROCESSORS 2 COST 100)
 add_executable(softpc-command-provider-smoke test/integration/app-softpc/command_provider_smoke.c
     src/app-softpc/product/extensions.c)
-target_link_libraries(softpc-command-provider-smoke PRIVATE softpc-vm x86-ibmpc-product)
+target_link_libraries(softpc-command-provider-smoke PRIVATE softpc-vm ibmpc-product)
 add_test(NAME "integration/app-softpc/command_provider_smoke" COMMAND softpc-command-provider-smoke)
 set_tests_properties("integration/app-softpc/command_provider_smoke" PROPERTIES LABELS "integration" TIMEOUT 45)
 add_executable(softpc-x87-layout-smoke test/app-softpc/softpc.new/host/inc/x87_layout_smoke.c)

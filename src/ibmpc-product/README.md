@@ -1,11 +1,11 @@
-# X86 IBM PC Product
+# IBM PC Product
 
-Standalone CMake projects are `shared-x86-ibmpc` (source) and `shared-test-x86-ibmpc` (tests).
+Standalone CMake projects are `shared-ibmpc-product` (source) and `shared-test-ibmpc-product` (tests).
 
 Entry assembles two peer policies. Command owns Monitor extensions and debugger
 routing. Hotkey owns PC chords, help and guest key sequences. Link
-`x86-ibmpc-product` for the composed product. Independent consumers can link
-`x86-ibmpc-product-hotkey` and include `x86-ibmpc/product/hotkey_interface.h`
+`ibmpc-product` for the composed product. Independent consumers can link
+`ibmpc-product-hotkey` and include `ibmpc-product/hotkey_interface.h`
 without linking Entry, Command or x86-debug.
 
 Emulator Product remains the sole neutral

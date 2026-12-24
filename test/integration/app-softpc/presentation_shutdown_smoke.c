@@ -2,7 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "emulator/session/presentation_interface.h"
-#include "x86-ibmpc/product/entry_interface.h"
+#include "ibmpc-product/entry_interface.h"
 #include "product/config_interface.h"
 #include "product/composed_machine_interface.h"
 
@@ -146,7 +146,7 @@ int main(void)
 {
     const char *path = "presentation-shutdown.img";
     app_startup_config config = {0};
-    x86_ibmpc_product_definition definition = {0};
+    ibmpc_product_definition definition = {0};
 
     softpc_test_blank_image(path, 512L);
     lib_text_copy(config.floppy_path, path);
@@ -161,7 +161,7 @@ int main(void)
         assert(softpc_product_compose_machine(&config, &definition.machine) ==
             LIB_STATUS_OK);
         assert(!definition.machine.map_state && !definition.machine.state_context);
-        assert(x86_ibmpc_product_run(&definition) == (scenario == NORMAL_EXIT ? 0 : 1));
+        assert(ibmpc_product_run(&definition) == (scenario == NORMAL_EXIT ? 0 : 1));
         assert(destroyed == 1u && generations != 0u && states != 0u &&
             reported == (scenario == CONSOLE_ERROR || scenario == DELIVERY_ERROR));
     }
