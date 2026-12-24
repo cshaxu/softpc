@@ -21,6 +21,8 @@ M9 T106 S80 delivered e9b6fc80. The Windows x86 package supports SPC386 and SPC4
 
 ## Recent Governance
 
+- [Td S37](../history/M9-Td-S37-ledger.md) completed.
+
 - [Td S36](../history/M9-Td-S36-construction-contracts.md) completed at 6e36e368.
 
 - [Td S35](../history/M9-Td-S35-kvm-tier.md) completed at 7d462d8b.
@@ -33,5 +35,3 @@ M9 T106 S80 delivered e9b6fc80. The Windows x86 package supports SPC386 and SPC4
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
-
-- [Td S29](../history/M9-Td-S29-documentation.md) accepted and closed.
