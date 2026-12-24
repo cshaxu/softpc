@@ -596,15 +596,23 @@ static int verify_package_monitor_restart(PROCESS_INFORMATION *process,
     lib_u64 deadline;
     int stage = 0;
 
+    DWORD attach_error = ERROR_SUCCESS;
     (void)FreeConsole();
     deadline = softpc_test_clock_milliseconds() + 5000u;
     do {
-        if (AttachConsole(process->dwProcessId)) break;
+        if (AttachConsole(process->dwProcessId)) { attach_error = ERROR_SUCCESS; break; }
+        attach_error = GetLastError();
         if (WaitForSingleObject(process->hProcess, 0u) == WAIT_OBJECT_0)
             break;
         softpc_test_sleep_milliseconds(20u);
     } while (softpc_test_clock_milliseconds() < deadline);
-    if (GetConsoleCP() == 0u) { stage = 1; goto done; }
+    if (GetConsoleCP() == 0u) {
+        *out_error = GetLastError();
+        fprintf(stderr, "console attach pid=%lu error=%lu wait=%lu\n", process->dwProcessId,
+            attach_error, WaitForSingleObject(process->hProcess, 0u));
+        stage = 1;
+        goto done;
+    }
     /* Hide only our Console, not the child's first KVM ShowWindow call. */
     ShowWindow(GetConsoleWindow(), SW_HIDE);
     input = CreateFileA("CONIN$", GENERIC_READ | GENERIC_WRITE,
@@ -624,7 +632,7 @@ static int verify_package_monitor_restart(PROCESS_INFORMATION *process,
 done:
     *out_stage = stage;
     if (stage) {
-        *out_error = GetLastError();
+        if (stage != 1) *out_error = GetLastError();
         (void)package_buffer_contains(output, "");
     }
     if (input != INVALID_HANDLE_VALUE) CloseHandle(input);

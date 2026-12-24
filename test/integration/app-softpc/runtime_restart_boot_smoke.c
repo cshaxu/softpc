@@ -196,7 +196,10 @@ static int send_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan, int do
     event.data.key.key = key;
     event.data.key.scan_code = scan;
     event.data.key.pressed = down != 0;
-    return emulator_machine_enqueue_input(runtime, &event) == LIB_STATUS_OK;
+    lib_status status = emulator_machine_enqueue_input(runtime, &event);
+    if (status != LIB_STATUS_OK)
+        fprintf(stderr, "input scan=%02x down=%d status=%d\n", scan, down, status);
+    return status == LIB_STATUS_OK;
 }
 
 static int tap_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
@@ -240,6 +243,8 @@ static int wait_for_mode(softpc_machine_fixture *fixture, kvm_types_window_frame
             return 1;
         softpc_test_sleep_milliseconds(10u);
     } while (softpc_test_clock_milliseconds() < deadline);
+    fprintf(stderr, "waiting for graphics=%d row=%u after=%u latest=%u state=%d\n",
+        graphics, prompt_row, after, frame->frame.sequence, emulator_machine_state_get(fixture->machine));
     if (!graphics && frame->frame.text != LIB_NULL)
         fprintf(stderr, "fullscreen palette: gray=%06x white=%06x\n",
             frame->frame.text->text_palette[7],
@@ -287,6 +292,7 @@ static int prompt_roundtrip(softpc_machine_fixture *fixture, int windowed)
     kvm_types_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
     int succeeded = 0;
     unsigned stage = 0u;
+    const char *operation = "launch";
     if (frame == NULL) return 0;
     /* Program Manager File/Run, through the ordinary machine input queue. */
     if (!alt_key(runtime, 'F', 0x21) || !tap_key(runtime, 'R', 0x13)) goto done;
@@ -294,23 +300,30 @@ static int prompt_roundtrip(softpc_machine_fixture *fixture, int windowed)
     if (!softpc_test_copy_current_frame(fixture, frame) ||
         !type_command(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF")) goto done;
     stage = 1u;
+    operation = "initial prompt";
     if (!wait_for_mode(fixture, frame, windowed, 13u)) goto done;
     for (unsigned i = 0; i < 6u; ++i) {
         stage = 2u + i;
+        operation = "copy frame";
         if (!softpc_test_copy_current_frame(fixture, frame)) goto done;
-        if (!alt_key(runtime, LIB_KEY_ENTER, 0x1c) ||
-            !wait_for_mode(fixture, frame, windowed ^ ((i & 1u) == 0u), i ? 1u : 13u)) goto done;
+        operation = "Alt+Enter";
+        if (!alt_key(runtime, LIB_KEY_ENTER, 0x1c)) goto done;
+        operation = "mode/prompt";
+        if (!wait_for_mode(fixture, frame, windowed ^ ((i & 1u) == 0u), i ? 1u : 13u)) goto done;
+        operation = "CLS";
         if (!type_command(runtime, "CLS")) goto done;
     }
+    operation = "exit";
     if (!softpc_test_copy_current_frame(fixture, frame) ||
         !type_command(runtime, "EXIT")) goto done;
     stage = 8u;
+    operation = "desktop";
     if (!wait_for_mode(fixture, frame, 1, 0u)) goto done;
     if (!wait_for_caption(fixture, &program_manager)) goto done;
     succeeded = 1;
 done:
     if (!succeeded) {
-        fprintf(stderr, "prompt roundtrip windowed=%d stage=%u\n", windowed, stage);
+        fprintf(stderr, "prompt roundtrip windowed=%d stage=%u operation=%s\n", windowed, stage, operation);
         report_last_frame(fixture);
     }
     kvm_base_window_frame_release(frame); lib_release(frame);

@@ -5,9 +5,9 @@
 #include "compat/ccpu/lifecycle_interface.h"
 #include "compat/ccpu/abi_interface.h"
 #include "../fixture_cleanup_interface.h"
+#include "../fixture_floppy_interface.h"
 
 #include <assert.h>
-#include <stdio.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -38,8 +38,6 @@ static DWORD WINAPI softpc_lifecycle_run(void *opaque)
 int main(void)
 {
     const char *path = "softpc-lifecycle-smoke.img";
-    unsigned char sector[512] = { 0 };
-    FILE *file;
     HANDLE worker;
     softpc_machine_options options = { path, NULL };
     softpc_machine *machine = NULL;
@@ -50,14 +48,7 @@ int main(void)
     options.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
 
     /* jmp $: execution must leave only through the outer lifecycle request. */
-    sector[0] = 0xebu;
-    sector[1] = 0xfeu;
-    sector[510] = 0x55u;
-    sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_idle_sector(path);
 
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);

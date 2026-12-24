@@ -2,6 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "machine/machine.h"
 #include "../fixture_cleanup_interface.h"
+#include "../fixture_floppy_interface.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -199,14 +200,9 @@ int main(void)
     };
     softpc_machine_options options = { path, NULL };
     softpc_machine *machine = NULL;
-    FILE *file;
 
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);

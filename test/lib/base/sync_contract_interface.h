@@ -21,4 +21,16 @@ static void check_sync_contract(lib_base_sync_task *task, lib_base_sync_event *f
     lib_test_assert(lib_base_sync_event_wait(LIB_NULL, 0) == LIB_BASE_SYNC_WAIT_INVALID_ARGUMENT);
 }
 
+static void check_cancel_priority(lib_base_sync_task *task, lib_base_sync_event **events)
+{
+    lib_u32 index = 0;
+    lib_test_assert(lib_base_sync_event_signal(events[0]) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_request_cancel(task) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_wait_any(events, 2, task, 0, &index) == LIB_BASE_SYNC_WAIT_CANCELLED);
+    lib_test_assert(index == LIB_UINT32_MAX);
+    lib_test_assert(lib_base_sync_event_wait(events[0], 0) == LIB_BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_wait(events[0], 0) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
+    lib_test_assert(lib_base_sync_task_cancelled(task));
+}
+
 #endif

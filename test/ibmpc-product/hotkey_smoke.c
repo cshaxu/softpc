@@ -1,7 +1,7 @@
 #include "ibmpc-product/hotkey_interface.h"
 
 static kvm_types_input_event events[6];
-static lib_size event_count;
+static lib_size attempts, event_count;
 static lib_size event_limit = 6u;
 static lib_status rejection = LIB_STATUS_LIMIT_EXCEEDED;
 
@@ -9,6 +9,7 @@ lib_status emulator_machine_enqueue_input(emulator_machine *machine,
     const kvm_types_input_event *event)
 {
     (void)machine;
+    ++attempts;
     if (event_count >= event_limit) return rejection;
     events[event_count++] = *event;
     return LIB_STATUS_OK;
@@ -21,41 +22,24 @@ typedef struct {
     lib_u32 flags;
 } expected_key;
 
-static lib_bool chord(const char *identifier, const expected_key *keys, lib_size count)
+static lib_bool chord(const char *identifier, const expected_key *keys,
+    lib_size limit, lib_status status, lib_size expected_attempts)
 {
-    emulator_session_command_result result;
-    event_count = 0u;
-    event_limit = sizeof(events) / sizeof(events[0]);
-    if (!ibmpc_product_hotkey_handle((emulator_machine *)&events,
-            EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)identifier, &result) ||
-        event_count != count) return LIB_FALSE;
-    for (lib_size i = 0; i < count; ++i) {
+    emulator_session_command_result result = {0};
+    attempts = event_count = 0u;
+    event_limit = limit;
+    rejection = status;
+    lib_bool handled = ibmpc_product_hotkey_handle((emulator_machine *)&events,
+        EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)identifier, &result);
+    if (handled != (status != LIB_STATUS_LIMIT_EXCEEDED) ||
+        attempts != expected_attempts || event_count != limit) return LIB_FALSE;
+    for (lib_size i = 0; i < limit; ++i) {
         const kvm_types_input_event *event = &events[i];
         if (event->origin.source != KVM_TYPES_INPUT_SYNTHETIC || event->origin.identity ||
             event->type != KVM_TYPES_EVENT_KEY || event->data.key.key != keys[i].key ||
             event->data.key.scan_code != keys[i].scan || event->data.key.flags != keys[i].flags ||
             event->data.key.pressed != keys[i].pressed) return LIB_FALSE;
     }
-    return LIB_TRUE;
-}
-
-static lib_bool chord_rejects_each_prefix(const char *identifier,
-    lib_size event_total)
-{
-    emulator_session_command_result result;
-    lib_size limit;
-
-    for (limit = 0u; limit < event_total; ++limit) {
-        event_count = 0u;
-        event_limit = limit;
-        result = (emulator_session_command_result){0};
-        if (ibmpc_product_hotkey_handle((emulator_machine *)&events,
-                EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)identifier,
-                &result) || event_count != limit) {
-            return LIB_FALSE;
-        }
-    }
-    event_limit = sizeof(events) / sizeof(events[0]);
     return LIB_TRUE;
 }
 
@@ -80,20 +64,19 @@ lib_i32 main(void)
     };
     emulator_session_command_result result;
     for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        if (!chord(cases[i].identifier, cases[i].sequence, 6u)) return 1;
-        if (!chord_rejects_each_prefix(cases[i].identifier, 6u)) return 2;
+        const char *id = cases[i].identifier;
+        const expected_key *keys = cases[i].sequence;
+        if (!chord(id, keys, 6u, LIB_STATUS_OK, 6u)) return 1;
+        for (lib_size limit = 0; limit < 6u; ++limit) {
+            if (!chord(id, keys, limit, LIB_STATUS_LIMIT_EXCEEDED, limit + 1u)) return 2;
+            if (!chord(id, keys, limit, LIB_STATUS_INVALID_STATE, 6u)) return 6;
+        }
     }
-    rejection = LIB_STATUS_INVALID_STATE;
-    for (event_limit = 0u; event_limit < 6u; ++event_limit) {
-        event_count = 0u;
-        if (!ibmpc_product_hotkey_handle((emulator_machine *)&events,
-                EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)"send-ctrl-alt-del",
-                &result) || event_count != event_limit) return 6;
-    }
+    attempts = 0u;
     if (!ibmpc_product_hotkey_handle(LIB_NULL, EMULATOR_SESSION_MACHINE_RUNNING,
             (const lib_u8 *)"release-window-mouse", &result) ||
-        result.request != EMULATOR_SESSION_REQUEST_NONE || event_count != 5u) return 5;
+        result.request != EMULATOR_SESSION_REQUEST_NONE || attempts != 0u) return 5;
     if (!ibmpc_product_hotkey_handle(LIB_NULL, EMULATOR_SESSION_MACHINE_PAUSED,
-            (const lib_u8 *)"send-alt-tab", &result) || event_count != 5u) return 7;
+            (const lib_u8 *)"send-alt-tab", &result) || attempts != 0u) return 7;
     return 0;
 }

@@ -9,7 +9,9 @@
 
 static lib_win32_handle entered, finish_read, delivered;
 static lib_u32 lines, flushes, fragments;
-static lib_bool fail_flush, fail_wake, split_line;
+static lib_bool fail_flush, split_line;
+enum { STOP_FAILED = 1, WAKE_FAILED, WAKE_SHORT, JOIN_FAILED };
+static lib_u32 injected;
 static lib_win32_bool LIB_WIN32_WINAPI read_line(lib_win32_handle h, lib_win32_lpvoid bytes, lib_win32_dword capacity, lib_win32_lpdword count, lib_win32_lpvoid p)
 {
     (void)h; (void)p;
@@ -30,8 +32,40 @@ static lib_win32_bool LIB_WIN32_WINAPI wake_read(lib_win32_handle h, const lib_w
     (void)h;
     lib_test_assert(n == 1u && r->EventType == LIB_WIN32_KEY_EVENT);
     lib_test_assert(r->Event.KeyEvent.bKeyDown && r->Event.KeyEvent.uChar.AsciiChar == '\r');
-    *written = fail_wake ? 0u : n;
-    return fail_wake ? LIB_WIN32_FALSE : lib_win32_set_event(finish_read);
+    /* Isolate the return value from the count, which is invalid on failure. */
+    *written = n;
+    if (lifetime_fault == WAKE_FAILED) {
+        injected = WAKE_FAILED;
+        return LIB_WIN32_FALSE;
+    }
+    if (lifetime_fault == WAKE_SHORT) {
+        injected = WAKE_SHORT;
+        *written = 0;
+        return LIB_WIN32_TRUE;
+    }
+    /* Hold the worker in read_line until the failed join terminates the child. */
+    return lifetime_fault == JOIN_FAILED || lib_win32_set_event(finish_read);
+}
+static lib_win32_bool LIB_WIN32_WINAPI signal_stop(lib_win32_handle event)
+{
+    if (lifetime_fault != STOP_FAILED) return lib_win32_set_event(event);
+    injected = STOP_FAILED;
+    return LIB_WIN32_FALSE;
+}
+static lib_win32_dword LIB_WIN32_WINAPI wait_reader(lib_win32_handle handle, lib_win32_dword timeout)
+{
+    if (timeout && lifetime_fault) {
+        /* Failed stop or wake must poll, never block. */
+        lib_test_assert(lifetime_fault == JOIN_FAILED && timeout != LIB_WIN32_INFINITE);
+        injected = JOIN_FAILED;
+        return LIB_WIN32_WAIT_FAILED;
+    }
+    return lib_win32_wait_for_single_object(handle, timeout);
+}
+static void reader_exit(lib_i32 status)
+{
+    lib_test_assert(injected && injected == lifetime_fault);
+    fatal_exit(status);
 }
 static lib_win32_bool LIB_WIN32_WINAPI flush(lib_win32_handle h)
 {
@@ -50,6 +84,12 @@ static lib_win32_dword LIB_WIN32_WINAPI exited_reader(void *context)
 #define lib_win32_flush_console_input_buffer flush
 #undef lib_win32_set_console_mode
 #define lib_win32_set_console_mode set_mode
+#undef lib_win32_set_event
+#define lib_win32_set_event signal_stop
+#undef lib_win32_wait_for_single_object
+#define lib_win32_wait_for_single_object wait_reader
+#undef lib_process_exit_immediate
+#define lib_process_exit_immediate reader_exit
 #include "lib/console/win32/reader.c"
 #include "lib/console/win32/console.c"
 
@@ -65,9 +105,7 @@ int main(int argc, char **argv)
 {
     lib_console_backend b = {0};
     lib_bool completed;
-    (void)argv;
-    lifetime_fault = argc > 1;
-    if (lifetime_fault) lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
+    if (argc > 1) lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
     entered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     finish_read = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     delivered = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
@@ -99,9 +137,9 @@ int main(int argc, char **argv)
     lib_test_assert(lib_console_backend_cancel_cooked_line(&b, &completed) == 0 && completed);
     /* An unquiesced reader cannot return to an owner releasing its context. */
     lib_win32_reset_event(entered); lib_win32_reset_event(finish_read);
-    fail_wake = lifetime_fault != 0;
     lib_test_assert(lib_console_backend_request_cooked_line(&b) == 0);
     lib_test_assert(lib_win32_wait_for_single_object(entered, 5000) == LIB_WIN32_WAIT_OBJECT_0);
+    if (argc > 1) lifetime_fault = (lib_u32)(argv[1][0] - '0');
     lib_test_assert(lib_console_backend_cancel_cooked_line(&b, &completed) == LIB_STATUS_OK);
     lib_test_assert(!b.reader && lines == 1 && flushes == 3);
     /* A completed reader's I/O failure must not strand its thread handle. */

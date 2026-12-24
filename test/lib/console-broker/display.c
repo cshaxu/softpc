@@ -1,3 +1,4 @@
+#include "lib/types/file_interface.h"
 #include "lib/types/test_interface.h"
 #include "display_interface.h"
 #include "../console/display_interface.h"
@@ -41,7 +42,11 @@ static void check_frame_extent(lib_i16 columns, lib_i16 rows, lib_i32 scrolled)
         lib_test_assert(lib_console_write_text_frame(raw, &frame) == 0);
         lib_test_assert(lib_console_write_text_frame(raw, &frame) == 0);
         test_display_check_frame(broker->backend, &frame);
-        lib_test_assert(lib_console_broker_replace(broker, raw, cooked, LIB_CONSOLE_COOKED_LINES) == 0);
+        status = lib_console_broker_replace(broker, raw, cooked, LIB_CONSOLE_COOKED_LINES);
+        if (status != LIB_STATUS_OK)
+            lib_c_fprintf(lib_c_stderr, "raw to cooked %dx%d scrolled=%d round=%d status=%d\n",
+                columns, rows, scrolled, round, status);
+        lib_test_assert(status == LIB_STATUS_OK);
         test_display_expect(DISPLAY_BEFORE);
         test_display_check_extent(broker->backend, columns, rows, round);
     }

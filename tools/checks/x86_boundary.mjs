@@ -88,6 +88,8 @@ function checkNames(file, text, fail) {
         if (lower !== prefix && !lower.startsWith(prefix + '_'))
             fail(name + ' requires owner ' + prefix);
     }
+    for (const [, name] of text.matchAll(/^\s*(?:struct|enum|union)\s+(\w+)\s*\{/gm))
+        requireOwner(name, abi);
     const declarations = /^(?!typedef\b)(static\s+)?(?:inline\s+)?(?:const\s+)?\w+[\t *]+(?:LIB_WIN32_(?:WINAPI|CALLBACK)\s+)?(\w+)\s*\(/gm;
     for (const [, local, name] of text.matchAll(declarations))
         requireOwner(name, local ? path : abi);

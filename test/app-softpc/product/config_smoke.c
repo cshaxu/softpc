@@ -105,6 +105,10 @@ int main(void)
     assert(app_load_startup_config(path, &config));
     assert(app_startup_compose_ui(&config, &ui) == LIB_STATUS_OK);
     assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.full_screen && ui.console_control);
+    input = "initial_full_screen=1\nconsole_control=0\n";
+    assert(app_load_startup_config(path, &config));
+    assert(app_startup_compose_ui(&config, &ui) == LIB_STATUS_OK);
+    assert(ui.kvm.display == KVM_TYPES_SESSION_WINDOW && ui.kvm.full_screen && !ui.console_control);
     input = "initial_full_screen=10";
     assert(!app_load_startup_config(path, &config));
     input = "initial_full_screen=2";

@@ -33,14 +33,14 @@ void lib_base_sync_mutex_lock(lib_base_sync_mutex *mutex)
 void lib_base_sync_mutex_unlock(lib_base_sync_mutex *mutex)
 { lib_win32_leave_critical_section(&mutex->gate); }
 
-struct base_sync_win32_task {
+struct lib_base_win32_sync_task {
     lib_base_sync_task task;
     lib_win32_handle thread;
 };
 
 static lib_win32_dword LIB_WIN32_WINAPI lib_base_win32_sync_main(lib_win32_lpvoid opaque)
 {
-    struct base_sync_win32_task *state = opaque;
+    struct lib_base_win32_sync_task *state = opaque;
     state->task.entry(state->task.context, &state->task);
     return 0u;
 }
@@ -95,7 +95,7 @@ lib_base_sync_wait_result lib_base_sync_platform_event_wait_many(
 lib_status lib_base_sync_platform_task_create(lib_base_sync_task_entry entry,
     void *context, lib_base_sync_event *cancellation, lib_base_sync_task **out_task)
 {
-    struct base_sync_win32_task *task;
+    struct lib_base_win32_sync_task *task;
     task = lib_allocate_zero(1u, sizeof(*task));
     if (task == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     task->task.entry = entry; task->task.context = context;
@@ -108,13 +108,13 @@ lib_status lib_base_sync_platform_task_create(lib_base_sync_task_entry entry,
 
 lib_status lib_base_sync_platform_task_join(lib_base_sync_task *task, lib_bool wait)
 {
-    struct base_sync_win32_task *state = (struct base_sync_win32_task *)task;
+    struct lib_base_win32_sync_task *state = (struct lib_base_win32_sync_task *)task;
     return lib_win32_wait_for_single_object(state->thread, wait ? LIB_WIN32_INFINITE : 0u) ==
         LIB_WIN32_WAIT_OBJECT_0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
 lib_status lib_base_sync_platform_task_destroy(lib_base_sync_task *task)
 {
-    struct base_sync_win32_task *state = (struct base_sync_win32_task *)task;
+    struct lib_base_win32_sync_task *state = (struct lib_base_win32_sync_task *)task;
     lib_bool closed = lib_win32_close_handle(state->thread);
     lib_release(state);
     return closed ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;

@@ -77,6 +77,13 @@ int main(void)
     assert(snapshot.phase == SOFTPC_SNAPSHOT_FAILED && snapshot.status == LIB_STATUS_IO_ERROR);
     assert(stops == 2);
     softpc_snapshot_finish(&snapshot);
-    assert(starts == 0);
+    assert(snapshot.phase == SOFTPC_SNAPSHOT_IDLE && snapshot.status == LIB_STATUS_OK && starts == 0);
+
+    timer_ok = 1;
+    assert(softpc_snapshot_begin(&snapshot) == LIB_STATUS_OK);
+    assert(softpc_snapshot_checkpoint(&snapshot, 1u));
+    assert(snapshot.phase == SOFTPC_SNAPSHOT_READY && snapshot.status == LIB_STATUS_OK);
+    softpc_snapshot_finish(&snapshot);
+    assert(snapshot.phase == SOFTPC_SNAPSHOT_IDLE && stops == 3 && starts == 0);
     return 0;
 }

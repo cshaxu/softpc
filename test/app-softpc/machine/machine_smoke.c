@@ -19,21 +19,15 @@ static void softpc_machine_smoke_note(const char *name)
 static void write_keyboard_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* in al,60h; mov [0500],al; jmp $ */
     sector[0] = 0xe4u; sector[1] = 0x60u; sector[2] = 0xa2u;
     sector[3] = 0x00u; sector[4] = 0x05u; sector[5] = 0xebu; sector[6] = 0xfeu;
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int16_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Set [0501] when firmware boot has completed, then wait for the test
        to release the probe into the original INT 16h service. */
     unsigned char program[] = {
@@ -42,17 +36,12 @@ static void write_int16_boot_image(const char *path)
         0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int1d_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* A conventional boot sector is only the reset carrier for the IVT
        assertion below.  INT 1Dh itself is a Video Parameter Table pointer,
        not an executable service. */
@@ -60,33 +49,23 @@ static void write_int1d_boot_image(const char *path)
         0xcdu, 0x1du, 0xc6u, 0x06u, 0x00u, 0x05u, 0x1du, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int75_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* The x87 IRQ vector is ROM BOP 75h followed by INT 02h cleanup. */
     unsigned char program[] = {
         0xcdu, 0x75u, 0xc6u, 0x06u, 0x00u, 0x05u, 0x75u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int15_memory_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Exercise memory size and configuration through the original INT 15h ROM. */
     unsigned char program[] = {
         0xb4u, 0x88u, 0xcdu, 0x15u, 0xa3u, 0x00u, 0x05u,
@@ -98,17 +77,12 @@ static void write_int15_memory_boot_image(const char *path)
         0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int15_block_move_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Use the physical PC/AT INT 15h/AH=87h interface exactly as HIMEM
        does: ES:SI points to a temporary GDT whose source descriptor names
        this boot sector and whose target descriptor names physical 1 MiB.
@@ -139,17 +113,12 @@ static void write_int15_block_move_boot_image(const char *path)
     lib_memory_copy(sector, program, sizeof(program));
     lib_memory_copy(sector + 0x100u, source_descriptor, sizeof(source_descriptor));
     lib_memory_copy(sector + 0x108u, target_descriptor, sizeof(target_descriptor));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_a20_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Exercise the original AT 8042 output port from guest code.  The three
        result bytes prove the CCPU path observes A20 wrapping while disabled,
        a distinct high-memory byte while enabled, and wrapping again after
@@ -167,34 +136,24 @@ static void write_a20_boot_image(const char *path)
         0xa0u, 0x00u, 0x05u, 0xa2u, 0x04u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int16_ascii_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Pause after firmware boot; the test then injects a real host key. */
     unsigned char program[] = {
         0xc6u, 0x06u, 0x01u, 0x05u, 0x55u, 0xebu, 0xfeu,
         0x30u, 0xe4u, 0xcdu, 0x16u, 0xa2u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_irq1_int16_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Pause after firmware boot; IRQ1 must return cleanly before INT 16h. */
     unsigned char program[] = {
         0xc6u, 0x06u, 0x01u, 0x05u, 0x55u, 0xebu, 0xfeu,
@@ -202,17 +161,12 @@ static void write_irq1_int16_boot_image(const char *path)
         0xa2u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int16_check_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Pause after firmware boot, then check and consume the queued key. */
     unsigned char program[] = {
         0xc6u, 0x06u, 0x01u, 0x05u, 0x55u, 0xebu, 0xfeu,
@@ -220,17 +174,12 @@ static void write_int16_check_boot_image(const char *path)
         0x88u, 0xe0u, 0xa2u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_timer_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Program PIT0 with 1234h and read both bytes into [0500]. */
     unsigned char program[] = {
         0xc6u, 0x06u, 0x01u, 0x05u, 0x55u, 0xebu, 0xfeu,
@@ -239,17 +188,12 @@ static void write_timer_boot_image(const char *path)
         0x05u, 0xe4u, 0x40u, 0xa2u, 0x01u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_cmos_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Read original CMOS_DISKETTE (10h) and CMOS_EQUIP (14h). */
     unsigned char program[] = {
         0xb0u, 0x10u, 0xe6u, 0x70u, 0xe4u, 0x71u, 0xa2u,
@@ -257,34 +201,24 @@ static void write_cmos_boot_image(const char *path)
         0x71u, 0xa2u, 0x01u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_text_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* mov ax,b800; mov es,ax; mov word es:[0],0756; jmp $ */
     unsigned char program[] = {
         0xb8u, 0x00u, 0xb8u, 0x8eu, 0xc0u, 0x26u, 0xc7u, 0x06u,
         0x00u, 0x00u, 0x56u, 0x07u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int10_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Use the original EGA/VGA INT 10h path to set the active-page cursor
        to 0:0, then emit 'V' through its teletype service.  POST legitimately
        leaves the cursor elsewhere, so the fixture must not assume that reset
@@ -295,17 +229,12 @@ static void write_int10_boot_image(const char *path)
         0xb4u, 0x0eu, 0xb0u, 0x56u, 0xcdu, 0x10u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int10_mode_cursor_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Query mode, set cursor to 2:3, query it, and expose all results. */
     unsigned char program[] = {
         0xb4u, 0x0fu, 0xcdu, 0x10u, 0xa3u, 0x00u, 0x05u,
@@ -314,49 +243,34 @@ static void write_int10_mode_cursor_boot_image(const char *path)
         0x05u, 0x88u, 0xd0u, 0xa2u, 0x03u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int12_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* int 12h; mov [0500],ax; jmp $ */
     unsigned char program[] = {
         0xcdu, 0x12u, 0xa3u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int11_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* INT 11h; store equipment word at 0500h; jmp $. */
     unsigned char program[] = {
         0xcdu, 0x11u, 0xa3u, 0x00u, 0x05u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_int1a_boot_image(const char *path)
 {
     unsigned char sector[512] = { 0 };
-    FILE *file;
     /* Keep IRQ updates out of this INT 1Ah result/BDA comparison. Store the
        complete tuple and a completion marker; a legitimate zero is valid. */
     unsigned char program[] = {
@@ -366,11 +280,7 @@ static void write_int1a_boot_image(const char *path)
         0x02u, 0x05u, 0xc6u, 0x06u, 0x04u, 0x05u, 0x55u, 0xebu, 0xfeu
     };
     lib_memory_copy(sector, program, sizeof(program));
-    sector[510] = 0x55u; sector[511] = 0xaau;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(sector, 1u, sizeof(sector), file) == sizeof(sector));
-    assert(fclose(file) == 0);
+    softpc_test_write_image(path, sector, sizeof(sector));
 }
 
 static void write_hdd_pio_boot_image(const char *path)
@@ -514,7 +424,7 @@ static void run_keyboard_boot_image(const char *path)
 
 static void run_int16_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
+    softpc_machine_smoke_note(path);
     unsigned char marker = 0;
     softpc_machine *machine = reset_boot_machine(path, 1);
     await_boot_probe(machine);
@@ -618,22 +528,6 @@ static void run_int16_ascii_boot_image(const char *path)
     assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
 }
 
-static void run_irq1_int16_boot_image(const char *path)
-{
-    softpc_machine_smoke_note(__func__);
-    unsigned char marker = 0;
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    await_boot_probe(machine);
-    assert(softpc_machine_key_scancode(machine, 0x1eu) == SOFTPC_MACHINE_OK);
-    boot_machine(machine);
-    release_boot_probe(machine);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0x500u, &marker,
-        1u) == SOFTPC_MACHINE_OK);
-    assert(marker == 0x1eu);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-}
-
 static void run_int16_check_boot_image(const char *path)
 {
     softpc_machine_smoke_note(__func__);
@@ -684,20 +578,7 @@ static void run_cmos_boot_image(const char *path)
 
 static void run_text_boot_image(const char *path)
 {
-    softpc_machine_smoke_note(__func__);
-    unsigned char cell[2] = { 0, 0 };
-    softpc_machine *machine = reset_boot_machine(path, 1);
-    boot_machine(machine);
-    assert(softpc_machine_read_physical(machine, 0xb8000u, cell,
-        sizeof(cell)) == SOFTPC_MACHINE_OK);
-    assert(cell[0] == 'V');
-    assert(cell[1] == 0x07u);
-    assert(softpc_machine_destroy(machine) == SOFTPC_MACHINE_OK);
-}
-
-static void run_int10_boot_image(const char *path)
-{
-    softpc_machine_smoke_note(__func__);
+    softpc_machine_smoke_note(path);
     unsigned char cell[2] = { 0, 0 };
     softpc_machine *machine = reset_boot_machine(path, 1);
     boot_machine(machine);
@@ -885,12 +766,12 @@ int main(void)
     run_int15_block_move_boot_image(int15_block_move);
     run_a20_boot_image(a20);
     run_int16_ascii_boot_image(int16_ascii);
-    run_irq1_int16_boot_image(irq1_int16);
+    run_int16_boot_image(irq1_int16);
     run_int16_check_boot_image(int16_check);
     run_timer_boot_image(timer);
     run_cmos_boot_image("softpc-smoke-cmos.img");
     run_text_boot_image(text);
-    run_int10_boot_image(int10);
+    run_text_boot_image(int10);
     run_int10_mode_cursor_boot_image(int10_mode_cursor);
     run_int12_boot_image(int12);
     run_int11_boot_image(int11, 1, 0xc821u);

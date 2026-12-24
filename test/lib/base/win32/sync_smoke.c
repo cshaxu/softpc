@@ -121,13 +121,7 @@ int main(void)
     lib_test_assert(lib_base_sync_event_signal(events[0]) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_wait_any(events, 2, task, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 0);
     lib_test_assert(lib_base_sync_wait_any(events, 2, task, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 1);
-    lib_test_assert(lib_base_sync_event_signal(events[0]) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_task_request_cancel(task) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_wait_any(events, 2, task, 0, &index) == LIB_BASE_SYNC_WAIT_CANCELLED);
-    lib_test_assert(index == LIB_UINT32_MAX);
-    lib_test_assert(lib_base_sync_event_wait(events[0], 0) == LIB_BASE_SYNC_WAIT_SIGNALED);
-    lib_test_assert(lib_base_sync_event_wait(events[0], 0) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
-    lib_test_assert(lib_base_sync_task_cancelled(task));
+    check_cancel_priority(task, events);
     for (lib_u32 i = 0; i < 64; ++i) lib_base_sync_event_destroy(events[i]);
     lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_OK);
     lib_test_assert(observed_identity == identity && completed == 2 && joins == 2 && allocations == releases);
@@ -155,13 +149,13 @@ int main(void)
     lib_test_assert(join_timeout == 0u && releases + 2u == allocations);
     lib_test_assert(lib_base_sync_task_request_cancel(task) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_task_join(task) == LIB_STATUS_OK && join_timeout == LIB_WIN32_INFINITE);
-    fail_close = ((struct base_sync_win32_task *)task)->thread;
+    fail_close = ((struct lib_base_win32_sync_task *)task)->thread;
     lib_test_assert(lib_base_sync_task_reap(task, LIB_FALSE) == LIB_STATUS_IO_ERROR);
     lib_test_assert(join_timeout == 0u && allocations == releases);
     /* Destroy callers retain the task on every failure. A consumed
      * task must never be offered for retry after a close error. */
     lib_test_assert(lib_base_sync_task_create(task_entry, &completed, &task) == LIB_STATUS_OK);
-    fail_close = ((struct base_sync_win32_task *)task)->thread;
+    fail_close = ((struct lib_base_win32_sync_task *)task)->thread;
     lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_OK);
     lib_test_assert(join_timeout == LIB_WIN32_INFINITE && allocations == releases);
     fail_close = LIB_NULL;

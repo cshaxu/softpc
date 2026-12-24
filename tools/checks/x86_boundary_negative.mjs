@@ -62,9 +62,13 @@ const char *s = "\"/* // #include <compat/device.h>";
     reject('src/lib/audio/pcm/win32/bad.c', 'static void lib_audio_pcm_run(void);', /requires owner lib_audio_pcm_win32/);
     reject('src/kvm/base/bad.h', 'typedef struct kvm_baseball_tag value;', /requires owner kvm_base/);
     reject('src/emulator/session/bad.c', 'void emulator_presentation_create(void);', /requires owner emulator_session/);
+    write('src/lib/base/win32/tags.c', 'struct external;\nstruct external *p;\nstruct lib_base_win32_task { int id; };');
+    for (const kind of ['struct', 'union', 'enum'])
+        reject('src/lib/base/win32/bad.c', kind + ' base_sync_win32_task\n' +
+            (kind === 'enum' ? '{ value };' : '{ int value; };'), /requires owner lib_base/);
     check();
     write('src/emulator/session/legal.h',
-        'struct legal { kvm_session_options kvm; }; /* lib_bool full_screen; */');
+        'struct emulator_session_legal { kvm_session_options kvm; }; /* lib_bool full_screen; */');
     check();
     for (const field of ['lib_bool full_screen', 'lib_bool keep_mouse_capture_on_unfocus',
         'kvm_types_session_selection display', 'kvm_types_window_content_policy content_policy'])

@@ -9,6 +9,7 @@
 #include "compat/devices/snapshot_interface.h"
 #include "machine/machine.h"
 #include "../fixture_cleanup_interface.h"
+#include "../fixture_floppy_interface.h"
 #include "insignia.h"
 #include "host_def.h"
 #include "xt.h"
@@ -2435,15 +2436,8 @@ int main(int argc, char **argv)
     const char *path = "device-contract.img";
     softpc_machine_options options = { path, NULL };
     softpc_machine *machine = NULL;
-    unsigned char boot[512] = { 0xeb, 0xfe };
-    FILE *file;
     assert(argc == 2 || argc == 3);
-    boot[510] = 0x55;
-    boot[511] = 0xaa;
-    file = fopen(path, "wb");
-    assert(file != NULL);
-    assert(fwrite(boot, 1, sizeof(boot), file) == sizeof(boot));
-    assert(fclose(file) == 0);
+    softpc_test_write_idle_sector(path);
     assert(softpc_machine_create(&options, &machine) == SOFTPC_MACHINE_OK);
     assert(softpc_machine_reset(machine) == SOFTPC_MACHINE_OK);
     if (argc == 3) {

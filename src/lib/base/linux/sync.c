@@ -38,7 +38,7 @@ struct lib_base_sync_event {
     lib_bool signaled;
     lib_bool manual_reset;
 };
-struct base_sync_linux_task {
+struct lib_base_linux_sync_task {
     lib_base_sync_task task;
     lib_linux_pthread_t thread; lib_bool joined;
 };
@@ -73,7 +73,7 @@ static lib_bool lib_base_linux_sync_deadline(lib_u32 milliseconds,
 
 static void *lib_base_linux_sync_main(void *opaque)
 {
-    struct base_sync_linux_task *state = opaque;
+    struct lib_base_linux_sync_task *state = opaque;
     state->task.entry(state->task.context, &state->task);
     return LIB_NULL;
 }
@@ -155,7 +155,7 @@ done:
 lib_status lib_base_sync_platform_task_create(lib_base_sync_task_entry entry,
     void *context, lib_base_sync_event *cancellation, lib_base_sync_task **out_task)
 {
-    struct base_sync_linux_task *task;
+    struct lib_base_linux_sync_task *task;
     task = lib_allocate_zero(1u, sizeof(*task));
     if (task == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     task->task.entry = entry; task->task.context = context;
@@ -167,7 +167,7 @@ lib_status lib_base_sync_platform_task_create(lib_base_sync_task_entry entry,
 }
 lib_status lib_base_sync_platform_task_join(lib_base_sync_task *task, lib_bool wait)
 {
-    struct base_sync_linux_task *state = (struct base_sync_linux_task *)task;
+    struct lib_base_linux_sync_task *state = (struct lib_base_linux_sync_task *)task;
     if (state->joined == LIB_FALSE) {
         if (!wait) return LIB_STATUS_IO_ERROR;
         if (lib_linux_pthread_join(state->thread, LIB_NULL) != 0)

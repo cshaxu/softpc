@@ -142,3 +142,26 @@ No whole registration or file has proven zero unique value. Remove only the redu
 - P6 App setup, configuration and recovery (A8, A9, M4, M5, R3).
 - P7 diagnostics and separate naming-gate proof (A10, A11). Keep production renames outside a test-only authorization.
 - P8 recheck all identities, negative controls, both profile drivers, standalone shared packages, full desktop and audio verification. Transfer M6 and link timing to S79. No new step is active until approved.
+
+## P2-P8 verification
+
+Owner approved the joint correction including affected shared packages. Baseline fd1b90e6. All P1 registration dispositions stand with these refinements.
+
+- P2 A1/A2/M1/R4. Four isolated Console children now distinguish stop failure, wake failure, zero records written and final wait failure. Check the injection before accepting fatal exit. Reject mixed owners and execution classes at registration. Share cancellation priority, preserved signal and timeout assertions across providers. Correct the Lib guide.
+- P3 A5/R2. Four Console and six Window invalid constructors isolate one cause apiece and check cleared output. Keep combined failures. Native injection and independent modifier tests already belong to Lib. Keep capture and failure sequences requiring live KVM policy in their joined tests.
+- P4 A3/A4/M2/R1. Mouse FIFO checks A,A,B in order and empty after three, with distinct origin, buttons and movement. Compare named fields. Check the exact Console role and Window in all 13 plan rows. Keep the existing approved Product fixture binding. Moving the whole driver to integration would drop Machine stop and wake failure coverage from small. Splitting its real publisher lifecycle would duplicate setup.
+- P5 A6/A7/M3. Both six-event chords now distinguish attempts from accepted events at every refusal position for hard errors and INVALID_STATE. Verify all 15 output bytes in each of 48 assembler cases including unchanged surroundings and overflow.
+- P6 A8/A9/M4/M5/R3. Add fullscreen without Console control and successful checkpoint retry after clock failure. Share sector writes and two pairs of runners while keeping four programs, their paths, boot markers, disk lengths and blank PIT media. Keep VM expectations in the App substitute. Product has no independent permitted VM observation interface.
+- P7 A10/A11. Report attach error and process evidence, Broker transition status and round, restart input submission and mode or prompt stage. First CLS goes through emulator_machine_enqueue_input, Machine queue pop, driver input, vm_keyboard_inject_machine_event, KeyMsgToKeyCode and softpc_machine_key_number. Admission does not prove DOS consumed the key. No historical failure attributed or timeout relaxed. The former gate accepted the injected base_sync_win32_task definition. Reject unqualified bare struct, union and enum definitions, permit forward references and foreign uses. Align only two private Base tags and their white-box consumers. The first standalone build caught two stale Win32 test casts, corrected before qualification.
+- P8. Standalone ten-directory Release 138/138 in 33.01 s. Windows global full run-17275-998 matched all 245 unique ledger names exactly. Passed 20 checks, 205 units and 20 integrations including both CPU profiles, six desktop and three native audio cases. Both releases verified 9ca12cac6ea5037f375dbaa4aa5d731cd5601b5f2ea11dc8090f166c1694ef24 with unchanged INIs.
+
+### Eight-area close review
+
+1. Performance. Production edits are tag spelling only. No guest speed claim or benchmark.
+2. Complexity. Lexical count per function starts at one and adds if, for, while, case, conditional and logical operators, ignoring comments, literals and directives. Changed production C stays 24 functions, sum 78, peak 17. Changed test C/H goes from 203 to 206 functions, sum 1293 to 1312, peak 39. Extra test branches distinguish injected failures and diagnostics.
+3. Boundaries. No new files, executables or product interfaces. R1 through R4 resolved above.
+4. Simplicity. Test C/H +243/-276 across 19 paths. Production C +9/-9. Reuse the existing writer and sync contract.
+5. Direction. No new production dependencies, permission exceptions or mirror changes. Keep M6 and archive timing for S79.
+6. Correspondence. Same identities, process isolation, CPU selections and native locks. Stronger observations within existing drivers. No measured branch coverage.
+7. Efficiency. Parallel preparation and one joint qualification. Configure 2.161 s, cached build 13.688 s, rebuild 1.626 s, publish 1.296 s, tests 37.375 s. Stage sum 56.146 s excludes Git and independent verification.
+8. Symmetry. Equivalent constructor negatives and provider contracts. Linux inspected only, no Linux execution claimed.
