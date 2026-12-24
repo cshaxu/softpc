@@ -411,3 +411,39 @@ guest adapter reads the payload. No visible guest malfunction was established.
    standalone CTest passed 138/138 in 28.43 s. Full timings in CURRENT.
 8. Both leaf types share one origin, including synthesized releases.
    Synthetic is reserved for direct product events without a device.
+
+## S70 P14 exact identifiers
+
+Audit required declarations, forbidden identifiers and intentional namespaces across repository gates. Reproduce the old decisions in isolation and exercise the corrected scanners with both legal and illegal samples. No production changes.
+
+The 8009d3c7 scanner accepted six invalid isolated declarations with
+otherwise valid fields. These were identity_extra, source2, mylib_u64,
+origin_more, source_identity after a union and mykvm_component_delivery.
+It rejected legal source_identity_count. P14 reversed all seven decisions
+and kept the exact origin control green. Permanent probes also distinguish
+a nested member from a direct field, comments, arrays and line breaks.
+
+Sweep of 111 tracked CMake, command, PowerShell and Node files covered
+required and forbidden C names, CMake commands and approval numbers.
+CMake uses explicit identifier boundaries. Intentional KVM action and
+provider namespaces, path patterns, platform tokens and diagnostic stems
+retain their own semantics. Execution terminology applies to identifiers
+and documentation code spans. XP conditionals remain in the mirror,
+with build activation checked separately. Product ownership recognizes
+machine, product and extension families and the snapshot output type.
+These lexical checks do not expand C macros or prove runtime behavior.
+
+Eight-area review
+
+1. No production change or runtime speed claim. Timings in CURRENT.
+2. Production CC and peak unchanged. One depth counter in the gate
+   separates direct declarations from forbidden nested names.
+3. Existing owners keep their scanners and test targets.
+4. Seventeen scripts and self-tests +230/-134 excluding manifests.
+   Shared token stripping and diagnostic capture reused.
+5. No component or peer dependency added.
+6. Positive and negative fixtures exercise Lib, KVM, Emulator, C-VID,
+   governance and the real frontend checks. No removed test target.
+7. Ten-directory export 138/138 in 19.38 s, then full repository run.
+8. Equivalent command and identifier boundaries across components.
+   All eight affected manifests regenerated. No C/H or ABI change.

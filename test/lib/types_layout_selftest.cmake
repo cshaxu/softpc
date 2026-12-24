@@ -299,6 +299,7 @@ foreach(host IN ITEMS win32 linux)
     file(WRITE "${fixture}/${path}" "int value = KVM_WINDOW_CON\\\nTROL_SET_FULLSCREEN;\n")
     check_layout("Service policy in native provider")
     file(REMOVE "${fixture}/${path}")
+    shared_verify("" check_platform_owner "${path}" "${host}/policy.h" "pending_mouse_dx2 cursor_blink_due_extra myviewport_pending")
     foreach(policy IN ITEMS kvm_window_motion kvm_window_take_viewport kvm_component_retire
             kvm_component_mailboxes_select_notify "state->logic.mode.fullscreen" "state->frozen"
             "context->logic.scale_pixels" "state->motion" "state->keyboard_normalizer" "state->mode"

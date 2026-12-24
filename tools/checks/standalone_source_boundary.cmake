@@ -1,3 +1,5 @@
+set(id_start "(^|[^a-zA-Z0-9_])")
+set(id_end "([^a-zA-Z0-9_]|$)")
 # Package presets must repair stale Release flags in reused build trees.
 file(READ "${SOFTPC_SOURCE_DIR}/CMakePresets.json" package_presets)
 foreach(preset_index RANGE 0 1)
@@ -63,6 +65,7 @@ endforeach()
 # types is vocabulary only: platform behavior is implemented by the owning
 # component's selected win32/linux source, never by a hidden types target.
 set(LIBRARY_ROOT "${SOFTPC_SOURCE_DIR}/src/lib")
+include("${LIBRARY_ROOT}/verify_fixed_scalars.cmake")
 include("${LIBRARY_ROOT}/verify_types_layout.cmake")
 file(GLOB_RECURSE types_implementation_sources
     "${SOFTPC_SOURCE_DIR}/src/lib/types/*.c")
@@ -71,15 +74,15 @@ if(types_implementation_sources)
         "types must be header-only: ${types_implementation_sources}")
 endif()
 file(READ "${SOFTPC_SOURCE_DIR}/src/lib/CMakeLists.txt" lib_cmake_types_source)
-if(NOT lib_cmake_types_source MATCHES "add_library\\(types INTERFACE\\)" OR
-   lib_cmake_types_source MATCHES "LIBRARY_TYPES_SOURCES")
+if(NOT lib_cmake_types_source MATCHES "${id_start}add_library[ \t\r\n]*[(][ \t\r\n]*types[ \t\r\n]+INTERFACE[ \t\r\n]*[)]" OR
+   lib_cmake_types_source MATCHES "${id_start}LIBRARY_TYPES_SOURCES${id_end}")
     message(FATAL_ERROR "types must remain an INTERFACE-only vocabulary target")
 endif()
 foreach(platform_neutral_base IN ITEMS
     "src/lib/storage/file.c"
     "src/kvm/base/mailbox.c")
     file(READ "${SOFTPC_SOURCE_DIR}/${platform_neutral_base}" base_source)
-    if(base_source MATCHES "#[ \\t]*(if|ifdef|ifndef)[^\\n]*(WIN32|__linux__|__APPLE__)")
+    if(base_source MATCHES "#[ \t]*(if|ifdef|ifndef|elif)[^\n]*${id_start}(_WIN32|WIN32|_WIN64|__linux__|__APPLE__)${id_end}")
         message(FATAL_ERROR
             "Neutral component base contains platform selection: ${platform_neutral_base}")
     endif()
@@ -178,8 +181,9 @@ foreach(retired_session_source IN ITEMS
     endif()
 endforeach()
 file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/product/composition.c" shared_product_composition)
-if(NOT shared_product_composition MATCHES "emulator_session_create" OR
-   shared_product_composition MATCHES "emulator_session_(queue|state|reconciler)_")
+shared_c_tokens(composition "${shared_product_composition}")
+if(NOT composition MATCHES "${id_start}emulator_session_create[ \t\r\n]*[(]" OR
+   composition MATCHES "${id_start}emulator_session_(queue|state|reconciler)_")
     message(FATAL_ERROR "Shared Product must compose, not implement, emulator session control")
 endif()
 
@@ -227,7 +231,7 @@ file(GLOB_RECURSE shared_win32_sources
 foreach(source IN LISTS shared_win32_sources)
     file(READ "${source}" shared_win32_contents)
     if(shared_win32_contents MATCHES
-        "(softpc_machine|app_runtime|KeyMsgToKeyCode|EGA_planes|host_machine_)")
+        "${id_start}((softpc_machine|app_runtime)(_|${id_end})|(KeyMsgToKeyCode|EGA_planes)${id_end}|host_machine_)")
         message(FATAL_ERROR "Shared Win32 presentation leaks project ownership: ${source}")
     endif()
 endforeach()
@@ -258,9 +262,15 @@ file(GLOB_RECURSE shared_neutral_corpus
     "${SOFTPC_SOURCE_DIR}/src/kvm/*.md")
 foreach(source IN LISTS shared_neutral_corpus)
     file(READ "${source}" shared_neutral_contents)
-    string(TOLOWER "${shared_neutral_contents}" normalized_shared_neutral)
+    # Audit symbols, including code spans in documentation, not explanatory prose.
+    if(source MATCHES "[.]md$")
+        string(REGEX MATCHALL "[`][^`\n]+[`]" symbols "${shared_neutral_contents}")
+    else()
+        shared_c_tokens(symbols "${shared_neutral_contents}")
+    endif()
+    string(TOLOWER "${symbols}" normalized_shared_neutral)
     if(normalized_shared_neutral MATCHES
-        "(^|[^[:alnum:]_])(guest|vm|machine)([^[:alnum:]_]|$)")
+        "${id_start}(guest|vm|machine)${id_end}")
         message(FATAL_ERROR
             "Shared library leaks product execution terminology: ${source}")
     endif()
@@ -282,9 +292,9 @@ foreach(source IN LISTS product_lib_consumers)
         if(interface_suffix EQUAL -1)
             message(FATAL_ERROR "Non-interface library header crosses a public boundary: ${source}")
         endif()
-        if(include_line MATCHES "kvm/base/(worker|mailbox|mailbox_wake|input|actions)_interface.h" OR
+        if(include_line MATCHES "kvm/base/(worker|mailbox|mailbox_wake|input|actions)_interface[.]h\"" OR
            include_line MATCHES "(lib|kvm)/[^/]+/(win32|linux)/" OR
-           include_line MATCHES "lib/console/binding_interface.h")
+           include_line MATCHES "lib/console/binding_interface[.]h\"")
             message(FATAL_ERROR "Leaf-support contract crosses an application boundary: ${source}")
         endif()
     endforeach()
@@ -295,14 +305,14 @@ endforeach()
 # that copy rather than a hidden literal.
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/window_interface.h" window_header)
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/window.c" window_source)
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/window/win32/component.c"
-    native_window_source)
-string(FIND "${window_header}" "const char *initial_title" title_option_index)
-string(FIND "${window_source}" "lib_memory_copy(window->initial_title" title_copy_index)
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/window/worker.c" window_worker)
-string(FIND "${window_worker}" "lib_window_title(state->window, state->component->initial_title)" title_worker_index)
-if(title_option_index EQUAL -1 OR title_copy_index EQUAL -1 OR
-    title_worker_index EQUAL -1)
+foreach(unit IN ITEMS window_header window_source window_worker)
+    shared_c_tokens(${unit} "${${unit}}")
+endforeach()
+set(ws "[ \t\r\n]*")
+if(NOT window_header MATCHES "${id_start}const[ \t\r\n]+char${ws}[*]${ws}initial_title${id_end}" OR
+   NOT window_source MATCHES "${id_start}lib_memory_copy${ws}[(]${ws}window${ws}->${ws}initial_title${ws}," OR
+   NOT window_worker MATCHES "${id_start}lib_window_title${ws}[(]${ws}state${ws}->${ws}window${ws},${ws}state${ws}->${ws}component${ws}->${ws}initial_title${ws}[)]")
     message(FATAL_ERROR "kvm-window must use the application's copied initial title")
 endif()
 
@@ -310,9 +320,7 @@ endif()
 # values are permitted inside the private win32 adapter and SoftPC binding, not
 # in the shared public event contract.
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/types/event_interface.h" kvm_event_header)
-if(kvm_event_header MATCHES "VK_[A-Za-z0-9_]+" OR
-    kvm_event_header MATCHES "ENHANCED_KEY" OR
-    kvm_event_header MATCHES "KEY_EVENT_RECORD")
+if(kvm_event_header MATCHES "${id_start}(VK_[A-Za-z0-9_]+|(ENHANCED_KEY|KEY_EVENT_RECORD)${id_end})")
     message(FATAL_ERROR "Public KVM input ABI leaks a Win32 key/injection value")
 endif()
 
@@ -320,15 +328,14 @@ endif()
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/main.c" app_main_source)
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/session/session.c" kvm_session_source)
 if(EXISTS "${SOFTPC_SOURCE_DIR}/src/lib/ux" OR
-   app_main_source MATCHES "kvm_presenter|kvm_run" OR
-   shared_product_composition MATCHES "kvm_presenter|kvm_run" OR
-   kvm_session_source MATCHES "kvm_presenter|kvm_run")
+   app_main_source MATCHES "${id_start}kvm_(presenter|run)(_|${id_end})" OR
+   shared_product_composition MATCHES "${id_start}kvm_(presenter|run)(_|${id_end})" OR
+   kvm_session_source MATCHES "${id_start}kvm_(presenter|run)(_|${id_end})")
     message(FATAL_ERROR "Standalone retains the removed unified KVM route")
 endif()
 
 # Check component vocabulary, not file layout or spellings of local variables.
 # Behavioral matrices cover the mapping between inputs, plans and actions.
-include("${LIBRARY_ROOT}/verify_fixed_scalars.cmake")
 include("${SOFTPC_SOURCE_DIR}/test/lib/support/verify_diagnostic.cmake")
 function(check_frontend_owner owner source)
     shared_c_tokens(tokens "${source}")
@@ -341,7 +348,7 @@ function(check_frontend_owner owner source)
         set(forbidden "console_broker_(create|destroy|replace)")
     elseif(owner STREQUAL "kvm/session")
         set(required kvm_session_route_for kvm_session_next_action)
-        set(forbidden "console_broker_[a-z_]+|console_control|emulator_[a-z_]+")
+        set(forbidden "console_broker_[a-zA-Z0-9_]+|console_control|emulator_[a-zA-Z0-9_]+")
     endif()
     if(tokens MATCHES "(^|[^a-zA-Z0-9_])(${forbidden})([^a-zA-Z0-9_]|$)")
         shared_reject("Foreign frontend responsibility in ${owner}: ${CMAKE_MATCH_2}")
@@ -355,28 +362,60 @@ endfunction()
 
 function(check_frontend_contract name body)
     shared_c_tokens(tokens "${body}")
-    string(REGEX MATCH "struct[ \t\r\n]+${name}[ \t\r\n]*[{]([^}]*)[}]" declaration "${tokens}")
-    set(fields "${CMAKE_MATCH_1}")
+    string(REGEX MATCH "${id_start}struct[ \t\r\n]+${name}[ \t\r\n]*[{]" opening "${tokens}")
+    if(NOT opening)
+        shared_reject("Missing frontend struct: ${name}")
+    endif()
+    # Only direct members satisfy required fields. Forbidden names also apply inside payloads.
+    string(FIND "${tokens}" "${opening}" start)
+    string(LENGTH "${opening}" length)
+    math(EXPR start "${start} + ${length}")
+    string(SUBSTRING "${tokens}" ${start} -1 tail)
+    set(fields "")
+    set(members "")
+    set(depth 1)
+    while(depth)
+        string(REGEX MATCH "^[^{}]*[{}]" part "${tail}")
+        if(part STREQUAL "")
+            shared_reject("Unclosed frontend struct: ${name}")
+        endif()
+        string(APPEND members "${part}")
+        if(depth EQUAL 1)
+            string(APPEND fields "${part}")
+        endif()
+        if(part MATCHES "[{]$")
+            math(EXPR depth "${depth}+1")
+        else()
+            math(EXPR depth "${depth}-1")
+        endif()
+        string(LENGTH "${part}" length)
+        string(SUBSTRING "${tail}" ${length} -1 tail)
+    endwhile()
+    set(field "(^|;)[ \t\r\n]*")
+    set(end "[ \t\r\n]*;")
     if(name STREQUAL "emulator_control")
-        if(NOT declaration OR fields MATCHES "console_broker")
+        if(members MATCHES "${id_start}console_broker${id_end}")
             shared_reject("Control must only borrow the Broker during cooked operations")
         endif()
     elseif(name STREQUAL "kvm_session_options")
-        string(REGEX MATCHALL "kvm_component_delivery[ \t\r\n]+" deliveries "${fields}")
-        list(LENGTH deliveries count)
-        if(NOT count EQUAL 1 OR fields MATCHES "kvm_(input_sink|component_failure_sink)" OR
-           NOT fields MATCHES "kvm_component_delivery[ \t\r\n]+[a-zA-Z0-9_]+[ \t\r\n]*;")
+        string(REGEX MATCHALL "[a-zA-Z_][a-zA-Z0-9_]*" identifiers "${members}")
+        list(FILTER identifiers INCLUDE REGEX "^kvm_component_delivery$")
+        list(LENGTH identifiers count)
+        if(NOT count EQUAL 1 OR members MATCHES "${id_start}kvm_(input_sink|component_failure_sink)${id_end}" OR
+           NOT fields MATCHES "${field}kvm_component_delivery[ \t\r\n]+[a-zA-Z_][a-zA-Z0-9_]*${end}")
             shared_reject("KVM Session needs a single delivery contract")
         endif()
     elseif(name STREQUAL "kvm_input_origin")
-        if(NOT fields MATCHES "lib_u64[ \t\r\n]+identity" OR NOT fields MATCHES "kvm_input_source[ \t\r\n]+source")
+        if(NOT fields MATCHES "${field}lib_u64[ \t\r\n]+identity${end}" OR
+           NOT fields MATCHES "${field}kvm_input_source[ \t\r\n]+source${end}")
             shared_reject("Incomplete input origin")
         endif()
     elseif(name STREQUAL "kvm_input_event")
-        if(NOT fields MATCHES "kvm_input_origin[ \t\r\n]+origin" OR fields MATCHES "kvm_input_source|source_identity")
+        if(NOT fields MATCHES "${field}kvm_input_origin[ \t\r\n]+origin${end}" OR
+           members MATCHES "${id_start}(kvm_input_source|source_identity)${id_end}")
             shared_reject("KVM input lacks source attribution")
         endif()
-    elseif(NOT declaration OR fields MATCHES "kvm_(component_delivery|input_sink|component_failure_sink)")
+    elseif(members MATCHES "${id_start}kvm_(component_delivery|input_sink|component_failure_sink)${id_end}")
         shared_reject("KVM leaf options must not own delivery")
     endif()
 endfunction()
@@ -410,11 +449,40 @@ shared_verify("leaf options" check_frontend_contract kvm_component_options
     "struct kvm_component_options { kvm_input_sink sink }")
 shared_verify("Incomplete input origin" check_frontend_contract kvm_input_origin "struct kvm_input_origin { lib_u64 identity }")
 shared_verify("source attribution" check_frontend_contract kvm_input_event "struct kvm_input_event { kvm_input_source source }")
-shared_verify("source attribution" check_frontend_contract kvm_input_event "struct kvm_input_event { kvm_input_origin origin; lib_u64 source_identity }")
+# Keep declaration separators out of shared_verify's argument list.
+function(check_sample name)
+    check_frontend_contract("${name}" "struct ${name} { ${sample} };")
+endfunction()
+
+function(verify_fields expected name sample)
+    shared_verify("${expected}" check_sample "${name}")
+endfunction()
+
+verify_fields("" kvm_input_origin "lib_u64\nidentity ; kvm_input_source /* key */\tsource;")
+foreach(bad IN ITEMS "lib_u64 identity_extra" "mylib_u64 identity" "lib_u64 identity2" "lib_u64 identity[2]")
+    verify_fields("Incomplete input origin" kvm_input_origin "${bad}; kvm_input_source source;")
+endforeach()
+foreach(bad IN ITEMS "kvm_input_source source2" "kvm_input_source source_" "mykvm_input_source source")
+    verify_fields("Incomplete input origin" kvm_input_origin "lib_u64 identity; ${bad};")
+endforeach()
+shared_verify("Missing frontend struct" check_frontend_contract emulator_control "mystruct emulator_control {}")
+verify_fields("" emulator_control "int console_brokerage;")
+verify_fields("" kvm_window_options "int mykvm_input_sink; int kvm_component_delivery2;")
+verify_fields("" kvm_session_options "kvm_component_delivery\ndelivery; int kvm_input_sink_id;")
+verify_fields("single delivery" kvm_session_options "mykvm_component_delivery delivery;")
+verify_fields("single delivery" kvm_session_options "kvm_component_delivery delivery; kvm_component_delivery *other;")
+verify_fields("" kvm_input_event "kvm_input_origin origin; int source_identity_count; int mykvm_input_source;")
+foreach(bad IN ITEMS "kvm_input_origin origin_more;" "mykvm_input_origin origin;"
+        "union { kvm_input_origin origin; } u;"
+        "kvm_input_origin origin; union { lib_u64 source_identity; } u;"
+        "kvm_input_origin origin; union { int a; } u; lib_u64 source_identity;"
+        "kvm_input_origin origin; kvm_input_source source;")
+    verify_fields("source attribution" kvm_input_event "${bad}")
+endforeach()
 
 foreach(broker_file IN ITEMS console_interface.h console.c)
     file(READ "${LIBRARY_ROOT}/console-broker/${broker_file}" broker_body)
-    if(broker_body MATCHES "console_broker_cooked")
+    if(broker_body MATCHES "${id_start}console_broker_cooked(_|${id_end})")
         message(FATAL_ERROR "Console broker retains monitor-specific ownership")
     endif()
 endforeach()
@@ -447,7 +515,7 @@ if(normalized_build_definition MATCHES
     "(add_custom_command|python3|generated-(ccpu|cvid|device))")
     message(FATAL_ERROR "Standalone build retains other generated-source machinery")
 endif()
-if(normalized_build_definition MATCHES "target_compile_definitions\\([^\\)]*ntvdm")
+if(normalized_build_definition MATCHES "${id_start}target_compile_definitions${ws}[(][^)]*${id_start}ntvdm${id_end}")
     message(FATAL_ERROR "Standalone SoftPC enables an NTVDM compile definition")
 endif()
 
@@ -533,8 +601,13 @@ endforeach()
 
 foreach(source IN LISTS standalone_sources)
     file(READ "${source}" contents)
-    string(TOLOWER "${contents}" normalized_contents)
-    if(normalized_contents MATCHES "(^|[^[:alnum:]_])(mvdm|ntvdm|vdm|wow|vdd|basesrv|csr|dos)([^[:alnum:]_]|$)")
+    shared_c_tokens(tokens "${contents}")
+    if(source MATCHES "/softpc[.]new/")
+        # XP retains historic conditionals. Build definitions are checked above.
+        string(REGEX REPLACE "#[ \t]*(if|elif|else|endif|error)[^\n]*" "" tokens "${tokens}")
+    endif()
+    string(TOLOWER "${tokens}" normalized_contents)
+    if(normalized_contents MATCHES "${id_start}(mvdm|ntvdm|vdm|wow|vdd|basesrv|csr|dos)${id_end}")
         message(FATAL_ERROR "Standalone CCPU contains x86-shell semantics: ${source}")
     endif()
 endforeach()
@@ -542,32 +615,33 @@ endforeach()
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/platform.c"
     standalone_platform)
 string(TOLOWER "${standalone_platform}" normalized_platform)
-if(normalized_platform MATCHES "host_ata")
+if(normalized_platform MATCHES "${id_start}host_ata(_|${id_end})")
     message(FATAL_ERROR "Standalone platform retains a handwritten ATA controller")
 endif()
-if(normalized_platform MATCHES "paint_v7ptr|clear_v7ptr")
+if(normalized_platform MATCHES "${id_start}(paint|clear)_v7ptr${id_end}")
     message(FATAL_ERROR "Standalone platform retains V7 presentation callbacks")
 endif()
-if(normalized_platform MATCHES "host_ram")
+if(normalized_platform MATCHES "${id_start}host_ram(_|${id_end})")
     message(FATAL_ERROR "Standalone platform retains SAS machine-memory backing")
 endif()
 
 # Presentation is deliberately a DIB consumer.  Controller planes and DAC
 # interpretation stay in the original nt_cga/nt_ega/nt_vga renderer path.
+file(READ "${SOFTPC_SOURCE_DIR}/src/lib/window/win32/component.c" native_window_source)
 string(TOLOWER "${native_window_source}" normalized_window_frontend)
-if(normalized_window_frontend MATCHES "ega_planes|\\bdac\\b")
+if(normalized_window_frontend MATCHES "${id_start}(ega_planes|dac)${id_end}")
     message(FATAL_ERROR "Standalone window bypasses the original SoftPC renderer")
 endif()
 
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/console/worker.c" console_frontend)
 string(TOLOWER "${native_window_source}${window_worker}${console_frontend}" normalized_frontends)
-if(normalized_frontends MATCHES "host_key_(down|up)|mouse_send")
+if(normalized_frontends MATCHES "${id_start}(host_key_(down|up)|mouse_send)${id_end}")
     message(FATAL_ERROR "Standalone frontend bypasses original SoftPC input controllers")
 endif()
 
 # Runtime owns every machine pointer.  Both display frontends are mailbox
 # clients: they may enqueue host records and copy published frames only.
-if(normalized_frontends MATCHES "host_machine_")
+if(normalized_frontends MATCHES "${id_start}host_machine_")
     message(FATAL_ERROR "Standalone frontend directly accesses the machine")
 endif()
 
@@ -578,8 +652,11 @@ file(GLOB_RECURSE standalone_owner_sources
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]")
 foreach(source IN LISTS standalone_owner_sources)
     file(READ "${source}" owner_source)
-    string(REPLACE "softpc_machine" "" owner_source "${owner_source}")
-    if(owner_source MATCHES "(^|[^[:alnum:]_])softpc_[A-Za-z0-9_]+")
+    shared_c_tokens(tokens "${owner_source}")
+    string(REGEX MATCHALL "[A-Za-z_][A-Za-z0-9_]*" symbols "${tokens}")
+    list(FILTER symbols INCLUDE REGEX "^softpc_")
+    list(FILTER symbols EXCLUDE REGEX "^softpc_((machine|product|extension)(_.*)?|snapshot_output)$")
+    if(symbols)
         message(FATAL_ERROR "Standalone application retains an unowned softpc_ symbol: ${source}")
     endif()
 endforeach()
@@ -588,26 +665,26 @@ endforeach()
 # composed private machine but never recreates Emulator teardown locally.
 foreach(required_teardown IN ITEMS
     "emulator_machine_shutdown" "emulator_session_destroy"
-    "emulator_machine_destroy" "machine.bind" "machine.destroy")
-    string(FIND "${shared_product_composition}" "${required_teardown}" teardown_index)
-    if(teardown_index EQUAL -1)
+    "emulator_machine_destroy" "machine${ws}[.]${ws}bind" "machine${ws}[.]${ws}destroy")
+    if(NOT composition MATCHES "${id_start}${required_teardown}${ws}[(]")
         message(FATAL_ERROR "Shared Product is missing teardown step: ${required_teardown}")
     endif()
 endforeach()
 file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/session/session.c" session_source)
-if(shared_product_composition MATCHES "emulator_presentation_(create|destroy)" OR
-   NOT session_source MATCHES "emulator_presentation_create" OR
-   NOT session_source MATCHES "emulator_presentation_destroy")
+shared_c_tokens(session_source "${session_source}")
+if(composition MATCHES "${id_start}emulator_presentation_(create|destroy)${id_end}" OR
+   NOT session_source MATCHES "${id_start}emulator_presentation_create${ws}[(]" OR
+   NOT session_source MATCHES "${id_start}emulator_presentation_destroy${ws}[(]")
     message(FATAL_ERROR "Session must own Presentation construction and teardown")
 endif()
-if(shared_product_composition MATCHES "strcmp|x86_debug_|pause-toggle|send-ctrl-alt-del|send-alt-tab|toggle-interface|KVM_TOGGLE_INTERFACE")
+if(shared_product_composition MATCHES "${id_start}(x86_debug_|(strcmp|pause-toggle|send-ctrl-alt-del|send-alt-tab|toggle-interface|KVM_TOGGLE_INTERFACE)${id_end})")
     message(FATAL_ERROR "Composition must not interpret commands, hotkeys or debugger policy")
 endif()
 file(GLOB shared_provider_sources "${SOFTPC_SOURCE_DIR}/src/x86-ibmpc/product/*.c")
 foreach(source IN LISTS shared_provider_sources)
     if(NOT source MATCHES "/command_provider\\.c$")
         file(READ "${source}" contents)
-        if(contents MATCHES "\\.handle_hotkey[ \t]*=")
+        if(contents MATCHES "[.]${ws}handle_hotkey${ws}=")
             message(FATAL_ERROR "Only shared command provider may register the x86 hotkey provider")
         endif()
     endif()
@@ -627,7 +704,7 @@ endforeach()
 # Host policy stays outside the original type/declaration headers.
 foreach(header IN ITEMS cfpu_def.h nt_graph.h)
     file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/inc/${header}" original_header)
-    if(original_header MATCHES "SOFTPC_STANDALONE")
+    if(original_header MATCHES "${id_start}SOFTPC_STANDALONE${id_end}")
         message(FATAL_ERROR "Host policy returned to the mirror: ${header}")
     endif()
 endforeach()
@@ -681,17 +758,17 @@ endif()
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/src/nt_keycd.c" keycodes)
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/keyboard.c" keyboard)
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/inc/host_def.h" host_profile)
-if(keycodes MATCHES "softpc_host_scan1_to_key" OR
-   NOT keyboard MATCHES "KeyMsgToKeyCode" OR
-   host_profile MATCHES "#define SOFTPC_STANDALONE" OR
+if(keycodes MATCHES "${id_start}softpc_host_scan1_to_key${id_end}" OR
+   NOT keyboard MATCHES "${id_start}KeyMsgToKeyCode${id_end}" OR
+   host_profile MATCHES "#[ \t]*define[ \t]+SOFTPC_STANDALONE${id_end}" OR
    EXISTS "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/input.h")
     message(FATAL_ERROR "Retired standalone lookup/header profile remains")
 endif()
 
 # Unselected C-VID bulk entries retain XP behavior. Review before connecting.
 file(STRINGS "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c"
-    sas_bulk REGEX "read_[bw]_(page|fill|move)_ptrs|read_pointers[.][A-Za-z_]+")
-list(FILTER sas_bulk EXCLUDE REGEX "^[ \t]*#define|read_pointers[.][bw]_read")
+    sas_bulk REGEX "${id_start}(read_[bw]_(page|fill|move)_ptrs${id_end}|read_pointers[.][A-Za-z_]+)")
+list(FILTER sas_bulk EXCLUDE REGEX "^[ \t]*#define|${id_start}read_pointers[.][bw]_read${id_end}")
 if(sas_bulk)
     message(FATAL_ERROR "Revalidate C-VID bulk rules before changing SAS dispatch")
 endif()

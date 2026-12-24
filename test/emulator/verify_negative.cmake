@@ -25,6 +25,8 @@ reject("#include \"kvm/types/frame_interface.h\"\n#include \"kvm/types/event_int
     "target_link_libraries(emulator-machine PUBLIC kvm-types)\n" "")
 reject("return action == KVM_ACTION_FULLSCREEN;" "" "KVM owns hotkey classification")
 reject("return action == KVM_ACTION_UNHANDLED;" "" "")
+reject("return myKVM_ACTION_FULLSCREEN;" "" "")
+reject("return KVM_ACTION_UNHANDLED_extra;" "" "KVM owns hotkey classification")
 reject("const char *id = KVM_TOGGLE_INTERFACE;" "" "KVM owns hotkey classification")
 reject("const char *id = \"toggle-\" /* split */ \"fullscreen\";" "" "KVM owns hotkey classification")
 reject("/* KVM_RELEASE_MOUSE \"toggle-interface\" */ const char *id = \"KVM_TOGGLE_FULLSCREEN\";" "" "")

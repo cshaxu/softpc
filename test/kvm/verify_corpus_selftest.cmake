@@ -115,6 +115,8 @@ file(REMOVE "${fixture}/base/probe_interface.h")
 check_layout("")
 foreach(leaf IN ITEMS window console)
     set(input_probe "${fixture}/${leaf}/input_probe.c")
+    file(WRITE "${input_probe}" "void probe(void) { myKVM_EVENT_TEXT(0); kvm_keyboard_submit_utf16_2(0); }\n")
+    check_layout("")
     foreach(call IN ITEMS KVM_EVENT_TEXT KVM_EVENT_KEY_RECORD kvm_console_keyboard_delivery
             KVM_CONSOLE_KEYBOARD_RECORD KVM_CONSOLE_KEYBOARD_NORMALIZED kvm_keyboard_submit_input
             kvm_keyboard_submit_transition kvm_keyboard_submit_utf16
