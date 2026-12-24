@@ -176,7 +176,7 @@ string(TOLOWER "${commands}" commands)
 string(REGEX MATCHALL "(^|[ \t\r\n])((target_)?link_libraries|shared_register_test)[ \t\r\n]*\\([^)]*\\)" links "${commands}")
 shared_check_test_links("${TEST_LAYER}" "${links}")
 string(REGEX REPLACE
-    [["\${CMAKE_CURRENT_(LIST|SOURCE)_DIR}/[.][.]/lib/support/(register|verify_(manifest|test_boundaries|types_boundary))[.]cmake"]]
+    [["\${CMAKE_CURRENT_(LIST|SOURCE)_DIR}/[.][.]/lib/support/(register|verify_(links|manifest|test_boundaries|types_boundary))[.]cmake"]]
     "" build "${build}")
 if(build MATCHES "(CURRENT_LIST_DIR|CURRENT_SOURCE_DIR)}/[.][.]/(lib|kvm|emulator|x86-debug|x86-ibmpc)(/|\")" OR
    build MATCHES "[ \t\n\"]([.][.]/)+(lib|kvm|emulator|x86-debug|x86-ibmpc)/")

@@ -109,6 +109,7 @@ int main(void)
 
     {
         const char *invalid[] = {
+            "nop\n?", "?\nnop", "x\t\nnop", "nop\nx ; comment",
             "jmp short $(missing)",
             "$(same):\nnop\n$(same):",
             "bad short $(target)\n$(target):"
