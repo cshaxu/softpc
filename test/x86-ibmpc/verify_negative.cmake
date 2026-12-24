@@ -29,7 +29,6 @@ foreach(path IN ITEMS probe.c product/nested/probe.c)
     reject("Noncanonical x86-ibmpc source")
     file(REMOVE "${probe}/${path}")
 endforeach()
-message(STATUS "x86-ibmpc dependency negative coverage: OK")
 
 # Included and nested build descriptions obey the same package boundaries.
 set(probe "${PROBE_ROOT}/build-bypass")
@@ -64,3 +63,26 @@ reject_source("HANDLE event;" "Platform implementation")
 reject_source("void f(void) { fclose(0); }" "function/macro bypasses Types")
 reject_source("${raw} value;" "Raw scalar ${raw}")
 reject_source("#include \"lib/types/private.h\"" "Private dependency")
+
+# Exercise the real registration hook in a disposable standalone configure.
+file(WRITE "${PROBE_ROOT}/links.cmake" [=[
+function(probe_links)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_diagnostic.cmake")
+    set(target x86-ibmpc-test-product-command)
+    add_library(helper INTERFACE)
+    add_library(alias::session ALIAS kvm-session)
+    target_link_libraries(${target} PRIVATE helper)
+    target_link_libraries(helper INTERFACE types)
+    shared_verify("" shared_verify_test_registration x86-ibmpc)
+    target_link_libraries(helper INTERFACE alias::session)
+    shared_verify("product -> kvm/session" shared_verify_test_registration x86-ibmpc)
+    set_property(TARGET helper PROPERTY INTERFACE_LINK_LIBRARIES "")
+    target_link_libraries(${target} PRIVATE base)
+    shared_verify("product -> lib/base" shared_verify_test_registration x86-ibmpc)
+endfunction()
+cmake_language(DEFER CALL probe_links)
+]=])
+execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${CMAKE_CURRENT_LIST_DIR}"
+    -B "${PROBE_ROOT}/links" "-DCMAKE_C_COMPILER=${compiler}"
+    "-DCMAKE_PROJECT_INCLUDE=${PROBE_ROOT}/links.cmake" COMMAND_ERROR_IS_FATAL ANY)
+message(STATUS "x86-ibmpc dependency negative coverage: OK")

@@ -66,10 +66,15 @@ static lib_status x86_ibmpc_product_configure(void *opaque,
     return LIB_STATUS_OK;
 }
 
+static void x86_ibmpc_product_unconfigure(void *opaque)
+{
+    x86_ibmpc_product_run_context *context = opaque;
+    x86_ibmpc_product_command_dispose(&context->command);
+}
+
 lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
 {
     x86_ibmpc_product_run_context context = {0};
-    lib_i32 result;
 
     if (definition == LIB_NULL || definition->name == LIB_NULL ||
         definition->banner == LIB_NULL) return 1;
@@ -77,12 +82,11 @@ lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
     context.machine = definition->machine;
     context.machine.map_state = x86_ibmpc_product_map_state;
     context.machine.state_context = LIB_NULL;
-    result = emulator_product_run(&(emulator_product_definition){
+    return emulator_product_run(&(emulator_product_definition){
         .banner = definition->banner,
         .build_timestamp = definition->build_timestamp,
         .machine = context.machine,
-        .context = &context,
-        .configure = x86_ibmpc_product_configure});
-    x86_ibmpc_product_command_dispose(&context.command);
-    return result;
+        .configure = x86_ibmpc_product_configure,
+        .unconfigure = x86_ibmpc_product_unconfigure,
+        .context = &context});
 }

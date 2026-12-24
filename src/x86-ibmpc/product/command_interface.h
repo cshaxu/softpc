@@ -7,9 +7,6 @@
 #include "x86-debug/product/debug_interface.h"
 #include "kvm/base/hotkey_interface.h"
 
-#define X86_IBMPC_PRODUCT_COMMAND_TEXT_CAPACITY 2048u
-#define X86_IBMPC_PRODUCT_COMMAND_PATH_CAPACITY 1024u
-
 /* Emulator lexes Monitor commands once; Apps own their parameter meanings.
  * Session owns monitor admission, prompt timing and lifecycle dispatch; an
  * App extension can only recognize and complete its own command through the
@@ -62,11 +59,12 @@ typedef struct x86_ibmpc_product_command_context {
     x86_ibmpc_product_command_extensions extensions;
 } x86_ibmpc_product_command_context;
 
-lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_context *command);
 lib_status x86_ibmpc_product_command_initialize(x86_ibmpc_product_command_context *command,
     emulator_machine *machine,
     const x86_ibmpc_product_command_extensions *extensions);
 void x86_ibmpc_product_command_dispose(x86_ibmpc_product_command_context *command);
+void x86_ibmpc_product_command_provider_reject_line(void *opaque,
+    emulator_session_command_result *out_result);
 void x86_ibmpc_product_command_provider_submit_line(void *opaque,
     emulator_session_machine_state state, const char *line,
     emulator_session_command_result *out_result);

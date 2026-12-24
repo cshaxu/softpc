@@ -925,6 +925,13 @@ static void check_inactive_commands(emulator_session_command_provider provider,
         submit(&provider, inactive[index], "debug", &result);
         assert(commands->debug_active && result.request == EMULATOR_SESSION_REQUEST_NONE);
         expect_prompt(&result, "-");
+        submit(&provider, inactive[index], "v", &result);
+        expect_prompt(&result, ":");
+        provider.reject_line(provider.context, &result);
+        expect_prompt(&result, ":");
+        submit(&provider, inactive[index], "A", &result);
+        assert(lib_text_find_substring(debug_text(&result), "41") != NULL);
+        expect_prompt(&result, "-");
         submit(&provider, inactive[index], "?", &result);
         assert(lib_text_find_substring(debug_text(&result), "assemble") != NULL);
         submit(&provider, inactive[index], "r", &result);

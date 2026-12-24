@@ -44,16 +44,19 @@ lib_status x86_ibmpc_product_command_provider_initialize(x86_ibmpc_product_comma
     const x86_ibmpc_product_command_extensions *extensions,
     emulator_session_command_provider *out_provider)
 {
-    if (command == LIB_NULL || machine == LIB_NULL || out_provider == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
+    lib_status status;
+
+    if (out_provider == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    status = x86_ibmpc_product_command_initialize(command, machine, extensions);
+    if (status != LIB_STATUS_OK) return status;
     *out_provider = (emulator_session_command_provider){
         .context = &command->monitor,
         .open = emulator_product_monitor_provider_open,
-        .reject_line = emulator_product_monitor_provider_reject_line,
+        .reject_line = x86_ibmpc_product_command_provider_reject_line,
         .submit_line = x86_ibmpc_product_command_provider_submit_line,
         .note_runtime = x86_ibmpc_product_command_provider_note_runtime,
         .handle_hotkey = x86_ibmpc_product_command_provider_hotkey,
         .handle_window_close = x86_ibmpc_product_command_provider_close
     };
-    return x86_ibmpc_product_command_initialize(command, machine, extensions);
+    return LIB_STATUS_OK;
 }

@@ -74,7 +74,10 @@ static void x86_ibmpc_product_command_copy_debug(x86_ibmpc_product_command_conte
         x86_ibmpc_product_command_set_prompt(command, out);
         return;
     }
-    if (!result->prompt_ready) return;
+    if (!result->prompt_ready) {
+        if (out->arm_prompt) x86_ibmpc_product_command_set_prompt(command, out);
+        return;
+    }
     out->detail = result->text;
     (void)lib_c_snprintf(command->debug_prompt, sizeof(command->debug_prompt), "%s", result->prompt);
     if (!result->keep_active)
@@ -89,6 +92,15 @@ static void x86_ibmpc_product_command_copy_debug(x86_ibmpc_product_command_conte
         (void)lib_c_snprintf(out->text, sizeof(out->text), "Debug lifecycle request is not applicable.");
     out->arm_prompt = out->request == EMULATOR_SESSION_REQUEST_NONE;
     x86_ibmpc_product_command_set_prompt(command, out);
+}
+
+void x86_ibmpc_product_command_provider_reject_line(void *opaque,
+    emulator_session_command_result *out_result)
+{
+    emulator_product_monitor_provider *monitor = opaque;
+
+    emulator_product_monitor_provider_reject_line(monitor, out_result);
+    x86_ibmpc_product_command_set_prompt(monitor->context, out_result);
 }
 
 void x86_ibmpc_product_command_provider_submit_line(void *opaque,
@@ -119,12 +131,16 @@ void x86_ibmpc_product_command_provider_note_runtime(void *opaque,
     emulator_product_monitor_provider_note_runtime(monitor, prior, completed, out_result);
     if (command->debug_active)
     {
-        x86_debug_machine_state state =
-            completed == EMULATOR_SESSION_MACHINE_PAUSED ? X86_DEBUG_MACHINE_PAUSED :
-            completed == EMULATOR_SESSION_MACHINE_RUNNING ? X86_DEBUG_MACHINE_RUNNING :
-            X86_DEBUG_MACHINE_STOPPED;
+        static const x86_debug_machine_state states[] = {
+            [EMULATOR_SESSION_MACHINE_INIT] = X86_DEBUG_MACHINE_STOPPED,
+            [EMULATOR_SESSION_MACHINE_STOPPED] = X86_DEBUG_MACHINE_STOPPED,
+            [EMULATOR_SESSION_MACHINE_RUNNING] = X86_DEBUG_MACHINE_RUNNING,
+            [EMULATOR_SESSION_MACHINE_PAUSED] = X86_DEBUG_MACHINE_PAUSED,
+            [EMULATOR_SESSION_MACHINE_ERROR] = X86_DEBUG_MACHINE_FAULT,
+            [EMULATOR_SESSION_MACHINE_RESET_COMPLETED] = X86_DEBUG_MACHINE_RESET
+        };
         x86_debug_result result = {0};
-        lib_status status = x86_debug_observe_machine(command->debug, state, LIB_STATUS_OK, &result);
+        lib_status status = x86_debug_observe_machine(command->debug, states[completed], LIB_STATUS_OK, &result);
         x86_ibmpc_product_command_copy_debug(command, completed, &result, status, out_result);
     }
 }
@@ -157,7 +173,7 @@ static lib_status x86_ibmpc_product_keyboard_register(kvm_hotkey_registry *regis
     return kvm_hotkey_registry_register(registry, binding);
 }
 
-lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_context *command)
+static lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_context *command)
 {
     const lib_size builtins = sizeof(x86_ibmpc_product_keyboard_builtin) /
         sizeof(x86_ibmpc_product_keyboard_builtin[0]);

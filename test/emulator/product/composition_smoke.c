@@ -15,7 +15,9 @@ typedef enum composition_failure {
     COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE,
     COMPOSITION_FAILURE_MACHINE_BIND,
     COMPOSITION_FAILURE_MACHINE_UNBIND,
-    COMPOSITION_FAILURE_SESSION_CREATE
+    COMPOSITION_FAILURE_CONFIGURE,
+    COMPOSITION_FAILURE_SESSION_CREATE,
+    COMPOSITION_FAILURE_SESSION_RUN
 } composition_failure;
 
 typedef struct composition_fixture {
@@ -32,6 +34,7 @@ typedef struct composition_fixture {
     lib_u32 unbind_attempt_count;
     lib_u32 unbind_sequence;
     lib_u32 emulator_machine_destroy_sequence;
+    lib_u32 unconfigure_count;
     lib_u32 shutdown_count;
     lib_status shutdown_status;
     lib_status session_destroy_status;
@@ -224,7 +227,7 @@ lib_bool emulator_session_enqueue_frame_completed(emulator_session *session,
 }
 
 lib_bool emulator_session_run(emulator_session *session)
-{ (void)session; return LIB_TRUE; }
+{ (void)session; return fixture.failure != COMPOSITION_FAILURE_SESSION_RUN; }
 
 /* Staged assembly is implementation-private. Include this component's source
  * in its owner-local fixture to retain teardown-order coverage without making
@@ -378,7 +381,14 @@ static lib_status composition_configure(void *context,
     (void)context;
     if (machine == LIB_NULL || out_options == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_options = (emulator_session_options){0};
-    return LIB_STATUS_OK;
+    return fixture.failure == COMPOSITION_FAILURE_CONFIGURE ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
+
+static void composition_unconfigure(void *context)
+{
+    lib_test_assert(context == &fixture && fixture.machine.bound == &fixture.emulator_machine &&
+        fixture.emulator_machine.live && !fixture.shutdown_count);
+    ++fixture.unconfigure_count;
 }
 
 static void check_public_teardown(const emulator_product_definition *definition,
@@ -389,6 +399,7 @@ static void check_public_teardown(const emulator_product_definition *definition,
     composition_fixture_reset(joined ? COMPOSITION_FAILURE_MACHINE_UNBIND : COMPOSITION_FAILURE_NONE);
     if (!joined) fixture.shutdown_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(emulator_product_run(definition) != 0 && fixture.shutdown_count == 1u);
+    lib_test_assert(fixture.unconfigure_count == 1u);
     lib_test_assert(fixture.publisher && fixture.machine.live &&
         fixture.machine.bound == &fixture.emulator_machine && fixture.emulator_machine.live);
     lib_test_assert(fixture.session.live == !joined && fixture.session_destroy_count == joined &&
@@ -417,8 +428,20 @@ static lib_i32 composition_run_formats_app_opening(void)
     definition.machine.map_state = LIB_NULL;
     lib_test_assert(emulator_product_run(&definition) != 0 && !opening[0] && fixture.machine.live);
     definition.machine.map_state = map_state;
+    definition.context = &fixture;
+    definition.unconfigure = composition_unconfigure;
+    const composition_failure failures[] = {COMPOSITION_FAILURE_MACHINE_BIND,
+        COMPOSITION_FAILURE_CONFIGURE, COMPOSITION_FAILURE_SESSION_CREATE,
+        COMPOSITION_FAILURE_SESSION_RUN, COMPOSITION_FAILURE_NONE};
+    for (lib_size i = 0; i < sizeof(failures) / sizeof(failures[0]); ++i) {
+        composition_fixture_reset(failures[i]);
+        lib_test_assert(emulator_product_run(&definition) == (failures[i] != COMPOSITION_FAILURE_NONE));
+        lib_test_assert(fixture.unconfigure_count == (failures[i] != COMPOSITION_FAILURE_MACHINE_BIND));
+        lib_test_assert(composition_fixture_clean());
+    }
     check_public_teardown(&definition, LIB_FALSE);
     check_public_teardown(&definition, LIB_TRUE);
+    definition.unconfigure = LIB_NULL;
     composition_fixture_reset(COMPOSITION_FAILURE_NONE);
     if (emulator_product_run(&definition) != 0 || fixture.mapped != 2u || !composition_fixture_clean())
         return 0;

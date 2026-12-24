@@ -126,13 +126,16 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     lib_c_printf("%s\n\nBuilt on %s\n\n", definition->banner, definition->build_timestamp);
     status = emulator_product_create(&definition->machine, &product);
     if (status == LIB_STATUS_OK) status = emulator_product_compose_machine(product);
-    if (status == LIB_STATUS_OK)
+    if (status == LIB_STATUS_OK) {
         status = definition->configure(definition->context,
             product->emulator_machine, &session_options);
-    if (status == LIB_STATUS_OK)
-        status = emulator_product_compose_session(product, &session_options);
-    if (status == LIB_STATUS_OK && !emulator_session_run(product->session))
-        status = LIB_STATUS_INTERNAL_ERROR;
+        if (status == LIB_STATUS_OK)
+            status = emulator_product_compose_session(product, &session_options);
+        if (status == LIB_STATUS_OK && !emulator_session_run(product->session))
+            status = LIB_STATUS_INTERNAL_ERROR;
+        if (definition->unconfigure != LIB_NULL)
+            definition->unconfigure(definition->context);
+    }
     if (product != LIB_NULL)
         destroy_status = emulator_product_destroy(product);
     else

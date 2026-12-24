@@ -131,7 +131,7 @@ lib_i32 main(void)
     x86_ibmpc_product_command_extensions conflicting;
     x86_ibmpc_product_command_context unsupported = {0};
     emulator_session_command_result result = {0};
-    emulator_session_command_provider provider;
+    emulator_session_command_provider provider = {0};
     const x86_ibmpc_product_command_extensions extensions = {
         .context = &command,
         .submit = fixture_extension,
@@ -142,6 +142,16 @@ lib_i32 main(void)
         .submit_hotkey = fixture_hotkey
     };
 
+    conflicting = extensions;
+    conflicting.submit_hotkey = LIB_NULL;
+    if (x86_ibmpc_product_command_provider_initialize(&unsupported, (emulator_machine *)&unsupported,
+            &conflicting, &provider) != LIB_STATUS_INVALID_ARGUMENT || provider.context != LIB_NULL)
+        return 34;
+    conflicting.hotkeys = &hotkeys[1];
+    conflicting.hotkey_count = 1u;
+    if (x86_ibmpc_product_command_provider_initialize(&unsupported, (emulator_machine *)&unsupported,
+            &conflicting, &provider) != LIB_STATUS_OK) return 35;
+    x86_ibmpc_product_command_dispose(&unsupported);
     if (x86_ibmpc_product_command_provider_initialize(&unsupported,
             (emulator_machine *)&unsupported,
             LIB_NULL, &provider) != LIB_STATUS_OK) return 14;
@@ -248,6 +258,14 @@ lib_i32 main(void)
     if (extension_submissions != 2u)
         return 10;
 
+    provider.reject_line(provider.context, &result);
+    if (!result.arm_prompt || lib_text_compare(result.prompt, "> ") != 0) return 36;
+    command.debug_active = LIB_TRUE;
+    command.debug_prompt[0] = ':';
+    provider.reject_line(provider.context, &result);
+    if (!result.arm_prompt || lib_text_compare(result.prompt, ":") != 0 ||
+        lib_text_find_substring(result.text, "Command is too long.") == LIB_NULL) return 37;
+    x86_ibmpc_product_command_dispose(&command);
     lib_c_printf("X86 Product command policy: OK\n");
     return 0;
 }
