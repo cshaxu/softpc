@@ -15,6 +15,17 @@ if(NOT TARGET ibmpc-product)
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
 
+foreach(leaf IN ITEMS hotkey command floppy entry)
+    get_target_property(actual ibmpc-product-${leaf} SOURCES)
+    set(expected "${leaf}.c")
+    if(leaf STREQUAL "hotkey")
+        list(APPEND expected hotkey_policy.c)
+    endif()
+    if(NOT actual STREQUAL expected)
+        message(FATAL_ERROR "Unexpected PC source ownership: ${leaf} -> ${actual}")
+    endif()
+endforeach()
+
 add_test(NAME ibmpc-product.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=ibmpc-product"
     "-DTEST_SOURCE_ROOT=${CORPUS_ROOT}"

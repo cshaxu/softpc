@@ -2,11 +2,11 @@
 
 ## Current Work
 
-M9 T107 S19 P1 through P15 delivered for owner acceptance. Owner accepted [S18](../history/M9-T107-S18-ten-directory-split.md) at b482d1c2.
+M9 T107 S20 P1 delivered for owner acceptance. Owner accepted [S19](../history/M9-T107-S19-app-ownership.md) at 6bfbb8dd.
 
 ## Current Technical Baseline
 
-M9 T107 S19 from b482d1c2. Windows x86 SPC386 and SPC486. Global full 246/246 in 50.29 s including 40.14 s of verification tests. Both releases verified SHA-256 730a85a4be7c364bac7b4cd72c91c1c703e9f34d397769cb5ab09cb68e20e56f with INIs preserved. Shared ten directories and XP sources unchanged.
+M9 T107 S20 from 6bfbb8dd. Windows x86 SPC386 and SPC486. Global full 246/246 (206 unit, 20 integration, 20 checks), 73.99 s including 6.38 s build, 1.79 s rebuild, 1.47 s dual publication and 47.44 s testing. Both releases verified SHA-256 80301eb98a6b9c046bc8f07984152f850528711b86c8c4bce5e4471c5365c5f0 with INIs preserved. All shared pairs frozen again.
 
 ## Recent M9 Closures
 
@@ -36,23 +36,23 @@ M9 T107 S19 from b482d1c2. Windows x86 SPC386 and SPC486. Global full 246/246 in
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
 
-## M9 T107 S19 Packet
+## M9 T107 S20 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S18 at b482d1c2 and approved S19 P1 through P15. |
-| Objective | Govern App-owned code, tests, targets and tools under the eight quality rules. |
-| Non-goals | Keep the five shared pairs, recovered production and test sources, templates, media and user configuration frozen. No peer changes. |
-| Reference Baseline | S18 b482d1c2, Windows x86 with SPC386 and SPC486. |
-| Candidate Proposal | [App ownership](../proposals/app-ownership.md) |
-| Files And ABI Surface | App Compat, Machine, Product and fixtures, integration, repository tooling, build and documentation. Preserve release names and binding contracts. |
+| Admission And Approval | Owner closed S19 and approved S20 PC policy separation. |
+| Objective | Independently build and consume PC Hotkey including policy. |
+| Non-goals | Preserve user behavior and leave peer trees, other public components and mirrors untouched. |
+| Reference Baseline | S19 6bfbb8dd, Windows x86. |
+| Candidate Proposal | [Hotkey ownership](../proposals/hotkey-ownership.md) |
+| Files And ABI Surface | Temporarily open src and test ibmpc-product only, with corresponding design notes. |
 | Applicable Rules | Task reading set, architecture, coding, execution and documentation. |
-| Verification | Negative controls for names and dependency direction, equivalence and build probes, cached build, dual publish and global full. |
-| Expected Markers | Both CPU profiles, same test inventory, exact binding exceptions, no unowned targets or changed frozen paths. |
-| Asset Needs | No new media. Coordinator owns build/t107-s19 and delivery run directories, four GiB, 20 minutes per run and four minutes idle. |
+| Verification | One global full with standalone policy, header, graph and behavior checks. |
+| Expected Markers | No Debug or Command in standalone Hotkey and no duplicate policy compilation. |
+| Asset Needs | No new media. Coordinator owns build/t107-s20 and delivery run directories, four GiB, 20 minutes per run and four minutes idle. |
 | Reporting Requirements | Record eight-area review, evidence, exceptions and delivery hashes. |
 | Stop Conditions | Unexplained behavior or coverage changes, frozen changes or unresolved delivery failures. |
 | Exit Criteria | Reviewed remote delivery, cleanup and owner acceptance. |
-| Original Owner Request | Apply all nonshared audit findings in a new S, maintaining the public ten-directory freeze. |
-| Similar-Issue Sweep | Trace all App providers and consumers, root builds, registrations and tools including alternate CPU and failure tests. |
+| Original Owner Request | Move Policy into Hotkey, preserve composition and document peer adoption. |
+| Similar-Issue Sweep | Check both peer policies, optional Floppy, aggregate Entry, injection-only consumers and RunOS display selection. |

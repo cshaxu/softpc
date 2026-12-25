@@ -59,7 +59,10 @@ cooked Monitor. `kvm/session` selects surfaces, orders transitions and owns both
 Both deliver through one caller-supplied sink pair with explicit source metadata.
 `app-softpc/product/` owns SoftPC configuration parsing, private machine
 composition, resources, snapshot policy and floppy registration. Shared
-`ibmpc-product` owns X86 CLI/debug semantics and hotkey policy; it delegates
+The [PC product](../../src/ibmpc-product/README.md) assembles independent
+Command and Hotkey targets in Entry. Only Command needs the debugger.
+Hotkey owns the registry, help rows, dispatch and guest sequences.
+It uses Emulator Monitor for lifecycle requests. The PC product delegates
 neutral monitor, entity assembly, session execution and teardown to
 `emulator/product`. App passes an already composed
 private machine/driver lifetime and UI configuration. Shared X86 supplies
