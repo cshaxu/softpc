@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S22 delivered for owner acceptance. Owner accepted and closed [S21](../history/M9-T107-S21-independent-features.md) at ab197a78 and [S20](../history/M9-T107-S20-hotkey-ownership.md) at 1714b9d1.
+No implementation subtask is active. Open task awaiting owner: T107. Owner accepted and closed [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9, [S21](../history/M9-T107-S21-independent-features.md) at ab197a78 and [S20](../history/M9-T107-S20-hotkey-ownership.md) at 1714b9d1.
 
 ## Current Technical Baseline
 
@@ -35,24 +35,3 @@ M9 T107 S22 from 810fb1c7. Windows x86 SPC386 and SPC486. Global full 246/246 (2
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
-
-## M9 T107 S22 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner approved option four for DSP and MIDI isolation. |
-| Objective | Restore XP MPU independence when resetting DSP. |
-| Non-goals | No new hardware, audio backend or snapshot format. |
-| Reference Baseline | 810fb1c7 and XP SP1 a2f6d7c93. |
-| Candidate Proposal | [DSP reset](../proposals/dsp-reset.md) |
-| Files And ABI Surface | Existing nt_sb.c port adapter, device tests and manifest. No ABI change. |
-| Applicable Rules | Task reading set, mirror, architecture, coding, execution and documentation. |
-| Verification | Failing and passing port tests, Win95 and Me overlays, global full. |
-| Expected Markers | MIDI traffic continues through DSP reset. MPU reset remains effective. |
-| Asset Needs | Read-only snapshots and overlay media. Coordinator owns build/t107-s22 and delivery runs, four GiB, 20 minutes per run, four minutes idle. |
-| Reporting Requirements | Eight-area audit, mirror delta and release evidence. |
-| Stop Conditions | Unexpected disk writes, regression or unresolved validation failure. |
-| Exit Criteria | Verified delivery, cleanup and owner acceptance. |
-| Original Owner Request | Move MPU initialization out of DSP reset and verify both Windows guests. |
-| Similar-Issue Sweep | Device reattach, explicit reset, parser and archive lifetime. |
