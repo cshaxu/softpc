@@ -411,7 +411,9 @@ after 34h..37h until the existing DSP reset, without interpreting it as PCM
 commands or submitting native MIDI. These are states in the existing DSP
 parser. The snapshot write-state byte stores UART as 34h. Restore maps
 legacy decimal 13 to 34h and accepts the other states 1 through 12 unchanged.
-DSP write readiness is not a playback ACK.
+DSP write readiness is not a playback ACK. A DSP reset preserves the
+independent MPU mode, pending reply, parser and MIDI output. Device attachment
+initializes the MPU. An explicit MPU reset still cancels partial messages.
 
 Neutral service contracts live at the owning component root.
 Native implementations stay with their service. Types owns the external

@@ -198,6 +198,10 @@ Return Value:
 
     PrepareWaveInitialization();
     bExitDMAThread = TRUE;
+    ResetMidiParser();
+    MpuMode = MPU_INTELLIGENT_MODE;
+    MpuInData = 0xFF;
+    MidiStatus = softpc_sb_midi_reset();
     ResetAll();
     if (DspGetStatus() != LIB_STATUS_OK) return FALSE;
     io_define_inb(SNDBLST_ADAPTER, VsbByteIn);
@@ -690,10 +694,6 @@ Return Value:
 {
     dprintf2(("Resetting"));
     //ResetMidiDevice();
-    ResetMidiParser();
-    MpuMode = MPU_INTELLIGENT_MODE;
-    MpuInData = 0xFF;
-    MidiStatus = softpc_sb_midi_reset();
     ResetFM();
     ResetMixer();
 

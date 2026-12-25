@@ -366,6 +366,7 @@ static unsigned app_softpc_machine_test_sb_close_calls;
 static lib_status app_softpc_machine_test_sb_midi_cancel_failure;
 static lib_status app_softpc_machine_test_sb_midi_write_status;
 static lib_u32 app_softpc_machine_test_sb_midi_writes;
+static lib_u32 app_softpc_machine_test_sb_midi_resets;
 static lib_u32 app_softpc_machine_test_sb_midi_oversize_reports;
 void softpc_sb_midi_report_oversize(void) { ++app_softpc_machine_test_sb_midi_oversize_reports; }
 static lib_u8 app_softpc_machine_test_sb_midi_message[4096];
@@ -381,7 +382,7 @@ lib_status softpc_sb_midi_open(lib_u16 gain)
 }
 lib_status softpc_sb_midi_close(void) { app_softpc_machine_test_sb_midi_opened = LIB_FALSE; return LIB_STATUS_OK; }
 lib_status app_softpc_compat_sb_midi_dispose(void) { return softpc_sb_midi_close(); }
-lib_status softpc_sb_midi_reset(void) { return LIB_STATUS_OK; }
+lib_status softpc_sb_midi_reset(void) { ++app_softpc_machine_test_sb_midi_resets; return LIB_STATUS_OK; }
 lib_status app_softpc_compat_sb_midi_cancel(void) { return LIB_STATUS_OK; }
 lib_status softpc_sb_midi_status(void) { return app_softpc_machine_test_sb_midi_cancel_failure; }
 lib_status softpc_sb_midi_gain(lib_u16 gain)
@@ -958,14 +959,22 @@ static void app_softpc_machine_test_verify_sb_ports(app_softpc_machine *machine)
         assert(app_softpc_machine_test_sb_midi_message[0] == 0x90 && app_softpc_machine_test_sb_midi_message[1] == 64 && app_softpc_machine_test_sb_midi_message[2] == 95);
         assert(SbService() == LIB_STATUS_OK && app_softpc_machine_test_sb_midi_writes == before + 33);
     }
-    outb(0x226, 1);
-    inb(0x225, &value); assert(value == 0x0e);
-    outb(0x226, 0);
-    inb(0x330, &value); assert(value == 0xff);
     {
         lib_u32 before = app_softpc_machine_test_sb_midi_writes;
-        outb(0x330, 0x90); outb(0x330, 60); outb(0x330, 100);
-        assert(app_softpc_machine_test_sb_midi_writes == before);
+        lib_u32 resets = app_softpc_machine_test_sb_midi_resets;
+        /* DSP reset must preserve the pending MPU acknowledgement and partial note. */
+        outb(0x330, 0x90); outb(0x330, 60);
+        outb(0x226, 1);
+        inb(0x225, &value); assert(value == 0x0e);
+        outb(0x226, 0);
+        assert(app_softpc_machine_test_sb_midi_resets == resets);
+        inb(0x330, &value); assert(value == 0xfe);
+        inb(0x330, &value); assert(value == 0xff);
+        outb(0x330, 100);
+        assert(app_softpc_machine_test_sb_midi_writes == before + 1);
+        assert(app_softpc_machine_test_sb_midi_message[0] == 0x90);
+        assert(app_softpc_machine_test_sb_midi_message[1] == 60);
+        assert(app_softpc_machine_test_sb_midi_message[2] == 100);
     }
     inb(0x22e, &value); assert(value == 0xff);
     inb(0x388, &value); assert(value == 6);
@@ -1012,6 +1021,8 @@ static void app_softpc_machine_test_verify_sb_ports(app_softpc_machine *machine)
         assert(Ios_out_adapter_table[ports[i]] == EMPTY_ADAPTOR);
     }
     assert(SbInitialize()); /* Teardown permits a new device lifetime. */
+    assert(softpc_device_snapshot_capture_sb(&saved));
+    assert(saved.mpu_mode == MPU_INTELLIGENT_MODE && saved.mpu_input == 0xff);
     inb(0x388, &value); assert(value == 6);
     outb(0x228, 4); outb(0x229, 3);
     assert(TimeConstant == 0xa6);
