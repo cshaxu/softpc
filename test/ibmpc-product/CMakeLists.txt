@@ -69,12 +69,14 @@ endforeach()
 include("${CORPUS_ROOT}/component_dependencies.cmake")
 
 function(ibmpc_product_test_check_unit_links target)
-    set(leaves ${providers} ibmpc-product ibmpc-product-entry
+    set(leaves emulator-product-monitor ${providers} ibmpc-product ibmpc-product-entry
         ibmpc-product-command ibmpc-product-hotkey ibmpc-product-floppy)
     lib_test_unit_links(ibmpc-product "${target}" "${components}" "" "${leaves}")
     foreach(real IN LISTS unit_links)
         if(real IN_LIST library_components)
             set(provider "lib/${real}")
+        elseif(real STREQUAL "emulator-product-monitor")
+            set(provider emulator/product)
         elseif(real IN_LIST providers)
             string(REGEX REPLACE "^(x86-debug|emulator|kvm)-" "\\1/" provider "${real}")
         else()

@@ -12,6 +12,8 @@ function(ibmpc_product_component_for_target target out_component)
         set(${out_component} "lib/${CMAKE_MATCH_1}" PARENT_SCOPE)
     elseif(target MATCHES "^kvm-(types|base|session|window|console)$")
         set(${out_component} "kvm/${CMAKE_MATCH_1}" PARENT_SCOPE)
+    elseif(target STREQUAL "emulator-product-monitor")
+        set(${out_component} "emulator/product" PARENT_SCOPE)
     elseif(target MATCHES "^emulator-(machine|session|control|product)$")
         string(REGEX REPLACE "^emulator-" "emulator/" component "${target}")
         set(${out_component} "${component}" PARENT_SCOPE)
@@ -107,8 +109,9 @@ foreach(build IN LISTS builds)
             endif()
             if((target MATCHES "^ibmpc-product-(command|hotkey)$" AND dependency_target MATCHES "^ibmpc-product(-|$)") OR
                dependency_target STREQUAL "ibmpc-product-floppy" OR
+               (target STREQUAL "ibmpc-product-command" AND NOT dependency_target MATCHES "^(emulator-product-monitor|x86-debug-product|lib-types)$") OR
                (target STREQUAL "ibmpc-product-floppy" AND NOT dependency_target MATCHES "^(emulator-machine|lib-storage|lib-base|lib-types)$") OR
-               (target STREQUAL "ibmpc-product-hotkey" AND NOT dependency_target MATCHES "^(emulator-machine|emulator-product|kvm-base|lib-types)$"))
+               (target STREQUAL "ibmpc-product-hotkey" AND NOT dependency_target MATCHES "^(emulator-machine|emulator-product-monitor|kvm-base|lib-types)$"))
                 lib_reject("Forbidden ibmpc-product edge: ${target} -> ${dependency_target}")
             endif()
             ibmpc_product_component_for_target("${dependency_target}" dependency)

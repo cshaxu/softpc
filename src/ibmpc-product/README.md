@@ -13,7 +13,8 @@ the directory. Link only ibmpc-product-hotkey and include
 ibmpc-product/hotkey_policy_interface.h. Supply the shared Lib, KVM and
 Emulator source packages. The library also exports the smaller sequence API
 in hotkey_interface.h. Static linking extracts policy and Monitor code only
-when referenced. The build graph includes Emulator Product in either case.
+when referenced. Both PC policies use emulator-product-monitor. Only Entry
+needs the full emulator-product composition target.
 
 Keep the context and borrowed extension rows alive through Session teardown.
 Configure after setting up the product's own Monitor. For example, given

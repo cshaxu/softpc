@@ -19,6 +19,9 @@ ibmpc_product_test_expect_rejected("session" "target_link_libraries(ibmpc-produc
 ibmpc_product_test_expect_rejected("base" "target_link_libraries(ibmpc-product INTERFACE lib-base)")
 ibmpc_product_test_expect_rejected("command" "target_link_libraries(ibmpc-product-command PRIVATE ibmpc-product-hotkey)")
 ibmpc_product_test_expect_rejected("hotkey" "target_link_libraries(ibmpc-product-hotkey PRIVATE ibmpc-product-command)")
+foreach(leaf IN ITEMS hotkey command)
+    ibmpc_product_test_expect_rejected("${leaf}-composition" "target_link_libraries(ibmpc-product-${leaf} PRIVATE emulator-product)")
+endforeach()
 ibmpc_product_test_expect_rejected("entry" "target_link_libraries(ibmpc-product-hotkey PRIVATE ibmpc-product-entry)")
 ibmpc_product_test_expect_rejected("debug" "target_link_libraries(ibmpc-product-hotkey PRIVATE x86-debug-product)")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
@@ -160,9 +163,16 @@ execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
     "-Ddriver=${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${probe}/build" --target chords actual --parallel 2
     COMMAND_ERROR_IS_FATAL ANY)
+# Check build dependencies as well as members extracted by the linker.
+file(GLOB_RECURSE built RELATIVE "${probe}/build" "${probe}/build/*.obj" "${probe}/build/*.o")
+foreach(object IN LISTS built)
+    if(object MATCHES "/(emulator-(product|control|session)|kvm-(session|window|console)|lib-(window|console|console-broker))[.]dir/")
+        message(FATAL_ERROR "Unrelated Hotkey build input: ${object}")
+    endif()
+endforeach()
 foreach(target IN ITEMS actual chords)
     file(READ "${probe}/build/${target}.map" map)
-    if(map MATCHES "x86-debug|ibmpc-product-(entry|command|floppy)" OR
+    if(map MATCHES "x86-debug|ibmpc-product-(entry|command|floppy)|libemulator-(session|product[.])|libkvm-(console|window|session)" OR
        (target STREQUAL "chords" AND map MATCHES "ibmpc_product_hotkey_configure|emulator_product_monitor_request_lifecycle") OR
        (target STREQUAL "actual" AND NOT map MATCHES "ibmpc_product_hotkey_configure"))
         message(FATAL_ERROR "Unexpected Hotkey link closure: ${target}")

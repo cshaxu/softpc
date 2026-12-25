@@ -17,7 +17,7 @@ endif()
 
 add_library(ibmpc-product-hotkey STATIC hotkey.c hotkey_policy.c)
 target_include_directories(ibmpc-product-hotkey PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(ibmpc-product-hotkey PUBLIC emulator-machine emulator-product kvm-base lib-types)
+target_link_libraries(ibmpc-product-hotkey PUBLIC emulator-machine emulator-product-monitor kvm-base lib-types)
 
 option(IBMPC_PRODUCT_BUILD_COMMAND "Build PC Command and its composed Entry" ON)
 option(IBMPC_PRODUCT_BUILD_FLOPPY "Expose standalone Floppy without Command" OFF)
@@ -35,7 +35,7 @@ if(NOT TARGET x86-debug-product)
 endif()
 add_library(ibmpc-product-command STATIC command.c)
 target_include_directories(ibmpc-product-command PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(ibmpc-product-command PUBLIC emulator-product x86-debug-product lib-types PRIVATE emulator-session)
+target_link_libraries(ibmpc-product-command PUBLIC emulator-product-monitor x86-debug-product lib-types)
 add_library(ibmpc-product-entry STATIC entry.c)
 target_include_directories(ibmpc-product-entry PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(ibmpc-product-entry PUBLIC emulator-product lib-types
