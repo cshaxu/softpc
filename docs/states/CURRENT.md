@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S21 P1 through P9 delivered for owner acceptance. Owner accepted [S20](../history/M9-T107-S20-hotkey-ownership.md) at 1714b9d1.
+No implementation subtask is active. Open task awaiting owner: T107. Owner accepted and closed [S21](../history/M9-T107-S21-independent-features.md) at ab197a78 and [S20](../history/M9-T107-S20-hotkey-ownership.md) at 1714b9d1.
 
 ## Current Technical Baseline
 
@@ -35,24 +35,3 @@ M9 T107 S21 from 1714b9d1. Windows x86 SPC386 and SPC486. Global full 246/246 (2
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
-
-## M9 T107 S21 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S20 and approved S21 P1 through P9. |
-| Objective | Verify and minimize independent feature build and link closures. |
-| Non-goals | Preserve user behavior and leave peer trees, other public components and mirrors untouched. |
-| Reference Baseline | S20 1714b9d1, Windows x86. |
-| Candidate Proposal | [Independent features](../proposals/independent-features.md) |
-| Files And ABI Surface | Temporarily open the affected Lib, KVM, Emulator, x86-debug and PC product build and test scopes. No runtime ABI change. |
-| Applicable Rules | Task reading set, architecture, coding, execution and documentation. |
-| Verification | Isolated lower-layer measurements, negative checks, independent consumers, global full. |
-| Expected Markers | No unintended archive dependencies or missing tests. |
-| Asset Needs | No new media. Coordinator owns build/t107-s21 and delivery run directories, four GiB, 20 minutes per run and four minutes idle. |
-| Reporting Requirements | Record eight-area review, evidence, exceptions and delivery hashes. |
-| Stop Conditions | Unexplained behavior or coverage changes, frozen changes or unresolved delivery failures. |
-| Exit Criteria | Reviewed remote delivery, cleanup and owner acceptance. |
-| Original Owner Request | Gate lower-layer changes on measured benefits and complete Monitor, Linear and PC wiring. |
-| Similar-Issue Sweep | Trace source, configuration, build and link ownership independently. |
