@@ -87,7 +87,7 @@ int main(void)
     ibmpc_product_ui_options ui;
     assert(config.console_control == 0);
     ui = app_softpc_product_compose_ui(&config);
-    assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.full_screen && !ui.console_control);
+    assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.window.full_screen && !ui.console_control);
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_READONLY);
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
     app_softpc_product_test_input = "hard_disk=\"disk#one;two.img\"\n";
@@ -112,15 +112,15 @@ int main(void)
     app_softpc_product_test_input = "initial_full_screen=1\ndisplay=console\n";
     assert(app_softpc_product_test_load_input(&config));
     ui = app_softpc_product_compose_ui(&config);
-    assert(ui.kvm.display == KVM_TYPES_SESSION_WINDOW && ui.kvm.full_screen && ui.console_control);
+    assert(ui.kvm.display == KVM_TYPES_SESSION_WINDOW && ui.kvm.window.full_screen && ui.console_control);
     app_softpc_product_test_input = "initial_full_screen=0\n";
     assert(app_softpc_product_test_load_input(&config));
     ui = app_softpc_product_compose_ui(&config);
-    assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.full_screen && ui.console_control);
+    assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.window.full_screen && ui.console_control);
     app_softpc_product_test_input = "initial_full_screen=1\nconsole_control=0\n";
     assert(app_softpc_product_test_load_input(&config));
     ui = app_softpc_product_compose_ui(&config);
-    assert(ui.kvm.display == KVM_TYPES_SESSION_WINDOW && ui.kvm.full_screen && !ui.console_control);
+    assert(ui.kvm.display == KVM_TYPES_SESSION_WINDOW && ui.kvm.window.full_screen && !ui.console_control);
     app_softpc_product_test_input = "initial_full_screen=10";
     assert(!app_softpc_product_test_load_input(&config));
     app_softpc_product_test_input = "initial_full_screen=2";

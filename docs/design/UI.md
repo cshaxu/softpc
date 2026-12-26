@@ -252,7 +252,9 @@ after successful enqueue. Returning to Console, pressing Ctrl+Alt+F there
 and switching back leaves that preference intact. A new Window receives
 the saved preference. Each instance owns only its own placement.
 
-KVM Window applies explicit fullscreen requests through its FIFO. The Win32 owner saves the native
+KVM Window applies window.full_screen while hidden. After first show and focus handling,
+it reports the settled adaptive viewport and applies the capture policy. A frozen
+Window defers both until thaw. Later fullscreen requests use its FIFO. The Win32 owner saves the native
 placement and replaces the decorated frame with a borderless popup covering
 the nearest monitor, including its taskbar area. It uses no permanent
 topmost style and changes no desktop display mode. KVM Window requests capture once
