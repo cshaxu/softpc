@@ -101,6 +101,45 @@ case with real synchronization and a simulated device, in milliseconds.
 The ranges overlap. Cancellation reaches the explicit wait. This does
 not establish hardware latency or interrupt a blocked synchronous driver.
 
+### P19 Lifetime policy comparison, isolated only
+
+Use the x86 Machine wait driver flags, production Machine, Snapshot,
+Product and Entry, Base Win32 synchronization and the Product driver
+fixture. Substitute Broker and session loop. Hold the first byte callback
+or the first graphics publication. Record file close and Entry return.
+Intercept the second byte or graphics status read before any access to
+expired storage. Inject failure on the request wait, command signal,
+cancellation or join. A late-failure control returns a failed join result
+after an actual join.
+
+Three versions each ran 30 cases once (22.217 s including build), then
+twice in a fresh qualification (25.778 s). All 270 child exit codes and
+markers matched. The rerun CSV digest starts with 91a3c5c29fe97b09.
+Counts below are per 30 cases, with the same results each repetition.
+
+| Version | Early closes | Late graphics reads intercepted | Immediate exits (code 6) | Exits despite real join | C lines +/- | CC |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| Baseline | 4 | 2 | 0 | 0 | 0/0 | 267 |
+| Narrow | 0 | 0 | 10 | 3 | +13/-12 | 269 |
+| Broad | 0 | 0 | 12 | 3 | +6/-7 | 267 |
+
+Save and load each lost the stream on wait plus join failure and
+command signal plus join failure. Graphics outlived Entry on failed
+cancellation or failed join. A text control did not read the graphics
+status. Ordinary file errors, wait failures followed by real join,
+post-join handle close and unbinding failures allow normal return.
+
+The narrow candidate stops on unconfirmed completion of a borrowed
+Machine request or failed Machine shutdown with a bound Product session.
+The broad candidate also stops on copied media and unbound startup.
+Machine and Product peaks stay 29 and 16. Neither policy can distinguish
+a false join failure from a live worker by status alone. Prefer the narrow
+scope if non-returning errors are approved. Otherwise a returning design
+must retain the stream and every borrowed callback context until a proven
+join, including caller data currently on the stack. Keeping only Product
+alive cannot do this. No change to return or exit semantics here. These
+are injected schedules, with no native double failure observed.
+
 ## Continuation scope
 
 The baseline is 2cc3518b. The universe is the findings under Observed
