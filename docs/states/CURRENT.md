@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S23 active. Owner accepted and closed [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9, [S21](../history/M9-T107-S21-independent-features.md) at ab197a78 and [S20](../history/M9-T107-S20-hotkey-ownership.md) at 1714b9d1.
+No implementation subtask is active. Open task awaiting owner: T107. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
 
@@ -35,24 +35,3 @@ M9 T107 S23 from 79f42565. Windows x86 SPC386 and SPC486. Global full 246/246 (2
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
-
-## M9 T107 S23 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner approved initial fullscreen changes through closure. |
-| Objective | Settle native geometry before first show and publish only the final viewport. |
-| Non-goals | No delays, guest policy, peer edits or extra preference state. |
-| Reference Baseline | 79f42565, Windows x86. |
-| Candidate Proposal | [Initial fullscreen](../proposals/initial-fullscreen.md) |
-| Files And ABI Surface | Open only shared Window, Session and affected consumers and tests for this task. Rebuild consumers. |
-| Applicable Rules | Task reading set, architecture, coding, execution, UI and documentation. |
-| Verification | First show, placement, viewport, capture, freeze, rebuild, global full. |
-| Expected Markers | One initial adaptive viewport, no startup control. |
-| Asset Needs | Existing desktop, coordinator-owned delivery runs, 4 GiB, 20 minutes per run and four minutes idle. |
-| Reporting Requirements | Eight-area audit, migration and delivery. |
-| Stop Conditions | Unexpected presentation changes or unresolved verification failures. |
-| Exit Criteria | Verified remote, cleanup and authorized closure. |
-| Original Owner Request | Initialize fullscreen through Window options for shared consumers. |
-| Similar-Issue Sweep | Startup, CAF, CAI, frozen startup, failure and recreation. |
