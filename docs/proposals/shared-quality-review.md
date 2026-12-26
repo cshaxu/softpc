@@ -50,6 +50,15 @@ counter providers confirmed positive frequency on success. The seconds
 bound now subtracts the fraction before division. The former logical OR
 became a second if, with no extra decision.
 
+### P6 Registry contract
+
+The public registry accepts static and incremental construction. SoftPC
+and NXVM PC policy bound extension counts before registration. NTVDM64
+uses one and three statically initialized bindings. The existing register
+operation checks conflicts before capacity. The no-handler Emulator path
+still bounds its own lookup. Only the header comment and digest changed.
+No additional per-event, leaf or session checks were added.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.
