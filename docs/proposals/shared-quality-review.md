@@ -113,6 +113,33 @@ about +12 to +22 and -2, CC +3 to +5). This would change a public contract.
 Neither experiment establishes a hardware hang or audible regression.
 No production change was made.
 
+### P9 Window retirement and Session fault delivery
+
+A hidden Win32 retirement fixture on 2cc3518b sent a real title wake.
+After closing the mailbox but before the last notification, let the
+previous wake retire the worker and destroy the HWND. Three runs had
+one successful retirement followed by one spurious failure and OK destroy.
+Plain and coalesced closes stayed clean. A live notification fault still
+reported once. The capture fixture found a prefilled output unchanged
+on allocation, ready and stop event failures, cleared on task failure.
+KVM supplies an empty slot. The Linux stub was read only.
+
+With the existing Session fixture, fill 64 records, fail growth and latch
+both faults. Without arrivals the first fault came at take 65. With one
+replacement per take for 8,192 iterations it came at 8,257. Both retained
+the first identities and KVM priority. A waiter woke after zero or one
+signal failure. With two failures it was still parked after 150 ms and
+needed a manual signal. Additional failure and retirement callbacks could
+supply further wakes. This bounded test does not prove an indefinite hang.
+
+Search covered wake dispatch, native retirement, pending flags, queue
+growth, take and signal. Pending proposals include serializing native
+notification with handle retirement (15–25 added lines, CC +2 to +4),
+clearing the start output (one line), and preserving the pre-fault FIFO
+prefix separately from later arrivals (10–18 lines touched, CC +3 to +6).
+A failed wake with no usable signal needs a separate failure contract.
+No new state, retries or exceptional termination were implemented.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.
