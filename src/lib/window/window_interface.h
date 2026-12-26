@@ -47,7 +47,8 @@ typedef struct lib_window_callbacks {
     void (*wheel)(void *context, lib_bool captured, lib_i32 x, lib_i32 y);
     void (*pointer_motion)(void *context, lib_bool absolute, lib_i32 x, lib_i32 y);
     lib_bool (*paint)(void *context, lib_window_paint *out_paint);
-    /* Always set the extent. False selects the system default position. */
+    /* Initial geometry depends only on the work area, so no instance context is needed.
+     * Always set the extent. False selects the system default position. */
     lib_bool (*initial_bounds)(const lib_window_rect *work, lib_window_rect *out_bounds);
     lib_bool (*zoom)(void *context, lib_bool natural);
     /* UNSUPPORTED delegates to the host. Bounds may be absent on malformed input. */

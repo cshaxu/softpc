@@ -350,3 +350,36 @@ condition is separate.
    expands ordinary lock failure paths only on POSIX. Keep A for now.
    The source reduction is real. It does not justify changing all lock
    lifetimes to simplify a single waiting queue.
+
+## P8 through P16 review ledger
+
+Report per-P production estimates before edits. Resolve each row by a
+verified correction or documented existing coverage. Stop for a policy
+decision where the caller cannot safely return. Do not close S29 on
+unresolved scope. Keep the P6 condition design.
+
+| Part | Owner and proof |
+| --- | --- |
+| P8 | Lib Window initial geometry. Compare callback, native caller and KVM provider. Verify unchanged tokens and manifest. |
+| P9 | Machine completion and retirement. Isolate real join, false error and live worker schedules before selecting a policy. |
+| P10 | Snapshot save and load. Verify no caller resource is released while in use. |
+| P11 | Product shutdown. Verify failed cleanup retains every live callback target. |
+| P12 | IBMPC Entry. Check graphics status through return. Prefer no outer changes when P9 suffices. |
+| P13 | Lib Base pthread substitute. Assert unsuccessful condition wait and lock reacquisition together. |
+| P14 | Machine, Snapshot, Product and Entry regressions at the respective owners and assembly boundary. |
+| P15 | Compare compile inputs for file_probe, PCM probe and Window keyboard. Recheck KVM frontend, Broker replacement and IBMPC negative cases without weakening coverage. |
+| P16 | Review permanent checks and proof for every row, standalone import, eight areas, full delivery and remote verification. |
+
+P8 estimate for window_interface.h +2/-1 and manifest +1/-1.
+Search initial_bounds across src and test. The native caller supplies
+the monitor work area and consumes the extent even on default placement.
+The KVM callback fits fixed defaults without accessing a Window instance.
+The context omission is deliberate. No change to execution, ownership,
+dependencies, tests, function count or complexity.
+
+P8 actual matched both estimates. Removing block comments yielded
+byte-identical headers. Small from Lib run-30324-14356 passed 212 units
+and 20 checks on the first run in 48.64 s before Git. No integration
+selected. Both published files matched SHA-256
+cf39f7b7b067bddea0336765d6bd26786923296c9f6adec7b347b42c6fc4ef81.
+No workload comparison for a comment. P9 decision pending.
