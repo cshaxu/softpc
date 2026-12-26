@@ -1,5 +1,31 @@
 # Shared component quality review
 
+## P22 through P27 review
+
+### P22 Independent review
+
+Compare c00a30a7 to 958e761a, including C/H changes, manifests, build
+graphs and test ownership. Independent reviewers covered Emulator and
+PC production, Lib/KVM and Compat, and the test and verification changes.
+The coordinator inspected the actual queue, Machine and caller paths.
+
+* P2–P6 retain one admission rule, one cooked cancellation decision,
+  thaw-time decoder reset, fractional clock bounds and bounded registry
+  construction. No new state checks needed on the event path.
+* P7–P9 and P16–P21 leave borrowed lifetimes and fault delivery open.
+  Recheck the command signal attribution in P23. Validate the queue
+  fix privately before changing Session in P24. Revisit native code
+  and permanent tests in P25 and P26.
+* P10–P13 protect final production sources and the test graph at
+  registration. A parent can still mutate test targets afterwards.
+  CMake 4.4.1 and GCC x86 accepted a Storage body, lib-storage link
+  and changed execution class added separately after test/lib returned.
+  Ninja listed the foreign object and archive. The corresponding early
+  mutations failed. Treat these as graph errors in P26.
+* Retain the P14 decision. The large synthetic wins still have no
+  identified SoftPC consumer. P15 and P21 establish earlier candidates
+  only. Requalify the integrated result at P27.
+
 ## P16 through P21 scope
 
 Use f2042c61 as the comparison tree. This extension covers the following

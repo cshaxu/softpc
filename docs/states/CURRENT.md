@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S28 P1 through P21 delivered for owner acceptance. Shared components refrozen. T107 remains open.
+M9 T107 S28 P22 through P27 active. Thaw only the Session queue, corresponding tests and shared test coverage and verification under review. T107 remains open.
 
 Owner accepted and closed [S27](../history/M9-T107-S27-test-correspondence.md) at c00a30a7. The shared packages remain frozen.
 
@@ -50,18 +50,18 @@ M9 T107 S28 P21 on Windows x86 SPC386 and SPC486. Full from Lib passed 253/253 (
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S27, requested the ten-directory review, approved P2 and P3 and added P4 through P15, then approved P16–P21 at f2042c61. |
-| Objective | Repair the thaw and clock boundaries, document the registry, measure outstanding hypotheses, enforce actual ownership, align tests and parameter roles. Resolve native retirement and failed PCM controls, prove MIDI cancellation before changing disposal and compare the two Emulator contracts in isolation. |
-| Non-goals | P7 to P9 and P14 are experiments only. P19 and P20 are isolated experiments only. Limit production work to P16, P17 and the verified P18 path. No peer, Linux port or mirror edits. |
-| Reference Baseline | P15 f2042c61 for this extension. |
+| Admission And Approval | Owner accepted S27, requested the ten-directory review, approved P2 and P3 and added P4 through P15, then approved P16–P21 at f2042c61 and P22–P27 at 958e761a. |
+| Objective | Repair the thaw and clock boundaries, document the registry, measure outstanding hypotheses, enforce actual ownership, align tests and parameter roles. Resolve native retirement and failed PCM controls, prove MIDI cancellation before changing disposal and compare the two Emulator contracts in isolation. Recheck P1–P21 and deliver bounded fault ordering. |
+| Non-goals | P7 to P9 and P14 are experiments only. P19 and P20 are isolated experiments only. For P22–P27 only P24 may change production after isolated success. P23 is research only. P25 and P26 start with audit. Report sizes before any further production work. No peer, Linux port or mirror edits. |
+| Reference Baseline | P21 958e761a for this extension. |
 | Candidate Proposal | [Shared quality review](../proposals/shared-quality-review.md) |
-| Files And ABI Surface | Lib Window, PCM, MIDI and corresponding tests, SoftPC MIDI Compat if needed, manifests, task records and product. |
+| Files And ABI Surface | Lib Window, PCM, MIDI and corresponding tests, SoftPC MIDI Compat if needed, Session private queue and tests, manifests, task records and product. |
 | Applicable Rules | Task reading set, shared construction, platform and test ownership, naming, governance and qualification rules. |
 | Verification | Focused controls, isolated schedules and frame costs, independent ten-directory import and one combined full delivery from Lib with both CPUs, desktop and native audio. |
 | Expected Markers | No partial character across thaw, exact time bounds, no new registry behavior, offending graphs rejected, original scenarios retained. No false failure after retirement, no stale PCM completion, interruptible MIDI drain. |
-| Asset Needs | Coordinator owns build/s28 and run directories. P18, P19, P20 investigators use separate build/s28-p18, s28-p19, s28-p20 children. 6 GiB total, 20 min per job, 5 min idle. Preserve INIs, media and caches. |
+| Asset Needs | Coordinator owns build/s28-final and run directories. P23 owns build/s28-p23. 6 GiB total, 20 min per job, 5 min idle. Preserve INIs, media and caches. |
 | Reporting Requirements | Eight checks, old and new evidence, separate investigation and production dispositions, delivery and limitations. |
 | Stop Conditions | Stop affected work on unapproved production scope, data risk, mixed ownership or unverified failures. |
 | Exit Criteria | Approved changes and investigations verified and pushed, packages refrozen for owner acceptance. |
-| Original Owner Request | 这样吧，先收口S27，然后准入S28，要求是按照最新各项规范审查公共10组件的代码质量和规范性，包括生产代码。修复需要做多少代码改动。好 按照你的意见来修复。生产代码的改动要先申报改动规模，还要防止防御性编程。其他我没意见。好，批准S28追加P4至P15，按照你的建议依次实施。P6仅完善契约，P13完整统一命名。P7至P9及P14先隔离实测，涉及生产代码修改另行申报。公共组件仅限本次整改解冻，采用多agent并行执行，严格落实八项质量规范，避免防御性编程，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。好，批准S28追加P16至P21，按照你的建议依次执行。P16、P17直接实施，P18先隔离验证再实施，P19、P20先给我方案和实测结果，暂不修改生产代码。采用多agent并行执行，相关公共组件仅限本次整改解冻，严格落实八项质量规范，避免过度防御，保持架构统一、代码极简，不降低有效测试覆盖，老规矩大五件套。 |
+| Original Owner Request | 这样吧，先收口S27，然后准入S28，要求是按照最新各项规范审查公共10组件的代码质量和规范性，包括生产代码。修复需要做多少代码改动。好 按照你的意见来修复。生产代码的改动要先申报改动规模，还要防止防御性编程。其他我没意见。好，批准S28追加P4至P15，按照你的建议依次实施。P6仅完善契约，P13完整统一命名。P7至P9及P14先隔离实测，涉及生产代码修改另行申报。公共组件仅限本次整改解冻，采用多agent并行执行，严格落实八项质量规范，避免防御性编程，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。好，批准S28追加P16至P21，按照你的建议依次执行。P16、P17直接实施，P18先隔离验证再实施，P19、P20先给我方案和实测结果，暂不修改生产代码。采用多agent并行执行，相关公共组件仅限本次整改解冻，严格落实八项质量规范，避免过度防御，保持架构统一、代码极简，不降低有效测试覆盖，老规矩大五件套。好，批准S28追加P22至P27，按照你的建议依次执行。采用多agent并行独立复审，P23先隔离预研，P24隔离验证通过后实施，P25、P26先审计，涉及生产代码修改另行申报改动规模。严格落实八项质量规范，避免过度防御，保持架构统一、代码极简，不降低有效测试覆盖，老规矩大五件套。 |
 | Similar-Issue Sweep | Check input resets and replay, clock providers, registry constructors, failure schedules, final source and test membership, exact assertion calls and output roles. Trace wake targets, control waits, terminal audio disposal and the two Emulator borrowing and fault contracts. |
