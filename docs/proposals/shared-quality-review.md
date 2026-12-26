@@ -87,6 +87,32 @@ would touch machine.c and composition.c (roughly +14/-9, CC +3). An I/O
 error alone cannot prove worker liveness. Do not change normal teardown
 or retry semantics on this evidence.
 
+### P8 PCM and MIDI control faults
+
+Eight schedules per subsystem ran in twelve processes each on 2cc3518b.
+Use real Base Win32 synchronization, Lib and Compat with the existing PCM
+and WinMM substitutes. Hold platform clear inside clear or pause. Fail just
+the issuing thread's wait, start a second clear, then release the first.
+The second caller returned OK at one completion and epoch one. A newly
+accepted frame disappeared at epoch two. Controls returned at two and
+delivered one frame. Compat close likewise returned OK at one completion
+and the same-rate reopen reused the stream. Gain completes under the lock.
+A candidate at the control wait in stream.c would latch the existing
+failure instead of allowing another command (about +2/-2, CC -1).
+
+For MIDI hold SysEx and fail the realtime F8 send. The final native reset
+in guarded destroy awaited EOX, while the real cancellation thread could
+not acquire the same guard to signal. Supplying native completion released
+the wait. Earlier wait, reset and EOX failures had the same ordering.
+Healthy close allowed cancellation outside the guard. Prior cancellation
+retained the output. A drained ordinary send failure and a realtime fault
+after completion needed no EOX. Traced reset/destroy and SB close/cancel
+through Lib and Compat. A separate design could drain even a terminal
+output before guarded disposal (output.c, output_interface.h and sb_midi.c,
+about +12 to +22 and -2, CC +3 to +5). This would change a public contract.
+Neither experiment establishes a hardware hang or audible regression.
+No production change was made.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.
