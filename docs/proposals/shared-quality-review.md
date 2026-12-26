@@ -140,6 +140,20 @@ prefix separately from later arrivals (10–18 lines touched, CC +3 to +6).
 A failed wake with no usable signal needs a separate failure contract.
 No new state, retries or exceptional termination were implemented.
 
+### P10 Final production graph
+
+Extended the existing deferred shared target walk. The repository and
+ten-directory import check normalized target sources after parent composition,
+including later target_sources calls, exports and object injections.
+This gate runs with shared verification enabled. It does not impose
+SoftPC checks on arbitrary source-only downstream projects.
+The original P1 late additions of Storage to INI and Window motion to Base
+both failed configuration with Foreign production source. Clean import
+passed, as did the registration, test boundary and KVM corpus selftests.
+The timer scanner now uses all Window C bodies. A duplicate in layout
+fails and a longer identifier passes. Removed the retired keyboard fixture
+exception, with explicit rejection and authorized Base header controls.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.
