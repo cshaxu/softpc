@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S28 P4 through P15 active. Shared packages thawed only for the approved repairs, test ownership and naming work.
+M9 T107 S28 P1 through P15 delivered, awaiting owner acceptance. Shared components refrozen. T107 remains open.
 
 Owner accepted and closed [S27](../history/M9-T107-S27-test-correspondence.md) at c00a30a7. The shared packages remain frozen.
 
@@ -14,7 +14,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S28 P3 on Windows x86 SPC386 and SPC486. Full from Lib covered all owners, 250/250 (210 unit, 20 integration, 20 checks), 68.37 s before Git handoff. Both releases verified SHA-256 4d0d989eab0ae0e8af0bbe100ede52e435151f93e1ceadf638c586edf588eefb with INIs preserved.
+M9 T107 S28 P15 on Windows x86 SPC386 and SPC486. Full from Lib passed 253/253 (212 unit, 21 integration, 20 checks) in 52.27 s before Git handoff. Standalone ten-directory import passed 148/148. Both releases verified SHA-256 7295cc509e445232611e8500b2357a1d57ba4556637d7b5c36c18abde101dc01 with INIs preserved. See the [qualification and eight checks](../proposals/shared-quality-review.md#p15-final-review-and-qualification).
 
 ## Recent M9 Closures
 

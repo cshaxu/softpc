@@ -251,6 +251,71 @@ less than a microsecond with overlapping ranges. The candidate adds
 raster fallback, whole desktop performance or end-to-end speedup is
 inferred from this bitmap experiment.
 
+### P15 Final review and qualification
+
+1. Performance. P14 measured bitmap workloads and retained current code.
+   The decoder change runs only on actual reset and thaw. Clock retains
+   two frequency divisions and two bounds decisions, with the fractional
+   remainder included in the final limit. No new guest CPU loop, polling,
+   lock, allocation, timer or device state. No end-user speedup claimed.
+2. Complexity. Recounted C/H from 2cc3518b on both sides with the same
+   lexical method described below, including headers and platform
+   alternatives. In the public ten directories production stayed at
+   1,596 functions and CC 7,240, peak 263 in gettoken. Tests went
+   from 1,099 to 1,107 functions and 4,629 to 4,657, peak 71 in the
+   linear driver. The Machine queue test rose 4 to 29, the Product
+   machine test fell 70 to 44. Command 99 became 24 plus 59 in Entry
+   and 16 in their fixture. The remainder covers owner-specific probes,
+   the conversion limits, input regressions and deterministic barriers.
+3. File boundaries. The same 189 shared production files remain. Shared
+   tests grew from 141 to 145 C/H files. The additions are two Lib
+   drivers, an Entry driver and the private Command fixture. No new
+   product layer or duplicated native implementation.
+4. Simplicity. Git numstat against 2cc3518b for src and test, excluding
+   documents, manifests and artifacts, counts 36 production C/H paths
+   +246/-239 and 56 test C/H paths +975/-832. Seven net production
+   lines comprise five contract lines and two clock lines. Five src
+   build checks +25/-8 and 18 test scripts +205/-25 are separate.
+   No registry check, compatibility alias or speculative recovery path.
+5. Dependencies. Full and isolated compile databases have 575 and 188
+   commands. Each builds the same 69 distinct shared production C files
+   once and each display/capture fixture source once. No dependency on
+   peer repositories. No XP source or template changes.
+6. Correspondence. All seven P12 rows have a receiving owner and retain
+   their fault controls. The original suite of 250 gained two units and
+   one integration. Both processor profiles, native audio, desktop and
+   the real Win3.1 restart remain in scope. Linux storage writer locking
+   is unqualified. No native Linux build or change.
+7. Execution. Investigators used separate scratch areas and returned
+   evidence or reviewed copies. An early isolated configuration rejected
+   unregistered platform fixture objects. Registered each fixture and
+   exact consumers. The first full run took 97.12 s and passed 252/253.
+   Its inward check caught a KVM graph sample in the Lib test. Moved
+   the KVM case and authorization to KVM. The shared provider rule
+   compares package and local ownership separately. Retested the
+   unchanged inward gate. The final standalone import passed 148/148
+   in 28.49 s, including five desktop and one native audio label.
+8. Consistency. P13 synchronized public roles, private call order and
+   test substitutes. Historical naming is limited to production Types
+   and x86-debug. No change to public parameter order or ABI. Keep
+   caller-owned surfaces, partial command results and validity flags
+   distinct from pure output parameters.
+
+P7 to P9 remain investigations pending owner decisions. See the
+[review ledger](../states/TODO.md). The original P1 recommendations
+below are historical and the P4–P15 dispositions supersede them.
+
+Final full from Lib on Windows x86 took 52.27 s before Git. The initial
+run had already compiled the larger source changes. The retry is a warm
+build, not a cold-build comparison. Configure 1.99 s, successive cached
+builds 1.919 and 1.877 s, publication 1.245 s, tests 41.874 s. All
+253 passed (212 unit, 21 integration, 20 checks) including SPC386 and
+SPC486, seven desktop and three native audio labels. Win3.1 restart
+passed in 24.36 s. This run alone does not resolve the S27 echo issue.
+Both destinations rejected stale publication and preserved their INIs.
+Fresh EXE timestamp Dec 26 2026 11:28:32, SHA-256
+7295cc509e445232611e8500b2357a1d57ba4556637d7b5c36c18abde101dc01.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.

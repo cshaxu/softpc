@@ -15,6 +15,8 @@ function(kvm_test_check_link target real)
 endfunction()
 
 function(kvm_test_check_unit_links target)
+    set(display_driver kvm-test-integration-console-broker-display)
+    set(capture_driver kvm-test-window-kvm-window-capture-contract)
     set(fixture_lib-test-console-broker-display ${lib_fixture_display})
     set(fixture_${lib_capture_target} ${lib_fixture_capture})
     set(fixture_kvm-test-window-kvm-input-admission ${lib_fixture_keyboard})
