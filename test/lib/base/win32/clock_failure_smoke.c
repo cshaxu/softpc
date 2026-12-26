@@ -22,8 +22,6 @@ int main(void)
     lib_base_win32_test_counter_ok = 0;
     LIB_BASE_WIN32_TEST_CHECK(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
     LIB_BASE_WIN32_TEST_CHECK(units == 999u && frequency == 888u && lib_base_win32_test_query_count == 1u);
-    LIB_BASE_WIN32_TEST_CHECK(lib_base_clock_milliseconds(&units) == LIB_STATUS_IO_ERROR);
-    LIB_BASE_WIN32_TEST_CHECK(units == 999u && lib_base_win32_test_query_count == 2u);
     lib_base_win32_test_counter_ok = 1; lib_base_win32_test_frequency_ok = 0;
     LIB_BASE_WIN32_TEST_CHECK(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_IO_ERROR);
     lib_base_win32_test_frequency_ok = 1; lib_base_win32_test_frequency_value = 0;
@@ -35,7 +33,6 @@ int main(void)
     LIB_BASE_WIN32_TEST_CHECK(units == 999u && frequency == 888u);
     lib_base_win32_test_counter_value = 123;
     LIB_BASE_WIN32_TEST_CHECK(lib_base_clock_monotonic_counter(&units, &frequency) == LIB_STATUS_OK);
-    LIB_BASE_WIN32_TEST_CHECK(units == 123u && frequency == 1000u);
-    LIB_BASE_WIN32_TEST_CHECK(lib_base_clock_milliseconds(&units) == LIB_STATUS_OK && units == 123u && lib_base_win32_test_query_count == 14u);
+    LIB_BASE_WIN32_TEST_CHECK(units == 123u && frequency == 1000u && lib_base_win32_test_query_count == 11u);
     return 0;
 }

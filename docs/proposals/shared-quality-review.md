@@ -37,6 +37,19 @@ A search for keyboard_normalizer and keyboard_decoder found the Console
 reset already clears the typed decoder. Window now uses that assignment at
 input reset and actual thaw. It preserves held keys and sends no extra reset.
 
+### P5 Base clock
+
+The Base smoke keeps its native monotonic samples and adds a controlled
+counter for status, truncation, both multiplication limits and the last
+fractional carry. Before the fix the first invalid carry returned success
+(test line 41). All three drivers then passed. The Linux driver uses its
+existing substitute on Windows. Native suites still cover failed queries,
+invalid values, output preservation, call counts and valid conversion to
+units. Base alone asserts conversion to milliseconds. Searching both
+counter providers confirmed positive frequency on success. The seconds
+bound now subtracts the fraction before division. The former logical OR
+became a second if, with no extra decision.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.
