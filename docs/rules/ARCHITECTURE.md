@@ -119,6 +119,20 @@ Check that opposing lifecycle operations have an owner on every exit,
 including failed construction. Explain real differences in capabilities.
 Avoid empty files, forwarding layers and copied implementations for symmetry.
 
+## Test ownership
+
+Each unit test has one production owner at the same component,
+subcomponent and platform depth. Use the [ownership map](../design/ARCHITECTURE.md#include-ownership)
+for both access and behavior. A package, executable or source directory
+alone grants no testing rights. Treat a native provider as a separate
+boundary even where a historical host binding has no platform directory.
+
+The outer assembly owns a contract spanning several providers. Verify
+that contract at the assembly boundary or in an integration test. A unit
+can exercise real inward dependencies while testing its own result.
+Follow the [unit test rules](CODING.md#unit-test-correspondence) for
+fixtures, build inputs and assertion placement.
+
 ## Qualification ownership
 
 Repository tooling owns the [entry points](../design/CODING.md#qualification).

@@ -2,7 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
+M9 Td S38 active for test ownership rules.
 Open task awaiting owner: T107.
 
 [S26](../history/M9-T107-S26-application-platform.md) closed under owner delegation at 10b2b609. Shared components and XP sources frozen.
@@ -42,3 +42,24 @@ M9 T107 S26 at 10b2b609. Windows x86 SPC386 and SPC486. Global full 247/247 (207
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
+
+## M9 Td S38 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance |
+| Admission And Approval | Owner approved Td rules followed by T107 S27 test ownership review and enforcement. |
+| Objective | Codify the eight approved principles for test permissions and assertions. |
+| Non-goals | No shared package, production, XP, template, media or peer edits. |
+| Reference Baseline | 2d158ab4 with T107 open. |
+| Candidate Proposal | [Unit ownership](../proposals/unit-ownership.md) |
+| Files And ABI Surface | Rules and the layout cross-reference only. |
+| Applicable Rules | Task reading set including execution, documentation, architecture and coding. |
+| Verification | Governance, links and consistency checks. |
+| Expected Markers | Unique source owners, matching test privileges and behavior, no coverage loss. |
+| Asset Needs | Coordinator owns disposable build/s27* and qualification outputs only, 8 GiB, 30 minutes per job, 5 minutes idle. |
+| Reporting Requirements | Scope, findings, corrections, remaining constraints, verification and remote revision. |
+| Stop Conditions | Frozen changes, weaker coverage or unresolved failures. |
+| Exit Criteria | Publish the rules and hand off to S27. |
+| Original Owner Request | 我们最新的test的引用和测试内容范畴和src要严格对应。批准 请你执行 |
+| Similar-Issue Sweep | Compare ownership across rules, layout, actual test bodies, fixtures and target edges. |

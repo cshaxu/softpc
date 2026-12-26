@@ -91,6 +91,17 @@ predicate. A discovery may refine the ledger only with a recorded reason and
 disposition for affected members. This requirement does not turn a bounded
 repair into a whole-domain claim.
 
+## Test ownership review
+
+For every change of responsibility, map the old and new owners to the
+affected assertions and build targets before delivery. Apply the
+[unit test correspondence rules](CODING.md#unit-test-correspondence).
+Record what moved, what remains with the caller and why, and the proof
+that error cases and registration survived. Verify actual include and
+link closures with positive and negative probes where decidable. Review
+the behavior asserted by each affected case separately. A passing gate
+or an unchanged test count alone cannot establish correspondence.
+
 ## Delivery Tiers
 
 For component work, agents must select the innermost changed owner and

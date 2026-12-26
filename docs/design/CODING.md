@@ -120,12 +120,10 @@ unit/ layer. Mirror tests retain their base/ and host/ owner paths. App-wide
 fixtures remain at test/app-softpc scope. Shared integrations live in
 test/<component>/integration/ so the public package remains self-contained.
 App integrations live in `test/integration/app-softpc/`.
-A unit may consume its owner's inward production dependencies, but its assertions test
-that owner's responsibility, not independent contracts belonging to those
-dependencies. Unrelated assertion groups belong in their own owners' tests.
-Cross-component calls alone do not make an integration test. Only cases that
-require real host devices, desktop interaction or real external media belong
-in their owning integration directory. Disposable files and controlled
+Apply [unit test correspondence](../rules/CODING.md#unit-test-correspondence)
+to every case. Integration directories cover joint workflows and cases
+requiring real host devices, desktop interaction or real external media.
+Disposable files and controlled
 threads are legitimate unit-test resources. Package-wide CMake, manifests,
 verifier scripts and negative fixtures remain at package scope.
 
@@ -135,9 +133,8 @@ groups remain intact. The build-ownership gate checks actual target source
 membership and VM completeness at configure time; its negative tests reject
 duplicate/foreign source ownership. x86 include gates check reverse
 dependencies across the seven owners (including the three Core children),
-including relative paths. Tests may use
-private implementation contracts for focused proof; production consumers may
-not bypass the VM public boundary.
+including relative paths. Only same-owner white-box probes can use private
+implementation contracts. Production consumers use the VM public boundary.
 
 ## Build Output Layout
 

@@ -53,6 +53,39 @@ Update consumers, build inputs, manifests and checks together. Exercise
 permitted use, private and implementation imports, and a wrong-direction
 interface in boundary tests.
 
+## Unit test correspondence
+
+Apply [test ownership](ARCHITECTURE.md#test-ownership) to every unit,
+including white-box probes, and check these eight properties.
+
+1. Place each unit with its exact source owner. Match component, subcomponent
+   and platform in the test path, registration and build target. One source
+   file may have several cases and a case may cover several files of one owner.
+2. Inherit only the owner's authorized production dependencies. Extra access
+   is limited to its own private implementation and explicitly authorized
+   test support. Resolve actual include paths and build inputs.
+3. Assert the owner's behavior, contracts, state transitions, errors and
+   boundaries. Setup may check prerequisites. Move independent checks of
+   provider internals to that provider even when its interface is visible.
+4. Win32 and Linux units exercise their respective native bindings only.
+   Keep common policy tests at the parent. Portable tests must not use
+   native SDK types, platform headers, implementations or calls, including
+   through transitive headers. Exercise OS-backed behavior through neutral
+   contracts. Keep native observations and fault injection with the provider.
+5. Fixtures, doubles, helper libraries and generated drivers obey the same
+   boundaries. An authorized fixture exposes a narrow test contract.
+   It cannot grant access to private state or carry another owner's assertions.
+6. Compile and link only what the case needs. Inspect direct and transitive
+   sources, object libraries, link interfaces and options. Sharing an
+   executable does not expand a case's permissions.
+7. Give joint behavior to the responsible assembly or integration suite.
+   Keep provider-specific checks with each provider. A dependency call
+   alone does not change a unit's execution class.
+8. When behavior moves, review and move its white-box cases, assertions,
+   fault injection, fixtures, targets, registrations and gates in the
+   same change. Preserve independent failures and observable caller tests.
+   Follow the [migration review](EXECUTION.md#test-ownership-review).
+
 ## XP mirror
 
 Keep original SoftPC source formatting and behavior intact. New standalone
