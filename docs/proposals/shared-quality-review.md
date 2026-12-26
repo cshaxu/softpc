@@ -97,6 +97,23 @@ Separate driver directories and verify compiler dependency files for
 all three builds. The real implementation passed 12/12. Only the
 Win32 owner test changed (+21 lines), no native production changes.
 
+### P26 Final test graph
+
+Retain the actual helper closure from registration. At the deferred
+parent check, compare the source and interface source lists, direct
+and exported libraries and link options, and execution class against
+the checked values. Reject unregistered helpers. Compare CTest driver
+and labels from the parent on CMake 3.28 and newer, where cross-directory
+test properties are supported. Normal registration remains mandatory.
+
+Before correction a parent could add a Storage source or link to Types,
+change the driver class or rewrite CTest labels. After correction each
+isolated late mutation failed at its corresponding check on 4.4.1.
+Permanent probes cover every tracked property on a helper, the driver
+and labels, an unregistered target and an unchanged graph. The existing
+five-package configuration still succeeds. No new test binary or pass
+over the source filesystem.
+
 ## P16 through P21 scope
 
 Use f2042c61 as the comparison tree. This extension covers the following
