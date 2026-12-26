@@ -1,4 +1,4 @@
-#include "../fixture_time_interface.h"
+#include "lib/base/sync_interface.h"
 #include "../compat/ccpu/observer_probe_interface.h"
 #include "lib/types/scalar_interface.h"
 #include "machine/machine.h"
@@ -9,36 +9,34 @@
 
 #include <assert.h>
 
-#ifdef _WIN32
-#include <windows.h>
-
-static volatile LONG app_softpc_machine_test_lifecycle_result;
-static HANDLE app_softpc_machine_test_entered;
+static app_softpc_machine_result app_softpc_machine_test_lifecycle_result;
+static lib_base_sync_event *app_softpc_machine_test_entered;
+static lib_base_sync_event *app_softpc_machine_test_completed;
 
 static void app_softpc_machine_test_observe_entry(void *context, unsigned long depth, const softpc_ccpu_entry *entry)
 {
     (void)context; (void)entry;
     assert(depth == 1u && app_softpc_compat_ccpu_lifecycle_depth() == 1);
-    assert(SetEvent(app_softpc_machine_test_entered));
+    assert(lib_base_sync_event_signal(app_softpc_machine_test_entered) == LIB_STATUS_OK);
 }
 
-static DWORD WINAPI app_softpc_machine_test_lifecycle_run(void *opaque)
+static void app_softpc_machine_test_lifecycle_run(void *opaque, const lib_base_sync_task *task)
 {
     app_softpc_machine *machine = (app_softpc_machine *)opaque;
+    (void)task;
     assert(app_softpc_compat_ccpu_lifecycle_depth() == 0);
     app_softpc_compat_ccpu_lifecycle_observe(app_softpc_machine_test_observe_entry, NULL);
-    app_softpc_machine_result result = app_softpc_machine_run(machine);
+    app_softpc_machine_test_lifecycle_result = app_softpc_machine_run(machine);
     assert(app_softpc_compat_ccpu_lifecycle_depth() == 0);
     app_softpc_compat_ccpu_lifecycle_observe(NULL, NULL);
     app_softpc_machine_set_heartbeat(machine, 0);
-    InterlockedExchange(&app_softpc_machine_test_lifecycle_result, (LONG)result);
-    return 0u;
+    assert(lib_base_sync_event_signal(app_softpc_machine_test_completed) == LIB_STATUS_OK);
 }
 
 int main(void)
 {
     const char *path = "softpc-lifecycle-smoke.img";
-    HANDLE worker;
+    lib_base_sync_task *worker;
     app_softpc_machine_options options = { path, NULL };
     app_softpc_machine *machine = NULL;
 
@@ -53,26 +51,19 @@ int main(void)
     assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
     assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     app_softpc_compat_ccpu_test_probe_observer_isolation();
-    InterlockedExchange(&app_softpc_machine_test_lifecycle_result, APP_SOFTPC_MACHINE_IO_ERROR);
+    app_softpc_machine_test_lifecycle_result = APP_SOFTPC_MACHINE_IO_ERROR;
     app_softpc_machine_set_heartbeat(machine, 1);
-    app_softpc_machine_test_entered = CreateEvent(NULL, TRUE, FALSE, NULL);
-    assert(app_softpc_machine_test_entered != NULL);
-    worker = CreateThread(NULL, 0u, app_softpc_machine_test_lifecycle_run, machine, 0u, NULL);
-    assert(worker != NULL);
-    assert(WaitForSingleObject(app_softpc_machine_test_entered, 5000u) == WAIT_OBJECT_0);
+    assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &app_softpc_machine_test_entered) == LIB_STATUS_OK);
+    assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &app_softpc_machine_test_completed) == LIB_STATUS_OK);
+    assert(lib_base_sync_task_create(app_softpc_machine_test_lifecycle_run, machine, &worker) == LIB_STATUS_OK);
+    assert(lib_base_sync_event_wait(app_softpc_machine_test_entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     app_softpc_machine_request_stop(machine);
-    assert(WaitForSingleObject(worker, 5000u) == WAIT_OBJECT_0);
-    assert(InterlockedCompareExchange(&app_softpc_machine_test_lifecycle_result, 0, 0) ==
-        APP_SOFTPC_MACHINE_OK);
-    CloseHandle(worker);
-    CloseHandle(app_softpc_machine_test_entered);
+    assert(lib_base_sync_event_wait(app_softpc_machine_test_completed, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
+    assert(lib_base_sync_task_destroy(worker) == LIB_STATUS_OK);
+    assert(app_softpc_machine_test_lifecycle_result == APP_SOFTPC_MACHINE_OK);
+    lib_base_sync_event_destroy(app_softpc_machine_test_completed);
+    lib_base_sync_event_destroy(app_softpc_machine_test_entered);
     app_softpc_machine_destroy(machine);
     assert(app_softpc_test_remove_image(path));
     return 0;
 }
-#else
-int main(void)
-{
-    return 0;
-}
-#endif

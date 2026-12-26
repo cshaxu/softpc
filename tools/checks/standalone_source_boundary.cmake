@@ -718,7 +718,7 @@ file(GLOB_RECURSE unit_test_sources
     "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/*"
     "${SOFTPC_SOURCE_DIR}/tools/checks/*.cmake")
 list(REMOVE_ITEM unit_test_sources
-    "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/package_smoke.c"
+    "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/win32/package_smoke.c"
     "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/runtime_restart_boot_smoke.c")
 foreach(source IN LISTS unit_test_sources)
     if(IS_DIRECTORY "${source}")
@@ -731,7 +731,7 @@ foreach(source IN LISTS unit_test_sources)
     endif()
 endforeach()
 
-if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/package_smoke.c")
+if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/win32/package_smoke.c")
     message(FATAL_ERROR "Missing fixed-package integration runner")
 endif()
 

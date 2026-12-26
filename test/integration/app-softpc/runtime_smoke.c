@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/memory_interface.h"
 #include "machine_fixture.h"
 #include "../../app-softpc/fixture_cleanup_interface.h"
@@ -6,12 +7,9 @@
 #include <assert.h>
 #include <stdio.h>
 
-#ifdef _WIN32
-#include <windows.h>
-
 typedef struct integration_app_softpc_test_runtime_completion_probe {
-    volatile LONG state_facts;
-    volatile LONG frame_facts;
+    lib_atomic_u32 state_facts;
+    lib_atomic_u32 frame_facts;
 } integration_app_softpc_test_runtime_completion_probe;
 
 static void integration_app_softpc_test_runtime_state_probe_receive(void *opaque, emulator_machine_state state,
@@ -20,7 +18,7 @@ static void integration_app_softpc_test_runtime_state_probe_receive(void *opaque
     integration_app_softpc_test_runtime_completion_probe *probe = (integration_app_softpc_test_runtime_completion_probe *)opaque;
     (void)state;
     (void)run_generation;
-    (void)InterlockedIncrement(&probe->state_facts);
+    (void)lib_atomic_u32_fetch_add_explicit(&probe->state_facts, 1u, LIB_MEMORY_ORDER_SEQ_CST);
 }
 
 static void integration_app_softpc_test_runtime_frame_probe_receive(void *opaque, lib_u32 sequence,
@@ -30,7 +28,7 @@ static void integration_app_softpc_test_runtime_frame_probe_receive(void *opaque
     (void)sequence;
     (void)graphics;
     (void)run_generation;
-    (void)InterlockedIncrement(&probe->frame_facts);
+    (void)lib_atomic_u32_fetch_add_explicit(&probe->frame_facts, 1u, LIB_MEMORY_ORDER_SEQ_CST);
 }
 
 int main(void)
@@ -90,7 +88,7 @@ int main(void)
         lib_bool graphics;
         lib_u64 deadline = app_softpc_test_clock_milliseconds() + 5000u;
         lib_bool settled = LIB_FALSE;
-        LONG stable_state_facts, stable_frame_facts;
+        lib_u32 stable_state_facts, stable_frame_facts;
         /* A valid original cursor is available before BIOS finishes painting.
            Observe quiescence before asserting that the idle guest stays idle. */
         do {
@@ -106,7 +104,7 @@ int main(void)
             }
         } while (app_softpc_test_clock_milliseconds() < deadline);
         assert(settled);
-        stable_frame_facts = InterlockedCompareExchange(&completion_probe.frame_facts, 0, 0);
+        stable_frame_facts = lib_atomic_u32_load_explicit(&completion_probe.frame_facts, LIB_MEMORY_ORDER_SEQ_CST);
         /* An unchanged text screen is not an executor heartbeat.  Repeated
            publication would flood the app control FIFO and starve Console
            raw input behind redundant frame completions. */
@@ -114,14 +112,13 @@ int main(void)
         assert(kvm_base_publisher_copy_published_frame(&fixture.publisher, first_run, frame));
         assert(frame->frame.sequence == stable_sequence);
         assert(stable_frame_facts > 0);
-        assert(InterlockedCompareExchange(&completion_probe.frame_facts, 0, 0) ==
+        assert(lib_atomic_u32_load_explicit(&completion_probe.frame_facts, LIB_MEMORY_ORDER_SEQ_CST) ==
             stable_frame_facts);
         /* Executor paint callbacks are frame facts only. They must not create
            additional lifecycle completions while the machine stays running. */
-        stable_state_facts = InterlockedCompareExchange(
-            &completion_probe.state_facts, 0, 0);
+        stable_state_facts = lib_atomic_u32_load_explicit(&completion_probe.state_facts, LIB_MEMORY_ORDER_SEQ_CST);
         app_softpc_test_sleep_milliseconds(150u);
-        assert(InterlockedCompareExchange(&completion_probe.state_facts, 0, 0) ==
+        assert(lib_atomic_u32_load_explicit(&completion_probe.state_facts, LIB_MEMORY_ORDER_SEQ_CST) ==
             stable_state_facts);
     }
     /* Runtime owns copied frame production only.  Component existence and
@@ -160,9 +157,3 @@ int main(void)
     assert(app_softpc_test_remove_image(path));
     return 0;
 }
-#else
-int main(void)
-{
-    return 0;
-}
-#endif

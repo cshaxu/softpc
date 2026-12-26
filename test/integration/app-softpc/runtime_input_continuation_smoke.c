@@ -5,9 +5,6 @@
 #include <assert.h>
 #include <stdio.h>
 
-#ifdef _WIN32
-#include <windows.h>
-
 static int integration_app_softpc_test_runtime_input_wait_for_byte(app_softpc_machine *machine,
     lib_u32 address, lib_u8 expected, lib_u64 deadline)
 {
@@ -125,9 +122,3 @@ int main(void)
     assert(app_softpc_test_remove_image(image_path));
     return 0;
 }
-#else
-int main(void)
-{
-    return 0;
-}
-#endif

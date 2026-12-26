@@ -1,7 +1,7 @@
 #include <assert.h>
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
-#include "lib/types/os_file_interface.h"
+#include "../../lib/storage/file_probe_interface.h"
 #include "lib/storage/file_interface.h"
 #include "app-softpc/product/extensions.c"
 
@@ -114,7 +114,7 @@ int main(void)
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_INIT, line, &result);
     assert(lib_text_find_substring(result.text, "Machine loaded and paused.") != LIB_NULL);
-    assert(lib_win32_wremove(L"snapshot space-\u6d4b-\U0001f3b5.spcs") == 0);
+    assert(lib_storage_test_remove_file(path));
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_PAUSED, "save .", &result);
     assert(lib_text_find_substring(result.text, "Cannot save machine state.") != LIB_NULL);

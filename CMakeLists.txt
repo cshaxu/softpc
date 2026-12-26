@@ -151,7 +151,7 @@ set_source_files_properties(src/app-softpc/softpc.new/base/system/illegalp.c PRO
 set_source_files_properties(src/app-softpc/softpc.new/base/support/time_day.c PROPERTIES
     COMPILE_OPTIONS "-iquote${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new/base/inc")
 set_source_files_properties(src/app-softpc/softpc.new/host/src/nt_sound.c
-    test/app-softpc/softpc.new/host/src/sound_state_smoke.c PROPERTIES
+    test/app-softpc/softpc.new/host/src/win32/sound_state_smoke.c PROPERTIES
     COMPILE_DEFINITIONS WIN32_LEAN_AND_MEAN)
 add_library(app-softpc-devices OBJECT
     src/app-softpc/softpc.new/base/support/ios.c
@@ -344,6 +344,7 @@ add_executable(app-softpc-test-config-smoke test/app-softpc/product/config_smoke
 add_executable(app-softpc-test-extensions-smoke test/app-softpc/product/extensions_smoke.c)
 target_include_directories(app-softpc-test-extensions-smoke PRIVATE src)
 target_link_libraries(app-softpc-test-extensions-smoke PRIVATE ibmpc-product-floppy emulator-snapshot emulator-product lib-storage)
+lib_storage_test_file_probe(app-softpc-test-extensions-smoke)
 add_test(NAME "app-softpc/product/extensions_smoke" COMMAND app-softpc-test-extensions-smoke)
 set_tests_properties("app-softpc/product/extensions_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 target_include_directories(app-softpc-test-config-smoke PRIVATE src)
@@ -376,6 +377,7 @@ softpc_test_suite(app-softpc-test-machine-tests app-softpc/machine
     event_queue_smoke keyboard_smoke
     dual_media_smoke irq_smoke pit_smoke fdc_smoke printer_smoke serial_smoke
     mouse_smoke bop_smoke x87_span_spc486 x87_page_spc486 bit_index_spc486)
+lib_storage_test_file_probe(app-softpc-test-machine-tests)
 target_sources(app-softpc-test-machine-tests PRIVATE test/app-softpc/compat/ccpu/observer_probe.c)
 target_link_libraries(app-softpc-test-machine-tests PRIVATE app-softpc-machine)
 set(test_mirror "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new")
@@ -411,7 +413,7 @@ target_include_directories(integration-app-softpc-test-audio-lifecycle-smoke PRI
 add_test(NAME "integration/app-softpc/audio_lifecycle_smoke" COMMAND integration-app-softpc-test-audio-lifecycle-smoke)
 set_tests_properties("integration/app-softpc/audio_lifecycle_smoke" PROPERTIES
     LABELS "integration;native_audio")
-add_executable(app-softpc-test-keycode-smoke test/app-softpc/softpc.new/host/src/keycode_smoke.c)
+add_executable(app-softpc-test-keycode-smoke test/app-softpc/softpc.new/host/src/win32/keycode_smoke.c)
 target_sources(app-softpc-test-keycode-smoke PRIVATE
     "$<FILTER:$<TARGET_OBJECTS:app-softpc-devices>,INCLUDE,/nt_keycd[.]c[.]>")
 target_link_libraries(app-softpc-test-keycode-smoke PRIVATE lib-types)
@@ -432,7 +434,7 @@ target_link_libraries(app-softpc-test-chain2-rule-smoke PRIVATE app-softpc-machi
 add_test(NAME "app-softpc/softpc.new/base/cvidc/chain2_rule_smoke" COMMAND app-softpc-test-chain2-rule-smoke)
 add_executable(app-softpc-test-text-console-compat-smoke
     test/app-softpc/machine/text_console_compat_smoke.c
-    test/app-softpc/compat/text_console_compat_smoke.c)
+    test/app-softpc/compat/win32/text_console_compat_smoke.c)
 target_link_libraries(app-softpc-test-text-console-compat-smoke PRIVATE app-softpc-machine)
 target_include_directories(app-softpc-test-text-console-compat-smoke PRIVATE src src/app-softpc)
 add_test(NAME "app-softpc/machine/text_console_compat_smoke"
@@ -491,8 +493,8 @@ set_target_properties(app-softpc-ccpu-core app-softpc-devices app-softpc-compat
     PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
 add_dependencies(app-softpc-ccpu-core app-softpc-cvid-sources)
 target_link_libraries(app-softpc-runtime-spc386 PRIVATE lib-storage lib-base lib-audio-pcm lib-audio-midi)
-get_target_property(cpu_test_links app-softpc-machine LINK_LIBRARIES)
-list(REMOVE_ITEM cpu_test_links app-softpc-runtime)
+# The 386 probes reuse Machine objects and their own host link contract.
+set(cpu_test_links "$<FILTER:$<TARGET_PROPERTY:app-softpc-machine,LINK_LIBRARIES>,EXCLUDE,^app-softpc-runtime$>")
 softpc_test_suite(app-softpc-test-machine-spc386-tests app-softpc/machine
     machine_spc386 debug_watch_spc386 keyboard_spc386 x87_span_spc386 x87_page_spc386 bit_index_spc386 irq_spc386 pit_spc386)
 set(cpu_tests app-softpc-test-machine-spc386-tests)
@@ -611,7 +613,8 @@ add_test(NAME "app-softpc/machine/snapshot_boundary_smoke" COMMAND app-softpc-te
 set_tests_properties("app-softpc/machine/snapshot_boundary_smoke" PROPERTIES TIMEOUT 15)
 softpc_test_suite(integration-app-softpc-test-runtime-tests integration/app-softpc
     partition_image_smoke runtime_smoke runtime_restart_boot_smoke runtime_input_continuation_smoke)
-target_sources(integration-app-softpc-test-runtime-tests PRIVATE $<TARGET_OBJECTS:app-softpc-test-machine>)
+target_sources(integration-app-softpc-test-runtime-tests PRIVATE
+    test/integration/app-softpc/win32/process.c $<TARGET_OBJECTS:app-softpc-test-machine>)
 target_link_libraries(integration-app-softpc-test-runtime-tests PRIVATE
     app-softpc-machine emulator-machine lib-types lib-console lib-console-broker lib-storage kvm-base kvm-window kvm-console)
 target_include_directories(integration-app-softpc-test-runtime-tests PRIVATE src/app-softpc/product)
@@ -620,6 +623,11 @@ set_property(SOURCE test/integration/app-softpc/runtime_restart_boot_smoke.c APP
 # Start the long guest run early and leave six slots for independent tests.
 set_tests_properties("integration/app-softpc/runtime_restart_boot_smoke" PROPERTIES
     LABELS "integration" PROCESSORS 2 COST 100)
+# Only the measured standalone drivers. Never propagate to a library or an
+# embedded implementation. The source boundary checks the actual commands.
+set_property(SOURCE test/integration/app-softpc/command_provider_smoke.c
+    test/integration/app-softpc/snapshot_transaction_smoke.c APPEND PROPERTY
+    COMPILE_OPTIONS "$<$<AND:$<CONFIG:Release>,$<C_COMPILER_ID:GNU>>:-O1>")
 add_executable(integration-app-softpc-test-command-provider-smoke test/integration/app-softpc/command_provider_smoke.c
     $<TARGET_OBJECTS:app-softpc-product-extensions>)
 target_link_libraries(integration-app-softpc-test-command-provider-smoke PRIVATE ibmpc-product-floppy emulator-snapshot app-softpc-machine ibmpc-product)
@@ -646,7 +654,7 @@ target_compile_definitions(app-softpc-test-gdp-state-smoke PRIVATE
 add_test(NAME "app-softpc/softpc.new/base/cvidc/gdp_state_smoke" COMMAND app-softpc-test-gdp-state-smoke)
 add_test(NAME "checks/standalone_source_boundary"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
-        "-DCOMPILATION_DATABASE=${CMAKE_BINARY_DIR}/compile_commands.json"
+        "-DBOUNDARY_CONFIGURATION=$<CONFIG>" "-DCOMPILATION_DATABASE=${CMAKE_BINARY_DIR}/compile_commands.json"
         "-DCVID_DIR=${cvid_output}" -P "${CMAKE_SOURCE_DIR}/tools/checks/standalone_source_boundary.cmake")
 find_program(SOFTPC_NODE_EXECUTABLE NAMES node)
 if(SOFTPC_NODE_EXECUTABLE)
@@ -741,7 +749,7 @@ set_target_properties(app-softpc-test-queue-archive-smoke PROPERTIES C_STANDARD 
 add_test(NAME "app-softpc/softpc.new/base/system/queue_archive_smoke" COMMAND app-softpc-test-queue-archive-smoke)
 set_tests_properties("app-softpc/softpc.new/base/system/queue_archive_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS app-softpc-test-queue-archive-smoke)
-add_executable(app-softpc-test-sound-state-smoke test/app-softpc/softpc.new/host/src/sound_state_smoke.c)
+add_executable(app-softpc-test-sound-state-smoke test/app-softpc/softpc.new/host/src/win32/sound_state_smoke.c)
 target_include_directories(app-softpc-test-sound-state-smoke PRIVATE src src/app-softpc
     $<TARGET_PROPERTY:app-softpc-devices,INCLUDE_DIRECTORIES>)
 target_compile_definitions(app-softpc-test-sound-state-smoke PRIVATE
@@ -811,7 +819,7 @@ add_test(NAME "app-softpc/compat/sb_midi_smoke" COMMAND app-softpc-test-sb-midi-
 set_tests_properties("app-softpc/compat/sb_midi_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS app-softpc-test-sb-midi-output-smoke)
 add_executable(integration-app-softpc-test-sb-midi-native-smoke
-    test/integration/app-softpc/sb_midi_native_smoke.c
+    test/integration/app-softpc/win32/sb_midi_native_smoke.c
     $<TARGET_OBJECTS:app-softpc-test-dsp-midi> $<TARGET_OBJECTS:app-softpc-test-compat-midi>)
 target_include_directories(integration-app-softpc-test-sb-midi-native-smoke PRIVATE src src/app-softpc
     src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
@@ -840,12 +848,12 @@ target_link_libraries(app-softpc-test-gfi-image-failure-smoke PRIVATE app-softpc
 target_link_libraries(app-softpc-test-hdd-media-failure-smoke PRIVATE lib-storage)
 target_sources(app-softpc-test-audio-failure-smoke PRIVATE
     "$<FILTER:$<TARGET_OBJECTS:app-softpc-devices>,INCLUDE,/nt_sound[.]c[.]>")
-target_link_libraries(app-softpc-test-audio-failure-smoke PRIVATE lib-base user32)
-target_sources(app-softpc-test-platform-failure-smoke PRIVATE test/app-softpc/compat/platform_failure_smoke.c)
+target_link_libraries(app-softpc-test-audio-failure-smoke PRIVATE lib-base)
+target_sources(app-softpc-test-platform-failure-smoke PRIVATE test/app-softpc/compat/win32/platform_failure_smoke.c)
 get_target_property(shutdown_test_links app-softpc-product LINK_LIBRARIES)
 add_executable(app-softpc-test-platform-failure-spc386-smoke
     test/app-softpc/machine/platform_failure_smoke.c
-    test/app-softpc/compat/platform_failure_smoke.c $<TARGET_OBJECTS:app-softpc-machine>)
+    test/app-softpc/compat/win32/platform_failure_smoke.c $<TARGET_OBJECTS:app-softpc-machine>)
 target_include_directories(app-softpc-test-platform-failure-spc386-smoke PRIVATE src src/app-softpc
     $<TARGET_PROPERTY:app-softpc-compat,INCLUDE_DIRECTORIES>)
 target_compile_definitions(app-softpc-test-platform-failure-spc386-smoke PRIVATE
@@ -934,7 +942,7 @@ foreach(softpc_test_target IN ITEMS ${SOFTPC_TEST_TARGETS} app-softpc-test-confi
     endif()
 endforeach()
 
-add_executable(integration-app-softpc-test-package-smoke test/integration/app-softpc/package_smoke.c
+add_executable(integration-app-softpc-test-package-smoke test/integration/app-softpc/win32/package_smoke.c
     $<TARGET_OBJECTS:app-softpc-product-config>)
 # Use the released layout and immutable media with a disposable overlay configuration.
 file(GENERATE OUTPUT "${SOFTPC_OUTPUT_DIRECTORY}/softpc.ini" CONTENT

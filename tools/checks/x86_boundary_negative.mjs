@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { checkBoundary } from './x86_boundary.mjs';
 
 const root = mkdtempSync(join(process.cwd(), 'x86-boundary-')).replaceAll('\\', '/');
-const check = () => checkBoundary(root, join(root, 'compile_commands.json'));
+const check = (release = false) => checkBoundary(root, join(root, 'compile_commands.json'), release);
 
 function write(name, body) {
     const path = join(root, name);
@@ -122,11 +122,50 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
         write('compile_commands.json', JSON.stringify([{ ...unit, output: 'src/' + owner + '/CMakeFiles/probe.dir/probe.obj' }]));
         check();
     }
+    const driver = 'test/integration/app-softpc/command_provider_smoke.c';
+    const compile = (file, flags) => write('compile_commands.json',
+        JSON.stringify([{ directory: root, file, command: 'cc -O3 -UNDEBUG ' + flags }]));
+    write(driver, '#include "fixture.h"');
+    compile(driver, '-O1');
+    write('test/integration/app-softpc/fixture.h', '#include "lib/base/sync_interface.h"');
+    check(true);
+    write('test/integration/app-softpc/fixture.h', '#include "embedded.c"');
+    assert.throws(() => check(true), /embedded implementation/);
+    rmSync(join(root, 'test/integration/app-softpc/fixture.h'));
+    for (const flags of ['-O1 -DNDEBUG', '-O1 -O0', '-O1 -include embedded.c', '']) {
+        compile(driver, flags);
+        assert.throws(() => check(true), /Driver options:/);
+    }
+    for (const file of ['src/app-softpc/machine/driver.c', 'test/app-softpc/machine/test.c',
+        'build/generated.c', 'src/app-softpc/softpc.new/core.c']) {
+        compile(file, '-O1');
+        assert.throws(() => check(true), /Driver options:/);
+    }
+    write('compile_commands.json', database);
+    write('test/integration/app-softpc/win32/process.c', '#include <windows.h>');
+    write('test/lib/base/win32/probe.c', '#include "lib/base/win32/sync.c"');
+    check();
+    for (const header of ['windows.h', 'WinUser.h', 'unistd.h', 'sys/time.h',
+        'lib\\types\\OS_SYNC_interface.h', 'lib/base/win32/sync.c', 'lib/base/linux/input.h'])
+        reject('test/app-softpc/fixture.h', '#include /* native */ "' + header + '"', /native dependency/);
+    for (const token of ['#if defined(_WIN32)', 'Sleep(5);', '_wremove(p);', 'lib_win32_get_tick_count();'])
+        reject('test/integration/app-softpc/fixture.h', token, /native operation/);
+    reject('test/lib/base/win32/foreign.c', '#include "lib/base/linux/sync.c"', /native dependency/);
+    reject('test/lib/base/win32/foreign.c', '#include "lib/base/sync.c"', /foreign implementation/);
+    reject('test/lib/base/win32/foreign.c', '#include "lib/window/win32/input.c"', /native dependency/);
+    reject('test/app-softpc/compat/win32/foreign.c', '#include "compat/audio.c"', /foreign implementation/);
+    reject('test/app-softpc/machine/foreign.c', '#include "emulator/session/session_interface.h"', /session_interface/);
+    for (const [leaf, host] of [['linux', 'win32'], ['win32', 'linux']]) {
+        const file = 'test/lib/base/' + leaf + '/binding.c';
+        write(file, '/* controlled native test */');
+        compile(file, '-Ibuild/include/' + host);
+        assert.throws(check, /Foreign native binding/);
+        compile(file, '-Ibuild/include/' + leaf + ' -Ibuild/include/' + host);
+        check();
+    }
     const unavailable = { directory: root, file: 'src/lib/window/linux/component.c', command: 'cc',
         output: 'test/kvm/CMakeFiles/kvm-test-window-component.dir/component.obj' };
-    write('compile_commands.json', JSON.stringify([unavailable]));
-    check();
-    for (const change of [{ file: 'src/lib/window/win32/component.c' }, { output: 'test/kvm/helper.obj' }]) {
+    for (const change of [{}, { file: 'src/lib/window/win32/component.c' }, { output: 'test/kvm/helper.obj' }]) {
         write('compile_commands.json', JSON.stringify([{ ...unavailable, ...change }]));
         assert.throws(check, /Build ownership:/);
     }

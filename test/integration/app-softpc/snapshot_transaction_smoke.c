@@ -12,9 +12,6 @@
 #include <assert.h>
 #include <stdio.h>
 
-#ifdef _WIN32
-#include <windows.h>
-
 typedef struct integration_app_softpc_test_snapshot_bytes {
     lib_u8 *bytes;
     lib_size count;
@@ -452,11 +449,3 @@ usage:
     fprintf(stderr, "usage: %s [save|save-empty|load|load-empty media snapshot]\n", argv[0]);
     return 1;
 }
-#else
-int main(int argc, char **argv)
-{
-    (void)argc;
-    (void)argv;
-    return 0;
-}
-#endif

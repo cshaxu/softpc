@@ -44,6 +44,8 @@ function allowed(file, token, target) {
         return /^src\/(lib\/storage|emulator\/machine)\/[^/]+_interface\.h$/.test(target) ||
             (test && /^src\/lib\/types\/(file|test)_interface\.h$/.test(target));
     }
+    if (target === 'test/lib/storage/file_probe_interface.h')
+        return /^test\/app-softpc\/(product\/extensions|machine\/(printer|serial))_smoke\.c$/.test(file);
     if (target.startsWith('test/lib/'))
         return target === 'test/lib/audio/pcm/probe_interface.h' &&
             (file === 'test/app-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/app-softpc/machine/sound_smoke.c');
@@ -70,7 +72,7 @@ function allowed(file, token, target) {
             (!/^app-softpc\/(machine|compat|softpc\.new)\//.test(dependency) ||
              (file === app + 'product/composed_machine.c' && target === app + 'machine/vm_interface.h'));
     case 'app-softpc/machine':
-        if (!test && /^(emulator|x86-debug|ibmpc-product)$/.test(to))
+        if (/^(emulator|x86-debug|ibmpc-product)$/.test(to))
             return /^((emulator\/machine\/machine)|(x86-debug\/product\/(protocol|linear)))_interface\.h$/.test(dependency);
         return to !== 'app-softpc/product' && !(file === app + 'machine/vm_interface.h' && target.startsWith(app));
     case 'app-softpc/softpc.new':
@@ -210,7 +212,30 @@ function checkNames(files) {
     for (const [name, message] of imports) if (!fixtures.has(name)) throw Error(message);
 }
 
-export function checkBoundary(root, database) {
+// A portable driver can call an OS-backed contract, but only its platform
+// provider can name the native bindings. XP declarations remain owned by XP.
+// These two frozen host providers predate platform subdirectories.
+const hostImplementations = new Map([
+    ['test/app-softpc/compat/win32/platform_failure_smoke.c', compat + 'platform.c'],
+    ['test/app-softpc/softpc.new/host/src/win32/sound_state_smoke.c', mirror + 'host/src/nt_sound.c']
+]);
+const nativeHeader = /(?:^|\/)(windows|winnt|winuser|winbase|wincon|wingdi|winmm|mmsystem|winsock2?|processthreadsapi|synchapi|io|direct|process|conio|pthread|unistd|sys\/[^/]+|os_\w+_interface)\.h$/;
+const nativeUse = /\b(?:_?WIN(?:32|64)|__linux__|__unix__|lib_(?:win32|linux)_\w+|_w(?:remove|fopen)|GetTickCount(?:64)?|GetProcessTimes|GetCurrentProcess|Sleep|WaitFor(?:Single|Multiple)Objects?|SetEvent|ResetEvent|CloseHandle|Create(?:Thread|Event|Process)[AW]?|Interlocked\w+|pthread_\w+)\b/;
+const drivers = /^test\/integration\/app-softpc\/(command_provider|snapshot_transaction)_smoke\.c$/;
+
+function checkDriver(source, command, release) {
+    const flags = command.split(/\s+/);
+    const opt = flags.filter(flag => /^-O\w*$/.test(flag));
+    if (!source.endsWith('.c') || !release) return false;
+    const driver = drivers.test(source);
+    if (opt.join(' ') !== (driver ? '-O3 -O1' : '-O3') ||
+        (driver && (flags.findLast(flag => /^-[DU]NDEBUG\b/.test(flag)) !== '-UNDEBUG' ||
+            flags.some(flag => /^-(include|imacros)/.test(flag)))))
+        throw Error('Driver options: ' + source);
+    return driver;
+}
+
+export function checkBoundary(root, database, release = true) {
     const key = path => relative(root, path).replaceAll('\\', '/').toLowerCase();
     const files = new Map();
     for (const tree of ['src', 'test']) {
@@ -248,6 +273,11 @@ export function checkBoundary(root, database) {
                 if (/\bemulator_session_bind_presentation\b/.test(code))
                     fail('Session must construct Presentation');
             }
+            if (file.startsWith('test/') && !/\/(win32|linux)\//.test(file)) {
+                const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
+                const native = code.match(nativeUse);
+                if (native) fail('native operation ' + native[0]);
+            }
             contents.set(file, text);
         }
         if (/^(src|test)\/(app-softpc|integration)\//.test(file) &&
@@ -265,13 +295,24 @@ export function checkBoundary(root, database) {
             }
             const header = token.slice(1, -1).replaceAll('\\', '/').toLowerCase().replace(/^(\.\/)+/, '');
             const target = locate(file, header, token.startsWith('"'), search);
+            if (search.driver && target.endsWith('.c')) fail('embedded implementation ' + target);
+            if (file.startsWith('test/')) {
+                const platform = file.match(/\/(win32|linux)\//)?.[1];
+                const provider = target.match(/\/(win32|linux)\//)?.[1];
+                if ((provider && (provider !== platform || dirname(file).slice(5) !== dirname(target).replace(/^(src|test)\//, ''))) ||
+                    (!platform && (nativeHeader.test(header) || nativeHeader.test(target))))
+                    fail('native dependency ' + token);
+                if (target.endsWith('.c') && dirname(file).slice(5) !== dirname(target).replace(/^(src|test)\//, '') &&
+                    hostImplementations.get(file) !== target)
+                    fail('foreign implementation ' + target);
+            }
             if (peerTest && !adapter.test(target) && owner(target) !== 'app-utils') {
                 if (owner(target) === owner(file)) inspect(target, search);
                 continue;
             }
             if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|app-utils|host)\/|test\/)/.test(target)) continue;
             if (!allowed(file, token, target)) fail(token + ' -> ' + target);
-            if (adapter.test(target) || /^(src|test)\/app-softpc\//.test(target)) inspect(target, search);
+            if (search.driver || adapter.test(target) || /^(src|test)\/app-softpc\//.test(target)) inspect(target, search);
         }
     }
 
@@ -281,17 +322,20 @@ export function checkBoundary(root, database) {
         const shared = /^src\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.exec(source);
         if (shared || adapter.test(source)) {
             const object = relative(directory, resolve(directory, output)).replaceAll('\\', '/').toLowerCase();
-            if (!(shared && object.startsWith('src/' + shared[1] + '/')) && !object.startsWith('test/' + owner(source) + '/') &&
-                !(source === 'src/lib/window/linux/component.c' &&
-                  object.startsWith('test/kvm/cmakefiles/kvm-test-window-component.dir/')))
+            if (!object.startsWith((shared ? 'src/' : 'test/') + owner(source) + '/'))
                 throw Error('Build ownership: ' + object + ' compiles ' + source);
         }
+        const driver = checkDriver(source, command, release);
         if (!files.has(source)) continue;
         const quote = [], include = [];
         for (const [, option, quoted, bare] of command.matchAll(/(?:^|\s)-(iquote|I)\s*(?:"([^"]+)"|(\S+))/g))
             (option === 'I' ? include : quote).push(key(resolve(directory, quoted ?? bare)));
-        const id = JSON.stringify([quote, include]);
-        if (!contexts.has(id)) contexts.set(id, { quote, include, seen: new Set() });
+        const leaf = source.match(/^test\/lib\/.+\/(linux|win32)\//)?.[1];
+        const binding = include.find(path => /\/include\/(linux|win32)$/.test(path));
+        if (leaf && binding && !binding.endsWith('/' + leaf))
+            throw Error('Foreign native binding: ' + source + ' -> ' + binding);
+        const id = JSON.stringify([quote, include, driver]);
+        if (!contexts.has(id)) contexts.set(id, { quote, include, driver, seen: new Set() });
         inspect(source, contexts.get(id));
     }
     const inactive = { quote: [], include: defaults, seen: scanned };
@@ -300,4 +344,4 @@ export function checkBoundary(root, database) {
 }
 
 if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)
-    checkBoundary(process.argv[2], process.argv[3]);
+    checkBoundary(process.argv[2], process.argv[3], !process.argv[4] || process.argv[4] === 'Release');

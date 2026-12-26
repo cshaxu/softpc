@@ -1,8 +1,6 @@
 #include "../fixture_time_interface.h"
 #include <assert.h>
 
-#include <windows.h>
-
 #include "insignia.h"
 #include "timestmp.h"
 

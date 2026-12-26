@@ -106,3 +106,79 @@ existing Base dependency direction, test ownership and symmetric CPU coverage.
 Avoid new wrappers, global compiler policy, split fixtures and work on cache
 hits. Parallel exploratory timing was rechecked separately. Shared code stays
 frozen pending a decision.
+
+## Implementation ledger
+
+Owner subsequently admitted P6–P11 from 32aa237c. Audit each test source,
+header and configured translation in the five shared pairs, App and integration.
+Classify as portable, platform-specific provider, or frozen production ABI.
+Verify each with resolved imports, owner checks, manifests and full regression.
+Complete when every group has a disposition and production stays unchanged.
+
+| Work | Owner and proof |
+| --- | --- |
+| P6 | Coordinator reviews actual imports, object selection and providers. |
+| P7 | App and integration remove direct OS dependencies from portable tests. |
+| P8 | Shared and host tests isolate platform probes and preserve faults. |
+| P9 | Coordinator and shared tests reject invalid edges with negative cases. |
+| P10 | Coordinator checks source-local options and embedded implementations. |
+| P11 | Coordinator qualifies, compares inventory and verifies both releases. |
+
+## P6–P11 disposition and final review
+
+One coordinated candidate across the source, registration and build gates.
+Production and templates remained frozen. From 32aa237c the Git delta under
+src is empty, including both XP roots, zero additional hunks and +0/-0.
+
+- P6. Scanned direct includes, fixture consumers, actual compiler paths,
+  CMake source and link properties and Ninja dependencies. Of 559 configured
+  commands, 202 compile test sources. 80 include windows.h vs 95 previously.
+  Of those, 24 compile Lib Win32 providers, five App Win32 probes and three
+  integration Win32 providers. The other 48 compile App tests with the
+  recovered insignia.h ABI. Retain XP types and Compat calls, including VGA
+  console and DIB assertions. No portable test directly includes windows.h
+  or a Types native binding. This does not make the XP build portable.
+- P7. Use Base events, tasks and clocks, Types atomics and independent Storage
+  UTF-8 file probes. Preserve manual/auto reset, sequence ordering, timeouts,
+  native filenames, EOF, append, cleanup retries and failure injection.
+- P8. Move six native cases to Win32 ownership. Keep CPU sampling behind a
+  fixture interface with the same 100 ns units and idle threshold. Keep the
+  two legacy white boxes for platform.c and nt_sound.c scoped to their actual
+  providers. Remove five cross-level C includes and three private header
+  edges in Lib. Assert public close exactly once at Storage and lock failure
+  cleanup at Linux. KVM injects unsupported start at its own event boundary.
+  Lib tests the actual Linux unavailable implementation, one added case.
+- P9. Verify exact private owner, host vocabulary, resolved platform includes,
+  configured source ownership, direct library and link option visibility,
+  typed fixture consumers and exported helper sources. Reject misplaced
+  platform drivers, unrelated parents, siblings, native operations, private
+  imports, injected implementations and incorrect release flags. The first
+  passing run still showed four Linux doubles selecting Win32 SDK headers
+  in Ninja dependencies. Supply the Linux declarations before host include
+  paths on those test targets. All nine Linux test commands now have zero
+  Win32 header dependencies. Negative checks exercise swapped search order.
+  Token checks cover known host names, not arbitrary external API semantics.
+- P10. Only command_provider and snapshot_transaction drivers use final
+  -O1 with assertions on. Neither embeds a C file. All other Release C
+  commands retain -O3, including both CPUs and generated sources. No global
+  Lean macro. The paired P1 evidence above applies to command_provider,
+  not total delivery. No production performance change was attempted.
+- P11. Initial restricted run failed symlink creation and two desktop
+  cases. All three passed unchanged on the regular host. Cause of the
+  desktop failures was not independently isolated. Full host run 247/247
+  in 55.34 s, followed by the Linux header correction and final rerun.
+  Final delivery 55.20 s before Git, builds 2.408 and 2.229 s on warm caches,
+  publish 1.459 s, CTest 42.51 s. All 207 unit, 20 integration and 20 checks
+  passed, including six desktop and three native audio. No skipped cases.
+  A native Linux host and its file lock case were not exercised.
+
+Eight review dimensions cover the performance samples, complexity, file
+boundaries, simplicity, direction, coverage, execution cost and symmetry.
+Changed test C/H totals 30 to 33 paths, 6096 to 6044 lines. Lexical CC
+estimate for recognized function bodies (one plus if, loop, case, ternary
+and short-circuit tokens) 1092 to 1087, peak 27 unchanged. Direct assert
+and lib_test_assert calls 1118 to 1134. Build and check scripts +214/-64.
+No new production API, library, OS strategy or runtime state. Keep shared
+and App checks in their existing owners. Parallel work covered separate
+providers. Use the regular Windows host for qualification and check actual
+binding order in addition to source paths. Final approval remains with the owner.

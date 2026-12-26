@@ -2,11 +2,12 @@
 #include "machine/machine.h"
 #include "../fixture_cleanup_interface.h"
 #include "../fixture_floppy_interface.h"
+#include "../../lib/storage/file_probe_interface.h"
+#include "lib/storage/file_interface.h"
 
 #include <assert.h>
 #include <errno.h>
 #include <stdio.h>
-#include <wchar.h>
 
 #include "insignia.h"
 #include "host_def.h"
@@ -24,7 +25,6 @@ int main(void)
 {
     const char *path = "softpc-serial-smoke.img";
     const char *output_path = "softpc-serial-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin";
-    const wchar_t *native_path = L"softpc-serial-\u6d4b-\U0001f3b5.bin";
     app_softpc_machine_options options = { path, NULL };
     app_softpc_machine *machine = NULL;
     half_word status = 0u;
@@ -34,18 +34,14 @@ int main(void)
     int modem = 0;
 
     app_softpc_test_write_floppy(path, (unsigned char[512]){0});
-    assert(_wremove(native_path) == 0 || errno == ENOENT);
+    assert(lib_storage_test_remove_file(output_path) || errno == ENOENT);
     options.serial_output_path = output_path;
     assert(app_softpc_machine_create(&options, &machine) == APP_SOFTPC_MACHINE_OK);
     assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     /* No endpoint is created before transmission. Seed an existing file to
        prove append without truncation through a non-code-page native name. */
-    assert(_wfopen(native_path, L"rb") == NULL);
-    {
-        FILE *file = _wfopen(native_path, L"wb");
-        assert(file != NULL && fputc('P', file) == 'P');
-        assert(fclose(file) == 0);
-    }
+    assert(lib_storage_test_open_binary(output_path) == NULL);
+    assert(lib_storage_file_write_all(output_path, "P", 1u) == LIB_STATUS_OK);
 
     /* The original UART remains the controller.  Exercise the recovered
        host edge independently: fixed-profile COM1 is connected, has no
@@ -63,7 +59,7 @@ int main(void)
     assert(app_softpc_compat_devices_device_snapshot_capture_serial_host(&saved));
     assert(app_softpc_compat_devices_device_snapshot_restore_serial_host(&saved));
     {
-        FILE *file = _wfopen(native_path, L"rb");
+        FILE *file = lib_storage_test_open_binary(output_path);
         assert(file != NULL && fgetc(file) == 'P' && fgetc(file) == 'S');
         assert(fclose(file) == 0); /* Visible before device close. */
     }
@@ -85,7 +81,7 @@ int main(void)
     app_softpc_machine_destroy(machine);
     {
         unsigned char output[4];
-        FILE *file = _wfopen(native_path, L"rb");
+        FILE *file = lib_storage_test_open_binary(output_path);
         assert(file != NULL);
         assert(fread(output, 1u, sizeof(output), file) == sizeof(output));
         assert(output[0] == 'P');
@@ -95,7 +91,7 @@ int main(void)
         assert(fgetc(file) == EOF);
         assert(fclose(file) == 0);
     }
-    assert(_wremove(native_path) == 0);
+    assert(lib_storage_test_remove_file(output_path));
     assert(app_softpc_test_remove_image(path));
     return 0;
 }

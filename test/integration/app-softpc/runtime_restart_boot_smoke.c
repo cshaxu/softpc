@@ -1,15 +1,13 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/memory_interface.h"
 #include "machine_fixture.h"
+#include "process_interface.h"
 
 #include <stdio.h>
 
-#ifdef _WIN32
-#include <windows.h>
-
 typedef struct integration_app_softpc_test_runtime_frame_probe {
-    volatile LONG last_sequence;
-    volatile LONG last_generation;
-    volatile LONG frame_count;
+    lib_atomic_u32 last_sequence;
+    lib_atomic_u32 last_generation;
 } integration_app_softpc_test_runtime_frame_probe;
 
 #define INTEGRATION_APP_SOFTPC_TEST_REQUIRE(condition) do { \
@@ -60,21 +58,14 @@ static int integration_app_softpc_test_wait_for_caption(integration_app_softpc_t
     return matched;
 }
 
-static ULONGLONG integration_app_softpc_test_cpu_ticks(const FILETIME *kernel, const FILETIME *user)
-{
-    return (((ULONGLONG)kernel->dwHighDateTime << 32) | kernel->dwLowDateTime) +
-        (((ULONGLONG)user->dwHighDateTime << 32) | user->dwLowDateTime);
-}
-
 static void integration_app_softpc_test_receive_frame(void *opaque, lib_u32 sequence, lib_bool graphics,
     lib_u32 run_generation)
 {
     integration_app_softpc_test_runtime_frame_probe *probe = (integration_app_softpc_test_runtime_frame_probe *)opaque;
     (void)graphics;
     if (probe == NULL) return;
-    InterlockedExchange(&probe->last_sequence, (LONG)sequence);
-    InterlockedExchange(&probe->last_generation, (LONG)run_generation);
-    InterlockedIncrement(&probe->frame_count);
+    lib_atomic_u32_store_explicit(&probe->last_sequence, sequence, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_u32_store_explicit(&probe->last_generation, run_generation, LIB_MEMORY_ORDER_SEQ_CST);
 }
 
 static int integration_app_softpc_test_wait_for_frame_of_run(const integration_app_softpc_test_runtime_frame_probe *probe,
@@ -82,10 +73,8 @@ static int integration_app_softpc_test_wait_for_frame_of_run(const integration_a
 {
     lib_u64 deadline = app_softpc_test_clock_milliseconds() + 10000u;
     do {
-        lib_u32 sequence = (lib_u32)InterlockedCompareExchange(
-            (volatile LONG *)&probe->last_sequence, 0, 0);
-        lib_u32 generation = (lib_u32)InterlockedCompareExchange(
-            (volatile LONG *)&probe->last_generation, 0, 0);
+        lib_u32 sequence = lib_atomic_u32_load_explicit(&probe->last_sequence, LIB_MEMORY_ORDER_SEQ_CST);
+        lib_u32 generation = lib_atomic_u32_load_explicit(&probe->last_generation, LIB_MEMORY_ORDER_SEQ_CST);
         if (generation == run_generation && sequence > after_sequence)
             return 1;
         app_softpc_test_sleep_milliseconds(10u);
@@ -153,7 +142,7 @@ static void integration_app_softpc_test_report_last_frame(integration_app_softpc
     }
 }
 
-static int integration_app_softpc_test_wait_for_dos_prompt(integration_app_softpc_test_machine_fixture *fixture, DWORD timeout_ms)
+static int integration_app_softpc_test_wait_for_dos_prompt(integration_app_softpc_test_machine_fixture *fixture, lib_u32 timeout_ms)
 {
     static kvm_types_window_frame_storage frame;
     lib_u64 deadline = app_softpc_test_clock_milliseconds() + timeout_ms;
@@ -378,23 +367,20 @@ int main(void)
     INTEGRATION_APP_SOFTPC_TEST_REQUIRE(integration_app_softpc_test_run_reaches_post_bios(&fixture, &frame_probe,
         generation, 0u));
     {
-        FILETIME created, exited, kernel, user;
-        ULONGLONG before;
+        lib_u64 before, after;
         /* A copied prompt alone cannot prove idle: a busy CCPU can draw it.
            Allow the original heuristic to settle, then bound CPU time, not
            host speed. 25 percent leaves generous CI margin above idle. */
         app_softpc_test_sleep_milliseconds(1000u);
-        INTEGRATION_APP_SOFTPC_TEST_REQUIRE(GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user));
-        before = integration_app_softpc_test_cpu_ticks(&kernel, &user);
+        INTEGRATION_APP_SOFTPC_TEST_REQUIRE(integration_app_softpc_test_process_cpu_100ns(&before));
         app_softpc_test_sleep_milliseconds(2000u);
-        INTEGRATION_APP_SOFTPC_TEST_REQUIRE(GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user));
+        INTEGRATION_APP_SOFTPC_TEST_REQUIRE(integration_app_softpc_test_process_cpu_100ns(&after));
         fprintf(stderr, "DOS idle CPU: %.2f ms over 2000 ms\n",
-            (double)(integration_app_softpc_test_cpu_ticks(&kernel, &user) - before) / 10000.0);
-        INTEGRATION_APP_SOFTPC_TEST_REQUIRE(integration_app_softpc_test_cpu_ticks(&kernel, &user) - before < 5000000u);
+            (double)(after - before) / 10000.0);
+        INTEGRATION_APP_SOFTPC_TEST_REQUIRE(after - before < 5000000u);
         INTEGRATION_APP_SOFTPC_TEST_REQUIRE(emulator_machine_state_get(runtime) == EMULATOR_MACHINE_RUNNING);
     }
-    sequence = (lib_u32)InterlockedCompareExchange(
-        &frame_probe.last_sequence, 0, 0);
+    sequence = lib_atomic_u32_load_explicit(&frame_probe.last_sequence, LIB_MEMORY_ORDER_SEQ_CST);
 
     /* Monitor `stop` normally arrives after pause has returned Current
        Console to the cooked monitor.  Repeat that exact public path: reset
@@ -409,8 +395,7 @@ int main(void)
         INTEGRATION_APP_SOFTPC_TEST_REQUIRE(generation != 0u);
         INTEGRATION_APP_SOFTPC_TEST_REQUIRE(integration_app_softpc_test_run_reaches_post_bios(&fixture, &frame_probe,
             generation, sequence));
-        sequence = (lib_u32)InterlockedCompareExchange(
-            &frame_probe.last_sequence, 0, 0);
+        sequence = lib_atomic_u32_load_explicit(&frame_probe.last_sequence, LIB_MEMORY_ORDER_SEQ_CST);
     }
 
     INTEGRATION_APP_SOFTPC_TEST_REQUIRE(integration_app_softpc_test_enter_windows(&fixture));
@@ -429,6 +414,3 @@ cleanup:
     app_softpc_machine_destroy(machine);
     return result;
 }
-#else
-int main(void) { return 0; }
-#endif

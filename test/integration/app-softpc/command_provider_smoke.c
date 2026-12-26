@@ -1,12 +1,12 @@
 #include "../../app-softpc/fixture_floppy_interface.h"
 #include "kvm/base/publisher_interface.h"
+#include "lib/base/sync_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "ibmpc-product/entry_interface.h"
 #include "product/extensions_interface.h"
 #include "machine/driver_interface.h"
 
-#include <windows.h>
 #include <assert.h>
 #include <stdio.h>
 
@@ -22,13 +22,13 @@ static lib_status integration_app_softpc_test_execute_x86(emulator_machine *mach
 }
 
 typedef struct integration_app_softpc_test_completions {
-    HANDLE paused;
-    HANDLE running;
-    HANDLE stopped;
+    lib_base_sync_event *paused;
+    lib_base_sync_event *running;
+    lib_base_sync_event *stopped;
 } integration_app_softpc_test_completions;
 
 static app_softpc_machine *integration_app_softpc_test_observed_product;
-static HANDLE integration_app_softpc_test_program_completed;
+static lib_base_sync_event *integration_app_softpc_test_program_completed;
 static lib_status (*integration_app_softpc_test_copy_product_frame)(void *, kvm_types_window_frame_storage *, lib_bool *);
 
 /* Observe a disposable program's result on the executor, never race a host
@@ -40,7 +40,7 @@ static lib_status integration_app_softpc_test_observe_program(void *context, kvm
     lib_status copied = integration_app_softpc_test_copy_product_frame(context, frame, produced);
     if (app_softpc_machine_read_physical(integration_app_softpc_test_observed_product, 0x600u, &marker, sizeof(marker)) ==
             APP_SOFTPC_MACHINE_OK && marker == 0x56781234u)
-        SetEvent(integration_app_softpc_test_program_completed);
+        assert(lib_base_sync_event_signal(integration_app_softpc_test_program_completed) == LIB_STATUS_OK);
     return copied;
 }
 
@@ -50,14 +50,14 @@ static void integration_app_softpc_test_note_state(void *opaque, emulator_machin
     (void)generation;
     fprintf(stderr, "debug probe completion: %d\n", (int)state);
     if (state == EMULATOR_MACHINE_PAUSED || state == EMULATOR_MACHINE_RESET_COMPLETED)
-        SetEvent(events->paused);
-    if (state == EMULATOR_MACHINE_RUNNING) SetEvent(events->running);
-    if (state == EMULATOR_MACHINE_STOPPED) SetEvent(events->stopped);
+        assert(lib_base_sync_event_signal(events->paused) == LIB_STATUS_OK);
+    if (state == EMULATOR_MACHINE_RUNNING) assert(lib_base_sync_event_signal(events->running) == LIB_STATUS_OK);
+    if (state == EMULATOR_MACHINE_STOPPED) assert(lib_base_sync_event_signal(events->stopped) == LIB_STATUS_OK);
 }
 
-static void integration_app_softpc_test_wait_for(HANDLE event)
+static void integration_app_softpc_test_wait_for(lib_base_sync_event *event)
 {
-    assert(WaitForSingleObject(event, 10000u) == WAIT_OBJECT_0);
+    assert(lib_base_sync_event_wait(event, 10000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
 }
 
 static void integration_app_softpc_test_submit(emulator_session_command_provider *provider,
@@ -961,17 +961,18 @@ int main(void)
     emulator_session_command_result result = { 0 };
     emulator_machine_debug_lease lease;
     x86_debug_response value;
-    integration_app_softpc_test_completions events = { CreateEventA(NULL, FALSE, FALSE, NULL),
-        CreateEventA(NULL, FALSE, FALSE, NULL), CreateEventA(NULL, FALSE, FALSE, NULL) };
+    integration_app_softpc_test_completions events;
     lib_u32 saved_eax;
-    assert(events.paused && events.running && events.stopped);
+    assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &events.paused) == LIB_STATUS_OK);
+    assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &events.running) == LIB_STATUS_OK);
+    assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &events.stopped) == LIB_STATUS_OK);
     app_softpc_test_write_idle_sector(path);
     assert(app_softpc_machine_create(&options, &product) == APP_SOFTPC_MACHINE_OK);
     assert(app_softpc_machine_vm_driver_create(&adapter, product) == LIB_STATUS_OK);
     app_softpc_machine_vm_driver_describe(adapter, &driver);
     integration_app_softpc_test_observed_product = product;
-    integration_app_softpc_test_program_completed = CreateEventA(NULL, FALSE, FALSE, NULL);
-    assert(integration_app_softpc_test_program_completed != NULL);
+    assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET,
+        &integration_app_softpc_test_program_completed) == LIB_STATUS_OK);
     integration_app_softpc_test_copy_product_frame = driver.copy_frame;
     driver.copy_frame = integration_app_softpc_test_observe_program;
     assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
@@ -1168,8 +1169,10 @@ int main(void)
     integration_app_softpc_test_check_vm_owner(path);
     assert(remove(snapshot_path) == 0);
     assert(remove(path) == 0);
-    CloseHandle(events.paused); CloseHandle(events.running); CloseHandle(events.stopped);
-    CloseHandle(integration_app_softpc_test_program_completed);
+    lib_base_sync_event_destroy(events.paused);
+    lib_base_sync_event_destroy(events.running);
+    lib_base_sync_event_destroy(events.stopped);
+    lib_base_sync_event_destroy(integration_app_softpc_test_program_completed);
     puts("debug commands: four-state CLI, real registers/memory, CAP and errors passed");
     return 0;
 }
