@@ -54,7 +54,14 @@ function(softpc_check_test_input target path)
         endif()
     endif()
     set(allowed_app-softpc-test-extensions-smoke test/lib/storage/win32/file_probe.c)
-    set(allowed_app-softpc-test-machine-tests test/lib/storage/win32/file_probe.c test/app-softpc/compat/ccpu/observer_probe.c)
+    set(machine_drivers
+        test/app-softpc/machine/event_queue_driver.c
+        test/app-softpc/machine/keyboard_driver.c
+        test/app-softpc/machine/instruction_driver.c
+        test/app-softpc/softpc.new/base/system/irq_probe.c)
+    set(allowed_app-softpc-test-machine-spc386-tests ${machine_drivers})
+    set(allowed_app-softpc-test-machine-tests ${machine_drivers}
+        test/lib/storage/win32/file_probe.c test/app-softpc/compat/ccpu/observer_probe.c)
     set(allowed_app-softpc-test-sound-smoke test/lib/audio/pcm/probe.c)
     set(allowed_app-softpc-test-audio-first-delivery-smoke test/lib/audio/pcm/probe.c)
     set(allowed_app-softpc-test-keycode-smoke test/app-softpc/softpc.new/host/src/win32/keycode_smoke.c)
@@ -160,13 +167,22 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
     foreach(bad IN ITEMS softpcvm app-softpc-test- app-softpc-machine2 app-softpc-test-bad_name)
         lib_test_verify("Build ownership:" softpc_check_build_target "${bad}")
     endforeach()
-    set(softpc_registered app-softpc/product/config_smoke app-softpc/machine/x87_page_spc486)
+    set(softpc_registered app-softpc/product/config_smoke app-softpc/softpc.new/base/ccpu386/x87_page_spc486)
     lib_test_verify("" softpc_check_case_owner test/app-softpc/product/config_smoke.c)
-    lib_test_verify("" softpc_check_case_owner test/app-softpc/machine/x87_page_smoke.c)
+    lib_test_verify("" softpc_check_case_owner test/app-softpc/softpc.new/base/ccpu386/x87_page_smoke.c)
+    lib_test_verify("no case registered under source owner" softpc_check_case_owner test/app-softpc/machine/x87_page_smoke.c)
     lib_test_verify("no case registered under source owner" softpc_check_case_owner test/app-softpc/machine/config_smoke.c)
     foreach(directory IN ITEMS unit/machine unknown unknown/win32)
         lib_test_verify("test directory has no source owner" softpc_check_build_source
             test-owner "test/app-softpc/${directory}/probe.c")
+    endforeach()
+    foreach(file IN ITEMS machine/instruction_driver.c machine/event_queue_driver.c
+            machine/keyboard_driver.c softpc.new/base/system/irq_probe.c)
+        foreach(profile IN ITEMS machine-tests machine-spc386-tests)
+            lib_test_verify("" softpc_check_build_source app-softpc-test-${profile} "test/app-softpc/${file}")
+        endforeach()
+        lib_test_verify("unauthorized test source" softpc_check_build_source
+            app-softpc-test-config-smoke "test/app-softpc/${file}")
     endforeach()
     foreach(foreign IN ITEMS lib/audio/pcm/probe.c lib/console-broker/display.c
             kvm/window/kvm_input_admission_smoke.c emulator/session/session_monitor_smoke.c

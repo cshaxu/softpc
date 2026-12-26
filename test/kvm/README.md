@@ -13,9 +13,10 @@ ctest --test-dir build/kvm-tests --output-on-failure
 
 | Owner | Common coverage | Platform coverage |
 | --- | --- | --- |
-| KVM Base | Mailbox, key lifetime, matching, input delivery and text contracts | No platform implementation directories or artificial platform tests. |
-| KVM Console | Frame/input contracts and failure output | Worker retirement, keyboard, shutdown and unavailable worker tests use Lib Base. |
-| KVM Window | Geometry, frame/motion/damage and failure output | Lib fixtures drive capture, messages, keyboard and acquisition failure. |
+| KVM Base | Mailbox, key lifetime, matching, input delivery, frame storage and copy | No platform implementation directories or artificial platform tests. |
+| KVM Console | Text output, input binding and failure output | Worker retirement, keyboard, shutdown and unavailable worker tests use Lib Base. |
+| KVM Window | Geometry, frame/motion/damage and delivered input | Lib fixtures drive capture, messages, keyboard and acquisition failure. Lib Window checks native message translation. |
+| KVM Session | Display selection, hotkey dispatch, viewport forwarding and leaf lifetime | Leaf substitutes require no desktop. |
 
 The desktop label includes tests that create hidden native windows.
 Reserve an interactive desktop for full coverage. The background subset

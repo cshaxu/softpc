@@ -1,4 +1,5 @@
-#include "processor_fixture.h"
+#include "instruction_interface.h"
+#include <assert.h>
 #include "lib/types/memory_interface.h"
 #include "compat/ccpu/abi_interface.h"
 #include "insignia.h"
@@ -9,7 +10,7 @@
 
 extern IU8 *c_GetPhyAdd(IU32 address);
 
-static lib_i32 app_softpc_machine_test_bit_case(app_softpc_machine *machine, lib_u32 operation,
+static lib_i32 bit_case(const softpc_test_cpu *cpu, lib_u32 operation,
     lib_bool operand32, lib_bool address32, lib_u32 sample, lib_bool initial)
 {
     static const lib_u8 opcodes[] = {0xa3, 0xab, 0xb3, 0xbb}; /* BT/BTS/BTR/BTC */
@@ -35,7 +36,7 @@ static lib_i32 app_softpc_machine_test_bit_case(app_softpc_machine *machine, lib
     source = (lib_u32)index;
     if (!operand32) source = 0xa5a50000u | (source & 0xffffu);
 
-    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
+    cpu->reset(cpu->context);
     sas_disable_20_bit_wrapping();
     sas_storedw(0x10008, 0x0000ffff); sas_storedw(0x1000c, 0x00009a00);
     sas_storedw(0x10010, 0x0000ffff); sas_storedw(0x10014, 0x00009200);
@@ -60,8 +61,7 @@ static lib_i32 app_softpc_machine_test_bit_case(app_softpc_machine *machine, lib
     program[length] = (lib_u8)(0x100u - length - 2u); program[length + 1] = 0; length += 2;
     lib_memory_copy(c_GetPhyAdd(0x7000), program, length);
     sas_store(0x7100, 0xeb); sas_store(0x7101, 0xfe);
-    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
-        0x7100) == APP_SOFTPC_MACHINE_OK);
+    cpu->execute(cpu->context, 0x7100);
     const lib_u32 results[] = {value, value | mask, value & ~mask, value ^ mask};
     value = results[operation];
     lib_memory_copy(expected + target, &value, width);
@@ -72,7 +72,7 @@ static lib_i32 app_softpc_machine_test_bit_case(app_softpc_machine *machine, lib
     return !ok;
 }
 
-static int app_softpc_machine_test_verify_processor(app_softpc_machine *machine)
+int softpc_test_bit_index(const softpc_test_cpu *cpu)
 {
     lib_i32 failures = 0;
     for (lib_u32 op = 0; op < 4; ++op)
@@ -80,12 +80,7 @@ static int app_softpc_machine_test_verify_processor(app_softpc_machine *machine)
     for (lib_u32 address = 0; address < 2; ++address)
     for (lib_u32 sample = 0; sample < 9; ++sample)
     for (lib_u32 initial = 0; initial < 2; ++initial)
-        failures += app_softpc_machine_test_bit_case(machine, op, (lib_bool)wide, (lib_bool)address, sample, (lib_bool)initial);
+        failures += bit_case(cpu, op, (lib_bool)wide, (lib_bool)address, sample, (lib_bool)initial);
     printf("bit-index cases=288 failures=%d\n", failures);
     return failures != 0;
-}
-
-int main(void)
-{
-    return app_softpc_machine_test_run_processor_probe("bit-index.img", 0, app_softpc_machine_test_verify_processor);
 }

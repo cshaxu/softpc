@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S27 P1 delivered for owner acceptance. Shared directories and production remain frozen.
+M9 T107 S27 P2 delivered for owner acceptance. Shared components refrozen. Production stayed frozen.
 
 [S26](../history/M9-T107-S26-application-platform.md) closed under owner delegation at 10b2b609. Shared components and XP sources frozen.
 
@@ -12,7 +12,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S27 on Windows x86 SPC386 and SPC486. Global full 247/247 (207 unit, 20 integration, 20 checks), 52.54 s before Git handoff. Both releases verified SHA-256 1c732b8adfa82939511d2e84f772eefaf6b1e094ab6e939ee65cf2f363b14b76 with INIs preserved.
+M9 T107 S27 on Windows x86 SPC386 and SPC486. Global full 250/250 (210 unit, 20 integration, 20 checks), 73.38 s before Git handoff. Both releases verified SHA-256 6fdd11773fece594a058550e56816ab586e3f13e32d18d704e69479bca419347 with INIs preserved.
 
 ## Recent M9 Closures
 
@@ -48,18 +48,18 @@ M9 T107 S27 on Windows x86 SPC386 and SPC486. Global full 247/247 (207 unit, 20 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved Td rules followed by T107 S27 test ownership review and enforcement. |
-| Objective | Audit actual test subjects and dependencies, enforce decidable boundaries and correct the private VGA test handoff. |
-| Non-goals | No shared package, production, XP, template, media or peer edits. |
-| Reference Baseline | 2d158ab4 with rules at 41887c24. |
+| Admission And Approval | Owner approved Td rules followed by T107 S27 test ownership review and enforcement. Owner approved P2 to correct all five remaining groups. |
+| Objective | Correct the five test ownership groups from Lib Base through App, including proof of coverage and permanent guards. |
+| Non-goals | No production source, XP mirror, template, media or peer edits. Only test corrections in shared packages. |
+| Reference Baseline | P1 at 4fe36087 with rules at 41887c24. |
 | Candidate Proposal | [Test correspondence](../proposals/test-correspondence.md) |
-| Files And ABI Surface | Test-only ownership, private fixtures, CMake, repository checks, task records and verified release. |
+| Files And ABI Surface | Test-only ownership, shared and private test fixtures, test manifests, CMake, repository checks, task records and verified release. |
 | Applicable Rules | Task reading set including execution, documentation, architecture and coding. |
-| Verification | Negative and positive probes, focused source and dependency checks, both CPU profiles, global full. |
+| Verification | Five ownership groups resolved. Independent probes, both CPU profiles, full 250/250 and both releases passed. See the proposal for retries and the dependency review. |
 | Expected Markers | Unique source owners, matching test privileges and behavior, no coverage loss. |
 | Asset Needs | Coordinator owns disposable build/s27* and qualification outputs only, 8 GiB, 30 minutes per job, 5 minutes idle. |
 | Reporting Requirements | Scope, findings, corrections, remaining constraints, verification and remote revision. |
 | Stop Conditions | Frozen changes, weaker coverage or unresolved failures. |
-| Exit Criteria | Review all groups, guard verifiable rules, record frozen findings for authorization and deliver for owner acceptance. |
-| Original Owner Request | 我们最新的test的引用和测试内容范畴和src要严格对应。批准 请你执行 |
+| Exit Criteria | All five P1 findings have tested receivers, no production changes or lost coverage, public packages refrozen and delivered for owner acceptance. |
+| Original Owner Request | 我们最新的test的引用和测试内容范畴和src要严格对应。批准 请你执行。批准S27追加P提交，按照从内层到外层的顺序，把剩余五组测试归属问题全部治理干净。公共十组件仅限本次测试整改解冻，生产代码保持冻结。采用多agent并行执行，严格落实八项质量规范，补齐programmatic门禁，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。 |
 | Similar-Issue Sweep | Compare ownership across rules, layout, actual test bodies, fixtures and target edges. |

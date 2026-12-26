@@ -1,4 +1,5 @@
-#include "processor_fixture.h"
+#include "instruction_interface.h"
+#include <assert.h>
 #include "lib/types/memory_interface.h"
 #include "compat/ccpu/abi_interface.h"
 #include "insignia.h"
@@ -11,7 +12,7 @@ extern IU8 *c_GetPhyAdd(IU32 address);
 
 /* Six widths, reads/writes, and seven mapping controls. Real guest #PF delivery
  * and a same-page reference check both permissions and noncontiguous data. */
-static lib_i32 app_softpc_machine_test_page_case(app_softpc_machine *machine, lib_u32 group, lib_bool read,
+static lib_i32 page_case(const softpc_test_cpu *cpu, lib_u32 group, lib_bool read,
     lib_u32 mode, lib_u8 reference[108])
 {
     static const struct {
@@ -49,7 +50,7 @@ static lib_i32 app_softpc_machine_test_page_case(app_softpc_machine *machine, li
     lib_bool ok;
     lib_u8 *first, *second, *wrong;
 
-    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
+    cpu->reset(cpu->context);
     sas_disable_20_bit_wrapping();
     first = c_GetPhyAdd(0x200000); second = c_GetPhyAdd(0x203000);
     wrong = c_GetPhyAdd(0x201000);
@@ -100,8 +101,7 @@ static lib_i32 app_softpc_machine_test_page_case(app_softpc_machine *machine, li
     c_setCPL(0); c_setEFLAGS(2); c_setCPL(3);
     assert(c_setCS(0x1b) == 0 && c_setSS(0x23) == 0 && c_setDS(0x23) == 0);
     c_setESP(0x9000); c_setEIP(0x7000);
-    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
-        0x7100) == APP_SOFTPC_MACHINE_OK);
+    cpu->execute(cpu->context, 0x7100);
     ok = c_getESP() == (error ? 0x8ff0u : 0x9000u);
     if (error) {
         ok = ok && sas_dw_at(0x8ff0) == error && sas_dw_at(0x8ff4) == 0x7004;
@@ -128,19 +128,14 @@ static lib_i32 app_softpc_machine_test_page_case(app_softpc_machine *machine, li
     return !ok;
 }
 
-static int app_softpc_machine_test_verify_processor(app_softpc_machine *machine)
+int softpc_test_x87_page(const softpc_test_cpu *cpu)
 {
     lib_i32 failures = 0;
     for (lib_u32 group = 0; group < 6; ++group)
     for (lib_u32 read = 0; read < 2; ++read) {
         lib_u8 reference[108] = {0};
         for (lib_u32 mode = 0; mode < 7; ++mode)
-            failures += app_softpc_machine_test_page_case(machine, group, (lib_bool)read, mode, reference);
+            failures += page_case(cpu, group, (lib_bool)read, mode, reference);
     }
     return failures != 0;
-}
-
-int main(void)
-{
-    return app_softpc_machine_test_run_processor_probe("x87-page.img", 0, app_softpc_machine_test_verify_processor);
 }

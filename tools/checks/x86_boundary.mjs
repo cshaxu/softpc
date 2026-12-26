@@ -38,6 +38,10 @@ const fixtureUsers = new Map([
     ['compat/text_console_probe_interface.h', /^(compat\/win32|machine)\/text_console_compat_smoke\.c$/],
     ['compat/dib_probe_interface.h', /^(compat\/win32\/dib_probe|machine\/vga_frame_smoke)\.c$/],
     ['compat/ccpu/observer_probe_interface.h', /^(compat\/ccpu\/observer_probe|machine\/lifecycle_smoke)\.c$/],
+    ['softpc.new/base/ccpu386/instruction_interface.h', /^(machine\/instruction_driver|softpc\.new\/base\/ccpu386\/(x87_span|x87_page|bit_index)_smoke)\.c$/],
+    ['softpc.new/base/system/event_queue_interface.h', /^(machine\/event_queue_driver|softpc\.new\/base\/system\/event_queue_smoke)\.c$/],
+    ['softpc.new/base/system/irq_probe_interface.h', /^(machine\/irq_smoke|softpc\.new\/base\/system\/irq_probe)\.c$/],
+    ['softpc.new/base/keymouse/keyboard_interface.h', /^(machine\/(keyboard_driver|irq_smoke)|softpc\.new\/base\/keymouse\/keyboard_smoke)\.c$/],
     ['softpc.new/processor_interface.h', /^(machine\/mirror_driver|softpc\.new\/base\/(ccpu386\/bios_access|cvidc\/chain2_rule)_smoke)\.c$/],
     ['softpc.new/video_probe_interface.h', /^(machine\/vga_frame_smoke|compat\/win32\/dib_probe|softpc\.new\/video_probe)\.c$/],
     ['integration/process_interface.h', /^integration\/(runtime_restart_boot_smoke|win32\/process)\.c$/]
@@ -248,7 +252,16 @@ const nativeUse = /\b(?:_?WIN(?:32|64)|__linux__|__unix__|lib_(?:win32|linux)_\w
 const nativeDisplay = /\b(?:(?:LP|P)?(?:BITMAP(?:INFO(?:HEADER)?)?|RGBQUAD|SMALL_RECT|PALETTEENTRY|CONSOLE_GRAPHICS_BUFFER_INFO)|HANDLE|InvalidateConsoleDIBits)\b/;
 // Follow Compat contracts in the consuming translation unit. The same header
 // can also be visited from a native provider with different include roots.
-const portableApp = /^src\/app-softpc\/(machine|product)\/.*\.[ch]$/;
+// XP's insignia.h requires the Windows ABI. These joint tests still set up
+// guest state or use the original painter. Never inherit that permission
+// from a shared executable, test fixture or a production adapter.
+const guestProbes = /^test\/app-softpc\/machine\/(checkpoint|dual_media|pit|fdc|printer|serial|mouse|bop|sound|vga_frame|cpu_profile|tss_debug|device_contract)_smoke\.c$/;
+const compatProbes = /^test\/app-softpc\/compat\/(ccpu\/host_environment|audio_failure|audio_first_delivery|audio_first_tone|gfi_image_failure|hdd_media_failure|mirror_types|parallel_failure|quick_time)_smoke\.c$/;
+function portableApp(file) {
+    if (file.startsWith('src/')) return /^src\/app-softpc\/(machine|product)\/.*\.[ch]$/.test(file);
+    return appTest.test(file) && !/\/(softpc\.new|win32|linux)\//.test(file) &&
+        !guestProbes.test(file) && !compatProbes.test(file);
+}
 const drivers = /^test\/integration\/app-softpc\/(command_provider|snapshot_transaction)_smoke\.c$/;
 
 function checkDriver(source, command, release) {
@@ -356,8 +369,8 @@ export function checkBoundary(root, database, release = true) {
                 throw Error('Build ownership: ' + object + ' compiles ' + source);
         }
         const driver = checkDriver(source, command, release);
-        const portable = portableApp.test(source);
-        if (portable && /(?:^|\s)-(include|imacros)/.test(command))
+        const portable = portableApp(source);
+        if ((portable || appTest.test(source)) && /(?:^|\s)-(include|imacros)/.test(command))
             throw Error('Forced application include: ' + source);
         if (!files.has(source)) continue;
         const quote = [], include = [];
@@ -373,7 +386,7 @@ export function checkBoundary(root, database, release = true) {
     }
     const inactive = { quote: [], include: defaults, seen: scanned };
     const portable = { ...inactive, portable: true, seen: portableScanned };
-    for (const file of files.keys()) inspect(file, portableApp.test(file) ? portable : inactive);
+    for (const file of files.keys()) inspect(file, portableApp(file) ? portable : inactive);
     checkNames(files);
 }
 

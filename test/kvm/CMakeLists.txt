@@ -26,12 +26,12 @@ lib_test_register(kvm base/kvm_mailbox_selection kvm-base)
 lib_test_register(kvm base/frame_exchange kvm-base)
 lib_test_register(kvm base/publisher kvm-base)
 lib_test_register(kvm base/text_cursor kvm-base)
-lib_test_register(kvm window/kvm_frame_copy kvm-window)
-lib_test_register(kvm window/window_failure_output kvm-window)
-lib_test_register(kvm console/text_frame_contract kvm-console)
-lib_test_register(kvm console/console_failure_output kvm-console)
+lib_test_register(kvm base/kvm_frame_copy kvm-base)
+lib_test_register(kvm base/text_frame_contract kvm-base)
 lib_test_register(kvm base/hotkey_policy kvm-base)
 lib_test_register(kvm base/input_delivery kvm-base)
+lib_test_register(kvm window/window_failure_output kvm-window)
+lib_test_register(kvm console/console_failure_output kvm-console)
 lib_test_register(kvm window/geometry kvm-window)
 lib_test_register(kvm session/session kvm-session)
 lib_test_register(kvm console/worker_unavailable kvm-console)
@@ -81,7 +81,7 @@ endif()
 add_test(NAME kvm.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=kvm"
     "-DTEST_SOURCE_ROOT=${KVM_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_test_boundaries.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_test_boundaries.cmake")
 add_test(NAME kvm.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_types_boundary.cmake")

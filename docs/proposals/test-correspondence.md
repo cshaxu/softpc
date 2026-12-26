@@ -76,7 +76,7 @@ sources outside this profile were read, not built as a Linux product.
 
 ## Findings outside the private VGA repair
 
-These are follow-up ownership decisions in the [review ledger](../states/TODO.md).
+P1 recorded the following ownership decisions. P2 resolves them below.
 No shared source, test, manifest or production mirror was edited.
 
 - The two Lib Base keyboard drivers run common surrogate and repeat checks.
@@ -138,3 +138,109 @@ were included. Wall time before Git was 52.54 s with build 1.899 s,
 timestamp rebuild 1.752 s, publication 1.268 s and tests 41.986 s.
 Both releases matched SHA-256 1c732b8adfa82939511d2e84f772eefaf6b1e094ab6e939ee65cf2f363b14b76.
 INI and media checks passed.
+
+## P2 admission
+
+Owner approval expands the test scope at 4fe36087. The P1 review above
+describes the original freeze. P2 only unfreezes affected tests. No
+production source changes or changes to the XP projection are permitted.
+
+| Order | Owner | Required handoff and proof |
+| --- | --- | --- |
+| 1 | Lib Base | Character decoding and common synchronization arguments go to the root. Keep native failure and conversion behavior. |
+| 2 | Lib Storage | Exercise platform offsets in native units and keep the caller's exact transfer checks. |
+| 3 | Lib Window and KVM | Native translation belongs to Lib. Frame contracts belong to Base. Check observable KVM sequences, profile links and positive and negative gates. |
+| 4 | Emulator | Transfer isolated KVM decisions to Session in KVM. Retain Emulator coordination and assembly coverage. |
+| 5 | App | Separate guest queue and controller assertions from Machine setup. Trace recovered ABI and portable dependencies on both CPU profiles. |
+
+The three test workstreams own disjoint paths. The coordinator integrates
+in the order above and checks case registration, dependency closure and
+negative diagnostics before one full repository delivery. Compare changed
+assertions and the full case inventory with P1. Stop for lost coverage,
+a frozen edit, or a failed gate.
+
+## P2 disposition
+
+P2 addresses the five groups above at 4fe36087. P1 findings and
+measurements refer to the earlier revision. Production, including the
+mirrored tree and generated templates, stayed frozen.
+
+| Receiver and executable | Transferred checks | Retained consumer checks |
+| --- | --- | --- |
+| Lib Base, lib.base/keyboard_decode and lib.base/sync | UTF-16 halves and repeat counts, rejected sequences, argument errors, 63/64 wait boundary, cancellation priority and the signal left for the next wait | Both platform suites exercise physical identity, primitive calls and failures. Win32 checks its native 64-handle wait. |
+| Lib Storage, both platform file cases | Write one byte at offset 4096, inspect the position at 7 and the end at 4097 | Storage keeps exact writes, byte counts, close and failed operations. |
+| Lib Window and KVM Base | Lib Window counts native translations for physical keys and packets. kvm.base/kvm_frame_copy and kvm.base/text_frame_contract cover frame data, including rejected RGB tails. | KVM checks emitted characters across freeze and reset, frame preservation, damage and notifications. Both frame-only targets link KVM Base and Lib Base, with no leaf library. |
+| KVM Session | Test unhandled and stale events, absent and recreated windows, CAI, CAF under both text preferences, failed CAF and CAM, retries and viewport identity and revision | Emulator Presentation still drives the display switch and verifies frame replay, failed publication, recovery and assembly. |
+| App machine suites, SPC386 and SPC486 | Original system tests own quick events, archive and PIC stimuli. Keymouse owns 8042 ports, translations, scan sets, delayed refill, EOI and restore. CCPU owns the x87 page and span probes and all 288 bit-index combinations. | Machine owns boot, breakpoints, accepted and refused scancodes, IF and IRQ delivery, rejection with unchanged stack, and reset. Device fixtures cannot include Machine. Each case runs in its own process. |
+
+The CPU split follows the same finding as the keyboard and queue.
+Machine executes the prepared program. The expected registers, memory and
+faults belong to the instruction tests. The three tests share one fixture
+for reset and execution. The IRQ test retains the real host reset and
+interrupt callbacks as stimuli. Their declarations remain in the binding
+inventory.
+
+### Evidence and eight-area review
+
+- Scope and runtime cost. No production files changed. Test-only work
+  carries no guest performance claim. Production calls, threads
+  and executables are unchanged apart from the release timestamp. The two new Base units have separate test
+  processes. The new SPC386 queue case reuses the existing suite.
+- Complexity. The P1 lexical convention over the union of changed test
+  C/H paths gives 161 to 175 functions, CC 941 to 956 and peak 37 in the
+  x87 page matrix. Fourteen points are new function bases. The measured
+  decision count rises by one. The KVM test peak reaches 35 including
+  short-circuit assertions. The Emulator test peak falls from 35 to 30.
+- Boundaries. Test sources and build registrations move together. The
+  shared verifier invokes owner checks implemented within the consuming
+  KVM and Emulator packages. No new dependency from Lib to either.
+- Size. Git counts 38 test C/H changes (+742/-602), 4966 to 5106 lines.
+  Total test changes are +872/-651 including build files and manifests.
+  Root build and four check files are +105/-28. New driver interfaces
+  separate the SDK-bound device probes from their callers.
+- Dependencies. GCC include traces, compile_commands.json, Ninja deps and
+  link records cover 215 test compilations of 190 sources. All eight
+  Machine records for IRQ and the queue, keyboard and instruction drivers
+  lack XP include roots, XP source headers and windows.h. Thirteen other
+  Machine cases and nine Compat cases outside native directories still
+  use the original XP ABI through insignia.h, including device and CPU
+  configuration, archive, painter and host fault checks. The checker scopes that access
+  to the reviewed names. No portable test gets direct native operations.
+  All App test builds reject forced includes and macro files.
+- Correspondence. Of 247 prior names, 236 remain and eleven moved,
+  two frame and nine App registrations. Add the two root Base cases and
+  the SPC386 quick event case. Positive and negative fixtures check the
+  old case owner, driver grants, reverse includes, similarly named
+  neighbors, indirect SDK access, foreign helpers, platform arguments,
+  frame-only tests and direct hotkey assertions. These checks cover
+  detectable forms. Review also traced the individual moved assertions.
+- Efficiency. Parallel focused checks used separate build directories.
+  Independent Lib checks passed 12/12. A copy of the ten shared directories
+  passed both KVM and Emulator boundary, negative and manifest suites
+  (6/6) after moving the owner checks. Full qualification used eight slots.
+- Symmetry. Both CPU profiles share the same test driver files and
+  distinct case registrations. Common decoding and wait behavior are
+  checked once. Windows exercised the available Linux test doubles. Native Linux
+  execution remains unverified. The frozen source-side checker retains one unused historical
+  fixture spelling. The test verifier rejects its cross-layer use.
+
+### Qualification
+
+The first full candidate passed 248/250 in 99.22 s. The inward dependency
+check caught a KVM path in the shared Lib test scanner. The fix moved the assertions
+to the owner scripts and retained the original inward rule. Win3.1 restart
+again timed out on the first C of CLS after Alt+Enter (stage 2, 640x480,
+sequence 56, expected a6394005). Two isolated repetitions of the unchanged
+test passed in 24.15 and 24.36 s. The original timeout, guest input and
+parallel schedule remain in force. The cause of the intermittent miss
+has not been established.
+
+The final full qualification passed 250/250, including the unchanged
+restart test in 25.92 s, both CPUs, desktop and native audio. Prior cases
+retain their labels, timeout, processor count, skip code and locks.
+Of the 250 cases, 210 are units, 20 integrations and 20 repository gates.
+The cached build took 3.172 s, timestamp rebuild 2.405 s, publication
+1.647 s and tests 58.006 s. Total wall time before Git was 73.38 s.
+Both destinations rejected stale timestamps and matched SHA-256
+6fdd11773fece594a058550e56816ab586e3f13e32d18d704e69479bca419347.
+Both INIs and installed guest media were preserved.

@@ -34,6 +34,10 @@ The root build runs the CPU-profile, BIOS-access and machine units against
 both SPC486 and SPC386 on x86. The 386 test archive uses
 the same source lists without the SPC486 extension. Product and integration
 targets always use SPC486; shared component suites need no CPU variants.
+Machine sets up the CPU and runs guest code. The quick event, 8042,
+x87 and bit-index cases register under their original owners in
+`softpc.new/base` on both profiles. The IRQ case observes CPU delivery
+through Machine and delegates PIC and keyboard stimuli to the device fixtures.
 The profile fixture executes actual instruction dispatch, checks CR0.WP/TLB
 transitions and observes accepted/rejected NPX interrupt acknowledgements.
 

@@ -52,7 +52,6 @@ static lib_win32_handle LIB_WIN32_WINAPI lib_base_win32_test_create_thread(lib_w
 #undef lib_win32_create_thread
 #define lib_win32_create_thread lib_base_win32_test_create_thread
 #include "lib/base/win32/sync.c"
-#include "../sync_contract_interface.h"
 
 static void lib_base_win32_test_task_entry(void *context, const lib_base_sync_task *task)
 {
@@ -110,17 +109,14 @@ int main(void)
     lib_u32 index;
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &events[0]) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &events[1]) == LIB_STATUS_OK);
-    lib_base_test_check_sync_contract(task, events[0], events[1]);
     for (lib_u32 i = 2; i < 64; ++i)
         lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &events[i]) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_event_signal(events[62]) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_wait_any(events, 64, LIB_NULL, 0, &index) == LIB_BASE_SYNC_WAIT_INVALID_ARGUMENT);
-    lib_test_assert(lib_base_sync_wait_any(events, 63, task, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 62);
+    lib_test_assert(lib_base_sync_event_signal(events[63]) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_platform_event_wait_many(events, 64, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 63);
     lib_test_assert(lib_base_sync_event_signal(events[1]) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_signal(events[0]) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_wait_any(events, 2, task, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 0);
-    lib_test_assert(lib_base_sync_wait_any(events, 2, task, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 1);
-    lib_base_test_check_cancel_priority(task, events);
+    lib_test_assert(lib_base_sync_platform_event_wait_many(events, 2, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 0);
+    lib_test_assert(lib_base_sync_platform_event_wait_many(events, 2, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 1);
     for (lib_u32 i = 0; i < 64; ++i) lib_base_sync_event_destroy(events[i]);
     lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_OK);
     lib_test_assert(lib_base_win32_test_observed_identity == identity && completed == 2 && lib_base_win32_test_joins == 2 && lib_base_win32_test_allocations == lib_base_win32_test_releases);

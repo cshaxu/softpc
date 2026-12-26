@@ -46,6 +46,16 @@ try {
     write('test/app-softpc/fixture_execution_interface.h', '#include "machine/debug_interface.h"');
     write('test/app-softpc/machine/processor_fixture.h', '#include "../fixture_execution_interface.h"');
     write('test/integration/app-softpc/partition_image_smoke.c', '#include "../../app-softpc/fixture_execution_interface.h"');
+    const probes = [
+        ['system/event_queue', 'event_queue_driver'],
+        ['system/irq_probe', 'irq_smoke'],
+        ['keymouse/keyboard', 'keyboard_driver'],
+        ['ccpu386/instruction', 'instruction_driver']
+    ];
+    for (const [probe, driver] of probes) {
+        write('test/app-softpc/softpc.new/base/' + probe + '_interface.h', '');
+        write('test/app-softpc/machine/' + driver + '.c', '#include "../softpc.new/base/' + probe + '_interface.h"');
+    }
     write('test/app-softpc/compat/media_fixture.h', '');
     write('test/app-softpc/compat/media.c', '#include "media_fixture.h"');
     write('test/app-softpc/compat/dib_probe_interface.h', '');
@@ -105,6 +115,13 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     write('src/app-softpc/compat/good.c', 'static int app_softpc_compat_state;');
     write('test/integration/app-softpc/legal.c', 'void integration_app_softpc_test_run(void) {}');
     check();
+    for (const [probe] of probes)
+        reject('test/app-softpc/machine/bad.c', '#include "../softpc.new/base/' + probe + '_interface.h"', /-> test\/app-softpc\/softpc\.new\/base/);
+    reject('test/app-softpc/softpc.new/base/keymouse/bad.c', '#include "machine/debug_interface.h"', /-> src\/app-softpc\/machine/);
+    reject('test/app-softpc/machine/event_queue_driver.c', '#include <softpc.new/host/inc/insignia.h>', /XP dependency/);
+    reject('test/app-softpc/compat/quick_time_extra_smoke.c', '#include <softpc.new/host/inc/insignia.h>', /XP dependency/);
+    write('test/app-softpc/machine/keyboard_driver.c', '#include "compat/bridge_interface.h"');
+    reject('src/app-softpc/compat/bridge_interface.h', '#include <windows.h>', /native dependency/);
     reject('test/app-softpc/compat/bad.c', '#include "../fixture_execution_interface.h"', /-> test\/app-softpc\/fixture_execution_interface/);
     reject('test/app-softpc/product/bad.c', '#include "../compat/platform_probe_interface.h"', /-> test\/app-softpc\/compat\/platform_probe/);
     reject('test/app-softpc/compat/win32/bad.c', '#include "../media_fixture.h"', /-> test\/app-softpc\/compat\/media_fixture/);
@@ -171,8 +188,13 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
         compile(file, '-O1');
         assert.throws(() => check(true), /Driver options:/);
     }
-    compile('src/app-softpc/machine/driver.c', '-include windows.h');
-    assert.throws(() => check(true), /Forced application include/);
+    for (const file of ['src/app-softpc/machine/driver.c', 'test/app-softpc/machine/pit_smoke.c',
+        'test/app-softpc/compat/quick_time_smoke.c', 'test/app-softpc/machine/keyboard_driver.c']) {
+        for (const flag of ['-include', '-imacros']) {
+            compile(file, flag + ' windows.h');
+            assert.throws(() => check(true), /Forced application include/);
+        }
+    }
     write('compile_commands.json', database);
     write('test/integration/app-softpc/win32/process.c', '#include <windows.h>');
     write('test/lib/base/win32/probe.c', '#include "lib/base/win32/sync.c"');

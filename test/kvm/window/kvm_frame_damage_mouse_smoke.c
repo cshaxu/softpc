@@ -132,8 +132,6 @@ static void kvm_window_test_rgb_coverage(void)
             kvm_window_test_observe_expected_frame, &matched) && matched);
     }
     lib_test_assert(lib_base_sync_event_wait(kvm_window_test_window.base.mailboxes.wake, 0u) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
-    static kvm_types_window_frame_storage rejected_copy;
-    lib_test_assert(!kvm_base_window_frame_copy(&rejected_copy, &kvm_window_test_frame.frame));
     lib_test_assert(kvm_window_test_received->graphics->pixels[31u * 65u + 63u] == 0x123bffu);
     kvm_window_test_frame.data.graphics->pixels[31u * 65u + 63u] = 0xabcdefu;
     kvm_window_test_frame.data.graphics->pixels[31u * 65u] = 0xfedcbau;

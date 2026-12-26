@@ -7,12 +7,10 @@
 #include <assert.h>
 #include <stdio.h>
 
-#include "keyboard_fixture.h"
-#include "ica.h"
+#include "../softpc.new/base/keymouse/keyboard_interface.h"
+#include "../softpc.new/base/system/irq_probe_interface.h"
 #include "compat/ccpu/abi_interface.h"
 #include "compat/ccpu/lifecycle_interface.h"
-#include "compat/devices/snapshot_interface.h"
-#include "app-softpc/softpc.new/base/ccpu386/c_intr.h"
 
 extern void reboot(void);
 extern void host_set_hw_int(void);
@@ -26,24 +24,19 @@ static void app_softpc_machine_test_verify_pic_delivery(app_softpc_machine *mach
     for (unsigned automatic = 0; automatic < 2; ++automatic)
     for (unsigned different = 0; different < 2; ++different) {
         for (unsigned i = 0; i < 2; ++i) {
-            unsigned port = i ? 0xa0 : 0x20;
             unsigned char vector[] = { (unsigned char)(i * 8), 9, 0, 0 };
             handler[3] = 2 + i;
             assert(app_softpc_machine_write_physical(machine, 0x900 + i * 8,
                 handler, sizeof(handler)) == APP_SOFTPC_MACHINE_OK);
             assert(app_softpc_machine_write_physical(machine, 4 * (0x65 + slave * 8 + i),
                 vector, sizeof(vector)) == APP_SOFTPC_MACHINE_OK);
-            outb(port, 0x11);
-            outb(port + 1, i ? 0x68 : 0x60);
-            outb(port + 1, i ? 2 : 4);
-            outb(port + 1, automatic ? 3 : 1);
-            outb(port + 1, i == slave ? 0x9f : i ? 0xff : 0xfb);
+            softpc_test_irq_configure(i, slave, automatic);
         }
         counts[0] = counts[1] = 0;
         assert(app_softpc_machine_write_physical(machine, 0x502, counts, 2) == APP_SOFTPC_MACHINE_OK);
         c_setEFLAGS(2);
-        ica_hw_interrupt(slave, 5, 1);
-        ica_hw_interrupt(slave, 5 + different, 1);
+        softpc_test_irq_raise(slave, 5);
+        softpc_test_irq_raise(slave, 5 + different);
         for (unsigned step = 0; step < 4; ++step) {
             if (step == 1) c_setEFLAGS(0x202);
             assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32) == APP_SOFTPC_MACHINE_OK);
@@ -54,15 +47,12 @@ static void app_softpc_machine_test_verify_pic_delivery(app_softpc_machine *mach
                     slave, automatic, different, step, counts[0], counts[1], expected);
             assert(counts[0] + counts[1] == expected);
             assert(counts[1] == (expected == 2 && different));
-            if (!automatic && (step == 1 || step == 2)) {
-                if (slave) outb(0xa0, 0x20);
-                outb(0x20, 0x20);
-            }
+            if (!automatic && (step == 1 || step == 2)) softpc_test_irq_eoi(slave);
         }
         assert(!(cpu_interrupt_map & 1u));
     }
     unsigned long ip = c_getEIP(), sp = c_getESP();
-    ica_hw_interrupt(ICA_MASTER, 2, 1); /* Empty slave cascade. */
+    softpc_test_irq_raise(0, 2); /* Empty slave cascade. */
     assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32) == APP_SOFTPC_MACHINE_OK);
     assert(!(cpu_interrupt_map & 1u));
     assert(c_getEIP() == ip && c_getESP() == sp);
@@ -70,25 +60,12 @@ static void app_softpc_machine_test_verify_pic_delivery(app_softpc_machine *mach
 
 static void app_softpc_machine_test_verify_rejected_interrupt(app_softpc_machine *machine)
 {
-    IU8 master_mask, slave_mask;
-    IS32 rejected;
     unsigned short cs = c_getCS();
     unsigned long ip = c_getEIP(), sp = c_getESP(), flags = c_getEFLAGS();
     unsigned long stack = c_getSS_BASE() + ((sp - 6u) & 0xffffu);
     unsigned char before[6], after[6];
 
-    inb(0x21u, &master_mask);
-    inb(0xa1u, &slave_mask);
-    outb(0x21u, 0xffu);
-    outb(0xa1u, 0xffu);
-    outb(0x21u, 0xdfu);
-    ica_hw_interrupt(ICA_MASTER, 5, 1);
-    assert((cpu_interrupt_map & 1u) != 0);
-    outb(0x21u, 0xffu);
-    assert((cpu_interrupt_map & 1u) == 0);
-    ica_clear_int(ICA_MASTER, 5);
-    rejected = ica_intack();
-    assert(rejected == -1);
+    softpc_test_irq_masks masks = softpc_test_irq_reject();
     assert(app_softpc_machine_read_physical(machine, stack, before,
         sizeof(before)) == APP_SOFTPC_MACHINE_OK);
 
@@ -103,72 +80,7 @@ static void app_softpc_machine_test_verify_rejected_interrupt(app_softpc_machine
     assert(app_softpc_machine_read_physical(machine, stack, after,
         sizeof(after)) == APP_SOFTPC_MACHINE_OK);
     assert(lib_memory_compare(before, after, sizeof(before)) == 0);
-    outb(0xa1u, slave_mask);
-    outb(0x21u, master_mask);
-}
-
-static void app_softpc_machine_test_verify_keyboard_read_releases_irq(void)
-{
-    half_word irr = 0;
-    half_word response = 0, mask;
-    IU32 hook = 0;
-
-    /* Controller command C0h reads the colour adapter input strap. */
-    outb(0x64u, 0xc0u);
-    inb(0x64u, &response);
-    assert(response & 1u);
-    inb(0x60u, &response);
-    assert(response == 0xbfu);
-
-    /* A keyboard-device response raises IRQ1.  Reading its one-byte output
-       buffer must lower the same line even if the guest polls the PIC while
-       IRQ1 is masked instead of accepting the interrupt. */
-    inb(0x21u, &mask);
-    outb(0x21u, 0xffu);
-    outb(0x20u, 0x0au);
-    outb(0x60u, 0xf2u);
-    inb(0x20u, &irr);
-    assert((irr & 0x02u) != 0u);
-    inb(0x60u, &response);
-    assert(response == 0xfau);
-    inb(0x20u, &irr);
-    assert((irr & 0x02u) == 0u);
-    outb(0x21u, 0xfdu);
-    assert(ica_intack(&hook) == -1);
-    outb(0x21u, mask);
-}
-
-static void app_softpc_machine_test_verify_keyboard_eoi_order(void)
-{
-    softpc_device_keyboard_state saved, state;
-    unsigned early, i;
-    softpc_device_snapshot_capture_keyboard(&saved);
-    for (early = 0; early < 2; ++early) {
-        half_word status, value;
-        IU32 hook = 0;
-        ica0_post(); ica1_post(); outb(0x21, 0xfd);
-        state = saved;
-        state.command_byte = 0x05u;
-        state.interrupt_enabled = 1; state.output_full = 0;
-        state.status &= ~1u; state.fifo_count = 2;
-        state.fifo[0] = 0x1e; state.fifo[1] = 0x9e;
-        assert(softpc_device_snapshot_restore_keyboard(&state));
-        continue_output(); dispatch_q_event();
-        assert(ica_intack(&hook) == 9);
-        if (early) outb(0x20, 0x61);
-        for (i = 0; i < 4; ++i) {
-            inb(0x64, &status); assert(status & 1);
-            continue_output(); dispatch_q_event();
-            softpc_device_snapshot_capture_keyboard(&state);
-            assert(state.output_full && state.output_contents == 0x1e);
-        }
-        inb(0x60, &value); assert(value == 0x1e);
-        if (!early) outb(0x20, 0x61);
-        app_softpc_machine_test_keyboard_expect(0x9e);
-        outb(0x20, 0x61);
-        dispatch_q_event();
-    }
-    assert(softpc_device_snapshot_restore_keyboard(&saved));
+    softpc_test_irq_restore(masks);
 }
 
 int main(void)
@@ -180,7 +92,6 @@ int main(void)
     const unsigned char user_timer_vector[] = {0x00u, 0x09u, 0x00u, 0x00u};
     /* CS is zero even when the original BIOS invokes INT 1Ch with another DS. */
     const unsigned char user_timer[] = {0x2eu, 0xfeu, 0x06u, 0x01u, 0x05u, 0xcfu};
-    half_word reset_command = 0xfeu;
     lib_u16 cs = 0u;
     lib_u32 eip = 0u;
     unsigned char program[] = {
@@ -223,7 +134,7 @@ int main(void)
     for (unsigned request = 0; request < 8; ++request) {
         unsigned char before;
         assert(app_softpc_machine_read_physical(machine, 0x501u, &before, 1u) == APP_SOFTPC_MACHINE_OK);
-        ica_hw_interrupt(ICA_MASTER, 0u, 1);
+        softpc_test_irq_raise(0, 0);
         assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 256u) == APP_SOFTPC_MACHINE_OK);
         assert(app_softpc_machine_read_physical(machine, 0x501u, &marker, 1u) == APP_SOFTPC_MACHINE_OK);
         assert(marker != before);
@@ -231,14 +142,13 @@ int main(void)
     assert(app_softpc_machine_write_physical(machine, 0x70u, prior_user_timer,
         sizeof(prior_user_timer)) == APP_SOFTPC_MACHINE_OK);
     app_softpc_machine_test_verify_rejected_interrupt(machine);
-    app_softpc_machine_test_verify_keyboard_eoi_order();
-    app_softpc_machine_test_verify_keyboard_read_releases_irq();
+    softpc_test_verify_keyboard_irq();
 
     app_softpc_machine_test_verify_pic_delivery(machine);
 
     /* The original 8042 output-port pulse requests a CPU reset through the
        original keyboard controller; it is not a standalone reset shortcut. */
-    outb(0x64u, reset_command);
+    softpc_test_keyboard_pulse_reset();
     assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0xffff0u) == APP_SOFTPC_MACHINE_OK);
     assert(app_softpc_machine_instruction_pointer(machine, &cs, &eip) ==
         APP_SOFTPC_MACHINE_OK);

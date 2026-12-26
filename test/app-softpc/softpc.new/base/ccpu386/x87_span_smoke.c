@@ -1,4 +1,5 @@
-#include "processor_fixture.h"
+#include "instruction_interface.h"
+#include <assert.h>
 #include "lib/types/memory_interface.h"
 #include "compat/ccpu/abi_interface.h"
 #include "insignia.h"
@@ -11,7 +12,7 @@ extern IU8 *c_GetPhyAdd(IU32 address);
 
 /* Execute both widths through the original decoder and real #GP delivery.
  * The successful path and exception handler meet at one debug breakpoint. */
-static lib_i32 app_softpc_machine_test_span_case(app_softpc_machine *machine, lib_u32 which)
+static lib_i32 span_case(const softpc_test_cpu *cpu, lib_u32 which)
 {
     lib_bool wide = (which & 1u) != 0;
     lib_bool restore = (which & 2u) != 0;
@@ -23,7 +24,7 @@ static lib_i32 app_softpc_machine_test_span_case(app_softpc_machine *machine, li
     lib_u32 length = 2u;
     lib_bool ok;
 
-    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
+    cpu->reset(cpu->context);
     sas_disable_20_bit_wrapping();
     /* Ring-zero 16-bit code and stack; only DS has the tested exact limit. */
     sas_storedw(0x10008, 0x0000ffff);
@@ -56,8 +57,7 @@ static lib_i32 app_softpc_machine_test_span_case(app_softpc_machine *machine, li
         lib_memory_set(before + (wide ? 8 : 4), 0xff, 2); /* empty register stack */
     }
     lib_memory_copy(c_GetPhyAdd(0x1000), before, sizeof(before));
-    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_BREAK_LINEAR,
-        0x7100) == APP_SOFTPC_MACHINE_OK);
+    cpu->execute(cpu->context, 0x7100);
     ok = c_getESP() == (short_span ? 0x8ff0u : 0x9000u);
     if (short_span) {
         ok = ok && sas_dw_at(0x8ff0) == 0 && sas_dw_at(0x8ff4) == 0x7002;
@@ -75,14 +75,9 @@ static lib_i32 app_softpc_machine_test_span_case(app_softpc_machine *machine, li
     return !ok;
 }
 
-static int app_softpc_machine_test_verify_processor(app_softpc_machine *machine)
+int softpc_test_x87_span(const softpc_test_cpu *cpu)
 {
     lib_i32 failures = 0;
-    for (lib_u32 which = 0; which < 8; ++which) failures += app_softpc_machine_test_span_case(machine, which);
+    for (lib_u32 which = 0; which < 8; ++which) failures += span_case(cpu, which);
     return failures != 0;
-}
-
-int main(void)
-{
-    return app_softpc_machine_test_run_processor_probe("x87-span.img", 0, app_softpc_machine_test_verify_processor);
 }

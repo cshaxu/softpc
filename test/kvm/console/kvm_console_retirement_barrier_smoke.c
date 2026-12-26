@@ -445,13 +445,20 @@ static void kvm_console_test_check_input_reset(void)
     lib_console_set_generation(logical,2);
     e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
     kvm_console_test_deliver_and_count(logical, &e, 3u);
-    lib_test_assert(c->base.hotkey_matcher.held_count==1 && c->keyboard.pending_high_surrogate==0xd83d);
+    lib_test_assert(c->base.hotkey_matcher.held_count==1);
     e.binding_generation=2;
+    e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
+    e.value.raw_key=(lib_key_record){ .pressed=LIB_TRUE, .utf16=0xde00 };
+    kvm_console_test_deliver_and_count(logical, &e, 4u);
+    lib_test_assert(kvm_console_test_reset_events[3].data.key.scalar==0x1f600);
+    /* A current reset must break the next pair. */
+    e.value.raw_key.utf16=0xd83d;
     kvm_console_test_deliver_and_count(logical, &e, 5u);
-    lib_test_assert(kvm_console_test_reset_events[3].type==KVM_TYPES_EVENT_MOUSE &&
-        !kvm_console_test_reset_events[3].data.mouse.double_click && kvm_console_test_reset_events[3].data.mouse.buttons==0u && !kvm_console_test_reset_events[3].data.mouse.cell_valid &&
-        kvm_console_test_reset_events[4].type==KVM_TYPES_EVENT_INPUT_RESET &&
-        !c->keyboard.pending_high_surrogate && !c->keyboard.pending_repeat_count &&
+    e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
+    kvm_console_test_deliver_and_count(logical, &e, 7u);
+    lib_test_assert(kvm_console_test_reset_events[5].type==KVM_TYPES_EVENT_MOUSE &&
+        !kvm_console_test_reset_events[5].data.mouse.double_click && kvm_console_test_reset_events[5].data.mouse.buttons==0u && !kvm_console_test_reset_events[5].data.mouse.cell_valid &&
+        kvm_console_test_reset_events[6].type==KVM_TYPES_EVENT_INPUT_RESET &&
         !c->base.hotkey_matcher.held_count && c->base.hotkey_matcher.registry.count==1);
     {
         lib_u32 columns = 0u;
@@ -460,27 +467,27 @@ static void kvm_console_test_check_input_reset(void)
     }
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
     e.value.raw_key=(lib_key_record){ .pressed=LIB_TRUE, .utf16=0xde00 };
-    kvm_console_test_deliver_and_count(logical, &e, 6u);
-    lib_test_assert(kvm_console_test_reset_events[5].type==KVM_TYPES_EVENT_KEY && kvm_console_test_reset_events[5].data.key.utf16==0xde00 &&
-        !kvm_console_test_reset_events[5].data.key.scalar);
+    kvm_console_test_deliver_and_count(logical, &e, 8u);
+    lib_test_assert(kvm_console_test_reset_events[7].type==KVM_TYPES_EVENT_KEY && kvm_console_test_reset_events[7].data.key.utf16==0xde00 &&
+        !kvm_console_test_reset_events[7].data.key.scalar);
     e.value.raw_key=(lib_key_record){ .virtual_key='A', .scan_code=0x1e, .pressed=LIB_TRUE };
-    kvm_console_test_deliver_and_count(logical, &e, 7u);
-    lib_test_assert(kvm_console_test_reset_events[6].type==KVM_TYPES_EVENT_KEY && kvm_console_test_reset_events[6].data.key.key=='A');
+    kvm_console_test_deliver_and_count(logical, &e, 9u);
+    lib_test_assert(kvm_console_test_reset_events[8].type==KVM_TYPES_EVENT_KEY && kvm_console_test_reset_events[8].data.key.key=='A');
     e.value.raw_mouse=(lib_console_raw_mouse){ .column=61, .row=21 };
-    kvm_console_test_check_mouse(logical, &e, 8u, 0, 0);
+    kvm_console_test_check_mouse(logical, &e, 10u, 0, 0);
     ++e.value.raw_mouse.column; ++e.value.raw_mouse.row;
     e.value.raw_mouse.buttons=LIB_MOUSE_BUTTON_LEFT|LIB_MOUSE_BUTTON_RIGHT;
     e.value.raw_mouse.wheel_x=-30;
     e.value.raw_mouse.wheel_y=60;
-    kvm_console_test_check_mouse(logical, &e, 9u, 8, 16);
-    lib_test_assert(kvm_console_test_reset_events[8].origin.identity == kvm_console_test_reset_events[7].origin.identity);
+    kvm_console_test_check_mouse(logical, &e, 11u, 8, 16);
+    lib_test_assert(kvm_console_test_reset_events[10].origin.identity == kvm_console_test_reset_events[9].origin.identity);
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
     e.value.raw_key=(lib_key_record){ .virtual_key='P', .scan_code=0x19,
         .pressed=LIB_TRUE, .control_state=LIB_KEY_STATE_LEFT_CONTROL|LIB_KEY_STATE_LEFT_ALT };
-    kvm_console_test_deliver_and_count(logical, &e, 10u);
-    lib_test_assert(kvm_console_test_reset_events[9].type==KVM_TYPES_EVENT_HOTKEY); /* Accepted snapshot policy survives. */
+    kvm_console_test_deliver_and_count(logical, &e, 12u);
+    lib_test_assert(kvm_console_test_reset_events[11].type==KVM_TYPES_EVENT_HOTKEY); /* Accepted snapshot policy survives. */
     lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_OK);
-    lib_test_assert(kvm_console_test_reset_event_count==11 && kvm_console_test_reset_events[10].type==KVM_TYPES_EVENT_SOURCE_RETIRED);
+    lib_test_assert(kvm_console_test_reset_event_count==13 && kvm_console_test_reset_events[12].type==KVM_TYPES_EVENT_SOURCE_RETIRED);
     kvm_base_console_frame_release(&frame);
 }
 

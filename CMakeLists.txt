@@ -348,12 +348,21 @@ function(softpc_test_suite target owner)
     set(declarations "")
     set(entries "")
     foreach(case IN LISTS ARGN)
-        string(REGEX REPLACE "_(spc386|spc486)$" "_smoke" entry "${case}")
-        set(source "test/${owner}/${entry}.c")
-        set(name "${owner}/${case}")
+        string(REGEX REPLACE "_spc[34]86$" "_smoke" probe "${case}")
+        # Original processor and device cases borrow a Machine driver for
+        # setup. Register the probe's owner and dispatch through its driver.
+        if(probe MATCHES "^app-softpc/softpc[.]new/base/[^/]+/([a-z0-9_]+)_smoke$")
+            set(entry "app_softpc_machine_test_${CMAKE_MATCH_1}")
+            set(name "${case}")
+            set(source "test/${probe}.c")
+        else()
+            set(name "${owner}/${case}")
+            set(entry "${probe}")
+            set(source "test/${owner}/${entry}.c")
+            set_property(SOURCE "${source}" PROPERTY COMPILE_DEFINITIONS "main=${entry}")
+        endif()
         target_sources(${target} PRIVATE "${source}")
         set_property(TARGET ${target} APPEND PROPERTY SOFTPC_CASE_SOURCES "${source}")
-        set_property(SOURCE "${source}" PROPERTY COMPILE_DEFINITIONS "main=${entry}")
         string(APPEND declarations "int ${entry}(void);\n")
         string(APPEND entries "    {\"${name}\", ${entry}},\n")
         add_test(NAME "${name}" COMMAND ${target} "${name}")
@@ -366,19 +375,23 @@ endfunction()
 
 softpc_test_suite(app-softpc-test-machine-tests app-softpc/machine
     machine_smoke debug_watch_smoke lifecycle_smoke checkpoint_smoke
-    event_queue_smoke keyboard_smoke
+    app-softpc/softpc.new/base/system/event_queue_smoke
+    app-softpc/softpc.new/base/keymouse/keyboard_smoke
     dual_media_smoke irq_smoke pit_smoke fdc_smoke printer_smoke serial_smoke
-    mouse_smoke bop_smoke x87_span_spc486 x87_page_spc486 bit_index_spc486)
+    mouse_smoke bop_smoke
+    app-softpc/softpc.new/base/ccpu386/x87_span_spc486
+    app-softpc/softpc.new/base/ccpu386/x87_page_spc486
+    app-softpc/softpc.new/base/ccpu386/bit_index_spc486)
 lib_storage_test_file_probe(app-softpc-test-machine-tests)
 target_sources(app-softpc-test-machine-tests PRIVATE test/app-softpc/compat/ccpu/observer_probe.c)
 target_link_libraries(app-softpc-test-machine-tests PRIVATE app-softpc-machine)
 set(test_mirror "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/softpc.new")
-foreach(probe IN ITEMS dual_media irq keyboard pit fdc printer serial mouse bop x87_span x87_page bit_index)
+foreach(probe IN ITEMS dual_media pit fdc printer serial mouse bop)
     set_property(SOURCE test/app-softpc/machine/${probe}_smoke.c PROPERTY INCLUDE_DIRECTORIES
-        "$<$<STREQUAL:$<TARGET_PROPERTY:NAME>,app-softpc-test-machine-tests>:${test_mirror}/host/inc;${test_mirror}/base/inc>")
+        "${test_mirror}/host/inc" "${test_mirror}/base/inc")
 endforeach()
 set_property(SOURCE test/app-softpc/machine/checkpoint_smoke.c
-    test/app-softpc/machine/event_queue_smoke.c PROPERTY INCLUDE_DIRECTORIES
+    test/app-softpc/softpc.new/base/system/event_queue_smoke.c PROPERTY INCLUDE_DIRECTORIES
     "${test_mirror}/host/inc" "${test_mirror}/base/ccpu386" "${test_mirror}/base/inc")
 
 add_executable(app-softpc-test-parallel-failure-smoke
@@ -488,12 +501,33 @@ target_link_libraries(app-softpc-runtime-spc386 PRIVATE lib-storage lib-base lib
 # The 386 probes reuse Machine objects and their own host link contract.
 set(cpu_test_links "$<FILTER:$<TARGET_PROPERTY:app-softpc-machine,LINK_LIBRARIES>,EXCLUDE,^app-softpc-runtime$>")
 softpc_test_suite(app-softpc-test-machine-spc386-tests app-softpc/machine
-    machine_spc386 debug_watch_spc386 keyboard_spc386 x87_span_spc386 x87_page_spc386 bit_index_spc386 irq_spc386 pit_spc386)
+    machine_spc386 debug_watch_spc386 irq_spc386 pit_spc386
+    app-softpc/softpc.new/base/system/event_queue_spc386
+    app-softpc/softpc.new/base/keymouse/keyboard_spc386
+    app-softpc/softpc.new/base/ccpu386/x87_span_spc386
+    app-softpc/softpc.new/base/ccpu386/x87_page_spc386
+    app-softpc/softpc.new/base/ccpu386/bit_index_spc386)
+foreach(target IN ITEMS app-softpc-test-machine-tests app-softpc-test-machine-spc386-tests)
+    target_sources(${target} PRIVATE
+        test/app-softpc/machine/event_queue_driver.c
+        test/app-softpc/machine/keyboard_driver.c
+        test/app-softpc/machine/instruction_driver.c
+        test/app-softpc/softpc.new/base/system/irq_probe.c)
+endforeach()
+set_property(SOURCE
+    test/app-softpc/softpc.new/base/system/irq_probe.c
+    test/app-softpc/softpc.new/base/keymouse/keyboard_smoke.c
+    test/app-softpc/softpc.new/base/ccpu386/x87_span_smoke.c
+    test/app-softpc/softpc.new/base/ccpu386/x87_page_smoke.c
+    test/app-softpc/softpc.new/base/ccpu386/bit_index_smoke.c
+    PROPERTY INCLUDE_DIRECTORIES "${test_mirror}/host/inc" "${test_mirror}/base/inc")
 set(cpu_tests app-softpc-test-machine-spc386-tests)
 foreach(probe IN ITEMS cpu-profile bios-access tss-debug vga-frame)
     string(REPLACE "-" "_" test_name "${probe}")
     get_target_property(sources app-softpc-test-${probe}-smoke SOURCES)
     add_executable(app-softpc-test-${probe}-spc386-smoke ${sources})
+    target_include_directories(app-softpc-test-${probe}-spc386-smoke PRIVATE
+        "${test_mirror}/host/inc" "${test_mirror}/base/inc")
     list(APPEND cpu_tests app-softpc-test-${probe}-spc386-smoke)
     get_filename_component(test_owner "${sources}" DIRECTORY)
     string(REGEX REPLACE "^test/" "" test_owner "${test_owner}")
@@ -503,8 +537,7 @@ foreach(probe IN ITEMS cpu-profile bios-access tss-debug vga-frame)
 endforeach()
 foreach(target IN LISTS cpu_tests)
     target_sources(${target} PRIVATE $<TARGET_OBJECTS:app-softpc-machine>)
-    target_include_directories(${target} PRIVATE src src/app-softpc
-        src/app-softpc/softpc.new/host/inc src/app-softpc/softpc.new/base/inc)
+    target_include_directories(${target} PRIVATE src src/app-softpc)
     target_compile_definitions(${target} PRIVATE SOFTPC_STANDALONE=1)
     target_link_libraries(${target} PRIVATE app-softpc-runtime-spc386 ${cpu_test_links})
 endforeach()
