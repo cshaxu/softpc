@@ -38,6 +38,8 @@ struct lib_window {
     lib_win32_window_placement windowed;
     lib_win32_hcursor transparent_cursor;
     lib_win32_hwnd window;
+    lib_win32_dword owner_thread;
+    lib_win32_srwlock notification_lock;
     lib_bool consuming;
     lib_bool notified;
     volatile lib_win32_long notification_pending;

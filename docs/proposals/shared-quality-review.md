@@ -1,5 +1,42 @@
 # Shared component quality review
 
+## P16 through P21 scope
+
+Use f2042c61 as the comparison tree. This extension covers the following
+six rows. A repair requires a failing control, a passing owner test and
+final qualification. Research rows require isolated comparisons and an
+explicit decision, with no Emulator changes.
+
+| Work | Authorized owner and evidence |
+| --- | --- |
+| P16 | Window notification lifetime, startup output, live and retired controls. |
+| P17 | PCM control completion failure and stream reuse. |
+| P18 | MIDI cancellation under terminal cleanup. Prove the candidate in isolation before integration. |
+| P19 | Compare borrowed Machine and Product lifetimes on single and combined failures. |
+| P20 | Compare Session failure ordering under continued arrivals. Keep wake failure separate. |
+| P21 | Reconcile the five results, tests, manifests, eight quality checks and full handoff. |
+
+### P16 Window retirement
+
+The mailbox can close after accepting a frame. Its earlier wake may
+retire the worker before the closing sender reaches SendNotifyMessageW.
+Keep coalescing. Serialize remote sends with detaching the HWND and
+release the lock before DestroyWindow. The owner can synchronously
+reenter the callback, so it sends directly. A detached target before join
+needs no wake. Failure on a live target still reports an I/O error.
+
+On f2042c61 the prefilled startup slot survived early failures in the
+Win32 fixture and unsupported Linux stub. Both now clear it. Each driver
+passed 12 times on Windows x86 with the existing platform doubles. No
+Linux port was built. The real hidden retirement driver failed its new
+late-wake assertion on the baseline and passed all 24 schedules after
+the fix, including live failures, plus delayed destruction and raster.
+In a separate replay, publish a real text frame, hold the worker, then
+release and join its native wait inside the final stop notification
+before forwarding that notification. With the original native fixture,
+the old KVM failure count was wrong. All 12 candidate runs reported one
+retirement, zero failures and successful destruction.
+
 ## Continuation scope
 
 The baseline is 2cc3518b. The universe is the findings under Observed

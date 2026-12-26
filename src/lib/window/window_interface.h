@@ -55,11 +55,12 @@ typedef struct lib_window_callbacks {
     void (*end_move)(void *context, lib_bool sizing);
 } lib_window_callbacks;
 
-/* Start binds *out_window before the first callback. Join consumes the
- * instance after shutdown, including on resource cleanup failure. */
+/* Start binds *out_window before the first callback and clears it on failure.
+ * Join consumes the instance even on resource cleanup failure. */
 lib_status lib_window_start(const lib_window_callbacks *callbacks, void *context,
     lib_window **out_window);
 lib_status lib_window_join(lib_window *window);
+/* A final wake after native retirement and before join is a successful no-op. */
 lib_status lib_window_notify(void *window);
 lib_bool lib_window_post_motion(lib_window *window);
 lib_status lib_window_capture(lib_window *window);
