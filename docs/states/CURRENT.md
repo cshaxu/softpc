@@ -2,7 +2,10 @@
 
 ## Current Work
 
-M9 T107 S26 verified for delivery. Shared components and XP sources frozen.
+No implementation subtask is active.
+Open task awaiting owner: T107.
+
+[S26](../history/M9-T107-S26-application-platform.md) closed under owner delegation at 10b2b609. Shared components and XP sources frozen.
 
 Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at c7660ab1. Shared components frozen.
 
@@ -10,7 +13,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S26 from aee54ce3. Windows x86 SPC386 and SPC486. Global full 247/247 (207 unit, 20 integration, 20 checks), 54.36 s before Git handoff. Both releases verified SHA-256 2c2efc9e9efb27a42f5268cbf47b7475799776291e98bd50edaf4febd7b691c4 with INIs preserved.
+M9 T107 S26 at 10b2b609. Windows x86 SPC386 and SPC486. Global full 247/247 (207 unit, 20 integration, 20 checks), 54.36 s before Git handoff. Both releases verified SHA-256 2c2efc9e9efb27a42f5268cbf47b7475799776291e98bd50edaf4febd7b691c4 with INIs preserved.
 
 ## Recent M9 Closures
 
@@ -39,24 +42,3 @@ M9 T107 S26 from aee54ce3. Windows x86 SPC386 and SPC486. Global full 247/247 (2
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
-
-## M9 T107 S26 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner authorized parallel application governance through closure and main delivery. |
-| Objective | Keep native details with Compat and narrow application source and build permissions. |
-| Non-goals | No shared package, XP, template, guest, configuration or peer changes. |
-| Reference Baseline | aee54ce3 after S25 closure. |
-| Candidate Proposal | [Application platform ownership](../proposals/application-platform.md) |
-| Files And ABI Surface | Private application code, tests, checks, build inputs, documentation and publication. |
-| Applicable Rules | Task reading set including UI, architecture, coding, execution and documentation. |
-| Verification | Trace actual compiler dependencies, inspect symbols, exercise negative probes and qualify both CPUs in global full delivery. |
-| Expected Markers | Portable Machine and Product, unchanged frozen paths and passing inventory. |
-| Asset Needs | Coordinator owns disposable build/s26* probes and delivery evidence. Budget 8 GiB, 30 minutes per job, 5 minutes idle. |
-| Reporting Requirements | Record owner decisions, eight checks, sizes, proofs and remote identity. |
-| Stop Conditions | Frozen path edits, weaker coverage or unresolved behavior changes. |
-| Exit Criteria | Verify both publications and tests, review and push, then archive under owner delegation. |
-| Original Owner Request | 保持冻结公共十组件，对非公共非镜像组件进行治理，多agent并行治理到收口为止，自行审计任务完成度和迭代。收口S25，准入S26执行本次任务。 |
-| Similar-Issue Sweep | Inspect every application source and header, actual SDK closure and direct target edges across all private owners. |

@@ -1,4 +1,12 @@
-# Application platform ownership
+# M9 T107 S26 Application platform ownership
+
+Closed under the owner's instruction to carry governance through closure.
+After main push the coordinator verified remote 10b2b60908e726a3cc1275b45688357e218e0bd4,
+the reviewed tree and zero frozen-path differences against aee54ce3.
+The authorized path review first required refreshing an unchanged ABI header
+index entry after a discarded experiment. Its raw blob matched HEAD and it
+was excluded from the delivery. Review took 2.59 s and commit/push took
+9.30 s. All disposable outputs were removed. T107 remains open.
 
 The baseline contains 75 private application C and header files. Classify
 each direct native dependency as a retained Compat binding or an application
