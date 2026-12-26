@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S28 P1 review delivered for owner acceptance. All five shared source and test pairs remain frozen.
+M9 T107 S28 P2 and P3 active. Only the two reviewed fixes in Emulator Machine and Lib Win32 Console, their tests and manifests are unfrozen.
 
 Owner accepted and closed [S27](../history/M9-T107-S27-test-correspondence.md) at c00a30a7. The shared packages remain frozen.
 
@@ -50,18 +50,18 @@ M9 T107 S27 at c00a30a7 on Windows x86 SPC386 and SPC486. Global full 250/250 (2
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S27 and directed this shared package review in S28. |
-| Objective | Check all ten shared directories against the current architecture, coding and eight quality requirements, including production. |
-| Non-goals | No implementation, release, guest timing investigation, rule changes or changes to shared packages. |
-| Reference Baseline | c00a30a7, including the S27 test migrations and current rules. |
+| Admission And Approval | Owner accepted S27, requested the ten-directory review and approved the proposed Machine and Console repairs as separate commits with one combined large qualification. |
+| Objective | P2 close paused-only admission when leaving pause. P3 distinguish cooked cancellation, read failure and committed delivery. |
+| Non-goals | No other review findings, guest timing investigation, API or ABI changes, new runtime state, mirror or peer changes. |
+| Reference Baseline | P1 ec092e6e reviewing c00a30a7. |
 | Candidate Proposal | [Shared quality review](../proposals/shared-quality-review.md) |
-| Files And ABI Surface | Five source and test pairs, manifests, build and test boundaries read only. Task records only. |
+| Files And ABI Surface | Machine machine.c, Win32 Console reader.c, corresponding existing white-box tests, four manifests, task records and the published product. |
 | Applicable Rules | Current reading set including test ownership, contract regularity, layered construction, execution and documentation rules. |
-| Verification | 429 tracked paths reconciled. Isolated Windows x86 package suites passed 145/145 including desktop and native audio. Separate scheduling, input, arithmetic and graph controls are recorded in the proposal. Documentation and link checks apply. No product release. |
-| Expected Markers | Finite inventory, reproducible findings, locations, evidence limits and prioritized proposals. |
-| Asset Needs | Coordinator owns disposable build/s28-review only, 3 GiB, 20 minutes per job and 5 minutes idle. No user media. |
-| Reporting Requirements | Quality by layer, positive findings, risks, limitations and next steps. |
-| Stop Conditions | Stop any probe requiring changes to tracked code, user assets or peer trees. Report inconclusive checks separately. |
-| Exit Criteria | Every package pair accounted for, findings reviewed and evidence published for owner acceptance. |
-| Original Owner Request | 这样吧，先收口S27，然后准入S28，要求是按照最新各项规范审查公共10组件的代码质量和规范性，包括生产代码。 |
-| Similar-Issue Sweep | Trace each finding class across peer packages, tests, consumers and checkers. |
+| Verification | P1 standalone 145/145. P2 and P3 use focused before/after tests and a combined full delivery from Lib through both CPU profiles, desktop, native audio, all checks, dual publication, Git and remote review. |
+| Expected Markers | Reject media and fresh debug leases during departure, preserve snapshots. No phantom completed line. Keep RAW input and real cancellation behavior. |
+| Asset Needs | Coordinator owns build/s28-fix and associated delivery run directories, 5 GiB, 20 minutes per job and 5 minutes idle. Preserve both INIs, media and caches. |
+| Reporting Requirements | Eight quality checks, exact changes, before/after evidence, full delivery results and limitations. |
+| Stop Conditions | Stop on unapproved scope, unsafe release or unrelated changes in owned paths. Report failed and inconclusive checks. |
+| Exit Criteria | Two fixes and owner tests verified, released and pushed, shared files refrozen for acceptance. |
+| Original Owner Request | 这样吧，先收口S27，然后准入S28，要求是按照最新各项规范审查公共10组件的代码质量和规范性，包括生产代码。修复需要做多少代码改动。好 按照你的意见来修复 |
+| Similar-Issue Sweep | Inspect all synchronous Machine registrations, lease and lifecycle paths, Console RAW and cooked exit, cancellation, rearm and rollback. |

@@ -1,14 +1,47 @@
 # Shared component quality review
 
-## Decision
+## Approved follow-up
+
+After the read-only review the owner approved two repairs in sequence.
+P2 owns Machine pause departure and P3 owns Win32 cooked completion.
+Use existing owner tests and one combined large qualification after both.
+Other review observations remain proposals. The audit below records the
+original baseline, including its failing controls.
+
+### Machine admission
+
+The sole control caller serializes lifecycle and synchronous requests.
+Request registration under the existing lock now uses running permissions
+as soon as a pause is withdrawn, while published state still follows the
+worker. No state field or lock was added. The same private query guards
+debug lease acquisition, execution and service.
+
+The extended machine_wait_smoke failed on the old fresh-lease assertion.
+Running the media assertion independently also failed. Both pass with
+the repair, including invalidation of the old lease, acceptance of state
+reads and a fresh lease on the next pause. A separate build of the real
+worker used the P1 barrier with an explicit release after rejection.
+In the four media and debug schedules the paused controls each made one
+driver call and completed. Both calls after resume were refused immediately.
+All four had zero pending requests after 1,024 running callbacks.
+
+The sweep used rg for pause_requested, submit_request, debug_acquire and
+debug_execute_with_lease in Emulator Machine and its tests. All four
+registrations remain under one lock. Media retains STOPPED, state writes
+remain STOPPED-only and state reads accept both running and paused.
+Resume, stop and reset use the same pause withdrawal. A continuing
+snapshot temporarily releases the executor while the sole caller waits.
+Terminal cleanup still drains registered work. A scheduled behavior test
+checks the timing property directly.
+
+## Original review decision
 
 Keep the five package boundaries. Do not certify the shared sources and
 tests as fully conforming. The most consequential finding is a synchronous
 Machine call that can remain pending while the executor continues running.
 The next two concern lost Console progress and input carried across thaw.
-They survive the current passing test suite. No shared change is part of
-this review. The production baseline and the two installed products remain
-at S27.
+They survived the original passing test suite. The read-only review used
+the S27 production baseline and left both installed products unchanged.
 
 ## Coverage ledger
 
@@ -337,6 +370,6 @@ can miss macro-generated definitions. It is independent of compiled paths.
    gates with negative controls. Update role naming and documentation.
    Measure the Window reuse tradeoff before considering an optimization.
 
-This completes the review ledger for the ten directories. All findings
-remain proposals pending owner disposition. The separate S27 guest echo
+This completes the original review ledger for the ten directories. See
+the approved follow-up above for disposition. The separate S27 guest echo
 investigation remains in the [review ledger](../states/TODO.md).

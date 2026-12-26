@@ -609,6 +609,19 @@ static void emulator_machine_test_check_debug(void)
     lib_atomic_i32_store_explicit(&emulator_machine_test_active->state, EMULATOR_MACHINE_PAUSED, LIB_MEMORY_ORDER_SEQ_CST);
     lib_atomic_i32_store_explicit(&emulator_machine_test_active->pause_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
     lib_test_assert(emulator_machine_debug_acquire(emulator_machine_test_active, &lease) == LIB_STATUS_OK);
+    /* Resume has returned, but the executor has not published RUNNING yet. */
+    lib_test_assert(emulator_machine_resume(emulator_machine_test_active));
+    lib_test_assert(emulator_machine_state_get(emulator_machine_test_active) == EMULATOR_MACHINE_PAUSED);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(emulator_machine_test_active, &lease,
+        request, 1, response, 1, &size) == LIB_STATUS_INVALID_STATE && size == 0u);
+    lib_test_assert(emulator_machine_debug_acquire(emulator_machine_test_active, &lease) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(emulator_machine_submit_request(emulator_machine_test_active, &emulator_machine_test_active->media_requested,
+        (1u << EMULATOR_MACHINE_STOPPED) | (1u << EMULATOR_MACHINE_PAUSED)) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(emulator_machine_submit_request(emulator_machine_test_active, &emulator_machine_test_active->state_read_requested,
+        (1u << EMULATOR_MACHINE_RUNNING) | (1u << EMULATOR_MACHINE_PAUSED)) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_take_request(emulator_machine_test_active, &emulator_machine_test_active->state_read_requested));
+    lib_atomic_i32_store_explicit(&emulator_machine_test_active->pause_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_test_assert(emulator_machine_debug_acquire(emulator_machine_test_active, &lease) == LIB_STATUS_OK);
     emulator_machine_test_debug_source = request;
     lib_test_assert(emulator_machine_debug_execute_with_lease(emulator_machine_test_active, &lease, request, 3,
         response, sizeof(response), &size) == LIB_STATUS_OK);

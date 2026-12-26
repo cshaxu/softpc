@@ -155,6 +155,17 @@ static void emulator_machine_service_media(emulator_machine *machine)
     (void)emulator_machine_signal(machine, machine->completion_event);
 }
 
+/* Until the executor publishes RUNNING, a departing pause can only accept
+ * requests that are also serviced during execution. */
+static emulator_machine_state emulator_machine_request_state(const emulator_machine *machine)
+{
+    emulator_machine_state state = emulator_machine_state_get(machine);
+    if (state == EMULATOR_MACHINE_PAUSED &&
+        lib_atomic_i32_load_explicit(&machine->pause_requested, LIB_MEMORY_ORDER_SEQ_CST) == 0)
+        return EMULATOR_MACHINE_RUNNING;
+    return state;
+}
+
 /* The control thread submits one synchronous operation at a time. Only the
  * existing executor calls the driver, including while parked in PAUSED. */
 static void emulator_machine_service_debug(emulator_machine *machine)
@@ -166,8 +177,7 @@ static void emulator_machine_service_debug(emulator_machine *machine)
     machine->debug_status = LIB_STATUS_INVALID_STATE;
     machine->debug_response_size = 0u;
     lib_memory_set(machine->debug_response, 0, machine->debug_response_capacity);
-    if (emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED &&
-        lib_atomic_i32_load_explicit(&machine->pause_requested, LIB_MEMORY_ORDER_SEQ_CST) != 0 &&
+    if (emulator_machine_request_state(machine) == EMULATOR_MACHINE_PAUSED &&
         machine->debug_lease.generation == (lib_u64)(lib_u32)
             lib_atomic_i32_load_explicit(&machine->debug_generation, LIB_MEMORY_ORDER_SEQ_CST))
         machine->debug_status = machine->driver.execute_debug(
@@ -226,7 +236,7 @@ static lib_status emulator_machine_submit_request(emulator_machine *machine,
     lib_base_sync_mutex_lock(machine->request_lock);
     if (lib_atomic_i32_load_explicit(&machine->terminate_requested,
         LIB_MEMORY_ORDER_SEQ_CST) == 0 &&
-        (allowed_states & (1u << emulator_machine_state_get(machine))) != 0u) {
+        (allowed_states & (1u << emulator_machine_request_state(machine))) != 0u) {
         status = lib_base_sync_event_reset(machine->completion_event);
         if (status == LIB_STATUS_OK) {
             lib_atomic_i32_store_explicit(requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
@@ -743,7 +753,7 @@ lib_status emulator_machine_debug_acquire(emulator_machine *machine,
     lib_i32 generation;
 
     if (machine == LIB_NULL || out_lease == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (emulator_machine_state_get(machine) != EMULATOR_MACHINE_PAUSED)
+    if (emulator_machine_request_state(machine) != EMULATOR_MACHINE_PAUSED)
         return LIB_STATUS_INVALID_STATE;
     if (machine->driver.execute_debug == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
     generation = lib_atomic_i32_load_explicit(&machine->debug_generation, LIB_MEMORY_ORDER_SEQ_CST);
@@ -766,7 +776,7 @@ lib_status emulator_machine_debug_execute_with_lease(emulator_machine *machine,
         (out_response == LIB_NULL && response_capacity != 0u)) return LIB_STATUS_INVALID_ARGUMENT;
     if (request_size > sizeof(machine->debug_request) ||
         response_capacity > sizeof(machine->debug_response)) return LIB_STATUS_UNSUPPORTED;
-    if (emulator_machine_state_get(machine) != EMULATOR_MACHINE_PAUSED)
+    if (emulator_machine_request_state(machine) != EMULATOR_MACHINE_PAUSED)
         return LIB_STATUS_INVALID_STATE;
     generation = lib_atomic_i32_load_explicit(&machine->debug_generation, LIB_MEMORY_ORDER_SEQ_CST);
     if (lease->generation == 0u || lease->generation != (lib_u64)(lib_u32)generation)
