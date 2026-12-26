@@ -59,6 +59,34 @@ operation checks conflicts before capacity. The no-handler Emulator path
 still bounds its own lookup. Only the header comment and digest changed.
 No additional per-event, leaf or session checks were added.
 
+### P7 Borrowed lifetimes under failed synchronization
+
+Windows x86 probes on 2cc3518b repeated twelve schedules in five processes.
+The first launcher exited without evidence. The supervised rerun returned
+zero. Hold the real Machine task within the first successful Storage byte
+callback and inject the control caller's wait and join results. Both save
+and load closed the borrowed stream and returned IO_ERROR before the
+callback left only when wait and join both failed while still active.
+Normal, wait failure with real join, and a reported failure after actual
+join each permitted the second I/O and closed once after the callback.
+No expired stream was accessed.
+
+A second barrier held the first graphics frame during failed Product
+shutdown. Entry returned before the real Publisher called the graphics
+status provider with a borrowed Entry string. The probe stopped before
+reading expired storage. A text frame made no such call. Both joined
+controls finished before return. Broker and the main loop were substitutes.
+Searches across state reads/writes, shutdown, destroy and graphics_status
+traced the owners to Machine, Snapshot, Product composition and Entry.
+Copied media and debug requests do not borrow this stream.
+
+No native double fault or user crash was observed. A separate decision is
+needed on non-returning failure versus durable ownership. A fail-stop
+design limited to unconfirmed quiescence at the two borrowing boundaries
+would touch machine.c and composition.c (roughly +14/-9, CC +3). An I/O
+error alone cannot prove worker liveness. Do not change normal teardown
+or retry semantics on this evidence.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.
