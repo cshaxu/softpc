@@ -1,4 +1,4 @@
-# Construction and publication audit
+# M9 T107 S24 Construction and publication audit
 
 At 0e13c166 the ledger covers each pair of shared source and test roots.
 Inspect construction values, the first observable state, later updates and failure
@@ -156,9 +156,21 @@ two independent operations with existing failure propagation.
 
 Only the Console Broker callback timing and PC UI field ownership comments
 and corresponding hashes are approved. No production logic change.
-For the remaining duplicate pause question, require runtime or Broker
-completion, then test target readiness when running and runtime origin
-otherwise. Session present-completed lexical CC stays at 10 including
-short-circuit operators and ternaries. Of twelve event-class, running and
-readiness combinations only the two non-running Broker rows change.
-Check in-flight events and other non-running states before adoption.
+
+## Final disposition
+
+Owner accepted S24 and kept T107 open. Original request:
+
+> 好，准入T107 S24，按照你的建议采用多agent并行审计公共十组件的构造契约与状态发布一致性，重点调查P2和P3，先隔离实测，给我完整的审计报告和整改方案，暂不实施。
+
+Retain the uniform runtime and Broker reconciliation rule. The candidate
+kept lexical CC at 10 but required readers to reason about the event source
+in each machine state. The occasional repeated pause update has no demonstrated
+user impact under normal consumption. Keep the two independent controls.
+This decision supersedes the P2 and P3 recommendations above.
+
+Audit 65c56329 and interface comments 8d0d13b7 verified. Both headers
+were byte-identical outside comments. Against 0e13c166, git diff --numstat
+reports +6/-2 in the two headers, +2/-2 in their manifests and no test changes.
+No runtime logic changed. S23 remains the latest qualified release.
+Shared components remain frozen.
