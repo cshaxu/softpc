@@ -156,3 +156,106 @@ waits with this single-predicate mechanism.
 8. Symmetry: keep save and load under one lifetime rule. Keep both
    failure classes under the same queue predicate. A production change
    needs platform naming and equivalent wait semantics before adoption.
+
+## Approved extension
+
+P2 compares the owned condition against the original and P1 overlay.
+P3 migrates only the single-consumer Session queue after qualification.
+P4 covers the Base wait contract and Session failure schedules in existing
+targets. P5 verifies Machine exclusion and the independent shared import.
+P6 qualifies the combined candidate, reviews eight areas and hands off.
+The bounded inventory is all queue_take callers, availability operations,
+both Base providers and corresponding tests. Each must be migrated with
+positive and failure evidence or demonstrated unchanged before release.
+
+### P2 isolated comparison
+
+Use a separate opaque condition for the queue. This replaces the former
+heap event wrapper one for one on Windows x86 and releases the need for
+a kernel event. No mutex grows. P1 embedded the condition in every
+mutex, including unrelated locks. Both approaches remove persistent
+notification state. Prefer the local cost even though it requires
+explicit creation and destruction. The following measurements compare
+with the original, not directly with the separate P1 timing run.
+
+GCC 16.1 x86 Release, header resolution checked with -H. Alternate
+original and candidate in six pairs. Measure 200,000 pushes and immediate
+takes on one thread and 10,000 two-thread request/response round trips
+after 500 warmups. Check sequence and kind on each receive. Mixed traffic
+also checks Window identity, CAI identifier and pause state. These are
+real queue operations, not guest timing. Mixed samples overlapped other
+work. Retain all samples including the slow first baseline.
+
+| Workload | Original ms | Owned condition ms | Median ms |
+| --- | --- | --- | --- |
+| Frame, single | 495.75 480.87 481.71 468.35 480.46 477.77 | 38.03 37.21 32.01 35.11 36.28 36.45 | 480.66 to 36.37 |
+| Frame, round trip | 431.07 260.58 258.70 240.30 215.23 249.23 | 23.13 23.82 22.72 15.52 15.63 18.04 | 253.96 to 20.38 |
+| Mixed, single | 476.30 467.33 469.17 464.71 457.85 448.73 | 40.22 35.03 34.69 36.97 39.48 31.20 | 466.02 to 36.00 |
+| Mixed, round trip | 284.27 289.05 279.84 277.18 252.25 265.11 | 22.37 21.89 22.83 19.84 19.32 23.74 | 278.51 to 22.13 |
+
+Both sets used queue C digest prefix d4e03d76ba3773df. The frame
+version used Win32 sync 022cc5ae901334cd. Mixed used final
+f2520b6b87346343 after explicit NULL and native boolean comparisons.
+Both queue objects remained 14,440 bytes. No timeout or ordering errors.
+
+### P3 through P6 qualification and eight checks
+
+Deliver the provider, Session caller, regression migration and release
+together. The new private wait parameter has two modes: block
+or try. No caller passed a finite nonzero timeout. Production blocks.
+The predicate is records or pending faults. A rejected stale mouse
+source changes neither and sends no notification. Admission and failure
+capture preserve one lock and one notification site.
+
+1. Performance. P2 measurements qualified the isolated candidate before
+   adoption. Median mixed queue round trip cost fell 92.1 percent.
+   There is no measured guest or end-to-end application speedup claim.
+2. Complexity. Apply the P1 count to all changed C/H files. Production
+   75 to 83 functions, CC 343 to 354, peak 22 unchanged. Queue 103 to
+   102, push 13 to 12. Win32 sync 31 to 36 and pthread 55 to 62 reflect
+   four operations per provider and genuine allocation and native
+   initialization errors. Tests 92 to 97 functions, CC 331 to 341,
+   peak 28 unchanged.
+3. Files. Existing Base sync sources own opaque native conditions.
+   Session owns the predicate. No added files, targets, thread, timer,
+   failure slot, wake flag or second queue.
+4. Size. Against 445ff07f, Git C/H totals exclude documents, manifests
+   and package. Production eight paths +103/-35, comprising +70 in Lib
+   and +33/-35 in Emulator. Tests seven paths +171/-54. Explicit failure
+   and thread controls account for the test growth. Remove queue event
+   signal retry, manual reset and the now impossible admission I/O error.
+5. Dependencies. Types names native APIs. Base provides create, destroy,
+   wait and notify. No native include in Session. Search queue_take and
+   available across src and test. Only Session and its four tests need
+   migration. Machine multi-wait and all other Event clients unchanged.
+6. Correspondence. Base Win32 sync covers allocation failure, native
+   wait failure and a real handoff. Linux sync uses the existing host
+   substitute to check init rollback, default attributes, wait, wake
+   and destruction. No native Linux build. Session failure covers partial
+   construction, unsuccessful wait followed by acquisition from another
+   thread, 32 empty notifications each for data and forced growth failure,
+   64-record prefix, both fault slots and continuous arrivals. Sync,
+   Monitor and Reconciler retain blocking, try, shutdown, cutover and
+   failure handling. The retired signal path no longer exists. Other
+   Event tests still exercise native signal failures.
+7. Efficiency. Independent Release project with just the ten imported
+   directories and a CMake parent compiled 319 steps. Sandbox 147/148
+   in 38.88 s (unexpected KVM frontend failure). Interactive 146/148
+   in 52.84 s (Console Broker replacement assertion and IBMPC negative
+   corpus timeout). Same isolated build at four slots passed 148/148
+   in 54.38 s, including five desktop and one native audio. The three
+   intermittent results are not attributed to a specific cause. Retain
+   assertions and deadlines. Formal qualification keeps eight slots.
+8. Symmetry. Matching Base signatures, separate native spellings and
+   matching platform tests. Windows has no fallible native condition
+   initialization or destroy operation. POSIX requires both. No changed
+   signature gate, target, platform exemption or private dependency.
+
+Full from Lib, run-22055-29599, passed 253/253 on the first formal
+run (212 units, 21 integrations, 20 checks, both CPU profiles, desktop
+and native audio). 109.21 s before Git. Cached build 49.18 s, timestamp
+rebuild 2.18 s, publication 1.67 s, tests 45.50 s. Both package and
+Win95 received Dec 26 2026 14:39:57, SHA-256
+6a3434696b2417cabf3aa80de92ea7f98274e759a6fcb5fbd30b49a19a81c31f.
+Both stale checks passed and INIs and guest media remained unchanged.
+Machine borrowing remains a separate owner decision.

@@ -49,7 +49,7 @@ typedef struct emulator_session_pressed_key {
 
 typedef struct emulator_session_queue {
     lib_base_sync_mutex *lock;
-    lib_base_sync_event *available;
+    lib_base_sync_condition *available;
     emulator_session_event *events;
     lib_size first;
     lib_size count;
@@ -79,7 +79,7 @@ lib_bool emulator_session_queue_push(emulator_session_queue *queue, const emulat
 /* Snapshot the pending diagnostic without consuming it. COUNT means none. */
 emulator_session_event_kind emulator_session_queue_pending_failure(emulator_session_queue *queue);
 lib_bool emulator_session_queue_take(emulator_session_queue *queue,
-    lib_u32 timeout_ms, emulator_session_event *out_event);
+    lib_bool wait, emulator_session_event *out_event);
 /* A KVM producer belongs to one VM run. Paused admits cleanup/lifecycle and
  * registered-hotkey records for product handling, but ordinary guest input
  * remains rejected. Monitor lines and completion facts use separate rules. */

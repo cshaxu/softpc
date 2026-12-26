@@ -36,16 +36,16 @@ static lib_bool emulator_session_test_initialize_session_queue(emulator_session_
     if (emulator_session_test_fail_initial_event) queue->capacity = 0u; /* Fail the first FIFO growth. */
     return LIB_TRUE;
 }
-static lib_bool emulator_session_test_take_event(emulator_session_queue *queue, lib_u32 timeout_ms,
+static lib_bool emulator_session_test_take_event(emulator_session_queue *queue, lib_bool wait,
     emulator_session_event *out_event)
 {
-    lib_test_assert(timeout_ms == LIB_UINT32_MAX);
+    lib_test_assert(wait == LIB_TRUE);
     ++emulator_session_test_waits;
     if (emulator_session_test_fail_wait) {
         lib_test_assert(emulator_session_test_waits == 1u); /* A failed wait must never be retried. */
         return LIB_FALSE;
     }
-    return emulator_session_queue_take(queue, timeout_ms, out_event);
+    return emulator_session_queue_take(queue, wait, out_event);
 }
 static lib_u32 emulator_session_test_run(const emulator_machine *m) { (void)m; return 1; }
 lib_bool emulator_session_presentation_observe(emulator_session_presentation *presentation, lib_u32 run_generation, lib_u32 *out_sequence,
@@ -237,7 +237,7 @@ static void emulator_session_test_check_required_callbacks(const emulator_sessio
 
 static void emulator_session_test_expect_event(emulator_session *session, emulator_session_event_kind kind, emulator_session_event *out_event)
 {
-    lib_test_assert(emulator_session_queue_take(&session->queue, 0u, out_event));
+    lib_test_assert(emulator_session_queue_take(&session->queue, LIB_FALSE, out_event));
     lib_test_assert(out_event->kind == kind);
 }
 

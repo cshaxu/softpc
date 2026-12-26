@@ -32,8 +32,12 @@ and optional dirty tracking belong to the driver; consumers optimize drawing.
 Explicit diagnostic snapshot copies remain available, with the expected run and
 unchanged destination on rejection; they are not the presentation transport.
 
-Session constructs and destroys Presentation around its event queue. Product supplies
-one configuration callback. Embed the KVM Session options in presentation.kvm
+Session constructs and destroys Presentation around its event queue.
+A single consumer waits under the queue mutex until a record or latched
+fault is available. Producers publish before notifying. Records preceding
+the first fault remain ahead of both fault classes.
+
+Product supplies one configuration callback. Embed the KVM Session options in presentation.kvm
 including each input registry. Leave callback binding to Presentation. KVM Session selects surfaces and orders actions. Emulator Session owns the shared Broker and grants raw Console access against cooked demand. Its FIFO orders
 mouse admission with Window creation and retirement. Host completions survive guest generation changes. Guest frames remain generation-scoped. A source handoff
 releases any held drag. Keyboard and hotkeys remain available on both leaves.

@@ -37,6 +37,17 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_base_win32_test_close_handle(lib_win3
 static lib_win32_handle LIB_WIN32_WINAPI lib_base_win32_test_create_thread(lib_win32_lpsecurity_attributes a, lib_win32_size_t size,
     lib_win32_thread_start_routine entry, lib_win32_lpvoid context, lib_win32_dword flags, lib_win32_lpdword id)
 { return lib_base_win32_test_fail_thread ? LIB_NULL : lib_win32_create_thread(a, size, entry, context, flags, id); }
+static lib_bool lib_base_win32_test_fail_wait;
+static lib_win32_bool lib_base_win32_test_wait(lib_win32_condition_variable *condition,
+    lib_win32_critical_section *gate, lib_win32_dword timeout)
+{
+    lib_test_assert(timeout == LIB_WIN32_INFINITE);
+    return !lib_base_win32_test_fail_wait &&
+        lib_win32_sleep_condition_variable_cs(condition, gate, timeout);
+}
+#undef lib_win32_sleep_condition_variable_cs
+#define lib_win32_sleep_condition_variable_cs lib_base_win32_test_wait
+#define lib_allocate(size) lib_base_win32_test_allocate(1u, size)
 #undef lib_allocate_zero
 #undef lib_release
 #undef lib_win32_wait_for_single_object
@@ -64,6 +75,46 @@ static void lib_base_win32_test_immediate_entry(void *context, const lib_base_sy
 {
     lib_base_win32_test_observed_identity = (lib_iptr)task;
     *(lib_u32 *)context = 2;
+}
+
+typedef struct lib_base_win32_test_gate {
+    lib_base_sync_mutex *mutex;
+    lib_base_sync_condition *condition;
+    lib_bool open;
+} lib_base_win32_test_gate;
+
+static void lib_base_win32_test_open(void *context, const lib_base_sync_task *task)
+{
+    lib_base_win32_test_gate *gate = context;
+    (void)task;
+    lib_base_sync_mutex_lock(gate->mutex);
+    gate->open = LIB_TRUE;
+    lib_base_sync_condition_notify(gate->condition);
+    lib_base_sync_mutex_unlock(gate->mutex);
+}
+
+static void lib_base_win32_test_condition(void)
+{
+    lib_base_win32_test_gate gate = { 0 };
+    lib_base_sync_task *task;
+    lib_base_win32_test_fail_allocation = lib_base_win32_test_allocation_attempts + 1u;
+    gate.condition = (void *)1;
+    lib_test_assert(lib_base_sync_condition_create(&gate.condition) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(gate.condition == LIB_NULL);
+    lib_base_sync_condition_destroy(gate.condition);
+    lib_test_assert(lib_base_sync_condition_create(&gate.condition) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_mutex_create(&gate.mutex) == LIB_STATUS_OK);
+    lib_base_sync_mutex_lock(gate.mutex);
+    lib_base_win32_test_fail_wait = LIB_TRUE;
+    lib_test_assert(!lib_base_sync_condition_wait(gate.condition, gate.mutex));
+    lib_base_win32_test_fail_wait = LIB_FALSE;
+    lib_test_assert(lib_base_sync_task_create(lib_base_win32_test_open, &gate, &task) == LIB_STATUS_OK);
+    while (!gate.open)
+        lib_test_assert(lib_base_sync_condition_wait(gate.condition, gate.mutex));
+    lib_base_sync_mutex_unlock(gate.mutex);
+    lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_OK);
+    lib_base_sync_mutex_destroy(gate.mutex);
+    lib_base_sync_condition_destroy(gate.condition);
 }
 
 int main(void)
@@ -173,6 +224,7 @@ int main(void)
     lib_test_assert(lib_base_sync_event_reset(event) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_wait(event, 0) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
     lib_base_sync_event_destroy(event);
+    lib_base_win32_test_condition();
     lib_test_assert(lib_base_win32_test_allocations == lib_base_win32_test_releases);
     return 0;
 }

@@ -29,7 +29,9 @@ or changed library file.
 
 ## Header visibility
 
-Base's public synchronization contract includes opaque blocking mutexes.
+Base provides opaque blocking mutexes and separately owned conditions.
+Wait with the mutex held and recheck the predicate after every wake.
+Notify wakes one waiter. The caller owns the predicate and its lock.
 Lock/unlock require a live object, same-thread ownership and no recursive
 locking; destroy requires all users to have stopped. Platform implementations
 own the allocation and native lock directly, without an outer pointer wrapper.
