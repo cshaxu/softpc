@@ -154,6 +154,19 @@ The timer scanner now uses all Window C bodies. A duplicate in layout
 fails and a longer identifier passes. Removed the retired keyboard fixture
 exception, with explicit rejection and authorized Base header controls.
 
+### P11 Test link and assertion checks
+
+Reused the existing source and dependency traversal. Multiple direct unit
+owners, a Storage alias in TARGET_FILE options, direct archive paths and
+wrong SHARED_TEST_KIND are now rejected. Same-owner bodies, script-only
+tests, integration compositions and mapping options remain valid.
+The Session assertion check tracks nested calls in tokenized assertions.
+Direct, reversed and grouped comparisons fail. Setup calls and longer
+identifiers pass. The negative suite creates and removes only its random
+child. The registration and Emulator negative suites passed, a sentinel
+in the caller directory survived, and the standalone graph configured.
+No application link, label or production behavior changed.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.
