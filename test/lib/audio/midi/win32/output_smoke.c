@@ -44,6 +44,14 @@ static void lib_audio_midi_win32_test_complete(void)
     lib_audio_midi_win32_test_signals[0] = LIB_TRUE;
 }
 
+static lib_audio_midi_output *lib_audio_midi_win32_test_cancel_on_wait;
+
+static lib_win32_dword LIB_WIN32_WINAPI lib_audio_midi_win32_test_cancel(void *output)
+{
+    lib_test_assert(lib_audio_midi_output_cancel_wait(output) == LIB_STATUS_OK);
+    return 0;
+}
+
 static lib_win32_dword lib_audio_midi_win32_test_wait_events(lib_win32_dword count,
     const lib_win32_handle *events, lib_win32_bool all, lib_win32_dword timeout)
 {
@@ -51,6 +59,15 @@ static lib_win32_dword lib_audio_midi_win32_test_wait_events(lib_win32_dword cou
     lib_test_assert(!all && timeout == LIB_WIN32_INFINITE);
     ++lib_audio_midi_win32_test_waits;
     if (lib_audio_midi_win32_test_fail_wait) return LIB_WIN32_WAIT_FAILED;
+    if (lib_audio_midi_win32_test_cancel_on_wait) {
+        lib_test_assert(lib_audio_midi_win32_test_pending_count == 1 &&
+            lib_audio_midi_win32_test_pending[0]->dwBufferLength == 1);
+        lib_win32_handle thread = lib_win32_create_thread(LIB_NULL, 0,
+            lib_audio_midi_win32_test_cancel, lib_audio_midi_win32_test_cancel_on_wait, 0, LIB_NULL);
+        lib_test_assert(thread && lib_win32_wait_for_single_object(thread, 2000u) == LIB_WIN32_WAIT_OBJECT_0);
+        lib_test_assert(lib_win32_close_handle(thread));
+        lib_audio_midi_win32_test_cancel_on_wait = LIB_NULL;
+    }
     if (lib_audio_midi_win32_test_signals[1]) { lib_audio_midi_win32_test_signals[1] = LIB_FALSE; return LIB_WIN32_WAIT_OBJECT_0; }
     /* A host completion event, not a producer call, drains the accepted tail. */
     lib_audio_midi_win32_test_complete();
@@ -194,6 +211,10 @@ static void lib_audio_midi_win32_test_terminal_reset(void)
     lib_test_assert(lib_audio_midi_output_cancel_wait(output) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_audio_midi_win32_test_pending_count == 1 && !lib_audio_midi_win32_test_closed_events);
+    /* Repeat cancellation from another thread only after entering the EOX wait. */
+    lib_audio_midi_win32_test_cancel_on_wait = output;
+    lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(!lib_audio_midi_win32_test_cancel_on_wait && lib_audio_midi_win32_test_pending_count == 1);
     lib_audio_midi_win32_test_reset_error = LIB_WIN32_MM_NO_MEMORY;
     lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_NO_MEMORY);
     lib_audio_midi_win32_test_reset_error = 0;

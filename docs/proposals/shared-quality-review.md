@@ -82,6 +82,21 @@ Queue and Session remain 14,440 and 30,976 bytes. Event queue C/H
 The explicit flags cost four points versus the mask. No separate wake
 repair or policy change for a second synchronous failure (P20).
 
+### P25 Native retirement and cancellation
+
+Keep the current Window retirement and delayed PCM acknowledgement
+controls. The MIDI transport test cancelled before waiting. Exercise
+a second cancellation from a real joined thread inside the WinMM
+wait substitute, with the one-byte EOX pending. Retain the owner,
+then exercise the existing reset error and retry assertions.
+
+A mutant ignoring cancellation while EOX was queued passed the old
+test and failed the new invalid-state assertion. The first local
+positive build selected the mutant through the quoted include search.
+Separate driver directories and verify compiler dependency files for
+all three builds. The real implementation passed 12/12. Only the
+Win32 owner test changed (+21 lines), no native production changes.
+
 ## P16 through P21 scope
 
 Use f2042c61 as the comparison tree. This extension covers the following
