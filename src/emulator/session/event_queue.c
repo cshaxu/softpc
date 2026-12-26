@@ -4,37 +4,40 @@
 
 #define EMULATOR_SESSION_EVENT_QUEUE_INITIAL_CAPACITY 64u
 
-static lib_status emulator_session_queue_push(emulator_session_queue *queue,
-    const emulator_session_event *event);
+enum { EMULATOR_SESSION_FAULT_KVM, EMULATOR_SESSION_FAULT_CONTROL };
 
-/* Fixed storage survives allocation failure. Each class keeps its first fault;
- * KVM delivery (slot 0) precedes control delivery (slot 1) after the FIFO drains. */
-static void emulator_session_queue_latch_failure(emulator_session_queue *queue,
-    lib_size slot, const emulator_session_event *event)
+static lib_bool emulator_session_queue_has_failure(const emulator_session_queue *queue)
 {
-    lib_base_sync_mutex_lock(queue->lock);
+    return queue->fault_pending[EMULATOR_SESSION_FAULT_KVM] ||
+        queue->fault_pending[EMULATOR_SESSION_FAULT_CONTROL];
+}
+
+/* Admission and failure capture share the lock so later arrivals cannot
+ * overtake an undeliverable event. Each class retains its first error. */
+static void emulator_session_queue_latch_failure(emulator_session_queue *queue,
+    const emulator_session_event *event, lib_status status)
+{
+    lib_size slot = event->kind == EMULATOR_SESSION_EVENT_KVM_INPUT ?
+        EMULATOR_SESSION_FAULT_KVM : EMULATOR_SESSION_FAULT_CONTROL;
     if (!queue->fault_pending[slot]) {
-        queue->faults[slot] = *event;
+        emulator_session_event *fault = &queue->faults[slot];
+        if (!emulator_session_queue_has_failure(queue))
+            queue->fault_prefix = queue->count;
+        fault->run_generation = event->run_generation;
+        if (slot == EMULATOR_SESSION_FAULT_KVM) {
+            fault->kind = EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED;
+            fault->value.delivery_failure.source_identity = event->value.kvm.origin.identity;
+            fault->value.delivery_failure.status = status;
+        } else {
+            fault->kind = EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED;
+            fault->value.queue_delivery_status = status;
+        }
         queue->fault_pending[slot] = LIB_TRUE;
     }
     lib_base_sync_event_signal(queue->available);
-    lib_base_sync_mutex_unlock(queue->lock);
 }
 
-static lib_bool emulator_session_queue_push_required(emulator_session_queue *queue,
-    const emulator_session_event *event)
-{
-    emulator_session_event fault = { 0 };
-    lib_status status = emulator_session_queue_push(queue, event);
-    if (status == LIB_STATUS_OK) return LIB_TRUE;
-    fault.kind = EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED;
-    fault.run_generation = event->run_generation;
-    fault.value.queue_delivery_status = status;
-    emulator_session_queue_latch_failure(queue, 1u, &fault);
-    return LIB_FALSE;
-}
-
-static lib_status emulator_session_queue_push(emulator_session_queue *queue,
+static lib_bool emulator_session_queue_push(emulator_session_queue *queue,
     const emulator_session_event *event)
 {
     emulator_session_event *expanded;
@@ -72,8 +75,9 @@ static lib_status emulator_session_queue_push(emulator_session_queue *queue,
         status = LIB_STATUS_OK;
     }
 done:
+    if (status != LIB_STATUS_OK) emulator_session_queue_latch_failure(queue, event, status);
     lib_base_sync_mutex_unlock(queue->lock);
-    return status;
+    return status == LIB_STATUS_OK;
 }
 
 lib_bool emulator_session_queue_initialize(emulator_session_queue *queue)
@@ -102,17 +106,10 @@ lib_bool emulator_session_queue_push_kvm_for_run(emulator_session_queue *queue,
     const kvm_types_input_event *event, lib_u32 run_generation)
 {
     emulator_session_event copied = { 0 };
-    lib_status status;
     copied.kind = EMULATOR_SESSION_EVENT_KVM_INPUT;
     copied.run_generation = run_generation;
     copied.value.kvm = *event;
-    status = emulator_session_queue_push(queue, &copied);
-    if (status == LIB_STATUS_OK) return LIB_TRUE;
-    copied.kind = EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED;
-    copied.value.delivery_failure.source_identity = event->origin.identity;
-    copied.value.delivery_failure.status = status;
-    emulator_session_queue_latch_failure(queue, 0u, &copied);
-    return LIB_FALSE;
+    return emulator_session_queue_push(queue, &copied);
 }
 
 lib_bool emulator_session_queue_push_monitor_line(emulator_session_queue *queue,
@@ -122,14 +119,14 @@ lib_bool emulator_session_queue_push_monitor_line(emulator_session_queue *queue,
     copied.kind = EMULATOR_SESSION_EVENT_MONITOR_LINE;
     copied.value.line = *line;
     copied.monitor_line_rejected = rejected;
-    return emulator_session_queue_push_required(queue, &copied);
+    return emulator_session_queue_push(queue, &copied);
 }
 
 lib_bool emulator_session_queue_push_console_failed(emulator_session_queue *queue)
 {
     emulator_session_event event = { 0 };
     event.kind = EMULATOR_SESSION_EVENT_CONSOLE_FAILED;
-    return emulator_session_queue_push_required(queue, &event);
+    return emulator_session_queue_push(queue, &event);
 }
 
 lib_bool emulator_session_queue_push_runtime_completed(emulator_session_queue *queue,
@@ -137,14 +134,14 @@ lib_bool emulator_session_queue_push_runtime_completed(emulator_session_queue *q
 {
     emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED, .run_generation = run_generation };
     event.value.runtime_state = state;
-    return emulator_session_queue_push_required(queue, &event);
+    return emulator_session_queue_push(queue, &event);
 }
 
 lib_bool emulator_session_queue_push_frame_completed(emulator_session_queue *queue,
     lib_u32 run_generation)
 {
     emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_FRAME_COMPLETED, .run_generation = run_generation };
-    return emulator_session_queue_push_required(queue, &event);
+    return emulator_session_queue_push(queue, &event);
 }
 
 lib_bool emulator_session_queue_push_component_completed(emulator_session_queue *queue,
@@ -153,7 +150,7 @@ lib_bool emulator_session_queue_push_component_completed(emulator_session_queue 
     emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED };
     event.value.component.component = component;
     event.value.component.exists = exists;
-    return emulator_session_queue_push_required(queue, &event);
+    return emulator_session_queue_push(queue, &event);
 }
 
 lib_bool emulator_session_queue_push_broker_completed(emulator_session_queue *queue,
@@ -161,7 +158,7 @@ lib_bool emulator_session_queue_push_broker_completed(emulator_session_queue *qu
 {
     emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_BROKER_COMPLETED };
     event.value.broker_vm_console_current = vm_console_current;
-    return emulator_session_queue_push_required(queue, &event);
+    return emulator_session_queue_push(queue, &event);
 }
 
 lib_bool emulator_session_queue_push_kvm_delivery_failed(emulator_session_queue *queue,
@@ -170,32 +167,30 @@ lib_bool emulator_session_queue_push_kvm_delivery_failed(emulator_session_queue 
     emulator_session_event event = { .kind = EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED, .run_generation = run_generation };
     event.value.delivery_failure.source_identity = source_identity;
     event.value.delivery_failure.status = status;
-    return emulator_session_queue_push_required(queue, &event);
+    return emulator_session_queue_push(queue, &event);
 }
 
 lib_bool emulator_session_queue_take(emulator_session_queue *queue,
     lib_u32 timeout_ms, emulator_session_event *out_event)
 {
     lib_bool taken = LIB_FALSE;
-    lib_size slot;
     if (lib_base_sync_event_wait(queue->available, timeout_ms) != LIB_BASE_SYNC_WAIT_SIGNALED)
         return LIB_FALSE;
     lib_base_sync_mutex_lock(queue->lock);
-    if (queue->count != 0u) {
+    if (emulator_session_queue_has_failure(queue) && !queue->fault_prefix) {
+        lib_size slot = queue->fault_pending[EMULATOR_SESSION_FAULT_KVM] ?
+            EMULATOR_SESSION_FAULT_KVM : EMULATOR_SESSION_FAULT_CONTROL;
+        *out_event = queue->faults[slot];
+        queue->fault_pending[slot] = LIB_FALSE;
+        taken = LIB_TRUE;
+    } else if (queue->count) {
         *out_event = queue->events[queue->first];
         queue->first = (queue->first + 1u) % queue->capacity;
         --queue->count;
+        if (queue->fault_prefix) --queue->fault_prefix;
         taken = LIB_TRUE;
-    } else {
-        for (slot = 0u; slot < 2u; ++slot) {
-            if (!queue->fault_pending[slot]) continue;
-            *out_event = queue->faults[slot];
-            queue->fault_pending[slot] = LIB_FALSE;
-            taken = LIB_TRUE;
-            break;
-        }
     }
-    if (queue->count == 0u && !queue->fault_pending[0] && !queue->fault_pending[1])
+    if (!queue->count && !emulator_session_queue_has_failure(queue))
         lib_base_sync_event_reset(queue->available);
     lib_base_sync_mutex_unlock(queue->lock);
     return taken;

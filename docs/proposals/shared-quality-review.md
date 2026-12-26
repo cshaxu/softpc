@@ -60,6 +60,28 @@ release. A second wait on the same thread handle is not independent
 proof. A non-returning failure at the narrow borrowing boundary remains
 a separate owner decision. No forced exit was added.
 
+### P24 Ordered delivery
+
+Session reports the first failed delivery and terminates. Preserve both
+first diagnostics for the queue contract. One terminal slot passed the
+Session fixture but failed the second take in the original test. Compact
+fields saved 2,072 bytes per x86 Session at the cost of reconstructing
+both events. The 12 rotated 200k frame round trips took median 485.98 ms
+before, 480.81 ms with the experimental mask and 480.28 ms compact.
+Ranges overlapped. No guest performance claim.
+
+Use B with the original pending flags and named slots. Capture the prefix
+on the first fault under the admission lock. Drain that prefix, take KVM
+before control, then deliver later arrivals. Repeated failures cannot
+move the boundary. A later successful Runtime completion masked the fault
+in the original Session fixture. The final version reported it on take
+one. The original failed the new zero-prefix regression. The candidate
+passed refill, 8,192 later frames with growth and the Monitor fixture.
+Queue and Session remain 14,440 and 30,976 bytes. Event queue C/H
++45/-49, 22 functions, branch-count CC 100 to 104, peak 12 to 13.
+The explicit flags cost four points versus the mask. No separate wake
+repair or policy change for a second synchronous failure (P20).
+
 ## P16 through P21 scope
 
 Use f2042c61 as the comparison tree. This extension covers the following

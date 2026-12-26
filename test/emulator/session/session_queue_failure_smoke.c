@@ -186,9 +186,13 @@ int main(void)
     emulator_session_test_fail_signal = 1;
     lib_test_assert(!emulator_session_queue_push_runtime_completed(queue,
         EMULATOR_SESSION_MACHINE_PAUSED, 7u));
+    lib_test_assert(emulator_session_queue_push_runtime_completed(queue,
+        EMULATOR_SESSION_MACHINE_STOPPED, 8u));
     lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
     lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED &&
         event.value.queue_delivery_status == LIB_STATUS_IO_ERROR);
+    lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
+    lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED && event.run_generation == 8u);
     lib_test_assert(!emulator_session_queue_take(queue, 0u, &event));
     for (round = 0u; round < 2u; ++round) {
         for (i = 0u; i < 64u; ++i)
@@ -206,6 +210,8 @@ int main(void)
             lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
             lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED);
             lib_test_assert(event.run_generation == i + 1u);
+            if (round) lib_test_assert(emulator_session_queue_push_frame_completed(queue, 65u + i));
+            if (round && i == 31u) lib_test_assert(!emulator_session_queue_push_console_failed(queue));
         }
         lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
         lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED);
@@ -216,6 +222,13 @@ int main(void)
         lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED);
         lib_test_assert(event.run_generation == 20u + round);
         lib_test_assert(event.value.queue_delivery_status == LIB_STATUS_NO_MEMORY);
+        if (round) {
+            for (i = 0u; i < 64u; ++i) {
+                lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
+                lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED &&
+                    event.run_generation == 65u + i);
+            }
+        }
         lib_test_assert(!emulator_session_queue_take(queue, 0u, &event));
         emulator_session_test_fail_allocation = 0;
     }

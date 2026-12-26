@@ -60,6 +60,7 @@ typedef struct emulator_session_queue {
     kvm_types_input_origin mouse_drag; /* Sole consumer's held-button source. */
     emulator_session_event faults[2];
     lib_bool fault_pending[2];
+    lib_size fault_prefix; /* FIFO entries preceding the first pending failure. */
 } emulator_session_queue;
 
 /* Caller owns zeroed or disposed storage; failure releases partial resources. */
