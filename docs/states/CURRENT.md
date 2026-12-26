@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S28 P22 through P27 active. Thaw only the Session queue, corresponding tests and shared test coverage and verification under review. T107 remains open.
+M9 T107 S28 P1 through P27 delivered for owner acceptance. Shared components refrozen. T107 remains open.
 
 Owner accepted and closed [S27](../history/M9-T107-S27-test-correspondence.md) at c00a30a7. The shared packages remain frozen.
 
@@ -14,7 +14,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S28 P21 on Windows x86 SPC386 and SPC486. Full from Lib passed 253/253 (212 unit, 21 integration, 20 checks) in 83.49 s before Git handoff. Standalone ten-directory import passed 148/148. Both releases verified SHA-256 1c7675377e1cedc34b5f48d8190f73fe017cfc6aba7857757cc552ab865c997f with INIs preserved. See the [qualification and eight checks](../proposals/shared-quality-review.md#p21-qualification-and-eight-checks). The two Emulator policies remain proposals only.
+M9 T107 S28 P27, technical candidate a3833a00 on Windows x86 SPC386 and SPC486. Full from Lib passed 253/253 (212 unit, 21 integration, 20 checks) in 70.26 s before Git handoff. Independent ten-directory import passed 148/148 on the desktop. Both releases verified SHA-256 0f22795b8feea951faa49831a8f2ad495372dab813f75c2fd7a38ea88870fd23 with INIs preserved. See the [qualification and eight checks](../proposals/shared-quality-review.md#p27-qualification-and-eight-checks).
 
 ## Recent M9 Closures
 

@@ -114,6 +114,43 @@ and labels, an unregistered target and an unchanged graph. The existing
 five-package configuration still succeeds. No new test binary or pass
 over the source filesystem.
 
+### P27 Qualification and eight checks
+
+Compare 958e761a to a3833a00. Count tracked paths by git diff --numstat
+excluding documents, package and hashes. The only source changes are
+the private Session queue and its header. No new production authority.
+
+1. Performance. Six alternating x86 pairs using the final flag version.
+   Median ms (range) for 200k frame round trips was 480.74 (466.14–494.56)
+   before and 478.17 (468.84–485.66) after. For 50k double-fault rounds,
+   201.47 (193.24–207.91) and 200.30 (194.71–212.68). No speed claim.
+2. Complexity. P21 counting method on changed C files. Queue 100 to 104,
+   peak 12 to 13. Two drivers 31 to 32 functions, CC 140 to 152, peak
+   unchanged at 27. New branches cover timing, retained metadata and
+   FIFO boundaries. No runtime checks for test-only cases.
+3. Boundaries. No files moved or split. One existing queue lock orders
+   admissions. Product destruction and native implementations unchanged.
+4. Simplicity. Two C/H paths +45/-49. Two C tests +34. Five test scripts
+   +74/-1. Three manifests updated. No new worker, heap or event type.
+5. Dependencies. Session remains the sole queue consumer. Existing helper
+   traversal feeds final graph checks. No peer dependency or XP change.
+6. Correspondence. Retain all tests. Fresh import of ten directories
+   configured in 11.87 s and built in 78.40 s. Sandbox run 147/148,
+   standalone KVM frontend reported an unexpected failure. Same build
+   on the interactive desktop passed 148/148 in 33.67 s including five
+   desktop and one native audio. The first failure's cause is unproven.
+7. Efficiency. Use the interactive desktop for desktop qualification and
+   separate mutant include roots from test drivers. Full from Lib passed
+   253/253 (212 unit, 21 integration, 20 checks) in 70.26 s before Git handoff.
+   Stage seconds follow in execution order. preflight 1.32, inputs 1.86, supervisor 0.20, configure 3.46, build 4.28, rebuild 1.96, inventory 8.31, publish 1.45, tests 45.97, recheck 0.31.
+8. Consistency. Named KVM and control slots retain the same first-error
+   rule. Tests stay with Session and Lib MIDI Win32. Only Session owns
+   priority. P23 research and P20 synchronous failure policy remain
+   outside this production change.
+
+Both releases verified timestamp Dec 26 2026 13:21:10,
+SHA-256 0f22795b8feea951faa49831a8f2ad495372dab813f75c2fd7a38ea88870fd23. Both INIs and the tested guest image were preserved.
+
 ## P16 through P21 scope
 
 Use f2042c61 as the comparison tree. This extension covers the following
