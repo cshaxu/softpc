@@ -1,5 +1,6 @@
 #include "kvm/base/window_frame_interface.h"
 #include "lib/types/memory_interface.h"
+#include "../compat/dib_probe_interface.h"
 #include "machine/machine.h"
 #include "machine/driver_interface.h"
 #include "compat/ccpu/abi_interface.h"
@@ -19,12 +20,9 @@
 #include "egacpu.h"
 #include "config.h"
 #include "vgaports.h"
-#include "compat/dib_surface_interface.h"
 #include "compat/surface_interface.h"
 #include "compat/platform_interface.h"
-#include "compat/console_interface.h"
 #include "compat/devices/snapshot_interface.h"
-#include "softpc.new/host/inc/nt_graph.h"
 #include "nt_fulsc.h"
 #include "cpu_vid.h"
 #include "j_c_lang.h"
@@ -38,23 +36,9 @@
 #include <stdio.h>
 #include <limits.h>
 
-typedef struct {
-    unsigned char blue;
-    unsigned char green;
-    unsigned char red;
-    unsigned char reserved;
-} app_softpc_machine_test_rgbquad;
-
-typedef struct {
-    unsigned char header[40];
-    app_softpc_machine_test_rgbquad colours[256];
-} app_softpc_machine_test_dib_info;
-
 /* Direct original-renderer probes use the existing detached DIB, not a UI. */
 extern void write_word_ev_glue(IU32 address, IU16 value);
 extern void inb(io_addr port, half_word *value);
-extern void nt_clear_screen(void);
-extern void make_cursor_change(void);
 extern void nt_text(int ScreenOffset, int ScreenX, int ScreenY, int len,
     int height);
 extern ISM32 c_setES(IU16 value);
@@ -62,7 +46,6 @@ extern unsigned short c_getAX(void);
 extern unsigned short c_getBX(void);
 extern unsigned short c_getCX(void);
 extern unsigned char Currently_emulated_video_mode;
-extern int soft_reset;
 extern PC_palette *DAC;
 extern void ega_graph_update(void);
 extern void ega_split_graph_update(void);
@@ -74,241 +57,10 @@ extern void vga_ac_outb(io_addr port, half_word value);
 
 static IU32 app_softpc_machine_test_writer_offset, app_softpc_machine_test_writer_value;
 
-static void app_softpc_machine_test_verify_pointer_update_pixels(void)
-{
-    BITMAPINFO painter = { 0 };
-    void *surface;
-    void *info;
-    const unsigned char *pixels;
-    unsigned long width, height;
-    unsigned char saved_pattern[256];
-    const sys_addr pattern = 0x30000;
-    const unsigned long stride = 64u;
-    long left, top, right, bottom;
-    PALETTEENTRY palette = { 0 };
-
-    painter.bmiHeader.biSize = sizeof(painter.bmiHeader);
-    painter.bmiHeader.biWidth = 64;
-    painter.bmiHeader.biHeight = -48;
-    painter.bmiHeader.biPlanes = 1;
-    painter.bmiHeader.biBitCount = 8;
-    assert(app_softpc_compat_standalone_dib_bind(&painter));
-    assert(app_softpc_compat_standalone_dib_surface(&surface, &info, &width, &height));
-    pixels = surface;
-    lib_memory_copy(saved_pattern, EGA_planes + pattern, sizeof(saved_pattern));
-    /* Transparent mask except one white pixel, sufficient to distinguish
-       pointer drawing from its unchanged desktop background. */
-    lib_memory_set(EGA_planes + pattern, 0xff, 128u);
-    lib_memory_set(EGA_planes + pattern + 128u, 0, 128u);
-    EGA_planes[pattern] = 0x7fu;
-    EGA_planes[pattern + 128u] = 0x80u;
-    lib_memory_set(sc.ConsoleBufInfo.lpBitMap, 0x35, stride * height);
-    {
-        SMALL_RECT body = { 0, 0, 63, 47 };
-        assert(InvalidateConsoleDIBits(sc.ScreenBufHandle, &body));
-    }
-
-    /* Exercise the real V7 callbacks and their enclosing host transaction;
-       checking the buffer before end_update misses the overwrite regression. */
-    host_start_update();
-    (*paint_v7ptr)(pattern, (word)4, (word)5);
-    host_end_update();
-    assert(pixels[5u * stride + 4u] == 0xffu);
-    assert(pixels[5u * stride + 5u] == 0x35u);
-    assert(sc.ConsoleBufInfo.lpBitMap == surface);
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-
-    host_start_update();
-    (*clear_v7ptr)((word)4, (word)5);
-    (*paint_v7ptr)(pattern, (word)8, (word)6);
-    host_end_update();
-    assert(pixels[5u * stride + 4u] == 0x35u);
-    assert(pixels[6u * stride + 8u] == 0xffu);
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    assert(left == 4 && top == 5 && right == 39 && bottom == 37);
-    app_softpc_compat_standalone_dib_set_palette_entries(&palette, 1);
-    assert(pixels[6u * stride + 8u] == 0xffu);
-
-    /* Standalone callback damage follows the same completion path. */
-    (*clear_v7ptr)((word)8, (word)6);
-    assert(pixels[6u * stride + 8u] == 0x35u);
-    (*paint_v7ptr)(pattern, (word)63, (word)47);
-    assert(pixels[47u * stride + 63u] == 0xffu);
-    (*clear_v7ptr)((word)63, (word)47);
-    assert(pixels[47u * stride + 63u] == 0x35u);
-
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    (*paint_v7ptr)(pattern, (word)0xffffu, (word)0);
-    (*paint_v7ptr)(pattern, (word)0, (word)48);
-    assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-
-    /* Rebinding invalidates the saved pointer background. */
-    (*paint_v7ptr)(pattern, (word)4, (word)5);
-    assert(app_softpc_compat_standalone_dib_bind(&painter));
-    lib_memory_set(sc.ConsoleBufInfo.lpBitMap, 0x62, stride * height);
-    {
-        SMALL_RECT body = { 0, 0, 63, 47 };
-        assert(InvalidateConsoleDIBits(sc.ScreenBufHandle, &body));
-    }
-    (*clear_v7ptr)((word)4, (word)5);
-    assert(pixels[5u * stride + 4u] == 0x62u);
-    /* Enable transitions must reach the existing painter through port A5,
-       not only via the direct callback tests above. Position zero avoids
-       changing the mode-specific horizontal coordinate interpretation. */
-    outb(0x3c4, 6); outb(0x3c5, 0xea);
-    outb(0x3c4, 0xa5); outb(0x3c5, 0);
-    extensions_controller.interface_control.as_bfld.pointer_bank_select = 0;
-    outb(0x3c4, 0x94); outb(0x3c5, 0);
-    outb(0x3c4, 0x9c); outb(0x3c5, 0);
-    outb(0x3c4, 0x9d); outb(0x3c5, 0);
-    outb(0x3c4, 0x9e); outb(0x3c5, 0);
-    outb(0x3c4, 0x9f); outb(0x3c5, 0);
-    (void)softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom);
-    outb(0x3c4, 0xa5); outb(0x3c5, 0x80);
-    assert(pixels[0] == 0xff);
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    /* A full body repaint must not be replaced by the old pointer background. */
-    host_start_update();
-    lib_memory_set(sc.ConsoleBufInfo.lpBitMap, 0x42, stride * height);
-    {
-        SMALL_RECT body = { 0, 0, 63, 47 };
-        assert(InvalidateConsoleDIBits(sc.ScreenBufHandle, &body));
-    }
-    (*paint_v7ptr)(pattern, (word)0, (word)0);
-    host_end_update();
-    assert(pixels[0] == 0xff);
-    outb(0x3c4, 0xa5); outb(0x3c5, 0);
-    assert(pixels[0] == 0x42);
-    outb(0x3c5, 0x80);
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    outb(0x3c5, 0x80);
-    assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    outb(0x3c5, 0x81);
-    assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    outb(0x3c5, 1);
-    assert(pixels[0] == 0x42);
-    assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    outb(0x3c5, 0);
-    assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    /* Packed monochrome body conversion must precede the final pointer. */
-    painter.bmiHeader.biBitCount = 1;
-    assert(app_softpc_compat_standalone_dib_bind(&painter));
-    host_mark_screen_refresh();
-    host_start_update();
-    lib_memory_set(sc.ConsoleBufInfo.lpBitMap, 0, 8u * height);
-    {
-        SMALL_RECT body = { 0, 0, 63, 47 };
-        assert(InvalidateConsoleDIBits(sc.ScreenBufHandle, &body));
-    }
-    host_end_update();
-    outb(0x3c4, 0xa5); outb(0x3c5, 0x80);
-    (*clear_v7ptr)((word)0, (word)0);
-    (void)softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom);
-    host_start_update();
-    host_end_update();
-    assert(pixels[0] == 0xff);
-    host_start_update();
-    lib_memory_set(sc.ConsoleBufInfo.lpBitMap, 0xff, 8u * height);
-    {
-        SMALL_RECT body = { 0, 0, 63, 47 };
-        assert(InvalidateConsoleDIBits(sc.ScreenBufHandle, &body));
-    }
-    (*paint_v7ptr)(pattern, (word)0, (word)0);
-    host_end_update();
-    assert(pixels[0] == 0xff);
-    app_softpc_compat_standalone_dib_set_palette_entries(&palette, 1);
-    assert(pixels[0] == 0xff);
-    app_softpc_compat_standalone_dib_invalidate_all();
-    assert(pixels[0] == 0xff);
-    outb(0x3c4, 0xa5); outb(0x3c5, 0);
-    assert(pixels[0] == 1);
-    lib_memory_copy(EGA_planes + pattern, saved_pattern, sizeof(saved_pattern));
-}
-
 static void app_softpc_machine_test_capture_byte_write(IU32 offset, IU32 value)
 {
     app_softpc_machine_test_writer_offset = offset;
     app_softpc_machine_test_writer_value = value;
-}
-
-static void app_softpc_machine_test_verify_dib_generation_readiness(void)
-{
-    BITMAPINFO painter = { 0 };
-    SMALL_RECT body = { 0, 0, 63, 47 };
-    SMALL_RECT patch = { 0, 0, 7, 3 };
-    SMALL_RECT outside = { 64, 48, 65, 49 };
-    PALETTEENTRY palette = { 7, 11, 13, 0 };
-    long left, top, right, bottom;
-    void *bits, *info;
-    unsigned long width, height;
-
-    unsigned char saved_pattern[256];
-    lib_memory_copy(saved_pattern, EGA_planes, sizeof(saved_pattern));
-    lib_memory_set(EGA_planes, 0xff, 128u);
-    lib_memory_set(EGA_planes + 128u, 0, 128u); /* Transparent pointer. */
-    painter.bmiHeader.biSize = sizeof(painter.bmiHeader);
-    painter.bmiHeader.biWidth = 64;
-    painter.bmiHeader.biHeight = -48;
-    painter.bmiHeader.biPlanes = 1;
-    for (unsigned bpp = 1; bpp <= 8; bpp += 7) {
-        painter.bmiHeader.biBitCount = (WORD)bpp;
-        assert(app_softpc_compat_standalone_dib_bind(&painter));
-        assert(getVideodirty_total() >= 1000000L);
-        host_start_update();
-        (*paint_v7ptr)(0, (word)4, (word)5);
-        host_end_update();
-        assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-        app_softpc_compat_standalone_dib_set_palette_entries(&palette, 1);
-        app_softpc_compat_standalone_dib_invalidate_all();
-        assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-
-        /* Neither an empty update, invalid damage nor a partial body update
-           outside the original full-refresh path can establish readiness. */
-        host_start_update();
-        host_end_update();
-        assert(!app_softpc_compat_standalone_dib_damage(&outside, TRUE));
-        setVideodirty_total(1);
-        assert(InvalidateConsoleDIBits(sc.ScreenBufHandle, &patch));
-        assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-
-        host_mark_screen_refresh();
-        host_start_update();
-        host_start_update();
-        lib_memory_set(sc.ConsoleBufInfo.lpBitMap, 0xff, bpp == 8 ? 64u * 48u : 8u * 48u);
-        assert(InvalidateConsoleDIBits(sc.ScreenBufHandle, &body));
-        (*paint_v7ptr)(0, (word)4, (word)5);
-        host_end_update();
-        assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-        /* Original updaters clear dirty before their final host_end_update. */
-        setVideodirty_total(0);
-        host_end_update();
-        assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-        assert(left == 0 && top == 0 && right == 63 && bottom == 47);
-        assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width, &height));
-        assert(((const unsigned char *)bits)[0] == (bpp == 8 ? 255 : 1));
-        assert(((const unsigned char *)bits)[64u * 48u - 1u] == (bpp == 8 ? 255 : 1));
-        assert(((const unsigned char *)bits)[5u * 64u + 4u] == (bpp == 8 ? 255 : 1));
-        assert(app_softpc_compat_standalone_dib_damage(&patch, FALSE));
-        assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-        assert(right == 7 && bottom == 3);
-        app_softpc_compat_standalone_dib_set_palette_entries(&palette, 1);
-        assert(softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-        assert(right == 63 && bottom == 47);
-
-        /* Same-size bind in a nested transaction also discards the old
-           generation's completed and pending damage, not just its pixels. */
-        host_start_update();
-        host_mark_screen_refresh();
-        assert(InvalidateConsoleDIBits(sc.ScreenBufHandle, &body));
-        host_start_update();
-        assert(app_softpc_compat_standalone_dib_bind(&painter));
-        host_end_update();
-        app_softpc_compat_standalone_dib_set_palette_entries(&palette, 1);
-        (*paint_v7ptr)(0, (word)8, (word)6);
-        host_end_update();
-        assert(!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom));
-    }
-    lib_memory_copy(EGA_planes, saved_pattern, sizeof(saved_pattern));
 }
 
 static void app_softpc_machine_test_capture_word_write(IU32 offset, IU32 value)
@@ -365,7 +117,7 @@ static void app_softpc_machine_test_verify_text_stride(void)
         now_width = visible;
         set_chars_per_line(visible);
         set_offset_per_line(pitch * 2);
-        assert(softpc_standalone_text_prepare(now_width, now_height));
+        app_softpc_compat_test_prepare_text(now_width, now_height);
         assert(app_softpc_compat_standalone_text_surface(&cells, &columns, &rows, &stride, &cell_bytes));
         assert(columns == (unsigned)visible && rows == 5u && stride == columns);
         lib_size bytes = rows * stride * cell_bytes;
@@ -388,7 +140,7 @@ static void app_softpc_machine_test_verify_text_stride(void)
     set_offset_per_line(saved_offset);
     now_width = saved_width;
     now_height = saved_height;
-    assert(softpc_standalone_text_prepare(now_width, now_height));
+    app_softpc_compat_test_prepare_text(now_width, now_height);
 }
 
 static void app_softpc_machine_test_verify_text_scroll_fallback(void)
@@ -420,76 +172,6 @@ static void app_softpc_machine_test_verify_text_scroll_fallback(void)
     set_screen_start(0);
 }
 
-static void app_softpc_machine_test_verify_text_clear(void)
-{
-    void *cells;
-    unsigned long columns;
-    unsigned long rows;
-    unsigned long stride;
-    unsigned long cell_bytes;
-    HANDLE saved_screen_buffer = sc.ScreenBufHandle;
-    int saved_soft_reset = soft_reset;
-    BOOL saved_console_initialised = ConsoleInitialised;
-    BOOL saved_console_no_updates = ConsoleNoUpdates;
-    COORD origin;
-    DWORD written;
-    unsigned long cell;
-
-    assert(app_softpc_compat_set_console_buffer_size(NULL, (COORD){80, 25}));
-    assert(app_softpc_compat_standalone_text_surface(&cells, &columns, &rows, &stride,
-        &cell_bytes));
-    assert(columns >= 80u && rows >= 25u && stride >= 80u && cell_bytes >= 2u);
-    origin.X = 0;
-    origin.Y = 0;
-    assert(app_softpc_compat_fill_console_character(NULL, 'X', 80u * 25u,
-        origin, &written));
-    assert(written == 80u * 25u);
-
-    /* Production retains the original WINDOWED host state. */
-    sc.ScreenBufHandle = NULL;
-    assert(sc.ScreenState == WINDOWED);
-    soft_reset = 1;
-    ConsoleInitialised = TRUE;
-    ConsoleNoUpdates = FALSE;
-    nt_clear_screen();
-    for (cell = 0u; cell < 80u * 25u; ++cell)
-        assert(((const unsigned char *)cells)[cell * cell_bytes] == ' ');
-
-    sc.ScreenBufHandle = saved_screen_buffer;
-    soft_reset = saved_soft_reset;
-    ConsoleInitialised = saved_console_initialised;
-    ConsoleNoUpdates = saved_console_no_updates;
-}
-
-static void app_softpc_machine_test_verify_cursor_metadata(void)
-{
-    DISPLAY_GLOBS saved_display = PCDisplay;
-    CONSOLE_CURSOR_INFO hidden;
-    COORD position;
-    kvm_types_text_frame text = {0};
-
-    position.X = 7;
-    position.Y = 8;
-    assert(app_softpc_compat_set_console_cursor_position(NULL, position));
-    hidden.dwSize = 1u;
-    hidden.bVisible = FALSE;
-    assert(app_softpc_compat_set_console_cursor_info(NULL, &hidden));
-
-    /* Legacy host percentage caches are not the presentation authority. */
-    assert(sc.ScreenState == WINDOWED);
-    set_cursor_visible(FALSE);
-    make_cursor_change();
-    set_cursor_visible(TRUE);
-    set_cursor_height(1);
-    assert(sc.ScreenState == WINDOWED);
-    make_cursor_change();
-    app_softpc_compat_platform_presentation_text_style(&text);
-    assert(text.cursor_column == get_cur_x() && text.cursor_row == get_cur_y());
-    assert(text.cursor_mode == KVM_TYPES_CURSOR_HOST && text.cursor[0].height == 1u);
-
-    PCDisplay = saved_display;
-}
-
 static void app_softpc_machine_test_verify_panning_refresh(void)
 {
     struct attribute_controller saved = attribute_controller;
@@ -502,7 +184,7 @@ static void app_softpc_machine_test_verify_panning_refresh(void)
         EGA_planes[i] = (unsigned char)(i & 1 ? 0x33 : 0x55);
     attribute_controller.horizontal_pel_panning.as.abyte = 0;
     nt_ega_hi_graph_std(0, 0, 0, 2, 1);
-    lib_memory_copy(unpanned, sc.ConsoleBufInfo.lpBitMap, sizeof(unpanned));
+    lib_memory_copy(unpanned, app_softpc_compat_test_current_painter().pixels, sizeof(unpanned));
     attribute_controller.address.as_bfld.index_state = 0;
     setVideodirty_total(0);
     vga_ac_outb(0x3c0, 0x33);
@@ -515,7 +197,7 @@ static void app_softpc_machine_test_verify_panning_refresh(void)
     assert(getVideodirty_total() == 0);
     nt_ega_hi_graph_std(0, 0, 0, 1, 1);
     /* One pel selects pixels 1..8, including the following plane byte. */
-    assert(lib_memory_compare(sc.ConsoleBufInfo.lpBitMap, unpanned + 1, 8) == 0);
+    assert(lib_memory_compare(app_softpc_compat_test_current_painter().pixels, unpanned + 1, 8) == 0);
     setVideodirty_total(0);
     vga_ac_outb(0x3c0, 0x30);
     vga_ac_outb(0x3c0, attribute_controller.mode_control.as.abyte ^ 0x20);
@@ -535,7 +217,7 @@ static void app_softpc_machine_test_verify_panning_pixels(void)
     int saved_split = EGA_GRAPH.screen_split.as_word;
     int saved_bank = extensions_controller.ram_bank_select.as_bfld.counter_bank_enable;
     unsigned char expected[32];
-    unsigned char *surface = sc.ConsoleBufInfo.lpBitMap;
+    unsigned char *surface = app_softpc_compat_test_current_painter().pixels;
     int p, bank, wrap, pan, split, row, i;
     nt_init_ega_lo_graph();
     set_offset_per_line(80);
@@ -564,7 +246,7 @@ static void app_softpc_machine_test_verify_panning_pixels(void)
             attribute_controller.horizontal_pel_panning.as.abyte = pan;
             painters[p](address, 0, row, 1, 1);
             for (i = 0; i < yscale; ++i)
-                assert(lib_memory_compare(surface + (row * yscale + i) * sc.PC_W_Width,
+                assert(lib_memory_compare(surface + (row * yscale + i) * app_softpc_compat_test_current_painter().width,
                     expected + shift * xscale, 8 * xscale) == 0);
         }
     }
@@ -591,8 +273,9 @@ static void app_softpc_machine_test_verify_ega_dirty_alignment(void)
     DISPLAY_GLOBS saved = PCDisplay;
     struct attribute_controller saved_ac = attribute_controller;
     void (*saved_paint)() = paint_screen;
-    unsigned char *surface = sc.ConsoleBufInfo.lpBitMap;
-    lib_size size = (lib_size)sc.PC_W_Width * sc.PC_W_Height;
+    app_softpc_compat_test_painter painter = app_softpc_compat_test_current_painter();
+    unsigned char *surface = painter.pixels;
+    lib_size size = (lib_size)painter.width * painter.height;
     unsigned char *complete = lib_allocate(size);
     int offset, i, stride, split, bank, scale, pan;
     int saved_split = EGA_GRAPH.screen_split.as_word;
@@ -661,7 +344,7 @@ static void app_softpc_machine_test_verify_ega_dirty_alignment(void)
             vga_ac_outb(0x3c0, 0x33); vga_ac_outb(0x3c0, 1);
             update();
             assert(lib_memory_compare(surface, complete + 1, 7) == 0);
-            int lower = cut * sc.PC_W_Width;
+            int lower = cut * painter.width;
             assert(lib_memory_compare(surface + lower, complete + lower + 1, 7) == 0);
             vga_ac_outb(0x3c0, 0x30);
             vga_ac_outb(0x3c0, attribute_controller.mode_control.as.abyte | 0x20);
@@ -727,17 +410,17 @@ static void app_softpc_machine_test_verify_ega_dirty_alignment(void)
     lib_release(complete);
 }
 
-static void app_softpc_machine_test_verify_rgb_pixels(const kvm_types_window_frame *frame, const void *bits,
-    const void *info)
+static void app_softpc_machine_test_verify_rgb_pixels(const kvm_types_window_frame *frame,
+    const lib_u8 *bits)
 {
-    const BITMAPINFO *dib = info;
+    lib_u32 colours[256];
+    for (unsigned i = 0; i < 256; ++i)
+        colours[i] = app_softpc_compat_test_rgb(i);
     lib_u32 stride = (frame->graphics->width + 3u) & ~3u;
     for (lib_u32 row = 0u; row < frame->graphics->height; ++row)
         for (lib_u32 col = 0u; col < frame->graphics->width; ++col) {
             lib_u32 rgb = frame->graphics->pixels[row * frame->graphics->stride + col];
-            const RGBQUAD *entry = &dib->bmiColors[((const lib_u8 *)bits)[row * stride + col]];
-            assert((rgb >> 24u) == 0u && ((rgb >> 16u) & 255u) == entry->rgbRed &&
-                ((rgb >> 8u) & 255u) == entry->rgbGreen && (rgb & 255u) == entry->rgbBlue);
+            assert(rgb == colours[bits[row * stride + col]]);
         }
 }
 
@@ -951,7 +634,7 @@ static void app_softpc_machine_test_verify_text_transitions(app_softpc_machine *
             lib_u32 columns, rows, stride, cell_bytes;
             lib_bool available;
             now_height = text_rows[row_mode];
-            assert(softpc_standalone_text_prepare(now_width, now_height));
+            app_softpc_compat_test_prepare_text(now_width, now_height);
             assert(app_softpc_machine_presentation_text(machine, &surface,
                 &columns, &rows, &stride, &cell_bytes, &available) == LIB_STATUS_OK && available);
             unsigned char *last = (unsigned char *)surface +
@@ -972,7 +655,7 @@ static void app_softpc_machine_test_verify_text_transitions(app_softpc_machine *
     host_start_update(); host_end_update();
     assert(!app_softpc_machine_test_copy_driver_frame(&driver, frame));
     now_height = saved_rows;
-    assert(softpc_standalone_text_prepare(now_width, now_height));
+    app_softpc_compat_test_prepare_text(now_width, now_height);
     c_sas_store(0x485u, 32u);
     host_start_update(); host_end_update();
     assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
@@ -998,7 +681,7 @@ static void app_softpc_machine_test_verify_text_transitions(app_softpc_machine *
     c_sas_store(0x485u, saved_font_height);
     /* Intermediate geometry is not a completed unsupported mode. */
     now_height = 50;
-    assert(softpc_standalone_text_prepare(now_width, now_height));
+    app_softpc_compat_test_prepare_text(now_width, now_height);
     set_display_disabled(1);
     host_start_update(); host_end_update();
     assert(!app_softpc_machine_test_copy_driver_frame(&driver, frame));
@@ -1011,7 +694,7 @@ static void app_softpc_machine_test_verify_text_transitions(app_softpc_machine *
     assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
     assert(frame->data.text->text_rows == 50u);
     now_height = saved_rows;
-    assert(softpc_standalone_text_prepare(now_width, now_height));
+    app_softpc_compat_test_prepare_text(now_width, now_height);
     {
         byte *saved_planes = EGA_planes;
         EGA_planes = NULL;
@@ -1053,61 +736,25 @@ static void app_softpc_machine_test_verify_attribute_fonts(app_softpc_machine *m
     set_attrib_font_select(saved_select);
 }
 
-static void app_softpc_machine_test_verify_padded_graphics(emulator_machine_driver driver,
-    kvm_types_window_frame_storage *frame)
+typedef struct {
+    emulator_machine_driver *driver;
+    kvm_types_window_frame_storage *frame;
+} app_softpc_machine_test_capture;
+
+static void app_softpc_machine_test_observe_padded(void *context, lib_status expected,
+    const lib_u32 *pixels)
 {
+    app_softpc_machine_test_capture *capture = context;
+    emulator_machine_driver *driver = capture->driver;
+    kvm_types_window_frame_storage *frame = capture->frame;
     lib_bool produced;
-    /* Exercise the actual publication boundary with padded 3-pixel rows. */
-        BITMAPINFO painter = {0};
-        PBITMAPINFO previous = sc.ConsoleBufInfo.lpBitMapInfo;
-        void *bits, *info;
-        unsigned long width, height;
-        SMALL_RECT rect = {0, 0, 2, 1};
-        painter.bmiHeader.biWidth = 3;
-        painter.bmiHeader.biHeight = -2;
-        painter.bmiHeader.biBitCount = 8;
-        assert(app_softpc_compat_standalone_dib_bind(&painter));
-        assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width, &height));
-        BITMAPINFO *dib = (BITMAPINFO *)info;
-        BITMAPINFOHEADER saved = dib->bmiHeader;
-        RGBQUAD colours[2] = {dib->bmiColors[0], dib->bmiColors[1]};
-        dib->bmiColors[0] = (RGBQUAD){0x56, 0x34, 0x12, 0};
-        dib->bmiColors[1] = (RGBQUAD){0xef, 0xcd, 0xab, 0};
-        const lib_u8 pattern[] = {0, 1, 0, 255, 1, 0, 1, 254};
-        lib_memory_copy((void *)bits, pattern, sizeof(pattern));
-        assert(app_softpc_compat_standalone_dib_damage(&rect, TRUE));
-        for (unsigned field = 0; field < 7; ++field) {
-            dib->bmiHeader = saved;
-            if (field == 0) dib->bmiHeader.biSize = 0;
-            if (field == 1) dib->bmiHeader.biHeight = 2;
-            if (field == 2) dib->bmiHeader.biPlanes = 2;
-            if (field == 3) dib->bmiHeader.biWidth = 4;
-            if (field == 4) dib->bmiHeader.biBitCount = 24;
-            if (field == 5) dib->bmiHeader.biCompression = BI_RLE8;
-            if (field == 6) dib->bmiHeader.biClrUsed = 16;
-            assert(driver.copy_frame(driver.context, frame, &produced) ==
-                (field < 4 ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_UNSUPPORTED));
-            assert(!produced);
-        }
-        dib->bmiHeader = saved;
-        /* Rejections did not consume the pending damage. */
-        assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
-        const lib_u32 expected[] = {0x123456, 0xabcdef, 0x123456, 0xabcdef, 0x123456, 0xabcdef};
-        assert(frame->data.graphics->stride == 3 && frame->data.graphics->height == 2);
-        assert(lib_memory_compare(frame->data.graphics->pixels, expected, sizeof(expected)) == 0);
-        for (unsigned index = 0; index < 256; ++index) {
-            RGBQUAD prior = dib->bmiColors[index];
-            dib->bmiColors[index] = (RGBQUAD){0x56, 0x34, 0x12, 0xff};
-            ((lib_u8 *)bits)[0] = (lib_u8)index;
-            assert(app_softpc_compat_standalone_dib_damage(&rect, TRUE));
-            assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
-            assert(frame->data.graphics->pixels[0] == 0x123456u);
-            app_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits, info);
-            dib->bmiColors[index] = prior;
-        }
-        dib->bmiColors[0] = colours[0]; dib->bmiColors[1] = colours[1];
-        assert(app_softpc_compat_standalone_dib_bind(previous));
-        host_flush_screen();
+    assert(driver->copy_frame(driver->context, frame, &produced) == expected);
+    assert(produced == (expected == LIB_STATUS_OK));
+    if (!produced) return;
+    assert(frame->frame.graphics && frame->data.graphics->width == 3);
+    assert(frame->data.graphics->stride == 3 && frame->data.graphics->height == 2);
+    assert(frame->data.graphics->pixels[0] == 0x123456u);
+    assert(lib_memory_compare(frame->data.graphics->pixels, pixels, 6 * sizeof(*pixels)) == 0);
 }
 
 static void app_softpc_machine_test_verify_driver_geometry(app_softpc_machine *machine)
@@ -1129,11 +776,8 @@ static void app_softpc_machine_test_verify_driver_geometry(app_softpc_machine *m
     app_softpc_machine_vm_driver_describe(adapter, &driver);
     for (pass = 0; pass < 2; ++pass)
     for (index = 0; index < sizeof(modes) / sizeof(modes[0]); ++index) {
-        void *bits;
-        void *info;
+        const lib_u8 *bits;
         unsigned long width, height;
-        long left, top, right, bottom;
-        SMALL_RECT rect;
         c_setAH(modes[index] >= 0x60 ? 0x6f : 0);
         c_setAL(modes[index] >= 0x60 ? 5 : (unsigned char)modes[index]);
         c_setBX((unsigned short)modes[index]);
@@ -1150,10 +794,9 @@ static void app_softpc_machine_test_verify_driver_geometry(app_softpc_machine *m
             assert(!frame->frame.graphics);
             /* Idle sampling has no producer work. Real host mutations rearm it. */
             assert(!app_softpc_machine_test_copy_driver_frame(&driver, frame));
-            app_softpc_compat_standalone_dib_begin_update();
-            assert(app_softpc_compat_fill_console_character(NULL, 'X', 1u, (COORD){0, 0}, NULL));
+            app_softpc_compat_test_begin_character('X');
             assert(!app_softpc_machine_test_copy_driver_frame(&driver, frame));
-            app_softpc_compat_standalone_dib_end_update();
+            app_softpc_compat_test_end_character();
             assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
             assert((lib_u8)kvm_base_text_symbol(frame->data.text->cells[0]) == 'X');
             assert(!app_softpc_machine_test_copy_driver_frame(&driver, frame));
@@ -1164,10 +807,7 @@ static void app_softpc_machine_test_verify_driver_geometry(app_softpc_machine *m
             assert(frame->data.text->cursor_column == 3 && frame->data.text->cursor_row == 4);
             assert(!app_softpc_machine_test_copy_driver_frame(&driver, frame));
             for (unsigned attribute = 0; attribute < 256u; ++attribute) {
-                app_softpc_compat_standalone_dib_begin_update();
-                assert(app_softpc_compat_fill_console_attribute(NULL, (WORD)attribute, 1u,
-                    (COORD){0, 0}, NULL));
-                app_softpc_compat_standalone_dib_end_update();
+                app_softpc_compat_test_attribute((lib_u8)attribute);
                 assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
                 assert((kvm_base_text_attribute(frame->data.text->cells[0]) >> 8) == ((attribute & 0x77u) == 1u));
             }
@@ -1185,8 +825,7 @@ static void app_softpc_machine_test_verify_driver_geometry(app_softpc_machine *m
                 sizeof(frame->data.text->font->characters.primary)) == 0);
             continue;
         }
-        assert(app_softpc_compat_standalone_dib_surface(&bits, &info,
-            &width, &height));
+        bits = app_softpc_compat_test_pixels(&width, &height);
         assert(width == widths[index]);
         if (get_256_colour_mode() && get_seq_chain4_mode() && get_chain4_mode()) {
             extern IU8 c_sas_hw_at(IU32 addr);
@@ -1199,15 +838,13 @@ static void app_softpc_machine_test_verify_driver_geometry(app_softpc_machine *m
                    no display register is written here. */
                 c_sas_store(0x449u, (IU8)bda_mode);
                 choose_display_mode();
-                assert(app_softpc_compat_standalone_dib_surface(&bits, &info,
-                    &width, &height));
+                bits = app_softpc_compat_test_pixels(&width, &height);
                 assert(width == widths[index]);
             }
             c_sas_store(0x449u, saved_mode);
             choose_display_mode();
         }
-        while (softpc_standalone_dib_take_dirty(&left, &top,
-                &right, &bottom)) { }
+        app_softpc_compat_test_drain_damage();
         host_mark_screen_refresh();
         host_flush_screen();
         assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
@@ -1215,10 +852,7 @@ static void app_softpc_machine_test_verify_driver_geometry(app_softpc_machine *m
         assert(frame->data.graphics->width == width && frame->data.graphics->height == height);
         /* A legitimate full-height half repaint must not resize the frame.
          * Both halves are tested across original mode transitions. */
-        rect.Left = 0; rect.Top = 0;
-        rect.Right = (SHORT)((pass ? width / 2u : width) - 1u);
-        rect.Bottom = (SHORT)(height - 1u);
-        assert(app_softpc_compat_standalone_dib_damage(&rect, TRUE));
+        app_softpc_compat_test_damage(0, (pass ? width / 2u : width) - 1u, height - 1u);
         assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
         assert(frame->frame.graphics);
         if (frame->data.graphics->width != width || frame->data.graphics->height != height)
@@ -1227,31 +861,24 @@ static void app_softpc_machine_test_verify_driver_geometry(app_softpc_machine *m
                 frame->data.graphics->width, frame->data.graphics->height);
         assert(frame->data.graphics->width == width && frame->data.graphics->height == height);
         assert(frame->data.graphics->stride == width);
-        app_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits, info);
-        rect.Left = (SHORT)(width / 2u); rect.Right = (SHORT)(width - 1u);
-        assert(app_softpc_compat_standalone_dib_damage(&rect, TRUE));
+        app_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits);
+        app_softpc_compat_test_damage(width / 2u, width - 1u, height - 1u);
         assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
         assert(frame->data.graphics->width == width);
-        app_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits, info);
+        app_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits);
         /* A graphics route with no complete dirty frame must publish nothing.
            It must never substitute the text surface: restoration relies on
            this same rule while the indexed painter is being rebuilt. */
         assert(!app_softpc_machine_test_copy_driver_frame(&driver, frame));
-        {
-            const BITMAPINFO *dib = (const BITMAPINFO *)info;
-            PALETTEENTRY colour = { dib->bmiColors[0].rgbRed,
-                dib->bmiColors[0].rgbGreen, dib->bmiColors[0].rgbBlue, 0 };
-            colour.peRed ^= 0xffu;
-            app_softpc_compat_standalone_dib_set_palette_entries(&colour, 1u);
-            assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
-            app_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits, info);
-            assert(!app_softpc_machine_test_copy_driver_frame(&driver, frame));
-            colour.peRed ^= 0xffu;
-            app_softpc_compat_standalone_dib_set_palette_entries(&colour, 1u);
-            assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
-        }
+        app_softpc_compat_test_flip_red();
+        assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
+        app_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits);
+        assert(!app_softpc_machine_test_copy_driver_frame(&driver, frame));
+        app_softpc_compat_test_flip_red();
+        assert(app_softpc_machine_test_copy_driver_frame(&driver, frame));
     }
-    app_softpc_machine_test_verify_padded_graphics(driver, frame);
+    app_softpc_machine_test_capture capture = {&driver, frame};
+    app_softpc_compat_test_padded(app_softpc_machine_test_observe_padded, &capture);
     app_softpc_machine_vm_driver_destroy(adapter);
     kvm_base_window_frame_release(frame); lib_release(frame);
 }
@@ -1260,8 +887,6 @@ static void app_softpc_machine_test_verify_snapshot_rebuilds_graphics_surface(ap
 {
     softpc_device_video_controller_state saved;
     softpc_device_video_controller_state captured;
-    void *bits;
-    void *info;
     unsigned long width;
     unsigned long height;
     unsigned reset;
@@ -1290,7 +915,7 @@ static void app_softpc_machine_test_verify_snapshot_rebuilds_graphics_surface(ap
     c_setAH(0x6fu); c_setAL(5u); c_setBX(0x0063u);
     BIOS[0x42u]();
     host_timer_event(); host_timer_event();
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width, &height));
+    app_softpc_compat_test_pixels(&width, &height);
     assert(width == 1024u && height == 768u);
     assert(softpc_device_snapshot_restore_video_controller(&saved));
     assert(!get_double_pix_wid());
@@ -1395,7 +1020,7 @@ static void app_softpc_machine_test_verify_v7_cpu_scanout(void)
             outb(0x3d4, 0x0d); outb(0x3d5, (half_word)origin);
             /* Enabled, disabled, enabled: use the real SR4 receiver. */
             for (step = 0; step < 3; ++step) {
-                void *bits, *info;
+                const lib_u8 *bits;
                 unsigned long width, height;
                 unsigned char *surface;
                 unsigned row, address;
@@ -1403,8 +1028,7 @@ static void app_softpc_machine_test_verify_v7_cpu_scanout(void)
                 outb(0x3c5, (half_word)(step == 1 ?
                     memory_mode & ~8u : memory_mode));
                 host_timer_event(); host_timer_event();
-                assert(app_softpc_compat_standalone_dib_surface(&bits, &info,
-                    &width, &height));
+                bits = app_softpc_compat_test_pixels(&width, &height);
                 assert(width == widths[mode] && height == heights[mode]);
                 assert(get_offset_per_line() == (int)pitch);
                 assert(get_screen_start() == (int)origin);
@@ -1584,13 +1208,13 @@ static void app_softpc_machine_test_verify_ega_active_width(void)
         outb(0x3d5, protect & 0x7f);
         outb(0x3d4, 1); outb(0x3d5, groups[i] - 1);
         host_timer_event(); host_timer_event();
-        assert(get_bytes_per_line() == groups[i] && sc.PC_W_Width == 640);
-        surface = sc.ConsoleBufInfo.lpBitMap;
+        assert(get_bytes_per_line() == groups[i] && app_softpc_compat_test_current_painter().width == 640);
+        surface = app_softpc_compat_test_current_painter().pixels;
         lib_memory_set(EGA_planes, 0, 4u * EGA_PLANE_SIZE);
         surface[0] = surface[639] = 0xa5;
         setVideodirty_total(20001);
         (*update_alg.calc_update)();
-        assert(surface == sc.ConsoleBufInfo.lpBitMap);
+        assert(surface == app_softpc_compat_test_current_painter().pixels);
         assert(surface[0] == 0 && surface[639] == 0);
     }
 }
@@ -1608,7 +1232,7 @@ static void app_softpc_machine_test_verify_ega_plane_panning(void)
         outb(0x3c0, 0x32); outb(0x3c0, mask);
         assert(get_plane_mask() == mask);
         for (int pan = 0; pan < 8; ++pan) {
-            const unsigned char *pixels = sc.ConsoleBufInfo.lpBitMap;
+            const unsigned char *pixels = app_softpc_compat_test_current_painter().pixels;
             outb(0x3c0, 0x33); outb(0x3c0, pan);
             (*paint_screen)(0, 0, 0, 2, 1);
             for (int x = 0; x < 16; ++x) {
@@ -1727,7 +1351,7 @@ static unsigned app_softpc_machine_test_verify_colour_resolution_matrix(app_soft
     for (index = 0; index < sizeof(modes) / sizeof(modes[0]); ++index) {
         unsigned entry = pass ? sizeof(modes) / sizeof(modes[0]) - index - 1 : index;
         unsigned mode = modes[entry], address;
-        void *bits, *info;
+        const lib_u8 *bits;
         unsigned long width, height;
         unsigned char *surface, *incremental;
         lib_size size;
@@ -1736,7 +1360,7 @@ static unsigned app_softpc_machine_test_verify_colour_resolution_matrix(app_soft
         c_setBX((unsigned short)mode);
         BIOS[0x42]();
         host_timer_event(); host_timer_event();
-        assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width, &height));
+        bits = app_softpc_compat_test_pixels(&width, &height);
         if (width != widths[entry] || height != heights[entry])
             fprintf(stderr, "colour matrix mode %02x: %lux%lu, expected %ux%u\n",
                 mode, width, height, widths[entry], heights[entry]);
@@ -1826,7 +1450,7 @@ static void app_softpc_machine_test_verify_vga_pitch(void)
     choose_vga_display_mode();
     host_timer_event(); host_timer_event();
     for (int full = 0; full < 2; ++full) {
-        const unsigned char *pixels = sc.ConsoleBufInfo.lpBitMap;
+        const unsigned char *pixels = app_softpc_compat_test_current_painter().pixels;
         c_sas_store(0xad608, 0x31 + full);
         c_sas_store(0xad608 + 328, 0x41 + full);
         c_sas_store(0xa0000, 0x51 + full); /* 0xd600 + 32 * 328 + 256 wraps */
@@ -1853,7 +1477,7 @@ static void app_softpc_machine_test_verify_vga_first_line_split(void)
     EGA_planes[0] = 0x73;
     setVideodirty_total(20001);
     (*update_alg.calc_update)();
-    assert(((unsigned char *)sc.ConsoleBufInfo.lpBitMap)[0] == 0x73);
+    assert(app_softpc_compat_test_current_painter().pixels[0] == 0x73);
 }
 
 static void app_softpc_machine_test_verify_display_stride(void)
@@ -1876,15 +1500,16 @@ static void app_softpc_machine_test_verify_display_stride(void)
         choose_vga_display_mode();
         assert(app_softpc_compat_platform_presentation_is_graphics());
         assert(paint_screen == nt_vga_med_graph_std);
-        unsigned char *surface = sc.ConsoleBufInfo.lpBitMap;
+        unsigned char *surface = app_softpc_compat_test_current_painter().pixels;
         EGA_planes[origin * 4] = 0x4d;
         EGA_planes[(origin + 80) * 4] = 0x3c;
         EGA_planes[((origin + 15999) & 0xffff) * 4 + 3] = 0x7b;
         (*update_alg.calc_update)();
-        assert(sc.PC_W_Height == 400 && sc.PC_W_Width == 640);
+        app_softpc_compat_test_painter painter = app_softpc_compat_test_current_painter();
+        assert(painter.height == 400 && painter.width == 640);
         assert(surface[400 * 640 - 1] == 0x7b);
         assert(EGA_CPU.chain == CHAIN2);
-        assert(surface[0] == 0x4d && surface[2 * sc.PC_W_Width] == 0x3c);
+        assert(surface[0] == 0x4d && surface[2 * painter.width] == 0x3c);
         assert(get_offset_per_line() == 80);
         assert(get_screen_length() == 80 * 200);
         assert(!!get_screen_can_wrap() == edge);
@@ -2387,36 +2012,18 @@ static void app_softpc_machine_test_verify_text_geometry_capacity(app_softpc_mac
     host_timer_event(); host_timer_event();
 }
 
-static void app_softpc_machine_test_prepare_paint(void)
-{
-    long left, top, right, bottom;
-    while (softpc_standalone_dib_take_dirty(&left, &top,
-        &right, &bottom)) {
-    }
-    host_flush_screen();
-    app_softpc_compat_standalone_dib_invalidate_all();
-    assert(softpc_standalone_dib_take_dirty(&left, &top,
-        &right, &bottom));
-}
-
 static void app_softpc_machine_test_verify_packed_pair(const void *bits,
     unsigned char first, unsigned char second)
 {
-    long left;
-    long top;
-    long right;
-    long bottom;
     unsigned char *surface = (unsigned char *)bits;
 
-    app_softpc_machine_test_prepare_paint();
+    app_softpc_compat_test_prepare_paint();
     EGA_planes[0] = first;
     EGA_planes[1] = second;
     nt_v7vga_hi_graph_std(0, 0, 0, 2, 1);
     assert(surface[0] == first);
     assert(surface[1] == second);
-    assert(softpc_standalone_dib_take_dirty(&left, &top,
-        &right, &bottom));
-    assert(left == 0 && top == 0 && right == 1 && bottom == 0);
+    app_softpc_compat_test_expect_damage(1, 0);
 }
 
 static void app_softpc_machine_test_verify_loaded_fonts(app_softpc_machine *machine)
@@ -2488,8 +2095,6 @@ static void app_softpc_machine_test_verify_graphics_blink(void)
 {
     extern half_word bg_col_mask;
     softpc_device_video_controller_state saved;
-    void *bits, *info;
-    unsigned long width, height;
     half_word status;
 
     for (unsigned blink = 0; blink < 2; ++blink) {
@@ -2501,8 +2106,6 @@ static void app_softpc_machine_test_verify_graphics_blink(void)
         c_setAH(0); c_setAL(0x12); BIOS[0x42]();
         host_timer_event(); host_timer_event();
         assert(!get_256_colour_mode());
-        assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width, &height));
-        const app_softpc_machine_test_dib_info *dib = info;
         unsigned mode = (attribute_controller.mode_control.as.abyte & ~8u) | (blink << 3);
         inb(0x3da, &status);
         outb(0x3c0, 0x30); outb(0x3c0, mode);
@@ -2518,16 +2121,14 @@ static void app_softpc_machine_test_verify_graphics_blink(void)
             assert(bg_col_mask == 0x70);
             assert(!(attribute_controller.mode_control.as.abyte & 8));
             set_the_vlt();
-            assert(dib->colours[0].red == 0);
+            assert((app_softpc_compat_test_rgb(0) >> 16) == 0);
         }
         for (unsigned mask = 0x70; mask <= 0xf0; mask += 0x80) {
             bg_col_mask = mask;
             set_the_vlt();
             unsigned grey = blink ? 84 : 0;
-            assert(dib->colours[0].red == grey && dib->colours[0].green == grey &&
-                dib->colours[0].blue == grey);
-            assert(dib->colours[8].red == 84 && dib->colours[8].green == 84 &&
-                dib->colours[8].blue == 84);
+            assert(app_softpc_compat_test_rgb(0) == grey * 0x010101u);
+            assert(app_softpc_compat_test_rgb(8) == 0x545454u);
         }
         bg_col_mask = blink ? 0x70 : 0xf0;
     }
@@ -2538,8 +2139,7 @@ int main(void)
     const char *path = "softpc-original-dib-smoke.img";
     app_softpc_machine_options options = { path, NULL };
     app_softpc_machine *machine = NULL;
-    void *bits = NULL;
-    void *info = NULL;
+    const lib_u8 *bits;
     unsigned long width = 0;
     unsigned long height = 0;
 
@@ -2550,16 +2150,14 @@ int main(void)
     /* ModeType becomes authoritative only after the original controller has
        selected its first display mode.  Do not impose the retired standalone
        dispatcher's reset-time TEXT default here. */
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width,
-        &height));
-    assert(bits != NULL && info != NULL);
+    bits = app_softpc_compat_test_pixels(&width, &height);
     assert(width == 1280u && height == 768u);
     app_softpc_machine_test_verify_text_geometry_capacity(machine);
     app_softpc_machine_test_verify_chain2_text_shadow();
     app_softpc_machine_test_verify_text_stride();
-    app_softpc_machine_test_verify_text_clear();
+    app_softpc_compat_test_verify_text_clear();
     app_softpc_machine_test_verify_text_scroll_fallback();
-    app_softpc_machine_test_verify_cursor_metadata();
+    app_softpc_compat_test_verify_cursor_metadata();
 
     /* Original mode selection has a bounded two-tick wait. Repeated
        invalidations must not indefinitely postpone selecting the painter. */
@@ -2603,8 +2201,7 @@ int main(void)
        host: selecting V7 640x400 recreates the DIB at the controller's
        original 752x410 host geometry (including its border), rather than
        leaving painters on the initial 1280x768 allocation. */
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width,
-        &height));
+    bits = app_softpc_compat_test_pixels(&width, &height);
     assert(width == 752u && height == 410u);
 
     /* A dirty-region transition may be clipped to zero height.  The original
@@ -2633,8 +2230,7 @@ int main(void)
     host_timer_event();
     host_timer_event();
     assert(app_softpc_machine_presentation_is_graphics(machine));
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width,
-        &height));
+    bits = app_softpc_compat_test_pixels(&width, &height);
     assert(width == 1024u && height == 768u);
 
     /* Modes 60h-65h are not all packed 256-colour layouts.  The original
@@ -2649,24 +2245,17 @@ int main(void)
     host_timer_event();
     host_timer_event();
     assert(app_softpc_machine_presentation_is_graphics(machine));
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width,
-        &height));
+    bits = app_softpc_compat_test_pixels(&width, &height);
     assert(width == 1024u && height == 768u);
     {
-        long left;
-        long top;
-        long right;
-        long bottom;
 
-        app_softpc_machine_test_prepare_paint();
+        app_softpc_compat_test_prepare_paint();
         EGA_planes[0] = 0x80u;
         EGA_planes[1] = 0x00u;
         EGA_planes[2] = 0x00u;
         EGA_planes[3] = 0x00u;
         nt_ega_hi_graph_std(0, 0, 0, 1, 1);
-        assert(softpc_standalone_dib_take_dirty(&left, &top,
-            &right, &bottom));
-        assert(left == 0 && top == 0 && right == 7 && bottom == 0);
+        app_softpc_compat_test_expect_damage(7, 0);
     }
 
     /* 66h and 67h are the two original packed 256-colour V7 modes whose
@@ -2678,8 +2267,7 @@ int main(void)
     assert(Currently_emulated_video_mode == 0x66u);
     host_timer_event();
     host_timer_event();
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width,
-        &height));
+    bits = app_softpc_compat_test_pixels(&width, &height);
     assert(width == 640u && height == 400u);
 
     /* Surface geometry follows the current V7 controller encoding, not the
@@ -2688,8 +2276,7 @@ int main(void)
        detached DIB between its packed width and the generic CRTC width. */
     Currently_emulated_video_mode = 0u;
     assert(app_softpc_compat_devices_device_snapshot_rebuild_video_presentation());
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width,
-        &height));
+    bits = app_softpc_compat_test_pixels(&width, &height);
     assert(width == 640u && height == 400u);
 
     c_setAH(0x6fu);
@@ -2699,8 +2286,7 @@ int main(void)
     assert(Currently_emulated_video_mode == 0x67u);
     host_timer_event();
     host_timer_event();
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width,
-        &height));
+    bits = app_softpc_compat_test_pixels(&width, &height);
     assert(width == 640u && height == 480u);
     {
         unsigned char *surface = (unsigned char *)bits;
@@ -2724,8 +2310,7 @@ int main(void)
     assert(Currently_emulated_video_mode == 0x68u);
     host_timer_event();
     host_timer_event();
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width,
-        &height));
+    bits = app_softpc_compat_test_pixels(&width, &height);
     assert(width == 720u && height == 540u);
 
     c_setAH(0x6fu);
@@ -2735,8 +2320,7 @@ int main(void)
     assert(Currently_emulated_video_mode == 0x69u);
     host_timer_event();
     host_timer_event();
-    assert(app_softpc_compat_standalone_dib_surface(&bits, &info, &width,
-        &height));
+    bits = app_softpc_compat_test_pixels(&width, &height);
     assert(width == 800u && height == 600u);
     verify_painter_bounds();
     app_softpc_machine_test_verify_packed_pair(bits, 0x33u, 0x66u);
@@ -2744,11 +2328,6 @@ int main(void)
     /* The original nt_graph VLT maps the attribute-controller palette to
        DIB entries; simply copying DAC[] would leave index zero black here. */
     {
-        const app_softpc_machine_test_dib_info *dib = (const app_softpc_machine_test_dib_info *)info;
-        long left;
-        long top;
-        long right;
-        long bottom;
         set_256_colour_mode(FALSE);
         set_colour_select(FALSE);
         set_top_pixel_pad(0);
@@ -2757,26 +2336,18 @@ int main(void)
         DAC[1].red = 1u;
         DAC[1].green = 2u;
         DAC[1].blue = 3u;
-        while (softpc_standalone_dib_take_dirty(&left, &top,
-            &right, &bottom)) {
-        }
+        app_softpc_compat_test_drain_damage();
         /* Route through the original VIDEOFUNCS mark-refresh callback. */
         host_mark_screen_refresh();
         host_timer_event();
-        assert(dib->colours[0].red == 4u);
-        assert(dib->colours[0].green == 8u);
-        assert(dib->colours[0].blue == 12u);
+        assert(app_softpc_compat_test_rgb(0) == 0x04080cu);
         /* Palette-only writes change no EGA plane.  The original console
            redraws after SetConsolePalette; the standalone RGB snapshot must
            publish the same change so a guest such as Windows Setup cannot
            retain stale red/white entries after programming blue/yellow. */
-        assert(softpc_standalone_dib_take_dirty(&left, &top,
-            &right, &bottom));
-        assert(left == 0 && top == 0 && right == (lib_i32)width - 1 &&
-            bottom == (lib_i32)height - 1);
+        app_softpc_compat_test_expect_damage(width - 1, height - 1);
     }
     {
-        const app_softpc_machine_test_dib_info *dib = (const app_softpc_machine_test_dib_info *)info;
         half_word saved_dac_control = extensions_controller.dac_control.as.abyte;
         PC_palette saved_dac = DAC[1];
         int saved_256 = get_256_colour_mode();
@@ -2796,9 +2367,8 @@ int main(void)
                 for (int packed = 0; packed < 2; ++packed) {
                     set_256_colour_mode(packed);
                     set_the_vlt();
-                    assert(dib->colours[packed].red == (red << shift));
-                    assert(dib->colours[packed].green == (green << shift));
-                    assert(dib->colours[packed].blue == (blue << shift));
+                    assert(app_softpc_compat_test_rgb(packed) ==
+                        (((red << 16) | (green << 8) | blue) << shift));
                 }
                 outb(0x3c7, 1);
                 inb(0x3c9, &channel); assert(channel == red);
@@ -2836,8 +2406,8 @@ int main(void)
     app_softpc_machine_test_verify_vga_pitch();
     app_softpc_machine_test_verify_vga_first_line_split();
     app_softpc_machine_test_verify_display_stride();
-    app_softpc_machine_test_verify_pointer_update_pixels();
-    app_softpc_machine_test_verify_dib_generation_readiness();
+    app_softpc_compat_test_verify_pointer_update_pixels();
+    app_softpc_compat_test_verify_dib_generation_readiness();
     app_softpc_machine_test_verify_virtual_text_height();
     verify_mode2_plane_enable();
     verify_cvid_accessors();

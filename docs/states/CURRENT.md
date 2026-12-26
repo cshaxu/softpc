@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S27 active for test ownership review. Shared directories and production remain frozen.
+M9 T107 S27 P1 delivered for owner acceptance. Shared directories and production remain frozen.
 
 [S26](../history/M9-T107-S26-application-platform.md) closed under owner delegation at 10b2b609. Shared components and XP sources frozen.
 
@@ -12,7 +12,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S26 at 10b2b609. Windows x86 SPC386 and SPC486. Global full 247/247 (207 unit, 20 integration, 20 checks), 54.36 s before Git handoff. Both releases verified SHA-256 2c2efc9e9efb27a42f5268cbf47b7475799776291e98bd50edaf4febd7b691c4 with INIs preserved.
+M9 T107 S27 on Windows x86 SPC386 and SPC486. Global full 247/247 (207 unit, 20 integration, 20 checks), 52.54 s before Git handoff. Both releases verified SHA-256 1c732b8adfa82939511d2e84f772eefaf6b1e094ab6e939ee65cf2f363b14b76 with INIs preserved.
 
 ## Recent M9 Closures
 

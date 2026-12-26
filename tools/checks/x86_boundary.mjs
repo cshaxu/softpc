@@ -26,14 +26,35 @@ function owner(file) {
 
 const adapter = /^(?:src|test)\/(lib\/ini|emulator\/snapshot)\//;
 
+// Root fixtures shared by Machine and integration tests do not grant lower
+// layers access to Machine. A probe is private to its provider and driver.
+const appTest = /^test\/(integration\/)?app-softpc\//;
+const fixtureUsers = new Map([
+    ['fixture_execution_interface.h', /^(machine\/[^/]+|integration\/partition_image_smoke\.c)$/],
+    ['fixture_cleanup_interface.h', /^(machine\/[^/]+|integration\/(partition_image|runtime_input_continuation|runtime)_smoke\.c)$/],
+    ['fixture_floppy_interface.h', /^(machine\/[^/]+|integration\/(command_provider|presentation_shutdown|runtime|snapshot_transaction)_smoke\.c)$/],
+    ['fixture_time_interface.h', /^(fixture_cleanup_interface\.h|compat\/quick_time_smoke\.c|machine\/sound_smoke\.c|integration\/(machine_fixture\.h|win32\/package_smoke\.c))$/],
+    ['compat/platform_probe_interface.h', /^(compat\/win32|machine)\/platform_failure_smoke\.c$/],
+    ['compat/text_console_probe_interface.h', /^(compat\/win32|machine)\/text_console_compat_smoke\.c$/],
+    ['compat/dib_probe_interface.h', /^(compat\/win32\/dib_probe|machine\/vga_frame_smoke)\.c$/],
+    ['compat/ccpu/observer_probe_interface.h', /^(compat\/ccpu\/observer_probe|machine\/lifecycle_smoke)\.c$/],
+    ['softpc.new/processor_interface.h', /^(machine\/mirror_driver|softpc\.new\/base\/(ccpu386\/bios_access|cvidc\/chain2_rule)_smoke)\.c$/],
+    ['softpc.new/video_probe_interface.h', /^(machine\/vga_frame_smoke|compat\/win32\/dib_probe|softpc\.new\/video_probe)\.c$/],
+    ['integration/process_interface.h', /^integration\/(runtime_restart_boot_smoke|win32\/process)\.c$/]
+]);
+
 function allowed(file, token, target) {
     const platform = target.match(/^src\/lib\/(types|base)\/(win32|linux)\//);
     if (platform && !file.replace(/^(src|test)\//, '').startsWith('lib/' + platform[1] + '/')) return false;
     const from = owner(file), to = owner(target);
     if (from !== to && target.endsWith('.c')) return false;
     const test = file.startsWith('test/');
-    const dependency = target.slice(4);
+    const dependency = target.replace(/^(src|test)\//, '');
     if (!test && (target.startsWith('test/') || dependency === 'lib/types/test_interface.h')) return false;
+    if (appTest.test(target)) {
+        if (!target.endsWith('_interface.h')) return dirname(file) === dirname(target);
+        return fixtureUsers.get(target.replace(appTest, '$1'))?.test(file.replace(appTest, '$1'));
+    }
     if (to === 'app-utils') return false;
     const service = adapter.exec(target)?.[1];
     if (service) return adapter.exec(file)?.[1] === service ||
@@ -46,9 +67,12 @@ function allowed(file, token, target) {
     }
     if (target === 'test/lib/storage/file_probe_interface.h')
         return /^test\/app-softpc\/(product\/extensions|machine\/(printer|serial))_smoke\.c$/.test(file);
-    if (target.startsWith('test/lib/'))
+    if (target.startsWith('test/'))
         return target === 'test/lib/audio/pcm/probe_interface.h' &&
             (file === 'test/app-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/app-softpc/machine/sound_smoke.c');
+    if (test && (target === compat + 'dib_surface_interface.h' || target === compat + 'console_interface.h'))
+        return /^test\/app-softpc\/compat\/win32\/(dib_probe|text_console_compat_smoke)\.c$/.test(file) ||
+            (file === 'test/app-softpc/softpc.new/video_probe.c' && target === compat + 'dib_surface_interface.h');
     if (file.startsWith(mirror))
         return target.startsWith(mirror) || (target.startsWith(compat) &&
             (target.endsWith('_interface.h') || overlays.get(file.slice(mirror.length) + ' ' + token) === target.slice(compat.length)));
@@ -221,6 +245,7 @@ const hostImplementations = new Map([
 ]);
 const nativeHeader = /(?:^|\/)(windows|winnt|winuser|winbase|wincon|wingdi|winmm|mmsystem|winsock2?|processthreadsapi|synchapi|io|direct|process|conio|pthread|unistd|sys\/[^/]+|os_\w+_interface)\.h$/;
 const nativeUse = /\b(?:_?WIN(?:32|64)|__linux__|__unix__|lib_(?:win32|linux)_\w+|_w(?:remove|fopen)|GetTickCount(?:64)?|GetProcessTimes|GetCurrentProcess|Sleep|WaitFor(?:Single|Multiple)Objects?|SetEvent|ResetEvent|CloseHandle|Create(?:Thread|Event|Process)[AW]?|Interlocked\w+|pthread_\w+)\b/;
+const nativeDisplay = /\b(?:(?:LP|P)?(?:BITMAP(?:INFO(?:HEADER)?)?|RGBQUAD|SMALL_RECT|PALETTEENTRY|CONSOLE_GRAPHICS_BUFFER_INFO)|HANDLE|InvalidateConsoleDIBits)\b/;
 // Follow Compat contracts in the consuming translation unit. The same header
 // can also be visited from a native provider with different include roots.
 const portableApp = /^src\/app-softpc\/(machine|product)\/.*\.[ch]$/;
@@ -280,7 +305,7 @@ export function checkBoundary(root, database, release = true) {
         }
         if (search.portable || (file.startsWith('test/') && !/\/(win32|linux)\//.test(file))) {
             const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
-            const native = code.match(nativeUse);
+            const native = code.match(nativeUse) || code.match(nativeDisplay);
             if (native) fail('native operation ' + native[0]);
         }
         if (/^(src|test)\/(app-softpc|integration)\//.test(file) &&
@@ -310,7 +335,8 @@ export function checkBoundary(root, database, release = true) {
                     hostImplementations.get(file) !== target)
                     fail('foreign implementation ' + target);
             }
-            if (peerTest && !adapter.test(target) && owner(target) !== 'app-utils') {
+            if (peerTest && !appTest.test(target) && !adapter.test(target) && owner(target) !== 'app-utils') {
+                if (target.startsWith(app)) fail(token + ' -> ' + target);
                 if (owner(target) === owner(file)) inspect(target, search);
                 continue;
             }

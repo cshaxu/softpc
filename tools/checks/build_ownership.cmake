@@ -16,6 +16,68 @@ function(softpc_check_helper_names prefix source)
     endforeach()
 endfunction()
 
+# Case names retain the source owner, including in a multi-case executable.
+# Native helper sources have their own exact consumer check below.
+function(softpc_check_case_owner path)
+    if(path MATCHES "/(win32|linux)/" OR NOT path MATCHES "^test/((integration/)?app-softpc/.+)_smoke[.]c$")
+        return()
+    endif()
+    set(stem "${CMAKE_MATCH_1}")
+    if(stem STREQUAL "app-softpc/machine/device_contract")
+        set(case "${stem}_dma")
+    else()
+        set(case "${stem}_smoke")
+    endif()
+    if(NOT case IN_LIST softpc_registered AND NOT "${stem}_spc486" IN_LIST softpc_registered)
+        lib_reject("Build ownership: no case registered under source owner: ${path}")
+    endif()
+endfunction()
+
+# A suite owns exactly its registered cases. Standalone case targets are
+# named after their drivers. Extra fixtures grant no rights to other targets.
+function(softpc_check_test_input target path)
+    if(NOT CMAKE_SCRIPT_MODE_FILE AND TARGET "${target}")
+        get_property(cases TARGET "${target}" PROPERTY SOFTPC_CASE_SOURCES)
+        if(path IN_LIST cases)
+            return()
+        endif()
+    endif()
+    string(REPLACE "-spc386-" "-" profile "${target}")
+    if(NOT path MATCHES "/(win32|linux)/" AND path MATCHES "^test/(integration/)?app-softpc/(.*/)?([a-z0-9_]+_smoke)[.]c$")
+        string(REPLACE "/" "-" prefix "${CMAKE_MATCH_1}")
+        string(REPLACE "_" "-" driver "${CMAKE_MATCH_3}")
+        if(path STREQUAL "test/app-softpc/compat/sb_midi_smoke.c")
+            set(driver sb-midi-output-smoke)
+        endif()
+        if(profile STREQUAL "${prefix}app-softpc-test-${driver}")
+            return()
+        endif()
+    endif()
+    set(allowed_app-softpc-test-extensions-smoke test/lib/storage/win32/file_probe.c)
+    set(allowed_app-softpc-test-machine-tests test/lib/storage/win32/file_probe.c test/app-softpc/compat/ccpu/observer_probe.c)
+    set(allowed_app-softpc-test-sound-smoke test/lib/audio/pcm/probe.c)
+    set(allowed_app-softpc-test-audio-first-delivery-smoke test/lib/audio/pcm/probe.c)
+    set(allowed_app-softpc-test-keycode-smoke test/app-softpc/softpc.new/host/src/win32/keycode_smoke.c)
+    set(allowed_app-softpc-test-sound-state-smoke test/app-softpc/softpc.new/host/src/win32/sound_state_smoke.c)
+    set(allowed_app-softpc-test-text-console-compat-smoke test/app-softpc/compat/win32/text_console_compat_smoke.c)
+    set(allowed_app-softpc-test-platform-failure-smoke test/app-softpc/compat/win32/platform_failure_smoke.c)
+    set(allowed_app-softpc-test-vga-frame-smoke test/app-softpc/compat/win32/dib_probe.c test/app-softpc/softpc.new/video_probe.c)
+    set(allowed_integration-app-softpc-test-runtime-tests test/integration/app-softpc/win32/process.c)
+    set(allowed_integration-app-softpc-test-package-smoke test/integration/app-softpc/win32/package_smoke.c)
+    set(allowed_integration-app-softpc-test-sb-midi-native-smoke test/integration/app-softpc/win32/sb_midi_native_smoke.c)
+    set(allowed_app-softpc-test-pcm test/app-softpc/fixture_pcm.c)
+    set(allowed_app-softpc-test-midi test/app-softpc/fixture_midi.c)
+    set(allowed_app-softpc-test-mirror-driver test/app-softpc/machine/mirror_driver.c)
+    set(allowed_app-softpc-test-machine test/integration/app-softpc/machine_fixture.c)
+    set(allowed_app-softpc-test-config-smoke test/app-softpc/fixture_vm.c)
+    if(profile MATCHES "^app-softpc-test-(vga-frame|platform-failure)-smoke$")
+        set(target "${profile}")
+    endif()
+    if(NOT path IN_LIST allowed_${target})
+        lib_reject("Build ownership: unauthorized test source for ${target}: ${path}")
+    endif()
+endfunction()
+
 # One compiled VM source owner, independent of static archive extraction order.
 function(softpc_check_build_source target source)
     if(source MATCHES "^[$]<TARGET_OBJECTS:(app-softpc-[a-z0-9-]+)>$")
@@ -37,21 +99,10 @@ function(softpc_check_build_source target source)
     cmake_path(ABSOLUTE_PATH source BASE_DIRECTORY "${SOFTPC_SOURCE_DIR}" NORMALIZE OUTPUT_VARIABLE path)
     file(RELATIVE_PATH path "${SOFTPC_SOURCE_DIR}" "${path}")
     string(TOLOWER "${path}" path)
-    # Never grant platform privileges just by creating a directory.
-    if(path MATCHES "^test/.+/(linux|win32)/.*[.]c$" AND NOT target STREQUAL "test-owner")
-        set(native_app-softpc-test-extensions-smoke test/lib/storage/win32/file_probe.c)
-        set(native_app-softpc-test-machine-tests test/lib/storage/win32/file_probe.c)
-        set(native_app-softpc-test-keycode-smoke test/app-softpc/softpc.new/host/src/win32/keycode_smoke.c)
-        set(native_app-softpc-test-sound-state-smoke test/app-softpc/softpc.new/host/src/win32/sound_state_smoke.c)
-        set(native_app-softpc-test-text-console-compat-smoke test/app-softpc/compat/win32/text_console_compat_smoke.c)
-        set(native_app-softpc-test-platform-failure-smoke test/app-softpc/compat/win32/platform_failure_smoke.c)
-        set(native_app-softpc-test-platform-failure-spc386-smoke test/app-softpc/compat/win32/platform_failure_smoke.c)
-        set(native_integration-app-softpc-test-runtime-tests test/integration/app-softpc/win32/process.c)
-        set(native_integration-app-softpc-test-package-smoke test/integration/app-softpc/win32/package_smoke.c)
-        set(native_integration-app-softpc-test-sb-midi-native-smoke test/integration/app-softpc/win32/sb_midi_native_smoke.c)
-        if(NOT path STREQUAL "${native_${target}}")
-            lib_reject("Build ownership: unauthorized native source for ${target}: ${path}")
-        endif()
+    if(path MATCHES "^test/.*[.]c$" AND NOT target STREQUAL "test-owner")
+        softpc_check_test_input("${target}" "${path}")
+    elseif(path MATCHES "^test/(lib|kvm|emulator|x86-debug|ibmpc-product)/")
+        lib_reject("Build ownership: unauthorized test source for ${target}: ${path}")
     endif()
     if(path MATCHES "^test/app-softpc/(.+)/[^/]+[.][ch]$")
         string(REGEX REPLACE "/(win32|linux)$" "" provider "${CMAKE_MATCH_1}")
@@ -60,7 +111,7 @@ function(softpc_check_build_source target source)
         endif()
     endif()
     if(path MATCHES "^src/(lib|kvm|emulator|x86-debug|ibmpc-product|app-utils)/" OR
-       path MATCHES "^test/(lib/ini|emulator/snapshot|app-utils)/" OR
+       path MATCHES "^test/app-utils/" OR
        (path MATCHES "^src/app-softpc/machine/" AND NOT target STREQUAL "app-softpc-machine") OR
        (target STREQUAL "app-softpc-machine" AND NOT path MATCHES "^src/app-softpc/machine/") OR
        (target STREQUAL "app-softpc-product" AND NOT path MATCHES "^src/app-softpc/product/"))
@@ -109,8 +160,29 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
     foreach(bad IN ITEMS softpcvm app-softpc-test- app-softpc-machine2 app-softpc-test-bad_name)
         lib_test_verify("Build ownership:" softpc_check_build_target "${bad}")
     endforeach()
+    set(softpc_registered app-softpc/product/config_smoke app-softpc/machine/x87_page_spc486)
+    lib_test_verify("" softpc_check_case_owner test/app-softpc/product/config_smoke.c)
+    lib_test_verify("" softpc_check_case_owner test/app-softpc/machine/x87_page_smoke.c)
+    lib_test_verify("no case registered under source owner" softpc_check_case_owner test/app-softpc/machine/config_smoke.c)
+    foreach(directory IN ITEMS unit/machine unknown unknown/win32)
+        lib_test_verify("test directory has no source owner" softpc_check_build_source
+            test-owner "test/app-softpc/${directory}/probe.c")
+    endforeach()
+    foreach(foreign IN ITEMS lib/audio/pcm/probe.c lib/console-broker/display.c
+            kvm/window/kvm_input_admission_smoke.c emulator/session/session_monitor_smoke.c
+            x86-debug/product/machine_smoke.c ibmpc-product/command_smoke.c
+            app-softpc/compat/win32/dib_probe.c)
+        lib_test_verify("unauthorized test source" softpc_check_build_source
+            app-softpc-test-config-smoke "test/${foreign}")
+    endforeach()
     foreach(sample IN ITEMS "app-softpc-machine|src/app-softpc/machine/driver.c|0"
-        "app-softpc-product|src/app-softpc/product/composed_machine.c|0" "probe|test/app-softpc/machine/machine_smoke.c|0"
+        "app-softpc-product|src/app-softpc/product/composed_machine.c|0" "test-owner|test/app-softpc/machine/machine_smoke.c|0"
+        "app-softpc-test-vga-frame-smoke|test/app-softpc/machine/vga_frame_smoke.c|0"
+        "integration-app-softpc-test-snapshot-transaction-smoke|test/integration/app-softpc/snapshot_transaction_smoke.c|0"
+        "app-softpc-test-config-smoke|test/app-softpc/machine/vga_frame_smoke.c|1"
+        "app-softpc-test-config-smoke|test/integration/app-softpc/config_smoke.c|1"
+        "interface|test/app-softpc/fixture_vm.c|1"
+        "app-softpc-test-machine-spc386-tests|test/lib/storage/win32/file_probe.c|1"
         "app-softpc-product|src/app-softpc/machine/driver.c|1" "probe|src/app-softpc/machine/debug.c|1"
         "app-softpc-test-runtime-smoke|src/emulator/session/event_queue.c|1"
         "helper|src/kvm/session/session.c|1" "helper|src/Lib/storage/medium.c|1"
@@ -123,13 +195,17 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         "helper|$<TARGET_OBJECTS:lib-window>|1"
         "app-softpc-runtime|src/app-softpc/machine/input.c|1" "app-softpc-machine|src/app-softpc/compat/platform.c|1"
         "app-softpc-product|src/app-softpc/product/../core/compat/platform.c|1"
-        "probe|test/app-softpc/unit/machine/probe.c|1"
-        "probe|test/app-softpc/unknown/probe.c|1"
-        "probe|test/app-softpc/unknown/win32/probe.c|1"
+        "app-softpc-test-sound-smoke|test/lib/audio/pcm/probe.c|0"
+        "app-softpc-test-audio-first-delivery-smoke|test/lib/audio/pcm/probe.c|0"
+        "app-softpc-test-extensions-smoke|test/lib/storage/win32/file_probe.c|0"
+        "app-softpc-test-machine-tests|test/lib/storage/win32/file_probe.c|0"
+        "app-softpc-test-extensions-smoke|test/app-softpc/../Lib/audio/pcm/probe.c|1"
+        "app-softpc-test-vga-frame-smoke|test/app-softpc/compat/win32/dib_probe.c|0"
+        "app-softpc-test-vga-frame-spc386-smoke|test/app-softpc/compat/win32/dib_probe.c|0"
         "app-softpc-test-platform-failure-smoke|test/app-softpc/compat/win32/platform_failure_smoke.c|0"
         "app-softpc-test-config-smoke|test/app-softpc/compat/win32/platform_failure_smoke.c|1"
         "probe|test/lib/storage/linux/probe.c|1"
-        "probe|test/app-softpc/softpc.new/base/ccpu386/probe.c|0")
+        "test-owner|test/app-softpc/softpc.new/base/ccpu386/probe.c|0")
         string(REPLACE "|" ";" parts "${sample}")
         list(GET parts 0 target)
         list(GET parts 1 source)
@@ -166,6 +242,11 @@ else()
                 lib_reject_native_links("${target}" "${links}")
             endforeach()
         endif()
+        get_property(propagated TARGET "${target}" PROPERTY INTERFACE_SOURCES)
+        foreach(source IN LISTS propagated)
+            # A provider's private fixture permission never transfers to its users.
+            softpc_check_build_source(interface "${source}")
+        endforeach()
         get_target_property(sources "${target}" SOURCES)
         foreach(source IN LISTS sources)
             softpc_check_build_source("${target}" "${source}")
@@ -178,7 +259,9 @@ else()
         "${SOFTPC_SOURCE_DIR}/test/app-softpc/*.c"
         "${SOFTPC_SOURCE_DIR}/test/app-softpc/*.h"
         "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/*.c")
+    get_property(softpc_registered DIRECTORY PROPERTY TESTS)
     foreach(source IN LISTS product_test_files)
+        softpc_check_case_owner("${source}")
         softpc_check_build_source(test-owner "${source}")
     endforeach()
     list(FILTER product_test_files INCLUDE REGEX "[.]c$")

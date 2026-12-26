@@ -110,8 +110,10 @@ test/app-softpc/machine/sound_smoke.c function host_timer2_waveform lib_audio_pc
 test/app-softpc/machine/sound_smoke.c object BeepLastDuration BeepLastFreq FreqT2 PpiState T2State lib_audio_pcm_test_probe_gain_rate lib_audio_pcm_test_probe_rate lib_audio_pcm_test_probe_wait_ms
 test/app-softpc/machine/tss_debug_smoke.c function MOV_DR __real_Int1_f __real_Int1_t __wrap_Int1_f __wrap_Int1_t c_GetPhyAdd c_cpu_continue reboot setup_breakpoints
 test/app-softpc/machine/tss_debug_smoke.c object CCPU_DR debug_exception_pending
-test/app-softpc/machine/vga_frame_smoke.c function __real_host_simulate __wrap_host_simulate c_getAX c_getBX c_getCX c_sas_hw_at c_sas_store c_sas_storew c_sas_w_at c_setCPL c_setES c_setVM ega_graph_update ega_split_graph_update ega_wrap_graph_update ega_wrap_split_graph_update inb make_cursor_change nt_clear_screen nt_text recalc_text vga_ac_outb vga_graph_update vga_split_graph_update write_word_ev_glue
-test/app-softpc/machine/vga_frame_smoke.c object Currently_emulated_video_mode DAC soft_reset
+test/app-softpc/compat/win32/dib_probe.c function make_cursor_change nt_clear_screen
+test/app-softpc/compat/win32/dib_probe.c object soft_reset
+test/app-softpc/machine/vga_frame_smoke.c function __real_host_simulate __wrap_host_simulate c_getAX c_getBX c_getCX c_sas_hw_at c_sas_store c_sas_storew c_sas_w_at c_setCPL c_setES c_setVM ega_graph_update ega_split_graph_update ega_wrap_graph_update ega_wrap_split_graph_update inb nt_text recalc_text vga_ac_outb vga_graph_update vga_split_graph_update write_word_ev_glue
+test/app-softpc/machine/vga_frame_smoke.c object Currently_emulated_video_mode DAC
 test/app-softpc/machine/x87_page_smoke.c function c_GetPhyAdd
 test/app-softpc/machine/x87_span_smoke.c function c_GetPhyAdd
 test/app-softpc/product/config_smoke.c function lib_base_process_executable_directory

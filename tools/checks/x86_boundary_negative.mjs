@@ -41,8 +41,23 @@ try {
     write('src/app-softpc/machine/shadow.c', '#include "device.h"\n');
     write('src/app-softpc/softpc.new/base/ccpu386/fpu.c', '#include "cfpu_def.h"\n');
     write('src/app-softpc/compat/ccpu/cfpu_def.h', '/* XP */\n');
-    write('test/app-softpc/machine/legal.c', '#include "machine/machine_interface.h"\n#include "../compat/platform_probe_interface.h"\n');
+    write('test/app-softpc/machine/platform_failure_smoke.c', '#include "machine/machine_interface.h"\n#include "../compat/platform_probe_interface.h"\n');
     write('test/app-softpc/compat/platform_probe_interface.h', 'void app_softpc_compat_test_probe_host(void);');
+    write('test/app-softpc/fixture_execution_interface.h', '#include "machine/debug_interface.h"');
+    write('test/app-softpc/machine/processor_fixture.h', '#include "../fixture_execution_interface.h"');
+    write('test/integration/app-softpc/partition_image_smoke.c', '#include "../../app-softpc/fixture_execution_interface.h"');
+    write('test/app-softpc/compat/media_fixture.h', '');
+    write('test/app-softpc/compat/media.c', '#include "media_fixture.h"');
+    write('test/app-softpc/compat/dib_probe_interface.h', '');
+    write('test/app-softpc/softpc.new/video_probe_interface.h', '');
+    write('test/app-softpc/softpc.new/video_probe.c', '#include "compat/dib_surface_interface.h"');
+    write('test/kvm/base/window_frame_interface.h', '');
+    write('test/app-softpc/machine/vga_frame_smoke.c', '#include "../compat/dib_probe_interface.h"');
+    write('test/app-softpc/compat/win32/dib_probe.c', [
+        '#include "../dib_probe_interface.h"', '#include "compat/dib_surface_interface.h"',
+        '#include "compat/console_interface.h"', '#include "softpc.new/host/inc/nt_graph.h"',
+        '#include "../../softpc.new/video_probe_interface.h"', 'static BITMAPINFO app_softpc_compat_win32_test_bitmap;'
+    ].join('\n'));
     write('src/app-softpc/softpc.new/host/src/nt_sound.c', '/* mirror */\n');
     write('test/app-softpc/softpc.new/host/src/sound_state_smoke.c', '#include "softpc.new/host/src/nt_sound.c"\n');
     write('compile_commands.json', JSON.stringify([{
@@ -90,6 +105,21 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     write('src/app-softpc/compat/good.c', 'static int app_softpc_compat_state;');
     write('test/integration/app-softpc/legal.c', 'void integration_app_softpc_test_run(void) {}');
     check();
+    reject('test/app-softpc/compat/bad.c', '#include "../fixture_execution_interface.h"', /-> test\/app-softpc\/fixture_execution_interface/);
+    reject('test/app-softpc/product/bad.c', '#include "../compat/platform_probe_interface.h"', /-> test\/app-softpc\/compat\/platform_probe/);
+    reject('test/app-softpc/compat/win32/bad.c', '#include "../media_fixture.h"', /-> test\/app-softpc\/compat\/media_fixture/);
+    reject('test/app-softpc/compat/win32/bad.c', '#include "../dib_probe_interface.h"', /-> test\/app-softpc\/compat\/dib_probe/);
+    reject('test/app-softpc/machine/bad.c', '#include "../compat/dib_probe_interface.h"', /-> test\/app-softpc\/compat\/dib_probe/);
+    reject('test/app-softpc/machine/bad.c', '#include "../softpc.new/video_probe_interface.h"', /-> test\/app-softpc\/softpc\.new\/video_probe/);
+    for (const token of ['PBITMAPINFO', 'BITMAPINFOHEADER', 'SMALL_RECT', 'RGBQUAD', 'HANDLE', 'PALETTEENTRY'])
+        reject('test/app-softpc/machine/bad.c', token + ' app_softpc_machine_test_data;', /native operation/);
+    for (const header of ['dib_surface', 'console'])
+        reject('test/app-softpc/machine/bad.c', '#include "compat/' + header + '_interface.h"', /-> src\/app-softpc\/compat\//);
+    reject('test/app-softpc/compat/bad.c', '#include "compat/dib_surface_interface.h"', /-> src\/app-softpc\/compat\/dib_surface/);
+    reject('test/integration/app-softpc/bad.c', '#include "compat/console_interface.h"', /-> src\/app-softpc\/compat\/console_interface/);
+    reject('test/app-softpc/machine/bad.c', '#include "../../kvm/base/window_frame_interface.h"', /-> test\/kvm\/base\/window_frame/);
+    reject('test/lib/base/bad.c', '#include "../../app-softpc/fixture_execution_interface.h"', /-> test\/app-softpc\/fixture_execution_interface/);
+    reject('test/lib/base/bad.c', '#include "compat/console_interface.h"', /-> src\/app-softpc\/compat\/console_interface/);
     reject('src/app-softpc/compat/bad.c', 'static int app_softpc_machine_state;', /requires owner app_softpc_compat/);
     reject('src/app-softpc/product/bad.h', '#define CONFIG_FILE 1', /requires owner app_softpc_product/);
     reject('test/app-softpc/compat/bad.c', 'static void probe(void) {}', /requires owner app_softpc_compat_test/);
