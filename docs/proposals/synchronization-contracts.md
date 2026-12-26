@@ -382,4 +382,108 @@ byte-identical headers. Small from Lib run-30324-14356 passed 212 units
 and 20 checks on the first run in 48.64 s before Git. No integration
 selected. Both published files matched SHA-256
 cf39f7b7b067bddea0336765d6bd26786923296c9f6adec7b347b42c6fc4ef81.
-No workload comparison for a comment. P9 decision pending.
+No workload comparison for a comment. P9 subsequently approved below.
+
+## P9 through P16 retirement and final review
+
+The owner authorized immediate exit only if retirement cannot be
+confirmed. This supersedes the P1 recommendation to wait for a decision.
+The signed-off estimate for P9 logic was +12–20/-4–8 and CC +2–4.
+The isolated implementation came to +15/-3, with contract comments
++5/-6 reported separately before integration. P10 through P16 estimated
+and actual production C/H changes were zero. Deliver the coupled change,
+its caller proofs and permanent controls as one reviewed candidate.
+
+### Lifetime experiment
+
+Use x86 GCC Release with the existing Product fake driver, real Machine
+worker, publisher, Snapshot and Storage in child processes. Redirect
+completion wait and task results only for the selected schedule. Gate
+real reads and writes before accessing storage. A blocked worker cannot
+complete until released. For shutdown, hold the running callback. For a
+late state notification, fault the wait after completion and hold the
+final error callback. Bound child execution to eight seconds. No guest
+media or user process participates.
+
+| Eight repeats per schedule per version | P8 | P9 |
+| --- | --- | --- |
+| Ordinary load, save, deferred save after pause and shutdown | 32 safe | 32 safe |
+| Error path with a real successful join | 32 safe | 32 safe |
+| Actual join then report error | 32 errors returned | 32 errors returned |
+| Failed reclamation while blocked in I/O or running callback | 32 early returns | 32 immediate exits |
+| Failed join during final notification for three I/O operations | 24 early returns | 24 immediate exits |
+
+The harness intercepted unsafe returns with code 88 before releasing
+the gate. Only P9 unconfirmed cases ended with process status 6.
+These 304 controlled observations do not estimate natural failure rates.
+The marker confirms last access, not handle reclamation. If an error
+precedes publication even by a short interval the owner cannot assume
+retirement. Cancellation or a hung system wait with no return remains
+outside this bounded decision. No timeout or retry was added.
+
+### Eight checks
+
+1. Performance. Alternate eight pairs after warmup, 400 one-byte saves
+   per process with real worker and file I/O, ms including launch.
+   P8 185.43 202.34 213.62 193.20 180.63 183.87 192.96 222.06.
+   P9 173.14 173.68 181.11 229.64 236.00 187.33 193.48 252.28.
+   Medians 193.08 and 190.41 overlap in range. No speed claim. Discard
+   an invalid repeated-load trial because the first restore leaves the
+   machine paused. Each correctness load uses a fresh stopped machine.
+2. Complexity. Same lexical count as P7. Machine 42 to 43 functions,
+   CC 234 to 237, peak 29. One shared failure decision adds three.
+   Machine test CC 200 to 205, peak 31 to 29. Linux test CC 30 unchanged.
+3. Ownership. P9 publishes retirement once after the final callback.
+   Both join and destroy use the same failure policy. P10 Snapshot
+   closes streams after return. P11 composition keeps failed task
+   ownership and reports failure. P12 Entry may release its graphics
+   text because the executor cannot reach it after shutdown returns.
+4. Simplicity. Git C/H against 24ea722f, production +20/-9, tests
+   +54/-12. One private atomic in existing padding, x86 Machine still
+   25488 bytes. No new API, poll, timer, callback or duplicate state in
+   callers. Requesting termination and completing callbacks are distinct.
+5. Dependencies. Existing Types process binding only. Search src for
+   emulator_machine_read_state, write_state, shutdown, task_join,
+   task_destroy and graphics_console_status_text. Snapshot is the sole
+   state adapter. Product shutdown and Machine destroy share the guard.
+   Media and debug share the wait, with copied payloads. Failed submission
+   withdraws under the claim lock. No dependency on peer repositories.
+6. Correspondence. P13 Linux sync substitutes a failing pthread wait and
+   checks the lock. P14 scripted Machine checks wait, shutdown, destroy,
+   retained resources, retry and final callback order. Two control
+   executables passed. Five isolated mutants failed at the expected
+   assertions for omitted join check, omitted destroy check, missing
+   marker, early publication and accepting pthread error. These executable
+   checks enforce the policy without a token-pattern rule. Retain Snapshot
+   close precedence, Product cleanup and Entry composition controls.
+7. Efficiency. P15 compile_commands shows different C standards, defines
+   or include roots for file_probe and PCM probe. Two keyboard objects
+   have identical flags and SHA-256. Alternate eight cached Ninja pairs
+   after warmup in the disposable import, rebuilding both consumers
+   with two objects vs one reused object. Median 666.6 vs 624.7 ms,
+   ranges 617.5–904.7 vs 592.9–744.7. Both consumers passed. Insufficient
+   consistent savings to add a new target and authorization rules.
+8. Symmetry. Same return policy for load/save and teardown. No native
+   code in Machine. Win32 and substitute Linux now cover the same
+   failure contract. Native Linux was not built. All 423 manifest
+   entries in ten directories matched.
+
+P16 independent ten-directory Release import, GCC 16.1 x86 and Ninja.
+Initial configure/build/test 8.13/41.55/36.55 seconds, 319 steps and
+148/148 passes. Reimport after the callback assertion and restore the
+original link graph. Final configure/build/test 3.13/3.16/21.48 seconds,
+148/148 including 142 units and six integrations. Both runs used eight
+slots. KVM frontend, Broker display and IBMPC negative passed both times.
+Previous intermittent failures did not reproduce. Cause remains unknown.
+
+Same-class sweep outside Machine. PCM construction exits on lost task
+ownership. PCM destroy and the speaker retain their owned worker state
+on failure. Base join and destroy remain generic status providers.
+No borrowed Snapshot or Entry context is released by those paths.
+
+Global full run-28-24435 passed 253/253 on the first attempt, 212 units,
+21 integrations and 20 checks including both CPU profiles, desktop and
+native audio. 77.44 s before Git, build 21.447, timestamp rebuild 2.008,
+publication 1.292, tests 45.742 seconds. Both destinations match the
+Dec 26 2026 15:34:15 package, INIs unchanged, SHA-256
+4501938bb18ac4d62487578ffa23349d5a6ced8f4e93056fde5a944852b4217a.

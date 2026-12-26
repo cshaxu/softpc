@@ -2,6 +2,7 @@
 #include "emulator/machine/input_queue.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
+#include "lib/types/process_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 
@@ -32,6 +33,7 @@ struct emulator_machine {
     lib_atomic_i32 reset_requested;
     lib_atomic_i32 reset_active;
     lib_atomic_i32 terminate_requested;
+    lib_atomic_i32 retired;
     lib_atomic_i32 media_requested;
     lib_atomic_i32 state_read_requested;
     /* Only the executor advances a read after admission. */
@@ -130,6 +132,15 @@ static lib_bool emulator_machine_take_request(emulator_machine *machine,
     return taken;
 }
 
+/* A reported join error can follow actual retirement. Never return borrowed
+ * storage while the executor may still use it. Keep failed task ownership. */
+static void emulator_machine_require_retirement(emulator_machine *machine, lib_status status)
+{
+    if (status != LIB_STATUS_OK &&
+        !lib_atomic_i32_load_explicit(&machine->retired, LIB_MEMORY_ORDER_ACQUIRE))
+        lib_process_exit_immediate(LIB_STATUS_INTERNAL_ERROR);
+}
+
 static lib_status emulator_machine_wait_request(emulator_machine *machine)
 {
     lib_status status;
@@ -138,10 +149,8 @@ static lib_status emulator_machine_wait_request(emulator_machine *machine)
     if (result == LIB_BASE_SYNC_WAIT_SIGNALED) return LIB_STATUS_OK;
     if (result != LIB_BASE_SYNC_WAIT_CANCELLED)
         (void)emulator_machine_fail_sync(machine);
-    /* Do not end a borrowed state stream while its driver may still use it.
-     * A failed join retains the machine; native synchronization loss beyond
-     * this independent cancellation channel is not recoverable here. */
     status = lib_base_sync_task_join(machine->worker);
+    emulator_machine_require_retirement(machine, status);
     return status == LIB_STATUS_OK ? LIB_STATUS_IO_ERROR : status;
 }
 
@@ -533,6 +542,7 @@ static void emulator_machine_worker(void *opaque, const lib_base_sync_task *task
     emulator_machine_finish_requests(machine, emulator_machine_state_get(machine));
     if (!failure_notified && emulator_machine_state_get(machine) == EMULATOR_MACHINE_ERROR)
         emulator_machine_notify_state(machine, EMULATOR_MACHINE_ERROR);
+    lib_atomic_i32_store_explicit(&machine->retired, 1, LIB_MEMORY_ORDER_RELEASE);
 }
 
 lib_status emulator_machine_create(const emulator_machine_driver *driver,
@@ -563,6 +573,7 @@ lib_status emulator_machine_create(const emulator_machine_driver *driver,
     lib_atomic_i32_initialize(&machine->reset_requested, 0);
     lib_atomic_i32_initialize(&machine->reset_active, 0);
     lib_atomic_i32_initialize(&machine->terminate_requested, 0);
+    lib_atomic_i32_initialize(&machine->retired, 0);
     lib_atomic_i32_initialize(&machine->media_requested, 0);
     lib_atomic_i32_initialize(&machine->state_read_requested, 0);
     lib_atomic_i32_initialize(&machine->state_write_requested, 0);
@@ -809,6 +820,7 @@ lib_status emulator_machine_shutdown(emulator_machine *machine)
     (void)lib_base_sync_event_signal(machine->resume_event);
     (void)lib_base_sync_event_signal(machine->command_event);
     status = lib_base_sync_task_destroy(machine->worker);
+    emulator_machine_require_retirement(machine, status);
     if (status != LIB_STATUS_OK) return status;
     machine->worker = LIB_NULL;
     return LIB_STATUS_OK;

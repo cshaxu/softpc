@@ -52,6 +52,10 @@ int main(void)
     lib_test_assert(lib_base_sync_condition_create(&condition) == LIB_STATUS_OK);
     lib_base_linux_test_default_attributes = LIB_FALSE;
     lib_test_assert(lib_base_sync_condition_wait(condition, mutex) && mutex->gate.locked);
+    lib_base_linux_test_wait_result = 5;
+    lib_test_assert(!lib_base_sync_condition_wait(condition, mutex));
+    lib_test_assert(mutex->gate.locked);
+    lib_base_linux_test_wait_result = 0;
     lib_base_sync_condition_notify(condition);
     lib_base_sync_condition_destroy(condition);
     lib_test_assert(lib_base_linux_test_live_conditions == 0);
