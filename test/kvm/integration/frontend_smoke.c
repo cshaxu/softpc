@@ -43,7 +43,7 @@ static void kvm_integration_test_barrier(kvm_session *kvm, kvm_types_session_sel
 }
 
 static lib_status kvm_integration_test_fill(void *context, kvm_types_window_frame_storage *storage,
-    lib_bool *produced)
+    lib_bool *out_produced)
 {
     if (*(lib_bool *)context) {
         lib_test_assert(kvm_base_window_frame_prepare_graphics(storage, 320, 200, 320) == LIB_STATUS_OK);
@@ -54,7 +54,7 @@ static lib_status kvm_integration_test_fill(void *context, kvm_types_window_fram
         storage->data.text->cells[0] = kvm_base_text_glyph(0, 7);
         storage->data.text->text_palette[7] = 0xffffff;
     }
-    *produced = LIB_TRUE;
+    *out_produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 

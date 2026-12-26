@@ -392,7 +392,7 @@ lib_bool emulator_session_run(emulator_session *session)
     for (;;) {
         emulator_session_event event;
         /* No periodic work: a failed indefinite wait is terminal, not idle. */
-        if (!emulator_session_queue_take(&session->queue, &event, LIB_UINT32_MAX)) return LIB_FALSE;
+        if (!emulator_session_queue_take(&session->queue, LIB_UINT32_MAX, &event)) return LIB_FALSE;
         if (event.kind == EMULATOR_SESSION_EVENT_KVM_INPUT) {
             if (!emulator_session_accept_kvm_event(&event,
                     emulator_machine_run_generation(session->machine),

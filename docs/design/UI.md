@@ -320,8 +320,10 @@ commands only.
 `console_control` applies only to Console graphics; it is `0|1` and defaults
 to `1`. Window display ignores it. Paused uses the monitor object with
 `console_enabled=false`; an existing Window remains only when product intent
-retains it. Stopped has no KVM component. Resume first restores the derived
-running component set and Current Console Object, then resumes the VM.
+retains it. Stopped has no KVM component. Session sends the resume request
+to Machine first. When Machine reports running, Session reconciles the
+component set and Current Console Object through component and broker
+completions.
 When a running guest returns Current Console from
 raw VM input to the monitor, SoftPC publishes and arms a fresh `> `
 prompt; retaining the prior guest text alone is not a monitor handoff.
@@ -424,22 +426,23 @@ must consume guest-input-producing hotkeys before they can enter the VM input
 queue. Thus pause-toggle may request resume, while CAD/CAT cannot inject guest
 keys into a paused VM.
 
-Every user input produced by either KVM component is a copied `kvm_types_input_event`:
-ordinary key/mouse input and registered-hotkey input are variants of that
-one KVM event family. `kvm-base` provides its single construction path and each
-such value carries its originating Window or VM-Console component handle for
-lifetime tracing; SoftPC does not assign product semantics by source. A cooked
-monitor line is instead a `monitor_input_event` and carries no KVM handle.
-SoftPC's one input queue accepts both event families as distinct payloads in
-arrival order; its control thread is their sole consumer. No monitor line is
-mislabeled as a KVM event, and no KVM component parses monitor commands.
+Both KVM components deliver copied `kvm_types_input_event` values for keys,
+mouse input and registered hotkeys. The origin identifies the source class
+and a nonzero component instance. Session uses the class to select the
+mouse source and the identity to track held keys. Product-generated input
+uses the synthetic class and identity zero. A cooked monitor line carries
+a `lib_console_line` in a separate Session event. The control thread consumes
+both event kinds from the same FIFO.
 
-For key events, the shared ABI carries a lib-defined `lib_key`, optional
-physical scan code, neutral key flags (currently `BASE_KEY_FLAG_EXTENDED`),
-generic Ctrl/Alt/Shift state, and make/break. It never carries a native
-virtual-key code or native control-state word. A platform adapter translates
-native input before emitting the event; SoftPC's private keyboard binding
-performs any conversion required by its original machine key mapper.
+A `lib_key_event` carries the normalized key, scan code, `LIB_KEY_FLAG_EXTENDED`,
+Ctrl/Alt/Shift modifiers and make/break state. Raw Console input also preserves
+the original virtual key, scan code, UTF-16 unit, repeat count and full
+control-state word, including left/right Ctrl and Alt and lock bits. Lib
+Window requests character translation only for unmapped key presses.
+Session expands repeats and maps completed character-only input to key
+sequences. A physical key never generates a second text event. SoftPC's
+Machine maps the normalized scan code, extended flag and Pause identity
+to its guest keyboard.
 
 ## Windows 3.1 MIDI Playback
 

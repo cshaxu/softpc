@@ -19,17 +19,17 @@ static void kvm_console_test_observe_text_columns(void *opaque, const void *valu
 }
 
 static lib_base_sync_wait_result (*kvm_console_test_real_wait_any)(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index) =
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index) =
     lib_base_sync_wait_any;
 
 static lib_base_sync_wait_result kvm_console_test_retirement_wait_any(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index)
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index)
 {
     if (kvm_console_test_frame_idle) {
         lib_atomic_i32_fetch_add_explicit(&kvm_console_test_idle_count, 1, LIB_MEMORY_ORDER_RELEASE);
         lib_test_assert(lib_base_sync_event_signal(kvm_console_test_frame_idle) == LIB_STATUS_OK);
     }
-    lib_base_sync_wait_result result = kvm_console_test_real_wait_any(events, count, task, timeout, index);
+    lib_base_sync_wait_result result = kvm_console_test_real_wait_any(events, count, task, timeout, out_event_index);
     return lib_atomic_i32_load_explicit(&kvm_console_test_fail_wake, LIB_MEMORY_ORDER_ACQUIRE) ?
         LIB_BASE_SYNC_WAIT_FAULT : result;
 }

@@ -16,10 +16,10 @@ static void emulator_session_test_release(void *p)
     if (p != LIB_NULL) { lib_test_assert(emulator_session_test_blocks != 0u); --emulator_session_test_blocks; }
     lib_release(p);
 }
-static lib_status emulator_session_test_create_mutex(lib_base_sync_mutex **out)
+static lib_status emulator_session_test_create_mutex(lib_base_sync_mutex **out_mutex)
 {
-    if (emulator_session_test_fail_mutex) { *out = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
-    lib_status status = lib_base_sync_mutex_create(out);
+    if (emulator_session_test_fail_mutex) { *out_mutex = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
+    lib_status status = lib_base_sync_mutex_create(out_mutex);
     if (status == LIB_STATUS_OK) ++emulator_session_test_mutexes;
     return status;
 }
@@ -28,10 +28,10 @@ static void emulator_session_test_destroy_mutex(lib_base_sync_mutex *p)
     if (p != LIB_NULL) { lib_test_assert(emulator_session_test_mutexes != 0u); --emulator_session_test_mutexes; }
     lib_base_sync_mutex_destroy(p);
 }
-static lib_status emulator_session_test_create_event(lib_base_sync_event_mode mode, lib_base_sync_event **out)
+static lib_status emulator_session_test_create_event(lib_base_sync_event_mode mode, lib_base_sync_event **out_event)
 {
-    if (emulator_session_test_fail_event) { *out = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
-    lib_status status = lib_base_sync_event_create(mode, out);
+    if (emulator_session_test_fail_event) { *out_event = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
+    lib_status status = lib_base_sync_event_create(mode, out_event);
     if (status == LIB_STATUS_OK) ++emulator_session_test_events;
     return status;
 }
@@ -53,10 +53,10 @@ static lib_status emulator_session_test_signal_event(lib_base_sync_event *event)
 #define lib_release emulator_session_test_release
 #define lib_allocate_zero emulator_session_test_allocate
 static lib_u8 emulator_session_test_layout_modifiers;
-static lib_bool emulator_session_test_map_scalar(lib_u32 scalar, lib_key_event *out)
+static lib_bool emulator_session_test_map_scalar(lib_u32 scalar, lib_key_event *out_input)
 {
     if (scalar != 'a') return LIB_FALSE;
-    *out = (lib_key_event){ .key = 'A', .scan_code = 0x1e, .modifiers = emulator_session_test_layout_modifiers };
+    *out_input = (lib_key_event){ .key = 'A', .scan_code = 0x1e, .modifiers = emulator_session_test_layout_modifiers };
     return LIB_TRUE;
 }
 #define lib_base_keyboard_map_scalar emulator_session_test_map_scalar
@@ -186,10 +186,10 @@ int main(void)
     emulator_session_test_fail_signal = 1;
     lib_test_assert(!emulator_session_queue_push_runtime_completed(queue,
         EMULATOR_SESSION_MACHINE_PAUSED, 7u));
-    lib_test_assert(emulator_session_queue_take(queue, &event, 0u));
+    lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
     lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED &&
         event.value.queue_delivery_status == LIB_STATUS_IO_ERROR);
-    lib_test_assert(!emulator_session_queue_take(queue, &event, 0u));
+    lib_test_assert(!emulator_session_queue_take(queue, 0u, &event));
     for (round = 0u; round < 2u; ++round) {
         for (i = 0u; i < 64u; ++i)
             lib_test_assert(emulator_session_queue_push_frame_completed(queue, i + 1u));
@@ -203,29 +203,29 @@ int main(void)
         key.origin.identity = 999u;
         lib_test_assert(!emulator_session_queue_push_kvm_for_run(queue, &key, 999u));
         for (i = 0u; i < 64u; ++i) {
-            lib_test_assert(emulator_session_queue_take(queue, &event, 0u));
+            lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
             lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED);
             lib_test_assert(event.run_generation == i + 1u);
         }
-        lib_test_assert(emulator_session_queue_take(queue, &event, 0u));
+        lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
         lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED);
         lib_test_assert(event.run_generation == 30u + round);
         lib_test_assert(event.value.delivery_failure.source_identity == 100u + round);
         lib_test_assert(event.value.delivery_failure.status == LIB_STATUS_NO_MEMORY);
-        lib_test_assert(emulator_session_queue_take(queue, &event, 0u));
+        lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
         lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED);
         lib_test_assert(event.run_generation == 20u + round);
         lib_test_assert(event.value.queue_delivery_status == LIB_STATUS_NO_MEMORY);
-        lib_test_assert(!emulator_session_queue_take(queue, &event, 0u));
+        lib_test_assert(!emulator_session_queue_take(queue, 0u, &event));
         emulator_session_test_fail_allocation = 0;
     }
     lib_test_assert(emulator_session_queue_push_console_failed(queue));
-    lib_test_assert(emulator_session_queue_take(queue, &event, 0u));
+    lib_test_assert(emulator_session_queue_take(queue, 0u, &event));
     lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_CONSOLE_FAILED);
     emulator_session_queue_dispose(queue);
     lib_test_assert(emulator_session_test_blocks == 0u && emulator_session_test_mutexes == 0u && emulator_session_test_events == 0u);
     lib_test_assert(emulator_session_queue_initialize(queue));
-    lib_test_assert(!emulator_session_queue_take(queue, &event, 0u));
+    lib_test_assert(!emulator_session_queue_take(queue, 0u, &event));
     emulator_session_queue_dispose(queue);
     lib_test_assert(emulator_session_test_blocks == 0u && emulator_session_test_mutexes == 0u && emulator_session_test_events == 0u);
     return 0;

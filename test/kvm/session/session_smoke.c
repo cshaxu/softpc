@@ -13,13 +13,13 @@ static lib_status kvm_session_test_control_status = LIB_STATUS_OK;
 static lib_u32 kvm_session_test_window_calls, kvm_session_test_console_calls;
 
 lib_status kvm_window_create(const kvm_window_options *options,
-    const kvm_base_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **window)
+    const kvm_base_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out_window)
 {
     lib_test_assert(delivery->input_context == &kvm_session_test_publisher);
     lib_test_assert(initial_title && !initial_frozen);
     lib_test_assert(options->content_policy == KVM_TYPES_WINDOW_CONTENT_ADAPTIVE);
     if (kvm_session_test_create_failure) return LIB_STATUS_INVALID_STATE;
-    *window = (kvm_window *)&kvm_session_test_identity;
+    *out_window = (kvm_window *)&kvm_session_test_identity;
     ++kvm_session_test_identity;
     kvm_session_test_fullscreen = options->full_screen;
     return LIB_STATUS_OK;
@@ -45,11 +45,11 @@ lib_status kvm_window_publish_frame(kvm_window *window, kvm_base_frame_exchange 
 }
 
 lib_status kvm_console_create(const kvm_console_options *options,
-    const kvm_base_component_delivery *delivery, kvm_console **console)
+    const kvm_base_component_delivery *delivery, kvm_console **out_console)
 {
     (void)options;
     lib_test_assert(delivery->input_context == &kvm_session_test_publisher);
-    *console = (kvm_console *)&kvm_session_test_console_calls;
+    *out_console = (kvm_console *)&kvm_session_test_console_calls;
     return LIB_STATUS_OK;
 }
 
@@ -80,11 +80,11 @@ lib_status kvm_window_request_ack(kvm_window *window)
 { (void)window; return LIB_STATUS_OK; }
 lib_status kvm_console_request_ack(kvm_console *console)
 { (void)console; return LIB_STATUS_OK; }
-lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source, kvm_types_window_viewport *viewport)
+lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity, kvm_types_window_viewport *out_viewport)
 {
-    if (!window || source != kvm_session_test_identity) return LIB_FALSE;
+    if (!window || source_identity != kvm_session_test_identity) return LIB_FALSE;
     lib_test_assert(window == (kvm_window *)&kvm_session_test_identity);
-    viewport->revision = 5u;
+    out_viewport->revision = 5u;
     return LIB_TRUE;
 }
 
@@ -111,9 +111,9 @@ static void kvm_session_test_check_routing(void)
     lib_test_assert(kvm_session_next_action(route, 0, 1, 0, 0) == KVM_SESSION_SURFACE_DESTROY_WINDOW);
 }
 
-static lib_status kvm_session_test_fill(void *context, kvm_types_window_frame_storage *storage, lib_bool *produced)
+static lib_status kvm_session_test_fill(void *context, kvm_types_window_frame_storage *storage, lib_bool *out_produced)
 {
-    *produced = LIB_TRUE;
+    *out_produced = LIB_TRUE;
     return *(lib_bool *)context ?
         kvm_base_window_frame_prepare_graphics(storage, 1, 1, 1) :
         kvm_base_window_frame_prepare_text(storage, 1, 1, 1, LIB_FALSE);

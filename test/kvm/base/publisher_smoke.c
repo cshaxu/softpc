@@ -17,16 +17,16 @@ static lib_status kvm_base_test_produce_status(void *context, kvm_types_text_fra
     kvm_base_test_produced_console = console;
     return LIB_STATUS_OK;
 }
-static lib_status kvm_base_test_copied_frame(void *context, kvm_types_window_frame_storage *out,
-    lib_bool *produced)
+static lib_status kvm_base_test_copied_frame(void *context, kvm_types_window_frame_storage *window,
+    lib_bool *out_produced)
 {
     lib_test_assert(context == &kvm_base_test_candidate);
-    *produced = kvm_base_test_candidate_ready;
-    if (!*produced) return LIB_STATUS_OK;
+    *out_produced = kvm_base_test_candidate_ready;
+    if (!*out_produced) return LIB_STATUS_OK;
     lib_status status = kvm_base_window_frame_validate(&kvm_base_test_candidate.frame);
     if (status != LIB_STATUS_OK) return status;
-    lib_test_assert(kvm_base_window_frame_copy(out, &kvm_base_test_candidate.frame));
-    if (out->frame.text) kvm_base_test_produced_console = out->frame.text;
+    lib_test_assert(kvm_base_window_frame_copy(window, &kvm_base_test_candidate.frame));
+    if (window->frame.text) kvm_base_test_produced_console = window->frame.text;
     return LIB_STATUS_OK;
 }
 

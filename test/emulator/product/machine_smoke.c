@@ -34,15 +34,15 @@ static lib_status emulator_product_test_state_read(void *opaque, lib_u8 *bytes, 
 }
 /* Deliberately not an architecture protocol: the executor returns token + 1. */
 static lib_status emulator_product_test_execute_token(void *context, const void *bytes, lib_size size,
-    void *response, lib_size capacity, lib_size *response_size)
+    void *out_response, lib_size capacity, lib_size *out_response_size)
 {
     lib_u32 token;
     (void)context;
     lib_test_assert(size == sizeof(token) && capacity == sizeof(token));
     lib_memory_copy(&token, bytes, sizeof(token));
     ++token;
-    lib_memory_copy(response, &token, sizeof(token));
-    *response_size = sizeof(token);
+    lib_memory_copy(out_response, &token, sizeof(token));
+    *out_response_size = sizeof(token);
     return LIB_STATUS_OK;
 }
 

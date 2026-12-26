@@ -133,8 +133,8 @@ static lib_win32_mmresult lib_audio_midi_win32_test_close_output(lib_win32_midi_
     return lib_audio_midi_win32_test_close_error;
 }
 
-static lib_win32_mmresult lib_audio_midi_win32_test_get_volume(lib_win32_midi_output handle, lib_win32_dword *out)
-{ (void)handle; if (!lib_audio_midi_win32_test_volume_error) *out = lib_audio_midi_win32_test_volume; return lib_audio_midi_win32_test_volume_error; }
+static lib_win32_mmresult lib_audio_midi_win32_test_get_volume(lib_win32_midi_output handle, lib_win32_dword *out_volume)
+{ (void)handle; if (!lib_audio_midi_win32_test_volume_error) *out_volume = lib_audio_midi_win32_test_volume; return lib_audio_midi_win32_test_volume_error; }
 static lib_win32_mmresult lib_audio_midi_win32_test_set_volume(lib_win32_midi_output handle, lib_win32_dword value)
 { (void)handle; if (!lib_audio_midi_win32_test_volume_error) lib_audio_midi_win32_test_volume = value; return lib_audio_midi_win32_test_volume_error; }
 

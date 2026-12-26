@@ -81,7 +81,7 @@ lib_bool emulator_session_queue_push_broker_completed(emulator_session_queue *qu
 lib_bool emulator_session_queue_push_kvm_delivery_failed(emulator_session_queue *queue,
     lib_u64 source_identity, lib_status status, lib_u32 run_generation);
 lib_bool emulator_session_queue_take(emulator_session_queue *queue,
-    emulator_session_event *out_event, lib_u32 timeout_ms);
+    lib_u32 timeout_ms, emulator_session_event *out_event);
 /* A KVM producer belongs to one VM run. Paused admits cleanup/lifecycle and
  * registered-hotkey records for product handling, but ordinary guest input
  * remains rejected. Monitor lines and completion facts use separate rules. */

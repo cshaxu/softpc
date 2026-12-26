@@ -12,12 +12,12 @@
 
 static lib_status integration_app_softpc_test_execute_x86(emulator_machine *machine,
     const emulator_machine_debug_lease *lease, const x86_debug_request *request,
-    x86_debug_response *response)
+    x86_debug_response *out_response)
 {
     lib_size size;
     lib_status status = emulator_machine_debug_execute_with_lease(machine, lease,
-        request, sizeof(*request), response, sizeof(*response), &size);
-    assert(size == (status == LIB_STATUS_OK ? sizeof(*response) : 0u));
+        request, sizeof(*request), out_response, sizeof(*out_response), &size);
+    assert(size == (status == LIB_STATUS_OK ? sizeof(*out_response) : 0u));
     return status;
 }
 
@@ -34,10 +34,10 @@ static lib_status (*integration_app_softpc_test_copy_product_frame)(void *, kvm_
 /* Observe a disposable program's result on the executor, never race a host
  * RAM read against execution. This barrier proves changed CS:EIP was used. */
 static lib_status integration_app_softpc_test_observe_program(void *context, kvm_types_window_frame_storage *frame,
-    lib_bool *produced)
+    lib_bool *out_produced)
 {
     lib_u32 marker = 0u;
-    lib_status copied = integration_app_softpc_test_copy_product_frame(context, frame, produced);
+    lib_status copied = integration_app_softpc_test_copy_product_frame(context, frame, out_produced);
     if (app_softpc_machine_read_physical(integration_app_softpc_test_observed_product, 0x600u, &marker, sizeof(marker)) ==
             APP_SOFTPC_MACHINE_OK && marker == 0x56781234u)
         assert(lib_base_sync_event_signal(integration_app_softpc_test_program_completed) == LIB_STATUS_OK);
@@ -62,11 +62,11 @@ static void integration_app_softpc_test_wait_for(lib_base_sync_event *event)
 
 static void integration_app_softpc_test_submit(emulator_session_command_provider *provider,
     emulator_session_machine_state state, const char *line,
-    emulator_session_command_result *result)
+    emulator_session_command_result *out_result)
 {
     fprintf(stderr, "debug probe command: %s\n", line);
-    provider->submit_line(provider->context, state, line, result);
-    assert(!result->exit_requested);
+    provider->submit_line(provider->context, state, line, out_result);
+    assert(!out_result->exit_requested);
 }
 
 static const char *integration_app_softpc_test_debug_text(const emulator_session_command_result *result)

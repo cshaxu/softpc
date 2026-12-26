@@ -50,7 +50,7 @@ static lib_status lib_audio_pcm_test_notify(void *context)
 }
 
 static lib_base_sync_wait_result lib_audio_pcm_test_wait_any(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index)
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index)
 {
     if (lib_audio_pcm_test_release_native_on_control_wait && events[0] == lib_audio_pcm_test_failed_signal)
         lib_test_assert(lib_base_sync_event_signal(lib_audio_pcm_test_native_wait_release) == LIB_STATUS_OK);
@@ -58,11 +58,11 @@ static lib_base_sync_wait_result lib_audio_pcm_test_wait_any(lib_base_sync_event
         events[0] == lib_audio_pcm_test_worker_wake) {
         ++lib_audio_pcm_test_idle_wait_calls;
         lib_test_assert(lib_base_sync_event_signal(lib_audio_pcm_test_idle_wait_entered) == LIB_STATUS_OK);
-        if (lib_base_sync_wait_any(events, count, task, timeout, index) ==
+        if (lib_base_sync_wait_any(events, count, task, timeout, out_event_index) ==
             LIB_BASE_SYNC_WAIT_SIGNALED) return LIB_BASE_SYNC_WAIT_FAULT;
         return LIB_BASE_SYNC_WAIT_CANCELLED;
     }
-    return lib_base_sync_wait_any(events, count, task, timeout, index);
+    return lib_base_sync_wait_any(events, count, task, timeout, out_event_index);
 }
 
 static lib_status lib_audio_pcm_test_event_signal(lib_base_sync_event *event)

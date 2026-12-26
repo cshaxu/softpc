@@ -5,12 +5,12 @@
 
 #include "extensions_interface.h"
 
-static void app_softpc_product_extension_message(emulator_session_command_result *out,
-    const char *message)
+static void app_softpc_product_extension_message(const char *message,
+    emulator_session_command_result *out_result)
 {
-    (void)lib_c_snprintf(out->text, sizeof(out->text), "%s\r\n",
+    (void)lib_c_snprintf(out_result->text, sizeof(out_result->text), "%s\r\n",
         message);
-    out->arm_prompt = LIB_TRUE;
+    out_result->arm_prompt = LIB_TRUE;
 }
 
 static const char *app_softpc_product_extension_save(emulator_machine *machine,
@@ -43,15 +43,15 @@ static lib_bool app_softpc_product_extension_submit_snapshot(void *context,
     emulator_machine *machine, emulator_product_monitor_command command,
     emulator_session_machine_state state,
     const emulator_product_monitor_arguments *arguments,
-    emulator_session_command_result *out)
+    emulator_session_command_result *out_result)
 {
     const char *path;
     (void)context;
     path = arguments->count == 1u ? arguments->values[0] : "";
     if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE)
-        app_softpc_product_extension_message(out, app_softpc_product_extension_save(machine, state, path));
+        app_softpc_product_extension_message(app_softpc_product_extension_save(machine, state, path), out_result);
     else if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_LOAD)
-        app_softpc_product_extension_message(out, app_softpc_product_extension_load(machine, state, path));
+        app_softpc_product_extension_message(app_softpc_product_extension_load(machine, state, path), out_result);
     else return LIB_FALSE;
     return LIB_TRUE;
 }

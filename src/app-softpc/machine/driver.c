@@ -244,7 +244,7 @@ static void app_softpc_machine_vm_driver_deliver_input(void *opaque,
 }
 
 static lib_status app_softpc_machine_vm_driver_copy_graphics(kvm_types_window_frame_storage *frame,
-    lib_bool *produced)
+    lib_bool *out_produced)
 {
     app_softpc_compat_indexed_surface surface;
     lib_status status = app_softpc_compat_take_graphics(&surface);
@@ -257,12 +257,12 @@ static lib_status app_softpc_machine_vm_driver_copy_graphics(kvm_types_window_fr
         for (lib_u32 column = 0u; column < surface.width; ++column)
             destination[column] = surface.palette[source[column]];
     }
-    *produced = LIB_TRUE;
+    *out_produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
 static lib_status app_softpc_machine_vm_driver_copy_text(app_softpc_machine_vm_driver *driver,
-    kvm_types_window_frame_storage *frame, lib_bool *produced)
+    kvm_types_window_frame_storage *frame, lib_bool *out_produced)
 {
     const void *surface;
     lib_u32 columns;
@@ -307,22 +307,22 @@ static lib_status app_softpc_machine_vm_driver_copy_text(app_softpc_machine_vm_d
 
     lib_memory_copy(target->font->characters.primary, app_softpc_machine_vm_driver_pc_glyphs, sizeof(app_softpc_machine_vm_driver_pc_glyphs));
     lib_memory_copy(target->font->characters.secondary, app_softpc_machine_vm_driver_pc_glyphs, sizeof(app_softpc_machine_vm_driver_pc_glyphs));
-    *produced = LIB_TRUE;
+    *out_produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
 static lib_status app_softpc_machine_vm_driver_copy_frame(void *opaque, kvm_types_window_frame_storage *frame,
-    lib_bool *produced)
+    lib_bool *out_produced)
 {
     app_softpc_machine_vm_driver *driver = (app_softpc_machine_vm_driver *)opaque;
-    *produced = LIB_FALSE;
+    *out_produced = LIB_FALSE;
     /* A graphics route has one valid representation: a complete graphics
        frame.  In particular, restoration must wait for the rebuilt painter
        rather than publishing an 80x25 text fallback as a false graphics
        result; that fallback would create a wrongly sized black Window. */
     if (app_softpc_machine_presentation_is_graphics(driver->machine))
-        return app_softpc_machine_vm_driver_copy_graphics(frame, produced);
-    return app_softpc_machine_vm_driver_copy_text(driver, frame, produced);
+        return app_softpc_machine_vm_driver_copy_graphics(frame, out_produced);
+    return app_softpc_machine_vm_driver_copy_text(driver, frame, out_produced);
 }
 
 static lib_bool app_softpc_machine_vm_driver_set_removable_media(void *opaque,
@@ -335,21 +335,21 @@ static lib_bool app_softpc_machine_vm_driver_set_removable_media(void *opaque,
 
 static lib_status app_softpc_machine_vm_driver_debug(void *opaque,
     const void *request, lib_size request_size,
-    void *response, lib_size response_capacity, lib_size *response_size)
+    void *out_response, lib_size response_capacity, lib_size *out_response_size)
 {
     app_softpc_machine_vm_driver *driver = opaque;
     x86_debug_request operation;
     x86_debug_response result;
     lib_status status;
-    *response_size = 0u;
+    *out_response_size = 0u;
     if (request_size != sizeof(operation) ||
         response_capacity < sizeof(result))
         return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_copy(&operation, request, sizeof(operation));
     status = app_softpc_machine_debug(&driver->debug, &operation, &result);
     if (status == LIB_STATUS_OK) {
-        lib_memory_copy(response, &result, sizeof(result));
-        *response_size = sizeof(result);
+        lib_memory_copy(out_response, &result, sizeof(result));
+        *out_response_size = sizeof(result);
     }
     return status;
 }

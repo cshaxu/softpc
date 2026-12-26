@@ -8,11 +8,11 @@ typedef struct { lib_i64 tv_sec, tv_nsec; } lib_linux_timespec;
 static lib_linux_timespec lib_base_linux_test_value = { 2, 123 };
 static lib_i32 lib_base_linux_test_failure;
 static lib_u32 lib_base_linux_test_queries;
-static lib_i32 lib_base_linux_test_counter(lib_i32 clock, lib_linux_timespec *out)
+static lib_i32 lib_base_linux_test_counter(lib_i32 clock, lib_linux_timespec *out_time)
 {
     lib_test_assert(clock == LIB_LINUX_CLOCK_MONOTONIC);
     ++lib_base_linux_test_queries;
-    *out = lib_base_linux_test_value;
+    *out_time = lib_base_linux_test_value;
     return lib_base_linux_test_failure;
 }
 #define lib_linux_clock_gettime lib_base_linux_test_counter

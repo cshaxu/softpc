@@ -25,11 +25,11 @@ static lib_u32 integration_app_softpc_test_generations;
 static lib_u32 integration_app_softpc_test_states;
 
 lib_status emulator_session_presentation_create(const emulator_session_presentation_options *options,
-    emulator_session_presentation_event_sink sink, void *context, emulator_session_presentation **out_ui)
+    emulator_session_presentation_event_sink sink, void *context, emulator_session_presentation **out_presentation)
 {
     assert(options->publisher && sink && context);
     integration_app_softpc_test_surface = (emulator_session_presentation){ sink, context, options->publisher };
-    *out_ui = &integration_app_softpc_test_surface;
+    *out_presentation = &integration_app_softpc_test_surface;
     return LIB_STATUS_OK;
 }
 
@@ -79,11 +79,11 @@ const kvm_types_session_selection *kvm_session_get_selection(const kvm_session *
 }
 
 lib_status kvm_session_handle_hotkey(kvm_session *ui,
-    const kvm_types_input_event *event, lib_bool *handled)
+    const kvm_types_input_event *event, lib_bool *out_handled)
 {
     (void)ui;
     (void)event;
-    *handled = LIB_FALSE;
+    *out_handled = LIB_FALSE;
     return LIB_STATUS_OK;
 }
 
@@ -132,16 +132,16 @@ lib_status emulator_session_presentation_publish_frame(emulator_session_presenta
 }
 
 lib_bool kvm_session_take_viewport(kvm_session *ui, lib_u64 source_identity,
-    kvm_types_window_viewport *viewport)
+    kvm_types_window_viewport *out_viewport)
 {
-    (void)ui; (void)source_identity; (void)viewport;
+    (void)ui; (void)source_identity; (void)out_viewport;
     assert(0);
     return LIB_FALSE;
 }
 
 
-lib_status emulator_session_presentation_cancel_monitor_line(emulator_session_presentation *ui, lib_bool *completed)
-{ (void)ui; (void)completed; assert(0); return LIB_STATUS_IO_ERROR; }
+lib_status emulator_session_presentation_cancel_monitor_line(emulator_session_presentation *ui, lib_bool *out_completed)
+{ (void)ui; (void)out_completed; assert(0); return LIB_STATUS_IO_ERROR; }
 
 int main(void)
 {

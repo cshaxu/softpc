@@ -23,10 +23,10 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_console_win32_test_set_frame_cursor(l
 #undef lib_win32_set_console_cursor_info
 #define lib_win32_set_console_cursor_info lib_console_win32_test_set_frame_cursor
 
-lib_status lib_console_test_display_create_mutex(lib_base_sync_mutex **out)
+lib_status lib_console_test_display_create_mutex(lib_base_sync_mutex **out_mutex)
 {
-    if (++lib_console_test_display_probe.mutex_creates == lib_console_test_display_probe.fail_mutex) { *out = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
-    lib_status status = lib_base_sync_mutex_create(out);
+    if (++lib_console_test_display_probe.mutex_creates == lib_console_test_display_probe.fail_mutex) { *out_mutex = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
+    lib_status status = lib_base_sync_mutex_create(out_mutex);
     if (status == LIB_STATUS_OK) ++lib_console_test_display_probe.live_mutexes;
     return status;
 }
@@ -225,9 +225,9 @@ static void lib_console_win32_test_expect_display(const lib_console_win32_test_d
      * visible cell that the current native geometry can expose; it cannot make
      * an unavailable physical row visible. */
     normalized.info.dwMaximumWindowSize = actual.info.dwMaximumWindowSize;
-    lib_test_assert(lib_console_win32_fit_viewport(&normalized.info.srWindow,
-        &expected->info.srWindow, normalized.info.dwSize,
-        normalized.info.dwMaximumWindowSize));
+    lib_test_assert(lib_console_win32_fit_viewport(&expected->info.srWindow,
+        normalized.info.dwSize, normalized.info.dwMaximumWindowSize,
+        &normalized.info.srWindow));
     normalized.columns = normalized.info.srWindow.Right - normalized.info.srWindow.Left + 1;
     normalized.rows = normalized.info.srWindow.Bottom - normalized.info.srWindow.Top + 1;
     cells = (lib_size)normalized.columns * (lib_size)normalized.rows;

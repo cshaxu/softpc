@@ -187,6 +187,32 @@ shared private fixture. All 14 affected drivers plus both boundary
 self-tests passed in a ten-directory import (2.78 s CTest). No product
 code changed.
 
+### P13 Output roles and contract symmetry
+
+Compared with 5d33cd86, 33 production C/H files changed +235/-233,
+including two lines on partial hotkey registration. Forty test C/H
+files changed +339/-339. The 73 files retained the same ordered C
+literals, branch and transfer keywords, logical operators and lexical
+complexity (production 1,192, tests 2,283). No public argument moved.
+Private helpers now put output slots after inputs, including paired
+exchanges, native viewport fitting, rendering, messages and Session queue
+take. Keep in-place buffers and validity flags distinct from pure outputs.
+The private render call ends in valid, window, out_changed. An external
+importer with direct white-box render calls must adjust them, including
+the ten NTVDM64 test sites in frontend_window_library_test.c,
+native_vt_fidelity_test.c and measure-window-render.c. No peer files changed.
+
+The shared token check rejects bare output parameters in ordinary,
+callback, pointer and array declarations. It exempts stream destinations,
+not pointers to streams, and preserves the two historical production
+exceptions. On the P12 tree it rejected eight production and twenty test
+files. All 334 shared C/H files now pass. This is a spelling check, not
+an inference of ownership through arbitrary C declarators. Reviewed
+the matched signatures, adapters, tests and call sites separately.
+Updated the directory, UTF-16, key record, display, resume and Hotkey
+contracts. The standalone ten-directory Release import passed 148/148
+(142 unit, six integration) in 27.96 s after final naming changes.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.

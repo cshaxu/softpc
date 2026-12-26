@@ -59,18 +59,18 @@ static void app_softpc_product_test_contents(const char *path, const char *expec
 
 static lib_bool app_softpc_product_test_submit_fixed(void *machine, emulator_product_monitor_command command,
     emulator_session_machine_state state, const emulator_product_monitor_arguments *arguments,
-    emulator_session_command_result *out)
+    emulator_session_command_result *out_result)
 {
-    return app_softpc_product_extension_submit_snapshot(LIB_NULL, machine, command, state, arguments, out);
+    return app_softpc_product_extension_submit_snapshot(LIB_NULL, machine, command, state, arguments, out_result);
 }
 
 static lib_bool app_softpc_product_test_submit_extension(void *machine, emulator_session_machine_state state,
     const char *name, const emulator_product_monitor_arguments *arguments,
-    emulator_session_command_result *out)
+    emulator_session_command_result *out_result)
 {
     ibmpc_product_extensions extensions;
     assert(app_softpc_product_configure_extensions(LIB_NULL, &extensions) == LIB_STATUS_OK);
-    return extensions.command.submit(extensions.command.context, machine, state, name, arguments, out);
+    return extensions.command.submit(extensions.command.context, machine, state, name, arguments, out_result);
 }
 
 int main(void)

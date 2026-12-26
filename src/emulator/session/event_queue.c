@@ -174,7 +174,7 @@ lib_bool emulator_session_queue_push_kvm_delivery_failed(emulator_session_queue 
 }
 
 lib_bool emulator_session_queue_take(emulator_session_queue *queue,
-    emulator_session_event *out_event, lib_u32 timeout_ms)
+    lib_u32 timeout_ms, emulator_session_event *out_event)
 {
     lib_bool taken = LIB_FALSE;
     lib_size slot;

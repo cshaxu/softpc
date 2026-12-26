@@ -29,10 +29,10 @@ static void *emulator_session_test_allocate_ui(lib_size count, lib_size size)
     if (memory != LIB_NULL) ++emulator_session_test_allocated_objects;
     return memory;
 }
-static lib_status emulator_session_test_create_monitor(lib_console **out)
+static lib_status emulator_session_test_create_monitor(lib_console **out_console)
 {
-    if (emulator_session_test_creation_failure == 2u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
-    return lib_console_create(out);
+    if (emulator_session_test_creation_failure == 2u) { *out_console = LIB_NULL; return LIB_STATUS_IO_ERROR; }
+    return lib_console_create(out_console);
 }
 static void emulator_session_test_bind_monitor_sink(lib_console *console, lib_console_event_sink sink,
     void *context)
@@ -70,8 +70,8 @@ void emulator_control_dispose(emulator_control *control)
 lib_status emulator_control_request_line(emulator_control *control, lib_console_broker *broker)
 { return lib_console_broker_request_cooked_line(broker, control->monitor); }
 lib_status emulator_control_cancel_line(emulator_control *control, lib_console_broker *broker,
-    lib_bool *completed)
-{ return lib_console_broker_cancel_cooked_line(broker, control->monitor, completed); }
+    lib_bool *out_completed)
+{ return lib_console_broker_cancel_cooked_line(broker, control->monitor, out_completed); }
 lib_status kvm_window_request_ack(kvm_window *window)
 { return window ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT; }
 lib_status kvm_console_request_ack(kvm_console *console)
@@ -93,7 +93,7 @@ lib_status emulator_control_write(emulator_control *control, const char *text)
 }
 
 lib_status kvm_window_create(const kvm_window_options *options,
-    const kvm_base_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out)
+    const kvm_base_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out_window)
 {
     kvm_types_input_event event = { .type = KVM_TYPES_EVENT_KEY, .origin = { 17u, KVM_TYPES_INPUT_WINDOW } };
     lib_test_assert(initial_title != LIB_NULL);
@@ -104,7 +104,7 @@ lib_status kvm_window_create(const kvm_window_options *options,
     lib_test_assert(delivery->input_sink(delivery->input_context, &event));
     if (options->full_screen && emulator_session_test_control_status != LIB_STATUS_OK)
         return emulator_session_test_control_status;
-    *out = &emulator_session_test_window_fake;
+    *out_window = &emulator_session_test_window_fake;
     return LIB_STATUS_OK;
 }
 lib_status kvm_window_destroy(kvm_window *window)
@@ -159,12 +159,12 @@ lib_status kvm_window_publish_frame(kvm_window *window, kvm_base_frame_exchange 
     return emulator_session_test_publish_status;
 }
 lib_status kvm_console_create(const kvm_console_options *options,
-    const kvm_base_component_delivery *delivery, kvm_console **out)
+    const kvm_base_component_delivery *delivery, kvm_console **out_console)
 {
     lib_test_assert(options->hotkeys.entries[0].key == 'C');
     emulator_session_test_console_fake.delivery = *delivery;
     lib_test_assert(lib_console_create(&emulator_session_test_console_fake.object) == LIB_STATUS_OK);
-    *out = &emulator_session_test_console_fake;
+    *out_console = &emulator_session_test_console_fake;
     return LIB_STATUS_OK;
 }
 lib_status kvm_console_destroy(kvm_console *console)
@@ -204,10 +204,10 @@ lib_status kvm_console_publish_frame(kvm_console *console, kvm_base_frame_exchan
     return emulator_session_test_publish_status;
 }
 lib_status lib_console_broker_create(lib_console *initial, lib_console_mode mode,
-    lib_console_broker **out)
-{ if (emulator_session_test_creation_failure == 3u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
+    lib_console_broker **out_broker)
+{ if (emulator_session_test_creation_failure == 3u) { *out_broker = LIB_NULL; return LIB_STATUS_IO_ERROR; }
   lib_test_assert(mode == LIB_CONSOLE_COOKED_LINES); emulator_session_test_broker_fake.current = initial;
-  *out = &emulator_session_test_broker_fake; return LIB_STATUS_OK; }
+  *out_broker = &emulator_session_test_broker_fake; return LIB_STATUS_OK; }
 static lib_u32 emulator_session_test_focus_requests;
 void lib_console_request_focus(void) { ++emulator_session_test_focus_requests; }
 lib_status lib_console_broker_replace(lib_console_broker *broker,
@@ -271,10 +271,10 @@ static void emulator_session_test_check_destroy(const emulator_session_presentat
     emulator_session_test_tracked_ui = LIB_NULL;
 }
 
-static lib_status emulator_session_test_fill(void *context, kvm_types_window_frame_storage *storage, lib_bool *produced)
+static lib_status emulator_session_test_fill(void *context, kvm_types_window_frame_storage *storage, lib_bool *out_produced)
 {
-    *produced = kvm_base_window_frame_copy(storage, context);
-    return *produced ? LIB_STATUS_OK : LIB_STATUS_NO_MEMORY;
+    *out_produced = kvm_base_window_frame_copy(storage, context);
+    return *out_produced ? LIB_STATUS_OK : LIB_STATUS_NO_MEMORY;
 }
 
 static lib_status emulator_session_test_publish_ui(emulator_session_presentation *presentation, const kvm_types_window_frame *frame,

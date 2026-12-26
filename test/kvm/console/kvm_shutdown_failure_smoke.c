@@ -15,18 +15,18 @@ static lib_status kvm_console_test_reject_notify(void *context)
     ++kvm_console_test_attempts;
     return LIB_STATUS_IO_ERROR;
 }
-static lib_status kvm_console_test_start_worker(lib_base_sync_task_entry entry, void *context, lib_base_sync_task **task)
+static lib_status kvm_console_test_start_worker(lib_base_sync_task_entry entry, void *context, lib_base_sync_task **out_task)
 {
-    return kvm_console_test_start_failure != LIB_STATUS_OK ? kvm_console_test_start_failure : lib_base_sync_task_create(entry, context, task);
+    return kvm_console_test_start_failure != LIB_STATUS_OK ? kvm_console_test_start_failure : lib_base_sync_task_create(entry, context, out_task);
 }
 static lib_base_sync_wait_result kvm_console_test_observed_wait_any(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index)
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index)
 {
     if (kvm_console_test_asleep) lib_base_sync_event_signal(kvm_console_test_asleep);
     /* A normal mailbox wake must not retire a live worker before forced reap. */
     if (kvm_console_test_held_worker && kvm_console_test_asleep)
         (void)lib_base_sync_event_wait(kvm_console_test_held_worker, LIB_UINT32_MAX);
-    return lib_base_sync_wait_any(events, count, task, timeout, index);
+    return lib_base_sync_wait_any(events, count, task, timeout, out_event_index);
 }
 static lib_status kvm_console_test_bounded_join(lib_base_sync_task *task, lib_bool wait)
 {

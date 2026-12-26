@@ -5,10 +5,10 @@
 static lib_i32 lib_base_win32_test_counter_ok = 1, lib_base_win32_test_frequency_ok = 1;
 static lib_win32_longlong lib_base_win32_test_counter_value = 123, lib_base_win32_test_frequency_value = 1000;
 static lib_u32 lib_base_win32_test_query_count;
-static lib_win32_bool lib_base_win32_test_fake_counter(lib_win32_counter *out)
-{ ++lib_base_win32_test_query_count; out->QuadPart = lib_base_win32_test_counter_value; return lib_base_win32_test_counter_ok; }
-static lib_win32_bool lib_base_win32_test_fake_frequency(lib_win32_counter *out)
-{ ++lib_base_win32_test_query_count; out->QuadPart = lib_base_win32_test_frequency_value; return lib_base_win32_test_frequency_ok; }
+static lib_win32_bool lib_base_win32_test_fake_counter(lib_win32_counter *out_counter)
+{ ++lib_base_win32_test_query_count; out_counter->QuadPart = lib_base_win32_test_counter_value; return lib_base_win32_test_counter_ok; }
+static lib_win32_bool lib_base_win32_test_fake_frequency(lib_win32_counter *out_frequency)
+{ ++lib_base_win32_test_query_count; out_frequency->QuadPart = lib_base_win32_test_frequency_value; return lib_base_win32_test_frequency_ok; }
 #undef lib_win32_query_performance_counter
 #undef lib_win32_query_performance_frequency
 #define lib_win32_query_performance_counter lib_base_win32_test_fake_counter
