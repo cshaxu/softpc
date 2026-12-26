@@ -2,8 +2,7 @@
 
 ## Current Work
 
-M9 Td S38 active for test ownership rules.
-Open task awaiting owner: T107.
+M9 T107 S27 active for test ownership review. Shared directories and production remain frozen.
 
 [S26](../history/M9-T107-S26-application-platform.md) closed under owner delegation at 10b2b609. Shared components and XP sources frozen.
 
@@ -28,6 +27,8 @@ M9 T107 S26 at 10b2b609. Windows x86 SPC386 and SPC486. Global full 247/247 (207
 
 ## Recent Governance
 
+- [Td S38](../history/M9-Td-S38-unit-ownership.md) completed at 41887c24.
+
 - [Td S37](../history/M9-Td-S37-ledger.md) completed.
 
 - [Td S36](../history/M9-Td-S36-construction-contracts.md) completed at 6e36e368.
@@ -41,25 +42,24 @@ M9 T107 S26 at 10b2b609. Windows x86 SPC386 and SPC486. Global full 247/247 (207
 - [Td S32](../history/M9-Td-S32-delivery-rules.md) completed at cca49e63.
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
-- [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
 
-## M9 Td S38 Packet
+## M9 T107 S27 Packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance |
+| Identifier Mode | Continuation |
 | Admission And Approval | Owner approved Td rules followed by T107 S27 test ownership review and enforcement. |
-| Objective | Codify the eight approved principles for test permissions and assertions. |
+| Objective | Audit actual test subjects and dependencies, enforce decidable boundaries and correct the private VGA test handoff. |
 | Non-goals | No shared package, production, XP, template, media or peer edits. |
-| Reference Baseline | 2d158ab4 with T107 open. |
-| Candidate Proposal | [Unit ownership](../proposals/unit-ownership.md) |
-| Files And ABI Surface | Rules and the layout cross-reference only. |
+| Reference Baseline | 2d158ab4 with rules at 41887c24. |
+| Candidate Proposal | [Test correspondence](../proposals/test-correspondence.md) |
+| Files And ABI Surface | Test-only ownership, private fixtures, CMake, repository checks, task records and verified release. |
 | Applicable Rules | Task reading set including execution, documentation, architecture and coding. |
-| Verification | Governance, links and consistency checks. |
+| Verification | Negative and positive probes, focused source and dependency checks, both CPU profiles, global full. |
 | Expected Markers | Unique source owners, matching test privileges and behavior, no coverage loss. |
 | Asset Needs | Coordinator owns disposable build/s27* and qualification outputs only, 8 GiB, 30 minutes per job, 5 minutes idle. |
 | Reporting Requirements | Scope, findings, corrections, remaining constraints, verification and remote revision. |
 | Stop Conditions | Frozen changes, weaker coverage or unresolved failures. |
-| Exit Criteria | Publish the rules and hand off to S27. |
+| Exit Criteria | Review all groups, guard verifiable rules, record frozen findings for authorization and deliver for owner acceptance. |
 | Original Owner Request | 我们最新的test的引用和测试内容范畴和src要严格对应。批准 请你执行 |
 | Similar-Issue Sweep | Compare ownership across rules, layout, actual test bodies, fixtures and target edges. |
