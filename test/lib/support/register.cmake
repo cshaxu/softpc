@@ -40,13 +40,17 @@ function(lib_storage_test_file_probe target)
     lib_test_sources(${target} storage/win32/file_probe.c)
 endfunction()
 
-# The display probe embeds Broker internals. Only its driver uses the object.
+# Share the Broker and Console doubles between the two display drivers.
 function(lib_console_broker_test_display)
+    if(TARGET lib-test-console-broker-display)
+        return()
+    endif()
     add_library(lib-test-console-broker-display OBJECT
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../console-broker/display.c"
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../console/win32/display.c")
     lib_test_assertions(lib-test-console-broker-display)
-    target_link_libraries(lib-test-console-broker-display PRIVATE lib-console-broker)
+    set_property(TARGET lib-test-console-broker-display PROPERTY SHARED_TEST_KIND integration)
+    target_link_libraries(lib-test-console-broker-display PRIVATE lib-console)
 endfunction()
 
 # Registration only: each corpus still selects its own tests and dependencies.

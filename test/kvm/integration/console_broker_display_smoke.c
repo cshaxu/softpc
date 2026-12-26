@@ -27,7 +27,6 @@ int main(void)
     kvm_base_component_delivery callbacks = {
         .input_sink = kvm_integration_test_restore_input, .input_context = &records, .failure_sink = kvm_integration_test_restore_failure
     };
-    lib_console_broker_test_display_setup();
     lib_test_assert(lib_console_create(&cooked) == LIB_STATUS_OK);
     lib_console_broker *broker = lib_console_broker_test_display_monitor(cooked);
     lib_test_assert(kvm_console_create(&options, &callbacks, &console) == LIB_STATUS_OK);

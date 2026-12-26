@@ -284,40 +284,14 @@ static void kvm_console_test_check_activation_frame(void)
     lib_test_assert(kvm_fixtures_test_console_frame(c, kvm_console_test_frames,&kvm_console_test_next_frame)==0); kvm_console_test_idle_frame();
     lib_test_assert(kvm_console_test_frame_writes==1 && kvm_base_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
     {
-        kvm_types_text_frame *rejected = kvm_base_frame_exchange_writer(kvm_console_test_frames);
-        kvm_base_console_frame_release(rejected);
-        lib_test_assert(kvm_fixtures_test_console_frame(LIB_NULL, kvm_console_test_frames,&kvm_console_test_next_frame)==LIB_STATUS_INVALID_ARGUMENT);
-        lib_test_assert(kvm_fixtures_test_console_frame(c, kvm_console_test_frames,LIB_NULL)==LIB_STATUS_INVALID_ARGUMENT);
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        lib_test_assert(kvm_base_console_frame_prepare(rejected, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
-        rejected->text_columns=81; rejected->text_rows=25;
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->text_columns=80; rejected->text_rows=51;
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->text_rows=25; rejected->font->characters.secondary[255]=0xd800;
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->font->characters.secondary[255]=0;
-        rejected->font->characters.primary[255]=0xdfff;
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->font->characters.primary[255]=0;
-        /* Both color nibbles and underline now have exact widths. Reject
-         * malformed symbols and cell boundaries before waking the worker. */
-        const kvm_types_text_cell invalid[] = {
-            0xd800u, KVM_TYPES_TEXT_GLYPH_BASE + 512u, LIB_UINT32_MAX,
-            kvm_base_text_character('A', 0u, KVM_TYPES_TEXT_WIDE),
-            kvm_base_text_character(0u, 0u, KVM_TYPES_TEXT_TAIL)
-        };
-        for (lib_size index = 0; index < sizeof(invalid) / sizeof(invalid[0]); ++index) {
-            rejected->cells[1999] = invalid[index];
-            lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        }
+        lib_test_assert(kvm_console_publish_frame(LIB_NULL, kvm_console_test_frames)==LIB_STATUS_INVALID_ARGUMENT);
+        lib_test_assert(kvm_console_publish_frame(c, LIB_NULL)==LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(kvm_base_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
         lib_test_assert(kvm_console_test_frame_writes==1 && probe.failures==0);
         lib_test_assert(lib_atomic_i32_load_explicit(&kvm_console_test_idle_count, LIB_MEMORY_ORDER_ACQUIRE) == 0);
         /* The worker is parked after its previous write; no rejected request
          * may signal the existing auto-reset wake event. */
         lib_test_assert(lib_base_sync_event_wait(c->base.mailboxes.wake,0)==LIB_BASE_SYNC_WAIT_TIMED_OUT);
-        kvm_base_console_frame_release(rejected);
     }
     kvm_console_test_write_result=LIB_STATUS_OK;
     lib_test_assert(lib_console_deliver_event(logical,&activated)==0); kvm_console_test_idle_frame();

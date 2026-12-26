@@ -44,7 +44,7 @@ if(lib_test_desktop)
     lib_test_register(kvm base/kvm_keyboard_lifetime kvm-base)
     lib_test_register(kvm console/console_keyboard_lifetime kvm-console)
     lib_test_register(kvm console/kvm_shutdown_failure kvm-console FAULT_COUNT 4)
-    lib_test_register(kvm window/kvm_window_capture_contract kvm-window FAULT_COUNT 4)
+    lib_test_register(kvm window/kvm_window_capture_contract kvm-window)
     foreach(probe IN ITEMS window/kvm_frame_damage_mouse integration/kvm_window_retirement
             integration/kvm_window_modal window/kvm_input_admission
             window/window_keyboard_lifetime)

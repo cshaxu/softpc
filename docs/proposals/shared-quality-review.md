@@ -167,6 +167,26 @@ child. The registration and Emulator negative suites passed, a sentinel
 in the caller directory survived, and the standalone graph configured.
 No application link, label or production behavior changed.
 
+### P12 Assertion ownership
+
+P5 returned milliseconds to Base. The Broker and native Window suites now
+run their own failure paths, rollback and resource counts. Each shared
+fixture compiles once. Only the two registered consumers per fixture can
+use it. KVM retains visible binding, native input transfer, capture policy
+and the 250 ms blink period. Console now tests actual publish rejection.
+Base owns invalid text cells, maps, capacity and pitch. The Window probe
+distinguishes producer copy failures from rendering, keeps the unchanged
+image and no-wake assertions and finishes the acquired RGB frame.
+
+The Console terminal cases hold the worker at its wait or retirement,
+while a joined worker remains an independent nonfatal control. Twenty
+successive lifetime runs passed. Machine owns the 255 usable FIFO slots,
+256 wakes and ordered delivery. KVM owns matcher and publisher checks.
+Command links only its provider and Entry exercises assembly via a
+shared private fixture. All 14 affected drivers plus both boundary
+self-tests passed in a ten-directory import (2.78 s CTest). No product
+code changed.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.

@@ -29,6 +29,7 @@ static void kvm_window_test_damage(void)
     lib_test_assert(kvm_base_window_frame_prepare_graphics(&kvm_window_test_frame, 4u, 4u, 4u) == LIB_STATUS_OK);
     kvm_window_test_frame.data.graphics->width = kvm_window_test_frame.data.graphics->stride = 4u;
     kvm_window_test_frame.data.graphics->height = 4u;
+    /* Producer copy failure leaves the Window mailbox untouched. */
     kvm_window_test_fail_frame_allocation = LIB_TRUE;
     lib_test_assert(kvm_fixtures_test_window_frame(&kvm_window_test_window, kvm_window_test_frames, &kvm_window_test_frame.frame) == LIB_STATUS_NO_MEMORY);
     kvm_window_test_fail_frame_allocation = LIB_FALSE;
@@ -40,22 +41,7 @@ static void kvm_window_test_damage(void)
     /* First all-black frame still invalidates the entire surface. */
     lib_test_assert(kvm_window_render_frame(kvm_window_test_received, surface, 4, 4, &valid, &changed, LIB_NULL));
     lib_test_assert(changed.left == 0 && changed.top == 0 && changed.right == 4 && changed.bottom == 4);
-    {
-        const kvm_types_window_frame *pending = kvm_window_test_received;
-        lib_test_assert(lib_base_sync_event_wait(kvm_window_test_window.base.mailboxes.wake, 0u) == LIB_BASE_SYNC_WAIT_SIGNALED);
-        kvm_window_test_frame.data.graphics->height = 5u;
-        lib_test_assert(kvm_fixtures_test_window_frame(&kvm_window_test_window, kvm_window_test_frames, &kvm_window_test_frame.frame) == LIB_STATUS_INVALID_ARGUMENT);
-        kvm_window_test_frame.data.graphics->height = 4u; kvm_window_test_frame.data.graphics->stride = 3u;
-        lib_test_assert(kvm_fixtures_test_window_frame(&kvm_window_test_window, kvm_window_test_frames, &kvm_window_test_frame.frame) == LIB_STATUS_INVALID_ARGUMENT);
-        kvm_base_window_frame_release(&kvm_window_test_frame);
-        lib_test_assert(kvm_base_window_frame_prepare_text(&kvm_window_test_frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
-        kvm_window_test_frame.data.text->text_columns = 80u; kvm_window_test_frame.data.text->text_rows = 25u;
-        kvm_window_test_frame.data.text->font_height = KVM_TYPES_WINDOW_FONT_HEIGHT + 1u;
-        lib_test_assert(kvm_fixtures_test_window_frame(&kvm_window_test_window, kvm_window_test_frames, &kvm_window_test_frame.frame) == LIB_STATUS_UNSUPPORTED);
-        lib_test_assert(lib_base_sync_event_wait(kvm_window_test_window.base.mailboxes.wake, 0u) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
-        lib_test_assert(kvm_window_test_received == pending && kvm_window_test_received->graphics && kvm_window_test_received->graphics->height == 4u);
-        lib_test_assert(kvm_base_window_frame_copy(&kvm_window_test_frame, kvm_window_test_received));
-    }
+    lib_test_assert(lib_base_sync_event_wait(kvm_window_test_window.base.mailboxes.wake, 0u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     kvm_base_component_mailboxes_finish_frame(&kvm_window_test_window.base.mailboxes, LIB_TRUE);
     /* A is overwritten by B before consumption; B contains both changes. */
     kvm_window_test_frame.data.graphics->pixels[5] = 0x112233u;
@@ -124,6 +110,7 @@ static void kvm_window_test_rgb_coverage(void)
     lib_test_assert(kvm_window_render_frame(kvm_window_test_received, surface, 64, 32, &valid, &changed, LIB_NULL));
     for (lib_u32 i = 0u; i < 2048u; ++i) lib_test_assert(surface[i] == 0x123400u + i);
     lib_test_assert(!kvm_window_render_frame(kvm_window_test_received, surface, 64, 32, &valid, &changed, LIB_NULL));
+    /* Producer rejection must preserve the acquired frame and pending wake. */
     kvm_window_test_frame.data.graphics->pixels[31u * 65u + 63u] = 0xff123456u;
     lib_test_assert(kvm_fixtures_test_window_frame(&kvm_window_test_window, kvm_window_test_frames, &kvm_window_test_frame.frame) == LIB_STATUS_INVALID_ARGUMENT);
     {
@@ -133,6 +120,7 @@ static void kvm_window_test_rgb_coverage(void)
     }
     lib_test_assert(lib_base_sync_event_wait(kvm_window_test_window.base.mailboxes.wake, 0u) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
     lib_test_assert(kvm_window_test_received->graphics->pixels[31u * 65u + 63u] == 0x123bffu);
+    kvm_base_component_mailboxes_finish_frame(&kvm_window_test_window.base.mailboxes, LIB_TRUE);
     kvm_window_test_frame.data.graphics->pixels[31u * 65u + 63u] = 0xabcdefu;
     kvm_window_test_frame.data.graphics->pixels[31u * 65u] = 0xfedcbau;
     lib_test_assert(kvm_window_render_frame(&kvm_window_test_frame.frame, surface, 64, 32, &valid, &changed, LIB_NULL));

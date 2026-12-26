@@ -121,7 +121,7 @@ static void lib_console_win32_test_expect_focus(const char *steps)
     lib_test_assert(!*lib_console_win32_test_focus_steps);
 }
 
-static void lib_console_win32_test_display_focus(void)
+void lib_console_test_display_check_focus(void)
 {
     lib_console_win32_test_expect_focus("W");
     lib_console_win32_test_focus_window = (lib_win32_hwnd)&lib_console_win32_test_focus_window;
@@ -375,7 +375,8 @@ void lib_console_test_display_read(lib_console_backend *backend)
 
 void lib_console_test_display_shutdown(void)
 {
-    lib_win32_close_handle(lib_console_win32_test_frame_drawn);
+    if (lib_console_win32_test_frame_drawn)
+        lib_test_assert(lib_win32_close_handle(lib_console_win32_test_frame_drawn));
     lib_console_win32_test_frame_drawn = LIB_NULL;
     lib_test_assert(lib_win32_free_console());
 }
@@ -434,7 +435,6 @@ void lib_console_test_display_end_input(lib_console_backend *backend, lib_consol
 
 void lib_console_test_display_open(void)
 {
-    lib_console_win32_test_display_focus();
     /* FreeConsole only detaches this test process, never its parent. */
     (void)lib_win32_free_console(); /* An attached pseudoconsole need not have an lib_win32_hwnd. */
     lib_test_assert(lib_win32_alloc_console());

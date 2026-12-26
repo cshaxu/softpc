@@ -37,7 +37,8 @@ lib_test_register(ibmpc-product floppy ibmpc-product-floppy)
 lib_test_register(ibmpc-product hotkey ibmpc-product-hotkey)
 lib_test_register(ibmpc-product debug_result ibmpc-product-command)
 lib_test_register(ibmpc-product entry ibmpc-product-entry)
-lib_test_register(ibmpc-product command ibmpc-product)
+lib_test_register(ibmpc-product entry_policy ibmpc-product-entry)
+lib_test_register(ibmpc-product command ibmpc-product-command)
 
 add_test(NAME ibmpc-product.corpus COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" -P "${CORPUS_ROOT}/verify_corpus.cmake")

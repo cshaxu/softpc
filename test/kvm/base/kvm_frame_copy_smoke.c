@@ -1,6 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "kvm/base/frame_exchange_interface.h"
+#include "kvm/base/console_frame_interface.h"
 #include "lib/base/sync_interface.h"
 
 static lib_size kvm_base_test_allocations, kvm_base_test_releases, kvm_base_test_last_bytes, kvm_base_test_live;
@@ -30,6 +31,37 @@ static void kvm_base_test_release_payload(void *pointer)
 #include "kvm/base/window_frame_interface.h"
 #undef lib_allocate_zero
 #undef lib_release
+
+static void kvm_base_test_reject_text(void)
+{
+    kvm_base_frame_exchange *frames;
+    lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_types_text_frame),
+        kvm_base_console_frame_retire, &frames) == LIB_STATUS_OK);
+    kvm_types_text_frame *rejected = kvm_base_frame_exchange_writer(frames);
+    lib_test_assert(kvm_base_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(kvm_base_console_frame_prepare(rejected, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+    rejected->text_columns=81; rejected->text_rows=25;
+    lib_test_assert(kvm_base_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
+    rejected->text_columns=80; rejected->text_rows=51;
+    lib_test_assert(kvm_base_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
+    rejected->text_rows=25; rejected->font->characters.secondary[255]=0xd800;
+    lib_test_assert(kvm_base_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
+    rejected->font->characters.secondary[255]=0;
+    rejected->font->characters.primary[255]=0xdfff;
+    lib_test_assert(kvm_base_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
+    rejected->font->characters.primary[255]=0;
+    const kvm_types_text_cell invalid[] = {
+        0xd800u, KVM_TYPES_TEXT_GLYPH_BASE + 512u, LIB_UINT32_MAX,
+        kvm_base_text_character('A', 0u, KVM_TYPES_TEXT_WIDE),
+        kvm_base_text_character(0u, 0u, KVM_TYPES_TEXT_TAIL)
+    };
+    for (lib_size index = 0; index < sizeof(invalid) / sizeof(invalid[0]); ++index) {
+        rejected->cells[1999] = invalid[index];
+        lib_test_assert(kvm_base_console_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
+    }
+    lib_test_assert(kvm_base_frame_exchange_take(frames, LIB_NULL) == LIB_NULL);
+    kvm_base_frame_exchange_destroy(frames);
+}
 
 static void kvm_base_test_check_copy(void)
 {
@@ -65,6 +97,12 @@ static void kvm_base_test_check_copy(void)
         source.data.text->font_height = 0;
     }
     lib_test_assert(kvm_base_window_frame_prepare_graphics(&source, 3, 5, 7) == LIB_STATUS_OK);
+    source.data.graphics->height++;
+    lib_test_assert(kvm_base_window_frame_validate(&source.frame) == LIB_STATUS_INVALID_ARGUMENT);
+    source.data.graphics->height--;
+    source.data.graphics->stride = 2;
+    lib_test_assert(kvm_base_window_frame_validate(&source.frame) == LIB_STATUS_INVALID_ARGUMENT);
+    source.data.graphics->stride = 7;
     source.frame.text = (const kvm_types_text_frame *)source.data.graphics;
     lib_test_assert(kvm_base_window_frame_validate(&source.frame) == LIB_STATUS_INVALID_ARGUMENT);
     source.frame.text = LIB_NULL;
@@ -193,6 +231,7 @@ static void kvm_base_test_check_exchange(void)
 
 int main(void)
 {
+    kvm_base_test_reject_text();
     kvm_base_test_check_copy();
     lib_test_assert(kvm_base_test_live == 0 && kvm_base_test_allocations == kvm_base_test_releases);
     kvm_base_test_check_exchange();
