@@ -133,26 +133,30 @@ lib_status softpc_sb_midi_write(const lib_u8 *bytes, lib_u32 count)
     }
 }
 
-lib_status softpc_sb_midi_reset(void)
+static lib_status app_softpc_compat_reset(lib_status (*reset)(lib_audio_midi_output *))
 {
     lib_status status;
     if (app_softpc_compat_sb_midi_output == LIB_NULL) return LIB_STATUS_OK;
     do {
-        status = lib_audio_midi_output_reset(app_softpc_compat_sb_midi_output);
+        status = reset(app_softpc_compat_sb_midi_output);
     } while (status == LIB_STATUS_INVALID_STATE && !softpc_ccpu_lifecycle_exit_requested());
     return status;
 }
+
+lib_status softpc_sb_midi_reset(void)
+{ return app_softpc_compat_reset(lib_audio_midi_output_reset); }
 
 lib_status softpc_sb_midi_close(void)
 {
     lib_status status, reset_status, volume_status = LIB_STATUS_OK;
     if (app_softpc_compat_sb_midi_output == LIB_NULL) return LIB_STATUS_OK;
-    /* Drain the reset/EOX handshake while cancellation can still reach it.
-     * A successful reset leaves no outstanding native header for destroy.
-     * Terminal faults still need Lib's explicit destruction/cleanup path. */
+    /* Even a terminal output must drain outside the cancellation guard. */
     reset_status = softpc_sb_midi_reset();
     if (reset_status == LIB_STATUS_INVALID_STATE) return reset_status;
-    if (reset_status == LIB_STATUS_OK && app_softpc_compat_volume.changed) {
+    if (reset_status != LIB_STATUS_OK) {
+        status = app_softpc_compat_reset(lib_audio_midi_output_prepare_destroy);
+        if (status != LIB_STATUS_OK) return status;
+    } else if (app_softpc_compat_volume.changed) {
         volume_status = app_softpc_compat_observe_volume();
         if (volume_status == LIB_STATUS_OK && app_softpc_compat_volume.changed)
             volume_status = lib_audio_midi_output_set_volume(app_softpc_compat_sb_midi_output,
@@ -160,7 +164,7 @@ lib_status softpc_sb_midi_close(void)
         if (volume_status == LIB_STATUS_UNSUPPORTED) volume_status = LIB_STATUS_OK;
     }
     lib_base_sync_mutex_lock(app_softpc_compat_sb_midi_guard);
-    status = lib_audio_midi_output_destroy(&app_softpc_compat_sb_midi_output);
+    status = lib_audio_midi_output_destroy_prepared(&app_softpc_compat_sb_midi_output);
     lib_base_sync_mutex_unlock(app_softpc_compat_sb_midi_guard);
     if (status != LIB_STATUS_OK) return status;
     return reset_status != LIB_STATUS_OK ? reset_status : volume_status;

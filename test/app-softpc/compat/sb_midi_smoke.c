@@ -47,7 +47,17 @@ lib_status lib_audio_midi_output_reset(lib_audio_midi_output *value)
     lib_test_assert(value == &app_softpc_compat_test_output && !app_softpc_compat_test_guard.held); ++app_softpc_compat_test_resets;
     return app_softpc_compat_test_after_cancel(app_softpc_compat_test_reset_status);
 }
-lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **value)
+lib_status lib_audio_midi_output_prepare_destroy(lib_audio_midi_output *value)
+{
+    lib_test_assert(value == &app_softpc_compat_test_output && !app_softpc_compat_test_guard.held);
+    if (app_softpc_compat_test_inject_cancel) {
+        app_softpc_compat_test_inject_cancel = LIB_FALSE;
+        lib_test_assert(app_softpc_compat_sb_midi_cancel() == LIB_STATUS_OK);
+        return LIB_STATUS_INVALID_STATE;
+    }
+    return LIB_STATUS_OK;
+}
+lib_status lib_audio_midi_output_destroy_prepared(lib_audio_midi_output **value)
 {
     lib_test_assert(*value == &app_softpc_compat_test_output && app_softpc_compat_test_guard.held); ++app_softpc_compat_test_destroys;
     if (app_softpc_compat_test_destroy_status == LIB_STATUS_OK) *value = LIB_NULL;
@@ -144,6 +154,21 @@ static void app_softpc_compat_test_verify_playback(void)
     lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_INVALID_STATE);
 }
 
+static void app_softpc_compat_test_verify_terminal_cancel(void)
+{
+    lib_u32 destroys = app_softpc_compat_test_destroys;
+    app_softpc_compat_test_reset_status = LIB_STATUS_IO_ERROR;
+    app_softpc_compat_test_exit_requested = app_softpc_compat_test_inject_cancel = LIB_TRUE;
+    lib_test_assert(softpc_sb_midi_close() == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(app_softpc_compat_test_destroys == destroys);
+    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_INVALID_STATE);
+    app_softpc_compat_test_exit_requested = LIB_FALSE;
+    app_softpc_compat_test_inject_cancel = LIB_TRUE;
+    lib_test_assert(softpc_sb_midi_close() == LIB_STATUS_IO_ERROR);
+    lib_test_assert(app_softpc_compat_test_destroys == destroys + 1);
+    app_softpc_compat_test_reset_status = LIB_STATUS_OK;
+}
+
 static void app_softpc_compat_test_verify_terminal_failures(void)
 {
     lib_test_assert(app_softpc_compat_sb_midi_prepare() == LIB_STATUS_OK);
@@ -163,6 +188,8 @@ static void app_softpc_compat_test_verify_terminal_failures(void)
         lib_test_assert(app_softpc_compat_test_waits == before_waits + 1 && app_softpc_compat_test_longs == before_longs + 1);
     }
     app_softpc_compat_test_wait_status = LIB_STATUS_OK; app_softpc_compat_test_send_status = LIB_STATUS_OK;
+    app_softpc_compat_test_verify_terminal_cancel();
+    lib_test_assert(softpc_sb_midi_open(32000) == LIB_STATUS_OK);
     /* Cancellation during teardown must not release the output or its guard.
      * Once the executor resumes, the same owner finishes cleanup. */
     app_softpc_compat_test_exit_requested = LIB_TRUE; app_softpc_compat_test_reset_status = LIB_STATUS_INVALID_STATE;

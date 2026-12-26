@@ -183,6 +183,27 @@ static void lib_audio_midi_win32_test_destroy(lib_audio_midi_output **output)
     lib_test_assert(lib_audio_midi_win32_test_closed_events == 2 && lib_audio_midi_win32_test_prepared == lib_audio_midi_win32_test_unprepared);
 }
 
+static void lib_audio_midi_win32_test_terminal_reset(void)
+{
+    lib_audio_midi_output *output = lib_audio_midi_win32_test_create();
+    const lib_u8 sysex[] = {0xf0, 0xf7}, clock[] = {0xf8};
+    lib_test_assert(lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex)) == LIB_STATUS_OK);
+    lib_audio_midi_win32_test_short_error = 1;
+    lib_test_assert(lib_audio_midi_output_send_short(output, clock, 1) == LIB_STATUS_IO_ERROR);
+    lib_audio_midi_win32_test_short_error = 0;
+    lib_test_assert(lib_audio_midi_output_cancel_wait(output) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(lib_audio_midi_win32_test_pending_count == 1 && !lib_audio_midi_win32_test_closed_events);
+    lib_audio_midi_win32_test_reset_error = LIB_WIN32_MM_NO_MEMORY;
+    lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_NO_MEMORY);
+    lib_audio_midi_win32_test_reset_error = 0;
+    lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_OK);
+    lib_u32 resets = lib_audio_midi_win32_test_resets;
+    lib_test_assert(lib_audio_midi_output_reset(output) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_audio_midi_output_destroy_prepared(&output) == LIB_STATUS_OK && !output);
+    lib_test_assert(lib_audio_midi_win32_test_resets == resets && lib_audio_midi_win32_test_closed_events == 2);
+}
+
 int main(void)
 {
     lib_audio_midi_output *output = (lib_audio_midi_output *)lib_audio_midi_win32_test_handles;
@@ -286,5 +307,6 @@ int main(void)
     lib_audio_midi_win32_test_fail_wait = LIB_FALSE;
     lib_audio_midi_win32_test_destroy(&output);
     lib_test_assert(lib_audio_midi_output_destroy(&output) == LIB_STATUS_OK);
+    lib_audio_midi_win32_test_terminal_reset();
     return 0;
 }

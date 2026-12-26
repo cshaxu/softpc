@@ -54,6 +54,53 @@ clear and enqueue returned IO_ERROR, accepted frames stayed at zero
 and destruction succeeded. The original signal and worker failure
 assertions still run.
 
+### P18 MIDI cancellation during disposal
+
+Run the real x86 Compat, Lib output and Win32 transport with the WinMM
+double holding a SysEx header. On the terminating EOX wait, start a
+second thread to call Compat cancellation. Record mutex ownership. If
+blocked, supply native completion to release the baseline. For each
+retained owner retry cleanup and check the original error, prepare and
+unprepare counts, both events and the device handle.
+
+Before integration the following schedules ran in separate processes.
+The five fault cases were F8 failure during SysEx, earlier write wait,
+reset or EOX wait errors, and failure of reset during close.
+
+| Version | Cases x repetitions | Cancellation reached fault wait | Healthy native resets per close |
+| --- | ---: | ---: | ---: |
+| f2042c61 | 12 x 12 | 0/60 | 2 |
+| A, prepare then full destroy | 12 x 12 | 60/60 | 2 |
+| B, prepare then close | 13 x 12 | 60/60 | 1 |
+
+B also ran the normal-success case. Controls included drained errors,
+prior and stale cancellation, persistent failure and natural completion.
+Reset still reports the original terminal failure. Only disposal may
+retry the native reset on a terminal output. Compat keeps that waiting
+phase outside the cancellation mutex, reuses its stale cancellation
+loop and locks only to close the prepared owner. No new flag or worker.
+Volume restoration stays on the previous healthy path. Full Lib destroy
+still performs both phases. Its prepared variant requires a successful
+reset or prepare and no later messages. Failure retains the owner.
+
+The common, Win32 and Compat drivers passed 12 runs each, including
+the fault after a pending SysEx, reset failure, cancellation, retry and
+exact close counts. The old Compat with the original destroy double
+name failed the new INVALID_STATE assertion. Both App substitutes and
+their binding inventory match the split operations.
+
+Six rotating samples of 150,000 open, SysEx, F8 and close cycles per
+case with real synchronization and a simulated device, in milliseconds.
+
+| Version | Healthy median (range) | Terminal median (range) |
+| --- | --- | --- |
+| Baseline | 114.802 (107.647–118.590) | 107.866 (104.684–113.625) |
+| A | 115.415 (108.686–117.063) | 111.431 (109.446–115.490) |
+| B | 114.156 (107.273–118.214) | 110.473 (108.766–112.007) |
+
+The ranges overlap. Cancellation reaches the explicit wait. This does
+not establish hardware latency or interrupt a blocked synchronous driver.
+
 ## Continuation scope
 
 The baseline is 2cc3518b. The universe is the findings under Observed

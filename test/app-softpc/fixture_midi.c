@@ -11,7 +11,9 @@ lib_status lib_audio_midi_output_create(lib_audio_midi_output **out)
     lib_test_assert(*out);
     return LIB_STATUS_OK;
 }
-lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **out)
+lib_status lib_audio_midi_output_prepare_destroy(lib_audio_midi_output *output)
+{ lib_test_assert(output); return LIB_STATUS_OK; }
+lib_status lib_audio_midi_output_destroy_prepared(lib_audio_midi_output **out)
 { lib_release(*out); *out = NULL; return LIB_STATUS_OK; }
 lib_status lib_audio_midi_output_send_short(lib_audio_midi_output *out,
     const lib_u8 *bytes, lib_u32 count)
