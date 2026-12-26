@@ -221,6 +221,9 @@ const hostImplementations = new Map([
 ]);
 const nativeHeader = /(?:^|\/)(windows|winnt|winuser|winbase|wincon|wingdi|winmm|mmsystem|winsock2?|processthreadsapi|synchapi|io|direct|process|conio|pthread|unistd|sys\/[^/]+|os_\w+_interface)\.h$/;
 const nativeUse = /\b(?:_?WIN(?:32|64)|__linux__|__unix__|lib_(?:win32|linux)_\w+|_w(?:remove|fopen)|GetTickCount(?:64)?|GetProcessTimes|GetCurrentProcess|Sleep|WaitFor(?:Single|Multiple)Objects?|SetEvent|ResetEvent|CloseHandle|Create(?:Thread|Event|Process)[AW]?|Interlocked\w+|pthread_\w+)\b/;
+// Follow Compat contracts in the consuming translation unit. The same header
+// can also be visited from a native provider with different include roots.
+const portableApp = /^src\/app-softpc\/(machine|product)\/.*\.[ch]$/;
 const drivers = /^test\/integration\/app-softpc\/(command_provider|snapshot_transaction)_smoke\.c$/;
 
 function checkDriver(source, command, release) {
@@ -244,7 +247,7 @@ export function checkBoundary(root, database, release = true) {
             if (/\.(?:c|h|rc)$/i.test(name)) files.set(key(path), path);
         }
     }
-    const scanned = new Set();
+    const scanned = new Set(), portableScanned = new Set();
     const contents = new Map();
 
     function locate(file, header, quoted, search) {
@@ -261,7 +264,7 @@ export function checkBoundary(root, database, release = true) {
     function inspect(file, search) {
         if (search.seen.has(file) || !files.has(file)) return;
         search.seen.add(file);
-        scanned.add(file);
+        (search.portable ? portableScanned : scanned).add(file);
         const fail = detail => { throw Error('x86 boundary: ' + file + ' -> ' + detail); };
         let text = contents.get(file);
         if (text === undefined) {
@@ -273,12 +276,12 @@ export function checkBoundary(root, database, release = true) {
                 if (/\bemulator_session_bind_presentation\b/.test(code))
                     fail('Session must construct Presentation');
             }
-            if (file.startsWith('test/') && !/\/(win32|linux)\//.test(file)) {
-                const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
-                const native = code.match(nativeUse);
-                if (native) fail('native operation ' + native[0]);
-            }
             contents.set(file, text);
+        }
+        if (search.portable || (file.startsWith('test/') && !/\/(win32|linux)\//.test(file))) {
+            const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
+            const native = code.match(nativeUse);
+            if (native) fail('native operation ' + native[0]);
         }
         if (/^(src|test)\/(app-softpc|integration)\//.test(file) &&
             /\b(lib_console_write_text_frame|kvm_base_frame_exchange_publish)\b/.test(
@@ -296,7 +299,8 @@ export function checkBoundary(root, database, release = true) {
             const header = token.slice(1, -1).replaceAll('\\', '/').toLowerCase().replace(/^(\.\/)+/, '');
             const target = locate(file, header, token.startsWith('"'), search);
             if (search.driver && target.endsWith('.c')) fail('embedded implementation ' + target);
-            if (file.startsWith('test/')) {
+            if (search.portable && target.startsWith(mirror)) fail('XP dependency ' + token);
+            if (search.portable || file.startsWith('test/')) {
                 const platform = file.match(/\/(win32|linux)\//)?.[1];
                 const provider = target.match(/\/(win32|linux)\//)?.[1];
                 if ((provider && (provider !== platform || dirname(file).slice(5) !== dirname(target).replace(/^(src|test)\//, ''))) ||
@@ -326,6 +330,9 @@ export function checkBoundary(root, database, release = true) {
                 throw Error('Build ownership: ' + object + ' compiles ' + source);
         }
         const driver = checkDriver(source, command, release);
+        const portable = portableApp.test(source);
+        if (portable && /(?:^|\s)-(include|imacros)/.test(command))
+            throw Error('Forced application include: ' + source);
         if (!files.has(source)) continue;
         const quote = [], include = [];
         for (const [, option, quoted, bare] of command.matchAll(/(?:^|\s)-(iquote|I)\s*(?:"([^"]+)"|(\S+))/g))
@@ -334,12 +341,13 @@ export function checkBoundary(root, database, release = true) {
         const binding = include.find(path => /\/include\/(linux|win32)$/.test(path));
         if (leaf && binding && !binding.endsWith('/' + leaf))
             throw Error('Foreign native binding: ' + source + ' -> ' + binding);
-        const id = JSON.stringify([quote, include, driver]);
-        if (!contexts.has(id)) contexts.set(id, { quote, include, driver, seen: new Set() });
+        const id = JSON.stringify([quote, include, driver, portable]);
+        if (!contexts.has(id)) contexts.set(id, { quote, include, driver, portable, seen: new Set() });
         inspect(source, contexts.get(id));
     }
     const inactive = { quote: [], include: defaults, seen: scanned };
-    for (const file of files.keys()) inspect(file, inactive);
+    const portable = { ...inactive, portable: true, seen: portableScanned };
+    for (const file of files.keys()) inspect(file, portableApp.test(file) ? portable : inactive);
     checkNames(files);
 }
 

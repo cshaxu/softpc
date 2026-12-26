@@ -3,6 +3,7 @@
 #include "../text_console_probe_interface.h"
 #include "compat/console_interface.h"
 #include "compat/dib_surface_interface.h"
+#include "compat/surface_interface.h"
 
 static unsigned char app_softpc_compat_win32_test_character_at(const unsigned char *cells,
     unsigned long column, unsigned long row, unsigned long stride,

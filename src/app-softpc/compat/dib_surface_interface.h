@@ -15,7 +15,6 @@ typedef struct _CONSOLE_GRAPHICS_BUFFER_INFO {
 int app_softpc_compat_standalone_dib_init(void);
 /* Original text painter's destination, sized before its existing copies. */
 int softpc_standalone_text_prepare(unsigned long columns, unsigned long rows);
-void app_softpc_compat_standalone_text_release(void);
 /* Surface queries require all output addresses. They report whether the
  * painter has installed backing storage. */
 int app_softpc_compat_standalone_dib_surface(const void **bits_out, const void **info_out,
@@ -35,12 +34,8 @@ BOOL app_softpc_compat_standalone_dib_damage(const SMALL_RECT *rect, BOOL body);
 unsigned long app_softpc_compat_standalone_dib_generation(void);
 /* Pointer composition may follow body painting inside the outer update. */
 int app_softpc_compat_standalone_dib_body_ready(void);
-int app_softpc_compat_standalone_text_surface(const void **cells_out,
-    unsigned long *columns_out, unsigned long *rows_out,
-    unsigned long *stride_out, unsigned long *cell_bytes_out);
 /* Executor-owned readiness; original host update completion is the authority. */
 void app_softpc_compat_standalone_text_damage(void);
-int app_softpc_compat_standalone_text_take_dirty(void);
 /* Console validates the logical range and selects character or attribute. */
 int app_softpc_compat_standalone_text_surface_fill(unsigned long column, unsigned long row,
     unsigned long columns, unsigned long count, unsigned long byte_offset,

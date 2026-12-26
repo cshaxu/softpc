@@ -146,6 +146,10 @@ runtime layer. The relocation preserves the original mirror byte-for-byte.
 Product and Compat share only the resource values in
 `app-softpc/sb_config_interface.h` for Sound Blaster configuration. Machine selects
 the startup or saved byte and calls the private Compat operation.
+Compat owns native keyboard records, XP key lookup and DIB interpretation.
+Machine consumes key numbers and indexed pixels without native headers.
+Only the composition object imports the private VM creation contract.
+Extensions consume the optional floppy and snapshot services independently.
 The launcher and Product unit tests use the `src` include root. Machine
 and VM keep `src/app-softpc` private. The x86 check also resolves short
 includes used by device fixtures and checks Product tests and root headers.
@@ -294,7 +298,8 @@ XD, XC, XM and XF submit ordered transfers of at most 16 bytes per
 address through this slot. The debugger owns row formatting, range
 checks, fill pattern position and chunk order. Its x86-debug-product-linear
 executor orders search windows and paired transfers, stopping on the first
-error. Machine preflights each requested span and performs physical access.
+error. Machine bounds the linear span and supplies translation scratch space.
+Compat preflights the entire span through the XP CPU and performs physical access.
 Each batch uses the existing paused lease. Ordinary block reads and
 writes retain whole-request preflight.
 

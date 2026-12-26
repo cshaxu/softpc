@@ -8,7 +8,7 @@
 #include "compat/sb_midi_interface.h"
 #include "compat/sb_pcm_interface.h"
 #include "compat/sb_resources_interface.h"
-#include "compat/dib_surface_interface.h"
+#include "compat/surface_interface.h"
 #include "snapshot.h"
 #include "lib/storage/medium_interface.h"
 
@@ -339,36 +339,6 @@ app_softpc_machine_result app_softpc_machine_instruction_pointer(
 int app_softpc_machine_presentation_is_graphics(const app_softpc_machine *machine)
 {
     return machine->reset && app_softpc_compat_platform_presentation_is_graphics();
-}
-
-int app_softpc_machine_presentation_take_dirty(const app_softpc_machine *machine,
-    lib_i32 *left, lib_i32 *top, lib_i32 *right, lib_i32 *bottom)
-{
-    long native_left;
-    long native_top;
-    long native_right;
-    long native_bottom;
-    if (!machine->reset || !softpc_standalone_dib_take_dirty(
-            &native_left, &native_top, &native_right, &native_bottom)) return 0;
-    *left = (lib_i32)native_left;
-    *top = (lib_i32)native_top;
-    *right = (lib_i32)native_right;
-    *bottom = (lib_i32)native_bottom;
-    return 1;
-}
-
-int app_softpc_machine_presentation_dib(const app_softpc_machine *machine,
-    const void **bits_out, const void **info_out, lib_u32 *width_out,
-    lib_u32 *height_out)
-{
-    unsigned long width;
-    unsigned long height;
-    if (machine == NULL ||
-        !app_softpc_compat_standalone_dib_surface(bits_out, info_out, &width, &height))
-        return 0;
-    *width_out = (lib_u32)width;
-    *height_out = (lib_u32)height;
-    return 1;
 }
 
 int app_softpc_machine_presentation_take_text_dirty(const app_softpc_machine *machine)

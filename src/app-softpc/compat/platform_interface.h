@@ -12,8 +12,13 @@ int app_softpc_compat_platform_write_physical(unsigned long address,
     const unsigned char *bytes, unsigned long length);
 int app_softpc_compat_platform_read_physical(unsigned long address,
     unsigned char *bytes, unsigned long length);
+/* Paused executor only. Supply one scratch address per byte of a checked,
+ * non-wrapping linear span. A failed translation performs no transfer. */
+int app_softpc_compat_platform_debug_memory(unsigned long address, lib_u8 *data,
+    lib_u8 bytes, lib_bool write, unsigned long *physical);
 void app_softpc_compat_device_bop_register_machine_services(void);
 int app_softpc_compat_platform_keyboard_scancode(unsigned char scan_code);
+lib_u8 app_softpc_compat_platform_keyboard_number(lib_u8 scan_code, lib_bool extended, lib_bool pause);
 int app_softpc_compat_platform_keyboard_key(int key, int released);
 void app_softpc_compat_platform_keyboard_discard_stale_output(void);
 void app_softpc_compat_platform_request_executor_wake(void);

@@ -23,16 +23,6 @@ app_softpc_machine_result app_softpc_machine_mouse_input(app_softpc_machine *mac
 
 int app_softpc_machine_presentation_is_graphics(const app_softpc_machine *machine);
 
-/* Consume the original host renderer's pending dirty rectangle. */
-int app_softpc_machine_presentation_take_dirty(const app_softpc_machine *machine,
-    lib_i32 *left, lib_i32 *top, lib_i32 *right, lib_i32 *bottom);
-
-/* Borrow the original host renderer's indexed DIB.  The caller must not
- * retain the pointers after machine destruction or mutate either surface. */
-int app_softpc_machine_presentation_dib(const app_softpc_machine *machine,
-    const void **bits_out, const void **info_out, lib_u32 *width_out,
-    lib_u32 *height_out);
-
 /* Consume completed host-text update readiness on the executor only. */
 int app_softpc_machine_presentation_take_text_dirty(const app_softpc_machine *machine);
 

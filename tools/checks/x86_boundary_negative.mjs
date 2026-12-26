@@ -58,7 +58,7 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
 // continued comment \
 #include "compat/device.h"
 #include /* device */ "compat/platform_interface.h"
-#include "softpc.new/host/inc/nt_graph.h"
+
 `);
     write('src/lib/base/sync.h', 'void lib_base_signal(void);');
     write('test/lib/base/win32/legal.c', [
@@ -141,6 +141,8 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
         compile(file, '-O1');
         assert.throws(() => check(true), /Driver options:/);
     }
+    compile('src/app-softpc/machine/driver.c', '-include windows.h');
+    assert.throws(() => check(true), /Forced application include/);
     write('compile_commands.json', database);
     write('test/integration/app-softpc/win32/process.c', '#include <windows.h>');
     write('test/lib/base/win32/probe.c', '#include "lib/base/win32/sync.c"');
@@ -222,6 +224,13 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
         reject(path, 'void bad(void) { softpc_machine_reset(NULL); }', /raw machine call/);
     }
     const probe = 'src/app-softpc/machine/probe.c';
+    write('src/app-softpc/compat/native_interface.h', '#include <Windows.h>');
+    write('src/app-softpc/compat/raw.c', '#include "native_interface.h"');
+    check();
+    reject(probe, '#include "compat/native_interface.h"', /native dependency/);
+    reject(probe, '#include "softpc.new/host/inc/nt_graph.h"', /XP dependency/);
+    reject(probe, '#include /* SDK */ <WinUser.h>', /native dependency/);
+    reject('src/app-softpc/product/probe.c', '#if defined(_WIN32)', /native operation/);
     reject(probe, '#include /* device */ "compat/device.h"', /compat\/device[.]h/);
     for (const ending of ['\n', '\r\n'])
         reject(probe, '#include \\' + ending + ' "compat/device.h"' + ending, /compat\/device[.]h/);

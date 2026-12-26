@@ -385,10 +385,11 @@ static void app_softpc_machine_test_run_keyboard_boot_image(const char *path)
     /* Exercise the public-key -> private adapter -> original keycode path. */
     kvm_types_input_event event = { 0 };
     event.type = KVM_TYPES_EVENT_KEY;
-    static const struct { lib_key key; lib_u8 scan, flags, number; } cases[] = {
+    static const struct { lib_key key; lib_u16 scan; lib_u8 flags, number; } cases[] = {
         { 'C', 0x2eu, 0u, 48u }, { LIB_KEY_NUM_LOCK, 0x45u, 0u, 90u },
         { LIB_KEY_PAUSE, 0x45u, 0u, 126u }, { LIB_KEY_CONTROL, 0x1du, 0u, 58u },
-        { LIB_KEY_CONTROL, 0x1du, LIB_KEY_FLAG_EXTENDED, 64u }
+        { LIB_KEY_CONTROL, 0x1du, LIB_KEY_FLAG_EXTENDED, 64u },
+        { LIB_KEY_CONTROL, 0x11du, LIB_KEY_FLAG_EXTENDED, 64u }
     };
     event.data.key.scan_code = 0x2eu;
     event.data.key.pressed = LIB_TRUE;

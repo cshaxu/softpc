@@ -6,6 +6,7 @@
 
 #include "cpu4.h"
 #include "sas.h"
+#include "c_tlb.h"
 
 /* This is the sole host allocation backing the original SAS machine memory.
    All guest-visible physical reads and writes below remain routed through the
@@ -43,6 +44,29 @@ int app_softpc_compat_platform_read_physical(IU32 address, IU8 *bytes, IU32 leng
        types. Reading host_sas memory directly bypasses C-VID's EGA planes,
        making B8000h appear empty even after a guest has written text. */
     c_sas_PRS(address, bytes, length);
+    return 1;
+}
+
+/* External translation avoids #PF, CR2 and page-table A/D changes.
+ * Preflight the complete span before any physical SAS transfer. */
+int app_softpc_compat_platform_debug_memory(LIN_ADDR address, IU8 *data,
+    IU8 bytes, IU8 write, PHY_ADDR *physical)
+{
+    IU32 index;
+    SAS_MEM_TYPE type;
+    for (index = 0; index < bytes; ++index) {
+        physical[index] = address + index;
+        if ((c_getCR0() & 0x80000000u) &&
+            !xtrn2phy(address + index, write, &physical[index])) return 0;
+        if (c_sas_twenty_bit_wrapping_enabled()) physical[index] &= 0xfffffu;
+        if (physical[index] >= c_sas_memory_size()) return 0;
+        type = c_sas_memory_type(physical[index]);
+        if (type != SAS_RAM && type != SAS_VIDEO && !(type == SAS_ROM && !write)) return 0;
+    }
+    for (index = 0; index < bytes; ++index) {
+        if (write) phy_w8(physical[index], data[index]);
+        else data[index] = phy_r8(physical[index]);
+    }
     return 1;
 }
 

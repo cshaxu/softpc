@@ -86,9 +86,6 @@ target_include_directories(app-softpc-machine PUBLIC src PRIVATE src/app-softpc)
 target_compile_definitions(app-softpc-machine PRIVATE _CRT_SECURE_NO_WARNINGS
     SOFTPC_STANDALONE=1)
 target_link_libraries(app-softpc-machine PUBLIC app-softpc-runtime lib-storage kvm-types PRIVATE x86-debug-product-linear)
-if(WIN32)
-    target_link_libraries(app-softpc-machine PRIVATE user32 gdi32)
-endif()
 
 # The original CCPU manifest is the executable x86 core.  It deliberately
 # links no NTVDM host, DOS/WOW component or Win32 presentation provider.
@@ -272,11 +269,6 @@ target_include_directories(app-softpc-compat PRIVATE
     src/app-softpc/softpc.new/base/ccpu386
     src/app-softpc/softpc.new/base/cvidc)
 
-# Original SAS/CCPU macros are confined to the debugger memory translation unit.
-set_source_files_properties(src/app-softpc/machine/debug_memory.c PROPERTIES
-    INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:app-softpc-compat,INCLUDE_DIRECTORIES>"
-    COMPILE_DEFINITIONS "$<TARGET_PROPERTY:app-softpc-compat,COMPILE_DEFINITIONS>")
-
 target_include_directories(app-softpc-runtime PRIVATE
     src/app-softpc/compat/ccpu
     src/app-softpc/compat
@@ -294,18 +286,17 @@ add_library(app-softpc-product-entry OBJECT src/app-softpc/product/main.c)
 set_target_properties(app-softpc-product-entry PROPERTIES C_COMPILER_LAUNCHER "")
 set_source_files_properties(src/app-softpc/product/main.c PROPERTIES OBJECT_DEPENDS "${product_stamp}")
 add_dependencies(app-softpc-product-entry app-softpc-product-stamp)
-target_link_libraries(app-softpc-product-entry PRIVATE app-softpc-machine ibmpc-product lib-types lib-storage)
+target_link_libraries(app-softpc-product-entry PRIVATE ibmpc-product lib-types lib-storage)
 
 add_library(app-softpc-product-config OBJECT src/app-softpc/product/config.c)
 target_include_directories(app-softpc-product-config PRIVATE src)
 target_link_libraries(app-softpc-product-config PRIVATE lib-base lib-storage lib-ini)
 
-foreach(part IN ITEMS composed_machine extensions)
-    string(REPLACE "_" "-" suffix "${part}")
-    add_library(app-softpc-product-${suffix} OBJECT src/app-softpc/product/${part}.c)
-    target_link_libraries(app-softpc-product-${suffix} PRIVATE app-softpc-machine ibmpc-product
-        ibmpc-product-floppy emulator-snapshot)
-endforeach()
+add_library(app-softpc-product-composed-machine OBJECT src/app-softpc/product/composed_machine.c)
+target_link_libraries(app-softpc-product-composed-machine PRIVATE app-softpc-machine emulator-machine lib-types)
+
+add_library(app-softpc-product-extensions OBJECT src/app-softpc/product/extensions.c)
+target_link_libraries(app-softpc-product-extensions PRIVATE ibmpc-product-floppy emulator-snapshot lib-types)
 
 add_executable(app-softpc-product
     $<TARGET_OBJECTS:app-softpc-product-entry>

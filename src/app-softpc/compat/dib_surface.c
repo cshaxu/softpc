@@ -9,11 +9,11 @@
 #include "gfx_upd.h"
 #include "egacpu.h"
 #include "dib_surface_interface.h"
+#include "surface_interface.h"
 #include "nt_graph.h"
 
 #define APP_SOFTPC_COMPAT_DIB_MAX_WIDTH 1280u
 #define APP_SOFTPC_COMPAT_DIB_MAX_HEIGHT 768u
-#define APP_SOFTPC_COMPAT_DIB_COLOURS 256u
 #define APP_SOFTPC_COMPAT_TEXT_CELL_BYTES 4u
 
 /* One process-lifetime surface. Only the monochrome painter needs a
@@ -350,6 +350,46 @@ int app_softpc_compat_standalone_dib_surface(const void **bits_out, const void *
     *width_out = app_softpc_compat_dib.width;
     *height_out = app_softpc_compat_dib.height;
     return 1;
+}
+
+void app_softpc_compat_copy_palette(lib_u32 *out_palette, lib_size count)
+{
+    const BITMAPINFO *dib = app_softpc_compat_dib.info;
+    lib_size i;
+    if (dib == NULL) {
+        lib_memory_set(out_palette, 0, count * sizeof(*out_palette));
+        return;
+    }
+    for (i = 0; i < count; ++i) {
+        const RGBQUAD *colour = &dib->bmiColors[i];
+        out_palette[i] = ((lib_u32)colour->rgbRed << 16u) |
+            ((lib_u32)colour->rgbGreen << 8u) | colour->rgbBlue;
+    }
+}
+
+lib_status app_softpc_compat_take_graphics(app_softpc_compat_indexed_surface *surface)
+{
+    const BITMAPINFO *dib = app_softpc_compat_dib.info;
+    long left, top, right, bottom;
+
+    surface->bits = NULL;
+    if (dib == NULL) return LIB_STATUS_OK;
+    if (dib->bmiHeader.biSize != sizeof(BITMAPINFOHEADER) ||
+        dib->bmiHeader.biWidth != (LONG)app_softpc_compat_dib.width ||
+        dib->bmiHeader.biHeight != -(LONG)app_softpc_compat_dib.height ||
+        dib->bmiHeader.biPlanes != 1u)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    if (dib->bmiHeader.biBitCount != 8u || dib->bmiHeader.biCompression != BI_RGB ||
+        dib->bmiHeader.biClrUsed != APP_SOFTPC_COMPAT_DIB_COLOURS)
+        return LIB_STATUS_UNSUPPORTED;
+    if (!softpc_standalone_dib_take_dirty(&left, &top, &right, &bottom))
+        return LIB_STATUS_OK;
+    surface->bits = app_softpc_compat_dib.bits;
+    surface->width = app_softpc_compat_dib.width;
+    surface->height = app_softpc_compat_dib.height;
+    surface->stride = (surface->width + 3u) & ~3u;
+    app_softpc_compat_copy_palette(surface->palette, APP_SOFTPC_COMPAT_DIB_COLOURS);
+    return LIB_STATUS_OK;
 }
 
 int app_softpc_compat_standalone_text_surface(const void **cells_out,

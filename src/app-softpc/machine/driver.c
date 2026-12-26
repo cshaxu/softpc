@@ -6,10 +6,9 @@
 #include "machine/snapshot.h"
 #include "compat/ccpu/lifecycle_interface.h"
 #include "compat/audio_interface.h"
+#include "compat/surface_interface.h"
 #include "compat/platform_interface.h"
 #include "lib/types/atomic_interface.h"
-
-#include <windows.h>
 
 _Static_assert(KVM_TYPES_WINDOW_FONT_GLYPHS == 256u && KVM_TYPES_WINDOW_FONT_HEIGHT == 32u,
     "Window glyph slots must match the machine presentation contract");
@@ -244,55 +243,19 @@ static void app_softpc_machine_vm_driver_deliver_input(void *opaque,
             (event->data.mouse.buttons & LIB_MOUSE_BUTTON_RIGHT) != 0u);
 }
 
-static void app_softpc_machine_copy_palette(lib_u32 *palette, const BITMAPINFO *dib, lib_size count)
+static lib_status app_softpc_machine_vm_driver_copy_graphics(kvm_types_window_frame_storage *frame,
+    lib_bool *produced)
 {
-    for (lib_size i = 0; i < count; ++i) {
-        const RGBQUAD *colour = &dib->bmiColors[i];
-        palette[i] = ((lib_u32)colour->rgbRed << 16u) |
-            ((lib_u32)colour->rgbGreen << 8u) | colour->rgbBlue;
-    }
-}
-
-static lib_status app_softpc_machine_vm_driver_copy_graphics(app_softpc_machine_vm_driver *driver,
-    kvm_types_window_frame_storage *frame, lib_bool *produced)
-{
-    kvm_types_window_graphics_frame *image;
-    const void *bits;
-    const void *info;
-    lib_u32 width;
-    lib_u32 height;
-    lib_u32 row_stride;
-    lib_i32 left;
-    lib_i32 top;
-    lib_i32 right;
-    lib_i32 bottom;
-    const BITMAPINFO *dib;
-    lib_u32 palette[256];
-    lib_u32 row;
-    lib_status status;
-
-    if (!app_softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
-            &height)) return LIB_STATUS_OK;
-    dib = (const BITMAPINFO *)info;
-    if (dib->bmiHeader.biSize != sizeof(BITMAPINFOHEADER) ||
-        dib->bmiHeader.biWidth != (LONG)width ||
-        dib->bmiHeader.biHeight != -(LONG)height || dib->bmiHeader.biPlanes != 1u)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    if (dib->bmiHeader.biBitCount != 8u || dib->bmiHeader.biCompression != BI_RGB ||
-        dib->bmiHeader.biClrUsed != 256u)
-        return LIB_STATUS_UNSUPPORTED;
-    if (!app_softpc_machine_presentation_take_dirty(driver->machine, &left, &top,
-            &right, &bottom)) return LIB_STATUS_OK;
-    row_stride = (width + 3u) & ~3u;
-    status = kvm_base_window_frame_prepare_graphics(frame, width, height, width);
+    app_softpc_compat_indexed_surface surface;
+    lib_status status = app_softpc_compat_take_graphics(&surface);
+    if (status != LIB_STATUS_OK || !surface.bits) return status;
+    status = kvm_base_window_frame_prepare_graphics(frame, surface.width, surface.height, surface.width);
     if (status != LIB_STATUS_OK) return status;
-    image = frame->data.graphics;
-    app_softpc_machine_copy_palette(palette, dib, 256u);
-    for (row = 0u; row < height; ++row) {
-        const lib_u8 *source = (const lib_u8 *)bits + row * row_stride;
-        lib_u32 *destination = image->pixels + row * width;
-        for (lib_u32 column = 0u; column < width; ++column)
-            destination[column] = palette[source[column]];
+    for (lib_u32 row = 0u; row < surface.height; ++row) {
+        const lib_u8 *source = surface.bits + row * surface.stride;
+        lib_u32 *destination = frame->data.graphics->pixels + row * surface.width;
+        for (lib_u32 column = 0u; column < surface.width; ++column)
+            destination[column] = surface.palette[source[column]];
     }
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
@@ -310,8 +273,6 @@ static lib_status app_softpc_machine_vm_driver_copy_text(app_softpc_machine_vm_d
     lib_u32 text_row;
     lib_u32 attribute_select;
     kvm_types_text_frame *target;
-    const void *bits, *info;
-    lib_u32 width, height;
     kvm_types_text_cell attributes[256];
     lib_status status;
 
@@ -341,11 +302,7 @@ static lib_status app_softpc_machine_vm_driver_copy_text(app_softpc_machine_vm_d
             target->cells[destination] = attributes[cells[source + 1u]] | cells[source];
         }
     }
-    if (app_softpc_machine_presentation_dib(driver->machine, &bits, &info, &width,
-            &height))
-        app_softpc_machine_copy_palette(target->text_palette, info, 16u);
-    else
-        lib_memory_set(target->text_palette, 0, sizeof(target->text_palette));
+    app_softpc_compat_copy_palette(target->text_palette, 16u);
     app_softpc_compat_platform_presentation_text_style(target);
 
     lib_memory_copy(target->font->characters.primary, app_softpc_machine_vm_driver_pc_glyphs, sizeof(app_softpc_machine_vm_driver_pc_glyphs));
@@ -364,7 +321,7 @@ static lib_status app_softpc_machine_vm_driver_copy_frame(void *opaque, kvm_type
        rather than publishing an 80x25 text fallback as a false graphics
        result; that fallback would create a wrongly sized black Window. */
     if (app_softpc_machine_presentation_is_graphics(driver->machine))
-        return app_softpc_machine_vm_driver_copy_graphics(driver, frame, produced);
+        return app_softpc_machine_vm_driver_copy_graphics(frame, produced);
     return app_softpc_machine_vm_driver_copy_text(driver, frame, produced);
 }
 

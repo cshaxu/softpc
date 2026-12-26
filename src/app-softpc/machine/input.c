@@ -1,11 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "input.h"
-#include <windows.h>
+#include "compat/platform_interface.h"
 
-#include "../softpc.new/host/inc/nt_uis.h"
-
-/* Only Pause needs a virtual key to distinguish it from Num Lock.
- * All other admitted keys use the original scan and E0 tables. */
 static int app_softpc_machine_vm_keyboard_known_key(lib_key key)
 {
     static const lib_key ranges[][2] = {
@@ -22,18 +18,10 @@ static int app_softpc_machine_vm_keyboard_known_key(lib_key key)
 int app_softpc_machine_vm_keyboard_inject_machine_event(app_softpc_machine *machine,
     const kvm_types_input_event *event)
 {
-    KEY_EVENT_RECORD copy;
-    BYTE key_number;
-
     if (machine == NULL || event == NULL ||
         event->type != KVM_TYPES_EVENT_KEY || !app_softpc_machine_vm_keyboard_known_key(event->data.key.key)) return 0;
-    ZeroMemory(&copy, sizeof(copy));
-    copy.bKeyDown = event->data.key.pressed != 0;
-    if (event->data.key.key == LIB_KEY_PAUSE) copy.wVirtualKeyCode = VK_PAUSE;
-    copy.wVirtualScanCode = (WORD)(event->data.key.scan_code & 0xffu);
-    if ((event->data.key.flags & LIB_KEY_FLAG_EXTENDED) != 0u)
-        copy.dwControlKeyState |= ENHANCED_KEY;
-    key_number = KeyMsgToKeyCode(&copy);
-    return app_softpc_machine_key_number(machine, key_number,
-        (lib_u8)!copy.bKeyDown) == APP_SOFTPC_MACHINE_OK;
+    const lib_key_event *key = &event->data.key;
+    lib_u8 number = app_softpc_compat_platform_keyboard_number((lib_u8)key->scan_code,
+        (key->flags & LIB_KEY_FLAG_EXTENDED) != 0u, key->key == LIB_KEY_PAUSE);
+    return app_softpc_machine_key_number(machine, number, !key->pressed) == APP_SOFTPC_MACHINE_OK;
 }

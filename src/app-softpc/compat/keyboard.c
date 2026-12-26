@@ -56,10 +56,18 @@ int app_softpc_compat_platform_keyboard_key(int key, int released)
     return 1;
 }
 
-int app_softpc_compat_platform_keyboard_scancode(IU8 scan_code)
+lib_u8 app_softpc_compat_platform_keyboard_number(lib_u8 scan_code, lib_bool extended, lib_bool pause)
 {
     KEY_EVENT_RECORD event = { 0 };
-    event.wVirtualScanCode = scan_code & 0x7fu;
-    return app_softpc_compat_platform_keyboard_key(KeyMsgToKeyCode(&event),
-        (scan_code & 0x80u) != 0u);
+    event.wVirtualScanCode = scan_code;
+    if (extended) event.dwControlKeyState = ENHANCED_KEY;
+    /* Pause and Num Lock share scan 45h. Only Pause needs a virtual key. */
+    if (pause) event.wVirtualKeyCode = VK_PAUSE;
+    return KeyMsgToKeyCode(&event);
+}
+
+int app_softpc_compat_platform_keyboard_scancode(IU8 scan_code)
+{
+    lib_u8 number = app_softpc_compat_platform_keyboard_number(scan_code & 0x7fu, LIB_FALSE, LIB_FALSE);
+    return app_softpc_compat_platform_keyboard_key(number, (scan_code & 0x80u) != 0u);
 }
