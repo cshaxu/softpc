@@ -148,7 +148,12 @@ lib_status kvm_session_handle_hotkey(kvm_session *presentation,
 void emulator_session_presentation_set_run_generation(emulator_session_presentation *presentation, lib_u32 generation)
 { (void)presentation; lib_test_assert(generation == 1); }
 lib_status emulator_session_presentation_apply_action(emulator_session_presentation *presentation, kvm_session_surface_action a, emulator_session_machine_state s)
-{ (void)presentation; (void)a; (void)s; return LIB_STATUS_OK; }
+{
+    (void)s;
+    if (a != KVM_SESSION_SURFACE_DESTROY_WINDOW) return LIB_STATUS_OK;
+    emulator_session_presentation_event completion = { .kind = EMULATOR_SESSION_PRESENTATION_EVENT_COMPONENT_COMPLETED };
+    return emulator_session_enqueue_presentation_event(presentation, &completion) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
+}
 lib_status emulator_session_presentation_set_state(emulator_session_presentation *presentation, emulator_session_machine_state s)
 { (void)presentation; (void)s; return LIB_STATUS_OK; }
 lib_bool kvm_session_take_viewport(kvm_session *presentation, lib_u64 source_identity,
@@ -565,6 +570,14 @@ int main(void)
     emulator_session_complete_runtime(&s, EMULATOR_SESSION_MACHINE_PAUSED, &result);
     lib_test_assert(s.pending_request == EMULATOR_SESSION_REQUEST_NONE);
     emulator_session_test_check_window_close(&s);
+    /* Failed synchronous completion must report the earlier KVM fault. */
+    emulator_session_state_note_runtime(&s.state, EMULATOR_SESSION_MACHINE_STOPPED);
+    lib_test_assert(!s.queue.count);
+    s.queue.capacity = 0u;
+    lib_test_assert(!emulator_session_queue_push_kvm_for_run(&s.queue, &(kvm_types_input_event){0}, 1u));
+    emulator_session_test_collect = LIB_TRUE;
+    lib_test_assert(!emulator_session_drive(&s));
+    lib_test_assert(lib_text_find_substring(emulator_session_test_output, "KVM input delivery failed.") != LIB_NULL);
     emulator_session_queue_dispose(&s.queue);
     return 0;
 }

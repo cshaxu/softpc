@@ -1,5 +1,58 @@
 # Shared component quality review
 
+## P28 Size-reducing repairs
+
+Review the remaining P19/P23 borrowing, P20 synchronous diagnostic and
+wake failures and Linux writer concern against 0e9f7a30. Accept only a
+smaller production solution retaining valid behavior and coverage.
+Count the full changed path, including callers. Keep Win3.1 timing as
+an independent investigation without a confirmed production cause.
+
+### P28 Results and eight checks
+
+Compare 0e9f7a30 with the candidate. Search for queue_push, apply_action,
+emit_component, emit_broker and queue_take in src and test. Only the
+serialized drive applies an action. A failed action could return before
+the next take and lose the terminal diagnostic. On that failure only,
+read the highest priority pending kind under lock, release the lock,
+then attempt the existing diagnostic once. Never consume another event.
+A failed monitor still returns failure. The permanent test with a failed
+Window completion and an earlier KVM fault failed before and passed after.
+Isolated tests crossed component and Broker completion with control only,
+KVM priority and an unwritable monitor. Both action failures without a
+queue fault stayed silent. All eight checks passed.
+
+1. Performance. No new synchronization on successful actions or per-frame
+   reads. The failure-only snapshot adds one lock pair. No speed claim.
+2. Complexity. P21 lexical measure on changed C files. Production 64 to
+   60 functions, CC 336 to 331, peak 22. Tests 40 functions, CC 137 to
+   139, peak 28. No new saved state.
+3. Boundaries. Presentation emits successful actions once. Session maps
+   notifications to queue records and owns messages. The private FIFO
+   retains priority and never calls the monitor under its lock.
+4. Size. Four production C/H paths +60/-85. Two tests +24/-7. Combined
+   net -8 by git diff --numstat excluding hashes, documents and EXE.
+5. Dependencies. No public API, ABI, platform, mirror or peer changes.
+   Direct queue insertion stays in the Session owner.
+6. Tests. Reconciler retains cutover, retirement and fault payload checks.
+   Monitor exercises failure before the next take. A fresh ten-directory
+   import configured and four Emulator corpus, boundary and manifest
+   tests passed. The separate P27 desktop qualification is historical.
+7. Efficiency. Reuse Lib and KVM. Full from Emulator 158/158 (123 unit,
+   15 integration and 20 checks) in 49.03 s before Git,
+   including both CPUs, two desktop and two native audio. Verified both
+   releases Dec 26 2026 13:40:38, SHA-256 15e26433203d05c7e3cde036016f336a876fdd7b8bf67c750342b617fcc76851.
+   INIs and guest image unchanged.
+8. Consistency. Both synchronous paths have one status check and one
+   completion sink. The same priority selection serves take and diagnosis.
+
+Keep the other dispositions. P23 has no smaller safe returning solution.
+P19 broad termination would exit even after a real join and requires
+separate authorization. P9 double signal failure has no proven second
+wake source. Win32 uses SetEvent on the owned handle. Removing the
+existing second signal loses recovery after one failure. No polling or
+third attempt. Keep Linux lease verification for native qualification.
+
 ## P22 through P27 review
 
 ### P22 Independent review
