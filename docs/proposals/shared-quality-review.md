@@ -1,0 +1,342 @@
+# Shared component quality review
+
+## Decision
+
+Keep the five package boundaries. Do not certify the shared sources and
+tests as fully conforming. The most consequential finding is a synchronous
+Machine call that can remain pending while the executor continues running.
+The next two concern lost Console progress and input carried across thaw.
+They survive the current passing test suite. No shared change is part of
+this review. The production baseline and the two installed products remain
+at S27.
+
+## Coverage ledger
+
+The universe is the tracked trees at c00a30a7 under the current
+[architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md)
+and [quality](../rules/EXECUTION.md#numeric-task-closure) rules.
+Each file belongs to its package, source or test tree and role. This
+includes implementation, interfaces, platforms, fixtures, build files,
+documentation, manifests and validators. Application and repository tools
+are outside the totals. Their bindings inform the analysis.
+
+| Owner | Source files | Test files | Responsibility traced |
+| --- | ---: | ---: | --- |
+| Lib | 120 | 95 | Types, Base, INI, Storage, Audio, Console and Broker, Window and platform bindings |
+| KVM | 55 | 44 | Types, Base, both leaves, Session and native observation fixtures |
+| Emulator | 33 | 27 | Machine, Control, Session, Product and Snapshot |
+| x86-debug | 18 | 10 | Assembler, debugger, adapters and instruction data |
+| IBMPC Product | 19 | 8 | Command, Hotkey, Entry and optional Floppy |
+
+Three independent reviews covered the Class A pairs. The coordinator
+reviewed Class B, checked findings against consumers and ran the isolated
+tests. All 429 paths matched the isolated copy byte for byte. The ten
+manifests covered exactly the other 419 files and every SHA-256 matched.
+All ten rows in the size table below were reconciled with the build and
+test inventory. The findings identify exceptions and receiving owners.
+Keep the remaining groups within the observed coverage. Static checks
+and a passing build do not prove every branch or schedule correct.
+
+## Reproduction and scope
+
+A disposable project in build/s28-review contained only the ten directories
+and a CMake driver enabling tests and adding the five source directories
+in table order, then the five test directories. Windows x86 Release,
+CMake and CTest 4.4.1, MinGW GCC 16.1.0, Ninja and ccache.
+Configuration took 7.96 s. The 313-step build finished at 55.60 s from
+start, about 47.64 s after configuration. Unit selection at eight slots
+took 33.71 s. The remaining native selection ran serially in 41.73 s.
+
+| Owner | Unit including checks | Desktop | Native audio |
+| --- | ---: | ---: | ---: |
+| Lib | 57 | 0 | 1 |
+| KVM | 34 | 4 | 0 |
+| Emulator | 25 | 0 | 0 |
+| x86-debug | 13 | 0 | 0 |
+| IBMPC Product | 11 | 0 | 0 |
+
+The two JUnit files matched all 145 unique CTest names exactly once,
+zero failures, skips or disabled cases. The native cases were MIDI output,
+Window retirement, modal handling, Broker display and standalone frontend.
+The last took 33.52 s and includes its own consumer build. These are
+standalone package results. No full SoftPC qualification, guest benchmark,
+native Linux run, publication or other repository was required or used.
+Separate probes below used copies of test drivers or generated consumers
+with the same source revision. They are outside the 145.
+
+## Observed contract failures
+
+### 1. Machine accepts work after leaving pause
+
+In [machine.c](../../src/emulator/machine/machine.c) lines 615–626,
+resume clears pause_requested before the worker publishes RUNNING.
+Registration at 222–239 still sees PAUSED. Media at 663–683 and a
+fresh debug lease and execution at 740–782 can therefore pass. The
+paused loop at 279–302 then skips both requests. The running callbacks
+at 315–382 do not consume these requests. The caller waits without a
+deadline at 133–145.
+
+The probe used a real worker, event objects and one control caller with
+a synthetic driver under the machine_wait_smoke build settings. A barrier
+in the PAUSED notification held the worker until the command was
+registered. No sleep or artificial state write was needed. For each
+request the control issued it before resume in the positive case and
+immediately after successful resume in the other. The latter acquired a
+fresh lease for debug. The worker continued through 1,024 further
+executor callbacks before the driver deliberately unwound.
+
+| Request | Before resume, driver calls / pending / completion | After resume, same counts |
+| --- | --- | --- |
+| Removable media | 1 / 0 / 1 | 0 / 1 / 0 |
+| Debug | 1 / 0 / 1 | 0 / 1 / 0 |
+
+Only terminal cleanup released the latter waits, both with failure.
+This proves a public Machine scheduling defect. It does not establish
+that an interactive user has already hung a guest. Floppy consults the
+supplied state before calling Machine. Session suppresses a new prompt
+during a transition, but checking a returned lifecycle request cannot
+undo a synchronous call already made by a provider.
+
+Make the end of paused admission and registration agree under the
+existing control contract. Reject paused-only work once departure starts.
+Guard new debug leases and recheck at submission. Preserve STOPPED media,
+legal live snapshots, lease invalidation and terminal cleanup. Extend
+machine_wait_smoke with both orderings, pause again, stop and reset.
+Avoid a timeout, new worker or product-specific workaround.
+
+### 2. Cooked cancellation can report an undelivered line
+
+In [reader.c](../../src/lib/console/win32/reader.c) lines 80–85,
+a failed read checks stop_event and can clear cooked_line_pending.
+The second check at 42–49 can suppress failure delivery. Cancellation
+at 196–211 interprets a cleared pending bit as completion. Session
+[lines 80–84 and 103–109](../../src/emulator/session/session.c)
+can consequently keep pending_line and skip a fresh request.
+
+A copy of console_reader_failure_smoke forced the failed read. The wait
+substitute set the real event just after the first observation. A signalled
+handle stood in for the finished reader and the host flush was stubbed.
+No interactive read failure was induced.
+
+| Stop observation | Cancellation result | Completed | Failure notifications |
+| --- | --- | --- | ---: |
+| Absent | I/O error | false in probe | 1 |
+| Already set | OK | false | 0 |
+| Between checks | OK | true | 0 |
+
+No line was submitted in any case. Make one cancellation versus failure
+decision. Only a committed line may count as delivered. Preserve the
+already-delivered race and input isolation. Add these schedules at the
+Win32 reader and verify rearming separately through Session.
+
+### 3. Window decoder crosses the thaw boundary
+
+[Window worker](../../src/kvm/window/worker.c) lines 9–34 and 117–129
+filter ordinary deliveries while frozen. The normalizer still sees raw
+records. [Base input](../../src/lib/base/input.c) retains a high surrogate
+until the low unit arrives. Freeze clears prior input, thaw preserves
+a partial character received while frozen.
+
+An isolated extension of kvm_input_admission_smoke supplied D83D and
+DE00 through the existing native keyboard fixture, repeat count two.
+It changed freeze using the existing Window controls.
+
+| Sequence | Events at the input sink |
+| --- | --- |
+| Both live | One KEY, U+1F600, repeat 2 |
+| Both frozen | None |
+| Live high, freeze and thaw, live low | None |
+| Frozen high, thaw, live low | One KEY, U+1F600, repeat 2 |
+
+Clear incomplete text decoding on the actual thaw edge. Retain hotkeys
+while frozen and check held modifiers and replay independently. This
+observes the shared sink, without assuming a PC guest accepts that scalar.
+
+### 4. Other bounded observations
+
+* **Lib Base.** The final addition in [clock.c](../../src/lib/base/clock.c)
+  lines 11–15 can wrap after the whole seconds product passed its guard.
+  A copy of the Win32 clock fixture used frequency 3 and counter values
+  55340232221128653 through 55340232221128655.
+  Results were OK with 18446744073709551000, 18446744073709551333 and 50.
+  The last mathematical value is 18446744073709551666. This is a synthetic
+  arithmetic limit, with no realistic host uptime observed. Cover the
+  carry in Base, leaving native query faults in each platform.
+* **KVM Window.** In kvm_frame_damage_mouse_smoke a 3 by 2 text frame
+  had stride 4. With only cursor changes, same_text_image returned true.
+  Flipping padding cell 3 alone or the Console character map entry
+  primary[0] alone returned false. Restoring them returned true.
+  [render.c](../../src/kvm/window/render.c) lines 54–62 compares full
+  strides and the entire font. This loses a reuse opportunity. It did
+  not prove bad pixels or a measurable slowdown. Compare actual producers
+  and both packed and padded frame costs before changing the fast path.
+
+## Fault contracts requiring targeted proof
+
+The following are source-level findings. The normal path passed.
+They must not be counted as reproduced hangs or product regressions.
+
+| Owner and source | Why it matters | Required decision or experiment |
+| --- | --- | --- |
+| Emulator Machine and Snapshot | machine_interface.h 117–124 requires retaining stream contexts until completion or shutdown. machine.c 133–145 may return if both wait and join fail. snapshot.c 28–45 immediately closes the reader or writer and ends the stack output lifetime. | Inject both failures, including a driver still borrowing the stream. Establish quiescence before release, including Product cleanup failure in composition.c 64–66 and 144–151 and borrowed Entry presentation data. Do not infer a live worker from every I/O error. |
+| Lib PCM | stream.c 117–129, 205–215 and 465–487 releases the lock around platform clear or pause. Failed waiting after issue may leave an old completion for the next clear. DSP clear failure at nt_sbdsp.c 429–431 can reach close and a second clear through sb_pcm.c 27–42. | Hold the first platform clear, fault the caller wait and issue the second. Verify the stream cannot return to idle on the old acknowledgement. Gain alone completes under the lock. |
+| Lib MIDI | midi/output.c 83–105 and 126–132 can latch a short-message error with SysEx in flight. Win32 reset during destroy may wait for end-of-exclusive. Compat sb_midi.c 85–96 and 150–164 serializes cancellation and disposal. | Hold completion, fail the realtime send and verify cancellation remains reachable. Keep device recovery in Lib and transfer ownership in Compat. |
+| KVM Base and Lib Window | base/component.c 151–165 closes before waking. lib/window/win32/component.c 117–128, 145 and 449–450 permits a previous notification to process close before the last native wake. Joining protects memory but may be too late to protect the window handle. | Put a barrier between close and notify, distinguish a retired window from a real lost wake. Keep fault propagation for a live worker. Check early creation failure with a nonempty output slot before promising normalized failure output. |
+| KVM registry | base/hotkey.c 9–21 and 162–179 assumes a valid count. Emulator Session 264–269 and 283–286 checks capacity only in its no-handler path. IBMPC Product builds a bounded registry. | Clarify the invariant at the KVM construction boundary. Test maximum, excessive count and duplicate precedence with both callback configurations. Avoid per-event checks. No malformed SoftPC producer was identified. |
+| Emulator Session | event_queue.c 12–21, 37–77 and 176–201 reports latched faults after draining an otherwise open FIFO. | Prove progress under continuous arrivals and repeated wake failure before changing ordering. Preserve the priority of existing faults and events preceding them. |
+| Lib Storage | linux/file.c 15–33 locks readers and media, but writers open in append or truncate mode without obtaining the corresponding lease. | Validate interactions with direct and overlay leases on Linux before changing its implementation. In particular, an exclusive writer check after truncation would be too late. |
+
+## Verification boundaries
+
+### Actual graph and isolated controls
+
+The existing main x86 Release database (572 commands) and the isolated
+one (185) each compile 69 distinct shared production C files exactly once.
+The configured targets agree with their package and provider directories.
+Types are header-only where intended. There is no current duplicate
+production compilation in either graph. These counts exclude test
+translation units including their own white-box implementations.
+
+| Separate probe | Observed | Owner action |
+| --- | --- | --- |
+| Add storage/mode.c to lib-ini and window/motion.c to kvm-base from a parent project. Keep both original targets. | The actual four archives built. Both lib-verify and kvm-verify passed. Each file appeared in two targets in the probe database. | Compare resolved production sources to their target owner after configuration. Include later target_sources additions and object inputs. Keep the existing header and link checks. |
+| Configure a Types test against lib-types. Add lib-storage directly, a Storage test body directly, or the Storage archive via a target-file link option in separate runs. | The baseline passed. lib_test_check_unit_links rejected the direct target edge. Adding storage/nested.c as another root source and using the archive option both configured successfully. This checks the named validator, without claiming every outer gate accepts them. | test/lib/support/verify_links.cmake 76–128 treats direct bodies as co-owners. Compare each body against the declared owner, distinguish authorized fixtures and inspect resolved project link inputs including options. |
+| Call the real Emulator test verifier with an otherwise identical Session assertion of the KVM hotkey result. | A direct call on the left of equality was rejected with the intended diagnostic. Swapping operands or parenthesizing the call passed. A similar name with a suffix also passed, as desired. | In test/emulator/verify_test_boundaries.cmake, check the exact callee inside balanced assertion tokens. Permit real setup and unrelated names. Add all four controls. |
+
+These are focused tests of rule coverage. The production probes kept
+the ten packages intact and used external CMake composition. The shared
+configuration cannot police every downstream parent. The owning repository
+can check its final graph. Compare the actual source list as well as
+target_link_libraries in src/lib/verify_graph.cmake. Check the whole KVM
+Window provider for duplicate timer dispatch, including layout files.
+Also cross-check SHARED_TEST_KIND against actual CTest labels when a
+target backs the case. Keep script-only tests legal. Limit the negative
+probe cleanup in test/emulator/verify_negative.cmake to its own created
+child rather than resetting an arbitrary supplied root. The last three
+are preventive checks, without an observed wrong registration or deletion.
+The obsolete Lib keyboard fixture permission is already in the review ledger.
+
+### Test responsibilities
+
+The receiving suites below should absorb assertions, fixtures and
+registrations together. Preserve existing independent failures. Reusing a
+fixture does not transfer ownership of the expected result.
+
+| Current location | Keep there | Move or strengthen |
+| --- | --- | --- |
+| test/lib/base and its two platform clock suites | Native query status and platform conversion | Test common milliseconds rounding and bounds at Base. |
+| test/lib/console-broker/display.c 93–207, called from test/kvm/integration/console_broker_display_smoke.c 30 | Cross-owner visible display, input and restoration in KVM integration | Register the independent Broker fault, rollback and six extent checks with Lib. Today the KVM setup runs them and Lib selection alone cannot. |
+| test/lib/window/win32/capture.c 141, 498–521, 545–551 and test/kvm/window/kvm_window_capture_contract_smoke.c 1012–1033 | Native timer observations, title conversion, DC and handle cleanup with Lib. KVM observes capture policy and visible outcomes. | Move the exact 250 ms blink expectation to KVM and the native resource counts and standalone Win32 cases to Lib-owned execution. |
+| test/kvm/console/kvm_console_retirement_barrier_smoke.c 287–320 and kvm_shutdown_failure_smoke.c 23–70 | Console retirement and abnormal shutdown | Return pure Base assertions to Base. Control whether the worker is alive or already retired before injecting cancellation failure. Existing wake can change the schedule. |
+| test/kvm/window/kvm_frame_damage_mouse_smoke.c 32–57 and 122–135 | Motion, rendering, damage and cursor reuse | Distinguish fixture rejection from a Window rejection and pair frame takes with finishes. Test invalid frame contracts at the rejecting provider. |
+| test/emulator/product/machine_smoke.c 71–128 and 237 | Product wiring, frame publication and actual lifecycle integration | Return the raw 256-entry Machine FIFO, wake counts and independent KVM argument checks to the respective provider suites. |
+| test/ibmpc-product/command_smoke.c 28–69 and 117 onward | Entry composition, extended registrations and routing | The driver includes Entry and exercises both providers. Identify the assembly cases as Entry. Keep Command-only assertions with the Command consumer and matcher mechanics with KVM. The extra links reflect today's combined test duties. |
+
+### Package contracts and symmetry
+
+* **Lib.** Keep Types as the scalar and platform vocabulary provider.
+  INI has no product policy. No demonstrated need for a new layer in
+  either. Keep Base task destruction and reap results distinct where
+  ownership differs. Align src/lib/README.md 112 and 172 with
+  base/process_interface.h 10 (use directory output only on success)
+  and console/console_interface.h (same-row surrogate pairs).
+* **KVM.** Classes, instance identities, independent display preference
+  and initial fullscreen layout remain owned by the existing layers.
+  Align worker_interface.h 46 with mailbox_interface.h for out_control.
+  In base/frame_exchange.h 9–11 group both outputs last and identify
+  them as outputs. Review render dimensions and motion deltas for the
+  same convention. The Base README still attributes native decoding to
+  KVM. The Window README 114–118 omits automatic capture on fullscreen
+  thaw. Native input belongs to Lib Window.
+* **Emulator.** Keep Control for cooked interaction, Machine for the
+  executor, Session for coordination and Product for composition.
+  [UI design](../design/UI.md) lines 323–324 prescribe restoring display
+  before resume. Session dispatches first and reconciles on the running
+  observation. Verify the intended ordering before any behavior change.
+  Lines 438–442 exclude native key metadata even though
+  lib/types/input_interface.h 121–136 preserves it. Document the actual
+  record contract and keep normalized consumption separate.
+* **x86-debug.** Retain xasm32, linear access and the Product interpreter.
+  Assembly validation handles record length, encoding output capacity and
+  embedded NUL. Linear execution relies on the documented cleared response,
+  preserves bus order and stops at a fault. Keep the dispatcher's single
+  initialization. No second clearing pass is justified. The seven C test
+  drivers and six other unit checks passed. No new behavior defect was
+  demonstrated in this pair.
+* **IBMPC Product.** The Ninja links of Hotkey and Floppy include neither
+  Command nor debugger. Debug Result consumes Command and Debug. Entry
+  composes Command and Hotkey. Keep these boundaries. On failed hotkey
+  configuration the context can contain a prefix of registrations. Entry
+  checks status before use. Document consumption only on success and avoid
+  a duplicate registry for rollback. command_extensions_interface.h 15, 22
+  and hotkey_policy_interface.h 16, 37 use bare out where hotkey_interface.h
+  uses out_result. Synchronize definitions, fixtures and consumers.
+* **Naming.** Keep historical production naming exceptions limited to
+  src/lib/types and src/x86-debug. No general test or target exception
+  follows. Existing checkers cover owner prefixes more effectively than
+  roles. src/lib/verify_vocabulary.cmake 105–140 mainly recognizes already
+  named outputs. Use positive and negative examples for unambiguous roles
+  and keep in/out buffers and external callbacks distinct.
+
+## Eight quality checks and disposition
+
+| Tree | C/H files | Physical lines | Functions | CC | Peak | Case labels |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| src/lib | 98 | 7,825 | 376 | 1,610 | 27 | 42 |
+| src/kvm | 44 | 3,871 | 217 | 970 | 21 | 19 |
+| src/emulator | 22 | 3,589 | 165 | 838 | 29 | 26 |
+| src/x86-debug | 12 | 16,774 | 811 | 3,725 | 263 | 1,096 |
+| src/ibmpc-product | 13 | 662 | 26 | 95 | 11 | 0 |
+| test/lib | 74 | 7,997 | 503 | 1,645 | 27 | 6 |
+| test/kvm | 34 | 6,540 | 245 | 1,288 | 35 | 0 |
+| test/emulator | 21 | 5,073 | 273 | 1,066 | 33 | 16 |
+| test/x86-debug | 7 | 1,359 | 44 | 376 | 71 | 7 |
+| test/ibmpc-product | 5 | 705 | 33 | 246 | 24 | 0 |
+
+The source-text estimate counts conventional function bodies across
+tracked C and headers, including platform alternatives. Skip comments,
+literals and directives. Count one per function plus if, for, while, case,
+conditional operator, logical AND and logical OR. This lexical measure
+can miss macro-generated definitions. It is independent of compiled paths.
+
+1. **Performance.** The text reuse probe above shows redundant invalidation.
+   No user-speed claim or performance change. No workload A/B is warranted
+   on identical production code.
+2. **Complexity.** Production totals 7,238 across 1,595 recognized
+   functions. Tests total 4,621 across 1,098. In aasm32.c gettoken has
+   254 case labels out of 263. Prioritize actual branching in parsearg_mem
+   (227 including 51 cases) over rewriting instruction tables. The other
+   production peaks include Machine worker 29 and the native Window
+   procedure 27 with 15 cases. The largest test body is linear_smoke
+   at 71. Keep independent bus error expectations.
+3. **Components and files.** Retain all five pairs. Repair behavior at the
+   owning boundary. No new public package, adapter or runtime state proposed.
+4. **Simplicity.** 32,721 production and 21,674 test C/H lines. Zero delta.
+   Prefer one decision for cancellation and one admission predicate for
+   paused work. No blanket removal of error or ownership checks.
+5. **Dependencies.** Current shared production compilation is unique.
+   Strengthen final graph checks and the three isolated verifier controls.
+6. **Source and test correspondence.** Keep the existing standalone coverage,
+   reassign the specific assertions above and add the missing boundary cases.
+7. **Efficiency.** Independent reviews ran in parallel. One isolated build fed
+   the disjoint unit and native sets. The separate owner probe compiled only
+   the relevant providers. No application rebuild or release was needed.
+8. **Consistency.** Align public parameter roles, platform observations and
+   stale design text. Do not impose identical execution on different hosts.
+
+## Suggested sequence for a separately approved change
+
+1. Fix Machine admission with deterministic controls. Prove borrowed lifetimes
+   under failed synchronization before deciding the shutdown contract.
+2. Correct Console completion and Window thaw with the reported controls.
+   Check other sources of incomplete input and preserve hotkey delivery.
+3. Reproduce remaining native retirement, audio and queue schedules before
+   changing them. Handle the bounded clock issue and registry contract at
+   their providers. Keep unsupported Linux verification explicitly separate.
+4. Reconcile test ownership, actual source membership, links and assertion
+   gates with negative controls. Update role naming and documentation.
+   Measure the Window reuse tradeoff before considering an optimization.
+
+This completes the review ledger for the ten directories. All findings
+remain proposals pending owner disposition. The separate S27 guest echo
+investigation remains in the [review ledger](../states/TODO.md).

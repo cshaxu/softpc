@@ -1,4 +1,15 @@
-# Test correspondence
+# M9 T107 S27 Test correspondence
+
+Owner accepted P1 (4fe36087) and P2 (c00a30a7) and closed S27.
+The coordinator checked the approved tree, matching main revision, test
+inventory, cleanup and preserved source baseline. Against 2d158ab4,
+git diff --shortstat shows zero source changes, test +1486/-1179 and
+root CMake and tools +274/-54. The two follow-ups remain in the
+[review ledger](../states/TODO.md). T107 stays open.
+
+Original requests
+
+> 我们最新的test的引用和测试内容范畴和src要严格对应。批准 请你执行。批准S27追加P提交，按照从内层到外层的顺序，把剩余五组测试归属问题全部治理干净。公共十组件仅限本次测试整改解冻，生产代码保持冻结。采用多agent并行执行，严格落实八项质量规范，补齐programmatic门禁，不降低有效测试覆盖，自行设定目标持续执行到全部完成，老规矩大五件套。
 
 Baseline 2d158ab4 contains 269 tracked test files. Cover the whole test
 tree by owner and role, including support, validators and build inputs.
