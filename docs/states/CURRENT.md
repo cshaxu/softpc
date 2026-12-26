@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S29 P1 through P6 delivered for owner acceptance. Shared components refrozen. T107 remains open.
+M9 T107 S29 P1 through P7 delivered for owner acceptance. Shared components refrozen. T107 remains open.
 
 Owner accepted and closed [S28](../history/M9-T107-S28-shared-quality-review.md) at d330d905.
 
@@ -52,18 +52,18 @@ M9 T107 S29 P6 Windows x86 SPC386 and SPC486. Full from Lib 253/253 in 109.21 s 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S28 and admitted S29 research. After P1 the owner approved P2 through P6 for Session condition waiting only. |
-| Objective | Remove redundant queue wake state after isolated correctness and timing evidence. Keep FIFO and diagnostics. |
-| Non-goals | No Machine change, guest policy, peer, mirror, unrelated operating system port or polling. |
-| Reference Baseline | 445ff07f on main, product unchanged since d330d905. |
+| Admission And Approval | Owner accepted S28 and admitted S29 research. After P1 the owner approved P2 through P6 for Session condition waiting only. Owner appended P7 for isolated comparison only. |
+| Objective | Compare the P6 owned condition with embedding one condition per Base mutex. Quantify consumers, size, complexity and performance. |
+| Non-goals | No production, permanent tests, build system, package, peer, Machine or ABI edits. |
+| Reference Baseline | 8f4a6e6c on main. |
 | Candidate Proposal | [Synchronization contracts](../proposals/synchronization-contracts.md) |
-| Files And ABI Surface | Lib Types native vocabulary, Base synchronization and provider tests, Emulator Session queue, caller and tests, manifests, records and released product. |
+| Files And ABI Surface | Read-only Base and Session consumers in three repositories. Disposable overlays only. |
 | Applicable Rules | Task reading set, component and platform ownership, coding, documentation and eight quality checks. |
-| Verification | Isolated x86 comparison, wait and allocation faults, contention and ordering, shared import and full delivery from Lib, both CPU profiles and repository checks. |
-| Expected Markers | Ordered records and failure classes, no lost wake, no mutex growth, lower measured queue cost, no Machine diff. |
-| Asset Needs | Coordinator owns build/s29-root, build/s29-import and delivery runs. Agents own build/s29-base, build/s29-queue and build/s29-bench. Total 6 GiB, 20 minutes per job, 5 minutes idle. Preserve media, INIs and caches. |
+| Verification | Bounded paired timings, provider and queue controls, owner counts, documentation checks. Product regression deferred to implementation approval. |
+| Expected Markers | Identify measured and inferred live instances separately, exercise both providers or substitutes, compare waiting and ordinary locks. |
+| Asset Needs | Coordinator owns build/s29-root. SoftPC investigator owns build/s29-count. Total 6 GiB, 20 minutes per job, 5 minutes idle. Preserve releases, media, INIs and caches. |
 | Reporting Requirements | Alternatives, source and complexity deltas, failure evidence, eight checks and limitations. |
 | Stop Conditions | Stop on failed isolated evidence, mixed ownership, data risk or unbounded waits. |
-| Exit Criteria | Qualify, publish, verify reviewed push and refreeze for owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S28，准入T107 S29，采用多agent并行联合预研这两个生产问题，从第一性原理重新审视同步调用、资源所有权和故障传播契约。严格落实八项质量规范，避免过度防御，先隔离实测，给我完整的方案对比、代码规模及圈复杂度变化，暂不实施。好，批准S29追加P2至P6，只处理Session条件变量这一项，Machine保持现状。采用多agent并行预研，先隔离实测，确认有收益且不影响正确性后再实施。相关公共组件仅限本次整改解冻，严格落实八项质量规范，保持架构统一、代码极简，避免过度防御，不降低有效测试覆盖，老规矩大五件套。 |
-| Similar-Issue Sweep | Check save and load, command cancellation, graphics lifetime, outer teardown, runtime and frame notifications, KVM and control failures. |
+| Exit Criteria | Record alternatives and recommendation, verify and push research only for review. |
+| Original Owner Request | 好，验收通过，收口S28，准入T107 S29，采用多agent并行联合预研这两个生产问题，从第一性原理重新审视同步调用、资源所有权和故障传播契约。严格落实八项质量规范，避免过度防御，先隔离实测，给我完整的方案对比、代码规模及圈复杂度变化，暂不实施。好，批准S29追加P2至P6，只处理Session条件变量这一项，Machine保持现状。采用多agent并行预研，先隔离实测，确认有收益且不影响正确性后再实施。相关公共组件仅限本次整改解冻，严格落实八项质量规范，保持架构统一、代码极简，避免过度防御，不降低有效测试覆盖，老规矩大五件套。好，S29追加P7，采用多agent并行预研，核实三仓实际Mutex数量、内存成本及多条件需求，先隔离实测内嵌方案，对比代码规模、圈复杂度、状态复杂度及性能，给我整改建议，暂不实施。 |
+| Similar-Issue Sweep | Trace Base mutex creation and notification sets, separate native and multi-event users, check initialization rollback and ordinary mutex costs. |

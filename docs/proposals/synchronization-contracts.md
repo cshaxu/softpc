@@ -259,3 +259,94 @@ Win95 received Dec 26 2026 14:39:57, SHA-256
 6a3434696b2417cabf3aa80de92ea7f98274e759a6fcb5fbd30b49a19a81c31f.
 Both stale checks passed and INIs and guest media remained unchanged.
 Machine borrowing remains a separate owner decision.
+
+## P7 mutex ownership comparison
+
+Inventory all production Base mutex construction and condition consumers in the three working trees. Distinguish call sites from instances. Compare the P6 API and per-mutex embedding in isolation. No implementation delivery.
+
+### Consumer census and ownership
+
+Count production calls to lib_base_sync_mutex_create excluding provider
+definitions. Count constructed owners separately, including shared exchange
+locks only once. C and W denote live KVM Console and Window leaves.
+
+| Working tree | Calls by Lib/KVM/Emulator/App | Live Base objects |
+| --- | --- | --- |
+| SoftPC 8f4a6e6c | 5/4/3/2 | 12 + 4C + 2W + one if SB PCM retained |
+| NXVM 461a73f169 and side tree 7f5136f6e0 | 5/4/3/0 | Desktop 9 + 4C + 2W + PCM stream count |
+| NTVDM64 fe9c5acb | 5/4/0/0 | ntcon 2 + 6C + 2W |
+
+SoftPC x86 cached product relinked with GNU wrap counters on create and
+destroy. Intercept Session run before guest execution. Publisher and
+exchange, Machine request and input, Session queue, monitor and Broker
+account for nine. MIDI, speaker and speaker PCM add three. Observed 12
+at entry, 16 after creating Console, 18 with a second real mailbox pair
+standing in for Window, 19 after SB PCM open at 22050 Hz, still 19 after
+idle close, zero after disposal. Both runs exited cleanly. No live desktop
+or guest claim. The two leaves can coexist with console_control disabled.
+
+Peer figures are static projections from local working trees including
+uncommitted changes. NXVM desktop monitor only 9, text 13, Window 11,
+both 15 before audio. RunOS without presentation has four for publisher
+and Machine. Trace emulator/product/composition.c and app-runos/machine/session.c.
+ntcon-exe/frontend_session.c and grid.inc give 2 before leaves, 8 text,
+4 Window and 10 both. Exclude native locks including the service's own
+frontend_changed. Neither peer currently uses the P6 Base condition.
+
+Only SoftPC Session waits on a Base condition. One consumer retests
+records or pending KVM or Control failure under one lock. No current
+Base mutex needs two condition sets. PCM wake, space and control_done
+target different consumers and retain signals. Machine also waits for
+alternatives including cancellation. A single notify could wake the
+wrong consumer there. Keep these events. Linux wait-any's global native
+condition is separate.
+
+### Isolated candidate and eight checks
+
+1. Performance. GCC x86 -O3 -DNDEBUG, QPC, one warm-up pair then 24
+   alternating AB/BA pairs. A is P6. B embeds one native condition per
+   mutex. Same real queue and provider. Mix CAI, paused fact and frame
+   1/1/2. Check kind, generation and payload, both queues drained.
+   Discard 500 initial round trips. Times in ms, median [min, max].
+
+| Work | A | B | B faster |
+| --- | --- | --- | --- |
+| 50k mutex lifetimes | 4.761 [3.842, 6.353] | 4.447 [3.923, 6.611] | 15/24 |
+| 1M lock/unlock | 36.488 [35.762, 39.982] | 36.310 [35.716, 39.302] | 15/24 |
+| 5k queue lifetimes | 7.557 [6.408, 10.183] | 6.924 [6.058, 9.966] | 16/24 |
+| 200k local records | 32.087 [29.829, 37.276] | 31.660 [29.433, 41.669] | 14/24 |
+| 100k two-thread round trips | 235.076 [189.280, 271.722] | 222.540 [173.240, 259.783] | 15/24 |
+
+   Earlier 12 pairs at 10k trips gave 23.365 vs 27.666 ms, B faster
+   4/12. Longer paired percentage changes have median -3.58%, seventh
+   through eighteenth order statistics -8.46% to +8.53%. No reproducible
+   throughput advantage or regression. No guest or native Linux timing.
+2. Complexity. In affected C files count one per function plus if, for,
+   while, case, logical AND/OR and ternary after removing directives,
+   literals and comments. Production functions/CC/peak 60/200/17 to
+   56/192/17. Tests 35/153/25 to 33/146/25. Linux test peak 22 to 25.
+3. Ownership. B removes the queue's separate condition allocation,
+   partial construction stage and release. Same predicate, notifications
+   and failure classes at runtime. Every ordinary POSIX mutex now needs
+   condition initialization, rollback and destruction. Win32 inline
+   initialization cannot fail and requires no extra kernel handle.
+4. Size. Five production C/H files +24/-64, Lib -37 and Session -3.
+   Three tests +30/-54. Lib growth relative to P1 falls from 70 to 33.
+   Win32 sizeof probes in bytes, x86 mutex 24 to 28, queue unchanged
+   at 14440 due to padding. x64 mutex 40 to 48, queue 14480 to 14472.
+   Subtract one separate condition per P6 queue. SoftPC x86 net +44,
+   +60 or +72 at 12, 16 or 19 locks. Base alone adds 4/8 per peer
+   lock on x86/x64, up to 80 for ten ntcon locks. Excludes allocator
+   rounding and metadata. POSIX cost depends on pthread ABI.
+5. Dependencies. Same provider boundary. Four independent condition
+   operations become wait and notify on mutex. This binds each lock
+   to one wait set even where no condition is used.
+6. Tests. Three runs per variant of Win32 sync, Linux pthread substitute,
+   queue failure, Session sync and control reconciler passed 30/30.
+   Include empty wakes, ordering, fault injection and POSIX rollback.
+7. Efficiency. Disposable overlays and cached objects only. No peer
+   build, release, formal regression or repeat of P6 delivery.
+8. Symmetry. B has identical caller contracts on both platforms but
+   expands ordinary lock failure paths only on POSIX. Keep A for now.
+   The source reduction is real. It does not justify changing all lock
+   lifetimes to simplify a single waiting queue.
