@@ -2,7 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active. Open task awaiting owner: T107. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
+M9 T107 S24 active for investigation only. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
 
@@ -35,3 +35,24 @@ M9 T107 S23 from 79f42565. Windows x86 SPC386 and SPC486. Global full 246/246 (2
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 - [Td S30](../history/M9-Td-S30-header-inventory.md) accepted and closed.
+
+## M9 T107 S24 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner approved parallel audit and isolated probes only. |
+| Objective | Audit construction and state publication in all ten shared roots, emphasizing Window startup and paired state updates. |
+| Non-goals | No implementation, shared thaw, package changes or peer edits. |
+| Reference Baseline | 0e13c166 on Windows x86, S23. |
+| Candidate Proposal | [Construction and publication](../proposals/construction-publication.md) |
+| Files And ABI Surface | Documentation only. Inspect Lib, KVM, Emulator, x86-debug and IBMPC Product source and tests. |
+| Applicable Rules | Task reading set including UI, construction contracts and eight review areas. |
+| Verification | P2 first show and first frame, P3 bounded queue, P1 and P4–P7 contract traces and documentation checks. No release regression for a research packet. |
+| Expected Markers | Distinguish measured transitions, reachable failures, necessary late bindings and unverified risks. |
+| Asset Needs | Coordinator owns build/t107-s24 with isolated p2, p3, p5 and audit work. 2 GiB, 30 minutes, five minutes idle per probe. No guest media. |
+| Reporting Requirements | Evidence, limits, options, tradeoffs and acceptance tests by owner. |
+| Stop Conditions | Stop any probe affecting user sessions, assets or tracked implementation. |
+| Exit Criteria | Report and recommendations for owner review. Changes require further approval. |
+| Original Owner Request | 好，准入T107 S24，按照你的建议采用多agent并行审计公共十组件的构造契约与状态发布一致性，重点调查P2和P3，先隔离实测，给我完整的审计报告和整改方案，暂不实施。 |
+| Similar-Issue Sweep | Inspect create/open, bind/set, first publication, worker failure, recreation and teardown across shared owners. |
