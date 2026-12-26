@@ -26,6 +26,40 @@ The coordinator inspected the actual queue, Machine and caller paths.
   identified SoftPC consumer. P15 and P21 establish earlier candidates
   only. Requalify the integrated result at P27.
 
+### P23 Borrowed state without immediate exit
+
+Use the P21 x86 compiler and real Machine, Storage, Snapshot, Entry,
+Product, Presentation and Publisher, with the existing Product driver
+fixture and substitutes for Broker and main loop. The first 54 cases
+led to a controlled delayed-release experiment. Repeat 22 schedules
+twice for each of three versions, 132 successful child assertions.
+The final log SHA-256 starts 15b8ea89876f2391.
+
+Cross save and load with success, failed wait and live worker, actual
+join followed by a reported error, command admission signal failure
+and failed wait with successful join. Cross graphics and text with
+success, cancellation without join, a late join error and failed
+cancellation. Repeat each workload with the worker held for 150 ms
+after an unsuccessful join. Intercept expired accesses before use.
+
+* Baseline per 44 cases: eight early closes between bytes and six
+  intercepted graphics reads after return. Normal operations and actual
+  joins were safe. A join error alone does not establish liveness.
+* A, mutex over worker activity, +15 lines, CC +3. No late accesses,
+  but all eight delayed cases required manual release. It puts driver
+  execution under a lock and offers no bound if the driver stays blocked.
+* B, revocable I/O and an owned graphics string, +34/-5, CC +9.
+  The second byte was refused after revocation and the copy remained
+  valid. No delayed return in the eight cases. An I/O already in progress
+  still holds the lock. Both alternatives increase Machine from 25,488 to
+  25,496 bytes and leave failed Product reclamation unresolved.
+
+Keep production unchanged. To allow safe return after losing join proof,
+the caller needs to retain the entire owner graph until a confirmed
+release. A second wait on the same thread handle is not independent
+proof. A non-returning failure at the narrow borrowing boundary remains
+a separate owner decision. No forced exit was added.
+
 ## P16 through P21 scope
 
 Use f2042c61 as the comparison tree. This extension covers the following
@@ -149,8 +183,12 @@ Counts below are per 30 cases, with the same results each repetition.
 | Narrow | 0 | 0 | 10 | 3 | +13/-12 | 269 |
 | Broad | 0 | 0 | 12 | 3 | +6/-7 | 267 |
 
-Save and load each lost the stream on wait plus join failure and
-command signal plus join failure. Graphics outlived Entry on failed
+The original probe labeled two schedules as command signal plus join
+failure. P23 disproved that attribution for the submission signal.
+Machine withdraws the request under its lock. All such controls had
+zero I/O and zero joins. The older injection site is unconfirmed.
+Wait plus failed join after admission reproduced the early close.
+Graphics outlived Entry on failed
 cancellation or failed join. A text control did not read the graphics
 status. Ordinary file errors, wait failures followed by real join,
 post-join handle close and unbinding failures allow normal return.
