@@ -213,6 +213,44 @@ Updated the directory, UTF-16, key record, display, resume and Hotkey
 contracts. The standalone ten-directory Release import passed 148/148
 (142 unit, six integration) in 27.96 s after final naming changes.
 
+### P14 Text reuse decision
+
+Kept current code. Against 2cc3518b the isolated candidate compares
+visible cells for mixed or padded strides and omits Console character
+maps from Window bitmap comparison. Both builds used the real renderer
+and geometry with 80 by 25 cells. Checked packed and padded inputs,
+a small stride-four control, pixels, damage and cursor geometry. Ran
+14 workloads with 10 alternating pairs at each of two flag sets on
+i686 GCC 16.1.0 (560 batch samples, 21.983 and 20.977 s). Production
+flags gave these medians in microseconds, with ranges.
+
+| workload | reps | 2cc3518b us/frame (min..max) | candidate us/frame (min..max) | median change |
+|---|---:|---:|---:|---:|
+| invalid_surface | 64 | 479.3391 (426.6594..539.5297) | 472.2922 (373.4547..572.7469) | -1.47% |
+| padded_full | 64 | 488.7609 (397.2750..546.0375) | 507.1586 (450.3313..522.6328) | 3.76% |
+| packed_full | 64 | 488.7344 (442.8875..520.5609) | 497.9836 (446.0813..805.8625) | 1.89% |
+| packed_bitmap | 64 | 418.8984 (381.0281..437.3094) | 415.4945 (339.2344..442.6906) | -0.81% |
+| padded_cell | 64 | 422.6203 (385.5203..433.9000) | 424.3820 (413.6141..435.6578) | 0.42% |
+| packed_cell | 64 | 431.4414 (356.3313..445.2859) | 426.2672 (343.2625..446.8047) | -1.20% |
+| mixed_stride | 128 | 402.0246 (390.0898..435.2734) | 10.8141 (9.8352..12.3961) | -97.31% |
+| padded_padding | 128 | 414.1340 (381.7680..437.9266) | 10.0832 (8.6492..11.4828) | -97.57% |
+| padded_map | 128 | 418.1633 (397.1305..457.5313) | 9.9113 (8.5836..13.9664) | -97.63% |
+| packed_map | 128 | 422.3145 (401.2977..451.0102) | 10.0676 (9.5914..16.3227) | -97.62% |
+| padded_cursor | 18000 | 10.6574 (8.8412..11.0048) | 10.3803 (8.8672..11.0317) | -2.60% |
+| packed_cursor | 18000 | 9.6450 (8.9202..10.2392) | 8.7279 (8.0515..10.2361) | -9.51% |
+| padded_same | 18000 | 9.8346 (8.8863..10.7604) | 9.5188 (8.0688..12.0402) | -3.21% |
+| packed_same | 18000 | 10.8745 (9.7084..11.3951) | 10.2568 (9.5511..11.5308) | -5.68% |
+
+The test-flag control gave 10.67 to 10.54 for packed reuse, 414.74
+to 404.63 for one changed cell and 533.50 to 525.07 for full repaint.
+The full repaint direction changed between builds. SoftPC publishes
+compact rows with the same static character maps. No production path
+was found for the four large synthetic improvements. Ordinary reuse saved
+less than a microsecond with overlapping ranges. The candidate adds
+14 lines, deletes four and takes render.c from CC 80 to 84. No native
+raster fallback, whole desktop performance or end-to-end speedup is
+inferred from this bitmap experiment.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.
