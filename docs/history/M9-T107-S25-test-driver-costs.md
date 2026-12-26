@@ -1,4 +1,7 @@
-# Test driver costs
+# M9 T107 S25 Test driver costs
+
+Owner accepted and closed S25 at c7660ab1 after qualification of 32aa237c.
+T107 remains open. Production code remained frozen.
 
 Research at b911ccec. Classify configured x86 compilation commands by source
 owner, embedded implementation and active options. Record retain, candidate
