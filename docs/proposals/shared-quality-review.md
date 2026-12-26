@@ -140,6 +140,51 @@ join, including caller data currently on the stack. Keeping only Product
 alive cannot do this. No change to return or exit semantics here. These
 are injected schedules, with no native double failure observed.
 
+### P20 Session fault delivery, isolated only
+
+Compile x86 overlays using the Session queue failure target. Run the old
+Queue and Monitor assertions on every version. Warm up with 17 records,
+then fill 64, fail growth and latch KVM and control failures in both
+orders. Preserve the first identity, generation and status of each class,
+with KVM priority. Refill after every normal take for 8,192 takes, or
+append 97 after the fault. Insert one additional event immediately after
+the first unlock to expose the gap between admission and failure capture.
+
+| Version | Continuous KVM/control take | Burst take | First after unlock | Lines +/- | Queue CC/peak |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | 8257/8258 | 162/163 | frame | 0/0 | 100/12 |
+| Refuse new input | 65/66 | 65/66 | frame | +6/0 | 104/14 |
+| Prefix only | 65/66 | 65/66 | frame | +13/13 | 102/12 |
+| Latch under queue lock | 65/66 | 65/66 | KVM | +37/51 | 101/13 |
+| Compact latched faults | 65/66 | 65/66 | KVM | +44/55 | 102/13 |
+
+All delivered at 65/66 without refill. Refusal lost later admissions,
+including synchronous surface completions. The three prefix designs
+preserved 8,256 frames in order. Only the last two closed the unlock gap.
+Prefer recording the number already queued at the first failure inside
+the existing admission lock. Decrement that count on normal takes, deliver
+the original faults, then continue with later arrivals. This removes a
+wrapper, retains complete records and fits x86 padding at 14,440 bytes
+per queue and 30,976 per session. Compact saves 2,064 more bytes but
+requires event reconstruction.
+
+The second experiment used only allocation failure, with working wakes
+and the real component and Broker completion emitters in the Session
+fixture. Without refill the original fault moved from take 66 or 67 to
+65. With refill a second failed growth during synchronous completion
+exited the loop after one take without reporting the original fault.
+An optional diagnostic read the first fault class under lock and used
+the existing message after unlocking. It worked for all four combinations
+with a writable monitor. Including it costs +63/-59 overall in three
+files, CC 253 to 257, peak 22. Keep that policy separate from FIFO order.
+Neither proposal repairs a broken wake primitive.
+
+Eight isolated builds ran each schedule three times with matching results.
+The first refusal probe left an unused signal injection armed. Reset it
+between cases before measuring. The two runs took 24.455 and 12.186 s
+(log hashes start 710d1061797727c4 and a72ef89fbdd2f46d). No production
+or permanent test changes in P19 or P20.
+
 ## Continuation scope
 
 The baseline is 2cc3518b. The universe is the findings under Observed
