@@ -37,6 +37,23 @@ before forwarding that notification. With the original native fixture,
 the old KVM failure count was wrong. All 12 candidate runs reported one
 retirement, zero failures and successful destruction.
 
+### P17 Unconfirmed PCM control
+
+The issuing thread can lose its wait while the worker is still clearing
+the platform. Returning a transient error lets a later request consume
+the first acknowledgement. Latch the existing first error under the
+stream lock when the wait does not confirm completion. This excludes
+further submissions without adding an epoch, event or retry. It leaves
+the existing destroy and worker cleanup paths available.
+
+The PCM smoke driver holds the actual worker inside the platform clear
+double, fails only the caller's wait during pause, checks progress before
+releasing the worker and observes the late completion. On f2042c61 the
+progress assertion failed. In 12 fixed runs progress and subsequent
+clear and enqueue returned IO_ERROR, accepted frames stayed at zero
+and destruction succeeded. The original signal and worker failure
+assertions still run.
+
 ## Continuation scope
 
 The baseline is 2cc3518b. The universe is the findings under Observed
