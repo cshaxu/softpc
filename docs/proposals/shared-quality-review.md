@@ -185,6 +185,70 @@ between cases before measuring. The two runs took 24.455 and 12.186 s
 (log hashes start 710d1061797727c4 and a72ef89fbdd2f46d). No production
 or permanent test changes in P19 or P20.
 
+### P21 Qualification and eight checks
+
+Technical candidate 6fe59464 includes Window f674fcfc, PCM d48ab8de,
+MIDI b6ab0d01 and isolated studies 6afaec4a and 6fe59464. Remote main
+matched the five-commit batch before the final package handoff.
+The decisions below supersede the P15 dispositions for P7 to P9.
+
+1. Performance. Alternate baseline and candidate for six pairs of
+   6,000 operations each. Use a hidden native Window with the retirement
+   driver's two events in auto-reset mode, a text frame and alternating
+   titles with a mailbox round trip each. Use the PCM worker and platform
+   double at 48 kHz stereo for successful clears. Elapsed milliseconds
+   are in the table. Ranges overlap here and in P18. No guest speedup
+   or latency guarantee is inferred.
+2. Complexity. Recount changed C/H files on both trees using one per
+   function plus if, for, while, case, ternary, logical AND and OR,
+   excluding comments, literals and directives. Production 74 to 77
+   functions, CC 427 to 434, peak 27 in the Window procedure. Window
+   +3 separates synchronous reentry from remote send and retired handles.
+   PCM -1 reuses the failure path. MIDI +5 separates interruptible work
+   from release. Tests 107 to 112 functions, CC 332 to 348, peak 27.
+3. Boundaries. No files added, moved or split. Window owns native handle
+   lifetime. PCM owns its terminal state. Lib MIDI owns native disposal.
+   Compat owns the cancellation mutex, exit policy and volume restoration.
+4. Simplicity. Git numstat f2042c61 to candidate counts nine production
+   C/H paths +56/-22 and eight tests +95/-5. Two binding rows and 14
+   manifest hashes changed separately. No new playback queue, persisted
+   lifecycle flag or polling. Across S28 from c00a30a7, 46 production
+   C/H paths +329/-284, 62 test paths +1119/-838. Excluding manifests
+   and documentation, five src scripts +25/-8, 18 test scripts +205/-25.
+5. Dependencies. Compat uses two additional Lib MIDI operations through
+   its public interface. Independent owners can still call full destroy.
+   No new link edge or peer dependency. No KVM, Emulator, XP or generated
+   template changes in this extension.
+6. Correspondence. The startup slot, late wake, PCM failure and MIDI
+   ownership assertions belong to the existing platform, common and
+   Compat fixtures. In a separate in-flight replay, pause the first
+   frame wake after clearing pending. Hold the final sender inside the
+   lock until the owner attempts detachment. Try-acquire failed on the
+   owner while the HWND stayed valid, then both finished in 12/12 runs.
+   Initially the probe also intercepted the startup wake before its
+   barriers existed. Armed only after startup. No product change.
+7. Execution. Parallel experiments used private copies. Standalone import
+   of the ten directories configured in 7.49 s, built in 38.09 s and
+   passed 148/148 in 36.71 s, including five desktop and one native audio.
+   The first timing harness missed two test headers. Fixed in scratch
+   before measuring. One combined full delivery from Lib using CMake
+   and CTest 4.4.1 took 83.49 s before Git. Cached builds 23.00 and
+   2.09 s, publication 1.45 s, test stage 47.43 s. All 212 units, 21
+   integrations and 20 checks passed, including seven desktop and three
+   native audio labels, both CPUs and the Win3.1 restart. No skipped
+   cases. Both destinations rejected stale publication, refreshed the
+   entry timestamp and retained their own INIs. Release SHA-256
+   1c7675377e1cedc34b5f48d8190f73fe017cfc6aba7857757cc552ab865c997f.
+8. Symmetry. Both Window start paths clear the caller slot on failure.
+   Linux is still an unsupported stub exercised on Windows. No native
+   Linux qualification. The MIDI doubles mirror the split operations.
+   All registrations and checks remain active. Shared packages refrozen.
+
+| Control | Baseline samples, ms | Candidate samples, ms | Median before / after |
+| --- | --- | --- | --- |
+| Window | 2216.259, 2192.424, 2346.693, 2249.510, 2153.815, 2090.356 | 2281.176, 2040.928, 2130.039, 2112.509, 2100.285, 2073.130 | 2204.342 / 2106.397 |
+| PCM | 119.430, 134.168, 129.183, 137.614, 185.691, 129.658 | 115.250, 141.267, 132.040, 127.269, 128.238, 124.445 | 131.913 / 127.754 |
+
 ## Continuation scope
 
 The baseline is 2cc3518b. The universe is the findings under Observed
