@@ -4,7 +4,7 @@ At 0e13c166 the ledger covers each pair of shared source and test roots.
 Inspect construction values, the first observable state, later updates and failure
 ownership. Classify each family as retain, change candidate or unresolved with
 proof and a receiver. Finish when all five pairs and both priority experiments
-have a disposition. No implementation is authorized.
+have a disposition. The subsequent owner decision below supersedes the initial recommendations.
 
 | Work | Owner and evidence |
 | --- | --- |
@@ -146,3 +146,19 @@ production/test line change, inward dependencies, matching fixture gaps,
 parallel probes reusing cached builds and consistent lifecycle semantics.
 No candidate performance, visual latency, physical keyboard or full guest
 regression is claimed. No production changes or release authorized.
+
+## Owner review after P1
+
+Keep the initial Scale layout, independent title and freeze operations,
+fullscreen preference and audio behavior. The observed geometry change
+does not establish perceptible flicker. The single-slot case concerns
+two independent operations with existing failure propagation.
+
+Only the Console Broker callback timing and PC UI field ownership comments
+and corresponding hashes are approved. No production logic change.
+For the remaining duplicate pause question, require runtime or Broker
+completion, then test target readiness when running and runtime origin
+otherwise. Session present-completed lexical CC stays at 10 including
+short-circuit operators and ternaries. Of twelve event-class, running and
+readiness combinations only the two non-running Broker rows change.
+Check in-flight events and other non-running states before adoption.
