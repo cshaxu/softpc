@@ -1,5 +1,42 @@
 # Shared component quality review
 
+## Continuation scope
+
+The baseline is 2cc3518b. The universe is the findings under Observed
+contract failures 3 and 4, the seven fault contracts below, all verifier
+controls and preventive checks, the seven correspondence rows and the
+listed parameter families. Retain existing ownership where verified.
+For each row record a tested change, a measured finding awaiting separate
+approval, or the reason to retain the contract. No asynchronous production
+fix, Linux port or frame optimization is included in this authorization.
+
+| Work | Owner and proof |
+| --- | --- |
+| P4, P5 | Window decoder and Base clock. Extend owner tests and verify prior failures. |
+| P6 | KVM registry contract only. Permit valid static initialization. |
+| P7, P8, P9 | Separate Machine, audio and frontend schedules. Report failures and limitations independently. |
+| P10, P11 | Final source membership and test permissions. Exercise valid and invalid graphs and assertion forms. |
+| P12 | Move assertions to the seven receiving owners below with registrations and independent error paths. |
+| P13 | Match output roles across declarations, definitions and tests. Preserve public order, ABI and in/out buffers. |
+| P14 | Measure complete, padded and unchanged text workloads outside production. |
+| P15 | Reconcile coverage, independent import, eight checks, full delivery and handoff. |
+
+The coordinator owns the shared tree and final delivery. Isolated work
+uses disjoint scratch roots. Binding risks are cancellation, partial input,
+test loss under reassignment and misleading performance attribution.
+The prior qualification and review follow.
+
+### P4 Window input
+
+Inject D83D and DE00 twice through the existing keyboard fixture at repeat
+count two. A complete frozen character and a partial one completed after
+thaw must not advance the event count. The old worker failed that assertion.
+The new one passed, including a redundant thaw between two live units.
+The existing matcher, reset, frozen-prefix replay and hotkey checks passed.
+A search for keyboard_normalizer and keyboard_decoder found the Console
+reset already clears the typed decoder. Window now uses that assignment at
+input reset and actual thaw. It preserves held keys and sends no extra reset.
+
 ## Approved follow-up
 
 After the read-only review the owner approved two repairs in sequence.
