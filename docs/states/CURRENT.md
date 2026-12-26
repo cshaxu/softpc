@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S28 P2 and P3 active. Only the two reviewed fixes in Emulator Machine and Lib Win32 Console, their tests and manifests are unfrozen.
+M9 T107 S28 P2 and P3 delivered for owner acceptance. All shared packages refrozen.
 
 Owner accepted and closed [S27](../history/M9-T107-S27-test-correspondence.md) at c00a30a7. The shared packages remain frozen.
 
@@ -14,7 +14,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S27 at c00a30a7 on Windows x86 SPC386 and SPC486. Global full 250/250 (210 unit, 20 integration, 20 checks), 73.38 s before Git handoff. Both releases verified SHA-256 6fdd11773fece594a058550e56816ab586e3f13e32d18d704e69479bca419347 with INIs preserved.
+M9 T107 S28 P3 on Windows x86 SPC386 and SPC486. Full from Lib covered all owners, 250/250 (210 unit, 20 integration, 20 checks), 68.37 s before Git handoff. Both releases verified SHA-256 4d0d989eab0ae0e8af0bbe100ede52e435151f93e1ceadf638c586edf588eefb with INIs preserved.
 
 ## Recent M9 Closures
 
@@ -57,7 +57,7 @@ M9 T107 S27 at c00a30a7 on Windows x86 SPC386 and SPC486. Global full 250/250 (2
 | Candidate Proposal | [Shared quality review](../proposals/shared-quality-review.md) |
 | Files And ABI Surface | Machine machine.c, Win32 Console reader.c, corresponding existing white-box tests, four manifests, task records and the published product. |
 | Applicable Rules | Current reading set including test ownership, contract regularity, layered construction, execution and documentation rules. |
-| Verification | P1 standalone 145/145. P2 and P3 use focused before/after tests and a combined full delivery from Lib through both CPU profiles, desktop, native audio, all checks, dual publication, Git and remote review. |
+| Verification | P1 standalone 145/145. P2 and P3 focused failure controls passed after repair, independent import 9/9, combined delivery 250/250 from Lib with both CPU profiles, desktop, native audio and dual publication. |
 | Expected Markers | Reject media and fresh debug leases during departure, preserve snapshots. No phantom completed line. Keep RAW input and real cancellation behavior. |
 | Asset Needs | Coordinator owns build/s28-fix and associated delivery run directories, 5 GiB, 20 minutes per job and 5 minutes idle. Preserve both INIs, media and caches. |
 | Reporting Requirements | Eight quality checks, exact changes, before/after evidence, full delivery results and limitations. |

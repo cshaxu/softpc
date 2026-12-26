@@ -34,6 +34,78 @@ snapshot temporarily releases the executor while the sole caller waits.
 Terminal cleanup still drains registered work. A scheduled behavior test
 checks the timing property directly.
 
+### Cooked reader completion
+
+The Win32 reader now checks cancellation once after reading the entire
+line or encountering a read error. It clears pending before notifying
+the sink so that rearming sees the returning reader. Once that decision
+is made, a failed read or delivery is latched for the joining caller.
+RAW still filters cancellation at the end of its own loop.
+
+The extended console_reader_failure_smoke sets the real stop event
+immediately after observing it clear. Three independent controls against
+the original source failed the reader status assertion. They exercise
+a failed read, a zero-length read and an otherwise complete line with
+no receiving sink. All three now pass. The first two emit a fault each.
+The last preserves the fault for join even without a sink.
+
+A second probe used the original P1 cancellation fixture and the public
+backend cancellation path. It still reported an I/O error and one fault
+for an uncancelled failed read. A prior stop still succeeded with no
+completed line and no fault. Stop between the former checks changed
+from success with completed true and no event to I/O error and one
+fault. Completion output is meaningful only on success.
+
+The sweep used rg for cooked_line_pending, stop_event, reader_status and
+cancel_cooked_line in Lib Console, Broker, Emulator Control and Session.
+Reader start failure clears its pending slot. Rearm and retirement check
+the joined status. Deactivation samples pending only after join. Broker
+serializes rebinding and the Session consumes completion only on success.
+The Linux stub has no native reader. Neither Session nor Broker needs a
+second cancellation decision. Existing console_cancel_smoke covers actual
+reader retirement, a delivered line winning cancellation and rearming.
+
+### Combined quality checks
+
+* Performance and efficiency. The changes affect synchronous requests and
+  native line completion. No new guest per-instruction operation, worker,
+  polling, timer, allocation or lock. Scheduling tests decide correctness.
+  The delivery timings below measure the build and tests only.
+* Complexity. By the P1 lexical measure Machine went from 232 to 234,
+  peak 29. One shared query replaced the split debug check. Reader stayed
+  at 60, peak 14. The two test files went from 199 to 200 and 44 to 51
+  respectively. Their peaks stayed at 31 and 18.
+* Files and simplicity. Against ec092e6e, git diff --numstat on the four
+  C files gives production +27/-23 and tests +51/-3. Four manifests each
+  replace one digest. No new source, test driver or duplicated error state.
+* Ownership and dependencies. Machine owns request permissions, Lib owns
+  the native line. No public header, dependency, app policy or XP change.
+* Test correspondence. Existing owner suites cover the two state boundaries.
+  The new scenarios require an actual scheduling order. A text rule could
+  not verify the behavior. No changes to registration, labels or timeouts.
+* Consistency. Caller and executor use the same Machine permission query.
+  Cooked completion and RAW shutdown observe their respective native stop
+  boundaries once. Both share failure reporting. No new persistent flags.
+
+### Combined qualification
+
+The full delivery from Lib included all six owners, with no exclusions.
+The 250 JUnit results matched the 250 configured test names individually,
+including 210 units, 20 integrations and 20 checks. No skips or retries.
+Both CPU profiles, six desktop cases and three native audio cases ran.
+The restart test passed in 26.17 s and the cross-process snapshot test in
+1.85 s. Neither was used as proof of the targeted races. The separate
+ten-directory import built the three affected drivers and passed nine
+focused tests and gates in 16.95 s including configuration and build.
+
+Technical delivery took 68.37 s before Git. Configuration took 4.53 s,
+cached build 6.22 s, timestamp rebuild 2.39 s, publication 1.48 s and
+the tests 47.83 s. Both destinations rejected stale publication and
+matched the fresh candidate with embedded timestamp Dec 26 2026 10:39:37
+and SHA-256 4d0d989eab0ae0e8af0bbe100ede52e435151f93e1ceadf638c586edf588eefb.
+Both INIs and the installed guest image were preserved. P2 is 32060d62.
+The Console commit carries the combined release and final evidence.
+
 ## Original review decision
 
 Keep the five package boundaries. Do not certify the shared sources and
