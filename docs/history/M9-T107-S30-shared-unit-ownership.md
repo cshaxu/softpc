@@ -1,4 +1,6 @@
-# Shared unit ownership
+# M9 T107 S30 Shared unit ownership
+
+Owner accepted and closed S30 at ece3e8ed. The shared packages remain frozen.
 
 At 6fdc0fdd review every registration in the five shared test trees.
 Keep owner-specific units and non-interactive build checks. Transfer
@@ -63,3 +65,25 @@ and three native audio cases passed. Native MIDI opened and released the
 default output. The probe makes no listening claim. Both INIs unchanged.
 Static checks cover known fixtures, ownership and metadata. New device
 access through arbitrary code still requires the prescribed source review.
+
+## Owner request and scope
+
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner approved S30 including scoped rule edits and shared test changes. |
+| Objective | Assign each shared unit to one production owner. Retain real desktop and audio coverage outside the shared unit suites. |
+| Non-goals | No production, peer, media or configuration changes. No native desktop or audio units. |
+| Reference Baseline | 6fdc0fdd on main. |
+| Candidate Proposal | Archived above. |
+| Files And ABI Surface | Shared tests, host integration drivers, build registration, gates and corresponding documentation. No ABI change. |
+| Applicable Rules | Task reading set, test correspondence, architecture, coding, documentation and eight quality checks. |
+| Verification | Registration and boundary probes, isolated shared import, full from Lib including all host checks and both releases. |
+| Expected Markers | Every former native scenario retained, no public integration suite, no real desktop or audio in units. |
+| Asset Needs | Coordinator owns build/s30-root, agent scratch build/s30-* and delivery runs. 6 GiB, 20 minutes per job, five idle. Preserve INIs, caches and media. |
+| Reporting Requirements | Assertion destinations, selection, eight checks, delivery evidence and limits. |
+| Stop Conditions | Stop on lost coverage, mixed work, unsafe host interaction or timeout. |
+| Exit Criteria | Full delivery and independent review, refreeze for owner acceptance. |
+| Original Owner Request | 好，验收通过，收口S29，准入T107 S30，按照你的建议治理公共十组件的单元测试所有权，特批本S一并修改对应规范。生产代码保持冻结，采用多agent并行执行，严格落实八项质量规范，补齐programmatic门禁，不降低有效测试覆盖，老规矩大五件套。单元测试确实禁止使用真实桌面或音频，这点没有改变。 |
+| Similar-Issue Sweep | All five shared test packages, fixtures, configured links, script registrations and delivery selectors. |
