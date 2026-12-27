@@ -357,3 +357,8 @@ Includes both CPU profiles, seven desktop and three native audio cases.
    rejection, short write, cleanup and recovery coverage retained.
    No change to input admission, frame handling or result ownership.
    Shared ownership freeze restored pending S33 acceptance.
+
+## S33 closure
+
+Owner accepted P1-P5 through 60497a38. Shared packages remain frozen.
+T107 remains open.

@@ -2,7 +2,10 @@
 
 ## Current Work
 
-M9 T107 S33 [public component review](../proposals/shared-contracts.md) P1 reviewed. P2-P5 delivered for owner review. Public packages frozen. T107 open.
+No implementation subtask is active.
+Open task awaiting owner: T107.
+
+Owner accepted and closed [S33](../history/M9-T107-S33-shared-contracts.md) at 60497a38. Public packages remain frozen.
 
 Owner accepted and closed [S32](../history/M9-T107-S32-restart-pressure.md) at a84f729a.
 
@@ -24,7 +27,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S33 P5 [full from Lib](../proposals/shared-contracts.md#p5-qualification-and-eight-area-review) 254/254 and standalone import 143/143.
+M9 T107 S33 P5 [full from Lib](../history/M9-T107-S33-shared-contracts.md#p5-qualification-and-eight-area-review) 254/254 and standalone import 143/143.
 
 M9 T107 S32 P5 [App qualification](../history/M9-T107-S32-restart-pressure.md#s32-p5-driver-repair) 114/114 from app-softpc, shared packages unchanged.
 
@@ -60,24 +63,3 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 - [Td S32](../history/M9-Td-S32-delivery-rules.md) completed at cca49e63.
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
-
-## M9 T107 S33 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S32 and authorized S33 P1 review and P2-P5 narrowed delivery. |
-| Objective | Storage zero transfers, Session queue initialization and wrapped growth after failure. |
-| Non-goals | No batch API, queue redesign, guest or other repository changes. |
-| Reference Baseline | e27a9f3e, P1 review and existing consumer contracts. |
-| Candidate Proposal | [Shared contracts](../proposals/shared-contracts.md) |
-| Files And ABI Surface | Lib Storage and Emulator Session with their tests and manifests thawed only during this repair, now frozen. No ABI change. |
-| Applicable Rules | Task reading set and eight quality criteria. |
-| Verification | Storage and queue controls, standalone shared import and full delivery from Lib, all owners. |
-| Expected Markers | Evidence per finding and decision, explicit limits and validation plan. |
-| Asset Needs | Existing full qualification fixtures and native devices, isolated scratch build/s33 only. |
-| Reporting Requirements | Evidence across all five packages, risks and recommended sequence. |
-| Stop Conditions | Stop on scope expansion, unsafe writes or failed qualification. |
-| Exit Criteria | Verified technical delivery, refreeze, await owner review. |
-| Original Owner Request | 好，验收通过，收口S32，准入T107 S33，按照proposal既定规划采用多agent并行审计公共十组件，核实三仓实际消费者，严格落实八项质量规范，先给我完整的审计报告和整改建议，暂不实施。 好，批准S33追加P2至P5，按照收敛后的方案依次实施。相关公共组件仅限本次整改解冻，严格落实八项质量规范，避免过度防御，不降低有效测试覆盖，老规矩大五件套。 |
-| Similar-Issue Sweep | Compare independent consumers, acceptance, state and result ownership across all packages. |
