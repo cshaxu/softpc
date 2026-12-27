@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S32 P2 isolated PIT0 comparison delivered for owner review. Shared packages frozen. T107 remains open.
+M9 T107 S32 P3 PIT0 supplemental delivery ready for owner review. Shared packages frozen. T107 remains open.
 
 Owner accepted and closed [S31](../history/M9-T107-S31-win31-echo.md) at ee824a51.
 
@@ -22,7 +22,9 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S31 P2 [App qualification](../history/M9-T107-S31-win31-echo.md#p2-repair-and-review) 114/114 from app-softpc with unchanged shared packages.
+M9 T107 S32 P3 [App qualification](../proposals/restart-pressure.md#p3-qualification) 114/114 from app-softpc, shared packages unchanged.
+
+Previous M9 T107 S31 P2 [App qualification](../history/M9-T107-S31-win31-echo.md#p2-repair-and-review) 114/114 from app-softpc with unchanged shared packages.
 
 Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/254 in 59.53 s before Git. Both releases verified SHA-256 232377b14f1abb5d3ad0492d8899bef17c2f4915145fc33286fc29f3e8868080 with INIs preserved. See [qualification](../history/M9-T107-S30-shared-unit-ownership.md#p1-verification-and-eight-checks).
 
@@ -60,18 +62,18 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S31 and approved P1 and P2 isolated investigation only. |
-| Objective | Compare idle gating and virtual time PIT0 debt service, including historical regressions. |
-| Non-goals | No tracked code, product, permanent test or media changes. No publication. |
-| Reference Baseline | 408c7271 and S32 P1 traces. |
+| Admission And Approval | Owner closed S31 and approved P1 and P2 research, then P3 D3 implementation in the existing PIT port ABI. |
+| Objective | Deliver one outstanding supplemental PIT0 request per service and retain Quick Event ownership. |
+| Non-goals | No keyboard changes, new timebase, archive change or extra XP point. |
+| Reference Baseline | 39befd87 and P2 D3 results. |
 | Candidate Proposal | [Restart pressure](../proposals/restart-pressure.md) |
-| Files And ABI Surface | Records and disposable probes only. All ten shared directories frozen. |
+| Files And ABI Surface | timer.c, mirror manifest, pit_smoke.c and records. No ABI change. All ten shared directories frozen. |
 | Applicable Rules | Task reading set, isolation and evidence rules. |
-| Verification | Isolated variants, overlays, DOS stress, S25 and S28 controls, mirror and complexity accounting. No delivery build. |
+| Verification | Both PIT profiles, Win3.1 pressure, S25 and S28 overlays, XP diff and large five from app-softpc. |
 | Expected Markers | Distinguish late progress, missing keys, incorrect guest state and stale images. |
 | Asset Needs | Coordinator owns build/s32 with per-run logs and exits. 4 GiB, 20 minutes per batch, 4 minutes idle. |
 | Reporting Requirements | Findings by stage, controls, limitations and repair proposals. |
 | Stop Conditions | Budget, unsafe writes or media drift. |
-| Exit Criteria | Evidence report ready for review and probes cleaned. |
-| Original Owner Request | 好，验收通过，收口S31，准入T107 S32，保持公共十组件冻结，采用多agent并行调查Win3.1重启压力测试中剩余的POST、模式切换及返回桌面超时问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议，暂不实施。 P2 好，批准S32追加P2，采用多agent并行预研方案C和D，重点研究方案D。先隔离实测，重新验证S25和S28的历史问题，给我完整的方案对比、XP镜像diff规模、性能和圈复杂度变化及修复建议，暂不修改生产代码。 |
-| Similar-Issue Sweep | All cold boots, both PIF directions and desktop exits in the restart driver. |
+| Exit Criteria | Regression, publication and Git verified. Probes cleaned. Await owner review. |
+| Original Owner Request | 好，验收通过，收口S31，准入T107 S32，保持公共十组件冻结，采用多agent并行调查Win3.1重启压力测试中剩余的POST、模式切换及返回桌面超时问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议，暂不实施。 P2 好，批准S32追加P2，采用多agent并行预研方案C和D，重点研究方案D。先隔离实测，重新验证S25和S28的历史问题，给我完整的方案对比、XP镜像diff规模、性能和圈复杂度变化及修复建议，暂不修改生产代码。 P3 好，批准S32追加P3，按照方案D3正式实施，补齐四组永久回归测试，重新验证S25和S28的历史问题，保持公共十组件冻结，严格落实八项质量规范，XP镜像diff点位零增长，老规矩大五件套。 |
+| Similar-Issue Sweep | P1 restart phases and P3 IRQ0 producer, service, callback, reload and archive review in the proposal. |

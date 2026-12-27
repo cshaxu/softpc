@@ -328,3 +328,96 @@ initial dispatch and reload contract. Reject D1 and D2 as tested.
 Keep C as a comparator only. Require the targeted conservation and
 adjacent-delivery tests before adopting D3. Continue the P1 keyboard
 and initial WIN investigations separately. No product change approved.
+
+## T107 S32 P3 supplemental IRQ0 delivery
+
+Approved D3 against 39befd87. The executor already calls
+[softpc_pit_service](../../src/app-softpc/softpc.new/base/system/timer.c#L2498)
+when settling the sub-heartbeat phase. After updateCounter, service one
+additional earned request while a callback is pending. Decrement the
+supplement before dispatch. The callback still owns its original batch and
+merges only the remainder. No time is advanced by delivery itself.
+
+### Regression and same-class review
+
+The [PIT test](../../test/app-softpc/machine/pit_smoke.c#L171) uses the
+real ports, masked PIC, archive round trip and actual callback. At
+divisor 16384 one heartbeat earns three periods, two earn seven.
+The latter leaves four additions before the service. Against the old
+timer both pit_smoke and pit_spc386 failed the new three-remaining
+assertion, both IRQ controls passed. With D3 all four passed.
+
+- Account one supplement, check the live handle, remaining balance and
+  actual PIC count before any callback. Retain the no-supplement case.
+- Dispatch the callback next, drain exactly the expected queued work,
+  service again at fixed time and check no residual queue or supplement.
+- Unmask, accept and EOI exactly three or seven requests, then check no
+  extra request. Reload after restore must cancel both sets of requests.
+- Preserve the existing real executor restart and two-second idle checks.
+  On mask 0x1500, 18 clients completed 144/144 waits, median 2017 ms,
+  P95 2453 ms, maximum 3080 ms. Longest generation gap inside the wait
+  1374 ms. Median/max idle CPU 46.88/312.5 ms, below the 500 ms gate.
+
+Sweep with rg for active_int_event, more_timer_mult, timer_multiple_ints
+and softpc_pit_service under src/app-softpc. One producer issueIREQ0,
+one Quick Event callback, one executor service. Keep reprogramming,
+initialization, queue binding and archive paths unchanged. No other
+channel uses this supplemental IRQ0 mechanism. A behavioral test can
+distinguish conservation and progress where a source pattern cannot.
+P1 keyboard and initial WIN timing remain separate within S32.
+
+### Historical checks
+
+Repeat P2 overlay protocols with the actual P3 timer. S25 mode 2 HLT
+guest resume counts for divisors 65536, 16384 and 1024 were 34/34,
+139/140 and 2189/2243. Win95 reached 5060/9004/14006 sectors at
+6876/9750/16741 ms during parallel diagnostics. S28 snapshot.95
+Recycle Bin Up with production audio and injected 175/210 ms blocks
+on real stream reuse gave PIC peaks 2/1 and 3633/3626 IRQ0 accepts.
+Both dialog bands matched P2 (41d3204b2929). No blue screen.
+These exercise the real guest on SPC486. Dual CPU coverage is the
+machine suite. No general interrupt-depth bound is claimed.
+
+Repeat cold boot serially with identical probe and media. At the same
+three milestones the old timer took 6490/8785/13650 ms and P3 took
+6216/8447/12748 ms. Both reached 14680 sectors with P2 frame band
+6a84c52d17cf. Single pair only. Win3.1 media SHA-256 still matches P1.
+
+### Eight checks
+
+1. Performance. See the matching P2 pressure controls and P3 timing
+   above. Unmodified restart selector with P3 alone on the same mask
+   passed 9/9, 29.72, 30.94, 31.11, 31.96, 32.82, 32.85, 34.74,
+   35.57 and 35.57 s. Host load varies. No throughput claim.
+2. Complexity. GCC Release preprocessed primary-file bodies, one per
+   function plus if, loop, case, ternary and short-circuit decisions,
+   including assertion expansions. timer.c 34 functions 128 to 130,
+   peak 17 unchanged, service 3 to 5. Both a queued owner and a positive
+   balance are required. pit_smoke.c 10 functions 91 to 102, peak 30
+   unchanged. Delivery 10 to 20 for the supplement scenario and live
+   PIC, pending and drained assertions, main 8 to 9 for reload coverage.
+3. Files. Existing PIT port extension and owning machine test, no split.
+4. Simplicity. git diff --numstat against 39befd87 gives timer.c +4/-0
+   and pit_smoke.c +22/-5. No new state, timer, helper or fallback.
+   Same P2 XP projection on the actual file, 12 +231/-9 to 12 +235/-9.
+5. Dependencies. Executor still enters PIT via its existing service.
+   No direct handle access from Compat or new include.
+6. Correspondence. Same two registered CPU fixtures, existing restart
+   driver for real idle and overlays for external guest controls.
+7. Execution. Reused cached link inputs, isolated measurement from
+   release, kept a single writer for the Ninja tree. Serial cold check
+   separated concurrent workload noise. No shared tree changes.
+8. Consistency. Preserve the timer's phase update and existing PIC
+   generation path for both CPU profiles, original XP block placement
+   and snapshot fields. Only channel zero owns IRQ0.
+
+### P3 qualification
+
+run-21238-6727 full from app-softpc. Unchanged inner providers reused.
+Build/rebuild 9.917/1.922 s, timestamp verified, publication 1.399 s.
+114/114 passed without retry or skip (73 units, 21 integrations,
+20 checks, including 7 desktop and 3 native audio). Restart 25.2851 s.
+CTest 31.63 s, technical wall 54.754 s. Both published EXEs SHA-256
+e295911182f1e5bab38e8e4ecc26c159e59eda2925a0e4e49d850f65068a8d07.
+Both user INI hashes unchanged. LTO warned about unlocked cache,
+single Ninja writer retained.

@@ -2501,6 +2501,10 @@ GLOBAL unsigned long softpc_pit_service IFN0()
     if (!timer_int_enabled || pcu->tc)
         return HOST_IDEAL_ALARM;
     updateCounter();
+    if (active_int_event && more_timer_mult) {
+        --more_timer_mult;
+        timer_generate_int(1);
+    }
     return timer_conv(pcu->Count) * TIMER_CLOCK_NUMER / TIMER_CLOCK_DENOM;
 }
 

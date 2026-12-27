@@ -578,7 +578,9 @@ current heartbeat. Sampling a counter and servicing a wake settle the
 same phase. Neither path invents clocks between samples. The executor
 schedules the earlier of the next heartbeat and the PIT deadline.
 Only the heartbeat advances other devices. Quick Event spreads overdue
-IRQ0 requests. A completed reload cancels the old PIC request and
+IRQ0 requests. While its callback is queued, each PIT service may deliver
+one request from subsequent wraps and debit that supplement. The callback
+still owns its original batch. A completed reload cancels the old PIC request and
 the queued callback by handle and owner, including after handle wrap.
 SCPW keeps its active flag and the queue supplies the handle on restore.
 

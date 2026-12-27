@@ -168,15 +168,20 @@ static void app_softpc_machine_test_verify_phase(app_softpc_machine *machine)
     }
 }
 
-static void app_softpc_machine_test_verify_delivery(app_softpc_machine *machine, int reload)
+static void app_softpc_machine_test_verify_delivery(app_softpc_machine *machine, int reload, int supplement)
 {
     app_softpc_compat_devices_device_archive *image = NULL;
+    softpc_device_pit_state pit;
+    softpc_device_pic_state pic;
     IU32 hook = 0;
+    /* The first heartbeat earns three periods, the second four more. */
+    const int periods = supplement ? 7 : 3;
     app_softpc_machine_test_start_counter(machine, 16384, 2);
     ica0_post();
     ica1_post();
     ica_outb(0x21, 0xff);
     time_tick();
+    if (supplement) time_tick();
     assert(app_softpc_compat_devices_device_archive_capture(&image));
     assert(app_softpc_compat_devices_device_archive_restore(image));
     app_softpc_compat_devices_device_archive_dispose(image);
@@ -186,12 +191,22 @@ static void app_softpc_machine_test_verify_delivery(app_softpc_machine *machine,
         outb(0x40, 0);
         assert(app_softpc_machine_test_latched_count() == 0);
     }
-    for (int i = 0; i < 2; ++i) {
+    /* Service next to the queued callback, without advancing PIT time. */
+    softpc_pit_service();
+    softpc_device_snapshot_capture_pit(&pit);
+    assert(!!pit.active_interrupt_event == !reload);
+    assert(pit.more_timer_multiple == (supplement && !reload ? 3u : 0u));
+    softpc_device_snapshot_capture_pic(&pic);
+    assert(pic.adapter[ICA_MASTER].count[CPU_TIMER_INT] == (reload ? 0 : 1 + supplement));
+    for (int i = 1 + supplement; i < periods; ++i) {
         c_cpu_q_ev_set_count(0);
         dispatch_q_event();
     }
+    softpc_pit_service();
+    softpc_device_snapshot_capture_pit(&pit);
+    assert(!pit.active_interrupt_event && !pit.more_timer_multiple);
     ica_outb(0x21, 0xfe);
-    for (int i = 0; i < (reload ? 0 : 3); ++i) {
+    for (int i = 0; i < (reload ? 0 : periods); ++i) {
         assert(ica_intack(&hook) == 8);
         ica_outb(0x20, 0x60);
     }
@@ -278,8 +293,10 @@ int main(void)
         for (index = 0u; index < sizeof(divisors) / sizeof(divisors[0]); ++index)
             app_softpc_machine_test_verify_read_only_time(machine, divisors[index], modes[mode]);
     app_softpc_machine_test_verify_phase(machine);
-    app_softpc_machine_test_verify_delivery(machine, 0);
-    app_softpc_machine_test_verify_delivery(machine, 1);
+    for (int reload = 0; reload <= 1; ++reload) {
+        app_softpc_machine_test_verify_delivery(machine, reload, 0);
+        app_softpc_machine_test_verify_delivery(machine, reload, 1);
+    }
     app_softpc_machine_test_verify_reused_handle(machine);
     app_softpc_machine_test_verify_half_write(machine);
     app_softpc_machine_destroy(machine);
