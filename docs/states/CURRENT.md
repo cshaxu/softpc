@@ -2,8 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T107.
+M9 T107 S31 P1 isolated investigation delivered for owner review. Shared packages frozen. T107 remains open.
 
 Owner accepted and closed [S30](../history/M9-T107-S30-shared-unit-ownership.md) at ece3e8ed. Shared packages remain frozen.
 
@@ -51,3 +50,24 @@ M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/254 in 59.53 s before Git
 - [Td S32](../history/M9-Td-S32-delivery-rules.md) completed at cca49e63.
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
+
+## M9 T107 S31 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S30 and admitted S31 investigation only. |
+| Objective | Explain the first C echo timeout after the Win3.1 DOS mode switch. |
+| Non-goals | No production or permanent test edits, publication, guest changes or relaxed qualification. |
+| Reference Baseline | 351e0441 and the S27 observations. |
+| Candidate Proposal | [Win3.1 echo investigation](../proposals/win31-echo.md) |
+| Files And ABI Surface | Task records and disposable instrumented copies only. Public ten directories frozen. |
+| Applicable Rules | Task reading set, ownership, isolation, evidence and eight quality checks. |
+| Verification | Run the unchanged driver and isolated diagnostic cases against overlay media. Compare successful and failed paths. |
+| Expected Markers | Correlate injection, consumption and the visible echo. Distinguish reproduced failures from forced controls. |
+| Asset Needs | Coordinator owns build/s31, per-run output and exit logs, 4 GiB, 20 minutes per batch, 4 minutes idle. Preserve caches and media. |
+| Reporting Requirements | Evidence, causal scope, alternatives, recommendation and limitations. |
+| Stop Conditions | Unsafe writes, unexpected input changes, unbounded waits or budget exhaustion. |
+| Exit Criteria | Report evidence and proposed correction for review. No implementation. |
+| Original Owner Request | 好，保持公共十组件冻结，准入T107 S31，采用多agent并行调查Win3.1重启后首字符回显偶发超时的问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议。 |
+| Similar-Issue Sweep | Compare other prompt waits, input and rendering transitions. |
