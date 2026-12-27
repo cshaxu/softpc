@@ -962,3 +962,10 @@ and safe delivery. No change to tracked src/test, XP deltas, CC,
 state or ownership, component dependencies, test scope or interface
 symmetry. Reused cached inputs and existing checks, isolated all
 fault injection, collected timing and counter evidence, no release.
+
+## S32 closure
+
+Owner accepted P1-P8 through a84f729a. P3 timer service and P5 test
+handoff retained. P6-P8 were isolated probes. D-half rejected. Guest
+stack corruption risk remains in the [ledger](../states/TODO.md).
+No shared component changes. T107 remains open.

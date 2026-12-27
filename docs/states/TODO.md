@@ -1,6 +1,6 @@
 # Long-Term Review Ledger
 
-- [ ] TODO(High) Win3.1 IRQ0 nesting can overwrite guest memory. Retain current timing pending a design preserving catch-up counts and safe delivery under existing PIC debt. Capture divide and USER cases if reproduced. See [P6](../proposals/restart-pressure.md#s32-p6-guest-fault-investigation) and [P8 counterexample](../proposals/restart-pressure.md#s32-p8-focused-pacing-verification).
+- [ ] TODO(High) Win3.1 IRQ0 nesting can overwrite guest memory. Retain current timing pending a design preserving catch-up counts and safe delivery under existing PIC debt. Capture divide and USER cases if reproduced. See [P6](../history/M9-T107-S32-restart-pressure.md#s32-p6-guest-fault-investigation) and [P8 counterexample](../history/M9-T107-S32-restart-pressure.md#s32-p8-focused-pacing-verification).
 
 - [ ] TODO(Medium) On Win3.1 startup investigation admission, trace initial WIN to Program Manager under contention separately from DOS window exit. S32 q had six early caption misses.
 - [ ] TODO(Low) S28. When Linux execution is admitted, verify Storage writer exclusion against direct and overlay leases before any truncation. Windows probes cannot establish native Linux behavior.
