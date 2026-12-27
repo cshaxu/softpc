@@ -114,3 +114,75 @@ owner approval. The next run passed 253/254 because this new brief was
 not staged for the link check. Staged it, checked both documentation
 gates and repeated the full delivery. Symmetric platform coverage and
 both dependency syntaxes retained. Shared packages frozen for review.
+
+## P9 shared acceptance
+
+Baseline b32db7db. Compare the same isolated ten-directory import,
+four slots, on Windows with hot x86 artifacts. Inventory every CTest
+name, trace the expensive architecture probes to actual checks, and
+retain independent configuration, ABI, linking and runtime contracts.
+Remove redundant scanner work only where positive and negative controls
+still run through the production path. Preserve timeouts and locks.
+The downstream dual-width product orchestrator is outside this work.
+
+The isolated consumer enables testing and adds the five test roots in
+dependency order. Ninja Release with i686-w64-mingw32-gcc and ccache,
+static executable links, build and CTest both limited to four slots.
+Each hot sample includes configure, no-op build and all unit checks.
+The first build in a fresh import can reuse the persistent compiler cache.
+
+Coverage and ownership
+
+- KVM and Emulator run single-file mutations through the same production
+  parsers used for tree traversal. File-backed layout, graph, CLI exit
+  and multi-file tests remain. Instrumented scratch copies matched 259
+  KVM and 177 Emulator diagnostic observations including positive cases
+  after normalizing probe paths. The Emulator comparison ends before
+  target registration. Backslashes in manual probe paths are normalized.
+- The four x86-debug and ten PC forbidden link inputs match the old
+  expanded matrix exactly. Only the real CMake list is needed for these
+  cases. One independent failure exit per package and in-process checks
+  for the rest replace fourteen full package copies and twelve extra
+  child processes. Positive corpus validation still scans real sources.
+- Nested consumers inherit the configured compiler launcher. Separate
+  source imports, configure, build, link maps, executable tests and
+  registration checks remain. Retain the standalone Lib DAG entry used
+  by downstream scheduling. The host already embeds that positive scan.
+  No change to test timeouts, locks, desktop or audio coverage.
+
+Eight-area review
+
+- Performance and execution efficiency use the samples below. Front-loading
+  both B checks increased contention. A one-slot PC build timed out at
+  30 s during final generation under full load after both executables
+  passed. Restored two workers and charged two CTest slots. The corrected
+  full run took 9.14 s for that test. Debug uses one worker for one slot.
+- Runtime complexity and product behavior unchanged. The two scanners
+  separate traversal from checks without copying policy. No new files
+  in the ten roots. Scripts and manifests +169/-137. No new runtime
+  state or dependencies. Test owners match source owners. Both B suites
+  share one diagnostic helper and the same compiler binding.
+- Full from Lib, SPC386 and SPC486, 254/254 names matched the inventory
+  (213 unit, 21 integration, 20 checks). Tests 40.83 s, technical total
+  52.31 s. Consecutive builds and both releases verified with INIs intact.
+  SHA-256 701147055d8c61a5201957929a755a884928d992f3269c9fb996ac16c8c13559.
+
+Windows x86 shared acceptance, seconds measured outside each process
+
+| Build | Configure | Incremental | Tests | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline 1 | 1.399 | 0.176 | 20.114 | 21.689 |
+| Baseline 2 | 1.156 | 0.158 | 19.466 | 20.780 |
+| Final 1 | 1.136 | 0.166 | 16.294 | 17.596 |
+| Final 2 | 1.195 | 0.147 | 17.156 | 18.498 |
+| Final 3 | 1.338 | 0.151 | 17.748 | 19.237 |
+
+All 143 names executed each time. The two-slot Monitor probe trial
+took 21.304, 21.220 and 20.255 s total. Serialize its small nested
+build and charge one slot, letting Debug overlap it. Keep two slots
+each for frontend linking and PC. Final median 18.498 s vs 21.235 s
+including setup. Test-only medians 17.156 vs 19.790 s. Individual
+median seconds for PC 13.013 to 7.524, Debug 10.122 to 5.167,
+KVM corpus selftest 3.222 to 1.443 and Emulator 6.368 to 5.385.
+Samples are short, with normal contention. No dual-width or downstream
+speedup inferred. Public packages frozen pending owner review.

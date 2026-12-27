@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S34 [Lib layout selftest](../proposals/lib-layout-cost.md) P1-P8 delivered for owner review. Public packages frozen. T107 open.
+M9 T107 S34 [Shared acceptance](../proposals/lib-layout-cost.md) P1-P9 delivered for owner review. Public packages frozen. T107 open.
 
 Owner accepted and closed [S33](../history/M9-T107-S33-shared-contracts.md) at 60497a38. Public packages remain frozen.
 
@@ -25,6 +25,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+M9 T107 S34 P9 [shared acceptance](../proposals/lib-layout-cost.md#p9-shared-acceptance) standalone 143/143 in 18.50 s median including setup with four slots. Full 254/254 from Lib.
 
 M9 T107 S34 P8 [full from Lib](../proposals/lib-layout-cost.md#p8-qualification) 254/254, standalone 143/143, serial hot selftest median 1.99 s and maximum 2.33 s.
 
@@ -71,17 +73,17 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner admitted S34 after S33 closure. |
-| Objective | Hot Lib layout selftest within 3 s, stretch 2 s, retaining all assertions. |
-| Non-goals | No runtime, downstream, timeout or concurrency changes. |
+| Objective | Extend the Lib optimization to shared package checks with four slots, retaining all assertions. |
+| Non-goals | No runtime, downstream, timeout or resource lock changes. |
 | Reference Baseline | ca831d44, Kitware CMake 4.4.1. |
 | Candidate Proposal | [Lib layout selftest](../proposals/lib-layout-cost.md) |
-| Files And ABI Surface | Only Lib verifier and test scripts and manifests thawed for this repair, now frozen. No ABI change. |
+| Files And ABI Surface | Shared package build and verification scripts and manifests only. No runtime or ABI change. |
 | Applicable Rules | Task reading set, eight quality criteria and shared package isolation. |
 | Verification | Serial probes, diagnostic and wiring controls, standalone import and full from Lib. |
 | Expected Markers | Ordered edge matrix, provider failures and standalone exit, five serial hot samples. |
-| Asset Needs | Qualification assets. S34 scratch build/s34, 20 min per experiment, 2 GiB, stop after 3 min without progress. |
+| Asset Needs | Qualification assets. S34 scratch build/ab, 20 min per experiment, 2 GiB, stop after 3 min without progress. |
 | Reporting Requirements | Phase timings, operation counts, scope, costs, evidence, commit and freeze. |
 | Stop Conditions | Coverage loss, external dependency or unsafe scratch ownership. |
 | Exit Criteria | Verified delivery and refreeze for owner review. |
-| Original Owner Request | 准入新s：公共 Lib 架构自检性能治理。热缓存下稳定在 3 秒以内，争取 2 秒以内，不得降低任何现有测试覆盖率。 |
+| Original Owner Request | 准入新s：公共 Lib 架构自检性能治理。热缓存下稳定在 3 秒以内，争取 2 秒以内，不得降低任何现有测试覆盖率。你帮我把当前公共10组件的验收时间压缩.重复测试应当合并/清除；重复执行的脚本和验证也要清理干净；保证应有的测试和门禁覆盖的前提下，处理掉重复执行；允许4并行；尽可能优化执行时间。 |
 | Similar-Issue Sweep | Review every layout fixture, ownership parser, provider and vocabulary call site. |
