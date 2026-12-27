@@ -573,3 +573,146 @@ INI hashes unchanged. SHA-256 of both EXEs
 114/114 passed first try (73 units, 21 integrations, 20 checks,
 including 7 desktop and 3 native audio). Restart 31.13 s, CTest
 32.51 s, technical wall 58.447 s. No product performance change.
+
+## S32 P6 guest fault investigation
+
+Baseline 6d7d5b98. P5 accepted. Three parallel reviews covered exception
+entry, IRQ delivery and driver handoff. P5 retained dialog signatures,
+not six CPU dumps. All register values below are NEW observations.
+No production, test, image or release changes. Shared ten paths frozen.
+
+### Method and exclusions
+
+Rebuilt only probe objects in build/s32 against cached x86 Release
+inputs. Per-process overlays, five boots, both PIFs, no retry or
+relaxed P5 assertions. Each batch used 14 clients on three logical
+processors (A 0x1500, B 0x150000). Some batches overlapped. Per-process
+cutoff 144 s. These are stress exposures, not speed comparisons.
+The initial exploratory ring wrapped on ordinary CLI/STI traps and is
+excluded. Subsequent stage tags were atomic, with one CPU writer.
+The controller did not read guest registers from the test thread.
+
+Probe points in base/ccpu386/c_xcptn.c before dispatch used saved
+instruction EIP, selector caches, general registers, CPL, VM, IF, CR3,
+instruction and stack bytes by read-only RAM page walk. Count ordinary
+V86 traps, privileged CLI/STI, flags and I/O traps separately. Keep
+divide faults, unexpected protected GP and page fault context. Segment
+not present and demand faults also occur on good runs. "First" below
+means first retained abnormal GP or divide, not the first CPU trap.
+Probe c_main.c after ica_intack and before do_intrupt for actual vector,
+CS:EIP and SS:ESP. M includes physical store values in 9F800-9FFFF.
+N and subsequent arms sample stack PTEs there instead. Count aligned
+ESP stores separately from the rest. No reliance on PIC isr_depth.
+No inference of IRET from EOI. A run of decreasing stack pointers
+measures outstanding stack growth, not every intervening instruction.
+
+### First abnormal sites
+
+| Arm and client | Phase | CS:EIP | Linear | Observation |
+| --- | --- | --- | --- | --- |
+| J1, J6, M12, N2 | first EXIT or desktop | 14E7:674E | 9FD0E | WINOLDAP, P5 frame prefix FB0C646B45 |
+| J12 | second PIF, stage 5 | 1517:26DC | 9FC7C | WINOLDAP |
+| K8, Now2 | first PIF, stage 4 or 2 | 1517:2627 | 9FBC7 | WINOLDAP |
+| K10, M3 | second launch | 176F:155A, 176F:1416 | 9FFDA, 9F1F6 | PROGMAN |
+| Pre10 | first PIF, stage 2 | 1517:2627 | 9FBC7 | same instruction site with pre-D3 timer |
+| Pre13 | first EXIT | first GP at linear 9FF71 | 9FF71 | later GP at 80008B61, text timeout |
+
+M12 first GP selector error 0, xcode 1 (FAULT_LIMITCHK_SEG_LIMIT),
+CPL 3, VM 0, IF 1, CR3 001DC000, CS base 995C0, SS:ESP 14C7:1C24,
+DS=ES=14C7. Code 00800000EC0A0000681A3000760A3000. Stack prefix
+A9561000361C2C08C7143C1C. N2 hit the same CS:EIP and SS:ESP with
+different bytes 000027710080982A0280280078800232. Now2 first GP
+1517:2627, SS:ESP 14C7:1A40, CR3 001DC000, xcode 1, bytes
+80982A02802800788006320000906D00. Displayed USER.EXE addresses
+are not reliable substitutes for first exception coordinates.
+
+### Physical overlap and causal controls
+
+1. The PIF VM and Windows desktop map different physical frames at
+   linear 9F000. In M12, during the PIF, PTE 317067 selected 317000.
+   The VMM used the adjacent lower stack page at linear 806A5000.
+   N2 independently read the stack PTE 9F067 and low PTE 317007.
+2. In M12, 72 successive vector 50h entries at 0028:80022A98
+   stepped ESP down by 44h bytes per entry, 806A6E94 to 806A5BB8.
+   All fell in one GetTickCount bucket, not proof of zero elapsed time.
+   The ring-0 call at 0028:80006D8A pushed 80006D90 at 806A5D0C,
+   physically 9FD0C. On desktop return the low PTE was 9F027.
+   The GP instruction began at physical 9FD0E, bytes 00 80 matching
+   the high half of that return address. This was not a missing key.
+3. In Now2, 73 consecutive IRQ0 entries at that same return site
+   descended from 806A6E28 to 806A5B08. The quick callback count rose
+   520 to 591 while supplemental D3 deliveries remained at 14.
+   PIC pending was only 2 at the first and 1 at the last acceptance.
+   Pre10 had 80 IRQ0 accepts over a similar descent, callback count
+   419 to 496 with no D3. A low pending count alone cannot demonstrate
+   safe interrupt spacing. The pre-D3 object does not remove the defect.
+4. The mechanism is rapid timer catch-up while the guest re-enables
+   interrupts before unwinding. The stack can spill into a page later
+   executed by Win16. Some successful runs also reached the page.
+   A spill need not hit subsequently executed bytes. Which timing,
+   stack and code location coincide determines the visible result.
+   No evidence here requires changing normal TLB translation, keyboard
+   delivery, opcode semantics, or the P5 command checks.
+
+### Batch ledger
+
+| Arm | Mask | Passed | Other observations |
+| --- | --- | --- | --- |
+| J | A | 10/14 | three GP, one visible prompt handoff timeout |
+| K | B | 12/14 | two GP |
+| M | B | 11/14 | two GP and one initial WIN timeout |
+| N | A | 13/14 | one GP |
+| Pre | B | 11/14 | 39befd87 timer only, two GP and one initial WIN timeout |
+| Now | A | 11/14 | current timer, one GP and two initial WIN timeouts |
+| Again | B | 13/14 | same Now EXE, one idle CPU rejection before Windows |
+| Cap | B | 14/14 | one pending IRQ0, max same-site descent 52 accepts |
+| Pace | A | 13/14 | existing XP spacing switch on, max descent 15, one handoff timeout |
+| Last | A | 11/14 | same Now EXE, two GP and one stack fault |
+
+Last4 PROGMAN GP 176F:1554 at 9FFD4. Last10 WINOLDAP GP 14E7:5686
+at 9EC46 with minimum observed VMM IRQ0 ESP 806A4C94. Last9 PROGMAN
+stack fault USER.EXE 0019:0961, first SS exception at 06CF:0961
+(linear 9E001, SS:ESP 1767:1F22, xcode 1, bytes FF76109ACB021701).
+These two adjacent-page sites were outside the physical write probe.
+Do not infer a physical mapping from the linear address alone.
+
+The original divide dialog did not recur. The exact P5 USER.EXE
+0001:0009 and 001C:1335 dialogs were not established as matches.
+Thus a shared failure mechanism for a reproduced subset is supported.
+A single root for all six historical cases remains unproved. J/K and
+M/N used different probe costs. No claim about incidence or speed.
+An idle rejection in Again had no Windows trace. No retries counted
+as passes. The P5 keyboard and readiness failures remain distinguishable
+from a modal fault. The installed image hash still matches P4.
+
+### Decision and projected XP cost
+
+Selected XP SP1 a2f6d7c93 bodies, zero-context Git diff, probes removed.
+P6 itself has zero mirror delta. Diagnostic candidates only:
+
+| Choice | Per-file XP points and lines | Decision |
+| --- | --- | --- |
+| Revert D3 | timer.c 12 +235/-9 to 12 +231/-9 | Reproduced, loses idle service |
+| Cap master IRQ0 pending at one | ica.c 9 +70/-8 to 10 +71/-9 | Suppresses bursts but merges ticks and couples PIC to a device |
+| Enable existing hack_active | timer.c 12 +235/-9 to 13 +236/-10 | Suppresses deep descent but merges requests and adds a callback with lifecycle and archive obligations |
+
+Prefer a separate isolated experiment on spacing at the existing
+timer_multiple_ints producer. Preserve the PIT phase, pending count,
+idle progress and guest-independent behavior. Measure effective CCPU
+work between callbacks and do not keep generating a fresh burst on
+every quick queue dispatch. Compare against a single paced producer
+that also accounts for supplemental service. Do not use a PC address,
+stack threshold, BIOS mode or Windows version in the product. Budget
+one timer.c hunk, approximately 3-10 changed lines for a first
+spacing-only probe. Exact XP delta needs a concrete implementation.
+A new deferred state would require a separate snapshot and teardown
+review. Do not promote either diagnostic switch as a patch.
+
+Require simultaneous IRQ0 accept, EOI, matching IRET, callback spacing,
+stack low-water and page write evidence, including the adjacent page,
+and a first divide operand trace. Repeat both PIFs and the idle control,
+SPC386/486 PIT contracts, Win95 boot and MIDI plus notification sound,
+WinMe audio and time drift before any implementation decision. No
+tracked code means no change in CC, interfaces, dependencies, test
+ownership, layout, or production performance. Reused cached objects,
+kept all diagnostics outside src/test and did not run publication.
