@@ -70,19 +70,23 @@ try {
         { env: { ...process.env, RUN_DIR: repo, SOFTPC_FROM: first }, stdio: 'pipe' });
     const graph = layers.slice(0, -1).map(owner => 'build src/' + owner + '/all: phony').join('\n');
     writeFileSync('build.ninja', graph + '\n');
-    mkdirSync('src/app-softpc');
-    writeFileSync('src/app-softpc/local.c', '');
-    reuse();
-    for (const [index, owner] of layers.slice(0, -1).entries()) {
-        mkdirSync('src/' + owner);
-        const path = 'src/' + owner + '/local.c';
-        writeFileSync(path, '');
-        for (const [start, first] of layers.entries()) {
-            if (start <= index) reuse(first);
-            else assert.throws(() => reuse(first), /Changes outside selected layers/);
-        }
-        unlinkSync(path);
+    // Each start accepts its entire suffix. With every layer dirty, the
+    // real Git diagnostic must list exactly the excluded inner prefix.
+    const paths = layers.map(owner => 'src/' + owner + '/local.c');
+    for (let i = layers.length - 1; i >= 0; --i) {
+        mkdirSync('src/' + layers[i]);
+        writeFileSync(paths[i], '');
+        reuse(layers[i]);
     }
+    for (let i = 1; i < layers.length; ++i) {
+        assert.throws(() => reuse(layers[i]), error => {
+            assert.match(error.message, /Changes outside selected layers/);
+            const blocked = error.stderr.toString().match(/src\/[\w-]+\/local\.c/g);
+            assert.deepEqual(blocked.sort(), paths.slice(0, i).sort());
+            return true;
+        });
+    }
+    for (const path of paths.slice(0, -1)) unlinkSync(path);
     writeFileSync('CMakeLists.txt', '');
     assert.throws(reuse, /Changes outside selected layers/);
     unlinkSync('CMakeLists.txt');

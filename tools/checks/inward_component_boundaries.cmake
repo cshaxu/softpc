@@ -30,6 +30,11 @@ function(softpc_check_component_root relative_root owner)
         string(TOLOWER "${text}" text)
         string(REPLACE "\\" "/" text "${text}")
         foreach(component IN LISTS outward)
+            # Every path or target spelling contains the component's target prefix.
+            string(FIND "${text}" "${prefix_${component}}" hit)
+            if(hit EQUAL -1)
+                continue()
+            endif()
             if(text MATCHES "${component}/|(src|test)/${component}")
                 lib_reject(
                     "Outward component path reference: ${relative_root}/${path}: ${owner} -> ${component}")

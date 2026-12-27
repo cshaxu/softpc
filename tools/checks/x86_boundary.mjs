@@ -212,14 +212,13 @@ function checkNames(files) {
     const imports = new Map();
     for (const tree of ['src', 'test']) {
         const test = tree === 'test';
-        for (const [file, path] of files) {
+        for (const [file, source] of files) {
             const product = /^(src|test)\/(integration\/)?app-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file);
             if (!file.startsWith(tree + '/') || !product && !/^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file)) continue;
             const exempt = /^src\/(lib\/types|x86-debug)\//.test(file);
             const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
             const linux = file.includes('/linux/');
             const abi = dir.replace(/_(linux|win32)$/, '');
-            const source = logicalSource(readFileSync(path, 'latin1'));
             symbols(product ? source.replace(/__attribute__\s*\(\([^)]*\)\)/g, '').replace(/\bIFN\d+\s*\(/g, '(') : source, (name, kind, local, definition) => {
                 if (!name) return;
                 if (product && !local && ((name === 'main' && kind === 'function') ||
@@ -287,15 +286,19 @@ function checkDriver(source, command, release) {
     return driver;
 }
 
-export function checkBoundary(root, database, release = true) {
+export function readBoundary(root, database) {
     const key = path => relative(root, path).replaceAll('\\', '/').toLowerCase();
     const files = new Map();
     for (const tree of ['src', 'test']) {
         for (const name of readdirSync(resolve(root, tree), { recursive: true })) {
             const path = resolve(root, tree, name);
-            if (/\.(?:c|h|rc)$/i.test(name)) files.set(key(path), path);
+            if (/\.(?:c|h|rc)$/i.test(name)) files.set(key(path), readFileSync(path, 'latin1'));
         }
     }
+    return { root, key, files, commands: JSON.parse(readFileSync(database, 'utf8')) };
+}
+
+export function checkBoundary({ root, key, files, commands }, release = true) {
     const scanned = new Set(), portableScanned = new Set();
     const contents = new Map();
 
@@ -317,7 +320,7 @@ export function checkBoundary(root, database, release = true) {
         const fail = detail => { throw Error('x86 boundary: ' + file + ' -> ' + detail); };
         let text = contents.get(file);
         if (text === undefined) {
-            text = logicalSource(readFileSync(files.get(file), 'latin1'));
+            text = logicalSource(files.get(file));
             if (/^src\/(emulator|ibmpc-product)\//.test(file)) {
                 const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
                 if (/\b(?:lib_bool\s+(?:keep_mouse_capture_on_unfocus|full_screen)|kvm_types_window_content_policy\s+content_policy|kvm_types_session_selection\s+display)\s*;/.test(code))
@@ -371,7 +374,7 @@ export function checkBoundary(root, database, release = true) {
     }
 
     const contexts = new Map();
-    for (const { file, directory, command, output } of JSON.parse(readFileSync(database, 'utf8'))) {
+    for (const { file, directory, command, output } of commands) {
         const source = key(resolve(directory, file));
         const shared = /^src\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.exec(source);
         if (shared || adapter.test(source)) {
@@ -398,8 +401,8 @@ export function checkBoundary(root, database, release = true) {
     const inactive = { quote: [], include: defaults, seen: scanned };
     const portable = { ...inactive, portable: true, seen: portableScanned };
     for (const file of files.keys()) inspect(file, portableApp(file) ? portable : inactive);
-    checkNames(files);
+    checkNames(contents);
 }
 
 if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)
-    checkBoundary(process.argv[2], process.argv[3], !process.argv[4] || process.argv[4] === 'Release');
+    checkBoundary(readBoundary(process.argv[2], process.argv[3]), !process.argv[4] || process.argv[4] === 'Release');

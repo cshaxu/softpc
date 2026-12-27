@@ -36,7 +36,6 @@ static lib_i32 bit_case(const softpc_test_cpu *cpu, lib_u32 operation,
     source = (lib_u32)index;
     if (!operand32) source = 0xa5a50000u | (source & 0xffffu);
 
-    cpu->reset(cpu->context);
     sas_disable_20_bit_wrapping();
     sas_storedw(0x10008, 0x0000ffff); sas_storedw(0x1000c, 0x00009a00);
     sas_storedw(0x10010, 0x0000ffff); sas_storedw(0x10014, 0x00009200);
@@ -75,6 +74,8 @@ static lib_i32 bit_case(const softpc_test_cpu *cpu, lib_u32 operation,
 int softpc_test_bit_index(const softpc_test_cpu *cpu)
 {
     lib_i32 failures = 0;
+    /* Each case reloads the program, registers and full operand segment. */
+    cpu->reset(cpu->context);
     for (lib_u32 op = 0; op < 4; ++op)
     for (lib_u32 wide = 0; wide < 2; ++wide)
     for (lib_u32 address = 0; address < 2; ++address)

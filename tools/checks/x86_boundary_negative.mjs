@@ -1,21 +1,34 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { checkBoundary } from './x86_boundary.mjs';
+import { checkBoundary, readBoundary } from './x86_boundary.mjs';
 
 const root = mkdtempSync(join(process.cwd(), 'x86-boundary-')).replaceAll('\\', '/');
-const check = (release = false) => checkBoundary(root, join(root, 'compile_commands.json'), release);
+const databasePath = join(root, 'compile_commands.json');
+let fixture;
+const check = (release = false) => checkBoundary(fixture ?? readBoundary(root, databasePath), release);
 
 function write(name, body) {
     const path = join(root, name);
+    if (fixture) {
+        if (name === 'compile_commands.json') fixture.commands = JSON.parse(body);
+        else fixture.files.set(fixture.key(path), body);
+        return;
+    }
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, body);
+}
+
+function remove(name) {
+    const path = join(root, name);
+    if (fixture) fixture.files.delete(fixture.key(path));
+    else rmSync(path);
 }
 
 function reject(name, body, reason = /x86 boundary/) {
     write(name, body);
     assert.throws(check, reason, name + ' ' + body);
-    rmSync(join(root, name));
+    remove(name);
 }
 
 try {
@@ -121,6 +134,9 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     write('src/app-softpc/product/extensions.c', '#include <emulator/snapshot/snapshot_interface.h>');
     write('src/app-softpc/compat/good.c', 'static int app_softpc_compat_state;');
     write('test/integration/app-softpc/legal.c', 'void integration_app_softpc_test_run(void) {}');
+    // The first two rejections and this positive fixture exercise disk discovery.
+    // Mutate the same inputs in memory afterwards. Never reuse a check result.
+    fixture = readBoundary(root, databasePath);
     check();
     for (const [probe] of probes)
         reject('test/app-softpc/machine/bad.c', '#include "../softpc.new/base/' + probe + '_interface.h"', /-> test\/app-softpc\/softpc\.new\/base/);
@@ -156,13 +172,13 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
         write('src/' + header, '/* interface */');
         reject('src/app-softpc/machine/illegal.c', '#include <' + header + '>', /illegal\.c/);
     }
-    const database = readFileSync(join(root, 'compile_commands.json'));
+    const database = readFileSync(databasePath);
     write('compile_commands.json', JSON.stringify([{
         directory: root, file: 'test/ibmpc-product/peer.c', command: 'cc -I"' + root + '/src/lib/ini"'
     }]));
     write('test/ibmpc-product/peer.h', '#include <ini_interface.h>');
     reject('test/ibmpc-product/peer.c', '#include "peer.h"', /-> src\/lib\/ini\/ini_interface[.]h/);
-    rmSync(join(root, 'test/ibmpc-product/peer.h'));
+    remove('test/ibmpc-product/peer.h');
     write('compile_commands.json', JSON.stringify([{
         directory: root, file: 'test/lib/ini/ini.c', command: 'cc', output: 'src/ibmpc-product/helper.obj'
     }]));
@@ -185,7 +201,7 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     check(true);
     write('test/integration/app-softpc/fixture.h', '#include "embedded.c"');
     assert.throws(() => check(true), /embedded implementation/);
-    rmSync(join(root, 'test/integration/app-softpc/fixture.h'));
+    remove('test/integration/app-softpc/fixture.h');
     for (const flags of ['-O1 -DNDEBUG', '-O1 -O0', '-O1 -include embedded.c', '']) {
         compile(driver, flags);
         assert.throws(() => check(true), /Driver options:/);

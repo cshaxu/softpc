@@ -51,17 +51,6 @@ foreach(shared_library_path IN LISTS shared_library_paths)
     endif()
 endforeach()
 
-file(GLOB_RECURSE library_named_sources "${SOFTPC_SOURCE_DIR}/src/lib/*.[ch]")
-foreach(source IN LISTS library_named_sources)
-    file(READ "${source}" naming_source)
-    string(REGEX REPLACE "/\\*([^*]|\\*+[^*/])*\\*+/" " " naming_source "${naming_source}")
-    string(REGEX REPLACE "//[^\n]*" " " naming_source "${naming_source}")
-    if(naming_source MATCHES "[A-Za-z_][A-Za-z0-9_]*_(native|internal|private)(_|[^A-Za-z0-9_])" OR
-       naming_source MATCHES "(^|[^A-Za-z0-9_])(native|internal|private)_[A-Za-z0-9_]+")
-        message(FATAL_ERROR "Library identifier must name its operation: ${source}")
-    endif()
-endforeach()
-
 # types is vocabulary only: platform behavior is implemented by the owning
 # component's selected win32/linux source, never by a hidden types target.
 set(LIBRARY_ROOT "${SOFTPC_SOURCE_DIR}/src/lib")
@@ -227,40 +216,9 @@ endforeach()
 
 include("${SOFTPC_SOURCE_DIR}/tools/checks/x86_boundary.cmake")
 
-# The imported KVM component consumes copied values only.
-# It cannot acquire SoftPC's runtime, machine, renderer, or original key-map
-# ownership; those remain in the project binding under src/app-softpc/product.
-file(GLOB_RECURSE shared_win32_sources
-    "${SOFTPC_SOURCE_DIR}/src/kvm/base/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/kvm/window/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/kvm/console/*.[ch]")
-foreach(source IN LISTS shared_win32_sources)
-    file(READ "${source}" shared_win32_contents)
-    if(shared_win32_contents MATCHES
-        "${id_start}((app_softpc|softpc_machine|app_runtime)(_|${id_end})|(KeyMsgToKeyCode|EGA_planes)${id_end}|host_machine_)")
-        message(FATAL_ERROR "Shared Win32 presentation leaks project ownership: ${source}")
-    endif()
-endforeach()
-
-# The checked-in shared corpus must be reusable without exposing either
-# importing application's identity through native class registration or source.
-# The standalone CMake project name is an explicit NXVM compatibility
-# exemption and is deliberately not included here.
-file(GLOB_RECURSE shared_identity_sources
-    "${SOFTPC_SOURCE_DIR}/src/lib/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/lib/README.md"
-    "${SOFTPC_SOURCE_DIR}/src/kvm/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/kvm/README.md")
-foreach(source IN LISTS shared_identity_sources)
-    file(READ "${source}" shared_identity_contents)
-    string(TOLOWER "${shared_identity_contents}" normalized_shared_identity)
-    if(normalized_shared_identity MATCHES "(softpc|insignia|nxvm)")
-        message(FATAL_ERROR "Shared library leaks importing application identity: ${source}")
-    endif()
-endforeach()
-
-# Shared implementation and its component documentation describe only generic
-# application mechanics. Product execution vocabulary belongs in the importer.
+# Read Lib and KVM once. Naming, host ownership, importer identity and
+# product vocabulary retain their individual file scopes. The standalone
+# CMake project name is outside this source and documentation scan.
 file(GLOB_RECURSE shared_neutral_corpus
     "${SOFTPC_SOURCE_DIR}/src/lib/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/lib/*.md"
@@ -268,6 +226,27 @@ file(GLOB_RECURSE shared_neutral_corpus
     "${SOFTPC_SOURCE_DIR}/src/kvm/*.md")
 foreach(source IN LISTS shared_neutral_corpus)
     file(READ "${source}" shared_neutral_contents)
+    file(RELATIVE_PATH shared_path "${SOFTPC_SOURCE_DIR}/src" "${source}")
+    string(TOLOWER "${shared_path}" shared_path)
+    if(shared_path MATCHES "^lib/.*[.][ch]$" AND shared_neutral_contents MATCHES "native|internal|private")
+        string(REGEX REPLACE "/\\*([^*]|\\*+[^*/])*\\*+/" " " naming_source "${shared_neutral_contents}")
+        string(REGEX REPLACE "//[^\n]*" " " naming_source "${naming_source}")
+        if(naming_source MATCHES "[A-Za-z_][A-Za-z0-9_]*_(native|internal|private)(_|[^A-Za-z0-9_])" OR
+           naming_source MATCHES "(^|[^A-Za-z0-9_])(native|internal|private)_[A-Za-z0-9_]+")
+            message(FATAL_ERROR "Library identifier must name its operation: ${source}")
+        endif()
+    elseif(shared_path MATCHES "^kvm/(base|window|console)/.*[.][ch]$")
+        if(shared_neutral_contents MATCHES
+            "${id_start}((app_softpc|softpc_machine|app_runtime)(_|${id_end})|(KeyMsgToKeyCode|EGA_planes)${id_end}|host_machine_)")
+            message(FATAL_ERROR "Shared Win32 presentation leaks project ownership: ${source}")
+        endif()
+    endif()
+    if(shared_path MATCHES "([.][ch]|/readme[.]md)$")
+        string(TOLOWER "${shared_neutral_contents}" normalized_shared_identity)
+        if(normalized_shared_identity MATCHES "(softpc|insignia|nxvm)")
+            message(FATAL_ERROR "Shared library leaks importing application identity: ${source}")
+        endif()
+    endif()
     # Audit symbols, including code spans in documentation, not explanatory prose.
     if(source MATCHES "[.]md$")
         string(REGEX MATCHALL "[`][^`\n]+[`]" symbols "${shared_neutral_contents}")

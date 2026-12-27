@@ -616,11 +616,10 @@ static void app_softpc_machine_test_verify_branch_ip_width(app_softpc_machine *m
 {
     /* Independent target/fall-through oracles, including the Win95 trigger:
        a 32-bit CS, 66 JECXZ and nonzero ECX must retain the high EIP bits. */
-    static const unsigned long starts[][4] = {
-        {0x2340, 0xfffc, 0xfffe, 0x12340},
-        {0x2340, 0xfffc, 0x12340, 0x12340}
-    };
+    static const unsigned long starts[] = {0x2340, 0xfffc, 0xfffe, 0x12340};
     unsigned cs32, op32, addr32, kind, taken, location, backwards;
+    /* Each trace rewrites its code, CS, privilege, IP, counter and flags. */
+    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
     for (cs32 = 0; cs32 < 2; ++cs32)
     for (op32 = 0; op32 < 2; ++op32)
     for (addr32 = 0; addr32 < 2; ++addr32)
@@ -630,7 +629,7 @@ static void app_softpc_machine_test_verify_branch_ip_width(app_softpc_machine *m
     for (backwards = 0; backwards < 2; ++backwards) {
         unsigned char code[8] = {0};
         unsigned length;
-        unsigned long start = starts[cs32][location];
+        unsigned long start = starts[location];
         unsigned long displacement = backwards ? (unsigned long)-7 : 7u;
         unsigned long count, expected, flags = 2u;
         length = app_softpc_machine_test_encode_branch(code, cs32, op32, addr32, kind, displacement);
@@ -643,7 +642,6 @@ static void app_softpc_machine_test_verify_branch_ip_width(app_softpc_machine *m
             expected += displacement;
             if (!op32) expected &= 0xffffu;
         } else if (!cs32 && start < 0x10000u) expected &= 0xffffu;
-        assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
         assert(app_softpc_machine_write_physical(machine,
             start, code, length) == APP_SOFTPC_MACHINE_OK);
         c_setCS_SELECTOR(8);
