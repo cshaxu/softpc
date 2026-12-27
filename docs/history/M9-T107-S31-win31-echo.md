@@ -172,3 +172,25 @@ SHA-256 f867281c6541437c08bc6734d5631abebf9901bbab531c0050079b06033d3996.
 114/114 (73 units, 21 integrations, 20 checks), including desktop and
 native audio. Restart passed in 25.27 s. CTest 31.41 s, technical wall
 50.68 s before Git. No claim for excluded inner tests.
+
+## Accepted packet
+
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S30 and admitted S31 investigation, then approved the P2 repair. |
+| Objective | Prevent the first C echo timeout after the Win3.1 DOS mode switch. |
+| Non-goals | No production edits, guest changes or relaxed qualification. |
+| Reference Baseline | 3af33003 and the P1 findings. |
+| Candidate Proposal | Win3.1 echo investigation, retained above |
+| Files And ABI Surface | Runtime restart integration driver, isolated probes and task records. Public ten directories frozen. |
+| Applicable Rules | Task reading set, ownership, isolation, evidence and eight quality checks. |
+| Verification | Isolated normal, contention and missing-C probes on overlays, then full delivery from app-softpc with global gates and dual publication. |
+| Expected Markers | Confirm successive prompt frames with guest cursor activity before one C, original echo and later transitions. Missing C must fail. |
+| Asset Needs | Coordinator owns build/s31, per-run output and exit logs, 4 GiB, 20 minutes per batch, 4 minutes idle. Preserve caches and media. |
+| Reporting Requirements | Evidence, causal scope, alternatives, recommendation and limitations. |
+| Stop Conditions | Unsafe writes, unexpected input changes, unbounded waits or budget exhaustion. |
+| Exit Criteria | Focused proof, regression, review, push and clean scratch. Await owner acceptance. |
+| Original Owner Request | 好，保持公共十组件冻结，准入T107 S31，采用多agent并行调查Win3.1重启后首字符回显偶发超时的问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议。 P2 批准修复 |
+| Similar-Issue Sweep | Compare other prompt waits, input and rendering transitions. |

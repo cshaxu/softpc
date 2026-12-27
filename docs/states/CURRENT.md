@@ -2,7 +2,9 @@
 
 ## Current Work
 
-M9 T107 S31 P2 test repair verified for owner review. Shared packages frozen. T107 remains open.
+M9 T107 S32 P1 investigation delivered for owner review. Shared packages frozen. T107 remains open.
+
+Owner accepted and closed [S31](../history/M9-T107-S31-win31-echo.md) at ee824a51.
 
 Owner accepted and closed [S30](../history/M9-T107-S30-shared-unit-ownership.md) at ece3e8ed. Shared packages remain frozen.
 
@@ -20,7 +22,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S31 P2 [App qualification](../proposals/win31-echo.md#p2-repair-and-review) 114/114 from app-softpc with unchanged shared packages.
+M9 T107 S31 P2 [App qualification](../history/M9-T107-S31-win31-echo.md#p2-repair-and-review) 114/114 from app-softpc with unchanged shared packages.
 
 Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/254 in 59.53 s before Git. Both releases verified SHA-256 232377b14f1abb5d3ad0492d8899bef17c2f4915145fc33286fc29f3e8868080 with INIs preserved. See [qualification](../history/M9-T107-S30-shared-unit-ownership.md#p1-verification-and-eight-checks).
 
@@ -53,23 +55,23 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 
-## M9 T107 S31 Packet
+## M9 T107 S32 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S30 and admitted S31 investigation, then approved the P2 repair. |
-| Objective | Prevent the first C echo timeout after the Win3.1 DOS mode switch. |
-| Non-goals | No production edits, guest changes or relaxed qualification. |
-| Reference Baseline | 3af33003 and the P1 findings. |
-| Candidate Proposal | [Win3.1 echo investigation](../proposals/win31-echo.md) |
-| Files And ABI Surface | Runtime restart integration driver, isolated probes and task records. Public ten directories frozen. |
-| Applicable Rules | Task reading set, ownership, isolation, evidence and eight quality checks. |
-| Verification | Isolated normal, contention and missing-C probes on overlays, then full delivery from app-softpc with global gates and dual publication. |
-| Expected Markers | Confirm successive prompt frames with guest cursor activity before one C, original echo and later transitions. Missing C must fail. |
-| Asset Needs | Coordinator owns build/s31, per-run output and exit logs, 4 GiB, 20 minutes per batch, 4 minutes idle. Preserve caches and media. |
-| Reporting Requirements | Evidence, causal scope, alternatives, recommendation and limitations. |
-| Stop Conditions | Unsafe writes, unexpected input changes, unbounded waits or budget exhaustion. |
-| Exit Criteria | Focused proof, regression, review, push and clean scratch. Await owner acceptance. |
-| Original Owner Request | 好，保持公共十组件冻结，准入T107 S31，采用多agent并行调查Win3.1重启后首字符回显偶发超时的问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议。 P2 批准修复 |
-| Similar-Issue Sweep | Compare other prompt waits, input and rendering transitions. |
+| Admission And Approval | Owner closed S31 and approved isolated S32 investigation only. |
+| Objective | Trace POST, mode and desktop waits under contention. |
+| Non-goals | No tracked code, product, permanent test or media changes. No publication. |
+| Reference Baseline | ee824a51 and S31 traces. |
+| Candidate Proposal | [Restart pressure](../proposals/restart-pressure.md) |
+| Files And ABI Surface | Records and disposable probes only. All ten shared directories frozen. |
+| Applicable Rules | Task reading set, isolation and evidence rules. |
+| Verification | Separate overlay clients, normal and pinned runs, stage and guest evidence. No delivery build. |
+| Expected Markers | Distinguish late progress, missing keys, incorrect guest state and stale images. |
+| Asset Needs | Coordinator owns build/s32 with per-run logs and exits. 4 GiB, 20 minutes per batch, 4 minutes idle. |
+| Reporting Requirements | Findings by stage, controls, limitations and repair proposals. |
+| Stop Conditions | Budget, unsafe writes or media drift. |
+| Exit Criteria | Evidence report ready for review and probes cleaned. |
+| Original Owner Request | 好，验收通过，收口S31，准入T107 S32，保持公共十组件冻结，采用多agent并行调查Win3.1重启压力测试中剩余的POST、模式切换及返回桌面超时问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议，暂不实施。 |
+| Similar-Issue Sweep | All cold boots, both PIF directions and desktop exits in the restart driver. |
