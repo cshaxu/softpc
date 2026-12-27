@@ -868,3 +868,97 @@ dependencies unchanged, private probes reuse the P5 fixture and
 existing PIT/IRQ tests, cached objects shared between isolated links,
 same policy on both CPU builds. No permanent test, interface or
 runtime changes. No full product delivery for this research packet.
+
+## S32 P8 focused pacing verification
+
+Decision: reject the P7 one-line D-half candidate. Keep production
+unchanged and defer a larger redesign. The corruption risk from P6
+remains open. Do not substitute a larger fixed delay or a PIC clamp.
+
+### Guest replay
+
+Private relinks on f16bc432 retained both PIFs and all P5 assertions.
+Twelve SPC486 processes per build, affinity 0x150000 current and
+0x1500 candidate. At the tenth qualifying vector 50h in a launch
+phase, block the executor for 175, 350 or 550 ms by worker index
+modulo three. Not all phases lasted to the trigger. Current received
+8/8/8 injections, D-half 5/8/7. Twelve current and eight candidate
+runs received both injections. All 24 runs passed, no target stack
+spill. Times min/median/max were 39.97/55.66/59.93 and
+45.47/69.82/74.03 seconds. Unequal trigger counts, host scheduling
+and instrumentation preclude speed or reliability rankings. Media
+digest matched P1. P7 historical controls still describe this candidate.
+
+Current had 10852 master IRQ0 accepts and EOIs after initial launch,
+D-half 15877 each. Maximum consecutive 68-byte descent at the P6
+site was two and five. Candidate worker 7 drained five pending down
+to one with supplemental count fixed at 42 and callback count at 896.
+Producer spacing has no control over that debt. Neither run reproduced
+the prior divide or exact USER fault. No new failure attributed to
+those instructions.
+
+### Eight tick sites
+
+Minimum repeat gaps were 366 current and 1000 D-half over 1732 and
+5183 eligible adjacent pairs by P7 criteria. No new eight-site pair
+in the real guest. Separately used the existing Quick Event restore
+interface with an empty queue, calibration_usec 10000, real 8, ideal
+1000 and host jump restart 1000. The two integer conversions in
+quick_ev.c yield 10000 * 1000 / 10000 * 8 / 1000 = 8. Mode 2 divisor
+23860, two heartbeats, both CPU builds and both policies produced
+four successive countdowns of eight before zero. This demonstrates
+a sufficient mechanism, not the historical ratio, which P7 did not
+record. A time floor cannot promise a minimum instruction count.
+
+### Conservation counterexample
+
+Extended only a disposable copy of pit_smoke. Reused its reset, clock
+freeze and mode 2 setup plus real Quick Event countdown, PIT, PIC,
+acknowledgement and EOI. Existing PIT assertions passed first.
+The private getIdealTime clock supplied a controlled remainder.
+For 1200 ideal heartbeats of 54925 us (65.91 s), group the first
+4 or 10 of every 200 into a single stall. On each grouped tick supply
+the number of remaining grouped ticks times 54925 us, then zero.
+Skip countdown work until the last grouped tick. Outside the stalled
+interval use 25, 50 or 100 percent of 5492 countdown units per tick
+with the initial ten-us conversion. These percentages are synthetic
+budgets, not measured host utilization. Use divisors 1024, 16384,
+23860 and 65536. Repeat without supplemental service and with one
+softpc_pit_service call per non-skipped iteration. No simulated
+sub-tick wakes beyond that call, adaptive recalibration or guest ISR.
+
+Mask the master, dispatch due events against each budget, then drain
+remaining timer callbacks without further PIT time. Unmask IRQ0 and
+acknowledge until empty. Every final PIC count matched the number of
+accepts. Expected periods are floor(1200 * 54925 * 1193 / 1000 /
+divisor). Both CPU builds gave byte-identical ledgers per variant.
+Each of the two service schedules had 24 cases per build per policy.
+Current preserved counts throughout. D-half missed six cases without
+supplement and the following three with supplement, all at 25 percent.
+
+| Divisor | Group | Expected | Current before drain / final | D-half before drain / final |
+| --- | --- | --- | --- | --- |
+| 1024 | 4 | 76787 | 74667 / 76787 | 39822 / 57268 |
+| 1024 | 10 | 76787 | 72394 / 76787 | 38610 / 56056 |
+| 16384 | 10 | 4799 | 4636 / 4799 | 3440 / 4531 |
+
+A separate SPC486 replay counted discarded requests at both backlog
+clamps in timer.c. The totals were 19519, 20731 and 268 respectively,
+exactly the three deficits. All other cases with supplemental service
+discarded zero. The losses occur before the PIC. At divisor 1024
+the 15-second limit is 17478, with 17446 still due at final drain.
+This is a controlled capacity
+limit, not an observed Win3.1 loss rate. At 50 and 100 percent both
+policies preserved counts after draining. In a control with separate
+heartbeats and only countdown work withheld the ledgers agreed,
+including some common low-budget losses. Representing elapsed time
+in the first grouped tick matters.
+
+### Scope and audit
+
+No additional implementation recommended within this budget. Reopen
+only with a reproducible user case or a design preserving both debt
+and safe delivery. No change to tracked src/test, XP deltas, CC,
+state or ownership, component dependencies, test scope or interface
+symmetry. Reused cached inputs and existing checks, isolated all
+fault injection, collected timing and counter evidence, no release.

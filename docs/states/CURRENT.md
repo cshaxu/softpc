@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S32 [P4 keyboard handoff investigation](../proposals/restart-pressure.md#s32-p4-keyboard-handoff) delivered. [P5 driver repair](../proposals/restart-pressure.md#s32-p5-driver-repair) accepted. [P6 guest fault investigation](../proposals/restart-pressure.md#s32-p6-guest-fault-investigation) delivered. [P7 timer pacing investigation](../proposals/restart-pressure.md#s32-p7-irq0-pacing) delivered for review. Shared packages frozen. T107 remains open.
+M9 T107 S32 [P4 keyboard handoff investigation](../proposals/restart-pressure.md#s32-p4-keyboard-handoff) delivered. [P5 driver repair](../proposals/restart-pressure.md#s32-p5-driver-repair) accepted. [P6 guest fault investigation](../proposals/restart-pressure.md#s32-p6-guest-fault-investigation) delivered. [P7 timer pacing investigation](../proposals/restart-pressure.md#s32-p7-irq0-pacing) delivered. [P8 focused pacing verification](../proposals/restart-pressure.md#s32-p8-focused-pacing-verification) delivered for review. D-half rejected. Shared packages frozen. T107 remains open.
 
 Owner accepted and closed [S31](../history/M9-T107-S31-win31-echo.md) at ee824a51.
 
@@ -62,10 +62,10 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S31 and approved P1 and P2 research, then P3 D3 implementation in the existing PIT port ABI. P3 accepted, P4 isolated investigation approved. Owner accepted P5 and authorized isolated P6 and P7 investigations. |
-| Objective | Compare XP spacing and timer catch-up scheduling against P6 and historical controls. |
+| Admission And Approval | Owner closed S31 and approved P1 and P2 research, then P3 D3 implementation in the existing PIT port ABI. P3 accepted, P4 isolated investigation approved. Owner accepted P5 and authorized isolated P6, P7 and P8 investigations. |
+| Objective | Check short callback gaps, PIC debt and long-run PIT counts under controlled delays. |
 | Non-goals | No production, guest or shared component changes. |
-| Reference Baseline | e7a11cb9 and P6 CPU traces. |
+| Reference Baseline | f16bc432 and P6-P7 CPU traces. |
 | Candidate Proposal | [Restart pressure](../proposals/restart-pressure.md) |
 | Files And ABI Surface | Records and isolated build/s32 probes only. No ABI change. All ten shared directories frozen. |
 | Applicable Rules | Task reading set, isolation and evidence rules. |
@@ -75,5 +75,5 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 | Reporting Requirements | Findings by stage, controls, limitations and repair proposals. |
 | Stop Conditions | Budget, unsafe writes or media drift. |
 | Exit Criteria | Evidence delivered and probes cleaned. Await owner review. |
-| Original Owner Request | 好，验收通过，收口S31，准入T107 S32，保持公共十组件冻结，采用多agent并行调查Win3.1重启压力测试中剩余的POST、模式切换及返回桌面超时问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议，暂不实施。 P2 好，批准S32追加P2，采用多agent并行预研方案C和D，重点研究方案D。先隔离实测，重新验证S25和S28的历史问题，给我完整的方案对比、XP镜像diff规模、性能和圈复杂度变化及修复建议，暂不修改生产代码。 P3 好，批准S32追加P3，按照方案D3正式实施，补齐四组永久回归测试，重新验证S25和S28的历史问题，保持公共十组件冻结，严格落实八项质量规范，XP镜像diff点位零增长，老规矩大五件套。 P4 好，验收通过，S32追加P4，采用多agent并行调查剩余的键盘交接和命令输入时序问题，先隔离实测，区分生产代码问题和测试驱动问题，给我完整的方案对比、XP镜像diff规模和修复建议，暂不实施。 P5 这个问题跟前面修复过的很像呢，我要你进行同类问题审计和统一修复，你来执行。 P6 好，验收通过，S32追加P6，采用多agent并行调查这六次Win3.1客体异常，先隔离实测，捕获首次异常现场，确认是否存在共同根因，给我完整的调查报告、XP镜像diff规模和修复建议，暂不修改生产代码。 P7 好，按照你的建议将这份反馈修订后写入proposal，作为S33的规划。先继续S32追加P7，采用多agent并行预研方案C和D，重点研究方案D，先隔离实测，重新验证历史问题，给我完整的方案对比、XP镜像diff规模和修复建议，暂不修改生产代码。 |
+| Original Owner Request | 好，验收通过，收口S31，准入T107 S32，保持公共十组件冻结，采用多agent并行调查Win3.1重启压力测试中剩余的POST、模式切换及返回桌面超时问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议，暂不实施。 P2 好，批准S32追加P2，采用多agent并行预研方案C和D，重点研究方案D。先隔离实测，重新验证S25和S28的历史问题，给我完整的方案对比、XP镜像diff规模、性能和圈复杂度变化及修复建议，暂不修改生产代码。 P3 好，批准S32追加P3，按照方案D3正式实施，补齐四组永久回归测试，重新验证S25和S28的历史问题，保持公共十组件冻结，严格落实八项质量规范，XP镜像diff点位零增长，老规矩大五件套。 P4 好，验收通过，S32追加P4，采用多agent并行调查剩余的键盘交接和命令输入时序问题，先隔离实测，区分生产代码问题和测试驱动问题，给我完整的方案对比、XP镜像diff规模和修复建议，暂不实施。 P5 这个问题跟前面修复过的很像呢，我要你进行同类问题审计和统一修复，你来执行。 P6 好，验收通过，S32追加P6，采用多agent并行调查这六次Win3.1客体异常，先隔离实测，捕获首次异常现场，确认是否存在共同根因，给我完整的调查报告、XP镜像diff规模和修复建议，暂不修改生产代码。 P7 好，按照你的建议将这份反馈修订后写入proposal，作为S33的规划。先继续S32追加P7，采用多agent并行预研方案C和D，重点研究方案D，先隔离实测，重新验证历史问题，给我完整的方案对比、XP镜像diff规模和修复建议，暂不修改生产代码。 P8 行，继续 |
 | Similar-Issue Sweep | P5 scanned test and tool input observers, with guest faults tracked in TODO. P1 restart phases and P3 IRQ0 producer, service, callback, reload and archive review in the proposal. |
