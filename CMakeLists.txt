@@ -968,6 +968,44 @@ foreach(softpc_test_target IN ITEMS ${SOFTPC_TEST_TARGETS} app-softpc-test-confi
     endif()
 endforeach()
 
+# Native probes have separate processes and share the interactive lock below.
+function(softpc_host_test_options target)
+    lib_test_assertions(${target})
+    set_property(TARGET ${target} PROPERTY C_STANDARD 11)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+endfunction()
+
+function(softpc_host_test name resource lock)
+    string(REPLACE "_" "-" stem "${name}")
+    set(target integration-app-softpc-test-${stem}-smoke)
+    set(case integration/app-softpc/${name}_smoke)
+    add_executable(${target} test/${case}.c)
+    target_link_libraries(${target} PRIVATE ${ARGN})
+    softpc_host_test_options(${target})
+    add_test(NAME ${case} COMMAND ${target})
+    set_tests_properties(${case} PROPERTIES LABELS "${resource}" RESOURCE_LOCK "${lock}" TIMEOUT 30)
+endfunction()
+
+add_library(integration-app-softpc-test-broker-display OBJECT
+    test/lib/console-broker/display.c test/lib/console/win32/display.c)
+softpc_host_test_options(integration-app-softpc-test-broker-display)
+target_link_libraries(integration-app-softpc-test-broker-display PRIVATE lib-console)
+softpc_host_test(lib_native_midi_output native_audio native_midi lib-audio-midi)
+softpc_host_test(lib_console_broker_display desktop native_desktop
+    integration-app-softpc-test-broker-display lib-console)
+softpc_host_test(kvm_console_broker_display desktop native_desktop
+    integration-app-softpc-test-broker-display lib-console-broker kvm-console)
+softpc_host_test(kvm_frontend desktop native_desktop kvm-session lib-console-broker)
+softpc_host_test(kvm_window_modal desktop native_desktop kvm-window)
+softpc_host_test(kvm_window_retirement desktop native_desktop kvm-window)
+lib_window_test_fixture(integration-app-softpc-test-kvm-frontend-smoke desktop)
+lib_window_test_fixture(integration-app-softpc-test-kvm-window-modal-smoke desktop)
+lib_window_test_fixture(integration-app-softpc-test-kvm-window-retirement-smoke retirement)
+target_sources(integration-app-softpc-test-kvm-window-retirement-smoke PRIVATE test/kvm/window/retirement.c)
+set_tests_properties(integration/app-softpc/kvm_frontend_smoke PROPERTIES TIMEOUT 90 PROCESSORS 2)
+
 add_executable(integration-app-softpc-test-package-smoke test/integration/app-softpc/win32/package_smoke.c
     $<TARGET_OBJECTS:app-softpc-product-config>)
 # Use the released layout and immutable media with a disposable overlay configuration.
@@ -1042,8 +1080,7 @@ foreach(softpc_registered_test IN LISTS softpc_registered_tests)
         set_property(TEST "${softpc_registered_test}" APPEND PROPERTY RESOURCE_LOCK interactive)
         set_tests_properties("${softpc_registered_test}" PROPERTIES COST 20)
     endif()
-    list(FIND softpc_registered_labels "desktop" softpc_desktop_label)
-    if(softpc_desktop_label EQUAL -1)
+    if(NOT softpc_registered_test MATCHES "^integration/app-softpc/package_smoke(/|$)")
         set(softpc_test_work_directory
             "${CMAKE_CURRENT_BINARY_DIR}/test-work/${softpc_registered_test}")
         file(MAKE_DIRECTORY "${softpc_test_work_directory}")

@@ -2,7 +2,7 @@
 #include "kvm/console/console_interface.h"
 #include "../../lib/console-broker/display_interface.h"
 
-static lib_bool kvm_integration_test_restore_input(void *context, const kvm_types_input_event *event)
+static lib_bool integration_app_softpc_test_restore_input(void *context, const kvm_types_input_event *event)
 {
     lib_u32 *count = context;
     if (event->type == KVM_TYPES_EVENT_KEY) {
@@ -14,7 +14,7 @@ static lib_bool kvm_integration_test_restore_input(void *context, const kvm_type
     return LIB_TRUE;
 }
 
-static void kvm_integration_test_restore_failure(void *context, lib_u64 source, lib_status status)
+static void integration_app_softpc_test_restore_failure(void *context, lib_u64 source, lib_status status)
 { (void)context; (void)source; (void)status; lib_test_assert(0); }
 
 int main(void)
@@ -25,7 +25,7 @@ int main(void)
     lib_u32 records = 0;
     kvm_console_options options = {0};
     kvm_base_component_delivery callbacks = {
-        .input_sink = kvm_integration_test_restore_input, .input_context = &records, .failure_sink = kvm_integration_test_restore_failure
+        .input_sink = integration_app_softpc_test_restore_input, .input_context = &records, .failure_sink = integration_app_softpc_test_restore_failure
     };
     lib_test_assert(lib_console_create(&cooked) == LIB_STATUS_OK);
     lib_console_broker *broker = lib_console_broker_test_display_monitor(cooked);

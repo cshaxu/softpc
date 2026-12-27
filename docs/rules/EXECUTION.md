@@ -124,7 +124,9 @@ Use the [qualification recipe](../design/CODING.md#qualification) for the
 complete x86 build including tests. Exercise both supported guest CPU
 profiles where applicable. The x64 test supervisor is a host tool only.
 Use execution-class labels to distinguish unit and integration coverage;
-background-safe tests are not automatically unit tests. Name targeted
+background-safe tests are not automatically unit tests. Verify the shared
+import without desktop or audio dependencies. Verify native drivers in
+the importing repository under their integration resource locks. Name targeted
 integration cases and report passed, failed and unrun coverage accurately.
 Every tier retains required gates, actual-diff self-review and artifact checks.
 

@@ -127,9 +127,12 @@ for both access and behavior. A package, executable or source directory
 alone grants no testing rights. Treat a native provider as a separate
 boundary even where a historical host binding has no platform directory.
 
-The outer assembly owns a contract spanning several providers. Verify
-that contract at the assembly boundary or in an integration test. A unit
-can exercise real inward dependencies while testing its own result.
+The assembly that coordinates providers owns the unit for that coordination.
+An outer unit can exercise real inward dependencies while testing its own
+result. Shared test packages have no integration tier. The importing
+repository owns real-host qualification and product workflows. A provider
+may expose an authorized observation fixture to such a driver without
+granting it access to private implementation.
 Follow the [unit test rules](CODING.md#unit-test-correspondence) for
 fixtures, build inputs and assertion placement.
 

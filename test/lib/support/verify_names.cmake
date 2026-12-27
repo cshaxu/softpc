@@ -124,7 +124,7 @@ function(lib_test_check_names directory tree owner)
             endif()
         elseif(kind STREQUAL "OBJECT_LIBRARY")
             if((owner STREQUAL "lib" AND target STREQUAL "lib-test-console-win32-output-gate") OR
-               (owner MATCHES "^(lib|kvm)$" AND target MATCHES "^lib-test-(console-broker-display|window-win32-capture)$"))
+               (owner MATCHES "^(lib|kvm)$" AND target STREQUAL "lib-test-window-win32-capture"))
                 continue()
             endif()
         elseif(kind STREQUAL "EXECUTABLE")

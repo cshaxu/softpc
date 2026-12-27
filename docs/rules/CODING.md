@@ -78,9 +78,13 @@ including white-box probes, and check these eight properties.
 6. Compile and link only what the case needs. Inspect direct and transitive
    sources, object libraries, link interfaces and options. Sharing an
    executable does not expand a case's permissions.
-7. Give joint behavior to the responsible assembly or integration suite.
-   Keep provider-specific checks with each provider. A dependency call
-   alone does not change a unit's execution class.
+7. Classify a unit by the production contract it asserts. An assembly
+   unit may exercise real inward components under that owner's permissions.
+   Keep provider-specific checks with each provider. Shared packages register
+   only units, including their self-checks. Never open a real desktop window
+   (even hidden), interactive console or audio/MIDI endpoint in a unit.
+   Use controlled substitutes. Keep real-host drivers and end-to-end tests
+   in repository integration with the applicable resource labels and locks.
 8. When behavior moves, review and move its white-box cases, assertions,
    fault injection, fixtures, targets, registrations and gates in the
    same change. Preserve independent failures and observable caller tests.

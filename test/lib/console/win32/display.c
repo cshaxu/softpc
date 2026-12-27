@@ -72,36 +72,15 @@ static lib_win32_handle LIB_WIN32_WINAPI lib_console_win32_test_start_reader(lib
     if (lib_console_test_display_probe.fail_reader) { lib_console_test_display_probe.fail_reader = 0; return LIB_NULL; }
     return lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_TRUE, LIB_NULL);
 }
-/* Record the exact host sequence without activating a desktop window. */
 static void lib_console_win32_test_hide_owned_console(void)
 { lib_win32_show_window(lib_win32_get_console_window(), LIB_WIN32_SW_HIDE); }
-static lib_win32_hwnd lib_console_win32_test_focus_window;
-static lib_win32_bool lib_console_win32_test_minimized, lib_console_win32_test_accepted;
-static const char *lib_console_win32_test_focus_steps = "";
-
-static void lib_console_win32_test_focus_step(lib_win32_hwnd window, char step)
-{
-    lib_test_assert(window == lib_console_win32_test_focus_window && *lib_console_win32_test_focus_steps == step);
-    ++lib_console_win32_test_focus_steps;
-}
 #undef lib_win32_create_console_screen_buffer
 #define lib_win32_create_console_screen_buffer lib_console_win32_test_allocate_screen
 #undef lib_win32_set_console_active_screen_buffer
 #define lib_win32_set_console_active_screen_buffer lib_console_win32_test_select_screen
 #undef lib_win32_create_thread
 #define lib_win32_create_thread lib_console_win32_test_start_reader
-#undef lib_win32_get_console_window
-#define lib_win32_get_console_window() (lib_console_win32_test_focus_step(lib_console_win32_test_focus_window, 'W'), lib_console_win32_test_focus_window)
-#undef lib_win32_is_iconic
-#define lib_win32_is_iconic(w) (lib_console_win32_test_focus_step(w, 'I'), lib_console_win32_test_minimized)
-#undef lib_win32_show_window
-#define lib_win32_show_window(w, cmd) (lib_console_win32_test_focus_step(w, (cmd) == LIB_WIN32_SW_RESTORE ? 'R' : '?'), lib_console_win32_test_accepted)
-#undef lib_win32_set_foreground_window
-#define lib_win32_set_foreground_window(w) (lib_console_win32_test_focus_step(w, 'F'), lib_console_win32_test_accepted)
-#undef lib_win32_set_active_window
-#define lib_win32_set_active_window(w) (lib_console_win32_test_focus_step(w, 'A'), lib_console_win32_test_accepted ? (w) : LIB_NULL)
-#undef lib_win32_set_focus
-#define lib_win32_set_focus(w) (lib_console_win32_test_focus_step(w, 'K'), lib_console_win32_test_accepted ? (w) : LIB_NULL)
+#include "focus.h"
 #undef lib_win32_get_console_screen_buffer_info_ex
 #define lib_win32_get_console_screen_buffer_info_ex lib_console_win32_test_query_display
 #undef lib_win32_set_console_screen_buffer_info_ex
@@ -113,25 +92,6 @@ static void lib_console_win32_test_focus_step(lib_win32_hwnd window, char step)
 #include "lib/console/win32/reader.c"
 #include "lib/console/win32/output.c"
 #include "lib/console/win32/console.c"
-
-static void lib_console_win32_test_expect_focus(const char *steps)
-{
-    lib_console_win32_test_focus_steps = steps;
-    lib_console_request_focus();
-    lib_test_assert(!*lib_console_win32_test_focus_steps);
-}
-
-void lib_console_test_display_check_focus(void)
-{
-    lib_console_win32_test_expect_focus("W");
-    lib_console_win32_test_focus_window = (lib_win32_hwnd)&lib_console_win32_test_focus_window;
-    lib_console_win32_test_accepted = LIB_WIN32_TRUE;
-    lib_console_win32_test_expect_focus("WIFAK");
-    lib_console_win32_test_minimized = LIB_WIN32_TRUE;
-    lib_console_win32_test_expect_focus("WIRFAK");
-    lib_console_win32_test_minimized = lib_console_win32_test_accepted = LIB_WIN32_FALSE;
-    lib_console_win32_test_expect_focus("WIFAK");
-}
 
 /* A Console buffer can be wider or taller than the native window which its
  * current font and display can show. Keep the requested viewport shape where

@@ -2,7 +2,9 @@
 
 ## Current Work
 
-M9 T107 S29 P1 through P16 delivered for owner acceptance. Shared components refrozen. T107 remains open.
+M9 T107 S30 P1 delivered for owner acceptance. Shared tests refrozen. Production unchanged.
+
+Owner accepted and closed [S29](../history/M9-T107-S29-synchronization-contracts.md) at 6fdc0fdd. T107 remains open.
 
 Owner accepted and closed [S28](../history/M9-T107-S28-shared-quality-review.md) at d330d905.
 
@@ -16,7 +18,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S29 P16 Windows x86 SPC386 and SPC486. Full 253/253 in 77.44 s before Git. Both releases verified SHA-256 4501938bb18ac4d62487578ffa23349d5a6ced8f4e93056fde5a944852b4217a with INIs preserved. See [P9 through P16](../proposals/synchronization-contracts.md#p9-through-p16-retirement-and-final-review).
+M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/254 in 59.53 s before Git. Both releases verified SHA-256 232377b14f1abb5d3ad0492d8899bef17c2f4915145fc33286fc29f3e8868080 with INIs preserved. See [qualification](../proposals/shared-unit-ownership.md#p1-verification-and-eight-checks).
 
 ## Recent M9 Closures
 
@@ -47,23 +49,23 @@ M9 T107 S29 P16 Windows x86 SPC386 and SPC486. Full 253/253 in 77.44 s before Gi
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
 
-## M9 T107 S29 Packet
+## M9 T107 S30 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner appended P8–P16 after P7. Report each production diff estimate before edits. P8 covers the Window comment and digest. Owner approved P9 through P12 after isolation, immediate process exit only when executor retirement cannot be confirmed. Continue P13 through P16. |
-| Objective | Clarify initial geometry, resolve borrow lifetime from Machine outward, then review regression coverage, build efficiency and final gates. |
-| Non-goals | Never terminate on a confirmed retirement. No peer, XP, guest or user configuration changes. Keep the standalone condition. |
-| Reference Baseline | 24ea722f on main. |
-| Candidate Proposal | [Synchronization contracts](../proposals/synchronization-contracts.md) |
-| Files And ABI Surface | Lib Window contract, Machine, Snapshot, Product and IBMPC Entry under review, then corresponding tests and checks. No P8 ABI change. |
-| Applicable Rules | Task reading set, component and platform ownership, coding, documentation and eight quality checks. |
-| Verification | P8 comment equivalence, manifest and small from Lib. Isolate failure schedules before lifecycle edits. Final full qualification and standalone import. |
-| Expected Markers | Preserve normal behavior and independent failures. No release before confirmed end of use. No weakened assertions or timeouts. |
-| Asset Needs | Coordinator owns build/s29-root and delivery runs. 6 GiB, 20 minutes per job, 5 minutes idle. Preserve media, INIs and caches. |
-| Reporting Requirements | Alternatives, source and complexity deltas, failure evidence, eight checks and limitations. |
-| Stop Conditions | Stop on failed isolated evidence, mixed ownership, data risk or unbounded waits. |
-| Exit Criteria | Verify corrections and final import, review eight areas and full delivery, refreeze for owner acceptance. |
-| Original Owner Request | 好，验收通过，收口S28，准入T107 S29，采用多agent并行联合预研这两个生产问题，从第一性原理重新审视同步调用、资源所有权和故障传播契约。严格落实八项质量规范，避免过度防御，先隔离实测，给我完整的方案对比、代码规模及圈复杂度变化，暂不实施。好，批准S29追加P2至P6，只处理Session条件变量这一项，Machine保持现状。采用多agent并行预研，先隔离实测，确认有收益且不影响正确性后再实施。相关公共组件仅限本次整改解冻，严格落实八项质量规范，保持架构统一、代码极简，避免过度防御，不降低有效测试覆盖，老规矩大五件套。好，S29追加P7，采用多agent并行预研，核实三仓实际Mutex数量、内存成本及多条件需求，先隔离实测内嵌方案，对比代码规模、圈复杂度、状态复杂度及性能，给我整改建议，暂不实施。好 按照这个规划来治理 每个p任务修改生产代码之前给我diff估计 好，批准P9至P12按照这个方案实施，仅在无法确认执行器退役时允许立即终止进程。先隔离实测，确保不会误终止，确认正确性后再合入。继续执行P13至P16，严格落实八项质量规范，每个P修改生产代码前先给我diff估计，老规矩大五件套。 |
-| Similar-Issue Sweep | Follow initial geometry, request and shutdown borrowers, platform wait errors, shared probes and isolated failures. |
+| Admission And Approval | Owner approved S30 including scoped rule edits and shared test changes. |
+| Objective | Assign each shared unit to one production owner. Retain real desktop and audio coverage outside the shared unit suites. |
+| Non-goals | No production, peer, media or configuration changes. No native desktop or audio units. |
+| Reference Baseline | 6fdc0fdd on main. |
+| Candidate Proposal | [Shared unit ownership](../proposals/shared-unit-ownership.md) |
+| Files And ABI Surface | Shared tests, host integration drivers, build registration, gates and corresponding documentation. No ABI change. |
+| Applicable Rules | Task reading set, test correspondence, architecture, coding, documentation and eight quality checks. |
+| Verification | Registration and boundary probes, isolated shared import, full from Lib including all host checks and both releases. |
+| Expected Markers | Every former native scenario retained, no public integration suite, no real desktop or audio in units. |
+| Asset Needs | Coordinator owns build/s30-root, agent scratch build/s30-* and delivery runs. 6 GiB, 20 minutes per job, five idle. Preserve INIs, caches and media. |
+| Reporting Requirements | Assertion destinations, selection, eight checks, delivery evidence and limits. |
+| Stop Conditions | Stop on lost coverage, mixed work, unsafe host interaction or timeout. |
+| Exit Criteria | Full delivery and independent review, refreeze for owner acceptance. |
+| Original Owner Request | 好，验收通过，收口S29，准入T107 S30，按照你的建议治理公共十组件的单元测试所有权，特批本S一并修改对应规范。生产代码保持冻结，采用多agent并行执行，严格落实八项质量规范，补齐programmatic门禁，不降低有效测试覆盖，老规矩大五件套。单元测试确实禁止使用真实桌面或音频，这点没有改变。 |
+| Similar-Issue Sweep | All five shared test packages, fixtures, configured links, script registrations and delivery selectors. |

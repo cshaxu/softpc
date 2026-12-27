@@ -27,7 +27,6 @@ void lib_console_test_display_submit(lib_console_backend *backend, lib_u16 unit)
 void lib_console_test_display_begin_input(lib_console_backend *backend, lib_console *old);
 void lib_console_test_display_end_input(lib_console_backend *backend, lib_console *old);
 void lib_console_test_display_open(void);
-void lib_console_test_display_check_focus(void);
 lib_u32 lib_console_test_display_handle_count(void);
 void lib_console_test_display_history(lib_console_backend *backend);
 void lib_console_test_display_save(lib_console_test_display_slot slot);

@@ -38,9 +38,13 @@ function classify(tests, owners) {
         const { LABELS, DISABLED } = Object.fromEntries(properties.map(p => [p.name, p.value]));
         const kinds = Object.keys(groups).filter(k => LABELS.includes(k));
         assert.equal(kinds.length, 1, 'Invalid registration: ' + name);
+        if (LABELS.includes('desktop') || LABELS.includes('native_audio'))
+            assert.equal(kinds[0], 'integration', 'Native resource outside integration: ' + name);
         if (kinds[0] !== 'checks') {
             const matches = layers.filter(k => LABELS.includes(k));
             assert.equal(matches.length, 1, 'Invalid owner: ' + name);
+            if (kinds[0] === 'integration')
+                assert.equal(matches[0], 'app-softpc', 'Shared integration: ' + name);
             if (!owners.includes(matches[0])) continue;
         }
         assert(command?.length && !DISABLED, 'Unavailable test: ' + name);

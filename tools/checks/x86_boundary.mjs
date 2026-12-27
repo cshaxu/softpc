@@ -29,6 +29,15 @@ const adapter = /^(?:src|test)\/(lib\/ini|emulator\/snapshot)\//;
 // Root fixtures shared by Machine and integration tests do not grant lower
 // layers access to Machine. A probe is private to its provider and driver.
 const appTest = /^test\/(integration\/)?app-softpc\//;
+const hostDrivers = new Map([
+    ['test/lib/console-broker/display_interface.h', /^(lib|kvm)_console_broker_display$/],
+    ['test/lib/window/desktop_interface.h', /^kvm_(frontend|window_modal)$/],
+    ['test/kvm/fixtures/window_frame_interface.h', /^kvm_window_(modal|retirement)$/],
+    ['test/kvm/window/retirement_interface.h', /^kvm_window_retirement$/],
+    ['src/kvm/session/session_interface.h', /^kvm_frontend$/],
+    ['src/kvm/console/console_interface.h', /^kvm_console_broker_display$/],
+    ['src/kvm/window/window_interface.h', /^kvm_window_modal$/]
+]);
 const fixtureUsers = new Map([
     ['fixture_execution_interface.h', /^(machine\/[^/]+|integration\/partition_image_smoke\.c)$/],
     ['fixture_cleanup_interface.h', /^(machine\/[^/]+|integration\/(partition_image|runtime_input_continuation|runtime)_smoke\.c)$/],
@@ -60,6 +69,8 @@ function allowed(file, token, target) {
         return fixtureUsers.get(target.replace(appTest, '$1'))?.test(file.replace(appTest, '$1'));
     }
     if (to === 'app-utils') return false;
+    const driver = /^test\/integration\/app-softpc\/(\w+)_smoke\.c$/.exec(file);
+    if (driver && hostDrivers.get(target)?.test(driver[1])) return true;
     const service = adapter.exec(target)?.[1];
     if (service) return adapter.exec(file)?.[1] === service ||
         (file === app + 'product/config.c' && dependency === 'lib/ini/ini_interface.h') ||

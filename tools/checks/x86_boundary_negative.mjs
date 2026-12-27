@@ -29,6 +29,9 @@ try {
     write('src/app-softpc/machine/input.c', '#include <kvm/types/event_interface.h>');
     write('test/app-softpc/machine/frame.c', '#include <kvm/base/window_frame_interface.h>');
     write('test/integration/app-softpc/display.c', '#include <kvm/base/publisher_interface.h>');
+    write('test/lib/window/desktop_interface.h', '');
+    write('test/integration/app-softpc/kvm_frontend_smoke.c',
+        '#include "../../lib/window/desktop_interface.h"\n#include "kvm/session/session_interface.h"');
     write('src/app-softpc/compat/device.h', '/* private */\n');
     write('test/app-softpc/compat/legal.c', '#include "compat/device.h"\n');
     write('test/integration/app-softpc/legal.c', '#include "compat/platform_interface.h"\n');
@@ -86,6 +89,10 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
 
 `);
     write('src/lib/base/sync.h', 'void lib_base_signal(void);');
+    reject('test/integration/app-softpc/kvm_window_retirement_smoke.c',
+        '#include "../../lib/window/desktop_interface.h"', /desktop_interface/);
+    reject('test/integration/app-softpc/kvm_frontend_extra_smoke.c',
+        '#include "kvm/session/session_interface.h"', /session_interface/);
     write('test/lib/base/win32/legal.c', [
         'static int lib_base_win32_test_hits, lib_base_win32_test_ok;',
         'void lib_base_signal(void) { int local = 0; }',

@@ -34,13 +34,17 @@ const units = layers.map(owner => ({ ...tests[0], name: owner,
 const inner = { ...units[0], name: 'inner', properties: [{ name: 'LABELS', value: ['lib', 'integration'] }] };
 for (const [index, owner] of layers.entries()) {
     const { owners } = selection(['--from', owner]);
-    const groups = plan([...tests, ...units, inner], 'full', [], owners);
+    const groups = plan([...tests, ...units], 'full', [], owners);
     assert.deepEqual(groups.unit, [...small.slice(1), ...layers.slice(index)]);
     assert.deepEqual(groups.checks, ['gate']);
-    assert.equal(groups.integration.includes('inner'), index === 0);
+    assert.deepEqual(groups.integration, ['desktop', 'native_audio']);
 }
 assert.throws(() => selection(['--from', 'unknown']));
-assert.throws(() => plan([...tests, inner], 'medium', ['inner'], ['app-softpc']));
+assert.throws(() => plan([...tests, inner], 'medium', ['inner'], ['app-softpc']), /Shared integration/);
+for (const label of ['desktop', 'native_audio']) {
+    const native = { ...tests[0], name: 'misplaced', properties: [{ name: 'LABELS', value: ['unit', 'app-softpc', label] }] };
+    assert.throws(() => plan([...tests, native], 'small', []), /Native resource outside integration/);
+}
 assert.throws(() => plan([...tests, { name: 'unknown', properties: [{ name: 'LABELS', value: ['unit'] }] }], 'full', []));
 const result = '<testsuite><testcase name="gate" status="run"/></testsuite>';
 reconcile(['gate'], result);

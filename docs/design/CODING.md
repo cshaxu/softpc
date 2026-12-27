@@ -117,9 +117,9 @@ and test/ibmpc-product packages exclude App-owned fixtures.
 
 All unit directories mirror their source subcomponent owners; App has no extra
 unit/ layer. Mirror tests retain their base/ and host/ owner paths. App-wide
-fixtures remain at test/app-softpc scope. Shared integrations live in
-test/<component>/integration/ so the public package remains self-contained.
-App integrations live in `test/integration/app-softpc/`.
+fixtures remain at test/app-softpc scope. The five shared suites register units only.
+`test/integration/app-softpc/` owns both the native desktop and audio
+drivers and the composed application workflows.
 Apply [unit test correspondence](../rules/CODING.md#unit-test-correspondence)
 to every case. Integration directories cover joint workflows and cases
 requiring real host devices, desktop interaction or real external media.
@@ -273,8 +273,8 @@ Compare the completed test names with the inventory from
 `ctest --preset ninja-ccache-test-x86 -N` for the background set and
 `ctest --test-dir build/.ninja/gcc-x86-release -N` for all cases.
 Report unit, integration and checks separately, including retries.
-Keep native tests on a reserved desktop with working audio. For standalone
-background suites use `-LE "desktop|native_audio"`. Capture command output
+Keep native tests on a reserved desktop with working audio. Run the
+standalone shared suites unfiltered. Capture command output
 and use hidden Start-Process helpers without hiding the renderer under test.
 
 The preserved SoftPC baseline contains source, headers, scripts, and runtime

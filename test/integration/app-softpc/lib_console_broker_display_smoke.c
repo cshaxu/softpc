@@ -1,4 +1,4 @@
-#include "../console-broker/display_interface.h"
+#include "../../lib/console-broker/display_interface.h"
 
 int main(void)
 {

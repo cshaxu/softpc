@@ -1,4 +1,6 @@
-# Synchronization contracts
+# M9 T107 S29 Synchronization contracts
+
+Accepted and closed by the owner at 6fdc0fdd. T107 remains open.
 
 S29 P1, d330d905, Windows x86. Three parallel investigations and a
 coordinator cross-check used bounded console processes in disposable
@@ -487,3 +489,25 @@ native audio. 77.44 s before Git, build 21.447, timestamp rebuild 2.008,
 publication 1.292, tests 45.742 seconds. Both destinations match the
 Dec 26 2026 15:34:15 package, INIs unchanged, SHA-256
 4501938bb18ac4d62487578ffa23349d5a6ced8f4e93056fde5a944852b4217a.
+
+## Owner request and scope
+
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner appended P8–P16 after P7. Report each production diff estimate before edits. P8 covers the Window comment and digest. Owner approved P9 through P12 after isolation, immediate process exit only when executor retirement cannot be confirmed. Continue P13 through P16. |
+| Objective | Clarify initial geometry, resolve borrow lifetime from Machine outward, then review regression coverage, build efficiency and final gates. |
+| Non-goals | Never terminate on a confirmed retirement. No peer, XP, guest or user configuration changes. Keep the standalone condition. |
+| Reference Baseline | 24ea722f on main. |
+| Candidate Proposal | Archived above. |
+| Files And ABI Surface | Lib Window contract, Machine, Snapshot, Product and IBMPC Entry under review, then corresponding tests and checks. No P8 ABI change. |
+| Applicable Rules | Task reading set, component and platform ownership, coding, documentation and eight quality checks. |
+| Verification | P8 comment equivalence, manifest and small from Lib. Isolate failure schedules before lifecycle edits. Final full qualification and standalone import. |
+| Expected Markers | Preserve normal behavior and independent failures. No release before confirmed end of use. No weakened assertions or timeouts. |
+| Asset Needs | Coordinator owns build/s29-root and delivery runs. 6 GiB, 20 minutes per job, 5 minutes idle. Preserve media, INIs and caches. |
+| Reporting Requirements | Alternatives, source and complexity deltas, failure evidence, eight checks and limitations. |
+| Stop Conditions | Stop on failed isolated evidence, mixed ownership, data risk or unbounded waits. |
+| Exit Criteria | Verify corrections and final import, review eight areas and full delivery, refreeze for owner acceptance. |
+| Original Owner Request | 好，验收通过，收口S28，准入T107 S29，采用多agent并行联合预研这两个生产问题，从第一性原理重新审视同步调用、资源所有权和故障传播契约。严格落实八项质量规范，避免过度防御，先隔离实测，给我完整的方案对比、代码规模及圈复杂度变化，暂不实施。好，批准S29追加P2至P6，只处理Session条件变量这一项，Machine保持现状。采用多agent并行预研，先隔离实测，确认有收益且不影响正确性后再实施。相关公共组件仅限本次整改解冻，严格落实八项质量规范，保持架构统一、代码极简，避免过度防御，不降低有效测试覆盖，老规矩大五件套。好，S29追加P7，采用多agent并行预研，核实三仓实际Mutex数量、内存成本及多条件需求，先隔离实测内嵌方案，对比代码规模、圈复杂度、状态复杂度及性能，给我整改建议，暂不实施。好 按照这个规划来治理 每个p任务修改生产代码之前给我diff估计 好，批准P9至P12按照这个方案实施，仅在无法确认执行器退役时允许立即终止进程。先隔离实测，确保不会误终止，确认正确性后再合入。继续执行P13至P16，严格落实八项质量规范，每个P修改生产代码前先给我diff估计，老规矩大五件套。 |
+| Similar-Issue Sweep | Follow initial geometry, request and shutdown borrowers, platform wait errors, shared probes and isolated failures. |

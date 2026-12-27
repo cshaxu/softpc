@@ -45,37 +45,22 @@ if(lib_test_desktop)
     lib_test_register(kvm console/console_keyboard_lifetime kvm-console)
     lib_test_register(kvm console/kvm_shutdown_failure kvm-console FAULT_COUNT 4)
     lib_test_register(kvm window/kvm_window_capture_contract kvm-window)
-    foreach(probe IN ITEMS window/kvm_frame_damage_mouse integration/kvm_window_retirement
-            integration/kvm_window_modal window/kvm_input_admission
-            window/window_keyboard_lifetime)
-        lib_test_register(kvm ${probe} kvm-window)
-    endforeach()
+    lib_test_register(kvm window/kvm_frame_damage_mouse kvm-window)
+    lib_test_register(kvm window/kvm_input_admission kvm-window)
+    lib_test_register(kvm window/window_keyboard_lifetime kvm-window)
     lib_window_test_fixture(kvm-test-window-kvm-window-capture-contract capture)
     lib_window_test_fixture(kvm-test-window-kvm-input-admission keyboard)
     lib_window_test_fixture(kvm-test-window-window-keyboard-lifetime keyboard)
-    lib_window_test_fixture(kvm-test-integration-kvm-window-retirement retirement)
-    lib_window_test_fixture(kvm-test-integration-kvm-window-modal desktop)
-    lib_console_broker_test_display()
-    lib_test_register(kvm integration/console_broker_display
-        lib-test-console-broker-display lib-console-broker kvm-console)
-    target_sources(kvm-test-integration-kvm-window-retirement PRIVATE window/retirement.c)
-    # Real native windows/consoles can affect the user's desktop even when hidden.
-    set_property(TEST kvm.integration/kvm_window_modal kvm.integration/kvm_window_retirement
-        kvm.integration/console_broker_display APPEND PROPERTY LABELS desktop)
-    # These tests create real native Console/Window state. Serialize only that
-    # shared desktop resource; independent tests still run concurrently.
-    set_property(TEST kvm.integration/kvm_window_modal kvm.integration/kvm_window_retirement
-        kvm.integration/console_broker_display PROPERTY RESOURCE_LOCK native_desktop)
 endif()
 
 if(lib_test_desktop AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR STREQUAL "Ninja")
-    add_test(NAME kvm.integration/kvm_frontend COMMAND "${CMAKE_COMMAND}"
+    add_test(NAME kvm.session/frontend_link COMMAND "${CMAKE_COMMAND}"
         "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
         "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
         "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/standalone.cmake")
-    set_tests_properties(kvm.integration/kvm_frontend PROPERTIES
-        LABELS "integration;kvm;desktop" TIMEOUT 90 PROCESSORS 2 RESOURCE_LOCK native_desktop)
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/session/frontend_link.cmake")
+    set_tests_properties(kvm.session/frontend_link PROPERTIES
+        LABELS "unit;kvm" TIMEOUT 90 PROCESSORS 2)
 endif()
 
 add_test(NAME kvm.test-boundaries COMMAND "${CMAKE_COMMAND}"
