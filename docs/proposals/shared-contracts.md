@@ -1,6 +1,6 @@
 # Shared component contracts and redundant work
 
-T107 S33 P1 is an audit only. All shared paths remain frozen. Scope is src/test for Lib, KVM,
+P1 records the audit baseline. The approved P2-P5 scope below supersedes its suggested sequence. Scope is src/test for Lib, KVM,
 Emulator, x86-debug and ibmpc-product, their existing checks, manifests,
 build visibility and necessary App consumers. NXVM and NTVDM64 are
 read-only consumer evidence. No external build or test dependency.
@@ -300,3 +300,60 @@ new dependencies, state or CC changes. No speedup claim.
 6. Recheck manifests, import, resolved ownership and negative controls.
    Finish with matching workload samples, eight-area delta review and
    technical delivery only after implementation admission.
+
+## P2-P5 approved scope
+
+P2 Storage zero-byte stream contract, P3 Session queue initialization,
+P4 successful wrapped growth with outstanding faults, P5 eight-area
+review and full qualification from Lib. Freeze all other paths. Retain
+input prefix semantics, existing cursor order, result initialization
+and growth implementation. No measured requirement for broader changes.
+
+### P5 qualification and eight-area review
+
+Baseline e27a9f3e. Only P2-P4 changes plus evidence, manifests and
+the published binary. Full from Lib reaches every owner, no exclusions.
+The two release files matched SHA-256
+63b318d77fc3856e5f52410ec26138965a710f3a04a37b560e49153697e3f86b
+and embedded Dec 26 2026 19:20:20. Both INIs preserved. Timestamp
+rebuild and stale rejection passed. First attempt 254/254, 213 units,
+21 integrations, 20 gates. Configured and completed names matched.
+Includes both CPU profiles, seven desktop and three native audio cases.
+
+1. Performance. No zero-byte fread or fwrite invocation. Non-empty
+   reads and writes retain their single transfer. Session initialization
+   omits one struct assignment, no steady-state queue changes. No
+   measured application speedup claimed. Full tests took 43.90 s.
+2. Complexity. P1 lexical method, production CC 7258 to 7260 with
+   unchanged peak 263. file.c 75 to 77, peak 13 unchanged. The two
+   symmetric choices keep stream error handling common. event_queue.c
+   102 unchanged, peak 12. Test CC 4610 to 4614, peak 71 unchanged.
+   Failure smoke main 22 to 24 covers the wrapped second round.
+3. Ownership. Storage owns empty transfers and stream state. Session
+   owns zeroed allocation, event_queue.h requires zeroed or disposed
+   storage. Checked direct test callers, failed constructor retries and
+   disposal. Retain dispose clearing and Machine's independent initializer.
+4. Simplicity. Git numstat excluding manifests, production two paths
+   +2/-3 and tests three paths +25/-2. Four manifests updated. No
+   persistent product fields, allocation paths, callbacks or new targets.
+5. Dependencies. No public contract or include changes. Existing test
+   doubles stay in their owner. No new platform or external dependency.
+6. Correspondence. In a clean consumer containing just the ten copied
+   directories and a CMake driver, all 143 units passed unfiltered
+   (Lib 58, KVM 35, Emulator 25, x86-debug 13, IBMPC 12) in 24.90 s.
+   Isolated negative controls restoring each old transfer independently
+   failed count assertions. Returning success early failed the simulated
+   error check. Copying from physical index zero failed FIFO order.
+   The existing queue fixture retries growth with both faults pending,
+   checks fault order and drains generations 65 through 129. No native
+   host coverage moved to shared units.
+7. Execution. One cached full qualification run, 63.69 s before Git.
+   Configure 2.45 s, two builds 7.60 and 1.59 s, publication 1.18 s,
+   tests stage 43.97 s. Reused the existing failure round instead of
+   creating another fixture. The first documentation edit hit a host
+   encoding mismatch before writing. Explicit UTF-8 resolved it.
+8. Symmetry. Both directions skip only the empty transfer, still report
+   stream errors and retain write counts. Existing nonzero null-buffer
+   rejection, short write, cleanup and recovery coverage retained.
+   No change to input admission, frame handling or result ownership.
+   Shared ownership freeze restored pending S33 acceptance.

@@ -264,6 +264,12 @@ int main(void)
             if (round) lib_test_assert(emulator_session_queue_push_frame_completed(queue, 65u + i));
             if (round && i == 31u) lib_test_assert(!emulator_session_queue_push_console_failed(queue));
         }
+        if (round) {
+            /* Grow the wrapped FIFO while both delivery faults are pending. */
+            lib_test_assert(queue->first != 0u && queue->count == queue->capacity);
+            emulator_session_test_fail_allocation = 0;
+            lib_test_assert(emulator_session_queue_push_frame_completed(queue, 129u));
+        }
         lib_test_assert(emulator_session_queue_take(queue, LIB_FALSE, &event));
         lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED);
         lib_test_assert(event.run_generation == 30u + round);
@@ -274,7 +280,7 @@ int main(void)
         lib_test_assert(event.run_generation == 20u + round);
         lib_test_assert(event.value.queue_delivery_status == LIB_STATUS_NO_MEMORY);
         if (round) {
-            for (i = 0u; i < 64u; ++i) {
+            for (i = 0u; i < 65u; ++i) {
                 lib_test_assert(emulator_session_queue_take(queue, LIB_FALSE, &event));
                 lib_test_assert(event.kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED &&
                     event.run_generation == 65u + i);

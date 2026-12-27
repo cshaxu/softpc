@@ -91,7 +91,6 @@ done:
 
 lib_bool emulator_session_queue_initialize(emulator_session_queue *queue)
 {
-    *queue = (emulator_session_queue) { 0 };
     if (lib_base_sync_mutex_create(&queue->lock) != LIB_STATUS_OK) return LIB_FALSE;
     queue->capacity = EMULATOR_SESSION_EVENT_QUEUE_INITIAL_CAPACITY;
     queue->events = lib_allocate_zero(queue->capacity, sizeof(*queue->events));
