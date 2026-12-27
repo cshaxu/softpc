@@ -201,27 +201,40 @@ static int integration_app_softpc_test_tap_key(emulator_machine *runtime, lib_u3
 
 /* The installed PIF starts on row 13. CLS moves its prompt to row 1.
    A mode change alone can precede both the prompt and the DOS palette. */
-static int integration_app_softpc_test_pif_ready(const kvm_types_window_frame *frame, int graphics, lib_u32 row)
+typedef struct integration_app_softpc_test_echo {
+    const char *text;
+    lib_u32 width, hash;
+} integration_app_softpc_test_echo;
+
+static int integration_app_softpc_test_pif_ready(const kvm_types_window_frame *frame, int graphics, lib_u32 row,
+    const integration_app_softpc_test_echo *echo)
 {
     if (graphics) {
         static const integration_app_softpc_test_runtime_caption title = {252u, 4u, 116u, 16u, 0x40af62c5u};
         const integration_app_softpc_test_runtime_caption prompt = {7u, 24u + row * 12u, 88u, 10u, 0xddf72305u};
-        return integration_app_softpc_test_frame_has_caption(frame, &title) && integration_app_softpc_test_frame_has_caption(frame, &prompt);
+        if (!integration_app_softpc_test_frame_has_caption(frame, &title) ||
+            !integration_app_softpc_test_frame_has_caption(frame, &prompt)) return 0;
+        if (!echo) return 1;
+        const integration_app_softpc_test_runtime_caption cells = {95u, prompt.y, 8u * echo->width, 10u, echo->hash};
+        return integration_app_softpc_test_frame_has_caption(frame, &cells);
     }
 
     static const char prompt[] = "C:\\WINDOWS>";
     if (!frame->text || frame->graphics) return 0;
     const kvm_types_text_frame *text = frame->text;
-    if (row >= text->text_rows || text->text_columns < sizeof(prompt) - 1u ||
+    if (row >= text->text_rows || text->text_columns < sizeof(prompt) - 1u + (echo ? echo->width : 0u) ||
         text->text_palette[7] != 0xa8a8a8u || text->text_palette[15] != 0xfcfcfcu) return 0;
     const kvm_types_text_cell *line = text->cells + (lib_size)row * text->stride;
     for (lib_u32 x = 0; x < sizeof(prompt) - 1u; ++x)
         if ((lib_u8)kvm_base_text_symbol(line[x]) != (lib_u32)prompt[x]) return 0;
+    if (echo)
+        for (lib_u32 x = 0; x < echo->width; ++x)
+            if ((lib_u8)kvm_base_text_symbol(line[sizeof(prompt) - 1u + x]) != (lib_u32)echo->text[x]) return 0;
     return 1;
 }
 
 static int integration_app_softpc_test_wait_for_mode(integration_app_softpc_test_machine_fixture *fixture, kvm_types_window_frame_storage *frame,
-    int graphics, lib_u32 prompt_row, int wait_for_blink)
+    int graphics, lib_u32 prompt_row, int wait_for_blink, const integration_app_softpc_test_echo *echo)
 {
     int cursor_seen = 0;
     lib_u32 after = frame->frame.sequence;
@@ -230,13 +243,13 @@ static int integration_app_softpc_test_wait_for_mode(integration_app_softpc_test
         if (emulator_machine_state_get(fixture->machine) != EMULATOR_MACHINE_RUNNING) break;
         if (integration_app_softpc_test_copy_current_frame(fixture, frame) && frame->frame.sequence > after) {
             after = frame->frame.sequence;
-            int ready = prompt_row ? integration_app_softpc_test_pif_ready(&frame->frame, graphics, prompt_row) : frame->frame.graphics != NULL;
+            int ready = prompt_row ? integration_app_softpc_test_pif_ready(&frame->frame, graphics, prompt_row, echo) : frame->frame.graphics != NULL;
             if (!ready) cursor_seen = 0;
             else if (!wait_for_blink) return 1;
             else {
                 /* The installed DOS window blinks its underline below the first input cell. */
                 const kvm_types_window_graphics_frame *image = frame->frame.graphics;
-                int visible = image->pixels[190u * image->stride + 96u] != 0u;
+                int visible = image->pixels[(34u + 12u * prompt_row) * image->stride + 96u] != 0u;
                 if (cursor_seen && !visible) return 1;
                 cursor_seen = visible;
             }
@@ -252,7 +265,7 @@ static int integration_app_softpc_test_wait_for_mode(integration_app_softpc_test
     return 0;
 }
 
-static int integration_app_softpc_test_type_command(emulator_machine *runtime, const char *text)
+static int integration_app_softpc_test_type_text(emulator_machine *runtime, const char *text)
 {
     static const lib_u32 scans[] = {
         0x1e, 0x30, 0x2e, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17,
@@ -265,25 +278,26 @@ static int integration_app_softpc_test_type_command(emulator_machine *runtime, c
         lib_u32 scan = *text == '.' ? 0x34u : scans[*text - 'A'];
         if (!integration_app_softpc_test_tap_key(runtime, key, scan)) return 0;
     }
-    return integration_app_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c);
+    return 1;
 }
 
 static int integration_app_softpc_test_enter_windows(integration_app_softpc_test_machine_fixture *fixture)
 {
     emulator_machine *runtime = fixture->machine;
-    const lib_u32 keys[] = { 'W', 'I', 'N', LIB_KEY_ENTER };
-    const lib_u32 scans[] = { 0x11u, 0x17u, 0x31u, 0x1cu };
-    for (unsigned i = 0; i < 4u; ++i) {
-        if (!integration_app_softpc_test_send_key(runtime, keys[i], scans[i], 1) ||
-            !integration_app_softpc_test_send_key(runtime, keys[i], scans[i], 0)) return 0;
-    }
-    return integration_app_softpc_test_wait_for_caption(fixture, &integration_app_softpc_test_program_manager);
+    return integration_app_softpc_test_type_text(runtime, "WIN") &&
+        integration_app_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c) &&
+        integration_app_softpc_test_wait_for_caption(fixture, &integration_app_softpc_test_program_manager);
 }
 
-static int integration_app_softpc_test_alt_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
+static int integration_app_softpc_test_alt_key(integration_app_softpc_test_machine_fixture *fixture,
+    kvm_types_window_frame_storage *frame, lib_u32 key, lib_u32 scan, int graphics, lib_u32 row)
 {
-    return integration_app_softpc_test_send_key(runtime, LIB_KEY_ALT, 0x38, 1) &&
-        integration_app_softpc_test_tap_key(runtime, key, scan) && integration_app_softpc_test_send_key(runtime, LIB_KEY_ALT, 0x38, 0);
+    emulator_machine *runtime = fixture->machine;
+    if (!integration_app_softpc_test_send_key(runtime, LIB_KEY_ALT, 0x38, 1)) return 0;
+    int ok = integration_app_softpc_test_tap_key(runtime, key, scan);
+    /* Keep Alt across the PIF handoff, including the target window's cursor cycle. */
+    if (ok && row) ok = integration_app_softpc_test_wait_for_mode(fixture, frame, graphics, row, graphics, NULL);
+    return integration_app_softpc_test_send_key(runtime, LIB_KEY_ALT, 0x38, 0) && ok;
 }
 
 static int integration_app_softpc_test_prompt_roundtrip(integration_app_softpc_test_machine_fixture *fixture, int windowed)
@@ -295,39 +309,43 @@ static int integration_app_softpc_test_prompt_roundtrip(integration_app_softpc_t
     const char *operation = "launch";
     if (frame == NULL) return 0;
     /* Program Manager File/Run, through the ordinary machine input queue. */
-    if (!integration_app_softpc_test_alt_key(runtime, 'F', 0x21) || !integration_app_softpc_test_tap_key(runtime, 'R', 0x13)) goto done;
+    if (!integration_app_softpc_test_alt_key(fixture, frame, 'F', 0x21, 0, 0) || !integration_app_softpc_test_tap_key(runtime, 'R', 0x13)) goto done;
     if (!integration_app_softpc_test_wait_for_caption(fixture, &integration_app_softpc_test_run_dialog)) goto done;
     if (!integration_app_softpc_test_copy_current_frame(fixture, frame) ||
-        !integration_app_softpc_test_type_command(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF")) goto done;
+        !integration_app_softpc_test_type_text(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF") ||
+        !integration_app_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c)) goto done;
     stage = 1u;
     operation = "initial prompt";
-    if (!integration_app_softpc_test_wait_for_mode(fixture, frame, windowed, 13u, 0)) goto done;
+    if (!integration_app_softpc_test_wait_for_mode(fixture, frame, windowed, 13u, 0, NULL)) goto done;
     for (unsigned i = 0; i < 6u; ++i) {
         stage = 2u + i;
-        operation = "copy frame";
-        if (!integration_app_softpc_test_copy_current_frame(fixture, frame)) goto done;
-        operation = "Alt+Enter";
-        if (!integration_app_softpc_test_alt_key(runtime, LIB_KEY_ENTER, 0x1c)) goto done;
-        /* The first windowed prompt can appear during the Win3.1 keyboard handoff. */
-        int first_window = i == 0u && !windowed;
-        operation = "mode/prompt";
-        if (!integration_app_softpc_test_wait_for_mode(fixture, frame,
-                windowed ^ ((i & 1u) == 0u), i ? 1u : 13u, first_window)) goto done;
-        operation = "CLS";
-        if (first_window) {
-            /* The initial text-to-window transition can still reorder the
-               first two scans after the prompt appears. Wait for DOS echo. */
-            static const integration_app_softpc_test_runtime_caption echo_c = {95u, 180u, 8u, 10u, 0xa6394005u};
-            if (!integration_app_softpc_test_tap_key(runtime, 'C', 0x2e) || !integration_app_softpc_test_wait_for_caption(fixture, &echo_c) ||
-                !integration_app_softpc_test_type_command(runtime, "LS")) goto done;
-        } else if (!integration_app_softpc_test_type_command(runtime, "CLS")) goto done;
+        int graphics = windowed ^ ((i & 1u) == 0u);
+        lib_u32 row = i ? 1u : 13u;
+        operation = "Alt+Enter handoff";
+        if (!integration_app_softpc_test_alt_key(fixture, frame, LIB_KEY_ENTER, 0x1c, graphics, row)) goto done;
+
+        /* Require the command and its result on distinct frames. A prompt
+           prefix alone survives dropped input and an unexecuted CLS. */
+        static const integration_app_softpc_test_echo first = {"c", 1u, 0xa6394005u};
+        static const integration_app_softpc_test_echo cls = {"cls", 3u, 0xca3d6105u};
+        static const integration_app_softpc_test_echo cleared = {"   ", 3u, 0x8261a685u};
+        operation = "CLS echo";
+        if (!integration_app_softpc_test_type_text(runtime, "C")) goto done;
+        if (!i && graphics && !integration_app_softpc_test_wait_for_mode(fixture, frame, graphics, row, 0, &first)) goto done;
+        if (!integration_app_softpc_test_type_text(runtime, "LS") ||
+            !integration_app_softpc_test_wait_for_mode(fixture, frame, graphics, row, 0, &cls)) goto done;
+        operation = "CLS completion";
+        if (!integration_app_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c) ||
+            !integration_app_softpc_test_wait_for_mode(fixture, frame, graphics, 1u, 0, &cleared)) goto done;
     }
-    operation = "exit";
-    if (!integration_app_softpc_test_copy_current_frame(fixture, frame) ||
-        !integration_app_softpc_test_type_command(runtime, "EXIT")) goto done;
+    static const integration_app_softpc_test_echo exit_echo = {"exit", 4u, 0x33688645u};
+    operation = "EXIT echo";
+    if (!integration_app_softpc_test_type_text(runtime, "EXIT") ||
+        !integration_app_softpc_test_wait_for_mode(fixture, frame, windowed, 1u, 0, &exit_echo) ||
+        !integration_app_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c)) goto done;
     stage = 8u;
     operation = "desktop";
-    if (!integration_app_softpc_test_wait_for_mode(fixture, frame, 1, 0u, 0)) goto done;
+    if (!integration_app_softpc_test_wait_for_mode(fixture, frame, 1, 0u, 0, NULL)) goto done;
     if (!integration_app_softpc_test_wait_for_caption(fixture, &integration_app_softpc_test_program_manager)) goto done;
     succeeded = 1;
 done:

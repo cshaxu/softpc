@@ -523,3 +523,53 @@ unchanged dependency direction, direct integration scope, reused cached
 artifacts with isolated overlays and symmetric text/graphics assertions.
 Media SHA-256 unchanged
 2DE4B03A68B1E1AC23D482C3A3402726A853A8520B7ACC370DB694053DFFA3A4.
+
+## S32 P5 driver repair
+
+Baseline ce6cff9d. Reviewed input injection, command, mode, caption and
+prompt consumers in tests and tools. The Win3.1 restart integration
+driver alone sends consecutive commands through repeated PIF handoffs.
+The package test checks VER output and its disappearance after CLS,
+native monitor cursor, window state and command results. Input
+continuation observes guest bytes and snapshot input observes a color
+transition. Queue, decode and hotkey units own event contracts only.
+No transfer of assertions or targets. This review concerns the PIF
+handoff and repeated prompt problem, not every possible string match.
+
+Applied the combined checks to both PIFs, including all six transitions
+each. Use one tap path for WIN and PIF commands. Release Alt after
+each accepted press even if the chord or handoff fails. Alt+F still
+releases before R. Require the prompt and command in one fresh frame,
+then a later cleared row after Enter. Keep the S31 first c check and
+the original desktop, boot, generation and idle assertions.
+
+Isolated driver rebuilt against cached production objects. Both
+intentional fifth CLS omissions reached the marker and failed at stage 6
+CLS echo (28.70 and 28.76 s). With 14 clients per three logical CPUs:
+
+| Mask | Passed | Passing range (s) | Observed guest error dialogs |
+| --- | --- | --- | --- |
+| 0x1500 | 12/14 | 58.47-86.24 | stage 6 divide by zero or overflow, stage 8 WINOLDAP GPF USER.EXE 0001:0009 |
+| 0x150000 | 10/14 | 91.98-100.48 | three stage 8 WINOLDAP application errors and second launch PROGMAN GPF USER.EXE 001C:1335 |
+
+The three generic WINOLDAP frames matched (PPM SHA-256 prefix
+FB0C646B45). All six failed runs remain failures. No missing echo or
+clear was observed in intact runs reaching these checks. The earlier
+instrumented 28/28 cannot establish stability. The first batch
+overlapped negative probes. Root cause of guest exceptions is open.
+No bypass, timeout increase, automatic retry or guest changes.
+
+Eight checks: stress timing above, driver lexical CC 121 to 130
+(function base plus decisions, short circuits and ternaries, peak 25
+to 27), one existing test owner, 430 to 448 lines with 17 functions,
+no new dependency, integration scope unchanged, cached production
+reuse, common text and graphics echo criteria with image-specific
+hashes local to the fixture. Production CC and XP delta both zero.
+
+Qualification run-27759-8254 full from app-softpc, unchanged shared
+providers reused. Builds 2.715 / 3.981 s, dual publish 1.331 s, both
+INI hashes unchanged. SHA-256 of both EXEs
+88374f3119659a26da2356df66aa0f7aa485f5d31ed48730fa3e83487a3f3db9.
+114/114 passed first try (73 units, 21 integrations, 20 checks,
+including 7 desktop and 3 native audio). Restart 31.13 s, CTest
+32.51 s, technical wall 58.447 s. No product performance change.
