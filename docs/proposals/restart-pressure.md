@@ -716,3 +716,155 @@ WinMe audio and time drift before any implementation decision. No
 tracked code means no change in CC, interfaces, dependencies, test
 ownership, layout, or production performance. Reused cached objects,
 kept all diagnostics outside src/test and did not run publication.
+
+## S32 P7 IRQ0 pacing
+
+Research only on e7a11cb9. No checked-in product, mirror, fixture,
+configuration or release changes. P7 labels below are local to this
+experiment. All variants retain P3 D3 idle service and the existing
+PIT reload, counter and snapshot code.
+
+### Isolated alternatives
+
+XP SP1 a2f6d7c93 timer.c, selectedBodies and Git zero-context diff
+without probes. CC counts decisions including the expanded max ternary.
+The same two functions remain in all builds.
+
+| Probe | XP coordinate and change | XP points and lines | CC generate / multiple |
+| --- | --- | --- | --- |
+| Current | P3 plus P5 driver | 12 +235/-9 | 3 / 3 |
+| C | 456 enable hack_active | 13 +236/-10 | 3 / 3 |
+| D128 | 2232 bound repeat delay below by host_calc_q_ev_time_for_inst(128) | 12 +236/-9 | 3 / 4 |
+| D512 | Same with 512 | 12 +236/-9 | 3 / 4 |
+| D-half | 2232 max of stored delay and initialCount * 1000 / (2 * 1193) | 12 +235/-9 | 3 / 4 |
+
+D-half uses TIMER_CLOCK_NUMER and TIMER_CLOCK_DENOM from the initial
+queue calculation. The one-line probe replaces an already changed
+statement retaining active_int_event. A multiline version needs its
+own line count. No new state, callback, owner, lock or archive field.
+Only the next timer_multiple_ints requeue changes. The first request,
+first queue delay, sub-heartbeat supplement and already pending PIC
+requests remain independent. Existing max_backlog still limits debt.
+
+C gates timer_generate_int and consumes suppressed requests. Its
+15000 goes through Quick Event calibration. It cannot be interpreted
+as 15000 retired instructions. The new live callback
+timer_no_longer_too_soon also lacks corresponding cancellation on
+reload and archive registration. D128 and D512 use inverse calibrated
+time, subject to rounding and recalibration. D-half scales with the
+guest frequency but quantizes to microseconds. No hard lower bound
+on CPU progress between PIC accepts follows from any of these.
+
+### Win3.1 pressure
+
+Cached GCC x86 release SPC486 objects, private relink, original P5
+assertions including idle guard and both PIFs. 14 processes per
+batch. A = affinity 0x1500, B = 0x150000. Independent batches overlapped
+other diagnostics. No run discarded. Times in seconds for runs
+reaching Windows, including subsequent failures. Peak is the longest
+run of vector 50h at 0028:80022A98 descending by 68 bytes, after
+initial WIN. Spill counts runs with traced stack stores in 806A4000
+through 806A5FFF matching physical page 9E or 9F. The trace is
+selective and cannot establish absence of all memory corruption.
+
+| Variant / affinity | Pass / 14 | Idle failures | Peak | Spill | Min / median / max |
+| --- | --- | --- | --- | --- | --- |
+| Current A | 14 | 0 | 2 | 0 | 53.6 / 75.5 / 79.6 |
+| Current B | 14 | 0 | 59 | 0 | 52.9 / 64.7 / 74.9 |
+| C B | 14 | 0 | 17 | 0 | 59.4 / 72.7 / 79.3 |
+| C A | 13 | 1 | 21 | 0 | 55.3 / 91.9 / 93.1 |
+| D128 B | 13 | 0 | 83 | 4 | 48.2 / 67.7 / 78.4 |
+| D128 A | 10 | 0 | 119 | 9 | 51.8 / 70.0 / 79.0 |
+| D512 A | 12 | 2 | 27 | 0 | 57.0 / 66.8 / 69.0 |
+| D512 B | 13 | 0 | 3 | 0 | 57.7 / 92.7 / 98.7 |
+| D512 B with callback trace | 14 | 0 | 2 | 0 | 42.5 / 64.7 / 68.2 |
+| D-half A with callback trace | 14 | 0 | 2 | 0 | 57.5 / 60.7 / 63.5 |
+| Current A with callback trace | 14 | 0 | 6 | 0 | 65.7 / 69.1 / 71.5 |
+| D-half B with callback trace | 14 | 0 | 7 | 0 | 36.2 / 70.0 / 74.4 |
+
+Additional traces recorded timer_multiple_ints entry before generation.
+For consecutive callbacks with previous argument above one, minimum /
+median CCPU tick-site deltas were 915/17654 (7925 pairs current A),
+512/512 (8357 D512 B), 1000/1000 (8890 D-half A), and 8/9368
+(6466 D-half B). In B worker 1 phase 105, records 1861-63 had
+arguments 2,2,1 and stored delay 10000, gaps 8 and 8. These are
+tick sites including idle handling, not retired instructions or
+a guarantee of equal service intervals. Independent runs were
+not paired at identical calibration. The trace changes timing.
+
+Current B worker 8 went 59 deep with 59 EOIs and no intervening
+matching IRET, repeat count 820 to 877, supplement fixed at 12.
+D128 A worker 1 went 119 deep from 806A6E94 to 806A4F3C over 19819
+QUICK_EVENT_TICK sites, 367 to 484 callbacks and supplement fixed
+at 24. Pending at the ends was 2 then 1. First matching IRET after
+the descent restored 806A4F3C, then 806A4F80. Of traced low-stack
+writes that run, 2122 went to page 9F and 156 to **9E** (PTE 9E067).
+All five D128 failures had spills. Two GP and one SS were observed.
+The other eight spill runs completed. Neither one-to-one causation
+nor reproduction of every original fault follows.
+
+D512 A worker 8 drained an existing PIC backlog of 27 down to 1,
+27 EOIs with repeat count fixed at 1097, supplement fixed at 25.
+Even a spaced producer does not pace interrupts already in the PIC.
+D512 B worker 10 timed out on CLS echo with just "cl" visible.
+No matching spill or guest exception there. Keep it separate.
+Idle guard failures happened before either PIF, not guest crashes.
+
+### Historical checks
+
+Relinked the unchanged PIT and IRQ selectors for both SPC386 and
+SPC486 against each private timer object. Current and all three D
+candidates passed 4/4 each. C passed IRQ only on both, failing
+pit_smoke.c line 107 on dispatch progress. Do not credit later
+assertions to C. The remaining workloads used SPC486.
+
+Mode 2 HLT floppy with guest vector 8 counter and EOI, two 1880 ms
+resume requests per divisor. Win95 16 MiB cold overlay boot shows
+ms at 5056/9000/14000 sectors. Win95 snapshot Up employed the P2
+175/210 ms 22050 Hz reactivation delays. Cells show peak pending /
+accepted since Up. Me used a 12 s snapshot resume, showing BDA
+046C low-word delta / IRQ0 / MIDI messages.
+
+| Variant | 65536 | 16384 | 1024 | Win95 boot | Up 175 | Up 210 | Me |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Current | 36/35 | 140/140 | 2245/2234 | 6069/8202/12387 | 2/3612 | 1/3626 | 221/12121/1033 |
+| D128 | 34/36 | 140/140 | 2235/2244 | 5550/7839/12363 | 2/3601 | 2/3624 | 221/12122/1033 |
+| D512 | 34/36 | 140/140 | 2229/2247 | 6215/8658/13671 | 2/3585 | 2/3596 | 221/12116/1033 |
+| D-half | 35/35 | 144/140 | 2240/2237 | 5751/7870/12452 | 2/3619 | 2/3632 | 221/12127/1033 |
+| C | 34/35 | 140/139 | 378/373 | 7179/9345/13625 | 0/0 | 0/0 | 0/0/34 |
+
+All ten Up runs actually injected the delay and matched the historical
+dialog RGB digest prefix 41d3204b2929 on rows 185-349. Each accepted
+26144 PCM samples. Current and D sent 244 MIDI messages per run, C
+only 36. C cold boot reached the milestones but both restored guests
+had zero accepted IRQ0 during observation. Its executable returned
+success on the weak frame/audio checks, so the counters are decisive.
+The missing latch restore is a concrete lifecycle risk. No claim
+that it alone accounts for each stall. The Me window had MIDI but
+no accepted PCM in any variant. BDA is a proxy, not a clock drift
+certification. No listening test. Cold boots are one sample per
+build with varying contention, unsuitable for speed rankings.
+Overlay media, write exclusion on historical hard disks, Win3.1
+image digest unchanged from P1.
+
+### Recommendation
+
+Reject C and D128. Keep current production. Prefer D-half for a
+controlled follow-up over a constant tied to this emulator's work
+rate. First reproduce identical long executor stalls with the same
+reload, clock phase and calibration and log active debt, suppressed
+work at max_backlog, PIC backlog, EOI and return progress. Compare
+D-half and D512 at the same loads, including the outstanding divide
+and USER cases. Require stable catch-up and no starvation at high
+rates. A unified dispatcher for supplemental and regular requests
+would also need to preserve immediate idle service and count once
+across cancellation and restore. No such rewrite was tested or costed
+as a one-line change. No new pending flag, PIC clamp, guest special
+case or relaxed driver timeout recommended.
+
+Eight checks: pressure and historical results above, CC and scale in
+the projection table, timer ownership preserved, no duplicate state,
+dependencies unchanged, private probes reuse the P5 fixture and
+existing PIT/IRQ tests, cached objects shared between isolated links,
+same policy on both CPU builds. No permanent test, interface or
+runtime changes. No full product delivery for this research packet.
