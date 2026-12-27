@@ -969,3 +969,28 @@ Owner accepted P1-P8 through a84f729a. P3 timer service and P5 test
 handoff retained. P6-P8 were isolated probes. D-half rejected. Guest
 stack corruption risk remains in the [ledger](../states/TODO.md).
 No shared component changes. T107 remains open.
+
+## Follow-up on initial WIN startup
+
+After S33, an isolated probe at 1fb0be1c measured the first Program
+Manager and Main caption match after WIN, before either PIF. It kept
+the 15 s deadline and counted late matches as failures. The installed
+image hash matched P1 before and after the runs.
+
+| Instances | Logical CPUs | WIN start | Median s | Maximum s | Misses |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 3 | unrestricted | staggered | 1.18 | 1.18 | 0 |
+| 18 | unrestricted | synchronized | 1.52 | 1.66 | 0 |
+| 18 | 3 | staggered | 7.86 | 10.43 | 0 |
+| 18 | 3 | synchronized | 6.00 | 7.56 | 0 |
+| 18 | 1 | synchronized | 16.44 | 18.65 | 11 |
+
+At timeout the 11 late processes had received a median 719 ms of CPU
+time, compared with 1141 ms to match in the three-instance control.
+Nine last samples showed incomplete graphics and two had no graphics
+frame. All 11 published further frames and matched by 18.65 s without
+input, wake-up or retry. CPU contention explains the reproduced delays.
+The six original q misses lack equivalent traces and remain unattributed.
+
+The owner accepted this investigation and retired the startup item.
+Production code, test deadlines and the separate IRQ0 item are unchanged.
